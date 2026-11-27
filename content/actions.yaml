@@ -1,0 +1,115 @@
+# Actions. gains = how much each drive is served (used for choosing).
+# risk = how dangerous it is (weighed by the archetype's risk_aversion).
+# requires = preconditions checked against live state when the action runs.
+# effects = what actually changes in the world.
+# Effect keys: wealth, knowledge, power, order, chaos, stability, defense,
+#              contest, target_wealth, target_stock_<item>, stock_<item>.
+# crime: true means a player doing this creates a generated echo of them.
+
+keep_order:
+  label: "kept the peace"
+  gains: {order: 1.0}
+  risk: 0.1
+  requires: {wealth_min: 2}
+  effects: {wealth: -2, order: 4}
+
+fortify:
+  label: "reinforced the walls"
+  gains: {territory: 0.5, order: 0.5}
+  risk: 0.1
+  requires: {wealth_min: 3}
+  effects: {wealth: -3, defense: 6, order: 1}
+
+collect_taxes:
+  label: "collected taxes"
+  gains: {wealth: 1.0}
+  risk: 0.1
+  effects: {wealth: 5, stability: -1}
+
+consolidate_rule:
+  label: "tightened control"
+  gains: {power: 1.0, order: 0.2}
+  risk: 0.4
+  effects: {power: 4, chaos: 2, order: 1}
+
+extort:
+  label: "squeezed the townsfolk"
+  gains: {wealth: 1.0}
+  risk: 0.3
+  effects: {wealth: 2, stability: -2, chaos: 1}
+
+repair_for_coin:
+  label: "repaired tools for coin"
+  gains: {wealth: 1.0}
+  risk: 0.1
+  effects: {wealth: 2}
+
+buy_supplies:
+  label: "bought supplies"
+  gains: {wealth: 0.6}
+  risk: 0.1
+  requires: {wealth_min: 2}
+  effects: {wealth: -2, stock_supplies: 1}
+
+craft_stock:
+  label: "crafted weapons for stock"
+  gains: {wealth: 0.8}
+  risk: 0.1
+  requires: {stock: {ore: 2, supplies: 2}}   # only from a surplus; keeps a reserve for commissions
+  effects: {stock_ore: -2, stock_supplies: -2, stock_weapon: 2}
+
+sell_weapons:
+  label: "sold weapons"
+  gains: {wealth: 1.0}
+  risk: 0.1
+  requires: {stock: {weapon: 1}}
+  effects: {stock_weapon: -1, wealth: 4}
+
+steal:
+  label: "robbed {target}"
+  target: npc_in_region
+  crime: true
+  gains: {wealth: 1.0}
+  risk: 0.6
+  requires: {target_wealth_min: 1}
+  effects: {target_wealth: -3, target_stock_supplies: -1, chaos: 2}
+
+lie_low:
+  label: "lay low"
+  gains: {security: 1.0}
+  risk: 0.0
+  effects: {}
+
+research:
+  label: "studied ancient texts"
+  gains: {knowledge: 1.0}
+  risk: 0.2
+  requires: {wealth_min: 1}
+  effects: {knowledge: 2, wealth: -1}
+
+forbidden_research:
+  label: "opened a forbidden grimoire"
+  gains: {knowledge: 1.0, power: 0.4}
+  risk: 0.7
+  requires: {wealth_min: 1}
+  effects: {knowledge: 4, chaos: 3, wealth: -1}
+
+consult_for_coin:
+  label: "advised a merchant for coin"
+  gains: {wealth: 1.0}
+  risk: 0.1
+  effects: {wealth: 2}
+
+spread:
+  label: "raided {target}"
+  target: adjacent_enemy_region
+  gains: {territory: 1.0, power: 0.4}
+  risk: 0.5
+  requires: {faction_power_min: 12}
+  effects: {contest: true, chaos: 1}
+
+nest:
+  label: "bred a new brood"
+  gains: {power: 1.0}
+  risk: 0.1
+  effects: {power: 3}

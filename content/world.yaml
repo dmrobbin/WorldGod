@@ -1,0 +1,89 @@
+# The starting world for the vertical slice.
+# protected: true means players cannot kill this person (the system can).
+
+factions:
+  crown:        {name: "The Crown",        power: 20}
+  iron:         {name: "Iron Dominion",    power: 15}
+  lantern:      {name: "Lantern Guild",    power: 6}
+  tower:        {name: "Ashen Tower",      power: 8}
+  brood:        {name: "The Brood",        power: 8}
+  free_smiths:  {name: "Free Smiths",      power: 4}
+
+regions:
+  capital:
+    name: "Capital"
+    owner: crown
+    stability: 60
+    defense: 25
+    neighbors: [ashford]
+  ashford:
+    name: "Ashford"
+    owner: iron
+    stability: 40
+    defense: 25
+    neighbors: [capital, marrow]
+  marrow:
+    name: "Marrow Wood"
+    owner: brood
+    stability: 30
+    defense: 15
+    neighbors: [ashford]
+
+npcs:
+  aldren:
+    name: "King Aldren"
+    faction: crown
+    region: capital
+    archetype: king
+    protected: true
+    wealth: 10
+    knowledge: 1
+  varnok:
+    name: "Governor Varnok"
+    faction: iron
+    region: ashford
+    archetype: tyrant
+    protected: true
+    wealth: 8
+  brannoc:
+    name: "Smith Brannoc"
+    faction: free_smiths
+    region: ashford
+    archetype: blacksmith
+    protected: true
+    wealth: 1
+    tags: [service]
+    inventory: {supplies: 1}
+  sable:
+    name: "Sable Wick"
+    faction: lantern
+    region: ashford
+    archetype: thief
+    protected: false
+    wealth: 2
+  oriel:
+    name: "Oriel the Hollow"
+    faction: tower
+    region: marrow
+    archetype: wizard
+    protected: true
+    wealth: 6
+    knowledge: 5
+  maw:
+    name: "Queen Maw"
+    faction: brood
+    region: marrow
+    archetype: monster_queen
+    protected: true
+    wealth: 0
+
+players:
+  pa:
+    name: "Player A"
+    region: ashford
+    power: 5
+    inventory: {ore: 1}
+  pb:
+    name: "Player B"
+    region: ashford
+    power: 6

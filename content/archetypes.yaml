@@ -1,0 +1,32 @@
+# Archetypes: what each kind of NPC wants (drives), how much it fears risk,
+# and which actions it may consider. Drives are weights, not targets.
+
+king:
+  drives: {order: 1.0, power: 0.5, wealth: 0.3, territory: 0.4, knowledge: 0.1, security: 0.2}
+  risk_aversion: 0.6
+  actions: [keep_order, fortify, collect_taxes]
+
+tyrant:
+  drives: {power: 1.0, wealth: 0.6, order: 0.2}
+  risk_aversion: 0.4
+  actions: [consolidate_rule, extort]
+
+blacksmith:
+  drives: {wealth: 1.0, order: 0.1}
+  risk_aversion: 0.1
+  actions: [repair_for_coin, buy_supplies, craft_stock, sell_weapons]
+
+thief:
+  drives: {wealth: 1.0, security: 0.4}
+  risk_aversion: 0.3
+  actions: [steal, lie_low]
+
+wizard:
+  drives: {knowledge: 1.0, power: 0.3, wealth: 0.5}
+  risk_aversion: 0.2
+  actions: [research, forbidden_research, consult_for_coin]
+
+monster_queen:
+  drives: {territory: 1.0, power: 0.6}
+  risk_aversion: 0.2
+  actions: [spread, nest]

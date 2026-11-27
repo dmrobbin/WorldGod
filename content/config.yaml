@@ -1,0 +1,33 @@
+# Tunable numbers. Change a value, rerun `python simulate.py`, compare.
+
+time:
+  day_hours: 2.0        # real hours per in-game day
+  cycle_days: 1         # in-game days per world update (cycle)
+
+balance:
+  decay: 0.1            # how fast Order/Chaos drift back toward equilibrium each cycle
+  equilibrium: 50
+  threshold: 70         # past this, counter-pressure spawns
+  counter_strength: 3   # how much counter-pressure each cycle adds
+  faction_decay: 0.05   # how fast faction power drifts back to its base (stops snowballing)
+
+npc:
+  act_threshold: 0.2    # an NPC only acts if its best option scores above this
+  noise: 0.3            # random spread added to scores so NPCs aren't robotic
+
+echo:
+  lifespan_cycles: 5    # how long a generated thief-monster stays in the world
+
+factions:
+  directive_bonus: 0.8    # score bonus for a member's action that matches its leader's order
+  threat_ratio: 1.5       # a faction this many times weaker than the strongest rival seeks allies
+  alliance_gain: 30       # relation gained when an alliance forms
+  alliance_threshold: 20  # relation at or above this counts as allied
+  accept_threshold: -10   # a proposal is accepted if the partner's relation is at least this
+  hostile_threshold: -20  # a faction raids neighbours at or below this relation
+
+relations:
+  raid_won: -12         # change when a faction takes a region from another faction
+  raid_lost: -6         # change when a faction's raid is driven back
+  theft: -4             # change when an NPC robs an NPC of another faction
+  decay: 0.05           # how fast every relation drifts back toward neutral each cycle
