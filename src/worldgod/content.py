@@ -1,17 +1,25 @@
 """Loads the YAML content, checks it for broken references, and builds a fresh world."""
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import yaml
 
-from .model import Faction, NPC, Player, Region, World
+from .model import Faction, God, Goddess, NPC, Player, Region, Temple, World
 from .rules import SIMPLE_EFFECTS
+from .roster import DEFAULT_CLASS
 
 DRIVES = {"order", "wealth", "power", "knowledge", "territory", "security"}
-TARGET_KINDS = {"npc_in_region", "adjacent_enemy_region"}
-TAGS = {"order", "chaos", "raid", "recruit", "defense", "rule", "wealth", "economy", "knowledge", "hide", "crime"}
+TARGET_KINDS = {"npc_in_region", "adjacent_enemy_region", "human_in_region", "hostile_in_region", "rival_temple",
+                "commoner_in_region", "trainer_in_region", "adjacent_region", "noble_in_region", "gear_in_region", "smith_in_region", "gear_in_custody", "enchanter_in_region"}
+TAGS = {"order", "chaos", "raid", "recruit", "defense", "rule", "wealth", "economy", "knowledge", "hide", "crime",
+        "hunt", "preserve", "faith"}
+REQUIREMENT_KEYS = {"wealth_min", "stock", "faction_power_min", "target_wealth_min",
+                    "knowledge_min", "region_stability_min", "faction_need", "region", "equipped", "food_min",
+                    "room", "smith_level_min", "ground_gear", "ground_gear_below", "gear_to_take_up",
+                    "skill", "mp", "terrain", "realm_below", "realm_above", "settlement_purse", "payroll_cover"}
+SETTLEMENT_KINDS = ("city", "town", "village")
 
 
 @dataclass
@@ -20,21 +28,38 @@ class Content:
     actions: dict
     archetypes: dict
     world: dict
+    classes: dict
+    skills: dict
+    dungeons: dict
+    abilities: dict
+    monsters: dict = field(default_factory=dict)  # monster lines, by id (see monsters.py)
+    mutations: dict = field(default_factory=dict)  # body-part mutations, by id (see monsters.grow_mutation)
+    wild: dict = field(default_factory=dict)       # wild monsters that roam outside settlements, by id (see wild.py)
 
 
 def _known_effect(key: str) -> bool:
-    return key in SIMPLE_EFFECTS or key.startswith(("target_stock_", "stock_"))
+    return key in SIMPLE_EFFECTS or key in ("build_temple", "temple_damage", "recruit_commoner",
+                                             "region_consume", "region_produce", "hatch", "lay_low",
+                                             "forge", "brew", "equip", "sell_gear", "spend_mp", "change_class", "improve",
+                                             "earn", "levy", "loot", "trade_buy", "trade_sell", "travel", "ability_hit", "treasury_pay", "proclaim_heir", "enhance", "enchant", "buy_essence", "hand_over_gear") \
+        or key.startswith(("target_stock_", "stock_"))
 
 
 def validate_content(c: Content) -> list[str]:
     """Return a list of human-readable problems. Empty means the content is consistent."""
     errors: list[str] = []
+    from .monsters import mutation_problems
+    errors.extend(mutation_problems(c))
+    from .wild import wild_problems
+    errors.extend(wild_problems(c))
     w = c.world
     factions, regions, npcs, players = w["factions"], w["regions"], w["npcs"], w["players"]
 
     for aid, a in c.actions.items():
         target = a.get("target")
         effects = a.get("effects", {})
+        if effects.get("wealth", 0) > 0:
+            errors.append(f"action {aid}: grants coin outright; use earn or levy so the coin comes from people")
         if target is not None and target not in TARGET_KINDS:
             errors.append(f"action {aid}: unknown target {target!r}")
         for d in a.get("gains", {}):
@@ -47,6 +72,14 @@ def validate_content(c: Content) -> list[str]:
             errors.append(f"action {aid}: has target effects but no target")
         if effects.get("contest") and target != "adjacent_enemy_region":
             errors.append(f"action {aid}: contest needs target adjacent_enemy_region")
+        if "forge" in effects:
+            forge_spec = effects["forge"]
+            materials = c.config.get("gear", {}).get("materials", {})
+            categories = c.config.get("gear", {}).get("categories", {})
+            if forge_spec.get("category") not in categories:
+                errors.append(f"action {aid}: forge category {forge_spec.get('category')!r} is unknown")
+            if forge_spec.get("material") not in materials:
+                errors.append(f"action {aid}: forge material {forge_spec.get('material')!r} is unknown")
 
     for name, spec in c.archetypes.items():
         for d in spec.get("drives", {}):
@@ -64,6 +97,8 @@ def validate_content(c: Content) -> list[str]:
     for rid, r in regions.items():
         if r["owner"] not in factions:
             errors.append(f"region {rid}: unknown owner {r['owner']!r}")
+        if r.get("capacity", 0) < 0:
+            errors.append(f"region {rid}: capacity cannot be negative")
         for n in r["neighbors"]:
             if n not in regions:
                 errors.append(f"region {rid}: unknown neighbor {n!r}")
@@ -80,41 +115,318 @@ def validate_content(c: Content) -> list[str]:
             errors.append(f"npc {nid}: unknown archetype {n['archetype']!r}")
 
     for fid, f in factions.items():
+        for aid in f.get("actions", []):
+            if aid not in c.actions:
+                errors.append(f"faction {fid}: unknown action {aid!r}")
         leader = npcs.get(f["leader"])
         if leader is None:
             errors.append(f"faction {fid}: leader {f['leader']!r} does not exist")
         elif leader.get("faction") != fid or leader.get("role") != "leader":
             errors.append(f"faction {fid}: leader {f['leader']!r} must be a leader of this faction")
 
+    for rid, r in regions.items():
+        for spot in r.get("settlements", []):
+            governor = npcs.get(spot.get("governor", ""))
+            if governor is None:
+                errors.append(f"settlement {spot.get('name')!r} in {rid} needs a governor who exists")
+            elif governor.get("faction") != r["owner"]:
+                errors.append(f"settlement {spot.get('name')!r} in {rid}: its governor must belong to {r['owner']}")
+            if spot.get("kind") not in SETTLEMENT_KINDS:
+                errors.append(f"settlement {spot.get('name')!r} in {rid}: kind must be city, town or village")
+            if len(spot.get("at", [])) != 2:
+                errors.append(f"settlement {spot.get('name')!r} in {rid}: at needs [x, y]")
+
+    materials = c.config.get("gear", {}).get("materials", {})
+    categories = c.config.get("gear", {}).get("categories", {})
+    for aid, a in c.actions.items():
+        if "forge" in a.get("effects", {}) and a["effects"]["forge"].get("category") not in categories:
+            errors.append(f"action {aid}: forge category {a['effects']['forge'].get('category')!r} is unknown")
+    for nid, n in npcs.items():
+        for g in n.get("gear", []):
+            if g.get("category") not in categories:
+                errors.append(f"npc {nid}: gear category {g.get('category')!r} is unknown")
+            if g.get("material") not in materials:
+                errors.append(f"npc {nid}: gear material {g.get('material')!r} is unknown")
+            if g.get("quality") not in ("F", "E", "D", "C", "B", "A"):
+                errors.append(f"npc {nid}: gear quality needs a grade from F to A")
+
+    for nid, n in npcs.items():
+        affinity = n.get("order_affinity", 50)
+        if not 0 <= affinity <= 100:
+            errors.append(f"npc {nid}: order_affinity must be between 0 and 100")
+
+    for aid, a in c.actions.items():
+        for key in a.get("requires", {}):
+            if key not in REQUIREMENT_KEYS:
+                errors.append(f"action {aid}: unknown requirement {key!r}")
+
+    for sid, sk in c.skills.items():
+        if "class" not in sk and "family" not in sk and "monster" not in sk:  # a monster skill belongs to a line
+            errors.append(f"skill {sid}: needs a class, a family or a monster line")
+        if "class" in sk and sk["class"] not in c.classes:
+            errors.append(f"skill {sid}: unknown class {sk.get('class')!r}")
+        for prereq in sk.get("requires_skills", []):
+            if prereq not in c.skills:
+                errors.append(f"skill {sid}: needs unknown skill {prereq!r}")
+        if sk.get("kind") not in ("passive", "active"):
+            errors.append(f"skill {sid}: kind must be passive or active")
+        if sk.get("kind") == "active" and sk.get("action") not in c.actions:
+            errors.append(f"skill {sid}: active skill needs an existing action")
+        for stat in sk.get("requires", {}):
+            if stat not in ("STR", "DEX", "CON", "INT", "WIS", "CHA"):
+                errors.append(f"skill {sid}: unknown stat {stat!r}")
+        if sk.get("gear", "any") not in ("any", "shield", "heavy_armour", "focus", "light_weapon"):
+            errors.append(f"skill {sid}: unknown gear condition {sk.get('gear')!r}")
+
+    for name, cls in c.classes.items():
+        for stat in ("STR", "DEX", "CON", "INT", "WIS", "CHA"):
+            if cls.get("grades", {}).get(stat) not in ("F", "E", "D", "C", "B", "A"):
+                errors.append(f"class {name}: {stat} needs a grade from F to A")
+    for nid, n in npcs.items():
+        if n.get("class", "villager") not in c.classes:
+            errors.append(f"npc {nid}: unknown class {n.get('class')!r}")
+        if not 1 <= n.get("level", 1) <= 100:
+            errors.append(f"npc {nid}: level must be between 1 and 100")
+        if n.get("faith", "") not in ("", "order", "chaos", "discord"):
+            errors.append(f"npc {nid}: faith must be order, chaos, discord or empty")
+
     for pid, p in players.items():
+        if p.get("class", DEFAULT_CLASS) not in c.classes:
+            errors.append(f"player {pid}: unknown class {p.get('class')!r}")
         if p["region"] not in regions:
             errors.append(f"player {pid}: unknown region {p['region']!r}")
 
+    for role, fid in c.config.get("factions", {}).get("roles", {}).items():  # the realm and monsters must be real factions
+        if fid not in factions:
+            errors.append(f"factions.roles.{role} names {fid!r}, which is not a faction in world.yaml")
+    for entry in w.get("initial_relations", []):
+        a, b = entry[0], entry[1]
+        if a not in factions or b not in factions:
+            errors.append(f"initial relation {a}/{b}: unknown faction")
+
+    for gid, g in w.get("goddesses", {}).items():
+        if g.get("alignment") not in ("order", "chaos", "discord"):
+            errors.append(f"goddess {gid}: alignment must be 'order', 'chaos' or 'discord'")
+
+    dungeons = c.dungeons
+    for tid, theme in dungeons.get("themes", {}).items():
+        for mid in theme.get("room_monsters", []):
+            if mid not in dungeons.get("monsters", {}):
+                errors.append(f"dungeon theme {tid}: unknown monster {mid}")
+        if "boss" not in theme:
+            errors.append(f"dungeon theme {tid}: needs a boss")
+    for mid, m in dungeons.get("monsters", {}).items():
+        for key in ("hp", "attack", "armour", "speed"):
+            if m.get(key, -1) < 0:
+                errors.append(f"monster {mid}: {key} must be zero or more")
+
+    for cid, cls in c.classes.items():
+        tier = cls.get("tier", "basic")
+        if tier not in ("basic", "advanced", "epic", "hybrid"):
+            errors.append(f"class {cid}: tier must be basic, advanced, epic or hybrid")
+        if tier != "basic" and not cls.get("special") and not cls.get("prerequisites", {}).get("skills"):  # special classes need only the proclamation
+            errors.append(f"class {cid}: a {tier} class needs a skill from another class as a prerequisite")
+        if tier == "hybrid" and len(cls.get("prerequisites", {}).get("skills", [])) < 2:
+            errors.append(f"class {cid}: a hybrid class needs skills from at least two classes")
+        if "caste" in cls and cls["caste"] not in ("laborer", "noble", "combat"):
+            errors.append(f"class {cid}: caste must be 'laborer', 'noble' or 'combat'")
+
+    for sid, s in c.skills.items():
+        if s.get("upgrade_of") and s["upgrade_of"] not in c.skills:
+            errors.append(f"skill {sid}: upgrades {s['upgrade_of']}, which does not exist")
+        if s.get("choice") and s.get("level", 0) < 20:
+            errors.append(f"skill {sid}: a choice is offered from level 20, not {s.get('level')}")
+    slots: dict = {}
+    for sid, s in c.skills.items():
+        if s.get("choice"):
+            slots.setdefault(s["choice"], []).append(sid)
+    for slot, options in slots.items():
+        if len(options) < 2:
+            errors.append(f"choice {slot}: needs at least two options")
+    from .combat import PHYSICAL
+    types = set(PHYSICAL) | {"fire", "frost", "lightning", "poison", "arcane", "void", "force", "radiant",
+                             "necrotic", "psychic"}
+    for aid, ab in c.abilities.items():
+        if ab.get("kind") not in ("damage", "heal"):
+            errors.append(f"ability {aid}: kind must be damage or heal")
+        if ab.get("kind") == "damage" and ab.get("type") not in types:
+            errors.append(f"ability {aid}: unknown damage type {ab.get('type')}")
+        if ab.get("stat") not in ("STR", "DEX", "CON", "INT", "WIS", "CHA"):
+            errors.append(f"ability {aid}: unknown stat {ab.get('stat')}")
+        if ab.get("target") not in ("one_enemy", "all_enemies", "one_ally", "all_allies", "self"):
+            errors.append(f"ability {aid}: unknown target {ab.get('target')}")
+    for sid, sk in c.skills.items():
+        if sk.get("ability") and sk["ability"] not in c.abilities:
+            errors.append(f"skill {sid}: names an ability that does not exist: {sk['ability']}")
+    for gid, g in w.get("gods", {}).items():
+        if g.get("power", -1) < 0 or g.get("income", -1) < 0:
+            errors.append(f"god {gid}: power and income must be zero or more")
+        if not g.get("domain"):
+            errors.append(f"god {gid}: needs a domain")
+
+    for cid, cls in c.classes.items():
+        for required in (cls.get("prerequisites") or {}).get("classes", []):
+            if required not in c.classes:
+                errors.append(f"class {cid}: prerequisite class does not exist: {required}")
+    # class references in config and in the world's people must name classes that exist
+    cfg, w = c.config, c.world or {}
+    refs = []
+    refs += [("economy.subsidy.classes", x) for x in cfg.get("economy", {}).get("subsidy", {}).get("classes", [])]
+    refs += [("guild.training", x) for x in cfg.get("guild", {}).get("training", [])]
+    refs += [("adventurers.classes", x) for x in (cfg.get("adventurers", {}).get("classes") or {})]
+    refs += [("economy.wages", x) for x in (cfg.get("economy", {}).get("wages") or {})]
+    refs += [("adventurers.noble_class", cfg.get("adventurers", {}).get("noble_class"))]
+    refs += [("retirees.classes", x) for x in (cfg.get("retirees", {}).get("classes") or {}).values()]
+    refs += [(f"world.npcs.{pid}", npc.get("class")) for pid, npc in (w.get("npcs") or {}).items()]
+    refs += [(f"world.players.{pid}", pl.get("class", pl.get("cls"))) for pid, pl in (w.get("players") or {}).items()]
+    for where, cls in refs:
+        if cls is not None and cls not in c.classes:
+            errors.append(f"{where} names a class that does not exist: {cls}")
+    # the monsters.yaml and class checks follow
+    from .monsters import problems as monster_problems
+    errors.extend(monster_problems(c.monsters, c))
     return errors
 
 
-def load_content(directory: Path) -> Content:
-    def read(name: str) -> dict:
-        return yaml.safe_load((directory / name).read_text(encoding="utf-8"))
+FILES = ("config.yaml", "actions.yaml", "archetypes.yaml", "world.yaml", "classes.yaml", "skills.yaml",
+         "recipes.yaml", "dungeons.yaml", "abilities.yaml", "monsters.yaml", "mutations.yaml", "wild.yaml")
 
+
+def _recipe_actions(recipes: dict, config: dict) -> dict:
+    """Turn each recipe into the action that makes it: what the region must hold, and what it yields."""
+    caps = config.get("gear", {}).get("ground_cap", {})
+    actions = {}
+    for rid, rec in recipes.items():
+        category = config.get("gear", {}).get("categories", {}).get(rec.get("category"), {})
+        kind = category.get("kind", "weapon")
+        requires = {"region": dict(rec.get("inputs", {}))}
+        if "smith_level" in rec:
+            requires["smith_level_min"] = rec["smith_level"]
+        if "brews" in rec:  # a consumable (a potion, camp kit): made into the maker's own things, not gear
+            actions[rid] = {
+                "maker": rec.get("maker"),
+                "label": rec.get("label", rid),
+                "tags": list(rec.get("tags", ["economy"])),
+                "gains": {"wealth": rec.get("wealth", 1.2)},
+                "risk": rec.get("risk", 0.1),
+                "requires": requires,
+                "effects": {
+                    "region_consume": dict(rec.get("inputs", {})),
+                    "brew": {"item": rec["brews"], "qty": rec.get("qty", 1)},
+                    "earn": rec.get("price", 3),
+                },
+            }
+            continue
+        if kind in caps:
+            requires["ground_gear_below"] = {kind: caps[kind]}  # no making into a glut
+        actions[rid] = {
+            "maker": rec.get("maker"),
+            "label": rec.get("label", rid),
+            "tags": list(rec.get("tags", ["economy"])),
+            "gains": {"wealth": rec.get("wealth", 1.2)},
+            "risk": rec.get("risk", 0.1),
+            "requires": requires,
+            "effects": {
+                "region_consume": dict(rec.get("inputs", {})),
+                "forge": {"category": rec.get("category"), "material": rec.get("material")},
+                "earn": rec.get("price", 3),  # the customers who buy what the maker makes pays for it
+            },
+        }
+    return actions
+
+
+def _flatten_skills(grouped: dict) -> dict:
+    """skills.yaml groups skills under the class that can learn them. Flatten to one entry per skill."""
+    return {sid: spec for group in (grouped or {}).values() for sid, spec in (group or {}).items()}
+
+
+class _UniqueKeyLoader(yaml.SafeLoader):
+    """A YAML loader that refuses a repeated key in one mapping. Plain YAML keeps the last copy and drops the rest
+    without warning, so a duplicate skill or action would silently disappear."""
+
+
+def _no_duplicate_keys(loader, node, deep=False):
+    seen = set()
+    for key_node, _ in node.value:
+        key = loader.construct_object(key_node, deep=deep)
+        if key in seen:
+            raise ValueError(f"duplicate key {key!r} at line {key_node.start_mark.line + 1}")
+        seen.add(key)
+    return yaml.SafeLoader.construct_mapping(loader, node, deep)
+
+
+_UniqueKeyLoader.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, _no_duplicate_keys)
+
+
+def _families(classes: dict, skills: dict) -> None:
+    """Every class gets 'families': the families it names, plus the family of each skill it requires (a required skill
+    from a previous class passes its family down). 'family' is kept as the main one, for the code that reads one family."""
+    for cid, cls in classes.items():
+        named = cls.get("family")
+        names = [named] if isinstance(named, str) else list(named or [])
+        for sid in (cls.get("prerequisites") or {}).get("skills", []):
+            sk = skills.get(sid, {})
+            fam = sk.get("family") or (classes.get(sk.get("class"), {}).get("family") if sk.get("class") else None)
+            if isinstance(fam, list):
+                fam = fam[0] if fam else None
+            if fam and fam not in names:
+                names.append(fam)
+        cls["families"] = names
+        cls["family"] = names[0] if names else None
+
+
+def parse_content(texts: dict[str, str]) -> Content:
+    """Build validated content from the raw text of each file. Raises ValueError if it is inconsistent."""
+    def read(name: str) -> dict:
+        return yaml.load(texts[name], Loader=_UniqueKeyLoader)
+
+    config = read("config.yaml")
+    actions = read("actions.yaml")
+    archetypes = read("archetypes.yaml")
+    for rid, action in _recipe_actions(read("recipes.yaml") or {}, config).items():
+        actions[rid] = action  # every recipe is an action its maker can take
+        maker = archetypes.get(action["maker"], {})
+        maker.setdefault("actions", []).append(rid)
+    for entry in actions.values():
+        entry.pop("maker", None)  # the maker is only bookkeeping for the archetype list
+
+    monster_lines = (read("monsters.yaml") or {}).get("lines", {}) or {}
+    skills = _flatten_skills(read("skills.yaml"))
+    from .monsters import merge_into_skills
+    merge_into_skills(monster_lines, skills)
     content = Content(
-        config=read("config.yaml"),
-        actions=read("actions.yaml"),
-        archetypes=read("archetypes.yaml"),
+        config=config,
+        actions=actions,
+        archetypes=archetypes,
         world=read("world.yaml"),
+        classes=read("classes.yaml"),
+        skills=skills,
+        dungeons=read("dungeons.yaml"),
+        abilities=(read("abilities.yaml") or {}).get("abilities", {}),
+        monsters=monster_lines,
+        mutations=(read("mutations.yaml") or {}).get("mutations", {}) or {},
+        wild=(read("wild.yaml") or {}).get("wild", {}) or {},
     )
+    _families(content.classes, content.skills)
     errors = validate_content(content)
     if errors:
         raise ValueError("Content has problems:\n  " + "\n  ".join(errors))
     return content
 
 
+def load_content(directory: Path) -> Content:
+    texts = {name: (directory / name).read_text(encoding="utf-8") for name in FILES}
+    return parse_content(texts)
+
+
 def build_world(content: Content, seed: str) -> World:
     w = content.world
     factions = {
         fid: Faction(
-            id=fid, name=f["name"], desired_gap=f["desired_gap"], tolerance=f["tolerance"],
-            can_ally=f["can_ally"], leader_id=f["leader"],
+            id=fid, name=f["name"], desired_score=f["desired_score"], tolerance=f["tolerance"],
+            can_ally=f["can_ally"], leader_id=f["leader"], actions=list(f.get("actions", [])),
+            human=f.get("human", True), reluctant=f.get("reluctant", False),
+            dormant_cycles=f.get("dormant_cycles", 0),
         )
         for fid, f in w["factions"].items()
     }
@@ -129,20 +441,97 @@ def build_world(content: Content, seed: str) -> World:
         nid: NPC(
             id=nid, name=n["name"], faction=n.get("faction"), region=n["region"],
             archetype=n["archetype"], protected=n.get("protected", True),
-            role=n.get("role", "member"), power=n.get("power", 1.0),
-            base_power=n.get("power", 1.0),
+            role=n.get("role", "member"), heir=n.get("heir", ""), hidden=n.get("hidden", False),
+            power=n.get("power", 1.0),
+            order_affinity=n.get("order_affinity", 50.0),
+            base_power=n.get("power", 1.0), base_wealth=n.get("wealth", 0),
             wealth=n.get("wealth", 0), knowledge=n.get("knowledge", 0),
             tags=list(n.get("tags", [])), inventory=dict(n.get("inventory", {})),
+            cls=n.get("class", "villager"), faith=n.get("faith", ""),
         )
         for nid, n in w["npcs"].items()
     }
     players = {
         pid: Player(
-            id=pid, name=p["name"], region=p["region"], power=p["power"],
+            id=pid, name=p["name"], region=p["region"], power=p.get("power", 1.0),
             wealth=p.get("wealth", 0), knowledge=p.get("knowledge", 0),
             inventory=dict(p.get("inventory", {})),
+            cls=p.get("class", DEFAULT_CLASS), faith=p.get("faith", ""),
         )
         for pid, p in w["players"].items()
     }
-    return World(seed=seed, factions=factions, regions=regions, npcs=npcs, players=players,
-                 settings=content.config)
+    goddesses = {
+        gid: Goddess(id=gid, name=g["name"], alignment=g["alignment"], power=g["power"])
+        for gid, g in w.get("goddesses", {}).items()
+    }
+    gods = {
+        gid: God(id=gid, name=g["name"], domain=g["domain"], power=g["power"], income=g["income"])
+        for gid, g in w.get("gods", {}).items()
+    }
+    temples = {
+        tid: Temple(id=tid, region=tp["region"], goddess=tp["goddess"])
+        for tp in w.get("temples", []) for tid in [tp["id"]]
+    }
+    for f in factions.values():
+        f.treasury = w["factions"][f.id].get("treasury", content.config["economy"]["treasury_start"])  # a faction may start richer
+    for person in npcs.values():  # every human starts with enough coin to live on for a while
+        faction = factions.get(person.faction)
+        if faction is None or faction.human:
+            person.wealth = max(person.wealth, content.config["economy"]["starting_coin"])
+    world = World(seed=seed, factions=factions, regions=regions, npcs=npcs, players=players,
+                  goddesses=goddesses, temples=temples, settings=content.config, content=content,
+                  gods=gods)
+    world.power_minted = sum(god.power for god in gods.values())  # the starting power is all minted here
+    from .population import new_commoner
+    from .economy import generate as generate_map
+    generate_map(world, content)
+    from .model import Settlement
+    settle_cfg = content.config["settlements"]
+    for rid, r in w["regions"].items():
+        world.regions[rid].capacity = r.get("capacity", 0)
+        for spot in r.get("settlements", []):  # towns and villages stand on zones the region holds
+            zone_id = f"z{spot['at'][0]}-{spot['at'][1]}"
+            if world.zones[zone_id].region != rid:
+                raise ValueError(f"settlement {spot['name']} is not on land held by region {rid}")
+            sid = f"{rid}-{spot['name'].lower().replace(' ', '-')}"
+            stats = settle_cfg[spot["kind"]]
+            world.settlements[sid] = Settlement(id=sid, name=spot["name"], region=rid, kind=spot["kind"],
+                                                zone=zone_id, capacity=stats["capacity"], defence=stats["defence"],
+                                                purse=content.config["economy"]["purse_start"],
+                                                governor=spot.get("governor", ""))
+            world.zones[zone_id].settlement = spot["kind"]
+            world.regions[rid].capacity += stats["capacity"]
+        for k in range(r.get("commoners", 0)):
+            new_commoner(world, content, rid, 0, k, level=content.config["population"]["commoner_level"])
+    from .model import Guild
+    for rid, r in w["regions"].items():  # every city keeps an adventurers' guild
+        if any(s.region == rid and s.kind == "city" for s in world.settlements.values()):
+            gid = f"guild-{rid}"
+            world.guilds[gid] = Guild(id=gid, name=f"Adventurers' Guild of {r['name']}", region=rid,
+                                      purse=content.config["guild"]["start_purse"])
+    from .character import initialise
+    for nid, n in w["npcs"].items():
+        initialise(world.npcs[nid], content.classes[n.get("class", "villager")], world, content, n.get("level", 1))
+    from .gear import make_item
+    for nid, n in w["npcs"].items():
+        for g in n.get("gear", []):  # starting gear is carried, not lying about
+            make_item(world, n["region"], g["category"], g["material"], g["quality"], owner=nid)
+    for pid, p in w["players"].items():
+        initialise(world.players[pid], content.classes[p.get("class", DEFAULT_CLASS)], world, content,
+                   p.get("level", 1))
+    from .relations import pair_key
+    for entry in w.get("initial_relations", []):
+        a, b, value = entry[0], entry[1], entry[2]
+        key = pair_key(a, b)
+        world.relations[key] = float(value)
+        if len(entry) > 3 and entry[3] == "fixed":
+            world.fixed_relations.add(key)
+    from .money import total_coin
+    world.coin_minted = total_coin(world)  # the endowment: the only coin the world ever has or creates
+    from .recruitment import seed as seed_adventurers
+    seed_adventurers(world, content)  # the realm starts with enough adventurers to meet its ratio
+    from .retirees import seed as seed_retirees
+    seed_retirees(world, content)  # one retired master per class family, housed by the first guild
+    from .dungeon_ops import create_lair
+    create_lair(world, content)  # the brood queen's lair is part of the world from the start
+    return world

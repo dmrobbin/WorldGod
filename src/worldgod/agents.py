@@ -5,6 +5,7 @@ they're made in.
 """
 from __future__ import annotations
 
+from .goddess import champion_actions, champion_tags, favour_bonus
 from .model import Candidate, World
 from .rules import requirements_met
 
@@ -20,6 +21,47 @@ def _candidate_targets(action: dict, npc, world: World) -> list[str | None]:
             if other.region == npc.region and other.id != npc.id
             and not other.protected and other.wealth > 0
         ]
+    if kind == "adjacent_region":
+        return sorted(world.regions[npc.region].neighbors)
+    if kind == "trainer_in_region":  # anyone else here may teach; the rules decide who can afford and qualify
+        return [o.id for o in sorted(world.npcs.values(), key=lambda n: n.id)
+                if o.region == npc.region and o.id != npc.id and o.cls != npc.cls]
+    if kind == "smith_in_region":  # a person here who can enhance gear, other than the person asking
+        from .gear import can_enhance
+        return [o.id for o in sorted(world.npcs.values(), key=lambda n: n.id)
+                if o.region == npc.region and o.id != npc.id and can_enhance(world.content, o)]
+    if kind == "enchanter_in_region":  # a person here who can imbue brood enchantments, other than the person asking
+        from .gear import can_enchant
+        return [o.id for o in sorted(world.npcs.values(), key=lambda n: n.id)
+                if o.region == npc.region and o.id != npc.id and can_enchant(world.content, o)]
+    if kind == "gear_in_custody":  # gear this smith is holding for enhancement
+        return sorted(g.id for g in world.gear.values() if g.custody == npc.id)
+    if kind == "noble_in_region":  # a noble of the realm who can be proclaimed heir
+        from .progression import proclaimable
+        return [o.id for o in sorted(world.npcs.values(), key=lambda n: n.id)
+                if o.region == npc.region and o.faction == npc.faction and o.id != npc.id and proclaimable(world, o)]
+    if kind == "commoner_in_region":
+        if world.regions[npc.region].owner != npc.faction:
+            return []
+        return [o.id for o in sorted(world.npcs.values(), key=lambda n: n.id)
+                if o.region == npc.region and o.faction is None and o.cls == "villager" and o.id != npc.id]
+    if kind == "rival_temple":
+        from .goddess import blessing_goddess
+        gid = blessing_goddess(world, npc)
+        here = world.regions[npc.region].neighbors + [npc.region]
+        return sorted(t.id for t in world.temples.values()
+                      if t.goddess != gid and t.region in here)
+    if kind in ("human_in_region", "hostile_in_region"):
+        from .rules import is_enemy, is_human
+        found = []
+        for other in sorted(world.npcs.values(), key=lambda n: n.id):
+            if other.region != npc.region or other.id == npc.id:
+                continue
+            if kind == "human_in_region" and is_human(world, other):
+                found.append(other.id)
+            if kind == "hostile_in_region" and is_enemy(world, npc, other):
+                found.append(other.id)
+        return found
     if kind == "adjacent_enemy_region":
         return sorted(
             rid for rid in world.regions[npc.region].neighbors
@@ -28,20 +70,46 @@ def _candidate_targets(action: dict, npc, world: World) -> list[str | None]:
     raise ValueError(f"unknown target kind {kind!r}")
 
 
+def blessing_changed(candidates: list[Candidate], chosen: Candidate | None) -> bool:
+    """Would the choice differ without the blessing's bonus? If so, the blessing decided it."""
+    eligible = [c for c in candidates if c.eligible]
+    if chosen is None or not eligible:
+        return False
+    without = max(eligible, key=lambda c: c.score - c.blessing)
+    return (without.action_id, without.target_id) != (chosen.action_id, chosen.target_id)
+
+
 def choose_action(npc, world: World, content, rng) -> tuple[Candidate | None, list[Candidate]]:
     """Score every option this NPC could take.
 
     Returns (chosen, all_candidates). chosen is None if nothing clears the threshold.
     """
+    if "wild" in npc.tags:  # wild creatures roam; nobody decides for them
+        return None, []
     arch = content.archetypes[npc.archetype]
     cfg = content.config["npc"]
     faction = world.factions.get(npc.faction) if npc.faction else None
     order_tags = set(faction.order_tags) if faction else set()
+    secondary_tags = set(faction.order_secondary) if faction else set()
+    blessed_tags = champion_tags(world, npc.id)
     candidates: list[Candidate] = []
-    for action_id in arch["actions"]:
+    available = list(arch["actions"]) + (list(faction.actions) if faction else [])
+    if faction and world.cycle < faction.dormant_cycles:  # a dormant faction holds its own actions back for now
+        available = [a for a in available if a not in faction.actions]
+    available += [a for a in champion_actions(world, npc) if a not in available]
+    from .skills import skill_actions
+    available += [a for a in skill_actions(npc, content, world) if a not in available]
+    for action_id in available:
         action = content.actions[action_id]
-        directive = (content.config["factions"]["directive_bonus"]
-                     if set(action.get("tags", [])) & order_tags else 0.0)
+        tags = set(action.get("tags", []))
+        bonus = content.config["factions"]["directive_bonus"]
+        directive = bonus if tags & order_tags else (bonus / 2 if tags & secondary_tags else 0.0)
+        if tags & blessed_tags:
+            directive += content.config["goddesses"]["champion_bonus"]
+            blessing = content.config["goddesses"]["champion_bonus"]
+        else:
+            blessing = 0.0
+        directive += favour_bonus(world, content, npc)
         for target_id in _candidate_targets(action, npc, world):
             reason = requirements_met(action, npc, world, target_id)
             if reason is not None:
@@ -53,7 +121,7 @@ def choose_action(npc, world: World, content, rng) -> tuple[Candidate | None, li
             candidates.append(Candidate(
                 action_id, target_id, eligible=True,
                 gain=gain, risk_penalty=risk_penalty, noise=noise, directive=directive,
-                score=gain - risk_penalty + noise + directive,
+                blessing=blessing, score=gain - risk_penalty + noise + directive,
             ))
 
     eligible = [c for c in candidates if c.eligible]

@@ -1,0 +1,8230 @@
+# Skills: abilities learned by levelling up in a class, once the requirements are met.
+#   class:    the class that can learn it. Learning happens at level-up, when level and stats qualify.
+#   level:    the level the person must reach in that class.
+#   requires: stats that must each be MORE than the number given (a stat of 15 does not meet 15).
+#   kind:     passive (acts on its own while its conditions hold) or active (used as an action).
+#   gear:     passive only: the gear condition that must hold (shield, heavy_armour, focus). 'any' for none.
+#   mp:       passive: mana reserved for as long as it is switched on (0 means free to keep).
+#             active: mana spent each time it is used.
+#   effect:   passive only. strength / attack / defence are multipliers added to strength when it applies;
+#             per_ally adds defence for each other defender who has the same skill.
+#   action:   active only: the action this skill makes available.
+
+# core skills belong to a family: every class in that family can learn them, and they survive a class change
+conjurer:
+  conjurers_training:
+    class: conjurer
+    level: 1
+    requires:
+      INT: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Conjurer's Training
+    description: Hours of drill with the staff find the weak point in a spell. +3% critical chance.
+    effect:
+      crit_chance: 0.03
+  arcane_missile:
+    class: conjurer
+    level: 3
+    requires:
+      INT: 12
+    kind: active
+    gear: any
+    mp: 4
+    label: Arcane Missile
+    description: 'A reliable bolt of arcane force at a hostile in the region: 4 mana per use.'
+    ability: arcane_missile
+    action: arcane_missile
+  flame_surge:
+    class: conjurer
+    level: 6
+    requires:
+      INT: 13
+    kind: active
+    gear: any
+    mp: 6
+    label: Flame Surge
+    description: 'A surge of fire that sets the target alight, which burns for two turns: 6 mana per use.'
+    ability: flame_surge
+    action: flame_surge
+  flame_surge_ii:
+    class: conjurer
+    level: 8
+    requires:
+      INT: 14
+    kind: active
+    gear: any
+    mp: 7
+    label: Flame Surge II
+    description: 'A hotter surge, which burns harder: 7 mana per use. Replaces Flame Surge.'
+    ability: flame_surge_ii
+    action: flame_surge_ii
+    upgrade_of: flame_surge
+    requires_skills:
+    - flame_surge
+  elemental_guard:
+    class: conjurer
+    level: 9
+    requires:
+      WIS: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Elemental Guard
+    description: A thin ward that turns magic aside, learned from holding the elements in check.
+    effect:
+      ward: 0.05
+  frost_bind:
+    class: conjurer
+    level: 12
+    requires:
+      INT: 14
+    kind: active
+    gear: any
+    mp: 7
+    label: Frost Bind
+    description: 'A cold lance that slows the target for two turns: 7 mana per use.'
+    ability: frost_bind
+    action: frost_bind
+  spell_precision:
+    class: conjurer
+    level: 15
+    requires:
+      INT: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Spell Precision
+    description: Bolts that find the gap in a guard land hard. +10% critical damage.
+    effect:
+      crit_damage: 0.1
+  charged_bolt:
+    class: conjurer
+    level: 18
+    requires:
+      INT: 15
+    kind: active
+    gear: any
+    mp: 9
+    label: Charged Bolt
+    description: 'A heavier arcane bolt that hits hard for a high price: 9 mana per use.'
+    ability: charged_bolt
+    action: charged_bolt
+core:
+  fortitude:
+    family: martial
+    role: core
+    level: 1
+    requires:
+      CON: 12
+    kind: passive
+    gear: any
+    mp: 0
+    effect:
+      defence: 0.05
+    label: Fortitude
+    description: Hardened by years of hard work. Free to keep.
+  attunement:
+    family: arcane
+    role: core
+    level: 1
+    requires:
+      INT: 12
+    kind: passive
+    gear: any
+    mp: 0
+    effect:
+      strength: 0.05
+    label: Attunement
+    description: A feel for magic that makes every fight a little stronger. Free to keep.
+  evasion:
+    family: martial
+    level: 5
+    requires:
+      DEX: 12
+    kind: passive
+    gear: any
+    mp: 0
+    effect:
+      dodge: 0.06
+    label: Evasion
+    description: Quick feet and a sense for the blow before it lands. +6% dodge.
+  composure:
+    family: social
+    role: core
+    level: 1
+    requires:
+      CHA: 12
+    kind: passive
+    gear: any
+    mp: 0
+    effect:
+      defence: 0.05
+    label: Composure
+    description: A calm bearing under pressure. Free to keep.
+  drilled:
+    family: martial
+    role: core
+    level: 4
+    requires:
+      STR: 12
+    kind: passive
+    gear: any
+    mp: 0
+    effect:
+      crit_chance: 0.05
+    label: Drilled
+    description: Years of drill find the weak point in the armour. +5% critical chance.
+  hardened_blows:
+    family: martial
+    role: core
+    level: 6
+    requires:
+      CON: 13
+    kind: passive
+    gear: any
+    mp: 0
+    effect:
+      crit_damage: 0.06
+    label: Hardened Blows
+    description: A body hardened by work hits with its whole weight. +6% critical damage.
+  shield_discipline:
+    family: martial
+    role: core
+    level: 8
+    requires:
+      STR: 13
+    kind: passive
+    gear: shield
+    mp: 0
+    effect:
+      defence: 0.05
+      per_ally: 0.04
+    label: Shield Discipline
+    description: A held line is worth more than a single hero.
+  focused_mind:
+    family: arcane
+    role: core
+    level: 3
+    requires:
+      INT: 13
+    kind: passive
+    gear: any
+    mp: 0
+    effect:
+      strength: 0.05
+    label: Focused Mind
+    description: A calm head gives the spell its full force.
+  keen_insight:
+    family: arcane
+    role: core
+    level: 6
+    requires:
+      INT: 13
+    kind: passive
+    gear: any
+    mp: 0
+    effect:
+      arcane: 0.06
+    label: Keen Insight
+    description: Arcane spells find the weak point and bite a little harder.
+  arcane_ward:
+    family: arcane
+    role: core
+    level: 9
+    requires:
+      WIS: 13
+    kind: passive
+    gear: any
+    mp: 0
+    effect:
+      defence: 0.08
+    label: Arcane Ward
+    description: A thin shield of force, always present.
+  pleasant_company:
+    family: social
+    role: core
+    level: 6
+    requires:
+      CHA: 13
+    kind: passive
+    gear: any
+    mp: 0
+    effect:
+      recruit: 0.04
+    label: Pleasant Company
+    description: People are easier to win over when they like you.
+  quick_wit:
+    family: social
+    role: core
+    level: 9
+    requires:
+      CHA: 14
+    kind: passive
+    gear: any
+    mp: 0
+    effect:
+      persuade: 0.05
+    label: Quick Wit
+    description: The right word, at the right moment.
+  sway:
+    family: social
+    role: core
+    level: 12
+    requires:
+      CHA: 16
+    kind: passive
+    gear: any
+    mp: 0
+    effect:
+      strength: 0.05
+    label: Sway
+    description: Others follow a confident voice into a fight.
+  mana_well:
+    level: 11
+    requires:
+      INT: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Mana Well
+    description: A deep well of mana steadies the mind. Free to keep.
+    family: arcane
+    role: core
+    effect:
+      strength: 0.06
+  spell_mastery:
+    level: 21
+    requires:
+      INT: 16
+    kind: passive
+    gear: any
+    mp: 0
+    label: Spell Mastery
+    description: Years of casting make the arcane spell itself obey.
+    family: arcane
+    role: core
+    effect:
+      arcane: 0.08
+  arcane_wisdom:
+    level: 31
+    requires:
+      INT: 18
+    kind: passive
+    gear: any
+    mp: 0
+    label: Arcane Wisdom
+    description: Knowing the weave lets a caster stand behind a shield of their own making.
+    family: arcane
+    role: core
+    effect:
+      defence: 0.08
+  steady_casting:
+    level: 12
+    requires:
+      INT: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Steady Casting
+    description: Hands and mind steady together, so the spell holds its shape.
+    family: arcane
+    effect:
+      strength: 0.07
+  spell_shield:
+    level: 15
+    requires:
+      WIS: 14
+    kind: passive
+    gear: any
+    mp: 3
+    label: Spell Shield
+    description: A thin ward of force, kept up while the caster is ready to fight. Reserves 3 mana.
+    family: arcane
+    effect:
+      defence: 0.1
+  arcane_weave:
+    level: 24
+    requires:
+      INT: 17
+    kind: passive
+    gear: focus
+    mp: 2
+    label: Arcane Weave
+    description: With a focus in hand, the caster weaves arcane force into every spell. Reserves 2 mana.
+    family: arcane
+    effect:
+      arcane: 0.08
+  attunement_ii:
+    level: 4
+    requires:
+      INT: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Attunement II
+    description: A deeper feel for magic. Replaces Attunement.
+    family: arcane
+    effect:
+      strength: 0.08
+    requires_skills:
+    - attunement
+    upgrade_of: attunement
+  keen_insight_ii:
+    level: 8
+    requires:
+      INT: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Keen Insight II
+    description: Arcane spells find the weak point sooner and hit harder. Replaces Keen Insight.
+    family: arcane
+    effect:
+      arcane: 0.1
+    requires_skills:
+    - keen_insight
+    upgrade_of: keen_insight
+  steady_casting_ii:
+    level: 16
+    requires:
+      INT: 16
+    kind: passive
+    gear: any
+    mp: 0
+    label: Steady Casting II
+    description: The spell holds its shape through the worst of a fight. Replaces Steady Casting.
+    family: arcane
+    effect:
+      strength: 0.11
+    requires_skills:
+    - steady_casting
+    upgrade_of: steady_casting
+  spell_shield_ii:
+    level: 28
+    requires:
+      WIS: 16
+    kind: passive
+    gear: any
+    mp: 4
+    label: Spell Shield II
+    description: A stronger ward, kept up for 4 mana. Replaces Spell Shield.
+    family: arcane
+    effect:
+      defence: 0.14
+    requires_skills:
+    - spell_shield
+    upgrade_of: spell_shield
+  arcane_weave_ii:
+    level: 36
+    requires:
+      INT: 19
+    kind: passive
+    gear: focus
+    mp: 3
+    label: Arcane Weave II
+    description: A finer weave of arcane force, reserving 3 mana. Replaces Arcane Weave.
+    family: arcane
+    effect:
+      arcane: 0.1
+    requires_skills:
+    - arcane_weave
+    upgrade_of: arcane_weave
+  veterans_grit:
+    level: 11
+    requires:
+      CON: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Veteran's Grit
+    description: Every campaign has taught the veteran to take a hit and keep going.
+    effect:
+      defence: 0.06
+    family: martial
+    role: core
+  battle_honour:
+    level: 21
+    requires:
+      STR: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Battle Honour
+    description: A name earned in fights makes every stroke a sure one. +8% critical chance.
+    effect:
+      crit_chance: 0.08
+    family: martial
+    role: core
+  iron_constitution:
+    level: 31
+    requires:
+      CON: 18
+    kind: passive
+    gear: any
+    mp: 0
+    label: Iron Constitution
+    description: The body that has survived a hundred battles does not easily give out.
+    effect:
+      defence: 0.08
+    family: martial
+    role: core
+  battle_rhythm:
+    level: 9
+    requires:
+      DEX: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Battle Rhythm
+    description: 'Falling into the drum of the fight: the blow comes half a beat late. +4% dodge.'
+    effect:
+      dodge: 0.04
+    family: martial
+  iron_grip:
+    level: 12
+    requires:
+      STR: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Iron Grip
+    description: 'A grip on the hilt that a sword cannot twist free of. The blow lands heavy: +7% critical damage.'
+    effect:
+      crit_damage: 0.07
+    family: martial
+  tactical_sense:
+    level: 15
+    requires:
+      INT: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Tactical Sense
+    description: 'Reading the field: where the enemy is thin, the blow goes in. +4% critical chance.'
+    effect:
+      crit_chance: 0.04
+    family: martial
+  stand_fast:
+    level: 18
+    requires:
+      CON: 15
+    kind: passive
+    gear: shield
+    mp: 0
+    label: Stand Fast
+    description: Feet set, weight low. The line does not move.
+    effect:
+      defence: 0.07
+    family: martial
+  punishing_blows:
+    level: 24
+    requires:
+      STR: 16
+    kind: passive
+    gear: any
+    mp: 0
+    label: Punishing Blows
+    description: Each hit is heavier than the last, until the enemy stops getting up. +10% critical damage.
+    effect:
+      crit_damage: 0.1
+    family: martial
+  drilled_ii:
+    level: 8
+    requires:
+      STR: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Drilled II
+    description: Ten thousand repetitions have become instinct. +9% critical chance. Replaces Drilled.
+    effect:
+      crit_chance: 0.09
+    family: martial
+    upgrade_of: drilled
+    requires_skills:
+    - drilled
+  hardened_blows_ii:
+    level: 16
+    requires:
+      CON: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Hardened Blows II
+    description: A body that has learned to carry the strain of a long fight. +10% critical damage. Replaces Hardened Blows.
+    effect:
+      crit_damage: 0.1
+    family: martial
+    upgrade_of: hardened_blows
+    requires_skills:
+    - hardened_blows
+  shield_discipline_ii:
+    level: 28
+    requires:
+      STR: 16
+    kind: passive
+    gear: shield
+    mp: 0
+    label: Shield Discipline II
+    description: The shield wall is a single animal now, and it is hard to break.
+    effect:
+      defence: 0.08
+      per_ally: 0.06
+    family: martial
+    upgrade_of: shield_discipline
+    requires_skills:
+    - shield_discipline
+  battle_rhythm_ii:
+    level: 36
+    requires:
+      DEX: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Battle Rhythm II
+    description: The drum is inside them. They fight to a tune only they can hear. +8% dodge. Replaces Battle Rhythm.
+    effect:
+      dodge: 0.08
+    family: martial
+    upgrade_of: battle_rhythm
+    requires_skills:
+    - battle_rhythm
+  courtesy:
+    level: 11
+    requires:
+      CHA: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Courtesy
+    description: Manners open doors that force cannot.
+    effect:
+      persuade: 0.04
+    family: social
+    role: core
+  standing:
+    level: 21
+    requires:
+      CHA: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Standing
+    description: A name that people hesitate to strike.
+    effect:
+      defence: 0.05
+    family: social
+    role: core
+  presence:
+    level: 31
+    requires:
+      CHA: 18
+    kind: passive
+    gear: any
+    mp: 0
+    label: Presence
+    description: A room turns when you enter it, and stays turned.
+    effect:
+      strength: 0.06
+    family: social
+    role: core
+  silver_words:
+    level: 12
+    requires:
+      CHA: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Silver Words
+    description: Words that sound like a promise, and are usually kept.
+    effect:
+      persuade: 0.05
+    family: social
+  kind_word:
+    level: 15
+    requires:
+      WIS: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Kind Word
+    description: A timely kindness that makes the listener feel seen.
+    effect:
+      persuade: 0.04
+    family: social
+  gilded_tongue:
+    level: 18
+    requires:
+      CHA: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Gilded Tongue
+    description: The speech is so smooth that the listener does not notice the hook.
+    effect:
+      persuade: 0.06
+    family: social
+  commanding_voice:
+    level: 24
+    requires:
+      CHA: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Commanding Voice
+    description: A voice made to be obeyed, even by those who would rather not.
+    effect:
+      strength: 0.05
+    family: social
+  courtly_manners:
+    level: 30
+    requires:
+      CHA: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Courtly Manners
+    description: Polished manners that make strangers wish to belong.
+    effect:
+      recruit: 0.05
+    family: social
+  pleasant_company_ii:
+    level: 16
+    requires:
+      CHA: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Pleasant Company II
+    description: Everyone you meet leaves feeling they have a friend in you.
+    effect:
+      recruit: 0.08
+    family: social
+    upgrade_of: pleasant_company
+    requires_skills:
+    - pleasant_company
+  quick_wit_ii:
+    level: 28
+    requires:
+      CHA: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Quick Wit II
+    description: The right word arrives before the question is finished.
+    effect:
+      persuade: 0.08
+    family: social
+    upgrade_of: quick_wit
+    requires_skills:
+    - quick_wit
+  sway_ii:
+    level: 32
+    requires:
+      CHA: 16
+    kind: passive
+    gear: any
+    mp: 0
+    label: Sway II
+    description: A crowd that rises as one behind you.
+    effect:
+      strength: 0.08
+    family: social
+    upgrade_of: sway
+    requires_skills:
+    - sway
+  silver_words_ii:
+    level: 36
+    requires:
+      CHA: 16
+    kind: passive
+    gear: any
+    mp: 0
+    label: Silver Words II
+    description: A promise so well put that it becomes true.
+    effect:
+      persuade: 0.08
+    family: social
+    upgrade_of: silver_words
+    requires_skills:
+    - silver_words
+faith:
+  devotion:
+    level: 1
+    requires:
+      WIS: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Devotion
+    description: The faithful carry a ward of prayer that the wicked find hard to pass. Free to keep.
+    effect:
+      ward: 0.1
+    family: faith
+    role: core
+  faithful_heart:
+    level: 11
+    requires:
+      WIS: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Faithful Heart
+    description: A heart that does not waver when the world does.
+    effect:
+      defence: 0.05
+    family: faith
+    role: core
+  hymn_of_steadiness:
+    level: 21
+    requires:
+      WIS: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Hymn of Steadiness
+    description: Sung together, a hymn steadies every voice in the line.
+    effect:
+      strength: 0.06
+    family: faith
+    role: core
+  grace:
+    level: 31
+    requires:
+      WIS: 17
+    kind: passive
+    gear: any
+    mp: 0
+    label: Grace
+    description: Something beyond the self that answers the faithful when they most need it.
+    effect:
+      ward: 0.08
+    family: faith
+    role: core
+  blessed_edge:
+    level: 3
+    requires:
+      WIS: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Blessed Edge
+    description: 'A blessing on the faithful''s words: radiant spells strike a little harder.'
+    effect:
+      radiant: 0.04
+    family: faith
+  warding_prayer:
+    level: 6
+    requires:
+      WIS: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Warding Prayer
+    description: A prayer said under the breath, which turns a curse aside.
+    effect:
+      ward: 0.06
+    family: faith
+  sacred_vow:
+    level: 9
+    requires:
+      CON: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Sacred Vow
+    description: A vow kept in the body as much as in the spirit.
+    effect:
+      defence: 0.05
+    family: faith
+  comfort:
+    level: 12
+    requires:
+      CHA: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Comfort
+    description: A hand on a shoulder that makes the frightened listen.
+    effect:
+      persuade: 0.04
+    family: faith
+  pilgrims_stamina:
+    level: 15
+    requires:
+      CON: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Pilgrim's Stamina
+    description: Miles on foot have made the faithful tireless.
+    effect:
+      defence: 0.05
+    family: faith
+  judgement_eye:
+    level: 18
+    requires:
+      WIS: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Judgement Eye
+    description: The faithful see the wicked for what they are, and smite them harder.
+    effect:
+      radiant: 0.05
+    family: faith
+  vigil:
+    level: 24
+    requires:
+      WIS: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Vigil
+    description: A night of watching that keeps the ward up.
+    effect:
+      ward: 0.07
+    family: faith
+  sanctuary_light:
+    level: 27
+    requires:
+      WIS: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Sanctuary Light
+    description: A light that covers the whole company, and those who stand within it.
+    effect:
+      per_ally: 0.05
+    family: faith
+  warding_prayer_ii:
+    level: 16
+    requires:
+      WIS: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Warding Prayer II
+    description: The prayer is now a shield made of words.
+    effect:
+      ward: 0.1
+    family: faith
+    upgrade_of: warding_prayer
+    requires_skills:
+    - warding_prayer
+  blessed_edge_ii:
+    level: 8
+    requires:
+      WIS: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Blessed Edge II
+    description: The blessing has sunk deeper into the faithful's words. Replaces Blessed Edge.
+    effect:
+      radiant: 0.06
+    family: faith
+    upgrade_of: blessed_edge
+    requires_skills:
+    - blessed_edge
+  judgement_eye_ii:
+    level: 28
+    requires:
+      WIS: 16
+    kind: passive
+    gear: any
+    mp: 0
+    label: Judgement Eye II
+    description: The eye sees the true weakness, and radiant judgement goes straight to it.
+    effect:
+      radiant: 0.08
+    family: faith
+    upgrade_of: judgement_eye
+    requires_skills:
+    - judgement_eye
+  vigil_ii:
+    level: 36
+    requires:
+      WIS: 17
+    kind: passive
+    gear: any
+    mp: 0
+    label: Vigil II
+    description: A watch that does not end.
+    effect:
+      ward: 0.1
+    family: faith
+    upgrade_of: vigil
+    requires_skills:
+    - vigil
+labor:
+  hardy:
+    family: labor
+    role: core
+    level: 11
+    requires:
+      CON: 11
+    kind: passive
+    gear: any
+    mp: 0
+    effect:
+      yield: 0.03
+    label: Hardy
+    description: Hardy enough for the long day. +3% yield.
+  nimble:
+    family: labor
+    level: 6
+    requires:
+      DEX: 11
+    kind: passive
+    gear: any
+    mp: 0
+    effect:
+      craft: 0.04
+    label: Nimble
+    description: Quick hands at the bench. +4% craft.
+  steady_hands:
+    family: labor
+    level: 9
+    requires:
+      DEX: 12
+    kind: passive
+    gear: any
+    mp: 0
+    effect:
+      craft: 0.05
+    label: Steady Hands
+    description: Steady hands. +5% craft.
+  tough_living:
+    family: labor
+    level: 12
+    requires:
+      CON: 13
+    kind: passive
+    gear: any
+    mp: 0
+    effect:
+      provision: 0.03
+    label: Tough Living
+    description: Hard living, and little to waste. Covers 3% of food need.
+  honest_work:
+    level: 1
+    requires: {}
+    kind: passive
+    gear: any
+    mp: 0
+    label: Honest Work
+    description: Honest work on the land. +2% yield.
+    effect:
+      yield: 0.02
+    family: labor
+    role: core
+  community:
+    level: 21
+    requires:
+      CHA: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Community
+    description: The village stands together and brings in new hands. +4% recruit.
+    effect:
+      recruit: 0.04
+    family: labor
+    role: core
+  old_hands:
+    level: 31
+    requires:
+      WIS: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Old Hands
+    description: Old hands know the land. +5% yield.
+    effect:
+      yield: 0.05
+    family: labor
+    role: core
+  calloused_palms:
+    level: 12
+    requires:
+      STR: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Calloused Palms
+    description: Hands used to the work need less food. Covers 3% of food need.
+    effect:
+      provision: 0.03
+    family: labor
+  weathered:
+    level: 15
+    requires:
+      CON: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Weathered
+    description: A life outdoors reads the weather. +3% yield.
+    effect:
+      yield: 0.03
+    family: labor
+  quick_hands:
+    level: 18
+    requires:
+      DEX: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Quick Hands
+    description: Quick hands for the tools. +4% craft.
+    effect:
+      craft: 0.04
+    family: labor
+  knack:
+    level: 24
+    requires:
+      WIS: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Knack
+    description: A knack for the trade. +4% craft.
+    effect:
+      craft: 0.04
+    family: labor
+  endure:
+    level: 27
+    requires:
+      CON: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Endure
+    description: Endurance on little food. Covers 4% of food need.
+    effect:
+      provision: 0.04
+    family: labor
+  haggle:
+    level: 30
+    requires:
+      CHA: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Haggle
+    description: Haggling at the market. +4% persuade.
+    effect:
+      persuade: 0.04
+    family: labor
+  nimble_ii:
+    level: 12
+    requires:
+      DEX: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Nimble II
+    description: Quicker still at the bench. +7% craft. Replaces Nimble.
+    effect:
+      craft: 0.07
+    family: labor
+    upgrade_of: nimble
+    requires_skills:
+    - nimble
+  tough_living_ii:
+    level: 16
+    requires:
+      CON: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Tough Living II
+    description: Little to waste, and less needed. Covers 5% of food need. Replaces Tough Living.
+    effect:
+      provision: 0.05
+    family: labor
+    upgrade_of: tough_living
+    requires_skills:
+    - tough_living
+  steady_hands_ii:
+    level: 28
+    requires:
+      DEX: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Steady Hands II
+    description: Steadier still. +7% craft. Replaces Steady Hands.
+    effect:
+      craft: 0.07
+    family: labor
+    upgrade_of: steady_hands
+    requires_skills:
+    - steady_hands
+  calloused_palms_ii:
+    level: 36
+    requires:
+      STR: 16
+    kind: passive
+    gear: any
+    mp: 0
+    label: Calloused Palms II
+    description: Hands that need little. Covers 6% of food need. Replaces Calloused Palms.
+    effect:
+      provision: 0.06
+    family: labor
+    upgrade_of: calloused_palms
+    requires_skills:
+    - calloused_palms
+villager:
+  stubborn:
+    level: 2
+    requires:
+      CON: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Stubborn
+    description: Stubborn people keep their own food longer. Covers 2% of food need.
+    effect:
+      provision: 0.02
+    class: villager
+  market_sense:
+    level: 5
+    requires:
+      CHA: 11
+    kind: passive
+    gear: any
+    mp: 0
+    label: Market Sense
+    description: Knows the prices at market. +3% persuade.
+    effect:
+      persuade: 0.03
+    class: villager
+  day_labour:
+    level: 8
+    requires:
+      STR: 11
+    kind: passive
+    gear: any
+    mp: 0
+    label: Day Labour
+    description: A day's work in the fields. +2% yield.
+    effect:
+      yield: 0.02
+    class: villager
+  scrapper:
+    level: 11
+    requires:
+      STR: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Scrapper
+    description: Scraps food from the hedgerows. +2% yield.
+    effect:
+      yield: 0.02
+    class: villager
+  dog_tired_grit:
+    level: 14
+    requires:
+      CON: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Dog-tired Grit
+    description: Works through the day on little food. Covers 3% of food need.
+    effect:
+      provision: 0.03
+    class: villager
+  pitchfork:
+    level: 17
+    requires:
+      STR: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Pitchfork
+    description: A pitchfork and a strong back. +3% yield.
+    effect:
+      yield: 0.03
+    class: villager
+  neighbourly:
+    level: 20
+    requires:
+      CHA: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Neighbourly
+    description: Neighbours share what they have, and bring others in. +3% recruit.
+    effect:
+      recruit: 0.03
+    class: villager
+  village_wisdom:
+    level: 19
+    requires:
+      WIS: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Village Wisdom
+    description: Knows the village and who to ask. +3% persuade.
+    effect:
+      persuade: 0.03
+    class: villager
+warlock:
+  warlock_pact:
+    class: warlock
+    level: 1
+    requires:
+      INT: 14
+    kind: passive
+    gear: any
+    mp: 8
+    label: Warlock's Pact
+    description: 'The pact is kept in every fight: +6% critical chance, and 8 mana stays reserved for it.'
+    effect:
+      crit_chance: 0.06
+    core_passive: true
+  corrupting_presence:
+    class: warlock
+    level: 12
+    requires:
+      CHA: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Corrupting Presence
+    description: A dark presence that makes the blows miss the warlock. +5% dodge.
+    effect:
+      dodge: 0.05
+  curse_bolt:
+    class: warlock
+    level: 20
+    requires:
+      INT: 15
+    kind: active
+    gear: any
+    mp: 7
+    label: Curse Bolt
+    description: 'An arcane bolt that leaves a curse: the target is weakened for two turns. 7 mana per use.'
+    ability: curse_bolt
+    action: curse_bolt
+  curse_bolt_ii:
+    class: warlock
+    level: 24
+    requires:
+      INT: 16
+    kind: active
+    gear: any
+    mp: 8
+    label: Curse Bolt II
+    description: 'A deeper curse that weakens harder: 8 mana per use. Replaces Curse Bolt.'
+    ability: curse_bolt_ii
+    action: curse_bolt_ii
+    upgrade_of: curse_bolt
+    requires_skills:
+    - curse_bolt
+  venomous_hex:
+    class: warlock
+    level: 28
+    requires:
+      INT: 16
+    kind: active
+    gear: any
+    mp: 9
+    label: Venomous Hex
+    description: 'A hex of venom: the target is poisoned for three turns, and the poison stacks. 9 mana per use.'
+    ability: venomous_hex
+    action: venomous_hex
+  dark_insight:
+    class: warlock
+    level: 32
+    requires:
+      INT: 16
+    kind: passive
+    gear: any
+    mp: 0
+    label: Dark Insight
+    description: Void magic comes easily to a warlock who has made a pact with it. +5% void damage.
+    effect:
+      void: 0.05
+  soul_scorch:
+    class: warlock
+    level: 36
+    requires:
+      INT: 17
+    kind: active
+    gear: any
+    mp: 8
+    label: Soul Scorch
+    description: 'A fire that burns the soul as well as the flesh: the target burns for two turns. 8 mana per use.'
+    ability: soul_scorch
+    action: soul_scorch
+  hex_luck:
+    class: warlock
+    level: 40
+    requires:
+      INT: 18
+    kind: passive
+    gear: any
+    mp: 0
+    label: Hex Luck
+    description: Each curse finds a weak point in the foe. +8% critical damage.
+    effect:
+      crit_damage: 0.08
+voidweaver:
+  voidweaver_resonance:
+    class: voidweaver
+    level: 40
+    requires:
+      INT: 18
+    kind: passive
+    gear: any
+    mp: 12
+    label: Voidweaver's Resonance
+    description: 'A resonance with the void: +12% void damage, and 12 mana stays reserved for it.'
+    effect:
+      void: 0.12
+    core_passive: true
+  void_lance:
+    class: voidweaver
+    level: 44
+    requires:
+      INT: 18
+    kind: active
+    gear: any
+    mp: 12
+    label: Void Lance
+    description: 'A lance of void torn from the air: 12 mana per use.'
+    ability: void_lance
+    action: void_lance
+  null_field:
+    class: voidweaver
+    level: 48
+    requires:
+      INT: 18
+    kind: active
+    gear: any
+    mp: 14
+    label: Null Field
+    description: 'A field that drains the target''s strength: it is weakened for two turns. 14 mana per use.'
+    ability: null_field
+    action: null_field
+  void_chains:
+    class: voidweaver
+    level: 52
+    requires:
+      INT: 19
+    kind: active
+    gear: any
+    mp: 16
+    label: Void Chains
+    description: 'Chains of void that drag on the target: it is slowed for two turns. 16 mana per use.'
+    ability: void_chains
+    action: void_chains
+  spell_suppression:
+    class: voidweaver
+    level: 56
+    requires:
+      INT: 19
+    kind: active
+    gear: any
+    mp: 18
+    label: Spell Suppression
+    description: 'Smothers the target''s magic: it cannot use abilities for two turns. 18 mana per use.'
+    ability: spell_suppression
+    action: spell_suppression
+  black_hole:
+    class: voidweaver
+    level: 60
+    requires:
+      INT: 20
+    kind: active
+    gear: any
+    mp: 24
+    label: Black Hole
+    description: 'A void that pulls the target apart, leaving it open to every blow: it is vulnerable for two turns. 24 mana
+      per use.'
+    ability: black_hole
+    action: black_hole
+  reality_fracture:
+    class: voidweaver
+    level: 64
+    requires:
+      INT: 20
+    kind: active
+    gear: any
+    mp: 24
+    label: Reality Fracture
+    description: The world cracks under the target, which loses its next turn. 24 mana per use.
+    ability: reality_fracture
+    action: reality_fracture
+  void_veil:
+    class: voidweaver
+    level: 68
+    requires:
+      INT: 20
+    kind: passive
+    gear: any
+    mp: 0
+    label: Void Veil
+    description: A veil of void that turns the blow aside. +8% dodge.
+    effect:
+      dodge: 0.08
+warder:
+  warders_vigil:
+    class: warder
+    level: 1
+    requires:
+      WIS: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Warders Vigil
+    description: A watch kept over the ward. +5% ward.
+    effect:
+      ward: 0.05
+  hex_script:
+    class: warder
+    level: 3
+    requires:
+      WIS: 12
+    kind: active
+    gear: any
+    mp: 3
+    label: Hex Script
+    description: A written curse that weakens the target for two turns. 3 mana per use.
+    ability: hex
+    action: hex_script
+  rune_ward:
+    class: warder
+    level: 6
+    requires:
+      WIS: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Rune Ward
+    description: A rune on the shield that turns blows. +5% defence.
+    effect:
+      defence: 0.05
+  wardens_patience:
+    class: warder
+    level: 10
+    requires:
+      WIS: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Wardens Patience
+    description: A warder who waits out the blow. +4% ward.
+    effect:
+      ward: 0.04
+  rune_lash:
+    class: warder
+    level: 12
+    requires:
+      WIS: 13
+    kind: active
+    gear: any
+    mp: 3
+    label: Rune Lash
+    description: A runic lash that weakens the target for two turns. 3 mana per use.
+    ability: hex
+    action: rune_lash
+  stone_skin:
+    class: warder
+    level: 15
+    requires:
+      CON: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Stone Skin
+    description: Skin hardened by the rune. +5% defence.
+    effect:
+      defence: 0.05
+  warding_circle:
+    class: warder
+    level: 18
+    requires:
+      WIS: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Warding Circle
+    description: A circle of ward around the warder. +6% ward.
+    effect:
+      ward: 0.06
+  arcane_steadiness:
+    class: warder
+    level: 20
+    requires:
+      WIS: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Arcane Steadiness
+    description: A steady mind sees the blow first. +4% dodge.
+    effect:
+      dodge: 0.04
+enchanter:
+  enchanters_hymn:
+    class: enchanter
+    level: 1
+    requires:
+      CHA: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Enchanters Hymn
+    description: A hymn that makes every word carry. +4% persuade.
+    effect:
+      persuade: 0.04
+  beguile:
+    class: enchanter
+    level: 3
+    requires:
+      CHA: 12
+    kind: active
+    gear: any
+    mp: 3
+    label: Beguile
+    description: 'A soft word that leaves the target unsure of itself: it is weakened for two turns. 3 mana per use.'
+    ability: withering_word
+    action: beguile
+  charm_script:
+    class: enchanter
+    level: 6
+    requires:
+      CHA: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Charm Script
+    description: A charm written in the margins, and it brings people in. +3% recruit.
+    effect:
+      recruit: 0.03
+  honeyed_tongue:
+    class: enchanter
+    level: 10
+    requires:
+      CHA: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Honeyed Tongue
+    description: Words that go down easily. +4% persuade.
+    effect:
+      persuade: 0.04
+  veiled_word:
+    class: enchanter
+    level: 12
+    requires:
+      CHA: 13
+    kind: active
+    gear: any
+    mp: 3
+    label: Veiled Word
+    description: A veiled word that weakens the target for two turns. 3 mana per use.
+    ability: withering_word
+    action: veiled_word
+  sweet_offer:
+    class: enchanter
+    level: 15
+    requires:
+      CHA: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Sweet Offer
+    description: An offer no one refuses. +4% recruit.
+    effect:
+      recruit: 0.04
+  charm_bond:
+    class: enchanter
+    level: 18
+    requires:
+      CHA: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Charm Bond
+    description: A bond that holds the listener. +5% persuade.
+    effect:
+      persuade: 0.05
+  glamour:
+    class: enchanter
+    level: 20
+    requires:
+      CHA: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Glamour
+    description: A glamour that makes the blow miss. +4% dodge.
+    effect:
+      dodge: 0.04
+spellblade:
+  blade_and_spell:
+    class: spellblade
+    level: 1
+    requires:
+      INT: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Blade And Spell
+    description: Blade and spell together. +6% attack.
+    effect:
+      attack: 0.06
+    core_passive: true
+  spell_edge:
+    class: spellblade
+    level: 13
+    requires:
+      INT: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Spell Edge
+    description: The arcane force runs along the edge. +5% critical chance.
+    effect:
+      crit_chance: 0.05
+  spellblade_edge:
+    class: spellblade
+    level: 20
+    requires:
+      INT: 15
+    kind: active
+    gear: any
+    mp: 3
+    label: Spellblade Edge
+    description: 'A lightning blade-stroke: 3 mana per use.'
+    ability: spark_edge
+    action: spellblade_edge
+  arcane_sense:
+    class: spellblade
+    level: 10
+    requires:
+      INT: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Arcane Sense
+    description: The blade feels the spell coming. +4% dodge.
+    effect:
+      dodge: 0.04
+  blade_ward:
+    class: spellblade
+    level: 16
+    requires:
+      INT: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Blade Ward
+    description: A ward along the edge. +5% ward.
+    effect:
+      ward: 0.05
+  twin_strike:
+    class: spellblade
+    level: 23
+    requires:
+      INT: 16
+    kind: passive
+    gear: any
+    mp: 0
+    label: Twin Strike
+    description: Blade and spell in one stroke. +6% critical damage.
+    effect:
+      crit_damage: 0.06
+  storm_blade:
+    class: spellblade
+    level: 27
+    requires:
+      INT: 17
+    kind: active
+    gear: any
+    mp: 5
+    label: Storm Blade
+    description: A lightning blade-stroke that stuns the foe for a turn. 5 mana per use.
+    ability: storm_edge
+    action: storm_blade
+  spell_steel:
+    class: spellblade
+    level: 30
+    requires:
+      INT: 17
+    kind: passive
+    gear: any
+    mp: 0
+    label: Spell Steel
+    description: Steel that carries the spell turns the blow aside. +5% dodge.
+    effect:
+      dodge: 0.05
+  storm_brand:
+    class: spellblade
+    level: 27
+    requires:
+      INT: 17
+    kind: passive
+    gear: any
+    mp: 0
+    label: Storm Brand
+    description: A brand of lightning on the blade. +6% lightning.
+    effect:
+      lightning: 0.06
+    choice: spellblade_27
+  arcane_brand:
+    class: spellblade
+    level: 27
+    requires:
+      INT: 17
+    kind: passive
+    gear: any
+    mp: 0
+    label: Arcane Brand
+    description: A brand of arcane force on the blade. +6% arcane.
+    effect:
+      arcane: 0.06
+    choice: spellblade_27
+runesmith:
+  enchant_runesmith:
+    class: runesmith
+    level: 6
+    requires:
+      INT: 14
+    kind: active
+    gear: any
+    mp: 0
+    label: Enchant
+    description: "Imbues a piece of gear with a brood buff, drawn from brood essence. One enchantment per piece, for good."
+    action: enchant
+  enhance_runesmith:
+    class: runesmith
+    level: 4
+    requires:
+      INT: 12
+    kind: active
+    gear: any
+    mp: 0
+    label: Enhance
+    description: "Works gold into a piece of gear, raising its enhancement by one. Each attempt costs coin and can fail, losing the coin."
+    action: enhance
+  runecraft:
+    class: runesmith
+    level: 1
+    requires:
+      WIS: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Runecraft
+    description: Every rune cut is a ward. +8% ward.
+    effect:
+      ward: 0.08
+    core_passive: true
+  rune_resolve:
+    class: runesmith
+    level: 13
+    requires:
+      WIS: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Rune Resolve
+    description: Runes hold under pressure. +4% defence.
+    effect:
+      defence: 0.04
+  runic_hex:
+    class: runesmith
+    level: 20
+    requires:
+      WIS: 15
+    kind: active
+    gear: any
+    mp: 5
+    label: Runic Hex
+    description: A runic curse that weakens and leaves the target open. 5 mana per use.
+    ability: greater_hex
+    action: runic_hex
+  rune_patience:
+    class: runesmith
+    level: 10
+    requires:
+      WIS: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Rune Patience
+    description: Runes cut slowly and hold for ever. +4% ward.
+    effect:
+      ward: 0.04
+  carved_wards:
+    class: runesmith
+    level: 16
+    requires:
+      WIS: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Carved Wards
+    description: Wards carved into the armour. +4% defence.
+    effect:
+      defence: 0.04
+  rune_surge:
+    class: runesmith
+    level: 23
+    requires:
+      WIS: 16
+    kind: passive
+    gear: any
+    mp: 0
+    label: Rune Surge
+    description: A rune that surges with power. +5% ward.
+    effect:
+      ward: 0.05
+  rune_fire:
+    class: runesmith
+    level: 27
+    requires:
+      INT: 15
+    kind: active
+    gear: any
+    mp: 3
+    label: Rune Fire
+    description: A bolt of fire at a hostile in the region. 3 mana per use.
+    ability: firebolt
+    action: rune_fire
+  master_rune:
+    class: runesmith
+    level: 30
+    requires:
+      WIS: 17
+    kind: passive
+    gear: any
+    mp: 0
+    label: Master Rune
+    description: Runes that the master alone can cut. +6% ward.
+    effect:
+      ward: 0.06
+ward_knight:
+  wardens_oath:
+    class: ward_knight
+    level: 1
+    requires:
+      CON: 14
+    kind: passive
+    gear: shield
+    mp: 0
+    label: Wardens Oath
+    description: A knight's oath to the ward. +8% defence while a shield is held.
+    effect:
+      defence: 0.08
+    core_passive: true
+  ward_bulwark:
+    class: ward_knight
+    level: 13
+    requires:
+      CON: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Ward Bulwark
+    description: A ward on the shield that turns magic aside. +5% ward.
+    effect:
+      ward: 0.05
+  ward_bash:
+    class: ward_knight
+    level: 20
+    requires:
+      CON: 15
+    kind: active
+    gear: shield
+    mp: 3
+    label: Ward Bash
+    description: A bash with the shield that stuns the foe for a turn. 3 mana per use.
+    ability: shield_bash
+    action: ward_bash
+  shield_of_faith:
+    class: ward_knight
+    level: 16
+    requires:
+      CON: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Shield Of Faith
+    description: A shield that carries a ward. +5% defence.
+    effect:
+      defence: 0.05
+  ward_rampart:
+    class: ward_knight
+    level: 23
+    requires:
+      CON: 16
+    kind: passive
+    gear: any
+    mp: 0
+    label: Ward Rampart
+    description: A rampart of ward. +5% ward.
+    effect:
+      ward: 0.05
+  bastion_oath:
+    class: ward_knight
+    level: 27
+    requires:
+      CON: 16
+    kind: passive
+    gear: any
+    mp: 0
+    label: Bastion Oath
+    description: An oath that holds the line. +5% defence.
+    effect:
+      defence: 0.05
+  iron_bash:
+    class: ward_knight
+    level: 30
+    requires:
+      CON: 17
+    kind: active
+    gear: shield
+    mp: 3
+    label: Iron Bash
+    description: A bash with the shield that stuns the foe for a turn. 3 mana per use.
+    ability: shield_bash
+    action: iron_bash
+  steadfast:
+    class: ward_knight
+    level: 33
+    requires:
+      CON: 17
+    kind: passive
+    gear: any
+    mp: 0
+    label: Steadfast
+    description: Steady as the wall, and as hard to hit. +5% dodge.
+    effect:
+      dodge: 0.05
+illusionist:
+  veil_of_images:
+    class: illusionist
+    level: 1
+    requires:
+      CHA: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Veil Of Images
+    description: A veil of false images. +5% defence.
+    effect:
+      defence: 0.05
+    core_passive: true
+  phantasm:
+    class: illusionist
+    level: 13
+    requires:
+      CHA: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Phantasm
+    description: The illusion persuades as well as it deceives. +5% persuade.
+    effect:
+      persuade: 0.05
+  phantasm_chord:
+    class: illusionist
+    level: 20
+    requires:
+      CHA: 15
+    kind: active
+    gear: any
+    mp: 4
+    label: Phantasm Chord
+    description: A jarring chord that spreads through every enemy in the region. 4 mana per use.
+    ability: dissonance
+    action: phantasm_chord
+  mirror_image:
+    class: illusionist
+    level: 10
+    requires:
+      CHA: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Mirror Image
+    description: An image that takes the blow, so the blow misses. +5% dodge.
+    effect:
+      dodge: 0.05
+  shimmer:
+    class: illusionist
+    level: 16
+    requires:
+      CHA: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Shimmer
+    description: A shimmer that disarms the listener. +4% persuade.
+    effect:
+      persuade: 0.04
+  false_path:
+    class: illusionist
+    level: 23
+    requires:
+      CHA: 16
+    kind: passive
+    gear: any
+    mp: 0
+    label: False Path
+    description: A path that leads the foe astray. +6% dodge.
+    effect:
+      dodge: 0.06
+  shadow_play:
+    class: illusionist
+    level: 27
+    requires:
+      CHA: 16
+    kind: active
+    gear: any
+    mp: 3
+    label: Shadow Play
+    description: A whisper that weakens the target for two turns. 3 mana per use.
+    ability: withering_word
+    action: shadow_play
+  grand_illusion:
+    class: illusionist
+    level: 30
+    requires:
+      CHA: 17
+    kind: passive
+    gear: any
+    mp: 0
+    label: Grand Illusion
+    description: An illusion the whole room believes. +5% persuade.
+    effect:
+      persuade: 0.05
+spellbinder:
+  binding_word:
+    class: spellbinder
+    level: 1
+    requires:
+      CHA: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Binding Word
+    description: A word that binds people to the cause. +5% recruit.
+    effect:
+      recruit: 0.05
+    core_passive: true
+  iron_tongue:
+    class: spellbinder
+    level: 13
+    requires:
+      CHA: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Iron Tongue
+    description: Words that hold like iron. +5% persuade.
+    effect:
+      persuade: 0.05
+  binding_curse:
+    class: spellbinder
+    level: 20
+    requires:
+      CHA: 15
+    kind: active
+    gear: any
+    mp: 3
+    label: Binding Curse
+    description: 'A curse on the foe''s tongue: it is weakened for two turns. 3 mana per use.'
+    ability: withering_word
+    action: binding_curse
+  binding_oath:
+    class: spellbinder
+    level: 10
+    requires:
+      CHA: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Binding Oath
+    description: An oath that holds the sworn. +4% recruit.
+    effect:
+      recruit: 0.04
+  silver_chains:
+    class: spellbinder
+    level: 16
+    requires:
+      CHA: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Silver Chains
+    description: Words that bind like chains. +4% persuade.
+    effect:
+      persuade: 0.04
+  binding_pact:
+    class: spellbinder
+    level: 23
+    requires:
+      CHA: 16
+    kind: passive
+    gear: any
+    mp: 0
+    label: Binding Pact
+    description: A pact that draws people in. +5% recruit.
+    effect:
+      recruit: 0.05
+  hold_fast_word:
+    class: spellbinder
+    level: 27
+    requires:
+      CHA: 16
+    kind: active
+    gear: any
+    mp: 3
+    label: Hold Fast Word
+    description: A whisper that weakens the target for two turns. 3 mana per use.
+    ability: withering_word
+    action: hold_fast_word
+  master_binding:
+    class: spellbinder
+    level: 30
+    requires:
+      CHA: 17
+    kind: passive
+    gear: any
+    mp: 0
+    label: Master Binding
+    description: A binding that never slips. +5% persuade.
+    effect:
+      persuade: 0.05
+archmage:
+  arcane_mastery:
+    class: archmage
+    level: 40
+    requires:
+      INT: 18
+    kind: passive
+    gear: any
+    mp: 0
+    label: Arcane Mastery
+    description: Arcane force obeys the archmage. +10% arcane.
+    effect:
+      arcane: 0.1
+    core_passive: true
+  spell_storm:
+    class: archmage
+    level: 52
+    requires:
+      INT: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Spell Storm
+    description: A storm of lightning gathers in the archmage's spells. +8% lightning.
+    effect:
+      lightning: 0.08
+  archmage_meteor:
+    class: archmage
+    level: 64
+    requires:
+      INT: 20
+    kind: active
+    gear: any
+    mp: 12
+    label: Archmage Meteor
+    description: A storm of fire falls on every hostile in the fight. 12 mana per use.
+    ability: meteor_storm
+    action: archmage_meteor
+  mana_sea:
+    class: archmage
+    level: 44
+    requires:
+      INT: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Mana Sea
+    description: A sea of mana in the archmage's keeping. +6% critical chance.
+    effect:
+      crit_chance: 0.06
+  runic_mastery:
+    class: archmage
+    level: 48
+    requires:
+      INT: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Runic Mastery
+    description: Every rune answers to the archmage. +6% ward.
+    effect:
+      ward: 0.06
+  spell_weaving:
+    class: archmage
+    level: 56
+    requires:
+      INT: 20
+    kind: passive
+    gear: any
+    mp: 0
+    label: Spell Weaving
+    description: Spells woven into one another. +5% arcane.
+    effect:
+      arcane: 0.05
+  archmage_storm:
+    class: archmage
+    level: 60
+    requires:
+      INT: 20
+    kind: active
+    gear: any
+    mp: 5
+    label: Archmage Storm
+    description: A lightning blade-stroke that stuns the foe for a turn. 5 mana per use.
+    ability: storm_edge
+    action: archmage_storm
+  ascendant:
+    class: archmage
+    level: 68
+    requires:
+      INT: 21
+    kind: passive
+    gear: any
+    mp: 0
+    label: Ascendant
+    description: The archmage stands above the storm. +10% critical damage.
+    effect:
+      crit_damage: 0.1
+ward_sovereign:
+  sovereign_ward:
+    class: ward_sovereign
+    level: 40
+    requires:
+      CON: 18
+    kind: passive
+    gear: any
+    mp: 0
+    label: Sovereign Ward
+    description: A ward that rules the field. +10% defence.
+    effect:
+      defence: 0.1
+    core_passive: true
+  ward_mastery:
+    class: ward_sovereign
+    level: 52
+    requires:
+      WIS: 18
+    kind: passive
+    gear: any
+    mp: 0
+    label: Ward Mastery
+    description: Every ward holds a little longer. +8% ward.
+    effect:
+      ward: 0.08
+  sovereign_bash:
+    class: ward_sovereign
+    level: 64
+    requires:
+      CON: 20
+    kind: active
+    gear: shield
+    mp: 3
+    label: Sovereign Bash
+    description: A bash that stuns the foe for a turn. 3 mana per use.
+    ability: shield_bash
+    action: sovereign_bash
+  sovereign_bulwark:
+    class: ward_sovereign
+    level: 44
+    requires:
+      CON: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Sovereign Bulwark
+    description: The sovereign's ward holds the realm. +6% defence.
+    effect:
+      defence: 0.06
+  warding_law:
+    class: ward_sovereign
+    level: 48
+    requires:
+      WIS: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Warding Law
+    description: The law of the ward is the sovereign's law. +6% ward.
+    effect:
+      ward: 0.06
+  steadfast_realm:
+    class: ward_sovereign
+    level: 56
+    requires:
+      CON: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Steadfast Realm
+    description: The realm stands, and the blows fall short. +5% dodge.
+    effect:
+      dodge: 0.05
+  sovereign_strike:
+    class: ward_sovereign
+    level: 60
+    requires:
+      CON: 20
+    kind: active
+    gear: shield
+    mp: 3
+    label: Sovereign Strike
+    description: A bash with the shield that stuns the foe for a turn. 3 mana per use.
+    ability: shield_bash
+    action: sovereign_strike
+  ward_eternal:
+    class: ward_sovereign
+    level: 68
+    requires:
+      WIS: 20
+    kind: passive
+    gear: any
+    mp: 0
+    label: Ward Eternal
+    description: A ward that does not fail. +6% ward.
+    effect:
+      ward: 0.06
+bard:
+  ballad:
+    class: bard
+    level: 1
+    requires:
+      CHA: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Ballad
+    description: A ballad that makes the listener stand a little taller. +4% strength.
+    effect:
+      strength: 0.04
+  crowd_gift:
+    class: bard
+    level: 3
+    requires:
+      CHA: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Crowd Gift
+    description: A bard who knows every face in the tavern. +4% persuade.
+    effect:
+      persuade: 0.04
+  discord_chord:
+    class: bard
+    level: 6
+    requires:
+      CHA: 13
+    kind: active
+    gear: any
+    mp: 4
+    label: Discord Chord
+    description: A jarring chord that spreads through every enemy in the region. 4 mana per use.
+    ability: dissonance
+    action: discord_chord
+  stage_presence:
+    class: bard
+    level: 10
+    requires:
+      CHA: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Stage Presence
+    description: A bard who fills the room. +4% persuade.
+    effect:
+      persuade: 0.04
+  rallying_refrain:
+    class: bard
+    level: 12
+    requires:
+      CHA: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Rallying Refrain
+    description: A refrain the company joins. +5% strength.
+    effect:
+      strength: 0.05
+  encore_chord:
+    class: bard
+    level: 15
+    requires:
+      CHA: 14
+    kind: active
+    gear: any
+    mp: 4
+    label: Encore Chord
+    description: A second chord that jars every enemy in the region. 4 mana per use.
+    ability: dissonance
+    action: encore_chord
+  troupe:
+    class: bard
+    level: 18
+    requires:
+      CHA: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Troupe
+    description: A troupe that goes where the bard goes. +5% recruit.
+    effect:
+      recruit: 0.05
+  hero_tale:
+    class: bard
+    level: 20
+    requires:
+      CHA: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Hero Tale
+    description: A tale told so well the listener believes it. +5% persuade.
+    effect:
+      persuade: 0.05
+herald:
+  herald_call:
+    class: herald
+    level: 1
+    requires:
+      CHA: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Herald Call
+    description: A voice that calls people to the banner. +4% recruit.
+    effect:
+      recruit: 0.04
+  herald_voice:
+    class: herald
+    level: 3
+    requires:
+      CHA: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Herald Voice
+    description: A herald's voice carries to the back of the hall. +3% persuade.
+    effect:
+      persuade: 0.03
+  proclamation:
+    class: herald
+    level: 6
+    requires:
+      CHA: 13
+    kind: active
+    gear: any
+    mp: 3
+    label: Proclamation
+    description: A proclamation that weakens the foe's resolve for two turns. 3 mana per use.
+    ability: withering_word
+    action: proclamation
+  royal_summons:
+    class: herald
+    level: 10
+    requires:
+      CHA: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Royal Summons
+    description: A summons no subject ignores. +5% recruit.
+    effect:
+      recruit: 0.05
+  clear_voice:
+    class: herald
+    level: 12
+    requires:
+      CHA: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Clear Voice
+    description: A voice that carries to the back of the hall. +4% persuade.
+    effect:
+      persuade: 0.04
+  banner_stance:
+    class: herald
+    level: 15
+    requires:
+      CHA: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Banner Stance
+    description: A herald's stance behind the banner. +4% defence.
+    effect:
+      defence: 0.04
+  open_road:
+    class: herald
+    level: 18
+    requires:
+      CHA: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Open Road
+    description: Every town on the road knows the herald. +5% recruit.
+    effect:
+      recruit: 0.05
+  herald_law:
+    class: herald
+    level: 20
+    requires:
+      CHA: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Herald Law
+    description: The herald's word is read aloud and obeyed. +5% persuade.
+    effect:
+      persuade: 0.05
+courtier:
+  favours:
+    class: courtier
+    level: 3
+    requires:
+      CHA: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Favours
+    description: A favour done is a debt remembered. +4% recruit.
+    effect:
+      recruit: 0.04
+  poise:
+    class: courtier
+    level: 6
+    requires:
+      CHA: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Poise
+    description: A calm bearing under pressure. +4% defence.
+    effect:
+      defence: 0.04
+  graceful_exit:
+    class: courtier
+    level: 10
+    requires:
+      CHA: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Graceful Exit
+    description: A courtier leaves before the blow lands. +4% defence.
+    effect:
+      defence: 0.04
+  gifts:
+    class: courtier
+    level: 12
+    requires:
+      CHA: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Gifts
+    description: A gift at the right moment. +4% recruit.
+    effect:
+      recruit: 0.04
+  innuendo:
+    class: courtier
+    level: 15
+    requires:
+      CHA: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Innuendo
+    description: A remark that is heard twice. +5% persuade.
+    effect:
+      persuade: 0.05
+  high_society:
+    class: courtier
+    level: 18
+    requires:
+      CHA: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: High Society
+    description: The courtier knows every house. +5% recruit.
+    effect:
+      recruit: 0.05
+  soft_power:
+    class: courtier
+    level: 20
+    requires:
+      CHA: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Soft Power
+    description: Influence that never raises its voice. +5% persuade.
+    effect:
+      persuade: 0.05
+  courtiers_manners:
+    class: courtier
+    level: 1
+    requires:
+      CHA: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Courtly Manners
+    description: Manners open doors. +4% persuade.
+    effect:
+      persuade: 0.04
+scholar:
+  scholars_reading:
+    class: scholar
+    level: 1
+    requires:
+      WIS: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Scholars Reading
+    description: Years of reading give a steady mind. +4% ward.
+    effect:
+      ward: 0.04
+  research:
+    class: scholar
+    level: 3
+    requires:
+      WIS: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Research
+    description: Careful research turns up the argument that wins. +3% persuade.
+    effect:
+      persuade: 0.03
+  library_mind:
+    class: scholar
+    level: 6
+    requires:
+      WIS: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Library Mind
+    description: A mind that holds a library. +5% ward.
+    effect:
+      ward: 0.05
+  marginalia:
+    class: scholar
+    level: 10
+    requires:
+      WIS: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Marginalia
+    description: Notes in the margins steady the mind. +4% ward.
+    effect:
+      ward: 0.04
+  precise_argument:
+    class: scholar
+    level: 12
+    requires:
+      WIS: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Precise Argument
+    description: An argument built to the last detail. +4% persuade.
+    effect:
+      persuade: 0.04
+  old_tomes:
+    class: scholar
+    level: 15
+    requires:
+      WIS: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Old Tomes
+    description: Old tomes hold old wards. +5% ward.
+    effect:
+      ward: 0.05
+  deep_study:
+    class: scholar
+    level: 18
+    requires:
+      WIS: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Deep Study
+    description: Long study gives the scholar a steady strength. +4% strength.
+    effect:
+      strength: 0.04
+  archive_recall:
+    class: scholar
+    level: 20
+    requires:
+      WIS: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Archive Recall
+    description: The archive answers when called. +4% defence.
+    effect:
+      defence: 0.04
+steward:
+  stewardship:
+    class: steward
+    level: 1
+    requires:
+      WIS: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Stewardship
+    description: The household runs as the steward wants. +3% defence.
+    effect:
+      defence: 0.03
+  accounts:
+    class: steward
+    level: 3
+    requires:
+      WIS: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Accounts
+    description: Every coin is accounted for, and the account persuades. +4% persuade.
+    effect:
+      persuade: 0.04
+  good_order:
+    class: steward
+    level: 6
+    requires:
+      WIS: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Good Order
+    description: Good order draws people in. +3% recruit.
+    effect:
+      recruit: 0.03
+  ledgers:
+    class: steward
+    level: 10
+    requires:
+      WIS: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Ledgers
+    description: Every coin in its column. +3% persuade.
+    effect:
+      persuade: 0.03
+  granaries:
+    class: steward
+    level: 12
+    requires:
+      WIS: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Granaries
+    description: Stores kept for a lean year. +4% defence.
+    effect:
+      defence: 0.04
+  tithes:
+    class: steward
+    level: 15
+    requires:
+      WIS: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Tithes
+    description: The tithe is collected, and the people come to it. +4% recruit.
+    effect:
+      recruit: 0.04
+  estate_order:
+    class: steward
+    level: 18
+    requires:
+      WIS: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Estate Order
+    description: The estate runs in order. +4% strength.
+    effect:
+      strength: 0.04
+  quartermaster:
+    class: steward
+    level: 20
+    requires:
+      WIS: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Quartermaster
+    description: Nothing is missing from the store. +5% defence.
+    effect:
+      defence: 0.05
+troubadour:
+  troubadours_art:
+    class: troubadour
+    level: 1
+    requires:
+      CHA: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Troubadours Art
+    description: A troubadour's art wins the room. +6% persuade.
+    effect:
+      persuade: 0.06
+    core_passive: true
+  verse:
+    class: troubadour
+    level: 13
+    requires:
+      CHA: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Verse
+    description: Verses that carry a fight. +5% strength.
+    effect:
+      strength: 0.05
+  grand_chorus:
+    class: troubadour
+    level: 20
+    requires:
+      CHA: 15
+    kind: active
+    gear: any
+    mp: 4
+    label: Grand Chorus
+    description: A chorus that jars every enemy in the region. 4 mana per use.
+    ability: dissonance
+    action: grand_chorus
+  refrain:
+    class: troubadour
+    level: 10
+    requires:
+      CHA: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Refrain
+    description: A refrain the crowd sings back. +4% strength.
+    effect:
+      strength: 0.04
+  solo:
+    class: troubadour
+    level: 16
+    requires:
+      CHA: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Solo
+    description: A solo that stops the room. +4% persuade.
+    effect:
+      persuade: 0.04
+  harmony:
+    class: troubadour
+    level: 23
+    requires:
+      CHA: 16
+    kind: passive
+    gear: any
+    mp: 0
+    label: Harmony
+    description: Voices that blend and draw more in. +4% recruit.
+    effect:
+      recruit: 0.04
+  crowd_roar:
+    class: troubadour
+    level: 27
+    requires:
+      CHA: 16
+    kind: active
+    gear: any
+    mp: 4
+    label: Crowd Roar
+    description: A jarring chord that spreads through every enemy in the region. 4 mana per use.
+    ability: dissonance
+    action: crowd_roar
+  standing_ovation:
+    class: troubadour
+    level: 30
+    requires:
+      CHA: 17
+    kind: passive
+    gear: any
+    mp: 0
+    label: Standing Ovation
+    description: A room that rises for the troubadour. +6% persuade.
+    effect:
+      persuade: 0.06
+  crowd_favour:
+    class: troubadour
+    level: 27
+    requires:
+      CHA: 16
+    kind: passive
+    gear: any
+    mp: 0
+    label: Crowd Favour
+    description: The crowd takes the troubadour's side. +6% persuade.
+    effect:
+      persuade: 0.06
+    choice: troubadour_27
+  ballad_of_war:
+    class: troubadour
+    level: 27
+    requires:
+      CHA: 16
+    kind: passive
+    gear: any
+    mp: 0
+    label: Ballad of War
+    description: A song that lifts the fighters. +6% strength.
+    effect:
+      strength: 0.06
+    choice: troubadour_27
+spymaster:
+  shadow_network:
+    class: spymaster
+    level: 1
+    requires:
+      CHA: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Shadow Network
+    description: Friends in every house. +5% recruit.
+    effect:
+      recruit: 0.05
+    core_passive: true
+  quiet_eyes:
+    class: spymaster
+    level: 13
+    requires:
+      CHA: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Quiet Eyes
+    description: Watching where others do not look. +5% persuade.
+    effect:
+      persuade: 0.05
+  spymaster_whisper:
+    class: spymaster
+    level: 20
+    requires:
+      CHA: 15
+    kind: active
+    gear: any
+    mp: 3
+    label: Spymaster Whisper
+    description: A whisper that weakens the target for two turns. 3 mana per use.
+    ability: withering_word
+    action: spymaster_whisper
+  back_channels:
+    class: spymaster
+    level: 10
+    requires:
+      CHA: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Back Channels
+    description: Friends in every house. +4% recruit.
+    effect:
+      recruit: 0.04
+  false_name:
+    class: spymaster
+    level: 16
+    requires:
+      CHA: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: False Name
+    description: A name that is never the real one. +4% defence.
+    effect:
+      defence: 0.04
+  dead_drop:
+    class: spymaster
+    level: 23
+    requires:
+      CHA: 16
+    kind: passive
+    gear: any
+    mp: 0
+    label: Dead Drop
+    description: A drop where the word is left. +5% recruit.
+    effect:
+      recruit: 0.05
+  blackmail:
+    class: spymaster
+    level: 27
+    requires:
+      CHA: 16
+    kind: active
+    gear: any
+    mp: 3
+    label: Blackmail
+    description: A whisper that weakens the target for two turns. 3 mana per use.
+    ability: withering_word
+    action: blackmail
+  shadow_council:
+    class: spymaster
+    level: 30
+    requires:
+      CHA: 17
+    kind: passive
+    gear: any
+    mp: 0
+    label: Shadow Council
+    description: A council that meets unseen. +5% persuade.
+    effect:
+      persuade: 0.05
+magistrate:
+  law_of_the_land:
+    class: magistrate
+    level: 1
+    requires:
+      WIS: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Law Of The Land
+    description: The law is the magistrate's shield. +5% defence.
+    effect:
+      defence: 0.05
+    core_passive: true
+  precedent:
+    class: magistrate
+    level: 13
+    requires:
+      WIS: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Precedent
+    description: Precedent settles the argument. +4% persuade.
+    effect:
+      persuade: 0.04
+  authority:
+    class: magistrate
+    level: 20
+    requires:
+      WIS: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Authority
+    description: The magistrate's word is law. +5% strength.
+    effect:
+      strength: 0.05
+  sentence:
+    class: magistrate
+    level: 10
+    requires:
+      WIS: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Sentence
+    description: A sentence that the court accepts. +4% persuade.
+    effect:
+      persuade: 0.04
+  court_order:
+    class: magistrate
+    level: 16
+    requires:
+      WIS: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Court Order
+    description: Order kept in the court. +4% defence.
+    effect:
+      defence: 0.04
+  bench:
+    class: magistrate
+    level: 23
+    requires:
+      WIS: 16
+    kind: passive
+    gear: any
+    mp: 0
+    label: Bench
+    description: The bench is hard to move. +5% defence.
+    effect:
+      defence: 0.05
+  verdict:
+    class: magistrate
+    level: 27
+    requires:
+      WIS: 16
+    kind: passive
+    gear: any
+    mp: 0
+    label: Verdict
+    description: A verdict that settles the matter. +5% persuade.
+    effect:
+      persuade: 0.05
+  statute:
+    class: magistrate
+    level: 30
+    requires:
+      WIS: 17
+    kind: passive
+    gear: any
+    mp: 0
+    label: Statute
+    description: A statute that binds the realm. +5% strength.
+    effect:
+      strength: 0.05
+court_composer:
+  composers_gift:
+    class: court_composer
+    level: 40
+    requires:
+      CHA: 18
+    kind: passive
+    gear: any
+    mp: 0
+    label: Composers Gift
+    description: Music that the court cannot refuse. +8% persuade.
+    effect:
+      persuade: 0.08
+    core_passive: true
+  symphony:
+    class: court_composer
+    level: 52
+    requires:
+      CHA: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Symphony
+    description: A symphony that lifts the whole company. +6% strength.
+    effect:
+      strength: 0.06
+  crescendo:
+    class: court_composer
+    level: 64
+    requires:
+      CHA: 20
+    kind: active
+    gear: any
+    mp: 4
+    label: Crescendo
+    description: A crescendo that jars every enemy in the region. 4 mana per use.
+    ability: dissonance
+    action: crescendo
+  opera:
+    class: court_composer
+    level: 44
+    requires:
+      CHA: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Opera
+    description: An opera that the court still hums. +6% persuade.
+    effect:
+      persuade: 0.06
+  chamber_suite:
+    class: court_composer
+    level: 48
+    requires:
+      CHA: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Chamber Suite
+    description: A suite for the small hall. +5% recruit.
+    effect:
+      recruit: 0.05
+  anthem:
+    class: court_composer
+    level: 56
+    requires:
+      CHA: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Anthem
+    description: An anthem the realm learns by heart. +6% recruit.
+    effect:
+      recruit: 0.06
+  grand_finale:
+    class: court_composer
+    level: 60
+    requires:
+      CHA: 20
+    kind: active
+    gear: any
+    mp: 4
+    label: Grand Finale
+    description: A jarring chord that spreads through every enemy in the region. 4 mana per use.
+    ability: dissonance
+    action: grand_finale
+  requiem:
+    class: court_composer
+    level: 68
+    requires:
+      CHA: 20
+    kind: passive
+    gear: any
+    mp: 0
+    label: Requiem
+    description: A requiem that the court cannot forget. +6% persuade.
+    effect:
+      persuade: 0.06
+lord_spymaster:
+  master_of_secrets:
+    class: lord_spymaster
+    level: 40
+    requires:
+      CHA: 18
+    kind: passive
+    gear: any
+    mp: 0
+    label: Master Of Secrets
+    description: The network answers to one voice. +8% recruit.
+    effect:
+      recruit: 0.08
+    core_passive: true
+  silent_hand:
+    class: lord_spymaster
+    level: 52
+    requires:
+      CHA: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Silent Hand
+    description: Nothing is said that the lord does not hear. +6% persuade.
+    effect:
+      persuade: 0.06
+  whisper_death:
+    class: lord_spymaster
+    level: 64
+    requires:
+      CHA: 20
+    kind: active
+    gear: any
+    mp: 3
+    label: Whisper Death
+    description: A whisper that weakens the target for two turns. 3 mana per use.
+    ability: withering_word
+    action: whisper_death
+  network_reach:
+    class: lord_spymaster
+    level: 44
+    requires:
+      CHA: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Network Reach
+    description: The network reaches every court. +6% recruit.
+    effect:
+      recruit: 0.06
+  cold_read:
+    class: lord_spymaster
+    level: 48
+    requires:
+      CHA: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Cold Read
+    description: The lord reads the room before it speaks. +6% persuade.
+    effect:
+      persuade: 0.06
+  hidden_city:
+    class: lord_spymaster
+    level: 56
+    requires:
+      CHA: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Hidden City
+    description: A city of informers. +5% recruit.
+    effect:
+      recruit: 0.05
+  unmake_word:
+    class: lord_spymaster
+    level: 60
+    requires:
+      CHA: 20
+    kind: active
+    gear: any
+    mp: 3
+    label: Unmake Word
+    description: A whisper that weakens the target for two turns. 3 mana per use.
+    ability: withering_word
+    action: unmake_word
+  one_word:
+    class: lord_spymaster
+    level: 68
+    requires:
+      CHA: 20
+    kind: passive
+    gear: any
+    mp: 0
+    label: One Word
+    description: One word from the lord is enough. +6% persuade.
+    effect:
+      persuade: 0.06
+chancellor:
+  chancellors_seal:
+    class: chancellor
+    level: 40
+    requires:
+      WIS: 18
+    kind: passive
+    gear: any
+    mp: 0
+    label: Chancellors Seal
+    description: A seal that binds the realm's word. +8% persuade.
+    effect:
+      persuade: 0.08
+    core_passive: true
+  treaty_law:
+    class: chancellor
+    level: 52
+    requires:
+      WIS: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Treaty Law
+    description: Treaties hold, and so does the chancellor. +6% defence.
+    effect:
+      defence: 0.06
+  state_council:
+    class: chancellor
+    level: 64
+    requires:
+      WIS: 20
+    kind: passive
+    gear: any
+    mp: 0
+    label: State Council
+    description: The council answers to the chancellor. +6% strength.
+    effect:
+      strength: 0.06
+  treasury_law:
+    class: chancellor
+    level: 44
+    requires:
+      WIS: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Treasury Law
+    description: The treasury answers to the law. +6% defence.
+    effect:
+      defence: 0.06
+  unbroken_council:
+    class: chancellor
+    level: 48
+    requires:
+      WIS: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Unbroken Council
+    description: The council votes as one. +6% persuade.
+    effect:
+      persuade: 0.06
+  statecraft:
+    class: chancellor
+    level: 56
+    requires:
+      WIS: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Statecraft
+    description: Statecraft that holds the realm together. +5% strength.
+    effect:
+      strength: 0.05
+  grand_accord:
+    class: chancellor
+    level: 60
+    requires:
+      CHA: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Grand Accord
+    description: An accord that binds the factions. +6% recruit.
+    effect:
+      recruit: 0.06
+  sovereign_counsel:
+    class: chancellor
+    level: 68
+    requires:
+      WIS: 20
+    kind: passive
+    gear: any
+    mp: 0
+    label: Sovereign Counsel
+    description: The chancellor's counsel is the realm's. +6% persuade.
+    effect:
+      persuade: 0.06
+young_noble:
+  good_breeding:
+    class: young_noble
+    level: 1
+    requires:
+      CHA: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Good Breeding
+    description: Good breeding is a kind of armour in the hall. +3% persuade.
+    effect:
+      persuade: 0.03
+  noblesse:
+    class: young_noble
+    level: 3
+    requires:
+      CHA: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Noblesse
+    description: A name that draws people in. +3% recruit.
+    effect:
+      recruit: 0.03
+  courtly_bow:
+    class: young_noble
+    level: 6
+    requires:
+      CHA: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Courtly Bow
+    description: A bow that disarms a rival. +3% defence.
+    effect:
+      defence: 0.03
+  courtly_wit:
+    class: young_noble
+    level: 10
+    requires:
+      CHA: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Courtly Wit
+    description: A quick wit at dinner. +3% persuade.
+    effect:
+      persuade: 0.03
+  hunting_party:
+    class: young_noble
+    level: 12
+    requires:
+      CHA: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Hunting Party
+    description: Riding out with friends. +3% strength.
+    effect:
+      strength: 0.03
+  duelling_etiquette:
+    class: young_noble
+    level: 15
+    requires:
+      CHA: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Duelling Etiquette
+    description: Etiquette that keeps the blade on the right side. +4% defence.
+    effect:
+      defence: 0.04
+  family_name:
+    class: young_noble
+    level: 18
+    requires:
+      CHA: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Family Name
+    description: The family name opens doors. +4% recruit.
+    effect:
+      recruit: 0.04
+  princely_bearing:
+    class: young_noble
+    level: 20
+    requires:
+      CHA: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Princely Bearing
+    description: A bearing that persuades without a word. +4% persuade.
+    effect:
+      persuade: 0.04
+landed_squire:
+  estate_wardship:
+    class: landed_squire
+    level: 1
+    requires:
+      CON: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Estate Wardship
+    description: The estate is kept safe. +4% defence.
+    effect:
+      defence: 0.04
+  tenant_loyalty:
+    class: landed_squire
+    level: 3
+    requires:
+      CHA: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Tenant Loyalty
+    description: Tenants who trust the squire. +3% recruit.
+    effect:
+      recruit: 0.03
+  manor_grit:
+    class: landed_squire
+    level: 6
+    requires:
+      STR: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Manor Grit
+    description: Years of managing the land. +4% strength.
+    effect:
+      strength: 0.04
+  yeoman_ties:
+    class: landed_squire
+    level: 10
+    requires:
+      CHA: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Yeoman Ties
+    description: Yeomen who stay loyal. +3% recruit.
+    effect:
+      recruit: 0.03
+  stout_hold:
+    class: landed_squire
+    level: 12
+    requires:
+      CON: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Stout Hold
+    description: A stout hall on the hill. +4% defence.
+    effect:
+      defence: 0.04
+  harvest_ledger:
+    class: landed_squire
+    level: 15
+    requires:
+      STR: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Harvest Ledger
+    description: The harvest carried in by strong arms. +4% strength.
+    effect:
+      strength: 0.04
+  hedge_guard:
+    class: landed_squire
+    level: 18
+    requires:
+      CON: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Hedge Guard
+    description: The hedges keep the squire's land safe. +4% defence.
+    effect:
+      defence: 0.04
+  county_muster:
+    class: landed_squire
+    level: 20
+    requires:
+      CHA: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: County Muster
+    description: A county muster brings the squire's people. +4% recruit.
+    effect:
+      recruit: 0.04
+court_page:
+  attend:
+    class: court_page
+    level: 1
+    requires:
+      CHA: 11
+    kind: passive
+    gear: any
+    mp: 0
+    label: Attend
+    description: A page who is always at hand. +2% persuade.
+    effect:
+      persuade: 0.02
+  errand_run:
+    class: court_page
+    level: 3
+    requires:
+      DEX: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Errand Run
+    description: Quick legs carry the message. +3% strength.
+    effect:
+      strength: 0.03
+  pageboy_grace:
+    class: court_page
+    level: 6
+    requires:
+      CHA: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Pageboy Grace
+    description: Manners learned at the foot of the throne. +3% persuade.
+    effect:
+      persuade: 0.03
+  message_run:
+    class: court_page
+    level: 10
+    requires:
+      DEX: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Message Run
+    description: A run that never fails. +3% strength.
+    effect:
+      strength: 0.03
+  polite_listening:
+    class: court_page
+    level: 15
+    requires:
+      CHA: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Polite Listening
+    description: A page who hears and says nothing. +3% persuade.
+    effect:
+      persuade: 0.03
+  palace_errands:
+    class: court_page
+    level: 18
+    requires:
+      CHA: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Palace Errands
+    description: Errands that bring people to the page. +3% recruit.
+    effect:
+      recruit: 0.03
+  page_courage:
+    class: court_page
+    level: 20
+    requires:
+      CHA: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Page Courage
+    description: Courage learned on the stair. +4% defence.
+    effect:
+      defence: 0.04
+  pages_quick_hands:
+    class: court_page
+    level: 12
+    requires:
+      DEX: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Quick Hands
+    description: Quick hands at the door. +3% defence.
+    effect:
+      defence: 0.03
+prince:
+  royal_blood:
+    class: prince
+    level: 1
+    requires:
+      CHA: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Royal Blood
+    description: The blood of the crown. +5% persuade.
+    effect:
+      persuade: 0.05
+    core_passive: true
+  heir_apparent:
+    class: prince
+    level: 13
+    requires:
+      CHA: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Heir Apparent
+    description: The realm already looks to the prince. +4% recruit.
+    effect:
+      recruit: 0.04
+  princely_duty:
+    class: prince
+    level: 20
+    requires:
+      CHA: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Princely Duty
+    description: A prince's duty is to be seen. +4% defence.
+    effect:
+      defence: 0.04
+  princely_poise:
+    class: prince
+    level: 10
+    requires:
+      CHA: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Princely Poise
+    description: Poise in every room. +3% persuade.
+    effect:
+      persuade: 0.03
+  guard_of_honour:
+    class: prince
+    level: 16
+    requires:
+      CHA: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Guard Of Honour
+    description: An honour guard who stands close. +4% defence.
+    effect:
+      defence: 0.04
+  royal_tour:
+    class: prince
+    level: 23
+    requires:
+      CHA: 16
+    kind: passive
+    gear: any
+    mp: 0
+    label: Royal Tour
+    description: A tour that brings the people to the crown. +4% recruit.
+    effect:
+      recruit: 0.04
+  command:
+    class: prince
+    level: 27
+    requires:
+      CHA: 16
+    kind: passive
+    gear: any
+    mp: 0
+    label: Command
+    description: A prince's command carries weight. +4% strength.
+    effect:
+      strength: 0.04
+  heir_of_the_realm:
+    class: prince
+    level: 30
+    requires:
+      CHA: 17
+    kind: passive
+    gear: any
+    mp: 0
+    label: Heir Of The Realm
+    description: The realm looks to the heir. +5% persuade.
+    effect:
+      persuade: 0.05
+princess:
+  royal_grace:
+    class: princess
+    level: 1
+    requires:
+      CHA: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Royal Grace
+    description: The grace of the crown. +5% recruit.
+    effect:
+      recruit: 0.05
+    core_passive: true
+  courtly_favour:
+    class: princess
+    level: 13
+    requires:
+      CHA: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Courtly Favour
+    description: A favour the realm remembers. +4% persuade.
+    effect:
+      persuade: 0.04
+  princess_duty:
+    class: princess
+    level: 20
+    requires:
+      CHA: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Princess Duty
+    description: A princess's duty is to be loved. +4% defence.
+    effect:
+      defence: 0.04
+  gracious_manner:
+    class: princess
+    level: 10
+    requires:
+      CHA: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Gracious Manner
+    description: A manner that charms the court. +3% persuade.
+    effect:
+      persuade: 0.03
+  court_favour:
+    class: princess
+    level: 16
+    requires:
+      CHA: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Court Favour
+    description: A favour the court remembers. +4% recruit.
+    effect:
+      recruit: 0.04
+  royal_visit:
+    class: princess
+    level: 23
+    requires:
+      CHA: 16
+    kind: passive
+    gear: any
+    mp: 0
+    label: Royal Visit
+    description: A visit that wins the town. +4% recruit.
+    effect:
+      recruit: 0.04
+  beloved:
+    class: princess
+    level: 30
+    requires:
+      CHA: 17
+    kind: passive
+    gear: any
+    mp: 0
+    label: Beloved
+    description: The realm loves the princess. +5% recruit.
+    effect:
+      recruit: 0.05
+  royal_kind_word:
+    class: princess
+    level: 27
+    requires:
+      CHA: 16
+    kind: passive
+    gear: any
+    mp: 0
+    label: Kind Word
+    description: A kind word goes far. +4% persuade.
+    effect:
+      persuade: 0.04
+king:
+  proclaim_heir_king:
+    class: king
+    role: core
+    level: 1
+    requires: {}
+    kind: active
+    gear: any
+    mp: 0
+    label: Proclaim Heir
+    description: "Names a noble of the realm as its heir: they take up their royal line at once, as prince or princess."
+    action: proclaim_heir
+  crown:
+    class: king
+    level: 40
+    requires:
+      CHA: 18
+    kind: passive
+    gear: any
+    mp: 0
+    label: Crown
+    description: The crown is the king's own. +8% persuade.
+    effect:
+      persuade: 0.08
+    core_passive: true
+  rule_of_law:
+    class: king
+    level: 52
+    requires:
+      CHA: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Rule Of Law
+    description: The realm stands on the king's law. +6% defence.
+    effect:
+      defence: 0.06
+  sovereign_will:
+    class: king
+    level: 64
+    requires:
+      CHA: 20
+    kind: passive
+    gear: any
+    mp: 0
+    label: Sovereign Will
+    description: The realm answers to one will. +6% recruit.
+    effect:
+      recruit: 0.06
+  royal_seal:
+    class: king
+    level: 44
+    requires:
+      CHA: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Royal Seal
+    description: The royal seal carries authority. +6% persuade.
+    effect:
+      persuade: 0.06
+  crown_levy:
+    class: king
+    level: 48
+    requires:
+      CHA: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Crown Levy
+    description: The crown's levy holds the realm. +5% defence.
+    effect:
+      defence: 0.05
+  royal_standard:
+    class: king
+    level: 56
+    requires:
+      CHA: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Royal Standard
+    description: The standard draws every loyal heart. +6% recruit.
+    effect:
+      recruit: 0.06
+  throne_strength:
+    class: king
+    level: 60
+    requires:
+      CHA: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Throne Strength
+    description: The throne lends its strength. +6% strength.
+    effect:
+      strength: 0.06
+  kingship_eternal:
+    class: king
+    level: 68
+    requires:
+      CHA: 20
+    kind: passive
+    gear: any
+    mp: 0
+    label: Kingship Eternal
+    description: A reign that outlasts its king. +6% defence.
+    effect:
+      defence: 0.06
+queen:
+  proclaim_heir_queen:
+    class: queen
+    role: core
+    level: 1
+    requires: {}
+    kind: active
+    gear: any
+    mp: 0
+    label: Proclaim Heir
+    description: "Names a noble of the realm as its heir: they take up their royal line at once, as prince or princess."
+    action: proclaim_heir
+  crown_grace:
+    class: queen
+    level: 40
+    requires:
+      CHA: 18
+    kind: passive
+    gear: any
+    mp: 0
+    label: Crown Grace
+    description: The crown's grace draws every heart. +8% recruit.
+    effect:
+      recruit: 0.08
+    core_passive: true
+  queens_mercy:
+    class: queen
+    level: 52
+    requires:
+      CHA: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Queens Mercy
+    description: A mercy that keeps the realm together. +6% defence.
+    effect:
+      defence: 0.06
+  royal_favour:
+    class: queen
+    level: 64
+    requires:
+      CHA: 20
+    kind: passive
+    gear: any
+    mp: 0
+    label: Royal Favour
+    description: A favour from the queen is worth an army. +6% persuade.
+    effect:
+      persuade: 0.06
+  queenly_grace:
+    class: queen
+    level: 44
+    requires:
+      CHA: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Queenly Grace
+    description: A grace the court cannot resist. +6% persuade.
+    effect:
+      persuade: 0.06
+  mothers_guard:
+    class: queen
+    level: 48
+    requires:
+      CHA: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Mothers Guard
+    description: A guard for the realm's young. +5% defence.
+    effect:
+      defence: 0.05
+  royal_household:
+    class: queen
+    level: 56
+    requires:
+      CHA: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Royal Household
+    description: A household that draws people in. +6% recruit.
+    effect:
+      recruit: 0.06
+  court_strength:
+    class: queen
+    level: 60
+    requires:
+      CHA: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Court Strength
+    description: The court stands with the queen. +6% strength.
+    effect:
+      strength: 0.06
+  queens_legacy:
+    class: queen
+    level: 68
+    requires:
+      CHA: 20
+    kind: passive
+    gear: any
+    mp: 0
+    label: Queens Legacy
+    description: A reign remembered for generations. +6% persuade.
+    effect:
+      persuade: 0.06
+priest:
+  sacred_word:
+    class: priest
+    level: 3
+    requires:
+      WIS: 12
+    kind: active
+    gear: any
+    mp: 3
+    label: Sacred Word
+    description: A mending word for a wounded ally. 3 mana per use.
+    ability: mend
+    action: sacred_word
+  sacred_watch:
+    class: priest
+    level: 6
+    requires:
+      WIS: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Sacred Watch
+    description: A watch over the faithful. +5% ward.
+    effect:
+      ward: 0.05
+  quiet_chapel:
+    class: priest
+    level: 10
+    requires:
+      WIS: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Quiet Chapel
+    description: A chapel quiet enough to think in. +4% ward.
+    effect:
+      ward: 0.04
+  litany:
+    class: priest
+    level: 12
+    requires:
+      WIS: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Litany
+    description: A litany that steadies the line. +4% strength.
+    effect:
+      strength: 0.04
+  fasting:
+    class: priest
+    level: 15
+    requires:
+      WIS: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Fasting
+    description: Fasting makes the mind clear. +3% defence.
+    effect:
+      defence: 0.03
+  vesper_light:
+    class: priest
+    level: 18
+    requires:
+      WIS: 14
+    kind: active
+    gear: any
+    mp: 2
+    label: Vesper Light
+    description: A light of prayer that burns the foe. 2 mana per use.
+    ability: holy_word
+    action: vesper_light
+  sacred_wisdom:
+    class: priest
+    level: 20
+    requires:
+      WIS: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Sacred Wisdom
+    description: A wisdom that holds the ward. +5% ward.
+    effect:
+      ward: 0.05
+  priests_devotion:
+    class: priest
+    level: 1
+    requires:
+      WIS: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Devotion
+    description: Steady devotion keeps the mind whole. +4% ward.
+    effect:
+      ward: 0.04
+shrine_keeper:
+  candle_keeping:
+    class: shrine_keeper
+    level: 1
+    requires:
+      WIS: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Candle Keeping
+    description: The candles are kept lit. +3% ward.
+    effect:
+      ward: 0.03
+  shrine_mend:
+    class: shrine_keeper
+    level: 3
+    requires:
+      WIS: 12
+    kind: active
+    gear: any
+    mp: 3
+    label: Shrine Mend
+    description: A mending for a wounded ally. 3 mana per use.
+    ability: mend
+    action: shrine_mend
+  lamp_oil:
+    class: shrine_keeper
+    level: 10
+    requires:
+      WIS: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Lamp Oil
+    description: The lamps are never allowed to die. +3% ward.
+    effect:
+      ward: 0.03
+  sanctuary:
+    class: shrine_keeper
+    level: 12
+    requires:
+      WIS: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Sanctuary
+    description: The shrine is a place of safety. +3% defence.
+    effect:
+      defence: 0.03
+  pilgrim_mend:
+    class: shrine_keeper
+    level: 15
+    requires:
+      WIS: 13
+    kind: active
+    gear: any
+    mp: 3
+    label: Pilgrim Mend
+    description: A mending for a wounded pilgrim. 3 mana per use.
+    ability: mend
+    action: pilgrim_mend
+  holy_ground:
+    class: shrine_keeper
+    level: 18
+    requires:
+      WIS: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Holy Ground
+    description: Holy ground keeps the ward strong. +5% ward.
+    effect:
+      ward: 0.05
+  faithful_hearth:
+    class: shrine_keeper
+    level: 20
+    requires:
+      WIS: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Faithful Hearth
+    description: The faithful return to the hearth. +4% recruit.
+    effect:
+      recruit: 0.04
+  shrine_vigil:
+    class: shrine_keeper
+    level: 6
+    requires:
+      WIS: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Vigil
+    description: A vigil through the night. +3% defence.
+    effect:
+      defence: 0.03
+acolyte:
+  humble_service:
+    class: acolyte
+    level: 1
+    requires:
+      WIS: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Humble Service
+    description: Service to others steadies the acolyte. +3% ward.
+    effect:
+      ward: 0.03
+  acolyte_poultice:
+    class: acolyte
+    level: 3
+    requires:
+      WIS: 12
+    kind: active
+    gear: any
+    mp: 2
+    label: Acolyte Poultice
+    description: A poultice for a wounded ally. 2 mana per use.
+    ability: poultice
+    action: acolyte_poultice
+  quiet_prayer:
+    class: acolyte
+    level: 6
+    requires:
+      WIS: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Quiet Prayer
+    description: A prayer that steadies the hand. +4% ward.
+    effect:
+      ward: 0.04
+  bells:
+    class: acolyte
+    level: 10
+    requires:
+      WIS: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Bells
+    description: The bells keep the faithful in mind. +3% ward.
+    effect:
+      ward: 0.03
+  errands_of_mercy:
+    class: acolyte
+    level: 12
+    requires:
+      WIS: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Errands Of Mercy
+    description: Small kindnesses steady the acolyte. +3% defence.
+    effect:
+      defence: 0.03
+  bandage_song:
+    class: acolyte
+    level: 15
+    requires:
+      WIS: 13
+    kind: active
+    gear: any
+    mp: 2
+    label: Bandage Song
+    description: A song over a wounded ally. 2 mana per use.
+    ability: poultice
+    action: bandage_song
+  steady_hands_acolyte:
+    class: acolyte
+    level: 18
+    requires:
+      WIS: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Steady Hands Acolyte
+    description: The hands do not shake. +4% ward.
+    effect:
+      ward: 0.04
+  lamp_bearer:
+    class: acolyte
+    level: 20
+    requires:
+      WIS: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Lamp Bearer
+    description: The acolyte carries the light forward. +3% strength.
+    effect:
+      strength: 0.03
+preacher:
+  sermon:
+    class: preacher
+    level: 1
+    requires:
+      CHA: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Sermon
+    description: A sermon that brings people to the pews. +4% recruit.
+    effect:
+      recruit: 0.04
+  preach_smite:
+    class: preacher
+    level: 3
+    requires:
+      CHA: 12
+    kind: active
+    gear: any
+    mp: 3
+    label: Preach Smite
+    description: A word of judgment that strikes the foe. 3 mana per use.
+    ability: smite
+    action: preach_smite
+  stirring_word:
+    class: preacher
+    level: 6
+    requires:
+      CHA: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Stirring Word
+    description: A word that stirs the crowd. +4% persuade.
+    effect:
+      persuade: 0.04
+  hellfire_word:
+    class: preacher
+    level: 10
+    requires:
+      CHA: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Hellfire Word
+    description: A word that frightens the wicked into listening. +4% persuade.
+    effect:
+      persuade: 0.04
+  hymn_of_zeal:
+    class: preacher
+    level: 12
+    requires:
+      CHA: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Hymn Of Zeal
+    description: A hymn of zeal lifts the singers. +3% strength.
+    effect:
+      strength: 0.03
+  fervour:
+    class: preacher
+    level: 15
+    requires:
+      CHA: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Fervour
+    description: Fervour that spreads through the pews. +4% recruit.
+    effect:
+      recruit: 0.04
+  pulpit_judgement:
+    class: preacher
+    level: 18
+    requires:
+      CHA: 14
+    kind: active
+    gear: any
+    mp: 3
+    label: Pulpit Judgement
+    description: A word of judgment that strikes the foe. 3 mana per use.
+    ability: smite
+    action: pulpit_judgement
+  congregation:
+    class: preacher
+    level: 20
+    requires:
+      CHA: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Congregation
+    description: A congregation that grows each week. +5% recruit.
+    effect:
+      recruit: 0.05
+missionary:
+  travelling_word:
+    class: missionary
+    level: 1
+    requires:
+      CHA: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Travelling Word
+    description: A word carried down every road. +4% recruit.
+    effect:
+      recruit: 0.04
+  sacred_road:
+    class: missionary
+    level: 3
+    requires:
+      CHA: 12
+    kind: active
+    gear: any
+    mp: 2
+    label: Sacred Road
+    description: A holy word that burns the foe. 2 mana per use.
+    ability: holy_word
+    action: sacred_road
+  convert_heart:
+    class: missionary
+    level: 6
+    requires:
+      CHA: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Convert Heart
+    description: A heart won over. +5% recruit.
+    effect:
+      recruit: 0.05
+  foreign_tongues:
+    class: missionary
+    level: 10
+    requires:
+      CHA: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Foreign Tongues
+    description: Words the far villages understand. +4% persuade.
+    effect:
+      persuade: 0.04
+  open_door:
+    class: missionary
+    level: 12
+    requires:
+      CHA: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Open Door
+    description: A door opened by a kind word. +4% recruit.
+    effect:
+      recruit: 0.04
+  long_road:
+    class: missionary
+    level: 15
+    requires:
+      CHA: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Long Road
+    description: The road is long, and the missionary is tough. +3% defence.
+    effect:
+      defence: 0.03
+  fellowship:
+    class: missionary
+    level: 18
+    requires:
+      CHA: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Fellowship
+    description: A fellowship that welcomes every stranger. +4% recruit.
+    effect:
+      recruit: 0.04
+  remote_blessing:
+    class: missionary
+    level: 20
+    requires:
+      CHA: 14
+    kind: active
+    gear: any
+    mp: 2
+    label: Remote Blessing
+    description: A holy word that burns the foe. 2 mana per use.
+    ability: holy_word
+    action: remote_blessing
+cantor:
+  chant:
+    class: cantor
+    level: 1
+    requires:
+      CHA: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Chant
+    description: A chant that carries through the hall. +4% persuade.
+    effect:
+      persuade: 0.04
+  hymn_strength:
+    class: cantor
+    level: 3
+    requires:
+      CHA: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Hymn Strength
+    description: A hymn that lifts the singers. +4% strength.
+    effect:
+      strength: 0.04
+  choir_ward:
+    class: cantor
+    level: 6
+    requires:
+      CHA: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Choir Ward
+    description: A choir that keeps the faithful safe. +4% ward.
+    effect:
+      ward: 0.04
+  resonance:
+    class: cantor
+    level: 10
+    requires:
+      CHA: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Resonance
+    description: A voice that carries without effort. +3% persuade.
+    effect:
+      persuade: 0.03
+  chorale:
+    class: cantor
+    level: 12
+    requires:
+      CHA: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Chorale
+    description: A chorale that lifts the company. +4% strength.
+    effect:
+      strength: 0.04
+  lullaby:
+    class: cantor
+    level: 15
+    requires:
+      CHA: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Lullaby
+    description: A lullaby that settles the nerves. +3% defence.
+    effect:
+      defence: 0.03
+  vigil_chant:
+    class: cantor
+    level: 18
+    requires:
+      CHA: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Vigil Chant
+    description: A chant through the long night. +4% ward.
+    effect:
+      ward: 0.04
+  harmony_chord:
+    class: cantor
+    level: 20
+    requires:
+      CHA: 14
+    kind: active
+    gear: any
+    mp: 4
+    label: Harmony Chord
+    description: A chord that jars every enemy in the region. 4 mana per use.
+    ability: dissonance
+    action: harmony_chord
+high_priest:
+  divine_office:
+    class: high_priest
+    level: 1
+    requires:
+      WIS: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Divine Office
+    description: The office of the high priest. +6% ward.
+    effect:
+      ward: 0.06
+    core_passive: true
+  hallowed:
+    class: high_priest
+    level: 13
+    requires:
+      WIS: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Hallowed
+    description: The ground is hallowed by the priest's step. +4% strength.
+    effect:
+      strength: 0.04
+  benediction_rite:
+    class: high_priest
+    level: 20
+    requires:
+      WIS: 15
+    kind: active
+    gear: any
+    mp: 5
+    label: Benediction Rite
+    description: A blessing of healing for a wounded ally. 5 mana per use.
+    ability: benediction
+    action: benediction_rite
+  consecrated_hands:
+    class: high_priest
+    level: 10
+    requires:
+      WIS: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Consecrated Hands
+    description: Hands that have been blessed. +4% ward.
+    effect:
+      ward: 0.04
+  liturgy:
+    class: high_priest
+    level: 16
+    requires:
+      WIS: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Liturgy
+    description: A liturgy that lifts the company. +4% strength.
+    effect:
+      strength: 0.04
+  holy_sanctum:
+    class: high_priest
+    level: 23
+    requires:
+      WIS: 16
+    kind: passive
+    gear: any
+    mp: 0
+    label: Holy Sanctum
+    description: A sanctum where the ward holds. +5% ward.
+    effect:
+      ward: 0.05
+  blessed_mend:
+    class: high_priest
+    level: 27
+    requires:
+      WIS: 16
+    kind: active
+    gear: any
+    mp: 3
+    label: Blessed Mend
+    description: A mending for a wounded ally. 3 mana per use.
+    ability: mend
+    action: blessed_mend
+  high_office:
+    class: high_priest
+    level: 30
+    requires:
+      WIS: 17
+    kind: passive
+    gear: any
+    mp: 0
+    label: High Office
+    description: The office carries its own ward. +6% ward.
+    effect:
+      ward: 0.06
+inquisitor:
+  inquisitors_zeal:
+    class: inquisitor
+    level: 1
+    requires:
+      CHA: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Inquisitors Zeal
+    description: Zeal that cannot be argued down. +5% persuade.
+    effect:
+      persuade: 0.05
+    core_passive: true
+  interrogation:
+    class: inquisitor
+    level: 13
+    requires:
+      CHA: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Interrogation
+    description: Questions that find the truth. +4% persuade.
+    effect:
+      persuade: 0.04
+  zeal_watch:
+    class: inquisitor
+    level: 10
+    requires:
+      CHA: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Zeal Watch
+    description: A watch kept for heresy. +4% persuade.
+    effect:
+      persuade: 0.04
+  dread_question:
+    class: inquisitor
+    level: 16
+    requires:
+      CHA: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Dread Question
+    description: A question that cannot be lied to. +4% persuade.
+    effect:
+      persuade: 0.04
+  hunt_heresy:
+    class: inquisitor
+    level: 23
+    requires:
+      CHA: 16
+    kind: passive
+    gear: any
+    mp: 0
+    label: Hunt Heresy
+    description: The inquisitor hunts with a steady arm. +4% strength.
+    effect:
+      strength: 0.04
+  purge_word:
+    class: inquisitor
+    level: 27
+    requires:
+      CHA: 16
+    kind: active
+    gear: any
+    mp: 3
+    label: Purge Word
+    description: A word of judgment that strikes the foe. 3 mana per use.
+    ability: smite
+    action: purge_word
+  inquisitors_law:
+    class: inquisitor
+    level: 30
+    requires:
+      CHA: 17
+    kind: passive
+    gear: any
+    mp: 0
+    label: Inquisitors Law
+    description: The law of the inquisition. +5% persuade.
+    effect:
+      persuade: 0.05
+  inquisitors_inquiry:
+    class: inquisitor
+    level: 20
+    requires:
+      CHA: 15
+    kind: active
+    gear: any
+    mp: 3
+    label: Inquisition
+    description: A word of judgment that strikes the foe. 3 mana per use.
+    ability: smite
+    action: inquisitors_inquiry
+evangelist:
+  evangelists_fire:
+    class: evangelist
+    level: 1
+    requires:
+      CHA: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Evangelists Fire
+    description: A fire that spreads from heart to heart. +6% recruit.
+    effect:
+      recruit: 0.06
+    core_passive: true
+  open_hearts:
+    class: evangelist
+    level: 13
+    requires:
+      CHA: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Open Hearts
+    description: Hearts open at a single word. +4% recruit.
+    effect:
+      recruit: 0.04
+  spreading_word:
+    class: evangelist
+    level: 20
+    requires:
+      CHA: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Spreading Word
+    description: The word spreads across the realm. +5% persuade.
+    effect:
+      persuade: 0.05
+  open_road_faith:
+    class: evangelist
+    level: 10
+    requires:
+      CHA: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Open Road Faith
+    description: Every road leads to a new flock. +4% recruit.
+    effect:
+      recruit: 0.04
+  flock:
+    class: evangelist
+    level: 16
+    requires:
+      CHA: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Flock
+    description: A flock that follows the evangelist. +4% recruit.
+    effect:
+      recruit: 0.04
+  hymn_of_return:
+    class: evangelist
+    level: 23
+    requires:
+      CHA: 16
+    kind: passive
+    gear: any
+    mp: 0
+    label: Hymn Of Return
+    description: A hymn that brings the lapsed home. +5% recruit.
+    effect:
+      recruit: 0.05
+  fiery_sermon:
+    class: evangelist
+    level: 27
+    requires:
+      CHA: 16
+    kind: passive
+    gear: any
+    mp: 0
+    label: Fiery Sermon
+    description: A sermon that burns in the listener. +5% persuade.
+    effect:
+      persuade: 0.05
+  world_mission:
+    class: evangelist
+    level: 30
+    requires:
+      CHA: 17
+    kind: passive
+    gear: any
+    mp: 0
+    label: World Mission
+    description: A mission that spans the realm. +5% recruit.
+    effect:
+      recruit: 0.05
+saint:
+  sainthood:
+    class: saint
+    level: 40
+    requires:
+      WIS: 18
+    kind: passive
+    gear: any
+    mp: 0
+    label: Sainthood
+    description: A life that the faithful follow. +10% ward.
+    effect:
+      ward: 0.1
+    core_passive: true
+  saints_grace:
+    class: saint
+    level: 52
+    requires:
+      WIS: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Saints Grace
+    description: The saint's grace lifts the company. +6% strength.
+    effect:
+      strength: 0.06
+  saints_mend:
+    class: saint
+    level: 64
+    requires:
+      WIS: 20
+    kind: active
+    gear: any
+    mp: 5
+    label: Saints Mend
+    description: A great healing for a wounded ally. 5 mana per use.
+    ability: mend_greater
+    action: saints_mend
+  miracle_of_hands:
+    class: saint
+    level: 44
+    requires:
+      WIS: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Miracle Of Hands
+    description: Hands that heal by a word. +6% ward.
+    effect:
+      ward: 0.06
+  blessed_ground:
+    class: saint
+    level: 48
+    requires:
+      WIS: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Blessed Ground
+    description: The ground the saint walks on is blessed. +6% ward.
+    effect:
+      ward: 0.06
+  holy_patience:
+    class: saint
+    level: 56
+    requires:
+      WIS: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Holy Patience
+    description: Holy patience that outlasts every trial. +5% defence.
+    effect:
+      defence: 0.05
+  saints_blessing:
+    class: saint
+    level: 60
+    requires:
+      WIS: 19
+    kind: active
+    gear: any
+    mp: 5
+    label: Saints Blessing
+    description: A blessing of healing for a wounded ally. 5 mana per use.
+    ability: benediction
+    action: saints_blessing
+  eternal_light:
+    class: saint
+    level: 68
+    requires:
+      WIS: 20
+    kind: passive
+    gear: any
+    mp: 0
+    label: Eternal Light
+    description: A light that does not go out. +6% ward.
+    effect:
+      ward: 0.06
+grand_inquisitor:
+  grand_zeal:
+    class: grand_inquisitor
+    level: 40
+    requires:
+      CHA: 18
+    kind: passive
+    gear: any
+    mp: 0
+    label: Grand Zeal
+    description: A zeal that the realm fears. +8% persuade.
+    effect:
+      persuade: 0.08
+    core_passive: true
+  purge:
+    class: grand_inquisitor
+    level: 52
+    requires:
+      CHA: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Purge
+    description: The guilty are found, and the faithful are kept. +6% defence.
+    effect:
+      defence: 0.06
+  judgment:
+    class: grand_inquisitor
+    level: 64
+    requires:
+      CHA: 20
+    kind: active
+    gear: any
+    mp: 3
+    label: Judgment
+    description: A judgment that strikes the foe. 3 mana per use.
+    ability: smite
+    action: judgment
+  inquisitors_fury:
+    class: grand_inquisitor
+    level: 44
+    requires:
+      CHA: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Inquisitors Fury
+    description: A fury that cannot be turned. +6% persuade.
+    effect:
+      persuade: 0.06
+  unyielding_law:
+    class: grand_inquisitor
+    level: 48
+    requires:
+      CHA: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Unyielding Law
+    description: The law of the inquisition is unyielding. +6% defence.
+    effect:
+      defence: 0.06
+  hunt_eternal:
+    class: grand_inquisitor
+    level: 56
+    requires:
+      CHA: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Hunt Eternal
+    description: The hunt does not end. +5% strength.
+    effect:
+      strength: 0.05
+  final_judgment:
+    class: grand_inquisitor
+    level: 60
+    requires:
+      CHA: 20
+    kind: active
+    gear: any
+    mp: 3
+    label: Final Judgment
+    description: A word of judgment that strikes the foe. 3 mana per use.
+    ability: smite
+    action: final_judgment
+  grand_zeal_ii:
+    class: grand_inquisitor
+    level: 68
+    requires:
+      CHA: 20
+    kind: passive
+    gear: any
+    mp: 0
+    label: Grand Zeal Ii
+    description: A zeal that the realm fears. +6% persuade.
+    effect:
+      persuade: 0.06
+farmer:
+  tilled_soil:
+    class: farmer
+    level: 1
+    requires:
+      CON: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Tilled Soil
+    description: The soil is turned and sown with care. +5% yield.
+    effect:
+      yield: 0.05
+    core_passive: true
+  crop_rotation:
+    class: farmer
+    level: 22
+    requires:
+      CON: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Crop Rotation
+    description: Crops rotated each season, so the land keeps giving. +4% yield.
+    effect:
+      yield: 0.04
+  granary_keeping:
+    class: farmer
+    level: 26
+    requires:
+      CON: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Granary Keeping
+    description: Stores kept for the lean months. Covers 5% of food need.
+    effect:
+      provision: 0.05
+  fertile_fields:
+    class: farmer
+    level: 30
+    requires:
+      CON: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Fertile Fields
+    description: Manure and marl make the fields richer. +5% yield.
+    effect:
+      yield: 0.05
+  seed_saving:
+    class: farmer
+    level: 34
+    requires:
+      CON: 16
+    kind: passive
+    gear: any
+    mp: 0
+    label: Seed Saving
+    description: Seed kept from the best plants. +4% yield.
+    effect:
+      yield: 0.04
+  hardy_harvest:
+    class: farmer
+    level: 38
+    requires:
+      CON: 16
+    kind: passive
+    gear: any
+    mp: 0
+    label: Hardy Harvest
+    description: A good harvest feeds the household. Covers 6% of food need.
+    effect:
+      provision: 0.06
+  field_mastery:
+    class: farmer
+    level: 42
+    requires:
+      CON: 17
+    kind: passive
+    gear: any
+    mp: 0
+    label: Field Mastery
+    description: Every field worked to its full measure. +6% yield.
+    effect:
+      yield: 0.06
+  good_harvest:
+    class: farmer
+    level: 46
+    requires:
+      CON: 18
+    kind: passive
+    gear: any
+    mp: 0
+    label: Good Harvest
+    description: A harvest that outlasts the year. +6% yield.
+    effect:
+      yield: 0.06
+healer:
+  healers_rest:
+    class: healer
+    level: 1
+    requires:
+      WIS: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Healers Rest
+    description: The village keeps the healer fed. Covers 4% of food need.
+    effect:
+      provision: 0.04
+    core_passive: true
+  herb_gardens:
+    class: healer
+    level: 24
+    requires:
+      WIS: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Herb Gardens
+    description: Herb beds in the village plots. +4% yield.
+    effect:
+      yield: 0.04
+  bedside_care:
+    class: healer
+    level: 28
+    requires:
+      CHA: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Bedside Care
+    description: Patients come back and bring their family. +4% recruit.
+    effect:
+      recruit: 0.04
+  apothecary:
+    class: healer
+    level: 32
+    requires:
+      WIS: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Apothecary
+    description: Remedies brewed to a better grade. +5% craft.
+    effect:
+      craft: 0.05
+  healing_patience:
+    class: healer
+    level: 36
+    requires:
+      WIS: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Healing Patience
+    description: Patience that keeps the sick fed. Covers 5% of food need.
+    effect:
+      provision: 0.05
+  trusted_name:
+    class: healer
+    level: 40
+    requires:
+      CHA: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Trusted Name
+    description: A name the village trusts. +5% recruit.
+    effect:
+      recruit: 0.05
+  herb_mastery:
+    class: healer
+    level: 44
+    requires:
+      WIS: 16
+    kind: passive
+    gear: any
+    mp: 0
+    label: Herb Mastery
+    description: Every herb bed a model. +5% yield.
+    effect:
+      yield: 0.05
+  steady_care:
+    class: healer
+    level: 48
+    requires:
+      WIS: 16
+    kind: passive
+    gear: any
+    mp: 0
+    label: Steady Care
+    description: Care that never lapses. Covers 6% of food need.
+    effect:
+      provision: 0.06
+hunter:
+  tracking_game:
+    class: hunter
+    level: 1
+    requires:
+      DEX: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Tracking Game
+    description: Tracks the game to the meat. +4% yield.
+    effect:
+      yield: 0.04
+    core_passive: true
+  game_trails:
+    class: hunter
+    level: 16
+    requires:
+      DEX: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Game Trails
+    description: Known trails to the best ground. +4% yield.
+    effect:
+      yield: 0.04
+  snares_set:
+    class: hunter
+    level: 20
+    requires:
+      DEX: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Snares Set
+    description: Snares set at dawn and checked at dusk. +5% yield.
+    effect:
+      yield: 0.05
+  skinning:
+    class: hunter
+    level: 24
+    requires:
+      DEX: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Skinning
+    description: Skins and hides dressed well. +4% craft.
+    effect:
+      craft: 0.04
+  hunters_larder:
+    class: hunter
+    level: 28
+    requires:
+      DEX: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Hunters Larder
+    description: The larder feeds the household. Covers 5% of food need.
+    effect:
+      provision: 0.05
+  wild_patience:
+    class: hunter
+    level: 32
+    requires:
+      DEX: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Wild Patience
+    description: Waiting for the game that comes. +5% yield.
+    effect:
+      yield: 0.05
+  trapping_eye:
+    class: hunter
+    level: 36
+    requires:
+      DEX: 16
+    kind: passive
+    gear: any
+    mp: 0
+    label: Trapping Eye
+    description: A trap set where the game walks. +5% yield.
+    effect:
+      yield: 0.05
+  larder_fill:
+    class: hunter
+    level: 40
+    requires:
+      DEX: 16
+    kind: passive
+    gear: any
+    mp: 0
+    label: Larder Fill
+    description: A larder full through the winter. Covers 6% of food need.
+    effect:
+      provision: 0.06
+innkeeper:
+  warm_welcome:
+    class: innkeeper
+    level: 1
+    requires:
+      CHA: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Warm Welcome
+    description: Every traveller leaves with a friend. +5% recruit.
+    effect:
+      recruit: 0.05
+    core_passive: true
+  full_larder:
+    class: innkeeper
+    level: 24
+    requires:
+      CHA: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Full Larder
+    description: The inn's kitchen feeds the household. Covers 5% of food need.
+    effect:
+      provision: 0.05
+  kitchen_garden:
+    class: innkeeper
+    level: 28
+    requires:
+      CHA: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Kitchen Garden
+    description: A garden behind the inn. +3% yield.
+    effect:
+      yield: 0.03
+  good_cellar:
+    class: innkeeper
+    level: 32
+    requires:
+      CHA: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Good Cellar
+    description: Guests come back for the cellar. +4% recruit.
+    effect:
+      recruit: 0.04
+  stable_yard:
+    class: innkeeper
+    level: 36
+    requires:
+      CON: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Stable Yard
+    description: Horses and hands kept fed from the yard. Covers 4% of food need.
+    effect:
+      provision: 0.04
+  hospitality:
+    class: innkeeper
+    level: 40
+    requires:
+      CHA: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Hospitality
+    description: A full table makes people listen. +4% persuade.
+    effect:
+      persuade: 0.04
+  regulars:
+    class: innkeeper
+    level: 44
+    requires:
+      CHA: 16
+    kind: passive
+    gear: any
+    mp: 0
+    label: Regulars
+    description: People come back, and bring neighbours. +4% recruit.
+    effect:
+      recruit: 0.04
+  innkeepers_word:
+    class: innkeeper
+    level: 48
+    requires:
+      CHA: 16
+    kind: passive
+    gear: any
+    mp: 0
+    label: Innkeepers Word
+    description: The innkeeper's word is trusted. +5% recruit.
+    effect:
+      recruit: 0.05
+blacksmith:
+  enhance_blacksmith:
+    class: blacksmith
+    level: 4
+    requires:
+      STR: 12
+    kind: active
+    gear: any
+    mp: 0
+    label: Enhance
+    description: "Works gold into a piece of gear, raising its enhancement by one. Each attempt costs coin and can fail, losing the coin."
+    action: enhance
+  smiths_eye:
+    class: blacksmith
+    level: 1
+    requires:
+      STR: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Smiths Eye
+    description: A feel for good iron. +10% craft.
+    effect:
+      craft: 0.1
+    core_passive: true
+  bellows:
+    class: blacksmith
+    level: 12
+    requires:
+      STR: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Bellows
+    description: Bellows that keep the fire true. +4% craft.
+    effect:
+      craft: 0.04
+  anvil_sense:
+    class: blacksmith
+    level: 15
+    requires:
+      STR: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Anvil Sense
+    description: The smith hears the metal ring. +5% craft.
+    effect:
+      craft: 0.05
+  quenching:
+    class: blacksmith
+    level: 18
+    requires:
+      CON: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Quenching
+    description: Quenched steel, true and hard. +5% craft.
+    effect:
+      craft: 0.05
+  tongs:
+    class: blacksmith
+    level: 22
+    requires:
+      STR: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Tongs
+    description: Tongs that hold the work true. +5% craft.
+    effect:
+      craft: 0.05
+  ore_sense:
+    class: blacksmith
+    level: 26
+    requires:
+      STR: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Ore Sense
+    description: Finds the ore in the land. +3% yield.
+    effect:
+      yield: 0.03
+  hot_iron:
+    class: blacksmith
+    level: 30
+    requires:
+      STR: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Hot Iron
+    description: Iron worked hot and fast. +6% craft.
+    effect:
+      craft: 0.06
+  masterwork_steel:
+    class: blacksmith
+    level: 36
+    requires:
+      STR: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Masterwork Steel
+    description: Steel the smith is proud of. +7% craft.
+    effect:
+      craft: 0.07
+tailor:
+  nimble_fingers:
+    class: tailor
+    level: 1
+    requires:
+      DEX: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Nimble Fingers
+    description: Quick hands that finish a seam well. +8% craft.
+    effect:
+      craft: 0.08
+    core_passive: true
+  tough_weave:
+    class: tailor
+    level: 9
+    requires:
+      CON: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Tough Weave
+    description: Cloth woven close and true. +4% craft.
+    effect:
+      craft: 0.04
+  measure_twice:
+    class: tailor
+    level: 12
+    requires:
+      DEX: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Measure Twice
+    description: Measure twice, cut once. +4% craft.
+    effect:
+      craft: 0.04
+  hemline:
+    class: tailor
+    level: 15
+    requires:
+      DEX: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Hemline
+    description: Cloth let out for a growing family. Covers 3% of food need.
+    effect:
+      provision: 0.03
+  embroidery:
+    class: tailor
+    level: 18
+    requires:
+      CHA: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Embroidery
+    description: Embroidery that draws the eye. +3% recruit.
+    effect:
+      recruit: 0.03
+  cut_to_fit:
+    class: tailor
+    level: 22
+    requires:
+      DEX: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Cut To Fit
+    description: A cut that fits the wearer. +5% craft.
+    effect:
+      craft: 0.05
+  finishing_touch:
+    class: tailor
+    level: 26
+    requires:
+      DEX: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Finishing Touch
+    description: The last stitch makes the garment worth more. +6% craft.
+    effect:
+      craft: 0.06
+  bespoke:
+    class: tailor
+    level: 30
+    requires:
+      DEX: 16
+    kind: passive
+    gear: any
+    mp: 0
+    label: Bespoke
+    description: Cloth made for one person. +6% craft.
+    effect:
+      craft: 0.06
+estate_master:
+  estate_keeping:
+    class: estate_master
+    level: 40
+    requires:
+      CON: 18
+    kind: passive
+    gear: any
+    mp: 0
+    label: Estate Keeping
+    description: The estate runs on the master's word. +8% yield.
+    effect:
+      yield: 0.08
+    core_passive: true
+  great_harvest:
+    class: estate_master
+    level: 44
+    requires:
+      CON: 18
+    kind: passive
+    gear: any
+    mp: 0
+    label: Great Harvest
+    description: The whole estate brings in more. +6% yield.
+    effect:
+      yield: 0.06
+  stone_barns:
+    class: estate_master
+    level: 48
+    requires:
+      CON: 18
+    kind: passive
+    gear: any
+    mp: 0
+    label: Stone Barns
+    description: Barns that keep the harvest safe. Covers 6% of food need.
+    effect:
+      provision: 0.06
+  long_harvest:
+    class: estate_master
+    level: 52
+    requires:
+      CON: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Long Harvest
+    description: A harvest that lasts the year. +6% yield.
+    effect:
+      yield: 0.06
+  estate_stores:
+    class: estate_master
+    level: 56
+    requires:
+      CON: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Estate Stores
+    description: Stores that carry the estate through a hard winter. Covers 8% of food need.
+    effect:
+      provision: 0.08
+  breadbasket:
+    class: estate_master
+    level: 60
+    requires:
+      CON: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Breadbasket
+    description: The region's granary is full. +6% yield.
+    effect:
+      yield: 0.06
+  estates_crown:
+    class: estate_master
+    level: 64
+    requires:
+      CON: 20
+    kind: passive
+    gear: any
+    mp: 0
+    label: Estates Crown
+    description: The estate feeds its own. Covers 8% of food need.
+    effect:
+      provision: 0.08
+  land_of_plenty:
+    class: estate_master
+    level: 68
+    requires:
+      CON: 20
+    kind: passive
+    gear: any
+    mp: 0
+    label: Land Of Plenty
+    description: The land gives more than it is asked. +8% yield.
+    effect:
+      yield: 0.08
+physician:
+  healers_calm:
+    class: physician
+    level: 40
+    requires:
+      WIS: 18
+    kind: passive
+    gear: any
+    mp: 0
+    label: Healers Calm
+    description: The village is fed through its illness. Covers 8% of food need.
+    effect:
+      provision: 0.08
+    core_passive: true
+  bedside_art:
+    class: physician
+    level: 44
+    requires:
+      WIS: 18
+    kind: passive
+    gear: any
+    mp: 0
+    label: Bedside Art
+    description: A physician the sick come back to. +6% recruit.
+    effect:
+      recruit: 0.06
+  calm_remedy:
+    class: physician
+    level: 48
+    requires:
+      WIS: 18
+    kind: passive
+    gear: any
+    mp: 0
+    label: Calm Remedy
+    description: Remedies brewed to a finer grade. +6% craft.
+    effect:
+      craft: 0.06
+  physicians_patience:
+    class: physician
+    level: 52
+    requires:
+      WIS: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Physicians Patience
+    description: Patience for the sick and their households. Covers 6% of food need.
+    effect:
+      provision: 0.06
+  healing_lore:
+    class: physician
+    level: 56
+    requires:
+      WIS: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Healing Lore
+    description: Lore that makes the remedy hold. +6% craft.
+    effect:
+      craft: 0.06
+  herb_lore_master:
+    class: physician
+    level: 60
+    requires:
+      WIS: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Herb Lore Master
+    description: The herb beds are planted and tended by the physician. +6% yield.
+    effect:
+      yield: 0.06
+  physician_hearth:
+    class: physician
+    level: 64
+    requires:
+      WIS: 20
+    kind: passive
+    gear: any
+    mp: 0
+    label: Physician Hearth
+    description: The physician's household never goes hungry. Covers 8% of food need.
+    effect:
+      provision: 0.08
+  master_physician:
+    class: physician
+    level: 68
+    requires:
+      WIS: 20
+    kind: passive
+    gear: any
+    mp: 0
+    label: Master Physician
+    description: A physician the realm trusts. +8% recruit.
+    effect:
+      recruit: 0.08
+huntmaster:
+  wild_instinct:
+    class: huntmaster
+    level: 40
+    requires:
+      DEX: 18
+    kind: passive
+    gear: any
+    mp: 0
+    label: Wild Instinct
+    description: The huntmaster reads the land for the game. +8% yield.
+    effect:
+      yield: 0.08
+    core_passive: true
+  beast_lore:
+    class: huntmaster
+    level: 44
+    requires:
+      DEX: 18
+    kind: passive
+    gear: any
+    mp: 0
+    label: Beast Lore
+    description: Every trail leads to food. +6% yield.
+    effect:
+      yield: 0.06
+  tracking_mastery:
+    class: huntmaster
+    level: 48
+    requires:
+      DEX: 18
+    kind: passive
+    gear: any
+    mp: 0
+    label: Tracking Mastery
+    description: The huntmaster knows where the game feeds. +6% yield.
+    effect:
+      yield: 0.06
+  game_reserve:
+    class: huntmaster
+    level: 52
+    requires:
+      DEX: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Game Reserve
+    description: A reserve kept for the lean season. Covers 6% of food need.
+    effect:
+      provision: 0.06
+  quarry_sense:
+    class: huntmaster
+    level: 56
+    requires:
+      DEX: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Quarry Sense
+    description: The game is always found. +6% yield.
+    effect:
+      yield: 0.06
+  trophy_hall:
+    class: huntmaster
+    level: 60
+    requires:
+      DEX: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Trophy Hall
+    description: The hall is full of the huntmaster's stories. +6% recruit.
+    effect:
+      recruit: 0.06
+  larder_master:
+    class: huntmaster
+    level: 64
+    requires:
+      DEX: 20
+    kind: passive
+    gear: any
+    mp: 0
+    label: Larder Master
+    description: A larder that feeds the region. Covers 8% of food need.
+    effect:
+      provision: 0.08
+  apex_predator:
+    class: huntmaster
+    level: 68
+    requires:
+      DEX: 20
+    kind: passive
+    gear: any
+    mp: 0
+    label: Apex Predator
+    description: The huntmaster is the land's apex. +8% yield.
+    effect:
+      yield: 0.08
+tavern_lord:
+  house_renown:
+    class: tavern_lord
+    level: 40
+    requires:
+      CHA: 18
+    kind: passive
+    gear: any
+    mp: 0
+    label: House Renown
+    description: The house is known in every town on the road. +8% recruit.
+    effect:
+      recruit: 0.08
+    core_passive: true
+  house_of_plenty:
+    class: tavern_lord
+    level: 44
+    requires:
+      CHA: 18
+    kind: passive
+    gear: any
+    mp: 0
+    label: House Of Plenty
+    description: A house that feeds all who come in. Covers 6% of food need.
+    effect:
+      provision: 0.06
+  warm_hearth:
+    class: tavern_lord
+    level: 48
+    requires:
+      CHA: 18
+    kind: passive
+    gear: any
+    mp: 0
+    label: Warm Hearth
+    description: A hearth that draws people in. +6% recruit.
+    effect:
+      recruit: 0.06
+  grand_hospitality:
+    class: tavern_lord
+    level: 52
+    requires:
+      CHA: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Grand Hospitality
+    description: A word from the tavern lord is heard. +8% persuade.
+    effect:
+      persuade: 0.08
+  famous_menu:
+    class: tavern_lord
+    level: 56
+    requires:
+      CHA: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Famous Menu
+    description: A menu known across the realm, and it feeds. Covers 6% of food need.
+    effect:
+      provision: 0.06
+  road_inn:
+    class: tavern_lord
+    level: 60
+    requires:
+      CHA: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Road Inn
+    description: Every road has the tavern lord's inn. +6% recruit.
+    effect:
+      recruit: 0.06
+  open_doors:
+    class: tavern_lord
+    level: 64
+    requires:
+      CHA: 20
+    kind: passive
+    gear: any
+    mp: 0
+    label: Open Doors
+    description: Every door in the realm is open. +6% recruit.
+    effect:
+      recruit: 0.06
+  lords_welcome:
+    class: tavern_lord
+    level: 68
+    requires:
+      CHA: 20
+    kind: passive
+    gear: any
+    mp: 0
+    label: Lords Welcome
+    description: A welcome for every stranger. +6% persuade.
+    effect:
+      persuade: 0.06
+forgemaster:
+  forgemasters_art:
+    class: forgemaster
+    level: 40
+    requires:
+      STR: 18
+    kind: passive
+    gear: any
+    mp: 0
+    label: Forgemasters Art
+    description: Work that a lesser smith could not reach. +15% craft.
+    effect:
+      craft: 0.15
+    core_passive: true
+  forge_fire:
+    class: forgemaster
+    level: 44
+    requires:
+      STR: 18
+    kind: passive
+    gear: any
+    mp: 0
+    label: Forge Fire
+    description: A fire that never goes out. +6% craft.
+    effect:
+      craft: 0.06
+  master_anvil:
+    class: forgemaster
+    level: 48
+    requires:
+      STR: 18
+    kind: passive
+    gear: any
+    mp: 0
+    label: Master Anvil
+    description: An anvil the forgemaster trusts. +6% craft.
+    effect:
+      craft: 0.06
+  master_craft:
+    class: forgemaster
+    level: 52
+    requires:
+      STR: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Master Craft
+    description: The grade of every piece climbs. +10% craft.
+    effect:
+      craft: 0.1
+  ore_mastery:
+    class: forgemaster
+    level: 56
+    requires:
+      STR: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Ore Mastery
+    description: The ore is found and worked to its last grain. +6% yield.
+    effect:
+      yield: 0.06
+  tempered_pieces:
+    class: forgemaster
+    level: 60
+    requires:
+      STR: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Tempered Pieces
+    description: Every piece tempered to its best. +8% craft.
+    effect:
+      craft: 0.08
+  forge_plenty:
+    class: forgemaster
+    level: 64
+    requires:
+      STR: 20
+    kind: passive
+    gear: any
+    mp: 0
+    label: Forge Plenty
+    description: The forge's household is fed by its trade. Covers 6% of food need.
+    effect:
+      provision: 0.06
+  forgemasters_legacy:
+    class: forgemaster
+    level: 68
+    requires:
+      STR: 20
+    kind: passive
+    gear: any
+    mp: 0
+    label: Forgemasters Legacy
+    description: Work that outlives the forge. +8% craft.
+    effect:
+      craft: 0.08
+master_tailor:
+  masterwork_cloth:
+    class: master_tailor
+    level: 40
+    requires:
+      DEX: 18
+    kind: passive
+    gear: any
+    mp: 0
+    label: Masterwork Cloth
+    description: Cloth the master makes the way it should be made. +12% craft.
+    effect:
+      craft: 0.12
+    core_passive: true
+  perfect_seam:
+    class: master_tailor
+    level: 44
+    requires:
+      DEX: 18
+    kind: passive
+    gear: any
+    mp: 0
+    label: Perfect Seam
+    description: A seam that does not part. +6% craft.
+    effect:
+      craft: 0.06
+  fine_fleece:
+    class: master_tailor
+    level: 48
+    requires:
+      DEX: 18
+    kind: passive
+    gear: any
+    mp: 0
+    label: Fine Fleece
+    description: The region's fleece is the best in the realm. +6% yield.
+    effect:
+      yield: 0.06
+  bespoke_trade:
+    class: master_tailor
+    level: 52
+    requires:
+      DEX: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Bespoke Trade
+    description: A trade in made clothes that feeds the household. Covers 6% of food need.
+    effect:
+      provision: 0.06
+  silk_road:
+    class: master_tailor
+    level: 56
+    requires:
+      DEX: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Silk Road
+    description: Cloth that travels the realm. +5% recruit.
+    effect:
+      recruit: 0.05
+  court_cut:
+    class: master_tailor
+    level: 60
+    requires:
+      DEX: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Court Cut
+    description: The cut that the court copies. +6% craft.
+    effect:
+      craft: 0.06
+  finest_finish:
+    class: master_tailor
+    level: 64
+    requires:
+      DEX: 20
+    kind: passive
+    gear: any
+    mp: 0
+    label: Finest Finish
+    description: Every seam is the last the master needs. +10% craft.
+    effect:
+      craft: 0.1
+  grand_wardrobe:
+    class: master_tailor
+    level: 68
+    requires:
+      DEX: 20
+    kind: passive
+    gear: any
+    mp: 0
+    label: Grand Wardrobe
+    description: Wool and flax for the whole region. +8% yield.
+    effect:
+      yield: 0.08
+swordsman:
+  swordsmans_drill:
+    class: swordsman
+    level: 1
+    requires:
+      STR: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Swordsmans Drill
+    description: Drill with the blade finds the weak line. +3% critical chance.
+    effect:
+      crit_chance: 0.03
+  sword_strike:
+    class: swordsman
+    level: 3
+    requires:
+      STR: 12
+    kind: active
+    gear: any
+    mp: 3
+    label: Sword Strike
+    description: 'A heavy blow with the sword: 3 mana per use.'
+    ability: power_strike
+    action: sword_strike
+  parry:
+    class: swordsman
+    level: 6
+    requires:
+      DEX: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Parry
+    description: A blade raised in time turns the blow aside. +5% dodge.
+    effect:
+      dodge: 0.05
+  parrying_drill:
+    class: swordsman
+    level: 9
+    requires:
+      DEX: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Parrying Drill
+    description: Drill in the parry until it is automatic. +3% dodge.
+    effect:
+      dodge: 0.03
+  cut_and_thrust:
+    class: swordsman
+    level: 12
+    requires:
+      STR: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Cut And Thrust
+    description: A cut that lands true does more damage. +10% critical damage.
+    effect:
+      crit_damage: 0.1
+  blade_rhythm:
+    class: swordsman
+    level: 15
+    requires:
+      STR: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Blade Rhythm
+    description: The blade falls in rhythm. +4% strength.
+    effect:
+      strength: 0.04
+  sword_guard:
+    class: swordsman
+    level: 18
+    requires:
+      DEX: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Sword Guard
+    description: A guard that holds the blade ready. +4% defence.
+    effect:
+      defence: 0.04
+  edge_of_steel:
+    class: swordsman
+    level: 20
+    requires:
+      STR: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Edge Of Steel
+    description: The edge goes through. +5% critical chance.
+    effect:
+      crit_chance: 0.05
+pikeman:
+  phalanx_drill:
+    class: pikeman
+    level: 1
+    requires:
+      CON: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Phalanx Drill
+    description: Standing in line makes the pikeman harder to hit. +4% defence.
+    effect:
+      defence: 0.04
+  pike_thrust:
+    class: pikeman
+    level: 3
+    requires:
+      STR: 12
+    kind: active
+    gear: any
+    mp: 2
+    label: Pike Thrust
+    description: 'A thrust from long reach: 2 mana per use.'
+    ability: pike_thrust
+    action: pike_thrust
+  hold_the_line:
+    class: pikeman
+    level: 6
+    requires:
+      CON: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Hold The Line
+    description: Each pike beside the pikeman holds the line. +4% per ally.
+    effect:
+      per_ally: 0.04
+  long_reach:
+    class: pikeman
+    level: 9
+    requires:
+      STR: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Long Reach
+    description: The pike reaches further than the foe expects. +3% strength.
+    effect:
+      strength: 0.03
+  shieldline:
+    class: pikeman
+    level: 12
+    requires:
+      CON: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Shieldline
+    description: A line of shields. +4% defence.
+    effect:
+      defence: 0.04
+  pike_wall:
+    class: pikeman
+    level: 15
+    requires:
+      CON: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Pike Wall
+    description: Each pike beside the next adds to the wall. +4% per ally.
+    effect:
+      per_ally: 0.04
+  pike_stab:
+    class: pikeman
+    level: 18
+    requires:
+      STR: 14
+    kind: active
+    gear: any
+    mp: 2
+    label: Pike Stab
+    description: A thrust from behind the wall. 2 mana per use.
+    ability: pike_thrust
+    action: pike_stab
+  steady_ranks:
+    class: pikeman
+    level: 20
+    requires:
+      CON: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Steady Ranks
+    description: The ranks do not break. +4% defence.
+    effect:
+      defence: 0.04
+brawler:
+  street_fighting:
+    class: brawler
+    level: 1
+    requires:
+      STR: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Street Fighting
+    description: Years of brawls teach the blow that lands. +3% critical chance.
+    effect:
+      crit_chance: 0.03
+  brawlers_shove:
+    class: brawler
+    level: 3
+    requires:
+      STR: 12
+    kind: active
+    gear: any
+    mp: 2
+    label: Brawlers Shove
+    description: 'A shove that knocks the foe off balance: it loses its next turn. 2 mana per use.'
+    ability: shove
+    action: brawlers_shove
+  clinch:
+    class: brawler
+    level: 6
+    requires:
+      STR: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Clinch
+    description: A clinch that wears the foe down. +4% strength.
+    effect:
+      strength: 0.04
+  bruiser:
+    class: brawler
+    level: 9
+    requires:
+      STR: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Bruiser
+    description: A bruiser's blows land hard. +8% critical damage.
+    effect:
+      crit_damage: 0.08
+  iron_knuckles:
+    class: brawler
+    level: 12
+    requires:
+      STR: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Iron Knuckles
+    description: Knuckles that find the soft place. +3% critical chance.
+    effect:
+      crit_chance: 0.03
+  brawlers_crushing_shove:
+    class: brawler
+    level: 15
+    requires:
+      STR: 14
+    kind: active
+    gear: any
+    mp: 4
+    label: Brawlers Crushing Shove
+    description: A harder shove that holds the foe for two turns. 4 mana per use. Replaces Shove.
+    ability: crushing_shove
+    action: brawlers_crushing_shove
+    upgrade_of: brawlers_shove
+    requires_skills:
+    - brawlers_shove
+  back_alley:
+    class: brawler
+    level: 18
+    requires:
+      DEX: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Back Alley
+    description: Back-alley habits keep the brawler out of reach. +4% dodge.
+    effect:
+      dodge: 0.04
+  bloodied:
+    class: brawler
+    level: 20
+    requires:
+      STR: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Bloodied
+    description: A brawler fights harder once bloodied. +10% critical damage.
+    effect:
+      crit_damage: 0.1
+skirmisher:
+  skirmish_footwork:
+    class: skirmisher
+    level: 1
+    requires:
+      DEX: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Skirmish Footwork
+    description: Quick feet take the blow away. +5% dodge.
+    effect:
+      dodge: 0.05
+  skirmishers_cut:
+    class: skirmisher
+    level: 3
+    requires:
+      DEX: 12
+    kind: active
+    gear: any
+    mp: 2
+    label: Skirmishers Cut
+    description: A quick stab that bleeds the foe for two turns. 2 mana per use.
+    ability: quick_knife
+    action: skirmishers_cut
+  hit_and_run:
+    class: skirmisher
+    level: 6
+    requires:
+      DEX: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Hit And Run
+    description: Strike and back away. +4% dodge.
+    effect:
+      dodge: 0.04
+  skirmishers_ambush:
+    class: skirmisher
+    level: 9
+    requires:
+      DEX: 13
+    kind: active
+    gear: any
+    mp: 3
+    label: Skirmishers Ambush
+    description: 'Out of the hedge and into the flank: a piercing strike that bleeds. 3 mana per use.'
+    ability: ambush
+    action: skirmishers_ambush
+  darting_step:
+    class: skirmisher
+    level: 12
+    requires:
+      DEX: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Darting Step
+    description: A quick step out of reach. +3% dodge.
+    effect:
+      dodge: 0.03
+  scout:
+    class: skirmisher
+    level: 15
+    requires:
+      DEX: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Scout
+    description: A scout's eye for the weak point. +3% critical chance.
+    effect:
+      crit_chance: 0.03
+  ambush_eye:
+    class: skirmisher
+    level: 18
+    requires:
+      DEX: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Ambush Eye
+    description: The ambush is seen before it starts. +10% critical damage.
+    effect:
+      crit_damage: 0.1
+  light_feet:
+    class: skirmisher
+    level: 20
+    requires:
+      DEX: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Light Feet
+    description: Light feet on the stair and the field. +4% dodge.
+    effect:
+      dodge: 0.04
+duelist:
+  duellists_poise:
+    class: duelist
+    level: 1
+    requires:
+      DEX: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Duellists Poise
+    description: A poised duellist strikes where the foe is not ready. +3% critical chance.
+    effect:
+      crit_chance: 0.03
+  duellists_thrust:
+    class: duelist
+    level: 3
+    requires:
+      DEX: 13
+    kind: active
+    gear: any
+    mp: 2
+    label: Duellists Thrust
+    description: A thrust that finds the gap and bleeds the foe for two turns. 2 mana per use.
+    ability: quick_knife
+    action: duellists_thrust
+  riposte:
+    class: duelist
+    level: 6
+    requires:
+      DEX: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Riposte
+    description: The duellist answers every attack. +5% dodge.
+    effect:
+      dodge: 0.05
+  stranglehold:
+    class: duelist
+    level: 9
+    requires:
+      DEX: 14
+    kind: active
+    gear: any
+    mp: 3
+    label: Stranglehold
+    description: 'A cord round the throat: the foe is stunned for a turn. 3 mana per use.'
+    ability: garrote
+    action: stranglehold
+  measure:
+    class: duelist
+    level: 12
+    requires:
+      DEX: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Measure
+    description: A duellist measures the distance. +8% critical damage.
+    effect:
+      crit_damage: 0.08
+  fleet_step:
+    class: duelist
+    level: 15
+    requires:
+      DEX: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Fleet Step
+    description: Fleet feet on the floor. +4% dodge.
+    effect:
+      dodge: 0.04
+  counter_thrust:
+    class: duelist
+    level: 18
+    requires:
+      DEX: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Counter Thrust
+    description: A thrust in answer to every blow. +4% critical chance.
+    effect:
+      crit_chance: 0.04
+  flourish:
+    class: duelist
+    level: 20
+    requires:
+      DEX: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Flourish
+    description: A flourish that is also a lesson. +10% critical damage.
+    effect:
+      crit_damage: 0.1
+reaver:
+  reavers_rush:
+    class: reaver
+    level: 1
+    requires:
+      STR: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Reavers Rush
+    description: The reaver moves in and hits hard. +6% critical damage.
+    effect:
+      crit_damage: 0.06
+  reavers_cut:
+    class: reaver
+    level: 3
+    requires:
+      STR: 12
+    kind: active
+    gear: any
+    mp: 2
+    label: Reavers Cut
+    description: A slashing cut that bleeds the foe for two turns. 2 mana per use.
+    ability: raid_cut
+    action: reavers_cut
+  war_cry:
+    class: reaver
+    level: 6
+    requires:
+      STR: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: War Cry
+    description: A war cry that hardens the reaver. +3% strength.
+    effect:
+      strength: 0.03
+  reavers_sweep:
+    class: reaver
+    level: 8
+    requires:
+      STR: 13
+    kind: active
+    gear: any
+    mp: 2
+    label: Reavers Sweep
+    description: A wide sweep that strikes every foe in the fight. 2 mana per use.
+    ability: scythe_swing
+    action: reavers_sweep
+  plunder_eye:
+    class: reaver
+    level: 11
+    requires:
+      STR: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Plunder Eye
+    description: The eye for the richest prize. +4% critical chance.
+    effect:
+      crit_chance: 0.04
+  raiders_footwork:
+    class: reaver
+    level: 14
+    requires:
+      DEX: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Raiders Footwork
+    description: Raiders learn to be where the blow is not. +4% dodge.
+    effect:
+      dodge: 0.04
+  hard_bargain:
+    class: reaver
+    level: 17
+    requires:
+      DEX: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Hard Bargain
+    description: The reaver does not give ground. +4% strength.
+    effect:
+      strength: 0.04
+  gore:
+    class: reaver
+    level: 20
+    requires:
+      STR: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Gore
+    description: A gore that goes deep. +10% critical damage.
+    effect:
+      crit_damage: 0.1
+sentinel:
+  sentinels_stance:
+    class: sentinel
+    level: 1
+    requires:
+      CON: 12
+    kind: passive
+    gear: shield
+    mp: 0
+    label: Sentinels Stance
+    description: Feet set and shield up. +6% defence while a shield is held.
+    effect:
+      defence: 0.06
+  sentinels_bash:
+    class: sentinel
+    level: 3
+    requires:
+      CON: 12
+    kind: active
+    gear: shield
+    mp: 3
+    label: Sentinels Bash
+    description: A bash with the shield that stuns the foe for a turn. 3 mana per use.
+    ability: shield_bash
+    action: sentinels_bash
+  line_holder:
+    class: sentinel
+    level: 8
+    requires:
+      CON: 13
+      CHA: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Line Holder
+    description: Each ally who holds the same line adds to the sentinel's defence. +4% per ally.
+    effect:
+      per_ally: 0.04
+  shield_wall_drill:
+    class: sentinel
+    level: 10
+    requires:
+      CON: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Shield Wall Drill
+    description: Drill in holding the line. +4% defence.
+    effect:
+      defence: 0.04
+  rooted:
+    class: sentinel
+    level: 12
+    requires:
+      CON: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Rooted
+    description: Rooted like a post. +4% defence.
+    effect:
+      defence: 0.04
+  steady_breath:
+    class: sentinel
+    level: 15
+    requires:
+      CON: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Steady Breath
+    description: Breath kept steady under blows. +3% dodge.
+    effect:
+      dodge: 0.03
+  shield_rush:
+    class: sentinel
+    level: 18
+    requires:
+      CON: 14
+    kind: active
+    gear: shield
+    mp: 3
+    label: Shield Rush
+    description: A rush behind the shield that stuns the foe for a turn. 3 mana per use.
+    ability: shield_bash
+    action: shield_rush
+  iron_guard:
+    class: sentinel
+    level: 20
+    requires:
+      CON: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Iron Guard
+    description: A guard that holds the whole line. +5% defence.
+    effect:
+      defence: 0.05
+blademaster:
+  blade_mastery:
+    class: blademaster
+    level: 1
+    requires:
+      STR: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Blade Mastery
+    description: The blademaster's cut is known in every fight. +6% critical chance.
+    effect:
+      crit_chance: 0.06
+    core_passive: true
+  swift_cut:
+    class: blademaster
+    level: 10
+    requires:
+      STR: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Swift Cut
+    description: A quick recovery into the next cut. +5% critical damage.
+    effect:
+      crit_damage: 0.05
+  blades_edge:
+    class: blademaster
+    level: 14
+    requires:
+      STR: 16
+    kind: passive
+    gear: any
+    mp: 0
+    label: Blades Edge
+    description: A sharper weight behind each stroke. +6% strength.
+    effect:
+      strength: 0.06
+  parry_riposte:
+    class: blademaster
+    level: 17
+    requires:
+      DEX: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Parry Riposte
+    description: A parry that becomes a counter-cut. +5% dodge.
+    effect:
+      dodge: 0.05
+  blademasters_strike:
+    class: blademaster
+    level: 20
+    requires:
+      STR: 17
+    kind: active
+    gear: any
+    mp: 4
+    label: Blademasters Strike
+    description: A blow that carries the whole of the blademaster's training. 4 mana per use.
+    ability: master_strike
+    action: blademasters_strike
+  steel_discipline:
+    class: blademaster
+    level: 23
+    requires:
+      STR: 17
+    kind: passive
+    gear: any
+    mp: 0
+    label: Steel Discipline
+    description: Years of drill in the strength of the arm. +5% strength.
+    effect:
+      strength: 0.05
+  blade_storm:
+    class: blademaster
+    level: 27
+    requires:
+      STR: 17
+    kind: active
+    gear: any
+    mp: 3
+    label: Blade Storm
+    description: A fast flurry of blows. 3 mana per use.
+    ability: power_strike
+    action: blade_storm
+  unbroken_edge:
+    class: blademaster
+    level: 30
+    requires:
+      STR: 18
+    kind: passive
+    gear: any
+    mp: 0
+    label: Unbroken Edge
+    description: The edge does not dull in a long fight. +8% critical damage.
+    effect:
+      crit_damage: 0.08
+halberdier:
+  halberd_stance:
+    class: halberdier
+    level: 1
+    requires:
+      STR: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Halberd Stance
+    description: A held halberd line, with the ranks behind. +6% per ally.
+    effect:
+      per_ally: 0.06
+    core_passive: true
+  halberd_hook:
+    class: halberdier
+    level: 10
+    requires:
+      STR: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Halberd Hook
+    description: The halberd's hook catches the blow. +4% dodge.
+    effect:
+      dodge: 0.04
+  polearm_drill:
+    class: halberdier
+    level: 14
+    requires:
+      STR: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Polearm Drill
+    description: Drill with the polearm finds the joint in the armour. +5% critical damage.
+    effect:
+      crit_damage: 0.05
+  hold_ground:
+    class: halberdier
+    level: 17
+    requires:
+      CON: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Hold Ground
+    description: The halberdier holds ground the others cannot. +5% per ally.
+    effect:
+      per_ally: 0.05
+  reach_guard:
+    class: halberdier
+    level: 23
+    requires:
+      CON: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Reach Guard
+    description: A guard that keeps the foe at the halberd's length. +5% defence.
+    effect:
+      defence: 0.05
+  halberd_thrust:
+    class: halberdier
+    level: 27
+    requires:
+      STR: 16
+    kind: active
+    gear: any
+    mp: 2
+    label: Halberd Thrust
+    description: A thrust from long reach. 2 mana per use.
+    ability: pike_thrust
+    action: halberd_thrust
+  line_breaker:
+    class: halberdier
+    level: 30
+    requires:
+      STR: 17
+    kind: passive
+    gear: any
+    mp: 0
+    label: Line Breaker
+    description: The halberd breaks the enemy line. +5% critical chance.
+    effect:
+      crit_chance: 0.05
+  halberd_reach:
+    class: halberdier
+    level: 33
+    requires:
+      STR: 17
+    kind: passive
+    gear: any
+    mp: 0
+    label: Halberd Reach
+    description: The halberd's length turns every stroke. +5% strength.
+    effect:
+      strength: 0.05
+juggernaut:
+  unbroken:
+    class: juggernaut
+    level: 1
+    requires:
+      CON: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Unbroken
+    description: A body that takes the blow and keeps coming. +6% defence.
+    effect:
+      defence: 0.06
+    core_passive: true
+  juggernauts_momentum:
+    class: juggernaut
+    level: 16
+    requires:
+      STR: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Juggernauts Momentum
+    description: Once the juggernaut is moving, nothing stops it. +6% critical damage.
+    effect:
+      crit_damage: 0.06
+  crushing_weight:
+    class: juggernaut
+    level: 18
+    requires:
+      STR: 17
+    kind: passive
+    gear: any
+    mp: 0
+    label: Crushing Weight
+    description: The weight of the body behind each blow. +5% strength.
+    effect:
+      strength: 0.05
+  juggernauts_smash:
+    class: juggernaut
+    level: 20
+    requires:
+      STR: 16
+    kind: active
+    gear: any
+    mp: 3
+    label: Juggernauts Smash
+    description: A smash with the whole weight of the body. 3 mana per use.
+    ability: hammer_strike
+    action: juggernauts_smash
+  hide_of_iron:
+    class: juggernaut
+    level: 22
+    requires:
+      CON: 17
+    kind: passive
+    gear: any
+    mp: 0
+    label: Hide Of Iron
+    description: A hide that takes the blow. +5% defence.
+    effect:
+      defence: 0.05
+  ground_shaker:
+    class: juggernaut
+    level: 25
+    requires:
+      STR: 17
+    kind: active
+    gear: any
+    mp: 2
+    label: Ground Shaker
+    description: 'A shove that knocks the foe off balance: it loses its next turn. 2 mana per use.'
+    ability: shove
+    action: ground_shaker
+  rampage:
+    class: juggernaut
+    level: 28
+    requires:
+      STR: 18
+    kind: passive
+    gear: any
+    mp: 0
+    label: Rampage
+    description: The juggernaut is hardest to stop when it is angry. +5% critical chance.
+    effect:
+      crit_chance: 0.05
+  stonewall:
+    class: juggernaut
+    level: 31
+    requires:
+      CON: 18
+    kind: passive
+    gear: any
+    mp: 0
+    label: Stonewall
+    description: Nothing moves the juggernaut. +5% defence.
+    effect:
+      defence: 0.05
+shadowstalker:
+  shadow_stalk:
+    class: shadowstalker
+    level: 1
+    requires:
+      DEX: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Shadow Stalk
+    description: The shadowstalker strikes from where the foe cannot look. +5% critical chance.
+    effect:
+      crit_chance: 0.05
+    core_passive: true
+  shadow_step:
+    class: shadowstalker
+    level: 10
+    requires:
+      DEX: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Shadow Step
+    description: A step that leaves no sound. +4% dodge.
+    effect:
+      dodge: 0.04
+  unseen:
+    class: shadowstalker
+    level: 14
+    requires:
+      DEX: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Unseen
+    description: Hard to find, and harder to hit. +6% dodge.
+    effect:
+      dodge: 0.06
+  twilight:
+    class: shadowstalker
+    level: 17
+    requires:
+      DEX: 16
+    kind: passive
+    gear: any
+    mp: 0
+    label: Twilight
+    description: The strike comes at dusk. +8% critical damage.
+    effect:
+      crit_damage: 0.08
+  stalkers_mark:
+    class: shadowstalker
+    level: 20
+    requires:
+      DEX: 16
+    kind: active
+    gear: any
+    mp: 6
+    label: Stalkers Mark
+    description: A strike that marks the foe for the next blow. 6 mana per use.
+    ability: mark_for_death
+    action: stalkers_mark
+  hidden_blade:
+    class: shadowstalker
+    level: 23
+    requires:
+      DEX: 16
+    kind: active
+    gear: any
+    mp: 2
+    label: Hidden Blade
+    description: A quick stab that bleeds the foe for two turns. 2 mana per use.
+    ability: quick_knife
+    action: hidden_blade
+  cloak_of_dusk:
+    class: shadowstalker
+    level: 27
+    requires:
+      DEX: 17
+    kind: passive
+    gear: any
+    mp: 0
+    label: Cloak Of Dusk
+    description: A cloak that hides the stalker's line. +6% dodge.
+    effect:
+      dodge: 0.06
+  night_work:
+    class: shadowstalker
+    level: 30
+    requires:
+      DEX: 18
+    kind: passive
+    gear: any
+    mp: 0
+    label: Night Work
+    description: Work done where no one is looking. +5% critical chance.
+    effect:
+      crit_chance: 0.05
+fencing_master:
+  fencing:
+    class: fencing_master
+    level: 1
+    requires:
+      DEX: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Fencing
+    description: Every touch of the blade is a lesson in the next. +5% critical chance.
+    effect:
+      crit_chance: 0.05
+    core_passive: true
+  measured_stance:
+    class: fencing_master
+    level: 14
+    requires:
+      DEX: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Measured Stance
+    description: A calm stance that turns the blow aside. +5% dodge.
+    effect:
+      dodge: 0.05
+  en_garde:
+    class: fencing_master
+    level: 17
+    requires:
+      DEX: 16
+    kind: passive
+    gear: any
+    mp: 0
+    label: En Garde
+    description: A stance ready for any blow. +4% critical chance.
+    effect:
+      crit_chance: 0.04
+  riposte_master:
+    class: fencing_master
+    level: 20
+    requires:
+      DEX: 16
+    kind: passive
+    gear: any
+    mp: 0
+    label: Riposte Master
+    description: A riposte that finishes the blow. +6% critical damage.
+    effect:
+      crit_damage: 0.06
+  flow:
+    class: fencing_master
+    level: 23
+    requires:
+      DEX: 17
+    kind: passive
+    gear: any
+    mp: 0
+    label: Flow
+    description: The blade moves like water. +6% dodge.
+    effect:
+      dodge: 0.06
+  feint:
+    class: fencing_master
+    level: 27
+    requires:
+      DEX: 17
+    kind: active
+    gear: any
+    mp: 2
+    label: Feint
+    description: A feint that bleeds the foe for two turns. 2 mana per use.
+    ability: quick_knife
+    action: feint
+  master_measure:
+    class: fencing_master
+    level: 30
+    requires:
+      DEX: 18
+    kind: passive
+    gear: any
+    mp: 0
+    label: Master Measure
+    description: The master measures the reach to a hair. +10% critical damage.
+    effect:
+      crit_damage: 0.1
+  perfect_form:
+    class: fencing_master
+    level: 33
+    requires:
+      DEX: 18
+    kind: passive
+    gear: any
+    mp: 0
+    label: Perfect Form
+    description: Form that never falters. +5% dodge.
+    effect:
+      dodge: 0.05
+marauder:
+  marauders_fury:
+    class: marauder
+    level: 1
+    requires:
+      STR: 16
+    kind: passive
+    gear: any
+    mp: 0
+    label: Marauders Fury
+    description: The marauder fights hardest when the field is theirs. +8% critical damage.
+    effect:
+      crit_damage: 0.08
+    core_passive: true
+  looter:
+    class: marauder
+    level: 16
+    requires:
+      STR: 16
+    kind: passive
+    gear: any
+    mp: 0
+    label: Looter
+    description: A marauder takes what the field gives. +4% strength.
+    effect:
+      strength: 0.04
+  marauders_blow:
+    class: marauder
+    level: 20
+    requires:
+      STR: 16
+    kind: active
+    gear: any
+    mp: 3
+    label: Marauders Blow
+    description: A heavy blow taken from the last camp. 3 mana per use.
+    ability: power_strike
+    action: marauders_blow
+  spoils:
+    class: marauder
+    level: 19
+    requires:
+      STR: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Spoils
+    description: Plunder makes a marauder bolder. +5% strength.
+    effect:
+      strength: 0.05
+  savage_blows:
+    class: marauder
+    level: 22
+    requires:
+      STR: 17
+    kind: passive
+    gear: any
+    mp: 0
+    label: Savage Blows
+    description: Blows with no mercy in them. +5% critical chance.
+    effect:
+      crit_chance: 0.05
+  raid_leader:
+    class: marauder
+    level: 25
+    requires:
+      STR: 17
+    kind: passive
+    gear: any
+    mp: 0
+    label: Raid Leader
+    description: The marauder leads from the front. +5% strength.
+    effect:
+      strength: 0.05
+  scorched_camp:
+    class: marauder
+    level: 28
+    requires:
+      STR: 17
+    kind: active
+    gear: any
+    mp: 2
+    label: Scorched Camp
+    description: A slashing cut that bleeds the foe for two turns. 2 mana per use.
+    ability: raid_cut
+    action: scorched_camp
+  bloodlust:
+    class: marauder
+    level: 31
+    requires:
+      STR: 18
+    kind: passive
+    gear: any
+    mp: 0
+    label: Bloodlust
+    description: The fight only sharpens the marauder. +10% critical damage.
+    effect:
+      crit_damage: 0.1
+shieldwall:
+  shieldwall_stance:
+    class: shieldwall
+    level: 1
+    requires:
+      CON: 15
+    kind: passive
+    gear: shield
+    mp: 0
+    label: Shieldwall Stance
+    description: The wall holds because each shield holds beside the next. +6% defence while a shield is held.
+    effect:
+      defence: 0.06
+    core_passive: true
+  iron_wall:
+    class: shieldwall
+    level: 16
+    requires:
+      CON: 16
+    kind: passive
+    gear: any
+    mp: 0
+    label: Iron Wall
+    description: A wall of iron that takes blows meant for others. +5% defence.
+    effect:
+      defence: 0.05
+  shield_brothers:
+    class: shieldwall
+    level: 18
+    requires:
+      CON: 16
+    kind: passive
+    gear: any
+    mp: 0
+    label: Shield Brothers
+    description: Each shield beside the next adds to the wall. +5% per ally.
+    effect:
+      per_ally: 0.05
+  shieldwall_bash:
+    class: shieldwall
+    level: 20
+    requires:
+      CON: 16
+    kind: active
+    gear: shield
+    mp: 3
+    label: Shieldwall Bash
+    description: A bash with the shield that stuns the foe for a turn. 3 mana per use.
+    ability: shield_bash
+    action: shieldwall_bash
+  bastion_walk:
+    class: shieldwall
+    level: 22
+    requires:
+      CON: 17
+    kind: passive
+    gear: any
+    mp: 0
+    label: Bastion Walk
+    description: A wall that moves as one. +5% defence.
+    effect:
+      defence: 0.05
+  locked_shields:
+    class: shieldwall
+    level: 25
+    requires:
+      CON: 17
+    kind: passive
+    gear: shield
+    mp: 0
+    label: Locked Shields
+    description: Shields locked together. +5% defence while a shield is held.
+    effect:
+      defence: 0.05
+  bulwark_charge:
+    class: shieldwall
+    level: 28
+    requires:
+      CON: 17
+    kind: active
+    gear: shield
+    mp: 3
+    label: Bulwark Charge
+    description: A charge behind the shield that stuns the foe for a turn. 3 mana per use.
+    ability: shield_bash
+    action: bulwark_charge
+  unmoved:
+    class: shieldwall
+    level: 31
+    requires:
+      CON: 18
+    kind: passive
+    gear: any
+    mp: 0
+    label: Unmoved
+    description: The line does not give. +6% defence.
+    effect:
+      defence: 0.06
+warlord_of_blades:
+  masters_edge:
+    class: warlord_of_blades
+    level: 40
+    requires:
+      STR: 18
+    kind: passive
+    gear: any
+    mp: 0
+    label: Masters Edge
+    description: The warlord's blade is the standard the line measures itself against. +8% critical chance.
+    effect:
+      crit_chance: 0.08
+    core_passive: true
+  command_of_the_blade:
+    class: warlord_of_blades
+    level: 44
+    requires:
+      STR: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Command Of The Blade
+    description: Men follow a blade they have seen win. +8% strength.
+    effect:
+      strength: 0.08
+  blade_lord:
+    class: warlord_of_blades
+    level: 48
+    requires:
+      STR: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Blade Lord
+    description: The lord's cut is known along the road. +10% critical damage.
+    effect:
+      crit_damage: 0.1
+  unending_strength:
+    class: warlord_of_blades
+    level: 52
+    requires:
+      STR: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Unending Strength
+    description: Strength that does not run out in a long fight. +6% strength.
+    effect:
+      strength: 0.06
+  iron_march:
+    class: warlord_of_blades
+    level: 56
+    requires:
+      CON: 18
+    kind: passive
+    gear: any
+    mp: 0
+    label: Iron March
+    description: The march does not slow the warlord. +5% dodge.
+    effect:
+      dodge: 0.05
+  warlords_cleave:
+    class: warlord_of_blades
+    level: 60
+    requires:
+      STR: 19
+    kind: active
+    gear: any
+    mp: 4
+    label: Warlords Cleave
+    description: A cut that ends the argument. 4 mana per use.
+    ability: master_strike
+    action: warlords_cleave
+  warlords_storm:
+    class: warlord_of_blades
+    level: 64
+    requires:
+      STR: 19
+    kind: active
+    gear: any
+    mp: 2
+    label: Warlords Storm
+    description: A cut that reaches every foe in the fight. 2 mana per use.
+    ability: scythe_swing
+    action: warlords_storm
+  legend_of_steel:
+    class: warlord_of_blades
+    level: 68
+    requires:
+      STR: 20
+    kind: passive
+    gear: any
+    mp: 0
+    label: Legend Of Steel
+    description: The warlord's name keeps the line steady. +15% critical damage.
+    effect:
+      crit_damage: 0.15
+titan:
+  titans_bulk:
+    class: titan
+    level: 40
+    requires:
+      CON: 17
+    kind: passive
+    gear: any
+    mp: 0
+    label: Titans Bulk
+    description: A body built to take the worst the field can give. +10% defence.
+    effect:
+      defence: 0.1
+    core_passive: true
+  mountain_frame:
+    class: titan
+    level: 44
+    requires:
+      CON: 17
+    kind: passive
+    gear: any
+    mp: 0
+    label: Mountain Frame
+    description: A frame that does not bend. +6% defence.
+    effect:
+      defence: 0.06
+  earthshaking:
+    class: titan
+    level: 48
+    requires:
+      STR: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Earthshaking
+    description: The blows shake the ground. +8% critical damage.
+    effect:
+      crit_damage: 0.08
+  tireless:
+    class: titan
+    level: 52
+    requires:
+      CON: 18
+    kind: passive
+    gear: any
+    mp: 0
+    label: Tireless
+    description: The titan keeps going longer than the rest. +5% strength.
+    effect:
+      strength: 0.05
+  titans_fall:
+    class: titan
+    level: 56
+    requires:
+      STR: 19
+    kind: active
+    gear: any
+    mp: 4
+    label: Titans Fall
+    description: A crushing shove that holds the foe for two turns. 4 mana per use.
+    ability: crushing_shove
+    action: titans_fall
+  colossus:
+    class: titan
+    level: 60
+    requires:
+      CON: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Colossus
+    description: The colossus does not fall. +6% defence.
+    effect:
+      defence: 0.06
+  titans_crush:
+    class: titan
+    level: 64
+    requires:
+      STR: 19
+    kind: active
+    gear: any
+    mp: 3
+    label: Titans Crush
+    description: A blow that breaks the ground under the foe. 3 mana per use.
+    ability: hammer_strike
+    action: titans_crush
+  titan_might:
+    class: titan
+    level: 68
+    requires:
+      STR: 20
+    kind: passive
+    gear: any
+    mp: 0
+    label: Titan Might
+    description: Strength enough for two fighters. +8% strength.
+    effect:
+      strength: 0.08
+shadow_lord:
+  shadow_lords_veil:
+    class: shadow_lord
+    level: 40
+    requires:
+      DEX: 18
+    kind: passive
+    gear: any
+    mp: 0
+    label: Shadow Lords Veil
+    description: The shadow lord is never where the blow was aimed. +8% dodge.
+    effect:
+      dodge: 0.08
+    core_passive: true
+  unseen_hand:
+    class: shadow_lord
+    level: 44
+    requires:
+      DEX: 18
+    kind: passive
+    gear: any
+    mp: 0
+    label: Unseen Hand
+    description: A hand that strikes unseen. +6% critical chance.
+    effect:
+      crit_chance: 0.06
+  lord_of_shadow:
+    class: shadow_lord
+    level: 48
+    requires:
+      DEX: 18
+    kind: passive
+    gear: any
+    mp: 0
+    label: Lord Of Shadow
+    description: Shadow obeys the lord. +6% dodge.
+    effect:
+      dodge: 0.06
+  death_in_the_dark:
+    class: shadow_lord
+    level: 52
+    requires:
+      DEX: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Death In The Dark
+    description: The strike comes from a place the foe has already left. +10% critical damage.
+    effect:
+      crit_damage: 0.1
+  dark_patience:
+    class: shadow_lord
+    level: 56
+    requires:
+      DEX: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Dark Patience
+    description: The lord waits for the one blow. +5% critical chance.
+    effect:
+      crit_chance: 0.05
+  death_mark:
+    class: shadow_lord
+    level: 60
+    requires:
+      DEX: 19
+    kind: active
+    gear: any
+    mp: 6
+    label: Death Mark
+    description: A mark that makes the foe the next target of every blow. 6 mana per use.
+    ability: mark_for_death
+    action: death_mark
+  nightfall:
+    class: shadow_lord
+    level: 64
+    requires:
+      DEX: 20
+    kind: passive
+    gear: any
+    mp: 0
+    label: Nightfall
+    description: The lord's presence falls like night. +6% strength.
+    effect:
+      strength: 0.06
+  vanishing_lord:
+    class: shadow_lord
+    level: 68
+    requires:
+      DEX: 20
+    kind: passive
+    gear: any
+    mp: 0
+    label: Vanishing Lord
+    description: The lord is gone before the blow lands. +8% dodge.
+    effect:
+      dodge: 0.08
+bastion:
+  bastions_core:
+    class: bastion
+    level: 40
+    requires:
+      CON: 18
+    kind: passive
+    gear: shield
+    mp: 0
+    label: Bastions Core
+    description: The bastion does not move when the line does. +10% defence while a shield is held.
+    effect:
+      defence: 0.1
+    core_passive: true
+  stone_heart:
+    class: bastion
+    level: 44
+    requires:
+      CON: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Stone Heart
+    description: A heart that holds the line. +6% defence.
+    effect:
+      defence: 0.06
+  fortress_wall:
+    class: bastion
+    level: 48
+    requires:
+      CON: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Fortress Wall
+    description: A wall the foe cannot pass. +6% defence.
+    effect:
+      defence: 0.06
+  rallied_shields:
+    class: bastion
+    level: 52
+    requires:
+      CON: 18
+    kind: passive
+    gear: any
+    mp: 0
+    label: Rallied Shields
+    description: The shields behind the bastion hold too. +5% per ally.
+    effect:
+      per_ally: 0.05
+  unbreakable:
+    class: bastion
+    level: 56
+    requires:
+      CON: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Unbreakable
+    description: A defence the strongest blows do not break. +6% defence.
+    effect:
+      defence: 0.06
+  bastion_crush:
+    class: bastion
+    level: 60
+    requires:
+      CON: 19
+    kind: active
+    gear: shield
+    mp: 3
+    label: Bastion Crush
+    description: A bash with the shield that stuns the foe for a turn. 3 mana per use.
+    ability: shield_bash
+    action: bastion_crush
+  garrison:
+    class: bastion
+    level: 64
+    requires:
+      CON: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Garrison
+    description: A garrison that holds the walls with the bastion. +6% per ally.
+    effect:
+      per_ally: 0.06
+  unbroken_line:
+    class: bastion
+    level: 68
+    requires:
+      CON: 20
+    kind: passive
+    gear: any
+    mp: 0
+    label: Unbroken Line
+    description: The line does not give. +6% defence.
+    effect:
+      defence: 0.06

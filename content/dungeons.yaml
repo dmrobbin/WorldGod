@@ -1,0 +1,110 @@
+# Dungeons: themes and the monsters that live in them. A theme names one boss and the monster pool for its rooms.
+# The god's spend sets how strong a dungeon is (see config.yaml `dungeons`); these numbers are the base.
+#
+# Monster stats: hp (hit points), attack (damage per hit), armour (damage taken is reduced by this),
+# speed (acts first when higher), loot (materials it drops when killed, by item name),
+# xp (experience each fighter who survives gains for killing it, scaled by the dungeon's strength).
+
+monsters:
+  skeleton:
+    label: skeleton
+    hp: 14
+    attack: 4
+    armour: 1
+    speed: 4
+    loot: {iron: 1}
+    xp: 6
+  ghoul:
+    label: ghoul
+    hp: 18
+    attack: 5
+    armour: 1
+    speed: 3
+    loot: {}
+    xp: 8
+  wight:
+    label: wight
+    hp: 22
+    attack: 6
+    armour: 2
+    speed: 5
+    loot: {gems: 1}
+    xp: 12
+  giant_spider:
+    label: giant spider
+    hp: 16
+    attack: 5
+    armour: 1
+    speed: 6
+    loot: {}
+    xp: 8
+  drider_scout:
+    label: drider scout
+    hp: 20
+    attack: 6
+    armour: 2
+    speed: 7
+    loot: {}
+    xp: 10
+  wasp:
+    label: giant wasp
+    hp: 10
+    attack: 4
+    armour: 0
+    speed: 9
+    loot: {}
+    xp: 5
+
+  brood_spawn:
+    label: brood spawn
+    hp: 30
+    attack: 8
+    armour: 3
+    speed: 5
+    loot: {brood_parts: 1}
+    xp: 14
+  brood_guardian:
+    label: brood guardian
+    hp: 45
+    attack: 11
+    armour: 5
+    speed: 4
+    loot: {brood_parts: 2}
+    xp: 22
+
+themes:
+  undead:
+    label: sunken crypt
+    room_monsters: [skeleton, ghoul, wight]
+    boss:
+      label: Skeleton Knight
+      hp: 60
+      attack: 9
+      armour: 4
+      speed: 6
+      loot: {iron: 3, gems: 1}
+      xp: 60
+  insects:
+    label: spider hollows
+    room_monsters: [giant_spider, drider_scout, wasp]
+    boss:
+      label: Drider Queen
+      hp: 70
+      attack: 10
+      armour: 3
+      speed: 8
+      loot: {gems: 2}
+      xp: 80
+  brood_lair:             # the brood queen's lair: very strong, for the bravest only. Permanent (see dungeon_ops.create_lair)
+    label: Maw's lair
+    lair: true             # made only by the world at the start, never by a god
+    rank: A
+    room_monsters: [brood_spawn, brood_guardian]
+    boss:
+      label: Queen Maw
+      hp: 200
+      attack: 22
+      armour: 8
+      speed: 7
+      loot: {brood_parts: 6}
+      xp: 150

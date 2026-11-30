@@ -50,4 +50,6 @@ def shift_relation(world: World, a: str | None, b: str | None, delta: float, cau
 def decay_relations(world: World, decay: float) -> None:
     """Drift every relation a little toward neutral. Not logged: it's the default, not a cause."""
     for key, value in world.relations.items():
+        if key in world.fixed_relations:
+            continue  # standing feuds (such as vampires and humans) do not fade with time
         world.relations[key] = value - value * decay

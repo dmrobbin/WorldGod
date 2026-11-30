@@ -1,115 +1,2889 @@
-# Actions. gains = how much each drive is served (used for choosing).
-# risk = how dangerous it is (weighed by the archetype's risk_aversion).
-# requires = preconditions checked against live state when the action runs.
-# effects = what actually changes in the world.
-# Effect keys: wealth, knowledge, power, order, chaos, stability, defense,
-#              contest, target_wealth, target_stock_<item>, stock_<item>.
-# crime: true means a player doing this creates a generated echo of them.
-
 keep_order:
-  label: "kept the peace"
-  gains: {order: 1.0}
+  label: kept the peace
+  tags:
+  - order
+  gains:
+    order: 1.0
   risk: 0.1
-  requires: {wealth_min: 2}
-  effects: {wealth: -2, order: 4}
-
+  requires:
+    wealth_min: 2
+  effects:
+    wealth: -2
+    order: 8
+patrol:
+  label: walked the streets
+  tags:
+  - order
+  gains:
+    order: 1.0
+    security: 0.3
+  risk: 0.2
+  requires:
+    equipped: true
+  effects:
+    order: 4
 fortify:
-  label: "reinforced the walls"
-  gains: {territory: 0.5, order: 0.5}
+  label: reinforced the walls
+  tags:
+  - order
+  - defense
+  gains:
+    territory: 0.5
+    order: 0.5
   risk: 0.1
-  requires: {wealth_min: 3}
-  effects: {wealth: -3, defense: 6, order: 1}
-
+  requires:
+    wealth_min: 3
+  effects:
+    wealth: -3
+    defense: 6
+    order: 2
+muster:
+  label: drilled new recruits
+  tags:
+  - recruit
+  gains:
+    power: 1.0
+  risk: 0.1
+  requires:
+    wealth_min: 2
+  effects:
+    wealth: -2
+    power: 1
 collect_taxes:
-  label: "collected taxes"
-  gains: {wealth: 1.0}
+  label: collected taxes
+  tags:
+  - wealth
+  gains:
+    wealth: 1.0
   risk: 0.1
-  effects: {wealth: 5, stability: -1}
-
+  effects:
+    levy: 0.2
+    stability: -1
 consolidate_rule:
-  label: "tightened control"
-  gains: {power: 1.0, order: 0.2}
+  label: tightened control
+  tags:
+  - order
+  - rule
+  gains:
+    power: 1.0
+    order: 0.2
   risk: 0.4
-  effects: {power: 4, chaos: 2, order: 1}
-
+  requires:
+    wealth_min: 2
+  effects:
+    power: 3
+    wealth: -2
+    chaos: 4
+    order: 2
 extort:
-  label: "squeezed the townsfolk"
-  gains: {wealth: 1.0}
+  label: squeezed the townsfolk
+  tags:
+  - chaos
+  - wealth
+  gains:
+    wealth: 1.0
   risk: 0.3
-  effects: {wealth: 2, stability: -2, chaos: 1}
-
+  effects:
+    loot: 0.1
+    stability: -2
+    chaos: 2
 repair_for_coin:
-  label: "repaired tools for coin"
-  gains: {wealth: 1.0}
+  label: repaired tools for coin
+  tags:
+  - economy
+  gains:
+    wealth: 0.4
   risk: 0.1
-  effects: {wealth: 2}
-
+  effects:
+    earn: 2
 buy_supplies:
-  label: "bought supplies"
-  gains: {wealth: 0.6}
+  label: bought supplies
+  tags:
+  - economy
+  gains:
+    wealth: 0.6
   risk: 0.1
-  requires: {wealth_min: 2}
-  effects: {wealth: -2, stock_supplies: 1}
-
+  requires:
+    wealth_min: 2
+  effects:
+    wealth: -2
+    stock_supplies: 1
 craft_stock:
-  label: "crafted weapons for stock"
-  gains: {wealth: 0.8}
+  label: crafted weapons for stock
+  tags:
+  - economy
+  gains:
+    wealth: 0.8
   risk: 0.1
-  requires: {stock: {ore: 2, supplies: 2}}   # only from a surplus; keeps a reserve for commissions
-  effects: {stock_ore: -2, stock_supplies: -2, stock_weapon: 2}
-
+  requires:
+    stock:
+      ore: 2
+      supplies: 2
+  effects:
+    stock_ore: -2
+    stock_supplies: -2
+    stock_weapon: 2
 sell_weapons:
-  label: "sold weapons"
-  gains: {wealth: 1.0}
+  label: sold weapons
+  tags:
+  - economy
+  gains:
+    wealth: 1.0
   risk: 0.1
-  requires: {stock: {weapon: 1}}
-  effects: {stock_weapon: -1, wealth: 4}
-
+  requires:
+    ground_gear:
+      weapon: 4
+  effects:
+    sell_gear: weapon
+improve_settlement:
+  label: improved the town's walls and housing
+  tags:
+  - economy
+  - order
+  - defense
+  gains:
+    territory: 3.0
+    order: 1.0
+  risk: 0.1
+  requires:
+    settlement_purse: 10
+  effects:
+    improve:
+      cost: 10
+      defence: 2
+      capacity: 1
+arm_up:
+  label: took up arms from the ground
+  tags:
+  - order
+  - defense
+  gains:
+    order: 0.5
+    security: 0.5
+  risk: 0.1
+  requires:
+    gear_to_take_up: true
+  effects:
+    equip: true
 steal:
-  label: "robbed {target}"
+  label: robbed {target}
+  tags:
+  - chaos
+  - crime
   target: npc_in_region
   crime: true
-  gains: {wealth: 1.0}
+  gains:
+    wealth: 1.0
   risk: 0.6
-  requires: {target_wealth_min: 1}
-  effects: {target_wealth: -3, target_stock_supplies: -1, chaos: 2}
-
+  requires:
+    target_wealth_min: 1
+  effects:
+    target_wealth: -3
+    target_stock_supplies: -1
+    chaos: 4
 lie_low:
-  label: "lay low"
-  gains: {security: 1.0}
+  label: lay low
+  tags:
+  - hide
+  gains:
+    security: 1.0
   risk: 0.0
   effects: {}
-
 research:
-  label: "studied ancient texts"
-  gains: {knowledge: 1.0}
+  label: studied ancient texts
+  tags:
+  - knowledge
+  gains:
+    knowledge: 1.0
   risk: 0.2
-  requires: {wealth_min: 1}
-  effects: {knowledge: 2, wealth: -1}
-
+  requires:
+    wealth_min: 1
+  effects:
+    knowledge: 2
+    wealth: -1
 forbidden_research:
-  label: "opened a forbidden grimoire"
-  gains: {knowledge: 1.0, power: 0.4}
+  label: opened a forbidden grimoire
+  tags:
+  - chaos
+  - knowledge
+  gains:
+    knowledge: 1.0
+    power: 0.4
   risk: 0.7
-  requires: {wealth_min: 1}
-  effects: {knowledge: 4, chaos: 3, wealth: -1}
-
+  requires:
+    wealth_min: 1
+  effects:
+    knowledge: 4
+    chaos: 6
+    wealth: -1
 consult_for_coin:
-  label: "advised a merchant for coin"
-  gains: {wealth: 1.0}
+  label: advised a merchant for coin
+  tags:
+  - wealth
+  gains:
+    wealth: 1.0
   risk: 0.1
-  effects: {wealth: 2}
-
+  effects:
+    earn: 2
+bolster_order:
+  label: lent wards to the watch
+  tags:
+  - order
+  gains:
+    knowledge: 0.5
+  risk: 0.2
+  requires:
+    wealth_min: 1
+  effects:
+    wealth: -1
+    order: 6
+    knowledge: 1
+unleash_chaos:
+  label: loosened the wards on the wild
+  tags:
+  - chaos
+  gains:
+    knowledge: 0.5
+  risk: 0.3
+  effects:
+    chaos: 6
+    knowledge: 1
 spread:
-  label: "raided {target}"
+  label: raided {target}
+  tags:
+  - raid
+  - chaos
   target: adjacent_enemy_region
-  gains: {territory: 1.0, power: 0.4}
+  gains:
+    territory: 1.0
+    power: 0.4
   risk: 0.5
-  requires: {faction_power_min: 12}
-  effects: {contest: true, chaos: 1}
-
+  requires:
+    faction_power_min: 12
+  effects:
+    contest: true
+    chaos: 2
 nest:
-  label: "bred a new brood"
-  gains: {power: 1.0}
+  label: bred a new brood
+  tags:
+  - recruit
+  gains:
+    power: 1.0
   risk: 0.1
-  effects: {power: 3}
+  requires:
+    wealth_min: 2
+  effects:
+    wealth: -2
+    power: 3
+plunder:
+  label: plundered the villages nearby
+  tags:
+  - chaos
+  - economy
+  gains:
+    wealth: 1.0
+    territory: 0.3
+  risk: 0.4
+  effects:
+    loot: 0.2
+    chaos: 2
+call_the_levy:
+  label: called the levy to the banners
+  tags:
+  - order
+  - recruit
+  gains:
+    power: 1.0
+    order: 0.5
+  risk: 0.2
+  requires:
+    wealth_min: 1
+    region_stability_min: 50
+  effects:
+    power: 2
+    wealth: -1
+    stability: 1
+crown_tithe:
+  label: gathered the royal tithe
+  tags:
+  - wealth
+  - order
+  gains:
+    wealth: 1.0
+    order: 0.3
+  risk: 0.1
+  effects:
+    levy: 0.2
+    stability: 1
+press_gangs:
+  label: pressed the poor into service
+  tags:
+  - recruit
+  - order
+  gains:
+    power: 1.0
+    order: 0.4
+  risk: 0.5
+  requires:
+    wealth_min: 1
+  effects:
+    power: 2
+    wealth: -1
+    stability: -3
+    chaos: 2
+garrison_tax:
+  label: levied a garrison tax
+  tags:
+  - wealth
+  - order
+  gains:
+    wealth: 1.0
+    order: 0.5
+  risk: 0.3
+  effects:
+    levy: 0.2
+    stability: -2
+    order: 2
+transmute_knowledge:
+  label: transmuted lore into power
+  tags:
+  - knowledge
+  - recruit
+  gains:
+    power: 1.0
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    knowledge_min: 3
+  effects:
+    knowledge: -3
+    power: 2
+scribe_archive:
+  label: copied the forgotten archives
+  tags:
+  - knowledge
+  - economy
+  gains:
+    knowledge: 1.0
+    wealth: 0.4
+  risk: 0.1
+  effects:
+    knowledge: 2
+    earn: 1
+hatch_brood:
+  label: hatched a clutch of young
+  tags:
+  - recruit
+  - chaos
+  gains:
+    power: 1.0
+    territory: 0.3
+  risk: 0.2
+  requires:
+    food_min: 2
+    room: true
+  effects:
+    hatch: true
+ambush_travellers:
+  label: ambushed travellers on the roads
+  tags:
+  - chaos
+  - economy
+  gains:
+    wealth: 1.0
+    territory: 0.2
+  risk: 0.4
+  effects:
+    loot: 0.1
+    stability: -1
+    chaos: 2
+build_network:
+  label: built a network of informants
+  tags:
+  - recruit
+  - hide
+  gains:
+    power: 1.0
+    security: 0.5
+  risk: 0.2
+  requires:
+    wealth_min: 2
+  effects:
+    wealth: -2
+    power: 2
+smuggle_contraband:
+  label: ran contraband through the gates
+  tags:
+  - economy
+  - chaos
+  gains:
+    wealth: 1.0
+  risk: 0.4
+  effects:
+    earn: 3
+    chaos: 2
+ambush_caravan:
+  label: ambushed a merchant caravan
+  tags:
+  - chaos
+  - economy
+  gains:
+    wealth: 1.0
+  risk: 0.5
+  effects:
+    loot: 0.2
+    stability: -2
+    chaos: 2
+recruit_deserters:
+  label: recruited deserters from the watch
+  tags:
+  - recruit
+  - chaos
+  gains:
+    power: 1.0
+    security: 0.3
+  risk: 0.2
+  requires:
+    wealth_min: 1
+  effects:
+    power: 2
+    wealth: -1
+    chaos: 2
+lay_low:
+  label: laid low, keeping out of sight
+  tags:
+  - hide
+  gains:
+    security: 1.0
+  risk: 0.0
+  effects:
+    lay_low: true
+holy_hunt:
+  label: hunted {target} with holy light
+  tags:
+  - hunt
+  - order
+  target: hostile_in_region
+  gains:
+    order: 0.5
+    power: 0.3
+  risk: 0.4
+  effects:
+    target_power: -3
+    order: 2
+inquisition:
+  label: put {target} to the question
+  tags:
+  - hunt
+  - order
+  target: hostile_in_region
+  gains:
+    order: 0.5
+    power: 0.3
+  risk: 0.4
+  requires:
+    wealth_min: 1
+  effects:
+    target_power: -3
+    wealth: -1
+    stability: 1
+raise_temple:
+  label: raised a shrine
+  tags:
+  - faith
+  - economy
+  gains:
+    wealth: 0.6
+    order: 0.4
+  risk: 0.1
+  requires:
+    wealth_min: 4
+    faction_need: true
+  effects:
+    wealth: -4
+    build_temple: true
+desecrate_temple:
+  label: desecrated {target}
+  tags:
+  - chaos
+  - faith
+  target: rival_temple
+  gains:
+    power: 1.0
+  risk: 0.3
+  effects:
+    temple_damage: true
+repel_raiders:
+  label: drove off {target}
+  tags:
+  - hunt
+  - order
+  - defense
+  threat: high
+  target: hostile_in_region
+  gains:
+    order: 0.6
+    power: 0.4
+  risk: 0.4
+  requires:
+    equipped: true
+  effects:
+    target_power: -3
+    order: 1
+proclaim_heir:
+  label: proclaimed {target} heir to the throne
+  tags:
+  - order
+  - rule
+  target: noble_in_region
+  gains:
+    power: 1.0
+  risk: 0.0
+  effects:
+    proclaim_heir: true
+enhance:
+  label: enhanced {target}
+  tags:
+  - economy
+  - order
+  target: gear_in_custody
+  gains:
+    wealth: 0.4
+  requires:
+    wealth_min: 100
+  risk: 0.2
+  effects:
+    enhance: true
+commission_enchant:
+  label: commissioned an enchantment from {target}
+  tags:
+  - economy
+  target: enchanter_in_region
+  gains:
+    wealth: 0.2
+  risk: 0.1
+  effects:
+    hand_over_gear: enchant
+buy_essence:
+  label: bought brood essence at the market
+  tags:
+  - economy
+  gains:
+    wealth: 0.1
+  risk: 0.0
+  effects:
+    buy_essence: true
+enchant:
+  label: enchanted {target}
+  tags:
+  - economy
+  - order
+  target: gear_in_custody
+  gains:
+    wealth: 0.4
+  requires:
+    wealth_min: 400
+  risk: 0.3
+  effects:
+    enchant: true
+commission_enhance:
+  label: commissioned an enhancement from {target}
+  tags:
+  - economy
+  target: smith_in_region
+  gains:
+    wealth: 0.2
+  risk: 0.1
+  effects:
+    hand_over_gear: true
+recruit_commoner:
+  label: took {target} into the ranks
+  tags:
+  - recruit
+  - order
+  target: commoner_in_region
+  gains:
+    power: 2.0
+    security: 0.5
+  risk: 0.1
+  requires:
+    wealth_min: 0
+    payroll_cover: 10  # the realm takes on a man only if its treasury can pay the whole payroll for 10 cycles
+  effects:
+    treasury_pay: 1
+    recruit_commoner: true
+train_with:
+  label: trained with {target}
+  tags:
+  - knowledge
+  - economy
+  target: trainer_in_region
+  gains:
+    knowledge: 1.0
+    power: 0.5
+  risk: 0.2
+  effects:
+    change_class: true
+farm_fields:
+  label: tended the fields
+  tags:
+  - economy
+  gains:
+    wealth: 0.8
+  risk: 0.05
+  requires:
+    terrain:
+    - plains
+    - river
+    realm_below:
+      grain: 200
+  effects:
+    region_produce:
+      grain: 0.6
+    earn: 1
+mine_ore:
+  label: dug ore from the hills
+  tags:
+  - economy
+  gains:
+    wealth: 0.9
+  risk: 0.3
+  requires:
+    terrain:
+    - mountains
+    - hills
+    realm_below:
+      coal: 150
+  effects:
+    region_produce:
+      iron: 0.3
+      coal: 0.2
+    earn: 1
+hunt_game:
+  label: hunted game in the woods
+  tags:
+  - economy
+  - hunt
+  gains:
+    wealth: 0.8
+    security: 0.2
+  risk: 0.3
+  requires:
+    terrain:
+    - forest
+    realm_below:
+      game: 150
+  effects:
+    region_produce:
+      game: 0.8
+      lumber: 0.2
+    earn: 1
+fish_river:
+  label: fished the river
+  tags:
+  - economy
+  gains:
+    wealth: 0.8
+  risk: 0.1
+  requires:
+    terrain:
+    - river
+    realm_below:
+      fish: 150
+  effects:
+    region_produce:
+      fish: 0.8
+    earn: 1
+peddle_goods:
+  label: peddled goods at market
+  tags:
+  - economy
+  - wealth
+  gains:
+    wealth: 0.4
+  risk: 0.1
+  requires:
+    region:
+      grain: 1
+    realm_above:
+      grain: 100
+  effects:
+    region_consume:
+      grain: 1
+    earn: 2
+brew_ale:
+  label: brewed ale for travellers
+  tags:
+  - economy
+  - wealth
+  gains:
+    wealth: 0.8
+  risk: 0.1
+  requires:
+    region:
+      grain: 2
+  effects:
+    region_consume:
+      grain: 2
+    earn: 3
+    stability: 1
+tend_sick:
+  label: tended the sick
+  tags:
+  - knowledge
+  - order
+  gains:
+    knowledge: 0.8
+    order: 0.4
+  risk: 0.2
+  requires:
+    region:
+      herbs: 1
+  effects:
+    region_consume:
+      herbs: 1
+    stability: 2
+    earn: 3
+trade_grain:
+  label: bought grain to carry
+  tags:
+  - economy
+  - wealth
+  gains:
+    wealth: 1.0
+  risk: 0.2
+  effects:
+    trade_buy:
+      item: grain
+      qty: 3
+trade_iron:
+  label: bought iron to carry
+  tags:
+  - economy
+  - wealth
+  gains:
+    wealth: 1.0
+  risk: 0.2
+  effects:
+    trade_buy:
+      item: iron
+      qty: 2
+sell_held:
+  label: sold goods to the locals
+  tags:
+  - economy
+  gains:
+    wealth: 1.0
+  risk: 0.1
+  effects:
+    trade_sell: true
+travel_trade:
+  label: took the caravan to {target}
+  tags:
+  - economy
+  target: adjacent_region
+  gains:
+    wealth: 1.0
+  risk: 0.3
+  effects:
+    travel: true
+arcane_missile:
+  label: used arcane missile on {target}
+  tags:
+  - hunt
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: arcane_missile
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: arcane_missile
+  target: hostile_in_region
+
+flame_surge:
+  label: used flame surge on {target}
+  tags:
+  - hunt
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: flame_surge
+    mp: 6
+  effects:
+    spend_mp: 6
+    ability_hit: flame_surge
+  target: hostile_in_region
+
+flame_surge_ii:
+  label: used flame surge ii on {target}
+  tags:
+  - hunt
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: flame_surge_ii
+    mp: 7
+  effects:
+    spend_mp: 7
+    ability_hit: flame_surge_ii
+  target: hostile_in_region
+
+frost_bind:
+  label: used frost bind on {target}
+  tags:
+  - hunt
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: frost_bind
+    mp: 7
+  effects:
+    spend_mp: 7
+    ability_hit: frost_bind
+  target: hostile_in_region
+
+charged_bolt:
+  label: used charged bolt on {target}
+  tags:
+  - hunt
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: charged_bolt
+    mp: 9
+  effects:
+    spend_mp: 9
+    ability_hit: charged_bolt
+  target: hostile_in_region
+
+curse_bolt:
+  label: used curse bolt on {target}
+  tags:
+  - hunt
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: curse_bolt
+    mp: 7
+  effects:
+    spend_mp: 7
+    ability_hit: curse_bolt
+  target: hostile_in_region
+
+curse_bolt_ii:
+  label: used curse bolt ii on {target}
+  tags:
+  - hunt
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: curse_bolt_ii
+    mp: 8
+  effects:
+    spend_mp: 8
+    ability_hit: curse_bolt_ii
+  target: hostile_in_region
+
+venomous_hex:
+  label: used venomous hex on {target}
+  tags:
+  - hunt
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: venomous_hex
+    mp: 9
+  effects:
+    spend_mp: 9
+    ability_hit: venomous_hex
+  target: hostile_in_region
+
+soul_scorch:
+  label: used soul scorch on {target}
+  tags:
+  - hunt
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: soul_scorch
+    mp: 8
+  effects:
+    spend_mp: 8
+    ability_hit: soul_scorch
+  target: hostile_in_region
+
+void_lance:
+  label: used void lance on {target}
+  tags:
+  - hunt
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: void_lance
+    mp: 12
+  effects:
+    spend_mp: 12
+    ability_hit: void_lance
+  target: hostile_in_region
+
+null_field:
+  label: used null field on {target}
+  tags:
+  - hunt
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: null_field
+    mp: 14
+  effects:
+    spend_mp: 14
+    ability_hit: null_field
+  target: hostile_in_region
+
+void_chains:
+  label: used void chains on {target}
+  tags:
+  - hunt
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: void_chains
+    mp: 16
+  effects:
+    spend_mp: 16
+    ability_hit: void_chains
+  target: hostile_in_region
+
+spell_suppression:
+  label: used spell suppression on {target}
+  tags:
+  - hunt
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: spell_suppression
+    mp: 18
+  effects:
+    spend_mp: 18
+    ability_hit: spell_suppression
+  target: hostile_in_region
+
+black_hole:
+  label: used black hole on {target}
+  tags:
+  - hunt
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: black_hole
+    mp: 24
+  effects:
+    spend_mp: 24
+    ability_hit: black_hole
+  target: hostile_in_region
+
+reality_fracture:
+  label: used reality fracture on {target}
+  tags:
+  - hunt
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: reality_fracture
+    mp: 24
+  effects:
+    spend_mp: 24
+    ability_hit: reality_fracture
+  target: hostile_in_region
+hex_script:
+  label: used hex script on {target}
+  tags:
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: hex_script
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: hex
+  target: hostile_in_region
+beguile:
+  label: used beguile on {target}
+  tags:
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: beguile
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: withering_word
+  target: hostile_in_region
+spellblade_edge:
+  label: used spellblade edge on {target}
+  tags:
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: spellblade_edge
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: spark_edge
+  target: hostile_in_region
+runic_hex:
+  label: used runic hex on {target}
+  tags:
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: runic_hex
+    mp: 5
+  effects:
+    spend_mp: 5
+    ability_hit: greater_hex
+  target: hostile_in_region
+ward_bash:
+  label: used ward bash on {target}
+  tags:
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: ward_bash
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: shield_bash
+  target: hostile_in_region
+phantasm_chord:
+  label: used phantasm chord on {target}
+  tags:
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: phantasm_chord
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: dissonance
+  target: hostile_in_region
+binding_curse:
+  label: used binding curse on {target}
+  tags:
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: binding_curse
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: withering_word
+  target: hostile_in_region
+archmage_meteor:
+  label: used archmage meteor on {target}
+  tags:
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: archmage_meteor
+    mp: 12
+  effects:
+    spend_mp: 12
+    ability_hit: meteor_storm
+  target: hostile_in_region
+sovereign_bash:
+  label: used sovereign bash on {target}
+  tags:
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: sovereign_bash
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: shield_bash
+  target: hostile_in_region
+discord_chord:
+  label: used discord chord on {target}
+  tags:
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: discord_chord
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: dissonance
+  target: hostile_in_region
+proclamation:
+  label: used proclamation on {target}
+  tags:
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: proclamation
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: withering_word
+  target: hostile_in_region
+grand_chorus:
+  label: used grand chorus on {target}
+  tags:
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: grand_chorus
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: dissonance
+  target: hostile_in_region
+spymaster_whisper:
+  label: used spymaster whisper on {target}
+  tags:
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: spymaster_whisper
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: withering_word
+  target: hostile_in_region
+crescendo:
+  label: used crescendo on {target}
+  tags:
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: crescendo
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: dissonance
+  target: hostile_in_region
+whisper_death:
+  label: used whisper death on {target}
+  tags:
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: whisper_death
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: withering_word
+  target: hostile_in_region
+sacred_word:
+  label: used sacred word on {target}
+  tags:
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: sacred_word
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: mend
+  target: hostile_in_region
+shrine_mend:
+  label: used shrine mend on {target}
+  tags:
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: shrine_mend
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: mend
+  target: hostile_in_region
+acolyte_poultice:
+  label: used acolyte poultice on {target}
+  tags:
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: acolyte_poultice
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: poultice
+  target: hostile_in_region
+preach_smite:
+  label: used preach smite on {target}
+  tags:
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: preach_smite
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: smite
+  target: hostile_in_region
+sacred_road:
+  label: used sacred road on {target}
+  tags:
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: sacred_road
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: holy_word
+  target: hostile_in_region
+benediction_rite:
+  label: used benediction rite on {target}
+  tags:
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: benediction_rite
+    mp: 5
+  effects:
+    spend_mp: 5
+    ability_hit: benediction
+  target: hostile_in_region
+inquisitors_inquiry:
+  label: used inquisition on {target}
+  tags:
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: inquisitors_inquiry
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: smite
+  target: hostile_in_region
+saints_mend:
+  label: used saints mend on {target}
+  tags:
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: saints_mend
+    mp: 5
+  effects:
+    spend_mp: 5
+    ability_hit: mend_greater
+  target: hostile_in_region
+judgment:
+  label: used judgment on {target}
+  tags:
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: judgment
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: smite
+  target: hostile_in_region
+rune_lash:
+  label: used rune lash on {target}
+  tags:
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: rune_lash
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: hex
+  target: hostile_in_region
+veiled_word:
+  label: used veiled word on {target}
+  tags:
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: veiled_word
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: withering_word
+  target: hostile_in_region
+encore_chord:
+  label: used encore chord on {target}
+  tags:
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: encore_chord
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: dissonance
+  target: hostile_in_region
+vesper_light:
+  label: used vesper light on {target}
+  tags:
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: vesper_light
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: holy_word
+  target: hostile_in_region
+pilgrim_mend:
+  label: used pilgrim mend on {target}
+  tags:
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: pilgrim_mend
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: mend
+  target: hostile_in_region
+bandage_song:
+  label: used bandage song on {target}
+  tags:
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: bandage_song
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: poultice
+  target: hostile_in_region
+pulpit_judgement:
+  label: used pulpit judgement on {target}
+  tags:
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: pulpit_judgement
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: smite
+  target: hostile_in_region
+remote_blessing:
+  label: used remote blessing on {target}
+  tags:
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: remote_blessing
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: holy_word
+  target: hostile_in_region
+harmony_chord:
+  label: used harmony chord on {target}
+  tags:
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: harmony_chord
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: dissonance
+  target: hostile_in_region
+storm_blade:
+  label: used storm blade on {target}
+  tags:
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: storm_blade
+    mp: 5
+  effects:
+    spend_mp: 5
+    ability_hit: storm_edge
+  target: hostile_in_region
+rune_fire:
+  label: used rune fire on {target}
+  tags:
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: rune_fire
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: firebolt
+  target: hostile_in_region
+iron_bash:
+  label: used iron bash on {target}
+  tags:
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: iron_bash
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: shield_bash
+  target: hostile_in_region
+shadow_play:
+  label: used shadow play on {target}
+  tags:
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: shadow_play
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: withering_word
+  target: hostile_in_region
+hold_fast_word:
+  label: used hold fast word on {target}
+  tags:
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: hold_fast_word
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: withering_word
+  target: hostile_in_region
+crowd_roar:
+  label: used crowd roar on {target}
+  tags:
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: crowd_roar
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: dissonance
+  target: hostile_in_region
+blackmail:
+  label: used blackmail on {target}
+  tags:
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: blackmail
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: withering_word
+  target: hostile_in_region
+blessed_mend:
+  label: used blessed mend on {target}
+  tags:
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: blessed_mend
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: mend
+  target: hostile_in_region
+purge_word:
+  label: used purge word on {target}
+  tags:
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: purge_word
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: smite
+  target: hostile_in_region
+hot_iron:
+  label: used hot iron on {target}
+  tags:
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: hot_iron
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: hammer_strike
+  target: hostile_in_region
+archmage_storm:
+  label: used archmage storm on {target}
+  tags:
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: archmage_storm
+    mp: 5
+  effects:
+    spend_mp: 5
+    ability_hit: storm_edge
+  target: hostile_in_region
+sovereign_strike:
+  label: used sovereign strike on {target}
+  tags:
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: sovereign_strike
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: shield_bash
+  target: hostile_in_region
+grand_finale:
+  label: used grand finale on {target}
+  tags:
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: grand_finale
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: dissonance
+  target: hostile_in_region
+unmake_word:
+  label: used unmake word on {target}
+  tags:
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: unmake_word
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: withering_word
+  target: hostile_in_region
+saints_blessing:
+  label: used saints blessing on {target}
+  tags:
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: saints_blessing
+    mp: 5
+  effects:
+    spend_mp: 5
+    ability_hit: benediction
+  target: hostile_in_region
+final_judgment:
+  label: used final judgment on {target}
+  tags:
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: final_judgment
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: smite
+  target: hostile_in_region
+brood_bite:
+  label: used brood bite on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: brood_bite
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: quick_knife
+  target: hostile_in_region
+lash:
+  label: used lash on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: lash
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: raid_cut
+  target: hostile_in_region
+brood_crush:
+  label: used brood crush on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: brood_crush
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: power_strike
+  target: hostile_in_region
+venom_spit:
+  label: used venom spit on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: venom_spit
+    mp: 9
+  effects:
+    spend_mp: 9
+    ability_hit: venomous_hex
+  target: hostile_in_region
+brood_slam:
+  label: used brood slam on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: brood_slam
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: crushing_shove
+  target: hostile_in_region
+swarm_sweep:
+  label: used swarm sweep on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: swarm_sweep
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: scythe_swing
+  target: hostile_in_region
+spit_silk:
+  label: used spit silk on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: spit_silk
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: hex
+  target: hostile_in_region
+web_bind:
+  label: used web bind on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: web_bind
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: hex
+  target: hostile_in_region
+weaver_venom:
+  label: used weaver venom on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: weaver_venom
+    mp: 9
+  effects:
+    spend_mp: 9
+    ability_hit: venomous_hex
+  target: hostile_in_region
+matriarch_cage:
+  label: used matriarch cage on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: matriarch_cage
+    mp: 5
+  effects:
+    spend_mp: 5
+    ability_hit: greater_hex
+  target: hostile_in_region
+quick_bite:
+  label: used quick bite on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: quick_bite
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: quick_knife
+  target: hostile_in_region
+pounce:
+  label: used pounce on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: pounce
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: ambush
+  target: hostile_in_region
+ambush_kill:
+  label: used ambush kill on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: ambush_kill
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: assassin_strike
+  target: hostile_in_region
+reaper_mark:
+  label: used reaper mark on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: reaper_mark
+    mp: 6
+  effects:
+    spend_mp: 6
+    ability_hit: mark_for_death
+  target: hostile_in_region
+dig_bite:
+  label: used dig bite on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: dig_bite
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: pick_strike
+  target: hostile_in_region
+mound_shove:
+  label: used mound shove on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: mound_shove
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: shove
+  target: hostile_in_region
+tunnel_rush:
+  label: used tunnel rush on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: tunnel_rush
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: crushing_shove
+  target: hostile_in_region
+rockjaw_crush:
+  label: used rockjaw crush on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: rockjaw_crush
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: crushing_shove
+  target: hostile_in_region
+sword_strike:
+  label: used sword strike on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: sword_strike
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: power_strike
+  target: hostile_in_region
+pike_thrust:
+  label: used pike thrust on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: pike_thrust
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: pike_thrust
+  target: hostile_in_region
+pike_stab:
+  label: used pike stab on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: pike_stab
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: pike_thrust
+  target: hostile_in_region
+brawlers_shove:
+  label: used brawlers shove on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: brawlers_shove
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: shove
+  target: hostile_in_region
+brawlers_crushing_shove:
+  label: used brawlers crushing shove on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: brawlers_crushing_shove
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: crushing_shove
+  target: hostile_in_region
+skirmishers_cut:
+  label: used skirmishers cut on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: skirmishers_cut
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: quick_knife
+  target: hostile_in_region
+skirmishers_ambush:
+  label: used skirmishers ambush on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: skirmishers_ambush
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: ambush
+  target: hostile_in_region
+duellists_thrust:
+  label: used duellists thrust on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: duellists_thrust
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: quick_knife
+  target: hostile_in_region
+stranglehold:
+  label: used stranglehold on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: stranglehold
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: garrote
+  target: hostile_in_region
+reavers_cut:
+  label: used reavers cut on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: reavers_cut
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: raid_cut
+  target: hostile_in_region
+reavers_sweep:
+  label: used reavers sweep on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: reavers_sweep
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: scythe_swing
+  target: hostile_in_region
+sentinels_bash:
+  label: used sentinels bash on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: sentinels_bash
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: shield_bash
+  target: hostile_in_region
+shield_rush:
+  label: used shield rush on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: shield_rush
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: shield_bash
+  target: hostile_in_region
+blademasters_strike:
+  label: used blademasters strike on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: blademasters_strike
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: master_strike
+  target: hostile_in_region
+blade_storm:
+  label: used blade storm on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: blade_storm
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: power_strike
+  target: hostile_in_region
+halberd_thrust:
+  label: used halberd thrust on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: halberd_thrust
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: pike_thrust
+  target: hostile_in_region
+juggernauts_smash:
+  label: used juggernauts smash on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: juggernauts_smash
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: hammer_strike
+  target: hostile_in_region
+ground_shaker:
+  label: used ground shaker on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: ground_shaker
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: shove
+  target: hostile_in_region
+stalkers_mark:
+  label: used stalkers mark on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: stalkers_mark
+    mp: 6
+  effects:
+    spend_mp: 6
+    ability_hit: mark_for_death
+  target: hostile_in_region
+hidden_blade:
+  label: used hidden blade on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: hidden_blade
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: quick_knife
+  target: hostile_in_region
+feint:
+  label: used feint on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: feint
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: quick_knife
+  target: hostile_in_region
+marauders_blow:
+  label: used marauders blow on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: marauders_blow
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: power_strike
+  target: hostile_in_region
+scorched_camp:
+  label: used scorched camp on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: scorched_camp
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: raid_cut
+  target: hostile_in_region
+shieldwall_bash:
+  label: used shieldwall bash on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: shieldwall_bash
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: shield_bash
+  target: hostile_in_region
+bulwark_charge:
+  label: used bulwark charge on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: bulwark_charge
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: shield_bash
+  target: hostile_in_region
+warlords_cleave:
+  label: used warlords cleave on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: warlords_cleave
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: master_strike
+  target: hostile_in_region
+warlords_storm:
+  label: used warlords storm on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: warlords_storm
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: scythe_swing
+  target: hostile_in_region
+titans_fall:
+  label: used titans fall on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: titans_fall
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: crushing_shove
+  target: hostile_in_region
+titans_crush:
+  label: used titans crush on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: titans_crush
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: hammer_strike
+  target: hostile_in_region
+death_mark:
+  label: used death mark on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: death_mark
+    mp: 6
+  effects:
+    spend_mp: 6
+    ability_hit: mark_for_death
+  target: hostile_in_region
+bastion_crush:
+  label: used bastion crush on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: bastion_crush
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: shield_bash
+  target: hostile_in_region
+chill_touch:
+  label: used chill touch on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: chill_touch
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: hex
+  target: hostile_in_region
+hunk_slam:
+  label: used hunk slam on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: hunk_slam
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: shove
+  target: hostile_in_region
+oath_blade:
+  label: used oath blade on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: oath_blade
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: power_strike
+  target: hostile_in_region
+bone_crush:
+  label: used bone crush on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: bone_crush
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: crushing_shove
+  target: hostile_in_region
+burrow_bite:
+  label: used burrow bite on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: burrow_bite
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: raid_cut
+  target: hostile_in_region
+bully_shove:
+  label: used bully shove on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: bully_shove
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: shove
+  target: hostile_in_region
+devil_kick:
+  label: used devil kick on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: devil_kick
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: power_strike
+  target: hostile_in_region
+larval_nip:
+  label: used larval nip on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: larval_nip
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: quick_knife
+  target: hostile_in_region
+queen_bite:
+  label: used queen bite on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: queen_bite
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: quick_knife
+  target: hostile_in_region
+swarm_call:
+  label: used swarm call on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: swarm_call
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: scythe_swing
+  target: hostile_in_region
+general_sweep:
+  label: used general sweep on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: general_sweep
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: scythe_swing
+  target: hostile_in_region
+scout_bite:
+  label: used scout bite on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: scout_bite
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: ambush
+  target: hostile_in_region
+evil_peck:
+  label: used evil peck on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: evil_peck
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: quick_knife
+  target: hostile_in_region
+petrify_glare:
+  label: used petrify glare on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: petrify_glare
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: withering_word
+  target: hostile_in_region
+venom_gaze:
+  label: used venom gaze on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: venom_gaze
+    mp: 9
+  effects:
+    spend_mp: 9
+    ability_hit: venomous_hex
+  target: hostile_in_region
+chimera_breath:
+  label: used chimera breath on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: chimera_breath
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: frost_lance
+  target: hostile_in_region
+slime_burn:
+  label: used slime burn on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: slime_burn
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: firebolt
+  target: hostile_in_region
+gold_burn:
+  label: used gold burn on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: gold_burn
+    mp: 8
+  effects:
+    spend_mp: 8
+    ability_hit: soul_scorch
+  target: hostile_in_region
+slime_sting:
+  label: used slime sting on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: slime_sting
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: quick_knife
+  target: hostile_in_region
+silver_frost:
+  label: used silver frost on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: silver_frost
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: frost_lance
+  target: hostile_in_region
+sticky_pull:
+  label: used sticky pull on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: sticky_pull
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: garrote
+  target: hostile_in_region
+dark_engulf:
+  label: used dark engulf on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: dark_engulf
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: dissonance
+  target: hostile_in_region
+pale_mend:
+  label: used pale mend on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: pale_mend
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: mend
+  target: hostile_in_region

@@ -1,0 +1,569 @@
+"""Studio: run simulations and tweak values from a browser, between runs.
+
+Runs on 127.0.0.1 only. Saves go through the same validation as a simulation run,
+so a change that breaks the content is rejected and nothing is written.
+"""
+from __future__ import annotations
+
+import argparse
+import html
+import json
+import re
+import threading
+import webbrowser
+from datetime import datetime
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urlparse
+
+import yaml
+
+from .content import FILES, build_world, load_content, parse_content
+from .cycle import run_cycle
+from .report import render_report
+from .scenarios import SCENARIOS
+from .yamledit import set_value
+
+ROOT = Path(__file__).resolve().parents[2]
+CONTENT_DIR = ROOT / "content"
+REPORTS_DIR = ROOT / "reports"
+
+SECTION_TITLES = {
+    "time": "Time",
+    "balance": "Order and Chaos",
+    "npc": "NPC decisions",
+    "echo": "Echoes",
+    "factions": "Faction AI",
+    "goddesses": "Goddesses",
+    "relations": "Relations",
+}
+
+CSS = """
+:root{--bg:#f6f6f4;--fg:#1d1d1f;--muted:#6b6b72;--card:#fff;--line:#e2e2de;--accent:#2563eb;--bad:#dc2626;--good:#16a34a}
+@media (prefers-color-scheme: dark){:root{--bg:#131316;--fg:#ededf0;--muted:#9c9ca6;--card:#1c1c21;--line:#2e2e36;--accent:#7aa2ff}}
+*{box-sizing:border-box}
+body{font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--fg);margin:0}
+header,main{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:8px 0 2px} h2{font-size:16px;margin:0 0 10px} h3{font-size:14px;margin:14px 0 6px;color:var(--muted)}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin:16px 0}
+.muted{color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+input,select{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:inherit;min-width:0}
+input[type=number]{width:110px} input[type=checkbox]{width:18px;height:18px}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px 14px}
+.field{display:flex;flex-direction:column;gap:3px}
+.field.check{flex-direction:row;align-items:center;gap:8px}
+.field.changed input{outline:2px solid var(--accent);outline-offset:0}
+button{font:inherit;border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:6px;padding:7px 14px;cursor:pointer}
+button.secondary{background:transparent;color:var(--accent)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#status{min-height:22px;margin-top:10px}
+#status.bad{color:var(--bad)} #status.good{color:var(--good)}
+a{color:var(--accent)}
+ul.runs{list-style:none;padding:0;margin:0} ul.runs li{padding:4px 0;border-bottom:1px solid var(--line)}
+"""
+
+NAV_HTML = ("<nav class='nav'><a href='/'>Settings and runs</a>"
+            "<a href='/factions'>Starting resources</a></nav>")
+
+TABLE_CSS = """
+.nav{display:flex;gap:8px;margin:4px 0 8px}
+.nav a,.pill{display:inline-block;color:var(--accent);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:3px 12px;background:var(--card)}
+.nav a:hover,.pill:hover{border-color:var(--accent)}
+.nav a:focus-visible,.pill:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+ul.runs li{border-bottom:none;padding:3px 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:12px;color:var(--muted);font-weight:600}
+td input,td select{width:100%;max-width:160px}
+td input[type=text]{max-width:260px}
+"""
+
+SESSION_JS = """
+const sStatus = document.getElementById('sStatus');
+const sOut = document.getElementById('sOut');
+function sSay(text, kind){ sStatus.textContent = text; sStatus.className = kind || ''; }
+function sList(items){ return items.length ? '<ul class="turns">' + items.map(i => '<li>' + i + '</li>').join('') + '</ul>' : '<p class="muted">Nothing changed.</p>'; }
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]); }
+document.getElementById('sStart').addEventListener('click', async () => {
+  const seed = document.getElementById('sSeed').value || 'demo';
+  const scenario = document.getElementById('sScenario').value;
+  const r = await fetch('/api/session/start', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({seed, scenario})});
+  const j = await r.json();
+  sSay(j.ok ? 'Session started at cycle 0. Advance it to see what happens.' : j.error, j.ok ? 'good' : 'bad');
+  sOut.innerHTML = '';
+});
+document.getElementById('sAdvance').addEventListener('click', async () => {
+  const cycles = Number(document.getElementById('sCycles').value) || 10;
+  sSay('Advancing ' + cycles + ' cycles...', '');
+  const r = await fetch('/api/session/advance', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({cycles})});
+  const j = await r.json();
+  if (!j.ok) { sSay(j.error, 'bad'); return; }
+  sSay('Cycles ' + j.from_cycle + ' to ' + j.to_cycle + '.', 'good');
+  const events = j.events.map(e => '<li><span class="muted">cycle ' + e.cycle + ' · ' + esc(e.kind) + '</span> ' + esc(e.text) + (e.who ? ' <span class="muted">[' + esc(e.who) + ']</span>' : '') + '</li>').join('');
+  sOut.innerHTML = '<h3>What changed</h3>' + sList(j.changes.map(esc)) +
+    '<h3>What happened</h3>' + (events ? '<ul class="turns">' + events + '</ul>' : '<p class="muted">Nothing happened.</p>');
+});
+document.getElementById('sReport').addEventListener('click', async () => {
+  const r = await fetch('/api/session/report', {method: 'POST', headers: {'content-type': 'application/json'}, body: '{}'});
+  const j = await r.json();
+  if (j.ok) window.open(j.url, '_blank'); else sSay(j.error, 'bad');
+});
+"""
+
+JS = """
+const status = document.getElementById('status');
+function say(text, kind){ status.textContent = text; status.className = kind || ''; }
+function collect(){
+  const changes = [];
+  document.querySelectorAll('[data-path]').forEach(el => {
+    if (el.dataset.kind === 'bool') {
+      const v = el.checked;
+      if (String(v) !== el.dataset.orig) changes.push({file: el.dataset.file, path: JSON.parse(el.dataset.path), value: v});
+    } else {
+      const v = el.valueAsNumber;
+      if (!Number.isNaN(v) && v !== Number(el.dataset.orig)) changes.push({file: el.dataset.file, path: JSON.parse(el.dataset.path), value: v});
+    }
+  });
+  return changes;
+}
+async function saveSettings(){
+  const changes = collect();
+  if (!changes.length) return {ok: true, changes};
+  const r = await fetch('/api/settings', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({changes})});
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error);
+  return {ok: true, changes};
+}
+document.getElementById('save').addEventListener('click', async () => {
+  try { const r = await saveSettings(); say(r.changes.length ? 'Saved ' + r.changes.length + ' change(s).' : 'Nothing to save.', 'good'); if (r.changes.length) setTimeout(() => location.reload(), 400); }
+  catch (e) { say('Not saved: ' + e.message, 'bad'); }
+});
+async function runNow(){
+  const seed = document.getElementById('seed').value || 'age';
+  const cycles = Number(document.getElementById('cycles').value) || 100;
+  const scenario = document.getElementById('scenario').value;
+  say('Running ' + cycles + ' cycles...', '');
+  const r = await fetch('/api/run', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({seed, cycles, scenario})});
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error);
+  say('Report ready.', 'good');
+  window.open(j.url, '_blank');
+  setTimeout(() => location.reload(), 600);
+}
+document.getElementById('run').addEventListener('click', () => runNow().catch(e => say('Run failed: ' + e.message, 'bad')));
+document.getElementById('both').addEventListener('click', async () => {
+  try { await saveSettings(); await runNow(); } catch (e) { say('Failed: ' + e.message, 'bad'); }
+});
+"""
+
+
+def read_texts(content_dir: Path = CONTENT_DIR) -> dict[str, str]:
+    return {name: (content_dir / name).read_text(encoding="utf-8") for name in FILES}
+
+
+def _leaves(data: dict, prefix: list[str]):
+    for key, value in data.items():
+        if isinstance(value, dict):
+            yield from _leaves(value, prefix + [key])
+        elif isinstance(value, (bool, int, float)):
+            yield prefix + [key], value
+
+
+def settings_fields(texts: dict[str, str]) -> list[dict]:
+    """Every value the studio lets you tweak, with where it lives and which section it belongs to."""
+    config = yaml.safe_load(texts["config.yaml"])
+    world = yaml.safe_load(texts["world.yaml"])
+    fields: list[dict] = []
+
+    def add(file, path, value, section):
+        fields.append({"file": file, "path": path, "value": value, "section": section, "label": path[-1]})
+
+    for path, value in _leaves(config, []):
+        add("config.yaml", path, value, SECTION_TITLES.get(path[0], path[0].title()))
+    for fid, f in world["factions"].items():
+        section = f"Faction: {f['name']}"
+        for key in ("desired_score", "tolerance", "can_ally"):
+            add("world.yaml", ["factions", fid, key], f[key], section)
+    for gid, g in world.get("goddesses", {}).items():
+        add("world.yaml", ["goddesses", gid, "power"], g["power"], f"Goddess: {g['name']}")
+    for rid, r in world["regions"].items():
+        for key in ("stability", "defense"):
+            add("world.yaml", ["regions", rid, key], r[key], f"Region: {r['name']}")
+    for nid, n in world["npcs"].items():
+        for key in ("level", "wealth", "order_affinity"):
+            if key in n:
+                add("world.yaml", ["npcs", nid, key], n[key], "People")
+                fields[-1]["label"] = f"{n['name']} {key.replace('_', ' ')}"
+    return fields
+
+
+def apply_changes(texts: dict[str, str], changes: list[dict]) -> dict[str, str]:
+    """Return new file texts with the changes applied. Raises ValueError if the result is inconsistent."""
+    new = dict(texts)
+    for change in changes:
+        if change["file"] not in new:
+            raise ValueError(f"unknown file {change['file']!r}")
+        new[change["file"]] = set_value(new[change["file"]], change["path"], change["value"])
+    parse_content(new)  # validates the whole content; raises ValueError with reasons
+    return new
+
+
+FACTIONS_JS = """
+const status = document.getElementById('status');
+function say(text, kind){ status.textContent = text; status.className = kind || ''; }
+function parseInventory(raw){
+  const out = {};
+  if (!raw.trim()) return out;
+  raw.split(',').forEach(part => {
+    const [name, amount] = part.split(':').map(s => (s || '').trim());
+    if (!name) return;
+    const n = Number(amount);
+    if (Number.isNaN(n)) throw new Error('"' + name + '" needs a number, like ' + name + ': 1');
+    out[name] = n;
+  });
+  return out;
+}
+function collect(){
+  const changes = [];
+  document.querySelectorAll('[data-path]').forEach(el => {
+    const kind = el.dataset.kind;
+    let value;
+    if (kind === 'number') {
+      value = el.valueAsNumber;
+      if (Number.isNaN(value) || value === Number(el.dataset.orig)) return;
+    } else if (kind === 'select') {
+      value = el.value;
+      if (value === el.dataset.orig) return;
+    } else if (kind === 'inventory') {
+      if (el.value.trim() === el.dataset.orig.trim()) return;
+      value = parseInventory(el.value);
+    } else { return; }
+    changes.push({file: el.dataset.file, path: JSON.parse(el.dataset.path), value});
+  });
+  return changes;
+}
+document.getElementById('save').addEventListener('click', async () => {
+  try {
+    const changes = collect();
+    if (!changes.length) { say('Nothing to save.', ''); return; }
+    const r = await fetch('/api/settings', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({changes})});
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error);
+    say('Saved ' + changes.length + ' change(s).', 'good');
+    setTimeout(() => location.reload(), 400);
+  } catch (e) { say('Not saved: ' + e.message, 'bad'); }
+});
+"""
+
+
+def faction_resources(texts: dict[str, str]) -> list[dict]:
+    """Each faction's holdings (regions) and members, read from the world file."""
+    world = yaml.safe_load(texts["world.yaml"])
+    groups = []
+    for fid, faction in world["factions"].items():
+        groups.append({
+            "id": fid,
+            "name": faction["name"],
+            "leader": faction["leader"],
+            "regions": [(rid, r) for rid, r in world["regions"].items() if r["owner"] == fid],
+            "members": [(nid, n) for nid, n in world["npcs"].items() if n.get("faction") == fid],
+        })
+    independents = [(nid, n) for nid, n in world["npcs"].items() if n.get("faction") is None]
+    if independents:
+        groups.append({"id": None, "name": "Independent", "leader": None, "regions": [], "members": independents})
+    return groups
+
+
+def _number_input(file: str, path: list[str], value) -> str:
+    value = 0 if value is None else value
+    path_attr = html.escape(json.dumps(path), quote=True)
+    return (f'<input type="number" step="any" data-kind="number" data-orig="{value}" value="{value}" '
+            f'data-file="{file}" data-path="{path_attr}" aria-label="{html.escape(".".join(path))}">')
+
+
+def _select_input(file: str, path: list[str], value: str, options: list[tuple[str, str]]) -> str:
+    path_attr = html.escape(json.dumps(path), quote=True)
+    opts = "".join(
+        f'<option value="{html.escape(v)}"{" selected" if v == value else ""}>{html.escape(label)}</option>'
+        for v, label in options
+    )
+    return (f'<select data-kind="select" data-orig="{html.escape(value)}" data-file="{file}" '
+            f'data-path="{path_attr}" aria-label="{html.escape(".".join(path))}">{opts}</select>')
+
+
+def _goddess_resources_html(texts: dict[str, str]) -> str:
+    """Starting power of each goddess, editable like everything else on this page."""
+    world = yaml.safe_load(texts["world.yaml"])
+    goddesses = world.get("goddesses", {})
+    if not goddesses:
+        return ""
+    rows = "".join(
+        f"<tr><th scope='row'>{html.escape(g['name'])}<div class='muted'>{html.escape(g['alignment'])}</div></th>"
+        f"<td>{_number_input('world.yaml', ['goddesses', gid, 'power'], g.get('power'))}</td></tr>"
+        for gid, g in goddesses.items()
+    )
+    return (f"<section><h2>Goddesses</h2>"
+            f"<p class='muted'>Starting power. Goddesses cannot act in the world directly: they gain power each day "
+            f"and spend it empowering champions.</p>"
+            f"<div class='scroll'><table><thead><tr><th>Goddess</th><th>Starting power</th></tr></thead>"
+            f"<tbody>{rows}</tbody></table></div></section>")
+
+
+def render_factions_page(texts: dict[str, str]) -> str:
+    world = yaml.safe_load(texts["world.yaml"])
+    faction_options = [(fid, f["name"]) for fid, f in world["factions"].items()]
+    sections = []
+    for group in faction_resources(texts):
+        region_rows = "".join(
+            f"<tr><th scope='row'>{html.escape(r['name'])}</th>"
+            f"<td>{_select_input('world.yaml', ['regions', rid, 'owner'], r['owner'], faction_options)}</td>"
+            f"<td>{_number_input('world.yaml', ['regions', rid, 'defense'], r.get('defense'))}</td>"
+            f"<td>{_number_input('world.yaml', ['regions', rid, 'stability'], r.get('stability'))}</td></tr>"
+            for rid, r in group["regions"]
+        ) or "<tr><td colspan='4' class='muted'>No regions held.</td></tr>"
+
+        member_rows = []
+        for nid, n in group["members"]:
+            inventory = ", ".join(f"{k}: {v:g}" if isinstance(v, (int, float)) else f"{k}: {v}"
+                                  for k, v in (n.get("inventory") or {}).items())
+            inv_path = html.escape(json.dumps(["npcs", nid, "inventory"]), quote=True)
+            role = "leader" if group["leader"] == nid else "member"
+            member_rows.append(
+                f"<tr><th scope='row'>{html.escape(n['name'])}<div class='muted'>{role} · {html.escape(n['archetype'])}</div></th>"
+                f"<td>{_number_input('world.yaml', ['npcs', nid, 'level'], n.get('level', 1))}"
+                f"<div class='muted'>{html.escape(n.get('class', 'villager'))}</div></td>"
+                f"<td>{_number_input('world.yaml', ['npcs', nid, 'wealth'], n.get('wealth'))}</td>"
+                f"<td>{_number_input('world.yaml', ['npcs', nid, 'knowledge'], n.get('knowledge'))}</td>"
+                f"<td><input type='text' data-kind='inventory' data-orig='{html.escape(inventory)}' "
+                f"value='{html.escape(inventory)}' data-file='world.yaml' data-path='{inv_path}' "
+                f"aria-label='{html.escape(n['name'])} holdings' placeholder='ore: 1, supplies: 2'></td></tr>"
+            )
+        member_table = "".join(member_rows) or "<tr><td colspan='5' class='muted'>No members.</td></tr>"
+        power = (f"<span class='muted'>members' levels {sum(n.get('level', 1) for _, n in group['members']):g}</span>"
+                 if group["id"] else "")
+        sections.append(
+            f"<section><h2>{html.escape(group['name'])} {power}</h2>"
+            f"<h3>Holdings</h3><div class='scroll'><table><thead><tr><th>Region</th><th>Held by</th>"
+            f"<th>Defense</th><th>Stability</th></tr></thead><tbody>{region_rows}</tbody></table></div>"
+            f"<h3>Members</h3><div class='scroll'><table><thead><tr><th>Person</th><th>Level and class</th><th>Wealth</th>"
+            f"<th>Knowledge</th><th>Holdings</th></tr></thead><tbody>{member_table}</tbody></table></div></section>"
+        )
+
+    return (
+        "<!doctype html><html lang='en'><head><meta charset='utf-8'>"
+        "<meta name='viewport' content='width=device-width,initial-scale=1'>"
+        f"<title>WorldGod factions</title><style>{CSS}{TABLE_CSS}</style></head><body>"
+        f"<header>{NAV_HTML}<h1>Starting resources</h1>"
+        "<p class='muted'>What each faction starts with: who holds which region, and each member's power, "
+        "wealth, knowledge, and holdings. Holdings are written as name: amount, separated by commas. "
+        "Changes are checked before anything is written and take effect on the next run.</p>"
+        f"<div class='row'><button id='save' type='button'>Save resources</button></div>"
+        f"<div id='status' role='status' aria-live='polite'></div></header>"
+        f"<main>{''.join(sections)}{_goddess_resources_html(texts)}</main>"
+        f"<script>{FACTIONS_JS}</script></body></html>"
+    )
+
+
+def run_simulation(seed: str, cycles: int, scenario: str) -> Path:
+    content = load_content(CONTENT_DIR)
+    world = build_world(content, seed)
+    scripted = SCENARIOS[scenario]()
+    for _ in range(cycles):
+        run_cycle(world, content, scripted.get(world.cycle + 1, []))
+    REPORTS_DIR.mkdir(exist_ok=True)
+    stamp = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+    path = REPORTS_DIR / f"run-{stamp}-{seed}.html"
+    path.write_text(render_report(world, content, f"Age {seed}"), encoding="utf-8")
+    return path
+
+
+def recent_reports(limit: int = 20) -> list[Path]:
+    if not REPORTS_DIR.exists():
+        return []
+    return sorted(REPORTS_DIR.glob("run-*.html"), key=lambda p: p.stat().st_mtime, reverse=True)[:limit]
+
+
+def _field_html(field: dict) -> str:
+    path_attr = html.escape(json.dumps(field["path"]), quote=True)
+    base = f'data-file="{html.escape(field["file"])}" data-path="{path_attr}"'
+    label = html.escape(field["label"])
+    if isinstance(field["value"], bool):
+        orig = "true" if field["value"] else "false"
+        checked = " checked" if field["value"] else ""
+        return (f'<label class="field check"><input type="checkbox" data-kind="bool" '
+                f'data-orig="{orig}" {base}{checked}> {label}</label>')
+    value = field["value"]
+    return (f'<label class="field">{label}<input type="number" step="any" data-kind="number" '
+            f'data-orig="{value}" value="{value}" {base}></label>')
+
+
+def render_page(texts: dict[str, str], recent: list[Path]) -> str:
+    sections: dict[str, list[dict]] = {}
+    for field in settings_fields(texts):
+        sections.setdefault(field["section"], []).append(field)
+
+    settings_html = "".join(
+        f"<section><h2>{html.escape(name)}</h2><div class='fields'>"
+        + "".join(_field_html(f) for f in items) + "</div></section>"
+        for name, items in sections.items()
+    )
+    options = "".join(
+        f'<option value="{html.escape(s)}"{" selected" if s == "blacksmith" else ""}>{html.escape(s)}</option>'
+        for s in SCENARIOS
+    )
+    runs = "".join(
+        f'<li><a class="pill" href="/reports/{html.escape(p.name)}" target="_blank">{html.escape(p.name)}</a></li>'
+        for p in recent
+    ) or '<li class="muted">No runs yet.</li>'
+
+    return (
+        "<!doctype html><html lang='en'><head><meta charset='utf-8'>"
+        "<meta name='viewport' content='width=device-width,initial-scale=1'>"
+        f"<title>WorldGod studio</title><style>{CSS}{TABLE_CSS}</style></head><body>"
+        f"<header>{NAV_HTML}<h1>WorldGod studio</h1>"
+        "<p class='muted'>Run a simulation, then change values and run again. Changed values are highlighted. "
+        "Saves are checked before anything is written.</p></header>"
+        "<main>"
+        "<section><h2>Run</h2><div class='row'>"
+        "<label>Seed<input id='seed' type='text' value='demo'></label>"
+        "<label>Cycles<input id='cycles' type='number' min='1' max='500' value='100'></label>"
+        f"<label>Scenario<select id='scenario'>{options}</select></label>"
+        "<button id='run' type='button'>Run simulation</button>"
+        "<button id='both' type='button' class='secondary'>Save and run</button>"
+        "<button id='save' type='button' class='secondary'>Save settings</button>"
+        "</div><div id='status' role='status' aria-live='polite'></div>"
+        f"<h3>Recent runs</h3><ul class='runs'>{runs}</ul></section>"
+        "<section><h2>Live session</h2>"
+        "<p class='muted'>Start a world, then advance it a few cycles at a time. Each advance shows what changed.</p>"
+        "<div class='row'>"
+        "<label>Seed<input id='sSeed' type='text' value='demo'></label>"
+        f"<label>Scenario<select id='sScenario'>{options}</select></label>"
+        "<button id='sStart' type='button' class='secondary'>Start session</button>"
+        "<label>Cycles<input id='sCycles' type='number' min='1' max='500' value='10'></label>"
+        "<button id='sAdvance' type='button'>Advance</button>"
+        "<button id='sReport' type='button' class='secondary'>Open full report</button>"
+        "</div><div id='sStatus' role='status' aria-live='polite'></div>"
+        "<div id='sOut'></div></section>"
+        f"{settings_html}"
+        "</main>"
+        f"<script>{JS}{SESSION_JS}</script></body></html>"
+    )
+
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, format, *args):  # keep the console quiet
+        pass
+
+    def _send(self, status: int, body: bytes, content_type: str) -> None:
+        self.send_response(status)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _json(self, status: int, payload: dict) -> None:
+        self._send(status, json.dumps(payload).encode("utf-8"), "application/json; charset=utf-8")
+
+    def do_GET(self):
+        path = urlparse(self.path).path
+        if path == "/":
+            page = render_page(read_texts(), recent_reports())
+            self._send(200, page.encode("utf-8"), "text/html; charset=utf-8")
+        elif path == "/factions":
+            page = render_factions_page(read_texts())
+            self._send(200, page.encode("utf-8"), "text/html; charset=utf-8")
+        elif path.startswith("/reports/"):
+            name = path[len("/reports/"):]
+            target = REPORTS_DIR / name
+            if re.fullmatch(r"[\w.-]+\.html", name) and target.is_file():
+                self._send(200, target.read_bytes(), "text/html; charset=utf-8")
+            else:
+                self._send(404, b"Not found", "text/plain")
+        else:
+            self._send(404, b"Not found", "text/plain")
+
+    def do_POST(self):
+        length = int(self.headers.get("Content-Length", 0) or 0)
+        try:
+            body = json.loads(self.rfile.read(length) or b"{}")
+        except json.JSONDecodeError:
+            return self._json(400, {"ok": False, "error": "bad request"})
+        path = urlparse(self.path).path
+
+        if path == "/api/settings":
+            texts = read_texts()
+            try:
+                new = apply_changes(texts, body.get("changes", []))
+            except (ValueError, KeyError) as error:
+                return self._json(400, {"ok": False, "error": str(error)})
+            written = []
+            for name in FILES:
+                if new[name] != texts[name]:
+                    (CONTENT_DIR / name).write_text(new[name], encoding="utf-8")
+                    written.append(name)
+            return self._json(200, {"ok": True, "written": written})
+
+        if path == "/api/session/start":
+            from . import session
+            seed = re.sub(r"[^A-Za-z0-9_-]", "", str(body.get("seed", ""))) or "age"
+            scenario = body.get("scenario", "blacksmith")
+            if scenario not in SCENARIOS:
+                return self._json(400, {"ok": False, "error": f"unknown scenario {scenario!r}"})
+            session.start(CONTENT_DIR, seed, scenario)
+            return self._json(200, {"ok": True, "cycle": 0})
+
+        if path == "/api/session/advance":
+            from . import session
+            try:
+                result = session.advance(min(max(int(body.get("cycles", 10)), 1), 500))
+            except ValueError as error:
+                return self._json(400, {"ok": False, "error": str(error)})
+            return self._json(200, {"ok": True, **result})
+
+        if path == "/api/session/report":
+            from . import session
+            world, content = session.current()
+            if world is None:
+                return self._json(400, {"ok": False, "error": "start a session first"})
+            REPORTS_DIR.mkdir(exist_ok=True)
+            stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+            path_out = REPORTS_DIR / f"session-{stamp}-{session._state['seed']}.html"
+            path_out.write_text(render_report(world, content, f"Session {session._state['seed']}"), encoding="utf-8")
+            return self._json(200, {"ok": True, "url": f"/reports/{path_out.name}"})
+
+        if path == "/api/run":
+            seed = re.sub(r"[^A-Za-z0-9_-]", "", str(body.get("seed", ""))) or "age"
+            cycles = min(max(int(body.get("cycles", 100)), 1), 500)
+            scenario = body.get("scenario", "blacksmith")
+            if scenario not in SCENARIOS:
+                return self._json(400, {"ok": False, "error": f"unknown scenario {scenario!r}"})
+            try:
+                report = run_simulation(seed, cycles, scenario)
+            except ValueError as error:
+                return self._json(400, {"ok": False, "error": str(error)})
+            return self._json(200, {"ok": True, "url": f"/reports/{report.name}"})
+
+        self._json(404, {"ok": False, "error": "not found"})
+
+
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(description="Run and tune simulations in the browser.")
+    parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument("--no-open", action="store_true", help="don't open the browser")
+    args = parser.parse_args(argv)
+
+    server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
+    url = f"http://127.0.0.1:{args.port}/"
+    print(f"WorldGod studio running at {url}  (Ctrl+C to stop)")
+    if not args.no_open:
+        threading.Timer(0.6, lambda: webbrowser.open(url)).start()
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        print("\nStopped.")
+    finally:
+        server.server_close()

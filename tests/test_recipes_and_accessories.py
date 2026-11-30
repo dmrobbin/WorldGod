@@ -1,0 +1,105 @@
+from pathlib import Path
+import random
+
+import pytest
+
+from worldgod.content import build_world, load_content
+from worldgod.cycle import run_cycle
+from worldgod.gear import accessory_bonus, effective_stat, worn
+from worldgod.mana import max_mana
+from worldgod.rules import apply_effects, requirements_met
+
+CONTENT_DIR = Path(__file__).resolve().parents[1] / "content"
+
+
+@pytest.fixture
+def content():
+    return load_content(CONTENT_DIR)
+
+
+def fresh(content, seed="recipes-test"):
+    return build_world(content, seed)
+
+
+def every_category(content):
+    return set(content.config["gear"]["categories"])
+
+
+def test_every_gear_category_has_a_recipe(content):
+    made = {a["effects"]["forge"]["category"] for a in content.actions.values()
+            if "forge" in a.get("effects", {})}
+    missing = every_category(content) - made
+    assert not missing, f"no recipe makes {sorted(missing)}"
+
+
+def test_every_recipe_is_taken_by_its_maker(content):
+    for aid, action in content.actions.items():
+        if "forge" not in action.get("effects", {}):
+            continue
+        makers = [name for name, arch in content.archetypes.items() if aid in arch.get("actions", [])]
+        assert makers, f"{aid} has no maker"
+
+
+def test_a_blacksmith_and_an_artificer_make_different_things(content):
+    smith = set(content.archetypes["blacksmith"]["actions"])
+    artificer = set(content.archetypes["artificer"]["actions"])
+    assert "craft_weapon" in smith and "craft_staff" in artificer
+    assert "craft_staff" not in smith and "craft_weapon" not in artificer
+
+
+@pytest.mark.parametrize("category", ["martial_weapon", "light_weapon", "staff", "orb", "shield", "heavy_armour",
+                                      "light_armour", "robe", "helmet", "gauntlets", "belt", "greaves", "boots",
+                                      "cloak", "ring", "bracelet"])
+def test_each_category_can_be_made_and_lands_in_its_slot(content, category):
+    world = fresh(content)
+    action_id = next(aid for aid, a in content.actions.items()
+                     if a.get("effects", {}).get("forge", {}).get("category") == category)
+    action = content.actions[action_id]
+    maker = world.npcs["brannoc"] if action_id in content.archetypes["blacksmith"]["actions"] else world.npcs["ilse"]
+    maker.level = 40  # high enough for any recipe's level
+    for region in world.regions.values():
+        for item in list(action["requires"]["region"]):
+            region.stock[item] = 50.0
+        region.stock["mythril"] = 50.0
+    assert requirements_met(action, maker, world) is None, action_id
+    apply_effects(action, maker, None, world, random.Random(0))
+    made = list(world.gear.values())[-1]
+    assert made.category == category
+    assert made.slot == content.config["gear"]["categories"][category]["slot"]
+
+
+def test_a_ring_adds_to_its_stat_and_leaves_the_base_stat_alone(content):
+    world = fresh(content)
+    ilse = world.npcs["ilse"]
+    base = ilse.stats["INT"]
+    from worldgod.gear import make_item
+    item = make_item(world, ilse.region, "ring", "mythril", "A", owner=ilse.id)
+    assert accessory_bonus(world, ilse, "INT") > 0
+    assert ilse.stats["INT"] == base
+    assert effective_stat(world, ilse, "INT") == pytest.approx(base + accessory_bonus(world, ilse, "INT"))
+
+
+def test_a_bracelet_gives_charisma_a_use(content):
+    world = fresh(content)
+    from worldgod.gear import make_item
+    ilse = world.npcs["ilse"]
+    make_item(world, ilse.region, "bracelet", "mythril", "B", owner=ilse.id)
+    assert accessory_bonus(world, ilse, "CHA") > 0
+    assert accessory_bonus(world, ilse, "STR") == 0
+
+
+def test_an_accessory_raises_the_mana_pool(content):
+    world = fresh(content)
+    ilse = world.npcs["ilse"]
+    ilse.cls = "conjurer"  # a caster, whose mana comes from INT
+    before = max_mana(content, ilse, world)
+    from worldgod.gear import make_item
+    make_item(world, ilse.region, "ring", "mythril", "A", owner=ilse.id)
+    assert max_mana(content, ilse, world) > before
+
+
+def test_a_full_run_with_every_recipe_stays_consistent(content):
+    world = build_world(content, "recipes-age")
+    for _ in range(100):
+        run_cycle(world, content, [])
+    assert not [e for e in world.events if e.kind == "invariant"]

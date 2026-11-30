@@ -6,10 +6,13 @@ time:
 
 balance:
   decay: 0.1            # how fast Order/Chaos drift back toward equilibrium each cycle
-  equilibrium: 50
-  threshold: 70         # past this, counter-pressure spawns
-  counter_strength: 3   # how much counter-pressure each cycle adds
-  faction_decay: 0.05   # how fast faction power drifts back to its base (stops snowballing)
+  equilibrium: 0
+  threshold: 40         # order score above this: rebellion pushes it back toward chaos
+  chaos_threshold: -40  # order score below this: a crackdown pushes it back toward order
+  counter_strength: 6   # counter-pressure each cycle, before the overshoot below
+  counter_gain: 0.5     # extra counter-pressure per point the realm has been pushed past its threshold
+  faction_decay: 0.05   # how fast people's power drifts back to their base (stops snowballing)
+  power_cap: 4.0        # nobody's power can exceed this many times their starting power
 
 npc:
   act_threshold: 0.2    # an NPC only acts if its best option scores above this
@@ -18,16 +21,468 @@ npc:
 echo:
   lifespan_cycles: 5    # how long a generated thief-monster stays in the world
 
+report:
+  chapter_cycles: 10      # cycles per chapter of the chronicle
+
 factions:
+  roles:                  # which factions the engine treats as the realm and as the monsters (any faction ids in world.yaml)
+    realm: crown          # the human kingdom: its guards are counted in reports and its men are paid in the payroll rules
+    monsters: brood       # the faction fed by the monster economy: its bio-mass, starvation and hatching
   directive_bonus: 0.8    # score bonus for a member's action that matches its leader's order
   threat_ratio: 1.5       # a faction this many times weaker than the strongest rival seeks allies
   alliance_gain: 30       # relation gained when an alliance forms
   alliance_threshold: 20  # relation at or above this counts as allied
   accept_threshold: -10   # a proposal is accepted if the partner's relation is at least this
   hostile_threshold: -20  # a faction raids neighbours at or below this relation
+  dire_ratio: 3.0         # a reluctant faction (such as bandits) only seeks allies against a rival this many times stronger
+
+goddesses:
+  knee: 60              # above this much power a goddess's daily gain shrinks (knee / power)
+  decay: 0.03           # share of her power that fades each day; power she never spends levels off
+  proxy_slots: 1        # minor blessings she keeps on weak champions while the realm is fine
+  proxy_reserve: 45     # she only keeps a proxy while she holds at least this much power
+  ordeal_cost: 10       # power to put an uncooperative champion through a trial
+  ordeal_damage: 4      # power a champion loses each cycle of their trial
+  ordeal_duration: 3    # cycles a trial lasts
+  ordeal_threshold: -0.2  # cooperation at or below this makes a champion a candidate for a trial
+  convert_step: 10      # a champion who survives a trial moves this far toward her side (out of 100)
+  cooperation_window: 5 # how many recent choices are weighed when judging a champion
+  bond_per_temple: 0.25 # extra blessing strength per temple she has in a faction's territory
+  max_active: 2         # blessings she can hold at once; each lasts until its champion dies
+  death_refund: 0.5     # share of a blessing's cost she recovers when its champion dies
+  favour_upkeep: 1      # passive power per cycle to keep favouring one faction
+  favour_bonus: 0.3     # score bonus for every action by members of the favoured faction
+  tiers:                # blessings: the cost she pays and the power the champion gains
+    minor: {cost: 15, boost: 6}
+    herald: {cost: 30, boost: 15}
+    avatar: {cost: 60, boost: 30}
+  base_gain: 1          # power gained per in-game day, even without temples
+  temple_yield: 1.5     # extra power per day for each of her temples, scaled by the temple's condition
+  temple_damage: 40     # condition a desecration costs a temple; a temple at 0 is destroyed
+  champion_actions: [desecrate_temple]  # what a blessed champion may do besides their usual work
+  dire_below: 45        # she acts only when her side's share of the realm falls below this
+  champion_bonus: 0.5   # extra directive bonus a champion gets for acting on her alignment
+
+discord:
+  base_gain: 1            # power gained per in-game day, besides temples and instability
+  instability_gain: 6     # extra power per day at the most extreme realm (score 0 or 100)
+  extreme: 80             # she pushes until her side reaches this (-80 chaos, +80 order), then relents
+  relent_at: 15           # she switches sides once the balance swings back to this on the other side
+
+character:
+  stat_ceiling: 999       # no stat grows past this
+  max_level: 100
+  xp_base: 60             # experience for the first level-up
+  xp_growth: 1.07         # each level costs this much more than the last, up to the knee
+  xp_knee: 30             # past this level, cost rises with the square of the level: harder, not impossible
+  xp_per_action: 1        # experience for one completed action, before threat, job, and faith
+  power_scale: 0.5        # power for a level-1 person with average stats; power grows with level and stats
+  outside_job: 0.1        # share of experience for routine work outside one's class
+  dangerous_outside_job: 0.5  # share for dangerous work outside one's class, when survived
+  faith_bonus: 0.2        # extra experience for acts a person's goddess favours
+  faith_penalty: 0.2      # experience lost for acts a person's goddess opposes
+  blessing_bonus: 0.5     # extra on top of the faith bonus while blessed
+  blessing_penalty: 0.5   # extra on top of the faith penalty while blessed
+  grade_rate:             # stat growth per level for each class grade
+    F: 0.05
+    E: 0.10
+    D: 0.15
+    C: 0.25
+    B: 0.35
+    A: 0.50
+
+map:
+  width: 20                 # zones across the map
+  height: 14                # zones down the map
+  yield_scale: 1.0          # multiplies everything a zone yields
+  food_per_person: 1.0      # food a person eats each cycle
+  spoilage: 0.1             # share of stored food that spoils each cycle; surplus levels off
+  yield_cap: 1.0           # the most a region's land can be raised by its workers' yield passives (1.0 is double)
+  famine_damage: 0.5        # power a person loses each cycle a region is short of food
+  famine_threshold: 0.15    # famine only takes hold of a region when this share of its people are starving
+  start_stock_cycles: 10    # starting stock, in cycles of each zone's yield
+  terrain_weights:          # how often each terrain appears in a new map
+    plains: 0.30
+    forest: 0.20
+    hills: 0.15
+    mountains: 0.10
+    marsh: 0.10
+    river: 0.15
+
+terrain:                    # what one zone of each terrain yields each cycle
+  plains: {grain: 3, livestock: 1, wool: 1}
+  forest: {lumber: 3, game: 1, herbs: 1}
+  hills: {stone: 2, gold: 0.5, herbs: 1}
+  mountains: {iron: 1.5, coal: 1, stone: 2, gems: 0.2, mythril: 0.02}
+  marsh: {peat: 1, herbs: 2, clay: 1, fungus: 2}   # fungus is the brood's food
+  river: {fish: 3, grain: 1, salt: 0.5, clay: 1}
+
+wild:                      # monsters outside settlements: how many roam, and what killing them is worth
+  spawn_chance: 0.25       # chance each cycle that a region with room gets a wild creature
+  cap_per_region: 4        # most wild creatures one region holds at once
+  kill_chance: 0.5         # chance a hunter who outmatches a wild creature brings it down in a cycle
+  meat: 2                  # meat a fallen wild creature leaves for the stores (food for the brood)
+  xp: 6                    # experience the killer earns for a wild kill
+monsters:                  # monsters evolve along a line (content/monsters.yaml)
+  biomass_per_food: 1.0    # bio-mass a monster gains for each unit of food the brood eats
+  default_line: marrow_brood  # the line new hatchlings join; they start as larvae and grow up through its stages
+
+brood:
+  hatch_food: 2           # food (or meat) a new brood creature costs to hatch
+  upkeep: 1               # food (or meat) each brood creature eats each cycle
+  starve: 1               # power a brood creature loses each cycle it goes unfed
+  hatchling_level: 3      # new hatchlings start here: too weak at level 1 to survive
+  meat_per_death: 1       # meat a human death leaves for the brood to eat
+  queen_rate: 0.1         # chance each cycle that the brood queen lays a clutch, which costs no food to hatch
+  expand_rate: 0.3        # chance each cycle that a crowded brood creature crosses into the land beside its own
+  hatch_rank: 2           # the stage position (0 = the first stage) a creature must reach in its own line to hatch; 2 is the third stage
+  parts_per_death: 1      # brood parts a fallen brood creature leaves for the smiths
+  essence_chance: 0.33    # chance a fallen brood creature leaves brood essence, graded by its own rating (F to A)
+  queen_parts: 6          # brood parts the fallen queen leaves
+
+lay_low:
+  chaos_kept: 0.5         # share of the chaos a faction generates in a cycle it lays low
+  wealth_kept: 0.5        # share of the wealth a faction earns in a cycle it lays low
+
+gear:                       # equipment: each item has a slot, a category (its kind of gear), and a material and grade
+  slots: [head, torso, arms, waist, legs, boots, cape, left_hand, right_hand, accessory_1, accessory_2, amulet, earring, neck]
+  categories:               # which slot each category goes in, the kind it counts as, and how it scales the material
+    martial_weapon: {slot: right_hand, kind: weapon, scale: 1.0}
+    light_weapon:   {slot: right_hand, kind: weapon, scale: 0.8, effect: {crit_chance: 0.10}}  # versatile: +10% crit chance
+    staff:          {slot: right_hand, kind: focus, scale: 1.0}
+    orb:            {slot: left_hand, kind: focus, scale: 0.8}
+    shield:         {slot: left_hand, kind: armor, scale: 0.8}
+    heavy_armour:   {slot: torso, kind: armor, scale: 1.0}
+    light_armour:   {slot: torso, kind: armor, scale: 0.7}
+    robe:           {slot: torso, kind: armor, scale: 0.5}
+    helmet:         {slot: head, kind: armor, scale: 0.4}
+    gauntlets:      {slot: arms, kind: armor, scale: 0.3}
+    belt:           {slot: waist, kind: armor, scale: 0.2}
+    greaves:        {slot: legs, kind: armor, scale: 0.3}
+    boots:          {slot: boots, kind: armor, scale: 0.3}
+    cloak:          {slot: cape, kind: armor, scale: 0.2}
+    ring:           {slot: accessory_1, kind: trinket, scale: 1.0, bonus_stat: INT, bonus_scale: 0.25}
+    bracelet:       {slot: accessory_2, kind: trinket, scale: 1.0, bonus_stat: CHA, bonus_scale: 0.25}
+    # new accessory slots. A category may also give a fight effect (the effect is a share, added while it is worn).
+    amulet:         {slot: amulet, kind: trinket, scale: 1.0, bonus_stat: WIS, bonus_scale: 0.25, effect: {crit_chance: 0.03}}
+    earring:        {slot: earring, kind: trinket, scale: 1.0, bonus_stat: DEX, bonus_scale: 0.25, effect: {dodge: 0.03}}
+    pendant:        {slot: neck, kind: trinket, scale: 1.0, bonus_stat: WIS, bonus_scale: 0.25, effect: {crit_damage: 0.05}}
+  materials:                # base value of a finished item of each kind, before its category and grade
+    iron: {weapon: 4, armor: 3, trinket: 1}
+    mythril: {weapon: 9, armor: 8, focus: 9, trinket: 6}   # rare: mined only from mountains, and only worked by skilled smiths
+    brood_parts: {weapon: 6, armor: 7}         # chitin and bone from the brood: below mythril, above iron
+    gems: {focus: 5, trinket: 4}               # cut crystal, for staves, orbs and rings
+    wool: {armor: 2}                           # cloth, for robes
+  ground_cap:               # a maker stops once this many of a kind lie unclaimed in the region
+    weapon: 6
+    armor: 4
+    focus: 4
+    trinket: 4
+  weapon_stats:            # the stats that scale each weapon's basic blow: the higher of them is used
+    martial_weapon: [STR]
+    light_weapon: [STR, DEX]   # versatile
+    staff: [INT]
+    orb: [INT]
+  weapon_damage:           # the damage type of each weapon's basic blow
+    martial_weapon: slashing
+    light_weapon: piercing
+    staff: arcane
+    orb: arcane
+  unskilled_weapon: 0.7     # a weapon outside a class's proficiencies counts for this share of its value
+  unskilled_armour: 0.5     # armour outside a class's proficiencies counts for this share of its value
+  quality_modifier:         # how workmanship scales the base: A makes it stronger, F leaves it poor
+    A: 0.5
+    B: 0.3
+    C: 0.15
+    D: 0.0
+    E: -0.15
+    F: -0.3
+  quality_level:            # the smith level a grade needs before a smith can make it
+    F: 1
+    E: 4
+    D: 8
+    C: 14
+    B: 20
+    A: 28
+  quality_spread: [0.6, 0.25, 0.15]  # chance a made item lands at the smith's cap, one grade below, or two below
+  enchantment:              # permanent brood enchantments: one per piece, bought by commission, named on the item
+    success:                # chance an enchantment takes, by its rarity
+      common: 0.85
+      uncommon: 0.6
+      rare: 0.35
+    cost:                   # coin an attempt costs, by rarity (lost on failure too)
+      common: 400
+      uncommon: 1200
+      rare: 3000
+    essence_price:          # coin a market charges for a unit of brood essence, by its grade
+      F: 50
+      E: 100
+      D: 200
+      C: 400
+      B: 800
+      A: 1600
+    tier_strength:          # how much stronger the buff is for each grade of brood essence it was made from
+      F: 1.0
+      E: 1.25
+      D: 1.5
+      C: 1.75
+      B: 2.0
+      A: 2.5
+    options:                # the buffs an essence can impart; each names the kinds of gear it may go on
+      venomous: {label: Venomous, kinds: [weapon], rarity: rare, effect: {poison_on_hit: 0.1}}
+      hardened: {label: Hardened, kinds: [weapon], rarity: common, effect: {attack: 0.1}}
+      venom_coated: {label: Venom Coated, kinds: [armor, other], rarity: uncommon, effect: {poison_resist: 0.2}}
+      poisonous: {label: Poisonous, kinds: [armor], rarity: rare, effect: {poison_retaliation: 0.1}}
+      chitinous: {label: Chitinous, kinds: [armor], rarity: common, effect: {armour: 0.1}}
+  enhancement:              # gold-funded upgrades: +1 to +9 on a piece of gear
+    max: 9                  # the highest enhancement a piece can reach
+    step: 0.15              # each enhancement multiplies the item's value by (1 + step), compounding: +3 is about 1.5x, +9 about 3.5x
+    chance: [0.95, 0.85, 0.6, 0.4, 0.3, 0.2, 0.12, 0.07, 0.03]  # chance an attempt succeeds, for the attempt from +0, +1, ... +8
+    cost: [100, 200, 400, 800, 1600, 3200, 6400, 12800, 25600]  # coin each attempt costs, from +0 up; lost on failure too
+
+mana:                       # the resource skills are paid from
+  base: 4                   # every person's pool starts here...
+  per_point: 0.4            # ...plus this for each point of their class's mana stat
+  regen: 2                  # mana recovered each cycle, up to the pool (minus anything reserved)
+
+charisma:                  # persuasion, trade, rally and diplomacy scale with charisma above this average
+  base: 10
+  recruit_chance: 0.5       # chance a recruit is willing at average charisma
+  recruit_per_point: 0.01   # extra chance per point of charisma above average
+  trade_per_point: 0.01     # better prices (gains up, costs down) per point of charisma above average
+  persuade_per_point: 0.02  # extra chance to persuade per point of charisma above average
+  rally_threshold: 15       # a leader only lifts their side above this charisma
+  rally_per_point: 0.01     # strength a leader's side gains per point of charisma above the threshold
+  diplomacy_per_point: 2.0  # relation points an alliance proposal's bar is lowered by, per point of charisma above average
+
+economy:                   # coin: what it costs to live, what employees are paid, and how governors remit
+  treasury_start: 400       # each faction's starting coin: enough to keep the realm running for a long while
+  purse_start: 30           # each settlement's starting purse
+  starting_coin: 10         # every human starts with at least this much, enough to live on for a while
+  food_price: 0.4           # coin per unit of food bought on the market
+  rent: 0.2                 # coin each person pays for their home each cycle
+  tax_rate: 0.05            # share of what each person holds that they pay the settlement each cycle
+  governor_salary: 2        # coin a governor is paid each cycle from their settlement's purse
+  remit_share: 0.5          # share of a settlement's purse above the reserve that the governor sends to the king
+  remit_reserve: 20         # coin a governor keeps in the purse for improvements
+  defect_after: 3           # cycles an employee can go unpaid before they defect
+  treasury_reserve: 300     # a realm keeps this much in its treasury before it spends on its people
+  public_spending: 0.1      # share of a treasury above the reserve paid out each cycle, to the people of the realm
+  wages:                    # coin each employee is paid per cycle, by class (enough to buy their food)
+    sentinel: 2.0
+    brawler: 2.0
+    pikeman: 0.6
+  subsidy:                  # a realm pays its specialists the coin their customers cannot (a social service)
+    work: false             # pay the shortfall when a specialist's services are not paid for by their customers
+    food: true              # top up a specialist's food money when they cannot afford to eat
+    classes: [villager, blacksmith, tailor, innkeeper, farmer, hunter, healer]  # villagers too: a realm feeds its commoners short of coin
+    need_below: 1.0         # only specialists with less than this in their purse are helped
+    treasury_floor: 100     # the realm's treasury must hold more than this before it subsidises anyone
+    budget_share: 0.05      # share of the treasury above the floor that may be spent on subsidies each cycle
+
+progression:               # class changes
+  default_cost: 20          # training cost, in coin, for a class that does not set its own
+  reset_level: 5            # changing class brings a person back to this level
+  retained_stats: [1.0, 0.8, 0.5]  # share of their stats kept on a change of class: the first change 100%, the second 80%, every later one 50%
+
+market:                    # trade: prices, taxes and tolls
+  tax: 0.1                  # share of every sale and purchase that goes to the region's owner
+  toll: 1.0                 # coin a caravan pays to enter another region
+  elasticity: 0.5           # how strongly price responds to scarcity
+  reference_stock: 50       # the stock at which a good sells at its base price
+  min_factor: 0.4           # prices never fall below this share of base
+  max_factor: 3.0           # prices never rise above this multiple of base
+  base_prices: {grain: 1, fish: 1, livestock: 1.5, game: 1.2, lumber: 0.8, stone: 0.5, iron: 2, coal: 1.5,
+    wool: 1, herbs: 1, gems: 5, mythril: 15, brood_parts: 6, peat: 0.5, clay: 0.5, salt: 1, gold: 4}
+
+skills:
+  shield_wall_bonus: 0.05   # a defender gains this much extra defence for each other defender with shield wall
+
+settlements:              # towns and villages: people housed, and what the settlement adds to its region's defence
+  city: {capacity: 15, defence: 10}
+  town: {capacity: 12, defence: 7}
+  village: {capacity: 8, defence: 4}
+
+battle:                   # fights for a region, one duel at a time
+  weapon_scale: 0.1       # each point of a weapon's value raises its wielder's strength by this share
+  armour_scale: 0.1       # each point of armour's value cuts the harm a lost duel does by this share
+  duel_damage: 0.5        # share of a fighter's power a lost duel costs, before armour
+  fortify_scale: 60       # the land's defence (fortification, terrain, settlements) multiplies defenders' strength by 1 + defence / this
+  rank_bonus:             # an adventurer's rank adds this share to their strength in every battle they fight in
+    F: 0.0
+    E: 0.05
+    D: 0.1
+    C: 0.15
+    B: 0.2
+    A: 0.3
+  attack_margin: 1.0      # an attack is only made when the attackers' strength is at least this share of the defence
+  rounds: 12              # safety cap on rounds of duels; a fighter who loses is wounded and sits out the rest
+
+defence:                  # what a region's land gives it when it is attacked
+  terrain: {plains: 0, forest: 1, hills: 2, mountains: 3, marsh: 0, river: 1}
+  terrain_scale: 8        # defence per average terrain point across a region's zones
+  garrison_weight: 1.0    # defence per point of power in the garrison the region's owner keeps there
+
+population:
+  birth_rate: 0.08          # share of the people in a region who could be born each cycle, before crowding
+  focus_recruit_ratio: 0.6  # below this share of its land's capacity, a faction focuses on recruiting
+  commoner_level: 5         # the level commoners start at
+  birth_level: 3            # newborns start here: a level-1 newborn would be too weak to survive
+
+raids:
+  chance: 0.0             # off: no bandit faction in the two-faction world; the raiders below are Brood now
+  count: 2                # raiders per raid
+  lifespan: 3             # cycles before the raiders scatter
+  level: 6                # the raiders' starting level
+  target_faction: crown   # who the raids are aimed at
+  archetype: bandit       # the archetype the raiders are made from
+  
+succession:
+  death_power: 0.5   # a person whose power falls to this or below dies
 
 relations:
   raid_won: -12         # change when a faction takes a region from another faction
   raid_lost: -6         # change when a faction's raid is driven back
   theft: -4             # change when an NPC robs an NPC of another faction
   decay: 0.05           # how fast every relation drifts back toward neutral each cycle
+
+dungeons:                  # generated labyrinths of monsters and treasure, each built around a boss
+  reference_spend: 30      # a god spending this much makes a dungeon of standard strength (1.0)
+  strength_exponent: 0.7   # strength = (spend / reference_spend) ^ this: more power, stronger, with diminishing returns
+  reward_exponent: 1.0     # treasure = reference_treasure * (spend / reference_spend) ^ this
+  reference_treasure: 25   # coin a standard dungeon can pay out (backed by its power: see power_per_coin)
+  power_per_coin: 1.0      # power a dungeon burns to pay out one coin of loot; treasure never exceeds the power it holds
+  death_chance: 0.3333     # a downed party member dies with this chance when the run ends, if they have never reclassed
+  death_reclass_offset: 4  # after reclassing, the chance is 1 / (this + reclasses): 1/5 after one, 1/6 after two
+  max_party: 6             # most people in one party
+  base_rooms: 3            # rooms in a standard dungeon, before the boss room
+  rooms_per_strength: 2    # extra rooms for each point of strength above 1.0
+  max_rooms: 12            # the largest dungeon, including the boss room
+  room_weights:            # what the rooms before the boss hold, by chance
+    encounter: 0.6
+    treasure: 0.15
+    trap: 0.15
+    camp: 0.1
+  trap_damage: 3           # damage a trap room deals to each member of the party, before any armour
+  ramp: 0.5                # rooms near the boss are this much tougher than the entrance
+  boss_scale: 1.2          # the boss is this much tougher than a standard room of its dungeon
+  expires_after: 10        # cycles before an uncleared dungeon collapses and returns its power to the god
+  safe_room_before_boss: true  # the middle room before the boss is always a safe room where a camp kit works
+  build_interval: 5        # the dungeon god considers making a dungeon every this many cycles
+  max_open: 3              # most open dungeons the god keeps at once
+  max_reach: 3             # a dungeon lies within this many zones of a settlement: close enough to be reached
+  max_share: 0.5           # most of the god's power one dungeon may take
+  min_spend: 5             # the smallest dungeon worth making (a rank F dungeon needs about 6)
+  rumour_spread: 1         # regions a rumour of a dungeon reaches each cycle
+
+combat:                    # fights between people and monsters, one turn at a time (see combat.py)
+  base_hp: 10              # hit points of any fighter before constitution and level
+  recover_share: 0.1       # share of max hit points a wounded person regains each cycle (outside a fight)
+  camp_item: camp_kit
+  camp_rest: 0.5           # share of max hit points a fighter recovers in a safe room, with a camp kit in the party
+  hp_per_con: 1.5          # extra hit points per point of effective constitution
+  hp_per_level: 2          # extra hit points per level
+  base_attack: 2           # attack before strength and weapon
+  attack_per_str: 0.5      # attack per point of effective strength
+  weapon_scale: 1.0        # attack per point of weapon value, times the fighter's proficiency with it
+  armour_scale: 0.5        # armour per point of armour value, times the fighter's proficiency with it
+  defence_base: 10         # a defence skill adds this many points of armour per 100% of its share, even with no armour worn
+  ward_base: 0             # the ward every fighter has against magic types, before wisdom
+  ward_per_wis: 0.5        # extra ward per point of effective wisdom
+  blind_penalty: 0.25      # a blinded attacker's chance to hit is reduced by this
+  haste_share: 0.3         # haste raises speed by this share
+  slow_share: 0.3          # slow lowers speed by this share
+  vulnerable_share: 0.25   # vulnerable adds this share to damage taken
+  mark_share: 0.5          # the next blow against a marked fighter does this much more
+  heal_below: 0.6          # the CPU mends an ally below this share of their hit points
+  brace_below: 0.35        # a party fighter below this share may brace instead of attacking
+  speed_stats:             # speed decides who acts first in a turn: a blend of these stats (a class may use others later)
+    DEX: 0.7
+    WIS: 0.3
+  crit_base_chance: 0.05   # chance any landed blow is critical, before passives add to it
+  crit_base_damage: 1.0    # extra damage share on a critical blow (1.0 doubles the damage)
+  hit_base: 0.75           # chance to hit, before speed is compared
+  hit_per_speed: 0.02      # chance to hit rises (and falls) this much per point of speed above (below) the target's
+  hit_min: 0.4
+  hit_max: 0.95
+  variance: 0.2            # each blow varies by up to this share of its attack
+  defend_share: 0.5        # damage taken while defending is this share of the blow
+  defend_below: 0.35       # a fighter below this share of their hit points may brace instead of attacking
+  flee_base: 0.4           # chance a party that is losing badly gets away, each turn
+  max_rounds: 30           # a fight that goes on this long is a draw
+  potion_item: healing_potion
+  potion_heal: 15          # hit points a healing potion restores
+  potion_below: 0.5        # a fighter drinks a potion on an ally who is below this share of their hit points
+
+guild:                     # the adventurers' guild of each city: enlists, rests and buys the loot adventurers carry
+  start_purse: 60          # coin a guild starts with
+  funding: 1.0             # coin the realm's treasury gives each guild each cycle (a social service, like subsidies)
+  treasury_floor: 100      # the realm funds its guilds only from a treasury above this
+  enlist_min_level: 3      # only villagers at least this level are asked to enlist
+  enlist_per_cycle: 1      # most new adventurers a guild enlists in a cycle
+  signing_purse: 20        # coin the guild gives each recruit, to start on the road
+  training_fee: 5          # coin an adventurer pays the guild to train into a combat class
+  inn_cost: 1.0            # coin an adventurer pays the guild for a full rest
+  sell_share: 1.0          # share of the market price the guild pays for loot
+  min_party: 2             # fewest adventurers that go into a dungeon together
+  rested_share: 0.6        # an adventurer goes out again only once their hit points are above this share
+  xp_per_room: 2           # experience each adventurer gains for each room a party clears
+  xp_per_boss: 6           # experience for the boss (now unused: monsters give experience, see dungeons.yaml)
+  training: [brawler, swordsman, halberdier, spellblade, herald]  # classes the guild trains into, in order of preference
+
+ranks:                     # dungeon and adventurer ranks, from F (rookie) to A (the strongest)
+  letters: [F, E, D, C, B, A]
+  # a dungeon is ranked by the lowest strength band its strength reaches. The bands are centred on the strength at
+  # which a party of the matching level clears about half the time (see the ladder in docs/PROJECT_REFERENCE.md):
+  # rank F: level 1-3 rookies; E: level 5 with bare hands; D: level 12 with iron; C: level 22 with iron;
+  # B: level 35 with mythril; A: a well-built level 50 party with mythril and A-grade armour.
+  strength_floor:
+    F: 0.0
+    E: 1.0
+    D: 2.1
+    C: 3.25
+    B: 4.75
+    A: 6.6
+  clears_to_promote: 3     # an adventurer clears dungeons of their own rank this many times to move up one rank
+
+lair:                      # the brood queen's lair: one permanent dungeon, built when the world is made
+  theme: brood_lair
+  region: marrow           # where it lies
+  strength: 12.0           # far beyond rank A: only the very strongest parties could ever dare it
+
+adventurers:              # adventurers who enter the realm to fill the gaps, and the ones who start in it
+  ratio: 0.2              # about one adventurer for every five villagers; no new ones come while there is a surplus
+  new_per_cycle: 1        # most adventurers who may enter the realm in one cycle
+  start_level: [3, 5]     # the levels of those who start in the realm, chosen between these two
+  loyal_share: 0.4        # share who are loyal to a major faction (the rest are independent)
+  loyal_factions: [crown]   # the major factions an adventurer may be loyal to (only the Crown remains)
+  classes:                # the basic martial, arcane and faith classes new adventurers start in, and how often
+    pikeman: 3
+    swordsman: 3
+    conjurer: 2
+    priest: 1
+  noble_chance: 0.1       # share of new adventurers who are nobles, with a purse from the realm
+  noble_class: young_noble
+  noble_purse: 40   # coin the realm's treasury gives a noble adventurer, so the noble is not poor
+  gear:                   # the basic equipment every new adventurer carries
+    - [martial_weapon, iron, E]
+    - [light_armour, wool, E]
+
+castle:                   # dungeons of this rank or higher end in a castle: sealed rooms before the boss
+  min_rank: C
+  guard_rooms: 2          # guarded rooms in the castle, before the vault
+  guard_loot: 2           # the guards carry this many times the loot of a normal monster
+  vault_share: 0.4        # share of the dungeon's treasure that lies in the vault, the most valuable loot
+
+legacy:                   # what a person's reclasses into a class family are worth, in combat
+  per_level: 0.10         # each legacy level (one reclass into a family) adds this share to attack and strength
+
+retirees:                 # one retired adventurer per class family, level 50, protected, housed by the guild
+  level: 50
+  classes:                # the class each retiree is, and so the family they train
+    martial: bastion
+    arcane: archmage
+    social: bard
+    labor: villager
+    faith: saint
+

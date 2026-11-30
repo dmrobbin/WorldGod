@@ -16,12 +16,47 @@ class Faction:
     """
     id: str
     name: str
-    desired_gap: float   # where the faction wants Order minus Chaos to sit
-    tolerance: float     # how far from that it will tolerate before acting
+    desired_score: float  # where the faction wants the order/chaos score (-100 full chaos, +100 full order)
+    tolerance: float      # how far from that it tolerates before its leader acts
     can_ally: bool
     leader_id: str
     order_name: str = ""
     order_tags: list[str] = field(default_factory=list)
+    isolated: bool = False  # True while the faction has no one willing to ally with it
+    actions: list[str] = field(default_factory=list)  # actions only this faction's members can take
+    dormant_cycles: int = 0  # its own actions are held back until this cycle (it lies low at the start of the world)
+    extinct: bool = False  # no one is left to lead it; its regions have passed to its neighbours
+    order_secondary: list[str] = field(default_factory=list)  # tags that get half the directive bonus
+    human: bool = True          # humans ally only with humans; monsters never ally
+    reluctant: bool = False     # only seeks allies when facing a dire threat
+    treasury: float = 0.0          # the faction's coin: it pays wages, and receives taxes, rent and food sales
+
+
+@dataclass
+class Zone:
+    """One square of the map. Its terrain decides what it yields each cycle."""
+    id: str
+    x: int
+    y: int
+    terrain: str
+    yields: dict[str, float]
+    region: str           # the region that holds this zone
+    settlement: str = ""  # "city" or "village" if a settlement stands here, otherwise ""
+    dungeon: str = ""     # the dungeon lying here, if any
+
+
+@dataclass
+class Settlement:
+    """A town or village: people live here, and it gives its region something to defend."""
+    id: str
+    name: str
+    region: str
+    kind: str        # "city" | "village"
+    zone: str        # the zone it stands on
+    capacity: int    # people it houses, on top of the countryside
+    defence: float   # what it adds to its region's defence when attacked
+    purse: float = 0.0          # coin the settlement collects: rent and tax, to be spent on improvements
+    governor: str = ""          # the noble who governs it, answerable to the faction's leader
 
 
 @dataclass
@@ -32,6 +67,10 @@ class Region:
     stability: float
     defense: float
     neighbors: list[str]
+    capacity: int = 0  # how many people the land can hold
+    zones: list[str] = field(default_factory=list)
+    centre: tuple = (0, 0)
+    stock: dict[str, float] = field(default_factory=dict)  # food, materials, goods, equipment
 
 
 @dataclass
@@ -44,6 +83,11 @@ class OrderRecord:
     text: str
 
 
+def public_name(person) -> str:
+    """How a person is named in news: hidden people are only "a hidden presence"."""
+    return "A hidden presence" if getattr(person, "hidden", False) else person.name
+
+
 @dataclass
 class NPC:
     id: str
@@ -53,12 +97,41 @@ class NPC:
     archetype: str
     protected: bool  # protected NPCs can't be harmed by players, only by the system
     role: str = "member"  # "leader" | "member"
+    heir: str = ""  # who takes over if this person leads and dies
+    hidden: bool = False  # hidden people appear in public news as "a hidden presence"
+    cls: str = "villager"          # class: decides how they grow when they level
+    temporary: bool = False        # raiders and other passers-through leave at expires_cycle
+    expires_cycle: int = -1
+    level: int = 1
+    xp: float = 0.0
+    stats: dict[str, float] = field(default_factory=dict)  # STR, DEX, CON, INT, WIS, CHA
+    faith: str = ""                # the goddess they follow: "order", "chaos", "discord", or "" for none
     power: float = 1.0
-    base_power: float = 1.0  # power drifts back toward this, so people can't snowball forever
+    base_power: float = 1.0  # derived from level and stats; power drifts back toward this
+    order_affinity: float = 50.0  # 0 = all chaos, 100 = all order; goddesses bless at 50% or more of their side
     wealth: float = 0.0
+    base_wealth: float = 0.0  # wealth drifts back toward this, so coin has to be spent or it fades
     knowledge: float = 0.0
     tags: list[str] = field(default_factory=list)
     inventory: dict[str, float] = field(default_factory=dict)
+    mp: float = 0.0                                          # current mana
+    skills: list[str] = field(default_factory=list)          # skills learned
+    active_skills: list[str] = field(default_factory=list)   # passives switched on, reserving their mana
+    class_log: list = field(default_factory=list)            # (class, first level in it), oldest first
+    kills: dict[str, int] = field(default_factory=dict)      # kills by weapon category, for class prerequisites
+    unpaid_cycles: int = 0                                   # wages missed in a row (an employee who misses too many defects)
+    hp: float = -1.0                                         # hit points carried between fights; -1 means unhurt (full)
+    rank: str = "F"                                           # adventurer rank, F (rookie) to A
+    clears: int = 0                                          # dungeons cleared at their current rank, toward the next
+    legacy: dict = field(default_factory=dict)               # reclasses into each class family: family -> count
+    reclasses: int = 0                                       # how many times this person has changed class
+    monster_line: str = ""                                   # the monster line it belongs to, if any
+    stage: str = ""                                          # its stage on that line
+    biomass: float = 0.0                                     # stored bio-mass, spent to evolve
+    stage_cycle: int = 0                                     # the cycle it reached its current stage
+    mutations: dict = field(default_factory=dict)  # slot -> mutation id: body parts a monster grew, permanent
+    mutation_order: list = field(default_factory=list)  # the mutation ids in the order they were grown (names follow it)
+    zone: str = ""              # the zone a wild monster roams (empty for everyone else)
 
 
 @dataclass
@@ -70,6 +143,18 @@ class Player:
     wealth: float = 0.0
     knowledge: float = 0.0
     inventory: dict[str, float] = field(default_factory=dict)
+    cls: str = "swordsman"  # the default class (roster.DEFAULT_CLASS)
+    level: int = 1
+    xp: float = 0.0
+    stats: dict[str, float] = field(default_factory=dict)
+    faith: str = ""
+    base_power: float = 1.0
+    mp: float = 0.0
+    skills: list[str] = field(default_factory=list)
+    active_skills: list[str] = field(default_factory=list)
+    hp: float = -1.0  # hit points carried between fights; -1 means unhurt (full)
+    rank: str = "F"
+    clears: int = 0
 
 
 @dataclass
@@ -110,9 +195,25 @@ class Theft:
 
 
 @dataclass
+class LedgerEntry:
+    """One recorded change to the order/chaos score or a faction's power, and what caused it."""
+    cycle: int
+    metric: str    # "score" | "power"
+    subject: str   # faction id for power; "" for the realm
+    source: str    # human-readable cause, e.g. "The Crown: patrol"
+    delta: float
+
+
+@dataclass
 class Pressure:
-    order: float = 50.0
-    chaos: float = 50.0
+    """The realm's order/chaos balance as one score: -100 is full chaos, +100 is full order."""
+    score: float = 0.0
+
+    def shift(self, delta: float) -> float:
+        """Move the score by delta (positive is toward order). Returns how far it actually moved."""
+        before = self.score
+        self.score = clamp(self.score + delta, -100, 100)
+        return self.score - before
 
 
 @dataclass
@@ -135,6 +236,7 @@ class Candidate:
     risk_penalty: float = 0.0
     noise: float = 0.0
     directive: float = 0.0  # bonus for matching the faction's current collective order
+    blessing: float = 0.0   # the part of the directive that comes from a goddess's blessing
     score: float = 0.0
 
 
@@ -145,6 +247,9 @@ class Decision:
     threshold: float
     candidates: list[Candidate]
     chosen: Candidate | None  # None means the NPC did nothing this cycle
+    blessing_changed: bool = False  # would they have chosen differently without a goddess's blessing?
+    blessed_by: str = ""  # the goddess who blessed them at the time, if any
+    chosen_tags: list[str] = field(default_factory=list)  # the tags of what they chose, for cooperation
 
 
 @dataclass
@@ -159,25 +264,165 @@ class RelationChange:
 
 
 @dataclass
+class Temple:
+    """A shrine that feeds a goddess's power while it stands. Desecration wears it down."""
+    id: str
+    region: str
+    goddess: str
+    condition: float = 100.0  # 0..100; the goddess's income from it is scaled by this
+
+
+@dataclass
+class Goddess:
+    """A divine power. She cannot change the world directly; she can only empower people."""
+    id: str
+    name: str
+    alignment: str  # "order" | "chaos" | "discord"
+    power: float
+    level: int = 100  # goddesses start at the highest level
+    side: str = ""     # discord only: the side she is currently pushing for
+    favoured: list = field(default_factory=list)  # factions she favours: a small passive boost to each
+    phase: str = "push"  # discord only: "push" toward her side's extreme, or "relent" after reaching it
+
+
+@dataclass
+class God:
+    """A god: finite power, spent on making things in the world, never on people. Gods don't act on people
+    directly, so they have no class, gear, purse or faith. Their power is kept in a ledger (power.py)."""
+    id: str
+    name: str
+    domain: str        # what they make, e.g. "dungeons"
+    power: float       # power they can spend now
+    income: float      # power they gain each cycle
+    level: int = 100   # a label only: gods are the highest level, and nothing reads it yet
+
+
+@dataclass
+class Room:
+    """One room of a dungeon. Kinds: encounter (monsters), treasure (coin), trap (damage to the party),
+    camp (a safe place to rest with camp gear), boss (the last room)."""
+    kind: str
+    label: str = ""
+    hp: float = 0.0
+    attack: float = 0.0
+    armour: float = 0.0
+    speed: float = 0.0
+    loot: dict = field(default_factory=dict)  # materials dropped when the monster here is killed
+    coin: float = 0.0     # treasure rooms: the coin on the floor
+    damage: float = 0.0  # trap rooms: damage to each member of the party
+    xp: float = 0.0      # experience for defeating the monster here (the boss too)
+    locked: bool = False  # a castle room: once a party enters, it cannot retreat
+
+
+@dataclass
+class Dungeon:
+    """A generated labyrinth made by a god. Its layout is fixed at creation (from its seed), so it replays the same."""
+    id: str
+    theme: str
+    god: str            # the god who made it
+    spend: float        # the power the god spent on it
+    strength: float     # 1.0 is a standard dungeon; more power, stronger
+    seed: str
+    rooms: list = field(default_factory=list)  # Room, in order; the last is the boss room
+    treasury: float = 0.0  # coin the dungeon holds for its loot
+    created: int = 0
+    expires: int = 0       # the cycle it collapses if no one has cleared it
+    status: str = "open"   # "open" | "cleared" | "collapsed"
+    zone: str = ""         # where it lies on the map, once placed
+    rank: str = ""         # F to A, from its strength (or its theme)
+    permanent: bool = False  # a lair does not collapse on its own; it is only cleared
+    known: list = field(default_factory=list)  # regions that have heard of it (rumour spreads one region a cycle)
+    treasure_cap: float = 0.0   # the coin it was made to hold; regrowth refills toward this
+    last_entered: int = -1      # the last cycle a party went in (-1: never)
+
+
+@dataclass
+class Party:
+    """A group of adventurers who go into dungeons together. They share the loot they carry out."""
+    id: str
+    members: list          # person ids, the leader first
+    region: str            # where they formed
+    stash: dict = field(default_factory=dict)  # materials carried out of dungeons, not yet sold
+
+
+@dataclass
+class Guild:
+    """The adventurers' guild of a city. It enlists adventurers, rests them for a fee, and buys the loot they carry out."""
+    id: str
+    name: str
+    region: str
+    purse: float = 0.0          # coin it has to pay adventurers, and to buy loot
+    stock: dict = field(default_factory=dict)  # loot it has bought or been given, not yet sold
+
+
+@dataclass
+class Champion:
+    """A person a goddess has empowered. The blessing fades at expires_cycle."""
+    npc_id: str
+    goddess_id: str
+    cycle: int
+    expires_cycle: int   # -1 means the blessing lasts until the champion dies
+    boost: float
+    side: str = ""  # the side of the realm this blessing works for: "order" or "chaos"
+    tier: str = "minor"
+    cost: float = 0.0   # the power the goddess spent; part of it returns when the champion dies
+    ordeal_end: int = -1  # while a trial is running, the cycle it ends; -1 when none is running
+
+
+@dataclass
+class GoddessRecord:
+    """What a goddess did in one cycle, and why."""
+    cycle: int
+    goddess: str
+    share: float      # how much of the realm is on her side, 0..100
+    dire: bool
+    gained: float
+    power: float      # her power after this cycle's gain and any spending
+    action: str       # "waits" | "empowers"
+    detail: str
+
+
+@dataclass
 class Snapshot:
     """World state at the end of a cycle, for charts over time."""
     cycle: int
-    order: float
-    chaos: float
+    score: float
     faction_power: dict[str, float]
     region_owner: dict[str, str]
     relations: dict[str, float] = field(default_factory=dict)  # keyed "a|b", -100..100
+    goddess_power: dict[str, float] = field(default_factory=dict)
+    crown_members: int = 0
+    region_population: dict = field(default_factory=dict)
+    crown_guards: int = 0
 
 
 @dataclass
 class BalanceRecord:
     """What the balance system did in one cycle."""
     cycle: int
-    order_before: float
-    chaos_before: float
-    order_after: float
-    chaos_after: float
+    score_before: float
+    score_after: float
     counter: str | None  # "rebellion" | "crackdown" | None
+
+
+@dataclass
+class Gear:
+    """One weapon or piece of armour. Its material sets the base value; its quality grade (F to A) scales it."""
+    id: str
+    kind: str                  # "weapon" | "armor" | "focus" | "trinket": what it counts as in battle and magic
+    category: str              # its kind of gear: "martial_weapon", "heavy_armour", "staff", ...
+    slot: str                  # where it is worn: "right_hand", "torso", ...
+    material: str              # "iron", "mythril", ...
+    quality: str               # workmanship grade, F (poor) to A (masterwork)
+    region: str                # where it lies, or where its carrier stood when it was dropped
+    owner: str | None = None   # the person it belongs to; None means it lies on the ground
+    made_cycle: int = 0
+    stowed: bool = False       # owned but not worn: kept in the owner's stash
+    enhancement: int = 0       # +0 to +9: gold-funded upgrades, each multiplying the item's value
+    custody: str | None = None  # the smith holding it for an enhancement; it returns to its owner when the work is done
+    enchantment: str = ""       # the brood buff imbued into it, permanently, or empty
+    enchant_tier: str = ""      # the grade of brood essence the buff was made from
+    enchant_name: str = ""      # the buff's name, as shown on the gear
 
 
 @dataclass
@@ -201,6 +446,50 @@ class World:
     relation_log: list[RelationChange] = field(default_factory=list)
     orders: list[OrderRecord] = field(default_factory=list)
     settings: dict = field(default_factory=dict)  # the run's config, so rules can read tunables
+    contested_this_cycle: set[str] = field(default_factory=set)  # a region is attacked at most once a cycle
+    drained_this_cycle: set[str] = field(default_factory=set)    # a person takes one blow of power a cycle
+    pending_xp: list[tuple] = field(default_factory=list)  # (person, xp, goddess id, goddess multiplier)
+    goddesses: dict[str, Goddess] = field(default_factory=dict)
+    champions: list[Champion] = field(default_factory=list)
+    goddess_log: list[GoddessRecord] = field(default_factory=list)
+    ledger: list[LedgerEntry] = field(default_factory=list)
+    dead: dict[str, NPC] = field(default_factory=dict)       # the fallen, kept for the record
+    temples: dict[str, Temple] = field(default_factory=dict)
+    zones: dict[str, Zone] = field(default_factory=dict)
+    settlements: dict[str, Settlement] = field(default_factory=dict)
+    laid_low: set = field(default_factory=set)  # factions keeping out of sight this cycle
+    content: object = None  # the loaded content, so rules can reach classes and settings
+    scattered: dict[str, NPC] = field(default_factory=dict)  # raiders and others who have left the realm
+    blessing_history: list[tuple] = field(default_factory=list)  # (cycle, goddess, person, tier, cost)
+    xp_log: list[tuple] = field(default_factory=list)  # (cycle, person, goddess, xp gained, xp without her)
+    death_cycle: dict[str, int] = field(default_factory=dict)
+    gear: dict[str, Gear] = field(default_factory=dict)
+    next_gear: int = 0  # counter for naming gear as it is made
+    refusing: set = field(default_factory=set)  # employees who will not work this cycle, for want of wages
+    unfed: set = field(default_factory=set)     # people who could not buy their food this cycle
+    subsidy_budget: dict = field(default_factory=dict)  # faction id -> coin its treasury may still subsidise this cycle
+    gods: dict = field(default_factory=dict)            # god id -> God
+    power_reserves: dict = field(default_factory=dict)  # holder id (e.g. a dungeon) -> power it holds
+    dungeons: dict = field(default_factory=dict)        # dungeon id -> Dungeon
+    parties: dict = field(default_factory=dict)         # party id -> Party
+    guilds: dict = field(default_factory=dict)          # guild id -> Guild
+    expeditions: list = field(default_factory=list)     # record of each run into a dungeon, oldest first
+    battles: list = field(default_factory=list)         # record of each war, as a bracket of rounds, oldest first
+    power_minted: float = 0.0    # all the power that has ever come into the world (starting power and income)
+    power_burned: float = 0.0    # power that has left the world
+    coin_minted: float = 0.0   # all coin the world started with (the only coin ever created)
+    coin_burned: float = 0.0   # coin spent on the realm's costs, which left the economy
+
+    def person(self, npc_id: str | None) -> NPC | None:
+        """A living or fallen person by id, or None."""
+        if npc_id is None:
+            return None
+        return self.npcs.get(npc_id) or self.dead.get(npc_id) or self.scattered.get(npc_id)
+    fixed_relations: set[str] = field(default_factory=set)  # feuds that do not fade with time
+
+    def record(self, metric: str, subject: str, source: str, delta: float) -> None:
+        if abs(delta) > 1e-9:
+            self.ledger.append(LedgerEntry(self.cycle, metric, subject, source, delta))
 
     def members(self, faction_id: str) -> list[NPC]:
         return [n for n in sorted(self.npcs.values(), key=lambda n: n.id) if n.faction == faction_id]

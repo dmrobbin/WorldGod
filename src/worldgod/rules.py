@@ -4,13 +4,15 @@ Used by NPC decisions and by the cycle, so both play by the same rules.
 """
 from __future__ import annotations
 
+from .gear import claimable, equip, forge, fully_equipped, on_ground, sell
+from .money import customers_coin
 from .model import NPC, World, clamp
-from .relations import allied
+from .relations import get_relation
 
 # Effect keys handled directly. Prefixed keys (target_stock_*, stock_*) are handled too.
 SIMPLE_EFFECTS = {
     "wealth", "knowledge", "power", "order", "chaos",
-    "stability", "defense", "contest", "target_wealth",
+    "stability", "defense", "contest", "target_wealth", "target_power",
 }
 
 
@@ -22,9 +24,37 @@ def entity(world: World, eid: str):
     raise KeyError(f"unknown entity {eid!r}")
 
 
+def is_human(world: World, npc: NPC) -> bool:
+    """Independents are people too. Monsters, such as the brood, are not human."""
+    if "wild" in npc.tags or getattr(npc, "monster_line", ""):
+        return False  # wild creatures and monsters are not people
+    return npc.faction is None or world.factions[npc.faction].human
+
+
+def is_enemy(world: World, actor, npc: NPC) -> bool:
+    """Hostile by relation, or belonging to a faction the actor is at war with."""
+    if npc.faction is None or getattr(actor, "faction", None) is None or npc.faction == actor.faction:
+        return False
+    return get_relation(world, actor.faction, npc.faction) <= world.settings["factions"]["hostile_threshold"]
+
+
+def coin_of(world: World, actor) -> float:
+    """The coin a person can spend. A faction's leader spends from the treasury: the realm's coin, not their own."""
+    if isinstance(actor, NPC) and actor.role == "leader" and actor.faction in world.factions:
+        return world.factions[actor.faction].treasury
+    return actor.wealth
+
+
 def _power_of(world: World, actor) -> float:
     """A faction member's power counts toward the faction; a player's is their own."""
     return world.faction_power(actor.faction) if isinstance(actor, NPC) and actor.faction else actor.power
+
+
+def _who(world: World, actor) -> str:
+    """Who an action is credited to in the ledger: the faction for faction members."""
+    if isinstance(actor, NPC) and actor.faction:
+        return world.factions[actor.faction].name
+    return actor.name
 
 
 def requirements_met(action: dict, actor, world: World, target_id: str | None = None) -> str | None:
@@ -32,18 +62,195 @@ def requirements_met(action: dict, actor, world: World, target_id: str | None = 
     req = action.get("requires", {})
     effects = action.get("effects", {})
 
-    if actor.wealth < req.get("wealth_min", 0):
+    if coin_of(world, actor) < req.get("wealth_min", 0):
         return "not enough gold"
+    pay = action.get("effects", {}).get("treasury_pay", 0)
+    if pay and isinstance(actor, NPC) and actor.faction in world.factions:  # a realm's cost: its treasury keeps a floor
+        floor = world.content.config["economy"]["subsidy"]["treasury_floor"]  # the realm keeps this much for its people
+        if world.factions[actor.faction].treasury - pay < floor:
+            return "the realm's treasury is too low to pay for it"
+    if effects.get("hatch") and isinstance(actor, NPC) and world.regions[actor.region].owner != actor.faction:
+        return "it can only hatch in its own land"  # a creature out in other people's land does not breed there
+    if effects.get("hatch") and isinstance(actor, NPC):
+        from .monsters import line_of, stage_index
+        line = line_of(world.content, actor)
+        # a creature breeds once it has reached the rank in its own line (its third stage, by default)
+        if line is not None and stage_index(line, actor.stage) < world.content.config["brood"]["hatch_rank"]:
+            return "too young to hatch"  # only a mature creature breeds, so larvae do not spawn larvae
+    if "payroll_cover" in req and isinstance(actor, NPC) and actor.faction in world.factions:
+        # a realm takes on new men only if its treasury can pay their wages for that many cycles
+        wages = world.content.config["economy"]["wages"]
+        bill = sum(wages.get(n.cls, 0.0) for n in world.npcs.values() if n.faction == actor.faction)
+        if world.factions[actor.faction].treasury < req["payroll_cover"] * bill:
+            return "the realm cannot pay the wages of another man"
+    if effects.get("buy_essence"):  # the market sells essence the region holds, for the price of its grade
+        from .gear import enchant_essence_region, essence_price
+        stock_grades = [g for g in "FEDCBA" if world.regions[actor.region].stock.get(f"brood_essence_{g}", 0.0) >= 1.0]
+        if not stock_grades:
+            return "the market has no brood essence"
+        if coin_of(world, actor) < essence_price(world.content, enchant_essence_region(world, actor.region)):
+            return "cannot afford the essence"
+    if effects.get("enchant"):  # an enchantment needs gear the enchanter holds with no enchantment yet, brood essence, and the owner's coin
+        from .gear import carried_essence, enchant_cost, enchant_options_for
+        item = world.gear.get(target_id)
+        if item is None or item.custody != actor.id:
+            return "that gear is not in the enchanter's hands"
+        if item.enchantment:
+            return "it already carries an enchantment"
+        payer = world.npcs.get(item.owner, actor) if item.owner else actor
+        if carried_essence(world, payer) is None:
+            return "they carry no brood essence to imbue it with"
+        cheapest = min(enchant_cost(world.content, o) for o in enchant_options_for(world.content, item))
+        if coin_of(world, payer) < cheapest:
+            return "the owner cannot afford the attempt"
+    if effects.get("enhance"):  # an enhancement attempt needs gear the smith holds, room below the cap, and the owner's coin
+        from .gear import enhance_cap, enhance_cost
+        item = world.gear.get(target_id)
+        if item is None or item.custody != actor.id:
+            return "that gear is not in the smith's hands"
+        if item.enhancement >= enhance_cap(world.content):
+            return "it is already at its limit"
+        payer = world.npcs.get(item.owner, actor) if item.owner else actor  # the owner of the gear pays for its upgrade
+        if coin_of(world, payer) < enhance_cost(world.content, item.enhancement):
+            return "the owner cannot afford the attempt"
+    if effects.get("hand_over_gear") == "enchant":  # a client commissions an enchantment: gear with no buff yet, brood essence, the coin
+        from .gear import can_enchant, carried_essence, commission_enchant_item, enchant_cost, enchant_options_for
+        enchanter = world.npcs.get(target_id)
+        if enchanter is None or not can_enchant(world.content, enchanter):
+            return "not an enchanter"
+        item = commission_enchant_item(world, actor)
+        if item is None:
+            return "they have no gear to be enchanted"
+        if carried_essence(world, actor) is None:
+            return "they carry no brood essence to imbue it with"
+        cheapest = min(enchant_cost(world.content, o) for o in enchant_options_for(world.content, item))
+        if coin_of(world, actor) < cheapest:
+            return "cannot afford the attempt"
+    elif effects.get("hand_over_gear"):  # a client commissions an enhancement: they need gear to hand over and the coin for it
+        from .gear import can_enhance, commission_item, enhance_cost
+        smith = world.npcs.get(target_id)
+        if smith is None or not can_enhance(world.content, smith):
+            return "not a smith who can enhance"
+        item = commission_item(world, actor)
+        if item is None:
+            return "they have no gear to be enhanced"
+        if coin_of(world, actor) < enhance_cost(world.content, item.enhancement):
+            return "cannot afford the attempt"
+    if actor.knowledge < req.get("knowledge_min", 0):
+        return "not learned enough"
+    if "region_stability_min" in req and world.regions[actor.region].stability < req["region_stability_min"]:
+        return "the region is too unsettled"
     for item, need in req.get("stock", {}).items():
         if actor.inventory.get(item, 0) < need:
             return f"not enough {item}"
+    from .economy import pooled
+    if req.get("room"):
+        crowd = sum(1 for n in world.npcs.values() if n.region == actor.region)
+        if crowd >= world.regions[actor.region].capacity:
+            return "there is no room left in the land"
+    if "food_min" in req:
+        from .economy import food_available
+        if food_available(world) < req["food_min"]:
+            return "there is not enough food to hatch"
+    for item, need in req.get("region", {}).items():
+        if pooled(world, item) < need:
+            return f"the realm has no {item} to spare"
+    # Gear is carried by the person: a guard patrols only with a weapon and armour in hand.
+    if req.get("equipped") and not fully_equipped(world, actor):
+        return "the guard is unequipped: needs everything their class wears"
+    if req.get("gear_to_take_up") and not claimable(world, actor):
+        return "there is nothing lying here to take up"
+    if "settlement_purse" in req:  # only the governor of a town may spend its purse on improving it
+        from .treasury import settlement_in
+        spot = settlement_in(world, actor.region)
+        if spot is None:
+            return "there is no town here to improve"
+        if spot.governor != actor.id:
+            return "it is not their town to govern"
+        if spot.purse < req["settlement_purse"]:
+            return "the town's purse cannot pay for that"
+    for item, floor in req.get("realm_above", {}).items():  # work only when the realm has a surplus of it
+        if pooled(world, item) < floor:
+            return f"the realm has no spare {item}"
+    for item, limit in req.get("realm_below", {}).items():  # work only when the realm is short of what it makes
+        if pooled(world, item) >= limit:
+            return f"the realm has enough {item} already"
+    if "earn" in effects and customers_coin(world, actor.region, actor.id) < effects["earn"]:
+        from .treasury import subsidy_owner
+        if subsidy_owner(world, world.content, actor, "work") is None:  # a realm may still pay a specialist in need
+            return "no one here has the coin to pay for that"
+    if "trade_buy" in effects:
+        from .money import price
+        spec = effects["trade_buy"]
+        if world.regions[actor.region].stock.get(spec["item"], 0.0) < spec["qty"]:
+            return f"there is no {spec['item']} to buy here"
+        if coin_of(world, actor) < price(world, actor.region, spec["item"]) * spec["qty"]:
+            return "cannot afford those goods"
+    if "trade_sell" in effects:
+        if not any(v > 0 for v in actor.inventory.values()):
+            return "nothing to sell"
+        if customers_coin(world, actor.region, actor.id) <= 0:
+            return "no one here has coin to buy"
+    if "travel" in effects:
+        from .money import trip_profit
+        if target_id not in world.regions[actor.region].neighbors:
+            return "not next door"
+        if trip_profit(world, actor, target_id) <= 0:
+            return "not worth the trip"
+    if "terrain" in req and not any(world.zones[z].terrain in req["terrain"]
+                                    for z in world.regions[actor.region].zones):
+        return "the land here does not suit this work"
+    if req.get("smith_level_min", 0) > actor.level:
+        return "not skilled enough to work this metal"
+    if "skill" in req and req["skill"] not in getattr(actor, "skills", []):
+        return "does not know that skill"
+    if req.get("mp", 0) > getattr(actor, "mp", 0):
+        return "not enough mana"
+    for kind, need in req.get("ground_gear", {}).items():
+        if len(on_ground(world, actor.region, kind)) < need:
+            return f"not enough {kind}s lying about here"
+    for kind, cap in req.get("ground_gear_below", {}).items():  # no forging into a glut
+        if len(on_ground(world, actor.region, kind)) >= cap:
+            return f"enough {kind}s are already lying about here"
+    if req.get("faction_need"):
+        from .factions import faction_in_need
+        if not isinstance(actor, NPC) or actor.faction is None or not faction_in_need(world, world.factions[actor.faction]):
+            return "no need for it yet"
     if "faction_power_min" in req and _power_of(world, actor) < req["faction_power_min"]:
         return "not strong enough yet"
     if effects.get("contest") and (not isinstance(actor, NPC) or actor.faction is None):
         return "only factions can contest regions"
+    if effects.get("contest") and target_id in world.contested_this_cycle:
+        return "already under attack this cycle"
+    if effects.get("contest") and target_id in world.regions:
+        from .battle import attack_is_winnable
+        if not attack_is_winnable(world, actor, world.regions[target_id]):
+            return "they would not win that fight"
+    if ("target_power" in effects or "ability_hit" in effects) and target_id in world.drained_this_cycle:
+        return "already drained this cycle"
+
+    if effects.get("build_temple"):
+        if not isinstance(actor, NPC) or actor.faction is None:
+            return "only a faction can raise a shrine"
+        from .goddess import goddess_for_faction
+        gid = goddess_for_faction(world, actor.faction)
+        if any(t.region == actor.region and t.goddess == gid for t in world.temples.values()):
+            return "a shrine to her already stands here"
 
     kind = action.get("target")
-    if kind == "npc_in_region":
+    if kind == "rival_temple":
+        from .goddess import blessing_goddess
+        temple = world.temples.get(target_id)
+        gid = blessing_goddess(world, actor)
+        if temple is None:
+            return "no such shrine"
+        if gid is None:
+            return "only the blessed can desecrate shrines"
+        if temple.goddess == gid:
+            return "her own shrine"
+        if temple.region != actor.region and temple.region not in world.regions[actor.region].neighbors:
+            return "too far away"
+    elif kind == "npc_in_region":
         target = world.npcs.get(target_id)
         if target is None:
             return "no such person"
@@ -51,6 +258,39 @@ def requirements_met(action: dict, actor, world: World, target_id: str | None = 
             return "they are not here"
         if target.wealth < req.get("target_wealth_min", 0):
             return "they have nothing worth taking"
+    elif kind == "noble_in_region":
+        from .progression import proclaimable
+        target = world.npcs.get(target_id)
+        if target is None or target.region != actor.region or not proclaimable(world, target):
+            return "not a noble of the realm who can be named heir"
+    elif kind == "commoner_in_region":
+        target = world.npcs.get(target_id)
+        if target is None or target.region != actor.region or target.faction is not None:
+            return "not one of the common people here"
+        if world.regions[actor.region].owner != getattr(actor, "faction", None):
+            return "this land is not yours to recruit from"
+    elif kind in ("human_in_region", "hostile_in_region"):
+        target = world.npcs.get(target_id)
+        if target is None or target.region != actor.region or target.id == actor.id:
+            return "they are not here"
+        if kind == "human_in_region" and not is_human(world, target):
+            return "not one of the living"
+        if kind == "hostile_in_region" and not is_enemy(world, actor, target):
+            return "not an enemy"
+    elif kind == "trainer_in_region":
+        from .progression import prerequisites_met, training_cost
+        trainer = world.npcs.get(target_id)
+        if trainer is None or trainer.region != actor.region or trainer.id == actor.id:
+            return "no trainer is here"
+        if actor.protected:
+            return "the protected cannot change class"
+        if trainer.cls == actor.cls:
+            return "already of that class"
+        reason = prerequisites_met(world, actor, trainer.cls)
+        if reason is not None:
+            return reason
+        if actor.wealth < training_cost(world.content, trainer.cls):
+            return "cannot afford the training"
     elif kind == "adjacent_enemy_region":
         if target_id not in world.regions[actor.region].neighbors:
             return "not next door"
@@ -60,29 +300,174 @@ def requirements_met(action: dict, actor, world: World, target_id: str | None = 
 
 
 def apply_effects(action: dict, actor, target_id: str | None, world: World, rng) -> dict:
-    """Apply an action's effects. Returns what changed hands and any contest outcome."""
-    result: dict = {"taken": {}, "contest": None}
+    """Apply an action's effects. Returns what changed hands, any contest outcome, and any conversion."""
+    result: dict = {"taken": {}, "contest": None, "converted": None}
     region = world.regions[actor.region]
     target = world.npcs.get(target_id)
+    who = _who(world, actor)
+    label = f"{who}: {action['label'].replace('{target}', target.name if target else 'a region')}"
+    subject = actor.faction if isinstance(actor, NPC) and actor.faction else ""
 
+    lying_low = isinstance(actor, NPC) and actor.faction in world.laid_low
     for key, value in action.get("effects", {}).items():
-        if key == "wealth":
-            actor.wealth = max(0.0, actor.wealth + value)
+        if key == "wealth":  # a cost: coin spent on the realm leaves the economy. There are no flat grants.
+            from .money import burn, person_account
+            if value > 0:
+                raise ValueError(f"action {action['label']!r} grants coin outright: earn or levy it instead")
+            burn(world, person_account(world, actor), -value, label)
+        elif key == "treasury_pay":  # a cost paid from the realm's treasury, not the actor's purse (it is burnt, as coin spent is)
+            if "recruit_commoner" in action.get("effects", {}):
+                continue  # a recruit is paid for only when it succeeds (see recruit_commoner below)
+            from .money import burn
+            if isinstance(actor, NPC) and actor.faction in world.factions and value > 0:
+                burn(world, ("treasury", actor.faction), value, label)
         elif key == "knowledge":
             actor.knowledge = max(0.0, actor.knowledge + value)
         elif key == "power":
+            before = actor.power
             actor.power = max(0.0, actor.power + value)
-        elif key in ("order", "chaos"):
-            setattr(world.pressure, key, getattr(world.pressure, key) + value)
+            world.record("power", subject, label, actor.power - before)
+        elif key == "lay_low":
+            pass  # the faction's chaos and coin are damped for the cycle; see cycle.run_cycle
+        elif key == "hatch":
+            from .economy import take_food
+            from .brood import new_hatchling
+            take_food(world, world.settings["brood"]["hatch_food"], prefer=actor.region)
+            result["hatched"] = new_hatchling(world, actor.faction, actor.region, world.content).id
+        elif key == "order":  # pushes the realm's score toward order
+            world.record("score", "", label, world.pressure.shift(value))
+        elif key == "chaos":  # pushes the realm's score toward chaos
+            if lying_low:
+                value *= world.settings["lay_low"]["chaos_kept"]
+            world.record("score", "", label, world.pressure.shift(-value))
         elif key == "stability":
             region.stability = clamp(region.stability + value, 0, 100)
         elif key == "defense":
             region.defense = max(0.0, region.defense + value)
-        elif key == "target_wealth":
-            taken = min(target.wealth, -value)
-            target.wealth -= taken
-            actor.wealth += taken
+        elif key == "target_wealth":  # robbery: coin moves from the victim to the thief
+            from .money import person_account, transfer
+            taken = transfer(world, person_account(world, target), person_account(world, actor), -value, label)
             result["taken"]["gold"] = taken
+        elif key == "earn":  # work and trade: the people of the region pay for what the actor does
+            from .charisma import trade_factor
+            from .money import customers_coin, pay_from_locals, person_account
+            from .treasury import subsidy_for, subsidy_owner
+            market = world.settings["market"]
+            wanted = value * trade_factor(world, actor, value)
+            short = wanted - customers_coin(world, actor.region, actor.id)
+            backer = subsidy_owner(world, world.content, actor, "work") if short > 0 else None  # checked before paying
+            pay_from_locals(world, actor.region, wanted, person_account(world, actor), label, market["tax"],
+                            exclude=actor.id)
+            if backer is not None:  # the realm covers what the customers could not pay
+                subsidy_for(world, backer, actor, short, label)
+        elif key == "levy":  # taxes and tithes: taken from the people of the region into its settlement
+            from .money import levy, purse_of, treasury_of
+            dst = purse_of(world, actor.region) or treasury_of(world, actor.region)
+            if dst is not None:
+                levy(world, actor.region, value, dst, label)
+        elif key == "loot":  # plunder and extortion: taken from the people of the region by the actor
+            from .money import levy, person_account
+            levy(world, actor.region, value, person_account(world, actor), label)
+        elif key == "trade_buy":  # a merchant buys goods from a region's stock at its price
+            from .money import person_account, price, purse_of, transfer, treasury_of
+            item, qty = value["item"], value["qty"]
+            market = world.settings["market"]
+            cost = price(world, actor.region, item) * qty
+            account = person_account(world, actor)
+            tax_to = treasury_of(world, actor.region)
+            if tax_to is not None:
+                transfer(world, account, tax_to, cost * market["tax"], f"{label} (market tax)")
+            market_to = purse_of(world, actor.region) or tax_to
+            transfer(world, account, market_to, cost * (1 - market["tax"]), label)
+            stock = world.regions[actor.region].stock
+            stock[item] = stock.get(item, 0.0) - qty
+            actor.inventory[item] = actor.inventory.get(item, 0.0) + qty
+        elif key == "trade_sell":  # a merchant sells what they carry to the region's people
+            from .money import person_account, pay_from_locals, price
+            market = world.settings["market"]
+            stock = world.regions[actor.region].stock
+            for item in list(actor.inventory):
+                units = actor.inventory[item]
+                if units <= 0 or item not in market["base_prices"]:
+                    continue
+                unit = price(world, actor.region, item)
+                got = pay_from_locals(world, actor.region, units * unit, person_account(world, actor), label,
+                                      market["tax"], exclude=actor.id)
+                taken = got / (1 - market["tax"]) if market["tax"] < 1 else 0.0
+                sold = min(units, taken / unit) if unit > 0 else 0.0
+                actor.inventory[item] = units - sold
+                stock[item] = stock.get(item, 0.0) + sold
+        elif key == "travel":  # a caravan crosses into another region, and pays the toll there
+            from .money import person_account, transfer, treasury_of
+            dst = treasury_of(world, target_id)
+            if dst is not None:
+                transfer(world, person_account(world, actor), dst, world.settings["market"]["toll"],
+                         f"{label} (toll)")
+            actor.region = target_id
+        elif key == "ability_hit":  # an ability used in the world wounds the target's hit points, as in a fight
+            from .combat import ability_hit
+            world.drained_this_cycle.add(target.id)
+            ability_hit(world, actor, target, value)
+        elif key == "proclaim_heir":  # a king or queen names a noble heir: they take up the royal line at once
+            from .progression import change_class, royal_heir_class
+            heir_cls = royal_heir_class(actor.cls)
+            if heir_cls is not None and target is not None:
+                change_class(world, world.content, target, heir_cls, world.cycle)
+                result["proclaimed"] = target.name
+        elif key == "hand_over_gear":  # the client leaves their gear with the smith until the work is done
+            from .gear import commission_enchant_item, commission_item, label
+            picker = commission_enchant_item if value == "enchant" else commission_item
+            item = picker(world, actor)
+            item.custody = target.id
+            result["commissioned"] = label(item)
+        elif key == "enchant":  # brood essence the owner carries imbues gear with a permanent buff; the owner pays
+            from .gear import carried_essence, enchant_cost, enchant_options_for, enchant_success, label
+            from .money import burn, person_account
+            item = world.gear[target_id]
+            payer = world.npcs.get(item.owner, actor) if item.owner else actor
+            grade = carried_essence(world, payer)
+            payer.inventory[f"brood_essence_{grade}"] -= 1.0
+            option = rng.choice(enchant_options_for(world.content, item))
+            burn(world, person_account(world, payer), enchant_cost(world.content, option), f"{who} enchants {label(item)}")
+            if rng.random() < enchant_success(world.content, option):
+                item.enchantment = option
+                item.enchant_tier = grade
+                item.enchant_name = world.content.config["gear"]["enchantment"]["options"][option]["label"]
+                result["enchanted"] = label(item)
+            else:
+                result["enchant_failed"] = label(item)
+            item.custody = None  # returned to its owner
+        elif key == "buy_essence":  # a market sells brood essence: the buyer pays the realm, and carries it away
+            from .gear import essence_price, enchant_essence_region
+            from .money import person_account, transfer, treasury_of, burn
+            grade = enchant_essence_region(world, actor.region)
+            world.regions[actor.region].stock[f"brood_essence_{grade}"] -= 1.0
+            price = essence_price(world.content, grade)
+            dst = treasury_of(world, actor.region)
+            if dst is not None:
+                transfer(world, person_account(world, actor), dst, price, f"{who} buys brood essence")
+            else:
+                burn(world, person_account(world, actor), price, f"{who} buys brood essence")
+            actor.inventory[f"brood_essence_{grade}"] = actor.inventory.get(f"brood_essence_{grade}", 0.0) + 1.0
+            result["bought_essence"] = grade
+        elif key == "enhance":  # gold works a piece of gear up by one; the owner pays, win or lose, and the gear goes back
+            from .gear import enhance_chance, enhance_cost, label
+            from .money import burn, person_account
+            item = world.gear[target_id]
+            cost = enhance_cost(world.content, item.enhancement)
+            payer = world.npcs.get(item.owner, actor) if item.owner else actor  # the owner of the gear pays for its upgrade
+            burn(world, person_account(world, payer), cost, f"{who} enhances {label(item)}")
+            if rng.random() < enhance_chance(world.content, item.enhancement):
+                item.enhancement += 1
+                result["enhanced"] = label(item)
+            else:
+                result["enhance_failed"] = label(item)
+            item.custody = None  # returned to its owner
+        elif key == "target_power":
+            world.drained_this_cycle.add(target.id)
+            before = target.power
+            target.power = max(0.0, target.power + value)
+            world.record("power", target.faction or "", f"{label} (against {target.name})", target.power - before)
         elif key.startswith("target_stock_"):
             item = key[len("target_stock_"):]
             taken = min(target.inventory.get(item, 0.0), -value)
@@ -92,6 +477,73 @@ def apply_effects(action: dict, actor, target_id: str | None, world: World, rng)
         elif key.startswith("stock_"):
             item = key[len("stock_"):]
             actor.inventory[item] = max(0.0, actor.inventory.get(item, 0.0) + value)
+        elif key == "region_consume":
+            from .economy import take_pooled
+            for item, amount in value.items():
+                take_pooled(world, item, amount, prefer=actor.region)
+        elif key == "region_produce":
+            for item, amount in value.items():
+                region.stock[item] = region.stock.get(item, 0.0) + amount
+        elif key == "recruit_commoner":
+            from .charisma import recruit_chance
+            if rng.random() < recruit_chance(world, actor):
+                pay = action.get("effects", {}).get("treasury_pay", 0)
+                if pay > 0 and isinstance(actor, NPC) and actor.faction in world.factions:
+                    from .money import burn
+                    burn(world, ("treasury", actor.faction), pay, label)  # the realm pays for a recruit that joins
+                target.faction = actor.faction
+                target.role = "member"
+                from .roster import MILITIA_CLASS
+                target.cls = MILITIA_CLASS
+                result["recruited"] = target.name
+            else:
+                result["refused"] = target.name  # the commoner would not be persuaded this time
+        elif key == "build_temple":
+            from .goddess import goddess_for_faction
+            from .model import Temple
+            gid = goddess_for_faction(world, actor.faction)
+            tid = f"{gid}-{actor.region}"
+            world.temples[tid] = Temple(id=tid, region=actor.region, goddess=gid)
+            result["built"] = tid
+        elif key == "temple_damage":
+            temple = world.temples.get(target_id)
+            if temple is not None:
+                temple.condition -= world.settings["goddesses"]["temple_damage"]
+                if temple.condition <= 0:
+                    del world.temples[target_id]
+                    result["destroyed"] = target_id
+        elif key == "brew":  # a consumable made by the actor: it goes into their inventory
+            item = value["item"]
+            actor.inventory[item] = actor.inventory.get(item, 0.0) + value["qty"]
+        elif key == "forge":
+            made = forge(world, actor, value["category"], value["material"], rng)
+            result["forged"] = made.id
+        elif key == "spend_mp":
+            actor.mp = max(0.0, actor.mp - value)
+        elif key == "improve":  # a governor spends the town's purse on its walls and housing
+            from .treasury import settlement_in
+            spot = settlement_in(world, actor.region)
+            from .money import burn
+            burn(world, ("purse", spot.id), value["cost"], label)  # the town's coin is spent on its walls
+            spot.defence += value["defence"]
+            spot.capacity += value["capacity"]
+            world.regions[actor.region].capacity += value["capacity"]
+            result["improved"] = spot.name
+        elif key == "change_class":
+            from .money import person_account, transfer
+            from .progression import change_class, training_cost
+            trainer = world.npcs[target_id]
+            cost = training_cost(world.content, trainer.cls)
+            transfer(world, person_account(world, actor), person_account(world, trainer), cost, "training")
+            change_class(world, world.content, actor, trainer.cls, world.cycle)
+            result["trained"] = trainer.cls
+        elif key == "equip":
+            result["equipped"] = [g.id for g in equip(world, actor)]
+        elif key == "sell_gear":  # gear sold: the people of the region pay for it
+            from .money import pay_from_locals, person_account
+            sale = sell(world, actor.region, value)
+            pay_from_locals(world, actor.region, sale, person_account(world, actor), label,
+                            world.settings["market"]["tax"], exclude=actor.id)
         elif key == "contest":
             result["contest"] = _contest(world, actor, target_id, rng)
         else:
@@ -99,20 +551,13 @@ def apply_effects(action: dict, actor, target_id: str | None, world: World, rng)
     return result
 
 
-def bloc_power(world: World, faction_id: str) -> float:
-    """A faction's strength in a fight: its own power plus half of each ally's ("safety in numbers")."""
-    threshold = world.settings["factions"]["alliance_threshold"]
-    allies = [f for f in world.factions
-              if f != faction_id and allied(world, faction_id, f, threshold)]
-    return world.faction_power(faction_id) + 0.5 * sum(world.faction_power(a) for a in allies)
-
-
 def _contest(world: World, actor, region_id: str, rng) -> str:
+    """An attack on a neighbouring region is fought as a battle. Fortifications fall with the land."""
+    from .battle import battle
+    world.contested_this_cycle.add(region_id)
     region = world.regions[region_id]
-    attack = bloc_power(world, actor.faction) + rng.uniform(0, 5)
-    if attack > region.defense:
+    if battle(world, actor, region, rng):
         region.owner = actor.faction
-        region.defense = world.faction_power(actor.faction)  # new holders must build their own defences
+        region.defense = 0.0  # the new holders build their own
         return "won"
-    actor.power = max(0.0, actor.power - 1)
     return "lost"

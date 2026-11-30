@@ -1,0 +1,113 @@
+# Archetypes: what each kind of NPC wants (drives), how much it fears risk,
+# and which actions it may consider. Drives are weights, not targets.
+# A faction's order adds a directive bonus to matching actions (see config.yaml).
+
+king:
+  drives: {order: 1, power: 0.7, wealth: 0.3, territory: 0.4, knowledge: 0.1, security: 0.2}
+  risk_aversion: 0.6
+  actions: [keep_order, fortify, collect_taxes, muster, recruit_commoner, proclaim_heir]
+
+guard:
+  drives: {order: 1.0, security: 0.5, power: 0.5}
+  risk_aversion: 0.3
+  actions: [patrol, muster, repel_raiders, arm_up, train_with]
+
+enforcer:
+  drives: {power: 0.8, order: 0.5, wealth: 0.3}
+  risk_aversion: 0.4
+  actions: [consolidate_rule, patrol, extort, muster, arm_up]
+
+blacksmith:
+  drives: {wealth: 1, order: 0.3}
+  risk_aversion: 0.1
+  actions: [repair_for_coin, buy_supplies, sell_weapons]   # crafts come from recipes.yaml
+
+thief:
+  drives: {wealth: 1.0, security: 0.4, power: 1.0}
+  risk_aversion: 0.3
+  actions: [steal, lie_low, train_with]
+
+wizard:
+  drives: {knowledge: 1.0, power: 0.3, wealth: 0.5}
+  risk_aversion: 0.2
+  actions: [research, forbidden_research, consult_for_coin, bolster_order, unleash_chaos]
+
+monster_queen:
+  drives: {territory: 1.0, power: 0.6, wealth: 0.5}
+  risk_aversion: 0.2
+  actions: [spread, nest, plunder]
+
+brood_spawn:
+  drives: {territory: 0.6, power: 0.5, wealth: 0.4}
+  risk_aversion: 0.1
+  actions: [spread, plunder]
+
+brood_guardian:
+  drives: {power: 1.0, territory: 0.6, security: 0.4}
+  risk_aversion: 0.2
+  actions: [spread, plunder, ambush_travellers]
+
+noble:
+  drives: {order: 0.5, power: 0.5, wealth: 0.5}
+  risk_aversion: 0.3
+  actions: [improve_settlement, patrol, muster, recruit_commoner]
+
+bandit:
+  drives: {wealth: 1.0, security: 0.4, power: 0.8}
+  risk_aversion: 0.3
+  actions: [lie_low]
+
+villager:
+  drives: {wealth: 0.6, security: 0.3, power: 0.2}
+  risk_aversion: 0.5
+  actions: [farm_fields, mine_ore, hunt_game, fish_river, peddle_goods, repair_for_coin, train_with, recruit_commoner, commission_enhance, commission_enchant, buy_essence]
+
+bard:
+  drives: {power: 0.4, knowledge: 0.4, wealth: 0.4}
+  risk_aversion: 0.2
+  actions: [repair_for_coin]
+
+artificer:
+  drives: {knowledge: 0.8, wealth: 1.0, order: 0.2}
+  risk_aversion: 0.2
+  actions: [repair_for_coin, buy_supplies]   # crafts come from recipes.yaml
+
+tailor:
+  drives: {wealth: 1, knowledge: 0.2, order: 0.3}
+  risk_aversion: 0.1
+  actions: [craft_cloak, repair_for_coin, peddle_goods]
+
+innkeeper:
+  drives: {wealth: 1, security: 0.2, order: 0.3}
+  risk_aversion: 0.2
+  actions: [brew_ale, peddle_goods, lie_low]
+
+farmer:
+  drives: {wealth: 0.6, territory: 0.3, order: 0.3}
+  risk_aversion: 0.2
+  actions: [farm_fields, peddle_goods]
+
+miner:
+  drives: {wealth: 0.8, power: 0.2}
+  risk_aversion: 0.4
+  actions: [mine_ore, peddle_goods]
+
+hunter:
+  drives: {wealth: 0.7, security: 0.3, order: 0.3}
+  risk_aversion: 0.4
+  actions: [hunt_game, fish_river, peddle_goods]
+
+healer:
+  drives: {knowledge: 0.6, security: 0.5, order: 0.3}
+  risk_aversion: 0.3
+  actions: [tend_sick, repair_for_coin]
+
+merchant:
+  drives: {wealth: 1.0, territory: 0.2}
+  risk_aversion: 0.3
+  actions: [trade_grain, trade_iron, sell_held, travel_trade]
+
+queen:
+  drives: {order: 1, power: 0.7, wealth: 0.3, territory: 0.4, knowledge: 0.1, security: 0.2}
+  risk_aversion: 0.6
+  actions: [keep_order, fortify, collect_taxes, muster, recruit_commoner, proclaim_heir]   # a queen proclaims a princess heir

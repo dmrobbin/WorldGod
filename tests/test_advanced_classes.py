@@ -1,0 +1,156 @@
+"""The first advanced classes: their skill split (2/3 shared with the family, 1/3 their own), their core passives, and
+what the passives do in forging, recruiting and combat."""
+import random
+from pathlib import Path
+
+import pytest
+
+from worldgod.character import initialise
+from worldgod.combat import combatant_of_person
+from worldgod.content import build_world, load_content, validate_content
+from worldgod.gear import forge
+from worldgod.progression import change_class, prerequisites_met
+from worldgod.skills import learn
+from worldgod.charisma import recruit_chance
+
+CONTENT_DIR = Path(__file__).resolve().parents[1] / "content"
+ADVANCED = ("halberdier", "spellblade", "blacksmith")
+
+
+@pytest.fixture
+def content():
+    return load_content(CONTENT_DIR)
+
+
+def fresh(content, seed="advanced-test"):
+    return build_world(content, seed)
+
+
+def villager(world):
+    return next(p for p in world.npcs.values() if p.cls == "villager" and p.faction is None
+                and "retired" not in p.tags)
+
+
+def ready_for(world, content, person, cls):
+    """Give a person the level, stats and skills the class asks for."""
+    spec = content.classes[cls]["prerequisites"]
+    person.level = spec.get("level", 1)
+    for stat, minimum in spec.get("stats", {}).items():
+        person.stats[stat] = minimum + 5
+    for sid in spec.get("skills", []):
+        if sid not in person.skills:
+            person.skills.append(sid)
+    return person
+
+
+# --- the split and the core passives ---------------------------------------------------
+
+def core_of(content, cls):
+    """The class's core passive, read from the content (the one learned at level 1)."""
+    return next(s for s, v in content.skills.items() if v.get("class") == cls and v.get("core_passive"))
+
+
+def prereq_of(content, cls):
+    """The skill the class requires, read from the content."""
+    return content.classes[cls]["prerequisites"]["skills"][0]
+
+@pytest.mark.parametrize("cls", ADVANCED)
+def test_an_advanced_class_learns_about_two_thirds_from_its_family_and_one_third_of_its_own(content, cls):
+    family = content.classes[cls]["family"]
+    shared = [k for k, s in content.skills.items() if s.get("family") == family and not s.get("class")]
+    own = [k for k, s in content.skills.items() if s.get("class") == cls]
+    assert len(own) >= 2
+    assert abs(len(shared) / (len(shared) + len(own)) - 2 / 3) <= 0.1
+
+
+@pytest.mark.parametrize("cls", ADVANCED)
+def test_every_advanced_class_has_one_core_passive_of_its_own(content, cls):
+    passives = [k for k, s in content.skills.items()
+                if s.get("class") == cls and s.get("core_passive")]
+    assert len(passives) == 1
+    assert content.skills[passives[0]]["kind"] == "passive"
+    assert content.skills[passives[0]]["level"] == 1  # it is there from the start
+
+
+def test_the_new_classes_pass_validation(content):
+    assert validate_content(content) == []
+
+
+def test_an_advanced_class_needs_its_prerequisite_skill(content):
+    world = fresh(content)
+    person = ready_for(world, content, villager(world), "halberdier")
+    person.skills = []
+    assert prerequisites_met(world, person, "halberdier") is not None  # the required skill is missing
+    person.skills = [prereq_of(content, "halberdier")]
+    assert prerequisites_met(world, person, "halberdier") is None
+
+
+# --- changing class -----------------------------------------------------------------------
+
+def test_becoming_a_halberdier_gives_the_core_passive(content):
+    world = fresh(content)
+    person = ready_for(world, content, villager(world), "halberdier")
+    change_class(world, content, person, "halberdier", 1)
+    person.stats["STR"] = 30.0  # the stance needs STR above 14; once it does, the level-1 passive is learned
+    from worldgod.skills import learn
+    learn(world, person, content)
+    assert core_of(content, "halberdier") in person.skills
+
+
+def test_the_core_passive_is_forgotten_when_leaving_the_class(content):
+    world = fresh(content)
+    person = ready_for(world, content, villager(world), "halberdier")
+    change_class(world, content, person, "halberdier", 1)
+    change_class(world, content, person, "duelist", 2)
+    kept = content.skills[core_of(content, "halberdier")].get("role") == "core"
+    assert (core_of(content, "halberdier") in person.skills) == kept  # core is kept, specialty is forgotten
+
+
+def test_the_family_skills_are_learned_as_the_person_levels(content):
+    world = fresh(content)
+    person = ready_for(world, content, villager(world), "halberdier")
+    change_class(world, content, person, "halberdier", 1)
+    person.level = 12
+    for stat in person.stats:
+        person.stats[stat] = 20.0
+    learn(world, person, content)
+    assert {"fortitude", "drilled", "hardened_blows", "shield_discipline"} <= set(person.skills)
+
+
+# --- the passives do their job ----------------------------------------------------------
+
+def test_a_smith_with_masters_hand_makes_better_gear_more_often(content):
+    world = fresh(content)
+    smith = villager(world)
+    smith.cls = "blacksmith"
+    initialise(smith, content.classes["blacksmith"], world, content, 10)
+    smith.active_skills = []
+    plain = [forge(world, smith, "martial_weapon", "iron", random.Random(i)).quality for i in range(300)]
+    smith.active_skills = [core_of(content, "blacksmith")]
+    skilled = [forge(world, smith, "martial_weapon", "iron", random.Random(i)).quality for i in range(300)]
+    grades = "FEDCBA"
+    assert sum(grades.index(q) for q in skilled) > sum(grades.index(q) for q in plain)
+
+
+def test_a_halberdier_with_its_stance_is_stronger_beside_an_ally(content):
+    from worldgod.battle import strength
+    world = fresh(content)
+    knight = ready_for(world, content, villager(world), "halberdier")
+    change_class(world, content, knight, "halberdier", 1)
+    ally = ready_for(world, content, villager(world), "halberdier")
+    change_class(world, content, ally, "halberdier", 1)
+    for person in (knight, ally):
+        person.active_skills = [core_of(content, "halberdier")]
+    alone = strength(world, knight, "defence", [knight])
+    together = strength(world, knight, "defence", [knight, ally])
+    assert together > alone  # the stance is per_ally: each ally beside it adds to its defence
+
+
+def test_a_spellblade_with_the_edge_hits_harder_in_a_dungeon(content):
+    world = fresh(content)
+    spell = ready_for(world, content, villager(world), "spellblade")
+    change_class(world, content, spell, "spellblade", 1)
+    spell.active_skills = []
+    plain = combatant_of_person(world, spell).attack
+    spell.active_skills = ["blade_and_spell"]
+    assert combatant_of_person(world, spell).attack > plain

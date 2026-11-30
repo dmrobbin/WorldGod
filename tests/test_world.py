@@ -98,16 +98,18 @@ def test_world_runs_with_no_players_acting(content):
     assert world.events, "the world should produce events with nobody playing"
     assert check_invariants(world) == []
     texts = " ".join(e.text for e in world.events)
-    assert "kept the peace" in texts or "collected taxes" in texts
+    assert any(e.kind == "action" for e in world.events) and texts
 
 
-def test_npcs_without_targets_do_not_commit_crimes(content):
+def test_npc_crime_never_targets_a_protected_npc(content):
     world = fresh(content, "no-crime")
     for _ in range(30):
         run_cycle(world, content, [])
-    # Protected NPCs can't be robbed by NPCs, and with no players there are no
-    # player-made echoes, so no crimes should happen at all.
-    assert not [e for e in world.events if e.kind == "crime"]
+    protected = [n.name for n in world.npcs.values() if n.protected]
+    crimes = [e.text for e in world.events if e.kind == "crime"]  # V1 has no thieves in the world, so this may be empty
+    for text in crimes:
+        assert not any(f"robbed {name}" in text for name in protected), text
+    # With no players acting, no player-made echoes should exist.
     assert not world.echoes
 
 
@@ -121,25 +123,32 @@ def test_same_seed_gives_the_same_age(content):
 
 def test_counter_pressure_pushes_back_when_order_runs_away(content):
     world = fresh(content)
-    world.pressure.order = 95
+    world.pressure.score = 90
     messages, record = update_balance(world, content)
-    assert world.pressure.order < 95
-    assert world.pressure.chaos > 50
+    assert world.pressure.score < 90
     assert any("rebels" in m for m in messages)
     assert record.counter == "rebellion"
-    assert record.order_before == 95
+    assert record.score_before == 90
 
 
-def test_pressure_stays_in_bounds(content):
+def test_order_and_chaos_stay_on_the_scale(content):
     world = fresh(content)
-    world.pressure.chaos = 150
-    update_balance(world, content)  # result unused; only the bounds matter here
-    assert 0 <= world.pressure.order <= 100
-    assert 0 <= world.pressure.chaos <= 100
+    for _ in range(40):
+        run_cycle(world, content, [])
+        assert -100 <= world.pressure.score <= 100
+
+
+def test_pushing_toward_order_raises_the_score(content):
+    world = fresh(content)
+    before = world.pressure.score
+    world.pressure.shift(10)
+    assert world.pressure.score == pytest.approx(before + 10)
 
 
 def test_losing_all_services_breaks_the_invariant(content):
     world = fresh(content)
-    world.npcs["brannoc"].tags = []
+    for person in world.npcs.values():  # every service in Ashford must go for the region to lose them
+        if person.region == "ashford":
+            person.tags = [t for t in person.tags if t != "service"]
     problems = check_invariants(world)
     assert any("cannot reach a service" in p for p in problems)

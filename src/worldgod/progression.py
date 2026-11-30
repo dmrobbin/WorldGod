@@ -1,0 +1,158 @@
+"""Class progression: changing class, and what a change takes away and gives.
+
+A person may change class once they meet the new class's prerequisites and can pay its training cost to a
+trainer of that class in the same region. Protected people cannot change class.
+
+What a change does:
+  - the person's level falls to 5 (or stays, if already lower). Levels above 5 are forgotten, and with them the
+    stat growth those levels gave. Levels 1 to 5 keep their growth, so the person keeps the foundation.
+  - the new class grows the person from level 6 on, so its stat increases arrive at the next level-ups.
+  - worn gear is taken off into the person's stash.
+  - specialty skills are forgotten. Core skills are kept.
+  - active passives are switched off, and the mana pool is recalculated for the new class.
+  - a champion's blessing is kept only if the goddess can still use the new class (see decide_blessing).
+"""
+from __future__ import annotations
+
+import random
+
+from .model import Event
+
+RESET_LEVEL = 5
+
+
+# --- class history ----------------------------------------------------------------
+
+def class_at(person, level: int) -> str:
+    """The class a person was in when they reached this level."""
+    current = person.cls
+    for cls, first_level in person.class_log:
+        if first_level <= level:
+            current = cls
+    return current
+
+
+def rebuild_stats(world, person, content) -> None:
+    """Replay a person's stat growth from level 1, using the class each level belongs to.
+
+    This is what makes a class change exact: stats are whatever the person's levels, and their classes, produce.
+    """
+    from .character import START_STAT, STATS, _cfg, grow
+    person.stats = {stat: START_STAT for stat in STATS}
+    cfg = _cfg(content)
+    for level in range(2, person.level + 1):
+        rng = random.Random(f"{world.seed}:{person.id}:{level}")
+        grow(person, content.classes[class_at(person, level)], rng, cfg)
+
+
+# --- prerequisites ----------------------------------------------------------------
+
+def royal_heir_class(monarch_cls: str) -> str | None:
+    """The class a monarch's named heir takes: a king names a prince, a queen a princess."""
+    from .roster import ROYAL_HEIRS
+    return next((heir for heir, monarch in ROYAL_HEIRS.items() if monarch == monarch_cls), None)
+
+
+def proclaimable(world, person) -> bool:
+    """A noble of the realm who a king or queen may name heir. Royal classes are never named again."""
+    content = world.content
+    spec = content.classes.get(person.cls, {})
+    return (spec.get("caste") == "noble" and not spec.get("special", False)
+            and not getattr(person, "monster_line", "") and person.faction is not None)
+
+
+def prerequisites_met(world, person, cls_name: str) -> str | None:
+    """None if the person may take this class; otherwise the reason they may not."""
+    content = world.content
+    if content.classes[cls_name].get("special"):
+        return "a royal class is granted by proclamation, not taught"  # special classes have no prerequisites, only the proclamation
+    spec = content.classes[cls_name].get("prerequisites", {})
+    from .gear import effective_stat, worn
+    if person.level < spec.get("level", 1):
+        return f"needs to reach level {spec['level']}"
+    for stat, minimum in spec.get("stats", {}).items():
+        if effective_stat(world, person, stat) <= minimum:
+            return f"needs more than {minimum} {stat}"
+    for sid in spec.get("skills", []):
+        if sid not in person.skills:
+            return f"needs the {content.skills[sid]['label']} skill"
+    for category in spec.get("equipped", []):
+        item = worn(world, person.id, "right_hand")
+        if item is None or item.category != category:
+            return f"needs a {category.replace('_', ' ')} in hand"
+    for category, count in spec.get("kills", {}).items():
+        if person.kills.get(category, 0) < count:
+            return f"needs {count} kill{'s' if count != 1 else ''} with a {category.replace('_', ' ')}"
+    for required in spec.get("classes", []):  # an advanced class can need the class it grows from
+        if person.cls != required:
+            return f"needs to be a {required.replace('_', ' ')} first"
+    return None
+
+
+def training_cost(content, cls_name: str) -> float:
+    return content.classes[cls_name].get("training_cost", content.config["progression"]["default_cost"])
+
+
+# --- the change -------------------------------------------------------------------
+
+def decide_blessing(world, person, new_cls: str) -> str:
+    """The goddess decides whether a champion keeps their blessing. Returns "kept", "abandoned" or ""."""
+    champion = next((c for c in world.champions if c.npc_id == person.id), None)
+    if champion is None:
+        return ""
+    goddess = world.goddesses[champion.goddess_id]
+    side = world.content.classes[new_cls].get("side", "neutral")
+    if side in (goddess.alignment, "neutral") or goddess.alignment == "discord":
+        return "kept"
+    world.champions.remove(champion)
+    goddess.power += champion.cost * world.content.config["goddesses"]["death_refund"]
+    return "abandoned"
+
+
+def retained_share(content, reclass_number: int) -> float:
+    """The share of their stats a person keeps on a change of class. It depends on how many changes they have
+    made: the first keeps all of it, the second most of it, and every later one a half (the last entry of the list
+    applies to all the rest)."""
+    shares = content.config["progression"]["retained_stats"]
+    if not isinstance(shares, list):
+        return float(shares)
+    return float(shares[min(reclass_number, len(shares)) - 1])
+
+
+def change_class(world, content, person, new_cls: str, n: int) -> None:
+    """Move a person into a new class, applying everything above. Assumes the change has been checked."""
+    from .character import _cfg, derive_power, xp_to_reach
+    from .gear import stow_all
+    from .mana import max_mana
+    from .skills import forget_specialties, learn
+    old_cls = person.cls
+    person.reclasses = getattr(person, "reclasses", 0) + 1  # the more classes, the harder to kill
+    blessing = decide_blessing(world, person, new_cls)
+    person.level = min(person.level, RESET_LEVEL)
+    person.class_log = [(c, first) for c, first in person.class_log if first <= person.level]
+    person.class_log.append((new_cls, person.level + 1))
+    person.cls = new_cls
+    person.archetype = content.classes[new_cls].get("archetype", person.archetype)  # and its work
+    before = dict(person.stats)
+    rebuild_stats(world, person, content)
+    keep = retained_share(content, person.reclasses)
+    for stat in person.stats:  # a share of what they were is kept, so reclassing is never a total loss
+        person.stats[stat] += keep * before.get(stat, 0.0)
+    family = content.classes[new_cls].get("family")
+    if family:  # every reclass into a family is a level of its legacy
+        person.legacy[family] = person.legacy.get(family, 0) + 1
+    cfg = _cfg(content)
+    person.xp = xp_to_reach(person.level, cfg)
+    derive_power(person, cfg)
+    person.power = person.base_power
+    stow_all(world, person)
+    person.active_skills = []
+    forget_specialties(world, person, content)
+    learn(world, person, content)
+    person.mp = min(person.mp, max_mana(content, person, world))
+    world.events.append(Event(cycle=n, kind="class", actor=person.id,
+                              text=f"{person.name} becomes a {new_cls} (was {old_cls}), "
+                                   f"and is now level {person.level}."))
+    if blessing == "abandoned":
+        world.events.append(Event(cycle=n, kind="goddess", actor=person.id,
+                                  text=f"The goddess abandons {person.name}, who no longer serves her cause."))

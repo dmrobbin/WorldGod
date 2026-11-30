@@ -1,0 +1,283 @@
+"""Monsters evolve along a line instead of changing class.
+
+A monster belongs to a line (content/monsters.yaml) and is at one of its stages. It stores bio-mass: each cycle the brood
+eats, the monsters on a line gain bio-mass (config monsters.biomass_per_food per unit eaten). Evolving to the next stage
+needs the stage's requirements met, and spends its bio-mass cost. Essence is a monster's mana: the stage sets the pool.
+
+A stage teaches its own skills (defined in monsters.yaml and merged into the skill table with `monster` and `stage`
+keys), so abilities and passives work through the same engine as people's skills.
+
+Lines are kept in one line for now; the code takes a line id everywhere so more lines can come later.
+"""
+from __future__ import annotations
+
+import random
+
+from .combat import DAMAGE_TYPES
+from .model import Event
+
+STATS = ("STR", "DEX", "CON", "INT", "WIS", "CHA")
+KINDS = ("passive", "active")
+# The effect keys the engine reads (see skills.passive_total and combat.combatant_of_person).
+EFFECT_KEYS = {"strength", "attack", "defence", "per_ally", "rally", "craft", "recruit", "persuade", "ward",
+               "dodge", "crit_chance", "crit_damage", "yield", "provision"} | set(DAMAGE_TYPES)
+
+
+def line_of(content, person) -> dict | None:
+    """The line a monster belongs to, or None for anyone who has not joined one."""
+    if not getattr(person, "monster_line", ""):
+        return None
+    return content.monsters.get(person.monster_line)
+
+
+def stage_index(line: dict, stage_id: str) -> int:
+    for i, stage in enumerate(line["stages"]):
+        if stage["id"] == stage_id:
+            return i
+    return -1
+
+
+def current_stage(content, person) -> dict | None:
+    line = line_of(content, person)
+    if line is None:
+        return None
+    i = stage_index(line, person.stage)
+    return line["stages"][i] if i >= 0 else None
+
+
+def next_stage(content, person) -> dict | None:
+    line = line_of(content, person)
+    if line is None:
+        return None
+    i = stage_index(line, person.stage)
+    return line["stages"][i + 1] if 0 <= i < len(line["stages"]) - 1 else None
+
+
+def unmet(content, person, stage: dict, cycle: int) -> list[str]:
+    """What still stands between this monster and the stage. Empty means it can evolve now."""
+    req = stage.get("requires", {})
+    out = []
+    cost = stage.get("cost", 0)
+    if person.biomass + 1e-9 < cost:
+        out.append(f"{cost:g} bio-mass (has {person.biomass:.1f})")
+    if "level" in req and person.level < req["level"]:
+        out.append(f"level {req['level']}")
+    for stat, minimum in req.get("stats", {}).items():
+        if not person.stats.get(stat, 0.0) > minimum:
+            out.append(f"{stat} above {minimum}")
+    for sid in req.get("skills", []):
+        if sid not in person.skills:
+            out.append(f"the skill {content.skills[sid]['label']}")
+    if "age" in req:
+        waited = cycle - person.stage_cycle
+        if waited < req["age"]:
+            out.append(f"{req['age'] - waited} more cycles at this stage")
+    return out
+
+
+def start_line(content, person, line_id: str, cycle: int) -> None:
+    """Put a creature on a line at its first stage, and teach it that stage's skills."""
+    line = content.monsters[line_id]
+    first = line["stages"][0]
+    person.monster_line = line_id
+    person.stage = first["id"]
+    person.stage_cycle = cycle
+    for skill in first.get("skills", []):
+        if skill["id"] not in person.skills:
+            person.skills.append(skill["id"])
+
+
+def evolve(content, person, stage: dict, cycle: int) -> None:
+    """Spend the bio-mass, move to the stage, grow its stats once, and teach it its skills."""
+    person.biomass -= stage.get("cost", 0)
+    person.stage = stage["id"]
+    person.stage_cycle = cycle
+    for stat, amount in stage.get("growth", {}).items():
+        person.stats[stat] = person.stats.get(stat, 0.0) + amount
+    for skill in stage.get("skills", []):
+        if skill["id"] not in person.skills:
+            person.skills.append(skill["id"])
+
+
+def feed(content, persons, units: float) -> None:
+    """Monsters on a line gain bio-mass for food they have eaten."""
+    per = content.config["monsters"]["biomass_per_food"]
+    for person in persons:
+        if getattr(person, "monster_line", ""):
+            person.biomass += units * per
+
+
+def branch_entry(content, person, cycle: int):
+    """The first branch of the current stage whose entry requirements the monster meets, as (line id, entry stage).
+    A stage lists its branches as "line/stage" references, in the order they are tried. None if no branch qualifies."""
+    stage = current_stage(content, person)
+    for ref in (stage or {}).get("branches", []):
+        line_id, sid = ref.split("/", 1)
+        line = content.monsters[line_id]
+        entry = line["stages"][stage_index(line, sid)]
+        if not unmet(content, person, entry, cycle):
+            return line_id, entry
+    return None
+
+
+def branch(content, person, line_id: str, entry: dict, cycle: int) -> None:
+    """Move the monster onto another line, at its entry stage, and teach that stage's skills."""
+    person.biomass -= entry.get("cost", 0)
+    person.monster_line = line_id
+    person.stage = entry["id"]
+    person.stage_cycle = cycle
+    for skill in entry.get("skills", []):
+        if skill["id"] not in person.skills:
+            person.skills.append(skill["id"])
+
+
+MUTATION_SLOTS = ("head", "torso", "arms", "legs", "left_hand", "right_hand")
+TRIGGERS = ("passive", "battle_start", "on_hit_taken", "on_hit_landed", "half_health", "first_hit_landed")
+
+
+def mutation_problems(content) -> list[str]:
+    """Everything wrong with the mutation content, as messages. Empty means it is consistent."""
+    out = []
+    mutations = content.mutations or {}
+    for mid, spec in mutations.items():
+        where = f"mutation {mid}"
+        if spec.get("slot") not in MUTATION_SLOTS:
+            out.append(f"{where}: slot must be one of {', '.join(MUTATION_SLOTS)}")
+        if spec.get("trigger", "passive") not in TRIGGERS:
+            out.append(f"{where}: trigger must be one of {', '.join(TRIGGERS)}")
+        if spec.get("upgrades") and spec["upgrades"] not in mutations:
+            out.append(f"{where}: upgrades a mutation that does not exist: {spec['upgrades']}")
+        if spec.get("trigger", "passive") != "passive" and not spec.get("status"):
+            out.append(f"{where}: a triggered mutation needs a status")
+    return out
+
+
+def grow_mutation(world, content, person, cycle: int) -> str | None:
+    """A monster that evolves grows one body part: a random tier-1 part for an open slot, or, when every slot is
+    filled, a random upgrade of a part it already has. A player-controlled creature will pick through
+    world.settings["mutation_chooser"] instead, if one is set: chooser(world, person, options) -> mutation id or None."""
+    mutations = content.mutations or {}
+    if not mutations:
+        return None
+    rng = random.Random(f"{world.seed}:{cycle}:mutate:{person.id}")
+    open_slots = [slot for slot in MUTATION_SLOTS if slot not in person.mutations]
+    if open_slots:
+        options = sorted(m for m, spec in mutations.items()
+                         if spec["slot"] in open_slots and not spec.get("upgrades"))
+    else:
+        options = sorted(m for m, spec in mutations.items()
+                         if spec.get("upgrades") and person.mutations.get(spec["slot"]) == spec["upgrades"])
+    if not options:
+        return None
+    chooser = world.settings.get("mutation_chooser")
+    pick = chooser(world, person, options) if chooser else rng.choice(options)
+    if pick is None:
+        return None
+    slot = mutations[pick]["slot"]
+    base = person.mutations.get(slot)
+    person.mutations[slot] = pick
+    if base is None:
+        person.mutation_order.append(pick)
+    else:  # an upgrade takes the base part's place in the name, so the name keeps its order
+        person.mutation_order[person.mutation_order.index(base)] = pick
+    refresh_name(content, person)
+    world.events.append(Event(cycle=cycle, kind="monster", text=f"{person.name} grows {mutations[pick].get('label', pick)}.",
+                              actor=person.id))
+    return pick
+
+
+def refresh_name(content, person) -> None:
+    """A monster's name is its grown parts, in order, then its line and stage, as in
+    'Brainy-regenerating-armored Marrow Brood Spitter'. A creature with no line keeps its name."""
+    line = content.monsters.get(getattr(person, "monster_line", "") or "")
+    if line is None:
+        return
+    stage = current_stage(content, person) or {}
+    adjectives = [content.mutations[m].get("adjective", content.mutations[m].get("label", m).lower())
+                  for m in person.mutation_order if m in content.mutations]
+    words = [a.lower() for a in adjectives]
+    if words:
+        words[0] = words[0][:1].upper() + words[0][1:]
+    prefix = ("-".join(words) + " ") if words else ""
+    person.name = f"{prefix}{line.get('label', '').title()} {stage.get('label', stage.get('id', '')).title()}".strip()
+
+
+def evolve_monsters(world, content, cycle: int) -> None:
+    """Each monster that is ready evolves, and the realm's record says so. A stage's branches are tried first, in order;
+    the next stage of the monster's own line is the fallback."""
+    for person in sorted(world.npcs.values(), key=lambda p: p.id):
+        picked = branch_entry(content, person, cycle)
+        if picked is not None:
+            line_id, entry = picked
+            branch(content, person, line_id, entry, cycle)
+            world.events.append(Event(cycle=cycle, kind="monster",
+                                      text=f"{person.name} branches into {entry.get('label', entry['id'])}.", actor=person.id))
+            continue
+        nxt = next_stage(content, person)
+        if nxt is None or unmet(content, person, nxt, cycle):
+            continue
+        evolve(content, person, nxt, cycle)
+        refresh_name(content, person)
+        world.events.append(Event(cycle=cycle, kind="monster", text=f"{person.name} evolves into {nxt.get('label', nxt['id'])}.",
+                                  actor=person.id))
+        grow_mutation(world, content, person, cycle)  # each evolution grows a body part
+
+
+def merge_into_skills(lines: dict, skills: dict) -> None:
+    """Add every stage's skills to the skill table, marked with their line and stage."""
+    for line_id, line in lines.items():
+        for stage in line.get("stages", []):
+            for skill in stage.get("skills", []):
+                entry = {k: v for k, v in skill.items() if k != "id"}
+                entry["monster"] = line_id
+                entry["stage"] = stage["id"]
+                entry["level"] = stage.get("requires", {}).get("level", 1)
+                skills[skill["id"]] = entry
+
+
+def problems(lines: dict, content) -> list[str]:
+    """Everything wrong with the monster lines, as a list of messages. Empty means they are consistent."""
+    out = []
+    if content.config.get("monsters", {}).get("default_line", "") not in ("", *lines):
+        out.append("monsters.default_line names a line that does not exist")
+    for line_id, line in lines.items():
+        stages = line.get("stages") or []
+        if not stages:
+            out.append(f"line {line_id}: needs at least one stage")
+            continue
+        ids = [s.get("id") for s in stages]
+        if len(set(ids)) != len(ids):
+            out.append(f"line {line_id}: stage ids repeat")
+        if stages[0].get("cost", 0) != 0:
+            out.append(f"line {line_id}: the first stage costs nothing")
+        for stage in stages:
+            where = f"line {line_id}, stage {stage.get('id')}"
+            if not stage.get("id"):
+                out.append(f"line {line_id}: a stage has no id")
+            if stage.get("cost", 0) < 0 or stage.get("essence", 0) < 0:
+                out.append(f"{where}: cost and essence must be zero or more")
+            req = stage.get("requires", {})
+            for stat in list(req.get("stats", {})) + list(stage.get("growth", {})):
+                if stat not in STATS:
+                    out.append(f"{where}: unknown stat {stat}")
+            for ref in stage.get("branches", []):
+                target, _, sid = ref.partition("/")
+                if target not in lines or sid not in {s.get("id") for s in lines[target].get("stages", [])}:
+                    out.append(f"{where}: branch {ref} names a stage that does not exist")
+            for sid in req.get("skills", []):
+                if sid not in content.skills and sid not in {s["id"] for st in stages for s in st.get("skills", [])}:
+                    out.append(f"{where}: needs a skill that does not exist: {sid}")
+            for skill in stage.get("skills", []):
+                sid = skill.get("id")
+                if not sid:
+                    out.append(f"{where}: a skill has no id")
+                    continue
+                if skill.get("kind") not in KINDS:
+                    out.append(f"{where}: skill {sid} must be passive or active")
+                if skill.get("kind") == "active" and skill.get("ability") not in content.abilities:
+                    out.append(f"{where}: skill {sid} names an ability that does not exist: {skill.get('ability')}")
+                if skill.get("kind") == "passive":
+                    for key in skill.get("effect", {}):
+                        if key not in EFFECT_KEYS:
+                            out.append(f"{where}: skill {sid} has an unknown effect {key}")
+    return out

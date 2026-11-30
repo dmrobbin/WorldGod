@@ -1,0 +1,228 @@
+"""Expeditions: a party of adventurers goes through a dungeon, room by room, and comes back.
+
+Rules:
+  - Only a party of people of the combat caste, from the same region, can go. Its rank is the lowest rank among its
+    members (ranks.py). It may not enter a dungeon ranked above it.
+  - Rooms are taken in order. An encounter is a fight (combat.py). A trap hurts everyone standing. A safe room
+    (a camp) needs a camp kit to heal: one kit, carried by someone in the party, heals everyone in the room and is used
+    up. Mana comes back for everyone, kit or no kit. A treasure room pays out its coin. The boss room
+    ends the run if the party wins.
+  - Hit points, potions and wounds carry from room to room and into the next run.
+  - Every monster that falls gives experience to the fighters who are still standing, scaled by the dungeon's
+    strength. A party that retreats keeps the experience it earned. Experience is paid to survivors at the end of
+    the run, so a fighter who dies earns nothing from the run in which they died.
+  - A fighter whose hit points run out is downed. A downed fighter who is not finished off is carried out with one
+    hit point. A run that downs everyone is a wipe. A party that flees keeps the dungeon open.
+  - When a run ends, each downed fighter may die (config `death_chance`). A death sets their power to zero, which
+    the cycle's death step (succession.py) then records.
+  - Clearing a dungeon promotes its survivors who share its rank, once they have enough such clears (ranks.py).
+  - Loot the party carries out goes into the party's stash. Coin goes straight to those standing at the time.
+"""
+from __future__ import annotations
+
+from . import dungeon_ops, ranks
+from .combat import Combatant, camp_gain, combatant_of_monster, combatant_of_person, fight
+from .model import Event, Party
+from .rules import is_human
+
+
+def rest_in_safe_room(world, combat_cfg: dict, fighters: list, people: dict) -> bool:
+    """A safe room: one camp kit, carried by someone in the party, heals every fighter in it, and that kit is used up.
+    Mana comes back for everyone, kit or no kit. Returns whether a kit was used."""
+    from .mana import rest as mana_rest
+    item = combat_cfg["camp_item"]
+    carrier = next((people[f.key] for f in fighters if f.key in people and people[f.key].inventory.get(item, 0) >= 1),
+                   None)
+    if carrier is not None:
+        carrier.inventory[item] -= 1
+        for f in fighters:
+            f.hp += camp_gain(combat_cfg, f, has_kit=True)
+    for f in fighters:
+        if f.key in people:
+            mana_rest(world, people[f.key])
+    return carrier is not None
+
+
+def death_chance(content, person) -> float:
+    """A downed fighter's chance of dying: the base chance if they have never changed class, and 1 / (offset +
+    reclasses) after. The more they have been reclassed, the harder they are to kill."""
+    cfg = content.config["dungeons"]
+    reclasses = getattr(person, "reclasses", 0)
+    if reclasses == 0:
+        return cfg["death_chance"]
+    return 1.0 / (cfg["death_reclass_offset"] + reclasses)
+
+
+def _living_person(world, person_id: str):
+    return world.npcs.get(person_id) or world.players.get(person_id)
+
+
+def form_party(world, content, member_ids: list[str], party_id: str | None = None) -> Party:
+    """Gather a party. Raises ValueError with the reason if the members cannot go together."""
+    cfg = content.config["dungeons"]
+    if not member_ids:
+        raise ValueError("a party needs at least one member")
+    if len(member_ids) > cfg["max_party"]:
+        raise ValueError(f"a party holds at most {cfg['max_party']} people")
+    members = []
+    for pid in member_ids:
+        person = _living_person(world, pid)
+        if person is None:
+            raise ValueError(f"{pid} is not living")
+        if person.id in world.npcs and not is_human(world, person):
+            raise ValueError(f"{person.name} is not a person")
+        if "adventurer" not in person.tags and content.classes[person.cls].get("caste") != "combat":
+            raise ValueError(f"{person.name} is a {person.cls}, not an adventurer or of the combat caste")
+        members.append(person)
+    regions = {p.region for p in members}
+    if len(regions) > 1:
+        raise ValueError("the party must form in one region")
+    pid = party_id or f"party-{len(world.parties) + 1}"
+    party = Party(id=pid, members=list(member_ids), region=regions.pop())
+    world.parties[pid] = party
+    return party
+
+
+def run(world, content, dungeon, party: Party, rng, cycle: int) -> dict:
+    """Send a party through a dungeon. Returns the record of the run (also kept in world.expeditions)."""
+    cfg = content.config["dungeons"]
+    combat_cfg = content.config["combat"]
+    dungeon.last_entered = cycle  # regeneration waits until no one has entered for rest_cycles
+    record = {"cycle": cycle, "dungeon": dungeon.id, "theme": dungeon.theme, "party": party.id,
+              "members": [], "outcome": "", "rooms_cleared": 0, "downed": [], "downed_ids": [], "died": [], "coin": 0.0,
+              "loot": {}, "xp": 0.0, "dungeon_rank": dungeon.rank, "party_rank": "", "log": []}
+
+    members = [m for m in (_living_person(world, pid) for pid in party.members) if m is not None]
+    record["members"] = [m.name for m in members]
+    if dungeon.status != "open":
+        record["outcome"] = "closed"
+        return _finish(world, record)
+    party_rank = ranks.party_rank(content, members)
+    record["party_rank"] = party_rank
+    if not members or ranks.index(content, dungeon.rank) > ranks.index(content, party_rank):
+        record["outcome"] = "refused"
+        record["log"].append(f"a party of rank {party_rank} may not enter a rank {dungeon.rank} dungeon")
+        return _finish(world, record)
+
+    fighters = {m.id: combatant_of_person(world, m, side="party") for m in members}
+    people = {m.id: m for m in members}
+    downed: set[str] = set()
+    xp_earned = {m.id: 0.0 for m in members}
+
+    def standing() -> list[Combatant]:
+        return [c for key, c in fighters.items() if key not in downed and c.hp > 0]
+
+    def settle(key: str) -> None:
+        """A fighter's hit points are kept on their person, so they carry into the next room and the next run."""
+        person = people[key]
+        person.hp = fighters[key].hp
+        if fighters[key].hp <= 0 and key not in downed:
+            downed.add(key)
+            record["downed"].append(person.name)
+            record["downed_ids"].append(key)
+            record["log"].append(f"{person.name} is downed.")
+
+    outcome = "cleared"
+    sealed = False  # a castle room has been entered: no retreat from here
+    for index, room in enumerate(dungeon.rooms):
+        if room.locked:
+            sealed = True
+        if not standing():
+            outcome = "wiped"
+            break
+        if room.kind in ("encounter", "boss"):
+            foe_key = f"{index}-foe"
+            foes = [combatant_of_monster(room, foe_key, room.label)]
+            result = fight(content, rng, standing(), foes, can_flee=not sealed)
+            record["log"].extend(result.log)
+            for key in fighters:
+                if key in people and key in result.hp:
+                    fighters[key].hp = result.hp[key]
+                    people[key].mp = result.mp.get(key, people[key].mp)  # mana spent in the fight stays spent
+                    record["abilities"] = record.get("abilities", 0) + result.abilities_used.get(key, 0)
+                    if key in result.potions_used:
+                        people[key].inventory[combat_cfg["potion_item"]] = max(
+                            0, people[key].inventory.get(combat_cfg["potion_item"], 0) - result.potions_used[key])
+                        fighters[key].potions = int(people[key].inventory.get(combat_cfg["potion_item"], 0))
+                    settle(key)
+            if foe_key in result.fallen:  # a kill: everyone still standing shares its experience
+                for key in fighters:
+                    if key in people and fighters[key].hp > 0 and key not in downed:
+                        xp_earned[key] += room.xp
+            for material, amount in result.loot.items():
+                record["loot"][material] = record["loot"].get(material, 0.0) + amount
+                party.stash[material] = party.stash.get(material, 0.0) + amount
+            if result.winner == "fled":
+                outcome = "retreated"
+                break
+            if result.winner == "foes":
+                outcome = "wiped"
+                break
+            record["rooms_cleared"] += 1
+            if room.kind == "boss":
+                paid = dungeon_ops.pay_out(world, content, dungeon, room.coin,
+                                           [people[c.key] for c in standing() if c.key in people],
+                                           f"loot from {dungeon.id}")
+                record["coin"] += paid
+                record["log"].append(f"The {room.label} falls. {paid:.1f} coin is paid out.")
+        elif room.kind == "trap":
+            for c in standing():
+                c.hp = max(0.0, c.hp - room.damage)
+                settle(c.key)
+            record["log"].append(f"A trap springs on the party for {room.damage:.1f} each.")
+            record["rooms_cleared"] += 1
+        elif room.kind == "camp":  # a safe room: a camp kit heals everyone in it
+            here = standing()
+            used = rest_in_safe_room(world, combat_cfg, here, people)
+            for c in here:
+                settle(c.key)
+            record["log"].append("The party rests in a safe room. A camp kit is used up and everyone is healed."
+                                 if used else "The party rests in a safe room, but no one carries a camp kit.")
+            record["rooms_cleared"] += 1
+        elif room.kind == "treasure":
+            recipients = [people[c.key] for c in standing() if c.key in people]
+            paid = dungeon_ops.pay_out(world, content, dungeon, room.coin, recipients,
+                                       f"treasure from {dungeon.id}")
+            record["coin"] += paid
+            record["log"].append(f"The party finds {paid:.1f} coin.")
+            record["rooms_cleared"] += 1
+
+    if outcome == "cleared":
+        dungeon.status = "cleared"
+        back = dungeon_ops.collapse(world, dungeon, f"{dungeon.id} is cleared")
+        record["log"].append(f"{dungeon.id} is cleared. {back:.1f} power returns to its god.")
+    record["outcome"] = outcome
+
+    for key in list(downed):  # a downed fighter may not survive the trip out
+        person = people[key]
+        if rng.random() < death_chance(content, person):
+            person.power = 0.0
+            record["died"].append(person.name)
+            record["log"].append(f"{person.name} dies of their wounds.")
+        else:
+            person.hp = max(1.0, person.hp)
+    survivors = [m for m in members if m.power > 0]
+    for person in survivors:  # experience is paid out now, to those who came out alive
+        if xp_earned[person.id] > 0:
+            world.pending_xp.append((person.id, xp_earned[person.id], "", 1.0))
+            record["xp"] += xp_earned[person.id]
+        if outcome == "cleared" and person.rank == dungeon.rank:
+            person.clears += 1
+            if ranks.promote_if_due(content, person):
+                record["log"].append(f"{person.name} is promoted to rank {person.rank}.")
+                world.events.append(Event(cycle=cycle, kind="rank", actor=person.id,
+                                          text=f"{person.name} is promoted to rank {person.rank}."))
+    return _finish(world, record)
+
+
+def _finish(world, record: dict) -> dict:
+    world.expeditions.append(record)
+    world.events.append(_event(record))
+    return record
+
+
+def _event(record: dict):
+    text = (f"Party {record['party']} (rank {record['party_rank'] or '-'}) went into {record['dungeon']} "
+            f"(rank {record['dungeon_rank']}): {record['outcome']}, {record['rooms_cleared']} rooms cleared, "
+            f"{record['xp']:.0f} experience, {record['coin']:.1f} coin.")
+    return Event(cycle=record["cycle"], kind="expedition", text=text)

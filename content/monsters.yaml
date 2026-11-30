@@ -1,0 +1,1256 @@
+# Monster lines: how monsters evolve. A monster belongs to a line, is at one of its stages, and stores bio-mass.
+#   cost:      bio-mass spent to reach the stage (the first stage costs nothing)
+#   rating:    the stage's threat, F (weakest) to A (strongest). Dungeon spawns will draw on it later.
+#   requires:  level, stats (strictly above), skills (known already), age (cycles at the previous stage)
+#   essence:   the monster's pool (its mana) at this stage
+#   growth:    stats added once, when the stage is reached
+#   skills:    skills the stage teaches. passive: effect. active: ability (from abilities.yaml) and mp.
+# Designed in the designer page (python simulate.py designer), then merged here.
+lines:
+  marrow_brood:
+    label: Marrow brood
+    description: The brood of Marrow Wood. Each stage eats its way up from a larva to the queen's guard, and each stage is
+      harder to kill than the last.
+    stages:
+    - id: larva
+      label: Larva
+      rating: F
+      cost: 0
+      essence: 6
+      skills:
+      - id: brood_bite
+        label: Brood Bite
+        kind: active
+        action: brood_bite
+        ability: quick_knife
+        mp: 2
+        gear: any
+        description: A quick bite that bleeds. 2 mana per use.
+      branches:
+      - marrow_brood/drone
+      - spinner_brood/web_drone
+      - stalker_brood/nymph
+      - burrower_brood/burrow_grub
+    - id: drone
+      label: Drone
+      rating: E
+      cost: 0
+      requires:
+        level: 2
+        stats:
+          STR: 5
+        age: 2
+      essence: 12
+      growth:
+        STR: 3
+      skills:
+      - id: hard_shell
+        label: Hard Shell
+        kind: passive
+        effect:
+          defence: 0.05
+        gear: any
+        description: A hard shell that turns the odd blow. +5% defence.
+      - id: lash
+        label: Lash
+        kind: active
+        action: lash
+        ability: raid_cut
+        mp: 2
+        gear: any
+        description: A slashing lash that bleeds the foe for two turns. 2 mana per use.
+    - id: warrior
+      label: Warrior
+      rating: D
+      cost: 3
+      requires:
+        level: 4
+        stats:
+          STR: 8
+        skills:
+        - hard_shell
+        age: 3
+      essence: 18
+      growth:
+        STR: 4
+        CON: 3
+      skills:
+      - id: chitin_plates
+        label: Chitin Plates
+        kind: passive
+        effect:
+          defence: 0.07
+        gear: any
+        description: Plates of chitin that turn blows. +7% defence.
+      - id: brood_crush
+        label: Brood Crush
+        kind: active
+        action: brood_crush
+        ability: power_strike
+        mp: 3
+        gear: any
+        description: A heavy blow with the whole body. 3 mana per use.
+    - id: spitter
+      label: Spitter
+      rating: C
+      cost: 10
+      requires:
+        level: 7
+        stats:
+          CON: 10
+        skills:
+        - chitin_plates
+        age: 3
+      essence: 26
+      growth:
+        CON: 4
+      skills:
+      - id: thick_ichor
+        label: Thick Ichor
+        kind: passive
+        effect:
+          ward: 0.05
+        gear: any
+        description: Ichor that thickens and turns the venom aside. +5% ward.
+      - id: venom_spit
+        label: Venom Spit
+        kind: active
+        action: venom_spit
+        ability: venomous_hex
+        mp: 9
+        gear: any
+        description: A spit of venom that poisons the foe for three turns. 9 mana per use.
+    - id: guardian
+      label: Guardian
+      rating: B
+      cost: 20
+      requires:
+        level: 11
+        stats:
+          STR: 14
+          CON: 13
+        skills:
+        - venom_spit
+        age: 4
+      essence: 36
+      growth:
+        STR: 5
+        CON: 5
+      skills:
+      - id: carapace
+        label: Carapace
+        kind: passive
+        effect:
+          defence: 0.12
+        gear: any
+        description: A thick carapace that turns most blows. +12% defence.
+      - id: brood_slam
+        label: Brood Slam
+        kind: active
+        action: brood_slam
+        ability: crushing_shove
+        mp: 4
+        gear: any
+        description: A slam that stuns the foe for two turns. 4 mana per use.
+    - id: queens_guard
+      label: Queen's guard
+      rating: A
+      cost: 40
+      requires:
+        level: 16
+        stats:
+          CON: 18
+          STR: 16
+        skills:
+        - brood_slam
+        age: 5
+      essence: 60
+      growth:
+        CON: 6
+        STR: 6
+        INT: 4
+      skills:
+      - id: brood_mind
+        label: Brood Mind
+        kind: passive
+        effect:
+          strength: 0.08
+        gear: any
+        description: The brood's will steadies the guard. +8% strength.
+      - id: swarm_sweep
+        label: Swarm Sweep
+        kind: active
+        action: swarm_sweep
+        ability: scythe_swing
+        mp: 2
+        gear: any
+        description: A sweep that strikes every foe in the fight. 2 mana per use.
+  spinner_brood:
+    label: Spinner brood
+    description: The web-weavers. They wait in the silk and bind the foe before they strike.
+    stages:
+    - id: web_drone
+      label: Web Drone
+      rating: E
+      cost: 0
+      requires:
+        level: 2
+        stats:
+          WIS: 5
+        age: 2
+      essence: 12
+      growth:
+        WIS: 3
+      skills:
+      - id: spit_silk
+        label: Spit Silk
+        kind: active
+        ability: hex
+        action: spit_silk
+        mp: 3
+        gear: any
+        description: A thread of silk that weakens the foe for two turns. 3 mana per use.
+    - id: silk_spinner
+      label: Silk Spinner
+      rating: D
+      cost: 3
+      requires:
+        level: 4
+        stats:
+          WIS: 8
+        skills:
+        - spit_silk
+        age: 3
+      essence: 18
+      growth:
+        WIS: 4
+        CON: 2
+      skills:
+      - id: silk_veil
+        label: Silk Veil
+        kind: passive
+        effect:
+          ward: 0.04
+        gear: any
+        description: A veil of silk that turns magic aside. +4% ward.
+      - id: web_bind
+        label: Web Bind
+        kind: active
+        ability: hex
+        action: web_bind
+        mp: 3
+        gear: any
+        description: A binding web that weakens the foe for two turns. 3 mana per use.
+    - id: venom_weaver
+      label: Venom Weaver
+      rating: C
+      cost: 10
+      requires:
+        level: 7
+        stats:
+          WIS: 11
+          INT: 8
+        skills:
+        - web_bind
+        age: 3
+      essence: 26
+      growth:
+        INT: 4
+      skills:
+      - id: spinners_patience
+        label: Spinners Patience
+        kind: passive
+        effect:
+          strength: 0.04
+        gear: any
+        description: A patient web lets the weaver strike true. +4% strength.
+      - id: weaver_venom
+        label: Weaver Venom
+        kind: active
+        ability: venomous_hex
+        action: weaver_venom
+        mp: 9
+        gear: any
+        description: A venom in the silk that poisons the foe for three turns. 9 mana per use.
+    - id: web_matriarch
+      label: Web Matriarch
+      rating: B
+      cost: 20
+      requires:
+        level: 11
+        stats:
+          WIS: 13
+          INT: 14
+        skills:
+        - weaver_venom
+        age: 4
+      essence: 36
+      growth:
+        INT: 5
+        WIS: 5
+      skills:
+      - id: web_mind
+        label: Web Mind
+        kind: passive
+        effect:
+          ward: 0.06
+        gear: any
+        description: A mind spread through the web. +6% ward.
+      - id: matriarch_cage
+        label: Matriarch Cage
+        kind: active
+        ability: greater_hex
+        action: matriarch_cage
+        mp: 5
+        gear: any
+        description: A cage of curse that weakens the foe and leaves it open to blows. 5 mana per use.
+  stalker_brood:
+    label: Stalker brood
+    description: The ambushers. Quick, quiet and patient, they strike from where the foe is not looking.
+    stages:
+    - id: nymph
+      label: Nymph
+      rating: E
+      cost: 0
+      requires:
+        level: 2
+        stats:
+          DEX: 5
+        age: 2
+      essence: 12
+      growth:
+        DEX: 3
+      skills:
+      - id: quick_bite
+        label: Quick Bite
+        kind: active
+        ability: quick_knife
+        action: quick_bite
+        mp: 2
+        gear: any
+        description: A quick bite that bleeds the foe for two turns. 2 mana per use.
+    - id: lurker
+      label: Lurker
+      rating: D
+      cost: 3
+      requires:
+        level: 4
+        stats:
+          DEX: 8
+        skills:
+        - quick_bite
+        age: 3
+      essence: 18
+      growth:
+        DEX: 4
+      skills:
+      - id: lurk
+        label: Lurk
+        kind: passive
+        effect:
+          defence: 0.05
+        gear: any
+        description: Still in the grass, hard to find. +5% defence.
+      - id: pounce
+        label: Pounce
+        kind: active
+        ability: ambush
+        action: pounce
+        mp: 3
+        gear: any
+        description: A pounce from cover that bleeds the foe. 3 mana per use.
+    - id: ambusher
+      label: Ambusher
+      rating: C
+      cost: 10
+      requires:
+        level: 7
+        stats:
+          DEX: 11
+          STR: 8
+        skills:
+        - pounce
+        age: 3
+      essence: 26
+      growth:
+        STR: 4
+      skills:
+      - id: ambush_reflex
+        label: Ambush Reflex
+        kind: passive
+        effect:
+          strength: 0.05
+        gear: any
+        description: The ambusher strikes the moment the foe turns. +5% strength.
+      - id: ambush_kill
+        label: Ambush Kill
+        kind: active
+        ability: assassin_strike
+        action: ambush_kill
+        mp: 4
+        gear: any
+        description: A killing strike from cover that marks the foe for the next blow. 4 mana per use.
+    - id: reaper
+      label: Reaper
+      rating: B
+      cost: 20
+      requires:
+        level: 11
+        stats:
+          DEX: 14
+          STR: 10
+        skills:
+        - ambush_kill
+        age: 4
+      essence: 36
+      growth:
+        DEX: 5
+        STR: 3
+      skills:
+      - id: reapers_cloak
+        label: Reapers Cloak
+        kind: passive
+        effect:
+          defence: 0.08
+        gear: any
+        description: A cloak of shadow that turns the blow. +8% defence.
+      - id: reaper_mark
+        label: Reaper Mark
+        kind: active
+        ability: mark_for_death
+        action: reaper_mark
+        mp: 6
+        gear: any
+        description: A mark that makes the foe the next target of every blow. 6 mana per use.
+  burrower_brood:
+    label: Burrower brood
+    description: The diggers. Heavy and slow to start, they make a wall of their own bodies and break the line.
+    stages:
+    - id: burrow_grub
+      label: Burrow Grub
+      rating: E
+      cost: 0
+      requires:
+        level: 2
+        stats:
+          CON: 5
+        age: 2
+      essence: 12
+      growth:
+        CON: 3
+      skills:
+      - id: dig_bite
+        label: Dig Bite
+        kind: active
+        ability: pick_strike
+        action: dig_bite
+        mp: 2
+        gear: any
+        description: A blow with the digging jaws. 2 mana per use.
+    - id: mound_back
+      label: Mound Back
+      rating: D
+      cost: 3
+      requires:
+        level: 4
+        stats:
+          CON: 8
+        skills:
+        - dig_bite
+        age: 3
+      essence: 18
+      growth:
+        CON: 4
+        STR: 2
+      skills:
+      - id: mound_hide
+        label: Mound Hide
+        kind: passive
+        effect:
+          defence: 0.08
+        gear: any
+        description: A hide thick as earth. +8% defence.
+      - id: mound_shove
+        label: Mound Shove
+        kind: active
+        ability: shove
+        action: mound_shove
+        mp: 2
+        gear: any
+        description: 'A shove that knocks the foe off balance: it loses its next turn. 2 mana per use.'
+    - id: tunneler
+      label: Tunneler
+      rating: C
+      cost: 10
+      requires:
+        level: 7
+        stats:
+          CON: 11
+          STR: 8
+        skills:
+        - mound_shove
+        age: 3
+      essence: 26
+      growth:
+        STR: 4
+      skills:
+      - id: earth_bones
+        label: Earth Bones
+        kind: passive
+        effect:
+          strength: 0.05
+        gear: any
+        description: Bones like stone. +5% strength.
+      - id: tunnel_rush
+        label: Tunnel Rush
+        kind: active
+        ability: crushing_shove
+        action: tunnel_rush
+        mp: 4
+        gear: any
+        description: A rush from underground that stuns the foe for two turns. 4 mana per use.
+    - id: rockjaw
+      label: Rockjaw
+      rating: B
+      cost: 20
+      requires:
+        level: 11
+        stats:
+          CON: 14
+          STR: 12
+        skills:
+        - tunnel_rush
+        age: 4
+      essence: 36
+      growth:
+        CON: 5
+        STR: 4
+      skills:
+      - id: stone_hide
+        label: Stone Hide
+        kind: passive
+        effect:
+          defence: 0.1
+        gear: any
+        description: A hide that stone cannot break. +10% defence.
+      - id: rockjaw_crush
+        label: Rockjaw Crush
+        kind: active
+        ability: crushing_shove
+        action: rockjaw_crush
+        mp: 4
+        gear: any
+        description: A crushing bite that stuns the foe for two turns. 4 mana per use.
+  undead_spirit:
+    label: Undead spirit
+    description: 'A wandering spirit that settles into a body: a zombie or a skeleton.'
+    stages:
+    - id: spirit
+      label: Spirit
+      rating: F
+      cost: 0
+      essence: 6
+      branches:
+      - zombie/zombie
+      - skeleton/skeleton
+      skills:
+      - id: chill_touch
+        label: Chill Touch
+        kind: active
+        ability: hex
+        action: chill_touch
+        mp: 3
+        gear: any
+        description: A cold touch that weakens the living for two turns. 3 mana per use.
+  zombie:
+    label: Zombie
+    description: A body that will not stay down, and grows heavier as it rots.
+    stages:
+    - id: zombie
+      label: Zombie
+      rating: E
+      cost: 0
+      essence: 12
+      skills:
+      - id: shamble
+        label: Shamble
+        kind: passive
+        effect:
+          defence: 0.03
+        gear: any
+        description: A body that keeps coming. +3% defence.
+    - id: zombie_hunk
+      label: Zombie hunk
+      rating: D
+      cost: 8
+      requires:
+        level: 4
+        stats:
+          CON: 8
+        skills:
+        - shamble
+        age: 3
+      essence: 18
+      growth:
+        CON: 4
+      skills:
+      - id: hunk_bulk
+        label: Hunk Bulk
+        kind: passive
+        effect:
+          defence: 0.08
+        gear: any
+        description: A bulk of rotting flesh. +8% defence.
+      - id: hunk_slam
+        label: Hunk Slam
+        kind: active
+        ability: shove
+        action: hunk_slam
+        mp: 2
+        gear: any
+        description: 'A heavy shove that knocks the foe off balance: it loses its next turn. 2 mana per use.'
+  skeleton:
+    label: Skeleton
+    description: Bone that has learned to fight, and then to lead.
+    stages:
+    - id: skeleton
+      label: Skeleton
+      rating: E
+      cost: 0
+      essence: 12
+      skills:
+      - id: bone_guard
+        label: Bone Guard
+        kind: passive
+        effect:
+          defence: 0.04
+        gear: any
+        description: Bone that turns the blow. +4% defence.
+    - id: skeleton_knight
+      label: Skeleton knight
+      rating: D
+      cost: 8
+      requires:
+        level: 4
+        stats:
+          STR: 8
+        skills:
+        - bone_guard
+        age: 3
+      essence: 18
+      growth:
+        STR: 4
+      skills:
+      - id: oath_blade
+        label: Oath Blade
+        kind: active
+        ability: power_strike
+        action: oath_blade
+        mp: 3
+        gear: any
+        description: A blow with a rusted blade. 3 mana per use.
+      - id: knight_shield
+        label: Knight Shield
+        kind: passive
+        effect:
+          defence: 0.06
+        gear: shield
+        description: A bone shield. +6% defence.
+    - id: skeleton_lord
+      label: Skeleton lord
+      rating: B
+      cost: 20
+      requires:
+        level: 11
+        stats:
+          STR: 14
+          CON: 12
+        skills:
+        - oath_blade
+        age: 4
+      essence: 36
+      growth:
+        STR: 5
+        CON: 3
+      skills:
+      - id: lord_command
+        label: Lord Command
+        kind: passive
+        effect:
+          strength: 0.06
+        gear: any
+        description: The lord's will steadies the dead. +6% strength.
+      - id: bone_crush
+        label: Bone Crush
+        kind: active
+        ability: crushing_shove
+        action: bone_crush
+        mp: 4
+        gear: any
+        description: A crushing blow that stuns the foe for two turns. 4 mana per use.
+  worm:
+    label: Giant worm
+    description: A slow worm that grows into a bully of the soil.
+    stages:
+    - id: giant_worm
+      label: Giant worm
+      rating: E
+      cost: 0
+      essence: 10
+      skills:
+      - id: burrow_bite
+        label: Burrow Bite
+        kind: active
+        ability: raid_cut
+        action: burrow_bite
+        mp: 2
+        gear: any
+        description: A bite that tears and bleeds. 2 mana per use.
+    - id: bully_worm
+      label: Bully worm
+      rating: D
+      cost: 8
+      requires:
+        level: 4
+        stats:
+          CON: 8
+        skills:
+        - burrow_bite
+        age: 3
+      essence: 18
+      growth:
+        CON: 4
+      skills:
+      - id: bully_hide
+        label: Bully Hide
+        kind: passive
+        effect:
+          defence: 0.05
+        gear: any
+        description: A hide of thick segments. +5% defence.
+      - id: bully_shove
+        label: Bully Shove
+        kind: active
+        ability: shove
+        action: bully_shove
+        mp: 2
+        gear: any
+        description: 'A shove that knocks the foe off balance: it loses its next turn. 2 mana per use.'
+  grasshopper:
+    label: Giant grasshopper
+    description: A leaper of the grass that grows into a devil of the fields.
+    stages:
+    - id: giant_grasshopper
+      label: Giant grasshopper
+      rating: E
+      cost: 0
+      essence: 10
+      skills:
+      - id: grass_leap
+        label: Grass Leap
+        kind: passive
+        effect:
+          strength: 0.03
+        gear: any
+        description: A leap that carries the blow. +3% strength.
+    - id: devil_hopper
+      label: Devil hopper
+      rating: C
+      cost: 15
+      requires:
+        level: 7
+        stats:
+          DEX: 11
+        skills:
+        - grass_leap
+        age: 3
+      essence: 26
+      growth:
+        DEX: 4
+      skills:
+      - id: devil_kick
+        label: Devil Kick
+        kind: active
+        ability: power_strike
+        action: devil_kick
+        mp: 3
+        gear: any
+        description: A kick from a great leap. 3 mana per use.
+      - id: hopping
+        label: Hopping
+        kind: passive
+        effect:
+          attack: 0.04
+        gear: any
+        description: A hopper's stance. +4% attack.
+  ant_larva:
+    label: Ant larva
+    description: A soft grub that becomes a worker or a soldier.
+    stages:
+    - id: ant_larva
+      label: Ant larva
+      rating: F
+      cost: 0
+      essence: 6
+      branches:
+      - ant_worker/worker_ant
+      - ant_soldier/soldier_ant
+      skills:
+      - id: larval_nip
+        label: Larval Nip
+        kind: active
+        ability: quick_knife
+        action: larval_nip
+        mp: 2
+        gear: any
+        description: A small bite that bleeds. 2 mana per use.
+  ant_worker:
+    label: Worker ant
+    description: The colony's hands. Most grow no further, but a few become queens.
+    stages:
+    - id: worker_ant
+      label: Worker ant
+      rating: E
+      cost: 0
+      essence: 12
+      skills:
+      - id: forage
+        label: Forage
+        kind: passive
+        effect:
+          strength: 0.03
+        gear: any
+        description: A worker that carries its load. +3% strength.
+    - id: juvenile_queen
+      label: Juvenile queen
+      rating: C
+      cost: 10
+      requires:
+        level: 6
+        stats:
+          CON: 9
+          WIS: 8
+        skills:
+        - forage
+        age: 3
+      essence: 24
+      growth:
+        CON: 3
+      skills:
+      - id: brood_care
+        label: Brood Care
+        kind: passive
+        effect:
+          ward: 0.04
+        gear: any
+        description: The juvenile queen guards the young. +4% ward.
+      - id: queen_bite
+        label: Queen Bite
+        kind: active
+        ability: quick_knife
+        action: queen_bite
+        mp: 2
+        gear: any
+        description: A quick bite that bleeds. 2 mana per use.
+    - id: queen
+      label: Queen ant
+      rating: A
+      cost: 40
+      requires:
+        level: 16
+        stats:
+          CON: 18
+          WIS: 14
+        skills:
+        - brood_care
+        age: 5
+      essence: 60
+      growth:
+        CON: 6
+        WIS: 4
+      skills:
+      - id: egg_mother
+        label: Egg Mother
+        kind: passive
+        effect:
+          ward: 0.08
+        gear: any
+        description: The queen's eggs are guarded by her will. +8% ward.
+      - id: swarm_call
+        label: Swarm Call
+        kind: active
+        ability: scythe_swing
+        action: swarm_call
+        mp: 2
+        gear: any
+        description: The swarm sweeps every foe in the fight. 2 mana per use.
+  ant_soldier:
+    label: Soldier ant
+    description: The colony's shield and spear. It may become a general, or leave as a scout.
+    stages:
+    - id: soldier_ant
+      label: Soldier ant
+      rating: E
+      cost: 0
+      essence: 12
+      branches:
+      - ant_scout/scout_ant
+      skills:
+      - id: mandible_guard
+        label: Mandible Guard
+        kind: passive
+        effect:
+          defence: 0.04
+        gear: any
+        description: Mandibles that catch the blow. +4% defence.
+    - id: ant_general
+      label: Ant general
+      rating: B
+      cost: 20
+      requires:
+        level: 10
+        stats:
+          STR: 13
+        skills:
+        - mandible_guard
+        age: 4
+      essence: 36
+      growth:
+        STR: 4
+      skills:
+      - id: command_swarm
+        label: Command Swarm
+        kind: passive
+        effect:
+          per_ally: 0.05
+        gear: any
+        description: Each soldier beside the general holds the line. +5% per ally.
+      - id: general_sweep
+        label: General Sweep
+        kind: active
+        ability: scythe_swing
+        action: general_sweep
+        mp: 2
+        gear: any
+        description: A sweep that strikes every foe in the fight. 2 mana per use.
+  ant_scout:
+    label: Scout ant
+    description: A quick ant that finds the way and the weak point.
+    stages:
+    - id: scout_ant
+      label: Scout ant
+      rating: D
+      cost: 0
+      requires:
+        level: 4
+        stats:
+          DEX: 8
+      essence: 16
+      skills:
+      - id: scout_bite
+        label: Scout Bite
+        kind: active
+        ability: ambush
+        action: scout_bite
+        mp: 3
+        gear: any
+        description: A quick strike from cover. 3 mana per use.
+      - id: keen_eyes
+        label: Keen Eyes
+        kind: passive
+        effect:
+          defence: 0.03
+        gear: any
+        description: Keen eyes see the blow first. +3% defence.
+  evil_chicken:
+    label: Evil chicken
+    description: A fowl gone wrong, that pecks and grows into something worse.
+    stages:
+    - id: evil_chicken
+      label: Evil chicken
+      rating: E
+      cost: 0
+      essence: 10
+      skills:
+      - id: evil_peck
+        label: Evil Peck
+        kind: active
+        ability: quick_knife
+        action: evil_peck
+        mp: 2
+        gear: any
+        description: A peck that bleeds. 2 mana per use.
+    - id: cockatrice
+      label: Cockatrice
+      rating: D
+      cost: 8
+      requires:
+        level: 4
+        stats:
+          WIS: 8
+        skills:
+        - evil_peck
+        age: 3
+      essence: 18
+      growth:
+        WIS: 3
+      skills:
+      - id: petrify_glare
+        label: Petrify Glare
+        kind: active
+        ability: withering_word
+        action: petrify_glare
+        mp: 3
+        gear: any
+        description: A glare that weakens the foe for two turns. 3 mana per use.
+      - id: scaled_hide
+        label: Scaled Hide
+        kind: passive
+        effect:
+          defence: 0.04
+        gear: any
+        description: Scales that turn the blow. +4% defence.
+    - id: basilisk
+      label: Basilisk
+      rating: C
+      cost: 15
+      requires:
+        level: 7
+        stats:
+          WIS: 11
+          CON: 9
+        skills:
+        - petrify_glare
+        age: 3
+      essence: 26
+      growth:
+        CON: 4
+      skills:
+      - id: venom_gaze
+        label: Venom Gaze
+        kind: active
+        ability: venomous_hex
+        action: venom_gaze
+        mp: 9
+        gear: any
+        description: A venomous gaze that poisons the foe for three turns. 9 mana per use.
+      - id: hardened_scales
+        label: Hardened Scales
+        kind: passive
+        effect:
+          defence: 0.06
+        gear: any
+        description: Hardened scales. +6% defence.
+    - id: chimera
+      label: Chimera
+      rating: B
+      cost: 25
+      requires:
+        level: 11
+        stats:
+          STR: 12
+          WIS: 13
+        skills:
+        - venom_gaze
+        age: 4
+      essence: 36
+      growth:
+        STR: 4
+        WIS: 3
+      skills:
+      - id: chimera_breath
+        label: Chimera Breath
+        kind: active
+        ability: frost_lance
+        action: chimera_breath
+        mp: 3
+        gear: any
+        description: A breath of frost that slows the foe. 3 mana per use.
+      - id: three_heads
+        label: Three Heads
+        kind: passive
+        effect:
+          strength: 0.06
+        gear: any
+        description: Three heads, three fights. +6% strength.
+  blue_slime:
+    label: Blue slime
+    description: A harmless ooze that can grow into a red, green or yellow slime.
+    stages:
+    - id: blue_slime
+      label: Blue slime
+      rating: F
+      cost: 0
+      essence: 6
+      branches:
+      - red_slime/red_slime
+      - green_slime/green_slime
+      - yellow_slime/yellow_slime
+      skills:
+      - id: ooze
+        label: Ooze
+        kind: passive
+        effect:
+          ward: 0.03
+        gear: any
+        description: A wet skin that turns magic. +3% ward.
+  red_slime:
+    label: Red slime
+    description: A hot ooze that burns through to gold.
+    stages:
+    - id: red_slime
+      label: Red slime
+      rating: E
+      cost: 0
+      essence: 10
+      skills:
+      - id: slime_burn
+        label: Slime Burn
+        kind: active
+        ability: firebolt
+        action: slime_burn
+        mp: 3
+        gear: any
+        description: A burning spit. 3 mana per use.
+    - id: gold_slime
+      label: Gold slime
+      rating: B
+      cost: 25
+      requires:
+        level: 11
+        stats:
+          WIS: 12
+        skills:
+        - slime_burn
+        age: 4
+      essence: 36
+      growth:
+        WIS: 4
+      skills:
+      - id: gilded_skin
+        label: Gilded Skin
+        kind: passive
+        effect:
+          ward: 0.06
+        gear: any
+        description: A gilded skin that turns magic. +6% ward.
+      - id: gold_burn
+        label: Gold Burn
+        kind: active
+        ability: soul_scorch
+        action: gold_burn
+        mp: 8
+        gear: any
+        description: A burning blast that sets the foe alight for two turns. 8 mana per use.
+  green_slime:
+    label: Green slime
+    description: A sour ooze that grows into a silver slime.
+    stages:
+    - id: green_slime
+      label: Green slime
+      rating: E
+      cost: 0
+      essence: 10
+      skills:
+      - id: slime_sting
+        label: Slime Sting
+        kind: active
+        ability: quick_knife
+        action: slime_sting
+        mp: 2
+        gear: any
+        description: A sting that bleeds. 2 mana per use.
+    - id: silver_slime
+      label: Silver slime
+      rating: C
+      cost: 15
+      requires:
+        level: 7
+        stats:
+          WIS: 10
+        skills:
+        - slime_sting
+        age: 3
+      essence: 26
+      growth:
+        WIS: 3
+      skills:
+      - id: bright_ooze
+        label: Bright Ooze
+        kind: passive
+        effect:
+          ward: 0.05
+        gear: any
+        description: A bright ooze that turns magic. +5% ward.
+      - id: silver_frost
+        label: Silver Frost
+        kind: active
+        ability: frost_lance
+        action: silver_frost
+        mp: 3
+        gear: any
+        description: A cold spit that slows the foe. 3 mana per use.
+  yellow_slime:
+    label: Yellow slime
+    description: A sticky ooze that can turn black or white.
+    stages:
+    - id: yellow_slime
+      label: Yellow slime
+      rating: E
+      cost: 0
+      essence: 10
+      branches:
+      - black_slime/black_slime
+      - white_slime/white_slime
+      skills:
+      - id: sticky_pull
+        label: Sticky Pull
+        kind: active
+        ability: garrote
+        action: sticky_pull
+        mp: 3
+        gear: any
+        description: A sticky cord that stuns the foe for a turn. 3 mana per use.
+  black_slime:
+    label: Black slime
+    description: A dark ooze that eats the light around it.
+    stages:
+    - id: black_slime
+      label: Black slime
+      rating: C
+      cost: 0
+      essence: 24
+      skills:
+      - id: dark_engulf
+        label: Dark Engulf
+        kind: active
+        ability: dissonance
+        action: dark_engulf
+        mp: 4
+        gear: any
+        description: A jarring chord through every foe in the region. 4 mana per use.
+  white_slime:
+    label: White slime
+    description: A pale ooze that brings healing and sleep.
+    stages:
+    - id: white_slime
+      label: White slime
+      rating: C
+      cost: 0
+      essence: 24
+      skills:
+      - id: pale_body
+        label: Pale Body
+        kind: passive
+        effect:
+          ward: 0.06
+        gear: any
+        description: A pale body that turns magic. +6% ward.
+      - id: pale_mend
+        label: Pale Mend
+        kind: active
+        ability: mend
+        action: pale_mend
+        mp: 3
+        gear: any
+        description: A mending for a wounded ally. 3 mana per use.

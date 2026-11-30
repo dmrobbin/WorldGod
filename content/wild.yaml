@@ -1,0 +1,103 @@
+# Wild monsters: creatures that live outside settlements and dungeons. Weak near settlements (band near) and
+# stronger further out (band far). rating is F (weakest) to A (strongest); abilities are from abilities.yaml.
+# Not yet read by the loader.
+wild:
+  wandering_spirit:
+    label: Wandering spirit
+    family: undead
+    rating: F
+    band: near
+    stats:
+      STR: 4
+      DEX: 6
+      CON: 4
+      INT: 6
+      WIS: 8
+      CHA: 6
+    essence: 8
+    abilities:
+    - hex
+    description: A lost spirit that drifts near the roads and the fields. Weak, and easy to drive off.
+  feral_slime:
+    label: Feral slime
+    family: slime
+    rating: E
+    band: near
+    stats:
+      STR: 5
+      DEX: 5
+      CON: 7
+      INT: 3
+      WIS: 6
+      CHA: 2
+    essence: 10
+    abilities:
+    - quick_knife
+    description: An ooze from the ditches that sticks to anything it touches.
+  giant_mantis:
+    label: Giant mantis
+    family: bug
+    rating: D
+    band: mid
+    stats:
+      STR: 10
+      DEX: 12
+      CON: 8
+      INT: 4
+      WIS: 6
+      CHA: 3
+    essence: 18
+    abilities:
+    - ambush
+    description: A patient hunter of the high grass, quick to strike from cover.
+  feral_cockatrice:
+    label: Feral cockatrice
+    family: bird
+    rating: C
+    band: mid
+    stats:
+      STR: 10
+      DEX: 10
+      CON: 10
+      INT: 6
+      WIS: 12
+      CHA: 4
+    essence: 26
+    abilities:
+    - withering_word
+    - venomous_hex
+    description: A bird of the hills whose glare leaves the foe weakened.
+  bog_warden:
+    label: Bog warden
+    family: undead
+    rating: B
+    band: far
+    stats:
+      STR: 16
+      DEX: 8
+      CON: 16
+      INT: 8
+      WIS: 12
+      CHA: 8
+    essence: 36
+    abilities:
+    - crushing_shove
+    - shield_bash
+    description: An old guard of the marsh, found only far from any road.
+  great_worm:
+    label: Great worm
+    family: bug
+    rating: A
+    band: far
+    stats:
+      STR: 20
+      DEX: 8
+      CON: 22
+      INT: 4
+      WIS: 6
+      CHA: 2
+    essence: 60
+    abilities:
+    - scythe_swing
+    - raid_cut
+    description: A worm that tunnels under the wild lands, seldom seen and seldom survived.

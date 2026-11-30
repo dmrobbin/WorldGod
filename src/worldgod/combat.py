@@ -1,0 +1,513 @@
+"""Turn-based combat for small encounters: a party against foes, one action per turn.
+
+Each fighter has hit points, armour, a ward (against magic), speed, a stat block, mana, and the abilities their active
+skills give them. Each turn, in order of speed (haste and slow change it), a fighter takes one action: a basic blow, an
+ability (it costs mana), a potion, a brace, or a retreat. Their status effects tick at the start of their turn.
+
+Damage depends on the type of the blow. Physical types (slashing, piercing, bludgeoning) are reduced by armour; every
+other type is reduced by the target's ward. A basic blow scales with the weapon's stat: strength for martial weapons,
+and the higher of strength or dexterity for light weapons ("versatile"). See docs/COMBAT_DESIGN.md.
+
+Everything random is drawn from the rng given to `fight`, so a fight replays. `fight` does not change the world. It
+returns what happened, and the caller applies hit points, mana, loot and potions. A camp kit restores hit points in a
+dungeon's safe room (camp_gain). Wars run many of these fights in a bracket (see battle.py).
+"""
+from __future__ import annotations
+
+import random
+from dataclasses import dataclass, field
+
+from .gear import effective_stat, proficiency, value, worn, worn_items
+
+PHYSICAL = ("slashing", "piercing", "bludgeoning")
+# Every damage type. A passive can name one of these to make that type's abilities hit harder (e.g. fire: 0.05).
+DAMAGE_TYPES = PHYSICAL + ("fire", "frost", "lightning", "poison", "arcane", "void", "force", "radiant", "necrotic",
+                           "psychic")
+STATS =("STR", "DEX", "CON", "INT", "WIS", "CHA")
+
+
+@dataclass
+class Combatant:
+    key: str                 # the person's id, or a monster's id within its room
+    name: str
+    side: str                # "party" or "foes"
+    hp: float
+    max_hp: float
+    attack: float            # a basic blow's damage before the roll (the weapon and the stat already counted)
+    armour: float
+    speed: float
+    potions: int = 0
+    loot: dict = field(default_factory=dict)  # materials dropped when a foe falls
+    defending: bool = False
+    attack_type: str = "bludgeoning"          # the damage type of a basic blow
+    stats: dict = field(default_factory=dict)  # STR, DEX, ... (what abilities scale with)
+    might: float = 1.0       # the multiplier on abilities (legacy and passive strength)
+    boost: dict = field(default_factory=dict)  # damage type -> bonus to that type's abilities (from passives)
+    dodge: float = 0.0           # chance to avoid a blow that would have landed (from passives)
+    crit_chance: float = 0.0     # chance a blow it lands is critical (base plus passives)
+    crit_damage: float = 0.0     # extra damage share on a critical blow (base plus passives)
+    ward: float = 0.0        # resists the magic types
+    poison_on_hit: float = 0.0       # chance a blow it lands poisons the target (venomous)
+    poison_retaliation: float = 0.0  # chance a blow that hits it poisons the attacker (poisonous)
+    poison_resist: float = 0.0       # share of poison damage it shrugs off (venom coated)
+    fire_resist: float = 0.0         # share of fire damage it shrugs off (insulating blubber)
+    cold_resist: float = 0.0         # share of frost damage it shrugs off (insulating blubber)
+    blind_resist: float = 0.0        # share of the blind penalty it shrugs off (compound eyes)
+    mutations: list = field(default_factory=list)  # its body-part mutations: the triggers it carries
+    triggered: set = field(default_factory=set)     # once-per-battle triggers that have fired
+    mp: float = 0.0          # mana now
+    mp_max: float = 0.0      # the pool, less what passives reserve
+    abilities: list = field(default_factory=list)  # ability ids the fighter can use
+    status: dict = field(default_factory=dict)     # status name -> {"turns": n, "amount": x}
+
+
+@dataclass
+class Result:
+    winner: str                                  # "party", "foes", "fled" or "draw"
+    rounds: int
+    log: list[str]
+    hp: dict[str, float]                          # hit points left, by key
+    potions_used: dict[str, int]                  # potions drunk, by key
+    fallen: list[str]                             # keys of fighters who fell
+    loot: dict[str, float]                        # materials taken from the foes that fell
+    mp: dict[str, float] = field(default_factory=dict)            # mana left, by key
+    abilities_used: dict[str, int] = field(default_factory=dict)  # ability uses, by key
+    killers: dict[str, str] = field(default_factory=dict)         # fallen key -> the key of who landed the killing blow
+
+
+def _cfg(content) -> dict:
+    return content.config["combat"]
+
+
+def max_hp_of(cfg: dict, con: float, level: int) -> float:
+    return cfg["base_hp"] + cfg["hp_per_con"] * con + cfg["hp_per_level"] * level
+
+
+def speed_of(world, person) -> float:
+    """Who acts first: a blend of stats (config `combat.speed_stats`). A class may use other stats later."""
+    weights = _cfg(world.content)["speed_stats"]
+    return sum(share * effective_stat(world, person, stat) for stat, share in weights.items())
+
+
+def weapon_stat_value(world, person) -> tuple[float, str]:
+    """The value of the stat that scales the weapon in hand, and the damage type of its blow. A light weapon is
+    versatile: it uses whichever of strength or dexterity is higher. With no weapon, a blow is strength."""
+    gear = world.content.config["gear"]
+    item = worn(world, person.id, "right_hand")
+    if item is None:
+        return effective_stat(world, person, "STR"), "bludgeoning"
+    stats = gear["weapon_stats"].get(item.category, ["STR"])
+    best = max(effective_stat(world, person, s) for s in stats)
+    return best, gear["weapon_damage"].get(item.category, "bludgeoning")
+
+
+def gear_effect(world, person, key: str) -> float:
+    """The fight effect a fighter's worn gear adds: each worn item's category may name one (a share), and so may
+    the enchantment it carries."""
+    from .gear import enchant_effects, mutation_effects, worn_items
+    cats = world.content.config["gear"]["categories"]
+    return sum(cats[g.category].get("effect", {}).get(key, 0.0) + enchant_effects(world, g).get(key, 0.0)
+               for g in worn_items(world, person.id)) + mutation_effects(world, person).get(key, 0.0)
+
+
+def combatant_of_person(world, person, side: str = "party") -> Combatant:
+    """A person as a fighter: hit points, a basic blow from their weapon's stat, armour from what they wear (shields
+    included), speed from their stats, a ward from their wisdom, and mana, potions and abilities."""
+    from .legacy import bonus as legacy_bonus
+    from .mana import max_mana, reserved
+    from .skills import passive_total, replaced
+    content = world.content
+    cfg = _cfg(content)
+    con = effective_stat(world, person, "CON")
+    max_hp = max_hp_of(cfg, con, person.level)
+    hp = max_hp if person.hp < 0 else min(person.hp, max_hp)
+    stat_value, attack_type = weapon_stat_value(world, person)
+    attack = cfg["base_attack"] + cfg["attack_per_str"] * stat_value
+    armour = 0.0
+    for item in worn_items(world, person.id):
+        prof = proficiency(content, person, item)
+        if item.kind == "weapon" and item.slot == "right_hand":
+            attack += cfg["weapon_scale"] * value(world, item) * prof
+        elif item.kind == "armor":  # shields count as armour too
+            armour += cfg["armour_scale"] * value(world, item) * prof
+    is_combat = content.classes.get(person.cls, {}).get("caste") == "combat"
+    rank = content.config["battle"]["rank_bonus"].get(getattr(person, "rank", "F"), 0.0) if is_combat else 0.0
+    might = 1 + legacy_bonus(world, person) + rank + passive_total(world, person, "strength")
+    attack *= 1 + legacy_bonus(world, person) + rank + passive_total(world, person, "attack") + passive_total(world, person, "strength") + gear_effect(world, person, "attack")
+    defence = passive_total(world, person, "defence")
+    armour = armour * (1 + defence + gear_effect(world, person, "armour")) + defence * cfg["defence_base"]  # a skill protects even unarmoured
+    gone = replaced(content, person)
+    from .skills import wearing
+    abilities = [content.skills[sid]["ability"] for sid in person.skills
+                 if content.skills[sid].get("ability") and sid not in gone
+                 and wearing(world, person, content.skills[sid].get("gear", "any"))]  # a shield bash needs a shield
+    mp_max = max(0.0, max_mana(content, person, world) - reserved(world, person))
+    return Combatant(
+        key=person.id, name=person.name, side=side, hp=hp, max_hp=max_hp, attack=attack, armour=armour,
+        speed=speed_of(world, person),
+        potions=int(person.inventory.get(cfg["potion_item"], 0)),
+        attack_type=attack_type,
+        stats={s: effective_stat(world, person, s) for s in STATS},
+        might=might,
+        boost={t: passive_total(world, person, t) for t in DAMAGE_TYPES},
+        dodge=passive_total(world, person, "dodge") + gear_effect(world, person, "dodge"),
+        crit_chance=cfg["crit_base_chance"] + passive_total(world, person, "crit_chance") + gear_effect(world, person, "crit_chance"),
+        poison_on_hit=gear_effect(world, person, "poison_on_hit"),
+        poison_retaliation=gear_effect(world, person, "poison_retaliation"),
+        poison_resist=gear_effect(world, person, "poison_resist"),
+        fire_resist=gear_effect(world, person, "fire_resist"),
+        cold_resist=gear_effect(world, person, "cold_resist"),
+        blind_resist=gear_effect(world, person, "blind_resist"),
+        mutations=[content.mutations[m] for m in person.mutations.values() if m in content.mutations
+                   and content.mutations[m].get("trigger", "passive") != "passive"],
+        crit_damage=cfg["crit_base_damage"] + passive_total(world, person, "crit_damage") + gear_effect(world, person, "crit_damage"),
+        ward=cfg["ward_base"] + cfg["ward_per_wis"] * effective_stat(world, person, "WIS")
+            + passive_total(world, person, "ward"),  # faith and warding skills add to it
+        mp=min(person.mp, mp_max) if person.mp >= 0 else mp_max,
+        mp_max=mp_max,
+        abilities=abilities,
+    )
+
+
+def combatant_of_monster(room, key: str, name: str, side: str = "foes") -> Combatant:
+    """A monster from a dungeon room, with the stats the room gave it."""
+    return Combatant(key=key, name=name, side=side, hp=room.hp, max_hp=room.hp, attack=room.attack,
+                     armour=room.armour, speed=room.speed, loot=dict(room.loot), attack_type="bludgeoning")
+
+
+def ability_power(c: Combatant, spec: dict) -> float:
+    """What an ability hits for before armour or ward: its stat times its scale, times the fighter's might and the
+    bonus its element's passives give."""
+    power = (c.stats.get(spec["stat"], 0.0) or 0.0) * spec["scale"] * c.might
+    return power * (1 + c.boost.get(spec.get("type"), 0.0))
+
+
+def ability_hit(world, actor: NPC, target: NPC, ability_id: str) -> float:
+    """An ability used outside a fight: it wounds the target's hit points, using the same damage as a fight. At zero
+    hit points the target is down, and rolls for death as a fallen fighter does. Returns the damage dealt."""
+    spec = world.content.abilities[ability_id]
+    attacker = combatant_of_person(world, actor)
+    victim = combatant_of_person(world, target)
+    raw = ability_power(attacker, spec)
+    reduction = victim.armour if spec["type"] in PHYSICAL else victim.ward
+    damage = max(1.0, raw - reduction)
+    new_hp = victim.hp - damage
+    if new_hp > 0:
+        target.hp = new_hp
+        return damage
+    # Down to zero or below: the same death roll as a fight's fallen fighter (expedition.death_chance).
+    from .expedition import death_chance
+    target.hp = 0.0
+    rng = random.Random(f"{world.seed}:fall:{world.cycle}:{actor.id}:{target.id}")
+    if rng.random() < death_chance(world.content, target):
+        target.power = 0.0  # the death step in the cycle records it
+    return damage
+
+
+def recover_wounds(world) -> None:
+    """Each cycle, hit points recover a share of the maximum, as mana does. Downed people recover too."""
+    share = world.content.config["combat"]["recover_share"]
+    for person in list(world.npcs.values()) + list(world.players.values()):
+        if person.hp < 0:  # below zero means never hurt: full hit points
+            continue
+        full = combatant_of_person(world, person).max_hp
+        if person.hp < full:
+            person.hp = min(full, person.hp + share * full)
+
+
+def _alive(fighters) -> list[Combatant]:
+    return [f for f in fighters if f.hp > 0]
+
+
+def _has(c: Combatant, status: str) -> bool:
+    return c.status.get(status, {}).get("turns", 0) > 0
+
+
+def _amount(c: Combatant, status: str, default: float) -> float:
+    return c.status[status].get("amount", default) if _has(c, status) else 0.0
+
+
+STACKING = ("burn", "poison")  # damage over time that builds up: each new application adds to the damage per turn
+
+
+def _apply_status(target: Combatant, status: str, turns: int, amount: float) -> None:
+    """A status lands. Landing it again refreshes its turns. Burn and poison stack their damage; the others keep the larger amount."""
+    current = target.status.get(status, {"turns": 0, "amount": 0.0})
+    if status in STACKING:
+        amount = current["amount"] + amount
+    else:
+        amount = max(current["amount"], amount)
+    target.status[status] = {"turns": max(current["turns"], turns), "amount": amount}
+
+
+def _speed(c: Combatant, cfg: dict) -> float:
+    speed = c.speed
+    if _has(c, "haste"):
+        speed *= 1 + cfg["haste_share"]
+    if _has(c, "slow"):
+        speed *= 1 - cfg["slow_share"]
+    return speed
+
+
+def _hit_chance(cfg: dict, attacker: Combatant, target: Combatant) -> float:
+    chance = cfg["hit_base"] + cfg["hit_per_speed"] * (_speed(attacker, cfg) - _speed(target, cfg))
+    if _has(attacker, "blind"):
+        chance -= cfg["blind_penalty"] * (1 - attacker.blind_resist)
+    return max(cfg["hit_min"], min(cfg["hit_max"], chance))
+
+
+def fire_mutation_triggers(attacker: Combatant, target: Combatant, landed: float, rng) -> None:
+        """Mutation triggers from one blow: what the blow does to whoever lands it and whoever takes it."""
+        for spec in attacker.mutations:
+            trig = spec.get("trigger")
+            if trig == "on_hit_landed" and rng.random() < spec.get("chance", 1.0):
+                _apply_status(target, spec["status"], int(spec.get("turns", 3)), float(spec.get("amount", 1.0)))
+            if trig == "first_hit_landed" and "first_hit_landed" not in attacker.triggered and rng.random() < spec.get("chance", 1.0):
+                attacker.triggered.add("first_hit_landed")
+                _apply_status(target, spec["status"], int(spec.get("turns", 1)), float(spec.get("amount", 1.0)))
+        for spec in target.mutations:
+            trig = spec.get("trigger")
+            if trig == "on_hit_taken" and rng.random() < spec.get("chance", 1.0):
+                _apply_status(attacker, spec["status"], int(spec.get("turns", 3)), float(spec.get("amount", 1.0)))
+            if trig == "half_health" and "half_health" not in target.triggered and target.hp <= target.max_hp / 2:
+                target.triggered.add("half_health")
+                _apply_status(target, spec["status"], int(spec.get("turns", 3)), float(spec.get("amount", 1.0)))
+
+
+def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee: bool = True) -> Result:
+    """Run a fight to the end. Returns what happened; changes nothing in the world."""
+    cfg = _cfg(content)
+    fighters = party + foes
+    log: list[str] = []
+    fallen: list[str] = []
+    potions_used: dict[str, int] = {}
+    abilities_used: dict[str, int] = {}
+    killers: dict[str, str] = {}
+    loot: dict[str, float] = {}
+    rounds = 0
+    fled = False
+    for fighter in fighters:  # battle-start mutations take hold before anyone acts
+        for spec in fighter.mutations:
+            if spec.get("trigger") == "battle_start" and rng.random() < spec.get("chance", 1.0):
+                _apply_status(fighter, spec["status"], int(spec.get("turns", 3)), float(spec.get("amount", 1.0)))
+                log.append(f"{fighter.name} starts the battle {spec['status']}.")
+
+    def sides(c: Combatant):
+        """Allies and enemies of a fighter. A charmed fighter fights for the other side."""
+        allies, enemies = (party, foes) if c.side == "party" else (foes, party)
+        return (enemies, allies) if _has(c, "charm") else (allies, enemies)
+
+    def taunted(enemies: list[Combatant]) -> list[Combatant]:
+        """The enemies a fighter may attack: if any of them taunts, only the taunters."""
+        return [e for e in _alive(enemies) if _has(e, "taunt")] or _alive(enemies)
+
+    def take_hit(target: Combatant, amount: float, attacker: Combatant | None = None) -> float:
+        """Damage lands. A guard on the same side takes it instead. Vulnerable and mark add to it. A shield absorbs
+        first, then the rest lands on hit points. A bracing fighter takes less."""
+        allies = party if target.side == "party" else foes
+        guards = [a for a in _alive(allies) if a is not target and _has(a, "guard")]
+        if guards and not _has(target, "guard"):
+            guard = guards[0]
+            log.append(f"{guard.name} takes the blow aimed at {target.name}.")
+            target = guard
+        if _has(target, "vulnerable"):
+            amount *= 1 + _amount(target, "vulnerable", cfg["vulnerable_share"])
+        if _has(target, "mark"):
+            amount *= 1 + _amount(target, "mark", cfg["mark_share"])
+            target.status.pop("mark", None)
+        if _has(target, "shield"):
+            left = _amount(target, "shield", 0.0)
+            absorbed = min(amount, left)
+            amount -= absorbed
+            if left - absorbed <= 0:
+                target.status.pop("shield", None)
+            else:
+                target.status["shield"]["amount"] = left - absorbed
+        if target.defending:
+            amount *= cfg["defend_share"]
+        target.hp = max(0.0, target.hp - amount)
+        if target.hp <= 0 and target.key not in fallen:
+            log.append(f"{target.name} falls.")
+            fallen.append(target.key)
+            if attacker is not None:
+                killers[target.key] = attacker.key
+            if target.side == "foes":
+                for material, qty in target.loot.items():
+                    loot[material] = loot.get(material, 0.0) + qty
+        return amount
+
+    def strike(attacker: Combatant, target: Combatant, base: float, dtype: str, label: str, effects: list) -> None:
+        """One blow of an attack or an ability at a target. It may miss. If it lands, it applies its effects."""
+        if rng.random() > _hit_chance(cfg, attacker, target):
+            log.append(f"{attacker.name}'s {label} misses {target.name}.")
+            return
+        if target.dodge > 0 and rng.random() < target.dodge:  # a dodge draws only when the target can dodge
+            log.append(f"{target.name} dodges {attacker.name}'s {label}.")
+            return
+        raw = base * (1 + cfg["variance"] * (2 * rng.random() - 1))
+        raw *= max(0.0, 1 - _amount(attacker, "weaken", 0.0))
+        if attacker.crit_chance > 0 and rng.random() < attacker.crit_chance:  # a crit draws only when one is possible
+            raw *= 1 + attacker.crit_damage
+            log.append(f"{attacker.name}'s {label} is a critical blow.")
+        if dtype in PHYSICAL:
+            damage = max(1.0, raw - target.armour)
+        else:
+            damage = max(1.0, raw - target.ward)
+        if dtype == "poison":
+            damage *= max(0.0, 1 - target.poison_resist)  # venom coated gear shrugs off part of a poison blow
+        if dtype == "fire":
+            damage *= max(0.0, 1 - target.fire_resist)
+        if dtype == "frost":
+            damage *= max(0.0, 1 - target.cold_resist)
+        landed = take_hit(target, damage, attacker)
+        log.append(f"{attacker.name}'s {label} hits {target.name} for {landed:.1f} ({dtype}).")
+        if attacker.poison_on_hit > 0 and rng.random() < attacker.poison_on_hit:  # venomous: the blow poisons
+            _apply_status(target, "poison", 3, 1.0)
+            log.append(f"{target.name} is poisoned by {attacker.name}'s venom.")
+        if target.poison_retaliation > 0 and rng.random() < target.poison_retaliation:  # poisonous: striking it poisons you
+            _apply_status(attacker, "poison", 3, 1.0)
+            log.append(f"{attacker.name} is poisoned by {target.name}'s barbs.")
+        fire_mutation_triggers(attacker, target, landed, rng)
+        for eff in effects:
+            _apply_status(target, eff["status"], int(eff["turns"]), float(eff.get("amount", 0.0)))
+            log.append(f"{target.name} is {eff['status']} for {eff['turns']} turns.")
+
+    def tick(c: Combatant) -> None:
+        """At the start of a fighter's turn: damage over time, then regeneration."""
+        for status in ("bleed", "burn", "poison"):
+            if _has(c, status) and c.hp > 0:
+                dmg = _amount(c, status, 1.0)
+                c.hp = max(0.0, c.hp - dmg)
+                log.append(f"{c.name} takes {dmg:.1f} from {status}.")
+                if c.hp <= 0 and c.key not in fallen:
+                    log.append(f"{c.name} falls.")
+                    fallen.append(c.key)
+        if _has(c, "regenerate") and c.hp > 0:
+            c.hp = min(c.max_hp, c.hp + _amount(c, "regenerate", 1.0))
+
+    def end_turn(c: Combatant) -> None:
+        for status in list(c.status):
+            c.status[status]["turns"] -= 1
+            if c.status[status]["turns"] <= 0:
+                c.status.pop(status)
+
+    def pick_ability(c: Combatant, allies, enemies):
+        """The CPU's choice: mend the most hurt ally when someone is low; otherwise the strongest ability it can pay for.
+        Returns (ability id, target), or None to make a basic blow."""
+        options = []
+        for ability_id in c.abilities:
+            spec = content.abilities[ability_id]
+            if c.mp < spec["mp"] or _has(c, "silence"):
+                continue
+            if spec["kind"] == "heal":
+                hurt = [a for a in _alive(allies) if a.hp < cfg["heal_below"] * a.max_hp]
+                if hurt:
+                    patient = min(hurt, key=lambda a: (a.hp / a.max_hp, a.key))
+                    options.append((2.0 * spec["scale"], ability_id, patient))
+                continue
+            if spec["target"] in ("one_enemy", "all_enemies"):
+                pool = taunted(enemies)
+            elif spec["target"] in ("one_ally", "all_allies"):
+                pool = _alive(allies)
+            else:  # self
+                pool = [c]
+            if pool:
+                score = (c.stats.get(spec["stat"], 0.0) or 0.0) * spec["scale"] * c.might
+                target = min(pool, key=lambda t: (t.hp, t.key))
+                options.append((score, ability_id, target))
+        if not options:
+            return None
+        _, ability_id, target = max(options, key=lambda o: (o[0], o[1]))
+        return ability_id, target
+
+    def use(c: Combatant, ability_id: str, target: Combatant, enemies) -> None:
+        spec = content.abilities[ability_id]
+        c.mp -= spec["mp"]
+        abilities_used[c.key] = abilities_used.get(c.key, 0) + 1
+        power = ability_power(c, spec)
+        if spec["kind"] == "heal":
+            target.hp = min(target.max_hp, target.hp + power)
+            log.append(f"{c.name} mends {target.name} for {power:.1f}.")
+            return
+        if spec["target"] == "all_enemies":
+            for t in _alive(enemies):
+                strike(c, t, power, spec["type"], spec["label"], spec.get("effects", []))
+        else:
+            strike(c, target, power, spec["type"], spec["label"], spec.get("effects", []))
+
+    while rounds < cfg["max_rounds"] and _alive(party) and _alive(foes) and not fled:
+        rounds += 1
+        for actor in sorted(_alive(fighters), key=lambda f: (-_speed(f, cfg), f.key)):
+            if actor.hp <= 0 or not _alive(party) or not _alive(foes):
+                continue
+            tick(actor)
+            if actor.hp <= 0:
+                continue
+            actor.defending = False
+            allies, enemies = sides(actor)
+            if _has(actor, "stun"):
+                log.append(f"{actor.name} is stunned and loses the turn.")
+                end_turn(actor)
+                continue
+            if _has(actor, "fear"):
+                actor.defending = True
+                log.append(f"{actor.name} is afraid and braces.")
+                end_turn(actor)
+                continue
+            if actor.side == "party":
+                hurt = [a for a in _alive(allies) if a.hp < cfg["potion_below"] * a.max_hp]
+                if actor.potions > 0 and hurt:
+                    patient = min(hurt, key=lambda a: (a.hp / a.max_hp, a.key))
+                    patient.hp = min(patient.max_hp, patient.hp + cfg["potion_heal"])
+                    actor.potions -= 1
+                    potions_used[actor.key] = potions_used.get(actor.key, 0) + 1
+                    log.append(f"{actor.name} gives {patient.name} a healing potion.")
+                    end_turn(actor)
+                    continue
+                losing = sum(a.hp for a in _alive(allies)) < 0.25 * sum(a.max_hp for a in allies)
+                if can_flee and losing and rng.random() < cfg["flee_base"]:
+                    fled = True
+                    log.append(f"{actor.name} calls the retreat.")
+                    break
+            choice = pick_ability(actor, allies, enemies) if actor.abilities else None
+            if choice is not None:
+                use(actor, choice[0], choice[1], enemies)
+            elif not _alive(enemies):
+                pass
+            elif actor.side == "party" and actor.hp < cfg["brace_below"] * actor.max_hp and rng.random() < 0.5:
+                actor.defending = True  # braces: the next blow against them is softened
+                log.append(f"{actor.name} braces behind their guard.")
+            else:
+                pool = sorted(taunted(enemies), key=lambda f: f.key)
+                target = min(pool, key=lambda f: (f.hp, f.key)) if actor.side == "foes" and rng.random() < 0.5 \
+                    else rng.choice(pool)
+                strike(actor, target, actor.attack, actor.attack_type, "blow", [])
+            end_turn(actor)
+
+    if fled:
+        winner = "fled"
+    elif _alive(party) and not _alive(foes):
+        winner = "party"
+    elif _alive(foes) and not _alive(party):
+        winner = "foes"
+    else:
+        winner = "draw"
+    return Result(
+        winner=winner, rounds=rounds, log=log,
+        hp={f.key: f.hp for f in fighters}, potions_used=potions_used, fallen=fallen, loot=loot,
+        mp={f.key: f.mp for f in fighters}, abilities_used=abilities_used, killers=killers,
+    )
+
+
+# --- recovery --------------------------------------------------------------------
+
+def camp_gain(cfg: dict, fighter: Combatant, has_kit: bool) -> float:
+    """Hit points a fighter recovers from a safe room. Only a party with a camp kit recovers anything."""
+    if not has_kit:
+        return 0.0
+    return max(0.0, min(fighter.max_hp - fighter.hp, cfg["camp_rest"] * fighter.max_hp))
+
+
+def full_rest(world, person) -> None:
+    """Hit points back to full, as at an inn or a healer's house."""
+    person.hp = -1.0

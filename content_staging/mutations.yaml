@@ -1,0 +1,227 @@
+# Brood mutations: parts a brood creature grows as it evolves. Chosen at random by CPU monsters for now; players will choose later.
+#   slot:     head | torso | arms | legs | left_hand | right_hand
+#   tier:     1 base, 2 upgrade, 3 advanced
+#   upgrades: the id of the part this one improves, or "" for a base part
+#   effect:   stat_STR/stat_DEX/stat_CON/stat_INT/stat_WIS/stat_CHA amounts; blind_resist, fire_resist, cold_resist shares;
+#             armour, defence, dodge, crit_chance, crit_damage, poison_on_hit, poison_retaliation, attack shares
+#   trigger:  passive | battle_start | on_hit_taken | on_hit_landed | half_health | first_hit_landed
+#             half_health and first_hit_landed fire once per battle
+#   status:   haste, shield, regenerate, weaken, bleed, poison, slow (with turns and amount); on_* triggers also take chance
+mutations:
+  extra_brains:
+    label: Extra brains
+    slot: head
+    tier: 1
+    upgrades: ''
+    effect:
+      stat_INT: 2
+    trigger: passive
+    adjective: Brainy
+  thicker_skull:
+    label: Thicker skull
+    slot: head
+    tier: 1
+    upgrades: ''
+    effect:
+      armour: 0.05
+    trigger: passive
+    adjective: Thick-skulled
+  compound_eyes:
+    label: Compound eyes
+    slot: head
+    tier: 1
+    upgrades: ''
+    effect:
+      dodge: 0.05
+    trigger: passive
+    adjective: Compound-eyed
+  compound_eyes_ii:
+    label: Compound eyes II
+    slot: head
+    tier: 2
+    upgrades: compound_eyes
+    effect:
+      dodge: 0.08
+      crit_chance: 0.03
+    trigger: passive
+    adjective: Compound-eyed
+  thicker_chitin:
+    label: Thicker chitin
+    slot: torso
+    tier: 1
+    upgrades: ''
+    effect:
+      armour: 0.08
+    trigger: passive
+    adjective: Chitinous
+  thicker_chitin_ii:
+    label: Thicker chitin II
+    slot: torso
+    tier: 2
+    upgrades: thicker_chitin
+    effect:
+      armour: 0.12
+      stat_CON: 2
+    trigger: passive
+    adjective: Chitinous
+  thicker_chitin_iii:
+    label: Thicker chitin III
+    slot: torso
+    tier: 3
+    upgrades: thicker_chitin_ii
+    effect:
+      armour: 0.16
+      defence: 0.05
+      stat_CON: 3
+    trigger: passive
+    adjective: Chitinous
+  insulating_blubber:
+    label: Insulating blubber
+    slot: torso
+    tier: 1
+    upgrades: ''
+    effect:
+      fire_resist: 0.2
+      cold_resist: 0.2
+    trigger: passive
+    adjective: Insulated
+  regeneration_gland:
+    label: Regeneration gland
+    slot: torso
+    tier: 1
+    upgrades: ''
+    effect: {}
+    trigger: half_health
+    status: regenerate
+    turns: 3
+    amount: 3
+    adjective: Regenerating
+  extra_muscle:
+    label: Extra muscle
+    slot: arms
+    tier: 1
+    upgrades: ''
+    effect:
+      stat_STR: 2
+    trigger: passive
+    adjective: Muscled
+  extra_muscle_ii:
+    label: Extra muscle II
+    slot: arms
+    tier: 2
+    upgrades: extra_muscle
+    effect:
+      stat_STR: 3
+      stat_CON: 1
+    trigger: passive
+    adjective: Muscled
+  plated_joints:
+    label: Plated joints
+    slot: arms
+    tier: 1
+    upgrades: ''
+    effect:
+      defence: 0.05
+    trigger: passive
+    adjective: Plated
+  breakaway_armour:
+    label: Breakaway armour
+    slot: arms
+    tier: 2
+    upgrades: plated_joints
+    effect: {}
+    trigger: on_hit_taken
+    status: shield
+    turns: 1
+    amount: 10
+    chance: 0.2
+    adjective: Breakaway
+  pneumatic_fluid:
+    label: Pneumatic fluid
+    slot: legs
+    tier: 1
+    upgrades: ''
+    effect:
+      stat_DEX: 2
+    trigger: battle_start
+    status: haste
+    turns: 2
+    amount: 0.2
+    adjective: Pneumatic
+  twitch_muscles:
+    label: Twitch muscles
+    slot: legs
+    tier: 1
+    upgrades: ''
+    effect:
+      dodge: 0.04
+    trigger: passive
+    adjective: Twitchy
+  swift_legs:
+    label: Swift legs
+    slot: legs
+    tier: 2
+    upgrades: twitch_muscles
+    effect:
+      dodge: 0.06
+    trigger: battle_start
+    status: haste
+    turns: 3
+    amount: 0.3
+    adjective: Swift-legged
+  venomous_barbs:
+    label: Venomous barbs
+    slot: right_hand
+    tier: 1
+    upgrades: ''
+    effect:
+      poison_on_hit: 0.1
+    trigger: on_hit_landed
+    status: poison
+    turns: 2
+    amount: 1
+    chance: 0.3
+    adjective: Venomous
+  serrated_claws:
+    label: Serrated claws
+    slot: right_hand
+    tier: 1
+    upgrades: ''
+    effect:
+      crit_damage: 0.08
+    trigger: passive
+    adjective: Serrated
+  serrated_claws_ii:
+    label: Serrated claws II
+    slot: right_hand
+    tier: 2
+    upgrades: serrated_claws
+    effect:
+      crit_damage: 0.12
+      crit_chance: 0.03
+    trigger: passive
+    adjective: Serrated
+  paralysing_spines:
+    label: Paralysing spines
+    slot: left_hand
+    tier: 1
+    upgrades: ''
+    effect: {}
+    trigger: on_hit_taken
+    status: slow
+    turns: 1
+    amount: 0.3
+    chance: 0.25
+    adjective: Paralysing
+  paralysing_spines_ii:
+    label: Paralysing spines II
+    slot: left_hand
+    tier: 2
+    upgrades: paralysing_spines
+    effect: {}
+    trigger: first_hit_landed
+    status: slow
+    turns: 2
+    amount: 0.4
+    chance: 0.35
+    adjective: Paralysing

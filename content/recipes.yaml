@@ -1,0 +1,242 @@
+# Recipes: every piece of equipment that can be made. Each recipe becomes an action for its maker.
+#   maker:    the archetype that can make it (blacksmith or artificer).
+#   category: the kind of gear made (see config.yaml gear.categories).
+#   material: what it is made from (see config.yaml gear.materials).
+#   inputs:   what the region must hold, and what is used up.
+#   smith_level: the level a maker must have to work this recipe (optional).
+# The action's name is the recipe's name.
+
+# --- blacksmith: weapons and armour -------------------------------------------------
+craft_weapon:
+  maker: blacksmith
+  category: martial_weapon
+  material: iron
+  label: "forged iron weapons"
+  tags: [economy, order, defense]
+  inputs: {iron: 2, coal: 1, lumber: 1}
+
+craft_mythril_weapon:
+  maker: blacksmith
+  category: martial_weapon
+  material: mythril
+  label: "forged mythril weapons"
+  tags: [economy, order, defense]
+  smith_level: 14
+  inputs: {mythril: 2, coal: 1, lumber: 1}
+
+craft_brood_weapon:
+  maker: blacksmith
+  category: martial_weapon
+  material: brood_parts
+  label: "forged brood-chitin weapons"
+  tags: [economy, order, defense]
+  smith_level: 10
+  inputs: {brood_parts: 2, coal: 1, lumber: 1}
+
+craft_light_weapon:
+  maker: blacksmith
+  category: light_weapon
+  material: iron
+  label: "forged iron daggers and short blades"
+  tags: [economy, order, defense]
+  smith_level: 4
+  inputs: {iron: 1, coal: 1}
+
+craft_armor:
+  maker: blacksmith
+  category: heavy_armour
+  material: iron
+  label: "forged iron armour"
+  tags: [economy, order, defense]
+  inputs: {iron: 1, wool: 2}
+
+craft_mythril_armor:
+  maker: blacksmith
+  category: heavy_armour
+  material: mythril
+  label: "forged mythril armour"
+  tags: [economy, order, defense]
+  smith_level: 14
+  inputs: {mythril: 2, wool: 2}
+
+craft_brood_armor:
+  maker: blacksmith
+  category: heavy_armour
+  material: brood_parts
+  label: "forged brood-chitin armour"
+  tags: [economy, order, defense]
+  smith_level: 10
+  inputs: {brood_parts: 2}
+
+craft_light_armour:
+  maker: blacksmith
+  category: light_armour
+  material: iron
+  label: "riveted light armour"
+  tags: [economy, order, defense]
+  smith_level: 6
+  inputs: {iron: 1, wool: 3}
+
+craft_shield:
+  maker: blacksmith
+  category: shield
+  material: iron
+  label: "forged iron shields"
+  tags: [economy, order, defense]
+  inputs: {iron: 2, lumber: 1}
+
+# --- blacksmith: worn pieces --------------------------------------------------------
+craft_helmet:
+  maker: blacksmith
+  category: helmet
+  material: iron
+  label: "forged iron helms"
+  tags: [economy, order, defense]
+  smith_level: 6
+  inputs: {iron: 1, coal: 1}
+
+craft_mythril_helmet:
+  maker: blacksmith
+  category: helmet
+  material: mythril
+  label: "forged mythril helms"
+  tags: [economy, order, defense]
+  smith_level: 14
+  inputs: {mythril: 1, coal: 1}
+
+craft_gauntlets:
+  maker: blacksmith
+  category: gauntlets
+  material: iron
+  label: "forged iron gauntlets"
+  tags: [economy, order, defense]
+  smith_level: 4
+  inputs: {iron: 1}
+
+craft_greaves:
+  maker: blacksmith
+  category: greaves
+  material: iron
+  label: "forged iron greaves"
+  tags: [economy, order, defense]
+  smith_level: 6
+  inputs: {iron: 1, coal: 1}
+
+craft_belt:
+  maker: blacksmith
+  category: belt
+  material: iron
+  label: "forged iron belt buckles"
+  tags: [economy, order, defense]
+  smith_level: 2
+  inputs: {iron: 1}
+
+craft_boots:
+  maker: blacksmith
+  category: boots
+  material: iron
+  label: "forged iron-shod boots"
+  tags: [economy, order, defense]
+  smith_level: 4
+  inputs: {iron: 1, wool: 1}
+
+craft_cloak:
+  maker: tailor
+  category: cloak
+  material: wool
+  label: "woven cloaks"
+  tags: [economy, order]
+  smith_level: 2
+  inputs: {wool: 2}
+
+# --- artificer: staves, orbs, robes, and trinkets -------------------------------------
+craft_staff:
+  maker: artificer
+  category: staff
+  material: gems
+  label: "carved staves"
+  tags: [economy, knowledge]
+  smith_level: 6
+  inputs: {gems: 2, lumber: 2}
+
+craft_orb:
+  maker: artificer
+  category: orb
+  material: mythril
+  label: "enchanted orbs"
+  tags: [economy, knowledge]
+  smith_level: 14
+  inputs: {gems: 1, mythril: 1}
+
+craft_robe:
+  maker: artificer
+  category: robe
+  material: wool
+  label: "sewn robes"
+  tags: [economy, knowledge]
+  smith_level: 4
+  inputs: {wool: 3}
+
+craft_ring:
+  maker: artificer
+  category: ring
+  material: gems
+  label: "cut gem rings"
+  tags: [economy, knowledge]
+  smith_level: 8
+  inputs: {gems: 1, iron: 1}
+
+craft_bracelet:
+  maker: artificer
+  category: bracelet
+  material: mythril
+  label: "wrought mythril bracelets"
+  tags: [economy, knowledge]
+  smith_level: 14
+  inputs: {mythril: 1, gems: 1}
+
+craft_amulet:
+  maker: artificer
+  category: amulet
+  material: gems
+  label: "cut gem amulets"
+  tags: [economy, knowledge]
+  smith_level: 8
+  inputs: {gems: 1, iron: 1}
+
+craft_earring:
+  maker: artificer
+  category: earring
+  material: gems
+  label: "cut gem earrings"
+  tags: [economy, knowledge]
+  smith_level: 8
+  inputs: {gems: 1}
+
+craft_pendant:
+  maker: artificer
+  category: pendant
+  material: mythril
+  label: "wrought mythril pendants"
+  tags: [economy, knowledge]
+  smith_level: 14
+  inputs: {mythril: 1, gems: 1}
+
+# --- consumables: made by the maker and carried, not worn. Used in fights and at camp (config.yaml `combat`). ---
+brew_healing_potion:
+  maker: healer
+  brews: healing_potion
+  qty: 1
+  label: "brewed a healing potion"
+  tags: [economy, order]
+  inputs: {herbs: 1}
+  price: 3
+
+make_camp_kit:
+  maker: artificer
+  brews: camp_kit
+  qty: 1
+  label: "made camp kit for the road"
+  tags: [economy]
+  inputs: {lumber: 1, iron: 1}
+  price: 4

@@ -1,0 +1,137 @@
+"""Dungeons: generated labyrinths of monsters and treasure, each built around a boss.
+
+A god spends power to make a dungeon. The spend sets its strength (how tough its monsters and boss are) and its
+treasury (what the loot is worth). The layout comes from a seed, so the same spend and seed always give the same
+dungeon. Nothing here touches the world: placing, discovering and clearing dungeons is elsewhere.
+
+Layout: a line of rooms ending in the boss room. Rooms before the boss are drawn by weight from room_weights,
+except that the middle of them is always a safe room (a camp), so a party that is hurt has somewhere to recover.
+Monsters near the boss are tougher than those at the entrance (`ramp`). Every monster and the boss gives
+experience when it falls, scaled by strength.
+
+A dungeon of rank C or higher ends in a castle: sealed rooms before the boss. Once a party enters the first of them,
+it cannot retreat. The castle holds guards who carry extra loot, and a vault that holds the largest share of the
+treasure. The boss waits at the end of it.
+"""
+from __future__ import annotations
+
+import random
+
+from . import ranks
+from .model import Dungeon, Room
+
+
+def strength_of(cfg: dict, spend: float) -> float:
+    """1.0 for the reference spend, more for more power, with diminishing returns."""
+    return (max(spend, 0.0) / cfg["reference_spend"]) ** cfg["strength_exponent"]
+
+
+def spend_for(cfg: dict, strength: float) -> float:
+    """The spend that makes a dungeon of this strength. The inverse of strength_of."""
+    return cfg["reference_spend"] * max(strength, 0.0) ** (1.0 / cfg["strength_exponent"])
+
+
+def treasure_of(cfg: dict, spend: float) -> float:
+    """The coin a dungeon holds for its loot."""
+    return cfg["reference_treasure"] * (max(spend, 0.0) / cfg["reference_spend"]) ** cfg["reward_exponent"]
+
+
+def room_count(cfg: dict, strength: float, rng: random.Random) -> int:
+    """How many rooms, including the boss room. Stronger dungeons are bigger, with a little chance on top."""
+    base = cfg["base_rooms"] + cfg["rooms_per_strength"] * (strength - 1.0)
+    count = int(round(base)) + rng.randint(0, 1)
+    return max(2, min(cfg["max_rooms"], count))
+
+
+def is_castle(content, rank: str) -> bool:
+    """Dungeons of this rank or higher have a castle."""
+    return ranks.index(content, rank) >= ranks.index(content, content.config["castle"]["min_rank"])
+
+
+def _monster_room(theme_monsters: dict, mid: str, scale: float, strength: float) -> Room:
+    m = theme_monsters[mid]
+    # strength raises hit points and attack; armour stays as the monster's own, so a stronger dungeon is not
+    # one that cannot be hurt at all
+    return Room(kind="encounter", label=m["label"], hp=m["hp"] * scale, attack=m["attack"] * scale,
+                armour=m["armour"], speed=m["speed"], loot=dict(m.get("loot", {})),
+                xp=m.get("xp", 0) * strength)
+
+
+def generate(content, theme_id: str, spend: float, seed: str, dungeon_id: str,
+             god: str = "", created: int = 0) -> Dungeon:
+    """Make a dungeon of the given theme. Deterministic for a given seed and dungeon id."""
+    cfg = content.config["dungeons"]
+    castle_cfg = content.config["castle"]
+    data = content.dungeons
+    theme = data["themes"][theme_id]
+    monsters = data["monsters"]
+    rng = random.Random(f"{seed}:dungeon:{dungeon_id}")
+
+    strength = strength_of(cfg, spend)
+    rank = theme.get("rank") or ranks.rank_for_strength(content, strength)
+    count = room_count(cfg, strength, rng)
+    kinds = sorted(cfg["room_weights"])
+    weights = [cfg["room_weights"][k] for k in kinds]
+    treasure = treasure_of(cfg, spend)
+    safe = (count - 1) // 2 if cfg.get("safe_room_before_boss", True) and count >= 3 else -1
+
+    rooms: list[Room] = []
+    for index in range(count - 1):  # every room before the boss
+        depth = index / max(1, count - 2)  # 0 at the entrance, nearly 1 at the boss
+        scale = strength * (1 + cfg["ramp"] * depth)
+        kind = rng.choices(kinds, weights)[0]
+        if index == safe:
+            kind = "camp"  # a safe room, whatever the dice say
+        if kind == "encounter":
+            mid = rng.choice(theme["room_monsters"])
+            rooms.append(_monster_room(monsters, mid, scale, strength))
+        elif kind == "trap":
+            rooms.append(Room(kind="trap", label="a trap", damage=cfg["trap_damage"] * scale))
+        elif kind == "camp":
+            rooms.append(Room(kind="camp", label="a safe room"))
+        else:
+            rooms.append(Room(kind="treasure", label="a treasure room"))
+
+    vault_coin = 0.0
+    if is_castle(content, rank):
+        scale = strength * (1 + cfg["ramp"])
+        for _ in range(castle_cfg["guard_rooms"]):  # sealed guard rooms: the monsters carry extra loot
+            mid = rng.choice(theme["room_monsters"])
+            guard = _monster_room(monsters, mid, scale, strength)
+            guard.locked = True
+            guard.loot = {k: v * castle_cfg["guard_loot"] for k, v in guard.loot.items()}
+            rooms.append(guard)
+        vault_coin = treasure * castle_cfg["vault_share"]
+        rooms.append(Room(kind="treasure", label="the vault", coin=vault_coin, locked=True))
+
+    boss = theme["boss"]
+    boss_scale = strength * cfg["boss_scale"]
+    rooms.append(Room(kind="boss", label=boss["label"], hp=boss["hp"] * boss_scale,
+                      attack=boss["attack"] * boss_scale, armour=boss["armour"],
+                      speed=boss["speed"], loot=dict(boss.get("loot", {})),
+                      xp=boss.get("xp", 0) * strength, locked=is_castle(content, rank)))
+
+    # The rest of the treasure is shared out in full: half over the open treasure rooms, and the boss keeps the other
+    # half. With no open treasure rooms the boss keeps all of it. The vault has already taken its share.
+    rest = treasure - vault_coin
+    open_treasure = [r for r in rooms if r.kind == "treasure" and not r.locked]
+    if vault_coin > 0:
+        # a castle: the boss takes half of what the vault leaves, and the rest goes to the open treasure rooms,
+        # or into the vault when there are none, so the vault always holds the most
+        boss_share = rest * 0.5
+        spare = rest - boss_share
+        if open_treasure:
+            for room in open_treasure:
+                room.coin = spare / len(open_treasure)
+        else:
+            rooms[[r.label for r in rooms].index("the vault")].coin += spare
+    else:
+        boss_share = rest * 0.5 if open_treasure else rest
+        if open_treasure:
+            per_room = rest * 0.5 / len(open_treasure)
+            for room in open_treasure:
+                room.coin = per_room
+    rooms[-1].coin = boss_share
+
+    return Dungeon(id=dungeon_id, theme=theme_id, god=god, spend=spend, strength=strength, seed=seed,
+                   rooms=rooms, treasury=treasure, created=created, rank=rank)

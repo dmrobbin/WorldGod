@@ -1,0 +1,32 @@
+"""The roster's targets add up to the goal doc's total, and the roster check reports the classes that differ from them."""
+import copy
+from pathlib import Path
+
+import pytest
+
+from worldgod import roster
+from worldgod.content import load_content
+
+CONTENT_DIR = Path(__file__).resolve().parents[1] / "content"
+
+
+def test_the_targets_add_up_to_the_goal_docs_total():
+    assert roster.total() == 72
+
+
+@pytest.fixture
+def content():
+    return load_content(CONTENT_DIR)
+
+
+def test_a_class_outside_the_targets_is_reported(content):
+    content.classes["test_extra"] = copy.deepcopy(content.classes["halberdier"])
+    content.classes["test_extra"]["caste"] = "noble"
+    content.classes["test_extra"]["family"] = "faith"
+    content.classes["test_extra"]["tier"] = "epic"
+    assert any("noble/faith/epic" in p for p in roster.problems(content))
+
+
+def test_the_roster_matches_the_targets(content):
+    # this is the swap gate: the live roster passes only once the new roster has replaced the old one
+    assert roster.problems(content) == []

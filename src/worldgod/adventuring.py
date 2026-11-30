@@ -1,0 +1,197 @@
+"""Adventurers and their guilds: enlisting, resting, going out by rank, selling loot, and training.
+
+Each city has a guild. Each cycle, in order:
+  - the realm's treasury funds its guilds (a social service, as subsidies are);
+  - the guild enlists a few independent villagers of enough level, who get a signing purse and become rookies (rank F);
+  - adventurers who are hurt pay the guild for a full rest;
+  - the fittest adventurers of one rank form a party, and go into an open dungeon of exactly that rank. A party never
+    enters a dungeon of a lower rank, which leaves those for rookies. The highest rank with a fit party and a dungeon
+    goes first;
+  - the guild buys the loot the party carries out, at market price, as far as its purse allows, and the party is paid;
+  - survivors with enough coin, from their share of the loot, may train into a combat class (the guild is the trainer).
+
+Coin only moves here: adventurers pay the guild and the guild pays adventurers, and the realm funds the guild from
+its treasury. Nothing is minted: the only coin that enters the world is paid out of a dungeon's power (dungeon_ops).
+"""
+from __future__ import annotations
+
+import random
+
+from . import expedition, ranks
+from .combat import combatant_of_person
+from .model import Event
+from .money import _balance, price, transfer
+from .progression import change_class, prerequisites_met
+from .retirees import trainer_for
+from .rules import is_human
+
+
+def _cfg(content) -> dict:
+    return content.config["guild"]
+
+
+def fund_guilds(world, content) -> None:
+    """Each realm gives its guilds coin from its treasury, above a floor."""
+    cfg = _cfg(content)
+    for guild in sorted(world.guilds.values(), key=lambda g: g.id):
+        owner = world.regions[guild.region].owner
+        if owner not in world.factions or world.factions[owner].extinct:
+            continue
+        spare = world.factions[owner].treasury - cfg["treasury_floor"]
+        if spare <= 0:
+            continue
+        transfer(world, ("treasury", owner), ("guild", guild.id), min(cfg["funding"], spare), "guild funding")
+
+
+def roster(world, guild) -> list:
+    """Living adventurers of the guild's city who belong to no faction: its rookies, and those who have trained."""
+    return sorted((p for p in world.npcs.values()
+                   if p.region == guild.region and p.faction is None and "adventurer" in p.tags),
+                  key=lambda p: p.id)
+
+
+def enlist(world, content, guild, n: int) -> list:
+    """The guild asks villagers of enough level to join. It gives each recruit a signing purse, to start on the road
+    with, and the recruit becomes an adventurer of rank F. Villagers rarely have coin of their own. Returns those who joined."""
+    cfg = _cfg(content)
+    purse = cfg["signing_purse"]
+    joined = []
+    candidates = sorted((p for p in world.npcs.values()
+                         if p.region == guild.region and p.cls == "villager" and p.faction is None
+                         and p.level >= cfg["enlist_min_level"]),
+                        key=lambda p: (-p.level, p.id))
+    for person in candidates:
+        if len(joined) >= cfg["enlist_per_cycle"]:
+            break
+        if _balance(world, ("guild", guild.id)) < purse:
+            break  # the guild cannot afford to sign anyone
+        transfer(world, ("guild", guild.id), ("person", person.id), purse, "signing purse")
+        from .recruitment import start_class
+        import random as _random
+        change_class(world, content, person, start_class(content, _random.Random(f"{world.seed}:enlist:{n}:{person.id}")), n)
+        person.rank = ranks.letters(content)[0]
+        person.clears = 0
+        if "adventurer" not in person.tags:
+            person.tags.append("adventurer")
+        joined.append(person)
+        world.events.append(Event(cycle=n, kind="guild", actor=person.id,
+                                  text=f"{person.name} joins the {guild.name} as a rank F adventurer."))
+    return joined
+
+
+def rest_at_guild(world, content, guild, n: int) -> None:
+    """Hurt adventurers pay the guild for a full rest. Those who cannot pay go without."""
+    cfg = _cfg(content)
+    for person in roster(world, guild):
+        combatant = combatant_of_person(world, person)
+        if combatant.hp >= combatant.max_hp:
+            continue
+        if _balance(world, ("person", person.id)) < cfg["inn_cost"]:
+            continue
+        transfer(world, ("person", person.id), ("guild", guild.id), cfg["inn_cost"], "a room at the guild")
+        person.hp = -1.0  # hit points back to full
+        from .mana import rest as mana_rest
+        mana_rest(world, person)
+
+
+def _fit(world, guild, content, people) -> list:
+    cfg = _cfg(content)
+    fit = []
+    for person in people:
+        combatant = combatant_of_person(world, person)
+        if combatant.hp >= cfg["rested_share"] * combatant.max_hp:
+            fit.append(person)
+    return sorted(fit, key=lambda p: (-p.level, p.id))
+
+
+def _choose_party(world, content, guild) -> tuple[list, object] | None:
+    """A party of fit adventurers of one rank, and the open dungeon of exactly that rank it goes into.
+
+    The highest rank with enough fit people and a dungeon of that rank goes first. None if no one can go."""
+    cfg = _cfg(content)
+    dcfg = content.config["dungeons"]
+    people = roster(world, guild)
+    fit = _fit(world, guild, content, people)
+    open_here = [d for d in world.dungeons.values() if d.status == "open" and guild.region in d.known]
+    for rank in reversed(ranks.letters(content)):
+        group = [p for p in fit if p.rank == rank]
+        dungeons = sorted((d for d in open_here if d.rank == rank), key=lambda d: d.id)
+        if len(group) < cfg["min_party"] or not dungeons:
+            continue
+        return group[:dcfg["max_party"]], dungeons[0]
+    return None
+
+
+def sell_loot(world, content, guild, members: list, n: int) -> float:
+    """The guild buys the materials a party carries, at market price, as far as its purse allows. Returns the coin paid."""
+    cfg = _cfg(content)
+    region = world.regions[guild.region]
+    paid_total = 0.0
+    for item in sorted(guild.stock):
+        qty = guild.stock[item]
+        if qty <= 0:
+            continue
+        unit = price(world, guild.region, item) * cfg["sell_share"]
+        if unit <= 0:
+            continue
+        affordable = min(qty, _balance(world, ("guild", guild.id)) / unit)
+        if affordable <= 1e-9:
+            continue
+        cost = affordable * unit
+        share = cost / len(members)
+        for person in members:
+            transfer(world, ("guild", guild.id), ("person", person.id), share, f"loot sold: {item}")
+        guild.stock[item] = qty - affordable
+        region.stock[item] = region.stock.get(item, 0.0) + affordable  # the materials go on the market
+        paid_total += cost
+    return paid_total
+
+
+def train(world, content, guild, members: list, n: int) -> list:
+    """Survivors with enough coin, and the level and stats for a class in the guild's list, train into it. The coin
+    goes to the guild, as the trainer's fee. Returns those who trained. A class change lowers the level, as always."""
+    trained = []
+    listed = content.config["guild"]["training"]
+    for person in members:
+        if not person.power > 0 or person.cls in listed:
+            continue  # already trained: a trained fighter does not pay again, nor lose their level again
+        for cls in listed:
+            if prerequisites_met(world, person, cls) is not None:
+                continue
+            if not trainer_for(world, cls):
+                continue  # an advanced class needs a trainer of its family
+            cost = _cfg(content)["training_fee"]
+            if _balance(world, ("person", person.id)) < cost:
+                continue
+            transfer(world, ("person", person.id), ("guild", guild.id), cost, f"training as {cls}")
+            change_class(world, content, person, cls, n)
+            trained.append(person)
+            world.events.append(Event(cycle=n, kind="guild", actor=person.id,
+                                      text=f"{person.name} trains as a {cls} at the {guild.name}."))
+            break
+    return trained
+
+
+def adventure(world, content, n: int) -> list:
+    """Each guild, in turn: enlists, rests, sends one party out by rank, sells the loot, and trains the survivors."""
+    records = []
+    for guild in sorted(world.guilds.values(), key=lambda g: g.id):
+        enlist(world, content, guild, n)
+        rest_at_guild(world, content, guild, n)
+        choice = _choose_party(world, content, guild)
+        if choice is None:
+            continue
+        members, dungeon = choice
+        party = expedition.form_party(world, content, [m.id for m in members],
+                                      party_id=f"{guild.id}-party-{n}")
+        rng = random.Random(f"{world.seed}:adventure:{guild.id}:{n}")
+        record = expedition.run(world, content, dungeon, party, rng, cycle=n)
+        survivors = [m for m in members if m.power > 0]  # those who died in the dungeon are not paid
+        for item, qty in party.stash.items():
+            guild.stock[item] = guild.stock.get(item, 0.0) + qty
+        party.stash.clear()
+        if survivors:
+            record["sold"] = sell_loot(world, content, guild, survivors, n)
+            record["trained"] = [p.name for p in train(world, content, guild, survivors, n)]
+        records.append(record)
+    return records

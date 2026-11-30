@@ -1,0 +1,1488 @@
+# Classes decide how a person grows when they level up. They do not change starting stats.
+# Each stat has a growth grade from F (almost no growth) to A (strong growth). Growth rates live in
+# config.yaml under character.grade_rate.
+# jobs: the action tags this class earns most of its XP from (see actions.yaml).
+
+# --- basic classes ------------------------------------------------------------
+
+villager:
+  caste: laborer
+  archetype: villager
+  grades: {STR: D, DEX: D, CON: E, INT: F, WIS: E, CHA: F}
+  jobs: [wealth, economy]
+  family: labor
+  any_action: true     # learns from everything they do, not only their job
+  xp_multiplier: 2.0  # and learns twice as fast
+
+monster_queen:
+  grades: {STR: A, DEX: C, CON: B, INT: D, WIS: E, CHA: B}
+  jobs: [raid, recruit]
+
+brood_spawn:
+  grades: {STR: B, DEX: C, CON: B, INT: E, WIS: E, CHA: F}
+  jobs: [raid, chaos]
+
+brood_guardian:
+  grades: {STR: A, DEX: D, CON: A, INT: E, WIS: E, CHA: F}
+  jobs: [raid, chaos]
+
+conjurer:
+  caste: combat
+  family: arcane
+  archetype: wizard
+  grades: {STR: D, DEX: C, CON: D, INT: B, WIS: C, CHA: D}
+  jobs: [hunt, knowledge]
+  wear: [right_hand, torso]
+  proficient: [staff, orb, robe, ring, bracelet, cloak]
+  forbidden: [heavy_armour, light_armour, shield, martial_weapon]
+  mana_stat: INT
+  mana_multiplier: 1.5
+
+warlock:
+  side: chaos
+  caste: combat
+  tier: advanced
+  family: arcane
+  archetype: wizard
+  grades: {STR: D, DEX: D, CON: D, INT: A, WIS: C, CHA: C}
+  jobs: [knowledge, crime]
+  wear: [right_hand, torso]
+  proficient: [staff, orb, robe, ring, bracelet, cloak]
+  forbidden: [heavy_armour, light_armour, shield, martial_weapon]
+  mana_stat: INT
+  mana_multiplier: 2
+  training_cost: 40
+  prerequisites:            # a conjurer who has learned Flame Surge, and has the mind for a pact (combat caste)
+    level: 8
+    stats: {INT: 14}
+    skills: [flame_surge]
+
+voidweaver:
+  side: chaos
+  caste: combat
+  tier: epic
+  family: arcane
+  archetype: wizard
+  grades: {STR: E, DEX: D, CON: D, INT: A, WIS: B, CHA: C}
+  jobs: [knowledge]
+  wear: [right_hand, torso]
+  proficient: [staff, orb, robe, ring, bracelet, cloak]
+  forbidden: [heavy_armour, light_armour, shield, martial_weapon]
+  mana_stat: INT
+  mana_multiplier: 2.5
+  training_cost: 100
+  prerequisites:
+    level: 25
+    stats: {INT: 18, WIS: 14}
+    skills: [curse_bolt]
+    classes: [warlock]
+
+swordsman:
+  side: order
+  caste: combat
+  tier: basic
+  family: martial
+  archetype: enforcer
+  grades: {STR: B, DEX: C, CON: C, INT: E, WIS: E, CHA: D}
+  jobs: [order, defense]
+  wear: [right_hand, torso]
+  proficient: [martial_weapon, light_armour, heavy_armour, helmet]
+
+pikeman:
+  side: order
+  caste: combat
+  tier: basic
+  family: martial
+  archetype: guard
+  grades: {STR: B, DEX: D, CON: C, INT: E, WIS: E, CHA: D}
+  jobs: [defense, order]
+  wear: [right_hand, torso, left_hand]
+  proficient: [martial_weapon, heavy_armour, light_armour, shield]
+
+brawler:
+  side: chaos
+  caste: combat
+  tier: basic
+  family: martial
+  archetype: enforcer
+  grades: {STR: A, DEX: C, CON: B, INT: E, WIS: E, CHA: E}
+  jobs: [chaos, raid]
+  wear: [right_hand, torso]
+  proficient: [martial_weapon, light_armour, gauntlets]
+
+skirmisher:
+  side: chaos
+  caste: combat
+  tier: basic
+  family: martial
+  archetype: bandit
+  grades: {STR: C, DEX: A, CON: C, INT: D, WIS: D, CHA: D}
+  jobs: [raid, hide]
+  wear: [right_hand, torso]
+  proficient: [light_weapon, light_armour, cloak]
+  forbidden: [heavy_armour, shield]
+
+duelist:
+  side: chaos
+  caste: combat
+  tier: basic
+  family: martial
+  archetype: thief
+  grades: {STR: D, DEX: A, CON: C, INT: D, WIS: D, CHA: C}
+  jobs: [crime, hide]
+  wear: [right_hand, torso]
+  proficient: [light_weapon, light_armour, cloak]
+  forbidden: [heavy_armour, shield]
+
+reaver:
+  side: chaos
+  caste: combat
+  tier: basic
+  family: martial
+  archetype: bandit
+  grades: {STR: B, DEX: B, CON: C, INT: E, WIS: E, CHA: D}
+  jobs: [raid, economy]
+  wear: [right_hand, torso]
+  proficient: [martial_weapon, light_weapon, light_armour]
+
+sentinel:
+  side: order
+  caste: combat
+  tier: basic
+  family: martial
+  archetype: guard
+  grades: {STR: B, DEX: D, CON: A, INT: E, WIS: D, CHA: C}
+  jobs: [defense, order]
+  wear: [right_hand, torso, left_hand]
+  proficient: [martial_weapon, shield, heavy_armour, helmet]
+
+blademaster:
+  side: order
+  tier: advanced
+  caste: combat
+  family: martial
+  archetype: enforcer
+  grades: {STR: A, DEX: C, CON: C, INT: E, WIS: E, CHA: D}
+  jobs: [order, defense]
+  wear: [right_hand, torso]
+  proficient: [martial_weapon, light_armour, heavy_armour, helmet]
+  training_cost: 40
+  prerequisites:            # a swordsman who has learned the drill of the blade
+    level: 8
+    stats: {STR: 15}
+    skills: [swordsmans_drill]
+
+halberdier:
+  side: order
+  tier: advanced
+  caste: combat
+  family: martial
+  archetype: guard
+  grades: {STR: A, DEX: D, CON: C, INT: E, WIS: E, CHA: D}
+  jobs: [defense, order]
+  wear: [right_hand, torso, left_hand]
+  proficient: [martial_weapon, heavy_armour, light_armour, shield]
+  training_cost: 40
+  prerequisites:            # a pikeman who has learned to hold the line
+    level: 8
+    stats: {STR: 14}
+    skills: [hold_the_line]
+
+juggernaut:
+  side: chaos
+  tier: advanced
+  caste: combat
+  family: martial
+  archetype: enforcer
+  grades: {STR: A, DEX: D, CON: A, INT: E, WIS: E, CHA: E}
+  jobs: [chaos, raid]
+  wear: [right_hand, torso]
+  proficient: [martial_weapon, light_armour, heavy_armour, gauntlets]
+  training_cost: 40
+  prerequisites:            # a brawler who has learned the shove
+    level: 12
+    stats: {STR: 16}
+    skills: [brawlers_shove]
+
+shadowstalker:
+  side: chaos
+  tier: advanced
+  caste: combat
+  family: martial
+  archetype: bandit
+  grades: {STR: C, DEX: A, CON: C, INT: D, WIS: D, CHA: D}
+  jobs: [raid, hide]
+  wear: [right_hand, torso]
+  proficient: [light_weapon, light_armour, cloak]
+  forbidden: [heavy_armour, shield]
+  training_cost: 40
+  prerequisites:            # a skirmisher who has learned the quick cut
+    level: 8
+    stats: {DEX: 15}
+    skills: [skirmishers_cut]
+
+fencing_master:
+  tier: advanced
+  caste: combat
+  family: martial
+  archetype: thief
+  grades: {STR: D, DEX: A, CON: C, INT: D, WIS: D, CHA: C}
+  jobs: [crime, hide]
+  wear: [right_hand, torso]
+  proficient: [light_weapon, light_armour, cloak]
+  forbidden: [heavy_armour, shield]
+  training_cost: 40
+  prerequisites:            # a duelist who has learned to answer every attack
+    level: 10
+    stats: {DEX: 15}
+    skills: [riposte]
+
+marauder:
+  side: chaos
+  tier: advanced
+  caste: combat
+  family: martial
+  archetype: bandit
+  grades: {STR: A, DEX: C, CON: C, INT: E, WIS: E, CHA: D}
+  jobs: [raid, economy]
+  wear: [right_hand, torso]
+  proficient: [martial_weapon, light_weapon, light_armour]
+  training_cost: 40
+  prerequisites:            # a reaver who has learned the sweep
+    level: 12
+    stats: {STR: 16}
+    skills: [reavers_sweep]
+
+shieldwall:
+  side: order
+  tier: advanced
+  caste: combat
+  family: martial
+  archetype: guard
+  grades: {STR: B, DEX: D, CON: A, INT: E, WIS: D, CHA: C}
+  jobs: [defense, order]
+  wear: [right_hand, torso, left_hand]
+  proficient: [martial_weapon, shield, heavy_armour, helmet]
+  training_cost: 40
+  prerequisites:            # a sentinel who has learned to hold the line with others
+    level: 12
+    stats: {CON: 15}
+    skills: [line_holder]
+
+warlord_of_blades:
+  tier: epic
+  caste: combat
+  family: martial
+  archetype: enforcer
+  grades: {STR: A, DEX: C, CON: B, INT: E, WIS: E, CHA: D}
+  jobs: [order, raid]
+  wear: [right_hand, torso]
+  proficient: [martial_weapon, light_armour, heavy_armour, helmet]
+  training_cost: 100
+  prerequisites:            # a blademaster who has learned the blademaster's strike
+    level: 25
+    stats: {STR: 18}
+    skills: [blademasters_strike]
+    classes: [blademaster]
+
+titan:
+  side: chaos
+  tier: epic
+  caste: combat
+  family: martial
+  archetype: enforcer
+  grades: {STR: A, DEX: D, CON: A, INT: E, WIS: E, CHA: E}
+  jobs: [chaos, raid]
+  wear: [right_hand, torso]
+  proficient: [martial_weapon, light_armour, heavy_armour, gauntlets]
+  training_cost: 100
+  prerequisites:            # a juggernaut who has learned the smash
+    level: 25
+    stats: {STR: 18, CON: 16}
+    skills: [juggernauts_smash]
+    classes: [juggernaut]
+
+shadow_lord:
+  side: chaos
+  tier: epic
+  caste: combat
+  family: martial
+  archetype: bandit
+  grades: {STR: C, DEX: A, CON: C, INT: D, WIS: D, CHA: D}
+  jobs: [raid, hide]
+  wear: [right_hand, torso]
+  proficient: [light_weapon, light_armour, cloak]
+  forbidden: [heavy_armour, shield]
+  training_cost: 100
+  prerequisites:            # a shadowstalker who has learned the stalker's mark
+    level: 25
+    stats: {DEX: 18}
+    skills: [stalkers_mark]
+    classes: [shadowstalker]
+
+bastion:
+  side: order
+  tier: epic
+  caste: combat
+  family: martial
+  archetype: guard
+  grades: {STR: B, DEX: D, CON: A, INT: E, WIS: D, CHA: C}
+  jobs: [defense, order]
+  wear: [right_hand, torso, left_hand]
+  proficient: [martial_weapon, shield, heavy_armour, helmet]
+  training_cost: 100
+  prerequisites:            # a shieldwall who has learned the shield bash
+    level: 25
+    stats: {CON: 18}
+    skills: [shieldwall_bash]
+    classes: [shieldwall]
+
+farmer:
+  tier: advanced
+  caste: laborer
+  family: labor
+  archetype: farmer
+  grades: {STR: C, DEX: D, CON: B, INT: E, WIS: D, CHA: D}
+  jobs: [economy, preserve]
+  wear: [right_hand, torso]
+  proficient: [light_weapon, light_armour, robe]
+  training_cost: 40
+  prerequisites:            # a villager who has learned the pitchfork
+    level: 18
+    stats: {CON: 13}
+    skills: [pitchfork]
+
+healer:
+  tier: advanced
+  caste: laborer
+  family: labor
+  archetype: healer
+  grades: {STR: E, DEX: D, CON: D, INT: C, WIS: B, CHA: C}
+  jobs: [preserve, faith]
+  wear: [right_hand, torso]
+  proficient: [staff, orb, robe, ring, bracelet]
+  training_cost: 40
+  prerequisites:            # a villager who has learned to be a good neighbour
+    level: 21
+    stats: {WIS: 14}
+    skills: [neighbourly]
+
+hunter:
+  tier: advanced
+  caste: laborer
+  family: labor
+  archetype: hunter
+  grades: {STR: C, DEX: B, CON: C, INT: D, WIS: C, CHA: D}
+  jobs: [hunt, knowledge]
+  wear: [right_hand, torso]
+  proficient: [light_weapon, light_armour, cloak]
+  training_cost: 40
+  prerequisites:            # a villager who has learned to scrap
+    level: 12
+    stats: {DEX: 14}
+    skills: [scrapper]
+
+innkeeper:
+  tier: advanced
+  caste: laborer
+  family: labor
+  archetype: innkeeper
+  grades: {STR: D, DEX: D, CON: C, INT: D, WIS: C, CHA: B}
+  jobs: [economy, recruit]
+  wear: [torso]
+  proficient: [robe, light_armour]
+  training_cost: 40
+  prerequisites:            # a villager who knows the village
+    level: 20
+    stats: {CHA: 13}
+    skills: [village_wisdom]
+
+blacksmith:
+  tier: advanced
+  caste: laborer
+  family: labor
+  archetype: blacksmith
+  grades: {STR: B, DEX: C, CON: B, INT: D, WIS: D, CHA: D}
+  jobs: [economy, knowledge]
+  wear: [right_hand, torso]
+  proficient: [martial_weapon, heavy_armour, gauntlets, helmet]
+  training_cost: 40
+  prerequisites:            # a villager who has worked a day at the forge
+    level: 9
+    stats: {STR: 14}
+    skills: [day_labour]
+
+tailor:
+  tier: advanced
+  caste: laborer
+  family: labor
+  archetype: tailor
+  grades: {STR: E, DEX: B, CON: D, INT: D, WIS: C, CHA: C}
+  jobs: [economy, knowledge]
+  wear: [torso]
+  proficient: [robe, light_armour, cloak]
+  training_cost: 40
+  prerequisites:            # a villager with an eye for cloth
+    level: 6
+    stats: {DEX: 13}
+    skills: [market_sense]
+
+estate_master:
+  tier: epic
+  caste: laborer
+  family: labor
+  archetype: farmer
+  grades: {STR: C, DEX: D, CON: A, INT: E, WIS: D, CHA: C}
+  jobs: [economy, preserve]
+  wear: [right_hand, torso]
+  proficient: [light_weapon, light_armour, robe]
+  training_cost: 100
+  prerequisites:            # a farmer who has learned fieldwork
+    level: 25
+    stats: {CON: 17}
+    skills: [crop_rotation]
+    classes: [farmer]
+
+physician:
+  tier: epic
+  caste: laborer
+  family: labor
+  archetype: healer
+  grades: {STR: E, DEX: D, CON: D, INT: C, WIS: A, CHA: C}
+  jobs: [preserve, faith]
+  wear: [right_hand, torso]
+  proficient: [staff, orb, robe, ring, bracelet]
+  training_cost: 100
+  prerequisites:            # a healer who has learned the poultice
+    level: 25
+    stats: {WIS: 17}
+    skills: [herb_gardens]
+    classes: [healer]
+
+huntmaster:
+  tier: epic
+  caste: laborer
+  family: labor
+  archetype: hunter
+  grades: {STR: C, DEX: A, CON: C, INT: D, WIS: C, CHA: D}
+  jobs: [hunt, knowledge]
+  wear: [right_hand, torso]
+  proficient: [light_weapon, light_armour, cloak]
+  training_cost: 100
+  prerequisites:            # a hunter who has learned quiet step
+    level: 25
+    stats: {DEX: 17}
+    skills: [snares_set]
+    classes: [hunter]
+
+tavern_lord:
+  tier: epic
+  caste: laborer
+  family: labor
+  archetype: innkeeper
+  grades: {STR: D, DEX: D, CON: C, INT: D, WIS: C, CHA: A}
+  jobs: [economy, recruit]
+  wear: [torso]
+  proficient: [robe, light_armour]
+  training_cost: 100
+  prerequisites:            # an innkeeper who has learned hospitality
+    level: 25
+    stats: {CHA: 17}
+    skills: [full_larder]
+    classes: [innkeeper]
+
+forgemaster:
+  tier: epic
+  caste: laborer
+  family: labor
+  archetype: blacksmith
+  grades: {STR: A, DEX: C, CON: B, INT: D, WIS: D, CHA: D}
+  jobs: [economy, knowledge]
+  wear: [right_hand, torso]
+  proficient: [martial_weapon, heavy_armour, gauntlets, helmet]
+  training_cost: 100
+  prerequisites:            # a blacksmith who has learned the anvil's ring
+    level: 25
+    stats: {STR: 17}
+    skills: [tongs]
+    classes: [blacksmith]
+
+master_tailor:
+  tier: epic
+  caste: laborer
+  family: labor
+  archetype: tailor
+  grades: {STR: E, DEX: A, CON: D, INT: D, WIS: C, CHA: C}
+  jobs: [economy, knowledge]
+  wear: [torso]
+  proficient: [robe, light_armour, cloak]
+  training_cost: 100
+  prerequisites:            # a tailor who has learned to make the cloth stand
+    level: 25
+    stats: {DEX: 17}
+    skills: [cut_to_fit]
+    classes: [tailor]
+
+# --- redesigned arcane, social, succession and faith classes ---
+warder:
+  tier: basic
+  caste: combat
+  family: arcane
+  archetype: wizard
+  grades:
+    STR: D
+    DEX: D
+    CON: B
+    INT: D
+    WIS: A
+    CHA: D
+  jobs:
+  - knowledge
+  wear: &id001
+  - right_hand
+  - torso
+  proficient: &id002
+  - staff
+  - orb
+  - robe
+  - ring
+  - bracelet
+  - cloak
+  forbidden: &id003
+  - heavy_armour
+  - light_armour
+  - shield
+  - martial_weapon
+  mana_stat: WIS
+  mana_multiplier: 1.5
+enchanter:
+  side: chaos
+  tier: basic
+  caste: combat
+  family: arcane
+  archetype: wizard
+  grades:
+    STR: D
+    DEX: D
+    CON: D
+    INT: B
+    WIS: D
+    CHA: A
+  jobs:
+  - knowledge
+  wear: *id001
+  proficient: *id002
+  forbidden: *id003
+  mana_stat: INT
+  mana_multiplier: 1.5
+spellblade:
+  tier: advanced
+  caste: combat
+  family: arcane
+  archetype: wizard
+  grades:
+    STR: B
+    DEX: D
+    CON: D
+    INT: A
+    WIS: D
+    CHA: D
+  jobs:
+  - hunt
+  - knowledge
+  wear:
+  - right_hand
+  - torso
+  proficient:
+  - martial_weapon
+  - light_armour
+  - staff
+  - orb
+  - robe
+  - ring
+  - bracelet
+  mana_stat: INT
+  mana_multiplier: 2
+  training_cost: 40
+  prerequisites:
+    level: 7
+    stats:
+      INT: 14
+    skills:
+    - flame_surge
+    classes:
+    - conjurer
+runesmith:
+  tier: advanced
+  caste: combat
+  family: arcane
+  archetype: artificer
+  grades:
+    STR: D
+    DEX: D
+    CON: D
+    INT: B
+    WIS: A
+    CHA: D
+  jobs:
+  - knowledge
+  wear: *id001
+  proficient: *id002
+  forbidden: *id003
+  mana_stat: WIS
+  mana_multiplier: 2
+  training_cost: 40
+  prerequisites:
+    level: 7
+    stats:
+      WIS: 14
+    skills:
+    - rune_ward
+ward_knight:
+  side: order
+  tier: advanced
+  caste: combat
+  family: arcane
+  archetype: guard
+  grades:
+    STR: D
+    DEX: D
+    CON: A
+    INT: D
+    WIS: B
+    CHA: D
+  jobs:
+  - defense
+  - order
+  wear:
+  - right_hand
+  - torso
+  - left_hand
+  proficient:
+  - shield
+  - heavy_armour
+  - helmet
+  - staff
+  - orb
+  - robe
+  - ring
+  - bracelet
+  mana_stat: WIS
+  mana_multiplier: 1.5
+  training_cost: 40
+  prerequisites:
+    level: 7
+    stats:
+      CON: 14
+    skills:
+    - rune_ward
+illusionist:
+  side: chaos
+  tier: advanced
+  caste: combat
+  family: arcane
+  archetype: wizard
+  grades:
+    STR: D
+    DEX: D
+    CON: D
+    INT: B
+    WIS: D
+    CHA: A
+  jobs:
+  - knowledge
+  - hide
+  wear: *id001
+  proficient: *id002
+  forbidden: *id003
+  mana_stat: INT
+  mana_multiplier: 2
+  training_cost: 40
+  prerequisites:
+    level: 7
+    stats:
+      CHA: 14
+    skills:
+    - charm_script
+spellbinder:
+  side: chaos
+  tier: advanced
+  caste: combat
+  family: arcane
+  archetype: wizard
+  grades:
+    STR: D
+    DEX: D
+    CON: D
+    INT: B
+    WIS: D
+    CHA: A
+  jobs:
+  - knowledge
+  wear: *id001
+  proficient: *id002
+  forbidden: *id003
+  mana_stat: INT
+  mana_multiplier: 2
+  training_cost: 40
+  prerequisites:
+    level: 7
+    stats:
+      CHA: 14
+    skills:
+    - charm_script
+archmage:
+  tier: epic
+  caste: combat
+  family: arcane
+  archetype: wizard
+  grades:
+    STR: D
+    DEX: D
+    CON: D
+    INT: A
+    WIS: B
+    CHA: C
+  jobs:
+  - knowledge
+  wear: *id001
+  proficient: *id002
+  forbidden: *id003
+  mana_stat: INT
+  mana_multiplier: 3
+  training_cost: 100
+  prerequisites:
+    level: 25
+    stats:
+      INT: 18
+    skills:
+    - spellblade_edge
+    classes:
+    - spellblade
+ward_sovereign:
+  side: order
+  tier: epic
+  caste: combat
+  family: arcane
+  archetype: guard
+  grades:
+    STR: D
+    DEX: D
+    CON: A
+    INT: D
+    WIS: B
+    CHA: D
+  jobs:
+  - defense
+  - order
+  wear:
+  - right_hand
+  - torso
+  - left_hand
+  proficient:
+  - shield
+  - heavy_armour
+  - helmet
+  - staff
+  - orb
+  - robe
+  - ring
+  - bracelet
+  mana_stat: WIS
+  mana_multiplier: 2
+  training_cost: 100
+  prerequisites:
+    level: 25
+    stats:
+      CON: 18
+    skills:
+    - ward_bash
+    classes:
+    - ward_knight
+bard:
+  tier: basic
+  caste: noble
+  family: social
+  archetype: bard
+  grades:
+    STR: D
+    DEX: B
+    CON: D
+    INT: D
+    WIS: D
+    CHA: A
+  jobs:
+  - recruit
+  - rule
+  wear: &id004
+  - torso
+  proficient: &id005
+  - robe
+  - light_armour
+  - ring
+  - bracelet
+  - cloak
+  mana_stat: CHA
+  mana_multiplier: 1.0
+herald:
+  side: order
+  tier: basic
+  caste: noble
+  family: social
+  archetype: noble
+  grades:
+    STR: D
+    DEX: D
+    CON: D
+    INT: D
+    WIS: B
+    CHA: A
+  jobs:
+  - rule
+  - recruit
+  wear: *id004
+  proficient: *id005
+  mana_stat: CHA
+  mana_multiplier: 1.0
+courtier:
+  side: order
+  tier: basic
+  caste: noble
+  family: social
+  archetype: noble
+  grades:
+    STR: D
+    DEX: D
+    CON: D
+    INT: D
+    WIS: B
+    CHA: A
+  jobs:
+  - rule
+  wear: *id004
+  proficient: *id005
+  mana_stat: CHA
+  mana_multiplier: 1.0
+scholar:
+  tier: basic
+  caste: noble
+  family: social
+  archetype: noble
+  grades:
+    STR: D
+    DEX: D
+    CON: D
+    INT: B
+    WIS: A
+    CHA: D
+  jobs:
+  - knowledge
+  wear: *id004
+  proficient: *id005
+  mana_stat: WIS
+  mana_multiplier: 1.0
+steward:
+  side: order
+  tier: basic
+  caste: noble
+  family: social
+  archetype: noble
+  grades:
+    STR: D
+    DEX: D
+    CON: D
+    INT: D
+    WIS: A
+    CHA: B
+  jobs:
+  - wealth
+  - rule
+  wear: *id004
+  proficient: *id005
+  mana_stat: WIS
+  mana_multiplier: 1.0
+troubadour:
+  tier: advanced
+  caste: noble
+  family: social
+  archetype: bard
+  grades:
+    STR: D
+    DEX: B
+    CON: D
+    INT: D
+    WIS: D
+    CHA: A
+  jobs:
+  - recruit
+  - rule
+  wear: *id004
+  proficient: *id005
+  mana_stat: CHA
+  mana_multiplier: 1.5
+  training_cost: 40
+  prerequisites:
+    level: 7
+    stats:
+      CHA: 14
+    skills:
+    - discord_chord
+    classes:
+    - bard
+spymaster:
+  side: chaos
+  tier: advanced
+  caste: noble
+  family: social
+  archetype: thief
+  grades:
+    STR: D
+    DEX: B
+    CON: D
+    INT: D
+    WIS: D
+    CHA: A
+  jobs:
+  - crime
+  - hide
+  wear: *id004
+  proficient: *id005
+  mana_stat: CHA
+  mana_multiplier: 1.0
+  training_cost: 40
+  prerequisites:
+    level: 7
+    stats:
+      CHA: 14
+    skills:
+    - poise
+    classes:
+    - courtier
+magistrate:
+  side: order
+  tier: advanced
+  caste: noble
+  family: social
+  archetype: noble
+  grades:
+    STR: D
+    DEX: D
+    CON: D
+    INT: D
+    WIS: A
+    CHA: B
+  jobs:
+  - rule
+  - order
+  wear: *id004
+  proficient: *id005
+  mana_stat: WIS
+  mana_multiplier: 1.0
+  training_cost: 40
+  prerequisites:
+    level: 7
+    stats:
+      WIS: 14
+    skills:
+    - good_order
+    classes:
+    - steward
+court_composer:
+  tier: epic
+  caste: noble
+  family: social
+  archetype: bard
+  grades:
+    STR: D
+    DEX: B
+    CON: D
+    INT: D
+    WIS: D
+    CHA: A
+  jobs:
+  - recruit
+  - rule
+  wear: *id004
+  proficient: *id005
+  mana_stat: CHA
+  mana_multiplier: 2
+  training_cost: 100
+  prerequisites:
+    level: 25
+    stats:
+      CHA: 18
+    skills:
+    - grand_chorus
+    classes:
+    - troubadour
+lord_spymaster:
+  side: chaos
+  tier: epic
+  caste: noble
+  family: social
+  archetype: thief
+  grades:
+    STR: D
+    DEX: B
+    CON: D
+    INT: D
+    WIS: D
+    CHA: A
+  jobs:
+  - crime
+  - hide
+  wear: *id004
+  proficient: *id005
+  mana_stat: CHA
+  mana_multiplier: 1.0
+  training_cost: 100
+  prerequisites:
+    level: 25
+    stats:
+      CHA: 18
+    skills:
+    - spymaster_whisper
+    classes:
+    - spymaster
+chancellor:
+  side: order
+  tier: epic
+  caste: noble
+  family: social
+  archetype: noble
+  grades:
+    STR: D
+    DEX: D
+    CON: D
+    INT: D
+    WIS: A
+    CHA: B
+  jobs:
+  - rule
+  - order
+  wear: *id004
+  proficient: *id005
+  mana_stat: WIS
+  mana_multiplier: 1.0
+  training_cost: 100
+  prerequisites:
+    level: 25
+    stats:
+      WIS: 18
+    skills:
+    - authority
+    classes:
+    - magistrate
+young_noble:
+  side: order
+  tier: basic
+  caste: noble
+  family: succession
+  archetype: noble
+  grades:
+    STR: D
+    DEX: D
+    CON: B
+    INT: D
+    WIS: D
+    CHA: A
+  jobs:
+  - rule
+  wear: *id004
+  proficient: *id005
+  mana_stat: CHA
+  mana_multiplier: 1.0
+landed_squire:
+  side: order
+  tier: basic
+  caste: noble
+  family: succession
+  archetype: noble
+  grades:
+    STR: B
+    DEX: D
+    CON: A
+    INT: D
+    WIS: D
+    CHA: D
+  jobs:
+  - wealth
+  - rule
+  wear:
+  - torso
+  proficient:
+  - light_armour
+  - martial_weapon
+  - robe
+  - ring
+  - bracelet
+  mana_stat: CHA
+  mana_multiplier: 1.0
+court_page:
+  side: order
+  tier: basic
+  caste: noble
+  family: succession
+  archetype: noble
+  grades:
+    STR: D
+    DEX: B
+    CON: D
+    INT: D
+    WIS: D
+    CHA: A
+  jobs:
+  - rule
+  wear: *id004
+  proficient: *id005
+  mana_stat: CHA
+  mana_multiplier: 1.0
+prince:
+  side: order
+  special: true  # granted by a king or queen (proclaim heir, or succession), never trained
+  tier: advanced
+  caste: noble
+  family: succession
+  archetype: noble
+  grades:
+    STR: D
+    DEX: D
+    CON: B
+    INT: D
+    WIS: D
+    CHA: A
+  jobs:
+  - rule
+  wear: *id004
+  proficient: *id005
+  mana_stat: CHA
+  mana_multiplier: 1.0
+  training_cost: 40
+princess:
+  side: order
+  special: true  # granted by a king or queen (proclaim heir, or succession), never trained
+  tier: advanced
+  caste: noble
+  family: succession
+  archetype: noble
+  grades:
+    STR: D
+    DEX: D
+    CON: D
+    INT: D
+    WIS: B
+    CHA: A
+  jobs:
+  - rule
+  wear: *id004
+  proficient: *id005
+  mana_stat: CHA
+  mana_multiplier: 1.0
+  training_cost: 40
+king:
+  side: order
+  special: true  # granted by a king or queen (proclaim heir, or succession), never trained
+  tier: epic
+  caste: noble
+  family: succession
+  archetype: king
+  grades:
+    STR: D
+    DEX: D
+    CON: D
+    INT: D
+    WIS: B
+    CHA: A
+  jobs:
+  - rule
+  - wealth
+  wear: *id004
+  proficient: *id005
+  mana_stat: CHA
+  mana_multiplier: 1.0
+  training_cost: 100
+queen:
+  side: order
+  special: true  # granted by a king or queen (proclaim heir, or succession), never trained
+  tier: epic
+  caste: noble
+  family: succession
+  archetype: queen
+  grades:
+    STR: D
+    DEX: D
+    CON: D
+    INT: D
+    WIS: B
+    CHA: A
+  jobs:
+  - rule
+  - wealth
+  wear: *id004
+  proficient: *id005
+  mana_stat: CHA
+  mana_multiplier: 1.0
+  training_cost: 100
+priest:
+  side: order
+  tier: basic
+  caste: noble
+  family: faith
+  archetype: noble
+  grades:
+    STR: D
+    DEX: D
+    CON: D
+    INT: D
+    WIS: A
+    CHA: B
+  jobs:
+  - faith
+  wear: &id006
+  - right_hand
+  - torso
+  proficient: &id007
+  - staff
+  - orb
+  - robe
+  - ring
+  - bracelet
+  mana_stat: WIS
+  mana_multiplier: 1.5
+shrine_keeper:
+  side: order
+  tier: basic
+  caste: noble
+  family: faith
+  archetype: noble
+  grades:
+    STR: D
+    DEX: D
+    CON: B
+    INT: D
+    WIS: A
+    CHA: D
+  jobs:
+  - faith
+  - preserve
+  wear: *id006
+  proficient: *id007
+  mana_stat: WIS
+  mana_multiplier: 1.0
+acolyte:
+  side: order
+  tier: basic
+  caste: noble
+  family: faith
+  archetype: noble
+  grades:
+    STR: D
+    DEX: D
+    CON: D
+    INT: D
+    WIS: A
+    CHA: B
+  jobs:
+  - faith
+  wear: *id006
+  proficient: *id007
+  mana_stat: WIS
+  mana_multiplier: 1.0
+preacher:
+  tier: basic
+  caste: noble
+  family: faith
+  archetype: noble
+  grades:
+    STR: D
+    DEX: D
+    CON: D
+    INT: D
+    WIS: B
+    CHA: A
+  jobs:
+  - faith
+  - recruit
+  wear: *id006
+  proficient: *id007
+  mana_stat: CHA
+  mana_multiplier: 1.0
+missionary:
+  tier: basic
+  caste: noble
+  family: faith
+  archetype: noble
+  grades:
+    STR: D
+    DEX: D
+    CON: D
+    INT: D
+    WIS: B
+    CHA: A
+  jobs:
+  - faith
+  - recruit
+  wear: *id006
+  proficient: *id007
+  mana_stat: CHA
+  mana_multiplier: 1.0
+cantor:
+  tier: basic
+  caste: noble
+  family: faith
+  archetype: noble
+  grades:
+    STR: D
+    DEX: D
+    CON: D
+    INT: D
+    WIS: B
+    CHA: A
+  jobs:
+  - faith
+  wear: *id006
+  proficient: *id007
+  mana_stat: CHA
+  mana_multiplier: 1.0
+high_priest:
+  side: order
+  tier: advanced
+  caste: noble
+  family: faith
+  archetype: noble
+  grades:
+    STR: D
+    DEX: D
+    CON: D
+    INT: D
+    WIS: A
+    CHA: B
+  jobs:
+  - faith
+  wear: *id006
+  proficient: *id007
+  mana_stat: WIS
+  mana_multiplier: 2
+  training_cost: 40
+  prerequisites:
+    level: 7
+    stats:
+      WIS: 14
+    skills:
+    - sacred_watch
+    classes:
+    - priest
+inquisitor:
+  side: order
+  tier: advanced
+  caste: noble
+  family: faith
+  archetype: noble
+  grades:
+    STR: D
+    DEX: D
+    CON: D
+    INT: D
+    WIS: B
+    CHA: A
+  jobs:
+  - faith
+  - crime
+  wear: *id006
+  proficient: *id007
+  mana_stat: CHA
+  mana_multiplier: 2
+  training_cost: 40
+  prerequisites:
+    level: 7
+    stats:
+      CHA: 14
+    skills:
+    - stirring_word
+    classes:
+    - preacher
+evangelist:
+  tier: advanced
+  caste: noble
+  family: faith
+  archetype: noble
+  grades:
+    STR: D
+    DEX: D
+    CON: D
+    INT: D
+    WIS: B
+    CHA: A
+  jobs:
+  - faith
+  - recruit
+  wear: *id006
+  proficient: *id007
+  mana_stat: CHA
+  mana_multiplier: 2
+  training_cost: 40
+  prerequisites:
+    level: 7
+    stats:
+      CHA: 14
+    skills:
+    - convert_heart
+    classes:
+    - missionary
+saint:
+  side: order
+  tier: epic
+  caste: noble
+  family: faith
+  archetype: noble
+  grades:
+    STR: D
+    DEX: D
+    CON: D
+    INT: D
+    WIS: A
+    CHA: B
+  jobs:
+  - faith
+  wear: *id006
+  proficient: *id007
+  mana_stat: WIS
+  mana_multiplier: 2.5
+  training_cost: 100
+  prerequisites:
+    level: 25
+    stats:
+      WIS: 18
+    skills:
+    - benediction_rite
+    classes:
+    - high_priest
+grand_inquisitor:
+  side: order
+  tier: epic
+  caste: noble
+  family: faith
+  archetype: noble
+  grades:
+    STR: D
+    DEX: D
+    CON: D
+    INT: D
+    WIS: B
+    CHA: A
+  jobs:
+  - faith
+  - crime
+  wear: *id006
+  proficient: *id007
+  mana_stat: CHA
+  mana_multiplier: 2.5
+  training_cost: 100
+  prerequisites:
+    level: 25
+    stats:
+      CHA: 18
+    skills:
+    - inquisitors_inquiry
+    classes:
+    - inquisitor

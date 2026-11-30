@@ -1,0 +1,4395 @@
+# The starting world for the vertical slice.
+# protected: true means players cannot kill this person (the system can).
+# A faction's desired_score is where it wants the order/chaos score to sit (-100 = full chaos, +100 = full order).
+# tolerance is how far from that score it accepts before its leader acts.
+# can_ally: false means the faction never forms alliances.
+# Independents have no faction: they are people, not part of any group's power.
+factions:
+  crown:
+    treasury: 1500
+    actions:
+    - call_the_levy
+    - crown_tithe
+    - holy_hunt
+    - raise_temple
+    - recruit_commoner
+    name: The Crown
+    desired_score: 16
+    tolerance: 6
+    can_ally: true
+    leader: aldren
+  brood:
+    human: false
+    dormant_cycles: 5
+    actions:
+    - hatch_brood
+    - ambush_travellers
+    - raise_temple
+    - lay_low
+    name: The Brood
+    desired_score: -30
+    tolerance: 6
+    can_ally: false
+    leader: maw
+regions:
+  capital:
+    centre:
+    - 2
+    - 3
+    terrain:
+      plains: 0.5
+      forest: 0.3
+      river: 0.2
+    capacity: 300
+    commoners: 110
+    name: Capital
+    owner: crown
+    stability: 60
+    defense: 25
+    neighbors:
+    - ashford
+    - lowmere
+    settlements:
+    - name: Capital
+      kind: city
+      at:
+      - 2
+      - 3
+      governor: calen
+    - name: Millbrook
+      kind: village
+      at:
+      - 1
+      - 5
+      governor: capital-millbrook-leader-1
+  ashford:
+    centre:
+    - 6
+    - 4
+    terrain:
+      hills: 0.35
+      mountains: 0.3
+      forest: 0.25
+      river: 0.1
+    capacity: 80
+    commoners: 40
+    name: Ashford
+    owner: crown
+    stability: 40
+    defense: 25
+    neighbors:
+    - capital
+    - lowmere
+    - thornpass
+    - marrow
+    settlements:
+    - name: Ashford
+      kind: town
+      at:
+      - 6
+      - 4
+      governor: ashford-ashford-leader-1
+    - name: Stonebridge
+      kind: village
+      at:
+      - 4
+      - 4
+      governor: ashford-stonebridge-leader-1
+  thornpass:
+    centre:
+    - 7
+    - 6
+    terrain:
+      mountains: 0.45
+      hills: 0.25
+      marsh: 0.15
+      forest: 0.15
+    capacity: 80
+    commoners: 40
+    name: Thornpass
+    owner: crown
+    stability: 30
+    defense: 15
+    neighbors:
+    - ashford
+    - deepwood
+    - lowmere
+    - marrow
+    settlements:
+    - name: Thornpass
+      kind: town
+      at:
+      - 7
+      - 6
+      governor: thornpass-thornpass-leader-1
+    - name: Briar Ford
+      kind: village
+      at:
+      - 8
+      - 6
+      governor: thornpass-briar-ford-leader-1
+  lowmere:
+    centre:
+    - 3
+    - 6
+    terrain:
+      plains: 0.4
+      hills: 0.2
+      river: 0.2
+      forest: 0.2
+    capacity: 100
+    commoners: 50
+    name: Lowmere
+    owner: crown
+    stability: 45
+    defense: 20
+    neighbors:
+    - capital
+    - ashford
+    - thornpass
+    settlements:
+    - name: Lowmere
+      kind: town
+      at:
+      - 3
+      - 6
+      governor: lowmere-lowmere-leader-1
+    - name: Reedsend
+      kind: village
+      at:
+      - 2
+      - 7
+      governor: lowmere-reedsend-leader-1
+    - name: Fenwick
+      kind: village
+      at:
+      - 4
+      - 7
+      governor: lowmere-fenwick-leader-1
+  marrow:
+    centre:
+    - 9
+    - 2
+    terrain:
+      plains: 0.35
+      river: 0.15
+      marsh: 0.3
+      forest: 0.2
+    capacity: 40
+    commoners: 0
+    name: Marrow Wood
+    owner: brood
+    stock:
+      fungus: 400
+    regrow:
+      fungus: 12
+    stability: 30
+    defense: 15
+    neighbors:
+    - ashford
+    - northmarch
+    - thornpass
+  northmarch:
+    name: Northmarch
+    owner: brood
+    centre:
+    - 15
+    - 2
+    capacity: 15
+    commoners: 0
+    stability: 30
+    defense: 10
+    terrain:
+      forest: 0.4
+      hills: 0.3
+      mountains: 0.2
+      marsh: 0.1
+    neighbors:
+    - marrow
+    - deepwood
+  deepwood:
+    name: Deepwood
+    owner: brood
+    centre:
+    - 15
+    - 10
+    capacity: 15
+    commoners: 0
+    stability: 30
+    defense: 10
+    terrain:
+      forest: 0.5
+      marsh: 0.2
+      hills: 0.2
+      river: 0.1
+    neighbors:
+    - thornpass
+    - northmarch
+npcs:
+  aldren:
+    class: king
+    level: 30
+    faith: order
+    heir: calen
+    order_affinity: 85
+    name: King Aldren
+    faction: crown
+    role: leader
+    region: capital
+    archetype: king
+    protected: true
+    wealth: 10
+    knowledge: 1
+  calen:
+    class: young_noble
+    level: 12
+    faith: order
+    order_affinity: 85
+    name: Prince Calen
+    faction: crown
+    region: capital
+    archetype: noble
+    protected: false
+    wealth: 2
+  edda:
+    class: sentinel
+    level: 10
+    faith: order
+    order_affinity: 75
+    name: Captain Edda
+    gear:
+    - category: martial_weapon
+      material: iron
+      quality: D
+    - category: heavy_armour
+      material: iron
+      quality: C
+    - category: shield
+      material: iron
+      quality: D
+    faction: crown
+    region: capital
+    archetype: guard
+    protected: false
+    wealth: 1
+  osric:
+    class: sentinel
+    level: 8
+    faith: order
+    order_affinity: 70
+    name: Guard Osric
+    gear:
+    - category: martial_weapon
+      material: iron
+      quality: E
+    - category: heavy_armour
+      material: iron
+      quality: D
+    - category: shield
+      material: iron
+      quality: E
+    faction: crown
+    region: capital
+    archetype: guard
+    protected: false
+    wealth: 1
+  brannoc:
+    class: blacksmith
+    level: 10
+    order_affinity: 50
+    name: Smith Brannoc
+    faction: null
+    region: ashford
+    archetype: blacksmith
+    protected: true
+    wealth: 1
+    tags:
+    - service
+    inventory:
+      supplies: 1
+  lyra:
+    class: bard
+    level: 6
+    faith: order
+    order_affinity: 70
+    name: Bard Lyra
+    faction: crown
+    region: capital
+    archetype: bard
+    protected: false
+    wealth: 1
+  mira:
+    class: tailor
+    level: 12
+    order_affinity: 50
+    name: Mira the Needle
+    faction: null
+    region: ashford
+    archetype: tailor
+    protected: true
+    wealth: 4
+    tags:
+    - service
+  bessa:
+    class: innkeeper
+    level: 12
+    order_affinity: 50
+    name: Bessa of the Ram
+    faction: null
+    region: capital
+    archetype: innkeeper
+    protected: true
+    wealth: 4
+    tags:
+    - service
+  hob:
+    class: farmer
+    level: 12
+    order_affinity: 50
+    name: Hob the Furrow
+    faction: null
+    region: capital
+    archetype: farmer
+    protected: true
+    wealth: 4
+    tags:
+    - service
+  dunn:
+    class: villager
+    level: 12
+    order_affinity: 50
+    name: Dunn Stonebreaker
+    faction: null
+    region: ashford
+    archetype: miner
+    protected: true
+    wealth: 4
+    tags:
+    - service
+  wrenna:
+    class: hunter
+    level: 12
+    order_affinity: 50
+    name: Wrenna Snare
+    faction: null
+    region: capital
+    archetype: hunter
+    protected: true
+    wealth: 4
+    tags:
+    - service
+  anne:
+    class: healer
+    level: 12
+    order_affinity: 50
+    name: Sister Anne
+    faction: null
+    region: capital
+    archetype: healer
+    protected: true
+    wealth: 4
+    tags:
+    - service
+  corin:
+    class: innkeeper
+    level: 8
+    order_affinity: 50
+    name: Corin the Caravaneer
+    faction: null
+    region: ashford
+    archetype: merchant
+    protected: false
+    wealth: 30
+  yssa:
+    class: innkeeper
+    level: 8
+    order_affinity: 50
+    name: Yssa of the Roads
+    faction: null
+    region: capital
+    archetype: merchant
+    protected: false
+    wealth: 30
+  ilse:
+    class: blacksmith
+    level: 12
+    order_affinity: 60
+    name: Artificer Ilse
+    faction: null
+    region: ashford
+    archetype: artificer
+    protected: true
+    wealth: 2
+    tags:
+    - service
+  maw:
+    class: monster_queen
+    level: 30
+    faith: chaos
+    heir: spawn_a
+    order_affinity: 5
+    name: Queen Maw
+    faction: brood
+    role: leader
+    region: marrow
+    archetype: monster_queen
+    protected: true
+    wealth: 40
+  skarn:
+    class: brood_guardian
+    level: 12
+    faith: chaos
+    order_affinity: 5
+    name: Warden Skarn
+    faction: brood
+    region: marrow
+    archetype: brood_guardian
+    protected: false
+    wealth: 20
+  vael:
+    class: brood_guardian
+    level: 12
+    faith: chaos
+    order_affinity: 5
+    name: Warden Vael
+    faction: brood
+    region: marrow
+    archetype: brood_guardian
+    protected: false
+    wealth: 20
+  spawn_a:
+    class: brood_spawn
+    level: 6
+    faith: chaos
+    order_affinity: 5
+    name: Brood Spawn A
+    faction: brood
+    region: marrow
+    archetype: brood_spawn
+    protected: false
+    wealth: 5
+  spawn_b:
+    class: brood_spawn
+    level: 6
+    faith: chaos
+    order_affinity: 5
+    name: Brood Spawn B
+    faction: brood
+    region: marrow
+    archetype: brood_spawn
+    protected: false
+    wealth: 5
+  capital-capital-member-1:
+    class: farmer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Farmer 1 of Capital
+    region: capital
+    archetype: farmer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-2:
+    class: farmer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Farmer 2 of Capital
+    region: capital
+    archetype: farmer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-3:
+    class: farmer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Farmer 3 of Capital
+    region: capital
+    archetype: farmer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-4:
+    class: farmer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Farmer 4 of Capital
+    region: capital
+    archetype: farmer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-5:
+    class: farmer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Farmer 5 of Capital
+    region: capital
+    archetype: farmer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-6:
+    class: farmer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Farmer 6 of Capital
+    region: capital
+    archetype: farmer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-7:
+    class: farmer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Farmer 7 of Capital
+    region: capital
+    archetype: farmer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-8:
+    class: farmer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Farmer 8 of Capital
+    region: capital
+    archetype: farmer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-9:
+    class: farmer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Farmer 9 of Capital
+    region: capital
+    archetype: farmer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-10:
+    class: farmer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Farmer 10 of Capital
+    region: capital
+    archetype: farmer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-11:
+    class: farmer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Farmer 11 of Capital
+    region: capital
+    archetype: farmer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-12:
+    class: farmer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Farmer 12 of Capital
+    region: capital
+    archetype: farmer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-13:
+    class: farmer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Farmer 13 of Capital
+    region: capital
+    archetype: farmer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-14:
+    class: farmer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Farmer 14 of Capital
+    region: capital
+    archetype: farmer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-15:
+    class: farmer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Farmer 15 of Capital
+    region: capital
+    archetype: farmer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-16:
+    class: farmer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Farmer 16 of Capital
+    region: capital
+    archetype: farmer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-17:
+    class: farmer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Farmer 17 of Capital
+    region: capital
+    archetype: farmer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-18:
+    class: farmer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Farmer 18 of Capital
+    region: capital
+    archetype: farmer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-19:
+    class: healer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Healer 19 of Capital
+    region: capital
+    archetype: healer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-20:
+    class: hunter
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Hunter 20 of Capital
+    region: capital
+    archetype: hunter
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-21:
+    class: blacksmith
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Blacksmith 21 of Capital
+    region: capital
+    archetype: blacksmith
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-22:
+    class: tailor
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Tailor 22 of Capital
+    region: capital
+    archetype: tailor
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-23:
+    class: innkeeper
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Innkeeper 23 of Capital
+    region: capital
+    archetype: innkeeper
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-24:
+    class: healer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Healer 24 of Capital
+    region: capital
+    archetype: healer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-25:
+    class: hunter
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Hunter 25 of Capital
+    region: capital
+    archetype: hunter
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-26:
+    class: blacksmith
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Blacksmith 26 of Capital
+    region: capital
+    archetype: blacksmith
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-27:
+    class: tailor
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Tailor 27 of Capital
+    region: capital
+    archetype: tailor
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-28:
+    class: innkeeper
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Innkeeper 28 of Capital
+    region: capital
+    archetype: innkeeper
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-29:
+    class: healer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Healer 29 of Capital
+    region: capital
+    archetype: healer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-30:
+    class: hunter
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Hunter 30 of Capital
+    region: capital
+    archetype: hunter
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-31:
+    class: estate_master
+    level: 30
+    faith: order
+    order_affinity: 50
+    name: Estate Master 31 of Capital
+    region: capital
+    archetype: farmer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-32:
+    class: physician
+    level: 30
+    faith: order
+    order_affinity: 50
+    name: Physician 32 of Capital
+    region: capital
+    archetype: healer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-33:
+    class: huntmaster
+    level: 30
+    faith: order
+    order_affinity: 50
+    name: Huntmaster 33 of Capital
+    region: capital
+    archetype: hunter
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-34:
+    class: tavern_lord
+    level: 30
+    faith: order
+    order_affinity: 50
+    name: Tavern Lord 34 of Capital
+    region: capital
+    archetype: innkeeper
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-35:
+    class: forgemaster
+    level: 30
+    faith: order
+    order_affinity: 50
+    name: Forgemaster 35 of Capital
+    region: capital
+    archetype: blacksmith
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-36:
+    class: courtier
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Courtier 36 of Capital
+    region: capital
+    archetype: noble
+    protected: true
+    wealth: 0
+    faction: crown
+  capital-capital-member-37:
+    class: steward
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Steward 37 of Capital
+    region: capital
+    archetype: noble
+    protected: true
+    wealth: 0
+    faction: crown
+  capital-capital-member-38:
+    class: herald
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Herald 38 of Capital
+    region: capital
+    archetype: noble
+    protected: true
+    wealth: 0
+    faction: crown
+  capital-capital-member-39:
+    class: scholar
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Scholar 39 of Capital
+    region: capital
+    archetype: noble
+    protected: true
+    wealth: 0
+    faction: crown
+  capital-capital-member-40:
+    class: bard
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Bard 40 of Capital
+    region: capital
+    archetype: bard
+    protected: true
+    wealth: 0
+    faction: crown
+  capital-capital-member-41:
+    class: troubadour
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Troubadour 41 of Capital
+    region: capital
+    archetype: bard
+    protected: true
+    wealth: 0
+    faction: crown
+  capital-capital-member-42:
+    class: spymaster
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Spymaster 42 of Capital
+    region: capital
+    archetype: thief
+    protected: true
+    wealth: 0
+    faction: crown
+  capital-capital-member-43:
+    class: magistrate
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Magistrate 43 of Capital
+    region: capital
+    archetype: noble
+    protected: true
+    wealth: 0
+    faction: crown
+  capital-capital-member-44:
+    class: troubadour
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Troubadour 44 of Capital
+    region: capital
+    archetype: bard
+    protected: true
+    wealth: 0
+    faction: crown
+  capital-capital-member-45:
+    class: chancellor
+    level: 30
+    faith: order
+    order_affinity: 50
+    name: Chancellor 45 of Capital
+    region: capital
+    archetype: noble
+    protected: true
+    wealth: 0
+    faction: crown
+  capital-capital-member-46:
+    class: sentinel
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Sentinel 46 of Capital
+    region: capital
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-47:
+    class: pikeman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Pikeman 47 of Capital
+    region: capital
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-48:
+    class: swordsman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Swordsman 48 of Capital
+    region: capital
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-49:
+    class: brawler
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Brawler 49 of Capital
+    region: capital
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-50:
+    class: sentinel
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Sentinel 50 of Capital
+    region: capital
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-51:
+    class: pikeman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Pikeman 51 of Capital
+    region: capital
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-52:
+    class: swordsman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Swordsman 52 of Capital
+    region: capital
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-53:
+    class: brawler
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Brawler 53 of Capital
+    region: capital
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-54:
+    class: sentinel
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Sentinel 54 of Capital
+    region: capital
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-55:
+    class: pikeman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Pikeman 55 of Capital
+    region: capital
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-56:
+    class: swordsman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Swordsman 56 of Capital
+    region: capital
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-57:
+    class: brawler
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Brawler 57 of Capital
+    region: capital
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-58:
+    class: sentinel
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Sentinel 58 of Capital
+    region: capital
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-59:
+    class: pikeman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Pikeman 59 of Capital
+    region: capital
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-60:
+    class: swordsman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Swordsman 60 of Capital
+    region: capital
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-61:
+    class: brawler
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Brawler 61 of Capital
+    region: capital
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-62:
+    class: sentinel
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Sentinel 62 of Capital
+    region: capital
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-63:
+    class: pikeman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Pikeman 63 of Capital
+    region: capital
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-64:
+    class: swordsman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Swordsman 64 of Capital
+    region: capital
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-65:
+    class: brawler
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Brawler 65 of Capital
+    region: capital
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-66:
+    class: sentinel
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Sentinel 66 of Capital
+    region: capital
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-67:
+    class: pikeman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Pikeman 67 of Capital
+    region: capital
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-68:
+    class: swordsman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Swordsman 68 of Capital
+    region: capital
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-69:
+    class: brawler
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Brawler 69 of Capital
+    region: capital
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-70:
+    class: sentinel
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Sentinel 70 of Capital
+    region: capital
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-71:
+    class: pikeman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Pikeman 71 of Capital
+    region: capital
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-72:
+    class: swordsman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Swordsman 72 of Capital
+    region: capital
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-73:
+    class: brawler
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Brawler 73 of Capital
+    region: capital
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-74:
+    class: sentinel
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Sentinel 74 of Capital
+    region: capital
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-75:
+    class: pikeman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Pikeman 75 of Capital
+    region: capital
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-76:
+    class: swordsman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Swordsman 76 of Capital
+    region: capital
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-77:
+    class: brawler
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Brawler 77 of Capital
+    region: capital
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-78:
+    class: sentinel
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Sentinel 78 of Capital
+    region: capital
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-79:
+    class: pikeman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Pikeman 79 of Capital
+    region: capital
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-80:
+    class: swordsman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Swordsman 80 of Capital
+    region: capital
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-81:
+    class: brawler
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Brawler 81 of Capital
+    region: capital
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-82:
+    class: sentinel
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Sentinel 82 of Capital
+    region: capital
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-83:
+    class: pikeman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Pikeman 83 of Capital
+    region: capital
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-84:
+    class: swordsman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Swordsman 84 of Capital
+    region: capital
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-85:
+    class: brawler
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Brawler 85 of Capital
+    region: capital
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-86:
+    class: sentinel
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Sentinel 86 of Capital
+    region: capital
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-87:
+    class: pikeman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Pikeman 87 of Capital
+    region: capital
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-88:
+    class: swordsman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Swordsman 88 of Capital
+    region: capital
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-89:
+    class: brawler
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Brawler 89 of Capital
+    region: capital
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-90:
+    class: sentinel
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Sentinel 90 of Capital
+    region: capital
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-91:
+    class: pikeman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Pikeman 91 of Capital
+    region: capital
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-92:
+    class: swordsman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Swordsman 92 of Capital
+    region: capital
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-93:
+    class: brawler
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Brawler 93 of Capital
+    region: capital
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-94:
+    class: sentinel
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Sentinel 94 of Capital
+    region: capital
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-95:
+    class: pikeman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Pikeman 95 of Capital
+    region: capital
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-96:
+    class: halberdier
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Halberdier 96 of Capital
+    region: capital
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-97:
+    class: shieldwall
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Shieldwall 97 of Capital
+    region: capital
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-98:
+    class: blademaster
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Blademaster 98 of Capital
+    region: capital
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-99:
+    class: juggernaut
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Juggernaut 99 of Capital
+    region: capital
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-100:
+    class: halberdier
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Halberdier 100 of Capital
+    region: capital
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-101:
+    class: shieldwall
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Shieldwall 101 of Capital
+    region: capital
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-102:
+    class: blademaster
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Blademaster 102 of Capital
+    region: capital
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-103:
+    class: juggernaut
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Juggernaut 103 of Capital
+    region: capital
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-104:
+    class: halberdier
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Halberdier 104 of Capital
+    region: capital
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-105:
+    class: shieldwall
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Shieldwall 105 of Capital
+    region: capital
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-106:
+    class: blademaster
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Blademaster 106 of Capital
+    region: capital
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-107:
+    class: juggernaut
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Juggernaut 107 of Capital
+    region: capital
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-108:
+    class: halberdier
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Halberdier 108 of Capital
+    region: capital
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-109:
+    class: shieldwall
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Shieldwall 109 of Capital
+    region: capital
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-110:
+    class: blademaster
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Blademaster 110 of Capital
+    region: capital
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-111:
+    class: juggernaut
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Juggernaut 111 of Capital
+    region: capital
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-112:
+    class: halberdier
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Halberdier 112 of Capital
+    region: capital
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-113:
+    class: shieldwall
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Shieldwall 113 of Capital
+    region: capital
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-114:
+    class: blademaster
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Blademaster 114 of Capital
+    region: capital
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-member-115:
+    class: juggernaut
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Juggernaut 115 of Capital
+    region: capital
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-capital-captain-116:
+    class: bastion
+    level: 30
+    faith: order
+    order_affinity: 50
+    name: Captain 116 of Capital
+    region: capital
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+    role: captain
+  capital-capital-member-117:
+    class: blademaster
+    level: 50
+    faith: order
+    order_affinity: 50
+    name: Blademaster 117 of Capital
+    region: capital
+    archetype: enforcer
+    protected: true
+    wealth: 0
+    faction: crown
+    tags:
+    - retired
+  capital-capital-member-118:
+    class: halberdier
+    level: 50
+    faith: order
+    order_affinity: 50
+    name: Halberdier 118 of Capital
+    region: capital
+    archetype: guard
+    protected: true
+    wealth: 0
+    faction: crown
+    tags:
+    - retired
+  capital-capital-member-119:
+    class: shieldwall
+    level: 50
+    faith: order
+    order_affinity: 50
+    name: Shieldwall 119 of Capital
+    region: capital
+    archetype: guard
+    protected: true
+    wealth: 0
+    faction: crown
+    tags:
+    - retired
+  capital-capital-member-120:
+    class: juggernaut
+    level: 50
+    faith: order
+    order_affinity: 50
+    name: Juggernaut 120 of Capital
+    region: capital
+    archetype: enforcer
+    protected: true
+    wealth: 0
+    faction: crown
+    tags:
+    - retired
+  capital-capital-member-121:
+    class: marauder
+    level: 50
+    faith: order
+    order_affinity: 50
+    name: Marauder 121 of Capital
+    region: capital
+    archetype: bandit
+    protected: true
+    wealth: 0
+    faction: crown
+    tags:
+    - retired
+  capital-capital-member-122:
+    class: fencing_master
+    level: 50
+    faith: order
+    order_affinity: 50
+    name: Fencing Master 122 of Capital
+    region: capital
+    archetype: thief
+    protected: true
+    wealth: 0
+    faction: crown
+    tags:
+    - retired
+  capital-capital-member-123:
+    class: blademaster
+    level: 50
+    faith: order
+    order_affinity: 50
+    name: Blademaster 123 of Capital
+    region: capital
+    archetype: enforcer
+    protected: true
+    wealth: 0
+    faction: crown
+    tags:
+    - retired
+  capital-capital-member-124:
+    class: halberdier
+    level: 50
+    faith: order
+    order_affinity: 50
+    name: Halberdier 124 of Capital
+    region: capital
+    archetype: guard
+    protected: true
+    wealth: 0
+    faction: crown
+    tags:
+    - retired
+  capital-capital-member-125:
+    class: shieldwall
+    level: 50
+    faith: order
+    order_affinity: 50
+    name: Shieldwall 125 of Capital
+    region: capital
+    archetype: guard
+    protected: true
+    wealth: 0
+    faction: crown
+    tags:
+    - retired
+  capital-capital-member-126:
+    class: juggernaut
+    level: 50
+    faith: order
+    order_affinity: 50
+    name: Juggernaut 126 of Capital
+    region: capital
+    archetype: enforcer
+    protected: true
+    wealth: 0
+    faction: crown
+    tags:
+    - retired
+  capital-capital-member-127:
+    class: warlord_of_blades
+    level: 50
+    faith: order
+    order_affinity: 50
+    name: Warlord Of Blades 127 of Capital
+    region: capital
+    archetype: enforcer
+    protected: true
+    wealth: 0
+    faction: crown
+    tags:
+    - retired
+  capital-capital-member-128:
+    class: titan
+    level: 50
+    faith: order
+    order_affinity: 50
+    name: Titan 128 of Capital
+    region: capital
+    archetype: enforcer
+    protected: true
+    wealth: 0
+    faction: crown
+    tags:
+    - retired
+  capital-capital-member-129:
+    class: shadow_lord
+    level: 50
+    faith: order
+    order_affinity: 50
+    name: Shadow Lord 129 of Capital
+    region: capital
+    archetype: bandit
+    protected: true
+    wealth: 0
+    faction: crown
+    tags:
+    - retired
+  capital-capital-member-130:
+    class: bastion
+    level: 50
+    faith: order
+    order_affinity: 50
+    name: Bastion 130 of Capital
+    region: capital
+    archetype: guard
+    protected: true
+    wealth: 0
+    faction: crown
+    tags:
+    - retired
+  capital-capital-member-131:
+    class: warlord_of_blades
+    level: 50
+    faith: order
+    order_affinity: 50
+    name: Warlord Of Blades 131 of Capital
+    region: capital
+    archetype: enforcer
+    protected: true
+    wealth: 0
+    faction: crown
+    tags:
+    - retired
+  capital-millbrook-leader-1:
+    class: steward
+    level: 10
+    faith: order
+    order_affinity: 50
+    name: Reeve 1 of Millbrook
+    region: capital
+    archetype: noble
+    protected: true
+    wealth: 0
+    faction: crown
+    role: leader
+  capital-millbrook-member-2:
+    class: farmer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Farmer 2 of Millbrook
+    region: capital
+    archetype: farmer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-millbrook-member-3:
+    class: farmer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Farmer 3 of Millbrook
+    region: capital
+    archetype: farmer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-millbrook-member-4:
+    class: farmer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Farmer 4 of Millbrook
+    region: capital
+    archetype: farmer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-millbrook-member-5:
+    class: healer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Healer 5 of Millbrook
+    region: capital
+    archetype: healer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-millbrook-member-6:
+    class: hunter
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Hunter 6 of Millbrook
+    region: capital
+    archetype: hunter
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-millbrook-member-7:
+    class: courtier
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Courtier 7 of Millbrook
+    region: capital
+    archetype: noble
+    protected: true
+    wealth: 0
+    faction: crown
+  capital-millbrook-member-8:
+    class: sentinel
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Sentinel 8 of Millbrook
+    region: capital
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-millbrook-member-9:
+    class: pikeman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Pikeman 9 of Millbrook
+    region: capital
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-millbrook-member-10:
+    class: swordsman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Swordsman 10 of Millbrook
+    region: capital
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-millbrook-member-11:
+    class: brawler
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Brawler 11 of Millbrook
+    region: capital
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-millbrook-member-12:
+    class: sentinel
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Sentinel 12 of Millbrook
+    region: capital
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  capital-millbrook-captain-13:
+    class: shieldwall
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Captain 13 of Millbrook
+    region: capital
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+    role: captain
+  capital-millbrook-member-14:
+    class: blademaster
+    level: 50
+    faith: order
+    order_affinity: 50
+    name: Blademaster 14 of Millbrook
+    region: capital
+    archetype: enforcer
+    protected: true
+    wealth: 0
+    faction: crown
+    tags:
+    - retired
+  capital-millbrook-member-15:
+    class: swordsman
+    level: 3
+    faith: order
+    order_affinity: 50
+    name: Swordsman 15 of Millbrook
+    region: capital
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    tags:
+    - adventurer
+  ashford-ashford-leader-1:
+    class: steward
+    level: 10
+    faith: order
+    order_affinity: 50
+    name: Reeve 1 of Ashford
+    region: ashford
+    archetype: noble
+    protected: true
+    wealth: 0
+    faction: crown
+    role: leader
+  ashford-ashford-member-2:
+    class: farmer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Farmer 2 of Ashford
+    region: ashford
+    archetype: farmer
+    protected: false
+    wealth: 0
+    faction: crown
+  ashford-ashford-member-3:
+    class: farmer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Farmer 3 of Ashford
+    region: ashford
+    archetype: farmer
+    protected: false
+    wealth: 0
+    faction: crown
+  ashford-ashford-member-4:
+    class: farmer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Farmer 4 of Ashford
+    region: ashford
+    archetype: farmer
+    protected: false
+    wealth: 0
+    faction: crown
+  ashford-ashford-member-5:
+    class: farmer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Farmer 5 of Ashford
+    region: ashford
+    archetype: farmer
+    protected: false
+    wealth: 0
+    faction: crown
+  ashford-ashford-member-6:
+    class: farmer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Farmer 6 of Ashford
+    region: ashford
+    archetype: farmer
+    protected: false
+    wealth: 0
+    faction: crown
+  ashford-ashford-member-7:
+    class: farmer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Farmer 7 of Ashford
+    region: ashford
+    archetype: farmer
+    protected: false
+    wealth: 0
+    faction: crown
+  ashford-ashford-member-8:
+    class: farmer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Farmer 8 of Ashford
+    region: ashford
+    archetype: farmer
+    protected: false
+    wealth: 0
+    faction: crown
+  ashford-ashford-member-9:
+    class: farmer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Farmer 9 of Ashford
+    region: ashford
+    archetype: farmer
+    protected: false
+    wealth: 0
+    faction: crown
+  ashford-ashford-member-10:
+    class: farmer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Farmer 10 of Ashford
+    region: ashford
+    archetype: farmer
+    protected: false
+    wealth: 0
+    faction: crown
+  ashford-ashford-member-11:
+    class: healer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Healer 11 of Ashford
+    region: ashford
+    archetype: healer
+    protected: false
+    wealth: 0
+    faction: crown
+  ashford-ashford-member-12:
+    class: hunter
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Hunter 12 of Ashford
+    region: ashford
+    archetype: hunter
+    protected: false
+    wealth: 0
+    faction: crown
+  ashford-ashford-member-13:
+    class: blacksmith
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Blacksmith 13 of Ashford
+    region: ashford
+    archetype: blacksmith
+    protected: false
+    wealth: 0
+    faction: crown
+  ashford-ashford-member-14:
+    class: tailor
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Tailor 14 of Ashford
+    region: ashford
+    archetype: tailor
+    protected: false
+    wealth: 0
+    faction: crown
+  ashford-ashford-member-15:
+    class: innkeeper
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Innkeeper 15 of Ashford
+    region: ashford
+    archetype: innkeeper
+    protected: false
+    wealth: 0
+    faction: crown
+  ashford-ashford-member-16:
+    class: healer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Healer 16 of Ashford
+    region: ashford
+    archetype: healer
+    protected: false
+    wealth: 0
+    faction: crown
+  ashford-ashford-member-17:
+    class: courtier
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Courtier 17 of Ashford
+    region: ashford
+    archetype: noble
+    protected: true
+    wealth: 0
+    faction: crown
+  ashford-ashford-member-18:
+    class: steward
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Steward 18 of Ashford
+    region: ashford
+    archetype: noble
+    protected: true
+    wealth: 0
+    faction: crown
+  ashford-ashford-member-19:
+    class: herald
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Herald 19 of Ashford
+    region: ashford
+    archetype: noble
+    protected: true
+    wealth: 0
+    faction: crown
+  ashford-ashford-member-20:
+    class: scholar
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Scholar 20 of Ashford
+    region: ashford
+    archetype: noble
+    protected: true
+    wealth: 0
+    faction: crown
+  ashford-ashford-member-21:
+    class: bard
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Bard 21 of Ashford
+    region: ashford
+    archetype: bard
+    protected: true
+    wealth: 0
+    faction: crown
+  ashford-ashford-member-22:
+    class: sentinel
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Sentinel 22 of Ashford
+    region: ashford
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  ashford-ashford-member-23:
+    class: pikeman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Pikeman 23 of Ashford
+    region: ashford
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  ashford-ashford-member-24:
+    class: swordsman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Swordsman 24 of Ashford
+    region: ashford
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  ashford-ashford-member-25:
+    class: brawler
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Brawler 25 of Ashford
+    region: ashford
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  ashford-ashford-member-26:
+    class: sentinel
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Sentinel 26 of Ashford
+    region: ashford
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  ashford-ashford-member-27:
+    class: pikeman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Pikeman 27 of Ashford
+    region: ashford
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  ashford-ashford-member-28:
+    class: swordsman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Swordsman 28 of Ashford
+    region: ashford
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  ashford-ashford-member-29:
+    class: brawler
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Brawler 29 of Ashford
+    region: ashford
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  ashford-ashford-member-30:
+    class: sentinel
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Sentinel 30 of Ashford
+    region: ashford
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  ashford-ashford-member-31:
+    class: pikeman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Pikeman 31 of Ashford
+    region: ashford
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  ashford-ashford-member-32:
+    class: swordsman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Swordsman 32 of Ashford
+    region: ashford
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  ashford-ashford-member-33:
+    class: brawler
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Brawler 33 of Ashford
+    region: ashford
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  ashford-ashford-member-34:
+    class: sentinel
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Sentinel 34 of Ashford
+    region: ashford
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  ashford-ashford-member-35:
+    class: pikeman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Pikeman 35 of Ashford
+    region: ashford
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  ashford-ashford-member-36:
+    class: swordsman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Swordsman 36 of Ashford
+    region: ashford
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  ashford-ashford-member-37:
+    class: brawler
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Brawler 37 of Ashford
+    region: ashford
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  ashford-ashford-member-38:
+    class: sentinel
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Sentinel 38 of Ashford
+    region: ashford
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  ashford-ashford-member-39:
+    class: pikeman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Pikeman 39 of Ashford
+    region: ashford
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  ashford-ashford-member-40:
+    class: swordsman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Swordsman 40 of Ashford
+    region: ashford
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  ashford-ashford-member-41:
+    class: brawler
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Brawler 41 of Ashford
+    region: ashford
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  ashford-ashford-captain-42:
+    class: halberdier
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Captain 42 of Ashford
+    region: ashford
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+    role: captain
+  ashford-ashford-member-43:
+    class: shieldwall
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Shieldwall 43 of Ashford
+    region: ashford
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  ashford-ashford-member-44:
+    class: blademaster
+    level: 50
+    faith: order
+    order_affinity: 50
+    name: Blademaster 44 of Ashford
+    region: ashford
+    archetype: enforcer
+    protected: true
+    wealth: 0
+    faction: crown
+    tags:
+    - retired
+  ashford-ashford-member-45:
+    class: halberdier
+    level: 50
+    faith: order
+    order_affinity: 50
+    name: Halberdier 45 of Ashford
+    region: ashford
+    archetype: guard
+    protected: true
+    wealth: 0
+    faction: crown
+    tags:
+    - retired
+  ashford-ashford-member-46:
+    class: warlord_of_blades
+    level: 50
+    faith: order
+    order_affinity: 50
+    name: Warlord Of Blades 46 of Ashford
+    region: ashford
+    archetype: enforcer
+    protected: true
+    wealth: 0
+    faction: crown
+    tags:
+    - retired
+  ashford-stonebridge-leader-1:
+    class: steward
+    level: 10
+    faith: order
+    order_affinity: 50
+    name: Reeve 1 of Stonebridge
+    region: ashford
+    archetype: noble
+    protected: true
+    wealth: 0
+    faction: crown
+    role: leader
+  ashford-stonebridge-member-2:
+    class: farmer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Farmer 2 of Stonebridge
+    region: ashford
+    archetype: farmer
+    protected: false
+    wealth: 0
+    faction: crown
+  ashford-stonebridge-member-3:
+    class: farmer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Farmer 3 of Stonebridge
+    region: ashford
+    archetype: farmer
+    protected: false
+    wealth: 0
+    faction: crown
+  ashford-stonebridge-member-4:
+    class: farmer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Farmer 4 of Stonebridge
+    region: ashford
+    archetype: farmer
+    protected: false
+    wealth: 0
+    faction: crown
+  ashford-stonebridge-member-5:
+    class: healer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Healer 5 of Stonebridge
+    region: ashford
+    archetype: healer
+    protected: false
+    wealth: 0
+    faction: crown
+  ashford-stonebridge-member-6:
+    class: hunter
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Hunter 6 of Stonebridge
+    region: ashford
+    archetype: hunter
+    protected: false
+    wealth: 0
+    faction: crown
+  ashford-stonebridge-member-7:
+    class: courtier
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Courtier 7 of Stonebridge
+    region: ashford
+    archetype: noble
+    protected: true
+    wealth: 0
+    faction: crown
+  ashford-stonebridge-member-8:
+    class: sentinel
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Sentinel 8 of Stonebridge
+    region: ashford
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  ashford-stonebridge-member-9:
+    class: pikeman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Pikeman 9 of Stonebridge
+    region: ashford
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  ashford-stonebridge-member-10:
+    class: swordsman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Swordsman 10 of Stonebridge
+    region: ashford
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  ashford-stonebridge-member-11:
+    class: brawler
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Brawler 11 of Stonebridge
+    region: ashford
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  ashford-stonebridge-member-12:
+    class: sentinel
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Sentinel 12 of Stonebridge
+    region: ashford
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  ashford-stonebridge-captain-13:
+    class: shieldwall
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Captain 13 of Stonebridge
+    region: ashford
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+    role: captain
+  ashford-stonebridge-member-14:
+    class: blademaster
+    level: 50
+    faith: order
+    order_affinity: 50
+    name: Blademaster 14 of Stonebridge
+    region: ashford
+    archetype: enforcer
+    protected: true
+    wealth: 0
+    faction: crown
+    tags:
+    - retired
+  ashford-stonebridge-member-15:
+    class: swordsman
+    level: 3
+    faith: order
+    order_affinity: 50
+    name: Swordsman 15 of Stonebridge
+    region: ashford
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    tags:
+    - adventurer
+  thornpass-thornpass-leader-1:
+    class: steward
+    level: 10
+    faith: order
+    order_affinity: 50
+    name: Reeve 1 of Thornpass
+    region: thornpass
+    archetype: noble
+    protected: true
+    wealth: 0
+    faction: crown
+    role: leader
+  thornpass-thornpass-member-2:
+    class: farmer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Farmer 2 of Thornpass
+    region: thornpass
+    archetype: farmer
+    protected: false
+    wealth: 0
+    faction: crown
+  thornpass-thornpass-member-3:
+    class: farmer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Farmer 3 of Thornpass
+    region: thornpass
+    archetype: farmer
+    protected: false
+    wealth: 0
+    faction: crown
+  thornpass-thornpass-member-4:
+    class: farmer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Farmer 4 of Thornpass
+    region: thornpass
+    archetype: farmer
+    protected: false
+    wealth: 0
+    faction: crown
+  thornpass-thornpass-member-5:
+    class: farmer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Farmer 5 of Thornpass
+    region: thornpass
+    archetype: farmer
+    protected: false
+    wealth: 0
+    faction: crown
+  thornpass-thornpass-member-6:
+    class: farmer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Farmer 6 of Thornpass
+    region: thornpass
+    archetype: farmer
+    protected: false
+    wealth: 0
+    faction: crown
+  thornpass-thornpass-member-7:
+    class: farmer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Farmer 7 of Thornpass
+    region: thornpass
+    archetype: farmer
+    protected: false
+    wealth: 0
+    faction: crown
+  thornpass-thornpass-member-8:
+    class: farmer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Farmer 8 of Thornpass
+    region: thornpass
+    archetype: farmer
+    protected: false
+    wealth: 0
+    faction: crown
+  thornpass-thornpass-member-9:
+    class: farmer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Farmer 9 of Thornpass
+    region: thornpass
+    archetype: farmer
+    protected: false
+    wealth: 0
+    faction: crown
+  thornpass-thornpass-member-10:
+    class: farmer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Farmer 10 of Thornpass
+    region: thornpass
+    archetype: farmer
+    protected: false
+    wealth: 0
+    faction: crown
+  thornpass-thornpass-member-11:
+    class: healer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Healer 11 of Thornpass
+    region: thornpass
+    archetype: healer
+    protected: false
+    wealth: 0
+    faction: crown
+  thornpass-thornpass-member-12:
+    class: hunter
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Hunter 12 of Thornpass
+    region: thornpass
+    archetype: hunter
+    protected: false
+    wealth: 0
+    faction: crown
+  thornpass-thornpass-member-13:
+    class: blacksmith
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Blacksmith 13 of Thornpass
+    region: thornpass
+    archetype: blacksmith
+    protected: false
+    wealth: 0
+    faction: crown
+  thornpass-thornpass-member-14:
+    class: tailor
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Tailor 14 of Thornpass
+    region: thornpass
+    archetype: tailor
+    protected: false
+    wealth: 0
+    faction: crown
+  thornpass-thornpass-member-15:
+    class: innkeeper
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Innkeeper 15 of Thornpass
+    region: thornpass
+    archetype: innkeeper
+    protected: false
+    wealth: 0
+    faction: crown
+  thornpass-thornpass-member-16:
+    class: healer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Healer 16 of Thornpass
+    region: thornpass
+    archetype: healer
+    protected: false
+    wealth: 0
+    faction: crown
+  thornpass-thornpass-member-17:
+    class: courtier
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Courtier 17 of Thornpass
+    region: thornpass
+    archetype: noble
+    protected: true
+    wealth: 0
+    faction: crown
+  thornpass-thornpass-member-18:
+    class: steward
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Steward 18 of Thornpass
+    region: thornpass
+    archetype: noble
+    protected: true
+    wealth: 0
+    faction: crown
+  thornpass-thornpass-member-19:
+    class: herald
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Herald 19 of Thornpass
+    region: thornpass
+    archetype: noble
+    protected: true
+    wealth: 0
+    faction: crown
+  thornpass-thornpass-member-20:
+    class: scholar
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Scholar 20 of Thornpass
+    region: thornpass
+    archetype: noble
+    protected: true
+    wealth: 0
+    faction: crown
+  thornpass-thornpass-member-21:
+    class: bard
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Bard 21 of Thornpass
+    region: thornpass
+    archetype: bard
+    protected: true
+    wealth: 0
+    faction: crown
+  thornpass-thornpass-member-22:
+    class: sentinel
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Sentinel 22 of Thornpass
+    region: thornpass
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  thornpass-thornpass-member-23:
+    class: pikeman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Pikeman 23 of Thornpass
+    region: thornpass
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  thornpass-thornpass-member-24:
+    class: swordsman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Swordsman 24 of Thornpass
+    region: thornpass
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  thornpass-thornpass-member-25:
+    class: brawler
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Brawler 25 of Thornpass
+    region: thornpass
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  thornpass-thornpass-member-26:
+    class: sentinel
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Sentinel 26 of Thornpass
+    region: thornpass
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  thornpass-thornpass-member-27:
+    class: pikeman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Pikeman 27 of Thornpass
+    region: thornpass
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  thornpass-thornpass-member-28:
+    class: swordsman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Swordsman 28 of Thornpass
+    region: thornpass
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  thornpass-thornpass-member-29:
+    class: brawler
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Brawler 29 of Thornpass
+    region: thornpass
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  thornpass-thornpass-member-30:
+    class: sentinel
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Sentinel 30 of Thornpass
+    region: thornpass
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  thornpass-thornpass-member-31:
+    class: pikeman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Pikeman 31 of Thornpass
+    region: thornpass
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  thornpass-thornpass-member-32:
+    class: swordsman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Swordsman 32 of Thornpass
+    region: thornpass
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  thornpass-thornpass-member-33:
+    class: brawler
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Brawler 33 of Thornpass
+    region: thornpass
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  thornpass-thornpass-member-34:
+    class: sentinel
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Sentinel 34 of Thornpass
+    region: thornpass
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  thornpass-thornpass-member-35:
+    class: pikeman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Pikeman 35 of Thornpass
+    region: thornpass
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  thornpass-thornpass-member-36:
+    class: swordsman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Swordsman 36 of Thornpass
+    region: thornpass
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  thornpass-thornpass-member-37:
+    class: brawler
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Brawler 37 of Thornpass
+    region: thornpass
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  thornpass-thornpass-member-38:
+    class: sentinel
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Sentinel 38 of Thornpass
+    region: thornpass
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  thornpass-thornpass-member-39:
+    class: pikeman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Pikeman 39 of Thornpass
+    region: thornpass
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  thornpass-thornpass-member-40:
+    class: swordsman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Swordsman 40 of Thornpass
+    region: thornpass
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  thornpass-thornpass-member-41:
+    class: brawler
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Brawler 41 of Thornpass
+    region: thornpass
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  thornpass-thornpass-captain-42:
+    class: halberdier
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Captain 42 of Thornpass
+    region: thornpass
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+    role: captain
+  thornpass-thornpass-member-43:
+    class: shieldwall
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Shieldwall 43 of Thornpass
+    region: thornpass
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  thornpass-thornpass-member-44:
+    class: blademaster
+    level: 50
+    faith: order
+    order_affinity: 50
+    name: Blademaster 44 of Thornpass
+    region: thornpass
+    archetype: enforcer
+    protected: true
+    wealth: 0
+    faction: crown
+    tags:
+    - retired
+  thornpass-thornpass-member-45:
+    class: halberdier
+    level: 50
+    faith: order
+    order_affinity: 50
+    name: Halberdier 45 of Thornpass
+    region: thornpass
+    archetype: guard
+    protected: true
+    wealth: 0
+    faction: crown
+    tags:
+    - retired
+  thornpass-thornpass-member-46:
+    class: warlord_of_blades
+    level: 50
+    faith: order
+    order_affinity: 50
+    name: Warlord Of Blades 46 of Thornpass
+    region: thornpass
+    archetype: enforcer
+    protected: true
+    wealth: 0
+    faction: crown
+    tags:
+    - retired
+  thornpass-briar-ford-leader-1:
+    class: steward
+    level: 10
+    faith: order
+    order_affinity: 50
+    name: Reeve 1 of Briar Ford
+    region: thornpass
+    archetype: noble
+    protected: true
+    wealth: 0
+    faction: crown
+    role: leader
+  thornpass-briar-ford-member-2:
+    class: farmer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Farmer 2 of Briar Ford
+    region: thornpass
+    archetype: farmer
+    protected: false
+    wealth: 0
+    faction: crown
+  thornpass-briar-ford-member-3:
+    class: farmer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Farmer 3 of Briar Ford
+    region: thornpass
+    archetype: farmer
+    protected: false
+    wealth: 0
+    faction: crown
+  thornpass-briar-ford-member-4:
+    class: farmer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Farmer 4 of Briar Ford
+    region: thornpass
+    archetype: farmer
+    protected: false
+    wealth: 0
+    faction: crown
+  thornpass-briar-ford-member-5:
+    class: healer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Healer 5 of Briar Ford
+    region: thornpass
+    archetype: healer
+    protected: false
+    wealth: 0
+    faction: crown
+  thornpass-briar-ford-member-6:
+    class: hunter
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Hunter 6 of Briar Ford
+    region: thornpass
+    archetype: hunter
+    protected: false
+    wealth: 0
+    faction: crown
+  thornpass-briar-ford-member-7:
+    class: courtier
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Courtier 7 of Briar Ford
+    region: thornpass
+    archetype: noble
+    protected: true
+    wealth: 0
+    faction: crown
+  thornpass-briar-ford-member-8:
+    class: sentinel
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Sentinel 8 of Briar Ford
+    region: thornpass
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  thornpass-briar-ford-member-9:
+    class: pikeman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Pikeman 9 of Briar Ford
+    region: thornpass
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  thornpass-briar-ford-member-10:
+    class: swordsman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Swordsman 10 of Briar Ford
+    region: thornpass
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  thornpass-briar-ford-member-11:
+    class: brawler
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Brawler 11 of Briar Ford
+    region: thornpass
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  thornpass-briar-ford-member-12:
+    class: sentinel
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Sentinel 12 of Briar Ford
+    region: thornpass
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  thornpass-briar-ford-captain-13:
+    class: shieldwall
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Captain 13 of Briar Ford
+    region: thornpass
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+    role: captain
+  thornpass-briar-ford-member-14:
+    class: blademaster
+    level: 50
+    faith: order
+    order_affinity: 50
+    name: Blademaster 14 of Briar Ford
+    region: thornpass
+    archetype: enforcer
+    protected: true
+    wealth: 0
+    faction: crown
+    tags:
+    - retired
+  thornpass-briar-ford-member-15:
+    class: swordsman
+    level: 3
+    faith: order
+    order_affinity: 50
+    name: Swordsman 15 of Briar Ford
+    region: thornpass
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    tags:
+    - adventurer
+  lowmere-lowmere-leader-1:
+    class: steward
+    level: 10
+    faith: order
+    order_affinity: 50
+    name: Reeve 1 of Lowmere
+    region: lowmere
+    archetype: noble
+    protected: true
+    wealth: 0
+    faction: crown
+    role: leader
+  lowmere-lowmere-member-2:
+    class: farmer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Farmer 2 of Lowmere
+    region: lowmere
+    archetype: farmer
+    protected: false
+    wealth: 0
+    faction: crown
+  lowmere-lowmere-member-3:
+    class: farmer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Farmer 3 of Lowmere
+    region: lowmere
+    archetype: farmer
+    protected: false
+    wealth: 0
+    faction: crown
+  lowmere-lowmere-member-4:
+    class: farmer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Farmer 4 of Lowmere
+    region: lowmere
+    archetype: farmer
+    protected: false
+    wealth: 0
+    faction: crown
+  lowmere-lowmere-member-5:
+    class: farmer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Farmer 5 of Lowmere
+    region: lowmere
+    archetype: farmer
+    protected: false
+    wealth: 0
+    faction: crown
+  lowmere-lowmere-member-6:
+    class: farmer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Farmer 6 of Lowmere
+    region: lowmere
+    archetype: farmer
+    protected: false
+    wealth: 0
+    faction: crown
+  lowmere-lowmere-member-7:
+    class: farmer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Farmer 7 of Lowmere
+    region: lowmere
+    archetype: farmer
+    protected: false
+    wealth: 0
+    faction: crown
+  lowmere-lowmere-member-8:
+    class: farmer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Farmer 8 of Lowmere
+    region: lowmere
+    archetype: farmer
+    protected: false
+    wealth: 0
+    faction: crown
+  lowmere-lowmere-member-9:
+    class: farmer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Farmer 9 of Lowmere
+    region: lowmere
+    archetype: farmer
+    protected: false
+    wealth: 0
+    faction: crown
+  lowmere-lowmere-member-10:
+    class: farmer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Farmer 10 of Lowmere
+    region: lowmere
+    archetype: farmer
+    protected: false
+    wealth: 0
+    faction: crown
+  lowmere-lowmere-member-11:
+    class: healer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Healer 11 of Lowmere
+    region: lowmere
+    archetype: healer
+    protected: false
+    wealth: 0
+    faction: crown
+  lowmere-lowmere-member-12:
+    class: hunter
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Hunter 12 of Lowmere
+    region: lowmere
+    archetype: hunter
+    protected: false
+    wealth: 0
+    faction: crown
+  lowmere-lowmere-member-13:
+    class: blacksmith
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Blacksmith 13 of Lowmere
+    region: lowmere
+    archetype: blacksmith
+    protected: false
+    wealth: 0
+    faction: crown
+  lowmere-lowmere-member-14:
+    class: tailor
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Tailor 14 of Lowmere
+    region: lowmere
+    archetype: tailor
+    protected: false
+    wealth: 0
+    faction: crown
+  lowmere-lowmere-member-15:
+    class: innkeeper
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Innkeeper 15 of Lowmere
+    region: lowmere
+    archetype: innkeeper
+    protected: false
+    wealth: 0
+    faction: crown
+  lowmere-lowmere-member-16:
+    class: healer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Healer 16 of Lowmere
+    region: lowmere
+    archetype: healer
+    protected: false
+    wealth: 0
+    faction: crown
+  lowmere-lowmere-member-17:
+    class: courtier
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Courtier 17 of Lowmere
+    region: lowmere
+    archetype: noble
+    protected: true
+    wealth: 0
+    faction: crown
+  lowmere-lowmere-member-18:
+    class: steward
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Steward 18 of Lowmere
+    region: lowmere
+    archetype: noble
+    protected: true
+    wealth: 0
+    faction: crown
+  lowmere-lowmere-member-19:
+    class: herald
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Herald 19 of Lowmere
+    region: lowmere
+    archetype: noble
+    protected: true
+    wealth: 0
+    faction: crown
+  lowmere-lowmere-member-20:
+    class: scholar
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Scholar 20 of Lowmere
+    region: lowmere
+    archetype: noble
+    protected: true
+    wealth: 0
+    faction: crown
+  lowmere-lowmere-member-21:
+    class: bard
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Bard 21 of Lowmere
+    region: lowmere
+    archetype: bard
+    protected: true
+    wealth: 0
+    faction: crown
+  lowmere-lowmere-member-22:
+    class: sentinel
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Sentinel 22 of Lowmere
+    region: lowmere
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  lowmere-lowmere-member-23:
+    class: pikeman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Pikeman 23 of Lowmere
+    region: lowmere
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  lowmere-lowmere-member-24:
+    class: swordsman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Swordsman 24 of Lowmere
+    region: lowmere
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  lowmere-lowmere-member-25:
+    class: brawler
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Brawler 25 of Lowmere
+    region: lowmere
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  lowmere-lowmere-member-26:
+    class: sentinel
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Sentinel 26 of Lowmere
+    region: lowmere
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  lowmere-lowmere-member-27:
+    class: pikeman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Pikeman 27 of Lowmere
+    region: lowmere
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  lowmere-lowmere-member-28:
+    class: swordsman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Swordsman 28 of Lowmere
+    region: lowmere
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  lowmere-lowmere-member-29:
+    class: brawler
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Brawler 29 of Lowmere
+    region: lowmere
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  lowmere-lowmere-member-30:
+    class: sentinel
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Sentinel 30 of Lowmere
+    region: lowmere
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  lowmere-lowmere-member-31:
+    class: pikeman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Pikeman 31 of Lowmere
+    region: lowmere
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  lowmere-lowmere-member-32:
+    class: swordsman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Swordsman 32 of Lowmere
+    region: lowmere
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  lowmere-lowmere-member-33:
+    class: brawler
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Brawler 33 of Lowmere
+    region: lowmere
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  lowmere-lowmere-member-34:
+    class: sentinel
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Sentinel 34 of Lowmere
+    region: lowmere
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  lowmere-lowmere-member-35:
+    class: pikeman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Pikeman 35 of Lowmere
+    region: lowmere
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  lowmere-lowmere-member-36:
+    class: swordsman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Swordsman 36 of Lowmere
+    region: lowmere
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  lowmere-lowmere-member-37:
+    class: brawler
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Brawler 37 of Lowmere
+    region: lowmere
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  lowmere-lowmere-member-38:
+    class: sentinel
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Sentinel 38 of Lowmere
+    region: lowmere
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  lowmere-lowmere-member-39:
+    class: pikeman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Pikeman 39 of Lowmere
+    region: lowmere
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  lowmere-lowmere-member-40:
+    class: swordsman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Swordsman 40 of Lowmere
+    region: lowmere
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  lowmere-lowmere-member-41:
+    class: brawler
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Brawler 41 of Lowmere
+    region: lowmere
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  lowmere-lowmere-captain-42:
+    class: halberdier
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Captain 42 of Lowmere
+    region: lowmere
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+    role: captain
+  lowmere-lowmere-member-43:
+    class: shieldwall
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Shieldwall 43 of Lowmere
+    region: lowmere
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  lowmere-lowmere-member-44:
+    class: blademaster
+    level: 50
+    faith: order
+    order_affinity: 50
+    name: Blademaster 44 of Lowmere
+    region: lowmere
+    archetype: enforcer
+    protected: true
+    wealth: 0
+    faction: crown
+    tags:
+    - retired
+  lowmere-lowmere-member-45:
+    class: halberdier
+    level: 50
+    faith: order
+    order_affinity: 50
+    name: Halberdier 45 of Lowmere
+    region: lowmere
+    archetype: guard
+    protected: true
+    wealth: 0
+    faction: crown
+    tags:
+    - retired
+  lowmere-lowmere-member-46:
+    class: warlord_of_blades
+    level: 50
+    faith: order
+    order_affinity: 50
+    name: Warlord Of Blades 46 of Lowmere
+    region: lowmere
+    archetype: enforcer
+    protected: true
+    wealth: 0
+    faction: crown
+    tags:
+    - retired
+  lowmere-reedsend-leader-1:
+    class: steward
+    level: 10
+    faith: order
+    order_affinity: 50
+    name: Reeve 1 of Reedsend
+    region: lowmere
+    archetype: noble
+    protected: true
+    wealth: 0
+    faction: crown
+    role: leader
+  lowmere-reedsend-member-2:
+    class: farmer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Farmer 2 of Reedsend
+    region: lowmere
+    archetype: farmer
+    protected: false
+    wealth: 0
+    faction: crown
+  lowmere-reedsend-member-3:
+    class: farmer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Farmer 3 of Reedsend
+    region: lowmere
+    archetype: farmer
+    protected: false
+    wealth: 0
+    faction: crown
+  lowmere-reedsend-member-4:
+    class: farmer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Farmer 4 of Reedsend
+    region: lowmere
+    archetype: farmer
+    protected: false
+    wealth: 0
+    faction: crown
+  lowmere-reedsend-member-5:
+    class: healer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Healer 5 of Reedsend
+    region: lowmere
+    archetype: healer
+    protected: false
+    wealth: 0
+    faction: crown
+  lowmere-reedsend-member-6:
+    class: hunter
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Hunter 6 of Reedsend
+    region: lowmere
+    archetype: hunter
+    protected: false
+    wealth: 0
+    faction: crown
+  lowmere-reedsend-member-7:
+    class: courtier
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Courtier 7 of Reedsend
+    region: lowmere
+    archetype: noble
+    protected: true
+    wealth: 0
+    faction: crown
+  lowmere-reedsend-member-8:
+    class: sentinel
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Sentinel 8 of Reedsend
+    region: lowmere
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  lowmere-reedsend-member-9:
+    class: pikeman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Pikeman 9 of Reedsend
+    region: lowmere
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  lowmere-reedsend-member-10:
+    class: swordsman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Swordsman 10 of Reedsend
+    region: lowmere
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  lowmere-reedsend-member-11:
+    class: brawler
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Brawler 11 of Reedsend
+    region: lowmere
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  lowmere-reedsend-member-12:
+    class: sentinel
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Sentinel 12 of Reedsend
+    region: lowmere
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  lowmere-reedsend-captain-13:
+    class: shieldwall
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Captain 13 of Reedsend
+    region: lowmere
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+    role: captain
+  lowmere-reedsend-member-14:
+    class: blademaster
+    level: 50
+    faith: order
+    order_affinity: 50
+    name: Blademaster 14 of Reedsend
+    region: lowmere
+    archetype: enforcer
+    protected: true
+    wealth: 0
+    faction: crown
+    tags:
+    - retired
+  lowmere-reedsend-member-15:
+    class: swordsman
+    level: 3
+    faith: order
+    order_affinity: 50
+    name: Swordsman 15 of Reedsend
+    region: lowmere
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    tags:
+    - adventurer
+  lowmere-fenwick-leader-1:
+    class: steward
+    level: 10
+    faith: order
+    order_affinity: 50
+    name: Reeve 1 of Fenwick
+    region: lowmere
+    archetype: noble
+    protected: true
+    wealth: 0
+    faction: crown
+    role: leader
+  lowmere-fenwick-member-2:
+    class: farmer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Farmer 2 of Fenwick
+    region: lowmere
+    archetype: farmer
+    protected: false
+    wealth: 0
+    faction: crown
+  lowmere-fenwick-member-3:
+    class: farmer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Farmer 3 of Fenwick
+    region: lowmere
+    archetype: farmer
+    protected: false
+    wealth: 0
+    faction: crown
+  lowmere-fenwick-member-4:
+    class: farmer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Farmer 4 of Fenwick
+    region: lowmere
+    archetype: farmer
+    protected: false
+    wealth: 0
+    faction: crown
+  lowmere-fenwick-member-5:
+    class: healer
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Healer 5 of Fenwick
+    region: lowmere
+    archetype: healer
+    protected: false
+    wealth: 0
+    faction: crown
+  lowmere-fenwick-member-6:
+    class: hunter
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Hunter 6 of Fenwick
+    region: lowmere
+    archetype: hunter
+    protected: false
+    wealth: 0
+    faction: crown
+  lowmere-fenwick-member-7:
+    class: courtier
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Courtier 7 of Fenwick
+    region: lowmere
+    archetype: noble
+    protected: true
+    wealth: 0
+    faction: crown
+  lowmere-fenwick-member-8:
+    class: sentinel
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Sentinel 8 of Fenwick
+    region: lowmere
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  lowmere-fenwick-member-9:
+    class: pikeman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Pikeman 9 of Fenwick
+    region: lowmere
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  lowmere-fenwick-member-10:
+    class: swordsman
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Swordsman 10 of Fenwick
+    region: lowmere
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  lowmere-fenwick-member-11:
+    class: brawler
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Brawler 11 of Fenwick
+    region: lowmere
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    faction: crown
+  lowmere-fenwick-member-12:
+    class: sentinel
+    level: 5
+    faith: order
+    order_affinity: 50
+    name: Sentinel 12 of Fenwick
+    region: lowmere
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+  lowmere-fenwick-captain-13:
+    class: shieldwall
+    level: 15
+    faith: order
+    order_affinity: 50
+    name: Captain 13 of Fenwick
+    region: lowmere
+    archetype: guard
+    protected: false
+    wealth: 0
+    faction: crown
+    role: captain
+  lowmere-fenwick-member-14:
+    class: blademaster
+    level: 50
+    faith: order
+    order_affinity: 50
+    name: Blademaster 14 of Fenwick
+    region: lowmere
+    archetype: enforcer
+    protected: true
+    wealth: 0
+    faction: crown
+    tags:
+    - retired
+  lowmere-fenwick-member-15:
+    class: swordsman
+    level: 3
+    faith: order
+    order_affinity: 50
+    name: Swordsman 15 of Fenwick
+    region: lowmere
+    archetype: enforcer
+    protected: false
+    wealth: 0
+    tags:
+    - adventurer
+players:
+  pa:
+    class: swordsman
+    level: 3
+    name: Player A
+    region: ashford
+    inventory:
+      ore: 1
+  pb:
+    class: swordsman
+    level: 3
+    name: Player B
+    region: ashford
+goddesses:
+  order:
+    name: Halvetia, Goddess of Order
+    alignment: order
+    power: 50
+  chaos:
+    name: Nyxara, Goddess of Chaos
+    alignment: chaos
+    power: 20
+  discord:
+    name: Vexaria, Goddess of Discord
+    alignment: discord
+    power: 80
+gods:
+  dungeon_god:
+    name: Oruun, God of Dungeons
+    domain: dungeons
+    power: 100
+    income: 10
+temples:
+- id: capital_shrine
+  region: capital
+  goddess: order
+- id: ashford_shrine
+  region: ashford
+  goddess: discord
+- id: marrow_shrine
+  region: marrow
+  goddess: chaos
+- id: thornpass_shrine
+  region: thornpass
+  goddess: chaos
+initial_relations:
+- - crown
+  - brood
+  - -50
+  - fixed

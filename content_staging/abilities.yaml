@@ -1,0 +1,666 @@
+# Abilities: what an active skill does in a fight. A skill links to one with `ability: <id>`.
+#   kind:    damage (hurts the target) or heal (restores a fighter's hit points)
+#   type:    the damage type (see docs/COMBAT_DESIGN.md): slashing, piercing, bludgeoning, fire, frost, lightning,
+#            poison, arcane, void, force, radiant, necrotic, psychic
+#   stat:    the stat that drives it (STR, DEX, CON, INT, WIS, CHA). A weapon's own stat is used for basic blows.
+#   scale:   the base is the stat times this
+#   target:  one_enemy, all_enemies, one_ally, all_allies or self. Multi-target abilities are rare in martial classes.
+#   mp:      mana spent each time it is used
+#   effects: status effects it applies when it lands: status, turns, and amount where the status needs one
+# Hit points, shields and the rest are worked out in combat.py.
+
+abilities:
+  power_strike:
+    label: Power Strike
+    kind: damage
+    type: bludgeoning
+    stat: STR
+    scale: 1.6
+    target: one_enemy
+    mp: 3
+    effects: []
+  quick_knife:
+    label: Quick Knife
+    kind: damage
+    type: piercing
+    stat: DEX
+    scale: 0.9
+    target: one_enemy
+    mp: 2
+    effects:
+    - status: bleed
+      turns: 2
+      amount: 2
+  arcane_bolt:
+    label: Arcane Bolt
+    kind: damage
+    type: arcane
+    stat: INT
+    scale: 1.2
+    target: one_enemy
+    mp: 4
+    effects: []
+  greater_arcane_bolt:
+    label: Greater Arcane Bolt
+    kind: damage
+    type: arcane
+    stat: INT
+    scale: 2.2
+    target: one_enemy
+    mp: 6
+    effects: []
+  assassin_strike:
+    label: Assassin's Strike
+    kind: damage
+    type: piercing
+    stat: DEX
+    scale: 2.0
+    target: one_enemy
+    mp: 4
+    effects:
+    - status: mark
+      turns: 1
+      amount: 0.5
+  hex:
+    label: Hex
+    kind: damage
+    type: necrotic
+    stat: WIS
+    scale: 0.8
+    target: one_enemy
+    mp: 3
+    effects:
+    - status: weaken
+      turns: 2
+      amount: 0.25
+  greater_hex:
+    label: Greater Hex
+    kind: damage
+    type: necrotic
+    stat: WIS
+    scale: 1.4
+    target: one_enemy
+    mp: 5
+    effects:
+    - status: weaken
+      turns: 3
+      amount: 0.25
+    - status: vulnerable
+      turns: 2
+      amount: 0.2
+  mend:
+    label: Mend
+    kind: heal
+    stat: WIS
+    scale: 2.0
+    target: one_ally
+    mp: 3
+    effects: []
+  pike_thrust:
+    label: Pike Thrust
+    kind: damage
+    stat: STR
+    scale: 1.3
+    target: one_enemy
+    mp: 2
+    effects: []
+    type: piercing
+  shove:
+    label: Shove
+    kind: damage
+    stat: STR
+    scale: 0.8
+    target: one_enemy
+    mp: 2
+    effects:
+    - status: stun
+      turns: 1
+    type: bludgeoning
+  crushing_shove:
+    label: Crushing Shove
+    kind: damage
+    stat: STR
+    scale: 1.2
+    target: one_enemy
+    mp: 4
+    effects:
+    - status: stun
+      turns: 2
+    type: bludgeoning
+  dirty_trick:
+    label: Dirty Trick
+    kind: damage
+    stat: DEX
+    scale: 0.9
+    target: one_enemy
+    mp: 2
+    effects:
+    - status: blind
+      turns: 2
+    type: bludgeoning
+  dissonance:
+    label: Dissonance
+    kind: damage
+    stat: CHA
+    scale: 0.8
+    target: all_enemies
+    mp: 4
+    effects: []
+    type: psychic
+  challenge:
+    label: Challenge
+    kind: damage
+    stat: STR
+    scale: 0.5
+    target: one_enemy
+    mp: 2
+    effects:
+    - status: taunt
+      turns: 2
+    type: bludgeoning
+  smoke_bomb:
+    label: Smoke Bomb
+    kind: damage
+    stat: DEX
+    scale: 0.6
+    target: one_enemy
+    mp: 3
+    effects:
+    - status: blind
+      turns: 2
+    type: force
+  ambush:
+    label: Ambush
+    kind: damage
+    stat: DEX
+    scale: 1.4
+    target: one_enemy
+    mp: 3
+    effects:
+    - status: bleed
+      turns: 2
+      amount: 3
+    type: piercing
+  terrify:
+    label: Terrify
+    kind: damage
+    stat: CHA
+    scale: 0.6
+    target: one_enemy
+    mp: 3
+    effects:
+    - status: fear
+      turns: 1
+    type: psychic
+  raid_cut:
+    label: Raid Cut
+    kind: damage
+    stat: STR
+    scale: 1.0
+    target: one_enemy
+    mp: 2
+    effects:
+    - status: bleed
+      turns: 2
+      amount: 2
+    type: slashing
+  quarry_shot:
+    label: Quarry Shot
+    kind: damage
+    stat: DEX
+    scale: 1.1
+    target: one_enemy
+    mp: 2
+    effects: []
+    type: piercing
+  mark_prey:
+    label: Mark Prey
+    kind: damage
+    stat: DEX
+    scale: 0.5
+    target: one_enemy
+    mp: 2
+    effects:
+    - status: mark
+      turns: 2
+      amount: 0.5
+    type: piercing
+  pick_strike:
+    label: Pick Strike
+    kind: damage
+    stat: STR
+    scale: 1.0
+    target: one_enemy
+    mp: 2
+    effects: []
+    type: bludgeoning
+  hammer_strike:
+    label: Hammer Strike
+    kind: damage
+    stat: STR
+    scale: 1.4
+    target: one_enemy
+    mp: 3
+    effects: []
+    type: bludgeoning
+  scythe_swing:
+    label: Scythe Swing
+    kind: damage
+    stat: STR
+    scale: 1.0
+    target: all_enemies
+    mp: 2
+    effects: []
+    type: slashing
+  shock_trap:
+    label: Shock Trap
+    kind: damage
+    stat: INT
+    scale: 0.9
+    target: one_enemy
+    mp: 2
+    effects:
+    - status: stun
+      turns: 1
+    type: lightning
+  overcharge:
+    label: Overcharge
+    kind: damage
+    stat: INT
+    scale: 1.8
+    target: one_enemy
+    mp: 5
+    effects:
+    - status: stun
+      turns: 1
+    type: lightning
+  holy_word:
+    label: Holy Word
+    kind: damage
+    stat: WIS
+    scale: 1.0
+    target: one_enemy
+    mp: 2
+    effects: []
+    type: radiant
+  poultice:
+    label: Poultice
+    kind: heal
+    stat: WIS
+    scale: 1.2
+    target: one_ally
+    mp: 2
+    effects: []
+  benediction:
+    label: Benediction
+    kind: heal
+    stat: WIS
+    scale: 2.4
+    target: one_ally
+    mp: 5
+    effects: []
+  mend_greater:
+    label: Mend Greater
+    kind: heal
+    stat: WIS
+    scale: 3.0
+    target: one_ally
+    mp: 5
+    effects: []
+  shield_bash:
+    label: Shield Bash
+    kind: damage
+    stat: STR
+    scale: 1.0
+    target: one_enemy
+    mp: 3
+    effects:
+    - status: stun
+      turns: 1
+    type: bludgeoning
+  grand_challenge:
+    label: Grand Challenge
+    kind: damage
+    stat: STR
+    scale: 0.8
+    target: one_enemy
+    mp: 4
+    effects:
+    - status: taunt
+      turns: 3
+    type: bludgeoning
+  withering_word:
+    label: Withering Word
+    kind: damage
+    stat: CHA
+    scale: 1.2
+    target: one_enemy
+    mp: 3
+    effects:
+    - status: weaken
+      turns: 2
+      amount: 0.2
+    type: psychic
+  master_strike:
+    label: Master's Strike
+    kind: damage
+    stat: STR
+    scale: 1.6
+    target: one_enemy
+    mp: 4
+    effects: []
+    type: bludgeoning
+  garrote:
+    label: Garrote
+    kind: damage
+    stat: DEX
+    scale: 1.2
+    target: one_enemy
+    mp: 3
+    effects:
+    - status: stun
+      turns: 1
+    type: bludgeoning
+  mark_for_death:
+    label: Mark for Death
+    kind: damage
+    stat: DEX
+    scale: 2.8
+    target: one_enemy
+    mp: 6
+    effects:
+    - status: mark
+      turns: 2
+      amount: 0.6
+    type: piercing
+  smite:
+    label: Smite the Wicked
+    kind: damage
+    stat: WIS
+    scale: 1.3
+    target: one_enemy
+    mp: 3
+    effects: []
+    type: radiant
+  pocket_sand:
+    label: Pocket Sand
+    kind: damage
+    stat: DEX
+    scale: 0.5
+    target: one_enemy
+    mp: 2
+    effects:
+    - status: blind
+      turns: 2
+    type: bludgeoning
+  firebolt:
+    label: Firebolt
+    kind: damage
+    stat: INT
+    scale: 1.0
+    target: one_enemy
+    mp: 3
+    effects:
+    - status: burn
+      turns: 2
+      amount: 1.0
+    type: fire
+  firebolt_ii:
+    label: Firebolt II
+    kind: damage
+    stat: INT
+    scale: 1.6
+    target: one_enemy
+    mp: 4
+    effects:
+    - status: burn
+      turns: 2
+      amount: 2.0
+    type: fire
+  greater_firebolt:
+    label: Greater Firebolt
+    kind: damage
+    stat: INT
+    scale: 2.4
+    target: one_enemy
+    mp: 6
+    effects:
+    - status: burn
+      turns: 3
+      amount: 3.0
+    type: fire
+  arcane_bolt_ii:
+    label: Arcane Bolt II
+    kind: damage
+    stat: INT
+    scale: 1.7
+    target: one_enemy
+    mp: 5
+    effects: []
+    type: arcane
+  frost_lance:
+    label: Frost Lance
+    kind: damage
+    stat: INT
+    scale: 1.0
+    target: one_enemy
+    mp: 3
+    effects:
+    - status: slow
+      turns: 2
+      amount: 0.3
+    type: frost
+  frost_lance_ii:
+    label: Frost Lance II
+    kind: damage
+    stat: INT
+    scale: 1.6
+    target: one_enemy
+    mp: 4
+    effects:
+    - status: slow
+      turns: 3
+      amount: 0.3
+    type: frost
+  spark_edge:
+    label: Spark Edge
+    kind: damage
+    stat: INT
+    scale: 0.9
+    target: one_enemy
+    mp: 3
+    effects: []
+    type: lightning
+  storm_edge:
+    label: Storm Edge
+    kind: damage
+    stat: INT
+    scale: 1.6
+    target: one_enemy
+    mp: 5
+    effects:
+    - status: stun
+      turns: 1
+    type: lightning
+  meteor_storm:
+    label: Meteor Storm
+    kind: damage
+    stat: INT
+    scale: 1.6
+    target: all_enemies
+    mp: 12
+    effects:
+    - status: burn
+      turns: 2
+      amount: 1.0
+    type: fire
+
+  arcane_missile:
+    label: Arcane Missile
+    kind: damage
+    type: arcane
+    stat: INT
+    scale: 0.8
+    target: one_enemy
+    mp: 4
+    effects: []
+  flame_surge:
+    label: Flame Surge
+    kind: damage
+    type: fire
+    stat: INT
+    scale: 0.9
+    target: one_enemy
+    mp: 6
+    effects:
+    - status: burn
+      turns: 2
+      amount: 1.0
+  flame_surge_ii:
+    label: Flame Surge II
+    kind: damage
+    type: fire
+    stat: INT
+    scale: 1.3
+    target: one_enemy
+    mp: 7
+    effects:
+    - status: burn
+      turns: 2
+      amount: 1.5
+  frost_bind:
+    label: Frost Bind
+    kind: damage
+    type: frost
+    stat: INT
+    scale: 0.7
+    target: one_enemy
+    mp: 7
+    effects:
+    - status: slow
+      turns: 2
+      amount: 0.3
+  charged_bolt:
+    label: Charged Bolt
+    kind: damage
+    type: arcane
+    stat: INT
+    scale: 1.2
+    target: one_enemy
+    mp: 9
+    effects: []
+  curse_bolt:
+    label: Curse Bolt
+    kind: damage
+    type: arcane
+    stat: INT
+    scale: 0.9
+    target: one_enemy
+    mp: 7
+    effects:
+    - status: weaken
+      turns: 2
+      amount: 0.2
+  curse_bolt_ii:
+    label: Curse Bolt II
+    kind: damage
+    type: arcane
+    stat: INT
+    scale: 1.1
+    target: one_enemy
+    mp: 8
+    effects:
+    - status: weaken
+      turns: 3
+      amount: 0.25
+  venomous_hex:
+    label: Venomous Hex
+    kind: damage
+    type: poison
+    stat: INT
+    scale: 0.7
+    target: one_enemy
+    mp: 9
+    effects:
+    - status: poison
+      turns: 3
+      amount: 1.0
+  soul_scorch:
+    label: Soul Scorch
+    kind: damage
+    type: fire
+    stat: INT
+    scale: 1.0
+    target: one_enemy
+    mp: 8
+    effects:
+    - status: burn
+      turns: 2
+      amount: 1.0
+  void_lance:
+    label: Void Lance
+    kind: damage
+    type: void
+    stat: INT
+    scale: 1.2
+    target: one_enemy
+    mp: 12
+    effects: []
+  null_field:
+    label: Null Field
+    kind: damage
+    type: void
+    stat: INT
+    scale: 1.0
+    target: one_enemy
+    mp: 14
+    effects:
+    - status: weaken
+      turns: 2
+      amount: 0.25
+  void_chains:
+    label: Void Chains
+    kind: damage
+    type: void
+    stat: INT
+    scale: 1.2
+    target: one_enemy
+    mp: 16
+    effects:
+    - status: slow
+      turns: 2
+      amount: 0.3
+  spell_suppression:
+    label: Spell Suppression
+    kind: damage
+    type: arcane
+    stat: INT
+    scale: 1.3
+    target: one_enemy
+    mp: 18
+    effects:
+    - status: silence
+      turns: 2
+  black_hole:
+    label: Black Hole
+    kind: damage
+    type: void
+    stat: INT
+    scale: 2.0
+    target: one_enemy
+    mp: 24
+    effects:
+    - status: vulnerable
+      turns: 2
+      amount: 0.2
+  reality_fracture:
+    label: Reality Fracture
+    kind: damage
+    type: void
+    stat: INT
+    scale: 1.8
+    target: one_enemy
+    mp: 24
+    effects:
+    - status: stun
+      turns: 1

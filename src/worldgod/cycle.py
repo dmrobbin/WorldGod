@@ -13,9 +13,27 @@ from __future__ import annotations
 import random
 from dataclasses import dataclass
 
-from .agents import choose_action
+from .agents import blessing_changed, choose_action
+from .goddess import blessing_goddess
 from .balance import update_balance
 from .factions import decide_orders, run_diplomacy
+from .goddess import assess as goddess_assess
+from .character import advance, xp_breakdown
+from .economy import produce_and_eat
+from .brood import queen_spawns
+from .mana import regenerate
+from .adventuring import adventure, fund_guilds
+from .recruitment import regulate
+from .roster import CROWN_GUARD_CLASS
+from .dungeon_ops import expire_due, regenerate as regenerate_dungeons
+from .gods import god_acts, spread_rumours
+from .power import income
+from .treasury import living_costs, open_subsidies, payroll, public_spending, remit
+from .skills import skill_actions, update_passives
+from .population import grow as grow_population
+from .population import region_population
+from .raids import spawn_and_expire
+from .succession import resolve_deaths
 from .invariants import check_invariants
 from .model import Commission, Decision, Echo, Event, NPC, Player, Snapshot, Theft, World
 from .relations import decay_relations, shift_relation
@@ -39,12 +57,54 @@ def run_cycle(world: World, content, player_intents=()) -> list[Event]:
     n = world.cycle
     start = len(world.events)
     rng = random.Random(f"{world.seed}:{n}")
+    world.contested_this_cycle = set()
+    world.drained_this_cycle = set()
+    world.laid_low = set()
+    resolve_deaths(world, content, n)  # the fallen do not act this cycle
+    from .succession import ensure_heirs
+    ensure_heirs(world, content, n)     # a realm with a king or queen always has a prince or princess to take the throne
+    regenerate(world, content)          # mana comes back; reserved mana does not
+    from .combat import recover_wounds
+    recover_wounds(world)               # hurt people recover a little each cycle
+    for person, sid, on in update_passives(world, content, n):
+        name = content.skills[sid]["label"]
+        _event(world, n, "skill", f"{person.name} {'draws on' if on else 'lets go of'} {name}.", actor=person.id)
+    spawn_and_expire(world, content, n)  # bandit raids come and go
+    grow_population(world, content, n)   # people are born where there is room
+    regulate(world, content, n)          # adventurers enter the realm while it is short of its ratio
+    for queen in queen_spawns(world, content, n):  # the brood queen lays her clutch, costing no food
+        _event(world, n, "brood", f"{queen.name} lays a clutch in {world.regions[queen.region].name}.",
+               actor=queen.id)
+    from .brood import expand
+    for creature in expand(world, content, n):  # a crowded brood spills into the land beside it
+        _event(world, n, "brood", f"{creature.name} crosses into {world.regions[creature.region].name}.",
+               actor=creature.id)
+    from .monsters import evolve_monsters
+    evolve_monsters(world, content, n)   # monsters evolve once their bio-mass and requirements are met
+    payroll(world, content, n)           # employees are paid first; those unpaid refuse to work
+    open_subsidies(world, content)       # realms set aside coin to help the specialists their people cannot pay
+    produce_and_eat(world, content, n)   # land yields goods, and people buy and eat food
+    living_costs(world, content)         # rent and tax are paid to the settlement
+    remit(world, content)                # governors send the king's share to the treasury
+    public_spending(world, content)      # and the realm spends its surplus on its people
+    fund_guilds(world, content)          # the realm funds the adventurers' guilds, as a social service
 
-    # Leaders decide from the start-of-cycle state, then members act on those orders.
+    # Goddesses respond to the start-of-cycle realm, then leaders decide, then members act.
+    for god in world.gods.values():  # gods gain their power each cycle; they do not act on people
+        income(world, god.id, f"{god.name} gathers power")
+    goddess_assess(world, content, n)
     decide_orders(world, content, n)
     run_diplomacy(world, content, n)
+    spread_rumours(world, content)       # word of open dungeons reaches the next regions
+    god_acts(world, content, n)          # the dungeon god, on its schedule, makes a dungeon where it can be cleared
 
     npc_intents = _npc_intents(world, content, rng)
+    # a faction that lays low this cycle generates less chaos and earns less coin
+    world.laid_low = {
+        world.person(i.actor_id).faction for i in npc_intents
+        if i.kind == "action" and "lay_low" in content.actions[i.action_id].get("effects", {})
+        and world.person(i.actor_id) is not None and world.person(i.actor_id).faction
+    }
 
     for intent in player_intents:
         if intent.kind == "collect":
@@ -60,23 +120,56 @@ def run_cycle(world: World, content, player_intents=()) -> list[Event]:
         else:
             raise ValueError(f"unknown intent kind {intent.kind!r}")
 
+    adventure(world, content, n)         # guilds enlist, rest, send parties into dungeons, and buy their loot
+    resolve_deaths(world, content, n)
+    from .wild import resolve_wild, spawn_wild
+    spawn_wild(world, content, n)        # wild creatures come and go outside the settlements
+    resolve_wild(world, content, n)      # brood and guards hunt them: XP for the killer, meat for the brood
+    _grant_xp(world, content, n)  # only people who survived the cycle earn their experience
     messages, balance_record = update_balance(world, content)
     world.balance_log.append(balance_record)
     for message in messages:
         _event(world, n, "balance", message)
     decay_relations(world, content.config["relations"]["decay"])
+    regenerate_dungeons(world, content, n)  # scratch: treasure regrows in dungeons nobody has entered
+    expire_due(world, n)                 # dungeons that were never cleared collapse, returning their power
     _expire_echoes(world, n)
     for problem in check_invariants(world):
         _event(world, n, "invariant", problem)
+    realm = content.config["factions"]["roles"]["realm"]
     world.snapshots.append(Snapshot(
         cycle=n,
-        order=world.pressure.order,
-        chaos=world.pressure.chaos,
+        score=world.pressure.score,
         faction_power={f.id: world.faction_power(f.id) for f in world.factions.values()},
         region_owner={r.id: r.owner for r in world.regions.values()},
         relations=dict(world.relations),
+        goddess_power={g.id: g.power for g in world.goddesses.values()},
+        crown_members=sum(1 for n in world.npcs.values() if n.faction == realm),
+        region_population={r.id: region_population(world, r.id) for r in world.regions.values()},
+        crown_guards=sum(1 for n in world.npcs.values() if n.faction == realm and n.cls == CROWN_GUARD_CLASS),
     ))
     return world.events[start:]
+
+
+def _grant_xp(world, content, n: int) -> None:
+    for pid, amount, gid, faith in world.pending_xp:
+        if pid in world.dead:
+            continue
+        person = world.npcs.get(pid) or world.players.get(pid)
+        if person is None:
+            continue
+        person.xp += amount
+        if gid:  # record what she added, so the report can show her effect on growth
+            world.xp_log.append((n, pid, gid, amount, amount / faith))
+        known = set(getattr(person, "skills", []))
+        for level in advance(person, content, world):
+            who = "A hidden presence" if getattr(person, "hidden", False) else person.name
+            _event(world, n, "level", f"{who} reached level {level}.", actor=pid)
+        for sid in getattr(person, "skills", []):
+            if sid not in known:
+                who = "A hidden presence" if getattr(person, "hidden", False) else person.name
+                _event(world, n, "skill", f"{who} learns {content.skills[sid]['label']}.", actor=pid)
+    world.pending_xp = []
 
 
 def _event(world: World, n: int, kind: str, text: str,
@@ -87,11 +180,16 @@ def _event(world: World, n: int, kind: str, text: str,
 def _npc_intents(world: World, content, rng) -> list[Intent]:
     intents = []
     for npc in sorted(world.npcs.values(), key=lambda n: n.id):
+        if npc.id in world.refusing:  # unpaid employees do not work this cycle
+            continue
         chosen, candidates = choose_action(npc, world, content, rng)
         world.decisions.append(Decision(
             cycle=world.cycle, npc_id=npc.id,
             threshold=content.config["npc"]["act_threshold"],
             candidates=candidates, chosen=chosen,
+            blessing_changed=blessing_changed(candidates, chosen),
+            blessed_by=blessing_goddess(world, npc) or "",
+            chosen_tags=list(content.actions[chosen.action_id].get("tags", [])) if chosen else [],
         ))
         if chosen is None:
             continue
@@ -104,12 +202,21 @@ def _npc_intents(world: World, content, rng) -> list[Intent]:
 
 def _describe(action: dict, actor, world: World, target_id: str | None) -> str:
     target_name = ""
-    if target_id in world.npcs:
-        target_name = world.npcs[target_id].name
+    if target_id in world.gear:
+        from .gear import label
+        target_name = label(world.gear[target_id])
+    elif target_id in world.npcs:
+        target = world.npcs[target_id]
+        target_name = "a hidden presence" if target.hidden else target.name
     elif target_id in world.regions:
         target_name = world.regions[target_id].name
-    # Player crimes are public news, so the thief stays anonymous.
-    actor_name = "A masked thief" if action.get("crime") and isinstance(actor, Player) else actor.name
+    # Player crimes are public news, so the thief stays anonymous. Hidden people stay unseen.
+    if action.get("crime") and isinstance(actor, Player):
+        actor_name = "A masked thief"
+    elif isinstance(actor, NPC) and actor.hidden:
+        actor_name = "A hidden presence"
+    else:
+        actor_name = actor.name
     text = f"{actor_name} {action['label'].format(target=target_name)}"
     if "{target}" not in action["label"]:
         text += f" in {world.regions[actor.region].name}"
@@ -130,12 +237,24 @@ def _apply_action(intent: Intent, world: World, content, rng, n: int) -> None:
     contested_region = world.regions.get(intent.target_id)
     prior_owner = contested_region.owner if contested_region else None
     result = apply_effects(action, actor, intent.target_id, world, rng)
+    amount, faith, gid = xp_breakdown(world, content, actor, action)
+    world.pending_xp.append((actor.id, amount, gid, faith))
     text = _describe(action, actor, world, intent.target_id)
     cfg = content.config["relations"]
     if result["contest"] == "won":
         text += f". {contested_region.name} changed hands"
     elif result["contest"] == "lost":
         text += ", but the attack was driven back"
+    if result.get("refused"):
+        text += f", but {result['refused']} would not be persuaded"
+    if result.get("enhanced"):
+        text += f", and it is now {result['enhanced']}"
+    if result.get("enchanted"):
+        text += f", and it now carries the {result['enchanted']} enchantment"
+    if result.get("enchant_failed"):
+        text += f", but the enchantment on {result['enchant_failed']} did not take and the coin is lost"
+    if result.get("enhance_failed"):
+        text += f", but the attempt on {result['enhance_failed']} failed and the coin is lost"
     _event(world, n, "crime" if action.get("crime") else "action", text + ".",
            actor=actor.id, action=intent.action_id)
 
@@ -149,6 +268,17 @@ def _apply_action(intent: Intent, world: World, content, rng, n: int) -> None:
         victim = world.npcs[intent.target_id]
         shift_relation(world, actor.faction, victim.faction, cfg["theft"],
                        f"theft from {victim.name}", n)
+
+    if result["converted"]:
+        _event(world, n, "turn", f"{result['converted']} has been turned to a new cause, without a word.",
+               actor=actor.id, action=intent.action_id)
+
+    target = world.npcs.get(intent.target_id)
+    if target is not None and not target.faction and content.classes[target.cls].get("any_action"):
+        from .character import _cfg
+        # a villager who takes part in an action, even as its target, learns from it too
+        share = _cfg(content)["xp_per_action"] * content.classes[target.cls].get("xp_multiplier", 1.0) * 0.5
+        world.pending_xp.append((target.id, share, "", 1.0))
 
     loot = {item: amount for item, amount in result["taken"].items() if amount > 0}
     if action.get("crime") and isinstance(actor, Player) and loot:
@@ -176,7 +306,11 @@ def _spawn_echo(world: World, content, thief: Player, victim_id: str, loot: dict
 
 def _deliver(intent: Intent, world: World, n: int) -> None:
     player = world.players[intent.actor_id]
-    npc = world.npcs[intent.target_id]
+    npc = world.npcs.get(intent.target_id)
+    if npc is None:
+        _event(world, n, "failed", f"{player.name} found no one to hand the materials to; they have fallen.",
+               actor=player.id, action="deliver")
+        return
     items: dict = intent.payload["items"]
     missing = [item for item, qty in items.items() if player.inventory.get(item, 0) < qty]
     if missing:
@@ -206,10 +340,16 @@ def _deliver(intent: Intent, world: World, n: int) -> None:
 def _collect(intent: Intent, world: World, n: int) -> None:
     commission = world.commissions[intent.commission_id]
     player = world.players[intent.actor_id]
-    npc = world.npcs[commission.npc_id]
 
     if commission.status != "open":
         _event(world, n, "failed", f"{player.name}'s commission is already settled.")
+        return
+    npc = world.npcs.get(commission.npc_id)
+    if npc is None:
+        commission.status = "lost"
+        _event(world, n, "commission",
+               f"{player.name}'s commission is lost: the one who promised the {commission.reward} has fallen.",
+               actor=player.id, action="collect")
         return
 
     missing = [item for item, qty in commission.requires.items() if npc.inventory.get(item, 0) < qty]
