@@ -324,6 +324,7 @@ class Room:
     damage: float = 0.0  # trap rooms: damage to each member of the party
     xp: float = 0.0      # experience for defeating the monster here (the boss too)
     locked: bool = False  # a castle room: once a party enters, it cannot retreat
+    chests: list = field(default_factory=list)  # treasure chests in this room (see chests.py); opened once the room is cleared
 
 
 @dataclass
@@ -346,6 +347,8 @@ class Dungeon:
     known: list = field(default_factory=list)  # regions that have heard of it (rumour spreads one region a cycle)
     treasure_cap: float = 0.0   # the coin it was made to hold; regrowth refills toward this
     last_entered: int = -1      # the last cycle a party went in (-1: never)
+    chest_budget: float = 0.0   # the extra gold its chests are rolled from (see chests.py)
+    chests_rolled: bool = False  # the chests are due when a party first goes in; once rolled they stay
 
 
 @dataclass
@@ -355,6 +358,7 @@ class Party:
     members: list          # person ids, the leader first
     region: str            # where they formed
     stash: dict = field(default_factory=dict)  # materials carried out of dungeons, not yet sold
+    items: list = field(default_factory=list)  # chest items carried out of dungeons, sellable through the market
 
 
 @dataclass

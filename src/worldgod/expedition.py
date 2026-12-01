@@ -20,7 +20,7 @@ Rules:
 """
 from __future__ import annotations
 
-from . import dungeon_ops, ranks
+from . import dungeon_ops, power, ranks
 from .combat import Combatant, camp_gain, combatant_of_monster, combatant_of_person, fight
 from .model import Event, Party
 from .rules import is_human
@@ -104,8 +104,17 @@ def run(world, content, dungeon, party: Party, rng, cycle: int) -> dict:
         record["log"].append(f"a party of rank {party_rank} may not enter a rank {dungeon.rank} dungeon")
         return _finish(world, record)
 
+    from .chests import come_due
+    due = come_due(world, content, dungeon, cycle)  # the first party in makes the dungeon's chests due
+    if due["chests"]:
+        record["chests"] = due["chests"]
+        record["log"].append(f"{due['chests']} treasure chests are due ({due['coin']:.1f} coin of loot).")
+    if due["debt"] > 1e-9:
+        record["log"].append(f"{dungeon.god} cannot pay the full tax and is in debt.")
+
     fighters = {m.id: combatant_of_person(world, m, side="party") for m in members}
     people = {m.id: m for m in members}
+    opened: list[tuple[int, dict]] = []  # chests from the rooms this run cleared, settled when the run ends
     downed: set[str] = set()
     xp_earned = {m.id: 0.0 for m in members}
 
@@ -186,7 +195,14 @@ def run(world, content, dungeon, party: Party, rng, cycle: int) -> dict:
             record["coin"] += paid
             record["log"].append(f"The party finds {paid:.1f} coin.")
             record["rooms_cleared"] += 1
+        _open_room_chests(room, index, opened, record)
 
+    if outcome == "wiped":  # the chests go back to the rooms they came from; the dungeon keeps them
+        for index, chest in opened:
+            dungeon.rooms[index].chests.append(chest)
+        record["log"].append("The party is wiped out: the chests it had opened go back to their rooms.")
+    else:
+        _settle_chests(world, content, dungeon, opened, [people[m.id] for m in members if m.id in people], record, party)
     if outcome == "cleared":
         dungeon.status = "cleared"
         back = dungeon_ops.collapse(world, dungeon, f"{dungeon.id} is cleared")
@@ -213,6 +229,48 @@ def run(world, content, dungeon, party: Party, rng, cycle: int) -> dict:
                 world.events.append(Event(cycle=cycle, kind="rank", actor=person.id,
                                           text=f"{person.name} is promoted to rank {person.rank}."))
     return _finish(world, record)
+
+
+def _open_room_chests(room, index: int, opened: list, record: dict) -> None:
+    """A cleared room gives up its chests to the run (they are settled when it ends)."""
+    for chest in room.chests:
+        opened.append((index, chest))
+    if room.chests:
+        record["log"].append(f"The party opens {len(room.chests)} chest{'s' if len(room.chests) != 1 else ''}.")
+    room.chests = []
+
+
+def _settle_chests(world, content, dungeon, opened: list, members: list, record: dict, party) -> None:
+    """Pay out what a run opened: gold is paid from the dungeon's treasury, items are carried out and their coin value
+    is taken from the dungeon's treasury (and the power that backed it is burned into the item)."""
+    per_coin = content.config["dungeons"]["power_per_coin"]
+    for _, chest in opened:
+        if chest["kind"] == "gold":
+            paid = dungeon_ops.pay_out(world, content, dungeon, chest["value"], members, f"chest gold from {dungeon.id}")
+            record["coin"] += paid
+            record["log"].append(f"A chest holds {paid:.1f} gold{' (epic)' if chest.get('epic') else ''}.")
+        else:
+            # gear is sold in the market of the dungeon's region: its value in coin, moved by the stock of its category.
+            # The coin comes out of the dungeon's treasury (its power), so nothing is created beyond what was paid for.
+            from . import money
+            item = chest["item"]
+            zone = world.zones.get(dungeon.zone)
+            region = zone.region if zone is not None else (members[0].region if members else "")
+            price = money.gear_price(world, region, item["category"], chest["value"]) if region else 0.0
+            paid = dungeon_ops.pay_out(world, content, dungeon, price, members,
+                                       f"{dungeon.id} sells {item['category']} gear") if members else 0.0
+            if region:
+                money.record_gear_sale(world, region, item["category"])  # the next piece of this kind sells for less
+                owner = world.regions[region].owner
+                tax_rate = content.config["market"]["tax"]
+                if paid > 0 and owner in world.factions and tax_rate > 0:
+                    for person in members:
+                        money.transfer(world, ("person", person.id), ("treasury", owner),
+                                       paid / len(members) * tax_rate, f"{dungeon.id} sale (market tax)")
+            record.setdefault("sold", []).append({"category": item["category"], "material": item["material"],
+                                                  "grade": item["grade"], "value": chest["value"], "price": paid})
+            record["log"].append(f"A chest holds {item['material']} {item['grade']} {item['category'].replace('_', ' ')}, "
+                                 f"sold for {paid:.1f}{' (epic)' if chest.get('epic') else ''}.")
 
 
 def _finish(world, record: dict) -> dict:

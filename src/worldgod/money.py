@@ -164,6 +164,21 @@ def price(world, region_id: str, item: str) -> float:
     return base * max(cfg["min_factor"], min(cfg["max_factor"], factor))
 
 
+def record_gear_sale(world, region_id: str, category: str) -> None:
+    """A piece of gear was sold in this region: its category's stock goes up by one, so the next one sells for less."""
+    region = world.regions[region_id]
+    region.stock[f"gear:{category}"] = region.stock.get(f"gear:{category}", 0.0) + 1.0
+
+
+def gear_price(world, region_id: str, category: str, coin_value: float) -> float:
+    """What a piece of gear sells for here: its value in coin, moved by the region's stock of its category (the same
+    elasticity and limits as price())."""
+    cfg = world.content.config["market"]
+    stock = world.regions[region_id].stock.get(f"gear:{category}", 0.0)
+    factor = (cfg["reference_stock"] / (stock + 1.0)) ** cfg["elasticity"]
+    return coin_value * max(cfg["min_factor"], min(cfg["max_factor"], factor))
+
+
 def trip_profit(world, person, dest: str) -> float:
     """What carrying their goods to another region would earn a trader, after the market tax and the toll."""
     cfg = world.content.config["market"]

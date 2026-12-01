@@ -24,6 +24,8 @@ def create(world, content, god_id: str, theme: str, spend: float, seed: str, cre
     god = world.gods[god_id]
     if spend <= 0:
         raise ValueError("a dungeon needs some power spent on it")
+    if god.power < -1e-9:
+        raise ValueError(f"{god.name} is in debt ({-god.power:.1f} power owed) and cannot make a dungeon until it is clear")
     if god.power + 1e-9 < spend:
         raise ValueError(f"{god.name} has {god.power:.1f} power and cannot spend {spend:.1f}")
     dungeon_id = f"{god_id}-{len([d for d in world.dungeons.values() if d.god == god_id]) + 1}"
@@ -31,6 +33,8 @@ def create(world, content, god_id: str, theme: str, spend: float, seed: str, cre
     dungeon = generate(content, theme, spend, seed, dungeon_id, god=god_id, created=created)
     dungeon.expires = created + content.config["dungeons"]["expires_after"]
     dungeon.treasure_cap = dungeon.treasury  # the coin it was made to hold: regrowth refills toward this
+    from .chests import extra_gold
+    dungeon.chest_budget = extra_gold(content, spend)  # its chests are rolled from this when a party first goes in
     world.dungeons[dungeon_id] = dungeon
     return dungeon
 
