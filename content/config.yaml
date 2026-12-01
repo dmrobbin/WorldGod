@@ -11,8 +11,7 @@ balance:
   chaos_threshold: -40  # order score below this: a crackdown pushes it back toward order
   counter_strength: 6   # counter-pressure each cycle, before the overshoot below
   counter_gain: 0.5     # extra counter-pressure per point the realm has been pushed past its threshold
-  faction_decay: 0.05   # how fast people's power drifts back to their base (stops snowballing)
-  power_cap: 4.0        # nobody's power can exceed this many times their starting power
+  faction_decay: 0.05   # how fast people's power drifts back to their base, or to base plus a blessing's boost
 
 npc:
   act_threshold: 0.2    # an NPC only acts if its best option scores above this
@@ -53,9 +52,9 @@ goddesses:
   favour_upkeep: 1      # passive power per cycle to keep favouring one faction
   favour_bonus: 0.3     # score bonus for every action by members of the favoured faction
   tiers:                # blessings: the cost she pays and the power the champion gains
-    minor: {cost: 15, boost: 6}
-    herald: {cost: 30, boost: 15}
-    avatar: {cost: 60, boost: 30}
+    minor: {cost: 15, boost: 6, stat_per_level: 0.1}   # each stat rises by stat_per_level times the champion's level
+    herald: {cost: 30, boost: 15, stat_per_level: 0.2}
+    avatar: {cost: 60, boost: 30, stat_per_level: 0.4}
   base_gain: 1          # power gained per in-game day, even without temples
   temple_yield: 1.5     # extra power per day for each of her temples, scaled by the temple's condition
   temple_damage: 40     # condition a desecration costs a temple; a temple at 0 is destroyed

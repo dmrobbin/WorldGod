@@ -16,11 +16,11 @@ def update_balance(world, content) -> tuple[list[str], BalanceRecord]:
     messages: list[str] = []
 
     # People's power and coin drift back to their own starting values, so no one snowballs forever.
+    # A blessed person drifts back to base plus the blessing's boost, so the boost holds while the blessing does.
     for npc in world.npcs.values():
-        npc.power += (npc.base_power - npc.power) * cfg["faction_decay"]
-        # no one grows without limit, but a goddess's blessing lifts the cap by its boost
-        blessings = sum(c.boost for c in world.champions if c.npc_id == npc.id)
-        npc.power = min(npc.power, npc.base_power * cfg["power_cap"] + blessings)
+        blessing_boost = sum(c.boost for c in world.champions if c.npc_id == npc.id)
+        target = npc.base_power + blessing_boost
+        npc.power += (target - npc.power) * cfg["faction_decay"]
 
     p = world.pressure
     before = p.score

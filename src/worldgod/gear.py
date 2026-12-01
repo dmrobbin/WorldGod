@@ -273,15 +273,24 @@ def mutation_effects(world, person) -> dict:
     return total
 
 
+def blessing_stat_bonus(world, person) -> float:
+    """What a blessing adds to each stat: stat_per_level for the blessing's tier, times the person's level. It lasts
+    exactly as long as the blessing does, because it is read from the champion list."""
+    tiers = world.content.config["goddesses"]["tiers"]
+    return sum(tiers[c.tier].get("stat_per_level", 0.0) * person.level
+               for c in world.champions if c.npc_id == person.id)
+
+
 def effective_stat(world, person, stat: str) -> float:
-    """A stat as the person's skills and mana see it: their own stat, what their accessories add, and what their
-    body-part mutations add."""
+    """A stat as the person's skills and mana see it: their own stat, what their accessories add, what their
+    body-part mutations add, and what a blessing adds."""
     if world is None:
         return person.stats.get(stat, 0.0)
     bonus = accessory_bonus(world, person, stat) + mutation_effects(world, person).get(f"stat_{stat}", 0.0)
     bonus += sum(enchant_effects(world, g).get(f"stat_{stat}", 0.0) for g in worn_items(world, person.id))  # enchanted gear
     from .skills import passive_total
     bonus += passive_total(world, person, f"stat_{stat}")  # identity passives that add a flat amount
+    bonus += blessing_stat_bonus(world, person)
     return person.stats.get(stat, 0.0) + bonus
 
 

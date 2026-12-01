@@ -1,3 +1,4 @@
+import math
 from pathlib import Path
 
 import pytest
@@ -48,14 +49,14 @@ def test_the_crown_has_a_defence_against_the_brood(content):
         assert "hunt" in content.actions[action]["tags"]
 
 
-def test_no_one_grows_beyond_the_power_cap(content):
+def test_power_stays_finite_without_a_cap(content):
+    # the power cap is gone (docs/BLESSING_DESIGN.md); the drift target is base power plus the blessing boost, tested in
+    # tests/test_blessing.py. Here only check that a 60-cycle run leaves every person with a sane, finite power.
     world = fresh(content, "cap")
     for _ in range(60):
         run_cycle(world, content, [])
-    cap = content.config["balance"]["power_cap"]
     for npc in world.npcs.values():
-        blessings = sum(c.boost for c in world.champions if c.npc_id == npc.id)
-        assert npc.power <= npc.base_power * cap + blessings + 1e-6, npc.name  # blessings lift the cap
+        assert math.isfinite(npc.power) and npc.power >= 0, npc.name
 
 
 def test_turning_points_finds_peaks_and_troughs():
