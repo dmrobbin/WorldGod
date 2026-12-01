@@ -2,6 +2,7 @@ from pathlib import Path
 
 import pytest
 
+from snapshots import aged_world
 from worldgod.chronicle import chronicle, chronicle_markdown
 from worldgod.content import build_world, load_content
 from worldgod.cycle import run_cycle
@@ -16,17 +17,8 @@ def content():
     return load_content(CONTENT_DIR)
 
 
-_RUNS = {}  # the tests below only read a finished age, so each (cycles, seed) is simulated once
-
-
 def run(content, cycles, seed="chronicle"):
-    if (cycles, seed) not in _RUNS:
-        world = build_world(content, seed)
-        scripted = blacksmith_commission()
-        for _ in range(cycles):
-            run_cycle(world, content, scripted.get(world.cycle + 1, []))
-        _RUNS[(cycles, seed)] = world
-    return _RUNS[(cycles, seed)]
+    return aged_world(content, seed, cycles)
 
 
 def test_empty_world_has_no_story(content):
