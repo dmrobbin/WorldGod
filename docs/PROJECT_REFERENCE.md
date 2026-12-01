@@ -10,7 +10,7 @@ Design for the gods, dungeons, combat, parties and guilds: `docs/DESIGN_DUNGEONS
 
 | Task | Command |
 |---|---|
-| Run the tests | `python -m pytest -q` (about 100 s) |
+| Run the tests | With the project's PyPy 3.12 interpreter: `python -m pytest -q`. About 26 minutes; the long runs are skipped unless `RUN_SLOW=1` is set. The local interpreter path is set up per machine. |
 | Simulate and write an HTML report and a chronicle | `python simulate.py --cycles 100 --seed demo` |
 | Open the studio (tweak values, run, advance a live session) | `python studio.py` (serves on 127.0.0.1:8765) |
 | Look at dungeons alone (layouts, strength, treasure) | `python simulate.py dungeon --theme undead --spend 30 --count 2` |
@@ -22,7 +22,7 @@ Design for the gods, dungeons, combat, parties and guilds: `docs/DESIGN_DUNGEONS
 CLI flags (`src/worldgod/cli.py`): `--cycles` (default 100), `--seed` (default `demo`), `--scenario`,
 `--content`, `--report`, `--no-open`. Reports are written to `reports/` (gitignored).
 
-Python 3.13, PyYAML. Tests use `pythonpath = ["src"]`.
+PyPy 3.12 (one interpreter for everyone; CPython gives different last digits on sum() of floats, so don't mix them), PyYAML. Tests use `pythonpath = ["src"]`.
 
 ## Inspirations
 
