@@ -5606,6 +5606,7 @@ blacksmith:
     description: The smith hears the metal ring. +5% craft.
     effect:
       craft: 0.05
+      enhance_cost: 0.05
   quenching:
     class: blacksmith
     level: 18
@@ -6194,6 +6195,8 @@ forgemaster:
     description: An anvil the forgemaster trusts. +6% craft.
     effect:
       craft: 0.06
+      enhance_chance: 0.04
+      enhance_cost: 0.04
   master_craft:
     class: forgemaster
     level: 52

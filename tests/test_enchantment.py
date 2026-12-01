@@ -36,7 +36,7 @@ def setup(content, seed="enchant", grade="A", weapon="martial_weapon", kind_mate
     world = build_world(content, seed)
     enchanter = next(n for n in world.npcs.values() if n.cls == "blacksmith")
     enchanter.region = "capital"
-    enchanter.skills.append("enchant_runesmith")
+    enchanter.cls = "enchanter"  # the gate is the class, not a skill
     client = next(n for n in world.npcs.values() if n.faction is None and n.cls == "villager" and n.id != enchanter.id)
     client.region = "capital"
     client.wealth = 1_000_000.0
@@ -49,11 +49,12 @@ def hand_over(content, world, client, enchanter):
     apply_effects(content.actions["commission_enchant"], client, enchanter.id, world, Always(0))
 
 
-def test_an_enchanter_can_be_skilled_and_an_ordinary_smith_cannot(content):
+def test_only_an_enchanter_can_enchant_even_with_an_enchant_skill(content):
     world = build_world(content, "enchant-skill")
     smith = next(n for n in world.npcs.values() if n.cls == "blacksmith")
-    assert not can_enchant(content, smith)
     smith.skills.append("enchant_runesmith")
+    assert not can_enchant(content, smith)  # a blacksmith with the skill is still not an enchanter
+    smith.cls = "enchanter"
     assert can_enchant(content, smith)
 
 

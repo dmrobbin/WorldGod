@@ -114,7 +114,7 @@ def requirements_met(action: dict, actor, world: World, target_id: str | None = 
         if item.enhancement >= enhance_cap(world.content):
             return "it is already at its limit"
         payer = world.npcs.get(item.owner, actor) if item.owner else actor  # the owner of the gear pays for its upgrade
-        if coin_of(world, payer) < enhance_cost(world.content, item.enhancement):
+        if coin_of(world, payer) < enhance_cost(world.content, item.enhancement, world, actor):
             return "the owner cannot afford the attempt"
     if effects.get("hand_over_gear") == "enchant":  # a client commissions an enchantment: gear with no buff yet, brood essence, the coin
         from .gear import can_enchant, carried_essence, commission_enchant_item, enchant_cost, enchant_options_for
@@ -137,7 +137,7 @@ def requirements_met(action: dict, actor, world: World, target_id: str | None = 
         item = commission_item(world, actor)
         if item is None:
             return "they have no gear to be enhanced"
-        if coin_of(world, actor) < enhance_cost(world.content, item.enhancement):
+        if coin_of(world, actor) < enhance_cost(world.content, item.enhancement, world, smith):
             return "cannot afford the attempt"
     if actor.knowledge < req.get("knowledge_min", 0):
         return "not learned enough"
@@ -436,7 +436,11 @@ def apply_effects(action: dict, actor, target_id: str | None, world: World, rng)
             payer = world.npcs.get(item.owner, actor) if item.owner else actor
             grade = carried_essence(world, payer)
             payer.inventory[f"brood_essence_{grade}"] -= 1.0
-            option = rng.choice(enchant_options_for(world.content, item))
+            options = enchant_options_for(world.content, item)
+            chooser = world.settings.get("option_chooser")  # a player picks the option through here; a computer picks at random
+            option = chooser(world, payer, item, options) if chooser is not None else None
+            if option not in options:
+                option = rng.choice(options)
             burn(world, person_account(world, payer), enchant_cost(world.content, option), f"{who} enchants {label(item)}")
             from .skills import passive_total  # an enchanter's skill raises the chance the enchantment takes
             chance = min(1.0, enchant_success(world.content, option) + passive_total(world, actor, "enchant_success"))
@@ -465,11 +469,10 @@ def apply_effects(action: dict, actor, target_id: str | None, world: World, rng)
             from .gear import enhance_chance, enhance_cost, label
             from .money import burn, person_account
             item = world.gear[target_id]
-            cost = enhance_cost(world.content, item.enhancement)
+            cost = enhance_cost(world.content, item.enhancement, world, actor)  # the smith's skills make it cheaper
             payer = world.npcs.get(item.owner, actor) if item.owner else actor  # the owner of the gear pays for its upgrade
             burn(world, person_account(world, payer), cost, f"{who} enhances {label(item)}")
-            from .skills import passive_total  # a smith's skill raises the chance an enhancement works
-            chance = min(1.0, enhance_chance(world.content, item.enhancement) + passive_total(world, actor, "enhance_chance"))
+            chance = enhance_chance(world.content, item.enhancement, world, actor)  # the smith's skills raise the chance
             if rng.random() < chance:
                 item.enhancement += 1
                 result["enhanced"] = label(item)

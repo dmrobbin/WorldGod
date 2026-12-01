@@ -13,7 +13,7 @@ from worldgod.content import build_world, load_content
 CONTENT_DIR = Path(__file__).resolve().parents[1] / "content"
 KNOWN_EFFECTS = {"strength", "attack", "defence", "per_ally", "rally", "craft", "recruit", "persuade", "ward",
                  "dodge", "crit_chance", "crit_damage", "yield", "provision",
-                 "brew_yield", "tax_yield", "muster_strength", "enchant_success", "enhance_chance"} | set(DAMAGE_TYPES)
+                 "brew_yield", "tax_yield", "muster_strength", "enchant_success", "enhance_chance", "enhance_cost"} | set(DAMAGE_TYPES)
 
 
 @pytest.fixture

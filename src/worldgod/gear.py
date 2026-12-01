@@ -115,24 +115,38 @@ def commission_enchant_item(world, client) -> Gear | None:
     """The piece an enchanter would imbue: the client's own, with no enchantment yet, of the highest value."""
     owned = [g for g in world.gear.values() if g.owner == client.id and not g.enchantment and g.custody is None
              and enchant_options_for(world.content, g)]
-    return max(owned, key=lambda g: (value(world, g), g.id), default=None)
+    return _pick_piece(world, client, "enchant", owned)
 
 
 def can_enhance(content, person) -> bool:
-    """A person who knows the enhance skill can work gold into gear."""
-    return any(content.skills[sid].get("action") == "enhance" for sid in person.skills if sid in content.skills)
+    """A person of a crafter class (config gear.enhancement.crafters) can work gold into gear. The gate is the class,
+    not a skill: the crafter's skills change the odds and the cost (see enhance_chance and enhance_cost)."""
+    return person.cls in content.config["gear"]["enhancement"]["crafters"]
+
+
+def _pick_piece(world, client, kind: str, owned: list[Gear]) -> Gear | None:
+    """The piece to work on. A player's choice goes through world.settings["piece_chooser"], called as
+    chooser(world, client, kind, owned) and returning one of owned or None; a computer takes the highest-value piece."""
+    if not owned:
+        return None
+    chooser = world.settings.get("piece_chooser")
+    if chooser is not None:
+        chosen = chooser(world, client, kind, owned)
+        return chosen if chosen in owned else None
+    return max(owned, key=lambda g: (value(world, g), g.id))
 
 
 def commission_item(world, client) -> Gear | None:
-    """The piece of gear a client would have enhanced: their own, under the cap, with the highest value."""
+    """The piece of gear a client would have enhanced: their own, under the cap, with the highest value unless the
+    client chooses (see _pick_piece)."""
     cap = enhance_cap(world.content)
     owned = [g for g in world.gear.values() if g.owner == client.id and g.enhancement < cap and g.custody is None]
-    return max(owned, key=lambda g: (value(world, g), g.id), default=None)
+    return _pick_piece(world, client, "enhance", owned)
 
 
 def can_enchant(content, person) -> bool:
-    """A person who knows the enchant skill can imbue brood buffs."""
-    return any(content.skills[sid].get("action") == "enchant" for sid in person.skills if sid in content.skills)
+    """A person of an enchanter class (config gear.enchantment.enchanters) can imbue brood buffs."""
+    return person.cls in content.config["gear"]["enchantment"]["enchanters"]
 
 
 def enchant_cost(content, option: str) -> float:
@@ -171,14 +185,24 @@ def enhance_cap(content) -> int:
     return content.config["gear"]["enhancement"]["max"]
 
 
-def enhance_cost(content, enhancement: int) -> float:
-    """Coin one attempt costs, from the enhancement the item has now."""
-    return content.config["gear"]["enhancement"]["cost"][enhancement]
+def enhance_cost(content, enhancement: int, world=None, smith=None) -> float:
+    """Coin one attempt costs, from the enhancement the item has now. A smith's enhance_cost passive takes that share
+    off (the curve in config stays as it is)."""
+    base = content.config["gear"]["enhancement"]["cost"][enhancement]
+    if world is None or smith is None:
+        return base
+    from .skills import passive_total
+    return max(0.0, base * (1 - passive_total(world, smith, "enhance_cost")))
 
 
-def enhance_chance(content, enhancement: int) -> float:
-    """Chance one attempt succeeds, from the enhancement the item has now."""
-    return content.config["gear"]["enhancement"]["chance"][enhancement]
+def enhance_chance(content, enhancement: int, world=None, smith=None) -> float:
+    """Chance one attempt succeeds, from the enhancement the item has now. A smith's enhance_chance passive adds to it,
+    capped at 1.0."""
+    base = content.config["gear"]["enhancement"]["chance"][enhancement]
+    if world is None or smith is None:
+        return base
+    from .skills import passive_total
+    return min(1.0, base + passive_total(world, smith, "enhance_chance"))
 
 
 def quality_cap(content, level: int) -> str:

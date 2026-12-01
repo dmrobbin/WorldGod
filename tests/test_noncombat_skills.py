@@ -12,7 +12,7 @@ CONTENT_DIR = Path(__file__).resolve().parents[1] / "content"
 
 # The effect keys that job actions read (craft, enchanting, enhancing, brewing, taxes, musters, yield, provision,
 # recruiting, persuading). A class's skill must carry at least one of these.
-JOB_KEYS = {"craft", "enchant_success", "enhance_chance", "brew_yield", "tax_yield", "muster_strength",
+JOB_KEYS = {"craft", "enchant_success", "enhance_chance", "enhance_cost", "brew_yield", "tax_yield", "muster_strength",
             "yield", "provision", "recruit", "persuade"}
 EXCLUDED_FAMILIES = {"faith"}
 EXCLUDED_CLASSES = {"scholar"}
