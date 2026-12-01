@@ -36,6 +36,7 @@ if /i "%FEATURE%"=="codex" goto codex
 if /i "%FEATURE%"=="designer" goto designer
 if /i "%FEATURE%"=="studio" goto studio
 if /i "%FEATURE%"=="play" goto play
+if /i "%FEATURE%"=="export" goto export
 if /i "%FEATURE%"=="test" goto test
 if /i "%FEATURE%"=="testall" goto testall
 echo Unknown feature: %FEATURE%
@@ -59,6 +60,9 @@ goto end
 :play
 "%PY%" play.py %ARGS%
 goto end
+:export
+"%PY%" -c "import sys; sys.path.insert(0, 'src'); from worldgod.designer_export import main; main()"
+goto end
 :test
 "%PY%" -m pytest -q %ARGS%
 goto end
@@ -74,6 +78,7 @@ echo   dungeon    the dungeon sandbox
 echo   codex      the class and skill reference pages
 echo   designer   the class, skill and ability designer
 echo   studio     the studio, in the browser
+echo   export     write the editor's data (skills.json) from the current content
 echo   play       the combat tester, in the browser
 echo   test       the everyday test suite
 echo   testall    every test, including the long runs
