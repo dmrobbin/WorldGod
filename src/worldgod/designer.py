@@ -70,9 +70,9 @@ EXAMPLES = {
             "grades": {"STR": "B", "DEX": "D", "CON": "B", "INT": "E", "WIS": "D", "CHA": "D"},
             "wear": ["right_hand", "left_hand", "torso", "head"],
             "proficient": ["martial_weapon", "shield", "heavy_armour", "helmet"],
-            "prereq": {"level": 8, "stats": {"STR": 14}, "skills": ["shield_stance"]},
+            "prereq": {"level": 8, "stats": {"STR": 14}, "classes": {"swordsman": 3}},
             "learns": [{"level": 8, "skill": "oath_strike"}],
-            "notes": "Example advanced class. Needs the fighter's Shield Stance and a strong STR.",
+            "notes": "Example advanced class. Needs to have reached level 3 as a swordsman, and a strong STR.",
         },
         "swordsmaster": {
             "tier": "epic", "caste": "combat", "family": "martial", "side": "order", "mana_stat": "WIS",
@@ -80,7 +80,7 @@ EXAMPLES = {
             "grades": {"STR": "A", "DEX": "C", "CON": "B", "INT": "D", "WIS": "E", "CHA": "D"},
             "wear": ["right_hand", "left_hand", "torso"],
             "proficient": ["martial_weapon", "light_weapon", "shield"],
-            "prereq": {"level": 16, "stats": {"STR": 16, "DEX": 14}, "skills": ["oath_strike"]},
+            "prereq": {"level": 16, "stats": {"STR": 16, "DEX": 14}, "classes": {"swordsman": 8}},
             "learns": [{"level": 16, "skill": "sword_mastery"}],
             "notes": "Example epic class. Needs the knight's Oath Strike and high STR and DEX.",
         },
@@ -331,8 +331,8 @@ pre{margin:0;white-space:pre-wrap;word-break:break-word;font:12.5px/1.5 ui-monos
         <div></div>
         <div class="wide"><span class="hint" title="Each row is a stat the person must be strictly above. 'STR above 14' means 15 or more." style="font-size:13px;color:var(--muted)">Stats above: the person must be strictly above each value</span>
           <div class="rep" data-rep="prereq.stats" data-as="map" data-cols="stat:stats,value:number"></div></div>
-        <div class="wide"><span class="hint" title="Skills the person must already know. Use the skill's id; the list suggests existing and drafted skills. Press Enter after each one." style="font-size:13px;color:var(--muted)">Skills known: the person must already know each one</span>
-          <div class="chips" data-chips="prereq.skills" data-list="dl-skills" data-placeholder="skill id, then Enter"></div></div>
+        <div class="wide"><span class="hint" title="A level the person must have reached in another class at any time in their life, or be in that class now. Pick the class, then the level." style="font-size:13px;color:var(--muted)">Classes reached: the level a person must have reached in each class</span>
+          <div class="rep" data-rep="prereq.classes" data-as="map" data-cols="class:classnames,value:number"></div></div>
         <div class="wide"><span class="hint" title="A gear category the person must be holding in their right hand. The check is for the category, not a particular item (for example, a light weapon of any kind)." style="font-size:13px;color:var(--muted)">Held in the right hand: a gear category they must carry</span>
           <div class="chips" data-chips="prereq.equipped" data-list="dl-proficient" data-placeholder="gear category, then Enter"></div></div>
         <div class="wide"><span class="hint" title="How many kills the person must have made with each weapon category. Kills are counted over their life, per category." style="font-size:13px;color:var(--muted)">Kills: the number of kills with each weapon category</span>
@@ -540,6 +540,7 @@ const ID_RE = /^[a-z][a-z0-9_]*$/;
 // ---------- lists ----------
 const LISTS = {
   stats: D.stats.map(s => [s, s]),
+  classnames: Object.keys(D.classes).sort().map(c => [c, c]),
   grades: D.grades.map(g => [g, g]),
   castes: D.castes,
   tiers: D.tiers.map(t => [t, t]),
@@ -831,8 +832,9 @@ function validate(kind, id, obj, panelTag) {
   if (existing) add("warn", "This id already exists in the content. Saving here would replace it when the draft is merged.");
   if (kind === "classes") {
     if (obj.tier && obj.tier !== "basic" && !obj.prereq) add("warn", "Advanced and epic classes should name prerequisites.");
-    const missing = (obj.prereq && obj.prereq.skills || []).filter(s => !knownSkill(s));
-    if (missing.length) add("bad", "Prerequisite skill not found: " + missing.join(", "));
+    const required = Object.keys(obj.prereq && obj.prereq.classes || {});
+    const missingClasses = required.filter(c => !D.classes[c]);
+    if (missingClasses.length) add("bad", "Prerequisite class not found: " + missingClasses.join(", "));
     const grades = obj.grades || {};
     if (Object.keys(grades).length < 6) add("warn", "Set a grade for every stat (STR, DEX, CON, INT, WIS, CHA).");
     if (!obj.family) add("warn", "No family: the class will share no core skills.");

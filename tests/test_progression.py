@@ -40,12 +40,12 @@ def test_replaying_growth_reproduces_a_persons_stats_exactly(content):
             assert person.stats[stat] == pytest.approx(before[stat]), (person.id, stat)
 
 
-def test_a_class_change_drops_the_level_to_five_and_removes_the_growth_above_it(content):
+def test_a_class_change_drops_the_level_to_the_reset_level_and_removes_the_growth_above_it(content):
     world = fresh(content)
     king = world.npcs["aldren"]  # level 30
     before_stats = dict(king.stats)
     change_class(world, content, king, "young_noble", 1)
-    assert king.level == 5 and king.cls == "young_noble"
+    assert king.level == content.config["progression"]["reset_level"] and king.cls == "young_noble"
     # the first change keeps all of the old stats (retained_share is 1.0 for a first change), on top of the replay
     from worldgod.progression import retained_share
     assert retained_share(content, king.reclasses) == 1.0
@@ -69,11 +69,12 @@ def test_the_new_class_grows_the_person_at_their_next_level(content):
     world = fresh(content)
     king = world.npcs["aldren"]
     change_class(world, content, king, "archmage", 1)
-    assert class_at(king, 5) == "king" and class_at(king, 6) == "archmage"
+    reset = content.config["progression"]["reset_level"]
+    assert class_at(king, reset) == "king" and class_at(king, reset + 1) == "archmage"
     king.xp = 10 ** 9  # enough experience for many level-ups
     before = dict(king.stats)
     advance(king, content, world)
-    assert king.level > 5
+    assert king.level > reset
     assert any(king.stats[s] != before[s] for s in king.stats)
 
 
@@ -132,17 +133,19 @@ def test_a_trainee_who_cannot_afford_the_training_is_refused(content):
     assert requirements_met(content.actions["train_with"], sable, world, "shade") == "cannot afford the training"
 
 
-def test_the_shadowstalker_needs_skirmishers_cut_and_more_than_15_dexterity(content):
+def test_the_shadowstalker_needs_a_level_3_skirmisher_and_more_than_15_dexterity(content):
     world = fresh(content)
     sable = stand_in(world, content, "sable", "skirmisher")
     make_shadowstalker_ready(world, sable)
     assert prerequisites_met(world, sable, "shadowstalker") is None
-    sable.skills = []
-    label = content.skills["skirmishers_cut"]["label"]
-    assert prerequisites_met(world, sable, "shadowstalker") == f"needs the {label} skill"
-    sable.skills = ["skirmishers_cut"]
+    sable.cls = "villager"
+    sable.class_history = {"skirmisher": 2}
+    assert prerequisites_met(world, sable, "shadowstalker") == "needs to reach level 3 as a skirmisher"
+    sable.class_history = {"skirmisher": 3}
     sable.stats["DEX"] = 15  # the rule is strictly more than 15
     assert prerequisites_met(world, sable, "shadowstalker") == "needs more than 15 DEX"
+    sable.stats["DEX"] = 16
+    assert prerequisites_met(world, sable, "shadowstalker") is None
 
 
 def test_a_champion_keeps_her_blessing_when_the_new_class_suits_her(content):

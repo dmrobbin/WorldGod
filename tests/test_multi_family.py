@@ -27,11 +27,11 @@ def test_a_class_with_two_families_gets_the_core_skills_of_both(content):
     assert available_to(content, person, "attunement")  # an arcane core skill
 
 
-def test_a_required_skill_passes_its_family_to_the_new_class(content):
-    # shield_discipline is a martial core skill; a class that requires it joins the martial family
+def test_a_required_class_passes_its_family_to_the_new_class(content):
+    # a swordsman is martial; a class that requires a level in swordsman joins the martial family
     content.classes["test_heir"] = copy.deepcopy(content.classes["conjurer"])
     content.classes["test_heir"]["family"] = "arcane"
-    content.classes["test_heir"]["prerequisites"] = {"skills": ["shield_discipline"]}
+    content.classes["test_heir"]["prerequisites"] = {"classes": {"swordsman": 1}}
     _families_again(content)
     assert set(content.classes["test_heir"]["families"]) == {"arcane", "martial"}
     world = build_world(content, "inherit")

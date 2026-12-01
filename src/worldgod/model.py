@@ -122,7 +122,8 @@ class NPC:
     focus: dict[str, int] = field(default_factory=dict)      # spell id -> tiers of focus it has
     skill_levels: dict[str, int] = field(default_factory=dict)  # skill id -> the level they were at when they learned it
     active_skills: list[str] = field(default_factory=list)   # passives switched on, reserving their mana
-    class_log: list = field(default_factory=list)            # (class, first level in it), oldest first
+    class_log: list = field(default_factory=list)            # (class, first level in it), oldest first; trimmed on a change
+    class_history: dict[str, int] = field(default_factory=dict)  # class -> highest level reached in it, never trimmed
     kills: dict[str, int] = field(default_factory=dict)      # kills by weapon category, for class prerequisites
     unpaid_cycles: int = 0                                   # wages missed in a row (an employee who misses too many defects)
     hp: float = -1.0                                         # hit points carried between fights; -1 means unhurt (full)

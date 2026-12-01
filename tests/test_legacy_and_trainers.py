@@ -156,12 +156,13 @@ def test_an_unknown_tier_is_reported(content):
     assert any("tier must be" in e for e in validate_content(content))
 
 
-def test_an_advanced_class_without_a_skill_prerequisite_is_reported(content):
+def test_an_advanced_class_without_a_class_prerequisite_is_reported(content):
     content.classes["bard"]["tier"] = "advanced"
-    assert any("bard" in e and "skill" in e for e in validate_content(content))
+    content.classes["bard"]["prerequisites"] = {"level": 1}
+    assert any("bard" in e and "level reached" in e for e in validate_content(content))
 
 
-def test_a_hybrid_class_needs_two_skills(content):
+def test_a_hybrid_class_needs_two_classes(content):
     content.classes["bard"]["tier"] = "hybrid"
-    content.classes["bard"]["prerequisites"] = {"skills": ["skirmishers_cut"]}
+    content.classes["bard"]["prerequisites"] = {"classes": {"skirmisher": 3}}
     assert any("hybrid" in e for e in validate_content(content))

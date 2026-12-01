@@ -50,9 +50,9 @@ def core_of(content, cls):
     return next(s for s, v in content.skills.items() if v.get("class") == cls and v.get("core_passive"))
 
 
-def prereq_of(content, cls):
-    """The skill the class requires, read from the content."""
-    return content.classes[cls]["prerequisites"]["skills"][0]
+def required_class_level(content, cls):
+    """The (class, level) the class requires, read from the content."""
+    return next(iter(content.classes[cls]["prerequisites"]["classes"].items()))
 
 @pytest.mark.parametrize("cls", ADVANCED)
 def test_an_advanced_class_learns_about_two_thirds_from_its_family_and_one_third_of_its_own(content, cls):
@@ -76,12 +76,13 @@ def test_the_new_classes_pass_validation(content):
     assert validate_content(content) == []
 
 
-def test_an_advanced_class_needs_its_prerequisite_skill(content):
+def test_an_advanced_class_needs_to_have_reached_its_level_in_the_required_class(content):
     world = fresh(content)
     person = ready_for(world, content, villager(world), "halberdier")
-    person.skills = []
-    assert prerequisites_met(world, person, "halberdier") is not None  # the required skill is missing
-    person.skills = [prereq_of(content, "halberdier")]
+    required, level = required_class_level(content, "halberdier")
+    person.class_history = {required: level - 1}  # one level short
+    assert prerequisites_met(world, person, "halberdier") is not None
+    person.class_history = {required: level}
     assert prerequisites_met(world, person, "halberdier") is None
 
 

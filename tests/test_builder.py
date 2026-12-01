@@ -35,7 +35,7 @@ def test_a_level_up_reports_the_stat_change(content):
     assert set(report["stats"]) == {"STR", "DEX", "CON", "INT", "WIS", "CHA"}
 
 
-def test_a_reclass_needs_prerequisites_and_the_trainer_and_drops_to_five(content):
+def test_a_reclass_needs_prerequisites_and_the_trainer_and_drops_to_the_reset_level(content):
     b = Builder(content, "Hero", "swordsman")
     for _ in range(10):
         b.level_up()
@@ -45,7 +45,7 @@ def test_a_reclass_needs_prerequisites_and_the_trainer_and_drops_to_five(content
     assert all(o["reason"] for c, o in options.items() if not o["available"])
     open_class = next(o for o in options.values() if o["available"])
     report = b.reclass(open_class["class"], open_class["trainer"])
-    assert report["level_to"] == 5
+    assert report["level_to"] == content.config["progression"]["reset_level"]
     assert report["retained"] == 1.0
 
 

@@ -61,7 +61,7 @@ warlock:
   prerequisites:            # a conjurer who has learned Flame Surge, and has the mind for a pact (combat caste)
     level: 8
     stats: {INT: 14}
-    skills: [conjurer_spell_book]
+    classes: {conjurer: 2}
 
 voidweaver:
   spell_lines: [warlock, voidweaver]   # the spell lists it may learn from (spells.yaml `line`)
@@ -82,8 +82,7 @@ voidweaver:
   prerequisites:
     level: 25
     stats: {INT: 18, WIS: 14}
-    skills: [warlock_spell_book]
-    classes: [warlock]
+    classes: {warlock: 20}
 
 swordsman:
   description: "A blade for hire at the front of the line, with strikes that land hard."
@@ -186,7 +185,7 @@ blademaster:
   prerequisites:            # a swordsman who has learned the drill of the blade
     level: 8
     stats: {STR: 15}
-    skills: [swordsmans_drill]
+    classes: {swordsman: 1}
 
 halberdier:
   description: "Holds the line with a halberd and the ranks behind."
@@ -203,7 +202,7 @@ halberdier:
   prerequisites:            # a pikeman who has learned to hold the line
     level: 8
     stats: {STR: 14}
-    skills: [hold_the_line]
+    classes: {pikeman: 6}
 
 juggernaut:
   description: "A heavy body that takes the blow and keeps going."
@@ -220,7 +219,7 @@ juggernaut:
   prerequisites:            # a brawler who has learned the shove
     level: 12
     stats: {STR: 16}
-    skills: [brawlers_shove]
+    classes: {brawler: 3}
 
 shadowstalker:
   description: "Strikes from cover and marks the foe for the next blow."
@@ -238,7 +237,7 @@ shadowstalker:
   prerequisites:            # a skirmisher who has learned the quick cut
     level: 8
     stats: {DEX: 15}
-    skills: [skirmishers_cut]
+    classes: {skirmisher: 3}
 
 fencing_master:
   description: "A master of the dodge and the counter-thrust."
@@ -255,7 +254,7 @@ fencing_master:
   prerequisites:            # a duelist who has learned to answer every attack
     level: 10
     stats: {DEX: 15}
-    skills: [riposte]
+    classes: {duelist: 6}
 
 marauder:
   description: "A raider who grows bolder with every fight won."
@@ -272,7 +271,7 @@ marauder:
   prerequisites:            # a reaver who has learned the sweep
     level: 12
     stats: {STR: 16}
-    skills: [reavers_sweep]
+    classes: {reaver: 8}
 
 shieldwall:
   description: "The wall that holds because every shield holds beside the next."
@@ -289,7 +288,7 @@ shieldwall:
   prerequisites:            # a sentinel who has learned to hold the line with others
     level: 12
     stats: {CON: 15}
-    skills: [line_holder]
+    classes: {sentinel: 8}
 
 warlord_of_blades:
   description: "Commands the blade line, a legend of steel."
@@ -305,8 +304,7 @@ warlord_of_blades:
   prerequisites:            # a blademaster who has learned the blademaster's strike
     level: 25
     stats: {STR: 18}
-    skills: [blademasters_strike]
-    classes: [blademaster]
+    classes: {blademaster: 20}
 
 titan:
   description: "A mountain of a fighter who shakes the ground."
@@ -323,8 +321,7 @@ titan:
   prerequisites:            # a juggernaut who has learned the smash
     level: 25
     stats: {STR: 18, CON: 16}
-    skills: [juggernauts_smash]
-    classes: [juggernaut]
+    classes: {juggernaut: 20}
 
 shadow_lord:
   description: "A lord of shadow who is never where the blow lands."
@@ -342,8 +339,7 @@ shadow_lord:
   prerequisites:            # a shadowstalker who has learned the stalker's mark
     level: 25
     stats: {DEX: 18}
-    skills: [stalkers_mark]
-    classes: [shadowstalker]
+    classes: {shadowstalker: 20}
 
 bastion:
   description: "The fortress of the line. It does not move."
@@ -360,8 +356,7 @@ bastion:
   prerequisites:            # a shieldwall who has learned the shield bash
     level: 25
     stats: {CON: 18}
-    skills: [shieldwall_bash]
-    classes: [shieldwall]
+    classes: {shieldwall: 20}
 
 farmer:
   tier: advanced
@@ -376,7 +371,7 @@ farmer:
   prerequisites:            # a villager who has learned the pitchfork
     level: 18
     stats: {CON: 13}
-    skills: [pitchfork]
+    classes: {villager: 17}
 
 healer:
   tier: advanced
@@ -391,7 +386,7 @@ healer:
   prerequisites:            # a villager who has learned to be a good neighbour
     level: 21
     stats: {WIS: 14}
-    skills: [neighbourly]
+    classes: {villager: 20}
 
 hunter:
   tier: advanced
@@ -406,7 +401,7 @@ hunter:
   prerequisites:            # a villager who has learned to scrap
     level: 12
     stats: {DEX: 14}
-    skills: [scrapper]
+    classes: {villager: 11}
 
 innkeeper:
   tier: advanced
@@ -421,7 +416,7 @@ innkeeper:
   prerequisites:            # a villager who knows the village
     level: 20
     stats: {CHA: 13}
-    skills: [village_wisdom]
+    classes: {villager: 19}
 
 blacksmith:
   tier: advanced
@@ -436,7 +431,7 @@ blacksmith:
   prerequisites:            # a villager who has worked a day at the forge
     level: 9
     stats: {STR: 14}
-    skills: [day_labour]
+    classes: {villager: 8}
 
 tailor:
   tier: advanced
@@ -451,7 +446,7 @@ tailor:
   prerequisites:            # a villager with an eye for cloth
     level: 6
     stats: {DEX: 13}
-    skills: [market_sense]
+    classes: {villager: 5}
 
 estate_master:
   description: "Runs a great estate: its harvests and stores feed more people and bring in more yield."
@@ -467,8 +462,7 @@ estate_master:
   prerequisites:            # a farmer who has learned fieldwork
     level: 25
     stats: {CON: 17}
-    skills: [crop_rotation]
-    classes: [farmer]
+    classes: {farmer: 22}
 
 physician:
   description: "The court physician: healing lore, calm remedies and a patient hand keep the sick alive and the herbs in stock."
@@ -484,8 +478,7 @@ physician:
   prerequisites:            # a healer who has learned the poultice
     level: 25
     stats: {WIS: 17}
-    skills: [herb_gardens]
-    classes: [healer]
+    classes: {healer: 24}
 
 huntmaster:
   description: "Leads the hunt: wild instinct, beast lore and quarry sense bring in game, and the larder is never empty."
@@ -501,8 +494,7 @@ huntmaster:
   prerequisites:            # a hunter who has learned quiet step
     level: 25
     stats: {DEX: 17}
-    skills: [snares_set]
-    classes: [hunter]
+    classes: {hunter: 20}
 
 tavern_lord:
   description: "Owns the realm's finest inns: renown, plenty and good hospitality draw travellers and recruits."
@@ -518,8 +510,7 @@ tavern_lord:
   prerequisites:            # an innkeeper who has learned hospitality
     level: 25
     stats: {CHA: 17}
-    skills: [full_larder]
-    classes: [innkeeper]
+    classes: {innkeeper: 24}
 
 forgemaster:
   description: "Master of the great forge: its craft lifts the quality of everything made, and its fire and ore work better than anyone's."
@@ -535,8 +526,7 @@ forgemaster:
   prerequisites:            # a blacksmith who has learned the anvil's ring
     level: 25
     stats: {STR: 17}
-    skills: [tongs]
-    classes: [blacksmith]
+    classes: {blacksmith: 22}
 
 master_tailor:
   description: "The court's finest tailor: masterwork cloth, perfect seams and bespoke trade make the best garments in the realm."
@@ -552,8 +542,7 @@ master_tailor:
   prerequisites:            # a tailor who has learned to make the cloth stand
     level: 25
     stats: {DEX: 17}
-    skills: [cut_to_fit]
-    classes: [tailor]
+    classes: {tailor: 22}
 
 # --- redesigned arcane, social, succession and faith classes ---
 warder:
@@ -644,12 +633,8 @@ spellblade:
   training_cost: 40
   prerequisites:
     level: 7
-    stats:
-      INT: 14
-    skills:
-    - conjurer_spell_book
-    classes:
-    - conjurer
+    stats: {INT: 14}
+    classes: {conjurer: 2}
 runesmith:
   spell_lines: [runesmith]   # the spell lists it may learn from (spells.yaml `line`)
   description: "Carves wards and hexes into steel and stone."
@@ -674,10 +659,8 @@ runesmith:
   training_cost: 40
   prerequisites:
     level: 7
-    stats:
-      WIS: 14
-    skills:
-    - rune_ward
+    stats: {WIS: 14}
+    classes: {warder: 6}
 ward_knight:
   spell_lines: [warder, ward_knight]   # the spell lists it may learn from (spells.yaml `line`)
   description: "A shield-bearer whose wards turn magic aside."
@@ -714,10 +697,8 @@ ward_knight:
   training_cost: 40
   prerequisites:
     level: 7
-    stats:
-      CON: 14
-    skills:
-    - rune_ward
+    stats: {CON: 14}
+    classes: {warder: 6}
 illusionist:
   spell_lines: [illusionist, enchanter]   # the spell lists it may learn from (spells.yaml `line`)
   description: "Images and words that make the foe miss."
@@ -744,10 +725,8 @@ illusionist:
   training_cost: 40
   prerequisites:
     level: 7
-    stats:
-      CHA: 14
-    skills:
-    - charm_script
+    stats: {CHA: 14}
+    classes: {enchanter: 6}
 spellbinder:
   spell_lines: [illusionist, spellbinder]   # the spell lists it may learn from (spells.yaml `line`)
   description: "Binds the foe with words and oaths."
@@ -773,10 +752,8 @@ spellbinder:
   training_cost: 40
   prerequisites:
     level: 7
-    stats:
-      CHA: 14
-    skills:
-    - charm_script
+    stats: {CHA: 14}
+    classes: {enchanter: 6}
 archmage:
   side: order
   spell_lines: [conjurer, spellblade, archmage]   # the spell lists it may learn from (spells.yaml `line`)
@@ -802,12 +779,8 @@ archmage:
   training_cost: 100
   prerequisites:
     level: 25
-    stats:
-      INT: 18
-    skills:
-    - spellblade_spell_book
-    classes:
-    - spellblade
+    stats: {INT: 18}
+    classes: {spellblade: 20}
 ward_sovereign:
   spell_lines: [warder, ward_knight, ward_sovereign]   # the spell lists it may learn from (spells.yaml `line`)
   description: "Rules the wards: the realm's shield."
@@ -844,12 +817,8 @@ ward_sovereign:
   training_cost: 100
   prerequisites:
     level: 25
-    stats:
-      CON: 18
-    skills:
-    - ward_knight_spell_book
-    classes:
-    - ward_knight
+    stats: {CON: 18}
+    classes: {ward_knight: 20}
 bard:
   tier: basic
   caste: noble
@@ -974,12 +943,8 @@ troubadour:
   training_cost: 40
   prerequisites:
     level: 7
-    stats:
-      CHA: 14
-    skills:
-    - discord_chord
-    classes:
-    - bard
+    stats: {CHA: 14}
+    classes: {bard: 6}
 spymaster:
   side: chaos
   tier: advanced
@@ -1003,12 +968,8 @@ spymaster:
   training_cost: 40
   prerequisites:
     level: 7
-    stats:
-      CHA: 14
-    skills:
-    - poise
-    classes:
-    - courtier
+    stats: {CHA: 14}
+    classes: {courtier: 6}
 magistrate:
   side: order
   tier: advanced
@@ -1032,12 +993,8 @@ magistrate:
   training_cost: 40
   prerequisites:
     level: 7
-    stats:
-      WIS: 14
-    skills:
-    - good_order
-    classes:
-    - steward
+    stats: {WIS: 14}
+    classes: {steward: 6}
 court_composer:
   description: "The court's own composer: its music persuades, its anthems raise recruits, and its finales move a whole crowd."
   side: order
@@ -1062,12 +1019,8 @@ court_composer:
   training_cost: 100
   prerequisites:
     level: 25
-    stats:
-      CHA: 18
-    skills:
-    - grand_chorus
-    classes:
-    - troubadour
+    stats: {CHA: 18}
+    classes: {troubadour: 20}
 lord_spymaster:
   description: "Master of the realm's secrets: networks, cold reads and silent hands recruit, and unmake those who stand in the way."
   side: chaos
@@ -1092,12 +1045,8 @@ lord_spymaster:
   training_cost: 100
   prerequisites:
     level: 25
-    stats:
-      CHA: 18
-    skills:
-    - spymaster_whisper
-    classes:
-    - spymaster
+    stats: {CHA: 18}
+    classes: {spymaster: 20}
 chancellor:
   description: "Runs the realm's law and treasury: the council's rulings and treaties carry further, and the court's grants weigh more."
   side: order
@@ -1122,12 +1071,8 @@ chancellor:
   training_cost: 100
   prerequisites:
     level: 25
-    stats:
-      WIS: 18
-    skills:
-    - authority
-    classes:
-    - magistrate
+    stats: {WIS: 18}
+    classes: {magistrate: 20}
 young_noble:
   side: order
   tier: basic
@@ -1423,12 +1368,8 @@ high_priest:
   training_cost: 40
   prerequisites:
     level: 7
-    stats:
-      WIS: 14
-    skills:
-    - sacred_watch
-    classes:
-    - priest
+    stats: {WIS: 14}
+    classes: {priest: 6}
 inquisitor:
   side: order
   tier: advanced
@@ -1452,12 +1393,8 @@ inquisitor:
   training_cost: 40
   prerequisites:
     level: 7
-    stats:
-      CHA: 14
-    skills:
-    - stirring_word
-    classes:
-    - preacher
+    stats: {CHA: 14}
+    classes: {preacher: 6}
 evangelist:
   tier: advanced
   caste: noble
@@ -1480,12 +1417,8 @@ evangelist:
   training_cost: 40
   prerequisites:
     level: 7
-    stats:
-      CHA: 14
-    skills:
-    - convert_heart
-    classes:
-    - missionary
+    stats: {CHA: 14}
+    classes: {missionary: 6}
 saint:
   description: "A saint of the faith: miracles of the hands, blessed ground and holy patience make faithful places safer."
   side: order
@@ -1509,12 +1442,8 @@ saint:
   training_cost: 100
   prerequisites:
     level: 25
-    stats:
-      WIS: 18
-    skills:
-    - benediction_rite
-    classes:
-    - high_priest
+    stats: {WIS: 18}
+    classes: {high_priest: 20}
 grand_inquisitor:
   description: "Leads the inquisition: zeal, purges and judgement against heresy and crime, by word and by the sword."
   side: order
@@ -1539,9 +1468,5 @@ grand_inquisitor:
   training_cost: 100
   prerequisites:
     level: 25
-    stats:
-      CHA: 18
-    skills:
-    - inquisitors_inquiry
-    classes:
-    - inquisitor
+    stats: {CHA: 18}
+    classes: {inquisitor: 20}

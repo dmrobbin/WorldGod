@@ -123,9 +123,8 @@ def _prereq_text(content, spec: dict) -> list[str]:
         lines.append(f"Reach level {spec['level']}.")
     for stat, minimum in spec.get("stats", {}).items():
         lines.append(f"{stat} above {minimum}.")
-    for sid in spec.get("skills", []):
-        label = content.skills.get(sid, {}).get("label", sid)
-        lines.append(f"Know the skill {label}.")
+    for required, level in spec.get("classes", {}).items():
+        lines.append(f"Reach level {level} as a {required.replace('_', ' ')}.")
     for category in spec.get("equipped", []):
         lines.append(f"Hold a {category.replace('_', ' ')} in your right hand.")
     for category, count in spec.get("kills", {}).items():
@@ -568,9 +567,9 @@ def _unlock_tree(content, cls_id: str, prefix: str = "", link: bool = True) -> s
         nodes.append(f"<li><span class='node node-level'>Reach level {pre['level']}</span></li>")
     for stat, minimum in pre.get("stats", {}).items():
         nodes.append(f"<li><span class='node node-stat'>{e(stat)} above {e(minimum)}</span></li>")
-    for sid in pre.get("skills", []):
-        if sid in content.skills:
-            nodes.append(_skill_branch(content, sid, prefix, frozenset()))
+    for required, level in pre.get("classes", {}).items():
+        nodes.append(f"<li><span class='node node-class'>Reach level {e(level)} as a "
+                     f"<a href='{prefix}classes/{e(required)}.html'>{e(_cname(required))}</a></span></li>")
     for category in pre.get("equipped", []):
         nodes.append(f"<li><span class='node node-gear'>Hold a {e(category.replace('_', ' '))} in hand</span></li>")
     for category, count in pre.get("kills", {}).items():

@@ -142,8 +142,7 @@ class Builder:
             trainer = NPC(id=tid, name=f"Trainer of {cls.replace('_', ' ').title()}", faction="crown", region="capital",
                           archetype="guard", protected=True, cls=cls)
             trainer.tags.append("trainer")
-            initialise(trainer, self.content.classes[cls], self.world, self.content,
-                       max(self.content.config["progression"]["reset_level"], 5))
+            initialise(trainer, self.content.classes[cls], self.world, self.content, 5)  # trainers are level 5
             self.world.npcs[tid] = trainer
 
     # --- what the character looks like ---------------------------------------------------------

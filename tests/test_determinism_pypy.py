@@ -14,7 +14,7 @@ CONTENT_DIR = Path(__file__).resolve().parents[1] / "content"
 SEED = "demo"
 CYCLES = 30
 SCENARIO = "blacksmith"
-EXPECTED_PYPY_312 = "a9ff5e364595c5bd"  # ab.py "on" 30 on PyPy 3.12.15, after blessings moved stat and balance (was 74444518b3df71e9)
+EXPECTED_PYPY_312 = "d5c2be294d7330cc"  # ab.py "on" 30 on PyPy 3.12.15, after class prerequisites and the reset to level 1 (was a9ff5e364595c5bd)
 
 
 def digest_of_age() -> str:

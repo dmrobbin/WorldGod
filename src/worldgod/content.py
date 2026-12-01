@@ -229,10 +229,10 @@ def validate_content(c: Content) -> list[str]:
         tier = cls.get("tier", "basic")
         if tier not in ("basic", "advanced", "epic", "hybrid"):
             errors.append(f"class {cid}: tier must be basic, advanced, epic or hybrid")
-        if tier != "basic" and not cls.get("special") and not cls.get("prerequisites", {}).get("skills"):  # special classes need only the proclamation
-            errors.append(f"class {cid}: a {tier} class needs a skill from another class as a prerequisite")
-        if tier == "hybrid" and len(cls.get("prerequisites", {}).get("skills", [])) < 2:
-            errors.append(f"class {cid}: a hybrid class needs skills from at least two classes")
+        if tier != "basic" and not cls.get("special") and not cls.get("prerequisites", {}).get("classes"):  # special classes need only the proclamation
+            errors.append(f"class {cid}: a {tier} class needs a level reached in another class as a prerequisite")
+        if tier == "hybrid" and len(cls.get("prerequisites", {}).get("classes", {})) < 2:
+            errors.append(f"class {cid}: a hybrid class needs levels in at least two other classes")
         if "caste" in cls and cls["caste"] not in ("laborer", "noble", "combat"):
             errors.append(f"class {cid}: caste must be 'laborer', 'noble' or 'combat'")
 
@@ -270,7 +270,7 @@ def validate_content(c: Content) -> list[str]:
             errors.append(f"god {gid}: needs a domain")
 
     for cid, cls in c.classes.items():
-        for required in (cls.get("prerequisites") or {}).get("classes", []):
+        for required in (cls.get("prerequisites") or {}).get("classes", {}):
             if required not in c.classes:
                 errors.append(f"class {cid}: prerequisite class does not exist: {required}")
     # class references in config and in the world's people must name classes that exist
@@ -365,14 +365,13 @@ _UniqueKeyLoader.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG,
 
 
 def _families(classes: dict, skills: dict) -> None:
-    """Every class gets 'families': the families it names, plus the family of each skill it requires (a required skill
-    from a previous class passes its family down). 'family' is kept as the main one, for the code that reads one family."""
+    """Every class gets 'families': the families it names, plus the family of each class it requires (a required class
+    passes its family down). 'family' is kept as the main one, for the code that reads one family."""
     for cid, cls in classes.items():
         named = cls.get("family")
         names = [named] if isinstance(named, str) else list(named or [])
-        for sid in (cls.get("prerequisites") or {}).get("skills", []):
-            sk = skills.get(sid, {})
-            fam = sk.get("family") or (classes.get(sk.get("class"), {}).get("family") if sk.get("class") else None)
+        for required in (cls.get("prerequisites") or {}).get("classes", {}):
+            fam = classes.get(required, {}).get("family")
             if isinstance(fam, list):
                 fam = fam[0] if fam else None
             if fam and fam not in names:

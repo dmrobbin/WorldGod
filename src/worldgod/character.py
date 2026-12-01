@@ -67,6 +67,7 @@ def initialise(person, cls: dict, world, content, start_level: int) -> None:
         grow(person, cls, rng, cfg)
     person.level = start_level
     person.class_log = [(person.cls, 1)]  # the class each stretch of levels belongs to
+    person.class_history = {person.cls: start_level}
     person.xp = xp_to_reach(person.level, cfg)
     derive_power(person, cfg)
     person.power = person.base_power
@@ -127,6 +128,9 @@ def advance(person, content, world) -> list[int]:
         rng = random.Random(f"{world.seed}:{person.id}:{person.level}")
         grow(person, cls, rng, cfg)
         reached.append(person.level)
+    if reached:
+        from .progression import record_level
+        record_level(person, person.cls, person.level)
     from .skills import learn
     learn(world, person, content)  # levelling up can unlock skills
     if reached:

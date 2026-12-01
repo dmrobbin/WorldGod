@@ -103,8 +103,7 @@ def test_a_villager_trains_as_a_smith_only_at_the_smiths_level(content):
     v = a_villager(world)
     spec = content.classes["blacksmith"]["prerequisites"]
     v.stats["STR"] = max(v.stats["STR"], spec["stats"]["STR"] + 1)  # every other prerequisite is met
-    v.skills = list(spec["skills"])
-    v.level = spec["level"]
+    v.level = spec["level"]  # a villager at the smith's level has the villager level the smith needs too
     assert prerequisites_met(world, v, "blacksmith") is None
     v.level = spec["level"] - 1
     assert prerequisites_met(world, v, "blacksmith") == f"needs to reach level {spec['level']}"
@@ -116,7 +115,7 @@ def test_a_villager_who_becomes_a_tailor_takes_up_the_tailors_work(content):
     v.level = 10
     change_class(world, content, v, "tailor", 1)
     assert v.cls == "tailor" and v.archetype == "tailor"
-    assert v.level == 5
+    assert v.level == content.config["progression"]["reset_level"]
 
 
 def test_survival_skills_are_core_and_survive_a_class_change(content):

@@ -357,7 +357,7 @@ economy:                   # coin: what it costs to live, what employees are pai
 
 progression:               # class changes
   default_cost: 20          # training cost, in coin, for a class that does not set its own
-  reset_level: 5            # changing class brings a person back to this level
+  reset_level: 1            # changing class brings a person back to this level
   retained_stats: [1.0, 0.8, 0.5]  # share of their stats kept on a change of class: the first change 100%, the second 80%, every later one 50%
 
 market:                    # trade: prices, taxes and tolls

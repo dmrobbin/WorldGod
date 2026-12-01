@@ -3,10 +3,13 @@
 A person may change class once they meet the new class's prerequisites and can pay its training cost to a
 trainer of that class in the same region. Protected people cannot change class.
 
+Prerequisites name classes, not skills: a class may need a person to have reached a level in another class at any
+time in their life (see class_history). A person keeps that history for good, even after they change class.
+
 What a change does:
-  - the person's level falls to 5 (or stays, if already lower). Levels above 5 are forgotten, and with them the
-    stat growth those levels gave. Levels 1 to 5 keep their growth, so the person keeps the foundation.
-  - the new class grows the person from level 6 on, so its stat increases arrive at the next level-ups.
+  - the person's level falls to the reset level (progression.reset_level in config). Levels above it are forgotten,
+    and with them the stat growth those levels gave. Levels up to it keep their growth.
+  - the new class grows the person from the reset level on, so its stat increases arrive at the next level-ups.
   - worn gear is taken off into the person's stash.
   - specialty skills are forgotten. Core skills are kept.
   - active passives are switched off, and the mana pool is recalculated for the new class.
@@ -18,10 +21,23 @@ import random
 
 from .model import Event
 
-RESET_LEVEL = 5
-
 
 # --- class history ----------------------------------------------------------------
+
+def reached_level(person, cls_name: str) -> int:
+    """The highest level this person has reached while in this class, at any time in their life. The class they are in
+    now counts with their current level."""
+    best = getattr(person, "class_history", {}).get(cls_name, 0)
+    if person.cls == cls_name:
+        best = max(best, person.level)
+    return best
+
+
+def record_level(person, cls_name: str, level: int) -> None:
+    """Note that the person has reached this level in this class. The history is never trimmed."""
+    history = person.class_history
+    history[cls_name] = max(history.get(cls_name, 0), level)
+
 
 def class_at(person, level: int) -> str:
     """The class a person was in when they reached this level."""
@@ -73,9 +89,6 @@ def prerequisites_met(world, person, cls_name: str) -> str | None:
     for stat, minimum in spec.get("stats", {}).items():
         if effective_stat(world, person, stat) <= minimum:
             return f"needs more than {minimum} {stat}"
-    for sid in spec.get("skills", []):
-        if sid not in person.skills:
-            return f"needs the {content.skills[sid]['label']} skill"
     for category in spec.get("equipped", []):
         item = worn(world, person.id, "right_hand")
         if item is None or item.category != category:
@@ -83,9 +96,9 @@ def prerequisites_met(world, person, cls_name: str) -> str | None:
     for category, count in spec.get("kills", {}).items():
         if person.kills.get(category, 0) < count:
             return f"needs {count} kill{'s' if count != 1 else ''} with a {category.replace('_', ' ')}"
-    for required in spec.get("classes", []):  # an advanced class can need the class it grows from
-        if person.cls != required:
-            return f"needs to be a {required.replace('_', ' ')} first"
+    for required, level in spec.get("classes", {}).items():  # an advanced class needs a level reached in another class
+        if reached_level(person, required) < level:
+            return f"needs to reach level {level} as a {required.replace('_', ' ')}"
     return None
 
 
@@ -155,10 +168,12 @@ def change_class(world, content, person, new_cls: str, n: int) -> None:
     spells = list(person.known_spells)  # the spells a person knows are kept by level on a change, as the share below says
     person.reclasses = getattr(person, "reclasses", 0) + 1  # the more classes, the harder to kill
     blessing = decide_blessing(world, person, new_cls)
-    person.level = min(person.level, RESET_LEVEL)
+    record_level(person, old_cls, person.level)  # the peak reached in the old class stays on record
+    person.level = min(person.level, content.config["progression"]["reset_level"])
     person.class_log = [(c, first) for c, first in person.class_log if first <= person.level]
     person.class_log.append((new_cls, person.level + 1))
     person.cls = new_cls
+    record_level(person, new_cls, person.level)
     person.archetype = content.classes[new_cls].get("archetype", person.archetype)  # and its work
     before = dict(person.stats)
     rebuild_stats(world, person, content)
