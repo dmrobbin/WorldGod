@@ -8,6 +8,7 @@ from pathlib import Path
 from .clock import cycle_length_hours
 from .content import build_world, load_content
 from .cycle import run_cycle
+from .interpreter import require_pypy
 from .report import render_report
 from .scenarios import SCENARIOS
 
@@ -16,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def main(argv: list[str] | None = None) -> None:
     import sys
+    require_pypy()
     args_in = sys.argv[1:] if argv is None else argv
     if args_in[:1] == ["dungeon"]:  # the dungeon sandbox: make dungeons alone and look at them
         return _dungeon_sandbox(args_in[1:])

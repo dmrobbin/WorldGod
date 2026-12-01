@@ -23,6 +23,7 @@ from pathlib import Path
 
 from .content import load_content
 from .combat import fight
+from .interpreter import require_pypy
 from . import tester
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -325,6 +326,7 @@ class Handler(BaseHTTPRequestHandler):
 
 def main(port: int = 8765) -> None:
     global _SESSION
+    require_pypy()
     content = load_content(CONTENT_DIR)
     _SESSION = Session(content)
     _SESSION.new()

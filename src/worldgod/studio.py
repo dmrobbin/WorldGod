@@ -20,6 +20,7 @@ import yaml
 
 from .content import FILES, build_world, load_content, parse_content
 from .cycle import run_cycle
+from .interpreter import require_pypy
 from .report import render_report
 from .scenarios import SCENARIOS
 from .yamledit import set_value
@@ -551,6 +552,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main(argv: list[str] | None = None) -> None:
+    require_pypy()
     parser = argparse.ArgumentParser(description="Run and tune simulations in the browser.")
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--no-open", action="store_true", help="don't open the browser")
