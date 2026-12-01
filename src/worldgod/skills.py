@@ -21,11 +21,24 @@ def family_of(content, person) -> str | None:
 
 def available_to(content, person, sid: str) -> bool:
     """A skill is open to a person by their class, or by the family of their class (core skills)."""
+    return _open_to_class(content, person.cls, sid)
+
+
+def _open_to_class(content, cls: str, sid: str) -> bool:
     spec = skill(content, sid)
-    if spec.get("class") == person.cls:
+    if spec.get("class") == cls:
         return True
-    families = content.classes.get(person.cls, {}).get("families", [])  # every family the class belongs to
+    families = content.classes.get(cls, {}).get("families", [])  # every family the class belongs to
     return bool(spec.get("family")) and spec["family"] in families
+
+
+def _pool_for(content, cls: str) -> list[str]:
+    """The skills open to a class, in the same sorted order learn() has always used. Built once per content and class,
+    so learning scans only the skills a class can take, not every skill in the game."""
+    cache = content.__dict__.setdefault("_skill_pool", {})
+    if cls not in cache:
+        cache[cls] = [sid for sid in sorted(content.skills) if _open_to_class(content, cls, sid)]
+    return cache[cls]
 
 
 def learnable(content, person, sid: str, world=None) -> bool:
@@ -62,8 +75,10 @@ def learn(world, person, content) -> list[str]:
     found = True
     while found:  # a skill may need another skill learned in the same pass, so repeat until nothing changes
         found = False
-        for sid in sorted(content.skills):
-            if sid in person.skills or not learnable(content, person, sid, world):
+        for sid in _pool_for(content, person.cls):
+            if sid in person.skills or content.skills[sid]["level"] > person.level:
+                continue  # too high a level for this person: cheaper to skip than to test in full
+            if not learnable(content, person, sid, world):
                 continue
             slot = content.skills[sid].get("choice")
             if slot:
@@ -141,6 +156,10 @@ def max_pool(world, person) -> float:
 
 def passive_total(world, person, key: str) -> float:
     """The sum of one effect over the person's switched-on passives. An upgraded passive counts only as its upgrade."""
+    return world.memo(("passive", person.id, key), lambda: _passive_sum(world, person, key))
+
+
+def _passive_sum(world, person, key: str) -> float:
     gone = replaced(world.content, person)
     return sum(skill(world.content, sid).get("effect", {}).get(key, 0.0)
                for sid in person.active_skills

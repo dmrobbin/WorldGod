@@ -20,7 +20,8 @@ def pair(content, seed="skirmish"):
     people = list(world.npcs.values())
     actor, target = people[0], people[1]
     actor.stats = {"STR": 10.0, "DEX": 10.0, "CON": 10.0, "INT": 14.0, "WIS": 10.0, "CHA": 10.0}
-    actor.skills = ["flame_surge"]
+    actor.skills = []
+    actor.known_spells = ["spark_dart"]  # a current spell: its ability is merged into the abilities at load
     actor.active_skills = []
     target.hp = -1.0
     return world, actor, target
@@ -29,7 +30,7 @@ def pair(content, seed="skirmish"):
 def test_an_ability_wounds_hit_points_and_leaves_power_alone(content):
     world, actor, target = pair(content)
     power_before = target.power
-    taken = ability_hit(world, actor, target, "flame_surge")
+    taken = ability_hit(world, actor, target, "spark_dart")
     assert taken > 0
     assert target.hp > 0 and target.power == power_before
 

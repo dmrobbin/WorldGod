@@ -293,7 +293,8 @@ def worn(world, person_id: str, slot: str) -> Gear | None:
 
 
 def worn_items(world, person_id: str) -> list[Gear]:
-    return [g for g in world.gear.values() if g.owner == person_id and not g.stowed]
+    return list(world.memo(("worn", person_id), lambda: tuple(
+        g for g in world.gear.values() if g.owner == person_id and not g.stowed)))
 
 
 def stash_items(world, person_id: str) -> list[Gear]:

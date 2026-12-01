@@ -279,6 +279,7 @@ Current: 3 skills (`scythe_swing` active, two passives). Add 7.
 |---|---|---|---|---|---|
 | cat_stretch | kitten | passive | attack +0.02 | | A young cat's first strike. +2% attack. |
 | cat_stalk | sabre_cat | passive | dodge +0.03 | | Creeps close unseen. +3% dodge. |
+| cat_dire_sprint | dire_cat | passive | dodge +0.02 | | Sprints out of a blow. +2% dodge. |
 
 ## Checklist before anything goes into content
 
@@ -287,3 +288,12 @@ Current: 3 skills (`scythe_swing` active, two passives). Add 7.
 3. Keep skill ids unique across all monster lines.
 4. Some abilities are shared between lines (`pounce`, `savage_leap`, `fire_bolt`), so check each one is reachable from its line.
 5. Re-count skills per line, then re-run the power study.
+
+## What the engine needs for these skills (checked)
+
+- **Passives** use the keys `defence`, `dodge`, `attack`, `crit_chance`, `strength`, `ward` and `per_ally`. All of them are in the engine's monster effect list (`EFFECT_KEYS` in `monsters.py`). Nothing new is needed for these.
+- **Actives** each name an ability and an action. All 87 active monster skills point at an ability and an action that exist in the content. Actions were added to `actions.yaml` alongside the skills.
+- **Shared abilities** (`pounce`, `savage_leap`, `fire_bolt`) are reachable from any line that lists them, as Yanagi confirmed.
+- **Passive switching:** a monster's passives only count once they are switched on. This is handled when a monster is built, but the path that switches them on after each evolution is still being checked by Yanagi. Until that is confirmed, the new passives may not count in the simulation.
+
+No engine change is needed for the drafted skills beyond that check.

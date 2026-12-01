@@ -93,7 +93,7 @@ def test_page_has_run_and_save_controls():
 
 
 def test_every_content_file_is_known():
-    assert set(FILES) == {"config.yaml", "actions.yaml", "archetypes.yaml", "world.yaml", "classes.yaml", "skills.yaml", "recipes.yaml", "dungeons.yaml", "abilities.yaml", "monsters.yaml"}
+    assert set(FILES) == {"config.yaml", "actions.yaml", "archetypes.yaml", "world.yaml", "classes.yaml", "skills.yaml", "recipes.yaml", "dungeons.yaml", "abilities.yaml", "monsters.yaml", "mutations.yaml", "spells.yaml", "wild.yaml"}
 
 
 def test_starting_resources_page_has_goddess_starting_power():

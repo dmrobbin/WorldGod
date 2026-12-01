@@ -31,10 +31,13 @@ def trainer_id(cls: str) -> str:
     return f"trainer-{cls}"
 
 
+HUMAN_CASTES = ("combat", "noble", "laborer")  # every caste a person can be; monsters have none
+
+
 def valid_classes(content) -> list[str]:
-    """The classes a character can be in: combat, not special, basic or advanced or epic."""
+    """The classes a character can be in: every human caste (combat, noble, laborer), not special, basic or advanced or epic."""
     return sorted(c for c, spec in content.classes.items()
-                  if spec.get("caste") == "combat" and not spec.get("special") and spec.get("tier", "basic") in
+                  if spec.get("caste") in HUMAN_CASTES and not spec.get("special") and spec.get("tier", "basic") in
                   ("basic", "advanced", "epic"))
 
 
@@ -227,6 +230,7 @@ class Builder:
             out.append({"id": sid, "label": sk.get("label", sid), "level": sk.get("level"),
                         "learned_at": p.skill_levels.get(sid), "kind": sk.get("kind"),
                         "description": sk.get("description", ""), "choice": sk.get("choice"),
+                        "kept": sk.get("role") == "core",
                         "from_class": sk.get("class"),  # the class that teaches it, which may not be the current one
                         "effects": _effect_text(sk["effect"]) if sk.get("effect") else []})  # what it does in plain words
         return out

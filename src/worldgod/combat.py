@@ -490,7 +490,10 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
             elif spec["kind"] in ("buff", "debuff"):  # not on someone who already has all it gives
                 pool = [t for t in pool if not all(_has(t, e["status"]) for e in applied)]
             if pool:
-                score = (c.stats.get(spec["stat"], 0.0) or 0.0) * spec["scale"] * c.might
+                # the score is what the ability is worth: its power, times the number of foes or allies it reaches
+                # (an all-enemies ability hits every one of them, so it outscores a single-target one of equal power)
+                hits = len(pool) if spec["target"] in ("all_enemies", "all_allies") else 1
+                score = ability_power(c, spec) * hits
                 target = min(pool, key=lambda t: (t.hp, t.key))
                 options.append((score, ability_id, target))
         if not options:

@@ -70,6 +70,46 @@
   .report { border: 1px solid var(--accent); border-radius: 8px; padding: 8px; margin-top: 8px; }
   .error { color: var(--danger); font-weight: 600; min-height: 1.4em; padding: 0 20px; }
   [hidden] { display: none !important; }
+  .start-screen { margin: 0 20px; }
+  .start-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; }
+  .start-head h2 { margin: 0 0 4px; font-size: 1.2rem; }
+  .start-grid { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(280px, 1fr); gap: 14px; align-items: start; }
+  @media (max-width: 1000px) { .start-grid { grid-template-columns: 1fr; } }
+  .family-fold { border: 1px solid var(--line); border-radius: 12px; background: var(--card); margin-bottom: 10px; }
+  .family-fold > summary { cursor: pointer; padding: 12px 14px; list-style: none; display: flex; align-items: baseline; gap: 8px; min-height: 44px; }
+  .family-fold > summary::-webkit-details-marker { display: none; }
+  .family-fold > summary::before { content: "▸"; color: var(--muted); display: inline-block; transition: transform 0.15s; }
+  .family-fold[open] > summary::before { transform: rotate(90deg); }
+  .family-fold > summary b { font-size: 1.05rem; }
+  .family-fold > summary:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; border-radius: 12px; }
+  .family-fold .count { color: var(--muted); font-size: 0.85rem; }
+  .family-body { display: grid; gap: 10px; padding: 0 12px 12px; }
+  .species { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--bg); }
+  .species-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .prestige { font-size: 0.7rem; font-weight: 700; border: 1px solid var(--accent); color: var(--accent); border-radius: 999px; padding: 0 8px; }
+  .stage-cols { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(150px, 1fr); gap: 12px; overflow-x: auto; padding-bottom: 4px; }
+  .stage-col { display: grid; gap: 6px; align-content: start; }
+  .stage-col h4 { margin: 0 0 2px; font-size: 0.8rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+  .stage-card { text-align: left; font: inherit; color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: 9px; padding: 7px 9px; cursor: pointer; display: grid; gap: 2px; min-height: 44px; }
+  .stage-card:hover { border-color: var(--accent); }
+  .stage-card.is-selected { box-shadow: 0 0 0 2px var(--focus); }
+  .stage-card.is-start { border-color: var(--accent); border-width: 2px; }
+  .stage-card b { font-size: 0.92rem; }
+  .stage-card small { font-size: 0.72rem; }
+  .rating { font-size: 0.7rem; font-weight: 700; border-radius: 999px; padding: 0 7px; background: var(--line); color: var(--fg); margin-left: 4px; }
+  .big-rating { font-size: 0.9rem; padding: 2px 10px; }
+  .start-tag { color: var(--accent); font-weight: 700; font-size: 0.72rem; }
+  .info-panel { position: sticky; top: 12px; max-height: calc(100vh - 40px); overflow-y: auto; }
+  .info-panel h2 { margin: 0; font-size: 1.2rem; }
+  .info-panel h3 { font-size: 0.95rem; margin: 14px 0 6px; }
+  .info-head { display: flex; align-items: center; gap: 8px; }
+  .needs { margin: 0; padding-left: 18px; }
+  .grow { display: inline-block; font-weight: 700; border-radius: 6px; padding: 1px 8px; background: var(--bar-bg); margin: 0 4px 4px 0; }
+  .skill-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+  .skill-row { border-top: 1px solid var(--line); padding-top: 8px; }
+  .skill-row p { margin: 2px 0; font-size: 0.85rem; }
+  .skill-row ul { margin: 0; padding-left: 16px; font-size: 0.82rem; }
+  .pill { display: inline-block; font-size: 0.7rem; font-weight: 700; border-radius: 999px; padding: 2px 8px; background: var(--line); margin-left: 4px; }
   .sheet-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   @media (max-width: 800px) { .sheet-cols { grid-template-columns: 1fr; } }
   .ability-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
@@ -98,10 +138,19 @@
 </header>
 <p class="error" id="error" role="alert"></p>
 
-<section id="start" class="card" style="margin: 0 20px;" hidden>
-  <h2>Pick a base species</h2>
-  <p class="muted">A monster starts at level 1 as the first stage of its line. Lines that can prestige return to their base form after their top stage.</p>
-  <div class="choices" id="lines"></div>
+<section id="start" class="start-screen" hidden>
+  <div class="start-head">
+    <div>
+      <h2>Pick a base species</h2>
+      <p class="muted">Open a family to see its species. Each species runs left to right through its evolutions. Click any
+        stage to read about it. A monster starts at level 1 as the base form of the species you begin.</p>
+    </div>
+    <button id="begin-species" type="button" class="primary" disabled>Begin at level 1</button>
+  </div>
+  <div class="start-grid">
+    <div id="lines" aria-label="Species by family"></div>
+    <aside id="species-info" class="card info-panel" aria-live="polite"><p class="muted">Click a stage to read about it.</p></aside>
+  </div>
 </section>
 
 <main id="play" hidden>
@@ -167,7 +216,7 @@
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
-  const state = { options: null, data: null, opener: null };
+  const state = { options: null, data: null, opener: null, picked: null, inspect: null, opened: null };
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const title = (s) => String(s ?? "").replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
   const setError = (msg) => { $("error").textContent = msg || ""; };
@@ -187,32 +236,86 @@
     $("restart").hidden = !on;
   }
 
-  // An evolution chart, read left to right: the species, then the stages it can become, then their evolutions.
-  function nodeHtml(node, root) {
-    const needs = node.needs.length ? `<small>${esc(node.needs.join(" · "))}</small>` : "";
-    const rating = node.rating ? `<span class="rating">${esc(node.rating)}</span>` : "";
-    const top = node.top && !node.children.length ? `<small>Top of its line</small>` : "";
-    if (root) {
-      return `<button type="button" class="node" data-line="${esc(node.line)}"><b>${esc(node.label)}${rating}</b>${needs}</button>`;
+  // The species, grouped by family. Each species is a card with a column for each step of its evolution (the base form,
+  // then what it becomes, then the stages after that), so a line reads left to right.
+  function stageColumns(root) {
+    const cols = [];
+    let level = [root];
+    while (level.length && cols.length < 8) {
+      cols.push(level);
+      level = level.flatMap((n) => n.children);
     }
-    return `<div class="node${node.top && !node.children.length ? " top" : ""}"><b>${esc(node.label)}${rating}</b>${needs}${top}</div>`;
+    return cols;
   }
 
-  function chartHtml(node, root) {
-    const kids = node.children.length
-      ? `<div class="tkids">${node.children.map((c) => `<div class="tnode">${chartHtml(c, false)}</div>`).join("")}</div>` : "";
-    return `<div class="tnode">${nodeHtml(node, root)}${kids}</div>`;
+  function stageCard(n, isBase) {
+    const rating = n.rating ? `<span class="rating">${esc(n.rating)}</span>` : "";
+    const chosen = state.picked === n.line && isBase ? " is-start" : "";
+    const selected = state.inspect === n.key ? " is-selected" : "";
+    const top = n.top && !n.children.length ? `<small class="muted">Top of its line</small>` : "";
+    return `<button type="button" class="stage-card${chosen}${selected}" data-node="${esc(n.key)}" data-line="${esc(n.line)}" data-base="${isBase}" aria-pressed="${state.inspect === n.key}">
+      <b>${esc(n.label)} ${rating}</b><small class="muted">${esc(n.line.replace(/_/g, " "))}</small>
+      ${top}${isBase ? `<small class="start-tag">Base form</small>` : ""}
+    </button>`;
+  }
+
+  function speciesCard(sp) {
+    const cols = stageColumns(sp.tree);
+    const head = `<div class="species-head"><b>${esc(sp.label)}</b>${sp.prestige ? `<span class="prestige">Can prestige</span>` : ""}</div>`;
+    const body = cols.map((col, i) => `<div class="stage-col">
+        <h4>${i === 0 ? "Base" : i === 1 ? "Evolves into" : `Step ${i}`}</h4>
+        ${col.map((n) => stageCard(n, i === 0)).join("")}
+      </div>`).join("");
+    return `<div class="species">${head}<div class="stage-cols">${body}</div></div>`;
+  }
+
+  function nodeByKey(key) {
+    let found = null;
+    const walk = (n) => { if (!found && n.key === key) found = n; n.children.forEach(walk); };
+    state.options.families.forEach((f) => f.species.forEach((sp) => walk(sp.tree)));
+    return found;
   }
 
   function renderStart() {
     showPlay(false);
     $("report").hidden = true;
-    $("lines").innerHTML = `<div class="families">${state.options.families.map((f) =>
-      `<section class="family" aria-label="${esc(f.label)}">
-        <h3>${esc(f.label)} <span class="count">${f.species.length} species</span></h3>
-        <div class="species-grid">${f.species.map((s) =>
-          `<div class="species">${s.prestige ? `<span class="prestige">Can prestige</span>` : ""}${chartHtml(s.tree, true)}</div>`).join("")}</div>
-      </section>`).join("")}</div>`;
+    if (!state.opened) state.opened = new Set();
+    $("lines").innerHTML = state.options.families.map((f) => {
+      const key = `family:${f.family}`;
+      return `<details class="family-fold" data-key="${esc(key)}"${state.opened.has(key) ? " open" : ""}>
+        <summary><b>${esc(f.label)}</b> <span class="count">${f.species.length} species</span></summary>
+        <div class="family-body">${f.species.map(speciesCard).join("")}</div>
+      </details>`;
+    }).join("");
+    $("begin-species").disabled = !state.picked;
+    if (state.inspect) showSpeciesInfo(nodeByKey(state.inspect));
+  }
+
+  function showSpeciesInfo(n) {
+    if (!n) { $("species-info").innerHTML = `<p class="muted">Click a stage to read about it.</p>`; return; }
+    const i = n.info;
+    const needs = i.needs.length
+      ? `<ul class="needs">${i.needs.map((x) => `<li>${esc(x.text)}</li>`).join("")}</ul>` : `<p class="muted">Nothing to meet.</p>`;
+    const growth = Object.entries(i.growth).length
+      ? Object.entries(i.growth).map(([k, v]) => `<span class="grow">${esc(k)} +${esc(v)}</span>`).join("") : `<span class="muted">No growth</span>`;
+    const skills = i.skills.length
+      ? i.skills.map((sk) => `<li class="skill-row"><div><b>${esc(sk.label)}</b> ${sk.kind ? `<span class="pill">${esc(title(sk.kind))}</span>` : ""}
+          <p class="muted">${esc(sk.description)}</p>${sk.effects.length ? `<ul>${sk.effects.map((e) => `<li>${esc(e)}</li>`).join("")}</ul>` : ""}</div></li>`).join("")
+      : `<li class="muted">Teaches no skills.</li>`;
+    $("species-info").innerHTML = `
+      <div class="info-head"><h2>${esc(i.label)}</h2>${i.rating ? `<span class="rating big-rating">${esc(i.rating)}</span>` : ""}</div>
+      <p class="muted">${esc(i.line_label)} · ${esc(title(i.family || ""))} family</p>
+      ${i.top ? `<p class="muted">The top of its line${i.can_prestige ? ", which can prestige" : ""}.</p>` : ""}
+      <h3>Needs</h3>${needs}
+      <h3>Grows each evolution</h3><p>${growth}</p>
+      <h3>Skills it teaches</h3><ul class="skill-list">${skills}</ul>`;
+  }
+
+  // The view of the chosen species: a click on a stage reads it, and a click on a base form picks the species.
+  function chooseStage(key, line, isBase) {
+    state.inspect = key;
+    if (isBase) state.picked = line;
+    renderStart();
   }
 
   function openDetail(opener, heading, facts, description, effects) {
@@ -377,12 +480,21 @@
     }
   }
 
-  $("lines").addEventListener("click", async (e) => {
-    const btn = e.target.closest("button[data-line]");
-    if (!btn) return;
+  $("lines").addEventListener("click", (e) => {
+    const card = e.target.closest("button[data-node]");
+    if (!card) return;
+    chooseStage(card.dataset.node, card.dataset.line, card.dataset.base === "true");
+  });
+  $("lines").addEventListener("toggle", (e) => {
+    const key = e.target.dataset && e.target.dataset.key;
+    if (!key) return;
+    if (!state.opened) state.opened = new Set();
+    if (e.target.open) state.opened.add(key); else state.opened.delete(key);
+  }, true);
+  $("begin-species").addEventListener("click", async () => {
     setError("");
     try {
-      render(await call("/monster/new", { line: btn.dataset.line }));
+      render(await call("/monster/new", { line: state.picked }));
     } catch (err) { setError(err.message); }
   });
 

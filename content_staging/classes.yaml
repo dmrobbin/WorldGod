@@ -6,6 +6,7 @@
 # --- basic classes ------------------------------------------------------------
 
 villager:
+  tier: basic
   caste: laborer
   archetype: villager
   grades: {STR: D, DEX: D, CON: E, INT: F, WIS: E, CHA: F}
@@ -27,6 +28,7 @@ brood_guardian:
   jobs: [raid, chaos]
 
 conjurer:
+  tier: basic
   spell_lines: [conjurer]   # the spell lists it may learn from (spells.yaml `line`)
   description: "Shapes fire, frost and arcane force into reliable bolts."
   caste: combat
@@ -452,6 +454,7 @@ tailor:
     skills: [market_sense]
 
 estate_master:
+  description: "Runs a great estate: its harvests and stores feed more people and bring in more yield."
   tier: epic
   caste: laborer
   family: labor
@@ -468,6 +471,7 @@ estate_master:
     classes: [farmer]
 
 physician:
+  description: "The court physician: healing lore, calm remedies and a patient hand keep the sick alive and the herbs in stock."
   tier: epic
   caste: laborer
   family: labor
@@ -484,6 +488,7 @@ physician:
     classes: [healer]
 
 huntmaster:
+  description: "Leads the hunt: wild instinct, beast lore and quarry sense bring in game, and the larder is never empty."
   tier: epic
   caste: laborer
   family: labor
@@ -500,6 +505,7 @@ huntmaster:
     classes: [hunter]
 
 tavern_lord:
+  description: "Owns the realm's finest inns: renown, plenty and good hospitality draw travellers and recruits."
   tier: epic
   caste: laborer
   family: labor
@@ -516,6 +522,7 @@ tavern_lord:
     classes: [innkeeper]
 
 forgemaster:
+  description: "Master of the great forge: its craft lifts the quality of everything made, and its fire and ore work better than anyone's."
   tier: epic
   caste: laborer
   family: labor
@@ -532,6 +539,7 @@ forgemaster:
     classes: [blacksmith]
 
 master_tailor:
+  description: "The court's finest tailor: masterwork cloth, perfect seams and bespoke trade make the best garments in the realm."
   tier: epic
   caste: laborer
   family: labor
@@ -770,6 +778,7 @@ spellbinder:
     skills:
     - charm_script
 archmage:
+  side: order
   spell_lines: [conjurer, spellblade, archmage]   # the spell lists it may learn from (spells.yaml `line`)
   description: "A storm of lightning and fire over the field."
   tier: epic
@@ -1030,6 +1039,8 @@ magistrate:
     classes:
     - steward
 court_composer:
+  description: "The court's own composer: its music persuades, its anthems raise recruits, and its finales move a whole crowd."
+  side: order
   tier: epic
   caste: noble
   family: social
@@ -1058,6 +1069,7 @@ court_composer:
     classes:
     - troubadour
 lord_spymaster:
+  description: "Master of the realm's secrets: networks, cold reads and silent hands recruit, and unmake those who stand in the way."
   side: chaos
   tier: epic
   caste: noble
@@ -1087,6 +1099,7 @@ lord_spymaster:
     classes:
     - spymaster
 chancellor:
+  description: "Runs the realm's law and treasury: the council's rulings and treaties carry further, and the court's grants weigh more."
   side: order
   tier: epic
   caste: noble
@@ -1222,6 +1235,7 @@ princess:
   mana_multiplier: 1.0
   training_cost: 40
 king:
+  description: "The sovereign. Taxes, the muster and the crown's law and treasury all answer to the king's word."
   side: order
   special: true  # granted by a king or queen (proclaim heir, or succession), never trained
   tier: epic
@@ -1244,6 +1258,7 @@ king:
   mana_multiplier: 1.0
   training_cost: 100
 queen:
+  description: "The sovereign's queen: grace, a mother's guard and a royal household strengthen the realm."
   side: order
   special: true  # granted by a king or queen (proclaim heir, or succession), never trained
   tier: epic
@@ -1472,6 +1487,7 @@ evangelist:
     classes:
     - missionary
 saint:
+  description: "A saint of the faith: miracles of the hands, blessed ground and holy patience make faithful places safer."
   side: order
   tier: epic
   caste: noble
@@ -1500,6 +1516,7 @@ saint:
     classes:
     - high_priest
 grand_inquisitor:
+  description: "Leads the inquisition: zeal, purges and judgement against heresy and crime, by word and by the sword."
   side: order
   tier: epic
   caste: noble

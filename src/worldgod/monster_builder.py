@@ -90,6 +90,34 @@ class MonsterBuilder:
         return {"lines": lines, "families": grouped, "max_level": MAX_LEVEL, "max_allies": MAX_ALLIES}
 
     @staticmethod
+    def _stage_info(content, line_id: str, index: int) -> dict:
+        """Everything the species screen shows about one stage: its rating, what it needs, what it grows, what it teaches
+        (with what each skill does), and whether it is the top of its line."""
+        from .codex import _effect_text
+        line = content.monsters[line_id]
+        stage = line["stages"][index]
+        req = stage.get("requires", {})
+        needs = []
+        if "level" in req:
+            needs.append({"text": f"Level {req['level']}"})
+        for stat, minimum in req.get("stats", {}).items():
+            needs.append({"text": f"{stat} above {minimum}"})
+        for sid in req.get("skills", []):
+            needs.append({"text": f"The skill {content.skills[sid]['label'] if sid in content.skills else sid}"})
+        skills = []
+        for sk in stage.get("skills", []):
+            spec = content.skills.get(sk["id"], {})
+            skills.append({"id": sk["id"], "label": spec.get("label", sk["id"]),
+                           "kind": spec.get("kind"), "description": spec.get("description", ""),
+                           "effects": _effect_text(spec["effect"]) if spec.get("effect") else []})
+        return {"label": _label(stage.get("label", stage["id"])), "line": line_id,
+                "line_label": _label(line.get("label", line_id)), "family": line.get("family"),
+                "rating": stage.get("rating"), "needs": needs,
+                "growth": {k: round(v, 2) for k, v in stage.get("growth", {}).items()},
+                "skills": skills, "top": index == len(line["stages"]) - 1,
+                "can_prestige": bool(line.get("rebirth")) and index == len(line["stages"]) - 1}
+
+    @staticmethod
     def _tree(content, line_id: str, index: int, path: frozenset, depth: int) -> dict:
         """One stage of the evolution chart and, beneath it, the stages it can evolve into (in turn)."""
         line = content.monsters[line_id]
@@ -105,6 +133,7 @@ class MonsterBuilder:
             needs.append(f"Skill: {content.skills[sid]['label'] if sid in content.skills else sid}")
         node = {"line": line_id, "stage": stage["id"], "label": _label(stage.get("label", stage["id"])),
                 "rating": stage.get("rating"), "needs": needs, "top": index == len(line["stages"]) - 1,
+                "key": f"{line_id}/{stage['id']}", "info": MonsterBuilder._stage_info(content, line_id, index),
                 "children": []}
         if key in path or depth >= 12:
             return node

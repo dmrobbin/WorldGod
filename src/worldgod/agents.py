@@ -17,34 +17,34 @@ def _candidate_targets(action: dict, npc, world: World) -> list[str | None]:
     if kind == "npc_in_region":
         # NPCs only steal from unprotected people; protected ones are safe from NPC crime.
         return [
-            other.id for other in sorted(world.npcs.values(), key=lambda n: n.id)
-            if other.region == npc.region and other.id != npc.id
+            other.id for other in world.people_in(npc.region)
+            if other.id != npc.id
             and not other.protected and other.wealth > 0
         ]
     if kind == "adjacent_region":
         return sorted(world.regions[npc.region].neighbors)
     if kind == "trainer_in_region":  # anyone else here may teach; the rules decide who can afford and qualify
-        return [o.id for o in sorted(world.npcs.values(), key=lambda n: n.id)
-                if o.region == npc.region and o.id != npc.id and o.cls != npc.cls]
+        return [o.id for o in world.people_in(npc.region)
+                if o.id != npc.id and o.cls != npc.cls]
     if kind == "smith_in_region":  # a person here who can enhance gear, other than the person asking
         from .gear import can_enhance
-        return [o.id for o in sorted(world.npcs.values(), key=lambda n: n.id)
-                if o.region == npc.region and o.id != npc.id and can_enhance(world.content, o)]
+        return [o.id for o in world.people_in(npc.region)
+                if o.id != npc.id and can_enhance(world.content, o)]
     if kind == "enchanter_in_region":  # a person here who can imbue brood enchantments, other than the person asking
         from .gear import can_enchant
-        return [o.id for o in sorted(world.npcs.values(), key=lambda n: n.id)
-                if o.region == npc.region and o.id != npc.id and can_enchant(world.content, o)]
+        return [o.id for o in world.people_in(npc.region)
+                if o.id != npc.id and can_enchant(world.content, o)]
     if kind == "gear_in_custody":  # gear this smith is holding for enhancement
         return sorted(g.id for g in world.gear.values() if g.custody == npc.id)
     if kind == "noble_in_region":  # a noble of the realm who can be proclaimed heir
         from .progression import proclaimable
-        return [o.id for o in sorted(world.npcs.values(), key=lambda n: n.id)
-                if o.region == npc.region and o.faction == npc.faction and o.id != npc.id and proclaimable(world, o)]
+        return [o.id for o in world.people_in(npc.region)
+                if o.faction == npc.faction and o.id != npc.id and proclaimable(world, o)]
     if kind == "commoner_in_region":
         if world.regions[npc.region].owner != npc.faction:
             return []
-        return [o.id for o in sorted(world.npcs.values(), key=lambda n: n.id)
-                if o.region == npc.region and o.faction is None and o.cls == "villager" and o.id != npc.id]
+        return [o.id for o in world.people_in(npc.region)
+                if o.faction is None and o.cls == "villager" and o.id != npc.id]
     if kind == "rival_temple":
         from .goddess import blessing_goddess
         gid = blessing_goddess(world, npc)

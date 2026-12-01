@@ -178,6 +178,26 @@ def _event(world: World, n: int, kind: str, text: str,
 
 
 def _npc_intents(world: World, content, rng) -> list[Intent]:
+    # Every faction's wage bill, worked out once. Nothing changes while NPCs choose, so one pass is enough.
+    wages = content.config["economy"]["wages"]
+    world.wage_bills = {f: 0.0 for f in world.factions}
+    for n in world.npcs.values():
+        if n.faction in world.wage_bills:
+            world.wage_bills[n.faction] += wages.get(n.cls, 0.0)
+    # Who is in each region, sorted by id, so choices look up a region's people instead of scanning everyone.
+    world.region_npcs = {r: [] for r in world.regions}
+    for n in sorted(world.npcs.values(), key=lambda n: n.id):
+        world.region_npcs.setdefault(n.region, []).append(n)
+    world.decision_memo = {}  # passive totals and worn gear, looked up once each for this phase
+    try:
+        return _choose_all(world, content, rng)
+    finally:
+        world.wage_bills = None
+        world.region_npcs = None
+        world.decision_memo = None
+
+
+def _choose_all(world: World, content, rng) -> list[Intent]:
     intents = []
     for npc in sorted(world.npcs.values(), key=lambda n: n.id):
         if npc.id in world.refusing:  # unpaid employees do not work this cycle

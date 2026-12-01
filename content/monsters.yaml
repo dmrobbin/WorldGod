@@ -213,6 +213,13 @@ lines:
         mp: 3
         gear: any
         description: A thread of silk that weakens the foe for two turns. 3 mana per use.
+      - id: spinner_thread
+        label: Spinner Thread
+        kind: passive
+        effect:
+          dodge: 0.02
+        gear: any
+        description: Hangs on a thread to slip a blow. +2% dodge.
     - id: silk_spinner
       label: Silk Spinner
       rating: D
@@ -244,6 +251,13 @@ lines:
         mp: 3
         gear: any
         description: A binding web that weakens the foe for two turns. 3 mana per use.
+      - id: spinner_silk
+        label: Spinner Silk
+        kind: passive
+        effect:
+          defence: 0.03
+        gear: any
+        description: Layers of silk. +3% defence.
     - id: venom_weaver
       label: Venom Weaver
       rating: C
@@ -307,6 +321,14 @@ lines:
         mp: 5
         gear: any
         description: A cage of curse that weakens the foe and leaves it open to blows. 5 mana per use.
+      - id: spinner_web_snare
+        label: Spinner Web Snare
+        kind: active
+        ability: hex
+        action: spinner_web_snare
+        mp: 3
+        gear: any
+        description: A web of hexes that weakens the foe. 3 mana per use.
   stalker_brood:
     label: Stalker brood
     family: brood
@@ -363,6 +385,13 @@ lines:
         mp: 3
         gear: any
         description: A pounce from cover that bleeds the foe. 3 mana per use.
+      - id: stalker_shade
+        label: Stalker Shade
+        kind: passive
+        effect:
+          dodge: 0.03
+        gear: any
+        description: Keeps to the shadows. +3% dodge.
     - id: ambusher
       label: Ambusher
       rating: C
@@ -394,6 +423,13 @@ lines:
         mp: 4
         gear: any
         description: A killing strike from cover that marks the foe for the next blow. 4 mana per use.
+      - id: stalker_hush
+        label: Stalker Hush
+        kind: passive
+        effect:
+          crit_chance: 0.03
+        gear: any
+        description: Strikes unseen. +3% critical chance.
     - id: reaper
       label: Reaper
       rating: B
@@ -426,6 +462,14 @@ lines:
         mp: 6
         gear: any
         description: A mark that makes the foe the next target of every blow. 6 mana per use.
+      - id: stalker_prey
+        label: Stalker Prey
+        kind: active
+        ability: mark_for_death
+        action: stalker_prey
+        mp: 4
+        gear: any
+        description: Marks the foe for a deadly strike. 4 mana per use.
   burrower_brood:
     label: Burrower brood
     family: brood
@@ -452,6 +496,13 @@ lines:
         mp: 2
         gear: any
         description: A blow with the digging jaws. 2 mana per use.
+      - id: burrower_dig
+        label: Burrower Dig
+        kind: passive
+        effect:
+          defence: 0.02
+        gear: any
+        description: Hardened by digging. +2% defence.
     - id: mound_back
       label: Mound Back
       rating: D
@@ -483,6 +534,13 @@ lines:
         mp: 2
         gear: any
         description: 'A shove that knocks the foe off balance: it loses its next turn. 2 mana per use.'
+      - id: burrower_mound
+        label: Burrower Mound
+        kind: passive
+        effect:
+          attack: 0.03
+        gear: any
+        description: Bursts up under a foe. +3% attack.
     - id: tunneler
       label: Tunneler
       rating: C
@@ -546,6 +604,14 @@ lines:
         mp: 4
         gear: any
         description: A crushing bite that stuns the foe for two turns. 4 mana per use.
+      - id: burrower_surge
+        label: Burrower Surge
+        kind: active
+        ability: pick_strike
+        action: burrower_surge
+        mp: 3
+        gear: any
+        description: A heavy strike from below. 3 mana per use.
   undead_spirit:
     label: Undead spirit
     family: undead
@@ -568,6 +634,71 @@ lines:
         mp: 3
         gear: any
         description: A cold touch that weakens the living for two turns. 3 mana per use.
+      - id: undead_shroud
+        label: Undead Shroud
+        kind: passive
+        effect:
+          dodge: 0.05
+        gear: any
+        description: A shroud that slips past blows.
+      - id: undead_chill
+        label: Undead Chill
+        kind: passive
+        effect:
+          defence: 0.02
+        gear: any
+        description: A cold that numbs the edges of a blow. +2% defence.
+      - id: undead_fading
+        label: Undead Fading
+        kind: passive
+        effect:
+          dodge: 0.04
+        gear: any
+        description: Fades out of the way of a swing.
+      - id: undead_restless
+        label: Undead Restless
+        kind: passive
+        effect:
+          attack: 0.03
+        gear: any
+        description: Restless energy in every blow. +3% attack.
+      - id: undead_wail
+        label: Undead Wail
+        kind: active
+        ability: dissonance
+        action: undead_wail
+        mp: 3
+        gear: any
+        description: A wail that jars the hearing of the foes in the fight.
+      - id: undead_grave_cold
+        label: Undead Grave Cold
+        kind: active
+        ability: garrote
+        action: undead_grave_cold
+        mp: 2
+        gear: any
+        description: A cold grip that strangles the foe.
+      - id: undead_haunting
+        label: Undead Haunting
+        kind: passive
+        effect:
+          crit_chance: 0.03
+        gear: any
+        description: Strikes from unseen angles. +3% critical chance.
+      - id: undead_spectral_hold
+        label: Undead Spectral Hold
+        kind: passive
+        effect:
+          defence: 0.03
+        gear: any
+        description: A spectral hold on the body. +3% defence.
+      - id: undead_unfinished
+        label: Undead Unfinished
+        kind: passive
+        effect:
+          attack: 0.02
+        gear: any
+        description: Refuses to be laid to rest. +2% attack.
   zombie:
     label: Zombie
     family: undead
@@ -586,6 +717,28 @@ lines:
           defence: 0.03
         gear: any
         description: A body that keeps coming. +3% defence.
+      - id: zombie_drag
+        label: Zombie Drag
+        kind: active
+        ability: shove
+        action: zombie_drag
+        mp: 2
+        gear: any
+        description: A slow drag that knocks the foe back. 2 mana per use.
+      - id: zombie_rot
+        label: Zombie Rot
+        kind: passive
+        effect:
+          attack: 0.02
+        gear: any
+        description: Rotting flesh strikes harder. +2% attack.
+      - id: zombie_sway
+        label: Zombie Sway
+        kind: passive
+        effect:
+          dodge: 0.02
+        gear: any
+        description: Sways out of a blow. +2% dodge.
     - id: zombie_hunk
       label: Zombie hunk
       rating: D
@@ -616,6 +769,35 @@ lines:
         mp: 2
         gear: any
         description: 'A heavy shove that knocks the foe off balance: it loses its next turn. 2 mana per use.'
+      - id: zombie_hunk_stomp
+        label: Zombie Hunk Stomp
+        kind: active
+        ability: power_strike
+        action: zombie_hunk_stomp
+        mp: 3
+        gear: any
+        description: A heavy stomp. 3 mana per use.
+      - id: zombie_hunk_stretch
+        label: Zombie Hunk Stretch
+        kind: passive
+        effect:
+          defence: 0.03
+        gear: any
+        description: Thick, tough flesh. +3% defence.
+      - id: zombie_hunk_lurch
+        label: Zombie Hunk Lurch
+        kind: passive
+        effect:
+          attack: 0.03
+        gear: any
+        description: Lurches into each blow. +3% attack.
+      - id: zombie_hunk_stiff
+        label: Zombie Hunk Stiff
+        kind: passive
+        effect:
+          defence: 0.02
+        gear: any
+        description: Stiffens on impact. +2% defence.
   skeleton:
     label: Skeleton
     family: undead
@@ -634,6 +816,20 @@ lines:
           defence: 0.04
         gear: any
         description: Bone that turns the blow. +4% defence.
+      - id: skel_rattle
+        label: Skel Rattle
+        kind: passive
+        effect:
+          dodge: 0.02
+        gear: any
+        description: Rattles out of a blow. +2% dodge.
+      - id: skel_bone
+        label: Skel Bone
+        kind: passive
+        effect:
+          defence: 0.02
+        gear: any
+        description: Bone that deflects. +2% defence.
     - id: skeleton_knight
       label: Skeleton knight
       rating: D
@@ -696,6 +892,28 @@ lines:
         mp: 4
         gear: any
         description: A crushing blow that stuns the foe for two turns. 4 mana per use.
+      - id: skel_strike
+        label: Skel Strike
+        kind: passive
+        effect:
+          attack: 0.03
+        gear: any
+        description: A lord's strength in each blow. +3% attack.
+      - id: skel_grip
+        label: Skel Grip
+        kind: passive
+        effect:
+          crit_chance: 0.02
+        gear: any
+        description: A bony grip. +2% critical chance.
+      - id: skel_bash
+        label: Skel Bash
+        kind: active
+        ability: shove
+        action: skel_bash
+        mp: 2
+        gear: any
+        description: A bony shove. 2 mana per use.
   worm:
     label: Giant worm
     family: bug
@@ -715,6 +933,28 @@ lines:
         mp: 2
         gear: any
         description: A bite that tears and bleeds. 2 mana per use.
+      - id: worm_coil
+        label: Worm Coil
+        kind: passive
+        effect:
+          defence: 0.02
+        gear: any
+        description: Coils tight around a blow. +2% defence.
+      - id: worm_tunnel
+        label: Worm Tunnel
+        kind: passive
+        effect:
+          dodge: 0.02
+        gear: any
+        description: Slips underground. +2% dodge.
+      - id: worm_bite
+        label: Worm Bite
+        kind: active
+        ability: quick_knife
+        action: worm_bite
+        mp: 2
+        gear: any
+        description: A quick, bleeding bite. 2 mana per use.
     - id: bully_worm
       label: Bully worm
       rating: D
@@ -745,6 +985,35 @@ lines:
         mp: 2
         gear: any
         description: 'A shove that knocks the foe off balance: it loses its next turn. 2 mana per use.'
+      - id: worm_bulk
+        label: Worm Bulk
+        kind: passive
+        effect:
+          defence: 0.04
+        gear: any
+        description: A thick, heavy body. +4% defence.
+      - id: worm_crush
+        label: Worm Crush
+        kind: active
+        ability: crushing_shove
+        action: worm_crush
+        mp: 4
+        gear: any
+        description: Crushes the foe underground. 4 mana per use.
+      - id: worm_thresh
+        label: Worm Thresh
+        kind: passive
+        effect:
+          attack: 0.03
+        gear: any
+        description: Thrashes into each blow. +3% attack.
+      - id: worm_thick
+        label: Worm Thick
+        kind: passive
+        effect:
+          crit_chance: 0.02
+        gear: any
+        description: Hard to pierce. +2% critical chance.
   grasshopper:
     label: Giant grasshopper
     family: bug
@@ -763,6 +1032,28 @@ lines:
           strength: 0.03
         gear: any
         description: A leap that carries the blow. +3% strength.
+      - id: hop_leap
+        label: Hop Leap
+        kind: passive
+        effect:
+          dodge: 0.03
+        gear: any
+        description: Springs out of the way. +3% dodge.
+      - id: hop_kick
+        label: Hop Kick
+        kind: active
+        ability: pounce
+        action: hop_kick
+        mp: 2
+        gear: any
+        description: A leaping kick. 2 mana per use.
+      - id: hop_wing
+        label: Hop Wing
+        kind: passive
+        effect:
+          attack: 0.02
+        gear: any
+        description: Sharp wings for each blow. +2% attack.
     - id: devil_hopper
       label: Devil hopper
       rating: C
@@ -793,6 +1084,35 @@ lines:
           attack: 0.04
         gear: any
         description: A hopper's stance. +4% attack.
+      - id: hop_devil
+        label: Hop Devil
+        kind: passive
+        effect:
+          crit_chance: 0.03
+        gear: any
+        description: Strikes from unexpected angles. +3% critical chance.
+      - id: hop_spring
+        label: Hop Spring
+        kind: passive
+        effect:
+          dodge: 0.03
+        gear: any
+        description: Springs away from danger. +3% dodge.
+      - id: hop_slam
+        label: Hop Slam
+        kind: active
+        ability: savage_leap
+        action: hop_slam
+        mp: 4
+        gear: any
+        description: A heavy leap that stuns. 4 mana per use.
+      - id: hop_hard
+        label: Hop Hard
+        kind: passive
+        effect:
+          defence: 0.03
+        gear: any
+        description: Hardened shell. +3% defence.
   ant_larva:
     label: Ant larva
     family: bug
@@ -815,6 +1135,70 @@ lines:
         mp: 2
         gear: any
         description: A small bite that bleeds. 2 mana per use.
+      - id: larva_nip
+        label: Larva Nip
+        kind: active
+        ability: quick_knife
+        action: larva_nip
+        mp: 2
+        gear: any
+        description: A quick nip that bleeds. 2 mana per use.
+      - id: larva_wriggle
+        label: Larva Wriggle
+        kind: passive
+        effect:
+          dodge: 0.03
+        gear: any
+        description: Wriggles out of the way. +3% dodge.
+      - id: larva_shell
+        label: Larva Shell
+        kind: passive
+        effect:
+          defence: 0.03
+        gear: any
+        description: A soft shell that hardens. +3% defence.
+      - id: larva_hunger
+        label: Larva Hunger
+        kind: passive
+        effect:
+          attack: 0.02
+        gear: any
+        description: Hungry for every blow. +2% attack.
+      - id: larva_coil
+        label: Larva Coil
+        kind: passive
+        effect:
+          defence: 0.02
+        gear: any
+        description: Curls into a tight ball. +2% defence.
+      - id: larva_quick
+        label: Larva Quick
+        kind: passive
+        effect:
+          dodge: 0.02
+        gear: any
+        description: Moves fast for its size. +2% dodge.
+      - id: larva_grip
+        label: Larva Grip
+        kind: passive
+        effect:
+          attack: 0.02
+        gear: any
+        description: A grip that holds on. +2% attack.
+      - id: larva_sense
+        label: Larva Sense
+        kind: passive
+        effect:
+          crit_chance: 0.02
+        gear: any
+        description: Senses the soft spots. +2% critical chance.
+      - id: larva_tough
+        label: Larva Tough
+        kind: passive
+        effect:
+          defence: 0.02
+        gear: any
+        description: Toughens with each meal. +2% defence.
   ant_worker:
     label: Worker ant
     rebirth: true
@@ -834,6 +1218,28 @@ lines:
           strength: 0.03
         gear: any
         description: A worker that carries its load. +3% strength.
+      - id: worker_carry
+        label: Worker Carry
+        kind: passive
+        effect:
+          attack: 0.02
+        gear: any
+        description: Strong from carrying. +2% attack.
+      - id: worker_dig
+        label: Worker Dig
+        kind: passive
+        effect:
+          defence: 0.02
+        gear: any
+        description: Tough from digging. +2% defence.
+      - id: worker_bite
+        label: Worker Bite
+        kind: active
+        ability: quick_knife
+        action: worker_bite
+        mp: 2
+        gear: any
+        description: A quick, bleeding bite. 2 mana per use.
     - id: juvenile_queen
       label: Juvenile queen
       rating: C
@@ -897,6 +1303,20 @@ lines:
         mp: 2
         gear: any
         description: The swarm sweeps every foe in the fight. 2 mana per use.
+      - id: worker_tend
+        label: Worker Tend
+        kind: passive
+        effect:
+          defence: 0.03
+        gear: any
+        description: Guards the nest. +3% defence.
+      - id: worker_drive
+        label: Worker Drive
+        kind: passive
+        effect:
+          attack: 0.03
+        gear: any
+        description: Drives the colony on. +3% attack.
   ant_soldier:
     label: Soldier ant
     family: bug
@@ -917,6 +1337,28 @@ lines:
           defence: 0.04
         gear: any
         description: Mandibles that catch the blow. +4% defence.
+      - id: soldier_guard
+        label: Soldier Guard
+        kind: passive
+        effect:
+          defence: 0.03
+        gear: any
+        description: A guarding stance. +3% defence.
+      - id: soldier_jaw
+        label: Soldier Jaw
+        kind: active
+        ability: power_strike
+        action: soldier_jaw
+        mp: 3
+        gear: any
+        description: A heavy bite. 3 mana per use.
+      - id: soldier_march
+        label: Soldier March
+        kind: passive
+        effect:
+          attack: 0.02
+        gear: any
+        description: Marches into each blow. +2% attack.
     - id: ant_general
       label: Ant general
       rating: B
@@ -947,6 +1389,35 @@ lines:
         mp: 2
         gear: any
         description: A sweep that strikes every foe in the fight. 2 mana per use.
+      - id: soldier_general
+        label: Soldier General
+        kind: active
+        ability: crushing_shove
+        action: soldier_general
+        mp: 4
+        gear: any
+        description: A shove that stuns the foe. 4 mana per use.
+      - id: soldier_iron
+        label: Soldier Iron
+        kind: passive
+        effect:
+          defence: 0.04
+        gear: any
+        description: Hard, iron-like armour. +4% defence.
+      - id: soldier_command
+        label: Soldier Command
+        kind: passive
+        effect:
+          attack: 0.03
+        gear: any
+        description: Strikes with a commander's force. +3% attack.
+      - id: soldier_rally
+        label: Soldier Rally
+        kind: passive
+        effect:
+          dodge: 0.02
+        gear: any
+        description: Keeps out of reach in the press. +2% dodge.
   ant_scout:
     label: Scout ant
     family: bug
@@ -977,6 +1448,71 @@ lines:
           defence: 0.03
         gear: any
         description: Keen eyes see the blow first. +3% defence.
+      - id: scout_sprint
+        label: Scout Sprint
+        kind: passive
+        effect:
+          dodge: 0.04
+        gear: any
+        description: Quick over open ground. +4% dodge.
+      - id: scout_sight
+        label: Scout Sight
+        kind: passive
+        effect:
+          crit_chance: 0.03
+        gear: any
+        description: Spots the weak point. +3% critical chance.
+      - id: scout_nip
+        label: Scout Nip
+        kind: active
+        ability: quick_knife
+        action: scout_nip
+        mp: 2
+        gear: any
+        description: A quick, bleeding bite. 2 mana per use.
+      - id: scout_lurk
+        label: Scout Lurk
+        kind: passive
+        effect:
+          dodge: 0.03
+        gear: any
+        description: Keeps out of sight. +3% dodge.
+      - id: scout_lunge
+        label: Scout Lunge
+        kind: active
+        ability: pounce
+        action: scout_lunge
+        mp: 2
+        gear: any
+        description: A short, quick leap. 2 mana per use.
+      - id: scout_feeler
+        label: Scout Feeler
+        kind: passive
+        effect:
+          attack: 0.03
+        gear: any
+        description: Feels out the foe first. +3% attack.
+      - id: scout_shell
+        label: Scout Shell
+        kind: passive
+        effect:
+          defence: 0.02
+        gear: any
+        description: A light shell. +2% defence.
+      - id: scout_run
+        label: Scout Run
+        kind: passive
+        effect:
+          dodge: 0.02
+        gear: any
+        description: Runs off a blow. +2% dodge.
+      - id: scout_jaw
+        label: Scout Jaw
+        kind: passive
+        effect:
+          attack: 0.02
+        gear: any
+        description: Strong jaws. +2% attack.
   evil_chicken:
     label: Evil chicken
     family: bird
@@ -996,6 +1532,13 @@ lines:
         mp: 2
         gear: any
         description: A peck that bleeds. 2 mana per use.
+      - id: chicken_peck
+        label: Chicken Peck
+        kind: passive
+        effect:
+          dodge: 0.02
+        gear: any
+        description: Pecks off a blow. +2% dodge.
     - id: cockatrice
       label: Cockatrice
       rating: D
@@ -1089,6 +1632,21 @@ lines:
           strength: 0.06
         gear: any
         description: Three heads, three fights. +6% strength.
+      - id: chicken_flock
+        label: Chicken Flock
+        kind: passive
+        effect:
+          attack: 0.03
+        gear: any
+        description: Strength of the flock. +3% attack.
+      - id: chicken_talon
+        label: Chicken Talon
+        kind: active
+        ability: quick_knife
+        action: chicken_talon
+        mp: 2
+        gear: any
+        description: A raking talon cut. 2 mana per use.
   blue_slime:
     label: Blue slime
     family: slime
@@ -1111,6 +1669,71 @@ lines:
           ward: 0.03
         gear: any
         description: A wet skin that turns magic. +3% ward.
+      - id: blue_ooze
+        label: Blue Ooze
+        kind: active
+        ability: quick_knife
+        action: blue_ooze
+        mp: 2
+        gear: any
+        description: A quick, sticky cut. 2 mana per use.
+      - id: blue_soothe
+        label: Blue Soothe
+        kind: active
+        ability: mend
+        action: blue_soothe
+        mp: 3
+        gear: any
+        description: A cool ooze that heals an ally. 3 mana per use.
+      - id: blue_slick
+        label: Blue Slick
+        kind: passive
+        effect:
+          dodge: 0.03
+        gear: any
+        description: Slides out of the way of blows. +3% dodge.
+      - id: blue_thick
+        label: Blue Thick
+        kind: passive
+        effect:
+          defence: 0.03
+        gear: any
+        description: A thicker, wetter skin. +3% defence.
+      - id: blue_engulf
+        label: Blue Engulf
+        kind: passive
+        effect:
+          attack: 0.02
+        gear: any
+        description: Gathers a little more weight into each blow. +2% attack.
+      - id: blue_cling
+        label: Blue Cling
+        kind: passive
+        effect:
+          defence: 0.02
+        gear: any
+        description: Clings to what hits it. +2% defence.
+      - id: blue_wobble
+        label: Blue Wobble
+        kind: passive
+        effect:
+          dodge: 0.02
+        gear: any
+        description: Hard to pin down. +2% dodge.
+      - id: blue_bloat
+        label: Blue Bloat
+        kind: passive
+        effect:
+          attack: 0.03
+        gear: any
+        description: Swells with each hit taken. +3% attack.
+      - id: blue_drip
+        label: Blue Drip
+        kind: passive
+        effect:
+          crit_chance: 0.02
+        gear: any
+        description: Drips into the cracks of armour. +2% critical chance.
   red_slime:
     label: Red slime
     family: slime
@@ -1130,6 +1753,27 @@ lines:
         mp: 3
         gear: any
         description: A burning spit. 3 mana per use.
+      - id: red_ember
+        label: Red Ember
+        kind: passive
+        effect:
+          attack: 0.03
+        gear: any
+        description: Burning in every blow. +3% attack.
+      - id: red_glow
+        label: Red Glow
+        kind: passive
+        effect:
+          defence: 0.02
+        gear: any
+        description: A hot skin that turns blows. +2% defence.
+      - id: red_flicker
+        label: Red Flicker
+        kind: passive
+        effect:
+          dodge: 0.02
+        gear: any
+        description: Flickers out of reach. +2% dodge.
     - id: gold_slime
       label: Gold slime
       rating: B
@@ -1160,6 +1804,35 @@ lines:
         mp: 8
         gear: any
         description: A burning blast that sets the foe alight for two turns. 8 mana per use.
+      - id: red_blaze
+        label: Red Blaze
+        kind: active
+        ability: fire_bolt
+        action: red_blaze
+        mp: 4
+        gear: any
+        description: A bolt of fire. 4 mana per use.
+      - id: red_scald
+        label: Red Scald
+        kind: passive
+        effect:
+          attack: 0.03
+        gear: any
+        description: Scalds whatever it touches. +3% attack.
+      - id: red_molten
+        label: Red Molten
+        kind: passive
+        effect:
+          defence: 0.03
+        gear: any
+        description: Molten skin. +3% defence.
+      - id: red_cinder
+        label: Red Cinder
+        kind: passive
+        effect:
+          crit_chance: 0.02
+        gear: any
+        description: Finds the hot spot. +2% critical chance.
   green_slime:
     label: Green slime
     family: slime
@@ -1179,6 +1852,28 @@ lines:
         mp: 2
         gear: any
         description: A sting that bleeds. 2 mana per use.
+      - id: green_drip
+        label: Green Drip
+        kind: passive
+        effect:
+          defence: 0.02
+        gear: any
+        description: A slick green coat. +2% defence.
+      - id: green_poke
+        label: Green Poke
+        kind: active
+        ability: quick_knife
+        action: green_poke
+        mp: 2
+        gear: any
+        description: A quick jab. 2 mana per use.
+      - id: green_slide
+        label: Green Slide
+        kind: passive
+        effect:
+          dodge: 0.02
+        gear: any
+        description: Slides off a blow. +2% dodge.
     - id: silver_slime
       label: Silver slime
       rating: C
@@ -1209,6 +1904,35 @@ lines:
         mp: 3
         gear: any
         description: A cold spit that slows the foe. 3 mana per use.
+      - id: green_frost
+        label: Green Frost
+        kind: active
+        ability: frost_lance
+        action: green_frost
+        mp: 4
+        gear: any
+        description: A lance of cold. 4 mana per use.
+      - id: green_chill
+        label: Green Chill
+        kind: passive
+        effect:
+          defence: 0.03
+        gear: any
+        description: Cold armour. +3% defence.
+      - id: green_mirror
+        label: Green Mirror
+        kind: passive
+        effect:
+          crit_chance: 0.02
+        gear: any
+        description: Reflects the light into a foe. +2% critical chance.
+      - id: green_shine
+        label: Green Shine
+        kind: passive
+        effect:
+          attack: 0.03
+        gear: any
+        description: Shines through each blow. +3% attack.
   yellow_slime:
     label: Yellow slime
     family: slime
@@ -1231,6 +1955,70 @@ lines:
         mp: 3
         gear: any
         description: A sticky cord that stuns the foe for a turn. 3 mana per use.
+      - id: yellow_sting
+        label: Yellow Sting
+        kind: active
+        ability: power_strike
+        action: yellow_sting
+        mp: 3
+        gear: any
+        description: A heavy slap of acid. 3 mana per use.
+      - id: yellow_acid
+        label: Yellow Acid
+        kind: passive
+        effect:
+          attack: 0.03
+        gear: any
+        description: Acid in every blow. +3% attack.
+      - id: yellow_spread
+        label: Yellow Spread
+        kind: passive
+        effect:
+          defence: 0.03
+        gear: any
+        description: Spreads out to take the force of a blow. +3% defence.
+      - id: yellow_shine
+        label: Yellow Shine
+        kind: passive
+        effect:
+          crit_chance: 0.03
+        gear: any
+        description: Glints where the light hits it. +3% critical chance.
+      - id: yellow_thin
+        label: Yellow Thin
+        kind: passive
+        effect:
+          dodge: 0.03
+        gear: any
+        description: Thin enough to slip past a swing. +3% dodge.
+      - id: yellow_rot
+        label: Yellow Rot
+        kind: passive
+        effect:
+          attack: 0.02
+        gear: any
+        description: Rots through the armour of the foe. +2% attack.
+      - id: yellow_puddle
+        label: Yellow Puddle
+        kind: passive
+        effect:
+          defence: 0.02
+        gear: any
+        description: Settles and steadies. +2% defence.
+      - id: yellow_hiss
+        label: Yellow Hiss
+        kind: passive
+        effect:
+          crit_chance: 0.02
+        gear: any
+        description: A hiss that finds the weak point. +2% critical chance.
+      - id: yellow_slurp
+        label: Yellow Slurp
+        kind: passive
+        effect:
+          dodge: 0.02
+        gear: any
+        description: Drags the blow aside. +2% dodge.
   black_slime:
     label: Black slime
     family: slime
@@ -1250,6 +2038,77 @@ lines:
         mp: 4
         gear: any
         description: A jarring chord through every foe in the region. 4 mana per use.
+      - id: black_pulse
+        label: Black Pulse
+        kind: active
+        ability: shove
+        action: black_pulse
+        mp: 2
+        gear: any
+        description: A heavy push of dark slime. 2 mana per use.
+      - id: black_dense
+        label: Black Dense
+        kind: passive
+        effect:
+          defence: 0.05
+        gear: any
+        description: Dense and hard to cut through. +5% defence.
+      - id: black_drain
+        label: Black Drain
+        kind: passive
+        effect:
+          attack: 0.03
+        gear: any
+        description: Pulls strength from what it touches. +3% attack.
+      - id: black_smother
+        label: Black Smother
+        kind: passive
+        effect:
+          dodge: 0.03
+        gear: any
+        description: Smothers the blow before it lands. +3% dodge.
+      - id: black_deep
+        label: Black Deep
+        kind: passive
+        effect:
+          crit_chance: 0.03
+        gear: any
+        description: Strikes from the dark. +3% critical chance.
+      - id: black_void_skin
+        label: Black Void Skin
+        kind: passive
+        effect:
+          defence: 0.03
+        gear: any
+        description: A skin that drinks light. +3% defence.
+      - id: black_ichor
+        label: Black Ichor
+        kind: passive
+        effect:
+          attack: 0.02
+        gear: any
+        description: Stains each blow. +2% attack.
+      - id: black_sink
+        label: Black Sink
+        kind: passive
+        effect:
+          dodge: 0.02
+        gear: any
+        description: Sinks away from danger. +2% dodge.
+      - id: black_cling
+        label: Black Cling
+        kind: passive
+        effect:
+          defence: 0.02
+        gear: any
+        description: Clings to armour. +2% defence.
+      - id: black_gorge
+        label: Black Gorge
+        kind: passive
+        effect:
+          attack: 0.02
+        gear: any
+        description: Gorges on what it hits. +2% attack.
   white_slime:
     label: White slime
     family: slime
@@ -1276,6 +2135,70 @@ lines:
         mp: 3
         gear: any
         description: A mending for a wounded ally. 3 mana per use.
+      - id: white_glow
+        label: White Glow
+        kind: passive
+        effect:
+          defence: 0.03
+        gear: any
+        description: A pale sheen that turns blows. +3% defence.
+      - id: white_purify
+        label: White Purify
+        kind: active
+        ability: mend
+        action: white_purify
+        mp: 3
+        gear: any
+        description: A cleansing ooze that mends an ally. 3 mana per use.
+      - id: white_chill
+        label: White Chill
+        kind: passive
+        effect:
+          dodge: 0.03
+        gear: any
+        description: Cool and hard to hold. +3% dodge.
+      - id: white_pale
+        label: White Pale
+        kind: passive
+        effect:
+          attack: 0.03
+        gear: any
+        description: Pale power in each blow. +3% attack.
+      - id: white_drift
+        label: White Drift
+        kind: passive
+        effect:
+          dodge: 0.02
+        gear: any
+        description: Drifts out of reach. +2% dodge.
+      - id: white_hush
+        label: White Hush
+        kind: passive
+        effect:
+          defence: 0.02
+        gear: any
+        description: Quiets the blow. +2% defence.
+      - id: white_gleam
+        label: White Gleam
+        kind: passive
+        effect:
+          crit_chance: 0.03
+        gear: any
+        description: Finds the light in a foe. +3% critical chance.
+      - id: white_soak
+        label: White Soak
+        kind: passive
+        effect:
+          defence: 0.02
+        gear: any
+        description: Soaks up a hit. +2% defence.
+      - id: white_bloom
+        label: White Bloom
+        kind: passive
+        effect:
+          attack: 0.02
+        gear: any
+        description: Blooms with each kill. +2% attack.
   serpent_line:
     label: Serpent line
     rebirth: true
@@ -1295,6 +2218,13 @@ lines:
           defence: 0.02
         gear: any
         description: A young skin. +2% defence.
+      - id: serpent_hiss
+        label: Serpent Hiss
+        kind: passive
+        effect:
+          crit_chance: 0.02
+        gear: any
+        description: A hiss that finds the weak point. +2% critical chance.
     - id: adder
       label: Adder
       rating: D
@@ -1321,6 +2251,14 @@ lines:
           defence: 0.04
         gear: any
         description: Coiled tight. +4% defence.
+      - id: serpent_sting
+        label: Serpent Sting
+        kind: active
+        ability: venom_fang
+        action: serpent_sting
+        mp: 2
+        gear: any
+        description: A quick venomous bite. 2 mana per use.
     - id: great_serpent
       label: Great serpent
       rating: B
@@ -1351,6 +2289,13 @@ lines:
           dodge: 0.05
         gear: any
         description: Slips sideways. +5% dodge.
+      - id: serpent_wind
+        label: Serpent Wind
+        kind: passive
+        effect:
+          dodge: 0.03
+        gear: any
+        description: Coils and slips. +3% dodge.
     - id: wyrm
       label: Wyrm
       rating: A
@@ -1400,6 +2345,13 @@ lines:
           dodge: 0.02
         gear: any
         description: Lands on its feet. +2% dodge.
+      - id: cat_stretch
+        label: Cat Stretch
+        kind: passive
+        effect:
+          attack: 0.02
+        gear: any
+        description: A young cat's first strike. +2% attack.
     - id: stalking_cat
       label: Stalking cat
       rating: D
@@ -1457,6 +2409,13 @@ lines:
           crit_chance: 0.03
         gear: any
         description: Sees the weak point. +3% crit chance.
+      - id: cat_stalk
+        label: Cat Stalk
+        kind: passive
+        effect:
+          dodge: 0.03
+        gear: any
+        description: Creeps close unseen. +3% dodge.
     - id: dire_cat
       label: Dire cat
       rating: A
@@ -1487,6 +2446,13 @@ lines:
           attack: 0.05
         gear: any
         description: Strikes harder. +5% attack.
+      - id: cat_dire_sprint
+        label: Cat Dire Sprint
+        kind: passive
+        effect:
+          dodge: 0.02
+        gear: any
+        description: Sprints out of a blow. +2% dodge.
   elemental_line:
     label: Elemental line
     rebirth: true

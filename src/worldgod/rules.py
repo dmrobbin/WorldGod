@@ -80,7 +80,10 @@ def requirements_met(action: dict, actor, world: World, target_id: str | None = 
     if "payroll_cover" in req and isinstance(actor, NPC) and actor.faction in world.factions:
         # a realm takes on new men only if its treasury can pay their wages for that many cycles
         wages = world.content.config["economy"]["wages"]
-        bill = sum(wages.get(n.cls, 0.0) for n in world.npcs.values() if n.faction == actor.faction)
+        if world.wage_bills is not None and actor.faction in world.wage_bills:
+            bill = world.wage_bills[actor.faction]  # cached for the decision phase, when nothing is hired or paid
+        else:
+            bill = sum(wages.get(n.cls, 0.0) for n in world.npcs.values() if n.faction == actor.faction)
         if world.factions[actor.faction].treasury < req["payroll_cover"] * bill:
             return "the realm cannot pay the wages of another man"
     if effects.get("buy_essence"):  # the market sells essence the region holds, for the price of its grade
@@ -145,7 +148,8 @@ def requirements_met(action: dict, actor, world: World, target_id: str | None = 
             return f"not enough {item}"
     from .economy import pooled
     if req.get("room"):
-        crowd = sum(1 for n in world.npcs.values() if n.region == actor.region)
+        crowd = len(world.region_npcs.get(actor.region, [])) if world.region_npcs is not None else sum(
+            1 for n in world.npcs.values() if n.region == actor.region)
         if crowd >= world.regions[actor.region].capacity:
             return "there is no room left in the land"
     if "food_min" in req:

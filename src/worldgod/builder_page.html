@@ -85,6 +85,60 @@
   .ability-card ul { list-style: none; padding: 0; margin: 0; font-size: 0.85rem; }
   .ability-card li { padding: 1px 0; }
   .big { font-size: 1.35rem; font-weight: 700; }
+  .start-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr); gap: 14px; align-items: start; margin-top: 10px; }
+  @media (max-width: 900px) { .start-grid { grid-template-columns: 1fr; } }
+  #families .family { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; }
+  #families .family h3 { margin: 0 0 10px; font-size: 1rem; }
+  #families .family h3 .count { color: var(--muted); font-size: 0.85rem; font-weight: 400; margin-left: 6px; }
+  .cascades { display: grid; gap: 10px; }
+  .cascade { overflow-x: auto; padding: 2px 0 6px; border-bottom: 1px dashed var(--line); }
+  .cascade:last-child { border-bottom: none; }
+  .tnode { display: flex; align-items: center; }
+  .tkids { display: flex; flex-direction: column; gap: 6px; margin-left: 12px; padding-left: 12px; border-left: 2px solid var(--line); }
+  .tkids > .tnode { position: relative; }
+  .tkids > .tnode::before { content: ""; position: absolute; left: -12px; top: 50%; width: 12px; border-top: 2px solid var(--line); }
+  .cnode { min-width: 150px; max-width: 200px; text-align: left; font: inherit; color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: 9px; padding: 7px 10px; cursor: pointer; display: grid; gap: 2px; }
+  .cnode b { font-size: 0.95rem; }
+  .cnode:hover { border-color: var(--accent); }
+  .cnode.is-selected { box-shadow: 0 0 0 2px var(--focus); }
+  .cnode.is-start { border-color: var(--accent); border-width: 2px; }
+  .cnode small { font-size: 0.72rem; }
+  .tier { display: inline-block; font-size: 0.7rem; font-weight: 700; border-radius: 999px; padding: 0 7px; background: var(--line); color: var(--fg); margin-left: 4px; }
+  .tier.basic { background: var(--accent); color: var(--accent-fg); }
+  .class-info { position: sticky; top: 12px; max-height: calc(100vh - 40px); overflow-y: auto; }
+  .class-info h2 { margin: 0; font-size: 1.2rem; }
+  .class-info h3 { font-size: 0.95rem; margin: 14px 0 6px; }
+  .info-head { display: flex; align-items: center; gap: 8px; }
+  .grades { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+  .grades th, .grades td { padding: 4px 6px; border-bottom: 1px solid var(--line); text-align: left; }
+  .grade { display: inline-block; min-width: 26px; text-align: center; font-weight: 700; border-radius: 6px; padding: 1px 6px; background: var(--bar-bg); }
+  .skill-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+  .skill-row { display: grid; grid-template-columns: 52px 1fr; gap: 8px; border-top: 1px solid var(--line); padding-top: 8px; }
+  .skill-row .lv { font-size: 0.8rem; color: var(--muted); font-weight: 700; }
+  .skill-row p { margin: 2px 0; font-size: 0.85rem; }
+  .skill-row ul { margin: 0; padding-left: 16px; font-size: 0.82rem; }
+  .class-info .pill { font-size: 0.7rem; }
+  .start-note { color: var(--accent); font-weight: 700; }
+  .caste-fold, .family-fold { border: 1px solid var(--line); border-radius: 12px; background: var(--card); margin-bottom: 10px; }
+  .caste-fold > summary, .family-fold > summary { cursor: pointer; padding: 12px 14px; list-style: none; display: flex; align-items: baseline; gap: 8px; min-height: 44px; }
+  .caste-fold > summary::-webkit-details-marker, .family-fold > summary::-webkit-details-marker { display: none; }
+  .caste-fold > summary::before, .family-fold > summary::before { content: "▸"; color: var(--muted); transition: transform 0.15s; display: inline-block; }
+  .caste-fold[open] > summary::before, .family-fold[open] > summary::before { transform: rotate(90deg); }
+  .caste-fold > summary b { font-size: 1.05rem; }
+  .caste-fold > summary:focus-visible, .family-fold > summary:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; border-radius: 12px; }
+  .caste-fold .count, .family-fold .count { color: var(--muted); font-size: 0.85rem; }
+  .families { padding: 0 12px 4px; }
+  .family-fold { background: var(--bg); }
+  .tier-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 0 12px 12px; }
+  @media (max-width: 700px) { .tier-cols { grid-template-columns: 1fr; } }
+  .tier-col { display: grid; gap: 6px; align-content: start; }
+  .tier-col h4 { margin: 0 0 2px; }
+  .tier-col .cnode { max-width: none; width: 100%; }
+  .tier-col .empty { font-size: 0.85rem; margin: 4px 0; }
+  .start-tag { color: var(--accent); font-weight: 700; font-size: 0.72rem; }
+  .skill-row.kept { border-left: 3px solid var(--accent); padding-left: 8px; }
+  .pill.kept { background: var(--accent); color: var(--accent-fg); }
+  .tier.royal { background: #8a6d1f; color: #fff; }
   .skill-name { font-weight: 700; margin-top: 2px; }
   .big-small { font-weight: 700; margin-left: 6px; }
   .stat-list { display: grid; gap: 8px; margin: 8px 0; }
@@ -99,6 +153,7 @@
   /* skills: chips in one card; a chip opens its details in a dialog */
   .skill-chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .skill-chip { min-height: 40px; padding: 4px 12px; border-radius: 999px; font-size: 0.9rem; }
+  .skill-chip.kept { border-color: var(--accent); border-width: 2px; }
   dialog#skill-dialog { width: min(440px, calc(100% - 32px)); max-width: none; padding: 0; }
   .skill-inner { padding: 16px; }
   dialog#spell-dialog { width: min(560px, calc(100% - 32px)); max-width: none; padding: 0; }
@@ -157,10 +212,14 @@
     <p><a href="/monster">Build a monster instead</a></p>
     <label for="new-name" class="muted">Name</label>
     <input type="text" id="new-name" maxlength="40" autocomplete="off">
-    <h3>Pick a basic class</h3>
-    <div id="start-classes" class="choices" role="radiogroup" aria-label="Starting class"></div>
-    <div class="row" style="margin-top:12px">
+    <div class="row" style="margin: 10px 0 4px;">
       <button id="begin" type="button" class="primary">Begin at level 1</button>
+    </div>
+    <p class="muted">Open a caste, then a family, to see its classes by tier. Click any class to read about it: what it
+      needs, how fast each stat grows in it, and every skill it teaches. Begin with a basic class.</p>
+    <div class="start-grid">
+      <div id="families" aria-label="Classes by family"></div>
+      <aside id="class-info" class="card class-info" aria-live="polite"></aside>
     </div>
   </section>
 
@@ -265,7 +324,7 @@
     ["crit_chance", "Crit chance"], ["crit_damage", "Crit damage"], ["dodge", "Dodge"], ["speed", "Speed"],
     ["mana", "Mana"], ["power", "Power"]];
   const PERCENT = new Set(["crit_chance", "crit_damage", "dodge"]);
-  const s = { data: null, opts: null, startClass: null, reclassPick: null, reclassOptions: [] };
+  const s = { data: null, opts: null, startClass: null, inspect: null, reclassPick: null, reclassOptions: [] };
   const $ = (id) => document.getElementById(id);
   const esc = (x) => String(x == null ? "" : x).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const title = (id) => String(id).replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
@@ -290,16 +349,107 @@
   }
 
   // ----- start -----------------------------------------------------------------------------------
+  // The classes grouped by caste, then family, each family laid out in a column per tier. Castes and families fold
+  // open and shut; what is open is remembered while the page is up.
+  const TIERS = ["basic", "advanced", "epic"];
+
+  function classCard(id) {
+    const c = classById(id);
+    if (!c) return "";
+    const selected = s.inspect === id ? " is-selected" : "";
+    const chosen = s.startClass === id ? " is-start" : "";
+    const from = c.parents.length ? `<small class="muted">From ${esc(c.parents.map((p) => title(p)).join(", "))}</small>` : "";
+    return `<button type="button" class="cnode${selected}${chosen}" data-inspect="${esc(id)}" aria-pressed="${s.inspect === id}">
+      <b>${esc(c.label)}${c.special ? ` <span class="tier royal">Royal</span>` : ""}</b>${from}${chosen ? `<small class="start-tag">Start here</small>` : ""}</button>`;
+  }
+
+  function renderFamilies() {
+    if (!s.open) s.open = new Set();
+    $("families").innerHTML = s.opts.castes.map((caste) => {
+      const casteKey = `caste:${caste.caste}`;
+      const total = caste.families.reduce((n, f) => n + f.count, 0);
+      const families = caste.families.map((f) => {
+        const famKey = `family:${caste.caste}:${f.family}`;
+        const cols = TIERS.map((t) => `<div class="tier-col">
+            <h4><span class="tier ${t === "basic" ? "basic" : ""}">${esc(title(t))}</span></h4>
+            ${f.tiers[t].length ? f.tiers[t].map(classCard).join("") : `<p class="muted empty">None</p>`}
+          </div>`).join("");
+        return `<details class="family-fold" data-key="${esc(famKey)}"${s.open.has(famKey) ? " open" : ""}>
+          <summary><b>${esc(f.label)}</b> <span class="count">${f.count} class${f.count === 1 ? "" : "es"}</span></summary>
+          <div class="tier-cols">${cols}</div>
+        </details>`;
+      }).join("");
+      return `<details class="caste-fold" data-key="${esc(casteKey)}"${s.open.has(casteKey) ? " open" : ""}>
+        <summary><b>${esc(caste.label)}</b> <span class="count">${caste.families.length} famil${caste.families.length === 1 ? "y" : "ies"} · ${total} classes</span></summary>
+        <div class="families">${families}</div>
+      </details>`;
+    }).join("");
+    $("begin").disabled = !s.startClass;
+  }
+
+  function classById(id) {
+    return (s.opts.class_info || {})[id];
+  }
+
+  function renderClassInfo(id) {
+    const c = classById(id);
+    if (!c) { $("class-info").innerHTML = `<p class="muted">Click a class to read about it.</p>`; return; }
+    const grades = Object.entries(c.grades).map(([stat, g]) =>
+      `<tr><th scope="row">${esc(stat)}</th><td><span class="grade">${esc(g.grade)}</span></td>
+       <td class="num">+${num(g.per_level)} a level</td></tr>`).join("");
+    const skills = c.skills.length
+      ? c.skills.map((sk) => `<li class="skill-row${sk.kept ? " kept" : ""}">
+          <span class="lv">Lv ${esc(sk.level)}</span>
+          <div><b>${esc(sk.label)}</b> <span class="pill">${esc(title(sk.kind))}</span>${sk.choice ? `<span class="pill">Choice</span>` : ""}${sk.kept ? `<span class="pill kept">Kept on reclass</span>` : ""}
+            <p class="muted">${esc(sk.description)}</p>
+            ${sk.effects.length ? `<ul>${sk.effects.map((e) => `<li>${esc(e)}</li>`).join("")}</ul>` : ""}
+          </div></li>`).join("")
+      : `<li class="muted">No skills listed yet.</li>`;
+    const parents = c.parents.length ? c.parents.map((p) => esc(title(p))).join(", ") : "none";
+    const start = c.special
+      ? `<p class="muted">A royal class: it is inherited or proclaimed, not trained into, so it cannot be started or reached by changing class. It is listed here for testing.</p>`
+      : c.tier === "basic"
+      ? (s.startClass === c.id ? `<p class="start-note">This is your starting class.</p>`
+        : `<button type="button" class="primary" data-start="${esc(c.id)}">Start as ${esc(c.label)}</button>`)
+      : `<p class="muted">Reached from ${parents}, by changing class. It cannot be started directly.</p>`;
+    $("class-info").innerHTML = `
+      <div class="info-head">
+        <h2>${esc(c.label)}</h2>
+        <span class="tier ${c.tier === "basic" ? "basic" : ""}">${esc(title(c.tier))}</span>
+      </div>
+      <p class="muted">${esc(title(c.family || c.caste || ""))} · ${esc(title(c.caste || ""))} caste</p>
+      <p>${esc(c.description)}</p>
+      ${start}
+      <h3>Requirements</h3>
+      <p class="muted">Comes from: ${parents}</p>
+      <ul>${c.prerequisites.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>
+      <h3>Stat growth</h3>
+      <table class="grades"><tbody>${grades}</tbody></table>
+      <h3>Skills</h3>
+      <ul class="skill-list">${skills}</ul>
+      <h3>Gear</h3>
+      <p class="muted">Wears: ${esc(c.wear.map((x) => title(x)).join(", ") || "nothing")}.
+        Proficient with: ${esc(c.proficient.map((x) => title(x)).join(", ") || "nothing")}.
+        Forbidden: ${esc(c.forbidden.map((x) => title(x)).join(", ") || "nothing")}.</p>`;
+  }
+
   function renderStart() {
     show("start", true);
     ["you", "right", "abilities", "gear", "bar"].forEach((id) => show(id, false));
     if ($("reclass").open) $("reclass").close();
     $("restart").hidden = true;
     $("summary").textContent = "No character yet";
-    $("start-classes").innerHTML = s.opts.classes.filter((c) => c.tier === "basic").map((c) => `
-      <button type="button" class="choice" role="radio" data-class="${esc(c.id)}" aria-checked="${s.startClass === c.id}">
-        <b>${esc(c.label || title(c.id))}</b><small>${esc(c.description || "")}</small>
-      </button>`).join("");
+    renderFamilies();
+    if (!s.inspect) s.inspect = s.startClass;
+    renderClassInfo(s.inspect);
+  }
+
+  function chooseClass(id) {
+    s.inspect = id;
+    const c = classById(id);
+    if (c && c.tier === "basic") s.startClass = id;
+    renderFamilies();
+    renderClassInfo(id);
   }
 
   // ----- character -------------------------------------------------------------------------------
@@ -411,7 +561,7 @@
       ? `<div class="skill-chips">${ids.map((id) => {
           const k = index[id] || {};
           const learned = k.learned_at !== undefined && k.learned_at !== null ? `<span class="muted"> · Lv ${k.learned_at}</span>` : "";
-          return `<button type="button" class="skill-chip" data-skill="${esc(id)}">${esc(k.label || title(id))}${learned}</button>`;
+          return `<button type="button" class="skill-chip${k.kept ? " kept" : ""}" data-skill="${esc(id)}" title="${k.kept ? "Kept on reclass" : "Lost on reclass"}">${esc(k.label || title(id))}${learned}${k.kept ? ` <span class="pill kept">Kept</span>` : ""}</button>`;
         }).join("")}</div>`
       : `<p class="muted">No skills yet. They come with levels and choices.</p>`;
     const sp = s.data.spells || { picks: 0, focus_picks: 0 };
@@ -801,8 +951,10 @@
 
   // ----- wiring ----------------------------------------------------------------------------------
   document.addEventListener("click", (e) => {
-    const sc = e.target.closest("[data-class]");
-    if (sc) { s.startClass = sc.dataset.class; document.querySelectorAll("[data-class]").forEach((b) => b.setAttribute("aria-checked", String(b === sc))); return; }
+    const inspect = e.target.closest("[data-inspect]");
+    if (inspect) return chooseClass(inspect.dataset.inspect);
+    const startBtn = e.target.closest("[data-start]");
+    if (startBtn) { chooseClass(startBtn.dataset.start); return $("begin").click(); }
     const rc = e.target.closest("[data-reclass]");
     if (rc && !rc.disabled) return pickReclass(rc.dataset.reclass);
     const chip = e.target.closest("[data-skill]");
@@ -855,6 +1007,12 @@
   $("skill-dialog").addEventListener("click", (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
   $("skill-dialog").addEventListener("close", () => { if (skillOpener && skillOpener.isConnected) skillOpener.focus(); skillOpener = null; });
   $("restart").addEventListener("click", () => { s.data = null; s.startClass = null; setError(""); renderStart(); });
+  $("families").addEventListener("toggle", (e) => {
+    const key = e.target.dataset && e.target.dataset.key;
+    if (!key) return;
+    if (!s.open) s.open = new Set();
+    if (e.target.open) s.open.add(key); else s.open.delete(key);
+  }, true);
   document.addEventListener("keydown", (e) => {
   });
 

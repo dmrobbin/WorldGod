@@ -20,3 +20,7 @@ Queen Maw (world.yaml, class monster_queen, level 30, role leader of the brood) 
 - Give her skills and abilities to match the monster lines.
 - Give her mutations or an equivalent body, so she can take the new upgrades and armour.
 - Check her armour against the per-evolution armour and the flat armour mutations once those apply to her.
+
+## Dungeon traps: trapped chests (later)
+
+Trapped chests were considered for the treasure chest feature and deferred. A trapped chest would cost hit points to open, and a skilled party member could disarm it. Revisit once treasure chests are in and the trap rooms have been balanced.

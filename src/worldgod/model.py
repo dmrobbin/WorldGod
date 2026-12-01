@@ -475,6 +475,9 @@ class World:
     zones: dict[str, Zone] = field(default_factory=dict)
     settlements: dict[str, Settlement] = field(default_factory=dict)
     laid_low: set = field(default_factory=set)  # factions keeping out of sight this cycle
+    wage_bills: dict | None = None  # faction -> wage bill, held only while NPCs choose (see cycle._npc_intents)
+    region_npcs: dict | None = None  # region -> its people, sorted by id, held only while NPCs choose (see cycle._npc_intents)
+    decision_memo: dict | None = None  # lookups reused while NPCs choose; nothing changes in that phase (see cycle._npc_intents)
     content: object = None  # the loaded content, so rules can reach classes and settings
     scattered: dict[str, NPC] = field(default_factory=dict)  # raiders and others who have left the realm
     blessing_history: list[tuple] = field(default_factory=list)  # (cycle, goddess, person, tier, cost)
@@ -496,6 +499,20 @@ class World:
     power_burned: float = 0.0    # power that has left the world
     coin_minted: float = 0.0   # all coin the world started with (the only coin ever created)
     coin_burned: float = 0.0   # coin spent on the realm's costs, which left the economy
+
+    def memo(self, key, compute):
+        """Reuse a lookup during the decision phase. Outside it, compute every time, as before."""
+        if self.decision_memo is None:
+            return compute()
+        if key not in self.decision_memo:
+            self.decision_memo[key] = compute()
+        return self.decision_memo[key]
+
+    def people_in(self, region_id: str) -> list:
+        """Everyone in a region, sorted by id. During a decision phase this is read from the region index."""
+        if self.region_npcs is not None:
+            return self.region_npcs.get(region_id, [])
+        return sorted((n for n in self.npcs.values() if n.region == region_id), key=lambda n: n.id)
 
     def person(self, npc_id: str | None) -> NPC | None:
         """A living or fallen person by id, or None."""

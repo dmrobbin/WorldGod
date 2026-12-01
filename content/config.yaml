@@ -427,7 +427,16 @@ dungeons:                  # generated labyrinths of monsters and treasure, each
   strength_exponent: 0.7   # strength = (spend / reference_spend) ^ this: more power, stronger, with diminishing returns
   reward_exponent: 1.0     # treasure = reference_treasure * (spend / reference_spend) ^ this
   reference_treasure: 25   # coin a standard dungeon can pay out (backed by its power: see power_per_coin)
-  power_per_coin: 1.0      # power a dungeon burns to pay out one coin of loot; treasure never exceeds the power it holds
+  power_per_coin: 0.25     # power a dungeon burns to pay out one coin of loot: 0.25 means one power point pays four coin (treasure only)
+  chests:                  # treasure chests in the rooms of a dungeon (see docs/CHEST_DESIGN.md)
+    epic_chance:           # chance a chest is epic, by dungeon rank: the epic chest always pays the top value of its kind
+      F: 0.01
+      E: 0.05
+      D: 0.08
+      C: 0.12
+      B: 0.16
+      A: 0.20
+    epic_gold_chance: 0.1  # chance an epic chest is filled with gold of the same value instead of an item
   death_chance: 0.3333     # a downed party member dies with this chance when the run ends, if they have never reclassed
   death_reclass_offset: 4  # after reclassing, the chance is 1 / (this + reclasses): 1/5 after one, 1/6 after two
   max_party: 6             # most people in one party

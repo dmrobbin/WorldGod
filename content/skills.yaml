@@ -2121,7 +2121,7 @@ archmage:
       lightning: 0.08
   mana_sea:
     class: archmage
-    level: 44
+    level: 40
     requires:
       INT: 19
     kind: passive
@@ -8563,3 +8563,58 @@ noncombat_jobs:
     description: Patrols keep the walls manned. +4% defence.
     effect:
       defence: 0.04
+
+# Voidweaver's remaining skills (levels 52 to 64): the epic line's middle of the climb, added so it is as complete as the others.
+voidweaver_completion:
+  voidweaver_mantle:
+    class: voidweaver
+    level: 52
+    requires:
+      INT: 18
+    kind: passive
+    gear: any
+    mp: 0
+    label: Dark Mantle
+    description: A mantle of void that shrugs off part of any void damage taken.
+    family: arcane
+    effect:
+      void_resist: 0.1
+  voidweaver_sanctum:
+    class: voidweaver
+    level: 56
+    requires:
+      INT: 18
+    kind: passive
+    gear: any
+    mp: 0
+    label: Silent Sanctum
+    description: Blows that strike the voidweaver leave the attacker weakened.
+    family: arcane
+    effect:
+      weaken_on_struck: 0.08
+  voidweaver_gravity:
+    class: voidweaver
+    level: 60
+    requires:
+      INT: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Gravity Well
+    description: Blows that land can stun the target.
+    family: arcane
+    effect:
+      stun_on_hit: 0.06
+  voidweaver_horizon:
+    class: voidweaver
+    level: 64
+    requires:
+      INT: 19
+    kind: passive
+    gear: any
+    mp: 0
+    label: Event Horizon
+    description: Void spells hit harder.
+    family: arcane
+    effect:
+      void_bonus: 0.1

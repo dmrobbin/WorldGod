@@ -35,18 +35,13 @@ MAX_RECLASSES = 3
 def options(content) -> dict:
     """Every choice the creation screen offers, read from the content."""
     gear = content.config["gear"]
-    combat = sorted(c for c, spec in content.classes.items()
-                    if spec.get("caste") == "combat" and spec.get("tier", "basic") in ("basic", "advanced")
+    combat = sorted(c for c, spec in content.classes.items()  # every human caste, so a character can be built in any of them
+                    if spec.get("caste") in ("combat", "noble", "laborer") and spec.get("tier", "basic") in ("basic", "advanced")
                     and not spec.get("special"))
     classes = []
     for cid in combat:
         spec = content.classes[cid]
-        classes.append({
-            "id": cid, "label": cid.replace("_", " ").title(), "description": spec.get("description", ""),
-            "tier": spec.get("tier", "basic"), "family": spec.get("family"),
-            "wear": list(spec.get("wear", [])), "proficient": list(spec.get("proficient", [])),
-            "forbidden": list(spec.get("forbidden", [])),
-        })
+        classes.append(class_info(content, cid))
     gear_by_class = {}
     for cid in combat:
         spec = content.classes[cid]
@@ -61,6 +56,9 @@ def options(content) -> dict:
     return {
         "name": {"max_length": 40},
         "classes": classes,
+        "families": class_families(content, _every_class(content)),
+        "castes": class_castes(content, _every_class(content)),
+        "class_info": {cid: class_info(content, cid) for cid in _every_class(content)},
         "level": {"min": LEVEL_RANGE[0], "max": LEVEL_RANGE[1]},
         "reclass": {"max": MAX_RECLASSES, "retained": [retained_share(content, n) for n in range(1, MAX_RECLASSES + 1)]},
         "gear": {
@@ -100,6 +98,88 @@ def named_items(content) -> dict:
                 if n not in out[forge["category"]][forge["material"]]:
                     out[forge["category"]][forge["material"]].append(n)
     return out
+
+
+def class_info(content, cid: str) -> dict:
+    """Everything the class screens show about one class: what it is, what it needs, how fast each stat grows in it,
+    and every skill it teaches, with what each skill does."""
+    from .codex import _effect_text, _prereq_text
+    spec = content.classes[cid]
+    rates = content.config["character"]["grade_rate"]
+    grades = spec.get("grades", {})
+    skills = sorted((sk for sk in content.skills.values() if sk.get("class") == cid),
+                    key=lambda sk: (sk.get("level", 1), sk.get("label", "")))
+    parents = list((spec.get("prerequisites") or {}).get("classes", []))
+    return {
+        "id": cid, "label": cid.replace("_", " ").title(), "description": spec.get("description", ""),
+        "tier": spec.get("tier", "basic"), "family": spec.get("family"), "caste": spec.get("caste"),
+        "special": bool(spec.get("special")),
+        "archetype": spec.get("archetype"),
+        "wear": list(spec.get("wear", [])), "proficient": list(spec.get("proficient", [])),
+        "forbidden": list(spec.get("forbidden", [])),
+        "parents": parents,
+        "prerequisites": _prereq_text(content, spec.get("prerequisites") or {}),
+        "grades": {stat: {"grade": grades.get(stat, "F"), "per_level": rates.get(grades.get(stat, "F"), 0.0)}
+                   for stat in ("STR", "DEX", "CON", "INT", "WIS", "CHA")},
+        "skills": [{"id": sk.get("id") or next(k for k, v in content.skills.items() if v is sk),
+                    "label": sk.get("label", ""), "level": sk.get("level", 1), "kind": sk.get("kind"),
+                    "description": sk.get("description", ""), "choice": sk.get("choice"),
+                    "kept": sk.get("role") == "core",  # a core skill is kept when the character changes class
+                    "effects": _effect_text(sk["effect"]) if sk.get("effect") else []}
+                   for sk in skills],
+    }
+
+
+TIERS = ("basic", "advanced", "epic")
+SHOW_ROYAL = True  # TESTING ONLY: list the special (royal) classes on the class screen too. Set False to hide them again.
+CASTE_ORDER = ("combat", "noble", "laborer")
+
+
+def _every_class(content) -> list[str]:
+    """Every class a person can be at any tier: the human castes, without the special (royal) classes."""
+    return sorted(c for c, spec in content.classes.items()
+                  if spec.get("caste") in CASTE_ORDER and (SHOW_ROYAL or not spec.get("special")))
+
+
+def class_castes(content, ids: list[str]) -> list[dict]:
+    """The classes grouped by caste, then by family, then into a column per tier (basic, advanced, epic)."""
+    out = []
+    for caste in CASTE_ORDER:
+        families: dict[str, dict] = {}
+        for cid in ids:
+            spec = content.classes[cid]
+            if spec.get("caste") != caste:
+                continue
+            fam = spec.get("family") or caste
+            tiers = families.setdefault(fam, {t: [] for t in TIERS})
+            tiers[spec.get("tier", "basic")].append(cid)
+        if not families:
+            continue
+        out.append({"caste": caste, "label": caste.title(),
+                    "families": [{"family": fam, "label": fam.replace("_", " ").title(),
+                                  "tiers": {t: sorted(v, key=lambda c: c) for t, v in tiers.items()},
+                                  "count": sum(len(v) for v in tiers.values())}
+                                 for fam, tiers in sorted(families.items())]})
+    return out
+
+
+def class_families(content, ids: list[str]) -> list[dict]:
+    """The classes grouped by family, each family as cascades: a basic class at the top, the classes that take it as a
+    prerequisite beneath it, and so on. Every class appears under each class it can come from."""
+    infos = {cid: class_info(content, cid) for cid in ids}
+
+    def node(cid: str, depth: int, path: frozenset) -> dict:
+        kids = [c for c in ids if cid in infos[c]["parents"] and c not in path and depth < 6]
+        return {"id": cid, "label": infos[cid]["label"], "tier": infos[cid]["tier"],
+                "children": [node(k, depth + 1, path | {cid}) for k in sorted(kids)]}
+
+    families: dict[str, list] = {}
+    for cid in ids:
+        if not infos[cid]["parents"]:  # a class nothing leads to is the top of its own cascade
+            fam = infos[cid]["family"] or infos[cid]["caste"] or "other"
+            families.setdefault(fam, []).append(node(cid, 0, frozenset()))
+    return [{"family": fam, "label": fam.replace("_", " ").title(), "classes": sorted(roots, key=lambda n: n["label"])}
+            for fam, roots in sorted(families.items())]
 
 
 def _climb(world, content, person, level: int) -> None:

@@ -2633,3 +2633,450 @@ elem_lightning_burst:
     spend_mp: 4
     ability_hit: lightning_burst
   target: hostile_in_region
+undead_wail:
+  label: used dissonance on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: undead_wail
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: dissonance
+  target: hostile_in_region
+
+undead_grave_cold:
+  label: used garrote on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: undead_grave_cold
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: garrote
+  target: hostile_in_region
+
+blue_ooze:
+  label: used quick knife on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: blue_ooze
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: quick_knife
+  target: hostile_in_region
+
+blue_soothe:
+  label: used mend on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: blue_soothe
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: mend
+  target: hostile_in_region
+
+yellow_sting:
+  label: used power strike on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: yellow_sting
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: power_strike
+  target: hostile_in_region
+
+black_pulse:
+  label: used shove on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: black_pulse
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: shove
+  target: hostile_in_region
+
+larva_nip:
+  label: used quick knife on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: larva_nip
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: quick_knife
+  target: hostile_in_region
+
+white_purify:
+  label: used mend on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: white_purify
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: mend
+  target: hostile_in_region
+
+scout_nip:
+  label: used quick knife on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: scout_nip
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: quick_knife
+  target: hostile_in_region
+
+scout_lunge:
+  label: used pounce on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: scout_lunge
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: pounce
+  target: hostile_in_region
+
+zombie_drag:
+  label: used shove on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: zombie_drag
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: shove
+  target: hostile_in_region
+
+zombie_hunk_stomp:
+  label: used power strike on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: zombie_hunk_stomp
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: power_strike
+  target: hostile_in_region
+
+worm_bite:
+  label: used quick knife on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: worm_bite
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: quick_knife
+  target: hostile_in_region
+
+worm_crush:
+  label: used crushing shove on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: worm_crush
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: crushing_shove
+  target: hostile_in_region
+
+hop_kick:
+  label: used pounce on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: hop_kick
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: pounce
+  target: hostile_in_region
+
+hop_slam:
+  label: used savage leap on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: hop_slam
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: savage_leap
+  target: hostile_in_region
+
+red_blaze:
+  label: used fire bolt on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: red_blaze
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: fire_bolt
+  target: hostile_in_region
+
+green_poke:
+  label: used quick knife on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: green_poke
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: quick_knife
+  target: hostile_in_region
+
+green_frost:
+  label: used frost lance on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: green_frost
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: frost_lance
+  target: hostile_in_region
+
+soldier_jaw:
+  label: used power strike on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: soldier_jaw
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: power_strike
+  target: hostile_in_region
+
+soldier_general:
+  label: used crushing shove on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: soldier_general
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: crushing_shove
+  target: hostile_in_region
+
+skel_bash:
+  label: used shove on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: skel_bash
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: shove
+  target: hostile_in_region
+
+worker_bite:
+  label: used quick knife on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: worker_bite
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: quick_knife
+  target: hostile_in_region
+
+chicken_talon:
+  label: used quick knife on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: chicken_talon
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: quick_knife
+  target: hostile_in_region
+
+spinner_web_snare:
+  label: used hex on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: spinner_web_snare
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: hex
+  target: hostile_in_region
+
+stalker_prey:
+  label: used mark for death on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: stalker_prey
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: mark_for_death
+  target: hostile_in_region
+
+burrower_surge:
+  label: used pick strike on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: burrower_surge
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: pick_strike
+  target: hostile_in_region
+
+serpent_sting:
+  label: used venom fang on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: serpent_sting
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: venom_fang
+  target: hostile_in_region

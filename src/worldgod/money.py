@@ -116,8 +116,8 @@ def mint(world, dst, amount: float, reason: str) -> float:
 def humans_with_coin(world, region_id: str, exclude: str | None = None) -> list:
     """People of the region with coin to spend, not counting `exclude` (the one being paid: no one pays themselves)."""
     from .rules import is_human
-    return [p for p in sorted(world.npcs.values(), key=lambda p: p.id)
-            if p.region == region_id and is_human(world, p) and p.wealth > 0 and p.id != exclude]
+    return [p for p in world.people_in(region_id)
+            if is_human(world, p) and p.wealth > 0 and p.id != exclude]
 
 
 def customers_coin(world, region_id: str, exclude: str | None = None) -> float:
