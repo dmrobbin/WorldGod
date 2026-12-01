@@ -47,6 +47,7 @@ def test_a_refused_recruit_costs_the_treasury_nothing(content):
     import random
     floor = content.config["economy"]["subsidy"]["treasury_floor"]
     world, member = setup_member(content, treasury=floor + 50)
+    member.stats["CHA"] = 10.0  # an average charisma: a high one makes every recruit certain, so none can be refused
     before = world.factions[member.faction].treasury
     other = next(n.id for n in world.npcs.values() if n.id != member.id)
 

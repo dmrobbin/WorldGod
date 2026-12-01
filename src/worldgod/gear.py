@@ -13,6 +13,8 @@ fell until someone takes it up or a smith buys it. Gear does not wear out.
 """
 from __future__ import annotations
 
+import random
+
 from .model import Gear
 
 KINDS = ("weapon", "armor")          # the broad groups the smiths and the ground stock count
@@ -40,7 +42,10 @@ def value(world, item: Gear) -> float:
 
 def label(item: Gear) -> str:
     """The item's name: its enchantment, its material and kind, and its enhancement, as in 'Venomous Iron martial weapon +2'."""
-    name = f"{item.material.replace('_', ' ').capitalize()} {item.category.replace('_', ' ')}"
+    if item.name:  # a recipe's name for it: "Dagger", not "Iron light weapon"
+        name = item.name[:1].upper() + item.name[1:]
+    else:
+        name = f"{item.material.replace('_', ' ').capitalize()} {item.category.replace('_', ' ')}"
     if item.enchant_name:
         name = f"{item.enchant_name} {name}"
     return f"{name} +{item.enhancement}" if item.enhancement else name
@@ -49,6 +54,52 @@ def label(item: Gear) -> str:
 def enchant_kind(item: Gear) -> str:
     """Which enchantment kinds a piece of gear can take: weapons, armour, or other gear (focus and trinkets)."""
     return {"weapon": "weapon", "armor": "armor"}.get(item.kind, "other")
+
+
+# the numbers an enchantment's effect means in play, in plain words (the durations are fixed in combat.py)
+ENCHANT_TEXT = {
+    "poison_on_hit": "{v:.0%} chance each blow that lands poisons the target: the poison lasts 3 turns, 1 damage a turn",
+    "poison_retaliation": "{v:.0%} chance a blow that strikes the wearer poisons the attacker: the poison lasts 3 turns, 1 damage a turn",
+    "poison_resist": "shrugs off {v:.0%} of poison damage taken",
+    "attack": "adds {v:.0%} to attack for every blow and ability",
+    "armour": "adds {v:.0%} to armour, so physical blows land for less",
+}
+
+
+def _key_text(key: str, v: float) -> str:
+    """One enchantment effect in plain words, from its key. The key names what it does (see combat.py)."""
+    from .combat import DAMAGE_TYPES, STATUSES
+    if key in ENCHANT_TEXT:
+        return ENCHANT_TEXT[key].format(v=v)
+    if key == "lifesteal":
+        return f"heals {v:.0%} of the damage it deals"
+    if key == "ward":
+        return f"adds {v:.0%} to the ward against magic"
+    if key.startswith("stat_"):
+        return f"adds {v:.1f} to {key[5:]}"
+    for t in DAMAGE_TYPES:
+        if key == f"{t}_bonus":
+            return f"adds {v:.0%} to the power of {t} abilities"
+        if key == f"{t}_resist":
+            return f"shrugs off {v:.0%} of {t} damage taken"
+    for s in STATUSES:
+        if key == f"{s}_on_hit":
+            return f"{v:.0%} chance each blow that lands gives the target {s} for 2 turns"
+        if key == f"{s}_on_struck":
+            return f"{v:.0%} chance a blow that strikes the wearer gives the attacker {s} for 2 turns"
+        if key == f"{s}_when_struck":
+            return f"{v:.0%} chance a blow that strikes the wearer gives the wearer {s} for 2 turns"
+    return f"{key} {v:.0%}"
+
+
+def enchant_lines(gear_cfg: dict, option: str, tier: str) -> list[str]:
+    """What an enchantment does at a given essence grade, as numbers: each effect scaled by the grade's strength."""
+    cfg = gear_cfg["enchantment"]
+    scale = cfg["tier_strength"].get(tier, 1.0)
+    lines = [_key_text(key, amount * scale) for key, amount in cfg["options"][option]["effect"].items()]
+    if tier in cfg["tier_strength"]:
+        lines.append(f"made from {tier} essence, so its strength is {scale:g} times the base")
+    return lines
 
 
 def enchant_effects(world, item: Gear) -> dict:
@@ -143,25 +194,30 @@ def roll_quality(content, cap: str, rng) -> str:
     return GRADES[max(0, GRADES.index(cap) - below)]
 
 
-def make_item(world, region_id: str, category: str, material: str, quality: str, owner: str | None = None) -> Gear:
+def make_item(world, region_id: str, category: str, material: str, quality: str, owner: str | None = None,
+              name: str = "") -> Gear:
     category = resolve_category(category)
     info = category_info(world.content, category)
     world.next_gear += 1
     item = Gear(id=f"gear-{world.next_gear}", kind=info["kind"], category=category, slot=info["slot"],
-                material=material, quality=quality, region=region_id, owner=owner, made_cycle=world.cycle)
+                material=material, quality=quality, region=region_id, owner=owner, made_cycle=world.cycle, name=name)
     world.gear[item.id] = item
     return item
 
 
-def forge(world, smith, category: str, material: str, rng) -> Gear:
-    """Make an item in the smith's region, lying on the ground until someone takes it up."""
+def forge(world, smith, category: str, material: str, rng, names: list | None = None) -> Gear:
+    """Make an item in the smith's region, lying on the ground until someone takes it up. A recipe with names gives the
+    item one of them, chosen from the item's id so the same item always gets the same name."""
     from .skills import passive_total
     cap = quality_cap(world.content, smith.level)
     quality = roll_quality(world.content, cap, rng)
     craft = passive_total(world, smith, "craft")  # a smith's skill can raise the grade by one
     if craft and rng.random() < craft and quality != cap:
         quality = GRADES[min(GRADES.index(quality) + 1, GRADES.index(cap))]
-    return make_item(world, smith.region, resolve_category(category), material, quality)
+    name = ""
+    if names:
+        name = random.Random(f"{world.seed}:name:{world.next_gear + 1}").choice(list(names))
+    return make_item(world, smith.region, resolve_category(category), material, quality, name=name)
 
 
 # --- classes ----------------------------------------------------------------------
@@ -223,6 +279,9 @@ def effective_stat(world, person, stat: str) -> float:
     if world is None:
         return person.stats.get(stat, 0.0)
     bonus = accessory_bonus(world, person, stat) + mutation_effects(world, person).get(f"stat_{stat}", 0.0)
+    bonus += sum(enchant_effects(world, g).get(f"stat_{stat}", 0.0) for g in worn_items(world, person.id))  # enchanted gear
+    from .skills import passive_total
+    bonus += passive_total(world, person, f"stat_{stat}")  # identity passives that add a flat amount
     return person.stats.get(stat, 0.0) + bonus
 
 

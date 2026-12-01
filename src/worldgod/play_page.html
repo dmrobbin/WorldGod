@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WorldGod combat tester</title>
+<style>
+  :root {
+    --bg: #f6f5f1; --card: #ffffff; --fg: #1d1d1b; --muted: #6b6a64; --line: #d9d6cc;
+    --accent: #2f6f5e; --accent-fg: #ffffff; --danger: #a33a2c; --ok: #2f6f5e; --warn: #9a6b00;
+    --bar-bg: #e6e3d9; --focus: #1a4fb8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1b1c1a; --card: #242622; --fg: #ecebe4; --muted: #a6a59b; --line: #3a3c36;
+      --accent: #5fb39c; --accent-fg: #10231e; --danger: #e38a7c; --ok: #5fb39c; --warn: #e0b04f;
+      --bar-bg: #34362f; --focus: #8fb4ff;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--fg); }
+  header { padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); }
+  h1 { font-size: 1.2rem; margin: 0; }
+  h2 { font-size: 1rem; margin: 0 0 8px; }
+  .muted { color: var(--muted); }
+  .banner { font-weight: 700; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); }
+  .banner.yours { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  main { display: grid; gap: 16px; padding: 16px; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); max-width: 1200px; margin: 0 auto; }
+  @media (max-width: 720px) { main { grid-template-columns: 1fr; } }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  .you { border-width: 2px; }
+  .stats { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin: 8px 0; }
+  .stats div { text-align: center; background: var(--bg); border-radius: 8px; padding: 6px 2px; font-size: 0.85rem; }
+  .stats b { display: block; font-size: 1rem; }
+  dl.derived { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 6px 12px; margin: 8px 0; }
+  dl.derived div { font-size: 0.9rem; }
+  dt { color: var(--muted); font-size: 0.8rem; }
+  dd { margin: 0; font-weight: 600; }
+  .bar { height: 10px; background: var(--bar-bg); border-radius: 999px; overflow: hidden; margin: 4px 0 8px; }
+  .bar > span { display: block; height: 100%; background: var(--ok); }
+  .bar.low > span { background: var(--danger); }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+  .tag { font-size: 0.8rem; border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; }
+  .tag.stun, .tag.fear, .tag.silence, .tag.slow { border-color: var(--warn); color: var(--warn); }
+  .tag.bleed, .tag.poison, .tag.burn, .tag.vulnerable { border-color: var(--danger); color: var(--danger); }
+  .abilities { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; margin-top: 8px; }
+  button { font: inherit; color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; cursor: pointer; text-align: left; min-height: 44px; }
+  button:hover:not(:disabled) { border-color: var(--accent); }
+  button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  button:disabled { opacity: 0.55; cursor: not-allowed; }
+  .ability small { display: block; color: var(--muted); font-size: 0.8rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .menu { margin-top: 12px; border: 2px solid var(--accent); border-radius: 12px; padding: 12px; }
+  .menu-list { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin: 8px 0; }
+  .target { width: 100%; }
+  .target[aria-pressed="true"] { border-color: var(--accent); border-width: 2px; }
+  .foe, .ally { display: block; width: 100%; margin-bottom: 8px; }
+  .foe[aria-pressed="true"] { border-color: var(--accent); border-width: 2px; }
+  .dead { opacity: 0.5; }
+  ol.log { list-style: none; padding: 0; margin: 0; max-height: 360px; overflow: auto; }
+  ol.log li { padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 0.92rem; }
+  .error { color: var(--danger); font-weight: 600; }
+  .hint { font-size: 0.85rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Combat tester</h1>
+  <nav aria-label="Home"><a href="/">Home</a> · <a href="/builder">Build a character</a> · <a href="/monster">Build a monster</a></nav>
+  <span id="round" class="muted">Round –</span>
+  <span id="banner" class="banner" role="status" aria-live="polite">Loading…</span>
+  <button id="new-run" type="button">New run</button>
+</header>
+<p id="error" class="error" role="alert" hidden></p>
+
+<main>
+  <div>
+    <section id="you" class="you" aria-labelledby="you-title">
+      <h2 id="you-title">You</h2>
+      <div id="you-body"><p class="muted">Waiting for the first round…</p></div>
+    </section>
+
+    <section aria-labelledby="actions-title" style="margin-top:16px">
+      <h2 id="actions-title">Your options</h2>
+      <p class="muted" id="target-note">Choose an ability or a blow, then pick its target.</p>
+      <div class="actions">
+        <button id="blow" type="button">Attack</button>
+        <button id="brace" type="button">Brace</button>
+        <button id="retreat" type="button">Retreat</button>
+      </div>
+      <div id="menu" class="menu" role="group" aria-labelledby="menu-title" hidden>
+        <h3 id="menu-title" style="font-size:1rem;margin:0">Choose a target</h3>
+        <p id="menu-note" class="hint"></p>
+        <div id="menu-list" class="menu-list"></div>
+        <div class="actions">
+          <button id="menu-back" type="button">Back</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div>
+    <section aria-labelledby="foes-title">
+      <h2 id="foes-title">Foes</h2>
+      <div id="foes"></div>
+    </section>
+    <section aria-labelledby="party-title" style="margin-top:16px">
+      <h2 id="party-title">Party</h2>
+      <div id="party"></div>
+    </section>
+    <section aria-labelledby="log-title" style="margin-top:16px">
+      <h2 id="log-title">Log</h2>
+      <ol id="log" class="log" aria-live="polite"></ol>
+    </section>
+  </div>
+</main>
+
+<script>
+(() => {
+  // pending is the action waiting for a target: {kind: "ability" | "blow", ability, mode} or null.
+  // mode says who can be picked: "enemy" (living foes), "ally" (living allies, you included), or "confirm" (a whole side).
+  const state = { data: null, pending: null, busy: false };
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const pct = (v, max) => (max > 0 ? Math.max(0, Math.min(100, (100 * v) / max)) : 0);
+  const fmt = (x) => (typeof x === "number" ? (Math.round(x * 10) / 10).toString() : esc(x));
+  const pctText = (x) => (typeof x === "number" ? `${Math.round(x * 100)}%` : esc(x));
+
+  function bar(value, max) {
+    const p = pct(value, max);
+    return `<div class="bar ${p < 30 ? "low" : ""}" role="img" aria-label="${fmt(value)} of ${fmt(max)}"><span style="width:${p}%"></span></div>`;
+  }
+
+  function statusTags(status) {
+    const names = Object.keys(status || {});
+    if (!names.length) return "";
+    return `<div class="tags">${names.map((n) => {
+      const s = status[n];
+      const amount = s.amount ? ` ${fmt(s.amount)}` : "";
+      return `<span class="tag ${esc(n)}">${esc(n)}${amount} · ${fmt(s.turns)} turns</span>`;
+    }).join("")}</div>`;
+  }
+
+  function isYourTurn() {
+    return !!(state.data && !state.data.over && state.data.turn && state.data.turn.actor === state.data.your_key);
+  }
+
+  function findFighter(key) {
+    return state.data.fighters.find((f) => f.key === key);
+  }
+
+  function livingFoes() {
+    return state.data.fighters.filter((f) => f.side === "foes" && f.alive);
+  }
+
+  function livingAllies() {
+    return state.data.fighters.filter((f) => f.side === "party" && f.alive);
+  }
+
+  // The target the page would send by default (the first living foe), used by Attack and by confirm-only actions.
+  function defaultFoe() {
+    const foes = livingFoes();
+    return foes.length ? foes[0].key : null;
+  }
+
+  function modeFor(target) {
+    if (target === "all_enemies") return "confirm";
+    if (target === "all_allies") return "confirm";
+    if (target === "one_ally" || target === "self") return "ally";
+    return "enemy";
+  }
+
+  function openMenu(pending, label) {
+    state.pending = pending;
+    renderMenu(label);
+    renderOptions();
+    const first = $("menu-list").querySelector("button:not(:disabled)") || $("menu-back");
+    first.focus();
+  }
+
+  function closeMenu(refocus) {
+    const was = state.pending;
+    state.pending = null;
+    renderMenu();
+    renderOptions();
+    if (refocus && was) {
+      const back = was.kind === "blow" ? $("blow") : document.querySelector(`[data-ability="${CSS.escape(was.ability)}"]`);
+      if (back && !back.disabled) back.focus();
+      else $("retreat").focus();
+    }
+  }
+
+  function renderMenu(label) {
+    const menu = $("menu");
+    const p = state.pending;
+    if (!p || !isYourTurn()) {
+      menu.hidden = true;
+      $("menu-list").innerHTML = "";
+      return;
+    }
+    menu.hidden = false;
+    $("menu-title").textContent = label ? `Choose a target for ${label}` : "Choose a target";
+    const list = $("menu-list");
+    if (p.mode === "confirm") {
+      const side = p.mode === "confirm" && p.target === "all_allies" ? "your side" : "every foe";
+      $("menu-note").textContent = `This hits ${side}, so there is no single target. Confirm to use it.`;
+      const who = p.target === "all_allies" ? state.data.your_key : defaultFoe();
+      list.innerHTML = `<button type="button" class="target" data-confirm="${esc(who || "")}">Confirm</button>`;
+      return;
+    }
+    const choices = p.mode === "ally" ? livingAllies() : livingFoes();
+    $("menu-note").textContent = p.mode === "ally"
+      ? "Pick who to support. You can pick yourself."
+      : "Pick a living foe to hit.";
+    list.innerHTML = choices.length
+      ? choices.map((f) => `<button type="button" class="target" data-pick="${esc(f.key)}">
+          ${esc(f.name)}${f.is_you ? " (you)" : ""} <small class="muted">${fmt(f.hp)} / ${fmt(f.max_hp)} hp</small>
+        </button>`).join("")
+      : `<p class="muted">No living target.</p>`;
+  }
+
+  function renderYou(you) {
+    if (!you) {
+      $("you-body").innerHTML = `<p class="muted">You are not in this fight.</p>`;
+      return;
+    }
+    const gear = you.gear.length
+      ? you.gear.map((g) => `<span class="tag">${esc(g.label)} <span class="muted">(${esc(g.slot)})</span></span>`).join("")
+      : `<span class="muted">No gear</span>`;
+    const stats = ["STR", "DEX", "CON", "INT", "WIS", "CHA"].map((k) =>
+      `<div><span class="muted">${k}</span><b>${fmt(you.stats[k])}</b></div>`).join("");
+    const derived = [
+      ["Attack", you.attack], ["Armour", you.armour], ["Ward", you.ward], ["Speed", you.speed],
+      ["Crit chance", pctText(you.crit_chance)], ["Crit damage", pctText(you.crit_damage)], ["Dodge", pctText(you.dodge)],
+    ].map(([k, v]) => `<div><dt>${k}</dt><dd>${fmt(v)}</dd></div>`).join("");
+    $("you-body").innerHTML = `
+      <p><b>${esc(you.name)}</b> <span class="muted">${esc(you.class)} · level ${fmt(you.level)}</span></p>
+      <div><dt>Hit points</dt>${bar(you.hp, you.max_hp)}<dd>${fmt(you.hp)} / ${fmt(you.max_hp)}</dd></div>
+      <div><dt>Mana</dt>${bar(you.mp, you.mp_max)}<dd>${fmt(you.mp)} / ${fmt(you.mp_max)}</dd></div>
+      ${statusTags(you.status)}
+      <div class="stats" aria-label="Stats">${stats}</div>
+      <dl class="derived">${derived}</dl>
+      <p><span class="muted">Gear:</span> ${gear}</p>
+      <div class="abilities" role="group" aria-label="Abilities">
+        ${you.abilities.map((a) => {
+          const reason = a.affordable ? "" : (a.reason || "not available");
+          const enabled = a.affordable && you.alive && isYourTurn() && !state.busy;
+          return `<button type="button" class="ability" data-ability="${esc(a.id)}" data-target-kind="${esc(a.target)}"
+              ${enabled ? "" : "disabled"} aria-describedby="why-${esc(a.id)}">
+            ${esc(a.label)} <small>${fmt(a.mp)} mana · ${esc(a.kind)}${a.type ? " · " + esc(a.type) : ""}</small>
+            ${reason ? `<small id="why-${esc(a.id)}" class="error">${esc(reason)}</small>`
+                     : `<small id="why-${esc(a.id)}" class="muted">${esc(a.target)}</small>`}
+          </button>`;
+        }).join("") || `<p class="muted">No abilities.</p>`}
+      </div>`;
+  }
+
+  function renderFoes() {
+    const foes = state.data.fighters.filter((f) => f.side === "foes");
+    $("foes").innerHTML = foes.map((f) => `
+      <div class="foe ${f.alive ? "" : "dead"}">
+        <b>${esc(f.name)}</b> <span class="muted">${esc(f.class)} · level ${fmt(f.level)}${f.alive ? "" : " · down"}</span>
+        ${bar(f.hp, f.max_hp)}
+        <span class="muted">${fmt(f.hp)} / ${fmt(f.max_hp)} hp</span>
+        ${statusTags(f.status)}
+      </div>`).join("") || `<p class="muted">No foes.</p>`;
+  }
+
+  function renderParty() {
+    const party = state.data.fighters.filter((f) => f.side === "party" && !f.is_you);
+    $("party").innerHTML = party.map((f) => `
+      <div class="ally ${f.alive ? "" : "dead"}">
+        <b>${esc(f.name)}</b> <span class="muted">${esc(f.class)} · level ${fmt(f.level)}${f.alive ? "" : " · down"}</span>
+        ${bar(f.hp, f.max_hp)}
+        <span class="muted">${fmt(f.hp)} / ${fmt(f.max_hp)} hp</span>
+        ${statusTags(f.status)}
+      </div>`).join("") || `<p class="muted">You fight alone.</p>`;
+  }
+
+  function renderLog() {
+    const lines = [...state.data.log].reverse();
+    $("log").innerHTML = lines.map((l) => `<li>${esc(l)}</li>`).join("") || `<li class="muted">Nothing yet.</li>`;
+  }
+
+  function renderOptions() {
+    const myTurn = isYourTurn();
+    const idle = myTurn && !state.busy && !state.pending;
+    $("blow").disabled = !idle;
+    $("brace").disabled = !idle;
+    $("retreat").disabled = !idle;
+    if (state.data) {
+      const you = state.data.fighters.find((f) => f.is_you);
+      if (you) {
+        document.querySelectorAll("[data-ability]").forEach((b) => {
+          const a = you.abilities.find((x) => x.id === b.dataset.ability);
+          b.disabled = !(a && a.affordable && you.alive && idle);
+        });
+      }
+    }
+    $("target-note").textContent = state.data && state.data.over
+      ? "The fight is over. Start a new run to play again."
+      : myTurn
+        ? (state.pending ? "Pick a target, or go back." : "Choose an ability or a blow, then pick its target.")
+        : "Wait for your turn.";
+  }
+
+  function renderBanner() {
+    const d = state.data;
+    let text;
+    let yours = false;
+    if (d.over) {
+      text = { party: "Your party wins", foes: "The foes win", fled: "You fled", draw: "A draw" }[d.winner] || "The fight is over";
+    } else if (isYourTurn()) {
+      text = "Your turn";
+      yours = true;
+    } else {
+      const actor = d.turn ? findFighter(d.turn.actor) : null;
+      text = actor ? `${actor.name} acts` : "Waiting…";
+    }
+    $("banner").textContent = text;
+    $("banner").classList.toggle("yours", yours);
+    $("round").textContent = `Round ${d.round}`;
+  }
+
+  function render() {
+    const d = state.data;
+    if (!isYourTurn() && state.pending) state.pending = null;  // the menu closes when the turn ends
+    const you = d.fighters.find((f) => f.is_you);
+    renderBanner();
+    renderYou(you);
+    renderFoes();
+    renderParty();
+    renderLog();
+    renderMenu();
+    renderOptions();
+  }
+
+  async function request(path, options) {
+    const res = await fetch(path, options);
+    if (res.status === 409) {  // the server only takes actions on your turn: show the current state instead
+      const err = new Error("It is not your turn.");
+      err.conflict = true;
+      throw err;
+    }
+    if (!res.ok) throw new Error(`The server said ${res.status}`);
+    return res.json();
+  }
+
+  function setError(message) {
+    const el = $("error");
+    el.textContent = message || "";
+    el.hidden = !message;
+  }
+
+  async function load(path, options) {
+    state.busy = true;
+    try {
+      state.data = await request(path, options);
+      setError("");
+    } catch (err) {
+      if (err.conflict) {
+        setError("It is not your turn. Refreshing the fight.");
+        state.busy = false;
+        state.pending = null;
+        await load("/state");
+        return;
+      }
+      setError("Could not reach the server: " + err.message);
+    } finally {
+      state.busy = false;
+      if (state.data) render();
+    }
+  }
+
+  async function act(body) {
+    if (!isYourTurn() || state.busy) return;
+    state.pending = null;
+    await load("/action", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  }
+
+  function startAbility(id) {
+    const you = state.data.fighters.find((f) => f.is_you);
+    const a = you.abilities.find((x) => x.id === id);
+    if (!a || !a.affordable) return;
+    openMenu({ kind: "ability", ability: id, target: a.target, mode: modeFor(a.target) }, a.label);
+  }
+
+  function startBlow() {
+    openMenu({ kind: "blow", ability: null, target: "one_enemy", mode: "enemy" }, "your blow");
+  }
+
+  document.addEventListener("click", (e) => {
+    if (!state.data) return;
+    const ability = e.target.closest("[data-ability]");
+    if (ability && !ability.disabled) return startAbility(ability.dataset.ability);
+    const pick = e.target.closest("[data-pick]");
+    if (pick) return chooseTarget(pick.dataset.pick);
+    const confirm = e.target.closest("[data-confirm]");
+    if (confirm) return chooseTarget(confirm.dataset.confirm);
+  });
+
+  function chooseTarget(key) {
+    const p = state.pending;
+    if (!p) return;
+    if (p.kind === "blow") return act({ kind: "blow", target: key });
+    act({ kind: "ability", ability: p.ability, target: key });
+  }
+
+  $("blow").addEventListener("click", startBlow);
+  $("brace").addEventListener("click", () => act({ kind: "brace" }));
+  $("retreat").addEventListener("click", () => act({ kind: "retreat" }));
+  $("menu-back").addEventListener("click", () => closeMenu(true));
+  $("new-run").addEventListener("click", () => { state.pending = null; load("/new", { method: "POST" }); });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && state.pending) {
+      e.preventDefault();
+      closeMenu(true);
+    }
+  });
+
+  load("/state");
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,936 @@
+# Spells: the arcane catalogue. Learned through the Spell Book and Spell Focus skills (skills.yaml).
+#   id:          unique across the catalogue
+#   label:       name shown to the player
+#   description: one line of what it does (matches its effects)
+#   line:        the upgrade path: conjurer, spellblade, archmage, warlock, voidweaver, ward_knight, ward_sovereign,
+#                illusionist, spellbinder, runesmith, enchanter, warder
+#   tier:        basic, advanced or epic (the flashiest and most powerful are advanced or epic)
+#   kind:        damage, heal, buff, debuff or cleanse (cleanse is new: it removes the named statuses from the target)
+#   type:        a damage type for damage spells (slashing, piercing, bludgeoning, fire, frost, lightning, poison, arcane,
+#                void, force, radiant, necrotic, psychic); none for heals, buffs, debuffs and cleanses
+#   stat:        STR, DEX, CON, INT, WIS or CHA
+#   scale:       the base is the stat times this
+#   target:      one_enemy, all_enemies, one_ally, all_allies or self
+#   mp:          mana spent each time it is used
+#   effects:     statuses it applies when it lands (status, turns, amount where the status needs one). Cleanse spells
+#                list the statuses they remove as `cleanse: [status, ...]`
+#
+# Statuses used: stun, bleed, burn, poison, slow, haste, weaken, vulnerable, shield, regenerate, fear, charm, silence,
+#                blind, taunt, mark, guard, root.
+
+spells:
+
+  # --- conjurer (basic) ---
+  spark_dart:
+    label: Spark Dart
+    description: A dart of lightning that hits one enemy.
+    line: conjurer
+    tier: basic
+    kind: damage
+    type: lightning
+    stat: INT
+    scale: 1.0
+    target: one_enemy
+    mp: 2
+    effects: []
+  flame_bolt:
+    label: Flame Bolt
+    description: A bolt of fire that hits one enemy and leaves it burning.
+    line: conjurer
+    tier: basic
+    kind: damage
+    type: fire
+    stat: INT
+    scale: 1.1
+    target: one_enemy
+    mp: 3
+    effects:
+    - status: burn
+      turns: 2
+      amount: 2
+  frost_shard:
+    label: Frost Shard
+    description: A shard of ice that hits one enemy and slows it.
+    line: conjurer
+    tier: basic
+    kind: damage
+    type: frost
+    stat: INT
+    scale: 1.0
+    target: one_enemy
+    mp: 3
+    effects:
+    - status: slow
+      turns: 2
+      amount: 0.2
+  mage_ward:
+    label: Mage Ward
+    description: A thin shield of force around the caster.
+    line: conjurer
+    tier: basic
+    kind: buff
+    type: none
+    stat: WIS
+    scale: 1.0
+    target: self
+    mp: 3
+    effects:
+    - status: shield
+      turns: 3
+      amount: 4
+  mend_touch:
+    label: Mend Touch
+    description: Restores hit points to one ally.
+    line: conjurer
+    tier: basic
+    kind: heal
+    type: none
+    stat: WIS
+    scale: 1.0
+    target: one_ally
+    mp: 3
+    effects: []
+
+  # --- spellblade (advanced) ---
+  spellblade_flare:
+    label: Spellblade Flare
+    description: A flare of fire through the blade. Burns one enemy.
+    line: spellblade
+    tier: advanced
+    kind: damage
+    type: fire
+    stat: INT
+    scale: 1.4
+    target: one_enemy
+    mp: 5
+    effects:
+    - status: burn
+      turns: 3
+      amount: 3
+  blade_of_frost:
+    label: Blade of Frost
+    description: A frost-touched strike that slows one enemy.
+    line: spellblade
+    tier: advanced
+    kind: damage
+    type: frost
+    stat: STR
+    scale: 0.9
+    target: one_enemy
+    mp: 4
+    effects:
+    - status: slow
+      turns: 2
+      amount: 0.25
+  storm_edge_strike:
+    label: Storm Edge
+    description: A lightning strike that can stun the enemy for a turn.
+    line: spellblade
+    tier: advanced
+    kind: damage
+    type: lightning
+    stat: DEX
+    scale: 1.2
+    target: one_enemy
+    mp: 4
+    effects:
+    - status: stun
+      turns: 1
+      amount: 1
+  spellblade_rend:
+    label: Spellblade Rend
+    description: An arcane cut that opens a bleeding wound.
+    line: spellblade
+    tier: advanced
+    kind: damage
+    type: arcane
+    stat: STR
+    scale: 1.0
+    target: one_enemy
+    mp: 4
+    effects:
+    - status: bleed
+      turns: 3
+      amount: 2
+  blade_flurry:
+    label: Blade Flurry
+    description: A flurry of slashes across every enemy.
+    line: spellblade
+    tier: advanced
+    kind: damage
+    type: slashing
+    stat: STR
+    scale: 0.7
+    target: all_enemies
+    mp: 6
+    effects: []
+  spell_sever:
+    label: Spell Sever
+    description: A cut of arcane force that weakens one enemy's blows.
+    line: spellblade
+    tier: advanced
+    kind: debuff
+    type: arcane
+    stat: INT
+    scale: 1.1
+    target: one_enemy
+    mp: 5
+    effects:
+    - status: weaken
+      turns: 2
+      amount: 0.15
+
+  piercing_thrust:
+    label: Piercing Thrust
+    description: A thrust of the blade that pierces one enemy's guard.
+    line: spellblade
+    tier: advanced
+    kind: damage
+    type: piercing
+    stat: STR
+    scale: 1.3
+    target: one_enemy
+    mp: 3
+    effects: []
+
+  # --- archmage (epic) ---
+  meteor_shower:
+    label: Meteor Shower
+    description: Meteors of fire fall on every enemy and set them burning.
+    line: archmage
+    tier: epic
+    kind: damage
+    type: fire
+    stat: INT
+    scale: 2.2
+    target: all_enemies
+    mp: 14
+    effects:
+    - status: burn
+      turns: 3
+      amount: 4
+  glacial_nova:
+    label: Glacial Nova
+    description: A burst of frost that slows every enemy.
+    line: archmage
+    tier: epic
+    kind: damage
+    type: frost
+    stat: INT
+    scale: 1.8
+    target: all_enemies
+    mp: 12
+    effects:
+    - status: slow
+      turns: 3
+      amount: 0.3
+  arcane_torrent:
+    label: Arcane Torrent
+    description: A torrent of arcane force at one enemy.
+    line: archmage
+    tier: epic
+    kind: damage
+    type: arcane
+    stat: INT
+    scale: 2.6
+    target: one_enemy
+    mp: 10
+    effects: []
+  archmage_ward:
+    label: Archmage Ward
+    description: A heavy shield of force around the archmage.
+    line: archmage
+    tier: epic
+    kind: buff
+    type: none
+    stat: INT
+    scale: 1.2
+    target: self
+    mp: 10
+    effects:
+    - status: shield
+      turns: 4
+      amount: 12
+  mana_surge:
+    label: Mana Surge
+    description: Hastens one ally with a surge of mana.
+    line: archmage
+    tier: advanced
+    kind: buff
+    type: none
+    stat: INT
+    scale: 1.0
+    target: one_ally
+    mp: 8
+    effects:
+    - status: haste
+      turns: 3
+      amount: 0.4
+
+  # --- warlock (basic and advanced) ---
+  curse_pang:
+    label: Curse Pang
+    description: A curse of necrotic force that weakens one enemy.
+    line: warlock
+    tier: basic
+    kind: debuff
+    type: necrotic
+    stat: INT
+    scale: 1.0
+    target: one_enemy
+    mp: 3
+    effects:
+    - status: weaken
+      turns: 2
+      amount: 0.1
+  venom_hex:
+    label: Venom Hex
+    description: A poison hex that wounds one enemy over three turns.
+    line: warlock
+    tier: basic
+    kind: damage
+    type: poison
+    stat: INT
+    scale: 0.9
+    target: one_enemy
+    mp: 3
+    effects:
+    - status: poison
+      turns: 3
+      amount: 2
+  soul_drain:
+    label: Soul Drain
+    description: A necrotic drain on one enemy that leaves it vulnerable.
+    line: warlock
+    tier: advanced
+    kind: damage
+    type: necrotic
+    stat: INT
+    scale: 1.3
+    target: one_enemy
+    mp: 5
+    effects:
+    - status: vulnerable
+      turns: 2
+      amount: 0.2
+  gloom_cloud:
+    label: Gloom Cloud
+    description: A cloud of void that blinds every enemy.
+    line: warlock
+    tier: advanced
+    kind: damage
+    type: void
+    stat: INT
+    scale: 1.0
+    target: all_enemies
+    mp: 7
+    effects:
+    - status: blind
+      turns: 2
+      amount: 0.3
+  hollow_grip:
+    label: Hollow Grip
+    description: A grip of void that roots one enemy in place.
+    line: warlock
+    tier: advanced
+    kind: damage
+    type: void
+    stat: INT
+    scale: 1.5
+    target: one_enemy
+    mp: 5
+    effects:
+    - status: root
+      turns: 2
+      amount: 1
+  mark_of_fate:
+    label: Mark of Fate
+    description: Marks one enemy, so the next blow against it lands harder.
+    line: warlock
+    tier: advanced
+    kind: debuff
+    type: none
+    stat: INT
+    scale: 1.0
+    target: one_enemy
+    mp: 4
+    effects:
+    - status: mark
+      turns: 3
+      amount: 0.3
+
+  # --- voidweaver (epic) ---
+  void_maw:
+    label: Void Maw
+    description: A maw of void that drives every enemy into fear.
+    line: voidweaver
+    tier: epic
+    kind: damage
+    type: void
+    stat: INT
+    scale: 2.4
+    target: all_enemies
+    mp: 15
+    effects:
+    - status: fear
+      turns: 2
+      amount: 1
+  abyssal_mend:
+    label: Abyssal Mend
+    description: Restores a large amount of hit points to one ally.
+    line: voidweaver
+    tier: epic
+    kind: heal
+    type: none
+    stat: INT
+    scale: 1.6
+    target: one_ally
+    mp: 8
+    effects: []
+  void_veil:
+    label: Void Veil
+    description: A veil of void that shields the caster heavily.
+    line: voidweaver
+    tier: epic
+    kind: buff
+    type: none
+    stat: INT
+    scale: 1.2
+    target: self
+    mp: 9
+    effects:
+    - status: shield
+      turns: 5
+      amount: 14
+  entropy_bolt:
+    label: Entropy Bolt
+    description: A bolt of void that leaves one enemy vulnerable.
+    line: voidweaver
+    tier: epic
+    kind: damage
+    type: void
+    stat: INT
+    scale: 2.8
+    target: one_enemy
+    mp: 12
+    effects:
+    - status: vulnerable
+      turns: 3
+      amount: 0.3
+
+  # --- ward knight (basic and advanced) ---
+  shield_bash_v2:
+    label: Shield Bash (Ward)
+    description: A bash with a ward-shield that stuns one enemy for a turn.
+    line: ward_knight
+    tier: basic
+    kind: damage
+    type: bludgeoning
+    stat: STR
+    scale: 1.1
+    target: one_enemy
+    mp: 3
+    effects:
+    - status: stun
+      turns: 1
+      amount: 1
+  bulwark_strike:
+    label: Bulwark Strike
+    description: A force-strike from behind the shield, hitting one enemy hard.
+    line: ward_knight
+    tier: advanced
+    kind: damage
+    type: force
+    stat: CON
+    scale: 1.2
+    target: one_enemy
+    mp: 4
+    effects: []
+  ward_stance:
+    label: Ward Stance
+    description: Takes a guarding stance, so blows aimed at the caster are shared.
+    line: ward_knight
+    tier: basic
+    kind: buff
+    type: none
+    stat: CON
+    scale: 1.0
+    target: self
+    mp: 2
+    effects:
+    - status: guard
+      turns: 2
+      amount: 1
+  shield_wall_call:
+    label: Shield Wall Call
+    description: A shield of force for every ally in the line.
+    line: ward_knight
+    tier: advanced
+    kind: buff
+    type: none
+    stat: CON
+    scale: 1.0
+    target: all_allies
+    mp: 6
+    effects:
+    - status: shield
+      turns: 3
+      amount: 6
+
+  # --- ward sovereign (epic) ---
+  sovereign_bash:
+    label: Sovereign Bash
+    description: A crushing bash that stuns one enemy.
+    line: ward_sovereign
+    tier: epic
+    kind: damage
+    type: bludgeoning
+    stat: CON
+    scale: 2.2
+    target: one_enemy
+    mp: 10
+    effects:
+    - status: stun
+      turns: 1
+      amount: 1
+  bastion_quake:
+    label: Bastion Quake
+    description: A quake of force across every enemy, slowing them.
+    line: ward_sovereign
+    tier: epic
+    kind: damage
+    type: force
+    stat: CON
+    scale: 1.8
+    target: all_enemies
+    mp: 12
+    effects:
+    - status: slow
+      turns: 2
+      amount: 0.3
+  sovereign_ward:
+    label: Sovereign Ward
+    description: A great ward for every ally.
+    line: ward_sovereign
+    tier: epic
+    kind: buff
+    type: none
+    stat: WIS
+    scale: 1.5
+    target: all_allies
+    mp: 14
+    effects:
+    - status: shield
+      turns: 4
+      amount: 18
+  unbreakable_oath:
+    label: Unbreakable Oath
+    description: Regenerates the caster's hit points each turn.
+    line: ward_sovereign
+    tier: epic
+    kind: buff
+    type: none
+    stat: CON
+    scale: 1.0
+    target: self
+    mp: 9
+    effects:
+    - status: regenerate
+      turns: 4
+      amount: 3
+
+  # --- illusionist (advanced) ---
+  phantasm_strike:
+    label: Phantasm Strike
+    description: A psychic phantasm that blinds one enemy.
+    line: illusionist
+    tier: advanced
+    kind: damage
+    type: psychic
+    stat: CHA
+    scale: 1.2
+    target: one_enemy
+    mp: 4
+    effects:
+    - status: blind
+      turns: 2
+      amount: 0.3
+  mirror_image:
+    label: Mirror Image
+    description: Mirror copies that shield the caster.
+    line: illusionist
+    tier: advanced
+    kind: buff
+    type: none
+    stat: CHA
+    scale: 1.0
+    target: self
+    mp: 3
+    effects:
+    - status: shield
+      turns: 2
+      amount: 6
+  veil_of_fear:
+    label: Veil of Fear
+    description: A psychic veil that fills every enemy with fear.
+    line: illusionist
+    tier: advanced
+    kind: damage
+    type: psychic
+    stat: CHA
+    scale: 1.1
+    target: all_enemies
+    mp: 7
+    effects:
+    - status: fear
+      turns: 2
+      amount: 1
+  false_path:
+    label: False Path
+    description: Hastens one ally along a false path.
+    line: illusionist
+    tier: advanced
+    kind: buff
+    type: none
+    stat: CHA
+    scale: 1.0
+    target: one_ally
+    mp: 4
+    effects:
+    - status: haste
+      turns: 2
+      amount: 0.3
+
+  # --- spellbinder (advanced) ---
+  binding_word:
+    label: Binding Word
+    description: A psychic word that silences one enemy.
+    line: spellbinder
+    tier: advanced
+    kind: debuff
+    type: psychic
+    stat: CHA
+    scale: 1.0
+    target: one_enemy
+    mp: 3
+    effects:
+    - status: silence
+      turns: 2
+      amount: 1
+  silver_chains:
+    label: Silver Chains
+    description: Psychic chains that root one enemy in place.
+    line: spellbinder
+    tier: advanced
+    kind: damage
+    type: psychic
+    stat: CHA
+    scale: 1.4
+    target: one_enemy
+    mp: 5
+    effects:
+    - status: root
+      turns: 2
+      amount: 1
+  barbed_chain:
+    label: Barbed Chain
+    description: A piercing chain that cuts one enemy.
+    line: spellbinder
+    tier: advanced
+    kind: damage
+    type: piercing
+    stat: CHA
+    scale: 1.2
+    target: one_enemy
+    mp: 4
+    effects: []
+  hold_fast:
+    label: Hold Fast
+    description: A force-word that stuns every enemy for a turn.
+    line: spellbinder
+    tier: advanced
+    kind: damage
+    type: force
+    stat: CHA
+    scale: 0.9
+    target: all_enemies
+    mp: 8
+    effects:
+    - status: stun
+      turns: 1
+      amount: 1
+  binding_pact:
+    label: Binding Pact
+    description: Binds the caster to a pact, so it guards its allies.
+    line: spellbinder
+    tier: advanced
+    kind: buff
+    type: none
+    stat: CHA
+    scale: 1.0
+    target: self
+    mp: 4
+    effects:
+    - status: guard
+      turns: 2
+      amount: 1
+
+  # --- runesmith (basic and advanced) ---
+  rune_spark:
+    label: Rune Spark
+    description: A carved rune that hurls a spark of force at one enemy.
+    line: runesmith
+    tier: basic
+    kind: damage
+    type: force
+    stat: INT
+    scale: 1.0
+    target: one_enemy
+    mp: 3
+    effects: []
+  carved_ward:
+    label: Carved Ward
+    description: A carved rune that shields one ally.
+    line: runesmith
+    tier: basic
+    kind: buff
+    type: none
+    stat: WIS
+    scale: 1.0
+    target: one_ally
+    mp: 4
+    effects:
+    - status: shield
+      turns: 3
+      amount: 5
+  rune_fire:
+    label: Rune of Fire
+    description: A fire rune that burns one enemy.
+    line: runesmith
+    tier: advanced
+    kind: damage
+    type: fire
+    stat: INT
+    scale: 1.5
+    target: one_enemy
+    mp: 6
+    effects:
+    - status: burn
+      turns: 2
+      amount: 2
+  rune_lash:
+    label: Rune Lash
+    description: A force-lash that weakens one enemy's blows.
+    line: runesmith
+    tier: advanced
+    kind: debuff
+    type: force
+    stat: INT
+    scale: 1.2
+    target: one_enemy
+    mp: 5
+    effects:
+    - status: weaken
+      turns: 2
+      amount: 0.2
+  runic_haste:
+    label: Runic Haste
+    description: A rune that hastens every ally.
+    line: runesmith
+    tier: advanced
+    kind: buff
+    type: none
+    stat: INT
+    scale: 1.0
+    target: all_allies
+    mp: 9
+    effects:
+    - status: haste
+      turns: 3
+      amount: 0.25
+
+  # --- enchanter (basic and advanced) ---
+  enchanters_hymn:
+    label: Enchanter's Hymn
+    description: A hymn that slowly regenerates every ally.
+    line: enchanter
+    tier: basic
+    kind: buff
+    type: none
+    stat: CHA
+    scale: 0.8
+    target: all_allies
+    mp: 5
+    effects:
+    - status: regenerate
+      turns: 2
+      amount: 2
+  honeyed_word:
+    label: Honeyed Word
+    description: A psychic word that weakens one enemy's blows.
+    line: enchanter
+    tier: basic
+    kind: debuff
+    type: psychic
+    stat: CHA
+    scale: 0.9
+    target: one_enemy
+    mp: 4
+    effects:
+    - status: weaken
+      turns: 2
+      amount: 0.15
+  sweet_offer:
+    label: Sweet Offer
+    description: A psychic offer that charms one enemy for two turns.
+    line: enchanter
+    tier: advanced
+    kind: debuff
+    type: psychic
+    stat: CHA
+    scale: 1.1
+    target: one_enemy
+    mp: 4
+    effects:
+    - status: charm
+      turns: 2
+      amount: 1
+  cleansing_hymn:
+    label: Cleansing Hymn
+    description: Removes the bleed, poison and burn from one ally.
+    line: enchanter
+    tier: advanced
+    kind: cleanse
+    type: none
+    stat: CHA
+    scale: 1.0
+    target: one_ally
+    mp: 4
+    effects:
+      cleanse: [bleed, poison, burn]
+
+  # --- warder (basic and advanced) ---
+  warding_touch:
+    label: Warding Touch
+    description: Restores hit points to one ally with a warding touch.
+    line: warder
+    tier: basic
+    kind: heal
+    type: none
+    stat: WIS
+    scale: 1.0
+    target: one_ally
+    mp: 3
+    effects: []
+  rune_ward:
+    label: Rune Ward
+    description: A rune of ward that shields the caster.
+    line: warder
+    tier: basic
+    kind: buff
+    type: none
+    stat: WIS
+    scale: 1.0
+    target: self
+    mp: 3
+    effects:
+    - status: shield
+      turns: 3
+      amount: 4
+  warding_circle:
+    label: Warding Circle
+    description: Restores hit points to every ally in the circle.
+    line: warder
+    tier: advanced
+    kind: heal
+    type: none
+    stat: WIS
+    scale: 0.7
+    target: all_allies
+    mp: 8
+    effects: []
+  radiant_bulwark:
+    label: Radiant Bulwark
+    description: A radiant strike that leaves one enemy vulnerable.
+    line: warder
+    tier: advanced
+    kind: damage
+    type: radiant
+    stat: WIS
+    scale: 1.2
+    target: one_enemy
+    mp: 4
+    effects:
+    - status: vulnerable
+      turns: 2
+      amount: 0.2
+  hex_script:
+    label: Hex Script
+    description: A psychic script that blinds one enemy.
+    line: warder
+    tier: basic
+    kind: damage
+    type: psychic
+    stat: WIS
+    scale: 0.9
+    target: one_enemy
+    mp: 3
+    effects:
+    - status: blind
+      turns: 2
+      amount: 0.2
+  stone_skin:
+    label: Stone Skin
+    description: The caster's skin hardens, so it guards its allies.
+    line: warder
+    tier: basic
+    kind: buff
+    type: none
+    stat: CON
+    scale: 1.0
+    target: self
+    mp: 2
+    effects:
+    - status: guard
+      turns: 2
+      amount: 1
+  taunting_ward:
+    label: Taunting Ward
+    description: A ward that taunts one enemy, so it must attack the caster.
+    line: warder
+    tier: advanced
+    kind: debuff
+    type: none
+    stat: WIS
+    scale: 1.0
+    target: one_enemy
+    mp: 3
+    effects:
+    - status: taunt
+      turns: 2
+      amount: 1
+  aegis_of_faith:
+    label: Aegis of Faith
+    description: A radiant burst that hits every enemy.
+    line: warder
+    tier: epic
+    kind: damage
+    type: radiant
+    stat: WIS
+    scale: 1.6
+    target: all_enemies
+    mp: 12
+    effects: []
+  wardens_cleanse:
+    label: Warden's Cleanse
+    description: Removes the weaken and vulnerable from one ally.
+    line: warder
+    tier: advanced
+    kind: cleanse
+    type: none
+    stat: WIS
+    scale: 1.0
+    target: one_ally
+    mp: 6
+    effects:
+      cleanse: [weaken, vulnerable]

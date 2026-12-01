@@ -9,6 +9,8 @@
 lines:
   marrow_brood:
     label: Marrow brood
+    rebirth: true
+    family: brood
     description: The brood of Marrow Wood. Each stage eats its way up from a larva to the queen's guard, and each stage is
       harder to kill than the last.
     stages:
@@ -187,6 +189,7 @@ lines:
         description: A sweep that strikes every foe in the fight. 2 mana per use.
   spinner_brood:
     label: Spinner brood
+    family: brood
     description: The web-weavers. They wait in the silk and bind the foe before they strike.
     stages:
     - id: web_drone
@@ -306,6 +309,7 @@ lines:
         description: A cage of curse that weakens the foe and leaves it open to blows. 5 mana per use.
   stalker_brood:
     label: Stalker brood
+    family: brood
     description: The ambushers. Quick, quiet and patient, they strike from where the foe is not looking.
     stages:
     - id: nymph
@@ -424,6 +428,7 @@ lines:
         description: A mark that makes the foe the next target of every blow. 6 mana per use.
   burrower_brood:
     label: Burrower brood
+    family: brood
     description: The diggers. Heavy and slow to start, they make a wall of their own bodies and break the line.
     stages:
     - id: burrow_grub
@@ -543,6 +548,7 @@ lines:
         description: A crushing bite that stuns the foe for two turns. 4 mana per use.
   undead_spirit:
     label: Undead spirit
+    family: undead
     description: 'A wandering spirit that settles into a body: a zombie or a skeleton.'
     stages:
     - id: spirit
@@ -564,6 +570,7 @@ lines:
         description: A cold touch that weakens the living for two turns. 3 mana per use.
   zombie:
     label: Zombie
+    family: undead
     description: A body that will not stay down, and grows heavier as it rots.
     stages:
     - id: zombie
@@ -611,6 +618,7 @@ lines:
         description: 'A heavy shove that knocks the foe off balance: it loses its next turn. 2 mana per use.'
   skeleton:
     label: Skeleton
+    family: undead
     description: Bone that has learned to fight, and then to lead.
     stages:
     - id: skeleton
@@ -690,6 +698,7 @@ lines:
         description: A crushing blow that stuns the foe for two turns. 4 mana per use.
   worm:
     label: Giant worm
+    family: bug
     description: A slow worm that grows into a bully of the soil.
     stages:
     - id: giant_worm
@@ -738,6 +747,7 @@ lines:
         description: 'A shove that knocks the foe off balance: it loses its next turn. 2 mana per use.'
   grasshopper:
     label: Giant grasshopper
+    family: bug
     description: A leaper of the grass that grows into a devil of the fields.
     stages:
     - id: giant_grasshopper
@@ -785,6 +795,7 @@ lines:
         description: A hopper's stance. +4% attack.
   ant_larva:
     label: Ant larva
+    family: bug
     description: A soft grub that becomes a worker or a soldier.
     stages:
     - id: ant_larva
@@ -806,6 +817,8 @@ lines:
         description: A small bite that bleeds. 2 mana per use.
   ant_worker:
     label: Worker ant
+    rebirth: true
+    family: bug
     description: The colony's hands. Most grow no further, but a few become queens.
     stages:
     - id: worker_ant
@@ -886,6 +899,7 @@ lines:
         description: The swarm sweeps every foe in the fight. 2 mana per use.
   ant_soldier:
     label: Soldier ant
+    family: bug
     description: The colony's shield and spear. It may become a general, or leave as a scout.
     stages:
     - id: soldier_ant
@@ -935,6 +949,7 @@ lines:
         description: A sweep that strikes every foe in the fight. 2 mana per use.
   ant_scout:
     label: Scout ant
+    family: bug
     description: A quick ant that finds the way and the weak point.
     stages:
     - id: scout_ant
@@ -964,6 +979,7 @@ lines:
         description: Keen eyes see the blow first. +3% defence.
   evil_chicken:
     label: Evil chicken
+    family: bird
     description: A fowl gone wrong, that pecks and grows into something worse.
     stages:
     - id: evil_chicken
@@ -1075,6 +1091,7 @@ lines:
         description: Three heads, three fights. +6% strength.
   blue_slime:
     label: Blue slime
+    family: slime
     description: A harmless ooze that can grow into a red, green or yellow slime.
     stages:
     - id: blue_slime
@@ -1096,6 +1113,7 @@ lines:
         description: A wet skin that turns magic. +3% ward.
   red_slime:
     label: Red slime
+    family: slime
     description: A hot ooze that burns through to gold.
     stages:
     - id: red_slime
@@ -1144,6 +1162,7 @@ lines:
         description: A burning blast that sets the foe alight for two turns. 8 mana per use.
   green_slime:
     label: Green slime
+    family: slime
     description: A sour ooze that grows into a silver slime.
     stages:
     - id: green_slime
@@ -1192,6 +1211,7 @@ lines:
         description: A cold spit that slows the foe. 3 mana per use.
   yellow_slime:
     label: Yellow slime
+    family: slime
     description: A sticky ooze that can turn black or white.
     stages:
     - id: yellow_slime
@@ -1213,6 +1233,7 @@ lines:
         description: A sticky cord that stuns the foe for a turn. 3 mana per use.
   black_slime:
     label: Black slime
+    family: slime
     description: A dark ooze that eats the light around it.
     stages:
     - id: black_slime
@@ -1231,6 +1252,7 @@ lines:
         description: A jarring chord through every foe in the region. 4 mana per use.
   white_slime:
     label: White slime
+    family: slime
     description: A pale ooze that brings healing and sleep.
     stages:
     - id: white_slime
@@ -1254,3 +1276,371 @@ lines:
         mp: 3
         gear: any
         description: A mending for a wounded ally. 3 mana per use.
+  serpent_line:
+    label: Serpent line
+    rebirth: true
+    family: serpent
+    description: Serpents that start in the grass and grow long enough to hunt the roads.
+    stages:
+    - id: serpent_hatchling
+      label: Hatchling
+      rating: F
+      cost: 0
+      essence: 8
+      skills:
+      - id: serpent_sheen
+        label: Sheen
+        kind: passive
+        effect:
+          defence: 0.02
+        gear: any
+        description: A young skin. +2% defence.
+    - id: adder
+      label: Adder
+      rating: D
+      cost: 8
+      requires:
+        level: 3
+        age: 2
+      essence: 14
+      growth:
+        CON: 2
+      skills:
+      - id: serpent_venom_fang
+        label: Venom Fang
+        kind: active
+        ability: venom_fang
+        action: serpent_venom_fang
+        mp: 2
+        gear: any
+        description: A venomous bite. 2 mana per use.
+      - id: adder_coil
+        label: Adder coil
+        kind: passive
+        effect:
+          defence: 0.04
+        gear: any
+        description: Coiled tight. +4% defence.
+    - id: great_serpent
+      label: Great serpent
+      rating: B
+      cost: 14
+      requires:
+        level: 10
+        age: 5
+        stats:
+          CON: 12
+        skills:
+        - adder_coil
+      essence: 22
+      growth:
+        CON: 4
+      skills:
+      - id: serpent_constrict
+        label: Constrict
+        kind: active
+        ability: constrict
+        action: serpent_constrict
+        mp: 3
+        gear: any
+        description: Wraps the foe and slows it. 3 mana per use.
+      - id: sidewinder_glide
+        label: Sidewinder glide
+        kind: passive
+        effect:
+          dodge: 0.05
+        gear: any
+        description: Slips sideways. +5% dodge.
+    - id: wyrm
+      label: Wyrm
+      rating: A
+      cost: 20
+      requires:
+        level: 16
+        age: 8
+        stats:
+          CON: 16
+        skills:
+        - sidewinder_glide
+      essence: 34
+      growth:
+        CON: 6
+      skills:
+      - id: serpent_death_roll
+        label: Death Roll
+        kind: active
+        ability: death_roll
+        action: serpent_death_roll
+        mp: 4
+        gear: any
+        description: A roll that crushes and stuns. 4 mana per use.
+      - id: wyrm_scales
+        label: Wyrm scales
+        kind: passive
+        effect:
+          defence: 0.08
+        gear: any
+        description: Thick scales. +8% defence.
+  cat_line:
+    label: Cat line
+    rebirth: true
+    family: cat
+    description: Cats that stalk the high grass and grow fast enough to bring down a deer.
+    stages:
+    - id: kitten
+      label: Kitten
+      rating: F
+      cost: 0
+      essence: 7
+      skills:
+      - id: feline_poise
+        label: Feline poise
+        kind: passive
+        effect:
+          dodge: 0.02
+        gear: any
+        description: Lands on its feet. +2% dodge.
+    - id: stalking_cat
+      label: Stalking cat
+      rating: D
+      cost: 8
+      requires:
+        level: 3
+        age: 2
+      essence: 14
+      growth:
+        DEX: 2
+      skills:
+      - id: cat_pounce
+        label: Pounce
+        kind: active
+        ability: pounce
+        action: cat_pounce
+        mp: 2
+        gear: any
+        description: A quick leap from cover. 2 mana per use.
+      - id: padded_steps
+        label: Padded steps
+        kind: passive
+        effect:
+          dodge: 0.04
+        gear: any
+        description: Silent steps. +4% dodge.
+    - id: sabre_cat
+      label: Sabre cat
+      rating: C
+      cost: 14
+      requires:
+        level: 8
+        age: 4
+        stats:
+          DEX: 12
+        skills:
+        - padded_steps
+      essence: 22
+      growth:
+        STR: 2
+        DEX: 2
+      skills:
+      - id: cat_rake
+        label: Rake
+        kind: active
+        ability: rake
+        action: cat_rake
+        mp: 2
+        gear: any
+        description: Tears the foe and makes it bleed. 2 mana per use.
+      - id: keen_sight
+        label: Keen sight
+        kind: passive
+        effect:
+          crit_chance: 0.03
+        gear: any
+        description: Sees the weak point. +3% crit chance.
+    - id: dire_cat
+      label: Dire cat
+      rating: A
+      cost: 22
+      requires:
+        level: 16
+        age: 7
+        stats:
+          DEX: 16
+        skills:
+        - keen_sight
+      essence: 34
+      growth:
+        STR: 3
+      skills:
+      - id: cat_savage_leap
+        label: Savage Leap
+        kind: active
+        ability: savage_leap
+        action: cat_savage_leap
+        mp: 4
+        gear: any
+        description: A heavy leap that stuns. 4 mana per use.
+      - id: dire_pounce
+        label: Dire pounce
+        kind: passive
+        effect:
+          attack: 0.05
+        gear: any
+        description: Strikes harder. +5% attack.
+  elemental_line:
+    label: Elemental line
+    rebirth: true
+    family: elemental
+    description: Elementals that gather from the land. Each one takes a random element when it forms.
+    stages:
+    - id: spark
+      label: Spark
+      rating: F
+      cost: 0
+      essence: 6
+      skills:
+      - id: elem_fire_touch
+        label: Fire Touch
+        kind: active
+        ability: fire_touch
+        action: elem_fire_touch
+        mp: 1
+        element: fire
+        gear: any
+        description: A small touch of fire. 1 mana per use.
+      - id: elem_frost_touch
+        label: Frost Touch
+        kind: active
+        ability: frost_touch
+        action: elem_frost_touch
+        mp: 1
+        element: frost
+        gear: any
+        description: A small touch of frost. 1 mana per use.
+      - id: elem_lightning_touch
+        label: Lightning Touch
+        kind: active
+        ability: lightning_touch
+        action: elem_lightning_touch
+        mp: 1
+        element: lightning
+        gear: any
+        description: A small touch of lightning. 1 mana per use.
+    - id: wisp
+      label: Wisp
+      rating: D
+      cost: 8
+      requires:
+        level: 3
+        age: 2
+      essence: 12
+      growth:
+        INT: 2
+      skills:
+      - id: elem_fire_bolt
+        label: Fire Bolt
+        kind: active
+        ability: fire_bolt
+        action: elem_fire_bolt
+        mp: 2
+        element: fire
+        gear: any
+        description: A bolt of fire. 2 mana per use.
+      - id: elem_frost_bolt
+        label: Frost Bolt
+        kind: active
+        ability: frost_bolt
+        action: elem_frost_bolt
+        mp: 2
+        element: frost
+        gear: any
+        description: A bolt of frost. 2 mana per use.
+      - id: elem_lightning_bolt
+        label: Lightning Bolt
+        kind: active
+        ability: lightning_bolt
+        action: elem_lightning_bolt
+        mp: 2
+        element: lightning
+        gear: any
+        description: A bolt of lightning. 2 mana per use.
+    - id: storm_elemental
+      label: Storm elemental
+      rating: B
+      cost: 14
+      requires:
+        level: 9
+        age: 5
+        stats:
+          INT: 12
+      essence: 20
+      growth:
+        INT: 3
+      skills:
+      - id: elem_fire_strike
+        label: Fire Strike
+        kind: active
+        ability: fire_strike
+        action: elem_fire_strike
+        mp: 3
+        element: fire
+        gear: any
+        description: A strike of fire. 3 mana per use.
+      - id: elem_frost_strike
+        label: Frost Strike
+        kind: active
+        ability: frost_strike
+        action: elem_frost_strike
+        mp: 3
+        element: frost
+        gear: any
+        description: A strike of frost. 3 mana per use.
+      - id: elem_lightning_strike
+        label: Lightning Strike
+        kind: active
+        ability: lightning_strike
+        action: elem_lightning_strike
+        mp: 3
+        element: lightning
+        gear: any
+        description: A strike of lightning. 3 mana per use.
+    - id: primal_elemental
+      label: Primal elemental
+      rating: A
+      cost: 22
+      requires:
+        level: 16
+        age: 8
+        stats:
+          INT: 16
+      essence: 30
+      growth:
+        INT: 4
+      skills:
+      - id: elem_fire_burst
+        label: Fire Burst
+        kind: active
+        ability: fire_burst
+        action: elem_fire_burst
+        mp: 4
+        element: fire
+        gear: any
+        description: A burst of fire that hits every foe. 4 mana per use.
+      - id: elem_frost_burst
+        label: Frost Burst
+        kind: active
+        ability: frost_burst
+        action: elem_frost_burst
+        mp: 4
+        element: frost
+        gear: any
+        description: A burst of frost that hits every foe. 4 mana per use.
+      - id: elem_lightning_burst
+        label: Lightning Burst
+        kind: active
+        ability: lightning_burst
+        action: elem_lightning_burst
+        mp: 4
+        element: lightning
+        gear: any
+        description: A burst of lightning that hits every foe. 4 mana per use.

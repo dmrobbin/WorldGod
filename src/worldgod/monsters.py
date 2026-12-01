@@ -14,6 +14,7 @@ from __future__ import annotations
 import random
 
 from .combat import DAMAGE_TYPES
+from .enchant_keys import known_key
 from .model import Event
 
 STATS = ("STR", "DEX", "CON", "INT", "WIS", "CHA")
@@ -87,13 +88,49 @@ def start_line(content, person, line_id: str, cycle: int) -> None:
             person.skills.append(skill["id"])
 
 
+def rebirth_multiplier(content, person) -> float:
+    """How much each stage's growth is multiplied after a monster's rebirths: the first rebirth gives first_growth, each
+    later one adds one more. A monster that has not been reborn grows at 1."""
+    n = getattr(person, "rebirths", 0)
+    if n <= 0:
+        return 1.0
+    return float(content.config["monsters"]["rebirth"]["first_growth"]) + (n - 1)
+
+
+def rebirth_label(content, n: int) -> str:
+    """The name of a monster's n-th rebirth: the configured names, then 'rebirth n'."""
+    cfg = content.config["monsters"]["rebirth"]
+    names = cfg["names"]
+    return names[n - 1] if 1 <= n <= len(names) else cfg["beyond"].format(n=n)
+
+
+def can_rebirth(content, person) -> bool:
+    """A monster on a line that allows rebirth, at the line's top stage, can return to its base form."""
+    line = line_of(content, person)
+    return bool(line and line.get("rebirth") and current_stage(content, person) is not None
+                and next_stage(content, person) is None)
+
+
+def rebirth(content, person, cycle: int) -> None:
+    """Return a top-stage monster to its line's first stage. It keeps its stats and skills, loses its mutations, and
+    its later growth is multiplied by its rebirth multiplier."""
+    line = line_of(content, person)
+    person.rebirths = getattr(person, "rebirths", 0) + 1
+    person.mutations = {}
+    person.mutation_order = []
+    person.stage = line["stages"][0]["id"]
+    person.stage_cycle = cycle
+
+
 def evolve(content, person, stage: dict, cycle: int) -> None:
     """Spend the bio-mass, move to the stage, grow its stats once, and teach it its skills."""
+    person.evolutions = getattr(person, "evolutions", 0) + 1  # counted across rebirths
     person.biomass -= stage.get("cost", 0)
     person.stage = stage["id"]
     person.stage_cycle = cycle
+    multiplier = rebirth_multiplier(content, person)
     for stat, amount in stage.get("growth", {}).items():
-        person.stats[stat] = person.stats.get(stat, 0.0) + amount
+        person.stats[stat] = person.stats.get(stat, 0.0) + amount * multiplier
     for skill in stage.get("skills", []):
         if skill["id"] not in person.skills:
             person.skills.append(skill["id"])
@@ -149,24 +186,48 @@ def mutation_problems(content) -> list[str]:
             out.append(f"{where}: upgrades a mutation that does not exist: {spec['upgrades']}")
         if spec.get("trigger", "passive") != "passive" and not spec.get("status"):
             out.append(f"{where}: a triggered mutation needs a status")
+        for key in spec.get("effect", {}):
+            if key not in ("armour_flat", "defence") and not known_key(key):  # defence: a body part that hardens
+                out.append(f"{where}: unknown effect key {key}")
     return out
 
 
+def armour_from_growth(content, person) -> float:
+    """Flat armour a monster gains from its evolutions: config monsters.armour_per_evolution for each evolution it has
+    made in total, counting across rebirths."""
+    if line_of(content, person) is None:
+        return 0.0
+    return float(content.config["monsters"].get("armour_per_evolution", 0.0)) * getattr(person, "evolutions", 0)
+
+
 def grow_mutation(world, content, person, cycle: int) -> str | None:
-    """A monster that evolves grows one body part: a random tier-1 part for an open slot, or, when every slot is
-    filled, a random upgrade of a part it already has. A player-controlled creature will pick through
-    world.settings["mutation_chooser"] instead, if one is set: chooser(world, person, options) -> mutation id or None."""
+    """After an evolution a monster grows config monsters.mutations_per_evolution body parts, one after another. Each
+    part is chosen from what it can grow now: a tier-1 part for an open slot, or an upgrade of a part it already has
+    (so upgrades are available straight away, not only once every slot is full). A player-controlled creature picks
+    through world.settings["mutation_chooser"] if one is set: chooser(world, person, options) -> mutation id or None.
+    Returns the last part grown, or None if none could be."""
+    count = int(content.config.get("monsters", {}).get("mutations_per_evolution", 1))
+    last = None
+    for index in range(count):
+        pick = _grow_one_mutation(world, content, person, cycle, index)
+        if pick is None:
+            break
+        last = pick
+    return last
+
+
+def _grow_one_mutation(world, content, person, cycle: int, index: int) -> str | None:
     mutations = content.mutations or {}
     if not mutations:
         return None
-    rng = random.Random(f"{world.seed}:{cycle}:mutate:{person.id}")
+    rng = random.Random(f"{world.seed}:{cycle}:mutate:{person.id}:{index}")
+    line = content.monsters.get(getattr(person, "monster_line", "") or "", {})
+    family = line.get("family")  # a creature grows only the parts of its own family
+    mine = {m: spec for m, spec in mutations.items() if family is None or spec.get("family", family) == family}
     open_slots = [slot for slot in MUTATION_SLOTS if slot not in person.mutations]
-    if open_slots:
-        options = sorted(m for m, spec in mutations.items()
-                         if spec["slot"] in open_slots and not spec.get("upgrades"))
-    else:
-        options = sorted(m for m, spec in mutations.items()
-                         if spec.get("upgrades") and person.mutations.get(spec["slot"]) == spec["upgrades"])
+    options = sorted(
+        [m for m, spec in mine.items() if spec["slot"] in open_slots and not spec.get("upgrades")]
+        + [m for m, spec in mine.items() if spec.get("upgrades") and person.mutations.get(spec["slot"]) == spec["upgrades"]])
     if not options:
         return None
     chooser = world.settings.get("mutation_chooser")
@@ -187,19 +248,19 @@ def grow_mutation(world, content, person, cycle: int) -> str | None:
 
 
 def refresh_name(content, person) -> None:
-    """A monster's name is its grown parts, in order, then its line and stage, as in
-    'Brainy-regenerating-armored Marrow Brood Spitter'. A creature with no line keeps its name."""
+    """A monster's name is three parts: its title (the rebirth, such as Elite, if it has been reborn), its prefix (the
+    adjectives of its body parts, in the order they were grown, as in gliding-hooked-raking), and its base (its current
+    form, such as Basilisk). A creature with no line keeps its name."""
     line = content.monsters.get(getattr(person, "monster_line", "") or "")
     if line is None:
         return
     stage = current_stage(content, person) or {}
-    adjectives = [content.mutations[m].get("adjective", content.mutations[m].get("label", m).lower())
+    adjectives = [content.mutations[m].get("adjective", content.mutations[m].get("label", m)).lower()
                   for m in person.mutation_order if m in content.mutations]
-    words = [a.lower() for a in adjectives]
-    if words:
-        words[0] = words[0][:1].upper() + words[0][1:]
-    prefix = ("-".join(words) + " ") if words else ""
-    person.name = f"{prefix}{line.get('label', '').title()} {stage.get('label', stage.get('id', '')).title()}".strip()
+    title = rebirth_label(content, person.rebirths).title() if getattr(person, "rebirths", 0) else ""
+    prefix = "-".join(adjectives)
+    base = stage.get("label", stage.get("id", "")).title()
+    person.name = " ".join(part for part in (title, prefix, base) if part)
 
 
 def evolve_monsters(world, content, cycle: int) -> None:
@@ -214,13 +275,19 @@ def evolve_monsters(world, content, cycle: int) -> None:
                                       text=f"{person.name} branches into {entry.get('label', entry['id'])}.", actor=person.id))
             continue
         nxt = next_stage(content, person)
+        if nxt is None and can_rebirth(content, person):
+            rebirth(content, person, cycle)
+            refresh_name(content, person)
+            world.events.append(Event(cycle=cycle, kind="monster",
+                                      text=f"{person.name} returns to its base form, stronger.", actor=person.id))
+            continue
         if nxt is None or unmet(content, person, nxt, cycle):
             continue
         evolve(content, person, nxt, cycle)
         refresh_name(content, person)
         world.events.append(Event(cycle=cycle, kind="monster", text=f"{person.name} evolves into {nxt.get('label', nxt['id'])}.",
                                   actor=person.id))
-        grow_mutation(world, content, person, cycle)  # each evolution grows a body part
+        grow_mutation(world, content, person, cycle)  # each evolution grows its body parts, once the evolution is done
 
 
 def merge_into_skills(lines: dict, skills: dict) -> None:

@@ -3,6 +3,8 @@ from pathlib import Path
 
 import pytest
 
+from worldgod.enchant_keys import known_key
+
 from worldgod.charisma import persuade_chance
 from worldgod.combat import DAMAGE_TYPES
 from worldgod.charisma import recruit_chance
@@ -10,7 +12,8 @@ from worldgod.content import build_world, load_content
 
 CONTENT_DIR = Path(__file__).resolve().parents[1] / "content"
 KNOWN_EFFECTS = {"strength", "attack", "defence", "per_ally", "rally", "craft", "recruit", "persuade", "ward",
-                 "dodge", "crit_chance", "crit_damage", "yield", "provision"} | set(DAMAGE_TYPES)
+                 "dodge", "crit_chance", "crit_damage", "yield", "provision",
+                 "brew_yield", "tax_yield", "muster_strength", "enchant_success", "enhance_chance"} | set(DAMAGE_TYPES)
 
 
 @pytest.fixture
@@ -20,7 +23,7 @@ def content():
 
 def test_every_effect_key_is_known_to_the_engine(content):
     for sid, s in content.skills.items():
-        assert set(s.get("effect", {})) <= KNOWN_EFFECTS, sid
+        assert all(k in KNOWN_EFFECTS or known_key(k) for k in s.get("effect", {})), sid  # known_key: the identity and enchantment keys
 
 
 def test_pleasant_company_helps_recruiting_not_defence(content):

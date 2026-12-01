@@ -325,7 +325,11 @@ def apply_effects(action: dict, actor, target_id: str | None, world: World, rng)
             actor.knowledge = max(0.0, actor.knowledge + value)
         elif key == "power":
             before = actor.power
-            actor.power = max(0.0, actor.power + value)
+            amount = value
+            if "recruit" in action.get("tags", []):  # musters: a commander's skill drills more people into the ranks
+                from .skills import passive_total
+                amount = value * (1 + passive_total(world, actor, "muster_strength"))
+            actor.power = max(0.0, actor.power + amount)
             world.record("power", subject, label, actor.power - before)
         elif key == "lay_low":
             pass  # the faction's chaos and coin are damped for the cycle; see cycle.run_cycle
@@ -364,7 +368,8 @@ def apply_effects(action: dict, actor, target_id: str | None, world: World, rng)
             from .money import levy, purse_of, treasury_of
             dst = purse_of(world, actor.region) or treasury_of(world, actor.region)
             if dst is not None:
-                levy(world, actor.region, value, dst, label)
+                from .skills import passive_total  # a steward's or king's skill brings in more of the same levy
+                levy(world, actor.region, value * (1 + passive_total(world, actor, "tax_yield")), dst, label)
         elif key == "loot":  # plunder and extortion: taken from the people of the region by the actor
             from .money import levy, person_account
             levy(world, actor.region, value, person_account(world, actor), label)
@@ -429,7 +434,9 @@ def apply_effects(action: dict, actor, target_id: str | None, world: World, rng)
             payer.inventory[f"brood_essence_{grade}"] -= 1.0
             option = rng.choice(enchant_options_for(world.content, item))
             burn(world, person_account(world, payer), enchant_cost(world.content, option), f"{who} enchants {label(item)}")
-            if rng.random() < enchant_success(world.content, option):
+            from .skills import passive_total  # an enchanter's skill raises the chance the enchantment takes
+            chance = min(1.0, enchant_success(world.content, option) + passive_total(world, actor, "enchant_success"))
+            if rng.random() < chance:
                 item.enchantment = option
                 item.enchant_tier = grade
                 item.enchant_name = world.content.config["gear"]["enchantment"]["options"][option]["label"]
@@ -457,7 +464,9 @@ def apply_effects(action: dict, actor, target_id: str | None, world: World, rng)
             cost = enhance_cost(world.content, item.enhancement)
             payer = world.npcs.get(item.owner, actor) if item.owner else actor  # the owner of the gear pays for its upgrade
             burn(world, person_account(world, payer), cost, f"{who} enhances {label(item)}")
-            if rng.random() < enhance_chance(world.content, item.enhancement):
+            from .skills import passive_total  # a smith's skill raises the chance an enhancement works
+            chance = min(1.0, enhance_chance(world.content, item.enhancement) + passive_total(world, actor, "enhance_chance"))
+            if rng.random() < chance:
                 item.enhancement += 1
                 result["enhanced"] = label(item)
             else:
@@ -514,9 +523,11 @@ def apply_effects(action: dict, actor, target_id: str | None, world: World, rng)
                     result["destroyed"] = target_id
         elif key == "brew":  # a consumable made by the actor: it goes into their inventory
             item = value["item"]
-            actor.inventory[item] = actor.inventory.get(item, 0.0) + value["qty"]
+            from .skills import passive_total  # a healer's or brewer's skill makes more from the same brew
+            qty = value["qty"] * (1 + passive_total(world, actor, "brew_yield"))
+            actor.inventory[item] = actor.inventory.get(item, 0.0) + qty
         elif key == "forge":
-            made = forge(world, actor, value["category"], value["material"], rng)
+            made = forge(world, actor, value["category"], value["material"], rng, value.get("names"))
             result["forged"] = made.id
         elif key == "spend_mp":
             actor.mp = max(0.0, actor.mp - value)

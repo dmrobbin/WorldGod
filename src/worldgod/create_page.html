@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WorldGod: create a character</title>
+<style>
+  :root {
+    --bg: #f6f5f1; --card: #ffffff; --fg: #1d1d1b; --muted: #6b6a64; --line: #d9d6cc;
+    --accent: #2f6f5e; --accent-fg: #ffffff; --danger: #a33a2c; --focus: #1a4fb8; --bar-bg: #e6e3d9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1b1c1a; --card: #242622; --fg: #ecebe4; --muted: #a6a59b; --line: #3a3c36;
+      --accent: #5fb39c; --accent-fg: #10231e; --danger: #e38a7c; --focus: #8fb4ff; --bar-bg: #34362f;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--fg); }
+  header { padding: 14px 16px; border-bottom: 1px solid var(--line); }
+  h1 { font-size: 1.2rem; margin: 0 0 10px; }
+  ol.steps { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; }
+  ol.steps li { font-size: 0.85rem; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); }
+  ol.steps li[aria-current="step"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  ol.steps li.done { color: var(--fg); }
+  main { max-width: 760px; margin: 0 auto; padding: 16px; }
+  section.screen { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
+  h2 { font-size: 1.15rem; margin: 0 0 6px; }
+  .muted { color: var(--muted); }
+  .error { color: var(--danger); font-weight: 600; }
+  button, input[type="text"], select { font: inherit; color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; min-height: 44px; }
+  button { cursor: pointer; }
+  button:hover:not(:disabled) { border-color: var(--accent); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  button.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; margin-top: 16px; }
+  .choices { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); margin-top: 12px; }
+  .choice { text-align: left; display: block; width: 100%; }
+  .choice[aria-checked="true"] { border: 2px solid var(--accent); }
+  .choice small { display: block; color: var(--muted); font-size: 0.8rem; }
+  .choice.forbidden { opacity: 0.5; }
+  label { display: block; margin-top: 12px; font-weight: 600; }
+  input[type="range"] { width: 100%; margin-top: 6px; }
+  .gear-card { border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-top: 12px; }
+  .gear-card h3 { margin: 0 0 6px; font-size: 1rem; }
+  .field { display: grid; gap: 4px; margin-top: 8px; }
+  .bar { height: 8px; background: var(--bar-bg); border-radius: 999px; }
+  .checks { display: grid; gap: 6px; margin-top: 8px; }
+  .checks label { font-weight: 400; margin: 0; display: flex; gap: 8px; align-items: center; min-height: 44px; }
+  .summary dt { color: var(--muted); font-size: 0.85rem; margin-top: 8px; }
+  .summary dd { margin: 0; font-weight: 600; }
+  .report li { margin-bottom: 4px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Create a character</h1>
+  <ol class="steps" id="steps" aria-label="Steps"></ol>
+</header>
+<main>
+  <p id="error" class="error" role="alert" hidden></p>
+  <section class="screen" id="screen" aria-live="polite" aria-labelledby="screen-title">
+    <h2 id="screen-title">Loading…</h2>
+    <div id="screen-body"><p class="muted">Getting the options from the server.</p></div>
+    <div class="row">
+      <button type="button" id="back">Back</button>
+      <button type="button" id="next" class="primary">Next</button>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  const STEPS = ["Name", "Class", "Level", "Changes", "Abilities", "Gear", "Review"];
+  const spec = { name: "", startClass: null, level: 20, changes: 0, changeClasses: [], skills: [], gear: [] };
+  let opts = null;
+  let step = 0;
+  let report = null;
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const title = (id) => id.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+
+  function setError(msg) { const el = $("error"); el.textContent = msg || ""; el.hidden = !msg; }
+
+  function classOf(id) { return opts.classes.find((c) => c.id === id); }
+  function lastClass() { return spec.changeClasses.length ? spec.changeClasses[spec.changeClasses.length - 1] : spec.startClass; }
+  function chain() { return [spec.startClass, ...spec.changeClasses].filter(Boolean); }
+
+  function renderSteps() {
+    $("steps").innerHTML = STEPS.map((s, i) =>
+      `<li class="${i < step ? "done" : ""}" ${i === step ? 'aria-current="step"' : ""}>${i + 1}. ${esc(s)}</li>`).join("");
+  }
+
+  function setScreen(title_, html) {
+    renderSteps();
+    $("screen-title").textContent = title_;
+    $("screen-body").innerHTML = html;
+    $("back").disabled = step === 0;
+    $("next").textContent = step === STEPS.length - 1 ? "Start the run" : "Next";
+    const first = $("screen-body").querySelector("input, select, button:not(:disabled)");
+    if (first) first.focus(); else $("screen-title").focus();
+  }
+
+  function classCards(name, selected, excludeForbidden) {
+    return `<div class="choices" role="radiogroup" aria-label="${esc(name)}">` + opts.classes.map((c) => `
+      <button type="button" class="choice" role="radio" data-class="${esc(c.id)}" aria-checked="${c.id === selected}">
+        <b>${esc(c.label || title(c.id))}</b> <small>${esc(c.tier)} · ${esc(c.family)}</small>
+        <small>${esc(c.description || "")}</small>
+        <small>Wears ${esc(c.wear.map(title).join(", "))}</small>
+        <small>Proficient: ${esc(c.proficient.map(title).join(", ") || "none")}</small>
+      </button>`).join("") + `</div>`;
+  }
+
+  function screenName() {
+    setScreen("What is your character called?", `
+      <label for="name">Name (up to ${opts.name.max_length} letters)</label>
+      <input type="text" id="name" maxlength="${opts.name.max_length}" value="${esc(spec.name)}" autocomplete="off">`);
+    $("next").disabled = false;
+  }
+
+  function screenClass() {
+    setScreen("Which combat class does the character start in?", `
+      <p class="muted">Pick one. Every class is listed with its tier, family, the slots it wears, and the categories it is proficient with.</p>
+      ${classCards("Starting class", spec.startClass, false)}`);
+  }
+
+  function screenLevel() {
+    setScreen("What level does the character start at?", `
+      <label for="level">Level: <span id="level-value">${spec.level}</span></label>
+      <input type="range" id="level" min="${opts.level.min}" max="${opts.level.max}" step="1" value="${spec.level}"
+        aria-valuetext="level ${spec.level}">
+      <p class="muted">Between ${opts.level.min} and ${opts.level.max}.</p>`);
+  }
+
+  function screenChanges() {
+    const keep = opts.reclass.retained;
+    setScreen("How many times has the character changed class?", `
+      <p class="muted">Each change keeps part of the stats and the core skills of the class it leaves. Changes keep ${keep.map((k, i) => `${Math.round(k * 100)}% on change ${i + 1}`).join(", ")}.</p>
+      <label for="changes">Changes: <span id="changes-value">${spec.changes}</span></label>
+      <input type="range" id="changes" min="0" max="${opts.reclass.max}" step="1" value="${spec.changes}" aria-valuetext="${spec.changes} changes">
+      <div id="change-picks"></div>`);
+    renderChangePicks();
+  }
+
+  function renderChangePicks() {
+    const box = $("change-picks");
+    if (!box) return;
+    let html = "";
+    for (let i = 0; i < spec.changes; i++) {
+      const picked = spec.changeClasses[i] || "";
+      html += `<h3 style="margin-top:16px">Change ${i + 1}: into</h3>
+        <select id="change-${i}" aria-label="Class for change ${i + 1}">
+          <option value="">Pick a class</option>
+          ${opts.classes.map((c) => `<option value="${esc(c.id)}" ${c.id === picked ? "selected" : ""}>${esc(title(c.id))}</option>`).join("")}
+        </select>`;
+    }
+    box.innerHTML = html;
+  }
+
+  function screenAbilities() {
+    const cls = lastClass();
+    const abil = (opts.abilities[cls] || {}).learnable_at_level || [];
+    const eligible = abil.filter((a) => a.level <= spec.level);
+    const eligibleIds = new Set(eligible.map((a) => a.id));
+    spec.skills = spec.skills.filter((s) => eligibleIds.has(s));
+    // skills that share a choice key are one-of-several: a radio group, one pick per key
+    const groups = {};
+    const singles = [];
+    for (const a of eligible) {
+      if (a.choice) (groups[a.choice] = groups[a.choice] || []).push(a);
+      else singles.push(a);
+    }
+    const skillLine = (a) => `<span>${esc(a.label)} <span class="muted">· level ${a.level} · ${esc(a.kind)}</span>
+      <small class="muted" style="display:block">${esc(a.description || "")}</small></span>`;
+    const choiceHtml = Object.entries(groups).map(([key, list]) => {
+      const picked = list.find((a) => spec.skills.includes(a.id));
+      return `<fieldset class="field" style="border:1px solid var(--line);border-radius:10px;padding:8px">
+        <legend class="muted">Choose one</legend>
+        ${list.map((a) => `<label><input type="radio" name="choice-${esc(key)}" value="${esc(a.id)}" data-skill="${esc(a.id)}" data-choice="${esc(key)}"
+          ${picked && picked.id === a.id ? "checked" : ""}> ${skillLine(a)}</label>`).join("")}
+      </fieldset>`;
+    }).join("");
+    const singleHtml = singles.map((a) => `<label><input type="checkbox" data-skill="${esc(a.id)}"
+      ${spec.skills.includes(a.id) ? "checked" : ""}> ${skillLine(a)}</label>`).join("");
+    setScreen(`Which skills does ${title(cls)} know?`, `
+      <p class="muted">Skills a ${esc(title(cls))} can learn at level ${spec.level}. Tick the ones it has. Where skills share a choice, pick one.</p>
+      <div class="checks">` + (eligible.length ? singleHtml + choiceHtml : `<p class="muted">No skills are unlocked yet at this level.</p>`) + `</div>`);
+  }
+
+  function gearCard(slot, idx) {
+    const cls = lastClass();
+    const cats = (opts.gear.by_class[cls] || {})[slot] || [];
+    const existing = spec.gear.find((g) => g.slot === slot) || {};
+    const pick = existing.category || (cats.find((c) => c.proficient && !c.forbidden) || cats.find((c) => !c.forbidden) || {}).category || "";
+    const material = existing.material || "iron";
+    const grade = existing.grade || "C";
+    const enh = existing.enhancement ?? 0;
+    const ench = existing.enchantment || null;
+    const needsEnchant = material === "brood_parts" || material === "mythril";
+    const essence = opts.gear.essence_grades || [];
+    return `<div class="gear-card" data-slot="${esc(slot)}">
+      <h3>${esc(title(slot))}</h3>
+      <div class="field"><label for="cat-${slot}">Kind of gear</label>
+        <select id="cat-${slot}" data-field="category" data-slot="${esc(slot)}">
+          ${cats.map((c) => `<option value="${esc(c.category)}" ${c.category === pick ? "selected" : ""} ${c.forbidden ? "disabled" : ""}>
+            ${esc(title(c.category))}${c.forbidden ? " (forbidden for this class)" : c.proficient ? "" : " (unskilled)"}</option>`).join("")}
+        </select></div>
+      <div class="field"><label for="mat-${slot}">Material</label>
+        <select id="mat-${slot}" data-field="material" data-slot="${esc(slot)}">
+          ${opts.gear.materials.map((m) => `<option value="${esc(m)}" ${m === material ? "selected" : ""}>${esc(title(m))}</option>`).join("")}
+        </select></div>
+      <div class="field"><label for="grade-${slot}">Grade: <span>${esc(grade)}</span></label>
+        <input type="range" id="grade-${slot}" data-field="grade" data-slot="${esc(slot)}" min="0" max="${opts.gear.grades.length - 1}" step="1"
+          value="${opts.gear.grades.indexOf(grade)}" aria-valuetext="grade ${esc(grade)}"></div>
+      <div class="field"><label for="enh-${slot}">Enhancement: <span>+${enh}</span></label>
+        <input type="range" id="enh-${slot}" data-field="enhancement" data-slot="${esc(slot)}" min="${opts.gear.enhancement.min}"
+          max="${opts.gear.enhancement.max}" step="1" value="${enh}" aria-valuetext="plus ${enh}"></div>
+      ${needsEnchant ? `<div class="field"><label for="ench-${slot}">Enchantment (optional)</label>
+        <select id="ench-${slot}" data-field="enchantment" data-slot="${esc(slot)}">
+          <option value="">None</option>
+          ${Object.entries(opts.gear.enchantments).map(([id, e]) => `<option value="${esc(id)}" ${ench && ench.option === id ? "selected" : ""}>${esc(e.label)} (${esc(e.rarity)})</option>`).join("")}
+        </select>
+        <label for="tier-${slot}">Enchantment tier</label>
+        <select id="tier-${slot}" data-field="tier" data-slot="${esc(slot)}">
+          ${essence.map((g) => `<option value="${esc(g)}" ${ench && ench.tier === g ? "selected" : ""}>${esc(g)}</option>`).join("")}
+        </select></div>` : ""}
+    </div>`;
+  }
+
+  function screenGear() {
+    const cls = lastClass();
+    const wear = (classOf(cls) || {}).wear || [];
+    setScreen(`Gear for ${title(cls)}`, `
+      <p class="muted">One card per slot this class wears. Forbidden kinds are greyed out.</p>
+      ${wear.map((slot, i) => gearCard(slot, i)).join("")}`);
+  }
+
+  function screenReview() {
+    const chainNames = chain().map(title).join(" → ");
+    const gear = spec.gear.map((g) => `<li>${esc(title(g.slot))}: ${esc(title(g.category))}, ${esc(title(g.material))}, grade ${esc(g.grade)}, +${g.enhancement}${g.enchantment ? `, ${esc(g.enchantment.option)} (${esc(g.enchantment.tier)})` : ""}</li>`).join("");
+    const reportHtml = report ? `<h3>Build report</h3><ul class="report">${report.map((r) =>
+      `<li>Change ${r.change} into ${esc(title(r.to))}: kept ${Math.round(r.retained * 100)}%, prerequisites ${esc(r.prerequisites)}</li>`).join("")}</ul>` : "";
+    setScreen("Review", `
+      <dl class="summary">
+        <dt>Name</dt><dd>${esc(spec.name)}</dd>
+        <dt>Classes</dt><dd>${esc(chainNames)}</dd>
+        <dt>Level</dt><dd>${spec.level}</dd>
+        <dt>Skills</dt><dd>${esc(spec.skills.map(title).join(", ") || "none")}</dd>
+        <dt>Gear</dt><dd><ul>${gear || "<li>none</li>"}</ul></dd>
+      </dl>${reportHtml}`);
+  }
+
+  function renderStep() {
+    setError("");
+    if (step === 0) return screenName();
+    if (step === 1) return screenClass();
+    if (step === 2) return screenLevel();
+    if (step === 3) return screenChanges();
+    if (step === 4) return screenAbilities();
+    if (step === 5) return screenGear();
+    return screenReview();
+  }
+
+  // Read the current screen into the spec. Returns an error message or null.
+  function collect() {
+    if (step === 0) {
+      const name = $("name").value.trim();
+      if (!name) return "Give the character a name.";
+      spec.name = name.slice(0, opts.name.max_length);
+    }
+    if (step === 1) {
+      if (!spec.startClass) return "Pick a starting class.";
+    }
+    if (step === 2) spec.level = Number($("level").value);
+    if (step === 3) {
+      for (let i = 0; i < spec.changes; i++) {
+        const v = $(`change-${i}`).value;
+        if (!v) return `Pick a class for change ${i + 1}.`;
+        spec.changeClasses[i] = v;
+      }
+      spec.changeClasses.length = spec.changes;
+    }
+    if (step === 4) {
+      spec.skills = [...document.querySelectorAll("[data-skill]")]
+        .filter((b) => (b.type === "radio" ? b.checked : b.checked))
+        .map((b) => b.dataset.skill);
+    }
+    if (step === 5) {
+      spec.gear = [...document.querySelectorAll(".gear-card")].map((card) => {
+        const slot = card.dataset.slot;
+        const field = (name) => card.querySelector(`[data-field="${name}"]`);
+        const g = {
+          slot,
+          category: field("category").value,
+          material: field("material").value,
+          grade: opts.gear.grades[Number(field("grade").value)],
+          enhancement: Number(field("enhancement").value),
+        };
+        const ench = field("enchantment");
+        if (ench && ench.value) g.enchantment = { option: ench.value, tier: field("tier").value };
+        return g;
+      });
+    }
+    return null;
+  }
+
+  async function next() {
+    const problem = collect();
+    if (problem) return setError(problem);
+    if (step === STEPS.length - 1) return start();
+    step += 1;
+    renderStep();
+  }
+
+  function back() {
+    if (step === 0) return;
+    collect();
+    step -= 1;
+    renderStep();
+  }
+
+  async function start() {
+    setError("");
+    $("next").disabled = true;
+    const body = {
+      name: spec.name,
+      classes: chain(),
+      level: spec.level,
+      skills: spec.skills,
+      gear: spec.gear,
+    };
+    try {
+      const res = await fetch("/character", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const data = await res.json();
+      if (!res.ok) {
+        $("next").disabled = false;
+        return setError(data.error || `The server said ${res.status}`);
+      }
+      report = data.report || data.changes || [];
+      window.location.href = "/";  // the fight page takes over from here
+    } catch (err) {
+      $("next").disabled = false;
+      setError("Could not reach the server: " + err.message);
+    }
+  }
+
+  document.addEventListener("click", (e) => {
+    const card = e.target.closest("[data-class]");
+    if (card && step === 1) {
+      spec.startClass = card.dataset.class;
+      document.querySelectorAll("[data-class]").forEach((b) => b.setAttribute("aria-checked", String(b === card)));
+    }
+  });
+
+  document.addEventListener("input", (e) => {
+    if (e.target.id === "level") {
+      spec.level = Number(e.target.value);
+      $("level-value").textContent = spec.level;
+      e.target.setAttribute("aria-valuetext", `level ${spec.level}`);
+    }
+    if (e.target.id === "changes") {
+      spec.changes = Number(e.target.value);
+      e.target.setAttribute("aria-valuetext", `${spec.changes} changes`);
+      $("changes-value").textContent = spec.changes;
+      renderChangePicks();
+    }
+    if (e.target.dataset && e.target.dataset.field === "grade") {
+      const grade = opts.gear.grades[Number(e.target.value)];
+      e.target.setAttribute("aria-valuetext", `grade ${grade}`);
+      e.target.previousElementSibling.querySelector("span").textContent = grade;
+    }
+    if (e.target.dataset && e.target.dataset.field === "enhancement") {
+      e.target.setAttribute("aria-valuetext", `plus ${e.target.value}`);
+      e.target.previousElementSibling.querySelector("span").textContent = `+${e.target.value}`;
+    }
+  });
+
+  document.addEventListener("change", (e) => {
+    // a material change may need the enchantment fields, so redraw the gear screen
+    if (step === 5 && e.target.dataset && e.target.dataset.field === "material") {
+      collect();
+      screenGear();
+    }
+  });
+
+  $("next").addEventListener("click", next);
+  $("back").addEventListener("click", back);
+
+  (async () => {
+    try {
+      const res = await fetch("/options");
+      if (!res.ok) throw new Error(`The server said ${res.status}`);
+      opts = await res.json();
+      spec.level = opts.level.min;
+      renderStep();
+    } catch (err) {
+      setError("Could not load the options: " + err.message);
+    }
+  })();
+})();
+</script>
+</body>
+</html>

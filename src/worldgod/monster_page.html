@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WorldGod: build a monster</title>
+<style>
+  :root {
+    --bg: #f4f3ee; --card: #ffffff; --fg: #17171f; --muted: #5d5c56; --line: #cfccc1;
+    --accent: #1f6a58; --accent-fg: #ffffff; --danger: #a02f20; --focus: #1a4fb8; --ok: #1f6a58;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161715; --card: #22241f; --fg: #f1efe6; --muted: #b3b1a6; --line: #3e4139;
+      --accent: #6cc3a7; --accent-fg: #0f211b; --danger: #f0907f; --focus: #9bbcff; --ok: #6cc3a7;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, sans-serif; background: var(--bg); color: var(--fg); }
+  header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding: 12px 20px; border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 1.2rem; margin: 0; }
+  header nav { display: flex; gap: 12px; align-items: center; }
+  a { color: var(--focus); }
+  main { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(280px, 1.2fr) minmax(260px, 1fr); gap: 14px; padding: 14px 20px; }
+  @media (max-width: 1000px) { main { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+  .card h2 { font-size: 1rem; margin: 0 0 10px; }
+  .card h3 { font-size: 0.95rem; margin: 14px 0 6px; }
+  button { font: inherit; min-height: 44px; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--fg); cursor: pointer; }
+  button.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 700; }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  button:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  select { font: inherit; min-height: 44px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--fg); }
+  .muted { color: var(--muted); }
+  .choices { display: grid; gap: 10px; }
+  .choice { text-align: left; display: grid; gap: 4px; width: 100%; padding: 10px 12px; }
+  .choice small { color: var(--muted); }
+  .needs li.met { color: var(--ok); }
+  .needs li.unmet { color: var(--danger); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .families { display: grid; gap: 16px; }
+  .family { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .family h3 { margin: 0 0 12px; font-size: 1rem; display: flex; align-items: baseline; gap: 8px; }
+  .family h3 .count { color: var(--muted); font-size: 0.85rem; font-weight: 400; }
+  .species-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 640px), 1fr)); gap: 12px; }
+  .species { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--bg); overflow-x: auto; }
+  .species .prestige { display: inline-block; font-size: 0.75rem; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 0 8px; margin-bottom: 6px; }
+  .tnode { display: flex; align-items: center; }
+  .tkids { display: flex; flex-direction: column; gap: 6px; margin-left: 12px; padding-left: 12px; border-left: 2px solid var(--line); }
+  .tkids > .tnode { position: relative; }
+  .tkids > .tnode::before { content: ""; position: absolute; left: -12px; top: 50%; width: 12px; border-top: 2px solid var(--line); }
+  .node { min-width: 128px; max-width: 150px; padding: 6px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); }
+  .node b { display: flex; align-items: center; gap: 6px; font-size: 0.92rem; white-space: normal; }
+  .node .rating { font-size: 0.7rem; font-weight: 700; border-radius: 999px; padding: 0 7px; background: var(--line); color: var(--fg); }
+  .node small { display: block; color: var(--muted); font-size: 0.72rem; line-height: 1.3; white-space: normal; }
+  .node.top { border-style: dashed; }
+  button.node { text-align: left; font: inherit; color: var(--fg); cursor: pointer; border-width: 2px; border-color: var(--accent); }
+  button.node:hover { background: var(--bg); }
+  button.node b { color: var(--fg); }
+  .chip { min-height: 36px; padding: 4px 12px; border-radius: 999px; font-size: 0.9rem; }
+  .bar { height: 10px; background: var(--line); border-radius: 6px; overflow: hidden; }
+  .bar span { display: block; height: 100%; background: var(--accent); }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .stats div { border: 1px solid var(--line); border-radius: 8px; padding: 6px; text-align: center; }
+  .stats b { display: block; font-size: 1.05rem; }
+  ul { padding-left: 18px; margin: 6px 0; }
+  dialog { background: var(--card); color: var(--fg); border: 1px solid var(--line); border-radius: 12px; width: min(440px, calc(100% - 32px)); padding: 0; }
+  dialog .inner { padding: 16px; }
+  dialog h2 { margin: 0 0 6px; font-size: 1.1rem; }
+  .report { border: 1px solid var(--accent); border-radius: 8px; padding: 8px; margin-top: 8px; }
+  .error { color: var(--danger); font-weight: 600; min-height: 1.4em; padding: 0 20px; }
+  [hidden] { display: none !important; }
+  .sheet-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 800px) { .sheet-cols { grid-template-columns: 1fr; } }
+  .ability-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+  .ability-card h3 { margin: 0 0 6px; font-size: 0.95rem; }
+  .ability-card p { margin: 0 0 4px; font-size: 0.85rem; }
+  .big { font-size: 1.35rem; font-weight: 700; }
+  .skill-name { font-weight: 700; margin-top: 2px; }
+  .pill { display: inline-block; font-size: 0.72rem; font-weight: 700; border-radius: 999px; padding: 2px 8px; background: var(--line); margin-right: 4px; }
+  .stat-list { display: grid; gap: 8px; margin: 8px 0; }
+  .stat-row { border-top: 1px solid var(--line); padding-top: 6px; }
+  .stat-row p { margin: 0 0 2px; }
+  .stat-row ul { list-style: disc; padding-left: 18px; margin: 0; font-size: 0.85rem; }
+  .big-small { font-weight: 700; margin-left: 6px; }
+  .detail-list { list-style: none; padding: 0; margin: 6px 0 0; font-size: 0.85rem; }
+  .detail-list li { padding: 2px 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Build a monster</h1>
+  <nav aria-label="Pages">
+    <a href="/">Home</a>
+    <a href="/builder">Build a character</a>
+    <button id="restart" type="button" hidden>Start over</button>
+  </nav>
+</header>
+<p class="error" id="error" role="alert"></p>
+
+<section id="start" class="card" style="margin: 0 20px;" hidden>
+  <h2>Pick a base species</h2>
+  <p class="muted">A monster starts at level 1 as the first stage of its line. Lines that can prestige return to their base form after their top stage.</p>
+  <div class="choices" id="lines"></div>
+</section>
+
+<main id="play" hidden>
+  <section class="card" aria-labelledby="you-title">
+    <h2 id="you-title">The monster</h2>
+    <p><b id="name"></b></p>
+    <p class="muted" id="stage-line"></p>
+    <p>Level <b id="level"></b> of <span id="max-level"></span></p>
+    <div class="bar" aria-hidden="true"><span id="xp-bar" style="width:0%"></span></div>
+    <p class="muted" style="font-size:0.85rem">Experience <span id="xp"></span></p>
+    <button id="levelup" class="primary" type="button" style="width:100%">Level up</button>
+    <div class="report" id="report" role="status" hidden></div>
+    <h3>Numbers</h3>
+    <div class="stats" id="numbers"></div>
+    <h3>Stats</h3>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <section class="card" aria-labelledby="evo-title">
+    <h2 id="evo-title">Evolution</h2>
+    <p class="muted" id="evo-note"></p>
+    <div class="choices" id="evolutions"></div>
+    <div id="parts-section" hidden>
+      <h3>Grow a body part</h3>
+      <p class="muted" id="parts-note"></p>
+      <div class="choices" id="part-choices"></div>
+    </div>
+    <h3>Prestige</h3>
+    <p class="muted" id="prestige-note"></p>
+    <button id="prestige" type="button" style="width:100%">Prestige</button>
+  </section>
+
+  <section class="card" aria-labelledby="body-title">
+    <h2 id="body-title">Body and skills</h2>
+    <h3>Body parts</h3>
+    <ul id="parts"></ul>
+    <h3>Skills</h3>
+    <div class="chips" id="skills"></div>
+    <h3>Fight</h3>
+    <label for="allies" class="muted">Allies (up to <span id="max-allies"></span>)</label>
+    <select id="allies"></select>
+    <button id="fight" class="primary" type="button" style="width:100%;margin-top:8px">Fight</button>
+    <h3>Log</h3>
+    <ul id="log" class="muted"></ul>
+  </section>
+
+  <section class="card sheet" aria-labelledby="sheet-title" style="grid-column: 1 / -1;">
+    <h2 id="sheet-title">Monster sheet</h2>
+    <div id="sheet"></div>
+  </section>
+</main>
+
+<dialog id="detail" aria-labelledby="detail-title">
+  <div class="inner">
+    <h2 id="detail-title"></h2>
+    <p class="muted" id="detail-facts"></p>
+    <p id="detail-description"></p>
+    <div id="detail-effects"></div>
+    <div style="text-align:right;margin-top:10px"><button id="detail-close" type="button">Close</button></div>
+  </div>
+</dialog>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const state = { options: null, data: null, opener: null };
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const title = (s) => String(s ?? "").replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+  const setError = (msg) => { $("error").textContent = msg || ""; };
+
+  async function call(path, body) {
+    const res = await fetch(path, body === undefined
+      ? { cache: "no-store" }
+      : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+    return data;
+  }
+
+  function showPlay(on) {
+    $("play").hidden = !on;
+    $("start").hidden = on;
+    $("restart").hidden = !on;
+  }
+
+  // An evolution chart, read left to right: the species, then the stages it can become, then their evolutions.
+  function nodeHtml(node, root) {
+    const needs = node.needs.length ? `<small>${esc(node.needs.join(" · "))}</small>` : "";
+    const rating = node.rating ? `<span class="rating">${esc(node.rating)}</span>` : "";
+    const top = node.top && !node.children.length ? `<small>Top of its line</small>` : "";
+    if (root) {
+      return `<button type="button" class="node" data-line="${esc(node.line)}"><b>${esc(node.label)}${rating}</b>${needs}</button>`;
+    }
+    return `<div class="node${node.top && !node.children.length ? " top" : ""}"><b>${esc(node.label)}${rating}</b>${needs}${top}</div>`;
+  }
+
+  function chartHtml(node, root) {
+    const kids = node.children.length
+      ? `<div class="tkids">${node.children.map((c) => `<div class="tnode">${chartHtml(c, false)}</div>`).join("")}</div>` : "";
+    return `<div class="tnode">${nodeHtml(node, root)}${kids}</div>`;
+  }
+
+  function renderStart() {
+    showPlay(false);
+    $("report").hidden = true;
+    $("lines").innerHTML = `<div class="families">${state.options.families.map((f) =>
+      `<section class="family" aria-label="${esc(f.label)}">
+        <h3>${esc(f.label)} <span class="count">${f.species.length} species</span></h3>
+        <div class="species-grid">${f.species.map((s) =>
+          `<div class="species">${s.prestige ? `<span class="prestige">Can prestige</span>` : ""}${chartHtml(s.tree, true)}</div>`).join("")}</div>
+      </section>`).join("")}</div>`;
+  }
+
+  function openDetail(opener, heading, facts, description, effects) {
+    state.opener = opener;
+    $("detail-title").textContent = heading;
+    $("detail-facts").textContent = facts.filter(Boolean).join(" · ");
+    $("detail-description").textContent = description || "";
+    $("detail-effects").innerHTML = effects && effects.length
+      ? `<b>In play:</b><ul>${effects.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>` : "";
+    $("detail").showModal();
+  }
+
+  function skillChip(s) {
+    return `<button type="button" class="chip" data-skill="${esc(s.id)}">${esc(s.label)}${s.learned_at ? ` <span class="muted">· lv ${esc(s.learned_at)}</span>` : ""}</button>`;
+  }
+
+  function renderReport(r) {
+    const stats = Object.entries(r.stats).filter(([, v]) => Math.abs(v) > 0.001)
+      .map(([k, v]) => `${esc(k)} ${v >= 0 ? "+" : ""}${esc(v)}`).join(", ");
+    const skills = r.new_skills.length ? `<br>New skills: ${r.new_skills.map((s) => esc(title(s))).join(", ")}` : "";
+    $("report").hidden = false;
+    $("report").innerHTML = `Level ${esc(r.level_from)} → ${esc(r.level_to)}. Stat changes: ${stats || "none"}.${skills}`;
+  }
+
+  function needsList(e) {
+    if (!e.needs.length) return "";
+    return `<ul class="needs">${e.needs.map((n) => `<li class="${n.met ? "met" : "unmet"}">${esc(n.text)}${n.met ? " ✓" : ""}</li>`).join("")}</ul>`;
+  }
+
+  function growthText(g) {
+    const entries = Object.entries(g || {});
+    return entries.length ? entries.map(([k, v]) => `${esc(k)} +${esc(v)}`).join(", ") : "none";
+  }
+
+  // The sheet: the same explanations the character builder shows, for the monster.
+  const pct = (v) => `${Math.round(Number(v) * 100)}%`;
+  const num = (v) => (v === undefined || v === null ? "–" : (Math.round(Number(v) * 100) / 100).toString());
+
+  function statusLine(r) {
+    if (r.status === "cleanse") return `Removes ${r.removes.map((x) => title(x)).join(", ")}`;
+    const amount = r.amount ? `, ${num(r.amount)} a turn` : "";
+    return `${title(r.status)} for ${r.turns} turn${r.turns === 1 ? "" : "s"}${amount}`;
+  }
+
+  function abilityHtml(a) {
+    const d = a.detail || a;
+    const p = d.parts || {};
+    const hits = d.damage !== null && d.damage !== undefined
+      ? `<p><span class="big">${num(d.damage)}</span> <span class="muted">damage per use</span></p>` : "";
+    const scale = d.stat ? `<li><b>Scales with ${esc(d.stat)}:</b> ${num(p.stat_value)} ${esc(d.stat)} × ${num(d.scale)} scale</li>` : "";
+    const might = p.might && p.might !== 1 ? `<li><b>Might:</b> × ${num(p.might)}</li>` : "";
+    const typeBonus = p.type_bonus ? `<li><b>${esc(title(d.type))} bonus:</b> +${pct(p.type_bonus)}</li>` : "";
+    const focus = p.focus && p.focus !== 1 ? `<li><b>Focus:</b> × ${num(p.focus)}</li>` : "";
+    const weapon = p.weapon_bonus ? `<li><b>Weapon adds:</b> +${num(p.weapon_bonus)}</li>` : "";
+    const statuses = (d.statuses || []).map((r) => {
+      const when = r.status === "cleanse" || !r.when ? "" : ` · ${pct(r.chance)} chance ${r.when === "when it hits" ? "when it hits" : "to apply"}`;
+      return `<li><b>${esc(statusLine(r))}</b>${esc(when)}</li>`;
+    }).join("");
+    const mitig = d.mitigated_by ? `<li><b>Taken off by:</b> ${esc(d.mitigated_by)}</li>` : "";
+    return `<div class="card ability-card">
+      <h3>${esc(d.label)}</h3>
+      ${(d.skill || a.skill) ? `<p class="skill-name">${esc((d.skill || a.skill).label)}</p><p class="muted">${esc((d.skill || a.skill).description)}</p>` : ""}
+      <p><span class="pill">${esc(d.kind)}</span>${d.type ? `<span class="pill">${esc(d.type)}</span>` : ""}<span class="pill">${num(d.mp)} mana</span><span class="pill">${esc(title(d.target || ""))}</span></p>
+      ${hits}
+      ${d.formula ? `<p class="muted" style="font-size:0.85rem">${esc(d.formula)}</p>` : ""}
+      <ul class="detail-list">${scale}${might}${typeBonus}${focus}${weapon}${statuses}${mitig}</ul>
+    </div>`;
+  }
+
+  function characterHtml(c) {
+    const stats = c.stats.map((st) => `<div class="stat-row">
+        <p><b>${esc(st.stat)}</b> ${esc(st.name)} <span class="big-small">${num(st.value)}</span></p>
+        <ul>${st.drives.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`).join("");
+    const m = c.mitigation;
+    const list = (xs) => xs.length ? xs.join(", ") : "none";
+    const onHit = Object.entries(c.on_you.on_hit).map(([k, v]) => `${esc(title(k))} ${pct(v)}`);
+    const onStruck = Object.entries(c.on_you.on_struck).map(([k, v]) => `${esc(title(k))} ${pct(v)}`);
+    const whenStruck = Object.entries(c.on_you.when_struck).map(([k, v]) => `${esc(title(k))} ${pct(v)}`);
+    const resists = Object.entries(m.resist).map(([k, v]) => `${esc(title(k))} ${pct(v)}`);
+    return `<div class="sheet-cols">
+      <div class="card"><h3>Stats</h3><p class="muted">${esc(c.hit_chance)}.</p><div class="stat-list">${stats}</div></div>
+      <div class="card"><h3>Defence and effects</h3>
+        <ul class="detail-list">
+          <li><b>Armour ${num(m.armour)}:</b> takes one point off each physical hit</li>
+          <li><b>Ward ${num(m.ward)}:</b> takes one point off each magic hit</li>
+          <li><b>Dodge:</b> ${pct(m.dodge)} chance to avoid a blow that would land</li>
+          <li><b>Resists:</b> ${list(resists)}</li>
+          <li><b>On a foe it hits:</b> ${list(onHit)}</li>
+          <li><b>When it is struck:</b> the attacker gets ${list(onStruck)}; it gets ${list(whenStruck)}</li>
+        </ul></div>
+    </div>`;
+  }
+
+  function sheetHtml(sh) {
+    if (!sh) return "";
+    const body = Object.keys(sh.body).length
+      ? Object.entries(sh.body).map(([k, v]) => `${esc(title(k))} ${num(v)}`).join(", ") : "none";
+    return `${characterHtml(sh.character)}
+      <div class="card" style="margin-top:10px"><h3>Body parts in total</h3><p>${body}</p></div>
+      <h3 style="margin-top:12px">Abilities</h3>
+      <div class="ability-grid">${sh.abilities.length ? sh.abilities.map(abilityHtml).join("")
+        : `<p class="muted">No abilities yet. They come from its skills.</p>`}</div>`;
+  }
+
+  function render(d) {
+    state.data = d;
+    showPlay(true);
+    $("name").textContent = d.name;
+    $("stage-line").textContent = `${d.line_label}, ${d.stage}${d.rebirths ? `, reborn ${d.rebirths} time${d.rebirths === 1 ? "" : "s"}` : ""}`;
+    $("level").textContent = d.level;
+    $("max-level").textContent = d.max_level;
+    $("xp-bar").style.width = `${Math.round(d.xp_progress * 100)}%`;
+    $("xp").textContent = `${d.xp}`;
+    $("levelup").disabled = d.level >= d.max_level;
+    $("numbers").innerHTML = Object.entries(d.numbers).map(([k, v]) =>
+      `<div><span class="muted">${esc(title(k))}</span><b>${esc(v)}</b></div>`).join("");
+    $("stats").innerHTML = Object.entries(d.stats).map(([k, v]) =>
+      `<div><span class="muted">${esc(k)}</span><b>${esc(v)}</b></div>`).join("");
+
+    const ready = d.evolutions.filter((e) => e.ready).length;
+    $("evo-note").textContent = d.evolutions.length
+      ? (d.pending_parts ? "Choose the body parts from this evolution first." : `${ready} of ${d.evolutions.length} evolutions are ready.`)
+      : "This monster has reached the top of its line.";
+    $("evolutions").innerHTML = d.evolutions.map((e) =>
+      `<div class="card" style="padding:10px">
+        <button type="button" class="choice" data-evolve="${esc(e.to)}" ${e.ready && !d.pending_parts ? "" : "disabled"}>
+          <span>${esc(e.label)}${e.branch ? " (branch to another line)" : ""}${e.rating ? ` · rating ${esc(e.rating)}` : ""}</span>
+          <small>${e.ready ? "Ready to evolve" : "Not yet"}</small>
+        </button>
+        ${needsList(e)}
+        <p class="muted" style="margin:4px 0">Grows: ${growthText(e.growth)}</p>
+        ${e.grants.length ? `<div class="chips">${e.grants.map((g) =>
+          `<button type="button" class="chip" data-grant="${esc(g.id)}" data-evo="${esc(e.to)}">${esc(g.label)}</button>`).join("")}</div>` : ""}
+      </div>`).join("");
+
+    $("parts-section").hidden = !d.pending_parts;
+    $("parts-note").textContent = `Grow ${d.pending_parts} more part${d.pending_parts === 1 ? "" : "s"}.`;
+    $("part-choices").innerHTML = d.part_choices.map((p) =>
+      `<button type="button" class="choice" data-part="${esc(p.id)}">
+        <span>${esc(p.label)}${p.upgrades ? " (upgrade)" : ""}</span>
+        <small>${esc(title(p.slot))}: ${esc(Object.entries(p.effect).map(([k, v]) => `${k} ${v}`).join(", ") || "no effect listed")}</small></button>`).join("");
+
+    $("prestige").disabled = !d.can_prestige;
+    $("prestige-note").textContent = d.can_prestige
+      ? "At the top of a line that allows it: return to the base form, keeping stats, losing body parts."
+      : "Only a monster at the top of a line that allows prestige can prestige.";
+
+    $("parts").innerHTML = d.parts.map((p) =>
+      `<li><span class="muted">${esc(title(p.slot))}:</span> ${p.label ? esc(p.label) : "none"}</li>`).join("");
+    $("skills").innerHTML = d.skills.length ? d.skills.map(skillChip).join("") : `<span class="muted">No skills yet.</span>`;
+    $("log").innerHTML = d.log.map((l) => `<li>${esc(l)}</li>`).join("");
+    $("sheet").innerHTML = sheetHtml(d.sheet);
+  }
+
+  async function act(path, body) {
+    setError("");
+    try {
+      render(await call(path, body));
+    } catch (err) {
+      setError(err.message);
+      try { render(await call("/monster/state")); } catch (_) { /* keep what is shown */ }
+    }
+  }
+
+  $("lines").addEventListener("click", async (e) => {
+    const btn = e.target.closest("button[data-line]");
+    if (!btn) return;
+    setError("");
+    try {
+      render(await call("/monster/new", { line: btn.dataset.line }));
+    } catch (err) { setError(err.message); }
+  });
+
+  $("restart").addEventListener("click", () => { setError(""); renderStart(); });
+
+  $("levelup").addEventListener("click", async () => {
+    setError("");
+    try {
+      renderReport(await call("/monster/levelup", {}));
+      render(await call("/monster/state"));
+    } catch (err) { setError(err.message); }
+  });
+
+  $("evolutions").addEventListener("click", (e) => {
+    const evo = e.target.closest("button[data-evolve]");
+    if (evo) return act("/monster/evolve", { to: evo.dataset.evolve });
+    const grant = e.target.closest("button[data-grant]");
+    if (grant) {
+      const choice = state.data.evolutions.find((c) => c.to === grant.dataset.evo);
+      const g = choice.grants.find((x) => x.id === grant.dataset.grant);
+      openDetail(grant, g.label, [`Taught by ${choice.label}`], g.description, g.effects);
+    }
+  });
+
+  $("part-choices").addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-part]");
+    if (btn) act("/monster/part", { id: btn.dataset.part });
+  });
+
+  $("skills").addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-skill]");
+    if (!btn) return;
+    const s = state.data.skills.find((x) => x.id === btn.dataset.skill);
+    openDetail(btn, s.label, [s.learned_at ? `Learned at level ${s.learned_at}` : "", s.level ? `Needs level ${s.level}` : "",
+      s.kind ? `Kind: ${title(s.kind)}` : ""], s.description, s.effects);
+  });
+
+  $("detail-close").addEventListener("click", () => $("detail").close());
+  $("detail").addEventListener("click", (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+  $("detail").addEventListener("close", () => { if (state.opener && state.opener.isConnected) state.opener.focus(); state.opener = null; });
+
+  $("prestige").addEventListener("click", () => act("/monster/prestige", {}));
+
+  $("fight").addEventListener("click", async () => {
+    setError("");
+    $("fight").disabled = true;
+    try {
+      await call("/monster/fight", { allies: Number($("allies").value) });
+      window.location.href = "/fight";
+    } catch (err) {
+      setError(err.message);
+      $("fight").disabled = false;
+    }
+  });
+
+  (async () => {
+    try {
+      state.options = await call("/monster/options");
+    } catch (err) { setError("Could not load the monster builder: " + err.message); return; }
+    $("max-allies").textContent = state.options.max_allies;
+    $("allies").innerHTML = Array.from({ length: state.options.max_allies + 1 }, (_, i) => `<option value="${i}">${i}</option>`).join("");
+    try {
+      if (location.hash === "#new") throw new Error("start a new monster");  // from the home page
+      render(await call("/monster/state"));
+    } catch (_) {
+      renderStart();
+    }
+  })();
+})();
+</script>
+</body>
+</html>

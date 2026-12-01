@@ -75,7 +75,10 @@ def learn(world, person, content) -> list[str]:
                 if sid != pick:
                     continue
             person.skills.append(sid)
+            person.skill_levels[sid] = person.level  # the level it was learned at, shown beside it
             new.append(sid)
+            person.spell_picks += content.skills[sid].get("spell_picks", 0)  # the spell book grants picks
+            person.focus_picks += content.skills[sid].get("focus_picks", 0)  # and the spell focus
             found = True
     return new
 

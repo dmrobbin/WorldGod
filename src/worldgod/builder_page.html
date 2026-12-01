@@ -1,0 +1,876 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WorldGod: build a character</title>
+<style>
+  :root {
+    --bg: #f4f3ee; --card: #ffffff; --fg: #17171five; --muted: #5d5c56; --line: #cfccc1;
+    --accent: #1f6a58; --accent-fg: #ffffff; --danger: #a02f20; --ok: #1f6a58; --focus: #1a4fb8; --bar-bg: #e3e0d5;
+    --hi: #e9f4ef; --hi-line: #1f6a58;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161715; --card: #22241f; --fg: #f1efe6; --muted: #b3b1a6; --line: #3e4139;
+      --accent: #6cc3a7; --accent-fg: #0f211b; --danger: #f0907f; --ok: #6cc3a7; --focus: #9bbcff; --bar-bg: #34362f;
+      --hi: #20322b; --hi-line: #6cc3a7;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--fg); }
+  header { padding: 12px 16px; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
+  h1 { font-size: 1.2rem; margin: 0; }
+  h2 { font-size: 1.05rem; margin: 0 0 8px; }
+  h3 { font-size: 0.95rem; margin: 12px 0 6px; }
+  main { width: 100%; margin: 0; padding: 10px 12px 12px; display: grid; gap: 12px; align-items: start;
+    grid-template-columns: minmax(240px, 300px) minmax(240px, 300px) minmax(0, 1fr); }
+  .wide { grid-column: 1 / -1; }
+  .left, .right { position: sticky; top: 64px; max-height: calc(100vh - 76px); overflow: auto; }
+  .right { display: grid; gap: 12px; align-content: start; }
+  .center { min-width: 0; }
+  /* the gear column widens to its cards when a group is open */
+  @media (min-width: 1281px) {
+    main:has(.gear-group[open]) { grid-template-columns: minmax(240px, 300px) minmax(0, 1fr) minmax(280px, 340px); }
+  }
+  @media (max-width: 1280px) {
+    main { grid-template-columns: minmax(240px, 280px) minmax(0, 1fr); }
+    .right { grid-column: 1 / -1; position: static; max-height: none; overflow: visible; }
+  }
+  @media (max-width: 760px) {
+    main { grid-template-columns: 1fr; }
+    .left, .right { position: static; max-height: none; overflow: visible; }
+    .gear-grid { grid-template-columns: 1fr 1fr; }
+  }
+  header { position: sticky; top: 0; z-index: 5; background: var(--bg); }
+  .bar-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  dialog#reclass { width: min(640px, calc(100% - 32px)); max-width: none; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; min-width: 0; }
+  .muted { color: var(--muted); }
+  .error { color: var(--danger); font-weight: 600; }
+  button, input[type="text"], select { font: inherit; color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; min-height: 44px; max-width: 100%; }
+  button { cursor: pointer; }
+  button:hover:not(:disabled) { border-color: var(--accent); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  button.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+  .kv { background: var(--bg); border-radius: 8px; padding: 6px 8px; font-size: 0.9rem; }
+  .kv b { display: block; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  th, td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .up { color: var(--ok); font-weight: 600; }
+  .down { color: var(--danger); font-weight: 600; }
+  .choices { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); margin-top: 8px; }
+  .choice { text-align: left; display: block; width: 100%; }
+  .choice[aria-checked="true"] { border: 2px solid var(--accent); }
+  .choice small { display: block; color: var(--muted); font-size: 0.8rem; }
+  .choice.unavailable { opacity: 0.6; }
+  .tag { font-size: 0.8rem; border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; margin-left: 4px; font-weight: 400; }
+  .report { margin-top: 10px; border: 2px solid var(--accent); border-radius: 12px; padding: 12px; }
+  .log { list-style: none; padding: 0; margin: 0; max-height: 260px; overflow: auto; font-size: 0.9rem; }
+  .log li { padding: 4px 0; border-bottom: 1px solid var(--line); }
+  dialog { border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--fg); max-width: 420px; width: calc(100% - 32px); }
+  dialog::backdrop { background: rgba(0,0,0,0.35); }
+  .checks { display: grid; gap: 6px; margin-top: 8px; }
+  .checks label { display: flex; gap: 8px; align-items: center; min-height: 44px; }
+
+  /* one card shape for abilities, skills and gear slots: the same border, padding and heading */
+  .card { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: var(--card); min-width: 0; }
+  .card h3 { font-size: 0.95rem; margin: 0 0 4px; display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .ability-grid { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+  .ability-card p { margin: 0 0 4px; font-size: 0.85rem; }
+  .ability-card ul { list-style: none; padding: 0; margin: 0; font-size: 0.85rem; }
+  .ability-card li { padding: 1px 0; }
+  .big { font-size: 1.35rem; font-weight: 700; }
+  .skill-name { font-weight: 700; margin-top: 2px; }
+  .big-small { font-weight: 700; margin-left: 6px; }
+  .stat-list { display: grid; gap: 8px; margin: 8px 0; }
+  .stat-row { border-top: 1px solid var(--line); padding-top: 6px; }
+  .stat-row p { margin: 0 0 2px; }
+  .stat-row ul { list-style: disc; padding-left: 18px; margin: 0; font-size: 0.85rem; }
+  .stat-row li { padding: 1px 0; }
+  .detail-list { list-style: none; padding: 0; margin: 8px 0 0; font-size: 0.85rem; }
+  .detail-list li { padding: 2px 0; }
+  .ability-card table { font-size: 0.85rem; }
+
+  /* skills: chips in one card; a chip opens its details in a dialog */
+  .skill-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .skill-chip { min-height: 40px; padding: 4px 12px; border-radius: 999px; font-size: 0.9rem; }
+  dialog#skill-dialog { width: min(440px, calc(100% - 32px)); max-width: none; padding: 0; }
+  .skill-inner { padding: 16px; }
+  dialog#spell-dialog { width: min(560px, calc(100% - 32px)); max-width: none; padding: 0; }
+  .spell-list { display: grid; gap: 8px; margin-bottom: 12px; }
+  .spell-option { display: grid; gap: 2px; text-align: left; width: 100%; padding: 10px 12px; border-radius: 10px; min-height: 44px; }
+  .spell-name { font-weight: 700; }
+  .spell-text { font-size: 0.9rem; }
+  #spells-open { margin-top: 10px; width: 100%; }
+  .skill-head { justify-content: space-between; align-items: flex-start; flex-wrap: nowrap; }
+  .skill-head h2 { margin: 0; }
+  .pill { display: inline-block; font-size: 0.78rem; font-weight: 700; border-radius: 999px; padding: 2px 9px; background: var(--accent); color: var(--accent-fg); margin-right: 4px; }
+
+  /* gear: each slot card shows its item, the picker, the live numbers and its own save */
+  .gear-group { border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px; margin-bottom: 8px; background: var(--card); }
+  .gear-group > summary { cursor: pointer; font-size: 0.9rem; padding: 4px 0; list-style-position: outside; }
+  .gear-group > summary:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 4px; }
+  .gear-group[open] > summary { margin-bottom: 6px; }
+  .gear-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
+  .gear-card { display: grid; gap: 4px; align-content: start; }
+  .gear-card.not-worn { opacity: 0.85; }
+  .gear-card .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+  .gear-card .line { font-size: 0.8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gear-card .crumb { font-size: 0.78rem; min-height: 26px; padding: 2px 6px; }
+  .gear-card .field > span { font-size: 0.78rem; }
+  .gear-card select { font-size: 0.85rem; min-height: 30px; padding: 2px 6px; width: 100%; }
+  .gear-card input[type="range"] { margin: 0; }
+  .gear-card .field { display: grid; gap: 2px; }
+  .gear-card .field label { font-size: 0.78rem; font-weight: 600; }
+  .seg-group { display: flex; gap: 4px; flex-wrap: wrap; }
+  .seg { min-height: 28px; min-width: 0; flex: 1 1 0; padding: 2px 4px; text-align: center; font-weight: 600; font-size: 0.8rem; }
+  .seg[aria-checked="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .preview { font-size: 0.78rem; background: var(--bg); border-radius: 8px; padding: 3px 6px; min-height: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gear-card .save { min-height: 28px; padding: 2px 10px; font-size: 0.8rem; justify-self: end; }
+  .breakdown-steps { margin: 0; padding-left: 20px; font-size: 0.9rem; }
+  .breakdown-steps li { margin-bottom: 3px; }
+  .ench-note { font-size: 0.78rem; margin: 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Build a character</h1>
+  <nav aria-label="Home"><a href="/">Home</a></nav>
+  <span id="summary" class="muted">No character yet</span>
+  <div id="bar" class="bar-actions" hidden>
+    <button id="levelup" type="button" class="primary">Level up</button>
+    <button id="reclass-open" type="button">Reclass</button>
+    <button id="fight-open" type="button">Fight</button>
+  </div>
+  <button id="restart" type="button" hidden>Start again</button>
+</header>
+<p id="error" class="error" role="alert" hidden></p>
+
+<main id="main">
+  <section id="start" aria-labelledby="start-title" class="wide" hidden>
+    <h2 id="start-title">Start a new character</h2>
+    <p><a href="/monster">Build a monster instead</a></p>
+    <label for="new-name" class="muted">Name</label>
+    <input type="text" id="new-name" maxlength="40" autocomplete="off">
+    <h3>Pick a basic class</h3>
+    <div id="start-classes" class="choices" role="radiogroup" aria-label="Starting class"></div>
+    <div class="row" style="margin-top:12px">
+      <button id="begin" type="button" class="primary">Begin at level 1</button>
+    </div>
+  </section>
+
+  <section id="you" class="left" aria-labelledby="you-title" hidden>
+    <h2 id="you-title">Character</h2>
+    <div id="you-body"></div>
+  </section>
+
+  <section id="gear" class="center" aria-labelledby="gear-title" hidden>
+    <h2 id="gear-title">Gear</h2>
+    <p class="muted">Each slot shows what is in it. Change the kind, grade, material, enhancement or enchantment, then Save that slot. Others are left as they are.</p>
+    <div id="gear-body"></div>
+  </section>
+
+  <div id="right" class="right" hidden>
+    <section id="breakdown-panel" aria-labelledby="breakdown-title" hidden>
+      <h2 id="breakdown-title">Item breakdown</h2>
+      <p id="breakdown-slot" class="muted"></p>
+      <div id="breakdown-body"></div>
+    </section>
+    <section id="abilities" aria-labelledby="abilities-title">
+      <h2 id="abilities-title">Abilities</h2>
+      <div id="abilities-body" class="ability-grid"></div>
+    </section>
+    <section id="skills" class="card" aria-labelledby="skills-title">
+      <h2 id="skills-title">Skills</h2>
+      <div id="skills-body"></div>
+      <button id="spells-open" type="button" class="primary" hidden></button>
+    </section>
+    <section id="report-panel" aria-labelledby="report-title">
+      <h2 id="report-title">Last level change</h2>
+      <div id="report-slot" aria-live="polite"><p class="muted">Level up or reclass to see the changes here.</p></div>
+    </section>
+    <section id="history" aria-labelledby="history-title">
+      <h2 id="history-title">Log</h2>
+      <ol id="log" class="log"></ol>
+    </section>
+  </div>
+</main>
+
+<dialog id="reclass" aria-labelledby="reclass-title">
+  <h2 id="reclass-title">Reclass</h2>
+  <p class="muted" id="reclass-note"></p>
+  <div id="reclass-list" class="choices" role="radiogroup" aria-label="Classes to change into"></div>
+  <div id="trainer-confirm" class="row" style="margin-top:12px" hidden>
+    <p id="trainer-text" class="muted" style="margin:0"></p>
+    <button id="trainer-ok" type="button" class="primary">Confirm with trainer</button>
+    <button id="trainer-no" type="button">Cancel</button>
+  </div>
+  <div id="reclass-report" aria-live="polite"></div>
+  <div class="row" style="margin-top:12px"><button id="reclass-close" type="button">Close</button></div>
+</dialog>
+
+<dialog id="skill-dialog" aria-labelledby="skill-title">
+  <div class="skill-inner">
+    <div class="row skill-head">
+      <h2 id="skill-title"></h2>
+      <button id="skill-close" type="button">Close</button>
+    </div>
+    <p id="skill-facts" class="muted"></p>
+    <p id="skill-description"></p>
+    <div id="skill-effects"></div>
+    <p id="skill-choice" class="muted"></p>
+  </div>
+</dialog>
+
+<dialog id="spell-dialog" aria-labelledby="spell-title">
+  <div class="skill-inner">
+    <div class="row skill-head">
+      <h2 id="spell-title">Spells</h2>
+      <button id="spell-close" type="button">Close</button>
+    </div>
+    <p id="spell-status" class="muted" role="status"></p>
+    <h3 id="spell-book-title">Spell book</h3>
+    <div id="spell-options" class="spell-list"></div>
+    <h3 id="spell-focus-title">Spell focus</h3>
+    <div id="spell-focusable" class="spell-list"></div>
+  </div>
+</dialog>
+
+<dialog id="fight-dialog" aria-labelledby="fight-title">
+  <form method="dialog" id="fight-form">
+    <h2 id="fight-title">Fight</h2>
+    <p class="muted">How many allies stand with you? Up to three.</p>
+    <div class="checks" role="radiogroup" aria-label="Allies">
+      <label><input type="radio" name="allies" value="0" checked> No allies</label>
+      <label><input type="radio" name="allies" value="1"> One ally</label>
+      <label><input type="radio" name="allies" value="2"> Two allies</label>
+      <label><input type="radio" name="allies" value="3"> Three allies</label>
+    </div>
+    <div class="row" style="margin-top:12px;justify-content:flex-end">
+      <button value="cancel" type="button" id="fight-cancel">Cancel</button>
+      <button value="go" type="button" id="fight-go" class="primary">Start the fight</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+(() => {
+  const STATS = ["STR", "DEX", "CON", "INT", "WIS", "CHA"];
+  const DERIVED = [["max_hp", "Max hit points"], ["attack", "Attack"], ["armour", "Armour"], ["ward", "Ward"],
+    ["crit_chance", "Crit chance"], ["crit_damage", "Crit damage"], ["dodge", "Dodge"], ["speed", "Speed"],
+    ["mana", "Mana"], ["power", "Power"]];
+  const PERCENT = new Set(["crit_chance", "crit_damage", "dodge"]);
+  const s = { data: null, opts: null, startClass: null, reclassPick: null, reclassOptions: [] };
+  const $ = (id) => document.getElementById(id);
+  const esc = (x) => String(x == null ? "" : x).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const title = (id) => String(id).replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+  const num = (v, key) => (v === undefined || v === null ? "–" : PERCENT.has(key) ? `${Math.round(v * 100)}%` : (Math.round(v * 100) / 100).toString());
+  const sign = (n) => (n > 0 ? "+" : "") + (Math.round(n * 100) / 100).toString();
+
+  function setError(msg) { const el = $("error"); el.textContent = msg || ""; el.hidden = !msg; }
+  function show(id, on) { const el = $(id); if (el) el.hidden = !on; }
+
+  async function call(path, body) {
+    const res = await fetch(path, body === undefined
+      ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    let data = {};
+    try { data = await res.json(); } catch (e) { data = {}; }
+    if (res.status === 409) {
+      const err = new Error(data.error || "Start a character first.");
+      err.noCharacter = true;
+      throw err;
+    }
+    if (!res.ok) throw new Error(data.error || `The server said ${res.status}`);
+    return data;
+  }
+
+  // ----- start -----------------------------------------------------------------------------------
+  function renderStart() {
+    show("start", true);
+    ["you", "right", "abilities", "gear", "bar"].forEach((id) => show(id, false));
+    if ($("reclass").open) $("reclass").close();
+    $("restart").hidden = true;
+    $("summary").textContent = "No character yet";
+    $("start-classes").innerHTML = s.opts.classes.filter((c) => c.tier === "basic").map((c) => `
+      <button type="button" class="choice" role="radio" data-class="${esc(c.id)}" aria-checked="${s.startClass === c.id}">
+        <b>${esc(c.label || title(c.id))}</b><small>${esc(c.description || "")}</small>
+      </button>`).join("");
+  }
+
+  // ----- character -------------------------------------------------------------------------------
+  function renderCharacter() {
+    const d = s.data;
+    show("start", false);
+    ["you", "right", "abilities", "gear", "bar"].forEach((id) => show(id, true));
+    $("restart").hidden = false;
+    $("summary").textContent = `${d.name} · ${title(d.class)} · level ${d.level} of ${d.max_level}`;
+    $("you-title").textContent = d.name;
+    const grades = d.grades || {};
+    $("you-body").innerHTML = `
+      <p class="muted">${esc(title(d.class))} · level ${d.level} · ${d.reclasses} of ${d.reclass_limit} class changes used</p>
+      <h3>Stats</h3>
+      <div class="grid2" aria-label="Stats">${STATS.map((k) => {
+        const g = grades[k] || {};
+        return `<div class="kv"><span class="muted">${k}</span><b>${num(d.stats[k])}</b>
+          <span class="muted">grade ${esc(g.grade || "–")} · +${num(g.per_level)} per level</span></div>`;
+      }).join("")}</div>
+      <h3>Derived abilities</h3>
+      <div class="grid2">${DERIVED.map(([k, label]) =>
+        `<div class="kv"><span class="muted">${label}</span><b>${num(d.numbers[k], k)}</b></div>`).join("")}</div>`;
+    $("log").innerHTML = (d.log || []).slice().reverse().map((l) => `<li>${esc(l)}</li>`).join("") || `<li class="muted">Nothing yet.</li>`;
+    $("levelup").disabled = d.level >= d.max_level;
+    $("reclass-open").disabled = d.reclasses >= d.reclass_limit;
+    renderAbilities();
+    renderSkills();
+    renderGear();
+  }
+
+  const pct = (v) => `${Math.round(Number(v) * 100)}%`;
+
+  function statusLine(r) {
+    if (r.status === "cleanse") return `Removes ${r.removes.map((x) => title(x)).join(", ")}`;
+    const amount = r.amount ? `, ${num(r.amount)} a turn` : "";
+    return `${title(r.status)} for ${r.turns} turn${r.turns === 1 ? "" : "s"}${amount}`;
+  }
+
+  function abilityHtml(a) {
+    const d = a.detail || {};
+    const p = d.parts || {};
+    const hits = d.damage !== null && d.damage !== undefined
+      ? `<p><span class="big">${num(d.damage)}</span> <span class="muted">damage per use</span></p>` : "";
+    const scale = a.stat
+      ? `<li><b>Scales with ${esc(a.stat)}:</b> ${num(p.stat_value)} ${esc(a.stat)} × ${num(a.scale)} scale</li>` : "";
+    const might = p.might && p.might !== 1 ? `<li><b>Might:</b> × ${num(p.might)} (strength and legacy)</li>` : "";
+    const typeBonus = p.type_bonus ? `<li><b>${esc(title(a.type))} bonus:</b> +${pct(p.type_bonus)}</li>` : "";
+    const focus = p.focus && p.focus !== 1 ? `<li><b>Focus:</b> × ${num(p.focus)}</li>` : "";
+    const weapon = p.weapon_bonus ? `<li><b>Weapon adds:</b> +${num(p.weapon_bonus)}</li>` : "";
+    const statuses = (d.statuses || []).map((r) => {
+      const when = r.status === "cleanse" || !r.when ? "" : ` · ${pct(r.chance)} chance ${r.when === "when it hits" ? "when it hits" : "to apply"}`;
+      return `<li><b>${esc(statusLine(r))}</b>${esc(when)}</li>`;
+    }).join("");
+    const mitig = d.mitigated_by ? `<li><b>Taken off by:</b> ${esc(d.mitigated_by)}</li>` : "";
+    return `<div class="card ability-card">
+      <h3>${esc(a.label)}</h3>
+      ${(a.detail && a.detail.skill) ? `<p class="skill-name">${esc(a.detail.skill.label)}</p><p class="muted">${esc(a.detail.skill.description)}</p>` : ""}
+      <p><span class="pill">${esc(a.kind)}</span>${a.type ? `<span class="pill">${esc(a.type)}</span>` : ""}<span class="pill">${num(a.mp)} mana</span><span class="pill">${esc(title(a.target || ""))}</span></p>
+      ${hits}
+      ${d.formula ? `<p class="muted" style="font-size:0.85rem">${esc(d.formula)}</p>` : ""}
+      <p>${esc(a.description || "")}</p>
+      <ul>${scale}${might}${typeBonus}${focus}${weapon}${statuses}${mitig}</ul>
+    </div>`;
+  }
+
+  function characterHtml(c) {
+    if (!c) return "";
+    const stats = c.stats.map((st) => `<div class="stat-row">
+        <p><b>${esc(st.stat)}</b> ${esc(st.name)} <span class="big-small">${num(st.value)}</span></p>
+        <ul>${st.drives.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`).join("");
+    const m = c.mitigation;
+    const onHit = Object.entries(c.on_you.on_hit).map(([k, v]) => `${esc(title(k))} ${pct(v)}`);
+    const onStruck = Object.entries(c.on_you.on_struck).map(([k, v]) => `${esc(title(k))} ${pct(v)}`);
+    const whenStruck = Object.entries(c.on_you.when_struck).map(([k, v]) => `${esc(title(k))} ${pct(v)}`);
+    const resists = Object.entries(m.resist).map(([k, v]) => `${esc(title(k))} ${pct(v)}`);
+    const list = (xs) => xs.length ? xs.join(", ") : "none";
+    return `<div class="card">
+      <h3>Your character</h3>
+      <p class="muted">${esc(c.hit_chance)}.</p>
+      <div class="stat-list">${stats}</div>
+      <ul class="detail-list">
+        <li><b>Armour ${num(m.armour)}:</b> takes one point off each physical hit</li>
+        <li><b>Ward ${num(m.ward)}:</b> takes one point off each magic hit</li>
+        <li><b>Dodge:</b> ${pct(m.dodge)} chance to avoid a blow that would land</li>
+        <li><b>Resists:</b> ${list(resists)}</li>
+        <li><b>On a foe you hit:</b> ${list(onHit)}</li>
+        <li><b>When you are struck:</b> the attacker gets ${list(onStruck)}; you get ${list(whenStruck)}</li>
+      </ul>
+    </div>`;
+  }
+
+  function renderAbilities() {
+    const list = s.data.abilities || [];
+    $("abilities-body").innerHTML = characterHtml(s.data.character)
+      + (list.length ? list.map(abilityHtml).join("")
+        : `<p class="muted">No abilities yet. They come with levels and skills.</p>`);
+  }
+
+  // ----- skills: chips in one card; a chip opens the details dialog -------------------------------
+  let skillOpener = null;
+
+  function renderSkills() {
+    // every skill the person has carries its own details, so a skill from another class still reads properly
+    const index = {};
+    (s.data.skill_details || []).forEach((k) => { index[k.id] = k; });
+    s.skillIndex = index;
+    const ids = s.data.skills || [];
+    $("skills-body").innerHTML = ids.length
+      ? `<div class="skill-chips">${ids.map((id) => {
+          const k = index[id] || {};
+          const learned = k.learned_at !== undefined && k.learned_at !== null ? `<span class="muted"> · Lv ${k.learned_at}</span>` : "";
+          return `<button type="button" class="skill-chip" data-skill="${esc(id)}">${esc(k.label || title(id))}${learned}</button>`;
+        }).join("")}</div>`
+      : `<p class="muted">No skills yet. They come with levels and choices.</p>`;
+    const sp = s.data.spells || { picks: 0, focus_picks: 0 };
+    const waiting = sp.picks > 0 || sp.focus_picks > 0;
+    const open = $("spells-open");
+    open.hidden = !waiting;
+    open.textContent = `Choose spells (${sp.picks} book, ${sp.focus_picks} focus)`;
+  }
+
+  function showSkill(id) {
+    const k = (s.skillIndex || {})[id];
+    skillOpener = document.activeElement;
+    $("skill-title").textContent = k ? k.label : title(id);
+    const facts = [];
+    if (k && k.from_class) facts.push(k.from_class === s.data.class ? `From your ${title(k.from_class)} class` : `From the ${title(k.from_class)} class`);
+    if (k && k.learned_at !== undefined && k.learned_at !== null) facts.push(`Learned at level ${k.learned_at}`);
+    if (k && k.level !== undefined && k.level !== null) facts.push(`Needs level ${k.level}`);
+    if (k && k.kind) facts.push(`Kind: ${title(k.kind)}`);
+    if (k && k.choice) facts.push(`Choice group: ${title(k.choice)}`);
+    $("skill-facts").textContent = facts.join(" · ");
+    $("skill-description").textContent = k ? (k.description || "No description yet.") : "This skill is not in the class's skill list, so there is no description to show.";
+    $("skill-effects").innerHTML = k && k.effects && k.effects.length
+      ? `<b>In play:</b><ul>${k.effects.map((line) => `<li>${esc(line)}</li>`).join("")}</ul>` : "";
+    $("skill-choice").textContent = k && k.choice ? "This is one of several skills in the same choice group. A person learns one of them." : "";
+    $("skill-dialog").showModal();
+  }
+
+  // ----- spells: the spell book and spell focus picks, chosen in a dialog that opens when picks are waiting ----
+  function spellRow(sp, action) {
+    const need = sp.level_needed > 1 ? ` · casts from level ${sp.level_needed}` : "";
+    const focus = action === "focus" ? ` · focus ${sp.focus}/${s.data.spells.max_focus}` : "";
+    return `<button type="button" class="spell-option" data-spell="${esc(sp.id)}" data-action="${action}">
+      <span class="spell-name">${esc(sp.label)}</span>
+      <span class="muted">${esc(title(sp.tier))} · ${esc(title(sp.kind))} · ${sp.mp} mana${need}${focus}</span>
+      <span class="spell-text">${esc(sp.description)}</span>
+    </button>`;
+  }
+
+  function renderSpellDialog() {
+    const sp = s.data.spells;
+    const book = sp.picks > 0;
+    const focus = sp.focus_picks > 0;
+    $("spell-status").textContent = book || focus
+      ? `You have ${sp.picks} spell book pick${sp.picks === 1 ? "" : "s"} and ${sp.focus_picks} spell focus pick${sp.focus_picks === 1 ? "" : "s"} to spend.`
+      : "No picks are waiting. Spells you have learned are listed below.";
+    $("spell-book-title").hidden = !book && !sp.options.length;
+    $("spell-options").innerHTML = book && sp.options.length
+      ? sp.options.map((o) => spellRow(o, "learn")).join("")
+      : (book ? `<p class="muted">Every spell your class can learn is already known.</p>` : "");
+    $("spell-focus-title").hidden = !focus && !sp.focusable.length;
+    $("spell-focusable").innerHTML = focus && sp.focusable.length
+      ? sp.focusable.map((o) => spellRow(o, "focus")).join("")
+      : (focus ? `<p class="muted">Every known spell already has its most focus.</p>` : "");
+  }
+
+  function openSpells() {
+    renderSpellDialog();
+    if (!$("spell-dialog").open) { skillOpener = document.activeElement; $("spell-dialog").showModal(); }
+  }
+
+  async function chooseSpell(id, action) {
+    setError("");
+    try {
+      s.data = await call(action === "learn" ? "/builder/spell" : "/builder/focus", { id });
+      renderCharacter();
+      const sp = s.data.spells;
+      if (sp.picks > 0 || sp.focus_picks > 0) renderSpellDialog();
+      else $("spell-dialog").close();
+    } catch (err) { setError(err.message); }
+  }
+
+  // ----- gear: each card is the slot's item, its picker, live numbers and its own save ----------
+  const previewTimers = {};
+
+  function itemLine(it) {
+    return `<div class="line" title="${esc(it.label)}"><b>${esc(it.label)}</b> · ${num(it.effective_value)}</div>`;
+  }
+
+  // The full breakdown, shown in the panel on the right.
+  function breakdownHtml(it) {
+    const steps = (it.steps || []).map((st) => {
+      const amount = st.value !== undefined ? `= ${num(st.value)}` : st.multiplier !== undefined ? `× ${num(st.multiplier)}` : "";
+      return `<li><b>${esc(title(st.step))}:</b> ${esc(st.detail || "")} ${amount}</li>`;
+    }).join("");
+    const bb = it.basic_blow || {};
+    const types = Object.entries(it.skill_types || {}).map(([t, amt]) => `<li><b>Skills of type ${esc(t)}:</b> +${num(amt)}</li>`).join("");
+    const ench = it.enchantment
+      ? `<li><b>Enchantment:</b> ${esc(it.enchantment.name || it.enchantment.option)}${it.enchantment.tier ? " (" + esc(it.enchantment.tier) + ")" : ""}${it.enchantment.description ? `<div class="muted">${esc(it.enchantment.description)}</div>` : ""}${(it.enchantment.lines || []).length ? `<ul class="muted">${it.enchantment.lines.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>` : ""}</li>`
+      : `<li><b>Enchantment:</b> none</li>`;
+    return `<p><b>${esc(it.label)}</b> · value ${num(it.value)} → effective ${num(it.effective_value)}</p>
+      <ol class="breakdown-steps">${steps}</ol>
+      <ul class="lines" style="list-style:none;padding:0;margin:8px 0 0 0">
+        <li><b>Basic blow:</b> ${esc(bb.stat || "–")}${bb.versatile ? " (or DEX, whichever is higher)" : ""} +${num(bb.blow_adds)}</li>${types}${ench}
+      </ul>`;
+  }
+
+  function showBreakdown(slot) {
+    const it = s.itemsBySlot[slot];
+    if (!it) return;
+    show("breakdown-panel", true);
+    $("breakdown-slot").textContent = `${title(slot)}`;
+    $("breakdown-body").innerHTML = breakdownHtml(it);
+    $("breakdown-panel").scrollIntoView({ block: "nearest" });
+  }
+
+  // The entry for a slot as the server holds it now (used to keep the other slots when one is saved).
+  // an enchantment's description, and what it does at the chosen essence grade in numbers
+  function enchNote(option, tier) {
+    const spec = (s.opts.gear.enchantments || {})[option];
+    if (!spec) return "";
+    const lines = ((spec.lines || {})[tier]) || [];
+    return `${esc(spec.description || "")}${lines.length ? `<ul>${lines.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>` : ""}`;
+  }
+
+  // a recipe's name for what it makes (a dagger, a carapace shield): offered for each kind and material that has one
+  function nameSelect(category, material, current) {
+    const list = ((s.opts.gear.names || {})[category] || {})[material] || [];
+    if (!list.length) return "";
+    return `<select data-field="name" aria-label="Name">
+      <option value="">Plain ${esc(title(material))}</option>
+      ${list.map((n) => `<option value="${esc(n)}" ${n === current ? "selected" : ""}>${esc(title(n))}</option>`).join("")}
+    </select>`;
+  }
+
+  function refreshNameSelect(card) {
+    const cat = card.querySelector('[data-field="category"]');
+    const mat = card.querySelector('[data-field="material"]');
+    if (!cat || !mat) return;
+    const old = card.querySelector('[data-field="name"]');
+    const html = nameSelect(cat.value, mat.value, "");
+    if (old) old.remove();
+    if (html) mat.insertAdjacentHTML("afterend", html);
+  }
+
+  function entryFromItem(slot, it) {
+    if (!it) return null;
+    const e = { slot, category: it.category, material: it.material, grade: it.grade, enhancement: it.enhancement };
+    if (it.name) e.name = it.name;
+    if (it.enchantment && it.enchantment.option) e.enchantment = { option: it.enchantment.option, tier: it.enchantment.tier };
+    return e;
+  }
+
+  function gearEntry(card) {
+    const f = (name) => card.querySelector(`[data-field="${name}"]`);
+    const cat = f("category");
+    if (!cat) return null;
+    if (cat.value === "none") return { slot: card.dataset.slot, category: "none" };  // None empties the slot
+    const grade = card.querySelector(".seg[aria-checked='true']");
+    const e = {
+      slot: card.dataset.slot, category: cat.value,
+      material: f("material") ? f("material").value : "iron",
+      grade: grade ? grade.dataset.grade : "C",
+      enhancement: f("enhancement") ? Number(f("enhancement").value) : 0,
+    };
+    const nm = f("name");
+    if (nm && nm.value) e.name = nm.value;
+    const ench = f("enchantment");
+    if (ench && ench.value) e.enchantment = { option: ench.value, tier: f("tier").value };
+    return e;
+  }
+
+  function previewText(bd) {
+    if (!bd) return `<span class="muted">Nothing in this slot.</span>`;
+    const blow = bd.basic_blow || {};
+    const types = Object.entries(bd.skill_types || {}).map(([t, a]) => `${esc(t)} +${num(a)}`).join(", ");
+    return `<b>${num(bd.effective_value)}</b> effective (value ${num(bd.value)})
+      <div class="muted">Blow ${esc(blow.stat || "–")} +${num(blow.blow_adds)}${types ? " · " + types : ""}</div>`;
+  }
+
+  async function previewCard(card) {
+    const out = card.querySelector(".preview");
+    const entry = gearEntry(card);
+    if (!out) return;
+    if (!entry || entry.category === "none") { out.innerHTML = previewText(null); return; }
+    try {
+      const res = await call("/builder/preview", { entry });
+      out.innerHTML = previewText(res.breakdown);
+    } catch (err) {
+      out.innerHTML = `<span class="error">${esc(err.message)}</span>`;
+    }
+  }
+
+  function schedulePreview(card) {
+    if (!card) return;
+    const slot = card.dataset.slot;
+    clearTimeout(previewTimers[slot]);
+    previewTimers[slot] = setTimeout(() => previewCard(card), 200);
+  }
+
+  function segmented(slot, grades, current) {
+    return `<div class="seg-group" role="radiogroup" aria-label="Grade" data-slot="${esc(slot)}">${grades.map((g) =>
+      `<button type="button" class="seg" role="radio" data-grade="${esc(g)}" aria-checked="${g === current}">${esc(g)}</button>`).join("")}</div>`;
+  }
+
+  // Slots grouped for the page. Weapons and shields opens by default; the others start closed.
+  const GEAR_GROUPS = [
+    ["Weapons and shields", ["right_hand", "left_hand"], true],
+    ["Armour", ["head", "torso", "arms", "waist", "legs", "boots", "cape"], false],
+    ["Accessories", ["accessory_1", "accessory_2", "amulet", "earring", "neck"], false],
+  ];
+
+  function renderGear() {
+    const cls = s.data.class;
+    const byClass = (s.opts.gear.by_class || {})[cls] || {};
+    const allSlots = s.opts.gear.slots || Object.keys(byClass);
+    const worn = new Set(Object.entries(byClass).filter(([, v]) => v.worn_by_class).map(([slot]) => slot));
+    const existing = s.data.gear_slots || [];
+    s.itemsBySlot = Object.fromEntries(existing.filter((g) => g.item).map((g) => [g.slot, g.item]));
+    const grades = s.opts.gear.grades;
+    const catName = (c) => (typeof c === "string" ? c : c.category);
+    const catLabel = (c) => (typeof c === "object" && c.label) ? c.label : title(catName(c));
+    const enchOptions = Object.entries(s.opts.gear.enchantments || {});
+    const cardHtml = (slot) => {
+      const row = existing.find((g) => g.slot === slot) || {};
+      const it = row.item || null;
+      const cats = ((byClass[slot] || {}).categories || []).filter((c) => !(typeof c === "object" && c.forbidden));
+      const hasKind = cats.some((c) => catName(c) !== "none");
+      const pick = it ? it.category : (cats.length ? catName(cats.find((c) => catName(c) === "none") || cats[0]) : "none");
+      const material = (it && it.material) || "iron";
+      const grade = (it && it.grade) || "C";
+      const enh = (it && it.enhancement) ?? 0;
+      const currentEnch = it && it.enchantment ? it.enchantment.option : "";
+      const currentTier = it && it.enchantment ? it.enchantment.tier : "";
+      return `<div class="card gear-card ${worn.has(slot) ? "" : "not-worn"}" data-slot="${esc(slot)}">
+        <h3><span>${esc(title(slot))}</span>
+          <span><span class="tag">${worn.has(slot) ? "worn" : "not worn"}</span>
+          ${it ? `<button type="button" class="crumb" data-breakdown="${esc(slot)}">Breakdown</button>` : ""}</span></h3>
+        ${it ? itemLine(it) : `<div class="line muted">Empty.</div>`}
+        ${cats.length ? `
+          <select id="g-cat-${slot}" data-field="category" aria-label="${esc(title(slot))} kind">${cats.map((c) => `<option value="${esc(catName(c))}" ${catName(c) === pick ? "selected" : ""}>${esc(catLabel(c))}${typeof c === "object" && c.proficient === false ? " (unskilled)" : ""}</option>`).join("")}</select>
+          ${hasKind ? `
+          <div class="field" role="group" aria-label="Grade">${segmented(slot, grades, grade)}</div>
+          <div class="field"><label for="g-enh-${slot}">Enhancement +<span>${enh}</span></label>
+            <input type="range" id="g-enh-${slot}" data-field="enhancement" min="${s.opts.gear.enhancement.min}" max="${s.opts.gear.enhancement.max}" step="1" value="${enh}"></div>
+          <select data-field="material" aria-label="Material">${s.opts.gear.materials.map((m) => `<option value="${esc(m)}" ${m === material ? "selected" : ""}>${esc(title(m))}</option>`).join("")}</select>
+          ${nameSelect(pick, material, (it && it.name) || "")}
+          <div class="row2">
+            <select data-field="enchantment" aria-label="Enchantment"><option value="">No enchantment</option>${enchOptions.map(([id, e]) => `<option value="${esc(id)}" ${id === currentEnch ? "selected" : ""}>${esc(e.label)}</option>`).join("")}</select>
+            <select data-field="tier" aria-label="Enchantment tier">${s.opts.gear.essence_grades.map((g) => `<option value="${esc(g)}" ${g === currentTier ? "selected" : ""}>${esc(g)}</option>`).join("")}</select>
+          </div>
+          <div class="muted ench-note" aria-live="polite">${enchNote(currentEnch, currentTier)}</div>
+          ` : ""}
+          <div class="row2" style="grid-template-columns:1fr auto;align-items:center">
+            <div class="preview" aria-live="polite"></div>
+            <button type="button" class="primary save" data-save="${esc(slot)}" ${hasKind ? "" : "disabled"}>Save</button>
+          </div>`
+          : `<p class="muted" style="font-size:0.85rem;margin:0">Nothing can go in this slot for this class.</p>`}
+      </div>`;
+    };
+
+    // Each group is a <details>; its summary lists what is worn there. Groups keep their open/closed state across redraws.
+    const wasOpen = {};
+    document.querySelectorAll("#gear-body details.gear-group").forEach((d) => { wasOpen[d.dataset.group] = d.open; });
+    const groups = GEAR_GROUPS.map(([name, slots, open]) => [name, slots.filter((sl) => allSlots.includes(sl)), open]);
+    const rest = allSlots.filter((sl) => !GEAR_GROUPS.some(([, slots]) => slots.includes(sl)));
+    if (rest.length) groups.push(["Other", rest, false]);
+    $("gear-body").innerHTML = groups.filter(([, slots]) => slots.length).map(([name, slots, dflt]) => {
+      const open = name in wasOpen ? wasOpen[name] : dflt;
+      const worn = slots.filter((sl) => s.itemsBySlot[sl]).map((sl) => `${s.itemsBySlot[sl].label} (+${s.itemsBySlot[sl].enhancement ?? 0})`);
+      return `<details class="gear-group" data-group="${esc(name)}"${open ? " open" : ""}>
+        <summary><b>${esc(name)}:</b> <span class="muted">${esc(worn.length ? worn.join(", ") : "nothing equipped")}</span></summary>
+        <div class="gear-grid">${slots.map(cardHtml).join("")}</div>
+      </details>`;
+    }).join("") || `<p class="muted">No gear slots.</p>`;
+    document.querySelectorAll("#gear-body .gear-card").forEach((card) => schedulePreview(card));
+  }
+
+  // Saving one slot sends just that slot's entry; the engine leaves every other slot as it is.
+  async function saveSlot(slot) {
+    const card = document.querySelector(`#gear-body .gear-card[data-slot="${CSS.escape(slot)}"]`);
+    if (!card) return;
+    const entry = gearEntry(card);
+    if (!entry) return;
+    setError("");
+    try {
+      s.data = await call("/builder/gear", { gear: [entry] });
+      renderCharacter();
+    } catch (err) { setError(err.message); }
+  }
+
+  // ----- reports ---------------------------------------------------------------------------------
+  function changeCells(from, to, key) {
+    const delta = to - from;
+    const cls = delta > 0 ? "up" : delta < 0 ? "down" : "muted";
+    return `<td class="num">${num(from, key)}</td><td class="num">${num(to, key)}</td><td class="num ${cls}">${delta === 0 ? "–" : sign(delta)}</td>`;
+  }
+
+  function levelReport(r) {
+    const stats = STATS.map((k) => `<tr><th scope="row">${k}</th>${changeCells(r.stats[k].from, r.stats[k].to, k)}</tr>`).join("");
+    const derived = Object.entries(r.numbers).map(([k, v]) => `<tr><th scope="row">${esc(title(k))}</th>${changeCells(v.from, v.to, k)}</tr>`).join("");
+    const lines = [];
+    if (r.new_abilities && r.new_abilities.length) lines.push(`<p><b>New abilities:</b> ${r.new_abilities.map((x) => esc(title(x))).join(", ")}</p>`);
+    if (r.lost_abilities && r.lost_abilities.length) lines.push(`<p class="down"><b>Lost abilities:</b> ${r.lost_abilities.map((x) => esc(title(x))).join(", ")}</p>`);
+    if (r.new_skills && r.new_skills.length) lines.push(`<p><b>New skills:</b> ${r.new_skills.map((x) => esc(title(x))).join(", ")}</p>`);
+    const head = r.class_from === r.class_to
+      ? `Level ${r.level_from} → ${r.level_to}`
+      : `${esc(title(r.class_from))} → ${esc(title(r.class_to))}, level ${r.level_from} → ${r.level_to}`;
+    return `<div class="report" role="status">
+      <h3>${head}</h3>
+      ${lines.join("")}
+      <table><thead><tr><th>Stat</th><th class="num">From</th><th class="num">To</th><th class="num">Change</th></tr></thead><tbody>${stats}</tbody></table>
+      <table style="margin-top:8px"><thead><tr><th>Derived ability</th><th class="num">From</th><th class="num">To</th><th class="num">Change</th></tr></thead><tbody>${derived}</tbody></table>
+    </div>`;
+  }
+
+  // ----- actions ---------------------------------------------------------------------------------
+  async function begin() {
+    const name = $("new-name").value.trim();
+    if (!name) return setError("Give the character a name.");
+    if (!s.startClass) return setError("Pick a starting class.");
+    setError("");
+    try {
+      await call("/builder/new", { name, class: s.startClass });
+      s.data = await call("/builder/state");
+      renderCharacter();
+      if (s.data.spells.picks > 0 || s.data.spells.focus_picks > 0) openSpells();
+    } catch (err) { setError(err.message); }
+  }
+
+  async function levelUp() {
+    setError("");
+    try {
+      const r = await call("/builder/levelup", {});
+      $("report-slot").innerHTML = levelReport(r);
+      s.data = await call("/builder/state");
+      renderCharacter();
+      if (s.data.spells.picks > 0 || s.data.spells.focus_picks > 0) openSpells();
+    } catch (err) { setError(err.message); }
+  }
+
+  async function openReclass() {
+    setError("");
+    s.reclassPick = null;
+    $("reclass").showModal();
+    $("trainer-confirm").hidden = true;
+    $("reclass-report").innerHTML = "";
+    $("reclass-note").textContent = `Change ${s.data.reclasses + 1} of ${s.data.reclass_limit}. The level drops to 5, and some stats and skills carry over.`;
+    let options = [];
+    try {
+      const data = await call("/builder/options");
+      options = data.reclass || [];
+    } catch (err) { return setError(err.message); }
+    s.reclassOptions = options;
+    $("reclass-list").innerHTML = options.map((o) => `
+      <button type="button" class="choice ${o.available ? "" : "unavailable"}" role="radio" data-reclass="${esc(o.class)}"
+        aria-checked="false" ${o.available ? "" : "disabled"} aria-describedby="rwhy-${esc(o.class)}">
+        <b>${esc(o.label || title(o.class))}</b> <small>${esc(o.tier || "")}</small>
+        <small id="rwhy-${esc(o.class)}" class="${o.available ? "muted" : "error"}">${o.available ? "Trainer: " + esc(o.trainer || "") : esc(o.reason || "not available")}</small>
+      </button>`).join("") || `<p class="muted">No classes to change into.</p>`;
+    $("reclass-list").querySelector("button:not(:disabled)")?.focus();
+  }
+
+  function pickReclass(cls) {
+    s.reclassPick = cls;
+    document.querySelectorAll("[data-reclass]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.reclass === cls)));
+    const o = s.reclassOptions.find((x) => x.class === cls);
+    $("trainer-text").textContent = `Trainer ${o && o.trainer ? o.trainer : "for " + title(cls)} confirms the change to ${title(cls)}.`;
+    $("trainer-confirm").hidden = false;
+    $("trainer-ok").focus();
+  }
+
+  async function confirmReclass() {
+    const cls = s.reclassPick;
+    if (!cls) return;
+    const o = s.reclassOptions.find((x) => x.class === cls);
+    const trainer = (o && o.trainer) || `trainer-${cls}`;
+    setError("");
+    try {
+      const r = await call("/builder/reclass", { class: cls, trainer });
+      const kept = r.retained !== undefined ? `<p class="muted">${Math.round(r.retained * 100)}% of the old stats kept (change ${r.change_number}).</p>` : "";
+      $("reclass-report").innerHTML = kept + levelReport(r);
+      $("reclass").close();
+      s.data = await call("/builder/state");
+      renderCharacter();
+    } catch (err) { setError(err.message); }
+  }
+
+  async function startFight() {
+    const allies = Number(document.querySelector('input[name="allies"]:checked').value);
+    setError("");
+    try {
+      await call("/builder/fight", { allies });
+      $("fight-dialog").close();
+      window.location.href = "/fight";
+    } catch (err) { setError(err.message); }
+  }
+
+  // ----- wiring ----------------------------------------------------------------------------------
+  document.addEventListener("click", (e) => {
+    const sc = e.target.closest("[data-class]");
+    if (sc) { s.startClass = sc.dataset.class; document.querySelectorAll("[data-class]").forEach((b) => b.setAttribute("aria-checked", String(b === sc))); return; }
+    const rc = e.target.closest("[data-reclass]");
+    if (rc && !rc.disabled) return pickReclass(rc.dataset.reclass);
+    const chip = e.target.closest("[data-skill]");
+    if (chip) return showSkill(chip.dataset.skill);
+    const crumb = e.target.closest("[data-breakdown]");
+    if (crumb) return showBreakdown(crumb.dataset.breakdown);
+    const save = e.target.closest("[data-save]");
+    if (save && !save.disabled) return saveSlot(save.dataset.save);
+    const seg = e.target.closest("#gear-body .seg");
+    if (seg) {
+      seg.parentElement.querySelectorAll(".seg").forEach((b) => b.setAttribute("aria-checked", String(b === seg)));
+      schedulePreview(seg.closest(".gear-card"));
+    }
+  });
+  document.addEventListener("input", (e) => {
+    const f = e.target.dataset && e.target.dataset.field;
+    if (f === "enhancement") {
+      e.target.previousElementSibling.querySelector("span").textContent = `+${e.target.value}`;
+      schedulePreview(e.target.closest("#gear-body .gear-card"));
+    }
+  });
+  document.addEventListener("change", (e) => {
+    const card = e.target.closest && e.target.closest("#gear-body .gear-card");
+    if (card && (e.target.dataset.field === "category" || e.target.dataset.field === "material")) refreshNameSelect(card);
+    if (card && (e.target.dataset.field === "enchantment" || e.target.dataset.field === "tier")) {
+      const ench = card.querySelector('[data-field="enchantment"]');
+      const tier = card.querySelector('[data-field="tier"]');
+      card.querySelector(".ench-note").innerHTML = enchNote(ench ? ench.value : "", tier ? tier.value : "");
+    }
+    if (card) schedulePreview(card);
+  });
+  $("begin").addEventListener("click", begin);
+  $("levelup").addEventListener("click", levelUp);
+  $("reclass-open").addEventListener("click", openReclass);
+  $("reclass-close").addEventListener("click", () => $("reclass").close());
+  $("trainer-ok").addEventListener("click", confirmReclass);
+  $("trainer-no").addEventListener("click", () => { s.reclassPick = null; $("trainer-confirm").hidden = true; });
+  $("fight-open").addEventListener("click", () => { setError(""); $("fight-dialog").showModal(); });
+  $("fight-cancel").addEventListener("click", () => $("fight-dialog").close());
+  $("fight-go").addEventListener("click", startFight);
+  $("skill-close").addEventListener("click", () => $("skill-dialog").close());
+  $("spells-open").addEventListener("click", openSpells);
+  $("spell-close").addEventListener("click", () => $("spell-dialog").close());
+  $("spell-dialog").addEventListener("close", () => { if (skillOpener && skillOpener.isConnected) skillOpener.focus(); skillOpener = null; });
+  ["spell-options", "spell-focusable"].forEach((id) => $(id).addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-spell]");
+    if (btn) chooseSpell(btn.dataset.spell, btn.dataset.action);
+  }));
+  // a click on the backdrop lands on the dialog itself, since the content has its own padding
+  $("skill-dialog").addEventListener("click", (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+  $("skill-dialog").addEventListener("close", () => { if (skillOpener && skillOpener.isConnected) skillOpener.focus(); skillOpener = null; });
+  $("restart").addEventListener("click", () => { s.data = null; s.startClass = null; setError(""); renderStart(); });
+  document.addEventListener("keydown", (e) => {
+  });
+
+  (async () => {
+    try {
+      s.opts = await call("/options");
+    } catch (err) { setError("Could not load the options: " + err.message); return; }
+    try {
+      if (location.hash === "#new") throw new Error("start a new character");  // from the home page
+      s.data = await call("/builder/state");
+      renderCharacter();
+    } catch (err) {
+      renderStart();
+    }
+  })();
+})();
+</script>
+</body>
+</html>

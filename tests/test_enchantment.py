@@ -63,7 +63,9 @@ def test_a_success_names_the_gear_and_uses_up_the_clients_essence(content):
     before = _balance(world, person_account(world, client))
     apply_effects(content.actions["enchant"], enchanter, item.id, world, Always(0))
     assert item.enchantment
-    assert label(item).split(" ")[0] in {"Venomous", "Hardened"}  # a weapon gets one of its options
+    weapon_options = {oid for oid, o in content.config["gear"]["enchantment"]["options"].items() if "weapon" in o["kinds"]}
+    assert item.enchantment in weapon_options  # a weapon gets one of the options for weapons
+    assert label(item).startswith(content.config["gear"]["enchantment"]["options"][item.enchantment]["label"])
     assert item.enchant_tier == "A"
     assert client.inventory["brood_essence_A"] == pytest.approx(1.0)
     assert before - _balance(world, person_account(world, client)) > 0  # the owner paid

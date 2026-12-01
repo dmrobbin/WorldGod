@@ -101,3 +101,99 @@ wild:
     - scythe_swing
     - raid_cut
     description: A worm that tunnels under the wild lands, seldom seen and seldom survived.
+  adder:
+    label: Adder
+    family: serpent
+    rating: D
+    band: mid
+    stats:
+      STR: 8
+      DEX: 10
+      CON: 8
+      INT: 4
+      WIS: 6
+      CHA: 3
+    essence: 16
+    abilities:
+    - venom_fang
+    description: A venomous snake of the roadside grass. It bites and is gone.
+  great_serpent:
+    label: Great serpent
+    family: serpent
+    rating: B
+    band: far
+    stats:
+      STR: 16
+      DEX: 10
+      CON: 18
+      INT: 4
+      WIS: 8
+      CHA: 3
+    essence: 40
+    abilities:
+    - constrict
+    description: A serpent long enough to wrap a cart. Seen only far from the roads.
+  stalking_cat:
+    label: Stalking cat
+    family: cat
+    rating: D
+    band: mid
+    stats:
+      STR: 8
+      DEX: 12
+      CON: 6
+      INT: 6
+      WIS: 8
+      CHA: 4
+    essence: 16
+    abilities:
+    - pounce
+    description: A cat that waits in the grass and strikes from cover.
+  sabre_cat:
+    label: Sabre cat
+    family: cat
+    rating: C
+    band: mid
+    stats:
+      STR: 12
+      DEX: 14
+      CON: 10
+      INT: 6
+      WIS: 8
+      CHA: 4
+    essence: 26
+    abilities:
+    - rake
+    description: A cat with long teeth, and claws that open the skin.
+  wisp:
+    label: Wisp
+    family: elemental
+    rating: D
+    band: near
+    stats:
+      STR: 4
+      DEX: 8
+      CON: 4
+      INT: 12
+      WIS: 8
+      CHA: 6
+    essence: 14
+    abilities:
+    - frost_bolt
+    description: A cold light that drifts over the marsh, and burns the careless.
+  storm_elemental:
+    label: Storm elemental
+    family: elemental
+    rating: B
+    band: far
+    stats:
+      STR: 8
+      DEX: 12
+      CON: 10
+      INT: 18
+      WIS: 10
+      CHA: 4
+    essence: 40
+    abilities:
+    - lightning_strike
+    description: A knot of wind and thunder that comes down from the high ground.

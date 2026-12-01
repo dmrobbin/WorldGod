@@ -787,395 +787,6 @@ travel_trade:
   risk: 0.3
   effects:
     travel: true
-arcane_missile:
-  label: used arcane missile on {target}
-  tags:
-  - hunt
-  - knowledge
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: arcane_missile
-    mp: 4
-  effects:
-    spend_mp: 4
-    ability_hit: arcane_missile
-  target: hostile_in_region
-
-flame_surge:
-  label: used flame surge on {target}
-  tags:
-  - hunt
-  - knowledge
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: flame_surge
-    mp: 6
-  effects:
-    spend_mp: 6
-    ability_hit: flame_surge
-  target: hostile_in_region
-
-flame_surge_ii:
-  label: used flame surge ii on {target}
-  tags:
-  - hunt
-  - knowledge
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: flame_surge_ii
-    mp: 7
-  effects:
-    spend_mp: 7
-    ability_hit: flame_surge_ii
-  target: hostile_in_region
-
-frost_bind:
-  label: used frost bind on {target}
-  tags:
-  - hunt
-  - knowledge
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: frost_bind
-    mp: 7
-  effects:
-    spend_mp: 7
-    ability_hit: frost_bind
-  target: hostile_in_region
-
-charged_bolt:
-  label: used charged bolt on {target}
-  tags:
-  - hunt
-  - knowledge
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: charged_bolt
-    mp: 9
-  effects:
-    spend_mp: 9
-    ability_hit: charged_bolt
-  target: hostile_in_region
-
-curse_bolt:
-  label: used curse bolt on {target}
-  tags:
-  - hunt
-  - knowledge
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: curse_bolt
-    mp: 7
-  effects:
-    spend_mp: 7
-    ability_hit: curse_bolt
-  target: hostile_in_region
-
-curse_bolt_ii:
-  label: used curse bolt ii on {target}
-  tags:
-  - hunt
-  - knowledge
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: curse_bolt_ii
-    mp: 8
-  effects:
-    spend_mp: 8
-    ability_hit: curse_bolt_ii
-  target: hostile_in_region
-
-venomous_hex:
-  label: used venomous hex on {target}
-  tags:
-  - hunt
-  - knowledge
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: venomous_hex
-    mp: 9
-  effects:
-    spend_mp: 9
-    ability_hit: venomous_hex
-  target: hostile_in_region
-
-soul_scorch:
-  label: used soul scorch on {target}
-  tags:
-  - hunt
-  - knowledge
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: soul_scorch
-    mp: 8
-  effects:
-    spend_mp: 8
-    ability_hit: soul_scorch
-  target: hostile_in_region
-
-void_lance:
-  label: used void lance on {target}
-  tags:
-  - hunt
-  - knowledge
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: void_lance
-    mp: 12
-  effects:
-    spend_mp: 12
-    ability_hit: void_lance
-  target: hostile_in_region
-
-null_field:
-  label: used null field on {target}
-  tags:
-  - hunt
-  - knowledge
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: null_field
-    mp: 14
-  effects:
-    spend_mp: 14
-    ability_hit: null_field
-  target: hostile_in_region
-
-void_chains:
-  label: used void chains on {target}
-  tags:
-  - hunt
-  - knowledge
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: void_chains
-    mp: 16
-  effects:
-    spend_mp: 16
-    ability_hit: void_chains
-  target: hostile_in_region
-
-spell_suppression:
-  label: used spell suppression on {target}
-  tags:
-  - hunt
-  - knowledge
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: spell_suppression
-    mp: 18
-  effects:
-    spend_mp: 18
-    ability_hit: spell_suppression
-  target: hostile_in_region
-
-black_hole:
-  label: used black hole on {target}
-  tags:
-  - hunt
-  - knowledge
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: black_hole
-    mp: 24
-  effects:
-    spend_mp: 24
-    ability_hit: black_hole
-  target: hostile_in_region
-
-reality_fracture:
-  label: used reality fracture on {target}
-  tags:
-  - hunt
-  - knowledge
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: reality_fracture
-    mp: 24
-  effects:
-    spend_mp: 24
-    ability_hit: reality_fracture
-  target: hostile_in_region
-hex_script:
-  label: used hex script on {target}
-  tags:
-  - knowledge
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: hex_script
-    mp: 3
-  effects:
-    spend_mp: 3
-    ability_hit: hex
-  target: hostile_in_region
-beguile:
-  label: used beguile on {target}
-  tags:
-  - knowledge
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: beguile
-    mp: 3
-  effects:
-    spend_mp: 3
-    ability_hit: withering_word
-  target: hostile_in_region
-spellblade_edge:
-  label: used spellblade edge on {target}
-  tags:
-  - knowledge
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: spellblade_edge
-    mp: 3
-  effects:
-    spend_mp: 3
-    ability_hit: spark_edge
-  target: hostile_in_region
-runic_hex:
-  label: used runic hex on {target}
-  tags:
-  - knowledge
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: runic_hex
-    mp: 5
-  effects:
-    spend_mp: 5
-    ability_hit: greater_hex
-  target: hostile_in_region
-ward_bash:
-  label: used ward bash on {target}
-  tags:
-  - knowledge
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: ward_bash
-    mp: 3
-  effects:
-    spend_mp: 3
-    ability_hit: shield_bash
-  target: hostile_in_region
-phantasm_chord:
-  label: used phantasm chord on {target}
-  tags:
-  - knowledge
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: phantasm_chord
-    mp: 4
-  effects:
-    spend_mp: 4
-    ability_hit: dissonance
-  target: hostile_in_region
-binding_curse:
-  label: used binding curse on {target}
-  tags:
-  - knowledge
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: binding_curse
-    mp: 3
-  effects:
-    spend_mp: 3
-    ability_hit: withering_word
-  target: hostile_in_region
-archmage_meteor:
-  label: used archmage meteor on {target}
-  tags:
-  - knowledge
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: archmage_meteor
-    mp: 12
-  effects:
-    spend_mp: 12
-    ability_hit: meteor_storm
-  target: hostile_in_region
-sovereign_bash:
-  label: used sovereign bash on {target}
-  tags:
-  - knowledge
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: sovereign_bash
-    mp: 3
-  effects:
-    spend_mp: 3
-    ability_hit: shield_bash
-  target: hostile_in_region
 discord_chord:
   label: used discord chord on {target}
   tags:
@@ -1401,36 +1012,6 @@ judgment:
     spend_mp: 3
     ability_hit: smite
   target: hostile_in_region
-rune_lash:
-  label: used rune lash on {target}
-  tags:
-  - knowledge
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: rune_lash
-    mp: 3
-  effects:
-    spend_mp: 3
-    ability_hit: hex
-  target: hostile_in_region
-veiled_word:
-  label: used veiled word on {target}
-  tags:
-  - knowledge
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: veiled_word
-    mp: 3
-  effects:
-    spend_mp: 3
-    ability_hit: withering_word
-  target: hostile_in_region
 encore_chord:
   label: used encore chord on {target}
   tags:
@@ -1536,81 +1117,6 @@ harmony_chord:
     spend_mp: 4
     ability_hit: dissonance
   target: hostile_in_region
-storm_blade:
-  label: used storm blade on {target}
-  tags:
-  - knowledge
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: storm_blade
-    mp: 5
-  effects:
-    spend_mp: 5
-    ability_hit: storm_edge
-  target: hostile_in_region
-rune_fire:
-  label: used rune fire on {target}
-  tags:
-  - knowledge
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: rune_fire
-    mp: 3
-  effects:
-    spend_mp: 3
-    ability_hit: firebolt
-  target: hostile_in_region
-iron_bash:
-  label: used iron bash on {target}
-  tags:
-  - knowledge
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: iron_bash
-    mp: 3
-  effects:
-    spend_mp: 3
-    ability_hit: shield_bash
-  target: hostile_in_region
-shadow_play:
-  label: used shadow play on {target}
-  tags:
-  - knowledge
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: shadow_play
-    mp: 3
-  effects:
-    spend_mp: 3
-    ability_hit: withering_word
-  target: hostile_in_region
-hold_fast_word:
-  label: used hold fast word on {target}
-  tags:
-  - knowledge
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: hold_fast_word
-    mp: 3
-  effects:
-    spend_mp: 3
-    ability_hit: withering_word
-  target: hostile_in_region
 crowd_roar:
   label: used crowd roar on {target}
   tags:
@@ -1685,36 +1191,6 @@ hot_iron:
   effects:
     spend_mp: 3
     ability_hit: hammer_strike
-  target: hostile_in_region
-archmage_storm:
-  label: used archmage storm on {target}
-  tags:
-  - knowledge
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: archmage_storm
-    mp: 5
-  effects:
-    spend_mp: 5
-    ability_hit: storm_edge
-  target: hostile_in_region
-sovereign_strike:
-  label: used sovereign strike on {target}
-  tags:
-  - knowledge
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: sovereign_strike
-    mp: 3
-  effects:
-    spend_mp: 3
-    ability_hit: shield_bash
   target: hostile_in_region
 grand_finale:
   label: used grand finale on {target}
@@ -2886,4 +2362,274 @@ pale_mend:
   effects:
     spend_mp: 3
     ability_hit: mend
+  target: hostile_in_region
+serpent_venom_fang:
+  label: used venom fang on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: serpent_venom_fang
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: venom_fang
+  target: hostile_in_region
+serpent_constrict:
+  label: used constrict on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: serpent_constrict
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: constrict
+  target: hostile_in_region
+serpent_death_roll:
+  label: used death roll on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: serpent_death_roll
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: death_roll
+  target: hostile_in_region
+cat_pounce:
+  label: used pounce on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: cat_pounce
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: pounce
+  target: hostile_in_region
+cat_rake:
+  label: used rake on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: cat_rake
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: rake
+  target: hostile_in_region
+cat_savage_leap:
+  label: used savage leap on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: cat_savage_leap
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: savage_leap
+  target: hostile_in_region
+elem_fire_touch:
+  label: used fire touch on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: elem_fire_touch
+    mp: 1
+  effects:
+    spend_mp: 1
+    ability_hit: fire_touch
+  target: hostile_in_region
+elem_frost_touch:
+  label: used frost touch on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: elem_frost_touch
+    mp: 1
+  effects:
+    spend_mp: 1
+    ability_hit: frost_touch
+  target: hostile_in_region
+elem_lightning_touch:
+  label: used lightning touch on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: elem_lightning_touch
+    mp: 1
+  effects:
+    spend_mp: 1
+    ability_hit: lightning_touch
+  target: hostile_in_region
+elem_fire_bolt:
+  label: used fire bolt on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: elem_fire_bolt
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: fire_bolt
+  target: hostile_in_region
+elem_frost_bolt:
+  label: used frost bolt on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: elem_frost_bolt
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: frost_bolt
+  target: hostile_in_region
+elem_lightning_bolt:
+  label: used lightning bolt on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: elem_lightning_bolt
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: lightning_bolt
+  target: hostile_in_region
+elem_fire_strike:
+  label: used fire strike on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: elem_fire_strike
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: fire_strike
+  target: hostile_in_region
+elem_frost_strike:
+  label: used frost strike on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: elem_frost_strike
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: frost_strike
+  target: hostile_in_region
+elem_lightning_strike:
+  label: used lightning strike on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: elem_lightning_strike
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: lightning_strike
+  target: hostile_in_region
+elem_fire_burst:
+  label: used fire burst on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: elem_fire_burst
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: fire_burst
+  target: hostile_in_region
+elem_frost_burst:
+  label: used frost burst on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: elem_frost_burst
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: frost_burst
+  target: hostile_in_region
+elem_lightning_burst:
+  label: used lightning burst on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: elem_lightning_burst
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: lightning_burst
   target: hostile_in_region

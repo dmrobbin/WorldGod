@@ -1,0 +1,181 @@
+"""Character creation: every choice a CPU could make for a character, offered to a player.
+
+options(content) returns the lists a creation screen needs. build(content, spec) makes the character from a spec and
+reports how each class change carried the character's stats over. Nothing here plays a fight.
+
+The spec (what the screen posts):
+  {
+    "name": "Your name",
+    "classes": ["swordsman", "warder"],   # the class sequence: the first is the starting class, each next one is a class
+                                           # change (reclass); the last is the class the character ends in
+    "level": 25,                           # the level reached in the final class (climbed by experience after each change)
+    "skills": ["skill_id", ...],           # skills to learn beyond the ones the level and stats already earn
+    "gear": [                              # one entry per gear slot filled
+      {"slot": "right_hand", "category": "martial_weapon", "material": "mythril", "grade": "A",
+       "enhancement": 3, "enchantment": {"option": "hardened", "tier": "A"}}   # enchantment optional
+    ]
+  }
+
+Reclass: each change after the first is a class change with the carry-over share for that change number (see
+progression.retained_share). build() returns a report: one entry per change with the share used.
+"""
+from __future__ import annotations
+
+from .character import advance, initialise, xp_to_reach
+from .gear import enchant_lines, enchant_options_for, make_item  # noqa: F401
+from .model import NPC
+from .progression import change_class, prerequisites_met, retained_share
+from .skills import learn, learnable, update_passives
+
+GRADES = ("F", "E", "D", "C", "B", "A")
+LEVEL_RANGE = (1, 100)
+MAX_RECLASSES = 3
+
+
+def options(content) -> dict:
+    """Every choice the creation screen offers, read from the content."""
+    gear = content.config["gear"]
+    combat = sorted(c for c, spec in content.classes.items()
+                    if spec.get("caste") == "combat" and spec.get("tier", "basic") in ("basic", "advanced")
+                    and not spec.get("special"))
+    classes = []
+    for cid in combat:
+        spec = content.classes[cid]
+        classes.append({
+            "id": cid, "label": cid.replace("_", " ").title(), "description": spec.get("description", ""),
+            "tier": spec.get("tier", "basic"), "family": spec.get("family"),
+            "wear": list(spec.get("wear", [])), "proficient": list(spec.get("proficient", [])),
+            "forbidden": list(spec.get("forbidden", [])),
+        })
+    gear_by_class = {}
+    for cid in combat:
+        spec = content.classes[cid]
+        slots = {}
+        for slot in gear["slots"]:  # every slot can be filled; the class's own slots are marked as worn
+            cats = [k for k, v in gear["categories"].items() if v["slot"] == slot]
+            slots[slot] = {"worn_by_class": slot in spec.get("wear", ["right_hand", "torso"]),
+                           "categories": [{"category": "none", "label": "None", "proficient": True, "forbidden": False}] + [{"category": k, "proficient": k in spec.get("proficient", []),
+                                           "forbidden": k in spec.get("forbidden", [])} for k in cats]}
+        gear_by_class[cid] = slots
+    enchant = gear["enchantment"]
+    return {
+        "name": {"max_length": 40},
+        "classes": classes,
+        "level": {"min": LEVEL_RANGE[0], "max": LEVEL_RANGE[1]},
+        "reclass": {"max": MAX_RECLASSES, "retained": [retained_share(content, n) for n in range(1, MAX_RECLASSES + 1)]},
+        "gear": {
+            "slots": list(gear["slots"]),
+            "by_class": gear_by_class,
+            "materials": list(gear["materials"]),
+            "names": named_items(content),
+            "grades": list(GRADES),
+            "enhancement": {"min": 0, "max": gear["enhancement"]["max"]},
+            "enchantments": {
+                oid: {"label": spec["label"], "kinds": spec["kinds"], "rarity": spec["rarity"],
+                      "description": spec.get("description", ""),
+                      "lines": {t: enchant_lines(gear, oid, t) for t in gear["enchantment"]["tier_strength"]}}
+                for oid, spec in enchant["options"].items()
+            },
+            "essence_grades": list(GRADES),
+        },
+        "abilities": {cid: {
+            "learnable_at_level": sorted(
+                [{"id": sid, "label": sk.get("label", sid), "level": sk.get("level", 1), "kind": sk.get("kind"),
+                  "description": sk.get("description", ""), "choice": sk.get("choice")}
+                 for sid, sk in content.skills.items() if sk.get("class") == cid],
+                key=lambda s: (s["level"], s["id"]))
+        } for cid in combat},
+    }
+
+
+def named_items(content) -> dict:
+    """The names a recipe gives what it makes, by category and then material: {category: {material: [names]}}.
+    A named item is made by its recipe, so a character can be given it by name."""
+    out: dict = {}
+    for action in content.actions.values():
+        forge = action.get("effects", {}).get("forge")
+        if forge and forge.get("names"):
+            out.setdefault(forge["category"], {}).setdefault(forge["material"], [])
+            for n in forge["names"]:
+                if n not in out[forge["category"]][forge["material"]]:
+                    out[forge["category"]][forge["material"]].append(n)
+    return out
+
+
+def _climb(world, content, person, level: int) -> None:
+    """Climb a person by experience to the level, keeping their class."""
+    cfg = content.config["character"]
+    person.xp = max(person.xp, xp_to_reach(level, cfg))
+    advance(person, content, world)
+
+
+def build(content, spec: dict, seed: str = "creation"):
+    """Make the character the spec describes. Returns (world, person, report). Raises ValueError on a bad spec."""
+    from .content import build_world
+    classes = list(spec.get("classes") or [])
+    if not classes or any(c not in content.classes for c in classes):
+        raise ValueError("the class sequence must name real classes")
+    if len(classes) - 1 > MAX_RECLASSES:
+        raise ValueError(f"at most {MAX_RECLASSES} class changes are allowed")
+    level = int(spec.get("level", LEVEL_RANGE[0]))
+    if not LEVEL_RANGE[0] <= level <= LEVEL_RANGE[1]:
+        raise ValueError(f"level must be between {LEVEL_RANGE[0]} and {LEVEL_RANGE[1]}")
+    world = build_world(content, seed)
+    region = "capital"
+    name = str(spec.get("name") or "Adventurer")[:40]
+    person = NPC(id="you", name=name, faction="crown", region=region, archetype=content.classes[classes[0]].get(
+        "archetype", "guard"), protected=False, cls=classes[0])
+    world.npcs[person.id] = person
+    initialise(person, content.classes[classes[0]], world, content, level)
+    report = []
+    for number, cls in enumerate(classes[1:], start=1):
+        share = retained_share(content, number)
+        missing = prerequisites_met(world, person, cls)
+        change_class(world, content, person, cls, 0)
+        _climb(world, content, person, level)
+        report.append({"change": number, "to": cls, "retained": share,
+                       "prerequisites": "met" if missing is None else missing})
+    _climb(world, content, person, level)
+    for sid in spec.get("skills", []):
+        if sid in learnable(content, person, sid, world) or sid in person.skills:
+            if sid not in person.skills:
+                person.skills.append(sid)
+    learn(world, person, content)
+    _equip(world, content, person, spec.get("gear", []))
+    update_passives(world, content, 0)
+    return world, person, report
+
+
+def _equip(world, content, person, entries: list) -> None:
+    """Make each piece of gear the spec names, with its grade, enhancement and enchantment, and wear it."""
+    gear_cfg = content.config["gear"]
+    for entry in entries:
+        category = entry["category"]
+        if category in ("none", "", None):  # nothing in this slot
+            continue
+        if category not in gear_cfg["categories"]:
+            raise ValueError(f"unknown gear category {category}")
+        if gear_cfg["categories"][category]["slot"] != entry.get("slot", gear_cfg["categories"][category]["slot"]):
+            raise ValueError(f"{category} does not go in {entry.get('slot')}")
+        if category in content.classes[person.cls].get("forbidden", []):  # every class can use every slot; only forbidden kinds are barred
+            raise ValueError(f"a {person.cls.replace('_', ' ')} cannot wear {category.replace('_', ' ')}")
+        material = entry.get("material", "iron")
+        grade = entry.get("grade", "D")
+        if grade not in GRADES:
+            raise ValueError(f"unknown grade {grade}")
+        item = make_item(world, person.region, category, material, grade, owner=person.id)
+        item.enhancement = max(0, min(int(entry.get("enhancement", 0)), gear_cfg["enhancement"]["max"]))
+        name = entry.get("name") or ""
+        if name:
+            allowed = named_items(content).get(category, {}).get(material, [])
+            if name not in allowed:
+                raise ValueError(f"{name} is not made from {material} {category.replace('_', ' ')}")
+            item.name = name
+        enchant = entry.get("enchantment")
+        if enchant:
+            option = enchant["option"]
+            if option not in enchant_options_for(content, item):
+                raise ValueError(f"{option} cannot go on this gear")
+            item.enchantment = option
+            item.enchant_tier = enchant.get("tier", "F")
+            item.enchant_name = gear_cfg["enchantment"]["options"][option]["label"]

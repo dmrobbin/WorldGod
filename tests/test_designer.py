@@ -13,7 +13,7 @@ def test_the_designer_page_is_built_from_the_content(tmp_path):
     html = page.read_text(encoding="utf-8")
     assert "__DATA__" not in html
     assert "const D = {" in html
-    assert '"flame_surge"' in html and '"conjurer"' in html  # existing skills and classes are offered
+    assert '"conjurer_spell_book"' in html and '"conjurer"' in html  # existing skills and classes are offered
     assert '"fire"' in html  # the damage types are offered as effects
     assert "</script>" in html and html.count("</script>") == 1  # the data cannot close the script early
 

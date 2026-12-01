@@ -10,7 +10,10 @@ def check_invariants(world) -> list[str]:
     # A world may switch this rule off (invariants.service_reach in config) if it has no services at all.
     if world.content.config.get("invariants", {}).get("service_reach", True):
         service_regions = {n.region for n in world.npcs.values() if "service" in n.tags}
+        monsters = world.content.config["factions"]["roles"]["monsters"]
         for region in world.regions.values():
+            if region.owner == monsters:  # the brood's land has no services by design: it is not a settled realm
+                continue
             if not ({region.id, *region.neighbors} & service_regions):
                 problems.append(f"{region.name} cannot reach a service")
 

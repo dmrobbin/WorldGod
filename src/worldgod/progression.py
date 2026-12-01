@@ -119,6 +119,31 @@ def retained_share(content, reclass_number: int) -> float:
     return float(shares[min(reclass_number, len(shares)) - 1])
 
 
+def spells_kept(level: int, known: int) -> int:
+    """How many spells a person keeps on a class change: their level as a share of what they know (level 100 keeps
+    all of them, level 50 keeps half)."""
+    return min(known, int(known * min(level, 100) / 100))
+
+
+def keep_spells(world, person, content, spells: list[str], pre_level: int) -> list[str]:
+    """Keep the share of spells the level allows, out of every spell known. Spells carry across lines: a warlock
+    keeps a conjurer's spell, but cannot learn new ones from the conjurer's list. The rest are forgotten. A player picks
+    them through world.settings["spell_chooser"], called as chooser(world, person, spells, count) and returning the ids
+    kept; a computer keeps a random set."""
+    from .spells import keep
+    count = spells_kept(pre_level, len(spells))
+    if not spells or count <= 0:
+        kept = []
+    else:
+        chooser = world.settings.get("spell_chooser")
+        if chooser is not None:
+            kept = list(chooser(world, person, spells, count))[:count]
+        else:
+            kept = random.Random(f"{world.seed}:{person.id}:keep").sample(spells, count)
+    keep(person, content, kept)
+    return kept
+
+
 def change_class(world, content, person, new_cls: str, n: int) -> None:
     """Move a person into a new class, applying everything above. Assumes the change has been checked."""
     from .character import _cfg, derive_power, xp_to_reach
@@ -126,6 +151,8 @@ def change_class(world, content, person, new_cls: str, n: int) -> None:
     from .mana import max_mana
     from .skills import forget_specialties, learn
     old_cls = person.cls
+    pre_level = person.level  # spells kept on a change depend on the level reached before it
+    spells = list(person.known_spells)  # the spells a person knows are kept by level on a change, as the share below says
     person.reclasses = getattr(person, "reclasses", 0) + 1  # the more classes, the harder to kill
     blessing = decide_blessing(world, person, new_cls)
     person.level = min(person.level, RESET_LEVEL)
@@ -148,6 +175,7 @@ def change_class(world, content, person, new_cls: str, n: int) -> None:
     stow_all(world, person)
     person.active_skills = []
     forget_specialties(world, person, content)
+    keep_spells(world, person, content, spells, pre_level)
     learn(world, person, content)
     person.mp = min(person.mp, max_mana(content, person, world))
     world.events.append(Event(cycle=n, kind="class", actor=person.id,

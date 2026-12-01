@@ -10,6 +10,7 @@
 mutations:
   extra_brains:
     label: Extra brains
+    family: brood
     slot: head
     tier: 1
     upgrades: ''
@@ -19,15 +20,17 @@ mutations:
     adjective: Brainy
   thicker_skull:
     label: Thicker skull
+    family: brood
     slot: head
     tier: 1
     upgrades: ''
     effect:
-      armour: 0.05
+      armour_flat: 0.5
     trigger: passive
     adjective: Thick-skulled
   compound_eyes:
     label: Compound eyes
+    family: brood
     slot: head
     tier: 1
     upgrades: ''
@@ -37,6 +40,7 @@ mutations:
     adjective: Compound-eyed
   compound_eyes_ii:
     label: Compound eyes II
+    family: brood
     slot: head
     tier: 2
     upgrades: compound_eyes
@@ -47,36 +51,40 @@ mutations:
     adjective: Compound-eyed
   thicker_chitin:
     label: Thicker chitin
+    family: brood
     slot: torso
     tier: 1
     upgrades: ''
     effect:
-      armour: 0.08
+      armour_flat: 0.8
     trigger: passive
     adjective: Chitinous
   thicker_chitin_ii:
     label: Thicker chitin II
+    family: brood
     slot: torso
     tier: 2
     upgrades: thicker_chitin
     effect:
-      armour: 0.12
+      armour_flat: 1.2
       stat_CON: 2
     trigger: passive
     adjective: Chitinous
   thicker_chitin_iii:
     label: Thicker chitin III
+    family: brood
     slot: torso
     tier: 3
     upgrades: thicker_chitin_ii
     effect:
-      armour: 0.16
+      armour_flat: 1.6
       defence: 0.05
       stat_CON: 3
     trigger: passive
     adjective: Chitinous
   insulating_blubber:
     label: Insulating blubber
+    family: brood
     slot: torso
     tier: 1
     upgrades: ''
@@ -87,6 +95,7 @@ mutations:
     adjective: Insulated
   regeneration_gland:
     label: Regeneration gland
+    family: brood
     slot: torso
     tier: 1
     upgrades: ''
@@ -98,6 +107,7 @@ mutations:
     adjective: Regenerating
   extra_muscle:
     label: Extra muscle
+    family: brood
     slot: arms
     tier: 1
     upgrades: ''
@@ -107,6 +117,7 @@ mutations:
     adjective: Muscled
   extra_muscle_ii:
     label: Extra muscle II
+    family: brood
     slot: arms
     tier: 2
     upgrades: extra_muscle
@@ -117,6 +128,7 @@ mutations:
     adjective: Muscled
   plated_joints:
     label: Plated joints
+    family: brood
     slot: arms
     tier: 1
     upgrades: ''
@@ -126,6 +138,7 @@ mutations:
     adjective: Plated
   breakaway_armour:
     label: Breakaway armour
+    family: brood
     slot: arms
     tier: 2
     upgrades: plated_joints
@@ -138,6 +151,7 @@ mutations:
     adjective: Breakaway
   pneumatic_fluid:
     label: Pneumatic fluid
+    family: brood
     slot: legs
     tier: 1
     upgrades: ''
@@ -150,6 +164,7 @@ mutations:
     adjective: Pneumatic
   twitch_muscles:
     label: Twitch muscles
+    family: brood
     slot: legs
     tier: 1
     upgrades: ''
@@ -159,6 +174,7 @@ mutations:
     adjective: Twitchy
   swift_legs:
     label: Swift legs
+    family: brood
     slot: legs
     tier: 2
     upgrades: twitch_muscles
@@ -171,6 +187,7 @@ mutations:
     adjective: Swift-legged
   venomous_barbs:
     label: Venomous barbs
+    family: brood
     slot: right_hand
     tier: 1
     upgrades: ''
@@ -184,6 +201,7 @@ mutations:
     adjective: Venomous
   serrated_claws:
     label: Serrated claws
+    family: brood
     slot: right_hand
     tier: 1
     upgrades: ''
@@ -193,6 +211,7 @@ mutations:
     adjective: Serrated
   serrated_claws_ii:
     label: Serrated claws II
+    family: brood
     slot: right_hand
     tier: 2
     upgrades: serrated_claws
@@ -203,6 +222,7 @@ mutations:
     adjective: Serrated
   paralysing_spines:
     label: Paralysing spines
+    family: brood
     slot: left_hand
     tier: 1
     upgrades: ''
@@ -215,6 +235,7 @@ mutations:
     adjective: Paralysing
   paralysing_spines_ii:
     label: Paralysing spines II
+    family: brood
     slot: left_hand
     tier: 2
     upgrades: paralysing_spines
@@ -225,3 +246,852 @@ mutations:
     amount: 0.4
     chance: 0.35
     adjective: Paralysing
+  bone_plating:
+    label: Bone plating
+    family: undead
+    slot: torso
+    tier: 1
+    upgrades: ''
+    effect:
+      armour_flat: 0.5
+    trigger: passive
+    adjective: Bony
+  reinforced_bone_plating:
+    label: Reinforced bone plating
+    family: undead
+    slot: torso
+    tier: 2
+    upgrades: 'bone_plating'
+    effect:
+      armour_flat: 1
+    trigger: passive
+    adjective: Reinforced
+  cold_grip:
+    label: Cold grip
+    family: undead
+    slot: right_hand
+    tier: 1
+    upgrades: ''
+    effect: {}
+    trigger: on_hit_landed
+    status: slow
+    turns: 2
+    amount: 0.4
+    chance: 0.2
+    adjective: Icy
+  rotting_flesh:
+    label: Rotting flesh
+    family: undead
+    slot: head
+    tier: 1
+    upgrades: ''
+    effect: {}
+    trigger: half_health
+    status: regenerate
+    turns: 3
+    amount: 3
+    adjective: Rotting
+  gel_body:
+    label: Gel body
+    family: slime
+    slot: torso
+    tier: 1
+    upgrades: ''
+    effect:
+      defence: 0.05
+    trigger: passive
+    adjective: Gelatinous
+  sticky_pseudopod:
+    label: Sticky pseudopod
+    family: slime
+    slot: right_hand
+    tier: 1
+    upgrades: ''
+    effect: {}
+    trigger: on_hit_landed
+    status: slow
+    turns: 2
+    amount: 0.4
+    chance: 0.25
+    adjective: Sticky
+  corrosive_secretion:
+    label: Corrosive secretion
+    family: slime
+    slot: left_hand
+    tier: 1
+    upgrades: ''
+    effect: {}
+    trigger: on_hit_landed
+    status: poison
+    turns: 2
+    amount: 1
+    chance: 0.2
+    adjective: Corrosive
+  mandibles:
+    label: Mandibles
+    family: bug
+    slot: head
+    tier: 1
+    upgrades: ''
+    effect: {}
+    trigger: on_hit_landed
+    status: bleed
+    turns: 2
+    amount: 2
+    chance: 0.2
+    adjective: Mandibled
+  hind_legs:
+    label: Hind legs
+    family: bug
+    slot: legs
+    tier: 1
+    upgrades: ''
+    effect:
+      dodge: 0.05
+    trigger: passive
+    adjective: Springing
+  stinger:
+    label: Stinger
+    family: bug
+    slot: right_hand
+    tier: 1
+    upgrades: ''
+    effect:
+      poison_on_hit: 0.1
+    trigger: passive
+    adjective: Stinging
+  wing_spread:
+    label: Wing spread
+    family: bird
+    slot: arms
+    tier: 1
+    upgrades: ''
+    effect:
+      dodge: 0.05
+    trigger: passive
+    adjective: Winged
+  beak_peck:
+    label: Beak peck
+    family: bird
+    slot: head
+    tier: 1
+    upgrades: ''
+    effect: {}
+    trigger: on_hit_landed
+    status: bleed
+    turns: 2
+    amount: 2
+    chance: 0.2
+    adjective: Beaked
+  taloned_feet:
+    label: Taloned feet
+    family: bird
+    slot: legs
+    tier: 1
+    upgrades: ''
+    effect:
+      attack: 0.05
+    trigger: passive
+    adjective: Taloned
+  serpent_fangs:
+    label: Serpent fangs
+    family: serpent
+    slot: head
+    tier: 1
+    upgrades: ''
+    effect: {}
+    trigger: on_hit_landed
+    status: poison
+    turns: 2
+    amount: 1
+    chance: 0.25
+    adjective: Fanged
+  coil:
+    label: Coil
+    family: serpent
+    slot: torso
+    tier: 1
+    upgrades: ''
+    effect:
+      defence: 0.1
+    trigger: passive
+    adjective: Coiled
+  sidewinder:
+    label: Sidewinder
+    family: serpent
+    slot: legs
+    tier: 1
+    upgrades: ''
+    effect:
+      dodge: 0.1
+    trigger: passive
+    adjective: Sidewinding
+  retractable_claws:
+    label: Retractable claws
+    family: cat
+    slot: right_hand
+    tier: 1
+    upgrades: ''
+    effect: {}
+    trigger: on_hit_landed
+    status: bleed
+    turns: 2
+    amount: 2
+    chance: 0.25
+    adjective: Clawed
+  padded_paws:
+    label: Padded paws
+    family: cat
+    slot: legs
+    tier: 1
+    upgrades: ''
+    effect:
+      dodge: 0.1
+    trigger: passive
+    adjective: Silent-footed
+  keen_eyes:
+    label: Keen eyes
+    family: cat
+    slot: head
+    tier: 1
+    upgrades: ''
+    effect:
+      crit_chance: 0.05
+    trigger: passive
+    adjective: Keen-eyed
+  pounce_spring:
+    label: Pounce spring
+    family: cat
+    slot: arms
+    tier: 1
+    upgrades: ''
+    effect: {}
+    trigger: battle_start
+    status: haste
+    turns: 1
+    amount: 1
+    adjective: Springy
+  ember_core:
+    label: Ember core
+    family: elemental
+    slot: torso
+    tier: 1
+    upgrades: ''
+    effect:
+      fire_resist: 0.3
+    trigger: passive
+    element: fire
+    adjective: Ember-cored
+  frost_core:
+    label: Frost core
+    family: elemental
+    slot: torso
+    tier: 1
+    upgrades: ''
+    effect:
+      cold_resist: 0.3
+    trigger: passive
+    element: frost
+    adjective: Frost-cored
+  storm_core:
+    label: Storm core
+    family: elemental
+    slot: torso
+    tier: 1
+    upgrades: ''
+    effect:
+      dodge: 0.05
+    trigger: passive
+    element: lightning
+    adjective: Storm-cored
+  ember_fist:
+    label: Ember fist
+    family: elemental
+    slot: right_hand
+    tier: 1
+    upgrades: ''
+    effect: {}
+    trigger: on_hit_landed
+    status: burn
+    turns: 2
+    amount: 1
+    chance: 0.2
+    element: fire
+    adjective: Ember-fisted
+  frost_fist:
+    label: Frost fist
+    family: elemental
+    slot: right_hand
+    tier: 1
+    upgrades: ''
+    effect: {}
+    trigger: on_hit_landed
+    status: slow
+    turns: 2
+    amount: 0.4
+    chance: 0.2
+    element: frost
+    adjective: Frost-fisted
+  storm_fist:
+    label: Storm fist
+    family: elemental
+    slot: right_hand
+    tier: 1
+    upgrades: ''
+    effect: {}
+    trigger: on_hit_landed
+    status: stun
+    turns: 1
+    amount: 1
+    chance: 0.15
+    element: lightning
+    adjective: Storm-fisted
+  overmind:
+    label: Overmind
+    family: brood
+    slot: head
+    tier: 2
+    upgrades: extra_brains
+    effect:
+      stat_INT: 3
+      stat_WIS: 2
+    trigger: passive
+    adjective: Overminded
+  iron_skull:
+    label: Iron skull
+    family: brood
+    slot: head
+    tier: 2
+    upgrades: thicker_skull
+    effect:
+      armour_flat: 0.8
+      blind_resist: 0.1
+    trigger: passive
+    adjective: Iron-skulled
+  hive_eyes:
+    label: Hive eyes
+    family: brood
+    slot: head
+    tier: 2
+    upgrades: compound_eyes
+    effect:
+      dodge: 0.07
+      crit_chance: 0.02
+    trigger: passive
+    adjective: Hive-eyed
+  faceted_sight:
+    label: Faceted sight
+    family: brood
+    slot: head
+    tier: 3
+    upgrades: compound_eyes_ii
+    effect:
+      dodge: 0.1
+      crit_chance: 0.04
+    trigger: passive
+    adjective: Faceted
+  spined_chitin:
+    label: Spined chitin
+    family: brood
+    slot: torso
+    tier: 2
+    upgrades: thicker_chitin
+    effect:
+      armour_flat: 1
+    trigger: on_hit_taken
+    status: poison
+    turns: 2
+    amount: 1
+    chance: 0.15
+    adjective: Spined
+  ridged_chitin:
+    label: Ridged chitin
+    family: brood
+    slot: torso
+    tier: 3
+    upgrades: thicker_chitin_ii
+    effect:
+      armour_flat: 1.4
+      defence: 0.03
+    trigger: passive
+    adjective: Ridged
+  living_carapace:
+    label: Living carapace
+    family: brood
+    slot: torso
+    tier: 4
+    upgrades: thicker_chitin_iii
+    effect:
+      armour_flat: 2
+      defence: 0.08
+      stat_CON: 4
+    trigger: passive
+    adjective: Living-carapaced
+  thick_blubber:
+    label: Thick blubber
+    family: brood
+    slot: torso
+    tier: 2
+    upgrades: insulating_blubber
+    effect:
+      fire_resist: 0.25
+      cold_resist: 0.25
+      stat_CON: 2
+    trigger: passive
+    adjective: Thick-blubbered
+  swift_regeneration:
+    label: Swift regeneration
+    family: brood
+    slot: torso
+    tier: 2
+    upgrades: regeneration_gland
+    effect: {}
+    trigger: half_health
+    status: regenerate
+    turns: 3
+    amount: 5
+    adjective: Swiftly regenerating
+  thick_muscle:
+    label: Thick muscle
+    family: brood
+    slot: arms
+    tier: 2
+    upgrades: extra_muscle
+    effect:
+      stat_STR: 3
+    trigger: passive
+    adjective: Thick-muscled
+  iron_muscle:
+    label: Iron muscle
+    family: brood
+    slot: arms
+    tier: 3
+    upgrades: extra_muscle_ii
+    effect:
+      stat_STR: 4
+      stat_CON: 2
+    trigger: passive
+    adjective: Iron-muscled
+  reinforced_joints:
+    label: Reinforced joints
+    family: brood
+    slot: arms
+    tier: 2
+    upgrades: plated_joints
+    effect:
+      defence: 0.08
+      dodge: 0.02
+    trigger: passive
+    adjective: Reinforced
+  shedding_armour:
+    label: Shedding armour
+    family: brood
+    slot: arms
+    tier: 3
+    upgrades: breakaway_armour
+    effect: {}
+    trigger: on_hit_taken
+    status: shield
+    turns: 2
+    amount: 15
+    chance: 0.25
+    adjective: Shedding
+  hydraulic_fluid:
+    label: Hydraulic fluid
+    family: brood
+    slot: legs
+    tier: 2
+    upgrades: pneumatic_fluid
+    effect:
+      stat_DEX: 3
+    trigger: battle_start
+    status: haste
+    turns: 2
+    amount: 0.3
+    adjective: Hydraulic
+  coiled_reflex:
+    label: Coiled reflex
+    family: brood
+    slot: legs
+    tier: 2
+    upgrades: twitch_muscles
+    effect:
+      dodge: 0.06
+    trigger: passive
+    adjective: Reflexive
+  blur_legs:
+    label: Blur legs
+    family: brood
+    slot: legs
+    tier: 3
+    upgrades: swift_legs
+    effect:
+      dodge: 0.08
+    trigger: battle_start
+    status: haste
+    turns: 2
+    amount: 0.3
+    adjective: Blurring
+  toxic_barbs:
+    label: Toxic barbs
+    family: brood
+    slot: right_hand
+    tier: 2
+    upgrades: venomous_barbs
+    effect:
+      poison_on_hit: 0.15
+    trigger: on_hit_landed
+    status: poison
+    turns: 2
+    amount: 1
+    chance: 0.3
+    adjective: Toxic
+  razor_claws:
+    label: Razor claws
+    family: brood
+    slot: right_hand
+    tier: 2
+    upgrades: serrated_claws
+    effect:
+      crit_damage: 0.12
+    trigger: passive
+    adjective: Razor-clawed
+  reaper_claws:
+    label: Reaper claws
+    family: brood
+    slot: right_hand
+    tier: 3
+    upgrades: serrated_claws_ii
+    effect:
+      crit_damage: 0.16
+      crit_chance: 0.05
+    trigger: passive
+    adjective: Reaping
+  barbed_spines:
+    label: Barbed spines
+    family: brood
+    slot: left_hand
+    tier: 2
+    upgrades: paralysing_spines
+    effect: {}
+    trigger: on_hit_taken
+    status: slow
+    turns: 2
+    amount: 0.5
+    chance: 0.35
+    adjective: Barbed
+  lethargy_spines:
+    label: Lethargy spines
+    family: brood
+    slot: left_hand
+    tier: 3
+    upgrades: paralysing_spines_ii
+    effect: {}
+    trigger: on_hit_taken
+    status: weaken
+    turns: 2
+    amount: 0.2
+    chance: 0.35
+    adjective: Lethargic
+  ossified_plating:
+    label: Ossified plating
+    family: undead
+    slot: torso
+    tier: 2
+    upgrades: bone_plating
+    effect:
+      armour_flat: 0.8
+    trigger: passive
+    adjective: Ossified
+  bone_fortress:
+    label: Bone fortress
+    family: undead
+    slot: torso
+    tier: 3
+    upgrades: reinforced_bone_plating
+    effect:
+      armour_flat: 1.2
+      defence: 0.05
+    trigger: passive
+    adjective: Fortified
+  deep_freeze:
+    label: Deep freeze
+    family: undead
+    slot: right_hand
+    tier: 2
+    upgrades: cold_grip
+    effect: {}
+    trigger: on_hit_landed
+    status: slow
+    turns: 3
+    amount: 0.5
+    chance: 0.2
+    adjective: Deep-frozen
+  undying_flesh:
+    label: Undying flesh
+    family: undead
+    slot: head
+    tier: 2
+    upgrades: rotting_flesh
+    effect: {}
+    trigger: half_health
+    status: regenerate
+    turns: 4
+    amount: 5
+    adjective: Undying
+  quivering_gel:
+    label: Quivering gel
+    family: slime
+    slot: torso
+    tier: 2
+    upgrades: gel_body
+    effect:
+      defence: 0.07
+      dodge: 0.02
+    trigger: passive
+    adjective: Quivering
+  adhesive_pseudopod:
+    label: Adhesive pseudopod
+    family: slime
+    slot: right_hand
+    tier: 2
+    upgrades: sticky_pseudopod
+    effect: {}
+    trigger: on_hit_landed
+    status: weaken
+    turns: 2
+    amount: 0.2
+    chance: 0.25
+    adjective: Adhesive
+  acidic_secretion:
+    label: Acidic secretion
+    family: slime
+    slot: left_hand
+    tier: 2
+    upgrades: corrosive_secretion
+    effect: {}
+    trigger: on_hit_landed
+    status: poison
+    turns: 3
+    amount: 1
+    chance: 0.3
+    adjective: Acidic
+  crushing_mandibles:
+    label: Crushing mandibles
+    family: bug
+    slot: head
+    tier: 2
+    upgrades: mandibles
+    effect:
+      attack: 0.03
+    trigger: on_hit_landed
+    status: bleed
+    turns: 2
+    amount: 2
+    chance: 0.3
+    adjective: Crushing
+  jumping_legs:
+    label: Jumping legs
+    family: bug
+    slot: legs
+    tier: 2
+    upgrades: hind_legs
+    effect:
+      dodge: 0.08
+    trigger: passive
+    adjective: Jumping
+  venom_stinger:
+    label: Venom stinger
+    family: bug
+    slot: right_hand
+    tier: 2
+    upgrades: stinger
+    effect:
+      poison_on_hit: 0.15
+    trigger: passive
+    adjective: Venomous
+  gliding_wings:
+    label: Gliding wings
+    family: bird
+    slot: arms
+    tier: 2
+    upgrades: wing_spread
+    effect:
+      dodge: 0.08
+    trigger: passive
+    adjective: Gliding
+  hooked_beak:
+    label: Hooked beak
+    family: bird
+    slot: head
+    tier: 2
+    upgrades: beak_peck
+    effect:
+      crit_chance: 0.02
+    trigger: on_hit_landed
+    status: bleed
+    turns: 2
+    amount: 2
+    chance: 0.3
+    adjective: Hooked
+  raking_talons:
+    label: Raking talons
+    family: bird
+    slot: legs
+    tier: 2
+    upgrades: taloned_feet
+    effect:
+      attack: 0.08
+    trigger: passive
+    adjective: Raking
+  viper_fangs:
+    label: Viper fangs
+    family: serpent
+    slot: head
+    tier: 2
+    upgrades: serpent_fangs
+    effect: {}
+    trigger: on_hit_landed
+    status: poison
+    turns: 2
+    amount: 1
+    chance: 0.35
+    adjective: Viper-fanged
+  constricting_coil:
+    label: Constricting coil
+    family: serpent
+    slot: torso
+    tier: 2
+    upgrades: coil
+    effect:
+      defence: 0.15
+    trigger: passive
+    adjective: Constricting
+  serpent_dash:
+    label: Serpent dash
+    family: serpent
+    slot: legs
+    tier: 2
+    upgrades: sidewinder
+    effect:
+      dodge: 0.15
+    trigger: passive
+    adjective: Darting
+  gashing_claws:
+    label: Gashing claws
+    family: cat
+    slot: right_hand
+    tier: 2
+    upgrades: retractable_claws
+    effect: {}
+    trigger: on_hit_landed
+    status: bleed
+    turns: 2
+    amount: 2
+    chance: 0.4
+    adjective: Gashing
+  silent_paws:
+    label: Silent paws
+    family: cat
+    slot: legs
+    tier: 2
+    upgrades: padded_paws
+    effect:
+      dodge: 0.15
+    trigger: passive
+    adjective: Silent
+  hawk_eyes:
+    label: Hawk eyes
+    family: cat
+    slot: head
+    tier: 2
+    upgrades: keen_eyes
+    effect:
+      crit_chance: 0.08
+      crit_damage: 0.05
+    trigger: passive
+    adjective: Hawk-eyed
+  coiled_pounce:
+    label: Coiled pounce
+    family: cat
+    slot: arms
+    tier: 2
+    upgrades: pounce_spring
+    effect:
+      attack: 0.05
+    trigger: battle_start
+    status: haste
+    turns: 2
+    amount: 0.3
+    adjective: Coiled
+  inferno_core:
+    label: Inferno core
+    family: elemental
+    slot: torso
+    tier: 2
+    upgrades: ember_core
+    effect:
+      fire_resist: 0.4
+    trigger: passive
+    adjective: Inferno-cored
+  glacial_core:
+    label: Glacial core
+    family: elemental
+    slot: torso
+    tier: 2
+    upgrades: frost_core
+    effect:
+      cold_resist: 0.4
+    trigger: passive
+    adjective: Glacial-cored
+  storm_heart:
+    label: Storm heart
+    family: elemental
+    slot: torso
+    tier: 2
+    upgrades: storm_core
+    effect:
+      dodge: 0.1
+      crit_chance: 0.03
+    trigger: passive
+    adjective: Storm-hearted
+  blazing_fist:
+    label: Blazing fist
+    family: elemental
+    slot: right_hand
+    tier: 2
+    upgrades: ember_fist
+    effect:
+      attack: 0.05
+    trigger: on_hit_landed
+    status: burn
+    turns: 2
+    amount: 1
+    chance: 0.3
+    adjective: Blazing
+  glacial_fist:
+    label: Glacial fist
+    family: elemental
+    slot: right_hand
+    tier: 2
+    upgrades: frost_fist
+    effect: {}
+    trigger: on_hit_landed
+    status: slow
+    turns: 2
+    amount: 0.3
+    chance: 0.3
+    adjective: Glacial
+  thunder_fist:
+    label: Thunder fist
+    family: elemental
+    slot: right_hand
+    tier: 2
+    upgrades: storm_fist
+    effect: {}
+    trigger: on_hit_landed
+    status: stun
+    turns: 1
+    amount: 1
+    chance: 0.2
+    adjective: Thundering

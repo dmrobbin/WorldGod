@@ -116,6 +116,11 @@ class NPC:
     inventory: dict[str, float] = field(default_factory=dict)
     mp: float = 0.0                                          # current mana
     skills: list[str] = field(default_factory=list)          # skills learned
+    known_spells: list[str] = field(default_factory=list)    # spells learned from the spell book
+    spell_picks: int = 0                                     # spell book picks not yet spent on a spell
+    focus_picks: int = 0                                     # spell focus picks not yet spent
+    focus: dict[str, int] = field(default_factory=dict)      # spell id -> tiers of focus it has
+    skill_levels: dict[str, int] = field(default_factory=dict)  # skill id -> the level they were at when they learned it
     active_skills: list[str] = field(default_factory=list)   # passives switched on, reserving their mana
     class_log: list = field(default_factory=list)            # (class, first level in it), oldest first
     kills: dict[str, int] = field(default_factory=dict)      # kills by weapon category, for class prerequisites
@@ -131,6 +136,8 @@ class NPC:
     stage_cycle: int = 0                                     # the cycle it reached its current stage
     mutations: dict = field(default_factory=dict)  # slot -> mutation id: body parts a monster grew, permanent
     mutation_order: list = field(default_factory=list)  # the mutation ids in the order they were grown (names follow it)
+    rebirths: int = 0                                    # how many times this monster has returned to its base form and grown again
+    evolutions: int = 0                                  # total evolutions it has made, across rebirths
     zone: str = ""              # the zone a wild monster roams (empty for everyone else)
 
 
@@ -152,6 +159,11 @@ class Player:
     mp: float = 0.0
     skills: list[str] = field(default_factory=list)
     active_skills: list[str] = field(default_factory=list)
+    known_spells: list[str] = field(default_factory=list)  # spells learned from the spell book (see spells.py)
+    spell_picks: int = 0
+    focus_picks: int = 0
+    focus: dict[str, int] = field(default_factory=dict)
+    skill_levels: dict[str, int] = field(default_factory=dict)  # skill id -> the level they were at when they learned it
     hp: float = -1.0  # hit points carried between fights; -1 means unhurt (full)
     rank: str = "F"
     clears: int = 0
@@ -423,6 +435,7 @@ class Gear:
     enchantment: str = ""       # the brood buff imbued into it, permanently, or empty
     enchant_tier: str = ""      # the grade of brood essence the buff was made from
     enchant_name: str = ""      # the buff's name, as shown on the gear
+    name: str = ""              # what the recipe called it (a dagger, a carapace shield), or empty for the category
 
 
 @dataclass

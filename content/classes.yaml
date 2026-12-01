@@ -27,6 +27,8 @@ brood_guardian:
   jobs: [raid, chaos]
 
 conjurer:
+  spell_lines: [conjurer]   # the spell lists it may learn from (spells.yaml `line`)
+  description: "Shapes fire, frost and arcane force into reliable bolts."
   caste: combat
   family: arcane
   archetype: wizard
@@ -39,6 +41,8 @@ conjurer:
   mana_multiplier: 1.5
 
 warlock:
+  spell_lines: [warlock]   # the spell lists it may learn from (spells.yaml `line`)
+  description: "Curses and poison that linger in the foe."
   side: chaos
   caste: combat
   tier: advanced
@@ -55,9 +59,11 @@ warlock:
   prerequisites:            # a conjurer who has learned Flame Surge, and has the mind for a pact (combat caste)
     level: 8
     stats: {INT: 14}
-    skills: [flame_surge]
+    skills: [conjurer_spell_book]
 
 voidweaver:
+  spell_lines: [warlock, voidweaver]   # the spell lists it may learn from (spells.yaml `line`)
+  description: "Commands the void: silence, stun and crushing force."
   side: chaos
   caste: combat
   tier: epic
@@ -74,10 +80,11 @@ voidweaver:
   prerequisites:
     level: 25
     stats: {INT: 18, WIS: 14}
-    skills: [curse_bolt]
+    skills: [warlock_spell_book]
     classes: [warlock]
 
 swordsman:
+  description: "A blade for hire at the front of the line, with strikes that land hard."
   side: order
   caste: combat
   tier: basic
@@ -89,6 +96,7 @@ swordsman:
   proficient: [martial_weapon, light_armour, heavy_armour, helmet]
 
 pikeman:
+  description: "Holds the line with a long pike and a steady shield wall."
   side: order
   caste: combat
   tier: basic
@@ -100,6 +108,7 @@ pikeman:
   proficient: [martial_weapon, heavy_armour, light_armour, shield]
 
 brawler:
+  description: "Fights with fists and wits, and knocks the foe off balance."
   side: chaos
   caste: combat
   tier: basic
@@ -111,6 +120,7 @@ brawler:
   proficient: [martial_weapon, light_armour, gauntlets]
 
 skirmisher:
+  description: "Quick and light: dodges, cuts and slips into the flank."
   side: chaos
   caste: combat
   tier: basic
@@ -123,6 +133,7 @@ skirmisher:
   forbidden: [heavy_armour, shield]
 
 duelist:
+  description: "A poised blade that counters and finds the gap."
   side: chaos
   caste: combat
   tier: basic
@@ -135,6 +146,7 @@ duelist:
   forbidden: [heavy_armour, shield]
 
 reaver:
+  description: "A raider who cuts, bleeds and sweeps the field."
   side: chaos
   caste: combat
   tier: basic
@@ -146,6 +158,7 @@ reaver:
   proficient: [martial_weapon, light_weapon, light_armour]
 
 sentinel:
+  description: "A shield that stays where it is put."
   side: order
   caste: combat
   tier: basic
@@ -157,6 +170,7 @@ sentinel:
   proficient: [martial_weapon, shield, heavy_armour, helmet]
 
 blademaster:
+  description: "Strikes true with a blade and a trained eye."
   side: order
   tier: advanced
   caste: combat
@@ -173,6 +187,7 @@ blademaster:
     skills: [swordsmans_drill]
 
 halberdier:
+  description: "Holds the line with a halberd and the ranks behind."
   side: order
   tier: advanced
   caste: combat
@@ -189,6 +204,7 @@ halberdier:
     skills: [hold_the_line]
 
 juggernaut:
+  description: "A heavy body that takes the blow and keeps going."
   side: chaos
   tier: advanced
   caste: combat
@@ -205,6 +221,7 @@ juggernaut:
     skills: [brawlers_shove]
 
 shadowstalker:
+  description: "Strikes from cover and marks the foe for the next blow."
   side: chaos
   tier: advanced
   caste: combat
@@ -222,6 +239,7 @@ shadowstalker:
     skills: [skirmishers_cut]
 
 fencing_master:
+  description: "A master of the dodge and the counter-thrust."
   tier: advanced
   caste: combat
   family: martial
@@ -238,6 +256,7 @@ fencing_master:
     skills: [riposte]
 
 marauder:
+  description: "A raider who grows bolder with every fight won."
   side: chaos
   tier: advanced
   caste: combat
@@ -254,6 +273,7 @@ marauder:
     skills: [reavers_sweep]
 
 shieldwall:
+  description: "The wall that holds because every shield holds beside the next."
   side: order
   tier: advanced
   caste: combat
@@ -270,6 +290,7 @@ shieldwall:
     skills: [line_holder]
 
 warlord_of_blades:
+  description: "Commands the blade line, a legend of steel."
   tier: epic
   caste: combat
   family: martial
@@ -286,6 +307,7 @@ warlord_of_blades:
     classes: [blademaster]
 
 titan:
+  description: "A mountain of a fighter who shakes the ground."
   side: chaos
   tier: epic
   caste: combat
@@ -303,6 +325,7 @@ titan:
     classes: [juggernaut]
 
 shadow_lord:
+  description: "A lord of shadow who is never where the blow lands."
   side: chaos
   tier: epic
   caste: combat
@@ -321,6 +344,7 @@ shadow_lord:
     classes: [shadowstalker]
 
 bastion:
+  description: "The fortress of the line. It does not move."
   side: order
   tier: epic
   caste: combat
@@ -525,6 +549,8 @@ master_tailor:
 
 # --- redesigned arcane, social, succession and faith classes ---
 warder:
+  spell_lines: [warder]   # the spell lists it may learn from (spells.yaml `line`)
+  description: "Keeps the wards and weakens the foe with hexes."
   tier: basic
   caste: combat
   family: arcane
@@ -556,6 +582,8 @@ warder:
   mana_stat: WIS
   mana_multiplier: 1.5
 enchanter:
+  spell_lines: [enchanter]   # the spell lists it may learn from (spells.yaml `line`)
+  description: "Charms the foe and persuades the room."
   side: chaos
   tier: basic
   caste: combat
@@ -576,6 +604,8 @@ enchanter:
   mana_stat: INT
   mana_multiplier: 1.5
 spellblade:
+  spell_lines: [conjurer, spellblade]   # the spell lists it may learn from (spells.yaml `line`)
+  description: "Blade and spell in one stroke."
   tier: advanced
   caste: combat
   family: arcane
@@ -609,10 +639,12 @@ spellblade:
     stats:
       INT: 14
     skills:
-    - flame_surge
+    - conjurer_spell_book
     classes:
     - conjurer
 runesmith:
+  spell_lines: [runesmith]   # the spell lists it may learn from (spells.yaml `line`)
+  description: "Carves wards and hexes into steel and stone."
   tier: advanced
   caste: combat
   family: arcane
@@ -639,6 +671,8 @@ runesmith:
     skills:
     - rune_ward
 ward_knight:
+  spell_lines: [warder, ward_knight]   # the spell lists it may learn from (spells.yaml `line`)
+  description: "A shield-bearer whose wards turn magic aside."
   side: order
   tier: advanced
   caste: combat
@@ -677,6 +711,8 @@ ward_knight:
     skills:
     - rune_ward
 illusionist:
+  spell_lines: [illusionist, enchanter]   # the spell lists it may learn from (spells.yaml `line`)
+  description: "Images and words that make the foe miss."
   side: chaos
   tier: advanced
   caste: combat
@@ -705,6 +741,8 @@ illusionist:
     skills:
     - charm_script
 spellbinder:
+  spell_lines: [illusionist, spellbinder]   # the spell lists it may learn from (spells.yaml `line`)
+  description: "Binds the foe with words and oaths."
   side: chaos
   tier: advanced
   caste: combat
@@ -732,6 +770,8 @@ spellbinder:
     skills:
     - charm_script
 archmage:
+  spell_lines: [conjurer, spellblade, archmage]   # the spell lists it may learn from (spells.yaml `line`)
+  description: "A storm of lightning and fire over the field."
   tier: epic
   caste: combat
   family: arcane
@@ -756,10 +796,12 @@ archmage:
     stats:
       INT: 18
     skills:
-    - spellblade_edge
+    - spellblade_spell_book
     classes:
     - spellblade
 ward_sovereign:
+  spell_lines: [warder, ward_knight, ward_sovereign]   # the spell lists it may learn from (spells.yaml `line`)
+  description: "Rules the wards: the realm's shield."
   side: order
   tier: epic
   caste: combat
@@ -796,7 +838,7 @@ ward_sovereign:
     stats:
       CON: 18
     skills:
-    - ward_bash
+    - ward_knight_spell_book
     classes:
     - ward_knight
 bard:

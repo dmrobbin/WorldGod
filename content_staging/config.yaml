@@ -83,13 +83,13 @@ character:
   faith_penalty: 0.2      # experience lost for acts a person's goddess opposes
   blessing_bonus: 0.5     # extra on top of the faith bonus while blessed
   blessing_penalty: 0.5   # extra on top of the faith penalty while blessed
-  grade_rate:             # stat growth per level for each class grade
-    F: 0.05
-    E: 0.10
-    D: 0.15
-    C: 0.25
-    B: 0.35
-    A: 0.50
+  grade_rate:             # stat growth per level for each class grade. Every stat of every person and monster grows
+    F: 0.15               # through this table (character.grow), so it is the one place to change how fast stats climb
+    E: 0.25
+    D: 0.40
+    C: 0.55
+    B: 1.0
+    A: 2.0
 
 map:
   width: 20                 # zones across the map
@@ -126,6 +126,12 @@ wild:                      # monsters outside settlements: how many roam, and wh
 monsters:                  # monsters evolve along a line (content/monsters.yaml)
   biomass_per_food: 1.0    # bio-mass a monster gains for each unit of food the brood eats
   default_line: marrow_brood  # the line new hatchlings join; they start as larvae and grow up through its stages
+  mutations_per_evolution: 3   # body parts a monster grows each time it evolves (1 was the old rule; 3 fills six slots in two evolutions)
+  armour_per_evolution: 0.5   # flat armour a monster gains at each evolution, so every evolution adds a little defence
+  rebirth:                 # an elite returns to its base form and grows again: it keeps its stats and loses its mutations
+    names: [elite, scion, paragon]   # the first three rebirths, in order
+    first_growth: 2        # growth multiplier of the first rebirth; each later rebirth adds one (2, 3, 4, ...)
+    beyond: "rebirth {n}"   # the name of a rebirth after the named ones, where n is the rebirth number
 
 brood:
   hatch_food: 2           # food (or meat) a new brood creature costs to hatch
@@ -134,7 +140,7 @@ brood:
   hatchling_level: 3      # new hatchlings start here: too weak at level 1 to survive
   meat_per_death: 1       # meat a human death leaves for the brood to eat
   queen_rate: 0.1         # chance each cycle that the brood queen lays a clutch, which costs no food to hatch
-  expand_rate: 0.05       # chance each cycle that a crowded brood creature crosses into the land beside its own
+  expand_rate: 0.3        # chance each cycle that a crowded brood creature crosses into the land beside its own
   hatch_rank: 2           # the stage position (0 = the first stage) a creature must reach in its own line to hatch; 2 is the third stage
   parts_per_death: 1      # brood parts a fallen brood creature leaves for the smiths
   essence_chance: 0.33    # chance a fallen brood creature leaves brood essence, graded by its own rating (F to A)
@@ -188,6 +194,11 @@ gear:                       # equipment: each item has a slot, a category (its k
     light_weapon: piercing
     staff: arcane
     orb: arcane
+  ability_types:           # the damage types a weapon adds to a skill of that type (its value is added to the skill's damage)
+    martial_weapon: [slashing]
+    light_weapon: [slashing, piercing, bludgeoning]   # versatile: every non-magical type
+    staff: [fire, frost, lightning, arcane, void, force, radiant, necrotic, psychic]         # mage weapons: every magical type
+    orb: [fire, frost, lightning, arcane, void, force, radiant, necrotic, psychic]
   unskilled_weapon: 0.7     # a weapon outside a class's proficiencies counts for this share of its value
   unskilled_armour: 0.5     # armour outside a class's proficiencies counts for this share of its value
   quality_modifier:         # how workmanship scales the base: A makes it stronger, F leaves it poor
@@ -229,11 +240,76 @@ gear:                       # equipment: each item has a slot, a category (its k
       B: 2.0
       A: 2.5
     options:                # the buffs an essence can impart; each names the kinds of gear it may go on
-      venomous: {label: Venomous, kinds: [weapon], rarity: rare, effect: {poison_on_hit: 0.1}}
-      hardened: {label: Hardened, kinds: [weapon], rarity: common, effect: {attack: 0.1}}
-      venom_coated: {label: Venom Coated, kinds: [armor, other], rarity: uncommon, effect: {poison_resist: 0.2}}
-      poisonous: {label: Poisonous, kinds: [armor], rarity: rare, effect: {poison_retaliation: 0.1}}
-      chitinous: {label: Chitinous, kinds: [armor], rarity: common, effect: {armour: 0.1}}
+      keen: {label: Keen, kinds: [weapon], rarity: common, description: "Adds to the power of every slashing ability the wearer uses. Strength scales with the essence tier.", effect: {slashing_bonus: 0.1}}
+      barbed: {label: Barbed, kinds: [weapon], rarity: common, description: "Adds to the power of every piercing ability the wearer uses. Strength scales with the essence tier.", effect: {piercing_bonus: 0.1}}
+      crushing: {label: Crushing, kinds: [weapon], rarity: common, description: "Adds to the power of every bludgeoning ability the wearer uses. Strength scales with the essence tier.", effect: {bludgeoning_bonus: 0.1}}
+      searing: {label: Searing, kinds: [weapon], rarity: uncommon, description: "Adds to the power of every fire ability the wearer uses. Strength scales with the essence tier.", effect: {fire_bonus: 0.15}}
+      rimed: {label: Rimed, kinds: [weapon], rarity: uncommon, description: "Adds to the power of every frost ability the wearer uses. Strength scales with the essence tier.", effect: {frost_bonus: 0.15}}
+      thundering: {label: Thundering, kinds: [weapon], rarity: uncommon, description: "Adds to the power of every lightning ability the wearer uses. Strength scales with the essence tier.", effect: {lightning_bonus: 0.15}}
+      toxic: {label: Toxic, kinds: [weapon], rarity: uncommon, description: "Adds to the power of every poison ability the wearer uses. Strength scales with the essence tier.", effect: {poison_bonus: 0.15}}
+      runic: {label: Runic, kinds: [weapon], rarity: uncommon, description: "Adds to the power of every arcane ability the wearer uses. Strength scales with the essence tier.", effect: {arcane_bonus: 0.15}}
+      voidbound: {label: Voidbound, kinds: [weapon], rarity: rare, description: "Adds to the power of every void ability the wearer uses. Strength scales with the essence tier.", effect: {void_bonus: 0.2}}
+      forceful: {label: Forceful, kinds: [weapon], rarity: uncommon, description: "Adds to the power of every force ability the wearer uses. Strength scales with the essence tier.", effect: {force_bonus: 0.15}}
+      radiant: {label: Radiant, kinds: [weapon], rarity: rare, description: "Adds to the power of every radiant ability the wearer uses. Strength scales with the essence tier.", effect: {radiant_bonus: 0.2}}
+      grave_touched: {label: Grave-touched, kinds: [weapon], rarity: rare, description: "Adds to the power of every necrotic ability the wearer uses. Strength scales with the essence tier.", effect: {necrotic_bonus: 0.2}}
+      dreaming: {label: Dreaming, kinds: [weapon], rarity: rare, description: "Adds to the power of every psychic ability the wearer uses. Strength scales with the essence tier.", effect: {psychic_bonus: 0.2}}
+      venomous: {label: Venomous, kinds: [weapon], rarity: rare, description: "Blows that land have a chance to poison the target for two turns. Strength scales with the essence tier.", effect: {poison_on_hit: 0.1}}
+      stunning: {label: Stunning, kinds: [weapon], rarity: rare, description: "Blows that land have a chance to stun the target for a turn. Strength scales with the essence tier.", effect: {stun_on_hit: 0.1}}
+      bloodletting: {label: Bloodletting, kinds: [weapon], rarity: uncommon, description: "Blows that land have a chance to make the target bleed for two turns. Strength scales with the essence tier.", effect: {bleed_on_hit: 0.2}}
+      scorching: {label: Scorching, kinds: [weapon], rarity: uncommon, description: "Blows that land have a chance to set the target burning for two turns. Strength scales with the essence tier.", effect: {burn_on_hit: 0.2}}
+      hobbling: {label: Hobbling, kinds: [weapon], rarity: uncommon, description: "Blows that land have a chance to slow the target for two turns. Strength scales with the essence tier.", effect: {slow_on_hit: 0.2}}
+      enfeebling: {label: Enfeebling, kinds: [weapon], rarity: uncommon, description: "Blows that land have a chance to weaken the target for two turns. Strength scales with the essence tier.", effect: {weaken_on_hit: 0.2}}
+      exposing: {label: Exposing, kinds: [weapon], rarity: rare, description: "Blows that land have a chance to leave the target vulnerable for two turns. Strength scales with the essence tier.", effect: {vulnerable_on_hit: 0.2}}
+      terrifying: {label: Terrifying, kinds: [weapon], rarity: rare, description: "Blows that land have a chance to fill the target with fear for two turns. Strength scales with the essence tier.", effect: {fear_on_hit: 0.15}}
+      silencing: {label: Silencing, kinds: [weapon], rarity: rare, description: "Blows that land have a chance to silence the target for two turns. Strength scales with the essence tier.", effect: {silence_on_hit: 0.15}}
+      blinding: {label: Blinding, kinds: [weapon], rarity: uncommon, description: "Blows that land have a chance to blind the target for two turns. Strength scales with the essence tier.", effect: {blind_on_hit: 0.2}}
+      marking: {label: Marking, kinds: [weapon], rarity: rare, description: "Blows that land have a chance to mark the target, so the next blow lands harder. Strength scales with the essence tier.", effect: {mark_on_hit: 0.2}}
+      hardened: {label: Hardened, kinds: [weapon], rarity: common, description: "Adds to attack for every blow and ability the wearer makes. Strength scales with the essence tier.", effect: {attack: 0.1}}
+      vampiric: {label: Vampiric, kinds: [weapon], rarity: rare, description: "Heals the wearer for part of the damage each blow does. Strength scales with the essence tier.", effect: {lifesteal: 0.1}}
+      deadly: {label: Deadly, kinds: [weapon], rarity: uncommon, description: "Adds to the chance of a critical blow. Strength scales with the essence tier.", effect: {crit_chance: 0.05}}
+      brutal: {label: Brutal, kinds: [weapon], rarity: uncommon, description: "Adds to the damage of a critical blow. Strength scales with the essence tier.", effect: {crit_damage: 0.1}}
+      scaled: {label: Scaled, kinds: [armor], rarity: common, description: "Shrugs off part of any slashing damage taken. Strength scales with the essence tier.", effect: {slashing_resist: 0.15}}
+      riveted: {label: Riveted, kinds: [armor], rarity: common, description: "Shrugs off part of any piercing damage taken. Strength scales with the essence tier.", effect: {piercing_resist: 0.15}}
+      padded: {label: Padded, kinds: [armor], rarity: common, description: "Shrugs off part of any bludgeoning damage taken. Strength scales with the essence tier.", effect: {bludgeoning_resist: 0.15}}
+      flameproof: {label: Flameproof, kinds: [armor], rarity: uncommon, description: "Shrugs off part of any fire damage taken. Strength scales with the essence tier.", effect: {fire_resist: 0.2}}
+      frostproof: {label: Frostproof, kinds: [armor], rarity: uncommon, description: "Shrugs off part of any frost damage taken. Strength scales with the essence tier.", effect: {frost_resist: 0.2}}
+      insulated: {label: Insulated, kinds: [armor], rarity: uncommon, description: "Shrugs off part of any lightning damage taken. Strength scales with the essence tier.", effect: {lightning_resist: 0.2}}
+      venom_coated: {label: Venom Coated, kinds: [armor], rarity: uncommon, description: "Shrugs off part of any poison damage taken. Strength scales with the essence tier.", effect: {poison_resist: 0.2}}
+      spellwoven: {label: Spellwoven, kinds: [armor], rarity: uncommon, description: "Shrugs off part of any arcane damage taken. Strength scales with the essence tier.", effect: {arcane_resist: 0.15}}
+      null_threaded: {label: Null-threaded, kinds: [armor], rarity: rare, description: "Shrugs off part of any void damage taken. Strength scales with the essence tier.", effect: {void_resist: 0.2}}
+      stoneskin: {label: Stoneskin, kinds: [armor], rarity: uncommon, description: "Shrugs off part of any force damage taken. Strength scales with the essence tier.", effect: {force_resist: 0.15}}
+      hallowed: {label: Hallowed, kinds: [armor], rarity: rare, description: "Shrugs off part of any radiant damage taken. Strength scales with the essence tier.", effect: {radiant_resist: 0.2}}
+      lifewoven: {label: Lifewoven, kinds: [armor], rarity: rare, description: "Shrugs off part of any necrotic damage taken. Strength scales with the essence tier.", effect: {necrotic_resist: 0.2}}
+      mind_shielded: {label: Mind-shielded, kinds: [armor], rarity: rare, description: "Shrugs off part of any psychic damage taken. Strength scales with the essence tier.", effect: {psychic_resist: 0.2}}
+      poisonous: {label: Poisonous, kinds: [armor], rarity: rare, description: "When the wearer is struck, the attacker may be poisoned for two turns. Strength scales with the essence tier.", effect: {poison_on_struck: 0.1}}
+      jarring: {label: Jarring, kinds: [armor], rarity: rare, description: "When the wearer is struck, the attacker may be stunned for a turn. Strength scales with the essence tier.", effect: {stun_on_struck: 0.1}}
+      thorned: {label: Thorned, kinds: [armor], rarity: uncommon, description: "When the wearer is struck, the attacker may bleed for two turns. Strength scales with the essence tier.", effect: {bleed_on_struck: 0.2}}
+      scalding: {label: Scalding, kinds: [armor], rarity: uncommon, description: "When the wearer is struck, the attacker may burn for two turns. Strength scales with the essence tier.", effect: {burn_on_struck: 0.2}}
+      clinging: {label: Clinging, kinds: [armor], rarity: uncommon, description: "When the wearer is struck, the attacker may be slowed for two turns. Strength scales with the essence tier.", effect: {slow_on_struck: 0.2}}
+      sapping: {label: Sapping, kinds: [armor], rarity: uncommon, description: "When the wearer is struck, the attacker may be weakened for two turns. Strength scales with the essence tier.", effect: {weaken_on_struck: 0.2}}
+      revealing: {label: Revealing, kinds: [armor], rarity: rare, description: "When the wearer is struck, the attacker may be left vulnerable for two turns. Strength scales with the essence tier.", effect: {vulnerable_on_struck: 0.2}}
+      dreadful: {label: Dreadful, kinds: [armor], rarity: rare, description: "When the wearer is struck, the attacker may be filled with fear for two turns. Strength scales with the essence tier.", effect: {fear_on_struck: 0.15}}
+      beguiling: {label: Beguiling, kinds: [armor], rarity: rare, description: "When the wearer is struck, the attacker may be charmed for two turns. Strength scales with the essence tier.", effect: {charm_on_struck: 0.1}}
+      hushing: {label: Hushing, kinds: [armor], rarity: rare, description: "When the wearer is struck, the attacker may be silenced for two turns. Strength scales with the essence tier.", effect: {silence_on_struck: 0.15}}
+      dazzling: {label: Dazzling, kinds: [armor], rarity: uncommon, description: "When the wearer is struck, the attacker may be blinded for two turns. Strength scales with the essence tier.", effect: {blind_on_struck: 0.2}}
+      provoking: {label: Provoking, kinds: [armor], rarity: uncommon, description: "When the wearer is struck, the attacker is taunted for two turns. Strength scales with the essence tier.", effect: {taunt_on_struck: 0.2}}
+      branding: {label: Branding, kinds: [armor], rarity: rare, description: "When the wearer is struck, the attacker may be marked for two turns. Strength scales with the essence tier.", effect: {mark_on_struck: 0.2}}
+      adrenal: {label: Adrenal, kinds: [armor], rarity: uncommon, description: "When the wearer is struck, the wearer may be hastened for two turns. Strength scales with the essence tier.", effect: {haste_when_struck: 0.2}}
+      bulwark: {label: Bulwark, kinds: [armor], rarity: uncommon, description: "When the wearer is struck, the wearer may gain a shield for two turns. Strength scales with the essence tier.", effect: {shield_when_struck: 0.2}}
+      restoring: {label: Restoring, kinds: [armor], rarity: rare, description: "When the wearer is struck, the wearer may regenerate for two turns. Strength scales with the essence tier.", effect: {regenerate_when_struck: 0.2}}
+      guarding: {label: Guarding, kinds: [armor], rarity: uncommon, description: "When the wearer is struck, the wearer may stand guard for two turns. Strength scales with the essence tier.", effect: {guard_when_struck: 0.2}}
+      chitinous: {label: Chitinous, kinds: [armor], rarity: common, description: "Adds to armour, so physical blows land for less. Strength scales with the essence tier.", effect: {armour: 0.1}}
+      warded: {label: Warded, kinds: [armor], rarity: uncommon, description: "Adds to ward, so magical blows land for less. Strength scales with the essence tier.", effect: {ward: 0.1}}
+      nimble: {label: Nimble, kinds: [armor], rarity: uncommon, description: "Adds to dodge, so more blows miss the wearer. Strength scales with the essence tier.", effect: {dodge: 0.05}}
+      strong: {label: Strong, kinds: [other], rarity: common, description: "Adds one to strength. Strength scales with the essence tier.", effect: {stat_STR: 1}}
+      agile: {label: Agile, kinds: [other], rarity: common, description: "Adds one to dexterity. Strength scales with the essence tier.", effect: {stat_DEX: 1}}
+      hardy: {label: Hardy, kinds: [other], rarity: common, description: "Adds one to constitution. Strength scales with the essence tier.", effect: {stat_CON: 1}}
+      learned: {label: Learned, kinds: [other], rarity: common, description: "Adds one to intelligence. Strength scales with the essence tier.", effect: {stat_INT: 1}}
+      wise: {label: Wise, kinds: [other], rarity: common, description: "Adds one to wisdom. Strength scales with the essence tier.", effect: {stat_WIS: 1}}
+      charming: {label: Charming, kinds: [other], rarity: common, description: "Adds one to charisma. Strength scales with the essence tier.", effect: {stat_CHA: 1}}
+      rooting: {label: Rooting, kinds: [weapon], rarity: rare, description: "Blows that land have a chance to root the target in place for a turn. Strength scales with the essence tier.", effect: {root_on_hit: 0.1}}
+      entangling: {label: Entangling, kinds: [armor], rarity: rare, description: "When the wearer is struck, the attacker may be rooted in place for a turn. Strength scales with the essence tier.", effect: {root_on_struck: 0.15}}
+      anchoring: {label: Anchoring, kinds: [armor], rarity: uncommon, description: "When the wearer is struck, the wearer may be rooted in place for a turn, so it cannot retreat. Strength scales with the essence tier.", effect: {root_when_struck: 0.2}}
   enhancement:              # gold-funded upgrades: +1 to +9 on a piece of gear
     max: 9                  # the highest enhancement a piece can reach
     step: 0.15              # each enhancement multiplies the item's value by (1 + step), compounding: +3 is about 1.5x, +9 about 3.5x
@@ -375,6 +451,10 @@ dungeons:                  # generated labyrinths of monsters and treasure, each
   min_spend: 5             # the smallest dungeon worth making (a rank F dungeon needs about 6)
   rumour_spread: 1         # regions a rumour of a dungeon reaches each cycle
 
+spells:                    # the spell book and spell focus (spells.py)
+  max_focus: 3             # most tiers of focus one spell can take
+  focus_bonus: 0.15        # power a spell gains per tier of focus
+  tier_level: {basic: 1, advanced: 20, epic: 40}   # level needed before a spell of this tier can be cast
 combat:                    # fights between people and monsters, one turn at a time (see combat.py)
   base_hp: 10              # hit points of any fighter before constitution and level
   recover_share: 0.1       # share of max hit points a wounded person regains each cycle (outside a fight)

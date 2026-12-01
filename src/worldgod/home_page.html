@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WorldGod</title>
+<style>
+  :root {
+    --bg: #f4f3ee; --card: #ffffff; --fg: #17171f; --muted: #5d5c56; --line: #cfccc1;
+    --accent: #1f6a58; --accent-fg: #ffffff; --focus: #1a4fb8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161715; --card: #22241f; --fg: #f1efe6; --muted: #b3b1a6; --line: #3e4139;
+      --accent: #6cc3a7; --accent-fg: #0f211b; --focus: #9bbcff;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: var(--bg); color: var(--fg); }
+  header { padding: 18px 24px; border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 1.3rem; margin: 0; }
+  main { max-width: 760px; margin: 0 auto; padding: 28px 24px; display: grid; gap: 16px; }
+  .option { display: grid; gap: 4px; text-decoration: none; color: var(--fg); background: var(--card); border: 1px solid var(--line);
+            border-radius: 12px; padding: 18px; min-height: 44px; }
+  .option:hover { border-color: var(--accent); }
+  .option:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .option b { font-size: 1.1rem; }
+  .option span { color: var(--muted); }
+  .option.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .option.primary span { color: var(--accent-fg); opacity: 0.9; }
+  a.small { color: var(--focus); }
+</style>
+</head>
+<body>
+<header><h1>WorldGod</h1></header>
+<main>
+  <a class="option primary" href="/builder#new">
+    <b>Build a new character</b>
+    <span>Start at level 1 in a basic class, then level, reclass and fight with your character.</span>
+  </a>
+  <a class="option primary" href="/monster#new">
+    <b>Build a new monster</b>
+    <span>Start a base species at level 1, level it up, evolve it, grow its body parts, and prestige at the top of its line.</span>
+  </a>
+  <a class="option" href="/fight">
+    <b>Go to the current fight</b>
+    <span>Carry on with the fight already under way.</span>
+  </a>
+</main>
+</body>
+</html>

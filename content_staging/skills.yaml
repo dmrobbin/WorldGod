@@ -24,45 +24,6 @@ conjurer:
     description: Hours of drill with the staff find the weak point in a spell. +3% critical chance.
     effect:
       crit_chance: 0.03
-  arcane_missile:
-    class: conjurer
-    level: 3
-    requires:
-      INT: 12
-    kind: active
-    gear: any
-    mp: 4
-    label: Arcane Missile
-    description: 'A reliable bolt of arcane force at a hostile in the region: 4 mana per use.'
-    ability: arcane_missile
-    action: arcane_missile
-  flame_surge:
-    class: conjurer
-    level: 6
-    requires:
-      INT: 13
-    kind: active
-    gear: any
-    mp: 6
-    label: Flame Surge
-    description: 'A surge of fire that sets the target alight, which burns for two turns: 6 mana per use.'
-    ability: flame_surge
-    action: flame_surge
-  flame_surge_ii:
-    class: conjurer
-    level: 8
-    requires:
-      INT: 14
-    kind: active
-    gear: any
-    mp: 7
-    label: Flame Surge II
-    description: 'A hotter surge, which burns harder: 7 mana per use. Replaces Flame Surge.'
-    ability: flame_surge_ii
-    action: flame_surge_ii
-    upgrade_of: flame_surge
-    requires_skills:
-    - flame_surge
   elemental_guard:
     class: conjurer
     level: 9
@@ -75,18 +36,6 @@ conjurer:
     description: A thin ward that turns magic aside, learned from holding the elements in check.
     effect:
       ward: 0.05
-  frost_bind:
-    class: conjurer
-    level: 12
-    requires:
-      INT: 14
-    kind: active
-    gear: any
-    mp: 7
-    label: Frost Bind
-    description: 'A cold lance that slows the target for two turns: 7 mana per use.'
-    ability: frost_bind
-    action: frost_bind
   spell_precision:
     class: conjurer
     level: 15
@@ -99,18 +48,30 @@ conjurer:
     description: Bolts that find the gap in a guard land hard. +10% critical damage.
     effect:
       crit_damage: 0.1
-  charged_bolt:
+  conjurer_spell_book:
     class: conjurer
-    level: 18
+    role: core
+    level: 2
     requires:
-      INT: 15
-    kind: active
+      INT: 12
+    kind: passive
     gear: any
-    mp: 9
-    label: Charged Bolt
-    description: 'A heavier arcane bolt that hits hard for a high price: 9 mana per use.'
-    ability: charged_bolt
-    action: charged_bolt
+    mp: 0
+    label: Spell Book
+    description: Learn two spells from the conjurer line. Each later book upgrade adds one more.
+    spell_picks: 2
+  conjurer_spell_focus:
+    class: conjurer
+    role: core
+    level: 6
+    requires:
+      INT: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Spell Focus
+    description: Raises the power of one learned spell by 15%, up to three foci.
+    focus_picks: 1
 core:
   fortitude:
     family: martial
@@ -137,7 +98,7 @@ core:
     effect:
       strength: 0.05
     label: Attunement
-    description: A feel for magic that makes every fight a little stronger. Free to keep.
+    description: A feel for magic. Raises strength by 5% in every fight, which lifts your basic attack and the power of every ability you use. Free to keep, as it is a core skill that a class change does not take.
   evasion:
     family: martial
     level: 5
@@ -364,7 +325,7 @@ core:
     gear: any
     mp: 0
     label: Attunement II
-    description: A deeper feel for magic. Replaces Attunement.
+    description: A deeper feel for magic. Raises strength by 8% in every fight, which lifts your basic attack and the power of every ability you use. Replaces Attunement, so the 5% it gave no longer applies. Needs 14 intelligence.
     family: arcane
     effect:
       strength: 0.08
@@ -1302,45 +1263,6 @@ warlock:
     description: A dark presence that makes the blows miss the warlock. +5% dodge.
     effect:
       dodge: 0.05
-  curse_bolt:
-    class: warlock
-    level: 20
-    requires:
-      INT: 15
-    kind: active
-    gear: any
-    mp: 7
-    label: Curse Bolt
-    description: 'An arcane bolt that leaves a curse: the target is weakened for two turns. 7 mana per use.'
-    ability: curse_bolt
-    action: curse_bolt
-  curse_bolt_ii:
-    class: warlock
-    level: 24
-    requires:
-      INT: 16
-    kind: active
-    gear: any
-    mp: 8
-    label: Curse Bolt II
-    description: 'A deeper curse that weakens harder: 8 mana per use. Replaces Curse Bolt.'
-    ability: curse_bolt_ii
-    action: curse_bolt_ii
-    upgrade_of: curse_bolt
-    requires_skills:
-    - curse_bolt
-  venomous_hex:
-    class: warlock
-    level: 28
-    requires:
-      INT: 16
-    kind: active
-    gear: any
-    mp: 9
-    label: Venomous Hex
-    description: 'A hex of venom: the target is poisoned for three turns, and the poison stacks. 9 mana per use.'
-    ability: venomous_hex
-    action: venomous_hex
   dark_insight:
     class: warlock
     level: 32
@@ -1353,18 +1275,6 @@ warlock:
     description: Void magic comes easily to a warlock who has made a pact with it. +5% void damage.
     effect:
       void: 0.05
-  soul_scorch:
-    class: warlock
-    level: 36
-    requires:
-      INT: 17
-    kind: active
-    gear: any
-    mp: 8
-    label: Soul Scorch
-    description: 'A fire that burns the soul as well as the flesh: the target burns for two turns. 8 mana per use.'
-    ability: soul_scorch
-    action: soul_scorch
   hex_luck:
     class: warlock
     level: 40
@@ -1377,12 +1287,36 @@ warlock:
     description: Each curse finds a weak point in the foe. +8% critical damage.
     effect:
       crit_damage: 0.08
+  warlock_spell_book:
+    class: warlock
+    role: core
+    level: 20
+    requires:
+      INT: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Spell Book
+    description: Learn two spells from the warlock line. Each later book upgrade adds one more.
+    spell_picks: 2
+  warlock_spell_focus:
+    class: warlock
+    role: core
+    level: 24
+    requires:
+      INT: 16
+    kind: passive
+    gear: any
+    mp: 0
+    label: Spell Focus
+    description: Raises the power of one learned spell by 15%, up to three foci.
+    focus_picks: 1
 voidweaver:
   voidweaver_resonance:
     class: voidweaver
-    level: 40
+    level: 2
     requires:
-      INT: 18
+      INT: 12
     kind: passive
     gear: any
     mp: 12
@@ -1391,79 +1325,6 @@ voidweaver:
     effect:
       void: 0.12
     core_passive: true
-  void_lance:
-    class: voidweaver
-    level: 44
-    requires:
-      INT: 18
-    kind: active
-    gear: any
-    mp: 12
-    label: Void Lance
-    description: 'A lance of void torn from the air: 12 mana per use.'
-    ability: void_lance
-    action: void_lance
-  null_field:
-    class: voidweaver
-    level: 48
-    requires:
-      INT: 18
-    kind: active
-    gear: any
-    mp: 14
-    label: Null Field
-    description: 'A field that drains the target''s strength: it is weakened for two turns. 14 mana per use.'
-    ability: null_field
-    action: null_field
-  void_chains:
-    class: voidweaver
-    level: 52
-    requires:
-      INT: 19
-    kind: active
-    gear: any
-    mp: 16
-    label: Void Chains
-    description: 'Chains of void that drag on the target: it is slowed for two turns. 16 mana per use.'
-    ability: void_chains
-    action: void_chains
-  spell_suppression:
-    class: voidweaver
-    level: 56
-    requires:
-      INT: 19
-    kind: active
-    gear: any
-    mp: 18
-    label: Spell Suppression
-    description: 'Smothers the target''s magic: it cannot use abilities for two turns. 18 mana per use.'
-    ability: spell_suppression
-    action: spell_suppression
-  black_hole:
-    class: voidweaver
-    level: 60
-    requires:
-      INT: 20
-    kind: active
-    gear: any
-    mp: 24
-    label: Black Hole
-    description: 'A void that pulls the target apart, leaving it open to every blow: it is vulnerable for two turns. 24 mana
-      per use.'
-    ability: black_hole
-    action: black_hole
-  reality_fracture:
-    class: voidweaver
-    level: 64
-    requires:
-      INT: 20
-    kind: active
-    gear: any
-    mp: 24
-    label: Reality Fracture
-    description: The world cracks under the target, which loses its next turn. 24 mana per use.
-    ability: reality_fracture
-    action: reality_fracture
   void_veil:
     class: voidweaver
     level: 68
@@ -1476,6 +1337,30 @@ voidweaver:
     description: A veil of void that turns the blow aside. +8% dodge.
     effect:
       dodge: 0.08
+  voidweaver_spell_book:
+    class: voidweaver
+    role: core
+    level: 44
+    requires:
+      INT: 18
+    kind: passive
+    gear: any
+    mp: 0
+    label: Spell Book
+    description: Learn two spells from the voidweaver line. Each later book upgrade adds one more.
+    spell_picks: 2
+  voidweaver_spell_focus:
+    class: voidweaver
+    role: core
+    level: 48
+    requires:
+      INT: 18
+    kind: passive
+    gear: any
+    mp: 0
+    label: Spell Focus
+    description: Raises the power of one learned spell by 15%, up to three foci.
+    focus_picks: 1
 warder:
   warders_vigil:
     class: warder
@@ -1489,18 +1374,6 @@ warder:
     description: A watch kept over the ward. +5% ward.
     effect:
       ward: 0.05
-  hex_script:
-    class: warder
-    level: 3
-    requires:
-      WIS: 12
-    kind: active
-    gear: any
-    mp: 3
-    label: Hex Script
-    description: A written curse that weakens the target for two turns. 3 mana per use.
-    ability: hex
-    action: hex_script
   rune_ward:
     class: warder
     level: 6
@@ -1525,18 +1398,6 @@ warder:
     description: A warder who waits out the blow. +4% ward.
     effect:
       ward: 0.04
-  rune_lash:
-    class: warder
-    level: 12
-    requires:
-      WIS: 13
-    kind: active
-    gear: any
-    mp: 3
-    label: Rune Lash
-    description: A runic lash that weakens the target for two turns. 3 mana per use.
-    ability: hex
-    action: rune_lash
   stone_skin:
     class: warder
     level: 15
@@ -1573,6 +1434,30 @@ warder:
     description: A steady mind sees the blow first. +4% dodge.
     effect:
       dodge: 0.04
+  warder_spell_book:
+    class: warder
+    role: core
+    level: 3
+    requires:
+      WIS: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Spell Book
+    description: Learn two spells from the warder line. Each later book upgrade adds one more.
+    spell_picks: 2
+  warder_spell_focus:
+    class: warder
+    role: core
+    level: 12
+    requires:
+      WIS: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Spell Focus
+    description: Raises the power of one learned spell by 15%, up to three foci.
+    focus_picks: 1
 enchanter:
   enchanters_hymn:
     class: enchanter
@@ -1586,18 +1471,6 @@ enchanter:
     description: A hymn that makes every word carry. +4% persuade.
     effect:
       persuade: 0.04
-  beguile:
-    class: enchanter
-    level: 3
-    requires:
-      CHA: 12
-    kind: active
-    gear: any
-    mp: 3
-    label: Beguile
-    description: 'A soft word that leaves the target unsure of itself: it is weakened for two turns. 3 mana per use.'
-    ability: withering_word
-    action: beguile
   charm_script:
     class: enchanter
     level: 6
@@ -1622,18 +1495,6 @@ enchanter:
     description: Words that go down easily. +4% persuade.
     effect:
       persuade: 0.04
-  veiled_word:
-    class: enchanter
-    level: 12
-    requires:
-      CHA: 13
-    kind: active
-    gear: any
-    mp: 3
-    label: Veiled Word
-    description: A veiled word that weakens the target for two turns. 3 mana per use.
-    ability: withering_word
-    action: veiled_word
   sweet_offer:
     class: enchanter
     level: 15
@@ -1670,6 +1531,30 @@ enchanter:
     description: A glamour that makes the blow miss. +4% dodge.
     effect:
       dodge: 0.04
+  enchanter_spell_book:
+    class: enchanter
+    role: core
+    level: 3
+    requires:
+      CHA: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Spell Book
+    description: Learn two spells from the enchanter line. Each later book upgrade adds one more.
+    spell_picks: 2
+  enchanter_spell_focus:
+    class: enchanter
+    role: core
+    level: 12
+    requires:
+      CHA: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Spell Focus
+    description: Raises the power of one learned spell by 15%, up to three foci.
+    focus_picks: 1
 spellblade:
   blade_and_spell:
     class: spellblade
@@ -1696,18 +1581,6 @@ spellblade:
     description: The arcane force runs along the edge. +5% critical chance.
     effect:
       crit_chance: 0.05
-  spellblade_edge:
-    class: spellblade
-    level: 20
-    requires:
-      INT: 15
-    kind: active
-    gear: any
-    mp: 3
-    label: Spellblade Edge
-    description: 'A lightning blade-stroke: 3 mana per use.'
-    ability: spark_edge
-    action: spellblade_edge
   arcane_sense:
     class: spellblade
     level: 10
@@ -1744,18 +1617,6 @@ spellblade:
     description: Blade and spell in one stroke. +6% critical damage.
     effect:
       crit_damage: 0.06
-  storm_blade:
-    class: spellblade
-    level: 27
-    requires:
-      INT: 17
-    kind: active
-    gear: any
-    mp: 5
-    label: Storm Blade
-    description: A lightning blade-stroke that stuns the foe for a turn. 5 mana per use.
-    ability: storm_edge
-    action: storm_blade
   spell_steel:
     class: spellblade
     level: 30
@@ -1794,6 +1655,30 @@ spellblade:
     effect:
       arcane: 0.06
     choice: spellblade_27
+  spellblade_spell_book:
+    class: spellblade
+    role: core
+    level: 20
+    requires:
+      INT: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Spell Book
+    description: Learn two spells from the spellblade line. Each later book upgrade adds one more.
+    spell_picks: 2
+  spellblade_spell_focus:
+    class: spellblade
+    role: core
+    level: 27
+    requires:
+      INT: 17
+    kind: passive
+    gear: any
+    mp: 0
+    label: Spell Focus
+    description: Raises the power of one learned spell by 15%, up to three foci.
+    focus_picks: 1
 runesmith:
   enchant_runesmith:
     class: runesmith
@@ -1842,18 +1727,6 @@ runesmith:
     description: Runes hold under pressure. +4% defence.
     effect:
       defence: 0.04
-  runic_hex:
-    class: runesmith
-    level: 20
-    requires:
-      WIS: 15
-    kind: active
-    gear: any
-    mp: 5
-    label: Runic Hex
-    description: A runic curse that weakens and leaves the target open. 5 mana per use.
-    ability: greater_hex
-    action: runic_hex
   rune_patience:
     class: runesmith
     level: 10
@@ -1890,18 +1763,6 @@ runesmith:
     description: A rune that surges with power. +5% ward.
     effect:
       ward: 0.05
-  rune_fire:
-    class: runesmith
-    level: 27
-    requires:
-      INT: 15
-    kind: active
-    gear: any
-    mp: 3
-    label: Rune Fire
-    description: A bolt of fire at a hostile in the region. 3 mana per use.
-    ability: firebolt
-    action: rune_fire
   master_rune:
     class: runesmith
     level: 30
@@ -1914,6 +1775,30 @@ runesmith:
     description: Runes that the master alone can cut. +6% ward.
     effect:
       ward: 0.06
+  runesmith_spell_book:
+    class: runesmith
+    role: core
+    level: 20
+    requires:
+      WIS: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Spell Book
+    description: Learn two spells from the runesmith line. Each later book upgrade adds one more.
+    spell_picks: 2
+  runesmith_spell_focus:
+    class: runesmith
+    role: core
+    level: 27
+    requires:
+      INT: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Spell Focus
+    description: Raises the power of one learned spell by 15%, up to three foci.
+    focus_picks: 1
 ward_knight:
   wardens_oath:
     class: ward_knight
@@ -1940,18 +1825,6 @@ ward_knight:
     description: A ward on the shield that turns magic aside. +5% ward.
     effect:
       ward: 0.05
-  ward_bash:
-    class: ward_knight
-    level: 20
-    requires:
-      CON: 15
-    kind: active
-    gear: shield
-    mp: 3
-    label: Ward Bash
-    description: A bash with the shield that stuns the foe for a turn. 3 mana per use.
-    ability: shield_bash
-    action: ward_bash
   shield_of_faith:
     class: ward_knight
     level: 16
@@ -1988,18 +1861,6 @@ ward_knight:
     description: An oath that holds the line. +5% defence.
     effect:
       defence: 0.05
-  iron_bash:
-    class: ward_knight
-    level: 30
-    requires:
-      CON: 17
-    kind: active
-    gear: shield
-    mp: 3
-    label: Iron Bash
-    description: A bash with the shield that stuns the foe for a turn. 3 mana per use.
-    ability: shield_bash
-    action: iron_bash
   steadfast:
     class: ward_knight
     level: 33
@@ -2012,6 +1873,30 @@ ward_knight:
     description: Steady as the wall, and as hard to hit. +5% dodge.
     effect:
       dodge: 0.05
+  ward_knight_spell_book:
+    class: ward_knight
+    role: core
+    level: 20
+    requires:
+      CON: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Spell Book
+    description: Learn two spells from the ward knight line. Each later book upgrade adds one more.
+    spell_picks: 2
+  ward_knight_spell_focus:
+    class: ward_knight
+    role: core
+    level: 30
+    requires:
+      CON: 17
+    kind: passive
+    gear: any
+    mp: 0
+    label: Spell Focus
+    description: Raises the power of one learned spell by 15%, up to three foci.
+    focus_picks: 1
 illusionist:
   veil_of_images:
     class: illusionist
@@ -2038,18 +1923,6 @@ illusionist:
     description: The illusion persuades as well as it deceives. +5% persuade.
     effect:
       persuade: 0.05
-  phantasm_chord:
-    class: illusionist
-    level: 20
-    requires:
-      CHA: 15
-    kind: active
-    gear: any
-    mp: 4
-    label: Phantasm Chord
-    description: A jarring chord that spreads through every enemy in the region. 4 mana per use.
-    ability: dissonance
-    action: phantasm_chord
   mirror_image:
     class: illusionist
     level: 10
@@ -2086,18 +1959,6 @@ illusionist:
     description: A path that leads the foe astray. +6% dodge.
     effect:
       dodge: 0.06
-  shadow_play:
-    class: illusionist
-    level: 27
-    requires:
-      CHA: 16
-    kind: active
-    gear: any
-    mp: 3
-    label: Shadow Play
-    description: A whisper that weakens the target for two turns. 3 mana per use.
-    ability: withering_word
-    action: shadow_play
   grand_illusion:
     class: illusionist
     level: 30
@@ -2110,6 +1971,30 @@ illusionist:
     description: An illusion the whole room believes. +5% persuade.
     effect:
       persuade: 0.05
+  illusionist_spell_book:
+    class: illusionist
+    role: core
+    level: 20
+    requires:
+      CHA: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Spell Book
+    description: Learn two spells from the illusionist line. Each later book upgrade adds one more.
+    spell_picks: 2
+  illusionist_spell_focus:
+    class: illusionist
+    role: core
+    level: 27
+    requires:
+      CHA: 16
+    kind: passive
+    gear: any
+    mp: 0
+    label: Spell Focus
+    description: Raises the power of one learned spell by 15%, up to three foci.
+    focus_picks: 1
 spellbinder:
   binding_word:
     class: spellbinder
@@ -2136,18 +2021,6 @@ spellbinder:
     description: Words that hold like iron. +5% persuade.
     effect:
       persuade: 0.05
-  binding_curse:
-    class: spellbinder
-    level: 20
-    requires:
-      CHA: 15
-    kind: active
-    gear: any
-    mp: 3
-    label: Binding Curse
-    description: 'A curse on the foe''s tongue: it is weakened for two turns. 3 mana per use.'
-    ability: withering_word
-    action: binding_curse
   binding_oath:
     class: spellbinder
     level: 10
@@ -2184,18 +2057,6 @@ spellbinder:
     description: A pact that draws people in. +5% recruit.
     effect:
       recruit: 0.05
-  hold_fast_word:
-    class: spellbinder
-    level: 27
-    requires:
-      CHA: 16
-    kind: active
-    gear: any
-    mp: 3
-    label: Hold Fast Word
-    description: A whisper that weakens the target for two turns. 3 mana per use.
-    ability: withering_word
-    action: hold_fast_word
   master_binding:
     class: spellbinder
     level: 30
@@ -2208,12 +2069,36 @@ spellbinder:
     description: A binding that never slips. +5% persuade.
     effect:
       persuade: 0.05
+  spellbinder_spell_book:
+    class: spellbinder
+    role: core
+    level: 20
+    requires:
+      CHA: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Spell Book
+    description: Learn two spells from the spellbinder line. Each later book upgrade adds one more.
+    spell_picks: 2
+  spellbinder_spell_focus:
+    class: spellbinder
+    role: core
+    level: 27
+    requires:
+      CHA: 16
+    kind: passive
+    gear: any
+    mp: 0
+    label: Spell Focus
+    description: Raises the power of one learned spell by 15%, up to three foci.
+    focus_picks: 1
 archmage:
   arcane_mastery:
     class: archmage
-    level: 40
+    level: 2
     requires:
-      INT: 18
+      INT: 12
     kind: passive
     gear: any
     mp: 0
@@ -2234,18 +2119,6 @@ archmage:
     description: A storm of lightning gathers in the archmage's spells. +8% lightning.
     effect:
       lightning: 0.08
-  archmage_meteor:
-    class: archmage
-    level: 64
-    requires:
-      INT: 20
-    kind: active
-    gear: any
-    mp: 12
-    label: Archmage Meteor
-    description: A storm of fire falls on every hostile in the fight. 12 mana per use.
-    ability: meteor_storm
-    action: archmage_meteor
   mana_sea:
     class: archmage
     level: 44
@@ -2282,18 +2155,6 @@ archmage:
     description: Spells woven into one another. +5% arcane.
     effect:
       arcane: 0.05
-  archmage_storm:
-    class: archmage
-    level: 60
-    requires:
-      INT: 20
-    kind: active
-    gear: any
-    mp: 5
-    label: Archmage Storm
-    description: A lightning blade-stroke that stuns the foe for a turn. 5 mana per use.
-    ability: storm_edge
-    action: archmage_storm
   ascendant:
     class: archmage
     level: 68
@@ -2306,12 +2167,36 @@ archmage:
     description: The archmage stands above the storm. +10% critical damage.
     effect:
       crit_damage: 0.1
+  archmage_spell_book:
+    class: archmage
+    role: core
+    level: 60
+    requires:
+      INT: 20
+    kind: passive
+    gear: any
+    mp: 0
+    label: Spell Book
+    description: Learn two spells from the archmage line. Each later book upgrade adds one more.
+    spell_picks: 2
+  archmage_spell_focus:
+    class: archmage
+    role: core
+    level: 64
+    requires:
+      INT: 20
+    kind: passive
+    gear: any
+    mp: 0
+    label: Spell Focus
+    description: Raises the power of one learned spell by 15%, up to three foci.
+    focus_picks: 1
 ward_sovereign:
   sovereign_ward:
     class: ward_sovereign
-    level: 40
+    level: 2
     requires:
-      CON: 18
+      CON: 12
     kind: passive
     gear: any
     mp: 0
@@ -2332,18 +2217,6 @@ ward_sovereign:
     description: Every ward holds a little longer. +8% ward.
     effect:
       ward: 0.08
-  sovereign_bash:
-    class: ward_sovereign
-    level: 64
-    requires:
-      CON: 20
-    kind: active
-    gear: shield
-    mp: 3
-    label: Sovereign Bash
-    description: A bash that stuns the foe for a turn. 3 mana per use.
-    ability: shield_bash
-    action: sovereign_bash
   sovereign_bulwark:
     class: ward_sovereign
     level: 44
@@ -2380,18 +2253,6 @@ ward_sovereign:
     description: The realm stands, and the blows fall short. +5% dodge.
     effect:
       dodge: 0.05
-  sovereign_strike:
-    class: ward_sovereign
-    level: 60
-    requires:
-      CON: 20
-    kind: active
-    gear: shield
-    mp: 3
-    label: Sovereign Strike
-    description: A bash with the shield that stuns the foe for a turn. 3 mana per use.
-    ability: shield_bash
-    action: sovereign_strike
   ward_eternal:
     class: ward_sovereign
     level: 68
@@ -2404,6 +2265,30 @@ ward_sovereign:
     description: A ward that does not fail. +6% ward.
     effect:
       ward: 0.06
+  ward_sovereign_spell_book:
+    class: ward_sovereign
+    role: core
+    level: 60
+    requires:
+      CON: 20
+    kind: passive
+    gear: any
+    mp: 0
+    label: Spell Book
+    description: Learn two spells from the ward sovereign line. Each later book upgrade adds one more.
+    spell_picks: 2
+  ward_sovereign_spell_focus:
+    class: ward_sovereign
+    role: core
+    level: 64
+    requires:
+      CON: 20
+    kind: passive
+    gear: any
+    mp: 0
+    label: Spell Focus
+    description: Raises the power of one learned spell by 15%, up to three foci.
+    focus_picks: 1
 bard:
   ballad:
     class: bard
@@ -2850,9 +2735,9 @@ steward:
     gear: any
     mp: 0
     label: Granaries
-    description: Stores kept for a lean year. +4% defence.
+    description: Stores kept for a lean year. +4% provision.
     effect:
-      defence: 0.04
+      provision: 0.04
   tithes:
     class: steward
     level: 15
@@ -3670,9 +3555,9 @@ landed_squire:
     gear: any
     mp: 0
     label: Harvest Ledger
-    description: The harvest carried in by strong arms. +4% strength.
+    description: The harvest carried in by strong arms. +4% yield.
     effect:
-      strength: 0.04
+      yield: 0.04
   hedge_guard:
     class: landed_squire
     level: 18
@@ -5425,9 +5310,9 @@ healer:
     gear: any
     mp: 0
     label: Apothecary
-    description: Remedies brewed to a better grade. +5% craft.
+    description: Remedies brewed to a better grade. +5% brewing yield.
     effect:
-      craft: 0.05
+      brew_yield: 0.05
   healing_patience:
     class: healer
     level: 36
@@ -5523,9 +5408,9 @@ hunter:
     gear: any
     mp: 0
     label: Skinning
-    description: Skins and hides dressed well. +4% craft.
+    description: Skins and hides dressed well. +4% provision.
     effect:
-      craft: 0.04
+      provision: 0.04
   hunters_larder:
     class: hunter
     level: 28
@@ -6012,9 +5897,9 @@ physician:
     gear: any
     mp: 0
     label: Calm Remedy
-    description: Remedies brewed to a finer grade. +6% craft.
+    description: Remedies brewed to a finer grade. +6% brewing yield.
     effect:
-      craft: 0.06
+      brew_yield: 0.06
   physicians_patience:
     class: physician
     level: 52
@@ -6036,9 +5921,9 @@ physician:
     gear: any
     mp: 0
     label: Healing Lore
-    description: Lore that makes the remedy hold. +6% craft.
+    description: Lore that makes the remedy hold. +6% brewing yield.
     effect:
-      craft: 0.06
+      brew_yield: 0.06
   herb_lore_master:
     class: physician
     level: 60
@@ -7839,9 +7724,9 @@ shieldwall:
 warlord_of_blades:
   masters_edge:
     class: warlord_of_blades
-    level: 40
+    level: 2
     requires:
-      STR: 18
+      STR: 12
     kind: passive
     gear: any
     mp: 0
@@ -7937,9 +7822,9 @@ warlord_of_blades:
 titan:
   titans_bulk:
     class: titan
-    level: 40
+    level: 2
     requires:
-      CON: 17
+      CON: 12
     kind: passive
     gear: any
     mp: 0
@@ -8035,9 +7920,9 @@ titan:
 shadow_lord:
   shadow_lords_veil:
     class: shadow_lord
-    level: 40
+    level: 2
     requires:
-      DEX: 18
+      DEX: 12
     kind: passive
     gear: any
     mp: 0
@@ -8133,9 +8018,9 @@ shadow_lord:
 bastion:
   bastions_core:
     class: bastion
-    level: 40
+    level: 2
     requires:
-      CON: 18
+      CON: 12
     kind: passive
     gear: shield
     mp: 0
@@ -8228,3 +8113,453 @@ bastion:
     description: The line does not give. +6% defence.
     effect:
       defence: 0.06
+
+# Class identity passives: one per combat class, switched on from level 1. A class's identity is its own,
+# so it is a specialty: a class change takes it away, and the new class's identity comes with it.
+class_identity:
+  brawler_identity:
+    class: brawler
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Haymaker
+    description: "Blows that bludgeon hit harder."
+    effect:
+      bludgeoning_bonus: 0.06
+  duelist_identity:
+    class: duelist
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Feint
+    description: "Blows that land can leave the target afraid."
+    effect:
+      fear_on_hit: 0.08
+  pikeman_identity:
+    class: pikeman
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Planted
+    description: "A foe that strikes the pikeman can be rooted, so it cannot retreat."
+    effect:
+      root_on_struck: 0.1
+  reaver_identity:
+    class: reaver
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Rend
+    description: "Blows that land can open a bleed."
+    effect:
+      bleed_on_hit: 0.12
+  sentinel_identity:
+    class: sentinel
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Watch
+    description: "When struck, the sentinel draws the next attacks to itself."
+    effect:
+      taunt_when_struck: 0.15
+  skirmisher_identity:
+    class: skirmisher
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Hit and Run
+    description: "When struck, the skirmisher can move quicker in the next turn."
+    effect:
+      haste_when_struck: 0.1
+  swordsman_identity:
+    class: swordsman
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Marked
+    description: "Blows that land mark the target, so it takes more from the next."
+    effect:
+      mark_on_hit: 0.1
+  blademaster_identity:
+    class: blademaster
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Cutting Edge
+    description: "Slashing abilities hit harder."
+    effect:
+      slashing_bonus: 0.08
+  fencing_master_identity:
+    class: fencing_master
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Riposte
+    description: "Blows that land can weaken the target's attacks."
+    effect:
+      weaken_on_hit: 0.1
+  halberdier_identity:
+    class: halberdier
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Reach
+    description: "Piercing abilities hit harder."
+    effect:
+      piercing_bonus: 0.08
+  juggernaut_identity:
+    class: juggernaut
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Unstoppable
+    description: "When struck, the juggernaut can gain a guard for a turn."
+    effect:
+      guard_when_struck: 0.1
+  marauder_identity:
+    class: marauder
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Plunder
+    description: "Takes back a share of the damage it lands as hit points."
+    effect:
+      lifesteal: 0.05
+  shadowstalker_identity:
+    class: shadowstalker
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Ambush
+    description: "Blows that land can blind the target."
+    effect:
+      blind_on_hit: 0.1
+  shieldwall_identity:
+    class: shieldwall
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Shield Wall
+    description: "When struck, the shieldwall can gain a shield for a turn."
+    effect:
+      shield_when_struck: 0.12
+  bastion_identity:
+    class: bastion
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Immovable
+    description: "A foe that strikes the bastion can be slowed."
+    effect:
+      slow_on_struck: 0.1
+  shadow_lord_identity:
+    class: shadow_lord
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Lord of Shadow
+    description: "A foe that strikes the shadow lord can be left afraid."
+    effect:
+      fear_on_struck: 0.1
+  titan_identity:
+    class: titan
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Colossus
+    description: "Strength is 8% higher in every fight, which lifts the basic attack and every ability."
+    effect:
+      strength: 0.08
+  warlord_of_blades_identity:
+    class: warlord_of_blades
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Commanding Strike
+    description: "Blows that land can stun the target."
+    effect:
+      stun_on_hit: 0.06
+  conjurer_identity:
+    class: conjurer
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Spark Mind
+    description: "Lightning spells hit harder."
+    effect:
+      lightning_bonus: 0.06
+  enchanter_identity:
+    class: enchanter
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Warm Voice
+    description: "When struck, the enchanter can mend itself over a few turns."
+    effect:
+      regenerate_when_struck: 0.1
+  warder_identity:
+    class: warder
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Wardstone
+    description: "Shrugs off part of any radiant damage taken."
+    effect:
+      radiant_resist: 0.06
+  illusionist_identity:
+    class: illusionist
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Phantasm
+    description: "Psychic spells hit harder."
+    effect:
+      psychic_bonus: 0.06
+  runesmith_identity:
+    class: runesmith
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Runed Edge
+    description: "Force spells hit harder."
+    effect:
+      force_bonus: 0.06
+  spellbinder_identity:
+    class: spellbinder
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Binding Word
+    description: "Blows that land can silence the target."
+    effect:
+      silence_on_hit: 0.08
+  spellblade_identity:
+    class: spellblade
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Blade and Spell
+    description: "Arcane spells hit harder."
+    effect:
+      arcane_bonus: 0.06
+  ward_knight_identity:
+    class: ward_knight
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Warden's Oath
+    description: "Shrugs off part of any fire damage taken."
+    effect:
+      fire_resist: 0.06
+  warlock_identity:
+    class: warlock
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Pact
+    description: "Necrotic spells hit harder."
+    effect:
+      necrotic_bonus: 0.06
+  archmage_identity:
+    class: archmage
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Frost Mastery
+    description: "Frost spells hit harder."
+    effect:
+      frost_bonus: 0.08
+  voidweaver_identity:
+    class: voidweaver
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Silence Ward
+    description: "A foe that strikes the voidweaver can be silenced."
+    effect:
+      silence_on_struck: 0.1
+  ward_sovereign_identity:
+    class: ward_sovereign
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Sovereign Aegis
+    description: "Radiant spells hit harder."
+    effect:
+      radiant_bonus: 0.08
+
+noncombat_jobs:
+  tailors_stitch:
+    class: tailor
+    level: 24
+    requires:
+      DEX: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Tailor's Stitch
+    description: Cloth stitched to a finer quality. +5% craft.
+    effect:
+      craft: 0.05
+  couture_quality:
+    class: master_tailor
+    level: 60
+    requires:
+      DEX: 16
+    kind: passive
+    gear: any
+    mp: 0
+    label: Couture Quality
+    description: Garments made to the highest quality. +7% craft.
+    effect:
+      craft: 0.07
+  forge_quality:
+    class: forgemaster
+    level: 60
+    requires:
+      STR: 16
+    kind: passive
+    gear: any
+    mp: 0
+    label: Forge Quality
+    description: Blades and armour forged to the highest quality. +7% craft.
+    effect:
+      craft: 0.07
+  quality_hammer:
+    class: blacksmith
+    level: 24
+    requires:
+      STR: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Quality Hammer
+    description: A hammer that brings the metal to a finer grade. +5% craft.
+    effect:
+      craft: 0.05
+  enhance_craft:
+    class: blacksmith
+    level: 20
+    requires:
+      STR: 14
+    kind: passive
+    gear: any
+    mp: 0
+    label: Enhancing Craft
+    description: Each enhancement is more likely to take. +6% enhance chance.
+    effect:
+      enhance_chance: 0.06
+  enchant_focus:
+    class: runesmith
+    level: 14
+    requires:
+      INT: 13
+    kind: passive
+    gear: any
+    mp: 0
+    label: Enchanting Focus
+    description: Enchantments are more likely to take hold. +6% enchant success.
+    effect:
+      enchant_success: 0.06
+  royal_treasury:
+    class: king
+    level: 44
+    requires:
+      CHA: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Royal Treasury
+    description: The crown's levies bring in more. +8% tax yield.
+    effect:
+      tax_yield: 0.08
+  royal_muster:
+    class: king
+    level: 52
+    requires:
+      CHA: 16
+    kind: passive
+    gear: any
+    mp: 0
+    label: Royal Muster
+    description: The king's call raises more men. +8% muster strength.
+    effect:
+      muster_strength: 0.08
+  queens_treasury:
+    class: queen
+    level: 52
+    requires:
+      CHA: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Queen's Treasury
+    description: The queen's dues bring in more. +6% tax yield.
+    effect:
+      tax_yield: 0.06
+  queens_muster:
+    class: queen
+    level: 56
+    requires:
+      CHA: 16
+    kind: passive
+    gear: any
+    mp: 0
+    label: Queen's Muster
+    description: The queen's call raises more men. +6% muster strength.
+    effect:
+      muster_strength: 0.06
+  civic_works:
+    class: steward
+    level: 9
+    requires:
+      WIS: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Civic Works
+    description: Public works bring more from the land. +4% yield.
+    effect:
+      yield: 0.04
+  patrol_orders:
+    class: magistrate
+    level: 14
+    requires:
+      WIS: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Patrol Orders
+    description: Patrols keep the walls manned. +4% defence.
+    effect:
+      defence: 0.04

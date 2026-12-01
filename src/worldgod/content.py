@@ -35,6 +35,7 @@ class Content:
     monsters: dict = field(default_factory=dict)  # monster lines, by id (see monsters.py)
     mutations: dict = field(default_factory=dict)  # body-part mutations, by id (see monsters.grow_mutation)
     wild: dict = field(default_factory=dict)       # wild monsters that roam outside settlements, by id (see wild.py)
+    spells: dict = field(default_factory=dict)     # spells for the arcane lines, by id (spell book and spell focus pick them)
 
 
 def _known_effect(key: str) -> bool:
@@ -52,6 +53,10 @@ def validate_content(c: Content) -> list[str]:
     errors.extend(mutation_problems(c))
     from .wild import wild_problems
     errors.extend(wild_problems(c))
+    from .spells import spell_problems
+    errors.extend(spell_problems(c))
+    from .enchant_keys import enchant_problems
+    errors.extend(enchant_problems(c))
     w = c.world
     factions, regions, npcs, players = w["factions"], w["regions"], w["npcs"], w["players"]
 
@@ -247,8 +252,8 @@ def validate_content(c: Content) -> list[str]:
     types = set(PHYSICAL) | {"fire", "frost", "lightning", "poison", "arcane", "void", "force", "radiant",
                              "necrotic", "psychic"}
     for aid, ab in c.abilities.items():
-        if ab.get("kind") not in ("damage", "heal"):
-            errors.append(f"ability {aid}: kind must be damage or heal")
+        if ab.get("kind") not in ("damage", "heal", "buff", "debuff", "cleanse"):
+            errors.append(f"ability {aid}: kind must be damage, heal, buff, debuff or cleanse")
         if ab.get("kind") == "damage" and ab.get("type") not in types:
             errors.append(f"ability {aid}: unknown damage type {ab.get('type')}")
         if ab.get("stat") not in ("STR", "DEX", "CON", "INT", "WIS", "CHA"):
@@ -289,7 +294,7 @@ def validate_content(c: Content) -> list[str]:
 
 
 FILES = ("config.yaml", "actions.yaml", "archetypes.yaml", "world.yaml", "classes.yaml", "skills.yaml",
-         "recipes.yaml", "dungeons.yaml", "abilities.yaml", "monsters.yaml", "mutations.yaml", "wild.yaml")
+         "recipes.yaml", "dungeons.yaml", "abilities.yaml", "monsters.yaml", "mutations.yaml", "wild.yaml", "spells.yaml")
 
 
 def _recipe_actions(recipes: dict, config: dict) -> dict:
@@ -328,7 +333,8 @@ def _recipe_actions(recipes: dict, config: dict) -> dict:
             "requires": requires,
             "effects": {
                 "region_consume": dict(rec.get("inputs", {})),
-                "forge": {"category": rec.get("category"), "material": rec.get("material")},
+                "forge": {"category": rec.get("category"), "material": rec.get("material"),
+                          "names": list(rec.get("names", []))},
                 "earn": rec.get("price", 3),  # the customers who buy what the maker makes pays for it
             },
         }
@@ -386,7 +392,8 @@ def parse_content(texts: dict[str, str]) -> Content:
     for rid, action in _recipe_actions(read("recipes.yaml") or {}, config).items():
         actions[rid] = action  # every recipe is an action its maker can take
         maker = archetypes.get(action["maker"], {})
-        maker.setdefault("actions", []).append(rid)
+        if rid not in maker.setdefault("actions", []):  # a recipe may already be listed on its archetype
+            maker["actions"].append(rid)
     for entry in actions.values():
         entry.pop("maker", None)  # the maker is only bookkeeping for the archetype list
 
@@ -406,8 +413,13 @@ def parse_content(texts: dict[str, str]) -> Content:
         monsters=monster_lines,
         mutations=(read("mutations.yaml") or {}).get("mutations", {}) or {},
         wild=(read("wild.yaml") or {}).get("wild", {}) or {},
+        spells=(read("spells.yaml") or {}).get("spells", {}) or {},
     )
     _families(content.classes, content.skills)
+    for sid, spell in content.spells.items():  # a spell is cast like an ability: merged into the abilities
+        if sid in content.abilities:
+            raise ValueError(f"spell {sid} has the same id as an ability")
+        content.abilities[sid] = {**spell, "id": sid, "spell": True}
     errors = validate_content(content)
     if errors:
         raise ValueError("Content has problems:\n  " + "\n  ".join(errors))

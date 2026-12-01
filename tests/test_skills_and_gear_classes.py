@@ -139,25 +139,25 @@ def test_a_passive_that_cannot_be_afforded_stays_off(content):
 def test_using_an_active_skill_spends_its_mana(content):
     world = fresh(content)
     oriel = world.npcs["oriel"]
-    oriel.skills.append("arcane_missile")  # the bolt is the conjurer's; Oriel is given it here to test the action
+    oriel.skills.append("discord_chord")  # the bolt is the conjurer's; Oriel is given it here to test the action
     oriel.mp = 10
     target = world.npcs["kell"]
     target.faction = "brood"  # an enemy of the crown
     target.region = world.npcs["oriel"].region    # in the mage's own region...
     world.relations[pair_key("crown", "brood")] = -50  # ...and an enemy
-    assert requirements_met(content.actions["arcane_missile"], oriel, world, target.id) is None
-    apply_effects(content.actions["arcane_missile"], oriel, target.id, world, random.Random(0))
-    assert oriel.mp == pytest.approx(10 - content.actions["arcane_missile"]["effects"]["spend_mp"])
+    assert requirements_met(content.actions["discord_chord"], oriel, world, target.id) is None
+    apply_effects(content.actions["discord_chord"], oriel, target.id, world, random.Random(0))
+    assert oriel.mp == pytest.approx(10 - content.actions["discord_chord"]["effects"]["spend_mp"])
 
 
 def test_an_active_skill_needs_the_mana_and_the_skill(content):
     world = fresh(content)
     oriel = world.npcs["oriel"]
-    oriel.skills.append("arcane_missile")  # the bolt is the conjurer's; Oriel is given it here to test the action
+    oriel.skills.append("discord_chord")  # the bolt is the conjurer's; Oriel is given it here to test the action
     oriel.mp = 0
-    assert requirements_met(content.actions["arcane_missile"], oriel, world, "kell") == "not enough mana"
+    assert requirements_met(content.actions["discord_chord"], oriel, world, "kell") == "not enough mana"
     world.npcs["edda"].mp = 99
-    assert requirements_met(content.actions["arcane_missile"], world.npcs["edda"], world, "kell") == \
+    assert requirements_met(content.actions["discord_chord"], world.npcs["edda"], world, "kell") == \
         "does not know that skill"
 
 

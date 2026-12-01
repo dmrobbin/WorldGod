@@ -138,18 +138,18 @@ def test_an_archmage_needs_spellblade_edge_from_a_spellblade(content):
     world = fresh(content)
     p = strong(world, content, "spellblade", level=30)
     p.skills = []
-    assert prerequisites_met(world, p, "archmage") is not None  # no Spellblade's Edge yet
-    p.skills = ["spellblade_edge"]
+    assert prerequisites_met(world, p, "archmage") is not None  # no Spellblade Spell Book yet
+    p.skills = ["spellblade_spell_book"]
     assert prerequisites_met(world, p, "archmage") is None
 
 
 def test_a_core_skill_is_kept_when_a_person_changes_class(content):
     world = fresh(content)
     p = strong(world, content, "spellblade", level=30)
-    assert "spellblade_edge" in p.skills
+    assert "spellblade_spell_book" in p.skills
     change_class(world, content, p, "conjurer", 1)
-    core = content.skills["spellblade_edge"].get("role") == "core"
-    assert ("spellblade_edge" in p.skills) == core  # core skills are kept, specialties are forgotten
+    core = content.skills["spellblade_spell_book"].get("role") == "core"
+    assert ("spellblade_spell_book" in p.skills) == core  # core skills are kept, specialties are forgotten
 
 
 def test_the_archmage_has_a_core_passive_and_an_epic_skill(content):
@@ -160,13 +160,13 @@ def test_the_archmage_has_a_core_passive_and_an_epic_skill(content):
 
 # --- the firebolt gate and the warlock ----------------------------------------------------------
 
-def test_a_warlock_needs_firebolt(content):
+def test_a_warlock_needs_the_conjurer_spell_book(content):
     world = fresh(content)
     p = strong(world, content, "conjurer", level=20)
     p.cls = "warlock"
     p.skills = []
     assert prerequisites_met(world, p, "warlock") is not None
-    p.skills = ["flame_surge"]
+    p.skills = ["conjurer_spell_book"]
     assert prerequisites_met(world, p, "warlock") is None
 
 
@@ -236,10 +236,9 @@ def test_an_element_passive_boosts_only_its_element(content):
     assert boost[other] == 0.0
 
 
-def test_an_upgraded_firebolt_replaces_the_base_spell(content):
+def test_an_upgraded_skill_replaces_the_base_skill(content):
     world = fresh(content)
     p = strong(world, content, "conjurer", level=10)
-    p.skills = ["flame_surge", "flame_surge_ii"]
-    actions = skill_actions(p, content)
-    assert "flame_surge_ii" in actions and "flame_surge" not in actions
+    p.skills = ["attunement", "attunement_ii"]
+    assert "attunement" in replaced(content, p)  # the base no longer applies once its upgrade is learned
 

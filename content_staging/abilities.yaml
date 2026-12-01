@@ -462,117 +462,219 @@ abilities:
       turns: 3
       amount: 0.3
     type: frost
-  spark_edge:
-    label: Spark Edge
+
+  venom_fang:
+    label: Venom Fang
     kind: damage
-    stat: INT
-    scale: 0.9
+    type: piercing
+    stat: DEX
+    scale: 1.0
+    target: one_enemy
+    mp: 2
+    effects:
+    - status: poison
+      turns: 2
+      amount: 1
+  constrict:
+    label: Constrict
+    kind: damage
+    type: bludgeoning
+    stat: STR
+    scale: 1.1
     target: one_enemy
     mp: 3
-    effects: []
-    type: lightning
-  storm_edge:
-    label: Storm Edge
-    kind: damage
-    stat: INT
-    scale: 1.6
-    target: one_enemy
-    mp: 5
-    effects:
-    - status: stun
-      turns: 1
-    type: lightning
-  meteor_storm:
-    label: Meteor Storm
-    kind: damage
-    stat: INT
-    scale: 1.6
-    target: all_enemies
-    mp: 12
-    effects:
-    - status: burn
-      turns: 2
-      amount: 1.0
-    type: fire
-
-  arcane_missile:
-    label: Arcane Missile
-    kind: damage
-    type: arcane
-    stat: INT
-    scale: 0.8
-    target: one_enemy
-    mp: 4
-    effects: []
-  flame_surge:
-    label: Flame Surge
-    kind: damage
-    type: fire
-    stat: INT
-    scale: 0.9
-    target: one_enemy
-    mp: 6
-    effects:
-    - status: burn
-      turns: 2
-      amount: 1.0
-  flame_surge_ii:
-    label: Flame Surge II
-    kind: damage
-    type: fire
-    stat: INT
-    scale: 1.3
-    target: one_enemy
-    mp: 7
-    effects:
-    - status: burn
-      turns: 2
-      amount: 1.5
-  frost_bind:
-    label: Frost Bind
-    kind: damage
-    type: frost
-    stat: INT
-    scale: 0.7
-    target: one_enemy
-    mp: 7
     effects:
     - status: slow
       turns: 2
       amount: 0.3
-  charged_bolt:
-    label: Charged Bolt
+  death_roll:
+    label: Death Roll
     kind: damage
-    type: arcane
-    stat: INT
+    type: bludgeoning
+    stat: STR
+    scale: 1.8
+    target: one_enemy
+    mp: 4
+    effects:
+    - status: stun
+      turns: 1
+      amount: 1
+  pounce:
+    label: Pounce
+    kind: damage
+    type: piercing
+    stat: DEX
     scale: 1.2
     target: one_enemy
-    mp: 9
-    effects: []
-  curse_bolt:
-    label: Curse Bolt
+    mp: 2
+  rake:
+    label: Rake
     kind: damage
-    type: arcane
+    type: slashing
+    stat: DEX
+    scale: 1.0
+    target: one_enemy
+    mp: 2
+    effects:
+    - status: bleed
+      turns: 2
+      amount: 2
+  savage_leap:
+    label: Savage Leap
+    kind: damage
+    type: bludgeoning
+    stat: STR
+    scale: 1.6
+    target: one_enemy
+    mp: 4
+    effects:
+    - status: stun
+      turns: 1
+      amount: 1
+  fire_touch:
+    label: Fire Touch
+    kind: damage
+    type: fire
     stat: INT
     scale: 0.9
     target: one_enemy
-    mp: 7
+    mp: 1
     effects:
-    - status: weaken
+    - status: burn
       turns: 2
-      amount: 0.2
-  curse_bolt_ii:
-    label: Curse Bolt II
+      amount: 1
+  frost_touch:
+    label: Frost Touch
     kind: damage
-    type: arcane
+    type: frost
     stat: INT
-    scale: 1.1
+    scale: 0.9
     target: one_enemy
-    mp: 8
+    mp: 1
     effects:
-    - status: weaken
-      turns: 3
-      amount: 0.25
+    - status: slow
+      turns: 2
+      amount: 0.3
+  lightning_touch:
+    label: Lightning Touch
+    kind: damage
+    type: lightning
+    stat: INT
+    scale: 0.9
+    target: one_enemy
+    mp: 1
+    effects:
+    - status: stun
+      turns: 1
+      amount: 1
+  fire_bolt:
+    label: Fire Bolt
+    kind: damage
+    type: fire
+    stat: INT
+    scale: 1.2
+    target: one_enemy
+    mp: 2
+    effects:
+    - status: burn
+      turns: 2
+      amount: 1
+  frost_bolt:
+    label: Frost Bolt
+    kind: damage
+    type: frost
+    stat: INT
+    scale: 1.2
+    target: one_enemy
+    mp: 2
+    effects:
+    - status: slow
+      turns: 2
+      amount: 0.3
+  lightning_bolt:
+    label: Lightning Bolt
+    kind: damage
+    type: lightning
+    stat: INT
+    scale: 1.2
+    target: one_enemy
+    mp: 2
+    effects:
+    - status: stun
+      turns: 1
+      amount: 1
+  fire_strike:
+    label: Fire Strike
+    kind: damage
+    type: fire
+    stat: INT
+    scale: 1.5
+    target: one_enemy
+    mp: 3
+    effects:
+    - status: burn
+      turns: 2
+      amount: 1
+  frost_strike:
+    label: Frost Strike
+    kind: damage
+    type: frost
+    stat: INT
+    scale: 1.5
+    target: one_enemy
+    mp: 3
+    effects:
+    - status: slow
+      turns: 2
+      amount: 0.3
+  lightning_strike:
+    label: Lightning Strike
+    kind: damage
+    type: lightning
+    stat: INT
+    scale: 1.5
+    target: one_enemy
+    mp: 3
+    effects:
+    - status: stun
+      turns: 1
+      amount: 1
+  fire_burst:
+    label: Fire Burst
+    kind: damage
+    type: fire
+    stat: INT
+    scale: 1.8
+    target: all_enemies
+    mp: 4
+    effects:
+    - status: burn
+      turns: 2
+      amount: 1
+  frost_burst:
+    label: Frost Burst
+    kind: damage
+    type: frost
+    stat: INT
+    scale: 1.8
+    target: all_enemies
+    mp: 4
+    effects:
+    - status: slow
+      turns: 2
+      amount: 0.3
+  lightning_burst:
+    label: Lightning Burst
+    kind: damage
+    type: lightning
+    stat: INT
+    scale: 1.8
+    target: all_enemies
+    mp: 4
+    effects:
+    - status: stun
+      turns: 1
+      amount: 1
   venomous_hex:
     label: Venomous Hex
     kind: damage
@@ -597,70 +699,3 @@ abilities:
     - status: burn
       turns: 2
       amount: 1.0
-  void_lance:
-    label: Void Lance
-    kind: damage
-    type: void
-    stat: INT
-    scale: 1.2
-    target: one_enemy
-    mp: 12
-    effects: []
-  null_field:
-    label: Null Field
-    kind: damage
-    type: void
-    stat: INT
-    scale: 1.0
-    target: one_enemy
-    mp: 14
-    effects:
-    - status: weaken
-      turns: 2
-      amount: 0.25
-  void_chains:
-    label: Void Chains
-    kind: damage
-    type: void
-    stat: INT
-    scale: 1.2
-    target: one_enemy
-    mp: 16
-    effects:
-    - status: slow
-      turns: 2
-      amount: 0.3
-  spell_suppression:
-    label: Spell Suppression
-    kind: damage
-    type: arcane
-    stat: INT
-    scale: 1.3
-    target: one_enemy
-    mp: 18
-    effects:
-    - status: silence
-      turns: 2
-  black_hole:
-    label: Black Hole
-    kind: damage
-    type: void
-    stat: INT
-    scale: 2.0
-    target: one_enemy
-    mp: 24
-    effects:
-    - status: vulnerable
-      turns: 2
-      amount: 0.2
-  reality_fracture:
-    label: Reality Fracture
-    kind: damage
-    type: void
-    stat: INT
-    scale: 1.8
-    target: one_enemy
-    mp: 24
-    effects:
-    - status: stun
-      turns: 1
