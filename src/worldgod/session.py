@@ -5,13 +5,32 @@ land, who fell, how the population and stock moved, and what the people involved
 """
 from __future__ import annotations
 
+import time
+
 from .cycle import run_cycle
 from .content import build_world, load_content
 from .gear import KINDS, count
 from .model import Event
 from .scenarios import SCENARIOS
 
-_state: dict = {"world": None, "content": None, "scenario": None, "seed": None}
+_state: dict = {"world": None, "content": None, "scenario": None, "seed": None, "history": []}
+# What the page polls while a cycle runs: whether one is running, where it has got to, and a short log.
+_progress: dict = {"busy": False, "cycle": 0, "label": "", "fraction": 0.0, "log": []}
+
+# Events the player should see by default. Anything unknown is major, so nothing is hidden by mistake.
+MAJOR_KINDS = frozenset({
+    "battle", "crime", "death", "famine", "defection", "level", "class", "rank", "goddess", "population", "brood",
+    "raid", "echo", "turn", "dungeon", "expedition", "boss", "commission", "balance", "invariant",
+})
+MINOR_KINDS = frozenset({
+    "action", "skill", "failed", "monster", "wild", "guild", "recruit", "deliver", "collect", "trap",
+    "treasure", "encounter", "camp",
+})
+
+
+def category(kind: str) -> str:
+    """'minor' for routine events, 'major' for everything else."""
+    return "minor" if kind in MINOR_KINDS else "major"
 
 
 def current():
@@ -21,7 +40,7 @@ def current():
 def start(content_dir, seed: str, scenario: str):
     content = load_content(content_dir)
     world = build_world(content, seed)
-    _state.update(world=world, content=content, scenario=scenario, seed=seed)
+    _state.update(world=world, content=content, scenario=scenario, seed=seed, history=[])
     return world
 
 
@@ -87,25 +106,104 @@ def changes(world, before: dict) -> list[str]:
     return lines
 
 
-def advance(cycles: int) -> dict:
+def _event_rows(world, events: list[Event]) -> list[dict]:
+    return [
+        {"cycle": e.cycle, "kind": e.kind, "category": category(e.kind),
+         "text": e.text, "who": _label(world, e.actor) if e.actor else ""}
+        for e in events if e.kind != "invariant"
+    ]
+
+
+def overview(world) -> dict:
+    """The numbers the Overview shows: people, realm score, factions, goddesses, and the fallen."""
+    return {
+        "cycle": world.cycle,
+        "people": len(world.npcs),
+        "realm_score": round(world.pressure.score, 1),
+        "fallen": len(world.dead),
+        "factions": [{"id": f.id, "name": f.name, "power": round(world.faction_power(f.id), 1),
+                      "treasury": round(f.treasury, 1)} for f in world.factions.values()],
+        "goddesses": [{"id": g.id, "name": g.name, "power": round(g.power, 1)} for g in world.goddesses.values()],
+        "map": _map(world),
+    }
+
+
+def _map(world) -> str:
+    from .report import map_svg
+    return map_svg(world)
+
+
+def progress() -> dict:
+    return {**_progress, "log": list(_progress["log"])}
+
+
+def _log(line: str) -> None:
+    _progress["log"] = (_progress["log"] + [line])[-40:]
+
+
+def advance(cycles: int = 1) -> dict:
+    """Run cycles one at a time. Each cycle is recorded in the history with its changes, its events and how long
+    it took. The result describes the cycles just run; the page shows only the last one as the current cycle.
+    While it runs, progress() says which stage the cycle has reached."""
     world, content = current()
     if world is None:
         raise ValueError("start a session first")
     scripted = SCENARIOS[_state["scenario"]]()
-    before = snapshot(world)
     start_cycle = world.cycle
-    new_events: list[Event] = []
-    for _ in range(cycles):
-        new_events += run_cycle(world, content, scripted.get(world.cycle + 1, []))
-    interesting = [e for e in new_events if e.kind != "invariant"]
+    records: list[dict] = []
+    _progress.update(busy=True, label="", fraction=0.0, log=[])
+    try:
+        for step in range(cycles):
+            records.append(_run_one(world, content, scripted, step, cycles))
+    finally:
+        _progress.update(busy=False, label="Done", fraction=1.0)
+    last = records[-1]
     return {
         "from_cycle": start_cycle + 1,
         "to_cycle": world.cycle,
+        "cycles": records,
+        "changes": [line for r in records for line in r["changes"]],
+        "events": [e for r in records for e in r["events"]][-200:],
+        "invariants": sum(r["invariants"] for r in records),
+        "overview": overview(world),
+        "last_seconds": last["seconds"],
+    }
+
+
+def _run_one(world, content, scripted, step: int, cycles: int) -> dict:
+    """Play one cycle, record it in the history, and report its progress as it goes."""
+    def report(label: str, fraction: float) -> None:
+        if label != _progress["label"]:
+            _log(f"cycle {world.cycle + 1}: {label}")
+        _progress.update(cycle=world.cycle + 1, label=label, fraction=(step + fraction) / cycles)
+
+    _log(f"cycle {world.cycle + 1} started")
+    before = snapshot(world)
+    began = time.perf_counter()
+    new_events = run_cycle(world, content, scripted.get(world.cycle + 1, []), progress=report)
+    seconds = time.perf_counter() - began
+    _log(f"cycle {world.cycle} finished in {seconds:.2f} s")
+    record = {
+        "cycle": world.cycle,
+        "seconds": round(seconds, 3),
         "changes": changes(world, before),
-        "events": [
-            {"cycle": e.cycle, "kind": e.kind,
-             "text": e.text, "who": _label(world, e.actor) if e.actor else ""}
-            for e in interesting[-200:]
-        ],
+        "events": _event_rows(world, new_events),
         "invariants": sum(1 for e in new_events if e.kind == "invariant"),
+    }
+    _state["history"].append(record)
+    return record
+
+
+def state() -> dict:
+    """Everything the page needs to show after a reload: the current cycle, the overview and the history."""
+    world, _ = current()
+    if world is None:
+        return {"started": False, "history": []}
+    return {
+        "started": True,
+        "seed": _state["seed"],
+        "scenario": _state["scenario"],
+        "cycle": world.cycle,
+        "overview": overview(world),
+        "history": list(_state["history"]),
     }

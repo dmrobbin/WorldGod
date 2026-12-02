@@ -52,7 +52,31 @@ class Intent:
     source: str = "npc"             # "npc" | "player"
 
 
-def run_cycle(world: World, content, player_intents=()) -> list[Event]:
+STAGE_COUNT = 11  # how many progress.stage() calls one cycle makes, for the progress bar
+
+
+class _Progress:
+    """Reports how far a cycle has got. The callback gets a label and a fraction from 0 to 1. Does nothing without one."""
+
+    def __init__(self, callback):
+        self.callback = callback
+        self.index = -1
+
+    def stage(self, label: str) -> None:
+        self.index += 1
+        self._emit(label, self.index / STAGE_COUNT)
+
+    def within(self, label: str, done: int, total: int) -> None:
+        if total:
+            self._emit(f"{label} ({done} of {total})", (max(self.index, 0) + done / total) / STAGE_COUNT)
+
+    def _emit(self, label: str, fraction: float) -> None:
+        if self.callback is not None:
+            self.callback(label, min(1.0, fraction))
+
+
+def run_cycle(world: World, content, player_intents=(), progress=None) -> list[Event]:
+    prog = _Progress(progress)
     world.cycle += 1
     n = world.cycle
     start = len(world.events)
@@ -60,15 +84,18 @@ def run_cycle(world: World, content, player_intents=()) -> list[Event]:
     world.contested_this_cycle = set()
     world.drained_this_cycle = set()
     world.laid_low = set()
+    prog.stage("Deaths and succession")
     resolve_deaths(world, content, n)  # the fallen do not act this cycle
     from .succession import ensure_heirs
     ensure_heirs(world, content, n)     # a realm with a king or queen always has a prince or princess to take the throne
     regenerate(world, content)          # mana comes back; reserved mana does not
     from .combat import recover_wounds
     recover_wounds(world)               # hurt people recover a little each cycle
+    prog.stage("Skills and passives")
     for person, sid, on in update_passives(world, content, n):
         name = content.skills[sid]["label"]
         _event(world, n, "skill", f"{person.name} {'draws on' if on else 'lets go of'} {name}.", actor=person.id)
+    prog.stage("Population, raids and recruits")
     spawn_and_expire(world, content, n)  # bandit raids come and go
     grow_population(world, content, n)   # people are born where there is room
     regulate(world, content, n)          # adventurers enter the realm while it is short of its ratio
@@ -80,7 +107,9 @@ def run_cycle(world: World, content, player_intents=()) -> list[Event]:
         _event(world, n, "brood", f"{creature.name} crosses into {world.regions[creature.region].name}.",
                actor=creature.id)
     from .monsters import evolve_monsters
+    prog.stage("Brood and monsters")
     evolve_monsters(world, content, n)   # monsters evolve once their bio-mass and requirements are met
+    prog.stage("Payroll, food and taxes")
     payroll(world, content, n)           # employees are paid first; those unpaid refuse to work
     open_subsidies(world, content)       # realms set aside coin to help the specialists their people cannot pay
     produce_and_eat(world, content, n)   # land yields goods, and people buy and eat food
@@ -90,6 +119,7 @@ def run_cycle(world: World, content, player_intents=()) -> list[Event]:
     fund_guilds(world, content)          # the realm funds the adventurers' guilds, as a social service
 
     # Goddesses respond to the start-of-cycle realm, then leaders decide, then members act.
+    prog.stage("Gods and goddesses")
     for god in world.gods.values():  # gods gain their power each cycle; they do not act on people
         income(world, god.id, f"{god.name} gathers power")
     goddess_assess(world, content, n)
@@ -98,7 +128,8 @@ def run_cycle(world: World, content, player_intents=()) -> list[Event]:
     spread_rumours(world, content)       # word of open dungeons reaches the next regions
     god_acts(world, content, n)          # the dungeon god, on its schedule, makes a dungeon where it can be cleared
 
-    npc_intents = _npc_intents(world, content, rng)
+    prog.stage("Deciding what people do")
+    npc_intents = _npc_intents(world, content, rng, prog)
     # a faction that lays low this cycle generates less chaos and earns less coin
     world.laid_low = {
         world.person(i.actor_id).faction for i in npc_intents
@@ -111,6 +142,7 @@ def run_cycle(world: World, content, player_intents=()) -> list[Event]:
             _collect(intent, world, n)
 
     world_intents = [i for i in player_intents if i.kind != "collect"] + npc_intents
+    prog.stage("Applying actions")
     world_intents.sort(key=lambda i: (i.timestamp, i.actor_id))
     for intent in world_intents:
         if intent.kind == "action":
@@ -120,11 +152,13 @@ def run_cycle(world: World, content, player_intents=()) -> list[Event]:
         else:
             raise ValueError(f"unknown intent kind {intent.kind!r}")
 
+    prog.stage("Adventurers and wild creatures")
     adventure(world, content, n)         # guilds enlist, rest, send parties into dungeons, and buy their loot
     resolve_deaths(world, content, n)
     from .wild import resolve_wild, spawn_wild
     spawn_wild(world, content, n)        # wild creatures come and go outside the settlements
     resolve_wild(world, content, n)      # brood and guards hunt them: XP for the killer, meat for the brood
+    prog.stage("Experience and balance")
     _grant_xp(world, content, n)  # only people who survived the cycle earn their experience
     messages, balance_record = update_balance(world, content)
     world.balance_log.append(balance_record)
@@ -134,6 +168,7 @@ def run_cycle(world: World, content, player_intents=()) -> list[Event]:
     regenerate_dungeons(world, content, n)  # scratch: treasure regrows in dungeons nobody has entered
     expire_due(world, n)                 # dungeons that were never cleared collapse, returning their power
     _expire_echoes(world, n)
+    prog.stage("Checks")
     for problem in check_invariants(world):
         _event(world, n, "invariant", problem)
     realm = content.config["factions"]["roles"]["realm"]
@@ -164,7 +199,8 @@ def _grant_xp(world, content, n: int) -> None:
         known = set(getattr(person, "skills", []))
         for level in advance(person, content, world):
             who = "A hidden presence" if getattr(person, "hidden", False) else person.name
-            _event(world, n, "level", f"{who} reached level {level}.", actor=pid)
+            cls = person.cls.replace("_", " ")
+            _event(world, n, "level", f"{who} reached level {level} as a {cls}.", actor=pid)
         for sid in getattr(person, "skills", []):
             if sid not in known:
                 who = "A hidden presence" if getattr(person, "hidden", False) else person.name
@@ -177,7 +213,7 @@ def _event(world: World, n: int, kind: str, text: str,
     world.events.append(Event(cycle=n, kind=kind, text=text, actor=actor, action=action))
 
 
-def _npc_intents(world: World, content, rng) -> list[Intent]:
+def _npc_intents(world: World, content, rng, prog=None) -> list[Intent]:
     # Every faction's wage bill, worked out once. Nothing changes while NPCs choose, so one pass is enough.
     wages = content.config["economy"]["wages"]
     world.wage_bills = {f: 0.0 for f in world.factions}
@@ -190,16 +226,19 @@ def _npc_intents(world: World, content, rng) -> list[Intent]:
         world.region_npcs.setdefault(n.region, []).append(n)
     world.decision_memo = {}  # passive totals and worn gear, looked up once each for this phase
     try:
-        return _choose_all(world, content, rng)
+        return _choose_all(world, content, rng, prog)
     finally:
         world.wage_bills = None
         world.region_npcs = None
         world.decision_memo = None
 
 
-def _choose_all(world: World, content, rng) -> list[Intent]:
+def _choose_all(world: World, content, rng, prog=None) -> list[Intent]:
     intents = []
-    for npc in sorted(world.npcs.values(), key=lambda n: n.id):
+    people = sorted(world.npcs.values(), key=lambda n: n.id)
+    for i, npc in enumerate(people):
+        if prog is not None and i % 25 == 0:
+            prog.within("Deciding what people do", i, len(people))
         if npc.id in world.refusing:  # unpaid employees do not work this cycle
             continue
         chosen, candidates = choose_action(npc, world, content, rng)

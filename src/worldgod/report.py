@@ -597,10 +597,11 @@ TERRAIN_COLOR = {"plains": "#d9c77a", "forest": "#4f8a4b", "hills": "#a3a77a", "
                  "marsh": "#6e8f7a", "river": "#5b9bd5"}
 
 
-def _map_section(world: World, content) -> str:
-    """The land as a map: each zone coloured by terrain, its region's border, and each region's city."""
+def map_svg(world: World) -> str:
+    """The land as an SVG: each zone coloured by terrain, its region's border, each city, and the dungeons.
+    Empty if there is no map. The report and the live view both draw it."""
     if not world.zones:
-        return '<section id="map"><h2>Map</h2><p class="empty">No map yet.</p></section>'
+        return ""
     cell = 44
     width = max(z.x for z in world.zones.values()) + 1
     height = max(z.y for z in world.zones.values()) + 1
@@ -639,6 +640,15 @@ def _map_section(world: World, content) -> str:
         out.append(f'<text x="{pad + cx * cell + cell / 2}" y="{pad + cy * cell + cell + 14}" '
                    f'text-anchor="middle" class="maplabel">{e(region.name)}</text>')
     out.append("</svg>")
+    return "".join(out)
+
+
+def _map_section(world: World, content) -> str:
+    """The land as a map: each zone coloured by terrain, its region's border, and each region's city."""
+    if not world.zones:
+        return '<section id="map"><h2>Map</h2><p class="empty">No map yet.</p></section>'
+    colour = {f.id: PALETTE[i % len(PALETTE)] for i, f in enumerate(world.factions.values())}
+    svg = map_svg(world)
     legend = "".join(
         f'<span class="swatch" style="background:{c}"></span>{e(name)}' for name, c in TERRAIN_COLOR.items()
     )
@@ -650,7 +660,7 @@ def _map_section(world: World, content) -> str:
     return (f'<section id="map"><h2>The land</h2>'
             f'<p class="muted">Each square is a zone, coloured by its terrain. Its border shows who holds it, and '
             f'C marks each region\'s city. Hover a zone to see what it yields each cycle.</p>'
-            f'<div class="map-wrap">{"".join(out)}</div>'
+            f'<div class="map-wrap">{svg}</div>'
             f'<div class="legend">Terrain: {legend}</div><div class="legend">Held by: {owners}</div>'
             + (f'<div class="legend">{dungeon_key}</div>' if dungeon_key else '') + '</section>')
 

@@ -201,6 +201,9 @@ def battle(world, actor, region, rng) -> bool:
             if killer_id and killer_id in by_id:
                 _credit_kill(world, by_id[killer_id], victim)
             if rng.random() < death_chance(content, victim):
+                killer = by_id.get(killer_id) if killer_id else None
+                victim.cause_of_harm = (f"struck down by {killer.name} in the battle for {region.name}" if killer
+                                        else f"fell in the battle for {region.name}")
                 victim.power = 0.0  # it dies: the cycle's death step records it
                 world.events.append(Event(cycle=world.cycle, kind="battle",
                                           text=f"{victim.name} falls in the battle for {region.name} and dies.",

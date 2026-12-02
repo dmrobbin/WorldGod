@@ -246,6 +246,7 @@ def ability_hit(world, actor: NPC, target: NPC, ability_id: str) -> float:
     target.hp = 0.0
     rng = random.Random(f"{world.seed}:fall:{world.cycle}:{actor.id}:{target.id}")
     if rng.random() < death_chance(world.content, target):
+        target.cause_of_harm = f"struck down by {actor.name} in combat"
         target.power = 0.0  # the death step in the cycle records it
     return damage
 

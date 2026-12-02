@@ -212,6 +212,7 @@ def run(world, content, dungeon, party: Party, rng, cycle: int) -> dict:
     for key in list(downed):  # a downed fighter may not survive the trip out
         person = people[key]
         if rng.random() < death_chance(content, person):
+            person.cause_of_harm = f"from wounds taken in the {dungeon.theme.replace('_', ' ')} dungeon"
             person.power = 0.0
             record["died"].append(person.name)
             record["log"].append(f"{person.name} dies of their wounds.")

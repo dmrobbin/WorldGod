@@ -482,6 +482,8 @@ def apply_effects(action: dict, actor, target_id: str | None, world: World, rng)
         elif key == "target_power":
             world.drained_this_cycle.add(target.id)
             before = target.power
+            if value < 0:
+                target.cause_of_harm = f"from {label}, by {actor.name}"
             target.power = max(0.0, target.power + value)
             world.record("power", target.faction or "", f"{label} (against {target.name})", target.power - before)
         elif key.startswith("target_stock_"):

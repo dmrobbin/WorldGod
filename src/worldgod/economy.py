@@ -169,6 +169,7 @@ def _famine(world, content, n: int) -> None:
             continue
         for person in hungry:
             if not person.protected:  # the named are fed first, from the court's stores
+                person.cause_of_harm = f"starved in the famine in {region.name}"
                 person.power = max(0.0, person.power - cfg["famine_damage"])
         world.events.append(Event(cycle=n, kind="famine",
                                   text=f"Famine grips {region.name}: {len(hungry)} of {len(people)} people are starving."))

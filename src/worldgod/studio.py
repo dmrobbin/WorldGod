@@ -70,6 +70,15 @@ NAV_HTML = ("<nav class='nav'><a href='/'>Settings and runs</a>"
 
 TABLE_CSS = """
 .nav{display:flex;gap:8px;margin:4px 0 8px}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+dialog{width:min(980px,95vw);max-height:90vh;border:1px solid #ccc;border-radius:8px;padding:16px}
+.live-map{margin:8px 0 12px}
+.live-map .map{width:100%;height:auto;display:block}
+.maplabel{fill:#111;stroke:#fff;stroke-width:3;paint-order:stroke;font-size:12px;font-weight:700}
+.marknum{fill:#1d1d1a;font-size:11px;font-weight:700}
+.dungeon-mark{fill:#7c3aed;stroke:#fff;stroke-width:2}
+.dungeon-mark[data-status=collapsed]{fill:#9ca3af}
+dialog::backdrop{background:rgba(0,0,0,.35)}
 .nav a,.pill{display:inline-block;color:var(--accent);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:3px 12px;background:var(--card)}
 .nav a:hover,.pill:hover{border-color:var(--accent)}
 .nav a:focus-visible,.pill:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -84,35 +93,142 @@ td input[type=text]{max-width:260px}
 
 SESSION_JS = """
 const sStatus = document.getElementById('sStatus');
-const sOut = document.getElementById('sOut');
-function sSay(text, kind){ sStatus.textContent = text; sStatus.className = kind || ''; }
-function sList(items){ return items.length ? '<ul class="turns">' + items.map(i => '<li>' + i + '</li>').join('') + '</ul>' : '<p class="muted">Nothing changed.</p>'; }
+const sMinor = document.getElementById('sMinor');
+const sAuto = document.getElementById('sAuto');
+const sCadence = document.getElementById('sCadence');
+let busy = false, timer = null, history = [];
 function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]); }
+function say(text, kind){ sStatus.textContent = text; sStatus.className = kind || ''; }
+function minorOn(){ return sMinor.checked; }
+function eventRow(e){
+  return '<li class="ev ' + e.category + '"' + (e.category === 'minor' && !minorOn() ? ' hidden' : '') + '><span class="muted">' +
+    esc(e.kind) + '</span> ' + esc(e.text) + (e.who ? ' <span class="muted">[' + esc(e.who) + ']</span>' : '') + '</li>';
+}
+function eventList(events){ return events.length ? '<ul class="turns">' + events.map(eventRow).join('') + '</ul>' : '<p class="muted">Nothing happened.</p>'; }
+function changeList(items){ return items.length ? '<ul class="turns">' + items.map(i => '<li>' + esc(i) + '</li>').join('') + '</ul>' : '<p class="muted">Nothing changed.</p>'; }
+function overviewHtml(o){
+  if (!o) return '';
+  const map = o.map ? '<div class="live-map">' + o.map + '</div>' : '';
+  const factions = o.factions.map(f => '<tr><td>' + esc(f.name) + '</td><td>' + f.power + '</td><td>' + f.treasury + '</td></tr>').join('');
+  const gods = o.goddesses.map(g => esc(g.name) + ' ' + g.power).join(' &middot; ');
+  return map + '<h3>Overview</h3><p>Cycle ' + o.cycle + ' &middot; ' + o.people + ' people &middot; realm score ' + o.realm_score +
+    ' &middot; fallen ' + o.fallen + '</p><table><tr><th>Faction</th><th>Power</th><th>Treasury</th></tr>' + factions + '</table>' +
+    (gods ? '<p class="muted">Goddesses: ' + gods + '</p>' : '');
+}
+function showCurrent(rec, overview){
+  document.getElementById('sOverview').innerHTML = overviewHtml(overview);
+  document.getElementById('sCycleTitle').textContent = 'Cycle ' + rec.cycle + ' (took ' + rec.seconds.toFixed(2) + ' s)';
+  document.getElementById('sOut').innerHTML = '<h3>What changed</h3>' + changeList(rec.changes) +
+    '<h3>What happened</h3>' + eventList(rec.events);
+}
+function renderHistory(){
+  const box = document.getElementById('sHistory');
+  if (!history.length) { box.innerHTML = '<p class="muted">No cycles played yet. Earlier cycles appear here.</p>'; return; }
+  box.innerHTML = history.slice().reverse().map(rec => {
+    const major = rec.events.filter(e => e.category === 'major').length;
+    const minor = rec.events.length - major;
+    return '<details><summary>Cycle ' + rec.cycle + ' &middot; ' + rec.seconds.toFixed(2) + ' s &middot; ' + major + ' major, ' + minor + ' minor</summary>' +
+      '<h3>What changed</h3>' + changeList(rec.changes) + '<h3>What happened</h3>' + eventList(rec.events) + '</details>';
+  }).join('');
+}
+function applyMinor(){ document.querySelectorAll('.ev.minor').forEach(li => { li.hidden = !minorOn(); }); }
+sMinor.addEventListener('change', applyMinor);
+
+async function loadState(){
+  const r = await fetch('/api/session/state');
+  const j = await r.json();
+  if (!j.started) { say('Start a session to begin.'); return; }
+  history = j.history;
+  if (history.length) showCurrent(history[history.length - 1], j.overview);
+  else document.getElementById('sOverview').innerHTML = overviewHtml(j.overview);
+  renderHistory();
+}
+
+let pollTimer = null;
+async function pollProgress(){
+  try {
+    const r = await fetch('/api/session/progress');
+    const p = await r.json();
+    document.getElementById('sProgress').hidden = false;
+    document.getElementById('sBar').value = Math.round((p.fraction || 0) * 100);
+    document.getElementById('sBarText').textContent = p.busy ? (p.label || 'Starting...') : 'Finished.';
+    const log = document.getElementById('sRunLog');
+    const atEnd = log.scrollTop + log.clientHeight >= log.scrollHeight - 4;
+    log.textContent = p.log.join('\\n');
+    if (atEnd) log.scrollTop = log.scrollHeight;
+  } catch (e) { /* the next poll will try again */ }
+}
+function startPolling(){ stopPolling(); pollProgress(); pollTimer = setInterval(pollProgress, 250); }
+function stopPolling(){ if (pollTimer) clearInterval(pollTimer); pollTimer = null; pollProgress(); }
+
+async function advance(n){
+  if (busy) return false;
+  busy = true;
+  say('Playing ' + n + ' cycle' + (n > 1 ? 's' : '') + '...');
+  const began = performance.now();
+  startPolling();
+  try {
+    const r = await fetch('/api/session/advance', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({cycles: n})});
+    const j = await r.json();
+    if (!j.ok) { say(j.error, 'bad'); stopAuto(); return false; }
+    stopPolling();
+    const waited = ((performance.now() - began) / 1000).toFixed(2);
+    history = history.concat(j.cycles);
+    showCurrent(j.cycles[j.cycles.length - 1], j.overview);
+    applyMinor();
+    renderHistory();
+    say('Cycles ' + j.from_cycle + ' to ' + j.to_cycle + '. The last cycle took ' + j.last_seconds.toFixed(2) +
+        ' s on the server; this request took ' + waited + ' s.', 'good');
+    return true;
+  } finally { busy = false; stopPolling(); }
+}
+
+function stopAuto(){ if (timer) clearInterval(timer); timer = null; sAuto.checked = false; }
+function startAuto(){
+  const sec = Math.max(1, Number(sCadence.value) || 5);
+  stopAuto();
+  sAuto.checked = true;
+  timer = setInterval(() => { advance(1); }, sec * 1000);
+  say('Auto-advancing one cycle every ' + sec + ' s. A cycle that takes longer than that delays the next one.');
+}
+sAuto.addEventListener('change', () => { if (sAuto.checked) startAuto(); else stopAuto(); });
+
 document.getElementById('sStart').addEventListener('click', async () => {
+  stopAuto();
   const seed = document.getElementById('sSeed').value || 'demo';
   const scenario = document.getElementById('sScenario').value;
   const r = await fetch('/api/session/start', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({seed, scenario})});
   const j = await r.json();
-  sSay(j.ok ? 'Session started at cycle 0. Advance it to see what happens.' : j.error, j.ok ? 'good' : 'bad');
-  sOut.innerHTML = '';
+  if (!j.ok) { say(j.error, 'bad'); return; }
+  history = [];
+  document.getElementById('sOut').innerHTML = '';
+  document.getElementById('sCycleTitle').textContent = '';
+  await loadState();
+  say('Session started at cycle 0. Press Next cycle to play the first one.', 'good');
 });
-document.getElementById('sAdvance').addEventListener('click', async () => {
-  const cycles = Number(document.getElementById('sCycles').value) || 10;
-  sSay('Advancing ' + cycles + ' cycles...', '');
-  const r = await fetch('/api/session/advance', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({cycles})});
-  const j = await r.json();
-  if (!j.ok) { sSay(j.error, 'bad'); return; }
-  sSay('Cycles ' + j.from_cycle + ' to ' + j.to_cycle + '.', 'good');
-  const events = j.events.map(e => '<li><span class="muted">cycle ' + e.cycle + ' · ' + esc(e.kind) + '</span> ' + esc(e.text) + (e.who ? ' <span class="muted">[' + esc(e.who) + ']</span>' : '') + '</li>').join('');
-  sOut.innerHTML = '<h3>What changed</h3>' + sList(j.changes.map(esc)) +
-    '<h3>What happened</h3>' + (events ? '<ul class="turns">' + events + '</ul>' : '<p class="muted">Nothing happened.</p>');
+document.getElementById('sNext').addEventListener('click', () => { advance(1); });
+document.getElementById('sAdvance').addEventListener('click', () => {
+  advance(Math.min(Math.max(Number(document.getElementById('sCycles').value) || 1, 1), 500));
 });
 document.getElementById('sReport').addEventListener('click', async () => {
   const r = await fetch('/api/session/report', {method: 'POST', headers: {'content-type': 'application/json'}, body: '{}'});
   const j = await r.json();
-  if (j.ok) window.open(j.url, '_blank'); else sSay(j.error, 'bad');
+  if (j.ok) window.open(j.url, '_blank'); else say(j.error, 'bad');
 });
+function showPane(name){
+  const current = name === 'current';
+  document.getElementById('paneCurrent').hidden = !current;
+  document.getElementById('paneHistory').hidden = current;
+  document.getElementById('tabCurrent').setAttribute('aria-pressed', String(current));
+  document.getElementById('tabHistory').setAttribute('aria-pressed', String(!current));
+}
+document.getElementById('tabCurrent').addEventListener('click', () => showPane('current'));
+document.getElementById('tabHistory').addEventListener('click', () => showPane('history'));
+loadState();
+document.getElementById('openSettings').addEventListener('click', () => document.getElementById('settings').showModal());
+document.getElementById('closeSettings').addEventListener('click', () => document.getElementById('settings').close());
 """
+
 
 JS = """
 const status = document.getElementById('status');
@@ -424,11 +540,47 @@ def render_page(texts: dict[str, str], recent: list[Path]) -> str:
         "<!doctype html><html lang='en'><head><meta charset='utf-8'>"
         "<meta name='viewport' content='width=device-width,initial-scale=1'>"
         f"<title>WorldGod studio</title><style>{CSS}{TABLE_CSS}</style></head><body>"
-        f"<header>{NAV_HTML}<h1>WorldGod studio</h1>"
-        "<p class='muted'>Run a simulation, then change values and run again. Changed values are highlighted. "
-        "Saves are checked before anything is written.</p></header>"
+        "<header class='top'><h1>WorldGod</h1>"
+        "<div class='row'>"
+        "<button id='openSettings' type='button' class='secondary'>Settings</button>"
+        "<a href='/factions'>Starting resources</a></div></header>"
         "<main>"
-        "<section><h2>Run</h2><div class='row'>"
+        "<section id='live'>"
+        "<div class='row'>"
+        "<label>Seed<input id='sSeed' type='text' value='demo'></label>"
+        f"<label>Scenario<select id='sScenario'>{options}</select></label>"
+        "<button id='sStart' type='button' class='secondary'>Start session</button>"
+        "</div>"
+        "<div class='row'>"
+        "<button id='sNext' type='button'>Next cycle</button>"
+        "<label>Or advance<input id='sCycles' type='number' min='1' max='500' value='1'></label>"
+        "<button id='sAdvance' type='button' class='secondary'>Advance</button>"
+        "<label class='check'><input id='sAuto' type='checkbox'> Auto-advance every</label>"
+        "<label>seconds<input id='sCadence' type='number' min='1' max='600' value='5'></label>"
+        "<button id='sReport' type='button' class='secondary'>Open full report</button>"
+        "</div><div id='sStatus' role='status' aria-live='polite'></div>"
+        "<div id='sProgress' hidden>"
+        "<progress id='sBar' max='100' value='0' style='width:100%'></progress>"
+        "<div id='sBarText' class='muted'></div>"
+        "<pre id='sRunLog' role='log' aria-live='off' style='max-height:9em;overflow:auto;font:12px ui-monospace,monospace;"
+        "white-space:pre-wrap;border:1px solid #ccc;padding:6px;margin:6px 0'></pre></div>"
+        "<div class='row'>"
+        "<button id='tabCurrent' type='button' aria-pressed='true'>Current</button>"
+        "<button id='tabHistory' type='button' aria-pressed='false'>History</button>"
+        "</div>"
+        "<div id='paneCurrent'>"
+        "<div id='sOverview'></div>"
+        "<label class='check'><input id='sMinor' type='checkbox'> Show minor events</label>"
+        "<h3 id='sCycleTitle'></h3><div id='sOut'></div></div>"
+        "<div id='paneHistory' hidden><div id='sHistory'></div></div>"
+        "</section>"
+        "</main>"
+        "<dialog id='settings' aria-labelledby='settingsTitle'>"
+        "<div class='row'><h2 id='settingsTitle'>Settings</h2>"
+        "<button id='closeSettings' type='button' class='secondary'>Close</button></div>"
+        "<section><h3>Batch run</h3><p class='muted'>Run a whole age in one go, or change values and run again. "
+        "Changed values are highlighted. Saves are checked before anything is written.</p>"
+        "<div class='row'>"
         "<label>Seed<input id='seed' type='text' value='demo'></label>"
         "<label>Cycles<input id='cycles' type='number' min='1' max='500' value='100'></label>"
         f"<label>Scenario<select id='scenario'>{options}</select></label>"
@@ -437,19 +589,8 @@ def render_page(texts: dict[str, str], recent: list[Path]) -> str:
         "<button id='save' type='button' class='secondary'>Save settings</button>"
         "</div><div id='status' role='status' aria-live='polite'></div>"
         f"<h3>Recent runs</h3><ul class='runs'>{runs}</ul></section>"
-        "<section><h2>Live session</h2>"
-        "<p class='muted'>Start a world, then advance it a few cycles at a time. Each advance shows what changed.</p>"
-        "<div class='row'>"
-        "<label>Seed<input id='sSeed' type='text' value='demo'></label>"
-        f"<label>Scenario<select id='sScenario'>{options}</select></label>"
-        "<button id='sStart' type='button' class='secondary'>Start session</button>"
-        "<label>Cycles<input id='sCycles' type='number' min='1' max='500' value='10'></label>"
-        "<button id='sAdvance' type='button'>Advance</button>"
-        "<button id='sReport' type='button' class='secondary'>Open full report</button>"
-        "</div><div id='sStatus' role='status' aria-live='polite'></div>"
-        "<div id='sOut'></div></section>"
         f"{settings_html}"
-        "</main>"
+        "</dialog>"
         f"<script>{JS}{SESSION_JS}</script></body></html>"
     )
 
@@ -474,6 +615,12 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/":
             page = render_page(read_texts(), recent_reports())
             self._send(200, page.encode("utf-8"), "text/html; charset=utf-8")
+        elif path == "/api/session/state":
+            from . import session
+            self._json(200, session.state())
+        elif path == "/api/session/progress":
+            from . import session
+            self._json(200, session.progress())
         elif path == "/factions":
             page = render_factions_page(read_texts())
             self._send(200, page.encode("utf-8"), "text/html; charset=utf-8")
@@ -520,7 +667,7 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/session/advance":
             from . import session
             try:
-                result = session.advance(min(max(int(body.get("cycles", 10)), 1), 500))
+                result = session.advance(min(max(int(body.get("cycles", 1)), 1), 500))
             except ValueError as error:
                 return self._json(400, {"ok": False, "error": str(error)})
             return self._json(200, {"ok": True, **result})

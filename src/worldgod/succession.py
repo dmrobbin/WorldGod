@@ -45,7 +45,9 @@ def _die(world, content, npc, n: int) -> None:
         if grade:
             region.stock[f"brood_essence_{grade}"] = region.stock.get(f"brood_essence_{grade}", 0.0) + 1.0
     who = "A hidden presence" if npc.hidden else npc.name
-    _say(world, n, "death", f"{who} has fallen.", actor=npc.id)
+    place = f" in {region.name}" if region is not None else ""
+    cause = f", {npc.cause_of_harm}" if npc.cause_of_harm else ""
+    _say(world, n, "death", f"{who} has fallen{place}{cause}.", actor=npc.id)
 
     refund = content.config["goddesses"]["death_refund"]
     for champ in [c for c in world.champions if c.npc_id == npc.id]:

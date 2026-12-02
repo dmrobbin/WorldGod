@@ -449,6 +449,7 @@ def _run_trials(world, content, goddess, n: int) -> None:
             _say(world, n, f"{public_name(npc)} survives the trial of {goddess.name} and swears to her cause anew.",
                  actor=npc.id)
         elif champ.ordeal_end != -1:
+            npc.cause_of_harm = f"from a trial set by {goddess.name}"
             npc.power = max(0.0, npc.power - cfg["ordeal_damage"])
             _say(world, n, f"{public_name(npc)} endures a trial set by {goddess.name}.", actor=npc.id)
         elif cooperation(world, npc, champ.side) <= cfg["ordeal_threshold"] and goddess.power >= cfg["ordeal_cost"]:
