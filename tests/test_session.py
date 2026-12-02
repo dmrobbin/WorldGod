@@ -74,3 +74,36 @@ def test_the_session_keeps_a_progress_log_and_finishes_it():
     assert progress["fraction"] == 1.0
     assert progress["log"][0] == "cycle 1 started"
     assert any("finished" in line for line in progress["log"])
+
+
+def test_pausing_is_reported_and_undone():
+    session.set_paused(True)
+    assert session.progress()["paused"] is True
+    session.set_paused(False)
+    assert session.progress()["paused"] is False
+
+
+def test_players_are_registered_by_id():
+    player = session.add_player("p2", "Second")
+    assert session._state["players"]["p2"] == player
+    session._state["players"].pop("p2")
+
+
+def test_a_cycle_waits_until_the_prompt_is_answered():
+    session.start(CONTENT_DIR, "prompt-test", "none")
+    session.ask("p1", "train", "Train as a smith?", ["yes", "no"])
+    with pytest.raises(session.WaitingForPlayer) as waiting:
+        session.advance(1)
+    assert waiting.value.prompts[0]["id"] == "train"
+    assert session.progress()["state"] == "waiting"
+    record = session.answer("p1", "train", "yes")
+    assert record["option"] == "yes"
+    assert session.advance(1)["to_cycle"] == session.state()["cycle"]
+
+
+def test_an_answer_must_be_one_of_the_options():
+    session.start(CONTENT_DIR, "prompt-options", "none")
+    session.ask("p1", "pick", "Pick one", ["a", "b"])
+    with pytest.raises(ValueError):
+        session.answer("p1", "pick", "c")
+    session.answer("p1", "pick", "a")

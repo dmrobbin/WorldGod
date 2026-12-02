@@ -14,7 +14,7 @@ import webbrowser
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 
 import yaml
 
@@ -170,6 +170,7 @@ async function advance(n){
   try {
     const r = await fetch('/api/session/advance', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({cycles: n})});
     const j = await r.json();
+    if (j.waiting) { stopPolling(); showPrompts(j.waiting); stopAuto(); say('A choice is needed before the next cycle.', 'bad'); return false; }
     if (!j.ok) { say(j.error, 'bad'); stopAuto(); return false; }
     stopPolling();
     const waited = ((performance.now() - began) / 1000).toFixed(2);
@@ -183,6 +184,21 @@ async function advance(n){
   } finally { busy = false; stopPolling(); }
 }
 
+function showPrompts(prompts){
+  const box = document.getElementById('sPrompts');
+  box.innerHTML = prompts.map(p => '<div class="prompt"><p><strong>' + esc(p.label) + '</strong></p>' +
+    p.options.map(o => '<button type="button" data-player="' + esc(p.player) + '" data-prompt="' + esc(p.id) +
+      '" data-option="' + esc(o) + '">' + esc(o) + '</button>').join(' ') + '</div>').join('');
+  box.hidden = false;
+  box.querySelectorAll('button').forEach(b => b.addEventListener('click', async () => {
+    const r = await fetch('/api/session/answer', {method: 'POST', headers: {'content-type': 'application/json'},
+      body: JSON.stringify({player: b.dataset.player, prompt: b.dataset.prompt, option: b.dataset.option})});
+    const j = await r.json();
+    if (!j.ok) { say(j.error, 'bad'); return; }
+    box.hidden = true;
+    say('Answer kept. Press Next cycle to continue.', 'good');
+  }));
+}
 function stopAuto(){ if (timer) clearInterval(timer); timer = null; sAuto.checked = false; }
 function startAuto(){
   const sec = Math.max(1, Number(sCadence.value) || 5);
@@ -559,6 +575,7 @@ def render_page(texts: dict[str, str], recent: list[Path]) -> str:
         "<label>seconds<input id='sCadence' type='number' min='1' max='600' value='5'></label>"
         "<button id='sReport' type='button' class='secondary'>Open full report</button>"
         "</div><div id='sStatus' role='status' aria-live='polite'></div>"
+        "<div id='sPrompts' hidden></div>"
         "<div id='sProgress' hidden>"
         "<progress id='sBar' max='100' value='0' style='width:100%'></progress>"
         "<div id='sBarText' class='muted'></div>"
@@ -595,6 +612,9 @@ def render_page(texts: dict[str, str], recent: list[Path]) -> str:
     )
 
 
+PLAYER_PAGE = Path(__file__).with_name("player_page.html")
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, format, *args):  # keep the console quiet
         pass
@@ -618,6 +638,16 @@ class Handler(BaseHTTPRequestHandler):
         elif path == "/api/session/state":
             from . import session
             self._json(200, session.state())
+        elif path == "/play":
+            self._send(200, PLAYER_PAGE.read_bytes(), "text/html; charset=utf-8")
+        elif path == "/api/player/state":
+            from . import session
+            query = parse_qs(urlparse(self.path).query)
+            self._json(200, session.player_view((query.get("player") or ["p1"])[0]))
+        elif path == "/api/player/options":
+            from . import creation
+            from .content import load_content
+            self._json(200, {"classes": creation.options(load_content(CONTENT_DIR))["classes"]})
         elif path == "/api/session/progress":
             from . import session
             self._json(200, session.progress())
@@ -668,9 +698,42 @@ class Handler(BaseHTTPRequestHandler):
             from . import session
             try:
                 result = session.advance(min(max(int(body.get("cycles", 1)), 1), 500))
+            except session.WaitingForPlayer as waiting:
+                return self._json(409, {"ok": False, "waiting": waiting.prompts,
+                                        "error": "a choice is needed before the next cycle"})
             except ValueError as error:
                 return self._json(400, {"ok": False, "error": str(error)})
             return self._json(200, {"ok": True, **result})
+
+        if path == "/api/player/create":
+            from . import session
+            try:
+                made = session.create_character(str(body.get("player", "p1")), body.get("spec") or {})
+            except ValueError as error:
+                return self._json(400, {"ok": False, "error": str(error)})
+            return self._json(200, {"ok": True, "character": made})
+
+        if path == "/api/player/action":
+            from . import session
+            try:
+                done = session.queue_action(str(body.get("player", "p1")), str(body.get("action", "")),
+                                            body.get("target"))
+            except ValueError as error:
+                return self._json(400, {"ok": False, "error": str(error)})
+            return self._json(200, {"ok": True, **done})
+
+        if path == "/api/session/answer":
+            from . import session
+            try:
+                record = session.answer(str(body.get("player", "")), str(body.get("prompt", "")), str(body.get("option", "")))
+            except ValueError as error:
+                return self._json(400, {"ok": False, "error": str(error)})
+            return self._json(200, {"ok": True, "answer": record})
+
+        if path == "/api/session/pause":
+            from . import session
+            session.set_paused(bool(body.get("paused", True)))
+            return self._json(200, {"ok": True, "paused": session.progress()["paused"]})
 
         if path == "/api/session/report":
             from . import session

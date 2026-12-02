@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WorldGod player</title>
+<style>
+  body { font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; padding: 12px; background: #f5f4ef; color: #1d1d1a; }
+  main { max-width: 720px; margin: 0 auto; }
+  section { background: #fff; border: 1px solid #d6d3c7; border-radius: 10px; padding: 12px; margin-bottom: 12px; }
+  h1 { font-size: 1.2rem; margin: 4px 0 10px; }
+  h2 { font-size: 1rem; margin: 0 0 8px; }
+  button { min-height: 40px; padding: 6px 12px; border: 1px solid #d6d3c7; border-radius: 8px; background: #fff; cursor: pointer; margin: 3px; font: inherit; }
+  button:hover:not(:disabled) { border-color: #2b6f5e; }
+  button.primary { background: #2b6f5e; color: #fff; border-color: #2b6f5e; }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #1a4fb8; outline-offset: 2px; }
+  input, select { min-height: 36px; padding: 4px 8px; border: 1px solid #d6d3c7; border-radius: 8px; font: inherit; }
+  .muted { color: #6b6a62; }
+  .bad { color: #a02f20; }
+  .good { color: #2b6f5e; }
+  .menu { padding: 0; margin: 0; }
+  .menu li { list-style: none; margin: 4px 0; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>WorldGod</h1>
+  <p class="muted">Choose an action for your character, then advance the world one cycle. <a href="/">Studio</a></p>
+
+  <section id="startBox">
+    <h2>Session</h2>
+    <p id="sessionMsg" class="muted">Loading...</p>
+  </section>
+
+  <section id="createBox" hidden>
+    <h2>Create your character</h2>
+    <div class="row">
+      <label>Name <input id="cName" type="text" value="Adventurer"></label>
+      <label>Class <select id="cClass"></select></label>
+      <button id="cMake" type="button" class="primary">Create character</button>
+    </div>
+    <p id="createMsg" class="muted"></p>
+  </section>
+
+  <section id="sheetBox" hidden>
+    <h2>Your character</h2>
+    <div id="sheet"></div>
+  </section>
+
+  <section id="menuBox" hidden>
+    <h2>Actions</h2>
+    <p class="muted">Choose one action. It happens in the next cycle. Greyed-out actions say why they can't be taken.</p>
+    <ul id="menu" class="menu"></ul>
+    <p id="queued" class="muted"></p>
+  </section>
+
+  <section id="cycleBox" hidden>
+    <h2>The world</h2>
+    <button id="next" type="button" class="primary">Next cycle</button>
+    <p id="cycleMsg" class="muted" role="status" aria-live="polite"></p>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]);
+const PLAYER = 'p1';
+let state = null;
+
+async function loadState() {
+  const r = await fetch('/api/player/state?player=' + PLAYER);
+  state = await r.json();
+  if (!state.started) { $('sessionMsg').textContent = 'No session yet. Start one in the studio first.'; return; }
+  $('sessionMsg').textContent = 'Cycle ' + state.cycle + '.';
+  $('cycleBox').hidden = false;
+  if (!state.character) {
+    $('createBox').hidden = false; $('sheetBox').hidden = true; $('menuBox').hidden = true;
+    $('createMsg').textContent = state.fallen ? 'Your character has fallen. Create another to continue.' : '';
+    if (!$('cClass').options.length) await loadClasses();
+    return;
+  }
+  $('createBox').hidden = true; $('sheetBox').hidden = false; $('menuBox').hidden = false;
+  const c = state.character;
+  $('sheet').innerHTML = '<p><strong>' + esc(c.name) + '</strong>, ' + esc(c.cls) + ', level ' + c.level +
+    ' in ' + esc(c.region) + '. Power ' + c.power + ', coin ' + c.wealth + '.</p>';
+  renderMenu(state.menu);
+  $('queued').textContent = state.queued
+    ? 'Chosen for the next cycle: ' + state.queued.action + (state.queued.target ? ' (' + state.queued.target + ')' : '') + '.'
+    : 'Nothing chosen yet. The character will rest.';
+}
+
+function renderMenu(entries) {
+  $('menu').innerHTML = entries.length ? entries.map(e =>
+    '<li><button type="button" data-action="' + esc(e.action) + '" data-target="' + esc(e.target == null ? '' : e.target) + '"' +
+    (e.eligible ? '' : ' disabled') + '>' + esc(e.label) + (e.target ? ' · ' + esc(e.target) : '') + '</button>' +
+    (e.eligible ? '' : ' <span class="muted">' + esc(e.reason || 'not now') + '</span>') + '</li>').join('')
+    : '<li class="muted">Nothing is open to you here right now.</li>';
+  $('menu').querySelectorAll('button[data-action]').forEach(b => b.addEventListener('click', async () => {
+    const target = b.dataset.target === '' ? null : b.dataset.target;
+    const r = await fetch('/api/player/action', {method: 'POST', headers: {'content-type': 'application/json'},
+      body: JSON.stringify({player: PLAYER, action: b.dataset.action, target: target})});
+    const j = await r.json();
+    if (!j.ok) { $('queued').textContent = j.error; $('queued').className = 'bad'; return; }
+    $('queued').className = 'good';
+    await loadState();
+  }));
+}
+
+async function loadClasses() {
+  const r = await fetch('/api/player/options');
+  const j = await r.json();
+  $('cClass').innerHTML = j.classes.map(c => '<option value="' + esc(c.id) + '">' + esc(c.label || c.id) + '</option>').join('');
+}
+
+$('cMake').addEventListener('click', async () => {
+  const r = await fetch('/api/player/create', {method: 'POST', headers: {'content-type': 'application/json'},
+    body: JSON.stringify({player: PLAYER, spec: {name: $('cName').value || 'Adventurer', classes: [$('cClass').value]}})});
+  const j = await r.json();
+  $('createMsg').textContent = j.ok ? 'Created. Choose an action.' : j.error;
+  $('createMsg').className = j.ok ? 'good' : 'bad';
+  if (j.ok) await loadState();
+});
+
+$('next').addEventListener('click', async () => {
+  $('next').disabled = true;
+  const r = await fetch('/api/session/advance', {method: 'POST', headers: {'content-type': 'application/json'}, body: '{"cycles":1}'});
+  const j = await r.json();
+  $('next').disabled = false;
+  if (!j.ok) { $('cycleMsg').textContent = j.error; $('cycleMsg').className = 'bad'; return; }
+  $('cycleMsg').textContent = 'Cycle ' + j.to_cycle + ' played in ' + j.last_seconds.toFixed(2) + ' s.';
+  $('cycleMsg').className = 'good';
+  await loadState();
+});
+
+loadState();
+</script>
+</body>
+</html>

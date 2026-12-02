@@ -23,6 +23,7 @@ from pathlib import Path
 
 from .content import load_content
 from .combat import fight
+from .seat import Seat
 from .interpreter import require_pypy
 from . import tester
 
@@ -45,8 +46,7 @@ class Session:
         self.lock = threading.Lock()
         self.match = None
         self.live = {"log": [], "round": 0}
-        self.actions: queue.Queue = queue.Queue()
-        self.waiting_for: str | None = None
+        self.seat = Seat()  # where the player's turn waits for a choice (shared with the player page)
         self.result = None
         self.thread = None
         self.seed = 0
@@ -62,11 +62,13 @@ class Session:
         self.match = match
         self.live = {"log": [], "round": 0, "pace": CPU_PACE}
         self.result = None
-        self.waiting_for = None
-        while not self.actions.empty():
-            self.actions.get_nowait()
+        self.seat.clear()
         self.thread = threading.Thread(target=self._run, daemon=True)
         self.thread.start()
+
+    @property
+    def waiting_for(self) -> str | None:
+        return self.seat.waiting_for
 
     def _run(self) -> None:
         match = self.match
@@ -75,7 +77,6 @@ class Session:
         controllers = {p.id: self._seat for p in match.party}  # every party member is routed here; the seat decides
         rng = random.Random(f"{match.seed}:fight")
         self.result = fight(self.content, rng, party, foes, can_flee=False, controllers=controllers, live=self.live)
-        self.waiting_for = None
 
     def _seat(self, actor, allies, enemies):
         """Called on any party member's turn. The player's seat is whoever holds it. If the player has fallen, the seat
@@ -85,7 +86,7 @@ class Session:
             match.your_key = actor.key
         if actor.key != match.your_key:
             return None
-        return self._player(actor, allies, enemies)
+        return self.seat.choose(actor, self.match.combatants, enemies)
 
     def rerun(self) -> None:
         """Another fight with the same party: fresh hit points and mana, the same seat, a new run of the dice."""
@@ -96,26 +97,12 @@ class Session:
             match.combatants[person.id] = tester.combatant_of_person_fresh(match, person)
         self.live = {"log": [], "round": 0, "pace": CPU_PACE}
         self.result = None
-        self.waiting_for = None
-        while not self.actions.empty():
-            self.actions.get_nowait()
+        self.seat.clear()
         self.thread = threading.Thread(target=self._run, daemon=True)
         self.thread.start()
 
-    def _player(self, actor, allies, enemies):
-        """Called by the fight on the player's turn. Waits for the page's action, then turns it into the fight's form."""
-        self.waiting_for = actor.key
-        raw = self.actions.get()
-        self.waiting_for = None
-        combat = self.match.combatants
-        if raw.get("kind") == "ability":
-            return ("ability", raw.get("ability"), combat.get(raw.get("target"), actor))
-        if raw.get("kind") == "blow":
-            return ("blow", combat.get(raw.get("target"), next(iter(enemies))))
-        return (raw.get("kind", "brace"),)
-
     def act(self, action: dict) -> None:
-        self.actions.put(action)
+        self.seat.act(action)
 
     def snapshot(self) -> dict:
         match = self.match
