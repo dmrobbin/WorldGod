@@ -113,6 +113,7 @@ class NPC:
     base_wealth: float = 0.0  # wealth drifts back toward this, so coin has to be spent or it fades
     knowledge: float = 0.0
     tags: list[str] = field(default_factory=list)
+    controlled_by: str = ""  # the player id who controls this person; empty means the CPU decides for them
     inventory: dict[str, float] = field(default_factory=dict)
     mp: float = 0.0                                          # current mana
     skills: list[str] = field(default_factory=list)          # skills learned
@@ -459,6 +460,7 @@ class World:
     pressure: Pressure = field(default_factory=Pressure)
     events: list[Event] = field(default_factory=list)
     decisions: list[Decision] = field(default_factory=list)
+    input_log: dict = field(default_factory=dict)  # cycle -> player id -> the player intents that went into that cycle
     snapshots: list[Snapshot] = field(default_factory=list)
     balance_log: list[BalanceRecord] = field(default_factory=list)
     relations: dict[str, float] = field(default_factory=dict)  # keyed "a|b", -100..100

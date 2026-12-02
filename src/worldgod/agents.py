@@ -79,6 +79,33 @@ def blessing_changed(candidates: list[Candidate], chosen: Candidate | None) -> b
     return (without.action_id, without.target_id) != (chosen.action_id, chosen.target_id)
 
 
+def available_actions(npc, world: World, content) -> list[str]:
+    """The actions this person could take at all, before requirements and targets: their archetype's, their faction's,
+    their blessing's and their skills'. The CPU scores this list, and a player's town menu lists the same one."""
+    arch = content.archetypes[npc.archetype]
+    faction = world.factions.get(npc.faction) if npc.faction else None
+    available = list(arch["actions"]) + (list(faction.actions) if faction else [])
+    if faction and world.cycle < faction.dormant_cycles:  # a dormant faction holds its own actions back for now
+        available = [a for a in available if a not in faction.actions]
+    available += [a for a in champion_actions(world, npc) if a not in available]
+    from .skills import skill_actions
+    available += [a for a in skill_actions(npc, content, world) if a not in available]
+    return available
+
+
+def player_menu(world: World, content, person) -> list[dict]:
+    """Every action a controlled person could take, with each target: the same candidates the CPU scores, but
+    unscored. Each entry says whether it can be taken now and, if not, why. Sorted so the eligible ones come first."""
+    entries = []
+    for action_id in available_actions(person, world, content):
+        action = content.actions[action_id]
+        for target_id in _candidate_targets(action, person, world):
+            reason = requirements_met(action, person, world, target_id)
+            entries.append({"action": action_id, "label": action.get("label", action_id), "target": target_id,
+                            "eligible": reason is None, "reason": reason or ""})
+    return sorted(entries, key=lambda e: (not e["eligible"], e["label"], str(e["target"])))
+
+
 def choose_action(npc, world: World, content, rng) -> tuple[Candidate | None, list[Candidate]]:
     """Score every option this NPC could take.
 
@@ -93,13 +120,7 @@ def choose_action(npc, world: World, content, rng) -> tuple[Candidate | None, li
     secondary_tags = set(faction.order_secondary) if faction else set()
     blessed_tags = champion_tags(world, npc.id)
     candidates: list[Candidate] = []
-    available = list(arch["actions"]) + (list(faction.actions) if faction else [])
-    if faction and world.cycle < faction.dormant_cycles:  # a dormant faction holds its own actions back for now
-        available = [a for a in available if a not in faction.actions]
-    available += [a for a in champion_actions(world, npc) if a not in available]
-    from .skills import skill_actions
-    available += [a for a in skill_actions(npc, content, world) if a not in available]
-    for action_id in available:
+    for action_id in available_actions(npc, world, content):
         action = content.actions[action_id]
         tags = set(action.get("tags", []))
         bonus = content.config["factions"]["directive_bonus"]

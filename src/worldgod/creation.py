@@ -190,8 +190,19 @@ def _climb(world, content, person, level: int) -> None:
 
 
 def build(content, spec: dict, seed: str = "creation"):
-    """Make the character the spec describes. Returns (world, person, report). Raises ValueError on a bad spec."""
+    """Make the character the spec describes in a new world. Returns (world, person, report). Raises ValueError on a
+    bad spec."""
     from .content import build_world
+    world = build_world(content, seed)
+    person, report = make_into(world, content, spec, person_id="you", region="capital")
+    return world, person, report
+
+
+def make_into(world, content, spec: dict, person_id: str, region: str, faction: str = "crown",
+              player_id: str = ""):
+    """Add the character the spec describes to a world that already exists, in a region, under a person id. A player's
+    character carries their player_id and is controlled by them (NPC.controlled_by). Returns (person, report). Raises
+    ValueError on a bad spec, a taken id or an unknown region."""
     classes = list(spec.get("classes") or [])
     if not classes or any(c not in content.classes for c in classes):
         raise ValueError("the class sequence must name real classes")
@@ -200,11 +211,13 @@ def build(content, spec: dict, seed: str = "creation"):
     level = int(spec.get("level", LEVEL_RANGE[0]))
     if not LEVEL_RANGE[0] <= level <= LEVEL_RANGE[1]:
         raise ValueError(f"level must be between {LEVEL_RANGE[0]} and {LEVEL_RANGE[1]}")
-    world = build_world(content, seed)
-    region = "capital"
+    if person_id in world.npcs:
+        raise ValueError(f"{person_id} is already in the world")
+    if region not in world.regions:
+        raise ValueError(f"there is no region called {region}")
     name = str(spec.get("name") or "Adventurer")[:40]
-    person = NPC(id="you", name=name, faction="crown", region=region, archetype=content.classes[classes[0]].get(
-        "archetype", "guard"), protected=False, cls=classes[0])
+    person = NPC(id=person_id, name=name, faction=faction, region=region, archetype=content.classes[classes[0]].get(
+        "archetype", "guard"), protected=False, cls=classes[0], controlled_by=player_id)
     world.npcs[person.id] = person
     initialise(person, content.classes[classes[0]], world, content, level)
     report = []
@@ -223,7 +236,7 @@ def build(content, spec: dict, seed: str = "creation"):
     learn(world, person, content)
     _equip(world, content, person, spec.get("gear", []))
     update_passives(world, content, 0)
-    return world, person, report
+    return person, report
 
 
 def _equip(world, content, person, entries: list) -> None:

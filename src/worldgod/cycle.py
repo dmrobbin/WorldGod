@@ -50,6 +50,7 @@ class Intent:
     payload: dict | None = None
     timestamp: float = 0.5          # position within the cycle, 0..1
     source: str = "npc"             # "npc" | "player"
+    player_id: str = ""             # the player who made this choice; empty for the CPU and for scripted intents
 
 
 STAGE_COUNT = 11  # how many progress.stage() calls one cycle makes, for the progress bar
@@ -137,6 +138,8 @@ def run_cycle(world: World, content, player_intents=(), progress=None) -> list[E
         and world.person(i.actor_id) is not None and world.person(i.actor_id).faction
     }
 
+    from .inputlog import record
+    record(world, n, player_intents)  # every choice a player made for this cycle, keyed by player id
     for intent in player_intents:
         if intent.kind == "collect":
             _collect(intent, world, n)
@@ -239,6 +242,8 @@ def _choose_all(world: World, content, rng, prog=None) -> list[Intent]:
     for i, npc in enumerate(people):
         if prog is not None and i % 25 == 0:
             prog.within("Deciding what people do", i, len(people))
+        if npc.controlled_by:  # a player's character acts only on the player's choices, never the CPU's
+            continue
         if npc.id in world.refusing:  # unpaid employees do not work this cycle
             continue
         chosen, candidates = choose_action(npc, world, content, rng)
@@ -284,6 +289,11 @@ def _describe(action: dict, actor, world: World, target_id: str | None) -> str:
 
 def _apply_action(intent: Intent, world: World, content, rng, n: int) -> None:
     action = content.actions[intent.action_id]
+    if intent.actor_id not in world.npcs and intent.actor_id not in world.players:
+        # a person who fell earlier this cycle (or was removed) cannot act on a choice queued before that
+        _event(world, n, "failed", f"{intent.actor_id} could not act: they have fallen.",
+               actor=intent.actor_id, action=intent.action_id)
+        return
     actor = entity(world, intent.actor_id)
 
     reason = requirements_met(action, actor, world, intent.target_id)
@@ -363,7 +373,18 @@ def _spawn_echo(world: World, content, thief: Player, victim_id: str, loot: dict
     _event(world, n, "echo", f"Word spreads of a masked thief in {region.name}.", actor=thief.id)
 
 
+def _fallen(intent: Intent, world: World, n: int) -> bool:
+    """True, with a logged failure, if the player who made this choice is no longer in the world."""
+    if intent.actor_id in world.players:
+        return False
+    _event(world, n, "failed", f"{intent.actor_id} could not {intent.kind}: they have fallen.",
+           actor=intent.actor_id, action=intent.kind)
+    return True
+
+
 def _deliver(intent: Intent, world: World, n: int) -> None:
+    if _fallen(intent, world, n):
+        return
     player = world.players[intent.actor_id]
     npc = world.npcs.get(intent.target_id)
     if npc is None:
@@ -397,6 +418,8 @@ def _deliver(intent: Intent, world: World, n: int) -> None:
 
 
 def _collect(intent: Intent, world: World, n: int) -> None:
+    if _fallen(intent, world, n):
+        return
     commission = world.commissions[intent.commission_id]
     player = world.players[intent.actor_id]
 
