@@ -160,3 +160,26 @@ These points keep the later multiplayer step small. They're checked in the miles
   version only, and record a version in each save.
 - **Scope.** This is a large stage. The first playable slice is M1 to M3 plus the combat turn from M4. Stop there
   and play it before starting dungeons.
+
+## Status
+
+Updated by the project lead. Uncommitted unless marked.
+
+| Task | Owner | State |
+|---|---|---|
+| T1 controlled-character flag and CPU skip | Yanagi | done (uncommitted) |
+| T2 per-cycle input log | Yanagi | done (uncommitted); replay order fix requested |
+| T3 save and load (`saves.py`, `saves/` ignored) | studio session | done (uncommitted), 4 tests |
+| T4 runner: lock, states, pause | studio session | done (uncommitted), server pause route |
+| T5 prompt queue and blocking | studio session | done (uncommitted), page buttons, 2 tests |
+| T6 player registry | studio session | done (uncommitted) |
+| T7 fresh character creation | Yanagi | starting |
+| T8 town action menu | Yanagi | starting |
+| T9 skill-tree recommendation | Miyabi | with Daryl, awaiting decision |
+| T10 to T15 | Yanagi | not started |
+| T12 shared combat seat (`seat.py`) | studio session | done (uncommitted), combat tester uses it, 80 tests pass |
+| T16 to T19 player page | studio session | waiting on T8 |
+| T21, T22 | Miyabi | later |
+
+Design rule added during M3: a town choice is made before the cycle and travels with the action as part of the
+intent. Choices that can't be made up front are prompts, which block the cycle until answered.

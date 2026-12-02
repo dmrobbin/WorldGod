@@ -3,6 +3,9 @@
 Status: proposals for review. Nothing here changes the content or the engine. The skill names are examples
 from `content/skills.yaml`; the real lists are in that file.
 
+**Decision:** Version B with Version C's clusters, approved by Daryl. See `docs/SKILL_TREE_DECISION.md` for the
+provisional defaults on the open questions.
+
 ## What the references do
 
 - **Final Fantasy X sphere grid.** Each character has a grid of linked nodes: stat nodes, ability nodes and lock
