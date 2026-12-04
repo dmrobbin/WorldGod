@@ -108,7 +108,10 @@
       <!-- Home: every window one step away -->
       <section class="view calm" id="view-home" hidden aria-labelledby="homeTitle">
         <div class="window cool"><div class="in">
-          <h2 class="window-head" id="homeTitle" tabindex="-1">What do you want to do?</h2>
+          <h2 class="window-head" id="homeTitle" tabindex="-1">Where you are</h2>
+          <div id="locView"></div>
+          <p id="locMsg" class="msg" role="status" aria-live="polite"></p>
+          <h3 class="cmd-group-t">What do you want to do?</h3>
           <ul class="rows indexed" id="homeList"></ul>
         </div></div>
       </section>
@@ -202,6 +205,24 @@
         </div></div>
       </section>
 
+      <!-- Travel and sleep -->
+      <section class="view" id="win-travel" data-window="Travel" hidden aria-labelledby="travelTitle">
+        <div class="window cool"><div class="in">
+          <h2 class="window-head" id="travelTitle" tabindex="-1">Travel and sleep</h2>
+          <div class="window-body">
+            <p class="hint" id="travelHere"></p>
+            <div id="travelTrip"></div>
+            <p id="travelQueued" class="msg" role="status" aria-live="polite"></p>
+            <h3 class="cmd-group-t">Where to go</h3>
+            <p class="hint">Each choice is one trip, taken over the next beats. One beat is six in-game minutes.</p>
+            <ul id="travelList" class="rows indexed scroll"></ul>
+            <h3 class="cmd-group-t">Sleep</h3>
+            <div id="sleepBox"></div>
+            <p id="travelMsg" class="msg" role="status" aria-live="polite"></p>
+          </div>
+        </div></div>
+      </section>
+
       <!-- Skill book -->
       <section class="view" id="win-book" data-window="Skill book" hidden aria-labelledby="bookTitle">
         <div class="window cool"><div class="in">
@@ -269,6 +290,8 @@
 <script src="/play/screen_skills.js"></script>
 <script src="/play/screen_dungeons.js"></script>
 <script src="/play/screen_people.js"></script>
+<script src="/play/screen_location.js"></script>
+<script src="/play/screen_travel.js"></script>
 <script src="/play/screen_combat.js"></script>
 <script src="/play/main.js"></script>
 </body>

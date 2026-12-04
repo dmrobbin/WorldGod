@@ -287,4 +287,5 @@ three were checked by Dracene.
   change; one ran for over 25 minutes. Each now sets a short expiry of its own.
 | G5 named features (M1) | done (Atlas, finished by Orin): rivers with seeded bends, hills, woods, marshes and ranges named on the map, fog hides names, 62 map tests. Uncommitted, with the engine work. |
 | G5 map renderer | prototype done (Atlas): `topomap.py`, 18 tests pass (rechecked by Dracene), about 90 ms per map on PyPy. Three palettes, fog, legend. Not yet: phone width (needs a scroll container or the region view), a text list alternative outside the SVG, rivers and roads, region and settlement scales, wiring into the page. |
-| G3, G4, G6 to G10 | not started |
+| G3 vertical slice | engine done (Thane, T7 to T13): run-time sites, travel and home visits, Sleep and the inn (fee to the innkeeper), encounters on the road, the same-place rule for players with "where to find one" hints, the player view with all of the player's own numbers, enhance at the smithy with pickup; players' coin shielded from CPU trade. Page side in progress (Lumi). Then Daryl plays it. |
+| G4, G6 to G10 | not started |

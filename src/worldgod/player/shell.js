@@ -5,7 +5,7 @@
   const WG = window.WG;
   const $ = WG.$, esc = WG.esc;
 
-  const WINDOW_VIEWS = ['win-sheet', 'win-menu', 'win-tree', 'win-dungeons', 'win-people', 'win-book'];
+  const WINDOW_VIEWS = ['win-sheet', 'win-menu', 'win-tree', 'win-dungeons', 'win-people', 'win-travel', 'win-book'];
   const ALL_VIEWS = ['view-start', 'view-create', 'view-home', 'view-combat'].concat(WINDOW_VIEWS);
 
   // loading | nosession | create | play
@@ -67,7 +67,9 @@
     const s = WG.state, mode = WG.mode();
     const c = s && s.character;
     $('whoLine').textContent = c ? c.name + ' · ' + c.cls + ' · level ' + c.level : 'WorldGod';
-    $('placeName').textContent = c ? pretty(c.region) : (mode === 'create' ? 'New character' : (mode === 'nosession' ? 'No session' : 'Loading'));
+    const loc = s && s.location;
+    const where = loc && (loc.place ? loc.place.name : loc.site ? loc.site.name : null);
+    $('placeName').textContent = c ? (where || pretty(c.region)) : (mode === 'create' ? 'New character' : (mode === 'nosession' ? 'No session' : 'Loading'));
     if (s && s.started && typeof s.cycle === 'number') {
       const p = WG.clockParts(s.cycle);
       $('clockDay').textContent = 'Day ' + p.day;
@@ -84,32 +86,46 @@
     if (mode === 'nosession') WG.setGoal('Next', 'Start a session in the studio');
     else if (mode === 'create') WG.setGoal('Next', s.fallen ? 'Your character has fallen. Create another to continue' : 'Create your character');
     else if (mode === 'play') {
+      const loc = s.location;
       if ((s.prompts || []).length) WG.setGoal('Next', 'Answer the choice waiting for you');
+      else if (loc && loc.asleep) WG.setGoal('Now', 'Asleep until ' + loc.asleep.until + '. Nothing you choose happens until you wake');
+      else if (loc && loc.trip) WG.setGoal('Now', 'On the road, about ' + WG.minutesText(loc.trip.beats_left) + ' to go');
       else if (s.queued) WG.setGoal('Next', 'Advance a beat: ' + queuedLabel() + ' is chosen');
       else WG.setGoal('Next', 'Choose what to do next');
     } else WG.setGoal('Next', 'Loading the game...');
   }
   WG.renderGoal = renderHeader;
+  // One beat is six in-game minutes, so a number of beats reads as hours and minutes.
+  WG.minutesText = function (beats) {
+    const mins = Math.round((beats || 0) * 6);
+    if (mins < 1) return 'no time';
+    const h = Math.floor(mins / 60), m = mins % 60;
+    return [h ? h + ' h' : '', m ? m + ' min' : ''].filter(Boolean).join(' ');
+  };
 
   // ---- The vitals panel -------------------------------------------------------------------------------------------
   // Only what the state endpoint reports: level, power, coin. Hit points show while a fight is on (the fight reports
   // them). Mana and experience are drawn empty, with a note, until the character view reports them.
   function renderVitals() {
-    const c = WG.state && WG.state.character;
+    const s = WG.state, c = s && s.character, n = s && s.numbers;
     const body = $('vitalsBody');
     $('vitalsTitle').textContent = c ? c.name : 'Character';
-    if (!c) { body.innerHTML = '<p class="muted">No character yet. Create one to see its numbers here.</p>'; return; }
+    if (!c || !n) { body.innerHTML = '<p class="muted">No character yet. Create one to see its numbers here.</p>'; return; }
+    // During a fight the fighter's own hit points are the live ones; otherwise the state's numbers are.
     const v = WG.combatVitals;
+    const hp = v ? {now: v.hp, max: v.max} : n.hp;
+    const xpSpan = n.xp.next == null ? 1 : n.xp.next - n.xp.level_start;
     body.innerHTML =
-      WG.meter('HP', 'Hit points', 'hp', v ? v.hp : null, v ? v.max : 0, 'heart') +
-      WG.meter('MP', 'Mana', 'mp', null, 0, 'drop') +
-      WG.meter('XP', 'Experience', 'xp', null, 0, 'diamond') +
-      '<p class="hint">Hit points show during fights. Mana and experience are not reported to this page yet.</p>' +
+      WG.meter('HP', 'Hit points', 'hp', hp.now, hp.max, 'heart') +
+      WG.meter('MP', 'Mana', 'mp', n.mp.now, n.mp.max, 'drop') +
+      WG.meter('XP', 'Experience into this level', 'xp', n.xp.now - n.xp.level_start, xpSpan, 'diamond') +
       '<dl class="chips">' +
       '<div><dt>Class</dt><dd>' + esc(pretty(c.cls)) + '</dd></div>' +
-      '<div><dt>Level</dt><dd class="num">' + esc(c.level) + '</dd></div>' +
-      '<div><dt>Power</dt><dd class="num">' + esc(c.power) + '</dd></div>' +
-      '<div><dt>Coin</dt><dd class="num">' + esc(c.wealth) + '</dd></div></dl>';
+      '<div><dt>Level</dt><dd class="num">' + esc(n.level) + '</dd></div>' +
+      '<div><dt>Rank</dt><dd class="num">' + esc(n.rank) + '</dd></div>' +
+      '<div><dt>Coin</dt><dd class="num">' + esc(n.coin) + '</dd></div>' +
+      '<div><dt>Mana held</dt><dd class="num">' + esc(n.mp.reserved) + '</dd></div>' +
+      '<div><dt>To next</dt><dd class="num">' + (n.xp.to_next == null ? 'top' : esc(Math.ceil(n.xp.to_next))) + '</dd></div></dl>';
   }
   WG.renderVitals = renderVitals;
 
@@ -122,6 +138,7 @@
       ['win-tree', 'book', 'Skills', 'Your skill tree, and what you can learn'],
       ['win-dungeons', 'skull', 'Dungeons', 'Choose a dungeon and who goes with you'],
       ['win-people', 'users', 'People', 'Take someone up, log off, or give your character back'],
+      ['win-travel', 'map', 'Travel', 'Where to go, and where to sleep'],
       ['win-book', 'scroll', 'Skill book', 'Every class and skill in the realm'],
     ];
     $('homeList').innerHTML = rows.map(r =>
