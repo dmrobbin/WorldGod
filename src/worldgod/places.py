@@ -698,7 +698,7 @@ def _encounter(where: str, encounter, out: list[str]) -> None:
 
 def _work(where: str, work, has_places: bool, known: _Known, out: list[str]) -> None:
     where = f"{where}.work"
-    if not _keys(where, work, ("hours", "shift_beats", "wage", "fit", "kinds"), out):
+    if not _keys(where, work, ("hours", "shift_beats", "wage", "fit", "fund", "kinds"), out):
         return
     hours = work.get("hours")
     if not (_hours(hours) and hours[0] < hours[1]):
@@ -712,6 +712,12 @@ def _work(where: str, work, has_places: bool, known: _Known, out: list[str]) -> 
         for key in ("base", "per_point", "cap"):
             if not _number(fit.get(key)) or fit[key] < 0:
                 out.append(f"{where}.fit.{key}: must be a number of 0 or more")
+    fund = work.get("fund")
+    if _keys(f"{where}.fund", fund, ("floor", "share"), out):
+        if not (_number(fund.get("floor")) and fund["floor"] >= 0):
+            out.append(f"{where}.fund.floor: must be a number of 0 or more")
+        if not (_number(fund.get("share")) and 0 < fund["share"] <= 1):
+            out.append(f"{where}.fund.share: must be a share above 0 and up to 1")
     kinds = work.get("kinds")
     if not isinstance(kinds, dict):
         out.append(f"{where}.kinds: must map a kind of place to the stat that suits the work there")

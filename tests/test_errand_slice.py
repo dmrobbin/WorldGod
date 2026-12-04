@@ -1,5 +1,5 @@
-"""The G3 slice's acceptance test: a new character earns the coin for a first enhance by odd jobs at the smithy, commissions it, waits
-and collects it. Beats are run directly (not through the session's pacing), so it takes a couple of minutes."""
+"""The G3 slice's acceptance test, in a world that has run for ten days: a new character earns the coin for a first enhance by odd jobs at the smithy, commissions it, waits
+and collects it. Beats are run directly (not through the session's pacing), so it takes several minutes (most of it is the ten days of ageing)."""
 from pathlib import Path
 
 from worldgod import agents, money, schedule, session, travel
@@ -22,11 +22,16 @@ def _player(hero, **kw):
     return Intent(actor_id=hero.id, kind=kw.pop("kind", "action"), source="player", player_id="p1", **kw)
 
 
+AGE_DAYS = 10  # players join a world that has been running: purses and treasuries are not as they were on day 1
+
+
 def test_a_new_character_earns_an_enhance_by_odd_jobs_then_commissions_waits_and_collects():
     session.start(CONTENT_DIR, "errand-slice", "none")
     session._state["characters"].clear()
-    made = session.create_character("p1", {"name": "Tess", "classes": ["swordsman"]})
     world, content = session.current()
+    for _ in range(AGE_DAYS * 240):  # let the world run before the player arrives
+        _beat(world, content)
+    made = session.create_character("p1", {"name": "Tess", "classes": ["swordsman"]})
     hero = world.npcs[made["id"]]
     assert {g.category for g in world.gear.values() if g.owner == hero.id} == {"martial_weapon", "light_armour"}  # the starting kit
     piece = next(g for g in world.gear.values() if g.owner == hero.id and g.category == "martial_weapon")

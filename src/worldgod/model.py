@@ -567,6 +567,7 @@ class World:
     next_gear: int = 0  # counter for naming gear as it is made
     refusing: set = field(default_factory=set)  # employees who will not work this cycle, for want of wages
     unfed: set = field(default_factory=set)     # people who could not buy their food this cycle
+    work_fund: dict = field(default_factory=dict)       # odd jobs: {"day": n, faction id: coin its wage fund has left today} (work.fund_left)
     subsidy_budget: dict = field(default_factory=dict)  # faction id -> coin its treasury may still subsidise this cycle
     gods: dict = field(default_factory=dict)            # god id -> God
     power_reserves: dict = field(default_factory=dict)  # holder id (e.g. a dungeon) -> power it holds

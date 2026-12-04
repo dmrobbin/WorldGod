@@ -50,14 +50,17 @@ def _smith_and_hero(world, content, hour=9):
     return smith, _hero(world, content, smith)
 
 
-def test_a_shift_is_paid_when_it_ends_by_the_employer_and_the_ledger_balances(world, content):
+def _realm(world, smith):
+    return world.factions[work.owner_of(world, world.places[smith.workplace])]
+
+
+def test_a_shift_is_paid_when_it_ends_by_the_realm_and_the_log_names_the_employer(world, content):
     smith, hero = _smith_and_hero(world, content)
-    smith.wealth = 100.0
-    world.coin_minted += 90.0
-    before_hero, before_smith, total = hero.wealth, smith.wealth, money.total_coin(world)
+    realm = _realm(world, smith)
+    before_hero, before_realm, total = hero.wealth, realm.treasury, money.total_coin(world)
     _work(world, hero, smith)
     wage = hero.shift["wage"]
-    assert 20 * 0.7 <= wage <= 20 * 1.3 and hero.shift["employer"] == smith.id
+    assert 20 * 0.7 <= wage <= 20 * 1.3 and hero.shift["employer"] == smith.id and hero.shift["fund"] == realm.id
     assert hero.wealth == before_hero  # nothing is paid until the shift is done
     beats = content.config["location"]["work"]["shift_beats"]
     assert hero.shift["until"] == world.cycle + beats
@@ -67,35 +70,46 @@ def test_a_shift_is_paid_when_it_ends_by_the_employer_and_the_ledger_balances(wo
     world.cycle += 1
     work.finish_shifts(world, content, world.cycle)  # (the rest of the world is left alone, so the purses can be compared)
     assert hero.shift is None
-    assert hero.wealth == pytest.approx(before_hero + wage) and smith.wealth == pytest.approx(before_smith - wage)
+    assert hero.wealth == pytest.approx(before_hero + wage) and realm.treasury == pytest.approx(before_realm - wage)
     assert money.total_coin(world) == pytest.approx(total)
     assert money.total_coin(world) == pytest.approx(world.coin_minted - world.coin_burned)
     pay = [e for e in world.events if e.kind == "work" and e.actor == hero.id]
     assert len(pay) == 1 and smith.name in pay[0].text and f"{wage:.1f} coin" in pay[0].text
 
 
-def test_a_poor_employer_is_paid_for_from_the_settlements_takings(world, content):
-    smith, hero = _smith_and_hero(world, content)
-    assert smith.wealth < 20
-    site = world.sites[smith.home]
-    purse, before = world.settlements[site.ref].purse, hero.wealth
-    _work(world, hero, smith)
-    wage = hero.shift["wage"]
-    _run(world, content, 40)
-    assert hero.wealth == pytest.approx(before + wage)
-    assert world.settlements[site.ref].purse < purse  # (and the world burns coin as it always does, so the books are checked as a whole)
-    assert money.total_coin(world) == pytest.approx(world.coin_minted - world.coin_burned)
-
-
-def test_it_is_refused_when_the_employer_cannot_pay(world, content):
+def test_the_employer_needs_no_purse_of_their_own(world, content):
     smith, hero = _smith_and_hero(world, content)
     smith.wealth = 0.0
     world.settlements[world.sites[smith.home].ref].purse = 0.0
-    assert "cannot pay a wage" in requirements_met(content.actions["work"], hero, world, smith.id)
+    assert requirements_met(content.actions["work"], hero, world, smith.id) is None
+
+
+def test_it_is_refused_when_the_days_wage_fund_is_spent_and_it_refills_the_next_day(world, content):
+    smith, hero = _smith_and_hero(world, content)
+    realm, cfg = _realm(world, smith), content.config["location"]["work"]["fund"]
+    realm.treasury = cfg["floor"] + 10.0  # a day's fund of share * 10: too little for one shift
+    reason = requirements_met(content.actions["work"], hero, world, smith.id)
+    assert "spent its wage fund for odd jobs" in reason and realm.name in reason
     entry = next(e for e in agents.player_menu(world, content, hero) if e["action"] == "work" and e["target"] == smith.id)
-    assert not entry["eligible"] and smith.name in entry["reason"]
+    assert not entry["eligible"] and "wage fund" in entry["reason"]
     _work(world, hero, smith)
-    assert hero.shift is None and any(e.kind == "failed" and "cannot pay a wage" in e.text for e in world.events)
+    assert hero.shift is None and any(e.kind == "failed" and "wage fund" in e.text for e in world.events)
+    realm.treasury = cfg["floor"] + 1000.0
+    world.cycle += content.config["time"]["clocks"]["slow_every"]  # the next day: the fund is worked out again from the treasury
+    _at(world, content, 9)
+    world.cycle += 240
+    locations.put(world, smith, smith.home, smith.workplace)
+    assert work.fund_left(world, content, realm.id) == pytest.approx(1000.0 * cfg["share"])
+    assert requirements_met(content.actions["work"], hero, world, smith.id) is None
+
+
+def test_shifts_spend_the_days_fund_between_them(world, content):
+    smith, hero = _smith_and_hero(world, content)
+    realm, cfg = _realm(world, smith), content.config["location"]["work"]["fund"]
+    realm.treasury = cfg["floor"] + 50.0 / cfg["share"]  # a fund of 50: two shifts of 20 to 26, not three
+    first = work.fund_left(world, content, realm.id)
+    _work(world, hero, smith)
+    assert work.fund_left(world, content, realm.id) == pytest.approx(first - hero.shift["wage"])
 
 
 def test_it_is_refused_when_the_place_is_shut_or_the_day_is_too_far_gone_or_not_started(world, content):

@@ -40,8 +40,12 @@ location:               # the location model: where people are, and how far apar
   work:                 # odd jobs: a player's character does a shift for the person who runs the place, and is paid when it ends (work.py)
     hours: [8, 18]      # the working day: a shift starts and ends inside it, so at most two fit (a first guess: about 40 coin a day)
     shift_beats: 40     # one shift is four in-game hours (10 beats an hour)
-    wage: 20            # coin one shift pays at an average fit. Paid by the employer, or by the settlement's purse if they are short;
-                        # nothing is minted, so a settlement that is drained pays no more. 100 coin (a first enhance) takes about 3 days of steady work, after rent and tax
+    wage: 20            # coin one shift pays at an average fit, paid when it ends by the realm that holds the land (its treasury, as the
+                        # CPU's employees are), with the employer named in the log. Nothing is minted. 100 coin (a first enhance) takes about 3 days
+                        # of steady work, after rent and tax
+    fund:               # the realm's daily wage fund for odd jobs, shared by every shift begun that day (a refilled budget, like the subsidy)
+      floor: 100        # coin the treasury keeps before it pays any odd-job wage
+      share: 0.08       # share of the treasury above the floor that may go on wages each day (about 80 coin a day at 1100)
     fit: {base: 10, per_point: 0.02, cap: 0.3}   # each point of the place's stat above base adds this share to the wage, within +/- cap
     kinds:              # the places that hire, and the stat that suits the work there (only where someone works there)
       smithy: STR       # hauling and hammering

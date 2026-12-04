@@ -1,9 +1,10 @@
 """Odd jobs: a player's character does a shift for the person who runs the place they stand in, and is paid when it ends.
 
 A shift is a block of time (config location.work.shift_beats, four in-game hours by default) inside the working day. While it
-runs the character takes no other choice (cycle._drop_for_busy). When it ends the employer pays the wage out of their own
-purse, or out of the settlement's purse if they are short (the business's takings), and the player is told who paid what.
-Coin only moves from one account to another, so the ledger still balances; a drained settlement pays no more.
+runs the character takes no other choice (cycle._drop_for_workers). When it ends the wage is paid out of the treasury of the faction that
+holds the land (the same transfer that pays the CPU's employees), and the log names the employer. A settlement's purse cannot fund it:
+it only passes rent on to the king, about 35 coin a day in the capital. A daily budget (config location.work.fund) keeps shifts from
+emptying a treasury. Coin only moves from one account to another, so the ledger still balances.
 
 The CPU does not take odd jobs yet (G10): the `work` action has no targets for anyone who is not a player's character.
 """
@@ -49,21 +50,26 @@ def wage_for(world, content, person, place) -> float:
     return round(cfg["wage"] * (1 + max(-fit["cap"], min(fit["cap"], edge))), 2)
 
 
-def settlement_account(world, place):
-    """The purse of the settlement the place stands in (where its takings collect), or None."""
+def owner_of(world, place):
+    """The faction that holds the land the place stands on, if it has a treasury."""
     site = world.sites.get(place.site)
-    if site is not None and site.ref in world.settlements:
-        return ("purse", site.ref)
-    return None
+    zone = world.zones.get(site.zone) if site is not None else None
+    region = world.regions.get(zone.region) if zone is not None else None
+    return region.owner if region is not None and region.owner in world.factions else None
 
 
-def payer_for(world, content, employer, place, wage: float):
-    """The account that pays a wage: the employer's own purse if it covers it, else the settlement's. None if neither does."""
-    from .money import _balance
-    for account in (("person", employer.id), settlement_account(world, place)):
-        if account is not None and _balance(world, account) >= wage:
-            return account
-    return None
+def fund_left(world, content, faction: str) -> float:
+    """What the faction's wage fund still has for today: a share of its treasury above a floor, set when the day's first shift asks
+    (the slow clock's day), and spent as shifts begin. A new day refills it from what the treasury holds then."""
+    cfg = config(content)["fund"]
+    day = world.cycle // content.config["time"]["clocks"]["slow_every"]
+    state = world.__dict__.setdefault("work_fund", {})  # (a world saved before odd jobs has no such field yet)
+    if state.get("day") != day:
+        state.clear()
+        state["day"] = day
+    if faction not in state:
+        state[faction] = max(0.0, world.factions[faction].treasury - cfg["floor"]) * cfg["share"]
+    return state[faction]
 
 
 def _day_end(content, place) -> int:
@@ -96,8 +102,11 @@ def refusal(world, content, person, employer_id) -> str | None:
     if now.hour >= end or schedule.beats_until(world.cycle, content, end % 24) < cfg["shift_beats"]:
         return f"too late for a full shift: the work day ends at {end:02d}:00"
     wage = wage_for(world, content, person, place)
-    if payer_for(world, content, employer, place, wage) is None:
-        return f"{employer.name} cannot pay a wage today"
+    faction = owner_of(world, place)
+    if faction is None:
+        return "no realm holds this land to pay for odd jobs"
+    if fund_left(world, content, faction) < wage:
+        return f"{world.factions[faction].name} has spent its wage fund for odd jobs today"
     return None
 
 
@@ -106,7 +115,9 @@ def start(world, content, person, employer_id, beat: int) -> dict:
     place = world.places[person.place]
     wage = wage_for(world, content, person, place)
     until = beat + config(content)["shift_beats"]
-    person.shift = {"employer": employer_id, "place": place.id, "wage": wage, "until": until}
+    faction = owner_of(world, place)
+    world.work_fund[faction] = fund_left(world, content, faction) - wage  # the day's budget is spent as the shift begins
+    person.shift = {"employer": employer_id, "place": place.id, "wage": wage, "until": until, "fund": faction}
     return {"shift_until": schedule.calendar_at(until, content).clock, "wage": wage}
 
 
@@ -124,10 +135,9 @@ def finish_shifts(world, content, beat: int) -> None:
                                       text=f"{person.name}'s shift ends, but there is no one left to pay for it."))
             continue
         wage = shift["wage"]
-        account = payer_for(world, content, employer, place, wage) or ("person", employer.id)
-        paid = transfer(world, account, ("person", person.id), wage, f"a shift's wage from {employer.name}")
+        paid = transfer(world, ("treasury", shift["fund"]), ("person", person.id), wage, f"a shift's wage from {employer.name} (realm wage fund)")
         where = content.places["kinds"][place.kind]["label"].lower()
-        short = f" (only {paid:.1f} of the {wage:.1f} owed: the takings ran out)" if paid < wage - 1e-9 else ""
+        short = f" (only {paid:.1f} of the {wage:.1f} owed: the treasury ran short)" if paid < wage - 1e-9 else ""
         world.events.append(Event(cycle=beat, kind="work", actor=person.id, action="work",
                                   text=f"{person.name} finishes a shift at the {where} for {employer.name} and is paid {paid:.1f} coin{short}."))
 

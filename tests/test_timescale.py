@@ -72,15 +72,15 @@ def test_a_levy_is_collected_only_on_the_slow_tick(content, monkeypatch):
     world.cycle = 0
     action = {"label": "levy the region", "effects": {"levy": 5.0}}
     rules.apply_effects(action, payer, None, world, random.Random(0))  # the action sets the levy up
-    mine = [d for d in world.levies_due if d["reason"] == "Villager: levy the region"]
+    mine = [d for d in world.levies_due if d["reason"] == f"{payer.name}: levy the region"]
     assert mine, "the action should have set a levy up"
     for _ in range(3):  # beats 1 to 3: not the slow tick
         run_cycle(world, content, [])
     assert collected_on_beats == []  # nothing is collected on those beats
-    assert [d for d in world.levies_due if d["reason"] == "Villager: levy the region"]  # and the levy is still waiting
+    assert [d for d in world.levies_due if d["reason"] == f"{payer.name}: levy the region"]  # and the levy is still waiting
     run_cycle(world, content, [])  # beat 4: the slow tick
     assert collected_on_beats == [4]
-    assert not [d for d in world.levies_due if d["reason"] == "Villager: levy the region"]
+    assert not [d for d in world.levies_due if d["reason"] == f"{payer.name}: levy the region"]
 
 
 def test_a_player_choice_applies_on_a_beat_that_is_not_an_action_tick(content):
