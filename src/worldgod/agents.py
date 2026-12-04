@@ -49,6 +49,11 @@ def _candidate_targets(action: dict, npc, world: World) -> list[str | None]:
     if kind == "enchanter_in_region":  # a person here who can imbue brood enchantments, other than the person asking
         return [o.id for o in people()
                 if o.id != npc.id and can_enchant(world.content, o)]
+    if kind == "employer_here":  # whoever runs the place a player's character stands in; the CPU takes no odd jobs yet
+        if not getattr(npc, "controlled_by", ""):
+            return []
+        from .work import employer_of
+        return sorted(o.id for o in people() if employer_of(world, world.content, npc, o))
     if kind == "gear_in_custody":  # gear this smith is holding for enhancement
         return sorted(g.id for g in world.gear.values() if g.custody == npc.id and not g.ready)  # finished work waits for its owner
     if kind == "ready_gear":  # a piece of mine the crafter has finished and is keeping for me
@@ -105,7 +110,7 @@ def available_actions(npc, world: World, content) -> list[str]:
     available += [a for a in champion_actions(world, npc) if a not in available]
     if getattr(npc, "controlled_by", ""):  # a player can use every service a place offers, whatever their class (docs/LOCATION_MODEL.md, 5)
         services = (getattr(content, "places", None) or {}).get("services", {})
-        available += [a for a in [*(s["action"] for s in services.values() if s.get("action")), "collect_gear"]
+        available += [a for a in [*(s["action"] for s in services.values() if s.get("action")), "collect_gear", "work"]
                       if a in content.actions and a not in available]
     from .skills import skill_actions
     available += [a for a in skill_actions(npc, content, world) if a not in available]
@@ -124,6 +129,10 @@ def player_menu(world: World, content, person) -> list[dict]:
             # no one to deal with here: say where one is to be found, so the menu is never just silent
             entries.append({"action": action_id, "label": action.get("label", action_id), "target": None, "eligible": False,
                             "reason": where_to_find(world, content, kind)})
+        if not targets and kind == "employer_here":  # no one to work for here: say where the odd jobs are
+            from .work import nobody_hiring
+            entries.append({"action": action_id, "label": action.get("label", action_id), "target": None, "eligible": False,
+                            "reason": nobody_hiring(world, content, person)})
         for target_id in targets:
             reason = requirements_met(action, person, world, target_id)
             entries.append({"action": action_id, "label": action.get("label", action_id), "target": target_id,
@@ -158,7 +167,8 @@ def choose_action(npc, world: World, content, rng) -> tuple[Candidate | None, li
         directive += favour_bonus(world, content, npc)
         # requirements_met checks the purse before anything else, and that check does not depend on the target, so a
         # purse too small for this action rules out every target without asking each one (same reason, same result)
-        purse_short = coin_of(world, npc) < action.get("requires", {}).get("wealth_min", 0)
+        purse_short = (coin_of(world, npc) < action.get("requires", {}).get("wealth_min", 0)
+                       and not action.get("effects", {}).get("enhance"))  # a smith's enhance is paid by the piece's owner: asked per piece
         by_class: dict = {}  # a trainer's answer depends only on their class (train_with: no requirements, one change of class)
         trainer_action = action.get("target") == "trainer_in_region"
         for target_id in _candidate_targets(action, npc, world):

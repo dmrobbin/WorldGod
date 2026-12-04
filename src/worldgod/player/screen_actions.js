@@ -7,8 +7,9 @@
 
   function labelOf(e) {
     // a label may carry a {target} placeholder; fill it with the target, otherwise the target follows the label
-    if (e.target && e.label.indexOf('{target}') >= 0) return e.label.replace('{target}', e.target);
-    return e.label + (e.target ? ' · ' + e.target : '');
+    const name = e.target ? (WG.personName ? WG.personName(e.target) : e.target) : '';
+    if (e.target && e.label.indexOf('{target}') >= 0) return e.label.replace('{target}', name);
+    return e.label + (e.target ? ' · ' + name : '');
   }
   function sameAsQueued(e) {
     const q = WG.state && WG.state.queued;

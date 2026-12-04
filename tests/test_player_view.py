@@ -57,7 +57,7 @@ def test_hurt_and_spent_numbers_show_as_they_are(started):
 def test_the_view_says_where_the_character_is_and_what_is_around(started):
     world, content, hero = started
     loc = session.player_view("p1")["location"]
-    assert set(loc) == {"time", "region", "zone", "site", "place", "here", "crowd", "exits", "actions", "trip", "asleep"}
+    assert set(loc) == {"time", "region", "zone", "site", "place", "here", "crowd", "exits", "actions", "trip", "shift", "asleep"}
     assert loc["region"]["id"] == "capital" and loc["site"]["id"] == CAPITAL and loc["site"]["size"] == "city"
     assert loc["place"]["kind"] == "square" and loc["place"]["open"] is True and loc["place"]["home"] is False
     assert loc["time"]["label"].startswith("Day 1") and loc["trip"] is None and loc["asleep"] is None
@@ -74,6 +74,8 @@ def test_the_people_with_a_trade_here_are_named_with_what_they_offer_and_the_res
     loc = playerview.location(world, content, hero, world.cycle)
     smiths = [p for p in loc["here"] if p["services"]]
     assert smiths and smiths[0]["services"][0]["id"] == "enhance_gear" and smiths[0]["services"][0]["label"] == "Improve gear"
+    assert smiths[0]["services"][0]["action"] == "commission_enhance" and smiths[0]["services"][0]["provider_kind"] == "smith_in_region"
+    assert all({"id", "label", "action", "provider_kind"} == set(sv) for p in loc["here"] for sv in p["services"])
     assert loc["place"]["kind"] == "smithy" and loc["place"]["opens"] == 8 and loc["place"]["closes"] == 18
 
 
@@ -113,7 +115,7 @@ def test_the_sleep_and_wait_offers_follow_where_the_character_is(started):
     loc = playerview.location(world, content, hero, 200)
     assert loc["actions"]["sleep"]["available"] is False and loc["actions"]["sleep"]["why_not"]
     waits = loc["actions"]["wait"]["until"]
-    assert {"hour": 6, "label": "until morning", "beats": 100} in waits
+    assert {"hour": 6, "label": "until morning", "beats": 100, "places": []} in waits
     assert any(w["label"].startswith("until the ") and w["label"].endswith("opens") for w in waits)  # the shut shops of the site
     assert [w["beats"] for w in waits] == sorted(w["beats"] for w in waits)
     inn = next(p for p in world.sites[CAPITAL].places if world.places[p].kind == "inn" and any(n.workplace == p for n in world.npcs.values()))
@@ -151,3 +153,26 @@ def test_a_world_with_no_places_gives_no_location_block():
     session.create_character("p1", {"name": "Tess", "classes": [classes[0]["id"]]})
     view = session.player_view("p1")
     assert view["location"] is None and view["numbers"]["hp"]["max"] > 0
+
+
+def test_a_wait_offer_names_what_opens_then_and_the_place_asked_about_comes_first(started):
+    world, content, hero = started
+    world.cycle = 200  # 20:00: every day shop is shut until 08:00, the fields until 07:00
+    kinds = {world.places[p].kind for p in world.sites[CAPITAL].places}
+    assert {"smithy", "market"} <= kinds
+    waits = {w["hour"]: w for w in playerview.location(world, content, hero, 200)["actions"]["wait"]["until"]}
+    assert waits[7]["label"] == "until the fields opens" and waits[8]["label"].startswith("until the ")
+    assert "smithy" in waits[8]["label"] and waits[8]["label"].endswith(" open"), waits[8]["label"]  # several shops open together
+    assert all(world.places[p].kind != "gate" for w in waits.values() for p in w["places"])
+    smithy = next(p for p in world.sites[CAPITAL].places if world.places[p].kind == "smithy")
+    asked = {w["hour"]: w for w in playerview.location(world, content, hero, 200, about=smithy)["actions"]["wait"]["until"]}
+    assert asked[8]["label"] == "until the smithy opens" and asked[8]["places"][0] == smithy
+    assert asked[8]["beats"] == 120 == waits[8]["beats"]
+
+
+def test_a_shut_place_in_the_exits_says_when_it_opens(started):
+    world, content, hero = started
+    world.cycle = 200
+    places = {p["kind"]: p for p in travel.exits(world, content, hero)["places"]}
+    assert places["smithy"]["open"] is False and places["smithy"]["opens"] == 8 and places["smithy"]["opens_in"] == 120
+    assert places["gate"]["open"] is True and places["gate"]["opens_in"] is None

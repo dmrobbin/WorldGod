@@ -613,6 +613,16 @@ commission_enhance:
   risk: 0.1
   effects:
     hand_over_gear: true
+work:                       # odd jobs for a player's character (work.py): a shift for whoever runs the place; the CPU has no targets for it
+  label: took odd jobs for {target}
+  tags:
+  - economy
+  target: employer_here
+  gains:
+    wealth: 0.4
+  risk: 0.0
+  effects:
+    work: true
 collect_gear:
   label: collected {target} from the crafter
   venue: target

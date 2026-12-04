@@ -279,7 +279,10 @@ def exits(world, content, person, known=None) -> dict:
         for pid in here.places:
             if pid != person.place:
                 p = world.places[pid]
-                out["places"].append({"id": pid, "kind": p.kind, "name": p.name, "beats": walk, "open": is_open(world, content, pid)})
+                opening = is_open(world, content, pid)
+                lo = content.places["kinds"][p.kind]["hours"][0]
+                out["places"].append({"id": pid, "kind": p.kind, "name": p.name, "beats": walk, "open": opening,
+                                      "opens": lo, "opens_in": None if opening else schedule.beats_until(world.cycle, content, lo)})
         for other_id in person.met or []:
             owner = world.npcs.get(other_id)
             if owner is not None and owner.home == person.site and owner.home_kind and locations.home_place_id(owner) != person.place:

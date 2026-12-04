@@ -20,7 +20,7 @@ VENUE_WORDS = ("target", "work", "away")   # an action's `venue` is a place kind
 PROVIDER_TARGET_KINDS = ("smith_in_region", "enchanter_in_region", "trainer_in_region")
 NOT_PROVIDER_TARGET_KINDS = ("npc_in_region", "adjacent_enemy_region", "human_in_region", "hostile_in_region",
                              "rival_temple", "commoner_in_region", "adjacent_region", "noble_in_region",
-                             "gear_in_region", "gear_in_custody", "ready_gear")
+                             "gear_in_region", "gear_in_custody", "ready_gear", "employer_here")
 # Where the game keeps the classes that may provide: gear.can_enhance and gear.can_enchant read these lists. The classes
 # of the place kinds that offer the service must equal the list, so there is one list of smiths, not two that drift.
 PROVIDER_CLASS_PATHS = {"smith_in_region": "gear.enhancement.crafters",
@@ -41,7 +41,7 @@ BY_CLASS_KEYS = ("caste", "tier", "kind")
 FEATURES_KEYS = ("reach", "link_gap", "kinds", "syllables", "avoid", "settlement_names")
 FEATURE_KIND_KEYS = ("terrain", "min", "titles")
 SYLLABLE_KEYS = ("onset", "nucleus", "coda", "ending")
-LOCATION_KEYS = ("enabled", "strict", "arrival", "sleep", "wake_hour", "inn", "visit", "travel", "encounter", "rules")
+LOCATION_KEYS = ("enabled", "strict", "arrival", "sleep", "wake_hour", "inn", "visit", "travel", "encounter", "rules", "work")
 # The plans are one per settlement size (config `settlements`), and one each for a dungeon and a lone landmark.
 EXTRA_PLANS = ("dungeon", "landmark")
 NAME_TOKENS = ("feature", "adjective", "noun")   # in a place name pattern
@@ -653,6 +653,8 @@ def _location(content, location, places, known: _Known, out: list[str]) -> None:
         _encounter(where, location["encounter"], out)
     if "rules" in location:
         _rules(where, location["rules"], out)
+    if "work" in location:
+        _work(where, location["work"], isinstance(places, dict), known, out)
 
 
 def _travel(where: str, travel, known: _Known, out: list[str]) -> None:
@@ -692,6 +694,33 @@ def _encounter(where: str, encounter, out: list[str]) -> None:
             out.append(f"{where}.chance: {band!r} is not a band ({', '.join(BANDS)})")
         elif not _number(value) or not 0 <= value <= 1:
             out.append(f"{where}.chance.{band}: must be a chance from 0 to 1, not {value!r}")
+
+
+def _work(where: str, work, has_places: bool, known: _Known, out: list[str]) -> None:
+    where = f"{where}.work"
+    if not _keys(where, work, ("hours", "shift_beats", "wage", "fit", "kinds"), out):
+        return
+    hours = work.get("hours")
+    if not (_hours(hours) and hours[0] < hours[1]):
+        out.append(f"{where}.hours: must be [from, to] hours, the start before the end")
+    if not (_int(work.get("shift_beats")) and work["shift_beats"] >= 1):
+        out.append(f"{where}.shift_beats: must be a whole number of beats, 1 or more")
+    if not (_number(work.get("wage")) and work["wage"] > 0):
+        out.append(f"{where}.wage: must be a number above 0")
+    fit = work.get("fit")
+    if _keys(f"{where}.fit", fit, ("base", "per_point", "cap"), out):
+        for key in ("base", "per_point", "cap"):
+            if not _number(fit.get(key)) or fit[key] < 0:
+                out.append(f"{where}.fit.{key}: must be a number of 0 or more")
+    kinds = work.get("kinds")
+    if not isinstance(kinds, dict):
+        out.append(f"{where}.kinds: must map a kind of place to the stat that suits the work there")
+        return
+    for kind, stat in kinds.items():
+        if has_places and kind not in known.kinds:  # without places.yaml there are no kinds to check against
+            out.append(f"{where}.kinds: {kind!r} is not a place kind in places.yaml")
+        if stat not in ("STR", "DEX", "CON", "INT", "WIS", "CHA"):
+            out.append(f"{where}.kinds.{kind}: {stat!r} is not a stat")
 
 
 def _rules(where: str, rules, out: list[str]) -> None:

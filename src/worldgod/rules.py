@@ -59,6 +59,13 @@ def _who(world: World, actor) -> str:
     return actor.name
 
 
+def _players_piece(world: World, item_id) -> bool:
+    """Whether a piece of gear belongs to a player's character: the crafter's own purse is not what pays for that work."""
+    item = world.gear.get(item_id)
+    owner = world.npcs.get(item.owner) if item is not None and item.owner else None
+    return owner is not None and bool(owner.controlled_by)
+
+
 def requirements_met(action: dict, actor, world: World, target_id: str | None = None) -> str | None:
     """Return None if the action may run now, otherwise the reason it can't."""
     req = action.get("requires", {})
@@ -72,8 +79,8 @@ def requirements_met(action: dict, actor, world: World, target_id: str | None = 
             if where is None or where.kind != venue:
                 return f"you need to be at the {kinds[venue]['label'].lower()} for that"
 
-    if coin_of(world, actor) < req.get("wealth_min", 0):
-        return "not enough gold"
+    if coin_of(world, actor) < req.get("wealth_min", 0) and not (effects.get("enhance") and _players_piece(world, target_id)):
+        return "not enough gold"  # (a smith working a player's piece needs no purse of their own: the owner pays, checked below)
     pay = action.get("effects", {}).get("treasury_pay", 0)
     if pay and isinstance(actor, NPC) and actor.faction in world.factions:  # a realm's cost: its treasury keeps a floor
         floor = world.content.config["economy"]["subsidy"]["treasury_floor"]  # the realm keeps this much for its people
@@ -103,6 +110,14 @@ def requirements_met(action: dict, actor, world: World, target_id: str | None = 
             return "the market has no brood essence"
         if coin_of(world, actor) < essence_price(world.content, enchant_essence_region(world, actor.region)):
             return "cannot afford the essence"
+    if effects.get("work"):  # odd jobs: the place hires, is open, the shift fits the day, and the employer can pay
+        from .work import refusal
+        employer = world.npcs.get(target_id)
+        if employer is not None and scope_for(world, actor, "employer_here") != "region" and not here_ok(world, actor, employer, "employer_here"):
+            return "they are not here"
+        reason = refusal(world, world.content, actor, target_id)
+        if reason:
+            return reason
     if effects.get("enchant"):  # an enchantment needs gear the enchanter holds with no enchantment yet, brood essence, and the owner's coin
         from .gear import carried_essence, enchant_cost, enchant_options_for
         item = world.gear.get(target_id)
@@ -455,6 +470,9 @@ def apply_effects(action: dict, actor, target_id: str | None, world: World, rng)
             if heir_cls is not None and target is not None:
                 change_class(world, world.content, target, heir_cls, world.cycle)
                 result["proclaimed"] = target.name
+        elif key == "work":  # a shift of odd jobs: the wage is paid when it ends (work.finish_shifts)
+            from .work import start
+            result.update(start(world, world.content, actor, target_id, world.cycle))
         elif key == "collect_gear":  # a player takes back a piece the crafter has finished
             from .gear import label
             item = world.gear[target_id]
@@ -466,6 +484,7 @@ def apply_effects(action: dict, actor, target_id: str | None, world: World, rng)
             picker = commission_enchant_item if value == "enchant" else commission_item
             item = picker(world, actor)
             item.custody = target.id
+            item.commissioned = world.cycle
             item.ready = False
             result["commissioned"] = label(item)
         elif key == "enchant":  # brood essence the owner carries imbues gear with a permanent buff; the owner pays

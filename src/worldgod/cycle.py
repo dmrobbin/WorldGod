@@ -146,6 +146,9 @@ def run_cycle(world: World, content, player_intents=(), progress=None) -> list[E
         from .locations import settle
         settle(world, content)  # people are where the clock puts them before they decide (docs/LOCATION_MODEL.md, 6.2)
     npc_intents = _npc_intents(world, content, rng, prog) if due.action else []  # people decide on the action tick
+    if due.action:
+        from .work import crafter_intents
+        npc_intents += crafter_intents(world, content, n)  # a smith works the pieces players have left with them
     # a faction that lays low this cycle generates less chaos and earns less coin
     world.laid_low = {
         world.person(i.actor_id).faction for i in npc_intents
@@ -161,6 +164,7 @@ def run_cycle(world: World, content, player_intents=(), progress=None) -> list[E
 
     world_intents = [i for i in player_intents if i.kind != "collect"] + npc_intents
     world_intents = _drop_for_sleepers(world, world_intents, n)  # a sleeper takes no choice but to wake
+    world_intents = _drop_for_workers(world, world_intents, n)   # a character on a shift finishes it first
     prog.stage("Applying actions")
     world_intents.sort(key=lambda i: (i.timestamp, i.actor_id))
     for intent in world_intents:
@@ -186,6 +190,8 @@ def run_cycle(world: World, content, player_intents=(), progress=None) -> list[E
 
     from .sleeping import wake_due
     from .travel import advance_trips
+    from .work import finish_shifts
+    finish_shifts(world, content, n)  # every beat: a shift that has run its time is paid
     wake_due(world, content, n)  # every beat: those whose night is over wake rested (docs/LOCATION_MODEL.md, 6.6)
     advance_trips(world, content, n)  # every beat: the legs of a player's trip that fall due (docs/LOCATION_MODEL.md, 7.2)
     if due.action:  # a few actions send a person somewhere: the second pass of the tick
@@ -363,6 +369,8 @@ def _apply_action(intent: Intent, world: World, content, rng, n: int) -> None:
         text += ", but the attack was driven back"
     if result.get("refused"):
         text += f", but {result['refused']} would not be persuaded"
+    if result.get("shift_until"):
+        text += f", a shift until {result['shift_until']} for {result['wage']:.1f} coin"
     if result.get("enhanced"):
         text += f", and it is now {result['enhanced']}"
     if result.get("enchanted"):
@@ -445,6 +453,20 @@ def _drop_for_sleepers(world: World, intents: list, n: int) -> list:
         person = world.npcs.get(intent.actor_id)
         if intent.source == "player" and intent.kind != "wake" and person is not None and person.asleep_until >= 0:
             _event(world, n, "failed", f"{person.name} could not {intent.kind}: they are asleep.", actor=person.id, action=intent.kind)
+            continue
+        kept.append(intent)
+    return kept
+
+
+def _drop_for_workers(world: World, intents: list, n: int) -> list:
+    """A player's character on a shift of odd jobs takes no other choice until it ends, and is told so."""
+    from . import schedule
+    kept = []
+    for intent in intents:
+        person = world.npcs.get(intent.actor_id)
+        if intent.source == "player" and person is not None and person.shift:
+            until = schedule.calendar_at(person.shift["until"], world.content).clock
+            _event(world, n, "failed", f"{person.name} could not {intent.kind}: they are on a shift until {until}.", actor=person.id, action=intent.kind)
             continue
         kept.append(intent)
     return kept

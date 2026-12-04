@@ -225,3 +225,26 @@ travels to a dungeon's mouth before entering, and is placed in the arrival squar
   character sets out at beat 720, enters at 756 and clears the dungeon.
 
 The 30-beat determinism digest (`tests/test_determinism_pypy.py`) did not move: NPC behaviour is unchanged.
+
+## Digests re-recorded for personal names and the starting kit (2026-12-04)
+
+Generated people now have real, unique names (names.py, config.yaml `names:`), and a created character starts in the basic
+kit of their class. Each digest was run twice on PyPy 3.12 and was the same both times.
+
+- **30-beat determinism digest** (`tests/test_determinism_pypy.py`): `25c648555d1865b7` (was `bef946ad77e7e335`). Moved on
+  purpose: events carry people's names.
+- **30 cycles** (scripted playtest): `ac580412e92ec9ce`, unchanged (its digest covers the input log and the overview, not names or gear).
+- **Dungeon run** (`demo`, 1500 beats): `d9edbc59346d2d58` (was `406a5f27b60b5f88`). The character still sets out at 720,
+  enters at 756 and clears the dungeon; the digest moved with the names in its events.
+
+## Odd jobs, and the errand end to end (2026-12-04)
+
+A player's character earns the coin for a first enhance by taking odd jobs (`work` action, `work.py`, config `location.work`):
+a four-hour shift for whoever runs the place (smithy, workshop, inn, market, fields, infirmary), inside an 08:00 to 18:00 day,
+so two shifts a day. The wage is 20 coin at an average fit, up to 30% more or less by the stat that suits the place (STR at the
+smithy, CHA at the inn), and is paid when the shift ends, from the employer's purse or, if they are short, the settlement's.
+Nothing is minted. A first enhance (100 coin) took 3.5 in-game days in `tests/test_errand_slice.py` (6 shifts, wages 17.8 to
+20.8, rent and tax included). A smith now works a player's commissioned piece 30 beats after taking it in (the CPU would
+pick it only by chance), and a player sees "Levy collected: +X coin" when an extortion or plunder lands on the slow clock.
+No digest moved: the 30-beat digest is still `25c648555d1865b7`, the 30-cycle playtest `ac580412e92ec9ce` and the dungeon
+run `d9edbc59346d2d58`.

@@ -5,9 +5,6 @@
   const WG = window.WG;
   const $ = WG.$, esc = WG.esc;
 
-  // A service the engine lists for a person (places.yaml services) and the menu action that carries it out. The menu's own
-  // entry for that action and that person says whether it can be taken now, and why not.
-  const SERVICE_ACTION = {enhance_gear: 'commission_enhance', enchant_gear: 'commission_enchant', teach_class: 'train_with'};
   const CAP = 8;          // a long list shows this many, and a button shows the rest
   let selected = null;    // the id of the person whose services are open
   const showAll = {places: false, people: false};
@@ -28,6 +25,19 @@
     const menu = (WG.state && WG.state.menu) || [];
     return menu.find(e => e.action === action && (target == null ? e.target == null : e.target === target)) || null;
   }
+  // While on an odd-jobs shift the character cannot move or sleep (playerview: shift). The reason is the same wherever it shows.
+  function shiftReason(loc) { return loc && loc.shift ? 'On a shift until ' + loc.shift.until : ''; }
+  WG.shiftReason = shiftReason;
+  // A menu target is a person id; show the name when the person is in view here (work targets always are).
+  WG.personName = function (id) {
+    const here = (WG.state && WG.state.location && WG.state.location.here) || [];
+    const p = here.find(x => x.id === id);
+    return p ? p.name : id;
+  };
+  function shiftLine(sh) {
+    return '<div class="window-body"><p class="lab">' + WG.icon('bag') + ' On a shift</p><p>Working for ' + esc(sh.employer.name) +
+      ', until ' + esc(sh.until) + '. About ' + esc(WG.minutesText(sh.beats_left)) + ' to go.</p></div>';
+  }
   function header(loc, s) {
     const t = loc.time || {};
     const parts = [loc.site ? loc.site.name : null, loc.place ? loc.place.name : null, (t.clock || '') + (t.phase ? ' · ' + WG.pretty(t.phase) : '')];
@@ -44,11 +54,11 @@
     const places = (loc.exits && loc.exits.places) || [];
     if (!places.length) return WG.empty('No other places here', 'Other places in this settlement appear here.');
     return '<ul class="rows indexed">' + capped(places, 'places').map(p => {
-      const why = p.open ? '' : 'Closed at this hour';
+      const why = shiftReason(loc) || (p.open ? '' : (p.opens_in != null ? 'Opens in ' + WG.minutesText(p.opens_in) : 'Closed at this hour'));
       return '<li><button type="button" class="row-btn no-icon"' + (why ? ' aria-disabled="true" aria-describedby="pw-' + esc(p.id) + '"' : '') +
         ' data-enter="' + esc(p.id) + '"><span class="t"><b>' + esc(p.name) + '</b><small>' + esc(WG.pretty(p.kind)) + ', ' +
         esc(WG.minutesText(p.beats)) + ' away</small>' + (why ? '<small class="reason" id="pw-' + esc(p.id) + '">' + esc(why) + '</small>' : '') +
-        '</span><span class="go"><span class="txt">' + (why ? 'Closed' : 'Enter') + '</span>' + WG.icon(why ? 'lock' : 'next') + '</span></button></li>';
+        '</span><span class="go"><span class="txt">' + (why ? (shiftReason(loc) ? 'Not now' : 'Closed') : 'Enter') + '</span>' + WG.icon(why ? 'lock' : 'next') + '</span></button></li>';
     }).join('') + '</ul>' + more(places, 'places');
   }
   function peopleRows(loc) {
@@ -69,10 +79,11 @@
   function servicesOf(p) {
     if (!p.services || !p.services.length) return '<div class="window-body"><p class="hint">Nothing to offer here.</p></div>';
     return '<div class="window-body">' + p.services.map(s => {
-      const action = SERVICE_ACTION[s.id];
-      const entry = action ? menuFor(action, p.id) : null;
+      // a service names the menu action that runs it (playerview: action); none means an intent with no button here
+      if (!s.action) return '<p class="hint">' + esc(s.label) + ': not run from this page.</p>';
+      const entry = menuFor(s.action, p.id);
       if (!entry) return '<p class="hint">' + esc(s.label) + ': not on the menu here yet. Use the Actions window.</p>';
-      if (entry.eligible) return '<div class="acts"><button type="button" class="btn primary" data-service-action="' + esc(action) +
+      if (entry.eligible) return '<div class="acts"><button type="button" class="btn primary" data-service-action="' + esc(s.action) +
         '" data-target="' + esc(p.id) + '">' + esc(s.label) + '</button></div>';
       return '<p class="reason">' + esc(s.label) + ': ' + esc(entry.reason || 'not now') + '</p>';
     }).join('') + '</div>';
@@ -82,7 +93,7 @@
     if (!ready.length) return '';
     return section('Ready to collect', '<ul class="rows indexed">' + ready.map(e =>
       '<li><button type="button" class="row-btn no-icon" data-collect="' + esc(e.target || '') + '"><span class="t"><b>' +
-      esc(e.label.replace('{target}', e.target || 'your work')) + '</b></span><span class="go"><span class="txt">Collect</span>' +
+      esc(e.label.replace('{target}', e.target ? WG.personName(e.target) : 'your work')) + '</b></span><span class="go"><span class="txt">Collect</span>' +
       WG.icon('next') + '</span></button></li>').join('') + '</ul>');
   }
   function waitRows(loc) {
@@ -106,6 +117,7 @@
     if (!s || !s.character || !loc) { box.innerHTML = ''; return; }
     WG.keepFocus(box, () => {
       box.innerHTML =
+        (loc.shift ? shiftLine(loc.shift) : '') +
         '<div class="window-body loc-head"><p class="lab">' + esc(header(loc, s)) + '</p>' + placeHere(loc) + '</div>' +
         section('Places here', placesRows(loc)) +
         section('People here', peopleRows(loc)) +

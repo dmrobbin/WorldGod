@@ -198,6 +198,31 @@ def build(content, spec: dict, seed: str = "creation"):
     return world, person, report
 
 
+WEAPON_ORDER = ("martial_weapon", "light_weapon", "staff", "orb")  # the first one a class is proficient in is its starting weapon
+
+
+def starting_kit(content, cls: str) -> list[dict]:
+    """The basic kit a new character starts in, as gear entries for `_equip`: a grade E weapon of a category the class is
+    proficient in, and grade E light armour, or a robe where the class may not wear light armour. It is iron where iron makes
+    that kind of thing (focus gear is not made of iron, so a caster's staff is cut crystal) and wool for the armour. It
+    matches what a new adventurer carries (config adventurers.gear), but follows the class's forbidden and proficient lists."""
+    info = content.classes[cls]
+    forbidden, proficient = info.get("forbidden", []), info.get("proficient", [])
+    materials = content.config["gear"]["materials"]
+    categories = content.config["gear"]["categories"]
+    kit = []
+    allowed = [c for c in WEAPON_ORDER if c in categories and c not in forbidden]
+    weapon = next((c for c in allowed if c in proficient), allowed[0] if allowed else None)  # a class with no weapon of its own carries a plain one, unskilled
+    if weapon:
+        kind = categories[weapon]["kind"]
+        material = "iron" if kind in materials["iron"] else next(m for m in sorted(materials) if kind in materials[m])
+        kit.append({"category": weapon, "material": material, "grade": "E"})
+    armour = "light_armour" if "light_armour" not in forbidden else "robe"
+    if armour in categories and armour not in forbidden:
+        kit.append({"category": armour, "material": "wool", "grade": "E"})
+    return kit
+
+
 def next_character_id(world, player_id: str) -> str:
     """An id for a player's new character that no person has had or ever will. The number is the count of people the world
     holds, as it always was, but never less than the counter: a count can fall (raiders scatter out of world.npcs), a counter

@@ -259,7 +259,7 @@ def test_the_exits_list_places_zones_and_sites_with_their_costs(world, content):
     exits = travel.exits(world, content, hero)
     assert {p["kind"] for p in exits["places"]} >= {"gate", "smithy", "inn"} and all(p["beats"] == 3 for p in exits["places"])
     assert hero.place not in {p["id"] for p in exits["places"]}
-    assert all(set(p) == {"id", "kind", "name", "beats", "open"} for p in exits["places"])
+    assert all(set(p) == {"id", "kind", "name", "beats", "open", "opens", "opens_in"} for p in exits["places"])
     assert len(exits["zones"]) in (3, 4) and all(z["beats"] >= 1 for z in exits["zones"])
     sites = {s["id"]: s["beats"] for s in exits["sites"]}
     assert sites[MILLBROOK] == 3 + 30 and sites[LOWMERE] == 3 + 48 and CAPITAL not in sites

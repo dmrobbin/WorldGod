@@ -8,7 +8,7 @@ from __future__ import annotations
 import threading
 import time
 
-from . import playerview, retention
+from . import playerview, retention, schedule
 from .cycle import run_cycle
 from .content import build_world, load_content
 from .gear import KINDS, count
@@ -218,6 +218,10 @@ def create_character(player_id: str, spec: dict) -> dict:
     spec = {"level": 3, **spec}  # level 1 has power exactly at the death threshold; adventurers start at 3 to 5
     region = "capital" if "capital" in world.regions else sorted(world.regions)[0]
     person_id = creation.next_character_id(world, player_id)  # never an id a dead or scattered person holds
+    # A character made with no gear named starts in the basic kit of their class, as every new adventurer does
+    # (make_into only wears what the spec names, so without this a created character had nothing to wear or to commission against).
+    if not spec.get("gear") and spec.get("classes") and spec["classes"][-1] in content.classes:
+        spec["gear"] = creation.starting_kit(content, spec["classes"][-1])  # the class they end creation in, which is what they wear it as
     person, report = creation.make_into(world, content, spec, person_id=person_id, region=region, player_id=player_id)
     _state["characters"][player_id] = person.id
     purse = content.config["economy"]["starting_coin"]  # the same start every CPU human gets, recorded in the ledger
@@ -263,7 +267,7 @@ def _last_cycle_for(person_id: str) -> dict:
 def player_view(player_id: str) -> dict:
     """What a player sees: the character, its menu, and the choice waiting for the next cycle.
 
-    Besides the keys below, "numbers" is the character's own numbers and "location" is where they are and what they can do from
+    Besides the keys below, "numbers" is the character's own numbers, "equipment" is each piece they wear with its bonus, "pending_levy" is coin they have set up that is not paid yet, and "location" is where they are and what they can do from
     there (None while the world has no places). Their shapes are written out in the docstring of worldgod.playerview, the one
     place the page binds to: hp, mp, xp, level, rank, the six stats, attack, armour, ward, speed, resistances and coin; and the
     time, region, zone, site, place, people here, exits, sleep and wait offers, trip and sleep state."""
@@ -283,6 +287,8 @@ def player_view(player_id: str) -> dict:
         "character": {"id": person.id, "name": person.name, "cls": person.cls, "level": person.level,
                       "region": person.region, "power": round(person.power, 1), "wealth": round(person.wealth, 1)},
         "numbers": playerview.numbers(world, content, person),
+        "equipment": playerview.equipment(world, content, person),
+        "pending_levy": playerview.pending_levy(world, content, person),
         "location": playerview.location(world, content, person, world.cycle) if world.sites else None,
         "menu": player_menu(world, content, person),
         "queued": {"action": queued.action_id, "target": queued.target_id} if queued else None,
@@ -495,6 +501,8 @@ def queue_move(player_id: str, to: dict) -> dict:
         raise ValueError("a character who is logged off or standing in cannot move")
     if person.asleep_until >= world.cycle:
         raise ValueError("they are asleep")
+    if person.shift:
+        raise ValueError(f"they are on a shift until {schedule.calendar_at(person.shift['until'], content).clock}")
     if to.get("type") == "stop":
         if person.trip is None:
             raise ValueError("they are not on a trip")
@@ -518,6 +526,8 @@ def queue_sleep(player_id: str, at: str) -> dict:
     if world is None or person_id not in world.npcs:
         raise ValueError("this player has no character in play")
     person = world.npcs[person_id]
+    if person.shift:
+        raise ValueError(f"they are on a shift until {schedule.calendar_at(person.shift['until'], content).clock}")
     if at == "wake":
         if not sleeping.is_asleep(person):
             raise ValueError("they are not asleep")

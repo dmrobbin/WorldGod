@@ -34,9 +34,10 @@ def faction_capacity(world, faction_id: str) -> int:
 
 def new_commoner(world, content, region_id: str, n: int, k: int, level: int) -> NPC:
     """A villager, born or present at the start, who belongs to no faction."""
+    from .names import name_person
     pid = f"commoner-{region_id}-{n}-{k}"
     person = NPC(
-        id=pid, name="Villager", faction=None, region=region_id, archetype="villager",
+        id=pid, name=name_person(world, content, pid) or "Villager", faction=None, region=region_id, archetype="villager",
         protected=False, cls="villager", order_affinity=50.0,
     )
     initialise(person, content.classes["villager"], world, content, start_level=level)

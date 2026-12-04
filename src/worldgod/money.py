@@ -154,9 +154,16 @@ def queue_levy(world, region_id: str, per_person: float, dst, reason: str) -> No
 
 def collect_levies(world) -> float:
     """Collect every levy the actions set up since the last slow tick, in the order they were set up."""
+    from .model import Event
     collected = 0.0
     for due in world.levies_due:
-        collected += levy(world, due["region"], due["per_person"], due["dst"], due["reason"])
+        got = levy(world, due["region"], due["per_person"], due["dst"], due["reason"])
+        collected += got
+        payee = world.npcs.get(due["dst"][1]) if due["dst"][0] == "person" else None
+        if payee is not None and payee.controlled_by:  # a player is told when what they set up lands
+            what = due["reason"].split(": ", 1)[-1]
+            world.events.append(Event(cycle=world.cycle, kind="levy", actor=payee.id, action="levy",
+                                      text=f"Levy collected: +{got:.1f} coin ({what})."))
     world.levies_due = []
     return collected
 

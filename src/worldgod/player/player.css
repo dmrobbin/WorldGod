@@ -398,3 +398,9 @@ details.cluster > summary:hover { background: var(--hover); }
   .init li { flex-basis: 104px; }
   #vitals.in-combat .hint, #vitals.in-combat .chips { display: none; }   /* in a fight the commands come first */
 }
+
+/* Equipment (Status): a long piece name wraps inside its row; the bonus and condition sit on one line under it. */
+.equip-name { overflow-wrap: anywhere; }
+.equip-line { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s2); margin-top: 2px; }
+.equip-row .t { display: grid; gap: 2px; min-width: 0; }
+.equip-row .t > small { display: block; color: var(--muted); font-size: var(--fs-small); overflow-wrap: anywhere; }

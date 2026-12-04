@@ -37,6 +37,19 @@ location:               # the location model: where people are, and how far apar
   encounter:
     chance: {near: 0.05, mid: 0.12, far: 0.25}   # per step into a zone with no settlement, by distance from one (a first guess)
     road_death: false   # nobody dies on the road for now (Daryl): a beaten player wakes at the nearest gate
+  work:                 # odd jobs: a player's character does a shift for the person who runs the place, and is paid when it ends (work.py)
+    hours: [8, 18]      # the working day: a shift starts and ends inside it, so at most two fit (a first guess: about 40 coin a day)
+    shift_beats: 40     # one shift is four in-game hours (10 beats an hour)
+    wage: 20            # coin one shift pays at an average fit. Paid by the employer, or by the settlement's purse if they are short;
+                        # nothing is minted, so a settlement that is drained pays no more. 100 coin (a first enhance) takes about 3 days of steady work, after rent and tax
+    fit: {base: 10, per_point: 0.02, cap: 0.3}   # each point of the place's stat above base adds this share to the wage, within +/- cap
+    kinds:              # the places that hire, and the stat that suits the work there (only where someone works there)
+      smithy: STR       # hauling and hammering
+      workshop: DEX     # fine hand work
+      inn: CHA          # serving and talking
+      market: CHA       # a stall and a good word
+      outskirts: STR    # the fields
+      infirmary: WIS    # tending the sick
   rules:                # where "in the region" becomes "at the same place": a target kind (or venue) mapped to region, zone, site or place
     player:             # the player side is live (G3): a player deals with a person only at the same place
       smith_in_region: place
@@ -49,6 +62,7 @@ location:               # the location model: where people are, and how far apar
       hostile_in_region: place
       rival_temple: place      # be at that shrine
       ready_gear: place        # collect from the smithy that holds it
+      employer_here: place     # take odd jobs from the person who runs the place you stand in
       venue: place             # a player does an action at the kind of place it is done at (an action's `venue:`)
     cpu: {}             # filled one kind at a time at G10
 
@@ -363,6 +377,7 @@ gear:                       # equipment: each item has a slot, a category (its k
     step: 0.15              # each enhancement multiplies the item's value by (1 + step), compounding: +3 is about 1.5x, +9 about 3.5x
     chance: [0.95, 0.85, 0.6, 0.4, 0.3, 0.2, 0.12, 0.07, 0.03]  # chance an attempt succeeds, for the attempt from +0, +1, ... +8
     cost: [100, 200, 400, 800, 1600, 3200, 6400, 12800, 25600]  # coin each attempt costs, from +0 up; lost on failure too
+    turnaround_beats: 30    # a crafter does a player's commissioned piece this many beats after taking it in (three in-game hours), at the next action tick
     crafters: [blacksmith, forgemaster, runesmith]  # the classes that can work gold into a piece; the crafter's skills change the odds and the cost
 
 mana:                       # the resource skills are paid from
@@ -587,6 +602,23 @@ lair:                      # the brood queen's lair: one permanent dungeon, buil
   theme: brood_lair
   region: marrow           # where it lies
   strength: 12.0           # far beyond rank A: only the very strongest parties could ever dare it
+
+names:                    # the names of generated people: a given name and a family name or a byname (names.py). Authored people keep theirs
+  byname_chance: 0.2      # share who go by a byname ("Brenna the Quiet") instead of a family name
+  given:                  # a name is onset + nucleus + optional coda + ending, 4 to 9 letters; a designer edits these lists
+    onset:   ["b", "br", "c", "d", "dr", "f", "g", "gr", "h", "j", "k", "l", "m", "n", "p", "r", "s", "sh", "t", "v", "w"]
+    nucleus: ["a", "e", "i", "o", "u", "ia"]
+    coda:    ["l", "n", "r", "s", "nd", "rn", "rk", "m", "lt", "ld", "v"]
+    ending:  ["a", "an", "ar", "e", "el", "en", "ia", "ic", "in", "is", "on", "or", "ra", "wen", "wyn", "ys"]
+  family:                 # family names run heavier, like old farm and craft names
+    onset:   ["b", "br", "d", "dr", "g", "gr", "h", "k", "m", "r", "s", "st", "t", "v", "w"]
+    nucleus: ["a", "e", "i", "o", "u", "ar", "or"]
+    coda:    ["l", "n", "r", "s", "th", "nd", "rn", "rk", "m"]
+    ending:  ["by", "den", "ford", "gar", "ham", "ley", "low", "more", "shaw", "stan", "ton", "wick", "worth", "wyn"]
+  bynames: ["the Red", "the Tall", "the Quiet", "the Lame", "the Bold", "the Young", "the Fair", "the Grey", "Lightfoot",
+            "Longstride", "Stonehand", "Quickhand", "Brightwater", "Fairweather", "Twofold", "Hollowell"]
+  avoid:                  # given and family names that must never come out: real people, gods and plain words the lists happen to make
+    [Dana, Dara, Gaia, Hera, Jana, Kara, Lana, Lena, Mara, Nora, Rena, Sara, Tara, Vera, Zara, Bear, Dear, Fear, Gear, Hear, Near, Tear, Wear, Brandon, Ganon, Luna, Luthor, Neron, Ciric]
 
 adventurers:              # adventurers who enter the realm to fill the gaps, and the ones who start in it
   ratio: 0.2              # about one adventurer for every five villagers; no new ones come while there is a surplus

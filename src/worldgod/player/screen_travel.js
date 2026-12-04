@@ -51,13 +51,16 @@
     box.textContent = text;
     box.className = 'msg good';
   }
+  // On a shift nothing can be entered; the shift's reason takes the place of a closed-hours reason.
   function row(to, label, small, beats, closedWhy) {
-    const dis = !!closedWhy;
+    const onShift = !!(view && view.shift);
+    const why = onShift ? WG.shiftReason(view.loc) : closedWhy;
+    const dis = !!why;
     return '<li><button type="button" class="row-btn no-icon"' + (dis ? ' aria-disabled="true" aria-describedby="why-' + esc(to.type + '-' + to.id) + '"' : '') +
       ' data-type="' + esc(to.type) + '" data-id="' + esc(to.id) + '">' +
       '<span class="t"><b>' + esc(label) + '</b><small>' + esc(small) + ', ' + esc(timeOf(beats)) + '</small>' +
-      (dis ? '<small class="reason" id="why-' + esc(to.type + '-' + to.id) + '">' + esc(closedWhy) + '</small>' : '') + '</span>' +
-      '<span class="go"><span class="txt">' + (dis ? 'Closed' : 'Go') + '</span>' + WG.icon(dis ? 'lock' : 'next') + '</span></button></li>';
+      (dis ? '<small class="reason" id="why-' + esc(to.type + '-' + to.id) + '">' + esc(why) + '</small>' : '') + '</span>' +
+      '<span class="go"><span class="txt">' + (dis ? (onShift ? 'Not now' : 'Closed') : 'Go') + '</span>' + WG.icon(dis ? 'lock' : 'next') + '</span></button></li>';
   }
   function drawList() {
     const ex = (view && view.exits) || {};
@@ -84,6 +87,12 @@
         '<p class="hint">Waking early gives no rest.</p></div></div></div>';
       return;
     }
+    if (view.shift) {
+      box.innerHTML = '<div class="window cool"><div class="in"><div class="window-body">' +
+        '<p class="lab">' + WG.icon('bag') + ' On a shift</p>' +
+        '<p class="reason">' + esc(WG.shiftReason(view.loc)) + '. You can sleep once it ends.</p></div></div></div>';
+      return;
+    }
     const s = view.sleep || {};
     const at = s.at || [];
     let buttons = '';
@@ -106,7 +115,7 @@
     view = {
       available: true, cycle: s.cycle, minutes_per_beat: 6, queued: queued,
       here: {place: loc.place ? loc.place.name : '', site: loc.site ? loc.site.name : '', zone: loc.zone ? loc.zone.id : ''},
-      asleep: !!loc.asleep, wakes: loc.asleep ? loc.asleep.until : null,
+      asleep: !!loc.asleep, wakes: loc.asleep ? loc.asleep.until : null, shift: loc.shift, loc: loc,
       trip: loc.trip ? {dest: loc.trip.dest, beats_left: loc.trip.beats_left} : null,
       exits: loc.exits, sleep: loc.actions.sleep,
     };

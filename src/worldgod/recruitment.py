@@ -18,6 +18,7 @@ from .character import initialise
 from .gear import make_item
 from .model import Event, NPC
 from .money import transfer
+from .names import name_person
 
 NAMES = ["Aldric", "Brenna", "Corwin", "Dessa", "Edric", "Fenna", "Garrick", "Hollis", "Isolde", "Jory",
          "Kestrel", "Lysa", "Marrek", "Nessa", "Oswin", "Perrin", "Rowan", "Sela", "Tobin", "Wren"]
@@ -67,7 +68,8 @@ def new_adventurer(world, content, n: int, k: int) -> NPC:
     while pid in world.npcs:
         k += 1
         pid = f"adventurer-{n}-{k}"
-    person = NPC(id=pid, name=rng.choice(NAMES), faction=faction, region=region,
+    stock_name = rng.choice(NAMES)  # still drawn, so the run's stream does not move; the name itself is now a person's own
+    person = NPC(id=pid, name=name_person(world, content, pid) or stock_name, faction=faction, region=region,
                  archetype="villager", protected=False, cls=cls, order_affinity=50.0)
     initialise(person, content.classes[cls], world, content, start_level=level)
     person.rank = content.config["ranks"]["letters"][0]
