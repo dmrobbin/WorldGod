@@ -120,6 +120,8 @@ def run_cycle(world: World, content, player_intents=(), progress=None) -> list[E
         evolve_monsters(world, content, n)   # monsters evolve once their bio-mass and requirements are met
     prog.stage("Payroll, food and taxes")
     if due.slow:
+        from .work import open_day
+        open_day(world, content)             # the day begins: odd jobs' wage fund is fixed from the treasuries as they stand now
         from .money import collect_levies
         collect_levies(world)                # levies that actions set up since the last slow tick are taken now
         payroll(world, content, n)           # employees are paid first; those unpaid refuse to work
@@ -407,6 +409,23 @@ def _apply_action(intent: Intent, world: World, content, rng, n: int) -> None:
     loot = {item: amount for item, amount in result["taken"].items() if amount > 0}
     if action.get("crime") and isinstance(actor, Player) and loot:
         _spawn_echo(world, content, actor, intent.target_id, loot, n)
+
+
+def apply_instant(world: World, content, intent: Intent, seq: int) -> list[Event]:
+    """Resolve one player's counter transaction now, while the world stands between two beats (docs/TOWN_AND_TIME.md, T3a).
+
+    It is the same code a beat runs for the same action (_apply_action), at the beat the world is at: no beat passes, no clock is due, no
+    one else decides anything. Its randomness is its own stream, keyed by the beat and the interaction's number, so it never touches the
+    beat's stream and a replay draws the same. Its events carry the beat the world stands at. Returns the events it made."""
+    n = world.cycle
+    start = len(world.events)
+    rng = random.Random(f"{world.seed}:{n}:i{seq}")
+    world.choices = dict((intent.payload or {}).get("choices") or {})
+    try:
+        _apply_action(intent, world, content, rng, n)
+    finally:
+        world.choices = {}
+    return world.events[start:]
 
 
 def _spawn_echo(world: World, content, thief: Player, victim_id: str, loot: dict, n: int) -> None:

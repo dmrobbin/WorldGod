@@ -60,6 +60,8 @@ def validate_content(c: Content) -> list[str]:
     errors.extend(enchant_problems(c))
     from .places import places_problems
     errors.extend(places_problems(c))
+    from .costs import time_problems
+    errors.extend(time_problems(c))  # each action's `time:` and `cost:` (docs/TOWN_AND_TIME.md, T1b)
     from .schedule import calendar_problems
     errors.extend(calendar_problems(c.config))  # the in-game calendar (validation rule 20)
     w = c.world
@@ -569,4 +571,6 @@ def build_world(content: Content, seed: str) -> World:
     create_lair(world, content)  # the brood queen's lair is part of the world from the start
     from .placebuild import build_places
     build_places(world, content)  # sites, places, and who lives and works where (docs/LOCATION_MODEL.md, 4.3)
+    from .work import open_day
+    open_day(world, content)  # day 0's odd-jobs wage fund (later days are fixed on the slow tick)
     return world

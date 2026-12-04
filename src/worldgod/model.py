@@ -526,6 +526,9 @@ class World:
     events: list[Event] = field(default_factory=list)
     decisions: list[Decision] = field(default_factory=list)
     input_log: dict = field(default_factory=dict)  # cycle -> player id -> the player intents that went into that cycle
+    instant_log: dict = field(default_factory=dict)  # beat -> [{"seq", "player_id", "intent"}]: counter transactions made while the world stood
+                                                     # at that beat (after it ran, before the next), in seq order (inputlog.record_instant)
+    instant_seq: int = 0                             # the next instant's number: one count for the whole world, so the order is total
     choices: dict = field(default_factory=dict)  # the choices the intent being applied carries (T10); empty otherwise
     levies_due: list = field(default_factory=list)  # levies set up by actions, collected on the slow tick (see money.collect_levies)
     released_players: list = field(default_factory=list)  # player ids whose character died: each returns to creation (playerchar.py)

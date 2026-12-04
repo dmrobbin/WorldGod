@@ -885,6 +885,15 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(400, {"ok": False, "error": str(error)})
             return self._json(200, {"ok": True, **done})
 
+        if path == "/api/player/interact":   # a counter transaction (an action whose time is instant): done now, no beat passes
+            from . import session
+            try:
+                done = session.interact(str(body.get("player", "p1")), str(body.get("action", "")), body.get("target"),
+                                        body.get("choices") or {})
+            except ValueError as error:
+                return self._json(400, {"ok": False, "error": str(error)})
+            return self._json(200, {"ok": True, **done})
+
         if path == "/api/session/fastforward":
             from . import session
             try:

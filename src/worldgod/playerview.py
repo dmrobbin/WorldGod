@@ -28,11 +28,15 @@ location(world, content, person, beat) -> {
     "site":   {"id", "kind", "size", "name"} | None,                               # None in open country or on the road
     "place":  {"id", "kind", "name", "label", "description", "open": bool, "opens": hour, "closes": hour,
                "home": bool, "owner": {"id", "name"}?} | None,                     # a home is drawn here, not stored
-    "here":   [{"id", "name", "role", "known": bool, "services": [{"id", "label", "action": str | None, "provider_kind": str | None}]}],
+    "here":   [{"id", "name", "role", "known": bool, "services": [{"id", "label", "action": str | None, "provider_kind": str | None, "price": cost block | None, "time": time block | None}]}],
                                                                                    # people at the same place, staff and people met; a service
                                                                                    # runs the menu action `action` (None: an intent, not an action)
     "crowd":  int,                                                                 # others there that are neither (a crowd of about N)
-    "exits":  {"places": [...], "homes": [...], "zones": [...], "sites": [...]},   # travel.exits; sites limited to ones the character knows
+    "exits":  {"places": [...], "homes": [...], "zones": [...], "sites": [...]},   # travel.exits; sites limited to ones the character knows.
+                                                                                   # Each exits.places[i] also has "services": [{"id", "label", "action", "provider_kind",
+                                                                                   # "price", "time" (as in here[].services), "provider": {"id", "name"}, "present": bool
+                                                                                   # (the provider is there now, awake), "open": bool (the place is open now)}]: what that
+                                                                                   # place offers, so the town list can be searched; [] where it offers nothing
     "actions": {"sleep": {"available", "at": ["inn", "home"], "fee", "wakes", "why_not"},
                 "wait": {"until": [{"hour": int, "label": str, "beats": int, "places": [place id]}]}},
                                                                                    # wait is a pacing control: the session runs the beats. The label
@@ -47,12 +51,43 @@ pending_levy(world, content, person) -> {"count": int, "estimate": float, "arriv
                                   # session.player_view puts it under "pending_levy": coin the character has set up (extort, plunder) that
                                   # lands on the slow clock; when it lands the log says "Levy collected: +X coin (...)"
 
+The menu (agents.player_menu, in session.player_view["menu"]) gains these keys on every entry (docs/TOWN_AND_TIME.md, T1; the old keys stay):
+
+    "time":      {"kind": "instant" | "timed", "beats": int, "label": "No time passes" | "4 h" | "6 min"}
+                 # costs.time_of: from the action's `time:` in actions.yaml (default timed, one beat). "instant" is a counter
+                 # transaction (commission, collect, buy, sell): it will resolve at once when the world waits for the player (T3);
+                 # until then it is still applied on the next beat, and the label is the promise.
+    "cost":      {"coin": float, "earns": float, "ready_in_beats": int | None, "paid": "now" | "on_ready", "label": str}
+                 # coin the character pays (a commission's price), coin they can expect to be paid (a shift's wage), and how long a
+                 # commissioned piece takes. "on_ready": the coin is taken when the crafter does the work, not at the counter (the refusal
+                 # still asks for it up front: it is what you will need then). ready_in_beats is counted from the beat the piece is handed
+                 # in to the beat it is done, the way the smith works (costs.ready_in): only on the smith's action tick, while the
+                 # smithy is open and the smith is on shift, one piece a tick, so it is 30 beats plus up to 11 for the tick, and the next
+                 # morning if it would fall after closing. The label is ready to show: "100 coin, paid when it's ready · ready in about
+                 # 3 h 54 min", "about 20 coin", or "".
+    "missing":   [{"what": "coin" | "place" | "here" | "hiring" | "open" | "early" | "late" | "busy" | "fund" | "land" | "role" | "other",
+                   "label": str, "need"?: x, "have"?: x}]
+                 # empty when eligible. "coin" carries need and have and the label "You have 50 of 100 coin"; "place" the kind of place
+                 # needed and the one they are in; "other" is a refusal with no structure yet (the label is the old `reason`).
+    "next_step": None | {"kind": "action" | "move" | "wait" | "info", "label": str, ...}
+                 # None when eligible or when nothing can be done about it. "action": {"action", "target", "time", "cost"} to pass to
+                 # queue_action ("Earn it here: take odd jobs (4 h, about 20 coin)"). "move": {"to": {"type", "id"}, "beats", "open",
+                 # "opens"?} to pass to queue_move. "wait": {"hour", "beats"}, a Wait until that hour. "info": words only.
+
+An entry whose "time"."kind" is "instant" is done with session.interact (POST /api/player/interact {player, action, target, choices}) rather
+than queue_action: it resolves at once, no beat passes, and the answer is {"events": [event rows], "beat": int, "seq": int}. It is refused (400,
+with the reason) when it is not eligible, is not instant, or the character is busy (on a shift, asleep, on a trip). The menu and the
+shapes above do not change; after an interaction the page asks for player_view again.
+
+Each service on a person in location["here"] gains "price" (a cost block as above, or None) and "time" (a time block, or None): the
+price of that service for this character with that provider ("Improve gear": {"coin": 100, "ready_in_beats": 30, "paid": "on_ready", "label": "100 coin, paid when it's ready · ready in about 3 h"}).
+
 The work action (menu): {"action": "work", "label": "took odd jobs for {target}", "target": <employer person id>, ...}. It is eligible
 only where someone who runs the place is hiring; the reason says why not. A shift pays its wage when it ends, and the log says who paid.
 """
 from __future__ import annotations
 
-from . import locations, schedule, sleeping, travel, work
+from . import costs, locations, schedule, sleeping, travel, work
 from .character import xp_to_reach
 from .combat import STATS, combatant_of_person
 from .gear import effective_stat
@@ -137,15 +172,50 @@ def _place(world, content, person) -> dict | None:
             "open": travel.is_open(world, content, place.id), "opens": lo, "closes": hi, "home": False}
 
 
-def _services(world, content, other, place_id: str) -> list:
-    """What a person offers where they stand: the services of the kind of place they work at, if it is this one."""
+def _services(world, content, other, place_id: str, person=None) -> list:
+    """What a person offers where they stand: the services of the kind of place they work at, if it is this one. Seen by `person`, each
+    carries its price and its time (costs.describe, for that person taking the action with this provider)."""
     place = world.places.get(other.workplace)
     if place is None or place.id != place_id:
         return []
     services = content.places.get("services") or {}
-    return [{"id": sid, "label": services[sid].get("label", sid), "action": services[sid].get("action"),
-             "provider_kind": services[sid].get("provider_kind")} for sid in content.places["kinds"][place.kind].get("services") or []
-            if sid in services]
+    out = []
+    for sid in content.places["kinds"][place.kind].get("services") or []:
+        if sid not in services:
+            continue
+        spec = services[sid]
+        row = {"id": sid, "label": spec.get("label", sid), "action": spec.get("action"), "provider_kind": spec.get("provider_kind"),
+               "price": None, "time": None}
+        if person is not None and spec.get("action") in content.actions:
+            info = costs.describe(world, content, person, spec["action"], other.id)
+            row["price"], row["time"] = info["cost"], info["time"]
+        elif person is not None and sid == "sleep_at_inn":  # an intent, not an action: a room costs the inn's fee, and the night is the time
+            row["price"] = costs.cost_block(content, coin=sleeping.fee(content))
+        out.append(row)
+    return out
+
+
+def _place_services(world, content, person, exits: dict) -> None:
+    """Give each place the character could walk to in this settlement the services it offers, so the town list can be searched ("gear" finds
+    the smithy) without the character standing there. Each service names who provides it: the staff member who works at the place, one who is
+    there now first. Only the places in `exits` are listed, and those are the ones in the settlement the character is in."""
+    wanted = {p["id"] for p in exits.get("places", [])}
+    staff: dict = {}
+    for other in sorted(world.npcs.values(), key=lambda n: n.id):
+        if other.workplace in wanted and not other.hidden and "wild" not in other.tags and not other.controlled_by:
+            staff.setdefault(other.workplace, []).append(other)
+    for entry in exits.get("places", []):
+        pid, rows, seen = entry["id"], [], set()
+        open_now = travel.is_open(world, content, pid)
+        for other in sorted(staff.get(pid, []), key=lambda n: (n.place != pid or n.asleep_until >= 0, n.id)):  # whoever is there and awake first
+            for row in _services(world, content, other, pid, person):
+                if row["id"] in seen:
+                    continue
+                seen.add(row["id"])
+                row.update({"provider": {"id": other.id, "name": other.name}, "present": other.place == pid and other.asleep_until < 0,
+                            "open": open_now})
+                rows.append(row)
+        entry["services"] = rows
 
 
 def _here(world, content, person) -> tuple[list, int]:
@@ -156,7 +226,7 @@ def _here(world, content, person) -> tuple[list, int]:
         other = world.npcs[other_id]
         if other_id == person.id or other.hidden or "wild" in other.tags:
             continue
-        services = _services(world, content, other, person.place)
+        services = _services(world, content, other, person.place, person)
         if services or other_id in met or other.controlled_by:
             named.append({"id": other.id, "name": other.name, "role": other.cls.replace("_", " "), "known": other_id in met,
                           "services": services})
@@ -211,6 +281,8 @@ def location(world, content, person, beat: int, about: str | None = None) -> dic
                   if zone is not None and (zone.id in f.zones or zone.id in f.course)]
     here, crowd = _here(world, content, person)
     exits = travel.exits(world, content, person, known=locations.known_sites(world, person)) if person.zone and not person.trip else {}
+    if exits:
+        _place_services(world, content, person, exits)
     trip = person.trip
     return {
         "time": cal.as_dict(),

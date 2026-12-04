@@ -101,6 +101,7 @@ repair_for_coin:
   effects:
     earn: 2
 buy_supplies:
+  time: {kind: instant}       # a transaction at a counter: nothing but the exchange takes time (docs/TOWN_AND_TIME.md)
   label: bought supplies
   venue: market
   tags:
@@ -569,6 +570,7 @@ enhance:
   effects:
     enhance: true
 commission_enchant:
+  time: {kind: instant}       # a transaction at a counter: nothing but the exchange takes time (docs/TOWN_AND_TIME.md)
   label: commissioned an enchantment from {target}
   venue: target
   tags:
@@ -580,6 +582,7 @@ commission_enchant:
   effects:
     hand_over_gear: enchant
 buy_essence:
+  time: {kind: instant}       # a transaction at a counter: nothing but the exchange takes time (docs/TOWN_AND_TIME.md)
   label: bought brood essence at the market
   venue: market
   tags:
@@ -603,6 +606,7 @@ enchant:
   effects:
     enchant: true
 commission_enhance:
+  time: {kind: instant}       # a transaction at a counter: nothing but the exchange takes time (docs/TOWN_AND_TIME.md)
   label: commissioned an enhancement from {target}
   venue: target
   tags:
@@ -614,6 +618,7 @@ commission_enhance:
   effects:
     hand_over_gear: true
 work:                       # odd jobs for a player's character (work.py): a shift for whoever runs the place; the CPU has no targets for it
+  time: {kind: timed, beats_from: location.work.shift_beats}   # a shift is four in-game hours
   label: took odd jobs for {target}
   tags:
   - economy
@@ -624,6 +629,7 @@ work:                       # odd jobs for a player's character (work.py): a shi
   effects:
     work: true
 collect_gear:
+  time: {kind: instant}       # a transaction at a counter: nothing but the exchange takes time (docs/TOWN_AND_TIME.md)
   label: collected {target} from the crafter
   venue: target
   tags:
@@ -790,6 +796,7 @@ tend_sick:
     stability: 2
     earn: 3
 trade_grain:
+  time: {kind: instant}       # a transaction at a counter: nothing but the exchange takes time (docs/TOWN_AND_TIME.md)
   label: bought grain to carry
   venue: market
   tags:
@@ -803,6 +810,7 @@ trade_grain:
       item: grain
       qty: 3
 trade_iron:
+  time: {kind: instant}       # a transaction at a counter: nothing but the exchange takes time (docs/TOWN_AND_TIME.md)
   label: bought iron to carry
   venue: market
   tags:
@@ -816,6 +824,7 @@ trade_iron:
       item: iron
       qty: 2
 sell_held:
+  time: {kind: instant}       # a transaction at a counter: nothing but the exchange takes time (docs/TOWN_AND_TIME.md)
   label: sold goods to the locals
   venue: market
   tags:

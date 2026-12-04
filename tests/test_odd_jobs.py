@@ -88,6 +88,7 @@ def test_it_is_refused_when_the_days_wage_fund_is_spent_and_it_refills_the_next_
     smith, hero = _smith_and_hero(world, content)
     realm, cfg = _realm(world, smith), content.config["location"]["work"]["fund"]
     realm.treasury = cfg["floor"] + 10.0  # a day's fund of share * 10: too little for one shift
+    work.open_day(world, content)  # the day's budget is fixed at the day boundary, from the treasury as it stands then
     reason = requirements_met(content.actions["work"], hero, world, smith.id)
     assert "spent its wage fund for odd jobs" in reason and realm.name in reason
     entry = next(e for e in agents.player_menu(world, content, hero) if e["action"] == "work" and e["target"] == smith.id)
@@ -98,6 +99,7 @@ def test_it_is_refused_when_the_days_wage_fund_is_spent_and_it_refills_the_next_
     world.cycle += content.config["time"]["clocks"]["slow_every"]  # the next day: the fund is worked out again from the treasury
     _at(world, content, 9)
     world.cycle += 240
+    work.open_day(world, content)  # the slow tick that begins the day
     locations.put(world, smith, smith.home, smith.workplace)
     assert work.fund_left(world, content, realm.id) == pytest.approx(1000.0 * cfg["share"])
     assert requirements_met(content.actions["work"], hero, world, smith.id) is None
@@ -107,6 +109,7 @@ def test_shifts_spend_the_days_fund_between_them(world, content):
     smith, hero = _smith_and_hero(world, content)
     realm, cfg = _realm(world, smith), content.config["location"]["work"]["fund"]
     realm.treasury = cfg["floor"] + 50.0 / cfg["share"]  # a fund of 50: two shifts of 20 to 26, not three
+    work.open_day(world, content)
     first = work.fund_left(world, content, realm.id)
     _work(world, hero, smith)
     assert work.fund_left(world, content, realm.id) == pytest.approx(first - hero.shift["wage"])
@@ -223,3 +226,39 @@ def test_a_piece_goes_back_untouched_if_the_owner_can_no_longer_pay(world, conte
         run_cycle(world, content, [])
     assert item.custody is None and not item.ready and item.enhancement == 0
     assert any("back unworked" in e.text for e in world.events if e.actor == hero.id)
+
+
+def test_the_days_fund_is_fixed_by_the_world_not_by_when_the_menu_was_read(content):
+    """Reads are not logged, so a read must not decide anything: two worlds that differ only in when the menu was first looked at (before
+    or after the treasury moved) have the same fund and the same shift."""
+    outcomes = []
+    for read_early in (True, False):
+        world = build_world(content, "demo")
+        smith, hero = _smith_and_hero(world, content)
+        realm = _realm(world, smith)
+        budget = work.fund_left(world, content, realm.id)
+        if read_early:
+            agents.player_menu(world, content, hero)
+        realm.treasury -= 400.0  # the realm spends during the day
+        if not read_early:
+            agents.player_menu(world, content, hero)  # the first look comes late
+        _at(world, content, 17)
+        agents.player_menu(world, content, hero)  # and again at another hour
+        _at(world, content, 9)
+        assert work.fund_left(world, content, realm.id) == pytest.approx(budget)
+        _work(world, hero, smith)
+        outcomes.append((budget, hero.shift["wage"], work.fund_left(world, content, realm.id)))
+    assert outcomes[0] == pytest.approx(outcomes[1])
+
+
+def test_each_slow_tick_fixes_the_next_days_fund_from_the_treasuries_as_they_stand(content):
+    world = build_world(content, "demo")
+    cfg = content.config["location"]["work"]["fund"]
+    assert world.work_fund["day"] == 0 and set(world.work_fund) == {"day", *world.factions}
+    slow = content.config["time"]["clocks"]["slow_every"]
+    _run(world, content, slow - 1)
+    assert world.work_fund["day"] == 0
+    treasuries = {fid: f.treasury for fid, f in world.factions.items()}
+    run_cycle(world, content, [])  # the slow tick that begins day 1
+    assert world.work_fund["day"] == 1
+    assert world.work_fund["crown"] == pytest.approx(max(0.0, treasuries["crown"] - cfg["floor"]) * cfg["share"])

@@ -49,7 +49,8 @@
 
   WG.screens.actions = {
     onState: function (state) {
-      entries = state.menu || [];
+      // what happens in a place is listed in that place (screen_location); this window keeps what you can do anywhere
+      entries = (state.menu || []).filter(e => !(WG.inPlace && WG.inPlace(e)));
       render();
       // say the chosen action the way its row reads, not by its id
       const picked = state.queued && entries.find(e => sameAsQueued(e));

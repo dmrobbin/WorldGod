@@ -75,7 +75,7 @@ def test_the_people_with_a_trade_here_are_named_with_what_they_offer_and_the_res
     smiths = [p for p in loc["here"] if p["services"]]
     assert smiths and smiths[0]["services"][0]["id"] == "enhance_gear" and smiths[0]["services"][0]["label"] == "Improve gear"
     assert smiths[0]["services"][0]["action"] == "commission_enhance" and smiths[0]["services"][0]["provider_kind"] == "smith_in_region"
-    assert all({"id", "label", "action", "provider_kind"} == set(sv) for p in loc["here"] for sv in p["services"])
+    assert all({"id", "label", "action", "provider_kind", "price", "time"} == set(sv) for p in loc["here"] for sv in p["services"])  # price and time: T1
     assert loc["place"]["kind"] == "smithy" and loc["place"]["opens"] == 8 and loc["place"]["closes"] == 18
 
 
@@ -176,3 +176,27 @@ def test_a_shut_place_in_the_exits_says_when_it_opens(started):
     places = {p["kind"]: p for p in travel.exits(world, content, hero)["places"]}
     assert places["smithy"]["open"] is False and places["smithy"]["opens"] == 8 and places["smithy"]["opens_in"] == 120
     assert places["gate"]["open"] is True and places["gate"]["opens_in"] is None
+
+
+def test_each_place_in_town_lists_what_it_offers_with_who_and_whether_it_is_open(started):
+    world, content, hero = started
+    square = next(p for p in world.sites[CAPITAL].places if world.places[p].kind == "square")
+    smithy = next(p for p in world.sites[CAPITAL].places if world.places[p].kind == "smithy" and any(n.workplace == p for n in world.npcs.values()))
+    world.cycle = 90  # nine in the morning: the smithy is open
+    locations.settle(world, content)
+    locations.put(world, hero, CAPITAL, square)
+    places = {p["id"]: p for p in playerview.location(world, content, hero, world.cycle)["exits"]["places"]}
+    assert set(places[smithy]) >= {"services"}
+    gear = next(sv for sv in places[smithy]["services"] if sv["id"] == "enhance_gear")
+    assert gear["label"] == "Improve gear" and gear["action"] == "commission_enhance" and gear["open"] is True
+    assert gear["provider"]["id"] in world.npcs and gear["provider"]["name"] == world.npcs[gear["provider"]["id"]].name
+    assert gear["present"] is (world.npcs[gear["provider"]["id"]].place == smithy)
+    from worldgod.gear import enhance_cost
+    assert gear["price"]["coin"] == pytest.approx(enhance_cost(content, 0, world, world.npcs[gear["provider"]["id"]]))  # this smith's price (their skills take a share off)
+    assert gear["price"]["label"].endswith("ready in about 3 h") and gear["time"]["label"] == "No time passes"
+    assert all(isinstance(p["services"], list) for p in places.values())  # [] where a place offers nothing
+    assert len({sv["id"] for sv in places[smithy]["services"]}) == len(places[smithy]["services"])  # one row per service
+    world.cycle = 50  # five in the morning: the same place, shut
+    locations.settle(world, content)
+    shut = {p["id"]: p for p in playerview.location(world, content, hero, world.cycle)["exits"]["places"]}
+    assert next(sv for sv in shut[smithy]["services"] if sv["id"] == "enhance_gear")["open"] is False

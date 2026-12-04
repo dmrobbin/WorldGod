@@ -139,6 +139,10 @@ def player_menu(world: World, content, person) -> list[dict]:
             reason = requirements_met(action, person, world, target_id)
             entries.append({"action": action_id, "label": action.get("label", action_id), "target": target_id,
                             "eligible": reason is None, "reason": reason or ""})
+    from .refusals import for_entry
+    memo: dict = {}  # steps every ineligible entry would repeat (where to earn coin) are worked out once per menu
+    for entry in entries:
+        entry.update(for_entry(world, content, person, entry, memo))  # time, cost, and for a refusal what is missing and the next step
     return sorted(entries, key=lambda e: (not e["eligible"], e["label"], str(e["target"])))
 
 

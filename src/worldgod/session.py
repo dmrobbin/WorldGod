@@ -255,6 +255,44 @@ def queue_action(player_id: str, action_id: str, target_id) -> dict:
     return {"queued": action_id, "target": target_id}
 
 
+def interact(player_id: str, action_id: str, target_id, choices: dict | None = None) -> dict:
+    """A counter transaction (commission, collect, buy, sell: an action whose `time` is instant) happens now. No beat passes and nothing else
+    in the world moves: the action resolves at the beat the world stands at, is logged under it with its place in the order (inputlog),
+    and its events come back at once. `choices` are the town choices a commission carries (piece, option, essence), as for a queued action.
+
+    Refused, with the reason, if it is not on the menu, is not instant (queue it instead), is not eligible, or the character is busy: on a
+    shift, asleep, on a trip, logged off or standing in. Returns {"events": [rows], "beat": int, "seq": int}."""
+    from . import inputlog
+    from .agents import player_menu
+    from .cycle import Intent, apply_instant
+    world, content = current()
+    person_id = _state["characters"].get(player_id)
+    if world is None or person_id not in world.npcs:
+        raise ValueError("this player has no character in play")
+    person = world.npcs[person_id]
+    if person.held or person.stand_in:
+        raise ValueError("a character who is logged off or standing in cannot do that")
+    if person.shift or person.trip or person.asleep_until >= 0:
+        raise ValueError("they are busy")
+    entry = next((e for e in player_menu(world, content, person) if e["action"] == action_id and e["target"] == target_id), None)
+    if entry is None:
+        raise ValueError("that is not on the menu")
+    if entry["time"]["kind"] != "instant":
+        raise ValueError("that takes time: choose it as an action instead")
+    if not entry["eligible"]:
+        raise ValueError(entry["reason"] or "that cannot be done now")
+    _touch(player_id)
+    intent = Intent(actor_id=person_id, kind="action", action_id=action_id, target_id=target_id, timestamp=0.5, source="player",
+                    player_id=player_id, payload={"choices": dict(choices or {})})
+    with _lock:
+        seq = inputlog.record_instant(world, intent)
+        made = apply_instant(world, content, intent, seq)
+        rows = _event_rows(world, made)
+        if _state["history"]:  # the log the page shows for the last beat gains what the counter did
+            _state["history"][-1]["events"].extend(rows)
+    return {"events": rows, "beat": world.cycle, "seq": seq}
+
+
 def _last_cycle_for(person_id: str) -> dict:
     """What happened to this character in the last cycle played: their own events, in order."""
     if not _state["history"]:

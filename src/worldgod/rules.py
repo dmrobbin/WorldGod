@@ -72,18 +72,26 @@ def _players_piece(world: World, item_id) -> bool:
     return owner is not None and bool(owner.controlled_by)
 
 
-def requirements_met(action: dict, actor, world: World, target_id: str | None = None) -> str | None:
-    """Return None if the action may run now, otherwise the reason it can't."""
-    req = action.get("requires", {})
-    effects = action.get("effects", {})
-
+def venue_gap(action: dict, actor, world: World) -> str | None:
+    """The kind of place a player must be at for this action, if they are somewhere else (None: they are where it is done, or it needs no place)."""
     venue = action.get("venue")
     if venue and getattr(actor, "controlled_by", "") and scope_for(world, actor, "venue") == "place":  # a player does it where it is done
         kinds = (getattr(world.content, "places", None) or {}).get("kinds", {})
         if venue in kinds:
             where = world.places.get(actor.place)
             if where is None or where.kind != venue:
-                return f"you need to be at the {kinds[venue]['label'].lower()} for that"
+                return venue
+    return None
+
+
+def requirements_met(action: dict, actor, world: World, target_id: str | None = None) -> str | None:
+    """Return None if the action may run now, otherwise the reason it can't."""
+    req = action.get("requires", {})
+    effects = action.get("effects", {})
+
+    wrong_place = venue_gap(action, actor, world)
+    if wrong_place:
+        return f"you need to be at the {world.content.places['kinds'][wrong_place]['label'].lower()} for that"
 
     if _takes_from_target(effects) and target_id in world.npcs and shielded(world.npcs[target_id]) and not shielded(actor):
         return "they are beyond a thief's reach"  # the player shield: no one robs a player's character (for now)

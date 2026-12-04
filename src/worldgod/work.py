@@ -58,16 +58,29 @@ def owner_of(world, place):
     return region.owner if region is not None and region.owner in world.factions else None
 
 
-def fund_left(world, content, faction: str) -> float:
-    """What the faction's wage fund still has for today: a share of its treasury above a floor, set when the day's first shift asks
-    (the slow clock's day), and spent as shifts begin. A new day refills it from what the treasury holds then."""
-    cfg = config(content)["fund"]
+def open_day(world, content) -> None:
+    """Fix the wage fund for the day that begins now: each faction's budget is a share of its treasury above a floor, as the treasury stands
+    at this moment. Called when the world is built (day 0) and at the head of every slow tick (the day boundary), so the budget is a fact of
+    the world's history. Nothing a player does, and no one's looking at the menu, can change it (the old lazy version set it on the first
+    read of the day, so what a player had looked at, and when, changed the budget and a replay could differ)."""
+    cfg = config(content).get("fund")
+    if not cfg:
+        return
     day = world.cycle // content.config["time"]["clocks"]["slow_every"]
+    world.work_fund = {"day": day, **{fid: max(0.0, f.treasury - cfg["floor"]) * cfg["share"] for fid, f in sorted(world.factions.items())}}
+
+
+def fund_left(world, content, faction: str) -> float:
+    """What the faction's wage fund still has for today: the budget open_day fixed at the start of the day, less the shifts begun since.
+    This is a read and changes nothing. (A world built by hand, or saved before the fund existed, has no budget for the day: then it is
+    fixed from the treasury on the first ask, as it used to be. Worlds built by build_world never take that road.)"""
     state = world.__dict__.setdefault("work_fund", {})  # (a world saved before odd jobs has no such field yet)
-    if state.get("day") != day:
-        state.clear()
-        state["day"] = day
-    if faction not in state:
+    day = world.cycle // content.config["time"]["clocks"]["slow_every"]
+    if state.get("day") != day or faction not in state:
+        if state.get("day") != day:
+            state.clear()
+            state["day"] = day
+        cfg = config(content)["fund"]
         state[faction] = max(0.0, world.factions[faction].treasury - cfg["floor"]) * cfg["share"]
     return state[faction]
 
@@ -79,35 +92,42 @@ def _day_end(content, place) -> int:
     return min(end, close) if close < 24 else end
 
 
-def refusal(world, content, person, employer_id) -> str | None:
-    """Why this person cannot start a shift for that employer now, or None if they can."""
+def blocker(world, content, person, employer_id) -> tuple[str, str] | None:
+    """(what, why) this person cannot start a shift for that employer now, or None if they can. `what` is the kind of block, so the menu can
+    say what to do about it: "role", "busy", "hiring", "open", "early", "late", "land" or "fund"."""
     if not getattr(person, "controlled_by", ""):
-        return "only a player's character takes odd jobs for now"
+        return "role", "only a player's character takes odd jobs for now"
     if person.shift:
         until = schedule.calendar_at(person.shift["until"], content).clock
-        return f"you are already on a shift until {until}"
+        return "busy", f"you are already on a shift until {until}"
     if person.trip or person.asleep_until >= 0:
-        return "you are busy"
+        return "busy", "you are busy"
     employer = world.npcs.get(employer_id)
     place = world.places.get(person.place)
     if employer is None or place is None or not employer_of(world, content, person, employer):
-        return "no one here is hiring"
+        return "hiring", "no one here is hiring"
     if not travel.is_open(world, content, place.id):
-        return f"the {content.places['kinds'][place.kind]['label'].lower()} is shut"
+        return "open", f"the {content.places['kinds'][place.kind]['label'].lower()} is shut"
     cfg = config(content)
     now = schedule.calendar_at(world.cycle, content)
     start, end = cfg["hours"][0], _day_end(content, place)
     if now.hour < start:
-        return f"odd jobs start at {start:02d}:00"
+        return "early", f"odd jobs start at {start:02d}:00"
     if now.hour >= end or schedule.beats_until(world.cycle, content, end % 24) < cfg["shift_beats"]:
-        return f"too late for a full shift: the work day ends at {end:02d}:00"
+        return "late", f"too late for a full shift: the work day ends at {end:02d}:00"
     wage = wage_for(world, content, person, place)
     faction = owner_of(world, place)
     if faction is None:
-        return "no realm holds this land to pay for odd jobs"
+        return "land", "no realm holds this land to pay for odd jobs"
     if fund_left(world, content, faction) < wage:
-        return f"{world.factions[faction].name} has spent its wage fund for odd jobs today"
+        return "fund", f"{world.factions[faction].name} has spent its wage fund for odd jobs today"
     return None
+
+
+def refusal(world, content, person, employer_id) -> str | None:
+    """Why this person cannot start a shift for that employer now, or None if they can."""
+    blocked = blocker(world, content, person, employer_id)
+    return blocked[1] if blocked else None
 
 
 def start(world, content, person, employer_id, beat: int) -> dict:

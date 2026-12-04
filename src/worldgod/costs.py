@@ -1,0 +1,190 @@
+"""What a player's choice takes and costs, said before it is made (docs/TOWN_AND_TIME.md, T1b).
+
+Everything here only reads. An action declares how long it takes in actions.yaml, only when it differs from the default:
+
+    time: {kind: instant}                        # a transaction at a counter: no time passes (the engine runs it at once in T3)
+    time: {kind: timed, beats: 40}               # a fixed number of beats
+    time: {kind: timed, beats_from: location.work.shift_beats}   # the beats come from a config value
+    cost: {coin: 5, earns: 0, ready_in_beats: 0} # optional flat figures, for an action no other source prices
+
+An action with no `time` is timed and takes DEFAULT_BEATS. Prices are not repeated in yaml: they come from where the game already keeps
+them (the enhancement and enchantment tables, the market price, the wage), and `cost:` only fills in for an action with no such source.
+describe() puts both answers in the shapes the page binds to (documented in worldgod.playerview).
+"""
+from __future__ import annotations
+
+from . import schedule
+
+DEFAULT_BEATS = 1          # an action with no `time:` is timed and takes one beat (6 in-game minutes)
+TIME_KINDS = ("instant", "timed")
+INSTANT_LABEL = "No time passes"
+
+
+def _num(x: float) -> str:
+    return f"{x:.0f}" if abs(x - round(x)) < 0.05 else f"{x:.1f}"
+
+
+def coin_text(x: float) -> str:
+    """'100 coin', '12.5 coin'."""
+    return f"{_num(x)} coin"
+
+
+def minutes_per_beat(content) -> float:
+    return 24 * 60 / schedule.day_beats(content)
+
+
+def duration_label(beats: int, content) -> str:
+    """'6 min', '4 h', '1 h 30 min': how long a number of beats is in game time."""
+    minutes = max(1, round(beats * minutes_per_beat(content)))
+    hours, rest = divmod(minutes, 60)
+    if not hours:
+        return f"{rest} min"
+    return f"{hours} h" + (f" {rest} min" if rest else "")
+
+
+def _config_path(content, dotted: str):
+    node = content.config
+    for part in dotted.split("."):
+        if not isinstance(node, dict) or part not in node:
+            return None
+        node = node[part]
+    return node
+
+
+def time_of(content, action: dict) -> dict:
+    """{"kind": "instant" | "timed", "beats": int, "label": str} for an action, from its `time:` (default: timed, one beat)."""
+    spec = action.get("time") or {}
+    if spec.get("kind") == "instant":
+        return {"kind": "instant", "beats": 0, "label": INSTANT_LABEL}
+    beats = spec.get("beats")
+    if beats is None and spec.get("beats_from"):
+        beats = _config_path(content, spec["beats_from"])
+    beats = int(beats) if isinstance(beats, (int, float)) and beats > 0 else DEFAULT_BEATS
+    return {"kind": "timed", "beats": beats, "label": duration_label(beats, content)}
+
+
+def _label(coin: float, earns: float, ready: int | None, content, paid: str = "now") -> str:
+    parts = []
+    if coin > 0:
+        parts.append(coin_text(coin) + (", paid when it's ready" if paid == "on_ready" else ""))
+    if ready:
+        parts.append(f"ready in about {duration_label(ready, content)}")
+    if earns > 0:
+        parts.append(f"about {round(earns)} coin")
+    return " · ".join(parts)
+
+
+def cost_block(content, coin: float = 0.0, earns: float = 0.0, ready: int | None = None, paid: str = "now") -> dict:
+    """`paid` says when the coin leaves the purse: "now", or "on_ready" for a commission (the crafter takes it when the work is done)."""
+    return {"coin": round(coin, 2), "earns": round(earns, 2), "ready_in_beats": ready, "paid": paid,
+            "label": _label(coin, earns, ready, content, paid)}
+
+
+def _hours_hold(content, kind: str, hour: int, key: str) -> bool:
+    lo, hi = content.places["kinds"][kind].get(key) or content.places["kinds"][kind]["hours"]
+    return hour >= lo or hour < hi if lo > hi else lo <= hour < hi
+
+
+def ready_in(world, content, smith, item, commissioned: int) -> int | None:
+    """Beats from `commissioned` until a smith finishes a commissioned piece, found by running the rule work.crafter_intents applies, on the
+    clock it runs by: a smith looks at pieces on the action tick (every action_every beats), takes one a tick, only those handed in at least
+    turnaround_beats ago, and only while they are at the smithy it is open and they are on shift. The pieces the smith already holds go first by
+    id, each a tick. None if the smith has no smithy, or it is not done within three days (the coin may be gone by then, too: it is not asked)."""
+    turnaround = content.config["gear"]["enhancement"].get("turnaround_beats", 0)
+    place = world.places.get(smith.workplace) if smith is not None and smith.workplace else None
+    if place is None:
+        return None
+    every = content.config["time"]["clocks"]["action_every"]
+    ours = item.id if item is not None else "￿"
+    queue = [(g.id, g.commissioned) for g in world.gear.values() if g.custody == smith.id and not g.ready and g.id != ours]
+    queue.append((ours, commissioned))
+    tick = (commissioned // every + 1) * every
+    while tick <= commissioned + 3 * schedule.day_beats(content):
+        hour = schedule.calendar_at(tick, content).hour
+        if _hours_hold(content, place.kind, hour, "hours") and _hours_hold(content, place.kind, hour, "shift"):
+            due = sorted(p for p in queue if tick - p[1] >= turnaround)
+            if due:
+                if due[0][0] == ours:
+                    return tick - commissioned
+                queue.remove(due[0])
+        tick += every
+    return None
+
+
+def _priced(world, content, person, action: dict, target_id) -> tuple[float, float, int | None]:
+    """(coin the person pays, coin they can expect to earn, beats until the work is ready), from the game's own tables."""
+    from . import gear
+    effects = action.get("effects", {})
+    coin = earns = 0.0
+    ready = None
+    if effects.get("hand_over_gear") == "enchant":
+        item = gear.commission_enchant_item(world, person)
+        options = gear.enchant_options_for(content, item) if item is not None else list(content.config["gear"]["enchantment"]["options"])
+        coin = min((gear.enchant_cost(content, o) for o in options), default=0.0)
+    elif effects.get("hand_over_gear"):
+        item = gear.commission_item(world, person)
+        smith = world.npcs.get(target_id)
+        coin = gear.enhance_cost(content, item.enhancement if item is not None else 0, world, smith)
+        handed_in = world.cycle + (0 if action.get("time", {}).get("kind") == "instant" else time_of(content, action)["beats"])
+        ready = ready_in(world, content, smith, item, handed_in)
+    if effects.get("work"):
+        place = world.places.get(person.place)
+        from . import work
+        if place is not None and work.stat_at(content, place.kind) is not None:
+            earns = work.wage_for(world, content, person, place)
+    if effects.get("wealth", 0) < 0:
+        coin += -effects["wealth"]
+    if "trade_buy" in effects:
+        from .money import price
+        spec = effects["trade_buy"]
+        coin += price(world, person.region, spec["item"]) * spec["qty"]
+    if effects.get("buy_essence") and person.region in world.regions:
+        stocked = [g for g in "FEDCBA" if world.regions[person.region].stock.get(f"brood_essence_{g}", 0.0) >= 1.0]
+        if stocked:
+            coin += gear.essence_price(content, gear.enchant_essence_region(world, person.region))
+    flat = action.get("cost") or {}
+    if flat:  # figures written in yaml win: they are for the actions nothing else prices
+        coin, earns = flat.get("coin", coin), flat.get("earns", earns)
+        ready = flat.get("ready_in_beats", ready) or None
+    return coin, earns, ready
+
+
+def describe(world, content, person, action_id: str, target_id=None) -> dict:
+    """{"time": time_of(...), "cost": {"coin", "earns", "ready_in_beats", "label"}} for this person taking this action on this target now."""
+    action = content.actions[action_id]
+    coin, earns, ready = _priced(world, content, person, action, target_id)
+    paid = "on_ready" if action.get("effects", {}).get("hand_over_gear") else "now"  # a commission is paid by the attempt, when the crafter does the work
+    return {"time": time_of(content, action), "cost": cost_block(content, coin, earns, ready, paid)}
+
+
+def time_problems(content) -> list[str]:
+    """Content check (validation): every action's `time:` and `cost:` are well formed."""
+    out = []
+    for aid, action in content.actions.items():
+        spec = action.get("time")
+        if spec is not None:
+            if not isinstance(spec, dict) or set(spec) - {"kind", "beats", "beats_from"}:
+                out.append(f"action {aid}: time must be a mapping with only kind, beats and beats_from")
+            else:
+                kind = spec.get("kind", "timed")
+                if kind not in TIME_KINDS:
+                    out.append(f"action {aid}: time.kind must be one of {', '.join(TIME_KINDS)}")
+                elif kind == "instant" and ("beats" in spec or "beats_from" in spec):
+                    out.append(f"action {aid}: an instant action has no beats")
+                if "beats" in spec and "beats_from" in spec:
+                    out.append(f"action {aid}: time takes beats or beats_from, not both")
+                if "beats" in spec and not (isinstance(spec["beats"], int) and not isinstance(spec["beats"], bool) and spec["beats"] > 0):
+                    out.append(f"action {aid}: time.beats must be a whole number above 0")
+                if "beats_from" in spec:
+                    value = _config_path(content, spec["beats_from"]) if isinstance(spec["beats_from"], str) else None
+                    if not (isinstance(value, int) and not isinstance(value, bool) and value > 0):
+                        out.append(f"action {aid}: time.beats_from {spec['beats_from']!r} is not a whole number above 0 in config.yaml")
+        flat = action.get("cost")
+        if flat is not None:
+            if not isinstance(flat, dict) or set(flat) - {"coin", "earns", "ready_in_beats"}:
+                out.append(f"action {aid}: cost must be a mapping with only coin, earns and ready_in_beats")
+            else:
+                for key, value in flat.items():
+                    if isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0:
+                        out.append(f"action {aid}: cost.{key} must be a number, 0 or more")
+    return out
