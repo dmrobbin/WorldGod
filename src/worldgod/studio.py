@@ -955,3 +955,7 @@ def main(argv: list[str] | None = None) -> None:
         print("\nStopped.")
     finally:
         server.server_close()
+
+
+if __name__ == "__main__":  # python -m worldgod.studio works as well as run.cmd studio
+    main()
