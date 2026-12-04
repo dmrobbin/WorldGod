@@ -66,7 +66,7 @@ def test_a_character_logs_off_only_at_an_inn_or_home_and_a_held_character_costs_
     assert person.held is False
 
 
-def test_a_stand_in_cannot_be_affected_but_still_pays_upkeep(content):
+def test_a_stand_in_cannot_be_affected_but_still_buys_food_and_pays_no_rent_or_tax(content):
     world = build_world(content, "stand-in")
     person = a_villager(world)
     playerchar.claim(world, content, "p1", person.id)
@@ -79,7 +79,9 @@ def test_a_stand_in_cannot_be_affected_but_still_pays_upkeep(content):
     person.wealth = 500.0
     before = money._balance(world, money.person_account(world, person))
     treasury.living_costs(world, content)
-    assert money._balance(world, money.person_account(world, person)) < before  # upkeep still applies
+    assert money._balance(world, money.person_account(world, person)) == before  # players pay no rent or tax for now (location.player_upkeep)
+    treasury.buy_food(world, content, content.config["map"]["food_per_person"], 1e9)
+    assert money._balance(world, money.person_account(world, person)) < before  # food is still bought
 
 
 def test_a_controlled_characters_death_is_an_automatic_abandon(content):

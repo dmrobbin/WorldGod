@@ -138,11 +138,20 @@
   }
   async function waitFor(beats) {
     say('Waiting...', '');
-    const j = await WG.post('/api/session/advance', {cycles: Number(beats)});
-    if (j.waiting) { say('A choice is needed before time can pass.', 'bad'); return; }
-    if (!j.ok) { say(j.error, 'bad'); return; }
-    say('Waited ' + WG.minutesText(Number(beats)) + '.', 'good');
-    await WG.refresh();
+    // The goal line says what the wait is for, until the call answers.
+    const now = WG.state && WG.state.cycle;
+    if (typeof now === 'number') { const p = WG.clockParts(now + Number(beats)); WG.waitingUntil = p.hh + ':' + p.mm; }
+    WG.renderGoal();
+    try {
+      const j = await WG.post('/api/session/advance', {cycles: Number(beats)});
+      if (j.waiting) { say('A choice is needed before time can pass.', 'bad'); return; }
+      if (!j.ok) { say(j.error, 'bad'); return; }
+      say('Waited ' + WG.minutesText(Number(beats)) + '.', 'good');
+      await WG.refresh();
+    } finally {
+      WG.waitingUntil = null;
+      WG.renderGoal();
+    }
   }
 
   $('locView').addEventListener('click', e => {

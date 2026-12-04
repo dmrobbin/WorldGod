@@ -41,7 +41,7 @@ BY_CLASS_KEYS = ("caste", "tier", "kind")
 FEATURES_KEYS = ("reach", "link_gap", "kinds", "syllables", "avoid", "settlement_names")
 FEATURE_KIND_KEYS = ("terrain", "min", "titles")
 SYLLABLE_KEYS = ("onset", "nucleus", "coda", "ending")
-LOCATION_KEYS = ("enabled", "strict", "arrival", "sleep", "wake_hour", "inn", "visit", "travel", "encounter", "rules", "work")
+LOCATION_KEYS = ("enabled", "strict", "arrival", "sleep", "wake_hour", "inn", "visit", "travel", "encounter", "rules", "work", "player_upkeep")
 # The plans are one per settlement size (config `settlements`), and one each for a dungeon and a lone landmark.
 EXTRA_PLANS = ("dungeon", "landmark")
 NAME_TOKENS = ("feature", "adjective", "noun")   # in a place name pattern
@@ -655,6 +655,10 @@ def _location(content, location, places, known: _Known, out: list[str]) -> None:
         _rules(where, location["rules"], out)
     if "work" in location:
         _work(where, location["work"], isinstance(places, dict), known, out)
+    if "player_upkeep" in location and _keys(f"{where}.player_upkeep", location["player_upkeep"], ("rent", "tax"), out):
+        for key, value in location["player_upkeep"].items():
+            if not isinstance(value, bool):
+                out.append(f"{where}.player_upkeep.{key}: must be true or false")
 
 
 def _travel(where: str, travel, known: _Known, out: list[str]) -> None:

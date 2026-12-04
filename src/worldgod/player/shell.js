@@ -32,7 +32,9 @@
     $('windowTitle').textContent = inWindow ? $(top.id).getAttribute('data-window') : '';
     $('menubar').hidden = !(mode === 'play' && !WG.combatActive);
     $('turnStrip').hidden = !WG.combatActive || (WG.combatView && WG.combatView.kind === 'room');
-    $('timeBox').hidden = mode === 'loading' || mode === 'nosession';
+    // The world controls need a character: until one exists, time does not move, so the controls and auto-advance go.
+    $('timeBox').hidden = mode !== 'play';
+    if (mode !== 'play' && $('auto').checked) { $('auto').checked = false; $('auto').dispatchEvent(new Event('change')); }
     $('vitals').hidden = mode !== 'play';
     $('vitals').classList.toggle('in-combat', !!WG.combatActive);
     $('logBox').hidden = mode !== 'play';
@@ -52,11 +54,19 @@
   };
 
   // ---- Header, goal line, clock -----------------------------------------------------------------------------------
+  // A target is a person or a place id; show the name the player knows (the same rule as the Actions window).
+  function nameOfTarget(id) {
+    if (id == null) return '';
+    if (WG.personName) { const n = WG.personName(id); if (n !== id) return n; }
+    const ex = (WG.state && WG.state.location && WG.state.location.exits) || {};
+    const hit = (ex.places || []).concat(ex.sites || []).find(x => x.id === id);
+    return hit ? hit.name : id;
+  }
   function queuedLabel() {
     const s = WG.state;
     if (!s || !s.queued) return null;
     const e = (s.menu || []).find(m => m.action === s.queued.action && (m.target == null ? null : m.target) === (s.queued.target == null ? null : s.queued.target));
-    return e ? e.label.replace('{target}', e.target || '') : s.queued.action;
+    return e ? e.label.replace('{target}', nameOfTarget(e.target)) : s.queued.action;
   }
   WG.setGoal = function (tag, text) {
     $('goalTag').textContent = tag;
@@ -88,8 +98,10 @@
     else if (mode === 'play') {
       const loc = s.location;
       if ((s.prompts || []).length) WG.setGoal('Next', 'Answer the choice waiting for you');
+      else if (WG.waitingUntil) WG.setGoal('Now', 'Waiting until ' + WG.waitingUntil + ' while the world moves');
       else if (loc && loc.asleep) WG.setGoal('Now', 'Asleep until ' + loc.asleep.until + '. Nothing you choose happens until you wake');
       else if (loc && loc.trip) WG.setGoal('Now', 'On the road, about ' + WG.minutesText(loc.trip.beats_left) + ' to go');
+      else if (loc && loc.shift) WG.setGoal('Now', 'Working at ' + (loc.place ? loc.place.name : 'your post') + ' until ' + loc.shift.until);
       else if (s.queued) WG.setGoal('Next', 'Advance a beat: ' + queuedLabel() + ' is chosen');
       else WG.setGoal('Next', 'Choose what to do next');
     } else WG.setGoal('Next', 'Loading the game...');

@@ -37,6 +37,9 @@ location:               # the location model: where people are, and how far apar
   encounter:
     chance: {near: 0.05, mid: 0.12, far: 0.25}   # per step into a zone with no settlement, by distance from one (a first guess)
     road_death: false   # nobody dies on the road for now (Daryl): a beaten player wakes at the nearest gate
+  player_upkeep:        # whether a player's character pays the daily rent and the tax on what they hold (food is always bought). For now: no.
+    rent: false         # (set both to true to put the upkeep back, as for everyone else; docs/PLAYABLE_PLAN.md)
+    tax: false
   work:                 # odd jobs: a player's character does a shift for the person who runs the place, and is paid when it ends (work.py)
     hours: [8, 18]      # the working day: a shift starts and ends inside it, so at most two fit (a first guess: about 40 coin a day)
     shift_beats: 40     # one shift is four in-game hours (10 beats an hour)
@@ -402,7 +405,7 @@ charisma:                  # persuasion, trade, rally and diplomacy scale with c
 economy:                   # coin: what it costs to live, what employees are paid, and how governors remit
   treasury_start: 400       # each faction's starting coin: enough to keep the realm running for a long while
   purse_start: 30           # each settlement's starting purse
-  starting_coin: 10         # every human starts with at least this much, enough to live on for a while
+  starting_coin: 50         # every human starts with at least this much (TEMPORARY patch: raised from 10 so the world does not deflate to nothing in a month; revisit with the real economy fix)
   food_price: 0.4           # coin per unit of food bought on the market
   rent: 0.2                 # coin each person pays for their home each cycle
   tax_rate: 0.05            # share of what each person holds that they pay the settlement each cycle

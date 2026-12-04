@@ -14,7 +14,7 @@ CONTENT_DIR = Path(__file__).resolve().parents[1] / "content"
 SEED = "demo"
 CYCLES = 30
 SCENARIO = "blacksmith"
-EXPECTED_PYPY_312 = "25c648555d1865b7"  # ab.py "on" 30 on PyPy 3.12.15; generated people have personal names (was bef946ad77e7e335; 2ab1225dcddaec22, 7fd9c1e71ce792c4 before the timescale)
+EXPECTED_PYPY_312 = "a67836ae03222574"  # ab.py "on" 30 on PyPy 3.12.15; starting_coin 50 (was 25c648555d1865b7 at 10); generated people have personal names (was bef946ad77e7e335; 2ab1225dcddaec22, 7fd9c1e71ce792c4 before the timescale)
 
 
 def digest_of_age() -> str:

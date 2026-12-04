@@ -8,6 +8,7 @@ from __future__ import annotations
 from .gear import can_enchant, can_enhance
 from .goddess import blessing_goddess, champion_actions, champion_tags, favour_bonus
 from .locations import here_ok, in_scope, scope_for, where_to_find
+from .schedule import shielded
 from .model import Candidate, World
 from .progression import proclaimable
 from .rules import coin_of, is_enemy, is_human, requirements_met
@@ -33,6 +34,7 @@ def _candidate_targets(action: dict, npc, world: World) -> list[str | None]:
             other.id for other in people()
             if other.id != npc.id
             and not other.protected and other.wealth > 0
+            and not shielded(other)  # the player shield: no one robs a player's character (for now)
         ]
     if kind == "adjacent_region":
         return sorted(world.regions[npc.region].neighbors)

@@ -232,6 +232,18 @@ Dracene plans, writes the briefs, reviews every result and keeps this document c
   Sleep, player death later with resurrection, innkeepers, an in-game calendar).
 - **The balance bar runs in days**, not beats.
 
+## Decisions (Daryl, 2026-12-04, after playing the smithy errand)
+
+- **First coin comes from odd jobs** (paid from the realm treasury within a daily wage fund).
+- **NPCs don't rob players, for now.** Revisit once the core problems are fixed.
+- **Players pay no rent or tax, for now** (food still applies). Behind a config switch so it can return later.
+- **Starting coin goes up, as a temporary patch**, so the sim economy keeps moving instead of going broke by day 3.
+  The real fix to the economy's drain (see Issues) comes later.
+- **Feedback to act on:** the menus are hard to manage. It was hard to get to the blacksmith and not obvious what could
+  and couldn't be done (G7 menus, G8 guidance). The player should be less bound by the beat: several interactions
+  (looking, talking, browsing a shop, opening menus) should fit inside one beat, with time passing only for actions
+  that take time (G9 time feel).
+
 ## Decisions for Daryl (answered)
 
 | # | Question | Recommendation |
@@ -289,12 +301,43 @@ three were checked by Dracene.
   predate the location work (Thane checked with places and features switched off). Rewrite them in days.
 - **Fixed during G0:** three tests looped `dungeons.expires_after` times, which became 2400 beats with the timescale
   change; one ran for over 25 minutes. Each now sets a short expiry of its own.
-- **The sim economy drains people and settlements within days** (Thane, measured on demo during G3): the day-1 royal
-  tithe moves people's coin (3750 to 330) into settlement purses, and governors pass 50% of everything above 20 to the
-  king each day, so the capital's purse falls from 395 (day 1) to about 30 (day 14) and stays there. Total coin in the
-  world falls from 5950 to 1503 by day 14 (banner levies and improvements). By day 3 the capital region's people hold
-  0.8 coin between them, so extort, theft and trade with townsfolk pay almost nothing. Only realm treasuries refill
-  (300 to 500 a day). Players join an aged world, so this shapes the whole RPG economy; to look at with the balance bar
-  (100 days) before G4 adds more paid services.
+- **TODO (Daryl, 2026-12-04): the sim economy burns coin far faster than dungeons make it.** Deferred until the
+  location and UI work is further along. Starting coin was raised from 10 to 50 as a temporary patch.
+  - **Measured on demo with starting coin 50** (`coinflow.py 14`, which sums the coin ledger by reason):
+
+    | | Coin |
+    |---|---|
+    | Endowment at start | 20,270 |
+    | Burned, day 1 | 3,007 |
+    | Dungeon loot minted, 14 days | **+111** |
+    | Burned, 14 days | **−9,449** |
+    | Called the levy to the banners | −7,640 |
+    | Drilled new recruits | −564 |
+    | Tightened control | −312 |
+    | Bred a new brood | −302 |
+    | Improved the town's walls and housing | −280 |
+    | Kept the peace | −76 |
+    | Left at day 14 | 10,932 |
+    | Left at day 30 | 5,614 |
+
+  - **Cause:**
+    - Action costs (`effects.wealth`, `treasury_pay`) are burned by `money.burn`: spent "on the realm's costs", the
+      coin leaves the world.
+    - They were tuned when a cycle was a long stretch. Now a person acts every 12 beats, 20 times an in-game day, so
+      lords call the banners about 545 times a day at 1 coin each.
+    - Dungeon loot is the only thing that mints coin, but a standard dungeon holds about 25 coin, backed by its power,
+      so it barely registers.
+  - **Knock-on effects:**
+    - The day-1 royal tithe moves people's coin into settlement purses. Governors pass 50% of everything above 20 to
+      the king each day, so a settlement's purse ends up near empty (the capital's falls from 395 to about 30 by day
+      14).
+    - With starting coin 10, ordinary people were broke by day 3, so extort, theft and trade paid almost nothing.
+    - Only realm treasuries refill, so odd jobs are paid from the realm's treasury.
+  - **Fix options (recommended: 1 and 2):**
+    1. Turn burns into payments: the banner levy pays the soldiers, walls pay the local builders, drilling pays the
+       recruits, so coin circulates and stays conserved.
+    2. Make dungeons a real source of new coin, especially once players clear them.
+    3. Rescale action costs to the new timescale (quick, but the sinks remain).
+  - **Check the fix** with `coinflow.py` and the 100-day balance bar.
 - **Gear names are generic** ("Iron martial weapon", "Wool light armour"): the naming is shared with CPU gear. Give
   pieces proper names (longsword, gambeson) with G7 (menus).

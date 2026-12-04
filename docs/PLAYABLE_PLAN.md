@@ -248,3 +248,21 @@ Nothing is minted. A first enhance (100 coin) took 3.5 in-game days in `tests/te
 pick it only by chance), and a player sees "Levy collected: +X coin" when an extortion or plunder lands on the slow clock.
 No digest moved: the 30-beat digest is still `25c648555d1865b7`, the 30-cycle playtest `ac580412e92ec9ce` and the dungeon
 run `d9edbc59346d2d58`.
+
+## Players safe from theft and upkeep; starting coin raised (2026-12-04)
+
+Three temporary changes from Daryl. (1) NPCs never rob a player's character: the CPU no longer picks a shielded player as a
+target of `steal`, `requirements_met` refuses it ("they are beyond a thief's reach"), and `apply_effects` moves nothing from a
+shielded target to a non-shielded actor (players can still rob NPCs). (2) `location.player_upkeep: {rent: false, tax: false}`
+in `content/config.yaml` exempts shielded players from the daily rent and the 5% holdings tax; food is still bought. Set either
+to `true` to put it back. (3) `economy.starting_coin` raised from 10 to 50, because the world was deflating to nothing (demo,
+30 days: total coin 5950 -> 1503 at day 14 -> 210 at day 30, with only 7 of 284 capital people holding any coin). At 25 it still
+collapsed (35 of 360 hold coin at day 30); 50 is the smallest tested value that holds. `treasury_start` made no difference to the shape.
+
+Digests re-recorded once on purpose (each run twice on PyPy 3.12, identical both times):
+
+- **30-beat determinism digest** (`tests/test_determinism_pypy.py`): `a67836ae03222574` (was `25c648555d1865b7`).
+- **30 cycles** (scripted playtest): `4e3a4128ab1b147e` (was `ac580412e92ec9ce`).
+- **Dungeon run** (`demo`, 2000 beats): `e4ab02a417e052b9` (was `d9edbc59346d2d58`). Note: the character no longer enters a
+  dungeon in this run. Oruun makes a rank F dungeon at the Capital at beat 720 and the capital guild party clears it in the same
+  cycle (again at 1440), so the player has nothing to enter; the digest records that run, not a player clearing.

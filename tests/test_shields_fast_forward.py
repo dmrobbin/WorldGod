@@ -38,6 +38,9 @@ def test_the_shields_hold_through_a_fast_forward(world_and_content, monkeypatch)
     shielded.controlled_by = "player-1"
 
     money.queue_levy(world, region, 20.0, money.person_account(world, payee), "shield test levy")
+    # a real famine, set up on purpose (it used to follow from poor people who could not pay): the land holds a thousandth of what
+    # people need, so everyone is short on the slow tick whatever coin they carry
+    monkeypatch.setitem(content.config["map"], "food_per_person", content.config["map"]["food_per_person"] * 1000)
     world.unfed = {p.id for p in world.npcs.values() if p.region == region}  # everyone here is hungry
 
     session.fast_forward(1, "day")  # 240 beats: includes a slow tick, where the levy and the famine both run

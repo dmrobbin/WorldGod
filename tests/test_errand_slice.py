@@ -66,7 +66,8 @@ def test_a_new_character_earns_an_enhance_by_odd_jobs_then_commissions_waits_and
             _beat(world, content)  # the work day is over, or has not begun: wait it out
     days = (world.cycle - start_beat) / 240
     assert hero.wealth >= cost, f"only {hero.wealth:.1f} coin after {days:.1f} days"
-    assert 2.0 <= days <= 4.0 and shifts >= 5, (days, shifts)
+    # the character starts with the config starting_coin (50), so the first 100 coin needs 3 shifts: 1.5 days (2.5 days and 5 shifts at 10)
+    assert 1.0 <= days <= 4.0 and shifts >= 3, (days, shifts)
     assert max(wages) <= content.config["location"]["work"]["wage"] * 1.31 and min(wages) > 0
     assert money.total_coin(world) == money.total_coin(world) and abs(money.total_coin(world) - (world.coin_minted - world.coin_burned)) < 1e-6
 

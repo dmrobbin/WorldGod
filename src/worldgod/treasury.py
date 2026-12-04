@@ -14,6 +14,7 @@ from __future__ import annotations
 from .model import Event
 from .money import _balance, person_account, purse_of, transfer, treasury_of
 from .rules import is_human
+from .schedule import shielded
 from .playerchar import is_held  # a held character costs nothing: no food, rent, tax or wages (docs/PLAYABLE_PLAN.md)
 from .retirees import is_retired
 
@@ -27,6 +28,12 @@ def settlement_in(world, region_id: str):
     spots = sorted((s for s in world.settlements.values() if s.region == region_id),
                    key=lambda s: (s.kind != "city", s.id))
     return spots[0] if spots else None
+
+
+def _player_upkeep(content) -> dict:
+    """location.player_upkeep in config: {rent: bool, tax: bool}, whether a player's character pays rent and tax. Missing means both
+    are paid, as for everyone. (Food is always bought.)"""
+    return content.config.get("location", {}).get("player_upkeep") or {}
 
 
 def _collector(world, region_id: str):
@@ -94,8 +101,11 @@ def living_costs(world, content) -> None:
         dst = _collector(world, person.region)
         if dst is None:
             continue
-        transfer(world, account, dst, cfg["rent"], "rent")
-        transfer(world, account, dst, _balance(world, account) * cfg["tax_rate"], "tax")
+        pays = _player_upkeep(content) if shielded(person) else {}  # a player's character pays what config location.player_upkeep says
+        if pays.get("rent", True):
+            transfer(world, account, dst, cfg["rent"], "rent")
+        if pays.get("tax", True):
+            transfer(world, account, dst, _balance(world, account) * cfg["tax_rate"], "tax")
 
 
 def _defect(world, npc, n: int) -> None:

@@ -8,6 +8,7 @@ from .gear import claimable, equip, forge, fully_equipped, on_ground, sell
 from .money import customers_coin
 from .model import NPC, World, clamp
 from .locations import here_ok, scope_for
+from .schedule import shielded
 from .relations import get_relation
 from .progression import prerequisites_met, training_cost  # progression imports only model, so this cannot loop
 
@@ -59,6 +60,11 @@ def _who(world: World, actor) -> str:
     return actor.name
 
 
+def _takes_from_target(effects: dict) -> bool:
+    """Whether an action's effects take coin or goods from its target: a robbery."""
+    return any(key == "target_wealth" or key.startswith("target_stock_") for key in effects)
+
+
 def _players_piece(world: World, item_id) -> bool:
     """Whether a piece of gear belongs to a player's character: the crafter's own purse is not what pays for that work."""
     item = world.gear.get(item_id)
@@ -79,6 +85,8 @@ def requirements_met(action: dict, actor, world: World, target_id: str | None = 
             if where is None or where.kind != venue:
                 return f"you need to be at the {kinds[venue]['label'].lower()} for that"
 
+    if _takes_from_target(effects) and target_id in world.npcs and shielded(world.npcs[target_id]) and not shielded(actor):
+        return "they are beyond a thief's reach"  # the player shield: no one robs a player's character (for now)
     if coin_of(world, actor) < req.get("wealth_min", 0) and not (effects.get("enhance") and _players_piece(world, target_id)):
         return "not enough gold"  # (a smith working a player's piece needs no purse of their own: the owner pays, checked below)
     pay = action.get("effects", {}).get("treasury_pay", 0)
@@ -401,6 +409,8 @@ def apply_effects(action: dict, actor, target_id: str | None, world: World, rng)
             region.defense = max(0.0, region.defense + value)
         elif key == "target_wealth":  # robbery: coin moves from the victim to the thief
             from .money import person_account, transfer
+            if shielded(target) and not shielded(actor):
+                continue  # (requirements_met refuses this first; the shield is checked here too, where the coin would move)
             taken = transfer(world, person_account(world, target), person_account(world, actor), -value, label)
             result["taken"]["gold"] = taken
         elif key == "earn":  # work and trade: the people of the region pay for what the actor does
@@ -544,6 +554,8 @@ def apply_effects(action: dict, actor, target_id: str | None, world: World, rng)
             target.power = max(0.0, target.power + value)
             world.record("power", target.faction or "", f"{label} (against {target.name})", target.power - before)
         elif key.startswith("target_stock_"):
+            if shielded(target) and not shielded(actor):
+                continue  # as above: goods are not taken from a player's character either
             item = key[len("target_stock_"):]
             taken = min(target.inventory.get(item, 0.0), -value)
             target.inventory[item] = target.inventory.get(item, 0.0) - taken
