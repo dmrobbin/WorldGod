@@ -1,0 +1,236 @@
+# Places: the kinds of place a settlement holds, who works there, when it is open, and what it offers.
+# Read by the location model (docs/LOCATION_MODEL.md section 4) and checked by worldgod/places.py. Nothing in the
+# simulation reads this file yet: it only shapes the world once places are built.
+#
+# Hours are whole hours of the in-game day, [from, to): [8, 18] is open from 08:00 until 18:00 and [0, 24] is always open.
+# `hours` is when visitors can use the place. `shift` is when its staff stand there (it defaults to `hours`).
+# Kinds are tried in file order and the first kind whose staff selector matches a person is their workplace,
+# so a specific kind goes before a general one (the trainers' hall before the temple, for a retired saint).
+# A description is read by players: plain words, one or two short sentences, nothing about numbers.
+
+kinds:
+  trainer_hall:
+    label: Trainers' hall
+    description: "Retired masters teach here. Ask one to show you their way of fighting, working or praying."
+    staff: {tags: [trainer]}
+    hours: [8, 18]
+    services: [teach_class]
+    per_staff: 8
+    names:
+      with_feature: ["The {feature} {noun}", "{feature} {noun}", "The {adjective} {noun} of {feature}"]
+      plain: ["The {adjective} {noun}"]
+      adjective: [Patient, Veteran, Steadfast, Grey, Proud, Sturdy, Watchful, Old]
+      noun: [Academy, Hall, School, Yard, Lodge, Circle]
+
+  smithy:
+    label: Smithy
+    description: "A hot, loud workshop where smiths hammer metal. Bring your gear here to have it improved."
+    staff: {classes_from: gear.enhancement.crafters}   # the same list the game uses to decide who can work gold into gear
+    hours: [8, 18]
+    services: [enhance_gear]
+    per_staff: 2
+    names:
+      with_feature: ["{feature} {noun}", "The {feature} {noun}", "The {adjective} {noun} of {feature}"]
+      plain: ["The {adjective} {noun}"]
+      adjective: [Ironhand, Redhot, Bent, Hollow, Grey, Sooty, Honest, Steady]
+      noun: [Smithy, Forge, Anvil, Hammer, Bellows, Tongs]
+
+  workshop:
+    label: Workshop
+    description: "A cluttered bench room where tailors and artificers work. An enchanter can set a charm into your gear here."
+    staff: {classes_from: gear.enchantment.enchanters, archetypes: [tailor, artificer]}
+    hours: [8, 18]
+    services: [enchant_gear]
+    per_staff: 2
+    names:
+      with_feature: ["{feature} {noun}", "The {feature} {noun}", "The {adjective} {noun} of {feature}"]
+      plain: ["The {adjective} {noun}"]
+      adjective: [Patchwork, Fine, Nimble, Quiet, Clever, Threadbare, Bright, Careful]
+      noun: [Workshop, Loom, Needle, Bench, Spindle, Thimble]
+
+  inn:
+    label: Inn
+    description: "A warm common room with beds upstairs. Travellers eat, drink and sleep here, and swap news."
+    staff: {classes: [innkeeper, tavern_lord], archetypes: [innkeeper]}
+    hours: [0, 24]          # open to guests all day and night
+    shift: [10, 24]         # the keeper stands here from mid morning to midnight, then goes home
+    services: [sleep_at_inn, log_off]
+    lodging: true           # a person can sleep here (the fee goes to the keeper)
+    per_staff: 2
+    names:
+      with_feature: ["The {feature} {noun}", "{feature} {noun}", "The {adjective} {noun} of {feature}"]
+      plain: ["The {adjective} {noun}"]
+      adjective: [Bent, Sleepy, Merry, Gilded, Crooked, Wandering, Faithful, Last]
+      noun: [Inn, Tavern, Lodge, Hearth, Tankard, Nail, Lantern]
+
+  infirmary:
+    label: Infirmary
+    description: "A clean, quiet house where healers tend the sick and the wounded."
+    staff: {classes: [healer, physician], archetypes: [healer]}
+    hours: [8, 18]
+    per_staff: 4
+    names:
+      with_feature: ["The {feature} {noun}", "{feature} {noun}", "The {adjective} {noun} of {feature}"]
+      plain: ["The {adjective} {noun}"]
+      adjective: [Quiet, Gentle, White, Kindly, Steadfast, Green, Open, Mercy]
+      noun: [Infirmary, Hospice, Sickroom, Ward, Rest, Refuge]
+
+  temple:
+    label: Temple
+    description: "A place of worship, open day and night. Priests keep the lamps lit and hear anyone who comes to pray."
+    staff: {classes: [priest, shrine_keeper, acolyte, preacher, missionary, cantor, high_priest, evangelist, saint]}
+    hours: [0, 24]
+    shift: [6, 18]
+    per_staff: 4
+    names:
+      with_feature: ["The {feature} {noun}", "{feature} {noun}", "The {adjective} {noun} of {feature}"]
+      plain: ["The {adjective} {noun}"]
+      adjective: [Quiet, Silent, Old, Bright, Hallowed, Gentle, Still, Pilgrim]
+      noun: [Temple, Shrine, Chapel, Sanctuary, Chantry]
+
+  guild_hall:
+    label: Guild hall
+    description: "The adventurers' guild. Sign on, train, and sell what you bring back from the dungeons."
+    staff: {}
+    hours: [0, 24]
+    services: [enlist_guild, train_guild, sell_loot]
+    names:
+      with_feature: ["The {feature} {noun}", "{feature} {noun}", "The {adjective} {noun} of {feature}"]
+      plain: ["The {adjective} {noun}"]
+      adjective: [Bold, Rusty, Open, Wandering, Hardy, Faithful, Last, Lucky]
+      noun: [Guildhall, Company, Lodge, Muster, Banner]
+
+  barracks:
+    label: Barracks
+    description: "Where the guards and the watch sleep, drill and take their orders."
+    staff: {archetypes: [guard, enforcer], exclude_tags: [adventurer, retired]}   # adventurers serve the guild, and the retired are off duty
+    hours: [0, 24]
+    shift: [6, 22]
+    per_staff: 40
+    names:
+      with_feature: ["The {feature} {noun}", "{feature} {noun}", "The {adjective} {noun} of {feature}"]
+      plain: ["The {adjective} {noun}"]
+      adjective: [Iron, Steadfast, Grey, Stout, Watchful, Sworn, Old, Bold]
+      noun: [Barracks, Watchhouse, Garrison, Guardhouse, Bastion]
+
+  hall:
+    label: Town hall
+    description: "Where the governor keeps the seal, the tax rolls and the council table."
+    staff: {classes: [king, queen, chancellor, magistrate, steward, courtier, herald, young_noble, landed_squire]}
+    hours: [8, 18]
+    per_staff: 15
+    names:
+      with_feature: ["The {feature} {noun}", "{feature} {noun}", "The {adjective} {noun} of {feature}"]
+      plain: ["The {adjective} {noun}"]
+      adjective: [Old, High, Fair, Long, Stone, Open, Broad, Just]
+      noun: ["Town Hall", "Moot Hall", "Council House", Court, Seat]
+
+  market:
+    label: Market
+    description: "Stalls and traders buying and selling goods. It is busy by day and shut at night."
+    staff: {archetypes: [merchant]}
+    hours: [8, 18]
+    per_staff: 4
+    names:
+      with_feature: ["{feature} {noun}", "The {feature} {noun}", "The {adjective} {noun} of {feature}"]
+      plain: ["The {adjective} {noun}"]
+      adjective: [Busy, Open, Fair, Crowded, Honest, Early, Lively, Old]
+      noun: [Market, Stalls, Fair, Exchange, Row, Bazaar]
+
+  outskirts:
+    label: Fields
+    description: "Farmland, pasture and woodland just outside the settlement, where people work the land."
+    staff: {archetypes: [farmer, hunter, miner]}
+    hours: [7, 17]
+
+  gate:
+    label: Gate
+    description: "The way in and out of the settlement. Guards watch it, and every road starts here."
+    staff: {}
+    hours: [0, 24]
+
+  square:
+    label: Square
+    description: "The open ground at the heart of the settlement, where people meet, talk and pass the time."
+    staff: {}
+    hours: [0, 24]
+
+  shrine:                 # the one place of a landmark: a lone temple in country with no settlement
+    label: Shrine
+    description: "A small, lonely shrine. Someone still leaves a candle burning."
+    staff: {}
+    hours: [0, 24]
+    names:
+      with_feature: ["The {feature} Shrine"]
+      plain: ["The {adjective} {noun}"]
+      adjective: [Lonely, Weathered, Hidden, Forgotten, Mossy, Quiet, Broken, Silent]
+      noun: [Shrine, Cairn, Altar, Chapel]
+
+  mouth:                  # the one place of a dungeon site
+    label: Dungeon mouth
+    description: "A dark opening in the ground. Go in with a plan, and with friends."
+    staff: {}
+    hours: [0, 24]
+
+homes:                    # generic homes, one kind per social class. They are never stored: a visit draws one.
+  kinds:
+    hovel:     {rank: 0, label: Hovel,     description: "One smoky room, a straw bed and a few tools by the door."}
+    cottage:   {rank: 1, label: Cottage,   description: "Two rooms, a hearth and a table that has seen use."}
+    townhouse: {rank: 2, label: Townhouse, description: "Narrow and tall, with a shop room below and the family above."}
+    manor:     {rank: 3, label: Manor,     description: "A hall, a stair, servants' doors and a long table laid for guests."}
+  by_class:               # the first rule that matches a person's class wins; caste and tier come from classes.yaml
+    - {caste: noble,   tier: [epic],     kind: manor}
+    - {caste: noble,                     kind: townhouse}
+    - {caste: laborer, tier: [epic],     kind: townhouse}
+    - {caste: laborer, tier: [advanced], kind: cottage}   # farmers, smiths, innkeepers, healers
+    - {caste: combat,                    kind: cottage}
+    - {kind: hovel}                                        # villagers, and anyone else
+  rich_base_wealth: 50    # a person whose base wealth is at least this lives one kind up (a manor stays a manor)
+
+services:                 # a service is a conversation with a person in a place; it runs an existing action
+  enhance_gear: {label: Improve gear,    action: commission_enhance, provider_kind: smith_in_region}
+  enchant_gear: {label: Enchant gear,    action: commission_enchant, provider_kind: enchanter_in_region}
+  teach_class:  {label: Learn a class,   action: train_with,         provider_kind: trainer_in_region}
+  sleep_at_inn: {label: Rent a bed,      action: null, fee_to: keeper}   # an intent, not an action: the fee goes to the inn's keeper
+  log_off:      {label: Stop playing here, action: null}                 # an intent: the character rests here until the player returns
+  enlist_guild: {label: Join the guild,  action: null}     # the guild's own work (adventuring.enlist), not an action yet
+  train_guild:  {label: Train with the guild, action: null}   # adventuring.train
+  sell_loot:    {label: Sell loot,       action: null}     # adventuring.sell_loot
+
+plans:                    # the places a settlement starts with, by size. A kind with staff gets more places as needed
+  village:  {gate: 1, square: 1, outskirts: 1, market: 1, inn: 1, hall: 1}
+  town:     {gate: 1, square: 1, outskirts: 1, market: 1, inn: 1, hall: 1, smithy: 1, workshop: 1,
+             infirmary: 1, temple: 1, barracks: 1}
+  city:     {gate: 1, square: 1, outskirts: 1, market: 2, inn: 3, hall: 1, smithy: 2, workshop: 2,
+             infirmary: 1, temple: 2, barracks: 2, guild_hall: 1, trainer_hall: 1}
+  dungeon:  {mouth: 1}    # a dungeon site
+  landmark: {shrine: 1}   # a temple that stands alone, in a region with no settlement
+
+weights: {city: 6, town: 3, village: 1}   # how likely a person's home is in each settlement of their region
+
+features:                 # named land features and the names that come from them (docs/LOCATION_MODEL.md 4.7)
+  reach: 4                # a site takes its name from a feature at most this many zone steps away
+  link_gap: 3             # river patches this close are one river
+  kinds:
+    river:     {terrain: river,     min: 2, titles: ["{name} River", "River {name}"]}
+    lake:      {terrain: river,     min: 4, titles: ["Lake {name}", "{name}mere"]}
+    hills:     {terrain: hills,     min: 3, titles: ["{name} Hills", "{name} Downs"]}
+    mountains: {terrain: mountains, min: 2, titles: ["{name} Peaks", "The {name} Mountains"]}
+    wood:      {terrain: forest,    min: 4, titles: ["{name} Wood", "{name} Forest"]}
+    marsh:     {terrain: marsh,     min: 2, titles: ["{name} Fen", "{name} Marsh"]}
+  syllables:              # a name is onset + nucleus + optional coda + ending, 4 to 9 letters; a designer edits these lists
+    onset:   ["b", "br", "d", "dr", "f", "g", "gl", "h", "k", "l", "m", "n", "r", "s", "st", "t", "th", "v", "w", "z"]
+    nucleus: ["a", "e", "i", "o", "u", "ai", "ea", "ou"]
+    coda:    ["l", "n", "r", "s", "th", "nd", "rn", "rk", "x", "m"]
+    ending:  ["a", "an", "ar", "el", "en", "is", "on", "or", "um", "ys"]   # quoted: plain on would be read as true
+  avoid:                  # names that must never come out: real places, gods and plain words the lists happen to make (an incomplete first scan)
+    [Bara, Bear, Dana, Dara, Dear, Dora, Fear, Gaia, Gara, Gear, Hana, Hera, Kana, Kara, Kora, Lana, Lena, Lora, Mara,
+     Mora, Nana, Nara, Nera, Nora, Rena, Sana, Sora, Tamar, Tana, Tara, Tear, Tora, Vera, Wara, Zara, Zora]
+  settlement_names:       # for a settlement set to `name: auto`; {name} is the feature's bare name
+    river:     ["{name}", "{name} Town", "{name}ford", "{name}bridge", "{name}mouth"]
+    lake:      ["{name}mere", "{name} Shore", "{name}side"]
+    hills:     ["{name}hill", "{name} Down"]
+    mountains: ["{name}pass", "{name} Gap"]
+    wood:      ["{name}wood", "{name} Green"]
+    marsh:     ["{name}fen", "{name} Reach"]
+    plain:     ["{name}", "{name} Hold"]   # no feature in reach: a name of its own

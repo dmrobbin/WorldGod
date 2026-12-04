@@ -9,6 +9,9 @@ after each beat the session trims them to a window:
   - decisions: each person's last few chosen decisions, the window the goddess check reads (the same rule as a save).
   - snapshots, balance_log, xp_log, relation_log: the last `series_points` entries each.
 
+Nothing here ever touches world.dead or world.graves. A player's dead character is kept for ever, so that a resurrection can
+restore it later (docs/LOCATION_MODEL.md, 6.9). tests/test_graves.py pins that.
+
 Trimming never changes what the simulation does next: it only drops entries nothing will read again. The coin
 conservation check reads the coin balances, not this log, so it is unaffected.
 """

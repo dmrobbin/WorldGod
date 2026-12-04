@@ -36,6 +36,7 @@ class Content:
     mutations: dict = field(default_factory=dict)  # body-part mutations, by id (see monsters.grow_mutation)
     wild: dict = field(default_factory=dict)       # wild monsters that roam outside settlements, by id (see wild.py)
     spells: dict = field(default_factory=dict)     # spells for the arcane lines, by id (spell book and spell focus pick them)
+    places: dict | None = None                     # places.yaml: place kinds, homes, features and names (docs/LOCATION_MODEL.md); None if the file is absent
 
 
 def _known_effect(key: str) -> bool:
@@ -57,6 +58,10 @@ def validate_content(c: Content) -> list[str]:
     errors.extend(spell_problems(c))
     from .enchant_keys import enchant_problems
     errors.extend(enchant_problems(c))
+    from .places import places_problems
+    errors.extend(places_problems(c))
+    from .schedule import calendar_problems
+    errors.extend(calendar_problems(c.config))  # the in-game calendar (validation rule 20)
     w = c.world
     factions, regions, npcs, players = w["factions"], w["regions"], w["npcs"], w["players"]
 
@@ -295,6 +300,7 @@ def validate_content(c: Content) -> list[str]:
 
 FILES = ("config.yaml", "actions.yaml", "archetypes.yaml", "world.yaml", "classes.yaml", "skills.yaml",
          "recipes.yaml", "dungeons.yaml", "abilities.yaml", "monsters.yaml", "mutations.yaml", "wild.yaml", "spells.yaml")
+OPTIONAL_FILES = ("places.yaml",)  # read when the folder has them: without one, the model that file drives is dormant
 
 
 def _recipe_actions(recipes: dict, config: dict) -> dict:
@@ -413,6 +419,7 @@ def parse_content(texts: dict[str, str]) -> Content:
         mutations=(read("mutations.yaml") or {}).get("mutations", {}) or {},
         wild=(read("wild.yaml") or {}).get("wild", {}) or {},
         spells=(read("spells.yaml") or {}).get("spells", {}) or {},
+        places=read("places.yaml") if texts.get("places.yaml") else None,
     )
     _families(content.classes, content.skills)
     for sid, spell in content.spells.items():  # a spell is cast like an ability: merged into the abilities
@@ -427,6 +434,7 @@ def parse_content(texts: dict[str, str]) -> Content:
 
 def load_content(directory: Path) -> Content:
     texts = {name: (directory / name).read_text(encoding="utf-8") for name in FILES}
+    texts.update({name: (directory / name).read_text(encoding="utf-8") for name in OPTIONAL_FILES if (directory / name).exists()})
     return parse_content(texts)
 
 
@@ -496,17 +504,25 @@ def build_world(content: Content, seed: str) -> World:
     from .population import new_commoner
     from .economy import generate as generate_map
     generate_map(world, content)
+    from . import features
+    world.features = features.build_features(world, content)  # named land from the terrain, before any settlement is named
+    claimed = features.assign_features(world, content.places["features"]["reach"], [sorted(
+        f"z{spot['at'][0]}-{spot['at'][1]}" for r in w["regions"].values() for spot in r.get("settlements", []))]) if world.features else {}
     from .model import Settlement
     settle_cfg = content.config["settlements"]
     for rid, r in w["regions"].items():
         world.regions[rid].capacity = r.get("capacity", 0)
-        for spot in r.get("settlements", []):  # towns and villages stand on zones the region holds
+        for n, spot in enumerate(r.get("settlements", [])):  # towns and villages stand on zones the region holds
             zone_id = f"z{spot['at'][0]}-{spot['at'][1]}"
             if world.zones[zone_id].region != rid:
                 raise ValueError(f"settlement {spot['name']} is not on land held by region {rid}")
-            sid = f"{rid}-{spot['name'].lower().replace(' ', '-')}"
+            name = spot["name"]
+            if name == "auto":  # named from the feature beside it (Axis, Axis Town, Axisford); an authored name stays as written
+                name = features.auto_settlement_name(world, content, rid, n, zone_id, features.taken_names(world, content, built=True),
+                                                    claimed.get(zone_id, ""))
+            sid = f"{rid}-{name.lower().replace(' ', '-')}"
             stats = settle_cfg[spot["kind"]]
-            world.settlements[sid] = Settlement(id=sid, name=spot["name"], region=rid, kind=spot["kind"],
+            world.settlements[sid] = Settlement(id=sid, name=name, region=rid, kind=spot["kind"],
                                                 zone=zone_id, capacity=stats["capacity"], defence=stats["defence"],
                                                 purse=content.config["economy"]["purse_start"],
                                                 governor=spot.get("governor", ""))
@@ -545,4 +561,6 @@ def build_world(content: Content, seed: str) -> World:
     seed_retirees(world, content)  # one retired master per class family, housed by the first guild
     from .dungeon_ops import create_lair
     create_lair(world, content)  # the brood queen's lair is part of the world from the start
+    from .placebuild import build_places
+    build_places(world, content)  # sites, places, and who lives and works where (docs/LOCATION_MODEL.md, 4.3)
     return world

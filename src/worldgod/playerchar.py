@@ -5,7 +5,8 @@ CPU, log off in a town, and become a stand-in when absent too long. Everything i
   - abandon: the person returns to the CPU at the next beat, with their status as it now is.
   - log off: only in a town. A held character costs nothing: no wages, rent, tax or food while held.
   - stand-in: a character absent past the timeout cannot be affected by other people's actions, but still pays upkeep.
-  - death: an automatic abandon. The player is returned to character creation through world.released_players.
+  - death: an automatic abandon. The player is returned to character creation through world.released_players, and the
+    character is kept whole in world.dead with a record in world.graves, for a resurrection later.
 """
 from __future__ import annotations
 
@@ -98,8 +99,21 @@ def mark_stand_in(world, player_id: str) -> str | None:
     return None
 
 
+def grave_of(world, person) -> dict:
+    """The record of where and how a player's character fell, and what they carried, for a later resurrection
+    (docs/LOCATION_MODEL.md, 6.9). The character themself stays whole in world.dead; this adds what the death scatters.
+    The gear ids are the pieces they owned: succession drops them on the ground straight after this is written."""
+    return {"player": person.controlled_by, "name": person.name, "cycle": world.cycle, "region": person.region,
+            "zone": person.zone, "site": person.site, "place": person.place, "cause": person.cause_of_harm,
+            "cls": person.cls, "level": person.level, "wealth": person.wealth, "inventory": dict(person.inventory),
+            "gear": sorted(g.id for g in world.gear.values() if g.owner == person.id)}
+
+
 def released_on_death(world, person) -> None:
-    """A controlled character died: their player is released, and returns to character creation."""
+    """A controlled character died: their player is released, and returns to character creation. Their record is kept
+    for ever (world.graves, and the person in world.dead), so a character can be restored later and a player can make a
+    new one at once."""
     if person.controlled_by:
         world.released_players.append(person.controlled_by)
+        world.graves[person.id] = grave_of(world, person)
         _say(world, person, f"{person.name} has fallen, and their player returns to character creation.")

@@ -1,5 +1,6 @@
 keep_order:
   label: kept the peace
+  venue: hall
   tags:
   - order
   gains:
@@ -12,6 +13,7 @@ keep_order:
     order: 8
 patrol:
   label: walked the streets
+  venue: gate
   tags:
   - order
   gains:
@@ -24,6 +26,7 @@ patrol:
     order: 4
 fortify:
   label: reinforced the walls
+  venue: gate
   tags:
   - order
   - defense
@@ -51,6 +54,7 @@ muster:
     power: 1
 collect_taxes:
   label: collected taxes
+  venue: hall
   tags:
   - wealth
   gains:
@@ -98,6 +102,7 @@ repair_for_coin:
     earn: 2
 buy_supplies:
   label: bought supplies
+  venue: market
   tags:
   - economy
   gains:
@@ -125,6 +130,7 @@ craft_stock:
     stock_weapon: 2
 sell_weapons:
   label: sold weapons
+  venue: market
   tags:
   - economy
   gains:
@@ -137,6 +143,7 @@ sell_weapons:
     sell_gear: weapon
 improve_settlement:
   label: improved the town's walls and housing
+  venue: hall
   tags:
   - economy
   - order
@@ -154,6 +161,7 @@ improve_settlement:
       capacity: 1
 arm_up:
   label: took up arms from the ground
+  venue: barracks
   tags:
   - order
   - defense
@@ -167,6 +175,7 @@ arm_up:
     equip: true
 steal:
   label: robbed {target}
+  venue: target
   tags:
   - chaos
   - crime
@@ -250,6 +259,7 @@ unleash_chaos:
     knowledge: 1
 spread:
   label: raided {target}
+  venue: away
   tags:
   - raid
   - chaos
@@ -289,6 +299,7 @@ plunder:
     chaos: 2
 call_the_levy:
   label: called the levy to the banners
+  venue: hall
   tags:
   - order
   - recruit
@@ -305,6 +316,7 @@ call_the_levy:
     stability: 1
 crown_tithe:
   label: gathered the royal tithe
+  venue: hall
   tags:
   - wealth
   - order
@@ -333,6 +345,7 @@ press_gangs:
     chaos: 2
 garrison_tax:
   label: levied a garrison tax
+  venue: hall
   tags:
   - wealth
   - order
@@ -532,6 +545,7 @@ repel_raiders:
     order: 1
 proclaim_heir:
   label: proclaimed {target} heir to the throne
+  venue: hall
   tags:
   - order
   - rule
@@ -556,6 +570,7 @@ enhance:
     enhance: true
 commission_enchant:
   label: commissioned an enchantment from {target}
+  venue: target
   tags:
   - economy
   target: enchanter_in_region
@@ -566,6 +581,7 @@ commission_enchant:
     hand_over_gear: enchant
 buy_essence:
   label: bought brood essence at the market
+  venue: market
   tags:
   - economy
   gains:
@@ -588,6 +604,7 @@ enchant:
     enchant: true
 commission_enhance:
   label: commissioned an enhancement from {target}
+  venue: target
   tags:
   - economy
   target: smith_in_region
@@ -598,6 +615,7 @@ commission_enhance:
     hand_over_gear: true
 recruit_commoner:
   label: took {target} into the ranks
+  venue: target
   tags:
   - recruit
   - order
@@ -614,6 +632,7 @@ recruit_commoner:
     recruit_commoner: true
 train_with:
   label: trained with {target}
+  venue: target
   tags:
   - knowledge
   - economy
@@ -626,6 +645,7 @@ train_with:
     change_class: true
 farm_fields:
   label: tended the fields
+  venue: outskirts
   tags:
   - economy
   gains:
@@ -643,6 +663,7 @@ farm_fields:
     earn: 1
 mine_ore:
   label: dug ore from the hills
+  venue: outskirts
   tags:
   - economy
   gains:
@@ -661,6 +682,7 @@ mine_ore:
     earn: 1
 hunt_game:
   label: hunted game in the woods
+  venue: outskirts
   tags:
   - economy
   - hunt
@@ -680,6 +702,7 @@ hunt_game:
     earn: 1
 fish_river:
   label: fished the river
+  venue: outskirts
   tags:
   - economy
   gains:
@@ -696,6 +719,7 @@ fish_river:
     earn: 1
 peddle_goods:
   label: peddled goods at market
+  venue: market
   tags:
   - economy
   - wealth
@@ -746,6 +770,7 @@ tend_sick:
     earn: 3
 trade_grain:
   label: bought grain to carry
+  venue: market
   tags:
   - economy
   - wealth
@@ -758,6 +783,7 @@ trade_grain:
       qty: 3
 trade_iron:
   label: bought iron to carry
+  venue: market
   tags:
   - economy
   - wealth
@@ -770,6 +796,7 @@ trade_iron:
       qty: 2
 sell_held:
   label: sold goods to the locals
+  venue: market
   tags:
   - economy
   gains:
@@ -779,6 +806,7 @@ sell_held:
     trade_sell: true
 travel_trade:
   label: took the caravan to {target}
+  venue: away
   tags:
   - economy
   target: adjacent_region

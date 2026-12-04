@@ -217,7 +217,7 @@ def create_character(player_id: str, spec: dict) -> dict:
         raise ValueError("this player already has a character")
     spec = {"level": 3, **spec}  # level 1 has power exactly at the death threshold; adventurers start at 3 to 5
     region = "capital" if "capital" in world.regions else sorted(world.regions)[0]
-    person_id = f"{player_id}-character-{len(world.dead) + len(world.npcs)}"
+    person_id = creation.next_character_id(world, player_id)  # never an id a dead or scattered person holds
     person, report = creation.make_into(world, content, spec, person_id=person_id, region=region, player_id=player_id)
     _state["characters"][player_id] = person.id
     purse = content.config["economy"]["starting_coin"]  # the same start every CPU human gets, recorded in the ledger
@@ -274,7 +274,7 @@ def player_view(player_id: str) -> dict:
     person = world.npcs[person_id]
     queued = _state["queued"].get(player_id)
     return {
-        "started": True, "fallen": False, "cycle": world.cycle,
+        "started": True, "fallen": False, "cycle": world.cycle, "time": _time_block(world),
         "character": {"id": person.id, "name": person.name, "cls": person.cls, "level": person.level,
                       "region": person.region, "power": round(person.power, 1), "wealth": round(person.wealth, 1)},
         "menu": player_menu(world, content, person),
@@ -570,6 +570,12 @@ def _log(line: str) -> None:
     _progress["log"] = (_progress["log"] + [line])[-40:]
 
 
+def _time_block(world) -> dict:
+    """The calendar now, as the page reads it: the day, the time of day and its phase. The page never works these out."""
+    from .schedule import calendar
+    return calendar(world).as_dict()
+
+
 def time_units(content=None) -> dict:
     """Each time scale as a number of beats, read from the config: a beat, a minute, a day, an hour of the strategic
     clock, and a year of days."""
@@ -581,7 +587,8 @@ def time_units(content=None) -> dict:
         content = load_content(Path(__file__).resolve().parents[2] / "content")
     t = content.config["time"]
     clocks = t["clocks"]
-    day = round(t["day_hours"] * 3600 / clocks["beat_seconds"])
+    from .schedule import day_beats
+    day = day_beats(content)  # the one place a day's length in beats is worked out
     return {
         "beat": {"label": "beat (5 s)", "beats": 1},
         "minute": {"label": "minute", "beats": clocks["action_every"]},
@@ -697,6 +704,7 @@ def state() -> dict:
         "seed": _state["seed"],
         "scenario": _state["scenario"],
         "cycle": world.cycle,
+        "time": _time_block(world),
         "overview": overview(world),
         "history": list(_state["history"]),
         "trimmed": _state["trimmed"],  # True once a fast-forward has trimmed the logs: reports then cover a window

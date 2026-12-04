@@ -142,6 +142,9 @@ def run_cycle(world: World, content, player_intents=(), progress=None) -> list[E
         god_acts(world, content, n)          # the dungeon god, on its schedule, makes a dungeon where it can be cleared
 
     prog.stage("Deciding what people do")
+    if due.action:
+        from .locations import settle
+        settle(world, content)  # people are where the clock puts them before they decide (docs/LOCATION_MODEL.md, 6.2)
     npc_intents = _npc_intents(world, content, rng, prog) if due.action else []  # people decide on the action tick
     # a faction that lays low this cycle generates less chaos and earns less coin
     world.laid_low = {
@@ -176,6 +179,8 @@ def run_cycle(world: World, content, player_intents=(), progress=None) -> list[E
         else:
             raise ValueError(f"unknown intent kind {intent.kind!r}")
 
+    if due.action:  # a few actions send a person somewhere: the second pass of the tick
+        settle(world, content, {i.actor_id: (i.action_id, i.target_id) for i in npc_intents if i.kind == "action"})
     prog.stage("Adventurers and wild creatures")
     if due.action:
         adventure(world, content, n)         # guilds enlist, rest, send parties into dungeons, and buy their loot

@@ -4,10 +4,15 @@ A save holds the whole world, history included, so a loaded world carries on exa
 It also records a format version and a fingerprint of the code and content that made it. A save from a different
 build still loads, but the result says so, because the same cycles may no longer give the same age.
 
+An older format loads too, through a chain of migrations (MIGRATIONS below). A pickled world carries its own Content and
+settings, so a migration does not rebind them to the current content (that would change the rules of an old save): it adds
+only the new sections the new code needs, and only from the content it is given.
+
 Saves are pickled. Only load files this machine wrote: a pickle from anyone else can run code.
 """
 from __future__ import annotations
 
+import copy
 import hashlib
 import pickle
 from dataclasses import dataclass
@@ -17,13 +22,19 @@ from .model import World
 
 ROOT = Path(__file__).resolve().parents[2]
 SAVES_DIR = ROOT / "saves"
-FORMAT_VERSION = 1
+FORMAT_VERSION = 2   # 2: the location model (sites, places, features, graves, the new fields on people)
+OLDEST_FORMAT = 1
+
+# Config sections a format 2 world reads. A migration copies one into an old world's settings only if the content it was
+# given has it and the world does not. A world with no `calendar` section still works: schedule.calendar_config has defaults.
+NEW_CONFIG_SECTIONS = ("calendar", "location")
 
 
 @dataclass
 class Loaded:
     world: World
     same_build: bool  # False if the save was made by different code or content
+    migrated_from: int = FORMAT_VERSION  # the format the file was in; below FORMAT_VERSION means it was migrated
 
 
 def build_fingerprint(root: Path = ROOT) -> str:
@@ -47,9 +58,11 @@ def save(world: World, name: str) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
     payload = {"format": FORMAT_VERSION, "build": build_fingerprint(), "world": world}
     seats = world.settings.pop("seats", None)  # seats hold a queue and a lock, which can't be saved; the session puts them back
+    index, world.place_index = world.place_index, None  # derived from positions and rebuilt on demand, so never saved
     try:
         data = pickle.dumps(payload, protocol=pickle.HIGHEST_PROTOCOL)
     finally:
+        world.place_index = index
         if seats is not None:
             world.settings["seats"] = seats
     tmp = path.with_suffix(".tmp")
@@ -58,14 +71,99 @@ def save(world: World, name: str) -> Path:
     return path
 
 
-def load(name: str) -> Loaded:
+# --- migrations -------------------------------------------------------------------------------------------------
+# MIGRATIONS[n] is the list of steps that bring a world from format n to n + 1, run in order. A step is
+# step(world, content) -> None, where content is the current content or None. Later tasks add steps to the end of a list.
+
+MIGRATIONS: dict[int, list] = {1: []}
+
+
+def _step(from_format: int):
+    def register(fn):
+        MIGRATIONS[from_format].append(fn)
+        return fn
+    return register
+
+
+@_step(1)
+def _add_containers(world: World, content) -> None:
+    """A format 1 world has no sites, places, features or graves, and no counter for character ids."""
+    for name in ("sites", "places", "features", "graves"):
+        if not isinstance(world.__dict__.get(name), dict):
+            setattr(world, name, {})
+    world.place_index = None
+    if "next_character" not in world.__dict__:
+        world.next_character = 0
+
+
+@_step(1)
+def _adopt_new_sections(world: World, content) -> None:
+    """Give the carried content the new sections, from the current content, without touching anything it already has."""
+    if content is None:
+        return
+    for key in NEW_CONFIG_SECTIONS:
+        if key not in world.settings and key in content.config:
+            world.settings[key] = copy.deepcopy(content.config[key])
+    places = getattr(content, "places", None)
+    if places and not getattr(world.content, "places", None):
+        world.content.places = copy.deepcopy(places)
+
+
+@_step(1)
+def _build_features(world: World, content) -> None:
+    """Name the land. The features come from the zones and the seed, so a migrated world gets the same ones as a fresh build
+    of its seed. Settlement names in the save are not touched. Nothing is built if the carried content has no places.yaml."""
+    from . import features
+    if not world.features:
+        world.features = features.build_features(world, world.content)
+
+
+@_step(1)
+def _build_places(world: World, content) -> None:
+    """Build the sites and places from the seed, and give everyone a home and a workplace. The same seed gives the same places
+    as a fresh build. Nothing is built if the carried content has no places.yaml."""
+    from .placebuild import build_places
+    if not world.sites:
+        build_places(world, world.content)
+
+
+@_step(1)
+def _graves_from_dead(world: World, content) -> None:
+    """A dead player character in an old save gets a grave record, from what the file still holds. The gear it dropped was not
+    recorded in format 1, so the list is empty; the position and cause are whatever the dead person kept."""
+    for pid in sorted(world.dead):
+        person = world.dead[pid]
+        if getattr(person, "controlled_by", "") and pid not in world.graves:
+            world.graves[pid] = {"player": person.controlled_by, "name": person.name,
+                                 "cycle": world.death_cycle.get(pid, world.cycle), "region": person.region,
+                                 "zone": person.zone, "site": person.site, "place": person.place,
+                                 "cause": person.cause_of_harm, "cls": person.cls, "level": person.level,
+                                 "wealth": person.wealth, "inventory": dict(person.inventory), "gear": []}
+
+
+def migrate(world: World, from_format: int, content=None) -> World:
+    """Bring a world read from format `from_format` up to FORMAT_VERSION, in place. Returns it."""
+    for n in range(from_format, FORMAT_VERSION):
+        for step in MIGRATIONS.get(n, []):
+            step(world, content)
+    return world
+
+
+def load(name: str, content=None) -> Loaded:
+    """Read a save. An older format is migrated. `content` is the current content, if the caller has it: a migration
+    uses it to add the sections a new format needs. Without it the world still loads and runs, on its own saved rules."""
     path = save_path(name)
     if not path.exists():
         raise FileNotFoundError(f"no save called {name!r}")
     payload = pickle.loads(path.read_bytes())
-    if payload.get("format") != FORMAT_VERSION:
-        raise ValueError(f"save {name!r} is format {payload.get('format')}, this build reads {FORMAT_VERSION}")
-    return Loaded(world=payload["world"], same_build=payload.get("build") == build_fingerprint())
+    found = payload.get("format")
+    if not isinstance(found, int) or not OLDEST_FORMAT <= found <= FORMAT_VERSION:
+        raise ValueError(f"save {name!r} is format {found}, this build reads {OLDEST_FORMAT} to {FORMAT_VERSION}")
+    world = payload["world"]
+    if found < FORMAT_VERSION:
+        migrate(world, found, content)
+    world.place_index = None
+    return Loaded(world=world, same_build=payload.get("build") == build_fingerprint(), migrated_from=found)
 
 
 def list_saves() -> list[str]:

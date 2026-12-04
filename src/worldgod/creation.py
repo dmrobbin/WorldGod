@@ -198,6 +198,17 @@ def build(content, spec: dict, seed: str = "creation"):
     return world, person, report
 
 
+def next_character_id(world, player_id: str) -> str:
+    """An id for a player's new character that no person has had or ever will. The number is the count of people the world
+    holds, as it always was, but never less than the counter: a count can fall (raiders scatter out of world.npcs), a counter
+    cannot. So ids only ever rise, and a new character never meets a dead one's id (docs/LOCATION_MODEL.md, 14.13)."""
+    n = max(len(world.dead) + len(world.npcs), world.next_character)
+    while any(f"{player_id}-character-{n}" in group for group in (world.npcs, world.dead, world.scattered)):
+        n += 1
+    world.next_character = n + 1
+    return f"{player_id}-character-{n}"
+
+
 def make_into(world, content, spec: dict, person_id: str, region: str, faction: str = "crown",
               player_id: str = ""):
     """Add the character the spec describes to a world that already exists, in a region, under a person id. A player's
@@ -211,8 +222,8 @@ def make_into(world, content, spec: dict, person_id: str, region: str, faction: 
     level = int(spec.get("level", LEVEL_RANGE[0]))
     if not LEVEL_RANGE[0] <= level <= LEVEL_RANGE[1]:
         raise ValueError(f"level must be between {LEVEL_RANGE[0]} and {LEVEL_RANGE[1]}")
-    if person_id in world.npcs:
-        raise ValueError(f"{person_id} is already in the world")
+    if person_id in world.npcs or person_id in world.dead or person_id in world.scattered:
+        raise ValueError(f"{person_id} is already in the world")  # the dead and the scattered still hold their ids
     if region not in world.regions:
         raise ValueError(f"there is no region called {region}")
     name = str(spec.get("name") or "Adventurer")[:40]
@@ -236,6 +247,8 @@ def make_into(world, content, spec: dict, person_id: str, region: str, faction: 
     learn(world, person, content)
     _equip(world, content, person, spec.get("gear", []))
     update_passives(world, content, 0)
+    from .locations import arrive
+    arrive(world, content, person)  # a player's character appears in the arrival place at once (docs/LOCATION_MODEL.md, 6.4)
     return person, report
 
 

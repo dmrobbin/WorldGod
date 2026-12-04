@@ -144,7 +144,63 @@ class NPC:
     mutation_order: list = field(default_factory=list)  # the mutation ids in the order they were grown (names follow it)
     rebirths: int = 0                                    # how many times this monster has returned to its base form and grown again
     evolutions: int = 0                                  # total evolutions it has made, across rebirths
-    zone: str = ""              # the zone a wild monster roams (empty for everyone else)
+    zone: str = ""              # the zone a person stands on (wild creatures have always set it; everyone does once placed)
+    # --- where a person is (docs/LOCATION_MODEL.md, 3.3). Plain defaults only: a person unpickled from an older save
+    # still reads them as class attributes. Nothing sets these until the positions pass (T6). ---
+    site: str = ""              # the site they are inside, or "" in open country or on the road
+    place: str = ""             # the place inside that site, or a virtual home id "<site>/home:<person id>"; "" when site is ""
+    home: str = ""              # the settlement site they live in, or "" for people who live nowhere (not a place)
+    home_kind: str = ""         # hovel, cottage, townhouse or manor, from social class
+    workplace: str = ""         # the place id where they work, or ""
+    trip: Trip | None = None    # a journey in progress (controlled people only, before G10)
+    asleep_until: int = -1      # the beat a sleeping person wakes; -1 is awake
+    met: list | None = None     # controlled people only: ids of people they have shared a place with, in order met
+    wild_kind: str = ""         # the wild.yaml id of a wild creature
+
+
+@dataclass
+class Site:
+    """Something on a zone you can enter: a settlement, a dungeon mouth or a landmark (docs/LOCATION_MODEL.md, 3.2)."""
+    id: str            # "settlement:capital-capital", "dungeon:lair-brood", "landmark:marrow_shrine"
+    kind: str          # "settlement" | "dungeon" | "landmark"
+    name: str
+    zone: str          # the zone it stands on
+    ref: str = ""      # the settlement id, the dungeon id, or the temple id it stands for
+    size: str = ""     # settlements only: "city" | "town" | "village" (the plan key)
+    feature: str = ""  # the id of the nearest named land feature within reach, or ""
+    places: list = field(default_factory=list)   # place ids, in a fixed order that is never renumbered
+
+
+@dataclass
+class Place:
+    """A spot inside a site: a smithy, an inn, a guild hall. Homes are never places: they are drawn on a visit."""
+    id: str            # "settlement:capital-capital/smithy-1"
+    site: str          # the site id
+    kind: str          # a key of places.yaml kinds
+    name: str          # generated at build, never changed
+
+
+@dataclass
+class Feature:
+    """A named piece of land: a river, a lake, hills, mountains, a wood or a marsh. It names things and is drawn on the
+    map. It is not somewhere a person stands. Derived from zone terrain at world build; terrain itself is not changed."""
+    id: str            # "river:1": its kind and a number in canonical order
+    kind: str          # "river" | "lake" | "hills" | "mountains" | "wood" | "marsh"
+    name: str          # the bare proper name: "Axis"
+    title: str         # how it is shown: "Axis River"
+    zones: list        # zone ids it covers, sorted
+    course: list       # rivers only: zone ids in order along the river; otherwise []
+    anchor: str        # the zone where its label goes
+    terrain: str       # the zone terrain it was made from
+
+
+@dataclass
+class Trip:
+    """A journey in progress: the legs still to walk, and the beat the first one finishes."""
+    legs: list         # [["walk", place_id, beats], ["exit", "", 0], ["road", zone_id, beats], ["enter", site_id, 0], ...]
+    ready: int         # the beat on which legs[0] completes
+    dest: dict         # what the player asked for, e.g. {"type": "place", "id": "..."}
+    started: int       # the beat it began
 
 
 @dataclass
@@ -288,6 +344,7 @@ class Temple:
     region: str
     goddess: str
     condition: float = 100.0  # 0..100; the goddess's income from it is scaled by this
+    place: str = ""           # the temple place that stands for it (docs/LOCATION_MODEL.md); "" until places are built
 
 
 @dataclass
@@ -375,6 +432,7 @@ class Guild:
     region: str
     purse: float = 0.0          # coin it has to pay adventurers, and to buy loot
     stock: dict = field(default_factory=dict)  # loot it has bought or been given, not yet sold
+    place: str = ""             # its guild hall (docs/LOCATION_MODEL.md); "" until places are built
 
 
 @dataclass
@@ -467,7 +525,6 @@ class World:
     choices: dict = field(default_factory=dict)  # the choices the intent being applied carries (T10); empty otherwise
     levies_due: list = field(default_factory=list)  # levies set up by actions, collected on the slow tick (see money.collect_levies)
     released_players: list = field(default_factory=list)  # player ids whose character died: each returns to creation (playerchar.py)
-    released_players: list = field(default_factory=list)  # player ids whose character died: each returns to creation
     snapshots: list[Snapshot] = field(default_factory=list)
     balance_log: list[BalanceRecord] = field(default_factory=list)
     relations: dict[str, float] = field(default_factory=dict)  # keyed "a|b", -100..100
@@ -485,6 +542,14 @@ class World:
     temples: dict[str, Temple] = field(default_factory=dict)
     zones: dict[str, Zone] = field(default_factory=dict)
     settlements: dict[str, Settlement] = field(default_factory=dict)
+    # --- the location model (docs/LOCATION_MODEL.md). Empty until the build tasks fill them. A save made before it has
+    # none of these, so saves.load adds them (the format 1 to 2 migration). ---
+    sites: dict[str, Site] = field(default_factory=dict)        # site id -> Site
+    places: dict[str, Place] = field(default_factory=dict)      # place id -> Place (homes are never here: they are virtual)
+    features: dict[str, Feature] = field(default_factory=dict)  # feature id -> Feature
+    graves: dict = field(default_factory=dict)                  # id of a dead player character -> the record of its death
+    next_character: int = 0     # counts the characters players have made, so a new character's id is never reused
+    place_index: dict | None = None  # derived: place id -> the ids of the people there. Never saved. Rebuilt on demand.
     laid_low: set = field(default_factory=set)  # factions keeping out of sight this cycle
     wage_bills: dict | None = None  # faction -> wage bill, held only while NPCs choose (see cycle._npc_intents)
     region_npcs: dict | None = None  # region -> its people, sorted by id, held only while NPCs choose (see cycle._npc_intents)

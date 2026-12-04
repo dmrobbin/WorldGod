@@ -26,8 +26,8 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from worldgod.content import build_world, load_content  # noqa: E402
 from worldgod.cycle import run_cycle  # noqa: E402
+from worldgod.schedule import calendar, day_beats  # noqa: E402
 
-BEATS_PER_DAY = 240  # from config time.clocks: a day is the slow period, 240 beats
 DEFAULT_SEEDS = ["demo", "alpha", "beta"]
 DEFAULT_DAYS = 3
 
@@ -38,9 +38,10 @@ def run_seed(content, seed: str, days: int) -> list[dict]:
     rows = []
     famine_seen = 0
     dead_seen = 0
-    for day in range(1, days + 1):
-        for _ in range(BEATS_PER_DAY):
+    for _ in range(days):
+        for _ in range(day_beats(content)):  # a day is the length config gives it (240 beats), read in one place
             run_cycle(world, content, [])
+        day = calendar(world, content).days_passed  # the days the world has been run for: 1, 2, 3, ...
         famines = [e for e in world.events if e.kind == "famine"]
         new_famines = len(famines) - famine_seen
         famine_seen = len(famines)

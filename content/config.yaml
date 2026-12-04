@@ -10,6 +10,37 @@ time:
     strategic_every: 720     # beats between strategic updates: factions, goddesses, dungeon god
     combat_clock: "separate" # fights run on their own clock, not the beat
 
+calendar:               # the in-game calendar: a day count and the time of day (see schedule.Calendar). Seasons come later.
+  start_day: 1          # the day number at beat 0
+  start_hour: 0         # the in-game hour at beat 0 (low priority: players join a world that is already running)
+  year_days: 360        # days in a year, so a season can be a stretch of them
+  phases:               # [from hour, to hour); night wraps past midnight. Every hour belongs to exactly one phase.
+    night: [22, 5]
+    dawn: [5, 8]
+    morning: [8, 12]
+    afternoon: [12, 18]
+    evening: [18, 22]
+  seasons: []           # empty for now. Later: [{id: spring, from_day: 1, to_day: 90}, ...], tiling year_days exactly
+
+location:               # the location model: where people are, and how far apart things are (docs/LOCATION_MODEL.md; places.yaml)
+  enabled: true         # false puts the whole model to sleep: no sites, no placing, no checks
+  strict: true          # the invariants flag anyone who is placed wrongly
+  arrival: square       # the kind of place a new player character appears at
+  sleep: [22, 6]        # people with a home are at home from the first hour to the second (wraps past midnight)
+  wake_hour: 6          # a sleeper wakes on the first beat of this hour
+  inn: {fee: 1.0}       # coin a night's lodging costs, paid to the inn's keeper (a first guess: guild.inn_cost)
+  visit: {extra_walk_beats: 1}   # walking to someone's door, on top of the settlement's walking time
+  travel:
+    beats_per_zone:     # beats to cross a zone of each terrain (a first guess: 10 beats is one in-game hour)
+      {plains: 10, river: 15, forest: 15, hills: 20, marsh: 25, mountains: 30}
+    walk_beats: {village: 1, town: 2, city: 3}   # beats from place to place inside a settlement, by its size
+  encounter:
+    chance: {near: 0.05, mid: 0.12, far: 0.25}   # per step into a zone with no settlement, by distance from one (a first guess)
+    road_death: false   # nobody dies on the road for now (Daryl): a beaten player wakes at the nearest gate
+  rules:                # where "in the region" becomes "at the same place": a target kind (or venue) mapped to region, zone, site or place
+    player: {}          # filled when the player side goes live (G3)
+    cpu: {}             # filled one kind at a time at G10
+
 balance:
   decay: 0.1            # how fast Order/Chaos drift back toward equilibrium each cycle
   equilibrium: 0

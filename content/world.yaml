@@ -300,6 +300,7 @@ npcs:
     name: Smith Brannoc
     faction: null
     region: ashford
+    site: ashford-ashford
     archetype: blacksmith
     protected: true
     wealth: 1
@@ -325,6 +326,7 @@ npcs:
     name: Mira the Needle
     faction: null
     region: ashford
+    site: ashford-ashford
     archetype: tailor
     protected: true
     wealth: 4
@@ -337,6 +339,7 @@ npcs:
     name: Bessa of the Ram
     faction: null
     region: capital
+    site: capital-capital
     archetype: innkeeper
     protected: true
     wealth: 4
@@ -349,6 +352,7 @@ npcs:
     name: Hob the Furrow
     faction: null
     region: capital
+    site: capital-capital
     archetype: farmer
     protected: true
     wealth: 4
@@ -361,6 +365,7 @@ npcs:
     name: Dunn Stonebreaker
     faction: null
     region: ashford
+    site: ashford-ashford
     archetype: miner
     protected: true
     wealth: 4
@@ -373,6 +378,7 @@ npcs:
     name: Wrenna Snare
     faction: null
     region: capital
+    site: capital-capital
     archetype: hunter
     protected: true
     wealth: 4
@@ -385,6 +391,7 @@ npcs:
     name: Sister Anne
     faction: null
     region: capital
+    site: capital-capital
     archetype: healer
     protected: true
     wealth: 4
@@ -417,6 +424,7 @@ npcs:
     name: Artificer Ilse
     faction: null
     region: ashford
+    site: ashford-ashford
     archetype: artificer
     protected: true
     wealth: 2
