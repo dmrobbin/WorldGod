@@ -1,0 +1,205 @@
+/* WorldGod player page: the shared script.
+   Fetch helpers, the one clock, the window stack, toasts, tabs, confirm-in-place and keyboard handling.
+   Every other script registers on window.WG. No build step: plain scripts, loaded in order by index.html. */
+(function () {
+  'use strict';
+  const WG = window.WG = {
+    PLAYER: 'p1',
+    state: null,          // the last /api/player/state answer
+    screens: {},          // each screen script registers { onState(state) } here
+    stack: [],            // the open windows: { id, opener }
+    combatActive: false,  // a fight or a room question is waiting on the player
+    goalOverride: null,   // while a fight waits, the goal line says whose turn it is
+  };
+
+  const $ = WG.$ = id => document.getElementById(id);
+  WG.esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]);
+  const esc = WG.esc;
+  WG.icon = (name, cls) => '<svg class="i' + (cls ? ' ' + cls : '') + '" aria-hidden="true"><use href="#i-' + name + '"/></svg>';
+  WG.cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+
+  // ---- Talking to the game ----------------------------------------------------------------------------------------
+  // get() returns the parsed answer; post() always returns { ok, error, ... } so a caller shows one message either way.
+  const NO_ANSWER = 'The game did not answer. Is the studio still running?';
+  WG.get = async function (path) {
+    const r = await fetch(path);
+    return r.json();
+  };
+  WG.post = async function (path, body) {
+    try {
+      const r = await fetch(path, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body || {})});
+      return await r.json();
+    } catch (error) {
+      return {ok: false, error: NO_ANSWER};
+    }
+  };
+
+  // One clock for the whole page. A day is 240 beats of 5 seconds (20 minutes of real time); the in-game day is 24 hours,
+  // so each beat is 6 in-game minutes. The label shows the day, the in-game time, the beat and the real time so far.
+  WG.clockOf = function (beat) {
+    if (typeof beat !== 'number' || !isFinite(beat)) return 'Day --, --:--';   // the state has no clock before a character exists
+    const p = WG.clockParts(beat);
+    return 'Day ' + p.day + ', ' + p.hh + ':' + p.mm + ' (beat ' + beat + ', ' + p.real + ' of real time)';
+  };
+  WG.clockParts = function (beat) {
+    const day = Math.floor(beat / 240) + 1;
+    const mins = Math.floor((beat % 240) * 6);
+    const hour = Math.floor(mins / 60);
+    const secs = beat * 5;
+    const part = hour < 5 ? 'Night' : hour < 8 ? 'Dawn' : hour < 12 ? 'Morning' : hour < 17 ? 'Afternoon' : hour < 21 ? 'Evening' : 'Night';
+    return {day: day, hh: String(hour).padStart(2, '0'), mm: String(mins % 60).padStart(2, '0'), part: part,
+            real: secs < 60 ? secs + ' s' : (Math.floor(secs / 60) + ' min ' + (secs % 60) + ' s')};
+  };
+
+  // ---- Components built from strings ------------------------------------------------------------------------------
+  // A segmented meter with its number beside it. value may be null: the meter is drawn empty and the number is a dash.
+  WG.meter = function (short, label, kind, value, max, iconName) {
+    const known = typeof value === 'number' && isFinite(value);
+    const pct = known && max > 0 ? Math.max(0, Math.min(100, value / max * 100)) : 0;
+    const nums = known ? Math.max(0, Math.round(value)) + '<small> /' + Math.round(max) + '</small>' : '<small>not shown</small>';
+    const aria = known ? ' role="meter" aria-label="' + esc(label) + '" aria-valuemin="0" aria-valuemax="' + Math.round(max) + '" aria-valuenow="' + Math.round(value) + '"'
+                       : ' role="img" aria-label="' + esc(label) + ': not shown yet"';
+    return '<div class="meter-row"><span class="lab">' + WG.icon(iconName) + esc(short) + '</span>' +
+      '<div class="seg ' + kind + '"' + aria + '><span style="--v:' + pct + '%"></span></div><span class="num">' + nums + '</span></div>';
+  };
+  WG.tag = (text, kind) => '<span class="tag' + (kind ? ' ' + kind : '') + '">' + esc(text) + '</span>';
+  WG.empty = (title, hint) => '<div class="empty"><b>' + esc(title) + '</b>' + (hint ? '<span>' + esc(hint) + '</span>' : '') + '</div>';
+
+  // Redraw a list without losing the keyboard's place: the focused control inside `box` is found again by its data-fkey.
+  WG.keepFocus = function (box, draw) {
+    const a = document.activeElement;
+    const key = a && box.contains(a) ? a.getAttribute('data-fkey') : null;
+    draw();
+    if (key == null) return;
+    const again = Array.from(box.querySelectorAll('[data-fkey]')).find(x => x.getAttribute('data-fkey') === key);
+    if (again) again.focus({preventScroll: true});
+  };
+
+  // ---- Notices: toasts (the System speaking, gone after a while) -------------------------------------------------
+  // kind 'err' draws the red variant and is announced at once. A toast stays while the pointer or focus is on it.
+  WG.toast = function (title, text, kind) {
+    const box = $('toasts');
+    const el = document.createElement('div');
+    el.className = 'alert window ' + (kind === 'err' ? 'err' : 'hot');
+    el.setAttribute('role', kind === 'err' ? 'alert' : 'status');
+    el.innerHTML = '<div class="in"><button type="button" class="x" aria-label="Dismiss notice">' + WG.icon('close') + '</button>' +
+      '<p class="src lab">' + WG.icon('alert') + (kind === 'err' ? 'Problem' : 'System') + '</p><h3>' + esc(title) + '</h3>' +
+      (text ? '<p>' + esc(text) + '</p>' : '') + '</div>';
+    box.appendChild(el);
+    let timer = null;
+    const close = () => { clearTimeout(timer); el.remove(); };
+    const arm = () => { clearTimeout(timer); timer = setTimeout(close, kind === 'err' ? 12000 : 6000); };
+    el.querySelector('.x').addEventListener('click', close);
+    el.addEventListener('mouseenter', () => clearTimeout(timer));
+    el.addEventListener('focusin', () => clearTimeout(timer));
+    el.addEventListener('mouseleave', arm);
+    el.addEventListener('focusout', arm);
+    arm();
+    while (box.children.length > 3) box.firstElementChild.remove();
+    return el;
+  };
+
+  // ---- Confirm in place: the button becomes its own question ------------------------------------------------------
+  // WG.confirmInPlace(button, { question, yes, onYes }) swaps the button for a question with two answers. Esc or "Keep"
+  // puts the button back and returns focus to it.
+  WG.confirmInPlace = function (button, opts) {
+    const slot = button.parentNode;
+    const box = document.createElement('div');
+    box.className = 'confirm';
+    box.setAttribute('role', 'group');
+    box.setAttribute('aria-label', 'Confirm');
+    box.innerHTML = '<p>' + esc(opts.question) + '</p><div class="row"><button type="button" class="btn danger fill" data-yes>' + esc(opts.yes) +
+      '</button><button type="button" class="btn quiet" data-no>' + esc(opts.no || 'Keep') + ' <kbd>Esc</kbd></button></div>';
+    slot.replaceChild(box, button);
+    const undo = refocus => { if (box.parentNode) slot.replaceChild(button, box); if (refocus) button.focus(); };
+    box.querySelector('[data-no]').addEventListener('click', () => undo(true));
+    box.querySelector('[data-yes]').addEventListener('click', () => { undo(false); opts.onYes(); });
+    box.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); undo(true); } });
+    box.querySelector('[data-no]').focus();
+  };
+
+  // ---- Tabs: arrow keys, Home and End move between them -----------------------------------------------------------
+  WG.tabs = function (list) {
+    const tabs = Array.from(list.querySelectorAll('[role=tab]'));
+    function select(tab, focus) {
+      tabs.forEach(t => {
+        const on = t === tab;
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        t.tabIndex = on ? 0 : -1;
+        const panel = $(t.getAttribute('aria-controls'));
+        if (panel) panel.hidden = !on;
+      });
+      if (focus) tab.focus();
+    }
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(t, false));
+      t.addEventListener('keydown', e => {
+        const to = e.key === 'ArrowRight' ? (i + 1) % tabs.length : e.key === 'ArrowLeft' ? (i + tabs.length - 1) % tabs.length
+          : e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : -1;
+        if (to < 0) return;
+        e.preventDefault();
+        select(tabs[to], true);
+      });
+    });
+    return {select: i => select(tabs[i], false)};
+  };
+
+  // ---- Windows: a stack, one on screen, Back and Esc close the top one ---------------------------------------------
+  // A window is a <section data-window="Title">. Screens may set WG.windowHooks[id] = { open(), back() }: back() returns
+  // true when it handled Back itself (the skill book steps out of its path first).
+  WG.windowHooks = {};
+  WG.top = () => WG.stack.length ? WG.stack[WG.stack.length - 1] : null;
+  WG.open = function (id, opener) {
+    WG.stack.push({id: id, opener: opener || document.activeElement});
+    const hook = WG.windowHooks[id];
+    if (hook && hook.open) hook.open();
+    WG.layout();
+    window.scrollTo(0, 0);
+    const heading = document.querySelector('#' + id + ' .window-head');
+    if (heading) heading.focus({preventScroll: true});
+  };
+  WG.back = function () {
+    const top = WG.top();
+    if (!top) return false;
+    const hook = WG.windowHooks[top.id];
+    if (hook && hook.back && hook.back()) return true;
+    WG.stack.pop();
+    WG.layout();
+    const o = top.opener;
+    if (o && document.body.contains(o) && o.offsetParent !== null) o.focus();
+    else { const t = $('homeTitle'); if (t && !t.closest('[hidden]')) t.focus({preventScroll: true}); }
+    return true;
+  };
+  WG.closeAll = function () { WG.stack.length = 0; WG.layout(); };
+
+  // Esc closes the top window (or cancels whatever sits on top of it). Back does the same from the page.
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+    const t = e.target;
+    if (t && t.tagName === 'SELECT') return;
+    if (WG.combatActive) { if (WG.screens.combat && WG.screens.combat.escape && WG.screens.combat.escape()) e.preventDefault(); return; }
+    if (WG.back()) e.preventDefault();
+  });
+
+  // ---- Keep one refresh in flight at a time; a late answer never overwrites a later one -----------------------------
+  let refreshToken = 0;
+  WG.refresh = async function () {
+    const token = ++refreshToken;
+    let state;
+    try {
+      state = await WG.get('/api/player/state?player=' + WG.PLAYER);
+    } catch (error) {
+      if (token === refreshToken) WG.screens.start.fail(NO_ANSWER);
+      return null;
+    }
+    if (token !== refreshToken) return null;
+    WG.state = state;
+    WG.layoutState();
+    for (const name of Object.keys(WG.screens)) {
+      const s = WG.screens[name];
+      if (s.onState) { try { await s.onState(state); } catch (error) { console.error(name, error); } }
+      if (token !== refreshToken) return null;
+    }
+    return state;
+  };
+})();

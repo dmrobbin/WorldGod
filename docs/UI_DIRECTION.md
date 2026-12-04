@@ -2,6 +2,13 @@
 
 Status: approved for now as the direction to build from. Mockups use example data, not real game values.
 
+## Play page: direction C, "Tactical Frame" (approved)
+
+- Dense angular panels with cool blue lines. Amber is used only for the System, the goal line and "now".
+- Mockup (read-only reference): `scratchpad/mockups/direction_c.html` in the session folder, not in the repo.
+- Tokens and components live in `src/worldgod/player/player.css`. The page is `src/worldgod/player/index.html` with one script per screen.
+- Checked in headless Edge against a live session at 375 and 1280 px; screenshots are in `reports/ui_g1/` (gitignored).
+
 ## Battle and menus: D1 (turn strip with stacked menus)
 
 **Mockup:** https://claude.ai/artifact/WbUE1WUA4pWhdLdqdFw9zu

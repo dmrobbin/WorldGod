@@ -18,7 +18,7 @@ from urllib.parse import parse_qs, urlparse
 
 import yaml
 
-from .content import FILES, build_world, load_content, parse_content
+from .content import FILES, OPTIONAL_FILES, build_world, load_content, parse_content
 from .cycle import run_cycle
 from .interpreter import require_pypy
 from .report import render_report
@@ -331,7 +331,9 @@ document.getElementById('both').addEventListener('click', async () => {
 
 
 def read_texts(content_dir: Path = CONTENT_DIR) -> dict[str, str]:
-    return {name: (content_dir / name).read_text(encoding="utf-8") for name in FILES}
+    texts = {name: (content_dir / name).read_text(encoding="utf-8") for name in FILES}
+    texts.update({name: (content_dir / name).read_text(encoding="utf-8") for name in OPTIONAL_FILES if (content_dir / name).exists()})
+    return texts  # the optional files ride along, so a run the studio makes has the same content as one from disk
 
 
 def _leaves(data: dict, prefix: list[str]):
@@ -658,7 +660,8 @@ def render_page(texts: dict[str, str], recent: list[Path]) -> str:
     )
 
 
-PLAYER_PAGE = Path(__file__).with_name("player_page.html")
+PLAYER_DIR = Path(__file__).with_name("player")  # the play page: index.html, one stylesheet and a script per screen
+PLAYER_TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8"}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -685,7 +688,14 @@ class Handler(BaseHTTPRequestHandler):
             from . import session
             self._json(200, session.state())
         elif path == "/play":
-            self._send(200, PLAYER_PAGE.read_bytes(), "text/html; charset=utf-8")
+            self._send(200, (PLAYER_DIR / "index.html").read_bytes(), "text/html; charset=utf-8")
+        elif path.startswith("/play/"):
+            name = path[len("/play/"):]
+            target = PLAYER_DIR / name
+            if re.fullmatch(r"[\w.-]+", name) and target.suffix in PLAYER_TYPES and target.is_file():
+                self._send(200, target.read_bytes(), PLAYER_TYPES[target.suffix])
+            else:
+                self._send(404, b"Not found", "text/plain")
         elif path == "/api/player/state":
             from . import session
             query = parse_qs(urlparse(self.path).query)

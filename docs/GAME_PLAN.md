@@ -255,9 +255,10 @@ Dracene plans, writes the briefs, reviews every result and keeps this document c
 
 | Milestone | State |
 |---|---|
-| G0 checkpoint | suite running, commit to follow |
+| G0 checkpoint | done: 1008 passed, 26 skipped; committed as 73788fd (playable stage), 073f0a6 (map renderer), b757b19 (this plan). Daryl's hands-on test is still to come. |
+| G1 page in direction C | built (Seren) and checked in a live browser (Lumi): clock, choices, dungeons, keyboard, Esc and Back, 375 px, the combat strip and room question pass. Not yet checked: abilities with greyed reasons, a refused choice, combat at 375 px, the potion's effect. Uncommitted, with the engine work. |
 | G1 mockups | three directions done (Seren): A Pale Line, B Lumen Glass, C Tactical Frame, four screens each, on the canvas https://claude.ai/artifact/PNbfhgnh6k2wHXcGmFKMYV. Seren recommends C, softened with A's spacing for the first hour. Awaiting Daryl's pick. |
-| G2 location model | design done (Thane): `docs/LOCATION_MODEL.md`, 11 ordered tasks, 11 open questions in its section 13. Awaiting Daryl's answers before code. |
+| G2 location model | design done and revised for Daryl's answers (Thane), committed 7c6b2e0; 15 engine tasks, 4 front-end, 3 map. Building: T1 model and saves, T2 calendar, T8 graves and ids (Thane, finishing); T3 places content and validator written by Wren, tests pass, determinism holds (to be confirmed by the full suite). From 2026-12-03 the team is 3 agents: Thane (Sonnet) and two Haiku agents, which take over Seren's G1 browser checks and Atlas's M1 named features. Section 13.2 questions: proceeding on the recommendations until Daryl answers. |
 
 ## Issues found during G0 to G2 (to schedule)
 
@@ -273,7 +274,17 @@ three were checked by Dracene.
 - The starting world has no enchanter, so `commission_enchant` has no provider.
 - `marrow` and `deepwood` touch on the zone grid but are not declared neighbours.
 - A 100-beat balance bar never reaches the slow clock (240 beats), so it no longer measures the economy.
+- **The action menu names targets by raw id** (e.g. "commoner-capital-0-0"): the actions endpoint sends ids, not
+  names. Fix with G6 (the player's view).
+- **The create screen's clock shows "--:--"**: the session state has no time before a character exists. A small
+  endpoint change (the new `time` block from T2 may already cover it).
+- **The studio stops answering while it runs long batches of beats**, so the page sticks on "Loading". Look at it with
+  W8 (time feel), since fast-forward and travel will run many beats at once.
+- **Three slow "full age" tests fail with RUN_SLOW=1** (`test_discord`, `test_dungeon_god`, `test_subsidy`): they
+  expect strategic-clock events within 60 to 100 beats, which the timescale's slower clocks no longer give. They
+  predate the location work (Thane checked with places and features switched off). Rewrite them in days.
 - **Fixed during G0:** three tests looped `dungeons.expires_after` times, which became 2400 beats with the timescale
   change; one ran for over 25 minutes. Each now sets a short expiry of its own.
+| G5 named features (M1) | done (Atlas, finished by Orin): rivers with seeded bends, hills, woods, marshes and ranges named on the map, fog hides names, 62 map tests. Uncommitted, with the engine work. |
 | G5 map renderer | prototype done (Atlas): `topomap.py`, 18 tests pass (rechecked by Dracene), about 90 ms per map on PyPy. Three palettes, fog, legend. Not yet: phone width (needs a scroll container or the region view), a text list alternative outside the SVG, rivers and roads, region and settlement scales, wiring into the page. |
 | G3, G4, G6 to G10 | not started |

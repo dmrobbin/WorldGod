@@ -1,0 +1,230 @@
+/* Combat, and a dungeon room's question. The D1 layout: the turn strip across the top, the command window for the active
+   character, and the boxes for both sides. The fight runs on the server and waits on the player's turn; this script polls
+   /api/combat/state while the page is advancing the world (fast), and slowly the rest of the time (ambient), so a fight
+   that starts while the player is looking elsewhere, or after a reload, is never left waiting unseen. */
+(function () {
+  'use strict';
+  const WG = window.WG;
+  const $ = WG.$, esc = WG.esc;
+
+  const ROOM_CHOICES = {
+    encounter: {fight: 'Fight', retreat: 'Retreat'},
+    boss: {fight: 'Fight', retreat: 'Retreat'},
+    camp: {use: 'Use the camp kit', skip: 'Keep the camp kit'},
+    chests: {open: 'Open the chests', skip: 'Leave the chests'},
+  };
+  let timer = null, mode = 'off';     // off | ambient | fast (the page is advancing) | resume (a fight found by the ambient poll)
+  let inflight = false, idle = 0, missing = 0;
+  let combatSig = '';                 // what the choices were last drawn for: a poll redraws them only when this changes, so a click lands
+  let turnView = null, turnNames = {}, turnMessage = '', turnKey = '';   // the turn on screen, kept to redraw its choices
+  let pendingAbility = null;          // an ability waiting for its target
+
+  const hasCharacter = () => !!(WG.state && WG.state.character);
+  function setTimer(m) {
+    if (timer) clearInterval(timer);
+    timer = null; mode = m;
+    if (m === 'ambient') timer = setInterval(poll, 2000);
+    else if (m === 'fast' || m === 'resume') timer = setInterval(poll, 400);
+  }
+  function active(on, v) {
+    const was = WG.combatView ? WG.combatView.kind : null;
+    const changed = WG.combatActive !== on || was !== (on ? v.kind : null);
+    WG.combatActive = on;
+    WG.combatView = on ? v : null;
+    if (!on) { WG.goalOverride = null; WG.combatVitals = null; }
+    if (changed) { WG.renderGoal(); WG.renderVitals(); WG.layout(); }
+  }
+  function reset() {
+    combatSig = ''; turnKey = ''; pendingAbility = null; turnView = null;
+    $('combatError').textContent = '';
+  }
+
+  // ---- Sending a choice ---------------------------------------------------------------------------------------------
+  async function sendCombat(action) {
+    $('combatError').textContent = '';
+    document.querySelectorAll('#view-combat button').forEach(b => { b.disabled = true; });
+    const j = await WG.post('/api/combat/act', {player: WG.PLAYER, action: action});
+    if (!j.ok) {
+      $('combatError').textContent = j.error === 'The game did not answer. Is the studio still running?' ? 'That choice did not reach the game. Try again.' : j.error;
+      combatSig = '';   // the next poll draws the choices again
+    } else {
+      $('combatMsg').textContent = 'Choice sent. Waiting for the fight to go on.';
+    }
+  }
+
+  // ---- The turn's choices -------------------------------------------------------------------------------------------
+  // They are drawn again only when the turn changes (see poll). An ability with more than one target waits in
+  // pendingAbility until a target is picked, or until it is cancelled.
+  function showTurnMessage() {
+    $('combatMsg').textContent = pendingAbility ? 'Choose who ' + pendingAbility.label + ' is used on, or cancel.' : turnMessage;
+  }
+  const row = (icon, label, small, go, attrs, disabledReason, key) =>
+    '<li><button type="button" class="row-btn" data-fkey="' + esc(key) + '" ' + attrs +
+    (disabledReason ? ' aria-disabled="true" aria-describedby="r-' + esc(key) + '"' : '') + '>' + WG.icon(icon) +
+    '<span class="t"><b>' + esc(label) + '</b>' + (small ? '<small>' + esc(small) + '</small>' : '') +
+    (disabledReason ? '<small class="reason" id="r-' + esc(key) + '">' + esc(disabledReason) + '</small>' : '') + '</span>' +
+    '<span class="go">' + esc(go || '') + '</span></button></li>';
+
+  function drawCommands() {
+    const box = $('combatCommands');
+    const v = turnView;
+    const can = v.options || {};
+    const hpText = key => { const f = (v.fighters || []).find(x => x.key === key); return f ? Math.max(0, Math.round(f.hp)) + ' / ' + Math.round(f.max_hp) + ' HP' : ''; };
+    if (pendingAbility) {
+      box.innerHTML = '<div class="indexed"><button type="button" class="btn quiet sm" data-cancel-ability style="margin:var(--s3) var(--s4)">' + WG.icon('back') + ' Cancel <kbd>Esc</kbd></button>' +
+        '<h4 class="cmd-group-t">Use ' + esc(pendingAbility.label) + ' on</h4><ul class="rows">' +
+        pendingAbility.targets.map(key => row('bolt', 'Use ' + pendingAbility.label + ' on ' + (turnNames[key] || key), hpText(key), '', 'data-ability-target="' + esc(key) + '"', '', 'at-' + key)).join('') +
+        '</ul></div>';
+      return;
+    }
+    const attack = (v.targets || []).map(t => row('sword', 'Strike ' + t.name, hpText(t.key), '', 'data-target="' + esc(t.key) + '"', '', 't-' + t.key)).join('');
+    const abil = (v.abilities || []).map((a, i) => {
+      const none = !(a.targets || []).length;
+      const why = !a.usable ? 'Cannot use now' : (none ? 'No one in reach' : '');
+      return row('bolt', a.label, '', a.mp + ' MP', 'data-ability="' + i + '"', why, 'a-' + i);
+    }).join('');
+    const potions = can.potion
+      ? (can.potion_targets || []).map(key => row('flask', key === v.actor ? 'Drink a potion' : 'Give ' + (turnNames[key] || key) + ' a potion', '', '', 'data-potion="' + esc(key) + '"', '', 'p-' + key)).join('')
+      : row('flask', 'Drink a potion', '', '', 'data-none="1"', 'None left', 'p-none');
+    box.innerHTML = '<div class="indexed">' +
+      '<h4 class="cmd-group-t">Attack</h4><ul class="rows">' + (attack || '<li class="row-plain dim">No one to strike.</li>') + '</ul>' +
+      ((v.abilities || []).length ? '<h4 class="cmd-group-t">Abilities</h4><ul class="rows">' + abil + '</ul>' : '') +
+      '<h4 class="cmd-group-t">Items</h4><ul class="rows">' + potions + '</ul>' +
+      '<h4 class="cmd-group-t">Guard or flee</h4><ul class="rows">' +
+      row('shield', 'Brace', 'Guard until your next turn.', '', 'data-brace="1"', '', 'brace') +
+      row(can.retreat ? 'exit' : 'lock', 'Retreat', '', '', 'data-retreat="1"', can.retreat ? '' : 'There is no retreat from this fight.', 'retreat') +
+      '</ul></div>';
+  }
+  function chooseAbility(ability) {
+    const targets = ability.targets || [];
+    // an ability that hits every foe or ally it reaches, or that is for the actor alone, needs no target picked: it goes at once
+    if (ability.area || (targets.length === 1 && targets[0] === turnView.actor)) {
+      sendCombat({kind: 'ability', ability: ability.id, target: targets[0]});
+      return;
+    }
+    pendingAbility = ability;
+    showTurnMessage();
+    WG.keepFocus($('combatCommands'), drawCommands);
+    const c = $('combatCommands').querySelector('[data-cancel-ability]');
+    if (c) c.focus({preventScroll: true});
+  }
+  function cancelAbility() {
+    pendingAbility = null;
+    showTurnMessage();
+    drawCommands();
+    const first = $('combatCommands').querySelector('button.row-btn:not([aria-disabled="true"])');
+    if (first) first.focus({preventScroll: true});
+  }
+  $('combatCommands').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b || b.disabled) return;
+    if (b.hasAttribute('data-cancel-ability')) { cancelAbility(); return; }
+    if (b.getAttribute('aria-disabled') === 'true') return;
+    const d = b.dataset;
+    if (d.room != null) sendCombat({kind: 'room', choice: d.room});
+    else if (d.abilityTarget != null) sendCombat({kind: 'ability', ability: pendingAbility.id, target: d.abilityTarget});
+    else if (d.target != null) sendCombat({kind: 'blow', target: d.target});
+    else if (d.ability != null) chooseAbility((turnView.abilities || [])[Number(d.ability)]);
+    else if (d.potion != null) sendCombat({kind: 'potion', target: d.potion});
+    else if (d.brace != null) sendCombat({kind: 'brace'});
+    else if (d.retreat != null) sendCombat({kind: 'retreat'});
+  });
+
+  // ---- The strip and the boxes -------------------------------------------------------------------------------------
+  function drawBoxes(v) {
+    const unit = f => {
+      const hp = Math.max(0, f.hp), pct = f.max_hp > 0 ? Math.min(100, hp / f.max_hp * 100) : 0;
+      const you = f.key === v.actor;
+      return '<li class="unit' + (f.hp > 0 ? '' : ' down') + (you ? ' active' : '') + '"><div class="top"><b>' + esc(f.name) + '</b>' +
+        (you ? WG.tag('Acting', 'now') : '') + (f.hp > 0 ? '' : WG.tag('Down', 'dim')) +
+        '<span class="state num">' + Math.round(hp) + ' / ' + Math.round(f.max_hp) + '</span></div>' +
+        '<div class="seg ' + (f.side === 'foes' ? 'foe' : 'hp') + '" role="meter" aria-label="' + esc(f.name) + ' hit points" aria-valuemin="0" aria-valuemax="' + Math.round(f.max_hp) +
+        '" aria-valuenow="' + Math.round(hp) + '"><span style="--v:' + pct + '%"></span></div></li>';
+    };
+    const side = s => (v.fighters || []).filter(f => f.side === s);
+    $('battleBoxes').innerHTML =
+      '<section class="window foe" aria-labelledby="foesTitle"><div class="in"><h3 class="window-head" id="foesTitle">Foes <span class="r">' + side('foes').length + '</span></h3><ul>' + side('foes').map(unit).join('') + '</ul></div></section>' +
+      '<section class="window cool" aria-labelledby="sideTitle"><div class="in"><h3 class="window-head" id="sideTitle">Your side <span class="r">' + side('party').length + '</span></h3><ul>' + side('party').map(unit).join('') + '</ul></div></section>';
+  }
+  function drawStrip(v) {
+    $('combatRound').textContent = 'Round ' + v.round;
+    // the round's order: those before the one acting have had their turn, those after still have theirs to come
+    const now = (v.order || []).findIndex(f => f.key === v.actor);
+    $('combatOrder').innerHTML = (v.order || []).map((f, i) =>
+      '<li class="side-' + esc(f.side) + (i === now ? ' is-now' : (i < now ? ' is-done' : '')) + '"' + (i === now ? ' aria-current="step"' : '') + '>' +
+      '<span class="ix">' + String(i + 1).padStart(2, '0') + (i === now ? ' · NOW' : '') + '</span><span class="nm">' + esc(f.name) + '</span>' +
+      '<span class="sd">' + (f.side === 'foes' ? 'Foe' : 'Your side') + (i < now ? ' · done' : '') + '</span></li>').join('');
+  }
+
+  // ---- One poll ----------------------------------------------------------------------------------------------------
+  async function poll() {
+    if (inflight) return;
+    inflight = true;
+    let v;
+    try { v = await WG.get('/api/combat/state?player=' + WG.PLAYER); } catch (error) { inflight = false; return; }
+    inflight = false;
+    if (!v.waiting) {
+      // between turns the fight is still running on the server, so the view holds for a moment before it clears
+      if (++missing >= 3 || mode === 'ambient') { reset(); active(false); }
+      if (mode === 'resume' && ++idle >= 25) WG.screens.combat.stopWatch();
+      return;
+    }
+    missing = 0; idle = 0;
+    if (mode === 'ambient') setTimer('resume');   // a fight is waiting that this page did not start: watch it closely
+    const room = v.kind === 'room';
+    const names = {};
+    (v.fighters || []).forEach(f => { names[f.key] = f.name; });
+    const actor = (v.fighters || []).find(f => f.key === v.actor);
+    WG.combatVitals = actor ? {hp: actor.hp, max: actor.max_hp} : null;
+    WG.goalOverride = room ? 'Your choice in the dungeon' : 'Your turn in combat: ' + v.actor_name;
+    active(true, v);
+    WG.renderGoal(); WG.renderVitals();
+    $('combatTitle').textContent = room ? 'Dungeon' : 'Combat';
+    $('cmdHead').textContent = room ? 'Dungeon' : 'Command · ' + v.actor_name;
+    $('battleBoxes').hidden = room;
+    if (!room) { drawBoxes(v); drawStrip(v); }
+    // the choices are drawn once per turn, so a poll never redraws a button under a click
+    const sig = JSON.stringify([v.kind, v.round, v.actor, v.prompt ? v.prompt.id : '', v.targets || [], v.options || {}]);
+    if (sig === combatSig) return;
+    combatSig = sig;
+    // a new turn drops any ability waiting for its target; a redraw of the same turn (after a refused choice) keeps it
+    const key = [v.kind, v.round, v.actor, v.prompt ? v.prompt.id : ''].join('|');
+    const newTurn = key !== turnKey;
+    if (newTurn) { turnKey = key; pendingAbility = null; }
+    if (room) {
+      const p = v.prompt;
+      const table = ROOM_CHOICES[p.room_kind] || {};
+      $('combatMsg').textContent = p.label + ': ' + p.question.charAt(0).toUpperCase() + p.question.slice(1) + '?';
+      WG.keepFocus($('combatCommands'), () => {
+        $('combatCommands').innerHTML = '<div class="indexed"><ul class="rows">' + p.options.map(o =>
+          row(o === 'retreat' ? 'exit' : 'sword', table[o] || o, '', '', 'data-room="' + esc(o) + '"', '', 'room-' + o)).join('') + '</ul></div>';
+      });
+    } else {
+      const can = v.options || {};
+      turnView = v;
+      turnNames = names;
+      turnMessage = 'Your turn: ' + v.actor_name + '. Choose an action' + (can.retreat ? '.' : '. There is no retreat from this fight.');
+      showTurnMessage();
+      WG.keepFocus($('combatCommands'), drawCommands);
+    }
+    if (newTurn) $('cmdHead').focus({preventScroll: true});   // a new turn: the keyboard starts at the top of its commands
+  }
+
+  WG.screens.combat = {
+    // the page is advancing the world: poll fast until it answers
+    startWatch: function () { reset(); missing = 0; setTimer('fast'); },
+    stopWatch: function () {
+      const was = WG.combatActive;
+      setTimer(hasCharacter() ? 'ambient' : 'off');
+      reset();
+      active(false);
+      if (was) $('main').focus({preventScroll: true});   // the fight's buttons are gone: keep the keyboard on the page
+    },
+    // Esc inside a fight cancels an ability waiting for its target; a fight itself cannot be closed
+    escape: function () { if (pendingAbility) { cancelAbility(); return true; } return false; },
+    onState: function (state) {
+      if (!state.character) { if (mode !== 'off') { setTimer('off'); reset(); active(false); } return; }
+      if (mode === 'off') { setTimer('ambient'); poll(); }
+    },
+  };
+})();

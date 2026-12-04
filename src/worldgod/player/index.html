@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WorldGod</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M6 2h24v20l-6 8H2V8z' fill='%23080a0f' stroke='%235aa9ff' stroke-width='2'/%3E%3Cpath d='M10 10h12M10 16h8' stroke='%23ffb224' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/play/player.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<symbol id="i-sword" viewBox="0 0 24 24"><path d="M5 19 19 5M14 5h5v5M7 13l4 4M4 20l3-3"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v6c0 4 3 7 7 9 4-2 7-5 7-9V6z"/></symbol>
+<symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M8 15h8"/></symbol>
+<symbol id="i-exit" viewBox="0 0 24 24"><path d="M9 4H5v16h4M14 8l4 4-4 4M18 12H9"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><path d="M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6-6-6-11a6 6 0 0 1 12 0c0 5-6 11-6 11z"/><circle cx="12" cy="10" r="2.3"/></symbol>
+<symbol id="i-anvil" viewBox="0 0 24 24"><path d="M3 8h13a3 3 0 0 1-3 3v2h3v3H8v-3h2v-2a4 4 0 0 1-4-3M16 8h5"/></symbol>
+<symbol id="i-bed" viewBox="0 0 24 24"><path d="M3 18V6M3 15h18v3M21 15v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11.5" r="1.5"/></symbol>
+<symbol id="i-scroll" viewBox="0 0 24 24"><path d="M8 4h11v13a3 3 0 0 1-3 3H6a3 3 0 0 0 3-3V4M8 4a3 3 0 0 0-3 3v1h4M12 9h5M12 13h5"/></symbol>
+<symbol id="i-temple" viewBox="0 0 24 24"><path d="M3 9l9-5 9 5zM5 9v8M9 9v8M15 9v8M19 9v8M3 20h18"/></symbol>
+<symbol id="i-road" viewBox="0 0 24 24"><path d="M9 3 6 21M15 3l3 18M12 5v3M12 11v3M12 17v3"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0 1 14 0M16 4.5a3.5 3.5 0 0 1 0 7M18 20a7 7 0 0 0-3-5.7"/></symbol>
+<symbol id="i-diamond" viewBox="0 0 24 24"><path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20S4 15 4 9.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5C20 15 12 20 12 20z"/></symbol>
+<symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20zM12 10v4M12 17v.5"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14A8 8 0 1 1 10 4a6.5 6.5 0 0 0 10 10z"/></symbol>
+<symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2M20 5v13h-6a2 2 0 0 0-2 2"/></symbol>
+<symbol id="i-map" viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></symbol>
+<symbol id="i-skull" viewBox="0 0 24 24"><path d="M5 11a7 7 0 0 1 14 0c0 2-1 3-2 4v4H7v-4c-1-1-2-2-2-4zM9 12h.01M15 12h.01M10 19v-2M14 19v-2"/></symbol>
+<symbol id="i-bow" viewBox="0 0 24 24"><path d="M6 3c8 3 8 15 0 18M6 3v18M6 12h14M16 8l4 4-4 4"/></symbol>
+<symbol id="i-paw" viewBox="0 0 24 24"><path d="M12 12c-3 0-5 3-5 5 0 2 2 3 5 3s5-1 5-3c0-2-2-5-5-5zM6 9h.01M10 6h.01M14 6h.01M18 9h.01"/></symbol>
+</svg>
+
+<a class="skip" href="#main">Skip to the main view</a>
+
+<div class="shell" id="shell">
+
+  <!-- Header: where you are, what to do next (the goal line), when it is -->
+  <header class="topbar" id="topbar">
+    <div class="window"><div class="in cell where">
+      <svg class="i" aria-hidden="true"><use href="#i-pin"/></svg>
+      <div><span class="lab" id="whoLine">WorldGod</span><h1 id="placeName">Loading</h1></div>
+    </div></div>
+    <div class="window hot"><div class="in cell goal" id="goalCell">
+      <span class="tag goal" id="goalTag">Next</span><strong id="goalText" role="status" aria-live="polite">Loading the game...</strong><span class="hatch" aria-hidden="true"></span>
+    </div></div>
+    <div class="window clock-cell"><div class="in cell clock" id="clockCell">
+      <div><span class="lab" id="clockDay">Day</span><b id="clockTime">--:--</b><span class="lab" id="clockBeat"></span></div>
+    </div></div>
+  </header>
+
+  <!-- The D1 turn strip: who acts next, across the top, in a fight -->
+  <section class="turn-strip" id="turnStrip" hidden aria-label="Turn order">
+    <div class="turn-row"><span class="lab" id="combatRound">Round 1</span><span class="lab">Initiative, next to act first</span></div>
+    <ol class="init" id="combatOrder" aria-label="Turn order, next to act first"></ol>
+  </section>
+
+  <div class="col-main">
+    <div id="prompts" class="stack" aria-live="polite"></div>
+
+    <main id="main" tabindex="-1" aria-label="Main view">
+      <div class="back-bar" id="backBar" hidden>
+        <button id="backBtn" type="button" class="btn quiet"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg> Back <kbd>Esc</kbd></button>
+        <strong id="windowTitle"></strong>
+      </div>
+
+      <!-- Session: shown when there is nothing to play yet -->
+      <section class="view calm" id="view-start" aria-labelledby="startTitle">
+        <div class="window cool"><div class="in">
+          <h2 class="window-head" id="startTitle" tabindex="-1">Session</h2>
+          <div class="window-body">
+            <p id="sessionMsg" class="msg" role="status" aria-live="polite">Loading...</p>
+            <div class="row" id="startActions" hidden>
+              <a class="btn" href="/">Open the studio</a>
+              <button type="button" class="btn primary" id="startRetry">Check again</button>
+            </div>
+          </div>
+        </div></div>
+      </section>
+
+      <!-- Create your character -->
+      <section class="view calm" id="view-create" hidden aria-labelledby="createTitle">
+        <div class="window cool"><div class="in">
+          <h2 class="window-head" id="createTitle" tabindex="-1">Create your character</h2>
+          <div class="window-body">
+            <p class="hint">Only combat-caste classes are offered, since they are the ones that can enter dungeons.</p>
+            <div class="fields">
+              <label class="field"><span>Name</span><input id="cName" type="text" value="Adventurer" maxlength="40" autocomplete="off"></label>
+              <label class="field"><span>Class</span><select id="cClass"></select></label>
+            </div>
+            <p id="cDesc" class="hint"></p>
+            <div class="row"><button id="cMake" type="button" class="btn primary">Create character</button></div>
+            <p id="createMsg" class="msg" role="status" aria-live="polite"></p>
+          </div>
+        </div></div>
+      </section>
+
+      <!-- Home: every window one step away -->
+      <section class="view calm" id="view-home" hidden aria-labelledby="homeTitle">
+        <div class="window cool"><div class="in">
+          <h2 class="window-head" id="homeTitle" tabindex="-1">What do you want to do?</h2>
+          <ul class="rows indexed" id="homeList"></ul>
+        </div></div>
+      </section>
+
+      <!-- Character sheet -->
+      <section class="view" id="win-sheet" data-window="Character" hidden aria-labelledby="sheetTitle">
+        <div class="window cool"><div class="in">
+          <h2 class="window-head" id="sheetTitle" tabindex="-1">Your character</h2>
+          <div id="sheet"></div>
+        </div></div>
+      </section>
+
+      <!-- Actions -->
+      <section class="view" id="win-menu" data-window="Actions" hidden aria-labelledby="menuTitle">
+        <div class="window cool"><div class="in">
+          <h2 class="window-head" id="menuTitle" tabindex="-1">Actions</h2>
+          <div class="window-body">
+            <p class="hint">Choose one action. It happens in the next beat. Greyed-out actions say why they can't be taken.</p>
+            <label class="check"><input type="checkbox" id="menuOnlyOpen"> Only what I can do now</label>
+          </div>
+          <ul id="menu" class="rows indexed"></ul>
+          <div class="window-body"><p id="queued" class="msg" role="status" aria-live="polite"></p></div>
+        </div></div>
+      </section>
+
+      <!-- Skills -->
+      <section class="view" id="win-tree" data-window="Skills" hidden aria-labelledby="treeTitle">
+        <div class="window cool"><div class="in">
+          <h2 class="window-head" id="treeTitle" tabindex="-1">Skills</h2>
+          <div class="window-body"><p class="hint">Levels are grouped in tens for now. A group opens once its first skill is learned.</p></div>
+          <div id="tree"></div>
+        </div></div>
+      </section>
+
+      <!-- Dungeons -->
+      <section class="view" id="win-dungeons" data-window="Dungeons" hidden aria-labelledby="dungeonTitle">
+        <div class="window cool"><div class="in">
+          <h2 class="window-head" id="dungeonTitle" tabindex="-1">Dungeons</h2>
+          <div class="window-body">
+            <div class="tabs" role="tablist" aria-label="Dungeons" id="dungeonTabs">
+              <button type="button" class="tab" role="tab" id="tab-go" aria-controls="panel-go" aria-selected="true">Go in</button>
+              <button type="button" class="tab" role="tab" id="tab-run" aria-controls="panel-run" aria-selected="false" tabindex="-1">Last run</button>
+            </div>
+            <div class="tabpanel" role="tabpanel" id="panel-go" aria-labelledby="tab-go">
+              <p class="hint">Choose a dungeon and who goes with you. The party enters during the next beat.</p>
+              <h3 class="lab">Dungeons</h3>
+              <div id="dungeonList" role="radiogroup" aria-label="Dungeons" class="scroll"></div>
+              <h3 class="lab">Companions <span id="companionCount" class="muted"></span></h3>
+              <label class="field" id="companionFilterWrap" hidden><span>Find a companion</span><input type="text" id="companionFilter" autocomplete="off" placeholder="Type part of a name or class"></label>
+              <div id="companionList" class="scroll" role="group" aria-label="Companions"></div>
+              <h3 class="lab">For the run</h3>
+              <div class="fields">
+                <label class="field"><span>Chests</span><select id="chChests"></select></label>
+                <label class="field"><span>Camp</span><select id="chCamp"></select></label>
+                <label class="field"><span>Loot</span><select id="chLoot"></select></label>
+              </div>
+              <div class="with-reason"><button id="enterBtn" type="button" class="btn primary">Enter with this party</button><span class="reason" id="enterReason" hidden></span></div>
+              <p id="enterMsg" class="msg" role="status" aria-live="polite"></p>
+            </div>
+            <div class="tabpanel" role="tabpanel" id="panel-run" aria-labelledby="tab-run" hidden>
+              <h3 class="lab">Your last run</h3>
+              <div id="runRooms"><p class="muted">You have not been into a dungeon yet.</p></div>
+            </div>
+          </div>
+        </div></div>
+      </section>
+
+      <!-- People -->
+      <section class="view" id="win-people" data-window="People" hidden aria-labelledby="peopleTitle">
+        <div class="window cool"><div class="in">
+          <h2 class="window-head" id="peopleTitle" tabindex="-1">People</h2>
+          <div class="window-body">
+            <p class="hint">Take up someone in the realm as your character, or give your character back. Logging off works only in a town, and the character costs nothing while you are away.</p>
+            <div class="tabs" role="tablist" aria-label="People" id="peopleTabs">
+              <button type="button" class="tab" role="tab" id="tab-you" aria-controls="panel-you" aria-selected="true">Your character</button>
+              <button type="button" class="tab" role="tab" id="tab-take" aria-controls="panel-take" aria-selected="false" tabindex="-1">Take up someone</button>
+            </div>
+            <div class="tabpanel" role="tabpanel" id="panel-you" aria-labelledby="tab-you">
+              <div class="row">
+                <button id="logOffBtn" type="button" class="btn">Log off here</button>
+                <button id="logOnBtn" type="button" class="btn">Log back on</button>
+                <span id="abandonSlot"><button id="abandonBtn" type="button" class="btn danger">Give up this character</button></span>
+              </div>
+            </div>
+            <div class="tabpanel" role="tabpanel" id="panel-take" aria-labelledby="tab-take" hidden>
+              <label class="field" id="peopleFilterWrap" hidden><span>Find someone</span><input type="text" id="peopleFilter" autocomplete="off" placeholder="Type part of a name, class or region"></label>
+              <ul id="peopleList" class="rows indexed scroll"></ul>
+            </div>
+            <p id="peopleMsg" class="msg" role="status" aria-live="polite"></p>
+          </div>
+        </div></div>
+      </section>
+
+      <!-- Skill book -->
+      <section class="view" id="win-book" data-window="Skill book" hidden aria-labelledby="bookTitle">
+        <div class="window cool"><div class="in">
+          <h2 class="window-head" id="bookTitle" tabindex="-1">Skill book</h2>
+          <div class="window-body"><p class="lab" id="bookPath"></p></div>
+          <div id="bookBody"></div>
+        </div></div>
+      </section>
+
+      <!-- Combat, and a dungeon room's question -->
+      <section class="view" id="view-combat" hidden aria-labelledby="combatTitle">
+        <h2 class="vh" id="combatTitle" tabindex="-1">Combat</h2>
+        <div class="combat-grid">
+          <div class="cmd-col">
+            <div class="window hot"><div class="in">
+              <h3 class="window-head" id="cmdHead" tabindex="-1">Command</h3>
+              <p class="cmd-msg" id="combatMsg" role="status" aria-live="assertive"></p>
+              <div id="combatCommands"></div>
+              <p id="combatError" class="cmd-error bad" role="alert"></p>
+            </div></div>
+          </div>
+          <div class="boxes" id="battleBoxes"></div>
+        </div>
+      </section>
+    </main>
+
+    <section class="window" id="logBox" hidden aria-labelledby="logTitle"><div class="in">
+      <h2 class="window-head" id="logTitle">Log <span class="r">your character</span></h2>
+      <div id="lastCycle"></div>
+    </div></section>
+  </div>
+
+  <div class="col-side">
+    <section class="window cool" id="vitals" aria-labelledby="vitalsTitle"><div class="in">
+      <h2 class="window-head" id="vitalsTitle">Character</h2>
+      <div class="window-body" id="vitalsBody"><p class="muted">No character yet.</p></div>
+    </div></section>
+
+    <section class="window" id="timeBox" hidden aria-labelledby="timeTitle"><div class="in">
+      <h2 class="window-head" id="timeTitle">The world</h2>
+      <div class="window-body">
+        <button id="next" type="button" class="btn primary">Advance a beat</button>
+        <div class="row">
+          <label class="check"><input id="auto" type="checkbox"> Auto-advance every</label>
+          <label class="check"><input id="cadence" type="number" min="1" max="600" value="5" style="width:5.5em" aria-label="Seconds between beats"> seconds</label>
+        </div>
+        <p id="cycleMsg" class="msg" role="status" aria-live="polite"></p>
+      </div>
+    </div></section>
+  </div>
+
+  <!-- The menu bar. Windows that do not exist yet are shown, disabled, with the reason. -->
+  <nav class="window menubar" id="menubar" hidden aria-label="Menus"><div class="in">
+    <ul id="menubarList"></ul>
+  </div></nav>
+</div>
+
+<div class="toasts" id="toasts" role="region" aria-label="Notices"></div>
+
+<script src="/play/core.js"></script>
+<script src="/play/shell.js"></script>
+<script src="/play/screen_start.js"></script>
+<script src="/play/screen_sheet.js"></script>
+<script src="/play/screen_actions.js"></script>
+<script src="/play/screen_skills.js"></script>
+<script src="/play/screen_dungeons.js"></script>
+<script src="/play/screen_people.js"></script>
+<script src="/play/screen_combat.js"></script>
+<script src="/play/main.js"></script>
+</body>
+</html>
