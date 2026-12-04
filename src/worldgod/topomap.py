@@ -68,8 +68,27 @@ LOOK = {
 }
 REGION_MAX = (880, 760)   # the most a region view's map may take, in px
 MIN_LABEL_PX = 9.5        # the smallest a place label may be rendered (see topo_svg's min_width)
+# Land features (docs/LOCATION_MODEL.md 4.7): a label style per kind. size is in px at the world scale (it grows with
+# the zoom), colour is a palette key, and a kind not listed here gets FEATURE_FALLBACK, as an unknown terrain gets
+# FALLBACK_TERRAIN. Water is italic in the water-label colour. Ranges and hills are quiet: smaller, regular weight,
+# title case, in label_range, so that they never read as the bold spaced region names (label_dim, see topo_svg).
+# Woods and marshes are italic.
+FEATURE_STYLE = {
+    "river": {"size": 11, "italic": True, "caps": False, "spacing": 0.8, "weight": 400, "colour": "label_water"},
+    "lake": {"size": 11.5, "italic": True, "caps": False, "spacing": 1.2, "weight": 400, "colour": "label_water"},
+    "mountains": {"size": 10, "italic": False, "caps": False, "spacing": 0.6, "weight": 500, "colour": "label_range"},
+    "hills": {"size": 9.5, "italic": False, "caps": False, "spacing": 0.5, "weight": 400, "colour": "label_range"},
+    "wood": {"size": 11, "italic": True, "caps": False, "spacing": 0.8, "weight": 400, "colour": "label_dim"},
+    "marsh": {"size": 10.5, "italic": True, "caps": False, "spacing": 0.8, "weight": 400, "colour": "label_dim"},
+}
+FEATURE_FALLBACK = {"size": 10.5, "italic": True, "caps": False, "spacing": 0.8, "weight": 400, "colour": "label_dim"}
+FEATURE_WORD = {"river": "river", "lake": "lake", "hills": "range of hills", "mountains": "mountain range", "wood": "wood",
+                "marsh": "marsh"}
+FEATURE_LABEL_ORDER = {"lake": 0, "river": 1, "mountains": 2, "hills": 3, "wood": 4, "marsh": 5}   # who is labelled first
+WORLD_LABEL_MIN_ZONES = 3   # on the world map a feature covering fewer zones than this is not named (declutter)
+WATER_KINDS = ("river", "lake")   # drawn as water; every other kind gets a faint outline of its extent
 REGION_MARGIN = 1         # zones of the neighbours kept around a region
-SITE_ORDER = {"city": 0, "town": 1, "village": 2, "dungeon": 3}   # order in lists
+SITE_ORDER = {"city": 0, "town": 1, "village": 2, "dungeon": 3, "feature": 4}   # order in lists
 LABEL_PRIORITY = {"city": 0, "town": 1, "dungeon": 2, "village": 3}   # who gets a label first
 
 # Colour keys, in the order they are used:
@@ -84,6 +103,8 @@ LABEL_PRIORITY = {"city": 0, "town": 1, "dungeon": 2, "village": 3}   # who gets
 #   label, label_dim, halo     text, quieter text (regions, caption), and the halo that keeps text readable
 #   city, town, village        settlement markers
 #   dungeon, cleared, collapsed  dungeon markers by status
+#   label_water                the labels of rivers and lakes (a cool tone; AA like label_dim)
+#   label_range                the labels of hills and ranges: quieter than label_dim, still AA (about 5 : 1)
 #   route                      the highlighted route
 PALETTES = {
     # The default, beside the player UI's Tactical Frame: ink-black glass, steel-blue lines, pink for foes, amber for
@@ -100,7 +121,7 @@ PALETTES = {
         "label": "#e9eef7", "label_dim": "#9db0ca", "halo": "#080a0f",
         "city": "#e9eef7", "town": "#5aa9ff", "village": "#8cc6ff",
         "dungeon": "#ff7d86", "cleared": "#6fdc9a", "collapsed": "#9db0ca",
-        "route": "#ffb224",
+        "route": "#ffb224", "label_water": "#8cc6ff", "label_range": "#738296",
     },
     # A warmer dark: dusk on a survey table.
     "ember": {
@@ -115,7 +136,7 @@ PALETTES = {
         "label": "#fff0d8", "label_dim": "#d3b48a", "halo": "#15100c",
         "city": "#fff4df", "town": "#ffc872", "village": "#ffc872",
         "dungeon": "#ff7058", "cleared": "#9bd68a", "collapsed": "#ff9fb0",
-        "route": "#6fdcff",
+        "route": "#6fdcff", "label_water": "#8fd6ea", "label_range": "#968062",
     },
     # Light: a printed survey sheet, for bright rooms.
     "paper": {
@@ -130,7 +151,7 @@ PALETTES = {
         "label": "#10303a", "label_dim": "#3a6570", "halo": "#eef2ef",
         "city": "#0b3b46", "town": "#16606f", "village": "#16606f",
         "dungeon": "#b3261e", "cleared": "#2e7d46", "collapsed": "#8c2f6b",
-        "route": "#b45f00",
+        "route": "#b45f00", "label_water": "#1f6a8a", "label_range": "#456d78",
     },
 }
 # Per palette strengths that depend on a dark or light background.
@@ -572,10 +593,11 @@ def make_view(world, scale: str = "world", region: str | None = None, samples_pe
     return View("region", region, x0, y0, w, h, cell, spz)
 
 
-def layout(view: View, legend: bool = True) -> dict:
-    """Where the map sits inside the SVG's viewBox: padding for the caption above and the legend below."""
+def layout(view: View, legend: bool = True, features: bool = False) -> dict:
+    """Where the map sits inside the SVG's viewBox: padding for the caption above and the legend below (a third legend
+    row when the world has land features)."""
     pad_l, pad_r, pad_t = 16, 16, 30
-    pad_b = 50 if legend else 18
+    pad_b = (66 if features else 50) if legend else 18
     map_w, map_h = view.w * view.cell, view.h * view.cell
     return {"ox": pad_l, "oy": pad_t, "map_w": map_w, "map_h": map_h,
             "total_w": map_w + pad_l + pad_r, "total_h": map_h + pad_t + pad_b}
@@ -618,18 +640,32 @@ def map_places(world, known=None, region: str | None = None, legend: bool = True
     known: None for everything, or a set of zone ids (fog applies exactly as it does in topo_svg). region: a region id
     for the places in that region's zoomed view (its own and the edges of its neighbours'; `in_region` says which),
     or None for the whole world. Each place is a dict:
-      id, name, kind ("city" | "town" | "village" | "dungeon"), zone, region, region_name, terrain, status (a dungeon's:
+      id, name, kind ("city" | "town" | "village" | "dungeon" | "feature"), zone, region, region_name, terrain, status (a dungeon's:
       "open" | "cleared" | "collapsed"; empty for settlements), rank (a dungeon's), in_region, label (one readable
       sentence for a list), x and y (the place's centre as a fraction of the map, 0..1 from the top left), and sx and
       sy (the same as a fraction of the whole SVG, which has padding around the map; use these to lay a hit target
       over the SVG's box).
-    Ordered cities, towns, villages, then dungeons, and by region and name within each."""
+    A land feature (a river, lake, hills, mountains, wood or marsh) is a place of kind "feature", with its title as the
+    name, its anchor zone as the zone, and `feature_kind` giving what it is. It is listed only when its anchor zone is
+    known and in the view. Ordered cities, towns, villages, dungeons, then features, and by region and name within each."""
     if not world.zones:
         return []
     view = make_view(world, "region" if region else "world", region)
-    lay = layout(view, legend)
+    lay = layout(view, legend, bool(world_features(world)))
     known_set = None if known is None else set(known)
     places = []
+    for f, label_ok in _features_in_view(world, view, known_set):
+        if not label_ok:
+            continue
+        zone = world.zones[f.anchor]
+        region = world.regions.get(zone.region)
+        rname = region.name if region else zone.region
+        x, y = (zone.x + 0.5 - view.x0) / view.w, (zone.y + 0.5 - view.y0) / view.h
+        places.append({"id": f.id, "name": f.title, "kind": "feature", "feature_kind": f.kind, "zone": f.anchor,
+                       "region": zone.region, "region_name": rname, "terrain": f.terrain, "status": "", "rank": "",
+                       "in_region": view.region is None or zone.region == view.region,
+                       "label": f"{f.title}, a {FEATURE_WORD.get(f.kind, f.kind)} near {rname}", "x": x, "y": y,
+                       "sx": (lay["ox"] + x * lay["map_w"]) / lay["total_w"], "sy": (lay["oy"] + y * lay["map_h"]) / lay["total_h"]})
     for site in _sites(world, view, known_set):
         x = (site["zx"] + 0.5 - view.x0) / view.w
         y = (site["zy"] + 0.5 - view.y0) / view.h
@@ -644,6 +680,167 @@ def map_places(world, known=None, region: str | None = None, legend: bool = True
 
 
 # ---------------------------------------------------------------------------------------------------------------------
+# Land features
+# ---------------------------------------------------------------------------------------------------------------------
+
+def world_features(world) -> list:
+    """The world's land features in id order (`world.features`, which an old world may not have), leaving out any whose
+    anchor is not a zone."""
+    found = getattr(world, "features", None) or {}
+    return [f for _, f in sorted(found.items()) if f.anchor in world.zones]
+
+
+def _feature_zones(world, f) -> set:
+    return {z for z in list(f.zones) + list(f.course) if z in world.zones}
+
+
+def _features_in_view(world, view: View, known_set) -> list[tuple]:
+    """(feature, label_ok) for each feature the viewer can see in the view. A feature with no known zone is not there at
+    all; its label is drawn only when its anchor zone is known and in the view."""
+    out = []
+    for f in world_features(world):
+        zs = _feature_zones(world, f)
+        if not any(view.has(world.zones[z]) for z in zs):
+            continue
+        if known_set is not None and not (zs & known_set):
+            continue
+        anchor = world.zones[f.anchor]
+        out.append((f, view.has(anchor) and (known_set is None or f.anchor in known_set)))
+    return out
+
+
+def _features_signature(world) -> str:
+    digest = hashlib.sha1()
+    for f in world_features(world):
+        digest.update(f"{f.id}|{f.kind}|{f.title}|{','.join(f.zones)}|{','.join(f.course)}|{f.anchor};".encode("utf-8"))
+    return digest.hexdigest()
+
+
+MEANDER_AMP = 0.35     # the most a river is pushed sideways from its zone centres, in zones
+MEANDER_WAVE = 2.2     # zones along a river per wave of the meander
+
+
+def _meander(pts, cell: float, seed: int, amp: float = MEANDER_AMP, wave: float = MEANDER_WAVE):
+    """A river's course with bends. The course is resampled every half zone and each point is pushed across the course
+    by seeded noise along its length, so a run of zones in a straight row still bends. The two ends stay where they
+    are, so a river still meets the water or the map edge it meets; the push fades in over one zone from each end."""
+    if len(pts) < 2:
+        return list(pts)
+    step = cell * 0.5
+    dense = [pts[0]]
+    for (x1, y1), (x2, y2) in zip(pts, pts[1:]):
+        n = max(1, int(math.hypot(x2 - x1, y2 - y1) // step))
+        for k in range(1, n + 1):
+            t = k / n
+            dense.append((x1 + (x2 - x1) * t, y1 + (y2 - y1) * t))
+    arc = [0.0]
+    for a, b in zip(dense, dense[1:]):
+        arc.append(arc[-1] + math.hypot(b[0] - a[0], b[1] - a[1]))
+    out = [dense[0]]
+    for k in range(1, len(dense) - 1):
+        (ax, ay), (bx, by) = dense[k - 1], dense[k + 1]
+        tx, ty = bx - ax, by - ay
+        length = math.hypot(tx, ty) or 1.0
+        nx, ny = -ty / length, tx / length
+        s = arc[k]
+        push = (value_noise(s / (cell * wave), 0.5, seed) - 0.5) * 2 * amp * cell
+        fade = min(1.0, s / cell, (arc[-1] - s) / cell)
+        x, y = dense[k]
+        out.append((x + nx * push * fade, y + ny * push * fade))
+    out.append(dense[-1])
+    return out
+
+
+def _course_segments(course: list) -> list:
+    """A river's course cut into the passes that are drawn: each zone pair is drawn once, and a step that repeats a pair
+    ends the pass, so a course that doubles back over its own zones comes out as a main line and its branches. A simple
+    course is one pass."""
+    segments, current, drawn = [], [course[0]], set()
+    for a, b in zip(course, course[1:]):
+        key = frozenset((a, b))
+        if key in drawn:
+            if len(current) > 1:
+                segments.append(current)
+            current = [b]
+            continue
+        drawn.add(key)
+        current.append(b)
+    if len(current) > 1:
+        segments.append(current)
+    return segments
+
+
+def _feature_geometry(world, view: View, features: list, sig, fsig) -> dict:
+    """Per feature: its river course as smoothed points and path data, and the outline of its extent. Cached; fog only
+    chooses which of these are drawn."""
+    def make():
+        field = _fields(world, view, sig)["field"]
+        lay = layout(view)
+        ox, oy, cell, spz = lay["ox"], lay["oy"], view.cell, view.spz
+        zw, zh = _world_size(world)
+        out = {f.id: {"course": [], "course_d": "", "outline": ""} for f in features}
+
+        def river_line(seg, seed: int) -> list:
+            """One pass of a river through these zones: zone centres, a run off the map's edge at either end, the
+            meander, and the smoothing."""
+            pts = [(ox + (z.x - view.x0 + 0.5) * cell, oy + (z.y - view.y0 + 0.5) * cell) for z in seg]
+            for end, z in ((0, seg[0]), (-1, seg[-1])):    # a river that ends on the map's edge runs off it
+                dx = -1 if z.x == 0 else 1 if z.x == zw - 1 else 0
+                dy = -1 if z.y == 0 else 1 if z.y == zh - 1 else 0
+                if dx or dy:
+                    px, py = pts[end]
+                    edge = (px + dx * cell / 2, py + dy * cell / 2)
+                    pts = [edge] + pts if end == 0 else pts + [edge]
+            return chaikin(_meander(pts, cell, seed), False, 2)
+
+        for f in features:
+            zones = [world.zones[z] for z in f.course if z in world.zones]
+            if len(zones) < 2:
+                continue
+            lines = []
+            for n, seg in enumerate(_course_segments([z.id for z in zones])):
+                lines.append(river_line([world.zones[z] for z in seg], seed_int(f"{world.seed}:{f.id}:meander:{n}")))
+            lines.sort(key=len, reverse=True)           # the main line first: labels follow it
+            out[f.id]["course"] = lines[0]
+            out[f.id]["course_d"] = "".join("M" + "L".join(f"{x:.1f} {y:.1f}" for x, y in line) for line in lines)
+        by_pos = {(z.x, z.y): z.id for z in world.zones.values()}
+        seed = seed_int(world.seed)
+        kinds = {}
+        for f in features:
+            if f.kind not in WATER_KINDS:
+                kinds.setdefault(f.kind, []).append(f)
+        for kind in sorted(kinds):
+            owner = {z: f.id for f in kinds[kind] for z in f.zones if z in world.zones}
+            grid = _zone_grid(world, lambda z, o=owner: 1.0 if z.id in o else 0.0)[0]
+            values = smooth(grid, field, radius=0.9)
+            values = [v + (value_noise(*[c * 1.6 for c in field.pos(k)], seed + 71) - 0.5) * 0.10 for k, v in enumerate(values)]
+            for points, closed in march(values, field.nx, field.ny, 0.5):
+                votes = {}
+                for px, py in points[::max(1, len(points) // 12)]:
+                    fid = owner.get(by_pos.get((math.floor(field.x0 + px / spz), math.floor(field.y0 + py / spz))))
+                    if fid:
+                        votes[fid] = votes.get(fid, 0) + 1
+                if votes:
+                    fid = max(sorted(votes), key=votes.get)
+                    out[fid]["outline"] += path_data([(points, closed)], cell / spz, ox, oy, min_len=cell * 0.5)
+        return out
+    return _memo(("features", sig, view.key, fsig), make)
+
+
+def _slice(points, cum, t0, t1):
+    """The part of a polyline between arc lengths t0 and t1, with its end points interpolated."""
+    def at(t):
+        for k in range(1, len(points)):
+            if cum[k] >= t:
+                seg = cum[k] - cum[k - 1]
+                f = (t - cum[k - 1]) / seg if seg > 1e-9 else 0.0
+                return (points[k - 1][0] + (points[k][0] - points[k - 1][0]) * f, points[k - 1][1] + (points[k][1] - points[k - 1][1]) * f)
+        return points[-1]
+    inner = [points[k] for k in range(len(points)) if t0 < cum[k] < t1]
+    return [at(t0)] + inner + [at(t1)]
+
+
+# ---------------------------------------------------------------------------------------------------------------------
 # The map
 # ---------------------------------------------------------------------------------------------------------------------
 
@@ -655,8 +852,14 @@ def _overlap(a, b) -> bool:
     return not (a[2] <= b[0] or b[2] <= a[0] or a[3] <= b[1] or b[3] <= a[1])
 
 
-def _text_box(x, y, text, size, anchor, spacing=0.0):
-    width = len(text) * (size * 0.58 + spacing)
+def _pad(box, m: float):
+    return (box[0] - m, box[1] - m, box[2] + m, box[3] + m)
+
+
+def _text_box(x, y, text, size, anchor, spacing=0.0, glyph=0.58):
+    """The box a line of text takes up. `glyph` is the average advance per em: about 0.58 for mixed case, about 0.70
+    for capitals."""
+    width = len(text) * (size * glyph + spacing)
     if anchor == "middle":
         x0 = x - width / 2
     elif anchor == "end":
@@ -808,12 +1011,16 @@ def _ground(world, view: View, palette: str, uid: str, sig) -> tuple[list[str], 
 
 
 def topo_svg(world, palette: str = "scan", scale: str = "world", known=None, samples_per_zone: int | None = None,
-             legend: bool = True, uid: str = "", region: str | None = None, route=None, min_width="auto") -> str:
+             legend: bool = True, uid: str = "", region: str | None = None, route=None, min_width="auto",
+             zone_captions: bool = False) -> str:
     """The world, or one region of it, as a topographic scan, as an SVG string.
 
     palette: a key of PALETTES.
     scale: "world" (the whole map) or "region" (zoomed to the region named by `region`, with the edges of its
-      neighbours: the same land, with every settlement and dungeon labelled and each zone's terrain written in).
+      neighbours: the same land, with every settlement and dungeon labelled).
+    Land features (`world.features`, if the world has any): river courses are drawn as lines through their zones,
+      hills, mountains, woods and marshes get a faint outline, and every feature is named at its anchor in a style
+      for its kind. A feature with no known zone is not drawn; its name needs its anchor zone to be known.
     known: None to show everything, or a set of zone ids the viewer knows; the rest is fogged and its markers and names
       are left out.
     route: an optional list of zone ids, drawn as a highlighted path with arrows, over the terrain and under the
@@ -821,6 +1028,8 @@ def topo_svg(world, palette: str = "scan", scale: str = "world", known=None, sam
     samples_per_zone: the grid detail (default 6 for the world, 10 for a region; more is slower).
     legend: draw the key under the map. uid: a prefix for element ids, needed only when two maps share a page and use
       the same palette.
+    zone_captions: in a region view, write each zone's terrain name in its corner (off by default: it reads as a debug
+      grid, and the textures and the places list already say it).
     min_width: the narrowest the SVG is allowed to render, in px. "auto" picks the width at which the smallest place
       label (a village's) renders at MIN_LABEL_PX, which is 95% of the viewBox for the world and about 73% for a
       region; None for no minimum. Below it the SVG stops shrinking and its container scrolls: put it in embed()."""
@@ -845,7 +1054,8 @@ def topo_svg(world, palette: str = "scan", scale: str = "world", known=None, sam
     defs, ground = _ground(world, view, palette, uid, sig)
     fl = _fields(world, view, sig)
     field = fl["field"]
-    lay = layout(view, legend)
+    features = world_features(world)
+    lay = layout(view, legend, bool(features))
     ox, oy, map_w, map_h = lay["ox"], lay["oy"], lay["map_w"], lay["map_h"]
     total_w, total_h = lay["total_w"], lay["total_h"]
     cell = view.cell
@@ -861,6 +1071,21 @@ def topo_svg(world, palette: str = "scan", scale: str = "world", known=None, sam
 
     def visible(zone) -> bool:
         return view.has(zone) and (known_set is None or zone.id in known_set)
+
+    # --- land features: river courses and outlines, under the fog so that fog dims what is partly known ---
+    seen_features = _features_in_view(world, view, known_set) if features else []
+    # the geometry covers every feature, not only the ones this fog shows, so that its cache key does not depend on the fog
+    geometry = _feature_geometry(world, view, features, sig, _features_signature(world)) if seen_features else {}
+    outlines = "".join(geometry[f.id]["outline"] for f, _ in seen_features)
+    rivers = [geometry[f.id]["course_d"] for f, _ in seen_features if geometry[f.id]["course_d"]]
+    if outlines:
+        body.append(f'<path d="{outlines}" fill="none" stroke="{pal["label_dim"]}" stroke-opacity="0.55" stroke-width="1" '
+                    f'stroke-dasharray="1.5 3.5" stroke-linecap="round" stroke-linejoin="round" class="topo-extents"/>')
+    if rivers:
+        sw = cell / CELL
+        body.append(f'<g fill="none" stroke-linecap="round" stroke-linejoin="round" class="topo-rivers">'
+                    f'<path d="{"".join(rivers)}" stroke="{pal["shore"]}" stroke-opacity="0.65" stroke-width="{4.6 * sw:.1f}"/>'
+                    f'<path d="{"".join(rivers)}" stroke="{pal["water"]}" stroke-width="{2.8 * sw:.1f}"/></g>')
 
     # --- fog: what the viewer does not know ---
     if known_set is not None:
@@ -954,6 +1179,85 @@ def topo_svg(world, palette: str = "scan", scale: str = "world", known=None, sam
             if placed:
                 break
 
+    # --- feature names: below the settlements in priority, at the feature's anchor ---
+    feature_texts, feature_defs = [], []
+    zoom = look["size"]["village"] / 10
+    for n, (f, label_ok) in enumerate(sorted(seen_features, key=lambda t: (FEATURE_LABEL_ORDER.get(t[0].kind, 9), t[0].id))):
+        if not label_ok:
+            continue
+        if view.scale == "world" and len(_feature_zones(world, f)) < WORLD_LABEL_MIN_ZONES:
+            continue       # too small to name on the whole map (the region view names it, and so does the list)
+        st = FEATURE_STYLE.get(f.kind, FEATURE_FALLBACK)
+        size, spacing = st["size"] * zoom, st["spacing"]
+        text = f.title.upper() if st["caps"] else f.title
+        glyph = 0.70 if st["caps"] else 0.58     # capitals are wider; the box must not understate them
+        width = len(text) * (size * glyph + spacing)
+        anchor_zone = world.zones[f.anchor]
+        ax, ay = zone_xy(anchor_zone)
+        attrs = (f'font-size="{size:.1f}" font-weight="{st["weight"]}"' + (' font-style="italic"' if st["italic"] else "")
+                 + (f' letter-spacing="{spacing}"' if spacing else "") + f' fill="{pal[st["colour"]]}"')
+        data = f'data-feature="{esc(f.id)}" data-kind="{esc(f.kind)}" data-zone="{esc(f.anchor)}"'
+        title = f"<title>{esc(f.title)}, a {FEATURE_WORD.get(f.kind, esc(f.kind))}</title>"
+        course = geometry[f.id]["course"]
+        total = 0.0
+        if f.kind == "river" and len(course) > 1:
+            cum = [0.0]
+            for (x1, y1), (x2, y2) in zip(course, course[1:]):
+                cum.append(cum[-1] + math.hypot(x2 - x1, y2 - y1))
+            total = cum[-1]
+        done = False
+        if total > width * 1.15:       # text along the river, a little above the line
+            t_anchor = min(range(len(course)), key=lambda k: (course[k][0] - ax) ** 2 + (course[k][1] - ay) ** 2)
+            t_anchor = cum[t_anchor]
+            step = max(width * 0.35, 12)
+            shifts = [0.0]
+            for k in range(1, int(total / step) + 2):
+                shifts += [k * step, -k * step]
+            for avoid_route in (True, False):
+                for shift in shifts:
+                    t0 = t_anchor + shift - width / 2
+                    if t0 < 2 or t0 + width > total - 2:
+                        continue
+                    seg = _slice(course, cum, t0, t0 + width)
+                    boxes = []
+                    for (x1, y1), (x2, y2) in zip(seg, seg[1:]):
+                        for k in range(max(1, int(math.hypot(x2 - x1, y2 - y1) // 6)) + 1):
+                            t = k / max(1, int(math.hypot(x2 - x1, y2 - y1) // 6))
+                            bx, by = x1 + (x2 - x1) * t, y1 + (y2 - y1) * t
+                            boxes.append((bx - size * 0.7, by - size * 1.5, bx + size * 0.7, by + size * 0.5))
+                    if not all(inside(b) for b in boxes) or any(_overlap(b, o) for b in boxes for o in obstacles):
+                        continue
+                    if avoid_route and any(_overlap(b, o) for b in boxes for o in route_boxes):
+                        continue
+                    if seg[-1][0] < seg[0][0]:
+                        seg = seg[::-1]            # read left to right
+                    pid = f"{uid}-fr{n}"
+                    feature_defs.append(f'<path id="{pid}" d="M{"L".join(f"{x:.1f} {y:.1f}" for x, y in seg)}"/>')
+                    feature_texts.append(f'<text {attrs} dy="-4" {data}>{title}<textPath href="#{pid}" xlink:href="#{pid}" '
+                                         f'startOffset="50%" text-anchor="middle">{esc(text)}</textPath></text>')
+                    obstacles.extend(_pad(b, 2) for b in boxes)
+                    done = True
+                    break
+                if done:
+                    break
+            if done:
+                continue
+        for avoid_route in (True, False):                        # otherwise level text near the anchor
+            for dx, dy in ((0, 0), (0, -0.3), (0, 0.3), (-0.5, 0), (0.5, 0), (-0.5, -0.3), (0.5, -0.3), (-0.5, 0.3), (0.5, 0.3),
+                           (0, -0.6), (0, 0.6)):
+                lx, ly = ax + dx * cell, ay + dy * cell + size * 0.35
+                box = _text_box(lx, ly, text, size, "middle", spacing, glyph)
+                if not inside(box) or any(_overlap(box, o) for o in obstacles):
+                    continue
+                if avoid_route and any(_overlap(box, o) for o in route_boxes):
+                    continue
+                obstacles.append(_pad(box, 2))
+                feature_texts.append(f'<text x="{lx:.1f}" y="{ly:.1f}" text-anchor="middle" {attrs} {data}>{title}{esc(text)}</text>')
+                done = True
+                break
+            if done:
+                break
+
     markers = []
     for s in sorted(sites, key=lambda s: (s["y"], s["x"])):
         kind, status, name = s["kind"], s["status"], s["name"]
@@ -994,7 +1298,7 @@ def topo_svg(world, palette: str = "scan", scale: str = "world", known=None, sam
 
     # --- zone captions (region view): the terrain of each zone, in the corner, where there is room ---
     captions = []
-    if view.scale == "region":
+    if view.scale == "region" and zone_captions:
         for z in zones:
             zx0, zy1 = ox + (z.x - view.x0) * cell, oy + (z.y - view.y0 + 1) * cell
             text = z.terrain
@@ -1012,6 +1316,8 @@ def topo_svg(world, palette: str = "scan", scale: str = "world", known=None, sam
     if region_texts:
         body.append(f'<g font-family="{FONT_MONO}" font-size="{size}" font-weight="600" letter-spacing="3" fill="{pal["label_dim"]}" '
                     f'{text_halo} class="topo-regions">{"".join(region_texts)}</g>')
+    if feature_texts:
+        body.append(f'<g font-family="{FONT_SANS}" {text_halo} class="topo-features">{"".join(feature_texts)}</g>')
     body.append(f'<g class="topo-markers">{"".join(markers)}</g>')
     body.append(f'<g font-family="{FONT_SANS}" fill="{pal["label"]}" {text_halo} class="topo-labels">{"".join(labels)}</g>')
 
@@ -1030,7 +1336,8 @@ def topo_svg(world, palette: str = "scan", scale: str = "world", known=None, sam
     ]
     if legend:
         present = {(s["kind"], s["status"]) for s in sites}
-        chrome.append(_legend(pal, x0, y1 + 12, present, bg, uid, known_set is not None, bool(route_pts)))
+        chrome.append(_legend(pal, x0, y1 + 12, present, bg, uid, known_set is not None, bool(route_pts),
+                              (bool(rivers), bool(outlines)) if features else None))
 
     # --- the document ---
     counts = {}
@@ -1047,6 +1354,8 @@ def topo_svg(world, palette: str = "scan", scale: str = "world", known=None, sam
         subject = f"A topographic map of {view.w} by {view.h} zones, with the borders of {n_regions} regions"
         title = f"Map of the realm, {esc(world.seed)} ({pal['title']} palette)"
     desc = (f"{subject}, with contour lines, water, forest and marsh. It marks " + (", ".join(parts) if parts else "no places")
+            + (f". It names {len(feature_texts)} land features: " + ", ".join(sorted({f.title for f, ok in seen_features if ok}))
+               if feature_texts else "")
             + (f". {len(known_set)} zones are known to the viewer; the rest is fogged" if known_set is not None else "")
             + (f". A route of {len(route_ids)} zones is highlighted, from {route_ids[0]} to {route_ids[-1]}" if len(route_ids) > 1 else "")
             + ". Each marker carries its name; the same places are listed beside the map.")
@@ -1056,12 +1365,13 @@ def topo_svg(world, palette: str = "scan", scale: str = "world", known=None, sam
         min_w = int(min_width) if min_width else 0
     min_css = f"min-width:{min_w}px;" if min_w else ""
     fx, fy, fw, fh = ox / total_w, oy / total_h, map_w / total_w, map_h / total_h
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {total_w} {total_h}" preserveAspectRatio="xMidYMin meet" '
+    xlink = ' xmlns:xlink="http://www.w3.org/1999/xlink"' if feature_defs else ""
+    return (f'<svg xmlns="http://www.w3.org/2000/svg"{xlink} viewBox="0 0 {total_w} {total_h}" preserveAspectRatio="xMidYMin meet" '
             f'role="img" aria-labelledby="{uid}-title {uid}-desc" class="topo-map" data-palette="{palette}" data-scale="{view.scale}" '
             f'data-map="{fx:.4f} {fy:.4f} {fw:.4f} {fh:.4f}" '
             f'style="display:block;width:100%;{min_css}height:auto;background:{bg}">'
             f'<title id="{uid}-title">{title}</title><desc id="{uid}-desc">{esc(desc)}</desc>'
-            f'<defs><clipPath id="{uid}-clip"><polygon points="{poly}"/></clipPath>{"".join(defs)}</defs>'
+            f'<defs><clipPath id="{uid}-clip"><polygon points="{poly}"/></clipPath>{"".join(defs)}{"".join(feature_defs)}</defs>'
             f'<rect width="{total_w}" height="{total_h}" fill="{bg}"/>'
             f'<g clip-path="url(#{uid}-clip)">{"".join(body)}</g>{"".join(chrome)}</svg>')
 
@@ -1096,7 +1406,7 @@ def _marker_shape(pal, kind: str, status: str) -> str:
     return back + f'<path d="{diamond}" fill="{colour}"/><circle r="2.6" fill="{bg}"/>'
 
 
-def _legend(pal, x, y, present, bg, uid, fogged, routed) -> str:
+def _legend(pal, x, y, present, bg, uid, fogged, routed, feature_keys=None) -> str:
     """The key under the map: one entry per kind of marker that is drawn, then the lines and textures."""
     entries = [("city", "", "City"), ("town", "", "Town"), ("village", "", "Village"),
                ("dungeon", "open", "Dungeon"), ("dungeon", "cleared", "Cleared"), ("dungeon", "collapsed", "Collapsed")]
@@ -1129,6 +1439,10 @@ def _legend(pal, x, y, present, bg, uid, fogged, routed) -> str:
                    f'<path d="M3 -5L10 0L3 5Z" fill="{pal["route"]}"/></g><text x="{cx + 16}" y="{y + 13}">Route</text>')
     row2, cx2, y2 = [], x + 8, y + 27
 
+    def start_row(baseline):
+        nonlocal cx2, y2
+        cx2, y2 = x + 8, baseline
+
     def item(glyph, label, width):
         nonlocal cx2
         row2.append(f'<g transform="translate({cx2} {y2 - 4})">{glyph}</g><text x="{cx2 + 30}" y="{y2}">{esc(label)}</text>')
@@ -1143,6 +1457,15 @@ def _legend(pal, x, y, present, bg, uid, fogged, routed) -> str:
     if fogged:
         item(f'<rect y="-5" width="22" height="10" fill="{pal["fog"]}" stroke="{pal["shore"]}" stroke-dasharray="2 3" stroke-opacity="0.8"/>',
              "Not yet explored", 90)
+    if feature_keys is not None:      # a third row: what the land features look like
+        start_row(y + 45)
+        if feature_keys[0]:
+            item(f'<path d="M0 0H22" stroke="{pal["shore"]}" stroke-opacity="0.65" stroke-width="4.6" stroke-linecap="round"/>'
+                 f'<path d="M0 0H22" stroke="{pal["water"]}" stroke-width="2.8" stroke-linecap="round"/>', "River", 34)
+        if feature_keys[1]:
+            item(f'<path d="M0 0H22" stroke="{pal["label_dim"]}" stroke-opacity="0.55" stroke-width="1.2" stroke-dasharray="1.5 3.5" stroke-linecap="round"/>',
+                 "Outline of hills, woods, marshes and mountains", 250)
+        item(f'<text font-style="italic" y="4" fill="{pal["label_water"]}">Aa</text>', "Water and woods in italics, hills and ranges in small type", 250)
     return (f'<g font-family="{FONT_SANS}" font-size="11" fill="{pal["label"]}">{"".join(out)}</g>'
             f'<g font-family="{FONT_SANS}" font-size="11" fill="{pal["label_dim"]}">{"".join(row2)}</g>')
 

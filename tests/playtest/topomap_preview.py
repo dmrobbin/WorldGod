@@ -10,6 +10,12 @@ Views written as reports/topomap_view_<name>.html:
   region_<id>            a region zoomed, with the edges of its neighbours (capital, deepwood, thornpass)
   route                  the world with a route drawn from the capital through Ashford to Thornpass, and fog
   region_route           the capital region with the first leg of that route
+  features_world         the world with fixture land features (rivers, hills, mountains, woods, marshes; the demo
+                         seed has no lake, so lakes are drawn only in the tests)
+  features_<palette>     the same in ember and paper
+  features_region        a region with features (Ashford, where a river runs)
+  features_fog           the world with features and fog: unknown features hidden, names only where the anchor is known
+  region_captions        a region with the optional per-zone terrain captions turned on
   height                 the raw height field
   phone                  the way to embed it at 375 px: a scroll container per map, an unscrolled world map, the same
                          scrolled sideways, and the region map with its text list (the better phone view)
@@ -21,9 +27,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT / "tests"))
 
 from worldgod import topomap  # noqa: E402
 from worldgod.content import build_world, load_content  # noqa: E402
+from topomap_fixtures import with_features  # noqa: E402
 from worldgod.topomap import PALETTES, debug_height_svg, embed, map_places, topo_svg  # noqa: E402
 
 CONTENT_DIR = ROOT / "content"
@@ -104,6 +112,15 @@ def main() -> None:
         views[f"region_{rid}"] = topo_svg(world, "scan", scale="region", region=rid, uid=f"topo-r-{rid}")
     views["route"] = topo_svg(world, "scan", known=known | set(route), route=route, uid="topo-route")
     views["region_route"] = topo_svg(world, "scan", scale="region", region="capital", route=route, uid="topo-rr")
+    views["region_captions"] = topo_svg(world, "scan", scale="region", region="capital", zone_captions=True, uid="topo-rc")
+    fworld = with_features(build_world(load_content(CONTENT_DIR), seed))
+    views["features_world"] = topo_svg(fworld, "scan", uid="topo-fw")
+    views["features_ember"] = topo_svg(fworld, "ember", uid="topo-fe")
+    views["features_paper"] = topo_svg(fworld, "paper", uid="topo-fp")
+    views["features_region"] = topo_svg(fworld, "scan", scale="region", region="ashford", uid="topo-fr")
+    views["features_fog"] = topo_svg(fworld, "scan", known=explored(fworld, reach=8), uid="topo-ff")
+    print(f"world with {len(fworld.features)} features, nothing cached "
+          f"{timed(cold(lambda: topo_svg(fworld))):7.1f} ms; terrain and features cached {timed(lambda: topo_svg(fworld)):5.1f} ms")
     views["height"] = debug_height_svg(world)
 
     # --- the overview page ---
@@ -113,7 +130,7 @@ def main() -> None:
            ".panel.light{background:#e4e8e6;color:#123}")
     cards = []
     for name, svg in views.items():
-        palette = PALETTES.get(name)
+        palette = PALETTES.get(name.replace("features_", ""))
         light = " light" if palette and not palette["dark"] else ""
         cards.append(f"<section class='panel{light}'><h2>{name}, {len(svg) // 1024} KB</h2>{svg}</section>")
     OUT.parent.mkdir(exist_ok=True)
@@ -124,7 +141,7 @@ def main() -> None:
 
     # --- one page per view, for screenshots ---
     for name, svg in views.items():
-        bg = "#000" if name == "height" else PALETTES.get(name, PALETTES["scan"])["bg"]
+        bg = "#000" if name == "height" else PALETTES.get(name.replace("features_", ""), PALETTES["scan"])["bg"]
         (OUT.parent / f"topomap_view_{name}.html").write_text(page(name, svg, bg), encoding="utf-8")
 
     # --- the phone page: three 375 px columns, each map in its scroll container ---

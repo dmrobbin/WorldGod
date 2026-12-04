@@ -1,4 +1,5 @@
 """The topographic map: deterministic, complete, valid XML, readable colours, and quick enough to draw on demand."""
+import hashlib
 import platform
 import re
 import time
@@ -7,9 +8,11 @@ from pathlib import Path
 
 import pytest
 
+from topomap_fixtures import with_features
 from worldgod import topomap
 from worldgod.content import build_world, load_content
-from worldgod.topomap import PALETTES, TERRAIN, contrast, debug_height_svg, embed, topo_svg
+from worldgod.model import Feature
+from worldgod.topomap import FEATURE_FALLBACK, FEATURE_STYLE, PALETTES, TERRAIN, contrast, debug_height_svg, embed, map_places, topo_svg
 
 CONTENT_DIR = Path(__file__).resolve().parents[1] / "content"
 SVG = "{http://www.w3.org/2000/svg}"
@@ -27,6 +30,11 @@ def world(content):
 
 def _markers(root):
     return [g for g in root.iter(f"{SVG}g") if g.get("class") == "topo-marker"]
+
+
+def _sites_only(places):
+    """The settlements and dungeons, which have markers. Land features are named on the map, not marked."""
+    return [p for p in places if p["kind"] != "feature"]
 
 
 def test_same_world_same_svg(content):
@@ -159,7 +167,7 @@ def test_heights_follow_terrain(world):
 
 def test_palette_contrast_meets_wcag_aa():
     for name, pal in PALETTES.items():
-        for key in ("label", "label_dim"):               # text: 4.5 : 1
+        for key in ("label", "label_dim", "label_water", "label_range"):   # text: 4.5 : 1
             assert contrast(pal[key], pal["bg"]) >= 4.5, f"{name}.{key} is {contrast(pal[key], pal['bg']):.2f}"
         for key in ("city", "town", "village", "dungeon", "cleared", "collapsed"):   # graphics: 3 : 1
             assert contrast(pal[key], pal["bg"]) >= 3.0, f"{name}.{key} is {contrast(pal[key], pal['bg']):.2f}"
@@ -224,7 +232,7 @@ def test_region_view_labels_every_settlement_and_dungeon_it_shows(world):
     for rid in world.regions:
         root = ET.fromstring(topo_svg(world, scale="region", region=rid))
         names = set(_label_texts(root))
-        for place in topomap.map_places(world, region=rid):
+        for place in _sites_only(topomap.map_places(world, region=rid)):
             assert place["name"] in names, f"{place['name']} has no label in the {rid} view"
             assert any(g.get("data-zone") == place["zone"] for g in _markers(root))
 
@@ -270,9 +278,10 @@ def test_region_view_with_fog_and_all_one_terrain(content):
 
 def test_map_places_lists_every_place_with_what_a_page_needs(world):
     places = topomap.map_places(world)
+    sites = _sites_only(places)
     dungeons = [z for z in world.zones.values() if z.dungeon]
-    assert len(places) == len({z.id for z in world.zones.values() if z.settlement}) + len(dungeons)
-    for p in places:
+    assert len(sites) == len({z.id for z in world.zones.values() if z.settlement}) + len(dungeons)
+    for p in sites:
         assert set(p) >= {"id", "name", "kind", "zone", "region", "region_name", "terrain", "status", "rank", "in_region",
                           "label", "x", "y", "sx", "sy"}
         assert p["name"] and p["label"] and p["kind"] in ("city", "town", "village", "dungeon")
@@ -289,7 +298,7 @@ def test_map_places_match_the_markers_in_the_svg(world):
         svg = topo_svg(world, scale="region" if region else "world", region=region)
         root = ET.fromstring(svg)
         vb = _viewbox(svg)
-        want = {(p["zone"], p["kind"]): p for p in topomap.map_places(world, region=region)}
+        want = {(p["zone"], p["kind"]): p for p in _sites_only(topomap.map_places(world, region=region))}
         got = {(g.get("data-zone"), g.get("data-kind")): g for g in _markers(root)}
         assert set(want) == set(got)
         for key, g in got.items():
@@ -301,7 +310,7 @@ def test_map_places_match_the_markers_in_the_svg(world):
 def test_map_places_follow_the_fog(world):
     sites = [z for z in world.zones.values() if z.settlement]
     known = {sites[0].id, sites[1].id}
-    places = topomap.map_places(world, known=known)
+    places = _sites_only(topomap.map_places(world, known=known))
     assert {p["zone"] for p in places} <= known and places
     assert topomap.map_places(world, known=set()) == []
     assert {p["zone"] for p in places} == {g.get("data-zone") for g in _markers(ET.fromstring(topo_svg(world, known=known)))}
@@ -465,3 +474,233 @@ def test_the_map_rectangle_is_published_for_hit_targets(world):
 def test_route_colour_is_readable(world):
     for name, pal in PALETTES.items():
         assert contrast(pal["route"], pal["bg"]) >= 3.0, name
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Land features (docs/LOCATION_MODEL.md 4.7)
+# ---------------------------------------------------------------------------------------------------------------------
+
+# sha1 of topo_svg(world) for the demo world, as it rendered before land features were drawn. A world with no features
+# must keep rendering to exactly these bytes. Change it only on purpose, and say why.
+NO_FEATURES_WORLD_SHA1 = "70afaee1e7c024ab6a24ef6e950774fa27ea4e47"
+
+
+@pytest.fixture(scope="module")
+def featured(content):
+    return with_features(build_world(content, "demo"))
+
+
+def _group(root, cls):
+    for g in root.iter(f"{SVG}g"):
+        if g.get("class") == cls:
+            return g
+    return None
+
+
+def _feature_labels(root):
+    """(feature id, label text) for each feature name drawn on the map. A name along a river is in a textPath."""
+    g = _group(root, "topo-features")
+    if g is None:
+        return []
+    out = []
+    for t in g.iter(f"{SVG}text"):
+        path = t.find(f"{SVG}textPath")
+        text = path.text if path is not None else t.find(f"{SVG}title").tail
+        out.append((t.get("data-feature"), text))
+    return out
+
+
+def test_features_are_drawn_when_present(featured):
+    svg = topo_svg(featured)
+    root = ET.fromstring(svg)
+    rivers = _group(root, "topo-rivers")
+    assert rivers is not None and len(rivers.findall(f"{SVG}path")) == 2    # a shadow and a line, for every river at once
+    assert any(p.get("class") == "topo-extents" for p in root.iter(f"{SVG}path"))
+    labels = _feature_labels(root)
+    assert labels, "no feature names were drawn"
+    titles = {f.id: f.title for f in featured.features.values()}
+    for fid, text in labels:
+        assert text in (titles[fid], titles[fid].upper()), (fid, text)
+    drawn = {featured.features[fid].kind for fid, _ in labels}
+    assert {"river", "mountains", "hills", "wood"} <= drawn
+
+
+def test_features_are_drawn_in_the_region_view(featured):
+    root = ET.fromstring(topo_svg(featured, scale="region", region="ashford"))
+    assert _feature_labels(root), "the region view names no feature"
+
+
+def test_no_features_output_is_unchanged(content):
+    w = build_world(content, "demo")
+    w.features = {}
+    svg = topo_svg(w)
+    assert hashlib.sha1(svg.encode("utf-8")).hexdigest() == NO_FEATURES_WORLD_SHA1
+    for cls in ("topo-rivers", "topo-features", "topo-extents"):
+        assert cls not in svg
+
+
+def test_region_captions_are_off_by_default(world):
+    assert "topo-captions" not in topo_svg(world, scale="region", region="capital")
+    assert "topo-captions" in topo_svg(world, scale="region", region="capital", zone_captions=True)
+
+
+def test_a_feature_with_no_known_zone_is_not_drawn(featured):
+    f = featured.features["hills:1"]
+    known = set(featured.zones) - set(f.zones) - set(f.course)
+    svg = topo_svg(featured, known=known)
+    assert f'data-feature="{f.id}"' not in svg
+    assert f.title not in svg
+    assert _feature_labels(ET.fromstring(svg))   # the others are still there
+
+
+def test_a_feature_with_a_known_anchor_is_named(featured):
+    f = featured.features["hills:1"]
+    labelled = {fid for fid, _ in _feature_labels(ET.fromstring(topo_svg(featured, known={f.anchor})))}
+    assert f.id in labelled
+
+
+def test_fog_hides_the_name_when_only_the_edge_of_a_feature_is_known(featured):
+    f = featured.features["hills:1"]
+    known = set(f.zones) - {f.anchor}
+    root = ET.fromstring(topo_svg(featured, known=known))
+    assert f.id not in {fid for fid, _ in _feature_labels(root)}
+
+
+def test_fog_then_full_map_on_the_same_cache_key(featured):
+    topomap.clear_cache()
+    topo_svg(featured, known={featured.features["hills:1"].anchor})
+    full = topo_svg(featured)
+    topomap.clear_cache()
+    assert full == topo_svg(featured)
+
+
+def test_map_places_lists_features_last_with_what_a_page_needs(featured):
+    places = map_places(featured)
+    feats = [p for p in places if p["kind"] == "feature"]
+    assert {p["id"] for p in feats} == set(featured.features)
+    assert places[len(places) - len(feats):] == feats
+    for p in feats:
+        f = featured.features[p["id"]]
+        assert p["name"] == f.title and p["zone"] == f.anchor and p["feature_kind"] == f.kind
+        assert p["label"].startswith(f.title)
+        assert 0 <= p["x"] <= 1 and 0 <= p["y"] <= 1
+
+
+def test_map_places_hides_features_the_viewer_does_not_know(featured):
+    assert all(p["kind"] != "feature" for p in map_places(featured, known=set()))
+    f = featured.features["hills:1"]
+    listed = [p["id"] for p in map_places(featured, known={f.anchor}) if p["kind"] == "feature"]
+    assert listed == [f.id]
+
+
+def test_features_are_deterministic(content, featured):
+    assert topo_svg(featured) == topo_svg(featured)
+    topomap.clear_cache()
+    first = topo_svg(featured)
+    topomap.clear_cache()
+    assert first == topo_svg(featured)
+    assert map_places(featured) == map_places(featured)
+    assert with_features(build_world(content, "demo")).features == featured.features
+
+
+def test_a_lake_and_an_unknown_kind_are_drawn_in_their_style(content):
+    w = build_world(content, "demo")
+    by_xy = {(z.x, z.y): z for z in w.zones.values()}
+    block = [by_xy[(x, y)] for x in (6, 7) for y in (6, 7)]
+    fen = [by_xy[(x, y)] for x, y in ((2, 2), (2, 3), (3, 2))]    # the world map names a feature of at least 3 zones
+    w.features = {
+        "lake:1": Feature(id="lake:1", kind="lake", name="Mere", title="Lake Mere", zones=sorted(z.id for z in block),
+                          course=[], anchor=block[0].id, terrain="river"),
+        "fen:1": Feature(id="fen:1", kind="fen", name="Old", title="Old Fen", zones=sorted(z.id for z in fen), course=[],
+                         anchor=fen[0].id, terrain="marsh"),
+    }
+    pal = PALETTES["scan"]
+    root = ET.fromstring(topo_svg(w))
+    labels = dict(_feature_labels(root))
+    assert labels == {"lake:1": "Lake Mere", "fen:1": "Old Fen"}
+    elements = {t.get("data-feature"): t for t in _group(root, "topo-features").iter(f"{SVG}text")}
+    assert elements["lake:1"].get("font-style") == "italic"
+    assert elements["lake:1"].get("fill") == pal["label_water"]
+    assert elements["fen:1"].get("fill") == pal[FEATURE_FALLBACK["colour"]]
+    assert set(FEATURE_STYLE) >= {"river", "lake", "hills", "mountains", "wood", "marsh"}
+
+
+def test_a_feature_whose_anchor_is_not_a_zone_is_ignored(content):
+    w = build_world(content, "demo")
+    w.features = {"hills:1": Feature(id="hills:1", kind="hills", name="Gone", title="Gone Hills", zones=["z999-999"],
+                                     course=[], anchor="z999-999", terrain="hills")}
+    assert "Gone Hills" not in topo_svg(w)
+    assert all(p["kind"] != "feature" for p in map_places(w))
+
+
+@pytest.mark.parametrize("palette", sorted(PALETTES))
+def test_features_are_valid_xml_in_every_palette_and_view(featured, palette):
+    ET.fromstring(topo_svg(featured, palette))
+    ET.fromstring(topo_svg(featured, palette, scale="region", region="ashford"))
+
+
+def test_hills_and_ranges_are_quieter_than_region_names(featured):
+    """Ranges and hills must not read as the bold, spaced region names: smaller, regular weight, title case, and in the
+    quieter label colour rather than the region colour."""
+    root = ET.fromstring(topo_svg(featured))
+    pal = PALETTES["scan"]
+    seen = set()
+    for t in _group(root, "topo-features").iter(f"{SVG}text"):
+        kind = t.get("data-kind")
+        if kind not in ("hills", "mountains"):
+            continue
+        seen.add(kind)
+        assert int(t.get("font-weight")) <= 500, kind
+        assert t.get("fill") == pal["label_range"] != pal["label_dim"], kind
+        assert float(t.get("font-size")) <= 10.5, kind
+        label = t.find(f"{SVG}title").tail
+        assert label == label.title(), label             # title case, not capitals
+    assert seen == {"hills", "mountains"}
+
+
+def test_a_river_along_a_straight_row_of_zones_bends(content):
+    """Zone centres in one row would give a ruler-straight river; the course must bend across that row, keep its
+    ends, and bend the same way every time."""
+    cell = 20.0
+    row = [(100 + 20 * k, 50.0) for k in range(8)]
+    bent = topomap._meander(row, cell, seed=1234)
+    assert bent[0] == row[0] and bent[-1] == row[-1]
+    assert max(abs(y - 50.0) for _, y in bent) > 0.1 * cell          # it leaves the row
+    assert max(abs(y - 50.0) for _, y in bent) <= 0.35 * cell + 1e-9   # by no more than the amplitude
+    assert topomap._meander(row, cell, seed=1234) == bent
+    assert topomap._meander(row, cell, seed=99) != bent
+
+
+def _zone_xy(zid):
+    x, y = zid[1:].split("-")
+    return int(x), int(y)
+
+
+def _pairs(segments):
+    return [frozenset(p) for seg in segments for p in zip(seg, seg[1:])]
+
+
+def test_no_river_course_jumps_or_doubles_back(content, featured):
+    """Every course steps between neighbouring zones and no zone pair is drawn twice, for the engine's rivers and the
+    fixture rivers alike."""
+    engine = build_world(content, "demo").features
+    for feats in (engine, featured.features):
+        for f in feats.values():
+            if f.kind != "river":
+                continue
+            for a, b in zip(f.course, f.course[1:]):
+                (ax, ay), (bx, by) = _zone_xy(a), _zone_xy(b)
+                assert max(abs(ax - bx), abs(ay - by)) == 1, (f.id, a, b)
+            pairs = _pairs(topomap._course_segments(f.course))
+            assert len(pairs) == len(set(pairs)), f.id
+
+
+def test_an_out_and_back_course_is_drawn_as_a_main_line_and_a_branch():
+    """A course that goes out along a spur and back over the same zones is drawn once per pair: the main line, then the
+    branch from where it turns back."""
+    course = ["z0-0", "z1-0", "z2-0", "z3-0", "z2-0", "z1-0", "z1-1"]
+    segments = topomap._course_segments(course)
+    assert segments == [["z0-0", "z1-0", "z2-0", "z3-0"], ["z1-0", "z1-1"]]
+    pairs = _pairs(segments)
+    assert len(pairs) == len(set(pairs))
+    assert topomap._course_segments(["z0-0", "z1-0", "z2-0"]) == [["z0-0", "z1-0", "z2-0"]]
