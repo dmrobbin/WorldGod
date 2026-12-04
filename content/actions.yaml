@@ -613,6 +613,17 @@ commission_enhance:
   risk: 0.1
   effects:
     hand_over_gear: true
+collect_gear:
+  label: collected {target} from the crafter
+  venue: target
+  tags:
+  - economy
+  target: ready_gear
+  gains:
+    wealth: 0.0
+  risk: 0.0
+  effects:
+    collect_gear: true
 recruit_commoner:
   label: took {target} into the ranks
   venue: target

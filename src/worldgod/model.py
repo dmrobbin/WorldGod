@@ -155,6 +155,7 @@ class NPC:
     trip: Trip | None = None    # a journey in progress (controlled people only, before G10)
     asleep_until: int = -1      # the beat a sleeping person wakes; -1 is awake
     met: list | None = None     # controlled people only: ids of people they have shared a place with, in order met
+    known_sites: list | None = None  # controlled people only: ids of sites they have stood in, in order (the seam W3 builds on)
     wild_kind: str = ""         # the wild.yaml id of a wild creature
 
 
@@ -500,6 +501,7 @@ class Gear:
     stowed: bool = False       # owned but not worn: kept in the owner's stash
     enhancement: int = 0       # +0 to +9: gold-funded upgrades, each multiplying the item's value
     custody: str | None = None  # the smith holding it for an enhancement; it returns to its owner when the work is done
+    ready: bool = False         # the work is done and a player's piece waits at the crafter to be collected (collect_gear)
     enchantment: str = ""       # the brood buff imbued into it, permanently, or empty
     enchant_tier: str = ""      # the grade of brood essence the buff was made from
     enchant_name: str = ""      # the buff's name, as shown on the gear

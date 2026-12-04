@@ -24,7 +24,7 @@ SEED = "scripted-playtest"
 CYCLES = 30
 PLAYER = "scripted"
 CHARACTER = {"name": "Tess"}  # the first class on the creation menu, at its default level
-SETUP_REGION = "lowmere"  # the dungeon run's setup: a rank F dungeon appears here early (travel is not built yet)
+SETUP_SITE = "settlement:lowmere-lowmere"  # the dungeon run's setup: the character starts in Lowmere, where a rank F dungeon appears early
 LOG_EVERY = 100  # beats between progress lines in the dungeon timing log
 STALL_SECONDS = 60  # a cycle that runs this long without the seat waiting is reported as still computing
 
@@ -105,9 +105,10 @@ def run_to_dungeon(seed: str, max_beats: int, log_path=None) -> dict:
     person = session._state["characters"][PLAYER]
     seat = session._seat_of(PLAYER)  # the seat where this player's combat turns wait
     # setup step, recorded in the result: the character starts in Lowmere, where a rank F dungeon appears early
+    from worldgod import locations
     setup = {"region": world.npcs[person].region}
-    world.npcs[person].region = SETUP_REGION
-    setup["moved_to"] = SETUP_REGION
+    locations.put(world, world.npcs[person], SETUP_SITE, locations.first_place(world, world.sites[SETUP_SITE], "square"))
+    setup["moved_to"] = SETUP_SITE
     log.line(f"start seed={seed} max_beats={max_beats} setup={setup}")
     signatures = []
     entered_at = None
@@ -121,7 +122,13 @@ def run_to_dungeon(seed: str, max_beats: int, log_path=None) -> dict:
             session.answer(prompt["player"], prompt["id"], prompt["options"][0])
         if entered_at is None and world.cycle % 12 == 0:  # the action clock: a person looks at dungeons once a minute
             options = session.dungeon_options(PLAYER)
-            if options["dungeons"] and options["dungeons"][0]["can_enter"]:
+            first = options["dungeons"][0] if options["dungeons"] else None
+            mouth = f"dungeon:{first['id']}" if first else ""
+            if first and "mouth" in first["why_not"] and world.npcs[person].trip is None:
+                # a dungeon the character could enter if they stood at its mouth: they set out for it, and enter on arrival
+                session.queue_move(PLAYER, {"type": "site", "id": mouth})
+                log.line(f"beat {world.cycle}: sets out for {mouth}")
+            if first and first["can_enter"]:
                 # a party needs two to six: the first companion on the list (the first one in the region, in its order)
                 companions = [c["id"] for c in options["companions"][:1]]
                 session.queue_enter(PLAYER, options["dungeons"][0]["id"], companions, {})

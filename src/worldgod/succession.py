@@ -34,6 +34,7 @@ def _die(world, content, npc, n: int) -> None:
     for item in world.gear.values():  # gear a dead smith was holding goes back to its owner
         if item.custody == npc.id:
             item.custody = None
+            item.ready = False
     drop_all(world, npc)  # their weapons and armour lie where they fell, for anyone to take up
     from .rules import is_human
     region = world.regions.get(npc.region)
@@ -82,6 +83,8 @@ def _settlement_governors(world, fallen, n: int) -> None:
             del world.settlements[spot.id]
             if world.zones.get(spot.zone) is not None:
                 world.zones[spot.zone].settlement = ""
+            from .sitelife import close_settlement_site
+            close_settlement_site(world, spot)  # its site and places go, and its people are put in open country
             _say(world, n, "death", f"{spot.name} has no one left to govern it, and is destroyed.")
             continue
         spot.governor = pick.id

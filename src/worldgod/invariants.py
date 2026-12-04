@@ -39,6 +39,8 @@ def check_invariants(world) -> list[str]:
     problems.extend(grave_problems(world))
     problems.extend(feature_problems(world))
     problems.extend(place_problems(world))
+    problems.extend(trip_problems(world))
+    problems.extend(sleep_problems(world))
     return problems
 
 
@@ -208,4 +210,55 @@ def place_problems(world) -> list[str]:
     for t in sorted(world.temples.values(), key=lambda t: t.id):
         if t.place and (t.place not in world.places or world.places[t.place].kind not in ("temple", "shrine")):
             problems.append(f"the temple {t.id} stands at {t.place}, which is not a temple place")
+    return problems
+
+
+def trip_problems(world) -> list[str]:
+    """I4 (docs/LOCATION_MODEL.md, section 10): a person on a trip is where their next leg expects them to be.
+      walk  the person is in the site of the place they walk to;   exit  they are in a site;
+      road  they are in open country, next to the zone they step to;   enter  they are in open country on the site's zone."""
+    problems: list[str] = []
+    for npc in sorted(world.npcs.values(), key=lambda n: n.id):
+        trip = npc.trip
+        if trip is None:
+            continue
+        if not trip.legs:
+            problems.append(f"{npc.name} is on a trip with nowhere left to go")
+            continue
+        kind, target = trip.legs[0][0], trip.legs[0][1]
+        if kind == "walk":
+            site = world.places[target].site if target in world.places else target.rsplit("/home:", 1)[0]
+            if npc.site != site:
+                problems.append(f"{npc.name} is to walk to {target} but is not in {site}")
+        elif kind == "exit":
+            if not npc.site:
+                problems.append(f"{npc.name} is to leave a site but is in none")
+        elif kind == "road":
+            here, there = world.zones.get(npc.zone), world.zones.get(target)
+            if npc.site or here is None or there is None or abs(here.x - there.x) + abs(here.y - there.y) != 1:
+                problems.append(f"{npc.name} is to step to {target} but is not in open country next to it")
+        elif kind == "enter":
+            site = world.sites.get(target)
+            if npc.site or site is None or npc.zone != site.zone:
+                problems.append(f"{npc.name} is to enter {target} but is not outside it")
+        else:
+            problems.append(f"{npc.name} has a leg of an unknown kind ({kind})")
+    return problems
+
+
+def sleep_problems(world) -> list[str]:
+    """I11 (docs/LOCATION_MODEL.md, section 10): a sleeper is at a lodging place or at their own home, and is on no trip."""
+    problems: list[str] = []
+    kinds = ((getattr(world.content, "places", None) or {}).get("kinds")) or {}
+    for npc in sorted(world.npcs.values(), key=lambda n: n.id):
+        if npc.asleep_until < 0:
+            continue
+        place = world.places.get(npc.place)
+        own_home = bool(npc.home) and npc.place == f"{npc.home}/home:{npc.id}"
+        if not own_home and not (place and kinds.get(place.kind, {}).get("lodging")):
+            problems.append(f"{npc.name} is asleep somewhere that is not an inn or their own home")
+        if npc.trip is not None:
+            problems.append(f"{npc.name} is asleep and on a trip")
+        if not npc.controlled_by:
+            problems.append(f"{npc.name} is asleep, and only a player's character sleeps")
     return problems

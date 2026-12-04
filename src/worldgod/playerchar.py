@@ -29,7 +29,7 @@ def is_stand_in(person) -> bool:
 def untouchable(person) -> bool:
     """A held or stand-in character cannot die, and cannot be harmed by a battle or an ordeal (Daryl's decision on the
     king: a player never comes back to a dead character). Orders from the realm still come from them."""
-    return is_held(person) or is_stand_in(person)
+    return is_held(person) or is_stand_in(person) or getattr(person, "asleep_until", -1) >= 0  # a sleeper is safe too
 
 
 def _say(world, person, text: str) -> None:
@@ -72,7 +72,12 @@ def log_off(world, player_id: str) -> str | None:
     person = character_of(world, player_id)
     if person is None:
         return "you control no character"
-    if not any(s.region == person.region for s in world.settlements.values()):
+    if world.sites:  # where there are places: at a place that has beds (an inn) or at their own home, not anywhere in a region with a town
+        from .locations import home_place_id
+        from .sleeping import lodging_here
+        if not lodging_here(world, world.content, person) and not (person.home and person.place == home_place_id(person)):
+            return "a character can only log off at an inn or at home"
+    elif not any(s.region == person.region for s in world.settlements.values()):
         return "a character can only log off in a town"
     person.held = True
     _say(world, person, f"{person.name} is held in {world.regions[person.region].name} until the player returns.")

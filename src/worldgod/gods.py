@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import random
 
-from . import dungeon_ops, ranks
+from . import dungeon_ops, ranks, sitelife
 from .dungeon import spend_for
 from .model import Event
 from .rules import is_human
@@ -100,6 +100,7 @@ def god_acts(world, content, n: int) -> list:
         dungeon.zone = zone.id
         dungeon.known = [zone.region]
         zone.dungeon = dungeon.id
+        sitelife.open_dungeon_site(world, dungeon)  # it is a place people can walk to (docs/LOCATION_MODEL.md, 6.4)
         made.append(dungeon)
         world.events.append(Event(
             cycle=n, kind="dungeon",

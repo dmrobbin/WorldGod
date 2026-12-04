@@ -59,14 +59,35 @@ def spawn_wild(world, content, n: int) -> None:
         kinds = sorted(k for k, spec in content.wild.items() if spec.get("band") == band)
         if not kinds:
             continue
-        spec = content.wild[rng.choice(kinds)]
+        kind_id = rng.choice(kinds)
+        spec = content.wild[kind_id]
         pid = f"wild-{n}-{region.id}-{len(roaming)}"
         creature = NPC(id=pid, name=spec["label"], faction=None, region=region.id, archetype="wild",
                        protected=False, power=RATING_POWER[spec["rating"]], tags=["wild", spec["rating"]],
                        cls="brood_spawn")  # a wild creature's power is set by its rating; it does not level
         creature.zone = zone_id
+        creature.wild_kind = kind_id  # which wild.yaml entry it is, so it can be fought on the road (encounters.py)
         world.npcs[pid] = creature
         world.events.append(Event(cycle=n, kind="wild", text=f"A {spec['label'].lower()} appears near {world.regions[region.id].name}."))
+
+
+RATING_LEVEL = {"F": 1, "E": 3, "D": 6, "C": 10, "B": 15, "A": 22}  # the level a wild creature fights at, by its rating
+
+
+def combatant_of_wild(content, kind_id: str, key: str, name: str, side: str = "foes"):
+    """A wild creature as a fighter, from its wild.yaml entry: hit points from its constitution and the level its rating gives,
+    a blow from its strength, speed from the same blend of stats people use, the abilities it lists, and a ward from its wisdom.
+    It carries no gear, so no armour. Its mana is a plain 20, enough for what a wild creature does."""
+    from .combat import Combatant, STATS, max_hp_of
+    spec = content.wild[kind_id]
+    cfg = content.config["combat"]
+    stats = {s: float(spec["stats"].get(s, 0)) for s in STATS}
+    level = RATING_LEVEL[spec["rating"]]
+    hp = max_hp_of(cfg, stats["CON"], level)
+    return Combatant(key=key, name=name, side=side, hp=hp, max_hp=hp, attack=cfg["base_attack"] + cfg["attack_per_str"] * stats["STR"],
+                     armour=0.0, speed=sum(share * stats[s] for s, share in cfg["speed_stats"].items()), stats=stats,
+                     ward=cfg["ward_base"] + cfg["ward_per_wis"] * stats["WIS"], mp=20.0, mp_max=20.0,
+                     abilities=[a for a in spec.get("abilities", []) if a in content.abilities])
 
 
 def hunters_in(world, region_id: str, monsters_faction: str) -> list[NPC]:

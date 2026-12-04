@@ -21,6 +21,8 @@ def held_king(content, seed):
     king = world.npcs["aldren"]
     assert king.cls == "king"
     assert playerchar.claim(world, content, "p1", king.id) is None
+    from worldgod import locations
+    locations.put(world, king, king.home, locations.home_place_id(king))  # he logs off at home
     assert playerchar.log_off(world, "p1") is None
     assert king.held is True
     return world, king

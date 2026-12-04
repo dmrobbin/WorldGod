@@ -133,6 +133,9 @@ def test_a_claimed_person_is_held_on_log_off_and_becomes_a_stand_in_when_absent(
     assert people, "some unclaimed people should be free to take up"
     session.claim_npc("p1", people[0]["id"])
     assert session.character_of_player(session.current()[0], "p1") is not None
+    from worldgod import locations
+    person = session.character_of_player(session.current()[0], "p1")
+    locations.put(session.current()[0], person, person.home, locations.home_place_id(person))  # they log off at home
     saved = session.log_off_character("p1")
     assert saved["held"] is True
     session.log_on_character("p1")
@@ -140,3 +143,70 @@ def test_a_claimed_person_is_held_on_log_off_and_becomes_a_stand_in_when_absent(
     world.cycle += session.STAND_IN_AFTER_BEATS  # the player has been away this long
     session._check_stand_ins()
     assert session.character_of_player(world, "p1").stand_in is True
+
+
+# --- the studio routes for travel and sleep ----------------------------------------------------------------------------
+
+def _serve():
+    import json
+    import threading
+    import urllib.error
+    import urllib.request
+    from http.server import ThreadingHTTPServer
+    from worldgod import studio
+    server = ThreadingHTTPServer(("127.0.0.1", 0), studio.Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{server.server_address[1]}"
+
+    def call(method, path, body=None):
+        data = json.dumps(body).encode() if body is not None else None
+        request = urllib.request.Request(base + path, data=data, method=method, headers={"content-type": "application/json"})
+        try:
+            with urllib.request.urlopen(request) as answer:
+                return answer.status, json.load(answer)
+        except urllib.error.HTTPError as error:
+            return error.code, json.load(error)
+    return server, call
+
+
+def test_travel_and_sleep_routes_report_exits_and_take_choices(started):
+    session.start(CONTENT_DIR, "travel-routes", "none")
+    session._state["characters"].clear()
+    session.create_character("p1", {"name": "Tess", "classes": [_first_class()]})
+    server, call = _serve()
+    try:
+        status, view = call("GET", "/api/player/travel?player=p1")
+        assert status == 200 and view["available"] is True
+        assert view["minutes_per_beat"] == 6
+        assert view["exits"]["zones"], "a character in the open should see at least one neighbouring zone"
+        assert view["sleep"]["available"] in (True, False)
+        assert view["asleep"] is False and view["queued"] is None
+
+        zone = view["exits"]["zones"][0]["id"]
+        status, done = call("POST", "/api/player/move", {"player": "p1", "to": {"type": "zone", "id": zone}})
+        assert status == 200 and done["ok"] is True
+        assert call("GET", "/api/player/travel?player=p1")[1]["queued"]["kind"] == "move"
+
+        status, refused = call("POST", "/api/player/move", {"player": "p1", "to": {"type": "zone", "id": "nowhere"}})
+        assert status == 400 and refused["ok"] is False and refused["error"]
+
+        status, refused = call("POST", "/api/player/sleep", {"player": "p1", "at": "wake"})
+        assert status == 400 and refused["error"] == "they are not asleep"
+
+        status, refused = call("POST", "/api/player/sleep", {"player": "p1", "at": "moon"})
+        assert status == 400 and refused["error"]
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+def test_travel_view_without_a_character_says_so(started):
+    session.start(CONTENT_DIR, "travel-none", "none")
+    session._state["characters"].clear()
+    server, call = _serve()
+    try:
+        status, view = call("GET", "/api/player/travel?player=p9")
+        assert status == 200 and view == {"available": False}
+    finally:
+        server.shutdown()
+        server.server_close()

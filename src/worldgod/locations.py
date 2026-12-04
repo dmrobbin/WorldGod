@@ -17,9 +17,9 @@ from collections import Counter
 
 from . import placebuild, schedule
 from .placebuild import HALL, SETTLEMENT, home_kind_of, pick_home, primary_settlement, site_id, workplace_kind_of
-from .rules import is_human
 
 SLEEP_DEFAULT = (22, 6)
+MEET_LIMIT = 12      # a room this full is a crowd: standing in it meets only those who work there
 EVENING = (18, 22)   # adventurers spend the evening at the inn
 PERSON_TARGETS = ("npc_in_region", "human_in_region", "hostile_in_region", "trainer_in_region", "smith_in_region",
                   "enchanter_in_region", "commoner_in_region", "noble_in_region")
@@ -119,11 +119,21 @@ def arrive(world, content, person, held: bool = False) -> None:
 
 
 def note_met(world) -> None:
-    """A controlled person has met everyone they stand with: ids are added in the order met (sorted within one moment)."""
+    """A controlled person has met everyone they stand with, unless the place is a crowd (more than MEET_LIMIT people), when they
+    meet only those who work there. Ids are added in the order met (sorted within one moment). They have also now stood in the
+    site they are in."""
     index = place_index(world)
     for person in sorted((n for n in world.npcs.values() if n.controlled_by and n.place), key=lambda n: n.id):
-        for other_id in index.get(person.place, []):
+        if person.site:
+            if person.known_sites is None:
+                person.known_sites = []
+            if person.site not in person.known_sites:
+                person.known_sites.append(person.site)
+        mates = index.get(person.place, [])
+        for other_id in mates:
             other = world.npcs[other_id]
+            if len(mates) > MEET_LIMIT and other.workplace != person.place:
+                continue  # in a crowd you only get to know the people whose place it is, not everyone in the square
             if other_id != person.id and not other.hidden and "wild" not in other.tags:
                 if person.met is None:
                     person.met = []
@@ -190,6 +200,7 @@ def _open_country(world, person, zone_id: str) -> None:
 def _schedule(ctx: _Pass, person) -> None:
     """Where a CPU person is at this hour: at work on shift, at home asleep, at the inn in the evening if they are an adventurer,
     otherwise in the square. People who live nowhere stand at the chief settlement's gate, or in open country."""
+    from .rules import is_human  # rules imports this module for the same-place rule, so it is imported here, not at the top
     world = ctx.world
     options = ctx.settlements.get(person.region)
     if not options:  # a region with no settlement: open country at its seat zone
@@ -296,3 +307,66 @@ def settle(world, content, acted: dict | None = None) -> None:
                 _venue(ctx, person, content.actions[action_id], target_id)
     invalidate(world)
     note_met(world)
+
+
+# --- the same-place rule (docs/LOCATION_MODEL.md, section 8) ---------------------------------------------------------
+
+SCOPES = ("region", "zone", "site", "place")
+
+
+def scope_for(world, actor, kind: str) -> str:
+    """How close two people must be for a target kind (or "venue"): region, zone, site or place. Players and CPUs have their own
+    lists in config location.rules; a kind not listed is "region", which is the rule the game had before the model."""
+    rules = (world.settings.get("location") or {}).get("rules") or {}
+    return (rules.get("player" if getattr(actor, "controlled_by", "") else "cpu") or {}).get(kind, "region")
+
+
+def in_scope(world, actor, other, scope: str) -> bool:
+    """Whether `other` is as close to `actor` as the scope asks."""
+    if scope == "region":
+        return other.region == actor.region
+    if scope == "zone":
+        return bool(actor.zone) and other.zone == actor.zone
+    if scope == "site":
+        return bool(actor.site) and other.site == actor.site
+    return bool(actor.place) and other.place == actor.place
+
+
+def here_ok(world, actor, other, kind: str) -> bool:
+    """Whether a person is where `actor` can deal with them, for a target kind. With the kind's scope at "region" this is exactly
+    the old test, `other.region == actor.region`."""
+    scope = scope_for(world, actor, kind)
+    return other.region == actor.region if scope == "region" else in_scope(world, actor, other, scope)
+
+
+def where_to_find(world, content, kind: str) -> str:
+    """Where a kind of provider is to be found, for a menu that has none here: "find one at the Smithy, open 08:00 to 18:00"."""
+    places = getattr(content, "places", None) or {}
+    out = []
+    for sid, spec in (places.get("services") or {}).items():
+        if spec.get("provider_kind") != kind:
+            continue
+        for pkind, pspec in places["kinds"].items():
+            if sid in (pspec.get("services") or []):
+                lo, hi = pspec.get("shift") or pspec["hours"]
+                out.append(f"the {pspec['label'].lower()}, open {lo:02d}:00 to {hi % 24:02d}:00" if (lo, hi) != (0, 24) else f"the {pspec['label'].lower()}")
+    return "none here: " + (f"find one at {' or '.join(sorted(set(out)))}" if out else "go to where they work")
+
+
+def known_sites(world, person) -> set:
+    """The sites a controlled person knows of, which the page offers as places to go: those they have stood in, the homes of
+    people they have met, the settlements of the region they are in, and the open dungeons rumour has reached that region. The
+    knowledge model (W3) replaces this; the page only ever shows what this returns."""
+    known = set(person.known_sites or [])
+    for other_id in person.met or []:
+        other = world.npcs.get(other_id)
+        if other is not None and other.home:
+            known.add(other.home)
+    for sid, site in world.sites.items():
+        if site.kind == "settlement" and site.zone in world.zones and world.zones[site.zone].region == person.region:
+            known.add(sid)
+        elif site.kind == "dungeon":
+            dungeon = world.dungeons.get(site.ref)
+            if dungeon is not None and dungeon.status == "open" and person.region in dungeon.known:
+                known.add(sid)
+    return known

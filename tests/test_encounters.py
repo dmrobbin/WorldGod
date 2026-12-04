@@ -1,0 +1,242 @@
+"""Meeting wild creatures on the road (docs/LOCATION_MODEL.md, 7.4)."""
+import copy
+import random
+from pathlib import Path
+
+import pytest
+
+from worldgod import creation, encounters, locations, travel, wild
+from worldgod.combat import combatant_of_person, fight
+from worldgod.content import build_world, load_content
+from worldgod.invariants import check_invariants, position_problems
+from worldgod.model import NPC
+from worldgod.seat import Seat
+from worldgod.wild import RATING_LEVEL, combatant_of_wild
+
+CONTENT_DIR = Path(__file__).resolve().parents[1] / "content"
+CAPITAL = "settlement:capital-capital"
+GEAR = [{"category": "martial_weapon", "material": "iron", "grade": "E"}, {"category": "light_armour", "material": "wool", "grade": "E"}]
+
+
+@pytest.fixture(scope="module")
+def content():
+    return load_content(CONTENT_DIR)
+
+
+@pytest.fixture
+def world(content):
+    return build_world(content, "demo")
+
+
+@pytest.fixture(autouse=True)
+def _no_seats_left_behind(content):
+    """A world's settings are the content's config, so a seat set in one test would be in the next one's content."""
+    content.config.pop("seats", None)
+    yield
+    content.config.pop("seats", None)
+
+
+def _hero(world, content, level=5, pid="p1-character-x", player="p1"):
+    person, _ = creation.make_into(world, content, {"name": "Tess", "classes": ["swordsman"], "level": level, "gear": GEAR}, pid, "capital", player_id=player)
+    return person
+
+
+def _road_zone(world):
+    """A zone with no settlement beside Capital's, where a trip passes: a step out of z2-3."""
+    return next(z for z in sorted(travel.neighbours(world, "z2-3")) if not world.zones[z].settlement)
+
+
+def _stand_on_the_road(world, person, came_from="z2-3"):
+    zone = _road_zone(world)
+    locations.set_zone(world, person, zone)
+    return zone, came_from
+
+
+def _creature(world, kind, zone, key="wild-test"):
+    c = NPC(id=key, name=kind, faction=None, region=world.zones[zone].region, archetype="wild", protected=False, tags=["wild"], zone=zone, wild_kind=kind)
+    world.npcs[c.id] = c
+    return c
+
+
+# --- the fighter -----------------------------------------------------------------------------------------------------
+
+def test_a_wild_creature_is_a_fighter_built_from_its_wild_yaml_entry(content):
+    spec = content.wild["wandering_spirit"]
+    f = combatant_of_wild(content, "wandering_spirit", "x", "Wandering spirit")
+    cfg = content.config["combat"]
+    assert f.hp == f.max_hp == cfg["base_hp"] + cfg["hp_per_con"] * spec["stats"]["CON"] + cfg["hp_per_level"] * RATING_LEVEL[spec["rating"]]
+    assert f.attack == cfg["base_attack"] + cfg["attack_per_str"] * spec["stats"]["STR"] and f.side == "foes"
+    assert f.abilities == spec["abilities"] and f.stats["WIS"] == 8 and f.armour == 0.0
+
+
+def test_every_wild_kind_makes_a_fighter_with_known_abilities(content):
+    for kind in content.wild:
+        f = combatant_of_wild(content, kind, "k", kind)
+        assert f.hp > 0 and f.speed > 0 and all(a in content.abilities for a in f.abilities), kind
+
+
+def test_a_spawned_wild_creature_remembers_which_kind_it_is(content):
+    w = build_world(content, "spawn")
+    cfg = copy.deepcopy(content)
+    cfg.config["wild"]["spawn_chance"] = 1.0
+    wild.spawn_wild(w, cfg, 240)
+    made = [n for n in w.npcs.values() if "wild" in n.tags]
+    assert made and all(n.wild_kind in content.wild and content.wild[n.wild_kind]["label"] == n.name for n in made)
+
+
+# --- the road --------------------------------------------------------------------------------------------------------
+
+def test_a_creature_roaming_the_zone_is_always_met_and_a_beaten_one_is_gone(world, content):
+    hero = _hero(world, content)
+    zone, came = _stand_on_the_road(world, hero)
+    creature = _creature(world, "wandering_spirit", zone)
+    hero.trip = object()
+    encounters.meet(world, content, hero, zone, came, 7)
+    assert creature.id not in world.npcs
+    texts = [e.text for e in world.events if e.kind == "encounter"]
+    assert any("meets wandering_spirit" in t for t in texts) and any("drives off" in t for t in texts)
+    assert hero.trip is not None and (hero.zone == zone)  # the trip goes on
+    assert any(x[0] == hero.id and x[1] == content.config["wild"]["xp"] for x in world.pending_xp)
+
+
+def test_a_zone_with_a_settlement_is_never_an_encounter(world, content):
+    hero = _hero(world, content)
+    zone = "z2-3"
+    assert world.zones[zone].settlement
+    _creature(world, "great_worm", zone)
+    encounters.meet(world, content, hero, zone, "z2-4", 3)
+    assert not [e for e in world.events if e.kind == "encounter"]
+
+
+@pytest.mark.parametrize("chance, expected", [(1.0, True), (0.0, False)])
+def test_the_chance_of_a_passing_creature_follows_the_band(world, content, chance, expected):
+    cfg = copy.deepcopy(content)
+    cfg.config["location"]["encounter"]["chance"] = {"near": chance, "mid": chance, "far": chance}
+    hero = _hero(world, content)
+    zone, came = _stand_on_the_road(world, hero)
+    before = len(world.npcs)
+    encounters.meet(world, cfg, hero, zone, came, 11)
+    assert bool([e for e in world.events if e.kind == "encounter"]) is expected
+    assert len(world.npcs) == before  # a passing creature is not an NPC and leaves nothing behind
+
+
+def test_the_same_seed_person_and_beat_meet_the_same_thing(content):
+    out = []
+    for _ in range(2):
+        w = build_world(content, "demo")
+        cfg = copy.deepcopy(content)
+        cfg.config["location"]["encounter"]["chance"] = {"near": 1.0, "mid": 1.0, "far": 1.0}
+        hero = _hero(w, content)
+        zone, came = _stand_on_the_road(w, hero)
+        encounters.meet(w, cfg, hero, zone, came, 42)
+        out.append(([e.text for e in w.events if e.kind == "encounter"], hero.hp, hero.mp))
+    assert out[0] == out[1]
+    other = build_world(content, "demo")
+    cfg = copy.deepcopy(content)
+    cfg.config["location"]["encounter"]["chance"] = {"near": 1.0, "mid": 1.0, "far": 1.0}
+    hero = _hero(other, content)
+    zone, came = _stand_on_the_road(other, hero)
+    texts = set()
+    for beat in range(40, 60):
+        encounters.meet(other, cfg, hero, zone, came, beat)
+        texts.add(other.events[-2].text)
+    assert len(texts) > 1  # another beat can bring another creature
+
+
+def test_a_seated_player_makes_their_own_turns(world, content):
+    hero = _hero(world, content)
+    zone, came = _stand_on_the_road(world, hero)
+    _creature(world, "feral_slime", zone)
+    seat = Seat()
+    world.settings["seats"] = {"p1": seat}
+    for _ in range(60):
+        seat.act({"kind": "blow", "target": "wild-test"})
+    encounters.meet(world, content, hero, zone, came, 5)
+    assert seat.actions.qsize() < 60 and "wild-test" not in world.npcs  # the fight read the player's choices
+
+
+def test_a_player_who_retreats_goes_back_a_zone_and_the_trip_ends(world, content):
+    hero = _hero(world, content)
+    zone, came = _stand_on_the_road(world, hero)
+    _creature(world, "great_worm", zone)
+    seat = Seat()
+    world.settings["seats"] = {"p1": seat}
+    for _ in range(40):
+        seat.act({"kind": "retreat"})
+    hero.trip = object()
+    encounters.meet(world, content, hero, zone, came, 5)
+    assert hero.trip is None and hero.zone == came and hero.site == "" and any("flees back" in e.text for e in world.events)
+    assert position_problems(world) == []
+
+
+def test_a_cpu_played_character_who_is_losing_badly_runs_away_like_anyone(world, content):
+    hero = _hero(world, content, level=3)
+    zone, came = _stand_on_the_road(world, hero)
+    _creature(world, "great_worm", zone)
+    hero.trip = object()
+    encounters.meet(world, content, hero, zone, came, 5)
+    assert hero.trip is None and hero.power > 0 and hero.zone in (came, zone, "z2-3") or hero.hp == 1.0
+
+
+def test_a_beaten_player_wakes_at_the_nearest_gate_with_one_hit_point_and_nobody_dies(world, content):
+    hero = _hero(world, content, level=3)
+    zone, came = _stand_on_the_road(world, hero)
+    _creature(world, "great_worm", zone)
+    seat = Seat()
+    world.settings["seats"] = {"p1": seat}
+    for _ in range(80):
+        seat.act({"kind": "blow", "target": "wild-test"})  # the player stands and fights to the end
+    hero.trip = object()
+    encounters.meet(world, content, hero, zone, came, 5)
+    assert hero.hp == 1.0 and hero.trip is None and hero.site == CAPITAL
+    assert world.places[hero.place].kind == "gate" and hero.power > 0
+    assert any("is beaten" in e.text for e in world.events) and position_problems(world) == [] and check_invariants(world) == []
+
+
+def test_with_road_death_switched_on_a_beaten_player_can_die_later(world, content):
+    cfg = copy.deepcopy(content)
+    cfg.config["location"]["encounter"]["road_death"] = True
+    hero = _hero(world, content, level=3)
+    zone, came = _stand_on_the_road(world, hero)
+    _creature(world, "great_worm", zone)
+    seat = Seat()
+    world.settings["seats"] = {"p1": seat}
+    for _ in range(80):
+        seat.act({"kind": "blow", "target": "wild-test"})
+    encounters.meet(world, cfg, hero, zone, came, 5)
+    assert hero.power == 0.0
+
+
+# --- a whole trip ----------------------------------------------------------------------------------------------------
+
+def test_a_trip_that_meets_something_fights_it_on_the_beat_and_goes_on(world, content):
+    cfg = copy.deepcopy(content)
+    cfg.config["location"]["encounter"]["chance"] = {"near": 1.0, "mid": 1.0, "far": 1.0}
+    hero = _hero(world, content, level=8)
+    locations.put(world, hero, CAPITAL, locations.first_place(world, world.sites[CAPITAL], "square"))
+    assert travel.start_move(world, cfg, hero, {"type": "site", "id": "settlement:lowmere-lowmere"}, world.cycle) == ""
+    for _ in range(60):
+        world.cycle += 1
+        travel.advance_trips(world, cfg, world.cycle)
+    assert any(e.kind == "encounter" for e in world.events)
+    assert position_problems(world) == []
+    assert hero.trip is None and (hero.site == "settlement:lowmere-lowmere" or hero.hp == 1.0 or hero.site == CAPITAL)
+
+
+# --- calibration -----------------------------------------------------------------------------------------------------
+
+def test_a_character_of_the_first_levels_beats_the_near_creatures_and_not_the_far_ones(world, content):
+    hero = _hero(world, content, level=3)
+    rate = {}
+    for band in ("near", "far"):
+        kinds = sorted(k for k, s in content.wild.items() if s["band"] == band)
+        wins = fights = 0
+        for kind in kinds:
+            for i in range(25):
+                hero.hp = -1.0
+                r = fight(content, random.Random(f"cal:{kind}:{i}"), [combatant_of_person(world, hero)],
+                          [combatant_of_wild(content, kind, "foe", kind)], can_flee=False)
+                wins += r.winner == "party"
+                fights += 1
+        rate[band] = wins / fights
+    assert rate["near"] >= 0.8 and rate["far"] <= 0.25, rate

@@ -43,7 +43,9 @@ def test_the_menu_lists_the_same_candidates_the_cpu_scores(content):
     world, person = placed(content)
     menu = player_menu(world, content, person)
     _, candidates = choose_action(person, world, content, random.Random(0))
-    assert {(e["action"], e["target"]) for e in menu} == {(c.action_id, c.target_id) for c in candidates}
+    # (an entry with no target for an action that needs one is the menu telling a player where to find a provider)
+    listed = {(e["action"], e["target"]) for e in menu if e["target"] is not None or content.actions[e["action"]].get("target") is None}
+    assert listed == {(c.action_id, c.target_id) for c in candidates}
     assert set(available_actions(person, world, content)) >= {e["action"] for e in menu}
 
 

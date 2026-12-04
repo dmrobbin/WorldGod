@@ -30,6 +30,10 @@ def enter_dungeon(world, content, person, dungeon_id, companion_ids, choices: di
         return _refused("that dungeon is not open")
     if person.region not in dungeon.known:
         return _refused("that dungeon is not known where they are")
+    from .locations import scope_for
+    mouth = world.sites.get(f"dungeon:{dungeon.id}")
+    if mouth is not None and scope_for(world, person, "venue") == "place" and person.site != mouth.id:
+        return _refused("they must be at the mouth of the dungeon to go in")
 
     from .playerchar import untouchable
     if untouchable(person):

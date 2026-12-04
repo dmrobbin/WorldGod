@@ -664,6 +664,28 @@ PLAYER_DIR = Path(__file__).with_name("player")  # the play page: index.html, on
 PLAYER_TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8"}
 
 
+def travel_view(player_id: str) -> dict:
+    """What the page shows for travel and sleep: the exits and the sleep options, and what is already chosen. Nothing is changed."""
+    from . import session, sleeping, schedule, travel
+    world, content = session.current()
+    person = session.character_of_player(world, player_id) if world is not None else None
+    if person is None:
+        return {"available": False}
+    move = session._state["moves"].get(player_id)
+    asleep = sleeping.is_asleep(person)
+    return {
+        "available": True, "cycle": world.cycle, "minutes_per_beat": 24 * 60 // schedule.day_beats(content),
+        "here": {"site": world.sites[person.site].name if person.site in world.sites else "",
+                 "place": world.places[person.place].name if person.place in world.places else "", "zone": person.zone},
+        "asleep": asleep,
+        "wakes": schedule.calendar_at(person.asleep_until, content).clock if asleep else None,
+        "trip": {"dest": person.trip.dest, "ready": person.trip.ready} if person.trip is not None else None,
+        "exits": travel.exits(world, content, person),
+        "sleep": sleeping.options(world, content, person, world.cycle + 1),
+        "queued": {"kind": move.kind, "payload": dict(move.payload)} if move is not None else None,
+    }
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, format, *args):  # keep the console quiet
         pass
@@ -734,6 +756,9 @@ class Handler(BaseHTTPRequestHandler):
             from . import session
             query = parse_qs(urlparse(self.path).query)
             self._json(200, session.combat_view((query.get("player") or ["p1"])[0]))
+        elif path == "/api/player/travel":
+            query = parse_qs(urlparse(self.path).query)
+            self._json(200, travel_view((query.get("player") or ["p1"])[0]))
         elif path == "/api/session/units":
             from . import session
             self._json(200, {"units": session.time_units()})
@@ -815,6 +840,22 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 done = session.queue_enter(str(body.get("player", "p1")), str(body.get("dungeon", "")),
                                            list(body.get("companions") or []), dict(body.get("choices") or {}))
+            except ValueError as error:
+                return self._json(400, {"ok": False, "error": str(error)})
+            return self._json(200, {"ok": True, **done})
+
+        if path == "/api/player/move":
+            from . import session
+            try:
+                done = session.queue_move(str(body.get("player", "p1")), dict(body.get("to") or {}))
+            except ValueError as error:
+                return self._json(400, {"ok": False, "error": str(error)})
+            return self._json(200, {"ok": True, **done})
+
+        if path == "/api/player/sleep":   # at is "inn", "home", or "wake" to wake early
+            from . import session
+            try:
+                done = session.queue_sleep(str(body.get("player", "p1")), str(body.get("at", "")))
             except ValueError as error:
                 return self._json(400, {"ok": False, "error": str(error)})
             return self._json(200, {"ok": True, **done})

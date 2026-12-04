@@ -116,8 +116,10 @@ def mint(world, dst, amount: float, reason: str) -> float:
 def humans_with_coin(world, region_id: str, exclude: str | None = None) -> list:
     """People of the region with coin to spend, not counting `exclude` (the one being paid: no one pays themselves)."""
     from .rules import is_human
+    from .schedule import shielded
     return [p for p in world.people_in(region_id)
-            if is_human(world, p) and p.wealth > 0 and p.id != exclude]
+            if is_human(world, p) and p.wealth > 0 and p.id != exclude
+            and not shielded(p)]  # the player shield: a player's coin is not the town's custom, so CPU trade never spends it (14.2)
 
 
 def customers_coin(world, region_id: str, exclude: str | None = None) -> float:

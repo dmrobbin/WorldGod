@@ -46,14 +46,16 @@ def test_abandon_returns_the_person_to_the_cpu_from_the_next_beat(content):
     assert person.id in {d.npc_id for d in world.decisions}  # and decides for them from the next beat
 
 
-def test_a_character_logs_off_only_in_a_town_and_a_held_character_costs_nothing(content):
+def test_a_character_logs_off_only_at_an_inn_or_home_and_a_held_character_costs_nothing(content):
     world = build_world(content, "logoff")
     person = a_villager(world)
     playerchar.claim(world, content, "p1", person.id)
-    no_town = next(r for r in world.regions if not any(s.region == r for s in world.settlements.values()))
-    person.region = no_town
-    assert playerchar.log_off(world, "p1") == "a character can only log off in a town"
-    person.region = next(s.region for s in world.settlements.values())
+    from worldgod import locations
+    square = locations.first_place(world, world.sites[person.home], "square")
+    locations.put(world, person, person.home, square)
+    assert playerchar.log_off(world, "p1") == "a character can only log off at an inn or at home"  # not in the square, though there is a town
+    inn = locations.first_place(world, world.sites[person.home], "inn")
+    locations.put(world, person, person.home, inn)
     assert playerchar.log_off(world, "p1") is None
     assert person.held is True
     person.wealth = 500.0

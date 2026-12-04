@@ -8,7 +8,7 @@ from __future__ import annotations
 import threading
 import time
 
-from . import retention
+from . import playerview, retention
 from .cycle import run_cycle
 from .content import build_world, load_content
 from .gear import KINDS, count
@@ -17,7 +17,7 @@ from .scenarios import SCENARIOS
 
 _state: dict = {"world": None, "content": None, "scenario": None, "seed": None, "history": [],
                 "paused": False, "players": {}, "prompts": {}, "answers": [], "characters": {}, "queued": {},
-                "picks": {}, "enters": {}, "trimmed": False}
+                "picks": {}, "enters": {}, "moves": {}, "trimmed": False}
 # One cycle at a time. Progress is read without the lock, so the page can still poll while a cycle runs.
 _lock = threading.RLock()
 DEFAULT_PLAYER = "p1"  # the studio has one player for now; every choice is still keyed by player id
@@ -31,7 +31,7 @@ MAJOR_KINDS = frozenset({
 })
 MINOR_KINDS = frozenset({
     "action", "skill", "failed", "monster", "wild", "guild", "recruit", "deliver", "collect", "trap",
-    "treasure", "encounter", "camp",
+    "treasure", "encounter", "camp", "travel", "sleep",
 })
 
 
@@ -48,7 +48,7 @@ def start(content_dir, seed: str, scenario: str):
     content = load_content(content_dir)
     world = build_world(content, seed)
     _state.update(world=world, content=content, scenario=scenario, seed=seed, history=[],
-                  characters={}, queued={}, prompts={}, answers=[], picks={}, enters={}, trimmed=False)
+                  characters={}, queued={}, prompts={}, answers=[], picks={}, enters={}, moves={}, trimmed=False)
     return world
 
 
@@ -261,7 +261,12 @@ def _last_cycle_for(person_id: str) -> dict:
 
 
 def player_view(player_id: str) -> dict:
-    """What a player sees: the character, its menu, and the choice waiting for the next cycle."""
+    """What a player sees: the character, its menu, and the choice waiting for the next cycle.
+
+    Besides the keys below, "numbers" is the character's own numbers and "location" is where they are and what they can do from
+    there (None while the world has no places). Their shapes are written out in the docstring of worldgod.playerview, the one
+    place the page binds to: hp, mp, xp, level, rank, the six stats, attack, armour, ward, speed, resistances and coin; and the
+    time, region, zone, site, place, people here, exits, sleep and wait offers, trip and sleep state."""
     from .agents import player_menu
     world, content = current()
     if world is None:
@@ -277,6 +282,8 @@ def player_view(player_id: str) -> dict:
         "started": True, "fallen": False, "cycle": world.cycle, "time": _time_block(world),
         "character": {"id": person.id, "name": person.name, "cls": person.cls, "level": person.level,
                       "region": person.region, "power": round(person.power, 1), "wealth": round(person.wealth, 1)},
+        "numbers": playerview.numbers(world, content, person),
+        "location": playerview.location(world, content, person, world.cycle) if world.sites else None,
         "menu": player_menu(world, content, person),
         "queued": {"action": queued.action_id, "target": queued.target_id} if queued else None,
         "prompts": [p for p in pending_prompts() if p["player"] == player_id],
@@ -427,10 +434,18 @@ def dungeon_options(player_id: str) -> dict:
     from . import ranks
     own_rank = ranks.party_rank(content, [person])
     allowed = ranks.index(content, own_rank)
+    from .locations import scope_for
+
+    def why_not(d) -> str:
+        if ranks.index(content, d.rank) > allowed:
+            return f"rank {d.rank} is above your rank {own_rank}"
+        mouth = world.sites.get(f"dungeon:{d.id}")
+        if mouth is not None and scope_for(world, person, "venue") == "place" and person.site != mouth.id:
+            return "you must be at the mouth of the dungeon to go in"
+        return ""
+
     dungeons = [{"id": d.id, "theme": d.theme, "strength": round(d.strength, 2), "rank": d.rank,
-                 "can_enter": ranks.index(content, d.rank) <= allowed,
-                 "why_not": "" if ranks.index(content, d.rank) <= allowed
-                 else f"rank {d.rank} is above your rank {own_rank}"}
+                 "can_enter": not why_not(d), "why_not": why_not(d)}
                 for d in world.dungeons.values() if d.status == "open" and person.region in d.known]
     companions = [{"id": o.id, "name": o.name, "cls": o.cls} for o in sorted(world.npcs.values(), key=lambda p: p.id)
                   if o.region == person.region and o.id != person.id and not o.hidden
@@ -463,6 +478,58 @@ def queue_enter(player_id: str, dungeon_id: str, companion_ids: list, choices: d
         actor_id=person_id, kind="enter", timestamp=0.5, source="player", player_id=player_id,
         payload={"dungeon": dungeon_id, "companions": list(companion_ids), "choices": dict(choices or {})})
     return {"entering": dungeon_id, "companions": list(companion_ids), "choices": dict(choices or {})}
+
+
+def queue_move(player_id: str, to: dict) -> dict:
+    """Choose where the character goes: {"type": "place" | "home" | "site" | "zone" | "stop", "id": ...}. It is checked now against what
+    the character can do from where they stand, and again when the beat runs. The destination is what is logged: the route follows
+    from the world. A new move before the beat replaces this one."""
+    from .cycle import Intent
+    from . import travel
+    world, content = current()
+    person_id = _state["characters"].get(player_id)
+    if world is None or person_id not in world.npcs:
+        raise ValueError("this player has no character in play")
+    person = world.npcs[person_id]
+    if person.held or person.stand_in:
+        raise ValueError("a character who is logged off or standing in cannot move")
+    if person.asleep_until >= world.cycle:
+        raise ValueError("they are asleep")
+    if to.get("type") == "stop":
+        if person.trip is None:
+            raise ValueError("they are not on a trip")
+    else:
+        legs, why = travel.plan(world, content, person, to)
+        if legs is None:
+            raise ValueError(why)
+    _touch(player_id)
+    _state["moves"][player_id] = Intent(actor_id=person_id, kind="move", timestamp=0.5, source="player", player_id=player_id,
+                                        payload={"to": dict(to)})
+    return {"moving": dict(to), "beats": 0 if to.get("type") == "stop" else sum(leg[2] for leg in legs)}
+
+
+def queue_sleep(player_id: str, at: str) -> dict:
+    """Choose to go to bed, "inn" or "home", or {"at": "wake"} to wake early, for the next beat. A pending move is replaced: a person
+    does one of them. The fee is taken when the beat runs."""
+    from .cycle import Intent
+    from . import sleeping
+    world, content = current()
+    person_id = _state["characters"].get(player_id)
+    if world is None or person_id not in world.npcs:
+        raise ValueError("this player has no character in play")
+    person = world.npcs[person_id]
+    if at == "wake":
+        if not sleeping.is_asleep(person):
+            raise ValueError("they are not asleep")
+        kind = "wake"
+    else:
+        why = sleeping.can_sleep(world, content, person, at, world.cycle + 1)
+        if why:
+            raise ValueError(why)
+        kind = "sleep"
+    _touch(player_id)
+    _state["moves"][player_id] = Intent(actor_id=person_id, kind=kind, timestamp=0.5, source="player", player_id=player_id, payload={"at": at})
+    return {"sleeping" if kind == "sleep" else "waking": at}
 
 
 # A player who makes no choice for this many beats (20 minutes of real time) becomes a stand-in. One place to change.
@@ -533,6 +600,9 @@ def _check_stand_ins() -> None:
         last = _state.get("last_input", {}).get(player_id, world.cycle)
         person = character_of_player(world, player_id)
         if person is None or person.held or person.stand_in:
+            continue
+        if person.asleep_until >= 0:  # asleep is present: the night does not count against a player
+            _state.setdefault("last_input", {})[player_id] = world.cycle
             continue
         if world.cycle - last >= STAND_IN_AFTER_BEATS:
             playerchar.mark_stand_in(world, player_id)
@@ -667,9 +737,10 @@ def _run_one(world, content, scripted, step: int, cycles: int, record: bool = Tr
     if not record:  # fast-forward: no per-beat record, so the history stays small
         began = time.perf_counter()
         run_cycle(world, content, scripted.get(world.cycle + 1, []) + list(_state["queued"].values())
-                  + _pick_intents() + list(_state["enters"].values()), progress=report)
+                  + _pick_intents() + list(_state["enters"].values()) + list(_state["moves"].values()), progress=report)
         _state["picks"].clear()
         _state["enters"].clear()
+        _state["moves"].clear()
         retention.trim(world)  # a fast-forward keeps only windows of the logs; see retention.py
         _state["trimmed"] = True
         return {"cycle": world.cycle, "seconds": round(time.perf_counter() - began, 3), "changes": [],
@@ -678,9 +749,10 @@ def _run_one(world, content, scripted, step: int, cycles: int, record: bool = Tr
     before = snapshot(world)
     began = time.perf_counter()
     new_events = run_cycle(world, content, scripted.get(world.cycle + 1, []) + list(_state["queued"].values())
-                           + _pick_intents() + list(_state["enters"].values()), progress=report)
+                           + _pick_intents() + list(_state["enters"].values()) + list(_state["moves"].values()), progress=report)
     _state["picks"].clear()
     _state["enters"].clear()
+    _state["moves"].clear()
     seconds = time.perf_counter() - began
     _log(f"cycle {world.cycle} finished in {seconds:.2f} s")
     record = {

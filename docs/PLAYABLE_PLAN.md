@@ -214,3 +214,14 @@ The digest is printed, not asserted. A change that moves it is a change to look 
   `session.combat_act`. Without answers, the cycle blocks at the first turn, which was the cause of earlier timeouts.
 
 The 30-cycle digest above is unchanged. This digest covers the dungeon run only.
+
+## Digests re-recorded for the location model (2026-12-04)
+
+The scripted playtests moved on purpose when the location model's slice (G3) landed: a controlled character now
+travels to a dungeon's mouth before entering, and is placed in the arrival square on creation.
+
+- **30 cycles:** `ac580412e92ec9ce` (was `3ab1fc588e53b7aa`), the same on two PyPy runs.
+- **Dungeon run** (`demo`, 1500 beats): `406a5f27b60b5f88` (was `441fc203bbd732cd`), the same on two runs. The
+  character sets out at beat 720, enters at 756 and clears the dungeon.
+
+The 30-beat determinism digest (`tests/test_determinism_pypy.py`) did not move: NPC behaviour is unchanged.

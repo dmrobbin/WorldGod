@@ -26,8 +26,9 @@ class Due:
 
 
 def shielded(person) -> bool:
-    """The player shield (docs/TIMESCALE_PLAN.md): a player's own character is exempt from levies and from starvation,
-    until the game is more playable. This is the one rule to remove later. CPU people are not shielded."""
+    """The player shield (docs/TIMESCALE_PLAN.md): a player's own character is exempt from levies and from starvation, and is not
+    one of the customers whose coin CPU trade draws on (money.humans_with_coin), until the game is more playable. A player still
+    pays for what they choose to buy. This is the one rule to remove later. CPU people are not shielded."""
     return bool(getattr(person, "controlled_by", ""))
 
 

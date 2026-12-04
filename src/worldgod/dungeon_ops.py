@@ -89,6 +89,8 @@ def collapse(world, dungeon, reason: str) -> float:
     zone = world.zones.get(dungeon.zone)
     if zone is not None and zone.dungeon == dungeon.id:
         zone.dungeon = ""  # the ground is free for another dungeon
+    from .sitelife import close_dungeon_site
+    close_dungeon_site(world, dungeon)  # and nobody is left standing at its mouth
     return back
 
 

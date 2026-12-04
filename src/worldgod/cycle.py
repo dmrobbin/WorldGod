@@ -160,6 +160,7 @@ def run_cycle(world: World, content, player_intents=(), progress=None) -> list[E
             _collect(intent, world, n)
 
     world_intents = [i for i in player_intents if i.kind != "collect"] + npc_intents
+    world_intents = _drop_for_sleepers(world, world_intents, n)  # a sleeper takes no choice but to wake
     prog.stage("Applying actions")
     world_intents.sort(key=lambda i: (i.timestamp, i.actor_id))
     for intent in world_intents:
@@ -176,9 +177,17 @@ def run_cycle(world: World, content, player_intents=(), progress=None) -> list[E
             pass  # a pick answer: apply_picks has already applied it at the start of the cycle
         elif intent.kind == "enter":
             _enter(intent, world, content, n)
+        elif intent.kind == "move":
+            _move(intent, world, content, n)
+        elif intent.kind in ("sleep", "wake"):
+            _sleep(intent, world, content, n)
         else:
             raise ValueError(f"unknown intent kind {intent.kind!r}")
 
+    from .sleeping import wake_due
+    from .travel import advance_trips
+    wake_due(world, content, n)  # every beat: those whose night is over wake rested (docs/LOCATION_MODEL.md, 6.6)
+    advance_trips(world, content, n)  # every beat: the legs of a player's trip that fall due (docs/LOCATION_MODEL.md, 7.2)
     if due.action:  # a few actions send a person somewhere: the second pass of the tick
         settle(world, content, {i.actor_id: (i.action_id, i.target_id) for i in npc_intents if i.kind == "action"})
     prog.stage("Adventurers and wild creatures")
@@ -328,7 +337,7 @@ def _apply_action(intent: Intent, world: World, content, rng, n: int) -> None:
                actor=intent.actor_id, action=intent.action_id)
         return
     target = world.npcs.get(intent.target_id) if intent.target_id else None
-    if target is not None and getattr(target, "stand_in", False):  # a stand-in cannot be affected by other people's actions
+    if target is not None and (getattr(target, "stand_in", False) or getattr(target, "asleep_until", -1) >= 0):  # a stand-in or a sleeper cannot be affected by other people's actions
         _event(world, n, "failed", f"{intent.actor_id} could not act: {target.name} cannot be affected.",
                actor=intent.actor_id, action=intent.action_id)
         return
@@ -427,6 +436,43 @@ def _enter(intent: Intent, world: World, content, n: int) -> None:
     else:
         _event(world, n, "dungeon", f"{person.name} enters {record['dungeon']}: {record['outcome']}.",
                actor=person.id, action="enter")
+
+
+def _drop_for_sleepers(world: World, intents: list, n: int) -> list:
+    """A sleeping person's other choices are refused, with a word, so a player is not left wondering. Waking is always allowed."""
+    kept = []
+    for intent in intents:
+        person = world.npcs.get(intent.actor_id)
+        if intent.source == "player" and intent.kind != "wake" and person is not None and person.asleep_until >= 0:
+            _event(world, n, "failed", f"{person.name} could not {intent.kind}: they are asleep.", actor=person.id, action=intent.kind)
+            continue
+        kept.append(intent)
+    return kept
+
+
+def _sleep(intent: Intent, world: World, content, n: int) -> None:
+    """A controlled person goes to bed at an inn or at home, or wakes early."""
+    from .sleeping import go_to_bed, wake_early
+    person = world.npcs.get(intent.actor_id)
+    if person is None:
+        _event(world, n, "failed", f"{intent.actor_id} could not {intent.kind}: they have fallen.", actor=intent.actor_id, action=intent.kind)
+        return
+    reason = wake_early(world, content, person, n) if intent.kind == "wake" else go_to_bed(
+        world, content, person, (intent.payload or {}).get("at", ""), n)
+    if reason:
+        _event(world, n, "failed", f"{person.name} could not {intent.kind}: {reason}.", actor=person.id, action=intent.kind)
+
+
+def _move(intent: Intent, world: World, content, n: int) -> None:
+    """A controlled person sets off for a place, a home, a site or a zone, or stops (docs/LOCATION_MODEL.md, 7.3)."""
+    from .travel import start_move
+    person = world.npcs.get(intent.actor_id)
+    if person is None:
+        _event(world, n, "failed", f"{intent.actor_id} could not move: they have fallen.", actor=intent.actor_id, action="move")
+        return
+    reason = start_move(world, content, person, (intent.payload or {}).get("to") or {}, n)
+    if reason:
+        _event(world, n, "failed", f"{person.name} could not move: {reason}.", actor=person.id, action="move")
 
 
 def _fallen(intent: Intent, world: World, n: int) -> bool:

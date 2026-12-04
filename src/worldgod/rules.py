@@ -7,6 +7,7 @@ from __future__ import annotations
 from .gear import claimable, equip, forge, fully_equipped, on_ground, sell
 from .money import customers_coin
 from .model import NPC, World, clamp
+from .locations import here_ok, scope_for
 from .relations import get_relation
 from .progression import prerequisites_met, training_cost  # progression imports only model, so this cannot loop
 
@@ -63,6 +64,14 @@ def requirements_met(action: dict, actor, world: World, target_id: str | None = 
     req = action.get("requires", {})
     effects = action.get("effects", {})
 
+    venue = action.get("venue")
+    if venue and getattr(actor, "controlled_by", "") and scope_for(world, actor, "venue") == "place":  # a player does it where it is done
+        kinds = (getattr(world.content, "places", None) or {}).get("kinds", {})
+        if venue in kinds:
+            where = world.places.get(actor.place)
+            if where is None or where.kind != venue:
+                return f"you need to be at the {kinds[venue]['label'].lower()} for that"
+
     if coin_of(world, actor) < req.get("wealth_min", 0):
         return "not enough gold"
     pay = action.get("effects", {}).get("treasury_pay", 0)
@@ -97,7 +106,7 @@ def requirements_met(action: dict, actor, world: World, target_id: str | None = 
     if effects.get("enchant"):  # an enchantment needs gear the enchanter holds with no enchantment yet, brood essence, and the owner's coin
         from .gear import carried_essence, enchant_cost, enchant_options_for
         item = world.gear.get(target_id)
-        if item is None or item.custody != actor.id:
+        if item is None or item.custody != actor.id or item.ready:
             return "that gear is not in the enchanter's hands"
         if item.enchantment:
             return "it already carries an enchantment"
@@ -114,7 +123,7 @@ def requirements_met(action: dict, actor, world: World, target_id: str | None = 
     if effects.get("enhance"):  # an enhancement attempt needs gear the smith holds, room below the cap, and the owner's coin
         from .gear import enhance_cap, enhance_cost
         item = world.gear.get(target_id)
-        if item is None or item.custody != actor.id:
+        if item is None or item.custody != actor.id or item.ready:
             return "that gear is not in the smith's hands"
         if item.enhancement >= enhance_cap(world.content):
             return "it is already at its limit"
@@ -126,6 +135,8 @@ def requirements_met(action: dict, actor, world: World, target_id: str | None = 
         enchanter = world.npcs.get(target_id)
         if enchanter is None or not can_enchant(world.content, enchanter):
             return "not an enchanter"
+        if scope_for(world, actor, "enchanter_in_region") != "region" and not here_ok(world, actor, enchanter, "enchanter_in_region"):
+            return "they are not here"  # the person may have left the place since the choice was made
         item = commission_enchant_item(world, actor)
         if item is None:
             return "they have no gear to be enchanted"
@@ -139,6 +150,8 @@ def requirements_met(action: dict, actor, world: World, target_id: str | None = 
         smith = world.npcs.get(target_id)
         if smith is None or not can_enhance(world.content, smith):
             return "not a smith who can enhance"
+        if scope_for(world, actor, "smith_in_region") != "region" and not here_ok(world, actor, smith, "smith_in_region"):
+            return "they are not here"  # the person may have left the place since the choice was made
         item = commission_item(world, actor)
         if item is None:
             return "they have no gear to be enhanced"
@@ -259,28 +272,30 @@ def requirements_met(action: dict, actor, world: World, target_id: str | None = 
             return "her own shrine"
         if temple.region != actor.region and temple.region not in world.regions[actor.region].neighbors:
             return "too far away"
+        if scope_for(world, actor, kind) == "place" and (not temple.place or temple.place != actor.place):
+            return "you are not at that shrine"
     elif kind == "npc_in_region":
         target = world.npcs.get(target_id)
         if target is None:
             return "no such person"
-        if target.region != actor.region:
+        if not here_ok(world, actor, target, kind):
             return "they are not here"
         if target.wealth < req.get("target_wealth_min", 0):
             return "they have nothing worth taking"
     elif kind == "noble_in_region":
         from .progression import proclaimable
         target = world.npcs.get(target_id)
-        if target is None or target.region != actor.region or not proclaimable(world, target):
+        if target is None or not here_ok(world, actor, target, kind) or not proclaimable(world, target):
             return "not a noble of the realm who can be named heir"
     elif kind == "commoner_in_region":
         target = world.npcs.get(target_id)
-        if target is None or target.region != actor.region or target.faction is not None:
+        if target is None or not here_ok(world, actor, target, kind) or target.faction is not None:
             return "not one of the common people here"
         if world.regions[actor.region].owner != getattr(actor, "faction", None):
             return "this land is not yours to recruit from"
     elif kind in ("human_in_region", "hostile_in_region"):
         target = world.npcs.get(target_id)
-        if target is None or target.region != actor.region or target.id == actor.id:
+        if target is None or not here_ok(world, actor, target, kind) or target.id == actor.id:
             return "they are not here"
         if kind == "human_in_region" and not is_human(world, target):
             return "not one of the living"
@@ -288,7 +303,7 @@ def requirements_met(action: dict, actor, world: World, target_id: str | None = 
             return "not an enemy"
     elif kind == "trainer_in_region":
         trainer = world.npcs.get(target_id)
-        if trainer is None or trainer.region != actor.region or trainer.id == actor.id:
+        if trainer is None or not here_ok(world, actor, trainer, kind) or trainer.id == actor.id:
             return "no trainer is here"
         if actor.protected:
             return "the protected cannot change class"
@@ -299,6 +314,19 @@ def requirements_met(action: dict, actor, world: World, target_id: str | None = 
         reason = prerequisites_met(world, actor, trainer.cls)
         if reason is not None:
             return reason
+    elif kind == "ready_gear":
+        item = world.gear.get(target_id)
+        if item is None or item.owner != actor.id or not item.ready:
+            return "there is nothing of yours waiting to be collected"
+        holder = world.npcs.get(item.custody)
+        if holder is None:
+            return "the one who held it is gone"
+        if scope_for(world, actor, kind) == "place":
+            from .travel import is_open
+            if not holder.workplace or actor.place != holder.workplace:
+                return "it is kept at the crafter's workplace"
+            if not is_open(world, world.content, holder.workplace):
+                return "the place is shut"
     elif kind == "adjacent_enemy_region":
         if target_id not in world.regions[actor.region].neighbors:
             return "not next door"
@@ -427,11 +455,18 @@ def apply_effects(action: dict, actor, target_id: str | None, world: World, rng)
             if heir_cls is not None and target is not None:
                 change_class(world, world.content, target, heir_cls, world.cycle)
                 result["proclaimed"] = target.name
+        elif key == "collect_gear":  # a player takes back a piece the crafter has finished
+            from .gear import label
+            item = world.gear[target_id]
+            item.custody = None
+            item.ready = False
+            result["collected"] = label(item)
         elif key == "hand_over_gear":  # the client leaves their gear with the smith until the work is done
             from .gear import commission_enchant_item, commission_item, label
             picker = commission_enchant_item if value == "enchant" else commission_item
             item = picker(world, actor)
             item.custody = target.id
+            item.ready = False
             result["commissioned"] = label(item)
         elif key == "enchant":  # brood essence the owner carries imbues gear with a permanent buff; the owner pays
             from .gear import carried_essence, enchant_cost, enchant_options_for, enchant_success, label
@@ -454,7 +489,7 @@ def apply_effects(action: dict, actor, target_id: str | None, world: World, rng)
                 result["enchanted"] = label(item)
             else:
                 result["enchant_failed"] = label(item)
-            item.custody = None  # returned to its owner
+            _return_gear(world, item)  # back to its owner, or kept for them to collect
         elif key == "buy_essence":  # a market sells brood essence: the buyer pays the realm, and carries it away
             from .gear import essence_price, enchant_essence_region
             from .money import person_account, transfer, treasury_of, burn
@@ -481,7 +516,7 @@ def apply_effects(action: dict, actor, target_id: str | None, world: World, rng)
                 result["enhanced"] = label(item)
             else:
                 result["enhance_failed"] = label(item)
-            item.custody = None  # returned to its owner
+            _return_gear(world, item)  # back to its owner, or kept for them to collect
         elif key == "target_power":
             world.drained_this_cycle.add(target.id)
             before = target.power
@@ -525,12 +560,16 @@ def apply_effects(action: dict, actor, target_id: str | None, world: World, rng)
             gid = goddess_for_faction(world, actor.faction)
             tid = f"{gid}-{actor.region}"
             world.temples[tid] = Temple(id=tid, region=actor.region, goddess=gid)
+            from .sitelife import add_temple_place
+            add_temple_place(world, world.temples[tid])  # a temple place in the region's chief settlement, or a lone shrine
             result["built"] = tid
         elif key == "temple_damage":
             temple = world.temples.get(target_id)
             if temple is not None:
                 temple.condition -= world.settings["goddesses"]["temple_damage"]
                 if temple.condition <= 0:
+                    from .sitelife import remove_temple_place
+                    remove_temple_place(world, temple)
                     del world.temples[target_id]
                     result["destroyed"] = target_id
         elif key == "brew":  # a consumable made by the actor: it goes into their inventory
@@ -572,6 +611,16 @@ def apply_effects(action: dict, actor, target_id: str | None, world: World, rng)
         else:
             raise ValueError(f"unknown effect {key!r}")
     return result
+
+
+def _return_gear(world: World, item) -> None:
+    """A crafter has finished with a piece. It goes straight back to its owner, as it always did, unless the owner is a player:
+    then it is kept at the crafter, ready, until the player comes and collects it (docs/LOCATION_MODEL.md, T13)."""
+    owner = world.npcs.get(item.owner) if item.owner else None
+    if owner is not None and owner.controlled_by:
+        item.ready = True
+    else:
+        item.custody = None
 
 
 def _contest(world: World, actor, region_id: str, rng) -> str:

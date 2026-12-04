@@ -7,19 +7,30 @@ from __future__ import annotations
 
 from .gear import can_enchant, can_enhance
 from .goddess import blessing_goddess, champion_actions, champion_tags, favour_bonus
+from .locations import here_ok, in_scope, scope_for, where_to_find
 from .model import Candidate, World
 from .progression import proclaimable
 from .rules import coin_of, is_enemy, is_human, requirements_met
+
+
+PROVIDER_KINDS = ("smith_in_region", "enchanter_in_region", "trainer_in_region")  # kinds that name a provider of a service
 
 
 def _candidate_targets(action: dict, npc, world: World) -> list[str | None]:
     kind = action.get("target")
     if kind is None:
         return [None]
+    scope = scope_for(world, npc, kind)  # "region" unless the same-place rule is switched on for this kind and this kind of person
+
+    def people():
+        """Who is close enough to deal with: the region's people, as ever, or only those at the same zone, site or place."""
+        here = world.people_in(npc.region)
+        return here if scope == "region" else [o for o in here if in_scope(world, npc, o, scope)]
+
     if kind == "npc_in_region":
         # NPCs only steal from unprotected people; protected ones are safe from NPC crime.
         return [
-            other.id for other in world.people_in(npc.region)
+            other.id for other in people()
             if other.id != npc.id
             and not other.protected and other.wealth > 0
         ]
@@ -27,34 +38,39 @@ def _candidate_targets(action: dict, npc, world: World) -> list[str | None]:
         return sorted(world.regions[npc.region].neighbors)
     if kind == "trainer_in_region":  # anyone else here may teach; the rules decide who can afford and qualify
         # the list for everyone of this class in this region is shared during a decision phase; only the asker is removed
+        if scope != "region":
+            return [o.id for o in people() if o.cls != npc.cls and o.id != npc.id]
         others = world.memo(("trainers", npc.region, npc.cls),
                             lambda: [o.id for o in world.people_in(npc.region) if o.cls != npc.cls])
         return [i for i in others if i != npc.id]
     if kind == "smith_in_region":  # a person here who can enhance gear, other than the person asking
-        return [o.id for o in world.people_in(npc.region)
+        return [o.id for o in people()
                 if o.id != npc.id and can_enhance(world.content, o)]
     if kind == "enchanter_in_region":  # a person here who can imbue brood enchantments, other than the person asking
-        return [o.id for o in world.people_in(npc.region)
+        return [o.id for o in people()
                 if o.id != npc.id and can_enchant(world.content, o)]
     if kind == "gear_in_custody":  # gear this smith is holding for enhancement
-        return sorted(g.id for g in world.gear.values() if g.custody == npc.id)
+        return sorted(g.id for g in world.gear.values() if g.custody == npc.id and not g.ready)  # finished work waits for its owner
+    if kind == "ready_gear":  # a piece of mine the crafter has finished and is keeping for me
+        return sorted(g.id for g in world.gear.values() if g.owner == npc.id and g.ready)
     if kind == "noble_in_region":  # a noble of the realm who can be proclaimed heir
-        return [o.id for o in world.people_in(npc.region)
+        return [o.id for o in people()
                 if o.faction == npc.faction and o.id != npc.id and proclaimable(world, o)]
     if kind == "commoner_in_region":
         if world.regions[npc.region].owner != npc.faction:
             return []
-        return [o.id for o in world.people_in(npc.region)
+        return [o.id for o in people()
                 if o.faction is None and o.cls == "villager" and o.id != npc.id]
     if kind == "rival_temple":
         gid = blessing_goddess(world, npc)
         here = world.regions[npc.region].neighbors + [npc.region]
         return sorted(t.id for t in world.temples.values()
-                      if t.goddess != gid and t.region in here)
+                      if t.goddess != gid and t.region in here
+                      and (scope != "place" or (bool(t.place) and t.place == npc.place)))
     if kind in ("human_in_region", "hostile_in_region"):
         found = []
         for other in sorted(world.npcs.values(), key=lambda n: n.id):
-            if other.region != npc.region or other.id == npc.id:
+            if other.id == npc.id or not here_ok(world, npc, other, kind):
                 continue
             if kind == "human_in_region" and is_human(world, other):
                 found.append(other.id)
@@ -87,6 +103,10 @@ def available_actions(npc, world: World, content) -> list[str]:
     if faction and world.cycle < faction.dormant_cycles:  # a dormant faction holds its own actions back for now
         available = [a for a in available if a not in faction.actions]
     available += [a for a in champion_actions(world, npc) if a not in available]
+    if getattr(npc, "controlled_by", ""):  # a player can use every service a place offers, whatever their class (docs/LOCATION_MODEL.md, 5)
+        services = (getattr(content, "places", None) or {}).get("services", {})
+        available += [a for a in [*(s["action"] for s in services.values() if s.get("action")), "collect_gear"]
+                      if a in content.actions and a not in available]
     from .skills import skill_actions
     available += [a for a in skill_actions(npc, content, world) if a not in available]
     return available
@@ -98,7 +118,13 @@ def player_menu(world: World, content, person) -> list[dict]:
     entries = []
     for action_id in available_actions(person, world, content):
         action = content.actions[action_id]
-        for target_id in _candidate_targets(action, person, world):
+        targets = _candidate_targets(action, person, world)
+        kind = action.get("target")
+        if not targets and kind in PROVIDER_KINDS and scope_for(world, person, kind) != "region":
+            # no one to deal with here: say where one is to be found, so the menu is never just silent
+            entries.append({"action": action_id, "label": action.get("label", action_id), "target": None, "eligible": False,
+                            "reason": where_to_find(world, content, kind)})
+        for target_id in targets:
             reason = requirements_met(action, person, world, target_id)
             entries.append({"action": action_id, "label": action.get("label", action_id), "target": target_id,
                             "eligible": reason is None, "reason": reason or ""})

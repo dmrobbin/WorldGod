@@ -38,7 +38,18 @@ location:               # the location model: where people are, and how far apar
     chance: {near: 0.05, mid: 0.12, far: 0.25}   # per step into a zone with no settlement, by distance from one (a first guess)
     road_death: false   # nobody dies on the road for now (Daryl): a beaten player wakes at the nearest gate
   rules:                # where "in the region" becomes "at the same place": a target kind (or venue) mapped to region, zone, site or place
-    player: {}          # filled when the player side goes live (G3)
+    player:             # the player side is live (G3): a player deals with a person only at the same place
+      smith_in_region: place
+      enchanter_in_region: place
+      trainer_in_region: place
+      commoner_in_region: place
+      noble_in_region: place
+      npc_in_region: place
+      human_in_region: place
+      hostile_in_region: place
+      rival_temple: place      # be at that shrine
+      ready_gear: place        # collect from the smithy that holds it
+      venue: place             # a player does an action at the kind of place it is done at (an action's `venue:`)
     cpu: {}             # filled one kind at a time at G10
 
 balance:
