@@ -6,6 +6,7 @@ import pytest
 from worldgod import power
 from worldgod.content import build_world, load_content
 from worldgod.cycle import run_cycle
+from beats import one_stage_per_beat
 from worldgod.invariants import check_invariants
 from worldgod.power import total_power
 
@@ -30,6 +31,7 @@ def test_the_dungeon_god_starts_with_power_and_its_power_is_minted(content):
 
 
 def test_a_god_gains_income_each_cycle_and_power_stays_conserved(content):
+    one_stage_per_beat(content)  # gods gain income on the strategic tick; this test counts five cycles of income, as before
     world = fresh(content)
     god = world.gods["dungeon_god"]
     start = god.power

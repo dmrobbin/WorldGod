@@ -4,6 +4,7 @@ import pytest
 
 from worldgod.content import build_world, load_content
 from worldgod.cycle import Intent, run_cycle
+from beats import one_stage_per_beat
 from worldgod.report import render_report
 from worldgod.succession import resolve_deaths
 
@@ -106,6 +107,7 @@ def test_a_full_age_with_deaths_keeps_the_world_consistent(content):
 
 
 def test_report_shows_the_fallen(content):
+    one_stage_per_beat(content)  # deaths are on the action tick; this test expects the fall on the next cycle, as before
     world = fresh(content)
     kill(world, "aldren")
     run_cycle(world, content, [])

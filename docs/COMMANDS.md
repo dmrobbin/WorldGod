@@ -125,3 +125,14 @@ if the venv's Python is the one on PATH; use the full path above if in doubt.
 - **Port 8765 is in use**: another studio or combat tester is still running. Stop it first.
 - **A test fails with `KeyError` for a config key**: the config changed while a run was going. Run the test again on its
   own.
+
+## Studio controls: beats, the clock, and fast-forward
+
+- **Beats.** The world ticks in beats of 5 seconds. A minute is 12 beats, a day is 240 beats (about 20 minutes of
+  real time), a strategic hour is 720 beats. The studio and the player page show time in these units.
+- **The clock label.** The studio's clock shows the day and the beat within it, for example `day 3, beat 118`.
+- **Fast-forward.** Runs a span of time without keeping each beat's record, so the page gets the final state. It takes
+  an amount and a unit: `beat`, `minute`, `day`, `hour` or `year`. A year is 365 days. Each unit is read from the
+  config (`time.clocks`), so changing the clocks changes the units too.
+- The scripted playtest (`tests/playtest/scripted_playtest.py`) runs a fixed script for a fixed number of cycles and
+  prints a digest. See `docs/PLAYABLE_PLAN.md` for the recorded digest.

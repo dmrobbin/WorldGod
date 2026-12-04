@@ -8,6 +8,7 @@ from worldgod import adventuring, dungeon_ops, expedition, ranks
 from worldgod.character import initialise
 from worldgod.content import build_world, load_content
 from worldgod.cycle import run_cycle
+from beats import one_stage_per_beat
 from worldgod.dungeon import generate
 from worldgod.money import _balance, total_coin
 from worldgod.power import total_power
@@ -154,6 +155,7 @@ def test_a_dungeon_monster_gives_experience_scaled_by_strength(content):
 # --- the brood lair -----------------------------------------------------------------
 
 def test_the_brood_lair_is_part_of_every_world_and_never_expires(content):
+    content.config["dungeons"]["expires_after"] = 10  # the rule, not the configured length (2400 beats would take an age)
     world = fresh(content)
     lair = world.dungeons["lair-brood"]
     assert lair.permanent and lair.status == "open" and lair.rank == "A"
@@ -179,6 +181,7 @@ def test_a_rookie_party_is_refused_the_brood_lair(content):
 
 
 def test_the_god_never_makes_the_lair_theme(content):
+    one_stage_per_beat(content)  # the dungeon god acts on the strategic tick; this test runs forty cycles, as before
     world = fresh(content)
     for _ in range(40):
         run_cycle(world, content, [])

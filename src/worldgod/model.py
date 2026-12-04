@@ -114,6 +114,9 @@ class NPC:
     knowledge: float = 0.0
     tags: list[str] = field(default_factory=list)
     controlled_by: str = ""  # the player id who controls this person; empty means the CPU decides for them
+    pending_picks: list = field(default_factory=list)  # picks a level-up offered a controlled person, awaiting an answer
+    held: bool = False      # a controlled person who logged off in a town: costs nothing while held (see playerchar.py)
+    stand_in: bool = False  # a controlled person absent too long: upkeep still applies, but nothing can affect them
     inventory: dict[str, float] = field(default_factory=dict)
     mp: float = 0.0                                          # current mana
     skills: list[str] = field(default_factory=list)          # skills learned
@@ -461,6 +464,10 @@ class World:
     events: list[Event] = field(default_factory=list)
     decisions: list[Decision] = field(default_factory=list)
     input_log: dict = field(default_factory=dict)  # cycle -> player id -> the player intents that went into that cycle
+    choices: dict = field(default_factory=dict)  # the choices the intent being applied carries (T10); empty otherwise
+    levies_due: list = field(default_factory=list)  # levies set up by actions, collected on the slow tick (see money.collect_levies)
+    released_players: list = field(default_factory=list)  # player ids whose character died: each returns to creation (playerchar.py)
+    released_players: list = field(default_factory=list)  # player ids whose character died: each returns to creation
     snapshots: list[Snapshot] = field(default_factory=list)
     balance_log: list[BalanceRecord] = field(default_factory=list)
     relations: dict[str, float] = field(default_factory=dict)  # keyed "a|b", -100..100
@@ -524,10 +531,21 @@ class World:
             return None
         return self.npcs.get(npc_id) or self.dead.get(npc_id) or self.scattered.get(npc_id)
     fixed_relations: set[str] = field(default_factory=set)  # feuds that do not fade with time
+    ledger_index: dict = field(default_factory=dict)  # (beat, metric, subject, source) -> its entry, for summing
 
     def record(self, metric: str, subject: str, source: str, delta: float) -> None:
-        if abs(delta) > 1e-9:
-            self.ledger.append(LedgerEntry(self.cycle, metric, subject, source, delta))
+        """Log a change. Changes with the same metric, subject and source in one beat are summed into one entry, so a
+        beat with thousands of small transfers keeps a handful of entries."""
+        if abs(delta) <= 1e-9:
+            return
+        key = (self.cycle, metric, subject, source)
+        entry = self.ledger_index.get(key)
+        if entry is not None:
+            entry.delta += delta
+            return
+        entry = LedgerEntry(self.cycle, metric, subject, source, delta)
+        self.ledger.append(entry)
+        self.ledger_index[key] = entry
 
     def members(self, faction_id: str) -> list[NPC]:
         return [n for n in sorted(self.npcs.values(), key=lambda n: n.id) if n.faction == faction_id]

@@ -325,6 +325,17 @@ def fire_mutation_triggers(attacker: Combatant, target: Combatant, landed: float
                 _apply_status(target, spec["status"], int(spec.get("turns", 3)), float(spec.get("amount", 1.0)))
 
 
+def _publish_order(live: dict, fighters: list[Combatant], cfg: dict, acting_key: str) -> None:
+    """The whole fight's turn order for the page's timeline: who is acting, who acts after them this round, and the order
+    the next round will run in (speed decides it, so the same ranking holds until someone falls or is hasted or slowed)."""
+    ranked = sorted((f for f in fighters if f.hp > 0), key=lambda f: (-_speed(f, cfg), f.key))
+    keys = [f.key for f in ranked]
+    live["acting"] = acting_key
+    live["order"] = [{"key": f.key, "name": f.name, "side": f.side} for f in ranked]
+    live["after_acting"] = keys[keys.index(acting_key) + 1:] if acting_key in keys else []
+    live["next_round"] = keys
+
+
 def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee: bool = True,
           controllers: dict | None = None, live: dict | None = None) -> Result:
     """Run a fight to the end. Returns what happened; changes nothing in the world.
@@ -548,6 +559,8 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
         for actor in sorted(_alive(fighters), key=lambda f: (-_speed(f, cfg), f.key)):
             if actor.hp <= 0 or not _alive(party) or not _alive(foes):
                 continue
+            if live is not None:
+                _publish_order(live, fighters, cfg, actor.key)  # the whole fight's order, for the page's timeline
             tick(actor)
             if actor.hp <= 0:
                 continue
@@ -562,7 +575,7 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
                 log.append(f"{actor.name} is afraid and braces.")
                 end_turn(actor)
                 continue
-            if actor.side == "party":
+            if actor.side == "party" and actor.key not in controllers:  # a controlled fighter chooses their own potion and retreat
                 hurt = [a for a in _alive(allies) if a.hp < cfg["potion_below"] * a.max_hp]
                 if actor.potions > 0 and hurt:
                     patient = min(hurt, key=lambda a: (a.hp / a.max_hp, a.key))
@@ -587,6 +600,12 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
                 elif action[0] == "brace":
                     actor.defending = True
                     log.append(f"{actor.name} braces behind their guard.")
+                elif action[0] == "potion" and actor.potions > 0 and action[1].hp > 0:
+                    patient = action[1]
+                    patient.hp = min(patient.max_hp, patient.hp + cfg["potion_heal"])
+                    actor.potions -= 1
+                    potions_used[actor.key] = potions_used.get(actor.key, 0) + 1
+                    log.append(f"{actor.name} gives {patient.name} a healing potion.")
                 elif action[0] == "retreat" and _has(actor, "root"):
                     log.append(f"{actor.name} is rooted and cannot retreat.")
                 elif action[0] == "retreat" and can_flee:
@@ -634,6 +653,73 @@ def camp_gain(cfg: dict, fighter: Combatant, has_kit: bool) -> float:
     if not has_kit:
         return 0.0
     return max(0.0, min(fighter.max_hp - fighter.hp, cfg["camp_rest"] * fighter.max_hp))
+
+
+def seated_controllers(world, party: list[Combatant], foes: list[Combatant], can_flee: bool = True,
+                       live: dict | None = None) -> dict:
+    """A controller for each controlled person in the party whose player has a seat (world.settings["seats"], player id to
+    Seat). Their turn waits on the seat, which pauses the cycle until the player's choice comes in (docs/PLAYABLE_PLAN.md,
+    T13). A CPU fighter, or a player with no seat, gets no controller, so the CPU plays them as before. live is the dict
+    the fight is run with, so the seat can show the round it is in."""
+    seats = world.settings.get("seats") or {}
+    everyone = party + foes
+    controllers = {}
+    for fighter in party:
+        person = world.npcs.get(fighter.key)
+        seat = seats.get(getattr(person, "controlled_by", "")) if person is not None else None
+        if seat is not None:
+            controllers[fighter.key] = _seat_turn(seat, everyone, _cfg(world.content), can_flee, live,
+                                                  abilities=world.content.abilities)
+    return controllers
+
+
+def party_seat(world, people) -> object | None:
+    """The first seat of a controlled person in this party, or None if no member is seated (a CPU party)."""
+    seats = world.settings.get("seats") or {}
+    for person in people:
+        seat = seats.get(getattr(person, "controlled_by", ""))
+        if seat is not None:
+            return seat
+    return None
+
+
+def ability_views(abilities: dict, actor, allies, enemies) -> list[dict]:
+    """The actor's own abilities, in the order their skills list them, for the seat: each with its label, its mp cost,
+    whether the actor can use it now (silence and mana both count), and the keys it may take this turn. A harmful
+    ability reaches the standing foes, a healing or buffing one the standing allies, a self-only one only the actor."""
+    views = []
+    for ability_id in actor.abilities:
+        spec = abilities[ability_id]
+        if spec["target"] in ("one_enemy", "all_enemies"):
+            targets = [f.key for f in _alive(enemies)]
+        elif spec["target"] in ("one_ally", "all_allies"):
+            targets = [f.key for f in _alive(allies)]
+        else:  # self-only
+            targets = [actor.key]
+        view = {"id": ability_id, "label": spec.get("label", ability_id), "mp": spec["mp"],
+                "usable": actor.mp >= spec["mp"] and not _has(actor, "silence"), "targets": targets}
+        if spec["target"] in ("all_enemies", "all_allies"):  # hits every standing foe or ally: no target to pick
+            view["area"] = True
+        views.append(view)
+    return views
+
+
+def _seat_turn(seat, everyone: list[Combatant], cfg: dict, can_flee: bool = True, live: dict | None = None,
+               abilities: dict | None = None):
+    def controller(actor, allies, enemies):
+        # the turn order for the page's timeline: everyone still standing, by speed, as the fight will run them
+        alive = sorted((f for f in everyone if f.hp > 0), key=lambda f: (-_speed(f, cfg), f.key))
+        seat.order = [{"key": f.key, "name": f.name, "side": f.side} for f in alive]
+        seat.round = int(live.get("round", 0)) if live is not None else 0  # the round the fight is in
+        # which choices are allowed on this turn, so the page can disable the rest
+        seat.options = {
+            "retreat": bool(can_flee and not _has(actor, "root")),
+            "potion": actor.potions > 0,
+            "potion_targets": sorted(a.key for a in allies if a.hp > 0),
+        }
+        seat.abilities = ability_views(abilities, actor, allies, enemies) if abilities is not None else []
+        return seat.choose(actor, {c.key: c for c in everyone}, enemies)
+    return controller
 
 
 def full_rest(world, person) -> None:

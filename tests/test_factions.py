@@ -4,6 +4,7 @@ import pytest
 
 from worldgod.content import build_world, load_content
 from worldgod.cycle import run_cycle
+from beats import one_stage_per_beat
 from worldgod.factions import choose_order, wants_allies
 from worldgod.relations import allied, get_relation, shift_relation
 
@@ -59,6 +60,7 @@ def test_kingdom_unites_in_turmoil(content):
 
 
 def test_every_faction_issues_an_order_every_cycle(content):
+    one_stage_per_beat(content)  # orders are on the strategic tick; this test checks one order per cycle, as before
     world = fresh(content)
     for _ in range(5):
         run_cycle(world, content, [])
@@ -68,6 +70,7 @@ def test_every_faction_issues_an_order_every_cycle(content):
 
 
 def test_weak_factions_actually_propose_alliances_over_time(content):
+    one_stage_per_beat(content)  # diplomacy is on the strategic tick; this test runs ten cycles, as before
     world = fresh(content)
     for _ in range(10):
         run_cycle(world, content, [])

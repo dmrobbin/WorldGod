@@ -107,3 +107,13 @@ def test_an_answer_must_be_one_of_the_options():
     with pytest.raises(ValueError):
         session.answer("p1", "pick", "c")
     session.answer("p1", "pick", "a")
+
+
+def test_fast_forward_moves_by_the_time_scale_and_keeps_no_beat_history():
+    session.start(CONTENT_DIR, "fast-forward", "none")
+    units = session.time_units()
+    assert units["minute"]["beats"] == 12 and units["day"]["beats"] == 240
+    before = len(session.state()["history"])
+    result = session.fast_forward(1, "minute")
+    assert result["to_cycle"] == 12
+    assert len(session.state()["history"]) == before  # no per-beat history for a fast-forward

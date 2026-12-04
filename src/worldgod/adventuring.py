@@ -58,7 +58,7 @@ def enlist(world, content, guild, n: int) -> list:
     joined = []
     candidates = sorted((p for p in world.npcs.values()
                          if p.region == guild.region and p.cls == "villager" and p.faction is None
-                         and p.level >= cfg["enlist_min_level"]),
+                         and p.level >= cfg["enlist_min_level"] and not p.controlled_by),  # a player decides their own character
                         key=lambda p: (-p.level, p.id))
     for person in candidates:
         if len(joined) >= cfg["enlist_per_cycle"]:

@@ -8,6 +8,7 @@ from __future__ import annotations
 import threading
 import time
 
+from . import retention
 from .cycle import run_cycle
 from .content import build_world, load_content
 from .gear import KINDS, count
@@ -15,7 +16,8 @@ from .model import Event
 from .scenarios import SCENARIOS
 
 _state: dict = {"world": None, "content": None, "scenario": None, "seed": None, "history": [],
-                "paused": False, "players": {}, "prompts": {}, "answers": [], "characters": {}, "queued": {}}
+                "paused": False, "players": {}, "prompts": {}, "answers": [], "characters": {}, "queued": {},
+                "picks": {}, "enters": {}, "trimmed": False}
 # One cycle at a time. Progress is read without the lock, so the page can still poll while a cycle runs.
 _lock = threading.RLock()
 DEFAULT_PLAYER = "p1"  # the studio has one player for now; every choice is still keyed by player id
@@ -46,7 +48,7 @@ def start(content_dir, seed: str, scenario: str):
     content = load_content(content_dir)
     world = build_world(content, seed)
     _state.update(world=world, content=content, scenario=scenario, seed=seed, history=[],
-                  characters={}, queued={})
+                  characters={}, queued={}, prompts={}, answers=[], picks={}, enters={}, trimmed=False)
     return world
 
 
@@ -114,7 +116,7 @@ def changes(world, before: dict) -> list[str]:
 
 def _event_rows(world, events: list[Event]) -> list[dict]:
     return [
-        {"cycle": e.cycle, "kind": e.kind, "category": category(e.kind),
+        {"cycle": e.cycle, "kind": e.kind, "category": category(e.kind), "actor": e.actor or "",
          "text": e.text, "who": _label(world, e.actor) if e.actor else ""}
         for e in events if e.kind != "invariant"
     ]
@@ -165,6 +167,25 @@ def ask(player_id: str, prompt_id: str, label: str, options: list[str]) -> None:
     _state["prompts"][player_id].append({"id": prompt_id, "label": label, "options": list(options)})
 
 
+def _sync_pick_prompts() -> None:
+    """Every pending pick a controlled character is offered becomes a prompt, once, before the cycle runs."""
+    world = _state["world"]
+    if world is None:
+        return
+    for player_id, person_id in _state["characters"].items():
+        person = world.npcs.get(person_id)
+        if person is None:
+            continue
+        open_ids = {p["id"] for p in _state["prompts"].get(player_id, [])}
+        answered = {a["id"] for a in _state["picks"].get(player_id, [])}  # answered, applied by the next cycle
+        for pick in person.pending_picks:
+            if pick["id"] in open_ids or pick["id"] in answered:
+                continue
+            options = [o["id"] if isinstance(o, dict) else str(o) for o in pick["options"]]
+            ask(player_id, pick["id"], pick["label"], options)
+            _state["prompts"][player_id][-1]["kind"] = "pick"
+
+
 def pending_prompts() -> list[dict]:
     return [{"player": pid, **p} for pid, items in _state["prompts"].items() for p in items]
 
@@ -178,6 +199,8 @@ def answer(player_id: str, prompt_id: str, option: str) -> dict:
     if option not in prompt["options"]:
         raise ValueError(f"{option!r} is not one of the options")
     items.remove(prompt)
+    if prompt.get("kind") == "pick":  # the answer goes to the cycle as a pick intent
+        _state["picks"].setdefault(player_id, []).append({"id": prompt_id, "choice": option})
     world = _state["world"]
     record = {"cycle": (world.cycle + 1) if world else 0, "player": player_id, "prompt": prompt_id, "option": option}
     _state["answers"].append(record)
@@ -197,6 +220,12 @@ def create_character(player_id: str, spec: dict) -> dict:
     person_id = f"{player_id}-character-{len(world.dead) + len(world.npcs)}"
     person, report = creation.make_into(world, content, spec, person_id=person_id, region=region, player_id=player_id)
     _state["characters"][player_id] = person.id
+    purse = content.config["economy"]["starting_coin"]  # the same start every CPU human gets, recorded in the ledger
+    if person.wealth < purse:
+        world.coin_minted += purse - person.wealth
+        person.wealth = purse
+    from .seat import Seat
+    world.settings.setdefault("seats", {}).setdefault(player_id, Seat())  # where this player's combat turns wait
     return {"id": person.id, "name": person.name, "cls": person.cls, "region": person.region, "report": report}
 
 
@@ -216,9 +245,19 @@ def queue_action(player_id: str, action_id: str, target_id) -> dict:
         raise ValueError("that is not on the menu")
     if not entry["eligible"]:
         raise ValueError(entry["reason"] or "that cannot be done now")
+    _touch(player_id)
     _state["queued"][player_id] = Intent(actor_id=person_id, kind="action", action_id=action_id,
                                          target_id=target_id, timestamp=0.5, source="player", player_id=player_id)
     return {"queued": action_id, "target": target_id}
+
+
+def _last_cycle_for(person_id: str) -> dict:
+    """What happened to this character in the last cycle played: their own events, in order."""
+    if not _state["history"]:
+        return {"cycle": None, "events": []}
+    last = _state["history"][-1]
+    return {"cycle": last["cycle"],
+            "events": [e for e in last["events"] if e.get("actor") == person_id]}
 
 
 def player_view(player_id: str) -> dict:
@@ -240,7 +279,284 @@ def player_view(player_id: str) -> dict:
                       "region": person.region, "power": round(person.power, 1), "wealth": round(person.wealth, 1)},
         "menu": player_menu(world, content, person),
         "queued": {"action": queued.action_id, "target": queued.target_id} if queued else None,
+        "prompts": [p for p in pending_prompts() if p["player"] == player_id],
+        "last_cycle": _last_cycle_for(person.id),
+        "entering": (_state["enters"].get(player_id).payload if _state["enters"].get(player_id) else None),
     }
+
+
+def _seat_of(player_id: str):
+    world = _state["world"]
+    if world is None:
+        return None
+    return world.settings.get("seats", {}).get(player_id)
+
+
+def combat_view(player_id: str) -> dict:
+    """Whether a fight is waiting on this player's turn, and what they can choose."""
+    seat = _seat_of(player_id)
+    if seat is None or seat.waiting_for is None or seat.view is None:
+        return {"waiting": False}
+    return {"waiting": True, **seat.view}
+
+
+def combat_act(player_id: str, action: dict) -> dict:
+    """Send the player's answer to whatever is waiting on them: a turn in a fight (a blow on a target in reach, a potion
+    for someone in reach, brace, or retreat where the fight allows it), or a dungeon room's question (fight or retreat,
+    the camp kit, the chests). Each answer is checked against what the page was offered. An ability is taken only when the
+    turn lists it as usable and the target is in its reach: the fight looks an ability up by the id it is given, so an id
+    the turn did not offer would fail inside the beat."""
+    seat = _seat_of(player_id)
+    if seat is None or seat.waiting_for is None or seat.view is None:
+        raise ValueError("it is not your turn")
+    view = seat.view
+    kind = action.get("kind")
+    if view.get("kind") == "room":
+        if kind != "room":
+            raise ValueError("a dungeon room is asking a question, not a combat turn")
+        if action.get("choice") not in view["prompt"].get("options", []):
+            raise ValueError(f"{action.get('choice')!r} is not an answer to this room's question")
+    else:
+        if kind not in ("blow", "ability", "brace", "retreat", "potion"):
+            raise ValueError(f"{kind!r} is not a choice in combat")
+        options = view.get("options", {})
+        if kind == "blow" and action.get("target") not in {t["key"] for t in view["targets"]}:
+            raise ValueError("that target is not in reach")
+        if kind == "retreat" and not options.get("retreat"):
+            raise ValueError("there is no way out of this fight for this character")
+        if kind == "potion":
+            if not options.get("potion"):
+                raise ValueError("this character has no potion to drink")
+            if action.get("target") not in options.get("potion_targets", []):
+                raise ValueError("that person is not in reach of a potion")
+        if kind == "ability":
+            ability = next((a for a in view.get("abilities", []) if a.get("id") == action.get("ability")), None)
+            if ability is None:
+                raise ValueError("that ability is not one this character has in this fight")
+            if not ability.get("usable"):
+                raise ValueError(f"this character cannot use {ability.get('label', 'that ability')} right now")
+            if action.get("target") not in ability.get("targets", []):
+                raise ValueError("that target is not in reach of the ability")
+    # The answer is in. The page stops offering it now, so a second click is refused rather than answering the next turn.
+    seat.view = None
+    seat.act(dict(action))
+    return {"sent": kind}
+
+
+CASTE_LABELS = {"noble": "Noble", "laborer": "Labor", "combat": "Combat"}
+
+
+def skill_browse(caste: str | None = None, tier: str | None = None, cls: str | None = None,
+                 skill: str | None = None) -> dict:
+    """The skill book, one step at a time: the castes; then a caste's tiers; then a tier's classes; then a class's
+    skills (its family's shared spine and its own branch); then one skill's details."""
+    from . import skilltree
+    from .content import load_content
+    from pathlib import Path
+    world, content = current()
+    if content is None:
+        content = load_content(Path(__file__).resolve().parents[2] / 'content')
+    if skill is not None:
+        spec = content.skills.get(skill)
+        if spec is None:
+            raise ValueError(f"there is no skill called {skill}")
+        return {"skill": skilltree._node(content, skill, spec)}
+    if cls is not None:
+        if cls not in content.classes:
+            raise ValueError(f"there is no class called {cls}")
+        family = content.classes[cls].get("family", "")
+        branch = skilltree.class_branch(content, cls)
+        return {"class": {"id": cls, "label": branch["label"], "tier": branch["tier"], "family": family,
+                          "spine": skilltree.spine(content, family), "branch": branch}}
+    if caste is not None and tier is not None:
+        classes = [{"id": cid, "label": cid.replace("_", " ").title(), "family": c.get("family", "")}
+                   for cid, c in sorted(content.classes.items())
+                   if c.get("caste") == caste and c.get("tier", "basic") == tier]
+        return {"classes": classes}
+    if caste is not None:
+        tiers = sorted({c.get("tier", "basic") for c in content.classes.values() if c.get("caste") == caste})
+        return {"tiers": tiers}
+    castes = sorted({c.get("caste", "") for c in content.classes.values() if c.get("caste")})
+    return {"castes": [{"id": c, "label": CASTE_LABELS.get(c, c.title())} for c in castes]}
+
+
+def run_view(player_id: str) -> dict:
+    """The character's last dungeon run, room by room. A run the player entered has the character's id at the start
+    of its party id (see dungeon_choices); None if the character has not been into a dungeon."""
+    world, _ = current()
+    person_id = _state["characters"].get(player_id)
+    if world is None or person_id is None:
+        return {"run": None}
+    runs = [r for r in world.expeditions if str(r.get("party", "")).startswith(person_id + "-party-")]
+    if not runs:
+        return {"run": None}
+    run = runs[-1]
+    return {"run": {"dungeon": run.get("dungeon"), "theme": run.get("theme"), "cycle": run.get("cycle"),
+                    "outcome": run.get("outcome"), "members": run.get("members", []),
+                    "rooms": run.get("rooms", [])}}
+
+
+def tree_view(player_id: str) -> dict:
+    """The skill screen's data for a player's character: the family's spine, the character's class branch, and what
+    the character has learned. Empty if the player has no character in play."""
+    from . import skilltree
+    world, content = current()
+    person_id = _state["characters"].get(player_id)
+    if world is None or person_id not in world.npcs:
+        return {"tree": None}
+    person = world.npcs[person_id]
+    family = content.classes[person.cls].get("family", "")
+    spine = [{**n, **skilltree._state_of(world, content, person, n, set(person.skills), {})}
+             for n in skilltree.spine(content, family)]
+    branch = skilltree.annotate(world, content, person, skilltree.class_branch(content, person.cls))
+    return {"tree": {"family": family, "spine": spine, "branch": branch,
+                     "progress": skilltree.progress(person)}}
+
+
+DUNGEON_CHOICES = {"chests": ["open", "skip"], "camp": ["use", "skip"], "loot": ["sell", "keep"]}
+
+
+def dungeon_options(player_id: str) -> dict:
+    """What the player can take into a dungeon now: the open dungeons known where the character is, the people in the
+    same region who could go with them, the party size, and the three choices for the run."""
+    world, content = current()
+    person_id = _state["characters"].get(player_id)
+    if world is None or person_id not in world.npcs:
+        return {"dungeons": [], "companions": [], "party": None, "choices": DUNGEON_CHOICES}
+    person = world.npcs[person_id]
+    from . import ranks
+    own_rank = ranks.party_rank(content, [person])
+    allowed = ranks.index(content, own_rank)
+    dungeons = [{"id": d.id, "theme": d.theme, "strength": round(d.strength, 2), "rank": d.rank,
+                 "can_enter": ranks.index(content, d.rank) <= allowed,
+                 "why_not": "" if ranks.index(content, d.rank) <= allowed
+                 else f"rank {d.rank} is above your rank {own_rank}"}
+                for d in world.dungeons.values() if d.status == "open" and person.region in d.known]
+    companions = [{"id": o.id, "name": o.name, "cls": o.cls} for o in sorted(world.npcs.values(), key=lambda p: p.id)
+                  if o.region == person.region and o.id != person.id and not o.hidden
+                  and content.classes.get(o.cls, {}).get("caste") == "combat"]
+    party = {"min": content.config["guild"]["min_party"], "max": content.config["dungeons"]["max_party"]}
+    return {"dungeons": dungeons, "companions": companions, "party": party, "choices": DUNGEON_CHOICES}
+
+
+def queue_enter(player_id: str, dungeon_id: str, companion_ids: list, choices: dict) -> dict:
+    """Choose the dungeon, the companions and the run's choices. The party goes in during the next cycle."""
+    from .cycle import Intent
+    options = dungeon_options(player_id)
+    if dungeon_id not in {d["id"] for d in options["dungeons"]}:
+        raise ValueError("that dungeon is not open to this character")
+    chosen = next(d for d in options["dungeons"] if d["id"] == dungeon_id)
+    if not chosen["can_enter"]:
+        raise ValueError(chosen["why_not"])
+    known = {c["id"] for c in options["companions"]}
+    for cid in companion_ids:
+        if cid not in known:
+            raise ValueError(f"{cid} is not in the region to go with them")
+    size = 1 + len(companion_ids)
+    if not options["party"]["min"] <= size <= options["party"]["max"]:
+        raise ValueError(f"a party needs {options['party']['min']} to {options['party']['max']} members")
+    for key, value in (choices or {}).items():
+        if key not in DUNGEON_CHOICES or value not in DUNGEON_CHOICES[key]:
+            raise ValueError(f"{key}={value!r} is not a choice for the run")
+    person_id = _state["characters"][player_id]
+    _state["enters"][player_id] = Intent(
+        actor_id=person_id, kind="enter", timestamp=0.5, source="player", player_id=player_id,
+        payload={"dungeon": dungeon_id, "companions": list(companion_ids), "choices": dict(choices or {})})
+    return {"entering": dungeon_id, "companions": list(companion_ids), "choices": dict(choices or {})}
+
+
+# A player who makes no choice for this many beats (20 minutes of real time) becomes a stand-in. One place to change.
+STAND_IN_AFTER_BEATS = 240
+
+
+def _touch(player_id: str) -> None:
+    """Record that the player is here. Any choice counts as being present."""
+    world = _state["world"]
+    if world is not None:
+        _state.setdefault("last_input", {})[player_id] = world.cycle
+
+
+def claim_npc(player_id: str, npc_id: str) -> dict:
+    """Take up an existing person as the player's character."""
+    from . import playerchar
+    world, content = current()
+    if world is None:
+        raise ValueError("start a session first")
+    reason = playerchar.claim(world, content, player_id, npc_id)
+    if reason:
+        raise ValueError(reason)
+    _state["characters"][player_id] = npc_id
+    from .seat import Seat
+    world.settings.setdefault("seats", {}).setdefault(player_id, Seat())
+    _touch(player_id)
+    return {"id": npc_id, "name": world.npcs[npc_id].name}
+
+
+def abandon_character(player_id: str) -> dict:
+    from . import playerchar
+    world, _ = current()
+    reason = playerchar.abandon(world, player_id)
+    if reason:
+        raise ValueError(reason)
+    _state["characters"].pop(player_id, None)
+    return {"abandoned": True}
+
+
+def log_off_character(player_id: str) -> dict:
+    """Log off in a town: the character is held and saved, so it costs nothing until the player returns."""
+    from . import playerchar, saves
+    world, _ = current()
+    reason = playerchar.log_off(world, player_id)
+    if reason:
+        raise ValueError(reason)
+    saved = saves.save(world, f"{player_id}-character")
+    return {"held": True, "saved": str(saved)}
+
+
+def log_on_character(player_id: str) -> dict:
+    from . import playerchar
+    world, _ = current()
+    reason = playerchar.log_on(world, player_id)
+    if reason:
+        raise ValueError(reason)
+    _touch(player_id)
+    return {"held": False}
+
+
+def _check_stand_ins() -> None:
+    """A character whose player has not made a choice for STAND_IN_AFTER_BEATS becomes a stand-in."""
+    from . import playerchar
+    world = _state["world"]
+    if world is None:
+        return
+    for player_id in list(_state["characters"]):
+        last = _state.get("last_input", {}).get(player_id, world.cycle)
+        person = character_of_player(world, player_id)
+        if person is None or person.held or person.stand_in:
+            continue
+        if world.cycle - last >= STAND_IN_AFTER_BEATS:
+            playerchar.mark_stand_in(world, player_id)
+
+
+def character_of_player(world, player_id: str):
+    person_id = _state["characters"].get(player_id)
+    return world.npcs.get(person_id) if person_id else None
+
+
+def claimable(limit: int = 30) -> list[dict]:
+    """People the player could take up: unclaimed humans in the realm, by name."""
+    from .rules import is_human
+    world, content = current()
+    if world is None:
+        return []
+    out = []
+    for person in sorted(world.npcs.values(), key=lambda p: p.id):
+        if person.controlled_by or not is_human(world, person) or person.hidden:
+            continue
+        out.append({"id": person.id, "name": person.name, "cls": person.cls, "region": person.region})
+        if len(out) >= limit:
+            break
+    return out
 
 
 def add_player(player_id: str, name: str) -> dict:
@@ -254,13 +570,46 @@ def _log(line: str) -> None:
     _progress["log"] = (_progress["log"] + [line])[-40:]
 
 
-def advance(cycles: int = 1) -> dict:
+def time_units(content=None) -> dict:
+    """Each time scale as a number of beats, read from the config: a beat, a minute, a day, an hour of the strategic
+    clock, and a year of days."""
+    if content is None:
+        _, content = current()
+    if content is None:
+        from .content import load_content
+        from pathlib import Path
+        content = load_content(Path(__file__).resolve().parents[2] / "content")
+    t = content.config["time"]
+    clocks = t["clocks"]
+    day = round(t["day_hours"] * 3600 / clocks["beat_seconds"])
+    return {
+        "beat": {"label": "beat (5 s)", "beats": 1},
+        "minute": {"label": "minute", "beats": clocks["action_every"]},
+        "day": {"label": "day (about 20 minutes)", "beats": day},
+        "hour": {"label": "strategic hour", "beats": clocks["strategic_every"]},
+        "year": {"label": "year (365 days)", "beats": 365 * day},
+    }
+
+
+def fast_forward(amount: int, unit: str) -> dict:
+    """Run a span of time without keeping a record of each beat: the page gets the final state. Use it to grow a
+    world before play. Each beat's changes and events are not kept, so the history stays small."""
+    units = time_units()
+    if unit not in units:
+        raise ValueError(f"{unit!r} is not a time scale")
+    beats = max(1, int(amount)) * units[unit]["beats"]
+    return advance(beats, record=False)
+
+
+def advance(cycles: int = 1, record: bool = True) -> dict:
     """Run cycles one at a time. Each cycle is recorded in the history with its changes, its events and how long
     it took. The result describes the cycles just run; the page shows only the last one as the current cycle.
     While it runs, progress() says which stage the cycle has reached."""
     world, content = current()
     if world is None:
         raise ValueError("start a session first")
+    _sync_pick_prompts()
+    _check_stand_ins()
     if pending_prompts():
         _progress.update(state="waiting")
         raise WaitingForPlayer(pending_prompts())
@@ -271,7 +620,7 @@ def advance(cycles: int = 1) -> dict:
         _progress.update(busy=True, state="running", label="", fraction=0.0, log=[])
         try:
             for step in range(cycles):
-                records.append(_run_one(world, content, scripted, step, cycles))
+                records.append(_run_one(world, content, scripted, step, cycles, record))
                 _state["queued"].clear()  # each player's choice is used by the cycle it was made for
         finally:
             _progress.update(busy=False, state="idle", label="Done", fraction=1.0)
@@ -288,18 +637,43 @@ def advance(cycles: int = 1) -> dict:
     }
 
 
-def _run_one(world, content, scripted, step: int, cycles: int) -> dict:
+def _pick_intents() -> list:
+    """Each answered pick, as its own intent for the cycle it was answered for."""
+    from .cycle import Intent
+    world = _state["world"]
+    intents = []
+    for player_id, answers in _state["picks"].items():
+        person_id = _state["characters"].get(player_id)
+        for answer_ in answers:
+            intents.append(Intent(actor_id=person_id, kind="pick", timestamp=0.5, source="player", player_id=player_id,
+                                  payload={"choices": {"pick": {"id": answer_["id"], "choice": answer_["choice"]}}}))
+    return intents
+
+
+def _run_one(world, content, scripted, step: int, cycles: int, record: bool = True) -> dict:
     """Play one cycle, record it in the history, and report its progress as it goes."""
     def report(label: str, fraction: float) -> None:
         if label != _progress["label"]:
-            _log(f"cycle {world.cycle + 1}: {label}")
-        _progress.update(cycle=world.cycle + 1, label=label, fraction=(step + fraction) / cycles)
+            _log(f"cycle {world.cycle}: {label}")  # during a beat the counter already points at it
+        _progress.update(cycle=world.cycle, label=label, fraction=(step + fraction) / cycles)
 
+    if not record:  # fast-forward: no per-beat record, so the history stays small
+        began = time.perf_counter()
+        run_cycle(world, content, scripted.get(world.cycle + 1, []) + list(_state["queued"].values())
+                  + _pick_intents() + list(_state["enters"].values()), progress=report)
+        _state["picks"].clear()
+        _state["enters"].clear()
+        retention.trim(world)  # a fast-forward keeps only windows of the logs; see retention.py
+        _state["trimmed"] = True
+        return {"cycle": world.cycle, "seconds": round(time.perf_counter() - began, 3), "changes": [],
+                "events": [], "invariants": 0}
     _log(f"cycle {world.cycle + 1} started")
     before = snapshot(world)
     began = time.perf_counter()
-    new_events = run_cycle(world, content, scripted.get(world.cycle + 1, []) + list(_state["queued"].values()),
-                           progress=report)
+    new_events = run_cycle(world, content, scripted.get(world.cycle + 1, []) + list(_state["queued"].values())
+                           + _pick_intents() + list(_state["enters"].values()), progress=report)
+    _state["picks"].clear()
+    _state["enters"].clear()
     seconds = time.perf_counter() - began
     _log(f"cycle {world.cycle} finished in {seconds:.2f} s")
     record = {
@@ -325,4 +699,5 @@ def state() -> dict:
         "cycle": world.cycle,
         "overview": overview(world),
         "history": list(_state["history"]),
+        "trimmed": _state["trimmed"],  # True once a fast-forward has trimmed the logs: reports then cover a window
     }

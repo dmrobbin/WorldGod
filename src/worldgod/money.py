@@ -145,10 +145,27 @@ def pay_from_locals(world, region_id: str, amount: float, dst, reason: str, tax_
     return take * (1 - tax_rate)
 
 
+def queue_levy(world, region_id: str, per_person: float, dst, reason: str) -> None:
+    """An action sets up a levy. It is collected on the slow tick, not when the action fires (docs/TIMESCALE_PLAN.md)."""
+    world.levies_due.append({"region": region_id, "per_person": per_person, "dst": dst, "reason": reason})
+
+
+def collect_levies(world) -> float:
+    """Collect every levy the actions set up since the last slow tick, in the order they were set up."""
+    collected = 0.0
+    for due in world.levies_due:
+        collected += levy(world, due["region"], due["per_person"], due["dst"], due["reason"])
+    world.levies_due = []
+    return collected
+
+
 def levy(world, region_id: str, per_person: float, dst, reason: str) -> float:
     """Each person of the region pays up to `per_person`, to `dst`. Returns the total collected."""
+    from .schedule import shielded
     collected = 0.0
     for p in humans_with_coin(world, region_id):
+        if shielded(p):  # the player shield: a player's own character pays no levies
+            continue
         collected += transfer(world, ("person", p.id), dst, per_person, reason)
     return collected
 

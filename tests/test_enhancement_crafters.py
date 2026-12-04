@@ -89,8 +89,9 @@ def test_a_player_picks_the_enchant_option_through_the_chooser(content):
     apply_effects(content.actions["commission_enchant"], client, enchanter.id, world, Always(0))
     options = enchant_options_for(content, item)
     pick = options[-1]  # not the one a computer would draw first
-    world.settings["option_chooser"] = lambda w, payer, it, opts: pick
+    world.choices = {"option": pick}  # the intent carries the choice (T10)
     apply_effects(content.actions["enchant"], enchanter, item.id, world, Always(0))
+    world.choices = {}
     assert item.enchantment == pick
 
 
@@ -100,8 +101,9 @@ def test_a_player_picks_the_piece_through_the_chooser(content):
     plain = make_item(world, "capital", "martial_weapon", "iron", "D", owner=client.id)
     assert commission_item(world, client) is best  # a computer takes the highest value
 
-    world.settings["piece_chooser"] = lambda w, c, kind, owned: plain
+    world.choices = {"piece": plain.id}  # the intent names the piece (T10)
     assert commission_item(world, client) is plain
 
-    world.settings["piece_chooser"] = lambda w, c, kind, owned: object()  # not one of the client's pieces
+    world.choices = {"piece": "no-such-piece"}  # not one of the client's pieces
     assert commission_item(world, client) is None
+    world.choices = {}

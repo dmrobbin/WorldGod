@@ -168,7 +168,8 @@ def _famine(world, content, n: int) -> None:
         if len(hungry) / len(people) < cfg["famine_threshold"]:
             continue
         for person in hungry:
-            if not person.protected:  # the named are fed first, from the court's stores
+            from .schedule import shielded
+            if not person.protected and not shielded(person):  # the named are fed first; a player's character is shielded
                 person.cause_of_harm = f"starved in the famine in {region.name}"
                 person.power = max(0.0, person.power - cfg["famine_damage"])
         world.events.append(Event(cycle=n, kind="famine",

@@ -59,3 +59,29 @@ Status: scouted, not built. Nothing here changes the code yet. Add to this list 
 - Should the interface pause the world while a player decides, or only the fight?
 - Which auto choices should stay automatic for CPUs but get a player override?
 - Does a player keep the same chooser hooks for every mode (combat, dungeon, commission), or does each mode bring its own?
+
+## Build status (T22, 2026-12-01)
+
+Each hook above, marked against the session code as it stands.
+
+| Hook | Built? | Where |
+|---|---|---|
+| Combat turn: blow, ability, brace, retreat | Built | `play_server` seat, `combat.fight(controllers=...)` |
+| Drink a potion in a fight | Not built | No potion action in the controller |
+| Retreat in a dungeon room | Not built | Dungeon rooms run without controllers |
+| Choose the dungeon and the companions | Built | `session.dungeon_options`, `session.queue_enter` |
+| Keep or sell loot | Not built | Auto in `adventuring.sell_loot` |
+| Open or leave a chest | Not built | Auto in `chests.py` |
+| Use a camp kit | Not built | Auto in `expedition.rest_in_safe_room` |
+| Choose the crafter | Not built | Auto in `agents` |
+| Choose the piece of gear | Not built | Auto in `gear.commission_item` |
+| Choose enhancement or enchantment | Not built | Action only |
+| Spell-book pick | Built | Pick prompts (`session._sync_pick_prompts`) |
+| Spell focus | Built in the builder | `builder.focus_spell` |
+| Skill choice group (level-up pick) | Built as a prompt | Pick prompts; the manual Choose button is not built |
+| Reclass and trainer terms | Built in the builder | `builder.py`; not in the world |
+| Choose a trainer | Not built | Auto in `rules.py` |
+| Mutation the monster grows | Built | `mutation_chooser` in the monster builder |
+| Monster upgrade after evolving | Built | Same chooser |
+| Feed a brood creature | Not built | Auto in `monsters.feed` |
+| Goddess blessings | Not planned | Goddesses act on people |

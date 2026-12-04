@@ -1,8 +1,14 @@
 # Tunable numbers. Change a value, rerun `python simulate.py`, compare.
 
 time:
-  day_hours: 2.0        # real hours per in-game day
-  cycle_days: 1         # in-game days per world update (cycle)
+  day_hours: 0.333      # real hours per in-game day (0.333 is about 20 minutes, so the calendar matches the beat)
+  cycle_days: 1         # in-game days per world update: a cycle is a beat, and a day is 240 beats
+  clocks:               # how often each kind of update runs (see docs/TIMESCALE_PLAN.md)
+    beat_seconds: 5          # real seconds per beat, the smallest tick
+    action_every: 12         # beats between each person's action (12 beats is one minute)
+    slow_every: 240          # beats between slow updates: payroll, rent, tax, food, famine, births, levies
+    strategic_every: 720     # beats between strategic updates: factions, goddesses, dungeon god
+    combat_clock: "separate" # fights run on their own clock, not the beat
 
 balance:
   decay: 0.1            # how fast Order/Chaos drift back toward equilibrium each cycle
@@ -452,7 +458,7 @@ dungeons:                  # generated labyrinths of monsters and treasure, each
   trap_damage: 3           # damage a trap room deals to each member of the party, before any armour
   ramp: 0.5                # rooms near the boss are this much tougher than the entrance
   boss_scale: 1.2          # the boss is this much tougher than a standard room of its dungeon
-  expires_after: 10        # cycles before an uncleared dungeon collapses and returns its power to the god
+  expires_after: 2400      # beats before an uncleared dungeon collapses and returns its power to the god (2400 beats is 10 days)
   safe_room_before_boss: true  # the middle room before the boss is always a safe room where a camp kit works
   build_interval: 5        # the dungeon god considers making a dungeon every this many cycles
   max_open: 3              # most open dungeons the god keeps at once

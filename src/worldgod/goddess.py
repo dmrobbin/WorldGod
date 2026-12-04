@@ -442,6 +442,9 @@ def _run_trials(world, content, goddess, n: int) -> None:
         npc = world.npcs.get(champ.npc_id)
         if npc is None:
             continue
+        from .playerchar import untouchable
+        if untouchable(npc):  # a held or stand-in character is not put through an ordeal
+            continue
         if champ.ordeal_end != -1 and n >= champ.ordeal_end:
             step = cfg["convert_step"] if champ.side == "order" else -cfg["convert_step"]
             npc.order_affinity = max(0.0, min(100.0, npc.order_affinity + step))

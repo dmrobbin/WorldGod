@@ -8,6 +8,7 @@ from worldgod import dungeon_ops, expedition
 from worldgod.character import initialise
 from worldgod.content import build_world, load_content
 from worldgod.cycle import run_cycle
+from beats import one_stage_per_beat
 from worldgod.invariants import check_invariants
 from worldgod.money import total_coin
 from worldgod.power import total_power
@@ -68,7 +69,9 @@ def test_a_dungeon_expires_after_its_configured_time(content):
 
 
 def test_an_uncleared_dungeon_collapses_and_returns_its_full_power(content):
+    one_stage_per_beat(content)  # collapse runs on the slow tick; this test counts expires_after in cycles, as before
     content.config["dungeons"]["build_interval"] = 10**6  # the god makes no dungeons of its own during this test
+    content.config["dungeons"]["expires_after"] = 10  # the rule, not the configured length (2400 beats would take an age)
     world = fresh(content)
     god = world.gods["dungeon_god"]
     before = god.power
@@ -112,6 +115,7 @@ def test_loot_is_never_paid_beyond_what_the_dungeon_promised(content):
 def test_treasure_that_is_never_paid_out_is_never_minted(content):
     content.config["guild"]["enlist_per_cycle"] = 0  # no adventurers: nobody goes in to collect the treasure
     content.config["adventurers"]["ratio"] = 0  # and none enter the realm either
+    content.config["dungeons"]["expires_after"] = 10  # the rule, not the configured length (2400 beats would take an age)
     world = fresh(content)
     dungeon_ops.create(world, content, "dungeon_god", "undead", 30, "s", created=0)
     minted = world.coin_minted

@@ -14,7 +14,7 @@ CONTENT_DIR = Path(__file__).resolve().parents[1] / "content"
 SEED = "demo"
 CYCLES = 30
 SCENARIO = "blacksmith"
-EXPECTED_PYPY_312 = "7fd9c1e71ce792c4"  # ab.py "on" 30 on PyPy 3.12.15, after the death and level-up wording changes (was d5c2be294d7330cc)
+EXPECTED_PYPY_312 = "bef946ad77e7e335"  # ab.py "on" 30 on PyPy 3.12.15, levies on the slow clock (was 2ab1225dcddaec22, 7fd9c1e71ce792c4 before the timescale)
 
 
 def digest_of_age() -> str:

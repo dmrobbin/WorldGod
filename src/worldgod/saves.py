@@ -46,8 +46,14 @@ def save(world: World, name: str) -> Path:
     path = save_path(name)
     path.parent.mkdir(parents=True, exist_ok=True)
     payload = {"format": FORMAT_VERSION, "build": build_fingerprint(), "world": world}
+    seats = world.settings.pop("seats", None)  # seats hold a queue and a lock, which can't be saved; the session puts them back
+    try:
+        data = pickle.dumps(payload, protocol=pickle.HIGHEST_PROTOCOL)
+    finally:
+        if seats is not None:
+            world.settings["seats"] = seats
     tmp = path.with_suffix(".tmp")
-    tmp.write_bytes(pickle.dumps(payload, protocol=pickle.HIGHEST_PROTOCOL))
+    tmp.write_bytes(data)
     tmp.replace(path)  # written to a temporary file first, so a crash never leaves a half-written save
     return path
 

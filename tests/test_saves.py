@@ -59,3 +59,14 @@ def test_saves_are_listed_by_name(content, save_dir):
     saves.save(world, "first")
     saves.save(world, "second")
     assert saves.list_saves() == ["first", "second"]
+
+
+def test_a_world_with_seats_saves_and_keeps_its_seats(content, save_dir):
+    from worldgod.seat import Seat
+    world = build_world(content, "seat-save")
+    seat = Seat()
+    world.settings["seats"] = {"p1": seat}
+    saves.save(world, "with-seats")
+    assert world.settings["seats"]["p1"] is seat  # still there after saving
+    loaded = saves.load("with-seats").world
+    assert "seats" not in loaded.settings  # the session puts seats back when it resumes a save

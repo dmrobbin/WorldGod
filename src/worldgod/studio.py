@@ -98,6 +98,18 @@ const sAuto = document.getElementById('sAuto');
 const sCadence = document.getElementById('sCadence');
 let busy = false, timer = null, history = [];
 function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]); }
+
+// One clock for the whole page. A day is 240 beats of 5 seconds (20 minutes of real time); the in-game day is 24 hours,
+// so each beat is 6 in-game minutes. The label shows the day, the in-game time, the beat and the real time so far.
+function clockOf(beat){
+  const day = Math.floor(beat / 240) + 1;
+  const mins = Math.floor((beat % 240) * 6);
+  const hh = String(Math.floor(mins / 60)).padStart(2, '0');
+  const mm = String(mins % 60).padStart(2, '0');
+  const secs = beat * 5;
+  const real = secs < 60 ? secs + ' s' : (Math.floor(secs / 60) + ' min ' + (secs % 60) + ' s');
+  return 'Day ' + day + ', ' + hh + ':' + mm + ' (beat ' + beat + ', ' + real + ' of real time)';
+}
 function say(text, kind){ sStatus.textContent = text; sStatus.className = kind || ''; }
 function minorOn(){ return sMinor.checked; }
 function eventRow(e){
@@ -111,23 +123,23 @@ function overviewHtml(o){
   const map = o.map ? '<div class="live-map">' + o.map + '</div>' : '';
   const factions = o.factions.map(f => '<tr><td>' + esc(f.name) + '</td><td>' + f.power + '</td><td>' + f.treasury + '</td></tr>').join('');
   const gods = o.goddesses.map(g => esc(g.name) + ' ' + g.power).join(' &middot; ');
-  return map + '<h3>Overview</h3><p>Cycle ' + o.cycle + ' &middot; ' + o.people + ' people &middot; realm score ' + o.realm_score +
+  return map + '<h3>Overview</h3><p>' + clockOf(o.cycle) + ' &middot; ' + o.people + ' people &middot; realm score ' + o.realm_score +
     ' &middot; fallen ' + o.fallen + '</p><table><tr><th>Faction</th><th>Power</th><th>Treasury</th></tr>' + factions + '</table>' +
     (gods ? '<p class="muted">Goddesses: ' + gods + '</p>' : '');
 }
 function showCurrent(rec, overview){
   document.getElementById('sOverview').innerHTML = overviewHtml(overview);
-  document.getElementById('sCycleTitle').textContent = 'Cycle ' + rec.cycle + ' (took ' + rec.seconds.toFixed(2) + ' s)';
+  document.getElementById('sCycleTitle').textContent = clockOf(rec.cycle) + ' (took ' + rec.seconds.toFixed(2) + ' s)';
   document.getElementById('sOut').innerHTML = '<h3>What changed</h3>' + changeList(rec.changes) +
     '<h3>What happened</h3>' + eventList(rec.events);
 }
 function renderHistory(){
   const box = document.getElementById('sHistory');
-  if (!history.length) { box.innerHTML = '<p class="muted">No cycles played yet. Earlier cycles appear here.</p>'; return; }
+  if (!history.length) { box.innerHTML = '<p class="muted">No beats played yet. Earlier beats appear here.</p>'; return; }
   box.innerHTML = history.slice().reverse().map(rec => {
     const major = rec.events.filter(e => e.category === 'major').length;
     const minor = rec.events.length - major;
-    return '<details><summary>Cycle ' + rec.cycle + ' &middot; ' + rec.seconds.toFixed(2) + ' s &middot; ' + major + ' major, ' + minor + ' minor</summary>' +
+    return '<details><summary>' + clockOf(rec.cycle) + ' &middot; ' + rec.seconds.toFixed(2) + ' s &middot; ' + major + ' major, ' + minor + ' minor</summary>' +
       '<h3>What changed</h3>' + changeList(rec.changes) + '<h3>What happened</h3>' + eventList(rec.events) + '</details>';
   }).join('');
 }
@@ -164,13 +176,13 @@ function stopPolling(){ if (pollTimer) clearInterval(pollTimer); pollTimer = nul
 async function advance(n){
   if (busy) return false;
   busy = true;
-  say('Playing ' + n + ' cycle' + (n > 1 ? 's' : '') + '...');
+  say('Playing ' + n + ' beat' + (n > 1 ? 's' : '') + '...');
   const began = performance.now();
   startPolling();
   try {
     const r = await fetch('/api/session/advance', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({cycles: n})});
     const j = await r.json();
-    if (j.waiting) { stopPolling(); showPrompts(j.waiting); stopAuto(); say('A choice is needed before the next cycle.', 'bad'); return false; }
+    if (j.waiting) { stopPolling(); showPrompts(j.waiting); stopAuto(); say('A choice is needed before the next beat.', 'bad'); return false; }
     if (!j.ok) { say(j.error, 'bad'); stopAuto(); return false; }
     stopPolling();
     const waited = ((performance.now() - began) / 1000).toFixed(2);
@@ -178,7 +190,7 @@ async function advance(n){
     showCurrent(j.cycles[j.cycles.length - 1], j.overview);
     applyMinor();
     renderHistory();
-    say('Cycles ' + j.from_cycle + ' to ' + j.to_cycle + '. The last cycle took ' + j.last_seconds.toFixed(2) +
+    say('Beats ' + j.from_cycle + ' to ' + j.to_cycle + ' played. The last beat took ' + j.last_seconds.toFixed(2) +
         ' s on the server; this request took ' + waited + ' s.', 'good');
     return true;
   } finally { busy = false; stopPolling(); }
@@ -196,7 +208,7 @@ function showPrompts(prompts){
     const j = await r.json();
     if (!j.ok) { say(j.error, 'bad'); return; }
     box.hidden = true;
-    say('Answer kept. Press Next cycle to continue.', 'good');
+    say('Answer kept. Press Next beat to continue.', 'good');
   }));
 }
 function stopAuto(){ if (timer) clearInterval(timer); timer = null; sAuto.checked = false; }
@@ -205,7 +217,7 @@ function startAuto(){
   stopAuto();
   sAuto.checked = true;
   timer = setInterval(() => { advance(1); }, sec * 1000);
-  say('Auto-advancing one cycle every ' + sec + ' s. A cycle that takes longer than that delays the next one.');
+  say('Auto-advancing one beat every ' + sec + ' s. A beat that takes longer than that delays the next one.');
 }
 sAuto.addEventListener('change', () => { if (sAuto.checked) startAuto(); else stopAuto(); });
 
@@ -220,9 +232,34 @@ document.getElementById('sStart').addEventListener('click', async () => {
   document.getElementById('sOut').innerHTML = '';
   document.getElementById('sCycleTitle').textContent = '';
   await loadState();
-  say('Session started at cycle 0. Press Next cycle to play the first one.', 'good');
+  say('Session started at ' + clockOf(0) + '. Press Next beat to play the first one.', 'good');
 });
 document.getElementById('sNext').addEventListener('click', () => { advance(1); });
+async function loadUnits(){
+  const r = await fetch('/api/session/units');
+  const j = await r.json();
+  const sel = document.getElementById('ffUnit');
+  sel.innerHTML = Object.entries(j.units).map(([k, u]) =>
+    '<option value="' + esc(k) + '"' + (k === 'day' ? ' selected' : '') + '>' + esc(u.label) + ' · ' + u.beats + ' beats</option>').join('');
+}
+document.getElementById('ffGo').addEventListener('click', async () => {
+  const amount = Math.max(1, Number(document.getElementById('ffAmount').value) || 1);
+  const unit = document.getElementById('ffUnit').value;
+  if (busy) return;
+  busy = true;
+  say('Fast-forwarding ' + amount + ' ' + unit + (amount > 1 ? 's' : '') + '. This can take a while; the bar shows progress.', '');
+  startPolling();
+  try {
+    const r = await fetch('/api/session/fastforward', {method: 'POST', headers: {'content-type': 'application/json'},
+      body: JSON.stringify({amount: amount, unit: unit})});
+    const j = await r.json();
+    if (j.waiting) { showPrompts(j.waiting); say('A choice is needed before time can pass.', 'bad'); return; }
+    if (!j.ok) { say(j.error, 'bad'); return; }
+    await loadState();
+    say('Fast-forwarded to ' + clockOf(j.to_cycle) + '. The last beat took ' + j.last_seconds.toFixed(2) + ' s.', 'good');
+  } finally { busy = false; stopPolling(); }
+});
+loadUnits();
 document.getElementById('sAdvance').addEventListener('click', () => {
   advance(Math.min(Math.max(Number(document.getElementById('sCycles').value) || 1, 1), 500));
 });
@@ -278,7 +315,7 @@ async function runNow(){
   const seed = document.getElementById('seed').value || 'age';
   const cycles = Number(document.getElementById('cycles').value) || 100;
   const scenario = document.getElementById('scenario').value;
-  say('Running ' + cycles + ' cycles...', '');
+  say('Running ' + cycles + ' beats...', '');
   const r = await fetch('/api/run', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({seed, cycles, scenario})});
   const j = await r.json();
   if (!j.ok) throw new Error(j.error);
@@ -562,20 +599,29 @@ def render_page(texts: dict[str, str], recent: list[Path]) -> str:
         "<a href='/factions'>Starting resources</a></div></header>"
         "<main>"
         "<section id='live'>"
+        "<p class='muted'>Time in this view: a beat is 5 seconds of real time and 6 minutes of in-game time, "
+        "so 240 beats (20 real minutes) make one in-game day. The clock shows the day, the in-game time, the beat "
+        "and the real time so far.</p>"
         "<div class='row'>"
         "<label>Seed<input id='sSeed' type='text' value='demo'></label>"
         f"<label>Scenario<select id='sScenario'>{options}</select></label>"
         "<button id='sStart' type='button' class='secondary'>Start session</button>"
         "</div>"
         "<div class='row'>"
-        "<button id='sNext' type='button'>Next cycle</button>"
-        "<label>Or advance<input id='sCycles' type='number' min='1' max='500' value='1'></label>"
-        "<button id='sAdvance' type='button' class='secondary'>Advance</button>"
+        "<button id='sNext' type='button'>Next beat</button>"
+        "<label>Beats to play<input id='sCycles' type='number' min='1' max='500' value='1'></label>"
+        "<button id='sAdvance' type='button' class='secondary'>Play beats</button>"
         "<label class='check'><input id='sAuto' type='checkbox'> Auto-advance every</label>"
-        "<label>seconds<input id='sCadence' type='number' min='1' max='600' value='5'></label>"
+        "<label>seconds per beat<input id='sCadence' type='number' min='1' max='600' value='5'></label>"
         "<button id='sReport' type='button' class='secondary'>Open full report</button>"
         "</div><div id='sStatus' role='status' aria-live='polite'></div>"
         "<div id='sPrompts' hidden></div>"
+        "<div class='row' id='ffRow'>"
+        "<label>Fast-forward <input id='ffAmount' type='number' min='1' max='100000' value='1' style='width:6em'></label>"
+        "<label>of <select id='ffUnit'></select></label>"
+        "<button id='ffGo' type='button' class='secondary'>Fast-forward</button>"
+        "<span class='muted'>Runs the whole span and shows only the final state. Use it to grow a world before play.</span>"
+        "</div>"
         "<div id='sProgress' hidden>"
         "<progress id='sBar' max='100' value='0' style='width:100%'></progress>"
         "<div id='sBarText' class='muted'></div>"
@@ -599,7 +645,7 @@ def render_page(texts: dict[str, str], recent: list[Path]) -> str:
         "Changed values are highlighted. Saves are checked before anything is written.</p>"
         "<div class='row'>"
         "<label>Seed<input id='seed' type='text' value='demo'></label>"
-        "<label>Cycles<input id='cycles' type='number' min='1' max='500' value='100'></label>"
+        "<label>Beats<input id='cycles' type='number' min='1' max='500' value='100'></label>"
         f"<label>Scenario<select id='scenario'>{options}</select></label>"
         "<button id='run' type='button'>Run simulation</button>"
         "<button id='both' type='button' class='secondary'>Save and run</button>"
@@ -647,7 +693,40 @@ class Handler(BaseHTTPRequestHandler):
         elif path == "/api/player/options":
             from . import creation
             from .content import load_content
-            self._json(200, {"classes": creation.options(load_content(CONTENT_DIR))["classes"]})
+            # only combat-caste classes can go into a dungeon, so a player's character is offered those
+            classes = [c for c in creation.options(load_content(CONTENT_DIR))["classes"] if c.get("caste") == "combat"]
+            self._json(200, {"classes": classes})
+        elif path == "/api/player/dungeons":
+            from . import session
+            query = parse_qs(urlparse(self.path).query)
+            self._json(200, session.dungeon_options((query.get("player") or ["p1"])[0]))
+        elif path == "/api/player/claimable":
+            from . import session
+            self._json(200, {"people": session.claimable()})
+        elif path == "/api/skills/browse":
+            from . import session
+            query = parse_qs(urlparse(self.path).query)
+            def one(name):
+                return (query.get(name) or [None])[0]
+            try:
+                self._json(200, session.skill_browse(one("caste"), one("tier"), one("class"), one("skill")))
+            except ValueError as error:
+                self._json(400, {"ok": False, "error": str(error)})
+        elif path == "/api/player/rooms":
+            from . import session
+            query = parse_qs(urlparse(self.path).query)
+            self._json(200, session.run_view((query.get("player") or ["p1"])[0]))
+        elif path == "/api/player/tree":
+            from . import session
+            query = parse_qs(urlparse(self.path).query)
+            self._json(200, session.tree_view((query.get("player") or ["p1"])[0]))
+        elif path == "/api/combat/state":
+            from . import session
+            query = parse_qs(urlparse(self.path).query)
+            self._json(200, session.combat_view((query.get("player") or ["p1"])[0]))
+        elif path == "/api/session/units":
+            from . import session
+            self._json(200, {"units": session.time_units()})
         elif path == "/api/session/progress":
             from . import session
             self._json(200, session.progress())
@@ -700,10 +779,43 @@ class Handler(BaseHTTPRequestHandler):
                 result = session.advance(min(max(int(body.get("cycles", 1)), 1), 500))
             except session.WaitingForPlayer as waiting:
                 return self._json(409, {"ok": False, "waiting": waiting.prompts,
-                                        "error": "a choice is needed before the next cycle"})
+                                        "error": "a choice is needed before the next beat"})
             except ValueError as error:
                 return self._json(400, {"ok": False, "error": str(error)})
             return self._json(200, {"ok": True, **result})
+
+        if path in ("/api/player/claim", "/api/player/abandon", "/api/player/logoff", "/api/player/logon"):
+            from . import session
+            player = str(body.get("player", "p1"))
+            try:
+                if path == "/api/player/claim":
+                    done = session.claim_npc(player, str(body.get("npc", "")))
+                elif path == "/api/player/abandon":
+                    done = session.abandon_character(player)
+                elif path == "/api/player/logoff":
+                    done = session.log_off_character(player)
+                else:
+                    done = session.log_on_character(player)
+            except ValueError as error:
+                return self._json(400, {"ok": False, "error": str(error)})
+            return self._json(200, {"ok": True, **done})
+
+        if path == "/api/player/enter":
+            from . import session
+            try:
+                done = session.queue_enter(str(body.get("player", "p1")), str(body.get("dungeon", "")),
+                                           list(body.get("companions") or []), dict(body.get("choices") or {}))
+            except ValueError as error:
+                return self._json(400, {"ok": False, "error": str(error)})
+            return self._json(200, {"ok": True, **done})
+
+        if path == "/api/combat/act":
+            from . import session
+            try:
+                done = session.combat_act(str(body.get("player", "p1")), body.get("action") or {})
+            except ValueError as error:
+                return self._json(400, {"ok": False, "error": str(error)})
+            return self._json(200, {"ok": True, **done})
 
         if path == "/api/player/create":
             from . import session
@@ -721,6 +833,18 @@ class Handler(BaseHTTPRequestHandler):
             except ValueError as error:
                 return self._json(400, {"ok": False, "error": str(error)})
             return self._json(200, {"ok": True, **done})
+
+        if path == "/api/session/fastforward":
+            from . import session
+            try:
+                result = session.fast_forward(int(body.get("amount", 1)), str(body.get("unit", "day")))
+            except session.WaitingForPlayer as waiting:
+                return self._json(409, {"ok": False, "waiting": waiting.prompts,
+                                        "error": "a choice is needed before time can pass"})
+            except ValueError as error:
+                return self._json(400, {"ok": False, "error": str(error)})
+            return self._json(200, {"ok": True, "to_cycle": result["to_cycle"], "overview": result["overview"],
+                                    "last_seconds": result["last_seconds"]})
 
         if path == "/api/session/answer":
             from . import session
@@ -743,7 +867,8 @@ class Handler(BaseHTTPRequestHandler):
             REPORTS_DIR.mkdir(exist_ok=True)
             stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
             path_out = REPORTS_DIR / f"session-{stamp}-{session._state['seed']}.html"
-            path_out.write_text(render_report(world, content, f"Session {session._state['seed']}"), encoding="utf-8")
+            title = f"Session {session._state['seed']}" + (" (logs trimmed by a fast-forward: covers a window, not the whole age)" if session._state.get("trimmed") else "")
+            path_out.write_text(render_report(world, content, title), encoding="utf-8")
             return self._json(200, {"ok": True, "url": f"/reports/{path_out.name}"})
 
         if path == "/api/run":

@@ -5,9 +5,11 @@ they're made in.
 """
 from __future__ import annotations
 
-from .goddess import champion_actions, champion_tags, favour_bonus
+from .gear import can_enchant, can_enhance
+from .goddess import blessing_goddess, champion_actions, champion_tags, favour_bonus
 from .model import Candidate, World
-from .rules import requirements_met
+from .progression import proclaimable
+from .rules import coin_of, is_enemy, is_human, requirements_met
 
 
 def _candidate_targets(action: dict, npc, world: World) -> list[str | None]:
@@ -24,20 +26,19 @@ def _candidate_targets(action: dict, npc, world: World) -> list[str | None]:
     if kind == "adjacent_region":
         return sorted(world.regions[npc.region].neighbors)
     if kind == "trainer_in_region":  # anyone else here may teach; the rules decide who can afford and qualify
-        return [o.id for o in world.people_in(npc.region)
-                if o.id != npc.id and o.cls != npc.cls]
+        # the list for everyone of this class in this region is shared during a decision phase; only the asker is removed
+        others = world.memo(("trainers", npc.region, npc.cls),
+                            lambda: [o.id for o in world.people_in(npc.region) if o.cls != npc.cls])
+        return [i for i in others if i != npc.id]
     if kind == "smith_in_region":  # a person here who can enhance gear, other than the person asking
-        from .gear import can_enhance
         return [o.id for o in world.people_in(npc.region)
                 if o.id != npc.id and can_enhance(world.content, o)]
     if kind == "enchanter_in_region":  # a person here who can imbue brood enchantments, other than the person asking
-        from .gear import can_enchant
         return [o.id for o in world.people_in(npc.region)
                 if o.id != npc.id and can_enchant(world.content, o)]
     if kind == "gear_in_custody":  # gear this smith is holding for enhancement
         return sorted(g.id for g in world.gear.values() if g.custody == npc.id)
     if kind == "noble_in_region":  # a noble of the realm who can be proclaimed heir
-        from .progression import proclaimable
         return [o.id for o in world.people_in(npc.region)
                 if o.faction == npc.faction and o.id != npc.id and proclaimable(world, o)]
     if kind == "commoner_in_region":
@@ -46,13 +47,11 @@ def _candidate_targets(action: dict, npc, world: World) -> list[str | None]:
         return [o.id for o in world.people_in(npc.region)
                 if o.faction is None and o.cls == "villager" and o.id != npc.id]
     if kind == "rival_temple":
-        from .goddess import blessing_goddess
         gid = blessing_goddess(world, npc)
         here = world.regions[npc.region].neighbors + [npc.region]
         return sorted(t.id for t in world.temples.values()
                       if t.goddess != gid and t.region in here)
     if kind in ("human_in_region", "hostile_in_region"):
-        from .rules import is_enemy, is_human
         found = []
         for other in sorted(world.npcs.values(), key=lambda n: n.id):
             if other.region != npc.region or other.id == npc.id:
@@ -131,8 +130,21 @@ def choose_action(npc, world: World, content, rng) -> tuple[Candidate | None, li
         else:
             blessing = 0.0
         directive += favour_bonus(world, content, npc)
+        # requirements_met checks the purse before anything else, and that check does not depend on the target, so a
+        # purse too small for this action rules out every target without asking each one (same reason, same result)
+        purse_short = coin_of(world, npc) < action.get("requires", {}).get("wealth_min", 0)
+        by_class: dict = {}  # a trainer's answer depends only on their class (train_with: no requirements, one change of class)
+        trainer_action = action.get("target") == "trainer_in_region"
         for target_id in _candidate_targets(action, npc, world):
-            reason = requirements_met(action, npc, world, target_id)
+            if purse_short:
+                reason = "not enough gold"
+            elif trainer_action:
+                cls = world.npcs[target_id].cls
+                if cls not in by_class:
+                    by_class[cls] = requirements_met(action, npc, world, target_id)
+                reason = by_class[cls]
+            else:
+                reason = requirements_met(action, npc, world, target_id)
             if reason is not None:
                 candidates.append(Candidate(action_id, target_id, eligible=False, reason=reason))
                 continue

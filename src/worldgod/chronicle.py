@@ -115,6 +115,9 @@ def chronicle(world, content, chapter_cycles: int | None = None) -> list[dict]:
         title = f"Chapter {index + 1}: {rng.choice(CHAPTER_TITLES)}"
         sections.append({"title": f"{title} (cycles {start} to {end})", "paragraphs": [" ".join(paragraph_parts)]})
 
+    if not world.snapshots:  # snapshots are taken on the slow tick, so a short age may have none yet
+        sections.append({"title": "Epilogue", "paragraphs": ["The age has not yet reached its first slow tick."]})
+        return sections
     final = world.snapshots[-1]
     ranked = sorted(world.factions.values(), key=lambda f: final.faction_power.get(f.id, 0), reverse=True)
     epilogue = [

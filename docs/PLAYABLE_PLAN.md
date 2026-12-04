@@ -183,3 +183,34 @@ Updated by the project lead. Uncommitted unless marked.
 
 Design rule added during M3: a town choice is made before the cycle and travels with the action as part of the
 intent. Choices that can't be made up front are prompts, which block the cycle until answered.
+
+## Scripted playtest record (T21)
+
+- **Script:** `tests/playtest/scripted_playtest.py`
+- **Recorded:** 2026-12-01
+- **Seed:** `scripted-playtest`, 30 cycles, one player with the first class on the creation menu.
+- **Digest:** `3ab1fc588e53b7aa` (the same on two runs)
+- **Final state:** cycle 30, 662 people.
+- **Dungeon step:** not reached in these 30 cycles (no dungeon was open to the character), so the enter step didn't run.
+  A longer run, or a seed with an earlier dungeon, would exercise it.
+
+The digest is printed, not asserted. A change that moves it is a change to look at.
+
+## Dungeon run record (T21)
+
+- **Script:** `tests/playtest/scripted_playtest.py dungeon demo 1500 <log file>`
+- **Recorded:** 2026-12-02
+- **Seed:** `demo`. Setup: the character starts in the capital and is moved to Lowmere, where a rank F dungeon appears
+  early. The first combat-caste class on the creation menu. One companion (`commoner-lowmere-0-0`).
+- **Entry:** beat 720, into `dungeon_god-1`.
+- **Outcome:** cleared in two combat turns (one blow on `1-foe`). The run stops when the outcome is set, at beat 721.
+  Last dungeon event: "Tess enters dungeon_god-1: cleared."
+- **Digest:** `441fc203bbd732cd`, since the run record gained the per-room list (`rooms`, from the room choices). Two PyPy
+  3.12 runs gave it, and the outcome, beats and turns are unchanged. With that list taken out of the run record, the same
+  run hashes to `fe13afe4f9df827a`, the digest recorded before the room choices. (That earlier digest: two PyPy 3.12.15
+  runs gave it at 34 s each, and a CPython 3.13 run gave it too, at 71 s; the CPython run is slower, and the cause is not
+  checked. A rerun after the log-label fix gave the same digest again.)
+- **Combat turns and room questions:** the run answers each seated combat turn and each room question through
+  `session.combat_act`. Without answers, the cycle blocks at the first turn, which was the cause of earlier timeouts.
+
+The 30-cycle digest above is unchanged. This digest covers the dungeon run only.

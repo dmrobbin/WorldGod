@@ -1,0 +1,105 @@
+"""A player's character outside the seat (docs/PLAYABLE_PLAN.md, T11): claim an existing person, abandon them back to the
+CPU, log off in a town, and become a stand-in when absent too long. Everything is keyed by player id.
+
+  - claim: a player takes up one existing person. Their status and role stay with the person.
+  - abandon: the person returns to the CPU at the next beat, with their status as it now is.
+  - log off: only in a town. A held character costs nothing: no wages, rent, tax or food while held.
+  - stand-in: a character absent past the timeout cannot be affected by other people's actions, but still pays upkeep.
+  - death: an automatic abandon. The player is returned to character creation through world.released_players.
+"""
+from __future__ import annotations
+
+from .model import Event
+
+
+def character_of(world, player_id: str):
+    """The person this player controls, or None."""
+    return next((n for n in world.npcs.values() if n.controlled_by == player_id), None)
+
+
+def is_held(person) -> bool:
+    return bool(getattr(person, "held", False))
+
+
+def is_stand_in(person) -> bool:
+    return bool(getattr(person, "stand_in", False))
+
+
+def untouchable(person) -> bool:
+    """A held or stand-in character cannot die, and cannot be harmed by a battle or an ordeal (Daryl's decision on the
+    king: a player never comes back to a dead character). Orders from the realm still come from them."""
+    return is_held(person) or is_stand_in(person)
+
+
+def _say(world, person, text: str) -> None:
+    world.events.append(Event(cycle=world.cycle, kind="player", text=text, actor=person.id))
+
+
+def claim(world, content, player_id: str, npc_id: str) -> str | None:
+    """Take up an existing person. Returns None if it worked, or the reason it did not."""
+    from .rules import is_human
+    if character_of(world, player_id) is not None:
+        return "you already control a character"
+    person = world.npcs.get(npc_id)
+    if person is None:
+        return f"there is no one called {npc_id}"
+    if person.controlled_by:
+        return f"{person.name} is already controlled by another player"
+    if not is_human(world, person):
+        return f"{person.name} is not a person who can be taken up"
+    person.controlled_by = player_id
+    person.held = False
+    person.stand_in = False
+    _say(world, person, f"{player_id} takes up the life of {person.name}.")
+    return None
+
+
+def abandon(world, player_id: str) -> str | None:
+    """Give the character back to the CPU. They act again from the next beat, with the status they have now."""
+    person = character_of(world, player_id)
+    if person is None:
+        return "you control no character"
+    person.controlled_by = ""
+    person.held = False
+    person.stand_in = False
+    _say(world, person, f"{person.name} returns to the realm, and goes on as before.")
+    return None
+
+
+def log_off(world, player_id: str) -> str | None:
+    """Log off, only in a town. The character is held: it costs nothing until the player logs on again."""
+    person = character_of(world, player_id)
+    if person is None:
+        return "you control no character"
+    if not any(s.region == person.region for s in world.settlements.values()):
+        return "a character can only log off in a town"
+    person.held = True
+    _say(world, person, f"{person.name} is held in {world.regions[person.region].name} until the player returns.")
+    return None
+
+
+def log_on(world, player_id: str) -> str | None:
+    person = character_of(world, player_id)
+    if person is None:
+        return "you control no character"
+    person.held = False
+    person.stand_in = False
+    _say(world, person, f"{person.name} is back with the player.")
+    return None
+
+
+def mark_stand_in(world, player_id: str) -> str | None:
+    """Called once a character has been absent past the timeout: they become a stand-in."""
+    person = character_of(world, player_id)
+    if person is None:
+        return "you control no character"
+    person.stand_in = True
+    _say(world, person, f"{person.name} is absent, and stands in for the player.")
+    return None
+
+
+def released_on_death(world, person) -> None:
+    """A controlled character died: their player is released, and returns to character creation."""
+    if person.controlled_by:
+        world.released_players.append(person.controlled_by)
+        _say(world, person, f"{person.name} has fallen, and their player returns to character creation.")

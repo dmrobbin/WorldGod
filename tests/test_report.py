@@ -63,7 +63,8 @@ def test_report_is_well_formed(content):
 
 
 def test_report_shows_the_decision_reasons(content):
-    html = render_report(_run(content, 2), content)
+    # People decide on the action tick (every 12 beats), so one full action tick is needed for decisions to show.
+    html = render_report(_run(content, 12), content)
     assert "score" in html and "gain" in html and "risk" in html
     assert "ineligible" in html  # ruled-out options are shown, not hidden
 

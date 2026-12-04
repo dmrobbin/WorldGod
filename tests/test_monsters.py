@@ -5,6 +5,7 @@ import pytest
 
 from worldgod.content import build_world, load_content
 from worldgod.cycle import run_cycle
+from beats import one_stage_per_beat
 from worldgod.factions import choose_order
 from worldgod.report import render_report, turning_points
 
@@ -65,6 +66,7 @@ def test_turning_points_finds_peaks_and_troughs():
 
 
 def test_report_numbers_turning_points_and_names_their_cause(content):
+    one_stage_per_beat(content)  # the balance record is on the slow tick; this test reads twelve cycles of it, as before
     world = fresh(content, "report-turns")
     for _ in range(12):
         run_cycle(world, content, [])
@@ -75,6 +77,7 @@ def test_report_numbers_turning_points_and_names_their_cause(content):
 
 
 def test_every_change_to_the_realm_is_recorded_with_a_cause(content):
+    one_stage_per_beat(content)  # balance moves on the slow tick; this test reads five cycles of it, as before
     world = fresh(content, "ledger")
     for _ in range(5):
         run_cycle(world, content, [])

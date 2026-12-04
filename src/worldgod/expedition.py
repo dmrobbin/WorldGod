@@ -26,13 +26,14 @@ from .model import Event, Party
 from .rules import is_human
 
 
-def rest_in_safe_room(world, combat_cfg: dict, fighters: list, people: dict) -> bool:
+def rest_in_safe_room(world, combat_cfg: dict, fighters: list, people: dict, use_kit: bool = True) -> bool:
     """A safe room: one camp kit, carried by someone in the party, heals every fighter in it, and that kit is used up.
-    Mana comes back for everyone, kit or no kit. Returns whether a kit was used."""
+    Mana comes back for everyone, kit or no kit. Returns whether a kit was used. A party that chooses to keep its kit
+    (use_kit False) rests without using one."""
     from .mana import rest as mana_rest
     item = combat_cfg["camp_item"]
-    carrier = next((people[f.key] for f in fighters if f.key in people and people[f.key].inventory.get(item, 0) >= 1),
-                   None)
+    carrier = None if not use_kit else next(
+        (people[f.key] for f in fighters if f.key in people and people[f.key].inventory.get(item, 0) >= 1), None)
     if carrier is not None:
         carrier.inventory[item] -= 1
         for f in fighters:
@@ -83,14 +84,18 @@ def form_party(world, content, member_ids: list[str], party_id: str | None = Non
     return party
 
 
-def run(world, content, dungeon, party: Party, rng, cycle: int) -> dict:
-    """Send a party through a dungeon. Returns the record of the run (also kept in world.expeditions)."""
+def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | None = None) -> dict:
+    """Send a party through a dungeon. Returns the record of the run (also kept in world.expeditions).
+
+    policy holds the party's choices, given up front: "chests" is "open" (the default) or "skip" (a cleared room's chests
+    are left where they are), and "camp" is "use" (the default) or "skip" (the party keeps its camp kit in a safe room)."""
+    policy = policy or {}
     cfg = content.config["dungeons"]
     combat_cfg = content.config["combat"]
     dungeon.last_entered = cycle  # regeneration waits until no one has entered for rest_cycles
     record = {"cycle": cycle, "dungeon": dungeon.id, "theme": dungeon.theme, "party": party.id,
               "members": [], "outcome": "", "rooms_cleared": 0, "downed": [], "downed_ids": [], "died": [], "coin": 0.0,
-              "loot": {}, "xp": 0.0, "dungeon_rank": dungeon.rank, "party_rank": "", "log": []}
+              "loot": {}, "xp": 0.0, "dungeon_rank": dungeon.rank, "party_rank": "", "log": [], "rooms": []}
 
     members = [m for m in (_living_person(world, pid) for pid in party.members) if m is not None]
     record["members"] = [m.name for m in members]
@@ -131,19 +136,45 @@ def run(world, content, dungeon, party: Party, rng, cycle: int) -> dict:
             record["downed_ids"].append(key)
             record["log"].append(f"{person.name} is downed.")
 
+    def snap(entry: dict) -> None:
+        """The party's hit points after a room, for the run's room-by-room record."""
+        entry["party_hp"] = [{"id": key, "name": people[key].name, "hp": round(fighters[key].hp, 2)}
+                             for key in fighters if key in people]
+
     outcome = "cleared"
     sealed = False  # a castle room has been entered: no retreat from here
+    from .combat import party_seat
+    room_seat = party_seat(world, members)  # a seated member answers the questions a room asks; a CPU party is never asked
     for index, room in enumerate(dungeon.rooms):
         if room.locked:
             sealed = True
         if not standing():
             outcome = "wiped"
             break
+        entry = {"index": index, "kind": room.kind, "label": getattr(room, "label", room.kind),
+                 "can_retreat": not sealed, "outcome": None, "fight": None, "chests": None, "camp": None,
+                 "party_hp": []}
+        record["rooms"].append(entry)
         if room.kind in ("encounter", "boss"):
+            if room_seat is not None and not sealed:  # the party may retreat here, so the seat decides: fight or retreat
+                answer = room_seat.ask({"id": f"room-{index}", "kind": "room", "room": index, "room_kind": room.kind,
+                                        "label": room.label, "question": "fight or retreat",
+                                        "options": ["fight", "retreat"]})
+                if answer.get("choice") == "retreat":
+                    entry["outcome"] = "retreated"
+                    record["log"].append(f"The party retreats from the {room.label} without a fight.")
+                    snap(entry)
+                    outcome = "retreated"
+                    break
             foe_key = f"{index}-foe"
             foes = [combatant_of_monster(room, foe_key, room.label)]
-            result = fight(content, rng, standing(), foes, can_flee=not sealed)
+            from .combat import seated_controllers
+            fighting = standing()
+            live = {"log": [], "round": 0}  # the fight's round and turn order, for the page's timeline
+            result = fight(content, rng, fighting, foes, can_flee=not sealed, live=live,
+                           controllers=seated_controllers(world, fighting, foes, can_flee=not sealed, live=live))  # a controlled member waits for their turn
             record["log"].extend(result.log)
+            entry["fight"] = {"foe": room.label, "winner": result.winner, "rounds": result.rounds}
             for key in fighters:
                 if key in people and key in result.hp:
                     fighters[key].hp = result.hp[key]
@@ -163,10 +194,15 @@ def run(world, content, dungeon, party: Party, rng, cycle: int) -> dict:
                 party.stash[material] = party.stash.get(material, 0.0) + amount
             if result.winner == "fled":
                 outcome = "retreated"
+                entry["outcome"] = "retreated"
+                snap(entry)
                 break
             if result.winner == "foes":
                 outcome = "wiped"
+                entry["outcome"] = "wiped"
+                snap(entry)
                 break
+            entry["outcome"] = "won"
             record["rooms_cleared"] += 1
             if room.kind == "boss":
                 paid = dungeon_ops.pay_out(world, content, dungeon, room.coin,
@@ -179,14 +215,27 @@ def run(world, content, dungeon, party: Party, rng, cycle: int) -> dict:
                 c.hp = max(0.0, c.hp - room.damage)
                 settle(c.key)
             record["log"].append(f"A trap springs on the party for {room.damage:.1f} each.")
+            entry["outcome"] = "trap"
+            entry["damage"] = room.damage
             record["rooms_cleared"] += 1
         elif room.kind == "camp":  # a safe room: a camp kit heals everyone in it
             here = standing()
-            used = rest_in_safe_room(world, combat_cfg, here, people)
+            use_kit = policy.get("camp", "use") == "use"
+            if room_seat is not None:  # the seat decides for this room: use or skip the camp kit
+                answer = room_seat.ask({"id": f"room-{index}-camp", "kind": "room", "room": index, "room_kind": "camp",
+                                        "label": room.label, "question": "use or skip the camp kit",
+                                        "options": ["use", "skip"]})
+                use_kit = answer.get("choice") != "skip"
+            used = rest_in_safe_room(world, combat_cfg, here, people, use_kit=use_kit)
+            entry["camp"] = {"choice": "use" if use_kit else "skip", "kit_used": used}
+            entry["outcome"] = "rested"
             for c in here:
                 settle(c.key)
-            record["log"].append("The party rests in a safe room. A camp kit is used up and everyone is healed."
-                                 if used else "The party rests in a safe room, but no one carries a camp kit.")
+            if not use_kit:
+                record["log"].append("The party rests in a safe room and keeps its camp kit.")
+            else:
+                record["log"].append("The party rests in a safe room. A camp kit is used up and everyone is healed."
+                                     if used else "The party rests in a safe room, but no one carries a camp kit.")
             record["rooms_cleared"] += 1
         elif room.kind == "treasure":
             recipients = [people[c.key] for c in standing() if c.key in people]
@@ -194,8 +243,22 @@ def run(world, content, dungeon, party: Party, rng, cycle: int) -> dict:
                                        f"treasure from {dungeon.id}")
             record["coin"] += paid
             record["log"].append(f"The party finds {paid:.1f} coin.")
+            entry["outcome"] = "treasure"
+            entry["coin"] = paid
             record["rooms_cleared"] += 1
-        _open_room_chests(room, index, opened, record)
+        chest_count = len(room.chests)
+        chests_open = policy.get("chests", "open") == "open"
+        if chest_count and room_seat is not None:  # the seat decides for this room: open or skip
+            answer = room_seat.ask({"id": f"room-{index}-chests", "kind": "room", "room": index,
+                                    "room_kind": "chests", "label": room.label, "question": "open or skip the chests",
+                                    "options": ["open", "skip"]})
+            chests_open = answer.get("choice") != "skip"
+        if chest_count:
+            entry["chests"] = ({"opened": chest_count, "skipped": 0} if chests_open
+                               else {"opened": 0, "skipped": chest_count})
+        if chests_open:
+            _open_room_chests(room, index, opened, record)
+        snap(entry)  # the party's hit points once the room is done
 
     if outcome == "wiped":  # the chests go back to the rooms they came from; the dungeon keeps them
         for index, chest in opened:

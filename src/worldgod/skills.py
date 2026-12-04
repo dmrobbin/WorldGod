@@ -9,6 +9,7 @@ from __future__ import annotations
 import random
 
 from .gear import worn, worn_items
+from .model import Event
 
 
 def skill(content, sid: str) -> dict:
@@ -86,16 +87,97 @@ def learn(world, person, content) -> list[str]:
                     continue  # the slot is already filled
                 options = sorted(o for o, s in content.skills.items()
                                  if s.get("choice") == slot and learnable(content, person, o, world))
+                if is_controlled(person):  # a player's character is asked, not chosen for: the pick waits for an answer
+                    _offer_slot(person, slot, options, content)
+                    continue
                 pick = random.Random(f"{world.seed}:choice:{person.id}:{slot}").choice(options)
                 if sid != pick:
                     continue
-            person.skills.append(sid)
-            person.skill_levels[sid] = person.level  # the level it was learned at, shown beside it
+            _grant(world, person, content, sid)
             new.append(sid)
-            person.spell_picks += content.skills[sid].get("spell_picks", 0)  # the spell book grants picks
-            person.focus_picks += content.skills[sid].get("focus_picks", 0)  # and the spell focus
             found = True
     return new
+
+
+def is_controlled(person) -> bool:
+    """True for a person a player controls. Players (the seats in world.players) and CPU people have no such choice."""
+    return bool(getattr(person, "controlled_by", ""))
+
+
+def _grant(world, person, content, sid: str) -> None:
+    """Give a person a skill and what it carries. A spell book grants spell picks, and the spell focus grants focus picks.
+    A player's character is offered its spell picks as pending picks, rather than being given them."""
+    person.skills.append(sid)
+    person.skill_levels[sid] = person.level  # the level it was learned at, shown beside it
+    spell_picks = content.skills[sid].get("spell_picks", 0)
+    if is_controlled(person):
+        for _ in range(spell_picks):
+            _offer_spell(person, content)
+    else:
+        person.spell_picks += spell_picks
+    person.focus_picks += content.skills[sid].get("focus_picks", 0)
+
+
+def _offer_slot(person, slot: str, options: list[str], content) -> None:
+    """Offer a controlled person the choice of one skill in a slot, once. The answer comes back as a pick on an intent."""
+    pid = f"slot:{slot}"
+    if any(p["id"] == pid for p in person.pending_picks):
+        return
+    person.pending_picks.append({
+        "id": pid, "kind": "skill", "label": f"Choose a {slot.replace('_', ' ')} skill",
+        "options": [{"id": o, "label": content.skills[o]["label"]} for o in options],
+    })
+
+
+def _offer_spell(person, content) -> None:
+    """Offer a controlled person one spell from the lists their class may draw on, that they do not know yet."""
+    from .spells import level_needed, usable_by
+    options = sorted(s for s in content.spells if usable_by(content, person.cls, s)
+                     and s not in person.known_spells and person.level >= level_needed(content, s))
+    if not options:
+        return  # nothing to offer, so the pick is not kept
+    count = sum(1 for p in person.pending_picks if p["kind"] == "spell")
+    person.pending_picks.append({
+        "id": f"spell:{len(person.known_spells)}:{count + 1}", "kind": "spell", "label": "Choose a spell",
+        "options": [{"id": s, "label": content.spells[s]["label"]} for s in options],
+    })
+
+
+def apply_picks(world, content, intents, n: int) -> None:
+    """Apply the answers to pending picks that came in on this cycle's intents, before the cycle's level-ups. An answer
+    names the pending pick and one of its options, as payload choices {"pick": {"id": ..., "choice": ...}}. A bad answer
+    is a logged failure, and the pick stays pending."""
+    for intent in intents:
+        answer = ((intent.payload or {}).get("choices") or {}).get("pick")
+        if not answer:
+            continue
+        person = world.npcs.get(intent.actor_id)
+        if person is None or not is_controlled(person):
+            _pick_failed(world, n, intent.actor_id, "no pick is waiting for them")
+            continue
+        pending = next((p for p in person.pending_picks if p["id"] == answer.get("id")), None)
+        if pending is None:
+            _pick_failed(world, n, person.id, "that pick is no longer waiting")
+            continue
+        choice = answer.get("choice")
+        if choice not in {o["id"] for o in pending["options"]}:
+            _pick_failed(world, n, person.id, "that is not one of the options")
+            continue
+        if pending["kind"] == "skill":
+            if choice in person.skills or not learnable(content, person, choice, world):
+                _pick_failed(world, n, person.id, "they do not qualify for it")
+                continue
+            _grant(world, person, content, choice)
+            text = f"{person.name} learns {content.skills[choice]['label']}."
+        else:
+            person.known_spells.append(choice)
+            text = f"{person.name} learns the spell {content.spells[choice]['label']}."
+        person.pending_picks.remove(pending)
+        world.events.append(Event(cycle=n, kind="pick", text=text, actor=person.id))
+
+
+def _pick_failed(world, n: int, actor_id: str, reason: str) -> None:
+    world.events.append(Event(cycle=n, kind="failed", text=f"{actor_id} could not choose: {reason}.", actor=actor_id))
 
 
 def wearing(world, person, condition: str) -> bool:

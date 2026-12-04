@@ -5,6 +5,7 @@ import pytest
 from worldgod.character import STATS, advance, experience_for, grow, xp_cost, xp_to_reach
 from worldgod.content import build_world, load_content
 from worldgod.cycle import run_cycle
+from beats import one_stage_per_beat
 
 CONTENT_DIR = Path(__file__).resolve().parents[1] / "content"
 
@@ -152,6 +153,7 @@ def test_a_blessing_increases_the_faithful_reward(content):
 
 
 def test_only_survivors_earn_their_experience(content):
+    one_stage_per_beat(content)  # deaths and experience run on the action tick; this test needs them on the next beat
     from standins import stand_in
     world = fresh(content)
     person = stand_in(world, content, "sable", "duelist", "crown", "capital", level=10)

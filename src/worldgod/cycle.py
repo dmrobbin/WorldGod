@@ -85,52 +85,64 @@ def run_cycle(world: World, content, player_intents=(), progress=None) -> list[E
     world.contested_this_cycle = set()
     world.drained_this_cycle = set()
     world.laid_low = set()
+    from .skills import apply_picks
+    apply_picks(world, content, player_intents, n)  # every beat: answers to pending picks land before anything else
+    from .schedule import due_clocks
+    due = due_clocks(world, content)  # which slow systems are due on this beat (see schedule.py)
     prog.stage("Deaths and succession")
-    resolve_deaths(world, content, n)  # the fallen do not act this cycle
-    from .succession import ensure_heirs
-    ensure_heirs(world, content, n)     # a realm with a king or queen always has a prince or princess to take the throne
-    regenerate(world, content)          # mana comes back; reserved mana does not
-    from .combat import recover_wounds
-    recover_wounds(world)               # hurt people recover a little each cycle
+    if due.action:
+        resolve_deaths(world, content, n)  # the fallen do not act this cycle
+        from .succession import ensure_heirs
+        ensure_heirs(world, content, n)     # a realm with a king or queen always has a prince or princess to take the throne
+        regenerate(world, content)          # mana comes back; reserved mana does not
+        from .combat import recover_wounds
+        recover_wounds(world)               # hurt people recover a little each cycle
     prog.stage("Skills and passives")
-    for person, sid, on in update_passives(world, content, n):
-        name = content.skills[sid]["label"]
-        _event(world, n, "skill", f"{person.name} {'draws on' if on else 'lets go of'} {name}.", actor=person.id)
+    if due.action:
+        for person, sid, on in update_passives(world, content, n):
+            name = content.skills[sid]["label"]
+            _event(world, n, "skill", f"{person.name} {'draws on' if on else 'lets go of'} {name}.", actor=person.id)
     prog.stage("Population, raids and recruits")
-    spawn_and_expire(world, content, n)  # bandit raids come and go
-    grow_population(world, content, n)   # people are born where there is room
-    regulate(world, content, n)          # adventurers enter the realm while it is short of its ratio
-    for queen in queen_spawns(world, content, n):  # the brood queen lays her clutch, costing no food
-        _event(world, n, "brood", f"{queen.name} lays a clutch in {world.regions[queen.region].name}.",
-               actor=queen.id)
-    from .brood import expand
-    for creature in expand(world, content, n):  # a crowded brood spills into the land beside it
-        _event(world, n, "brood", f"{creature.name} crosses into {world.regions[creature.region].name}.",
-               actor=creature.id)
+    if due.slow:
+        spawn_and_expire(world, content, n)  # bandit raids come and go
+        grow_population(world, content, n)   # people are born where there is room
+        regulate(world, content, n)          # adventurers enter the realm while it is short of its ratio
+        for queen in queen_spawns(world, content, n):  # the brood queen lays her clutch, costing no food
+            _event(world, n, "brood", f"{queen.name} lays a clutch in {world.regions[queen.region].name}.",
+                   actor=queen.id)
+        from .brood import expand
+        for creature in expand(world, content, n):  # a crowded brood spills into the land beside it
+            _event(world, n, "brood", f"{creature.name} crosses into {world.regions[creature.region].name}.",
+                   actor=creature.id)
     from .monsters import evolve_monsters
     prog.stage("Brood and monsters")
-    evolve_monsters(world, content, n)   # monsters evolve once their bio-mass and requirements are met
+    if due.strategic:
+        evolve_monsters(world, content, n)   # monsters evolve once their bio-mass and requirements are met
     prog.stage("Payroll, food and taxes")
-    payroll(world, content, n)           # employees are paid first; those unpaid refuse to work
-    open_subsidies(world, content)       # realms set aside coin to help the specialists their people cannot pay
-    produce_and_eat(world, content, n)   # land yields goods, and people buy and eat food
-    living_costs(world, content)         # rent and tax are paid to the settlement
-    remit(world, content)                # governors send the king's share to the treasury
-    public_spending(world, content)      # and the realm spends its surplus on its people
-    fund_guilds(world, content)          # the realm funds the adventurers' guilds, as a social service
+    if due.slow:
+        from .money import collect_levies
+        collect_levies(world)                # levies that actions set up since the last slow tick are taken now
+        payroll(world, content, n)           # employees are paid first; those unpaid refuse to work
+        open_subsidies(world, content)       # realms set aside coin to help the specialists their people cannot pay
+        produce_and_eat(world, content, n)   # land yields goods, and people buy and eat food
+        living_costs(world, content)         # rent and tax are paid to the settlement
+        remit(world, content)                # governors send the king's share to the treasury
+        public_spending(world, content)      # and the realm spends its surplus on its people
+        fund_guilds(world, content)          # the realm funds the adventurers' guilds, as a social service
 
     # Goddesses respond to the start-of-cycle realm, then leaders decide, then members act.
     prog.stage("Gods and goddesses")
-    for god in world.gods.values():  # gods gain their power each cycle; they do not act on people
-        income(world, god.id, f"{god.name} gathers power")
-    goddess_assess(world, content, n)
-    decide_orders(world, content, n)
-    run_diplomacy(world, content, n)
-    spread_rumours(world, content)       # word of open dungeons reaches the next regions
-    god_acts(world, content, n)          # the dungeon god, on its schedule, makes a dungeon where it can be cleared
+    if due.strategic:
+        for god in world.gods.values():  # gods gain their power each strategic tick; they do not act on people
+            income(world, god.id, f"{god.name} gathers power")
+        goddess_assess(world, content, n)
+        decide_orders(world, content, n)
+        run_diplomacy(world, content, n)
+        spread_rumours(world, content)       # word of open dungeons reaches the next regions
+        god_acts(world, content, n)          # the dungeon god, on its schedule, makes a dungeon where it can be cleared
 
     prog.stage("Deciding what people do")
-    npc_intents = _npc_intents(world, content, rng, prog)
+    npc_intents = _npc_intents(world, content, rng, prog) if due.action else []  # people decide on the action tick
     # a faction that lays low this cycle generates less chaos and earns less coin
     world.laid_low = {
         world.person(i.actor_id).faction for i in npc_intents
@@ -149,31 +161,47 @@ def run_cycle(world: World, content, player_intents=(), progress=None) -> list[E
     world_intents.sort(key=lambda i: (i.timestamp, i.actor_id))
     for intent in world_intents:
         if intent.kind == "action":
-            _apply_action(intent, world, content, rng, n)
+            # a player's town choices (piece, option, essence) travel with the intent, so nothing asks mid-cycle
+            world.choices = dict((intent.payload or {}).get("choices") or {})
+            try:
+                _apply_action(intent, world, content, rng, n)
+            finally:
+                world.choices = {}
         elif intent.kind == "deliver":
             _deliver(intent, world, n)
+        elif intent.kind == "pick":
+            pass  # a pick answer: apply_picks has already applied it at the start of the cycle
+        elif intent.kind == "enter":
+            _enter(intent, world, content, n)
         else:
             raise ValueError(f"unknown intent kind {intent.kind!r}")
 
     prog.stage("Adventurers and wild creatures")
-    adventure(world, content, n)         # guilds enlist, rest, send parties into dungeons, and buy their loot
-    resolve_deaths(world, content, n)
+    if due.action:
+        adventure(world, content, n)         # guilds enlist, rest, send parties into dungeons, and buy their loot
+        resolve_deaths(world, content, n)
     from .wild import resolve_wild, spawn_wild
-    spawn_wild(world, content, n)        # wild creatures come and go outside the settlements
-    resolve_wild(world, content, n)      # brood and guards hunt them: XP for the killer, meat for the brood
+    if due.slow:
+        spawn_wild(world, content, n)        # wild creatures come and go outside the settlements
+        resolve_wild(world, content, n)      # brood and guards hunt them: XP for the killer, meat for the brood
     prog.stage("Experience and balance")
-    _grant_xp(world, content, n)  # only people who survived the cycle earn their experience
-    messages, balance_record = update_balance(world, content)
-    world.balance_log.append(balance_record)
-    for message in messages:
-        _event(world, n, "balance", message)
-    decay_relations(world, content.config["relations"]["decay"])
-    regenerate_dungeons(world, content, n)  # scratch: treasure regrows in dungeons nobody has entered
-    expire_due(world, n)                 # dungeons that were never cleared collapse, returning their power
-    _expire_echoes(world, n)
+    if due.action:
+        _grant_xp(world, content, n)  # only people who survived the action tick earn their experience
+    if due.slow:
+        messages, balance_record = update_balance(world, content)
+        world.balance_log.append(balance_record)
+        for message in messages:
+            _event(world, n, "balance", message)
+        regenerate_dungeons(world, content, n)  # scratch: treasure regrows in dungeons nobody has entered
+        expire_due(world, n)                 # dungeons that were never cleared collapse, returning their power
+    if due.strategic:
+        decay_relations(world, content.config["relations"]["decay"])
+    if due.action:
+        _expire_echoes(world, n)
     prog.stage("Checks")
-    for problem in check_invariants(world):
-        _event(world, n, "invariant", problem)
+    if due.slow:  # the invariant checks run on the slow tick; the snapshot is taken every beat
+        for problem in check_invariants(world):
+            _event(world, n, "invariant", problem)
     realm = content.config["factions"]["roles"]["realm"]
     world.snapshots.append(Snapshot(
         cycle=n,
@@ -294,6 +322,11 @@ def _apply_action(intent: Intent, world: World, content, rng, n: int) -> None:
         _event(world, n, "failed", f"{intent.actor_id} could not act: they have fallen.",
                actor=intent.actor_id, action=intent.action_id)
         return
+    target = world.npcs.get(intent.target_id) if intent.target_id else None
+    if target is not None and getattr(target, "stand_in", False):  # a stand-in cannot be affected by other people's actions
+        _event(world, n, "failed", f"{intent.actor_id} could not act: {target.name} cannot be affected.",
+               actor=intent.actor_id, action=intent.action_id)
+        return
     actor = entity(world, intent.actor_id)
 
     reason = requirements_met(action, actor, world, intent.target_id)
@@ -371,6 +404,24 @@ def _spawn_echo(world: World, content, thief: Player, victim_id: str, loot: dict
     )
     world.thefts.append(Theft(cycle=n, victim=victim_id, thief=thief.id, echo_id=echo_id))
     _event(world, n, "echo", f"Word spreads of a masked thief in {region.name}.", actor=thief.id)
+
+
+def _enter(intent: Intent, world: World, content, n: int) -> None:
+    """A controlled person enters a dungeon, with the companions and choices named on the intent (see dungeon_choices)."""
+    from .dungeon_choices import enter_dungeon
+    person = world.npcs.get(intent.actor_id)
+    if person is None:
+        _event(world, n, "failed", f"{intent.actor_id} could not enter a dungeon: they have fallen.",
+               actor=intent.actor_id, action="enter")
+        return
+    payload = intent.payload or {}
+    record = enter_dungeon(world, content, person, payload.get("dungeon", ""), payload.get("companions", []),
+                           payload.get("choices", {}), n)
+    if "reason" in record:
+        _event(world, n, "failed", f"{person.name} could not enter: {record['reason']}.", actor=person.id, action="enter")
+    else:
+        _event(world, n, "dungeon", f"{person.name} enters {record['dungeon']}: {record['outcome']}.",
+               actor=person.id, action="enter")
 
 
 def _fallen(intent: Intent, world: World, n: int) -> bool:

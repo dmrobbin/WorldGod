@@ -17,13 +17,16 @@ def _say(world, n: int, kind: str, text: str, actor: str | None = None) -> None:
 
 
 def resolve_deaths(world, content, n: int) -> None:
+    from .playerchar import untouchable
     threshold = content.config["succession"]["death_power"]
     for npc in sorted(list(world.npcs.values()), key=lambda p: p.id):
-        if npc.power <= threshold:
+        if npc.power <= threshold and not untouchable(npc):  # a held or stand-in character cannot die
             _die(world, content, npc, n)
 
 
 def _die(world, content, npc, n: int) -> None:
+    from .playerchar import released_on_death
+    released_on_death(world, npc)  # a controlled character's death is an automatic abandon (docs/PLAYABLE_PLAN.md)
     del world.npcs[npc.id]
     world.dead[npc.id] = npc
     world.death_cycle[npc.id] = n

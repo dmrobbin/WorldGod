@@ -23,6 +23,9 @@ from .skills import passive_total, skill
 
 
 def _standing(world, person) -> bool:
+    from .playerchar import untouchable
+    if untouchable(person):  # a held or stand-in character is not drawn into a battle
+        return False
     return person.power > world.settings["succession"]["death_power"] and (person.hp < 0 or person.hp > 0)
 
 
@@ -182,7 +185,10 @@ def battle(world, actor, region, rng) -> bool:
         group_a, group_d = a_pool[:group], d_pool[:group]
         party = [_fighter(world, p, "party") for p in group_a]
         foes = [_fighter(world, p, "foes", fortress) for p in group_d]
-        result = fight(content, rng, party, foes, can_flee=False)
+        from .combat import seated_controllers
+        live = {"log": [], "round": 0}  # the fight's round and turn order, for a seated soldier's timeline
+        result = fight(content, rng, party, foes, can_flee=False, live=live,
+                       controllers=seated_controllers(world, party, foes, can_flee=False, live=live))  # a controlled soldier waits for their turn
         by_id = {p.id: p for p in group_a + group_d}
         for pid, person in by_id.items():
             person.hp = result.hp.get(pid, person.hp)

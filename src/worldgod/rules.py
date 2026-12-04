@@ -8,6 +8,7 @@ from .gear import claimable, equip, forge, fully_equipped, on_ground, sell
 from .money import customers_coin
 from .model import NPC, World, clamp
 from .relations import get_relation
+from .progression import prerequisites_met, training_cost  # progression imports only model, so this cannot loop
 
 # Effect keys handled directly. Prefixed keys (target_stock_*, stock_*) are handled too.
 SIMPLE_EFFECTS = {
@@ -103,6 +104,10 @@ def requirements_met(action: dict, actor, world: World, target_id: str | None = 
         payer = world.npcs.get(item.owner, actor) if item.owner else actor
         if carried_essence(world, payer) is None:
             return "they carry no brood essence to imbue it with"
+        if "option" in world.choices and world.choices["option"] not in enchant_options_for(world.content, item):
+            return "that enchantment does not suit this piece"
+        if "essence" in world.choices and payer.inventory.get(f"brood_essence_{world.choices['essence']}", 0.0) < 1.0:
+            return "they do not carry that grade of essence"
         cheapest = min(enchant_cost(world.content, o) for o in enchant_options_for(world.content, item))
         if coin_of(world, payer) < cheapest:
             return "the owner cannot afford the attempt"
@@ -282,7 +287,6 @@ def requirements_met(action: dict, actor, world: World, target_id: str | None = 
         if kind == "hostile_in_region" and not is_enemy(world, actor, target):
             return "not an enemy"
     elif kind == "trainer_in_region":
-        from .progression import prerequisites_met, training_cost
         trainer = world.npcs.get(target_id)
         if trainer is None or trainer.region != actor.region or trainer.id == actor.id:
             return "no trainer is here"
@@ -290,11 +294,11 @@ def requirements_met(action: dict, actor, world: World, target_id: str | None = 
             return "the protected cannot change class"
         if trainer.cls == actor.cls:
             return "already of that class"
+        if actor.wealth < training_cost(world.content, trainer.cls):  # the cheap check first: most candidates fail it
+            return "cannot afford the training"
         reason = prerequisites_met(world, actor, trainer.cls)
         if reason is not None:
             return reason
-        if actor.wealth < training_cost(world.content, trainer.cls):
-            return "cannot afford the training"
     elif kind == "adjacent_enemy_region":
         if target_id not in world.regions[actor.region].neighbors:
             return "not next door"
@@ -368,15 +372,15 @@ def apply_effects(action: dict, actor, target_id: str | None, world: World, rng)
                             exclude=actor.id)
             if backer is not None:  # the realm covers what the customers could not pay
                 subsidy_for(world, backer, actor, short, label)
-        elif key == "levy":  # taxes and tithes: taken from the people of the region into its settlement
-            from .money import levy, purse_of, treasury_of
+        elif key == "levy":  # taxes and tithes: set up here, taken from the people of the region on the slow tick
+            from .money import purse_of, queue_levy, treasury_of
             dst = purse_of(world, actor.region) or treasury_of(world, actor.region)
             if dst is not None:
                 from .skills import passive_total  # a steward's or king's skill brings in more of the same levy
-                levy(world, actor.region, value * (1 + passive_total(world, actor, "tax_yield")), dst, label)
-        elif key == "loot":  # plunder and extortion: taken from the people of the region by the actor
-            from .money import levy, person_account
-            levy(world, actor.region, value, person_account(world, actor), label)
+                queue_levy(world, actor.region, value * (1 + passive_total(world, actor, "tax_yield")), dst, label)
+        elif key == "loot":  # plunder and extortion: set up here, taken from the people of the region on the slow tick
+            from .money import person_account, queue_levy
+            queue_levy(world, actor.region, value, person_account(world, actor), label)
         elif key == "trade_buy":  # a merchant buys goods from a region's stock at its price
             from .money import person_account, price, purse_of, transfer, treasury_of
             item, qty = value["item"], value["qty"]
@@ -434,12 +438,11 @@ def apply_effects(action: dict, actor, target_id: str | None, world: World, rng)
             from .money import burn, person_account
             item = world.gear[target_id]
             payer = world.npcs.get(item.owner, actor) if item.owner else actor
-            grade = carried_essence(world, payer)
+            grade = world.choices.get("essence") or carried_essence(world, payer)  # a player's choice, else the best carried
             payer.inventory[f"brood_essence_{grade}"] -= 1.0
             options = enchant_options_for(world.content, item)
-            chooser = world.settings.get("option_chooser")  # a player picks the option through here; a computer picks at random
-            option = chooser(world, payer, item, options) if chooser is not None else None
-            if option not in options:
+            option = world.choices.get("option")  # a player's choice, checked in requirements; a computer picks at random
+            if option is None:
                 option = rng.choice(options)
             burn(world, person_account(world, payer), enchant_cost(world.content, option), f"{who} enchants {label(item)}")
             from .skills import passive_total  # an enchanter's skill raises the chance the enchantment takes

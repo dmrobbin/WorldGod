@@ -6,7 +6,7 @@ import pytest
 from worldgod.content import build_world, load_content
 from worldgod.cycle import run_cycle
 from worldgod.economy import _famine
-from worldgod.money import burn, price, total_coin, transfer, trip_profit, treasury_of
+from worldgod.money import burn, collect_levies, price, total_coin, transfer, trip_profit, treasury_of
 from worldgod.rules import apply_effects, requirements_met
 
 CONTENT_DIR = Path(__file__).resolve().parents[1] / "content"
@@ -152,4 +152,6 @@ def test_levies_go_into_the_settlement_purse(content):
         if n.region == "capital":
             n.wealth = max(n.wealth, 1.0)
     apply_effects(content.actions["collect_taxes"], world.npcs["calen"], None, world, random.Random(0))
+    assert spot.purse == before  # the action only sets the levy up; nothing is taken yet (docs/TIMESCALE_PLAN.md)
+    collect_levies(world)  # the slow tick takes it
     assert spot.purse > before

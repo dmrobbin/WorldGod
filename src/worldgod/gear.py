@@ -125,14 +125,12 @@ def can_enhance(content, person) -> bool:
 
 
 def _pick_piece(world, client, kind: str, owned: list[Gear]) -> Gear | None:
-    """The piece to work on. A player's choice goes through world.settings["piece_chooser"], called as
-    chooser(world, client, kind, owned) and returning one of owned or None; a computer takes the highest-value piece."""
+    """The piece to work on. A player's intent names it in its choices (world.choices["piece"]), and it must be one of the
+    client's pieces, or nothing is worked on. A computer, with no choice given, takes the highest-value piece."""
     if not owned:
         return None
-    chooser = world.settings.get("piece_chooser")
-    if chooser is not None:
-        chosen = chooser(world, client, kind, owned)
-        return chosen if chosen in owned else None
+    if "piece" in world.choices:
+        return next((g for g in owned if g.id == world.choices["piece"]), None)
     return max(owned, key=lambda g: (value(world, g), g.id))
 
 

@@ -14,6 +14,7 @@ from __future__ import annotations
 from .model import Event
 from .money import _balance, person_account, purse_of, transfer, treasury_of
 from .rules import is_human
+from .playerchar import is_held  # a held character costs nothing: no food, rent, tax or wages (docs/PLAYABLE_PLAN.md)
 from .retirees import is_retired
 
 
@@ -46,8 +47,8 @@ def buy_food(world, content, per_person: float, limit: float) -> float:
     plan_units: dict[str, float] = {}
     free_units: dict[str, float] = {}
     for person in sorted(world.npcs.values(), key=lambda p: p.id):
-        if not is_human(world, person) or is_retired(person):
-            continue  # retirees are fed by their guild
+        if not is_human(world, person) or is_retired(person) or is_held(person):
+            continue  # retirees are fed by their guild; a held character is fed by no one, and costs nothing
         account = person_account(world, person)
         # a provision passive covers a share of the need from the region's own stock, free, while the land has it
         share = min(1.0, passive_total(world, person, "provision"))
@@ -85,8 +86,8 @@ def living_costs(world, content) -> None:
     from .retirees import is_retired
     cfg = _cfg(content)
     for person in sorted(world.npcs.values(), key=lambda p: p.id):
-        if not is_human(world, person) or is_retired(person):
-            continue  # retirees are kept by their guild: no rent, tax or food
+        if not is_human(world, person) or is_retired(person) or is_held(person):
+            continue  # retirees are kept by their guild: no rent, tax or food; a held character costs nothing
         account = person_account(world, person)
         if account[0] == "treasury":
             continue  # a leader's account is the realm's treasury: the realm does not tax itself
@@ -122,7 +123,7 @@ def payroll(world, content, n: int) -> None:
     world.refusing = set()
     for npc in sorted(world.npcs.values(), key=lambda p: p.id):
         wage = cfg["wages"].get(npc.cls)
-        if wage is None or npc.faction is None or npc.faction not in world.factions:
+        if wage is None or npc.faction is None or npc.faction not in world.factions or is_held(npc):
             continue
         employer = world.factions[npc.faction]
         if employer.treasury >= wage:

@@ -5,30 +5,141 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WorldGod player</title>
 <style>
-  body { font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; padding: 12px; background: #f5f4ef; color: #1d1d1a; }
+  /* Tokens follow the D1 mockup (docs/UI_DIRECTION.md). The battle screen keeps its dark frame in both themes, as the
+     mockup does. */
+  :root {
+    --bg: #f5f4ef; --panel: #fff; --ink: #1d1d1a; --muted: #6b6a62; --line: #d6d3c7;
+    --accent: #2b6f5e; --on-accent: #fff; --tint: #eef5f2; --bad: #a02f20;
+    --b-bg: #0f1110; --b-panel: #1d2421; --b-line: #3e4a43; --b-ink: #eef0ea; --b-muted: #9ba196;
+    --b-now: #7fd3b4; --b-now-tint: #223a31; --b-hp: #c8604f; --b-track: #2a2f2c; --b-head: #b8d8c9; --b-bad: #e8a093;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141513; --panel: #1f211d; --ink: #eeece3; --muted: #a6a396; --line: #3a3d35;
+      --accent: #6cc3a7; --on-accent: #0f1110; --tint: #223a31; --bad: #e27a6b;
+      color-scheme: dark;
+    }
+  }
+  [hidden] { display: none !important; }
+  * { box-sizing: border-box; }
+  body { font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; padding: 12px; background: var(--bg); color: var(--ink); }
   main { max-width: 720px; margin: 0 auto; }
-  section { background: #fff; border: 1px solid #d6d3c7; border-radius: 10px; padding: 12px; margin-bottom: 12px; }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-bottom: 12px; }
   h1 { font-size: 1.2rem; margin: 4px 0 10px; }
   h2 { font-size: 1rem; margin: 0 0 8px; }
-  button { min-height: 40px; padding: 6px 12px; border: 1px solid #d6d3c7; border-radius: 8px; background: #fff; cursor: pointer; margin: 3px; font: inherit; }
-  button:hover:not(:disabled) { border-color: #2b6f5e; }
-  button.primary { background: #2b6f5e; color: #fff; border-color: #2b6f5e; }
-  button:disabled { opacity: 0.5; cursor: not-allowed; }
-  button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #1a4fb8; outline-offset: 2px; }
-  input, select { min-height: 36px; padding: 4px 8px; border: 1px solid #d6d3c7; border-radius: 8px; font: inherit; }
-  .muted { color: #6b6a62; }
-  .bad { color: #a02f20; }
-  .good { color: #2b6f5e; }
-  .menu { padding: 0; margin: 0; }
-  .menu li { list-style: none; margin: 4px 0; }
+  h3 { font-size: 0.92rem; margin: 14px 0 6px; }
+  p { margin: 6px 0; }
+  .muted { color: var(--muted); }
+  .bad { color: var(--bad); }
+  .good { color: var(--accent); }
   .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  /* Buttons and fields: one look everywhere */
+  button { min-height: 40px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); cursor: pointer; margin: 3px; font: inherit; transition: border-color .15s, background-color .15s; }
+  button:hover:not(:disabled) { border-color: var(--accent); background: var(--tint); }
+  button:active:not(:disabled) { transform: translateY(1px); }
+  button.primary, button.primary:hover:not(:disabled) { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  input, select { min-height: 40px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: var(--panel); color: var(--ink); }
+  input[type="checkbox"], input[type="radio"] { min-height: 0; width: 18px; height: 18px; margin: 0 6px 0 0; accent-color: var(--accent); vertical-align: middle; }
+  label { cursor: pointer; }
+  label.muted { cursor: default; }
+
+  /* The turn strip across the top: the character whose turn it is, and whose turn the page is waiting on */
+  #cycleBox { position: sticky; top: 0; z-index: 5; background: var(--panel); border-bottom: 2px solid var(--accent); border-radius: 0 0 10px 10px; }
+  #turnStrip { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 10px; background: var(--tint); border-radius: 8px; margin: 6px 0; font-size: 0.95rem; }
+  #stripWho { font-weight: 600; border: 1px solid var(--accent); border-radius: 6px; padding: 2px 8px; }
+  #turnStrip .turn-now { font-weight: 700; color: var(--accent); }
+  body:has(section.battle:not([hidden])) #turnStrip { background: var(--b-panel); color: var(--b-ink); }
+  body:has(section.battle:not([hidden])) #stripWho { border-color: var(--b-now); }
+  body:has(section.battle:not([hidden])) #turnStrip .turn-now { color: var(--b-now); }
+
+  /* The stacked windows: Back sits above the window it closes */
+  #backBar { display: flex; gap: 8px; align-items: center; margin: 0 0 8px; }
+  #backBar strong { font-size: 1rem; }
+  #home { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  #home button { min-height: 56px; font-size: 1rem; margin: 0; }
+
+  /* Menu items: the same row in every window (actions, skills, the skill book, the room list) */
+  .menu { padding: 0; margin: 0; }
+  .menu > li { list-style: none; margin: 6px 0; padding: 8px 10px; min-height: 40px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+  .menu > li:has(> button:not(:disabled)):hover { border-color: var(--accent); background: var(--tint); }
+  .menu .menu > li { border: 0; padding: 0; margin: 0; min-height: 0; background: none; }
+  .choice-side { flex: 1; min-width: 0; }
+  .menu > li.muted, label.muted { opacity: 0.6; }
+  #dungeonList label, #companionList label { display: flex; align-items: center; gap: 4px; min-height: 40px; padding: 8px 10px; margin: 6px 0; border: 1px solid var(--line); border-radius: 8px; }
+  #dungeonList label:has(input:checked), #companionList label:has(input:checked) { border-color: var(--accent); background: var(--tint); }
+  #dungeonList br, #companionList br { display: none; }
+
+  /* The battle screen: the turn order as a timeline, then the party and foes boxes with hit-point bars */
+  section.battle { background: var(--b-bg); color: var(--b-ink); border-color: var(--b-line); }
+  section.battle h2 { color: var(--b-ink); }
+  section.battle .muted { color: var(--b-muted); }
+  section.battle #combatMsg { color: var(--b-ink); }
+  section.battle #combatMsg.bad { color: var(--b-bad); }
+  section.battle #combatError { color: var(--b-bad); }
+  section.battle button { background: var(--b-panel); color: var(--b-ink); border-color: var(--b-line); }
+  section.battle button:hover:not(:disabled) { border-color: var(--b-now); background: var(--b-now-tint); }
+  section.battle :focus-visible { outline-color: var(--b-now); }
+  #combatOrder { flex-wrap: nowrap; overflow-x: auto; padding: 6px 2px 10px; margin: 0 0 8px; list-style: none; }
+  .turn-chip { position: relative; flex: 0 0 auto; margin: 0 18px 0 0; padding: 4px 10px; border: 1px solid var(--b-line); border-top-width: 3px; border-radius: 6px; background: var(--b-panel); color: var(--b-ink); font-size: 0.85rem; white-space: nowrap; }
+  .turn-chip.side-party { border-top-color: var(--b-now); }
+  .turn-chip.side-foes { border-top-color: var(--b-hp); }
+  .turn-chip:not(:last-child)::after { content: ""; position: absolute; left: 100%; top: 50%; width: 18px; height: 2px; background: var(--b-line); }
+  .turn-chip.is-now { background: var(--b-now); border-color: var(--b-now); color: var(--b-bg); font-weight: 700; }
+  .turn-chip.is-done { opacity: 0.6; }
+  #battleBoxes { display: grid; grid-template-columns: repeat(auto-fit, minmax(14em, 1fr)); gap: 10px; align-items: start; margin-bottom: 8px; }
+  #battleBoxes .box { background: var(--b-panel); border: 1px solid var(--b-line); border-radius: 10px; padding: 10px; min-width: 0; }
+  #battleBoxes h3 { margin: 0 0 6px; font-size: 0.85rem; color: var(--b-head); text-transform: uppercase; letter-spacing: 0.04em; }
+  #battleBoxes ul { list-style: none; margin: 0; padding: 0; }
+  #battleBoxes li { margin: 0 0 8px; }
+  #battleBoxes li.down { opacity: 0.45; }
+  progress.hp-bar { display: block; width: 100%; height: 8px; margin: 2px 0; border: 0; border-radius: 4px; overflow: hidden; appearance: none; -webkit-appearance: none; background: var(--b-track); }
+  progress.hp-bar::-webkit-progress-bar { background: var(--b-track); border-radius: 4px; }
+  progress.hp-bar::-webkit-progress-value { background: var(--b-hp); border-radius: 4px; }
+  progress.hp-bar::-moz-progress-bar { background: var(--b-hp); }
+
+  /* Phone width: one column for the boxes, tighter edges */
+  @media (max-width: 480px) {
+    body { padding: 8px; }
+    section { padding: 10px; }
+    #battleBoxes { grid-template-columns: 1fr; }
+    .turn-chip { font-size: 0.8rem; }
+  }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
 <body>
 <main>
   <h1>WorldGod</h1>
-  <p class="muted">Choose an action for your character, then advance the world one cycle. <a href="/">Studio</a></p>
+  <section id="cycleBox" hidden>
+    <h2>The world</h2>
+    <div class="row">
+      <button id="next" type="button" class="primary">Advance a beat</button>
+      <label><input id="auto" type="checkbox"> Auto-advance every</label>
+      <label><input id="cadence" type="number" min="1" max="600" value="5"> seconds</label>
+    </div>
+    <p id="cycleMsg" class="muted" role="status" aria-live="polite"></p>
+    <div id="lastCycle"></div>
+  </section>
+
+  <p class="muted">Choose an action for your character, then advance the world one beat. <a href="/">Studio</a></p>
+
+  <nav id="home" aria-label="Your character" hidden>
+    <button type="button" data-open="sheetBox">Character</button>
+    <button type="button" data-open="menuBox">Actions</button>
+    <button type="button" data-open="treeBox">Skills</button>
+    <button type="button" data-open="dungeonBox">Dungeons</button>
+    <button type="button" data-open="peopleBox">People</button>
+    <button type="button" data-open="bookBox">Skill book</button>
+  </nav>
+  <div id="turnStrip" role="status" aria-live="polite"><span id="stripWho"></span><span id="stripNow" class="turn-now"></span></div>
+  <div id="backBar" hidden>
+    <button id="backBtn" type="button">&lsaquo; Back</button>
+    <strong id="windowTitle"></strong>
+  </div>
 
   <section id="startBox">
     <h2>Session</h2>
@@ -45,49 +156,130 @@
     <p id="createMsg" class="muted"></p>
   </section>
 
-  <section id="sheetBox" hidden>
+  <section id="sheetBox" class="window" hidden>
     <h2>Your character</h2>
     <div id="sheet"></div>
   </section>
 
-  <section id="menuBox" hidden>
+  <section id="menuBox" class="window" hidden>
     <h2>Actions</h2>
-    <p class="muted">Choose one action. It happens in the next cycle. Greyed-out actions say why they can't be taken.</p>
+    <p class="muted">Choose one action. It happens in the next beat. Greyed-out actions say why they can't be taken.</p>
     <ul id="menu" class="menu"></ul>
     <p id="queued" class="muted"></p>
   </section>
 
-  <section id="cycleBox" hidden>
-    <h2>The world</h2>
-    <button id="next" type="button" class="primary">Next cycle</button>
-    <p id="cycleMsg" class="muted" role="status" aria-live="polite"></p>
+  <section id="promptBox" hidden>
+    <h2>Choose</h2>
+    <p class="muted">The next beat waits until you answer.</p>
+    <div id="prompts"></div>
   </section>
+
+  <section id="dungeonBox" class="window" hidden>
+    <h2>Dungeons</h2>
+    <p class="muted">Choose a dungeon and who goes with you. The party enters during the next beat.</p>
+    <div id="dungeonList" role="radiogroup" aria-label="Dungeons"></div>
+    <h3>Companions</h3>
+    <div id="companionList"></div>
+    <h3>For the run</h3>
+    <div class="row">
+      <label>Chests <select id="chChests"></select></label>
+      <label>Camp <select id="chCamp"></select></label>
+      <label>Loot <select id="chLoot"></select></label>
+    </div>
+    <div class="row"><button id="enterBtn" type="button" class="primary">Enter with this party</button></div>
+    <p id="enterMsg" class="muted" role="status" aria-live="polite"></p>
+    <h3>Your last run</h3>
+    <div id="runRooms"><p class="muted">You have not been into a dungeon yet.</p></div>
+  </section>
+
+  <section id="peopleBox" class="window" hidden>
+    <h2>People</h2>
+    <p class="muted">Take up someone in the realm as your character, or give your character back. Logging off works only in a town, and the character costs nothing while you are away.</p>
+    <div class="row">
+      <button id="logOffBtn" type="button">Log off here</button>
+      <button id="logOnBtn" type="button">Log back on</button>
+      <button id="abandonBtn" type="button">Give up this character</button>
+    </div>
+    <p id="peopleMsg" role="status" aria-live="polite"></p>
+    <h3>Take up someone</h3>
+    <ul id="peopleList" class="menu"></ul>
+  </section>
+
+  <section id="bookBox" class="window" hidden>
+    <h2>Skill book</h2>
+    <p class="muted" id="bookPath"></p>
+    <div id="bookBody"></div>
+  </section>
+
+  <section id="treeBox" class="window" hidden>
+    <h2>Skills</h2>
+    <p class="muted">Levels are grouped in tens for now. A group opens once its first skill is learned.</p>
+    <div id="tree"></div>
+  </section>
+
+  <section id="combatBox" class="battle" hidden>
+    <h2 id="combatTitle">Combat</h2>
+    <p id="combatMsg" role="status" aria-live="assertive"></p>
+    <p id="combatRound" class="muted" hidden></p>
+    <ol id="combatOrder" class="row" aria-label="Turn order"></ol>
+    <div id="battleBoxes"></div>
+    <div id="combatTargets" class="row"></div>
+    <div id="combatAbilities" class="row" hidden></div>
+    <div id="combatPotions" class="row"></div>
+    <div id="combatActions" class="row">
+      <button id="cBrace" type="button">Brace</button>
+      <button id="cRetreat" type="button">Retreat</button>
+    </div>
+    <p id="combatError" class="bad" role="alert"></p>
+  </section>
+
 </main>
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]);
 const PLAYER = 'p1';
+
+// One clock for the whole page. A day is 240 beats of 5 seconds (20 minutes of real time); the in-game day is 24 hours,
+// so each beat is 6 in-game minutes. The label shows the day, the in-game time, the beat and the real time so far.
+function clockOf(beat){
+  const day = Math.floor(beat / 240) + 1;
+  const mins = Math.floor((beat % 240) * 6);
+  const hh = String(Math.floor(mins / 60)).padStart(2, '0');
+  const mm = String(mins % 60).padStart(2, '0');
+  const secs = beat * 5;
+  const real = secs < 60 ? secs + ' s' : (Math.floor(secs / 60) + ' min ' + (secs % 60) + ' s');
+  return 'Day ' + day + ', ' + hh + ':' + mm + ' (beat ' + beat + ', ' + real + ' of real time)';
+}
+
+
 let state = null;
 
 async function loadState() {
   const r = await fetch('/api/player/state?player=' + PLAYER);
   state = await r.json();
   if (!state.started) { $('sessionMsg').textContent = 'No session yet. Start one in the studio first.'; return; }
-  $('sessionMsg').textContent = 'Cycle ' + state.cycle + '.';
+  $('sessionMsg').textContent = clockOf(state.cycle) + '.';
   $('cycleBox').hidden = false;
   if (!state.character) {
-    $('createBox').hidden = false; $('sheetBox').hidden = true; $('menuBox').hidden = true;
+    $('createBox').hidden = false; showTop(false);
     $('createMsg').textContent = state.fallen ? 'Your character has fallen. Create another to continue.' : '';
     if (!$('cClass').options.length) await loadClasses();
     return;
   }
-  $('createBox').hidden = true; $('sheetBox').hidden = false; $('menuBox').hidden = false;
+  $('createBox').hidden = true; showTop(true);
   const c = state.character;
+  $('stripWho').textContent = c.name + ' · ' + c.cls + ' · level ' + c.level + ' · ' + c.region;
+  $('stripNow').textContent = state.queued ? 'Action chosen for the next beat' : 'Choose an action';
   $('sheet').innerHTML = '<p><strong>' + esc(c.name) + '</strong>, ' + esc(c.cls) + ', level ' + c.level +
     ' in ' + esc(c.region) + '. Power ' + c.power + ', coin ' + c.wealth + '.</p>';
   renderMenu(state.menu);
+  renderPrompts(state.prompts || []);
+  renderLast(state.last_cycle);
+  await loadDungeons();
+  await loadRuns();
+  await loadTree();
   $('queued').textContent = state.queued
-    ? 'Chosen for the next cycle: ' + state.queued.action + (state.queued.target ? ' (' + state.queued.target + ')' : '') + '.'
+    ? 'Chosen for the next beat: ' + state.queued.action + (state.queued.target ? ' (' + state.queued.target + ')' : '') + '.'
     : 'Nothing chosen yet. The character will rest.';
 }
 
@@ -125,13 +317,384 @@ $('cMake').addEventListener('click', async () => {
 
 $('next').addEventListener('click', async () => {
   $('next').disabled = true;
+  startCombatWatch();
   const r = await fetch('/api/session/advance', {method: 'POST', headers: {'content-type': 'application/json'}, body: '{"cycles":1}'});
   const j = await r.json();
+  stopCombatWatch();
   $('next').disabled = false;
   if (!j.ok) { $('cycleMsg').textContent = j.error; $('cycleMsg').className = 'bad'; return; }
-  $('cycleMsg').textContent = 'Cycle ' + j.to_cycle + ' played in ' + j.last_seconds.toFixed(2) + ' s.';
+  $('cycleMsg').textContent = clockOf(j.to_cycle) + '. That beat took ' + j.last_seconds.toFixed(2) + ' s.';
   $('cycleMsg').className = 'good';
   await loadState();
+});
+
+const STATUS_TEXT = {learned: '✓ learned', available: 'available', locked: 'locked'};
+function nodeLine(n) {
+  const mark = n.status === 'learned' ? '✓' : (n.next ? '▸' : (n.status === 'closed' ? '🔒' : ' '));
+  let state = STATUS_TEXT[n.status] || n.status;
+  if (n.status === 'locked' && n.reason) state += ' · ' + n.reason;
+  if (n.status === 'closed') state = 'closed: took ' + n.taken;
+  const dim = (n.status === 'locked' || n.status === 'closed') ? ' class="muted"' : '';
+  return '<li' + dim + '><span aria-hidden="true">' + mark + '</span> <strong>' + esc(n.level) + '</strong> ' +
+    esc(n.label) + ' <span class="muted">' + esc(n.kind) + (n.mp ? ' · ' + n.mp + ' MP' : '') + ' · ' + esc(state) + '</span>' +
+    '</li>';
+}
+function clusterHtml(cluster) {
+  // Nodes that share a choice group sit side by side as one row: the two sides of the choice.
+  const rows = [];
+  for (const n of cluster.nodes) {
+    const last = rows[rows.length - 1];
+    if (n.choice && last && last.choice === n.choice) last.nodes.push(n);
+    else rows.push({choice: n.choice, nodes: [n]});
+  }
+  const body = rows.map(r => r.nodes.length > 1
+    ? '<li><div class="row">' + r.nodes.map(n => '<ul class="menu choice-side">' + nodeLine(n) + '</ul>').join('') + '</div></li>'
+    : nodeLine(r.nodes[0])).join('');
+  return '<details' + (cluster.open ? ' open' : '') + '><summary>' + esc(cluster.label) + '</summary><ul class="menu">' + body + '</ul></details>';
+}
+async function loadTree() {
+  const r = await fetch('/api/player/tree?player=' + PLAYER);
+  const j = await r.json();
+  if (!j.tree) return;
+  const t = j.tree;
+  const p = t.progress;
+  $('tree').innerHTML = '<p><strong>' + esc(t.branch.label) + '</strong> · learned ' + p.skills.length + ' skills' +
+    (p.spell_picks ? ' · ' + p.spell_picks + ' spell pick(s) to spend' : '') + '</p>' +
+    '<h3>Shared ' + esc(t.family) + ' skills</h3><ul class="menu">' + t.spine.map(nodeLine).join('') + '</ul>' +
+    '<h3>' + esc(t.branch.label) + '</h3>' + t.branch.clusters.map(clusterHtml).join('');
+}
+
+function renderLast(lc) {
+  if (!lc || lc.cycle == null) { $('lastCycle').innerHTML = ''; return; }
+  const lines = lc.events.length
+    ? lc.events.map(e => '<li>' + esc(e.text) + ' <span class="muted">(' + esc(e.kind) + ')</span></li>').join('')
+    : '<li class="muted">Nothing happened to your character in this beat: ' + esc(lc.cycle) + '.</li>';
+  $('lastCycle').innerHTML = '<h3>' + esc(clockOf(lc.cycle)) + ': for your character</h3><ul class="menu">' + lines + '</ul>';
+}
+function renderPrompts(prompts) {
+  $('promptBox').hidden = !prompts.length;
+  $('prompts').innerHTML = prompts.map(p => '<div><p><strong>' + esc(p.label) + '</strong></p>' +
+    p.options.map(o => '<button type="button" data-prompt="' + esc(p.id) + '" data-option="' + esc(o) + '">' +
+      esc(o) + '</button>').join(' ') + '</div>').join('');
+  $('prompts').querySelectorAll('button').forEach(b => b.addEventListener('click', async () => {
+    const r = await fetch('/api/session/answer', {method: 'POST', headers: {'content-type': 'application/json'},
+      body: JSON.stringify({player: PLAYER, prompt: b.dataset.prompt, option: b.dataset.option})});
+    const j = await r.json();
+    if (!j.ok) { $('cycleMsg').textContent = j.error; $('cycleMsg').className = 'bad'; return; }
+    await loadState();
+  }));
+}
+function roomLine(r) {
+  const kind = esc(r.label || r.kind);
+  let what = '';
+  if (r.outcome) what += ' · ' + esc(r.outcome);
+  if (r.fight) what += ' · vs ' + esc(r.fight.foe) + ', ' + esc(r.fight.rounds) + ' rounds';
+  if (r.chests) what += ' · chests ' + (r.chests.opened ? 'opened' : 'skipped');
+  if (r.camp) what += ' · camp ' + (r.camp.choice === 'use' ? (r.camp.kit_used ? 'kit used' : 'no kit') : 'skipped');
+  if (r.damage) what += ' · trap, ' + esc(r.damage) + ' damage';
+  if (r.coin) what += ' · ' + esc(r.coin) + ' coin';
+  const retreat = r.kind === 'encounter' || r.kind === 'boss' ? (r.can_retreat ? ' (retreat possible here)' : ' (no retreat here)') : '';
+  const hp = (r.party_hp || []).map(m => esc(m.name) + ' ' + Math.max(0, Math.round(m.hp))).join(', ');
+  return '<li><strong>' + (r.index + 1) + '. ' + kind + '</strong>' + what + retreat +
+    (hp ? '<br><span class="muted">Party: ' + hp + '</span>' : '') + '</li>';
+}
+async function loadRuns() {
+  const r = await fetch('/api/player/rooms?player=' + PLAYER);
+  const j = await r.json();
+  if (!j.run) { $('runRooms').innerHTML = '<p class="muted">You have not been into a dungeon yet.</p>'; return; }
+  const run = j.run;
+  $('runRooms').innerHTML = '<p><strong>' + esc(run.theme) + '</strong>, cycle ' + esc(run.cycle) +
+    ' · ' + esc(run.outcome) + ' · party: ' + esc((run.members || []).join(', ')) + '</p>' +
+    '<ol class="menu">' + (run.rooms || []).map(roomLine).join('') + '</ol>';
+}
+
+async function loadDungeons() {
+  const r = await fetch('/api/player/dungeons?player=' + PLAYER);
+  const d = await r.json();
+  const firstOk = d.dungeons.findIndex(x => x.can_enter);
+  $('dungeonList').innerHTML = d.dungeons.length ? d.dungeons.map((x, i) =>
+    '<label' + (x.can_enter ? '' : ' class="muted"') + '><input type="radio" name="dungeon" value="' + esc(x.id) + '"' +
+    (i === firstOk ? ' checked' : '') + (x.can_enter ? '' : ' disabled') + '> ' + esc(x.theme) + ' · strength ' + x.strength +
+    (x.can_enter ? '' : ' · ' + esc(x.why_not)) + '</label><br>').join('')
+    : '<p class="muted">No open dungeon is known here.</p>';
+  $('companionList').innerHTML = d.companions.length ? d.companions.map(c =>
+    '<label><input type="checkbox" value="' + esc(c.id) + '"> ' + esc(c.name) + ' (' + esc(c.cls) + ')</label><br>').join('')
+    : '<p class="muted">No one here can go with you.</p>';
+  const opts = list => list.map(o => '<option value="' + esc(o) + '">' + esc(o) + '</option>').join('');
+  $('chChests').innerHTML = opts(d.choices.chests);
+  $('chCamp').innerHTML = opts(d.choices.camp);
+  $('chLoot').innerHTML = opts(d.choices.loot);
+  $('enterBtn').disabled = !d.dungeons.length;
+}
+$('enterBtn').addEventListener('click', async () => {
+  const dungeon = document.querySelector('input[name=dungeon]:checked');
+  if (!dungeon) { $('enterMsg').textContent = 'Choose a dungeon first.'; return; }
+  const companions = [...document.querySelectorAll('#companionList input:checked')].map(i => i.value);
+  const choices = {chests: $('chChests').value, camp: $('chCamp').value, loot: $('chLoot').value};
+  const r = await fetch('/api/player/enter', {method: 'POST', headers: {'content-type': 'application/json'},
+    body: JSON.stringify({player: PLAYER, dungeon: dungeon.value, companions: companions, choices: choices})});
+  const j = await r.json();
+  $('enterMsg').textContent = j.ok ? 'Entering with ' + (companions.length + 1) + ' in the party. The next beat takes you in.' : j.error;
+  $('enterMsg').className = j.ok ? 'good' : 'bad';
+});
+
+const WINDOW_TITLES = {sheetBox: 'Character', menuBox: 'Actions', treeBox: 'Skills', dungeonBox: 'Dungeons', peopleBox: 'People', bookBox: 'Skill book'};
+const stack = [];
+function showTop(hasCharacter) {
+  const top = stack[stack.length - 1];
+  document.querySelectorAll('section.window').forEach(w => { w.hidden = w.id !== top; });
+  $('backBar').hidden = !top;
+  $('windowTitle').textContent = top ? WINDOW_TITLES[top] : '';
+  if (typeof hasCharacter === 'boolean') $('home').hidden = !hasCharacter || !!top;
+  else $('home').hidden = !!top || !(state && state.character);
+}
+function openWindow(id) {
+  stack.push(id); showTop(); window.scrollTo(0, 0);
+  if (id === 'peopleBox') loadPeople();
+  if (id === 'bookBox') { bookPath.length = 0; bookRender(); }
+}
+
+// The skill book drills down one step at a time: caste, tier, class, skill. Back steps out of the book first.
+const bookPath = [];
+const LEVEL_NAMES = ['caste', 'tier', 'class', 'skill'];
+async function bookRender() {
+  const q = new URLSearchParams();
+  bookPath.forEach((step, i) => q.set(LEVEL_NAMES[i], step.value));
+  const r = await fetch('/api/skills/browse?' + q.toString());
+  const j = await r.json();
+  $('bookPath').textContent = bookPath.length ? bookPath.map(s => s.label).join(' › ') : 'Castes';
+  const body = $('bookBody');
+  if (j.error) { body.innerHTML = '<p class="bad">' + esc(j.error) + '</p>'; return; }
+  const choose = (value, label) => '<li><button type="button" data-value="' + esc(value) + '" data-label="' +
+    esc(label) + '">' + esc(label) + '</button></li>';
+  if (j.castes) body.innerHTML = '<ul class="menu">' + j.castes.map(c => choose(c.id, c.label)).join('') + '</ul>';
+  else if (j.tiers) body.innerHTML = '<ul class="menu">' + j.tiers.map(t => choose(t, t[0].toUpperCase() + t.slice(1))).join('') + '</ul>';
+  else if (j.classes) body.innerHTML = '<ul class="menu">' + j.classes.map(c => choose(c.id, c.label)).join('') + '</ul>';
+  else if (j.class) {
+    const c = j.class;
+    const row = n => '<li><button type="button" data-value="' + esc(n.id) + '" data-label="' + esc(n.label) + '">' +
+      esc(n.level) + ' · ' + esc(n.label) + '</button> <span class="muted">' + esc(n.kind) +
+      (n.mp ? ' · ' + n.mp + ' MP' : '') + '</span></li>';
+    const spine = c.spine.map(row).join('');
+    const branch = c.branch.clusters.map(cl => '<h3>' + esc(cl.label) + '</h3><ul class="menu">' +
+      cl.nodes.map(row).join('') + '</ul>').join('');
+    body.innerHTML = '<h3>Shared ' + esc(c.family) + ' skills</h3><ul class="menu">' + spine + '</ul>' +
+      '<h3>' + esc(c.label) + '</h3>' + branch;
+  } else if (j.skill) {
+    const k = j.skill;
+    body.innerHTML = '<p><strong>' + esc(k.label) + '</strong> · ' + esc(k.kind) + (k.mp ? ' · ' + k.mp + ' MP' : '') +
+      ' · learned at level ' + esc(k.level) + '</p>' +
+      (k.choice ? '<p class="muted">Choice: ' + esc(k.choice) + '. Taking one side closes the other.</p>' : '') +
+      (k.upgrade_of ? '<p class="muted">Upgrades ' + esc(k.upgrade_of) + '.</p>' : '') +
+      (Object.keys(k.requires || {}).length ? '<p class="muted">Requires ' + esc(JSON.stringify(k.requires)) + '</p>' : '') +
+      '<p>' + esc(k.description) + '</p>';
+  }
+  body.querySelectorAll('button[data-value]').forEach(b => b.addEventListener('click', () => {
+    const step = {value: b.dataset.value, label: b.dataset.label};
+    bookPath.push(step);
+    if (bookPath.length === 4) { bookRender(); return; }
+    bookRender();
+  }));
+  // a skill's details are the last step; a class's skills show as buttons that open the details
+  if (bookPath.length === 3 && j.class) return;
+}
+async function peopleCall(path, body) {
+  const r = await fetch(path, {method: 'POST', headers: {'content-type': 'application/json'},
+    body: JSON.stringify(Object.assign({player: PLAYER}, body || {}))});
+  const j = await r.json();
+  $('peopleMsg').textContent = j.ok ? 'Done.' : j.error;
+  $('peopleMsg').className = j.ok ? 'good' : 'bad';
+  if (j.ok) await loadState();
+  return j;
+}
+async function loadPeople() {
+  const r = await fetch('/api/player/claimable');
+  const j = await r.json();
+  $('peopleList').innerHTML = j.people.length ? j.people.map(p =>
+    '<li><button type="button" data-npc="' + esc(p.id) + '">Take up ' + esc(p.name) + '</button> <span class="muted">' +
+    esc(p.cls) + ', ' + esc(p.region) + '</span></li>').join('') : '<li class="muted">Nobody is free to take up.</li>';
+  $('peopleList').querySelectorAll('button[data-npc]').forEach(b => b.addEventListener('click',
+    () => peopleCall('/api/player/claim', {npc: b.dataset.npc}).then(loadPeople)));
+}
+$('logOffBtn').addEventListener('click', () => peopleCall('/api/player/logoff'));
+$('logOnBtn').addEventListener('click', () => peopleCall('/api/player/logon'));
+$('abandonBtn').addEventListener('click', () => peopleCall('/api/player/abandon').then(() => { stack.length = 0; showTop(); }));
+$('home').querySelectorAll('button[data-open]').forEach(b => b.addEventListener('click', () => openWindow(b.dataset.open)));
+$('backBtn').addEventListener('click', () => {
+  const top = stack[stack.length - 1];
+  if (top === 'bookBox' && bookPath.length) { bookPath.pop(); bookRender(); return; }
+  stack.pop(); showTop();
+});
+
+let combatTimer = null;
+let combatSig = '';  // what the choices were last drawn for: a poll redraws them only when this changes, so a click lands
+let turnView = null, turnNames = {}, turnMessage = '', turnKey = '';  // the turn on screen, kept to redraw its choices
+let pendingAbility = null;  // an ability waiting for its target
+const ROOM_CHOICES = {
+  encounter: {fight: 'Fight', retreat: 'Retreat'},
+  boss: {fight: 'Fight', retreat: 'Retreat'},
+  camp: {use: 'Use the camp kit', skip: 'Keep the camp kit'},
+  chests: {open: 'Open the chests', skip: 'Leave the chests'},
+};
+async function sendCombat(action) {
+  $('combatError').textContent = '';
+  document.querySelectorAll('#combatBox button').forEach(b => { b.disabled = true; });
+  try {
+    const r = await fetch('/api/combat/act', {method: 'POST', headers: {'content-type': 'application/json'},
+      body: JSON.stringify({player: PLAYER, action: action})});
+    const j = await r.json();
+    if (!j.ok) { $('combatError').textContent = j.error; combatSig = ''; }  // the next poll draws the choices again
+  } catch (error) {
+    $('combatError').textContent = 'That choice did not reach the game. Try again.';
+    combatSig = '';
+  }
+}
+// The turn's choices. They are drawn again only when the turn changes (see pollCombat). An ability with more than one target
+// waits in pendingAbility until a target is picked, or until it is cancelled.
+function showTurnMessage() {
+  $('combatMsg').textContent = pendingAbility ? 'Choose who ' + pendingAbility.label + ' is used on, or cancel.' : turnMessage;
+  $('combatMsg').className = '';
+}
+function drawTurnTargets() {
+  const box = $('combatTargets');
+  if (pendingAbility) {
+    box.innerHTML = pendingAbility.targets.map(key =>
+      '<button type="button" data-ability-target="' + esc(key) + '">Use ' + esc(pendingAbility.label) + ' on ' +
+      esc(turnNames[key] || key) + '</button>').join('') +
+      '<button type="button" data-cancel-ability>Cancel</button>';
+    box.querySelectorAll('button[data-ability-target]').forEach(b => b.addEventListener('click',
+      () => sendCombat({kind: 'ability', ability: pendingAbility.id, target: b.dataset.abilityTarget})));
+    box.querySelector('button[data-cancel-ability]').addEventListener('click', () => {
+      pendingAbility = null;
+      showTurnMessage();
+      drawTurnTargets();
+    });
+    return;
+  }
+  box.innerHTML = (turnView.targets || []).map(t =>
+    '<button type="button" data-target="' + esc(t.key) + '">Strike ' + esc(t.name) + '</button>').join('');
+  box.querySelectorAll('button[data-target]').forEach(b => b.addEventListener('click',
+    () => sendCombat({kind: 'blow', target: b.dataset.target})));
+}
+function chooseAbility(ability) {
+  const targets = ability.targets || [];
+  // an ability that hits every foe or ally it reaches, or that is for the actor alone, needs no target picked: it goes at once
+  if (ability.area || (targets.length === 1 && targets[0] === turnView.actor)) {
+    sendCombat({kind: 'ability', ability: ability.id, target: targets[0]});
+    return;
+  }
+  pendingAbility = ability;
+  showTurnMessage();
+  drawTurnTargets();
+}
+function drawAbilities() {
+  const list = turnView.abilities || [];
+  const row = $('combatAbilities');
+  row.hidden = list.length === 0;
+  row.innerHTML = list.map((a, i) => {
+    const none = !(a.targets || []).length;
+    const note = !a.usable ? ', cannot use now' : (none ? ', no one in reach' : '');
+    return '<button type="button" data-ability="' + i + '"' + (!a.usable || none ? ' disabled' : '') + '>' +
+      esc(a.label) + ' (' + esc(a.mp) + ' MP' + esc(note) + ')</button>';
+  }).join('');
+  row.querySelectorAll('button[data-ability]').forEach(b => b.addEventListener('click',
+    () => chooseAbility(list[Number(b.dataset.ability)])));
+}
+function drawPotions() {
+  const can = turnView.options || {};
+  const box = $('combatPotions');
+  if (can.potion) {
+    box.innerHTML = (can.potion_targets || []).map(key =>
+      '<button type="button" data-potion="' + esc(key) + '">' +
+      (key === turnView.actor ? 'Drink a potion' : 'Give ' + esc(turnNames[key] || key) + ' a potion') + '</button>').join('');
+  } else {
+    box.innerHTML = '<button type="button" disabled>Drink a potion (none left)</button>';
+  }
+  box.querySelectorAll('button[data-potion]').forEach(b => b.addEventListener('click',
+    () => sendCombat({kind: 'potion', target: b.dataset.potion})));
+}
+async function pollCombat() {
+  const r = await fetch('/api/combat/state?player=' + PLAYER);
+  const v = await r.json();
+  $('combatBox').hidden = !v.waiting;
+  if (!v.waiting) { combatSig = ''; turnKey = ''; pendingAbility = null; $('combatError').textContent = ''; return; }
+  const room = v.kind === 'room';
+  const names = {};
+  (v.fighters || []).forEach(f => { names[f.key] = f.name; });
+  $('stripNow').textContent = room ? 'Your choice in the dungeon' : 'Your turn in combat: ' + v.actor_name;
+  $('combatTitle').textContent = room ? 'Dungeon' : 'Combat';
+  $('combatOrder').hidden = room;
+  $('battleBoxes').hidden = room;
+  $('combatRound').hidden = room || !v.round;
+  if (!room) {
+    $('combatRound').textContent = 'Round ' + v.round;
+    const box = side => (v.fighters || []).filter(f => f.side === side).map(f =>
+      '<li class="fighter' + (f.hp > 0 ? '' : ' down') + '">' + esc(f.name) + ' <progress class="hp-bar" max="' + (f.max_hp || 1) +
+      '" value="' + Math.max(0, f.hp) + '"></progress> <span class="muted">' + Math.max(0, Math.round(f.hp)) +
+      ' / ' + Math.round(f.max_hp) + '</span></li>').join('');
+    $('battleBoxes').innerHTML = '<div class="box"><h3>Your side</h3><ul>' + box('party') +
+      '</ul></div><div class="box"><h3>Foes</h3><ul>' + box('foes') + '</ul></div>';
+    // the round's order: those before the one acting have had their turn, those after still have theirs to come
+    const now = (v.order || []).findIndex(f => f.key === v.actor);
+    $('combatOrder').innerHTML = (v.order || []).map((f, i) =>
+      '<li class="turn-chip side-' + esc(f.side) + (i === now ? ' is-now' : (i < now ? ' is-done' : '')) + '"' +
+      (i === now ? ' aria-current="true"' : '') + '>' + esc(f.name) + '</li>').join('');
+  }
+  // the choices are drawn once per turn, so a poll never redraws a button under a click
+  const sig = JSON.stringify([v.kind, v.round, v.actor, v.prompt ? v.prompt.id : '', v.targets || [], v.options || {}]);
+  if (sig === combatSig) return;
+  combatSig = sig;
+  // a new turn drops any ability waiting for its target; a redraw of the same turn (after a refused choice) keeps it
+  const key = [v.kind, v.round, v.actor, v.prompt ? v.prompt.id : ''].join('|');
+  if (key !== turnKey) { turnKey = key; pendingAbility = null; }
+  if (room) {
+    const p = v.prompt;
+    const table = ROOM_CHOICES[p.room_kind] || {};
+    $('combatMsg').textContent = p.label + ': ' + p.question.charAt(0).toUpperCase() + p.question.slice(1) + '?';
+    $('combatMsg').className = '';
+    $('combatTargets').innerHTML = p.options.map(o =>
+      '<button type="button" data-choice="' + esc(o) + '">' + esc(table[o] || o) + '</button>').join('');
+    $('combatTargets').querySelectorAll('button').forEach(b => b.addEventListener('click',
+      () => sendCombat({kind: 'room', choice: b.dataset.choice})));
+    $('combatPotions').innerHTML = '';
+    $('combatActions').hidden = true;
+    return;
+  }
+  const can = v.options || {};
+  $('combatActions').hidden = false;
+  $('cBrace').disabled = false;
+  $('cRetreat').disabled = !can.retreat;
+  turnView = v;
+  turnNames = names;
+  turnMessage = 'Your turn: ' + v.actor_name + '. Choose an action' +
+    (can.retreat ? '.' : '. There is no retreat from this fight.');
+  showTurnMessage();
+  drawAbilities();
+  drawTurnTargets();
+  drawPotions();
+}
+function startCombatWatch() {
+  stopCombatWatch();
+  combatTimer = setInterval(pollCombat, 400);
+}
+function stopCombatWatch() {
+  if (combatTimer) clearInterval(combatTimer);
+  combatTimer = null;
+  combatSig = '';  // the next watch draws its first turn afresh, not with the choices of the last one
+  $('combatError').textContent = '';
+  $('combatBox').hidden = true;
+}
+$('cBrace').addEventListener('click', () => sendCombat({kind: 'brace'}));
+$('cRetreat').addEventListener('click', () => sendCombat({kind: 'retreat'}));
+
+let autoTimer = null;
+$('auto').addEventListener('change', () => {
+  if (autoTimer) clearInterval(autoTimer);
+  autoTimer = null;
+  if ($('auto').checked) {
+    const sec = Math.max(1, Number($('cadence').value) || 5);
+    autoTimer = setInterval(() => { if (!$('next').disabled) $('next').click(); }, sec * 1000);
+  }
 });
 
 loadState();
