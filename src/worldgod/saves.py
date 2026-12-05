@@ -22,7 +22,7 @@ from .model import World
 
 ROOT = Path(__file__).resolve().parents[2]
 SAVES_DIR = ROOT / "saves"
-FORMAT_VERSION = 2   # 2: the location model (sites, places, features, graves, the new fields on people)
+FORMAT_VERSION = 3   # 2: the location model (sites, places, features, graves, the new fields on people); 3: what a character knows (known zones, bestiary, news heard)
 OLDEST_FORMAT = 1
 
 # Config sections a format 2 world reads. A migration copies one into an old world's settings only if the content it was
@@ -75,7 +75,7 @@ def save(world: World, name: str) -> Path:
 # MIGRATIONS[n] is the list of steps that bring a world from format n to n + 1, run in order. A step is
 # step(world, content) -> None, where content is the current content or None. Later tasks add steps to the end of a list.
 
-MIGRATIONS: dict[int, list] = {1: []}
+MIGRATIONS: dict[int, list] = {1: [], 2: []}
 
 
 def _step(from_format: int):
@@ -139,6 +139,22 @@ def _graves_from_dead(world: World, content) -> None:
                                  "zone": person.zone, "site": person.site, "place": person.place,
                                  "cause": person.cause_of_harm, "cls": person.cls, "level": person.level,
                                  "wealth": person.wealth, "inventory": dict(person.inventory), "gear": []}
+
+
+@_step(2)
+def _what_they_know(world: World, content) -> None:
+    """A format 2 character knew the whole of their home region (the map had no other fog), so they keep that picture: their known zones are
+    their region's, and they start with an empty bestiary and no news heard."""
+    for person in world.npcs.values():
+        if getattr(person, "controlled_by", ""):
+            if not person.home_region:
+                person.home_region = person.region
+            if person.known_zones is None:
+                person.known_zones = sorted(z.id for z in world.zones.values() if z.region == person.region)
+            if person.bestiary is None:
+                person.bestiary = {}
+            if person.news_heard is None:
+                person.news_heard = []
 
 
 def migrate(world: World, from_format: int, content=None) -> World:

@@ -5,7 +5,7 @@
   const WG = window.WG;
   const $ = WG.$, esc = WG.esc;
 
-  const WINDOW_VIEWS = ['win-sheet', 'win-menu', 'win-tree', 'win-dungeons', 'win-people', 'win-travel', 'win-book', 'win-place', 'win-map'];
+  const WINDOW_VIEWS = ['win-sheet', 'win-menu', 'win-tree', 'win-dungeons', 'win-people', 'win-travel', 'win-book', 'win-place', 'win-map', 'win-lore'];
   const ALL_VIEWS = ['view-start', 'view-create', 'view-home', 'view-combat'].concat(WINDOW_VIEWS);
 
   // loading | nosession | create | play
@@ -161,6 +161,7 @@
       ['win-dungeons', 'skull', 'Dungeons', 'Choose a dungeon and who goes with you'],
       ['win-people', 'users', 'People', 'Take someone up, log off, or give your character back'],
       ['win-travel', 'map', 'Travel', 'Where to go, and where to sleep'],
+      ['win-lore', 'scroll', 'Lore', 'The foes you know, and what you carry to read'],
       ['win-book', 'scroll', 'Skill book', 'Every class and skill in the realm'],
     ];
     $('homeList').innerHTML = rows.map(r =>
@@ -179,7 +180,7 @@
     {label: 'Status', icon: 'user', win: 'win-sheet'},
     {label: 'Pack', icon: 'bag', soon: true},
     {label: 'Skills', icon: 'book', win: 'win-tree'},
-    {label: 'Journal', icon: 'scroll', soon: true},
+    {label: 'Lore', icon: 'scroll', win: 'win-lore'},
     {label: 'Map', icon: 'map', win: 'win-map'},
   ];
   function renderMenubar() {

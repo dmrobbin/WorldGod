@@ -767,6 +767,13 @@ class Handler(BaseHTTPRequestHandler):
             from . import session
             query = parse_qs(urlparse(self.path).query)
             self._json(200, session.combat_view((query.get("player") or ["p1"])[0]))
+        elif path == "/api/player/lore":   # what the character has learned: bestiary and readable things in the pack (?player=p1)
+            from . import session
+            query = parse_qs(urlparse(self.path).query)
+            try:
+                self._json(200, {"ok": True, **session.lore_view((query.get("player") or ["p1"])[0])})
+            except ValueError as error:
+                self._json(200, {"ok": False, "error": str(error)})
         elif path == "/api/player/map":   # the player's fogged map: ?player=p1&to=<site id>&scale=auto|region|world&embed=1
             from . import session
             query = parse_qs(urlparse(self.path).query)
@@ -871,10 +878,10 @@ class Handler(BaseHTTPRequestHandler):
                 done = session.queue_enter(str(body.get("player", "p1")), str(body.get("dungeon", "")),
                                            None if companions is None else list(companions), dict(body.get("choices") or {}))
             except session.EnterRefused as error:   # with what is missing and what to do, as a menu refusal has them
-                return self._json(400, {"ok": False, "error": str(error), "missing": error.missing, "next_step": error.next_step,
-                                        "alternative": error.alternative})
+                return self._json(200, {"ok": False, "error": str(error), "missing": error.missing, "next_step": error.next_step,
+                                        "alternative": error.alternative})  # a refusal is an answer, not a failed request: 200 with ok false, so the browser logs no error
             except ValueError as error:
-                return self._json(400, {"ok": False, "error": str(error)})
+                return self._json(200, {"ok": False, "error": str(error)})
             return self._json(200, {"ok": True, **done})
 
         if path == "/api/player/party":   # {player, companions: [ids]}: take them along; an empty list goes on alone

@@ -108,6 +108,7 @@ def run_to_dungeon(seed: str, max_beats: int, log_path=None) -> dict:
     from worldgod import locations
     setup = {"region": world.npcs[person].region}
     locations.put(world, world.npcs[person], SETUP_SITE, locations.first_place(world, world.sites[SETUP_SITE], "square"))
+    world.npcs[person].home_region = world.npcs[person].region  # the character begins here, so this country's settlements are the ones they know (G6 S5)
     setup["moved_to"] = SETUP_SITE
     log.line(f"start seed={seed} max_beats={max_beats} setup={setup}")
     signatures = []

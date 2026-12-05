@@ -292,6 +292,21 @@
         </div></div>
       </section>
 
+      <!-- Lore: the foes known and the things to read -->
+      <section class="view" id="win-lore" data-window="Lore" hidden aria-labelledby="loreTitle">
+        <div class="window cool"><div class="in">
+          <h2 class="window-head" id="loreTitle" tabindex="-1">Lore</h2>
+          <div class="window-body">
+            <p class="hint">What your character has learned of the land and its foes. Explore, ask people or buy a map to learn more.</p>
+            <h3 class="cmd-group-t">Foes you know</h3>
+            <div id="loreFoes" class="scroll"></div>
+            <h3 class="cmd-group-t">Carried to read</h3>
+            <div id="lorePack"></div>
+            <p id="loreMsg" class="msg" role="status" aria-live="polite"></p>
+          </div>
+        </div></div>
+      </section>
+
       <!-- Skill book -->
       <section class="view" id="win-book" data-window="Skill book" hidden aria-labelledby="bookTitle">
         <div class="window cool"><div class="in">
@@ -367,6 +382,7 @@
 <script src="/play/screen_main.js"></script>
 <script src="/play/screen_travel.js"></script>
 <script src="/play/screen_map.js"></script>
+<script src="/play/screen_lore.js"></script>
 <script src="/play/screen_combat.js"></script>
 <script src="/play/main.js"></script>
 </body>

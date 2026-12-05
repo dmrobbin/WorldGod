@@ -726,6 +726,54 @@ read_notice_board:            # the adventurers' guild lists the dungeons it kno
   risk: 0.0
   effects:
     hear_rumours: board
+ask_about:                    # a player's way to learn of a place from someone who lives here (lore.py): they name the nearest one you have not heard of
+  verb: "Ask {target} about the land"
+  time: {kind: instant}       # words across a table: no time passes
+  label: asked {target} about the land
+  tags:
+  - knowledge
+  target: talker_here         # the place's staff and people already met; the CPU has no one to ask
+  gains:
+    wealth: 0.0
+  risk: 0.0
+  effects:
+    ask_about: true
+buy_map:                      # a traveller's map from the market stalls (lore.py); read it later from the pack
+  verb: "Buy a traveller's map"
+  time: {kind: instant}       # a transaction at a counter: nothing but the exchange takes time (docs/TOWN_AND_TIME.md)
+  label: bought a traveller's map at the market
+  venue: market
+  tags:
+  - knowledge
+  gains:
+    wealth: 0.0
+  risk: 0.0
+  effects:
+    buy_lore: traveller_map
+buy_field_guide:              # a field guide to the dungeons' foes from the adventurers' guild (lore.py)
+  verb: "Buy a field guide"
+  time: {kind: instant}
+  label: bought a field guide at the guild
+  venue: guild_hall
+  tags:
+  - knowledge
+  gains:
+    wealth: 0.0
+  risk: 0.0
+  effects:
+    buy_lore: field_guide
+read_lore:                    # read what you carry: a map shows the next country over, a guide writes up the foes you have heard of (lore.py)
+  verb: "Read {target}"
+  time: {kind: instant}
+  label: read {target}
+  tags:
+  - knowledge
+  target: readable_in_pack
+  gains:
+    wealth: 0.0
+  risk: 0.0
+  effects:
+    read_lore: true
 recruit_commoner:
   verb: "Take {target} into the ranks"
   label: took {target} into the ranks

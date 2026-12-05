@@ -130,6 +130,9 @@ def _priced(world, content, person, action: dict, target_id) -> tuple[float, flo
     if effects.get("buy_potion"):
         from . import potions
         coin += potions.price(content)
+    if effects.get("buy_lore"):
+        from . import lore
+        coin += lore.price(content, effects["buy_lore"])
     if effects.get("work"):
         place = world.places.get(person.place)
         from . import work
@@ -161,6 +164,9 @@ def target_name(world, target_id) -> str | None:
     if target_id in world.gear:
         from .gear import label
         return label(world.gear[target_id])
+    items = ((getattr(world.content, "config", None) or {}).get("knowledge") or {}).get("items") or {}
+    if target_id in items:  # something carried to read (lore.py)
+        return items[target_id]["label"]
     return None
 
 

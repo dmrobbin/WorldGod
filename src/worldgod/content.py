@@ -12,7 +12,7 @@ from .roster import DEFAULT_CLASS
 
 DRIVES = {"order", "wealth", "power", "knowledge", "territory", "security"}
 TARGET_KINDS = {"npc_in_region", "adjacent_enemy_region", "human_in_region", "hostile_in_region", "rival_temple",
-                "commoner_in_region", "trainer_in_region", "adjacent_region", "noble_in_region", "gear_in_region", "smith_in_region", "gear_in_custody", "enchanter_in_region", "healer_in_region", "ready_gear", "employer_here"}
+                "commoner_in_region", "trainer_in_region", "adjacent_region", "noble_in_region", "gear_in_region", "smith_in_region", "gear_in_custody", "enchanter_in_region", "healer_in_region", "ready_gear", "employer_here", "talker_here", "readable_in_pack"}
 TAGS = {"order", "chaos", "raid", "recruit", "defense", "rule", "wealth", "economy", "knowledge", "hide", "crime",
         "hunt", "preserve", "faith"}
 REQUIREMENT_KEYS = {"wealth_min", "stock", "faction_power_min", "target_wealth_min",
@@ -43,7 +43,7 @@ def _known_effect(key: str) -> bool:
     return key in SIMPLE_EFFECTS or key in ("build_temple", "temple_damage", "recruit_commoner",
                                              "region_consume", "region_produce", "hatch", "lay_low",
                                              "forge", "brew", "equip", "sell_gear", "spend_mp", "change_class", "improve",
-                                             "earn", "levy", "loot", "trade_buy", "trade_sell", "travel", "ability_hit", "treasury_pay", "proclaim_heir", "enhance", "enchant", "buy_essence", "hand_over_gear", "collect_gear", "work", "hear_rumours", "buy_potion") \
+                                             "earn", "levy", "loot", "trade_buy", "trade_sell", "travel", "ability_hit", "treasury_pay", "proclaim_heir", "enhance", "enchant", "buy_essence", "hand_over_gear", "collect_gear", "work", "hear_rumours", "buy_potion", "ask_about", "buy_lore", "read_lore") \
         or key.startswith(("target_stock_", "stock_"))
 
 

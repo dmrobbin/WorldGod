@@ -705,3 +705,27 @@ knowledge:                # what a character is told in words, for the numbers t
     - [25, "The roads are mostly safe, and the patrols are seen."]
     - [60, "The Crown's patrols are everywhere, and the roads are safe."]
     - [1000, "The realm is held in a firm hand: little goes unseen, and little goes unpunished."]
+  foe_notes:              # what fighting a foe again teaches (lore.learn_foe): its speed from the second fight, what it wears from the third
+    quick_from: 5         # a foe at least this fast "moves first"; at most `slow_to` is slow; between is steady
+    slow_to: 3
+    armoured_from: 2      # armour at least this much is a hide to get through
+    quick: "strikes first"
+    steady: "keeps a steady pace"
+    slow: "is slow to strike"
+    armoured: "wears a hide your blows must get through"
+    bare: "wears nothing to turn a blow"
+  items:                  # things a character buys and reads (lore.py); the pack holds one of each, used up when read. Venue is where it is sold
+    traveller_map:
+      label: "Traveller's map"
+      price: 25
+      blurb: "Shows the roads and settlements of the country next door."
+    field_guide:
+      label: "Field guide"
+      price: 30
+      blurb: "Describes the foes of the dungeons you have heard of."
+  news:                   # word from elsewhere, told at an inn or read at the board (lore.news): delayed, a line each, no numbers
+    delay_days: 1         # nothing newer than this is told: word travels slowly
+    window_days: 4        # nothing older than this: old news is not news
+    inn_lines: 2          # most lines an inn tells at once
+    board_lines: 1        # most lines the guild's board adds
+    remember: 60          # how many lines a character remembers hearing (so none is told twice)

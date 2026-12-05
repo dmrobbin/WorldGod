@@ -11,6 +11,7 @@ Order of play within a cycle:
 from __future__ import annotations
 
 import random
+import string
 from dataclasses import dataclass
 
 from .agents import blessing_changed, choose_action
@@ -324,6 +325,8 @@ def _describe(action: dict, actor, world: World, target_id: str | None) -> str:
         target_name = "a hidden presence" if target.hidden else target.name
     elif target_id in world.regions:
         target_name = world.regions[target_id].name
+    elif target_id in ((world.content.config.get("knowledge") or {}).get("items") or {}):  # something read from the pack (lore.py)
+        target_name = f"the {world.content.config['knowledge']['items'][target_id]['label'].lower()}"
     # Player crimes are public news, so the thief stays anonymous. Hidden people stay unseen.
     if action.get("crime") and isinstance(actor, Player):
         actor_name = "A masked thief"
@@ -375,6 +378,9 @@ def _apply_action(intent: Intent, world: World, content, rng, n: int) -> None:
         text += result["bought_potion"]
     if result.get("heard"):
         text += f": {result['heard']}"
+    for key in ("told", "bought_lore", "read_lore"):  # what a person told, what was bought, what a thing read said (lore.py)
+        if result.get(key):
+            text += f": {result[key]}"
     if result.get("shift_until"):
         text += f", a shift until {result['shift_until']} for {result['wage']:.1f} coin"
     if result.get("enhanced"):
@@ -385,7 +391,7 @@ def _apply_action(intent: Intent, world: World, content, rng, n: int) -> None:
         text += f", but the enchantment on {result['enchant_failed']} did not take and the coin is lost"
     if result.get("enhance_failed"):
         text += f", but the attempt on {result['enhance_failed']} failed and the coin is lost"
-    _event(world, n, "crime" if action.get("crime") else "action", text + ".",
+    _event(world, n, "crime" if action.get("crime") else "action", text if text.endswith(".") else text + ".",  # (a rumour already ends its sentence)
            actor=actor.id, action=intent.action_id)
 
     if result["contest"] and isinstance(actor, NPC) and actor.faction and prior_owner:
@@ -468,7 +474,9 @@ def _enter(intent: Intent, world: World, content, n: int) -> None:
     if "reason" in record:
         _event(world, n, "failed", f"{person.name} could not enter: {record['reason']}.", actor=person.id, action="enter")
     else:
-        _event(world, n, "dungeon", f"{person.name} enters {record['dungeon']}: {record['outcome']}.",
+        dungeon = world.dungeons.get(record["dungeon"])  # the dungeon by name ("Sunken Crypt, rank F"), not by id (its site is gone once it is cleared)
+        name = f"{string.capwords(content.dungeons['themes'].get(dungeon.theme, {}).get('label', dungeon.theme))}, rank {dungeon.rank}" if dungeon is not None else record["dungeon"]
+        _event(world, n, "dungeon", f"{person.name} enters {name}: {record['outcome']}.",
                actor=person.id, action="enter")
 
 

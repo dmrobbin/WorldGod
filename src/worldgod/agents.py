@@ -59,6 +59,19 @@ def _candidate_targets(action: dict, npc, world: World) -> list[str | None]:
             return []
         from .work import employer_of
         return sorted(o.id for o in people() if employer_of(world, world.content, npc, o))
+    if kind == "talker_here":  # someone at this place who can tell a player's character of somewhere new: the place's staff and people met (the CPU asks no one)
+        if not getattr(npc, "controlled_by", "") or not npc.place:
+            return []
+        from .lore import can_ask
+        from .locations import people_at
+        return sorted(o for o in people_at(world, npc.place)
+                      if o != npc.id and not world.npcs[o].controlled_by and not world.npcs[o].hidden and "wild" not in world.npcs[o].tags
+                      and (world.npcs[o].workplace == npc.place or o in (npc.met or [])) and can_ask(world, world.content, npc, world.npcs[o]))
+    if kind == "readable_in_pack":  # what a player's character carries to read: the map and the guide (lore.py)
+        if not getattr(npc, "controlled_by", "") or not npc.inventory:
+            return []
+        from .lore import carried
+        return carried(world.content, npc)
     if kind == "gear_in_custody":  # gear this smith is holding for enhancement
         return sorted(g.id for g in world.gear.values() if g.custody == npc.id and not g.ready)  # finished work waits for its owner
     if kind == "ready_gear":  # a piece of mine the crafter has finished and is keeping for me
@@ -116,7 +129,7 @@ def available_actions(npc, world: World, content) -> list[str]:
     if getattr(npc, "controlled_by", ""):  # a player can use every service a place offers, whatever their class (docs/LOCATION_MODEL.md, 5)
         services = (getattr(content, "places", None) or {}).get("services", {})
         extras = list(dict.fromkeys([*(s["action"] for s in services.values() if s.get("action")),  # (once each: a service's action is not listed again below)
-                                     "collect_gear", "work", "ask_rumours", "read_notice_board"]))
+                                     "collect_gear", "work", "ask_rumours", "read_notice_board", "ask_about", "buy_map", "buy_field_guide", "read_lore"]))
         available += [a for a in extras if a in content.actions and a not in available]
     from .skills import skill_actions
     available += [a for a in skill_actions(npc, content, world) if a not in available]

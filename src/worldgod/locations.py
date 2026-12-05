@@ -84,6 +84,9 @@ def set_zone(world, person, zone_id: str) -> None:
     person.region = world.zones[zone_id].region
     person.site = person.place = ""
     invalidate(world)
+    if person.controlled_by:
+        from . import lore
+        lore.visit(world, person)
 
 
 def put(world, person, site: str, place: str) -> None:
@@ -92,6 +95,9 @@ def put(world, person, site: str, place: str) -> None:
     person.zone, person.site, person.place = s.zone, site, place
     person.region = world.zones[s.zone].region
     invalidate(world)
+    if person.controlled_by:
+        from . import lore
+        lore.visit(world, person)
 
 
 def seat_zone(world, region_id: str) -> str:
@@ -107,6 +113,8 @@ def arrive(world, content, person, held: bool = False) -> None:
     settlement, or the first inn if they are held, or open country if the region has no settlement."""
     if not active(world, content):
         return
+    if not person.home_region:
+        person.home_region = person.region  # the country they begin in: its settlements are the ones they know from the start
     home = primary_settlement(world, person.region)
     if home is None:
         set_zone(world, person, seat_zone(world, person.region))
@@ -382,16 +390,18 @@ def where_to_find(world, content, kind: str) -> str:
 
 
 def known_sites(world, person) -> set:
-    """The sites a controlled person knows of, which the page offers as places to go: those they have stood in, the homes of
-    people they have met, the settlements of the region they are in, and the open dungeons rumour has reached that region. The
-    knowledge model (W3) replaces this; the page only ever shows what this returns."""
+    """The sites a controlled person knows of, which the page offers as places to go: those they have stood in or been told of
+    (person.known_sites), the homes of people they have met, the settlements of the country they began in, and the open dungeons rumour has
+    reached the country they are in. A settlement of any other country is known by going there or being told (lore.py). The page only ever
+    shows what this returns."""
     known = set(person.known_sites or [])
     for other_id in person.met or []:
         other = world.npcs.get(other_id)
         if other is not None and other.home:
             known.add(other.home)
+    home = person.home_region or person.region  # (a character from before home regions began reads as at home where they stand)
     for sid, site in world.sites.items():
-        if site.kind == "settlement" and site.zone in world.zones and world.zones[site.zone].region == person.region:
+        if site.kind == "settlement" and site.zone in world.zones and world.zones[site.zone].region == home:
             known.add(sid)
         elif site.kind == "dungeon":
             dungeon = world.dungeons.get(site.ref)

@@ -125,7 +125,7 @@
     const potions = can.potion
       ? (can.potion_targets || []).map(key => row('flask', key === v.actor ? 'Drink a potion' : 'Give ' + (turnNames[key] || key) + ' a potion',
           left != null ? left + ' left' : '', '', 'data-potion="' + esc(key) + '"', '', 'p-' + key)).join('')
-      : row('flask', 'Drink a potion', '', '', 'data-none="1"', 'None left', 'p-none');
+      : row('flask', 'Drink a potion', '', '', 'data-none="1"', (left === 0 || can.potions === 0) ? 'No potions' : 'No one is hurt', 'p-none');
     box.innerHTML = '<div class="indexed">' +
       '<h4 class="cmd-group-t">Attack</h4><ul class="rows">' + (attack || '<li class="row-plain dim">No one to strike.</li>') + '</ul>' +
       ((v.abilities || []).length ? '<h4 class="cmd-group-t">Abilities</h4><ul class="rows">' + abil + '</ul>' : '') +
@@ -177,9 +177,12 @@
       const hp = foe ? 0 : Math.max(0, f.hp), pct = foe ? Math.round(f.fraction * 100) : (f.max_hp > 0 ? Math.min(100, hp / f.max_hp * 100) : 0);
       const down = foe ? f.condition === 'down' : f.hp <= 0;
       const you = f.key === v.actor;
+      // a foe the character knows (from earlier fights or a guide) carries its look and notes: small text under the name
+      const known = foe && f.lore ? [f.lore.look].concat(f.lore.notes || []).filter(Boolean).join(' · ') : '';
       return '<li class="unit' + (down ? ' down' : '') + (you ? ' active' : '') + '"><div class="top"><b>' + esc(f.name) + '</b>' +
         (you ? WG.tag('Acting', 'now') : '') + (down ? WG.tag('Down', 'dim') : '') +
         '<span class="state num">' + (foe ? esc(f.condition) : Math.round(hp) + ' / ' + Math.round(f.max_hp)) + '</span></div>' +
+        (known ? '<p class="foe-lore"><small>' + esc(known) + '</small></p>' : '') +
         '<div class="seg ' + (f.side === 'foes' ? 'foe' : 'hp') + '" role="meter" aria-label="' + esc(f.name) + (foe ? ' condition' : ' hit points') + '" aria-valuemin="0" aria-valuemax="' + (foe ? 100 : Math.round(f.max_hp)) +
         '" aria-valuenow="' + (foe ? pct : Math.round(hp)) + '"' + (foe ? ' aria-valuetext="' + esc(f.condition) + '"' : '') + '><span style="--v:' + pct + '%"></span></div></li>';
     };

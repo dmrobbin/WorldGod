@@ -390,3 +390,36 @@ def test_the_studio_answers_a_party_that_cannot_be_made_with_a_refusal_never_a_5
     finally:
         server.shutdown()
         server.server_close()
+
+
+# --- small fixes after the first browser check ------------------------------------------------------------------------------------------
+
+def test_a_new_characters_roster_is_not_empty_before_the_first_tick():
+    session.start(CONTENT_DIR, "knowledge-roster", "none")
+    session._state["characters"].clear()
+    world, content = session.current()
+    cls = next(c["id"] for c in creation.options(content)["classes"] if content.classes[c["id"]].get("caste") == "combat")
+    session.create_character(PLAYER, {"name": "Tess", "classes": [cls]})
+    assert world.cycle == 0 and all(n.zone for n in world.npcs.values() if "wild" not in n.tags or n.zone)
+    hero = world.npcs[session._state["characters"][PLAYER]]
+    hall = next(p for p in world.sites[hero.site].places if world.places[p].kind == "guild_hall")
+    locations.put(world, hero, hero.site, hall)
+    assert session.dungeon_options(PLAYER)["companions"]
+    session._state["characters"].clear()
+
+
+def test_a_refused_enter_is_an_answer_not_an_error(newcomer):
+    import http.client
+    world, content, hero = newcomer
+    server = studio.StudioServer(("127.0.0.1", 0), studio.Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    port = server.server_address[1]
+    try:
+        connection = http.client.HTTPConnection("127.0.0.1", port, timeout=30)
+        connection.request("POST", "/api/player/enter", json.dumps({"player": PLAYER, "dungeon": "nowhere", "companions": []}), {"content-type": "application/json"})
+        answer = connection.getresponse()
+        body = json.loads(answer.read())
+        assert answer.status == 200 and body["ok"] is False and body["error"]
+    finally:
+        server.shutdown()
+        server.server_close()

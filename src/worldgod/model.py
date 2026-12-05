@@ -157,6 +157,10 @@ class NPC:
     shift: dict | None = None   # a shift of odd jobs in progress (controlled people only): employer, place, wage, until (work.py)
     met: list | None = None     # controlled people only: ids of people they have shared a place with, in order met
     known_sites: list | None = None  # controlled people only: ids of sites they have stood in, in order (the seam W3 builds on)
+    home_region: str = ""       # controlled people only: the country they began in, whose settlements they know from the start (lore.py, locations.known_sites)
+    known_zones: list | None = None  # controlled people only: ids of the zones they have stood in or seen from a step away (lore.visit; the map's fog)
+    bestiary: dict | None = None     # controlled people only: what they know of the foes they have fought, by the foe's name (lore.learn_foe)
+    news_heard: list | None = None   # controlled people only: the lines of news from elsewhere they have been told, so none is told twice (lore.news)
     wild_kind: str = ""         # the wild.yaml id of a wild creature
 
 

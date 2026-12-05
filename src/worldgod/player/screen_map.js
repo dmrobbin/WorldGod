@@ -50,9 +50,12 @@
       '<button type="button" class="btn" id="mapCancel">Cancel</button></div></div></div></div>';
     if (was !== r.to) $('mapGo').focus({preventScroll: true});
   }
+  // A new character's map shows only their own country's first few places; the hint says how to see more.
   function drawHere() {
     const y = map && map.you;
-    $('mapHere').textContent = y ? 'You are in ' + (y.zone_name || 'the open country') + '.' : '';
+    const few = !!(map && (map.places || []).length <= 5);
+    $('mapHere').textContent = (y ? 'You are in ' + (y.zone_name || 'the open country') + '.' : '') +
+      (few ? (y ? ' ' : '') + 'Explore, ask people or buy a map to learn more.' : '');
   }
   function drawAll() { drawMap(); drawList(); drawConfirm(); drawHere(); }
 

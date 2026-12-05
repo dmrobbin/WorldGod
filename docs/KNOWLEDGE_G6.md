@@ -356,7 +356,7 @@ Each with my recommendation, so a plain "yes to all" is a fine answer.
 
 ## 7. Build notes (S0 to S4, 2026-12-05)
 
-Built in order; S5 and S6 wait for a checkpoint. Tests: `tests/test_knowledge.py`.
+Built in order; S5 and S6 followed the checkpoint (section 8). Tests: `tests/test_knowledge.py`.
 
 - **S0.** The contract test walks every player answer for the simulation's keys and for another person's `power`/`wealth`, and reproduced L1, L2, L3, L5 and L6 before they were fixed. It also turned up a leak not in section 3 (L12): `studio.travel_view` listed every site in the world, including dungeons nobody had told the character of, and `queue_move` accepted any site id.
 - **S1.** `knowledge.py` holds the switch (`knowledge.god()`, `set_god`); `studio.py --god` (or `WORLDGOD_GOD=1`) turns it on. Off by default, independent of mode. With it on, an answer carries a `god` key: the player state (seed, scenario, archetype, drives, realm overview without the map), each dungeon (strength, id, zone, regions that know it, spend) and each fight (every fighter's exact numbers). The play page shows it in a drawer ("God view (debug)") that stays hidden when no answer has the key.
@@ -367,3 +367,44 @@ Built in order; S5 and S6 wait for a checkpoint. Tests: `tests/test_knowledge.py
 Deviations from the proposal: (a) decision 10 asked for map grid labels like "C4"; the map draws no grid, so a label would point at nothing, and every zone already has a name (`locations.zone_names`), so zones are shown by name and compass word instead. (b) `mode` stays in the player state: the page's designer switch reads it. (c) Damage numbers in the fight's log lines are unchanged: they are what the character sees land. (d) Not yet done from section 5.1: faction and goddess numbers were never on the play page, and stay out of it; the news-from-elsewhere channel is S6.
 
 Found on the way (not caused by G6): `tests/playtest/scripted_playtest.py dungeon demo 2000` had failed since G3 with "... is not here", because the script named the first companion in the region and G3 requires a companion to stand with the character. The script now sends for the first companion who can come and enters when they arrive; its digest was re-recorded once on purpose, `e4ab02a417e052b9` to `8bd3cffe4657aba4` (see PLAYABLE_PLAN.md). The 30-cycle playtest (`4e3a4128ab1b147e`) and the demo-seed age (`a67836ae03222574`) are unchanged.
+
+---
+
+## 8. Build notes (S5 and S6, 2026-12-05)
+
+Tests: `tests/test_lore.py` (new), `tests/test_location_saves.py` (the format 2 to 3 migration). The module is `src/worldgod/lore.py`; it writes
+only for a controlled person, into their own fields, so the three digests do not move.
+
+- **Where the map starts.** A character's `home_region` is the country they begin in (set in `locations.arrive`). Its settlements are known from
+  the start (`locations.known_sites`); every other settlement is known by standing in it, by being told, or by reading a map. The fog
+  (`playermap.known_zones`) is `person.known_zones` (every zone they have stood on or been beside, written by `lore.visit` from `locations.set_zone`
+  and `locations.put`), plus the zone of every site they know, plus where they stand. A character with no `known_zones` list (made before the list,
+  never moved) still has their whole country. Standing on a zone also teaches the settlements and open dungeons that stand on that zone.
+- **Bestiary.** After each dungeon fight `lore.learn_foe` writes the foe into each controlled member's `bestiary` (keyed by the foe's name):
+  `fought`, `slain`, `look` (the foe's power over theirs, words from `knowledge.look`), and `notes` (a second fight teaches its speed, a third what it
+  wears; words in `knowledge.foe_notes`). In a fight a foe in the bestiary carries `lore: {look, notes}` on its row in `combat.fighters`. Wild
+  encounters outside dungeons are not written (not asked for, and they have no room to read).
+- **Ask about the land.** `ask_about` (target `talker_here`: a person at the same place who works there or whom the character has met) names the nearest
+  site of the teller's own country the asker does not know of (a settlement, or an open dungeon word of which has reached that country), with the
+  compass word and the time away. It joins `known_sites` and the map. Once per teller per in-game day; a teller with nothing new is not offered. No
+  random numbers: the nearest unknown place is told.
+- **Readable things.** `buy_map` (market) and `buy_field_guide` (guild hall) put `traveller_map` or `field_guide` in the pack (one of each, priced in
+  `knowledge.items`; the coin goes to the region's treasury as other counter purchases do). `read_lore` (target `readable_in_pack`) uses one up: a
+  map shows the zones and settlements of the nearest neighbouring country with a settlement the reader does not know; a field guide opens a bestiary
+  entry for every foe in the dungeons the reader knows of (`from_guide: true` until they fight it). All four are player-only: they are in the
+  controlled-only extras of `agents.available_actions`, so the CPU's candidates and random draws are untouched.
+- **Settlement gap closed.** `queue_move` refuses a settlement the character does not know of ("you do not know of that place"), as it already did for dungeons.
+- **News (S6).** `lore.news` reads `world.events` at the moment of asking (no new world state): famine, a death that was not famine, a crime, brood
+  crossings, wild creatures, the order/chaos balance and a new dungeon, each cut to one line with no numbers ("Famine has gripped Ashford.", "A wisp has
+  been seen near Ashford."). Only events at least a day old and no more than four days old, not about the country the hearer stands in, and not heard
+  before (`news_heard`). The inn adds up to two lines ("Word from elsewhere: ..."), the notice board one ("Word brought in: ..."). Knobs: `knowledge.news`.
+- **Saves.** `FORMAT_VERSION` is 3. A format 2 character keeps their whole country on the map, gets an empty bestiary, no news heard and their
+  current country as `home_region`.
+- **Endpoint.** `GET /api/player/lore?player=p1` returns `{ok, bestiary: [{name, look, notes, fought, slain, from_guide}], pack: [{id, label, blurb, count, can_read, reason}]}`
+  (a refusal is 200 with `ok: false`, like the other player endpoints).
+
+Deviations: (a) "behind its own switch": there is no switch. The fog is a list a character carries, and the old whole-country picture survives for a
+character without one, so a switch would have two meanings of "known" to keep; the content is the knob (`knowledge:` in config.yaml). (b) News is
+not tied to "heard of" levels of places: the lines name a country, never a place the hearer has to know. (c) A teller's knowledge is their country's
+settlements and the dungeons it has heard of, not a per-person memory: NPCs have no knowledge list to read.
+

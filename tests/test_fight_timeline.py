@@ -67,6 +67,7 @@ def test_a_seated_turn_shows_whether_retreat_and_potion_are_allowed(content):
     world.settings["seats"] = {"player-1": seat}
     hero = fighter(person.id, "party", hp=40, attack=3, speed=20, potions=2)
     ally = fighter("ann", "party", hp=4, attack=1, speed=1)
+    ally.hp = 2.0  # hurt: a potion is for someone who is
     foes = [fighter("bog", "foes", hp=60, attack=1, speed=1)]
     controllers = seated_controllers(world, [hero, ally], foes, can_flee=False)
 
@@ -92,5 +93,14 @@ def test_a_seated_turn_shows_whether_retreat_and_potion_are_allowed(content):
     assert first_view is not None, "the seat should have shown the hero's turn"
     assert first_view["options"]["retreat"] is False  # the room does not allow a retreat
     assert first_view["options"]["potion"] is True  # the hero has potions
-    assert "ann" in first_view["options"]["potion_targets"]
+    assert first_view["options"]["potion_targets"] == ["ann"]  # hurt allies only: the unhurt hero is not offered a potion
     assert result_box["result"] is not None
+
+
+def test_a_fighter_who_drinks_their_own_potion_is_told_so(content):
+    hero = fighter("tess", "party", hp=40, attack=1, speed=20, potions=1)
+    hero.hp = 5.0  # hurt, and the only one in the party: the potion can only be for themselves
+    foes = [fighter("bog", "foes", hp=200, attack=1, speed=1)]
+    result = fight(content, random.Random(3), [hero], foes, can_flee=False)
+    assert "Tess drinks a healing potion." in result.log
+    assert not [line for line in result.log if "gives Tess a healing potion" in line]

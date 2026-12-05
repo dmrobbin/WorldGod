@@ -28,9 +28,11 @@ from .placebuild import SETTLEMENT, site_id
 
 
 def known_zones(world, content, person, extra=()) -> set:
-    """The zones the character has a picture of: their own region (it is home country), the zone of every site they know (a settlement they have
-    stood in or heard of, a dungeon rumour has reached them about), where they stand and the zones next to it, and whatever `extra` adds."""
-    zones = {z.id for z in world.zones.values() if z.region == person.region}
+    """The zones the character has a picture of: those they have stood in or seen from a step away (person.known_zones, lore.visit), the zone of
+    every site they know (a settlement they have stood in or heard of, a dungeon rumour has reached them about, the settlements of the country
+    they began in), where they stand and the zones next to it, and whatever `extra` adds. A character with no list yet (one made before the
+    list existed, and never moved) has their whole country, as they always had."""
+    zones = {z.id for z in world.zones.values() if z.region == person.region} if person.known_zones is None else set(person.known_zones)
     for sid in locations.known_sites(world, person):
         site = world.sites.get(sid)
         if site is not None:

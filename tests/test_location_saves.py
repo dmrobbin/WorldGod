@@ -40,8 +40,8 @@ def v1(save_dir):
     return "old"
 
 
-def test_the_format_is_two_and_the_fixture_is_format_one():
-    assert saves.FORMAT_VERSION == 2
+def test_the_format_is_three_and_the_fixture_is_format_one():
+    assert saves.FORMAT_VERSION == 3
     with gzip.open(FIXTURE, "rb") as f:
         assert pickle.loads(f.read())["format"] == 1
 
@@ -102,3 +102,15 @@ def test_a_current_save_round_trips_and_does_not_keep_the_derived_index(save_dir
     assert loaded.migrated_from == saves.FORMAT_VERSION
     assert loaded.world.place_index is None  # derived, so it is rebuilt, never saved
     assert loaded.world.sites == world.sites and loaded.world.graves == {}  # the places a build made are saved
+
+
+def test_a_format_2_character_keeps_their_regions_map_and_starts_with_an_empty_bestiary(content):
+    world = build_world(content, "format-2")
+    hero = next(p for p in world.npcs.values() if p.region)
+    hero.controlled_by = "p1"
+    hero.known_zones = hero.bestiary = hero.news_heard = None  # what a format 2 file reads as
+    other = next(p for p in world.npcs.values() if p is not hero)
+    saves.migrate(world, 2, content)
+    assert set(hero.known_zones) == {z.id for z in world.zones.values() if z.region == hero.region} and hero.known_zones
+    assert hero.bestiary == {} and hero.news_heard == []
+    assert other.known_zones is None  # only a person a player controls keeps a picture of the world

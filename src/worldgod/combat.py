@@ -582,7 +582,7 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
                     patient.hp = min(patient.max_hp, patient.hp + cfg["potion_heal"])
                     actor.potions -= 1
                     potions_used[actor.key] = potions_used.get(actor.key, 0) + 1
-                    log.append(f"{actor.name} gives {patient.name} a healing potion.")
+                    log.append(f"{actor.name} drinks a healing potion." if patient is actor else f"{actor.name} gives {patient.name} a healing potion.")
                     end_turn(actor)
                     continue
                 losing = sum(a.hp for a in _alive(allies)) < 0.25 * sum(a.max_hp for a in allies)
@@ -605,7 +605,7 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
                     patient.hp = min(patient.max_hp, patient.hp + cfg["potion_heal"])
                     actor.potions -= 1
                     potions_used[actor.key] = potions_used.get(actor.key, 0) + 1
-                    log.append(f"{actor.name} gives {patient.name} a healing potion.")
+                    log.append(f"{actor.name} drinks a healing potion." if patient is actor else f"{actor.name} gives {patient.name} a healing potion.")
                 elif action[0] == "retreat" and _has(actor, "root"):
                     log.append(f"{actor.name} is rooted and cannot retreat.")
                 elif action[0] == "retreat" and can_flee:
@@ -712,11 +712,12 @@ def _seat_turn(seat, everyone: list[Combatant], cfg: dict, can_flee: bool = True
         seat.order = [{"key": f.key, "name": f.name, "side": f.side} for f in alive]
         seat.round = int(live.get("round", 0)) if live is not None else 0  # the round the fight is in
         # which choices are allowed on this turn, so the page can disable the rest
+        hurt = sorted(a.key for a in allies if 0 < a.hp < a.max_hp)  # a potion is for someone who is hurt
         seat.options = {
             "retreat": bool(can_flee and not _has(actor, "root")),
-            "potion": actor.potions > 0,
+            "potion": actor.potions > 0 and bool(hurt),
             "potions": actor.potions,  # how many the actor still carries, so the page can say "2 left" and not only "none left"
-            "potion_targets": sorted(a.key for a in allies if a.hp > 0),
+            "potion_targets": hurt,
         }
         seat.abilities = ability_views(abilities, actor, allies, enemies) if abilities is not None else []
         seat.log = live["log"] if live is not None else None  # the fight's own log, which fills as the turns run (session.combat_act reads it)

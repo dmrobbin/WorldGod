@@ -134,6 +134,24 @@ def requirements_met(action: dict, actor, world: World, target_id: str | None = 
         reason = refusal(world, world.content, actor, target_id)
         if reason:
             return reason
+    if effects.get("ask_about"):  # a person here tells of a place: they must be here, have something new, and not have been asked today (lore.py)
+        from . import lore
+        teller = world.npcs.get(target_id)
+        if teller is not None and not (actor.place and teller.place == actor.place):
+            return "they are not here"
+        reason = lore.ask_refusal(world, world.content, actor, teller)
+        if reason:
+            return reason
+    if effects.get("buy_lore"):  # a map or a guide at the counter, for its price, one at a time
+        from . import lore
+        reason = lore.buy_refusal(world, world.content, actor, effects["buy_lore"])
+        if reason:
+            return reason
+    if effects.get("read_lore"):  # something in the pack to read, that would tell them something new
+        from . import lore
+        reason = lore.read_refusal(world, world.content, actor, target_id)
+        if reason:
+            return reason
     if effects.get("buy_potion"):  # a healing potion from a healer who stands here, for the coin the healer asks (potions.py)
         from . import potions
         healer = world.npcs.get(target_id)
@@ -502,6 +520,15 @@ def apply_effects(action: dict, actor, target_id: str | None, world: World, rng)
         elif key == "hear_rumours":  # a player asks at the inn or reads the guild's board: dungeons they have not heard of become known to them
             from .rumours import hear
             result["heard"] = hear(world, world.content, actor, value)
+        elif key == "ask_about":  # a person here names a place the player has not heard of (lore.py)
+            from .lore import ask
+            result["told"] = ask(world, world.content, actor, target)
+        elif key == "buy_lore":  # a map or a guide goes in the pack for its price
+            from .lore import buy
+            result["bought_lore"] = buy(world, world.content, actor, value)
+        elif key == "read_lore":  # what is in the pack is read, and used up
+            from .lore import read
+            result["read_lore"] = read(world, world.content, actor, target_id)
         elif key == "collect_gear":  # a player takes back a piece the crafter has finished
             from .gear import label
             item = world.gear[target_id]

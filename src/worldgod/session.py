@@ -260,6 +260,8 @@ def create_character(player_id: str, spec: dict) -> dict:
         spec["gear"] = creation.starting_kit(content, spec["classes"][-1])  # the class they end creation in, which is what they wear it as
     person, report = creation.make_into(world, content, spec, person_id=person_id, region=region, player_id=player_id)
     _state["characters"][player_id] = person.id
+    if world.sites:  # everyone not yet placed gets a place now (the same pass that places anyone the actions just made), so a new character's guild roster is not empty until the first tick
+        locations.settle(world, content, acted={})
     purse = content.config["economy"]["starting_coin"]  # the same start every CPU human gets, recorded in the ledger
     if person.wealth < purse:
         world.coin_minted += purse - person.wealth
@@ -385,12 +387,36 @@ def _seat_of(player_id: str):
     return world.settings.get("seats", {}).get(player_id)
 
 
+def _with_foe_lore(player_id: str, view: dict) -> dict:
+    """A foe the character has fought before (or read of) carries what they know of it: `lore` {"look", "notes"} on its row in `fighters`."""
+    world, _content = current()
+    person = world.npcs.get(_state["characters"].get(player_id)) if world is not None else None
+    if person is None or not person.bestiary or not view.get("fighters"):
+        return view
+    rows = []
+    for f in view["fighters"]:
+        entry = person.bestiary.get(f.get("name", "")) if f.get("side") != next((g["side"] for g in view["fighters"] if g["key"] == view.get("actor")), "party") else None
+        rows.append({**f, "lore": {"look": entry["look"], "notes": list(entry.get("notes", []))}} if entry else f)
+    return {**view, "fighters": rows}
+
+
+def lore_view(player_id: str) -> dict:
+    """What the character has learned: their bestiary (foes they have fought or read of, in words) and the readable things in their pack. Reads only."""
+    from . import lore
+    world, content = current()
+    person_id = _state["characters"].get(player_id)
+    if world is None or person_id not in world.npcs:
+        raise ValueError("this player has no character in play")
+    return lore.lore_view(world, content, world.npcs[person_id])
+
+
 def combat_view(player_id: str) -> dict:
     """Whether a fight is waiting on this player's turn, and what they can choose."""
     seat = _seat_of(player_id)
     if seat is None or seat.waiting_for is None or seat.view is None:
         return {"waiting": False}
     out = {"waiting": True, **knowledge.combat_for_player(current()[1], seat.view)}  # a foe is a bar and a word, not hit points
+    out = _with_foe_lore(player_id, out)
     if knowledge.god() and seat.view.get("fighters"):
         out["god"] = {"fighters": seat.view["fighters"]}
     return out
@@ -744,6 +770,8 @@ def queue_move(player_id: str, to: dict) -> dict:
             dungeon = world.dungeons.get(site.ref)
             if dungeon is None or not dungeon.known:  # a dungeon word of has spread (they may have heard it in another region on the way) is not refused
                 raise ValueError("you do not know of that place")  # one nobody has been told of is not somewhere they can name
+        elif site is not None and site.kind == "settlement" and site.id not in locations.known_sites(world, person):
+            raise ValueError("you do not know of that place")  # a settlement of another country is learned of by going, or by being told
         legs, why = travel.plan(world, content, person, to)
         if legs is None:
             raise ValueError(why)

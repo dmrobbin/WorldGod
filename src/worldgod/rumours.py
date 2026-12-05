@@ -8,7 +8,7 @@ word of them has reached the region by rumour. The dungeon the character could t
 """
 from __future__ import annotations
 
-from . import costs, knowledge, ranks, reservations, travel
+from . import costs, knowledge, lore, ranks, reservations, travel
 from .names import upfirst
 
 INN_LIMIT, BOARD_LIMIT = 2, 5
@@ -33,8 +33,12 @@ def hear(world, content, person, mode: str) -> str:
     starter.ensure_for(world, content, person)  # a newcomer at the lowest rank is never told there is nothing within reach
     found = _candidates(world, person)[:BOARD_LIMIT if mode == "board" else INN_LIMIT]
     roads = " " + knowledge.realm_words(content, world.pressure.score) if mode == "inn" else ""  # the talk at an inn is also how things stand in the realm, in words
+    cfg = content.config["knowledge"]["news"]
+    word = lore.news(world, content, person, cfg["inn_lines"] if mode == "inn" else cfg["board_lines"])  # what has happened elsewhere, a day or more ago (S6)
+    if word:
+        roads += (" Word from elsewhere: " if mode == "inn" else ". Word brought in: ") + " ".join(word)
     if not found:
-        return "no dungeon is posted" if mode == "board" else "no one has news of a dungeon." + roads
+        return ("no dungeon is posted" if mode == "board" else "no one has news of a dungeon.") + roads
     own = ranks.index(content, ranks.party_rank(content, [person]))
     need, most = content.config["guild"]["min_party"], content.config["dungeons"]["max_party"]
     told, claimed = [], False
@@ -50,4 +54,4 @@ def hear(world, content, person, mode: str) -> str:
         if not claimed and ranks.index(content, d.rank) <= own:
             reservations.reserve(world, content, person, d.id, sum(leg[2] for leg in legs) if legs else 0)
             claimed = True
-    return ("posted: " if mode == "board" else "the talk is of ") + "; ".join(told) + ("." + roads if mode == "inn" else "")
+    return ("posted: " if mode == "board" else "the talk is of ") + "; ".join(told) + ("." + roads if mode == "inn" else roads)

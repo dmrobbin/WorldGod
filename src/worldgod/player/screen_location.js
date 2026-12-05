@@ -15,8 +15,9 @@
   let nextShown = new Set();           // a step that several refusals share is offered once, under the first of them
   // Actions that happen in a place, with the person or the place they need. They are listed in the place, not in the Actions window.
   // read_notice_board (guild hall) and ask_rumours (inn) are how a new character hears of a dungeon, so they are listed there too.
+  // The land's lore sits beside them: ask_about (someone here), buy_map (market), buy_field_guide (guild hall), read_lore (what you carry).
   const PLACE_BOUND = ['work', 'collect_gear', 'commission_enhance', 'commission_enchant', 'train_with', 'enhance_gear', 'enchant_gear', 'teach_class',
-    'read_notice_board', 'ask_rumours'];
+    'read_notice_board', 'ask_rumours', 'ask_about', 'buy_map', 'buy_field_guide', 'read_lore'];
   // Groups by purpose. A place kind not listed here falls into Civic (the group with no list).
   const GROUPS = [
     ['Craft and trade', ['smithy', 'workshop', 'market']],
@@ -165,10 +166,8 @@
   }
   // The button's words: the engine's imperative verb when it has one (menu `verb`); otherwise the label, with the person filled in.
   function verbName(e) {
-    const base = e.verb ? e.verb : (() => {
-      const who = e.target ? WG.personName(e.target) : '';
-      return e.label.indexOf('{target}') >= 0 ? e.label.replace('{target}', who) : e.label;
-    })();
+    const who = e.target ? WG.personName(e.target) : '';   // a person, or a thing in the pack (its name comes from the engine)
+    const base = e.verb ? e.verb.replace('{target}', who) : (e.label.indexOf('{target}') >= 0 ? e.label.replace('{target}', who) : e.label);
     return e.provider && base.indexOf(e.provider) < 0 ? base + ' from ' + e.provider : base;
   }
   function reasonOf(e) {

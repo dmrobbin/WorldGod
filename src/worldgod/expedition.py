@@ -175,6 +175,8 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
                            controllers=seated_controllers(world, fighting, foes, can_flee=not sealed, live=live))  # a controlled member waits for their turn
             record["log"].extend(result.log)
             entry["fight"] = {"foe": room.label, "winner": result.winner, "rounds": result.rounds}
+            from . import lore
+            lore.learn_foe(world, content, people, fighters, room, foe_key in result.fallen)  # a controlled member now knows this foe a little better
             for key in fighters:
                 if key in people and key in result.hp:
                     fighters[key].hp = result.hp[key]
