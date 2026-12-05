@@ -32,7 +32,7 @@ location(world, content, person, beat) -> {
     "site":   {"id", "kind", "size", "name"} | None,                               # None in open country or on the road
     "place":  {"id", "kind", "name", "label", "description", "open": bool, "opens": hour, "closes": hour,
                "home": bool, "owner": {"id", "name"}?} | None,                     # a home is drawn here, not stored
-    "here":   [{"id", "name", "role", "known": bool, "services": [{"id", "label", "action": str | None, "provider_kind": str | None, "price": cost block | None, "time": time block | None}]}],
+    "here":   [{"id", "name", "role", "known": bool, "look": str (what they look like next to you, in words), "services": [{"id", "label", "action": str | None, "provider_kind": str | None, "price": cost block | None, "time": time block | None}]}],
                                                                                    # people at the same place, staff and people met; a service
                                                                                    # runs the menu action `action` (None: an intent, not an action)
     "crowd":  int,                                                                 # others there that are neither (a crowd of about N)
@@ -109,7 +109,7 @@ only where someone who runs the place is hiring; the reason says why not. A shif
 """
 from __future__ import annotations
 
-from . import costs, locations, party, schedule, sleeping, travel, work
+from . import costs, knowledge, locations, party, schedule, sleeping, travel, work
 from .character import xp_to_reach
 from .combat import STATS, combatant_of_person
 from .gear import effective_stat
@@ -265,7 +265,7 @@ def _here(world, content, person) -> tuple[list, int]:
         services = _services(world, content, other, person.place, person)
         if services or other_id in met or other.controlled_by:
             named.append({"id": other.id, "name": other.name, "role": other.cls.replace("_", " "), "known": other_id in met,
-                          "services": services})
+                          "look": knowledge.look(content, person.power, other.power), "services": services})
         else:
             crowd += 1
     return named, crowd

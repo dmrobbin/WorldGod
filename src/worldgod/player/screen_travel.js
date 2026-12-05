@@ -13,10 +13,6 @@
     const h = Math.floor(mins / 60), m = mins % 60;
     return [h ? h + ' h' : '', m ? m + ' min' : ''].filter(Boolean).join(' ');
   }
-  function gridOf(zoneId) {
-    const m = /^z(-?\d+)-(-?\d+)$/.exec(zoneId || '');
-    return m ? m[1] + ', ' + m[2] : zoneId;
-  }
   function labelOf(to) {
     const ex = (view && view.exits) || {};
     if (to.type === 'place') { const p = (ex.places || []).find(x => x.id === to.id); return p ? p.name : WG.pretty(to.id); }
@@ -69,7 +65,7 @@
       p.open ? '' : 'Closed at this hour')));
     (ex.homes || []).forEach(h => rows.push(row({type: 'home', id: h.person}, 'The door of ' + h.name, WG.pretty(h.home_kind) + ', visit', h.beats, '')));
     (ex.sites || []).forEach(s => rows.push(row({type: 'site', id: s.id}, s.name, WG.pretty(s.kind), s.beats, '')));
-    (ex.zones || []).forEach(z => rows.push(row({type: 'zone', id: z.id}, 'Out onto the ' + z.terrain, 'Open country, zone ' + gridOf(z.id) + (z.site ? ', near ' + WG.pretty(z.site) : ''), z.beats, '')));
+    (ex.zones || []).forEach(z => rows.push(row({type: 'zone', id: z.id}, 'Out onto the ' + z.terrain, 'Open country' + (z.name ? ', ' + z.name : '') + (z.site ? ', near ' + WG.pretty(z.site) : ''), z.beats, '')));
     WG.keepFocus($('travelList'), () => {
       $('travelList').innerHTML = rows.length ? rows.join('') :
         WG.empty(view && view.available ? 'Nowhere to go from here' : 'No character yet', view && view.available ? 'Routes appear once the world has places to reach.' : 'Create a character to see where you can go.');

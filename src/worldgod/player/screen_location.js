@@ -63,7 +63,9 @@
   WG.personName = function (id) {
     const here = (WG.state && WG.state.location && WG.state.location.here) || [];
     const p = here.find(x => x.id === id);
-    return p ? p.name : id;
+    if (p) return p.name;
+    const m = ((WG.state && WG.state.menu) || []).find(x => x.target === id && x.target_name);   // the engine names every target; the id is never shown
+    return m ? m.target_name : id;
   };
   function hourOf(p) { return String(p.opens).padStart(2, '0') + ':00'; }
   function shiftLine(sh) {
@@ -227,7 +229,7 @@
     if (!people.length) html += '<p class="muted">No one you know is here.</p>';
     else html += '<ul class="rows">' + people.map(p => {
       const offers = p.services && p.services.length ? p.services.map(s => s.label).join(', ') : '';
-      return '<li class="row-plain"><span><b>' + esc(p.name) + '</b> <small class="muted">' + esc(p.role) + (offers ? ' · ' + esc(offers) : '') + '</small></span></li>';
+      return '<li class="row-plain"><span><b>' + esc(p.name) + '</b> <small class="muted">' + esc(p.role) + (p.look ? ' · ' + esc(p.look) : '') + (offers ? ' · ' + esc(offers) : '') + '</small></span></li>';
     }).join('') + '</ul>';
     if (loc.crowd) html += '<p class="hint">A crowd of about ' + esc(loc.crowd) + ' more, who are not known to you.</p>';
     return html;
@@ -261,7 +263,7 @@
     if (verbs.length) html += section('What you can do here', verbsHtml(q));
     if (services.length) html += section('Services in town', '<ul class="rows">' + services.map(x => serviceRow(x, loc)).join('') + '</ul>');
     if (places.length) html += section('Places', '<ul class="rows indexed">' + places.map(p => placeRow(p, loc)).join('') + '</ul>');
-    if (people.length) html += section('People', '<ul class="rows">' + people.map(p => '<li class="row-plain"><span><b>' + esc(p.name) + '</b> <small class="muted">' + esc(p.role) + '</small></span></li>').join('') + '</ul>');
+    if (people.length) html += section('People', '<ul class="rows">' + people.map(p => '<li class="row-plain"><span><b>' + esc(p.name) + '</b> <small class="muted">' + esc(p.role) + (p.look ? ' · ' + esc(p.look) : '') + '</small></span></li>').join('') + '</ul>');
     return html;
   }
 

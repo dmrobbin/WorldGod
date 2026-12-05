@@ -607,8 +607,9 @@ def layout(view: View, legend: bool = True, features: bool = False) -> dict:
 # Places: what is on the map, as data
 # ---------------------------------------------------------------------------------------------------------------------
 
-def _sites(world, view: View, known_set) -> list[dict]:
-    """The settlements and dungeons inside the view that the viewer knows, in a fixed order."""
+def _sites(world, view: View, known_set, dungeon_set=None) -> list[dict]:
+    """The settlements and dungeons inside the view that the viewer knows, in a fixed order. `dungeon_set` (dungeon ids), when given, says which dungeons
+    the viewer has heard of: a dungeon in a known zone that is not in it is not drawn."""
     by_zone = {s.zone: s for s in world.settlements.values()}
     out = []
     for zone in sorted(world.zones.values(), key=lambda z: (z.y, z.x)):
@@ -624,7 +625,7 @@ def _sites(world, view: View, known_set) -> list[dict]:
             name = s.name if s else kind.title()
             out.append({**common, "id": s.id if s else zone.id, "name": name, "kind": kind, "status": "", "rank": "",
                         "label": f"{name}, a {kind} in {common['region_name']}"})
-        if zone.dungeon:
+        if zone.dungeon and (dungeon_set is None or zone.dungeon in dungeon_set):
             d = world.dungeons.get(zone.dungeon)
             status = d.status if d else "open"
             rank = d.rank if d else ""
@@ -634,7 +635,7 @@ def _sites(world, view: View, known_set) -> list[dict]:
     return out
 
 
-def map_places(world, known=None, region: str | None = None, legend: bool = True) -> list[dict]:
+def map_places(world, known=None, region: str | None = None, legend: bool = True, dungeons=None) -> list[dict]:
     """The places on the map as data, for an accessible list beside it and for hit targets over it.
 
     known: None for everything, or a set of zone ids (fog applies exactly as it does in topo_svg). region: a region id
@@ -666,7 +667,7 @@ def map_places(world, known=None, region: str | None = None, legend: bool = True
                        "in_region": view.region is None or zone.region == view.region,
                        "label": f"{f.title}, a {FEATURE_WORD.get(f.kind, f.kind)} near {rname}", "x": x, "y": y,
                        "sx": (lay["ox"] + x * lay["map_w"]) / lay["total_w"], "sy": (lay["oy"] + y * lay["map_h"]) / lay["total_h"]})
-    for site in _sites(world, view, known_set):
+    for site in _sites(world, view, known_set, dungeons):
         x = (site["zx"] + 0.5 - view.x0) / view.w
         y = (site["zy"] + 0.5 - view.y0) / view.h
         places.append({"id": site["id"], "name": site["name"], "kind": site["kind"], "zone": site["zone"],
@@ -1012,7 +1013,7 @@ def _ground(world, view: View, palette: str, uid: str, sig) -> tuple[list[str], 
 
 def topo_svg(world, palette: str = "scan", scale: str = "world", known=None, samples_per_zone: int | None = None,
              legend: bool = True, uid: str = "", region: str | None = None, route=None, min_width="auto",
-             zone_captions: bool = False) -> str:
+             zone_captions: bool = False, dungeons=None) -> str:
     """The world, or one region of it, as a topographic scan, as an SVG string.
 
     palette: a key of PALETTES.
@@ -1100,7 +1101,7 @@ def topo_svg(world, palette: str = "scan", scale: str = "world", known=None, sam
             body.append(f'<path d="{edge_d}" fill="none" stroke="{pal["shore"]}" stroke-width="1" stroke-dasharray="2 4" '
                         f'stroke-opacity="0.7"/>')
 
-    sites = _sites(world, view, known_set)
+    sites = _sites(world, view, known_set, dungeons)
     zones = [z for z in sorted(world.zones.values(), key=lambda z: (z.y, z.x)) if visible(z)]
     for s in sites:
         s["x"], s["y"] = ox + (s["zx"] - view.x0 + 0.5) * cell, oy + (s["zy"] - view.y0 + 0.5) * cell

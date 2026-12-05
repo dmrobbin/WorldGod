@@ -22,6 +22,7 @@
     return '<button type="button" class="' + cls + '" data-fkey="' + esc(key) + '" data-step="' + esc(JSON.stringify(n)) + '">' + esc(n.label) + '</button>';
   }
   function companionState(c) {
+    if (c.label) return c.label;
     return c.here ? 'here' : c.coming ? 'on the way, about ' + WG.minutesText(c.arrives_in) : 'not here';
   }
 
@@ -38,7 +39,7 @@
       $('dungeonList').innerHTML = d.dungeons.map(x => {
         const blocked = x.can_enter ? '' : '<small class="reason">' + esc(x.why_not) + (x.next_step ? ' ' + esc(stepText(x.next_step)) + '.' : '') + '</small>';
         return '<label class="choice"><input type="radio" name="dungeon" data-fkey="d:' + esc(x.id) + '" value="' + esc(x.id) + '"' + (x.id === chosenDungeon ? ' checked' : '') + (x.can_enter ? '' : ' aria-disabled="true"') + '>' +
-          '<span class="t"><b>' + esc(WG.pretty(x.theme)) + ' · strength ' + x.strength + '</b><small>rank ' + esc(x.rank) + (x.where ? ' · ' + esc(x.where) : '') +
+          '<span class="t"><b>' + esc(WG.pretty(x.theme)) + '</b><small>rank ' + esc(x.rank) + ' · ' + esc(x.feel) + (x.where ? ' · ' + esc(x.where) : '') +
           (x.time ? ' · ' + esc(x.time.label) + ' away' : '') + '</small>' + blocked + '</span></label>';
       }).join('');
     }
@@ -74,9 +75,9 @@
     const shown = ordered.filter(c => !f || (c.name + ' ' + c.cls).toLowerCase().indexOf(f) >= 0);
     $('companionList').innerHTML = d.companions.length
       ? (shown.length ? shown.map(c => '<label class="choice"><input type="checkbox" data-fkey="c:' + esc(c.id) + '" value="' + esc(c.id) + '"' + (chosenCompanions.has(c.id) ? ' checked' : '') + '>' +
-        '<span class="t"><b>' + esc(c.name) + '</b><small>' + esc(c.cls) + ' · ' + esc(companionState(c)) + '</small></span></label>').join('')
+        '<span class="t"><b>' + esc(c.name) + '</b><small>' + esc(WG.pretty(c.cls)) + (c.rank ? ' · rank ' + esc(c.rank) : '') + ' · ' + esc(companionState(c)) + '</small></span></label>').join('')
         : '<p class="row-plain muted">No one matches. Clear the search to see everyone.</p>')
-      : WG.empty('No one here can go with you', 'Companions are combat-caste people in the same region as you.');
+      : WG.empty('No one here can go with you', 'People you have met can go with you, and the guild hall keeps a roster of fighters you can choose from.');
     $('companionList').classList.toggle('scroll', d.companions.length > 0);
     const followers = d.followers || [];
     $('followersLine').textContent = followers.length

@@ -674,3 +674,34 @@ retirees:                 # one retired adventurer per class family, level 50, p
     labor: villager
     faith: saint
 
+
+knowledge:                # what a character is told in words, for the numbers the simulation holds (knowledge.py, docs/KNOWLEDGE_G6.md). Views only.
+  difficulty:             # a dungeon, against the rank of the one looking: the rank letter is posted by the guild; this is the feel of it
+    thirds: [0.334, 0.667]    # where a rank's strength band splits into easy / fair / hard (share of the band)
+    far_below: "Well below your rank: little danger"
+    below: "Below your rank: an easy one"
+    easy: "An easy fight for your rank"
+    fair: "A fair fight for your rank"
+    hard: "A hard fight for your rank"
+    above: "Above your rank: dangerous"
+    far_above: "Far beyond your rank: you would not come back"
+  look:                   # someone you stand with, by their power over yours: [the ratio they stay under, what you think]
+    - [0.5, "looks much weaker than you"]
+    - [0.8, "looks weaker than you"]
+    - [1.25, "looks about your match"]
+    - [2.0, "looks stronger than you"]
+    - [4.0, "looks much stronger than you"]
+    - [1000000, "looks far beyond you"]
+  condition:              # a foe in a fight, by the share of its hit points left: [the least share for this word, the word]
+    - [0.75, "unhurt"]
+    - [0.4, "hurt"]
+    - [0.15, "bloodied"]
+    - [0.0, "near death"]
+  realm:                  # the order/chaos score (-100 chaos, +100 order) as the talk at an inn has it: [the score it stays under, the line]
+    - [-60, "Lawless times: the roads belong to bandits and the watch has all but gone."]
+    - [-25, "The roads are dangerous, and the Crown's patrols are thin."]
+    - [-8, "Unrest is in the air; travellers keep to groups."]
+    - [8, "The realm is quiet, for now."]
+    - [25, "The roads are mostly safe, and the patrols are seen."]
+    - [60, "The Crown's patrols are everywhere, and the roads are safe."]
+    - [1000, "The realm is held in a firm hand: little goes unseen, and little goes unpunished."]

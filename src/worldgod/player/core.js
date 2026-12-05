@@ -21,14 +21,26 @@
   // ---- Talking to the game ----------------------------------------------------------------------------------------
   // get() returns the parsed answer; post() always returns { ok, error, ... } so a caller shows one message either way.
   const NO_ANSWER = 'The game did not answer. Is the studio still running?';
+  // The god's view (the studio run with --god): an answer then carries a `god` block with the numbers the character would not know.
+  // They are kept by endpoint and shown in one drawer; with the switch off no answer has the key and the drawer stays hidden.
+  const godBlocks = {};
+  WG.godSeen = function (path, block) {
+    godBlocks[path.split('?')[0]] = block;
+    $('godOut').textContent = JSON.stringify(godBlocks, null, 1);
+    $('godDrawer').hidden = false;
+  };
   WG.get = async function (path) {
     const r = await fetch(path);
-    return r.json();
+    const j = await r.json();
+    if (j && j.god) WG.godSeen(path, j.god);
+    return j;
   };
   WG.post = async function (path, body) {
     try {
       const r = await fetch(path, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body || {})});
-      return await r.json();
+      const j = await r.json();
+      if (j && j.combat && j.combat.god) WG.godSeen('/api/combat/state', j.combat.god);
+      return j;
     } catch (error) {
       return {ok: false, error: NO_ANSWER};
     }

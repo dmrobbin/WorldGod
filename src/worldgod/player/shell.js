@@ -84,10 +84,10 @@
     const s = WG.state, mode = WG.mode();
     $('goalStop').hidden = !(WG.skipBusy && !WG.skipBusy.stop);
     const c = s && s.character;
-    $('whoLine').textContent = c ? c.name + ' · ' + c.cls + ' · level ' + c.level : 'WorldGod';
+    $('whoLine').textContent = c ? c.name + ' · ' + pretty(c.cls) + ' · level ' + c.level : 'WorldGod';
     const loc = s && s.location;
     const where = loc && (loc.place ? loc.place.name : loc.site ? loc.site.name : null);
-    $('placeName').textContent = c ? (where || pretty(c.region)) : (mode === 'create' ? 'New character' : (mode === 'nosession' ? 'No session' : 'Loading'));
+    $('placeName').textContent = c ? (where || c.region_name || pretty(c.region)) : (mode === 'create' ? 'New character' : (mode === 'nosession' ? 'No session' : 'Loading'));
     if (s && s.started && typeof s.cycle === 'number') {
       const p = WG.clockParts(s.cycle);
       $('clockDay').textContent = 'Day ' + p.day;
@@ -239,7 +239,7 @@
     const over = WG.skipEvents || [];
     const shown = over.length ? over : lc.events;
     const lines = shown.length
-      ? shown.map(e => '<li><span>' + esc(e.text) + ' <span class="muted">(' + esc(e.kind) + ')</span></span></li>').join('')
+      ? shown.map(e => '<li><span>' + esc(e.text) + '</span></li>').join('')
       : '<li class="muted">Nothing happened to your character in this beat: ' + esc(lc.cycle) + '.</li>';
     box.innerHTML = '<p class="log-title">' + esc(WG.clockOf(lc.cycle)) + ': for your character</p><ul class="log-list">' + lines + '</ul>';
   }

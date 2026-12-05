@@ -22,6 +22,7 @@ as `to`. Everything here only reads.
 from __future__ import annotations
 
 from . import costs, locations, topomap, travel
+from .dungeon_choices import known_to
 from .names import upfirst
 from .placebuild import SETTLEMENT, site_id
 
@@ -72,12 +73,13 @@ def view(world, content, person, to: str | None = None, scale: str = "auto", pal
         route = {"to": to, "name": site.name, "zones": zones, "beats": beats,
                  "time": {"kind": "timed", "beats": beats, "label": label}, "label": f"{site.name}, {label}"}
     known = known_zones(world, content, person, zones)
+    heard = {d.id for d in world.dungeons.values() if known_to(person, d)}  # a dungeon in a zone they know is drawn only if word of it has reached them
     region_view = topomap.make_view(world, "region", person.region)
     if scale == "auto":
         # the region's own view while everything they know of and are heading for lies inside it; the whole world once it does not
         scale = "region" if all(region_view.has(world.zones[z]) for z in [*zones, *(world.sites[s].zone for s in reach)]) else "world"
     region = person.region if scale == "region" else None
-    svg = topomap.topo_svg(world, palette=palette, scale=scale, known=known, region=region, route=zones or None, uid="player-map")
+    svg = topomap.topo_svg(world, palette=palette, scale=scale, known=known, region=region, route=zones or None, uid="player-map", dungeons=heard)
     view_ = topomap.make_view(world, scale, region)
     lay = topomap.layout(view_, True, bool(topomap.world_features(world)))
     names = locations.zone_names(world)
@@ -87,7 +89,7 @@ def view(world, content, person, to: str | None = None, scale: str = "auto", pal
         return x, y, (lay["ox"] + x * lay["map_w"]) / lay["total_w"], (lay["oy"] + y * lay["map_h"]) / lay["total_h"]
 
     places, features = [], []
-    for p in topomap.map_places(world, known=known, region=region):
+    for p in topomap.map_places(world, known=known, region=region, dungeons=heard):
         if p["kind"] == "feature":
             features.append({"id": p["id"], "name": p["name"], "feature_kind": p["feature_kind"],
                              "x": p["x"], "y": p["y"], "sx": p["sx"], "sy": p["sy"]})

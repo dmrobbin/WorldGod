@@ -266,3 +266,7 @@ Digests re-recorded once on purpose (each run twice on PyPy 3.12, identical both
 - **Dungeon run** (`demo`, 2000 beats): `e4ab02a417e052b9` (was `d9edbc59346d2d58`). Note: the character no longer enters a
   dungeon in this run. Oruun makes a rank F dungeon at the Capital at beat 720 and the capital guild party clears it in the same
   cycle (again at 1440), so the player has nothing to enter; the digest records that run, not a player clearing.
+  **Re-recorded on purpose, 2026-12-05: `8bd3cffe4657aba4`** (run twice, identical). Since G3 the character enters the starter dungeon and a
+  companion must stand with them, so the script (`run_to_dungeon`) now sends for the first companion who can come (`session.set_party`), waits
+  for them, and enters with them: it clears the dungeon at beat 793 (entered at 792). The script's choices changed, so the digest could not stay
+  `e4ab02a417e052b9`; the 30-cycle digest and the demo-age digest did not move.

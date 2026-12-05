@@ -27,6 +27,7 @@ def started(monkeypatch):
     session.create_character(PLAYER, {"name": "Tess", "classes": [classes[0]]})
     hero = world.npcs[session._state["characters"][PLAYER]]
     locations.settle(world, content)  # everyone is where the clock puts them (a world that has not run a beat has no one placed)
+    hero.met = sorted(o.id for o in world.npcs.values() if o.id != hero.id)  # these parts are about walking and gathering: they have met everyone (who they know is in test_knowledge.py)
     dungeon = gods.god_acts(world, content, content.config["dungeons"]["build_interval"])[0]
     dungeon.known = sorted({hero.region, world.zones[dungeon.zone].region})  # word has reached the capital, and the region it lies in knows it
     yield world, content, hero, dungeon
@@ -53,6 +54,7 @@ def guilded(monkeypatch):
     session.create_character(PLAYER, {"name": "Tess", "classes": [classes[0]]})
     hero = world.npcs[session._state["characters"][PLAYER]]
     locations.settle(world, content)
+    hero.met = sorted(o.id for o in world.npcs.values() if o.id != hero.id)  # as above
     dungeon = gods.god_acts(world, content, content.config["dungeons"]["build_interval"])[0]
     dungeon.known = ["capital", world.zones[dungeon.zone].region]
     yield world, content, hero, dungeon
@@ -647,3 +649,74 @@ def test_dungeon_loop():
     assert abs(money.total_coin(world) - (world.coin_minted - world.coin_burned)) < 1e-6
     assert check_invariants(world) == []
     print(f"dungeon loop: {run.get('outcome')}, {turns} turns, back at beat {world.cycle}, +{piece.enhancement}")
+
+
+# --- recruiting at the guild hall ---------------------------------------------------------------------------------------------
+
+@pytest.fixture
+def recruiting(monkeypatch):
+    """A new character at the guild hall in the morning, with the starter dungeon not yet posted and the guilds sending no one in."""
+    monkeypatch.setattr(adventuring, "_choose_party", lambda world, content, guild: None)
+    session.start(CONTENT_DIR, "roster-flow", "none")
+    session._state["characters"].clear()
+    world, content = session.current()
+    classes = [c["id"] for c in creation.options(content)["classes"] if content.classes[c["id"]].get("caste") == "combat"]
+    session.create_character(PLAYER, {"name": "Tess", "classes": [classes[0]]})
+    hero = world.npcs[session._state["characters"][PLAYER]]
+    world.cycle = 90
+    locations.settle(world, content)
+    hall = next(p for p in world.sites[hero.site].places if world.places[p].kind == "guild_hall")
+    locations.put(world, hero, hero.site, hall)
+    yield world, content, hero
+    session._state["characters"].clear()
+
+
+def test_recruit_at_the_hall_walk_to_the_mouth_wait_and_enter(recruiting):
+    """The whole of a first dungeon: read the board, pick someone from the guild's roster, set out and enter. Nobody stands in the hall itself,
+    so the one they pick is sent for; they follow, still known away from the hall, and the player waits for them at the mouth."""
+    world, content, hero = recruiting
+    session.interact(PLAYER, "read_notice_board", None)
+    [dungeon] = [d for d in world.dungeons.values() if d.rank == "F" and d.status == "open"]
+    mouth = f"dungeon:{dungeon.id}"
+    roster = session.dungeon_options(PLAYER)["companions"]
+    assert roster and all(c["label"].startswith("on the guild roster · ") for c in roster if not c["here"])
+    pick = next(c for c in roster if c["label"].endswith("can be sent for"))
+    session.set_party(PLAYER, [pick["id"]])  # a roster pick becomes a follower
+    assert [f["id"] for f in session.dungeon_options(PLAYER)["followers"]] == [pick["id"]]
+    _travel(hero, {"type": "site", "id": mouth}, lambda: hero.site == mouth and hero.trip is None)
+    away = session.dungeon_options(PLAYER)
+    assert pick["id"] in [c["id"] for c in away["companions"]]  # a follower is still known away from the hall's roster
+    for _ in range(60):  # they walk to the leader: wait for them
+        mate = next(f for f in session.dungeon_options(PLAYER)["followers"] if f["id"] == pick["id"])
+        if mate["here"]:
+            break
+        _skip_through(hero, until={"beats": max(1, mate["arrives_in"])})
+    option = next(d for d in session.dungeon_options(PLAYER)["dungeons"] if d["id"] == dungeon.id)
+    assert option["here"] and option["can_enter"] and option["party"]["ok"]
+    assert session.queue_enter(PLAYER, dungeon.id, None, {})["companions"] == [pick["id"]]
+
+
+def test_a_roster_row_says_where_they_are_and_whether_they_can_be_sent_for(recruiting):
+    world, content, hero = recruiting
+    labels = {c["label"] for c in session.dungeon_options(PLAYER)["companions"]}
+    assert labels and all(l.startswith("on the guild roster · in ") for l in labels), labels
+    assert any(l.endswith("can be sent for") for l in labels)
+    far = next(c for c in session.dungeon_options(PLAYER)["companions"] if c["label"].endswith("can be sent for"))
+    session.set_party(PLAYER, [far["id"]])
+    row = next(f for f in session.dungeon_options(PLAYER)["followers"] if f["id"] == far["id"])
+    assert row["coming"] or row["here"]
+    assert next(c for c in session.dungeon_options(PLAYER)["companions"] if c["id"] == far["id"])["label"].startswith("on the way, about ")
+
+
+def test_an_unplaced_person_on_the_roster_is_not_offered_and_cannot_crash_a_party(recruiting):
+    """A person the world has made but not yet placed (a recruit, a birth: they get a place at the next action tick) has no zone to walk from."""
+    world, content, hero = recruiting
+    ghost = next(c for c in session.dungeon_options(PLAYER)["companions"] if not c["here"])
+    world.npcs[ghost["id"]].zone = ""
+    world.npcs[ghost["id"]].site = world.npcs[ghost["id"]].place = ""
+    assert ghost["id"] not in [c["id"] for c in session.dungeon_options(PLAYER)["companions"]]
+    with pytest.raises(ValueError):  # a refusal, never a KeyError
+        session.set_party(PLAYER, [ghost["id"]])
+    hero.met = [*(hero.met or []), ghost["id"]]  # even someone they have met, if the world has not placed them yet
+    with pytest.raises(ValueError, match="not anywhere yet"):
+        session.set_party(PLAYER, [ghost["id"]])

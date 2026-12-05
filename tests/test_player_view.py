@@ -62,7 +62,7 @@ def test_the_view_says_where_the_character_is_and_what_is_around(started):
     assert loc["place"]["kind"] == "square" and loc["place"]["open"] is True and loc["place"]["home"] is False
     assert loc["time"]["label"].startswith("Day 1") and loc["trip"] is None and loc["asleep"] is None
     assert {"places", "homes", "zones", "sites"} == set(loc["exits"]) and loc["exits"]["places"]
-    assert isinstance(loc["crowd"], int) and all({"id", "name", "role", "known", "services"} == set(p) for p in loc["here"])
+    assert isinstance(loc["crowd"], int) and all({"id", "name", "role", "known", "look", "services"} == set(p) for p in loc["here"])
 
 
 def test_the_people_with_a_trade_here_are_named_with_what_they_offer_and_the_rest_are_a_crowd(started):

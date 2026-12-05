@@ -147,6 +147,9 @@ def player_menu(world: World, content, person) -> list[dict]:
     memo: dict = {}  # steps every ineligible entry would repeat (where to earn coin) are worked out once per menu
     for entry in entries:
         entry.update(for_entry(world, content, person, entry, memo))  # time, cost, and for a refusal what is missing and the next step
+        if entry["target"] is not None:  # the name the page shows for the target: it never shows the id
+            from .costs import target_name
+            entry["target_name"] = target_name(world, entry["target"]) or ""
     return sorted(entries, key=lambda e: (not e["eligible"], e["label"], str(e["target"])))
 
 

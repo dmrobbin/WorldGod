@@ -664,6 +664,17 @@ PLAYER_DIR = Path(__file__).with_name("player")  # the play page: index.html, on
 PLAYER_TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8"}
 
 
+def _known_exits(world, content, person) -> dict:
+    """Where they can go from here: only the sites they know of (an unheard-of dungeon is not a place they can name), and the open ground around
+    them by its name, not its id."""
+    from . import locations, travel
+    exits = travel.exits(world, content, person, known=locations.known_sites(world, person))
+    names = locations.zone_names(world) if exits else {}
+    for entry in exits.get("zones", []):
+        entry["name"] = names.get(entry["id"], entry["id"])
+    return exits
+
+
 def travel_view(player_id: str) -> dict:
     """What the page shows for travel and sleep: the exits and the sleep options, and what is already chosen. Nothing is changed."""
     from . import session, sleeping, schedule, travel
@@ -680,7 +691,7 @@ def travel_view(player_id: str) -> dict:
         "asleep": asleep,
         "wakes": schedule.calendar_at(person.asleep_until, content).clock if asleep else None,
         "trip": {"dest": person.trip.dest, "ready": person.trip.ready} if person.trip is not None else None,
-        "exits": travel.exits(world, content, person),
+        "exits": _known_exits(world, content, person),
         "sleep": sleeping.options(world, content, person, world.cycle + 1),
         "queued": {"kind": move.kind, "payload": dict(move.payload)} if move is not None else None,
     }
@@ -872,6 +883,10 @@ class Handler(BaseHTTPRequestHandler):
                 done = session.set_party(str(body.get("player", "p1")), list(body.get("companions") or []))
             except ValueError as error:
                 return self._json(400, {"ok": False, "error": str(error)})
+            except Exception as error:  # never a 500 with no words: the party could not be made, and the console has the trace
+                import traceback
+                traceback.print_exc()
+                return self._json(400, {"ok": False, "error": f"that party could not be made ({type(error).__name__})"})
             return self._json(200, {"ok": True, **done})
 
         if path == "/api/player/move":
@@ -998,11 +1013,15 @@ def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Run and tune simulations in the browser.")
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--no-open", action="store_true", help="don't open the browser")
+    parser.add_argument("--god", action="store_true", help="the god's view: the play page's answers also carry the numbers a character would not know (knowledge.py)")
     args = parser.parse_args(argv)
+    if args.god:
+        from . import knowledge
+        knowledge.set_god(True)
 
     server = StudioServer(("127.0.0.1", args.port), Handler)
     url = f"http://127.0.0.1:{args.port}/"
-    print(f"WorldGod studio running at {url}  (Ctrl+C to stop)")
+    print(f"WorldGod studio running at {url}  (Ctrl+C to stop)" + ("  [god view on]" if args.god else ""))
     if not args.no_open:
         threading.Timer(0.6, lambda: webbrowser.open(url)).start()
     try:

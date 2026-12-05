@@ -129,12 +129,22 @@ def run_to_dungeon(seed: str, max_beats: int, log_path=None) -> dict:
                 session.queue_move(PLAYER, {"type": "site", "id": mouth})
                 log.line(f"beat {world.cycle}: sets out for {mouth}")
             if first and first["can_enter"]:
-                # a party needs two to six: the first companion on the list (the first one in the region, in its order)
-                companions = [c["id"] for c in options["companions"][:1]]
-                session.queue_enter(PLAYER, options["dungeons"][0]["id"], companions, {})
-                entered_at = world.cycle
-                log.line(f"beat {world.cycle}: ENTERED dungeon {options['dungeons'][0]['id']} "
-                         f"with companions {companions}")
+                # a party needs two to six, and a companion must stand with the character (G3): the first one on the list who is here goes in;
+                # with no one here, the first who can get here is sent for (the party walks to the leader), and the next look finds them arrived
+                companions = [c["id"] for c in options["companions"] if c["here"]][:1]
+                if companions:
+                    session.queue_enter(PLAYER, options["dungeons"][0]["id"], companions, {})
+                    entered_at = world.cycle
+                    log.line(f"beat {world.cycle}: ENTERED dungeon {options['dungeons'][0]['id']} "
+                             f"with companions {companions}")
+                elif not any(c["coming"] for c in options["companions"]):
+                    for candidate in options["companions"]:
+                        try:
+                            session.set_party(PLAYER, [candidate["id"]])
+                        except ValueError:
+                            continue  # too far to come: ask the next
+                        log.line(f"beat {world.cycle}: sends for {candidate['id']}")
+                        break
         eligible = [entry for entry in view["menu"] if entry["eligible"]]
         if eligible:
             session.queue_action(PLAYER, eligible[0]["action"], eligible[0]["target"])

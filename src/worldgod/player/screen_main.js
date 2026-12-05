@@ -94,7 +94,7 @@
       (why ? '<small class="reason">' + esc(why) + '</small>' : '') + '</span>' +
       '<span class="go"><span class="txt">' + (why ? 'Not now' : 'Go · ' + esc(WG.minutesText(beats))) + '</span>' + WG.icon(why ? 'lock' : 'next') + '</span></button></li>';
     const sites = (ex.sites || []).map(x => row('site', x.id, x.name, WG.pretty(x.kind), x.beats));
-    const zones = (ex.zones || []).map(z => row('zone', z.id, zoneName(z), (z.terrain ? WG.pretty(z.terrain) : 'Open country') + ' · ' + z.id, z.beats));
+    const zones = (ex.zones || []).map(z => row('zone', z.id, zoneName(z), (z.terrain ? WG.pretty(z.terrain) : 'Open country') + (z.dir ? ' · ' + z.dir : ''), z.beats));
     const rows = sites.concat(zones);
     WG.keepFocus(box, () => {
       box.innerHTML = (rows.length ? '<ul class="rows">' + rows.join('') + '</ul>' : '<p class="hint">No routes out of here are known yet.</p>') +

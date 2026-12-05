@@ -9,6 +9,7 @@ they are put in open country on the same zone, and the next positions pass settl
 from __future__ import annotations
 
 import random
+import string
 
 from . import placebuild
 from .features import ranked_features
@@ -73,7 +74,8 @@ def open_dungeon_site(world, dungeon) -> None:
     if not _active(world) or not dungeon.zone or site_id(DUNGEON, dungeon.id) in world.sites:
         return
     themes = (world.content.dungeons or {}).get("themes", {})
-    site = Site(id=site_id(DUNGEON, dungeon.id), kind=DUNGEON, name=themes.get(dungeon.theme, {}).get("label", dungeon.id),
+    label = themes.get(dungeon.theme, {}).get("label", dungeon.id)
+    site = Site(id=site_id(DUNGEON, dungeon.id), kind=DUNGEON, name=string.capwords(label),  # a place's name is a name: "Sunken Crypt"
                 zone=dungeon.zone, ref=dungeon.id, feature=_feature_for(world, dungeon.zone))
     world.sites[site.id] = site
     for kind, count in world.content.places["plans"].get("dungeon", {}).items():

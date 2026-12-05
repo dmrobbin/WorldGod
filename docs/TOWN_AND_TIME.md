@@ -132,7 +132,7 @@ Principle: everything new is additive and sits beside the current path (queue_* 
   (`instant_log`, `instant_seq`) that no digest reads. Menu changes are additive reads.
 - Tests: tests/test_determinism_pypy.py (30-beat `a67836ae03222574`) unchanged; a new test runs demo 30 beats with and without the new
   modules loaded and a hero present who only reads (look/talk/prices) and compares the full event stream and a world snapshot (identical);
-  the 30-cycle and dungeon playtests keep `4e3a4128ab1b147e` / `e4ab02a417e052b9` (they use advance()). Replay test: a session with
+  the 30-cycle and dungeon playtests keep `4e3a4128ab1b147e` / `e4ab02a417e052b9` (they use advance(); the dungeon one was re-recorded as `8bd3cffe4657aba4` on 2026-12-05, see PLAYABLE_PLAN.md). Replay test: a session with
   interleaved instants and skips replays to the same events, coin and ledger (`total_coin == minted - burned`). Menu-shape test over every action.
 
 ### Order (each slice ships and tests alone)

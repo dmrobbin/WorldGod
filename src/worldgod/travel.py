@@ -130,6 +130,8 @@ def plan(world, content, person, to: dict) -> tuple[list | None, str]:
             return None, "there is no such zone"
     else:
         return None, f"{kind!r} is not somewhere to go"
+    if person.zone not in world.zones:  # not placed yet: a person the world has just made gets a place at the next action tick
+        return None, "they are not anywhere yet"
     legs: list = []
     if dest_site is not None and dest_site.id == person.site:  # a walk inside the site
         if final == person.place:

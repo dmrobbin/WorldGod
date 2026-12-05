@@ -106,7 +106,8 @@
     const box = $('combatCommands');
     const v = turnView;
     const can = v.options || {};
-    const hpText = key => { const f = (v.fighters || []).find(x => x.key === key); return f ? Math.max(0, Math.round(f.hp)) + ' / ' + Math.round(f.max_hp) + ' HP' : ''; };
+    // your own side shows its hit points; a foe shows how hurt it looks (the engine sends a word and a bar, not its hit points)
+    const hpText = key => { const f = (v.fighters || []).find(x => x.key === key); return !f ? '' : f.condition !== undefined ? f.condition : Math.max(0, Math.round(f.hp)) + ' / ' + Math.round(f.max_hp) + ' HP'; };
     if (pendingAbility) {
       box.innerHTML = '<div class="indexed"><button type="button" class="btn quiet sm" data-cancel-ability style="margin:var(--s3) var(--s4)">' + WG.icon('back') + ' Cancel <kbd>Esc</kbd></button>' +
         '<h4 class="cmd-group-t">Use ' + esc(pendingAbility.label) + ' on</h4><ul class="rows">' +
@@ -172,13 +173,15 @@
   // ---- The strip and the boxes -------------------------------------------------------------------------------------
   function drawBoxes(v) {
     const unit = f => {
-      const hp = Math.max(0, f.hp), pct = f.max_hp > 0 ? Math.min(100, hp / f.max_hp * 100) : 0;
+      const foe = f.condition !== undefined;   // a foe: a bar and a word. Your own side: hit points
+      const hp = foe ? 0 : Math.max(0, f.hp), pct = foe ? Math.round(f.fraction * 100) : (f.max_hp > 0 ? Math.min(100, hp / f.max_hp * 100) : 0);
+      const down = foe ? f.condition === 'down' : f.hp <= 0;
       const you = f.key === v.actor;
-      return '<li class="unit' + (f.hp > 0 ? '' : ' down') + (you ? ' active' : '') + '"><div class="top"><b>' + esc(f.name) + '</b>' +
-        (you ? WG.tag('Acting', 'now') : '') + (f.hp > 0 ? '' : WG.tag('Down', 'dim')) +
-        '<span class="state num">' + Math.round(hp) + ' / ' + Math.round(f.max_hp) + '</span></div>' +
-        '<div class="seg ' + (f.side === 'foes' ? 'foe' : 'hp') + '" role="meter" aria-label="' + esc(f.name) + ' hit points" aria-valuemin="0" aria-valuemax="' + Math.round(f.max_hp) +
-        '" aria-valuenow="' + Math.round(hp) + '"><span style="--v:' + pct + '%"></span></div></li>';
+      return '<li class="unit' + (down ? ' down' : '') + (you ? ' active' : '') + '"><div class="top"><b>' + esc(f.name) + '</b>' +
+        (you ? WG.tag('Acting', 'now') : '') + (down ? WG.tag('Down', 'dim') : '') +
+        '<span class="state num">' + (foe ? esc(f.condition) : Math.round(hp) + ' / ' + Math.round(f.max_hp)) + '</span></div>' +
+        '<div class="seg ' + (f.side === 'foes' ? 'foe' : 'hp') + '" role="meter" aria-label="' + esc(f.name) + (foe ? ' condition' : ' hit points') + '" aria-valuemin="0" aria-valuemax="' + (foe ? 100 : Math.round(f.max_hp)) +
+        '" aria-valuenow="' + (foe ? pct : Math.round(hp)) + '"' + (foe ? ' aria-valuetext="' + esc(f.condition) + '"' : '') + '><span style="--v:' + pct + '%"></span></div></li>';
     };
     const side = s => (v.fighters || []).filter(f => f.side === s);
     $('battleBoxes').innerHTML =

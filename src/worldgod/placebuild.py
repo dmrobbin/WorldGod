@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import math
 import random
+import string
 
 from .features import ranked_features
 from .model import Place, Site
@@ -136,7 +137,7 @@ def _make_sites(world, content, reach: int) -> list[Site]:
     for did in sorted(world.dungeons):
         d = world.dungeons[did]
         if d.status == "open" and d.zone:
-            sites.append(Site(id=site_id(DUNGEON, did), kind=DUNGEON, name=themes.get(d.theme, {}).get("label", did),
+            sites.append(Site(id=site_id(DUNGEON, did), kind=DUNGEON, name=string.capwords(themes.get(d.theme, {}).get("label", did)),
                               zone=d.zone, ref=did))
     settled = {s.region for s in world.settlements.values()}
     for tid in sorted(world.temples):

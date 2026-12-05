@@ -8,7 +8,7 @@ from __future__ import annotations
 import threading
 import time
 
-from . import playerview, retention, schedule
+from . import knowledge, locations, playerview, retention, schedule
 from .names import upfirst
 from .cycle import run_cycle
 from .content import build_world, load_content
@@ -327,7 +327,7 @@ def interact(player_id: str, action_id: str, target_id, choices: dict | None = N
         rows = _event_rows(world, made)
         if _state["history"]:  # the log the page shows for the last beat gains what the counter did
             _state["history"][-1]["events"].extend(rows)
-    return {"events": rows, "beat": world.cycle, "seq": seq}
+    return {"events": rows if knowledge.god() else knowledge.players_story(rows, person), "beat": world.cycle, "seq": seq}
 
 
 def _last_cycle_for(person_id: str) -> dict:
@@ -357,10 +357,11 @@ def player_view(player_id: str) -> dict:
         return {"started": True, "character": None, "fallen": person_id in world.dead}
     person = world.npcs[person_id]
     queued = _state["queued"].get(player_id)
-    return {
+    view = {
         "started": True, "fallen": False, "cycle": world.cycle, "time": _time_block(world), "mode": _state["mode"],
         "character": {"id": person.id, "name": person.name, "cls": person.cls, "level": person.level,
-                      "region": person.region, "power": round(person.power, 1), "wealth": round(person.wealth, 1)},
+                      "region": person.region, "region_name": world.regions[person.region].name if person.region in world.regions else person.region,
+                      "power": round(person.power, 1), "wealth": round(person.wealth, 1)},
         "numbers": playerview.numbers(world, content, person),
         "equipment": playerview.equipment(world, content, person),
         "pending_levy": playerview.pending_levy(world, content, person),
@@ -371,6 +372,10 @@ def player_view(player_id: str) -> dict:
         "last_cycle": _last_cycle_for(person.id),
         "entering": (_state["enters"].get(player_id).payload if _state["enters"].get(player_id) else None),
     }
+    if knowledge.god():  # the god's view (studio --god): what the simulation holds about the world and this character, which they do not know
+        view["god"] = {"seed": _state["seed"], "scenario": _state["scenario"], "archetype": person.archetype,
+                       "drives": content.archetypes[person.archetype]["drives"], "overview": {k: v for k, v in overview(world).items() if k != "map"}}
+    return view
 
 
 def _seat_of(player_id: str):
@@ -385,7 +390,10 @@ def combat_view(player_id: str) -> dict:
     seat = _seat_of(player_id)
     if seat is None or seat.waiting_for is None or seat.view is None:
         return {"waiting": False}
-    return {"waiting": True, **seat.view}
+    out = {"waiting": True, **knowledge.combat_for_player(current()[1], seat.view)}  # a foe is a bar and a word, not hit points
+    if knowledge.god() and seat.view.get("fighters"):
+        out["god"] = {"fighters": seat.view["fighters"]}
+    return out
 
 
 def combat_act(player_id: str, action: dict, wait: float = 4.0) -> dict:
@@ -534,12 +542,15 @@ def dungeon_options(player_id: str) -> dict:
     """What the player can take into a dungeon now: the open dungeons known where the character is, the people in the
     same region who could go with them, the party size, and the three choices for the run.
 
-    Each dungeon is {"id", "site" (its id in exits.sites: the place to travel to), "name", "where" (the zone's name), "theme", "strength", "rank",
+    Each dungeon is {"id", "site" (its id in exits.sites: the place to travel to), "name", "where" (the zone's name), "theme", "feel" (how hard it is for
+    them, in words: knowledge.difficulty; the strength itself is the god's view), "rank",
     "here": bool (standing at its mouth), "can_enter", "why_not", "missing", "next_step" (the trip to the mouth, shaped as in the menu's refusals),
     "time" (the trip there), "party": {"min", "max", "have" (the character and whoever of their party stands with them), "ok", "label", "missing",
     "next_step" (find companions: walk to the guild hall)}}. With no dungeon heard of, "missing" and "next_step" say where to hear of one (read the
     notice board at the guild hall, or ask at the inn: an action step to take, or the walk there). "followers" is the party that goes where the character goes ([{id, name, cls, here, coming, arrives_in, label}], see party.py) and each
-    companion says whether it `follows`, is `here` (standing with the character) and is `coming` (on the way to them, `arrives_in` beats)."""
+    companion says whether it `follows`, is `here` (standing with the character) and is `coming` (on the way to them, `arrives_in` beats), and its
+    guild `rank` and a `label` (what the page says of them: "at the guild hall · can join you", "with you", "on the way, about 12 min", "in Ashford · can be sent for"). "companions" are only people they know: those they have met, those with them, and the guild's roster while they stand in the hall
+    (knowledge.known_people)."""
     world, content = current()
     person_id = _state["characters"].get(player_id)
     if world is None or person_id not in world.npcs:
@@ -572,11 +583,13 @@ def dungeon_options(player_id: str) -> dict:
         beats = sum(leg[2] for leg in legs) if legs else 0
         dungeons.append({"id": d.id, "site": site.id if site is not None else None, "theme": d.theme,
                          "name": f"{upfirst(site.name if site is not None else d.theme.replace('_', ' '))}, rank {d.rank}",
-                         "where": names.get(d.zone, d.zone), "strength": round(d.strength, 2), "rank": d.rank,
+                         "where": names.get(d.zone, d.zone), "feel": knowledge.difficulty(content, d, own_rank), "rank": d.rank,
                          "here": site is not None and person.site == site.id,
                          "can_enter": not why, "why_not": why,
                          "missing": missing, "next_step": step,
                          "time": {"kind": "timed", "beats": beats, "label": costs.duration_label(beats, content)} if beats else None})
+        if knowledge.god():
+            dungeons[-1]["god"] = {"strength": round(d.strength, 2), "id": d.id, "zone": d.zone, "known_regions": list(d.known), "spend": round(d.spend, 1)}
     follows = set(party.members(world, person.id))
     together = {o.id for o in world.npcs.values() if o.id in follows and (o.site, o.place) == (person.site, person.place)}
     size = {"min": content.config["guild"]["min_party"], "max": content.config["dungeons"]["max_party"]}
@@ -587,12 +600,35 @@ def dungeon_options(player_id: str) -> dict:
     for entry in dungeons:  # every dungeon asks the same of the party: what is missing and where to find it (companions named below also count)
         entry["party"] = need
     here_rule = scope_for(world, person, "companion") == "place"
+    known_people = knowledge.known_people(world, content, person)
     companions = [{"id": o.id, "name": o.name, "cls": o.cls, "follows": o.id in follows,
                    "here": party.arrives_in(world, o.id) == 0 and ((o.site, o.place) == (person.site, person.place) if here_rule else True),
                    "coming": party.arrives_in(world, o.id) > 0, "arrives_in": party.arrives_in(world, o.id)}
                   for o in sorted(world.npcs.values(), key=lambda p: p.id)
-                  if o.region == person.region and o.id != person.id and not o.hidden
+                  if o.region == person.region and o.id != person.id and not o.hidden and o.id in known_people and o.zone in world.zones
                   and content.classes.get(o.cls, {}).get("caste") == "combat"]
+    at_hall = world.places[person.place].kind == "guild_hall" if person.place in world.places else False
+    reach: dict = {}
+    for entry in companions:
+        other = world.npcs[entry["id"]]
+        entry["rank"] = ranks.party_rank(content, [other])  # the guild's roster: a name, a class and a rank, and nothing more
+        if entry["coming"]:
+            entry["label"] = f"on the way, about {costs.duration_label(entry['arrives_in'], content)}"
+        elif entry["here"]:
+            entry["label"] = "with you" if entry["follows"] else ("at the guild hall · can join you" if at_hall else "here · can join you")
+        else:  # somewhere else: where, and whether they could be sent for (the walk is worked out once for each spot in the world)
+            where = world.sites[other.site].name if other.site in world.sites else "out on the road"
+            key = (other.zone, other.site)
+            if key not in reach:
+                reach[key] = party.walk_beats(world, content, person, other)
+            beats = reach[key][0]
+            if beats is None:
+                tail = "cannot get to you"
+            elif beats > content.config["dungeons"].get("gather_max_beats", 60):
+                tail = f"{costs.duration_label(beats, content)} away: too far to send for"
+            else:
+                tail = f"{costs.duration_label(beats, content)} away, can be sent for"
+            entry["label"] = f"{'on the guild roster · ' if at_hall else ''}in {where} · {tail}"
     out = {"dungeons": dungeons, "companions": companions, "followers": party.view(world, person.id, content), "party": size, "choices": DUNGEON_CHOICES}
     if not dungeons:  # nothing heard of yet: where to hear of one (the inn's talk, the guild's board)
         out["missing"], out["next_step"] = refusals.discovery_refusal(world, content, person)
@@ -663,6 +699,9 @@ def set_party(player_id: str, companion_ids: list) -> dict:
     if world is None or person_id not in world.npcs:
         raise ValueError("this player has no character in play")
     person = world.npcs[person_id]
+    strangers = [cid for cid in companion_ids if cid in world.npcs and cid not in knowledge.known_people(world, content, person)]
+    if strangers:
+        raise ValueError("you do not know them: meet them first, or find them on the guild's roster at the hall")
     why = party.problem(world, content, person, list(companion_ids))
     if why:
         raise ValueError(why)
@@ -675,7 +714,8 @@ def set_party(player_id: str, companion_ids: list) -> dict:
         rows = _event_rows(world, made)
         if _state["history"]:
             _state["history"][-1]["events"].extend(rows)
-    return {"followers": party.view(world, person_id, content), "events": rows, "beat": world.cycle, "seq": seq}
+    return {"followers": party.view(world, person_id, content), "events": rows if knowledge.god() else knowledge.players_story(rows, person),
+            "beat": world.cycle, "seq": seq}
 
 
 def queue_move(player_id: str, to: dict) -> dict:
@@ -699,6 +739,11 @@ def queue_move(player_id: str, to: dict) -> dict:
         if person.trip is None:
             raise ValueError("they are not on a trip")
     else:
+        site = world.sites.get(to.get("id")) if to.get("type") == "site" else None
+        if site is not None and site.kind == "dungeon" and site.id not in locations.known_sites(world, person):
+            dungeon = world.dungeons.get(site.ref)
+            if dungeon is None or not dungeon.known:  # a dungeon word of has spread (they may have heard it in another region on the way) is not refused
+                raise ValueError("you do not know of that place")  # one nobody has been told of is not somewhere they can name
         legs, why = travel.plan(world, content, person, to)
         if legs is None:
             raise ValueError(why)
@@ -832,7 +877,8 @@ def claimable(limit: int = 30) -> list[dict]:
     for person in sorted(world.npcs.values(), key=lambda p: p.id):
         if person.controlled_by or not is_human(world, person) or person.hidden:
             continue
-        out.append({"id": person.id, "name": person.name, "cls": person.cls, "region": person.region})
+        out.append({"id": person.id, "name": person.name, "cls": person.cls, "region": person.region,
+                    "region_name": world.regions[person.region].name if person.region in world.regions else person.region})
         if len(out) >= limit:
             break
     return out

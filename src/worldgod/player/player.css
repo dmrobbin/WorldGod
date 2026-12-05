@@ -217,6 +217,12 @@ input[type="checkbox"] { width: 20px; height: 20px; margin: 0; accent-color: var
 .alert.err .src::after { background: repeating-linear-gradient(135deg, var(--danger) 0 2px, transparent 2px 6px); }
 .toasts { position: fixed; z-index: 40; top: var(--s4); right: var(--s4); width: min(380px, calc(100vw - 2 * var(--s4))); display: grid; gap: var(--s2); pointer-events: none; }
 .toasts > * { pointer-events: auto; }
+/* the god's view: only there when the studio runs with --god; the numbers the character would not know */
+.god-drawer { position: fixed; z-index: 39; left: var(--s4); bottom: var(--s4); max-width: min(520px, calc(100vw - 2 * var(--s4))); background: var(--panel-solid); border: 1px solid var(--signal); color: var(--ink); font: var(--fs-small) var(--mono); }
+.god-drawer summary { cursor: pointer; padding: var(--s2) var(--s3); color: var(--signal); }
+/* on a phone the menu bar is pinned to the bottom: the drawer sits above it, not over its first tab */
+@media (max-width: 1000px) { .god-drawer { bottom: calc(var(--touch) + var(--s4) + var(--s2)); } }
+.god-drawer pre { margin: 0; padding: var(--s2) var(--s3); max-height: 40vh; overflow: auto; white-space: pre-wrap; border-top: 1px solid var(--line); }
 .prompt-q { font-weight: 700; margin-top: var(--s2); }
 
 /* Confirm in place: the button turns into its own question, so nothing is lost by a stray click. */
