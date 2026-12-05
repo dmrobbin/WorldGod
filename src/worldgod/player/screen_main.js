@@ -118,7 +118,7 @@
         const verb = x.can_enter ? 'Enter' : (x.next_step && x.next_step.kind === 'move' ? 'Go there' : 'Prepare');
         return '<li><button type="button" class="row-btn no-icon" data-fkey="md-' + esc(x.id) + '" data-dungeon="' + esc(x.id) + '"><span class="t"><b>' + esc(WG.pretty(x.theme)) + '</b><small>' + esc(small) + '</small>' +
           (x.can_enter ? '' : '<small class="reason">' + esc(x.why_not) + '</small>') + '</span><span class="go"><span class="txt">' + esc(verb) + '</span>' + WG.icon('next') + '</span></button></li>';
-      }).join('') + '</ul><p class="hint">Enter opens the party screen: choose who goes with you, send for them, then go in.</p>';
+      }).join('') + '</ul>' + (WG.partyWaitStep && WG.partyWaitStep() ? '<div class="acts"><button type="button" class="btn primary" data-dstep="' + esc(JSON.stringify(WG.partyWaitStep())) + '">' + esc(WG.partyWaitStep().label) + '</button></div>' : '') + '<p class="hint">Enter opens the party screen: choose who goes with you, send for them, then go in.</p>';
     });
   };
   $('mainDungeons').addEventListener('click', async e => {

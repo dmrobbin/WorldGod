@@ -107,6 +107,29 @@
     } else { text = 'Party: ' + size + ' in all, you included.' + (p && !p.ok ? ' They go along with you in.' : ''); kind = 'hint'; }
     $('enterReason').className = kind;
     $('enterReason').textContent = text;
+    drawWaitParty();
+  }
+  // Companions on their way: a button to let the time pass until the last of them arrives (stops early if anything needs you).
+  function partyWaitStep() {
+    if (!data) return null;
+    const ids = new Set(Array.from(chosenCompanions).concat((data.followers || []).map(f => f.id)));
+    const coming = data.companions.filter(x => ids.has(x.id) && x.coming && x.arrives_in > 0);
+    if (!coming.length) return null;
+    const beats = Math.max.apply(null, coming.map(x => x.arrives_in));
+    const who = coming.length === 1 ? coming[0].name : 'your party';
+    return {kind: 'wait', beats: beats, label: 'Wait for ' + who + ' · about ' + WG.minutesText(beats)};
+  }
+  WG.partyWaitStep = partyWaitStep;
+  function drawWaitParty() {
+    let box = $('waitParty');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'waitParty'; box.className = 'acts';
+      $('enterReason').parentElement.insertAdjacentElement('afterend', box);
+    }
+    const step = partyWaitStep();
+    box.hidden = !step;
+    box.innerHTML = step ? stepButton(step, 'btn primary', 'wait-party') : '';
   }
   function fillSelect(id, list) {
     const sel = $(id), keep = sel.value, sig = list.join('|');
