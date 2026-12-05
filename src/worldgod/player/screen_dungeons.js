@@ -28,7 +28,8 @@
   function drawDungeons() {
     const d = data;
     const firstOk = d.dungeons.findIndex(x => x.can_enter);
-    if (!d.dungeons.some(x => x.id === chosenDungeon && x.can_enter)) chosenDungeon = firstOk >= 0 ? d.dungeons[firstOk].id : (d.dungeons[0] ? d.dungeons[0].id : null);
+    // Keep the player's pick (even one not yet enterable: the window says what it needs); otherwise choose one that can be entered.
+    if (!d.dungeons.some(x => x.id === chosenDungeon)) chosenDungeon = firstOk >= 0 ? d.dungeons[firstOk].id : (d.dungeons[0] ? d.dungeons[0].id : null);
     if (!d.dungeons.length) {
       // Nothing heard of yet: the step the engine names is the way to hear of one (the board, the inn, or the walk to either).
       $('dungeonList').innerHTML = WG.empty('No dungeon is known to you yet', 'Hear of one from the notice board at the guild hall, or ask about rumours at an inn.') +
@@ -130,7 +131,17 @@
     fillSelect('chCamp', data.choices.camp);
     fillSelect('chLoot', data.choices.loot);
     drawEnter();
+    WG.dungeonData = data;
+    if (WG.drawMainDungeons) WG.drawMainDungeons();
   }
+  // Open this window with a dungeon chosen (the Main screen's Dungeons card).
+  WG.chooseDungeon = function (id, opener) {
+    if (id) chosenDungeon = id;
+    clearRefusal();
+    if (data) WG.keepFocus($('panel-go'), () => { drawDungeons(); drawParty(); drawSteps(); });
+    drawEnter();
+    WG.open('win-dungeons', opener);
+  };
   function clearRefusal() { $('enterSteps').innerHTML = ''; $('enterSteps').hidden = true; }
 
   $('dungeonList').addEventListener('change', e => {

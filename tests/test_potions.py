@@ -63,19 +63,17 @@ def test_buying_moves_the_coin_to_the_healer_and_the_potion_to_the_buyer_with_no
     assert check_invariants(world) == []
 
 
-def test_a_healer_with_no_potions_makes_one_from_the_regions_herbs_and_then_runs_out(shop):
+def test_a_healer_with_no_potions_makes_one_from_the_regions_herbs_and_never_strands_a_player(shop):
     world, content, hero, healer = shop
     healer.inventory.pop("healing_potion", None)
     region = world.regions[healer.region]
     region.stock["herbs"] = 1.0
     session.interact(PLAYER, "buy_potion", healer.id)
     assert hero.inventory["healing_potion"] == 1 and healer.inventory.get("healing_potion", 0) == 0 and region.stock["herbs"] == pytest.approx(0.0)
-    entry = _entry(world, content, hero, healer)
-    assert entry["eligible"] is False and "no potions left" in entry["reason"]
-    with pytest.raises(ValueError, match="no potions left"):
-        session.interact(PLAYER, "buy_potion", healer.id)
-    from worldgod import refusals
-    assert refusals.for_entry(world, content, hero, entry)["missing"][0]["label"] == entry["reason"]
+    entry = _entry(world, content, hero, healer)  # no herbs left: the infirmary's own store still sells one
+    assert entry["eligible"] is True
+    session.interact(PLAYER, "buy_potion", healer.id)
+    assert hero.inventory["healing_potion"] == 2 and region.stock["herbs"] == pytest.approx(0.0)
 
 
 def test_a_buyer_who_cannot_pay_is_told_how_much_they_have_and_where_to_earn_it(shop):

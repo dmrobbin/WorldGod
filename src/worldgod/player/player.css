@@ -465,6 +465,11 @@ details.sec > summary:focus-visible { outline: 2px solid var(--accent); outline-
 @media (max-width: 1000px) {
   .main-grid { grid-template-columns: minmax(0, 1fr); }
   .main-status, .main-where, .main-actions, .main-side { grid-column: 1; }
+  /* one column: the side cards join it, and the Dungeons card comes right after Where you are, before the long action list */
+  .main-side { display: contents; }
+  .main-dungeons { order: 1; }
+  .main-actions { order: 2; }
+  .main-side > details:not(.main-dungeons) { order: 3; }
 }
 @media (max-width: 760px) {
   .main-status .window-body, .main-where .window-body { padding: var(--s2) var(--s3); }

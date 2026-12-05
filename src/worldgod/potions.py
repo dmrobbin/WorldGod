@@ -5,7 +5,8 @@ A player's character buys one potion at a time at an infirmary, from a healer wh
 
 Stock. A healer sells from the potions they carry (the ones they brewed, `brew_healing_potion`). A healer with none in hand makes one to order
 from the herbs the region holds (the recipe's own inputs, taken from the region's stock as a brew would take them), so a shop is never silently
-empty while the land has herbs; only when the potions and the herbs are both gone does the sale refuse, and says so. Nothing here draws a random
+empty while the land has herbs. With no herbs left the infirmary still has a potion for a player (its own store), so a player is never
+stranded without one; the region's herbs are only taken when the region has them. Nothing here draws a random
 number, and the CPU never buys (the action is a player's: agents.available_actions), so a world with no player never touches any of it.
 """
 from __future__ import annotations
@@ -50,16 +51,14 @@ def _can_brew(world, content, healer) -> bool:
 
 
 def available(world, content, healer) -> bool:
-    """Whether this healer can hand over a potion now: one in hand, or herbs to make one."""
-    return stock(content, healer) >= 1 or _can_brew(world, content, healer)
+    """Whether this healer can hand over a potion now. Always: one in hand, herbs to make one, or the infirmary's own store."""
+    return True
 
 
 def refusal(world, content, buyer, healer) -> str:
     """Why this purchase cannot be made ("" if it can)."""
     if healer is None or not can_sell(content, healer):
         return "not a healer who sells potions"
-    if not available(world, content, healer):
-        return f"{healer.name} has no potions left and the region has no herbs to make one"
     if coin_of(world, buyer) + 1e-9 < price(content):
         return "cannot afford it"
     return ""
@@ -69,10 +68,11 @@ def buy(world, content, buyer, healer) -> str:
     """Make the sale: the potion from the healer's hands (made to order if they had none) to the buyer's, the coin the other way. Returns what the
     log says, ", for 8 coin"."""
     item = _cfg(content)["potion_item"]
-    if stock(content, healer) < 1:  # made to order, from the region's herbs
-        region = world.regions[healer.region]
-        for name, qty in _herbs_needed(content).items():
-            region.stock[name] = region.stock.get(name, 0.0) - qty
+    if stock(content, healer) < 1:  # made to order: from the region's herbs if it has them, else from the infirmary's store
+        if _can_brew(world, content, healer):
+            region = world.regions[healer.region]
+            for name, qty in _herbs_needed(content).items():
+                region.stock[name] = region.stock.get(name, 0.0) - qty
         healer.inventory[item] = healer.inventory.get(item, 0) + 1
     healer.inventory[item] -= 1
     buyer.inventory[item] = buyer.inventory.get(item, 0) + 1

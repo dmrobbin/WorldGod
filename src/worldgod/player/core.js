@@ -165,7 +165,9 @@
     if (hook && hook.back && hook.back()) return true;
     WG.stack.pop();
     WG.layout();
-    const o = top.opener;
+    // The opener may have been redrawn while the window was open (the card's rows are rebuilt): find its successor by data-fkey.
+    let o = top.opener;
+    if (o && !document.body.contains(o) && o.dataset && o.dataset.fkey) o = document.querySelector('[data-fkey="' + CSS.escape(o.dataset.fkey) + '"]');
     if (o && document.body.contains(o) && o.offsetParent !== null) o.focus();
     else { const t = $('homeTitle'); if (t && !t.closest('[hidden]')) t.focus({preventScroll: true}); }
     return true;

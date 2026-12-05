@@ -102,6 +102,32 @@
     });
   }
 
+  // ---- Dungeons: the ones you know, how far, and the way in (the party and Enter are in the Dungeons window) ----------
+  WG.drawMainDungeons = function () {
+    const d = WG.dungeonData, box = $('mainDungeons');
+    if (!d || !box) return;
+    WG.keepFocus(box, () => {
+      if (!d.dungeons.length) {
+        box.innerHTML = '<p class="hint">No dungeon is known to you yet. Read the notice board at the guild hall, or ask about rumours at an inn.</p>' +
+          (d.next_step && d.next_step.kind !== 'info' ? '<div class="acts"><button type="button" class="btn primary" data-dstep="' + esc(JSON.stringify(d.next_step)) + '">' + esc(d.next_step.label) + '</button></div>' : '');
+        return;
+      }
+      box.innerHTML = '<ul class="rows">' + d.dungeons.map(x => {
+        const at = !!x.here;
+        const small = (x.where ? x.where : '') + (at ? ' · you are at its mouth' : x.time ? ' · ' + x.time.label + ' away' : '');
+        const verb = x.can_enter ? 'Enter' : (x.next_step && x.next_step.kind === 'move' ? 'Go there' : 'Prepare');
+        return '<li><button type="button" class="row-btn no-icon" data-fkey="md-' + esc(x.id) + '" data-dungeon="' + esc(x.id) + '"><span class="t"><b>' + esc(WG.pretty(x.theme)) + '</b><small>' + esc(small) + '</small>' +
+          (x.can_enter ? '' : '<small class="reason">' + esc(x.why_not) + '</small>') + '</span><span class="go"><span class="txt">' + esc(verb) + '</span>' + WG.icon('next') + '</span></button></li>';
+      }).join('') + '</ul><p class="hint">Enter opens the party screen: choose who goes with you, send for them, then go in.</p>';
+    });
+  };
+  $('mainDungeons').addEventListener('click', async e => {
+    const b = e.target.closest('[data-dungeon]');
+    if (b) { WG.chooseDungeon(b.dataset.dungeon, b); return; }
+    const s = e.target.closest('[data-dstep]');
+    if (s) { s.setAttribute('aria-busy', 'true'); await WG.doStep(JSON.parse(s.dataset.dstep)); s.removeAttribute('aria-busy'); }
+  });
+
   // The whole Main screen. Called after every state change, with the place screen, by WG.drawLocation.
   WG.drawMain = function () {
     const s = WG.state;
