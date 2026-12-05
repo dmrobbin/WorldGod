@@ -20,6 +20,12 @@ def _refused(reason: str) -> dict:
     return {"outcome": "refused", "reason": reason, "log": []}
 
 
+def known_to(person, dungeon) -> bool:
+    """Whether the person has heard of the dungeon: word has reached the region they are in, or they were told of it themselves (the notice
+    board, the talk at the inn: it is in their own list of known sites)."""
+    return person.region in dungeon.known or f"dungeon:{dungeon.id}" in (person.known_sites or [])
+
+
 def enter_dungeon(world, content, person, dungeon_id, companion_ids, choices: dict, n: int) -> dict:
     """Take the controlled person, with their chosen companions, into an open dungeon. Returns the record of the run, or
     a refusal with the reason."""
@@ -28,7 +34,7 @@ def enter_dungeon(world, content, person, dungeon_id, companion_ids, choices: di
         return _refused(f"there is no dungeon called {dungeon_id}")
     if dungeon.status != "open":
         return _refused("that dungeon is not open")
-    if person.region not in dungeon.known:
+    if not known_to(person, dungeon):
         return _refused("that dungeon is not known where they are")
     from .locations import scope_for
     mouth = world.sites.get(f"dungeon:{dungeon.id}")
@@ -38,6 +44,8 @@ def enter_dungeon(world, content, person, dungeon_id, companion_ids, choices: di
     from .playerchar import untouchable
     if untouchable(person):
         return _refused(f"{person.name} is logged off or standing in, and cannot go into a dungeon")
+    if person.trip is not None or person.shift:  # busy on the road or at work: nothing is left half done by going in
+        return _refused(f"{person.name} is busy, on {'a trip' if person.trip is not None else 'a shift'}")
     members = [person]
     for cid in companion_ids:
         other = world.npcs.get(cid)
@@ -85,4 +93,6 @@ def enter_dungeon(world, content, person, dungeon_id, companion_ids, choices: di
         trained = adventuring.train(world, content, guild, survivors, n)  # the guild's rules: coin, level, stats, trainer
         record["trained"] = [m.name for m in trained]
     record["entered_by"] = person.id
+    from . import reservations
+    reservations.release(world, person.id)  # they have been in: the claim is spent
     return record

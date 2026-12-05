@@ -134,6 +134,14 @@ def requirements_met(action: dict, actor, world: World, target_id: str | None = 
         reason = refusal(world, world.content, actor, target_id)
         if reason:
             return reason
+    if effects.get("buy_potion"):  # a healing potion from a healer who stands here, for the coin the healer asks (potions.py)
+        from . import potions
+        healer = world.npcs.get(target_id)
+        if healer is not None and scope_for(world, actor, "healer_in_region") != "region" and not here_ok(world, actor, healer, "healer_in_region"):
+            return "they are not here"  # the person may have left the place since the choice was made
+        reason = potions.refusal(world, world.content, actor, healer)
+        if reason:
+            return reason
     if effects.get("enchant"):  # an enchantment needs gear the enchanter holds with no enchantment yet, brood essence, and the owner's coin
         from .gear import carried_essence, enchant_cost, enchant_options_for
         item = world.gear.get(target_id)
@@ -485,12 +493,15 @@ def apply_effects(action: dict, actor, target_id: str | None, world: World, rng)
         elif key == "proclaim_heir":  # a king or queen names a noble heir: they take up the royal line at once
             from .progression import change_class, royal_heir_class
             heir_cls = royal_heir_class(actor.cls)
-            if heir_cls is not None and target is not None:
+            if heir_cls is not None and target is not None and not target.controlled_by:  # a player's class is only ever their own choice
                 change_class(world, world.content, target, heir_cls, world.cycle)
                 result["proclaimed"] = target.name
         elif key == "work":  # a shift of odd jobs: the wage is paid when it ends (work.finish_shifts)
             from .work import start
             result.update(start(world, world.content, actor, target_id, world.cycle))
+        elif key == "hear_rumours":  # a player asks at the inn or reads the guild's board: dungeons they have not heard of become known to them
+            from .rumours import hear
+            result["heard"] = hear(world, world.content, actor, value)
         elif key == "collect_gear":  # a player takes back a piece the crafter has finished
             from .gear import label
             item = world.gear[target_id]
@@ -527,6 +538,9 @@ def apply_effects(action: dict, actor, target_id: str | None, world: World, rng)
             else:
                 result["enchant_failed"] = label(item)
             _return_gear(world, item)  # back to its owner, or kept for them to collect
+        elif key == "buy_potion":  # the healer's potion, for the healer's price: coin changes hands, none is made or lost
+            from . import potions
+            result["bought_potion"] = potions.buy(world, world.content, actor, world.npcs[target_id])
         elif key == "buy_essence":  # a market sells brood essence: the buyer pays the realm, and carries it away
             from .gear import essence_price, enchant_essence_region
             from .money import person_account, transfer, treasury_of, burn

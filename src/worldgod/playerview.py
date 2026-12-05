@@ -3,6 +3,7 @@ their own numbers). Two blocks, both plain JSON-able dicts, built from the world
 
 numbers(world, content, person) -> {
     "level": int, "class": str, "rank": "F".."A", "power": float, "coin": float,
+    "consumables": [{"id": "healing_potion", "label": "Healing potion", "count": int, "use": "fight", "heals": 15}, {"id": "camp_kit", "label": "Camp kit", "count": int, "use": "camp"}],
     "hp":  {"now": float, "max": float},
     "mp":  {"now": float, "max": float, "reserved": float},       # max is the whole pool; what the passives hold back is "reserved"
     "xp":  {"now": float, "level_start": float, "next": float | None, "to_next": float | None, "share": float | None},
@@ -50,6 +51,7 @@ location(world, content, person, beat) -> {
                                                                                    # optional) puts the place asked about first
     "trip":   {"dest": {...}, "beats_left": int, "time_left": "12 min", "legs_left": int} | None,
     "asleep": {"until": "06:00", "beats_left": int} | None,
+    "party":  [{"id", "name", "cls", "here": bool, "coming": bool, "arrives_in": beats, "label"}],  # the companions who go where the character goes (party.py); [] alone; "on the way, about 18 min" while they walk to you
     "shift":  {"employer": {"id", "name"}, "wage": float, "until": "12:00", "beats_left": int} | None,   # odd jobs in progress (work.py)
 }
 
@@ -107,11 +109,25 @@ only where someone who runs the place is hiring; the reason says why not. A shif
 """
 from __future__ import annotations
 
-from . import costs, locations, schedule, sleeping, travel, work
+from . import costs, locations, party, schedule, sleeping, travel, work
 from .character import xp_to_reach
 from .combat import STATS, combatant_of_person
 from .gear import effective_stat
 from .mana import max_mana, reserved
+
+
+def consumables(content, person) -> list:
+    """What the character carries to use up: [{"id", "label", "count", "use"}] for the healing potion (drunk in a fight, on themselves or an ally in
+    reach: `heals` hit points) and the camp kit (used in a safe room of a dungeon). Always listed, with a count of 0 when there are none, so the
+    page can say "Healing potion x0" rather than guess."""
+    combat = content.config["combat"]
+    out = []
+    for item, label, use in ((combat["potion_item"], "Healing potion", "fight"), (combat["camp_item"], "Camp kit", "camp")):
+        row = {"id": item, "label": label, "count": int((person.inventory or {}).get(item, 0)), "use": use}
+        if use == "fight":
+            row["heals"] = combat["potion_heal"]
+        out.append(row)
+    return out
 
 
 def numbers(world, content, person) -> dict:
@@ -123,7 +139,7 @@ def numbers(world, content, person) -> dict:
     held = reserved(world, person)
     return {
         "level": person.level, "class": person.cls, "rank": person.rank, "power": round(person.power, 1),
-        "coin": round(person.wealth, 1),
+        "coin": round(person.wealth, 1), "consumables": consumables(content, person),
         "hp": {"now": round(fighter.hp, 1), "max": round(fighter.max_hp, 1)},
         "mp": {"now": round(fighter.mp, 1), "max": round(pool, 1), "reserved": round(held, 1)},
         "xp": {"now": round(person.xp, 1), "level_start": round(start, 1), "next": None if nxt is None else round(nxt, 1),
@@ -333,6 +349,7 @@ def location(world, content, person, beat: int, about: str | None = None) -> dic
                                            "time_left": costs.duration_label(max(0, trip.ready - beat) + sum(l[2] for l in trip.legs[1:]), content),
                                            "legs_left": len(trip.legs)},
         "shift": work.view(world, content, person),
+        "party": party.view(world, person.id, content),
         "asleep": None if person.asleep_until < 0 else {"until": schedule.calendar_at(person.asleep_until, content).clock,
                                                          "beats_left": max(0, person.asleep_until - beat)},
     }

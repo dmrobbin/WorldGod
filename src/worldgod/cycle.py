@@ -371,6 +371,10 @@ def _apply_action(intent: Intent, world: World, content, rng, n: int) -> None:
         text += ", but the attack was driven back"
     if result.get("refused"):
         text += f", but {result['refused']} would not be persuaded"
+    if result.get("bought_potion"):
+        text += result["bought_potion"]
+    if result.get("heard"):
+        text += f": {result['heard']}"
     if result.get("shift_until"):
         text += f", a shift until {result['shift_until']} for {result['wage']:.1f} coin"
     if result.get("enhanced"):
@@ -419,6 +423,9 @@ def apply_instant(world: World, content, intent: Intent, seq: int) -> list[Event
     beat's stream and a replay draws the same. Its events carry the beat the world stands at. Returns the events it made."""
     n = world.cycle
     start = len(world.events)
+    if intent.kind == "party":  # a player takes companions along (or goes on alone): no action, no randomness
+        from . import party
+        return party.apply(world, content, intent.actor_id, list((intent.payload or {}).get("companions") or []))
     rng = random.Random(f"{world.seed}:{n}:i{seq}")
     world.choices = dict((intent.payload or {}).get("choices") or {})
     try:

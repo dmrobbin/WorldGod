@@ -23,7 +23,7 @@ def started():
 def test_the_view_carries_all_of_the_characters_own_numbers(started):
     world, content, hero = started
     n = session.player_view("p1")["numbers"]
-    assert set(n) == {"level", "class", "rank", "power", "coin", "hp", "mp", "xp", "stats", "combat"}
+    assert set(n) == {"level", "class", "rank", "power", "coin", "consumables", "hp", "mp", "xp", "stats", "combat"}
     assert n["level"] == hero.level and n["class"] == hero.cls and n["rank"] == "F" and n["coin"] == round(hero.wealth, 1)
     assert n["hp"]["now"] == n["hp"]["max"] > 0  # a fresh character is unhurt
     assert set(n["mp"]) == {"now", "max", "reserved"} and n["mp"]["now"] <= n["mp"]["max"]
@@ -57,7 +57,7 @@ def test_hurt_and_spent_numbers_show_as_they_are(started):
 def test_the_view_says_where_the_character_is_and_what_is_around(started):
     world, content, hero = started
     loc = session.player_view("p1")["location"]
-    assert set(loc) == {"time", "region", "zone", "site", "place", "here", "crowd", "exits", "actions", "trip", "shift", "asleep"}
+    assert set(loc) == {"time", "region", "zone", "site", "place", "here", "crowd", "exits", "actions", "trip", "shift", "party", "asleep"}
     assert loc["region"]["id"] == "capital" and loc["site"]["id"] == CAPITAL and loc["site"]["size"] == "city"
     assert loc["place"]["kind"] == "square" and loc["place"]["open"] is True and loc["place"]["home"] is False
     assert loc["time"]["label"].startswith("Day 1") and loc["trip"] is None and loc["asleep"] is None

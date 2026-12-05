@@ -127,6 +127,9 @@ def _priced(world, content, person, action: dict, target_id) -> tuple[float, flo
         coin = gear.enhance_cost(content, item.enhancement if item is not None else 0, world, smith)
         handed_in = world.cycle + (0 if action.get("time", {}).get("kind") == "instant" else time_of(content, action)["beats"])
         ready = ready_in(world, content, smith, item, handed_in)
+    if effects.get("buy_potion"):
+        from . import potions
+        coin += potions.price(content)
     if effects.get("work"):
         place = world.places.get(person.place)
         from . import work

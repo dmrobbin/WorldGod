@@ -18,6 +18,7 @@
   let combatSig = '';                 // what the choices were last drawn for: a poll redraws them only when this changes, so a click lands
   let turnView = null, turnNames = {}, turnMessage = '', turnKey = '';   // the turn on screen, kept to redraw its choices
   let pendingAbility = null;          // an ability waiting for its target
+  let fightLog = [], fightSeen = new Set();   // what the beats of this fight said, so far: a fight spans several beats
 
   const hasCharacter = () => !!(WG.state && WG.state.character);
   function setTimer(m) {
@@ -31,12 +32,40 @@
     const changed = WG.combatActive !== on || was !== (on ? v.kind : null);
     WG.combatActive = on;
     WG.combatView = on ? v : null;
-    if (!on) { WG.goalOverride = null; WG.combatVitals = null; }
+    if (!on) { WG.goalOverride = null; WG.combatVitals = null; fightLog = []; fightSeen = new Set(); }
     if (changed) { WG.renderGoal(); WG.renderVitals(); WG.layout(); }
   }
   function reset() {
     combatSig = ''; turnKey = ''; pendingAbility = null; turnView = null;
     $('combatError').textContent = '';
+  }
+  // A fight runs over several beats, and the log shows only the last one. So each beat's events are kept here while the fight lasts.
+  // Lines from an answer to a choice are marked live. When the beat's log brings the same line, the live one is kept and not repeated.
+  function collectFight() {
+    const lc = WG.state && WG.state.last_cycle;
+    if (lc && lc.events) lc.events.forEach(e => {
+      const key = lc.cycle + '|' + e.text;
+      if (fightSeen.has(key)) return;
+      fightSeen.add(key);
+      const live = fightLog.find(x => x.live && x.text === e.text);
+      if (live) live.live = false; else fightLog.push({text: e.text});
+    });
+    drawLog();
+  }
+  function drawLog() {
+    $('combatLog').innerHTML = fightLog.map(e => '<li><span>' + esc(e.text) + '</span></li>').join('') ||
+      '<li class="muted">Nothing yet. Each choice shows here as the fight goes on.</li>';
+  }
+  function addLive(events) {
+    (events || []).forEach(e => fightLog.push({text: e.text, live: true}));
+    drawLog();
+  }
+  // The healing potions the character carries: from the state's numbers (refreshed after each drink), or the turn's own count.
+  function potionCount() {
+    const n = WG.state && WG.state.numbers;
+    const c = n && (n.consumables || []).find(x => x.id === 'healing_potion');
+    if (c) return c.count;
+    return turnView && turnView.options && turnView.options.potions != null ? turnView.options.potions : null;
   }
 
   // ---- Sending a choice ---------------------------------------------------------------------------------------------
@@ -47,8 +76,16 @@
     if (!j.ok) {
       $('combatError').textContent = j.error === 'The game did not answer. Is the studio still running?' ? 'That choice did not reach the game. Try again.' : j.error;
       combatSig = '';   // the next poll draws the choices again
+      return;
+    }
+    addLive(j.events);
+    combatSig = '';     // whatever comes next is drawn fresh, with its buttons enabled
+    if (action.kind === 'potion') WG.refresh();   // the count and the numbers changed
+    if (j.waiting && j.combat && j.combat.waiting) {
+      applyView(j.combat);   // the fight is back at this player's turn: draw it now
     } else {
-      $('combatMsg').textContent = 'Choice sent. Waiting for the fight to go on.';
+      $('combatMsg').textContent = j.fight_over ? 'The fight is over.' : 'Choice sent. Waiting for the fight to go on.';
+      if (j.fight_over) poll();
     }
   }
 
@@ -83,8 +120,10 @@
       const why = !a.usable ? 'Cannot use now' : (none ? 'No one in reach' : '');
       return row('bolt', a.label, '', a.mp + ' MP', 'data-ability="' + i + '"', why, 'a-' + i);
     }).join('');
+    const left = potionCount();
     const potions = can.potion
-      ? (can.potion_targets || []).map(key => row('flask', key === v.actor ? 'Drink a potion' : 'Give ' + (turnNames[key] || key) + ' a potion', '', '', 'data-potion="' + esc(key) + '"', '', 'p-' + key)).join('')
+      ? (can.potion_targets || []).map(key => row('flask', key === v.actor ? 'Drink a potion' : 'Give ' + (turnNames[key] || key) + ' a potion',
+          left != null ? left + ' left' : '', '', 'data-potion="' + esc(key) + '"', '', 'p-' + key)).join('')
       : row('flask', 'Drink a potion', '', '', 'data-none="1"', 'None left', 'p-none');
     box.innerHTML = '<div class="indexed">' +
       '<h4 class="cmd-group-t">Attack</h4><ul class="rows">' + (attack || '<li class="row-plain dim">No one to strike.</li>') + '</ul>' +
@@ -163,13 +202,22 @@
     let v;
     try { v = await WG.get('/api/combat/state?player=' + WG.PLAYER); } catch (error) { inflight = false; return; }
     inflight = false;
+    applyView(v);
+  }
+  function applyView(v) {
     if (!v.waiting) {
       // between turns the fight is still running on the server, so the view holds for a moment before it clears
-      if (++missing >= 3 || mode === 'ambient') { reset(); active(false); }
+      if (++missing >= 3 || mode === 'ambient') {
+        const was = WG.combatActive;
+        reset(); active(false);
+        // the fight ended on the server: take the new beat now, so the log and the numbers show what the last turns did
+        if (was) WG.refresh();
+      }
       if (mode === 'resume' && ++idle >= 25) WG.screens.combat.stopWatch();
       return;
     }
     missing = 0; idle = 0;
+    collectFight();
     if (mode === 'ambient') setTimer('resume');   // a fight is waiting that this page did not start: watch it closely
     const room = v.kind === 'room';
     const names = {};
@@ -190,6 +238,8 @@
     // a new turn drops any ability waiting for its target; a redraw of the same turn (after a refused choice) keeps it
     const key = [v.kind, v.round, v.actor, v.prompt ? v.prompt.id : ''].join('|');
     const newTurn = key !== turnKey;
+    // a turn that follows an earlier one: the beat has moved on, so the log and the numbers are taken again
+    if (newTurn && turnKey) WG.refresh();
     if (newTurn) { turnKey = key; pendingAbility = null; }
     if (room) {
       const p = v.prompt;

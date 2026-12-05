@@ -397,7 +397,7 @@ def _classes_offering(content, service):
 def test_the_smith_and_enchanter_classes_do_not_drift_from_the_gear_config(shipped):
     assert _classes_offering(shipped, "enhance_gear") == set(shipped.config["gear"]["enhancement"]["crafters"])
     assert _classes_offering(shipped, "enchant_gear") == set(shipped.config["gear"]["enchantment"]["enchanters"])
-    assert set(PROVIDER_CLASS_PATHS) == {"smith_in_region", "enchanter_in_region"}
+    assert set(PROVIDER_CLASS_PATHS) == {"smith_in_region", "enchanter_in_region", "healer_in_region"}
 
 
 def test_a_place_that_reads_the_config_list_cannot_drift_from_it(shipped):

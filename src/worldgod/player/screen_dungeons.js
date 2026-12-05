@@ -1,4 +1,6 @@
-/* Dungeons: choose a dungeon, who goes with you and the run's choices; and the rooms of your last run. */
+/* Dungeons: choose a dungeon, who goes with you and the run's choices; and the rooms of your last run.
+   Every next step the engine offers is a button here, taken the way the place screen takes one (WG.doStep): an action, a walk, a wait,
+   or a party to send for. A refused entry says what is missing and offers each way forward. */
 (function () {
   'use strict';
   const WG = window.WG;
@@ -8,46 +10,102 @@
   let data = null;                       // the last /api/player/dungeons answer
   const chosenCompanions = new Set();    // survives a refresh and a filter
   let chosenDungeon = null;
+  let partySig = null;                   // the party the companions were last taken from (see loadDungeons)
 
-  function partyNote() {
-    const p = data && data.party;
-    const n = chosenCompanions.size + 1;
-    return (p ? 'A party needs ' + p.min + ' to ' + p.max + ' members, you included. ' : '') + n + ' chosen.';
+  // The chosen dungeon, from the last answer: its party requirement and what stands in the way of going in.
+  function chosen() { return data && data.dungeons.find(x => x.id === chosenDungeon) || null; }
+  function stepText(step) { return step && step.label ? step.label : ''; }
+  function said(text, kind) { $('enterMsg').textContent = text; $('enterMsg').className = 'msg ' + (kind || ''); }
+  // A next step as a button, with the engine's own words. The step rides on the button as JSON; an "info" step is only words.
+  function stepButton(n, cls, key) {
+    if (n.kind === 'info') return '<p class="hint">' + esc(n.label) + '</p>';
+    return '<button type="button" class="' + cls + '" data-fkey="' + esc(key) + '" data-step="' + esc(JSON.stringify(n)) + '">' + esc(n.label) + '</button>';
   }
+  function companionState(c) {
+    return c.here ? 'here' : c.coming ? 'on the way, about ' + WG.minutesText(c.arrives_in) : 'not here';
+  }
+
   function drawDungeons() {
     const d = data;
     const firstOk = d.dungeons.findIndex(x => x.can_enter);
-    if (!d.dungeons.some(x => x.id === chosenDungeon && x.can_enter)) chosenDungeon = firstOk >= 0 ? d.dungeons[firstOk].id : null;
-    $('dungeonList').innerHTML = d.dungeons.length ? d.dungeons.map(x =>
-      '<label class="choice"><input type="radio" name="dungeon" data-fkey="d:' + esc(x.id) + '" value="' + esc(x.id) + '"' + (x.id === chosenDungeon ? ' checked' : '') + (x.can_enter ? '' : ' disabled') + '>' +
-      '<span class="t"><b>' + esc(WG.pretty(x.theme)) + ' · strength ' + x.strength + '</b><small>rank ' + esc(x.rank) + '</small>' +
-      (x.can_enter ? '' : '<small class="reason">' + esc(x.why_not) + '</small>') + '</span></label>').join('')
-      : WG.empty('No open dungeon is known here', 'Dungeons appear over time. Advance some beats, then check again.');
+    if (!d.dungeons.some(x => x.id === chosenDungeon && x.can_enter)) chosenDungeon = firstOk >= 0 ? d.dungeons[firstOk].id : (d.dungeons[0] ? d.dungeons[0].id : null);
+    if (!d.dungeons.length) {
+      // Nothing heard of yet: the step the engine names is the way to hear of one (the board, the inn, or the walk to either).
+      $('dungeonList').innerHTML = WG.empty('No dungeon is known to you yet', 'Hear of one from the notice board at the guild hall, or ask about rumours at an inn.') +
+        (d.next_step ? '<div class="acts">' + stepButton(d.next_step, 'btn primary', 'discover') + '</div>' : '');
+    } else {
+      $('dungeonList').innerHTML = d.dungeons.map(x => {
+        const blocked = x.can_enter ? '' : '<small class="reason">' + esc(x.why_not) + (x.next_step ? ' ' + esc(stepText(x.next_step)) + '.' : '') + '</small>';
+        return '<label class="choice"><input type="radio" name="dungeon" data-fkey="d:' + esc(x.id) + '" value="' + esc(x.id) + '"' + (x.id === chosenDungeon ? ' checked' : '') + (x.can_enter ? '' : ' aria-disabled="true"') + '>' +
+          '<span class="t"><b>' + esc(WG.pretty(x.theme)) + ' · strength ' + x.strength + '</b><small>rank ' + esc(x.rank) + (x.where ? ' · ' + esc(x.where) : '') +
+          (x.time ? ' · ' + esc(x.time.label) + ' away' : '') + '</small>' + blocked + '</span></label>';
+      }).join('');
+    }
     $('dungeonList').classList.toggle('scroll', d.dungeons.length > 0);
+  }
+  // The party line for the chosen dungeon: the requirement, and the next step when it is not met.
+  function drawParty() {
+    const c = chosen(), box = $('partyLine');
+    const p = c && c.party;
+    if (!p) { box.hidden = true; return; }
+    box.hidden = false;
+    box.className = p.ok ? 'hint' : 'reason';
+    box.textContent = p.label + (!p.ok && p.next_step ? ' ' + stepText(p.next_step) + '.' : '');
+  }
+  // The next steps for the chosen dungeon: the walk to its mouth (or whatever stops it), and what the party still needs.
+  function drawSteps() {
+    const c = chosen(), box = $('dungeonActs');
+    const html = [];
+    if (c && !c.can_enter && c.next_step) html.push(stepButton(c.next_step, 'btn', 'dungeon-' + c.id));
+    if (c && c.party && !c.party.ok && c.party.next_step) html.push(stepButton(c.party.next_step, 'btn', 'party-' + c.id));
+    box.hidden = !html.length;
+    WG.keepFocus(box, () => { box.innerHTML = html.join(''); });
   }
   function drawCompanions() {
     const d = data;
     const f = $('companionFilter').value.trim().toLowerCase();
+    // here first, then on the way, then the rest; the engine's order within each
+    const rank = c => (c.here ? 0 : c.coming ? 1 : 2);
+    const ordered = d.companions.slice().sort((a, b) => rank(a) - rank(b));
+    const here = d.companions.filter(c => c.here).length, coming = d.companions.filter(c => c.coming).length;
     $('companionFilterWrap').hidden = d.companions.length < MANY;
-    $('companionCount').textContent = d.companions.length ? '(' + d.companions.length + ' here)' : '';
-    const shown = d.companions.filter(c => !f || (c.name + ' ' + c.cls).toLowerCase().indexOf(f) >= 0);
+    $('companionCount').textContent = d.companions.length ? '(' + here + ' here' + (coming ? ', ' + coming + ' on the way' : '') + ')' : '';
+    const shown = ordered.filter(c => !f || (c.name + ' ' + c.cls).toLowerCase().indexOf(f) >= 0);
     $('companionList').innerHTML = d.companions.length
       ? (shown.length ? shown.map(c => '<label class="choice"><input type="checkbox" data-fkey="c:' + esc(c.id) + '" value="' + esc(c.id) + '"' + (chosenCompanions.has(c.id) ? ' checked' : '') + '>' +
-        '<span class="t"><b>' + esc(c.name) + '</b><small>' + esc(c.cls) + '</small></span></label>').join('')
+        '<span class="t"><b>' + esc(c.name) + '</b><small>' + esc(c.cls) + ' · ' + esc(companionState(c)) + '</small></span></label>').join('')
         : '<p class="row-plain muted">No one matches. Clear the search to see everyone.</p>')
       : WG.empty('No one here can go with you', 'Companions are combat-caste people in the same region as you.');
     $('companionList').classList.toggle('scroll', d.companions.length > 0);
+    const followers = d.followers || [];
+    $('followersLine').textContent = followers.length
+      ? 'Travelling with you: ' + followers.map(x => x.name + ' (' + x.label + ')').join(', ') + '.' : 'Going alone for now.';
   }
   function drawEnter() {
     const known = data.dungeons.length > 0;
-    const open = data.dungeons.some(x => x.can_enter);
+    const c = chosen();
+    const open = !!(c && c.can_enter);
+    // the party counts the companions the page has chosen too; one who is not standing here is asked for when Enter is pressed
+    const p = c && c.party;
+    const size = chosenCompanions.size + 1;
+    const partyOk = !p || p.ok || (size >= p.min && size <= p.max);
+    const ready = open && partyOk;
+    const away = Array.from(chosenCompanions).map(id => data.companions.find(x => x.id === id)).filter(x => x && !x.here);
     const b = $('enterBtn');
-    b.setAttribute('aria-disabled', open ? 'false' : 'true');
+    b.setAttribute('aria-disabled', ready ? 'false' : 'true');
     b.setAttribute('aria-describedby', 'enterReason');
     $('enterReason').hidden = false;
-    $('enterReason').className = open ? 'hint' : 'reason';
-    $('enterReason').textContent = !known ? 'No open dungeon is known here.'
-      : !open ? 'None of these is open to your rank yet.' : partyNote();
+    let text, kind = 'reason';
+    if (!known) text = data.next_step ? 'You have not heard of a dungeon yet. ' + stepText(data.next_step) + '.' : 'No open dungeon is known here.';
+    else if (!c) text = 'Choose a dungeon.';
+    else if (!open) text = c.why_not + (c.next_step ? '. ' + stepText(c.next_step) + '.' : '.');
+    else if (!partyOk) text = p.label + (p.next_step ? '. ' + stepText(p.next_step) + '.' : '.');
+    else if (away.length) {
+      text = away.map(x => x.name + (x.coming ? ' is on the way, about ' + WG.minutesText(x.arrives_in) : ' is not here')).join('; ') + '. Entering offers to wait for them or to send for them.';
+      kind = 'hint';
+    } else { text = 'Party: ' + size + ' in all, you included.' + (p && !p.ok ? ' They go along with you in.' : ''); kind = 'hint'; }
+    $('enterReason').className = kind;
+    $('enterReason').textContent = text;
   }
   function fillSelect(id, list) {
     const sel = $(id), keep = sel.value, sig = list.join('|');
@@ -60,32 +118,91 @@
     try { data = await WG.get('/api/player/dungeons?player=' + WG.PLAYER); } catch (error) { return; }
     const known = new Set(data.companions.map(c => c.id));
     Array.from(chosenCompanions).forEach(id => { if (!known.has(id)) chosenCompanions.delete(id); });
-    WG.keepFocus($('panel-go'), () => { drawDungeons(); drawCompanions(); });
+    // When the party changes (formed here, or sent for elsewhere), the companions chosen are the party: the run takes the party along.
+    const sig = (data.followers || []).map(f => f.id).join('|');
+    if (sig !== partySig) {
+      partySig = sig;
+      chosenCompanions.clear();
+      (data.followers || []).forEach(f => chosenCompanions.add(f.id));
+    }
+    WG.keepFocus($('panel-go'), () => { drawDungeons(); drawCompanions(); drawParty(); drawSteps(); });
     fillSelect('chChests', data.choices.chests);
     fillSelect('chCamp', data.choices.camp);
     fillSelect('chLoot', data.choices.loot);
     drawEnter();
   }
-  $('dungeonList').addEventListener('change', e => { if (e.target.name === 'dungeon') chosenDungeon = e.target.value; });
+  function clearRefusal() { $('enterSteps').innerHTML = ''; $('enterSteps').hidden = true; }
+
+  $('dungeonList').addEventListener('change', e => {
+    if (e.target.name !== 'dungeon') return;
+    chosenDungeon = e.target.value;
+    clearRefusal();
+    drawParty(); drawSteps(); drawEnter();
+  });
   $('companionList').addEventListener('change', e => {
     if (e.target.type !== 'checkbox') return;
     if (e.target.checked) chosenCompanions.add(e.target.value); else chosenCompanions.delete(e.target.value);
+    clearRefusal();
     drawEnter();
   });
   $('companionFilter').addEventListener('input', drawCompanions);
 
-  $('enterBtn').addEventListener('click', async () => {
-    if ($('enterBtn').getAttribute('aria-disabled') === 'true') return;
-    const dungeon = document.querySelector('input[name=dungeon]:checked');
-    if (!dungeon) { $('enterMsg').textContent = 'Choose a dungeon first.'; $('enterMsg').className = 'msg bad'; return; }
-    const companions = Array.from(chosenCompanions);
+  // Enter: the dungeon, the companions named and the run's choices. A refusal says what is missing and offers each way forward. An entry that
+  // goes through lets time pass (adventure mode waits for the player) until the party is in, or until something needs them.
+  async function enter(dungeonId, companions) {
     const choices = {chests: $('chChests').value, camp: $('chCamp').value, loot: $('chLoot').value};
-    const j = await WG.post('/api/player/enter', {player: WG.PLAYER, dungeon: dungeon.value, companions: companions, choices: choices});
-    $('enterMsg').textContent = j.ok ? 'Entering with ' + (companions.length + 1) + ' in the party. The next beat takes you in.' : j.error;
-    $('enterMsg').className = 'msg ' + (j.ok ? 'good' : 'bad');
+    const j = await WG.post('/api/player/enter', {player: WG.PLAYER, dungeon: dungeonId, companions: companions, choices: choices});
+    if (!j.ok) {
+      const list = [];
+      if (j.next_step) list.push(stepButton(j.next_step, 'btn primary', 'refuse-next'));
+      if (j.alternative) list.push(stepButton({kind: 'enter', dungeon: dungeonId, companions: j.alternative.companions, label: j.alternative.label}, 'btn', 'refuse-alt'));
+      $('enterSteps').innerHTML = list.join('');
+      $('enterSteps').hidden = !list.length;
+      // the engine's missing labels say who is on the way and how long; its one-line error says only "is not here"
+      const why = (j.missing || []).map(m => m.label).filter(Boolean).join('. ');
+      return {ok: false, error: why || j.error};
+    }
+    clearRefusal();
+    said('Entering with ' + (companions.length + 1) + ' in the party.', 'good');
+    return WG.runTimed(null, null, 'Going in');
+  }
+  // A step is taken by its kind: a party is sent for here; an entry goes in; anything else is the place screen's own step.
+  async function takeStep(n) {
+    if (n.kind === 'party') {
+      const j = await WG.post('/api/player/party', {player: WG.PLAYER, companions: n.companions});
+      if (!j.ok) return {ok: false, error: j.error};
+      await WG.refresh();
+      const lines = (j.events || []).map(ev => ev.text).filter(Boolean);
+      return {ok: true, text: lines.join(' ') || 'They will travel with you.'};
+    }
+    if (n.kind === 'enter') return enter(n.dungeon, n.companions);
+    return WG.doStep(n);
+  }
+
+  $('enterBtn').addEventListener('click', async () => {
+    if ($('enterBtn').getAttribute('aria-disabled') === 'true') { said($('enterReason').textContent, 'bad'); return; }
+    const dungeon = document.querySelector('input[name=dungeon]:checked');
+    if (!dungeon) { said('Choose a dungeon first.', 'bad'); return; }
+    const r = await enter(dungeon.value, Array.from(chosenCompanions));
+    said(r.ok ? (r.text || r.detail || 'The party is in.') : r.error, r.ok ? 'good' : 'bad');
+  });
+  // Every step button in this window (the discovery, the walks, the waits, the parties to send for, going in without someone).
+  $('panel-go').addEventListener('click', async e => {
+    const b = e.target.closest('button[data-step]');
+    if (!b) return;
+    const r = await takeStep(JSON.parse(b.dataset.step));
+    said(r.ok ? (r.text || r.detail || 'Done.') : r.error, r.ok ? 'good' : 'bad');
+  });
+  // Who travels with the character from now on (the road and the walks), chosen in the list above.
+  $('setPartyBtn').addEventListener('click', async () => {
+    const j = await WG.post('/api/player/party', {player: WG.PLAYER, companions: Array.from(chosenCompanions)});
+    const lines = j.ok ? (j.events || []).map(ev => ev.text).filter(Boolean) : [];
+    $('partyMsg').textContent = j.ok ? (lines.join(' ') || (chosenCompanions.size ? 'They will travel with you.' : 'You will go on alone.')) : j.error;
+    $('partyMsg').className = 'msg ' + (j.ok ? 'good' : 'bad');
+    await WG.refresh();
   });
 
-  // ---- The rooms of the last run ----------------------------------------------------------------------------------
+  // ---- The rooms of the last run ----------------------------------------------------------------------------------------
   function roomLine(r) {
     const kind = esc(r.label || r.kind);
     let what = '';

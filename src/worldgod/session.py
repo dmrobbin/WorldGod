@@ -9,6 +9,7 @@ import threading
 import time
 
 from . import playerview, retention, schedule
+from .names import upfirst
 from .cycle import run_cycle
 from .content import build_world, load_content
 from .gear import KINDS, count
@@ -387,12 +388,17 @@ def combat_view(player_id: str) -> dict:
     return {"waiting": True, **seat.view}
 
 
-def combat_act(player_id: str, action: dict) -> dict:
+def combat_act(player_id: str, action: dict, wait: float = 4.0) -> dict:
     """Send the player's answer to whatever is waiting on them: a turn in a fight (a blow on a target in reach, a potion
     for someone in reach, brace, or retreat where the fight allows it), or a dungeon room's question (fight or retreat,
     the camp kit, the chests). Each answer is checked against what the page was offered. An ability is taken only when the
     turn lists it as usable and the target is in its reach: the fight looks an ability up by the id it is given, so an id
-    the turn did not offer would fail inside the beat."""
+    the turn did not offer would fail inside the beat.
+
+    The answer waits (up to `wait` seconds) until the fight comes back to this player with its next question, or the run moves on without
+    them, and says what their turn did: {"sent": kind, "events": [{"text", "kind": "fight"}] (the fight's log lines since the answer: their
+    own blow and everything that answered it), "combat": combat_view (the next turn or room, or {"waiting": False}), "waiting": bool,
+    "fight_over": bool (nothing is waiting on them any more: the fight or the run has ended or the beat has finished)}."""
     seat = _seat_of(player_id)
     if seat is None or seat.waiting_for is None or seat.view is None:
         raise ValueError("it is not your turn")
@@ -425,9 +431,21 @@ def combat_act(player_id: str, action: dict) -> dict:
             if action.get("target") not in ability.get("targets", []):
                 raise ValueError("that target is not in reach of the ability")
     # The answer is in. The page stops offering it now, so a second click is refused rather than answering the next turn.
+    log = getattr(seat, "log", None)
+    before = len(log) if log is not None else 0
     seat.view = None
     seat.act(dict(action))
-    return {"sent": kind}
+    deadline = time.monotonic() + wait
+    while time.monotonic() < deadline:
+        if seat.view is not None and seat.view is not view and seat.waiting_for is not None:
+            break  # the fight is back at this player's turn, or the run asks its next question
+        if not _progress.get("busy"):
+            break  # the beat has finished: nothing more is coming
+        time.sleep(0.005)
+    new = list(log[before:]) if log is not None else []
+    state = combat_view(player_id)
+    return {"sent": kind, "events": [{"text": line, "kind": "fight"} for line in new], "combat": state,
+            "waiting": state["waiting"], "fight_over": not state["waiting"]}
 
 
 CASTE_LABELS = {"noble": "Noble", "laborer": "Labor", "combat": "Combat"}
@@ -503,18 +521,35 @@ def tree_view(player_id: str) -> dict:
 DUNGEON_CHOICES = {"chests": ["open", "skip"], "camp": ["use", "skip"], "loot": ["sell", "keep"]}
 
 
+class EnterRefused(ValueError):
+    """A dungeon entry that cannot be queued, with what is missing and what to do about it (the same shapes as a menu refusal): the studio
+    sends them with the error."""
+
+    def __init__(self, message: str, missing: list, next_step: dict | None, alternative: dict | None = None):
+        super().__init__(message)
+        self.missing, self.next_step, self.alternative = missing, next_step, alternative
+
+
 def dungeon_options(player_id: str) -> dict:
     """What the player can take into a dungeon now: the open dungeons known where the character is, the people in the
-    same region who could go with them, the party size, and the three choices for the run."""
+    same region who could go with them, the party size, and the three choices for the run.
+
+    Each dungeon is {"id", "site" (its id in exits.sites: the place to travel to), "name", "where" (the zone's name), "theme", "strength", "rank",
+    "here": bool (standing at its mouth), "can_enter", "why_not", "missing", "next_step" (the trip to the mouth, shaped as in the menu's refusals),
+    "time" (the trip there), "party": {"min", "max", "have" (the character and whoever of their party stands with them), "ok", "label", "missing",
+    "next_step" (find companions: walk to the guild hall)}}. With no dungeon heard of, "missing" and "next_step" say where to hear of one (read the
+    notice board at the guild hall, or ask at the inn: an action step to take, or the walk there). "followers" is the party that goes where the character goes ([{id, name, cls, here, coming, arrives_in, label}], see party.py) and each
+    companion says whether it `follows`, is `here` (standing with the character) and is `coming` (on the way to them, `arrives_in` beats)."""
     world, content = current()
     person_id = _state["characters"].get(player_id)
     if world is None or person_id not in world.npcs:
-        return {"dungeons": [], "companions": [], "party": None, "choices": DUNGEON_CHOICES}
+        return {"dungeons": [], "companions": [], "followers": [], "party": None, "choices": DUNGEON_CHOICES}
     person = world.npcs[person_id]
-    from . import ranks
+    from . import ranks, party, refusals, travel, costs
+    from .dungeon_choices import known_to
     own_rank = ranks.party_rank(content, [person])
     allowed = ranks.index(content, own_rank)
-    from .locations import scope_for
+    from .locations import scope_for, zone_names
 
     def why_not(d) -> str:
         if ranks.index(content, d.rank) > allowed:
@@ -524,40 +559,123 @@ def dungeon_options(player_id: str) -> dict:
             return "you must be at the mouth of the dungeon to go in"
         return ""
 
-    dungeons = [{"id": d.id, "theme": d.theme, "strength": round(d.strength, 2), "rank": d.rank,
-                 "can_enter": not why_not(d), "why_not": why_not(d)}
-                for d in world.dungeons.values() if d.status == "open" and person.region in d.known]
-    companions = [{"id": o.id, "name": o.name, "cls": o.cls} for o in sorted(world.npcs.values(), key=lambda p: p.id)
+    names = zone_names(world) if world.sites else {}
+    dungeons = []
+    for d in world.dungeons.values():
+        if d.status != "open" or not known_to(person, d):
+            continue
+        busy = person.trip is not None or bool(person.shift) or person.asleep_until >= 0
+        why = "they are busy" if busy else why_not(d)  # on a trip, a shift or asleep: nothing to do about the mouth until that is over
+        site = world.sites.get(f"dungeon:{d.id}")
+        missing, step = refusals.enter_refusal(world, content, person, d, why) if why else ([], None)
+        legs, _ = travel.plan(world, content, person, {"type": "site", "id": site.id}) if site is not None and person.site != site.id else (None, "")
+        beats = sum(leg[2] for leg in legs) if legs else 0
+        dungeons.append({"id": d.id, "site": site.id if site is not None else None, "theme": d.theme,
+                         "name": f"{upfirst(site.name if site is not None else d.theme.replace('_', ' '))}, rank {d.rank}",
+                         "where": names.get(d.zone, d.zone), "strength": round(d.strength, 2), "rank": d.rank,
+                         "here": site is not None and person.site == site.id,
+                         "can_enter": not why, "why_not": why,
+                         "missing": missing, "next_step": step,
+                         "time": {"kind": "timed", "beats": beats, "label": costs.duration_label(beats, content)} if beats else None})
+    follows = set(party.members(world, person.id))
+    together = {o.id for o in world.npcs.values() if o.id in follows and (o.site, o.place) == (person.site, person.place)}
+    size = {"min": content.config["guild"]["min_party"], "max": content.config["dungeons"]["max_party"]}
+    have = 1 + len(together)
+    miss, step = ([], None) if have >= size["min"] else refusals.party_refusal(world, content, person, have)
+    need = {**size, "have": have, "ok": have >= size["min"], "label": f"A party of {size['min']} to {size['max']} goes in (you have {have})",
+            "missing": miss, "next_step": step}
+    for entry in dungeons:  # every dungeon asks the same of the party: what is missing and where to find it (companions named below also count)
+        entry["party"] = need
+    here_rule = scope_for(world, person, "companion") == "place"
+    companions = [{"id": o.id, "name": o.name, "cls": o.cls, "follows": o.id in follows,
+                   "here": party.arrives_in(world, o.id) == 0 and ((o.site, o.place) == (person.site, person.place) if here_rule else True),
+                   "coming": party.arrives_in(world, o.id) > 0, "arrives_in": party.arrives_in(world, o.id)}
+                  for o in sorted(world.npcs.values(), key=lambda p: p.id)
                   if o.region == person.region and o.id != person.id and not o.hidden
                   and content.classes.get(o.cls, {}).get("caste") == "combat"]
-    party = {"min": content.config["guild"]["min_party"], "max": content.config["dungeons"]["max_party"]}
-    return {"dungeons": dungeons, "companions": companions, "party": party, "choices": DUNGEON_CHOICES}
+    out = {"dungeons": dungeons, "companions": companions, "followers": party.view(world, person.id, content), "party": size, "choices": DUNGEON_CHOICES}
+    if not dungeons:  # nothing heard of yet: where to hear of one (the inn's talk, the guild's board)
+        out["missing"], out["next_step"] = refusals.discovery_refusal(world, content, person)
+    return out
 
 
-def queue_enter(player_id: str, dungeon_id: str, companion_ids: list, choices: dict) -> dict:
-    """Choose the dungeon, the companions and the run's choices. The party goes in during the next cycle."""
+def queue_enter(player_id: str, dungeon_id: str, companion_ids: list | None, choices: dict) -> dict:
+    """Choose the dungeon, the companions and the run's choices. The party goes in during the next cycle. With no companions named (None) the
+    character's party (set_party) goes in with them; an empty list is a deliberate "alone"."""
     from .cycle import Intent
+    from . import party
     options = dungeon_options(player_id)
     if dungeon_id not in {d["id"] for d in options["dungeons"]}:
+        if not options["dungeons"]:
+            raise EnterRefused("they have not heard of a dungeon", options["missing"], options["next_step"])
         raise ValueError("that dungeon is not open to this character")
     chosen = next(d for d in options["dungeons"] if d["id"] == dungeon_id)
     if not chosen["can_enter"]:
         raise ValueError(chosen["why_not"])
-    known = {c["id"] for c in options["companions"]}
+    world, content = current()
+    person_id = _state["characters"][player_id]
+    if companion_ids is None:
+        companion_ids = party.members(world, person_id)
+    known = {c["id"]: c for c in options["companions"]}
     for cid in companion_ids:
         if cid not in known:
             raise ValueError(f"{cid} is not in the region to go with them")
+    absent = [cid for cid in companion_ids if not known[cid]["here"]]  # location.rules.player.companion: place: they must stand with the character
+    if absent:
+        from . import refusals
+        missing, step, alternative = refusals.companion_refusal(world, content, world.npcs[person_id], absent, [c for c in companion_ids if c not in absent])
+        # one line per kind of absence: "X is on the way, about 12 min" for who was asked and walks, "Y is not here" for who was not
+        said = [row["label"] for row in missing]
+        raise EnterRefused("; ".join(said) if said else "a companion is not here", missing, step, alternative)
     size = 1 + len(companion_ids)
     if not options["party"]["min"] <= size <= options["party"]["max"]:
-        raise ValueError(f"a party needs {options['party']['min']} to {options['party']['max']} members")
+        from . import refusals
+        missing, step = refusals.party_refusal(world, content, world.npcs[person_id], size)
+        raise EnterRefused(f"a party needs {options['party']['min']} to {options['party']['max']} members", missing, step)
     for key, value in (choices or {}).items():
         if key not in DUNGEON_CHOICES or value not in DUNGEON_CHOICES[key]:
             raise ValueError(f"{key}={value!r} is not a choice for the run")
-    person_id = _state["characters"][player_id]
     _state["enters"][player_id] = Intent(
         actor_id=person_id, kind="enter", timestamp=0.5, source="player", player_id=player_id,
         payload={"dungeon": dungeon_id, "companions": list(companion_ids), "choices": dict(choices or {})})
     return {"entering": dungeon_id, "companions": list(companion_ids), "choices": dict(choices or {})}
+
+
+def map_view(player_id: str, to: str | None = None, scale: str = "auto", embed: bool = False) -> dict:
+    """The player's fogged map with their position, the places they can go and the way to `to` (a site id from exits.sites) drawn on it.
+    The shape is written out in worldgod.playermap."""
+    from . import playermap
+    world, content = current()
+    person_id = _state["characters"].get(player_id)
+    if world is None or person_id not in world.npcs:
+        raise ValueError("this player has no character in play")
+    return playermap.view(world, content, world.npcs[person_id], to=to or None, scale=scale, embed=embed)
+
+
+def set_party(player_id: str, companion_ids: list) -> dict:
+    """Take these people along with the character (they must be standing with them), or with no ids go on alone. It happens now, between two
+    beats, and is logged with the counter transactions so a replay forms the same party at the same beat. From then on, whenever the character
+    travels the party goes too (party.py), and a dungeon entry with no companions named takes them in. Returns {"followers", "events", "beat", "seq"}."""
+    from . import inputlog, party
+    from .cycle import Intent, apply_instant
+    world, content = current()
+    person_id = _state["characters"].get(player_id)
+    if world is None or person_id not in world.npcs:
+        raise ValueError("this player has no character in play")
+    person = world.npcs[person_id]
+    why = party.problem(world, content, person, list(companion_ids))
+    if why:
+        raise ValueError(why)
+    _touch(player_id)
+    intent = Intent(actor_id=person_id, kind="party", timestamp=0.5, source="player", player_id=player_id,
+                    payload={"companions": list(companion_ids)})
+    with _lock:
+        seq = inputlog.record_instant(world, intent)
+        made = apply_instant(world, content, intent, seq)
+        rows = _event_rows(world, made)
+        if _state["history"]:
+            _state["history"][-1]["events"].extend(rows)
+    return {"followers": party.view(world, person_id, content), "events": rows, "beat": world.cycle, "seq": seq}
 
 
 def queue_move(player_id: str, to: dict) -> dict:
@@ -859,7 +977,8 @@ def skip(player_id: str, until: dict | None = None, choose: dict | None = None) 
     `waiting_for` naming them, and no time passes until they choose. Instant actions still work meanwhile.
 
     It runs one beat at a time (_advance(1): the same beats, the same log) and stops with `stopped_because`, for the caller's own seat:
-        "done"      the activity ended (shift paid, arrived, woke, or a one-beat action done)
+        "done"      the activity ended (shift paid, woke, or a one-beat action done; a trip only when the whole of it is over: `detail` says
+                    "X arrives at Y" or why it ended short, "X could not go on: ...", "X flees back the way they came"; never at a leg)
         "elapsed"   the asked-for time has passed
         "attacked"  an event this beat names the character as the one acted on (a raid, an encounter, a theft attempt)
         "hurt"      their hit points or the harm done to them changed
@@ -891,7 +1010,7 @@ def skip(player_id: str, until: dict | None = None, choose: dict | None = None) 
             queue_move(player_id, choose["move"])
         else:
             queue_sleep(player_id, choose["sleep"])
-    elif not until and not _active(person):
+    elif not until and not _active(person) and player_id not in _state["enters"]:  # a queued dungeon entry is something under way
         raise ValueError("nothing is under way: choose something to do, or say how long to wait")
     stop_at = None
     if until:
@@ -907,9 +1026,9 @@ def skip(player_id: str, until: dict | None = None, choose: dict | None = None) 
             raise ValueError("until is {\"beats\": N} or {\"hour\": H}")
     seats = {pid: {"person": _state["characters"][pid], "reason": "", "detail": "",
                    "had": (pid == player_id and bool(choose)) or _active(world.npcs[_state["characters"][pid]])
-                   or pid in _state["queued"] or pid in _state["moves"]}
+                   or pid in _state["queued"] or pid in _state["moves"] or pid in _state["enters"]}
              for pid in _skip_seats(world, player_id)}
-    seats[player_id]["had"] = seats[player_id]["had"] or bool(choose) or _active(person)
+    seats[player_id]["had"] = seats[player_id]["had"] or bool(choose) or _active(person) or player_id in _state["enters"]
     limit = world.cycle + SKIP_LIMIT_DAYS * schedule.day_beats(content)
     started, mine, prompts = world.cycle, [], []
     idle = [pid for pid, st in seats.items() if pid != player_id and not st["had"]]  # seated players with nothing under way hold the world still
@@ -964,8 +1083,9 @@ def skip(player_id: str, until: dict | None = None, choose: dict | None = None) 
                 st["reason"], st["detail"] = "dungeon", "a dungeon has opened"
             elif after["met"] > b["met"] and not finished and person.asleep_until < 0:  # a sleeper is not woken by a name
                 st["reason"], st["detail"] = "met", f"they met {world.npcs[person.met[-1]].name}"
-            elif finished:
-                st["reason"], st["detail"] = "done", ""
+            elif finished:  # the whole activity is over (a trip is one activity, however many legs): for the caller, how a trip ended
+                st["reason"] = "done"
+                st["detail"] = next((e.text for e in reversed(beat_events) if e.actor == person.id and e.action == "move"), "") if pid == player_id else ""
             elif pid == player_id and stop_at is not None and world.cycle >= stop_at:
                 st["reason"], st["detail"] = "elapsed", ""
         if any(st["reason"] for st in seats.values()):

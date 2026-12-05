@@ -196,6 +196,10 @@ def start_move(world, content, person, to: dict, beat: int) -> str:
         return why
     person.trip = Trip(legs=legs, ready=beat + legs[0][2], dest=dict(to), started=beat)
     total = sum(leg[2] for leg in legs)
+    site = world.sites.get(to.get("id", "")) if to.get("type") == "site" else None
+    if site is not None and site.kind == "dungeon":  # on the way to a dungeon: the guilds leave it be (reservations.py)
+        from . import reservations
+        reservations.reserve(world, content, person, site.ref, total)
     _say(world, person, f"{person.name} sets out for {describe(world, to)}, {_hours(world, content, total)}.")
     return ""
 
@@ -205,6 +209,10 @@ def start_move(world, content, person, to: dict, beat: int) -> str:
 def _complete(world, content, person, leg: list) -> str:
     """Do one leg. Returns "" or why the trip ends here (it is then dropped)."""
     kind, target = leg[0], leg[1]
+    if kind == "enter" and target not in world.sites:
+        return "the way there is gone"   # a dungeon cleared or collapsed while they were on the road
+    if kind == "walk" and target not in world.places and not locations.home_owner_id(target):
+        return "that place is gone"
     if kind == "walk":
         owner_id = locations.home_owner_id(target)
         if owner_id:  # a visit: someone has to be in
@@ -228,6 +236,10 @@ def advance_trips(world, content, beat: int) -> None:
         return
     for person in sorted((n for n in world.npcs.values() if n.trip is not None), key=lambda n: n.id):
         trip = person.trip
+        if trip.dest.get("type") == "site" and trip.dest.get("id") not in world.sites:  # a dungeon cleared or collapsed while they were on the road
+            _say(world, person, f"{person.name} could not go on: what they were heading for is gone.", kind="failed")
+            person.trip = None
+            continue
         while trip.legs and beat >= trip.ready:
             leg = trip.legs[0]
             came_from = person.zone
@@ -247,6 +259,8 @@ def advance_trips(world, content, beat: int) -> None:
             if not trip.legs:
                 person.trip = None
                 _say(world, person, f"{person.name} arrives at {describe(world, trip.dest)}.")
+    from . import party
+    party.follow(world, content, beat)  # a party's followers stand where its leader now stands
     locations.note_met(world)
 
 
@@ -295,6 +309,10 @@ def exits(world, content, person, known=None) -> dict:
         if sid != person.site and (known is None or sid in known):
             legs, _ = plan(world, content, person, {"type": "site", "id": sid})
             if legs is not None:
-                out["sites"].append({"id": sid, "name": site.name, "kind": site.kind, "beats": sum(leg[2] for leg in legs)})
+                entry = {"id": sid, "name": site.name, "kind": site.kind, "beats": sum(leg[2] for leg in legs)}
+                if site.kind == "dungeon":  # the way to the mouth: the dungeon's own id and rank, so the page can offer "enter" on arrival
+                    d = world.dungeons.get(site.ref)
+                    entry.update(dungeon=site.ref, rank=d.rank if d is not None else "")
+                out["sites"].append(entry)
     out["sites"].sort(key=lambda s: (s["beats"], s["id"]))
     return out

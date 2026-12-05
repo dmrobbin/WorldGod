@@ -14,6 +14,11 @@ VOWELS = "aeiouy"
 TRIES = 50   # redraws before a name gives up: a clash is rare, so this is a safety limit, not a plan
 
 
+def upfirst(text: str) -> str:
+    """The first letter a capital and the rest as it was: str.capitalize() would lower rank letters ("Rank a ... rank f")."""
+    return text[:1].upper() + text[1:]
+
+
 def is_usable(word: str, avoid=()) -> bool:
     """4 to 9 letters, no letter three times in a row, and not a name that must never come out."""
     if not MIN_LENGTH <= len(word) <= MAX_LENGTH:

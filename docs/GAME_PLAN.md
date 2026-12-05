@@ -243,6 +243,11 @@ Dracene plans, writes the briefs, reviews every result and keeps this document c
   and couldn't be done (G7 menus, G8 guidance). The player should be less bound by the beat: several interactions
   (looking, talking, browsing a shop, opening menus) should fit inside one beat, with time passing only for actions
   that take time (G9 time feel).
+- **Players can buy healing potions from healers** (instant counter purchase). Before this, a player had no way to get one.
+- **A rank F dungeon near the capital from day one**, so a new character can reach a dungeon they can enter without a
+  long wait.
+- **Fairness rule (Thane):** a dungeon the player has read off the board, or is walking to, is held for them for
+  480 beats plus the trip, one hold at a time. CPU guild parties skip it.
 
 ## Decisions for Daryl (answered)
 

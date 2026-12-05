@@ -123,7 +123,7 @@ def _royal(world, content, fallen, n: int) -> None:
         heir = min(heirs, key=lambda p: (-p.level, p.id))
         _crown(world, content, heir, fallen.cls, n)  # a prince or a princess can take either throne
         return
-    nobles = [p for p in world.npcs.values() if p.faction == realm and proclaimable(world, p)]
+    nobles = [p for p in world.npcs.values() if p.faction == realm and proclaimable(world, p) and not p.controlled_by]  # a player is never crowned unasked
     if nobles:
         pick = max(nobles, key=lambda p: (p.level, p.id))
         _crown(world, content, pick, fallen.cls, n)
@@ -141,7 +141,7 @@ def ensure_heirs(world, content, n: int) -> None:
         heir_cls = royal_heir_class(monarch.cls)
         if any(p.faction == monarch.faction and p.cls in ROYAL_HEIRS for p in world.npcs.values()):
             continue
-        nobles = [p for p in world.npcs.values() if p.faction == monarch.faction and proclaimable(world, p)]
+        nobles = [p for p in world.npcs.values() if p.faction == monarch.faction and proclaimable(world, p) and not p.controlled_by]
         if not nobles:
             continue
         pick = max(nobles, key=lambda p: (p.level, p.id))

@@ -18,6 +18,7 @@ class Seat:
         self.options: dict = {}  # the choices allowed on this turn: retreat, potion and the potion's targets
         self.abilities: list[dict] = []  # the actor's own abilities this turn: id, label, mp, usable, targets
         self.round: int = 0  # the round the fight is in, for the page's timeline (0 outside a fight)
+        self.log: list | None = None  # the running fight's log (a live list), so an answer can say what its turn did
 
     def clear(self) -> None:
         """Forget any choices sent before the next fight began."""
@@ -56,7 +57,8 @@ class Seat:
             "abilities": [dict(a) for a in self.abilities],
             "fighters": [{"key": c.key, "name": getattr(c, "name", c.key), "side": getattr(c, "side", ""),
                           "hp": round(float(getattr(c, "hp", 0.0)), 1),
-                          "max_hp": round(float(getattr(c, "max_hp", 0.0) or 0.0), 1)}
+                          "max_hp": round(float(getattr(c, "max_hp", 0.0) or 0.0), 1),
+                          "potions": int(getattr(c, "potions", 0))}
                          for c in combat.values()],
         }
         raw = self.actions.get()

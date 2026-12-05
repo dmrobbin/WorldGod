@@ -715,9 +715,11 @@ def _seat_turn(seat, everyone: list[Combatant], cfg: dict, can_flee: bool = True
         seat.options = {
             "retreat": bool(can_flee and not _has(actor, "root")),
             "potion": actor.potions > 0,
+            "potions": actor.potions,  # how many the actor still carries, so the page can say "2 left" and not only "none left"
             "potion_targets": sorted(a.key for a in allies if a.hp > 0),
         }
         seat.abilities = ability_views(abilities, actor, allies, enemies) if abilities is not None else []
+        seat.log = live["log"] if live is not None else None  # the fight's own log, which fills as the turns run (session.combat_act reads it)
         return seat.choose(actor, {c.key: c for c in everyone}, enemies)
     return controller
 

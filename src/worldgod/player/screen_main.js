@@ -13,7 +13,7 @@
   function zoneName(z) { return z.name || z.id; }
   // Actions that matter most at a glance come first (collecting finished work), then whatever is open, then the refusals.
   function topActions(s, loc) {
-    const menu = (s.menu || []).filter(WG.inPlace);
+    const menu = WG.town.verbList('');   // the same deduped list the place screen shows
     const rank = e => (e.action === 'collect_gear' ? 0 : e.eligible ? 1 : 2);
     return menu.map((e, i) => ({e: e, i: i})).sort((a, b) => rank(a.e) - rank(b.e) || a.i - b.i).map(x => x.e);
   }

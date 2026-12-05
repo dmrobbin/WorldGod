@@ -17,14 +17,15 @@ VENUE_WORDS = ("target", "work", "away")   # an action's `venue` is a place kind
 
 # Target kinds that name a person who provides something. Each needs a service, and some kind of place that offers it.
 # A new provider kind must be added here on purpose; a test fails if a target kind is in neither list.
-PROVIDER_TARGET_KINDS = ("smith_in_region", "enchanter_in_region", "trainer_in_region")
+PROVIDER_TARGET_KINDS = ("smith_in_region", "enchanter_in_region", "trainer_in_region", "healer_in_region")
 NOT_PROVIDER_TARGET_KINDS = ("npc_in_region", "adjacent_enemy_region", "human_in_region", "hostile_in_region",
                              "rival_temple", "commoner_in_region", "adjacent_region", "noble_in_region",
                              "gear_in_region", "gear_in_custody", "ready_gear", "employer_here")
 # Where the game keeps the classes that may provide: gear.can_enhance and gear.can_enchant read these lists. The classes
 # of the place kinds that offer the service must equal the list, so there is one list of smiths, not two that drift.
 PROVIDER_CLASS_PATHS = {"smith_in_region": "gear.enhancement.crafters",
-                        "enchanter_in_region": "gear.enchantment.enchanters"}
+                        "enchanter_in_region": "gear.enchantment.enchanters",
+                        "healer_in_region": "combat.potion_sellers"}
 
 # Tags the engine puts on people (retirees.py, recruitment.py, adventuring.py, builder.py). Tags in world.yaml are known too.
 ENGINE_TAGS = ("retired", "trainer", "adventurer", "noble")
@@ -750,7 +751,7 @@ def _rules(where: str, rules, out: list[str]) -> None:
             out.append(f"{where}.{audience}: must be a mapping of target kind to a scope")
             continue
         for kind, scope in table.items():
-            if kind not in TARGET_KINDS and kind != "venue":
+            if kind not in TARGET_KINDS and kind not in ("venue", "companion"):
                 out.append(f"{where}.{audience}: {kind!r} is not a target kind (or venue)")
             if scope not in SCOPES:
                 out.append(f"{where}.{audience}.{kind}: scope must be one of {', '.join(SCOPES)}, not {scope!r}")

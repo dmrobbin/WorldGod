@@ -5,7 +5,7 @@
   const WG = window.WG;
   const $ = WG.$, esc = WG.esc;
 
-  const WINDOW_VIEWS = ['win-sheet', 'win-menu', 'win-tree', 'win-dungeons', 'win-people', 'win-travel', 'win-book', 'win-place'];
+  const WINDOW_VIEWS = ['win-sheet', 'win-menu', 'win-tree', 'win-dungeons', 'win-people', 'win-travel', 'win-book', 'win-place', 'win-map'];
   const ALL_VIEWS = ['view-start', 'view-create', 'view-home', 'view-combat'].concat(WINDOW_VIEWS);
 
   // loading | nosession | create | play
@@ -180,7 +180,7 @@
     {label: 'Pack', icon: 'bag', soon: true},
     {label: 'Skills', icon: 'book', win: 'win-tree'},
     {label: 'Journal', icon: 'scroll', soon: true},
-    {label: 'Map', icon: 'map', soon: true},
+    {label: 'Map', icon: 'map', win: 'win-map'},
   ];
   function renderMenubar() {
     const top = WG.top();

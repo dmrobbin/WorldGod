@@ -63,6 +63,7 @@ location:               # the location model: where people are, and how far apar
     player:             # the player side is live (G3): a player deals with a person only at the same place
       smith_in_region: place
       enchanter_in_region: place
+      healer_in_region: place   # a potion is bought from the healer at the infirmary
       trainer_in_region: place
       commoner_in_region: place
       noble_in_region: place
@@ -73,6 +74,7 @@ location:               # the location model: where people are, and how far apar
       ready_gear: place        # collect from the smithy that holds it
       employer_here: place     # take odd jobs from the person who runs the place you stand in
       venue: place             # a player does an action at the kind of place it is done at (an action's `venue:`)
+      companion: place         # the people a player takes into a dungeon must stand with them (dungeon_options, queue_enter)
     cpu: {}             # filled one kind at a time at G10
 
 balance:
@@ -513,6 +515,7 @@ dungeons:                  # generated labyrinths of monsters and treasure, each
   death_chance: 0.3333     # a downed party member dies with this chance when the run ends, if they have never reclassed
   death_reclass_offset: 4  # after reclassing, the chance is 1 / (this + reclasses): 1/5 after one, 1/6 after two
   max_party: 6             # most people in one party
+  gather_max_beats: 60     # a companion further than this from the player (about 6 hours) is not asked to come: find someone nearer
   base_rooms: 3            # rooms in a standard dungeon, before the boss room
   rooms_per_strength: 2    # extra rooms for each point of strength above 1.0
   max_rooms: 12            # the largest dungeon, including the boss room
@@ -526,12 +529,16 @@ dungeons:                  # generated labyrinths of monsters and treasure, each
   boss_scale: 1.2          # the boss is this much tougher than a standard room of its dungeon
   expires_after: 2400      # beats before an uncleared dungeon collapses and returns its power to the god (2400 beats is 10 days)
   safe_room_before_boss: true  # the middle room before the boss is always a safe room where a camp kit works
+  player_reserve_beats: 480   # a dungeon a player hears of or sets out for is theirs this long: the guilds' parties leave it alone (reservations.py)
   build_interval: 5        # the dungeon god considers making a dungeon every this many cycles
   max_open: 3              # most open dungeons the god keeps at once
   max_reach: 3             # a dungeon lies within this many zones of a settlement: close enough to be reached
   max_share: 0.5           # most of the god's power one dungeon may take
   min_spend: 5             # the smallest dungeon worth making (a rank F dungeon needs about 6)
   rumour_spread: 1         # regions a rumour of a dungeon reaches each cycle
+  starter:                 # a dungeon for a newcomer (starter.py): while a player's character is at the lowest rank, one open dungeon of that rank is kept
+    zones: 2               #   within this many zones of the settlement they begin in
+    max_beats: 48          #   and at most this much walking from where they stand (48 beats is about 5 hours)
 
 spells:                    # the spell book and spell focus (spells.py)
   max_focus: 3             # most tiers of focus one spell can take
@@ -574,6 +581,8 @@ combat:                    # fights between people and monsters, one turn at a t
   max_rounds: 30           # a fight that goes on this long is a draw
   potion_item: healing_potion
   potion_heal: 15          # hit points a healing potion restores
+  potion_price: 8          # coin a healer asks for one (potions.py); it goes to the healer, nothing is minted or burned
+  potion_sellers: [healer, physician]   # the classes that sell potions: the same as the infirmary's staff (places.yaml)
   potion_below: 0.5        # a fighter drinks a potion on an ally who is below this share of their hit points
 
 guild:                     # the adventurers' guild of each city: enlists, rests and buys the loot adventurers carry

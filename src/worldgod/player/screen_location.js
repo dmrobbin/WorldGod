@@ -14,7 +14,9 @@
   let nextSteps = [];                  // the next-step buttons drawn last time; data-next is an index into this
   let nextShown = new Set();           // a step that several refusals share is offered once, under the first of them
   // Actions that happen in a place, with the person or the place they need. They are listed in the place, not in the Actions window.
-  const PLACE_BOUND = ['work', 'collect_gear', 'commission_enhance', 'commission_enchant', 'train_with', 'enhance_gear', 'enchant_gear', 'teach_class'];
+  // read_notice_board (guild hall) and ask_rumours (inn) are how a new character hears of a dungeon, so they are listed there too.
+  const PLACE_BOUND = ['work', 'collect_gear', 'commission_enhance', 'commission_enchant', 'train_with', 'enhance_gear', 'enchant_gear', 'teach_class',
+    'read_notice_board', 'ask_rumours'];
   // Groups by purpose. A place kind not listed here falls into Civic (the group with no list).
   const GROUPS = [
     ['Craft and trade', ['smithy', 'workshop', 'market']],
@@ -161,9 +163,11 @@
   }
   // The button's words: the engine's imperative verb when it has one (menu `verb`); otherwise the label, with the person filled in.
   function verbName(e) {
-    if (e.verb) return e.verb;
-    const who = e.target ? WG.personName(e.target) : '';
-    return e.label.indexOf('{target}') >= 0 ? e.label.replace('{target}', who) : e.label;
+    const base = e.verb ? e.verb : (() => {
+      const who = e.target ? WG.personName(e.target) : '';
+      return e.label.indexOf('{target}') >= 0 ? e.label.replace('{target}', who) : e.label;
+    })();
+    return e.provider && base.indexOf(e.provider) < 0 ? base + ' from ' + e.provider : base;
   }
   function reasonOf(e) {
     const why = (e.missing || []).map(m => m.label).filter(Boolean);
@@ -195,9 +199,20 @@
       '</small><small class="reason">' + esc(reasonOf(e)) + '</small></span><span class="go"><span class="txt">Not yet</span>' + WG.icon('lock') + '</span></div>' +
       step + '</li>';
   }
+  // The menu can list the same action for the same person more than once (one entry per service); one row shows it, an eligible one first.
+  // When several people offer the same action (two healers selling potions), each row names its person.
   function verbList(q) {
-    const menu = (WG.state && WG.state.menu) || [];
-    return menu.filter(WG.inPlace).filter(e => !q || (verbName(e) + ' ' + (e.label || '')).toLowerCase().indexOf(q) >= 0);
+    const menu = ((WG.state && WG.state.menu) || []).filter(WG.inPlace);
+    const byKey = new Map();
+    menu.slice().sort((a, b) => (a.eligible === b.eligible ? 0 : a.eligible ? -1 : 1)).forEach(e => {
+      const k = e.action + '|' + (e.target == null ? '' : e.target);
+      if (!byKey.has(k)) byKey.set(k, e);
+    });
+    const unique = Array.from(byKey.values());
+    const people = {};
+    unique.forEach(e => { people[e.action] = (people[e.action] || 0) + 1; });
+    return unique.map(e => (people[e.action] > 1 && e.target ? Object.assign({}, e, {provider: WG.personName(e.target)}) : e))
+      .filter(e => !q || (verbName(e) + ' ' + (e.label || '')).toLowerCase().indexOf(q) >= 0);
   }
   function verbsHtml(q) {
     const list = verbList(q);
@@ -312,6 +327,8 @@
   function clockNow(d) { const p = WG.clockParts(d.cycle); return p.hh + ':' + p.mm; }
   // Runs one timed choice to its end. `choose` is the choice (or null for a bare wait); `wait` is {beats} or {hour} for a wait.
   // Resolves with the last answer, so the caller can say what happened in its own place.
+  // The engine's detail for a trip that ended without arriving (travel.py, encounters.py): "could not go on", "flees", "beaten".
+  WG.endedShort = detail => /could not go on|flees|beaten|fled/i.test(detail || '');
   WG.runTimed = async function (choose, wait, label) {
     if (WG.skipBusy) { say('Something is already under way. Stop it first.', 'bad'); return {ok: false, error: 'busy'}; }
     const run = {stop: false, progress: ''};
@@ -338,8 +355,16 @@
         if (!last.ok) { say(last.error, 'bad'); break; }
         WG.skipEvents = WG.skipEvents.concat(last.events || []);
         if (remaining != null) remaining -= (last.beats || chunk);
+        // "done" ends one leg of a walk as well as the walk: a journey still under way (more legs to go) carries on here
+        if (last.stopped_because === 'done' && remaining == null && !run.stop) {
+          await WG.refresh();
+          if (underWay(WG.state || {})) continue;
+        }
         if (last.stopped_because !== 'elapsed') {
-          if (last.stopped_because === 'done') say(last.detail || 'Done.', 'good');
+          if (last.stopped_because === 'done' && WG.endedShort(last.detail)) {
+            // a trip that did not arrive (could not go on, fled, beaten): said as a problem, never as a normal arrival
+            say(last.detail, 'bad'); WG.toast('The trip ended short', last.detail, 'err');
+          } else if (last.stopped_because === 'done') say(last.detail || 'Done.', 'good');
           else { say(last.detail || 'Stopped.', 'bad'); WG.toast('Stopped', last.detail || last.stopped_because); }
           break;
         }
@@ -369,12 +394,15 @@
   }
   // An instant action (a commission, a collection) resolves now: no beat passes and the answer carries the events it made.
   WG.interactNow = function (action, target) { return interact(action, target); };
+  // Resolves with {ok, text | error} so a caller on another screen can say what happened in its own place.
   async function interact(action, target) {
     const j = await WG.post('/api/player/interact', {player: WG.PLAYER, action: action, target: target == null ? null : target, choices: {}});
-    if (!j.ok) { say(j.error, 'bad'); return; }
+    if (!j.ok) { say(j.error, 'bad'); return {ok: false, error: j.error}; }
     const lines = (j.events || []).map(ev => ev.text || ev.line || '').filter(Boolean);
-    say(lines.length ? lines.join(' ') : 'Done.', 'good');
+    const text = lines.length ? lines.join(' ') : 'Done.';
+    say(text, 'good');
     await WG.refresh();
+    return {ok: true, text: text};
   }
   async function moveTo(to, label) { return WG.runTimed({move: to}, null, label || 'Walking'); }
   WG.moveTo = moveTo;
@@ -383,16 +411,18 @@
     return moveTo({type: 'place', id: place}, 'Walking' + (name ? ' to ' + name : ''));
   }
   async function waitFor(beats) { return WG.runTimed(null, {beats: Number(beats)}, 'Waiting'); }
-  async function runNext(i) {
-    const n = nextSteps[Number(i)];
-    if (!n) return;
+  // Any next step the engine offers (an action, a walk, a wait): the one way the page takes one, from any screen. Resolves with the answer.
+  WG.doStep = async function (n) {
+    if (!n) return {ok: false, error: 'Nothing to do.'};
     if (n.kind === 'action') {
       const target = n.target == null ? null : n.target;
       return n.time && n.time.kind === 'instant' ? interact(n.action, target) : act(n.action, target);
     }
     if (n.kind === 'move') return moveTo(n.to);
     if (n.kind === 'wait') return waitFor(n.beats);
-  }
+    return {ok: false, error: 'That step is only a note.'};
+  };
+  function runNext(i) { return WG.doStep(nextSteps[Number(i)]); }
 
   WG.townClick = function (e) {
     const t = e.target;

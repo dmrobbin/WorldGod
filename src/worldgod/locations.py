@@ -22,7 +22,7 @@ SLEEP_DEFAULT = (22, 6)
 MEET_LIMIT = 12      # a room this full is a crowd: standing in it meets only those who work there
 EVENING = (18, 22)   # adventurers spend the evening at the inn
 PERSON_TARGETS = ("npc_in_region", "human_in_region", "hostile_in_region", "trainer_in_region", "smith_in_region",
-                  "enchanter_in_region", "commoner_in_region", "noble_in_region")
+                  "enchanter_in_region", "healer_in_region", "commoner_in_region", "noble_in_region")
 
 
 def active(world, content) -> bool:
@@ -309,9 +309,11 @@ def settle(world, content, acted: dict | None = None) -> None:
     if not active(world, content):
         return
     ctx = _Pass(world, content)
+    from . import party
+    following = party.followers(world)  # a party's followers stay where their leader is (party.follow), whatever the clock says
     if acted is None:
         for person in sorted(world.npcs.values(), key=lambda n: n.id):
-            if "wild" in person.tags or person.trip is not None:
+            if "wild" in person.tags or person.trip is not None or person.id in following:
                 continue
             if person.controlled_by:
                 if not person.zone:  # never placed (a migrated save): held people to the inn, the rest to the arrival place
@@ -324,7 +326,7 @@ def settle(world, content, acted: dict | None = None) -> None:
                 _schedule(ctx, person)
         for pid in sorted(acted):
             person = world.npcs.get(pid)
-            if person is None or person.controlled_by or "wild" in person.tags or person.trip is not None:
+            if person is None or person.controlled_by or "wild" in person.tags or person.trip is not None or pid in following:
                 continue
             if not person.zone or world.zones[person.zone].region != person.region:
                 _schedule(ctx, person)  # the action moved their region (a caravan): settle them again where they are now

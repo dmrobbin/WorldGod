@@ -477,3 +477,35 @@ details.sec > summary:focus-visible { outline: 2px solid var(--accent); outline-
   .where-dl dt { min-width: 3.5em; padding-top: 2px; }
   .where-dl dd { margin: 0; }
 }
+
+/* Combat is played with a finger as often as a mouse: its buttons keep the 44 px touch size even when they are small. */
+#view-combat .btn.sm { min-height: var(--touch); }
+
+/* ---- The map (screen_map.js) -------------------------------------------------------------------------------------
+   The frame scrolls, so a phone keeps the whole map at a readable size; the stage is the SVG's box, and the hit targets sit over it by
+   fraction. */
+.map-layout { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--s4); align-items: start; }
+.map-frame { overflow: auto; max-height: 62vh; border: 1px solid var(--line); -webkit-overflow-scrolling: touch; }
+.map-stage { position: relative; }
+.map-stage > svg { display: block; width: 100%; height: auto; }
+.map-overlay { position: absolute; inset: 0; pointer-events: none; }
+.map-hit { position: absolute; width: var(--touch); height: var(--touch); transform: translate(-50%, -50%); pointer-events: auto;
+  border: 0; border-radius: 50%; background: transparent; cursor: pointer; padding: 0; }
+.map-hit:hover, .map-hit.is-route { background: rgb(90 169 255 / 0.22); box-shadow: 0 0 0 2px var(--accent); }
+.map-you { position: absolute; width: 14px; height: 14px; transform: translate(-50%, -50%); border-radius: 50%;
+  background: var(--accent); box-shadow: 0 0 0 3px var(--panel-solid); pointer-events: none; }
+.map-side .rows { margin-top: 0; }
+.map-side .row-plain .t { display: grid; gap: 2px; }
+#mapConfirm { margin-top: var(--s4); }
+.map-card { display: flex; align-items: center; gap: var(--s3); width: 100%; min-height: var(--touch); margin: 0 0 var(--s3);
+  padding: var(--s3); border: 1px solid var(--line); background: transparent; color: inherit; text-align: left; cursor: pointer; }
+.map-card:hover, .map-card:focus-visible { border-color: var(--accent); }
+.map-thumb { flex: 0 0 120px; height: 80px; overflow: hidden; display: block; }
+.map-thumb svg { width: 100%; height: 100%; display: block; }
+.map-card .t { display: grid; gap: 2px; }
+.map-card small { color: var(--muted); }
+@media (max-width: 760px) {
+  .map-layout { grid-template-columns: 1fr; }
+  .map-frame { max-height: 52vh; }
+  .map-stage { min-width: 560px; }   /* a phone scrolls the map sideways inside its frame rather than shrinking it */
+}

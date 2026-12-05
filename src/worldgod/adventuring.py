@@ -112,7 +112,12 @@ def _choose_party(world, content, guild) -> tuple[list, object] | None:
     dcfg = content.config["dungeons"]
     people = roster(world, guild)
     fit = _fit(world, guild, content, people)
-    open_here = [d for d in world.dungeons.values() if d.status == "open" and guild.region in d.known]
+    from . import party, reservations
+    following = party.followers(world)  # whoever a player has taken along stays with them
+    if following:
+        fit = [p for p in fit if p.id not in following]
+    claimed = reservations.held(world)  # a player on the way to a dungeon holds it for a while (reservations.py)
+    open_here = [d for d in world.dungeons.values() if d.status == "open" and guild.region in d.known and d.id not in claimed]
     for rank in reversed(ranks.letters(content)):
         group = [p for p in fit if p.rank == rank]
         dungeons = sorted((d for d in open_here if d.rank == rank), key=lambda d: d.id)
@@ -153,8 +158,8 @@ def train(world, content, guild, members: list, n: int) -> list:
     trained = []
     listed = content.config["guild"]["training"]
     for person in members:
-        if not person.power > 0 or person.cls in listed:
-            continue  # already trained: a trained fighter does not pay again, nor lose their level again
+        if not person.power > 0 or person.cls in listed or person.controlled_by:
+            continue  # a player's class changes only by their own choice (the "learn a class" service), never by the guild's rules; already trained: a trained fighter does not pay again, nor lose their level again
         for cls in listed:
             if prerequisites_met(world, person, cls) is not None:
                 continue

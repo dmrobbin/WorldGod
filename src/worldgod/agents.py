@@ -14,7 +14,7 @@ from .progression import proclaimable
 from .rules import coin_of, is_enemy, is_human, requirements_met
 
 
-PROVIDER_KINDS = ("smith_in_region", "enchanter_in_region", "trainer_in_region")  # kinds that name a provider of a service
+PROVIDER_KINDS = ("smith_in_region", "enchanter_in_region", "trainer_in_region", "healer_in_region")  # kinds that name a provider of a service
 
 
 def _candidate_targets(action: dict, npc, world: World) -> list[str | None]:
@@ -51,6 +51,9 @@ def _candidate_targets(action: dict, npc, world: World) -> list[str | None]:
     if kind == "enchanter_in_region":  # a person here who can imbue brood enchantments, other than the person asking
         return [o.id for o in people()
                 if o.id != npc.id and can_enchant(world.content, o)]
+    if kind == "healer_in_region":  # a person here who sells healing potions, other than the person asking (the CPU never buys: not in its actions)
+        from .potions import can_sell
+        return [o.id for o in people() if o.id != npc.id and can_sell(world.content, o)]
     if kind == "employer_here":  # whoever runs the place a player's character stands in; the CPU takes no odd jobs yet
         if not getattr(npc, "controlled_by", ""):
             return []
@@ -112,8 +115,9 @@ def available_actions(npc, world: World, content) -> list[str]:
     available += [a for a in champion_actions(world, npc) if a not in available]
     if getattr(npc, "controlled_by", ""):  # a player can use every service a place offers, whatever their class (docs/LOCATION_MODEL.md, 5)
         services = (getattr(content, "places", None) or {}).get("services", {})
-        available += [a for a in [*(s["action"] for s in services.values() if s.get("action")), "collect_gear", "work"]
-                      if a in content.actions and a not in available]
+        extras = list(dict.fromkeys([*(s["action"] for s in services.values() if s.get("action")),  # (once each: a service's action is not listed again below)
+                                     "collect_gear", "work", "ask_rumours", "read_notice_board"]))
+        available += [a for a in extras if a in content.actions and a not in available]
     from .skills import skill_actions
     available += [a for a in skill_actions(npc, content, world) if a not in available]
     return available

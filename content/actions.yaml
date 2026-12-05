@@ -651,6 +651,19 @@ enchant:
   risk: 0.3
   effects:
     enchant: true
+buy_potion:                   # a healing potion from the healer at the infirmary (potions.py): the coin goes to the healer
+  verb: "Buy a healing potion"
+  time: {kind: instant}       # a transaction at a counter: nothing but the exchange takes time (docs/TOWN_AND_TIME.md)
+  label: bought a healing potion from {target}
+  venue: infirmary            # the healer sells at the infirmary, not wherever they happen to stand
+  tags:
+  - economy
+  target: healer_in_region
+  gains:
+    wealth: 0.0
+  risk: 0.0
+  effects:
+    buy_potion: true
 commission_enhance:
   verb: "Improve gear (+{from} → +{to})"
   time: {kind: instant}       # a transaction at a counter: nothing but the exchange takes time (docs/TOWN_AND_TIME.md)
@@ -689,6 +702,30 @@ collect_gear:
   risk: 0.0
   effects:
     collect_gear: true
+ask_rumours:                  # a new player's way to hear of a dungeon: the talk at the inn (rumours.py); the CPU has no use for it
+  verb: "Ask about rumours"
+  time: {kind: instant}       # words across a table: no time passes
+  label: asked about rumours
+  venue: inn
+  tags:
+  - knowledge
+  gains:
+    wealth: 0.0
+  risk: 0.0
+  effects:
+    hear_rumours: inn
+read_notice_board:            # the adventurers' guild lists the dungeons it knows of, with the rank and party each asks for (rumours.py)
+  verb: "Read the notice board"
+  time: {kind: instant}
+  label: read the notice board
+  venue: guild_hall
+  tags:
+  - knowledge
+  gains:
+    wealth: 0.0
+  risk: 0.0
+  effects:
+    hear_rumours: board
 recruit_commoner:
   verb: "Take {target} into the ranks"
   label: took {target} into the ranks

@@ -67,6 +67,7 @@ kinds:
     label: Infirmary
     description: "A clean, quiet house where healers tend the sick and the wounded."
     staff: {classes: [healer, physician], archetypes: [healer]}
+    services: [buy_potion]
     hours: [8, 18]
     per_staff: 4
     names:
@@ -190,6 +191,7 @@ homes:                    # generic homes, one kind per social class. They are n
 services:                 # a service is a conversation with a person in a place; it runs an existing action
   enhance_gear: {label: Improve gear,    action: commission_enhance, provider_kind: smith_in_region}
   enchant_gear: {label: Enchant gear,    action: commission_enchant, provider_kind: enchanter_in_region}
+  buy_potion:   {label: Buy a healing potion, action: buy_potion, provider_kind: healer_in_region}
   teach_class:  {label: Learn a class,   action: train_with,         provider_kind: trainer_in_region}
   sleep_at_inn: {label: Rent a bed,      action: null, fee_to: keeper}   # an intent, not an action: the fee goes to the inn's keeper
   log_off:      {label: Stop playing here, action: null}                 # an intent: the character rests here until the player returns

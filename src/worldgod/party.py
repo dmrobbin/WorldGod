@@ -1,0 +1,209 @@
+"""A player's party: the companions who go where the player goes (docs/LOCATION_MODEL.md, section 13: "Do companions travel?").
+
+A party is a leader (a player's character) and up to max_party - 1 followers (CPU adventurers standing in the same place when they join).
+It is kept in `world.settings["parties"]`, {leader person id: [follower ids]}, and nothing else knows about it but three places:
+
+  - travel.advance_trips calls `follow` at the end of every beat, so a follower stands wherever the leader does: on the road in the same
+    zone, at the same site and place on arrival. A follower walks no legs of their own, so a trip needs no extra beats and a replay draws the
+    same;
+  - locations.settle leaves a follower where the leader put them (the clock no longer sends them to work or to the square);
+  - the player's dungeon entry takes the party along unless the player names other companions (session.queue_enter).
+
+Gathering: a companion who is not standing with the leader when the party forms comes to them on their own. The way is planned like any
+trip (travel.plan) and, as with a follower on a trip, they walk no legs: they stay where they were for as long as the walk takes
+(`world.settings["gathering"]`, {follower id: the beat they arrive}) and then stand where the leader stands. The page shows them "on the way,
+about 18 min". A companion more than `dungeons.gather_max_beats` away is refused, with the reason.
+
+Joining is a player's choice and goes through the instant log (`Intent(kind="party")`, cycle.apply_instant), so a replay forms the same
+party at the same beat. The party is dropped when the leader is gone, and a follower who is gone (fallen, scattered) leaves it on the next
+beat. Nothing here draws a random number, and a world with no party never touches any of it (the non-player digests cannot move).
+"""
+from __future__ import annotations
+
+from . import locations
+from .model import Event
+
+
+def _table(world) -> dict:
+    return world.settings.get("parties") or {}
+
+
+def followers(world) -> set:
+    """Every person who is following someone, for the positions pass to leave alone."""
+    return {fid for ids in _table(world).values() for fid in ids}
+
+
+def members(world, leader_id: str) -> list:
+    """The followers of a leader who are still in the world, in the order they joined."""
+    return [fid for fid in _table(world).get(leader_id, []) if fid in world.npcs]
+
+
+def _gathering(world) -> dict:
+    return world.settings.get("gathering") or {}
+
+
+def arrives_in(world, follower_id: str) -> int:
+    """Beats until a follower who is still on the way stands with the leader; 0 if they are not on the way."""
+    return max(0, _gathering(world).get(follower_id, 0) - world.cycle)
+
+
+def view(world, leader_id: str, content=None) -> list:
+    """[{id, name, cls, here, coming, arrives_in, label}] for the page: who is in the party, whether they stand with the leader now and,
+    if not, that they are on the way and in how many beats. `label` is "here" or "on the way, about 18 min" (the clock needs `content`)."""
+    from . import costs
+    leader = world.npcs.get(leader_id)
+    rows = []
+    for fid in members(world, leader_id):
+        other = world.npcs[fid]
+        left = arrives_in(world, fid)
+        here = left == 0 and leader is not None and other.place == leader.place and other.site == leader.site
+        label = "here" if here else (f"on the way, about {costs.duration_label(left, content)}" if content is not None and left else "not here")
+        rows.append({"id": fid, "name": other.name, "cls": other.cls, "here": here, "coming": left > 0, "arrives_in": left, "label": label})
+    return rows
+
+
+def _goal(world, leader) -> dict:
+    """Where a companion has to go to stand with the leader."""
+    if leader.place and leader.place in world.places:
+        return {"type": "place", "id": leader.place}
+    if leader.site and leader.site in world.sites:
+        return {"type": "site", "id": leader.site}
+    return {"type": "zone", "id": leader.zone}
+
+
+def walk_beats(world, content, leader, other) -> tuple[int | None, str]:
+    """(beats the companion needs to reach the leader, "") or (None, why they cannot)."""
+    from . import travel
+    legs, why = travel.plan(world, content, other, _goal(world, leader))
+    if legs is None:
+        return None, why
+    return sum(leg[2] for leg in legs), ""
+
+
+def problem(world, content, leader, companion_ids: list) -> str:
+    """Why this party cannot be made ("" if it can): who may follow, and how many."""
+    from .playerchar import untouchable
+    if not leader.controlled_by:
+        return "only a player's character leads a party"
+    if untouchable(leader):
+        return "a character who is logged off, standing in or asleep cannot form a party"
+    if leader.trip is not None or leader.shift:
+        return "they are busy"
+    if len(set(companion_ids)) != len(companion_ids):
+        return "someone is named twice"
+    if 1 + len(companion_ids) > content.config["dungeons"]["max_party"]:
+        return f"a party has at most {content.config['dungeons']['max_party']} members"
+    taken = {fid: lid for lid, ids in _table(world).items() if lid != leader.id for fid in ids}
+    already = set(_table(world).get(leader.id, []))
+    for cid in companion_ids:
+        other = world.npcs.get(cid)
+        if other is None or other.id == leader.id:
+            return f"there is no companion called {cid}"
+        if other.controlled_by or other.hidden or "wild" in other.tags:
+            return f"{other.name} cannot join a party"
+        if content.classes.get(other.cls, {}).get("caste") != "combat":
+            return f"{other.name} is not a fighter"
+        if other.held or other.stand_in or other.trip is not None:
+            return f"{other.name} is not free to join"
+        if cid in taken:
+            return f"{other.name} already follows someone"
+        if cid not in already and (other.place != leader.place or other.site != leader.site):
+            beats, why = walk_beats(world, content, leader, other)
+            if beats is None:
+                return f"{other.name} cannot get to you ({why})"
+            most = content.config["dungeons"].get("gather_max_beats", 60)
+            if beats > most:
+                from . import costs
+                return f"{other.name} is {costs.duration_label(beats, content)} away: ask someone nearer"
+    return ""
+
+
+def apply(world, content, leader_id: str, companion_ids: list) -> list:
+    """Make (or, with no ids, break up) the leader's party now. Returns the events it made (the reason, as a "failed" event, if it cannot be
+    done). A follower who is already in this party stays; one who joins must be standing with the leader."""
+    leader = world.npcs.get(leader_id)
+    if leader is None:
+        return []
+    start = len(world.events)
+    why = problem(world, content, leader, list(companion_ids))
+    if why:
+        world.events.append(Event(cycle=world.cycle, kind="failed", text=f"{leader.name} could not form a party: {why}.", actor=leader_id, action="party"))
+        return world.events[start:]
+    table = world.settings.setdefault("parties", {})
+    if companion_ids:
+        coming = {}
+        for cid in companion_ids:
+            other = world.npcs[cid]
+            if cid in _table(world).get(leader_id, []):
+                if arrives_in(world, cid):
+                    coming[cid] = _gathering(world)[cid]  # already on the way
+            elif (other.place, other.site) != (leader.place, leader.site):
+                coming[cid] = world.cycle + walk_beats(world, content, leader, other)[0]
+        table[leader_id] = list(companion_ids)
+        names = ", ".join(world.npcs[c].name for c in companion_ids)
+        text = f"{leader.name} takes {names} along."
+        if coming:
+            from . import costs
+            text += " " + "; ".join(f"{world.npcs[c].name} is on the way, about {costs.duration_label(due - world.cycle, content)}" for c, due in coming.items()) + "."
+        world.events.append(Event(cycle=world.cycle, kind="party", text=text, actor=leader_id, action="party"))
+    elif table.pop(leader_id, None):
+        coming = {}
+        world.events.append(Event(cycle=world.cycle, kind="party", text=f"{leader.name} goes on alone.", actor=leader_id, action="party"))
+    else:
+        coming = {}
+    _set_gathering(world, leader_id, coming)
+    if not table:
+        world.settings.pop("parties", None)  # a world nobody has formed a party in carries no trace of the table
+    locations.invalidate(world)
+    return world.events[start:]
+
+
+def _set_gathering(world, leader_id: str, coming: dict) -> None:
+    """Replace what this leader's followers are still walking to with `coming`; other leaders' followers keep theirs, and anyone who follows
+    no one has nothing to walk to."""
+    keep = {fid: due for fid, due in _gathering(world).items() if fid in followers(world) and fid not in _table(world).get(leader_id, [])}
+    keep.update(coming)
+    if keep:
+        world.settings["gathering"] = keep
+    else:
+        world.settings.pop("gathering", None)
+
+
+def follow(world, content, beat: int | None = None) -> None:
+    """Stand every follower where their leader stands. A follower still on the way to the leader (gathering) stays put until their beat;
+    parties whose leader is gone are dissolved, and followers who are gone are dropped."""
+    table = world.settings.get("parties")
+    if not table:
+        return
+    beat = world.cycle if beat is None else beat
+    gathering = world.settings.get("gathering") or {}
+    for leader_id in sorted(table):
+        leader = world.npcs.get(leader_id)
+        if leader is None:
+            del table[leader_id]
+            continue
+        table[leader_id] = [fid for fid in table[leader_id] if fid in world.npcs]
+        for fid in table[leader_id]:
+            other = world.npcs[fid]
+            if fid in gathering:
+                if beat < gathering[fid]:
+                    continue  # still walking to them
+                del gathering[fid]
+                world.events.append(Event(cycle=world.cycle, kind="party", text=f"{other.name} catches up with {leader.name}.", actor=fid, action="party"))
+            if (other.zone, other.site, other.place, other.region) == (leader.zone, leader.site, leader.place, leader.region):
+                continue
+            if leader.site and leader.site in world.sites:
+                locations.put(world, other, leader.site, leader.place)
+            elif leader.zone in world.zones:
+                locations.set_zone(world, other, leader.zone)
+    for leader_id in [k for k, v in table.items() if not v]:
+        del table[leader_id]
+    if not table:
+        world.settings.pop("parties", None)
+    for fid in [f for f in gathering if f not in followers(world)]:
+        del gathering[fid]
+    if gathering:
+        world.settings["gathering"] = gathering
+    else:
+        world.settings.pop("gathering", None)
+    locations.invalidate(world)

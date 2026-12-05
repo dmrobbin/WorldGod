@@ -756,6 +756,14 @@ class Handler(BaseHTTPRequestHandler):
             from . import session
             query = parse_qs(urlparse(self.path).query)
             self._json(200, session.combat_view((query.get("player") or ["p1"])[0]))
+        elif path == "/api/player/map":   # the player's fogged map: ?player=p1&to=<site id>&scale=auto|region|world&embed=1
+            from . import session
+            query = parse_qs(urlparse(self.path).query)
+            try:
+                self._json(200, {"ok": True, **session.map_view((query.get("player") or ["p1"])[0], (query.get("to") or [""])[0] or None,
+                                                                 (query.get("scale") or ["auto"])[0], (query.get("embed") or ["0"])[0] == "1")})
+            except ValueError as error:
+                self._json(400, {"ok": False, "error": str(error)})
         elif path == "/api/player/travel":
             query = parse_qs(urlparse(self.path).query)
             self._json(200, travel_view((query.get("player") or ["p1"])[0]))
@@ -848,8 +856,20 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/player/enter":
             from . import session
             try:
+                companions = body.get("companions")  # absent: the character's party goes in; a list (even empty) is the companions named
                 done = session.queue_enter(str(body.get("player", "p1")), str(body.get("dungeon", "")),
-                                           list(body.get("companions") or []), dict(body.get("choices") or {}))
+                                           None if companions is None else list(companions), dict(body.get("choices") or {}))
+            except session.EnterRefused as error:   # with what is missing and what to do, as a menu refusal has them
+                return self._json(400, {"ok": False, "error": str(error), "missing": error.missing, "next_step": error.next_step,
+                                        "alternative": error.alternative})
+            except ValueError as error:
+                return self._json(400, {"ok": False, "error": str(error)})
+            return self._json(200, {"ok": True, **done})
+
+        if path == "/api/player/party":   # {player, companions: [ids]}: take them along; an empty list goes on alone
+            from . import session
+            try:
+                done = session.set_party(str(body.get("player", "p1")), list(body.get("companions") or []))
             except ValueError as error:
                 return self._json(400, {"ok": False, "error": str(error)})
             return self._json(200, {"ok": True, **done})
@@ -966,6 +986,13 @@ class Handler(BaseHTTPRequestHandler):
         self._json(404, {"ok": False, "error": "not found"})
 
 
+class StudioServer(ThreadingHTTPServer):
+    """The studio's server. The stock listen backlog is 5: a page that asks for fifteen scripts at once, while a beat is running and the
+    accepting thread is starved, overflows it and the browser is refused or reset (ERR_CONNECTION_REFUSED). 128 holds any burst a page makes."""
+    request_queue_size = 128
+    daemon_threads = True  # a request still running does not keep the studio from stopping
+
+
 def main(argv: list[str] | None = None) -> None:
     require_pypy()
     parser = argparse.ArgumentParser(description="Run and tune simulations in the browser.")
@@ -973,7 +1000,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--no-open", action="store_true", help="don't open the browser")
     args = parser.parse_args(argv)
 
-    server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
+    server = StudioServer(("127.0.0.1", args.port), Handler)
     url = f"http://127.0.0.1:{args.port}/"
     print(f"WorldGod studio running at {url}  (Ctrl+C to stop)")
     if not args.no_open:
