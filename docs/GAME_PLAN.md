@@ -255,6 +255,46 @@ Dracene plans, writes the briefs, reviews every result and keeps this document c
 | 5 | Should CPUs follow the "same place" rule from the start, or after the slice? | After the slice (G10). It keeps balance stable while the player side is built. |
 | 6 | Map style | Our own topographic renderer in the spirit of topo-scan, with a fantasy palette. |
 
+## Multiplayer design (approved by Daryl, 2026-12-04)
+
+Up to about 4 players in one world, not a massive multiplayer game. It builds on what's already there: inputs are
+recorded per player and beat, instant actions carry a world-wide sequence number, the player view is built per
+character, and combat has seats.
+
+- **Time: the world runs until the next moment someone has to decide.** Each seated player's timed activity has an
+  end point, and the world advances to the earliest one. That player chooses again, and everyone else's activities
+  carry on.
+  - A player only waits while another player is deciding, and sees "Waiting for Kai…". Instant actions (menus,
+    talking, the counter) still work during the wait.
+  - Players who step away hit a timeout and their character waits or rests (the stand-in rule), so nobody blocks the
+    table.
+  - In a shared fight, each player controls their own character's turn, using the seats combat already has.
+- **To build, in order (after the single-player experience is solid):**
+  1. Skip at world level, stopping at the earliest end point among all seated players.
+  2. Player identity in the server (a token per seat), with changes to the world applied one at a time, in a fixed
+     order.
+  3. Live updates to every page (server-sent events or polling).
+  4. Party features: travel together, a shared fight, trading. This ties in with companions travelling.
+  5. Hosting for friends over a network, with sign-in.
+- **Done now so we don't paint ourselves into a corner:** T3's skip stops at the earliest end point across every
+  seated player (one seat behaves exactly as before), and a two-player test guards against shortcuts that assume a
+  single player. Per-player state stays off the global session. The adventure/world mode is shared by the whole
+  session.
+- **Done (2026-12-04):** world-level skip and a two-seat test (a 4 h shift and a 12 min walk, with an identical replay).
+- **Things in `session.py` that assume one player** (Thane's audit; fix in multiplayer steps 2 and 3):
+  - Skips aren't serialised across HTTP calls, so two at once would double the world's speed. It needs one shared
+    world runner.
+  - `_state["queued"]`, `picks`, `enters` and `moves` are cleared wholesale after each beat, so a choice queued
+    mid-beat by another seat is lost.
+  - `_advance` holds `_lock` for a whole beat, so one seat's blocking fight stalls the other seats' calls.
+  - The idle check ignores `enters`, so a queued dungeon entry counts as idle. This also affects World mode with one
+    player.
+  - `_progress`, `paused`, `answers` and `history` are global. Events leak across players, and `interact` appends to
+    `history[-1]`.
+  - The server has no player identity: `body.get("player", "p1")` lets anyone act as anyone. `DEFAULT_PLAYER` is "p1".
+  - Any seat's prompt or interrupt stops the world for every seat. This might be right, but it's a design call for
+    later.
+
 ## Risks
 
 - **Balance.** Positions change who can serve whom. Keeping CPUs on the old rule until G10 contains this.

@@ -41,10 +41,12 @@
     const b = e.target.closest('button[data-i]');
     if (!b || b.getAttribute('aria-disabled') === 'true') return;
     const entry = entries[Number(b.dataset.i)];
-    const j = await WG.post('/api/player/action', {player: WG.PLAYER, action: entry.action, target: entry.target == null ? null : entry.target});
-    if (!j.ok) { $('queued').textContent = j.error; $('queued').className = 'msg bad'; return; }
-    $('queued').className = 'msg good';
-    await WG.refresh();
+    const target = entry.target == null ? null : entry.target;
+    // an instant action resolves now; a timed one runs through the same loop as a walk (screen_location)
+    if (entry.time && entry.time.kind === 'instant') { WG.interactNow(entry.action, target); return; }
+    const j = await WG.runTimed({action: entry.action, target: target}, null, labelOf(entry));
+    $('queued').textContent = j.ok ? (j.detail || 'Done.') : j.error;
+    $('queued').className = 'msg ' + (j.ok ? 'good' : 'bad');
   });
 
   WG.screens.actions = {

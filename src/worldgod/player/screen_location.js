@@ -15,8 +15,6 @@
   let nextShown = new Set();           // a step that several refusals share is offered once, under the first of them
   // Actions that happen in a place, with the person or the place they need. They are listed in the place, not in the Actions window.
   const PLACE_BOUND = ['work', 'collect_gear', 'commission_enhance', 'commission_enchant', 'train_with', 'enhance_gear', 'enchant_gear', 'teach_class'];
-  const FALLBACK_LABEL = {work: 'Take odd jobs', collect_gear: 'Collect your work', commission_enhance: 'Improve gear',
-    commission_enchant: 'Enchant gear', train_with: 'Train', enhance_gear: 'Improve gear', enchant_gear: 'Enchant gear', teach_class: 'Learn'};
   // Groups by purpose. A place kind not listed here falls into Civic (the group with no list).
   const GROUPS = [
     ['Craft and trade', ['smithy', 'workshop', 'market']],
@@ -89,7 +87,7 @@
     if (!shut) {
       return '<li><button type="button" class="row-btn no-icon" data-fkey="p-' + esc(p.id) + '" data-enter="' + esc(p.id) + '">' +
         '<span class="t"><b>' + esc(p.name) + '</b><small>' + esc(WG.pretty(p.kind)) + ', ' + esc(WG.minutesText(p.beats)) + ' away</small></span>' +
-        '<span class="go"><span class="txt">Enter</span>' + WG.icon('next') + '</span></button></li>';
+        '<span class="go"><span class="txt">Enter · ' + esc(WG.minutesText(p.beats)) + '</span>' + WG.icon('next') + '</span></button></li>';
     }
     const why = shiftReason(loc) || (p.opens_in != null ? 'Opens ' + hourOf(p) : 'Closed at this hour');
     const wait = shiftReason(loc) || p.opens_in == null ? '' :
@@ -161,10 +159,11 @@
     }
     return {s: null, person: null};
   }
+  // The button's words: the engine's imperative verb when it has one (menu `verb`); otherwise the label, with the person filled in.
   function verbName(e) {
-    const found = servicesNamed(e.action, e.target);
-    if (found.s) return found.s.label;
-    return FALLBACK_LABEL[e.action] || e.label.replace('{target}', '').trim();
+    if (e.verb) return e.verb;
+    const who = e.target ? WG.personName(e.target) : '';
+    return e.label.indexOf('{target}') >= 0 ? e.label.replace('{target}', who) : e.label;
   }
   function reasonOf(e) {
     const why = (e.missing || []).map(m => m.label).filter(Boolean);
@@ -172,10 +171,9 @@
   }
   function verbRow(e) {
     const found = servicesNamed(e.action, e.target);
-    const name = e.target ? WG.personName(e.target) : (found.person ? found.person.name : '');
     const time = (e.time && e.time.label) || (found.s && found.s.time && found.s.time.label) || '';
     const cost = (e.cost && e.cost.label) || (found.s && found.s.price && found.s.price.label) || '';
-    const bits = [name, cost, time].filter(Boolean).join(' · ');
+    const bits = [cost, time].filter(Boolean).join(' · ');
     const key = 'v-' + e.action + '-' + (e.target || '');
     if (e.eligible) {
       const instant = e.time && e.time.kind === 'instant';
@@ -268,35 +266,109 @@
       '<div class="acts"><button type="button" class="btn" data-open-travel="1">Travel and sleep</button></div>');
   }
 
-  function draw() {
+  // The place screen: the whole of the place, with the quick links. The Main screen draws its own short version (screen_main).
+  function drawPlace() {
     const s = WG.state, box = $('locView');
     const loc = s && s.location;
     if (!s || !s.character || !loc) { box.innerHTML = ''; return; }
-    nextSteps = [];
     nextShown = new Set();
     WG.keepFocus(box, () => {
-      let body;
-      if (query) {
-        body = resultsHtml(loc);
-      } else {
-        body = quickHtml(loc) +
-          (loc.place ? section('What you can do here', verbsHtml(''), 'placeVerbs') : '') +
-          section('Places', placesHtml(loc)) +
-          section('People here', peopleHtml(loc)) +
-          waitRows(loc) + waysOut(loc);
-      }
+      const body = quickHtml(loc) +
+        (loc.place ? section('What you can do here', verbsHtml(''), 'placeVerbs') : '') +
+        section('Places', placesHtml(loc)) +
+        section('People here', peopleHtml(loc)) +
+        waitRows(loc) + waysOut(loc);
       box.innerHTML = (loc.shift ? shiftLine(loc.shift) : '') +
         '<div class="window-body loc-head"><p class="lab">' + esc(header(loc, s)) + '</p>' + placeHere(loc) + '</div>' + body;
     });
   }
 
-  function say(text, kind) { $('locMsg').textContent = text; $('locMsg').className = 'msg ' + (kind || ''); }
-  async function act(action, target) {
-    const j = await WG.post('/api/player/action', {player: WG.PLAYER, action: action, target: target == null ? null : target});
-    say(j.ok ? 'Chosen for the next beat.' : j.error, j.ok ? 'good' : 'bad');
-    if (j.ok) await WG.refresh();
+  // Messages go to the Main screen's line and the place window's line, whichever is on screen.
+  function say(text, kind) {
+    ['locMsg', 'placeMsg'].forEach(id => { const el = $(id); if (el) { el.textContent = text; el.className = 'msg ' + (kind || ''); } });
+  }
+  // ---- Timed choices: one loop for every walk, shift, sleep, wait and timed action ------------------------------------
+  // A timed choice goes through skip (POST /api/player/skip). The world runs in chunks of CHUNK beats, so the page stays live:
+  // the goal bar shows the progress, Stop ends the loop after the current chunk, and any other stop is said out loud.
+  const CHUNK = 40;
+  function underWay(d) {
+    const l = d && d.location;
+    return !!(l && (l.shift || l.trip || l.asleep));
+  }
+  function endClock(d) {
+    const l = d.location || {};
+    if (l.shift) return l.shift.until;
+    if (l.asleep) return l.asleep.until;
+    if (l.trip) { const p = WG.clockParts(d.cycle + l.trip.beats_left); return p.hh + ':' + p.mm; }
+    return '';
+  }
+  function activityOf(d) {
+    const l = d.location || {};
+    if (l.shift) return 'Working at ' + (l.place ? l.place.name : 'your post');
+    if (l.asleep) return 'Sleeping';
+    if (l.trip) return 'Walking to ' + (l.trip.dest && l.trip.dest.name ? l.trip.dest.name : 'your destination');
+    return 'Working';
+  }
+  function clockNow(d) { const p = WG.clockParts(d.cycle); return p.hh + ':' + p.mm; }
+  // Runs one timed choice to its end. `choose` is the choice (or null for a bare wait); `wait` is {beats} or {hour} for a wait.
+  // Resolves with the last answer, so the caller can say what happened in its own place.
+  WG.runTimed = async function (choose, wait, label) {
+    if (WG.skipBusy) { say('Something is already under way. Stop it first.', 'bad'); return {ok: false, error: 'busy'}; }
+    const run = {stop: false, progress: ''};
+    WG.skipBusy = run;
+    WG.skipEvents = [];
+    let remaining = null, last = {ok: true};
+    try {
+      let d = WG.state || {};
+      if (wait && wait.hour != null) {
+        const now = d.time ? d.time.hour * 60 + d.time.minute : 0;
+        remaining = Math.max(1, Math.round((((Number(wait.hour) * 60) - now + 1440) % 1440) / 6));
+      } else if (wait && wait.beats != null) {
+        remaining = Math.max(1, Number(wait.beats));
+      }
+      const target = remaining != null && d.cycle != null ? WG.clockParts(d.cycle + remaining) : null;
+      run.progress = (label || 'Working') + '… ' + clockNow(d) + (target ? ' of ' + target.hh + ':' + target.mm : '');
+      WG.renderGoal();
+      WG.drawLocation();
+      for (let guard = 0; guard < 400; guard++) {
+        const chunk = remaining != null ? Math.min(CHUNK, remaining) : CHUNK;
+        const body = {player: WG.PLAYER, until: {beats: chunk}};
+        if (guard === 0 && choose) body.choose = choose;
+        last = await WG.post('/api/player/skip', body);
+        if (!last.ok) { say(last.error, 'bad'); break; }
+        WG.skipEvents = WG.skipEvents.concat(last.events || []);
+        if (remaining != null) remaining -= (last.beats || chunk);
+        if (last.stopped_because !== 'elapsed') {
+          if (last.stopped_because === 'done') say(last.detail || 'Done.', 'good');
+          else { say(last.detail || 'Stopped.', 'bad'); WG.toast('Stopped', last.detail || last.stopped_because); }
+          break;
+        }
+        await WG.refresh();                       // the page takes the new state, and the goal bar its progress
+        d = WG.state || {};
+        if (remaining != null && remaining <= 0) { say((label || 'Done') + ' ' + clockNow(d) + '.', 'good'); break; }
+        if (remaining == null && !underWay(d)) { say((label || 'Done') + '. Now ' + clockNow(d) + '.', 'good'); break; }
+        // a walk, shift or sleep names what is under way; a plain wait keeps its own label and its end time
+        const under = underWay(d);
+        run.progress = (under ? activityOf(d) : (label || 'Working')) + '… ' + clockNow(d) +
+          (under ? (endClock(d) ? ' of ' + endClock(d) : '') : (target ? ' of ' + target.hh + ':' + target.mm : ''));
+        WG.renderGoal();
+        if (run.stop) { say('Stopped at ' + clockNow(d) + '.' + (underWay(d) ? ' It is still under way.' : ''), ''); break; }
+      }
+      return last;
+    } finally {
+      WG.skipBusy = null;
+      WG.renderGoal();
+      await WG.refresh();
+    }
+  };
+  WG.stopTimed = function () { if (WG.skipBusy) WG.skipBusy.stop = true; };
+
+  // A timed action (odd jobs, a lesson, a craft) runs through the same loop as a walk.
+  async function act(action, target, label) {
+    return WG.runTimed({action: action, target: target == null ? null : target}, null, label);
   }
   // An instant action (a commission, a collection) resolves now: no beat passes and the answer carries the events it made.
+  WG.interactNow = function (action, target) { return interact(action, target); };
   async function interact(action, target) {
     const j = await WG.post('/api/player/interact', {player: WG.PLAYER, action: action, target: target == null ? null : target, choices: {}});
     if (!j.ok) { say(j.error, 'bad'); return; }
@@ -304,29 +376,13 @@
     say(lines.length ? lines.join(' ') : 'Done.', 'good');
     await WG.refresh();
   }
-  async function moveTo(to) {
-    const j = await WG.post('/api/player/move', {player: WG.PLAYER, to: to});
-    say(j.ok ? 'Chosen: you go in next beat.' : j.error, j.ok ? 'good' : 'bad');
-    if (j.ok) await WG.refresh();
+  async function moveTo(to, label) { return WG.runTimed({move: to}, null, label || 'Walking'); }
+  WG.moveTo = moveTo;
+  async function enter(place) {
+    const name = (((WG.state && WG.state.location && WG.state.location.exits && WG.state.location.exits.places) || []).find(p => p.id === place) || {}).name;
+    return moveTo({type: 'place', id: place}, 'Walking' + (name ? ' to ' + name : ''));
   }
-  async function enter(place) { return moveTo({type: 'place', id: place}); }
-  async function waitFor(beats) {
-    say('Waiting...', '');
-    // The goal line says what the wait is for, until the call answers.
-    const now = WG.state && WG.state.cycle;
-    if (typeof now === 'number') { const p = WG.clockParts(now + Number(beats)); WG.waitingUntil = p.hh + ':' + p.mm; }
-    WG.renderGoal();
-    try {
-      const j = await WG.post('/api/session/advance', {cycles: Number(beats)});
-      if (j.waiting) { say('A choice is needed before time can pass.', 'bad'); return; }
-      if (!j.ok) { say(j.error, 'bad'); return; }
-      say('Waited ' + WG.minutesText(Number(beats)) + '.', 'good');
-      await WG.refresh();
-    } finally {
-      WG.waitingUntil = null;
-      WG.renderGoal();
-    }
-  }
+  async function waitFor(beats) { return WG.runTimed(null, {beats: Number(beats)}, 'Waiting'); }
   async function runNext(i) {
     const n = nextSteps[Number(i)];
     if (!n) return;
@@ -338,7 +394,7 @@
     if (n.kind === 'wait') return waitFor(n.beats);
   }
 
-  $('locView').addEventListener('click', e => {
+  WG.townClick = function (e) {
     const t = e.target;
     const en = t.closest('button[data-enter]');
     if (en && en.getAttribute('aria-disabled') !== 'true') { enter(en.dataset.enter); return; }
@@ -356,11 +412,30 @@
     const w = t.closest('button[data-wait]');
     if (w) { waitFor(w.dataset.wait); return; }
     const m = t.closest('button[data-more]');
-    if (m) { showAll[m.dataset.more] = !showAll[m.dataset.more]; draw(); return; }
+    if (m) { showAll[m.dataset.more] = !showAll[m.dataset.more]; WG.drawLocation(); return; }
+    const op = t.closest('button[data-open-place]');
+    if (op) { WG.open('win-place', op); return; }
+    const go = t.closest('button[data-go-type]');
+    if (go && go.getAttribute('aria-disabled') !== 'true') { moveTo({type: go.dataset.goType, id: go.dataset.goId}, 'Walking to ' + go.dataset.goName); return; }
     if (t.closest('button[data-open-travel]')) WG.open('win-travel', t.closest('button'));
-  });
-  $('townSearch').addEventListener('input', () => { query = $('townSearch').value.trim().toLowerCase(); draw(); });
+  };
 
-  WG.screens.location = {onState: function () { draw(); }};
-  WG.drawLocation = draw;
+  // Search: the Main screen's box. An empty query shows the normal screen.
+  WG.town = {
+    verbRow: verbRow,
+    verbList: verbList,
+    placeRow: placeRow,
+    groupedPlaces: groupedPlaces,
+    results: resultsHtml,
+    query: () => query,
+    beginBox: () => { nextShown = new Set(); },
+    search: q => { query = String(q || '').trim().toLowerCase(); WG.drawLocation(); },
+  };
+  // A full redraw: the next-step buttons are numbered afresh, then every container that shows the place is drawn.
+  WG.drawLocation = function () {
+    nextSteps = [];
+    drawPlace();
+    if (WG.drawMain) WG.drawMain();
+  };
+  WG.screens.location = {onState: function () { WG.drawLocation(); }};
 })();

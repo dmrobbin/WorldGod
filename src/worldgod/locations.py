@@ -141,6 +141,32 @@ def note_met(world) -> None:
                     person.met.append(other_id)
 
 
+def staff_arrival(world, content, place_id: str, provides=None):
+    """(person, beat) for the next of this place's own staff to turn up, or None. A CPU worker is put at their workplace by the positions pass,
+    which runs on the action tick, so they arrive on the first tick that falls inside the shift (a shop that opens at 08:00 has its smith
+    at 08:24 when the tick is every 12 beats: the hours are not the minute they arrive). Only people who are not here now, are not away on a
+    trip, and have a workplace here count; `provides` (a function of a person) picks the ones that offer the service asked about, if any
+    do. Looks a day ahead. A read: nothing is changed."""
+    place = world.places.get(place_id)
+    if place is None:
+        return None
+    spec = content.places["kinds"][place.kind]
+    lo, hi = spec.get("shift") or spec["hours"]
+    staff = sorted((n for n in world.npcs.values() if n.workplace == place_id and n.place != place_id and n.trip is None
+                    and not n.controlled_by and "wild" not in n.tags and not n.hidden and n.asleep_until < 0), key=lambda n: n.id)
+    if provides is not None and any(provides(n) for n in staff):
+        staff = [n for n in staff if provides(n)]
+    if not staff:
+        return None
+    every = content.config["time"]["clocks"]["action_every"]
+    beat = (world.cycle // every + 1) * every
+    for tick in range(beat, world.cycle + schedule.day_beats(content) + 1, every):
+        hour = schedule.calendar_at(tick, content).hour
+        if hour >= lo or hour < hi if lo > hi else lo <= hour < hi:
+            return staff[0], tick
+    return None
+
+
 # --- the pass --------------------------------------------------------------------------------------------------------
 
 class _Pass:
@@ -370,3 +396,130 @@ def known_sites(world, person) -> set:
             if dungeon is not None and dungeon.status == "open" and person.region in dungeon.known:
                 known.add(sid)
     return known
+
+
+# --- the names of zones ------------------------------------------------------------------------------------------------
+
+TERRAIN_WORDS = {"plains": "Plains", "forest": "Forest", "hills": "Hills", "mountains": "Mountains", "marsh": "Marsh", "river": "River lands"}
+
+
+def direction(frm, to) -> str:
+    """The compass word from one zone to another, by the larger of the two differences (north is up the map: smaller y)."""
+    dx, dy = to.x - frm.x, to.y - frm.y
+    if abs(dx) >= abs(dy):
+        return "east" if dx > 0 else "west"
+    return "south" if dy > 0 else "north"
+
+
+def _base_zone_name(world, zone_id: str):
+    """(name, feature) for a zone before names are made unique: the settlement, the named land (and which feature it is), or terrain and bearing."""
+    zone = world.zones[zone_id]
+    for site_id in sorted(world.sites):
+        site = world.sites[site_id]
+        if site.kind == SETTLEMENT and site.zone == zone_id:
+            return site.name, None
+    land = sorted((f for f in world.features.values() if zone_id in f.zones or zone_id in f.course), key=lambda f: (f.kind == "river", f.id))
+    if land:
+        return land[0].title, land[0]
+    terrain = TERRAIN_WORDS.get(zone.terrain, zone.terrain.capitalize())
+    near = [(abs(world.zones[s.zone].x - zone.x) + abs(world.zones[s.zone].y - zone.y), s.id, s) for s in world.sites.values()
+            if s.kind == SETTLEMENT and s.zone in world.zones]
+    if not near:
+        return f"Open {terrain.lower()}", None
+    _, _, site = min(near)
+    return f"{terrain} {direction(world.zones[site.zone], zone)} of {site.name}", None
+
+
+def _qualify(world, names: dict, features: dict) -> dict:
+    """Make the names unique, so no two zones in the world read the same. Zones that share a name are told apart in steps, each step used only
+    on a group still alike. Along a river (its course runs from the north end): Upper / Middle / Lower for up to three zones, else the reach
+    ("Axis River, reach 7"). Over a wider piece of land: the side of it they lie on (North, South, East, West, Central), then the settlement
+    they are nearest ("Fothys Forest near Ashford"). Bare terrain ("Plains west of Capital"): the nearest keeps the name, the others become
+    "Farther" and "Far" ones, then a number. A number is the last resort for any name still taken."""
+    out = dict(names)
+    sites = [s for s in world.sites.values() if s.kind == SETTLEMENT and s.zone in world.zones]
+
+    def reach(zid):
+        z = world.zones[zid]
+        return min((abs(world.zones[s.zone].x - z.x) + abs(world.zones[s.zone].y - z.y), s.id) for s in sites) if sites else (0, "")
+
+    def with_word(word, name):
+        return f"{word} {name[4:] if name.startswith('The ') else name}"
+
+    def along(zids, feature):
+        course = [world.zones[z] for z in feature.course]
+        def where(zid):
+            if zid in feature.course:
+                return feature.course.index(zid)
+            z = world.zones[zid]
+            return min(range(len(course)), key=lambda k: (abs(course[k].x - z.x) + abs(course[k].y - z.y), k))
+        order = sorted(zids, key=lambda z: (where(z), z))
+        if len(order) <= 3:
+            words = ["Upper", "Lower"] if len(order) == 2 else ["Upper", "Middle", "Lower"]
+            return {zid: with_word(word, out[zid]) for zid, word in zip(order, words)}
+        return {zid: f"{out[zid]}, {'reach' if zid in feature.course else 'off reach'} {where(zid) + 1}" for zid in order}  # a joined zone lies beside the course
+
+    def side(zids, feature):
+        cx = sum(world.zones[z].x for z in zids) / len(zids)
+        cy = sum(world.zones[z].y for z in zids) / len(zids)
+        result = {}
+        for zid in zids:
+            dx, dy = world.zones[zid].x - cx, world.zones[zid].y - cy
+            word = "Central" if abs(dx) < 0.5 and abs(dy) < 0.5 else ("East" if dx > 0 else "West") if abs(dx) >= abs(dy) else ("South" if dy > 0 else "North")
+            result[zid] = with_word(word, out[zid])
+        return result
+
+    def near(zids, feature):
+        by_site = {s.id: s for s in sites}
+        return {zid: f"{out[zid]} near {by_site[reach(zid)[1]].name}" for zid in zids} if sites else {}
+
+    def rank(zids, feature):
+        result = {}
+        for k, zid in enumerate(sorted(zids, key=lambda z: (reach(z)[0], z))):
+            if k == 0:
+                result[zid] = out[zid]
+            elif feature is None and k <= 2:
+                result[zid] = f"{('Farther', 'Far')[k - 1]} {out[zid][0].lower()}{out[zid][1:]}"
+            else:
+                result[zid] = f"{out[zid]} ({k + 1})"
+        return result
+
+    steps = {True: (along, rank), False: (side, near, rank)}  # a feature with a course, and one without; a bare zone goes straight to rank
+    used: dict = {}
+    for _ in range(4):
+        groups: dict = {}
+        for zid, name in out.items():
+            groups.setdefault(name, []).append(zid)
+        dup = [sorted(z) for z in groups.values() if len(z) > 1]
+        if not dup:
+            break
+        for zids in sorted(dup):
+            feature = features.get(zids[0])
+            chain = steps[bool(feature.course)] if feature is not None else (rank,)
+            stage = used.get(zids[0], 0)
+            for zid, name in chain[min(stage, len(chain) - 1)](zids, feature).items():
+                out[zid] = name
+                used[zid] = stage + 1
+    taken: dict = {}
+    for zid in sorted(out):  # a last guard: a number for any name still taken
+        taken.setdefault(out[zid], []).append(zid)
+    for name, zids in taken.items():
+        for k, zid in enumerate(zids[1:], 2):
+            out[zid] = f"{name} ({k})"
+    return out
+
+
+def zone_names(world) -> dict:
+    """{zone id: the name a player calls it}, every one different. A settlement's zone is the settlement's name; a zone that is part of a
+    named piece of land is that land ("Derkum Hills", "Axis River"), with Upper / Lower or a compass word where the land covers several zones;
+    any other is its terrain and where it lies from the nearest settlement ("Forest east of Ashford"). Worked out from the map each time and
+    never stored, so it cannot drift from the world. Zones nobody can name read "Open <terrain>"."""
+    names, features = {}, {}
+    for zid in world.zones:
+        names[zid], features[zid] = _base_zone_name(world, zid)
+    return _qualify(world, names, features)
+
+
+def zone_name(world, zone_id: str) -> str:
+    """One zone's name from zone_names (the whole map is named together so that no two names are the same)."""
+    return zone_names(world).get(zone_id, zone_id)

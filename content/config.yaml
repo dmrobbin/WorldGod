@@ -27,7 +27,9 @@ location:               # the location model: where people are, and how far apar
   strict: true          # the invariants flag anyone who is placed wrongly
   arrival: square       # the kind of place a new player character appears at
   sleep: [22, 6]        # people with a home are at home from the first hour to the second (wraps past midnight)
-  wake_hour: 6          # a sleeper wakes on the first beat of this hour
+  wake_hour: 6          # a sleeper wakes on the first beat of this hour, if that is a sensible night away (see rest)
+  rest: {hours: 8, min_hours: 4, max_hours: 10}   # a night: they wake at the next wake_hour when it is min_hours to max_hours away, otherwise
+                                                   # after `hours` (so going to bed at 06:00 wakes at 14:00, not 24 hours later)
   inn: {fee: 1.0}       # coin a night's lodging costs, paid to the inn's keeper (a first guess: guild.inn_cost)
   visit: {extra_walk_beats: 1}   # walking to someone's door, on top of the settlement's walking time
   travel:

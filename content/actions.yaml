@@ -1,4 +1,5 @@
 keep_order:
+  verb: "Keep the peace"
   label: kept the peace
   venue: hall
   tags:
@@ -12,6 +13,7 @@ keep_order:
     wealth: -2
     order: 8
 patrol:
+  verb: "Walk the streets"
   label: walked the streets
   venue: gate
   tags:
@@ -25,6 +27,7 @@ patrol:
   effects:
     order: 4
 fortify:
+  verb: "Reinforce the walls"
   label: reinforced the walls
   venue: gate
   tags:
@@ -41,6 +44,7 @@ fortify:
     defense: 6
     order: 2
 muster:
+  verb: "Drill new recruits"
   label: drilled new recruits
   tags:
   - recruit
@@ -53,6 +57,7 @@ muster:
     wealth: -2
     power: 1
 collect_taxes:
+  verb: "Collect taxes"
   label: collected taxes
   venue: hall
   tags:
@@ -64,6 +69,7 @@ collect_taxes:
     levy: 0.2
     stability: -1
 consolidate_rule:
+  verb: "Tighten control"
   label: tightened control
   tags:
   - order
@@ -80,6 +86,7 @@ consolidate_rule:
     chaos: 4
     order: 2
 extort:
+  verb: "Squeeze the townsfolk"
   label: squeezed the townsfolk
   tags:
   - chaos
@@ -92,6 +99,7 @@ extort:
     stability: -2
     chaos: 2
 repair_for_coin:
+  verb: "Repair tools for coin"
   label: repaired tools for coin
   tags:
   - economy
@@ -101,6 +109,7 @@ repair_for_coin:
   effects:
     earn: 2
 buy_supplies:
+  verb: "Buy supplies"
   time: {kind: instant}       # a transaction at a counter: nothing but the exchange takes time (docs/TOWN_AND_TIME.md)
   label: bought supplies
   venue: market
@@ -115,6 +124,7 @@ buy_supplies:
     wealth: -2
     stock_supplies: 1
 craft_stock:
+  verb: "Craft weapons for stock"
   label: crafted weapons for stock
   tags:
   - economy
@@ -130,6 +140,7 @@ craft_stock:
     stock_supplies: -2
     stock_weapon: 2
 sell_weapons:
+  verb: "Sell weapons"
   label: sold weapons
   venue: market
   tags:
@@ -143,6 +154,7 @@ sell_weapons:
   effects:
     sell_gear: weapon
 improve_settlement:
+  verb: "Improve the town's walls and housing"
   label: improved the town's walls and housing
   venue: hall
   tags:
@@ -161,6 +173,7 @@ improve_settlement:
       defence: 2
       capacity: 1
 arm_up:
+  verb: "Take up arms from the ground"
   label: took up arms from the ground
   venue: barracks
   tags:
@@ -175,6 +188,7 @@ arm_up:
   effects:
     equip: true
 steal:
+  verb: "Rob {target}"
   label: robbed {target}
   venue: target
   tags:
@@ -192,6 +206,7 @@ steal:
     target_stock_supplies: -1
     chaos: 4
 lie_low:
+  verb: "Lie low"
   label: lay low
   tags:
   - hide
@@ -200,6 +215,7 @@ lie_low:
   risk: 0.0
   effects: {}
 research:
+  verb: "Study ancient texts"
   label: studied ancient texts
   tags:
   - knowledge
@@ -212,6 +228,7 @@ research:
     knowledge: 2
     wealth: -1
 forbidden_research:
+  verb: "Open a forbidden grimoire"
   label: opened a forbidden grimoire
   tags:
   - chaos
@@ -227,6 +244,7 @@ forbidden_research:
     chaos: 6
     wealth: -1
 consult_for_coin:
+  verb: "Advise a merchant for coin"
   label: advised a merchant for coin
   tags:
   - wealth
@@ -236,6 +254,7 @@ consult_for_coin:
   effects:
     earn: 2
 bolster_order:
+  verb: "Lend wards to the watch"
   label: lent wards to the watch
   tags:
   - order
@@ -249,6 +268,7 @@ bolster_order:
     order: 6
     knowledge: 1
 unleash_chaos:
+  verb: "Loosen the wards on the wild"
   label: loosened the wards on the wild
   tags:
   - chaos
@@ -259,6 +279,7 @@ unleash_chaos:
     chaos: 6
     knowledge: 1
 spread:
+  verb: "Raid {target}"
   label: raided {target}
   venue: away
   tags:
@@ -275,6 +296,7 @@ spread:
     contest: true
     chaos: 2
 nest:
+  verb: "Breed a new brood"
   label: bred a new brood
   tags:
   - recruit
@@ -287,6 +309,7 @@ nest:
     wealth: -2
     power: 3
 plunder:
+  verb: "Plunder the villages nearby"
   label: plundered the villages nearby
   tags:
   - chaos
@@ -299,6 +322,7 @@ plunder:
     loot: 0.2
     chaos: 2
 call_the_levy:
+  verb: "Call the levy to the banners"
   label: called the levy to the banners
   venue: hall
   tags:
@@ -316,6 +340,7 @@ call_the_levy:
     wealth: -1
     stability: 1
 crown_tithe:
+  verb: "Gather the royal tithe"
   label: gathered the royal tithe
   venue: hall
   tags:
@@ -329,6 +354,7 @@ crown_tithe:
     levy: 0.2
     stability: 1
 press_gangs:
+  verb: "Press the poor into service"
   label: pressed the poor into service
   tags:
   - recruit
@@ -345,6 +371,7 @@ press_gangs:
     stability: -3
     chaos: 2
 garrison_tax:
+  verb: "Levy a garrison tax"
   label: levied a garrison tax
   venue: hall
   tags:
@@ -359,6 +386,7 @@ garrison_tax:
     stability: -2
     order: 2
 transmute_knowledge:
+  verb: "Transmute lore into power"
   label: transmuted lore into power
   tags:
   - knowledge
@@ -373,6 +401,7 @@ transmute_knowledge:
     knowledge: -3
     power: 2
 scribe_archive:
+  verb: "Copy the forgotten archives"
   label: copied the forgotten archives
   tags:
   - knowledge
@@ -385,6 +414,7 @@ scribe_archive:
     knowledge: 2
     earn: 1
 hatch_brood:
+  verb: "Hatch a clutch of young"
   label: hatched a clutch of young
   tags:
   - recruit
@@ -399,6 +429,7 @@ hatch_brood:
   effects:
     hatch: true
 ambush_travellers:
+  verb: "Ambush travellers on the roads"
   label: ambushed travellers on the roads
   tags:
   - chaos
@@ -412,6 +443,7 @@ ambush_travellers:
     stability: -1
     chaos: 2
 build_network:
+  verb: "Build a network of informants"
   label: built a network of informants
   tags:
   - recruit
@@ -426,6 +458,7 @@ build_network:
     wealth: -2
     power: 2
 smuggle_contraband:
+  verb: "Run contraband through the gates"
   label: ran contraband through the gates
   tags:
   - economy
@@ -437,6 +470,7 @@ smuggle_contraband:
     earn: 3
     chaos: 2
 ambush_caravan:
+  verb: "Ambush a merchant caravan"
   label: ambushed a merchant caravan
   tags:
   - chaos
@@ -449,6 +483,7 @@ ambush_caravan:
     stability: -2
     chaos: 2
 recruit_deserters:
+  verb: "Recruit deserters from the watch"
   label: recruited deserters from the watch
   tags:
   - recruit
@@ -464,6 +499,7 @@ recruit_deserters:
     wealth: -1
     chaos: 2
 lay_low:
+  verb: "Lay low, keeping out of sight"
   label: laid low, keeping out of sight
   tags:
   - hide
@@ -473,6 +509,7 @@ lay_low:
   effects:
     lay_low: true
 holy_hunt:
+  verb: "Hunt {target} with holy light"
   label: hunted {target} with holy light
   tags:
   - hunt
@@ -486,6 +523,7 @@ holy_hunt:
     target_power: -3
     order: 2
 inquisition:
+  verb: "Put {target} to the question"
   label: put {target} to the question
   tags:
   - hunt
@@ -502,6 +540,7 @@ inquisition:
     wealth: -1
     stability: 1
 raise_temple:
+  verb: "Raise a shrine"
   label: raised a shrine
   tags:
   - faith
@@ -517,6 +556,7 @@ raise_temple:
     wealth: -4
     build_temple: true
 desecrate_temple:
+  verb: "Desecrate {target}"
   label: desecrated {target}
   tags:
   - chaos
@@ -528,6 +568,7 @@ desecrate_temple:
   effects:
     temple_damage: true
 repel_raiders:
+  verb: "Drive off {target}"
   label: drove off {target}
   tags:
   - hunt
@@ -545,6 +586,7 @@ repel_raiders:
     target_power: -3
     order: 1
 proclaim_heir:
+  verb: "Proclaim {target} heir to the throne"
   label: proclaimed {target} heir to the throne
   venue: hall
   tags:
@@ -557,6 +599,7 @@ proclaim_heir:
   effects:
     proclaim_heir: true
 enhance:
+  verb: "Enhance {target}"
   label: enhanced {target}
   tags:
   - economy
@@ -570,6 +613,7 @@ enhance:
   effects:
     enhance: true
 commission_enchant:
+  verb: "Enchant gear"
   time: {kind: instant}       # a transaction at a counter: nothing but the exchange takes time (docs/TOWN_AND_TIME.md)
   label: commissioned an enchantment from {target}
   venue: target
@@ -582,6 +626,7 @@ commission_enchant:
   effects:
     hand_over_gear: enchant
 buy_essence:
+  verb: "Buy brood essence at the market"
   time: {kind: instant}       # a transaction at a counter: nothing but the exchange takes time (docs/TOWN_AND_TIME.md)
   label: bought brood essence at the market
   venue: market
@@ -593,6 +638,7 @@ buy_essence:
   effects:
     buy_essence: true
 enchant:
+  verb: "Enchant {target}"
   label: enchanted {target}
   tags:
   - economy
@@ -606,6 +652,7 @@ enchant:
   effects:
     enchant: true
 commission_enhance:
+  verb: "Improve gear (+{from} → +{to})"
   time: {kind: instant}       # a transaction at a counter: nothing but the exchange takes time (docs/TOWN_AND_TIME.md)
   label: commissioned an enhancement from {target}
   venue: target
@@ -618,6 +665,7 @@ commission_enhance:
   effects:
     hand_over_gear: true
 work:                       # odd jobs for a player's character (work.py): a shift for whoever runs the place; the CPU has no targets for it
+  verb: "Take odd jobs for {target}"
   time: {kind: timed, beats_from: location.work.shift_beats}   # a shift is four in-game hours
   label: took odd jobs for {target}
   tags:
@@ -629,6 +677,7 @@ work:                       # odd jobs for a player's character (work.py): a shi
   effects:
     work: true
 collect_gear:
+  verb: "Collect {target} from the crafter"
   time: {kind: instant}       # a transaction at a counter: nothing but the exchange takes time (docs/TOWN_AND_TIME.md)
   label: collected {target} from the crafter
   venue: target
@@ -641,6 +690,7 @@ collect_gear:
   effects:
     collect_gear: true
 recruit_commoner:
+  verb: "Take {target} into the ranks"
   label: took {target} into the ranks
   venue: target
   tags:
@@ -658,6 +708,7 @@ recruit_commoner:
     treasury_pay: 1
     recruit_commoner: true
 train_with:
+  verb: "Train with {target}"
   label: trained with {target}
   venue: target
   tags:
@@ -671,6 +722,7 @@ train_with:
   effects:
     change_class: true
 farm_fields:
+  verb: "Tend the fields"
   label: tended the fields
   venue: outskirts
   tags:
@@ -689,6 +741,7 @@ farm_fields:
       grain: 0.6
     earn: 1
 mine_ore:
+  verb: "Dig ore from the hills"
   label: dug ore from the hills
   venue: outskirts
   tags:
@@ -708,6 +761,7 @@ mine_ore:
       coal: 0.2
     earn: 1
 hunt_game:
+  verb: "Hunt game in the woods"
   label: hunted game in the woods
   venue: outskirts
   tags:
@@ -728,6 +782,7 @@ hunt_game:
       lumber: 0.2
     earn: 1
 fish_river:
+  verb: "Fish the river"
   label: fished the river
   venue: outskirts
   tags:
@@ -745,6 +800,7 @@ fish_river:
       fish: 0.8
     earn: 1
 peddle_goods:
+  verb: "Peddle goods at market"
   label: peddled goods at market
   venue: market
   tags:
@@ -763,6 +819,7 @@ peddle_goods:
       grain: 1
     earn: 2
 brew_ale:
+  verb: "Brew ale for travellers"
   label: brewed ale for travellers
   tags:
   - economy
@@ -779,6 +836,7 @@ brew_ale:
     earn: 3
     stability: 1
 tend_sick:
+  verb: "Tend the sick"
   label: tended the sick
   tags:
   - knowledge
@@ -796,6 +854,7 @@ tend_sick:
     stability: 2
     earn: 3
 trade_grain:
+  verb: "Buy grain to carry"
   time: {kind: instant}       # a transaction at a counter: nothing but the exchange takes time (docs/TOWN_AND_TIME.md)
   label: bought grain to carry
   venue: market
@@ -810,6 +869,7 @@ trade_grain:
       item: grain
       qty: 3
 trade_iron:
+  verb: "Buy iron to carry"
   time: {kind: instant}       # a transaction at a counter: nothing but the exchange takes time (docs/TOWN_AND_TIME.md)
   label: bought iron to carry
   venue: market
@@ -824,6 +884,7 @@ trade_iron:
       item: iron
       qty: 2
 sell_held:
+  verb: "Sell goods to the locals"
   time: {kind: instant}       # a transaction at a counter: nothing but the exchange takes time (docs/TOWN_AND_TIME.md)
   label: sold goods to the locals
   venue: market
@@ -835,6 +896,7 @@ sell_held:
   effects:
     trade_sell: true
 travel_trade:
+  verb: "Take the caravan to {target}"
   label: took the caravan to {target}
   venue: away
   tags:

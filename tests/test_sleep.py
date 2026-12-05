@@ -157,7 +157,9 @@ def test_the_page_is_told_what_is_offered(world, content):
     hero = hero_at(world, content, inn)
     world.cycle = 230
     offer = sleeping.options(world, content, hero, 230)
-    assert offer == {"available": True, "at": ["inn"], "fee": 1.0, "wakes": "06:00", "why_not": ""}
+    assert {k: offer[k] for k in ("available", "at", "fee", "wakes", "why_not", "missing", "next_step")} == {
+        "available": True, "at": ["inn"], "fee": 1.0, "wakes": "06:00", "why_not": "", "missing": [], "next_step": None}
+    assert offer["time"]["kind"] == "timed" and offer["time"]["beats"] == 69
     square = locations.first_place(world, world.sites[CAPITAL], "square")
     locations.put(world, hero, CAPITAL, square)
     off = sleeping.options(world, content, hero, 230)

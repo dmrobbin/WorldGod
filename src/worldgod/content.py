@@ -68,6 +68,11 @@ def validate_content(c: Content) -> list[str]:
     factions, regions, npcs, players = w["factions"], w["regions"], w["npcs"], w["players"]
 
     for aid, a in c.actions.items():
+        verb = a.get("verb")
+        if not isinstance(verb, str) or not verb.strip():  # the button's words: an imperative ("Take odd jobs for {target}"), not the log's past tense
+            errors.append(f"action {aid}: needs a verb, the imperative label a player sees on its button")
+        elif verb == a.get("label"):
+            errors.append(f"action {aid}: its verb is the same as its past-tense label")
         target = a.get("target")
         effects = a.get("effects", {})
         if effects.get("wealth", 0) > 0:
@@ -319,6 +324,7 @@ def _recipe_actions(recipes: dict, config: dict) -> dict:
             actions[rid] = {
                 "maker": rec.get("maker"),
                 "label": rec.get("label", rid),
+                "verb": rec.get("verb", ""),
                 "tags": list(rec.get("tags", ["economy"])),
                 "gains": {"wealth": rec.get("wealth", 1.2)},
                 "risk": rec.get("risk", 0.1),
@@ -335,6 +341,7 @@ def _recipe_actions(recipes: dict, config: dict) -> dict:
         actions[rid] = {
             "maker": rec.get("maker"),
             "label": rec.get("label", rid),
+            "verb": rec.get("verb", ""),
             "tags": list(rec.get("tags", ["economy"])),
             "gains": {"wealth": rec.get("wealth", 1.2)},
             "risk": rec.get("risk", 0.1),
@@ -403,6 +410,8 @@ def parse_content(texts: dict[str, str]) -> Content:
             maker["actions"].append(rid)
     for entry in actions.values():
         entry.pop("maker", None)  # the maker is only bookkeeping for the archetype list
+        if not entry.get("verb") and str(entry.get("label", "")).startswith("used "):
+            entry["verb"] = "Use " + entry["label"][len("used "):]  # an ability's log label, "used X on {target}", is the button "Use X on {target}"
 
     monster_lines = (read("monsters.yaml") or {}).get("lines", {}) or {}
     skills = _flatten_skills(read("skills.yaml"))

@@ -115,13 +115,16 @@ def test_the_sleep_and_wait_offers_follow_where_the_character_is(started):
     loc = playerview.location(world, content, hero, 200)
     assert loc["actions"]["sleep"]["available"] is False and loc["actions"]["sleep"]["why_not"]
     waits = loc["actions"]["wait"]["until"]
-    assert {"hour": 6, "label": "until morning", "beats": 100, "places": []} in waits
+    assert {"hour": 6, "label": "until morning", "beats": 100, "places": [], "time": {"kind": "timed", "beats": 100, "label": "10 h"}} in waits
     assert any(w["label"].startswith("until the ") and w["label"].endswith("opens") for w in waits)  # the shut shops of the site
     assert [w["beats"] for w in waits] == sorted(w["beats"] for w in waits)
     inn = next(p for p in world.sites[CAPITAL].places if world.places[p].kind == "inn" and any(n.workplace == p for n in world.npcs.values()))
     locations.put(world, hero, CAPITAL, inn)
     hero.wealth = 20.0
-    assert playerview.location(world, content, hero, 200)["actions"]["sleep"] == {"available": True, "at": ["inn"], "fee": 1.0, "wakes": "06:00", "why_not": ""}
+    sleep = playerview.location(world, content, hero, 200)["actions"]["sleep"]
+    assert {k: sleep[k] for k in ("available", "at", "fee", "wakes", "why_not", "missing", "next_step")} == {
+        "available": True, "at": ["inn"], "fee": 1.0, "wakes": "06:00", "why_not": "", "missing": [], "next_step": None}
+    assert sleep["time"]["kind"] == "timed" and sleep["time"]["beats"] == 99
 
 
 def test_a_trip_and_a_sleeper_show_in_the_view(started):

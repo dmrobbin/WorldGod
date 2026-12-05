@@ -815,9 +815,19 @@ class Handler(BaseHTTPRequestHandler):
             except session.WaitingForPlayer as waiting:
                 return self._json(409, {"ok": False, "waiting": waiting.prompts,
                                         "error": "a choice is needed before the next beat"})
+            except session.WorldWaits as error:  # adventure mode: time moves only when the player acts (skip, interact)
+                return self._json(400, {"ok": False, "error": str(error), "mode": "adventure", "refused": "world_waits"})
             except ValueError as error:
                 return self._json(400, {"ok": False, "error": str(error)})
             return self._json(200, {"ok": True, **result})
+
+        if path == "/api/session/mode":   # {"mode": "adventure" | "world"}: the world waits for the player, or runs on request
+            from . import session
+            try:
+                done = session.set_mode(str(body.get("mode", "")))
+            except ValueError as error:
+                return self._json(400, {"ok": False, "error": str(error)})
+            return self._json(200, {"ok": True, **done})
 
         if path in ("/api/player/claim", "/api/player/abandon", "/api/player/logoff", "/api/player/logon"):
             from . import session
@@ -874,7 +884,9 @@ class Handler(BaseHTTPRequestHandler):
                 made = session.create_character(str(body.get("player", "p1")), body.get("spec") or {})
             except ValueError as error:
                 return self._json(400, {"ok": False, "error": str(error)})
-            return self._json(200, {"ok": True, "character": made})
+            if body.get("mode", "adventure") in session.MODES:  # a character made on /play plays in adventure mode unless the page says otherwise
+                session.set_mode(body.get("mode", "adventure"))
+            return self._json(200, {"ok": True, "character": made, "mode": session.mode()})
 
         if path == "/api/player/action":
             from . import session
@@ -890,6 +902,14 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 done = session.interact(str(body.get("player", "p1")), str(body.get("action", "")), body.get("target"),
                                         body.get("choices") or {})
+            except ValueError as error:
+                return self._json(400, {"ok": False, "error": str(error)})
+            return self._json(200, {"ok": True, **done})
+
+        if path == "/api/player/skip":   # a timed choice (walk, shift, sleep, wait): queue it and run until it is over or something needs the player
+            from . import session
+            try:
+                done = session.skip(str(body.get("player", "p1")), body.get("until") or None, body.get("choose") or None)
             except ValueError as error:
                 return self._json(400, {"ok": False, "error": str(error)})
             return self._json(200, {"ok": True, **done})

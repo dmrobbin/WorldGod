@@ -44,6 +44,28 @@ def _wait_step(world, content, hour: int, why: str) -> dict:
     return {"kind": "wait", "label": f"{why}: wait until {hour % 24:02d}:00 ({costs.duration_label(beats, content)})", "hour": hour % 24, "beats": beats}
 
 
+def arrival_offer(world, content, person, provides=None) -> dict | None:
+    """Who of the staff of the place the person stands in has yet to arrive, and when: {"id", "name", "beat", "beats", "clock"}, or None."""
+    found = locations.staff_arrival(world, content, person.place, provides) if person.place and "/home:" not in person.place else None
+    if found is None:
+        return None
+    who, tick = found
+    return {"id": who.id, "name": who.name, "beat": tick, "beats": tick - world.cycle, "clock": schedule.calendar_at(tick, content).clock}
+
+
+def _arrival_step(offer: dict, content, why: str = "") -> dict:
+    """The wait that ends when the provider or employer turns up, worded for a button ("Wait until Brenna arrives (08:24)")."""
+    text = f"until {offer['name']} arrives ({offer['clock']})"
+    return {"kind": "wait", "label": f"{why}: wait {text}" if why else f"Wait {text}", "beats": offer["beats"],
+            "hour": int(offer["clock"][:2]), "arrives": {"id": offer["id"], "name": offer["name"], "clock": offer["clock"]}}
+
+
+def _provides(world, content, kind: str):
+    """Who of the staff counts as the provider of a service: a crafter for a smith's work, an enchanter for an enchanter's."""
+    from . import gear
+    return {"smith_in_region": lambda n: gear.can_enhance(content, n), "enchanter_in_region": lambda n: gear.can_enchant(content, n)}.get(kind)
+
+
 def provider_place_kinds(content, provider_kind: str) -> set:
     """The kinds of place where a service runs with this kind of provider (a smith_in_region is found at a smithy)."""
     services = content.places.get("services") or {}
@@ -74,9 +96,14 @@ def _earn_step(world, content, person, memo: dict) -> dict | None:
             else:
                 step = {"kind": "info", "label": f"Odd jobs: {blocked[1]}"}
         else:
-            place = _nearest(world, content, person, set(work.config(content)["kinds"]))
-            if place is not None:
-                step = _go(world, content, person, place, "Earn coin with odd jobs")
+            here = world.places.get(person.place)
+            offer = arrival_offer(world, content, person) if here is not None and work.stat_at(content, here.kind) is not None else None
+            if offer is not None:  # the work is here and its employer has not turned up yet
+                step = _arrival_step(offer, content, "Odd jobs")
+            else:
+                place = _nearest(world, content, person, set(work.config(content)["kinds"]))
+                if place is not None:
+                    step = _go(world, content, person, place, "Earn coin with odd jobs")
     memo["earn"] = step
     return step
 
@@ -101,11 +128,19 @@ def explain(world, content, person, action_id: str, target_id, reason: str, memo
     kind = action.get("target")
     if target_id is None and kind in ("smith_in_region", "enchanter_in_region", "trainer_in_region") and not kind_at:
         missing.append({"what": "here", "label": reason})  # no one here offers it
-        place = _nearest(world, content, person, provider_place_kinds(content, kind))
-        step = _go(world, content, person, place, "Find one") if place is not None else {"kind": "info", "label": reason}
+        here = world.places.get(person.place)
+        offer = arrival_offer(world, content, person, _provides(world, content, kind)) if here is not None and here.kind in provider_place_kinds(content, kind) else None
+        if offer is not None:  # at the right place and the provider is on the way: wait for them
+            missing[-1].update(what="here", label=f"{offer['name']} has not arrived yet", arrives={"id": offer["id"], "name": offer["name"], "clock": offer["clock"]})
+            step = _arrival_step(offer, content)
+        else:
+            place = _nearest(world, content, person, provider_place_kinds(content, kind))
+            step = _go(world, content, person, place, "Find one") if place is not None else {"kind": "info", "label": reason}
     elif target_id is None and kind == "employer_here":
         missing.append({"what": "hiring", "label": reason})
         step = _earn_step(world, content, person, memo)
+        if step is not None and step.get("arrives"):
+            missing[-1].update(label=f"{step['arrives']['name']} has not arrived yet", arrives=step["arrives"])
     effects = action.get("effects", {})
     if effects.get("work") and target is not None:
         blocked = work.blocker(world, content, person, target_id)
@@ -126,9 +161,10 @@ def explain(world, content, person, action_id: str, target_id, reason: str, memo
 
 
 def for_entry(world, content, person, entry: dict, memo: dict | None = None) -> dict:
-    """The new keys of one menu entry: its time and cost, and (if it is ineligible) what is missing and the next step."""
+    """The new keys of one menu entry: its button words (verb), its time and cost, and (if it is ineligible) what is missing and the next step."""
     out = {}
     if entry["action"] in content.actions:
+        out["verb"] = costs.verb_for(world, content, person, entry["action"], entry["target"])
         info = costs.describe(world, content, person, entry["action"], entry["target"])
         out["time"], out["cost"] = info["time"], info["cost"]
     if entry["eligible"]:
@@ -136,3 +172,40 @@ def for_entry(world, content, person, entry: dict, memo: dict | None = None) -> 
     else:
         out["missing"], out["next_step"] = explain(world, content, person, entry["action"], entry["target"], entry["reason"], memo)
     return out
+
+
+def sleep_refusal(world, content, person, places: dict) -> tuple[list, dict | None]:
+    """(missing, next_step) for a character who cannot go to bed now. `places` is sleeping.can_sleep's answer for "inn" and for "home"."""
+    from . import sleeping
+    memo: dict = {}
+    why_inn, why_home = places["inn"], places["home"]
+    for busy in ("there is nowhere to sleep", "only a player's character goes to bed by choice", "a character who is logged off or standing in cannot sleep",
+                 "they are already asleep", "they are on a trip"):
+        if busy in (why_inn, why_home):
+            return [{"what": "busy", "label": busy}], None
+    missing: list = []
+    step = None
+    fee = sleeping.fee(content)
+    lodgings = {k for k, spec in content.places["kinds"].items() if spec.get("lodging")}
+    if why_inn == "you cannot pay for a room":  # at an inn with a keeper, short of the fee
+        have = coin_of(world, person)
+        missing.append({"what": "coin", "need": fee, "have": round(have, 2), "label": f"You have {costs._num(have)} of {costs._num(fee)} coin"})
+        return missing, _earn_step(world, content, person, memo)
+    homeward = None
+    if person.home and person.home == person.site and why_home == "you can only sleep at home when you are there":
+        legs, _ = travel.plan(world, content, person, {"type": "home", "id": person.id})
+        if legs is not None:
+            beats = sum(leg[2] for leg in legs)
+            homeward = {"kind": "move", "label": f"Go home ({costs.duration_label(beats, content)})", "to": {"type": "home", "id": person.id}, "beats": beats, "open": True}
+    if why_inn == "no one keeps this inn":
+        missing.append({"what": "here", "label": why_inn})
+    elif why_inn == "you can only sleep at an inn":
+        missing.append({"what": "place", "label": "You need to be at an inn" + (" or at home" if person.home else "")})
+    else:
+        missing.append({"what": "other", "label": why_inn or why_home})
+    if why_inn in ("you can only sleep at an inn", "no one keeps this inn"):
+        kept = [p for p in _here_places(world, person) if p.kind in lodgings and sleeping.keeper_of(world, p.id) is not None]
+        inn = min(kept, key=lambda p: (not travel.is_open(world, content, p.id), p.id), default=None)
+        beds = homeward or (_go(world, content, person, inn, "Find a bed") if inn is not None else None)
+        step = beds if beds is not None else {"kind": "info", "label": "There is no inn here: find one in another settlement"}
+    return missing, step

@@ -278,7 +278,7 @@ li.shut .scroll { border: 0; border-top: 1px solid var(--line); max-height: 18re
 
 .menubar { grid-column: 1 / -1; position: sticky; bottom: 0; z-index: 10; }
 .menubar > .in { padding: 0; }
-.menubar ul { display: grid; grid-template-columns: repeat(5, 1fr); }
+.menubar ul { display: grid; grid-template-columns: repeat(6, 1fr); }
 .menubar li + li { border-left: 1px solid var(--line); }
 .menubar button { display: flex; align-items: center; justify-content: center; gap: var(--s2); flex-wrap: wrap; width: 100%; min-height: var(--touch); padding: var(--s2); background: transparent; border: 0; border-bottom: 3px solid transparent;
   color: var(--ink); font: 700 var(--fs-label) var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; }
@@ -424,3 +424,56 @@ details.cluster > summary:hover { background: var(--hover); }
 .shut-row > .row-btn .t b { color: var(--muted); }
 .shut-row .row-line { padding: 0 var(--s4) var(--s3); }
 .row-line { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; }
+
+/* Quiet settings line at the foot of the Character window (World mode switch) */
+.quiet-foot { border-top: 1px solid var(--line); padding-top: var(--s2); font-size: 0.875rem; }
+
+/* ===== 8. The Main screen (T6): status and where you are across the top, the actions on the left, nearby and further on the right,
+   the log below (the log is the shell's own panel, under the view). Sections fold on a small screen. */
+.main-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap); align-items: start; }
+.main-status { grid-column: 1; }
+.main-where { grid-column: 2; }
+.main-actions { grid-column: 1; }
+.main-side { grid-column: 2; display: grid; gap: var(--gap); align-content: start; min-width: 0; }
+.main-status .window-body, .main-where .window-body { padding: var(--s3) var(--s4); }
+.main-status .meter-row { grid-template-columns: 3em minmax(0, 1fr) auto; }
+.status-name { margin: 0 0 var(--s2); line-height: 1.3; }
+.status-name b { font-size: var(--fs-title); }
+.status-foot { display: flex; justify-content: space-between; gap: var(--s3); flex-wrap: wrap; margin: var(--s2) 0 0; padding-top: var(--s2); border-top: 1px solid var(--line); }
+.status-foot .num { font-size: var(--fs-title); }
+.where-name { margin: 0; font-size: var(--fs-big); font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
+.where-dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s2); margin: var(--s3) 0 0; }
+.where-dl dt { font: 600 var(--fs-label)/1.2 var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--muted); }
+.where-dl dd { margin: 2px 0 0; overflow-wrap: anywhere; }
+.main-more { padding: var(--s2) var(--s4) var(--s3); justify-content: flex-end; }
+.main-wait { padding: var(--s2) var(--s4) var(--s3); border-top: 1px solid var(--line); }
+.main-wait .lab { margin: 0 0 var(--s2); }
+.main-wait .acts { padding: 0; }
+/* Folding sections: a summary that reads like the window head, with a +/- mark. */
+details.sec > summary { list-style: none; cursor: pointer; background: var(--panel-solid); }
+details.sec > summary::-webkit-details-marker { display: none; }
+details.sec > summary .window-head { display: flex; border-bottom: 1px solid var(--line); }
+details.sec > summary .window-head::after { content: "−"; margin-left: auto; color: var(--muted); font-weight: 700; }
+details.sec:not([open]) > summary .window-head::after { content: "+"; }
+details.sec:not([open]) > summary .window-head { border-bottom: 0; }
+details.sec > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#otherWindows > summary .window-head { font-size: var(--fs-label); }
+#otherWindows .rows { margin: 0; }
+/* The shell: on the Main screen the side column goes (the vitals are the status above); a world panel keeps its column. */
+.shell.main-screen { grid-template-columns: minmax(0, 1fr); }
+.shell.main-screen:not(.with-world) .col-side { display: none; }
+@media (max-width: 1000px) {
+  .main-grid { grid-template-columns: minmax(0, 1fr); }
+  .main-status, .main-where, .main-actions, .main-side { grid-column: 1; }
+}
+@media (max-width: 760px) {
+  .main-status .window-body, .main-where .window-body { padding: var(--s2) var(--s3); }
+  .main-status .meter-row { padding: 2px 0; grid-template-columns: 2.4em minmax(0, 1fr) auto; gap: var(--s2); }
+  .main-status .meter-row .num { min-width: 4.5em; font-size: var(--fs-label); }
+  .status-name b { font-size: var(--fs-body); }
+  .where-name { font-size: var(--fs-title); }
+  .where-dl { grid-template-columns: minmax(0, 1fr); gap: var(--s1); }
+  .where-dl > div { display: flex; gap: var(--s2); }
+  .where-dl dt { min-width: 3.5em; padding-top: 2px; }
+  .where-dl dd { margin: 0; }
+}

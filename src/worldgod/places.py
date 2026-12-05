@@ -41,7 +41,7 @@ BY_CLASS_KEYS = ("caste", "tier", "kind")
 FEATURES_KEYS = ("reach", "link_gap", "kinds", "syllables", "avoid", "settlement_names")
 FEATURE_KIND_KEYS = ("terrain", "min", "titles")
 SYLLABLE_KEYS = ("onset", "nucleus", "coda", "ending")
-LOCATION_KEYS = ("enabled", "strict", "arrival", "sleep", "wake_hour", "inn", "visit", "travel", "encounter", "rules", "work", "player_upkeep")
+LOCATION_KEYS = ("enabled", "strict", "arrival", "sleep", "wake_hour", "rest", "inn", "visit", "travel", "encounter", "rules", "work", "player_upkeep")
 # The plans are one per settlement size (config `settlements`), and one each for a dungeon and a lone landmark.
 EXTRA_PLANS = ("dungeon", "landmark")
 NAME_TOKENS = ("feature", "adjective", "noun")   # in a place name pattern
@@ -637,6 +637,11 @@ def _location(content, location, places, known: _Known, out: list[str]) -> None:
     if "sleep" in location and not (isinstance(sleep, list) and len(sleep) == 2 and all(_int(h) and 0 <= h <= 23 for h in sleep)
                                     and sleep[0] != sleep[1]):
         out.append(f"{where}.sleep: must be [from, to] hours, 0 to 23, and different (it wraps past midnight)")
+    if "rest" in location:
+        rest = location["rest"]
+        ok = isinstance(rest, dict) and set(rest) == {"hours", "min_hours", "max_hours"} and all(_int(v) for v in rest.values())
+        if not ok or not (0 < rest["min_hours"] <= rest["hours"] <= rest["max_hours"] <= 24):
+            out.append(f"{where}.rest: must be {{hours, min_hours, max_hours}}, whole hours with 0 < min_hours <= hours <= max_hours <= 24")
     if "wake_hour" in location and not (_int(location["wake_hour"]) and 0 <= location["wake_hour"] <= 23):
         out.append(f"{where}.wake_hour: must be an hour from 0 to 23")
     if "inn" in location and _keys(f"{where}.inn", location["inn"], ("fee",), out):

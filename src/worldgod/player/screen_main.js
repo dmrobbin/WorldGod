@@ -1,0 +1,122 @@
+/* The Main screen: the default view in adventure mode. The character's status, where they are, the most useful actions here (the
+   top few, with a link to the whole place), the places nearby with the search, and the routes further afield. The detailed windows
+   stay in the menu bar. It draws with the helpers in screen_location (WG.town), so a verb, a refusal with its next step, a walk and
+   the timed loop look and behave the same as on the place screen. */
+(function () {
+  'use strict';
+  const WG = window.WG;
+  const $ = WG.$, esc = WG.esc;
+  const TOP_ACTIONS = 5;      // the actions shown here; "All actions" opens the place
+  const NEARBY = 6;           // the places shown here; "All places" opens the place
+
+  // A zone has a name from the engine when it has one; until then, its id.
+  function zoneName(z) { return z.name || z.id; }
+  // Actions that matter most at a glance come first (collecting finished work), then whatever is open, then the refusals.
+  function topActions(s, loc) {
+    const menu = (s.menu || []).filter(WG.inPlace);
+    const rank = e => (e.action === 'collect_gear' ? 0 : e.eligible ? 1 : 2);
+    return menu.map((e, i) => ({e: e, i: i})).sort((a, b) => rank(a.e) - rank(b.e) || a.i - b.i).map(x => x.e);
+  }
+
+  // ---- Status -----------------------------------------------------------------------------------------------------
+  function drawStatus(s) {
+    const c = s.character, n = s.numbers, box = $('mainStatus');
+    const xpSpan = n.xp.next == null ? 1 : n.xp.next - n.xp.level_start;
+    const toNext = n.xp.to_next == null ? 'Top level' : Math.round(n.xp.to_next * 10) / 10 + ' xp to level ' + (n.level + 1);
+    box.innerHTML =
+      '<p class="status-name"><b>' + esc(c.name) + '</b> <span class="muted">' + esc(WG.pretty(c.cls)) + ' · level ' + esc(n.level) +
+      ' · rank ' + esc(n.rank) + '</span></p>' +
+      WG.meter('HP', 'Hit points', 'hp', n.hp.now, n.hp.max, 'heart') +
+      WG.meter('MP', 'Mana', 'mp', n.mp.now, n.mp.max, 'drop') +
+      WG.meter('XP', 'Experience into this level', 'xp', n.xp.now - n.xp.level_start, xpSpan, 'diamond') +
+      '<p class="status-foot"><span><b class="num">' + esc(Math.floor(n.coin * 10) / 10) + '</b> coin</span><span class="muted">' + esc(toNext) + '</span></p>';
+  }
+
+  // ---- Where you are ----------------------------------------------------------------------------------------------
+  function drawWhere(loc) {
+    const p = loc.place, t = loc.time || {};
+    const town = loc.site ? loc.site.name : (loc.region ? loc.region.name : '');
+    const zone = loc.zone ? zoneName(loc.zone) + (loc.zone.terrain ? ', ' + WG.pretty(loc.zone.terrain) : '') : '';
+    let kind = 'Out in the open';
+    if (p) kind = (p.label || WG.pretty(p.kind)) + (p.home ? ' (a home)' : ' · open ' + String(p.opens).padStart(2, '0') + ':00 to ' + String(p.closes).padStart(2, '0') + ':00');
+    $('mainWhere').innerHTML =
+      '<p class="where-name">' + esc(p ? p.name : (town || 'Open country')) + '</p>' +
+      '<p class="muted">' + esc(kind) + '</p>' +
+      '<dl class="where-dl">' +
+      '<div><dt>Town</dt><dd>' + esc(town || '—') + '</dd></div>' +
+      '<div><dt>Zone</dt><dd>' + esc(zone || '—') + '</dd></div>' +
+      '<div><dt>Time</dt><dd>' + esc(t.label || '') + (t.phase ? ' · ' + esc(WG.pretty(t.phase)) : '') + '</dd></div>' +
+      '</dl>';
+  }
+
+  // ---- What you can do here ---------------------------------------------------------------------------------------
+  function drawActions(s, loc) {
+    const box = $('mainActions');
+    WG.keepFocus(box, () => {
+      const list = topActions(s, loc).slice(0, TOP_ACTIONS);
+      let html = loc.place
+        ? (list.length ? '<ul class="rows indexed">' + list.map(WG.town.verbRow).join('') + '</ul>' : '<p class="hint">Nothing to do here right now.</p>')
+        : '<p class="hint">You are out in the open. Walk to a place to act there.</p>';
+      html += '<div class="acts main-more"><button type="button" class="btn sm" data-open-place="1">All actions →</button></div>';
+      const until = (loc.actions && loc.actions.wait && loc.actions.wait.until) || [];
+      if (until.length) {
+        html += '<div class="main-wait"><p class="lab">Or let time pass</p><div class="acts">' + until.map(w =>
+          '<button type="button" class="btn" data-wait="' + esc(w.beats) + '">Wait ' + esc(w.label) + ' · ' + esc((w.time && w.time.label) || WG.minutesText(w.beats)) + '</button>').join('') + '</div></div>';
+      }
+      box.innerHTML = html;
+    });
+  }
+
+  // ---- Nearby in this town: the search, then the places ------------------------------------------------------------
+  function drawNearby(loc) {
+    const box = $('mainNearby');
+    WG.keepFocus(box, () => {
+      if (WG.town.query()) { box.innerHTML = WG.town.results(loc); return; }
+      const all = WG.town.groupedPlaces(loc).reduce((acc, g) => acc.concat(g.list), []);
+      const open = all.filter(p => p.open), shut = all.filter(p => !p.open);
+      const shown = open.concat(shut).slice(0, NEARBY);
+      box.innerHTML = shown.length
+        ? '<ul class="rows indexed">' + shown.map(p => WG.town.placeRow(p, loc)).join('') + '</ul>' +
+          (all.length > NEARBY ? '<div class="acts"><button type="button" class="btn sm" data-open-place="all">All places · ' + all.length + '</button></div>' : '')
+        : '<p class="hint">No other places in this settlement.</p>';
+    });
+  }
+
+  // ---- Further afield: other zones and sites, with the time to walk --------------------------------------------
+  function drawFar(s, loc) {
+    const box = $('mainFar');
+    const ex = loc.exits || {};
+    const onShift = !!loc.shift;
+    const why = onShift ? WG.shiftReason(loc) : '';
+    const row = (type, id, name, small, beats) =>
+      '<li><button type="button" class="row-btn no-icon"' + (why ? ' aria-disabled="true"' : '') + ' data-go-type="' + esc(type) + '" data-go-id="' + esc(id) +
+      '" data-go-name="' + esc(name) + '"><span class="t"><b>' + esc(name) + '</b><small>' + esc(small) + '</small>' +
+      (why ? '<small class="reason">' + esc(why) + '</small>' : '') + '</span>' +
+      '<span class="go"><span class="txt">' + (why ? 'Not now' : 'Go · ' + esc(WG.minutesText(beats))) + '</span>' + WG.icon(why ? 'lock' : 'next') + '</span></button></li>';
+    const sites = (ex.sites || []).map(x => row('site', x.id, x.name, WG.pretty(x.kind), x.beats));
+    const zones = (ex.zones || []).map(z => row('zone', z.id, zoneName(z), (z.terrain ? WG.pretty(z.terrain) : 'Open country') + ' · ' + z.id, z.beats));
+    const rows = sites.concat(zones);
+    WG.keepFocus(box, () => {
+      box.innerHTML = (rows.length ? '<ul class="rows">' + rows.join('') + '</ul>' : '<p class="hint">No routes out of here are known yet.</p>') +
+        '<div class="acts main-more"><button type="button" class="btn sm" data-open-travel="1">Travel and sleep</button></div>';
+    });
+  }
+
+  // The whole Main screen. Called after every state change, with the place screen, by WG.drawLocation.
+  WG.drawMain = function () {
+    const s = WG.state;
+    const loc = s && s.location;
+    if (!s || !s.character || !loc) return;
+    WG.town.beginBox();
+    drawStatus(s);
+    drawWhere(loc);
+    drawActions(s, loc);
+    drawNearby(loc);
+    drawFar(s, loc);
+  };
+
+  // The Main screen's clicks are the place's clicks (walk, act, next step, wait, open the place or travel).
+  $('view-home').addEventListener('click', e => WG.townClick(e));
+  $('win-place').addEventListener('click', e => WG.townClick(e));
+  $('townSearch').addEventListener('input', () => WG.town.search($('townSearch').value));
+})();

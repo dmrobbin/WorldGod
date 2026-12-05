@@ -96,8 +96,8 @@
     const s = view.sleep || {};
     const at = s.at || [];
     let buttons = '';
-    if (at.indexOf('inn') >= 0) buttons += '<button type="button" class="btn" data-sleep="inn">Sleep at the inn, ' + esc(s.fee) + ' coin</button>';
-    if (at.indexOf('home') >= 0) buttons += '<button type="button" class="btn" data-sleep="home">Sleep at home</button>';
+    if (at.indexOf('inn') >= 0) buttons += '<button type="button" class="btn" data-sleep="inn">Sleep at the inn · ' + esc(s.fee) + ' coin · until ' + esc(s.wakes || 'morning') + '</button>';
+    if (at.indexOf('home') >= 0) buttons += '<button type="button" class="btn" data-sleep="home">Sleep at home · until ' + esc(s.wakes || 'morning') + '</button>';
     box.innerHTML = '<div class="window cool"><div class="in"><div class="window-body">' +
       '<p class="hint">Sleep until ' + esc(s.wakes || 'morning') + '. You are rested when you wake.</p>' +
       (buttons ? '<div class="acts">' + buttons + '</div>' : '<p class="reason">' + esc(s.why_not || 'You cannot sleep here.') + '</p>') +
@@ -125,15 +125,16 @@
     $('travelMsg').textContent = j.ok ? 'Done.' : j.error;
     $('travelMsg').className = 'msg ' + (j.ok ? 'good' : 'bad');
   }
+  // A walk or a night's sleep is a timed choice: it runs through the one loop in screen_location (WG.runTimed).
   async function moveTo(to) {
-    const j = await WG.post('/api/player/move', {player: WG.PLAYER, to: to});
+    const j = await WG.runTimed({move: to}, null, to.type === 'stop' ? 'Stopping' : 'Walking');
     say(j);
-    if (j.ok) await WG.refresh(); else load();
+    if (!j.ok) load();
   }
   async function sleepAt(at) {
-    const j = await WG.post('/api/player/sleep', {player: WG.PLAYER, at: at});
+    const j = await WG.runTimed({sleep: at}, null, at === 'wake' ? 'Waking' : 'Sleeping');
     say(j);
-    if (j.ok) await WG.refresh(); else load();
+    if (!j.ok) load();
   }
 
   $('travelList').addEventListener('click', e => {

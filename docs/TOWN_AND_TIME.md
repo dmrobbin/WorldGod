@@ -78,6 +78,7 @@ Actions window keeps only what you can do anywhere, such as extort.
 | T3 | Engine: the instant and timed split, the world waiting in adventure mode, the input log with ordering inside a beat, walking time in minutes. Determinism digests checked; non-player digests must not move. | Thane |
 | T4 | Build the town and place screens from the approved mockups | Lumi |
 | T5 | Daryl replays the errand | Daryl |
+| T6 | **Main screen** (Daryl, 2026-12-04; mockup approved, https://claude.ai/artifact/SmbqS6SsBkj9JRoyYb7RPD): the default adventure view, with everything used most in one place. In order: status (HP and mana, XP and XP to the next level, level, class, rank, coin), where you are, what you can do here, nearby places in this town, travel to other zones. The detailed windows stay in the menu bar. Mockup first, then build. | Lumi |
 
 ## Decisions (Daryl, 2026-12-04)
 

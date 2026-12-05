@@ -24,7 +24,10 @@ equipment(world, content, person) -> [                              # session.pl
 location(world, content, person, beat) -> {
     "time":   the calendar (schedule.Calendar.as_dict: beat, day, days_passed, hour, minute, phase, season, clock, label, ...),
     "region": {"id", "name"},
-    "zone":   {"id", "x", "y", "terrain", "features": [{"id", "title", "kind"}]},   # the named land the zone is part of
+    "zone":   {"id", "name", "x", "y", "terrain", "features": [{"id", "title", "kind"}]},   # the named land the zone is part of; `name` is what a
+                                                                                   # player calls it (locations.zone_name: the town's name, the named land
+                                                                                   # it is part of, or "Forest east of Ashford"). Names are unique in a world:
+                                                                                   # alike ones get Upper / Lower, "reach 7", a side, "near <town>" or a number
     "site":   {"id", "kind", "size", "name"} | None,                               # None in open country or on the road
     "place":  {"id", "kind", "name", "label", "description", "open": bool, "opens": hour, "closes": hour,
                "home": bool, "owner": {"id", "name"}?} | None,                     # a home is drawn here, not stored
@@ -33,16 +36,19 @@ location(world, content, person, beat) -> {
                                                                                    # runs the menu action `action` (None: an intent, not an action)
     "crowd":  int,                                                                 # others there that are neither (a crowd of about N)
     "exits":  {"places": [...], "homes": [...], "zones": [...], "sites": [...]},   # travel.exits; sites limited to ones the character knows.
+                                                                                   # Every entry also has "time": {"kind": "timed", "beats", "label": "12 min"}: the walk in real minutes.
+                                                                                   # exits.zones[i] also has "name" (as zone.name) and "dir" ("north" ... "west": which
+                                                                                   # way it lies from here), so "Further afield" reads "Derkum Hills, north".
                                                                                    # Each exits.places[i] also has "services": [{"id", "label", "action", "provider_kind",
                                                                                    # "price", "time" (as in here[].services), "provider": {"id", "name"}, "present": bool
                                                                                    # (the provider is there now, awake), "open": bool (the place is open now)}]: what that
                                                                                    # place offers, so the town list can be searched; [] where it offers nothing
-    "actions": {"sleep": {"available", "at": ["inn", "home"], "fee", "wakes", "why_not"},
-                "wait": {"until": [{"hour": int, "label": str, "beats": int, "places": [place id]}]}},
+    "actions": {"sleep": {"available", "at": ["inn", "home"], "fee", "wakes", "why_not", "time", "missing", "next_step"},
+                "wait": {"until": [{"hour": int, "label": str, "beats": int, "time": time block, "places": [place id], "arrives"?: {"id", "name", "clock"}}]}},
                                                                                    # wait is a pacing control: the session runs the beats. The label
                                                                                    # names what opens then ("until the smithy opens"); `about` (a place id,
                                                                                    # optional) puts the place asked about first
-    "trip":   {"dest": {...}, "beats_left": int, "legs_left": int} | None,
+    "trip":   {"dest": {...}, "beats_left": int, "time_left": "12 min", "legs_left": int} | None,
     "asleep": {"until": "06:00", "beats_left": int} | None,
     "shift":  {"employer": {"id", "name"}, "wage": float, "until": "12:00", "beats_left": int} | None,   # odd jobs in progress (work.py)
 }
@@ -53,6 +59,9 @@ pending_levy(world, content, person) -> {"count": int, "estimate": float, "arriv
 
 The menu (agents.player_menu, in session.player_view["menu"]) gains these keys on every entry (docs/TOWN_AND_TIME.md, T1; the old keys stay):
 
+    "verb":      str   # the button's words, an imperative with the target filled in: "Take odd jobs for Brannoc", "Improve gear (+0 → +1)",
+                       # "Drill new recruits". `label` stays the log's past tense ("took odd jobs for {target}"); the page shows `verb`.
+                       # Every action has one (actions.yaml `verb:`, recipes.yaml `verb:`, or "Use X on {target}" for an ability's "used X").
     "time":      {"kind": "instant" | "timed", "beats": int, "label": "No time passes" | "4 h" | "6 min"}
                  # costs.time_of: from the action's `time:` in actions.yaml (default timed, one beat). "instant" is a counter
                  # transaction (commission, collect, buy, sell): it will resolve at once when the world waits for the player (T3);
@@ -69,7 +78,8 @@ The menu (agents.player_menu, in session.player_view["menu"]) gains these keys o
                    "label": str, "need"?: x, "have"?: x}]
                  # empty when eligible. "coin" carries need and have and the label "You have 50 of 100 coin"; "place" the kind of place
                  # needed and the one they are in; "other" is a refusal with no structure yet (the label is the old `reason`).
-    "next_step": None | {"kind": "action" | "move" | "wait" | "info", "label": str, ...}
+    "next_step": None | {"kind": "action" | "move" | "wait" | "info", "label": str, ...}   # a wait for a provider or employer who has not turned up
+                                  # also has "arrives": {"id", "name", "clock"} (a missing "here"/"hiring" carries the same), "beats" to wait
                  # None when eligible or when nothing can be done about it. "action": {"action", "target", "time", "cost"} to pass to
                  # queue_action ("Earn it here: take odd jobs (4 h, about 20 coin)"). "move": {"to": {"type", "id"}, "beats", "open",
                  # "opens"?} to pass to queue_move. "wait": {"hour", "beats"}, a Wait until that hour. "info": words only.
@@ -78,6 +88,16 @@ An entry whose "time"."kind" is "instant" is done with session.interact (POST /a
 than queue_action: it resolves at once, no beat passes, and the answer is {"events": [event rows], "beat": int, "seq": int}. It is refused (400,
 with the reason) when it is not eligible, is not instant, or the character is busy (on a shift, asleep, on a trip). The menu and the
 shapes above do not change; after an interaction the page asks for player_view again.
+
+A timed choice (a walk, a shift, a night's sleep, a wait) is made with session.skip (POST /api/player/skip), which queues it and runs the
+beats until it is over or something needs the character:
+    request  {"player": "p1", "choose": {"action": id, "target": id} | {"move": {"type": "place", "id": ...}} | {"sleep": "inn" | "home" | "wake"},
+              "until": {"beats": N} | {"hour": H}}      (choose and until are each optional; a bare Wait is {"until": {...}})
+    answer   {"ok": true, "stopped_because": "done" | "elapsed" | "attacked" | "hurt" | "met" | "dungeon" | "prompt" | "seat" | "fallen" | "limit",
+              "detail": str, "beats": int, "from_beat": int, "to_beat": int, "time": <calendar>, "events": [event rows: the character's own story],
+              "prompts": [...]}   (409 is never used: a prompt is a normal stop)
+It refuses (400, with the reason) what queue_action, queue_move and queue_sleep refuse, a counter transaction (use interact), and a skip with
+nothing under way and no `until`. After a stop the page asks for player_view again.
 
 Each service on a person in location["here"] gains "price" (a cost block as above, or None) and "time" (a time block, or None): the
 price of that service for this character with that provider ("Improve gear": {"coin": 100, "ready_in_beats": 30, "paid": "on_ready", "label": "100 coin, paid when it's ready · ready in about 3 h"}).
@@ -267,8 +287,16 @@ def _waits(world, content, person, beat: int, about: str | None = None) -> list:
         verb = "opens" if len(kinds) == 1 else "open"
         entry = hours.setdefault(hour, {"label": f"until the {names} {verb}", "places": []})
         entry["places"] = pids
-    waits = [{"hour": h, "label": e["label"], "beats": schedule.beats_until(beat, content, h), "places": e["places"]}
+    waits = [{"hour": h, "label": e["label"], "beats": schedule.beats_until(beat, content, h), "places": e["places"],
+              "time": {"kind": "timed", "beats": schedule.beats_until(beat, content, h),
+                       "label": costs.duration_label(schedule.beats_until(beat, content, h), content)}}
              for h, e in hours.items()]
+    from . import gear, refusals
+    offer = refusals.arrival_offer(world, content, person, lambda n: gear.can_enhance(content, n) or gear.can_enchant(content, n))
+    if offer is not None:  # the place is open but its staff have not turned up: the hour they do is not the hour it opens ("08:24", not "08:00")
+        waits.append({"hour": int(offer["clock"][:2]), "label": f"until {offer['name']} arrives ({offer['clock']})", "beats": offer["beats"],
+                      "places": [person.place], "arrives": {"id": offer["id"], "name": offer["name"], "clock": offer["clock"]},
+                      "time": {"kind": "timed", "beats": offer["beats"], "label": costs.duration_label(offer["beats"], content)}})
     return sorted(waits, key=lambda w: (w["beats"], w["hour"]))
 
 
@@ -280,19 +308,29 @@ def location(world, content, person, beat: int, about: str | None = None) -> dic
     named_land = [{"id": f.id, "title": f.title, "kind": f.kind} for f in world.features.values()
                   if zone is not None and (zone.id in f.zones or zone.id in f.course)]
     here, crowd = _here(world, content, person)
+    zone_names = locations.zone_names(world)  # the whole map is named together so that no two zones share a name
     exits = travel.exits(world, content, person, known=locations.known_sites(world, person)) if person.zone and not person.trip else {}
     if exits:
         _place_services(world, content, person, exits)
+        here_zone = world.zones.get(person.zone)
+        for entry in exits.get("zones", []):  # a zone has a name a player can read, and a way to point at it
+            entry["name"] = zone_names.get(entry["id"], entry["id"])
+            entry["dir"] = locations.direction(here_zone, world.zones[entry["id"]]) if here_zone is not None else ""
+        for group in ("places", "homes", "zones", "sites"):  # the walk or journey in real minutes, not beats
+            for entry in exits.get(group, []):
+                entry["time"] = {"kind": "timed", "beats": entry["beats"], "label": costs.duration_label(entry["beats"], content)}
     trip = person.trip
     return {
         "time": cal.as_dict(),
         "region": {"id": person.region, "name": region.name if region else person.region},
-        "zone": None if zone is None else {"id": zone.id, "x": zone.x, "y": zone.y, "terrain": zone.terrain, "features": named_land},
+        "zone": None if zone is None else {"id": zone.id, "name": zone_names.get(zone.id, zone.id), "x": zone.x, "y": zone.y,
+                                           "terrain": zone.terrain, "features": named_land},
         "site": None if site is None else {"id": site.id, "kind": site.kind, "size": site.size, "name": site.name},
         "place": _place(world, content, person),
         "here": here, "crowd": crowd, "exits": exits,
         "actions": {"sleep": sleeping.options(world, content, person, beat), "wait": {"until": _waits(world, content, person, beat, about)}},
         "trip": None if trip is None else {"dest": trip.dest, "beats_left": max(0, trip.ready - beat) + sum(l[2] for l in trip.legs[1:]),
+                                           "time_left": costs.duration_label(max(0, trip.ready - beat) + sum(l[2] for l in trip.legs[1:]), content),
                                            "legs_left": len(trip.legs)},
         "shift": work.view(world, content, person),
         "asleep": None if person.asleep_until < 0 else {"until": schedule.calendar_at(person.asleep_until, content).clock,

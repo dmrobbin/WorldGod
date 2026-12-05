@@ -12,6 +12,7 @@ craft_weapon:
   category: martial_weapon
   material: iron
   label: "forged iron weapons"
+  verb: "Forge iron weapons"
   names: ["greatsword", "spear", "war hammer", "hand axe"]
   tags: [economy, order, defense]
   inputs: {iron: 2, coal: 1, lumber: 1}
@@ -21,6 +22,7 @@ craft_mythril_weapon:
   category: martial_weapon
   material: mythril
   label: "forged mythril weapons"
+  verb: "Forge mythril weapons"
   names: ["greatsword", "spear", "war hammer", "hand axe"]
   tags: [economy, order, defense]
   smith_level: 14
@@ -31,6 +33,7 @@ craft_brood_weapon:
   category: martial_weapon
   material: brood_parts
   label: "forged brood-chitin weapons"
+  verb: "Forge brood-chitin weapons"
   names: ["greatsword", "spear", "war hammer", "hand axe"]
   tags: [economy, order, defense]
   smith_level: 10
@@ -41,6 +44,7 @@ craft_light_weapon:
   category: light_weapon
   material: iron
   label: "forged iron daggers and short blades"
+  verb: "Forge iron daggers and short blades"
   names: ["dagger", "rapier"]
   tags: [economy, order, defense]
   smith_level: 4
@@ -51,6 +55,7 @@ craft_armor:
   category: heavy_armour
   material: iron
   label: "forged iron armour"
+  verb: "Forge iron armour"
   names: ["chainmail", "scale mail", "lamellar", "brigandine"]
   tags: [economy, order, defense]
   inputs: {iron: 1, wool: 2}
@@ -60,6 +65,7 @@ craft_mythril_armor:
   category: heavy_armour
   material: mythril
   label: "forged mythril armour"
+  verb: "Forge mythril armour"
   names: ["chainmail", "scale mail", "lamellar", "brigandine"]
   tags: [economy, order, defense]
   smith_level: 14
@@ -70,6 +76,7 @@ craft_brood_armor:
   category: heavy_armour
   material: brood_parts
   label: "forged brood-chitin armour"
+  verb: "Forge brood-chitin armour"
   names: ["chainmail", "scale mail", "lamellar", "brigandine"]
   tags: [economy, order, defense]
   smith_level: 10
@@ -80,6 +87,7 @@ craft_light_armour:
   category: light_armour
   material: iron
   label: "riveted light armour"
+  verb: "Rivet light armour"
   tags: [economy, order, defense]
   smith_level: 6
   inputs: {iron: 1, wool: 3}
@@ -89,6 +97,7 @@ craft_shield:
   category: shield
   material: iron
   label: "forged iron shields"
+  verb: "Forge iron shields"
   names: ["kite shield", "tower shield"]
   tags: [economy, order, defense]
   inputs: {iron: 2, lumber: 1}
@@ -99,6 +108,7 @@ craft_helmet:
   category: helmet
   material: iron
   label: "forged iron helms"
+  verb: "Forge iron helms"
   names: ["visor", "great helm", "skullcap"]
   tags: [economy, order, defense]
   smith_level: 6
@@ -109,6 +119,7 @@ craft_mythril_helmet:
   category: helmet
   material: mythril
   label: "forged mythril helms"
+  verb: "Forge mythril helms"
   names: ["visor", "great helm", "skullcap"]
   tags: [economy, order, defense]
   smith_level: 14
@@ -119,6 +130,7 @@ craft_gauntlets:
   category: gauntlets
   material: iron
   label: "forged iron gauntlets"
+  verb: "Forge iron gauntlets"
   names: ["vambraces", "spiked gauntlets"]
   tags: [economy, order, defense]
   smith_level: 4
@@ -129,6 +141,7 @@ craft_greaves:
   category: greaves
   material: iron
   label: "forged iron greaves"
+  verb: "Forge iron greaves"
   names: ["cuisses", "chain leggings", "plated tassets"]
   tags: [economy, order, defense]
   smith_level: 6
@@ -139,6 +152,7 @@ craft_belt:
   category: belt
   material: iron
   label: "forged iron belt buckles"
+  verb: "Forge iron belt buckles"
   names: ["girdle", "chain belt"]
   tags: [economy, order, defense]
   smith_level: 2
@@ -149,6 +163,7 @@ craft_boots:
   category: boots
   material: iron
   label: "forged iron-shod boots"
+  verb: "Forge iron-shod boots"
   names: ["hobnail boots", "sabatons", "climbing boots"]
   tags: [economy, order, defense]
   smith_level: 4
@@ -159,6 +174,7 @@ craft_cloak:
   category: cloak
   material: wool
   label: "woven cloaks"
+  verb: "Weave cloaks"
   names: ["mantle", "shawl"]
   tags: [economy, order]
   smith_level: 2
@@ -170,6 +186,7 @@ craft_staff:
   category: staff
   material: gems
   label: "carved staves"
+  verb: "Carve staves"
   names: ["wand"]
   tags: [economy, knowledge]
   smith_level: 6
@@ -180,6 +197,7 @@ craft_orb:
   category: orb
   material: mythril
   label: "enchanted orbs"
+  verb: "Enchant orbs"
   names: ["rune stone", "lantern", "tome"]
   tags: [economy, knowledge]
   smith_level: 14
@@ -190,6 +208,7 @@ craft_robe:
   category: robe
   material: wool
   label: "sewn robes"
+  verb: "Sew robes"
   names: ["mage's vestment"]
   tags: [economy, knowledge]
   smith_level: 4
@@ -200,6 +219,7 @@ craft_ring:
   category: ring
   material: gems
   label: "cut gem rings"
+  verb: "Cut gem rings"
   names: ["signet", "band", "gem ring"]
   tags: [economy, knowledge]
   smith_level: 8
@@ -210,6 +230,7 @@ craft_bracelet:
   category: bracelet
   material: mythril
   label: "wrought mythril bracelets"
+  verb: "Forge mythril bracelets"
   names: ["bangle", "cuff", "prayer beads"]
   tags: [economy, knowledge]
   smith_level: 14
@@ -220,6 +241,7 @@ craft_amulet:
   category: amulet
   material: gems
   label: "cut gem amulets"
+  verb: "Cut gem amulets"
   names: ["talisman", "totem", "sun medallion"]
   tags: [economy, knowledge]
   smith_level: 8
@@ -230,6 +252,7 @@ craft_earring:
   category: earring
   material: gems
   label: "cut gem earrings"
+  verb: "Cut gem earrings"
   names: ["stud", "hoop", "drop"]
   tags: [economy, knowledge]
   smith_level: 8
@@ -240,6 +263,7 @@ craft_pendant:
   category: pendant
   material: mythril
   label: "wrought mythril pendants"
+  verb: "Forge mythril pendants"
   names: ["necklace", "torque", "choker", "locket"]
   tags: [economy, knowledge]
   smith_level: 14
@@ -251,6 +275,7 @@ brew_healing_potion:
   brews: healing_potion
   qty: 1
   label: "brewed a healing potion"
+  verb: "Brew a healing potion"
   tags: [economy, order]
   inputs: {herbs: 1}
   price: 3
@@ -260,6 +285,7 @@ make_camp_kit:
   brews: camp_kit
   qty: 1
   label: "made camp kit for the road"
+  verb: "Make camp kit for the road"
   tags: [economy]
   inputs: {lumber: 1, iron: 1}
   price: 4
@@ -269,6 +295,7 @@ craft_brood_shield:
   category: shield
   material: brood_parts
   label: "forged brood-chitin shields"
+  verb: "Forge brood-chitin shields"
   names: ["carapace shield"]
   tags: [economy, order, defense]
   smith_level: 10
@@ -279,6 +306,7 @@ craft_brood_gauntlets:
   category: gauntlets
   material: brood_parts
   label: "forged brood-chitin gauntlets"
+  verb: "Forge brood-chitin gauntlets"
   names: ["talon gauntlets"]
   tags: [economy, order, defense]
   smith_level: 10
@@ -289,6 +317,7 @@ craft_brood_greaves:
   category: greaves
   material: brood_parts
   label: "forged brood-chitin greaves"
+  verb: "Forge brood-chitin greaves"
   names: ["hide leggings"]
   tags: [economy, order, defense]
   smith_level: 10
@@ -299,6 +328,7 @@ craft_brood_boots:
   category: boots
   material: brood_parts
   label: "forged brood-chitin boots"
+  verb: "Forge brood-chitin boots"
   names: ["chitin boots"]
   tags: [economy, order, defense]
   smith_level: 10
@@ -309,6 +339,7 @@ craft_brood_cloak:
   category: cloak
   material: brood_parts
   label: "forged brood-hide capes"
+  verb: "Forge brood-hide capes"
   names: ["hide cape"]
   tags: [economy, order]
   smith_level: 10
@@ -319,6 +350,7 @@ craft_wool_belt:
   category: belt
   material: wool
   label: "woven sashes and belts"
+  verb: "Weave sashes and belts"
   names: ["sash"]
   tags: [economy, order]
   smith_level: 2
@@ -329,6 +361,7 @@ craft_wool_gauntlets:
   category: gauntlets
   material: wool
   label: "woven riding gloves"
+  verb: "Weave riding gloves"
   names: ["riding gloves"]
   tags: [economy, order]
   smith_level: 2

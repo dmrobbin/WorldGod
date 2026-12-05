@@ -17,7 +17,7 @@ from .scenarios import SCENARIOS
 
 _state: dict = {"world": None, "content": None, "scenario": None, "seed": None, "history": [],
                 "paused": False, "players": {}, "prompts": {}, "answers": [], "characters": {}, "queued": {},
-                "picks": {}, "enters": {}, "moves": {}, "trimmed": False}
+                "picks": {}, "enters": {}, "moves": {}, "trimmed": False, "mode": "world", "seated": set()}
 # One cycle at a time. Progress is read without the lock, so the page can still poll while a cycle runs.
 _lock = threading.RLock()
 DEFAULT_PLAYER = "p1"  # the studio has one player for now; every choice is still keyed by player id
@@ -48,7 +48,8 @@ def start(content_dir, seed: str, scenario: str):
     content = load_content(content_dir)
     world = build_world(content, seed)
     _state.update(world=world, content=content, scenario=scenario, seed=seed, history=[],
-                  characters={}, queued={}, prompts={}, answers=[], picks={}, enters={}, moves={}, trimmed=False)
+                  characters={}, queued={}, prompts={}, answers=[], picks={}, enters={}, moves={}, trimmed=False,
+                  mode="world", seated=set())  # a new session is in World mode: time runs when the designer or a script asks
     return world
 
 
@@ -142,7 +143,41 @@ def _map(world) -> str:
 
 
 def progress() -> dict:
-    return {**_progress, "log": list(_progress["log"]), "paused": _state["paused"], "prompts": pending_prompts()}
+    return {**_progress, "log": list(_progress["log"]), "paused": _state["paused"], "prompts": pending_prompts(), "mode": _state["mode"]}
+
+
+MODES = ("adventure", "world")
+
+
+class WorldWaits(ValueError):
+    """Time was asked to pass by the clock's own hand while the world waits for the player (adventure mode)."""
+
+
+def mode() -> str:
+    """"adventure": the world waits for the player, and time moves only when they choose something timed (skip) or Wait. "world": the
+    designer's and the scripts' mode, where advance() runs beats on request, as it always did (docs/TOWN_AND_TIME.md, T3c)."""
+    return _state["mode"]
+
+
+def set_mode(new_mode: str) -> dict:
+    """Switch between the modes. Switching to adventure seats every character in play; either way no one is left looking idle."""
+    if new_mode not in MODES:
+        raise ValueError(f"mode must be one of {', '.join(MODES)}")
+    _state["mode"] = new_mode
+    _state["seated"] = set(_state["characters"]) if new_mode == "adventure" else set()
+    for player_id in _state["characters"]:
+        _touch(player_id)
+    return {"mode": new_mode}
+
+
+def leave_seat(player_id: str) -> None:
+    """The player has gone (a dropped connection, a closed page): their character is no longer an active seat, so the idle rule applies to it."""
+    _state["seated"].discard(player_id)
+
+
+def _seat_player(player_id: str) -> None:
+    if _state["mode"] == "adventure":
+        _state["seated"].add(player_id)
 
 
 def set_paused(paused: bool) -> None:
@@ -230,6 +265,7 @@ def create_character(player_id: str, spec: dict) -> dict:
         person.wealth = purse
     from .seat import Seat
     world.settings.setdefault("seats", {}).setdefault(player_id, Seat())  # where this player's combat turns wait
+    _seat_player(player_id)
     return {"id": person.id, "name": person.name, "cls": person.cls, "region": person.region, "report": report}
 
 
@@ -321,7 +357,7 @@ def player_view(player_id: str) -> dict:
     person = world.npcs[person_id]
     queued = _state["queued"].get(player_id)
     return {
-        "started": True, "fallen": False, "cycle": world.cycle, "time": _time_block(world),
+        "started": True, "fallen": False, "cycle": world.cycle, "time": _time_block(world), "mode": _state["mode"],
         "character": {"id": person.id, "name": person.name, "cls": person.cls, "level": person.level,
                       "region": person.region, "power": round(person.power, 1), "wealth": round(person.wealth, 1)},
         "numbers": playerview.numbers(world, content, person),
@@ -604,6 +640,7 @@ def claim_npc(player_id: str, npc_id: str) -> dict:
     from .seat import Seat
     world.settings.setdefault("seats", {}).setdefault(player_id, Seat())
     _touch(player_id)
+    _seat_player(player_id)
     return {"id": npc_id, "name": world.npcs[npc_id].name}
 
 
@@ -614,6 +651,7 @@ def abandon_character(player_id: str) -> dict:
     if reason:
         raise ValueError(reason)
     _state["characters"].pop(player_id, None)
+    leave_seat(player_id)
     return {"abandoned": True}
 
 
@@ -625,6 +663,7 @@ def log_off_character(player_id: str) -> dict:
     if reason:
         raise ValueError(reason)
     saved = saves.save(world, f"{player_id}-character")
+    leave_seat(player_id)
     return {"held": True, "saved": str(saved)}
 
 
@@ -635,6 +674,7 @@ def log_on_character(player_id: str) -> dict:
     if reason:
         raise ValueError(reason)
     _touch(player_id)
+    _seat_player(player_id)
     return {"held": False}
 
 
@@ -648,6 +688,9 @@ def _check_stand_ins() -> None:
         last = _state.get("last_input", {}).get(player_id, world.cycle)
         person = character_of_player(world, player_id)
         if person is None or person.held or person.stand_in:
+            continue
+        if _state["mode"] == "adventure" and player_id in _state["seated"]:  # the world waits for a seated player: time cannot pass them by
+            _state.setdefault("last_input", {})[player_id] = world.cycle
             continue
         if person.asleep_until >= 0:  # asleep is present: the night does not count against a player
             _state.setdefault("last_input", {})[player_id] = world.cycle
@@ -727,6 +770,14 @@ def fast_forward(amount: int, unit: str) -> dict:
 
 
 def advance(cycles: int = 1, record: bool = True) -> dict:
+    """World mode's clock: run beats on request. In adventure mode the world waits for the player and this is refused (WorldWaits, a
+    ValueError): only skip and interact move it. See _advance for what a beat run does."""
+    if _state["mode"] == "adventure":
+        raise WorldWaits("the world waits for you: time passes only when you act (choose something timed, or wait)")
+    return _advance(cycles, record)
+
+
+def _advance(cycles: int = 1, record: bool = True) -> dict:
     """Run cycles one at a time. Each cycle is recorded in the history with its changes, its events and how long
     it took. The result describes the cycles just run; the page shows only the last one as the current cycle.
     While it runs, progress() says which stage the cycle has reached."""
@@ -760,6 +811,188 @@ def advance(cycles: int = 1, record: bool = True) -> dict:
         "overview": overview(world),
         "last_seconds": last["seconds"],
     }
+
+
+SKIP_LIMIT_DAYS = 2  # a skip never runs longer than this many in-game days, whatever it was asked for
+HOSTILE_KINDS = frozenset({"raid", "crime", "encounter", "trap", "wild", "battle", "echo"})  # events that name the character as the one acted on
+
+
+def _active(person) -> bool:
+    """Whether the character is in the middle of something that takes time: a shift, a trip or a night's sleep."""
+    return bool(person.shift or person.trip or person.asleep_until >= 0)
+
+
+def _watch(world, person, player_id: str, look_for_dungeons: bool = False) -> dict:
+    """What a skip compares from one beat to the next to know that something has happened to the character. Dungeons open on the action
+    tick or slower, so they are only looked for on those beats."""
+    dungeons = {d["id"] for d in dungeon_options(player_id)["dungeons"]} if look_for_dungeons else None
+    return {"hp": person.hp, "harm": person.cause_of_harm, "met": len(person.met or []), "dungeons": dungeons}
+
+
+def _skip_seats(world, player_id: str) -> list:
+    """The players whose characters the world waits for when `player_id` skips: the caller, and in adventure mode every other seated
+    player whose character is up and about (not logged off, not standing in)."""
+    ids = [player_id]
+    if _state["mode"] == "adventure":
+        for other in sorted(_state["seated"]):
+            person = character_of_player(world, other)
+            if other != player_id and person is not None and not person.held and not person.stand_in:
+                ids.append(other)
+    return ids
+
+
+def skip(player_id: str, until: dict | None = None, choose: dict | None = None) -> dict:
+    """Let time pass for a player's character: a timed choice runs until it is over, or until something needs them (docs/TOWN_AND_TIME.md, T3b).
+    The skip is the world's, not the player's (docs/GAME_PLAN.md, Multiplayer design): the world runs to the earliest moment any seated
+    player has to decide, and everyone else's activity carries on. With one seat this is exactly the single-player skip.
+
+    `choose` queues the timed thing first, as queue_action, queue_move and queue_sleep do (and refuses the same way, before any time passes):
+        {"action": id, "target": id | None}   a shift, a lesson, a craft
+        {"move": {"type": "place" | "home" | "site" | "zone" | "stop", "id": ...}}   a walk or a journey
+        {"sleep": "inn" | "home" | "wake"}
+    `until` says how long, for Wait: {"beats": N} or {"hour": H} (the next time the clock reads H). With neither, it runs until the
+    activity the character is in has ended; with no activity and no `until` there is nothing to wait for, which is refused. With an activity
+    under way, `until` is a chunk: {"beats": 40} again and again carries a long shift or journey on, stopping "elapsed" at each 40 and "done"
+    when the activity ends.
+
+    Another seated player with nothing under way (and nothing queued) holds the world still: the answer is at once "waiting", with
+    `waiting_for` naming them, and no time passes until they choose. Instant actions still work meanwhile.
+
+    It runs one beat at a time (_advance(1): the same beats, the same log) and stops with `stopped_because`, for the caller's own seat:
+        "done"      the activity ended (shift paid, arrived, woke, or a one-beat action done)
+        "elapsed"   the asked-for time has passed
+        "attacked"  an event this beat names the character as the one acted on (a raid, an encounter, a theft attempt)
+        "hurt"      their hit points or the harm done to them changed
+        "met"       they met someone new before the activity ended (not while asleep)
+        "dungeon"   a dungeon they could enter has opened
+        "prompt"    a choice is waiting for them (a pick); `prompts` lists them
+        "seat"      a fight or a dungeon room is waiting on their turn: answer it with combat_act
+        "fallen"    the character is gone
+        "limit"     SKIP_LIMIT_DAYS passed
+        "waiting"   their own activity carries on, but the world stopped for another seat: `waiting_for` says who and `detail` why
+    Returns {"stopped_because", "detail", "beats", "from_beat", "to_beat", "time", "events", "prompts", "waiting_for", "seats"}: `events` is the
+    caller's own story over the skip (their own actions and anything that names them), in order. `seats` has each seat's own answer,
+    {player: {"stopped_because", "detail"}}, with "running" for a seat whose activity goes on. The stop is worked out from the world's state, so
+    a replay of the logs (inputlog.replay) needs nothing more than the beats' own intents and the instants."""
+    world, content = current()
+    person_id = _state["characters"].get(player_id)
+    if world is None or person_id not in world.npcs:
+        raise ValueError("this player has no character in play")
+    person = world.npcs[person_id]
+    if choose:
+        if sum(key in choose for key in ("action", "move", "sleep")) != 1 or set(choose) - {"action", "target", "move", "sleep"} \
+                or ("target" in choose and "action" not in choose):
+            raise ValueError("choose one of action (with its target), move or sleep")
+        if "action" in choose:
+            if (content.actions.get(choose["action"]) or {}).get("time", {}).get("kind") == "instant":
+                raise ValueError("that is a counter transaction: it takes no time, use interact")
+            queue_action(player_id, choose["action"], choose.get("target"))
+        elif "move" in choose:
+            queue_move(player_id, choose["move"])
+        else:
+            queue_sleep(player_id, choose["sleep"])
+    elif not until and not _active(person):
+        raise ValueError("nothing is under way: choose something to do, or say how long to wait")
+    stop_at = None
+    if until:
+        if "beats" in until:
+            if not (isinstance(until["beats"], int) and until["beats"] >= 1):
+                raise ValueError("beats must be a whole number, 1 or more")
+            stop_at = world.cycle + until["beats"]
+        elif "hour" in until:
+            if not (isinstance(until["hour"], int) and 0 <= until["hour"] <= 23):
+                raise ValueError("hour must be 0 to 23")
+            stop_at = world.cycle + schedule.beats_until(world.cycle, content, until["hour"])
+        else:
+            raise ValueError("until is {\"beats\": N} or {\"hour\": H}")
+    seats = {pid: {"person": _state["characters"][pid], "reason": "", "detail": "",
+                   "had": (pid == player_id and bool(choose)) or _active(world.npcs[_state["characters"][pid]])
+                   or pid in _state["queued"] or pid in _state["moves"]}
+             for pid in _skip_seats(world, player_id)}
+    seats[player_id]["had"] = seats[player_id]["had"] or bool(choose) or _active(person)
+    limit = world.cycle + SKIP_LIMIT_DAYS * schedule.day_beats(content)
+    started, mine, prompts = world.cycle, [], []
+    idle = [pid for pid, st in seats.items() if pid != player_id and not st["had"]]  # seated players with nothing under way hold the world still
+    if idle:
+        names = [world.npcs[seats[pid]["person"]].name for pid in idle]
+        return _skip_answer(world, seats, player_id, started, mine, prompts,
+                            f"waiting for {' and '.join(names)} to choose", [{"player": pid, "name": n} for pid, n in zip(idle, names)])
+    for pid, st in seats.items():
+        st["dungeons"] = {d["id"] for d in dungeon_options(pid)["dungeons"]}  # the ones they could enter now; a new one stops the skip
+    action_every = content.config["time"]["clocks"]["action_every"]
+    while True:
+        for pid, st in seats.items():
+            if st["person"] not in world.npcs:
+                st["reason"], st["detail"] = "fallen", "the character is gone"
+            elif combat_view(pid)["waiting"]:
+                st["reason"], st["detail"] = "seat", "a fight or a room is waiting on you"
+        if any(st["reason"] for st in seats.values()):
+            break
+        before = {}
+        for pid, st in seats.items():
+            _touch(pid)  # a player who chose to wait is present
+            before[pid] = _watch(world, world.npcs[st["person"]], pid)
+        ran_from = len(world.events)
+        try:
+            result = _advance(1)
+        except WaitingForPlayer as waiting:
+            owners = {prompt["player"] for prompt in waiting.prompts} & set(seats) or {player_id}
+            for pid in owners:
+                seats[pid]["reason"], seats[pid]["detail"] = "prompt", "a choice is waiting for you"
+            prompts = waiting.prompts
+            break
+        beat_events = world.events[ran_from:]
+        for pid, st in seats.items():
+            person = world.npcs.get(st["person"])
+            if pid == player_id:
+                mine.extend(row for row in result["events"] if row["actor"] == st["person"] or (person is not None and person.name in row["text"]))
+            if person is None:
+                st["reason"], st["detail"] = "fallen", "the character is gone"
+                continue
+            after = _watch(world, person, pid, look_for_dungeons=world.cycle % action_every == 0)
+            opened = after["dungeons"] - st["dungeons"] if after["dungeons"] is not None else set()
+            if after["dungeons"] is not None:
+                st["dungeons"] = after["dungeons"]
+            hostile = next((e for e in beat_events if e.kind in HOSTILE_KINDS and e.actor != person.id and person.name in e.text), None)
+            finished = st["had"] and not _active(person)  # a chunk of an activity (until: beats) also stops when the activity ends
+            b = before[pid]
+            if hostile is not None:
+                st["reason"], st["detail"] = "attacked", hostile.text
+            elif after["hp"] != b["hp"] and (after["hp"] >= 0 and (b["hp"] < 0 or after["hp"] < b["hp"])) or after["harm"] != b["harm"]:
+                st["reason"], st["detail"] = "hurt", person.cause_of_harm or "they were hurt"
+            elif opened:
+                st["reason"], st["detail"] = "dungeon", "a dungeon has opened"
+            elif after["met"] > b["met"] and not finished and person.asleep_until < 0:  # a sleeper is not woken by a name
+                st["reason"], st["detail"] = "met", f"they met {world.npcs[person.met[-1]].name}"
+            elif finished:
+                st["reason"], st["detail"] = "done", ""
+            elif pid == player_id and stop_at is not None and world.cycle >= stop_at:
+                st["reason"], st["detail"] = "elapsed", ""
+        if any(st["reason"] for st in seats.values()):
+            break
+        if world.cycle >= limit:
+            for st in seats.values():
+                st["reason"], st["detail"] = "limit", "that is as long as one skip runs"
+            break
+    waiting_for = []
+    stopped = [pid for pid, st in seats.items() if st["reason"] and pid != player_id]
+    if not seats[player_id]["reason"] and stopped:  # the caller's own activity goes on; the world stopped for someone else
+        names = [(pid, world.npcs[seats[pid]["person"]].name if seats[pid]["person"] in world.npcs else pid) for pid in stopped]
+        waiting_for = [{"player": pid, "name": n} for pid, n in names]
+        note = "; ".join(f"{n}: {seats[pid]['detail']}" if seats[pid]["detail"] else n for pid, n in names)
+        seats[player_id]["reason"], seats[player_id]["detail"] = "waiting", f"waiting for {note} to choose" if all(
+            seats[pid]["reason"] == "done" for pid in stopped) else f"waiting for {note}"
+    return _skip_answer(world, seats, player_id, started, mine, prompts, None, waiting_for)
+
+
+def _skip_answer(world, seats: dict, player_id: str, started: int, mine: list, prompts: list, blocked: str | None, waiting_for: list) -> dict:
+    """The answer to a skip: the caller's own seat at the top, every seat under "seats"."""
+    me = seats[player_id]
+    if blocked is not None:  # nothing ran: someone else has to choose first
+        me["reason"], me["detail"] = "waiting", blocked
+    return {"stopped_because": me["reason"], "detail": me["detail"], "beats": world.cycle - started, "from_beat": started, "to_beat": world.cycle,
+            "time": _time_block(world), "events": mine[-100:], "prompts": prompts, "waiting_for": waiting_for,
+            "seats": {pid: {"stopped_because": st["reason"] or "running", "detail": st["detail"]} for pid, st in seats.items()}}
 
 
 def _pick_intents() -> list:
@@ -823,6 +1056,7 @@ def state() -> dict:
         "started": True,
         "seed": _state["seed"],
         "scenario": _state["scenario"],
+        "mode": _state["mode"],  # "adventure" (the world waits for the player) | "world" (advance runs beats on request)
         "cycle": world.cycle,
         "time": _time_block(world),
         "overview": overview(world),

@@ -149,6 +149,40 @@ def _priced(world, content, person, action: dict, target_id) -> tuple[float, flo
     return coin, earns, ready
 
 
+def target_name(world, target_id) -> str | None:
+    """What to call a target on a button: a person's name, a region's name, a piece of gear as the game labels it."""
+    if target_id in world.npcs:
+        return world.npcs[target_id].name
+    if target_id in world.regions:
+        return world.regions[target_id].name
+    if target_id in world.gear:
+        from .gear import label
+        return label(world.gear[target_id])
+    return None
+
+
+def verb_for(world, content, person, action_id: str, target_id=None) -> str:
+    """The words on the action's button: its `verb` (an imperative, "Take odd jobs for {target}") with the target filled in. The log keeps the
+    past-tense `label`. {from} and {to} (an enhancement's levels) come from the piece the commission would work on; with no piece the
+    brackets go. With no target to name (no one here offers it, or they have not arrived) "for/with/from {target}" reads "at <the place they
+    stand in>", and any other {target} reads "someone"."""
+    import re
+    text = content.actions[action_id].get("verb") or content.actions[action_id].get("label", action_id)
+    if "{from}" in text:
+        from . import gear
+        item = gear.commission_item(world, person)
+        if item is None:
+            text = re.sub(r"\s*\([^()]*\{from\}[^()]*\)", "", text)
+        else:
+            text = text.replace("{from}", str(item.enhancement)).replace("{to}", str(item.enhancement + 1))
+    name = target_name(world, target_id)
+    if name is None and "{target}" in text:  # no one here to name: say the place instead ("Take odd jobs at The Stearkel Tongs")
+        here = world.places.get(person.place)
+        if here is not None:
+            text = re.sub(r"(for|with|from) \{target\}", f"at {here.name}", text)
+    return text.replace("{target}", name or "someone")
+
+
 def describe(world, content, person, action_id: str, target_id=None) -> dict:
     """{"time": time_of(...), "cost": {"coin", "earns", "ready_in_beats", "label"}} for this person taking this action on this target now."""
     action = content.actions[action_id]

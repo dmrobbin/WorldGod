@@ -26,6 +26,21 @@ def wake_hour(content) -> int:
     return _cfg(content).get("wake_hour", WAKE_HOUR_DEFAULT)
 
 
+REST_DEFAULT = {"hours": 8, "min_hours": 4, "max_hours": 10}
+
+
+def wake_beat(content, beat: int) -> int:
+    """The beat a person who goes to bed at `beat` wakes. The next wake_hour (06:00) if it is a sensible night away, min_hours to max_hours
+    (config location.rest); otherwise `hours` from now. So 22:00 wakes at 06:00, but 06:00 wakes at 14:00 and not a whole day later, and 03:00
+    sleeps the 8 hours rather than getting up after 3."""
+    rest = {**REST_DEFAULT, **(_cfg(content).get("rest") or {})}
+    per_hour = schedule.day_beats(content) / 24
+    morning = schedule.beat_of_next(beat, content, wake_hour(content))
+    if rest["min_hours"] * per_hour <= morning - beat <= rest["max_hours"] * per_hour:
+        return morning
+    return beat + round(rest["hours"] * per_hour)
+
+
 def fee(content) -> float:
     return (_cfg(content).get("inn") or {}).get("fee", FEE_DEFAULT)
 
@@ -78,11 +93,21 @@ def can_sleep(world, content, person, at: str, beat: int) -> str:
 
 def options(world, content, person, beat: int) -> dict:
     """What the page offers: where the person can sleep now, the fee, and when they wake. Nothing is changed."""
-    wakes = schedule.calendar_at(schedule.beat_of_next(beat, content, wake_hour(content)), content).clock
+    from . import costs
+    bed_time = beat + 1  # a choice is applied on the next beat
+    wake = wake_beat(content, bed_time)
+    wakes = schedule.calendar_at(wake, content).clock
     places = {at: can_sleep(world, content, person, at, beat) for at in ("inn", "home")}
     at = [name for name, why in places.items() if not why]
-    return {"available": bool(at), "at": at, "fee": fee(content) if "inn" in at else 0.0, "wakes": wakes,
-            "why_not": "" if at else (places["inn"] if lodging_here(world, content, person) or not person.home else places["home"])}
+    offer = {"available": bool(at), "at": at, "fee": fee(content) if "inn" in at else 0.0, "wakes": wakes,
+             "time": {"kind": "timed", "beats": wake - bed_time, "label": costs.duration_label(wake - bed_time, content)},
+             "why_not": "" if at else (places["inn"] if lodging_here(world, content, person) or not person.home else places["home"])}
+    if at:
+        offer["missing"], offer["next_step"] = [], None
+    else:
+        from .refusals import sleep_refusal
+        offer["missing"], offer["next_step"] = sleep_refusal(world, content, person, places)
+    return offer
 
 
 def go_to_bed(world, content, person, at: str, beat: int) -> str:
@@ -94,7 +119,7 @@ def go_to_bed(world, content, person, at: str, beat: int) -> str:
     if at == "inn":
         keeper = keeper_of(world, person.place)
         transfer(world, ("person", person.id), ("person", keeper.id), fee(content), "a room at the inn")
-    person.asleep_until = schedule.beat_of_next(beat, content, wake_hour(content))
+    person.asleep_until = wake_beat(content, beat)
     world.events.append(Event(cycle=beat, kind="sleep", actor=person.id, action="sleep",
                               text=f"{person.name} goes to bed at {'the inn' if at == 'inn' else 'home'}, until "
                                    f"{schedule.calendar_at(person.asleep_until, content).clock}."))

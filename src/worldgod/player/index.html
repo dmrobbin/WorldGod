@@ -52,7 +52,7 @@
       <div><span class="lab" id="whoLine">WorldGod</span><h1 id="placeName">Loading</h1></div>
     </div></div>
     <div class="window hot"><div class="in cell goal" id="goalCell">
-      <span class="tag goal" id="goalTag">Next</span><strong id="goalText" role="status" aria-live="polite">Loading the game...</strong><span class="hatch" aria-hidden="true"></span>
+      <span class="tag goal" id="goalTag">Next</span><strong id="goalText" role="status" aria-live="polite">Loading the game...</strong><button type="button" id="goalStop" class="btn sm sys" hidden>Stop after this stretch</button><span class="hatch" aria-hidden="true"></span>
     </div></div>
     <div class="window clock-cell"><div class="in cell clock" id="clockCell">
       <div><span class="lab" id="clockDay">Day</span><b id="clockTime">--:--</b><span class="lab" id="clockBeat"></span></div>
@@ -106,17 +106,48 @@
       </section>
 
       <!-- Home: every window one step away -->
+      <!-- The Main screen: the default view in adventure mode. Status and where you are, the top actions here, the places nearby
+           with the search, and the routes further afield. The detailed windows are in the menu bar and in "Other windows". -->
       <section class="view calm" id="view-home" hidden aria-labelledby="homeTitle">
-        <div class="window cool"><div class="in">
-          <h2 class="window-head" id="homeTitle" tabindex="-1">Where you are</h2>
-          <div class="town-search">
-            <label for="townSearch">Search places, people and services</label>
-            <input id="townSearch" type="search" autocomplete="off" placeholder="Try gear, sleep, heal or a name">
+        <h2 class="vh" id="homeTitle" tabindex="-1">Main</h2>
+        <div class="main-grid">
+          <section class="window cool main-status" aria-labelledby="mainStatusTitle"><div class="in">
+            <h3 class="window-head" id="mainStatusTitle">Status</h3>
+            <div class="window-body" id="mainStatus"></div>
+          </div></section>
+          <section class="window cool main-where" aria-labelledby="mainWhereTitle"><div class="in">
+            <h3 class="window-head" id="mainWhereTitle">Where you are</h3>
+            <div class="window-body" id="mainWhere"></div>
+          </div></section>
+          <details class="window cool sec main-actions" open><summary><h3 class="window-head" id="mainActionsTitle">What you can do here</h3></summary>
+            <div class="in"><div id="mainActions"></div></div>
+          </details>
+          <div class="main-side">
+            <details class="window cool sec" open><summary><h3 class="window-head" id="mainNearbyTitle">Nearby in this town</h3></summary>
+              <div class="in">
+              <div class="town-search">
+                <label for="townSearch">Search places, people and services</label>
+                <input id="townSearch" type="search" autocomplete="off" placeholder="Try gear, sleep, heal or a name">
+              </div>
+              <div id="mainNearby"></div>
+            </div></details>
+            <details class="window cool sec" open><summary><h3 class="window-head" id="mainFarTitle">Further afield</h3></summary>
+              <div class="in"><div id="mainFar"></div></div>
+            </details>
+            <details class="window cool sec" id="otherWindows"><summary><span class="window-head">Other windows</span></summary>
+              <div class="in"><ul class="rows indexed" id="homeList"></ul></div>
+            </details>
           </div>
+        </div>
+        <p id="locMsg" class="msg" role="status" aria-live="polite"></p>
+      </section>
+
+      <!-- The place: the whole of where the character is, with every action here (opened from "All actions") -->
+      <section class="view" id="win-place" data-window="The place" hidden aria-labelledby="placeTitle">
+        <div class="window cool"><div class="in">
+          <h2 class="window-head" id="placeTitle" tabindex="-1">The place</h2>
           <div id="locView"></div>
-          <p id="locMsg" class="msg" role="status" aria-live="polite"></p>
-          <h3 class="cmd-group-t">What do you want to do?</h3>
-          <ul class="rows indexed" id="homeList"></ul>
+          <p id="placeMsg" class="msg" role="status" aria-live="polite"></p>
         </div></div>
       </section>
 
@@ -263,6 +294,7 @@
     <section class="window cool" id="vitals" aria-labelledby="vitalsTitle"><div class="in">
       <h2 class="window-head" id="vitalsTitle">Character</h2>
       <div class="window-body" id="vitalsBody"><p class="muted">No character yet.</p></div>
+      <div class="window-body quiet-foot"><label class="check"><input id="worldMode" type="checkbox"> World mode <span class="muted">for designers</span></label></div>
     </div></section>
 
     <section class="window" id="timeBox" hidden aria-labelledby="timeTitle"><div class="in">
@@ -295,6 +327,7 @@
 <script src="/play/screen_dungeons.js"></script>
 <script src="/play/screen_people.js"></script>
 <script src="/play/screen_location.js"></script>
+<script src="/play/screen_main.js"></script>
 <script src="/play/screen_travel.js"></script>
 <script src="/play/screen_combat.js"></script>
 <script src="/play/main.js"></script>

@@ -5,7 +5,7 @@
   const WG = window.WG;
   const $ = WG.$, esc = WG.esc;
 
-  const WINDOW_VIEWS = ['win-sheet', 'win-menu', 'win-tree', 'win-dungeons', 'win-people', 'win-travel', 'win-book'];
+  const WINDOW_VIEWS = ['win-sheet', 'win-menu', 'win-tree', 'win-dungeons', 'win-people', 'win-travel', 'win-book', 'win-place'];
   const ALL_VIEWS = ['view-start', 'view-create', 'view-home', 'view-combat'].concat(WINDOW_VIEWS);
 
   // loading | nosession | create | play
@@ -32,10 +32,17 @@
     $('windowTitle').textContent = inWindow ? $(top.id).getAttribute('data-window') : '';
     $('menubar').hidden = !(mode === 'play' && !WG.combatActive);
     $('turnStrip').hidden = !WG.combatActive || (WG.combatView && WG.combatView.kind === 'room');
-    // The world controls need a character: until one exists, time does not move, so the controls and auto-advance go.
-    $('timeBox').hidden = mode !== 'play';
-    if (mode !== 'play' && $('auto').checked) { $('auto').checked = false; $('auto').dispatchEvent(new Event('change')); }
-    $('vitals').hidden = mode !== 'play';
+    // Adventure mode (the default) is the player's: the world waits for them, so "The world" panel and auto-advance are hidden.
+    // World mode (designers) shows the panel again. Both need a character.
+    const worldOn = WG.worldMode();
+    $('timeBox').hidden = mode !== 'play' || !worldOn;
+    if ((mode !== 'play' || !worldOn) && $('auto').checked) { $('auto').checked = false; $('auto').dispatchEvent(new Event('change')); }
+    $('worldMode').checked = worldOn;
+    // The Main screen shows the status itself, so the vitals panel steps aside there; the other windows keep it.
+    const onMain = mode === 'play' && !top && !WG.combatActive;
+    $('vitals').hidden = mode !== 'play' || onMain;
+    $('shell').classList.toggle('main-screen', onMain);
+    $('shell').classList.toggle('with-world', !!worldOn && mode === 'play');
     $('vitals').classList.toggle('in-combat', !!WG.combatActive);
     $('logBox').hidden = mode !== 'play';
     renderMenubar();
@@ -75,6 +82,7 @@
   };
   function renderHeader() {
     const s = WG.state, mode = WG.mode();
+    $('goalStop').hidden = !(WG.skipBusy && !WG.skipBusy.stop);
     const c = s && s.character;
     $('whoLine').textContent = c ? c.name + ' · ' + c.cls + ' · level ' + c.level : 'WorldGod';
     const loc = s && s.location;
@@ -98,15 +106,17 @@
     else if (mode === 'play') {
       const loc = s.location;
       if ((s.prompts || []).length) WG.setGoal('Next', 'Answer the choice waiting for you');
-      else if (WG.waitingUntil) WG.setGoal('Now', 'Waiting until ' + WG.waitingUntil + ' while the world moves');
+      else if (WG.skipBusy && WG.skipBusy.progress) WG.setGoal('Now', WG.skipBusy.progress);
       else if (loc && loc.asleep) WG.setGoal('Now', 'Asleep until ' + loc.asleep.until + '. Nothing you choose happens until you wake');
       else if (loc && loc.trip) WG.setGoal('Now', 'On the road, about ' + WG.minutesText(loc.trip.beats_left) + ' to go');
       else if (loc && loc.shift) WG.setGoal('Now', 'Working at ' + (loc.place ? loc.place.name : 'your post') + ' until ' + loc.shift.until);
-      else if (s.queued) WG.setGoal('Next', 'Advance a beat: ' + queuedLabel() + ' is chosen');
+      else if (s.queued) WG.setGoal('Next', (WG.worldMode() ? 'Advance a beat: ' : '') + queuedLabel() + ' is chosen');
       else WG.setGoal('Next', 'Choose what to do next');
     } else WG.setGoal('Next', 'Loading the game...');
   }
   WG.renderGoal = renderHeader;
+  // Stop lives in the goal bar, so it is there on every screen while a timed choice runs (walk, shift, sleep, wait).
+  $('goalStop').addEventListener('click', () => { WG.stopTimed(); $('goalStop').hidden = true; $('goalText').textContent = 'Stopping after this stretch…'; });
   // One beat is six in-game minutes, so a number of beats reads as hours and minutes.
   WG.minutesText = function (beats) {
     const mins = Math.round((beats || 0) * 6);
@@ -165,6 +175,7 @@
 
   // ---- The menu bar. Windows with no screen yet are disabled, and say so. ---------------------------------------
   const MENUS = [
+    {label: 'Main', icon: 'pin', main: true},
     {label: 'Status', icon: 'user', win: 'win-sheet'},
     {label: 'Pack', icon: 'bag', soon: true},
     {label: 'Skills', icon: 'book', win: 'win-tree'},
@@ -181,7 +192,8 @@
     }
     MENUS.forEach((m, i) => {
       const b = list.children[i].firstChild;
-      if (!m.soon && top && top.id === m.win) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+      const here = m.main ? !top : !!(!m.soon && top && top.id === m.win);
+      if (here) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
   }
   $('menubarList').addEventListener('click', e => {
@@ -189,6 +201,7 @@
     if (!b) return;
     const m = MENUS[Number(b.dataset.menu)];
     if (m.soon) { WG.toast(m.label + ' is coming soon', 'There is nothing to open here yet.'); return; }
+    if (m.main) { WG.stack.length = 0; WG.layout(); return; }   // back to the Main screen
     if (WG.top() && WG.top().id === m.win) return;
     WG.stack.length = 0;   // a menu is a place to go, not a step deeper
     WG.open(m.win, b);
@@ -219,11 +232,14 @@
   function renderLast(lc) {
     const box = $('lastCycle');
     if (!lc || lc.cycle == null) {
-      box.innerHTML = '<div class="window-body">' + WG.empty('Nothing has happened yet', 'Advance a beat and what happens to your character appears here.') + '</div>';
+      box.innerHTML = '<div class="window-body">' + WG.empty('Nothing has happened yet', WG.worldMode() ? 'Advance a beat and what happens to your character appears here.' : 'Choose something to do and what happens to your character appears here.') + '</div>';
       return;
     }
-    const lines = lc.events.length
-      ? lc.events.map(e => '<li><span>' + esc(e.text) + ' <span class="muted">(' + esc(e.kind) + ')</span></span></li>').join('')
+    // A timed choice that ran over several beats shows every beat's events (they include the last beat's own).
+    const over = WG.skipEvents || [];
+    const shown = over.length ? over : lc.events;
+    const lines = shown.length
+      ? shown.map(e => '<li><span>' + esc(e.text) + ' <span class="muted">(' + esc(e.kind) + ')</span></span></li>').join('')
       : '<li class="muted">Nothing happened to your character in this beat: ' + esc(lc.cycle) + '.</li>';
     box.innerHTML = '<p class="log-title">' + esc(WG.clockOf(lc.cycle)) + ': for your character</p><ul class="log-list">' + lines + '</ul>';
   }
@@ -238,8 +254,18 @@
     const j = await WG.post('/api/session/advance', {cycles: 1});
     WG.screens.combat.stopWatch();
     $('next').disabled = false;
-    if (!j.ok) { setCycleMsg(j.error, 'bad'); return; }
+    // A refusal always says why, here and as a notice, since the panel may be out of sight.
+    if (!j.ok) { setCycleMsg(j.error, 'bad'); WG.toast('Time did not pass', j.error, 'err'); return; }
     setCycleMsg(WG.clockOf(j.to_cycle) + '. That beat took ' + j.last_seconds.toFixed(2) + ' s.', 'good');
+    await WG.refresh();
+  });
+  // The designers' switch: adventure (the world waits for the player) or world (time runs on request, with the panel).
+  WG.worldMode = function () { return !!(WG.state && WG.state.mode === 'world'); };
+  $('worldMode').addEventListener('change', async () => {
+    const want = $('worldMode').checked ? 'world' : 'adventure';
+    const j = await WG.post('/api/session/mode', {mode: want});
+    if (!j.ok) { $('worldMode').checked = !$('worldMode').checked; WG.toast('Mode not changed', j.error, 'err'); return; }
+    WG.toast('World mode ' + (want === 'world' ? 'on' : 'off'), want === 'world' ? 'The world panel is back: time passes when you ask it to.' : 'The world waits for the player again.');
     await WG.refresh();
   });
   let autoTimer = null;
