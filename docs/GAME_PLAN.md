@@ -318,8 +318,9 @@ character, and combat has seats.
 | G2 location model | design done and revised for Daryl's answers (Thane), committed 7c6b2e0; 15 engine tasks, 4 front-end, 3 map. Building: T1 model and saves, T2 calendar, T8 graves and ids (Thane, finishing); T3 places content and validator written by Wren, tests pass, determinism holds (to be confirmed by the full suite). From 2026-12-03 the team is 3 agents: Thane (Sonnet) and two Haiku agents, which take over Seren's G1 browser checks and Atlas's M1 named features. Section 13.2 questions: proceeding on the recommendations until Daryl answers. |
 | G5 named features (M1) | done (Atlas, finished by Orin): rivers with seeded bends, hills, woods, marshes and ranges named on the map, fog hides names, 62 map tests. Committed 3ba7bbc. |
 | G5 map renderer | prototype done (Atlas): `topomap.py`, 18 tests pass (rechecked by Dracene), about 90 ms per map on PyPy. Three palettes, fog, legend. Not yet: phone width (needs a scroll container or the region view), a text list alternative outside the SVG, rivers and roads, region and settlement scales, wiring into the page. |
-| G3 vertical slice | engine and page committed (237294d, 3bfa292). Then, for the smithy errand end to end: a starting kit by class, real townsfolk names, Wait names what opens, services carry their action, an Equipment panel on Status, odd jobs (`work`, two 4-hour shifts a day, paid from the realm treasury within a daily budget, Daryl's choice), levy due and collected shown to the player. Lumi's live check passed except earning the first 100 coin in an aged world, which the treasury wage fixes (Thane, in progress). Then Daryl plays it. |
-| G4, G6 to G10 | not started |
+| G3 vertical slice | **done** (52a303e, 5ca85f7, 7befb47, 79bdff2): smithy errand, odd jobs, dungeon discovery (board, rumours, starter rank F dungeon), player holds on dungeons, companions who come to you, potions at the infirmary, Main screen with a Dungeons card, combat. Daryl played a full dungeon run 2026-12-05. |
+| G6 knowledge and hiding the sim | in progress: audit and proposal (Thane) |
+| G4, G7 to G10 | not started |
 
 ## Issues found during G0 to G2 (to schedule)
 
@@ -386,3 +387,20 @@ three were checked by Dracene.
   - **Check the fix** with `coinflow.py` and the 100-day balance bar.
 - **Gear names are generic** ("Iron martial weapon", "Wool light armour"): the naming is shared with CPU gear. Give
   pieces proper names (longsword, gambeson) with G7 (menus).
+- **TODO (Daryl, 2026-12-05): no stat requirements on skills or classes.**
+  - **The rule:**
+    - A skill is learned by being the right class at the right level. Skills that need another skill first stay as
+      they are.
+    - Basic classes have no requirement (already true).
+    - Advanced and epic classes need only a prerequisite class reached to a level.
+    - Special classes keep their own rules.
+  - **Today:** 670 of 703 skills need a stat. A blademaster's own Blade Mastery needs STR 16, so a new character can
+    go without it. All 43 advanced and epic classes with prerequisites also need stats.
+  - **Work:**
+    - Drop the stat check in `skills.learnable` and in the class change checks.
+    - Remove the `requires:` stats from skills.yaml and the `stats` part of class prerequisites in classes.yaml.
+    - Update the "locked" reasons and the "Learn a class" refusals.
+    - Rewrite the tests that expect a stat lock.
+  - **Cost:**
+    - Every character, CPU included, learns skills sooner, so all three digests move: re-record them once, on purpose.
+    - Rerun the 100-day balance check and retune dungeon and monster strength if fighters come out too strong.
