@@ -45,6 +45,36 @@ def fee(content) -> float:
     return (_cfg(content).get("inn") or {}).get("fee", FEE_DEFAULT)
 
 
+def rest_hour(content) -> dict:
+    """Config location.rest_hour: the beats, the keeper's fee and the share of hit points and mana an hour's rest gives back."""
+    return {"beats": 10, "fee": 0.5, "heal": 0.25, "mana": 0.25, **(_cfg(content).get("rest_hour") or {})}
+
+
+def can_rest(world, content, person) -> str:
+    """"" if a controlled person can rest an hour where they stand, else why not: the night's rules (an inn with a keeper), a busy character
+    refused, and the hour's own fee."""
+    from .money import _balance
+    why = can_sleep(world, content, person, "inn", world.cycle)
+    if why and why != "you cannot pay for a room":
+        return why
+    if person.shift:
+        return "you are busy"
+    if _balance(world, ("person", person.id)) + 1e-9 < rest_hour(content)["fee"]:
+        return "you cannot pay for a room"
+    return ""
+
+
+def start_rest(world, content, person) -> dict:
+    """Pay the keeper and hold the character for the hour; what they get back is given when it ends (activities.finish)."""
+    from . import activities
+    from .money import person_account, transfer
+    cfg = rest_hour(content)
+    keeper = keeper_of(world, person.place)
+    transfer(world, person_account(world, person), person_account(world, keeper), cfg["fee"], "an hour's rest at the inn")
+    out = activities.begin(world, content, person, "rest", int(cfg["beats"]), f"Resting at {world.places[person.place].name}", keeper.id, paid=cfg["fee"])
+    return {"rest_until": out["until"]}
+
+
 def is_asleep(person) -> bool:
     return person.asleep_until >= 0
 
@@ -108,6 +138,36 @@ def options(world, content, person, beat: int) -> dict:
         from .refusals import sleep_refusal
         offer["missing"], offer["next_step"] = sleep_refusal(world, content, person, places)
     return offer
+
+
+def menu_rows(world, content, person, beat: int) -> list:
+    """The verbs of sleep, as rows of the player's menu (they are intents, not actions: `intent` says which and the page calls its own endpoint):
+    sleep at the inn, sleep at home (a character with a home), and stop playing here. Each says its time, its cost, where it is done, and when it
+    cannot be done what is missing and the next step. Nothing is changed."""
+    from . import costs, playerchar, refusals
+    offer = options(world, content, person, beat)
+    rows = []
+    for at in ("inn", "home"):
+        if at == "home" and not person.home:
+            continue
+        why = can_sleep(world, content, person, at, beat)
+        row = {"action": f"sleep_at_{at}", "label": f"slept at {'the inn' if at == 'inn' else 'home'}", "target": None, "target_name": "",
+               "verb": f"Sleep {'at the inn' if at == 'inn' else 'at home'} until {offer['wakes']}", "eligible": not why, "reason": why,
+               "time": offer["time"], "cost": costs.cost_block(content, coin=fee(content) if at == "inn" else 0.0),
+               "where": "inn" if at == "inn" else "home", "group": "service", "intent": {"kind": "sleep", "at": at}}
+        if why:
+            row["missing"], row["next_step"] = refusals.sleep_refusal(world, content, person, {"inn": why if at == "inn" else "", "home": why if at == "home" else ""})
+        else:
+            row["missing"], row["next_step"] = [], None
+        rows.append(row)
+    away = playerchar.log_off_problem(world, person)
+    rows.append({"action": "log_off", "label": "stopped playing here", "target": None, "target_name": "", "verb": "Stop playing here",
+                 "eligible": not away, "reason": away, "time": {"kind": "instant", "beats": 0, "label": costs.INSTANT_LABEL},
+                 "cost": costs.cost_block(content), "where": "inn", "group": "service", "intent": {"kind": "log_off"},
+                 "missing": [], "next_step": None})
+    if away:
+        rows[-1]["missing"], rows[-1]["next_step"] = refusals.sleep_refusal(world, content, person, {"inn": "you can only sleep at an inn", "home": ""})             if away.startswith("a character can only") else ([{"what": "busy", "label": away}], None)
+    return rows
 
 
 def go_to_bed(world, content, person, at: str, beat: int) -> str:

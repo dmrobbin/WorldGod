@@ -118,6 +118,29 @@ def commission_enchant_item(world, client) -> Gear | None:
     return _pick_piece(world, client, "enchant", owned)
 
 
+def commission_picker(world, content, person, job: str) -> dict:
+    """What a commission lets the player choose, for the page (job "enchant" or "enhance"): the pieces they could hand over, each with its own
+    options and price, and for an enchantment the grades of essence they carry. The choices go back as `choices` {"piece", "option", "essence"}
+    (session.interact), and the first piece, the best essence and a random option are what no choice means. Reads only."""
+    cfg = content.config["gear"]["enchantment"]
+    out = {"job": job, "pieces": [], "essences": []}
+    if job == "enchant":
+        owned = [g for g in world.gear.values() if g.owner == person.id and not g.enchantment and g.custody is None and enchant_options_for(content, g)]
+        for g in sorted(owned, key=lambda g: (-value(world, g), g.id)):
+            options = [{"id": o, "label": cfg["options"][o]["label"], "rarity": cfg["options"][o]["rarity"], "cost": enchant_cost(content, o),
+                        "success": enchant_success(content, o), "description": cfg["options"][o].get("description", "")} for o in enchant_options_for(content, g)]
+            out["pieces"].append({"id": g.id, "label": label(g), "options": options})
+        for grade in "FEDCBA":
+            count = int(person.inventory.get(f"brood_essence_{grade}", 0.0))
+            if count >= 1:
+                out["essences"].append({"grade": grade, "count": count, "strength": cfg["tier_strength"][grade]})
+    else:
+        cap = enhance_cap(content)
+        for g in sorted((g for g in world.gear.values() if g.owner == person.id and g.enhancement < cap and g.custody is None), key=lambda g: (-value(world, g), g.id)):
+            out["pieces"].append({"id": g.id, "label": label(g), "enhancement": g.enhancement, "cost": enhance_cost(content, g.enhancement, world, None)})
+    return out
+
+
 def can_enhance(content, person) -> bool:
     """A person of a crafter class (config gear.enhancement.crafters) can work gold into gear. The gate is the class,
     not a skill: the crafter's skills change the odds and the cost (see enhance_chance and enhance_cost)."""

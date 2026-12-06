@@ -325,6 +325,9 @@ def _describe(action: dict, actor, world: World, target_id: str | None) -> str:
         target_name = "a hidden presence" if target.hidden else target.name
     elif target_id in world.regions:
         target_name = world.regions[target_id].name
+    elif target_id in world.content.config["market"]["base_prices"]:  # a material sold from the pack (counter.py)
+        from .counter import label as material_label
+        target_name = material_label(target_id).lower()
     elif target_id in ((world.content.config.get("knowledge") or {}).get("items") or {}):  # something read from the pack (lore.py)
         target_name = f"the {world.content.config['knowledge']['items'][target_id]['label'].lower()}"
     # Player crimes are public news, so the thief stays anonymous. Hidden people stay unseen.
@@ -378,6 +381,19 @@ def _apply_action(intent: Intent, world: World, content, rng, n: int) -> None:
         text += result["bought_potion"]
     if result.get("heard"):
         text += f": {result['heard']}"
+    for key in ("sold", "signed_on", "bought_kit"):  # the counters (counter.py)
+        if result.get(key):
+            text += result[key]
+    if result.get("pray_until"):
+        text += f", until {result['pray_until']}"
+    if result.get("rest_until"):
+        text += f", until {result['rest_until']}"
+    if result.get("treat_until"):
+        text += f", until {result['treat_until']} for {result['treat_price']:g} coin"
+    if result.get("drank"):
+        text += result["drank"]
+    if result.get("lesson"):
+        text += f": {result['lesson'].replace('_', ' ')}, until {result['lesson_until']}"
     for key in ("told", "bought_lore", "read_lore"):  # what a person told, what was bought, what a thing read said (lore.py)
         if result.get(key):
             text += f": {result[key]}"
@@ -429,6 +445,9 @@ def apply_instant(world: World, content, intent: Intent, seq: int) -> list[Event
     beat's stream and a replay draws the same. Its events carry the beat the world stands at. Returns the events it made."""
     n = world.cycle
     start = len(world.events)
+    if intent.kind == "offer":  # a player accepts or declines what has been offered them
+        from . import offers
+        return offers.apply(world, content, intent.actor_id, (intent.payload or {}).get("offer", ""), bool((intent.payload or {}).get("accept")))
     if intent.kind == "party":  # a player takes companions along (or goes on alone): no action, no randomness
         from . import party
         return party.apply(world, content, intent.actor_id, list((intent.payload or {}).get("companions") or []))

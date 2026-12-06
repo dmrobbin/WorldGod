@@ -4,7 +4,7 @@ The player names the dungeon, the companions who go with them, and their choices
 intent that enters. The run then uses those choices and never stops to ask:
   - "chests": "open" (the default) or "skip" (a cleared room's chests stay where they are)
   - "camp": "use" (the default) or "skip" (the party keeps its camp kit in a safe room)
-  - "loot": "sell" (the default: what the party carries out goes to the region's market) or "keep" (into the
+  - "loot": "sell" (the default: what the party carries out goes to the region's market) or "carry" ("keep" is the old word for it: into the
     controlled person's own inventory)
 A fight in the run waits on the player's turns through their seat (see combat.seated_controllers).
 """
@@ -78,7 +78,7 @@ def enter_dungeon(world, content, person, dungeon_id, companion_ids, choices: di
         record["reason"] = "; ".join(record["log"]) or f"the dungeon is {record['outcome']}"
         return record
 
-    if (choices or {}).get("loot", "sell") == "keep":
+    if (choices or {}).get("loot", "sell") in ("carry", "keep"):
         for item, qty in party.stash.items():
             person.inventory[item] = person.inventory.get(item, 0.0) + qty
     else:

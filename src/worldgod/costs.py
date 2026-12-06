@@ -130,6 +130,26 @@ def _priced(world, content, person, action: dict, target_id) -> tuple[float, flo
     if effects.get("buy_potion"):
         from . import potions
         coin += potions.price(content)
+    if effects.get("lesson") and target_id in world.npcs:
+        from .progression import training_cost
+        coin += training_cost(content, world.npcs[target_id].cls)
+    if effects.get("sell_goods") and target_id in (person.inventory or {}):
+        from . import counter
+        earns = counter.quote(world, world.content, person, target_id, effects["sell_goods"])[1]
+    if effects.get("sign_on"):
+        from . import counter
+        coin += counter.sign_on_cfg(content)["fee"]
+    if effects.get("guild_rest"):
+        coin += content.config["guild"]["inn_cost"]
+    if effects.get("buy_camp_kit"):
+        from . import counter
+        coin += counter.camp_kit_price(content)
+    if effects.get("rest"):
+        from . import sleeping
+        coin += sleeping.rest_hour(content)["fee"]
+    if effects.get("treat_wounds"):
+        from . import healing
+        coin += healing.treat_price(world, content, person)
     if effects.get("buy_lore"):
         from . import lore
         coin += lore.price(content, effects["buy_lore"])
@@ -155,6 +175,34 @@ def _priced(world, content, person, action: dict, target_id) -> tuple[float, flo
     return coin, earns, ready
 
 
+HERE_TARGETS = ("employer_here", "talker_here", "ready_gear", "gear_in_custody", "companion_here", "follower_here")   # verbs that need a person or a thing where you stand, whatever the place
+
+
+def group_of(content, action_id: str) -> str:
+    """The menu group of an action (actions.yaml `group`): service, work, craft, pack, realm, crime, scholar, fight or other. A skill's fight verb
+    (it targets a hostile) is a fight whatever the file says."""
+    action = content.actions[action_id]
+    if action.get("group"):
+        return action["group"]
+    return "fight" if action.get("target") == "hostile_in_region" else "other"
+
+
+def where_of(content, action_id: str) -> str:
+    """Where a player does an action: the kind of place ("smithy"), "here" (with a person or thing where they stand), or "anywhere". The page lists
+    a verb in the place it names and keeps nothing of its own (it used to hold a list of ids)."""
+    action = content.actions[action_id]
+    kinds = (getattr(content, "places", None) or {}).get("kinds", {})
+    venue = action.get("player_venue") or action.get("venue")
+    if venue in kinds:
+        return venue
+    target = action.get("target")
+    if venue == "target" or target in ("smith_in_region", "enchanter_in_region", "healer_in_region", "trainer_in_region"):
+        from .refusals import provider_place_kinds
+        found = sorted(provider_place_kinds(content, target)) if target else []
+        return found[0] if found else "here"
+    return "here" if target in HERE_TARGETS or venue == "work" else "anywhere"
+
+
 def target_name(world, target_id) -> str | None:
     """What to call a target on a button: a person's name, a region's name, a piece of gear as the game labels it."""
     if target_id in world.npcs:
@@ -164,6 +212,9 @@ def target_name(world, target_id) -> str | None:
     if target_id in world.gear:
         from .gear import label
         return label(world.gear[target_id])
+    if target_id in ((getattr(world.content, "config", None) or {}).get("market") or {}).get("base_prices", {}):  # a material to sell (counter.py)
+        from .counter import label as item_label
+        return item_label(target_id)
     items = ((getattr(world.content, "config", None) or {}).get("knowledge") or {}).get("items") or {}
     if target_id in items:  # something carried to read (lore.py)
         return items[target_id]["label"]
@@ -185,11 +236,29 @@ def verb_for(world, content, person, action_id: str, target_id=None) -> str:
         else:
             text = text.replace("{from}", str(item.enhancement)).replace("{to}", str(item.enhancement + 1))
     name = target_name(world, target_id)
-    if name is None and "{target}" in text:  # no one here to name: say the place instead ("Take odd jobs at The Stearkel Tongs")
+    if name is None and "{target}" in text and "{class}" not in text:  # no one here to name: say the place instead ("Take odd jobs at The Stearkel Tongs")
         here = world.places.get(person.place)
         if here is not None:
             text = re.sub(r"(for|with|from) \{target\}", f"at {here.name}", text)
+    if "{qty}" in text:  # a sale says how much of it there is, and how much of that the buyer can pay for
+        from . import counter
+        where = content.actions[action_id].get("effects", {}).get("sell_goods", "market")
+        everything, how_much, _ = counter.sale_words(world, content, person, target_id, where)
+        text = text.replace("{all}", everything).replace("{qty}", how_much)
+    if "{class}" in text:  # a lesson names what it teaches (with no master it reads "Learn a class from someone", not "at the smithy")
+        teacher = world.npcs.get(target_id)
+        text = text.replace("{class}", teacher.cls.replace("_", " ") if teacher is not None else "a class")
     return text.replace("{target}", name or "someone")
+
+
+def plain_verb(content, action_id: str) -> str:
+    """An action's button words with no target in them, for a list of what a character can do: "Take odd jobs for {target}" reads "Take odd jobs"."""
+    import re
+    text = content.actions[action_id].get("verb") or content.actions[action_id].get("label", action_id)
+    text = re.sub(r"\s*\([^()]*\)", "", text)  # (+{from} -> +{to})
+    text = re.sub(r"\s+(for|with|from|to|on|at|by)\s+\{[^}]*\}", "", text)
+    text = re.sub(r"\s*\{[^}]*\}", "", text)
+    return text.strip()
 
 
 def describe(world, content, person, action_id: str, target_id=None) -> dict:

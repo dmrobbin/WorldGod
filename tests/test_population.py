@@ -23,7 +23,8 @@ def fresh(content, seed="population-test"):
 def test_the_land_starts_with_its_commoners(content):
     world = fresh(content)
     commoners = [n for n in world.npcs.values() if n.id.startswith("commoner-capital-0-")]
-    assert len(commoners) == content.world["regions"]["capital"]["commoners"]
+    made = sum(1 for n in world.npcs.values() if n.region == "capital" and n.id.startswith(("master-", "enchanter-")))  # each master the services needed took a villager's place (retirees.seed_services)
+    assert made and len(commoners) == content.world["regions"]["capital"]["commoners"] - made
     assert all(n.faction is None and n.cls == "villager" for n in commoners)
 
 

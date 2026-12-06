@@ -20,6 +20,10 @@ from worldgod import creation, inputlog, session  # noqa: E402
 from worldgod.content import load_content  # noqa: E402
 
 CONTENT_DIR = ROOT / "content"
+# the player services G4 added: the script picks the first eligible verb in the menu's order and was recorded before they existed, so it leaves them to the tour
+# (tests/test_service_tour.py). New services go here too.
+SERVICES_SINCE_G4 = {"rest_at_inn", "treat_wounds", "drink_potion", "sell_at_market", "sell_at_guild", "sign_on_guild", "rest_at_guild", "buy_camp_kit",
+                     "pray", "ask_along", "part_ways"}
 SEED = "scripted-playtest"
 CYCLES = 30
 PLAYER = "scripted"
@@ -48,7 +52,7 @@ def run(cycles: int = CYCLES) -> dict:
             session.queue_enter(PLAYER, options["dungeons"][0]["id"], [], {})
             entered += 1
         # 3. the first eligible action on the menu, every cycle (the menu is in a fixed order)
-        eligible = [entry for entry in view["menu"] if entry["eligible"]]
+        eligible = [entry for entry in view["menu"] if entry["eligible"] and "intent" not in entry and entry["action"] not in SERVICES_SINCE_G4]
         if eligible:
             session.queue_action(PLAYER, eligible[0]["action"], eligible[0]["target"])
         session.advance(1)
@@ -109,6 +113,7 @@ def run_to_dungeon(seed: str, max_beats: int, log_path=None) -> dict:
     setup = {"region": world.npcs[person].region}
     locations.put(world, world.npcs[person], SETUP_SITE, locations.first_place(world, world.sites[SETUP_SITE], "square"))
     world.npcs[person].home_region = world.npcs[person].region  # the character begins here, so this country's settlements are the ones they know (G6 S5)
+    world.npcs[person].guild_card = "signed-on"  # the sign-on at the guild hall (G4 S5) is not what this run is about
     setup["moved_to"] = SETUP_SITE
     log.line(f"start seed={seed} max_beats={max_beats} setup={setup}")
     signatures = []
@@ -146,7 +151,7 @@ def run_to_dungeon(seed: str, max_beats: int, log_path=None) -> dict:
                             continue  # too far to come: ask the next
                         log.line(f"beat {world.cycle}: sends for {candidate['id']}")
                         break
-        eligible = [entry for entry in view["menu"] if entry["eligible"]]
+        eligible = [entry for entry in view["menu"] if entry["eligible"] and "intent" not in entry and entry["action"] not in SERVICES_SINCE_G4]
         if eligible:
             session.queue_action(PLAYER, eligible[0]["action"], eligible[0]["target"])
 

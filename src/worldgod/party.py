@@ -207,3 +207,29 @@ def follow(world, content, beat: int | None = None) -> None:
     else:
         world.settings.pop("gathering", None)
     locations.invalidate(world)
+
+
+def asking_place(world, content, leader) -> bool:
+    """Whether the leader stands at a place where companions are asked (config companions.places: the guild hall and the inn)."""
+    place = world.places.get(leader.place) if leader.place else None
+    return place is not None and place.kind in (content.config.get("companions") or {}).get("places", ["guild_hall", "inn"])
+
+
+def candidates(world, content, leader) -> list:
+    """Whom a player's character could ask to come along from where they stand: fighters they know (those met, whoever stands with them, the guild's
+    roster at the hall) who are free and not already following, those standing here first, then by level, as many as config companions.menu_max."""
+    from . import knowledge
+    if not asking_place(world, content, leader) or leader.shift or leader.trip is not None:
+        return []
+    cfg = content.config.get("companions") or {}
+    follows = set(members(world, leader.id))
+    out = []
+    for oid in sorted(knowledge.known_people(world, content, leader)):
+        other = world.npcs.get(oid)
+        if other is None or oid in follows or oid == leader.id or other.controlled_by:
+            continue
+        if problem(world, content, leader, members(world, leader.id) + [oid]):
+            continue
+        out.append(other)
+    out.sort(key=lambda o: (not (o.place == leader.place and o.site == leader.site), -o.level, o.id))
+    return [o.id for o in out[:cfg.get("menu_max", 8)]]

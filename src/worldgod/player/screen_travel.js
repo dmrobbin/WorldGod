@@ -85,8 +85,8 @@
     }
     if (view.shift) {
       box.innerHTML = '<div class="window cool"><div class="in"><div class="window-body">' +
-        '<p class="lab">' + WG.icon('bag') + ' On a shift</p>' +
-        '<p class="reason">' + esc(WG.shiftReason(view.loc)) + '. You can sleep once it ends.</p></div></div></div>';
+        '<p class="lab">' + WG.icon('bag') + ' ' + esc(view.shift.label || 'Busy') + '</p>' +
+        '<p class="reason">' + esc(WG.busyText(view.loc)) + '. You can sleep once it ends.</p></div></div></div>';
       return;
     }
     const s = view.sleep || {};
@@ -127,8 +127,9 @@
     say(j);
     if (!j.ok) load();
   }
+  // Sleeping at an inn or at home, and waking, are the same intent the place screen sends (screen_location: WG.sleepAt).
   async function sleepAt(at) {
-    const j = await WG.runTimed({sleep: at}, null, at === 'wake' ? 'Waking' : 'Sleeping');
+    const j = await WG.sleepAt(at);
     say(j);
     if (!j.ok) load();
   }

@@ -320,7 +320,8 @@ character, and combat has seats.
 | G5 map renderer | prototype done (Atlas): `topomap.py`, 18 tests pass (rechecked by Dracene), about 90 ms per map on PyPy. Three palettes, fog, legend. Not yet: phone width (needs a scroll container or the region view), a text list alternative outside the SVG, rivers and roads, region and settlement scales, wiring into the page. |
 | G3 vertical slice | **done** (52a303e, 5ca85f7, 7befb47, 79bdff2): smithy errand, odd jobs, dungeon discovery (board, rumours, starter rank F dungeon), player holds on dungeons, companions who come to you, potions at the infirmary, Main screen with a Dungeons card, combat. Daryl played a full dungeon run 2026-12-05. |
 | G6 knowledge and hiding the sim | **done** (af41b61 and the next commit): hidden numbers, god view switch, words for dungeons and foes, knowledge growth (fog, Ask about, maps, field guides, bestiary), news from elsewhere. See docs/KNOWLEDGE_G6.md. Open: foe notes on a second fight and guide entries not seen live; a cleared dungeon leaves a gap until the next starter. |
-| G4, G7 to G10 | not started |
+| G4 | built (S0 to S9, docs/SERVICES_G4.md build notes); waiting for Lumi's live pass |
+| G7 to G10 | not started |
 
 ## Issues found during G0 to G2 (to schedule)
 

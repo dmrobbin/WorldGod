@@ -50,9 +50,9 @@ def test_every_settlement_has_a_site_with_its_plan_and_more_where_its_staff_need
 
 
 def test_the_demo_has_about_a_hundred_places_and_the_plan_sizes_hold(world):
-    assert len(world.places) == 87 and len(world.sites) == 11
+    assert len(world.places) == 91 and len(world.sites) == 11  # (87 before every town had a trainers' hall and its workshop an enchanter)
     counts = Counter(p.kind for p in world.places.values())
-    assert counts["guild_hall"] == 1 and counts["trainer_hall"] == 1 and counts["mouth"] == 1 and counts["shrine"] == 1
+    assert counts["guild_hall"] == 1 and counts["trainer_hall"] == 4 and counts["mouth"] == 1 and counts["shrine"] == 1
     assert counts["gate"] == counts["square"] == counts["outskirts"] == counts["hall"] == 9  # one in each settlement
     assert not [k for k in counts if k in ("home", "homes")]  # a home is never a place
 
@@ -157,7 +157,8 @@ def test_a_site_named_in_world_yaml_is_honoured(world):
 
 def test_the_retired_masters_live_where_the_trainers_hall_is_and_the_retired_guards_are_off_duty(world):
     masters = [n for n in world.npcs.values() if "trainer" in n.tags]
-    assert masters and all(world.places[n.workplace].kind == "trainer_hall" and n.home == "settlement:capital-capital" for n in masters)
+    assert masters and all(world.places[n.workplace].kind == "trainer_hall" and n.home == world.places[n.workplace].site for n in masters)  # each lives where their hall is
+    assert {n.home for n in masters if "retired" in n.tags} == {"settlement:capital-capital"}  # the retired five are in the first city; the other towns' masters are theirs
     retired = [n for n in world.npcs.values() if "retired" in n.tags and "trainer" not in n.tags]
     assert retired and all(n.workplace == "" for n in retired)
 
@@ -266,6 +267,8 @@ def test_a_format_1_save_gets_the_same_places_as_a_fresh_build_of_its_seed(conte
         shutil.copyfileobj(src, dst)
     migrated = saves.load("old", content).world
     fresh = build_world(content, "fixture-v1")
+    for made in [i for i in fresh.npcs if i.startswith(("master-", "enchanter-"))]:  # the people G4 added to the world are not in a save made before them
+        del fresh.npcs[made]
     assert len(migrated.temples) >= len(fresh.temples)  # a faction has built a shrine in the 13 beats the save has run
     fresh.temples = {k: copy.copy(v) for k, v in migrated.temples.items()}  # so give the fresh world the same shrines
     placebuild.build_places(fresh, content)

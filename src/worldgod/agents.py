@@ -40,6 +40,9 @@ def _candidate_targets(action: dict, npc, world: World) -> list[str | None]:
         return sorted(world.regions[npc.region].neighbors)
     if kind == "trainer_in_region":  # anyone else here may teach; the rules decide who can afford and qualify
         # the list for everyone of this class in this region is shared during a decision phase; only the asker is removed
+        if getattr(npc, "controlled_by", ""):  # a player learns only from a master who teaches at a hall (activities.teaches)
+            from .activities import teaches
+            return [o.id for o in people() if o.cls != npc.cls and o.id != npc.id and teaches(world, world.content, o)]
         if scope != "region":
             return [o.id for o in people() if o.cls != npc.cls and o.id != npc.id]
         others = world.memo(("trainers", npc.region, npc.cls),
@@ -67,6 +70,21 @@ def _candidate_targets(action: dict, npc, world: World) -> list[str | None]:
         return sorted(o for o in people_at(world, npc.place)
                       if o != npc.id and not world.npcs[o].controlled_by and not world.npcs[o].hidden and "wild" not in world.npcs[o].tags
                       and (world.npcs[o].workplace == npc.place or o in (npc.met or [])) and can_ask(world, world.content, npc, world.npcs[o]))
+    if kind == "follower_here":  # whoever follows the player's character
+        if not getattr(npc, "controlled_by", ""):
+            return []
+        from .party import members
+        return members(world, npc.id)
+    if kind == "companion_here":  # a fighter the player could ask along, at the places config companions.places names (party.py)
+        if not getattr(npc, "controlled_by", ""):
+            return []
+        from .party import candidates
+        return candidates(world, world.content, npc)
+    if kind == "sellable_in_pack":  # the materials a player's character carries that the market trades in (counter.py)
+        if not getattr(npc, "controlled_by", ""):
+            return []
+        from .counter import sellable
+        return sellable(world, world.content, npc)
     if kind == "readable_in_pack":  # what a player's character carries to read: the map and the guide (lore.py)
         if not getattr(npc, "controlled_by", "") or not npc.inventory:
             return []
@@ -129,18 +147,27 @@ def available_actions(npc, world: World, content) -> list[str]:
     if getattr(npc, "controlled_by", ""):  # a player can use every service a place offers, whatever their class (docs/LOCATION_MODEL.md, 5)
         services = (getattr(content, "places", None) or {}).get("services", {})
         extras = list(dict.fromkeys([*(s["action"] for s in services.values() if s.get("action")),  # (once each: a service's action is not listed again below)
-                                     "collect_gear", "work", "ask_rumours", "read_notice_board", "ask_about", "buy_map", "buy_field_guide", "read_lore"]))
+                                     "collect_gear", "work", "ask_rumours", "read_notice_board", "ask_about", "buy_map", "buy_field_guide", "read_lore", "learn_class", "drink_potion", "rest_at_inn", "sell_at_market", "sell_at_guild", "sign_on_guild", "rest_at_guild", "buy_camp_kit", "buy_essence", "pray", "ask_along", "part_ways"]))
         available += [a for a in extras if a in content.actions and a not in available]
     from .skills import skill_actions
     available += [a for a in skill_actions(npc, content, world) if a not in available]
     return available
 
 
-def player_menu(world: World, content, person) -> list[dict]:
+def player_menu(world: World, content, person, adventure: bool = False) -> list[dict]:
     """Every action a controlled person could take, with each target: the same candidates the CPU scores, but
-    unscored. Each entry says whether it can be taken now and, if not, why. Sorted so the eligible ones come first."""
+    unscored. Each entry says whether it can be taken now and, if not, why. Sorted so the eligible ones come first.
+
+    Each entry also says `where` (the kind of place it is done at, "here" or "anywhere") and `group` (service, work, craft, pack, realm, crime,
+    scholar, fight, other): the page lists a verb where it belongs and keeps no list of ids. With `adventure` the groups config `menu.adventure_hides`
+    names (the realm's levers, crime, research, skill fights) are left out: a player's adventure is not the realm's work. Only this menu is
+    filtered: `available_actions`, which the autopilot and the CPU score, is not."""
+    from . import costs
+    hidden = set((content.config.get("menu") or {}).get("adventure_hides") or []) if adventure else set()
     entries = []
     for action_id in available_actions(person, world, content):
+        if hidden and costs.group_of(content, action_id) in hidden:
+            continue
         action = content.actions[action_id]
         targets = _candidate_targets(action, person, world)
         kind = action.get("target")
@@ -148,10 +175,16 @@ def player_menu(world: World, content, person) -> list[dict]:
             # no one to deal with here: say where one is to be found, so the menu is never just silent
             entries.append({"action": action_id, "label": action.get("label", action_id), "target": None, "eligible": False,
                             "reason": where_to_find(world, content, kind)})
+        if not targets and kind == "companion_here":  # no one to ask here: say where fighters are to be found
+            from .party import asking_place
+            entries.append({"action": action_id, "label": action.get("label", action_id), "target": None, "eligible": False,
+                            "reason": "no one here is free to come along" if asking_place(world, content, person) else "fighters are asked at the guild hall or an inn"})
         if not targets and kind == "employer_here":  # no one to work for here: say where the odd jobs are
             from .work import nobody_hiring
             entries.append({"action": action_id, "label": action.get("label", action_id), "target": None, "eligible": False,
                             "reason": nobody_hiring(world, content, person)})
+        if len(targets) > 1 and kind in ((content.config.get("menu") or {}).get("one_row_kinds") or []):  # the staff all give it alike: one row
+            targets = [next((t for t in targets if requirements_met(action, person, world, t) is None), targets[0])]
         for target_id in targets:
             reason = requirements_met(action, person, world, target_id)
             entries.append({"action": action_id, "label": action.get("label", action_id), "target": target_id,
@@ -160,6 +193,22 @@ def player_menu(world: World, content, person) -> list[dict]:
     memo: dict = {}  # steps every ineligible entry would repeat (where to earn coin) are worked out once per menu
     for entry in entries:
         entry.update(for_entry(world, content, person, entry, memo))  # time, cost, and for a refusal what is missing and the next step
+        entry["where"], entry["group"] = costs.where_of(content, entry["action"]), costs.group_of(content, entry["action"])
+        if content.actions[entry["action"]].get("effects", {}).get("lesson") and entry["target"] in world.npcs:  # what the class would do, before anything changes
+            from .progression import preview
+            entry["preview"] = preview(world, content, person, world.npcs[entry["target"]].cls)
+        handed = content.actions[entry["action"]].get("effects", {}).get("hand_over_gear")
+        if handed:  # what a commission lets the player pick: the piece, the enchantment and the essence
+            from .gear import commission_picker
+            entry["picker"] = commission_picker(world, content, person, "enchant" if handed == "enchant" else "enhance")
+        if content.actions[entry["action"]].get("target") == "sellable_in_pack":  # how much of it there is, and what it is worth to them
+            from .counter import quote
+            where = content.actions[entry["action"]]["effects"]["sell_goods"]
+            entry["carried"] = round((person.inventory or {}).get(entry["target"], 0.0), 2)  # all of it in the pack
+            entry["qty"] = round(quote(world, content, person, entry["target"], where)[0], 2)  # and how much of that the buyer's purse takes now
+        if content.actions[entry["action"]].get("effects", {}).get("sign_on"):  # the short card of what signing on gives
+            from .counter import sign_on_card
+            entry["preview"] = sign_on_card(content)
         if entry["target"] is not None:  # the name the page shows for the target: it never shows the id
             from .costs import target_name
             entry["target_name"] = target_name(world, entry["target"]) or ""

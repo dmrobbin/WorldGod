@@ -40,5 +40,54 @@ def seed(world, content) -> list:
     return made
 
 
+def _seats(world, content, kind: str) -> list:
+    """The settlements (id order) whose plan starts with at least one place of this kind: [(settlement, how many)]."""
+    plans = (content.places or {}).get("plans") or {}
+    return [(s, plans.get(s.kind, {}).get(kind, 0)) for s in sorted(world.settlements.values(), key=lambda s: s.id) if plans.get(s.kind, {}).get(kind, 0) > 0]
+
+
+def _new_master(world, content, pid: str, cls: str, level: int, site: str, tag: str, archetype: str | None = None, region: str | None = None):
+    """A person made when the world is made, to live in a given settlement (the tag `at:<site>` is read by placebuild.pick_home) and work there."""
+    from .names import name_person
+    spec = content.classes[cls]
+    person = NPC(id=pid, name=name_person(world, content, pid) or f"Master {cls.replace('_', ' ').title()}", faction=None, region=region or world.settlements[site.split(":", 1)[1]].region,
+                 archetype=archetype or spec.get("archetype", "villager"), protected=True, cls=cls, order_affinity=50.0)
+    initialise(person, spec, world, content, start_level=level)
+    person.rank = content.config["ranks"]["letters"][-1]
+    person.tags.extend([tag, f"at:{site}"])
+    world.npcs[pid] = person
+    commoners = sorted((i for i in world.npcs if i.startswith(f"commoner-{person.region}-0-")), reverse=True)
+    if commoners:  # they take the place of a villager, so the region is no fuller than the world file made it
+        del world.npcs[commoners[0]]
+    return person
+
+
+def seed_services(world, content) -> list:
+    """The people a player's services need that the world did not start with (docs/SERVICES_G4.md, S2 and S6): masters at the trainers' hall of every
+    town and city (the retired five already teach in the first city), and an enchanter at each workshop. Both are settings in config
+    (retirees.regional, gear.enchantment.seeded): leave either out and none are made. Done once, when the world is made, before places are built."""
+    made = []
+    regional = content.config["retirees"].get("regional")
+    first = sorted(r.region for r in world.settlements.values() if r.kind == "city")
+    first_region = first[0] if first else sorted(world.regions)[0]
+    if regional:
+        from .placebuild import site_id, SETTLEMENT
+        k = 0
+        for settlement, _ in _seats(world, content, "trainer_hall"):
+            if settlement.region == first_region and settlement.kind == "city":
+                continue  # the retired masters teach here
+            for j in range(regional["per_hall"]):
+                cls = regional["classes"][k % len(regional["classes"])]
+                k += 1
+                made.append(_new_master(world, content, f"master-{settlement.id}-{j + 1}", cls, regional["level"], site_id(SETTLEMENT, settlement.id), "trainer", archetype="villager"))
+    seeded = content.config["gear"]["enchantment"].get("seeded")
+    if seeded:
+        from .placebuild import site_id, SETTLEMENT
+        for settlement, workshops in _seats(world, content, "workshop"):
+            for j in range(workshops * seeded["per_workshop"]):
+                made.append(_new_master(world, content, f"enchanter-{settlement.id}-{j + 1}", seeded["class"], seeded["level"], site_id(SETTLEMENT, settlement.id), "enchanter"))
+    return made
+
+
 def is_retired(person) -> bool:
     return "retired" in person.tags

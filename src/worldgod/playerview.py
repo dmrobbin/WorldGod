@@ -3,6 +3,7 @@ their own numbers). Two blocks, both plain JSON-able dicts, built from the world
 
 numbers(world, content, person) -> {
     "level": int, "class": str, "rank": "F".."A", "power": float, "coin": float,
+    "pack": [{"id": "iron", "label": "Iron", "count": 3.0, "unit": 2.0, "value": 6.0}],   # materials carried, with what the market pays for one
     "consumables": [{"id": "healing_potion", "label": "Healing potion", "count": int, "use": "fight", "heals": 15}, {"id": "camp_kit", "label": "Camp kit", "count": int, "use": "camp"}],
     "hp":  {"now": float, "max": float},
     "mp":  {"now": float, "max": float, "reserved": float},       # max is the whole pool; what the passives hold back is "reserved"
@@ -59,7 +60,10 @@ pending_levy(world, content, person) -> {"count": int, "estimate": float, "arriv
                                   # session.player_view puts it under "pending_levy": coin the character has set up (extort, plunder) that
                                   # lands on the slow clock; when it lands the log says "Levy collected: +X coin (...)"
 
-The menu (agents.player_menu, in session.player_view["menu"]) gains these keys on every entry (docs/TOWN_AND_TIME.md, T1; the old keys stay):
+The menu (agents.player_menu, in session.player_view["menu"]) also says on every entry `where` (the kind of place the verb is done at, "here" for
+with a person or thing where you stand, or "anywhere") and `group` (service, work, craft, pack, realm, crime, scholar, fight, other); in adventure
+mode the realm, crime, scholar and fight groups are not listed (config menu.adventure_hides). It gains these keys on every entry
+(docs/TOWN_AND_TIME.md, T1; the old keys stay):
 
     "verb":      str   # the button's words, an imperative with the target filled in: "Take odd jobs for Brannoc", "Improve gear (+0 → +1)",
                        # "Drill new recruits". `label` stays the log's past tense ("took odd jobs for {target}"); the page shows `verb`.
@@ -130,6 +134,19 @@ def consumables(content, person) -> list:
     return out
 
 
+def pack(world, content, person) -> list:
+    """The materials the character carries (the loot of the dungeons), each with what the market would pay for one now: [{"id", "label", "count",
+    "unit", "value"}], most valuable first. The sale itself is a menu entry (sell_at_market, sell_at_guild)."""
+    from . import counter
+    from .money import price
+    out = []
+    for item in counter.sellable(world, content, person):
+        count = round(float(person.inventory[item]), 2)
+        unit = round(price(world, person.region, item), 2) if person.region in world.regions else 0.0
+        out.append({"id": item, "label": counter.label(item), "count": count, "unit": unit, "value": round(count * unit, 1)})
+    return sorted(out, key=lambda r: (-r["value"], r["id"]))
+
+
 def numbers(world, content, person) -> dict:
     fighter = combatant_of_person(world, person)
     cfg = content.config["character"]
@@ -139,7 +156,7 @@ def numbers(world, content, person) -> dict:
     held = reserved(world, person)
     return {
         "level": person.level, "class": person.cls, "rank": person.rank, "power": round(person.power, 1),
-        "coin": round(person.wealth, 1), "consumables": consumables(content, person),
+        "coin": round(person.wealth, 1), "consumables": consumables(content, person), "pack": pack(world, content, person),
         "hp": {"now": round(fighter.hp, 1), "max": round(fighter.max_hp, 1)},
         "mp": {"now": round(fighter.mp, 1), "max": round(pool, 1), "reserved": round(held, 1)},
         "xp": {"now": round(person.xp, 1), "level_start": round(start, 1), "next": None if nxt is None else round(nxt, 1),

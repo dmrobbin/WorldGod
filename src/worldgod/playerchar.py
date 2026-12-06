@@ -67,6 +67,20 @@ def abandon(world, player_id: str) -> str | None:
     return None
 
 
+def log_off_problem(world, person) -> str:
+    """"" if this character could log off where they stand, else why not (the rule log_off applies)."""
+    if person.held or person.stand_in:
+        return "they are already logged off"
+    if world.sites:
+        from .locations import home_place_id
+        from .sleeping import lodging_here
+        if not lodging_here(world, world.content, person) and not (person.home and person.place == home_place_id(person)):
+            return "a character can only log off at an inn or at home"
+    elif not any(s.region == person.region for s in world.settlements.values()):
+        return "a character can only log off in a town"
+    return ""
+
+
 def log_off(world, player_id: str) -> str | None:
     """Log off, only in a town. The character is held: it costs nothing until the player logs on again."""
     person = character_of(world, player_id)
@@ -80,7 +94,8 @@ def log_off(world, player_id: str) -> str | None:
     elif not any(s.region == person.region for s in world.settlements.values()):
         return "a character can only log off in a town"
     person.held = True
-    _say(world, person, f"{person.name} is held in {world.regions[person.region].name} until the player returns.")
+    here = world.places[person.place].name if person.place in world.places else world.regions[person.region].name
+    _say(world, person, f"You have stopped playing here. {person.name} stays at {here} until you come back.")
     return None
 
 

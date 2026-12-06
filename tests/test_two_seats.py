@@ -91,7 +91,8 @@ def test_a_replay_of_both_players_skips_and_instants_is_identical():
     session.skip("p2", choose=_walk(inn))                                          # Bryn walks; the shift starts
     session.skip("p2", choose=_walk(square))
     session.skip("p2", until={"hour": 14})                                         # Bryn waits for the afternoon: the world stops when Ada's shift ends
-    session.interact("p1", "collect_gear", piece.id) if piece.ready else None
+    # an enchanter now works a player's commission by itself, so the piece can be ready while Ada is still on her shift (she is busy then)
+    session.interact("p1", "collect_gear", piece.id) if piece.ready and not a.shift else None
     session.skip("p1", until={"beats": 10})                                        # (blocked or not, it must replay the same)
 
     def state(w):

@@ -102,6 +102,74 @@ def prerequisites_met(world, person, cls_name: str) -> str | None:
     return None
 
 
+def prerequisite_gaps(world, person, cls_name: str) -> list:
+    """What this person lacks for a class, one row each: {"what": "level" | "stat" | "weapon" | "kills" | "class" | "special", "label", "need"?, "have"?}.
+    Empty when prerequisites_met would say None. The refusal's `missing` is made of these."""
+    content = world.content
+    spec = content.classes[cls_name]
+    if spec.get("special"):
+        return [{"what": "special", "label": "A royal class is granted by proclamation, not taught"}]
+    req = spec.get("prerequisites", {})
+    from .gear import effective_stat, worn
+    out = []
+    if person.level < req.get("level", 1):
+        out.append({"what": "level", "need": req["level"], "have": person.level, "label": f"You are level {person.level} of {req['level']} needed"})
+    for stat, minimum in req.get("stats", {}).items():
+        have = effective_stat(world, person, stat)
+        if have <= minimum:
+            out.append({"what": "stat", "need": minimum, "have": round(have, 1), "label": f"You need more than {minimum} {stat}; you have {round(have, 1)}"})
+    for category in req.get("equipped", []):
+        item = worn(world, person.id, "right_hand")
+        if item is None or item.category != category:
+            out.append({"what": "weapon", "label": f"You need a {category.replace('_', ' ')} in hand"})
+    for category, count in req.get("kills", {}).items():
+        have = person.kills.get(category, 0)
+        if have < count:
+            out.append({"what": "kills", "need": count, "have": have, "label": f"{count} kill{'s' if count != 1 else ''} with a {category.replace('_', ' ')} needed; you have {have}"})
+    for required, level in req.get("classes", {}).items():
+        have = reached_level(person, required)
+        if have < level:
+            out.append({"what": "class", "need": level, "have": have, "label": f"You need to reach level {level} as a {required.replace('_', ' ')}; you reached {have}"})
+    return out
+
+
+def blessing_after(world, person, new_cls: str) -> str:
+    """What a change of class would do to a blessing, without doing it: "" (none), "kept" or "abandoned" (decide_blessing's rule, read only)."""
+    champion = next((c for c in world.champions if c.npc_id == person.id), None)
+    if champion is None:
+        return ""
+    goddess = world.goddesses[champion.goddess_id]
+    side = world.content.classes[new_cls].get("side", "neutral")
+    return "kept" if side in (goddess.alignment, "neutral") or goddess.alignment == "discord" else "abandoned"
+
+
+def preview(world, content, person, cls_name: str) -> dict:
+    """What taking a class would do, in words and small numbers, before anything is changed (the player's own numbers are theirs to see):
+    {"cls", "label", "description", "level_now", "level_after", "stats_kept" (percent), "gear_stowed" (count), "blessing", "archetype"
+    (the work they would be given), "changes" (classes changed so far)}. Reads only."""
+    from .gear import worn_items
+    spec = content.classes[cls_name]
+    reclass = getattr(person, "reclasses", 0) + 1
+    return {"cls": cls_name, "label": cls_name.replace("_", " "), "description": spec.get("description", ""),
+            "level_now": person.level, "level_after": min(person.level, content.config["progression"]["reset_level"]),
+            "stats_kept": round(retained_share(content, reclass) * 100), "gear_stowed": len(worn_items(world, person.id)),
+            "blessing": blessing_after(world, person, cls_name), "archetype": spec.get("archetype", person.archetype),
+            "changes": getattr(person, "reclasses", 0), **verbs_changed(content, person, spec.get("archetype", person.archetype))}
+
+
+def verbs_changed(content, person, new_archetype: str) -> dict:
+    """The work a player would gain and lose by taking an archetype, as the words on the buttons: {"verbs_gained": [{"action", "label"}], "verbs_lost": [...]}.
+    Only what an adventurer is shown (not the realm's levers, crime, research: config menu.adventure_hides), in the order the archetype lists them."""
+    from . import costs
+    hidden = set((content.config.get("menu") or {}).get("adventure_hides") or [])
+    now = set(content.archetypes[person.archetype]["actions"]) if person.archetype in content.archetypes else set()
+    after = list(content.archetypes[new_archetype]["actions"]) if new_archetype in content.archetypes else []
+
+    def shown(ids):
+        return [{"action": a, "label": costs.plain_verb(content, a)} for a in ids if a in content.actions and costs.group_of(content, a) not in hidden]
+    return {"verbs_gained": shown([a for a in after if a not in now]), "verbs_lost": shown([a for a in content.archetypes[person.archetype]["actions"] if a not in after]) if person.archetype in content.archetypes else []}
+
+
 def training_cost(content, cls_name: str) -> float:
     return content.classes[cls_name].get("training_cost", content.config["progression"]["default_cost"])
 

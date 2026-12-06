@@ -884,6 +884,14 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(200, {"ok": False, "error": str(error)})
             return self._json(200, {"ok": True, **done})
 
+        if path == "/api/player/offer":   # {player, offer: id, accept: bool}: say yes or no to what the character has been offered
+            from . import session
+            try:
+                done = session.answer_offer(str(body.get("player", "p1")), str(body.get("offer", "")), bool(body.get("accept")))
+            except ValueError as error:
+                return self._json(200, {"ok": False, "error": str(error)})   # a refusal is an answer, not a failed request
+            return self._json(200, {"ok": True, **done})
+
         if path == "/api/player/party":   # {player, companions: [ids]}: take them along; an empty list goes on alone
             from . import session
             try:

@@ -74,7 +74,7 @@ def _players_piece(world: World, item_id) -> bool:
 
 def venue_gap(action: dict, actor, world: World) -> str | None:
     """The kind of place a player must be at for this action, if they are somewhere else (None: they are where it is done, or it needs no place)."""
-    venue = action.get("venue")
+    venue = (action.get("player_venue") if getattr(actor, "controlled_by", "") else None) or action.get("venue")  # (`player_venue`: a place only a player's character is held to)
     if venue and getattr(actor, "controlled_by", "") and scope_for(world, actor, "venue") == "place":  # a player does it where it is done
         kinds = (getattr(world.content, "places", None) or {}).get("kinds", {})
         if venue in kinds:
@@ -95,7 +95,7 @@ def requirements_met(action: dict, actor, world: World, target_id: str | None = 
 
     if _takes_from_target(effects) and target_id in world.npcs and shielded(world.npcs[target_id]) and not shielded(actor):
         return "they are beyond a thief's reach"  # the player shield: no one robs a player's character (for now)
-    if coin_of(world, actor) < req.get("wealth_min", 0) and not (effects.get("enhance") and _players_piece(world, target_id)):
+    if coin_of(world, actor) < req.get("wealth_min", 0) and not ((effects.get("enhance") or effects.get("enchant")) and _players_piece(world, target_id)):
         return "not enough gold"  # (a smith working a player's piece needs no purse of their own: the owner pays, checked below)
     pay = action.get("effects", {}).get("treasury_pay", 0)
     if pay and isinstance(actor, NPC) and actor.faction in world.factions:  # a realm's cost: its treasury keeps a floor
@@ -132,6 +132,67 @@ def requirements_met(action: dict, actor, world: World, target_id: str | None = 
         if employer is not None and scope_for(world, actor, "employer_here") != "region" and not here_ok(world, actor, employer, "employer_here"):
             return "they are not here"
         reason = refusal(world, world.content, actor, target_id)
+        if reason:
+            return reason
+    if effects.get("lesson"):  # a lesson: the master teaches here, the character is free, and the class can be taken
+        from .activities import teaches
+        trainer = world.npcs.get(target_id)
+        if trainer is None or not teaches(world, world.content, trainer):
+            return "no master is teaching here"
+        if actor.shift or actor.trip is not None or actor.asleep_until >= 0:
+            return "you are busy"
+    if effects.get("ask_along"):  # at the guild hall or an inn, a fighter who can come (party.problem says who cannot, and why)
+        from . import party
+        if not party.asking_place(world, world.content, actor):
+            return "ask at the guild hall or an inn"
+        reason = party.problem(world, world.content, actor, party.members(world, actor.id) + [target_id])
+        if reason:
+            return reason
+    if effects.get("part_ways"):
+        from . import party
+        if target_id not in party.members(world, actor.id):
+            return "they are not with you"
+    if effects.get("pray"):
+        from .activities import pray_refusal
+        reason = pray_refusal(world, world.content, actor)
+        if reason:
+            return reason
+    if effects.get("sell_goods"):  # a material from the pack, at the market board or the guild's counter (counter.py)
+        from . import counter
+        reason = counter.sell_refusal(world, world.content, actor, target_id, effects["sell_goods"])
+        if reason:
+            return reason
+    if effects.get("sign_on"):
+        from . import counter
+        reason = counter.sign_on_refusal(world, world.content, actor)
+        if reason:
+            return reason
+    if effects.get("guild_rest"):
+        from . import counter
+        reason = counter.guild_rest_refusal(world, world.content, actor)
+        if reason:
+            return reason
+    if effects.get("buy_camp_kit"):
+        from . import counter
+        reason = counter.camp_kit_refusal(world, world.content, actor)
+        if reason:
+            return reason
+    if effects.get("rest"):  # an hour at an inn: the night's rules and the hour's fee
+        from .sleeping import can_rest
+        reason = can_rest(world, world.content, actor)
+        if reason:
+            return reason
+    if effects.get("treat_wounds"):  # the healer here treats the wounds, for the price by what is missing
+        from .healing import treat_refusal
+        healer = world.npcs.get(target_id)
+        if healer is not None and scope_for(world, actor, "healer_in_region") != "region" and not here_ok(world, actor, healer, "healer_in_region"):
+            return "they are not here"
+        reason = treat_refusal(world, world.content, actor, healer)
+        if reason:
+            return reason
+    if effects.get("drink_potion"):
+        from .healing import drink_refusal
+        reason = drink_refusal(world, world.content, actor)
         if reason:
             return reason
     if effects.get("ask_about"):  # a person here tells of a place: they must be here, have something new, and not have been asked today (lore.py)
@@ -199,6 +260,10 @@ def requirements_met(action: dict, actor, world: World, target_id: str | None = 
             return "they have no gear to be enchanted"
         if carried_essence(world, actor) is None:
             return "they carry no brood essence to imbue it with"
+        if "option" in world.choices and world.choices["option"] not in enchant_options_for(world.content, item):
+            return "that enchantment does not suit this piece"
+        if "essence" in world.choices and actor.inventory.get(f"brood_essence_{world.choices['essence']}", 0.0) < 1.0:
+            return "you do not carry that grade of essence"
         cheapest = min(enchant_cost(world.content, o) for o in enchant_options_for(world.content, item))
         if coin_of(world, actor) < cheapest:
             return "cannot afford the attempt"
@@ -511,7 +576,10 @@ def apply_effects(action: dict, actor, target_id: str | None, world: World, rng)
         elif key == "proclaim_heir":  # a king or queen names a noble heir: they take up the royal line at once
             from .progression import change_class, royal_heir_class
             heir_cls = royal_heir_class(actor.cls)
-            if heir_cls is not None and target is not None and not target.controlled_by:  # a player's class is only ever their own choice
+            if heir_cls is not None and target is not None and target.controlled_by:  # a player's class is only ever their own choice: it is offered, to accept or decline
+                from .offers import offer_class
+                offer_class(world, world.content, target, heir_cls, actor.id, world.cycle)
+            elif heir_cls is not None and target is not None:
                 change_class(world, world.content, target, heir_cls, world.cycle)
                 result["proclaimed"] = target.name
         elif key == "work":  # a shift of odd jobs: the wage is paid when it ends (work.finish_shifts)
@@ -520,6 +588,39 @@ def apply_effects(action: dict, actor, target_id: str | None, world: World, rng)
         elif key == "hear_rumours":  # a player asks at the inn or reads the guild's board: dungeons they have not heard of become known to them
             from .rumours import hear
             result["heard"] = hear(world, world.content, actor, value)
+        elif key == "lesson":  # the coin goes to the master and the character is held for the lesson; the class comes when it ends (activities.py)
+            from .activities import start_lesson
+            result.update(start_lesson(world, world.content, actor, world.npcs[target_id]))
+        elif key == "ask_along":
+            from . import party
+            party.apply(world, world.content, actor.id, party.members(world, actor.id) + [target_id])
+        elif key == "part_ways":
+            from . import party
+            party.apply(world, world.content, actor.id, [m for m in party.members(world, actor.id) if m != target_id])
+        elif key == "pray":
+            from .activities import start_prayer
+            result.update(start_prayer(world, world.content, actor))
+        elif key == "sell_goods":
+            from . import counter
+            result["sold"] = counter.sell(world, world.content, actor, target_id, value)
+        elif key == "sign_on":
+            from . import counter
+            result["signed_on"] = counter.sign_on(world, world.content, actor)
+        elif key == "guild_rest":
+            from . import counter
+            result.update(counter.start_guild_rest(world, world.content, actor))
+        elif key == "buy_camp_kit":
+            from . import counter
+            result["bought_kit"] = counter.buy_camp_kit(world, world.content, actor)
+        elif key == "rest":
+            from .sleeping import start_rest
+            result.update(start_rest(world, world.content, actor))
+        elif key == "treat_wounds":
+            from .healing import start_treatment
+            result.update(start_treatment(world, world.content, actor, world.npcs[target_id]))
+        elif key == "drink_potion":
+            from .healing import drink
+            result["drank"] = drink(world, world.content, actor)
         elif key == "ask_about":  # a person here names a place the player has not heard of (lore.py)
             from .lore import ask
             result["told"] = ask(world, world.content, actor, target)
@@ -542,6 +643,8 @@ def apply_effects(action: dict, actor, target_id: str | None, world: World, rng)
             item.custody = target.id
             item.commissioned = world.cycle
             item.ready = False
+            item.job = "enchant" if value == "enchant" else "enhance"
+            item.wish = {k: world.choices[k] for k in ("option", "essence") if k in world.choices} or None if value == "enchant" else None
             result["commissioned"] = label(item)
         elif key == "enchant":  # brood essence the owner carries imbues gear with a permanent buff; the owner pays
             from .gear import carried_essence, enchant_cost, enchant_options_for, enchant_success, label

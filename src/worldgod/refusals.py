@@ -138,12 +138,52 @@ def explain(world, content, person, action_id: str, target_id, reason: str, memo
         else:
             place = _nearest(world, content, person, provider_place_kinds(content, kind))
             step = _go(world, content, person, place, "Find one") if place is not None else {"kind": "info", "label": reason}
+    elif target_id is None and kind == "companion_here":
+        missing.append({"what": "here", "label": reason})
+        here = world.places.get(person.place)
+        if here is not None and here.kind in ("guild_hall", "inn"):
+            step = {"kind": "info", "label": "Ask again later, or at the guild hall, where its roster lists the fighters"}
+        else:
+            hall = _nearest(world, content, person, {"guild_hall", "inn"})
+            step = _go(world, content, person, hall, "Find fighters") if hall is not None else {"kind": "info", "label": reason}
     elif target_id is None and kind == "employer_here":
         missing.append({"what": "hiring", "label": reason})
         step = _earn_step(world, content, person, memo)
         if step is not None and step.get("arrives"):
             missing[-1].update(label=f"{step['arrives']['name']} has not arrived yet", arrives=step["arrives"])
     effects = action.get("effects", {})
+    if effects.get("lesson") and target is not None:
+        from .progression import prerequisite_gaps
+        gaps = prerequisite_gaps(world, person, target.cls)
+        missing.extend(gaps)
+        advice = {"level": "Gain levels in dungeons: every cleared room is experience", "stat": "Raise it by levelling up and by your gear",
+                  "weapon": "Equip one from your pack", "kills": "Fight with that weapon in a dungeon", "class": "Take that class first and reach the level",
+                  "special": "It cannot be taught"}
+        if gaps and step is None:
+            step = {"kind": "info", "label": advice.get(gaps[0]["what"], "Not yet")}
+    if effects.get("rest") and not kind_at and reason != "you cannot pay for a room":  # an inn with no keeper says so, and where one is kept
+        rows, bed = sleep_refusal(world, content, person, {"inn": reason, "home": ""})
+        missing.extend(rows)
+        step = bed or step
+    if effects.get("sell_goods") and not kind_at:
+        if reason in ("the market is shut",):
+            step = _wait_step(world, content, content.places["kinds"]["market"]["hours"][0], "The market is shut")
+        elif "cannot pay" in reason:
+            step = {"kind": "info", "label": "Try the other counter (the market or the guild hall), or come back when it has coin again"}
+    if effects.get("buy_essence") and not kind_at and reason == "the market has no brood essence":
+        missing.append({"what": "stock", "label": "The market has no brood essence"})
+        step = {"kind": "info", "label": "Brood essence comes from the brood's monsters: it reaches the market when the region holds some"}
+    if effects.get("guild_rest") and reason == "sign on at the guild first":
+        missing.append({"what": "guild", "label": "Sign on at the guild first"})
+        step = {"kind": "action", "action": "sign_on_guild", "target": None, "label": "Sign on with the guild"}
+    if effects.get("drink_potion") and reason == "you carry no healing potion":
+        missing.append({"what": "item", "need": 1, "have": 0, "label": "You carry no healing potion"})
+        here = world.places.get(person.place)
+        if here is not None and here.kind == "infirmary":
+            step = {"kind": "info", "label": "Buy one from the healer here"}
+        else:
+            place = _nearest(world, content, person, {"infirmary"})
+            step = _go(world, content, person, place, "Buy one at the infirmary") if place is not None else {"kind": "info", "label": "Healers sell them at an infirmary"}
     if effects.get("work") and target is not None:
         blocked = work.blocker(world, content, person, target_id)
         if blocked is not None:
@@ -229,6 +269,14 @@ def enter_refusal(world, content, person, dungeon, why: str) -> tuple[list, dict
         return missing, {"kind": "move", "label": f"Travel to the mouth of {site.name} ({costs.duration_label(beats, content)})",
                          "to": {"type": "site", "id": site.id}, "beats": beats, "open": True,
                          "time": {"kind": "timed", "beats": beats, "label": costs.duration_label(beats, content)}}
+    if "sign on" in why:
+        missing = [{"what": "guild", "label": upfirst(why)}]
+        here = world.places.get(person.place)
+        if here is not None and here.kind == "guild_hall":
+            return missing, {"kind": "info", "label": "Sign on at the counter here"}
+        hall = _nearest(world, content, person, {"guild_hall"})
+        return missing, (_go(world, content, person, hall, "Sign on at the guild hall") if hall is not None
+                         else {"kind": "info", "label": "Sign on at the adventurers' guild: find its hall in a city"})
     if "rank" in why:
         return [{"what": "rank", "need": dungeon.rank, "label": upfirst(why)}], {"kind": "info", "label": f"Train until you reach rank {dungeon.rank}"}
     return [{"what": "other", "label": why}], None

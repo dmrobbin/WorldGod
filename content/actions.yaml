@@ -1,4 +1,5 @@
 keep_order:
+  group: realm
   verb: "Keep the peace"
   label: kept the peace
   venue: hall
@@ -13,6 +14,7 @@ keep_order:
     wealth: -2
     order: 8
 patrol:
+  group: realm
   verb: "Walk the streets"
   label: walked the streets
   venue: gate
@@ -27,6 +29,7 @@ patrol:
   effects:
     order: 4
 fortify:
+  group: realm
   verb: "Reinforce the walls"
   label: reinforced the walls
   venue: gate
@@ -44,6 +47,7 @@ fortify:
     defense: 6
     order: 2
 muster:
+  group: realm
   verb: "Drill new recruits"
   label: drilled new recruits
   tags:
@@ -57,6 +61,7 @@ muster:
     wealth: -2
     power: 1
 collect_taxes:
+  group: realm
   verb: "Collect taxes"
   label: collected taxes
   venue: hall
@@ -69,6 +74,7 @@ collect_taxes:
     levy: 0.2
     stability: -1
 consolidate_rule:
+  group: crime
   verb: "Tighten control"
   label: tightened control
   tags:
@@ -86,6 +92,7 @@ consolidate_rule:
     chaos: 4
     order: 2
 extort:
+  group: crime
   verb: "Squeeze the townsfolk"
   label: squeezed the townsfolk
   tags:
@@ -99,6 +106,7 @@ extort:
     stability: -2
     chaos: 2
 repair_for_coin:
+  group: craft
   verb: "Repair tools for coin"
   label: repaired tools for coin
   tags:
@@ -109,6 +117,7 @@ repair_for_coin:
   effects:
     earn: 2
 buy_supplies:
+  group: craft
   verb: "Buy supplies"
   time: {kind: instant}       # a transaction at a counter: nothing but the exchange takes time (docs/TOWN_AND_TIME.md)
   label: bought supplies
@@ -124,6 +133,7 @@ buy_supplies:
     wealth: -2
     stock_supplies: 1
 craft_stock:
+  group: realm
   verb: "Craft weapons for stock"
   label: crafted weapons for stock
   tags:
@@ -140,6 +150,7 @@ craft_stock:
     stock_supplies: -2
     stock_weapon: 2
 sell_weapons:
+  group: craft
   verb: "Sell weapons"
   label: sold weapons
   venue: market
@@ -154,6 +165,7 @@ sell_weapons:
   effects:
     sell_gear: weapon
 improve_settlement:
+  group: realm
   verb: "Improve the town's walls and housing"
   label: improved the town's walls and housing
   venue: hall
@@ -173,6 +185,7 @@ improve_settlement:
       defence: 2
       capacity: 1
 arm_up:
+  group: pack
   verb: "Take up arms from the ground"
   label: took up arms from the ground
   venue: barracks
@@ -188,6 +201,7 @@ arm_up:
   effects:
     equip: true
 steal:
+  group: crime
   verb: "Rob {target}"
   label: robbed {target}
   venue: target
@@ -206,6 +220,7 @@ steal:
     target_stock_supplies: -1
     chaos: 4
 lie_low:
+  group: crime
   verb: "Lie low"
   label: lay low
   tags:
@@ -215,6 +230,7 @@ lie_low:
   risk: 0.0
   effects: {}
 research:
+  group: scholar
   verb: "Study ancient texts"
   label: studied ancient texts
   tags:
@@ -228,6 +244,7 @@ research:
     knowledge: 2
     wealth: -1
 forbidden_research:
+  group: scholar
   verb: "Open a forbidden grimoire"
   label: opened a forbidden grimoire
   tags:
@@ -244,6 +261,7 @@ forbidden_research:
     chaos: 6
     wealth: -1
 consult_for_coin:
+  group: scholar
   verb: "Advise a merchant for coin"
   label: advised a merchant for coin
   tags:
@@ -254,6 +272,7 @@ consult_for_coin:
   effects:
     earn: 2
 bolster_order:
+  group: scholar
   verb: "Lend wards to the watch"
   label: lent wards to the watch
   tags:
@@ -268,6 +287,7 @@ bolster_order:
     order: 6
     knowledge: 1
 unleash_chaos:
+  group: scholar
   verb: "Loosen the wards on the wild"
   label: loosened the wards on the wild
   tags:
@@ -279,6 +299,7 @@ unleash_chaos:
     chaos: 6
     knowledge: 1
 spread:
+  group: realm
   verb: "Raid {target}"
   label: raided {target}
   venue: away
@@ -296,6 +317,7 @@ spread:
     contest: true
     chaos: 2
 nest:
+  group: realm
   verb: "Breed a new brood"
   label: bred a new brood
   tags:
@@ -309,6 +331,7 @@ nest:
     wealth: -2
     power: 3
 plunder:
+  group: realm
   verb: "Plunder the villages nearby"
   label: plundered the villages nearby
   tags:
@@ -322,6 +345,7 @@ plunder:
     loot: 0.2
     chaos: 2
 call_the_levy:
+  group: realm
   verb: "Call the levy to the banners"
   label: called the levy to the banners
   venue: hall
@@ -340,6 +364,7 @@ call_the_levy:
     wealth: -1
     stability: 1
 crown_tithe:
+  group: realm
   verb: "Gather the royal tithe"
   label: gathered the royal tithe
   venue: hall
@@ -354,6 +379,7 @@ crown_tithe:
     levy: 0.2
     stability: 1
 press_gangs:
+  group: realm
   verb: "Press the poor into service"
   label: pressed the poor into service
   tags:
@@ -371,6 +397,7 @@ press_gangs:
     stability: -3
     chaos: 2
 garrison_tax:
+  group: realm
   verb: "Levy a garrison tax"
   label: levied a garrison tax
   venue: hall
@@ -386,6 +413,7 @@ garrison_tax:
     stability: -2
     order: 2
 transmute_knowledge:
+  group: scholar
   verb: "Transmute lore into power"
   label: transmuted lore into power
   tags:
@@ -401,6 +429,7 @@ transmute_knowledge:
     knowledge: -3
     power: 2
 scribe_archive:
+  group: scholar
   verb: "Copy the forgotten archives"
   label: copied the forgotten archives
   tags:
@@ -414,6 +443,7 @@ scribe_archive:
     knowledge: 2
     earn: 1
 hatch_brood:
+  group: realm
   verb: "Hatch a clutch of young"
   label: hatched a clutch of young
   tags:
@@ -429,6 +459,7 @@ hatch_brood:
   effects:
     hatch: true
 ambush_travellers:
+  group: realm
   verb: "Ambush travellers on the roads"
   label: ambushed travellers on the roads
   tags:
@@ -443,6 +474,7 @@ ambush_travellers:
     stability: -1
     chaos: 2
 build_network:
+  group: realm
   verb: "Build a network of informants"
   label: built a network of informants
   tags:
@@ -458,6 +490,7 @@ build_network:
     wealth: -2
     power: 2
 smuggle_contraband:
+  group: crime
   verb: "Run contraband through the gates"
   label: ran contraband through the gates
   tags:
@@ -470,6 +503,7 @@ smuggle_contraband:
     earn: 3
     chaos: 2
 ambush_caravan:
+  group: realm
   verb: "Ambush a merchant caravan"
   label: ambushed a merchant caravan
   tags:
@@ -483,6 +517,7 @@ ambush_caravan:
     stability: -2
     chaos: 2
 recruit_deserters:
+  group: realm
   verb: "Recruit deserters from the watch"
   label: recruited deserters from the watch
   tags:
@@ -499,6 +534,7 @@ recruit_deserters:
     wealth: -1
     chaos: 2
 lay_low:
+  group: realm
   verb: "Lay low, keeping out of sight"
   label: laid low, keeping out of sight
   tags:
@@ -509,6 +545,7 @@ lay_low:
   effects:
     lay_low: true
 holy_hunt:
+  group: realm
   verb: "Hunt {target} with holy light"
   label: hunted {target} with holy light
   tags:
@@ -523,6 +560,7 @@ holy_hunt:
     target_power: -3
     order: 2
 inquisition:
+  group: realm
   verb: "Put {target} to the question"
   label: put {target} to the question
   tags:
@@ -540,6 +578,7 @@ inquisition:
     wealth: -1
     stability: 1
 raise_temple:
+  group: realm
   verb: "Raise a shrine"
   label: raised a shrine
   tags:
@@ -556,6 +595,7 @@ raise_temple:
     wealth: -4
     build_temple: true
 desecrate_temple:
+  group: realm
   verb: "Desecrate {target}"
   label: desecrated {target}
   tags:
@@ -568,6 +608,7 @@ desecrate_temple:
   effects:
     temple_damage: true
 repel_raiders:
+  group: realm
   verb: "Drive off {target}"
   label: drove off {target}
   tags:
@@ -586,6 +627,7 @@ repel_raiders:
     target_power: -3
     order: 1
 proclaim_heir:
+  group: realm
   verb: "Proclaim {target} heir to the throne"
   label: proclaimed {target} heir to the throne
   venue: hall
@@ -599,6 +641,7 @@ proclaim_heir:
   effects:
     proclaim_heir: true
 enhance:
+  group: craft
   verb: "Enhance {target}"
   label: enhanced {target}
   tags:
@@ -613,6 +656,7 @@ enhance:
   effects:
     enhance: true
 commission_enchant:
+  group: service
   verb: "Enchant gear"
   time: {kind: instant}       # a transaction at a counter: nothing but the exchange takes time (docs/TOWN_AND_TIME.md)
   label: commissioned an enchantment from {target}
@@ -626,6 +670,7 @@ commission_enchant:
   effects:
     hand_over_gear: enchant
 buy_essence:
+  group: service
   verb: "Buy brood essence at the market"
   time: {kind: instant}       # a transaction at a counter: nothing but the exchange takes time (docs/TOWN_AND_TIME.md)
   label: bought brood essence at the market
@@ -638,6 +683,7 @@ buy_essence:
   effects:
     buy_essence: true
 enchant:
+  group: craft
   verb: "Enchant {target}"
   label: enchanted {target}
   tags:
@@ -652,6 +698,7 @@ enchant:
   effects:
     enchant: true
 buy_potion:                   # a healing potion from the healer at the infirmary (potions.py): the coin goes to the healer
+  group: service
   verb: "Buy a healing potion"
   time: {kind: instant}       # a transaction at a counter: nothing but the exchange takes time (docs/TOWN_AND_TIME.md)
   label: bought a healing potion from {target}
@@ -664,7 +711,153 @@ buy_potion:                   # a healing potion from the healer at the infirmar
   risk: 0.0
   effects:
     buy_potion: true
+ask_along:                    # a player asks a fighter at the guild hall or an inn to come along: they join the party, free for now (party.py)
+  group: service
+  verb: "Ask {target} to come along"
+  time: {kind: instant}
+  label: asked {target} to come along
+  tags:
+  - recruit
+  target: companion_here
+  gains:
+    wealth: 0.0
+  risk: 0.0
+  effects:
+    ask_along: true
+part_ways:                    # a player sends a companion on their way
+  group: service
+  verb: "Part ways with {target}"
+  time: {kind: instant}
+  label: parted ways with {target}
+  tags:
+  - recruit
+  target: follower_here
+  gains:
+    wealth: 0.0
+  risk: 0.0
+  effects:
+    part_ways: true
+pray:                         # a player prays at a temple: two hours, and a small gift of faith experience once a day (activities.py)
+  group: service
+  verb: "Pray at the temple"
+  time: {kind: timed, beats_from: prayer.beats}
+  label: prayed at the temple
+  player_venue: temple
+  tags:
+  - faith
+  gains:
+    wealth: 0.0
+  risk: 0.0
+  effects:
+    pray: true
+sell_at_market:               # a player sells a material from the pack at the market board: the region's treasury pays, less a small tax (counter.py)
+  group: service
+  verb: "Sell {all} {target} ({qty})"
+  time: {kind: instant}
+  label: sold {target} at the market
+  player_venue: market
+  tags:
+  - economy
+  target: sellable_in_pack
+  gains:
+    wealth: 0.0
+  risk: 0.0
+  effects:
+    sell_goods: market
+sell_at_guild:                # the same at the adventurers' guild, from the guild's purse
+  group: service
+  verb: "Sell {all} {target} ({qty}) to the guild"
+  time: {kind: instant}
+  label: sold {target} to the guild
+  player_venue: guild_hall
+  tags:
+  - economy
+  target: sellable_in_pack
+  gains:
+    wealth: 0.0
+  risk: 0.0
+  effects:
+    sell_goods: guild
+sign_on_guild:                # a first step at the guild hall: signed on, a player may go into a dungeon (counter.py)
+  group: service
+  verb: "Sign on with the guild"
+  time: {kind: instant}
+  label: signed on with the adventurers' guild
+  player_venue: guild_hall
+  tags:
+  - economy
+  gains:
+    wealth: 0.0
+  risk: 0.0
+  effects:
+    sign_on: true
+rest_at_guild:                # a full rest at the guild hall, for a small fee to the guild
+  group: service
+  verb: "Rest at the guild"
+  time: {kind: timed, beats_from: guild.rest_beats}
+  label: rested at the guild
+  player_venue: guild_hall
+  tags:
+  - economy
+  gains:
+    wealth: 0.0
+  risk: 0.0
+  effects:
+    guild_rest: true
+buy_camp_kit:                 # a camp kit from the guild hall's stores
+  group: service
+  verb: "Buy a camp kit"
+  time: {kind: instant}
+  label: bought a camp kit
+  player_venue: guild_hall
+  tags:
+  - economy
+  gains:
+    wealth: 0.0
+  risk: 0.0
+  effects:
+    buy_camp_kit: true
+treat_wounds:                 # the healer at the infirmary closes the character's wounds: a price by what is missing, and a short wait (healing.py)
+  group: service
+  verb: "Treat wounds"
+  time: {kind: timed, beats_from: healing.treat_beats}
+  label: had wounds treated by {target}
+  player_venue: infirmary
+  tags:
+  - economy
+  target: healer_in_region
+  gains:
+    wealth: 0.0
+  risk: 0.0
+  effects:
+    treat_wounds: true
+drink_potion:                 # a healing potion from the pack, outside a fight (in a fight the combat screen drinks it)
+  group: pack
+  verb: "Drink a healing potion"
+  time: {kind: instant}
+  label: drank a healing potion
+  tags:
+  - economy
+  gains:
+    wealth: 0.0
+  risk: 0.0
+  effects:
+    drink_potion: true
+rest_at_inn:                  # an hour's rest at an inn: a share of the hit points and mana back, for a small fee to the keeper (sleeping.py)
+  group: service
+  verb: "Rest an hour at the inn"
+  time: {kind: timed, beats_from: location.rest_hour.beats}
+  label: rested an hour at the inn
+  player_venue: inn
+  tags:
+  - economy
+  gains:
+    wealth: 0.0
+  risk: 0.0
+  effects:
+    rest: true
 commission_enhance:
+  group: service
   verb: "Improve gear (+{from} → +{to})"
   time: {kind: instant}       # a transaction at a counter: nothing but the exchange takes time (docs/TOWN_AND_TIME.md)
   label: commissioned an enhancement from {target}
@@ -678,6 +871,7 @@ commission_enhance:
   effects:
     hand_over_gear: true
 work:                       # odd jobs for a player's character (work.py): a shift for whoever runs the place; the CPU has no targets for it
+  group: work
   verb: "Take odd jobs for {target}"
   time: {kind: timed, beats_from: location.work.shift_beats}   # a shift is four in-game hours
   label: took odd jobs for {target}
@@ -690,6 +884,7 @@ work:                       # odd jobs for a player's character (work.py): a shi
   effects:
     work: true
 collect_gear:
+  group: pack
   verb: "Collect {target} from the crafter"
   time: {kind: instant}       # a transaction at a counter: nothing but the exchange takes time (docs/TOWN_AND_TIME.md)
   label: collected {target} from the crafter
@@ -703,6 +898,7 @@ collect_gear:
   effects:
     collect_gear: true
 ask_rumours:                  # a new player's way to hear of a dungeon: the talk at the inn (rumours.py); the CPU has no use for it
+  group: service
   verb: "Ask about rumours"
   time: {kind: instant}       # words across a table: no time passes
   label: asked about rumours
@@ -715,6 +911,7 @@ ask_rumours:                  # a new player's way to hear of a dungeon: the tal
   effects:
     hear_rumours: inn
 read_notice_board:            # the adventurers' guild lists the dungeons it knows of, with the rank and party each asks for (rumours.py)
+  group: service
   verb: "Read the notice board"
   time: {kind: instant}
   label: read the notice board
@@ -727,6 +924,7 @@ read_notice_board:            # the adventurers' guild lists the dungeons it kno
   effects:
     hear_rumours: board
 ask_about:                    # a player's way to learn of a place from someone who lives here (lore.py): they name the nearest one you have not heard of
+  group: service
   verb: "Ask {target} about the land"
   time: {kind: instant}       # words across a table: no time passes
   label: asked {target} about the land
@@ -739,6 +937,7 @@ ask_about:                    # a player's way to learn of a place from someone 
   effects:
     ask_about: true
 buy_map:                      # a traveller's map from the market stalls (lore.py); read it later from the pack
+  group: service
   verb: "Buy a traveller's map"
   time: {kind: instant}       # a transaction at a counter: nothing but the exchange takes time (docs/TOWN_AND_TIME.md)
   label: bought a traveller's map at the market
@@ -751,6 +950,7 @@ buy_map:                      # a traveller's map from the market stalls (lore.p
   effects:
     buy_lore: traveller_map
 buy_field_guide:              # a field guide to the dungeons' foes from the adventurers' guild (lore.py)
+  group: service
   verb: "Buy a field guide"
   time: {kind: instant}
   label: bought a field guide at the guild
@@ -763,6 +963,7 @@ buy_field_guide:              # a field guide to the dungeons' foes from the adv
   effects:
     buy_lore: field_guide
 read_lore:                    # read what you carry: a map shows the next country over, a guide writes up the foes you have heard of (lore.py)
+  group: pack
   verb: "Read {target}"
   time: {kind: instant}
   label: read {target}
@@ -775,6 +976,7 @@ read_lore:                    # read what you carry: a map shows the next countr
   effects:
     read_lore: true
 recruit_commoner:
+  group: realm
   verb: "Take {target} into the ranks"
   label: took {target} into the ranks
   venue: target
@@ -792,7 +994,21 @@ recruit_commoner:
   effects:
     treasury_pay: 1
     recruit_commoner: true
+learn_class:                  # a player's lesson at a trainers' hall: half a day with a master, then the class (activities.py). The CPU changes class with train_with
+  group: service
+  verb: "Learn {class} from {target}"
+  time: {kind: timed, beats_from: progression.lesson_beats}
+  label: began lessons with {target}
+  tags:
+  - knowledge
+  target: trainer_in_region   # a master at a place that teaches (activities.teaches); the class is theirs
+  gains:
+    wealth: 0.0
+  risk: 0.0
+  effects:
+    lesson: true
 train_with:
+  group: npc
   verb: "Train with {target}"
   label: trained with {target}
   venue: target
@@ -807,6 +1023,7 @@ train_with:
   effects:
     change_class: true
 farm_fields:
+  group: work
   verb: "Tend the fields"
   label: tended the fields
   venue: outskirts
@@ -826,6 +1043,7 @@ farm_fields:
       grain: 0.6
     earn: 1
 mine_ore:
+  group: work
   verb: "Dig ore from the hills"
   label: dug ore from the hills
   venue: outskirts
@@ -846,6 +1064,7 @@ mine_ore:
       coal: 0.2
     earn: 1
 hunt_game:
+  group: work
   verb: "Hunt game in the woods"
   label: hunted game in the woods
   venue: outskirts
@@ -867,6 +1086,7 @@ hunt_game:
       lumber: 0.2
     earn: 1
 fish_river:
+  group: work
   verb: "Fish the river"
   label: fished the river
   venue: outskirts
@@ -885,6 +1105,7 @@ fish_river:
       fish: 0.8
     earn: 1
 peddle_goods:
+  group: work
   verb: "Peddle goods at market"
   label: peddled goods at market
   venue: market
@@ -904,6 +1125,7 @@ peddle_goods:
       grain: 1
     earn: 2
 brew_ale:
+  group: work
   verb: "Brew ale for travellers"
   label: brewed ale for travellers
   tags:
@@ -921,6 +1143,7 @@ brew_ale:
     earn: 3
     stability: 1
 tend_sick:
+  group: work
   verb: "Tend the sick"
   label: tended the sick
   tags:
@@ -939,6 +1162,7 @@ tend_sick:
     stability: 2
     earn: 3
 trade_grain:
+  group: work
   verb: "Buy grain to carry"
   time: {kind: instant}       # a transaction at a counter: nothing but the exchange takes time (docs/TOWN_AND_TIME.md)
   label: bought grain to carry
@@ -954,6 +1178,7 @@ trade_grain:
       item: grain
       qty: 3
 trade_iron:
+  group: work
   verb: "Buy iron to carry"
   time: {kind: instant}       # a transaction at a counter: nothing but the exchange takes time (docs/TOWN_AND_TIME.md)
   label: bought iron to carry
@@ -969,6 +1194,7 @@ trade_iron:
       item: iron
       qty: 2
 sell_held:
+  group: work
   verb: "Sell goods to the locals"
   time: {kind: instant}       # a transaction at a counter: nothing but the exchange takes time (docs/TOWN_AND_TIME.md)
   label: sold goods to the locals
@@ -981,6 +1207,7 @@ sell_held:
   effects:
     trade_sell: true
 travel_trade:
+  group: work
   verb: "Take the caravan to {target}"
   label: took the caravan to {target}
   venue: away

@@ -370,6 +370,20 @@
 <div class="toasts" id="toasts" role="region" aria-label="Notices"></div>
 <details class="god-drawer" id="godDrawer" hidden><summary>God view (debug)</summary><pre id="godOut"></pre></details>
 
+<!-- One dialog for a class: a lesson's card (asked first) or an offer from the realm (accept or decline). Native, so focus stays in it. -->
+<dialog id="classDialog" class="class-dialog" aria-labelledby="classTitle">
+  <div class="window"><div class="in">
+    <div class="window-body">
+      <h2 id="classTitle" class="class-title" tabindex="-1"></h2>
+      <div id="classBody"></div>
+      <p id="classMsg" class="msg" role="status"></p>
+      <div class="acts class-acts">
+        <button type="button" class="btn" id="classNo"></button>
+        <button type="button" class="btn primary" id="classYes"></button>
+      </div>
+    </div>
+  </div></div>
+</dialog>
 <script src="/play/core.js"></script>
 <script src="/play/shell.js"></script>
 <script src="/play/screen_start.js"></script>
@@ -381,6 +395,7 @@
 <script src="/play/screen_location.js"></script>
 <script src="/play/screen_main.js"></script>
 <script src="/play/screen_travel.js"></script>
+<script src="/play/screen_class.js"></script>
 <script src="/play/screen_map.js"></script>
 <script src="/play/screen_lore.js"></script>
 <script src="/play/screen_combat.js"></script>

@@ -8,7 +8,7 @@ from __future__ import annotations
 import threading
 import time
 
-from . import knowledge, locations, playerview, retention, schedule
+from . import knowledge, locations, offers, playerview, retention, schedule, sleeping
 from .names import upfirst
 from .cycle import run_cycle
 from .content import build_world, load_content
@@ -282,13 +282,16 @@ def queue_action(player_id: str, action_id: str, target_id) -> dict:
     if world is None or person_id not in world.npcs:
         raise ValueError("this player has no character in play")
     person = world.npcs[person_id]
-    entry = next((e for e in player_menu(world, content, person)
+    entry = next((e for e in player_menu(world, content, person, adventure=_state["mode"] == "adventure")
                   if e["action"] == action_id and e["target"] == target_id), None)
     if entry is None:
         raise ValueError("that is not on the menu")
     if not entry["eligible"]:
         raise ValueError(entry["reason"] or "that cannot be done now")
     _touch(player_id)
+    pending = _state["moves"].get(player_id)
+    if pending is not None and pending.kind in ("sleep", "wake"):  # a new choice replaces a bed time that was never run: a person does one thing
+        del _state["moves"][player_id]
     _state["queued"][player_id] = Intent(actor_id=person_id, kind="action", action_id=action_id,
                                          target_id=target_id, timestamp=0.5, source="player", player_id=player_id)
     return {"queued": action_id, "target": target_id}
@@ -313,7 +316,7 @@ def interact(player_id: str, action_id: str, target_id, choices: dict | None = N
         raise ValueError("a character who is logged off or standing in cannot do that")
     if person.shift or person.trip or person.asleep_until >= 0:
         raise ValueError("they are busy")
-    entry = next((e for e in player_menu(world, content, person) if e["action"] == action_id and e["target"] == target_id), None)
+    entry = next((e for e in player_menu(world, content, person, adventure=_state["mode"] == "adventure") if e["action"] == action_id and e["target"] == target_id), None)
     if entry is None:
         raise ValueError("that is not on the menu")
     if entry["time"]["kind"] != "instant":
@@ -368,7 +371,8 @@ def player_view(player_id: str) -> dict:
         "equipment": playerview.equipment(world, content, person),
         "pending_levy": playerview.pending_levy(world, content, person),
         "location": playerview.location(world, content, person, world.cycle) if world.sites else None,
-        "menu": player_menu(world, content, person),
+        "menu": player_menu(world, content, person, adventure=_state["mode"] == "adventure") + (sleeping.menu_rows(world, content, person, world.cycle) if locations.active(world, content) else []),
+        "offers": offers.view(world, content, person),
         "queued": {"action": queued.action_id, "target": queued.target_id} if queued else None,
         "prompts": [p for p in pending_prompts() if p["player"] == player_id],
         "last_cycle": _last_cycle_for(person.id),
@@ -552,7 +556,7 @@ def tree_view(player_id: str) -> dict:
                      "progress": skilltree.progress(person)}}
 
 
-DUNGEON_CHOICES = {"chests": ["open", "skip"], "camp": ["use", "skip"], "loot": ["sell", "keep"]}
+DUNGEON_CHOICES = {"chests": ["open", "skip"], "camp": ["use", "skip"], "loot": ["carry", "sell"]}
 
 
 class EnterRefused(ValueError):
@@ -588,12 +592,16 @@ def dungeon_options(player_id: str) -> dict:
     allowed = ranks.index(content, own_rank)
     from .locations import scope_for, zone_names
 
+    from . import counter
+
     def why_not(d) -> str:
         if ranks.index(content, d.rank) > allowed:
             return f"rank {d.rank} is above your rank {own_rank}"
         mouth = world.sites.get(f"dungeon:{d.id}")
         if mouth is not None and scope_for(world, person, "venue") == "place" and person.site != mouth.id:
             return "you must be at the mouth of the dungeon to go in"
+        if counter.sign_on_cfg(content)["required"] and not counter.signed_on(person):
+            return "sign on at the guild hall first"
         return ""
 
     names = zone_names(world) if world.sites else {}
@@ -744,6 +752,32 @@ def set_party(player_id: str, companion_ids: list) -> dict:
             "beat": world.cycle, "seq": seq}
 
 
+def answer_offer(player_id: str, offer_id: str, accept: bool) -> dict:
+    """Accept or decline what has been offered the character (offers.py: a royal class, today). It happens now, between two beats, and is logged
+    with the counter transactions so a replay answers the same way at the same beat. Returns {"offers" (what still waits), "events", "beat", "seq"}."""
+    from . import inputlog
+    from .cycle import Intent, apply_instant
+    world, content = current()
+    person_id = _state["characters"].get(player_id)
+    if world is None or person_id not in world.npcs:
+        raise ValueError("this player has no character in play")
+    person = world.npcs[person_id]
+    why = offers.refusal(world, content, person, offer_id)
+    if why:
+        raise ValueError(why)
+    _touch(player_id)
+    intent = Intent(actor_id=person_id, kind="offer", timestamp=0.5, source="player", player_id=player_id,
+                    payload={"offer": offer_id, "accept": bool(accept)})
+    with _lock:
+        seq = inputlog.record_instant(world, intent)
+        made = apply_instant(world, content, intent, seq)
+        rows = _event_rows(world, made)
+        if _state["history"]:
+            _state["history"][-1]["events"].extend(rows)
+    return {"offers": offers.view(world, content, person), "events": rows if knowledge.god() else knowledge.players_story(rows, person),
+            "beat": world.cycle, "seq": seq}
+
+
 def queue_move(player_id: str, to: dict) -> dict:
     """Choose where the character goes: {"type": "place" | "home" | "site" | "zone" | "stop", "id": ...}. It is checked now against what
     the character can do from where they stand, and again when the beat runs. The destination is what is logged: the route follows
@@ -803,6 +837,7 @@ def queue_sleep(player_id: str, at: str) -> dict:
             raise ValueError(why)
         kind = "sleep"
     _touch(player_id)
+    _state["queued"].pop(player_id, None)  # going to bed replaces an action chosen for the same beat
     _state["moves"][player_id] = Intent(actor_id=person_id, kind=kind, timestamp=0.5, source="player", player_id=player_id, payload={"at": at})
     return {"sleeping" if kind == "sleep" else "waking": at}
 
@@ -850,12 +885,14 @@ def log_off_character(player_id: str) -> dict:
     """Log off in a town: the character is held and saved, so it costs nothing until the player returns."""
     from . import playerchar, saves
     world, _ = current()
+    before = len(world.events)
     reason = playerchar.log_off(world, player_id)
     if reason:
         raise ValueError(reason)
+    told = _event_rows(world, world.events[before:])  # "You have stopped playing here...": the page shows it as the answer
     saved = saves.save(world, f"{player_id}-character")
     leave_seat(player_id)
-    return {"held": True, "saved": str(saved)}
+    return {"held": True, "saved": str(saved), "events": told}
 
 
 def log_on_character(player_id: str) -> dict:
@@ -1125,6 +1162,8 @@ def skip(player_id: str, until: dict | None = None, choose: dict | None = None) 
         for pid, st in seats.items():
             _touch(pid)  # a player who chose to wait is present
             before[pid] = _watch(world, world.npcs[st["person"]], pid)
+            queued_bed = _state["moves"].get(pid)
+            before[pid]["bed"] = world.npcs[st["person"]].asleep_until >= 0 or (queued_bed is not None and queued_bed.kind == "sleep")  # asleep, or going to bed this beat
         ran_from = len(world.events)
         try:
             result = _advance(1)
@@ -1155,7 +1194,7 @@ def skip(player_id: str, until: dict | None = None, choose: dict | None = None) 
                 st["reason"], st["detail"] = "hurt", person.cause_of_harm or "they were hurt"
             elif opened:
                 st["reason"], st["detail"] = "dungeon", "a dungeon has opened"
-            elif after["met"] > b["met"] and not finished and person.asleep_until < 0:  # a sleeper is not woken by a name
+            elif after["met"] > b["met"] and not finished and person.asleep_until < 0 and not b["bed"]:  # a sleeper, or one going to bed, is not stopped by a name: only a real threat stops a night
                 st["reason"], st["detail"] = "met", f"they met {world.npcs[person.met[-1]].name}"
             elif finished:  # the whole activity is over (a trip is one activity, however many legs): for the caller, how a trip ended
                 st["reason"] = "done"

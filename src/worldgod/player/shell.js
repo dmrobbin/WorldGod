@@ -109,7 +109,7 @@
       else if (WG.skipBusy && WG.skipBusy.progress) WG.setGoal('Now', WG.skipBusy.progress);
       else if (loc && loc.asleep) WG.setGoal('Now', 'Asleep until ' + loc.asleep.until + '. Nothing you choose happens until you wake');
       else if (loc && loc.trip) WG.setGoal('Now', 'On the road, about ' + WG.minutesText(loc.trip.beats_left) + ' to go');
-      else if (loc && loc.shift) WG.setGoal('Now', 'Working at ' + (loc.place ? loc.place.name : 'your post') + ' until ' + loc.shift.until);
+      else if (loc && loc.shift) WG.setGoal('Now', WG.busyText(loc));
       else if (s.queued) WG.setGoal('Next', (WG.worldMode() ? 'Advance a beat: ' : '') + queuedLabel() + ' is chosen');
       else WG.setGoal('Next', 'Choose what to do next');
     } else WG.setGoal('Next', 'Loading the game...');

@@ -8,16 +8,14 @@
   const WG = window.WG;
   const $ = WG.$, esc = WG.esc;
 
-  const CAP = 8;                       // a long list shows this many, and a button shows the rest
+  const CAP = 8;
+  // The rows that open a card first: a lesson (the class), signing on at the guild (the preview), a commission (its picker).
+  const CARDED = ['learn_class', 'sign_on_guild', 'commission_enchant', 'commission_enhance'];                       // a long list shows this many, and a button shows the rest
   const showAll = {places: false};
   let query = '';                      // the search, typed in the box above the view
   let nextSteps = [];                  // the next-step buttons drawn last time; data-next is an index into this
   let nextShown = new Set();           // a step that several refusals share is offered once, under the first of them
-  // Actions that happen in a place, with the person or the place they need. They are listed in the place, not in the Actions window.
-  // read_notice_board (guild hall) and ask_rumours (inn) are how a new character hears of a dungeon, so they are listed there too.
-  // The land's lore sits beside them: ask_about (someone here), buy_map (market), buy_field_guide (guild hall), read_lore (what you carry).
-  const PLACE_BOUND = ['work', 'collect_gear', 'commission_enhance', 'commission_enchant', 'train_with', 'enhance_gear', 'enchant_gear', 'teach_class',
-    'read_notice_board', 'ask_rumours', 'ask_about', 'buy_map', 'buy_field_guide', 'read_lore'];
+  let cardPicks = [];                  // the rows that open a card first (a lesson, signing on, a commission); data-card indexes this
   // Groups by purpose. A place kind not listed here falls into Civic (the group with no list).
   const GROUPS = [
     ['Craft and trade', ['smithy', 'workshop', 'market']],
@@ -32,7 +30,7 @@
     {id: 'coin', label: 'Earn coin', services: [], note: 'odd jobs at a place that hires'},
     {id: 'sleep', label: 'Sleep', services: ['sleep_at_inn']},
     {id: 'train', label: 'Train', services: ['teach_class']},
-    {id: 'heal', label: 'Heal', services: []},
+    {id: 'heal', label: 'Heal', services: ['treat_wounds', 'buy_potion']},
   ];
 
   function capped(list, key) {
@@ -47,18 +45,24 @@
   function section(title, inner, id) {
     return '<section' + (id ? ' id="' + id + '"' : '') + ' class="group"><h3 class="cmd-group-t">' + esc(title) + '</h3><div class="window-body">' + inner + '</div></section>';
   }
-  function hereIds() {
-    const here = (WG.state && WG.state.location && WG.state.location.here) || [];
-    return new Set(here.map(p => p.id));
+  // A menu entry belongs to a place by its `where` (the engine's kind of place, "here" for a person or work at this place, "anywhere"
+  // for a thing the character carries). Sleeping and logging off are intents: they belong to an inn, or to a home for sleeping at home.
+  function belongsHere(e) {
+    const p = WG.state && WG.state.location && WG.state.location.place;
+    if (!p) return false;
+    if (e.intent && e.intent.kind === 'log_off') return p.kind === 'inn' || !!p.home;
+    if (e.where === 'here' || e.where === p.kind) return true;
+    return e.where === 'home' && !!p.home;
   }
-  // A menu entry that happens in a place: it needs a person here, or a place it names, or it is one of the place actions.
-  WG.inPlace = function (e) {
-    if (PLACE_BOUND.indexOf(e.action) >= 0) return true;
-    if ((e.missing || []).some(m => m.what === 'here')) return true;
-    return e.target != null && hereIds().has(e.target);
+  // The menu entries the place screen (and the Actions window, in World mode) does not show: the place's own and the anywhere ones.
+  WG.inPlace = function (e) { return e.where === 'anywhere' || belongsHere(e); };
+  // The busy line, in the engine's words for what the character is held at ("Learning pikeman from Master X", "Resting at The Inn").
+  WG.busyText = function (loc) {
+    const sh = loc && loc.shift;
+    return sh ? (sh.label || 'Busy') + ' until ' + sh.until : '';
   };
-  // While on an odd-jobs shift the character cannot move or sleep (playerview: shift). The reason is the same wherever it shows.
-  function shiftReason(loc) { return loc && loc.shift ? 'On a shift until ' + loc.shift.until : ''; }
+  // While held (a shift, a lesson, a rest or treatment) the character cannot move or sleep. The reason is the same wherever it shows.
+  function shiftReason(loc) { return loc && loc.shift ? WG.busyText(loc) : ''; }
   WG.shiftReason = shiftReason;
   // A menu target is a person id; show the name when the person is in view here (work targets always are).
   WG.personName = function (id) {
@@ -70,8 +74,8 @@
   };
   function hourOf(p) { return String(p.opens).padStart(2, '0') + ':00'; }
   function shiftLine(sh) {
-    return '<div class="window-body"><p class="lab">' + WG.icon('bag') + ' On a shift</p><p>Working for ' + esc(sh.employer.name) +
-      ', until ' + esc(sh.until) + '. About ' + esc(WG.minutesText(sh.beats_left)) + ' to go.</p></div>';
+    return '<div class="window-body"><p class="lab">' + WG.icon('bag') + ' ' + esc(sh.label || 'Busy') + '</p><p>Until ' + esc(sh.until) +
+      '. About ' + esc(WG.minutesText(sh.beats_left)) + ' to go.</p></div>';
   }
   function header(loc, s) {
     const t = loc.time || {};
@@ -135,6 +139,17 @@
   function priceOf(s) { return (s.price && s.price.label) || ''; }
   function providerOf(s) { return s.provider ? s.provider.name : ''; }
 
+  // ---- What you carry: the materials the market or the guild pays for, what each fetches here and the total (numbers.pack) ---------------
+  function carriedHtml(loc) {
+    const kind = loc.place && loc.place.kind;
+    const pack = ((WG.state && WG.state.numbers && WG.state.numbers.pack) || []);
+    if (!pack.length || (kind !== 'market' && kind !== 'guild_hall')) return '';
+    const rows = pack.map(x => '<li class="row-plain"><span class="t"><b>' + esc(x.label) + '</b><small>' + esc(WG.trimNumber(x.count)) + ' carried · ' +
+      esc(x.unit) + ' coin each</small></span><span class="go"><span class="txt">' + esc(x.value) + ' coin</span></span></li>').join('');
+    return '<ul class="rows">' + rows + '</ul>';
+  }
+  WG.trimNumber = function (n) { return String(Math.round(Number(n) * 100) / 100); };
+
   // ---- Quick links --------------------------------------------------------------------------------------------------
   function quickHtml(loc) {
     const all = townServices(loc);
@@ -165,9 +180,14 @@
     return {s: null, person: null};
   }
   // The button's words: the engine's imperative verb when it has one (menu `verb`); otherwise the label, with the person filled in.
+  function packItem(id) { return ((WG.state && WG.state.numbers && WG.state.numbers.pack) || []).find(x => x.id === id) || null; }
   function verbName(e) {
-    const who = e.target ? WG.personName(e.target) : '';   // a person, or a thing in the pack (its name comes from the engine)
-    const base = e.verb ? e.verb.replace('{target}', who) : (e.label.indexOf('{target}') >= 0 ? e.label.replace('{target}', who) : e.label);
+    const item = e.target ? packItem(e.target) : null;          // a material in the pack: its label and how many are carried
+    const who = item ? item.label : e.target ? WG.personName(e.target) : '';   // a person, or a thing (its name comes from the engine)
+    const cls = e.preview ? e.preview.label : 'a class';    // a lesson names the class it teaches
+    const text = e.verb || e.label;
+    const base = text.replace('{class}', cls).replace('{target}', who || 'someone')
+      .replace('{qty}', item ? String(Math.round(item.count * 100) / 100) : '');
     return e.provider && base.indexOf(e.provider) < 0 ? base + ' from ' + e.provider : base;
   }
   function reasonOf(e) {
@@ -182,10 +202,15 @@
     const key = 'v-' + e.action + '-' + (e.target || '');
     if (e.eligible) {
       const instant = e.time && e.time.kind === 'instant';
-      return '<li><button type="button" class="row-btn no-icon" data-fkey="' + esc(key) + '"' +
-        (instant ? ' data-interact="' + esc(e.action) + '"' : ' data-verb="' + esc(e.action) + '"') + ' data-target="' + esc(e.target || '') + '">' +
+      let attr = instant ? ' data-interact="' + esc(e.action) + '"' : ' data-verb="' + esc(e.action) + '" data-label="' + esc(verbName(e)) + '"';
+      let how = instant ? 'Do it now' : 'Choose';
+      if (e.intent && e.intent.kind === 'sleep') { attr = ' data-sleep-at="' + esc(e.intent.at) + '"'; how = 'Go to bed'; }
+      else if (e.intent && e.intent.kind === 'log_off') { attr = ' data-log-off="1"'; how = 'Do it now'; }
+      else if (CARDED.indexOf(e.action) >= 0) { cardPicks.push(e); attr = ' data-card="' + (cardPicks.length - 1) + '"'; how = 'Review'; }
+      else if (e.action === 'sell_at_market' || e.action === 'sell_at_guild') { how = 'Sell'; }
+      return '<li><button type="button" class="row-btn no-icon" data-fkey="' + esc(key) + '"' + attr + ' data-target="' + esc(e.target || '') + '">' +
         '<span class="t"><b>' + esc(verbName(e)) + '</b><small>' + esc(bits) + '</small></span>' +
-        '<span class="go"><span class="txt">' + (instant ? 'Do it now' : 'Choose') + '</span>' + WG.icon('next') + '</span></button></li>';
+        '<span class="go"><span class="txt">' + esc(how) + '</span>' + WG.icon('next') + '</span></button></li>';
     }
     let step = '';
     const n = e.next_step;
@@ -202,8 +227,10 @@
   }
   // The menu can list the same action for the same person more than once (one entry per service); one row shows it, an eligible one first.
   // When several people offer the same action (two healers selling potions), each row names its person.
-  function verbList(q) {
-    const menu = ((WG.state && WG.state.menu) || []).filter(WG.inPlace);
+  // which: "place" (the verbs of this place), "anywhere" (the pack and the road), or all of both.
+  function verbList(q, which) {
+    const keep = which === 'place' ? belongsHere : which === 'anywhere' ? (e => e.where === 'anywhere') : WG.inPlace;
+    const menu = ((WG.state && WG.state.menu) || []).filter(keep);
     const byKey = new Map();
     menu.slice().sort((a, b) => (a.eligible === b.eligible ? 0 : a.eligible ? -1 : 1)).forEach(e => {
       const k = e.action + '|' + (e.target == null ? '' : e.target);
@@ -215,9 +242,9 @@
     return unique.map(e => (people[e.action] > 1 && e.target ? Object.assign({}, e, {provider: WG.personName(e.target)}) : e))
       .filter(e => !q || (verbName(e) + ' ' + (e.label || '')).toLowerCase().indexOf(q) >= 0);
   }
-  function verbsHtml(q) {
-    const list = verbList(q);
-    if (!list.length) return '<p class="hint">Nothing to do here' + (q ? ' that matches' : '') + ' right now.</p>';
+  function verbsHtml(q, which) {
+    const list = verbList(q, which);
+    if (!list.length) return which === 'anywhere' ? '' : '<p class="hint">Nothing to do here' + (q ? ' that matches' : '') + ' right now.</p>';
     return '<ul class="rows">' + list.filter(e => e.eligible).map(verbRow).join('') + list.filter(e => !e.eligible).map(verbRow).join('') + '</ul>';
   }
 
@@ -289,8 +316,12 @@
     if (!s || !s.character || !loc) { box.innerHTML = ''; return; }
     nextShown = new Set();
     WG.keepFocus(box, () => {
+      const anywhere = verbsHtml('', 'anywhere');
+      const carried = carriedHtml(loc);
       const body = quickHtml(loc) +
-        (loc.place ? section('What you can do here', verbsHtml(''), 'placeVerbs') : '') +
+        (loc.place ? section('What you can do here', verbsHtml('', 'place'), 'placeVerbs') : '') +
+        (carried ? section('What you carry to sell', carried, 'carriedList') : '') +
+        (anywhere ? section('Anywhere', anywhere, 'anywhereVerbs') : '') +
         section('Places', placesHtml(loc)) +
         section('People here', peopleHtml(loc)) +
         waitRows(loc) + waysOut(loc);
@@ -320,7 +351,7 @@
   }
   function activityOf(d) {
     const l = d.location || {};
-    if (l.shift) return 'Working at ' + (l.place ? l.place.name : 'your post');
+    if (l.shift) return l.shift.label || 'Busy';
     if (l.asleep) return 'Sleeping';
     if (l.trip) return 'Walking to ' + (l.trip.dest && l.trip.dest.name ? l.trip.dest.name : 'your destination');
     return 'Working';
@@ -393,11 +424,36 @@
   async function act(action, target, label) {
     return WG.runTimed({action: action, target: target == null ? null : target}, null, label);
   }
+  WG.actTimed = act;
+  // Sleeping and waking are intents: the engine's menu names them, and they are queued at /api/player/sleep. The time then runs through
+  // the one loop. A run can end early on the first beat of sleep (the engine reports done there), with the character still asleep: the loop
+  // then runs again, until the character is awake.
+  WG.sleepAt = async function (at) {
+    const label = at === 'wake' ? 'Waking' : 'Sleeping';
+    const j0 = await WG.post('/api/player/sleep', {player: WG.PLAYER, at: at});
+    if (!j0.ok) { say(j0.error, 'bad'); return j0; }
+    let j = j0;
+    for (let tries = 0; tries < 4; tries++) {
+      j = await WG.runTimed(null, null, label);
+      await WG.refresh();
+      const loc = (WG.state && WG.state.location) || {};
+      if (!j.ok || at === 'wake' || !loc.asleep) break;
+    }
+    return j;
+  };
+  // Stopping playing here is an intent too (/api/player/logoff): instant, and refused with what is missing when not at an inn or home.
+  WG.logOff = async function () {
+    const j = await WG.post('/api/player/logoff', {player: WG.PLAYER});
+    await WG.refresh();  // redraw first, so the message is not wiped by the redraw
+    const line = j.ok && j.events && j.events[0] ? j.events[0].text : 'You have stopped playing here.';
+    say(j.ok ? line : j.error, j.ok ? 'good' : 'bad');
+    return j;
+  };
   // An instant action (a commission, a collection) resolves now: no beat passes and the answer carries the events it made.
-  WG.interactNow = function (action, target) { return interact(action, target); };
+  WG.interactNow = function (action, target, choices) { return interact(action, target, choices); };
   // Resolves with {ok, text | error} so a caller on another screen can say what happened in its own place.
-  async function interact(action, target) {
-    const j = await WG.post('/api/player/interact', {player: WG.PLAYER, action: action, target: target == null ? null : target, choices: {}});
+  async function interact(action, target, choices) {
+    const j = await WG.post('/api/player/interact', {player: WG.PLAYER, action: action, target: target == null ? null : target, choices: choices || {}});
     if (!j.ok) { say(j.error, 'bad'); return {ok: false, error: j.error}; }
     const lines = (j.events || []).map(ev => ev.text || ev.line || '').filter(Boolean);
     const text = lines.length ? lines.join(' ') : 'Done.';
@@ -432,7 +488,13 @@
     const ia = t.closest('button[data-interact]');
     if (ia && ia.getAttribute('aria-disabled') !== 'true') { interact(ia.dataset.interact, ia.dataset.target || null); return; }
     const verb = t.closest('button[data-verb]');
-    if (verb && verb.getAttribute('aria-disabled') !== 'true') { act(verb.dataset.verb, verb.dataset.target || null); return; }
+    if (verb && verb.getAttribute('aria-disabled') !== 'true') { act(verb.dataset.verb, verb.dataset.target || null, verb.dataset.label || null); return; }
+    const sleep = t.closest('button[data-sleep-at]');
+    if (sleep && sleep.getAttribute('aria-disabled') !== 'true') { WG.sleepAt(sleep.dataset.sleepAt); return; }
+    const logoff = t.closest('button[data-log-off]');
+    if (logoff && logoff.getAttribute('aria-disabled') !== 'true') { WG.logOff(); return; }
+    const card = t.closest('button[data-card]');
+    if (card && card.getAttribute('aria-disabled') !== 'true') { WG.openCard(cardPicks[Number(card.dataset.card)]); return; }
     const next = t.closest('button[data-next]');
     if (next) { runNext(next.dataset.next); return; }
     const q = t.closest('button[data-quick]');
@@ -465,6 +527,7 @@
   // A full redraw: the next-step buttons are numbered afresh, then every container that shows the place is drawn.
   WG.drawLocation = function () {
     nextSteps = [];
+    cardPicks = [];
     drawPlace();
     if (WG.drawMain) WG.drawMain();
   };

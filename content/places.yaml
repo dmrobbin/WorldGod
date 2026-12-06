@@ -67,7 +67,7 @@ kinds:
     label: Infirmary
     description: "A clean, quiet house where healers tend the sick and the wounded."
     staff: {classes: [healer, physician], archetypes: [healer]}
-    services: [buy_potion]
+    services: [buy_potion, treat_wounds]
     hours: [8, 18]
     per_staff: 4
     names:
@@ -192,6 +192,7 @@ services:                 # a service is a conversation with a person in a place
   enhance_gear: {label: Improve gear,    action: commission_enhance, provider_kind: smith_in_region}
   enchant_gear: {label: Enchant gear,    action: commission_enchant, provider_kind: enchanter_in_region}
   buy_potion:   {label: Buy a healing potion, action: buy_potion, provider_kind: healer_in_region}
+  treat_wounds: {label: Treat wounds,    action: treat_wounds, provider_kind: healer_in_region}   # the healer mends what is missing, for a price by hit points (healing.py)
   teach_class:  {label: Learn a class,   action: train_with,         provider_kind: trainer_in_region}
   sleep_at_inn: {label: Rent a bed,      action: null, fee_to: keeper}   # an intent, not an action: the fee goes to the inn's keeper
   log_off:      {label: Stop playing here, action: null}                 # an intent: the character rests here until the player returns
@@ -202,7 +203,7 @@ services:                 # a service is a conversation with a person in a place
 plans:                    # the places a settlement starts with, by size. A kind with staff gets more places as needed
   village:  {gate: 1, square: 1, outskirts: 1, market: 1, inn: 1, hall: 1}
   town:     {gate: 1, square: 1, outskirts: 1, market: 1, inn: 1, hall: 1, smithy: 1, workshop: 1,
-             infirmary: 1, temple: 1, barracks: 1}
+             infirmary: 1, temple: 1, barracks: 1, trainer_hall: 1}
   city:     {gate: 1, square: 1, outskirts: 1, market: 2, inn: 3, hall: 1, smithy: 2, workshop: 2,
              infirmary: 1, temple: 2, barracks: 2, guild_hall: 1, trainer_hall: 1}
   dungeon:  {mouth: 1}    # a dungeon site

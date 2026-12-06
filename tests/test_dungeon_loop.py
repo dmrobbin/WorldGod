@@ -26,6 +26,7 @@ def started(monkeypatch):
     classes = [c["id"] for c in creation.options(content)["classes"] if content.classes[c["id"]].get("caste") == "combat"]
     session.create_character(PLAYER, {"name": "Tess", "classes": [classes[0]]})
     hero = world.npcs[session._state["characters"][PLAYER]]
+    hero.guild_card = "signed-on"  # these parts are about the dungeon: the guild sign-on (counter.py) has its own tests (test_services_rest.py)
     locations.settle(world, content)  # everyone is where the clock puts them (a world that has not run a beat has no one placed)
     hero.met = sorted(o.id for o in world.npcs.values() if o.id != hero.id)  # these parts are about walking and gathering: they have met everyone (who they know is in test_knowledge.py)
     dungeon = gods.god_acts(world, content, content.config["dungeons"]["build_interval"])[0]
@@ -53,6 +54,7 @@ def guilded(monkeypatch):
     classes = [c["id"] for c in creation.options(content)["classes"] if content.classes[c["id"]].get("caste") == "combat"]
     session.create_character(PLAYER, {"name": "Tess", "classes": [classes[0]]})
     hero = world.npcs[session._state["characters"][PLAYER]]
+    hero.guild_card = "signed-on"  # these parts are about the dungeon: the guild sign-on (counter.py) has its own tests (test_services_rest.py)
     locations.settle(world, content)
     hero.met = sorted(o.id for o in world.npcs.values() if o.id != hero.id)  # as above
     dungeon = gods.god_acts(world, content, content.config["dungeons"]["build_interval"])[0]
@@ -551,6 +553,7 @@ def test_dungeon_loop():
     classes = [c["id"] for c in creation.options(content)["classes"] if content.classes[c["id"]].get("caste") == "combat"]
     made = session.create_character(PLAYER, {"name": "Tess", "classes": [classes[0]]})
     hero = world.npcs[made["id"]]
+    hero.guild_card = "signed-on"  # (see the fixtures above)
     assert hero.rank == "F" and hero.level == 3
     piece = next(g for g in world.gear.values() if g.owner == hero.id and g.category in ("martial_weapon", "light_armour", "arcane_weapon", "robe"))
     cost = content.config["gear"]["enhancement"]["cost"][piece.enhancement]
@@ -663,6 +666,7 @@ def recruiting(monkeypatch):
     classes = [c["id"] for c in creation.options(content)["classes"] if content.classes[c["id"]].get("caste") == "combat"]
     session.create_character(PLAYER, {"name": "Tess", "classes": [classes[0]]})
     hero = world.npcs[session._state["characters"][PLAYER]]
+    hero.guild_card = "signed-on"  # these parts are about the dungeon: the guild sign-on (counter.py) has its own tests (test_services_rest.py)
     world.cycle = 90
     locations.settle(world, content)
     hall = next(p for p in world.sites[hero.site].places if world.places[p].kind == "guild_hall")

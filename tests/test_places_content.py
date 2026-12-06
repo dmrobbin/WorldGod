@@ -159,9 +159,9 @@ PLACES_CASES = [
     ("6 nobody offers it", lambda p: p["kinds"]["guild_hall"].update(services=[]), "service enlist_guild: no place kind offers it"),
     # 7: coverage of the person-provider target kinds
     ("7 no service", lambda p: p["services"].pop("teach_class") and p["kinds"]["trainer_hall"].update(services=[]),
-     "target kind trainer_in_region (used by train_with) has no service"),
+     "target kind trainer_in_region (used by learn_class, train_with) has no service"),
     ("7 no place", lambda p: p["kinds"]["trainer_hall"].update(services=[]),
-     "target kind trainer_in_region (used by train_with) has no place"),
+     "target kind trainer_in_region (used by learn_class, train_with) has no place"),
     ("7 smith no place", lambda p: p["kinds"]["smithy"].update(services=[]),
      "target kind smith_in_region (used by commission_enhance) has no place"),
     ("7 enchanter no place", lambda p: p["kinds"]["workshop"].update(services=[]),
@@ -413,7 +413,7 @@ def test_drift_is_caught_when_a_place_copies_the_classes_into_its_own_list(shipp
         p["kinds"]["smithy"]["staff"] = {"classes": ["blacksmith", "forgemaster", "runesmith"]}
 
     def copy_the_enchanters(p):
-        p["kinds"]["workshop"]["staff"] = {"classes": ["enchanter"], "archetypes": ["tailor", "artificer"]}
+        p["kinds"]["workshop"]["staff"] = {"classes": ["enchanter", "forgemaster", "master_tailor"], "archetypes": ["tailor", "artificer"]}
 
     def lose_a_crafter(c):
         c["gear"]["enhancement"]["crafters"].remove("runesmith")

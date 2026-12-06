@@ -256,3 +256,38 @@ Dependencies: S0, then S1 (needs decision 1), then the rest in any order; S9 las
 11. **Wild-monster fights** are wanted, as their own milestone after G4 (design first): the player fights a representative drawn
     from the wild monster pool that drives the wild population, not the monster itself. Easy fights for early players, with the
     occasional surprise when a monster line has grown stronger by fighting other monsters or killing those sent against it.
+
+## Build notes (S0 to S9, 2026-12-05)
+
+What was built, slice by slice. Code is in `agents.py` (menu), `activities.py` (timed holds), `offers.py`, `sleeping.py`, `healing.py`, `counter.py`,
+`retirees.py` (`seed_services`), `party.py` (candidates), with the settings in `config.yaml` (`menu`, `healing`, `prayer`, `companions`,
+`location.rest_hour`, `guild.sign_on`, `market.board`, `retirees.regional`, `gear.enchantment.seeded`).
+
+- **S0, S1.** Every menu entry has `where` and `group`. Adventure mode hides `menu.adventure_hides`; only `player_menu` is filtered. World mode keeps all.
+- **S2.** `learn_class` (lesson of `progression.lesson_beats`, price to the master at once, class on the lesson's end, `preview` with verbs gained and lost).
+  Special classes are offered, not done (`offers.py`, instant intent "offer", `state.offers`, `/api/player/offer`). A trainers' hall and two masters in every town.
+- **S3.** `rest_at_inn` (action), and sleep, sleep at home and log off as `intent` rows appended in `session.player_view["menu"]`. A new timed choice replaces a bed time never run.
+- **S4.** `treat_wounds` (price by missing hit points), `drink_potion`, one row per healing service (`menu.one_row_kinds`).
+- **S5.** Market board: `sell_at_market` against the region's treasury less `market.board.tax` (kept by it). `sell_at_guild`, `sign_on_guild` (required before a
+  dungeon, `guild.sign_on.required`), `rest_at_guild`, `buy_camp_kit`, `buy_essence` for everyone, the pack list (`numbers.pack`), loot choice "carry".
+- **S6.** `commission_enchant` carries a `picker` (pieces, options with cost and chance, essences). The choices are kept on the piece (`Gear.job`, `Gear.wish`) and
+  `work.crafter_intents` has the enchanter do the work and hand it back, as for a smith. The enchanter class list `gear.enchantment.enchanters` is the one switch (now
+  enchanter, forgemaster, master tailor); `gear.enchantment.seeded` makes one master tailor per workshop and `retirees.regional` two masters per hall.
+- **S7.** `pray` at a temple: two hours, `prayer.xp` experience once a day. Priests were not added (the temple is open day and night and a prayer needs none); blessings come later.
+- **S8.** `ask_along` and `part_ways` at the guild hall and inn (`companions.places`), free (`companions.fee: 0`). They go through the instant log like any interaction.
+- **S9.** `tests/test_service_tour.py` visits every service in order through the session calls the page makes, and checks that the adventure menu has nothing orphaned.
+
+### The one re-record
+
+World-building moved all three digests, as expected: new masters and enchanters change who is at which place when the CPU chooses. With the new
+settings left out (a copy of the content with `retirees.regional`, `gear.enchantment.seeded` and the town `trainer_hall` removed, and the enchanter list back
+to `[enchanter]`) the old values come back exactly, so nothing else moved them:
+
+| check | before | now |
+|---|---|---|
+| 30-cycle playtest (`tests/playtest/scripted_playtest.py`) | `4e3a4128ab1b147e` | `e49d315290805e39` |
+| dungeon playtest (`... dungeon demo 2000`) | `8bd3cffe4657aba4` | `1b6cff6859a53b7e` (cleared at beat 792) |
+| demo-seed age (`RUN_SLOW=1 pytest tests/test_determinism_pypy.py`) | `a67836ae03222574` | `97accb748e413b08` |
+
+Each master the services needed takes the place of one villager of their region (`retirees.seed_services`), so no region starts fuller than its capacity.
+The playtest scripts leave the new player services out of the verbs they pick (`SERVICES_SINCE_G4`), because they take the first eligible verb in the menu's order.

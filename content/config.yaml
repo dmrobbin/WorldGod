@@ -22,6 +22,11 @@ calendar:               # the in-game calendar: a day count and the time of day 
     evening: [18, 22]
   seasons: []           # empty for now. Later: [{id: spring, from_day: 1, to_day: 90}, ...], tiling year_days exactly
 
+menu:                   # what a player's menu shows (agents.player_menu, docs/SERVICES_G4.md)
+  adventure_hides: [realm, crime, scholar, fight, npc]   # action groups (actions.yaml `group`) a player does not see in adventure mode: the realm's levers, crime, research, and skill fights. World mode keeps them
+  one_row_kinds: [healer_in_region]   # a service the staff of a place all give alike is one row, not one for each person (the first who can take the coin)
+  maker_places: {blacksmith: smithy, tailor: workshop, artificer: workshop, healer: infirmary, innkeeper: inn}   # where a player does a maker's craft (a recipe's `maker`)
+
 location:               # the location model: where people are, and how far apart things are (docs/LOCATION_MODEL.md; places.yaml)
   enabled: true         # false puts the whole model to sleep: no sites, no placing, no checks
   strict: true          # the invariants flag anyone who is placed wrongly
@@ -31,6 +36,7 @@ location:               # the location model: where people are, and how far apar
   rest: {hours: 8, min_hours: 4, max_hours: 10}   # a night: they wake at the next wake_hour when it is min_hours to max_hours away, otherwise
                                                    # after `hours` (so going to bed at 06:00 wakes at 14:00, not 24 hours later)
   inn: {fee: 1.0}       # coin a night's lodging costs, paid to the inn's keeper (a first guess: guild.inn_cost)
+  rest_hour: {beats: 10, fee: 0.5, heal: 0.25, mana: 0.25}   # "Rest an hour" at an inn: the time, the keeper's fee, and the share of hit points and mana it gives back
   visit: {extra_walk_beats: 1}   # walking to someone's door, on top of the settlement's walking time
   travel:
     beats_per_zone:     # beats to cross a zone of each terrain (a first guess: 10 beats is one in-game hour)
@@ -289,7 +295,8 @@ gear:                       # equipment: each item has a slot, a category (its k
     A: 28
   quality_spread: [0.6, 0.25, 0.15]  # chance a made item lands at the smith's cap, one grade below, or two below
   enchantment:              # permanent brood enchantments: one per piece, bought by commission, named on the item
-    enchanters: [enchanter]  # the classes that can imbue a brood enchantment
+    enchanters: [enchanter, forgemaster, master_tailor]  # the classes that can imbue a brood enchantment (the one switch: add or take away a class here)
+    seeded: {class: master_tailor, level: 30, per_workshop: 1}   # the world is made with this many of this class at each workshop (retirees.seed_services); remove to make none
     success:                # chance an enchantment takes, by its rarity
       common: 0.85
       uncommon: 0.6
@@ -433,11 +440,13 @@ economy:                   # coin: what it costs to live, what employees are pai
 
 progression:               # class changes
   default_cost: 20          # training cost, in coin, for a class that does not set its own
+  lesson_beats: 120         # how long a lesson at a trainers' hall takes a player's character: half a day (activities.py)
   reset_level: 1            # changing class brings a person back to this level
   retained_stats: [1.0, 0.8, 0.5]  # share of their stats kept on a change of class: the first change 100%, the second 80%, every later one 50%
 
 market:                    # trade: prices, taxes and tolls
   tax: 0.1                  # share of every sale and purchase that goes to the region's owner
+  board: {tax: 0.05}        # the market board a player sells loot at: the region's treasury pays, less this share, which it keeps (counter.py)
   toll: 1.0                 # coin a caravan pays to enter another region
   elasticity: 0.5           # how strongly price responds to scarcity
   reference_stock: 50       # the stock at which a good sells at its base price
@@ -544,6 +553,18 @@ spells:                    # the spell book and spell focus (spells.py)
   max_focus: 3             # most tiers of focus one spell can take
   focus_bonus: 0.15        # power a spell gains per tier of focus
   tier_level: {basic: 1, advanced: 20, epic: 40}   # level needed before a spell of this tier can be cast
+companions:                # asking someone to come along (party.py, docs/SERVICES_G4.md S8): where, how many are listed, and what it costs (free for now: decision 7)
+  places: [guild_hall, inn]
+  menu_max: 8
+  fee: 0
+prayer:                    # a player's prayer at a temple (activities.py): a small gift of experience, once a day (docs/SERVICES_G4.md, decision 3; blessings come later)
+  beats: 20                # two hours on the knees
+  xp: 3                    # experience it gives
+  per_day: 1               # prayers that count each day
+healing:                   # mending a player's character in town (healing.py): the infirmary treats wounds for a price by what is missing
+  treat_beats: 6           # how long a treatment takes (a tenth of an hour each beat)
+  price_per_hp: 0.3        # coin for each hit point missing (a potion is 8 for 15, about half a coin each)
+  min_price: 1.0           # the least a healer asks
 combat:                    # fights between people and monsters, one turn at a time (see combat.py)
   base_hp: 10              # hit points of any fighter before constitution and level
   recover_share: 0.1       # share of max hit points a wounded person regains each cycle (outside a fight)
@@ -595,6 +616,12 @@ guild:                     # the adventurers' guild of each city: enlists, rests
   training_fee: 5          # coin an adventurer pays the guild to train into a combat class
   inn_cost: 1.0            # coin an adventurer pays the guild for a full rest
   sell_share: 1.0          # share of the market price the guild pays for loot
+  rest_beats: 12           # how long a player's rest at the guild takes (a full rest for inn_cost)
+  camp_kit_price: 6        # coin the guild hall asks for a camp kit, for a player
+  sign_on:                 # a player signs on at a guild hall before going into a dungeon (counter.py)
+    required: true
+    fee: 0
+    gives: ["The notice board of dungeons the guild knows", "Fighters to take along from the guild's roster", "A full rest at the guild for a small fee", "The guild buys the loot you carry", "Camp kits for sale"]
   min_party: 2             # fewest adventurers that go into a dungeon together
   rested_share: 0.6        # an adventurer goes out again only once their hit points are above this share
   xp_per_room: 2           # experience each adventurer gains for each room a party clears
@@ -673,6 +700,10 @@ retirees:                 # one retired adventurer per class family, level 50, p
     social: bard
     labor: villager
     faith: saint
+  regional:               # the trainers' hall of every other town and city has masters too (retirees.seed_services): each teaches the class they are
+    per_hall: 2
+    level: 30
+    classes: [swordsman, brawler, halberdier, herald, spellblade]
 
 
 knowledge:                # what a character is told in words, for the numbers the simulation holds (knowledge.py, docs/KNOWLEDGE_G6.md). Views only.

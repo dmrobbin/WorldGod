@@ -23,7 +23,7 @@ def started():
 def test_the_view_carries_all_of_the_characters_own_numbers(started):
     world, content, hero = started
     n = session.player_view("p1")["numbers"]
-    assert set(n) == {"level", "class", "rank", "power", "coin", "consumables", "hp", "mp", "xp", "stats", "combat"}
+    assert set(n) == {"level", "class", "rank", "power", "coin", "pack", "consumables", "hp", "mp", "xp", "stats", "combat"}
     assert n["level"] == hero.level and n["class"] == hero.cls and n["rank"] == "F" and n["coin"] == round(hero.wealth, 1)
     assert n["hp"]["now"] == n["hp"]["max"] > 0  # a fresh character is unhurt
     assert set(n["mp"]) == {"now", "max", "reserved"} and n["mp"]["now"] <= n["mp"]["max"]

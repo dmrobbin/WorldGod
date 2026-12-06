@@ -1,0 +1,196 @@
+"""The counters of the market and the adventurers' guild (docs/SERVICES_G4.md, S5): selling what a character carries, signing on, resting at the
+guild, buying a camp kit. There is no staff here. A counter is the realm's, so the coin moves between the player and the realm's account.
+
+  - The market board buys any material in the pack at the region's price. The region's treasury pays, less a small tax (config market.board.tax)
+    that stays in it; if it cannot pay for all, it buys what it can. What is sold goes to the region's stock, so the price falls as it would
+    for anyone's sale. A region with no owner pays from its chief settlement's purse.
+  - The guild buys the same at its share of the price (config guild.sell_share) from its own purse.
+  - Signing on is free (config guild.sign_on.fee) and is asked of anyone going into a dungeon (config guild.sign_on.required).
+  - Rest at the guild is a full rest for the guild's fee. A camp kit is sold at the hall for config guild.camp_kit_price.
+Nothing here draws a random number.
+"""
+from __future__ import annotations
+
+from . import activities
+from .money import price, person_account, purse_of, transfer, treasury_of, _balance
+from .rules import coin_of
+
+MARKET_BOARD_DEFAULT = {"tax": 0.05}
+SIGN_ON_DEFAULT = {"required": True, "fee": 0.0, "gives": []}
+
+
+def board(content) -> dict:
+    return {**MARKET_BOARD_DEFAULT, **((content.config.get("market") or {}).get("board") or {})}
+
+
+def sign_on_cfg(content) -> dict:
+    return {**SIGN_ON_DEFAULT, **((content.config.get("guild") or {}).get("sign_on") or {})}
+
+
+def guild_of(world, region_id: str):
+    return next((g for g in sorted(world.guilds.values(), key=lambda g: g.id) if g.region == region_id), None)
+
+
+def sellable(world, content, person) -> list:
+    """The materials a character carries that the market trades in: [item ids], by name."""
+    base = content.config["market"]["base_prices"]
+    return sorted(i for i, q in (person.inventory or {}).items() if q > 1e-9 and i in base)
+
+
+def label(item: str) -> str:
+    return item.replace("_", " ").capitalize()
+
+
+def _payer(world, region_id: str, where: str):
+    """The account that pays for a sale: the region's treasury (or its chief settlement's purse) at the market, the guild's purse at the guild."""
+    if where == "guild":
+        guild = guild_of(world, region_id)
+        return ("guild", guild.id) if guild is not None else None
+    return treasury_of(world, region_id) or purse_of(world, region_id)
+
+
+def _unit(world, content, person, item: str, where: str) -> float:
+    """What one unit fetches the seller: the region's price, less the board's tax at the market, at the guild's share at the guild."""
+    unit = price(world, person.region, item)
+    if where == "guild":
+        return unit * content.config["guild"]["sell_share"]
+    return unit * (1.0 - board(content)["tax"])
+
+
+def quote(world, content, person, item: str, where: str) -> tuple[float, float]:
+    """(units that would sell, coin they would fetch) now, for all of this item the character carries, as far as the payer's purse goes."""
+    have = float((person.inventory or {}).get(item, 0.0))
+    payer = _payer(world, person.region, where)
+    unit = _unit(world, content, person, item, where)
+    if have <= 1e-9 or payer is None or unit <= 0:
+        return 0.0, 0.0
+    units = min(have, _balance(world, payer) / unit)
+    return (units, units * unit) if units > 1e-9 else (0.0, 0.0)
+
+
+def sell_refusal(world, content, person, item: str, where: str) -> str:
+    if item not in sellable(world, content, person):
+        return "you carry none of that to sell"
+    if person.shift or person.trip is not None or person.asleep_until >= world.cycle:
+        return "you are busy"
+    if where == "market" and person.place:
+        from .travel import is_open
+        if not is_open(world, content, person.place):
+            return "the market is shut"
+    if _payer(world, person.region, where) is None:
+        return "no one here pays for goods"
+    if quote(world, content, person, item, where)[0] <= 0:
+        return "the guild cannot pay for it just now" if where == "guild" else "the region's treasury cannot pay for it just now"
+    return ""
+
+
+def amount(x: float) -> str:
+    """A quantity in words people read: 7, 0.3, 0.27 (never 0.266667)."""
+    r = round(x, 1)
+    return f"{r:g}" if r >= 0.1 or x <= 1e-9 else f"{round(x, 2):g}"
+
+
+def sale_words(world, content, person, item: str, where: str) -> tuple[str, str, bool]:
+    """How a sale reads on the button: ("all" or "some", "7" or "0.3 of 7", whether the payer can only take part of it)."""
+    have = float((person.inventory or {}).get(item, 0.0))
+    units = quote(world, content, person, item, where)[0]
+    if units >= have - 1e-9:
+        return "all", amount(have), False
+    return "some", f"{amount(units)} of {amount(have)}", True
+
+
+def sell(world, content, person, item: str, where: str) -> str:
+    """Sell all of an item the payer can afford. Returns what the log says: ", 7 iron for 12.3 coin", or when the payer's purse runs out
+    ", 0.3 of 2 gems for 4.0 coin (the guild could pay for no more)"."""
+    units, coin = quote(world, content, person, item, where)
+    have = float((person.inventory or {}).get(item, 0.0))
+    payer = _payer(world, person.region, where)
+    paid = transfer(world, payer, person_account(world, person), coin, f"{person.name} sells {item}")
+    person.inventory[item] -= units
+    if person.inventory[item] <= 1e-9:
+        del person.inventory[item]
+    stock = world.regions[person.region].stock
+    stock[item] = stock.get(item, 0.0) + units
+    if have - units > 1e-6:
+        who = "the guild" if where == "guild" else "the region's treasury"
+        return f", {amount(units)} of {amount(have)} {item.replace('_', ' ')} for {paid:.1f} coin ({who} could pay for no more)"
+    return f", {amount(units)} {item.replace('_', ' ')} for {paid:.1f} coin"
+
+
+def signed_on(person) -> bool:
+    return bool(getattr(person, "guild_card", ""))
+
+
+def sign_on_refusal(world, content, person) -> str:
+    if signed_on(person):
+        return "you are already signed on"
+    if guild_of(world, person.region) is None:
+        return "there is no guild here to sign on with"
+    fee = sign_on_cfg(content)["fee"]
+    if coin_of(world, person) + 1e-9 < fee:
+        return "cannot afford it"
+    return ""
+
+
+def sign_on(world, content, person) -> str:
+    guild = guild_of(world, person.region)
+    fee = sign_on_cfg(content)["fee"]
+    if fee > 0:
+        transfer(world, person_account(world, person), ("guild", guild.id), fee, f"{person.name} signs on")
+    person.guild_card = guild.id
+    return f", with {guild.name}"
+
+
+def sign_on_card(content) -> dict:
+    """What signing on gives, for the page's short card."""
+    cfg = sign_on_cfg(content)
+    return {"title": "Sign on with the adventurers' guild", "fee": cfg["fee"], "gives": list(cfg["gives"])}
+
+
+def guild_rest_refusal(world, content, person) -> str:
+    from .healing import missing_hp
+    if not signed_on(person):
+        return "sign on at the guild first"
+    if person.shift or person.trip is not None or person.asleep_until >= world.cycle:
+        return "you are busy"
+    guild = guild_of(world, person.region)
+    if guild is None:
+        return "there is no guild here"
+    if missing_hp(world, person) <= 1e-9 and person.mp >= _full_mana(world, person) - 1e-9:
+        return "you are rested"
+    if coin_of(world, person) + 1e-9 < world.content.config["guild"]["inn_cost"]:
+        return "cannot afford it"
+    return ""
+
+
+def _full_mana(world, person) -> float:
+    from .mana import pool
+    return pool(world, person)
+
+
+def start_guild_rest(world, content, person) -> dict:
+    guild = guild_of(world, person.region)
+    cost = content.config["guild"]["inn_cost"]
+    transfer(world, person_account(world, person), ("guild", guild.id), cost, "a room at the guild")
+    out = activities.begin(world, content, person, "rest", int(content.config["guild"].get("rest_beats", 12)), f"Resting at {guild.name}", "", paid=cost, heal=1.0, mana=1.0)
+    return {"rest_until": out["until"]}
+
+
+def camp_kit_price(content) -> float:
+    return float(content.config["guild"].get("camp_kit_price", 6.0))
+
+
+def camp_kit_refusal(world, content, person) -> str:
+    if guild_of(world, person.region) is None:
+        return "there is no guild here"
+    if coin_of(world, person) + 1e-9 < camp_kit_price(content):
+        return "cannot afford it"
+    return ""
+
+
+def buy_camp_kit(world, content, person) -> str:
+    guild = guild_of(world, person.region)
+    item = content.config["combat"]["camp_item"]
+    paid = transfer(world, person_account(world, person), ("guild", guild.id), camp_kit_price(content), f"{person.name} buys a camp kit")
+    person.inventory[item] = person.inventory.get(item, 0) + 1
+    return f", for {paid:g} coin"

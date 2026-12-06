@@ -12,7 +12,7 @@ from .roster import DEFAULT_CLASS
 
 DRIVES = {"order", "wealth", "power", "knowledge", "territory", "security"}
 TARGET_KINDS = {"npc_in_region", "adjacent_enemy_region", "human_in_region", "hostile_in_region", "rival_temple",
-                "commoner_in_region", "trainer_in_region", "adjacent_region", "noble_in_region", "gear_in_region", "smith_in_region", "gear_in_custody", "enchanter_in_region", "healer_in_region", "ready_gear", "employer_here", "talker_here", "readable_in_pack"}
+                "commoner_in_region", "trainer_in_region", "adjacent_region", "noble_in_region", "gear_in_region", "smith_in_region", "gear_in_custody", "enchanter_in_region", "healer_in_region", "ready_gear", "employer_here", "talker_here", "readable_in_pack", "sellable_in_pack", "companion_here", "follower_here"}
 TAGS = {"order", "chaos", "raid", "recruit", "defense", "rule", "wealth", "economy", "knowledge", "hide", "crime",
         "hunt", "preserve", "faith"}
 REQUIREMENT_KEYS = {"wealth_min", "stock", "faction_power_min", "target_wealth_min",
@@ -43,7 +43,7 @@ def _known_effect(key: str) -> bool:
     return key in SIMPLE_EFFECTS or key in ("build_temple", "temple_damage", "recruit_commoner",
                                              "region_consume", "region_produce", "hatch", "lay_low",
                                              "forge", "brew", "equip", "sell_gear", "spend_mp", "change_class", "improve",
-                                             "earn", "levy", "loot", "trade_buy", "trade_sell", "travel", "ability_hit", "treasury_pay", "proclaim_heir", "enhance", "enchant", "buy_essence", "hand_over_gear", "collect_gear", "work", "hear_rumours", "buy_potion", "ask_about", "buy_lore", "read_lore") \
+                                             "earn", "levy", "loot", "trade_buy", "trade_sell", "travel", "ability_hit", "treasury_pay", "proclaim_heir", "enhance", "enchant", "buy_essence", "hand_over_gear", "collect_gear", "work", "hear_rumours", "buy_potion", "ask_about", "buy_lore", "read_lore", "lesson", "treat_wounds", "drink_potion", "rest", "sell_goods", "pray", "ask_along", "part_ways", "sign_on", "guild_rest", "buy_camp_kit") \
         or key.startswith(("target_stock_", "stock_"))
 
 
@@ -75,6 +75,8 @@ def validate_content(c: Content) -> list[str]:
             errors.append(f"action {aid}: its verb is the same as its past-tense label")
         target = a.get("target")
         effects = a.get("effects", {})
+        if a.get("group", "other") not in MENU_GROUPS:
+            errors.append(f"action {aid}: group {a['group']!r} is not one of {', '.join(MENU_GROUPS)}")
         if effects.get("wealth", 0) > 0:
             errors.append(f"action {aid}: grants coin outright; use earn or levy so the coin comes from people")
         if target is not None and target not in TARGET_KINDS:
@@ -310,6 +312,16 @@ FILES = ("config.yaml", "actions.yaml", "archetypes.yaml", "world.yaml", "classe
 OPTIONAL_FILES = ("places.yaml",)  # read when the folder has them: without one, the model that file drives is dormant
 
 
+def _maker_place(config: dict, maker) -> dict:
+    """Where a player does a maker's work: the kind of place that maker works at (config menu.maker_places), as `player_venue`. The CPU's `venue`
+    is left alone, so where the simulation's people stand is unchanged."""
+    place = ((config.get("menu") or {}).get("maker_places") or {}).get(maker)
+    return {"player_venue": place} if place else {}
+
+
+MENU_GROUPS = ("service", "work", "craft", "pack", "realm", "crime", "scholar", "fight", "npc", "other")
+
+
 def _recipe_actions(recipes: dict, config: dict) -> dict:
     """Turn each recipe into the action that makes it: what the region must hold, and what it yields."""
     caps = config.get("gear", {}).get("ground_cap", {})
@@ -323,6 +335,7 @@ def _recipe_actions(recipes: dict, config: dict) -> dict:
         if "brews" in rec:  # a consumable (a potion, camp kit): made into the maker's own things, not gear
             actions[rid] = {
                 "maker": rec.get("maker"),
+                "group": "craft", **_maker_place(config, rec.get("maker")),
                 "label": rec.get("label", rid),
                 "verb": rec.get("verb", ""),
                 "tags": list(rec.get("tags", ["economy"])),
@@ -340,6 +353,7 @@ def _recipe_actions(recipes: dict, config: dict) -> dict:
             requires["ground_gear_below"] = {kind: caps[kind]}  # no making into a glut
         actions[rid] = {
             "maker": rec.get("maker"),
+            "group": "craft", **_maker_place(config, rec.get("maker")),
             "label": rec.get("label", rid),
             "verb": rec.get("verb", ""),
             "tags": list(rec.get("tags", ["economy"])),
@@ -576,6 +590,8 @@ def build_world(content: Content, seed: str) -> World:
     seed_adventurers(world, content)  # the realm starts with enough adventurers to meet its ratio
     from .retirees import seed as seed_retirees
     seed_retirees(world, content)  # one retired master per class family, housed by the first guild
+    from .retirees import seed_services
+    seed_services(world, content)  # masters at every town's trainers' hall and an enchanter at each workshop (docs/SERVICES_G4.md)
     from .dungeon_ops import create_lair
     create_lair(world, content)  # the brood queen's lair is part of the world from the start
     from .placebuild import build_places

@@ -20,7 +20,7 @@ VENUE_WORDS = ("target", "work", "away")   # an action's `venue` is a place kind
 PROVIDER_TARGET_KINDS = ("smith_in_region", "enchanter_in_region", "trainer_in_region", "healer_in_region")
 NOT_PROVIDER_TARGET_KINDS = ("npc_in_region", "adjacent_enemy_region", "human_in_region", "hostile_in_region",
                              "rival_temple", "commoner_in_region", "adjacent_region", "noble_in_region",
-                             "gear_in_region", "gear_in_custody", "ready_gear", "employer_here", "talker_here", "readable_in_pack")
+                             "gear_in_region", "gear_in_custody", "ready_gear", "employer_here", "talker_here", "readable_in_pack", "sellable_in_pack", "companion_here", "follower_here")
 # Where the game keeps the classes that may provide: gear.can_enhance and gear.can_enchant read these lists. The classes
 # of the place kinds that offer the service must equal the list, so there is one list of smiths, not two that drift.
 PROVIDER_CLASS_PATHS = {"smith_in_region": "gear.enhancement.crafters",
@@ -42,7 +42,7 @@ BY_CLASS_KEYS = ("caste", "tier", "kind")
 FEATURES_KEYS = ("reach", "link_gap", "kinds", "syllables", "avoid", "settlement_names")
 FEATURE_KIND_KEYS = ("terrain", "min", "titles")
 SYLLABLE_KEYS = ("onset", "nucleus", "coda", "ending")
-LOCATION_KEYS = ("enabled", "strict", "arrival", "sleep", "wake_hour", "rest", "inn", "visit", "travel", "encounter", "rules", "work", "player_upkeep")
+LOCATION_KEYS = ("enabled", "strict", "arrival", "sleep", "wake_hour", "rest", "rest_hour", "inn", "visit", "travel", "encounter", "rules", "work", "player_upkeep")
 # The plans are one per settlement size (config `settlements`), and one each for a dungeon and a lone landmark.
 EXTRA_PLANS = ("dungeon", "landmark")
 NAME_TOKENS = ("feature", "adjective", "noun")   # in a place name pattern
@@ -649,6 +649,15 @@ def _location(content, location, places, known: _Known, out: list[str]) -> None:
         fee = location["inn"].get("fee")
         if not _number(fee) or fee < 0:
             out.append(f"{where}.inn.fee: must be a number of 0 or more")
+    if "rest_hour" in location and _keys(f"{where}.rest_hour", location["rest_hour"], ("beats", "fee", "heal", "mana"), out):
+        hour = location["rest_hour"]
+        if "beats" in hour and not (_int(hour["beats"]) and hour["beats"] > 0):
+            out.append(f"{where}.rest_hour.beats: must be a whole number of beats, 1 or more")
+        if "fee" in hour and (not _number(hour["fee"]) or hour["fee"] < 0):
+            out.append(f"{where}.rest_hour.fee: must be a number of 0 or more")
+        for share in ("heal", "mana"):
+            if share in hour and (not _number(hour[share]) or not 0 <= hour[share] <= 1):
+                out.append(f"{where}.rest_hour.{share}: must be a share from 0 to 1")
     if "visit" in location and _keys(f"{where}.visit", location["visit"], ("extra_walk_beats",), out):
         extra = location["visit"].get("extra_walk_beats")
         if not _int(extra) or extra < 0:

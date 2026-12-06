@@ -157,6 +157,10 @@ class NPC:
     shift: dict | None = None   # a shift of odd jobs in progress (controlled people only): employer, place, wage, until (work.py)
     met: list | None = None     # controlled people only: ids of people they have shared a place with, in order met
     known_sites: list | None = None  # controlled people only: ids of sites they have stood in, in order (the seam W3 builds on)
+    prayed_day: int = -1          # controlled people only: the last day a prayer earned them experience (activities.py)
+    prayed_count: int = 0         # prayers that earned experience on that day
+    guild_card: str = ""          # controlled people only: the guild they have signed on with (counter.py); "" until they do
+    offers: list | None = None   # controlled people only: what has been offered them to accept or decline (offers.py): a royal class named by the monarch
     home_region: str = ""       # controlled people only: the country they began in, whose settlements they know from the start (lore.py, locations.known_sites)
     known_zones: list | None = None  # controlled people only: ids of the zones they have stood in or seen from a step away (lore.visit; the map's fog)
     bestiary: dict | None = None     # controlled people only: what they know of the foes they have fought, by the foe's name (lore.learn_foe)
@@ -507,6 +511,8 @@ class Gear:
     enhancement: int = 0       # +0 to +9: gold-funded upgrades, each multiplying the item's value
     custody: str | None = None  # the smith holding it for an enhancement; it returns to its owner when the work is done
     commissioned: int = -1      # the beat a player handed it to a crafter (custody), or -1
+    job: str = ""               # what the crafter was asked: "enhance" (or empty, as before) or "enchant" (a player's commission)
+    wish: dict | None = None    # the player's choices for an enchantment (option, essence), kept with the piece until the enchanter does the work
     ready: bool = False         # the work is done and a player's piece waits at the crafter to be collected (collect_gear)
     enchantment: str = ""       # the brood buff imbued into it, permanently, or empty
     enchant_tier: str = ""      # the grade of brood essence the buff was made from

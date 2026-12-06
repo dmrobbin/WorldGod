@@ -164,7 +164,7 @@ def pick_home(world, content, person, kind, options, by_id, plans, weights, gove
     """The settlement site a person lives in, chosen from `options` (the settlement sites of their region). Order of claims: a
     `site:` in world.yaml, the settlement they govern, the region's chief settlement for a trainer, and then a weighted draw from a
     stream of their own among the settlements whose plan starts with their kind of work (or all of them, if none does)."""
-    explicit = (((content.world or {}).get("npcs") or {}).get(person.id) or {}).get("site")
+    explicit = (((content.world or {}).get("npcs") or {}).get(person.id) or {}).get("site") or next((t[3:] for t in person.tags if t.startswith("at:")), None)  # (`at:<site>`: made to live there, retirees.seed_services)
     chosen = _resolve_site(world, explicit, by_id) if explicit else None
     if chosen not in options:  # a `site:` or a governorship counts only in the region the person is in now
         chosen = None

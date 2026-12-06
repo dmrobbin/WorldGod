@@ -148,6 +148,10 @@ def finish_shifts(world, content, beat: int) -> None:
         if beat < shift["until"]:
             continue
         person.shift = None
+        if shift.get("kind", "work") != "work":  # a lesson, a treatment, a prayer: activities.py
+            from . import activities
+            activities.finish(world, content, person, shift, beat)
+            continue
         employer = world.npcs.get(shift["employer"])
         place = world.places.get(shift["place"])
         if employer is None or place is None:
@@ -175,7 +179,8 @@ def view(world, content, person) -> dict | None:
     if not shift:
         return None
     employer = world.npcs.get(shift["employer"])
-    return {"employer": {"id": shift["employer"], "name": employer.name if employer else ""}, "wage": shift["wage"],
+    return {"kind": shift.get("kind", "work"), "label": shift.get("label", ""),
+            "employer": {"id": shift["employer"], "name": employer.name if employer else ""}, "wage": shift["wage"],
             "until": schedule.calendar_at(shift["until"], content).clock, "beats_left": max(0, shift["until"] - world.cycle)}
 
 
@@ -184,17 +189,32 @@ def crafter_intents(world, content, beat: int) -> list:
     CPU would pick the job only by chance (and a smith with a thin purse never), so a player's commission is not left to that. A smith
     does one piece a tick. If the owner can no longer pay, the piece goes back to them untouched, with a word."""
     from .cycle import Intent
-    from .gear import can_enhance, enhance_cost, label
-    from .rules import coin_of
+    from .gear import can_enchant, can_enhance, enhance_cost, label
+    from .rules import coin_of, requirements_met
     turnaround = content.config["gear"]["enhancement"].get("turnaround_beats", 0)
     out, busy = [], set()
     for item in sorted((g for g in world.gear.values() if g.custody and not g.ready), key=lambda g: g.id):
         owner, smith = world.npcs.get(item.owner or ""), world.npcs.get(item.custody)
-        if owner is None or not owner.controlled_by or smith is None or not can_enhance(content, smith):
+        enchanting = item.job == "enchant"  # (a piece handed in before jobs were kept is an enhancement)
+        if owner is None or not owner.controlled_by or smith is None or not (can_enchant(content, smith) if enchanting else can_enhance(content, smith)):
             continue
         if smith.id in busy or beat - item.commissioned < turnaround or smith.asleep_until >= 0:
             continue
         if not smith.workplace or smith.place != smith.workplace or not travel.is_open(world, content, smith.workplace):
+            continue
+        if enchanting:  # the essence, the option and the coin are checked again now: if anything has gone, the piece goes back untouched, with a word
+            world.choices = dict(item.wish or {})
+            try:
+                why = requirements_met(content.actions["enchant"], smith, world, item.id)
+            finally:
+                world.choices = {}
+            if why:
+                item.custody = None
+                world.events.append(Event(cycle=beat, kind="work", actor=owner.id, action="enchant",
+                                          text=f"{smith.name} gives {owner.name}'s {label(item)} back unworked: {why}."))
+                continue
+            busy.add(smith.id)
+            out.append(Intent(actor_id=smith.id, kind="action", action_id="enchant", target_id=item.id, source="npc", payload={"choices": dict(item.wish or {})}))
             continue
         if coin_of(world, owner) < enhance_cost(content, item.enhancement, world, smith):
             item.custody = None
