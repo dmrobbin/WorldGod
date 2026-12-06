@@ -83,6 +83,8 @@
   function renderHeader() {
     const s = WG.state, mode = WG.mode();
     $('goalStop').hidden = !(WG.skipBusy && !WG.skipBusy.stop);
+    // A held activity (a hunt, a lesson, a rest) with no run going on: it waits for the player to carry on, not on a reload.
+    $('goalGo').hidden = !(mode === 'play' && s && s.location && s.location.shift && !WG.skipBusy && !WG.combatActive && !(s.prompts || []).length);
     const c = s && s.character;
     $('whoLine').textContent = c ? c.name + ' · ' + pretty(c.cls) + ' · level ' + c.level : 'WorldGod';
     const loc = s && s.location;
@@ -117,6 +119,7 @@
   WG.renderGoal = renderHeader;
   // Stop lives in the goal bar, so it is there on every screen while a timed choice runs (walk, shift, sleep, wait).
   $('goalStop').addEventListener('click', () => { WG.stopTimed(); $('goalStop').hidden = true; $('goalText').textContent = 'Stopping after this stretch…'; });
+  $('goalGo').addEventListener('click', () => { const sh = WG.state && WG.state.location && WG.state.location.shift; if (sh) WG.runTimed(null, null, sh.label); });
   // One beat is six in-game minutes, so a number of beats reads as hours and minutes.
   WG.minutesText = function (beats) {
     const mins = Math.round((beats || 0) * 6);

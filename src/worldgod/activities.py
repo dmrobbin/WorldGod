@@ -51,8 +51,75 @@ def start_prayer(world, content, person) -> dict:
     return {"pray_until": out["until"]}
 
 
+def known_bands(world, content, person) -> set:
+    """The bands of wild land a character has stood in or beside: where they know there is something to hunt (the near ground is always known)."""
+    from .wild import band_for_steps, steps_from_settlement
+    zones = person.known_zones if person.known_zones is not None else [z.id for z in world.zones.values() if z.region == person.region]
+    return {"near"} | {band_for_steps(steps_from_settlement(world, z)) for z in zones if z in world.zones and not world.zones[z].settlement}
+
+
+def hunt_bands(world, content, person) -> list:
+    """The hunts on offer to this character: the bands they know of and are ready for a kind in (wild.bands_for), near to far."""
+    from .wild import bands_for
+    ready, known = set(bands_for(content, person.level)), known_bands(world, content, person)
+    return [b for b in ("near", "mid", "far") if b in ready and b in known]
+
+
+def hunt_refusal(world, content, person, band) -> str:
+    if band not in hunt_bands(world, content, person):
+        return "you have not found game that far out, or are not ready for it"
+    if person.shift or person.trip is not None or person.asleep_until >= world.cycle:
+        return "you are busy"
+    from .healing import wounds
+    hp, most = wounds(world, person)
+    if hp < most * content.config["wild"]["hunt"]["hurt_share"]:
+        return "you are too hurt to hunt: have your wounds treated first"
+    return ""
+
+
+def hunt_preview(world, content, person, band) -> dict:
+    """What a hunt in this band would be, before the character chooses it: the look of what they may meet (the foe's power over theirs, in the
+    bestiary's words, for the kinds they are ready for, at their own level), the kinds, what they leave and that the fight can be left."""
+    from . import knowledge, wild
+    from .combat import combatant_of_person
+    cfg = content.config["wild"]["hunt"]
+    used, kinds = wild.ready_kinds(content, band, person.level)
+    over = cfg["cap_over"]["newbie" if person.level <= cfg["newbie_levels"] else "after"]
+    own = combatant_of_person(world, person)
+    powers = []
+    for k in kinds:
+        level, scale = wild.fair_stand(content, k, person.level, over)
+        f = wild.combatant_of_wild(content, k, "p", k, level=level, scale=scale)
+        powers.append(f.max_hp * f.attack)
+    mean = sum(powers) / len(powers) if powers else 0.0
+    loot = sorted({item.replace("_", " ") for k in kinds for item in (content.wild[k].get("drops") or {})})
+    return {"title": f"Hunt {cfg['bands'][band]}", "look": knowledge.look(content, own.max_hp * max(own.attack, 0.1), mean),
+            "may_meet": sorted(content.wild[k]["label"] for k in kinds), "may_leave": loot, "beats": int(cfg["beats"]),
+            "flee": "You can break off the fight on your turn, and nothing is lost."}
+
+
+def start_hunt(world, content, person, band) -> dict:
+    """Set out from the gate: the representative the search will find is drawn now (it was not there before the character looked), and they
+    are held for the search. Its warning, if it is an elder, is said at once."""
+    import random
+    from . import wild
+    rng = random.Random(f"{world.seed}:hunt:{person.id}:{world.cycle}")
+    rep = wild.representative(world, content, person, band, rng, level=wild.party_level(world, person))
+    cfg = content.config["wild"]["hunt"]
+    out = begin(world, content, person, "hunt", int(cfg["beats"]), f"Hunting {cfg['bands'][band]}", "", rep=rep, began=world.cycle)
+    return {"hunt_until": out["until"], "hunt_warning": rep["warning"]}
+
+
 def finish(world, content, person, shift: dict, beat: int) -> None:
     """A held character's time is up (work.finish_shifts calls this for every kind that is not odd jobs)."""
+    if shift.get("kind") == "hunt":  # the search is over: what it found is fought (encounters.hunt)
+        if shift["rep"]["surprise"] and not shift.get("confirmed"):  # an elder: shown to them first, to press on or turn back (offers.py)
+            from .offers import offer_hunt
+            offer_hunt(world, content, person, shift["rep"], shift["began"], beat)
+            return
+        from .encounters import hunt
+        hunt(world, content, person, shift["rep"], shift["began"])
+        return
     if shift.get("kind") == "pray":  # a small gift of experience, as many times a day as config allows
         cfg = content.config["prayer"]
         today = _day(world, content)

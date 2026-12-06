@@ -60,6 +60,9 @@ def spawn_wild(world, content, n: int) -> None:
         if not kinds:
             continue
         kind_id = rng.choice(kinds)
+        dipped = (world.wild_record.get(region.id) or {}).get(kind_id, {}).get("dip_day") == _day(world, content)  # a player beat one today: fewer come
+        if dipped and random.Random(f"{world.seed}:{n}:wilddip:{region.id}").random() < content.config["wild"]["record"]["dip_share"]:
+            continue
         spec = content.wild[kind_id]
         pid = f"wild-{n}-{region.id}-{len(roaming)}"
         creature = NPC(id=pid, name=spec["label"], faction=None, region=region.id, archetype="wild",
@@ -74,15 +77,16 @@ def spawn_wild(world, content, n: int) -> None:
 RATING_LEVEL = {"F": 1, "E": 3, "D": 6, "C": 10, "B": 15, "A": 22}  # the level a wild creature fights at, by its rating
 
 
-def combatant_of_wild(content, kind_id: str, key: str, name: str, side: str = "foes"):
+def combatant_of_wild(content, kind_id: str, key: str, name: str, side: str = "foes", level: int | None = None, scale: float = 1.0):
     """A wild creature as a fighter, from its wild.yaml entry: hit points from its constitution and the level its rating gives,
     a blow from its strength, speed from the same blend of stats people use, the abilities it lists, and a ward from its wisdom.
-    It carries no gear, so no armour. Its mana is a plain 20, enough for what a wild creature does."""
+    It carries no gear, so no armour. Its mana is a plain 20, enough for what a wild creature does. `level` and `scale` (all its stats times
+    this) let a hunt's representative stand weaker than its kind (docs/WILD_FIGHTS.md, 4.2); the road's creatures use the kind as written."""
     from .combat import Combatant, STATS, max_hp_of
     spec = content.wild[kind_id]
     cfg = content.config["combat"]
-    stats = {s: float(spec["stats"].get(s, 0)) for s in STATS}
-    level = RATING_LEVEL[spec["rating"]]
+    stats = {s: float(spec["stats"].get(s, 0)) * scale for s in STATS}  # a hunt's representative may be scaled down for a young character (representative)
+    level = RATING_LEVEL[spec["rating"]] if level is None else level
     hp = max_hp_of(cfg, stats["CON"], level)
     return Combatant(key=key, name=name, side=side, hp=hp, max_hp=hp, attack=cfg["base_attack"] + cfg["attack_per_str"] * stats["STR"],
                      armour=0.0, speed=sum(share * stats[s] for s, share in cfg["speed_stats"].items()), stats=stats,
@@ -111,6 +115,7 @@ def resolve_wild(world, content, n: int) -> None:
             continue
         killer = max(hunters, key=lambda h: (h.power, h.id))
         del world.npcs[creature.id]
+        note(world, content, creature.region, creature.wild_kind, -content.config["wild"]["record"]["observed_kill"])  # the line remembers (a fall only where it has grown)
         region = world.regions[creature.region]
         if killer.faction == monsters:
             region.stock["meat"] = region.stock.get("meat", 0.0) + cfg["meat"]
@@ -118,6 +123,211 @@ def resolve_wild(world, content, n: int) -> None:
         world.events.append(Event(cycle=n, kind="wild",
                                   text=f"{killer.name} brings down a {creature.name.lower()} in {region.name}.",
                                   actor=killer.id))
+
+
+# --- how far each wild line has grown (docs/WILD_FIGHTS.md, 3) ---------------------------------------------------------------------------
+
+def hunt_cfg(content) -> dict:
+    return content.config["wild"]["hunt"]
+
+
+def record_cfg(content) -> dict:
+    return content.config["wild"]["record"]
+
+
+def _day(world, content) -> int:
+    from .schedule import day_beats
+    return world.cycle // day_beats(content)
+
+
+def _age_days(world, content, creature) -> int:
+    """How many days a roaming wild creature has been alive: the cycle it appeared is in its id (wild-<cycle>-<region>-<n>)."""
+    try:
+        born = int(creature.id.split("-")[1])
+    except (IndexError, ValueError):
+        return 0
+    from .schedule import day_beats
+    return max(0, (world.cycle - born) // day_beats(content))
+
+
+def stored_strength(world, content, region_id: str, kind: str) -> float:
+    """What the record holds for a line in a region today: the number it was left at, less what has worn off since."""
+    entry = (world.wild_record.get(region_id) or {}).get(kind)
+    if entry is None:
+        return 0.0
+    return max(0.0, entry["strength"] - record_cfg(content)["decay_per_day"] * (_day(world, content) - entry["day"]))
+
+
+def strength(world, content, region_id: str, kind: str) -> float:
+    """How far this wild line has grown in this region, in stages above its band's own: what the record holds, plus a little for each day the
+    oldest living creature of the kind there has gone unhunted (a creature that lives long grows). Reads only."""
+    cfg = record_cfg(content)
+    ages = [_age_days(world, content, c) for c in world.npcs.values() if c.wild_kind == kind and c.region == region_id and "wild" in c.tags]
+    return stored_strength(world, content, region_id, kind) + min(cfg["age_cap"], cfg["age_per_day"] * max(ages, default=0))
+
+
+def note(world, content, region_id: str, kind: str, delta: float, won: bool = False, lost: bool = False) -> None:
+    """Move a line's strength. `won`: it beat a player; `lost`: a player (or a hunter) beat it. A fall with nothing on record to fall from is not
+    written, so a world no player has touched keeps an empty record."""
+    entry = (world.wild_record.get(region_id) or {}).get(kind)
+    if entry is None:
+        if delta <= 0 and not (won or lost):
+            return
+        entry = world.wild_record.setdefault(region_id, {})[kind] = {"strength": 0.0, "day": _day(world, content), "won": 0, "lost": 0}
+    held = stored_strength(world, content, region_id, kind)
+    entry["strength"] = min(record_cfg(content)["cap"], max(0.0, held + delta))
+    entry["day"] = _day(world, content)
+    entry["won"] += 1 if won else 0
+    entry["lost"] += 1 if lost else 0
+    if lost:
+        entry["dip_day"] = entry["day"]  # the kind is thinner here for the rest of the day (spawn_wild)
+    news_at = record_cfg(content)["news_at"]
+    if held < news_at <= entry["strength"] and any(p.controlled_by for p in world.npcs.values()):  # a line that has grown bold is talked of (where there is anyone to hear)
+        world.events.append(Event(cycle=world.cycle, kind="wild", text=f"A {content.wild[kind]['label'].lower()} grown larger than any seen before is spoken of near {world.regions[region_id].name}."))
+
+
+# --- the representative a hunt fights (docs/WILD_FIGHTS.md, 4.2) -------------------------------------------------------------------------
+
+def min_level(content, kind: str) -> int:
+    """The level from which a character is thought ready for this kind (by its rating)."""
+    return hunt_cfg(content)["min_level"][content.wild[kind]["rating"]]
+
+
+def ready_kinds(content, band: str, level: int) -> tuple[str, list[str]]:
+    """The band a character of this level is actually drawn from, and its kinds: the band asked for, or the next one in when none of its kinds is
+    one they are ready for (a level 2 on a far road meets what lives nearer the settlements)."""
+    order = BANDS[::-1]  # far, mid, near
+    for b in order[order.index(band):]:
+        kinds = sorted(k for k, spec in content.wild.items() if spec.get("band") == b and min_level(content, k) <= level)
+        if kinds:
+            return b, kinds
+    return "near", sorted(k for k, spec in content.wild.items() if spec.get("band") == "near")[:1]
+
+
+def bands_for(content, level: int) -> list[str]:
+    """The bands a character of this level has kinds they are ready for in (a hunt there is on offer)."""
+    return [b for b in BANDS if any(spec.get("band") == b and min_level(content, k) <= level for k, spec in content.wild.items())]
+
+
+def family_next(content, kind: str) -> str | None:
+    """The next kind up the same family (undead, serpent, cat ...) by rating, or None: where a line that has grown goes when it steps up."""
+    spec = content.wild[kind]
+    higher = sorted((k for k, o in content.wild.items() if o.get("family") == spec.get("family") and RATINGS.index(o["rating"]) > RATINGS.index(spec["rating"])),
+                    key=lambda k: (RATINGS.index(content.wild[k]["rating"]), k))
+    return higher[0] if higher else None
+
+
+def fair_stand(content, kind: str, hunter_level: int, over: int) -> tuple[int, float]:
+    """The level a representative of this kind stands at for this hunter, and the scale on its stats: the kind's own level and full stats when
+    that is within `over` levels of the hunter, otherwise stood down to that level with its stats scaled by (cap / its level) to the power in
+    config wild.hunt.scale (never below its floor). Measured in tests/playtest/wild_calibration.py."""
+    cfg = hunt_cfg(content)["scale"]
+    own = RATING_LEVEL[content.wild[kind]["rating"]]
+    cap = max(1, hunter_level + over)
+    if own <= cap:
+        return own, 1.0
+    return cap, max(cfg["floor"], (cap / own) ** cfg["exponent"])
+
+
+def representative(world, content, person, band: str, rng, level: int | None = None) -> dict:
+    """The fighter a hunt (or a meeting on the road) sets against a character, drawn from the wild pool of this band: not any one creature, but
+    one of the kind, as the pool holds it. {"kind", "name", "label", "rating", "level", "scale", "surprise", "warning"}.
+
+    The kind is a weighted draw among those the character is ready for (a kind with more living creatures in the region comes up more). Its
+    stage then stands down to the hunter's own level (newbies: no higher; later: a level over), so the common fight is easy. When that kind's line has
+    grown in this region (strength over config record.surprise_at) there is a chance of a surprise: an elder of the kind, stood at a good
+    deal over the hunter, or the next kind up its family when the line has grown a whole stage. Two draws, both from `rng`."""
+    hcfg, rcfg = hunt_cfg(content), record_cfg(content)
+    level = person.level if level is None else level  # a party is met at its top level, not its sum: companions are a safety net, not a way to farm
+    newbie = level <= hcfg["newbie_levels"]
+    used, kinds = ready_kinds(content, band, level)
+    alive: dict = {}
+    for c in world.npcs.values():
+        if "wild" in c.tags and c.region == person.region and c.wild_kind in kinds:
+            alive[c.wild_kind] = alive.get(c.wild_kind, 0) + 1
+    weights = [1 + alive.get(k, 0) for k in kinds]
+    pick = rng.random() * sum(weights)
+    kind = kinds[-1]
+    for k, w in zip(kinds, weights):
+        if pick < w:
+            kind = k
+            break
+        pick -= w
+    grown = strength(world, content, person.region, kind)
+    chance = min(rcfg["surprise_max"], max(0.0, grown - rcfg["surprise_at"])) * (rcfg["newbie_share"] if newbie else 1.0)
+    surprise = rng.random() < chance
+    label = content.wild[kind]["label"]
+    name = label
+    over = hcfg["cap_over"]["newbie" if newbie else "after"]
+    if surprise:
+        over = hcfg["surprise_over"]
+        up = family_next(content, kind) if grown >= rcfg["promote_at"] else None
+        if up is not None:
+            kind, label = up, content.wild[up]["label"]
+            name = label
+        else:
+            name = f"{hcfg['elder_title']} {label.lower()}"
+    stood, scale = fair_stand(content, kind, level, over)
+    return {"kind": kind, "name": name, "label": label, "rating": content.wild[kind]["rating"], "level": stood, "scale": round(scale, 4),
+            "surprise": surprise, "band": used, "warning": hcfg["warning"] if surprise else ""}
+
+
+def party_level(world, person) -> int:
+    """The level a hunt is met at: the highest in the party that stands with the character (their companions, if they are here)."""
+    return max([person.level, *(world.npcs[c].level for c in companions_here(world, person))])
+
+
+def companions_here(world, person) -> list:
+    """The ids of the companions who stand where the character does and are free to fight (party.py): they go on a hunt with them."""
+    from .party import members
+    return [c for c in members(world, person.id) if c in world.npcs and world.npcs[c].place == person.place and world.npcs[c].site == person.site
+            and not world.npcs[c].shift and world.npcs[c].asleep_until < 0 and world.npcs[c].trip is None]
+
+
+def foe_of(content, rep: dict, key: str, side: str = "foes"):
+    """The fighter a representative is."""
+    return combatant_of_wild(content, rep["kind"], key, rep["name"], side, level=rep["level"], scale=rep["scale"])
+
+
+def kill_xp(content, person, rep: dict) -> float:
+    """What beating a representative earns: the wild kill's experience by the rating of the stage, more for an elder, and a quarter when the
+    hunter is far above it (so a hunt is not a grind)."""
+    cfg = hunt_cfg(content)
+    xp = content.config["wild"]["xp"] * cfg["xp_by_rating"][rep["rating"]] * (cfg["surprise_xp"] if rep["surprise"] else 1.0)
+    if person.level - rep["level"] >= cfg["xp_gap"]["levels"]:
+        xp *= cfg["xp_gap"]["share"]
+    return xp
+
+
+def drops_of(content, rep: dict) -> dict:
+    """The materials a beaten representative leaves, from its kind's `drops` in wild.yaml (doubled for an elder), and for a stage B or A a chance
+    of brood essence of its grade, which is the caller's roll."""
+    mult = 2 if rep["surprise"] else 1
+    return {item: qty * mult for item, qty in (content.wild[rep["kind"]].get("drops") or {}).items()}
+
+
+def clash(world, content, n: int) -> None:
+    """Wild creatures of different kinds in a region meet now and then, and the stronger tends to win (by rating power): its line grows there and the
+    other's falls. Only the record moves: no creature is removed and nothing is said, so nothing a world without a player can see changes. Each
+    region has its own stream, random.Random(f"{seed}:{n}:wildclash:{region}")."""
+    rec = record_cfg(content)
+    by_region: dict = {}
+    for c in sorted(world.npcs.values(), key=lambda c: c.id):
+        if "wild" in c.tags and c.wild_kind in content.wild:
+            by_region.setdefault(c.region, []).append(c)
+    for region_id in sorted(by_region):
+        rng = random.Random(f"{world.seed}:{n}:wildclash:{region_id}")
+        roaming = by_region[region_id]
+        if len(roaming) < 2 or rng.random() >= rec["clash_chance"]:
+            continue
+        a = roaming[int(rng.random() * len(roaming))]
+        rest = [c for c in roaming if c.wild_kind != a.wild_kind]
+        if not rest:
+            continue
+        b = rest[int(rng.random() * len(rest))]
+        winner, loser = (a, b) if rng.random() < a.power / (a.power + b.power) else (b, a)
+        note(world, content, region_id, winner.wild_kind, rec["clash"])
+        note(world, content, region_id, loser.wild_kind, -rec["clash"])
 
 
 def wild_problems(content) -> list[str]:
@@ -131,4 +341,8 @@ def wild_problems(content) -> list[str]:
         for ab in spec.get("abilities", []):
             if ab not in content.abilities:
                 out.append(f"wild {wid}: names an ability that does not exist: {ab}")
+        prices = (content.config.get("market") or {}).get("base_prices") or {}
+        for item in spec.get("drops") or {}:
+            if item not in prices:
+                out.append(f"wild {wid}: drops {item}, which has no price in market.base_prices (it could not be sold)")
     return out

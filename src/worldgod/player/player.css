@@ -528,6 +528,12 @@ details.sec > summary:focus-visible { outline: 2px solid var(--accent); outline-
 .class-note { color: var(--muted); font-size: var(--fs-label); }
 .class-acts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .class-acts .btn { width: 100%; }
+.class-look b { color: var(--accent); }
+/* an elder in a hunt: the same card, in the foe's colour, with the frame to match */
+.class-danger { margin: 0; color: var(--danger); }
+.class-danger b { color: var(--danger); }
+.class-dialog.danger .window { border-color: var(--danger); }
+.class-dialog.danger .class-title { color: var(--danger); }
 .class-field { display: grid; gap: var(--s1); }
 .class-field select { width: 100%; min-height: var(--touch); }
 .class-gives { margin: 0; padding-left: var(--s4); display: grid; gap: var(--s1); }

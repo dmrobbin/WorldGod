@@ -202,6 +202,13 @@
   }
 
   // ---- One poll ----------------------------------------------------------------------------------------------------
+  // A turn-based fight is over: what the beat added that the fight's own log did not show (a hunt's "finds 1 ichor") is said once, as a toast,
+  // since the log window is out of sight after a fight.
+  function reportOutcome(shown) {
+    const lc = WG.state && WG.state.last_cycle;
+    const news = ((lc && lc.events) || []).map(e => e.text).filter(t => t && shown.indexOf(t) < 0);
+    if (news.length) WG.toast('After the fight', news.join(' '), 'good');
+  }
   async function poll() {
     if (inflight) return;
     inflight = true;
@@ -214,10 +221,10 @@
     if (!v.waiting) {
       // between turns the fight is still running on the server, so the view holds for a moment before it clears
       if (++missing >= 3 || mode === 'ambient') {
-        const was = WG.combatActive;
+        const was = WG.combatActive, shown = fightLog.map(e => e.text), wasTurn = !!(WG.combatView && WG.combatView.kind === 'turn');
         reset(); active(false);
         // the fight ended on the server: take the new beat now, so the log and the numbers show what the last turns did
-        if (was) WG.refresh();
+        if (was) Promise.resolve(WG.refresh()).then(() => { if (wasTurn) reportOutcome(shown); });
       }
       if (mode === 'resume' && ++idle >= 25) WG.screens.combat.stopWatch();
       return;

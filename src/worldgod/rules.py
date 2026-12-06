@@ -152,6 +152,11 @@ def requirements_met(action: dict, actor, world: World, target_id: str | None = 
         from . import party
         if target_id not in party.members(world, actor.id):
             return "they are not with you"
+    if effects.get("hunt"):  # a hunt beyond the gate, in a band of the wild (activities.py)
+        from .activities import hunt_refusal
+        reason = hunt_refusal(world, world.content, actor, target_id)
+        if reason:
+            return reason
     if effects.get("pray"):
         from .activities import pray_refusal
         reason = pray_refusal(world, world.content, actor)
@@ -597,6 +602,9 @@ def apply_effects(action: dict, actor, target_id: str | None, world: World, rng)
         elif key == "part_ways":
             from . import party
             party.apply(world, world.content, actor.id, [m for m in party.members(world, actor.id) if m != target_id])
+        elif key == "hunt":
+            from .activities import start_hunt
+            result.update(start_hunt(world, world.content, actor, target_id))
         elif key == "pray":
             from .activities import start_prayer
             result.update(start_prayer(world, world.content, actor))

@@ -83,6 +83,12 @@ def test_a_known_dungeons_mouth_is_somewhere_to_travel_to_and_enter_says_how_to_
     option = next(d for d in session.dungeon_options(PLAYER)["dungeons"] if d["id"] == dungeon.id)
     assert option["site"] == stop["id"] and option["here"] is False and option["can_enter"] is False
     assert option["missing"][0]["what"] == "place" and "mouth" in option["why_not"]
+    # alone, the way is to the guild's companions first (sign-on, party, then the door: test_sign_on_flow.py); with one along it is the mouth
+    assert option["missing"][-1]["what"] == "party" and option["next_step"]["label"].startswith("Find companions")
+    mate = _adventurer_here(world, content, hero, same_site=True)
+    session.set_party(PLAYER, [mate.id])
+    locations.put(world, mate, hero.site, hero.place)
+    option = next(d for d in session.dungeon_options(PLAYER)["dungeons"] if d["id"] == dungeon.id)
     step = option["next_step"]
     assert step["kind"] == "move" and step["to"] == {"type": "site", "id": stop["id"]} and step["beats"] == stop["beats"] and option["time"] == step["time"]
     assert option["name"] and option["where"] and not option["where"].startswith("z")

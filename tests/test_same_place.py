@@ -156,6 +156,7 @@ def test_the_session_says_why_a_dungeon_cannot_be_entered_yet():
     classes = creation.options(session.current()[1])["classes"]
     session.create_character("p1", {"name": "Tess", "classes": [classes[0]["id"]]})
     w, c = session.current()
+    w.npcs[session._state["characters"]["p1"]].guild_card = "signed-on"  # the sign-on comes before the mouth (test_sign_on_flow.py)
     made = gods.god_acts(w, c, c.config["dungeons"]["build_interval"])
     made[0].rank = "F"
     made[0].known = ["capital"]

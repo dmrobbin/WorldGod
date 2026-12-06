@@ -40,6 +40,67 @@ def _nearest(world, content, person, kinds) -> object | None:
     return min(options, key=lambda p: (not travel.is_open(world, content, p.id), p.id), default=None)
 
 
+_far_memo: dict = {}
+
+
+def _far(world, content, person, kinds):
+    """(place, legs) of the nearest place of one of these kinds in ANY settlement the person can reach, or (None, None). Halls in settlements the
+    character has been to come before those they have not; then the shorter trip; then the id."""
+    key = (id(world), world.cycle, person.id, person.zone, person.site, person.place, tuple(sorted(kinds)))
+    if key in _far_memo:
+        return _far_memo[key]
+    known = locations.known_sites(world, person)
+    best = None
+    for place in sorted(world.places.values(), key=lambda p: p.id):
+        if place.kind not in kinds or place.site == person.site:
+            continue
+        legs, _ = travel.plan(world, content, person, {"type": "place", "id": place.id})
+        if not legs:
+            continue
+        rank = (place.site not in known, sum(leg[2] for leg in legs), place.id)
+        if best is None or rank < best[0]:
+            best = (rank, place, legs)
+    if len(_far_memo) > 64:
+        _far_memo.clear()
+    _far_memo[key] = (best[1], best[2]) if best else (None, None)
+    return _far_memo[key]
+
+
+def step_to(world, content, person, kinds, why: str) -> dict | None:
+    """A move step to the nearest place of one of these kinds: in this settlement if there is one (the walk), else the nearest in any other
+    (the trip: "Sign on at the guild hall in Ashford (2 h 10 min)"). None only when none can be reached at all."""
+    place = _nearest(world, content, person, kinds)
+    if place is not None:
+        return _go(world, content, person, place, why)
+    place, legs = _far(world, content, person, kinds)
+    if place is None:
+        return None
+    beats = sum(leg[2] for leg in legs)
+    label = costs.duration_label(beats, content)
+    return {"kind": "move", "label": f"{why} in {world.sites[place.site].name} ({label})", "to": {"type": "place", "id": place.id}, "beats": beats,
+            "open": travel.is_open(world, content, place.id), "time": {"kind": "timed", "beats": beats, "label": label}}
+
+
+def _heal_step(world, content, person) -> dict:
+    """Where to mend wounds: the infirmary of this settlement, else its inn, else whichever of the two is the shorter trip in any other. At
+    either of them the step says what to do there."""
+    here = world.places.get(person.place)
+    if here is not None and here.kind == "infirmary":
+        return {"kind": "info", "label": "Have your wounds treated here: the healer takes the fee, or rest at an inn"}
+    if here is not None and here.kind == "inn":
+        return {"kind": "info", "label": "Rest at this inn to mend your wounds"}
+    for kind, why in (("infirmary", "Have your wounds treated at the infirmary"), ("inn", "Rest at the inn to mend your wounds")):
+        place = _nearest(world, content, person, {kind})
+        if place is not None:
+            return _go(world, content, person, place, why)
+    trips = []
+    for kind, why in (("infirmary", "Have your wounds treated at the infirmary"), ("inn", "Rest at the inn to mend your wounds")):
+        step = step_to(world, content, person, {kind}, why)
+        if step is not None:
+            trips.append(step)
+    return min(trips, key=lambda t: t["beats"]) if trips else {"kind": "info", "label": "Have your wounds treated at an infirmary, or rest at an inn"}
+
+
 def _wait_step(world, content, hour: int, why: str) -> dict:
     beats = schedule.beats_until(world.cycle, content, hour % 24)
     return {"kind": "wait", "label": f"{why}: wait until {hour % 24:02d}:00 ({costs.duration_label(beats, content)})", "hour": hour % 24, "beats": beats}
@@ -125,7 +186,9 @@ def explain(world, content, person, action_id: str, target_id, reason: str, memo
         missing.append({"what": "place", "need": label, "have": here.name if here is not None else "outside",
                         "label": f"You need to be at the {label.lower()}"})
         place = _nearest(world, content, person, {kind_at})
-        step = _go(world, content, person, place, "Go there") if place is not None else {"kind": "info", "label": locations.where_to_find(world, content, kind_at)}
+        step = (_go(world, content, person, place, "Go there") if place is not None
+                else (step_to(world, content, person, {kind_at}, "Go to the " + content.places["kinds"][kind_at]["label"].lower()) if kind_at == "guild_hall" else None)
+                or {"kind": "info", "label": locations.where_to_find(world, content, kind_at)})
     target = world.npcs.get(target_id) if target_id else None
     kind = action.get("target")
     if target_id is None and kind in ("smith_in_region", "enchanter_in_region", "trainer_in_region", "healer_in_region") and not kind_at:
@@ -145,7 +208,8 @@ def explain(world, content, person, action_id: str, target_id, reason: str, memo
             step = {"kind": "info", "label": "Ask again later, or at the guild hall, where its roster lists the fighters"}
         else:
             hall = _nearest(world, content, person, {"guild_hall", "inn"})
-            step = _go(world, content, person, hall, "Find fighters") if hall is not None else {"kind": "info", "label": reason}
+            step = (_go(world, content, person, hall, "Find fighters") if hall is not None
+                    else step_to(world, content, person, {"guild_hall"}, "Find fighters at the guild hall") or {"kind": "info", "label": reason})
     elif target_id is None and kind == "employer_here":
         missing.append({"what": "hiring", "label": reason})
         step = _earn_step(world, content, person, memo)
@@ -165,6 +229,9 @@ def explain(world, content, person, action_id: str, target_id, reason: str, memo
         rows, bed = sleep_refusal(world, content, person, {"inn": reason, "home": ""})
         missing.extend(rows)
         step = bed or step
+    if effects.get("hunt") and not kind_at and reason.startswith("you are too hurt"):
+        missing.append({"what": "hp", "label": "You are too hurt to hunt"})
+        step = _heal_step(world, content, person)
     if effects.get("sell_goods") and not kind_at:
         if reason in ("the market is shut",):
             step = _wait_step(world, content, content.places["kinds"]["market"]["hours"][0], "The market is shut")
@@ -270,13 +337,18 @@ def enter_refusal(world, content, person, dungeon, why: str) -> tuple[list, dict
                          "to": {"type": "site", "id": site.id}, "beats": beats, "open": True,
                          "time": {"kind": "timed", "beats": beats, "label": costs.duration_label(beats, content)}}
     if "sign on" in why:
+        from . import counter
         missing = [{"what": "guild", "label": upfirst(why)}]
         here = world.places.get(person.place)
-        if here is not None and here.kind == "guild_hall":
-            return missing, {"kind": "info", "label": "Sign on at the counter here"}
-        hall = _nearest(world, content, person, {"guild_hall"})
-        return missing, (_go(world, content, person, hall, "Sign on at the guild hall") if hall is not None
-                         else {"kind": "info", "label": "Sign on at the adventurers' guild: find its hall in a city"})
+        if here is not None and here.kind == "guild_hall":  # at the counter: the step is the sign-on itself
+            why_not = counter.sign_on_refusal(world, content, person)
+            if why_not:
+                return missing, {"kind": "info", "label": f"Sign on at the counter here: {why_not}"}
+            info = costs.describe(world, content, person, "sign_on_guild", None)
+            return missing, {"kind": "action", "action": "sign_on_guild", "target": None, "time": info["time"], "cost": info["cost"],
+                             "label": "Sign on with the guild"}
+        step = step_to(world, content, person, {"guild_hall"}, "Sign on at the guild hall")
+        return missing, step or {"kind": "info", "label": "Sign on at the adventurers' guild: no guild hall can be reached from here"}
     if "rank" in why:
         return [{"what": "rank", "need": dungeon.rank, "label": upfirst(why)}], {"kind": "info", "label": f"Train until you reach rank {dungeon.rank}"}
     return [{"what": "other", "label": why}], None
@@ -290,10 +362,8 @@ def party_refusal(world, content, person, have: int) -> tuple[list, dict | None]
     here = world.places.get(person.place)
     if here is not None and here.kind == "guild_hall":
         return missing, {"kind": "info", "label": "Find companions: the adventurers at this hall can join you (take them along from the party screen)"}
-    hall = _nearest(world, content, person, {"guild_hall"})
-    if hall is not None:
-        return missing, _go(world, content, person, hall, "Find companions")
-    return missing, {"kind": "info", "label": "Find companions: the adventurers' guild of a city takes on fighters"}
+    step = step_to(world, content, person, {"guild_hall"}, "Find companions at the guild hall")
+    return missing, step or {"kind": "info", "label": "Find companions: the adventurers' guild of a city takes on fighters"}
 
 
 def companion_refusal(world, content, person, absent: list, present: list) -> tuple[list, dict | None, dict | None]:
@@ -341,4 +411,5 @@ def discovery_refusal(world, content, person) -> tuple[list, dict | None]:
     place = _nearest(world, content, person, {"guild_hall"}) or _nearest(world, content, person, {"inn"})
     if place is not None:
         return missing, _go(world, content, person, place, "Hear of a dungeon")
-    return missing, {"kind": "info", "label": "Hear of a dungeon: ask at an inn or the guild in a settlement"}
+    far = step_to(world, content, person, {"guild_hall"}, "Hear of a dungeon at the guild hall")
+    return missing, far or {"kind": "info", "label": "Hear of a dungeon: ask at an inn or the guild in a settlement"}

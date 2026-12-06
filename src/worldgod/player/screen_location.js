@@ -10,7 +10,7 @@
 
   const CAP = 8;
   // The rows that open a card first: a lesson (the class), signing on at the guild (the preview), a commission (its picker).
-  const CARDED = ['learn_class', 'sign_on_guild', 'commission_enchant', 'commission_enhance'];                       // a long list shows this many, and a button shows the rest
+  const CARDED = ['learn_class', 'sign_on_guild', 'commission_enchant', 'commission_enhance', 'hunt_wild'];                       // a long list shows this many, and a button shows the rest
   const showAll = {places: false};
   let query = '';                      // the search, typed in the box above the view
   let nextSteps = [];                  // the next-step buttons drawn last time; data-next is an index into this
@@ -215,7 +215,9 @@
     let step = '';
     const n = e.next_step;
     const stepKey = n ? JSON.stringify([n.kind, n.action || null, n.target || null, n.to || null, n.beats == null ? null : n.beats]) : '';
-    if (n && n.kind !== 'info' && !nextShown.has(stepKey)) {
+    if (n && n.kind === 'info' && n.label && reasonOf(e).indexOf(n.label) < 0) {   // words only: what to do next, said under the reason (no button)
+      step = '<div class="row-line"><small class="muted">' + esc(n.label) + '</small></div>';
+    } else if (n && n.kind !== 'info' && !nextShown.has(stepKey)) {
       nextShown.add(stepKey);
       nextSteps.push(n);
       step = '<div class="row-line"><button type="button" class="btn primary sm" data-fkey="n-' + esc(key) + '" data-next="' + (nextSteps.length - 1) + '">' +
@@ -236,16 +238,22 @@
       const k = e.action + '|' + (e.target == null ? '' : e.target);
       if (!byKey.has(k)) byKey.set(k, e);
     });
-    const unique = Array.from(byKey.values());
+    // the hunts are one block, where the first of them is, in the order near, mid, far (the engine's order), not by name
+    const BAND = {near: 0, mid: 1, far: 2}, all = Array.from(byKey.values());
+    const hunts = all.filter(e => e.action === 'hunt_wild').sort((a, b) => (BAND[a.target] || 0) - (BAND[b.target] || 0));
+    const unique = [];
+    all.forEach(e => { if (e.action !== 'hunt_wild') unique.push(e); else if (e === all.find(x => x.action === 'hunt_wild')) unique.push.apply(unique, hunts); });
     const people = {};
     unique.forEach(e => { people[e.action] = (people[e.action] || 0) + 1; });
-    return unique.map(e => (people[e.action] > 1 && e.target ? Object.assign({}, e, {provider: WG.personName(e.target)}) : e))
+    return unique.map(e => (people[e.action] > 1 && e.target && e.action !== 'hunt_wild' ? Object.assign({}, e, {provider: WG.personName(e.target)}) : e))
       .filter(e => !q || (verbName(e) + ' ' + (e.label || '')).toLowerCase().indexOf(q) >= 0);
   }
   function verbsHtml(q, which) {
     const list = verbList(q, which);
     if (!list.length) return which === 'anywhere' ? '' : '<p class="hint">Nothing to do here' + (q ? ' that matches' : '') + ' right now.</p>';
-    return '<ul class="rows">' + list.filter(e => e.eligible).map(verbRow).join('') + list.filter(e => !e.eligible).map(verbRow).join('') + '</ul>';
+    // eligible rows first; the hunts stay one block in their band order (near, mid, far), a refused one among them rather than after them
+    const top = e => e.eligible || e.action === 'hunt_wild';
+    return '<ul class="rows">' + list.filter(top).map(verbRow).join('') + list.filter(e => !top(e)).map(verbRow).join('') + '</ul>';
   }
 
   // ---- People -------------------------------------------------------------------------------------------------------
@@ -364,6 +372,7 @@
   WG.runTimed = async function (choose, wait, label) {
     if (WG.skipBusy) { say('Something is already under way. Stop it first.', 'bad'); return {ok: false, error: 'busy'}; }
     const run = {stop: false, progress: ''};
+    const hunting = !!((choose && choose.action === 'hunt_wild') || (WG.state && WG.state.location && WG.state.location.shift && WG.state.location.shift.kind === 'hunt'));
     WG.skipBusy = run;
     WG.skipEvents = [];
     let remaining = null, last = {ok: true};
@@ -391,6 +400,13 @@
         if (last.stopped_because === 'done' && remaining == null && !run.stop) {
           await WG.refresh();
           if (underWay(WG.state || {})) continue;
+        }
+        if (last.stopped_because === 'seat') { await WG.refresh(); break; }   // a fight (a hunt's, a road meeting's) waits on the player: the fight screen takes over, nothing is wrong
+        if ((last.stopped_because === 'met' || last.stopped_because === 'hurt') && hunting) {   // a hunt is not broken off by a name it passes or a blow in its fight: said plainly, and the search goes on
+          await WG.refresh();
+          const sh = (WG.state && WG.state.location && WG.state.location.shift) || null;
+          if (sh && sh.kind === 'hunt' && !run.stop) { say(last.detail || 'Something happened.', ''); continue; }
+          if (!sh) { say(last.detail || 'Something happened.', ''); break; }   // the search is over: a fight that follows takes the turns
         }
         if (last.stopped_because !== 'elapsed') {
           if (last.stopped_because === 'done' && WG.endedShort(last.detail)) {
@@ -471,6 +487,10 @@
   // Any next step the engine offers (an action, a walk, a wait): the one way the page takes one, from any screen. Resolves with the answer.
   WG.doStep = async function (n) {
     if (!n) return {ok: false, error: 'Nothing to do.'};
+    if (n.kind === 'action' && n.action === 'sign_on_guild') {   // signing on is shown as its card first, the guild's price and gives
+      const e = ((WG.state && WG.state.menu) || []).find(x => x.action === 'sign_on_guild' && x.eligible);
+      if (e) { WG.reviewSignOn(e); return {ok: true}; }
+    }
     if (n.kind === 'action') {
       const target = n.target == null ? null : n.target;
       return n.time && n.time.kind === 'instant' ? interact(n.action, target) : act(n.action, target);

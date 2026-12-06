@@ -7,10 +7,19 @@ a player's turn.
 from __future__ import annotations
 
 import queue
+import time
 
 
 class Seat:
-    def __init__(self) -> None:
+    """`patience` is how long (real seconds) a wait for the player may last before the seat answers for them (None: forever, as the combat
+    tester has it). A seat is also `close`d when its player is gone (a closed page, a new session): the wait ends at once and every later
+    wait is answered the same way, so a beat is never left holding the world for someone who is not there (docs/GAME_PLAN.md)."""
+
+    POLL = 0.5  # how often a waiting seat looks to see whether it has been closed
+
+    def __init__(self, patience: float | None = None) -> None:
+        self.patience = patience
+        self.closed = False
         self.actions: queue.Queue = queue.Queue()
         self.waiting_for: str | None = None  # the combatant key whose turn the seat is waiting on, if any
         self.view: dict | None = None  # what the page shows while the seat waits: the actor and its targets
@@ -27,6 +36,32 @@ class Seat:
         self.waiting_for = None
         self.view = None
 
+    def close(self) -> None:
+        """The player is gone: whoever waits on this seat is answered at once (and each later wait too) until it is reopened."""
+        self.closed = True
+        self.actions.put({"kind": "_closed"})
+
+    def reopen(self) -> None:
+        """The player is back: the seat waits for them again."""
+        self.closed = False
+        self.clear()
+
+    def _wait(self) -> dict | None:
+        """The player's answer, or None once the seat is closed or its patience has run out."""
+        began = time.monotonic()
+        while True:
+            if self.closed:
+                return None
+            try:
+                raw = self.actions.get(timeout=self.POLL)
+            except queue.Empty:
+                if self.patience is not None and time.monotonic() - began >= self.patience:
+                    return None
+                continue
+            if raw.get("kind") == "_closed":
+                return None
+            return raw
+
     def act(self, action: dict) -> None:
         """The page sends a choice: {"kind": "ability", "ability": id, "target": key}, {"kind": "blow", "target": key},
         {"kind": "potion", "target": key}, {"kind": "brace"},
@@ -38,9 +73,12 @@ class Seat:
         answers with {"kind": "room", "choice": ...}, and the run waits until it does, as a fight waits for a turn."""
         self.waiting_for = prompt.get("id", "room")
         self.view = {"kind": "room", "prompt": dict(prompt)}
-        raw = self.actions.get()
+        raw = self._wait()
         self.waiting_for = None
         self.view = None
+        if raw is None:  # nobody is there: the safest answer (back out of a room, use what helps, skip what risks)
+            options = list(prompt.get("options", []))
+            return {"kind": "room", "choice": "retreat" if "retreat" in options else ("use" if "use" in options else (options[0] if options else ""))}
         return raw
 
     def choose(self, actor, combat: dict, enemies):
@@ -61,9 +99,13 @@ class Seat:
                           "potions": int(getattr(c, "potions", 0))}
                          for c in combat.values()],
         }
-        raw = self.actions.get()
+        raw = self._wait()
         self.waiting_for = None
         self.view = None
+        if raw is None:  # nobody is there: they get out of the fight if they can, and defend themselves if not
+            if self.options.get("retreat"):
+                return ("retreat",)
+            return ("blow", next(iter(enemies))) if enemies else ("brace",)
         if raw.get("kind") == "ability":
             return ("ability", raw.get("ability"), combat.get(raw.get("target"), actor))
         if raw.get("kind") == "blow":

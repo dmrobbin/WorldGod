@@ -98,6 +98,21 @@ def learn_foe(world, content, members: dict, fighters: dict, room, slain: bool) 
         entry["notes"] = _foe_notes(content, room, entry["fought"])
 
 
+def learn_wild(world, content, person, name: str, own, foe, slain: bool) -> None:
+    """After a hunt or a meeting on the road: a controlled person's bestiary gains the wild foe (or learns more of it), by the name the fight showed
+    (an elder is its own entry). `own` and `foe` are the two Combatants. The look is the foe's power over theirs, in words; a second fight teaches
+    its speed, a third what it wears, as in a dungeon."""
+    if not _controlled(person):
+        return
+    if person.bestiary is None:
+        person.bestiary = {}
+    entry = person.bestiary.setdefault(name, {"fought": 0, "slain": 0, "look": "", "notes": []})
+    entry["fought"] += 1
+    entry["slain"] += 1 if slain else 0
+    entry["look"] = knowledge.look(content, own.max_hp * max(own.attack, 0.1), foe.max_hp * max(foe.attack, 0.0))
+    entry["notes"] = _foe_notes(content, foe, entry["fought"])
+
+
 def _guide_foes(world, content, person) -> list:
     """The foes of the dungeons this person knows of, as [(label, room)] with one room for each kind: what a field guide writes up."""
     from .dungeon_choices import known_to
@@ -307,6 +322,12 @@ def _news_line(world, event, here_name: str) -> str | None:
         if not region_of_text:
             return None
         line = f"Creatures of the brood have been seen crossing into {region_of_text}."
+    elif event.kind == "wild" and "grown larger" in text:  # a line that has grown bold (wild.note)
+        match = re.match(r"(?:[Aa]n?) ([a-z' -]+?) grown larger than any seen before is spoken of near ([A-Z][\w' -]+?)\.?$", text)
+        if not match:
+            return None
+        region_of_text = match.group(2)
+        line = f"Travellers speak of a {match.group(1)} grown bolder near {region_of_text}."
     elif event.kind == "wild":
         match = re.match(r"(?:[Aa]n?|[Tt]he) ([a-z' -]+?) appears near ([A-Z][\w' -]+?)\.?$", text)
         if not match:

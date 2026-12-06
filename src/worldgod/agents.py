@@ -80,6 +80,11 @@ def _candidate_targets(action: dict, npc, world: World) -> list[str | None]:
             return []
         from .party import candidates
         return candidates(world, world.content, npc)
+    if kind == "hunt_band":  # the bands of the wild a player's character may hunt in (activities.py); the CPU hunts through resolve_wild
+        if not getattr(npc, "controlled_by", ""):
+            return []
+        from .activities import hunt_bands
+        return hunt_bands(world, world.content, npc)
     if kind == "sellable_in_pack":  # the materials a player's character carries that the market trades in (counter.py)
         if not getattr(npc, "controlled_by", ""):
             return []
@@ -147,7 +152,7 @@ def available_actions(npc, world: World, content) -> list[str]:
     if getattr(npc, "controlled_by", ""):  # a player can use every service a place offers, whatever their class (docs/LOCATION_MODEL.md, 5)
         services = (getattr(content, "places", None) or {}).get("services", {})
         extras = list(dict.fromkeys([*(s["action"] for s in services.values() if s.get("action")),  # (once each: a service's action is not listed again below)
-                                     "collect_gear", "work", "ask_rumours", "read_notice_board", "ask_about", "buy_map", "buy_field_guide", "read_lore", "learn_class", "drink_potion", "rest_at_inn", "sell_at_market", "sell_at_guild", "sign_on_guild", "rest_at_guild", "buy_camp_kit", "buy_essence", "pray", "ask_along", "part_ways"]))
+                                     "collect_gear", "work", "ask_rumours", "read_notice_board", "ask_about", "buy_map", "buy_field_guide", "read_lore", "learn_class", "drink_potion", "rest_at_inn", "sell_at_market", "sell_at_guild", "sign_on_guild", "rest_at_guild", "buy_camp_kit", "buy_essence", "pray", "hunt_wild", "ask_along", "part_ways"]))
         available += [a for a in extras if a in content.actions and a not in available]
     from .skills import skill_actions
     available += [a for a in skill_actions(npc, content, world) if a not in available]
@@ -206,6 +211,9 @@ def player_menu(world: World, content, person, adventure: bool = False) -> list[
             where = content.actions[entry["action"]]["effects"]["sell_goods"]
             entry["carried"] = round((person.inventory or {}).get(entry["target"], 0.0), 2)  # all of it in the pack
             entry["qty"] = round(quote(world, content, person, entry["target"], where)[0], 2)  # and how much of that the buyer's purse takes now
+        if content.actions[entry["action"]].get("effects", {}).get("hunt") and entry["target"] is not None:  # what the hunt would be, before it is chosen
+            from .activities import hunt_preview
+            entry["preview"] = hunt_preview(world, content, person, entry["target"])
         if content.actions[entry["action"]].get("effects", {}).get("sign_on"):  # the short card of what signing on gives
             from .counter import sign_on_card
             entry["preview"] = sign_on_card(content)

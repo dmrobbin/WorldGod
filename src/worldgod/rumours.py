@@ -54,4 +54,6 @@ def hear(world, content, person, mode: str) -> str:
         if not claimed and ranks.index(content, d.rank) <= own:
             reservations.reserve(world, content, person, d.id, sum(leg[2] for leg in legs) if legs else 0)
             claimed = True
-    return ("posted: " if mode == "board" else "the talk is of ") + "; ".join(told) + ("." + roads if mode == "inn" else roads)
+    from . import counter
+    sign = ". Sign on with the guild first: the counter here takes you on" if mode == "board" and counter.sign_on_cfg(content)["required"] and not counter.signed_on(person) else ""
+    return ("posted: " if mode == "board" else "the talk is of ") + "; ".join(told) + ("." + roads if mode == "inn" else sign + roads)

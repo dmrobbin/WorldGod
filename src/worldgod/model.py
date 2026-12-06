@@ -593,6 +593,8 @@ class World:
     power_burned: float = 0.0    # power that has left the world
     coin_minted: float = 0.0   # all coin the world started with (the only coin ever created)
     coin_burned: float = 0.0   # coin spent on the realm's costs, which left the economy
+    wild_record: dict = field(default_factory=dict)  # region id -> wild kind id -> how far that line has grown there ({"strength", "day", "won", "lost"}); written only
+                                                     # by hunts and fights with a player and by the hunters' kills it watches, so a world with no player leaves it empty (wild.py)
 
     def memo(self, key, compute):
         """Reuse a lookup during the decision phase. Outside it, compute every time, as before."""

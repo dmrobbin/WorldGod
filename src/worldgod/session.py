@@ -21,6 +21,30 @@ _state: dict = {"world": None, "content": None, "scenario": None, "seed": None, 
                 "picks": {}, "enters": {}, "moves": {}, "trimmed": False, "mode": "world", "seated": set()}
 # One cycle at a time. Progress is read without the lock, so the page can still poll while a cycle runs.
 _lock = threading.RLock()
+LOCK_WAIT = 30.0  # seconds a request waits for the beat that holds the world before it is told the world is busy (_held)
+SEAT_PATIENCE = 1800.0  # seconds a fight or a dungeon room waits for a seated player before the seat answers for them (seat.py)
+
+
+class WorldBusy(ValueError):
+    """The world is held by another request's beat for longer than a request should wait: ask again in a moment. It is a ValueError, so
+    the routes answer it as any refusal (a request never hangs on a beat that is stuck)."""
+
+
+class _Held:
+    """`with _held():` takes the world's lock, or gives up with WorldBusy after LOCK_WAIT seconds. The lock is always released on the way out."""
+
+    def __enter__(self):
+        if not _lock.acquire(timeout=LOCK_WAIT):
+            raise WorldBusy("the world is busy finishing another request: try again in a moment")
+        return self
+
+    def __exit__(self, *exc):
+        _lock.release()
+        return False
+
+
+def _held() -> _Held:
+    return _Held()
 DEFAULT_PLAYER = "p1"  # the studio has one player for now; every choice is still keyed by player id
 # What the page polls while a cycle runs: whether one is running, where it has got to, and a short log.
 _progress: dict = {"busy": False, "state": "idle", "cycle": 0, "label": "", "fraction": 0.0, "log": []}
@@ -45,7 +69,14 @@ def current():
     return _state["world"], _state["content"]
 
 
+def _close_seats(world) -> None:
+    """Whoever waits on a seat of this world is answered now (a beat of a world that is being left holds the lock until it is)."""
+    for seat in ((world.settings.get("seats") if world is not None else None) or {}).values():
+        seat.close()
+
+
 def start(content_dir, seed: str, scenario: str):
+    _close_seats(_state.get("world"))  # a fight still waiting on a page that has gone must not hold the next session's world
     content = load_content(content_dir)
     world = build_world(content, seed)
     _state.update(world=world, content=content, scenario=scenario, seed=seed, history=[],
@@ -174,9 +205,15 @@ def set_mode(new_mode: str) -> dict:
 def leave_seat(player_id: str) -> None:
     """The player has gone (a dropped connection, a closed page): their character is no longer an active seat, so the idle rule applies to it."""
     _state["seated"].discard(player_id)
+    seat = _seat_of(player_id)
+    if seat is not None:
+        seat.close()  # a fight or room that waits on them is answered for them, so the beat that runs it ends
 
 
 def _seat_player(player_id: str) -> None:
+    seat = _seat_of(player_id)
+    if seat is not None and seat.closed:
+        seat.reopen()
     if _state["mode"] == "adventure":
         _state["seated"].add(player_id)
 
@@ -267,7 +304,7 @@ def create_character(player_id: str, spec: dict) -> dict:
         world.coin_minted += purse - person.wealth
         person.wealth = purse
     from .seat import Seat
-    world.settings.setdefault("seats", {}).setdefault(player_id, Seat())  # where this player's combat turns wait
+    world.settings.setdefault("seats", {}).setdefault(player_id, Seat(patience=SEAT_PATIENCE))  # where this player's combat turns wait
     _seat_player(player_id)
     return {"id": person.id, "name": person.name, "cls": person.cls, "region": person.region, "report": report}
 
@@ -326,7 +363,7 @@ def interact(player_id: str, action_id: str, target_id, choices: dict | None = N
     _touch(player_id)
     intent = Intent(actor_id=person_id, kind="action", action_id=action_id, target_id=target_id, timestamp=0.5, source="player",
                     player_id=player_id, payload={"choices": dict(choices or {})})
-    with _lock:
+    with _held():
         seq = inputlog.record_instant(world, intent)
         made = apply_instant(world, content, intent, seq)
         rows = _event_rows(world, made)
@@ -597,14 +634,18 @@ def dungeon_options(player_id: str) -> dict:
     def why_not(d) -> str:
         if ranks.index(content, d.rank) > allowed:
             return f"rank {d.rank} is above your rank {own_rank}"
+        if counter.sign_on_cfg(content)["required"] and not counter.signed_on(person):  # before the mouth: nobody is sent to a door they cannot open
+            return "sign on at the guild hall first"
         mouth = world.sites.get(f"dungeon:{d.id}")
         if mouth is not None and scope_for(world, person, "venue") == "place" and person.site != mouth.id:
             return "you must be at the mouth of the dungeon to go in"
-        if counter.sign_on_cfg(content)["required"] and not counter.signed_on(person):
-            return "sign on at the guild hall first"
         return ""
 
     names = zone_names(world) if world.sites else {}
+    follows = set(party.members(world, person.id))
+    together = {o.id for o in world.npcs.values() if o.id in follows and (o.site, o.place) == (person.site, person.place)}
+    size = {"min": content.config["guild"]["min_party"], "max": content.config["dungeons"]["max_party"]}
+    have = 1 + len(together)
     dungeons = []
     for d in world.dungeons.values():
         if d.status != "open" or not known_to(person, d):
@@ -613,6 +654,11 @@ def dungeon_options(player_id: str) -> dict:
         why = "they are busy" if busy else why_not(d)  # on a trip, a shift or asleep: nothing to do about the mouth until that is over
         site = world.sites.get(f"dungeon:{d.id}")
         missing, step = refusals.enter_refusal(world, content, person, d, why) if why else ([], None)
+        if why and "mouth" in why and have < size["min"] and step is not None and step["kind"] == "move":
+            # signed on, short of a party and away from the door: companions first (a party is made where the guild gathers, and walks with them
+            # to the mouth), so the way there is never a trip to a door they cannot go through
+            party_missing, party_step = refusals.party_refusal(world, content, person, have)
+            missing, step = missing + party_missing, party_step
         legs, _ = travel.plan(world, content, person, {"type": "site", "id": site.id}) if site is not None and person.site != site.id else (None, "")
         beats = sum(leg[2] for leg in legs) if legs else 0
         dungeons.append({"id": d.id, "site": site.id if site is not None else None, "theme": d.theme,
@@ -624,10 +670,6 @@ def dungeon_options(player_id: str) -> dict:
                          "time": {"kind": "timed", "beats": beats, "label": costs.duration_label(beats, content)} if beats else None})
         if knowledge.god():
             dungeons[-1]["god"] = {"strength": round(d.strength, 2), "id": d.id, "zone": d.zone, "known_regions": list(d.known), "spend": round(d.spend, 1)}
-    follows = set(party.members(world, person.id))
-    together = {o.id for o in world.npcs.values() if o.id in follows and (o.site, o.place) == (person.site, person.place)}
-    size = {"min": content.config["guild"]["min_party"], "max": content.config["dungeons"]["max_party"]}
-    have = 1 + len(together)
     miss, step = ([], None) if have >= size["min"] else refusals.party_refusal(world, content, person, have)
     need = {**size, "have": have, "ok": have >= size["min"], "label": f"A party of {size['min']} to {size['max']} goes in (you have {have})",
             "missing": miss, "next_step": step}
@@ -663,6 +705,15 @@ def dungeon_options(player_id: str) -> dict:
             else:
                 tail = f"{costs.duration_label(beats, content)} away, can be sent for"
             entry["label"] = f"{'on the guild roster · ' if at_hall else ''}in {where} · {tail}"
+    if at_hall and have < size["min"]:  # at the hall with the roster in front of them: the step is to take them along, not a line to read
+        pick = [c for c in companions if c["here"] and not c["follows"] and not c["coming"]][:size["min"] - have]
+        if pick:
+            names = " and ".join(c["name"] for c in pick)
+            take = {"kind": "party", "label": f"Take {names} along", "companions": sorted(follows) + [c["id"] for c in pick], "beats": 0,
+                    "time": {"kind": "instant", "beats": 0, "label": costs.INSTANT_LABEL}}
+            for holder in [need] + dungeons:
+                if (holder.get("next_step") or {}).get("kind") == "info" and holder["next_step"]["label"].startswith("Find companions"):
+                    holder["next_step"] = take
     out = {"dungeons": dungeons, "companions": companions, "followers": party.view(world, person.id, content), "party": size, "choices": DUNGEON_CHOICES}
     if not dungeons:  # nothing heard of yet: where to hear of one (the inn's talk, the guild's board)
         out["missing"], out["next_step"] = refusals.discovery_refusal(world, content, person)
@@ -742,7 +793,7 @@ def set_party(player_id: str, companion_ids: list) -> dict:
     _touch(player_id)
     intent = Intent(actor_id=person_id, kind="party", timestamp=0.5, source="player", player_id=player_id,
                     payload={"companions": list(companion_ids)})
-    with _lock:
+    with _held():
         seq = inputlog.record_instant(world, intent)
         made = apply_instant(world, content, intent, seq)
         rows = _event_rows(world, made)
@@ -762,13 +813,13 @@ def answer_offer(player_id: str, offer_id: str, accept: bool) -> dict:
     if world is None or person_id not in world.npcs:
         raise ValueError("this player has no character in play")
     person = world.npcs[person_id]
-    why = offers.refusal(world, content, person, offer_id)
+    why = offers.refusal(world, content, person, offer_id, bool(accept))
     if why:
         raise ValueError(why)
     _touch(player_id)
     intent = Intent(actor_id=person_id, kind="offer", timestamp=0.5, source="player", player_id=player_id,
                     payload={"offer": offer_id, "accept": bool(accept)})
-    with _lock:
+    with _held():
         seq = inputlog.record_instant(world, intent)
         made = apply_instant(world, content, intent, seq)
         rows = _event_rows(world, made)
@@ -864,7 +915,7 @@ def claim_npc(player_id: str, npc_id: str) -> dict:
         raise ValueError(reason)
     _state["characters"][player_id] = npc_id
     from .seat import Seat
-    world.settings.setdefault("seats", {}).setdefault(player_id, Seat())
+    world.settings.setdefault("seats", {}).setdefault(player_id, Seat(patience=SEAT_PATIENCE))
     _touch(player_id)
     _seat_player(player_id)
     return {"id": npc_id, "name": world.npcs[npc_id].name}
@@ -1018,7 +1069,7 @@ def _advance(cycles: int = 1, record: bool = True) -> dict:
     if pending_prompts():
         _progress.update(state="waiting")
         raise WaitingForPlayer(pending_prompts())
-    with _lock:
+    with _held():
         scripted = SCENARIOS[_state["scenario"]]()
         start_cycle = world.cycle
         records: list[dict] = []

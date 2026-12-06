@@ -286,7 +286,7 @@ to `[enchanter]`) the old values come back exactly, so nothing else moved them:
 | check | before | now |
 |---|---|---|
 | 30-cycle playtest (`tests/playtest/scripted_playtest.py`) | `4e3a4128ab1b147e` | `e49d315290805e39` |
-| dungeon playtest (`... dungeon demo 2000`) | `8bd3cffe4657aba4` | `1b6cff6859a53b7e` (cleared at beat 792) |
+| dungeon playtest (`... dungeon demo 2000`) | `8bd3cffe4657aba4` | `f02fb81ca861afc3` (cleared at beat 792) |
 | demo-seed age (`RUN_SLOW=1 pytest tests/test_determinism_pypy.py`) | `a67836ae03222574` | `97accb748e413b08` |
 
 Each master the services needed takes the place of one villager of their region (`retirees.seed_services`), so no region starts fuller than its capacity.

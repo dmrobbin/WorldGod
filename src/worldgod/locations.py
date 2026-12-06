@@ -85,8 +85,9 @@ def set_zone(world, person, zone_id: str) -> None:
     person.site = person.place = ""
     invalidate(world)
     if person.controlled_by:
-        from . import lore
+        from . import lore, offers
         lore.visit(world, person)
+        offers.lapse(person)  # a hunt's offer or a put-off sign-on belongs to the place it was made in
 
 
 def put(world, person, site: str, place: str) -> None:
@@ -96,8 +97,9 @@ def put(world, person, site: str, place: str) -> None:
     person.region = world.zones[s.zone].region
     invalidate(world)
     if person.controlled_by:
-        from . import lore
+        from . import lore, offers
         lore.visit(world, person)
+        offers.lapse(person)  # a hunt's offer or a put-off sign-on belongs to the place it was made in
 
 
 def seat_zone(world, region_id: str) -> str:

@@ -750,6 +750,20 @@ pray:                         # a player prays at a temple: two hours, and a sma
   risk: 0.0
   effects:
     pray: true
+hunt_wild:                    # a player hunts beyond a gate: a search of two hours, then a fight with a representative of the wild pool (activities.py, docs/WILD_FIGHTS.md)
+  group: other
+  verb: "Hunt {target}"
+  time: {kind: timed, beats_from: wild.hunt.beats}
+  label: set out to hunt {target}
+  player_venue: gate
+  tags:
+  - hunt
+  target: hunt_band
+  gains:
+    wealth: 0.0
+  risk: 0.0
+  effects:
+    hunt: true
 sell_at_market:               # a player sells a material from the pack at the market board: the region's treasury pays, less a small tax (counter.py)
   group: service
   verb: "Sell {all} {target} ({qty})"

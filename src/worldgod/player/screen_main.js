@@ -103,6 +103,14 @@
   }
 
   // ---- Dungeons: the ones you know, how far, and the way in (the party and Enter are in the Dungeons window) ----------
+  // What the way forward into a dungeon is called on its row: the sign-on first, the companions, or the walk to the mouth.
+  function dungeonVerb(n) {
+    if (!n) return 'Prepare';
+    if (n.kind === 'action' && n.action === 'sign_on_guild') return 'Sign on first';
+    if (/^Sign on/.test(n.label || '')) return 'Sign on first';
+    if (/^Find companions/.test(n.label || '')) return 'Find companions';
+    return n.kind === 'move' ? 'Go there' : 'Prepare';
+  }
   WG.drawMainDungeons = function () {
     const d = WG.dungeonData, box = $('mainDungeons');
     if (!d || !box) return;
@@ -115,9 +123,10 @@
       box.innerHTML = '<ul class="rows">' + d.dungeons.map(x => {
         const at = !!x.here;
         const small = (x.where ? x.where : '') + (at ? ' · you are at its mouth' : x.time ? ' · ' + x.time.label + ' away' : '');
-        const verb = x.can_enter ? 'Enter' : (x.next_step && x.next_step.kind === 'move' ? 'Go there' : 'Prepare');
+        const verb = x.can_enter ? 'Enter' : dungeonVerb(x.next_step);
         return '<li><button type="button" class="row-btn no-icon" data-fkey="md-' + esc(x.id) + '" data-dungeon="' + esc(x.id) + '"><span class="t"><b>' + esc(WG.pretty(x.theme)) + '</b><small>' + esc(small) + '</small>' +
-          (x.can_enter ? '' : '<small class="reason">' + esc(x.why_not) + '</small>') + '</span><span class="go"><span class="txt">' + esc(verb) + '</span>' + WG.icon('next') + '</span></button></li>';
+          (x.can_enter ? '' : '<small class="reason">' + esc(x.why_not) + '</small>') + '</span><span class="go"><span class="txt">' + esc(verb) + '</span>' + WG.icon('next') + '</span></button>' +
+          (!x.can_enter && x.next_step && x.next_step.kind !== 'info' ? '<div class="acts"><button type="button" class="btn sm" data-dstep="' + esc(JSON.stringify(x.next_step)) + '">' + esc(x.next_step.label) + '</button></div>' : '') + '</li>';
       }).join('') + '</ul>' + (WG.partyWaitStep && WG.partyWaitStep() ? '<div class="acts"><button type="button" class="btn primary" data-dstep="' + esc(JSON.stringify(WG.partyWaitStep())) + '">' + esc(WG.partyWaitStep().label) + '</button></div>' : '') + '<p class="hint">Enter opens the party screen: choose who goes with you, send for them, then go in.</p>';
     });
   };

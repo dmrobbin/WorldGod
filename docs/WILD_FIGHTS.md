@@ -176,7 +176,7 @@ the entry itself tells the player the line has grown. `field_guide` could also l
 
 ## 5. Determinism
 
-Required: the three digests do not move for worlds without a player (30-cycle `e49d315290805e39`, dungeon `1b6cff6859a53b7e`, age `97accb748e413b08`).
+Required: the three digests do not move for worlds without a player (30-cycle `e49d315290805e39`, dungeon `f02fb81ca861afc3`, age `97accb748e413b08`).
 How the design keeps it:
 
 - The ledger starts empty and is written only by player hunts and by `resolve_wild` observing a kill, as a **read of an existing event**: `resolve_wild`'s
@@ -236,3 +236,80 @@ Build order is W0, W1, W2, W3 (a playable hunt), then W4, W5, W6, W7. After W3 L
 
 Yes to all nine recommendations as written. No new monster lines now: only the serpent, cat and elemental lines can produce a
 "stronger line" surprise until the other kinds get lines (on the TODO list in GAME_PLAN).
+
+## 8. Build notes
+
+### W0: calibration (measured, 2026-12-05)
+
+`tests/playtest/wild_calibration.py` fights each of the 12 kinds 60 times against a level-matched character of four classes (a swordsman, a skirmisher, a
+conjurer, a priest, each in their class's basic kit, the CPU playing them, no flight) at levels 1, 3, 5, 10 and 15. Win rate against a kind at its own
+level and full strength, rounded:
+
+| kind (rating, band) | L1 | L3 | L5 | L10 | L15 |
+|---|---|---|---|---|---|
+| wandering spirit (F, near) | 100 | 100 | 100 | 100 | 100 |
+| feral slime (E, near) | 68 to 85 | 97 to 100 | 100 | 100 | 100 |
+| adder, wisp, mantis, stalking cat (D, near and mid) | 0 to 25 | 5 to 100 (the mantis is the worst: 5 to 57) | 13 to 100 | 55 to 100 | 93 to 100 |
+| sabre cat, cockatrice (C, mid) | 0 to 50 | 0 to 100 | 5 to 100 | 30 to 100 | 95 to 100 |
+| bog warden, great serpent, storm elemental, great worm (B and A, far) | 0 | 0 to 8 | 0 to 47 | 2 to 98 | 30 to 100 |
+
+The conjurer is by far the weakest class against these (a mage has few hit points); the skirmisher and the priest are the strongest at low levels.
+What this shows: at the kind's own stats a rank D kind is a coin toss for a level 3, and anything B or A is out of reach below level 10, so a
+newcomer cannot simply meet "the band's kinds". Hence the rules built (the numbers are in config `wild.hunt`):
+
+- **Ready for.** A kind is offered from `min_level` of its rating (F 1, E 1, D 2, C 4, B 8, A 12). A band with no kind a character is ready for is not
+  on offer as a hunt, and on the road a character meets what lives nearer the settlements (`ready_kinds`).
+- **Stood down.** A kind above the cap (the hunter's level, plus a level after level 5) stands at the cap with every stat times (cap / its level) to the
+  power 2.5, never under 0.3. Measured with the same classes, 30 fights per kind and level, over every kind they are ready for, with the newcomer
+  cap (the hunter's own level): at levels 3 and 5 the mean win rate is 99 to 100% for the swordsman, skirmisher and priest, and 99% (level 3) and 93%
+  (level 5) for the conjurer, whose worst pair (a mantis at level 5) wins 47% of the time. Level 1 was measured with the cap a level over the hunter
+  (97 to 100% for every class); the as-built cap there is lower, so it is easier still. Flight is free in every case.
+- **A surprise** (an elder, or a line stepped up) stands five levels over the hunter with the same scaling. Same classes, levels 3 and 5: the mean win rate
+  falls to 83 to 97% for the swordsman, skirmisher and priest, and 44 to 60% for the conjurer, whose worst pairs are about 3%. That is the intended
+  "dangerous, and you may leave".
+
+**The surprise rate.** It is not a single number the calibration can give: it comes from the line's strength (the record, W1), and today the only
+things that raise it are a representative beating a player. With the stand-down above, newcomers win about 95 to 100% of hunts, each win lowers
+strength, so at level 5 and below the surprise rate in normal play is effectively 0% (under the 5% target). The age term is capped at 0.3 and the
+surprise needs 0.5, so a lone old creature cannot cause one. That means the second target (about one surprise per few dozen hunts later on) cannot be
+met by player losses alone: it needs the natural growth of W6 (clashes between kinds), and is tuned and measured there (W7).
+
+### What differs from the design above
+
+- **The representative is drawn when the hunt begins** (the search takes 20 beats), is fought at the end of the search, and the elder's warning is said at
+  the start. The "second confirmation" before a surprise is not built as a separate prompt: the fight screen shows the foe's look and fleeing is free on
+  the first turn. (Say if a confirmation is wanted.)
+- **Hunts on offer** need the band to be known (the character has stood on or beside a zone of it) and a kind they are ready for. A new character
+  knows only the near ground, so the near hunt is the only one at first.
+- **The road** now fights a representative too, in place of the old fixed creature: a creature roaming the zone still means a meeting for certain, but
+  it stays in the world, and what is fought is drawn from the band (stood down).
+- **Drops.** Each kind drops one material by family (bone, ichor, chitin, feather, fang, hide, ember dust: all priced in `market.base_prices`), 1 to 4
+  by rating, doubled for an elder. B and A representatives may leave brood essence of their grade (`wild.hunt.essence_chance`).
+
+### W1 to W7 as built
+
+- **The record** (`world.wild_record`, wild.py `note`, `strength`). Save format 4 adds it, with a migration that gives an old world an empty one. The hunters' kills (`resolve_wild`)
+  only take from a line that has already grown, so they write nothing in a world no one has played in. **The record is no longer always empty in a world with no
+  player**: the clash (W6) writes it. That does not move a digest, because the digests hash the events, each person's power, faction, region and experience, the
+  factions' treasuries and the pressure score, and the record is none of those; the clash draws only from its own stream and removes and says nothing. A hunt reads the record,
+  so the CPU's world is never affected by it. The three digests (30-cycle, dungeon, age) were re-run after W3 and again after W7: unmoved.
+- **The representative** (`wild.representative`): a weighted draw among the kinds the hunter is ready for (more of a kind alive in the region, more likely), stood down to the
+  cap; a surprise (an elder, or the next kind up the family when the line has grown a whole stage) has a chance of `min(surprise_max, strength - surprise_at)`, and only
+  `newbie_share` of that for a hunter at or under level 5.
+- **The hunt** (`hunt_wild`, activities.py): from a gate, a timed search of 20 beats, the representative drawn at its start (`Random(seed:hunt:person:beat)`), fought at the
+  end. An elder is put to the character first (offers.py, kind "hunt"): press on (the fight begins at the next beat) or turn back (free). The road uses the same representative,
+  with the warning and the fight screen's look word but no confirmation.
+- **Rewards**: experience by rating (and a quarter for a hunter four levels over, one and a half times for an elder), a material by family in the pack (doubled for an elder), and for
+  B and A a chance of brood essence of their grade (on its own stream). No coin. The materials are priced in `market.base_prices`, so the G4 counters buy them.
+- **Growth** (W6): `wild.clash` once a day per region (one creature of one kind against one of another, by rating power: the winner's line + `clash`, the loser's - `clash`), decay
+  of 0.01 a day, a small term for the oldest living creature of a kind, a player's win lowers the line and thins the kind's spawn for that day (`dip_share`), and a line passing
+  `news_at` is talked of (one "wild" event, worded for the news in lore.py) where a player is in the world.
+- **Balance (W7)**: `tests/playtest/wild_hunt_balance.py` (and `tests/test_wild_balance.py`, which holds the bounds): 100 days of the wild creatures' daily work in a world, with a hunter of
+  each level drawing a representative in each region each day, over four seeds. Natural growth alone: a hunter of level 1 to 5 meets a surprise in 0.1 to 2.3% of hunts
+  (the target was under 5%), and a hunter of level 10 or 15 in 2 to 4% (one in 25 to 47: "roughly one in a few dozen"). The strongest line in a region reaches about 1.0 to 1.6
+  (it never passes the 1.5 cap and the 0.3 the oldest creature may add); about one line in ten is over 0.5 at the end. The harness has no players winning, so real play is
+  rarer still: every win lowers a line.
+- **Companions** (question 8): the companions who stand where the character does (and are free) fight beside them in a hunt and on the road, played by the CPU. The foe is met at
+  the party's top level, not its sum, so a party is a safety net, not a way to farm. Everyone standing at the end earns the experience; a companion who falls is left hurt, not dead.
+- **Not built**: the field guide does not list wild kinds (the lore test and the guide's refusal ask for dungeon foes); a surprise met on the road has no confirmation (the warning
+  and the fight screen's look word show, and fleeing is free).

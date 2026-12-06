@@ -1,48 +1,46 @@
-"""Meeting something on the road (docs/LOCATION_MODEL.md, 7.4).
+"""Meeting something on the road, and hunting beyond the gate (docs/LOCATION_MODEL.md, 7.4; docs/WILD_FIGHTS.md).
 
-When a player's trip steps into a zone that holds no settlement, they may meet wild creatures. A creature already roaming that zone
-is always met (up to three, by id). Otherwise there is a chance by band (near, mid or far from a settlement, config
-location.encounter.chance) of one passing creature, drawn from the wild.yaml kinds of that band. A passing creature is not an
-NPC and leaves nothing behind. The fight is combat.fight, with the player's seat as their controller, so the beat waits on the
-player's turns exactly as a dungeon room does.
+When a player's trip steps into a zone that holds no settlement, they may meet a wild creature. A creature already roaming that zone means a meeting
+for certain; otherwise there is a chance by band (near, mid or far from a settlement, config location.encounter.chance). What they meet is not that
+creature but a **representative** drawn from the wild pool of the band (wild.representative): one of the kind, stood down to the hunter's own level
+(so the common fight is easy), and now and then, when the line has grown in that region, an elder or a stage up. Nothing is taken out of the world
+for it: the roaming creature stays.
 
-Randomness: one stream per person and beat, random.Random(f"{seed}:road:{person id}:{beat}"), used for the roll, the choice of
-kind and then the fight. It never touches the beat's shared stream.
+A hunt (activities.py, the `hunt_wild` action) is the same fight, started on purpose from a gate: its representative was drawn when the hunt began and
+is fought when the search ends. Either way the fight is combat.fight with the player's seat as their controller, so the beat waits on their turns as
+a dungeon room does, and what follows is one thing (`settle`): hit points and potions, the line's record, experience, what the foe leaves, the
+bestiary and the log.
+
+Randomness: one stream per person and beat, random.Random(f"{seed}:road:{person id}:{beat}") on the road and random.Random(f"{seed}:hunt:{person
+id}:{beat the hunt began}") for a hunt (and ":fight" for its fight), used for the roll, the draw of the representative and the fight. It never
+touches the beat's shared stream.
 """
 from __future__ import annotations
 
 import random
 
-from . import locations
+from . import locations, wild
 from .model import Event
-from .wild import band_for_steps, combatant_of_wild, steps_from_settlement, wild_in_zone
-
-MAX_FOES = 3
+from .wild import band_for_steps, steps_from_settlement, wild_in_zone
 
 
 def _cfg(content) -> dict:
     return (content.config.get("location") or {}).get("encounter") or {}
 
 
-def _say(world, person, text: str) -> None:
-    world.events.append(Event(cycle=world.cycle, kind="encounter", text=text, actor=person.id, action="move"))
+def _say(world, person, text: str, action: str = "move") -> None:
+    world.events.append(Event(cycle=world.cycle, kind="encounter", text=text, actor=person.id, action=action))
 
 
-def _foes(world, content, person, zone_id: str, beat: int, rng) -> list[tuple]:
-    """Who is met in this zone: [(key, wild kind id, name, the roaming NPC or None)]. Nothing for a zone with a settlement."""
+def _meeting(world, content, person, zone_id: str, rng) -> str | None:
+    """The band of what is met in this zone, or None: nothing in a zone with a settlement, always something where a wild creature roams, and
+    otherwise a chance by how far the zone lies from a settlement."""
     if world.zones[zone_id].settlement:
-        return []
-    roaming = [c for c in sorted(wild_in_zone(world, zone_id), key=lambda c: c.id) if c.wild_kind in content.wild][:MAX_FOES]
-    if roaming:
-        return [(c.id, c.wild_kind, c.name, c) for c in roaming]
+        return None
     band = band_for_steps(steps_from_settlement(world, zone_id))
-    if rng.random() >= _cfg(content).get("chance", {}).get(band, 0.0):
-        return []
-    kinds = sorted(k for k, spec in content.wild.items() if spec.get("band") == band)
-    if not kinds:
-        return []
-    kind = rng.choice(kinds)
-    return [(f"road-{person.id}-{beat}", kind, content.wild[kind]["label"], None)]
+    if any(c.wild_kind in content.wild for c in wild_in_zone(world, zone_id)):
+        return band
+    return band if rng.random() < _cfg(content).get("chance", {}).get(band, 0.0) else None
 
 
 def _nearest_gate(world, person):
@@ -54,41 +52,74 @@ def _nearest_gate(world, person):
     return site, gate_of(world, site)
 
 
+def settle(world, content, person, rep: dict, rng, intro: str) -> str:
+    """Fight a representative with the person, and settle what follows. Returns who won: "party", "foes" or "fled". Their hit points, mana and
+    potions are settled; a win earns experience and leaves the foe's materials in the pack; the line's record moves (a loss for it when it falls,
+    a gain when it beats the player, nothing for a flight); the bestiary learns the foe. Where the person stands afterwards is the caller's."""
+    from .combat import combatant_of_person, fight, seated_controllers
+    own = combatant_of_person(world, person)
+    foe = wild.foe_of(content, rep, f"rep-{person.id}-{world.cycle}")
+    mates = [world.npcs[c] for c in wild.companions_here(world, person)]  # the companions who stand here fight beside them, played by the CPU
+    party, foes = [own] + [combatant_of_person(world, m) for m in mates], [foe]
+    live = {"log": [], "round": 0}
+    _say(world, person, intro.format(name=person.name, foe=rep["name"].lower()))
+    if rep["warning"]:
+        _say(world, person, rep["warning"])
+    result = fight(content, rng, party, foes, can_flee=True, live=live,
+                   controllers=seated_controllers(world, party, foes, can_flee=True, live=live))
+    person.hp = result.hp.get(person.id, person.hp)
+    person.mp = result.mp.get(person.id, person.mp)
+    for who in [person, *mates]:
+        if who is not person:
+            who.hp = max(1.0, result.hp.get(who.id, who.hp)) if who.id in result.hp else who.hp  # a companion who falls is left hurt, not dead (nobody dies on a hunt)
+            who.mp = result.mp.get(who.id, who.mp)
+        used = result.potions_used.get(who.id, 0)
+        if used:
+            item = content.config["combat"]["potion_item"]
+            who.inventory[item] = max(0, who.inventory.get(item, 0) - used)
+    won = result.winner == "party"
+    from .lore import learn_wild
+    learn_wild(world, content, person, rep["name"], own, foe, slain=won)
+    rec = content.config["wild"]["record"]
+    if won:
+        wild.note(world, content, person.region, rep["kind"], -rec["loss"], lost=True)
+        for who in [person, *mates]:  # everyone who fought and is standing earns it, as in a dungeon
+            if who is person or result.hp.get(who.id, 1.0) > 0:
+                world.pending_xp.append((who.id, wild.kill_xp(content, who, rep), None, 1.0))
+        found = wild.drops_of(content, rep)
+        for item, qty in found.items():
+            person.inventory[item] = person.inventory.get(item, 0.0) + qty
+        grade = rep["rating"]
+        if grade in ("B", "A") and random.Random(f"{world.seed}:essence:{person.id}:{world.cycle}").random() < content.config["wild"]["hunt"]["essence_chance"]:
+            found[f"brood_essence_{grade}"] = 1.0
+            person.inventory[f"brood_essence_{grade}"] = person.inventory.get(f"brood_essence_{grade}", 0.0) + 1.0
+        text = f"{person.name} brings down the {rep['name'].lower()}"
+        if found:
+            text += ", and finds " + ", ".join(f"{q:g} {i.replace('_', ' ')}" for i, q in found.items())
+        _say(world, person, text + ".")
+    elif result.winner == "foes":
+        wild.note(world, content, person.region, rep["kind"], rec["growth_kill"], won=True)
+    return result.winner
+
+
 def meet(world, content, person, zone_id: str, came_from: str, beat: int) -> None:
     """Roll for an encounter on a step of the road, and fight it. The person's hit points, mana and potions, the trip and, if they
     are beaten or flee, where they stand, are all settled here."""
     if not _cfg(content):
         return
     rng = random.Random(f"{world.seed}:road:{person.id}:{beat}")
-    foes = _foes(world, content, person, zone_id, beat, rng)
-    if not foes:
+    band = _meeting(world, content, person, zone_id, rng)
+    if band is None:
         return
-    from .combat import combatant_of_person, fight, seated_controllers
-    party = [combatant_of_person(world, person)]
-    fighters = [combatant_of_wild(content, kind, key, name) for key, kind, name, _ in foes]
-    live = {"log": [], "round": 0}
-    names = ", ".join(f.name.lower() for f in fighters)
-    _say(world, person, f"{person.name} meets {names} on the road.")
-    result = fight(content, rng, party, fighters, can_flee=True, live=live,
-                   controllers=seated_controllers(world, party, fighters, can_flee=True, live=live))
-    person.hp = result.hp.get(person.id, person.hp)
-    person.mp = result.mp.get(person.id, person.mp)
-    used = result.potions_used.get(person.id, 0)
-    if used:
-        item = content.config["combat"]["potion_item"]
-        person.inventory[item] = max(0, person.inventory.get(item, 0) - used)
-    kills = [(key, npc) for key, _, _, npc in foes if key in result.fallen]
-    for key, npc in kills:
-        world.pending_xp.append((person.id, content.config["wild"]["xp"], None, 1.0))
-        if npc is not None:
-            del world.npcs[npc.id]  # a roaming creature that is beaten is gone, as wild.resolve_wild leaves it
-    if result.winner == "party":
-        _say(world, person, f"{person.name} drives off {names}.")
-    elif result.winner == "fled":
+    rep = wild.representative(world, content, person, band, rng, level=wild.party_level(world, person))
+    winner = settle(world, content, person, rep, rng, "{name} meets a {foe} on the road.")
+    if winner == "party":
+        _say(world, person, f"{person.name} drives off the {rep['name'].lower()}.")
+    elif winner == "fled":
         locations.set_zone(world, person, came_from)
         person.trip = None
         _say(world, person, f"{person.name} flees back the way they came.")
-    elif result.winner == "foes":
+    elif winner == "foes":
         site, gate = _nearest_gate(world, person)
         person.hp = 1.0
         person.trip = None
@@ -96,4 +127,19 @@ def meet(world, content, person, zone_id: str, came_from: str, beat: int) -> Non
         if _cfg(content).get("road_death", False):
             person.power = 0.0  # the one place a road can kill: switched off for now (Daryl)
         _say(world, person, f"{person.name} is beaten, and wakes at the gate of {site.name}, barely alive.")
+    locations.invalidate(world)
+
+
+def hunt(world, content, person, rep: dict, began: int) -> None:
+    """The search is over: fight the representative the hunt drew. They stand at the gate they set out from; if they are beaten they wake there at
+    one hit point, and if they flee they come back to it (nothing is lost)."""
+    rng = random.Random(f"{world.seed}:hunt:{person.id}:{began}:fight")
+    winner = settle(world, content, person, rep, rng, "{name} finds a {foe}.")
+    if winner == "party":
+        _say(world, person, f"{person.name} comes back to the gate.", "hunt")
+    elif winner == "fled":
+        _say(world, person, f"{person.name} breaks off and comes back to the gate.", "hunt")
+    elif winner == "foes":
+        person.hp = 1.0
+        _say(world, person, f"{person.name} is beaten, and is carried back to the gate, barely alive.", "hunt")
     locations.invalidate(world)

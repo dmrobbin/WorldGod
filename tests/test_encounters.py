@@ -86,17 +86,28 @@ def test_a_spawned_wild_creature_remembers_which_kind_it_is(content):
 
 # --- the road --------------------------------------------------------------------------------------------------------
 
-def test_a_creature_roaming_the_zone_is_always_met_and_a_beaten_one_is_gone(world, content):
+def _worm(content):
+    """What a hard fight would be: a great worm at its own level and full strength, as a representative."""
+    return {"kind": "great_worm", "name": "Great worm", "label": "Great worm", "rating": "A", "level": 22, "scale": 1.0, "surprise": False, "band": "far", "warning": ""}
+
+
+@pytest.fixture
+def hard(monkeypatch, content):
+    """Every meeting is the great worm at full strength (the real draw stands a creature down to the hunter)."""
+    monkeypatch.setattr(wild, "representative", lambda world, content, person, band, rng, level=None: _worm(content))
+
+
+def test_a_creature_roaming_the_zone_is_always_met_but_it_is_a_representative_that_is_fought_and_the_creature_stays(world, content):
     hero = _hero(world, content)
     zone, came = _stand_on_the_road(world, hero)
     creature = _creature(world, "wandering_spirit", zone)
     hero.trip = object()
     encounters.meet(world, content, hero, zone, came, 7)
-    assert creature.id not in world.npcs
+    assert creature.id in world.npcs  # a win does not thin the pool: the representative stood for the kind
     texts = [e.text for e in world.events if e.kind == "encounter"]
-    assert any("meets wandering_spirit" in t for t in texts) and any("drives off" in t for t in texts)
+    assert any("meets a " in t and "on the road" in t for t in texts) and any("drives off" in t for t in texts)
     assert hero.trip is not None and (hero.zone == zone)  # the trip goes on
-    assert any(x[0] == hero.id and x[1] == content.config["wild"]["xp"] for x in world.pending_xp)
+    assert any(x[0] == hero.id and x[1] > 0 for x in world.pending_xp)
 
 
 def test_a_zone_with_a_settlement_is_never_an_encounter(world, content):
@@ -150,9 +161,9 @@ def test_a_seated_player_makes_their_own_turns(world, content):
     seat = Seat()
     world.settings["seats"] = {"p1": seat}
     for _ in range(60):
-        seat.act({"kind": "blow", "target": "wild-test"})
+        seat.act({"kind": "blow", "target": f"rep-{hero.id}-{world.cycle}"})
     encounters.meet(world, content, hero, zone, came, 5)
-    assert seat.actions.qsize() < 60 and "wild-test" not in world.npcs  # the fight read the player's choices
+    assert seat.actions.qsize() < 60 and any("brings down" in e.text for e in world.events)  # the fight read the player's choices
 
 
 def test_a_player_who_retreats_goes_back_a_zone_and_the_trip_ends(world, content):
@@ -169,7 +180,7 @@ def test_a_player_who_retreats_goes_back_a_zone_and_the_trip_ends(world, content
     assert position_problems(world) == []
 
 
-def test_a_cpu_played_character_who_is_losing_badly_runs_away_like_anyone(world, content):
+def test_a_cpu_played_character_who_is_losing_badly_runs_away_like_anyone(world, content, hard):
     hero = _hero(world, content, level=3)
     zone, came = _stand_on_the_road(world, hero)
     _creature(world, "great_worm", zone)
@@ -178,14 +189,14 @@ def test_a_cpu_played_character_who_is_losing_badly_runs_away_like_anyone(world,
     assert hero.trip is None and hero.power > 0 and hero.zone in (came, zone, "z2-3") or hero.hp == 1.0
 
 
-def test_a_beaten_player_wakes_at_the_nearest_gate_with_one_hit_point_and_nobody_dies(world, content):
+def test_a_beaten_player_wakes_at_the_nearest_gate_with_one_hit_point_and_nobody_dies(world, content, hard):
     hero = _hero(world, content, level=3)
     zone, came = _stand_on_the_road(world, hero)
     _creature(world, "great_worm", zone)
     seat = Seat()
     world.settings["seats"] = {"p1": seat}
     for _ in range(80):
-        seat.act({"kind": "blow", "target": "wild-test"})  # the player stands and fights to the end
+        seat.act({"kind": "blow", "target": f"rep-{hero.id}-{world.cycle}"})  # the player stands and fights to the end
     hero.trip = object()
     encounters.meet(world, content, hero, zone, came, 5)
     assert hero.hp == 1.0 and hero.trip is None and hero.site == CAPITAL
@@ -193,7 +204,7 @@ def test_a_beaten_player_wakes_at_the_nearest_gate_with_one_hit_point_and_nobody
     assert any("is beaten" in e.text for e in world.events) and position_problems(world) == [] and check_invariants(world) == []
 
 
-def test_with_road_death_switched_on_a_beaten_player_can_die_later(world, content):
+def test_with_road_death_switched_on_a_beaten_player_can_die_later(world, content, hard):
     cfg = copy.deepcopy(content)
     cfg.config["location"]["encounter"]["road_death"] = True
     hero = _hero(world, content, level=3)
@@ -202,7 +213,7 @@ def test_with_road_death_switched_on_a_beaten_player_can_die_later(world, conten
     seat = Seat()
     world.settings["seats"] = {"p1": seat}
     for _ in range(80):
-        seat.act({"kind": "blow", "target": "wild-test"})
+        seat.act({"kind": "blow", "target": f"rep-{hero.id}-{world.cycle}"})
     encounters.meet(world, cfg, hero, zone, came, 5)
     assert hero.power == 0.0
 

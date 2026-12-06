@@ -48,7 +48,8 @@ def test_reading_the_board_posts_a_rank_f_dungeon_a_few_hours_away_and_holds_it(
     assert sum(leg[2] for leg in legs) <= content.config["dungeons"]["starter"]["max_beats"]
     assert reservations.held(world) == {dungeon.id}
     option = next(d for d in session.dungeon_options(PLAYER)["dungeons"] if d["id"] == dungeon.id)
-    assert option["rank"] == "F" and option["can_enter"] is False and option["next_step"]["kind"] == "move"
+    assert option["rank"] == "F" and option["can_enter"] is False
+    assert option["next_step"]["kind"] == "action" and option["next_step"]["action"] == "sign_on_guild"  # at the hall and not signed on: sign on, not the walk
     session.interact(PLAYER, "read_notice_board", None)  # asking again does not make another
     assert len(_open_f(world)) == 1
 

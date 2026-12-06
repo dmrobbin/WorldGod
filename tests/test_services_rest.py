@@ -242,7 +242,7 @@ def test_signing_on_at_the_guild_is_required_before_a_dungeon_and_gives_a_card(t
     assert row["eligible"] and row["preview"]["gives"] and row["where"] == "guild_hall"
     from worldgod import refusals
     missing, step = refusals.enter_refusal(world, content, hero, next(iter(world.dungeons.values())), "sign on at the guild hall first")
-    assert missing[0]["what"] == "guild" and step["kind"] == "info"
+    assert missing[0]["what"] == "guild" and step["kind"] == "action" and step["action"] == "sign_on_guild"  # at the counter: the step is the sign-on itself
     rules.apply_effects(content.actions["sign_on_guild"], hero, None, world, random.Random(1))
     assert hero.guild_card
     assert next(e for e in agents.player_menu(world, content, hero, adventure=True) if e["action"] == "sign_on_guild")["reason"] == "you are already signed on"

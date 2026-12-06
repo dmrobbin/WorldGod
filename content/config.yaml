@@ -201,6 +201,40 @@ wild:                      # monsters outside settlements: how many roam, and wh
   kill_chance: 0.5         # chance a hunter who outmatches a wild creature brings it down in a cycle
   meat: 2                  # meat a fallen wild creature leaves for the stores (food for the brood)
   xp: 6                    # experience the killer earns for a wild kill
+  hunt:                    # a player's hunt: a representative of the wild pool, not the creature itself (wild.py, activities.py, docs/WILD_FIGHTS.md)
+    beats: 20              # the search, from the gate and back (two hours)
+    hurt_share: 0.5        # a character with less than this share of their hit points is not sent out
+    newbie_levels: 5       # up to this level a representative stands at the hunter's own level, no higher (see cap_over)
+    cap_over: {newbie: 0, after: 1}   # levels over the hunter a representative may stand, by the hunter's level
+    surprise_over: 5       # levels over the hunter an elder, or a line that has grown, may stand
+    scale: {exponent: 2.5, floor: 0.3}   # a stage over the cap is stood down, its stats times (cap / its level) to this power, never under the floor (measured: tests/playtest/wild_calibration.py)
+    min_level: {F: 1, E: 1, D: 2, C: 4, B: 8, A: 12}   # from this level a character is offered kinds of each rating (a band with none is not offered)
+    xp_by_rating: {F: 1.0, E: 1.3, D: 1.7, C: 2.2, B: 3.0, A: 4.0}   # what `xp` is multiplied by for a representative of each rating
+    surprise_xp: 1.5       # and again for an elder
+    xp_gap: {levels: 4, share: 0.25}   # a hunter this many levels over the representative earns only this share
+    essence_chance: 0.2    # chance a beaten representative of rating B or A leaves brood essence of its grade
+    elder_title: Elder     # an elder of a kind: "Elder stalking cat"
+    warning: The tracks here are older and larger than they should be.
+    bands:                 # the hunts on offer, by band, and what the menu calls them
+      near: by the roadside
+      mid: in the hills
+      far: far out in the wilds
+  record:                  # how far each wild line has grown in a region (world.wild_record)
+    growth_kill: 0.25      # strength a line gains when a representative beats a player
+    loss: 0.10             # and loses when a player beats one
+    observed_kill: 0.05    # and when a hunter brings down a creature of the line (resolve_wild)
+    age_per_day: 0.01      # strength the oldest living creature of a line adds for each day it has lived
+    age_cap: 0.3           # at most
+    decay_per_day: 0.01    # what wears off a stored strength each day
+    surprise_at: 0.5       # under this a line springs no surprise; over it the chance is the strength above it
+    promote_at: 1.0        # from here a surprise is the next kind up the family, where there is one
+    cap: 1.5               # strength never goes higher
+    surprise_max: 0.5      # and no line springs a surprise more than this often, however far it has grown
+    clash_chance: 0.5      # chance each day that two kinds meet in a region holding two (winner's line + `clash`, loser's - `clash`; no creature is removed)
+    clash: 0.2             # strength the winner's line gains and the loser's loses (measured: tests/playtest/wild_hunt_balance.py)
+    newbie_share: 0.3      # the share of a surprise's chance a hunter at or under newbie_levels gets
+    dip_share: 0.5         # chance a spawn of a kind is skipped on a day a player beat one in that region
+    news_at: 0.5           # a line growing past this is talked of ("a ... grown larger than any seen before is spoken of near ...") where a player is in the world
 monsters:                  # monsters evolve along a line (content/monsters.yaml)
   biomass_per_food: 1.0    # bio-mass a monster gains for each unit of food the brood eats
   default_line: marrow_brood  # the line new hatchlings join; they start as larvae and grow up through its stages
@@ -453,7 +487,8 @@ market:                    # trade: prices, taxes and tolls
   min_factor: 0.4           # prices never fall below this share of base
   max_factor: 3.0           # prices never rise above this multiple of base
   base_prices: {grain: 1, fish: 1, livestock: 1.5, game: 1.2, lumber: 0.8, stone: 0.5, iron: 2, coal: 1.5,
-    wool: 1, herbs: 1, gems: 5, mythril: 15, brood_parts: 6, peat: 0.5, clay: 0.5, salt: 1, gold: 4}
+    wool: 1, herbs: 1, gems: 5, mythril: 15, brood_parts: 6, peat: 0.5, clay: 0.5, salt: 1, gold: 4,
+    bone: 1, ichor: 1, chitin: 1.5, feather: 1.5, fang: 2, hide: 2, ember_dust: 2}   # the last seven are what a hunt leaves (wild.yaml drops)
 
 skills:
   shield_wall_bonus: 0.05   # a defender gains this much extra defence for each other defender with shield wall

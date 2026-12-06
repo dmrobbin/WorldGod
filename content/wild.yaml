@@ -1,6 +1,6 @@
 # Wild monsters: creatures that live outside settlements and dungeons. Weak near settlements (band near) and
 # stronger further out (band far). rating is F (weakest) to A (strongest); abilities are from abilities.yaml.
-# Not yet read by the loader.
+# drops: the materials a beaten representative leaves in a hunter's pack (the player's hunts, docs/WILD_FIGHTS.md); each has a price in config market.base_prices.
 wild:
   wandering_spirit:
     label: Wandering spirit
@@ -18,6 +18,8 @@ wild:
     abilities:
     - hex
     description: A lost spirit that drifts near the roads and the fields. Weak, and easy to drive off.
+    drops:
+      bone: 1
   feral_slime:
     label: Feral slime
     family: slime
@@ -34,6 +36,8 @@ wild:
     abilities:
     - quick_knife
     description: An ooze from the ditches that sticks to anything it touches.
+    drops:
+      ichor: 1
   giant_mantis:
     label: Giant mantis
     family: bug
@@ -50,6 +54,8 @@ wild:
     abilities:
     - ambush
     description: A patient hunter of the high grass, quick to strike from cover.
+    drops:
+      chitin: 2
   feral_cockatrice:
     label: Feral cockatrice
     family: bird
@@ -67,6 +73,8 @@ wild:
     - withering_word
     - venomous_hex
     description: A bird of the hills whose glare leaves the foe weakened.
+    drops:
+      feather: 2
   bog_warden:
     label: Bog warden
     family: undead
@@ -84,6 +92,8 @@ wild:
     - crushing_shove
     - shield_bash
     description: An old guard of the marsh, found only far from any road.
+    drops:
+      bone: 3
   great_worm:
     label: Great worm
     family: bug
@@ -101,6 +111,8 @@ wild:
     - scythe_swing
     - raid_cut
     description: A worm that tunnels under the wild lands, seldom seen and seldom survived.
+    drops:
+      chitin: 4
   adder:
     label: Adder
     family: serpent
@@ -117,6 +129,8 @@ wild:
     abilities:
     - venom_fang
     description: A venomous snake of the roadside grass. It bites and is gone.
+    drops:
+      fang: 2
   great_serpent:
     label: Great serpent
     family: serpent
@@ -133,6 +147,8 @@ wild:
     abilities:
     - constrict
     description: A serpent long enough to wrap a cart. Seen only far from the roads.
+    drops:
+      fang: 3
   stalking_cat:
     label: Stalking cat
     family: cat
@@ -149,6 +165,8 @@ wild:
     abilities:
     - pounce
     description: A cat that waits in the grass and strikes from cover.
+    drops:
+      hide: 2
   sabre_cat:
     label: Sabre cat
     family: cat
@@ -165,6 +183,8 @@ wild:
     abilities:
     - rake
     description: A cat with long teeth, and claws that open the skin.
+    drops:
+      hide: 2
   wisp:
     label: Wisp
     family: elemental
@@ -181,6 +201,8 @@ wild:
     abilities:
     - frost_bolt
     description: A cold light that drifts over the marsh, and burns the careless.
+    drops:
+      ember_dust: 2
   storm_elemental:
     label: Storm elemental
     family: elemental
@@ -197,3 +219,5 @@ wild:
     abilities:
     - lightning_strike
     description: A knot of wind and thunder that comes down from the high ground.
+    drops:
+      ember_dust: 3

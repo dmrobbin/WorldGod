@@ -22,7 +22,7 @@ from .model import World
 
 ROOT = Path(__file__).resolve().parents[2]
 SAVES_DIR = ROOT / "saves"
-FORMAT_VERSION = 3   # 2: the location model (sites, places, features, graves, the new fields on people); 3: what a character knows (known zones, bestiary, news heard)
+FORMAT_VERSION = 4   # 4: the wild record (how far each wild line has grown); 2: the location model (sites, places, features, graves, the new fields on people); 3: what a character knows (known zones, bestiary, news heard)
 OLDEST_FORMAT = 1
 
 # Config sections a format 2 world reads. A migration copies one into an old world's settings only if the content it was
@@ -75,7 +75,7 @@ def save(world: World, name: str) -> Path:
 # MIGRATIONS[n] is the list of steps that bring a world from format n to n + 1, run in order. A step is
 # step(world, content) -> None, where content is the current content or None. Later tasks add steps to the end of a list.
 
-MIGRATIONS: dict[int, list] = {1: [], 2: []}
+MIGRATIONS: dict[int, list] = {1: [], 2: [], 3: []}
 
 
 def _step(from_format: int):
@@ -155,6 +155,13 @@ def _what_they_know(world: World, content) -> None:
                 person.bestiary = {}
             if person.news_heard is None:
                 person.news_heard = []
+
+
+@_step(3)
+def _wild_record(world: World, content) -> None:
+    """A format 3 world has no record of how far each wild line has grown: it starts empty, as in a new world."""
+    if not hasattr(world, "wild_record"):
+        world.wild_record = {}
 
 
 def migrate(world: World, from_format: int, content=None) -> World:

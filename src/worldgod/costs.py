@@ -215,6 +215,9 @@ def target_name(world, target_id) -> str | None:
     if target_id in ((getattr(world.content, "config", None) or {}).get("market") or {}).get("base_prices", {}):  # a material to sell (counter.py)
         from .counter import label as item_label
         return item_label(target_id)
+    bands = (((getattr(world.content, "config", None) or {}).get("wild") or {}).get("hunt") or {}).get("bands") or {}
+    if target_id in bands:  # a hunt's band (activities.py)
+        return bands[target_id]
     items = ((getattr(world.content, "config", None) or {}).get("knowledge") or {}).get("items") or {}
     if target_id in items:  # something carried to read (lore.py)
         return items[target_id]["label"]

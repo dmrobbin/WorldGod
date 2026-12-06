@@ -203,10 +203,11 @@ def run_cycle(world: World, content, player_intents=(), progress=None) -> list[E
     if due.action:
         adventure(world, content, n)         # guilds enlist, rest, send parties into dungeons, and buy their loot
         resolve_deaths(world, content, n)
-    from .wild import resolve_wild, spawn_wild
+    from .wild import clash, resolve_wild, spawn_wild
     if due.slow:
         spawn_wild(world, content, n)        # wild creatures come and go outside the settlements
         resolve_wild(world, content, n)      # brood and guards hunt them: XP for the killer, meat for the brood
+        clash(world, content, n)             # and now and then two kinds meet: the record of how far each line has grown moves (nothing else does)
     prog.stage("Experience and balance")
     if due.action:
         _grant_xp(world, content, n)  # only people who survived the action tick earn their experience
@@ -325,7 +326,9 @@ def _describe(action: dict, actor, world: World, target_id: str | None) -> str:
         target_name = "a hidden presence" if target.hidden else target.name
     elif target_id in world.regions:
         target_name = world.regions[target_id].name
-    elif target_id in world.content.config["market"]["base_prices"]:  # a material sold from the pack (counter.py)
+    elif target_id in (((world.content.config.get("wild") or {}).get("hunt") or {}).get("bands") or {}):  # a hunt's band (activities.py)
+        target_name = world.content.config["wild"]["hunt"]["bands"][target_id]
+    elif target_id in ((world.content.config.get("market") or {}).get("base_prices") or {}):  # a material sold from the pack (counter.py)
         from .counter import label as material_label
         target_name = material_label(target_id).lower()
     elif target_id in ((world.content.config.get("knowledge") or {}).get("items") or {}):  # something read from the pack (lore.py)
@@ -384,6 +387,10 @@ def _apply_action(intent: Intent, world: World, content, rng, n: int) -> None:
     for key in ("sold", "signed_on", "bought_kit"):  # the counters (counter.py)
         if result.get(key):
             text += result[key]
+    if result.get("hunt_until"):
+        text += f", until {result['hunt_until']}"
+        if result.get("hunt_warning"):
+            text += f". {result['hunt_warning']}"
     if result.get("pray_until"):
         text += f", until {result['pray_until']}"
     if result.get("rest_until"):
