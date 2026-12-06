@@ -8,7 +8,7 @@ from __future__ import annotations
 import threading
 import time
 
-from . import knowledge, locations, offers, playerview, retention, schedule, sleeping
+from . import knowledge, locations, offers, playerview, retention, schedule, sleeping, story
 from .names import upfirst
 from .cycle import run_cycle
 from .content import build_world, load_content
@@ -150,7 +150,7 @@ def changes(world, before: dict) -> list[str]:
 def _event_rows(world, events: list[Event]) -> list[dict]:
     return [
         {"cycle": e.cycle, "kind": e.kind, "category": category(e.kind), "actor": e.actor or "",
-         "text": e.text, "who": _label(world, e.actor) if e.actor else ""}
+         "text": e.text, "who": _label(world, e.actor) if e.actor else "", "action": e.action or ""}
         for e in events if e.kind != "invariant"
     ]
 
@@ -353,6 +353,8 @@ def interact(player_id: str, action_id: str, target_id, choices: dict | None = N
         raise ValueError("a character who is logged off or standing in cannot do that")
     if person.shift or person.trip or person.asleep_until >= 0:
         raise ValueError("they are busy")
+    if _fighting(player_id):  # the beat that is waiting on them holds the world: say so now rather than after a long wait
+        raise ValueError("you are in the middle of a fight or a dungeon run: answer it first")
     entry = next((e for e in player_menu(world, content, person, adventure=_state["mode"] == "adventure") if e["action"] == action_id and e["target"] == target_id), None)
     if entry is None:
         raise ValueError("that is not on the menu")
@@ -369,7 +371,34 @@ def interact(player_id: str, action_id: str, target_id, choices: dict | None = N
         rows = _event_rows(world, made)
         if _state["history"]:  # the log the page shows for the last beat gains what the counter did
             _state["history"][-1]["events"].extend(rows)
+        _keep_story(world, rows)
     return {"events": rows if knowledge.god() else knowledge.players_story(rows, person), "beat": world.cycle, "seq": seq}
+
+
+def _keep_story(world, rows: list) -> None:
+    """Write what this beat (or counter transaction) said of each player's character to their kept log (story.py). Only controlled characters
+    carry one, and nothing in the simulation reads it."""
+    if not rows:
+        return
+    for person_id in _state["characters"].values():
+        person = world.npcs.get(person_id)
+        if person is not None:
+            story.remember(person, rows, current()[1])
+
+
+def log_view(player_id: str, params: dict) -> dict:
+    """The Log window: the character's kept story by day, newest first (story.view). params: before, kind, q, limit."""
+    world, content = current()
+    person_id = _state["characters"].get(player_id)
+    if world is None or person_id not in world.npcs:
+        raise ValueError("this player has no character in play")
+    def _int(name, default):
+        try:
+            return int(params[name]) if params.get(name) not in (None, "") else default
+        except (TypeError, ValueError):
+            raise ValueError(f"{name} must be a whole number")
+    return story.view(world, content, world.npcs[person_id], before=_int("before", None), kind=str(params.get("kind") or ""),
+                      q=str(params.get("q") or ""), limit=_int("limit", story.PAGE))
 
 
 def _last_cycle_for(person_id: str) -> dict:
@@ -410,6 +439,7 @@ def player_view(player_id: str) -> dict:
         "location": playerview.location(world, content, person, world.cycle) if world.sites else None,
         "menu": player_menu(world, content, person, adventure=_state["mode"] == "adventure") + (sleeping.menu_rows(world, content, person, world.cycle) if locations.active(world, content) else []),
         "offers": offers.view(world, content, person),
+        "goal": _goal_of(world, content, person, player_id),
         "queued": {"action": queued.action_id, "target": queued.target_id} if queued else None,
         "prompts": [p for p in pending_prompts() if p["player"] == player_id],
         "last_cycle": _last_cycle_for(person.id),
@@ -419,6 +449,213 @@ def player_view(player_id: str) -> dict:
         view["god"] = {"seed": _state["seed"], "scenario": _state["scenario"], "archetype": person.archetype,
                        "drives": content.archetypes[person.archetype]["drives"], "overview": {k: v for k, v in overview(world).items() if k != "map"}}
     return view
+
+
+def _goal_of(world, content, person, player_id: str):
+    """The goal line: the first of the journal's goals ({"id", "text", "step"}), or None while the character is busy (the page says what they are doing)."""
+    from . import journal
+    if not world.sites:
+        return None
+    found = journal.goals(world, content, person, dungeon_options(player_id), offers.view(world, content, person))
+    return found[0] if found else None
+
+
+def journal_view(player_id: str) -> dict:
+    """The journal window (journal.py): the goal and the next goals, what they have heard, the orders with a crafter. Reads only."""
+    from . import journal
+    world, content = current()
+    person_id = _state["characters"].get(player_id)
+    if world is None or person_id not in world.npcs:
+        raise ValueError("this player has no character in play")
+    person = world.npcs[person_id]
+    return journal.view(world, content, person, dungeon_options(player_id), offers.view(world, content, person))
+
+
+# The G7 windows' engine views (docs/MENUS_G7.md): name -> a function (player_id, params) -> dict. One route serves them all
+# (GET /api/player/<name>?player=p1&...), so the page binds to one shape per window. Each one reads and writes nothing.
+MENU_VIEWS: dict = {}
+
+
+def menu_view(name: str, player_id: str, params: dict | None = None) -> dict:
+    if name not in MENU_VIEWS:
+        raise KeyError(name)
+    return MENU_VIEWS[name](player_id, params or {})
+
+
+def _viewer(player_id: str):
+    """(world, content, person) for a window that reads the character; ValueError, with the page's wording, when there is none."""
+    world, content = current()
+    person_id = _state["characters"].get(player_id)
+    if world is None or person_id not in world.npcs:
+        raise ValueError("this player has no character in play")
+    return world, content, world.npcs[person_id]
+
+
+def _count(params: dict, name: str, default: int) -> int:
+    try:
+        return int(params[name]) if params.get(name) not in (None, "") else default
+    except (TypeError, ValueError):
+        raise ValueError(f"{name} must be a whole number")
+
+
+def pack_view(player_id: str, params: dict) -> dict:
+    """The Pack window (pack.py): what is carried, grouped, with the step to sell or use each. params: group, q, sort, limit."""
+    from . import pack
+    world, content, person = _viewer(player_id)
+    return pack.view(world, content, person, group=str(params.get("group") or ""), q=str(params.get("q") or ""),
+                     sort=str(params.get("sort") or "value"), limit=_count(params, "limit", pack.PAGE))
+
+
+def party_view(player_id: str, params: dict) -> dict:
+    """The Party window (people.py): who follows, who could be asked along from here, with the step for each."""
+    from . import people
+    world, content, person = _viewer(player_id)
+    return people.party_view(world, content, person)
+
+
+def people_view(player_id: str, params: dict) -> dict:
+    """The People book (people.py): everyone met, with where they were last seen. params: q, where (here|party|elsewhere), limit."""
+    from . import people
+    world, content, person = _viewer(player_id)
+    return people.people_view(world, content, person, q=str(params.get("q") or ""), where=str(params.get("where") or ""),
+                              limit=_count(params, "limit", people.PAGE))
+
+
+def rest_view(player_id: str, params: dict) -> dict:
+    """The Rest window (rest.py): every way to recover, from the player's own menu, with what each gives and what is missing."""
+    from .agents import player_menu
+    from . import rest
+    world, content, person = _viewer(player_id)
+    menu = player_menu(world, content, person, adventure=_state["mode"] == "adventure")
+    if locations.active(world, content):
+        menu += sleeping.menu_rows(world, content, person, world.cycle)
+    return rest.view(world, content, person, menu)
+
+
+def help_view(player_id: str, params: dict) -> dict:
+    """The Help window (help.py): the glossary, keys and guides, searchable. params: q, term. It needs no character, only the content."""
+    from . import help as helpwords
+    world, content = current()
+    if world is None:
+        raise ValueError("no world is running")
+    return helpwords.view(content, q=str(params.get("q") or ""), term=str(params.get("term") or ""))
+
+
+AUTOSAVE = False   # the studio switches it on: a script or a test never writes into the player's saves folder
+
+
+def _host_only(player_id: str) -> None:
+    """With two players seated only the host (the first player) may save or load: a load rewinds everyone."""
+    world = _state["world"]
+    if world is not None and len(world.settings.get("seats") or {}) > 1 and player_id != DEFAULT_PLAYER:
+        raise ValueError("Only the host can save or load while two players are in the world.")
+
+
+def _autosave(player_id: str, reason: str) -> None:
+    """Write the next autosave slot (slots.py) at a moment worth coming back to: before a dungeon, at bedtime. Never raises and never waits long: a
+    save that fails says so in the Save and load window (`autosave.problem`) and the game goes on."""
+    if not AUTOSAVE:
+        return
+    from . import slots
+    world, content = current()
+    person_id = _state["characters"].get(player_id)
+    if world is None or person_id not in world.npcs:
+        return
+    try:
+        with _held():
+            slot = slots.next_auto()
+            meta = slots.write(world, content, slot, world.npcs[person_id], reason)
+        _state["autosave"] = {"slot": slot, "reason": reason, "saved_at": meta["saved_at"], "problem": None}
+    except Exception as error:  # a full disk, a busy world: the player is told, the choice they made still goes ahead
+        _state["autosave"] = {"slot": None, "reason": reason, "saved_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+                              "problem": f"The autosave {reason} did not work: {error}"}
+
+
+def saves_view(player_id: str, params: dict) -> dict:
+    """The Save and load window (slots.py): the three manual slots and the two autosaves as cards, whether this player may use them, and the last
+    autosave. It needs no character: a player with none may still load."""
+    from . import slots
+    world, _content = current()
+    out = slots.listing()
+    why = ""
+    try:
+        _host_only(player_id)
+        person_id = _state["characters"].get(player_id)
+        if world is None or person_id not in world.npcs:
+            why = "You have no character in play to save."
+        elif _fighting(player_id):
+            why = "A fight or a dungeon room is waiting on you: answer it first."
+    except ValueError as error:
+        why = str(error)
+    load_why = ""
+    try:
+        _host_only(player_id)
+    except ValueError as error:
+        load_why = str(error)
+    out.update({"can_save": not why, "why_not_save": why, "can_load": not load_why, "why_not_load": load_why, "warning": slots.WARNING,
+                "autosave": {**{"slot": None, "reason": "", "saved_at": None, "problem": None}, **(_state.get("autosave") or {}),
+                             "when": ["before you go into a dungeon", "when you go to bed"], "on": AUTOSAVE},
+                "empty": "No saves yet. Save into a slot, or play on: the game saves for you before a dungeon and at bedtime."
+                if all(c["empty"] for c in out["slots"] + out["auto"]) else ""})
+    return out
+
+
+def save_slot(player_id: str, slot: str) -> dict:
+    """Save the world into a manual slot. Returns the slot's card."""
+    from . import slots
+    if slot not in slots.MANUAL:
+        raise ValueError("Choose one of the three slots. The autosaves are written by the game." if slots.valid(slot) else "That is not a save slot.")
+    world, content, person = _viewer(player_id)
+    _host_only(player_id)
+    if _fighting(player_id):
+        raise ValueError("A fight or a dungeon room is waiting on you: answer it first.")
+    with _held():
+        slots.write(world, content, slot, person, "saved by you")
+    return {"card": slots.card(slot)}
+
+
+def load_slot(player_id: str, slot: str, confirm: bool = False) -> dict:
+    """Replace the world with a save. Nothing is touched until the file has been read whole: a damaged save leaves the world as it was. It must
+    be confirmed (the window asks first) because everything since the save is lost, for every player. The loader is seated; the others
+    take their seats when they next act."""
+    from . import saves, slots
+    from .seat import Seat
+    if not slots.valid(slot):
+        raise ValueError("That is not a save slot.")
+    _host_only(player_id)
+    card = slots.card(slot)
+    if card["empty"]:
+        raise ValueError("That slot is empty.")
+    if not card.get("ok", False):
+        raise ValueError(card.get("problem") or "That save cannot be loaded.")
+    if not confirm:
+        raise ValueError(card["warning"])
+    loaded = saves.load(slot, current()[1])  # may raise ValueError with the reason: the world in play is still untouched
+    world = loaded.world
+    with _held():
+        _close_seats(_state.get("world"))
+        characters = {n.controlled_by: n.id for n in sorted(world.npcs.values(), key=lambda n: n.id) if n.controlled_by}
+        _state.update(world=world, content=world.content, seed=world.seed, history=[], characters=characters, queued={}, prompts={}, answers=[],
+                      picks={}, enters={}, moves={}, trimmed=False, last_input={}, paused=False,
+                      seated=set(characters) if _state["mode"] == "adventure" else set())
+        for pid in characters:
+            world.settings.setdefault("seats", {}).setdefault(pid, Seat(patience=SEAT_PATIENCE))
+        _touch(player_id)
+    return {"loaded": slot, "beat": world.cycle, "when": schedule.calendar_at(world.cycle, world.content).label, "migrated_from": loaded.migrated_from,
+            "same_build": loaded.same_build, "has_character": player_id in characters}
+
+
+def _fighting(player_id: str) -> bool:
+    """True while a fight turn or a dungeon room waits on this player: the beat that asked holds the world until they answer."""
+    seat = _seat_of(player_id)
+    return seat is not None and seat.waiting_for is not None
+
+
+def equipment_view(player_id: str, params: dict) -> dict:
+    """The Equipment window (equipment.py): every slot with what is worn and what could replace it, the stowed pieces and those with a crafter."""
+    from . import equipment
+    world, content, person = _viewer(player_id)
+    return equipment.view(world, content, person, fighting=_fighting(player_id))
 
 
 def _seat_of(player_id: str):
@@ -756,6 +993,7 @@ def queue_enter(player_id: str, dungeon_id: str, companion_ids: list | None, cho
     for key, value in (choices or {}).items():
         if key not in DUNGEON_CHOICES or value not in DUNGEON_CHOICES[key]:
             raise ValueError(f"{key}={value!r} is not a choice for the run")
+    _autosave(player_id, "before you went into a dungeon")
     _state["enters"][player_id] = Intent(
         actor_id=person_id, kind="enter", timestamp=0.5, source="player", player_id=player_id,
         payload={"dungeon": dungeon_id, "companions": list(companion_ids), "choices": dict(choices or {})})
@@ -799,6 +1037,7 @@ def set_party(player_id: str, companion_ids: list) -> dict:
         rows = _event_rows(world, made)
         if _state["history"]:
             _state["history"][-1]["events"].extend(rows)
+        _keep_story(world, rows)
     return {"followers": party.view(world, person_id, content), "events": rows if knowledge.god() else knowledge.players_story(rows, person),
             "beat": world.cycle, "seq": seq}
 
@@ -825,6 +1064,7 @@ def answer_offer(player_id: str, offer_id: str, accept: bool) -> dict:
         rows = _event_rows(world, made)
         if _state["history"]:
             _state["history"][-1]["events"].extend(rows)
+        _keep_story(world, rows)
     return {"offers": offers.view(world, content, person), "events": rows if knowledge.god() else knowledge.players_story(rows, person),
             "beat": world.cycle, "seq": seq}
 
@@ -888,6 +1128,8 @@ def queue_sleep(player_id: str, at: str) -> dict:
             raise ValueError(why)
         kind = "sleep"
     _touch(player_id)
+    if kind == "sleep":
+        _autosave(player_id, "when you went to bed")
     _state["queued"].pop(player_id, None)  # going to bed replaces an action chosen for the same beat
     _state["moves"][player_id] = Intent(actor_id=person_id, kind=kind, timestamp=0.5, source="player", player_id=player_id, payload={"at": at})
     return {"sleeping" if kind == "sleep" else "waking": at}
@@ -1328,6 +1570,7 @@ def _run_one(world, content, scripted, step: int, cycles: int, record: bool = Tr
         "invariants": sum(1 for e in new_events if e.kind == "invariant"),
     }
     _state["history"].append(record)
+    _keep_story(world, record["events"])
     return record
 
 
@@ -1347,3 +1590,14 @@ def state() -> dict:
         "history": list(_state["history"]),
         "trimmed": _state["trimmed"],  # True once a fast-forward has trimmed the logs: reports then cover a window
     }
+
+
+MENU_VIEWS["journal"] = lambda player_id, params: journal_view(player_id)
+MENU_VIEWS["log"] = log_view
+MENU_VIEWS["pack"] = pack_view
+MENU_VIEWS["equipment"] = equipment_view
+MENU_VIEWS["party"] = party_view
+MENU_VIEWS["people"] = people_view
+MENU_VIEWS["rest"] = rest_view
+MENU_VIEWS["help"] = help_view
+MENU_VIEWS["saves"] = saves_view

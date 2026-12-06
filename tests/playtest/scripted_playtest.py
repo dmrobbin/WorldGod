@@ -23,7 +23,7 @@ CONTENT_DIR = ROOT / "content"
 # the player services G4 added: the script picks the first eligible verb in the menu's order and was recorded before they existed, so it leaves them to the tour
 # (tests/test_service_tour.py). New services go here too.
 SERVICES_SINCE_G4 = {"rest_at_inn", "treat_wounds", "drink_potion", "sell_at_market", "sell_at_guild", "sign_on_guild", "rest_at_guild", "buy_camp_kit",
-                     "pray", "ask_along", "part_ways", "hunt_wild"}
+                     "pray", "ask_along", "part_ways", "hunt_wild", "equip_piece", "stow_piece"}
 SEED = "scripted-playtest"
 CYCLES = 30
 PLAYER = "scripted"

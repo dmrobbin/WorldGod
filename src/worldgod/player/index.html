@@ -6,6 +6,7 @@
 <title>WorldGod</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M6 2h24v20l-6 8H2V8z' fill='%23080a0f' stroke='%235aa9ff' stroke-width='2'/%3E%3Cpath d='M10 10h12M10 16h8' stroke='%23ffb224' stroke-width='3'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/play/player.css">
+<script>try{var p=JSON.parse(localStorage.getItem("worldgod.display")||"{}");var h=document.documentElement;h.dataset.theme=p.theme||"dark";if(p.text&&p.text!=="standard")h.dataset.text=p.text;}catch(e){}</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -52,7 +53,7 @@
       <div><span class="lab" id="whoLine">WorldGod</span><h1 id="placeName">Loading</h1></div>
     </div></div>
     <div class="window hot"><div class="in cell goal" id="goalCell">
-      <span class="tag goal" id="goalTag">Next</span><strong id="goalText" role="status" aria-live="polite">Loading the game...</strong><button type="button" id="goalStop" class="btn sm sys" hidden>Stop after this stretch</button><button type="button" id="goalGo" class="btn sm sys" hidden>Carry on</button><span class="hatch" aria-hidden="true"></span>
+      <span class="tag goal" id="goalTag">Next</span><strong id="goalText" role="status" aria-live="polite">Loading the game...</strong><button type="button" id="goalStop" class="btn sm sys" hidden>Stop after this stretch</button><button type="button" id="goalStep" class="btn sm primary" hidden>Walk</button><button type="button" id="goalGo" class="btn sm sys" hidden>Carry on</button><span class="hatch" aria-hidden="true"></span>
     </div></div>
     <div class="window clock-cell"><div class="in cell clock" id="clockCell">
       <div><span class="lab" id="clockDay">Day</span><b id="clockTime">--:--</b><span class="lab" id="clockBeat"></span></div>
@@ -73,6 +74,7 @@
         <button id="backBtn" type="button" class="btn quiet"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg> Back <kbd>Esc</kbd></button>
         <strong id="windowTitle"></strong>
       </div>
+      <nav class="slot-tabs" id="slotTabs" aria-label="Tabs in this menu" hidden></nav>
 
       <!-- Session: shown when there is nothing to play yet -->
       <section class="view calm" id="view-start" aria-labelledby="startTitle">
@@ -142,9 +144,6 @@
                 </button>
                 <div id="mainFar"></div>
               </div>
-            </details>
-            <details class="window cool sec" id="otherWindows"><summary><span class="window-head">Other windows</span></summary>
-              <div class="in"><ul class="rows indexed" id="homeList"></ul></div>
             </details>
           </div>
         </div>
@@ -230,14 +229,15 @@
       </section>
 
       <!-- People -->
-      <section class="view" id="win-people" data-window="People" hidden aria-labelledby="peopleTitle">
+      <section class="view" id="win-settings" data-window="Settings" hidden aria-labelledby="settingsTitle">
         <div class="window cool"><div class="in">
-          <h2 class="window-head" id="peopleTitle" tabindex="-1">People</h2>
+          <h2 class="window-head" id="settingsTitle" tabindex="-1">Settings</h2>
           <div class="window-body">
-            <p class="hint">Take up someone in the realm as your character, or give your character back. Logging off works only in a town, and the character costs nothing while you are away.</p>
+            <p class="hint">Your character: log off in a town, log back on, or give it up. Take up someone in the realm to play them instead. Text size, colours and what shows under the page are on the Display tab. Logging off works only in a town, and the character costs nothing while you are away.</p>
             <div class="tabs" role="tablist" aria-label="People" id="peopleTabs">
               <button type="button" class="tab" role="tab" id="tab-you" aria-controls="panel-you" aria-selected="true">Your character</button>
               <button type="button" class="tab" role="tab" id="tab-take" aria-controls="panel-take" aria-selected="false" tabindex="-1">Take up someone</button>
+              <button type="button" class="tab" role="tab" id="tab-display" aria-controls="panel-display" aria-selected="false" tabindex="-1">Display</button>
             </div>
             <div class="tabpanel" role="tabpanel" id="panel-you" aria-labelledby="tab-you">
               <div class="row">
@@ -249,6 +249,27 @@
             <div class="tabpanel" role="tabpanel" id="panel-take" aria-labelledby="tab-take" hidden>
               <label class="field" id="peopleFilterWrap" hidden><span>Find someone</span><input type="text" id="peopleFilter" autocomplete="off" placeholder="Type part of a name, class or region"></label>
               <ul id="peopleList" class="rows indexed scroll"></ul>
+            </div>
+            <div class="tabpanel" role="tabpanel" id="panel-display" aria-labelledby="tab-display" hidden>
+              <fieldset class="pref">
+                <legend class="lab">Text size</legend>
+                <label><input type="radio" name="prefText" value="standard"> Standard</label>
+                <label><input type="radio" name="prefText" value="large"> Larger</label>
+                <label><input type="radio" name="prefText" value="largest"> Largest</label>
+              </fieldset>
+              <fieldset class="pref">
+                <legend class="lab">Colours</legend>
+                <label><input type="radio" name="prefTheme" value="dark"> Dark</label>
+                <label><input type="radio" name="prefTheme" value="light"> Light</label>
+                <label><input type="radio" name="prefTheme" value="none"> Match my system</label>
+              </fieldset>
+              <fieldset class="pref">
+                <legend class="lab">Under the page, the last beat</legend>
+                <label><input type="radio" name="prefLog" value="full"> Every line</label>
+                <label><input type="radio" name="prefLog" value="short"> The last three lines</label>
+              </fieldset>
+              <p class="hint">Kept on this device only. Nothing here changes the game.</p>
+              <p id="displayMsg" class="msg" role="status" aria-live="polite"></p>
             </div>
             <p id="peopleMsg" class="msg" role="status" aria-live="polite"></p>
           </div>
@@ -316,6 +337,180 @@
         </div></div>
       </section>
 
+      <section class="view" id="win-journal-now" data-window="Now" hidden aria-labelledby="win-journal-now-h">
+        <div class="window cool"><div class="in">
+          <h2 class="window-head" id="win-journal-now-h" tabindex="-1">Now</h2>
+          <div class="window-body">
+            <p class="hint">What to do next, most pressing first. The top one is also on the goal bar.</p>
+            <div id="journalNow" aria-live="polite"><p class="hint">Loading...</p></div>
+          </div>
+        </div></div>
+      </section>
+
+      <section class="view" id="win-journal-heard" data-window="Heard" hidden aria-labelledby="win-journal-heard-h">
+        <div class="window cool"><div class="in">
+          <h2 class="window-head" id="win-journal-heard-h" tabindex="-1">Heard</h2>
+          <div class="window-body">
+            <p class="hint">News from elsewhere, and the dungeons you have heard of. Newest first.</p>
+            <div id="journalHeard" aria-live="polite"><p class="hint">Loading...</p></div>
+          </div>
+        </div></div>
+      </section>
+
+      <section class="view" id="win-log" data-window="Log" hidden aria-labelledby="win-log-h">
+        <div class="window cool"><div class="in">
+          <h2 class="window-head" id="win-log-h" tabindex="-1">Log</h2>
+          <div class="window-body">
+            <div class="tools">
+              <label class="field"><span>Show</span>
+                <select id="logKind">
+                  <option value="all">Everything</option><option value="fights">Fights</option><option value="travel">Travel</option>
+                  <option value="people">People</option><option value="money">Money</option><option value="system">System</option><option value="other">Other</option>
+                </select></label>
+              <label class="field"><span>Search the log</span><input id="logQ" type="search" autocomplete="off" placeholder="A name, a place or a word"></label>
+            </div>
+            <p class="lab" id="logCount" aria-live="polite"></p>
+            <div id="logDays" aria-live="polite"><p class="hint">Loading...</p></div>
+            <p><button type="button" id="logMore" class="btn" hidden>Load earlier</button></p>
+            <p id="logMsg" class="msg" role="status" aria-live="polite"></p>
+          </div>
+        </div></div>
+      </section>
+
+      <section class="view" id="win-pack-carried" data-window="Carried" hidden aria-labelledby="win-pack-carried-h">
+        <div class="window cool"><div class="in">
+          <h2 class="window-head" id="win-pack-carried-h" tabindex="-1">Carried</h2>
+          <div class="window-body">
+            <div class="tabs" id="packGroups" role="group" aria-label="Kinds of thing carried"></div>
+            <div class="tools">
+              <label class="field"><span>Search the pack</span><input id="packQ" type="search" autocomplete="off" placeholder="A name or a word"></label>
+              <label class="field"><span>Sort by</span>
+                <select id="packSort"><option value="value">Worth</option><option value="name">Name</option><option value="count">Count</option></select></label>
+            </div>
+            <p class="lab" id="packTotal" aria-live="polite"></p>
+            <div id="packRows" aria-live="polite"><p class="hint">Loading...</p></div>
+            <p id="packMsg" class="msg" role="status" aria-live="polite"></p>
+          </div>
+        </div></div>
+      </section>
+
+      <section class="view" id="win-pack-orders" data-window="Orders" hidden aria-labelledby="win-pack-orders-h">
+        <div class="window cool"><div class="in">
+          <h2 class="window-head" id="win-pack-orders-h" tabindex="-1">Orders</h2>
+          <div class="window-body">
+            <p class="hint">What the smith and the enchanter are making for you, and when each piece is ready.</p>
+            <div id="packOrders" aria-live="polite"><p class="hint">Loading...</p></div>
+          </div>
+        </div></div>
+      </section>
+
+      <section class="view" id="win-equip" data-window="Equipment" hidden aria-labelledby="equipTitle">
+        <div class="window cool"><div class="in">
+          <h2 class="window-head" id="equipTitle" tabindex="-1">Equipment</h2>
+          <div class="window-body">
+            <div id="equipNot"></div>
+            <div class="eq-layout">
+              <div class="eq-col">
+                <h3 class="block-sub">Worn <span class="muted" id="equipWorn"></span></h3>
+                <p class="hint">Choose a slot, or a stowed piece, to compare it with what is worn.</p>
+                <div id="equipGrid" class="eq-grid" role="group" aria-label="Worn slots"></div>
+              </div>
+              <div class="eq-col">
+                <div id="equipCompare" aria-live="polite"></div>
+                <div class="stowed"><h3 class="block-sub">Stowed <span class="muted">owned, not worn</span></h3><div id="equipStowed"></div></div>
+                <div class="smith"><h3 class="block-sub">With a smith or an enchanter</h3><div id="equipAway"></div></div>
+              </div>
+            </div>
+            <p id="equipMsg" class="msg" role="status" aria-live="polite"></p>
+          </div>
+        </div></div>
+      </section>
+
+      <section class="view" id="win-party" data-window="Party" hidden aria-labelledby="win-party-h">
+        <div class="window cool"><div class="in">
+          <h2 class="window-head" id="win-party-h" tabindex="-1">Party</h2>
+          <div class="window-body">
+            <p class="lab" id="partyCount" aria-live="polite"></p>
+            <h3 class="cmd-group-t">With you</h3>
+            <div id="partyMembers" aria-live="polite"><p class="hint">Loading...</p></div>
+            <h3 class="cmd-group-t">Ask along</h3>
+            <div id="partyAsk" aria-live="polite"><p class="hint">Loading...</p></div>
+            <p id="partyMsg" class="msg" role="status" aria-live="polite"></p>
+          </div>
+        </div></div>
+      </section>
+
+      <section class="view" id="win-met" data-window="People met" hidden aria-labelledby="win-met-h">
+        <div class="window cool"><div class="in">
+          <h2 class="window-head" id="win-met-h" tabindex="-1">People met</h2>
+          <div class="window-body">
+            <div class="tabs" id="metWhere" role="group" aria-label="Where the people are">
+              <button type="button" class="tab" aria-pressed="true" data-where="">All</button>
+              <button type="button" class="tab" aria-pressed="false" data-where="here">Here</button>
+              <button type="button" class="tab" aria-pressed="false" data-where="party">In your party</button>
+              <button type="button" class="tab" aria-pressed="false" data-where="elsewhere">Elsewhere</button>
+            </div>
+            <div class="tools">
+              <label class="field"><span>Find someone</span><input id="metQ" type="search" autocomplete="off" placeholder="A name, a class or a word"></label>
+            </div>
+            <p class="lab" id="metCount" aria-live="polite"></p>
+            <div id="metRows" aria-live="polite"><p class="hint">Loading...</p></div>
+            <p id="metMsg" class="msg" role="status" aria-live="polite"></p>
+          </div>
+        </div></div>
+      </section>
+
+      <section class="view" id="win-rest" data-window="Rest" hidden aria-labelledby="win-rest-h">
+        <div class="window cool"><div class="in">
+          <h2 class="window-head" id="win-rest-h" tabindex="-1">Rest</h2>
+          <div class="window-body">
+            <p class="lab" id="restState" aria-live="polite"></p>
+            <p class="hint">A bed or a full rest costs coin and passes time. What you can do here is listed first; the rest says what is missing.</p>
+            <div id="restRows" aria-live="polite"><p class="hint">Loading...</p></div>
+            <p id="restMsg" class="msg" role="status" aria-live="polite"></p>
+          </div>
+        </div></div>
+      </section>
+
+      <section class="view" id="win-help" data-window="Help" hidden aria-labelledby="win-help-h">
+        <div class="window cool"><div class="in">
+          <h2 class="window-head" id="win-help-h" tabindex="-1">Help</h2>
+          <div class="window-body">
+            <div class="tools">
+              <label class="field"><span>Search help</span><input id="helpQ" type="search" autocomplete="off" placeholder="A word, such as rank or party"></label>
+            </div>
+            <div id="helpBody" aria-live="polite"><p class="hint">Loading...</p></div>
+          </div>
+        </div></div>
+      </section>
+
+      <section class="view" id="win-saves" data-window="Save and load" hidden aria-labelledby="win-saves-h">
+        <div class="window cool"><div class="in">
+          <h2 class="window-head" id="win-saves-h" tabindex="-1">Save and load</h2>
+          <div class="window-body">
+            <div id="savesNot"></div>
+            <h3 class="cmd-group-t">Save slots</h3>
+            <div id="savesSlots" class="saves-grid" aria-live="polite"><p class="hint">Loading...</p></div>
+            <h3 class="cmd-group-t">Autosaves</h3>
+            <p class="hint" id="autoNote"></p>
+            <div id="savesAuto" class="saves-grid" aria-live="polite"></div>
+            <p id="savesMsg" class="msg" role="status" aria-live="polite"></p>
+          </div>
+          <dialog id="loadDialog" class="class-dialog" aria-labelledby="loadTitle">
+            <div class="window cool"><div class="in">
+              <h3 class="window-head" id="loadTitle">Load this save?</h3>
+              <div class="window-body">
+                <p id="loadWarning"></p>
+                <div class="cmp-acts">
+                  <button type="button" class="btn danger" id="loadYes">Load it</button>
+                  <button type="button" class="btn quiet" id="loadNo">Keep playing</button>
+                </div>
+              </div>
+            </div></div>
+          </dialog>
+        </div></div>
+      </section>
+
       <!-- Combat, and a dungeon room's question -->
       <section class="view" id="view-combat" hidden aria-labelledby="combatTitle">
         <h2 class="vh" id="combatTitle" tabindex="-1">Combat</h2>
@@ -361,10 +556,28 @@
     </div></section>
   </div>
 
-  <!-- The menu bar. Windows that do not exist yet are shown, disabled, with the reason. -->
-  <nav class="window menubar" id="menubar" hidden aria-label="Menus"><div class="in">
-    <ul id="menubarList"></ul>
-  </div></nav>
+  <!-- The menu bar and its More sheet. A slot is a place to go; More holds the rest. -->
+  <div class="bar-wrap" id="barWrap" hidden>
+    <section class="window cool more-sheet" id="moreSheet" role="dialog" aria-labelledby="moreTitle" hidden>
+      <div class="in">
+        <h2 class="window-head" id="moreTitle" tabindex="-1">More</h2>
+        <ul class="rows more-rows">
+          <li class="more-phone"><button type="button" class="row-btn no-icon" data-more-slot="journal"><span class="t"><b>Journal</b><small>Now, heard, foes and reading, dungeons, log</small></span><span class="go">Open</span></button></li>
+          <li class="more-phone"><button type="button" class="row-btn no-icon" data-more-slot="party"><span class="t"><b>Party</b><small>Who goes with you, and the people you have met</small></span><span class="go">Open</span></button></li>
+          <li><button type="button" class="row-btn no-icon" data-more-win="win-travel"><span class="t"><b>Travel and sleep</b><small>Where to go, and where to sleep</small></span><span class="go">Open</span></button></li>
+          <li id="moreWorldItem" hidden><button type="button" class="row-btn no-icon" data-more-win="win-menu"><span class="t"><b>Actions</b><small>Everything your character can do, with what each takes</small></span><span class="go">Open</span></button></li>
+          <li><button type="button" class="row-btn no-icon" data-more-win="win-rest"><span class="t"><b>Rest</b><small>A bed at the inn or the guild</small></span><span class="go">Open</span></button></li>
+          <li><button type="button" class="row-btn no-icon" data-more-win="win-help"><span class="t"><b>Help</b><small>How the bar, the goal line and the windows work</small></span><span class="go">Open</span></button></li>
+          <li><button type="button" class="row-btn no-icon" data-more-win="win-settings"><span class="t"><b>Settings</b><small>Your character: log off, log back on, give it up</small></span><span class="go">Open</span></button></li>
+          <li><button type="button" class="row-btn no-icon" data-more-win="win-saves"><span class="t"><b>Save and load</b><small>Two autosaves and three save slots</small></span><span class="go">Open</span></button></li>
+        </ul>
+        <p class="more-foot">Escape closes this sheet.</p>
+      </div>
+    </section>
+    <nav class="window menubar" id="menubar" aria-label="Menus"><div class="in">
+      <ul id="menubarList"></ul>
+    </div></nav>
+  </div>
 </div>
 
 <div class="toasts" id="toasts" role="region" aria-label="Notices"></div>
@@ -398,6 +611,16 @@
 <script src="/play/screen_class.js"></script>
 <script src="/play/screen_map.js"></script>
 <script src="/play/screen_lore.js"></script>
+<script src="/play/screen_journal.js"></script>
+<script src="/play/screen_pack.js"></script>
+<script src="/play/screen_log.js"></script>
+<script src="/play/screen_equip.js"></script>
+<script src="/play/screen_party.js"></script>
+<script src="/play/screen_people_met.js"></script>
+<script src="/play/screen_rest.js"></script>
+<script src="/play/screen_help.js"></script>
+<script src="/play/screen_saves.js"></script>
+<script src="/play/screen_display.js"></script>
 <script src="/play/screen_combat.js"></script>
 <script src="/play/main.js"></script>
 </body>

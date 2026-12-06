@@ -10,23 +10,6 @@
   ];
 
   function pct(share) { return (Math.round(share * 1000) / 10) + '%'; }
-  // One line of what a worn piece adds: attack, armour, a stat, or focus (playerview.equipment).
-  function bonusText(b) {
-    if (!b) return '';
-    const amt = Math.round(b.amount * 10) / 10;
-    if (b.type === 'attack') return 'ATK ' + amt;
-    if (b.type === 'armour') return 'ARM ' + amt;
-    if (b.type === 'stat') return esc(b.stat || 'STAT') + ' +' + amt;
-    return 'FOCUS +' + amt;
-  }
-  function equipmentHtml(list) {
-    if (!list || !list.length) return '<p class="hint">Nothing equipped.</p>';
-    return '<ul class="rows indexed" aria-label="Equipment">' + list.map(g =>
-      '<li class="row-plain equip-row"><span class="t"><b class="equip-name">' + esc(g.name) + (g.enhancement ? ' +' + esc(g.enhancement) : '') + '</b>' +
-      '<small>' + esc(WG.pretty(g.slot)) + ' · ' + esc(WG.pretty(g.material)) + ' · grade ' + esc(g.grade) + '</small>' +
-      '<span class="equip-line">' + (g.bonus ? '<span class="num">' + bonusText(g.bonus) + '</span>' : '') +
-      ' ' + WG.tag(g.condition === 'sound' ? 'worn' : g.condition) + '</span></span></li>').join('') + '</ul>';
-  }
   function num(v) { return esc(v); }
   // A levy estimate under one coin reads "under 1", not "~0".
   function levyAmount(estimate) {
@@ -59,7 +42,12 @@
         Object.keys(STAT_NAMES).map(k => '<tr><th scope="row">' + esc(STAT_NAMES[k]) + ' <span class="muted">' + k + '</span></th>' +
           '<td class="num">' + num(n.stats[k].base) + '</td><td class="num">' + num(n.stats[k].effective) + '</td></tr>').join('') +
         '</tbody></table></div>' +
-        '<div class="window-body"><h3 class="cmd-group-t">Equipment</h3>' + equipmentHtml(state.equipment) + '</div>' +
+        // Equipment has its own window now (screen_equip.js). Here: what the next rank needs, and the conditions that hold on the character.
+        (n.rank_next ? '<div class="window-body"><h3 class="cmd-group-t">Next rank</h3><p>Rank ' + num(n.rank_next.rank) + ' needs:</p>' +
+          '<ul class="rows">' + (n.rank_next.needs || []).map(x => '<li class="row-plain stack"><span class="t">' + esc(x) + '</span></li>').join('') + '</ul></div>' : '') +
+        ((n.conditions || []).length ? '<div class="window-body"><h3 class="cmd-group-t">Conditions</h3><ul class="rows">' +
+          n.conditions.map(c => '<li class="row-plain stack"><span class="t"><b>' + esc(c.label) + '</b><small>' + esc(c.blurb) + '</small></span></li>').join('') +
+          '</ul></div>' : '') +
         '<div class="window-body"><h3 class="cmd-group-t">Combat</h3>' +
         '<dl class="facts" aria-label="Combat values">' +
         COMBAT.map(c2 => '<dt>' + esc(c2[1]) + '</dt><dd class="num">' + num(n.combat[c2[0]]) + '</dd>').join('') +

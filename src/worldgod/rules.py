@@ -441,6 +441,20 @@ def requirements_met(action: dict, actor, world: World, target_id: str | None = 
         reason = prerequisites_met(world, actor, trainer.cls)
         if reason is not None:
             return reason
+    elif kind in ("stowed_gear", "worn_gear"):
+        item = world.gear.get(target_id)
+        if item is None or item.owner != actor.id:
+            return "that is not yours"
+        if item.custody or item.ready:
+            return "it is with the crafter"
+        if kind == "stowed_gear":
+            if not item.stowed:
+                return "you are already wearing it"
+            from .gear import forbidden
+            if forbidden(world.content, actor, item.category):
+                return "your class cannot use that"
+        elif item.stowed:
+            return "it is already put away"
     elif kind == "ready_gear":
         item = world.gear.get(target_id)
         if item is None or item.owner != actor.id or not item.ready:
@@ -792,6 +806,16 @@ def apply_effects(action: dict, actor, target_id: str | None, world: World, rng)
             result["trained"] = trainer.cls
         elif key == "equip":
             result["equipped"] = [g.id for g in equip(world, actor)]
+        elif key == "equip_piece":  # a player puts a stowed piece on; whatever was in that slot is put away
+            from .gear import label, worn
+            item = world.gear[target_id]
+            old = worn(world, actor.id, item.slot)
+            if old is not None:
+                old.stowed = True
+                result["put_away"] = label(old)
+            item.stowed = False
+        elif key == "stow_piece":  # a player takes a worn piece off and puts it in the pack
+            world.gear[target_id].stowed = True
         elif key == "sell_gear":  # gear sold: the people of the region pay for it
             from .money import pay_from_locals, person_account
             sale = sell(world, actor.region, value)

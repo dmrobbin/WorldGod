@@ -48,6 +48,6 @@
     });
   });
 
-  WG.windowHooks['win-people'] = {open: function () { tabs.select(0); $('peopleMsg').textContent = ''; loadPeople(); }};
+  WG.windowHooks['win-settings'] = {open: function () { tabs.select(0); $('peopleMsg').textContent = ''; loadPeople(); }};
   WG.screens.people = {onState: function () {}};
 })();

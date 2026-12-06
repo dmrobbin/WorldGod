@@ -12,7 +12,7 @@ from .roster import DEFAULT_CLASS
 
 DRIVES = {"order", "wealth", "power", "knowledge", "territory", "security"}
 TARGET_KINDS = {"npc_in_region", "adjacent_enemy_region", "human_in_region", "hostile_in_region", "rival_temple",
-                "commoner_in_region", "trainer_in_region", "adjacent_region", "noble_in_region", "gear_in_region", "smith_in_region", "gear_in_custody", "enchanter_in_region", "healer_in_region", "ready_gear", "employer_here", "talker_here", "readable_in_pack", "sellable_in_pack", "companion_here", "follower_here", "hunt_band"}
+                "commoner_in_region", "trainer_in_region", "adjacent_region", "noble_in_region", "gear_in_region", "smith_in_region", "gear_in_custody", "enchanter_in_region", "healer_in_region", "ready_gear", "stowed_gear", "worn_gear", "employer_here", "talker_here", "readable_in_pack", "sellable_in_pack", "companion_here", "follower_here", "hunt_band"}
 TAGS = {"order", "chaos", "raid", "recruit", "defense", "rule", "wealth", "economy", "knowledge", "hide", "crime",
         "hunt", "preserve", "faith"}
 REQUIREMENT_KEYS = {"wealth_min", "stock", "faction_power_min", "target_wealth_min",
@@ -37,13 +37,14 @@ class Content:
     wild: dict = field(default_factory=dict)       # wild monsters that roam outside settlements, by id (see wild.py)
     spells: dict = field(default_factory=dict)     # spells for the arcane lines, by id (spell book and spell focus pick them)
     places: dict | None = None                     # places.yaml: place kinds, homes, features and names (docs/LOCATION_MODEL.md); None if the file is absent
+    help: dict | None = None                       # help.yaml: the Help window's glossary, keys and guides, and a line for each group of actions (help.py); None if absent
 
 
 def _known_effect(key: str) -> bool:
     return key in SIMPLE_EFFECTS or key in ("build_temple", "temple_damage", "recruit_commoner",
                                              "region_consume", "region_produce", "hatch", "lay_low",
                                              "forge", "brew", "equip", "sell_gear", "spend_mp", "change_class", "improve",
-                                             "earn", "levy", "loot", "trade_buy", "trade_sell", "travel", "ability_hit", "treasury_pay", "proclaim_heir", "enhance", "enchant", "buy_essence", "hand_over_gear", "collect_gear", "work", "hear_rumours", "buy_potion", "ask_about", "buy_lore", "read_lore", "lesson", "treat_wounds", "drink_potion", "rest", "sell_goods", "pray", "ask_along", "part_ways", "sign_on", "guild_rest", "buy_camp_kit", "hunt") \
+                                             "earn", "levy", "loot", "trade_buy", "trade_sell", "travel", "ability_hit", "treasury_pay", "proclaim_heir", "enhance", "enchant", "buy_essence", "hand_over_gear", "collect_gear", "work", "hear_rumours", "buy_potion", "ask_about", "buy_lore", "read_lore", "equip_piece", "stow_piece", "lesson", "treat_wounds", "drink_potion", "rest", "sell_goods", "pray", "ask_along", "part_ways", "sign_on", "guild_rest", "buy_camp_kit", "hunt") \
         or key.startswith(("target_stock_", "stock_"))
 
 
@@ -60,6 +61,8 @@ def validate_content(c: Content) -> list[str]:
     errors.extend(enchant_problems(c))
     from .places import places_problems
     errors.extend(places_problems(c))
+    from .help import help_problems
+    errors.extend(help_problems(c))  # the Help window's words (help.yaml)
     from .costs import time_problems
     errors.extend(time_problems(c))  # each action's `time:` and `cost:` (docs/TOWN_AND_TIME.md, T1b)
     from .schedule import calendar_problems
@@ -309,7 +312,7 @@ def validate_content(c: Content) -> list[str]:
 
 FILES = ("config.yaml", "actions.yaml", "archetypes.yaml", "world.yaml", "classes.yaml", "skills.yaml",
          "recipes.yaml", "dungeons.yaml", "abilities.yaml", "monsters.yaml", "mutations.yaml", "wild.yaml", "spells.yaml")
-OPTIONAL_FILES = ("places.yaml",)  # read when the folder has them: without one, the model that file drives is dormant
+OPTIONAL_FILES = ("places.yaml", "help.yaml")  # read when the folder has them: without one, the model that file drives is dormant
 
 
 def _maker_place(config: dict, maker) -> dict:
@@ -445,6 +448,7 @@ def parse_content(texts: dict[str, str]) -> Content:
         wild=(read("wild.yaml") or {}).get("wild", {}) or {},
         spells=(read("spells.yaml") or {}).get("spells", {}) or {},
         places=read("places.yaml") if texts.get("places.yaml") else None,
+        help=read("help.yaml") if texts.get("help.yaml") else None,
     )
     _families(content.classes, content.skills)
     for sid, spell in content.spells.items():  # a spell is cast like an ability: merged into the abilities

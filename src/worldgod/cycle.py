@@ -399,6 +399,8 @@ def _apply_action(intent: Intent, world: World, content, rng, n: int) -> None:
         text += f", until {result['treat_until']} for {result['treat_price']:g} coin"
     if result.get("drank"):
         text += result["drank"]
+    if result.get("put_away"):
+        text += f", and put away {result['put_away']}"
     if result.get("lesson"):
         text += f": {result['lesson'].replace('_', ' ')}, until {result['lesson_until']}"
     for key in ("told", "bought_lore", "read_lore"):  # what a person told, what was bought, what a thing read said (lore.py)

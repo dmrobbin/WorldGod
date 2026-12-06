@@ -108,6 +108,13 @@ nothing under way and no `until`. After a stop the page asks for player_view aga
 Each service on a person in location["here"] gains "price" (a cost block as above, or None) and "time" (a time block, or None): the
 price of that service for this character with that provider ("Improve gear": {"coin": 100, "ready_in_beats": 30, "paid": "on_ready", "label": "100 coin, paid when it's ready · ready in about 3 h"}).
 
+G7 additions (docs/MENUS_G7.md). player_view gains "goal" ({"id", "text", "step"}: the character's next sensible step, a step as above, or None while they are
+busy), numbers gains "rank_next" ({"rank", "needs": [str]}, None at the top rank) and "conditions" ([{"id", "label", "blurb"}]), every menu entry gains
+"help" (a sentence on what it does, from actions.yaml `help:` or help.yaml), and each party row gains "rank", "level" and "condition". The windows are read
+with GET /api/player/<name>?player=p1 (session.MENU_VIEWS): journal, log, pack, equipment, party, people, rest, help and saves; their shapes are in the
+docstrings of journal.py, story.py, pack.py, equipment.py, people.py, rest.py, help.py and slots.py. POST /api/player/save {"slot"} and /api/player/load
+{"slot", "confirm": true} write and replace.
+
 The work action (menu): {"action": "work", "label": "took odd jobs for {target}", "target": <employer person id>, ...}. It is eligible
 only where someone who runs the place is hiring; the reason says why not. A shift pays its wage when it ends, and the log says who paid.
 """
@@ -148,6 +155,7 @@ def pack(world, content, person) -> list:
 
 
 def numbers(world, content, person) -> dict:
+    from . import journal
     fighter = combatant_of_person(world, person)
     cfg = content.config["character"]
     top = person.level >= cfg["max_level"]
@@ -157,6 +165,7 @@ def numbers(world, content, person) -> dict:
     return {
         "level": person.level, "class": person.cls, "rank": person.rank, "power": round(person.power, 1),
         "coin": round(person.wealth, 1), "consumables": consumables(content, person), "pack": pack(world, content, person),
+        "rank_next": journal.rank_next(world, content, person), "conditions": journal.conditions(world, content, person),
         "hp": {"now": round(fighter.hp, 1), "max": round(fighter.max_hp, 1)},
         "mp": {"now": round(fighter.mp, 1), "max": round(pool, 1), "reserved": round(held, 1)},
         "xp": {"now": round(person.xp, 1), "level_start": round(start, 1), "next": None if nxt is None else round(nxt, 1),
@@ -173,27 +182,10 @@ def numbers(world, content, person) -> dict:
 def equipment(world, content, person) -> list:
     """Every piece the character wears, in slot order, with what each adds: a weapon its attack, armour its armour value,
     a ring or bracelet a small bonus to a stat. Read straight from the gear and the same sums the fighter's numbers use."""
-    from .gear import category_info, label, proficiency, value, worn_items
-    combat = content.config["combat"]
-    pieces = []
-    for item in sorted(worn_items(world, person.id), key=lambda g: (g.slot, g.id)):
-        prof = proficiency(content, person, item)
-        base = value(world, item) * prof
-        info = category_info(content, item.category)
-        if item.kind == "weapon" and item.slot == "right_hand":
-            bonus = {"type": "attack", "amount": round(combat["weapon_scale"] * base, 1)}
-        elif item.kind == "armor":
-            bonus = {"type": "armour", "amount": round(combat["armour_scale"] * base, 1)}
-        elif info.get("bonus_stat"):
-            bonus = {"type": "stat", "stat": info["bonus_stat"], "amount": round(base * info["bonus_scale"], 1)}
-        else:
-            bonus = {"type": "focus", "amount": round(base, 1)}
-        pieces.append({"id": item.id, "slot": item.slot, "name": label(item), "category": item.category, "kind": item.kind,
-                       "material": item.material, "grade": item.quality, "enhancement": item.enhancement,
-                       "enchantment": item.enchant_name,
-                       "condition": "ready to collect" if item.ready else "with the smith" if item.custody else "sound",
-                       "proficiency": round(prof, 2), "bonus": bonus})
-    return pieces
+    from .equipment import piece
+    from .gear import worn_items
+    return [{k: v for k, v in piece(world, content, person, item).items() if k not in ("usable", "note")}
+            for item in sorted(worn_items(world, person.id), key=lambda g: (g.slot, g.id))]
 
 
 def pending_levy(world, content, person) -> dict | None:

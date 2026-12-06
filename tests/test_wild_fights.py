@@ -86,7 +86,7 @@ def test_a_creature_that_lives_long_adds_a_little_strength_up_to_its_cap(world, 
 
 def test_the_record_survives_a_save_and_an_old_save_gains_an_empty_one(world, content):
     wild.note(world, content, "capital", "adder", 0.3, won=True)
-    assert saves.FORMAT_VERSION == 4
+    assert saves.FORMAT_VERSION == 5
     old = build_world(content, "old-save")
     del old.wild_record  # a format 3 world had no such field
     saves.migrate(old, 3, content)

@@ -1,0 +1,89 @@
+/* Journal: what to do next (Now) and what has been heard (Heard). Both come from /api/player/journal, which also carries the crafted pieces
+   the Pack's Orders window shows. Every step is a button that is taken the way any next step is (WG.doStep); a note (info) is only text.
+   The journal is read once per refresh and shared: WG.journal, with WG.journalSubs redrawing each window that shows it. */
+(function () {
+  'use strict';
+  const WG = window.WG;
+  const $ = WG.$, esc = WG.esc;
+
+  let seq = 0;               // a slow answer for an old read is dropped
+  WG.journal = null;         // the last good answer, or null
+  WG.journalError = null;    // the last failure's text, or null
+  WG.journalSubs = [];       // redraw functions for the windows that show the journal
+
+  function errorHtml() {
+    return WG.empty('The journal could not be read', WG.journalError || 'Try again in a moment.') +
+      '<p><button type="button" class="btn sm" data-retry>Try again</button></p>';
+  }
+
+  function goalRow(g, i) {
+    const s = g.step;
+    const note = !s ? '' : s.kind === 'info' ? '<small class="muted">' + esc(s.label) + '</small>' : '<small>' + esc(s.label) + '</small>';
+    return '<li class="row-plain stack"><span class="t"><span class="row-head">' + (i === 0 ? WG.tag('Next', 'goal') : '') +
+      '<b>' + esc(g.text) + '</b></span>' + note + '</span>' +
+      '<div class="row-line">' + WG.stepButton(s, 'g-' + g.id + '-' + i) + '</div></li>';
+  }
+  function heardRow(h, i) {
+    if (h.kind === 'news') return '<li class="row-plain stack"><span class="t"><small class="lab">News</small><span>' + esc(h.text) + '</span></span></li>';
+    const s = h.step;
+    const info = s && s.kind === 'info' ? '<small class="muted">' + esc(s.label) + '</small>' : '';
+    return '<li class="row-plain stack"><span class="t"><b>' + esc(h.text) + '</b>' +
+      '<small>' + (h.rank ? 'Rank ' + esc(h.rank) + (h.can_enter ? ' · can enter now' : '') : (h.can_enter ? 'Can enter now' : '')) + '</small>' + info + '</span>' +
+      '<div class="row-line">' + WG.stepButton(s, 'h-' + h.id + '-' + i) + '</div></li>';
+  }
+
+  function drawNow() {
+    const box = $('journalNow');
+    WG.keepFocus(box, () => {
+      if (WG.journalError) { box.innerHTML = errorHtml(); return; }
+      const j = WG.journal;
+      if (!j) { box.innerHTML = '<p class="hint">Loading...</p>'; return; }
+      box.innerHTML = j.goals && j.goals.length
+        ? '<ul class="rows">' + j.goals.map(goalRow).join('') + '</ul>'
+        : WG.empty('Busy for now', 'What you are doing is on the goal bar. Your next goal comes back when you are free.');
+    });
+  }
+  function drawHeard() {
+    const box = $('journalHeard');
+    WG.keepFocus(box, () => {
+      if (WG.journalError) { box.innerHTML = errorHtml(); return; }
+      const j = WG.journal;
+      if (!j) { box.innerHTML = '<p class="hint">Loading...</p>'; return; }
+      box.innerHTML = j.heard && j.heard.length
+        ? '<ul class="rows scroll">' + j.heard.map(heardRow).join('') + '</ul>'
+        : WG.empty('Nothing heard yet', (j.empty && j.empty.heard) || 'Read the notice board at the guild hall, or listen at an inn.');
+    });
+  }
+  WG.journalSubs.push(drawNow, drawHeard);
+
+  // One read for the whole page. A failed read is tried again once (WG.getRetry), then shown with a Try again button.
+  WG.loadJournal = async function () {
+    const n = ++seq;
+    const j = await WG.getRetry('/api/player/journal?player=' + WG.PLAYER);
+    if (n !== seq) return;
+    if (j && j.ok) { WG.journal = j; WG.journalError = null; }
+    else { WG.journalError = (j && j.error) || 'The game did not answer.'; }
+    WG.journalSubs.forEach(fn => fn());
+    if (WG.renderMenubar) WG.renderMenubar();   // the Orders badge on Pack depends on this read
+  };
+
+  // Next steps are taken from here, on either window.
+  function takeStep(e) {
+    const retry = e.target.closest('button[data-retry]');
+    if (retry) { WG.loadJournal(); return; }
+    const b = e.target.closest('button[data-step]');
+    if (!b || b.getAttribute('aria-busy') === 'true') return;
+    b.setAttribute('aria-busy', 'true');
+    WG.doStep(JSON.parse(b.dataset.step)).finally(() => b.removeAttribute('aria-busy'));
+  }
+  $('journalNow').addEventListener('click', takeStep);
+  $('journalHeard').addEventListener('click', takeStep);
+
+  WG.windowHooks['win-journal-now'] = {open: function () { WG.loadJournal(); }};
+  WG.windowHooks['win-journal-heard'] = {open: function () { WG.loadJournal(); }};
+  // Refreshed with the rest of the page: a goal done or a rumour heard shows at once while a Journal window is open.
+  WG.screens.journal = {onState: async function () {
+    if (!WG.state || WG.mode() !== 'play') { WG.journal = null; WG.journalError = null; WG.journalSubs.forEach(fn => fn()); return; }
+    await WG.loadJournal();
+  }};
+})();

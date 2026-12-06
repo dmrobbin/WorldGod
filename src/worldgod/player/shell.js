@@ -5,7 +5,8 @@
   const WG = window.WG;
   const $ = WG.$, esc = WG.esc;
 
-  const WINDOW_VIEWS = ['win-sheet', 'win-menu', 'win-tree', 'win-dungeons', 'win-people', 'win-travel', 'win-book', 'win-place', 'win-map', 'win-lore'];
+  const WINDOW_VIEWS = ['win-sheet', 'win-equip', 'win-party', 'win-menu', 'win-tree', 'win-dungeons', 'win-settings', 'win-travel', 'win-book', 'win-place', 'win-map', 'win-lore',
+    'win-journal-now', 'win-journal-heard', 'win-log', 'win-pack-carried', 'win-pack-orders', 'win-met', 'win-rest', 'win-help', 'win-saves'];
   const ALL_VIEWS = ['view-start', 'view-create', 'view-home', 'view-combat'].concat(WINDOW_VIEWS);
 
   // loading | nosession | create | play
@@ -30,7 +31,8 @@
     const inWindow = mode === 'play' && !WG.combatActive && !!top;
     $('backBar').hidden = !inWindow;
     $('windowTitle').textContent = inWindow ? $(top.id).getAttribute('data-window') : '';
-    $('menubar').hidden = !(mode === 'play' && !WG.combatActive);
+    $('barWrap').hidden = !(mode === 'play' && !WG.combatActive);
+    if ($('barWrap').hidden) closeMore(false);
     $('turnStrip').hidden = !WG.combatActive || (WG.combatView && WG.combatView.kind === 'room');
     // Adventure mode (the default) is the player's: the world waits for them, so "The world" panel and auto-advance are hidden.
     // World mode (designers) shows the panel again. Both need a character.
@@ -38,13 +40,17 @@
     $('timeBox').hidden = mode !== 'play' || !worldOn;
     if ((mode !== 'play' || !worldOn) && $('auto').checked) { $('auto').checked = false; $('auto').dispatchEvent(new Event('change')); }
     $('worldMode').checked = worldOn;
+    // The Actions window is for World mode (the designers' view): adventure mode keeps it out of More.
+    $('moreWorldItem').hidden = !worldOn;
+    if (!worldOn && WG.top() && WG.top().id === 'win-menu') WG.stack.length = 0;
     // The Main screen shows the status itself, so the vitals panel steps aside there; the other windows keep it.
     const onMain = mode === 'play' && !top && !WG.combatActive;
     $('vitals').hidden = mode !== 'play' || onMain;
     $('shell').classList.toggle('main-screen', onMain);
     $('shell').classList.toggle('with-world', !!worldOn && mode === 'play');
     $('vitals').classList.toggle('in-combat', !!WG.combatActive);
-    $('logBox').hidden = mode !== 'play';
+    // The recent lines under the page are for the Main screen; the Log window already holds all of them.
+    $('logBox').hidden = mode !== 'play' || !!(WG.top() && WG.top().id === 'win-log');
     renderMenubar();
   };
 
@@ -52,7 +58,6 @@
   WG.layoutState = function () {
     renderHeader();
     renderVitals();
-    renderHome();
     renderPrompts(WG.state && WG.state.prompts || []);
     renderLast(WG.state && WG.state.last_cycle);
     const mode = WG.mode();
@@ -82,6 +87,8 @@
   };
   function renderHeader() {
     const s = WG.state, mode = WG.mode();
+    let goalStep = null;   // the step the goal line offers, if it has a button
+    $('goalStep').hidden = true;
     $('goalStop').hidden = !(WG.skipBusy && !WG.skipBusy.stop);
     // A held activity (a hunt, a lesson, a rest) with no run going on: it waits for the player to carry on, not on a reload.
     $('goalGo').hidden = !(mode === 'play' && s && s.location && s.location.shift && !WG.skipBusy && !WG.combatActive && !(s.prompts || []).length);
@@ -113,13 +120,31 @@
       else if (loc && loc.trip) WG.setGoal('Now', 'On the road, about ' + WG.minutesText(loc.trip.beats_left) + ' to go');
       else if (loc && loc.shift) WG.setGoal('Now', WG.busyText(loc));
       else if (s.queued) WG.setGoal('Next', (WG.worldMode() ? 'Advance a beat: ' : '') + queuedLabel() + ' is chosen');
+      else if (s.goal) { WG.setGoal('Next', s.goal.text); goalStep = s.goal.step || null; }
       else WG.setGoal('Next', 'Choose what to do next');
     } else WG.setGoal('Next', 'Loading the game...');
+    // An action, walk or wait the goal names is one button. A note (info) is only text: the player goes and does it.
+    const verb = goalStep && WG.stepVerb(goalStep);
+    if (verb) {
+      $('goalStep').hidden = false;
+      $('goalStep').textContent = verb;
+      $('goalStep').title = goalStep.label;
+      $('goalStep').setAttribute('aria-label', verb + ': ' + goalStep.label);
+    }
   }
   WG.renderGoal = renderHeader;
   // Stop lives in the goal bar, so it is there on every screen while a timed choice runs (walk, shift, sleep, wait).
   $('goalStop').addEventListener('click', () => { WG.stopTimed(); $('goalStop').hidden = true; $('goalText').textContent = 'Stopping after this stretch…'; });
   $('goalGo').addEventListener('click', () => { const sh = WG.state && WG.state.location && WG.state.location.shift; if (sh) WG.runTimed(null, null, sh.label); });
+  // The goal's step runs the way any next step does (WG.doStep). Busy until the answer; the page redraws with the new state.
+  $('goalStep').addEventListener('click', async () => {
+    const g = WG.state && WG.state.goal;
+    if (!g || !g.step) return;
+    const b = $('goalStep');
+    b.setAttribute('aria-busy', 'true');
+    await WG.doStep(g.step);
+    b.removeAttribute('aria-busy');
+  });
   // One beat is six in-game minutes, so a number of beats reads as hours and minutes.
   WG.minutesText = function (beats) {
     const mins = Math.round((beats || 0) * 6);
@@ -154,61 +179,178 @@
   }
   WG.renderVitals = renderVitals;
 
-  // ---- The home view: every window one step away -------------------------------------------------------------------
-  function renderHome() {
-    const q = queuedLabel();
-    const rows = [
-      ['win-sheet', 'user', 'Character', 'Your name, class and numbers'],
-      ['win-menu', 'sword', 'Actions', WG.state && WG.state.queued ? 'Chosen for the next beat: ' + q : 'Choose what your character does next'],
-      ['win-tree', 'book', 'Skills', 'Your skill tree, and what you can learn'],
-      ['win-dungeons', 'skull', 'Dungeons', 'Choose a dungeon and who goes with you'],
-      ['win-people', 'users', 'People', 'Take someone up, log off, or give your character back'],
-      ['win-travel', 'map', 'Travel', 'Where to go, and where to sleep'],
-      ['win-lore', 'scroll', 'Lore', 'The foes you know, and what you carry to read'],
-      ['win-book', 'scroll', 'Skill book', 'Every class and skill in the realm'],
-    ];
-    $('homeList').innerHTML = rows.map(r =>
-      '<li><button type="button" class="row-btn" data-open="' + r[0] + '">' + WG.icon(r[1]) +
-      '<span class="t"><b>' + esc(r[2]) + '</b><small>' + esc(r[3]) + '</small></span>' +
-      '<span class="go"><span class="txt">Open</span>' + WG.icon('next') + '</span></button></li>').join('');
-  }
-  $('homeList').addEventListener('click', e => {
-    const b = e.target.closest('button[data-open]');
-    if (b) WG.open(b.dataset.open, b);
-  });
-
-  // ---- The menu bar. Windows with no screen yet are disabled, and say so. ---------------------------------------
-  const MENUS = [
-    {label: 'Main', icon: 'pin', main: true},
-    {label: 'Status', icon: 'user', win: 'win-sheet'},
-    {label: 'Pack', icon: 'bag', soon: true},
-    {label: 'Skills', icon: 'book', win: 'win-tree'},
-    {label: 'Lore', icon: 'scroll', win: 'win-lore'},
-    {label: 'Map', icon: 'map', win: 'win-map'},
+  // ---- The menu bar: seven slots on desktop, five on a phone (Journal and Party move into More there) ----------------
+  // A slot is a place to go. Its tabs are windows: choosing a tab replaces the window on top, so Back returns to the
+  // Main screen. A window may belong to more than one slot (Dungeons is under Journal and under Party); the slot the
+  // window was opened from decides which tab is marked.
+  const MORE_SVG = '<svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+  const SLOTS = [
+    {id: 'main', label: 'Main', icon: 'pin', main: true},
+    {id: 'status', label: 'Status', icon: 'user', tabs: [
+      {label: 'Status', win: 'win-sheet'},
+      {label: 'Equipment', win: 'win-equip'},
+      {label: 'Skills', win: 'win-tree'},
+      {label: 'Skill book', win: 'win-book'}]},
+    {id: 'pack', label: 'Pack', icon: 'bag', tabs: [
+      {label: 'Carried', win: 'win-pack-carried'},
+      {label: 'Orders', win: 'win-pack-orders'}]},
+    {id: 'journal', label: 'Journal', icon: 'book', desk: false, tabs: [
+      {label: 'Now', win: 'win-journal-now'},
+      {label: 'Heard', win: 'win-journal-heard'},
+      {label: 'Foes and Reading', win: 'win-lore'},
+      {label: 'Dungeons', win: 'win-dungeons'},
+      {label: 'Log', win: 'win-log'}]},
+    {id: 'map', label: 'Map', icon: 'map', tabs: [{label: 'Map', win: 'win-map'}]},
+    {id: 'party', label: 'Party', icon: 'users', desk: false, tabs: [
+      {label: 'Party', win: 'win-party'},
+      {label: 'People met', win: 'win-met'}]},
+    {id: 'more', label: 'More', svg: MORE_SVG, more: true},
   ];
+  const PHONE_ONLY_IN_MORE = ['journal', 'party'];   // on a phone these two are reached from More
+
+  // Which slot and tab a window belongs to, for the entry on top of the stack.
+  function slotFor(entry) {
+    const with_ = SLOTS.filter(s => s.tabs && s.tabs.some(t => t.win === entry.id));
+    if (!with_.length) return null;
+    const slot = with_.find(s => s.id === entry.slot) || with_[0];
+    let index = entry.tab != null && slot.tabs[entry.tab] && slot.tabs[entry.tab].win === entry.id ? entry.tab : -1;
+    if (index < 0) index = slot.tabs.findIndex(t => t.win === entry.id);
+    return {slot: slot, index: index};
+  }
+  const moreButton = () => $('menubarList').querySelector('button[data-slot="more"]');
+
   function renderMenubar() {
-    const top = WG.top();
     const list = $('menubarList');
-    if (!list.children.length) {   // drawn once; after that only the current item changes, so a focused button is never replaced
-      list.innerHTML = MENUS.map((m, i) =>
-        '<li><button type="button" data-menu="' + i + '"' + (m.soon ? ' aria-disabled="true" aria-label="' + m.label + ', coming soon"' : '') + '>' +
-        WG.icon(m.icon) + '<span>' + m.label + '</span>' + (m.soon ? '<span class="soon" aria-hidden="true">Soon</span>' : '') + '</button></li>').join('');
+    const top = WG.top();
+    const here = top ? slotFor(top) : null;
+    const waiting = !!(WG.state && WG.state.offers && WG.state.offers.length);
+    const ready = !!(WG.journal && (WG.journal.orders || []).some(o => o.state === 'ready to collect'));
+    if (!list.children.length) {   // drawn once; after that only the state changes, so a focused button is never replaced
+      list.innerHTML = SLOTS.map(s =>
+        '<li' + (PHONE_ONLY_IN_MORE.indexOf(s.id) >= 0 ? ' class="slot-desk"' : '') + '><button type="button" data-slot="' + s.id + '"' +
+        (s.more ? ' aria-expanded="false" aria-controls="moreSheet"' : '') + '>' +
+        (s.svg || WG.icon(s.icon)) + '<span class="slot-label">' + s.label + '</span></button></li>').join('');
     }
-    MENUS.forEach((m, i) => {
+    SLOTS.forEach((s, i) => {
       const b = list.children[i].firstChild;
-      const here = m.main ? !top : !!(!m.soon && top && top.id === m.win);
-      if (here) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+      const current = s.main ? !top : !!(here && here.slot.id === s.id);
+      if (current) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+      // A badge says something is waiting on a slot: offers on Main, an order ready to collect on Pack.
+      const word = s.main && waiting ? 'Waiting' : s.id === 'pack' && ready ? 'Ready' : '';
+      const badge = b.querySelector('.badge');
+      if (word && !badge) b.insertAdjacentHTML('beforeend', '<span class="badge">' + word + '</span>');
+      else if (word && badge.textContent !== word) badge.textContent = word;
+      else if (!word && badge) badge.remove();
+    });
+    renderSlotTabs(here);
+  }
+  WG.renderMenubar = renderMenubar;   // the journal's read calls it when the Pack badge may have changed
+
+  // The tabs of the slot the window on top belongs to. Rebuilt only when the slot changes, so focus stays put.
+  function renderSlotTabs(here) {
+    const strip = $('slotTabs');
+    if (!here || WG.combatActive || WG.mode() !== 'play') { strip.hidden = true; strip.innerHTML = ''; strip.dataset.slot = ''; return; }
+    strip.hidden = false;
+    if (strip.dataset.slot !== here.slot.id) {
+      strip.dataset.slot = here.slot.id;
+      strip.innerHTML = '<div class="tabs" role="tablist" aria-label="' + esc(here.slot.label) + ' tabs">' +
+        here.slot.tabs.map((t, i) => '<button type="button" role="tab" class="tab" data-tab="' + i + '">' + esc(t.label) + '</button>').join('') + '</div>';
+    }
+    strip.querySelectorAll('[role=tab]').forEach((b, i) => {
+      const on = i === here.index;
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      b.tabIndex = on ? 0 : -1;
     });
   }
+
+  // Opens a slot's first tab from the bar, or from the More sheet. The slot is recorded on the entry.
+  function openSlot(s, opener) {
+    const top = WG.top();
+    const here = top ? slotFor(top) : null;
+    if (here && here.slot.id === s.id) return;     // already in this slot: nothing to do
+    WG.stack.length = 0;
+    WG.open(s.tabs[0].win, opener);
+    const t = WG.top();
+    t.slot = s.id;
+    t.tab = 0;
+    WG.layout();
+  }
+
+  // Moves between the tabs of the slot on screen: the window on top is replaced, not stacked.
+  function goTab(i, focus) {
+    const top = WG.top();
+    const here = top ? slotFor(top) : null;
+    if (!here) return;
+    const tab = here.slot.tabs[i];
+    if (!tab || i === here.index) return;
+    WG.stack[WG.stack.length - 1] = {id: tab.win, opener: top.opener, slot: here.slot.id, tab: i};
+    const hook = WG.windowHooks[tab.win];
+    if (hook && hook.open) hook.open();
+    WG.layout();
+    const h = document.querySelector('#' + tab.win + ' .window-head');
+    if (focus && h) h.focus({preventScroll: true});
+  }
+
   $('menubarList').addEventListener('click', e => {
-    const b = e.target.closest('button[data-menu]');
+    const b = e.target.closest('button[data-slot]');
     if (!b) return;
-    const m = MENUS[Number(b.dataset.menu)];
-    if (m.soon) { WG.toast(m.label + ' is coming soon', 'There is nothing to open here yet.'); return; }
-    if (m.main) { WG.stack.length = 0; WG.layout(); return; }   // back to the Main screen
-    if (WG.top() && WG.top().id === m.win) return;
-    WG.stack.length = 0;   // a menu is a place to go, not a step deeper
-    WG.open(m.win, b);
+    const s = SLOTS.find(x => x.id === b.dataset.slot);
+    if (s.more) { if ($('moreSheet').hidden) openMore(); else closeMore(true); return; }
+    closeMore(false);
+    if (s.main) { WG.stack.length = 0; WG.layout(); return; }
+    openSlot(s, b);
+  });
+  $('slotTabs').addEventListener('click', e => {
+    const b = e.target.closest('button[data-tab]');
+    if (b) goTab(Number(b.dataset.tab), true);
+  });
+  $('slotTabs').addEventListener('keydown', e => {
+    const top = WG.top();
+    const here = top ? slotFor(top) : null;
+    if (!here) return;
+    const n = here.slot.tabs.length;
+    const to = e.key === 'ArrowRight' ? (here.index + 1) % n : e.key === 'ArrowLeft' ? (here.index + n - 1) % n
+      : e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : -1;
+    if (to < 0) return;
+    e.preventDefault();
+    goTab(to, true);
+    const b = $('slotTabs').querySelector('[data-tab="' + to + '"]');
+    if (b) b.focus();
+  });
+
+  // ---- The More sheet: Escape closes it and returns focus to More ------------------------------------------------
+  function setMoreExpanded(on) { const b = moreButton(); if (b) b.setAttribute('aria-expanded', on ? 'true' : 'false'); }
+  function openMore() {
+    $('moreSheet').hidden = false;
+    setMoreExpanded(true);
+    const first = Array.from($('moreSheet').querySelectorAll('.more-rows button')).find(b => b.offsetParent !== null);
+    if (first) first.focus({preventScroll: true});
+  }
+  function closeMore(refocus) {
+    const sheet = $('moreSheet');
+    if (sheet.hidden) return;
+    sheet.hidden = true;
+    setMoreExpanded(false);
+    if (refocus) { const b = moreButton(); if (b) b.focus(); }
+  }
+  WG.closeMore = closeMore;
+  $('moreSheet').addEventListener('click', e => {
+    const b = e.target.closest('button[data-more-slot], button[data-more-win]');
+    if (!b) return;
+    closeMore(false);
+    if (b.dataset.moreSlot) { openSlot(SLOTS.find(x => x.id === b.dataset.moreSlot), moreButton()); return; }
+    WG.stack.length = 0;
+    WG.open(b.dataset.moreWin, moreButton());
+  });
+  // Capture phase, so Escape closes the sheet before the page's Escape closes a window underneath it.
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || $('moreSheet').hidden) return;
+    e.preventDefault();
+    e.stopPropagation();
+    closeMore(true);
+  }, true);
+  document.addEventListener('pointerdown', e => {
+    if (!$('moreSheet').hidden && !e.target.closest('#moreSheet, #menubarList')) closeMore(false);
   });
 
   // ---- Back ------------------------------------------------------------------------------------------------------
@@ -241,7 +383,9 @@
     }
     // A timed choice that ran over several beats shows every beat's events (they include the last beat's own).
     const over = WG.skipEvents || [];
-    const shown = over.length ? over : lc.events;
+    const all = over.length ? over : lc.events;
+    // The display preference: the last three lines only, or every line of the beat (screen_display.js).
+    const shown = WG.prefs && WG.prefs().log === 'short' ? all.slice(-3) : all;
     const lines = shown.length
       ? shown.map(e => '<li><span>' + esc(e.text) + '</span></li>').join('')
       : '<li class="muted">Nothing happened to your character in this beat: ' + esc(lc.cycle) + '.</li>';

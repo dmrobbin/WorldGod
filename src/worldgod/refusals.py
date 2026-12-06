@@ -276,6 +276,8 @@ def for_entry(world, content, person, entry: dict, memo: dict | None = None) -> 
         out["verb"] = costs.verb_for(world, content, person, entry["action"], entry["target"])
         info = costs.describe(world, content, person, entry["action"], entry["target"])
         out["time"], out["cost"] = info["time"], info["cost"]
+        from .help import line
+        out["help"] = line(content, entry["action"])
     if entry["eligible"]:
         out["missing"], out["next_step"] = [], None
     else:

@@ -95,6 +95,10 @@ def _candidate_targets(action: dict, npc, world: World) -> list[str | None]:
             return []
         from .lore import carried
         return carried(world.content, npc)
+    if kind in ("stowed_gear", "worn_gear"):  # a player's own pieces, put away or on (gear.py; the Equipment window)
+        if not getattr(npc, "controlled_by", ""):
+            return []
+        return sorted(g.id for g in world.gear.values() if g.owner == npc.id and not g.custody and not g.ready and g.stowed == (kind == "stowed_gear"))
     if kind == "gear_in_custody":  # gear this smith is holding for enhancement
         return sorted(g.id for g in world.gear.values() if g.custody == npc.id and not g.ready)  # finished work waits for its owner
     if kind == "ready_gear":  # a piece of mine the crafter has finished and is keeping for me
@@ -152,7 +156,7 @@ def available_actions(npc, world: World, content) -> list[str]:
     if getattr(npc, "controlled_by", ""):  # a player can use every service a place offers, whatever their class (docs/LOCATION_MODEL.md, 5)
         services = (getattr(content, "places", None) or {}).get("services", {})
         extras = list(dict.fromkeys([*(s["action"] for s in services.values() if s.get("action")),  # (once each: a service's action is not listed again below)
-                                     "collect_gear", "work", "ask_rumours", "read_notice_board", "ask_about", "buy_map", "buy_field_guide", "read_lore", "learn_class", "drink_potion", "rest_at_inn", "sell_at_market", "sell_at_guild", "sign_on_guild", "rest_at_guild", "buy_camp_kit", "buy_essence", "pray", "hunt_wild", "ask_along", "part_ways"]))
+                                     "collect_gear", "equip_piece", "stow_piece", "work", "ask_rumours", "read_notice_board", "ask_about", "buy_map", "buy_field_guide", "read_lore", "learn_class", "drink_potion", "rest_at_inn", "sell_at_market", "sell_at_guild", "sign_on_guild", "rest_at_guild", "buy_camp_kit", "buy_essence", "pray", "hunt_wild", "ask_along", "part_ways"]))
         available += [a for a in extras if a in content.actions and a not in available]
     from .skills import skill_actions
     available += [a for a in skill_actions(npc, content, world) if a not in available]

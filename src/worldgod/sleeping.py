@@ -145,6 +145,7 @@ def menu_rows(world, content, person, beat: int) -> list:
     sleep at the inn, sleep at home (a character with a home), and stop playing here. Each says its time, its cost, where it is done, and when it
     cannot be done what is missing and the next step. Nothing is changed."""
     from . import costs, playerchar, refusals
+    from .help import intent_line as help_line
     offer = options(world, content, person, beat)
     rows = []
     for at in ("inn", "home"):
@@ -154,7 +155,8 @@ def menu_rows(world, content, person, beat: int) -> list:
         row = {"action": f"sleep_at_{at}", "label": f"slept at {'the inn' if at == 'inn' else 'home'}", "target": None, "target_name": "",
                "verb": f"Sleep {'at the inn' if at == 'inn' else 'at home'} until {offer['wakes']}", "eligible": not why, "reason": why,
                "time": offer["time"], "cost": costs.cost_block(content, coin=fee(content) if at == "inn" else 0.0),
-               "where": "inn" if at == "inn" else "home", "group": "service", "intent": {"kind": "sleep", "at": at}}
+               "where": "inn" if at == "inn" else "home", "group": "service", "intent": {"kind": "sleep", "at": at},
+               "help": help_line(content, f"sleep_at_{at}")}
         if why:
             row["missing"], row["next_step"] = refusals.sleep_refusal(world, content, person, {"inn": why if at == "inn" else "", "home": why if at == "home" else ""})
         else:
@@ -163,7 +165,7 @@ def menu_rows(world, content, person, beat: int) -> list:
     away = playerchar.log_off_problem(world, person)
     rows.append({"action": "log_off", "label": "stopped playing here", "target": None, "target_name": "", "verb": "Stop playing here",
                  "eligible": not away, "reason": away, "time": {"kind": "instant", "beats": 0, "label": costs.INSTANT_LABEL},
-                 "cost": costs.cost_block(content), "where": "inn", "group": "service", "intent": {"kind": "log_off"},
+                 "cost": costs.cost_block(content), "where": "inn", "group": "service", "intent": {"kind": "log_off"}, "help": help_line(content, "log_off"),
                  "missing": [], "next_step": None})
     if away:
         rows[-1]["missing"], rows[-1]["next_step"] = refusals.sleep_refusal(world, content, person, {"inn": "you can only sleep at an inn", "home": ""})             if away.startswith("a character can only") else ([{"what": "busy", "label": away}], None)

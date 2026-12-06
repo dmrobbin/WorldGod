@@ -51,6 +51,7 @@ def view(world, leader_id: str, content=None) -> list:
     """[{id, name, cls, here, coming, arrives_in, label}] for the page: who is in the party, whether they stand with the leader now and,
     if not, that they are on the way and in how many beats. `label` is "here" or "on the way, about 18 min" (the clock needs `content`)."""
     from . import costs
+    from .healing import wounds
     leader = world.npcs.get(leader_id)
     rows = []
     for fid in members(world, leader_id):
@@ -58,7 +59,10 @@ def view(world, leader_id: str, content=None) -> list:
         left = arrives_in(world, fid)
         here = left == 0 and leader is not None and other.place == leader.place and other.site == leader.site
         label = "here" if here else (f"on the way, about {costs.duration_label(left, content)}" if content is not None and left else "not here")
-        rows.append({"id": fid, "name": other.name, "cls": other.cls, "here": here, "coming": left > 0, "arrives_in": left, "label": label})
+        hp, most = wounds(world, other)
+        rows.append({"id": fid, "name": other.name, "cls": other.cls, "rank": other.rank, "level": other.level, "here": here, "coming": left > 0,
+                     "arrives_in": left, "label": label,
+                     "condition": {"hp": round(hp, 1), "max": round(most, 1), "label": "Badly hurt" if most > 0 and hp < most * 0.6 else "Wounded" if most > 0 and hp < most - 1e-6 else "Unhurt"}})
     return rows
 
 

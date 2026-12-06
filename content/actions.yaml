@@ -108,6 +108,7 @@ extort:
 repair_for_coin:
   group: craft
   verb: "Repair tools for coin"
+  help: "Mend tools and small things for coin."
   label: repaired tools for coin
   tags:
   - economy
@@ -119,6 +120,7 @@ repair_for_coin:
 buy_supplies:
   group: craft
   verb: "Buy supplies"
+  help: "Spend a little coin on supplies for the road."
   time: {kind: instant}       # a transaction at a counter: nothing but the exchange takes time (docs/TOWN_AND_TIME.md)
   label: bought supplies
   venue: market
@@ -152,6 +154,7 @@ craft_stock:
 sell_weapons:
   group: craft
   verb: "Sell weapons"
+  help: "Sell the weapons lying unclaimed in the region to its people for coin."
   label: sold weapons
   venue: market
   tags:
@@ -187,6 +190,7 @@ improve_settlement:
 arm_up:
   group: pack
   verb: "Take up arms from the ground"
+  help: "Take up weapons and armour lying about the region that suit your class, for the empty slots you wear."
   label: took up arms from the ground
   venue: barracks
   tags:
@@ -658,6 +662,7 @@ enhance:
 commission_enchant:
   group: service
   verb: "Enchant gear"
+  help: "Leave a piece of gear with an enchanter to give it a lasting bonus from brood essence. It costs coin and an essence, and it can fail."
   time: {kind: instant}       # a transaction at a counter: nothing but the exchange takes time (docs/TOWN_AND_TIME.md)
   label: commissioned an enchantment from {target}
   venue: target
@@ -672,6 +677,7 @@ commission_enchant:
 buy_essence:
   group: service
   verb: "Buy brood essence at the market"
+  help: "Buy brood essence at the market. An enchanter needs it to give a piece of gear a lasting bonus."
   time: {kind: instant}       # a transaction at a counter: nothing but the exchange takes time (docs/TOWN_AND_TIME.md)
   label: bought brood essence at the market
   venue: market
@@ -700,6 +706,7 @@ enchant:
 buy_potion:                   # a healing potion from the healer at the infirmary (potions.py): the coin goes to the healer
   group: service
   verb: "Buy a healing potion"
+  help: "Buy a healing potion from a healer. Drink it from your Pack when hurt, or in a fight."
   time: {kind: instant}       # a transaction at a counter: nothing but the exchange takes time (docs/TOWN_AND_TIME.md)
   label: bought a healing potion from {target}
   venue: infirmary            # the healer sells at the infirmary, not wherever they happen to stand
@@ -714,6 +721,7 @@ buy_potion:                   # a healing potion from the healer at the infirmar
 ask_along:                    # a player asks a fighter at the guild hall or an inn to come along: they join the party, free for now (party.py)
   group: service
   verb: "Ask {target} to come along"
+  help: "Ask a fighter to join your party. If they are not here they walk to you, and from then on they go where you go until you part ways."
   time: {kind: instant}
   label: asked {target} to come along
   tags:
@@ -727,6 +735,7 @@ ask_along:                    # a player asks a fighter at the guild hall or an 
 part_ways:                    # a player sends a companion on their way
   group: service
   verb: "Part ways with {target}"
+  help: "Send a companion away. They stop following you and go back to their own affairs."
   time: {kind: instant}
   label: parted ways with {target}
   tags:
@@ -740,6 +749,7 @@ part_ways:                    # a player sends a companion on their way
 pray:                         # a player prays at a temple: two hours, and a small gift of faith experience once a day (activities.py)
   group: service
   verb: "Pray at the temple"
+  help: "Pray at a temple. Once a day it gives you a small gift of experience."
   time: {kind: timed, beats_from: prayer.beats}
   label: prayed at the temple
   player_venue: temple
@@ -753,6 +763,7 @@ pray:                         # a player prays at a temple: two hours, and a sma
 hunt_wild:                    # a player hunts beyond a gate: a search of two hours, then a fight with a representative of the wild pool (activities.py, docs/WILD_FIGHTS.md)
   group: other
   verb: "Hunt {target}"
+  help: "Go out from the gate after the wild creatures of the region. It takes time and ends in a fight you can break off on your turn; it may leave materials and experience."
   time: {kind: timed, beats_from: wild.hunt.beats}
   label: set out to hunt {target}
   player_venue: gate
@@ -767,6 +778,7 @@ hunt_wild:                    # a player hunts beyond a gate: a search of two ho
 sell_at_market:               # a player sells a material from the pack at the market board: the region's treasury pays, less a small tax (counter.py)
   group: service
   verb: "Sell {all} {target} ({qty})"
+  help: "Sell a material from your Pack at the market. The region pays, less a small tax, as far as its purse goes."
   time: {kind: instant}
   label: sold {target} at the market
   player_venue: market
@@ -781,6 +793,7 @@ sell_at_market:               # a player sells a material from the pack at the m
 sell_at_guild:                # the same at the adventurers' guild, from the guild's purse
   group: service
   verb: "Sell {all} {target} ({qty}) to the guild"
+  help: "Sell a material from your Pack to the guild. It pays from its own purse, so it can only take what that purse can cover."
   time: {kind: instant}
   label: sold {target} to the guild
   player_venue: guild_hall
@@ -795,6 +808,7 @@ sell_at_guild:                # the same at the adventurers' guild, from the gui
 sign_on_guild:                # a first step at the guild hall: signed on, a player may go into a dungeon (counter.py)
   group: service
   verb: "Sign on with the guild"
+  help: "Sign on with the adventurers' guild. You must be signed on before the guild will send you into a dungeon."
   time: {kind: instant}
   label: signed on with the adventurers' guild
   player_venue: guild_hall
@@ -808,6 +822,7 @@ sign_on_guild:                # a first step at the guild hall: signed on, a pla
 rest_at_guild:                # a full rest at the guild hall, for a small fee to the guild
   group: service
   verb: "Rest at the guild"
+  help: "Take a full rest at the guild hall. The guild asks a small fee, and your hit points and mana come back in full."
   time: {kind: timed, beats_from: guild.rest_beats}
   label: rested at the guild
   player_venue: guild_hall
@@ -821,6 +836,7 @@ rest_at_guild:                # a full rest at the guild hall, for a small fee t
 buy_camp_kit:                 # a camp kit from the guild hall's stores
   group: service
   verb: "Buy a camp kit"
+  help: "Buy a camp kit at the guild hall. A party uses it to rest in a safe room of a dungeon."
   time: {kind: instant}
   label: bought a camp kit
   player_venue: guild_hall
@@ -834,6 +850,7 @@ buy_camp_kit:                 # a camp kit from the guild hall's stores
 treat_wounds:                 # the healer at the infirmary closes the character's wounds: a price by what is missing, and a short wait (healing.py)
   group: service
   verb: "Treat wounds"
+  help: "Have a healer at the infirmary close all your wounds. The price follows what is missing, and it takes a short while."
   time: {kind: timed, beats_from: healing.treat_beats}
   label: had wounds treated by {target}
   player_venue: infirmary
@@ -845,9 +862,38 @@ treat_wounds:                 # the healer at the infirmary closes the character
   risk: 0.0
   effects:
     treat_wounds: true
+equip_piece:                  # a player puts on a piece from the pack; whatever was in that slot is put away (gear.py, the Equipment window)
+  group: pack
+  verb: "Put on {target}"
+  help: "Put on a piece from your Pack. Whatever you wore in that slot is put away, and you can swap back at any time you are not in a fight."
+  time: {kind: instant}
+  label: put on {target}
+  tags:
+  - economy
+  target: stowed_gear
+  gains:
+    wealth: 0.0
+  risk: 0.0
+  effects:
+    equip_piece: true
+stow_piece:                   # a player takes a worn piece off and puts it in the pack
+  group: pack
+  verb: "Take off {target}"
+  help: "Take off a piece you wear and put it in your Pack. The slot stays empty until you put something on."
+  time: {kind: instant}
+  label: took off {target}
+  tags:
+  - economy
+  target: worn_gear
+  gains:
+    wealth: 0.0
+  risk: 0.0
+  effects:
+    stow_piece: true
 drink_potion:                 # a healing potion from the pack, outside a fight (in a fight the combat screen drinks it)
   group: pack
   verb: "Drink a healing potion"
+  help: "Drink a healing potion outside a fight to close some of your wounds. In a fight, drink from the fight screen."
   time: {kind: instant}
   label: drank a healing potion
   tags:
@@ -860,6 +906,7 @@ drink_potion:                 # a healing potion from the pack, outside a fight 
 rest_at_inn:                  # an hour's rest at an inn: a share of the hit points and mana back, for a small fee to the keeper (sleeping.py)
   group: service
   verb: "Rest an hour at the inn"
+  help: "Rest an hour at an inn. You pay the keeper a small fee and get back part of your hit points and mana."
   time: {kind: timed, beats_from: location.rest_hour.beats}
   label: rested an hour at the inn
   player_venue: inn
@@ -873,6 +920,7 @@ rest_at_inn:                  # an hour's rest at an inn: a share of the hit poi
 commission_enhance:
   group: service
   verb: "Improve gear (+{from} → +{to})"
+  help: "Leave a piece of gear with a smith to make it better, +1 each time. You pay when it is ready, and it can fail."
   time: {kind: instant}       # a transaction at a counter: nothing but the exchange takes time (docs/TOWN_AND_TIME.md)
   label: commissioned an enhancement from {target}
   venue: target
@@ -887,6 +935,7 @@ commission_enhance:
 work:                       # odd jobs for a player's character (work.py): a shift for whoever runs the place; the CPU has no targets for it
   group: work
   verb: "Take odd jobs for {target}"
+  help: "Take odd jobs for whoever runs the place. A shift takes time, and the wage is paid when it ends."
   time: {kind: timed, beats_from: location.work.shift_beats}   # a shift is four in-game hours
   label: took odd jobs for {target}
   tags:
@@ -900,6 +949,7 @@ work:                       # odd jobs for a player's character (work.py): a shi
 collect_gear:
   group: pack
   verb: "Collect {target} from the crafter"
+  help: "Take back a piece a smith or an enchanter has finished. It is yours again at once, ready to wear."
   time: {kind: instant}       # a transaction at a counter: nothing but the exchange takes time (docs/TOWN_AND_TIME.md)
   label: collected {target} from the crafter
   venue: target
@@ -914,6 +964,7 @@ collect_gear:
 ask_rumours:                  # a new player's way to hear of a dungeon: the talk at the inn (rumours.py); the CPU has no use for it
   group: service
   verb: "Ask about rumours"
+  help: "Listen for news of other lands and word of dungeons. What you hear is kept in your Journal."
   time: {kind: instant}       # words across a table: no time passes
   label: asked about rumours
   venue: inn
@@ -927,6 +978,7 @@ ask_rumours:                  # a new player's way to hear of a dungeon: the tal
 read_notice_board:            # the adventurers' guild lists the dungeons it knows of, with the rank and party each asks for (rumours.py)
   group: service
   verb: "Read the notice board"
+  help: "Read the guild's notice board. It lists the dungeons the guild knows of, with the rank and party each asks for."
   time: {kind: instant}
   label: read the notice board
   venue: guild_hall
@@ -940,6 +992,7 @@ read_notice_board:            # the adventurers' guild lists the dungeons it kno
 ask_about:                    # a player's way to learn of a place from someone who lives here (lore.py): they name the nearest one you have not heard of
   group: service
   verb: "Ask {target} about the land"
+  help: "Ask someone about the land beyond. They may tell you of a place you have not seen, and it appears on your map."
   time: {kind: instant}       # words across a table: no time passes
   label: asked {target} about the land
   tags:
@@ -953,6 +1006,7 @@ ask_about:                    # a player's way to learn of a place from someone 
 buy_map:                      # a traveller's map from the market stalls (lore.py); read it later from the pack
   group: service
   verb: "Buy a traveller's map"
+  help: "Buy a traveller's map. Read it from your Pack and it shows the next country over."
   time: {kind: instant}       # a transaction at a counter: nothing but the exchange takes time (docs/TOWN_AND_TIME.md)
   label: bought a traveller's map at the market
   venue: market
@@ -966,6 +1020,7 @@ buy_map:                      # a traveller's map from the market stalls (lore.p
 buy_field_guide:              # a field guide to the dungeons' foes from the adventurers' guild (lore.py)
   group: service
   verb: "Buy a field guide"
+  help: "Buy a field guide. Read it from your Pack and it writes up the foes you have heard of."
   time: {kind: instant}
   label: bought a field guide at the guild
   venue: guild_hall
@@ -979,6 +1034,7 @@ buy_field_guide:              # a field guide to the dungeons' foes from the adv
 read_lore:                    # read what you carry: a map shows the next country over, a guide writes up the foes you have heard of (lore.py)
   group: pack
   verb: "Read {target}"
+  help: "Read a map or a field guide from your Pack. A map shows the next country over, a guide writes up the foes you know. It is used up."
   time: {kind: instant}
   label: read {target}
   tags:
@@ -1011,6 +1067,7 @@ recruit_commoner:
 learn_class:                  # a player's lesson at a trainers' hall: half a day with a master, then the class (activities.py). The CPU changes class with train_with
   group: service
   verb: "Learn {class} from {target}"
+  help: "Spend time and coin learning a new class from a trainer. You keep your level and change what you can do."
   time: {kind: timed, beats_from: progression.lesson_beats}
   label: began lessons with {target}
   tags:
@@ -1024,6 +1081,7 @@ learn_class:                  # a player's lesson at a trainers' hall: half a da
 train_with:
   group: npc
   verb: "Train with {target}"
+  help: "Train with a teacher to take up their class."
   label: trained with {target}
   venue: target
   tags:
@@ -1039,6 +1097,7 @@ train_with:
 farm_fields:
   group: work
   verb: "Tend the fields"
+  help: "Work the fields for a little coin and more grain for the region. The land must be good for crops."
   label: tended the fields
   venue: outskirts
   tags:
@@ -1059,6 +1118,7 @@ farm_fields:
 mine_ore:
   group: work
   verb: "Dig ore from the hills"
+  help: "Dig ore from the hills for a little coin, and iron and coal for the region."
   label: dug ore from the hills
   venue: outskirts
   tags:
@@ -1080,6 +1140,7 @@ mine_ore:
 hunt_game:
   group: work
   verb: "Hunt game in the woods"
+  help: "Hunt game in the woods for a little coin, and food and lumber for the region."
   label: hunted game in the woods
   venue: outskirts
   tags:
@@ -1102,6 +1163,7 @@ hunt_game:
 fish_river:
   group: work
   verb: "Fish the river"
+  help: "Fish the river for a little coin and more fish for the region."
   label: fished the river
   venue: outskirts
   tags:
@@ -1121,6 +1183,7 @@ fish_river:
 peddle_goods:
   group: work
   verb: "Peddle goods at market"
+  help: "Sell the region's spare grain at the market for a little coin."
   label: peddled goods at market
   venue: market
   tags:
@@ -1141,6 +1204,7 @@ peddle_goods:
 brew_ale:
   group: work
   verb: "Brew ale for travellers"
+  help: "Brew ale from the region's grain and sell it to travellers for a little coin."
   label: brewed ale for travellers
   tags:
   - economy
@@ -1159,6 +1223,7 @@ brew_ale:
 tend_sick:
   group: work
   verb: "Tend the sick"
+  help: "Tend the sick with the region's herbs for coin, and a calmer region."
   label: tended the sick
   tags:
   - knowledge

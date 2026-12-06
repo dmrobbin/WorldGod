@@ -149,6 +149,9 @@ def note_met(world) -> None:
                     person.met = []
                 if other_id not in person.met:
                     person.met.append(other_id)
+                if person.seen is None:  # where they last stood with them: the people book (people.py); never read by the simulation
+                    person.seen = {}
+                person.seen[other_id] = {"site": person.site, "place": person.place, "beat": world.cycle}
 
 
 def staff_arrival(world, content, place_id: str, provides=None):

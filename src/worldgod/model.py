@@ -165,6 +165,8 @@ class NPC:
     known_zones: list | None = None  # controlled people only: ids of the zones they have stood in or seen from a step away (lore.visit; the map's fog)
     bestiary: dict | None = None     # controlled people only: what they know of the foes they have fought, by the foe's name (lore.learn_foe)
     news_heard: list | None = None   # controlled people only: the lines of news from elsewhere they have been told, so none is told twice (lore.news)
+    story: list | None = None   # controlled people only: their own lines of the log, [{"beat", "kind", "text"}], newest last, capped (story.py); never read by the simulation
+    seen: dict | None = None    # controlled people only: where they last saw each person they have met, {id: {"site", "place", "beat"}} (people book; never read by the simulation)
     wild_kind: str = ""         # the wild.yaml id of a wild creature
 
 

@@ -15,6 +15,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import pickle
+import zlib
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -22,12 +23,16 @@ from .model import World
 
 ROOT = Path(__file__).resolve().parents[2]
 SAVES_DIR = ROOT / "saves"
-FORMAT_VERSION = 4   # 4: the wild record (how far each wild line has grown); 2: the location model (sites, places, features, graves, the new fields on people); 3: what a character knows (known zones, bestiary, news heard)
+FORMAT_VERSION = 5   # 5: the character's kept log and where they last saw each person (story, seen); 4: the wild record (how far each wild line has grown); 2: the location model (sites, places, features, graves, the new fields on people); 3: what a character knows (known zones, bestiary, news heard)
 OLDEST_FORMAT = 1
 
 # Config sections a format 2 world reads. A migration copies one into an old world's settings only if the content it was
 # given has it and the world does not. A world with no `calendar` section still works: schedule.calendar_config has defaults.
 NEW_CONFIG_SECTIONS = ("calendar", "location")
+
+
+MAGIC = b"WGZ1"   # a compressed save starts with this, then a zlib stream of the pickle; an older save is the bare pickle (it starts with 0x80)
+COMPRESS_LEVEL = 6
 
 
 @dataclass
@@ -52,19 +57,42 @@ def save_path(name: str) -> Path:
     return SAVES_DIR / f"{name}.save"
 
 
-def save(world: World, name: str) -> Path:
-    """Write the world to saves\\<name>.save, replacing any save with that name."""
+def lean(world: World) -> World:
+    """A copy of the world to save when the logs the simulation never reads again are not worth their size: the same trim retention.py gives a
+    fast-forward (it never changes what the simulation does next), and each kept decision keeps only the choice it made, not every option it
+    weighed (the goddess check reads who chose what, never the others). The copy shares everything else with the world, so the world itself is
+    not touched. After one in-game day the logs were 200 of a world's 276 MB."""
+    from . import retention
+    import dataclasses
+    copy_ = copy.copy(world)
+    for name in ("ledger", "events", "decisions", "snapshots", "balance_log", "xp_log", "relation_log"):
+        setattr(copy_, name, list(getattr(world, name)))  # retention trims these lists in place: give it ones of its own
+    retention.trim(copy_)
+    copy_.decisions = [dataclasses.replace(d, candidates=[d.chosen] if d.chosen is not None else []) for d in copy_.decisions]
+    return copy_
+
+
+def save(world: World, name: str, *, trim: bool = False, compress: bool = False) -> Path:
+    """Write the world to saves/<name>.save, replacing any save with that name. `trim` drops the logs nothing reads again (lean); `compress` writes a
+    zlib stream behind a short marker. Both are for the slots a player sees; a save written without them is the whole world, byte for byte."""
     path = save_path(name)
     path.parent.mkdir(parents=True, exist_ok=True)
-    payload = {"format": FORMAT_VERSION, "build": build_fingerprint(), "world": world}
-    seats = world.settings.pop("seats", None)  # seats hold a queue and a lock, which can't be saved; the session puts them back
-    index, world.place_index = world.place_index, None  # derived from positions and rebuilt on demand, so never saved
+    target = lean(world) if trim else world
+    payload = {"format": FORMAT_VERSION, "build": build_fingerprint(), "world": target}
+    seats = target.settings.pop("seats", None) if not trim else None  # seats hold a queue and a lock, which can't be saved; the session puts them back
+    if trim:  # (the world's settings and its content's config are one dict, and the seats are in it: the copy gets its own of both, without them)
+        target.settings = {k: v for k, v in world.settings.items() if k != "seats"}
+        target.content = copy.copy(world.content)
+        target.content.config = target.settings
+    index, target.place_index = target.place_index, None  # derived from positions and rebuilt on demand, so never saved
     try:
         data = pickle.dumps(payload, protocol=pickle.HIGHEST_PROTOCOL)
     finally:
-        world.place_index = index
+        target.place_index = index
         if seats is not None:
-            world.settings["seats"] = seats
+            target.settings["seats"] = seats
+    if compress:
+        data = MAGIC + zlib.compress(data, COMPRESS_LEVEL)
     tmp = path.with_suffix(".tmp")
     tmp.write_bytes(data)
     tmp.replace(path)  # written to a temporary file first, so a crash never leaves a half-written save
@@ -75,7 +103,7 @@ def save(world: World, name: str) -> Path:
 # MIGRATIONS[n] is the list of steps that bring a world from format n to n + 1, run in order. A step is
 # step(world, content) -> None, where content is the current content or None. Later tasks add steps to the end of a list.
 
-MIGRATIONS: dict[int, list] = {1: [], 2: [], 3: []}
+MIGRATIONS: dict[int, list] = {1: [], 2: [], 3: [], 4: []}
 
 
 def _step(from_format: int):
@@ -164,6 +192,17 @@ def _wild_record(world: World, content) -> None:
         world.wild_record = {}
 
 
+@_step(4)
+def _kept_story(world: World, content) -> None:
+    """A format 4 character has no kept log and no record of where they saw people: both start empty, as for a new character."""
+    for person in world.npcs.values():
+        if getattr(person, "controlled_by", ""):
+            if getattr(person, "story", None) is None:
+                person.story = []
+            if getattr(person, "seen", None) is None:
+                person.seen = {}
+
+
 def migrate(world: World, from_format: int, content=None) -> World:
     """Bring a world read from format `from_format` up to FORMAT_VERSION, in place. Returns it."""
     for n in range(from_format, FORMAT_VERSION):
@@ -178,7 +217,15 @@ def load(name: str, content=None) -> Loaded:
     path = save_path(name)
     if not path.exists():
         raise FileNotFoundError(f"no save called {name!r}")
-    payload = pickle.loads(path.read_bytes())
+    blob = path.read_bytes()
+    try:
+        if blob.startswith(MAGIC):
+            blob = zlib.decompress(blob[len(MAGIC):])
+        payload = pickle.loads(blob)
+    except (zlib.error, pickle.UnpicklingError, EOFError, AttributeError, ImportError, IndexError, ValueError, TypeError) as error:
+        raise ValueError(f"save {name!r} cannot be read ({type(error).__name__}): it may be damaged, or written by a different version") from error
+    if not isinstance(payload, dict):
+        raise ValueError(f"save {name!r} is not a save file")
     found = payload.get("format")
     if not isinstance(found, int) or not OLDEST_FORMAT <= found <= FORMAT_VERSION:
         raise ValueError(f"save {name!r} is format {found}, this build reads {OLDEST_FORMAT} to {FORMAT_VERSION}")

@@ -774,6 +774,14 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(200, {"ok": True, **session.lore_view((query.get("player") or ["p1"])[0])})
             except ValueError as error:
                 self._json(200, {"ok": False, "error": str(error)})
+        elif path.startswith("/api/player/") and path.rsplit("/", 1)[1] in _menu_names():   # the G7 windows: one route, one shape each (session.MENU_VIEWS)
+            from . import session
+            query = parse_qs(urlparse(self.path).query)
+            params = {k: v[0] for k, v in query.items() if k != "player"}
+            try:
+                self._json(200, {"ok": True, **session.menu_view(path.rsplit("/", 1)[1], (query.get("player") or ["p1"])[0], params)})
+            except ValueError as error:
+                self._json(400, {"ok": False, "error": str(error)})
         elif path == "/api/player/map":   # the player's fogged map: ?player=p1&to=<site id>&scale=auto|region|world&embed=1
             from . import session
             query = parse_qs(urlparse(self.path).query)
@@ -947,6 +955,17 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(400, {"ok": False, "error": str(error)})
             return self._json(200, {"ok": True, **done})
 
+        if path in ("/api/player/save", "/api/player/load"):   # the Save and load window: a slot is written, or a slot replaces the world (session.save_slot, load_slot)
+            from . import session
+            try:
+                if path.endswith("/save"):
+                    done = session.save_slot(str(body.get("player", "p1")), str(body.get("slot", "")))
+                else:
+                    done = session.load_slot(str(body.get("player", "p1")), str(body.get("slot", "")), bool(body.get("confirm")))
+            except ValueError as error:
+                return self._json(400, {"ok": False, "error": str(error)})
+            return self._json(200, {"ok": True, **done})
+
         if path == "/api/player/interact":   # a counter transaction (an action whose time is instant): done now, no beat passes
             from . import session
             try:
@@ -1016,6 +1035,11 @@ class Handler(BaseHTTPRequestHandler):
         self._json(404, {"ok": False, "error": "not found"})
 
 
+def _menu_names() -> set:
+    from . import session
+    return set(session.MENU_VIEWS)
+
+
 class StudioServer(ThreadingHTTPServer):
     """The studio's server. The stock listen backlog is 5: a page that asks for fifteen scripts at once, while a beat is running and the
     accepting thread is starved, overflows it and the browser is refused or reset (ERR_CONNECTION_REFUSED). 128 holds any burst a page makes."""
@@ -1033,6 +1057,8 @@ def main(argv: list[str] | None = None) -> None:
     if args.god:
         from . import knowledge
         knowledge.set_god(True)
+    from . import session
+    session.AUTOSAVE = True   # the studio is live play: the game saves before a dungeon and at bedtime
 
     server = StudioServer(("127.0.0.1", args.port), Handler)
     url = f"http://127.0.0.1:{args.port}/"

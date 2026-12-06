@@ -1,0 +1,232 @@
+# What the Help window says (help.py, docs/MENUS_G7.md M7). Words only: nothing here changes how the game plays.
+#
+# terms:   the glossary, in the order the window lists it (most useful first). Written in the System's voice: short, plain, second person.
+#          A {name} in a text is filled in from the game's own numbers when it is read (clears_to_promote, min_party, max_party, enhance_cap,
+#          potion_heal, max_level), so a text never states a number the config has changed.
+# groups:  a line for every action of a group that has no `help:` of its own (the craft verbs come from recipes.yaml, not actions.yaml).
+# intents: the verbs that are not actions (sleep, stop playing).
+# keys:    what the keys do. The page owns the bindings: change this list when the page does.
+# howto:   short guides, step by step.
+
+groups:
+  craft: "Make gear or goods from the stock your region holds. What you make lies in the region until someone takes it up."
+
+intents:
+  sleep_at_inn: "Rent a bed and sleep until morning. You pay the keeper, your hit points and mana come back in full, and nothing can touch you while you sleep."
+  sleep_at_home: "Sleep in your own home until morning. It is free, and your hit points and mana come back in full."
+  log_off: "Stop playing here. Your character rests at the inn until you come back; if you are away too long they stand in, and nothing can touch them."
+
+keys:
+  - {keys: "Esc", does: "Close the top window or the More sheet, or put back an ability you have picked in a fight"}
+  - {keys: "Left and Right arrow", does: "Move between tabs in a window"}
+  - {keys: "Home and End", does: "Jump to the first or last tab"}
+  - {keys: "Tab", does: "Move to the next button or field"}
+  - {keys: "Enter or Space", does: "Press the button you are on"}
+
+terms:
+  - id: rank
+    label: Rank
+    text: "Your standing with the adventurers' guild, from F (rookie) up to A. Clear {clears_to_promote} dungeons of your own rank to rise one. Dungeons have ranks too, and the guild posts them."
+    see: [dungeon, guild, sign_on]
+  - id: level
+    label: Level
+    text: "What your experience adds up to, up to {max_level}. Each level makes your numbers stronger. Rank is a different thing: level is what you are, rank is what the guild trusts you with."
+    see: [experience, class]
+  - id: experience
+    label: Experience
+    text: "Earned by what you do: work, prayer, fights and dungeons. The bar on Status shows what is left to the next level."
+    see: [level]
+  - id: hit_points
+    label: Hit points
+    text: "Your health. In a fight, a blow takes some; at nothing you fall, and a fallen character may die. Rest at an inn or the guild, be treated at an infirmary, or drink a healing potion ({potion_heal} hit points) to mend."
+    see: [rest, healing_potion, condition]
+  - id: mana
+    label: Mana
+    text: "What your active skills cost to use. A passive skill you keep on holds some of it in reserve, so you cannot spend it. Resting gives it back."
+    see: [skill, passive, active]
+  - id: class
+    label: Class
+    text: "What you are trained as. It sets what you can do, which gear you wear well and which you must wear. Learn a new class from a trainer, for time and coin; you keep your level."
+    see: [proficiency, skill]
+  - id: coin
+    label: Coin
+    text: "Money. Earn it from work, from selling what dungeons give you, and from the guild. Spend it on beds, potions, gear and lessons."
+    see: [loot, market]
+  - id: guild
+    label: The guild
+    text: "The adventurers' guild. Its hall posts the dungeons it knows of, signs you on, buys your loot, sells camp kits, and gives a full rest for a small fee."
+    see: [sign_on, notice_board, rank]
+  - id: sign_on
+    label: Sign on
+    text: "A card from the guild hall. You must be signed on before the guild will send you into a dungeon. It is done once."
+    see: [guild]
+  - id: notice_board
+    label: Notice board
+    text: "At the guild hall. It lists the dungeons the guild knows of, with the rank and the party each asks for. What you read is kept in your Journal."
+    see: [dungeon, guild]
+  - id: dungeon
+    label: Dungeon
+    text: "A place of rooms with foes, traps and chests. A party of {min_party} to {max_party} goes in together, and the run ends cleared, failed or left. Its rank tells how hard it is for someone of your rank."
+    see: [party, rank, camp_kit]
+  - id: party
+    label: Party
+    text: "You and the companions who follow you: {min_party} to {max_party} for a dungeon. Ask a fighter along at the guild hall or an inn. They go where you go until you part ways."
+    see: [companion, dungeon]
+  - id: companion
+    label: Companion
+    text: "A fighter who has agreed to follow you. If they are not where you are, they walk to you and the Party window shows how long."
+    see: [party]
+  - id: beat
+    label: Time and beats
+    text: "The world keeps time in beats of six minutes; a day is 240. The clock on your screen is the world's. In adventure mode the world waits while you choose, and moves only when you do something that takes time."
+    see: [rest]
+  - id: skill
+    label: Skills
+    text: "What you have learned: passives that are always on, and actives you use in a fight for mana. Your class has a branch of the skill tree, and so does what you do."
+    see: [passive, active, mana]
+  - id: passive
+    label: Passive
+    text: "A skill that is on all the time. It holds some of your mana in reserve while it is on."
+    see: [skill, mana]
+  - id: active
+    label: Active
+    text: "A skill you use on your turn in a fight. It costs mana."
+    see: [skill, mana]
+  - id: attack
+    label: Attack
+    text: "How hard your blows land. It comes from your weapon, scaled by how well your class uses it, and your stats."
+    see: [proficiency, armour]
+  - id: armour
+    label: Armour
+    text: "It cuts the damage of physical blows: slashing, piercing and crushing."
+    see: [ward]
+  - id: ward
+    label: Ward
+    text: "It cuts the damage of fire, frost, lightning, poison, arcane and spirit blows. It comes from your Wisdom and from some passives."
+    see: [armour]
+  - id: speed
+    label: Speed
+    text: "Who acts first in a fight, and who lands blows. It is mostly Dexterity, with some Wisdom."
+    see: [stats]
+  - id: stats
+    label: Stats
+    text: "Strength, Dexterity, Constitution, Intelligence, Wisdom and Charisma. The base is what you have grown; the effective is what you have now with gear and blessings."
+    see: [level]
+  - id: power
+    label: Power
+    text: "One number for how strong someone is. You never see it: others only look stronger or weaker than you."
+    see: [rank]
+  - id: pack
+    label: Pack
+    text: "What you carry: materials from dungeons, potions, camp kits, maps and guides. Pieces of gear are worn or put away, not carried here."
+    see: [loot, equipment]
+  - id: loot
+    label: Loot and materials
+    text: "What dungeons give: iron, hides, gems and the like. Sell them at a market or at the guild hall; the guild pays only as far as its purse goes."
+    see: [market, coin]
+  - id: market
+    label: Market
+    text: "Where materials and goods are bought and sold. It keeps hours, and the region pays less a small tax."
+    see: [loot]
+  - id: healing_potion
+    label: Healing potion
+    text: "Restores {potion_heal} hit points. Drink one in a fight from the fight screen, or out of one from the Pack. A healer sells them."
+    see: [hit_points]
+  - id: camp_kit
+    label: Camp kit
+    text: "A party that has one can rest in a safe room of a dungeon and recover. The guild hall sells them; a workshop makes them."
+    see: [dungeon, rest]
+  - id: rest
+    label: Rest and sleep
+    text: "An hour at an inn gives part of your hit points and mana back; a full rest at the guild hall or a night's sleep gives all of it. Sleeping passes the night, and nothing can touch you while you sleep."
+    see: [hit_points, mana]
+  - id: equipment
+    label: Equipment and slots
+    text: "Gear is worn in slots: head, body, arms, waist, legs, boots, cape, both hands, two rings, an amulet, an earring and a necklace. Put on and take off from the Equipment window, anywhere safe. Not in a fight, on the road, on a shift or asleep."
+    see: [proficiency, grade]
+  - id: proficiency
+    label: Proficiency
+    text: "Your class wears some gear well and gives the full worth of it. Gear outside its training gives only part, and some gear your class cannot use at all."
+    see: [class, equipment]
+  - id: grade
+    label: Grade
+    text: "How well a piece was made, from F (poor) to A (masterwork). A better grade and a better material both add to what it gives."
+    see: [enhance]
+  - id: enhance
+    label: Enhancement
+    text: "A smith can make a piece better, +1 each time, up to +{enhance_cap}. You leave the piece with the smith, pay when it is ready, and the work can fail."
+    see: [commission, enchant]
+  - id: enchant
+    label: Enchantment
+    text: "An enchanter can give a piece a lasting bonus from brood essence. It costs coin and an essence, and can fail."
+    see: [commission, brood_essence]
+  - id: brood_essence
+    label: Brood essence
+    text: "What the brood leave behind. An enchanter needs it, and a market sells it."
+    see: [enchant]
+  - id: commission
+    label: Commissions and orders
+    text: "A piece left with a smith or an enchanter is an order. It waits at their shop until it is ready; then you collect it, in person. Your Journal lists your orders and when they are due."
+    see: [enhance, enchant]
+  - id: condition
+    label: Condition
+    text: "Badly hurt, wounded or blessed, and whether you are signed on. It shows on Status. Badly hurt means mend yourself before you fight."
+    see: [hit_points]
+  - id: goddess
+    label: Goddesses and blessings
+    text: "A goddess may favour a person for a time and give them a blessing. It shows on Status as Blessed."
+    see: [condition]
+  - id: bestiary
+    label: Bestiary and field guide
+    text: "What you have learned of the foes you have fought: how they look, how fast they are, what they wear. A field guide writes up the foes you have only heard of."
+    see: [wild]
+  - id: wild
+    label: The wild
+    text: "Creatures that roam outside the settlements, and meet you on the road. You can hunt them from a gate for what they leave and for experience; in a fight with one you can break off on your turn and lose nothing."
+    see: [bestiary]
+  - id: fog
+    label: Unknown land
+    text: "The map shows only where you have been or seen from a step away. Ask people about the land, buy a map, or travel to see more."
+    see: [rumours]
+  - id: rumours
+    label: News and rumours
+    text: "What you are told at an inn or the guild hall: news from other lands and word of dungeons. It is kept in your Journal, once each."
+    see: [notice_board]
+  - id: travel
+    label: Travelling
+    text: "A trip takes beats, and anything on the road can stop you: a foe, a wound, someone you meet. The trip says how long it takes before you set out."
+    see: [beat]
+  - id: offers
+    label: Offers
+    text: "A royal class, or an elder's request, waits for your answer. Accept or decline from the notice that appears; it stays until you answer."
+    see: [class]
+  - id: logged_off
+    label: Logged off and standing in
+    text: "When you stop playing, your character rests where you left them. If you are gone for long they stand in: they still eat and keep their place, but nothing can reach them."
+    see: [rest]
+
+howto:
+  - id: first_dungeon
+    label: Your first dungeon
+    steps:
+      - "Go to the guild hall and sign on."
+      - "Read the notice board to learn of a dungeon."
+      - "Ask a fighter or two along at the hall or an inn."
+      - "Travel to the dungeon and go in, or choose Enter from your Journal."
+  - id: sell_loot
+    label: Sell what you carry
+    steps:
+      - "Open the Pack and find the material."
+      - "Press its step: it takes you to the nearest market or guild hall."
+      - "At the counter, press Sell. The coin is added at once."
+  - id: change_gear
+    label: Change your gear
+    steps:
+      - "Open Equipment and find the slot."
+      - "Press Put on beside a piece from your Pack. What you wore is put away."
+      - "You cannot change gear in a fight, on the road, on a shift or asleep."
+  - id: mend
+    label: Mend your wounds
+    steps:
+      - "Open Rest. The list is in the order that helps you most."
+      - "Treat wounds at an infirmary is exact; a healing potion is quick; an inn or the guild hall is slow and cheap."

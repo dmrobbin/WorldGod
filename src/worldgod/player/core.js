@@ -45,6 +45,35 @@
       return {ok: false, error: NO_ANSWER};
     }
   };
+  // A read that fails is tried once more: the engine may be mid-change when the page asks (a beat is passing, a save is written).
+  WG.getRetry = async function (path) {
+    let j = null;
+    for (let tries = 0; tries < 2; tries++) {
+      try { j = await WG.get(path); } catch (error) { j = {ok: false, error: NO_ANSWER}; }
+      if (j && j.ok) return j;
+      if (tries === 0) await new Promise(r => setTimeout(r, 400));
+    }
+    return j;
+  };
+  // The button word for a next step; its full wording is the button's title and the step's label.
+  const VERBS = {move: 'Walk', wait: 'Wait'};
+  WG.stepVerb = function (step) {
+    if (!step) return '';
+    if (VERBS[step.kind]) return VERBS[step.kind];
+    const a = step.action || '';
+    if (/^sell/.test(a)) return 'Sell';
+    if (/collect/.test(a)) return 'Collect';
+    if (/drink/.test(a)) return 'Drink';
+    if (/read/.test(a)) return 'Read';
+    return 'Do it';
+  };
+  // A next step as a button (action, walk or wait); a note (info) has no button. The step's own wording is the title and accessible name.
+  WG.stepButton = function (step, key) {
+    if (!step || (step.kind !== 'action' && step.kind !== 'move' && step.kind !== 'wait')) return '';
+    const verb = WG.stepVerb(step);
+    return '<button type="button" class="btn sm primary" data-fkey="' + WG.esc(key) + '" data-step="' + WG.esc(JSON.stringify(step)) +
+      '" title="' + WG.esc(step.label) + '" aria-label="' + WG.esc(verb + ': ' + step.label) + '">' + WG.esc(verb) + '</button>';
+  };
 
   // One clock for the whole page. A day is 240 beats of 5 seconds (20 minutes of real time); the in-game day is 24 hours,
   // so each beat is 6 in-game minutes. The label shows the day, the in-game time, the beat and the real time so far.

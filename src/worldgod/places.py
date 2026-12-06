@@ -20,7 +20,7 @@ VENUE_WORDS = ("target", "work", "away")   # an action's `venue` is a place kind
 PROVIDER_TARGET_KINDS = ("smith_in_region", "enchanter_in_region", "trainer_in_region", "healer_in_region")
 NOT_PROVIDER_TARGET_KINDS = ("npc_in_region", "adjacent_enemy_region", "human_in_region", "hostile_in_region",
                              "rival_temple", "commoner_in_region", "adjacent_region", "noble_in_region",
-                             "gear_in_region", "gear_in_custody", "ready_gear", "employer_here", "talker_here", "readable_in_pack", "sellable_in_pack", "companion_here", "follower_here", "hunt_band")
+                             "gear_in_region", "gear_in_custody", "ready_gear", "stowed_gear", "worn_gear", "employer_here", "talker_here", "readable_in_pack", "sellable_in_pack", "companion_here", "follower_here", "hunt_band")
 # Where the game keeps the classes that may provide: gear.can_enhance and gear.can_enchant read these lists. The classes
 # of the place kinds that offer the service must equal the list, so there is one list of smiths, not two that drift.
 PROVIDER_CLASS_PATHS = {"smith_in_region": "gear.enhancement.crafters",
