@@ -388,6 +388,9 @@ three were checked by Dracene.
   - **Check the fix** with `coinflow.py` and the 100-day balance bar.
 - **Gear names are generic** ("Iron martial weapon", "Wool light armour"): the naming is shared with CPU gear. Give
   pieces proper names (longsword, gambeson) with G7 (menus).
+- **TODO (Daryl, 2026-12-05): monster lines for the other wild kinds.** Only 3 of the 12 wild kinds (serpent, cat,
+  elemental) belong to a monster line, so only they can turn up as a "stronger line" surprise in wild fights. Give the
+  other kinds lines later.
 - **TODO (Daryl, 2026-12-05): no stat requirements on skills or classes.**
   - **The rule:**
     - A skill is learned by being the right class at the right level. Skills that need another skill first stay as
