@@ -388,3 +388,6 @@ no quests yet, a 400-line log, no field camp in G7, no formation, 2 autosaves pl
 the world; host-only with two seats), client-side settings plus a light theme, Thane drafts the glossary and Daryl reads the first
 20 terms, and the account actions move to Settings. Mockups first for the menu bar with its More sheet (M0) and the Equipment
 slot grid with compare (M4).
+
+Mockups approved by Daryl (2026-12-06): menu bar M0 https://claude.ai/artifact/252KyA4XXGGxb9YGwmqpFf and Equipment M4
+https://claude.ai/artifact/1TgKNb2jPDcopSssw3i5gv. All 14 slots shown; badges in the accent blue; the bar gets a seventh column.
