@@ -541,6 +541,24 @@ def help_view(player_id: str, params: dict) -> dict:
     return helpwords.view(content, q=str(params.get("q") or ""), term=str(params.get("term") or ""))
 
 
+LIVE_TRIM = True   # adventure play drops the logs nothing reads again once a day (_daily_trim); a test switches it off to compare
+
+
+def _daily_trim(world, content) -> None:
+    """At the day boundary (the slow tick) of an adventure-mode skip, trim the world's logs to the windows retention.py keeps. The ledger, the
+    snapshots and the series are only read by reports; the decisions are read through the goddess check's own window; the events are the one the
+    simulation reads further back, because lore.news looks `knowledge.news.window_days` back, so they are kept that long (and a beat more), not
+    the 240 a fast-forward keeps. It runs between beats, after the skip has finished with the beat's events (they are read by position), and
+    never in World mode, whose designer wants the logs. Without it a world grew about 200 MB a day (docs/MENUS_G7.md, the save numbers)."""
+    slow = content.config["time"]["clocks"]["slow_every"]
+    if not LIVE_TRIM or _state["mode"] != "adventure" or world.cycle % slow:
+        return
+    with _held():
+        days = content.config["knowledge"]["news"]["window_days"]
+        retention.trim(world, {"events_beats": days * slow + 1})
+        _state["trimmed"] = True
+
+
 AUTOSAVE = False   # the studio switches it on: a script or a test never writes into the player's saves folder
 
 
@@ -1494,6 +1512,7 @@ def skip(player_id: str, until: dict | None = None, choose: dict | None = None) 
                 st["detail"] = next((e.text for e in reversed(beat_events) if e.actor == person.id and e.action == "move"), "") if pid == player_id else ""
             elif pid == player_id and stop_at is not None and world.cycle >= stop_at:
                 st["reason"], st["detail"] = "elapsed", ""
+        _daily_trim(world, content)  # (after the beat's events were read by position: trimming moves them)
         if any(st["reason"] for st in seats.values()):
             break
         if world.cycle >= limit:
