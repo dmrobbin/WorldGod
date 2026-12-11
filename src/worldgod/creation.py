@@ -130,6 +130,7 @@ def class_info(content, cid: str) -> dict:
     }
 
 
+START_LEVEL = 3   # a player's character begins at this level (session.create_character)
 TIERS = ("basic", "advanced", "epic")
 SHOW_ROYAL = True  # TESTING ONLY: list the special (royal) classes on the class screen too. Set False to hide them again.
 CASTE_ORDER = ("combat", "noble", "laborer")
@@ -221,6 +222,40 @@ def starting_kit(content, cls: str) -> list[dict]:
     if armour in categories and armour not in forbidden:
         kit.append({"category": armour, "material": "wool", "grade": "E"})
     return kit
+
+
+def starting_classes(content) -> list[str]:
+    """The classes a new player may begin as (config new_game.start_tier): the combat-caste classes of that tier, by name. A class of a higher tier
+    is reached by training."""
+    tier = content.config["new_game"]["start_tier"]
+    return sorted(cid for cid, spec in content.classes.items()
+                  if spec.get("caste") == "combat" and spec.get("tier", "basic") == tier and not spec.get("special"))
+
+
+def starting_cards(content) -> dict:
+    """What the create screen shows for each class a player may begin as: {"default", "classes": [card]}. A card is {"id", "label", "description", "tier",
+    "family", "role" (the archetype's name), "wears": [what it wears well], "avoids": [what it cannot wear], "strengths": [its two best stats], "kit": [the
+    pieces it starts in], "abilities": [{"id", "label", "kind", "level", "description", "sure"}] (the class's own skills a level 3 character can have;
+    `sure` is false when a stat the character grows into decides it), "default": bool}. Read from the content only; nothing is created."""
+    from .names import upfirst
+    cfg = content.config["new_game"]
+    cards = []
+    for cid in starting_classes(content):
+        info = class_info(content, cid)
+        spec = content.classes[cid]
+        grades = sorted(info["grades"].items(), key=lambda kv: (-kv[1]["per_level"], kv[0]))
+        kit = [f"{item['material'].title()} {item['category'].replace('_', ' ')}" for item in starting_kit(content, cid)]
+        abilities = []
+        for skill in info["skills"]:
+            raw = content.skills[skill["id"]]
+            if skill["level"] <= START_LEVEL:
+                abilities.append({"id": skill["id"], "label": skill["label"], "kind": skill["kind"], "level": skill["level"],
+                                  "description": skill["description"], "sure": not raw.get("requires") and not raw.get("requires_skills")})
+        cards.append({"id": cid, "label": info["label"], "description": info["description"], "tier": info["tier"], "family": info["family"],
+                      "role": upfirst((spec.get("archetype") or "").replace("_", " ")), "wears": [c.replace("_", " ") for c in info["proficient"]],
+                      "avoids": [c.replace("_", " ") for c in info["forbidden"]], "strengths": [stat for stat, _ in grades[:2]], "kit": kit,
+                      "abilities": abilities, "default": cid == cfg["start_class"]})
+    return {"default": cfg["start_class"], "classes": cards}
 
 
 def next_character_id(world, player_id: str) -> str:

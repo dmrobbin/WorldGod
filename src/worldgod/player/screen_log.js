@@ -13,6 +13,7 @@
   let emptyText = '';        // the engine's words for an empty log (or an empty search)
   let seq = 0;               // a slow answer for an old filter is dropped
   let timer = null;
+  let fallenNote = null;     // the character's fallen note, when the log carries one (read with the first page)
 
   function lineHtml(l) {
     return '<li class="log-line"><span class="num log-clock">' + esc(l.clock) + '</span><span class="log-text">' + esc(l.text) + '</span></li>';
@@ -32,6 +33,7 @@
     } else {
       box.innerHTML = days.map(dayHtml).join('');
     }
+    if (fallenNote) box.insertAdjacentHTML('afterbegin', WG.fallenCard(fallenNote));
     $('logCount').textContent = days.length ? lineCount() + (lineCount() === 1 ? ' line' : ' lines') + (more ? ', with earlier ones to load' : '') : '';
     $('logMore').hidden = !more;
     $('logMore').disabled = false;
@@ -69,7 +71,7 @@
       }
       return;
     }
-    if (!earlier) { days = []; pages = 0; }
+    if (!earlier) { days = []; pages = 0; fallenNote = j.fallen || null; }
     merge(j.days || []);
     pages += 1;
     more = !!j.more;

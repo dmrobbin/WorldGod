@@ -9,6 +9,7 @@ from worldgod import locations, saves, session, story
 @pytest.fixture
 def hero_world():
     world, content, hero = _fresh()
+    hero.story = []  # drop the first-hour lines said at creation: these tests start from an empty log
     yield world, content, hero
     session._state["characters"].clear()
 
@@ -25,7 +26,7 @@ def test_a_beat_and_an_instant_write_the_characters_lines(hero_world):
     session.interact(PLAYER, "sign_on_guild", None)
     assert any(ln["kind"] == "guild" or "sign" in ln["text"].lower() for ln in hero.story), hero.story
     session.advance(2)
-    assert hero.story and all(set(ln) == {"beat", "kind", "group", "text"} for ln in hero.story)
+    assert hero.story and all(set(ln) - {"once"} == {"beat", "kind", "group", "text"} for ln in hero.story)
     other = next(n for n in world.npcs.values() if not n.controlled_by)
     assert other.story is None
 

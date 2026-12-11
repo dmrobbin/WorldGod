@@ -75,7 +75,7 @@
     const shown = ordered.filter(c => !f || (c.name + ' ' + c.cls).toLowerCase().indexOf(f) >= 0);
     $('companionList').innerHTML = d.companions.length
       ? (shown.length ? shown.map(c => '<label class="choice"><input type="checkbox" data-fkey="c:' + esc(c.id) + '" value="' + esc(c.id) + '"' + (chosenCompanions.has(c.id) ? ' checked' : '') + '>' +
-        '<span class="t"><b>' + esc(c.name) + '</b><small>' + esc(WG.pretty(c.cls)) + (c.rank ? ' · rank ' + esc(c.rank) : '') + ' · ' + esc(companionState(c)) + '</small></span></label>').join('')
+        '<span class="t"><b>' + esc(c.name) + '</b><small>' + esc(WG.pretty(c.cls)) + (c.rank ? ' · rank ' + esc(c.rank) : '') + ' · ' + esc(companionState(c)) + '</small>' + WG.fitLine(c) + '</span></label>').join('')
         : '<p class="row-plain muted">No one matches. Clear the search to see everyone.</p>')
       : WG.empty('No one here can go with you', 'People you have met can go with you, and the guild hall keeps a roster of fighters you can choose from.');
     $('companionList').classList.toggle('scroll', d.companions.length > 0);
@@ -201,18 +201,17 @@
     said('Entering with ' + (companions.length + 1) + ' in the party.', 'good');
     return WG.runTimed(null, null, 'Going in');
   }
-  // A step is taken by its kind: a party is sent for here; an entry goes in; anything else is the place screen's own step.
-  async function takeStep(n) {
-    if (n.kind === 'party') {
-      const j = await WG.post('/api/player/party', {player: WG.PLAYER, companions: n.companions});
-      if (!j.ok) return {ok: false, error: j.error};
-      await WG.refresh();
-      const lines = (j.events || []).map(ev => ev.text).filter(Boolean);
-      return {ok: true, text: lines.join(' ') || 'They will travel with you.'};
-    }
-    if (n.kind === 'enter') return enter(n.dungeon, n.companions);
-    return WG.doStep(n);
-  }
+  // A party is sent for here (POST /api/player/party); going in is enter. Both are the page's own step (WG.doStep), so the Journal, the place
+  // screen and this window take the same steps the same way.
+  WG.sendForParty = async function (companions) {
+    const j = await WG.post('/api/player/party', {player: WG.PLAYER, companions: companions});
+    if (!j.ok) return {ok: false, error: j.error};
+    await WG.refresh();
+    const lines = (j.events || []).map(ev => ev.text).filter(Boolean);
+    return {ok: true, text: lines.join(' ') || 'They will travel with you.'};
+  };
+  WG.enterDungeon = enter;
+  async function takeStep(n) { return WG.doStep(n); }
 
   $('enterBtn').addEventListener('click', async () => {
     if ($('enterBtn').getAttribute('aria-disabled') === 'true') { said($('enterReason').textContent, 'bad'); return; }
@@ -252,9 +251,46 @@
     return '<li class="row-plain"><span><strong>' + (r.index + 1) + '. ' + kind + '</strong>' + what + retreat +
       (hp ? '<br><span class="muted">Party: ' + hp + '</span>' : '') + '</span></li>';
   }
+  // The result of a run the character led: a dialog with what it paid, who fell or was hurt, and the next rank. No hit points, no power.
+  function runCardHtml(s) {
+    const r = s.rooms || {}, ch = s.chests || {};
+    const names = list => list && list.length ? esc(list.join(', ')) : 'Nobody';
+    const loot = (s.loot || []).length
+      ? (s.loot || []).map(l => esc(l.label) + ' x' + esc(WG.trimNumber(l.amount))).join(', ') + (s.kept ? ', carried out' : ', the market takes it')
+      : 'None';
+    const chests = ch.opened || ch.skipped
+      ? 'Opened ' + esc(ch.opened || 0) + (ch.skipped ? ', left ' + esc(ch.skipped) + ' shut' : '') + ((ch.items || []).length ? '. Found ' + esc(ch.items.join(', ')) : '')
+      : 'None';
+    const rank = s.rank_progress && s.rank_progress.line ? '<p class="hint">' + esc(s.rank_progress.line) + '</p>' : '';
+    return '<h3 class="window-head" id="runTitle">' + esc(s.title || s.dungeon) + '</h3>' +
+      '<p class="muted">' + esc(s.dungeon) + (s.rank ? ', rank ' + esc(s.rank) : '') + ' · ' + esc(r.cleared || 0) + ' of ' + esc(r.seen || 0) + ' rooms cleared</p>' +
+      '<dl class="facts"><dt>Coin</dt><dd>' + esc(WG.trimNumber(s.coin || 0)) + ' coin</dd>' +
+      '<dt>Experience</dt><dd>' + esc(WG.trimNumber(s.xp || 0)) + '</dd>' +
+      '<dt>Loot</dt><dd>' + loot + '</dd>' +
+      '<dt>Chests</dt><dd>' + chests + '</dd>' +
+      '<dt>Fell</dt><dd>' + names(s.fell) + '</dd>' +
+      (s.died && s.died.length ? '<dt>Did not come back</dt><dd>' + names(s.died) + '</dd>' : '') +
+      '<dt>Hurt</dt><dd>' + names(s.hurt) + '</dd></dl>' + rank;
+  }
+  WG.showRunCard = function (s) {
+    if (!s || !s.dungeon) return;
+    $('runBody').innerHTML = runCardHtml(s);
+    if (!$('runDialog').open) $('runDialog').showModal();
+    $('runClose').focus();
+    try { localStorage.setItem('worldgod.runSeen', s.dungeon + '|' + s.beat); } catch (error) { /* a private window keeps no record: the card may show again */ }
+  };
+  // A run that ended in a fight is answered by the rooms view, not the skip: its card shows once (the last run seen is remembered).
+  function showRunOnce(s) {
+    let seen = null;
+    try { seen = localStorage.getItem('worldgod.runSeen'); } catch (error) { seen = null; }
+    if (seen !== s.dungeon + '|' + s.beat) WG.showRunCard(s);
+  }
+  $('runClose').addEventListener('click', () => $('runDialog').close());
+
   async function loadRuns() {
     let j;
     try { j = await WG.get('/api/player/rooms?player=' + WG.PLAYER); } catch (error) { return; }
+    if (j.run && j.run.summary) showRunOnce(j.run.summary);
     if (!j.run) { $('runRooms').innerHTML = '<p class="muted">You have not been into a dungeon yet.</p>'; return; }
     const run = j.run;
     $('runRooms').innerHTML = '<p><strong>' + esc(WG.pretty(run.theme)) + '</strong>, cycle ' + esc(run.cycle) +

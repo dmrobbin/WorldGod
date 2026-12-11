@@ -14,6 +14,7 @@ NEEDS_A_CHARACTER = ("journal", "log", "pack", "equipment", "party", "people", "
 def hero_world(tmp_path, monkeypatch):
     monkeypatch.setattr(saves, "SAVES_DIR", tmp_path)
     world, content, hero = _fresh()
+    hero.story = []  # drop the first-hour lines said at creation: these tests start from an empty log
     yield world, content, hero
     session._state["characters"].clear()
 

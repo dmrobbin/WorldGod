@@ -85,6 +85,20 @@ def start(content_dir, seed: str, scenario: str):
     return world
 
 
+def new_game(content_dir, seed: str | None = None) -> dict:
+    """Begin a game for a player: a fresh world from the config's new_game section (the default seed, scenario none, adventure mode) and nobody
+    made yet. The page then offers creation.starting_cards and calls create_character. `seed` is optional (a player who wants a different world)."""
+    from . import creation
+    from . import help as helptext
+    settings = load_content(content_dir).config.get("new_game", {})
+    seed = seed or str(settings.get("seed", "starter"))
+    start(content_dir, seed, str(settings.get("scenario", "none")))
+    set_mode(str(settings.get("mode", "adventure")))
+    world, content = current()
+    return {"seed": seed, "scenario": _state["scenario"], "mode": _state["mode"], "cycle": world.cycle, "time": _time_block(world),
+            "intro": helptext.first_hour_line(content, "welcome"), "classes": creation.starting_cards(content)}
+
+
 def _label(world, actor_id) -> str:
     """Name a person with their class and level, as the studio lists people."""
     person = world.person(actor_id) or world.players.get(actor_id)
@@ -280,15 +294,18 @@ def answer(player_id: str, prompt_id: str, option: str) -> dict:
     return record
 
 
-def create_character(player_id: str, spec: dict) -> dict:
-    """Make the player's character in the current world, in the capital (or the first region if there is none)."""
+def create_character(player_id: str, spec: dict, starting_only: bool = False) -> dict:
+    """Make the player's character in the current world, in the capital (or the first region if there is none). With `starting_only` (the play page's
+    create route) the class must be one a new player may begin as (creation.starting_classes); the studio's god view and the tests may make any."""
     from . import creation
     world, content = current()
     if world is None:
         raise ValueError("start a session first")
+    if starting_only and not set(spec.get("classes") or []) <= set(creation.starting_classes(content)):
+        raise ValueError("a new character begins as one of: " + ", ".join(creation.starting_classes(content)))
     if player_id in _state["characters"] and _state["characters"][player_id] in world.npcs:
         raise ValueError("this player already has a character")
-    spec = {"level": 3, **spec}  # level 1 has power exactly at the death threshold; adventurers start at 3 to 5
+    spec = {"level": creation.START_LEVEL, **spec}  # level 1 has power exactly at the death threshold; adventurers start at 3 to 5
     region = "capital" if "capital" in world.regions else sorted(world.regions)[0]
     person_id = creation.next_character_id(world, player_id)  # never an id a dead or scattered person holds
     # A character made with no gear named starts in the basic kit of their class, as every new adventurer does
@@ -306,7 +323,8 @@ def create_character(player_id: str, spec: dict) -> dict:
     from .seat import Seat
     world.settings.setdefault("seats", {}).setdefault(player_id, Seat(patience=SEAT_PATIENCE))  # where this player's combat turns wait
     _seat_player(player_id)
-    return {"id": person.id, "name": person.name, "cls": person.cls, "region": person.region, "report": report}
+    said = [t for t in (story.say_once(person, line, world.cycle, content) for line in ("begin", "midnight")) if t]  # the first-hour lines (empty until written)
+    return {"id": person.id, "name": person.name, "cls": person.cls, "region": person.region, "report": report, "first_hour": said}
 
 
 def queue_action(player_id: str, action_id: str, target_id) -> dict:
@@ -390,15 +408,19 @@ def log_view(player_id: str, params: dict) -> dict:
     """The Log window: the character's kept story by day, newest first (story.view). params: before, kind, q, limit."""
     world, content = current()
     person_id = _state["characters"].get(player_id)
-    if world is None or person_id not in world.npcs:
+    fallen = world is not None and person_id in world.dead and person_id not in world.npcs
+    if world is None or (person_id not in world.npcs and not fallen):
         raise ValueError("this player has no character in play")
     def _int(name, default):
         try:
             return int(params[name]) if params.get(name) not in (None, "") else default
         except (TypeError, ValueError):
             raise ValueError(f"{name} must be a whole number")
-    return story.view(world, content, world.npcs[person_id], before=_int("before", None), kind=str(params.get("kind") or ""),
-                      q=str(params.get("q") or ""), limit=_int("limit", story.PAGE))
+    out = story.view(world, content, world.dead[person_id] if fallen else world.npcs[person_id], before=_int("before", None),
+                     kind=str(params.get("kind") or ""), q=str(params.get("q") or ""), limit=_int("limit", story.PAGE))
+    if fallen:  # a fallen character's log is still theirs to read, with how it ended
+        out["fallen"] = fallen_note(world, content, person_id)
+    return out
 
 
 def _last_cycle_for(person_id: str) -> dict:
@@ -425,7 +447,9 @@ def player_view(player_id: str) -> dict:
     if person_id is None:
         return {"started": True, "character": None, "fallen": False}
     if person_id not in world.npcs:
-        return {"started": True, "character": None, "fallen": person_id in world.dead}
+        fell = person_id in world.dead
+        return {"started": True, "character": None, "fallen": fell, "fallen_note": fallen_note(world, content, person_id) if fell else None,
+                "goal": {"id": "create", "text": "Your character has fallen. Make a new one", "step": {"kind": "create", "label": "Make a new character"}} if fell else None}
     person = world.npcs[person_id]
     queued = _state["queued"].get(player_id)
     view = {
@@ -451,6 +475,26 @@ def player_view(player_id: str) -> dict:
     return view
 
 
+def fallen_note(world, content, person_id: str) -> dict:
+    """What a player is told when their character has fallen: {"name", "cls", "level", "where", "when", "cause", "carried": {"coin"}, "summary"}, read from
+    the grave (world.graves) and the person kept in world.dead. Reads only."""
+    person = world.dead.get(person_id)
+    grave = world.graves.get(person_id) or {}
+    if person is None:
+        return {}
+    from .locations import zone_names
+    site = world.sites.get(grave.get("site") or "")
+    zone = (zone_names(world) if world.sites else {}).get(grave.get("zone"), "")
+    region = world.regions.get(grave.get("region") or person.region)
+    where = site.name if site is not None else zone or (region.name if region is not None else "")
+    cause = grave.get("cause") or person.cause_of_harm or ""
+    cycle = grave.get("cycle", world.death_cycle.get(person_id, world.cycle))
+    when = schedule.calendar_at(cycle, content).label
+    return {"name": person.name, "cls": person.cls, "level": person.level, "where": where, "when": when, "cause": cause,
+            "carried": {"coin": round(grave.get("wealth", person.wealth), 1)},
+            "summary": f"{person.name} fell{' in ' + where if where else ''}" + (f", {cause}" if cause else "") + f". {when}."}
+
+
 def _goal_of(world, content, person, player_id: str):
     """The goal line: the first of the journal's goals ({"id", "text", "step"}), or None while the character is busy (the page says what they are doing)."""
     from . import journal
@@ -465,6 +509,12 @@ def journal_view(player_id: str) -> dict:
     from . import journal
     world, content = current()
     person_id = _state["characters"].get(player_id)
+    if world is not None and person_id in world.dead and person_id not in world.npcs:  # fallen: the journal is what they were told, and how it ended
+        note = fallen_note(world, content, person_id)
+        goal = {"id": "create", "text": "Your character has fallen. Make a new one", "step": {"kind": "create", "label": "Make a new character"}}
+        dead = world.dead[person_id]
+        return {"goal": goal, "goals": [goal], "heard": [{"kind": "news", "text": line} for line in reversed(dead.news_heard or [])][:30], "orders": [],
+                "fallen": note, "empty": {"heard": "Nothing was heard.", "orders": "No orders."}}
     if world is None or person_id not in world.npcs:
         raise ValueError("this player has no character in play")
     person = world.npcs[person_id]
@@ -828,7 +878,16 @@ def run_view(player_id: str) -> dict:
     run = runs[-1]
     return {"run": {"dungeon": run.get("dungeon"), "theme": run.get("theme"), "cycle": run.get("cycle"),
                     "outcome": run.get("outcome"), "members": run.get("members", []),
-                    "rooms": run.get("rooms", [])}}
+                    "rooms": run.get("rooms", []), "summary": _run_summary(world, run, person_id)}}
+
+
+def _run_summary(world, record: dict, person_id: str) -> dict | None:
+    """The result card of a run the character led (runsummary.py), or None when the run was refused or the character is gone."""
+    from . import runsummary
+    person = world.npcs.get(person_id)
+    if person is None or record.get("outcome") in ("", "refused", "closed"):
+        return None
+    return runsummary.summary(world, current()[1], person, record)
 
 
 def tree_view(player_id: str) -> dict:
@@ -934,8 +993,8 @@ def dungeon_options(player_id: str) -> dict:
     known_people = knowledge.known_people(world, content, person)
     companions = [{"id": o.id, "name": o.name, "cls": o.cls, "follows": o.id in follows,
                    "here": party.arrives_in(world, o.id) == 0 and ((o.site, o.place) == (person.site, person.place) if here_rule else True),
-                   "coming": party.arrives_in(world, o.id) > 0, "arrives_in": party.arrives_in(world, o.id)}
-                  for o in sorted(world.npcs.values(), key=lambda p: p.id)
+                   "coming": party.arrives_in(world, o.id) > 0, "arrives_in": party.arrives_in(world, o.id), **party.fit(content, person, o)}
+                  for o in sorted(world.npcs.values(), key=lambda p: (p.id not in follows, party.closeness_key(person, p)))
                   if o.region == person.region and o.id != person.id and not o.hidden and o.id in known_people and o.zone in world.zones
                   and content.classes.get(o.cls, {}).get("caste") == "combat"]
     at_hall = world.places[person.place].kind == "guild_hall" if person.place in world.places else False
@@ -1366,7 +1425,8 @@ def _watch(world, person, player_id: str, look_for_dungeons: bool = False) -> di
     """What a skip compares from one beat to the next to know that something has happened to the character. Dungeons open on the action
     tick or slower, so they are only looked for on those beats."""
     dungeons = {d["id"] for d in dungeon_options(player_id)["dungeons"]} if look_for_dungeons else None
-    return {"hp": person.hp, "harm": person.cause_of_harm, "met": len(person.met or []), "dungeons": dungeons}
+    from .healing import wounds   # the hit points they really have: person.hp is -1 until they are first hurt, which is not a wound
+    return {"hp": round(wounds(world, person)[0], 6), "harm": person.cause_of_harm, "met": len(person.met or []), "dungeons": dungeons}
 
 
 def _skip_seats(world, player_id: str) -> list:
@@ -1535,7 +1595,9 @@ def _skip_answer(world, seats: dict, player_id: str, started: int, mine: list, p
     me = seats[player_id]
     if blocked is not None:  # nothing ran: someone else has to choose first
         me["reason"], me["detail"] = "waiting", blocked
-    return {"stopped_because": me["reason"], "detail": me["detail"], "beats": world.cycle - started, "from_beat": started, "to_beat": world.cycle,
+    person_id = seats[player_id]["person"]
+    led = next((r for r in reversed(world.expeditions) if r.get("entered_by") == person_id and r.get("cycle", -1) > started), None)  # a run this character led during the skip (newest first)
+    return {"run_summary": _run_summary(world, led, person_id) if led else None, "stopped_because": me["reason"], "detail": me["detail"], "beats": world.cycle - started, "from_beat": started, "to_beat": world.cycle,
             "time": _time_block(world), "events": mine[-100:], "prompts": prompts, "waiting_for": waiting_for,
             "seats": {pid: {"stopped_because": st["reason"] or "running", "detail": st["detail"]} for pid, st in seats.items()}}
 

@@ -119,7 +119,7 @@
     const abil = (v.abilities || []).map((a, i) => {
       const none = !(a.targets || []).length;
       const why = !a.usable ? 'Cannot use now' : (none ? 'No one in reach' : '');
-      return row('bolt', a.label, '', a.mp + ' MP', 'data-ability="' + i + '"', why, 'a-' + i);
+      return row('bolt', a.label, a.description || '', a.mp + ' MP', 'data-ability="' + i + '"', why, 'a-' + i);
     }).join('');
     const left = potionCount();
     const potions = can.potion

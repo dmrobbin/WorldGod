@@ -11,6 +11,7 @@
 
 abilities:
   power_strike:
+    description: "Tired of chipping away? Put everything into a Power Strike. Nothing fancy, just a very large dent.\nHits one enemy for bludgeoning damage based on 1.6x your Strength. Costs 3 mana."
     label: Power Strike
     kind: damage
     type: bludgeoning
@@ -20,6 +21,7 @@ abilities:
     mp: 3
     effects: []
   quick_knife:
+    description: "Need something fast and nasty? Flash a Quick Knife. The cut is small, but the bleeding keeps on giving.\nHits one enemy for piercing damage based on 0.9x your Dexterity. The target bleeds for 2 damage a turn for 2 turns. Costs 2 mana."
     label: Quick Knife
     kind: damage
     type: piercing
@@ -32,6 +34,7 @@ abilities:
       turns: 2
       amount: 2
   arcane_bolt:
+    description: "Want raw magic with no strings attached? Fire an Arcane Bolt. Pure force of mind, delivered straight to your target.\nHits one enemy for arcane damage based on 1.2x your Intelligence. Costs 4 mana."
     label: Arcane Bolt
     kind: damage
     type: arcane
@@ -41,6 +44,7 @@ abilities:
     mp: 4
     effects: []
   greater_arcane_bolt:
+    description: "Looking for the biggest bolt in the book? Greater Arcane Bolt is pure power, aimed at a single unlucky target. Spend big, hit big.\nHits one enemy for arcane damage based on 2.2x your Intelligence. Costs 6 mana."
     label: Greater Arcane Bolt
     kind: damage
     type: arcane
@@ -50,6 +54,7 @@ abilities:
     mp: 6
     effects: []
   assassin_strike:
+    description: "Looking for the soft spot? An Assassin's Strike finds the weak point and marks the place for a follow-up. Make the first cut count.\nHits one enemy for piercing damage based on 2x your Dexterity. The next hit on the target within 1 turn deals 50% more damage. Costs 4 mana."
     label: Assassin's Strike
     kind: damage
     type: piercing
@@ -62,6 +67,7 @@ abilities:
       turns: 1
       amount: 0.5
   hex:
+    description: "Does your attacker hit like a falling tree? Lay a Hex upon the brute. For two turns, their blows lose much of their force. A little mana is a fine price for unbroken bones.\nHits one enemy for necrotic damage based on 0.8x your Wisdom. The target deals 25% less damage for 2 turns. Costs 3 mana."
     label: Hex
     kind: damage
     type: necrotic
@@ -74,6 +80,7 @@ abilities:
       turns: 2
       amount: 0.25
   greater_hex:
+    description: "Does one curse seem too kind? A Greater Hex saps your enemy's strength and strips away their defences. Weaker blows from them, bigger blows from you.\nHits one enemy for necrotic damage based on 1.4x your Wisdom. The target deals 25% less damage for 3 turns. The target takes 20% more damage for 2 turns. Costs 5 mana."
     label: Greater Hex
     kind: damage
     type: necrotic
@@ -89,6 +96,7 @@ abilities:
       turns: 2
       amount: 0.2
   mend:
+    description: "Is your ally badly wounded? Mend will close their wounds in an instant and send them back into the fight. The wiser you are, the more life this spell restores. One casting now could save a friend, for I can mend the living, not the fallen.\nRestores health to one ally equal to 2x your Wisdom. Costs 3 mana."
     label: Mend
     kind: heal
     stat: WIS
@@ -97,6 +105,7 @@ abilities:
     mp: 3
     effects: []
   pike_thrust:
+    description: "Rather keep trouble at the far end of a long pole? Drive home a Pike Thrust. Simple, sharp and reliable.\nHits one enemy for piercing damage based on 1.3x your Strength. Costs 2 mana."
     label: Pike Thrust
     kind: damage
     stat: STR
@@ -106,6 +115,7 @@ abilities:
     effects: []
     type: piercing
   shove:
+    description: "Is someone in your way? Shove them. A good push leaves your opponent scrambling instead of swinging.\nHits one enemy for bludgeoning damage based on 0.8x your Strength. The target is stunned and loses their next turn. Costs 2 mana."
     label: Shove
     kind: damage
     stat: STR
@@ -117,6 +127,7 @@ abilities:
       turns: 1
     type: bludgeoning
   crushing_shove:
+    description: "Was one push not enough? A Crushing Shove sends your opponent sprawling and keeps them down. Take your time while they find their feet.\nHits one enemy for bludgeoning damage based on 1.2x your Strength. The target is stunned and loses their next 2 turns. Costs 4 mana."
     label: Crushing Shove
     kind: damage
     stat: STR
@@ -128,6 +139,7 @@ abilities:
       turns: 2
     type: bludgeoning
   dirty_trick:
+    description: "Who said anything about fighting fair? Pull a Dirty Trick and leave your adversary squinting. Honour can wait until you have won.\nHits one enemy for bludgeoning damage based on 0.9x your Dexterity. The target is blinded for 2 turns and misses more often. Costs 2 mana."
     label: Dirty Trick
     kind: damage
     stat: DEX
@@ -139,6 +151,7 @@ abilities:
       turns: 2
     type: bludgeoning
   dissonance:
+    description: "Too many enemies and not enough patience? Unleash Dissonance and let every one of them hear that terrible note. One voice, a whole crowd in pain.\nHits every enemy for psychic damage based on 0.8x your Charisma. Costs 4 mana."
     label: Dissonance
     kind: damage
     stat: CHA
@@ -148,6 +161,7 @@ abilities:
     effects: []
     type: psychic
   challenge:
+    description: "Want one enemy dealt with first? Issue a Challenge and turn every eye on your side toward them. Pick your victim and finish the job.\nHits one enemy for bludgeoning damage based on 0.5x your Strength. For 2 turns, your side's single-target attacks can only be aimed at the target. Costs 2 mana."
     label: Challenge
     kind: damage
     stat: STR
@@ -159,6 +173,7 @@ abilities:
       turns: 2
     type: bludgeoning
   smoke_bomb:
+    description: "Want to vanish from your enemy's sights? Throw a Smoke Bomb and let them hack at the haze. Their confusion is your safety.\nHits one enemy for force damage based on 0.6x your Dexterity. The target is blinded for 2 turns and misses more often. Costs 3 mana."
     label: Smoke Bomb
     kind: damage
     stat: DEX
@@ -170,6 +185,7 @@ abilities:
       turns: 2
     type: force
   ambush:
+    description: "Has your quarry let their guard down? Spring an Ambush. This vicious strike hits hard and leaves your quarry bleeding for two turns. The nimbler you are, the nastier the surprise.\nHits one enemy for piercing damage based on 1.4x your Dexterity. The target bleeds for 3 damage a turn for 2 turns. Costs 3 mana."
     label: Ambush
     kind: damage
     stat: DEX
@@ -182,6 +198,7 @@ abilities:
       amount: 3
     type: piercing
   terrify:
+    description: "Would you rather your enemy didn't swing at all? Terrify them, and watch them cower for a turn. A bolder presence makes the fright cut deeper. A cowering enemy is harder to hurt, so use that moment to recover.\nHits one enemy for psychic damage based on 0.6x your Charisma. The target cowers and loses their next turn, but takes less damage while cowering. Costs 3 mana."
     label: Terrify
     kind: damage
     stat: CHA
@@ -193,6 +210,7 @@ abilities:
       turns: 1
     type: psychic
   raid_cut:
+    description: "Like to leave a lasting impression? A Raid Cut opens a wound your opponent will not forget in a hurry. Strike, then watch them leak.\nHits one enemy for slashing damage based on 1x your Strength. The target bleeds for 2 damage a turn for 2 turns. Costs 2 mana."
     label: Raid Cut
     kind: damage
     stat: STR
@@ -205,6 +223,7 @@ abilities:
       amount: 2
     type: slashing
   quarry_shot:
+    description: "Is your quarry keeping their distance? A Quarry Shot closes the gap for you. Take aim and collect your prize.\nHits one enemy for piercing damage based on 1.1x your Dexterity. Costs 2 mana."
     label: Quarry Shot
     kind: damage
     stat: DEX
@@ -214,6 +233,7 @@ abilities:
     effects: []
     type: piercing
   mark_prey:
+    description: "Planning one enormous hit? Mark Prey first. The next blow against your target within two turns lands far harder. Your friend with the big axe will thank you.\nHits one enemy for piercing damage based on 0.5x your Dexterity. The next hit on the target within 2 turns deals 50% more damage. Costs 2 mana."
     label: Mark Prey
     kind: damage
     stat: DEX
@@ -226,6 +246,7 @@ abilities:
       amount: 0.5
     type: piercing
   pick_strike:
+    description: "Got a hard shell to crack? Bring down a Pick Strike. A tool that splits stone will do fine on a skull.\nHits one enemy for bludgeoning damage based on 1x your Strength. Costs 2 mana."
     label: Pick Strike
     kind: damage
     stat: STR
@@ -235,6 +256,7 @@ abilities:
     effects: []
     type: bludgeoning
   hammer_strike:
+    description: "Got a problem that looks like a nail? Answer with a Hammer Strike. Big swing, big result.\nHits one enemy for bludgeoning damage based on 1.4x your Strength. Costs 3 mana."
     label: Hammer Strike
     kind: damage
     stat: STR
@@ -244,6 +266,7 @@ abilities:
     effects: []
     type: bludgeoning
   scythe_swing:
+    description: "Surrounded? Take a wide Scythe Swing and harvest the whole row at once. Why settle for one when every enemy is in reach?\nHits every enemy for slashing damage based on 1x your Strength. Costs 2 mana."
     label: Scythe Swing
     kind: damage
     stat: STR
@@ -253,6 +276,7 @@ abilities:
     effects: []
     type: slashing
   shock_trap:
+    description: "Would you like your enemy to stop right there? Spring a Shock Trap. One jolt, and their turn is yours.\nHits one enemy for lightning damage based on 0.9x your Intelligence. The target is stunned and loses their next turn. Costs 2 mana."
     label: Shock Trap
     kind: damage
     stat: INT
@@ -264,6 +288,7 @@ abilities:
       turns: 1
     type: lightning
   overcharge:
+    description: "Got mana to burn and something that needs to drop? Overcharge your lightning and release the lot. Brace for the bang.\nHits one enemy for lightning damage based on 1.8x your Intelligence. The target is stunned and loses their next turn. Costs 5 mana."
     label: Overcharge
     kind: damage
     stat: INT
@@ -275,6 +300,7 @@ abilities:
       turns: 1
     type: lightning
   holy_word:
+    description: "Is your opponent hiding behind heavy armour? Speak a Holy Word. This radiant strike passes straight through steel, and the wiser you are, the louder heaven answers. Go on, say the word.\nHits one enemy for radiant damage based on 1x your Wisdom. Costs 2 mana."
     label: Holy Word
     kind: damage
     stat: WIS
@@ -284,6 +310,7 @@ abilities:
     effects: []
     type: radiant
   poultice:
+    description: "Is a friend nursing a nasty cut? Press a Poultice to the wound. Your companion regains some health for very little mana, and your wisdom makes the herbs work better. Small care, big difference.\nRestores health to one ally equal to 1.2x your Wisdom. Costs 2 mana."
     label: Poultice
     kind: heal
     stat: WIS
@@ -292,6 +319,7 @@ abilities:
     mp: 2
     effects: []
   benediction:
+    description: "Is your comrade one blow from death? Call down a Benediction. A great flood of healing pours into them, far more than humble remedies can offer. This prayer costs plenty of mana, but a living teammate is worth every drop.\nRestores health to one ally equal to 2.4x your Wisdom. Costs 5 mana."
     label: Benediction
     kind: heal
     stat: WIS
@@ -300,6 +328,7 @@ abilities:
     mp: 5
     effects: []
   mend_greater:
+    description: "Is your teammate barely standing? Mend Greater pours life back into them like nothing else can. When a friend matters this much, spare no mana.\nRestores health to one ally equal to 3x your Wisdom. Costs 5 mana."
     label: Mend Greater
     kind: heal
     stat: WIS
@@ -308,6 +337,7 @@ abilities:
     mp: 5
     effects: []
   shield_bash:
+    description: "Is someone getting a little too close? Introduce them to your shield. Shield Bash leaves your opponent reeling for a full turn, and a strong arm makes the lesson hurt. Your shield was always good for more than hiding.\nHits one enemy for bludgeoning damage based on 1x your Strength. The target is stunned and loses their next turn. Costs 3 mana."
     label: Shield Bash
     kind: damage
     stat: STR
@@ -319,6 +349,7 @@ abilities:
       turns: 1
     type: bludgeoning
   grand_challenge:
+    description: "Is there one enemy who simply must fall? Declare a Grand Challenge and rally every attack on your side against them. Make a show of the finish.\nHits one enemy for bludgeoning damage based on 0.8x your Strength. For 3 turns, your side's single-target attacks can only be aimed at the target. Costs 4 mana."
     label: Grand Challenge
     kind: damage
     stat: STR
@@ -330,6 +361,7 @@ abilities:
       turns: 3
     type: bludgeoning
   withering_word:
+    description: "Can words wound? Speak a Withering Word and find out. Your opponent flinches, falters and hits softer.\nHits one enemy for psychic damage based on 1.2x your Charisma. The target deals 20% less damage for 2 turns. Costs 3 mana."
     label: Withering Word
     kind: damage
     stat: CHA
@@ -342,6 +374,7 @@ abilities:
       amount: 0.2
     type: psychic
   master_strike:
+    description: "Ready to show what practice looks like? Deliver a Master's Strike. Clean, heavy and perfectly placed.\nHits one enemy for bludgeoning damage based on 1.6x your Strength. Costs 4 mana."
     label: Master's Strike
     kind: damage
     stat: STR
@@ -351,6 +384,7 @@ abilities:
     effects: []
     type: bludgeoning
   garrote:
+    description: "Need someone to hold very still? Slip a Garrote around their neck. Your victim can only fight for breath, losing their next turn. Nimble fingers pull the cord tighter. Quiet, quick and very persuasive.\nHits one enemy for bludgeoning damage based on 1.2x your Dexterity. The target is stunned and loses their next turn. Costs 3 mana."
     label: Garrote
     kind: damage
     stat: DEX
@@ -362,6 +396,7 @@ abilities:
       turns: 1
     type: bludgeoning
   mark_for_death:
+    description: "Ready to end this fight? Mark for Death drives a savage blow home and dooms your target to suffer more from the next one. The grandest of finishers.\nHits one enemy for piercing damage based on 2.8x your Dexterity. The next hit on the target within 2 turns deals 60% more damage. Costs 6 mana."
     label: Mark for Death
     kind: damage
     stat: DEX
@@ -374,6 +409,7 @@ abilities:
       amount: 0.6
     type: piercing
   smite:
+    description: "Does something wicked need correcting? Smite the Wicked and let heaven land the blow. Armour is no excuse.\nHits one enemy for radiant damage based on 1.3x your Wisdom. Costs 3 mana."
     label: Smite the Wicked
     kind: damage
     stat: WIS
@@ -383,6 +419,7 @@ abilities:
     effects: []
     type: radiant
   pocket_sand:
+    description: "Is your foe hitting too hard? Try a handful of Pocket Sand. The sting is slight, but for two turns your foe will struggle to land a blow. Nimble hands give this trick a sharper bite. Go on, let them swing at the air.\nHits one enemy for bludgeoning damage based on 0.5x your Dexterity. The target is blinded for 2 turns and misses more often. Costs 2 mana."
     label: Pocket Sand
     kind: damage
     stat: DEX
@@ -394,6 +431,7 @@ abilities:
       turns: 2
     type: bludgeoning
   firebolt:
+    description: "Need a dependable way to say hello? Throw a Firebolt. The impact gets their attention and the flames keep hold of that attention.\nHits one enemy for fire damage based on 1x your Intelligence. The target burns for 1 damage a turn for 2 turns. Repeat burns add up. Costs 3 mana."
     label: Firebolt
     kind: damage
     stat: INT
@@ -406,6 +444,7 @@ abilities:
       amount: 1.0
     type: fire
   firebolt_ii:
+    description: "Did the first Firebolt leave you wanting more? Firebolt II hits hotter and burns harder. An upgrade you can feel from here.\nHits one enemy for fire damage based on 1.6x your Intelligence. The target burns for 2 damage a turn for 2 turns. Repeat burns add up. Costs 4 mana."
     label: Firebolt II
     kind: damage
     stat: INT
@@ -418,6 +457,7 @@ abilities:
       amount: 2.0
     type: fire
   greater_firebolt:
+    description: "Want to see a real fire? A Greater Firebolt hits like a furnace and keeps on burning. Your enemy will not enjoy the view.\nHits one enemy for fire damage based on 2.4x your Intelligence. The target burns for 3 damage a turn for 3 turns. Repeat burns add up. Costs 6 mana."
     label: Greater Firebolt
     kind: damage
     stat: INT
@@ -430,6 +470,7 @@ abilities:
       amount: 3.0
     type: fire
   arcane_bolt_ii:
+    description: "Is your Arcane Bolt starting to feel small? Arcane Bolt II packs far more punch into the same straight shot. Your target will notice the difference.\nHits one enemy for arcane damage based on 1.7x your Intelligence. Costs 5 mana."
     label: Arcane Bolt II
     kind: damage
     stat: INT
@@ -439,6 +480,7 @@ abilities:
     effects: []
     type: arcane
   frost_lance:
+    description: "Is your enemy too quick for you? Hurl a Frost Lance and slow them to a crawl for two turns. A keen mind sharpens the ice. Why chase when you can freeze?\nHits one enemy for frost damage based on 1x your Intelligence. The target is slowed for 2 turns: they act later, miss more and are easier to hit. Costs 3 mana."
     label: Frost Lance
     kind: damage
     stat: INT
@@ -451,6 +493,7 @@ abilities:
       amount: 0.3
     type: frost
   frost_lance_ii:
+    description: "Need that chill to last? Frost Lance II strikes harder and keeps your target slow for longer. A colder, crueller point.\nHits one enemy for frost damage based on 1.6x your Intelligence. The target is slowed for 3 turns: they act later, miss more and are easier to hit. Costs 4 mana."
     label: Frost Lance II
     kind: damage
     stat: INT
@@ -464,6 +507,7 @@ abilities:
     type: frost
 
   venom_fang:
+    description: "In no mood for a fair fight? Strike with Venom Fang. The wound is only the beginning, as poison keeps working for two turns and every fresh bite makes the venom stronger. Why stop at one?\nHits one enemy for piercing damage based on 1x your Dexterity. The target takes 1 poison damage a turn for 2 turns. Repeat doses add up. Costs 2 mana."
     label: Venom Fang
     kind: damage
     type: piercing
@@ -476,6 +520,7 @@ abilities:
       turns: 2
       amount: 1
   constrict:
+    description: "Is your prey trying to wriggle away? Constrict them and squeeze the speed right out. A tight embrace does wonders.\nHits one enemy for bludgeoning damage based on 1.1x your Strength. The target is slowed for 2 turns: they act later, miss more and are easier to hit. Costs 3 mana."
     label: Constrict
     kind: damage
     type: bludgeoning
@@ -488,6 +533,7 @@ abilities:
       turns: 2
       amount: 0.3
   death_roll:
+    description: "Got your jaws on something? Go into a Death Roll. Few things recover quickly from that much spinning.\nHits one enemy for bludgeoning damage based on 1.8x your Strength. The target is stunned and loses their next turn. Costs 4 mana."
     label: Death Roll
     kind: damage
     type: bludgeoning
@@ -500,6 +546,7 @@ abilities:
       turns: 1
       amount: 1
   pounce:
+    description: "See an opening? Pounce on your quarry before the chance slips away. Speed is the whole point, so why wait?\nHits one enemy for piercing damage based on 1.2x your Dexterity. Costs 2 mana."
     label: Pounce
     kind: damage
     type: piercing
@@ -508,6 +555,7 @@ abilities:
     target: one_enemy
     mp: 2
   rake:
+    description: "Want claws to do your talking? Rake your target and leave them bleeding. A scratch like this one is no small thing.\nHits one enemy for slashing damage based on 1x your Dexterity. The target bleeds for 2 damage a turn for 2 turns. Costs 2 mana."
     label: Rake
     kind: damage
     type: slashing
@@ -520,6 +568,7 @@ abilities:
       turns: 2
       amount: 2
   savage_leap:
+    description: "Is your target just out of reach? A Savage Leap lands on them with your full weight. They will need a moment to get up.\nHits one enemy for bludgeoning damage based on 1.6x your Strength. The target is stunned and loses their next turn. Costs 4 mana."
     label: Savage Leap
     kind: damage
     type: bludgeoning
@@ -532,6 +581,7 @@ abilities:
       turns: 1
       amount: 1
   fire_touch:
+    description: "Want to start a fire for next to nothing? Lay a Fire Touch on your enemy and let the embers do their work. Small sparks add up.\nHits one enemy for fire damage based on 0.9x your Intelligence. The target burns for 1 damage a turn for 2 turns. Repeat burns add up. Costs 1 mana."
     label: Fire Touch
     kind: damage
     type: fire
@@ -544,6 +594,7 @@ abilities:
       turns: 2
       amount: 1
   frost_touch:
+    description: "Is your opponent a little too light on their feet? One Frost Touch will chill those legs. A tiny cost for a slower enemy.\nHits one enemy for frost damage based on 0.9x your Intelligence. The target is slowed for 2 turns: they act later, miss more and are easier to hit. Costs 1 mana."
     label: Frost Touch
     kind: damage
     type: frost
@@ -556,6 +607,7 @@ abilities:
       turns: 2
       amount: 0.3
   lightning_touch:
+    description: "Need to interrupt someone on a budget? A Lightning Touch locks up your target where they stand. Rarely will so little mana buy so much.\nHits one enemy for lightning damage based on 0.9x your Intelligence. The target is stunned and loses their next turn. Costs 1 mana."
     label: Lightning Touch
     kind: damage
     type: lightning
@@ -568,6 +620,7 @@ abilities:
       turns: 1
       amount: 1
   fire_bolt:
+    description: "Looking to set something alight from a safe distance? Loose a Fire Bolt. Your target will be busy burning while you pick the next move.\nHits one enemy for fire damage based on 1.2x your Intelligence. The target burns for 1 damage a turn for 2 turns. Repeat burns add up. Costs 2 mana."
     label: Fire Bolt
     kind: damage
     type: fire
@@ -580,6 +633,7 @@ abilities:
       turns: 2
       amount: 1
   frost_bolt:
+    description: "Is something charging at you? Meet the charge with a Frost Bolt and take the speed out of their stride. Distance is a wonderful thing.\nHits one enemy for frost damage based on 1.2x your Intelligence. The target is slowed for 2 turns: they act later, miss more and are easier to hit. Costs 2 mana."
     label: Frost Bolt
     kind: damage
     type: frost
@@ -592,6 +646,7 @@ abilities:
       turns: 2
       amount: 0.3
   lightning_bolt:
+    description: "Need a moment to breathe? Call down a Lightning Bolt. Your target is struck senseless and loses their next turn, all for very little mana. One flash buys you precious time.\nHits one enemy for lightning damage based on 1.2x your Intelligence. The target is stunned and loses their next turn. Costs 2 mana."
     label: Lightning Bolt
     kind: damage
     type: lightning
@@ -604,6 +659,7 @@ abilities:
       turns: 1
       amount: 1
   fire_strike:
+    description: "Ready to turn up the heat? Land a Fire Strike and leave your enemy smouldering. A fine step up from a mere bolt.\nHits one enemy for fire damage based on 1.5x your Intelligence. The target burns for 1 damage a turn for 2 turns. Repeat burns add up. Costs 3 mana."
     label: Fire Strike
     kind: damage
     type: fire
@@ -616,6 +672,7 @@ abilities:
       turns: 2
       amount: 1
   frost_strike:
+    description: "Want to hit hard and cool things down? A Frost Strike bites deep and leaves your attacker sluggish. Winter is on your side.\nHits one enemy for frost damage based on 1.5x your Intelligence. The target is slowed for 2 turns: they act later, miss more and are easier to hit. Costs 3 mana."
     label: Frost Strike
     kind: damage
     type: frost
@@ -628,6 +685,7 @@ abilities:
       turns: 2
       amount: 0.3
   lightning_strike:
+    description: "Want thunder behind your next move? Call a Lightning Strike. Your target takes a mighty jolt and misses their turn.\nHits one enemy for lightning damage based on 1.5x your Intelligence. The target is stunned and loses their next turn. Costs 3 mana."
     label: Lightning Strike
     kind: damage
     type: lightning
@@ -640,6 +698,7 @@ abilities:
       turns: 1
       amount: 1
   fire_burst:
+    description: "Why burn one when you can burn them all? Release a Fire Burst across the enemy line. Warmth for everyone.\nHits every enemy for fire damage based on 1.8x your Intelligence. Each target burns for 1 damage a turn for 2 turns. Repeat burns add up. Costs 4 mana."
     label: Fire Burst
     kind: damage
     type: fire
@@ -652,6 +711,7 @@ abilities:
       turns: 2
       amount: 1
   frost_burst:
+    description: "Is the whole pack rushing you? A Frost Burst chills every enemy at once. Watch the charge grind down.\nHits every enemy for frost damage based on 1.8x your Intelligence. Each target is slowed for 2 turns: they act later, miss more and are easier to hit. Costs 4 mana."
     label: Frost Burst
     kind: damage
     type: frost
@@ -664,6 +724,7 @@ abilities:
       turns: 2
       amount: 0.3
   lightning_burst:
+    description: "Want the whole battlefield to stop and stare? Loose a Lightning Burst. Every enemy takes the jolt, and the next turn belongs to you.\nHits every enemy for lightning damage based on 1.8x your Intelligence. Each target is stunned and loses their next turn. Costs 4 mana."
     label: Lightning Burst
     kind: damage
     type: lightning
@@ -676,6 +737,7 @@ abilities:
       turns: 1
       amount: 1
   venomous_hex:
+    description: "Prefer your enemy's end slow and certain? A Venomous Hex plants a curse that poisons from within. Cast again and the venom grows.\nHits one enemy for poison damage based on 0.7x your Intelligence. The target takes 1 poison damage a turn for 3 turns. Repeat doses add up. Costs 9 mana."
     label: Venomous Hex
     kind: damage
     type: poison
@@ -688,6 +750,7 @@ abilities:
       turns: 3
       amount: 1.0
   soul_scorch:
+    description: "Does your foe refuse to fall? Let Soul Scorch set their very soul aflame. These flames strike at once, then keep burning for two turns, and each new casting feeds the fire. A keen mind makes the blaze fiercer. This spell drinks deeply of your mana, but what a glorious blaze you will get in return.\nHits one enemy for fire damage based on 1x your Intelligence. The target burns for 1 damage a turn for 2 turns. Repeat burns add up. Costs 8 mana."
     label: Soul Scorch
     kind: damage
     type: fire

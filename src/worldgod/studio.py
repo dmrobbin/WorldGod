@@ -736,9 +736,8 @@ class Handler(BaseHTTPRequestHandler):
         elif path == "/api/player/options":
             from . import creation
             from .content import load_content
-            # only combat-caste classes can go into a dungeon, so a player's character is offered those
-            classes = [c for c in creation.options(load_content(CONTENT_DIR))["classes"] if c.get("caste") == "combat"]
-            self._json(200, {"classes": classes})
+            # a new player begins as one of the basic combat classes (config new_game.start_tier), each with its card; the advanced ones are reached by training
+            self._json(200, creation.starting_cards(load_content(CONTENT_DIR)))
         elif path == "/api/player/dungeons":
             from . import session
             query = parse_qs(urlparse(self.path).query)
@@ -842,6 +841,11 @@ class Handler(BaseHTTPRequestHandler):
             session.start(CONTENT_DIR, seed, scenario)
             return self._json(200, {"ok": True, "cycle": 0})
 
+        if path == "/api/session/newgame":   # {"seed"?}: a fresh world on the config's new_game defaults (scenario none, adventure mode), with the class cards to choose from
+            from . import session
+            seed = re.sub(r"[^A-Za-z0-9_-]", "", str(body.get("seed", ""))) or None
+            return self._json(200, {"ok": True, **session.new_game(CONTENT_DIR, seed)})
+
         if path == "/api/session/advance":
             from . import session
             try:
@@ -939,7 +943,8 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/player/create":
             from . import session
             try:
-                made = session.create_character(str(body.get("player", "p1")), body.get("spec") or {})
+                from . import knowledge
+                made = session.create_character(str(body.get("player", "p1")), body.get("spec") or {}, starting_only=not knowledge.god())
             except ValueError as error:
                 return self._json(400, {"ok": False, "error": str(error)})
             if body.get("mode", "adventure") in session.MODES:  # a character made on /play plays in adventure mode unless the page says otherwise

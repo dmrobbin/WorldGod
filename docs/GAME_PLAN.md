@@ -322,7 +322,8 @@ character, and combat has seats.
 | G6 knowledge and hiding the sim | **done** (af41b61 and the next commit): hidden numbers, god view switch, words for dungeons and foes, knowledge growth (fog, Ask about, maps, field guides, bestiary), news from elsewhere. See docs/KNOWLEDGE_G6.md. Open: foe notes on a second fight and guide entries not seen live; a cleared dungeon leaves a gap until the next starter. |
 | G4 | built (S0 to S9, docs/SERVICES_G4.md build notes); waiting for Lumi's live pass |
 | G7 game menus | **done**: seven-slot bar with More sheet; Journal and goal line, Log, Pack, Equipment with compare, Party and People met, Rest, Help (content/help.yaml), Settings (client-side, light theme, text size), Save and load (3 slots, 2 autosaves, compressed trimmed copies under 1 MB). Daily trim in adventure play done 2026-12-10: world stays ~50 MB instead of growing ~180 MB a day; digests hold; events kept for the 4-day news window. Note: the fast-forward trim (240 beats) can drop minor wild rumours older than a day; one-line fix if wanted. Next: G8. |
-| G8 to G10 | not started |
+| G8 guidance | **built 2026-12-11**: goal chain with buttons through the first hour, 10 starting classes with cards, party sorted by fit, run result card, new game, fallen state, help commands, Daryl's first-hour text and descriptions. Dungeon digest re-pinned to d65dfd0ce71abec0 (party order + run record keys). Open until two testers have played 30 minutes. |
+| G9 to G10 | not started |
 
 ## Issues found during G0 to G2 (to schedule)
 
@@ -392,6 +393,8 @@ three were checked by Dracene.
 - **TODO (Daryl, 2026-12-05): monster lines for the other wild kinds.** Only 3 of the 12 wild kinds (serpent, cat,
   elemental) belong to a monster line, so only they can turn up as a "stronger line" surprise in wild fights. Give the
   other kinds lines later.
+- **NEXT after G8 commit (Daryl, 2026-12-10): equipment paper-doll redesign.** Redesign the Equipment window for clarity: a simple humanoid outline in Tactical Frame style with slot buttons placed on the body (head, neck, cape, torso, arms, waist, legs, boots; weapon hand and off hand at the sides), accessories (amulet, earring, accessory 1 and 2) in a side column. Clicking a slot opens the existing compare card. A small version as a card on Main opens the window on that slot. Page only, no engine change. Mockup first for Daryl.
+- **TODO (Daryl, 2026-12-10): write the missing descriptions** listed in docs/DESCRIPTIONS_TODO.md (abilities, craft verbs, services, glossary, first-hour text).
 - **TODO (Daryl, 2026-12-05): no stat requirements on skills or classes.**
   - **The rule:**
     - A skill is learned by being the right class at the right level. Skills that need another skill first stay as

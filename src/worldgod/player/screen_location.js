@@ -161,7 +161,7 @@
       if (!pick) return '<button type="button" class="chip shut" aria-disabled="true" data-fkey="q-' + q.id + '"><b>' + esc(q.label) + '</b><span>' +
         (q.note ? esc(q.note) : 'Not known in this town yet') + '</span></button>';
       if (!pick.place.open) return '<button type="button" class="chip shut" aria-disabled="true" data-fkey="q-' + q.id + '"><b>' + esc(q.label) + '</b><span>' +
-        esc(pick.place.name) + ' · ' + esc(priceOf(pick.s)) + '</span><small class="reason">Opens ' + esc(hourOf(pick.place)) + '</small></button>';
+        esc(pick.place.name) + (priceOf(pick.s) ? ' · ' + esc(priceOf(pick.s)) : '') + '</span><small class="reason">Opens ' + esc(hourOf(pick.place)) + '</small></button>';
       return '<button type="button" class="chip" data-fkey="q-' + q.id + '" data-quick="' + esc(pick.place.id) + '"><b>' + esc(q.label) + '</b><span>' +
         esc(pick.place.name) + (priceOf(pick.s) ? ' · ' + esc(priceOf(pick.s)) : '') + '</span><small>' + esc(WG.minutesText(pick.place.beats)) +
         ' away · open</small></button>';
@@ -194,6 +194,8 @@
     const why = (e.missing || []).map(m => m.label).filter(Boolean);
     return why.length ? why.join('. ') : (e.reason || 'not now');
   }
+  // The menu's help line, shown under the verb when the engine gives one (no line when it does not).
+  function helpLine(e) { return e.help ? '<small class="muted help">' + esc(e.help) + '</small>' : ''; }
   function verbRow(e) {
     const found = servicesNamed(e.action, e.target);
     const time = (e.time && e.time.label) || (found.s && found.s.time && found.s.time.label) || '';
@@ -209,7 +211,7 @@
       else if (CARDED.indexOf(e.action) >= 0) { cardPicks.push(e); attr = ' data-card="' + (cardPicks.length - 1) + '"'; how = 'Review'; }
       else if (e.action === 'sell_at_market' || e.action === 'sell_at_guild') { how = 'Sell'; }
       return '<li><button type="button" class="row-btn no-icon" data-fkey="' + esc(key) + '"' + attr + ' data-target="' + esc(e.target || '') + '">' +
-        '<span class="t"><b>' + esc(verbName(e)) + '</b><small>' + esc(bits) + '</small></span>' +
+        '<span class="t"><b>' + esc(verbName(e)) + '</b><small>' + esc(bits) + '</small>' + helpLine(e) + '</span>' +
         '<span class="go"><span class="txt">' + esc(how) + '</span>' + WG.icon('next') + '</span></button></li>';
     }
     let step = '';
@@ -224,7 +226,7 @@
         esc(n.label) + '</button></div>';
     }
     return '<li class="shut-row"><div class="row-btn no-icon" aria-disabled="true"><span class="t"><b>' + esc(verbName(e)) + '</b><small>' + esc(bits) +
-      '</small><small class="reason">' + esc(reasonOf(e)) + '</small></span><span class="go"><span class="txt">Not yet</span>' + WG.icon('lock') + '</span></div>' +
+      '</small>' + helpLine(e) + '<small class="reason">' + esc(reasonOf(e)) + '</small></span><span class="go"><span class="txt">Not yet</span>' + WG.icon('lock') + '</span></div>' +
       step + '</li>';
   }
   // The menu can list the same action for the same person more than once (one entry per service); one row shows it, an eligible one first.
@@ -375,7 +377,7 @@
     const hunting = !!((choose && choose.action === 'hunt_wild') || (WG.state && WG.state.location && WG.state.location.shift && WG.state.location.shift.kind === 'hunt'));
     WG.skipBusy = run;
     WG.skipEvents = [];
-    let remaining = null, last = {ok: true};
+    let remaining = null, last = {ok: true}, runEnded = null;
     try {
       let d = WG.state || {};
       if (wait && wait.hour != null) {
@@ -393,6 +395,7 @@
         const body = {player: WG.PLAYER, until: {beats: chunk}};
         if (guard === 0 && choose) body.choose = choose;
         last = await WG.post('/api/player/skip', body);
+        if (last.run_summary) runEnded = last.run_summary;
         if (!last.ok) { say(last.error, 'bad'); break; }
         WG.skipEvents = WG.skipEvents.concat(last.events || []);
         if (remaining != null) remaining -= (last.beats || chunk);
@@ -427,6 +430,7 @@
         WG.renderGoal();
         if (run.stop) { say('Stopped at ' + clockNow(d) + '.' + (underWay(d) ? ' It is still under way.' : ''), ''); break; }
       }
+      if (runEnded && WG.showRunCard) WG.showRunCard(runEnded);
       return last;
     } finally {
       WG.skipBusy = null;
@@ -497,6 +501,9 @@
     }
     if (n.kind === 'move') return moveTo(n.to);
     if (n.kind === 'wait') return waitFor(n.beats);
+    if (n.kind === 'party') return WG.sendForParty(n.companions || []);
+    if (n.kind === 'enter') return WG.enterDungeon(n.dungeon, n.companions || []);
+    if (n.kind === 'create') return WG.openCreate();
     return {ok: false, error: 'That step is only a note.'};
   };
   function runNext(i) { return WG.doStep(nextSteps[Number(i)]); }
@@ -537,6 +544,7 @@
   WG.town = {
     verbRow: verbRow,
     verbList: verbList,
+    verbName: verbName,
     placeRow: placeRow,
     groupedPlaces: groupedPlaces,
     results: resultsHtml,

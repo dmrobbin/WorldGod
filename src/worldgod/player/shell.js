@@ -103,10 +103,12 @@
       $('clockTime').textContent = p.hh + ':' + p.mm + ' · ' + p.part;
       $('clockBeat').textContent = 'beat ' + s.cycle;
       $('clockCell').title = WG.clockOf(s.cycle);
+      $('goalClock').textContent = 'Day ' + p.day + ' · ' + p.hh + ':' + p.mm;   // the phone has no clock cell; the goal line carries the time
     } else {
       $('clockDay').textContent = 'Day';
       $('clockTime').textContent = '--:--';
       $('clockBeat').textContent = '';
+      $('goalClock').textContent = '';
     }
     // The goal line: until the journal exists it says the next sensible step, drawn from what the player has chosen.
     if (WG.goalOverride) { WG.setGoal('Now', WG.goalOverride); return; }

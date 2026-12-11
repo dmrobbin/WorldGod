@@ -56,7 +56,7 @@
     return j;
   };
   // The button word for a next step; its full wording is the button's title and the step's label.
-  const VERBS = {move: 'Walk', wait: 'Wait'};
+  const VERBS = {move: 'Walk', wait: 'Wait', party: 'Ask along', enter: 'Enter', create: 'Create'};
   WG.stepVerb = function (step) {
     if (!step) return '';
     if (VERBS[step.kind]) return VERBS[step.kind];
@@ -69,10 +69,31 @@
   };
   // A next step as a button (action, walk or wait); a note (info) has no button. The step's own wording is the title and accessible name.
   WG.stepButton = function (step, key) {
-    if (!step || (step.kind !== 'action' && step.kind !== 'move' && step.kind !== 'wait')) return '';
+    if (!step || ['action', 'move', 'wait', 'party', 'enter', 'create'].indexOf(step.kind) < 0) return '';
     const verb = WG.stepVerb(step);
     return '<button type="button" class="btn sm primary" data-fkey="' + WG.esc(key) + '" data-step="' + WG.esc(JSON.stringify(step)) +
       '" title="' + WG.esc(step.label) + '" aria-label="' + WG.esc(verb + ': ' + step.label) + '">' + WG.esc(verb) + '</button>';
+  };
+
+  // A fallen character's note (the engine's fallen_note, or the "fallen" note of the log and the journal): who fell, where, when, how, and what
+  // the engine summed up. `actions` is the buttons the caller offers (a new game, a new character), or nothing.
+  WG.fallenCard = function (n, actions) {
+    if (!n || !n.name) return '';
+    const facts = [['Where', n.where], ['When', n.when], ['Cause', n.cause]].filter(r => r[1])
+      .map(r => '<dt>' + WG.esc(r[0]) + '</dt><dd>' + WG.esc(r[1]) + '</dd>').join('');
+    return '<section class="window hot fallen-card" aria-labelledby="fallenTitle"><div class="in">' +
+      '<p class="src lab">' + WG.icon('alert') + ' System</p>' +
+      '<div class="window-body">' +
+      '<h3 class="window-head" id="fallenTitle">' + WG.esc(n.name) + ' has fallen</h3>' +
+      '<p class="muted">' + WG.esc(WG.pretty(n.cls || '')) + (n.level ? ', level ' + WG.esc(n.level) : '') + '</p>' +
+      (facts ? '<dl class="facts">' + facts + '</dl>' : '') +
+      (n.summary ? '<p>' + WG.esc(n.summary) + '</p>' : '') +
+      (actions ? '<div class="cmp-acts">' + actions + '</div>' : '') +
+      '</div></div></section>';
+  };
+  // A companion's fit with the character's level, as the engine names it ("suits you", "far beyond you"). Far beyond is flagged in the warning colour.
+  WG.fitLine = function (c) {
+    return c && c.fit_label ? '<small class="fit' + (c.fit === 'far_beyond' ? ' fit-far' : '') + '">' + WG.esc(c.fit_label) + '</small>' : '';
   };
 
   // One clock for the whole page. A day is 240 beats of 5 seconds (20 minutes of real time); the in-game day is 24 hours,
@@ -118,7 +139,17 @@
 
   // ---- Notices: toasts (the System speaking, gone after a while) -------------------------------------------------
   // kind 'err' draws the red variant and is announced at once. A toast stays while the pointer or focus is on it.
+  // The notices sit just under the top bar, so the goal line and its button are never covered; they pass clicks through to whatever they
+  // float over, except their own close control.
+  function placeToasts() {
+    const bar = $('topbar');
+    const under = bar ? Math.max(0, bar.getBoundingClientRect().bottom) : 0;
+    $('toasts').style.top = (under + 8) + 'px';
+  }
+  window.addEventListener('resize', placeToasts);
+  window.addEventListener('scroll', placeToasts, {passive: true});
   WG.toast = function (title, text, kind) {
+    placeToasts();
     const box = $('toasts');
     const el = document.createElement('div');
     el.className = 'alert window ' + (kind === 'err' ? 'err' : 'hot');

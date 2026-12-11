@@ -52,8 +52,26 @@ def remember(person, rows: list, content=None) -> None:
         person.story = []
     person.story.extend({"beat": r["cycle"], "kind": r["kind"], "group": group_of(r["kind"], _action_group(content, r.get("action")), r.get("action") or ""), "text": r["text"]}
                         for r in mine)
+    for r in mine:
+        if r["actor"] == person.id and r.get("action") in FIRST_HOUR_ON:
+            say_once(person, FIRST_HOUR_ON[r["action"]], r["cycle"], content)
     if len(person.story) > CAP:
         del person.story[:len(person.story) - CAP]
+
+
+FIRST_HOUR_ON = {"sign_on_guild": "signed_on", "ask_along": "companion_on_way"}   # an action that earns a first-hour line (help.yaml first_hour), said once
+
+
+def say_once(person, line_id: str, beat: int, content) -> str:
+    """Write a first-hour line to the character's log the first time only, and return its text ('' when it is unwritten or was said)."""
+    from . import help as helptext
+    text = helptext.first_hour_line(content, line_id)
+    if not text or any(r.get("once") == line_id for r in person.story or []):
+        return ""
+    if person.story is None:
+        person.story = []
+    person.story.append({"beat": beat, "kind": "system", "group": "system", "text": text, "once": line_id})
+    return text
 
 
 def _action_group(content, action_id) -> str:

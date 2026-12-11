@@ -24,17 +24,27 @@
       '<thead><tr><th scope="col">Key</th><th scope="col">What it does</th></tr></thead><tbody>' +
       keys.map(k => '<tr><th scope="row"><kbd>' + esc(k.keys) + '</kbd></th><td>' + esc(k.does) + '</td></tr>').join('') + '</tbody></table>';
   }
+  // Every command a player has, from the engine (help.commands, filtered by the search there). A command with no written help shows its name only.
+  function commandsHtml(j) {
+    const list = j.commands || [];
+    if (!list.length) return '';
+    const head = 'Commands' + (j.commands_total != null && j.commands_total !== list.length ? ' (' + list.length + ' of ' + j.commands_total + ')' : '');
+    return '<h3 class="cmd-group-t">' + esc(head) + '</h3><ul class="rows">' + list.map(c =>
+      '<li class="row-plain stack"><span class="t"><b>' + esc(c.verb) + '</b>' + (c.written && c.help ? '<small>' + esc(c.help) + '</small>' : '') + '</span></li>').join('') + '</ul>';
+  }
   function listView(j, q) {
     // The engine filters the words but not the keys or the how-to guides, so a search filters those here (all are shown when there is no search).
     const keys = (j.keys || []).filter(k => !q || (k.keys + ' ' + k.does).toLowerCase().indexOf(q) >= 0);
     const howto = (j.howto || []).filter(h => !q || (h.label + ' ' + (h.steps || []).join(' ')).toLowerCase().indexOf(q) >= 0);
     const terms = j.terms || [];
-    if (!keys.length && !howto.length && !terms.length) {
+    const commands = commandsHtml(j);
+    if (!keys.length && !howto.length && !terms.length && !commands) {
       return WG.empty('Nothing in help matches', j.empty || 'Try one word, such as rank or party.');
     }
     return (keys.length ? '<h3 class="cmd-group-t">Keys</h3>' + keysTable(keys) : '') +
       (howto.length ? '<h3 class="cmd-group-t">How to</h3>' + howto.map(h =>
         '<details class="howto"><summary>' + esc(h.label) + '</summary><ol>' + (h.steps || []).map(s => '<li>' + esc(s) + '</li>').join('') + '</ol></details>').join('') : '') +
+      commands +
       (terms.length ? '<h3 class="cmd-group-t">Words' + (j.count != null && j.total != null && j.count !== j.total ? ' (' + j.count + ' of ' + j.total + ')' : '') + '</h3>' +
         '<ul class="rows scroll">' + terms.map(t =>
           '<li><button type="button" class="row-btn no-icon" data-term="' + esc(t.id) + '" data-fkey="w-' + esc(t.id) + '"><span class="t"><b>' + esc(t.label) +

@@ -71,7 +71,7 @@
         (k.choice ? '<p class="hint">Choice: ' + esc(k.choice) + '. Taking one side closes the other.</p>' : '') +
         (k.upgrade_of ? '<p class="hint">Upgrades ' + esc(k.upgrade_of) + '.</p>' : '') +
         (Object.keys(k.requires || {}).length ? '<p class="hint">Requires ' + esc(JSON.stringify(k.requires)) + '</p>' : '') +
-        '<p>' + esc(k.description) + '</p></div>';
+        '<p class="desc">' + esc(k.description) + '</p></div>';
     }
     // a step is chosen by its button; the first row takes focus so the keyboard lands inside the new step
     const first = body.querySelector('button[data-value]');

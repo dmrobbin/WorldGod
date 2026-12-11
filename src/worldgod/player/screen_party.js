@@ -32,7 +32,7 @@
         '" data-fkey="pc-' + esc(c.id) + '" title="' + esc(step.label || '') + '" aria-label="' + esc('Ask along ' + c.name) + '">Ask along</button>'
       : '';
     return '<li class="row-plain stack"><span class="t"><b>' + esc(c.name) + '</b>' +
-      (c.look ? '<small>' + esc(c.look) + '</small>' : '') +
+      (c.look ? '<small>' + esc(c.look) + '</small>' : '') + WG.fitLine(c) +
       (conditionText(c.condition) ? '<small>' + esc(conditionText(c.condition)) + '</small>' : '') + '</span>' +
       (button ? '<div class="row-line">' + button + '</div>' : '') + '</li>';
   }

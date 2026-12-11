@@ -109,18 +109,8 @@ def goals(world, content, person, options: dict | None = None, offers: list | No
     if counter.sign_on_cfg(content)["required"] and not counter.signed_on(person):
         missing, step = refusals.enter_refusal(world, content, person, _any_dungeon(world), "sign on at the guild hall first")
         out.append({"id": "sign_on", "text": "Sign on with the adventurers' guild", "step": step})
-    elif not dungeons:
-        missing, step = refusals.discovery_refusal(world, content, person)
-        out.append({"id": "hear_of_a_dungeon", "text": "Hear of a dungeon", "step": step})
     else:
-        first = next((d for d in dungeons if d["can_enter"]), dungeons[0])
-        party = first.get("party") or {}
-        if not party.get("ok", True):
-            out.append({"id": "party", "text": f"Find companions: a dungeon takes {party['min']} to {party['max']}", "step": party.get("next_step")})
-        elif first["can_enter"]:
-            out.append({"id": "enter", "text": f"Go into {first['name']}", "step": {"kind": "info", "label": "Choose the companions and the run in the Dungeons window"}})
-        else:
-            out.append({"id": "reach", "text": f"Travel to {first['name']}", "step": first.get("next_step")})
+        out.extend(_dungeon_goals(world, content, person, options or {}, dungeons))
     for order in orders(world, content, person):
         if order["state"] != "ready to collect":
             ready = f", ready in about {order['ready_in']['label']}" if order.get("ready_in") else ""
@@ -128,6 +118,113 @@ def goals(world, content, person, options: dict | None = None, offers: list | No
     if not out:
         out.append(_idle(world, content, person))
     return out
+
+
+def _timed(beats: int, content) -> dict:
+    return {"kind": "timed", "beats": beats, "label": costs.duration_label(beats, content)}
+
+
+def _dungeon_goals(world, content, person, options: dict, dungeons: list) -> list:
+    """The goals that lead to a dungeon, in order. Only a dungeon the character's rank allows is ever the goal (one above it is on the board to be
+    heard of, not to be walked to). Each state has a step the page can press: take companions along, wait for them, walk to the mouth, go in. After a
+    run, or when only dungeons above the rank are known, the town's own chain (_town_goals) comes before a call to hear of another."""
+    if not dungeons:
+        missing, step = refusals.discovery_refusal(world, content, person)
+        return [{"id": "hear_of_a_dungeon", "text": "Hear of a dungeon", "step": step}]
+    allowed = ranks.index(content, ranks.party_rank(content, [person]))
+    fit = [d for d in dungeons if ranks.index(content, d["rank"]) <= allowed]
+    if not fit:
+        found = _town_goals(world, content, person)
+        missing, step = refusals.discovery_refusal(world, content, person)
+        return found + [{"id": "hear_of_a_dungeon", "text": "Hear of a dungeon you can enter", "step": step}]
+    d = min(fit, key=lambda d: (not d["can_enter"], not d["here"], (d.get("time") or {}).get("beats", 0), d["id"]))
+    party = d.get("party") or {}
+    followers = options.get("followers") or []
+    have, need = party.get("have", 1), party.get("min", 2)
+    out = []
+    if have < need:
+        coming = [f for f in followers if f["coming"]]
+        if coming and have + len(coming) >= need:  # they were asked: the thing to do is let them arrive
+            beats = max(f["arrives_in"] for f in coming) + 1
+            names = " and ".join(f["name"] for f in coming)
+            out.append({"id": "wait_for_party", "text": f"Wait for {names} to reach you",
+                        "step": {"kind": "wait", "label": f"Wait for {names} (about {costs.duration_label(beats, content)})", "beats": beats, "time": _timed(beats, content)}})
+        else:
+            step = _party_step(world, content, person, need - have - len(coming)) or party.get("next_step")
+            out.append({"id": "party", "text": f"Find companions: a dungeon takes {party.get('min', 2)} to {party.get('max', 6)}", "step": step})
+    elif d["can_enter"]:
+        here = [f["id"] for f in followers if f["here"]]
+        out.append({"id": "enter", "text": f"Go into {d['name']}",
+                    "step": {"kind": "enter", "dungeon": d["id"], "companions": here, "label": f"Go into {d['name']}", "beats": 0}})
+    else:
+        out.append({"id": "reach", "text": f"Travel to {d['name']}", "step": d.get("next_step")})
+    return out + _town_goals(world, content, person)
+
+
+def _party_step(world, content, person, how_many: int) -> dict | None:
+    """Ask the people nearest the character's own strength along, when they stand where companions are asked: a "party" step the page sends as it
+    sends any other (POST /api/player/party). None away from the guild hall or an inn (the party's own next step is the walk there)."""
+    from . import party
+    if how_many < 1 or not party.asking_place(world, content, person) or person.shift or person.trip is not None:
+        return None
+    picks = party.candidates(world, content, person)[:how_many]
+    if not picks:
+        return None
+    names = " and ".join(world.npcs[c].name for c in picks)
+    beats = max([party.walk_beats(world, content, person, world.npcs[c])[0] or 0 for c in picks] + [0])
+    when = f" (they reach you in about {costs.duration_label(beats, content)})" if beats else ""
+    return {"kind": "party", "label": f"Ask {names} to come along{when}", "companions": list(party.members(world, person.id)) + picks,
+            "beats": beats, "time": _timed(beats, content) if beats else {"kind": "instant", "beats": 0, "label": costs.INSTANT_LABEL}}
+
+
+def _closed_to_wait(world, content, step: dict | None, why: str) -> dict | None:
+    """A walk to a place that is shut becomes a wait until it opens: a step the page can press, not a walk to a locked door."""
+    if step is not None and step.get("kind") == "move" and step.get("open") is False and step.get("opens") is not None:
+        wait = refusals._wait_step(world, content, step["opens"], why)
+        wait["time"] = _timed(wait["beats"], content)
+        wait["label"] = f"Wait until {step['opens'] % 24:02d}:00 ({wait['time']['label']})"
+        return wait
+    return step
+
+
+def _town_goals(world, content, person) -> list:
+    """What a character who is not on a dungeon's errand does next, most useful first: leave the wild and go back to a settlement, sell what they
+    carry, make the first purchase (a healing potion), hunt for coin and experience. Each is a goal with a step; the first that applies leads."""
+    from . import pack, party
+    out = []
+    here_site = world.sites.get(person.site)
+    if here_site is None or here_site.kind != "settlement":
+        step = refusals.step_to(world, content, person, {"guild_hall"}, "Head back to town")
+        if step is not None:
+            out.append({"id": "return", "text": "Head back to town", "step": step})
+            return out  # nothing else is done in the open country
+    for row in pack.rows(world, content, person):
+        if row.get("step"):
+            out.append({"id": "sell", "text": "Sell what you carry", "step": row["step"]})
+            break
+    potion = content.config["combat"]["potion_item"]
+    if (person.inventory or {}).get(potion, 0) < 1 and "buy_potion" in content.actions:
+        step = _menu_step(world, content, person, "buy_potion")
+        price = costs.describe(world, content, person, "buy_potion", None)["cost"]["coin"]
+        if step is not None and person.wealth >= price:
+            out.append({"id": "first_purchase", "text": "Buy a healing potion", "step": _closed_to_wait(world, content, step, "Buy a healing potion")})
+    hunt = _menu_step(world, content, person, "hunt_wild", "near")
+    if hunt is not None:
+        out.append({"id": "hunt", "text": "Hunt for coin and experience", "step": _closed_to_wait(world, content, hunt, "Hunt")})
+    return out
+
+
+def _menu_step(world, content, person, action: str, target=None) -> dict | None:
+    """The step for one of the player's menu actions: the action itself when it can be taken here, else the menu's own next step toward it."""
+    from .agents import player_menu
+    entries = [e for e in player_menu(world, content, person, adventure=True) if e["action"] == action and (target is None or e["target"] == target)]
+    found = next((e for e in entries if e["eligible"]), None)
+    if found is not None:
+        return {"kind": "action", "action": action, "target": found["target"], "time": found["time"], "cost": found["cost"], "label": found["verb"]}
+    for e in entries:
+        if e.get("next_step"):
+            return e["next_step"]
+    return None
 
 
 def _any_dungeon(world):

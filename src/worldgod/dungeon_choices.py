@@ -73,12 +73,15 @@ def enter_dungeon(world, content, person, dungeon_id, companion_ids, choices: di
     except ValueError as error:  # a member who cannot fight (not of the combat caste) is a refusal, not a crash
         return _refused(str(error))
     rng = random.Random(f"{world.seed}:enter:{person.id}:{n}")
+    purses = {m.id: m.wealth for m in members}
     record = expedition.run(world, content, dungeon, party, rng, cycle=n, policy=dict(choices or {}))
+    record["coin_by"] = {m.id: round(m.wealth - purses[m.id], 2) for m in members}  # what each member's purse gained (for the result summary)
     if record.get("outcome") in ("refused", "closed"):  # the run's own refusal, with its reason from its log
         record["reason"] = "; ".join(record["log"]) or f"the dungeon is {record['outcome']}"
         return record
 
-    if (choices or {}).get("loot", "sell") in ("carry", "keep"):
+    record["kept"] = (choices or {}).get("loot", "sell") in ("carry", "keep")  # carried out in the pack, or left with the market (for the result summary)
+    if record["kept"]:
         for item, qty in party.stash.items():
             person.inventory[item] = person.inventory.get(item, 0.0) + qty
     else:

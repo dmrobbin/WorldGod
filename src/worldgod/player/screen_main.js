@@ -11,10 +11,11 @@
 
   // A zone has a name from the engine when it has one; until then, its id.
   function zoneName(z) { return z.name || z.id; }
-  // Actions that matter most at a glance come first (collecting finished work), then whatever is open, then the refusals.
+  // Actions that matter most at a glance come first (collecting finished work), then whatever is open, then taking off gear (open, but
+  // not a thing to do first), then the refusals.
   function topActions(s, loc) {
     const menu = WG.town.verbList('');   // the same deduped list the place screen shows
-    const rank = e => (e.action === 'collect_gear' ? 0 : e.eligible ? 1 : 2);
+    const rank = e => (e.action === 'collect_gear' ? 0 : e.eligible ? (e.action === 'stow_piece' ? 2 : 1) : 3);
     return menu.map((e, i) => ({e: e, i: i})).sort((a, b) => rank(a.e) - rank(b.e) || a.i - b.i).map(x => x.e);
   }
 

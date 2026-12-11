@@ -137,3 +137,6 @@ def released_on_death(world, person) -> None:
         world.released_players.append(person.controlled_by)
         world.graves[person.id] = grave_of(world, person)
         _say(world, person, f"{person.name} has fallen, and their player returns to character creation.")
+        if person.story is not None or person.controlled_by:  # the last line of their own log (story.py): what happened to them, and why
+            cause = f", {person.cause_of_harm}" if person.cause_of_harm else ""
+            person.story = list(person.story or []) + [{"beat": world.cycle, "kind": "death", "group": "fights", "text": f"{person.name} has fallen{cause}."}]

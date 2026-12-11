@@ -53,7 +53,7 @@
       <div><span class="lab" id="whoLine">WorldGod</span><h1 id="placeName">Loading</h1></div>
     </div></div>
     <div class="window hot"><div class="in cell goal" id="goalCell">
-      <span class="tag goal" id="goalTag">Next</span><strong id="goalText" role="status" aria-live="polite">Loading the game...</strong><button type="button" id="goalStop" class="btn sm sys" hidden>Stop after this stretch</button><button type="button" id="goalStep" class="btn sm primary" hidden>Walk</button><button type="button" id="goalGo" class="btn sm sys" hidden>Carry on</button><span class="hatch" aria-hidden="true"></span>
+      <span class="tag goal" id="goalTag">Next</span><span class="goal-clock" id="goalClock"></span><strong id="goalText" role="status" aria-live="polite">Loading the game...</strong><button type="button" id="goalStop" class="btn sm sys" hidden>Stop after this stretch</button><button type="button" id="goalStep" class="btn sm primary" hidden>Walk</button><button type="button" id="goalGo" class="btn sm sys" hidden>Carry on</button><span class="hatch" aria-hidden="true"></span>
     </div></div>
     <div class="window clock-cell"><div class="in cell clock" id="clockCell">
       <div><span class="lab" id="clockDay">Day</span><b id="clockTime">--:--</b><span class="lab" id="clockBeat"></span></div>
@@ -84,7 +84,8 @@
             <p id="sessionMsg" class="msg" role="status" aria-live="polite">Loading...</p>
             <div class="row" id="startActions" hidden>
               <a class="btn" href="/">Open the studio</a>
-              <button type="button" class="btn primary" id="startRetry">Check again</button>
+              <button type="button" class="btn primary" id="newGame">Start a new game</button>
+              <button type="button" class="btn" id="startRetry">Check again</button>
             </div>
           </div>
         </div></div>
@@ -95,12 +96,16 @@
         <div class="window cool"><div class="in">
           <h2 class="window-head" id="createTitle" tabindex="-1">Create your character</h2>
           <div class="window-body">
-            <p class="hint">Only combat-caste classes are offered, since they are the ones that can enter dungeons.</p>
+            <div id="fallenBox" class="stack" hidden></div>
+            <p id="cIntro" class="hint" hidden></p>
+            <p class="hint">Choose your starting class. You can learn others later.</p>
             <div class="fields">
               <label class="field"><span>Name</span><input id="cName" type="text" value="Adventurer" maxlength="40" autocomplete="off"></label>
-              <label class="field"><span>Class</span><select id="cClass"></select></label>
             </div>
-            <p id="cDesc" class="hint"></p>
+            <fieldset class="class-picker">
+              <legend class="lab">Class</legend>
+              <div id="cClasses" class="class-list" role="radiogroup" aria-label="Class"></div>
+            </fieldset>
             <div class="row"><button id="cMake" type="button" class="btn primary">Create character</button></div>
             <p id="createMsg" class="msg" role="status" aria-live="polite"></p>
           </div>
@@ -595,6 +600,12 @@
         <button type="button" class="btn primary" id="classYes"></button>
       </div>
     </div>
+  </div></div>
+</dialog>
+<dialog id="runDialog" class="class-dialog" aria-labelledby="runTitle">
+  <div class="window cool"><div class="in">
+    <div class="window-body" id="runBody"></div>
+    <div class="cmp-acts"><button type="button" class="btn primary" id="runClose">Close</button></div>
   </div></div>
 </dialog>
 <script src="/play/core.js"></script>

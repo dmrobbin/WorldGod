@@ -697,7 +697,8 @@ def ability_views(abilities: dict, actor, allies, enemies) -> list[dict]:
         else:  # self-only
             targets = [actor.key]
         view = {"id": ability_id, "label": spec.get("label", ability_id), "mp": spec["mp"],
-                "usable": actor.mp >= spec["mp"] and not _has(actor, "silence"), "targets": targets}
+                "usable": actor.mp >= spec["mp"] and not _has(actor, "silence"), "targets": targets,
+                "description": spec.get("description", "")}  # what it does, in words ('' until written: docs/DESCRIPTIONS_TODO.md)
         if spec["target"] in ("all_enemies", "all_allies"):  # hits every standing foe or ally: no target to pick
             view["area"] = True
         views.append(view)

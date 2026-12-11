@@ -7,6 +7,8 @@
 # intents: the verbs that are not actions (sleep, stop playing).
 # keys:    what the keys do. The page owns the bindings: change this list when the page does.
 # howto:   short guides, step by step.
+# first_hour: the lines said once to a new player at the moments of their first hour (help.first_hour_line). The text is left empty until it is
+#          written (docs/DESCRIPTIONS_TODO.md): an empty text is simply not said. `where` says when the line shows.
 
 groups:
   craft: "Make gear or goods from the stock your region holds. What you make lies in the region until someone takes it up."
@@ -204,6 +206,50 @@ terms:
     label: Logged off and standing in
     text: "When you stop playing, your character rests where you left them. If you are gone for long they stand in: they still eat and keep their place, but nothing can reach them."
     see: [rest]
+  - id: might
+    label: "Might"
+    text: "A boost to the strength of your abilities. Your rank and some passives raise your Might."
+    see: [attack, skill]
+  - id: dodge
+    label: "Dodge"
+    text: "Your chance to slip a blow completely and take no damage. Passives and gear raise your Dodge."
+    see: [speed]
+  - id: critical_chance
+    label: "Critical chance"
+    text: "Your chance for a blow to strike true and hit far harder than usual."
+    see: [attack]
+  - id: resistances
+    label: "Resistances"
+    text: "The share of one kind of damage, such as fire or frost, that you shrug off. Mostly found on gear."
+    see: [ward, armour]
+  - id: levy
+    label: "Levy"
+    text: "Coin collected from the people of a region as tax or tithe. A levy owed to you shows on your sheet, with the time the coin arrives."
+    see: [coin]
+  - id: hunt
+    label: "Hunt"
+    text: "A trip out from a gate after wild creatures. A hunt takes time and ends in a fight, which you can break off on your turn."
+    see: [wild]
+  - id: stand_in
+    label: "Stand-in"
+    text: "What your character becomes when you stay logged off for long. Nothing can harm a stand-in, and your character is yours again when you return."
+    see: [logged_off]
+  - id: slow
+    label: "Slow"
+    text: "A slowed fighter acts later, misses more often and is easier to hit."
+    see: [speed]
+  - id: hurt_states
+    label: "Unhurt, hurt, bloodied"
+    text: "How a foe is holding up. Unhurt means untouched, hurt means some health is gone, and bloodied means close to falling."
+    see: [hit_points]
+  - id: reach
+    label: "Reach"
+    text: "A stretch of a river. A place described as off a reach lies beside that stretch of water."
+    see: [zone, travel]
+  - id: zone
+    label: "Zone"
+    text: "One piece of land within a region, such as a stretch of forest or marsh. Roads lead from zone to zone, and dungeons sit inside them."
+    see: [travel, dungeon]
 
 howto:
   - id: first_dungeon
@@ -230,3 +276,11 @@ howto:
     steps:
       - "Open Rest. The list is in the order that helps you most."
       - "Treat wounds at an infirmary is exact; a healing potion is quick; an inn or the guild hall is slow and cheap."
+
+first_hour:
+  - {id: welcome, where: "the start screen, above the Start a new game button", text: "Looking for a life worth telling? The guild is hiring, the dungeons are waiting, and your story has no ending yet."}
+  - {id: begin, where: "the log, once, when the character is made: where and with what they start", text: "Your story starts in town, with a little coin to your name. The guild hall is a fine first stop."}
+  - {id: midnight, where: "the log, once, when the character is made: it is midnight and the shops open at 08:00", text: "The city sleeps. You have just awakened. The shops open in the morning, so rest or wait until then."}
+  - {id: signed_on, where: "the log, once, after signing on at the guild hall", text: "Your name is on the guild's books. Read the notice board and pick your first dungeon."}
+  - {id: companion_on_way, where: "the log, once, after the first companion is asked to come along", text: "Someone has agreed to fight beside you. The Party window shows how long your new companion will take to arrive."}
+  - {id: after_first_clear, where: "the end of the result card, after the character's first cleared dungeon", text: "Your first dungeon, conquered. Sell your loot, mend your wounds, and go find a bigger one."}

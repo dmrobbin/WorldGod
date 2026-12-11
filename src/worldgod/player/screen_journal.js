@@ -41,6 +41,7 @@
       box.innerHTML = j.goals && j.goals.length
         ? '<ul class="rows">' + j.goals.map(goalRow).join('') + '</ul>'
         : WG.empty('Busy for now', 'What you are doing is on the goal bar. Your next goal comes back when you are free.');
+      if (j.fallen) box.insertAdjacentHTML('afterbegin', WG.fallenCard(j.fallen));
     });
   }
   function drawHeard() {

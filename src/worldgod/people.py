@@ -41,7 +41,7 @@ def party_view(world, content, person) -> dict:
         other = world.npcs[cid]
         candidates.append({"id": cid, "name": other.name, "cls": other.cls, "rank": other.rank, "level": other.level,
                            "here": other.place == person.place and other.site == person.site,
-                           "look": knowledge.look(content, person.power, other.power), "condition": _condition(world, other),
+                           **party.fit(content, person, other), "condition": _condition(world, other),
                            "step": _act(world, content, person, "ask_along", cid, f"Ask {other.name} to come along")})
     kinds = (content.config.get("companions") or {}).get("places", ["guild_hall", "inn"])
     where = " or ".join(content.places["kinds"][k]["label"].lower() for k in kinds if k in content.places["kinds"])

@@ -42,8 +42,40 @@ def line(content, action_id: str) -> str:
     return fill(content, action.get("help") or (data(content).get("groups") or {}).get(group, ""))
 
 
+FIRST_HOUR = ("welcome", "begin", "midnight", "signed_on", "companion_on_way", "after_first_clear")
+
+
+def first_hour_line(content, line_id: str) -> str:
+    """One of the lines said once to a new player (help.yaml `first_hour`). '' while it is unwritten: nothing is said then."""
+    row = next((r for r in data(content).get("first_hour") or [] if r.get("id") == line_id), None)
+    return fill(content, (row or {}).get("text", "")).strip()
+
+
 def intent_line(content, intent: str) -> str:
     return fill(content, (data(content).get("intents") or {}).get(intent, ""))
+
+
+INTENT_VERBS = {"sleep_at_inn": "Sleep at the inn", "sleep_at_home": "Sleep at home", "log_off": "Stop playing here"}   # the verbs that are not actions
+
+
+def commands(content) -> list:
+    """Every command a player has, wherever they stand: [{id, kind ("action" | "intent"), verb, group, where, help, written}]. The adventure menu's
+    own groups only (the realm's levers, crime, research and skill fights are not a player's adventure), then the three intents. `help` is the line
+    the Help window shows (the action's own, else its group's, else ''), and `written` says whether it is the action's own."""
+    from . import costs
+    hidden = set((content.config.get("menu") or {}).get("adventure_hides") or [])
+    out = []
+    for action_id, action in content.actions.items():
+        group = costs.group_of(content, action_id)
+        if group in hidden:
+            continue
+        verb = str(action.get("verb") or action.get("label") or action_id).replace("{target}", "something")
+        out.append({"id": action_id, "kind": "action", "verb": verb, "group": group, "where": costs.where_of(content, action_id),
+                    "help": line(content, action_id), "written": bool(action.get("help"))})
+    for intent, verb in INTENT_VERBS.items():
+        text = intent_line(content, intent)
+        out.append({"id": intent, "kind": "intent", "verb": verb, "group": "rest", "where": "anywhere", "help": text, "written": bool(text)})
+    return out
 
 
 def view(content, q: str = "", term: str = "") -> dict:
@@ -57,7 +89,9 @@ def view(content, q: str = "", term: str = "") -> dict:
     keys = [k for k in d.get("keys") or [] if not needle or needle in (k["keys"] + " " + k["does"]).lower()]
     howto = [{"id": h["id"], "label": h["label"], "steps": [fill(content, s) for s in h["steps"]]} for h in d.get("howto") or []]
     howto = [h for h in howto if not needle or needle in (h["label"] + " " + " ".join(h["steps"])).lower()]
-    out = {"keys": keys, "howto": howto}
+    every = commands(content)
+    out = {"keys": keys, "howto": howto,
+           "commands": [c for c in every if not needle or needle in (c["verb"] + " " + c["help"]).lower()]}
     if term:
         found = next((r for r in rows if r["id"] == term), None)
         if found is None:
@@ -65,7 +99,7 @@ def view(content, q: str = "", term: str = "") -> dict:
         out["term"] = found
     chosen = [r for r in rows if not needle or needle in r["label"].lower() or needle in r["text"].lower()]
     out.update({"terms": chosen, "count": len(chosen), "total": len(rows),
-                "empty": "Nothing in the glossary, the keys or the guides matches. Try one word, such as rank or party." if not (chosen or keys or howto) else ""})
+                "empty": "Nothing in the glossary, the keys or the guides matches. Try one word, such as rank or party." if not (chosen or keys or howto or out["commands"]) else "", "commands_total": len(every)})
     return out
 
 
@@ -77,7 +111,7 @@ def help_problems(c) -> list[str]:
     d = c.help
     if d is None:
         return errors  # a folder without help.yaml has no Help window: nothing to check
-    unknown = set(d) - {"groups", "intents", "keys", "terms", "howto"}
+    unknown = set(d) - {"groups", "intents", "keys", "terms", "howto", "first_hour"}
     if unknown:
         errors.append(f"help.yaml: unknown sections {sorted(unknown)}")
     ids = [t.get("id") for t in d.get("terms") or []]
@@ -91,11 +125,18 @@ def help_problems(c) -> list[str]:
             if s not in ids:
                 errors.append(f"help.yaml: term {t['id']} points to {s!r}, which is not a term")
     texts = [t.get("text", "") for t in d.get("terms") or []] + list((d.get("groups") or {}).values()) + list((d.get("intents") or {}).values()) \
-        + [a.get("help", "") for a in c.actions.values()] + [s for h in d.get("howto") or [] for s in h.get("steps", [])]
+        + [a.get("help", "") for a in c.actions.values()] + [s for h in d.get("howto") or [] for s in h.get("steps", [])] \
+        + [r.get("text", "") for r in d.get("first_hour") or []]
     for text in texts:
         for name in re.findall(r"\{(\w+)\}", text or ""):
             if name not in PLACEHOLDERS:
                 errors.append(f"help text uses {{{name}}}, which is not one of {', '.join(PLACEHOLDERS)}: {text[:60]!r}")
+    said = [r.get("id") for r in d.get("first_hour") or []]
+    if d.get("first_hour") is not None and sorted(said, key=str) != sorted(FIRST_HOUR):
+        errors.append(f"help.yaml: first_hour must hold exactly the lines {', '.join(FIRST_HOUR)} (it holds {said})")
+    for r in d.get("first_hour") or []:
+        if not isinstance(r.get("text", ""), str) or not str(r.get("where", "")).strip():
+            errors.append(f"help.yaml: first_hour line {r.get('id')!r} needs a `where` and a text (the text may be empty until written)")
     for group in d.get("groups") or {}:
         if group not in MENU_GROUPS:
             errors.append(f"help.yaml: groups names {group!r}, which is not an action group")

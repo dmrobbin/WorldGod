@@ -1,29 +1,69 @@
-/* Session and character creation: the two screens before play begins. */
+/* Session and character creation: a new game (POST /api/session/newgame), the class cards (GET /api/player/options) with each class's
+   starting abilities, the welcome line of a new game, the first-hour lines said at creation, and the note of a fallen character with the way on. */
 (function () {
   'use strict';
   const WG = window.WG;
   const $ = WG.$, esc = WG.esc;
-  let classes = [];
+  let cards = [];            // the class cards, as the engine gave them
+  let defaultId = 'swordsman';
+  let intro = '';            // the welcome line of a new game (empty until it is written)
 
-  function showClassNote() {
-    const c = classes.find(x => x.id === $('cClass').value);
-    $('cDesc').textContent = c && c.description ? c.description : '';
+  function abilityHtml(a) {
+    return '<li><span><b>' + esc(a.label) + '</b> <small class="muted">' + esc(WG.pretty(a.kind)) + ' · level ' + esc(a.level) + '</small>' +
+      (a.sure === false ? ' ' + WG.tag('may not unlock yet', 'dim') : '') + '</span>' +
+      (a.description ? '<small>' + esc(a.description) + '</small>' : '') + '</li>';
+  }
+  function cardHtml(c) {
+    const facts = [];
+    if ((c.strengths || []).length) facts.push('<dt>Strengths</dt><dd>' + esc(c.strengths.join(', ')) + '</dd>');
+    if ((c.kit || []).length) facts.push('<dt>Starting kit</dt><dd>' + esc(c.kit.join(', ')) + '</dd>');
+    if ((c.wears || []).length) facts.push('<dt>Wears</dt><dd>' + esc(c.wears.join(', ')) + '</dd>');
+    const abilities = c.abilities || [];
+    return '<label class="choice class-card"><input type="radio" name="cClass" value="' + esc(c.id) + '"' + (c.id === defaultId ? ' checked' : '') + '>' +
+      '<span class="t"><span class="cc-head"><b>' + esc(c.label || c.id) + '</b>' + (c.role ? '<small class="muted">' + esc(c.role) + '</small>' : '') + '</span>' +
+      (c.description ? '<small class="cc-desc">' + esc(c.description) + '</small>' : '') +
+      (facts.length ? '<dl class="facts cc-facts">' + facts.join('') + '</dl>' : '') +
+      (abilities.length ? '<span class="lab cc-lab">Abilities</span><ul class="cc-abilities">' + abilities.map(abilityHtml).join('') + '</ul>' : '') +
+      '</span></label>';
+  }
+  // The starting class comes first and is preselected, so the default is the first thing the player sees.
+  function drawCards() {
+    const first = cards.filter(c => c.id === defaultId), rest = cards.filter(c => c.id !== defaultId);
+    $('cClasses').innerHTML = first.concat(rest).map(cardHtml).join('');
   }
   async function loadClasses() {
     const j = await WG.get('/api/player/options');
-    classes = j.classes || [];
-    $('cClass').innerHTML = classes.map(c => '<option value="' + esc(c.id) + '">' + esc(c.label || c.id) + '</option>').join('');
-    showClassNote();
+    cards = j.classes || [];
+    if (j.default) defaultId = j.default;
+    drawCards();
   }
-  $('cClass').addEventListener('change', showClassNote);
 
+  // A new game: a fresh world on the config's defaults, then the creation screen. Its welcome line (if written) shows above the cards.
+  async function newGame() {
+    const j = await WG.post('/api/session/newgame', {});
+    if (!j.ok) { WG.toast('The game did not start', j.error || 'Try again in a moment.', 'err'); return; }
+    intro = j.intro || '';
+    if (j.classes && (j.classes.classes || []).length) { cards = j.classes.classes; defaultId = j.classes.default || defaultId; drawCards(); }
+    await WG.refresh();
+  }
+  WG.openCreate = function () { $('cName').focus(); return {ok: true, text: ''}; };
+
+  $('newGame').addEventListener('click', newGame);
+  $('fallenBox').addEventListener('click', e => {
+    if (e.target.closest('button[data-newgame]')) newGame();
+    if (e.target.closest('button[data-make]')) WG.openCreate();
+  });
   $('cMake').addEventListener('click', async () => {
+    const pick = document.querySelector('input[name="cClass"]:checked');
+    if (!pick) { $('createMsg').textContent = 'Choose a class first.'; $('createMsg').className = 'msg bad'; return; }
     $('cMake').disabled = true;
-    const j = await WG.post('/api/player/create', {player: WG.PLAYER, spec: {name: $('cName').value || 'Adventurer', classes: [$('cClass').value]}});
+    const j = await WG.post('/api/player/create', {player: WG.PLAYER, spec: {name: $('cName').value || 'Adventurer', classes: [pick.value]}});
     $('cMake').disabled = false;
     $('createMsg').textContent = j.ok ? 'Created. Choose an action.' : j.error;
     $('createMsg').className = 'msg ' + (j.ok ? 'good' : 'bad');
-    if (j.ok) await WG.refresh();
+    if (!j.ok) return;
+    ((j.character && j.character.first_hour) || []).forEach(line => WG.toast('A note for you', line));
+    await WG.refresh();
   });
   $('startRetry').addEventListener('click', async () => {
     $('sessionMsg').textContent = 'Checking...';
@@ -43,7 +83,7 @@
     },
     onState: async function (state) {
       if (!state.started) {
-        $('sessionMsg').textContent = 'No session yet. Start one in the studio first.';
+        $('sessionMsg').textContent = 'No session yet. Start a new game, or start one in the studio.';
         $('sessionMsg').className = 'msg';
         $('startActions').hidden = false;
         return;
@@ -52,9 +92,16 @@
       $('sessionMsg').className = 'msg';
       $('startActions').hidden = true;
       if (!state.character) {
+        const fallen = state.fallen_note && state.fallen_note.name ? state.fallen_note : null;
+        $('fallenBox').hidden = !fallen;
+        $('fallenBox').innerHTML = fallen ? WG.fallenCard(fallen,
+          '<button type="button" class="btn primary" data-newgame>Start a new game</button>' +
+          '<button type="button" class="btn" data-make>Make a new character</button>') : '';
+        $('cIntro').hidden = !intro;
+        $('cIntro').textContent = intro;
         $('createMsg').textContent = state.fallen ? 'Your character has fallen. Create another to continue.' : '';
         $('createMsg').className = 'msg';
-        if (!$('cClass').options.length) await loadClasses();
+        if (!cards.length) await loadClasses();
       }
     },
   };

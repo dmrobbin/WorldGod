@@ -294,6 +294,9 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
                 record["log"].append(f"{person.name} is promoted to rank {person.rank}.")
                 world.events.append(Event(cycle=cycle, kind="rank", actor=person.id,
                                           text=f"{person.name} is promoted to rank {person.rank}."))
+    # what each member came out with, for the result summary (runsummary.py); read only, nothing in the simulation looks at these
+    record["xp_by"] = {person.id: round(xp_earned[person.id], 2) for person in survivors}
+    record["hurt"] = [person.name for person in survivors if person.id not in downed and fighters[person.id].hp < fighters[person.id].max_hp - 1e-6]
     return _finish(world, record)
 
 

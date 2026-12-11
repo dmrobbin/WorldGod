@@ -216,7 +216,8 @@ input[type="checkbox"] { width: 20px; height: 20px; margin: 0; accent-color: var
 .alert.err .src, .alert.err .x:hover { color: var(--danger); }
 .alert.err .src::after { background: repeating-linear-gradient(135deg, var(--danger) 0 2px, transparent 2px 6px); }
 .toasts { position: fixed; z-index: 40; top: var(--s4); right: var(--s4); width: min(380px, calc(100vw - 2 * var(--s4))); display: grid; gap: var(--s2); pointer-events: none; }
-.toasts > * { pointer-events: auto; }
+.toasts > * { pointer-events: none; }
+.toasts .x { pointer-events: auto; }   /* a notice floats over the page without taking its clicks, but its own close button works */
 /* the god's view: only there when the studio runs with --god; the numbers the character would not know */
 .god-drawer { position: fixed; z-index: 39; left: var(--s4); bottom: var(--s4); max-width: min(520px, calc(100vw - 2 * var(--s4))); background: var(--panel-solid); border: 1px solid var(--signal); color: var(--ink); font: var(--fs-small) var(--mono); }
 .god-drawer summary { cursor: pointer; padding: var(--s2) var(--s3); color: var(--signal); }
@@ -272,6 +273,7 @@ li.shut .scroll { border: 0; border-top: 1px solid var(--line); max-height: 18re
 .clock { text-align: right; justify-content: flex-end; }
 .clock b { display: block; font: 700 var(--fs-title) var(--mono); }
 .clock .lab { display: block; }
+.goal-clock { display: none; }
 .turn-strip { grid-column: 1 / -1; }
 .col-main { display: grid; gap: var(--gap); min-width: 0; align-content: start; padding-bottom: 4.5rem; }   /* room for the sticky menu bar (about 46 to 66 px) so the last panel scrolls clear of it */
 .col-side { display: grid; gap: var(--gap); min-width: 0; align-content: start; }
@@ -409,6 +411,9 @@ details.cluster > summary:hover { background: var(--hover); }
   .shell { padding: var(--s2) var(--s3) var(--s5); }
   .topbar { grid-template-columns: minmax(0, 1fr); }
   .clock-cell { display: none; }
+  /* on a phone the clock sits on its own line above the goal, so the goal sentence keeps the room it needs */
+  .topbar .goal { flex-wrap: wrap; }
+  .goal-clock { display: block; order: -1; flex: 0 0 100%; font: 600 var(--fs-label)/1.2 var(--mono); color: var(--muted); white-space: nowrap; }
   .bar-wrap { margin: 0 calc(var(--s3) * -1); }
   .menubar { padding: 1px 0 0; clip-path: none; }
   .menubar ul { grid-template-columns: repeat(5, minmax(0, 1fr)); }
@@ -690,3 +695,23 @@ details.sec > summary:focus-visible { outline: 2px solid var(--accent); outline-
 /* Text size: the page is sized in rem, so a larger root size scales it all. */
 :root[data-text="large"] { font-size: 112.5%; }
 :root[data-text="largest"] { font-size: 125%; }
+
+/* G8: the class cards, a companion's fit, the fallen note */
+.class-picker { border: 0; margin: var(--s3) 0 0; padding: 0; min-width: 0; }
+.class-picker legend { padding: 0; margin-bottom: var(--s2); }
+.class-list { border: 1px solid var(--line); }
+.class-card .cc-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s2); }
+.class-card .cc-desc { color: var(--muted); }
+.class-card .cc-facts { margin: var(--s2) 0 0; font-size: var(--fs-small); }
+.class-card .cc-facts dt { margin: 0; }
+.class-card .cc-facts dd { margin: 0; }
+.class-card input { align-self: start; margin-top: 6px; }
+.class-card .cc-lab { display: block; margin-top: var(--s3); }
+.cc-abilities { list-style: none; margin: var(--s1) 0 0; padding: 0; display: grid; gap: var(--s2); }
+.cc-abilities li { display: grid; gap: 2px; }
+.fit-far { color: var(--lock); }
+.fallen-card { margin-bottom: var(--s3); }
+.fallen-card .cmp-acts { margin-top: var(--s3); }
+
+/* Ability and command descriptions are two lines (the pitch, then the facts): keep the break. */
+.row-btn .t small, .row-plain .t small, small.help, .cc-abilities small, p.desc { white-space: pre-line; }

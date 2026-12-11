@@ -641,6 +641,14 @@ combat:                    # fights between people and monsters, one turn at a t
   potion_sellers: [healer, physician]   # the classes that sell potions: the same as the infirmary's staff (places.yaml)
   potion_below: 0.5        # a fighter drinks a potion on an ally who is below this share of their hit points
 
+new_game:                  # a game started from the play page (session.new_game): the world a new tester gets, and who they can be
+  seed: starter            # the world's seed
+  scenario: none           # no scripted scenario: the plain world
+  mode: adventure          # the world waits for the player
+  start_tier: basic        # the classes the create screen offers (the advanced ones are reached by training)
+  start_class: swordsman   # the one chosen when the screen opens
+  shops_open_hour: 8     # the hour the town's shops open: the "Wait until" step the goal line offers at night
+
 guild:                     # the adventurers' guild of each city: enlists, rests and buys the loot adventurers carry
   start_purse: 60          # coin a guild starts with
   funding: 1.0             # coin the realm's treasury gives each guild each cycle (a social service, like subsidies)

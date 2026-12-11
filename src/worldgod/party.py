@@ -20,6 +20,8 @@ beat. Nothing here draws a random number, and a world with no party never touche
 """
 from __future__ import annotations
 
+import math
+
 from . import locations
 from .model import Event
 
@@ -235,5 +237,29 @@ def candidates(world, content, leader) -> list:
         if problem(world, content, leader, members(world, leader.id) + [oid]):
             continue
         out.append(other)
-    out.sort(key=lambda o: (not (o.place == leader.place and o.site == leader.site), -o.level, o.id))
+    out.sort(key=lambda o: closeness_key(leader, o))
     return [o.id for o in out[:cfg.get("menu_max", 8)]]
+
+
+def closeness_key(leader, other) -> tuple:
+    """Who to offer first: the people nearest the leader's own level (then in strength), those standing with them before the rest, then by id.
+    A newcomer is shown fighters like themselves, not the strongest captain of the hall."""
+    own = leader.power if leader.power > 0 else 1.0
+    return (abs(other.level - leader.level), abs(math.log(max(other.power, 1e-6) / own)),
+            not (other.place == leader.place and other.site == leader.site), other.id)
+
+
+def fit(content, leader, other) -> dict:
+    """How someone stands against the leader, for the list: {"fit": "weaker" | "suits" | "stronger" | "far_beyond", "fit_label", "look"}. It is the same
+    ratio of power that `knowledge.look` words, so the label never says more than the look does."""
+    from . import knowledge
+    ratio = other.power / leader.power if leader.power > 0 else float("inf")
+    if ratio < 0.5:
+        kind, label = "weaker", "weaker than you"
+    elif ratio < 2.0:
+        kind, label = "suits", "suits you"
+    elif ratio < 4.0:
+        kind, label = "stronger", "stronger than you"
+    else:
+        kind, label = "far_beyond", "far beyond you"
+    return {"fit": kind, "fit_label": label, "look": knowledge.look(content, leader.power, other.power)}

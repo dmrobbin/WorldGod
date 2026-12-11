@@ -338,6 +338,7 @@ def _recipe_actions(recipes: dict, config: dict) -> dict:
         if "brews" in rec:  # a consumable (a potion, camp kit): made into the maker's own things, not gear
             actions[rid] = {
                 "maker": rec.get("maker"),
+                **({"help": rec["help"]} if "help" in rec else {}),
                 "group": "craft", **_maker_place(config, rec.get("maker")),
                 "label": rec.get("label", rid),
                 "verb": rec.get("verb", ""),
@@ -356,6 +357,7 @@ def _recipe_actions(recipes: dict, config: dict) -> dict:
             requires["ground_gear_below"] = {kind: caps[kind]}  # no making into a glut
         actions[rid] = {
             "maker": rec.get("maker"),
+            **({"help": rec["help"]} if "help" in rec else {}),
             "group": "craft", **_maker_place(config, rec.get("maker")),
             "label": rec.get("label", rid),
             "verb": rec.get("verb", ""),

@@ -8,6 +8,7 @@
 
 # --- blacksmith: weapons and armour -------------------------------------------------
 craft_weapon:
+  help: "Is someone marching to war empty-handed? Forge iron weapons and put good steel in their grip. Every army starts at your anvil.\nBlacksmith work. Uses 2 iron, 1 coal and 1 lumber from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
   maker: blacksmith
   category: martial_weapon
   material: iron
@@ -18,6 +19,7 @@ craft_weapon:
   inputs: {iron: 2, coal: 1, lumber: 1}
 
 craft_mythril_weapon:
+  help: "Is plain iron no longer good enough? Forge mythril weapons fit for a legend. Somewhere a hero is waiting for exactly this blade.\nBlacksmith work, level 14 or higher. Uses 2 mythril, 1 coal and 1 lumber from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
   maker: blacksmith
   category: martial_weapon
   material: mythril
@@ -29,6 +31,7 @@ craft_mythril_weapon:
   inputs: {mythril: 2, coal: 1, lumber: 1}
 
 craft_brood_weapon:
+  help: "What better way to fight the brood than with their own shells? Forge brood-chitin weapons and turn their armour against them.\nBlacksmith work, level 10 or higher. Uses 2 brood parts, 1 coal and 1 lumber from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
   maker: blacksmith
   category: martial_weapon
   material: brood_parts
@@ -40,6 +43,7 @@ craft_brood_weapon:
   inputs: {brood_parts: 2, coal: 1, lumber: 1}
 
 craft_light_weapon:
+  help: "Does someone prefer quick hands to a heavy swing? Forge daggers and short blades. Small, sharp and always welcome.\nBlacksmith work, level 4 or higher. Uses 1 iron and 1 coal from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
   maker: blacksmith
   category: light_weapon
   material: iron
@@ -51,6 +55,7 @@ craft_light_weapon:
   inputs: {iron: 1, coal: 1}
 
 craft_armor:
+  help: "Who is going to stop all those blows? Forge iron armour and the answer is you. A sturdy coat sends someone home alive.\nBlacksmith work. Uses 1 iron and 2 wool from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
   maker: blacksmith
   category: heavy_armour
   material: iron
@@ -61,6 +66,7 @@ craft_armor:
   inputs: {iron: 1, wool: 2}
 
 craft_mythril_armor:
+  help: "Want protection worthy of a champion? Forge mythril armour. Few pieces will ever make you prouder.\nBlacksmith work, level 14 or higher. Uses 2 mythril and 2 wool from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
   maker: blacksmith
   category: heavy_armour
   material: mythril
@@ -72,6 +78,7 @@ craft_mythril_armor:
   inputs: {mythril: 2, wool: 2}
 
 craft_brood_armor:
+  help: "Why let all that good chitin go to waste? Forge brood-chitin armour and let a monster's hide guard a friend.\nBlacksmith work, level 10 or higher. Uses 2 brood parts from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
   maker: blacksmith
   category: heavy_armour
   material: brood_parts
@@ -83,6 +90,7 @@ craft_brood_armor:
   inputs: {brood_parts: 2}
 
 craft_light_armour:
+  help: "Does a fighter need to stay quick and stay in one piece? Rivet light armour. Room to move, with something between ribs and steel.\nBlacksmith work, level 6 or higher. Uses 1 iron and 3 wool from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
   maker: blacksmith
   category: light_armour
   material: iron
@@ -93,6 +101,7 @@ craft_light_armour:
   inputs: {iron: 1, wool: 3}
 
 craft_shield:
+  help: "Could someone use a wall they can carry? Forge iron shields. One good block and the buyer will thank you forever.\nBlacksmith work. Uses 2 iron and 1 lumber from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
   maker: blacksmith
   category: shield
   material: iron
@@ -104,6 +113,7 @@ craft_shield:
 
 # --- blacksmith: worn pieces --------------------------------------------------------
 craft_helmet:
+  help: "How many knocks can one head take? Forge iron helms and spare someone finding out.\nBlacksmith work, level 6 or higher. Uses 1 iron and 1 coal from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
   maker: blacksmith
   category: helmet
   material: iron
@@ -115,6 +125,7 @@ craft_helmet:
   inputs: {iron: 1, coal: 1}
 
 craft_mythril_helmet:
+  help: "Does a brilliant mind deserve brilliant protection? Forge mythril helms. A crown that actually does some work.\nBlacksmith work, level 14 or higher. Uses 1 mythril and 1 coal from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
   maker: blacksmith
   category: helmet
   material: mythril
@@ -126,6 +137,7 @@ craft_mythril_helmet:
   inputs: {mythril: 1, coal: 1}
 
 craft_gauntlets:
+  help: "Are bare knuckles taking a beating? Forge iron gauntlets. Busy hands deserve a hard shell.\nBlacksmith work, level 4 or higher. Uses 1 iron from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
   maker: blacksmith
   category: gauntlets
   material: iron
@@ -137,6 +149,7 @@ craft_gauntlets:
   inputs: {iron: 1}
 
 craft_greaves:
+  help: "Tired of seeing legs go unguarded? Forge iron greaves. Standing tall is easier with both shins intact.\nBlacksmith work, level 6 or higher. Uses 1 iron and 1 coal from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
   maker: blacksmith
   category: greaves
   material: iron
@@ -148,6 +161,7 @@ craft_greaves:
   inputs: {iron: 1, coal: 1}
 
 craft_belt:
+  help: "What is holding all that gear up? Forge iron belt buckles. Humble work that everyone ends up needing.\nBlacksmith work, level 2 or higher. Uses 1 iron from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
   maker: blacksmith
   category: belt
   material: iron
@@ -159,6 +173,7 @@ craft_belt:
   inputs: {iron: 1}
 
 craft_boots:
+  help: "Is there a long road with sharp stones ahead? Forge iron-shod boots. Good feet carry great deeds.\nBlacksmith work, level 4 or higher. Uses 1 iron and 1 wool from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
   maker: blacksmith
   category: boots
   material: iron
@@ -170,6 +185,7 @@ craft_boots:
   inputs: {iron: 1, wool: 1}
 
 craft_cloak:
+  help: "Is a cold night coming on? Weave cloaks and wrap some traveller in comfort. Style comes free.\nTailor work, level 2 or higher. Uses 2 wool from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
   maker: tailor
   category: cloak
   material: wool
@@ -182,6 +198,7 @@ craft_cloak:
 
 # --- artificer: staves, orbs, robes, and trinkets -------------------------------------
 craft_staff:
+  help: "Does a mage need something to point with? Carve staves and give raw talent a proper focus.\nArtificer work, level 6 or higher. Uses 2 gems and 2 lumber from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
   maker: artificer
   category: staff
   material: gems
@@ -193,6 +210,7 @@ craft_staff:
   inputs: {gems: 2, lumber: 2}
 
 craft_orb:
+  help: "Looking to put real wonder into someone's hands? Enchant orbs. Every spellcaster dreams of one that glows just so.\nArtificer work, level 14 or higher. Uses 1 gem and 1 mythril from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
   maker: artificer
   category: orb
   material: mythril
@@ -204,6 +222,7 @@ craft_orb:
   inputs: {gems: 1, mythril: 1}
 
 craft_robe:
+  help: "Where would a spellcaster be without something to swish? Sew robes fit for a future archmage.\nTailor work, level 4 or higher. Uses 3 wool from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
   maker: tailor
   category: robe
   material: wool
@@ -215,6 +234,7 @@ craft_robe:
   inputs: {wool: 3}
 
 craft_ring:
+  help: "Know someone who could use a little extra shine? Cut gem rings. Great power often comes in small sizes.\nArtificer work, level 8 or higher. Uses 1 gem and 1 iron from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
   maker: artificer
   category: ring
   material: gems
@@ -226,6 +246,7 @@ craft_ring:
   inputs: {gems: 1, iron: 1}
 
 craft_bracelet:
+  help: "Want elegance with some muscle behind the sparkle? Forge mythril bracelets. A wrist has never looked so important.\nArtificer work, level 14 or higher. Uses 1 mythril and 1 gem from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
   maker: artificer
   category: bracelet
   material: mythril
@@ -237,6 +258,7 @@ craft_bracelet:
   inputs: {mythril: 1, gems: 1}
 
 craft_amulet:
+  help: "Could someone use a charm close to the heart? Cut gem amulets and send luck out into the world.\nArtificer work, level 8 or higher. Uses 1 gem and 1 iron from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
   maker: artificer
   category: amulet
   material: gems
@@ -248,6 +270,7 @@ craft_amulet:
   inputs: {gems: 1, iron: 1}
 
 craft_earring:
+  help: "Is there room for one more bit of brilliance? Cut gem earrings. Tiny work, handsome reward.\nArtificer work, level 8 or higher. Uses 1 gem from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
   maker: artificer
   category: earring
   material: gems
@@ -259,6 +282,7 @@ craft_earring:
   inputs: {gems: 1}
 
 craft_pendant:
+  help: "Searching for something truly fine to hang around a neck? Forge mythril pendants. Heads will turn.\nArtificer work, level 14 or higher. Uses 1 mythril and 1 gem from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
   maker: artificer
   category: pendant
   material: mythril
@@ -271,6 +295,7 @@ craft_pendant:
 
 # --- consumables: made by the maker and carried, not worn. Used in fights and at camp (config.yaml `combat`). ---
 brew_healing_potion:
+  help: "What happens when your mana runs dry? Brew a Healing Potion at the infirmary. One swallow restores {potion_heal} health, no spellcraft needed. A bottle brewed today could save a life tomorrow.\nHealer work. Uses 1 herb from your region's stock and earns you coin. The potion goes into your Pack."
   maker: healer
   brews: healing_potion
   qty: 1
@@ -281,6 +306,7 @@ brew_healing_potion:
   price: 3
 
 make_camp_kit:
+  help: "Is your party too battered to go on? Pack a Camp Kit. In a dungeon's safe room, your companions can rest and win back much of their health. Bring one along, because the boss will not wait for you to feel better.\nArtificer work. Uses 1 lumber and 1 iron from your region's stock and earns you coin. The kit goes into your Pack. Each kit is used up after one rest."
   maker: artificer
   brews: camp_kit
   qty: 1
@@ -291,6 +317,7 @@ make_camp_kit:
   price: 4
 
 craft_brood_shield:
+  help: "What can stand up to a monster? A piece of a monster. Forge brood-chitin shields and let the brood take their own hits.\nBlacksmith work, level 10 or higher. Uses 2 brood parts and 1 lumber from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
   maker: blacksmith
   category: shield
   material: brood_parts
@@ -302,6 +329,7 @@ craft_brood_shield:
   inputs: {brood_parts: 2, lumber: 1}
 
 craft_brood_gauntlets:
+  help: "Want hands that look as dangerous as they are? Forge brood-chitin gauntlets, talons and all.\nBlacksmith work, level 10 or higher. Uses 1 brood part from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
   maker: blacksmith
   category: gauntlets
   material: brood_parts
@@ -313,6 +341,7 @@ craft_brood_gauntlets:
   inputs: {brood_parts: 1}
 
 craft_brood_greaves:
+  help: "Need leg guards with some bite to their history? Forge brood-chitin greaves. The previous owner will not be needing the shell.\nBlacksmith work, level 10 or higher. Uses 1 brood part and 1 wool from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
   maker: blacksmith
   category: greaves
   material: brood_parts
@@ -324,6 +353,7 @@ craft_brood_greaves:
   inputs: {brood_parts: 1, wool: 1}
 
 craft_brood_boots:
+  help: "Ever wanted to walk all over the brood? Forge brood-chitin boots and do exactly that.\nBlacksmith work, level 10 or higher. Uses 1 brood part and 1 wool from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
   maker: blacksmith
   category: boots
   material: brood_parts
@@ -335,6 +365,7 @@ craft_brood_boots:
   inputs: {brood_parts: 1, wool: 1}
 
 craft_brood_cloak:
+  help: "Fancy a cape with a story attached? Forge brood-hide capes. Nobody will ask whether you are tough.\nBlacksmith work, level 10 or higher. Uses 1 brood part and 1 wool from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
   maker: blacksmith
   category: cloak
   material: brood_parts
@@ -346,6 +377,7 @@ craft_brood_cloak:
   inputs: {brood_parts: 1, wool: 1}
 
 craft_wool_belt:
+  help: "Need a simple finishing touch? Weave sashes and belts. Quick work that ties an outfit together.\nTailor work, level 2 or higher. Uses 1 wool from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
   maker: tailor
   category: belt
   material: wool
@@ -357,6 +389,7 @@ craft_wool_belt:
   inputs: {wool: 1}
 
 craft_wool_gauntlets:
+  help: "Are cold fingers fumbling the reins? Weave riding gloves. Warm hands make a happy rider.\nTailor work, level 2 or higher. Uses 1 wool from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
   maker: tailor
   category: gauntlets
   material: wool

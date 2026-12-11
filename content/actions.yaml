@@ -645,6 +645,7 @@ proclaim_heir:
   effects:
     proclaim_heir: true
 enhance:
+  help: "Is a good piece of gear ready to be a great one? Put your hammer to the work and chase that next plus.\nRaises one piece of gear in your hands by +1, up to +{enhance_cap}. The owner pays whether the attempt succeeds or fails."
   group: craft
   verb: "Enhance {target}"
   label: enhanced {target}
@@ -689,6 +690,7 @@ buy_essence:
   effects:
     buy_essence: true
 enchant:
+  help: "Wish a piece of gear had a little magic of a very personal kind? Bind brood essence into the metal and wake something new.\nGives one unenchanted piece in your hands a lasting bonus. Uses one brood essence, the owner pays, and the attempt can fail."
   group: craft
   verb: "Enchant {target}"
   label: enchanted {target}
@@ -1241,6 +1243,7 @@ tend_sick:
     stability: 2
     earn: 3
 trade_grain:
+  help: "Is your purse looking thin? Load up on grain. Carry these sacks to people who need bread, and sell for a tidy sum. Every road is a chance to profit.\nBuys 3 grain at the local market price and puts the grain in your Pack."
   group: work
   verb: "Buy grain to carry"
   time: {kind: instant}       # a transaction at a counter: nothing but the exchange takes time (docs/TOWN_AND_TIME.md)
@@ -1257,6 +1260,7 @@ trade_grain:
       item: grain
       qty: 3
 trade_iron:
+  help: "Know a town where the forges are going hungry? Load up on iron. Heavy cargo, handsome returns.\nBuys 2 iron at the local market price and puts the iron in your Pack."
   group: work
   verb: "Buy iron to carry"
   time: {kind: instant}       # a transaction at a counter: nothing but the exchange takes time (docs/TOWN_AND_TIME.md)
@@ -1273,6 +1277,7 @@ trade_iron:
       item: iron
       qty: 2
 sell_held:
+  help: "Are your packs bulging? Sell your goods to the locals and turn that weight into coin.\nSells the trade goods you carry at local market prices, less tax, as far as the locals' coin goes."
   group: work
   verb: "Sell goods to the locals"
   time: {kind: instant}       # a transaction at a counter: nothing but the exchange takes time (docs/TOWN_AND_TIME.md)
@@ -1286,6 +1291,7 @@ sell_held:
   effects:
     trade_sell: true
 travel_trade:
+  help: "Is there a better price just over the border? Take the caravan and go find out. Fortune favours whoever shows up.\nTravels to a neighbouring region with your goods. Offered only when the trip would turn a profit."
   group: work
   verb: "Take the caravan to {target}"
   label: took the caravan to {target}
