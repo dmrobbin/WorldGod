@@ -60,17 +60,142 @@
     return p ? p.slot : null;
   }
 
+  // ---- The paper doll: a figure in the middle, the body slots round it with a leader line to each body point, the accessories in a
+  // column on the right. Every position lives in BOX, in one place. The stage is a 740 x 600 space; the figure is drawn 160 x 360 at
+  // (FIG_X, FIG_Y), scaled FIG_S. The boxes are placed in percent of the stage, so the boxes and the lines scale together.
+  const ORDER = ['head', 'neck', 'cape', 'torso', 'arms', 'waist', 'legs', 'boots', 'right_hand', 'left_hand', 'amulet', 'earring', 'accessory_1', 'accessory_2'];
+  const BODY = ORDER.slice(0, 10), ACCESSORY = ORDER.slice(10);
+  // The page's own words. right_hand is the figure's right hand, on the viewer's left; left_hand is on the viewer's right.
+  const LABEL = {head: 'Head', neck: 'Neck', cape: 'Cape', torso: 'Torso', arms: 'Arms', waist: 'Waist', legs: 'Legs', boots: 'Boots',
+    right_hand: 'Weapon hand', left_hand: 'Off hand', amulet: 'Amulet', earring: 'Earring', accessory_1: 'Accessory 1', accessory_2: 'Accessory 2'};
+  const LW = 740, LH = 600, BW = 140, BH = 72, BWA = 140;
+  const FIG_X = 188, FIG_Y = 64, FIG_S = 1.4;
+  const MINI = [180, 56, 240, 520];   // the small figure on the Main screen: the part of the stage it shows
+  // side: T above the head, L and R the body columns, A the accessory column (no leader line: an accessory has no body point).
+  // left, top: the box corner; anchor: the body point on the figure, in figure units. The right column sits well clear of the hands,
+  // and Neck and Torso have a clear row each, so their lines do not run into one another.
+  const BOX = {
+    head:        {side: 'T', left: 230, top: 8,   anchor: [80, 24]},
+    cape:        {side: 'L', left: 0,   top: 140, anchor: [44, 80]},
+    arms:        {side: 'L', left: 0,   top: 220, anchor: [22, 150]},
+    right_hand:  {side: 'L', left: 0,   top: 300, anchor: [22, 200]},
+    boots:       {side: 'L', left: 0,   top: 520, anchor: [66, 340]},
+    neck:        {side: 'R', left: 450, top: 112, anchor: [88, 58]},
+    torso:       {side: 'R', left: 450, top: 200, anchor: [104, 120]},
+    left_hand:   {side: 'R', left: 450, top: 300, anchor: [138, 200]},
+    waist:       {side: 'R', left: 450, top: 384, anchor: [100, 212]},
+    legs:        {side: 'R', left: 450, top: 464, anchor: [92, 280]},
+    amulet:      {side: 'A', left: 600, top: 112},
+    earring:     {side: 'A', left: 600, top: 196},
+    accessory_1: {side: 'A', left: 600, top: 280},
+    accessory_2: {side: 'A', left: 600, top: 364}
+  };
+  const boxW = k => BOX[k].side === 'A' ? BWA : BW;
+  const at = a => [FIG_X + a[0] * FIG_S, FIG_Y + a[1] * FIG_S];
+  // A leader line runs from the box edge nearest the figure to the body point.
+  function leadFrom(k) {
+    const b = BOX[k], p = at(b.anchor);
+    const x1 = b.side === 'L' ? b.left + boxW(k) : b.side === 'R' ? b.left : b.left + boxW(k) / 2;
+    const y1 = b.side === 'T' ? b.top + BH : b.top + BH / 2;
+    return 'M' + x1 + ' ' + y1 + ' L' + p[0].toFixed(1) + ' ' + p[1].toFixed(1);
+  }
+  function figure() {
+    return '<g class="pd-fig" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="miter" transform="translate(' + FIG_X + ' ' + FIG_Y + ') scale(' + FIG_S + ')">' +
+      '<path d="M42 70 H118 L128 200 H32 Z" stroke-dasharray="4 3" opacity=".55"/>' +
+      '<path d="M80 6 L100 16 L102 42 L80 52 L58 42 L60 16 Z"/>' +
+      '<path d="M73 52 H87 V66 H73 Z"/>' +
+      '<path d="M50 66 H110 L118 82 L116 196 L104 206 H56 L44 196 L42 82 Z"/>' +
+      '<path d="M42 82 L26 86 L16 184 L26 190 L36 190 L46 98 Z"/>' +
+      '<path d="M118 82 L134 86 L144 184 L134 190 L124 190 L114 98 Z"/>' +
+      '<path d="M14 190 H30 V212 H14 Z"/>' +
+      '<path d="M130 190 H146 V212 H130 Z"/>' +
+      '<path d="M56 206 H104 V216 H56 Z"/>' +
+      '<path d="M56 216 H79 L77 330 H58 Z"/>' +
+      '<path d="M81 216 H104 L102 330 H83 Z"/>' +
+      '<path d="M58 330 H77 L80 352 H52 Z"/>' +
+      '<path d="M83 330 H102 L108 352 H80 Z"/>' +
+      '</g>';
+  }
+  // The stage's art: the leader lines, the dots and the figure. Decoration only (aria-hidden); the boxes carry the words.
+  function stageArt() {
+    const leads = BODY.map(k => {
+      const p = at(BOX[k].anchor);
+      return '<path class="pd-lead" d="' + leadFrom(k) + '"/><circle class="pd-dot" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="2.5"/>';
+    }).join('');
+    return '<svg class="pd-art pd-art-d" viewBox="0 0 ' + LW + ' ' + LH + '" aria-hidden="true" focusable="false">' + leads + figure() + '</svg>' + miniArt('pd-art-m');
+  }
+  // The small figure on the Main screen: the same figure, cropped to its own box; the markers sit over it.
+  function miniArt(cls) {
+    return '<svg class="pd-art' + (cls ? ' ' + cls : '') + '" viewBox="' + MINI.join(' ') + '" aria-hidden="true" focusable="false">' + figure() + '</svg>';
+  }
+  const pct = v => v.toFixed(3) + '%';
+  // Where a box goes on the stage: left, top, width and height in percent of the stage.
+  function boxStyle(k) {
+    const b = BOX[k];
+    return 'left:' + pct(b.left / LW * 100) + ';top:' + pct(b.top / LH * 100) + ';width:' + pct(boxW(k) / LW * 100) + ';height:' + pct(BH / LH * 100);
+  }
+  // Where a marker goes on the small figure, in percent of its box.
+  function markStyle(k) {
+    const p = at(BOX[k].anchor);
+    return 'left:' + pct((p[0] - MINI[0]) / MINI[2] * 100) + ';top:' + pct((p[1] - MINI[1]) / MINI[3] * 100);
+  }
+  const labelOf = s => LABEL[s.slot] || s.label;
+  const plainName = p => p.name + (p.enhancement ? ' +' + p.enhancement : '');
+  // What a screen reader says for a slot: "Head: Iron helm, grade C", or "Arms: empty, wanted by your class".
+  function ariaSlot(s) {
+    const w = s.worn;
+    return labelOf(s) + ': ' + (w ? plainName(w) + ', grade ' + w.grade : 'empty' + (s.wanted ? ', wanted by your class' : ''));
+  }
+  const pieceName = p => nameOf(p);
+
+  // A slot box: the name of what is worn, or Empty. Wanted shows only on an empty slot the class wants (the engine's flag).
   function slotButton(s) {
     const w = s.worn;
-    const on = slotOf(chosen) === s.slot;
-    const label = (w ? pieceName(w) : 'nothing worn') + (s.wanted ? ', wanted by your class' : '');
-    return '<button type="button" class="eq-slot' + (w ? '' : ' empty') + '" data-slot-key="' + esc(s.slot) + '" data-fkey="es-' + esc(s.slot) +
-      '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + esc(s.label + ': ' + label) + '">' +
-      '<span class="eq-top"><span class="lab">' + esc(s.label) + '</span>' + (s.wanted ? WG.tag('Wanted') : '') + '</span>' +
-      (w ? '<b>' + pieceName(w) + '</b><small>' + bonusText(w.bonus) + ' · ' + esc(w.condition_label || '') + '</small>'
-         : '<b>Nothing worn</b>') + '</button>';
+    const wanted = !w && s.wanted;
+    return '<button type="button" class="eq-slot pd-box' + (w ? '' : ' eq-empty') + (wanted ? ' wanted' : '') + '" style="' + boxStyle(s.slot) +
+      '" data-slot-key="' + esc(s.slot) + '" data-fkey="es-' + esc(s.slot) + '" aria-pressed="' + (slotOf(chosen) === s.slot ? 'true' : 'false') +
+      '" aria-label="' + esc(ariaSlot(s)) + '">' +
+      '<span class="eq-top"><span class="lab">' + esc(labelOf(s)) + '</span>' + (wanted ? WG.tag('Wanted') : '') + '</span>' +
+      (w ? '<b>' + pieceName(w) + '</b>' : '<small>Empty</small>') + '</button>';
   }
-  function pieceName(p) { return nameOf(p); }
+
+  // ---- What the Main screen's card needs. The worn pieces come from the state (always current); which empty slots the class wants
+  // comes from the equipment answer, once it has been read (wantedKnown is false until then).
+  function slotsView() {
+    const worn = {}, wanted = {};
+    ((WG.state && WG.state.equipment) || []).forEach(p => { worn[p.slot] = p; });
+    if (data) data.slots.forEach(s => { wanted[s.slot] = !!s.wanted; });
+    return ORDER.map(k => ({slot: k, label: LABEL[k], worn: worn[k] || null, wanted: !!wanted[k]}));
+  }
+  function markerButton(s) {
+    const w = s.worn, wanted = !w && s.wanted;
+    return '<button type="button" class="pd-mark' + (w ? '' : ' eq-empty') + (wanted ? ' wanted' : '') + '" data-equip-open="' + esc(s.slot) +
+      '" data-fkey="mk-' + esc(s.slot) + '" style="' + markStyle(s.slot) + '" aria-label="' + esc(ariaSlot(s)) + '"></button>';
+  }
+  function chipButton(s) {
+    const w = s.worn;
+    return '<button type="button" class="pd-chip' + (w ? '' : ' eq-empty') + '" data-equip-open="' + esc(s.slot) + '" data-fkey="ch-' + esc(s.slot) + '" aria-label="' + esc(ariaSlot(s)) + '">' +
+      '<span class="lab">' + esc(labelOf(s)) + '</span>' + (w ? '<b>' + pieceName(w) + '</b>' : '<small>Empty</small>') + '</button>';
+  }
+  // {worn, total, wantedEmpty (labels, or null when not known yet), stage (html), chips (html)}
+  function mainCard() {
+    const slots = slotsView();
+    const by = {};
+    slots.forEach(s => { by[s.slot] = s; });
+    return {
+      worn: slots.filter(s => s.worn).length, total: slots.length,
+      wantedEmpty: data ? slots.filter(s => !s.worn && s.wanted).map(labelOf) : null,
+      stage: miniArt() + BODY.map(k => markerButton(by[k])).join(''),
+      chips: ACCESSORY.map(k => chipButton(by[k])).join('')
+    };
+  }
+  // The Main screen opens the window on a slot (or, with no slot, on the window as it stands). The window's open hook takes it.
+  let pending = null;
+  WG.equipOpen = function (slot, opener) {
+    pending = slot ? {kind: 'slot', slot: slot} : null;
+    WG.open('win-equip', opener);
+  };
+  WG.paperDoll = {ORDER: ORDER, BODY: BODY, ACCESSORY: ACCESSORY, LABEL: LABEL, BOX: BOX, mainCard: mainCard, ariaSlot: ariaSlot};
 
   function stowedRow(p) {
     const on = chosen && chosen.kind === 'piece' && chosen.id === p.id;
@@ -133,20 +258,26 @@
   function draw() {
     WG.keepFocus($('win-equip'), () => {
       if (failure && !data) {
-        ['equipGrid', 'equipStowed', 'equipAway', 'equipCompare'].forEach(id => { $(id).innerHTML = ''; });
-        $('equipGrid').innerHTML = errorHtml();
+        ['equipStage', 'equipStowed', 'equipAway', 'equipCompare'].forEach(id => { $(id).innerHTML = ''; });
+        $('equipStage').innerHTML = errorHtml();
+        $('equipStage').classList.add('pd-failed');
         $('equipWorn').textContent = '';
         $('equipNot').innerHTML = '';
         return;
       }
-      if (!data) { $('equipGrid').innerHTML = '<p class="hint">Loading...</p>'; return; }
+      if (!data) { $('equipStage').classList.add('pd-failed'); $('equipStage').innerHTML = '<p class="hint">Loading...</p>'; return; }
 
-      const wanted = data.slots.filter(s => s.wanted).length;
-      $('equipWorn').textContent = data.slots.length + ' slots · ' + wanted + ' wanted';
+      $('equipStage').classList.remove('pd-failed');
+      const worn = data.slots.filter(s => s.worn).length;
+      const lacking = data.slots.filter(s => !s.worn && s.wanted).length;
+      $('equipWorn').textContent = 'Worn: ' + worn + ' of ' + data.slots.length + ' slots · ' + lacking + ' wanted slot' + (lacking === 1 ? '' : 's') +
+        ' empty. Choose a slot, or a stowed piece, to compare it with what is worn.';
       $('equipNot').innerHTML = data.can_change ? '' :
         '<section class="alert err not-safe" role="alert" aria-labelledby="notSafeH"><div class="in"><div class="src">The System</div>' +
         '<h3 id="notSafeH">Not safe here</h3><p>' + esc(data.why_not || 'Gear cannot change here.') + '</p></div></section>';
-      $('equipGrid').innerHTML = data.slots.map(slotButton).join('');
+      const bySlot = {};
+      data.slots.forEach(x => { bySlot[x.slot] = x; });
+      $('equipStage').innerHTML = stageArt() + ORDER.filter(k => bySlot[k]).map(k => slotButton(bySlot[k])).join('');
       $('equipStowed').innerHTML = data.stowed.length
         ? '<ul class="rows stowed-rows scroll" aria-label="Stowed pieces">' + data.stowed.map(stowedRow).join('') + '</ul>'
         : WG.empty('Nothing stowed', (data.empty && data.empty.stowed) || 'Take a piece off and it waits here.');
@@ -160,12 +291,17 @@
     });
   }
 
+  // What the state said was worn when the equipment was last read: a change in it means the Main card's wanted flags may be stale.
+  const wornSig = () => ((WG.state && WG.state.equipment) || []).map(p => p.id + ':' + (p.enhancement || 0)).join(',');
+  let readSig = null;
   async function load() {
     const n = ++seq;
+    readSig = wornSig();
     const j = await WG.getRetry('/api/player/equipment?player=' + WG.PLAYER);
     if (n !== seq) return;
     if (j && j.ok) { data = j; failure = null; } else { failure = (j && j.error) || null; }
     draw();
+    if (WG.drawMainEquip) WG.drawMainEquip();
   }
 
   // Equip, Take off: the engine does it (an instant action); its words, or its refusal, are said in the window.
@@ -202,6 +338,16 @@
     if (window.matchMedia('(max-width: 760px)').matches) $('equipCompare').scrollIntoView({block: 'nearest'});
   }
 
-  WG.windowHooks['win-equip'] = {open: function () { chosen = null; $('equipMsg').textContent = ''; load(); }};
-  WG.screens.equip = {onState: function () { if (WG.top() && WG.top().id === 'win-equip') return load(); }};
+  // Opened from the Main card on a slot, the window comes up with that slot chosen; opened any other way, with nothing chosen.
+  WG.windowHooks['win-equip'] = {open: function () {
+    chosen = pending; pending = null;
+    $('equipMsg').textContent = '';
+    if (data) draw();
+    return load().then(() => { if (chosen && slotOf(chosen)) focusCompare(); });
+  }};
+  // The window reads again while it is open; the Main card reads again only when what is worn has changed.
+  WG.screens.equip = {onState: function (state) {
+    if (WG.top() && WG.top().id === 'win-equip') return load();
+    if (state && state.character && wornSig() !== readSig) return load();
+  }};
 })();

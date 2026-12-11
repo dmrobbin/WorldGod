@@ -138,6 +138,29 @@
     if (s) { s.setAttribute('aria-busy', 'true'); await WG.doStep(JSON.parse(s.dataset.dstep)); s.removeAttribute('aria-busy'); }
   });
 
+  // ---- Equipment: a small figure with a marker on each body point (solid: worn; hollow: empty; dashed: empty and wanted by the class),
+  // the four accessories as chips, and the wanted slots that are empty. A marker or a chip opens the Equipment window on that slot.
+  // The figure, the markers and the chips are drawn by screen_equip.js (WG.paperDoll), which owns the slot positions.
+  function drawEquip() {
+    const box = $('mainEquip');
+    const pd = WG.paperDoll;
+    if (!box || !pd || !WG.state || !WG.state.character) return;
+    const c = pd.mainCard();
+    WG.keepFocus(box, () => {
+      box.innerHTML = '<p class="hint">' + c.worn + ' of ' + c.total + ' slots worn.' +
+        (c.wantedEmpty ? (c.wantedEmpty.length ? ' Wanted and empty: ' + esc(c.wantedEmpty.join(', ')) + '.' : ' Nothing your class wants is empty.') : '') + '</p>' +
+        '<div class="pd-mini">' +
+        '<div class="pd-mini-stage" role="group" aria-label="Worn body slots">' + c.stage + '</div>' +
+        '<div class="pd-mini-side"><div class="pd-chips" role="group" aria-label="Accessories">' + c.chips + '</div>' +
+        '<div class="acts"><button type="button" class="btn" data-fkey="me-open" data-equip-open="">Open Equipment</button></div></div></div>';
+    });
+  }
+  WG.drawMainEquip = drawEquip;
+  $('mainEquip').addEventListener('click', e => {
+    const b = e.target.closest('[data-equip-open]');
+    if (b) WG.equipOpen(b.dataset.equipOpen || null, b);
+  });
+
   // The whole Main screen. Called after every state change, with the place screen, by WG.drawLocation.
   WG.drawMain = function () {
     const s = WG.state;
@@ -149,6 +172,7 @@
     drawActions(s, loc);
     drawNearby(loc);
     drawFar(s, loc);
+    drawEquip();
   };
 
   // The Main screen's clicks are the place's clicks (walk, act, next step, wait, open the place or travel).

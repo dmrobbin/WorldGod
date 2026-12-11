@@ -590,17 +590,63 @@ details.sec > summary:focus-visible { outline: 2px solid var(--accent); outline-
 .eq-layout { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: var(--s4); align-items: start; }
 .eq-col { display: flex; flex-direction: column; gap: var(--s3); min-width: 0; }
 .eq-col .hint { margin: 0; }
-.eq-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
 .eq-slot { display: grid; gap: 4px; align-content: start; min-width: 0; min-height: 80px; padding: var(--s2) var(--s3); background: var(--panel-solid); color: var(--ink); text-align: left; border: 0; border-left: 3px solid transparent; font: inherit; cursor: pointer; }
 .eq-slot b { font-weight: 600; overflow-wrap: anywhere; }
 .eq-slot small { color: var(--muted); font-size: var(--fs-small); overflow-wrap: anywhere; }
-.eq-slot.empty { background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.025) 0 6px, transparent 6px 12px), var(--panel-solid); }
-.eq-slot.empty b { color: var(--muted); font-weight: 500; font-style: italic; }
+.eq-slot.eq-empty { background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.025) 0 6px, transparent 6px 12px), var(--panel-solid); }
+.eq-slot.eq-empty b { color: var(--muted); font-weight: 500; font-style: italic; }
 .eq-slot .eq-top { display: flex; align-items: center; justify-content: space-between; gap: var(--s1); }
 .eq-slot .eq-top .lab { font-size: .625rem; }
 .eq-slot:hover, .eq-slot:focus-visible { background: var(--hover); border-left-color: var(--accent); }
 .eq-slot:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
 .eq-slot[aria-pressed="true"] { box-shadow: inset 0 -3px 0 var(--accent); }
+/* The paper doll (Equipment): the window's stage is a 740 x 600 space; the figure, the leader lines and the dots are one SVG over it, and
+   each slot is a button placed in percent, so the boxes and the lines scale together. The positions are in screen_equip.js (BOX). */
+/* The figure and the card sit side by side only where the stage is wide enough to read; on a tablet the card goes under the figure. */
+@media (min-width: 761px) and (max-width: 900px) { .pd-window .eq-layout { grid-template-columns: minmax(0, 1fr); } }
+@media (min-width: 901px) { .pd-window .eq-layout { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); } }
+/* The stage is a size container: the words in the boxes scale with it, so a name fits its box at any width. */
+.pd-stage { position: relative; width: 100%; max-width: 740px; margin: 0 auto; aspect-ratio: 740 / 600; container-type: inline-size; }
+.pd-stage.pd-failed { aspect-ratio: auto; }
+.pd-art { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--accent); overflow: visible; }
+.pd-art-m { display: none; }   /* the phone's figure: cropped to the body, drawn only on a phone */
+.pd-lead { stroke: var(--line-hi); stroke-width: 1; fill: none; opacity: .7; }
+.pd-dot { fill: var(--accent); }
+.pd-box { position: absolute; min-height: 0; box-sizing: border-box; padding: 4px 7px; gap: 1px; align-content: center; justify-items: start;
+  border: 1px solid var(--line); border-left: 3px solid transparent; overflow: hidden; }
+.pd-box .eq-top { min-width: 0; flex-wrap: wrap; justify-content: flex-start; column-gap: 6px; row-gap: 0; }
+.pd-box .eq-top .lab { font-size: clamp(.5625rem, 1.55cqw, .625rem); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.pd-box b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: clamp(.6875rem, 2.05cqw, .8125rem); line-height: 1.2; }
+.pd-box .tag { font-size: .5625rem; padding: 0 3px; line-height: 1.4; }
+.pd-box small { font-size: clamp(.6875rem, 2.05cqw, .8125rem); line-height: 1.2; }
+.pd-box.eq-empty { border: 1px dashed var(--line); border-left: 3px solid transparent; background: transparent; }
+.pd-box.eq-empty .lab { color: var(--muted); }
+.pd-box.eq-empty small { color: var(--muted); font-style: italic; }
+.pd-box:hover, .pd-box:focus-visible, .pd-box[aria-pressed="true"] { background: var(--hover); border-left-color: var(--accent); }
+.pd-box[aria-pressed="true"] { border-color: var(--accent); }
+.pd-box:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; z-index: 1; }
+/* The Main card: the same figure, small, with a marker on each body point. The marker looks as small as before but is a 44 px target. */
+#mainEquip { min-width: 0; padding: var(--s3) var(--s4); }
+#mainEquip .hint { margin: 0 0 var(--s2); }
+.pd-mini { display: grid; grid-template-columns: 224px minmax(0, 1fr); gap: var(--s4); align-items: start; }
+.pd-mini-stage { position: relative; width: 100%; max-width: 224px; aspect-ratio: 240 / 520; margin: 0 auto; }
+.pd-mini-side { display: grid; gap: var(--s3); min-width: 0; align-content: start; }
+.pd-mini-side .acts { padding: 0; }
+.pd-mark { position: absolute; width: 44px; height: 44px; transform: translate(-50%, -50%); padding: 0; border: 0; border-radius: 50%;
+  background: transparent; cursor: pointer; display: grid; place-items: center; }
+.pd-mark::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--panel-solid); }
+.pd-mark.eq-empty::before { background: var(--panel-solid); border: 1.5px solid var(--muted); box-sizing: border-box; }
+.pd-mark.wanted::before { border: 1.5px dashed var(--accent); }
+.pd-mark:hover { background: var(--hover); }
+.pd-mark:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.pd-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+.pd-chip { display: grid; gap: 2px; align-content: center; text-align: left; min-height: 48px; padding: 6px 8px; background: var(--panel-solid); color: var(--ink); border: 0; font: inherit; cursor: pointer; min-width: 0; }
+.pd-chip .lab { font-size: .625rem; }
+.pd-chip b { font-weight: 600; overflow-wrap: anywhere; font-size: var(--fs-small); }
+.pd-chip small { color: var(--muted); font-size: var(--fs-small); }
+.pd-chip.eq-empty small { font-style: italic; }
+.pd-chip:hover, .pd-chip:focus-visible { background: var(--hover); }
+.pd-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .stowed-rows .row-btn { min-height: 60px; }
 .stowed-rows .row-btn .go { color: var(--accent); }
 .stowed-rows .row-btn.chosen { box-shadow: inset 3px 0 0 var(--accent); background: var(--hover); }
@@ -619,10 +665,19 @@ details.sec > summary:focus-visible { outline: 2px solid var(--accent); outline-
 .not-safe p { max-width: 60ch; }
 @media (max-width: 760px) {
   .eq-layout { grid-template-columns: minmax(0, 1fr); }
-  #equipCompare { order: 3; }   /* on a phone the card sits under the stowed list it came from */
+  /* Phone: the figure goes on top without its leader lines, the slot boxes fall into two columns, and the compare card comes under them. */
+  .pd-stage { position: static; max-width: none; aspect-ratio: auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+  .pd-stage > .pd-art { position: static; grid-column: 1 / -1; width: 100%; height: 350px; }
+  .pd-lead, .pd-dot { display: none; }
+  .pd-stage > .pd-art-d { display: none; }
+  .pd-stage > .pd-art-m { display: block; height: 340px; }
+  #mainEquip { padding: var(--s2) var(--s3); }
+  .pd-box { position: static !important; width: auto !important; height: auto !important; min-height: 56px; padding: 6px 8px; }
+  .pd-box b, .pd-box small { font-size: var(--fs-small); }
+  .pd-box .eq-top .lab { font-size: .625rem; }
 }
-@media (max-width: 480px) {
-  .eq-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 560px) {
+  .pd-mini { grid-template-columns: minmax(0, 1fr); }
 }
 /* Rows of text that stack: a title, then its notes (the journal, the pack, the orders, the conditions). */
 .row-plain.stack > .t { display: grid; gap: 2px; min-width: 0; }

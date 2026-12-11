@@ -133,6 +133,9 @@
             <details class="window cool sec main-dungeons" open><summary><h3 class="window-head" id="mainDungeonsTitle">Dungeons</h3></summary>
               <div class="in"><div id="mainDungeons"></div></div>
             </details>
+            <details class="window cool sec main-equip" open><summary><h3 class="window-head" id="mainEquipTitle">Equipment</h3></summary>
+              <div class="in"><div id="mainEquip"></div></div>
+            </details>
             <details class="window cool sec" open><summary><h3 class="window-head" id="mainNearbyTitle">Nearby in this town</h3></summary>
               <div class="in">
               <div class="town-search">
@@ -410,15 +413,15 @@
       </section>
 
       <section class="view" id="win-equip" data-window="Equipment" hidden aria-labelledby="equipTitle">
-        <div class="window cool"><div class="in">
+        <div class="window cool pd-window"><div class="in">
           <h2 class="window-head" id="equipTitle" tabindex="-1">Equipment</h2>
           <div class="window-body">
             <div id="equipNot"></div>
             <div class="eq-layout">
               <div class="eq-col">
-                <h3 class="block-sub">Worn <span class="muted" id="equipWorn"></span></h3>
-                <p class="hint">Choose a slot, or a stowed piece, to compare it with what is worn.</p>
-                <div id="equipGrid" class="eq-grid" role="group" aria-label="Worn slots"></div>
+                <h3 class="block-sub">Worn</h3>
+                <p class="hint" id="equipWorn"></p>
+                <div id="equipStage" class="pd-stage" role="group" aria-label="Worn slots"></div>
               </div>
               <div class="eq-col">
                 <div id="equipCompare" aria-live="polite"></div>
