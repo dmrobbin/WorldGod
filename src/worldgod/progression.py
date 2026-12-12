@@ -144,6 +144,54 @@ def blessing_after(world, person, new_cls: str) -> str:
     return "kept" if side in (goddess.alignment, "neutral") or goddess.alignment == "discord" else "abandoned"
 
 
+def class_children(content, cls_name: str) -> list[str]:
+    """The classes that name this one as their prerequisite class: the advanced classes a basic class unlocks, the epic classes an advanced one unlocks. Royal
+    (special) classes are granted by proclamation and are no one's branch. Ordered by the level they ask for, then by name."""
+    kids = [cid for cid, spec in content.classes.items() if not spec.get("special") and cls_name in ((spec.get("prerequisites") or {}).get("classes") or {})]
+    return sorted(kids, key=lambda cid: (content.classes[cid]["prerequisites"]["classes"][cls_name], class_label(cid)))
+
+
+def class_root(content, cls_name: str) -> str:
+    """The basic class a class grows from: itself if it is basic, else the one it needs, and so on up (a class with no prerequisite class is its own root)."""
+    seen = set()
+    while cls_name not in seen:
+        seen.add(cls_name)
+        parents = list(((content.classes[cls_name].get("prerequisites") or {}).get("classes") or {}))
+        if not parents:
+            break
+        cls_name = parents[0]
+    return cls_name
+
+
+def class_tree(content, cls_name: str, person=None, world=None) -> dict:
+    """The tree a class grows in, for the class screens: its basic class, the advanced classes that basic class unlocks, and the epic classes each of those unlocks.
+    {"root": node, "target": cls_name, "advanced": n (how many advanced classes the root unlocks), "nodes": n (all of them)}. A node is {"id", "label", "tier",
+    "description", "needs": [{"class", "level", "text": "Swordsman 8"}] (the class level it asks for), "requires": [what else it asks, in words, and the class
+    level as the codex writes it], "children": [node]}. Given a person (and their world) each node also says "current" (the class they are in now), "qualifies"
+    (they may take it now: prerequisites_met says so) and "gaps" (what they lack, as prerequisite_gaps words it). Nothing here is a second copy of a gate: the
+    needs are the content's prerequisites, and who qualifies is prerequisites_met itself. Every class is shown to everyone (the codex and the class screens hide
+    none, and the skill trees of other classes are visible by decision G6-7), so nothing is "???"."""
+    from .codex import _prereq_text
+
+    def node(cid: str, seen: frozenset) -> dict:
+        spec = content.classes[cid]
+        pre = spec.get("prerequisites") or {}
+        out = {"id": cid, "label": class_label(cid), "tier": spec.get("tier", "basic"), "description": spec.get("description", ""),
+               "needs": [{"class": c, "level": lv, "text": f"{class_label(c)} {lv}"} for c, lv in (pre.get("classes") or {}).items()],
+               "requires": _prereq_text(content, pre) if pre else []}
+        if person is not None and world is not None:
+            gaps = prerequisite_gaps(world, person, cid)
+            out.update(current=(person.cls == cid), qualifies=(person.cls != cid and not gaps), gaps=[g["label"] for g in gaps])
+        out["children"] = [node(kid, seen | {cid}) for kid in class_children(content, cid) if kid not in seen]
+        return out
+
+    root = node(class_root(content, cls_name), frozenset())
+
+    def count(n: dict) -> int:
+        return 1 + sum(count(c) for c in n["children"])
+    return {"root": root, "target": cls_name, "advanced": len(root["children"]), "nodes": count(root)}
+
+
 def preview(world, content, person, cls_name: str) -> dict:
     """What taking a class would do, in words and small numbers, before anything is changed (the player's own numbers are theirs to see):
     {"cls", "label", "description", "level_now", "level_after", "stats_kept" (percent), "gear_stowed" (count), "blessing", "archetype"
@@ -155,7 +203,8 @@ def preview(world, content, person, cls_name: str) -> dict:
             "level_now": person.level, "level_after": min(person.level, content.config["progression"]["reset_level"]),
             "stats_kept": round(retained_share(content, reclass) * 100), "gear_stowed": len(worn_items(world, person.id)),
             "blessing": blessing_after(world, person, cls_name), "archetype": spec.get("archetype", person.archetype),
-            "changes": getattr(person, "reclasses", 0), **verbs_changed(content, person, spec.get("archetype", person.archetype))}
+            "changes": getattr(person, "reclasses", 0), "tree": class_tree(content, cls_name, person, world),
+            **verbs_changed(content, person, spec.get("archetype", person.archetype))}
 
 
 def verbs_changed(content, person, new_archetype: str) -> dict:

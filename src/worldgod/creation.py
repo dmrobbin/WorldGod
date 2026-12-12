@@ -24,7 +24,7 @@ from __future__ import annotations
 from .character import advance, initialise, xp_to_reach
 from .gear import enchant_lines, enchant_options_for, make_item  # noqa: F401
 from .model import NPC
-from .progression import change_class, prerequisites_met, retained_share
+from .progression import change_class, class_tree, prerequisites_met, retained_share
 from .skills import learn, learnable, update_passives
 
 GRADES = ("F", "E", "D", "C", "B", "A")
@@ -252,7 +252,7 @@ def starting_cards(content) -> dict:
         cards.append({"id": cid, "label": info["label"], "description": info["description"], "tier": info["tier"], "family": info["family"],
                       "role": upfirst((spec.get("archetype") or "").replace("_", " ")), "wears": [c.replace("_", " ") for c in info["proficient"]],
                       "avoids": [c.replace("_", " ") for c in info["forbidden"]], "strengths": [stat for stat, _ in grades[:2]], "kit": kit,
-                      "abilities": abilities, "default": cid == cfg["start_class"]})
+                      "abilities": abilities, "default": cid == cfg["start_class"], "tree": class_tree(content, cid)})
     return {"default": cfg["start_class"], "classes": cards}
 
 

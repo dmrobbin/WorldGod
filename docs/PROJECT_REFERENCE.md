@@ -175,6 +175,7 @@ Determinism: every random draw uses `random.Random(f"{seed}:...")` keyed by cycl
   the target of one at half that. Growth grades are D to F. Service classes (blacksmith, artificer, tailor,
   innkeeper, farmer, miner, hunter, healer) need level 5 and have a trainer in the world. Guards and enforcers
   need level 5 and STR above 11.
+- The class tree (`class_tree`, with `class_children` and `class_root`): a class's basic root, the advanced classes that name it and the epic classes each names, built from the content's prerequisites (no second gate; royal classes are nobody's branch). Given a person each node says `current`, `qualifies`, `gaps`. The creation cards and `preview` carry it; every class is shown to everyone (see Step D in COMBAT_FEEL.md).
 
 ### Charisma (`charisma.py`)
 - Measured against an average of 10 (effective CHA, with accessories). Above it, a person does better at:

@@ -23,7 +23,13 @@
     if (gained.length) rows.push('<p class="class-verbs"><b>You gain</b> ' + gained.map(v => esc(v.label || v.action)).join(', ') + '.</p>');
     if (lost.length) rows.push('<p class="class-verbs reason"><b>You lose</b> ' + lost.map(v => esc(v.label || v.action)).join(', ') + '.</p>');
     if (!gained.length && !lost.length && p.archetype) rows.push('<p>Your choices change to those of ' + esc(WG.pretty(p.archetype)) + '.</p>');
+    if (p.tree) rows.push('<div class="class-tree" id="classTree"></div>');   // drawn by treeOf() once the card is on the page
     return '<div class="class-card">' + rows.join('') + '</div>';
+  }
+  // The tree this class grows in (the server's progression.class_tree, sent as the preview's `tree`): your class marked, what you qualify for marked.
+  function treeOf(p) {
+    const box = $('classTree');
+    if (box && p.tree && WG.classTree) WG.classTree.mount(box, p.tree, {title: 'Where ' + cap(p.label) + ' sits'});
   }
   function setMsg(text, kind) {
     const m = $('classMsg');
@@ -63,6 +69,7 @@
       classCard(p) + '<p class="class-note">Lessons take ' + esc(mins || 'a while') + '. Nothing changes until the lessons are over; ' +
       'you can still choose not to go ahead.</p>',
       'Start the lessons', 'Keep my class');
+    treeOf(p);
   };
 
   // Signing on at the guild: the preview says what it gives and what it costs before the character signs.
@@ -189,6 +196,7 @@
       '<p>' + esc(offer.text || '') + '</p>' + classCard(p) +
       '<p class="class-note">Accepting takes effect now. Declining keeps your class as it is.</p>',
       'Accept ' + offer.label, 'Decline');
+    treeOf(p);
   }
   async function answer(accept) {
     if (!current || current.kind !== 'offer') return;

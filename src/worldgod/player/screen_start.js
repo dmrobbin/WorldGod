@@ -29,7 +29,16 @@
   function drawCards() {
     const first = cards.filter(c => c.id === defaultId), rest = cards.filter(c => c.id !== defaultId);
     $('cClasses').innerHTML = first.concat(rest).map(cardHtml).join('');
+    drawTree();
   }
+  // Where the chosen class leads (the card's `tree`, built by the server's progression.class_tree): drawn again whenever the choice changes.
+  function drawTree() {
+    const pick = document.querySelector('input[name="cClass"]:checked');
+    const c = pick && cards.find(x => x.id === pick.value);
+    if (!c || !c.tree || !WG.classTree) { $('cTree').innerHTML = ''; return; }
+    WG.classTree.mount($('cTree'), c.tree, {title: 'Where ' + (c.label || c.id) + ' leads'});
+  }
+  $('cClasses').addEventListener('change', drawTree);
   async function loadClasses() {
     const j = await WG.get('/api/player/options');
     cards = j.classes || [];

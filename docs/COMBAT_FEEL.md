@@ -234,3 +234,23 @@ Then the 30-minute G8 playtest.
 - **Digests**: unchanged (display only), see the numbers below.
 - **Tests**: `tests/test_fight_outro.py` (12): the totals checked against the tape's round totals and the result's own hit points, healing against the heals on the tape, kills against `result.fallen`, items against `result.loot`, the
   levels against the experience curve, a hunt's `outro` against the experience the character actually received, a dungeon room's fights through a real run (experience, loot, boss coin, a wiped party), and the ranks in the line-up (a far foe's is hidden).
+
+## Step D done (Thane, 2026-12-12): the class tree where a class is picked
+- **Helper** (`progression.class_tree(content, cls_name, person=None, world=None)`, with `class_children` and `class_root`): the basic class a class grows from, the advanced classes that name it as their prerequisite class, and the epic
+  classes each of those names. It reads the content's `prerequisites.classes` and nothing else, so it is no second gate. Each node is `id, label, tier, description, needs` (`[{class, level, text: "Swordsman 8"}]`), `requires`
+  (what the codex would say, in words) and `children`, ordered by the level asked, then name. Given a person and world each node also has `current`, `qualifies` (`prerequisites_met` says yes and it is not the class they are in) and
+  `gaps` (the labels from `prerequisite_gaps`). The result is `{root, target, advanced, nodes}`. Royal (special) classes are granted by proclamation, are nobody's branch and never appear; a royal class's own tree is just itself.
+  Any class (advanced or epic too) gets the tree it grows in, with `target` set to it so the page opens on it.
+- **Where it shows**: the creation card (`starting_cards` puts a `tree` on each class card; the page redraws it as the picked card changes, title "Where Swordsman leads"), and the lesson card and the realm's class offer (`preview` carries
+  a `tree` for the player; title "Where Blademaster sits", with the player's own class marked "You are here", classes they can take now marked "Ready", and what they lack in the details). `screen_class_tree.js` draws it for both.
+- **Discovery rule applied: none hides a class.** The codex is a static page listing every class, the creation cards and `class_info` show them all, `content/classes.yaml` has no hidden or secret flag, and G6 decision 7 says other
+  classes' skill trees stay visible to everyone. So the tree shows every class and nothing is "???". (The game only gates discovery for foes, dungeons and regions.) If a class ever gains a hidden flag, the helper is the one place
+  to turn its node into "???" plus its requirement.
+- **Page**: an ARIA tree (`role=tree`, roving tabindex): Up/Down/Home/End move; Right opens a branch or goes into it, Left closes it or goes to the parent; Enter or Space (or a click) shows the details panel (description, what it needs
+  in words, what you lack or "You qualify now", what it leads to; announced politely). A basic class with no advanced class shows "No advanced paths yet." Trees over 8 nodes (Villager has 13) fold each advanced class's epics behind a
+  "Show N epic" button, except on the path to the target or the current class. Connector lines are CSS; blue marks structure and your class, green "Ready", amber stays the System's.
+- **Page checks** (1280 and 375, Playwright, 0 console errors, no sideways scroll): the creation card (default, switching class, keyboard walk, villager with its epics folded, herald empty, blademaster rooted at swordsman) and the offer
+  dialog for a level 10 swordsman offered Blademaster and Warlord of Blades (current class marked, Blademaster "Ready", Warlord's gap "Blademaster level 25 (you have 0)"). Focus rings are visible on rows.
+- **Tests**: `tests/test_class_tree.py` (14): every basic class against the content (children are exactly the classes that name it, epics under advanced, needs text and levels, node count), the empty case, the widest branch
+  (Villager), advanced and epic targets, every advanced and epic class in exactly one tree, no royal class in any, plain JSON, and the player flags against `prerequisites_met` and `prerequisite_gaps` across four situations.
+- **Digests**: unchanged (display only).
