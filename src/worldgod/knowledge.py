@@ -98,6 +98,42 @@ def combat_for_player(content, view: dict) -> dict:
     return {**view, "fighters": shown}
 
 
+def combat_events_for_player(content, events: list, own_key: str | None) -> list:
+    """The fight's structured events (combat._Tape) as the page is sent them. As in a turn's view, a foe is a bar and a word: its hit points,
+    mana and power are not sent, but how hurt it looks (condition and fraction), and in the line-up how it looks next to the player's own
+    fighter (`look`, never a number). A foe's level is not sent either; your own side's numbers are. The events themselves are not changed."""
+    def foe_fields(row: dict, hp_key: str, max_key: str) -> dict:
+        out = {k: v for k, v in row.items() if k not in (hp_key, max_key, "mp", "mp_max", "level", "power", "mp_after", "actor_after")}
+        out.update(condition(content, row[hp_key], row[max_key]))
+        return out
+    shown = []
+    for e in events:
+        if e["type"] == "lineup":
+            own = next((f for f in e["fighters"] if f["key"] == own_key), None)
+            rows = []
+            for f in e["fighters"]:
+                if f["side"] == "party":
+                    rows.append({k: v for k, v in f.items() if k != "power"})
+                else:
+                    row = foe_fields(f, "hp", "max_hp")
+                    if own is not None:
+                        row["look"] = look(content, own["power"], f["power"])
+                    rows.append(row)
+            shown.append({**e, "fighters": rows})
+        elif e["type"] == "turn":
+            row = dict(e)
+            if e["side"] != "party":
+                row.pop("mp_after")
+                row["actor_after"] = foe_fields(e["actor_after"], "hp", "max_hp")
+            row["targets"] = [foe_fields(t, "hp_after", "max_hp") if t["side"] != "party" else dict(t) for t in e["targets"]]
+            shown.append(row)
+        elif e["type"] == "tick" and e["side"] != "party":
+            shown.append(foe_fields(e, "hp_after", "max_hp"))
+        else:
+            shown.append(e)
+    return shown
+
+
 # --- what a story is ---------------------------------------------------------------------------------------------------------------------
 
 def players_story(rows: list, person) -> list:

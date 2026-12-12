@@ -756,8 +756,29 @@ def lore_view(player_id: str) -> dict:
     return lore.lore_view(world, content, world.npcs[person_id])
 
 
-def combat_view(player_id: str) -> dict:
-    """Whether a fight is waiting on this player's turn, and what they can choose."""
+def combat_view(player_id: str, since: int | None = None, fight: int | None = None) -> dict:
+    """Whether a fight is waiting on this player's turn, and what they can choose.
+
+    With `since` (the "seq" of the last event the page has shown, or -1 for none) the answer also carries the fight's structured events after
+    it, in order: "events", the "cursor" to send next time, "fight" (which fight they are of) and "events_over" (the fight has ended and
+    every event is in). `fight` is the fight number the page's cursor belongs to; if it is not the current one the events start from the
+    beginning. The events outlive the turn: they are sent while the fight runs between the player's turns, and after it ends.
+    A foe's numbers are not the player's to count: its hit points come as a condition and a bar, as in the turn itself (knowledge.combat_events_for_player)."""
+    out = _combat_turn(player_id)
+    seat = _seat_of(player_id)
+    if since is None or seat is None or seat.events is None:
+        return out
+    start = since + 1 if fight == seat.fight_no else 0
+    events = seat.events[start:]
+    world, content = current()
+    own = _state["characters"].get(player_id)
+    shown = events if knowledge.god() else knowledge.combat_events_for_player(content, events, own)
+    last = seat.events[-1] if seat.events else None
+    return {**out, "events": shown, "cursor": (events[-1]["seq"] if events else (since if fight == seat.fight_no else -1)), "fight": seat.fight_no,
+            "events_over": bool(last and last["type"] == "end")}
+
+
+def _combat_turn(player_id: str) -> dict:
     seat = _seat_of(player_id)
     if seat is None or seat.waiting_for is None or seat.view is None:
         return {"waiting": False}

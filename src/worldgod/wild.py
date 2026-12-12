@@ -91,7 +91,7 @@ def combatant_of_wild(content, kind_id: str, key: str, name: str, side: str = "f
     return Combatant(key=key, name=name, side=side, hp=hp, max_hp=hp, attack=cfg["base_attack"] + cfg["attack_per_str"] * stats["STR"],
                      armour=0.0, speed=sum(share * stats[s] for s, share in cfg["speed_stats"].items()), stats=stats,
                      ward=cfg["ward_base"] + cfg["ward_per_wis"] * stats["WIS"], mp=20.0, mp_max=20.0,
-                     abilities=[a for a in spec.get("abilities", []) if a in content.abilities])
+                     abilities=[a for a in spec.get("abilities", []) if a in content.abilities], level=int(level))
 
 
 def hunters_in(world, region_id: str, monsters_faction: str) -> list[NPC]:

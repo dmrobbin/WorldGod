@@ -313,3 +313,4 @@ All recommendations accepted, except:
   description field in the combat view's ability list, `docs/DESCRIPTIONS_TODO.md`, `tests/test_g8_engine.py`.
 
 - **After a clear (2026-12-10):** keep "Head back to town". A cleared dungeon stays removed from the map; don't return the character to its mouth for now.
+- **Dungeon digest and the interpreter (2026-12-11):** the pinned d65dfd0ce71abec0 is the CPython value. PyPy gives 2130689a660d9b74 for the same run (one float unit apart, as with the snapshot test); both are unchanged by combat-feel step 1.

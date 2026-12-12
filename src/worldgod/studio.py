@@ -765,7 +765,12 @@ class Handler(BaseHTTPRequestHandler):
         elif path == "/api/combat/state":
             from . import session
             query = parse_qs(urlparse(self.path).query)
-            self._json(200, session.combat_view((query.get("player") or ["p1"])[0]))
+            def whole(name):  # ?since=N&fight=F: the fight's events after the last one the page has (docs/COMBAT_FEEL.md); a bad number is "none yet"
+                try:
+                    return int((query.get(name) or [""])[0])
+                except ValueError:
+                    return None
+            self._json(200, session.combat_view((query.get("player") or ["p1"])[0], since=whole("since"), fight=whole("fight")))
         elif path == "/api/player/lore":   # what the character has learned: bestiary and readable things in the pack (?player=p1)
             from . import session
             query = parse_qs(urlparse(self.path).query)

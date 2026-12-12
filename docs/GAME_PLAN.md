@@ -393,7 +393,7 @@ three were checked by Dracene.
 - **TODO (Daryl, 2026-12-05): monster lines for the other wild kinds.** Only 3 of the 12 wild kinds (serpent, cat,
   elemental) belong to a monster line, so only they can turn up as a "stronger line" surprise in wild fights. Give the
   other kinds lines later.
-- **NEXT after G8 commit (Daryl, 2026-12-10): equipment paper-doll redesign.** Redesign the Equipment window for clarity: a simple humanoid outline in Tactical Frame style with slot buttons placed on the body (head, neck, cape, torso, arms, waist, legs, boots; weapon hand and off hand at the sides), accessories (amulet, earring, accessory 1 and 2) in a side column. Clicking a slot opens the existing compare card. A small version as a card on Main opens the window on that slot. Page only, no engine change. Mockup first for Daryl.
+- **NOW (Daryl, 2026-12-11): combat feel**, see docs/COMBAT_FEEL.md. Comes before the G8 playtest. (Equipment paper-doll done, 5485ac3.)
 - **TODO (Daryl, 2026-12-10): write the missing descriptions** listed in docs/DESCRIPTIONS_TODO.md (abilities, craft verbs, services, glossary, first-hour text).
 - **TODO (Daryl, 2026-12-05): no stat requirements on skills or classes.**
   - **The rule:**

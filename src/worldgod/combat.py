@@ -68,6 +68,7 @@ class Combatant:
     abilities: list = field(default_factory=list)  # ability ids the fighter can use
     focus: dict = field(default_factory=dict)      # spell id -> power multiplier from its focus
     status: dict = field(default_factory=dict)     # status name -> {"turns": n, "amount": x}
+    level: int = 0           # the fighter's level (0 when the source has none, as a dungeon's monsters); shown in the line-up, never used by the rules
 
 
 @dataclass
@@ -211,6 +212,7 @@ def combatant_of_person(world, person, side: str = "party") -> Combatant:
         mp_max=mp_max,
         abilities=abilities,
         focus=focus,
+        level=int(person.level),
     )
 
 
@@ -336,6 +338,140 @@ def _publish_order(live: dict, fighters: list[Combatant], cfg: dict, acting_key:
     live["next_round"] = keys
 
 
+class _Tape:
+    """A fight written down as structured events, next to the text log (docs/COMBAT_FEEL.md). It only reads the fight: it draws no random number
+    and changes no fighter, so a fight that is recorded plays out exactly as one that is not. With events None (no live dict) every call is a no-op.
+
+    Events go in `live["events"]`, each a dict with a "seq" (its place in the list) and a "round" (0 before the first):
+      lineup       {fighters: [{key, name, side, level, hp, max_hp, mp, mp_max, order, power, status}]}   everyone, before anyone moves
+      round_start  {order: [keys]}                       the order the round will run in
+      turn         {actor, name, side, action, id, label, targets: [{key, name, side, result, amount, crit, guarded_for, fell, healed,
+                    statuses, hp_after, max_hp, status_after}], mp_after, actor_after}   one action. action: blow, ability, brace, potion,
+                    retreat, retreat_failed, stunned, afraid. result: hit, crit, miss, dodge, heal, status; fell: the target went down
+      tick         {actor, status, amount, heal, hp_after, max_hp, fell}   damage over time, or regeneration (heal true), at the start of a turn
+      round_end    {damage: {party, foes}}               what each side's blows did this round
+      end          {winner, rounds}
+    A target is written once per action, with the hit points and statuses it has after the whole action."""
+
+    def __init__(self, events, fighters, fallen):
+        self.events = events
+        self.fighters = {f.key: f for f in fighters}
+        self.fallen = fallen
+        self.cur = None
+        self.round = 0
+        self.dealt = {"party": 0.0, "foes": 0.0}
+
+    def _add(self, event: dict) -> None:
+        event["seq"] = len(self.events)
+        event["round"] = self.round
+        self.events.append(event)  # complete before it is added: a reader on another thread never sees half of one
+
+    @staticmethod
+    def _status(f) -> list:
+        return [{"status": s, "turns": v["turns"]} for s, v in f.status.items() if v["turns"] > 0]
+
+    def lineup(self, cfg: dict) -> None:
+        if self.events is None:
+            return
+        order = sorted((f for f in self.fighters.values() if f.hp > 0), key=lambda f: (-_speed(f, cfg), f.key))
+        self._add({"type": "lineup", "fighters": [
+            {"key": f.key, "name": f.name, "side": f.side, "level": f.level, "hp": round(f.hp, 1), "max_hp": round(f.max_hp, 1),
+             "mp": round(f.mp, 1), "mp_max": round(f.mp_max, 1), "order": i + 1, "power": round(f.max_hp * max(f.attack, 0.1), 2),
+             "status": self._status(f)} for i, f in enumerate(order)]})
+
+    def round_start(self, n: int, cfg: dict) -> None:
+        if self.events is None:
+            return
+        self.round = n
+        order = sorted((f for f in self.fighters.values() if f.hp > 0), key=lambda f: (-_speed(f, cfg), f.key))
+        self.dealt = {"party": 0.0, "foes": 0.0}
+        self._add({"type": "round_start", "order": [f.key for f in order]})
+
+    def round_end(self) -> None:
+        if self.events is None:
+            return
+        self._add({"type": "round_end", "damage": {s: round(v, 1) for s, v in self.dealt.items()}})
+
+    def end(self, winner: str, rounds: int) -> None:
+        if self.events is None:
+            return
+        self._add({"type": "end", "winner": winner, "rounds": rounds})
+
+    def begin(self, actor, action: str, ident: str | None = None, label: str | None = None) -> None:
+        """An action starts: what everyone's hit points and statuses are now, to tell what it changed."""
+        if self.events is None:
+            return
+        self.cur = {"actor": actor, "action": action, "id": ident, "label": label or action, "targets": {},
+                    "hp": {k: f.hp for k, f in self.fighters.items()},
+                    "status": {k: {s: v["turns"] for s, v in f.status.items()} for k, f in self.fighters.items()},
+                    "fallen": len(self.fallen)}
+
+    def _target(self, f) -> dict:
+        t = self.cur["targets"]
+        if f.key not in t:
+            t[f.key] = {"key": f.key, "name": f.name, "side": f.side, "result": "hit"}
+        return t[f.key]
+
+    def hit(self, target, result: str, amount: float = 0.0, guarded_for=None) -> None:
+        """A blow at a target: how it went (hit, crit, miss, dodge), and what it did."""
+        if self.events is None or self.cur is None:
+            return
+        t = self._target(target)
+        t["result"] = result
+        if amount:
+            t["amount"] = round(amount, 1)
+        if guarded_for is not None:
+            t["guarded_for"] = guarded_for.key
+
+    def settle(self) -> None:
+        """The action is done: what it left on each fighter (a heal, a status, a fall), before the turn's statuses count down."""
+        cur = self.cur
+        if self.events is None or cur is None:
+            return
+        for key, f in self.fighters.items():
+            before = cur["status"][key]
+            gained = [{"status": s, "turns": v["turns"]} for s, v in f.status.items() if v["turns"] > before.get(s, 0)]
+            healed = f.hp - cur["hp"][key]
+            fell = key in self.fallen[cur["fallen"]:]
+            if not (gained or healed > 1e-9 or fell or key in cur["targets"]):
+                continue
+            new = key not in cur["targets"]
+            t = self._target(f)
+            if new:
+                t["result"] = "heal" if healed > 1e-9 else "status"
+            if gained:
+                t["statuses"] = gained
+            if healed > 1e-9:
+                t["healed"] = round(healed, 1)
+            if fell:
+                t["fell"] = True
+
+    def seal(self) -> None:
+        """The turn is over (its statuses have counted down): write the action with each target's state after it."""
+        cur = self.cur
+        if self.events is None or cur is None:
+            return
+        self.cur = None
+        actor = cur["actor"]
+        targets = []
+        for t in cur["targets"].values():
+            f = self.fighters[t["key"]]
+            t["hp_after"], t["max_hp"], t["status_after"] = round(f.hp, 1), round(f.max_hp, 1), self._status(f)
+            if t["result"] in ("hit", "crit"):
+                self.dealt[actor.side] += t.get("amount", 0.0)
+            targets.append(t)
+        self._add({"type": "turn", "actor": actor.key, "name": actor.name, "side": actor.side, "action": cur["action"], "id": cur["id"],
+                   "label": cur["label"], "targets": targets, "mp_after": round(actor.mp, 1),
+                   "actor_after": {"hp": round(actor.hp, 1), "max_hp": round(actor.max_hp, 1), "mp": round(actor.mp, 1),
+                                   "mp_max": round(actor.mp_max, 1), "status": self._status(actor)}})
+
+    def tick(self, c, status: str, amount: float, heal: bool = False) -> None:
+        if self.events is None:
+            return
+        self._add({"type": "tick", "actor": c.key, "name": c.name, "side": c.side, "status": status, "amount": round(amount, 1), "heal": heal,
+                   "hp_after": round(c.hp, 1), "max_hp": round(c.max_hp, 1), "fell": c.hp <= 0})
+
+
 def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee: bool = True,
           controllers: dict | None = None, live: dict | None = None) -> Result:
     """Run a fight to the end. Returns what happened; changes nothing in the world.
@@ -355,11 +491,15 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
     loot: dict[str, float] = {}
     rounds = 0
     fled = False
+    tape = _Tape(live.setdefault("events", []) if live is not None else None, fighters, fallen)  # the structured events, beside the log
     for fighter in fighters:  # battle-start mutations take hold before anyone acts
         for spec in fighter.mutations:
             if spec.get("trigger") == "battle_start" and rng.random() < spec.get("chance", 1.0):
                 _apply_status(fighter, spec["status"], int(spec.get("turns", 3)), float(spec.get("amount", 1.0)))
                 log.append(f"{fighter.name} starts the battle {spec['status']}.")
+    tape.lineup(cfg)
+
+    struck: dict = {}  # the last blow's target once a guard has stepped in, and who it was aimed at (read by the tape)
 
     def sides(c: Combatant):
         """Allies and enemies of a fighter. A charmed fighter fights for the other side."""
@@ -375,10 +515,12 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
         first, then the rest lands on hit points. A bracing fighter takes less."""
         allies = party if target.side == "party" else foes
         guards = [a for a in _alive(allies) if a is not target and _has(a, "guard")]
+        aimed = target
         if guards and not _has(target, "guard"):
             guard = guards[0]
             log.append(f"{guard.name} takes the blow aimed at {target.name}.")
             target = guard
+        struck["to"], struck["aimed"] = target, aimed
         if _has(target, "vulnerable"):
             amount *= 1 + _amount(target, "vulnerable", cfg["vulnerable_share"])
         if _has(target, "mark"):
@@ -409,14 +551,18 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
         """One blow of an attack or an ability at a target. It may miss. If it lands, it applies its effects."""
         if rng.random() > _hit_chance(cfg, attacker, target):
             log.append(f"{attacker.name}'s {label} misses {target.name}.")
+            tape.hit(target, "miss")
             return
         if target.dodge > 0 and not _has(target, "root") and rng.random() < target.dodge:  # a dodge draws only when the target can dodge
             log.append(f"{target.name} dodges {attacker.name}'s {label}.")
+            tape.hit(target, "dodge")
             return
+        crit = False
         raw = base * (1 + cfg["variance"] * (2 * rng.random() - 1))
         raw *= max(0.0, 1 - _amount(attacker, "weaken", 0.0))
         if attacker.crit_chance > 0 and rng.random() < attacker.crit_chance:  # a crit draws only when one is possible
             raw *= 1 + attacker.crit_damage
+            crit = True
             log.append(f"{attacker.name}'s {label} is a critical blow.")
         if dtype in PHYSICAL:
             damage = max(1.0, raw - target.armour)
@@ -430,6 +576,7 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
         if dtype == "frost":
             damage *= max(0.0, 1 - target.cold_resist)
         landed = take_hit(target, damage, attacker)
+        tape.hit(struck["to"], "crit" if crit else "hit", landed, struck["aimed"] if struck["to"] is not struck["aimed"] else None)
         log.append(f"{attacker.name}'s {label} hits {target.name} for {landed:.1f} ({dtype}).")
         if attacker.lifesteal > 0 and landed > 0:  # gear that drinks some of what it lands
             attacker.hp = min(attacker.max_hp, attacker.hp + attacker.lifesteal * landed)
@@ -467,14 +614,20 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
                 if c.hp <= 0 and c.key not in fallen:
                     log.append(f"{c.name} falls.")
                     fallen.append(c.key)
+                tape.tick(c, status, dmg)
         if _has(c, "regenerate") and c.hp > 0:
+            was = c.hp
             c.hp = min(c.max_hp, c.hp + _amount(c, "regenerate", 1.0))
+            if c.hp > was:
+                tape.tick(c, "regenerate", c.hp - was, heal=True)
 
     def end_turn(c: Combatant) -> None:
+        tape.settle()  # what the action left, before the statuses count down
         for status in list(c.status):
             c.status[status]["turns"] -= 1
             if c.status[status]["turns"] <= 0:
                 c.status.pop(status)
+        tape.seal()
 
     def pick_ability(c: Combatant, allies, enemies):
         """The CPU's choice: mend the most hurt ally when someone is low; otherwise the strongest ability it can pay for.
@@ -525,6 +678,7 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
 
     def use(c: Combatant, ability_id: str, target: Combatant, allies, enemies) -> None:
         spec = content.abilities[ability_id]
+        tape.begin(c, "ability", ability_id, spec.get("label", ability_id))
         c.mp -= spec["mp"]
         abilities_used[c.key] = abilities_used.get(c.key, 0) + 1
         power = ability_power(c, spec)
@@ -532,6 +686,7 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
         reach = group_of(c, spec["target"], target, allies, enemies)
         if kind == "heal":
             for t in reach:
+                tape.hit(t, "heal")
                 t.hp = min(t.max_hp, t.hp + power)
                 log.append(f"{c.name} mends {t.name} for {power:.1f}.")
             return
@@ -544,7 +699,9 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
         for t in reach:
             if kind == "debuff" and rng.random() > _hit_chance(cfg, c, t):
                 log.append(f"{c.name}'s {spec['label']} misses {t.name}.")
+                tape.hit(t, "miss")
                 continue
+            tape.hit(t, "status")
             for status in cleanse:
                 if t.status.pop(status, None) is not None:
                     log.append(f"{spec['label']} clears {status} from {t.name}.")
@@ -556,6 +713,7 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
         rounds += 1
         if live is not None:
             live["round"] = rounds
+        tape.round_start(rounds, cfg)
         for actor in sorted(_alive(fighters), key=lambda f: (-_speed(f, cfg), f.key)):
             if actor.hp <= 0 or not _alive(party) or not _alive(foes):
                 continue
@@ -567,10 +725,12 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
             actor.defending = False
             allies, enemies = sides(actor)
             if _has(actor, "stun"):
+                tape.begin(actor, "stunned")
                 log.append(f"{actor.name} is stunned and loses the turn.")
                 end_turn(actor)
                 continue
             if _has(actor, "fear"):
+                tape.begin(actor, "afraid")
                 actor.defending = True
                 log.append(f"{actor.name} is afraid and braces.")
                 end_turn(actor)
@@ -578,6 +738,7 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
             if actor.side == "party" and actor.key not in controllers:  # a controlled fighter chooses their own potion and retreat
                 hurt = [a for a in _alive(allies) if a.hp < cfg["potion_below"] * a.max_hp]
                 if actor.potions > 0 and hurt:
+                    tape.begin(actor, "potion", "healing_potion", "healing potion")
                     patient = min(hurt, key=lambda a: (a.hp / a.max_hp, a.key))
                     patient.hp = min(patient.max_hp, patient.hp + cfg["potion_heal"])
                     actor.potions -= 1
@@ -587,6 +748,7 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
                     continue
                 losing = sum(a.hp for a in _alive(allies)) < 0.25 * sum(a.max_hp for a in allies)
                 if can_flee and losing and not _has(actor, "root") and rng.random() < cfg["flee_base"]:
+                    tape.begin(actor, "retreat")
                     fled = True
                     log.append(f"{actor.name} calls the retreat.")
                     break
@@ -596,19 +758,24 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
                 if action[0] == "ability" and actor.mp >= content.abilities[action[1]]["mp"]:
                     use(actor, action[1], action[2], allies, enemies)
                 elif action[0] == "blow" and _alive(enemies):
+                    tape.begin(actor, "blow", "blow", "blow")
                     strike(actor, action[1], actor.attack, actor.attack_type, "blow", [])
                 elif action[0] == "brace":
+                    tape.begin(actor, "brace")
                     actor.defending = True
                     log.append(f"{actor.name} braces behind their guard.")
                 elif action[0] == "potion" and actor.potions > 0 and action[1].hp > 0:
+                    tape.begin(actor, "potion", "healing_potion", "healing potion")
                     patient = action[1]
                     patient.hp = min(patient.max_hp, patient.hp + cfg["potion_heal"])
                     actor.potions -= 1
                     potions_used[actor.key] = potions_used.get(actor.key, 0) + 1
                     log.append(f"{actor.name} drinks a healing potion." if patient is actor else f"{actor.name} gives {patient.name} a healing potion.")
                 elif action[0] == "retreat" and _has(actor, "root"):
+                    tape.begin(actor, "retreat_failed")
                     log.append(f"{actor.name} is rooted and cannot retreat.")
                 elif action[0] == "retreat" and can_flee:
+                    tape.begin(actor, "retreat")
                     fled = True
                     log.append(f"{actor.name} calls the retreat.")
                     break
@@ -620,16 +787,21 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
             elif not _alive(enemies):
                 pass
             elif actor.side == "party" and actor.hp < cfg["brace_below"] * actor.max_hp and rng.random() < 0.5:
+                tape.begin(actor, "brace")
                 actor.defending = True  # braces: the next blow against them is softened
                 log.append(f"{actor.name} braces behind their guard.")
             else:
                 pool = sorted(taunted(enemies), key=lambda f: f.key)
                 target = min(pool, key=lambda f: (f.hp, f.key)) if actor.side == "foes" and rng.random() < 0.5 \
                     else rng.choice(pool)
+                tape.begin(actor, "blow", "blow", "blow")
                 strike(actor, target, actor.attack, actor.attack_type, "blow", [])
             end_turn(actor)
             if live is not None and live.get("pace") and controllers and actor.key not in controllers:
                 time.sleep(live["pace"])  # a viewer with a player present can follow each CPU action as it happens
+        tape.settle()   # a retreat ends the round without a count-down: the action is still written down
+        tape.seal()
+        tape.round_end()
 
     if fled:
         winner = "fled"
@@ -639,6 +811,7 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
         winner = "foes"
     else:
         winner = "draw"
+    tape.end(winner, rounds)
     return Result(
         winner=winner, rounds=rounds, log=log,
         hp={f.key: f.hp for f in fighters}, potions_used=potions_used, fallen=fallen, loot=loot,
@@ -664,10 +837,15 @@ def seated_controllers(world, party: list[Combatant], foes: list[Combatant], can
     seats = world.settings.get("seats") or {}
     everyone = party + foes
     controllers = {}
+    taped = set()
     for fighter in party:
         person = world.npcs.get(fighter.key)
         seat = seats.get(getattr(person, "controlled_by", "")) if person is not None else None
         if seat is not None:
+            if live is not None and id(seat) not in taped:  # this fight's events are the seat's from now on (a new fight, a new number)
+                taped.add(id(seat))
+                seat.events = live.setdefault("events", [])
+                seat.fight_no = getattr(seat, "fight_no", 0) + 1  # (a stand-in seat in a test may not have the counter yet)
             controllers[fighter.key] = _seat_turn(seat, everyone, _cfg(world.content), can_flee, live,
                                                   abilities=world.content.abilities)
     return controllers
