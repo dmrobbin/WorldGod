@@ -58,10 +58,10 @@ def settle(world, content, person, rep: dict, rng, intro: str) -> str:
     a gain when it beats the player, nothing for a flight); the bestiary learns the foe. Where the person stands afterwards is the caller's."""
     from .combat import combatant_of_person, fight, seated_controllers
     own = combatant_of_person(world, person)
-    foe = wild.foe_of(content, rep, f"rep-{person.id}-{world.cycle}")
+    foes = wild.foes_of_rep(content, rep, f"rep-{person.id}-{world.cycle}")  # the creature the hunt drew and the others of its group, if any
     mates = [world.npcs[c] for c in wild.companions_here(world, person)]  # the companions who stand here fight beside them, played by the CPU
-    party, foes = [own] + [combatant_of_person(world, m) for m in mates], [foe]
-    opening = intro.format(name=person.name, foe=rep["name"].lower())
+    party = [own] + [combatant_of_person(world, m) for m in mates]
+    opening = intro.format(name=person.name, foe=wild.group_text(rep))
     live = {"log": [], "round": 0, "kind": "wild", "scene": [opening] + ([rep["warning"]] if rep["warning"] else [])}  # the page opens the fight with these lines
     _say(world, person, opening)
     if rep["warning"]:
@@ -80,21 +80,27 @@ def settle(world, content, person, rep: dict, rng, intro: str) -> str:
             who.inventory[item] = max(0, who.inventory.get(item, 0) - used)
     won = result.winner == "party"
     from .lore import learn_wild
-    learn_wild(world, content, person, rep["name"], own, foe, slain=won)
+    for member in dict((m["name"], m) for m in [rep, *(rep.get("adds") or [])]).values():  # the bestiary learns each kind in the group once, judged against a lone one
+        learn_wild(world, content, person, member["name"], own, wild.foe_of(content, member, "look"), slain=won)
     rec = content.config["wild"]["record"]
     if won:
         wild.note(world, content, person.region, rep["kind"], -rec["loss"], lost=True)
+        share = wild.reward_share(content, rep)  # a group's members each give a share of a lone creature's experience and drops
+        members = [rep, *(rep.get("adds") or [])]
         for who in [person, *mates]:  # everyone who fought and is standing earns it, as in a dungeon
             if who is person or result.hp.get(who.id, 1.0) > 0:
-                world.pending_xp.append((who.id, wild.kill_xp(content, who, rep), None, 1.0))
-        found = wild.drops_of(content, rep)
+                world.pending_xp.append((who.id, sum(wild.kill_xp(content, who, m) for m in members) * share, None, 1.0))
+        found: dict = {}
+        for m in members:
+            for item, qty in wild.drops_of(content, m).items():
+                found[item] = found.get(item, 0.0) + qty * share
         for item, qty in found.items():
             person.inventory[item] = person.inventory.get(item, 0.0) + qty
         grade = rep["rating"]
         if grade in ("B", "A") and random.Random(f"{world.seed}:essence:{person.id}:{world.cycle}").random() < content.config["wild"]["hunt"]["essence_chance"]:
             found[f"brood_essence_{grade}"] = 1.0
             person.inventory[f"brood_essence_{grade}"] = person.inventory.get(f"brood_essence_{grade}", 0.0) + 1.0
-        text = f"{person.name} brings down the {rep['name'].lower()}"
+        text = f"{person.name} brings down the {wild.group_name(rep)}"
         if found:
             text += ", and finds " + ", ".join(f"{q:g} {i.replace('_', ' ')}" for i, q in found.items())
         _say(world, person, text + ".")
@@ -113,9 +119,9 @@ def meet(world, content, person, zone_id: str, came_from: str, beat: int) -> Non
     if band is None:
         return
     rep = wild.representative(world, content, person, band, rng, level=wild.party_level(world, person))
-    winner = settle(world, content, person, rep, rng, "{name} meets a {foe} on the road.")
+    winner = settle(world, content, person, rep, rng, "{name} meets {foe} on the road.")
     if winner == "party":
-        _say(world, person, f"{person.name} drives off the {rep['name'].lower()}.")
+        _say(world, person, f"{person.name} drives off the {wild.group_name(rep)}.")
     elif winner == "fled":
         locations.set_zone(world, person, came_from)
         person.trip = None
@@ -135,7 +141,7 @@ def hunt(world, content, person, rep: dict, began: int) -> None:
     """The search is over: fight the representative the hunt drew. They stand at the gate they set out from; if they are beaten they wake there at
     one hit point, and if they flee they come back to it (nothing is lost)."""
     rng = random.Random(f"{world.seed}:hunt:{person.id}:{began}:fight")
-    winner = settle(world, content, person, rep, rng, "{name} finds a {foe}.")
+    winner = settle(world, content, person, rep, rng, "{name} finds {foe}.")
     if winner == "party":
         _say(world, person, f"{person.name} comes back to the gate.", "hunt")
     elif winner == "fled":

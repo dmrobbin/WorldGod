@@ -70,9 +70,9 @@ EXAMPLES = {
             "grades": {"STR": "B", "DEX": "D", "CON": "B", "INT": "E", "WIS": "D", "CHA": "D"},
             "wear": ["right_hand", "left_hand", "torso", "head"],
             "proficient": ["martial_weapon", "shield", "heavy_armour", "helmet"],
-            "prereq": {"level": 8, "classes": {"swordsman": 3}},
+            "prereq": {"classes": {"swordsman": 8}},
             "learns": [{"level": 8, "skill": "oath_strike"}],
-            "notes": "Example advanced class. Needs to have reached level 3 as a swordsman, and a strong STR.",
+            "notes": "Example advanced class. Needs to have reached level 8 as a swordsman.",
         },
         "swordsmaster": {
             "tier": "epic", "caste": "combat", "family": "martial", "side": "order", "mana_stat": "WIS",
@@ -80,7 +80,7 @@ EXAMPLES = {
             "grades": {"STR": "A", "DEX": "C", "CON": "B", "INT": "D", "WIS": "E", "CHA": "D"},
             "wear": ["right_hand", "left_hand", "torso"],
             "proficient": ["martial_weapon", "light_weapon", "shield"],
-            "prereq": {"level": 16, "classes": {"swordsman": 8}},
+            "prereq": {"classes": {"knight": 16}},
             "learns": [{"level": 16, "skill": "sword_mastery"}],
             "notes": "Example epic class. Needs the knight's Oath Strike and high STR and DEX.",
         },
@@ -326,10 +326,7 @@ pre{margin:0;white-space:pre-wrap;word-break:break-word;font:12.5px/1.5 ui-monos
       <h2 style="margin-top:16px">Prerequisites</h2>
       <p class="help">What a person needs before this class accepts them. Leave all of this empty for a basic class.</p>
       <div class="grid" style="margin-top:8px">
-        <label class="f" title="The level a person must reach before the class accepts them.">Level needed
-          <input type="number" min="1" max="99" step="1" data-key="prereq.level"></label>
-        <div></div>
-        <div class="wide"><span class="hint" title="A level the person must have reached in another class at any time in their life, or be in that class now. Pick the class, then the level." style="font-size:13px;color:var(--muted)">Classes reached: the level a person must have reached in each class</span>
+        <div class="wide"><span class="hint" title="An advanced class needs a level reached in one basic class; an epic class needs a level reached in one advanced class. The person must have reached it at any time in their life, or be in that class now. Pick the class, then the level." style="font-size:13px;color:var(--muted)">Class reached: the one class below this one, and the level a person must have reached in it</span>
           <div class="rep" data-rep="prereq.classes" data-as="map" data-cols="class:classnames,value:number"></div></div>
         <div class="wide"><span class="hint" title="A gear category the person must be holding in their right hand. The check is for the category, not a particular item (for example, a light weapon of any kind)." style="font-size:13px;color:var(--muted)">Held in the right hand: a gear category they must carry</span>
           <div class="chips" data-chips="prereq.equipped" data-list="dl-proficient" data-placeholder="gear category, then Enter"></div></div>
@@ -829,6 +826,10 @@ function validate(kind, id, obj, panelTag) {
   if (kind === "classes") {
     if (obj.tier && obj.tier !== "basic" && !obj.prereq) add("warn", "Advanced and epic classes should name prerequisites.");
     const required = Object.keys(obj.prereq && obj.prereq.classes || {});
+    const wantTier = obj.tier === "advanced" ? "basic" : obj.tier === "epic" ? "advanced" : "";
+    if (wantTier && required.length > 1) add("bad", "An " + obj.tier + " class needs a level in one " + wantTier + " class, not several.");
+    const wrongTier = wantTier ? required.filter(c => D.classes[c] && (D.classes[c].tier || "basic") !== wantTier) : [];
+    if (wrongTier.length) add("bad", "An " + obj.tier + " class builds on a " + wantTier + " class; " + wrongTier.join(", ") + " is not.");
     const missingClasses = required.filter(c => !D.classes[c]);
     if (missingClasses.length) add("bad", "Prerequisite class not found: " + missingClasses.join(", "));
     const grades = obj.grades || {};

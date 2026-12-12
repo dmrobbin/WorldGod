@@ -164,7 +164,7 @@ Determinism: every random draw uses `random.Random(f"{seed}:...")` keyed by cycl
 
 ### Classes and progression (`progression.py`)
 - One class per person. Changing class requires:
-  - the new class's prerequisites (a character level and the class levels reached; never a stat);
+  - the new class's prerequisites (one level reached in the class below it: a basic class for an advanced class, an advanced class for an epic one; never a stat and never a separate character level);
   - a trainer of that class in the same region (the learner uses the `train_with` action);
   - the training cost, paid to the trainer (default 20; assassin 40);
   - not being protected.

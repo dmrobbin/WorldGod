@@ -133,15 +133,15 @@ def test_a_trainee_who_cannot_afford_the_training_is_refused(content):
     assert requirements_met(content.actions["train_with"], sable, world, "shade") == "cannot afford the training"
 
 
-def test_the_shadowstalker_needs_a_level_3_skirmisher_and_no_stat(content):
+def test_the_shadowstalker_needs_a_level_8_skirmisher_and_no_stat(content):
     world = fresh(content)
     sable = stand_in(world, content, "sable", "skirmisher")
     make_shadowstalker_ready(world, sable)
     assert prerequisites_met(world, sable, "shadowstalker") is None
     sable.cls = "villager"
-    sable.class_history = {"skirmisher": 2}
-    assert prerequisites_met(world, sable, "shadowstalker") == "needs to reach level 3 as a skirmisher"
-    sable.class_history = {"skirmisher": 3}
+    sable.class_history = {"skirmisher": 7}
+    assert prerequisites_met(world, sable, "shadowstalker") == "needs Skirmisher level 8 (you have 7)"
+    sable.class_history = {"skirmisher": 8}
     sable.stats["DEX"] = 1  # no stat is asked for: the class level is the whole gate (Daryl, 2026-12-05)
     assert prerequisites_met(world, sable, "shadowstalker") is None
     assert not any(row["what"] == "stat" for row in prerequisite_gaps(world, sable, "shadowstalker"))

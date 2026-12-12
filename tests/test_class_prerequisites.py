@@ -17,7 +17,7 @@ def content():
 
 def test_a_class_that_needs_another_class_checks_the_history_of_levels(content):
     content.classes["test_heir"] = copy.deepcopy(content.classes["halberdier"])
-    content.classes["test_heir"]["prerequisites"] = {"level": 1, "classes": {"halberdier": 4}}
+    content.classes["test_heir"]["prerequisites"] = {"classes": {"halberdier": 4}}
     world = build_world(content, "class-prereq")
     person = next(iter(world.npcs.values()))
     person.level = 5
@@ -25,7 +25,7 @@ def test_a_class_that_needs_another_class_checks_the_history_of_levels(content):
     assert prerequisites_met(world, person, "test_heir") is None  # the current class counts
     person.cls = "villager"
     person.class_history = {"halberdier": 3}
-    assert prerequisites_met(world, person, "test_heir") == "needs to reach level 4 as a halberdier"
+    assert prerequisites_met(world, person, "test_heir") == "needs Halberdier level 4 (you have 3)"
     person.class_history = {"halberdier": 4}
     assert prerequisites_met(world, person, "test_heir") is None  # once reached, it stays reached
 

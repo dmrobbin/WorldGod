@@ -247,6 +247,20 @@ def validate_content(c: Content) -> list[str]:
             errors.append(f"class {cid}: tier must be basic, advanced, epic or hybrid")
         if tier != "basic" and not cls.get("special") and not cls.get("prerequisites", {}).get("classes"):  # special classes need only the proclamation
             errors.append(f"class {cid}: a {tier} class needs a level reached in another class as a prerequisite")
+        pre = cls.get("prerequisites") or {}
+        if "level" in pre:  # a class is gated by a level in the class below it, never by a separate character level (Daryl, 2026-12-11)
+            errors.append(f"class {cid}: prerequisites.level is not used; ask for a level in the class below it (prerequisites.classes)")
+        if tier in ("advanced", "epic") and not cls.get("special"):  # an advanced class builds on one basic class, an epic class on one advanced class
+            below = "basic" if tier == "advanced" else "advanced"
+            needs = pre.get("classes") or {}
+            if len(needs) != 1:
+                errors.append(f"class {cid}: an {tier} class needs a level in exactly one {below} class, not {len(needs)}")
+            for required, level in needs.items():
+                other = c.classes.get(required)
+                if other is not None and other.get("tier", "basic") != below:
+                    errors.append(f"class {cid}: an {tier} class builds on a {below} class; {required} is {other.get('tier', 'basic')}")
+                if not isinstance(level, int) or level < 1:
+                    errors.append(f"class {cid}: the level needed in {required} must be a whole number, 1 or more")
         if "stats" in (cls.get("prerequisites") or {}):  # advanced and epic classes need a level reached in another class, never a stat (Daryl, 2026-12-05)
             errors.append(f"class {cid}: no stat may be required, only levels")
         if tier == "hybrid" and len(cls.get("prerequisites", {}).get("classes", {})) < 2:

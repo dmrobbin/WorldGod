@@ -158,7 +158,7 @@ def test_an_unknown_tier_is_reported(content):
 
 def test_an_advanced_class_without_a_class_prerequisite_is_reported(content):
     content.classes["bard"]["tier"] = "advanced"
-    content.classes["bard"]["prerequisites"] = {"level": 1}
+    content.classes["bard"]["prerequisites"] = {}
     assert any("bard" in e and "level reached" in e for e in validate_content(content))
 
 

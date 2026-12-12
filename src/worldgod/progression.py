@@ -77,15 +77,24 @@ def proclaimable(world, person) -> bool:
             and not getattr(person, "monster_line", "") and person.faction is not None)
 
 
+def class_label(cls_name: str) -> str:
+    """A class's name as the page writes it: "fencing_master" is "Fencing Master"."""
+    return cls_name.replace("_", " ").title()
+
+
+def class_need_text(required: str, level: int, have: int) -> str:
+    """What a missing class level reads as, in a refusal and on the "learn a class" screen: "Swordsman level 10 (you have 6)"."""
+    return f"{class_label(required)} level {level} (you have {have})"
+
+
 def prerequisites_met(world, person, cls_name: str) -> str | None:
-    """None if the person may take this class; otherwise the reason they may not."""
+    """None if the person may take this class; otherwise the reason they may not. An advanced class asks for a level reached in one basic class and an epic
+    class for a level reached in one advanced class (content.validate_content holds each to that); there is no separate character level to reach."""
     content = world.content
     if content.classes[cls_name].get("special"):
         return "a royal class is granted by proclamation, not taught"  # special classes have no prerequisites, only the proclamation
     spec = content.classes[cls_name].get("prerequisites", {})
     from .gear import worn
-    if person.level < spec.get("level", 1):
-        return f"needs to reach level {spec['level']}"
     for category in spec.get("equipped", []):
         item = worn(world, person.id, "right_hand")
         if item is None or item.category != category:
@@ -94,13 +103,14 @@ def prerequisites_met(world, person, cls_name: str) -> str | None:
         if person.kills.get(category, 0) < count:
             return f"needs {count} kill{'s' if count != 1 else ''} with a {category.replace('_', ' ')}"
     for required, level in spec.get("classes", {}).items():  # an advanced class needs a level reached in another class
-        if reached_level(person, required) < level:
-            return f"needs to reach level {level} as a {required.replace('_', ' ')}"
+        have = reached_level(person, required)
+        if have < level:
+            return "needs " + class_need_text(required, level, have)
     return None
 
 
 def prerequisite_gaps(world, person, cls_name: str) -> list:
-    """What this person lacks for a class, one row each: {"what": "level" | "weapon" | "kills" | "class" | "special", "label", "need"?, "have"?}.
+    """What this person lacks for a class, one row each: {"what": "weapon" | "kills" | "class" | "special", "label", "need"?, "have"?, "class"?}.
     Empty when prerequisites_met would say None. The refusal's `missing` is made of these."""
     content = world.content
     spec = content.classes[cls_name]
@@ -109,8 +119,6 @@ def prerequisite_gaps(world, person, cls_name: str) -> list:
     req = spec.get("prerequisites", {})
     from .gear import worn
     out = []
-    if person.level < req.get("level", 1):
-        out.append({"what": "level", "need": req["level"], "have": person.level, "label": f"You are level {person.level} of {req['level']} needed"})
     for category in req.get("equipped", []):
         item = worn(world, person.id, "right_hand")
         if item is None or item.category != category:
@@ -122,7 +130,7 @@ def prerequisite_gaps(world, person, cls_name: str) -> list:
     for required, level in req.get("classes", {}).items():
         have = reached_level(person, required)
         if have < level:
-            out.append({"what": "class", "need": level, "have": have, "label": f"You need to reach level {level} as a {required.replace('_', ' ')}; you reached {have}"})
+            out.append({"what": "class", "class": required, "need": level, "have": have, "label": "Needs " + class_need_text(required, level, have)})
     return out
 
 

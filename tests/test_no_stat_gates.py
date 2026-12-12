@@ -98,7 +98,7 @@ def test_every_advanced_and_epic_class_needs_only_levels_never_a_stat(content):
         if spec.get("special") or spec.get("tier", "basic") == "basic":
             continue
         req = spec["prerequisites"]
-        person.level = max(req.get("level", 1), 1)
+        person.level = max(list(req.get("classes", {}).values()) + [1])
         person.class_history = dict(req.get("classes", {}))
         assert prerequisites_met(world, person, cid) is None, cid
         assert not any(row["what"] == "stat" for row in prerequisite_gaps(world, person, cid)), cid
@@ -106,7 +106,7 @@ def test_every_advanced_and_epic_class_needs_only_levels_never_a_stat(content):
         for needed, level in req.get("classes", {}).items():
             person.class_history = {**req["classes"], needed: level - 1}
             reason = prerequisites_met(world, person, cid)
-            assert reason == f"needs to reach level {level} as a {needed.replace('_', ' ')}", (cid, reason)
+            assert reason == f"needs {needed.replace('_', ' ').title()} level {level} (you have {level - 1})", (cid, reason)
 
 
 def test_a_special_class_keeps_its_own_rule(content):

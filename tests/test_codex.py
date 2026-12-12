@@ -50,9 +50,9 @@ def test_every_link_in_the_codex_leads_to_a_page(codex):
 def test_a_class_page_explains_its_growth_and_prerequisites(codex):
     content, out, _ = codex
     page = (out / "classes" / "halberdier.html").read_text(encoding="utf-8")  # an advanced class has prerequisites
-    level = content.classes["halberdier"]["prerequisites"]["level"]
+    level = content.classes["halberdier"]["prerequisites"]["classes"]["pikeman"]
     assert "Growth" in page and "Prerequisites" in page
-    assert f"Reach level {level}" in page and "STR above" not in page  # a level, never a stat
+    assert f"Reach level {level} as a pikeman" in page and "STR above" not in page  # a level in the class below, never a stat or a character level
 
 
 def test_a_skill_page_says_what_it_does(codex):

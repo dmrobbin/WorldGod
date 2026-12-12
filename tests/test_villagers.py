@@ -88,25 +88,26 @@ def test_villagers_have_work_for_each_need(content):
         assert action in arch
 
 
-def test_each_advanced_labor_class_has_a_level_prerequisite_and_a_trainer(content):
+def test_each_advanced_labor_class_asks_for_a_level_as_a_villager_and_has_a_trainer(content):
     world = fresh(content)
     labor_advanced = [name for name, spec in content.classes.items()
                       if spec.get("family") == "labor" and spec.get("tier") == "advanced"]
     assert labor_advanced, "the labor family has advanced classes"
     for cls in labor_advanced:
-        assert "level" in content.classes[cls]["prerequisites"], cls
+        assert content.classes[cls]["prerequisites"]["classes"].get("villager", 0) > 1, cls  # the villager level is the whole gate
         assert any(n.cls == cls for n in world.npcs.values()), f"no trainer of {cls}"
 
 
 def test_a_villager_trains_as_a_smith_only_at_the_smiths_level(content):
     world = fresh(content)
     v = a_villager(world)
-    spec = content.classes["blacksmith"]["prerequisites"]
-    v.stats["STR"] = 1.0  # no stat is asked for: the smith's level is the gate
-    v.level = spec["level"]  # a villager at the smith's level has the villager level the smith needs too
+    need = content.classes["blacksmith"]["prerequisites"]["classes"]["villager"]
+    v.stats["STR"] = 1.0  # no stat is asked for: the villager level is the gate
+    v.class_history = {}
+    v.level = need
     assert prerequisites_met(world, v, "blacksmith") is None
-    v.level = spec["level"] - 1
-    assert prerequisites_met(world, v, "blacksmith") == f"needs to reach level {spec['level']}"
+    v.level = need - 1
+    assert prerequisites_met(world, v, "blacksmith") == f"needs Villager level {need} (you have {need - 1})"
 
 
 def test_a_villager_who_becomes_a_tailor_takes_up_the_tailors_work(content):

@@ -166,3 +166,50 @@ Then the 30-minute G8 playtest.
   (the first room now holds more foes, so the fight and the run's xp differ). The dungeon digest is now pinned by `test_long_run_scripted_dungeon_digest_matches` in tests/test_determinism_pypy.py (RUN_SLOW=1).
 - **Tests**: `tests/test_dungeon_foes.py` (21), and `test_a_dungeon_monster_gives_experience_scaled_by_strength` now allows for a share. Not built: wild encounters (still one foe), and the field guide writes up
   each foe's kind once.
+
+## Daryl's decisions (2026-12-11, after step 6)
+- **Class gates:** an advanced class needs a minimum level in a specific basic class. An epic class needs a minimum level in a specific advanced class. Gate by class level only, with no separate character-level minimum. Special classes keep their own rules.
+- **Wild groups:** wild encounters have a varying number of monsters, always from one family at a time.
+
+## Step A done (Thane, 2026-12-12): class gates are a class level, nothing else
+
+- **Audit** (classes.yaml, 43 advanced and epic classes that are not special): every one already named exactly one prerequisite class of the right tier (basic for advanced, advanced for epic), so nothing was
+  invented. What was wrong was the second gate: each also carried a character-level minimum (`prerequisites.level`), and the class level beside it was a different, smaller number.
+- **Rule** (decided with the data, not invented): the one prerequisite class now carries the level, `N = max(old class level, old character level)`. "The level you used to need as a character is now needed in
+  that class." `prerequisites.level` is gone from all 43 and is a content error. The royal classes (prince, princess, king, queen) are `special` and keep the proclamation rule; the brood classes have no tier.
+- **The levels** (old character level / old class level -> new class level): tailor 6/5 -> 6; spellblade 7/2 -> 7; runesmith, ward knight (warder), illusionist, spellbinder (enchanter), troubadour (bard), spymaster (courtier),
+  magistrate (steward), high priest (priest), inquisitor (preacher), evangelist (missionary) 7/6 -> 7; warlock (conjurer) 8/2 -> 8; blademaster (swordsman) 8/1 -> 8; halberdier (pikeman) 8/6 -> 8; shadowstalker (skirmisher) 8/3 -> 8;
+  blacksmith (villager) 9/8 -> 9; fencing master (duelist) 10/6 -> 10; juggernaut (brawler) 12/3 -> 12; marauder (reaver) 12/8 -> 12; shieldwall (sentinel) 12/8 -> 12; hunter (villager) 12/11 -> 12; farmer (villager) 18/17 -> 18;
+  innkeeper (villager) 20/19 -> 20; healer (villager) 21/20 -> 21. Every epic is 25 in its advanced class (it was 25 as a character and 20 to 24 in the class), so an epic now takes a character who reached level 25 as, for
+  example, a blademaster. Edit the one `classes: {x: N}` line in classes.yaml to change any of them.
+- **Where it applies**: `progression.prerequisites_met` (no character-level check) and `prerequisite_gaps`, which every path reads: a player's "Learn a class" refusal ("needs Swordsman level 10 (you have 6)", and the row in
+  `missing` carries the class, the level needed and the level reached), the trainer's lesson, the guild's CPU training, and the codex's unlock tree. The studio's class designer drops its "Level needed" box and asks for one class below.
+- **validate_content** now checks: no `prerequisites.level`; an advanced or epic class (not special) has exactly one prerequisite class; it is of the tier below; its level is a whole number of 1 or more.
+- **Measured** (before -> after): the 30-cycle playtest `e49d315290805e39`, the 30-beat age `1dde70faf71cfeb0` and the scripted dungeon `6d1801766da4b3d5` are all unchanged (nobody in those runs changes class). The 100-day bar
+  (alpha, beta, gamma) is identical row for row: population 556 / 580 / 529, deaths 967 / 1008 / 990, famine 400, realm score 59.0 / 59.0 / -44.6. CPU class changes in 100 days are identical too (alpha 70, beta 65, gamma 81): 54 / 52 / 67
+  basic, 16 / 13 / 14 royal (prince); no CPU takes a non-special advanced or epic class before or after, because the world's own people only change class into basic classes and the prince in 100 days. The gate could not show up
+  there, so I also counted who is eligible: in a fresh world of 652 people, 36 qualify for some advanced or epic class (warlord of blades 10, magistrate 8, ...) with the old rules and the same 36 with the new ones, on all three seeds.
+  What does change is a character who changed class on the way: a swordsman who left at level 3 for another class and is now character level 10 used to qualify for blademaster (swordsman 1, character 8);
+  now blademaster needs swordsman level 8, which they never reached. A straight climb (swordsman to level 8, then blademaster) is unchanged.
+- **Tests**: `tests/test_class_gates.py` (new, 15), and the prerequisite, progression, villager, arcane, codex, legacy and no-stat-gate tests now read the levels from content or use the new refusal text.
+
+## Step B done (Thane, 2026-12-12): wild groups
+
+- **How many** (`wild.hunt.group` in config.yaml, `wild.group_of`): the creature the hunt draws may have company, by the band it is met in (the danger of the area): near 0-1 more, mid 0-2, far 1-3
+  (a group of about 1.5, 2.5 and 3.0 on average). Until the hunter is past `newbie_levels` it is at most `newbie_max_adds` (1) more. An elder (a creature that springs a surprise) always stands alone.
+- **Which**: every add is from the lead's family, among the kinds the hunter is ready for in that band (`ready_kinds`); each add is the lead's kind again or, with `mixed_chance` (0.4), another kind of the family where there is one,
+  and each is stood down to the hunter's level as the lead is. The adds are drawn after everything else in `representative`, so which creature, what warning and what surprise are unchanged for any seed.
+- **Names**: two of a kind get letters ("Wisp A", "Wisp B", "Wisp C"; a lone creature keeps its name), keys are `wild`, `wild-2`, ... The opening card says "Tess finds a group of 3: Wisp A, Wisp B and Wisp C." and lists each with
+  its level and how it looks beside the hunter; a lone creature still reads "Tess finds a wisp." The fight log, line-up, target chips, intent chips and the recap use the same names, and the recap reads "brings down the group".
+- **Scaling** (`foe_scale`, keyed by group size as quoted strings): each creature of 2 / 3 / 4 has 62 / 46 / 36% of a lone one's hit points and 56 / 39 / 30% of its attack (and so of its ability power); it pays 50 / 34 / 27%
+  of the experience and drops. Armour is its own. Wild attacks are rarer and softer than a dungeon room's, which is why the attack shares sit below the dungeon's.
+- **The field guide** learns each different member of a group once.
+- **Balance, measured** (CPU-played hunts, a hunter of the matching level in four classes at six levels, alone or with one companion, 200 trials a setup, 9600 fights each side; before -> after): win rate 98% -> 98% (alone 96% -> 96%,
+  with a companion 100% -> 100%), hit points left after a win 91% -> 89%, rounds a fight lasts 2.7 -> 3.9, creatures a fight 1.00 -> 2.09, experience per win 11.9 -> 12.2. By level: 1-5 100% -> 100%, 8-12 96% -> 95%, 18 97% -> 98%.
+  My first scales cost 8 points of win rate (90% against 98%) because a creature's ability power was not scaled with its attack; scaling that too and trimming the attack shares brought it back.
+- **100-day bar** (alpha, beta, gamma): identical to Step A: nobody in the world sim hunts (hunts are a player activity), so the bar cannot move by construction. Checked: population 556 / 580 / 529 and deaths 967 / 1008 / 990 again.
+- **Digests**: the 30-cycle playtest `e49d315290805e39`, the 30-beat age `1dde70faf71cfeb0` and the scripted dungeon `6d1801766da4b3d5` are unchanged on PyPy (RUN_SLOW pins pass); none of them hunts, so no pin moved.
+- **Page**: played a real hunt that met a group of three at 1280 and 375 (the near band forced to 2 more for the test): the opening card lists the three, the line-up, target chips and intent chips name them and the fight
+  recap works; no console errors and no sideways scroll at 375.
+- **Tests**: `tests/test_wild_groups.py` (17): counts by band, the newbie cap, far beats near, elders alone, one family and ready kinds only, determinism, a lone creature unchanged, weaker and distinctly named, mixed names,
+  the weights, rewards, the opening and the settle text, the bestiary.

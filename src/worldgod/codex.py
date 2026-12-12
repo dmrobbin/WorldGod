@@ -119,9 +119,7 @@ def _prereq_text(content, spec: dict) -> list[str]:
     lines = []
     if not spec:
         return ["No requirements beyond being a person of the right class."]
-    if "level" in spec:
-        lines.append(f"Reach level {spec['level']}.")
-    for required, level in spec.get("classes", {}).items():
+    for required, level in spec.get("classes", {}).items():  # the only level a class asks for: one reached in the class below it
         lines.append(f"Reach level {level} as a {required.replace('_', ' ')}.")
     for category in spec.get("equipped", []):
         lines.append(f"Hold a {category.replace('_', ' ')} in your right hand.")
@@ -557,8 +555,6 @@ def _unlock_tree(content, cls_id: str, prefix: str = "", link: bool = True) -> s
     cls = content.classes[cls_id]
     pre = cls.get("prerequisites") or {}
     nodes = []
-    if "level" in pre:
-        nodes.append(f"<li><span class='node node-level'>Reach level {pre['level']}</span></li>")
     for required, level in pre.get("classes", {}).items():
         nodes.append(f"<li><span class='node node-class'>Reach level {e(level)} as a "
                      f"<a href='{prefix}classes/{e(required)}.html'>{e(_cname(required))}</a></span></li>")
@@ -572,7 +568,7 @@ def _unlock_tree(content, cls_id: str, prefix: str = "", link: bool = True) -> s
     name = _cname(cls_id)
     title = f"<a href='{prefix}classes/{e(cls_id)}.html'>{e(name)}</a>" if link else e(name)
     body = "".join(nodes) or "<li><span class='node'>No requirements beyond the class itself.</span></li>"
-    attrs = _attrs(name=name.lower(), tier=tier, tier_order=TIER_ORDER.get(tier, 0), level=pre.get("level"),
+    attrs = _attrs(name=name.lower(), tier=tier, tier_order=TIER_ORDER.get(tier, 0), level=max((pre.get("classes") or {}).values(), default=None),
                    caste=cls.get("caste") or "", family=cls.get("family") or "")
     return (f"<div class='tree-card' data-item data-tree{attrs}>"
             f"<div class='tree-root'>{title}<span class='pill'>{e(tier)}</span></div>"

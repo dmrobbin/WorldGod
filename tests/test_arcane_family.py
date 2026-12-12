@@ -134,12 +134,13 @@ def test_the_archmage_is_an_epic_noble(content):
     assert content.classes["archmage"]["caste"] == "combat"
 
 
-def test_an_archmage_needs_to_have_reached_level_20_as_a_spellblade(content):
+def test_an_archmage_needs_to_have_reached_its_level_as_a_spellblade(content):
+    need = content.classes["archmage"]["prerequisites"]["classes"]["spellblade"]
     world = fresh(content)
-    p = strong(world, content, "conjurer", level=30)  # now a conjurer, so the spellblade level must come from history
-    p.class_history = {"spellblade": 19}
+    p = strong(world, content, "conjurer", level=max(30, need + 5))  # now a conjurer, so the spellblade level must come from history
+    p.class_history = {"spellblade": need - 1}
     assert prerequisites_met(world, p, "archmage") is not None  # one level short
-    p.class_history = {"spellblade": 20}
+    p.class_history = {"spellblade": need}
     assert prerequisites_met(world, p, "archmage") is None
 
 
@@ -160,13 +161,14 @@ def test_the_archmage_has_a_core_passive_and_an_epic_skill(content):
 
 # --- the firebolt gate and the warlock ----------------------------------------------------------
 
-def test_a_warlock_needs_to_have_reached_level_2_as_a_conjurer(content):
+def test_a_warlock_needs_to_have_reached_its_level_as_a_conjurer(content):
+    need = content.classes["warlock"]["prerequisites"]["classes"]["conjurer"]
     world = fresh(content)
     p = strong(world, content, "conjurer", level=20)
     p.cls = "warlock"
-    p.class_history = {"conjurer": 1}
-    assert prerequisites_met(world, p, "warlock") is not None  # never got past level 1 as a conjurer
-    p.class_history = {"conjurer": 2}
+    p.class_history = {"conjurer": need - 1}
+    assert prerequisites_met(world, p, "warlock") is not None  # one level short as a conjurer
+    p.class_history = {"conjurer": need}
     assert prerequisites_met(world, p, "warlock") is None
 
 

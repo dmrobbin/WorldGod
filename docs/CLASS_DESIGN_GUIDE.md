@@ -141,9 +141,7 @@ Basic classes leave them empty.
 
 | Key | Meaning |
 |---|---|
-| **level** | The person must be at least this level. |
-| **stats** | Each stat must be **strictly above** the value (14 means 15 or more). Checked against effective stats, including gear. |
-| **skills** | Skill ids the person must already know. |
+| **classes** | The gate. An **advanced** class names exactly **one basic class** and the level a person must have reached in it ("Swordsman level 8"); an **epic** class names exactly **one advanced class** and a level reached in that. The level counts if reached at any time in their life, or in the class they are in now. There is no separate character-level minimum (Daryl, 2026-12-11); `validate_content` refuses a `level` key, a second class and a class of the wrong tier. A refusal reads "needs Swordsman level 10 (you have 6)". Special (royal) classes are not taught and have none. |
 | **equipped** | Gear categories the person must be holding in their right hand. The check is the category, not an item. |
 | **kills** | Kills the person must have made with each weapon category. Counted over their life. |
 

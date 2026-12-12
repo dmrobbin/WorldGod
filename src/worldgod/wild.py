@@ -268,8 +268,84 @@ def representative(world, content, person, band: str, rng, level: int | None = N
         else:
             name = f"{hcfg['elder_title']} {label.lower()}"
     stood, scale = fair_stand(content, kind, level, over)
-    return {"kind": kind, "name": name, "label": label, "rating": content.wild[kind]["rating"], "level": stood, "scale": round(scale, 4),
-            "surprise": surprise, "band": used, "warning": hcfg["warning"] if surprise else ""}
+    rep = {"kind": kind, "name": name, "label": label, "rating": content.wild[kind]["rating"], "level": stood, "scale": round(scale, 4),
+           "surprise": surprise, "band": used, "warning": hcfg["warning"] if surprise else ""}
+    rep["adds"] = group_of(content, rep, kinds, level, newbie, rng)  # the rest of its group, drawn last so what is drawn before it is as it was
+    return rep
+
+
+def group_of(content, rep: dict, kinds: list[str], level: int, newbie: bool, rng) -> list[dict]:
+    """The creatures that stand with the one a hunt drew, each a representative of its own ({"kind", "name", "label", "rating", "level", "scale",
+    "surprise"}), from `rng` (one draw for how many, then one or two for each: another kind of the family, and which). How many comes from config
+    wild.hunt.group by the band it is met in and the hunter's level (`newbie`); they are all of the lead's family, from the kinds the hunter is ready
+    for (`kinds`). An elder (a surprise) stands alone. Empty for a lone creature."""
+    hunt = hunt_cfg(content)
+    cfg = hunt["group"]
+    low, high = cfg["adds"][rep["band"]]
+    if newbie:
+        high = min(high, cfg["newbie_max_adds"])
+    count = low + int(rng.random() * (high - low + 1)) if high > low else low
+    if rep["surprise"] or count <= 0:
+        return []
+    family = content.wild[rep["kind"]].get("family")
+    kin = [k for k in kinds if k != rep["kind"] and family and content.wild[k].get("family") == family]
+    over = hunt["cap_over"]["newbie" if newbie else "after"]
+    adds = []
+    for _ in range(count):
+        kind = rep["kind"]
+        if kin and rng.random() < cfg["mixed_chance"]:
+            kind = kin[int(rng.random() * len(kin))]
+        stood, scale = fair_stand(content, kind, level, over)
+        label = content.wild[kind]["label"]
+        adds.append({"kind": kind, "name": label, "label": label, "rating": content.wild[kind]["rating"], "level": stood, "scale": round(scale, 4), "surprise": False})
+    return adds
+
+
+def group_share(content, rep: dict) -> dict:
+    """The foe_scale entry for the group this representative leads (hp, attack and reward shares): all of 1 for a lone creature."""
+    n = 1 + len(rep.get("adds") or ())
+    if n == 1:
+        return {"hp": 1.0, "attack": 1.0, "reward": 1.0}
+    table = hunt_cfg(content)["group"]["foe_scale"]
+    return table[str(min(n, max(int(k) for k in table)))]
+
+
+def foes_of_rep(content, rep: dict, key: str, side: str = "foes") -> list:
+    """The fighters a representative and its group are: the lead (key `key`) then each add (`key`-2, `key`-3 ...), each weaker than a lone creature by how many
+    stand together (group_share). A group's names tell its members apart (a letter after a name two share: "Adder A", "Adder B"); a lone creature keeps the
+    name the representative has (an elder is "Elder adder")."""
+    from .dungeon import foe_names
+    members = [rep, *(rep.get("adds") or ())]
+    share = group_share(content, rep)
+    names = foe_names([m["name"] for m in members]) if len(members) > 1 else [rep["name"]]
+    out = []
+    for n, (m, name) in enumerate(zip(members, names)):
+        foe = combatant_of_wild(content, m["kind"], key if n == 0 else f"{key}-{n + 1}", name, side, level=m["level"], scale=m["scale"])
+        foe.hp = foe.max_hp = foe.hp * share["hp"]
+        foe.attack *= share["attack"]
+        foe.might *= share["attack"]  # its abilities hit as much weaker as its blow
+        out.append(foe)
+    return out
+
+
+def reward_share(content, rep: dict) -> float:
+    """The share of a lone creature's experience and drops each member of the group gives."""
+    return group_share(content, rep)["reward"]
+
+
+def group_name(rep: dict) -> str:
+    """What the representative is called after the fight: "the adder" for one creature, "the group" for several."""
+    return "group" if rep.get("adds") else rep["name"].lower()
+
+
+def group_text(rep: dict) -> str:
+    """The group in words for the line that opens a meeting: "a group of 3: Adder A, Adder B and Cobra" for a group, and "a adder" (the name as it
+    always read) for one creature."""
+    if not rep.get("adds"):
+        return "a " + rep["name"].lower()
+    from .dungeon import foe_names
+    names = foe_names([rep["name"], *(a["name"] for a in rep["adds"])])
+    return f"a group of {len(names)}: " + (", ".join(names[:-1]) + " and " + names[-1])
 
 
 def party_level(world, person) -> int:
