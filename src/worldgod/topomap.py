@@ -32,6 +32,7 @@ from __future__ import annotations
 import hashlib
 import html
 import math
+from .names import title_case
 
 # ---------------------------------------------------------------------------------------------------------------------
 # Data: terrain, palettes
@@ -629,7 +630,7 @@ def _sites(world, view: View, known_set, dungeon_set=None) -> list[dict]:
             d = world.dungeons.get(zone.dungeon)
             status = d.status if d else "open"
             rank = d.rank if d else ""
-            name = (d.theme if d else "dungeon").replace("_", " ").title() + (f", rank {rank}" if rank else "")
+            name = title_case(d.theme if d else "dungeon") + (f", rank {rank}" if rank else "")
             out.append({**common, "id": zone.dungeon, "name": name, "kind": "dungeon", "status": status, "rank": rank,
                         "label": f"{name}: a dungeon ({status}) in {common['region_name']}"})
     return out

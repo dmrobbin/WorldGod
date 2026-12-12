@@ -9,7 +9,7 @@ import threading
 import time
 
 from . import knowledge, locations, offers, playerview, retention, schedule, sleeping, story
-from .names import upfirst
+from .names import upfirst, title_case
 from .cycle import run_cycle
 from .content import build_world, load_content
 from .gear import KINDS, count
@@ -880,7 +880,7 @@ def skill_browse(caste: str | None = None, tier: str | None = None, cls: str | N
         return {"class": {"id": cls, "label": branch["label"], "tier": branch["tier"], "family": family,
                           "spine": skilltree.spine(content, family), "branch": branch}}
     if caste is not None and tier is not None:
-        classes = [{"id": cid, "label": cid.replace("_", " ").title(), "family": c.get("family", "")}
+        classes = [{"id": cid, "label": title_case(cid), "family": c.get("family", "")}
                    for cid, c in sorted(content.classes.items())
                    if c.get("caste") == caste and c.get("tier", "basic") == tier]
         return {"classes": classes}

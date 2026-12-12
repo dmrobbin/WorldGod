@@ -8,6 +8,7 @@ the character builder: the builder is for testing the system.
 """
 from __future__ import annotations
 
+from .names import title_case
 from .character import advance, initialise, xp_to_reach
 from .combat import combatant_of_person
 from .content import build_world
@@ -54,7 +55,7 @@ class MonsterBuilder:
         return self.monster
 
     def _line_label(self) -> str:
-        return self.content.monsters[self._m().monster_line].get("label", self._m().monster_line).title()
+        return title_case(self.content.monsters[self._m().monster_line].get("label", self._m().monster_line))
 
     def _top_up(self) -> None:
         """Bio-mass is unlimited for the builder and an evolution does not wait for a stage's age."""
@@ -63,7 +64,7 @@ class MonsterBuilder:
 
     def _stage_label(self, line_id: str, stage_id: str) -> str:
         stage = self.content.monsters[line_id]["stages"][stage_index(self.content.monsters[line_id], stage_id)]
-        return stage.get("label", stage_id).title()
+        return title_case(stage.get("label", stage_id))
 
     # --- what the screen shows ------------------------------------------------------------------
 
@@ -80,12 +81,12 @@ class MonsterBuilder:
             first = line["stages"][0]
             species = {"id": line_id, "label": _label(line.get("label", line_id)),
                        "start_stage": _label(first.get("label", first["id"])),
-                       "top_stage": line["stages"][-1].get("label", line["stages"][-1]["id"]).title(),
+                       "top_stage": title_case(line["stages"][-1].get("label", line["stages"][-1]["id"])),
                        "prestige": bool(line.get("rebirth")),
                        "tree": MonsterBuilder._tree(content, line_id, 0, frozenset(), 0)}
             lines.append(species)
             families.setdefault(line.get("family") or "other", []).append(species)
-        grouped = [{"family": fam, "label": fam.replace("_", " ").title(), "species": members}
+        grouped = [{"family": fam, "label": title_case(fam), "species": members}
                    for fam, members in sorted(families.items())]
         return {"lines": lines, "families": grouped, "max_level": MAX_LEVEL, "max_allies": MAX_ALLIES}
 
@@ -182,7 +183,7 @@ class MonsterBuilder:
             spec = self.content.skills.get(sk["id"], {})
             grants.append({"id": sk["id"], "label": spec.get("label", sk["id"]), "description": spec.get("description", ""),
                            "effects": _effect_text(spec["effect"]) if spec.get("effect") else []})
-        return {"to": to, "label": entry.get("label", to.split("/")[-1]).title(), "line": line_id, "branch": branch,
+        return {"to": to, "label": title_case(entry.get("label", to.split("/")[-1])), "line": line_id, "branch": branch,
                 "rating": entry.get("rating"), "ready": not missing, "missing": missing, "needs": needs,
                 "growth": {k: round(v, 2) for k, v in entry.get("growth", {}).items()}, "grants": grants}
 
@@ -226,7 +227,7 @@ class MonsterBuilder:
         stage = self.content.monsters[m.monster_line]["stages"][stage_index(line, m.stage)]
         return {
             "name": m.name, "line": m.monster_line, "line_label": self._line_label(),
-            "stage": stage.get("label", stage["id"]).title(), "stage_index": stage_index(line, m.stage),
+            "stage": title_case(stage.get("label", stage["id"])), "stage_index": stage_index(line, m.stage),
             "top_stage": len(line["stages"]) - 1, "level": m.level, "max_level": MAX_LEVEL,
             "xp": round(m.xp, 1), "xp_progress": round((m.xp - prev) / (into - prev), 3) if into else 1.0,
             "stats": {s: round(m.stats.get(s, 0.0), 1) for s in STATS},

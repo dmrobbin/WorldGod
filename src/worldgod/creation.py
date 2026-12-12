@@ -21,6 +21,7 @@ progression.retained_share). build() returns a report: one entry per change with
 """
 from __future__ import annotations
 
+from .names import title_case
 from .character import advance, initialise, xp_to_reach
 from .gear import enchant_lines, enchant_options_for, make_item  # noqa: F401
 from .model import NPC
@@ -111,7 +112,7 @@ def class_info(content, cid: str) -> dict:
                     key=lambda sk: (sk.get("level", 1), sk.get("label", "")))
     parents = list((spec.get("prerequisites") or {}).get("classes", []))
     return {
-        "id": cid, "label": cid.replace("_", " ").title(), "description": spec.get("description", ""),
+        "id": cid, "label": title_case(cid), "description": spec.get("description", ""),
         "tier": spec.get("tier", "basic"), "family": spec.get("family"), "caste": spec.get("caste"),
         "special": bool(spec.get("special")),
         "archetype": spec.get("archetype"),
@@ -157,7 +158,7 @@ def class_castes(content, ids: list[str]) -> list[dict]:
         if not families:
             continue
         out.append({"caste": caste, "label": caste.title(),
-                    "families": [{"family": fam, "label": fam.replace("_", " ").title(),
+                    "families": [{"family": fam, "label": title_case(fam),
                                   "tiers": {t: sorted(v, key=lambda c: c) for t, v in tiers.items()},
                                   "count": sum(len(v) for v in tiers.values())}
                                  for fam, tiers in sorted(families.items())]})
@@ -179,7 +180,7 @@ def class_families(content, ids: list[str]) -> list[dict]:
         if not infos[cid]["parents"]:  # a class nothing leads to is the top of its own cascade
             fam = infos[cid]["family"] or infos[cid]["caste"] or "other"
             families.setdefault(fam, []).append(node(cid, 0, frozenset()))
-    return [{"family": fam, "label": fam.replace("_", " ").title(), "classes": sorted(roots, key=lambda n: n["label"])}
+    return [{"family": fam, "label": title_case(fam), "classes": sorted(roots, key=lambda n: n["label"])}
             for fam, roots in sorted(families.items())]
 
 

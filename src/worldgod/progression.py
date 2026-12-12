@@ -79,7 +79,8 @@ def proclaimable(world, person) -> bool:
 
 def class_label(cls_name: str) -> str:
     """A class's name as the page writes it: "fencing_master" is "Fencing Master"."""
-    return cls_name.replace("_", " ").title()
+    from .names import title_case
+    return title_case(cls_name)
 
 
 def class_need_text(required: str, level: int, have: int) -> str:

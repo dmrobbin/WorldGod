@@ -16,7 +16,7 @@ An answer is an instant interaction (cycle.apply_instant, kind "offer"), logged 
 from __future__ import annotations
 
 from .model import Event
-from .progression import change_class, preview
+from .progression import change_class, class_label, preview
 
 
 def offer_class(world, content, person, cls: str, by_id: str, beat: int) -> bool:
@@ -93,7 +93,7 @@ def view(world, content, person) -> list:
             continue
         by = world.npcs.get(o["from"])
         label = o["cls"].replace("_", " ")
-        out.append({"id": o["id"], "kind": "class", "cls": o["cls"], "label": label.title(), "from": {"id": o["from"], "name": by.name if by else ""},
+        out.append({"id": o["id"], "kind": "class", "cls": o["cls"], "label": class_label(o["cls"]), "from": {"id": o["from"], "name": by.name if by else ""},
                     "text": f"{by.name if by else 'The realm'} offers to name you {label}. Nothing changes until you answer.",
                     "preview": preview(world, content, person, o["cls"])})
     if sign_on_open(world, content, person):

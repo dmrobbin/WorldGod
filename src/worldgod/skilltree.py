@@ -7,6 +7,7 @@ learned.
 """
 from __future__ import annotations
 
+from .names import title_case
 from .skills import learnable
 
 BAND = 10
@@ -54,7 +55,7 @@ def class_branch(content, cid: str) -> dict:
         })
     return {
         "class": cid,
-        "label": spec.get("label", cid.replace("_", " ").title()),
+        "label": spec.get("label", title_case(cid)),
         "tier": spec.get("tier", "basic"),
         "start": [n["id"] for n in own if n["level"] == min((m["level"] for m in own), default=1)],
         "clusters": clusters,

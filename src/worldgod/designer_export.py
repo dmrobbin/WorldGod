@@ -19,6 +19,7 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
+from .names import title_case
 from .content import Content, load_content
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -47,7 +48,7 @@ def _with_defaults(key: str, raw: dict, defaults: dict) -> dict:
     row = dict(raw)
     for field, value in defaults.items():
         if row.get(field) is None:
-            row[field] = value if field != "label" else key.replace("_", " ").title()
+            row[field] = value if field != "label" else title_case(key)
     row["id"] = key
     return row
 
@@ -88,7 +89,7 @@ def _monsters(content: Content) -> list[dict]:
     families: dict[str, dict] = {}
     for lid, line in content.monsters.items():
         fam = line.get("family") or "other"
-        family = families.setdefault(fam, {"id": fam, "label": fam.replace("_", " ").title(), "lines": []})
+        family = families.setdefault(fam, {"id": fam, "label": title_case(fam), "lines": []})
         row = _with_defaults(lid, line, LINE_DEFAULTS)
         row["stages"] = [_stage(lid, st) for st in line.get("stages", []) or []]
         family["lines"].append(row)

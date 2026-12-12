@@ -92,7 +92,8 @@ def e(value) -> str:
 
 def _cname(cls_id: str) -> str:
     """A class's display name: classes have no label of their own, so their id, in title case."""
-    return cls_id.replace("_", " ").title()
+    from .names import title_case
+    return title_case(cls_id)
 
 
 def page(title: str, body: str, depth: int, crumbs: str = "") -> str:

@@ -18,27 +18,26 @@
     if ((c.kit || []).length) facts.push('<dt>Starting kit</dt><dd>' + esc(c.kit.join(', ')) + '</dd>');
     if ((c.wears || []).length) facts.push('<dt>Wears</dt><dd>' + esc(c.wears.join(', ')) + '</dd>');
     const abilities = c.abilities || [];
-    return '<label class="choice class-card"><input type="radio" name="cClass" value="' + esc(c.id) + '"' + (c.id === defaultId ? ' checked' : '') + '>' +
+    return '<div class="class-row"><label class="choice class-card"><input type="radio" name="cClass" value="' + esc(c.id) + '"' + (c.id === defaultId ? ' checked' : '') + '>' +
       '<span class="t"><span class="cc-head"><b>' + esc(c.label || c.id) + '</b>' + (c.role ? '<small class="muted">' + esc(c.role) + '</small>' : '') + '</span>' +
       (c.description ? '<small class="cc-desc">' + esc(c.description) + '</small>' : '') +
       (facts.length ? '<dl class="facts cc-facts">' + facts.join('') + '</dl>' : '') +
       (abilities.length ? '<span class="lab cc-lab">Abilities</span><ul class="cc-abilities">' + abilities.map(abilityHtml).join('') + '</ul>' : '') +
-      '</span></label>';
+      '</span></label><div class="class-tree" data-tree="' + esc(c.id) + '"></div></div>';
   }
   // The starting class comes first and is preselected, so the default is the first thing the player sees.
   function drawCards() {
     const first = cards.filter(c => c.id === defaultId), rest = cards.filter(c => c.id !== defaultId);
     $('cClasses').innerHTML = first.concat(rest).map(cardHtml).join('');
-    drawTree();
+    drawTrees();
   }
-  // Where the chosen class leads (the card's `tree`, built by the server's progression.class_tree): drawn again whenever the choice changes.
-  function drawTree() {
-    const pick = document.querySelector('input[name="cClass"]:checked');
-    const c = pick && cards.find(x => x.id === pick.value);
-    if (!c || !c.tree || !WG.classTree) { $('cTree').innerHTML = ''; return; }
-    WG.classTree.mount($('cTree'), c.tree, {title: 'Where ' + (c.label || c.id) + ' leads'});
+  // Where each class leads (the card's `tree`, built by the server's progression.class_tree): drawn once beside its card, so picking a class moves nothing.
+  function drawTrees() {
+    cards.forEach(c => {
+      const el = $('cClasses').querySelector('.class-tree[data-tree="' + c.id + '"]');
+      if (el && c.tree && WG.classTree) WG.classTree.mount(el, c.tree, {title: 'Where ' + (c.label || c.id) + ' leads', detailOnSelect: true});
+    });
   }
-  $('cClasses').addEventListener('change', drawTree);
   async function loadClasses() {
     const j = await WG.get('/api/player/options');
     cards = j.classes || [];

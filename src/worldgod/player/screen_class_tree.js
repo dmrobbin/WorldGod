@@ -16,8 +16,9 @@
     opt = opt || {};
     const byId = {}, parent = {};
     (function index(n, up) { byId[n.id] = n; parent[n.id] = up; n.children.forEach(k => index(k, n.id)); })(tree.root, null);
-    let sel = byId[tree.target] ? tree.target : tree.root.id;
-    let focusId = sel;
+    // opt.detailOnSelect: the details panel stays shut (and nothing is marked selected) until the player picks a node, so a list of trees stays short.
+    let focusId = byId[tree.target] ? tree.target : tree.root.id;
+    let sel = opt.detailOnSelect ? null : focusId;
     const open = new Set([tree.root.id]);
     const keepOpen = id => { for (let p = parent[id]; p; p = parent[p]) open.add(p); };
     const hasMark = n => n.id === tree.target || n.current || n.children.some(hasMark);
@@ -101,7 +102,7 @@
       else used = false;
       if (used) e.preventDefault();
     });
-    select(sel);
+    if (sel) select(sel);
   }
 
   WG.classTree = {mount: mount};

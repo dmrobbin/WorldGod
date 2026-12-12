@@ -6,6 +6,7 @@ the advanced tier (or higher) needs a living trainer of its family in the realm.
 """
 from __future__ import annotations
 
+from .names import title_case
 from .character import initialise
 from .model import NPC
 
@@ -30,7 +31,7 @@ def seed(world, content) -> list:
     for family in sorted(cfg["classes"]):
         cls = cfg["classes"][family]
         pid = f"retired-{family}"
-        person = NPC(id=pid, name=f"Master {cls.replace('_', ' ').title()}", faction=None, region=home,
+        person = NPC(id=pid, name=f"Master {title_case(cls)}", faction=None, region=home,
                      archetype="villager", protected=True, cls=cls, order_affinity=50.0)
         initialise(person, content.classes[cls], world, content, start_level=cfg["level"])
         person.rank = content.config["ranks"]["letters"][-1]
@@ -50,7 +51,7 @@ def _new_master(world, content, pid: str, cls: str, level: int, site: str, tag: 
     """A person made when the world is made, to live in a given settlement (the tag `at:<site>` is read by placebuild.pick_home) and work there."""
     from .names import name_person
     spec = content.classes[cls]
-    person = NPC(id=pid, name=name_person(world, content, pid) or f"Master {cls.replace('_', ' ').title()}", faction=None, region=region or world.settlements[site.split(":", 1)[1]].region,
+    person = NPC(id=pid, name=name_person(world, content, pid) or f"Master {title_case(cls)}", faction=None, region=region or world.settlements[site.split(":", 1)[1]].region,
                  archetype=archetype or spec.get("archetype", "villager"), protected=True, cls=cls, order_affinity=50.0)
     initialise(person, spec, world, content, start_level=level)
     person.rank = content.config["ranks"]["letters"][-1]

@@ -16,6 +16,7 @@ import random
 from .combat import DAMAGE_TYPES
 from .enchant_keys import known_key
 from .model import Event
+from .names import title_case
 
 STATS = ("STR", "DEX", "CON", "INT", "WIS", "CHA")
 KINDS = ("passive", "active")
@@ -257,9 +258,9 @@ def refresh_name(content, person) -> None:
     stage = current_stage(content, person) or {}
     adjectives = [content.mutations[m].get("adjective", content.mutations[m].get("label", m)).lower()
                   for m in person.mutation_order if m in content.mutations]
-    title = rebirth_label(content, person.rebirths).title() if getattr(person, "rebirths", 0) else ""
+    title = title_case(rebirth_label(content, person.rebirths)) if getattr(person, "rebirths", 0) else ""
     prefix = "-".join(adjectives)
-    base = stage.get("label", stage.get("id", "")).title()
+    base = title_case(stage.get("label", stage.get("id", "")))
     person.name = " ".join(part for part in (title, prefix, base) if part)
 
 

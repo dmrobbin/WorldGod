@@ -21,6 +21,7 @@ Rules:
 from __future__ import annotations
 
 from . import dungeon_ops, power, ranks
+from .names import title_case
 from .dungeon import foe_names, foes_of
 from .combat import Combatant, camp_gain, combatant_of_monster, combatant_of_person, fight
 from .model import Event, Party
@@ -175,7 +176,7 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
                     for f, key, name in zip(group, foe_keys, names)]
             from .combat import seated_controllers
             fighting = standing()
-            live = {"log": [], "round": 0, "kind": "room", "where": f"{dungeon.theme.replace('_', ' ').title()}, room {index + 1}", "expects_rewards": True}  # the fight's round and turn order, for the page's timeline
+            live = {"log": [], "round": 0, "kind": "room", "where": f"{title_case(dungeon.theme)}, room {index + 1}", "expects_rewards": True}  # the fight's round and turn order, for the page's timeline
             result = fight(content, rng, fighting, foes, can_flee=not sealed, live=live,
                            controllers=seated_controllers(world, fighting, foes, can_flee=not sealed, live=live))  # a controlled member waits for their turn
             record["log"].extend(result.log)

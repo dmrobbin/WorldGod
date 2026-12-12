@@ -241,7 +241,7 @@ Then the 30-minute G8 playtest.
   (what the codex would say, in words) and `children`, ordered by the level asked, then name. Given a person and world each node also has `current`, `qualifies` (`prerequisites_met` says yes and it is not the class they are in) and
   `gaps` (the labels from `prerequisite_gaps`). The result is `{root, target, advanced, nodes}`. Royal (special) classes are granted by proclamation, are nobody's branch and never appear; a royal class's own tree is just itself.
   Any class (advanced or epic too) gets the tree it grows in, with `target` set to it so the page opens on it.
-- **Where it shows**: the creation card (`starting_cards` puts a `tree` on each class card; the page redraws it as the picked card changes, title "Where Swordsman leads"), and the lesson card and the realm's class offer (`preview` carries
+- **Where it shows**: the creation card (`starting_cards` puts a `tree` on each class card; the page draws each beside its own card, see the follow-up below; title "Where Swordsman leads"), and the lesson card and the realm's class offer (`preview` carries
   a `tree` for the player; title "Where Blademaster sits", with the player's own class marked "You are here", classes they can take now marked "Ready", and what they lack in the details). `screen_class_tree.js` draws it for both.
 - **Discovery rule applied: none hides a class.** The codex is a static page listing every class, the creation cards and `class_info` show them all, `content/classes.yaml` has no hidden or secret flag, and G6 decision 7 says other
   classes' skill trees stay visible to everyone. So the tree shows every class and nothing is "???". (The game only gates discovery for foes, dungeons and regions.) If a class ever gains a hidden flag, the helper is the one place
@@ -254,3 +254,15 @@ Then the 30-minute G8 playtest.
 - **Tests**: `tests/test_class_tree.py` (14): every basic class against the content (children are exactly the classes that name it, epics under advanced, needs text and levels, node count), the empty case, the widest branch
   (Villager), advanced and epic targets, every advanced and epic class in exactly one tree, no royal class in any, plain JSON, and the player flags against `prerequisites_met` and `prerequisite_gaps` across four situations.
 - **Digests**: unchanged (display only).
+
+### Step D follow-up (Thane, 2026-12-12): each class's tree sits beside its card, and four nits
+- **Placement.** On the creation card every class now has its tree drawn once, in place: a `.class-row` is the card plus its own `.class-tree`, side by side on desktop and the tree directly under its card at 760px and under. Nothing
+  is drawn on pick, so picking a class moves nothing and scrolls nothing (checked: scroll position, the row below and every row's height are the same before and after a click). Each tree keeps the full ARIA tree keyboard model.
+  `WG.classTree.mount(el, tree, {detailOnSelect: true})` keeps the details panel shut and nothing marked selected until a node is chosen, and the panel then opens in place under that tree. The offer and lesson dialog has a single
+  tree under its text, so it has no such problem and is unchanged. Trade-off: ten trees are ten Tab stops between the radio and the Create button (arrow keys still move the radio).
+- **Title case.** `names.title_case` ("Warlord of Blades", "Queen's Guard"; small words lower case after the first word) replaces `.replace("_", " ").title()` everywhere a class, family, theme, trainer, master, stage or line
+  name is formatted (`progression.class_label`, the codex, creation, session, skilltree, offers, builder, retirees, designer export, monster builder, monsters, topomap, expedition), and the page's `WG.pretty` does the same. The
+  stored sample world in `content/world.yaml` still has old "Warlord Of Blades 46 of Ashford" names in it; it is data, not formatted at run time.
+- **Outro quantities.** XP and gold show as whole numbers (a little is "<1"); loot lines read "1 gem", "4 iron", "2 brood parts": a whole number of at least 1, and a one is singular for a raw resource's lower-case id (a made
+  item's capitalised label is left as it is). Display only: `outro_of` still sends the fractions and the sim is untouched.
+- **Fight log.** The round header is sticky; its background was translucent, so the rows scrolling under it showed through the text. It is now opaque (the same tint over the panel colour) with a rule under it.

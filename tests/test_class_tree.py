@@ -154,3 +154,26 @@ def test_the_cards_and_the_preview_carry_the_tree(content):
     pv = preview(world, content, person, "blademaster")
     assert pv["tree"] == class_tree(content, "blademaster", person, world)
     assert pv["tree"]["root"]["id"] == class_root(content, "blademaster") == "swordsman"
+
+
+# --- names (title_case): small words stay lower case ------------------------------------------------------------------
+
+def test_title_case_keeps_small_words_lower_and_apostrophes_whole():
+    from worldgod.names import title_case
+    assert title_case("warlord_of_blades") == "Warlord of Blades"
+    assert title_case("queen's guard") == "Queen's Guard"
+    assert title_case("of the road") == "Of the Road"      # the first word is always a capital
+    assert title_case("half-elf scout") == "Half-Elf Scout"
+    assert title_case("swordsman") == "Swordsman" and title_case("") == ""
+
+
+def test_every_class_label_the_pages_show_is_title_cased_the_same_way(content):
+    from worldgod.codex import _cname
+    from worldgod.names import title_case
+    assert class_label("warlord_of_blades") == _cname("warlord_of_blades") == "Warlord of Blades"
+    for cid in content.classes:
+        assert class_label(cid) == title_case(cid) == _cname(cid)
+    cards = {c["id"]: c["label"] for c in creation.starting_cards(content)["classes"]}
+    assert all(label == class_label(cid) for cid, label in cards.items())
+    assert class_tree(content, "swordsman")["root"]["children"][0]["label"] == class_label(class_tree(content, "swordsman")["root"]["children"][0]["id"])
+    assert not [cid for cid in content.classes if " Of " in class_label(cid) or " The " in class_label(cid) or " And " in class_label(cid)]

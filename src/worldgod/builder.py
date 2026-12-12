@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import random
 
+from .names import title_case
 from .character import advance, initialise, xp_to_reach
 from .codex import _effect_text
 from .combat import combatant_of_person
@@ -139,7 +140,7 @@ class Builder:
             tid = trainer_id(cls)
             if tid in self.world.npcs:
                 continue
-            trainer = NPC(id=tid, name=f"Trainer of {cls.replace('_', ' ').title()}", faction="crown", region="capital",
+            trainer = NPC(id=tid, name=f"Trainer of {title_case(cls)}", faction="crown", region="capital",
                           archetype="guard", protected=True, cls=cls)
             trainer.tags.append("trainer")
             initialise(trainer, self.content.classes[cls], self.world, self.content, 5)  # trainers are level 5

@@ -463,7 +463,7 @@ li.shut .scroll { border: 0; border-top: 1px solid var(--line); max-height: 18re
 /* The log */
 .fx-log .fx-scroll { max-height: 440px; overflow-y: auto; }
 .fx-log section + section { border-top: 1px solid var(--line); }
-.fx-log h4 { display: flex; gap: var(--s3); align-items: baseline; flex-wrap: wrap; padding: var(--s2) var(--s4); background: rgba(90, 169, 255, .05); font: 700 var(--fs-label)/1.2 var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--muted); position: sticky; top: 0; }
+.fx-log h4 { display: flex; gap: var(--s3); align-items: baseline; flex-wrap: wrap; padding: var(--s2) var(--s4); background: linear-gradient(rgba(90, 169, 255, .05), rgba(90, 169, 255, .05)), var(--panel-solid); border-bottom: 1px solid var(--line); font: 700 var(--fs-label)/1.2 var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--muted); position: sticky; top: 0; z-index: 1; }   /* opaque, or the rows scrolling under it show through the text */
 .fx-log h4 .sum { margin-left: auto; color: var(--ink); letter-spacing: .02em; text-transform: none; }
 .fx-log li { padding: 5px var(--s4) 5px calc(var(--s4) - 3px); border-left: 3px solid var(--line); font-size: var(--fs-small); color: var(--muted); }
 .fx-log li.side-party { border-left-color: var(--accent); } .fx-log li.side-foes { border-left-color: var(--danger); }
@@ -942,6 +942,17 @@ details.sec > summary:focus-visible { outline: 2px solid var(--accent); outline-
 .class-picker { border: 0; margin: var(--s3) 0 0; padding: 0; min-width: 0; }
 .class-picker legend { padding: 0; margin-bottom: var(--s2); }
 .class-list { border: 1px solid var(--line); }
+/* A class and its tree side by side (one row each); under 760px the tree sits directly under its card. */
+.class-row { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: stretch; }
+.class-row + .class-row { border-top: 1px solid var(--line); }
+.class-row > .class-card { border: 0; border-left: 3px solid transparent; min-width: 0; }
+.class-row > .class-tree { min-width: 0; border-left: 1px solid var(--line); }
+.class-row .ctree { margin: 0; height: 100%; align-content: start; border: 0; background: transparent; }
+@media (max-width: 760px) {
+  .class-row { grid-template-columns: minmax(0, 1fr); }
+  .class-row > .class-tree { border-left: 0; border-top: 1px dashed var(--line); }
+  .class-row .ctree { height: auto; padding-top: var(--s2); }
+}
 .class-card .cc-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s2); }
 .class-card .cc-desc { color: var(--muted); }
 .class-card .cc-facts { margin: var(--s2) 0 0; font-size: var(--fs-small); }
@@ -984,6 +995,7 @@ li[aria-selected="true"] > .ct-row { border-color: var(--line-hi); border-left-c
 .ct-tree li[role="treeitem"]:focus-visible > .ct-row { outline: 2px solid var(--ink); outline-offset: 1px; }
 .ct-empty { margin: 0; padding: var(--s2) var(--s3); color: var(--muted); border: 1px dashed var(--line); }
 .ct-detail { min-height: 7.5rem; padding: var(--s3); border: 1px solid var(--line); background: rgba(90, 169, 255, .05); }
+.ct-detail:empty { display: none; }
 .ct-dh { margin: 0 0 var(--s1); font-size: var(--fs-title); display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
 .ct-dd { margin: 0 0 var(--s2); color: var(--muted); font-size: var(--fs-small); }
 .ct-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px var(--s3); margin: 0; font-size: var(--fs-small); }

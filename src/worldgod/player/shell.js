@@ -17,7 +17,9 @@
     if (!s.character) return 'create';
     return 'play';
   };
-  const pretty = s => String(s || '').replace(/[_-]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+  // Title case as it is written in English: "warlord_of_blades" is "Warlord of Blades"; small words stay lower case except the first (the server's names.title_case does the same).
+  const SMALL = {a: 1, an: 1, and: 1, as: 1, at: 1, but: 1, by: 1, for: 1, in: 1, nor: 1, of: 1, on: 1, or: 1, the: 1, to: 1, vs: 1};
+  const pretty = s => String(s || '').replace(/[_-]+/g, ' ').split(' ').map((w, i) => (i && SMALL[w.toLowerCase()]) ? w.toLowerCase() : w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
   WG.pretty = pretty;
 
   // ---- Which view is on screen ------------------------------------------------------------------------------------

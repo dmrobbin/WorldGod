@@ -19,6 +19,22 @@ def upfirst(text: str) -> str:
     return text[:1].upper() + text[1:]
 
 
+_SMALL = frozenset("a an and as at but by for in nor of on or the to vs".split())
+
+
+def title_case(text: str) -> str:
+    """A name or label in title case the way it is written in English: "warlord_of_blades" is "Warlord of Blades", "queen's guard" is "Queen's Guard" (str.title() gives
+    "Warlord Of Blades" and "Queen'S Guard"). Underscores are spaces; small words stay lower case except the first; a hyphenated word is capitalised part by part."""
+    words = text.replace("_", " ").split(" ")
+    out = []
+    for i, w in enumerate(words):
+        if i and w.lower() in _SMALL:
+            out.append(w.lower())
+        else:
+            out.append("-".join(p[:1].upper() + p[1:].lower() for p in w.split("-")))
+    return " ".join(out)
+
+
 def is_usable(word: str, avoid=()) -> bool:
     """4 to 9 letters, no letter three times in a row, and not a name that must never come out."""
     if not MIN_LENGTH <= len(word) <= MAX_LENGTH:

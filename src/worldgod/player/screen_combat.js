@@ -643,7 +643,11 @@
     outroTries = 0;
     setTimeout(showOutro, instant || reduced() ? 0 : dwell(e));
   }
-  const itemQty = q => String(Math.round(q * 10) / 10);
+  // For the eye only (the sim keeps its fractions): whole numbers, and a little is "<1" rather than a misleading 0.
+  const whole = q => { const r = Math.round(q); return q > 0 && r < 1 ? '<1' : String(r); };
+  // "1 gem", "4 iron": a one is singular (a raw resource is named by its plural or mass id: gems, herbs, brood parts; a made item has a capitalised label and is left alone), and a quantity is a whole number of at least 1.
+  const oneOf = label => { const s = String(label); if (s !== s.toLowerCase()) return s; return /ies$/i.test(s) ? s.slice(0, -3) + 'y' : /(ss|us|is)$/i.test(s) ? s : /s$/i.test(s) ? s.slice(0, -1) : s; };
+  const itemLine = i => { const n = Math.max(1, Math.round(i.qty)); return '<b>' + n + '</b> ' + esc(n === 1 ? oneOf(i.label) : i.label); };
   const num = x => String(Math.round(x));
   const RESULT = {victory: 'Victory', defeat: 'Defeat', fled: 'Fled', draw: 'No winner'};
   function showOutro() {
@@ -660,13 +664,13 @@
       h += '<p class="oc-sec none">The fight is over. Its numbers did not come through.</p>';
     } else {
       h += '<dl class="oc-stats"><div><dt>Rounds</dt><dd>' + o.rounds + '</dd></div>' +
-        '<div><dt>XP</dt><dd>' + itemQty(o.xp) + (when ? '<small>' + esc(when) + '</small>' : '') + '</dd></div>' +
-        '<div><dt>Gold</dt><dd>' + itemQty(o.coin) + '</dd></div>' +
+        '<div><dt>XP</dt><dd>' + whole(o.xp) + (when ? '<small>' + esc(when) + '</small>' : '') + '</dd></div>' +
+        '<div><dt>Gold</dt><dd>' + whole(o.coin) + '</dd></div>' +
         '<div><dt>Items</dt><dd>' + o.items.length + '</dd></div></dl>';
       h += '<table class="oc-table"><caption class="vh">What each of your side did</caption><thead><tr><th scope="col">Fighter</th><th class="n" scope="col">Dealt</th><th class="n" scope="col">Taken</th><th class="n" scope="col">Healed</th></tr></thead><tbody>' +
         o.fighters.map(r => '<tr><th scope="row">' + esc(r.name) + (r.key === o.you ? ' <span class="tag">You</span>' : '') + (r.fell ? ' <span class="tag foe">Fell</span>' : '') +
           (r.finished.length ? '<small>Brought down ' + esc(r.finished.map(x => x.name + ' (round ' + x.round + ')').join(', ')) + '</small>' : '') + '</th><td class="n">' + num(r.dealt) + '</td><td class="n">' + num(r.taken) + '</td><td class="n">' + num(r.healed) + '</td></tr>').join('') + '</tbody></table>';
-      h += '<div class="oc-sec"><h4>Found</h4>' + (o.items.length ? '<ul>' + o.items.map(i => '<li>' + esc(i.label) + ' <b>&times;' + esc(itemQty(i.qty)) + '</b></li>').join('') + '</ul>' : '<p class="none">Nothing was found.</p>') + '</div>';
+      h += '<div class="oc-sec"><h4>Found</h4>' + (o.items.length ? '<ul>' + o.items.map(i => '<li>' + itemLine(i) + '</li>').join('') + '</ul>' : '<p class="none">Nothing was found.</p>') + '</div>';
       if (o.levels.length) h += '<div class="oc-sec"><h4>Level up</h4><ul>' + o.levels.map(n => '<li class="oc-lv">Reached level ' + n + (when ? ' (' + esc(when) + ')' : '') + '</li>').join('') + '</ul></div>';
     }
     h += '</div>';
