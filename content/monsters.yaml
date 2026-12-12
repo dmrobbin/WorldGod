@@ -275,7 +275,7 @@ lines:
         INT: 4
       skills:
       - id: spinners_patience
-        label: Spinners Patience
+        label: Spinner's Patience
         kind: passive
         effect:
           strength: 0.04
@@ -448,7 +448,7 @@ lines:
         STR: 3
       skills:
       - id: reapers_cloak
-        label: Reapers Cloak
+        label: Reaper's Cloak
         kind: passive
         effect:
           defence: 0.08

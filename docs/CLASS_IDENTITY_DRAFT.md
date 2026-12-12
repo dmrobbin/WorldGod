@@ -15,9 +15,9 @@ Rules used for this draft:
 | Class | Tier | Identity | Effect | Value | Description | Fits with |
 |---|---|---|---|---|---|---|
 | Brawler | basic | Haymaker | bludgeoning_bonus | 6% | Blows that bludgeon hit harder. | Brawler's Shove |
-| Duelist | basic | Feint | fear_on_hit | 8% | Blows that land can leave the target afraid. | Duellists Thrust |
+| Duelist | basic | Feint | fear_on_hit | 8% | Blows that land can leave the target afraid. | Duellist's Thrust |
 | Pikeman | basic | Planted | root_on_struck | 10% | A foe that strikes the pikeman can be rooted, so it cannot retreat. | Pike Thrust |
-| Reaver | basic | Rend | bleed_on_hit | 12% | Blows that land can open a bleed. | Reavers Cut |
+| Reaver | basic | Rend | bleed_on_hit | 12% | Blows that land can open a bleed. | Reaver's Cut |
 | Sentinel | basic | Watch | taunt_when_struck | 15% | When struck, the sentinel draws the next attacks to itself. | Sentinels Bash |
 | Skirmisher | basic | Hit and Run | haste_when_struck | 10% | When struck, the skirmisher can move quicker in the next turn. | Skirmishers Cut |
 | Swordsman | basic | Marked | mark_on_hit | 10% | Blows that land mark the target, so it takes more from the next. | Sword Strike |
@@ -39,7 +39,7 @@ Rules used for this draft:
 |---|---|---|---|---|---|---|
 | Conjurer | basic | Spark Mind | lightning_bonus | 6% | Lightning spells hit harder. | Spell Book |
 | Enchanter | basic | Warm Voice | regenerate_when_struck | 10% | When struck, the enchanter can mend itself over a few turns. | Enchanters Hymn |
-| Warder | basic | Wardstone | radiant_resist | 6% | Shrugs off part of any radiant damage taken. | Warders Vigil |
+| Warder | basic | Wardstone | radiant_resist | 6% | Shrugs off part of any radiant damage taken. | Warder's Vigil |
 | Illusionist | advanced | Phantasm | psychic_bonus | 6% | Psychic spells hit harder. | Mirror Image |
 | Runesmith | advanced | Runed Edge | force_bonus | 6% | Force spells hit harder. | Runecraft |
 | Spellbinder | advanced | Binding Word | silence_on_hit | 8% | Blows that land can silence the target. | Binding Oath |

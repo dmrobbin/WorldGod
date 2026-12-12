@@ -5,7 +5,10 @@ treasury (what the loot is worth). The layout comes from a seed, so the same spe
 dungeon. Nothing here touches the world: placing, discovering and clearing dungeons is elsewhere.
 
 Layout: a line of rooms ending in the boss room. Rooms before the boss are drawn by weight from room_weights,
-except that the middle of them is always a safe room (a camp), so a party that is hurt has somewhere to recover.
+except that the middle of them is a safe room (a camp), so a party that is hurt has somewhere to recover. Three rules then hold of every layout
+(`min_fights`, `max_camps` in config.yaml): no safe room before the first fight, at most `max_camps` safe rooms, and at least `min_fights` fights, the
+boss's and a castle's guard rooms counted. A layout that breaks one has rooms turned into fights (or into treasure, for too many safe rooms) from a
+random stream of its own, so a layout that already kept the rules is the one it always was.
 Monsters near the boss are tougher than those at the entrance (`ramp`). Every monster and the boss gives
 experience when it falls, scaled by strength.
 
@@ -45,7 +48,7 @@ def room_count(cfg: dict, strength: float, rng: random.Random) -> int:
     """How many rooms, including the boss room. Stronger dungeons are bigger, with a little chance on top."""
     base = cfg["base_rooms"] + cfg["rooms_per_strength"] * (strength - 1.0)
     count = int(round(base)) + rng.randint(0, 1)
-    return max(2, min(cfg["max_rooms"], count))
+    return max(2, cfg.get("min_fights", 1), min(cfg["max_rooms"], count))  # at least min_fights rooms, so there is room for that many fights, the boss's included
 
 
 def is_castle(content, rank: str) -> bool:
@@ -126,6 +129,59 @@ def add_foes(cfg: dict, theme: dict, monsters: dict, room: Room, lead: str | Non
     _scale_room(room, _scale_for(foes_cfg["boss_foe_scale" if boss else "foe_scale"], len(mids) + 1))
 
 
+def _scale_at(cfg: dict, strength: float, index: int, count: int) -> float:
+    """How much stronger than a standard room the room at this place is: nothing at the entrance, `ramp` more near the boss."""
+    depth = index / max(1, count - 2)  # 0 at the entrance, nearly 1 at the boss
+    return strength * (1 + cfg["ramp"] * depth)
+
+
+def _keep_the_rules(content, cfg: dict, theme: dict, monsters: dict, rooms: list, safe: int, count: int, strength: float, rank: str, stream: str) -> None:
+    """Make the rooms before the boss keep the layout rules (see the module's words), in place. Rooms are turned into encounters (drawn from the theme's
+    room monsters, with their foes, on a random stream of their own) or, for a surplus of safe rooms, into treasure rooms."""
+    fix, fix_foes = random.Random(stream), random.Random(stream + ":foes")
+
+    def fight_at(index: int) -> None:
+        scale = _scale_at(cfg, strength, index, count)
+        mid = fix.choice(theme["room_monsters"])
+        rooms[index] = _monster_room(monsters, mid, scale, strength)
+        add_foes(cfg, theme, monsters, rooms[index], mid, rank, scale, strength, fix_foes)
+
+    camps = [i for i, r in enumerate(rooms) if r.kind == "camp"]
+    if camps and not any(r.kind == "encounter" for r in rooms[:camps[0]]):
+        fight_at(camps[0] - 1 if camps[0] > 0 else 0)  # the room just before the first safe room becomes its fight (or the safe room itself, if it is first)
+    camps = [i for i, r in enumerate(rooms) if r.kind == "camp"]
+    for i in sorted(camps, key=lambda i: (i != safe, i))[cfg.get("max_camps", len(camps)):]:
+        rooms[i] = Room(kind="treasure", label="a treasure room")  # too many safe rooms: the surplus ones (never the middle one) hold treasure
+    guards = content.config["castle"]["guard_rooms"] if is_castle(content, rank) else 0
+    need = cfg.get("min_fights", 0) - 1 - guards - sum(r.kind == "encounter" for r in rooms)  # the boss is a fight too
+    for kind in ("trap", "treasure", "camp"):  # the rooms that cost the party least come first
+        for i, r in enumerate(rooms):
+            if need > 0 and r.kind == kind:
+                fight_at(i)
+                need -= 1
+
+
+def boss_mutations(content, cfg: dict, boss: dict, rng: random.Random) -> list[str]:
+    """The body-part mutations a boss has grown: config dungeons.boss_mutations.count of them, each from a different body slot, drawn from the
+    families its theme names (`mutation_families`) and the tiers the config allows. The ids, in the order grown."""
+    want = cfg.get("boss_mutations") or {}
+    families = set(boss.get("mutation_families") or [])
+    if not want or not families:
+        return []
+    pool = [mid for mid, spec in sorted(content.mutations.items()) if spec.get("family") in families and spec.get("tier", 1) in want["tiers"]]
+    rng.shuffle(pool)
+    count = rng.randint(*want["count"])
+    chosen, slots = [], set()
+    for mid in pool:
+        slot = content.mutations[mid]["slot"]
+        if slot not in slots:
+            slots.add(slot)
+            chosen.append(mid)
+        if len(chosen) == count:
+            break
+    return chosen
+
+
 def generate(content, theme_id: str, spend: float, seed: str, dungeon_id: str,
              god: str = "", created: int = 0) -> Dungeon:
     """Make a dungeon of the given theme. Deterministic for a given seed and dungeon id."""
@@ -147,8 +203,7 @@ def generate(content, theme_id: str, spend: float, seed: str, dungeon_id: str,
 
     rooms: list[Room] = []
     for index in range(count - 1):  # every room before the boss
-        depth = index / max(1, count - 2)  # 0 at the entrance, nearly 1 at the boss
-        scale = strength * (1 + cfg["ramp"] * depth)
+        scale = _scale_at(cfg, strength, index, count)
         kind = rng.choices(kinds, weights)[0]
         if index == safe:
             kind = "camp"  # a safe room, whatever the dice say
@@ -162,6 +217,8 @@ def generate(content, theme_id: str, spend: float, seed: str, dungeon_id: str,
             rooms.append(Room(kind="camp", label="a safe room"))
         else:
             rooms.append(Room(kind="treasure", label="a treasure room"))
+
+    _keep_the_rules(content, cfg, theme, monsters, rooms, safe, count, strength, rank, f"{seed}:dungeon:{dungeon_id}:rules")
 
     vault_coin = 0.0
     if is_castle(content, rank):
@@ -184,6 +241,7 @@ def generate(content, theme_id: str, spend: float, seed: str, dungeon_id: str,
                       speed=boss["speed"], loot=dict(boss.get("loot", {})),
                       xp=boss.get("xp", 0) * strength, locked=is_castle(content, rank)))
     add_foes(cfg, theme, monsters, rooms[-1], None, rank, strength * (1 + cfg["ramp"]), strength, foe_rng)  # the boss's retinue
+    rooms[-1].mutations = boss_mutations(content, cfg, boss, random.Random(f"{seed}:dungeon:{dungeon_id}:mutations"))
 
     # The rest of the treasure is shared out in full: half over the open treasure rooms, and the boss keeps the other
     # half. With no open treasure rooms the boss keeps all of it. The vault has already taken its share.

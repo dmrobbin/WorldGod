@@ -222,8 +222,16 @@ Determinism: every random draw uses `random.Random(f"{seed}:...")` keyed by cycl
   A, a well-built level 50 party (mythril, grade A armour), about 7.2: it clears an undead A dungeon about
   two times in three, and an insect one about two times in five. Gear matters more than level: a level 50 with
   bare hands is far weaker than the same level with mythril.
-- Rooms: encounters, treasure, traps and safe rooms, then the boss. The middle room before the boss is always a
+- Rooms: encounters, treasure, traps and safe rooms, then the boss. The middle room before the boss is a
   safe room. Monsters and the boss gain hit points and attack with strength; armour does not.
+- Layout rules (`dungeons.min_fights`, `max_camps`; `dungeon._keep_the_rules`): no safe room before the first fight, at most 2 safe rooms, and at least 3 fights
+  (the boss and a castle's guard rooms count). A layout that breaks one has rooms turned into encounters (or, for surplus safe rooms, treasure) from its own random
+  stream, so a layout that already kept them is unchanged. A dungeon has at least `min_fights` rooms.
+- A safe room is not offered to a party that is all at full hit points and mana ("Everyone is fresh"): no question, no camp kit spent (`expedition.party_is_fresh`). The CPU path skips it too.
+- Every boss grows 2 or 3 body-part mutations (`dungeons.boss_mutations`, the same `content/mutations.yaml` parts monsters grow), one to a body slot, drawn from the
+  families its theme names (`mutation_families` in `dungeons.yaml`). `combat.mutate` gives a boss's passive parts to its armour, dodge, critical chance, attack,
+  hit points and speed as a grown monster has them, and carries the triggered ones (poison, slow, haste at the start, regeneration when hurt). The line-up event sends
+  each as `marks` ({id, label, text}) for the VS screen, the foe box and the hover.
 - Every monster and the boss gives experience when it falls: its `xp` in `dungeons.yaml`, times the strength.
 - Making a dungeon reserves the god's power. Paying out loot burns power from the reserve and mints the same coin
   for the party. Collapsing returns the rest of the reserve to the god. Treasure never paid out is never minted.

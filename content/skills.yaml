@@ -1162,7 +1162,7 @@ warder:
     kind: passive
     gear: any
     mp: 0
-    label: Warders Vigil
+    label: Warder's Vigil
     description: A watch kept over the ward. +5% ward.
     effect:
       ward: 0.05
@@ -1182,7 +1182,7 @@ warder:
     kind: passive
     gear: any
     mp: 0
-    label: Wardens Patience
+    label: Warden's Patience
     description: A warder who waits out the blow. +4% ward.
     effect:
       ward: 0.04
@@ -1243,7 +1243,7 @@ enchanter:
     kind: passive
     gear: any
     mp: 0
-    label: Enchanters Hymn
+    label: Enchanter's Hymn
     description: A hymn that makes every word carry. +4% persuade.
     effect:
       persuade: 0.04
@@ -1528,7 +1528,7 @@ ward_knight:
     kind: passive
     gear: shield
     mp: 0
-    label: Wardens Oath
+    label: Warden's Oath
     description: A knight's oath to the ward. +8% defence while a shield is held.
     effect:
       defence: 0.08
@@ -2181,7 +2181,7 @@ scholar:
     kind: passive
     gear: any
     mp: 0
-    label: Scholars Reading
+    label: Scholar's Reading
     description: Years of reading give a steady mind. +4% ward.
     effect:
       ward: 0.04
@@ -2343,7 +2343,7 @@ troubadour:
     kind: passive
     gear: any
     mp: 0
-    label: Troubadours Art
+    label: Troubadour's Art
     description: A troubadour's art wins the room. +6% persuade.
     effect:
       persuade: 0.06
@@ -2611,7 +2611,7 @@ court_composer:
     kind: passive
     gear: any
     mp: 0
-    label: Composers Gift
+    label: Composer's Gift
     description: Music that the court cannot refuse. +8% persuade.
     effect:
       persuade: 0.08
@@ -2775,7 +2775,7 @@ chancellor:
     kind: passive
     gear: any
     mp: 0
-    label: Chancellors Seal
+    label: Chancellor's Seal
     description: A seal that binds the realm's word. +8% persuade.
     effect:
       persuade: 0.08
@@ -3203,7 +3203,7 @@ princess:
     kind: passive
     gear: any
     mp: 0
-    label: Princess Duty
+    label: Princess's Duty
     description: A princess's duty is to be loved. +4% defence.
     effect:
       defence: 0.04
@@ -3377,7 +3377,7 @@ queen:
     kind: passive
     gear: any
     mp: 0
-    label: Queens Mercy
+    label: Queen's Mercy
     description: A mercy that keeps the realm together. +6% defence.
     effect:
       defence: 0.06
@@ -3407,7 +3407,7 @@ queen:
     kind: passive
     gear: any
     mp: 0
-    label: Mothers Guard
+    label: Mother's Guard
     description: A guard for the realm's young. +5% defence.
     effect:
       defence: 0.05
@@ -3437,7 +3437,7 @@ queen:
     kind: passive
     gear: any
     mp: 0
-    label: Queens Legacy
+    label: Queen's Legacy
     description: A reign remembered for generations. +6% persuade.
     effect:
       persuade: 0.06
@@ -4016,7 +4016,7 @@ inquisitor:
     kind: passive
     gear: any
     mp: 0
-    label: Inquisitors Zeal
+    label: Inquisitor's Zeal
     description: Zeal that cannot be argued down. +5% persuade.
     effect:
       persuade: 0.05
@@ -4077,7 +4077,7 @@ inquisitor:
     kind: passive
     gear: any
     mp: 0
-    label: Inquisitors Law
+    label: Inquisitor's Law
     description: The law of the inquisition. +5% persuade.
     effect:
       persuade: 0.05
@@ -4098,7 +4098,7 @@ evangelist:
     kind: passive
     gear: any
     mp: 0
-    label: Evangelists Fire
+    label: Evangelist's Fire
     description: A fire that spreads from heart to heart. +6% recruit.
     effect:
       recruit: 0.06
@@ -4191,7 +4191,7 @@ saint:
     kind: passive
     gear: any
     mp: 0
-    label: Saints Grace
+    label: Saint's Grace
     description: The saint's grace lifts the company. +6% strength.
     effect:
       strength: 0.06
@@ -4201,7 +4201,7 @@ saint:
     kind: active
     gear: any
     mp: 5
-    label: Saints Mend
+    label: Saint's Mend
     description: A great healing for a wounded ally. 5 mana per use.
     ability: mend_greater
     action: saints_mend
@@ -4241,7 +4241,7 @@ saint:
     kind: active
     gear: any
     mp: 5
-    label: Saints Blessing
+    label: Saint's Blessing
     description: A blessing of healing for a wounded ally. 5 mana per use.
     ability: benediction
     action: saints_blessing
@@ -4293,7 +4293,7 @@ grand_inquisitor:
     kind: passive
     gear: any
     mp: 0
-    label: Inquisitors Fury
+    label: Inquisitor's Fury
     description: A fury that cannot be turned. +6% persuade.
     effect:
       persuade: 0.06
@@ -4426,7 +4426,7 @@ healer:
     kind: passive
     gear: any
     mp: 0
-    label: Healers Rest
+    label: Healer's Rest
     description: The village keeps the healer fed. Covers 4% of food need.
     effect:
       provision: 0.04
@@ -4549,7 +4549,7 @@ hunter:
     kind: passive
     gear: any
     mp: 0
-    label: Hunters Larder
+    label: Hunter's Larder
     description: The larder feeds the household. Covers 5% of food need.
     effect:
       provision: 0.05
@@ -4661,7 +4661,7 @@ innkeeper:
     kind: passive
     gear: any
     mp: 0
-    label: Innkeepers Word
+    label: Innkeeper's Word
     description: The innkeeper's word is trusted. +5% recruit.
     effect:
       recruit: 0.05
@@ -4681,7 +4681,7 @@ blacksmith:
     kind: passive
     gear: any
     mp: 0
-    label: Smiths Eye
+    label: Smith's Eye
     description: A feel for good iron. +10% craft.
     effect:
       craft: 0.1
@@ -4907,7 +4907,7 @@ estate_master:
     kind: passive
     gear: any
     mp: 0
-    label: Estates Crown
+    label: Estate's Crown
     description: The estate feeds its own. Covers 8% of food need.
     effect:
       provision: 0.08
@@ -4928,7 +4928,7 @@ physician:
     kind: passive
     gear: any
     mp: 0
-    label: Healers Calm
+    label: Healer's Calm
     description: The village is fed through its illness. Covers 8% of food need.
     effect:
       provision: 0.08
@@ -4959,7 +4959,7 @@ physician:
     kind: passive
     gear: any
     mp: 0
-    label: Physicians Patience
+    label: Physician's Patience
     description: Patience for the sick and their households. Covers 6% of food need.
     effect:
       provision: 0.06
@@ -5163,7 +5163,7 @@ tavern_lord:
     kind: passive
     gear: any
     mp: 0
-    label: Lords Welcome
+    label: Lord's Welcome
     description: A welcome for every stranger. +6% persuade.
     effect:
       persuade: 0.06
@@ -5174,7 +5174,7 @@ forgemaster:
     kind: passive
     gear: any
     mp: 0
-    label: Forgemasters Art
+    label: Forgemaster's Art
     description: Work that a lesser smith could not reach. +15% craft.
     effect:
       craft: 0.15
@@ -5247,7 +5247,7 @@ forgemaster:
     kind: passive
     gear: any
     mp: 0
-    label: Forgemasters Legacy
+    label: Forgemaster's Legacy
     description: Work that outlives the forge. +8% craft.
     effect:
       craft: 0.08
@@ -5340,7 +5340,7 @@ swordsman:
     kind: passive
     gear: any
     mp: 0
-    label: Swordsmans Drill
+    label: Swordsman's Drill
     description: Drill with the blade finds the weak line. +3% critical chance.
     effect:
       crit_chance: 0.03
@@ -5512,7 +5512,7 @@ brawler:
     kind: active
     gear: any
     mp: 2
-    label: Brawlers Shove
+    label: Brawler's Shove
     description: 'A shove that knocks the foe off balance: it loses its next turn. 2 mana per use.'
     ability: shove
     action: brawlers_shove
@@ -5552,7 +5552,7 @@ brawler:
     kind: active
     gear: any
     mp: 4
-    label: Brawlers Crushing Shove
+    label: Brawler's Crushing Shove
     description: A harder shove that holds the foe for two turns. 4 mana per use. Replaces Shove.
     ability: crushing_shove
     action: brawlers_crushing_shove
@@ -5596,7 +5596,7 @@ skirmisher:
     kind: active
     gear: any
     mp: 2
-    label: Skirmishers Cut
+    label: Skirmisher's Cut
     description: A quick stab that bleeds the foe for two turns. 2 mana per use.
     ability: quick_knife
     action: skirmishers_cut
@@ -5616,7 +5616,7 @@ skirmisher:
     kind: active
     gear: any
     mp: 3
-    label: Skirmishers Ambush
+    label: Skirmisher's Ambush
     description: 'Out of the hedge and into the flank: a piercing strike that bleeds. 3 mana per use.'
     ability: ambush
     action: skirmishers_ambush
@@ -5667,7 +5667,7 @@ duelist:
     kind: passive
     gear: any
     mp: 0
-    label: Duellists Poise
+    label: Duellist's Poise
     description: A poised duellist strikes where the foe is not ready. +3% critical chance.
     effect:
       crit_chance: 0.03
@@ -5677,7 +5677,7 @@ duelist:
     kind: active
     gear: any
     mp: 2
-    label: Duellists Thrust
+    label: Duellist's Thrust
     description: A thrust that finds the gap and bleeds the foe for two turns. 2 mana per use.
     ability: quick_knife
     action: duellists_thrust
@@ -5748,7 +5748,7 @@ reaver:
     kind: passive
     gear: any
     mp: 0
-    label: Reavers Rush
+    label: Reaver's Rush
     description: The reaver moves in and hits hard. +6% critical damage.
     effect:
       crit_damage: 0.06
@@ -5758,7 +5758,7 @@ reaver:
     kind: active
     gear: any
     mp: 2
-    label: Reavers Cut
+    label: Reaver's Cut
     description: A slashing cut that bleeds the foe for two turns. 2 mana per use.
     ability: raid_cut
     action: reavers_cut
@@ -5778,7 +5778,7 @@ reaver:
     kind: active
     gear: any
     mp: 2
-    label: Reavers Sweep
+    label: Reaver's Sweep
     description: A wide sweep that strikes every foe in the fight. 2 mana per use.
     ability: scythe_swing
     action: reavers_sweep
@@ -5798,7 +5798,7 @@ reaver:
     kind: passive
     gear: any
     mp: 0
-    label: Raiders Footwork
+    label: Raider's Footwork
     description: Raiders learn to be where the blow is not. +4% dodge.
     effect:
       dodge: 0.04
@@ -5829,7 +5829,7 @@ sentinel:
     kind: passive
     gear: shield
     mp: 0
-    label: Sentinels Stance
+    label: Sentinel's Stance
     description: Feet set and shield up. +6% defence while a shield is held.
     effect:
       defence: 0.06
@@ -5839,7 +5839,7 @@ sentinel:
     kind: active
     gear: shield
     mp: 3
-    label: Sentinels Bash
+    label: Sentinel's Bash
     description: A bash with the shield that stuns the foe for a turn. 3 mana per use.
     ability: shield_bash
     action: sentinels_bash
@@ -5931,7 +5931,7 @@ blademaster:
     kind: passive
     gear: any
     mp: 0
-    label: Blades Edge
+    label: Blade's Edge
     description: A sharper weight behind each stroke. +6% strength.
     effect:
       strength: 0.06
@@ -5951,7 +5951,7 @@ blademaster:
     kind: active
     gear: any
     mp: 4
-    label: Blademasters Strike
+    label: Blademaster's Strike
     description: A blow that carries the whole of the blademaster's training. 4 mana per use.
     ability: master_strike
     action: blademasters_strike
@@ -6085,7 +6085,7 @@ juggernaut:
     kind: passive
     gear: any
     mp: 0
-    label: Juggernauts Momentum
+    label: Juggernaut's Momentum
     description: Once the juggernaut is moving, nothing stops it. +6% critical damage.
     effect:
       crit_damage: 0.06
@@ -6105,7 +6105,7 @@ juggernaut:
     kind: active
     gear: any
     mp: 3
-    label: Juggernauts Smash
+    label: Juggernaut's Smash
     description: A smash with the whole weight of the body. 3 mana per use.
     ability: hammer_strike
     action: juggernauts_smash
@@ -6197,7 +6197,7 @@ shadowstalker:
     kind: active
     gear: any
     mp: 6
-    label: Stalkers Mark
+    label: Stalker's Mark
     description: A strike that marks the foe for the next blow. 6 mana per use.
     ability: mark_for_death
     action: stalkers_mark
@@ -6320,7 +6320,7 @@ marauder:
     kind: passive
     gear: any
     mp: 0
-    label: Marauders Fury
+    label: Marauder's Fury
     description: The marauder fights hardest when the field is theirs. +8% critical damage.
     effect:
       crit_damage: 0.08
@@ -6341,7 +6341,7 @@ marauder:
     kind: active
     gear: any
     mp: 3
-    label: Marauders Blow
+    label: Marauder's Blow
     description: A heavy blow taken from the last camp. 3 mana per use.
     ability: power_strike
     action: marauders_blow
@@ -6484,7 +6484,7 @@ warlord_of_blades:
     kind: passive
     gear: any
     mp: 0
-    label: Masters Edge
+    label: Master's Edge
     description: The warlord's blade is the standard the line measures itself against. +8% critical chance.
     effect:
       crit_chance: 0.08
@@ -6535,7 +6535,7 @@ warlord_of_blades:
     kind: active
     gear: any
     mp: 4
-    label: Warlords Cleave
+    label: Warlord's Cleave
     description: A cut that ends the argument. 4 mana per use.
     ability: master_strike
     action: warlords_cleave
@@ -6545,7 +6545,7 @@ warlord_of_blades:
     kind: active
     gear: any
     mp: 2
-    label: Warlords Storm
+    label: Warlord's Storm
     description: A cut that reaches every foe in the fight. 2 mana per use.
     ability: scythe_swing
     action: warlords_storm
@@ -6566,7 +6566,7 @@ titan:
     kind: passive
     gear: any
     mp: 0
-    label: Titans Bulk
+    label: Titan's Bulk
     description: A body built to take the worst the field can give. +10% defence.
     effect:
       defence: 0.1
@@ -6607,7 +6607,7 @@ titan:
     kind: active
     gear: any
     mp: 4
-    label: Titans Fall
+    label: Titan's Fall
     description: A crushing shove that holds the foe for two turns. 4 mana per use.
     ability: crushing_shove
     action: titans_fall
@@ -6627,7 +6627,7 @@ titan:
     kind: active
     gear: any
     mp: 3
-    label: Titans Crush
+    label: Titan's Crush
     description: A blow that breaks the ground under the foe. 3 mana per use.
     ability: hammer_strike
     action: titans_crush
@@ -6648,7 +6648,7 @@ shadow_lord:
     kind: passive
     gear: any
     mp: 0
-    label: Shadow Lords Veil
+    label: Shadow Lord's Veil
     description: The shadow lord is never where the blow was aimed. +8% dodge.
     effect:
       dodge: 0.08
@@ -6730,7 +6730,7 @@ bastion:
     kind: passive
     gear: shield
     mp: 0
-    label: Bastions Core
+    label: Bastion's Core
     description: The bastion does not move when the line does. +10% defence while a shield is held.
     effect:
       defence: 0.1

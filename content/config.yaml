@@ -582,6 +582,11 @@ dungeons:                  # generated labyrinths of monsters and treasure, each
     treasure: 0.15
     trap: 0.15
     camp: 0.1
+  min_fights: 3            # fewest fights in a dungeon, counting the boss and a castle's guard rooms (dungeon.py: a short one gets rooms turned into encounters)
+  max_camps: 2             # most safe rooms in a dungeon; a safe room never comes before the first fight
+  boss_mutations:          # every boss grows body-part mutations (content/mutations.yaml), drawn from its theme's `mutation_families`, one to a body slot
+    count: [2, 3]          #   how many: [fewest, most]
+    tiers: [1, 2]          #   which tiers of part it may have (1 base, 2 upgrade)
   trap_damage: 3           # damage a trap room deals to each member of the party, before any armour
   ramp: 0.5                # rooms near the boss are this much tougher than the entrance
   boss_scale: 1.2          # the boss is this much tougher than a standard room of its dungeon

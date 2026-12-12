@@ -193,6 +193,38 @@ def mutation_problems(content) -> list[str]:
     return out
 
 
+_PASSIVE_WORDS = {"dodge": "Harder to hit", "armour_flat": "A thicker hide", "defence": "A thicker hide", "crit_chance": "Strikes true more often", "crit_damage": "Its critical blows hit harder",
+                  "attack": "Hits harder", "stat_STR": "Hits harder", "stat_CON": "Hardier", "stat_DEX": "Quicker", "stat_INT": "Quicker", "stat_WIS": "Better warded",
+                  "fire_resist": "Shrugs off fire", "cold_resist": "Shrugs off frost", "blind_resist": "Sees through blinding", "poison_on_hit": "Venom in its blows"}
+_STATUS_VERB = {"poison": "poison you", "bleed": "make you bleed", "slow": "slow you", "burn": "burn you", "stun": "stun you", "weaken": "weaken you"}
+_STRUCK_VERB = {"poison": "poisoned", "slow": "slowed", "weaken": "weakened", "bleed": "made to bleed"}
+
+
+def mutation_words(spec: dict) -> str:
+    """What a mutation does, in a short plain sentence for the fight screens ("Harder to hit." "Its blows can poison you (30%)."). Read from its effect and
+    trigger; a part with several effects says each once."""
+    trigger, status = spec.get("trigger", "passive"), spec.get("status", "")
+    chance = f" ({round(spec.get('chance', 1.0) * 100)}%)" if spec.get("chance", 1.0) < 1 else ""
+    parts = []
+    for key in spec.get("effect", {}):
+        if trigger == "passive" or key not in ("poison_on_hit",):  # a triggered part's own effect list is just its flavour: the trigger says it
+            if trigger == "passive":
+                word = _PASSIVE_WORDS.get(key, key.replace("_", " "))
+                if word not in parts:
+                    parts.append(word)
+    if trigger == "on_hit_landed":
+        parts.append(f"Its blows can {_STATUS_VERB.get(status, status)}{chance}")
+    elif trigger == "on_hit_taken":
+        parts.append("Gains a shield when struck" + chance if status == "shield" else f"Whoever strikes it may be {_STRUCK_VERB.get(status, status + 'ed')}{chance}")
+    elif trigger == "battle_start":
+        parts.append(f"Starts the fight {'hasted' if status == 'haste' else status}")
+    elif trigger == "half_health":
+        parts.append("Recovers hit points once badly hurt" if status == "regenerate" else f"Turns {status} at half health")
+    elif trigger == "first_hit_landed":
+        parts.append(f"Its first blow can {_STATUS_VERB.get(status, status)}")
+    return ". ".join(parts) + "." if parts else ""
+
+
 def armour_from_growth(content, person) -> float:
     """Flat armour a monster gains from its evolutions: config monsters.armour_per_evolution for each evolution it has
     made in total, counting across rebirths."""

@@ -327,6 +327,7 @@ li.shut .scroll { border: 0; border-top: 1px solid var(--line); max-height: 18re
 
 .unit + .unit { border-top: 1px solid var(--line); }
 .unit .foe-lore { margin: 0; color: var(--muted); font-size: var(--fs-label); overflow-wrap: anywhere; }
+.unit .foe-marks { margin: 0; color: var(--danger); font-size: var(--fs-label); overflow-wrap: anywhere; }
 .unit .top b { font-weight: 700; overflow-wrap: anywhere; }
 .unit .top .state { margin-left: auto; font: 600 var(--fs-label) var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
 .cmd-msg { padding: var(--s3) var(--s4); border-bottom: 1px solid var(--line); font-weight: 600; }
@@ -490,6 +491,9 @@ li.shut .scroll { border: 0; border-top: 1px solid var(--line); max-height: 18re
 .vs-meta { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s2); color: var(--muted); font: 600 var(--fs-label) var(--mono); }
 #view-combat .vs-meta .skull { width: 1.6em; height: 1.6em; }
 .vs-look { color: var(--ink); font-size: var(--fs-small); }
+.vs-box .vs-marks { list-style: none; margin: var(--s2) 0 0; padding: var(--s2) 0 0; border-top: 1px dashed #6b3a42; display: grid; gap: 2px; font-size: var(--fs-small); color: var(--muted); }
+.vs-box .vs-marks li { overflow-wrap: anywhere; }
+.vs-box .vs-marks b { color: var(--danger); font-weight: 700; margin-right: var(--s1); }
 .vs-mark { display: grid; place-items: center; }
 .vs-mark span { padding: var(--s2) var(--s3); border: 2px solid var(--line-hi); font: 800 1.75rem/1 var(--sans); letter-spacing: .1em; color: var(--ink); background: var(--panel-solid);
   clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }

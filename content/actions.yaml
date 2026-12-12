@@ -1500,7 +1500,7 @@ inquisitors_inquiry:
     ability_hit: smite
   target: hostile_in_region
 saints_mend:
-  label: used saints mend on {target}
+  label: used saint's mend on {target}
   tags:
   - knowledge
   gains:
@@ -1740,7 +1740,7 @@ unmake_word:
     ability_hit: withering_word
   target: hostile_in_region
 saints_blessing:
-  label: used saints blessing on {target}
+  label: used saint's blessing on {target}
   tags:
   - knowledge
   gains:
@@ -2088,7 +2088,7 @@ pike_stab:
     ability_hit: pike_thrust
   target: hostile_in_region
 brawlers_shove:
-  label: used brawlers shove on {target}
+  label: used brawler's shove on {target}
   tags:
   - hunt
   - raid
@@ -2104,7 +2104,7 @@ brawlers_shove:
     ability_hit: shove
   target: hostile_in_region
 brawlers_crushing_shove:
-  label: used brawlers crushing shove on {target}
+  label: used brawler's crushing shove on {target}
   tags:
   - hunt
   - raid
@@ -2120,7 +2120,7 @@ brawlers_crushing_shove:
     ability_hit: crushing_shove
   target: hostile_in_region
 skirmishers_cut:
-  label: used skirmishers cut on {target}
+  label: used skirmisher's cut on {target}
   tags:
   - hunt
   - raid
@@ -2136,7 +2136,7 @@ skirmishers_cut:
     ability_hit: quick_knife
   target: hostile_in_region
 skirmishers_ambush:
-  label: used skirmishers ambush on {target}
+  label: used skirmisher's ambush on {target}
   tags:
   - hunt
   - raid
@@ -2152,7 +2152,7 @@ skirmishers_ambush:
     ability_hit: ambush
   target: hostile_in_region
 duellists_thrust:
-  label: used duellists thrust on {target}
+  label: used duellist's thrust on {target}
   tags:
   - hunt
   - raid
@@ -2184,7 +2184,7 @@ stranglehold:
     ability_hit: garrote
   target: hostile_in_region
 reavers_cut:
-  label: used reavers cut on {target}
+  label: used reaver's cut on {target}
   tags:
   - hunt
   - raid
@@ -2200,7 +2200,7 @@ reavers_cut:
     ability_hit: raid_cut
   target: hostile_in_region
 reavers_sweep:
-  label: used reavers sweep on {target}
+  label: used reaver's sweep on {target}
   tags:
   - hunt
   - raid
@@ -2216,7 +2216,7 @@ reavers_sweep:
     ability_hit: scythe_swing
   target: hostile_in_region
 sentinels_bash:
-  label: used sentinels bash on {target}
+  label: used sentinel's bash on {target}
   tags:
   - hunt
   - raid
@@ -2248,7 +2248,7 @@ shield_rush:
     ability_hit: shield_bash
   target: hostile_in_region
 blademasters_strike:
-  label: used blademasters strike on {target}
+  label: used blademaster's strike on {target}
   tags:
   - hunt
   - raid
@@ -2296,7 +2296,7 @@ halberd_thrust:
     ability_hit: pike_thrust
   target: hostile_in_region
 juggernauts_smash:
-  label: used juggernauts smash on {target}
+  label: used juggernaut's smash on {target}
   tags:
   - hunt
   - raid
@@ -2328,7 +2328,7 @@ ground_shaker:
     ability_hit: shove
   target: hostile_in_region
 stalkers_mark:
-  label: used stalkers mark on {target}
+  label: used stalker's mark on {target}
   tags:
   - hunt
   - raid
@@ -2376,7 +2376,7 @@ feint:
     ability_hit: quick_knife
   target: hostile_in_region
 marauders_blow:
-  label: used marauders blow on {target}
+  label: used marauder's blow on {target}
   tags:
   - hunt
   - raid
@@ -2440,7 +2440,7 @@ bulwark_charge:
     ability_hit: shield_bash
   target: hostile_in_region
 warlords_cleave:
-  label: used warlords cleave on {target}
+  label: used warlord's cleave on {target}
   tags:
   - hunt
   - raid
@@ -2456,7 +2456,7 @@ warlords_cleave:
     ability_hit: master_strike
   target: hostile_in_region
 warlords_storm:
-  label: used warlords storm on {target}
+  label: used warlord's storm on {target}
   tags:
   - hunt
   - raid
@@ -2472,7 +2472,7 @@ warlords_storm:
     ability_hit: scythe_swing
   target: hostile_in_region
 titans_fall:
-  label: used titans fall on {target}
+  label: used titan's fall on {target}
   tags:
   - hunt
   - raid
@@ -2488,7 +2488,7 @@ titans_fall:
     ability_hit: crushing_shove
   target: hostile_in_region
 titans_crush:
-  label: used titans crush on {target}
+  label: used titan's crush on {target}
   tags:
   - hunt
   - raid

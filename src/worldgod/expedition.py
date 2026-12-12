@@ -46,6 +46,19 @@ def rest_in_safe_room(world, combat_cfg: dict, fighters: list, people: dict, use
     return carrier is not None
 
 
+def party_is_fresh(fighters: list, people: dict) -> bool:
+    """Whether everyone in `fighters` is at full hit points and full mana, so a rest would give them nothing. A person whose mana reads below zero has never
+    spent any (full); a fighter with no mana pool has nothing to restore."""
+    for f in fighters:
+        if f.hp < f.max_hp - 1e-6:
+            return False
+        person = people.get(f.key)
+        mp = f.mp if person is None or person.mp < 0 else min(person.mp, f.mp_max)
+        if mp < f.mp_max - 1e-6:
+            return False
+    return True
+
+
 def death_chance(content, person) -> float:
     """A downed fighter's chance of dying: the base chance if they have never changed class, and 1 / (offset +
     reclasses) after. The more they have been reclassed, the harder they are to kill."""
@@ -172,7 +185,7 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
                     break
             from .wild import RATING_LEVEL
             foe_keys = [f"{index}-foe" if n == 0 else f"{index}-foe-{n + 1}" for n in range(len(group))]  # the room's own monster keeps the plain key
-            foes = [combatant_of_monster(f, key, name, level=RATING_LEVEL.get(dungeon.rank, 0), rank=dungeon.rank)  # a level for the line-up: the dungeon's rank as one
+            foes = [combatant_of_monster(f, key, name, level=RATING_LEVEL.get(dungeon.rank, 0), rank=dungeon.rank, content=content)  # a level for the line-up: the dungeon's rank as one
                     for f, key, name in zip(group, foe_keys, names)]
             from .combat import seated_controllers
             fighting = standing()
@@ -242,21 +255,26 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
         elif room.kind == "camp":  # a safe room: a camp kit heals everyone in it
             here = standing()
             use_kit = policy.get("camp", "use") == "use"
-            if room_seat is not None:  # the seat decides for this room: use or skip the camp kit
-                answer = room_seat.ask({"id": f"room-{index}-camp", "kind": "room", "room": index, "room_kind": "camp",
-                                        "label": room.label, "question": "use or skip the camp kit",
-                                        "options": ["use", "skip"]})
-                use_kit = answer.get("choice") != "skip"
-            used = rest_in_safe_room(world, combat_cfg, here, people, use_kit=use_kit)
-            entry["camp"] = {"choice": "use" if use_kit else "skip", "kit_used": used}
-            entry["outcome"] = "rested"
-            for c in here:
-                settle(c.key)
-            if not use_kit:
-                record["log"].append("The party rests in a safe room and keeps its camp kit.")
+            if party_is_fresh(here, people):  # a rest would give no one anything: it is not offered, a camp kit is not spent, and no one is asked
+                entry["camp"] = {"choice": "none", "kit_used": False, "fresh": True}
+                entry["outcome"] = "fresh"
+                record["log"].append("The party reaches a safe room. Everyone is fresh, so there is nothing to rest from.")
             else:
-                record["log"].append("The party rests in a safe room. A camp kit is used up and everyone is healed."
-                                     if used else "The party rests in a safe room, but no one carries a camp kit.")
+                if room_seat is not None:  # the seat decides for this room: use or skip the camp kit
+                    answer = room_seat.ask({"id": f"room-{index}-camp", "kind": "room", "room": index, "room_kind": "camp",
+                                            "label": room.label, "question": "use or skip the camp kit",
+                                            "options": ["use", "skip"]})
+                    use_kit = answer.get("choice") != "skip"
+                used = rest_in_safe_room(world, combat_cfg, here, people, use_kit=use_kit)
+                entry["camp"] = {"choice": "use" if use_kit else "skip", "kit_used": used}
+                entry["outcome"] = "rested"
+                for c in here:
+                    settle(c.key)
+                if not use_kit:
+                    record["log"].append("The party rests in a safe room and keeps its camp kit.")
+                else:
+                    record["log"].append("The party rests in a safe room. A camp kit is used up and everyone is healed."
+                                         if used else "The party rests in a safe room, but no one carries a camp kit.")
             record["rooms_cleared"] += 1
         elif room.kind == "treasure":
             recipients = [people[c.key] for c in standing() if c.key in people]

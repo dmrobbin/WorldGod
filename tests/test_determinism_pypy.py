@@ -14,7 +14,7 @@ CONTENT_DIR = Path(__file__).resolve().parents[1] / "content"
 SEED = "demo"
 CYCLES = 30
 SCENARIO = "blacksmith"
-EXPECTED_PYPY_312 = "1dde70faf71cfeb0"  # no stat gates (2026-12-11): people are given every skill their class and level allow, so the 30-beat age moved once (was 97accb748e413b08; CPython and PyPy agree). Before that, G4 (a67836ae03222574 -> 97accb748e413b08): the world has masters at every town's trainers' hall and an enchanter at each workshop
+EXPECTED_PYPY_312 = "017ccc5493995150"  # possessive apostrophes in skill, action and monster labels (2026-12-12: "Swordsmans Drill" is "Swordsman's Drill", and the age's text lines carry labels), text only: the 30-cycle digest and the scripted dungeon did not move for it (was 1dde70faf71cfeb0). Before that, no stat gates (2026-12-11): people are given every skill their class and level allow, so the 30-beat age moved once (was 97accb748e413b08; CPython and PyPy agree). Before that, G4 (a67836ae03222574 -> 97accb748e413b08): the world has masters at every town's trainers' hall and an enchanter at each workshop
 
 
 def digest_of_age() -> str:
@@ -43,7 +43,7 @@ def test_long_run_demo_seed_digest_matches_pypy_312():
 # the party's choices end to end. CPython and PyPy give the same digest, so one pin serves both. History: e7b08f486dbb6f41 (no stat gates, 2026-12-11; was
 # d65dfd0ce71abec0 on CPython and 2130689a660d9b74 on PyPy), 09c1c915579ff715 (enemy intent: a foe's target is drawn at the end of its previous turn), then the value
 # below (several foes to a room: the dungeon's rooms hold more than one foe and each foe is weaker).
-EXPECTED_DUNGEON = "6d1801766da4b3d5"
+EXPECTED_DUNGEON = "32c64b604f6e3360"  # 2026-12-12: dungeon layout rules (3 fights at least, no safe room before the first fight, at most 2), a safe room not offered to a party that is fresh, and mutations on every boss (was 6d1801766da4b3d5)
 DUNGEON_SEED = "demo"
 DUNGEON_MAX_BEATS = 2000
 

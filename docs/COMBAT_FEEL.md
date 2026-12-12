@@ -266,3 +266,31 @@ Then the 30-minute G8 playtest.
 - **Outro quantities.** XP and gold show as whole numbers (a little is "<1"); loot lines read "1 gem", "4 iron", "2 brood parts": a whole number of at least 1, and a one is singular for a raw resource's lower-case id (a made
   item's capitalised label is left as it is). Display only: `outro_of` still sends the fractions and the sim is untouched.
 - **Fight log.** The round header is sticky; its background was translucent, so the rows scrolling under it showed through the text. It is now opaque (the same tint over the panel colour) with a rule under it.
+
+## Step E done (Thane, 2026-12-12): possessives, fresh parties, dungeon layout rules, boss mutations
+- **Possessive apostrophes.** 59 `label:` lines in `content/skills.yaml` and `content/monsters.yaml` and the 18 matching `used <name> on {target}` lines in `content/actions.yaml` now read "Swordsman's Drill", "Duellist's Poise",
+  "Warder's Vigil", "Brawler's Shove", "Reaver's Rush", "Queen's Mercy", "Blade's Edge", "Shadow Lord's Veil", "Princess's Duty" and so on. Only display text changed: every key and id (`swordsmans_drill`, `brawlers_shove`) is as it
+  was, and `validate_content` is clean. A sweep of every label, name and adjective in `content/` for a word ending in s before a noun, and of descriptions for the same words, found no others.
+- **Rest.** A safe room offers nothing to a party that is at full hit points and mana (`expedition.party_is_fresh`): no question to the seat, no camp kit used up (the CPU path used to spend one at full health, and now does not), the room
+  is cleared, and the log says "Everyone is fresh, so there is nothing to rest from." The run record's room has `camp: {choice: "none", kit_used: false, fresh: true}`, `outcome: "fresh"`.
+- **Layout rules** (`dungeon._keep_the_rules`, config `dungeons.min_fights: 3`, `max_camps: 2`): a layout that breaks a rule has rooms turned into encounters (the room just before the first safe room, then traps, treasure, safe
+  rooms, until there are 3 fights; surplus safe rooms become treasure) from a random stream of its own, so a layout that already kept the rules is exactly the layout it was. A dungeon has at least 3 rooms. `validate_content`
+  checks the two numbers and the boss's mutation families. Cost: a three-room dungeon (rank F, and half of rank E) is now two fights and the boss with no safe room.
+- **Boss mutations.** A mutation system already existed (`content/mutations.yaml`: 94 body parts with slot, tier, passive effects and triggered statuses, grown by brood monsters and wild elders), so it is reused. A boss's
+  dungeon draws `dungeons.boss_mutations.count` (2 to 3) parts, one to a body slot, tiers 1 and 2, from the families its theme names (`mutation_families` on the boss in `dungeons.yaml`: undead and brood for the crypt, bug and brood
+  for the hollows, brood for Maw's lair) on a stream of its own (`Room.mutations`, ids). `combat.mutate` applies them as `combatant_of_person` would: armour, dodge, critical chance and damage, attack, constitution to hit points,
+  strength to attack, poison, resistances, and the triggered ones (venom, slow, bleed, haste at the start, regeneration once hurt). `monsters.mutation_words` writes each in a plain sentence ("Harder to hit.", "Its blows can poison
+  you (30%)."). The line-up event carries them as `marks` ({id, label, text}); the VS screen lists them under the boss, the foe box says "Mutations: ...", and the hover has a Mutations section.
+- **Measured, CPU parties** (before -> after; 48 runs a cell, four fighters, rank F to A, undead and insects, a fresh world and dungeon seed each run, `s13_trials.py`): clear rate 97.1% -> 95.9%, wipes 2.7% -> 3.6%, deaths a run
+  0.15 -> 0.18, people downed a run 0.46 -> 0.55. By rank (clear %, before -> after): F 100 -> 100, E 100 -> 100, D 99 -> 97, C 96 -> 93, B 91 -> 91, A 97 -> 95; deaths a run F 0.00 -> 0.00, E 0.03 -> 0.06, D 0.18 -> 0.18, C 0.17 -> 0.31,
+  B 0.32 -> 0.29, A 0.20 -> 0.23. The mutations are not what moves it: a party of two level-5 fighters in rank E dungeons clears 40% before, 12% with the layout rules alone and 10% with the rules and 2 to 3 mutations (undead, 40 runs),
+  so the rules (about a fight more, and fewer safe rooms) are the cost and the mutations cost about nothing. Small parties on the lowest ranks are the ones to watch.
+- **100-day bar** (alpha, beta, gamma; before -> after): population at day 100 556 -> 530, 580 -> 573, 529 -> 549; deaths 967 -> 948, 1008 -> 1004, 990 -> 995; famine 400 / 400 / 400 -> 399 / 400 / 399. The world's own parties run rank F
+  dungeons only (13 to 18 runs a seed): every one is cleared with no deaths before and after, so the bar moves by noise (the F dungeon is now three fights, paying a little more experience).
+- **Digests (re-pinned).** The 30-cycle playtest `e49d315290805e39` did not move. The 30-beat age `1dde70faf71cfeb0` -> `017ccc5493995150`: the apostrophes alone move it (its text lines carry skill and action labels); the same run with
+  only the apostrophes keeps the scripted dungeon at `6d1801766da4b3d5`. The scripted dungeon `6d1801766da4b3d5` -> `32c64b604f6e3360` (still cleared at beat 792): the layout rules, a fresh party not spending a camp kit and the boss's
+  mutations. Pins in `tests/test_determinism_pypy.py`.
+- **Page** (1280 and 375, real picker and a real run, 0 console errors, no overflow): a safe room at full hit points asks nothing (the first question is the boss, "Fight or retreat?"); with the hero hurt, "Use or skip the camp kit?" is
+  there; a mutated boss on the VS screen with its mutations under it, in the foe box and in the hover.
+- **Tests**: `tests/test_dungeon_rules.py` (13): the three rules over 6 ranks x 3 themes x 40 seeds, unchanged layouts where the rules were already kept, the smallest dungeon, validation, 2 to 3 distinct-slot mutations from the right
+  families, a seed fixing them, only the boss carrying them, `combat.mutate`, the marks reaching a run's fight, `party_is_fresh`, a fresh party keeping its kit, a hurt party resting, and no seat question for a fresh rest.

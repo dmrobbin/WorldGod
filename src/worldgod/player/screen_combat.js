@@ -146,7 +146,8 @@
     const named = f => { const same = e.fighters.filter(x => x.name === f.name && x.side === f.side); return same.length > 1 ? f.name + ' ' + String.fromCharCode(65 + same.indexOf(f)) : f.name; };
     const box = f => '<li class="vs-box side-' + f.side + '"><span class="vs-name">' + esc(named(f)) + (f.key === ME ? ' <span class="tag">You</span>' : '') + '</span>' +
       '<span class="vs-meta">' + (f.rank ? '<span>Rank ' + esc(f.rank) + '</span>' : '') + (lvHtml(f) ? '<span>' + lvHtml(f) + '</span>' : '') + (f.far_above ? '<span>Far beyond you</span>' : '') + '</span>' +
-      (f.side === 'foes' && f.look ? '<span class="vs-look">' + esc(look(f)) + '</span>' : '') + '</li>';
+      (f.side === 'foes' && f.look ? '<span class="vs-look">' + esc(look(f)) + '</span>' : '') +
+      ((f.marks || []).length ? '<ul class="vs-marks" aria-label="Mutations">' + f.marks.map(m => '<li><b>' + esc(m.label) + '</b>' + (m.text ? ' <span>' + esc(m.text) + '</span>' : '') + '</li>').join('') + '</ul>' : '') + '</li>';
     $('vsParty').innerHTML = e.fighters.filter(f => f.side === 'party').sort((a, b) => (b.key === ME) - (a.key === ME)).map(box).join('');   // you first
     $('vsFoes').innerHTML = e.fighters.filter(f => f.side === 'foes').map(box).join('');
   }
@@ -220,7 +221,7 @@
     const li = document.createElement('li');
     li.className = 'unit side-' + f.side + ' enter'; li.dataset.key = f.key;
     li.innerHTML = '<button type="button" class="unit-btn" data-key="' + esc(f.key) + '" data-pop="unit:' + esc(f.key) + '"><span class="top"><b></b><span class="lv"></span><span class="tags"></span><span class="state num"></span></span>' +
-      '<span class="foe-lore" hidden></span><span class="seg ' + (f.side === 'foes' ? 'foe' : 'hp') + '" role="meter" aria-valuemin="0" aria-valuemax="100"><span></span></span>' +
+      '<span class="foe-lore" hidden></span><span class="foe-marks" hidden></span><span class="seg ' + (f.side === 'foes' ? 'foe' : 'hp') + '" role="meter" aria-valuemin="0" aria-valuemax="100"><span></span></span>' +
       '<span class="seg mp thin" aria-hidden="true" hidden><span></span></span><span class="fx-chips"></span></button><span class="float-layer" aria-hidden="true"></span>';
     return li;
   }
@@ -236,6 +237,7 @@
     li.querySelector('.tags').innerHTML = (mine(f.key) ? WG.tag('You') : '') + (activeKey === f.key ? WG.tag('Acting', 'now') : '') + (aimers.length ? WG.tag('Aimed at', 'foe') : '') + (f.down ? WG.tag('Down', 'dim') : '');
     li.querySelector('.state').textContent = foe ? f.condition : Math.max(0, Math.round(f.hp)) + ' / ' + Math.round(f.max_hp);
     const lore = li.querySelector('.foe-lore'); lore.hidden = !(foe && f.look); lore.textContent = look(f);
+    const marks = li.querySelector('.foe-marks'); marks.hidden = !(foe && (f.marks || []).length); marks.textContent = (f.marks || []).length ? 'Mutations: ' + f.marks.map(m => m.label).join(', ') : '';
     const seg = li.querySelector('.seg:not(.mp)');
     seg.firstElementChild.style.setProperty('--v', pct + '%');
     seg.setAttribute('aria-valuenow', pct);
@@ -696,7 +698,7 @@
       const f = F[arg]; if (!f) return null; const foe = f.side === 'foes';
       let h = '<div class="h">' + esc(dn(f.key)) + (mine(f.key) ? ' <span class="tag">You</span>' : '') + (f.down ? ' <span class="tag dim">Down</span>' : '') + '</div>';
       h += '<p class="m">' + (f.far_above ? SKULL + ' ' : '') + esc(lvText(f)) + (lvText(f) ? ' · ' : '') + (foe ? esc(f.condition) : Math.round(f.hp) + ' / ' + Math.round(f.max_hp) + ' hit points') + '</p>';
-      if (foe) { if (f.look) h += '<p>' + esc(look(f)) + '</p>'; if (f.intent && !f.down) h += '<div class="k">Next move</div><p>' + esc(intentText(f.intent)) + '</p>'; }
+      if (foe) { if (f.look) h += '<p>' + esc(look(f)) + '</p>'; if ((f.marks || []).length) h += '<div class="k">Mutations</div><p>' + f.marks.map(m => '<b>' + esc(m.label) + '</b>' + (m.text ? ': ' + esc(m.text) : '')).join('<br>') + '</p>'; if (f.intent && !f.down) h += '<div class="k">Next move</div><p>' + esc(intentText(f.intent)) + '</p>'; }
       else { h += '<p>' + Math.round(f.mp) + ' / ' + Math.round(f.mp_max) + ' mana</p>'; const inc = incoming(f.key); if (inc.length) h += '<div class="k">Aimed at</div><p>' + inc.map(esc).join('<br>') + '</p>'; }
       if ((f.status || []).length) h += '<p>' + f.status.map(x => esc(stName(x.status)) + ': ' + x.turns + ' turn' + (x.turns === 1 ? '' : 's') + ' left').join('<br>') + '</p>';
       else h += '<p class="m">No status effects.</p>';

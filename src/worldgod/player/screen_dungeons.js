@@ -243,7 +243,7 @@
     if (r.outcome) what += ' · ' + esc(r.outcome);
     if (r.fight) what += ' · vs ' + esc(r.fight.foe) + ', ' + esc(r.fight.rounds) + ' rounds';
     if (r.chests) what += ' · chests ' + (r.chests.opened ? 'opened' : 'skipped');
-    if (r.camp) what += ' · camp ' + (r.camp.choice === 'use' ? (r.camp.kit_used ? 'kit used' : 'no kit') : 'skipped');
+    if (r.camp) what += r.camp.fresh ? ' · everyone fresh' : ' · camp ' + (r.camp.choice === 'use' ? (r.camp.kit_used ? 'kit used' : 'no kit') : 'skipped');
     if (r.damage) what += ' · trap, ' + esc(r.damage) + ' damage';
     if (r.coin) what += ' · ' + esc(r.coin) + ' coin';
     const retreat = r.kind === 'encounter' || r.kind === 'boss' ? (r.can_retreat ? ' (retreat possible here)' : ' (no retreat here)') : '';

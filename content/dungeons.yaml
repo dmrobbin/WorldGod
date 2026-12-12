@@ -4,6 +4,7 @@
 # Monster stats: hp (hit points), attack (damage per hit), armour (damage taken is reduced by this),
 # speed (acts first when higher), loot (materials it drops when killed, by item name),
 # xp (experience each fighter who survives gains for killing it, scaled by the dungeon's strength).
+# A boss also names `mutation_families`: its mutations (config dungeons.boss_mutations) are drawn from those families of content/mutations.yaml.
 
 monsters:
   skeleton:
@@ -84,6 +85,7 @@ themes:
       speed: 6
       loot: {iron: 3, gems: 1}
       xp: 60
+      mutation_families: [undead, brood]   # the body parts its mutations are drawn from (content/mutations.yaml `family`)
   insects:
     label: spider hollows
     room_monsters: [giant_spider, drider_scout, wasp]
@@ -95,6 +97,7 @@ themes:
       speed: 8
       loot: {gems: 2}
       xp: 80
+      mutation_families: [bug, brood]
   brood_lair:             # the brood queen's lair: very strong, for the bravest only. Permanent (see dungeon_ops.create_lair)
     label: Maw's lair
     lair: true             # made only by the world at the start, never by a god
@@ -108,3 +111,4 @@ themes:
       speed: 7
       loot: {brood_parts: 6}
       xp: 150
+      mutation_families: [brood]

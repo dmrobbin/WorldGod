@@ -236,6 +236,24 @@ def validate_content(c: Content) -> list[str]:
                 errors.append(f"dungeon theme {tid}: unknown monster {mid}")
         if "boss" not in theme:
             errors.append(f"dungeon theme {tid}: needs a boss")
+        else:  # a boss grows mutations (config dungeons.boss_mutations): its families must hold enough different body slots to draw them from
+            want = (c.config.get("dungeons", {}).get("boss_mutations") or {})
+            fams = theme["boss"].get("mutation_families") or []
+            if want and not fams:
+                errors.append(f"dungeon theme {tid}: the boss needs mutation_families (config dungeons.boss_mutations is set)")
+            for fam in fams:
+                if not any(m.get("family") == fam for m in (c.mutations or {}).values()):
+                    errors.append(f"dungeon theme {tid}: mutation family {fam} has no mutations")
+            if want and fams:
+                slots = {m["slot"] for m in (c.mutations or {}).values() if m.get("family") in fams and m.get("tier", 1) in want.get("tiers", [1])}
+                if len(slots) < max(want.get("count", [0, 0])):
+                    errors.append(f"dungeon theme {tid}: its boss's mutation families give only {len(slots)} body slots, fewer than the {max(want['count'])} a boss may grow")
+    dcfg = c.config.get("dungeons", {})
+    if dcfg.get("min_fights", 1) < 1 or dcfg.get("max_camps", 0) < 0 or dcfg.get("min_fights", 1) > dcfg.get("max_rooms", 99):
+        errors.append("config dungeons: min_fights must be 1 or more (and no more than max_rooms) and max_camps 0 or more")
+    bm = dcfg.get("boss_mutations") or {}
+    if bm and (len(bm.get("count", [])) != 2 or not 0 <= bm["count"][0] <= bm["count"][1] or not bm.get("tiers")):
+        errors.append("config dungeons.boss_mutations: count must be [fewest, most] (0 or more) and tiers must list the tiers allowed")
     for mid, m in dungeons.get("monsters", {}).items():
         for key in ("hp", "attack", "armour", "speed"):
             if m.get(key, -1) < 0:

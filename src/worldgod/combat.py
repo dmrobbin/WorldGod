@@ -70,6 +70,7 @@ class Combatant:
     status: dict = field(default_factory=dict)     # status name -> {"turns": n, "amount": x}
     level: int = 0           # the fighter's level (0 when the source has none, as a dungeon's monsters); shown in the line-up, never used by the rules
     boss: bool = False       # a dungeon's boss: its next move is telegraphed (docs/COMBAT_FEEL.md, step 5)
+    marks: list = field(default_factory=list)  # a boss's mutations, in words, for the VS screen and the hover: [{"id", "label", "text"}] (the rules never read it)
     rank: str = ""           # F to A, for the VS screen: an adventurer's own rank, a dungeon monster's dungeon rank, a wild creature's rating ("" when the source has none)
 
 
@@ -219,11 +220,50 @@ def combatant_of_person(world, person, side: str = "party") -> Combatant:
     )
 
 
-def combatant_of_monster(room, key: str, name: str, side: str = "foes", level: int = 0, rank: str = "") -> Combatant:
-    """A monster from a dungeon room, with the stats the room gave it. `level` and `rank` are for the line-up only (the dungeon's rank, as a level, and as itself)."""
-    return Combatant(key=key, name=name, side=side, hp=room.hp, max_hp=room.hp, attack=room.attack,
-                     armour=room.armour, speed=room.speed, loot=dict(room.loot), attack_type="bludgeoning", level=level,
-                     boss=getattr(room, "kind", "") == "boss", rank=rank)
+def combatant_of_monster(room, key: str, name: str, side: str = "foes", level: int = 0, rank: str = "", content=None) -> Combatant:
+    """A monster from a dungeon room, with the stats the room gave it. `level` and `rank` are for the line-up only (the dungeon's rank, as a level, and as itself).
+    A boss that grew mutations (`room.mutations`) carries them when `content` is given: see mutate."""
+    c = Combatant(key=key, name=name, side=side, hp=room.hp, max_hp=room.hp, attack=room.attack,
+                  armour=room.armour, speed=room.speed, loot=dict(room.loot), attack_type="bludgeoning", level=level,
+                  boss=getattr(room, "kind", "") == "boss", rank=rank)
+    if content is not None and getattr(room, "mutations", None):
+        mutate(content, c, room.mutations)
+    return c
+
+
+def mutate(content, c: Combatant, ids: list) -> None:
+    """Give a monster the body-part mutations `ids` (content/mutations.yaml), as a person who grew them would have them (combatant_of_person): a passive part
+    adds to its armour, dodge, critical chance, attack and so on; a triggered one (a venomous blow, a rage at half health) is carried as a trigger. A monster
+    has no stats of its own, so a stat a part adds goes where the stat does for a person: strength to its attack, constitution to its hit points, dexterity and
+    intelligence to its speed and ward by the same weights. Its words (`marks`) are for the page."""
+    from .monsters import mutation_words
+    cfg = _cfg(content)
+    total: dict = {}
+    for mid in ids:
+        spec = content.mutations.get(mid)
+        if spec is None:
+            continue
+        c.marks.append({"id": mid, "label": spec.get("label", mid), "text": mutation_words(spec)})
+        if spec.get("trigger", "passive") == "passive":
+            for key, amount in spec.get("effect", {}).items():
+                total[key] = total.get(key, 0.0) + amount
+        else:
+            c.mutations.append(spec)
+    defence = total.get("defence", 0.0)
+    c.armour = c.armour * (1 + defence) + defence * cfg["defence_base"] + total.get("armour_flat", 0.0)
+    c.attack = (c.attack + cfg["attack_per_str"] * total.get("stat_STR", 0.0)) * (1 + total.get("attack", 0.0))
+    extra_hp = cfg["hp_per_con"] * total.get("stat_CON", 0.0)
+    c.hp += extra_hp
+    c.max_hp += extra_hp
+    c.speed += sum(share * total.get(f"stat_{stat}", 0.0) for stat, share in cfg["speed_stats"].items())
+    c.ward += cfg["ward_per_wis"] * total.get("stat_WIS", 0.0)
+    c.dodge += total.get("dodge", 0.0)
+    c.crit_chance += total.get("crit_chance", 0.0)
+    c.crit_damage += total.get("crit_damage", 0.0)
+    c.poison_on_hit += total.get("poison_on_hit", 0.0)
+    c.fire_resist += total.get("fire_resist", 0.0)
+    c.cold_resist += total.get("cold_resist", 0.0)
+    c.blind_resist += total.get("blind_resist", 0.0)
 
 
 def ability_power(c: Combatant, spec: dict) -> float:
@@ -426,7 +466,7 @@ class _Tape:
         self._add({**{k: (list(v) if isinstance(v, (list, tuple)) else v) for k, v in self.about.items()}, "type": "lineup", "fighters": [
             {"key": f.key, "name": f.name, "side": f.side, "level": f.level, "rank": f.rank, "hp": round(f.hp, 1), "max_hp": round(f.max_hp, 1),
              "mp": round(f.mp, 1), "mp_max": round(f.mp_max, 1), "order": i + 1, "power": round(f.max_hp * max(f.attack, 0.1), 2),
-             "status": self._status(f)} for i, f in enumerate(order)]})
+             "status": self._status(f), **({"marks": [dict(m) for m in f.marks]} if f.marks else {})} for i, f in enumerate(order)]})
 
     def round_start(self, n: int, cfg: dict) -> None:
         if self.events is None:

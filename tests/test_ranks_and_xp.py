@@ -137,11 +137,16 @@ def test_a_fighter_who_dies_in_the_dungeon_earns_nothing_from_that_run(content):
 
 # --- the safe room -----------------------------------------------------------------
 
-def test_every_dungeon_has_a_safe_room_before_its_boss(content):
+def test_every_dungeon_with_room_for_one_has_a_safe_room_before_its_boss(content):
+    """The middle room before the boss is a safe room, unless the layout rules need it as a fight (a dungeon of three rooms is two fights and the boss;
+    dungeons.min_fights), so every dungeon of four rooms or more has one."""
+    checked = 0
     for seed in range(15):
-        dungeon = generate(content, "undead", 30, f"safe-{seed}", "d")
-        before_boss = dungeon.rooms[:-1]
-        assert any(r.kind == "camp" for r in before_boss), seed
+        dungeon = generate(content, "undead", 60, f"safe-{seed}", "d")
+        if len(dungeon.rooms) >= 4:
+            checked += 1
+            assert any(r.kind == "camp" for r in dungeon.rooms[:-1]), seed
+    assert checked >= 5
 
 
 def test_a_dungeon_monster_gives_experience_scaled_by_strength(content):
