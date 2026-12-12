@@ -25,6 +25,7 @@ class Seat:
         self.view: dict | None = None  # what the page shows while the seat waits: the actor and its targets
         self.order: list[dict] = []  # the fighters still standing, in the order the fight runs them (for the timeline)
         self.options: dict = {}  # the choices allowed on this turn: retreat, potion and the potion's targets
+        self.estimates: dict = {}  # what the actor's plain blow would do to each foe this turn: {"blow": {foe key: {hit, lo, hi, crit}}} (no random number drawn)
         self.abilities: list[dict] = []  # the actor's own abilities this turn: id, label, mp, usable, targets
         self.round: int = 0  # the round the fight is in, for the page's timeline (0 outside a fight)
         self.log: list | None = None  # the running fight's log (a live list), so an answer can say what its turn did
@@ -91,9 +92,10 @@ class Seat:
             "actor": actor.key,
             "round": self.round,
             "actor_name": getattr(actor, "name", actor.key),
-            "targets": [{"key": e.key, "name": getattr(e, "name", e.key)} for e in enemies],
+            "targets": [{"key": e.key, "name": getattr(e, "name", e.key)} for e in enemies if getattr(e, "hp", 1.0) > 0],  # a foe that has fallen is not offered
             "order": list(self.order),
             "options": dict(self.options),
+            "estimates": {k: dict(v) for k, v in self.estimates.items()},
             "abilities": [dict(a) for a in self.abilities],
             "fighters": [{"key": c.key, "name": getattr(c, "name", c.key), "side": getattr(c, "side", ""),
                           "hp": round(float(getattr(c, "hp", 0.0)), 1),

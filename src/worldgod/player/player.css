@@ -274,7 +274,6 @@ li.shut .scroll { border: 0; border-top: 1px solid var(--line); max-height: 18re
 .clock b { display: block; font: 700 var(--fs-title) var(--mono); }
 .clock .lab { display: block; }
 .goal-clock { display: none; }
-.turn-strip { grid-column: 1 / -1; }
 .col-main { display: grid; gap: var(--gap); min-width: 0; align-content: start; padding-bottom: 4.5rem; }   /* room for the sticky menu bar (about 46 to 66 px) so the last panel scrolls clear of it */
 .col-side { display: grid; gap: var(--gap); min-width: 0; align-content: start; }
 .col-main > main, #main { display: grid; gap: var(--gap); align-content: start; }
@@ -325,7 +324,17 @@ li.shut .scroll { border: 0; border-top: 1px solid var(--line); max-height: 18re
 .calm .btn { min-height: 52px; font-size: 0.8125rem; }
 .calm input[type="text"], .calm select { min-height: 52px; }
 
-.turn-row { display: flex; align-items: baseline; gap: var(--s3); flex-wrap: wrap; margin-bottom: var(--s2); }
+.unit + .unit { border-top: 1px solid var(--line); }
+.unit .foe-lore { margin: 0; color: var(--muted); font-size: var(--fs-label); overflow-wrap: anywhere; }
+.unit .top b { font-weight: 700; overflow-wrap: anywhere; }
+.unit .top .state { margin-left: auto; font: 600 var(--fs-label) var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.cmd-msg { padding: var(--s3) var(--s4); border-bottom: 1px solid var(--line); font-weight: 600; }
+.cmd-group-t { padding: var(--s2) var(--s4); font: 700 var(--fs-label)/1.2 var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--muted); background: rgba(90, 169, 255, 0.05); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.cmd-error { padding: 0 var(--s4) var(--s3); min-height: 0; }
+.cmd-error:not(:empty) { padding-top: var(--s3); }
+
+/* ---- The fight screen (screen_combat.js): the turn strip and its controls, the boxes, the action card, the command window, the log -------------
+   Amber stays for the System line (the goal bar and the wild opening). The one acting is lit blue on your side and red on the foes' side. */
 .init { display: flex; align-items: stretch; overflow-x: auto; scroll-snap-type: x proximity; }
 .init li { scroll-snap-align: start; flex: 1 0 118px; display: grid; gap: 2px; padding: var(--s2) var(--s3); border: 1px solid var(--line); border-left: 0; background: var(--panel); min-height: 64px; align-content: center; }
 .init li:first-child { border-left: 1px solid var(--line); }
@@ -333,27 +342,167 @@ li.shut .scroll { border: 0; border-top: 1px solid var(--line); max-height: 18re
 .init .nm { font-weight: 700; overflow-wrap: anywhere; }
 .init .sd { font: 700 0.6875rem var(--mono); letter-spacing: .1em; text-transform: uppercase; display: flex; align-items: center; gap: 4px; color: var(--accent); }
 .init .side-foes .sd { color: var(--danger); }
-.init .is-now { flex-basis: 150px; background: var(--signal); color: var(--signal-ink); border-color: var(--signal); box-shadow: var(--glow); }
-.init .is-now .ix, .init .is-now .sd { color: var(--signal-ink); }
-.init .is-now .sd { font-weight: 800; }
+.init .is-now { flex-basis: 150px; }
 .init .is-done { opacity: .7; }
+/* The strip and its controls */
+.fx-ctl { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; padding: var(--s2) var(--s3); border-bottom: 1px solid var(--line); }
+.fx-ctl .spacer { flex: 1; }
+.fx-ctl kbd, .btn kbd { font: 700 .6875rem var(--mono); padding: 1px 5px; border: 1px solid var(--line); color: var(--muted); }
+.fx-speed { display: inline-flex; border: 1px solid var(--line); }
+.fx-speed label { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 var(--s3); cursor: pointer; font: 700 var(--fs-label) var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.fx-speed label + label { border-left: 1px solid var(--line); }
+.fx-speed input { position: absolute; opacity: 0; pointer-events: none; }
+.fx-speed label:has(input:checked) { background: var(--hover); color: var(--accent); box-shadow: inset 0 -2px 0 var(--accent); }
+.fx-speed label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: -3px; }
+#view-combat .init .is-now { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); box-shadow: 0 0 10px rgba(90, 169, 255, 0.45); animation: none; }
+#view-combat .init .is-now.side-foes { background: var(--danger); color: var(--danger-ink); border-color: var(--danger); box-shadow: 0 0 10px rgba(255, 125, 134, 0.4); }
+#view-combat .init .is-now .ix, #view-combat .init .is-now .sd { color: inherit; }
+#view-combat .init .is-fallen { opacity: .4; text-decoration: line-through; }
+#view-combat .init li { min-height: 56px; }
+.fx-roundsum { margin: var(--s2) 0; min-height: 1.5em; padding: 0 var(--s3); color: var(--ink); font: 700 var(--fs-small) var(--mono); letter-spacing: .04em; }
+.fx-roundsum:empty::before { content: " "; }
+.fx-roundsum b { color: var(--accent); }
 
-.combat-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap); align-items: start; }
-.combat-grid > .boxes { grid-column: 1; grid-row: 1; }
-.combat-grid > .cmd-col { grid-column: 2; grid-row: 1; }
-.boxes, .cmd-col { display: grid; gap: var(--gap); min-width: 0; align-content: start; }
-.unit { padding: var(--s3) var(--s4); display: grid; gap: 6px; }
-.unit + .unit { border-top: 1px solid var(--line); }
-.unit.down { opacity: .55; }
-.unit .foe-lore { margin: 0; color: var(--muted); font-size: var(--fs-label); overflow-wrap: anywhere; }
-.unit .top { display: flex; align-items: baseline; gap: var(--s2); flex-wrap: wrap; }
-.unit .top b { font-weight: 700; overflow-wrap: anywhere; }
-.unit .top .state { margin-left: auto; font: 600 var(--fs-label) var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
-.unit.active { box-shadow: inset 3px 0 0 var(--signal); background: linear-gradient(90deg, rgba(255, 178, 36, 0.1), transparent 70%); }
-.cmd-msg { padding: var(--s3) var(--s4); border-bottom: 1px solid var(--line); font-weight: 600; }
-.cmd-group-t { padding: var(--s2) var(--s4); font: 700 var(--fs-label)/1.2 var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--muted); background: rgba(90, 169, 255, 0.05); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.cmd-error { padding: 0 var(--s4) var(--s3); min-height: 0; }
-.cmd-error:not(:empty) { padding-top: var(--s3); }
+/* The grid: boxes on the left; action card, command and log on the right. On a phone the card and the command come first. */
+.fx-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-areas: "boxes card" "boxes cmd" "boxes log"; grid-template-rows: auto auto 1fr; gap: var(--gap); align-items: start; }
+.fx-grid > .boxes { grid-area: boxes; display: grid; gap: var(--gap); }
+.fx-card { grid-area: card; } .fx-cmd { grid-area: cmd; } .fx-log { grid-area: log; }
+@media (max-width: 760px) { .fx-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "card" "cmd" "boxes" "log"; } }
+
+/* Boxes */
+#view-combat .unit { position: relative; padding: 0; }
+#view-combat .unit-btn { all: unset; box-sizing: border-box; display: grid; gap: 6px; width: 100%; padding: var(--s3) var(--s4); cursor: default; }
+#view-combat .unit-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+#view-combat .unit.can-target .unit-btn { cursor: pointer; }
+#view-combat .unit.can-target:hover { background: rgba(255, 125, 134, 0.07); }
+#view-combat .unit.sel { box-shadow: inset 0 0 0 2px var(--danger); }
+#view-combat .unit.active { box-shadow: inset 3px 0 0 var(--accent); background: linear-gradient(90deg, rgba(90, 169, 255, 0.14), transparent 70%); }
+#view-combat .unit.side-foes.active { box-shadow: inset 3px 0 0 var(--danger); background: linear-gradient(90deg, rgba(255, 125, 134, 0.14), transparent 70%); }
+#view-combat .unit .top { display: flex; align-items: baseline; gap: var(--s2); flex-wrap: wrap; }
+#view-combat .unit .top .you { color: var(--accent); }
+#view-combat .unit.down .unit-btn { opacity: .55; }
+#view-combat .unit .lv { color: var(--muted); font: 600 var(--fs-label) var(--mono); }
+#view-combat .skull, .fx-tip .skull { width: 1.15em; height: 1.15em; vertical-align: -.2em; fill: none; stroke: var(--danger); stroke-width: 1.3; stroke-linejoin: miter; stroke-linecap: square; }
+#view-combat .unit .mp { color: var(--muted); font: 600 var(--fs-label) var(--mono); }
+#view-combat .seg > span { transition: width .6s cubic-bezier(.2, .7, .2, 1); }
+#view-combat .seg.mp { height: 6px; }
+.fx-chips { display: flex; flex-wrap: wrap; gap: var(--s1); min-height: 0; }
+.fx-st { display: inline-flex; align-items: center; gap: 4px; padding: 0 6px; border: 1px solid var(--line-hi); color: var(--accent); font: 700 .6875rem/1.6 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+.fx-st.bad { border-color: var(--danger); color: var(--danger); }
+.fx-st.good { border-color: var(--good); color: var(--good); }
+.fx-st b { color: var(--ink); }
+#view-combat .float-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+#view-combat .float { position: absolute; right: var(--s4); top: 6px; font: 800 1.5rem/1 var(--mono); color: var(--ink); text-shadow: 0 0 8px rgba(0, 0, 0, .8), 0 0 2px #000; }
+#view-combat .float.ally { color: var(--danger); } #view-combat .float.heal { color: var(--good); } #view-combat .float.miss { color: var(--muted); font-size: 1rem; text-transform: uppercase; letter-spacing: .08em; }
+#view-combat .float.status { color: var(--accent); font-size: .875rem; text-transform: uppercase; letter-spacing: .06em; }
+#view-combat .float.crit { font-size: 2.25rem; color: var(--ink); }
+#view-combat .float.crit::after { content: "CRITICAL"; display: block; margin-top: 2px; font-size: .6875rem; letter-spacing: .16em; color: var(--accent-ink); background: var(--accent); padding: 2px 6px; text-align: center; }
+#view-combat .float.fall { color: var(--danger); font-size: 1.125rem; text-transform: uppercase; letter-spacing: .1em; top: 34px; }
+/* The popover: one shared box for every hover, focus or tap note. It lives on <body>, so no window edge can clip it, and it is opaque and above everything. */
+.fx-tip { position: fixed; z-index: 9999; left: 0; top: 0; width: max-content; max-width: min(340px, calc(100vw - 16px)); box-sizing: border-box; padding: var(--s3) var(--s4); display: grid; gap: 4px; overflow-y: auto; pointer-events: none;
+  background: var(--panel-solid); border: 1px solid var(--line-hi); border-left-width: 4px; box-shadow: 0 0 0 1px #05070b, 0 12px 30px rgba(0, 0, 0, .8); font-size: var(--fs-small); line-height: 1.4; color: var(--ink); }
+.fx-tip[hidden] { display: none; }
+.fx-tip .h { display: flex; align-items: center; gap: var(--s2); font-size: var(--fs-body, 1rem); font-weight: 700; }
+.fx-tip .k { font: 700 var(--fs-label)/1.2 var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--muted); margin-top: 4px; }
+.fx-tip p { margin: 0; } .fx-tip .m { color: var(--muted); }
+.fx-tip .bad { color: var(--danger); font-weight: 600; }
+.fx-tip .skull { width: 1.1em; height: 1.1em; }
+.fx-tip { animation: fx-tipin .1s ease-out; }
+/* On a phone (760 px and below) it is a bottom sheet instead: full width, fixed above the bottom nav bar, with a close button. --sheet-bottom is the bar's height (JS sets it when the real bar is present). */
+.fx-tip.sheet { left: 0; right: 0; top: auto; bottom: var(--sheet-bottom, 0px); width: auto; max-width: none; max-height: 55vh; border-width: 2px 0 0 0; border-color: var(--line-hi); pointer-events: auto; padding: var(--s3) var(--s4) var(--s3); font-size: var(--fs-body, 1rem); box-shadow: 0 -10px 30px rgba(0, 0, 0, .75); }
+.fx-tip.sheet .h { font-size: 1.125rem; }
+.fx-tip .fx-tip-x { justify-self: end; min-height: var(--touch, 44px); min-width: 88px; margin-top: var(--s1); }
+@media (prefers-reduced-motion: no-preference) { .fx-tip.sheet { animation: fx-sheetin .16s ease-out; } }
+@keyframes fx-sheetin { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes fx-tipin { from { opacity: 0; } to { opacity: 1; } }
+
+/* The action card */
+.fx-card .fx-body { padding: var(--s3) var(--s4) var(--s4); display: grid; gap: var(--s2); min-height: 152px; align-content: start; }
+.fx-card .who { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; }
+.fx-card .who b { font-size: var(--fs-title); }
+.fx-card .what { font-size: 1.125rem; line-height: 1.35; font-weight: 600; }
+.fx-card .res { display: grid; gap: 4px; }
+.fx-card .res li { display: flex; gap: var(--s2); flex-wrap: wrap; align-items: baseline; padding: 4px var(--s2); border-left: 3px solid var(--line); background: rgba(255, 255, 255, .03); }
+.fx-card .res .amt { font: 800 1.25rem var(--mono); }
+.fx-card .res .amt.heal { color: var(--good); } .fx-card .res .amt.dmg { color: var(--ink); } .fx-card .res .amt.miss { color: var(--muted); font-size: var(--fs-body); }
+.fx-card .side-party-card { color: var(--accent); } .fx-card .side-foes-card { color: var(--danger); }
+.fx-card.crit { --c: var(--line-hi); } .fx-card.crit .what { color: var(--accent); }
+.fx-card.fall { --c: var(--danger); }
+.fx-card.win { --c: var(--good); } .fx-card.win .fx-body { background: linear-gradient(180deg, rgba(127, 224, 168, .12), transparent); }
+.fx-card .big { font: 800 2rem/1 var(--sans); letter-spacing: .04em; text-transform: uppercase; }
+.fx-card.win .big { color: var(--good); }
+.fx-card .lineup { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); }
+.fx-card .lineup ul { display: grid; gap: 2px; font-size: var(--fs-small); }
+.fx-card .lineup small { color: var(--muted); }
+@media (max-width: 480px) { .fx-card .lineup { grid-template-columns: 1fr; } }
+
+/* The command window */
+.fx-cmd { scroll-margin-top: var(--s2); }
+.fx-cmd .fx-sub { padding: var(--s2) var(--s4); color: var(--muted); font-size: var(--fs-small); }
+.fx-target { display: flex; flex-wrap: wrap; gap: var(--s2); padding: var(--s2) var(--s4) var(--s3); border: 0; margin: 0; }
+.fx-target legend { padding: var(--s2) var(--s4) var(--s1); float: left; width: 100%; font: 700 var(--fs-label)/1.2 var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--muted); margin-left: calc(-1 * var(--s4)); }
+.fx-target label { display: grid; gap: 0; min-height: var(--touch); padding: 4px var(--s3); border: 1px solid var(--line); cursor: pointer; min-width: 0; }
+.fx-target label span { color: var(--muted); font-size: var(--fs-small); }
+.fx-target input { position: absolute; opacity: 0; pointer-events: none; }
+.fx-target label:has(input:checked) { border-color: var(--danger); background: rgba(255, 125, 134, .08); }
+.fx-target label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }
+.fx-recap table { width: 100%; border-collapse: collapse; font-size: var(--fs-small); }
+.fx-recap th, .fx-recap td { text-align: left; padding: 6px var(--s2); border-top: 1px solid var(--line); vertical-align: baseline; }
+.fx-recap thead th { border-top: 0; font: 600 .6875rem var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--muted); }
+.fx-recap td.n, .fx-recap th.n { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.fx-recap ul { display: grid; gap: 2px; font-size: var(--fs-small); }
+.fx-ul { display: grid; gap: 2px; padding: var(--s2) var(--s4); font-size: var(--fs-small); }
+.fx-grid.solo { grid-template-columns: minmax(0, 1fr); grid-template-areas: "cmd"; max-width: 640px; }
+.fx-log li.scene { color: var(--ink); }
+.fx-wild .beast .b { display: grid; gap: 2px; }
+.fx-wild .beast .look { color: var(--ink); }
+.fx-recap .acts { display: flex; flex-wrap: wrap; gap: var(--s2); }
+
+/* The log */
+.fx-log .fx-scroll { max-height: 440px; overflow-y: auto; }
+.fx-log section + section { border-top: 1px solid var(--line); }
+.fx-log h4 { display: flex; gap: var(--s3); align-items: baseline; flex-wrap: wrap; padding: var(--s2) var(--s4); background: rgba(90, 169, 255, .05); font: 700 var(--fs-label)/1.2 var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--muted); position: sticky; top: 0; }
+.fx-log h4 .sum { margin-left: auto; color: var(--ink); letter-spacing: .02em; text-transform: none; }
+.fx-log li { padding: 5px var(--s4) 5px calc(var(--s4) - 3px); border-left: 3px solid var(--line); font-size: var(--fs-small); color: var(--muted); }
+.fx-log li.side-party { border-left-color: var(--accent); } .fx-log li.side-foes { border-left-color: var(--danger); }
+.fx-log li b { color: var(--ink); font-weight: 600; }
+.fx-log li.you { background: rgba(90, 169, 255, .1); color: var(--ink); }
+.fx-log li .mk { margin-right: 6px; padding: 0 4px; font: 800 .625rem/1.5 var(--mono); letter-spacing: .08em; text-transform: uppercase; background: var(--accent); color: var(--accent-ink); }
+.fx-log li.crit b.n { color: var(--accent); }
+.fx-log li.tick { font-style: italic; }
+.fx-log li.empty-log { border-left-color: transparent; }
+
+/* The wild opening */
+.fx-wild .scene { font-size: 1.0625rem; line-height: 1.5; max-width: 60ch; }
+.fx-wild .beast { display: grid; gap: 2px; padding: var(--s3) var(--s4); border: 1px solid #6b3a42; background: rgba(255, 125, 134, .05); max-width: 420px; }
+.fx-wild .beast b { font-size: var(--fs-title); }
+.fx-wild .beast .look { color: var(--ink); }
+.fx-wild .beast small { color: var(--muted); }
+
+/* Motion: only when the player has not asked for less (the checkbox above previews that) */
+#view-combat .float { animation: fx-float 1.3s cubic-bezier(.2, .8, .3, 1) both; }
+#view-combat .float.crit { animation: fx-pop 1.5s cubic-bezier(.2, .8, .3, 1) both; }
+@keyframes fx-float { 0% { opacity: 0; transform: translateY(10px) scale(.8); } 15% { opacity: 1; transform: translateY(0) scale(1.1); } 100% { opacity: 0; transform: translateY(-22px); } }
+@keyframes fx-pop { 0% { opacity: 0; transform: scale(.5); } 15% { opacity: 1; transform: scale(1.35); } 30% { transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-18px); } }
+#view-combat .unit.hit .unit-btn { animation: fx-shake .35s linear; }
+#view-combat .unit.crit-hit .unit-btn { animation: fx-shake .5s linear; }
+#view-combat .unit.fell .unit-btn { animation: fx-fall .7s ease-out both; }
+@keyframes fx-shake { 20% { transform: translateX(-5px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
+@keyframes fx-fall { 0% { transform: translateX(0); opacity: 1; } 25% { transform: translateX(-6px) rotate(-.6deg); } 100% { transform: translateY(2px); opacity: .55; } }
+.fx-card.crit { animation: fx-flash .6s ease-out; }
+.fx-card.win .big { animation: fx-win 1.1s cubic-bezier(.2, .8, .3, 1) both; }
+@keyframes fx-flash { 0% { box-shadow: 0 0 0 0 rgba(90, 169, 255, .8); } 100% { box-shadow: 0 0 0 14px rgba(90, 169, 255, 0); } }
+@keyframes fx-win { 0% { opacity: 0; letter-spacing: .5em; } 100% { opacity: 1; letter-spacing: .04em; } }
+#view-combat .unit.enter { animation: fx-in .4s ease-out both; }
+@keyframes fx-in { from { opacity: 0; transform: translateX(-12px); } }
+/* with less motion the same beats are static: a marked number that stays for the pause, and a heavier frame */
+@media (prefers-reduced-motion: reduce) {
+  #view-combat .float { opacity: 1; }
+  #view-combat .unit.crit-hit { box-shadow: inset 0 0 0 2px var(--accent); }
+  #view-combat .unit.fell { box-shadow: inset 0 0 0 2px var(--danger); }
+  #view-combat .seg > span { transition: none; }
+  #view-combat .seg > span { transition: none; }
+}
 
 .log-list li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 var(--s3); padding: 6px var(--s4); color: var(--muted); font-size: var(--fs-small); }
 .log-list li b { color: var(--ink); font-weight: 600; }
@@ -384,8 +533,6 @@ details.cluster > summary:hover { background: var(--hover); }
   @keyframes march { to { background-position: 20px 0; } }
   .toasts > * { animation: slide .28s cubic-bezier(.2, .8, .2, 1) both; }
   @keyframes slide { from { opacity: 0; transform: translateX(32px); } }
-  .init .is-now { animation: pulse 2.2s ease-in-out infinite; }
-  @keyframes pulse { 50% { box-shadow: 0 0 4px rgba(255, 178, 36, 0.3); } }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
 
@@ -400,12 +547,6 @@ details.cluster > summary:hover { background: var(--hover); }
   #logBox { order: 5; }
   .bar-wrap { order: 6; }
   .topbar { order: -2; }
-  .turn-strip { order: -1; }
-  .combat-grid { grid-template-columns: 1fr; }
-  .combat-grid > .boxes, .combat-grid > .cmd-col { grid-column: 1; grid-row: auto; }
-  /* the action list comes before the party and foe boxes */
-  .combat-grid > .cmd-col { order: 1; }
-  .combat-grid > .boxes { order: 2; }
 }
 @media (max-width: 760px) {
   .shell { padding: var(--s2) var(--s3) var(--s5); }

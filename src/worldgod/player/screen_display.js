@@ -6,7 +6,7 @@
   const WG = window.WG;
   const $ = WG.$;
   const KEY = 'worldgod.display';
-  const DEFAULTS = {text: 'standard', theme: 'dark', log: 'full'};
+  const DEFAULTS = {text: 'standard', theme: 'dark', log: 'full', fight: 'normal'};   // fight: how long each action stays on the fight screen (slow, normal, fast)
   let prefs = Object.assign({}, DEFAULTS);
 
   function read() {
@@ -27,12 +27,14 @@
   }
 
   WG.prefs = function () { return prefs; };
+  // A choice made somewhere else on the page (the fight screen's speed buttons): kept like one made in Settings.
+  WG.setPref = function (key, value) { prefs[key] = value; apply(); write(); sync(); };
   prefs = read();
   apply();
 
   // The radio groups mirror the choices; a change is applied and kept at once.
   function sync() {
-    ['text', 'theme', 'log'].forEach(k => {
+    ['text', 'theme', 'log', 'fight'].forEach(k => {
       document.querySelectorAll('input[name="pref' + k[0].toUpperCase() + k.slice(1) + '"]').forEach(r => { r.checked = r.value === prefs[k]; });
     });
   }

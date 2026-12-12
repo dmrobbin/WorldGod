@@ -60,12 +60,6 @@
     </div></div>
   </header>
 
-  <!-- The D1 turn strip: who acts next, across the top, in a fight -->
-  <section class="turn-strip" id="turnStrip" hidden aria-label="Turn order">
-    <div class="turn-row"><span class="lab" id="combatRound">Round 1</span><span class="lab">Initiative, next to act first</span></div>
-    <ol class="init" id="combatOrder" aria-label="Turn order, next to act first"></ol>
-  </section>
-
   <div class="col-main">
     <div id="prompts" class="stack" aria-live="polite"></div>
 
@@ -276,7 +270,13 @@
                 <label><input type="radio" name="prefLog" value="full"> Every line</label>
                 <label><input type="radio" name="prefLog" value="short"> The last three lines</label>
               </fieldset>
-              <p class="hint">Kept on this device only. Nothing here changes the game.</p>
+              <fieldset class="pref">
+                <legend class="lab">Fight speed</legend>
+                <label><input type="radio" name="prefFight" value="slow"> Slow</label>
+                <label><input type="radio" name="prefFight" value="normal"> Normal</label>
+                <label><input type="radio" name="prefFight" value="fast"> Fast</label>
+              </fieldset>
+              <p class="hint">Kept on this device only. Nothing here changes the game. Fight speed is how long each action stays on the fight screen; it can also be changed there.</p>
               <p id="displayMsg" class="msg" role="status" aria-live="polite"></p>
             </div>
             <p id="peopleMsg" class="msg" role="status" aria-live="polite"></p>
@@ -519,21 +519,58 @@
         </div></div>
       </section>
 
-      <!-- Combat, and a dungeon room's question -->
+      <!-- Combat (the fight screen), and a dungeon room's question -->
       <section class="view" id="view-combat" hidden aria-labelledby="combatTitle">
         <h2 class="vh" id="combatTitle" tabindex="-1">Combat</h2>
-        <div class="combat-grid">
-          <div class="cmd-col">
-            <div class="window hot"><div class="in">
+
+        <!-- A wild fight opens here: the lines that announced it, what you can tell of the monster, then Fight -->
+        <section class="window hot alert fx-wild" id="fxOpen" aria-labelledby="fxOpenT" hidden><div class="in">
+          <p class="src lab">The System</p>
+          <h3 id="fxOpenT" tabindex="-1">Something on the road</h3>
+          <div id="fxScene"></div>
+          <div class="beast" id="fxBeast" aria-label="What you can tell about it"></div>
+          <div class="acts"><button type="button" class="btn primary" id="fxOpenFight">Fight</button></div>
+        </div></section>
+
+        <div id="fxFight" hidden>
+          <section class="window cool" id="fxTop" aria-labelledby="fxTitle"><div class="in">
+            <h2 class="window-head" id="fxTitle">Fight <span class="r" id="combatRound">Round 0</span></h2>
+            <div class="fx-ctl" role="group" aria-label="Playback">
+              <button type="button" class="btn sm" id="fxPause" aria-pressed="false">Pause</button>
+              <button type="button" class="btn sm" id="fxNext">Next <kbd>Space</kbd></button>
+              <button type="button" class="btn sm" id="fxSkip">Skip to my turn</button>
+              <span class="spacer"></span>
+              <span class="lab" id="fxSpeedLab">Speed</span>
+              <div class="fx-speed" role="radiogroup" aria-labelledby="fxSpeedLab">
+                <label><input type="radio" name="fxSpeed" value="slow">Slow</label>
+                <label><input type="radio" name="fxSpeed" value="normal" checked>Normal</label>
+                <label><input type="radio" name="fxSpeed" value="fast">Fast</label>
+              </div>
+            </div>
+            <ol class="init" id="combatOrder" aria-label="Turn order"></ol>
+          </div></section>
+          <p class="fx-roundsum" id="fxSum" role="status"></p>
+
+          <div class="fx-grid" id="fxGrid">
+            <div class="boxes" id="battleBoxes">
+              <section class="window foe" aria-labelledby="foesTitle"><div class="in"><h3 class="window-head" id="foesTitle">Foes <span class="r" id="foesN"></span></h3><ul id="foeList"></ul></div></section>
+              <section class="window cool" aria-labelledby="sideTitle"><div class="in"><h3 class="window-head" id="sideTitle">Your side <span class="r" id="sideN"></span></h3><ul id="sideList"></ul></div></section>
+            </div>
+            <section class="window cool fx-card" id="fxCard" aria-labelledby="fxCardH"><div class="in">
+              <h3 class="window-head" id="fxCardH">What just happened</h3>
+              <div class="fx-body" id="fxCardBody" role="status" aria-live="polite"></div>
+            </div></section>
+            <section class="window cool fx-cmd" id="fxCmd" aria-labelledby="cmdHead"><div class="in">
               <h3 class="window-head" id="cmdHead" tabindex="-1">Command</h3>
               <p class="cmd-msg" id="combatMsg" role="status" aria-live="assertive"></p>
               <div id="combatCommands"></div>
               <p id="combatError" class="cmd-error bad" role="alert"></p>
-              <h4 class="cmd-group-t">What happened in this fight</h4>
-              <ul class="log-list" id="combatLog" aria-label="What happened in this fight"></ul>
-            </div></div>
+            </div></section>
+            <section class="window fx-log" id="fxLogWin" aria-labelledby="fxLogT"><div class="in">
+              <h3 class="window-head" id="fxLogT">What happened in this fight</h3>
+              <div class="fx-scroll" id="combatLog" tabindex="0" role="region" aria-label="Fight log, newest at the bottom"></div>
+            </div></section>
           </div>
-          <div class="boxes" id="battleBoxes"></div>
         </div>
       </section>
     </main>
@@ -635,6 +672,7 @@
 <script src="/play/screen_help.js"></script>
 <script src="/play/screen_saves.js"></script>
 <script src="/play/screen_display.js"></script>
+<script src="/play/screen_combat_tip.js"></script>
 <script src="/play/screen_combat.js"></script>
 <script src="/play/main.js"></script>
 </body>

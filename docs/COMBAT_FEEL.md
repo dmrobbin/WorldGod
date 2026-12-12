@@ -73,3 +73,16 @@ The page queues. It fetches events by cursor and plays them at its own pace (tim
 bars and statuses are driven by the events' `hp_after` / `status_after`, not by the turn view, while it plays. The server stays as it is. Holding the player's turn until
 the page acknowledges would tie the engine's thread to animation speed, needs an ack call and a timeout for a closed page, and makes tests and automated play slow or
 special-cased, for no gain that a queue does not give.
+
+## Step 3 done (Thane, 2026-12-11): the fight screen on the real page
+
+- Engine: a foe now has a `level` (a dungeon room's from its rank, a wild one's from the monster); the page's look of it is the level, or `far_above` (a skull) when it is
+  far beyond the player's. The turn view carries `estimates.blow` per foe and, per ability, `estimate`, `heal` and `reason` (why it cannot be used now), worked out by
+  `combat.strike_estimate` with no rng: the real hit chance and a rough damage range against the chosen target. The line-up event carries `kind` (wild or room),
+  `where` and `scene` (the world events that announced a wild fight, shown on the opening card and at the top of the log); `end` carries the room's `loot`.
+- Page (`screen_combat.js`, `screen_combat_tip.js`, `index.html`, `player.css`): it queues events and plays them (line-up, actor highlight and action card, floating
+  numbers, bars and chips from `hp_after` / `status_after`, a log by round, a round summary, a recap). Pause, Next or Space, Skip to my turn, and a Slow / Normal / Fast timer
+  saved in the settings. The command window opens only when the queue is empty. The popover is beside the fighter on a desktop and a bottom sheet at 760 px and below.
+  The screen stays up until the recap is closed (loot is in the recap, not a toast). A wild fight opens on its scene, the monster's look and level or skull, and a Fight button.
+- Not in this step: Slip away before a wild fight (it would be a new mechanic; the Retreat in the fight is the existing one), Defend as new mechanics and the mockup's
+  "coming" rows (Brace and the potion row that already work are kept).

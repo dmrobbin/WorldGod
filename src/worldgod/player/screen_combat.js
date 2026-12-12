@@ -1,7 +1,9 @@
-/* Combat, and a dungeon room's question. The D1 layout: the turn strip across the top, the command window for the active
-   character, and the boxes for both sides. The fight runs on the server and waits on the player's turn; this script polls
-   /api/combat/state while the page is advancing the world (fast), and slowly the rest of the time (ambient), so a fight
-   that starts while the player is looking elsewhere, or after a reload, is never left waiting unseen. */
+/* The fight screen, and a dungeon room's question (docs/COMBAT_FEEL.md). A fight runs on the server and waits only on the player's turn; its structured events
+   (combat._Tape) come from /api/combat/state?since=&fight= and this page queues them and plays them at its own pace: the line-up, then each action (the one acting is
+   lit, a card says what happened, a number floats on the target and its bar drops), a log grouped by round, a summary line at each round's end, and a recap.
+   The player's own turn opens the command window only when every queued event has been shown. A wild fight opens with the lines that announced it and what you can
+   tell of the monster. The screen stays up after the end until the recap is closed. The page polls fast while a fight is on screen, and slowly the rest of the time
+   (ambient), so a fight that starts while the player is looking elsewhere, or after a reload, is never left waiting unseen. The popover is screen_combat_tip.js. */
 (function () {
   'use strict';
   const WG = window.WG;
@@ -13,147 +15,534 @@
     camp: {use: 'Use the camp kit', skip: 'Keep the camp kit'},
     chests: {open: 'Open the chests', skip: 'Leave the chests'},
   };
-  let timer = null, mode = 'off';     // off | ambient | fast (the page is advancing) | resume (a fight found by the ambient poll)
-  let inflight = false, idle = 0, missing = 0;
-  let combatSig = '';                 // what the choices were last drawn for: a poll redraws them only when this changes, so a click lands
-  let turnView = null, turnNames = {}, turnMessage = '', turnKey = '';   // the turn on screen, kept to redraw its choices
-  let pendingAbility = null;          // an ability waiting for its target
-  let fightLog = [], fightSeen = new Set();   // what the beats of this fight said, so far: a fight spans several beats
+  const STATUS = {slow: ['Slowed', 'bad'], poison: ['Poisoned', 'bad'], weaken: ['Weakened', 'bad'], bleed: ['Bleeding', 'bad'], burn: ['Burning', 'bad'], stun: ['Stunned', 'bad'],
+    silence: ['Silenced', 'bad'], blind: ['Blinded', 'bad'], fear: ['Afraid', 'bad'], root: ['Rooted', 'bad'], charm: ['Charmed', 'bad'], vulnerable: ['Vulnerable', 'bad'], mark: ['Marked', 'bad'],
+    haste: ['Hasted', 'good'], shield: ['Shielded', 'good'], regenerate: ['Regenerating', 'good'], guard: ['Guarding', 'good'], taunt: ['Taunting', 'good']};
+  const stName = s => (STATUS[s] || [String(s).charAt(0).toUpperCase() + String(s).slice(1), 'bad'])[0];
+  const stKind = s => (STATUS[s] || [0, 'bad'])[1];
+  const UNIT = {slow: 2400, normal: 1500, fast: 750};       // how long a plain action stays on screen, by the speed setting
+  const SKULL = '<svg class="skull" viewBox="0 0 16 16" role="img" aria-label="Level: far beyond you" focusable="false"><path d="M3 7 L5 2 H11 L13 7 V10 L11 11 V14 H5 V11 L3 10 Z"/><path d="M5.5 7 H7 V9 H5.5 Z M9 7 H10.5 V9 H9 Z M8 10 V11 M7 12 V14 M9 12 V14"/></svg>';
+  const rmMedia = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const reduced = () => rmMedia.matches;
+
+  // ---- What the page keeps ---------------------------------------------------------------------------------------------
+  let pollTimer = null, pollMode = 'off';       // off | ambient | fast
+  let inflight = false;
+  let phase = 'idle';                           // idle | opening (a wild fight's first screen) | fight (playing, deciding, or the recap) | room (a dungeon room's question)
+  let fightNo = null, cursor = -1;              // which fight the page's cursor belongs to, and the last event it has been sent
+  let queue = [], history = [], F = {}, orderKeys = [], acted = new Set(), activeKey = null, round = 0, info = {};
+  let waitView = null, acting = false;          // the turn or room the server is waiting on; an answer is on its way
+  let playTimer = null, paused = false, decision = false, finished = false, skipping = false, seenFirst = false;
+  let target = null, pendingAbility = null, logRound = null, endEvent = null, startCycle = -1, decisionKey = '';
+  let ME = null;
 
   const hasCharacter = () => !!(WG.state && WG.state.character);
+  const mine = k => k === ME;
+  const speedNow = () => (WG.prefs && WG.prefs().fight) || 'normal';
+  const lvHtml = f => f.far_above ? SKULL : f.level ? 'Lv ' + f.level : '';
+  const lvText = f => f.far_above ? 'Level: far beyond you' : f.level ? 'Level ' + f.level : '';
+  const look = f => (f && f.look ? f.look.charAt(0).toUpperCase() + f.look.slice(1) + '.' : '');
+  const standing = side => Object.values(F).filter(f => f.side === side && !f.down);
+  // a foe's name gets a letter when two share it (the engine names its room monsters alike)
+  function dn(key) {
+    const f = F[key]; if (!f) return key;
+    const same = Object.values(F).filter(x => x.name === f.name && x.side === f.side);
+    return same.length > 1 ? f.name + ' ' + String.fromCharCode(65 + same.findIndex(x => x.key === key)) : f.name;
+  }
+
+  // ---- Polling ---------------------------------------------------------------------------------------------------------
   function setTimer(m) {
-    if (timer) clearInterval(timer);
-    timer = null; mode = m;
-    if (m === 'ambient') timer = setInterval(poll, 2000);
-    else if (m === 'fast' || m === 'resume') timer = setInterval(poll, 400);
+    if (pollTimer) clearInterval(pollTimer);
+    pollTimer = null; pollMode = m;
+    if (m === 'ambient') pollTimer = setInterval(poll, 2000);
+    else if (m === 'fast') pollTimer = setInterval(poll, 400);
   }
-  function active(on, v) {
-    const was = WG.combatView ? WG.combatView.kind : null;
-    const changed = WG.combatActive !== on || was !== (on ? v.kind : null);
-    WG.combatActive = on;
-    WG.combatView = on ? v : null;
-    if (!on) { WG.goalOverride = null; WG.combatVitals = null; fightLog = []; fightSeen = new Set(); }
-    if (changed) { WG.renderGoal(); WG.renderVitals(); WG.layout(); }
+  const engaged = () => phase !== 'idle';
+  function settleTimer() { setTimer(engaged() ? 'fast' : (hasCharacter() ? 'ambient' : 'off')); }
+  async function poll() {
+    if (inflight) return;
+    inflight = true;
+    let v;
+    try { v = await WG.get('/api/combat/state?player=' + WG.PLAYER + '&since=' + cursor + (fightNo != null ? '&fight=' + fightNo : '')); } catch (error) { inflight = false; return; }
+    inflight = false;
+    applyView(v);
   }
-  function reset() {
-    combatSig = ''; turnKey = ''; pendingAbility = null; turnView = null;
-    $('combatError').textContent = '';
+  function applyView(v) {
+    if (!hasCharacter()) return;
+    ME = WG.state.character.id;
+    if (v.fight != null && 'events' in v) {
+      if (v.fight !== fightNo) {
+        // A different fight from the one the cursor is in. A fight already over when the page first looks (a reload) is not replayed.
+        if (fightNo == null && !seenFirst && v.events_over) { fightNo = v.fight; cursor = v.cursor; seenFirst = true; return; }
+        if (phase === 'fight' && finished) { seenFirst = true; waitView = v.waiting ? v : null; return; }   // the recap is still up: the next fight waits for it
+        newFight(v.fight);
+      }
+      seenFirst = true;
+      if (v.events.length) { queue.push.apply(queue, v.events); cursor = v.cursor; }
+    } else if (!('events' in v)) seenFirst = true;
+    if (!acting) waitView = v.waiting ? v : null;
+    if (phase === 'fight' && finished) return;
+    const room = waitView && waitView.kind === 'room';
+    if (!engaged()) {
+      if (queue.length) openFight();            // a fight that was fought (a companion's blow may have ended it) is shown before the next room's question, however quick it was
+      else if (room) showRoom();
+      else if (waitView) openFight();
+      else return;
+    } else if (phase === 'room' && (queue.length || (!room && waitView))) openFight();
+    if (phase === 'room') { if (room) drawRoom(); return; }
+    if (phase === 'opening') return;   // waits for the Fight button
+    pump();
   }
-  // A fight runs over several beats, and the log shows only the last one. So each beat's events are kept here while the fight lasts.
-  // Lines from an answer to a choice are marked live. When the beat's log brings the same line, the live one is kept and not repeated.
-  function collectFight() {
-    const lc = WG.state && WG.state.last_cycle;
-    if (lc && lc.events) lc.events.forEach(e => {
-      const key = lc.cycle + '|' + e.text;
-      if (fightSeen.has(key)) return;
-      fightSeen.add(key);
-      const live = fightLog.find(x => x.live && x.text === e.text);
-      if (live) live.live = false; else fightLog.push({text: e.text});
+
+  // ---- A new fight -----------------------------------------------------------------------------------------------------
+  function newFight(no) {
+    clearTimeout(playTimer); playTimer = null;
+    queue = []; history = []; F = {}; orderKeys = []; acted = new Set(); activeKey = null; round = 0; info = {};
+    paused = false; decision = false; finished = false; skipping = false; target = null; pendingAbility = null; logRound = null; endEvent = null; decisionKey = '';
+    fightNo = no; cursor = -1;
+    $('foeList').innerHTML = ''; $('sideList').innerHTML = ''; $('combatOrder').innerHTML = ''; $('combatLog').innerHTML = ''; $('fxCardBody').textContent = '';
+    $('fxSum').textContent = ''; $('combatError').textContent = ''; $('combatCommands').innerHTML = ''; $('combatMsg').textContent = '';
+    $('cmdHead').textContent = 'Command'; $('combatRound').textContent = 'Line-up';
+    $('fxCard').className = 'window cool fx-card';
+    WG.fxTip.close();
+  }
+  function goal(tag, text) { WG.goalOverride = text; WG.goalOverrideTag = tag; WG.renderGoal(); }
+  function show(p) {
+    phase = p;
+    const was = WG.combatActive;
+    WG.combatActive = p !== 'idle';
+    WG.combatView = p === 'idle' ? null : {kind: p === 'room' ? 'room' : 'turn'};
+    $('fxOpen').hidden = p !== 'opening';
+    $('fxFight').hidden = !(p === 'fight' || p === 'room');
+    const solo = p === 'room';
+    ['fxTop', 'fxSum', 'battleBoxes', 'fxCard', 'fxLogWin'].forEach(id => { $(id).hidden = solo; });
+    $('fxGrid').classList.toggle('solo', solo);
+    if (p === 'idle') { WG.goalOverride = null; WG.goalOverrideTag = null; WG.combatVitals = null; WG.fxTip.close(); }
+    WG.layout(); WG.renderGoal(); WG.renderVitals();
+    settleTimer();
+    if (p === 'idle' && WG.pendingRunCard) { const card = WG.pendingRunCard; WG.pendingRunCard = null; WG.showRunCard(card); }   // a dungeon run's card that waited for the recap
+    if (was !== WG.combatActive && p !== 'idle') {   // on a phone the fight sits below the goal and the character card: bring it up so the player does not have to look for it
+      const phone = window.matchMedia('(max-width: 760px)').matches;
+      window.scrollTo({top: phone ? Math.max(0, $('view-combat').getBoundingClientRect().top + window.scrollY - 8) : 0, behavior: 'instant'});
+    }
+  }
+  function openFight() {
+    startCycle = WG.state && WG.state.last_cycle ? WG.state.last_cycle.cycle : -1;
+    const first = queue.find(e => e.type === 'lineup');
+    if (first && first.kind === 'wild' && first.scene && first.scene.length && !history.length) { drawOpening(first); show('opening'); goal('Next', 'Something is on the road: begin the fight'); $('fxOpenT').focus({preventScroll: true}); return; }
+    show('fight'); goal('Watch', 'The fight is starting'); updateControls();
+  }
+  function drawOpening(e) {
+    $('fxScene').innerHTML = e.scene.map(t => '<p class="scene">' + esc(t) + '</p>').join('');
+    const foes = e.fighters.filter(f => f.side === 'foes');
+    $('fxBeast').innerHTML = foes.map(f => '<div class="b"><b>' + esc(f.name) + '</b> <span class="lv">' + lvHtml(f) + '</span><span class="look">' + esc(look(f)) + '</span>' +
+      (f.far_above ? '<small>' + esc(lvText(f)) + '.</small>' : '') + '</div>').join('');
+  }
+  $('fxOpenFight').addEventListener('click', () => { show('fight'); goal('Watch', 'The fight is starting'); updateControls(); pump(); $('cmdHead').focus({preventScroll: true}); });
+
+  // ---- A dungeon room's question ----------------------------------------------------------------------------------------
+  let roomKey = '';
+  function showRoom() { decision = false; roomKey = ''; $('combatCommands').innerHTML = ''; $('combatError').textContent = ''; $('cmdHead').textContent = 'Dungeon'; show('room'); goal('Next', 'Your choice in the dungeon'); }
+  function drawRoom() {
+    const p = waitView.prompt, table = ROOM_CHOICES[p.room_kind] || {};
+    const key = JSON.stringify([p.id, p.options]);
+    if (key === roomKey) return;
+    roomKey = key;
+    $('cmdHead').textContent = 'Dungeon';
+    $('combatMsg').textContent = p.label + ': ' + p.question.charAt(0).toUpperCase() + p.question.slice(1) + '?';
+    WG.keepFocus($('combatCommands'), () => {
+      $('combatCommands').innerHTML = '<div class="indexed"><ul class="rows">' + p.options.map(o =>
+        row(o === 'retreat' ? 'exit' : 'sword', table[o] || o, '', '', 'data-room="' + esc(o) + '"', '', 'room-' + o)).join('') + '</ul></div>';
     });
-    drawLog();
+    $('cmdHead').focus({preventScroll: true});
   }
-  function drawLog() {
-    $('combatLog').innerHTML = fightLog.map(e => '<li><span>' + esc(e.text) + '</span></li>').join('') ||
-      '<li class="muted">Nothing yet. Each choice shows here as the fight goes on.</li>';
+
+  // ---- Words for events ------------------------------------------------------------------------------------------------
+  function resultParts(t) {
+    const p = [];
+    if (t.result === 'crit') p.push('<b class="n">' + t.amount + '</b> damage, critical');
+    else if (t.result === 'hit') p.push('<b class="n">' + t.amount + '</b> damage');
+    else if (t.result === 'miss') p.push('missed');
+    else if (t.result === 'dodge') p.push('dodged');
+    else if (t.result === 'heal') p.push(t.healed ? 'healed <b class="n">' + t.healed + '</b>' : 'no effect');
+    (t.statuses || []).forEach(s => p.push(stName(s.status).toLowerCase() + ' for ' + s.turns + ' turns'));
+    if (t.fell) p.push('<b>falls</b>');
+    return p;
   }
-  function addLive(events) {
-    (events || []).forEach(e => fightLog.push({text: e.text, live: true}));
-    drawLog();
+  function verbLine(e) {
+    const a = dn(e.actor);
+    if (e.action === 'blow') return a + ' strikes ';
+    if (e.action === 'ability') return a + ' uses ' + e.label + ' on ';
+    if (e.action === 'brace') return a + ' braces';
+    if (e.action === 'stunned') return a + ' is stunned and loses the turn';
+    if (e.action === 'afraid') return a + ' is afraid and braces';
+    if (e.action === 'potion') return a + ' drinks a healing potion';
+    if (e.action === 'retreat_failed') return a + ' is rooted and cannot retreat';
+    return a + ' retreats';
   }
-  // The healing potions the character carries: from the state's numbers (refreshed after each drink), or the turn's own count.
+  const logSentence = e => verbLine(e) + (e.targets.length && (e.action === 'blow' || e.action === 'ability') ? e.targets.map(t => dn(t.key) + ': ' + resultParts(t).join(', ')).join('; ') : '') + '.';
+  // the sentence keeps its <b> marks and nothing else of the text: names and labels are escaped first
+  const safeSentence = e => esc(logSentence(e)).replace(/&lt;(\/?)b( class=&quot;n&quot;)?&gt;/g, '<$1b$2>');
+
+  // ---- Boxes -----------------------------------------------------------------------------------------------------------
+  function buildBox(f) {
+    const li = document.createElement('li');
+    li.className = 'unit side-' + f.side + ' enter'; li.dataset.key = f.key;
+    li.innerHTML = '<button type="button" class="unit-btn" data-key="' + esc(f.key) + '" data-pop="unit:' + esc(f.key) + '"><span class="top"><b></b><span class="lv"></span><span class="tags"></span><span class="state num"></span></span>' +
+      '<span class="foe-lore" hidden></span><span class="seg ' + (f.side === 'foes' ? 'foe' : 'hp') + '" role="meter" aria-valuemin="0" aria-valuemax="100"><span></span></span>' +
+      '<span class="seg mp thin" aria-hidden="true" hidden><span></span></span><span class="fx-chips"></span></button><span class="float-layer" aria-hidden="true"></span>';
+    return li;
+  }
+  function updateBox(f) {
+    const li = document.querySelector('#view-combat .unit[data-key="' + f.key + '"]'); if (!li) return;
+    const foe = f.side === 'foes';
+    const pct = foe ? Math.round((f.fraction || 0) * 100) : (f.max_hp > 0 ? Math.round(Math.max(0, f.hp) / f.max_hp * 100) : 0);
+    li.classList.toggle('down', !!f.down); li.classList.toggle('active', activeKey === f.key);
+    li.querySelector('.top b').textContent = dn(f.key);
+    li.querySelector('.lv').innerHTML = lvHtml(f);
+    li.querySelector('.tags').innerHTML = (mine(f.key) ? WG.tag('You') : '') + (activeKey === f.key ? WG.tag('Acting', 'now') : '') + (f.down ? WG.tag('Down', 'dim') : '');
+    li.querySelector('.state').textContent = foe ? f.condition : Math.max(0, Math.round(f.hp)) + ' / ' + Math.round(f.max_hp);
+    const lore = li.querySelector('.foe-lore'); lore.hidden = !(foe && f.look); lore.textContent = look(f);
+    const seg = li.querySelector('.seg:not(.mp)');
+    seg.firstElementChild.style.setProperty('--v', pct + '%');
+    seg.setAttribute('aria-valuenow', pct);
+    seg.setAttribute('aria-label', dn(f.key) + (foe ? ' condition' : ' hit points'));
+    if (foe) seg.setAttribute('aria-valuetext', f.condition);
+    const mp = li.querySelector('.seg.mp');
+    mp.hidden = foe || !f.mp_max; if (!mp.hidden) mp.firstElementChild.style.setProperty('--v', Math.round(f.mp / f.mp_max * 100) + '%');
+    li.querySelector('.fx-chips').innerHTML = (f.status || []).map(s => '<span class="fx-st ' + stKind(s.status) + '" aria-label="' + esc(stName(s.status)) + ', ' + s.turns + ' turns left">' + esc(stName(s.status)) + ' <b>' + s.turns + '</b></span>').join('');
+    li.querySelector('.unit-btn').setAttribute('aria-label', dn(f.key) + ', ' + (foe ? f.condition : Math.round(f.hp) + ' of ' + Math.round(f.max_hp) + ' hit points') +
+      ((f.status || []).length ? ', ' + f.status.map(s => stName(s.status) + ' ' + s.turns + ' turns').join(', ') : '') + (li.classList.contains('can-target') ? '. Choose as target' : ''));
+  }
+  function refreshAll() {
+    Object.values(F).forEach(updateBox);
+    $('foesN').textContent = standing('foes').length + ' standing'; $('sideN').textContent = standing('party').length + ' standing';
+    const me = F[ME];
+    WG.combatVitals = me ? {hp: me.hp, max: me.max_hp} : null; WG.renderVitals();
+    WG.fxTip.sync();
+  }
+  function floatOn(key, text, cls) {
+    const li = document.querySelector('#view-combat .unit[data-key="' + key + '"]'); if (!li) return;
+    const el = document.createElement('span'); el.className = 'float ' + cls; el.textContent = text;
+    if (cls.indexOf('fall') >= 0 || cls.indexOf('status') >= 0) el.style.top = '34px';
+    li.querySelector('.float-layer').appendChild(el);
+    setTimeout(() => el.remove(), reduced() ? Math.max(900, dwell(null) * 0.8) : 1500);
+  }
+  function hitFlash(key, crit, fell) {
+    const li = document.querySelector('#view-combat .unit[data-key="' + key + '"]'); if (!li) return;
+    const c = fell ? 'fell' : crit ? 'crit-hit' : 'hit';
+    li.classList.remove('hit', 'crit-hit', 'fell'); void li.offsetWidth; li.classList.add(c);
+    setTimeout(() => li.classList.remove('hit', 'crit-hit'), 1200);
+  }
+
+  // ---- The strip -------------------------------------------------------------------------------------------------------
+  function renderStrip() {
+    const keys = orderKeys.length ? orderKeys : Object.keys(F);
+    const strip = $('combatOrder');
+    strip.innerHTML = keys.map((k, i) => {
+      const f = F[k]; if (!f) return '';
+      const now = activeKey === k, done = acted.has(k) && !now;
+      return '<li data-key="' + esc(k) + '" class="side-' + f.side + (now ? ' is-now' : '') + (done ? ' is-done' : '') + (f.down ? ' is-fallen' : '') + '"' + (now ? ' aria-current="step"' : '') + '>' +
+        '<span class="ix">' + String(i + 1).padStart(2, '0') + (now ? ' · NOW' : '') + '</span><span class="nm">' + esc(mine(k) ? dn(k) + ' (you)' : dn(k)) + '</span>' +
+        '<span class="sd">' + (f.side === 'foes' ? 'Foe' : 'Your side') + (done ? ' · done' : '') + (f.down ? ' · down' : '') + '</span></li>';
+    }).join('');
+    const now = strip.querySelector('.is-now');   // keep the one acting in view inside the strip (the strip scrolls; the page does not)
+    if (now) strip.scrollLeft = Math.max(0, now.offsetLeft - (strip.clientWidth - now.offsetWidth) / 2);
+  }
+
+  // ---- The log ---------------------------------------------------------------------------------------------------------
+  function newRound(n, label) {
+    const sec = document.createElement('section'); sec.dataset.round = n;
+    sec.innerHTML = '<h4><span class="rl"></span><span class="sum"></span></h4><ol></ol>';
+    sec.querySelector('.rl').textContent = label || 'Round ' + n;
+    $('combatLog').appendChild(sec); logRound = sec;
+  }
+  function addLog(html, cls) {
+    if (!logRound) newRound(0, 'Before the first blow');
+    const li = document.createElement('li'); li.className = cls || ''; li.innerHTML = html;
+    logRound.querySelector('ol').appendChild(li);
+    $('combatLog').scrollTop = $('combatLog').scrollHeight;
+  }
+
+  // ---- The action card -------------------------------------------------------------------------------------------------
+  function setCard(html, cls) { const c = $('fxCard'); c.className = 'window cool fx-card' + (cls ? ' ' + cls : ''); void c.offsetWidth; $('fxCardBody').innerHTML = html; }
+  function cardTurn(e) {
+    const crit = e.targets.some(t => t.result === 'crit'), fell = e.targets.some(t => t.fell);
+    const named = e.action === 'blow' || e.action === 'ability';
+    const what = named ? esc(dn(e.actor)) + (e.action === 'blow' ? ' strikes ' : ' uses <b>' + esc(e.label) + '</b> on ') + e.targets.map(t => esc(dn(t.key))).join(' and ') : esc(logSentence(e).replace(/<[^>]*>/g, '').replace(/\.$/, ''));
+    const res = e.targets.map(t => '<li style="border-left-color:' + (t.side === 'foes' ? 'var(--danger)' : 'var(--accent)') + '"><b>' + esc(dn(t.key)) + '</b> ' +
+      (t.amount ? '<span class="amt dmg">' + t.amount + '</span><span>damage' + (t.result === 'crit' ? ', <b style="color:var(--accent)">critical hit</b>' : '') + '</span>' :
+       t.result === 'miss' ? '<span class="amt miss">Missed</span>' : t.result === 'dodge' ? '<span class="amt miss">Dodged</span>' : t.healed ? '<span class="amt heal">+' + t.healed + '</span><span>healed</span>' : '') +
+      (t.statuses || []).map(s => '<span class="fx-st ' + stKind(s.status) + '">' + esc(stName(s.status)) + ' <b>' + s.turns + '</b> turns</span>').join(' ') +
+      (t.fell ? ' <span class="tag foe">' + (t.side === 'foes' ? 'Down' : 'Falls') + '</span>' : '') + '</li>').join('');
+    setCard('<div class="who"><span class="lab side-' + e.side + '-card">' + (e.side === 'foes' ? 'Foe' : mine(e.actor) ? 'You' : 'Your side') + '</span><b>' + esc(dn(e.actor)) + '</b>' + (crit ? '<span class="tag">Critical</span>' : '') + '</div>' +
+      '<p class="what">' + what + '</p>' + (res ? '<ul class="res">' + res + '</ul>' : ''), (crit ? 'crit' : '') + (fell ? ' fall' : ''));
+  }
+
+  // ---- Applying one event ----------------------------------------------------------------------------------------------
+  function dwell(e) {
+    const u = UNIT[speedNow()] || UNIT.normal;
+    if (!e) return u;
+    if (e.type === 'lineup') return u * 2.2;
+    if (e.type === 'round_start') return u * 0.6;
+    if (e.type === 'tick') return u * 0.7;
+    if (e.type === 'round_end') return u * 1.1;
+    if (e.type === 'end') return u * 1.5;
+    const strong = (e.targets || []).some(t => t.result === 'crit' || t.fell);
+    return u * (strong ? 1.6 : 1);
+  }
+  function apply(e, instant) {
+    if (e.type === 'lineup') {
+      info = {kind: e.kind, where: e.where, scene: e.scene || []};
+      F = {}; e.fighters.forEach(f => { F[f.key] = Object.assign({down: false}, f, {status: f.status || []}); });
+      orderKeys = e.fighters.map(f => f.key); activeKey = null; acted = new Set();
+      $('foeList').innerHTML = ''; $('sideList').innerHTML = '';
+      e.fighters.forEach(f => { $(f.side === 'foes' ? 'foeList' : 'sideList').appendChild(buildBox(f)); });
+      $('fxTitle').firstChild.textContent = (e.where ? 'Fight in ' + e.where : e.kind === 'wild' ? 'Fight on the road' : 'Fight') + ' ';
+      refreshAll(); renderStrip();
+      const col = side => '<ul>' + e.fighters.filter(f => f.side === side).map(f => '<li><b>' + esc(dn(f.key)) + '</b> ' +
+        (side === 'party' ? '<small>level ' + f.level + '</small>' : '<small>' + lvHtml(f) + ' ' + esc(look(f)) + ' ' + esc(f.condition) + '</small>') + '</li>').join('') + '</ul>';
+      setCard('<p class="lab">Line-up</p><div class="lineup"><div><p class="lab side-party-card">Your side</p>' + col('party') + '</div><div><p class="lab side-foes-card">Foes</p>' + col('foes') + '</div></div>' +
+        '<p class="hint">Turn order: ' + e.fighters.map(f => esc(dn(f.key))).join(', ') + '.</p>', '');
+      (info.scene || []).forEach(t => addLog('<b>' + esc(t) + '</b>', 'scene'));
+      addLog('<b>Line-up.</b> ' + e.fighters.filter(f => f.side === 'party').map(f => esc(dn(f.key))).join(', ') + ' against ' + e.fighters.filter(f => f.side === 'foes').map(f => esc(dn(f.key))).join(', ') + '.');
+      $('combatRound').textContent = 'Line-up';
+    } else if (e.type === 'round_start') {
+      round = e.round; orderKeys = e.order; acted = new Set(); activeKey = null;
+      newRound(e.round); $('combatRound').textContent = 'Round ' + e.round; $('fxSum').textContent = '';
+      setCard('<p class="big" style="font-size:1.5rem">Round ' + e.round + '</p><p class="hint">Order: ' + e.order.map(k => esc(dn(k))).join(', ') + '.</p>', '');
+      refreshAll(); renderStrip();
+    } else if (e.type === 'turn') {
+      activeKey = e.actor; acted.add(e.actor);
+      e.targets.forEach(t => {
+        const f = F[t.key]; if (!f) return;
+        if (f.side === 'foes') { f.fraction = t.fraction; f.condition = t.condition; if (t.condition === 'down') f.down = true; }
+        else { f.hp = t.hp_after; if (t.hp_after <= 0) f.down = true; }
+        f.status = t.status_after || [];
+      });
+      const a = F[e.actor], aa = e.actor_after;
+      if (a && aa) {
+        if (a.side === 'party') { a.hp = aa.hp; a.mp = aa.mp; } else { a.condition = aa.condition; a.fraction = aa.fraction; }
+        if (e.targets.every(t => t.key !== e.actor)) a.status = aa.status || [];   // the actor's own statuses count down
+      }
+      refreshAll(); renderStrip(); cardTurn(e);
+      addLog((mine(e.actor) ? '<span class="mk">You</span>' : '') + safeSentence(e), 'side-' + e.side + (mine(e.actor) ? ' you' : '') + (e.targets.some(t => t.result === 'crit') ? ' crit' : ''));
+      if (!instant) e.targets.forEach(t => {
+        const ally = t.side === 'party';
+        if (t.result === 'crit') floatOn(t.key, '-' + t.amount, 'crit');
+        else if (t.amount) floatOn(t.key, '-' + t.amount, ally ? 'ally' : '');
+        else if (t.result === 'miss') floatOn(t.key, 'Miss', 'miss');
+        else if (t.result === 'dodge') floatOn(t.key, 'Dodge', 'miss');
+        else if (t.healed) floatOn(t.key, '+' + t.healed, 'heal');
+        (t.statuses || []).forEach(s => floatOn(t.key, stName(s.status) + ' ' + s.turns, 'status'));
+        if (t.fell) floatOn(t.key, ally ? 'Falls' : 'Down', 'fall');
+        if (t.amount) hitFlash(t.key, t.result === 'crit', t.fell);
+      });
+    } else if (e.type === 'tick') {
+      const f = F[e.actor]; activeKey = e.actor;
+      if (f) { if (f.side === 'party') f.hp = e.hp_after; else { f.fraction = e.fraction; f.condition = e.condition; } if (e.fell) f.down = true; }
+      refreshAll(); renderStrip();
+      const said = e.heal ? esc(dn(e.actor)) + ' recovers <b>' + e.amount + '</b> from ' + esc(e.status) + '.' : esc(dn(e.actor)) + ' takes <b>' + e.amount + '</b> from ' + esc(e.status) + '.';
+      setCard('<div class="who"><b>' + esc(dn(e.actor)) + '</b></div><p class="what">' + said + '</p>', '');
+      addLog(said, 'side-' + e.side + ' tick');
+      if (!instant) floatOn(e.actor, (e.heal ? '+' : '-') + e.amount, e.heal ? 'heal' : 'ally');
+    } else if (e.type === 'round_end') {
+      activeKey = null; renderStrip(); refreshAll();
+      const dealt = Math.round(e.damage.party), took = Math.round(e.damage.foes);
+      $('fxSum').innerHTML = 'Round ' + e.round + ': you dealt <b>' + dealt + '</b>, took <b>' + took + '</b>.';
+      if (logRound) logRound.querySelector('.sum').textContent = 'You dealt ' + dealt + ', took ' + took;
+      setCard('<p class="what">Round ' + e.round + ': you dealt ' + dealt + ', took ' + took + '.</p>', '');
+    } else if (e.type === 'end') {
+      activeKey = null; renderStrip(); refreshAll();
+      const won = e.winner === 'party';
+      setCard('<p class="big">' + (won ? 'Victory' : e.winner === 'fled' ? 'You got away' : e.winner === 'foes' ? 'Defeated' : 'No winner') + '</p>' +
+        '<p class="what">' + (won ? 'Every foe is down, after ' + e.rounds + ' round' + (e.rounds === 1 ? '' : 's') + '.' : e.winner === 'fled' ? 'The fight is left behind.' : '') + '</p>', won ? 'win' : 'fall');
+      addLog('<b>' + (won ? 'Victory.' : e.winner === 'fled' ? 'The party got away.' : 'The fight is over.') + '</b>', 'side-party');
+      $('combatRound').textContent = won ? 'Won in ' + e.rounds + ' round' + (e.rounds === 1 ? '' : 's') : e.winner === 'fled' ? 'Left' : 'Over';
+    }
+  }
+
+  // ---- The loop --------------------------------------------------------------------------------------------------------
+  // step() shows the next queued event and, unless paused or skipping, schedules the one after it. With nothing queued it is the player's turn if the server is waiting on
+  // one (the command window opens only now: every event before it has been shown), and otherwise it waits for the next poll to bring more.
+  function pump() { if (phase !== 'fight' || playTimer || paused || decision || finished) { updateControls(); return; } step(false); }
+  // Show the next event. Returns false when there was nothing to show.
+  function showNext(instant) {
+    if (!queue.length) return false;
+    const e = queue.shift();
+    history.push(e); apply(e, instant);
+    if (e.type === 'end') { finish(e, instant); return true; }
+    if (!instant && !paused) playTimer = setTimeout(() => step(false), dwell(e));
+    return true;
+  }
+  function step(instant) {
+    clearTimeout(playTimer); playTimer = null;
+    if (phase !== 'fight' || finished || decision) return;
+    instant = instant || skipping;
+    if (!queue.length) { atRest(); return; }
+    while (showNext(instant) && instant && !finished && queue.length) { /* skipping: the rest at once */ }
+    if (finished) return;
+    if (instant && !queue.length) { atRest(); return; }
+    updateControls(); if (!decision) showWatching();
+  }
+  function atRest() {
+    if (waitView && waitView.kind === 'turn' && !acting) { playerTurn(); return; }
+    updateControls(); showWatching();
+  }
+  function skipToMe() {
+    clearTimeout(playTimer); playTimer = null; skipping = true; paused = false;
+    step(true);
+  }
+  function showWatching() {
+    if (finished || decision) return;
+    const n = queue.filter(e => e.type === 'turn' || e.type === 'tick').length;
+    $('cmdHead').textContent = 'Command';
+    $('combatMsg').textContent = waitView && waitView.kind === 'turn'
+      ? (n === 0 ? 'Your turn is next.' : 'Your turn comes after ' + n + ' more action' + (n === 1 ? '' : 's') + '.')
+      : acting ? 'Choice sent.' : 'The others are acting.';
+    $('combatCommands').innerHTML = '<p class="hint" style="padding:var(--s2) var(--s4)">Next or Space moves on at once. Skip to my turn plays the rest quickly.</p>';
+    goal('Watch', round ? 'Round ' + round + ': the fight is playing' : 'The fight is starting');
+  }
+  function updateControls() {
+    const dis = decision || finished;
+    const set = (id, off, why) => { const b = $(id); b.setAttribute('aria-disabled', off ? 'true' : 'false'); b.title = off ? why : ''; };
+    set('fxNext', dis, decision ? 'It is your turn: choose an action' : 'The fight is over');
+    set('fxSkip', dis, decision ? 'It is already your turn' : 'The fight is over');
+    set('fxPause', dis, decision ? 'Waiting for you' : 'The fight is over');
+    $('fxPause').textContent = paused ? 'Play' : 'Pause'; $('fxPause').setAttribute('aria-pressed', paused ? 'true' : 'false');
+    document.querySelectorAll('input[name="fxSpeed"]').forEach(r => { r.checked = r.value === speedNow(); });
+  }
+  const off = id => $(id).getAttribute('aria-disabled') === 'true';
+  $('fxNext').addEventListener('click', () => { if (off('fxNext')) return; clearTimeout(playTimer); playTimer = null; step(false); });
+  $('fxSkip').addEventListener('click', () => { if (off('fxSkip')) return; skipToMe(); });
+  $('fxPause').addEventListener('click', () => {
+    if (off('fxPause')) return;
+    paused = !paused; updateControls();
+    if (paused) { clearTimeout(playTimer); playTimer = null; } else step(false);
+  });
+  document.querySelectorAll('input[name="fxSpeed"]').forEach(r => r.addEventListener('change', () => { if (WG.setPref) WG.setPref('fight', r.value); }));
+  document.addEventListener('keydown', e => {
+    if (e.code !== 'Space' || e.repeat || phase !== 'fight' || $('view-combat').hidden) return;
+    const t = e.target; if (t && /^(BUTTON|INPUT|SELECT|TEXTAREA|A|SUMMARY)$/.test(t.tagName)) return;
+    if (t && t.getAttribute && t.getAttribute('role') === 'region') return;   // the log scrolls with the keys
+    if (off('fxNext')) return;
+    e.preventDefault(); clearTimeout(playTimer); playTimer = null; step(false);
+  });
+
+  // ---- The player's turn -----------------------------------------------------------------------------------------------
+  const estText = (e, area) => !e ? '' : e.lo == null ? 'Hit about ' + e.hit + '%' :
+    'Hit about ' + e.hit + '% · damage about ' + (e.lo === e.hi ? e.lo : e.lo + ' to ' + e.hi) + (area ? ' each' : '');
+  const row = (icon, label, small, go, attrs, disabledReason, key) =>
+    '<li><button type="button" class="row-btn" data-fkey="' + esc(key) + '" ' + attrs +
+    (disabledReason ? ' aria-disabled="true" aria-describedby="r-' + esc(key) + '"' : '') + '>' + WG.icon(icon) +
+    '<span class="t"><b>' + esc(label) + '</b>' + (small ? '<small data-est>' + esc(small) + '</small>' : '') +
+    (disabledReason ? '<small class="reason" id="r-' + esc(key) + '">' + esc(disabledReason) + '</small>' : '') + '</span>' +
+    '<span class="go">' + esc(go || '') + '</span></button></li>';
   function potionCount() {
     const n = WG.state && WG.state.numbers;
     const c = n && (n.consumables || []).find(x => x.id === 'healing_potion');
     if (c) return c.count;
-    return turnView && turnView.options && turnView.options.potions != null ? turnView.options.potions : null;
+    return waitView && waitView.options && waitView.options.potions != null ? waitView.options.potions : null;
   }
-
-  // ---- Sending a choice ---------------------------------------------------------------------------------------------
-  async function sendCombat(action) {
-    $('combatError').textContent = '';
-    document.querySelectorAll('#view-combat button').forEach(b => { b.disabled = true; });
-    const j = await WG.post('/api/combat/act', {player: WG.PLAYER, action: action});
-    if (!j.ok) {
-      $('combatError').textContent = j.error === 'The game did not answer. Is the studio still running?' ? 'That choice did not reach the game. Try again.' : j.error;
-      combatSig = '';   // the next poll draws the choices again
-      return;
-    }
-    addLive(j.events);
-    combatSig = '';     // whatever comes next is drawn fresh, with its buttons enabled
-    if (action.kind === 'potion') WG.refresh();   // the count and the numbers changed
-    if (j.waiting && j.combat && j.combat.waiting) {
-      applyView(j.combat);   // the fight is back at this player's turn: draw it now
-    } else {
-      $('combatMsg').textContent = j.fight_over ? 'The fight is over.' : 'Choice sent. Waiting for the fight to go on.';
-      if (j.fight_over) poll();
+  const foeKeys = () => (waitView.targets || []).map(t => t.key);
+  function playerTurn() {
+    const key = [waitView.round, waitView.actor].join('|');
+    if (decision && key === decisionKey) return;
+    decision = true; decisionKey = key; skipping = false; clearTimeout(playTimer); playTimer = null; pendingAbility = null;
+    const keys = foeKeys(), foes = standing('foes').filter(f => keys.indexOf(f.key) >= 0);
+    if (!target || keys.indexOf(target) < 0) target = foes.length ? foes.slice().sort((a, b) => (a.fraction || 0) - (b.fraction || 0))[0].key : (keys[0] || null);
+    activeKey = waitView.actor; renderStrip(); refreshAll(); syncTargets();
+    goal('Next', 'Your turn, ' + dn(waitView.actor) + ': choose a target and an action');
+    $('cmdHead').textContent = 'Command · ' + dn(waitView.actor);
+    drawCommands(); updateControls();
+    $('cmdHead').focus({preventScroll: true});
+    if (window.matchMedia('(max-width: 760px)').matches) {   // on a phone the command window is well below the strip and the boxes: bring it up for the player's turn
+      const r = $('fxCmd').getBoundingClientRect();
+      if (r.top > window.innerHeight * 0.6 || r.top < 0) $('fxCmd').scrollIntoView({block: 'start', behavior: reduced() ? 'instant' : 'smooth'});
     }
   }
-
-  // ---- The turn's choices -------------------------------------------------------------------------------------------
-  // They are drawn again only when the turn changes (see poll). An ability with more than one target waits in
-  // pendingAbility until a target is picked, or until it is cancelled.
-  function showTurnMessage() {
-    $('combatMsg').textContent = pendingAbility ? 'Choose who ' + pendingAbility.label + ' is used on, or cancel.' : turnMessage;
+  function syncTargets() {
+    const keys = decision && waitView && waitView.kind === 'turn' ? foeKeys() : [];
+    document.querySelectorAll('#view-combat .unit').forEach(li => {
+      const f = F[li.dataset.key]; const can = !!f && f.side === 'foes' && !f.down && keys.indexOf(f.key) >= 0;
+      li.classList.toggle('can-target', can); li.classList.toggle('sel', can && li.dataset.key === target);
+      if (f) updateBox(f);
+    });
   }
-  const row = (icon, label, small, go, attrs, disabledReason, key) =>
-    '<li><button type="button" class="row-btn" data-fkey="' + esc(key) + '" ' + attrs +
-    (disabledReason ? ' aria-disabled="true" aria-describedby="r-' + esc(key) + '"' : '') + '>' + WG.icon(icon) +
-    '<span class="t"><b>' + esc(label) + '</b>' + (small ? '<small>' + esc(small) + '</small>' : '') +
-    (disabledReason ? '<small class="reason" id="r-' + esc(key) + '">' + esc(disabledReason) + '</small>' : '') + '</span>' +
-    '<span class="go">' + esc(go || '') + '</span></button></li>';
-
+  function msgLine() {
+    const t = target && F[target];
+    $('combatMsg').innerHTML = pendingAbility ? 'Choose who ' + esc(pendingAbility.label) + ' is used on, or cancel.'
+      : 'Your turn, ' + esc(dn(waitView.actor)) + '. Target: <b>' + esc(t ? dn(t.key) : 'none') + '</b>' + (t ? ' (' + esc(t.condition) + ')' : '') + ((waitView.options || {}).retreat ? '' : '. There is no retreat from this fight');
+  }
   function drawCommands() {
-    const box = $('combatCommands');
-    const v = turnView;
-    const can = v.options || {};
-    // your own side shows its hit points; a foe shows how hurt it looks (the engine sends a word and a bar, not its hit points)
-    const hpText = key => { const f = (v.fighters || []).find(x => x.key === key); return !f ? '' : f.condition !== undefined ? f.condition : Math.max(0, Math.round(f.hp)) + ' / ' + Math.round(f.max_hp) + ' HP'; };
+    const box = $('combatCommands'), v = waitView, can = v.options || {}, est = v.estimates || {}, keys = foeKeys();
+    msgLine();
+    const hpText = key => { const f = F[key]; return !f ? '' : f.side === 'foes' ? f.condition : Math.max(0, Math.round(f.hp)) + ' / ' + Math.round(f.max_hp) + ' HP'; };
     if (pendingAbility) {
       box.innerHTML = '<div class="indexed"><button type="button" class="btn quiet sm" data-cancel-ability style="margin:var(--s3) var(--s4)">' + WG.icon('back') + ' Cancel <kbd>Esc</kbd></button>' +
         '<h4 class="cmd-group-t">Use ' + esc(pendingAbility.label) + ' on</h4><ul class="rows">' +
-        pendingAbility.targets.map(key => row('bolt', 'Use ' + pendingAbility.label + ' on ' + (turnNames[key] || key), hpText(key), '', 'data-ability-target="' + esc(key) + '"', '', 'at-' + key)).join('') +
+        pendingAbility.targets.map(key => row('bolt', 'Use ' + pendingAbility.label + ' on ' + dn(key), hpText(key), '', 'data-ability-target="' + esc(key) + '"', '', 'at-' + key)).join('') +
         '</ul></div>';
       return;
     }
-    const attack = (v.targets || []).map(t => row('sword', 'Strike ' + t.name, hpText(t.key), '', 'data-target="' + esc(t.key) + '"', '', 't-' + t.key)).join('');
+    const chips = keys.length ? '<fieldset class="fx-target"><legend>Target</legend>' + keys.map(k => { const f = F[k]; return !f ? '' :
+      '<label data-pop="unit:' + esc(k) + '"><input type="radio" name="fxTgt" value="' + esc(k) + '"' + (k === target ? ' checked' : '') + '><b>' + esc(dn(k)) + '</b><span>' + esc(f.condition) +
+      ((f.status || []).length ? ' · ' + esc(f.status.map(s => stName(s.status)).join(', ')) : '') + '</span></label>'; }).join('') + '</fieldset>' : '';
+    const strike = keys.length ? row('sword', 'Strike', estText((est.blow || {})[target]), '', 'data-strike="1" data-pop="blow" data-pop-touch="no"', '', 'strike') : '<li class="row-plain dim">No one to strike.</li>';
     const abil = (v.abilities || []).map((a, i) => {
       const none = !(a.targets || []).length;
-      const why = !a.usable ? 'Cannot use now' : (none ? 'No one in reach' : '');
-      return row('bolt', a.label, a.description || '', a.mp + ' MP', 'data-ability="' + i + '"', why, 'a-' + i);
+      const why = !a.usable ? (a.reason || 'Cannot use now') : (none ? 'No one in reach' : '');
+      const foeSide = (a.targets || []).length && a.targets.every(k => keys.indexOf(k) >= 0);
+      const e = a.estimate ? (a.area ? a.estimate[Object.keys(a.estimate)[0]] : a.estimate[target]) : null;
+      const small = [a.description || '', e ? estText(e, a.area) : (a.heal != null ? 'Heals about ' + a.heal : '')].filter(Boolean).join(' ');
+      return row('bolt', a.label, small, a.mp + ' MP', 'data-ability="' + i + '" data-pop="abil:' + i + '"' + (why ? '' : ' data-pop-touch="no"') + (foeSide ? ' data-foe-side="1"' : ''), why, 'a-' + i);
     }).join('');
     const left = potionCount();
     const potions = can.potion
-      ? (can.potion_targets || []).map(key => row('flask', key === v.actor ? 'Drink a potion' : 'Give ' + (turnNames[key] || key) + ' a potion',
-          left != null ? left + ' left' : '', '', 'data-potion="' + esc(key) + '"', '', 'p-' + key)).join('')
-      : row('flask', 'Drink a potion', '', '', 'data-none="1"', (left === 0 || can.potions === 0) ? 'No potions' : 'No one is hurt', 'p-none');
-    box.innerHTML = '<div class="indexed">' +
-      '<h4 class="cmd-group-t">Attack</h4><ul class="rows">' + (attack || '<li class="row-plain dim">No one to strike.</li>') + '</ul>' +
+      ? (can.potion_targets || []).map(key => row('flask', key === v.actor ? 'Drink a potion' : 'Give ' + dn(key) + ' a potion',
+          left != null ? left + ' left' : '', '', 'data-potion="' + esc(key) + '" data-pop="potion" data-pop-touch="no"', '', 'p-' + key)).join('')
+      : row('flask', 'Drink a potion', '', '', 'data-none="1" data-pop="potion"', (left === 0 || can.potions === 0) ? 'No potions' : 'No one is hurt', 'p-none');
+    box.innerHTML = '<div class="indexed">' + chips +
+      '<h4 class="cmd-group-t">Attack</h4><ul class="rows">' + strike + '</ul>' +
       ((v.abilities || []).length ? '<h4 class="cmd-group-t">Abilities</h4><ul class="rows">' + abil + '</ul>' : '') +
       '<h4 class="cmd-group-t">Items</h4><ul class="rows">' + potions + '</ul>' +
       '<h4 class="cmd-group-t">Guard or flee</h4><ul class="rows">' +
-      row('shield', 'Brace', 'Guard until your next turn.', '', 'data-brace="1"', '', 'brace') +
-      row(can.retreat ? 'exit' : 'lock', 'Retreat', '', '', 'data-retreat="1"', can.retreat ? '' : 'There is no retreat from this fight.', 'retreat') +
+      row('shield', 'Brace', 'Guard until your next turn.', '', 'data-brace="1" data-pop="brace" data-pop-touch="no"', '', 'brace') +
+      row(can.retreat ? 'exit' : 'lock', 'Retreat', '', '', 'data-retreat="1" data-pop="retreat"' + (can.retreat ? ' data-pop-touch="no"' : ''), can.retreat ? '' : 'There is no retreat from this fight.', 'retreat') +
       '</ul></div>';
+    WG.fxTip.sync();
   }
-  function chooseAbility(ability) {
-    const targets = ability.targets || [];
-    // an ability that hits every foe or ally it reaches, or that is for the actor alone, needs no target picked: it goes at once
-    if (ability.area || (targets.length === 1 && targets[0] === turnView.actor)) {
-      sendCombat({kind: 'ability', ability: ability.id, target: targets[0]});
-      return;
-    }
-    pendingAbility = ability;
-    showTurnMessage();
+  // A new target: the line and the estimates change in place (nothing is redrawn under a finger).
+  function retarget(key) {
+    target = key; syncTargets(); msgLine();
+    const strike = document.querySelector('#fxCmd [data-strike] [data-est]');
+    if (strike) strike.textContent = estText(((waitView.estimates || {}).blow || {})[target]);
+    document.querySelectorAll('#fxCmd [data-ability]').forEach(b => {
+      const a = (waitView.abilities || [])[Number(b.dataset.ability)], s = b.querySelector('[data-est]');
+      if (!a || !s || !a.estimate || a.area) return;
+      s.textContent = [a.description || '', estText(a.estimate[target])].filter(Boolean).join(' ');
+    });
+    WG.fxTip.sync();
+  }
+  document.addEventListener('change', e => { if (e.target.name === 'fxTgt' && decision) retarget(e.target.value); });
+  $('battleBoxes').addEventListener('click', e => {
+    const b = e.target.closest('.unit-btn'); if (!b || !decision || pendingAbility) return;
+    const f = F[b.dataset.key]; if (!f || f.side !== 'foes' || f.down || foeKeys().indexOf(f.key) < 0) return;
+    const r = [...document.querySelectorAll('#fxCmd input[name="fxTgt"]')].find(x => x.value === f.key);   // through the radio, so the window updates in place
+    if (r && !r.checked) { r.checked = true; r.dispatchEvent(new Event('change', {bubbles: true})); }
+  });
+  function chooseAbility(a) {
+    const targets = a.targets || [];
+    // an ability that hits every foe or ally it reaches, or is for the actor alone, needs no target picked; one that harms a foe uses the target chosen above
+    if (a.area || (targets.length === 1 && targets[0] === waitView.actor)) { sendCombat({kind: 'ability', ability: a.id, target: targets[0]}); return; }
+    if (targets.indexOf(target) >= 0 && targets.every(k => foeKeys().indexOf(k) >= 0)) { sendCombat({kind: 'ability', ability: a.id, target: target}); return; }
+    pendingAbility = a; msgLine();
     WG.keepFocus($('combatCommands'), drawCommands);
-    const c = $('combatCommands').querySelector('[data-cancel-ability]');
-    if (c) c.focus({preventScroll: true});
+    const c = $('combatCommands').querySelector('[data-cancel-ability]'); if (c) c.focus({preventScroll: true});
   }
   function cancelAbility() {
-    pendingAbility = null;
-    showTurnMessage();
-    drawCommands();
-    const first = $('combatCommands').querySelector('button.row-btn:not([aria-disabled="true"])');
-    if (first) first.focus({preventScroll: true});
+    pendingAbility = null; drawCommands();
+    const first = $('combatCommands').querySelector('button.row-btn:not([aria-disabled="true"])'); if (first) first.focus({preventScroll: true});
   }
   $('combatCommands').addEventListener('click', e => {
     const b = e.target.closest('button');
@@ -163,131 +552,146 @@
     const d = b.dataset;
     if (d.room != null) sendCombat({kind: 'room', choice: d.room});
     else if (d.abilityTarget != null) sendCombat({kind: 'ability', ability: pendingAbility.id, target: d.abilityTarget});
-    else if (d.target != null) sendCombat({kind: 'blow', target: d.target});
-    else if (d.ability != null) chooseAbility((turnView.abilities || [])[Number(d.ability)]);
+    else if (d.strike != null) sendCombat({kind: 'blow', target: target});
+    else if (d.ability != null) chooseAbility((waitView.abilities || [])[Number(d.ability)]);
     else if (d.potion != null) sendCombat({kind: 'potion', target: d.potion});
     else if (d.brace != null) sendCombat({kind: 'brace'});
     else if (d.retreat != null) sendCombat({kind: 'retreat'});
   });
-
-  // ---- The strip and the boxes -------------------------------------------------------------------------------------
-  function drawBoxes(v) {
-    const unit = f => {
-      const foe = f.condition !== undefined;   // a foe: a bar and a word. Your own side: hit points
-      const hp = foe ? 0 : Math.max(0, f.hp), pct = foe ? Math.round(f.fraction * 100) : (f.max_hp > 0 ? Math.min(100, hp / f.max_hp * 100) : 0);
-      const down = foe ? f.condition === 'down' : f.hp <= 0;
-      const you = f.key === v.actor;
-      // a foe the character knows (from earlier fights or a guide) carries its look and notes: small text under the name
-      const known = foe && f.lore ? [f.lore.look].concat(f.lore.notes || []).filter(Boolean).join(' · ') : '';
-      return '<li class="unit' + (down ? ' down' : '') + (you ? ' active' : '') + '"><div class="top"><b>' + esc(f.name) + '</b>' +
-        (you ? WG.tag('Acting', 'now') : '') + (down ? WG.tag('Down', 'dim') : '') +
-        '<span class="state num">' + (foe ? esc(f.condition) : Math.round(hp) + ' / ' + Math.round(f.max_hp)) + '</span></div>' +
-        (known ? '<p class="foe-lore"><small>' + esc(known) + '</small></p>' : '') +
-        '<div class="seg ' + (f.side === 'foes' ? 'foe' : 'hp') + '" role="meter" aria-label="' + esc(f.name) + (foe ? ' condition' : ' hit points') + '" aria-valuemin="0" aria-valuemax="' + (foe ? 100 : Math.round(f.max_hp)) +
-        '" aria-valuenow="' + (foe ? pct : Math.round(hp)) + '"' + (foe ? ' aria-valuetext="' + esc(f.condition) + '"' : '') + '><span style="--v:' + pct + '%"></span></div></li>';
-    };
-    const side = s => (v.fighters || []).filter(f => f.side === s);
-    $('battleBoxes').innerHTML =
-      '<section class="window foe" aria-labelledby="foesTitle"><div class="in"><h3 class="window-head" id="foesTitle">Foes <span class="r">' + side('foes').length + '</span></h3><ul>' + side('foes').map(unit).join('') + '</ul></div></section>' +
-      '<section class="window cool" aria-labelledby="sideTitle"><div class="in"><h3 class="window-head" id="sideTitle">Your side <span class="r">' + side('party').length + '</span></h3><ul>' + side('party').map(unit).join('') + '</ul></div></section>';
-  }
-  function drawStrip(v) {
-    $('combatRound').textContent = 'Round ' + v.round;
-    // the round's order: those before the one acting have had their turn, those after still have theirs to come
-    const now = (v.order || []).findIndex(f => f.key === v.actor);
-    $('combatOrder').innerHTML = (v.order || []).map((f, i) =>
-      '<li class="side-' + esc(f.side) + (i === now ? ' is-now' : (i < now ? ' is-done' : '')) + '"' + (i === now ? ' aria-current="step"' : '') + '>' +
-      '<span class="ix">' + String(i + 1).padStart(2, '0') + (i === now ? ' · NOW' : '') + '</span><span class="nm">' + esc(f.name) + '</span>' +
-      '<span class="sd">' + (f.side === 'foes' ? 'Foe' : 'Your side') + (i < now ? ' · done' : '') + '</span></li>').join('');
-  }
-
-  // ---- One poll ----------------------------------------------------------------------------------------------------
-  // A turn-based fight is over: what the beat added that the fight's own log did not show (a hunt's "finds 1 ichor") is said once, as a toast,
-  // since the log window is out of sight after a fight.
-  function reportOutcome(shown) {
-    const lc = WG.state && WG.state.last_cycle;
-    const news = ((lc && lc.events) || []).map(e => e.text).filter(t => t && shown.indexOf(t) < 0);
-    if (news.length) WG.toast('After the fight', news.join(' '), 'good');
-  }
-  async function poll() {
-    if (inflight) return;
-    inflight = true;
-    let v;
-    try { v = await WG.get('/api/combat/state?player=' + WG.PLAYER); } catch (error) { inflight = false; return; }
-    inflight = false;
-    applyView(v);
-  }
-  function applyView(v) {
-    if (!v.waiting) {
-      // between turns the fight is still running on the server, so the view holds for a moment before it clears
-      if (++missing >= 3 || mode === 'ambient') {
-        const was = WG.combatActive, shown = fightLog.map(e => e.text), wasTurn = !!(WG.combatView && WG.combatView.kind === 'turn');
-        reset(); active(false);
-        // the fight ended on the server: take the new beat now, so the log and the numbers show what the last turns did
-        if (was) Promise.resolve(WG.refresh()).then(() => { if (wasTurn) reportOutcome(shown); });
-      }
-      if (mode === 'resume' && ++idle >= 25) WG.screens.combat.stopWatch();
+  async function sendCombat(action) {
+    if (acting) return;
+    $('combatError').textContent = '';
+    acting = true;
+    document.querySelectorAll('#fxCmd button').forEach(b => { b.disabled = true; });
+    WG.fxTip.close();
+    const j = await WG.post('/api/combat/act', {player: WG.PLAYER, action: action});
+    acting = false;
+    if (!j.ok) {
+      $('combatError').textContent = j.error === 'The game did not answer. Is the studio still running?' ? 'That choice did not reach the game. Try again.' : j.error;
+      document.querySelectorAll('#fxCmd button').forEach(b => { b.disabled = false; });
       return;
     }
-    missing = 0; idle = 0;
-    collectFight();
-    if (mode === 'ambient') setTimer('resume');   // a fight is waiting that this page did not start: watch it closely
-    const room = v.kind === 'room';
-    const names = {};
-    (v.fighters || []).forEach(f => { names[f.key] = f.name; });
-    const actor = (v.fighters || []).find(f => f.key === v.actor);
-    WG.combatVitals = actor ? {hp: actor.hp, max: actor.max_hp} : null;
-    WG.goalOverride = room ? 'Your choice in the dungeon' : 'Your turn in combat: ' + v.actor_name;
-    active(true, v);
-    WG.renderGoal(); WG.renderVitals();
-    $('combatTitle').textContent = room ? 'Dungeon' : 'Combat';
-    $('cmdHead').textContent = room ? 'Dungeon' : 'Command · ' + v.actor_name;
-    $('battleBoxes').hidden = room;
-    if (!room) { drawBoxes(v); drawStrip(v); }
-    // the choices are drawn once per turn, so a poll never redraws a button under a click
-    const sig = JSON.stringify([v.kind, v.round, v.actor, v.prompt ? v.prompt.id : '', v.targets || [], v.options || {}]);
-    if (sig === combatSig) return;
-    combatSig = sig;
-    // a new turn drops any ability waiting for its target; a redraw of the same turn (after a refused choice) keeps it
-    const key = [v.kind, v.round, v.actor, v.prompt ? v.prompt.id : ''].join('|');
-    const newTurn = key !== turnKey;
-    // a turn that follows an earlier one: the beat has moved on, so the log and the numbers are taken again
-    if (newTurn && turnKey) WG.refresh();
-    if (newTurn) { turnKey = key; pendingAbility = null; }
-    if (room) {
-      const p = v.prompt;
-      const table = ROOM_CHOICES[p.room_kind] || {};
-      $('combatMsg').textContent = p.label + ': ' + p.question.charAt(0).toUpperCase() + p.question.slice(1) + '?';
-      WG.keepFocus($('combatCommands'), () => {
-        $('combatCommands').innerHTML = '<div class="indexed"><ul class="rows">' + p.options.map(o =>
-          row(o === 'retreat' ? 'exit' : 'sword', table[o] || o, '', '', 'data-room="' + esc(o) + '"', '', 'room-' + o)).join('') + '</ul></div>';
-      });
-    } else {
-      const can = v.options || {};
-      turnView = v;
-      turnNames = names;
-      turnMessage = 'Your turn: ' + v.actor_name + '. Choose an action' + (can.retreat ? '.' : '. There is no retreat from this fight.');
-      showTurnMessage();
-      WG.keepFocus($('combatCommands'), drawCommands);
+    if (action.kind === 'potion') WG.refresh();   // the count and the numbers changed
+    if (action.kind === 'room') {
+      // the room's question is answered: a fight follows (its events come with the next poll) or the run goes on without one
+      roomKey = ''; waitView = null;
+      if (action.choice === 'fight') { $('combatMsg').textContent = 'Choice sent. The fight is starting.'; $('combatCommands').innerHTML = ''; }
+      else { show('idle'); }
+      poll();
+      return;
     }
-    if (newTurn) $('cmdHead').focus({preventScroll: true});   // a new turn: the keyboard starts at the top of its commands
+    decision = false; waitView = null; decisionKey = ''; pendingAbility = null;
+    syncTargets(); showWatching(); poll(); step(false);
   }
+
+  // ---- The end: card, then the recap -----------------------------------------------------------------------------------
+  function finish(e, instant) {
+    finished = true; endEvent = e; decision = false; skipping = false; clearTimeout(playTimer); playTimer = null;
+    updateControls();
+    setTimeout(recap, instant || reduced() ? 0 : dwell(e));
+    refreshNews(0);
+  }
+  let news = [];
+  async function refreshNews(n) {
+    if (info.kind !== 'wild') return;
+    await WG.refresh();
+    const lc = WG.state && WG.state.last_cycle;
+    if (lc && lc.cycle > startCycle && lc.events && lc.events.length) {
+      const said = (info.scene || []);
+      news = lc.events.map(x => x.text).filter(t => t && said.indexOf(t) < 0);
+      drawNews();
+    } else if (n < 5 && phase === 'fight') setTimeout(() => refreshNews(n + 1), 800);
+  }
+  const itemName = k => String(k).replace(/_/g, ' ');
+  function drawNews() {
+    const el = document.getElementById('fxNews'); if (!el) return;
+    el.innerHTML = news.length ? '<h4 class="cmd-group-t">After the fight</h4><ul class="fx-ul">' + news.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>' : '';
+  }
+  function recap() {
+    if (phase !== 'fight' || !endEvent) return;
+    const rows = {};
+    Object.values(F).forEach(f => { rows[f.key] = {name: dn(f.key), side: f.side, dealt: 0, taken: 0, by: []}; });
+    history.forEach(e => {
+      if (e.type === 'turn') e.targets.forEach(t => {
+        if (!rows[e.actor] || !rows[t.key]) return;
+        if (t.amount) { rows[e.actor].dealt += t.amount; rows[t.key].taken += t.amount; }
+        if (t.fell && t.side === 'foes') rows[e.actor].by.push(dn(t.key) + ' (round ' + e.round + ')');
+      });
+      if (e.type === 'tick' && rows[e.actor]) rows[e.actor].taken += e.amount;
+    });
+    const party = Object.values(rows).filter(r => r.side === 'party');
+    const tot = k => party.reduce((s, r) => s + r[k], 0);
+    const won = endEvent.winner === 'party';
+    const head = won ? 'Victory in ' + endEvent.rounds + ' round' + (endEvent.rounds === 1 ? '' : 's') + '.' : endEvent.winner === 'fled' ? 'You got away.' : endEvent.winner === 'foes' ? 'Your side was defeated.' : 'The fight ended with no winner.';
+    const loot = Object.entries(endEvent.loot || {});
+    $('cmdHead').textContent = 'Fight recap';
+    $('combatMsg').textContent = head;
+    $('combatCommands').innerHTML = '<div class="fx-recap" style="padding:var(--s3) var(--s4);display:grid;gap:var(--s3)">' +
+      '<p>Your side dealt <b>' + Math.round(tot('dealt')) + '</b> and took <b>' + Math.round(tot('taken')) + '</b>.</p>' +
+      '<table><caption class="vh">Damage by fighter</caption><thead><tr><th scope="col">Fighter</th><th class="n" scope="col">Dealt</th><th class="n" scope="col">Taken</th><th scope="col">Finished</th></tr></thead><tbody>' +
+      party.map(r => '<tr><th scope="row">' + esc(r.name) + (mine(Object.keys(rows).find(k => rows[k] === r)) ? ' (you)' : '') + '</th><td class="n">' + Math.round(r.dealt) + '</td><td class="n">' + Math.round(r.taken) + '</td><td>' + (r.by.length ? esc(r.by.join(', ')) : '-') + '</td></tr>').join('') + '</tbody></table>' +
+      (loot.length ? '<div><h4 class="cmd-group-t">Loot</h4><ul class="fx-ul">' + loot.map(([k, q]) => '<li>' + esc(String(Math.round(q * 10) / 10)) + ' ' + esc(itemName(k)) + '</li>').join('') + '</ul></div>' : '') +
+      '<div id="fxNews"></div>' +
+      '<div class="acts"><button type="button" class="btn primary" id="fxClose">Close</button></div></div>';
+    drawNews();
+    goal('Done', won ? 'Victory. Close the recap to go on.' : 'The fight is over. Close the recap to go on.');
+    $('fxClose').addEventListener('click', closeRecap);
+    $('fxClose').focus({preventScroll: true});
+  }
+  function closeRecap() {
+    finished = false; endEvent = null; news = [];
+    show('idle');
+    WG.refresh();
+    $('main').focus({preventScroll: true});
+    poll();   // a room's question or the next fight may already be waiting
+  }
+
+  // ---- The popover's words ---------------------------------------------------------------------------------------------
+  WG.fxTip.provider = function (ref) {
+    const kind = ref.split(':')[0], arg = ref.slice(kind.length + 1);
+    if (kind === 'unit') {
+      const f = F[arg]; if (!f) return null; const foe = f.side === 'foes';
+      let h = '<div class="h">' + esc(dn(f.key)) + (mine(f.key) ? ' <span class="tag">You</span>' : '') + (f.down ? ' <span class="tag dim">Down</span>' : '') + '</div>';
+      h += '<p class="m">' + (f.far_above ? SKULL + ' ' : '') + esc(lvText(f)) + (lvText(f) ? ' · ' : '') + (foe ? esc(f.condition) : Math.round(f.hp) + ' / ' + Math.round(f.max_hp) + ' hit points') + '</p>';
+      if (foe) { if (f.look) h += '<p>' + esc(look(f)) + '</p>'; }
+      else h += '<p>' + Math.round(f.mp) + ' / ' + Math.round(f.mp_max) + ' mana</p>';
+      if ((f.status || []).length) h += '<p>' + f.status.map(x => esc(stName(x.status)) + ': ' + x.turns + ' turn' + (x.turns === 1 ? '' : 's') + ' left').join('<br>') + '</p>';
+      else h += '<p class="m">No status effects.</p>';
+      return h;
+    }
+    if (!waitView || waitView.kind !== 'turn') return null;
+    const est = waitView.estimates || {}, t = target && F[target];
+    const against = a => '<div class="k">' + (a ? 'Against every standing foe' : 'Against ' + esc(t ? dn(t.key) : 'your target')) + '</div>';
+    const tail = '<p class="m">An estimate. The real hit and damage are rolled when you act.</p>';
+    if (kind === 'blow') {
+      const e = (est.blow || {})[target];
+      return '<div class="h">Strike</div><p class="m">Costs nothing</p><p>A plain blow with what you hold.</p>' + (e ? against(false) + '<p>' + esc(estText(e)) + '</p>' + (e.crit ? '<p class="m">About ' + e.crit + '% of blows that land are critical.</p>' : '') + tail : '');
+    }
+    if (kind === 'abil') {
+      const a = (waitView.abilities || [])[+arg]; if (!a) return null;
+      let h = '<div class="h">' + esc(a.label) + '</div><p class="m">' + (a.mp ? a.mp + ' mana' : 'Costs nothing') + '</p>' + (a.description ? '<p>' + esc(a.description) + '</p>' : '');
+      if (!a.usable) return h + '<p class="bad">Unavailable: ' + esc(a.reason || 'cannot use it now') + '</p>';
+      if (a.estimate) {
+        const e = a.area ? a.estimate[Object.keys(a.estimate)[0]] : a.estimate[target];
+        if (e) h += against(a.area) + '<p>' + esc(estText(e, a.area)) + '</p>' + (e.crit && e.lo != null ? '<p class="m">About ' + e.crit + '% of blows that land are critical.</p>' : '') + tail;
+      } else if (a.heal != null) h += '<p>Heals about ' + a.heal + '.</p>' + tail;
+      return h;
+    }
+    if (kind === 'brace') return '<div class="h">Brace</div><p>Guard until your next turn: blows against you do less.</p>';
+    if (kind === 'potion') return '<div class="h">Healing potion</div><p>Heal yourself or an ally who is hurt.</p>' + (potionCount() != null ? '<p class="m">' + potionCount() + ' left.</p>' : '');
+    if (kind === 'retreat') return '<div class="h">Retreat</div><p>' + ((waitView.options || {}).retreat ? 'Leave the fight. The fight is over for you and the party.' : 'There is no retreat from this fight.') + '</p>';
+    return null;
+  };
 
   WG.screens.combat = {
     // the page is advancing the world: poll fast until it answers
-    startWatch: function () { reset(); missing = 0; setTimer('fast'); },
-    stopWatch: function () {
-      const was = WG.combatActive;
-      setTimer(hasCharacter() ? 'ambient' : 'off');
-      reset();
-      active(false);
-      if (was) $('main').focus({preventScroll: true});   // the fight's buttons are gone: keep the keyboard on the page
-    },
-    // Esc inside a fight cancels an ability waiting for its target; a fight itself cannot be closed
+    startWatch: function () { setTimer('fast'); },
+    stopWatch: function () { settleTimer(); },   // a fight on screen stays: it goes when its recap is closed
+    // Esc inside a fight cancels an ability waiting for its target; a fight itself cannot be closed (its recap is)
     escape: function () { if (pendingAbility) { cancelAbility(); return true; } return false; },
     onState: function (state) {
-      if (!state.character) { if (mode !== 'off') { setTimer('off'); reset(); active(false); } return; }
-      if (mode === 'off') { setTimer('ambient'); poll(); }
+      if (!state.character) { if (pollMode !== 'off') { setTimer('off'); if (engaged()) show('idle'); } return; }
+      if (pollMode === 'off') { setTimer('ambient'); poll(); }
     },
   };
 })();

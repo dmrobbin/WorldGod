@@ -274,6 +274,7 @@
   }
   WG.showRunCard = function (s) {
     if (!s || !s.dungeon) return;
+    if (WG.combatActive) { WG.pendingRunCard = s; return; }   // the fight screen is up (its recap comes first): the card shows when it is closed
     $('runBody').innerHTML = runCardHtml(s);
     if (!$('runDialog').open) $('runDialog').showModal();
     $('runClose').focus();

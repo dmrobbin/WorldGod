@@ -33,7 +33,6 @@
     $('windowTitle').textContent = inWindow ? $(top.id).getAttribute('data-window') : '';
     $('barWrap').hidden = !(mode === 'play' && !WG.combatActive);
     if ($('barWrap').hidden) closeMore(false);
-    $('turnStrip').hidden = !WG.combatActive || (WG.combatView && WG.combatView.kind === 'room');
     // Adventure mode (the default) is the player's: the world waits for them, so "The world" panel and auto-advance are hidden.
     // World mode (designers) shows the panel again. Both need a character.
     const worldOn = WG.worldMode();
@@ -111,7 +110,7 @@
       $('goalClock').textContent = '';
     }
     // The goal line: until the journal exists it says the next sensible step, drawn from what the player has chosen.
-    if (WG.goalOverride) { WG.setGoal('Now', WG.goalOverride); return; }
+    if (WG.goalOverride) { WG.setGoal(WG.goalOverrideTag || 'Now', WG.goalOverride); return; }
     if (mode === 'nosession') WG.setGoal('Next', 'Start a session in the studio');
     else if (mode === 'create') WG.setGoal('Next', s.fallen ? 'Your character has fallen. Create another to continue' : 'Create your character');
     else if (mode === 'play') {

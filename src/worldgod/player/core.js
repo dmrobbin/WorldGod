@@ -10,6 +10,7 @@
     stack: [],            // the open windows: { id, opener }
     combatActive: false,  // a fight or a room question is waiting on the player
     goalOverride: null,   // while a fight waits, the goal line says whose turn it is
+    goalOverrideTag: null, // the tag the goal line shows with it (Next, Watch, Done; Now when unset)
   };
 
   const $ = WG.$ = id => document.getElementById(id);

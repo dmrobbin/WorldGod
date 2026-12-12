@@ -61,8 +61,9 @@ def settle(world, content, person, rep: dict, rng, intro: str) -> str:
     foe = wild.foe_of(content, rep, f"rep-{person.id}-{world.cycle}")
     mates = [world.npcs[c] for c in wild.companions_here(world, person)]  # the companions who stand here fight beside them, played by the CPU
     party, foes = [own] + [combatant_of_person(world, m) for m in mates], [foe]
-    live = {"log": [], "round": 0}
-    _say(world, person, intro.format(name=person.name, foe=rep["name"].lower()))
+    opening = intro.format(name=person.name, foe=rep["name"].lower())
+    live = {"log": [], "round": 0, "kind": "wild", "scene": [opening] + ([rep["warning"]] if rep["warning"] else [])}  # the page opens the fight with these lines
+    _say(world, person, opening)
     if rep["warning"]:
         _say(world, person, rep["warning"])
     result = fight(content, rng, party, foes, can_flee=True, live=live,

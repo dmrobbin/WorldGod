@@ -293,6 +293,45 @@ def _apply_status(target: Combatant, status: str, turns: int, amount: float) -> 
     target.status[status] = {"turns": max(current["turns"], turns), "amount": amount}
 
 
+def _after_defence(target: Combatant, raw: float, dtype: str) -> float:
+    """What a blow of `raw` strength does to a target once armour (or ward) and resistances have had their say, before guards, shields and statuses."""
+    if dtype in PHYSICAL:
+        damage = max(1.0, raw - target.armour)
+    else:
+        damage = max(1.0, raw - target.ward)
+    damage *= max(0.0, 1 - target.resist.get(dtype, 0.0))  # gear that shrugs off a damage type
+    if dtype == "poison":
+        damage *= max(0.0, 1 - target.poison_resist)  # venom coated gear shrugs off part of a poison blow
+    if dtype == "fire":
+        damage *= max(0.0, 1 - target.fire_resist)
+    if dtype == "frost":
+        damage *= max(0.0, 1 - target.cold_resist)
+    return damage
+
+
+def strike_estimate(cfg: dict, attacker: Combatant, target: Combatant, base: float, dtype: str) -> dict:
+    """What one blow is likely to do, for the player's turn (docs/COMBAT_FEEL.md): the chance to land it in percent (speed and dodge both count), the
+    least and most it does when it lands (the blow's own spread, then armour, resistances, and the target's vulnerable, mark or bracing), and the
+    chance of a critical. It draws no random number and changes nothing. A guard that may step in and a shield that may soak are not counted."""
+    hit = _hit_chance(cfg, attacker, target)
+    if target.dodge > 0 and not _has(target, "root"):
+        hit *= 1 - target.dodge
+    weaken = max(0.0, 1 - _amount(attacker, "weaken", 0.0))
+
+    def after(raw: float) -> float:
+        damage = _after_defence(target, raw * weaken, dtype)
+        if _has(target, "vulnerable"):
+            damage *= 1 + _amount(target, "vulnerable", cfg["vulnerable_share"])
+        if _has(target, "mark"):
+            damage *= 1 + _amount(target, "mark", cfg["mark_share"])
+        if target.defending:
+            damage *= cfg["defend_share"]
+        return damage
+
+    low, high = after(base * (1 - cfg["variance"])), after(base * (1 + cfg["variance"]))
+    return {"hit": int(round(hit * 100)), "lo": max(1, int(round(low))), "hi": max(1, int(round(high))), "crit": int(round(attacker.crit_chance * 100))}
+
+
 def _speed(c: Combatant, cfg: dict) -> float:
     speed = c.speed
     if _has(c, "haste"):
@@ -343,18 +382,20 @@ class _Tape:
     and changes no fighter, so a fight that is recorded plays out exactly as one that is not. With events None (no live dict) every call is a no-op.
 
     Events go in `live["events"]`, each a dict with a "seq" (its place in the list) and a "round" (0 before the first):
-      lineup       {fighters: [{key, name, side, level, hp, max_hp, mp, mp_max, order, power, status}]}   everyone, before anyone moves
+      lineup       {fighters: [{key, name, side, level, hp, max_hp, mp, mp_max, order, power, status}], kind?, where?, scene?}   everyone, before anyone moves.
+                   When the caller says so (live["kind"], live["where"], live["scene"]): "wild" or "room", a place line, and the lines that announced the fight
       round_start  {order: [keys]}                       the order the round will run in
       turn         {actor, name, side, action, id, label, targets: [{key, name, side, result, amount, crit, guarded_for, fell, healed,
                     statuses, hp_after, max_hp, status_after}], mp_after, actor_after}   one action. action: blow, ability, brace, potion,
                     retreat, retreat_failed, stunned, afraid. result: hit, crit, miss, dodge, heal, status; fell: the target went down
       tick         {actor, status, amount, heal, hp_after, max_hp, fell}   damage over time, or regeneration (heal true), at the start of a turn
       round_end    {damage: {party, foes}}               what each side's blows did this round
-      end          {winner, rounds}
+      end          {winner, rounds, loot?}               loot: what the foes that fell left, by item
     A target is written once per action, with the hit points and statuses it has after the whole action."""
 
-    def __init__(self, events, fighters, fallen):
+    def __init__(self, events, fighters, fallen, live: dict | None = None):
         self.events = events
+        self.about = {k: live[k] for k in ("kind", "where", "scene") if live and live.get(k)}
         self.fighters = {f.key: f for f in fighters}
         self.fallen = fallen
         self.cur = None
@@ -374,7 +415,7 @@ class _Tape:
         if self.events is None:
             return
         order = sorted((f for f in self.fighters.values() if f.hp > 0), key=lambda f: (-_speed(f, cfg), f.key))
-        self._add({"type": "lineup", "fighters": [
+        self._add({**{k: (list(v) if isinstance(v, (list, tuple)) else v) for k, v in self.about.items()}, "type": "lineup", "fighters": [
             {"key": f.key, "name": f.name, "side": f.side, "level": f.level, "hp": round(f.hp, 1), "max_hp": round(f.max_hp, 1),
              "mp": round(f.mp, 1), "mp_max": round(f.mp_max, 1), "order": i + 1, "power": round(f.max_hp * max(f.attack, 0.1), 2),
              "status": self._status(f)} for i, f in enumerate(order)]})
@@ -392,10 +433,13 @@ class _Tape:
             return
         self._add({"type": "round_end", "damage": {s: round(v, 1) for s, v in self.dealt.items()}})
 
-    def end(self, winner: str, rounds: int) -> None:
+    def end(self, winner: str, rounds: int, loot: dict | None = None) -> None:
         if self.events is None:
             return
-        self._add({"type": "end", "winner": winner, "rounds": rounds})
+        event = {"type": "end", "winner": winner, "rounds": rounds}
+        if loot:
+            event["loot"] = {item: round(qty, 2) for item, qty in loot.items()}
+        self._add(event)
 
     def begin(self, actor, action: str, ident: str | None = None, label: str | None = None) -> None:
         """An action starts: what everyone's hit points and statuses are now, to tell what it changed."""
@@ -491,7 +535,7 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
     loot: dict[str, float] = {}
     rounds = 0
     fled = False
-    tape = _Tape(live.setdefault("events", []) if live is not None else None, fighters, fallen)  # the structured events, beside the log
+    tape = _Tape(live.setdefault("events", []) if live is not None else None, fighters, fallen, live)  # the structured events, beside the log
     for fighter in fighters:  # battle-start mutations take hold before anyone acts
         for spec in fighter.mutations:
             if spec.get("trigger") == "battle_start" and rng.random() < spec.get("chance", 1.0):
@@ -564,17 +608,7 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
             raw *= 1 + attacker.crit_damage
             crit = True
             log.append(f"{attacker.name}'s {label} is a critical blow.")
-        if dtype in PHYSICAL:
-            damage = max(1.0, raw - target.armour)
-        else:
-            damage = max(1.0, raw - target.ward)
-        damage *= max(0.0, 1 - target.resist.get(dtype, 0.0))  # gear that shrugs off a damage type
-        if dtype == "poison":
-            damage *= max(0.0, 1 - target.poison_resist)  # venom coated gear shrugs off part of a poison blow
-        if dtype == "fire":
-            damage *= max(0.0, 1 - target.fire_resist)
-        if dtype == "frost":
-            damage *= max(0.0, 1 - target.cold_resist)
+        damage = _after_defence(target, raw, dtype)
         landed = take_hit(target, damage, attacker)
         tape.hit(struck["to"], "crit" if crit else "hit", landed, struck["aimed"] if struck["to"] is not struck["aimed"] else None)
         log.append(f"{attacker.name}'s {label} hits {target.name} for {landed:.1f} ({dtype}).")
@@ -811,7 +845,7 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
         winner = "foes"
     else:
         winner = "draw"
-    tape.end(winner, rounds)
+    tape.end(winner, rounds, loot)
     return Result(
         winner=winner, rounds=rounds, log=log,
         hp={f.key: f.hp for f in fighters}, potions_used=potions_used, fallen=fallen, loot=loot,
@@ -861,10 +895,12 @@ def party_seat(world, people) -> object | None:
     return None
 
 
-def ability_views(abilities: dict, actor, allies, enemies) -> list[dict]:
+def ability_views(abilities: dict, actor, allies, enemies, cfg: dict | None = None) -> list[dict]:
     """The actor's own abilities, in the order their skills list them, for the seat: each with its label, its mp cost,
     whether the actor can use it now (silence and mana both count), and the keys it may take this turn. A harmful
-    ability reaches the standing foes, a healing or buffing one the standing allies, a self-only one only the actor."""
+    ability reaches the standing foes, a healing or buffing one the standing allies, a self-only one only the actor.
+    With the combat config (cfg) each also says what it would do: `reason` when it is not usable (in words), and `estimate`, per target: the
+    hit chance and the damage range of a damaging ability (strike_estimate), the hit chance of a debuff, or `heal` for a healing one."""
     views = []
     for ability_id in actor.abilities:
         spec = abilities[ability_id]
@@ -879,6 +915,17 @@ def ability_views(abilities: dict, actor, allies, enemies) -> list[dict]:
                 "description": spec.get("description", "")}  # what it does, in words ('' until written: docs/DESCRIPTIONS_TODO.md)
         if spec["target"] in ("all_enemies", "all_allies"):  # hits every standing foe or ally: no target to pick
             view["area"] = True
+        if cfg is not None:
+            if not view["usable"]:
+                view["reason"] = "Silenced: you cannot use abilities now." if _has(actor, "silence") else                     f"Needs {spec['mp']:g} mana. You have {max(0.0, actor.mp):.0f}."
+            pool = {c.key: c for c in (enemies if spec["target"] in ("one_enemy", "all_enemies") else allies) if c.hp > 0}
+            if spec["kind"] == "damage":
+                power = ability_power(actor, spec)
+                view["estimate"] = {key: strike_estimate(cfg, actor, c, power, spec["type"]) for key, c in pool.items() if key in targets}
+            elif spec["kind"] == "debuff":
+                view["estimate"] = {key: {"hit": int(round(_hit_chance(cfg, actor, c) * 100))} for key, c in pool.items() if key in targets}
+            elif spec["kind"] == "heal":
+                view["heal"] = int(round(ability_power(actor, spec)))
         views.append(view)
     return views
 
@@ -898,7 +945,8 @@ def _seat_turn(seat, everyone: list[Combatant], cfg: dict, can_flee: bool = True
             "potions": actor.potions,  # how many the actor still carries, so the page can say "2 left" and not only "none left"
             "potion_targets": hurt,
         }
-        seat.abilities = ability_views(abilities, actor, allies, enemies) if abilities is not None else []
+        seat.abilities = ability_views(abilities, actor, allies, enemies, cfg) if abilities is not None else []
+        seat.estimates = {"blow": {e.key: strike_estimate(cfg, actor, e, actor.attack, actor.attack_type) for e in enemies if e.hp > 0}}  # what a plain blow would do, per foe
         seat.log = live["log"] if live is not None else None  # the fight's own log, which fills as the turns run (session.combat_act reads it)
         return seat.choose(actor, {c.key: c for c in everyone}, enemies)
     return controller

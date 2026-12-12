@@ -171,7 +171,7 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
             foes = [combatant_of_monster(room, foe_key, room.label, level=RATING_LEVEL.get(dungeon.rank, 0))]  # a level for the line-up: the dungeon's rank as one
             from .combat import seated_controllers
             fighting = standing()
-            live = {"log": [], "round": 0}  # the fight's round and turn order, for the page's timeline
+            live = {"log": [], "round": 0, "kind": "room", "where": f"{dungeon.theme.replace('_', ' ').title()}, room {index + 1}"}  # the fight's round and turn order, for the page's timeline
             result = fight(content, rng, fighting, foes, can_flee=not sealed, live=live,
                            controllers=seated_controllers(world, fighting, foes, can_flee=not sealed, live=live))  # a controlled member waits for their turn
             record["log"].extend(result.log)
