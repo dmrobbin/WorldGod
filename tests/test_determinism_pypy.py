@@ -36,3 +36,28 @@ def digest_of_age() -> str:
 
 def test_long_run_demo_seed_digest_matches_pypy_312():
     assert digest_of_age() == EXPECTED_PYPY_312
+
+
+# The scripted dungeon run (tests/playtest/scripted_playtest.py run_to_dungeon): a player's character walks to the first dungeon on the demo seed, goes in with a
+# companion and answers every fight with a blow at the first foe, until the run is over. It exercises the dungeon's layout, every foe in its rooms, the fight and
+# the party's choices end to end. CPython and PyPy give the same digest, so one pin serves both. History: e7b08f486dbb6f41 (no stat gates, 2026-12-11; was
+# d65dfd0ce71abec0 on CPython and 2130689a660d9b74 on PyPy), 09c1c915579ff715 (enemy intent: a foe's target is drawn at the end of its previous turn), then the value
+# below (several foes to a room: the dungeon's rooms hold more than one foe and each foe is weaker).
+EXPECTED_DUNGEON = "6d1801766da4b3d5"
+DUNGEON_SEED = "demo"
+DUNGEON_MAX_BEATS = 2000
+
+
+def digest_of_dungeon_run() -> tuple[str, str, int]:
+    """(digest, outcome, the beat the character entered at) of the scripted dungeon run on the demo seed."""
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parent / "playtest"))
+    import scripted_playtest
+    result = scripted_playtest.run_to_dungeon(DUNGEON_SEED, DUNGEON_MAX_BEATS)
+    return result["digest"], result["outcome"], result["entered_at_beat"]
+
+
+def test_long_run_scripted_dungeon_digest_matches():
+    digest, outcome, entered = digest_of_dungeon_run()
+    assert outcome == "cleared", f"the scripted run no longer clears its dungeon: {outcome} (entered at beat {entered})"
+    assert digest == EXPECTED_DUNGEON

@@ -9,6 +9,11 @@ except that the middle of them is always a safe room (a camp), so a party that i
 Monsters near the boss are tougher than those at the entrance (`ramp`). Every monster and the boss gives
 experience when it falls, scaled by strength.
 
+Foes: a monster room is one monster and, by the dungeon's rank, some others that stand with it (`foes` in config.yaml). A boss room is
+the boss and its retinue. When a room holds several, each is weaker than a lone monster would be (`foe_scale`), so the room is about as hard as
+before, and each gives a share of the experience and loot. The extra foes are drawn from their own random stream, so the layout of the rooms is the
+one a dungeon had before foes were added.
+
 A dungeon of rank C or higher ends in a castle: sealed rooms before the boss. Once a party enters the first of them,
 it cannot retreat. The castle holds guards who carry extra loot, and a vault that holds the largest share of the
 treasure. The boss waits at the end of it.
@@ -57,6 +62,70 @@ def _monster_room(theme_monsters: dict, mid: str, scale: float, strength: float)
                 xp=m.get("xp", 0) * strength)
 
 
+def foes_of(room) -> list:
+    """Every foe in a room that holds monsters: its own monster first, then the ones that stand with it. A room of any other kind has none.
+    (A room from a save made before foes were added has no `adds`.)"""
+    return [room, *getattr(room, "adds", ())] if room.kind in ("encounter", "boss") else []
+
+
+def foe_names(labels: list[str]) -> list[str]:
+    """The names a fight gives a room's foes, one for each label, in order: each is capitalised, and a name that two or more foes share gets a letter
+    ("Giant Spider A", "Giant Spider B"), so every foe can be told apart."""
+    names = [" ".join(w[:1].upper() + w[1:] for w in label.split(" ")) for label in labels]
+    counts = {n: names.count(n) for n in names}
+    seen: dict[str, int] = {}
+    out = []
+    for n in names:
+        if counts[n] > 1:
+            seen[n] = seen.get(n, 0) + 1
+            n = f"{n} {chr(64 + seen[n])}"
+        out.append(n)
+    return out
+
+
+def _scale_room(room: Room, share: dict) -> None:
+    """Make a foe weaker, or poorer, by the share a foe_scale entry gives ({hp, attack, reward}): its hit points and attack, and the experience and
+    loot it gives."""
+    room.hp *= share["hp"]
+    room.attack *= share["attack"]
+    room.xp *= share["reward"]
+    room.loot = {k: round(v * share["reward"], 3) for k, v in room.loot.items()}
+
+
+def _scale_for(table: dict, count: int) -> dict:
+    """The foe_scale entry for a room of this many foes (the largest entry the table has, for more)."""
+    return table[str(min(count, max(int(k) for k in table)))]
+
+
+def add_foes(cfg: dict, theme: dict, monsters: dict, room: Room, lead: str | None, rank: str, scale: float, strength: float, rng: random.Random) -> None:
+    """Give a monster room (or a boss room) the foes that stand with it, and make the group weaker to match. `lead` is the monster the room was made
+    from (None for a boss: its retinue is `boss_adds`, or else the theme's room monsters). Each add is that monster again or, by `mixed_chance`, a
+    different one from the pool. Does nothing when the dungeon's rank gives this kind of room no adds."""
+    foes_cfg = cfg["foes"]
+    boss = room.kind == "boss"
+    low, high = foes_cfg["boss" if boss else "encounter"][rank]
+    wanted = rng.randint(low, high)
+    if wanted <= 0:
+        return
+    pool = (theme.get("boss_adds") or theme["room_monsters"]) if boss else theme["room_monsters"]
+    mids: list[str] = []
+    for _ in range(wanted):
+        if lead is None:
+            lead = rng.choice(pool)  # a boss's first add: the retinue's kind
+            mids.append(lead)
+        elif rng.random() < foes_cfg["mixed_chance"]:
+            others = [m for m in pool if m != lead]
+            mids.append(rng.choice(others) if others else lead)
+        else:
+            mids.append(lead)
+    share = _scale_for(foes_cfg["foe_scale"], len(mids) + 1)
+    for mid in mids:
+        add = _monster_room(monsters, mid, scale, strength)
+        _scale_room(add, share)
+        room.adds.append(add)
+    _scale_room(room, _scale_for(foes_cfg["boss_foe_scale" if boss else "foe_scale"], len(mids) + 1))
+
+
 def generate(content, theme_id: str, spend: float, seed: str, dungeon_id: str,
              god: str = "", created: int = 0) -> Dungeon:
     """Make a dungeon of the given theme. Deterministic for a given seed and dungeon id."""
@@ -66,6 +135,7 @@ def generate(content, theme_id: str, spend: float, seed: str, dungeon_id: str,
     theme = data["themes"][theme_id]
     monsters = data["monsters"]
     rng = random.Random(f"{seed}:dungeon:{dungeon_id}")
+    foe_rng = random.Random(f"{seed}:dungeon:{dungeon_id}:foes")  # the extra foes, apart from the layout
 
     strength = strength_of(cfg, spend)
     rank = theme.get("rank") or ranks.rank_for_strength(content, strength)
@@ -85,6 +155,7 @@ def generate(content, theme_id: str, spend: float, seed: str, dungeon_id: str,
         if kind == "encounter":
             mid = rng.choice(theme["room_monsters"])
             rooms.append(_monster_room(monsters, mid, scale, strength))
+            add_foes(cfg, theme, monsters, rooms[-1], mid, rank, scale, strength, foe_rng)
         elif kind == "trap":
             rooms.append(Room(kind="trap", label="a trap", damage=cfg["trap_damage"] * scale))
         elif kind == "camp":
@@ -99,7 +170,9 @@ def generate(content, theme_id: str, spend: float, seed: str, dungeon_id: str,
             mid = rng.choice(theme["room_monsters"])
             guard = _monster_room(monsters, mid, scale, strength)
             guard.locked = True
-            guard.loot = {k: v * castle_cfg["guard_loot"] for k, v in guard.loot.items()}
+            add_foes(cfg, theme, monsters, guard, mid, rank, scale, strength, foe_rng)
+            for foe in foes_of(guard):  # every guard in the room carries the extra loot
+                foe.loot = {k: v * castle_cfg["guard_loot"] for k, v in foe.loot.items()}
             rooms.append(guard)
         vault_coin = treasure * castle_cfg["vault_share"]
         rooms.append(Room(kind="treasure", label="the vault", coin=vault_coin, locked=True))
@@ -110,6 +183,7 @@ def generate(content, theme_id: str, spend: float, seed: str, dungeon_id: str,
                       attack=boss["attack"] * boss_scale, armour=boss["armour"],
                       speed=boss["speed"], loot=dict(boss.get("loot", {})),
                       xp=boss.get("xp", 0) * strength, locked=is_castle(content, rank)))
+    add_foes(cfg, theme, monsters, rooms[-1], None, rank, strength * (1 + cfg["ramp"]), strength, foe_rng)  # the boss's retinue
 
     # The rest of the treasure is shared out in full: half over the open treasure rooms, and the boss keeps the other
     # half. With no open treasure rooms the boss keeps all of it. The vault has already taken its share.

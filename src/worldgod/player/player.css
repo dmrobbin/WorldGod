@@ -359,6 +359,7 @@ li.shut .scroll { border: 0; border-top: 1px solid var(--line); max-height: 18re
 #view-combat .init .is-now .ix, #view-combat .init .is-now .sd { color: inherit; }
 #view-combat .init .is-fallen { opacity: .4; text-decoration: line-through; }
 #view-combat .init li { min-height: 56px; }
+#fxFight { min-width: 0; }   /* a grid item of the view: without this a long turn order (five or more fighters) widens the whole page instead of scrolling inside its strip */
 .fx-roundsum { margin: var(--s2) 0; min-height: 1.5em; padding: 0 var(--s3); color: var(--ink); font: 700 var(--fs-small) var(--mono); letter-spacing: .04em; }
 .fx-roundsum:empty::before { content: " "; }
 .fx-roundsum b { color: var(--accent); }

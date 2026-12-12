@@ -400,6 +400,7 @@ class Room:
     xp: float = 0.0      # experience for defeating the monster here (the boss too)
     locked: bool = False  # a castle room: once a party enters, it cannot retreat
     chests: list = field(default_factory=list)  # treasure chests in this room (see chests.py); opened once the room is cleared
+    adds: list = field(default_factory=list)  # Rooms of kind encounter: the other foes that stand with this room's monster (dungeon.py `foes`). A save made before they existed has no `adds`: read it through dungeon.foes_of
 
 
 @dataclass

@@ -18,6 +18,7 @@ from __future__ import annotations
 import re
 
 from . import costs, knowledge, locations, schedule, travel
+from .dungeon import foes_of
 from .money import burn, person_account, transfer, treasury_of
 from .names import upfirst
 from .rules import coin_of
@@ -120,8 +121,9 @@ def _guide_foes(world, content, person) -> list:
     for dungeon in sorted(world.dungeons.values(), key=lambda d: d.id):
         if dungeon.status == "open" and known_to(person, dungeon):
             for room in dungeon.rooms:
-                if room.kind in ("encounter", "boss") and room.label and room.label not in found:
-                    found[room.label] = room
+                for foe in foes_of(room):  # a room's own monster and the foes that stand with it
+                    if foe.label and foe.label not in found:
+                        found[foe.label] = foe
     return sorted(found.items())
 
 

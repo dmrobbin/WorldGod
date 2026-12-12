@@ -27,6 +27,8 @@ def describe(dungeon) -> list[str]:
             detail = "camp: a safe place to rest"
         else:
             detail = "treasure room"
+        for add in getattr(room, "adds", ()):
+            detail += f"; with {add.label}: hp {add.hp:.1f}, attack {add.attack:.1f}"
         if room.coin:
             detail += f" (coin {room.coin:.1f})"
         lines.append(f"  {number:2d}. {detail}")

@@ -21,6 +21,7 @@ Rules:
 from __future__ import annotations
 
 from . import dungeon_ops, power, ranks
+from .dungeon import foe_names, foes_of
 from .combat import Combatant, camp_gain, combatant_of_monster, combatant_of_person, fight
 from .model import Event, Party
 from .rules import is_human
@@ -156,9 +157,11 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
                  "party_hp": []}
         record["rooms"].append(entry)
         if room.kind in ("encounter", "boss"):
+            group = foes_of(room)  # the room's own monster first, then the foes that stand with it
+            names = foe_names([f.label for f in group])
             if room_seat is not None and not sealed:  # the party may retreat here, so the seat decides: fight or retreat
                 answer = room_seat.ask({"id": f"room-{index}", "kind": "room", "room": index, "room_kind": room.kind,
-                                        "label": room.label, "question": "fight or retreat",
+                                        "label": _names_text(names), "foes": names, "question": "fight or retreat",
                                         "options": ["fight", "retreat"]})
                 if answer.get("choice") == "retreat":
                     entry["outcome"] = "retreated"
@@ -166,18 +169,21 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
                     snap(entry)
                     outcome = "retreated"
                     break
-            foe_key = f"{index}-foe"
             from .wild import RATING_LEVEL
-            foes = [combatant_of_monster(room, foe_key, room.label, level=RATING_LEVEL.get(dungeon.rank, 0))]  # a level for the line-up: the dungeon's rank as one
+            foe_keys = [f"{index}-foe" if n == 0 else f"{index}-foe-{n + 1}" for n in range(len(group))]  # the room's own monster keeps the plain key
+            foes = [combatant_of_monster(f, key, name, level=RATING_LEVEL.get(dungeon.rank, 0))  # a level for the line-up: the dungeon's rank as one
+                    for f, key, name in zip(group, foe_keys, names)]
             from .combat import seated_controllers
             fighting = standing()
             live = {"log": [], "round": 0, "kind": "room", "where": f"{dungeon.theme.replace('_', ' ').title()}, room {index + 1}"}  # the fight's round and turn order, for the page's timeline
             result = fight(content, rng, fighting, foes, can_flee=not sealed, live=live,
                            controllers=seated_controllers(world, fighting, foes, can_flee=not sealed, live=live))  # a controlled member waits for their turn
             record["log"].extend(result.log)
-            entry["fight"] = {"foe": room.label, "winner": result.winner, "rounds": result.rounds}
+            entry["fight"] = {"foe": _names_text(names), "foes": names, "winner": result.winner, "rounds": result.rounds}
             from . import lore
-            lore.learn_foe(world, content, people, fighters, room, foe_key in result.fallen)  # a controlled member now knows this foe a little better
+            for label in dict.fromkeys(f.label for f in group):  # a controlled member now knows each kind of foe a little better (once for each kind)
+                kind = [(f, key) for f, key in zip(group, foe_keys) if f.label == label]
+                lore.learn_foe(world, content, people, fighters, kind[0][0], any(key in result.fallen for _, key in kind))
             for key in fighters:
                 if key in people and key in result.hp:
                     fighters[key].hp = result.hp[key]
@@ -188,10 +194,11 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
                             0, people[key].inventory.get(combat_cfg["potion_item"], 0) - result.potions_used[key])
                         fighters[key].potions = int(people[key].inventory.get(combat_cfg["potion_item"], 0))
                     settle(key)
-            if foe_key in result.fallen:  # a kill: everyone still standing shares its experience
-                for key in fighters:
-                    if key in people and fighters[key].hp > 0 and key not in downed:
-                        xp_earned[key] += room.xp
+            for f, foe_key in zip(group, foe_keys):
+                if foe_key in result.fallen:  # a kill: everyone still standing shares its experience
+                    for key in fighters:
+                        if key in people and fighters[key].hp > 0 and key not in downed:
+                            xp_earned[key] += f.xp
             for material, amount in result.loot.items():
                 record["loot"][material] = record["loot"].get(material, 0.0) + amount
                 party.stash[material] = party.stash.get(material, 0.0) + amount
@@ -299,6 +306,11 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
     record["xp_by"] = {person.id: round(xp_earned[person.id], 2) for person in survivors}
     record["hurt"] = [person.name for person in survivors if person.id not in downed and fighters[person.id].hp < fighters[person.id].max_hp - 1e-6]
     return _finish(world, record)
+
+
+def _names_text(names: list[str]) -> str:
+    """A room's foes in words: "Skeleton", "Skeleton and Ghoul", "Skeleton Knight, Skeleton A and Skeleton B"."""
+    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
 
 
 def _open_room_chests(room, index: int, opened: list, record: dict) -> None:

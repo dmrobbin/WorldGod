@@ -571,6 +571,34 @@ dungeons:                  # generated labyrinths of monsters and treasure, each
   trap_damage: 3           # damage a trap room deals to each member of the party, before any armour
   ramp: 0.5                # rooms near the boss are this much tougher than the entrance
   boss_scale: 1.2          # the boss is this much tougher than a standard room of its dungeon
+  foes:                    # several foes to a room (dungeon.py add_foes): how many stand with a room's own monster, by the dungeon's rank, as [fewest, most]
+    encounter:             #   an ordinary room (and a castle's guard rooms)
+      F: [0, 1]
+      E: [0, 2]
+      D: [1, 2]
+      C: [1, 3]
+      B: [1, 3]
+      A: [2, 3]
+    boss:                  #   the boss's retinue, from the theme's `boss_adds` (or else its room monsters)
+      F: [1, 1]
+      E: [1, 2]
+      D: [1, 2]
+      C: [2, 3]
+      B: [2, 3]
+      A: [2, 4]
+    mixed_chance: 0.5      # chance each extra foe is a different monster of the theme, when the theme has another
+    # A room with several foes is not several times harder: every foe in it is weaker than a lone one, by how many foes the room holds (the largest entry
+    # serves for more; the counts are quoted so the studio's settings page can address them). hp and attack are shares of what a lone monster of this dungeon has; reward is the share of the experience and loot each foe gives.
+    foe_scale:             #   every ordinary foe, and the retinue of a boss
+      "2": {hp: 0.62, attack: 0.62, reward: 0.50}
+      "3": {hp: 0.46, attack: 0.43, reward: 0.34}
+      "4": {hp: 0.36, attack: 0.33, reward: 0.27}
+      "5": {hp: 0.30, attack: 0.26, reward: 0.22}
+    boss_foe_scale:        #   the boss itself, when it has a retinue: it stays much nearer to a lone boss, and still gives all its experience and loot (its retinue's is on top)
+      "2": {hp: 0.85, attack: 0.80, reward: 1.0}
+      "3": {hp: 0.75, attack: 0.70, reward: 1.0}
+      "4": {hp: 0.65, attack: 0.60, reward: 1.0}
+      "5": {hp: 0.60, attack: 0.55, reward: 1.0}
   expires_after: 2400      # beats before an uncleared dungeon collapses and returns its power to the god (2400 beats is 10 days)
   safe_room_before_boss: true  # the middle room before the boss is always a safe room where a camp kit works
   player_reserve_beats: 480   # a dungeon a player hears of or sets out for is theirs this long: the guilds' parties leave it alone (reservations.py)

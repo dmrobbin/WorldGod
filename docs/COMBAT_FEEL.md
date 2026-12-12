@@ -136,3 +136,33 @@ Then the 30-minute G8 playtest.
   Not a skipped run: the world sim fights rarely (4 `combat.fight` calls in the first 12 days on alpha) and none of them moved a death count. Bulk balance is not moved; the foe's choice is the same
   kind of draw taken one turn earlier, and the target distribution is unchanged.
 - **Tests:** `tests/test_enemy_intent.py` (12). Full suite under PyPy: 1896 passed, 26 skipped.
+
+## Step 6 done (Thane, 2026-12-11): several foes to a dungeon room
+
+- **How many** (`dungeons.foes` in config.yaml, `dungeon.add_foes`): a monster room (and a castle's guard rooms) holds its own monster plus `[fewest, most]` more by the dungeon's rank: F 0-1, E 0-2,
+  D 1-2, C 1-3, B 1-3, A 2-3. A boss room holds the boss plus a retinue: F 1, E 1-2, D 1-2, C 2-3, B 2-3, A 2-4. So a rank F dungeon has two-foe boss rooms, and a rank A room can hold five.
+- **Which**: each add is the room's monster again or, with `mixed_chance` (0.5), a different monster of the theme's `room_monsters` (a theme with one monster cannot mix). A boss's retinue comes from the
+  theme's `boss_adds` if it has one, else its room monsters (no theme sets `boss_adds` yet). The extras are drawn from their own random stream, so the layout of every dungeon (which rooms, which monster) is
+  unchanged; only the extra foes are new.
+- **Names** (`dungeon.foe_names`): each foe is capitalised and two of a kind get letters: "Skeleton A", "Skeleton B", "Ghoul"; the boss keeps its name. Keys are `<room>-foe`, `<room>-foe-2`, ... and
+  only the room's own monster can be the boss (the "boss" telegraph and the boss flag follow it). The room's fight question now names all of them ("Skeleton Knight, Skeleton and Ghoul: Fight or retreat?"),
+  and a room record's fight has `foes` as well as `foe`.
+- **Scaling** (`foe_scale`, `boss_foe_scale`, keyed by the number of foes in the room, as quoted strings so the studio's settings page can address them): each foe is weaker than a lone monster. Ordinary
+  foes (and a retinue) at 2 / 3 / 4 / 5 foes have 62 / 46 / 36 / 30% of the hit points and 62 / 43 / 33 / 26% of the attack; the boss with a retinue keeps 85 / 75 / 65 / 60% of its hit points and 80 / 70 / 60 / 55% of its attack.
+  Armour stays the monster's own.
+- **Rewards**: every foe that falls pays its experience to the fighters still standing and leaves its loot. An ordinary foe's experience and loot is 50 / 34 / 27 / 22% of a lone monster's at 2 / 3 / 4 / 5 foes
+  (so a room pays about 1.0 to 1.1 times what it did, not 3 times); the boss keeps all its experience and loot and its retinue's comes on top; castle guards all carry the doubled loot. Loot can be a fraction of
+  an item (the party's stash already held fractions).
+- **Balance, measured** (`sandbox`-style trials: a party of four, one world per setup, 80 runs each, levels F 1-3, E 3-5, D 8-12, C 16-22, two themes, camp kit, no potions; before -> after): clear 93% -> 93%, wipe 4% -> 4%,
+  retreat 3% -> 3%, deaths per run 0.27 -> 0.24, downed 0.81 -> 0.71. By rank: E 99 -> 99, D 86 -> 89, C 86 -> 85 (wipes 14 -> 15). Ranks B and A at levels 30-50 without mythril (40 runs, 10 setups): clear 98% -> 96%, wipe 2% -> 5%, deaths 0.23 -> 0.26 (a little harder at the top, inside the noise of 400 runs).
+  Experience per run is about 10% higher (more foes fall for the same rate of winning). The first guess (foes at 65 / 50 / 42% with no allowance for the focus-fire that kills them one by one) lowered
+  the rank C clear rate from 87% to 50%; the shares above are what brought it back.
+- **100-day bar** (alpha, beta, gamma; before -> after, deterministic, same rows as Step 5): population at day 100 538 -> 556, 527 -> 580, 527 -> 529; deaths 922 -> 967, 1034 -> 1008, 990 -> 990; famine 400 each; crown treasury mean 2973 -> 2971,
+  2907 -> 2919, 2906 -> 2906. The world's own parties only run rank F dungeons in 100 days (12 to 19 runs a seed), and every one is cleared with no deaths before and after; what moves is how much experience those runs pay, so the
+  population drifts a little (a noise-sized change, one seed unmoved). The harder ranks are covered by the trials above, not by the bar.
+- **Page**: the line-up, target chips, intent chips and "aimed at" marks already handled several foes. One bug found by playing three foes at 375: five fighters made the turn-order strip wider than the phone and the
+  whole page scrolled sideways (the view's grid item had no `min-width: 0`); the strip now scrolls inside itself. That also fixed four or more fighters in any fight.
+- **Digests**: 30-cycle playtest `e49d315290805e39` and the 30-beat age `1dde70faf71cfeb0` unchanged. The scripted dungeon `09c1c915579ff715` -> `6d1801766da4b3d5` on CPython and PyPy alike, still cleared at beat 792
+  (the first room now holds more foes, so the fight and the run's xp differ). The dungeon digest is now pinned by `test_long_run_scripted_dungeon_digest_matches` in tests/test_determinism_pypy.py (RUN_SLOW=1).
+- **Tests**: `tests/test_dungeon_foes.py` (21), and `test_a_dungeon_monster_gives_experience_scaled_by_strength` now allows for a share. Not built: wild encounters (still one foe), and the field guide writes up
+  each foe's kind once.

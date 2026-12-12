@@ -148,8 +148,11 @@ def test_a_dungeon_monster_gives_experience_scaled_by_strength(content):
     dungeon = generate(content, "undead", 60, "xp-scale", "d")
     monster = next(r for r in dungeon.rooms if r.kind == "encounter")
     assert monster.xp > 0
+    share = 1.0  # a room with company pays each foe a share of the lone monster's experience (tests/test_dungeon_foes.py)
+    if monster.adds:
+        share = content.config["dungeons"]["foes"]["foe_scale"][str(min(len(monster.adds) + 1, 5))]["reward"]
     assert monster.xp == pytest.approx(content.dungeons["monsters"][
-        next(k for k, v in content.dungeons["monsters"].items() if v["label"] == monster.label)]["xp"] * dungeon.strength)
+        next(k for k, v in content.dungeons["monsters"].items() if v["label"] == monster.label)]["xp"] * dungeon.strength * share)
 
 
 # --- the brood lair -----------------------------------------------------------------
