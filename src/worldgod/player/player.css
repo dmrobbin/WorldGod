@@ -113,6 +113,7 @@ h1:focus-visible, h2:focus-visible, main:focus-visible { outline-offset: 4px; }
 .btn:hover:not([disabled]):not([aria-disabled="true"]) { background: var(--hover); }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .btn.primary:hover:not([disabled]):not([aria-disabled="true"]) { background: #8cc4ff; }
+.btn.primary:focus-visible, .window .btn.primary:focus-visible { outline: 2px solid var(--ink); outline-offset: -5px; }   /* a blue ring on a blue button is not a ring */
 .btn.danger { border-color: var(--danger); color: var(--danger); }
 .btn.danger:hover:not([disabled]):not([aria-disabled="true"]) { background: rgba(255, 125, 134, 0.14); }
 .btn.danger.fill { background: var(--danger); color: var(--danger-ink); }
@@ -455,17 +456,9 @@ li.shut .scroll { border: 0; border-top: 1px solid var(--line); max-height: 18re
 .fx-target input { position: absolute; opacity: 0; pointer-events: none; }
 .fx-target label:has(input:checked) { border-color: var(--danger); background: rgba(255, 125, 134, .08); }
 .fx-target label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }
-.fx-recap table { width: 100%; border-collapse: collapse; font-size: var(--fs-small); }
-.fx-recap th, .fx-recap td { text-align: left; padding: 6px var(--s2); border-top: 1px solid var(--line); vertical-align: baseline; }
-.fx-recap thead th { border-top: 0; font: 600 .6875rem var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--muted); }
-.fx-recap td.n, .fx-recap th.n { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
-.fx-recap ul { display: grid; gap: 2px; font-size: var(--fs-small); }
-.fx-ul { display: grid; gap: 2px; padding: var(--s2) var(--s4); font-size: var(--fs-small); }
 .fx-grid.solo { grid-template-columns: minmax(0, 1fr); grid-template-areas: "cmd"; max-width: 640px; }
+.fx-grid.logonly { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "log"; }
 .fx-log li.scene { color: var(--ink); }
-.fx-wild .beast .b { display: grid; gap: 2px; }
-.fx-wild .beast .look { color: var(--ink); }
-.fx-recap .acts { display: flex; flex-wrap: wrap; gap: var(--s2); }
 
 /* The log */
 .fx-log .fx-scroll { max-height: 440px; overflow-y: auto; }
@@ -481,12 +474,56 @@ li.shut .scroll { border: 0; border-top: 1px solid var(--line); max-height: 18re
 .fx-log li.tick { font-style: italic; }
 .fx-log li.empty-log { border-left-color: transparent; }
 
-/* The wild opening */
-.fx-wild .scene { font-size: 1.0625rem; line-height: 1.5; max-width: 60ch; }
-.fx-wild .beast { display: grid; gap: 2px; padding: var(--s3) var(--s4); border: 1px solid #6b3a42; background: rgba(255, 125, 134, .05); max-width: 420px; }
-.fx-wild .beast b { font-size: var(--fs-title); }
-.fx-wild .beast .look { color: var(--ink); }
-.fx-wild .beast small { color: var(--muted); }
+/* The VS screen (every fight opens on it): your side, a VS mark, the foes. A wild fight's System lines sit above, in amber (the window is .hot .alert then);
+   a dungeon room's fight is blue all through. On a phone the two sides stack with the mark between. */
+.fx-vs > .in { padding: var(--s3) var(--s4) var(--s4); }
+.fx-vs h3 { margin: var(--s2) 0 var(--s1); font: 800 1.125rem/1.2 var(--sans); text-transform: uppercase; letter-spacing: .02em; overflow-wrap: anywhere; }
+.fx-vs .scene { font-size: 1.0625rem; line-height: 1.5; max-width: 60ch; color: var(--ink); }
+.vs-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: var(--s4); align-items: center; margin: var(--s4) 0 var(--s3); }
+.vs-side { min-width: 0; align-self: start; }
+.vs-side ul { display: grid; gap: var(--s2); }
+.vs-h { margin-bottom: var(--s2); font: 700 var(--fs-label)/1.2 var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; }
+.vs-side.party .vs-h { color: var(--accent); } .vs-side.foes .vs-h { color: var(--danger); }
+.vs-box { display: grid; gap: 2px; min-width: 0; padding: var(--s2) var(--s3); border: 1px solid var(--line); border-left: 3px solid var(--accent); background: rgba(90, 169, 255, .05); }
+.vs-box.side-foes { border-color: #6b3a42; border-left-color: var(--danger); background: rgba(255, 125, 134, .05); }
+.vs-name { font-size: var(--fs-title); font-weight: 700; overflow-wrap: anywhere; }
+.vs-meta { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s2); color: var(--muted); font: 600 var(--fs-label) var(--mono); }
+#view-combat .vs-meta .skull { width: 1.6em; height: 1.6em; }
+.vs-look { color: var(--ink); font-size: var(--fs-small); }
+.vs-mark { display: grid; place-items: center; }
+.vs-mark span { padding: var(--s2) var(--s3); border: 2px solid var(--line-hi); font: 800 1.75rem/1 var(--sans); letter-spacing: .1em; color: var(--ink); background: var(--panel-solid);
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
+.fx-vs .acts { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s3); }
+@media (max-width: 760px) {
+  .vs-grid { grid-template-columns: minmax(0, 1fr); gap: var(--s3); }
+  .vs-mark { justify-self: stretch; grid-template-columns: 1fr auto 1fr; gap: var(--s3); align-items: center; }
+  .vs-mark::before, .vs-mark::after { content: ""; height: 2px; background: var(--line); }
+  .vs-mark span { grid-column: 2; font-size: 1.375rem; }
+}
+
+/* The conclusion: the result, four numbers, a table of what each of your side did, what was found, and the levels it reaches. Blue and green and red: amber is the System's alone. */
+.fx-outro .oc-body { display: grid; gap: var(--s3); padding: var(--s3) var(--s4); }
+.oc-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--s3); }
+.oc-res { font: 800 2rem/1 var(--sans); letter-spacing: .04em; text-transform: uppercase; }
+.oc-res.victory { color: var(--good); } .oc-res.defeat { color: var(--danger); } .oc-res.fled, .oc-res.draw { color: var(--accent); }
+.oc-sub { color: var(--muted); }
+.oc-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s2); }
+.oc-stats > div { display: grid; gap: 2px; padding: var(--s2) var(--s3); border: 1px solid var(--line); background: rgba(90, 169, 255, .05); min-width: 0; }
+.oc-stats dt { font: 600 var(--fs-label)/1.2 var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--muted); }
+.oc-stats dd { font: 800 1.25rem/1.2 var(--mono); font-variant-numeric: tabular-nums; }
+.oc-stats dd small { display: block; font: 600 .6875rem/1.3 var(--sans); color: var(--muted); }
+.oc-table { width: 100%; border-collapse: collapse; font-size: var(--fs-small); }
+.oc-table th, .oc-table td { text-align: left; padding: 6px var(--s2); border-top: 1px solid var(--line); vertical-align: baseline; }
+.oc-table thead th { border-top: 0; font: 600 .6875rem var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--muted); }
+.oc-table td.n, .oc-table th.n { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; width: 4.5em; }
+.oc-table tbody th { font-weight: 600; overflow-wrap: anywhere; }
+.oc-table small { display: block; color: var(--muted); font-weight: 400; }
+.oc-sec h4 { margin-bottom: var(--s1); font: 700 var(--fs-label)/1.2 var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--muted); }
+.oc-sec ul { display: grid; gap: 2px; font-size: var(--fs-small); overflow-wrap: anywhere; }
+.oc-sec .none { color: var(--muted); font-size: var(--fs-small); }
+.oc-lv { color: var(--good); font-weight: 700; }
+.fx-outro .acts { display: flex; flex-wrap: wrap; gap: var(--s2); padding: 0 var(--s4) var(--s4); }
+@media (max-width: 480px) { .oc-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .oc-res { font-size: 1.625rem; } }
 
 /* Motion: only when the player has not asked for less (the checkbox above previews that) */
 #view-combat .float { animation: fx-float 1.3s cubic-bezier(.2, .8, .3, 1) both; }

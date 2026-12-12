@@ -1,8 +1,8 @@
 /* The fight screen, and a dungeon room's question (docs/COMBAT_FEEL.md). A fight runs on the server and waits only on the player's turn; its structured events
    (combat._Tape) come from /api/combat/state?since=&fight= and this page queues them and plays them at its own pace: the line-up, then each action (the one acting is
-   lit, a card says what happened, a number floats on the target and its bar drops), a log grouped by round, a summary line at each round's end, and a recap.
-   The player's own turn opens the command window only when every queued event has been shown. A wild fight opens with the lines that announced it and what you can
-   tell of the monster. The screen stays up after the end until the recap is closed. The page polls fast while a fight is on screen, and slowly the rest of the time
+   lit, a card says what happened, a number floats on the target and its bar drops), a log grouped by round, a summary line at each round's end, and a conclusion.
+   The player's own turn opens the command window only when every queued event has been shown. Every fight opens on the VS screen (your side, the foes, then Fight; a wild
+   fight's System lines sit above it) and ends on the conclusion screen (the server's `outro`). The screen stays up after the end until the conclusion is closed. The page polls fast while a fight is on screen, and slowly the rest of the time
    (ambient), so a fight that starts while the player is looking elsewhere, or after a reload, is never left waiting unseen. The popover is screen_combat_tip.js. */
 (function () {
   'use strict';
@@ -28,13 +28,14 @@
   // ---- What the page keeps ---------------------------------------------------------------------------------------------
   let pollTimer = null, pollMode = 'off';       // off | ambient | fast
   let inflight = false;
-  let phase = 'idle';                           // idle | opening (a wild fight's first screen) | fight (playing, deciding, or the recap) | room (a dungeon room's question)
+  let phase = 'idle';                           // idle | opening (the VS screen) | fight (playing, deciding) | outro (the conclusion) | room (a dungeon room's question)
   let fightNo = null, cursor = -1;              // which fight the page's cursor belongs to, and the last event it has been sent
   let queue = [], history = [], F = {}, orderKeys = [], acted = new Set(), activeKey = null, round = 0, info = {};
   let waitView = null, acting = false;          // the turn or room the server is waiting on; an answer is on its way
   let playTimer = null, paused = false, decision = false, finished = false, skipping = false, seenFirst = false;
   let target = null, pendingAbility = null, logRound = null, endEvent = null, startCycle = -1, decisionKey = '';
   let ME = null;
+  let outroData = null, outroTries = 0;         // the server's conclusion for the fight on screen (`outro`), and how often the page has waited for it
 
   const hasCharacter = () => !!(WG.state && WG.state.character);
   const mine = k => k === ME;
@@ -74,14 +75,15 @@
       if (v.fight !== fightNo) {
         // A different fight from the one the cursor is in. A fight already over when the page first looks (a reload) is not replayed.
         if (fightNo == null && !seenFirst && v.events_over) { fightNo = v.fight; cursor = v.cursor; seenFirst = true; return; }
-        if (phase === 'fight' && finished) { seenFirst = true; waitView = v.waiting ? v : null; return; }   // the recap is still up: the next fight waits for it
+        if ((phase === 'fight' && finished) || phase === 'outro') { seenFirst = true; waitView = v.waiting ? v : null; return; }   // the conclusion is still up: the next fight waits for it
         newFight(v.fight);
       }
       seenFirst = true;
       if (v.events.length) { queue.push.apply(queue, v.events); cursor = v.cursor; }
+      if (v.outro) outroData = v.outro;
     } else if (!('events' in v)) seenFirst = true;
     if (!acting) waitView = v.waiting ? v : null;
-    if (phase === 'fight' && finished) return;
+    if ((phase === 'fight' && finished) || phase === 'outro') return;
     const room = waitView && waitView.kind === 'room';
     if (!engaged()) {
       if (queue.length) openFight();            // a fight that was fought (a companion's blow may have ended it) is shown before the next room's question, however quick it was
@@ -98,7 +100,7 @@
   function newFight(no) {
     clearTimeout(playTimer); playTimer = null;
     queue = []; history = []; F = {}; orderKeys = []; acted = new Set(); activeKey = null; round = 0; info = {};
-    paused = false; decision = false; finished = false; skipping = false; target = null; pendingAbility = null; logRound = null; endEvent = null; decisionKey = '';
+    paused = false; decision = false; finished = false; skipping = false; target = null; pendingAbility = null; logRound = null; endEvent = null; decisionKey = ''; outroData = null;
     fightNo = no; cursor = -1;
     $('foeList').innerHTML = ''; $('sideList').innerHTML = ''; $('combatOrder').innerHTML = ''; $('combatLog').innerHTML = ''; $('fxCardBody').textContent = '';
     $('fxSum').textContent = ''; $('combatError').textContent = ''; $('combatCommands').innerHTML = ''; $('combatMsg').textContent = '';
@@ -113,10 +115,12 @@
     WG.combatActive = p !== 'idle';
     WG.combatView = p === 'idle' ? null : {kind: p === 'room' ? 'room' : 'turn'};
     $('fxOpen').hidden = p !== 'opening';
-    $('fxFight').hidden = !(p === 'fight' || p === 'room');
-    const solo = p === 'room';
-    ['fxTop', 'fxSum', 'battleBoxes', 'fxCard', 'fxLogWin'].forEach(id => { $(id).hidden = solo; });
-    $('fxGrid').classList.toggle('solo', solo);
+    $('fxOutro').hidden = p !== 'outro';
+    $('fxFight').hidden = !(p === 'fight' || p === 'room' || p === 'outro');
+    const solo = p === 'room', out = p === 'outro';   // a room's question shows only the command window; the conclusion keeps the fight's log below it
+    ['fxTop', 'fxSum', 'battleBoxes', 'fxCard'].forEach(id => { $(id).hidden = solo || out; });
+    $('fxLogWin').hidden = solo; $('fxCmd').hidden = out;
+    $('fxGrid').classList.toggle('solo', solo); $('fxGrid').classList.toggle('logonly', out);
     if (p === 'idle') { WG.goalOverride = null; WG.goalOverrideTag = null; WG.combatVitals = null; WG.fxTip.close(); }
     WG.layout(); WG.renderGoal(); WG.renderVitals();
     settleTimer();
@@ -129,14 +133,22 @@
   function openFight() {
     startCycle = WG.state && WG.state.last_cycle ? WG.state.last_cycle.cycle : -1;
     const first = queue.find(e => e.type === 'lineup');
-    if (first && first.kind === 'wild' && first.scene && first.scene.length && !history.length) { drawOpening(first); show('opening'); goal('Next', 'Something is on the road: begin the fight'); $('fxOpenT').focus({preventScroll: true}); return; }
+    if (first && !history.length) { drawOpening(first); show('opening'); goal('Next', first.kind === 'wild' ? 'Something is on the road: begin the fight' : 'The fight is about to begin'); $('fxOpenFight').focus({preventScroll: true}); return; }
     show('fight'); goal('Watch', 'The fight is starting'); updateControls();
   }
+  // the VS screen: one box for each fighter. A foe far beyond you shows the skull for its level and no rank (the server leaves both out).
   function drawOpening(e) {
-    $('fxScene').innerHTML = e.scene.map(t => '<p class="scene">' + esc(t) + '</p>').join('');
-    const foes = e.fighters.filter(f => f.side === 'foes');
-    $('fxBeast').innerHTML = foes.map(f => '<div class="b"><b>' + esc(f.name) + '</b> <span class="lv">' + lvHtml(f) + '</span><span class="look">' + esc(look(f)) + '</span>' +
-      (f.far_above ? '<small>' + esc(lvText(f)) + '.</small>' : '') + '</div>').join('');
+    const wild = e.kind === 'wild' && e.scene && e.scene.length;
+    $('fxOpen').className = 'window fx-vs ' + (wild ? 'hot alert' : 'cool');
+    $('fxVsSrc').hidden = !wild;
+    $('fxOpenT').textContent = wild ? 'Something on the road' : e.where ? 'Fight in ' + e.where : 'Fight';
+    $('fxScene').innerHTML = wild ? e.scene.map(t => '<p class="scene">' + esc(t) + '</p>').join('') : '';
+    const named = f => { const same = e.fighters.filter(x => x.name === f.name && x.side === f.side); return same.length > 1 ? f.name + ' ' + String.fromCharCode(65 + same.indexOf(f)) : f.name; };
+    const box = f => '<li class="vs-box side-' + f.side + '"><span class="vs-name">' + esc(named(f)) + (f.key === ME ? ' <span class="tag">You</span>' : '') + '</span>' +
+      '<span class="vs-meta">' + (f.rank ? '<span>Rank ' + esc(f.rank) + '</span>' : '') + (lvHtml(f) ? '<span>' + lvHtml(f) + '</span>' : '') + (f.far_above ? '<span>Far beyond you</span>' : '') + '</span>' +
+      (f.side === 'foes' && f.look ? '<span class="vs-look">' + esc(look(f)) + '</span>' : '') + '</li>';
+    $('vsParty').innerHTML = e.fighters.filter(f => f.side === 'party').sort((a, b) => (b.key === ME) - (a.key === ME)).map(box).join('');   // you first
+    $('vsFoes').innerHTML = e.fighters.filter(f => f.side === 'foes').map(box).join('');
   }
   $('fxOpenFight').addEventListener('click', () => { show('fight'); goal('Watch', 'The fight is starting'); updateControls(); pump(); $('cmdHead').focus({preventScroll: true}); });
 
@@ -306,7 +318,7 @@
   function dwell(e) {
     const u = UNIT[speedNow()] || UNIT.normal;
     if (!e) return u;
-    if (e.type === 'lineup') return u * 2.2;
+    if (e.type === 'lineup') return u * 1.2;   // the VS screen has already shown who is here
     if (e.type === 'round_start') return u * 0.6;
     if (e.type === 'tick') return u * 0.7;
     if (e.type === 'intent') return u * 1.3;
@@ -324,9 +336,7 @@
       e.fighters.forEach(f => { $(f.side === 'foes' ? 'foeList' : 'sideList').appendChild(buildBox(f)); });
       $('fxTitle').firstChild.textContent = (e.where ? 'Fight in ' + e.where : e.kind === 'wild' ? 'Fight on the road' : 'Fight') + ' ';
       refreshAll(); renderStrip();
-      const col = side => '<ul>' + e.fighters.filter(f => f.side === side).map(f => '<li><b>' + esc(dn(f.key)) + '</b> ' +
-        (side === 'party' ? '<small>level ' + f.level + '</small>' : '<small>' + lvHtml(f) + ' ' + esc(look(f)) + ' ' + esc(f.condition) + '</small>') + '</li>').join('') + '</ul>';
-      setCard('<p class="lab">Line-up</p><div class="lineup"><div><p class="lab side-party-card">Your side</p>' + col('party') + '</div><div><p class="lab side-foes-card">Foes</p>' + col('foes') + '</div></div>' +
+      setCard('<p class="lab">Line-up</p><p class="what">' + e.fighters.filter(f => f.side === 'party').map(f => esc(dn(f.key))).join(', ') + ' against ' + e.fighters.filter(f => f.side === 'foes').map(f => esc(dn(f.key))).join(', ') + '.</p>' +
         '<p class="hint">Turn order: ' + e.fighters.map(f => esc(dn(f.key))).join(', ') + '.</p>', '');
       (info.scene || []).forEach(t => addLog('<b>' + esc(t) + '</b>', 'scene'));
       addLog('<b>Line-up.</b> ' + e.fighters.filter(f => f.side === 'party').map(f => esc(dn(f.key))).join(', ') + ' against ' + e.fighters.filter(f => f.side === 'foes').map(f => esc(dn(f.key))).join(', ') + '.');
@@ -624,67 +634,56 @@
     syncTargets(); showWatching(); poll(); step(false);
   }
 
-  // ---- The end: card, then the recap -----------------------------------------------------------------------------------
+  // ---- The end: the closing card, then the conclusion ------------------------------------------------------------------
+  // The conclusion's numbers come from the server (combat.outro_of, in /api/combat/state as `outro`), worked out from the fight's own events; this page adds nothing up.
+  // It is shown when the last event has played (and at once after Skip); if the server has not yet said what the fight paid, it waits a moment for that.
   function finish(e, instant) {
     finished = true; endEvent = e; decision = false; skipping = false; clearTimeout(playTimer); playTimer = null;
     updateControls();
-    setTimeout(recap, instant || reduced() ? 0 : dwell(e));
-    refreshNews(0);
+    outroTries = 0;
+    setTimeout(showOutro, instant || reduced() ? 0 : dwell(e));
   }
-  let news = [];
-  async function refreshNews(n) {
-    if (info.kind !== 'wild') return;
-    await WG.refresh();
-    const lc = WG.state && WG.state.last_cycle;
-    if (lc && lc.cycle > startCycle && lc.events && lc.events.length) {
-      const said = (info.scene || []);
-      news = lc.events.map(x => x.text).filter(t => t && said.indexOf(t) < 0);
-      drawNews();
-    } else if (n < 5 && phase === 'fight') setTimeout(() => refreshNews(n + 1), 800);
-  }
-  const itemName = k => String(k).replace(/_/g, ' ');
-  function drawNews() {
-    const el = document.getElementById('fxNews'); if (!el) return;
-    el.innerHTML = news.length ? '<h4 class="cmd-group-t">After the fight</h4><ul class="fx-ul">' + news.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>' : '';
-  }
-  function recap() {
+  const itemQty = q => String(Math.round(q * 10) / 10);
+  const num = x => String(Math.round(x));
+  const RESULT = {victory: 'Victory', defeat: 'Defeat', fled: 'Fled', draw: 'No winner'};
+  function showOutro() {
     if (phase !== 'fight' || !endEvent) return;
-    const rows = {};
-    Object.values(F).forEach(f => { rows[f.key] = {name: dn(f.key), side: f.side, dealt: 0, taken: 0, by: []}; });
-    history.forEach(e => {
-      if (e.type === 'turn') e.targets.forEach(t => {
-        if (!rows[e.actor] || !rows[t.key]) return;
-        if (t.amount) { rows[e.actor].dealt += t.amount; rows[t.key].taken += t.amount; }
-        if (t.fell && t.side === 'foes') rows[e.actor].by.push(dn(t.key) + ' (round ' + e.round + ')');
-      });
-      if (e.type === 'tick' && rows[e.actor]) rows[e.actor].taken += e.amount;
-    });
-    const party = Object.values(rows).filter(r => r.side === 'party');
-    const tot = k => party.reduce((s, r) => s + r[k], 0);
-    const won = endEvent.winner === 'party';
-    const head = won ? 'Victory in ' + endEvent.rounds + ' round' + (endEvent.rounds === 1 ? '' : 's') + '.' : endEvent.winner === 'fled' ? 'You got away.' : endEvent.winner === 'foes' ? 'Your side was defeated.' : 'The fight ended with no winner.';
-    const loot = Object.entries(endEvent.loot || {});
-    $('cmdHead').textContent = 'Fight recap';
-    $('combatMsg').textContent = head;
-    $('combatCommands').innerHTML = '<div class="fx-recap" style="padding:var(--s3) var(--s4);display:grid;gap:var(--s3)">' +
-      '<p>Your side dealt <b>' + Math.round(tot('dealt')) + '</b> and took <b>' + Math.round(tot('taken')) + '</b>.</p>' +
-      '<table><caption class="vh">Damage by fighter</caption><thead><tr><th scope="col">Fighter</th><th class="n" scope="col">Dealt</th><th class="n" scope="col">Taken</th><th scope="col">Finished</th></tr></thead><tbody>' +
-      party.map(r => '<tr><th scope="row">' + esc(r.name) + (mine(Object.keys(rows).find(k => rows[k] === r)) ? ' (you)' : '') + '</th><td class="n">' + Math.round(r.dealt) + '</td><td class="n">' + Math.round(r.taken) + '</td><td>' + (r.by.length ? esc(r.by.join(', ')) : '-') + '</td></tr>').join('') + '</tbody></table>' +
-      (loot.length ? '<div><h4 class="cmd-group-t">Loot</h4><ul class="fx-ul">' + loot.map(([k, q]) => '<li>' + esc(String(Math.round(q * 10) / 10)) + ' ' + esc(itemName(k)) + '</li>').join('') + '</ul></div>' : '') +
-      '<div id="fxNews"></div>' +
-      '<div class="acts"><button type="button" class="btn primary" id="fxClose">Close</button></div></div>';
-    drawNews();
-    goal('Done', won ? 'Victory. Close the recap to go on.' : 'The fight is over. Close the recap to go on.');
-    $('fxClose').addEventListener('click', closeRecap);
+    const o = outroData;
+    if ((!o || o.pending) && outroTries < 14) { outroTries++; poll(); setTimeout(showOutro, 350); return; }   // what the fight paid is still being settled
+    const res = o ? o.result : (endEvent.winner === 'party' ? 'victory' : endEvent.winner === 'fled' ? 'fled' : endEvent.winner === 'foes' ? 'defeat' : 'draw');
+    const rounds = o ? o.rounds : endEvent.rounds;
+    const sub = res === 'victory' ? 'Every foe is down after ' + rounds + ' round' + (rounds === 1 ? '' : 's') + '.' : res === 'fled' ? 'You got away after ' + rounds + ' round' + (rounds === 1 ? '' : 's') + '.' :
+      res === 'defeat' ? 'Your side was beaten in ' + rounds + ' round' + (rounds === 1 ? '' : 's') + '.' : 'The fight ended with no winner.';
+    const when = o && o.xp_when === 'run_end' ? 'paid when the run ends' : '';
+    let h = '<div class="oc-body"><div class="oc-head"><span class="oc-res ' + res + '">' + RESULT[res] + '</span><span class="oc-sub">' + esc(sub) + '</span></div>';
+    if (!o) {
+      h += '<p class="oc-sec none">The fight is over. Its numbers did not come through.</p>';
+    } else {
+      h += '<dl class="oc-stats"><div><dt>Rounds</dt><dd>' + o.rounds + '</dd></div>' +
+        '<div><dt>XP</dt><dd>' + itemQty(o.xp) + (when ? '<small>' + esc(when) + '</small>' : '') + '</dd></div>' +
+        '<div><dt>Gold</dt><dd>' + itemQty(o.coin) + '</dd></div>' +
+        '<div><dt>Items</dt><dd>' + o.items.length + '</dd></div></dl>';
+      h += '<table class="oc-table"><caption class="vh">What each of your side did</caption><thead><tr><th scope="col">Fighter</th><th class="n" scope="col">Dealt</th><th class="n" scope="col">Taken</th><th class="n" scope="col">Healed</th></tr></thead><tbody>' +
+        o.fighters.map(r => '<tr><th scope="row">' + esc(r.name) + (r.key === o.you ? ' <span class="tag">You</span>' : '') + (r.fell ? ' <span class="tag foe">Fell</span>' : '') +
+          (r.finished.length ? '<small>Brought down ' + esc(r.finished.map(x => x.name + ' (round ' + x.round + ')').join(', ')) + '</small>' : '') + '</th><td class="n">' + num(r.dealt) + '</td><td class="n">' + num(r.taken) + '</td><td class="n">' + num(r.healed) + '</td></tr>').join('') + '</tbody></table>';
+      h += '<div class="oc-sec"><h4>Found</h4>' + (o.items.length ? '<ul>' + o.items.map(i => '<li>' + esc(i.label) + ' <b>&times;' + esc(itemQty(i.qty)) + '</b></li>').join('') + '</ul>' : '<p class="none">Nothing was found.</p>') + '</div>';
+      if (o.levels.length) h += '<div class="oc-sec"><h4>Level up</h4><ul>' + o.levels.map(n => '<li class="oc-lv">Reached level ' + n + (when ? ' (' + esc(when) + ')' : '') + '</li>').join('') + '</ul></div>';
+    }
+    h += '</div>';
+    $('fxOutroBody').innerHTML = h;
+    $('fxOutroRes').textContent = RESULT[res];
+    show('outro');
+    goal('Done', res === 'victory' ? 'Victory. Continue to go on.' : 'The fight is over. Continue to go on.');
     $('fxClose').focus({preventScroll: true});
   }
   function closeRecap() {
-    finished = false; endEvent = null; news = [];
+    finished = false; endEvent = null; outroData = null;
     show('idle');
     WG.refresh();
     $('main').focus({preventScroll: true});
     poll();   // a room's question or the next fight may already be waiting
   }
+  $('fxClose').addEventListener('click', closeRecap);
 
   // ---- The popover's words ---------------------------------------------------------------------------------------------
   WG.fxTip.provider = function (ref) {

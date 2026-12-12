@@ -70,6 +70,7 @@ class Combatant:
     status: dict = field(default_factory=dict)     # status name -> {"turns": n, "amount": x}
     level: int = 0           # the fighter's level (0 when the source has none, as a dungeon's monsters); shown in the line-up, never used by the rules
     boss: bool = False       # a dungeon's boss: its next move is telegraphed (docs/COMBAT_FEEL.md, step 5)
+    rank: str = ""           # F to A, for the VS screen: an adventurer's own rank, a dungeon monster's dungeon rank, a wild creature's rating ("" when the source has none)
 
 
 @dataclass
@@ -214,14 +215,15 @@ def combatant_of_person(world, person, side: str = "party") -> Combatant:
         abilities=abilities,
         focus=focus,
         level=int(person.level),
+        rank=getattr(person, "rank", "") or "",
     )
 
 
-def combatant_of_monster(room, key: str, name: str, side: str = "foes", level: int = 0) -> Combatant:
-    """A monster from a dungeon room, with the stats the room gave it. `level` is for the line-up only (the dungeon's rank, as a level)."""
+def combatant_of_monster(room, key: str, name: str, side: str = "foes", level: int = 0, rank: str = "") -> Combatant:
+    """A monster from a dungeon room, with the stats the room gave it. `level` and `rank` are for the line-up only (the dungeon's rank, as a level, and as itself)."""
     return Combatant(key=key, name=name, side=side, hp=room.hp, max_hp=room.hp, attack=room.attack,
                      armour=room.armour, speed=room.speed, loot=dict(room.loot), attack_type="bludgeoning", level=level,
-                     boss=getattr(room, "kind", "") == "boss")
+                     boss=getattr(room, "kind", "") == "boss", rank=rank)
 
 
 def ability_power(c: Combatant, spec: dict) -> float:
@@ -385,7 +387,7 @@ class _Tape:
     and changes no fighter, so a fight that is recorded plays out exactly as one that is not. With events None (no live dict) every call is a no-op.
 
     Events go in `live["events"]`, each a dict with a "seq" (its place in the list) and a "round" (0 before the first):
-      lineup       {fighters: [{key, name, side, level, hp, max_hp, mp, mp_max, order, power, status}], kind?, where?, scene?}   everyone, before anyone moves.
+      lineup       {fighters: [{key, name, side, level, rank, hp, max_hp, mp, mp_max, order, power, status}], kind?, where?, scene?}   everyone, before anyone moves.
                    When the caller says so (live["kind"], live["where"], live["scene"]): "wild" or "room", a place line, and the lines that announced the fight
       round_start  {order: [keys]}                       the order the round will run in
       turn         {actor, name, side, action, id, label, targets: [{key, name, side, result, amount, crit, guarded_for, fell, healed,
@@ -422,7 +424,7 @@ class _Tape:
             return
         order = sorted((f for f in self.fighters.values() if f.hp > 0), key=lambda f: (-_speed(f, cfg), f.key))
         self._add({**{k: (list(v) if isinstance(v, (list, tuple)) else v) for k, v in self.about.items()}, "type": "lineup", "fighters": [
-            {"key": f.key, "name": f.name, "side": f.side, "level": f.level, "hp": round(f.hp, 1), "max_hp": round(f.max_hp, 1),
+            {"key": f.key, "name": f.name, "side": f.side, "level": f.level, "rank": f.rank, "hp": round(f.hp, 1), "max_hp": round(f.max_hp, 1),
              "mp": round(f.mp, 1), "mp_max": round(f.mp_max, 1), "order": i + 1, "power": round(f.max_hp * max(f.attack, 0.1), 2),
              "status": self._status(f)} for i, f in enumerate(order)]})
 
@@ -988,10 +990,76 @@ def seated_controllers(world, party: list[Combatant], foes: list[Combatant], can
             if live is not None and id(seat) not in taped:  # this fight's events are the seat's from now on (a new fight, a new number)
                 taped.add(id(seat))
                 seat.events = live.setdefault("events", [])
+                seat.live = live  # what the fight paid is written here once it is settled (set_rewards)
                 seat.fight_no = getattr(seat, "fight_no", 0) + 1  # (a stand-in seat in a test may not have the counter yet)
             controllers[fighter.key] = _seat_turn(seat, everyone, _cfg(world.content), can_flee, live,
                                                   abilities=world.content.abilities)
     return controllers
+
+
+RESULT_WORDS = {"party": "victory", "foes": "defeat", "fled": "fled"}
+
+
+def set_rewards(live: dict | None, content, people: dict, gained: dict, items: dict | None = None, coin: dict | None = None,
+                owed: dict | None = None, when: str = "now") -> None:
+    """Write down what a fight paid, for the page's conclusion screen (outro_of). `people` is {id: person}; `gained` is {id: experience this fight earned them}.
+    `items` is what was found if the fight's own loot is not all of it (a hunt's drops), `coin` {id: coin}. `when` says when the experience is paid: "now"
+    (a hunt, at the end of the beat) or "run_end" (a dungeon run pays it when the party comes out), and `owed` is then what the run has earned so far,
+    which is what the level-ups are worked out from. Nothing here is read by the simulation."""
+    if live is None:
+        return
+    from .character import levels_after
+    total = owed if owed is not None else gained
+    live["rewards"] = {
+        "xp": {k: round(v, 2) for k, v in gained.items()}, "coin": {k: round(v, 2) for k, v in (coin or {}).items()},
+        "items": ({k: round(v, 2) for k, v in items.items()} if items is not None else None),
+        "levels": {k: levels_after(people[k], content, total.get(k, 0.0)) for k in gained if k in people}, "when": when}
+
+
+def outro_of(content, events: list, own_key: str | None, live: dict | None = None) -> dict | None:
+    """The fight's conclusion, worked out from its event tape alone (plus what the caller wrote down as paid, `live["rewards"]`), or None until the tape has
+    its end. Per fighter on the player's side: damage dealt (every hit and crit an actor's action landed, on any target), damage taken (every hit that landed
+    on them, and damage from burning or poison), healing done (what an action of theirs restored, to anyone, themselves included; regeneration is not counted)
+    and whether they fell. Then the result (victory, defeat or fled), the rounds, the experience, coin and items, and the levels the experience reaches.
+    `pending` is true while the caller has yet to say what was paid."""
+    end = next((e for e in reversed(events) if e["type"] == "end"), None)
+    first = next((e for e in events if e["type"] == "lineup"), None)
+    if end is None or first is None:
+        return None
+    rows = {f["key"]: {"key": f["key"], "name": f["name"], "level": f.get("level") or 0, "dealt": 0.0, "taken": 0.0, "healed": 0.0, "fell": False, "finished": []}
+            for f in first["fighters"] if f["side"] == "party"}
+    for e in events:
+        if e["type"] == "turn":
+            for t in e["targets"]:
+                if t.get("amount") and e["side"] != t["side"] and e["actor"] in rows:
+                    rows[e["actor"]]["dealt"] += t["amount"]
+                if t.get("amount") and t["key"] in rows:
+                    rows[t["key"]]["taken"] += t["amount"]
+                if t.get("healed") and e["actor"] in rows:
+                    rows[e["actor"]]["healed"] += t["healed"]
+                if t.get("fell") and t["key"] in rows:
+                    rows[t["key"]]["fell"] = True
+                if t.get("fell") and t["side"] == "foes" and e["actor"] in rows:
+                    rows[e["actor"]]["finished"].append({"name": t["name"], "round": e["round"]})
+        elif e["type"] == "tick" and e["actor"] in rows:
+            if not e.get("heal"):
+                rows[e["actor"]]["taken"] += e["amount"]
+            if e.get("fell"):
+                rows[e["actor"]]["fell"] = True
+    rewards = (live or {}).get("rewards")
+    pending = rewards is None and bool((live or {}).get("expects_rewards"))
+    rewards = rewards or {}
+    xp, coin, levels = rewards.get("xp") or {}, rewards.get("coin") or {}, rewards.get("levels") or {}
+    for key, row in rows.items():
+        row.update(dealt=round(row["dealt"], 1), taken=round(row["taken"], 1), healed=round(row["healed"], 1), xp=xp.get(key, 0.0))
+    from .lore import item_label
+    found = rewards.get("items")
+    if found is None:
+        found = end.get("loot") or {}
+    return {"result": RESULT_WORDS.get(end["winner"], "draw"), "rounds": end["rounds"], "you": own_key, "pending": pending,
+            "fighters": sorted(rows.values(), key=lambda r: r["key"] != own_key), "xp": xp.get(own_key, 0.0), "xp_when": rewards.get("when", "now"), "coin": coin.get(own_key, 0.0),
+            "levels": levels.get(own_key, []),
+            "items": [{"id": k, "label": item_label(content, k) or k.replace("_", " "), "qty": q} for k, q in sorted(found.items()) if q > 1e-9]}
 
 
 def party_seat(world, people) -> object | None:

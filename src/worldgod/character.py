@@ -118,6 +118,16 @@ def experience_for(world, content, person, action: dict) -> float:
     return xp_breakdown(world, content, person, action)[0]
 
 
+def levels_after(person, content, gained: float) -> list[int]:
+    """The levels the person would reach if `gained` more experience were paid to them now (nothing changes): what advance would return."""
+    cfg = _cfg(content)
+    level, xp, reached = person.level, person.xp + gained, []
+    while level < cfg["max_level"] and xp >= xp_to_reach(level + 1, cfg):
+        level += 1
+        reached.append(level)
+    return reached
+
+
 def advance(person, content, world) -> list[int]:
     """Apply any level-ups the person's experience has earned. Returns the levels reached."""
     cfg = _cfg(content)

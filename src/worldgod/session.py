@@ -774,8 +774,13 @@ def combat_view(player_id: str, since: int | None = None, fight: int | None = No
     own = _state["characters"].get(player_id)
     shown = events if knowledge.god() else knowledge.combat_events_for_player(content, events, own)
     last = seat.events[-1] if seat.events else None
-    return {**out, "events": shown, "cursor": (events[-1]["seq"] if events else (since if fight == seat.fight_no else -1)), "fight": seat.fight_no,
-            "events_over": bool(last and last["type"] == "end")}
+    over = bool(last and last["type"] == "end")
+    reply = {**out, "events": shown, "cursor": (events[-1]["seq"] if events else (since if fight == seat.fight_no else -1)), "fight": seat.fight_no,
+             "events_over": over}
+    if over:  # the conclusion, worked out here from the tape (combat.outro_of), so the page adds nothing up
+        from . import combat
+        reply["outro"] = combat.outro_of(content, seat.events, own, getattr(seat, "live", None))
+    return reply
 
 
 def _combat_turn(player_id: str) -> dict:

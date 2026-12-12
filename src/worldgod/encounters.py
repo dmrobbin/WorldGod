@@ -56,13 +56,14 @@ def settle(world, content, person, rep: dict, rng, intro: str) -> str:
     """Fight a representative with the person, and settle what follows. Returns who won: "party", "foes" or "fled". Their hit points, mana and
     potions are settled; a win earns experience and leaves the foe's materials in the pack; the line's record moves (a loss for it when it falls,
     a gain when it beats the player, nothing for a flight); the bestiary learns the foe. Where the person stands afterwards is the caller's."""
+    from . import combat
     from .combat import combatant_of_person, fight, seated_controllers
     own = combatant_of_person(world, person)
     foes = wild.foes_of_rep(content, rep, f"rep-{person.id}-{world.cycle}")  # the creature the hunt drew and the others of its group, if any
     mates = [world.npcs[c] for c in wild.companions_here(world, person)]  # the companions who stand here fight beside them, played by the CPU
     party = [own] + [combatant_of_person(world, m) for m in mates]
     opening = intro.format(name=person.name, foe=wild.group_text(rep))
-    live = {"log": [], "round": 0, "kind": "wild", "scene": [opening] + ([rep["warning"]] if rep["warning"] else [])}  # the page opens the fight with these lines
+    live = {"log": [], "round": 0, "kind": "wild", "scene": [opening] + ([rep["warning"]] if rep["warning"] else []), "expects_rewards": True}  # the page opens the fight with these lines
     _say(world, person, opening)
     if rep["warning"]:
         _say(world, person, rep["warning"])
@@ -79,6 +80,7 @@ def settle(world, content, person, rep: dict, rng, intro: str) -> str:
             item = content.config["combat"]["potion_item"]
             who.inventory[item] = max(0, who.inventory.get(item, 0) - used)
     won = result.winner == "party"
+    gained: dict = {}  # what the fight paid each of the party, for the page's conclusion (combat.set_rewards)
     from .lore import learn_wild
     for member in dict((m["name"], m) for m in [rep, *(rep.get("adds") or [])]).values():  # the bestiary learns each kind in the group once, judged against a lone one
         learn_wild(world, content, person, member["name"], own, wild.foe_of(content, member, "look"), slain=won)
@@ -89,7 +91,8 @@ def settle(world, content, person, rep: dict, rng, intro: str) -> str:
         members = [rep, *(rep.get("adds") or [])]
         for who in [person, *mates]:  # everyone who fought and is standing earns it, as in a dungeon
             if who is person or result.hp.get(who.id, 1.0) > 0:
-                world.pending_xp.append((who.id, sum(wild.kill_xp(content, who, m) for m in members) * share, None, 1.0))
+                gained[who.id] = sum(wild.kill_xp(content, who, m) for m in members) * share
+                world.pending_xp.append((who.id, gained[who.id], None, 1.0))
         found: dict = {}
         for m in members:
             for item, qty in wild.drops_of(content, m).items():
@@ -104,8 +107,11 @@ def settle(world, content, person, rep: dict, rng, intro: str) -> str:
         if found:
             text += ", and finds " + ", ".join(f"{q:g} {i.replace('_', ' ')}" for i, q in found.items())
         _say(world, person, text + ".")
+        combat.set_rewards(live, content, {w.id: w for w in [person, *mates]}, gained, items=found)
     elif result.winner == "foes":
         wild.note(world, content, person.region, rep["kind"], rec["growth_kill"], won=True)
+    if not won:
+        combat.set_rewards(live, content, {person.id: person}, {person.id: 0.0}, items={})
     return result.winner
 
 

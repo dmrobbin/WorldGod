@@ -523,13 +523,24 @@
       <section class="view" id="view-combat" hidden aria-labelledby="combatTitle">
         <h2 class="vh" id="combatTitle" tabindex="-1">Combat</h2>
 
-        <!-- A wild fight opens here: the lines that announced it, what you can tell of the monster, then Fight -->
-        <section class="window hot alert fx-wild" id="fxOpen" aria-labelledby="fxOpenT" hidden><div class="in">
-          <p class="src lab">The System</p>
-          <h3 id="fxOpenT" tabindex="-1">Something on the road</h3>
+        <!-- Every fight opens on the VS screen: your side on one side, the foes on the other, then Fight. A wild fight's System lines sit above it. -->
+        <section class="window cool fx-vs" id="fxOpen" aria-labelledby="fxOpenT" hidden><div class="in">
+          <p class="src lab" id="fxVsSrc" hidden>The System</p>
+          <h3 id="fxOpenT" tabindex="-1">Fight</h3>
           <div id="fxScene"></div>
-          <div class="beast" id="fxBeast" aria-label="What you can tell about it"></div>
+          <div class="vs-grid">
+            <section class="vs-side party" aria-labelledby="vsPartyT"><h4 class="vs-h" id="vsPartyT">Your side</h4><ul id="vsParty"></ul></section>
+            <div class="vs-mark" aria-hidden="true"><span>VS</span></div>
+            <section class="vs-side foes" aria-labelledby="vsFoesT"><h4 class="vs-h" id="vsFoesT">Foes</h4><ul id="vsFoes"></ul></section>
+          </div>
           <div class="acts"><button type="button" class="btn primary" id="fxOpenFight">Fight</button></div>
+        </div></section>
+
+        <!-- The conclusion: what the fight came to, worked out by the server from the fight's events (docs/COMBAT_FEEL.md) -->
+        <section class="window cool fx-outro" id="fxOutro" aria-labelledby="fxOutroT" hidden><div class="in">
+          <h3 class="window-head" id="fxOutroT" tabindex="-1">Fight over <span class="r" id="fxOutroRes"></span></h3>
+          <div id="fxOutroBody"></div>
+          <div class="acts"><button type="button" class="btn primary" id="fxClose">Continue</button></div>
         </div></section>
 
         <div id="fxFight" hidden>

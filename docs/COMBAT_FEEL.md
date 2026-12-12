@@ -15,7 +15,7 @@ Presentation only. Outcomes and digests must not move.
 8. Moments: critical hits, a fall and victory or retreat get a stronger beat. Reduced motion is respected.
 9. The player's turn: hit chance and rough damage per ability against the chosen target; the target's hit points and status on hover; the reason an ability is unusable.
 10. A round summary line ("Round 2: you dealt 14, took 6").
-11. A fight recap on the result card: damage dealt and taken, and who finished each foe.
+11. A fight conclusion screen (Step C): damage dealt, taken and healed per fighter, who finished each foe, experience, loot, gold and level-ups.
 12. Wild fights use the same fight screen, with an opening scene line, the monster's look, and a choice to fight or slip away.
 
 Gameplay. These move digests, so re-pin each with a reason.
@@ -213,3 +213,24 @@ Then the 30-minute G8 playtest.
   recap works; no console errors and no sideways scroll at 375.
 - **Tests**: `tests/test_wild_groups.py` (17): counts by band, the newbie cap, far beats near, elders alone, one family and ready kinds only, determinism, a lone creature unchanged, weaker and distinctly named, mixed names,
   the weights, rewards, the opening and the settle text, the bestiary.
+
+## Step C done (Thane, 2026-12-12): a VS screen to open every fight and a battle-stats screen to close it
+
+- **VS screen** (screen_combat.js `drawOpening`, `#fxOpen`): every fight the player is in, dungeon room or wild, opens on it once the line-up arrives. Your side on the left, the foes on the right, a VS mark between, one box each
+  (Wisp A, Wisp B, Wisp C get a box apiece): name, rank and level, and for a foe how it looks beside you. A foe far beyond you shows the skull for its level and no rank at all (the server leaves both out of the line-up,
+  `knowledge.combat_events_for_player`, so they are not on the page to find). Your own fighter is listed first and tagged You. A wild fight's System lines sit above in amber (the window is `hot alert` then; a room's fight is blue
+  all through, amber stays the System's). On a phone (760px and under) the sides stack with the mark between them. The Fight button takes focus; Enter or Space presses it. This replaces the wild-only opening card and the two-column
+  line-up card (the action card now says only "A, B against C, D" and the turn order, and the line-up's pause is shorter), so a fight is introduced once.
+- **Rank** is new in the line-up (`rank` on each fighter): an adventurer's guild rank, a dungeon monster's dungeon rank, a wild creature's rating. `Combatant.rank` is display only (nothing in the rules reads it).
+- **Conclusion** (`combat.outro_of`, `#fxOutro`): `/api/combat/state` carries an `outro` block once the fight's `end` event is in, worked out on the server from the tape: `result` (victory, defeat or fled), `rounds`, and for each of the
+  player's side `dealt` (what its hits and crits landed on foes), `taken` (what landed on it, with burning and bleeding), `healed` (what its actions restored to anyone, itself included; regeneration is not counted), `fell`, who it
+  `finished` and what it earned; then `xp`, `coin`, `items` (label and quantity) and `levels` for the player. The page adds up nothing. It shows the screen when the last event has played, at once after Skip, with the fight's log below it.
+  The old recap (the damage table, the loot list, and the news lines that repeated the loot) is folded into it and gone. Close is now Continue, focused.
+- **What the fight paid** is written by whoever settled it (`combat.set_rewards`): a hunt (`encounters.settle`) says what each of the party earned (paid at the end of the beat) and what it found; a dungeon room's fight
+  (`expedition.run`) says the experience its kills earned each member, the boss room's coin share, and the levels the run's experience so far will reach (flagged "paid when the run ends", because a run pays it only to those who come
+  out). Until the caller has said, `outro.pending` is true and the page waits (a few polls) before drawing, so nothing moves under the player. A fight whose caller never promised rewards (the combat tester) is never waited on.
+- **Page checks** (1280 and 375): a three-foe dungeon room and a three-wisp hunt, played to the end through the real page with the keyboard (Enter on the VS screen, Space on Continue): 0 console errors, no sideways scroll, the outro's box
+  the same size when drawn and 900 ms later (no shift). Patched payloads for a defeat with 0 xp and no items, a long-named fighter and six long item labels, and two levels gained also draw cleanly at both widths.
+- **Digests**: unchanged (display only), see the numbers below.
+- **Tests**: `tests/test_fight_outro.py` (12): the totals checked against the tape's round totals and the result's own hit points, healing against the heals on the tape, kills against `result.fallen`, items against `result.loot`, the
+  levels against the experience curve, a hunt's `outro` against the experience the character actually received, a dungeon room's fights through a real run (experience, loot, boss coin, a wiped party), and the ranks in the line-up (a far foe's is hidden).

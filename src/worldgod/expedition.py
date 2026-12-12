@@ -171,11 +171,11 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
                     break
             from .wild import RATING_LEVEL
             foe_keys = [f"{index}-foe" if n == 0 else f"{index}-foe-{n + 1}" for n in range(len(group))]  # the room's own monster keeps the plain key
-            foes = [combatant_of_monster(f, key, name, level=RATING_LEVEL.get(dungeon.rank, 0))  # a level for the line-up: the dungeon's rank as one
+            foes = [combatant_of_monster(f, key, name, level=RATING_LEVEL.get(dungeon.rank, 0), rank=dungeon.rank)  # a level for the line-up: the dungeon's rank as one
                     for f, key, name in zip(group, foe_keys, names)]
             from .combat import seated_controllers
             fighting = standing()
-            live = {"log": [], "round": 0, "kind": "room", "where": f"{dungeon.theme.replace('_', ' ').title()}, room {index + 1}"}  # the fight's round and turn order, for the page's timeline
+            live = {"log": [], "round": 0, "kind": "room", "where": f"{dungeon.theme.replace('_', ' ').title()}, room {index + 1}", "expects_rewards": True}  # the fight's round and turn order, for the page's timeline
             result = fight(content, rng, fighting, foes, can_flee=not sealed, live=live,
                            controllers=seated_controllers(world, fighting, foes, can_flee=not sealed, live=live))  # a controlled member waits for their turn
             record["log"].extend(result.log)
@@ -194,6 +194,7 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
                             0, people[key].inventory.get(combat_cfg["potion_item"], 0) - result.potions_used[key])
                         fighters[key].potions = int(people[key].inventory.get(combat_cfg["potion_item"], 0))
                     settle(key)
+            xp_before = dict(xp_earned)
             for f, foe_key in zip(group, foe_keys):
                 if foe_key in result.fallen:  # a kill: everyone still standing shares its experience
                     for key in fighters:
@@ -202,6 +203,13 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
             for material, amount in result.loot.items():
                 record["loot"][material] = record["loot"].get(material, 0.0) + amount
                 party.stash[material] = party.stash.get(material, 0.0) + amount
+
+            def paid_by_fight(coin_each: float = 0.0) -> None:  # what this fight paid, for the page's conclusion (the run pays the experience when it ends)
+                from .combat import set_rewards
+                set_rewards(live, content, people, {k: xp_earned[k] - xp_before[k] for k in xp_earned}, coin={k: coin_each for k in people},
+                            owed=dict(xp_earned), when="run_end")
+            if result.winner != "party":
+                paid_by_fight()  # a flight or a defeat pays what had fallen before it
             if result.winner == "fled":
                 outcome = "retreated"
                 entry["outcome"] = "retreated"
@@ -215,11 +223,13 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
             entry["outcome"] = "won"
             record["rooms_cleared"] += 1
             if room.kind == "boss":
-                paid = dungeon_ops.pay_out(world, content, dungeon, room.coin,
-                                           [people[c.key] for c in standing() if c.key in people],
-                                           f"loot from {dungeon.id}")
+                recipients = [people[c.key] for c in standing() if c.key in people]
+                paid = dungeon_ops.pay_out(world, content, dungeon, room.coin, recipients, f"loot from {dungeon.id}")
                 record["coin"] += paid
                 record["log"].append(f"The {room.label} falls. {paid:.1f} coin is paid out.")
+                paid_by_fight(paid / len(recipients) if recipients else 0.0)
+            else:
+                paid_by_fight()
         elif room.kind == "trap":
             for c in standing():
                 c.hp = max(0.0, c.hp - room.damage)

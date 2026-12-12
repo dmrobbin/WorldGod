@@ -30,6 +30,7 @@ class Seat:
         self.round: int = 0  # the round the fight is in, for the page's timeline (0 outside a fight)
         self.log: list | None = None  # the running fight's log (a live list), so an answer can say what its turn did
         self.events: list | None = None  # the running (or last) fight's structured events (combat._Tape), kept after the fight so the page can finish replaying it
+        self.live: dict | None = None  # the dict that fight ran with: its "rewards" (combat.set_rewards) are what the conclusion screen reads
         self.fight_no: int = 0  # which fight `events` belong to: it counts up with each fight the seat is in
 
     def clear(self) -> None:
