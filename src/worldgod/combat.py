@@ -69,6 +69,7 @@ class Combatant:
     focus: dict = field(default_factory=dict)      # spell id -> power multiplier from its focus
     status: dict = field(default_factory=dict)     # status name -> {"turns": n, "amount": x}
     level: int = 0           # the fighter's level (0 when the source has none, as a dungeon's monsters); shown in the line-up, never used by the rules
+    boss: bool = False       # a dungeon's boss: its next move is telegraphed (docs/COMBAT_FEEL.md, step 5)
 
 
 @dataclass
@@ -219,7 +220,8 @@ def combatant_of_person(world, person, side: str = "party") -> Combatant:
 def combatant_of_monster(room, key: str, name: str, side: str = "foes", level: int = 0) -> Combatant:
     """A monster from a dungeon room, with the stats the room gave it. `level` is for the line-up only (the dungeon's rank, as a level)."""
     return Combatant(key=key, name=name, side=side, hp=room.hp, max_hp=room.hp, attack=room.attack,
-                     armour=room.armour, speed=room.speed, loot=dict(room.loot), attack_type="bludgeoning", level=level)
+                     armour=room.armour, speed=room.speed, loot=dict(room.loot), attack_type="bludgeoning", level=level,
+                     boss=getattr(room, "kind", "") == "boss")
 
 
 def ability_power(c: Combatant, spec: dict) -> float:
@@ -309,10 +311,11 @@ def _after_defence(target: Combatant, raw: float, dtype: str) -> float:
     return damage
 
 
-def strike_estimate(cfg: dict, attacker: Combatant, target: Combatant, base: float, dtype: str) -> dict:
+def strike_estimate(cfg: dict, attacker: Combatant, target: Combatant, base: float, dtype: str, braced: bool | None = None) -> dict:
     """What one blow is likely to do, for the player's turn (docs/COMBAT_FEEL.md): the chance to land it in percent (speed and dodge both count), the
     least and most it does when it lands (the blow's own spread, then armour, resistances, and the target's vulnerable, mark or bracing), and the
-    chance of a critical. It draws no random number and changes nothing. A guard that may step in and a shield that may soak are not counted."""
+    chance of a critical. It draws no random number and changes nothing. A guard that may step in and a shield that may soak are not counted.
+    `braced` (True or False) overrides whether the target is bracing, to ask both ways."""
     hit = _hit_chance(cfg, attacker, target)
     if target.dodge > 0 and not _has(target, "root"):
         hit *= 1 - target.dodge
@@ -324,7 +327,7 @@ def strike_estimate(cfg: dict, attacker: Combatant, target: Combatant, base: flo
             damage *= 1 + _amount(target, "vulnerable", cfg["vulnerable_share"])
         if _has(target, "mark"):
             damage *= 1 + _amount(target, "mark", cfg["mark_share"])
-        if target.defending:
+        if target.defending if braced is None else braced:  # `braced` asks "and if the target braced (or did not)?"
             damage *= cfg["defend_share"]
         return damage
 
@@ -389,6 +392,9 @@ class _Tape:
                     statuses, hp_after, max_hp, status_after}], mp_after, actor_after}   one action. action: blow, ability, brace, potion,
                     retreat, retreat_failed, stunned, afraid. result: hit, crit, miss, dodge, heal, status; fell: the target went down
       tick         {actor, status, amount, heal, hp_after, max_hp, fell}   damage over time, or regeneration (heal true), at the start of a turn
+      intent       {actor, name, side, action, id, label, targets: [keys], why, estimates: [{key, hit, lo, hi, braced_lo, braced_hi}]}   a foe's next move, said
+                   aloud: written when it is decided (before the first round, then at the end of that foe's last turn) and carried out on its next turn unless it
+                   is stunned or afraid, or the target has fallen. why: boss, far_above or big_ability. estimates: what it would do to each target, braced or not
       round_end    {damage: {party, foes}}               what each side's blows did this round
       end          {winner, rounds, loot?}               loot: what the foes that fell left, by item
     A target is written once per action, with the hit points and statuses it has after the whole action."""
@@ -508,6 +514,12 @@ class _Tape:
                    "label": cur["label"], "targets": targets, "mp_after": round(actor.mp, 1),
                    "actor_after": {"hp": round(actor.hp, 1), "max_hp": round(actor.max_hp, 1), "mp": round(actor.mp, 1),
                                    "mp_max": round(actor.mp_max, 1), "status": self._status(actor)}})
+
+    def intent(self, c, plan: dict, label: str, why: str, targets: list, estimates: list) -> None:
+        if self.events is None:
+            return
+        self._add({"type": "intent", "actor": c.key, "name": c.name, "side": c.side, "action": plan["kind"], "id": plan["id"], "label": label,
+                   "targets": [t.key for t in targets], "why": why, "estimates": estimates})
 
     def tick(self, c, status: str, amount: float, heal: bool = False) -> None:
         if self.events is None:
@@ -743,6 +755,83 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
                 _apply_status(t, eff["status"], int(eff["turns"]), float(eff.get("amount", 0.0)))
                 log.append(f"{spec['label']} leaves {t.name} {eff['status']} for {eff['turns']} turns.")
 
+    # --- a foe's intent ------------------------------------------------------------------------------------------------------------
+    # A foe chooses its next action when its last turn ends (and before the first round), not on the turn itself, and carries that choice out when its
+    # turn comes. The draws for its target are made here, in that one place, so a fight is as deterministic as it was. Some foes say what they chose
+    # (a boss, a foe far beyond the party, a big ability): the tape writes an `intent` event, and the page shows it before the player decides.
+    plans: dict = {}   # a foe's key -> {"kind": "ability" | "blow", "id", "target"}
+
+    def decide(c: Combatant, allies, enemies):
+        if not _alive(enemies):
+            return None
+        choice = pick_ability(c, allies, enemies) if c.abilities else None
+        if choice is not None:
+            return {"kind": "ability", "id": choice[0], "target": choice[1]}
+        pool = sorted(taunted(enemies), key=lambda f: f.key)
+        target = min(pool, key=lambda f: (f.hp, f.key)) if rng.random() < 0.5 else rng.choice(pool)
+        return {"kind": "blow", "id": "blow", "target": target}
+
+    def holds(c: Combatant, plan: dict, allies, enemies) -> bool:
+        """Whether a plan still stands on the foe's turn: its target is still there, and it can still pay for it."""
+        target = plan["target"]
+        if target.hp <= 0:
+            return False
+        if plan["kind"] == "blow":
+            return target in taunted(enemies)
+        spec = content.abilities[plan["id"]]
+        if c.mp < spec["mp"] or _has(c, "silence"):
+            return False
+        if spec["kind"] == "heal":
+            return target in _alive(allies) and target.hp < cfg["heal_below"] * target.max_hp
+        if spec["target"] in ("one_enemy", "all_enemies"):
+            return target in taunted(enemies)
+        if spec["target"] in ("one_ally", "all_allies"):
+            return target in _alive(allies)
+        return target is c
+
+    def why_said(c: Combatant, plan: dict, enemies) -> str:
+        """Why this foe says what it will do ("" when it does not): a boss; a big ability (its power, against the foe's own blow); a foe far beyond the party."""
+        if c.boss:
+            return "boss"
+        if plan["kind"] == "ability":
+            spec = content.abilities[plan["id"]]
+            if spec["kind"] == "damage" and ability_power(c, spec) >= (cfg.get("intent") or {}).get("big_ability", 1.5) * max(c.attack, 0.1):
+                return "big_ability"
+        from .knowledge import far_beyond
+        strongest = max((f.max_hp * max(f.attack, 0.1) for f in _alive(enemies)), default=0.0)
+        return "far_above" if strongest > 0 and far_beyond(content, strongest, c.max_hp * max(c.attack, 0.1)) else ""
+
+    def replan(c: Combatant) -> None:
+        """The foe's last turn is over: choose the next one, and say it if it is the kind that says it."""
+        if c.hp <= 0 or c.key in controllers or c.side != "foes":
+            return
+        allies, enemies = sides(c)
+        plan = decide(c, allies, enemies)
+        plans[c.key] = plan
+        if plan is None or tape.events is None:
+            return
+        why = why_said(c, plan, enemies)
+        if not why:
+            return
+        if plan["kind"] == "ability":
+            spec = content.abilities[plan["id"]]
+            label, dtype, base = spec["label"], spec.get("type"), ability_power(c, spec)
+            reach = group_of(c, spec["target"], plan["target"], allies, enemies)
+            hurts = spec["kind"] == "damage"
+        else:
+            label, dtype, base, reach, hurts = "blow", c.attack_type, c.attack, [plan["target"]], True
+        rows = []
+        if hurts:
+            for t in reach:
+                if t.side == c.side:
+                    continue
+                one, braced = strike_estimate(cfg, c, t, base, dtype, braced=False), strike_estimate(cfg, c, t, base, dtype, braced=True)
+                rows.append({"key": t.key, "hit": one["hit"], "lo": one["lo"], "hi": one["hi"], "braced_lo": braced["lo"], "braced_hi": braced["hi"]})
+        tape.intent(c, plan, label, why, reach, rows)
+
+    for foe in foes:   # before the first round: what each foe means to do first
+        replan(foe)
+
     while rounds < cfg["max_rounds"] and _alive(party) and _alive(foes) and not fled:
         rounds += 1
         if live is not None:
@@ -761,13 +850,17 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
             if _has(actor, "stun"):
                 tape.begin(actor, "stunned")
                 log.append(f"{actor.name} is stunned and loses the turn.")
+                plans.pop(actor.key, None)   # what it meant to do comes to nothing
                 end_turn(actor)
+                replan(actor)
                 continue
             if _has(actor, "fear"):
                 tape.begin(actor, "afraid")
                 actor.defending = True
                 log.append(f"{actor.name} is afraid and braces.")
+                plans.pop(actor.key, None)
                 end_turn(actor)
+                replan(actor)
                 continue
             if actor.side == "party" and actor.key not in controllers:  # a controlled fighter chooses their own potion and retreat
                 hurt = [a for a in _alive(allies) if a.hp < cfg["potion_below"] * a.max_hp]
@@ -814,6 +907,22 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
                     log.append(f"{actor.name} calls the retreat.")
                     break
                 end_turn(actor)
+                continue
+            if actor.side == "foes":   # a foe carries out what it chose at the end of its last turn (or chooses again if that no longer holds)
+                plan = plans.pop(actor.key, None)
+                if plan is None or not holds(actor, plan, allies, enemies):
+                    plan = decide(actor, allies, enemies)
+                if plan is None:
+                    pass
+                elif plan["kind"] == "ability":
+                    use(actor, plan["id"], plan["target"], allies, enemies)
+                else:
+                    tape.begin(actor, "blow", "blow", "blow")
+                    strike(actor, plan["target"], actor.attack, actor.attack_type, "blow", [])
+                end_turn(actor)
+                replan(actor)
+                if live is not None and live.get("pace") and controllers:
+                    time.sleep(live["pace"])
                 continue
             choice = pick_ability(actor, allies, enemies) if actor.abilities else None
             if choice is not None:

@@ -116,3 +116,23 @@ Then the 30-minute G8 playtest.
   famine events 400 -> 400, 400 -> 400, 398 -> 400; crown treasury at day 100 0.9 -> 0.5, 0.9 -> 0.5, 0.6 -> 0.3 (mean over the run 2973 -> 2973, 2937 -> 2907, 2920 -> 2906).
   The worst day's deaths rose from 76-83 to 88-91. No big regression; the shape (a crash in population around days 50 to 75, a crown treasury near zero at the end) is the same
   before and after, so it is not this change's.
+
+## Step 5 done (Thane, 2026-12-11): strong foes telegraph their next move
+
+- **Which foes telegraph** (`why_said` in `combat.fight`): a boss (the dungeon room is a `boss` room; `Combatant.boss`), a foe far above the party (`knowledge.far_beyond`, power at least 4x
+  the strongest enemy), or a foe whose chosen move is a damage ability worth at least `combat.intent.big_ability` (1.5) times its own blow. Dungeon rooms are one foe with blows only, so there
+  the rule is boss or far-above; wild monsters with abilities add the third case. Every foe still pre-decides; only these say it.
+- **How it is decided:** a foe (side `foes`, no controller) chooses its next move at the end of its own turn, and once before round 1. The rng is drawn there and nowhere else for a foe's target
+  and ability. On its turn it carries that plan out if `holds` is still true (target standing, ability still usable), otherwise it re-decides. A stun or fear drops the plan
+  (the page shows "interrupted") and it plans again after the turn. The party's CPU fighters are unchanged. Event: `intent` (`actor`, `action`, `id`, `label`, `targets`, `why`, `estimates` with the braced figure).
+- **On the page:** a red "NEXT MOVE" action card ("Skeleton Knight rears back to strike Tess."), a log line with the estimate, a "NEXT BLOW -> TESS" chip on the foe's box, an "AIMED AT" tag and
+  outline on the targeted fighter, a "Coming at you" row in the Brace tooltip (and the phone bottom sheet), and the Brace row notes the braced figure. Reduced motion shortens the dwell, nothing else.
+- **Brace:** `defend_share: 0.5`, so Brace halves the telegraphed hit exactly (a constant-roll test asserts a ratio of 0.5). It lasts until your next turn start, so it covers a foe acting before you again.
+  The shield soaks first and the guard takes an aimed blow, as before.
+- **Digests:** 30-cycle playtest `e49d315290805e39` unchanged; the 30-beat age `1dde70faf71cfeb0` unchanged (`EXPECTED_PYPY_312` still right, no re-pin). The scripted dungeon
+  `e7b08f486dbb6f41` -> `09c1c915579ff715`, identical on CPython and PyPy, still cleared at beat 792. Reason: the foe's target draw moved from the start of its turn to the end of
+  its previous one (and before round 1), so every later draw in that fight shifts. The dungeon digest is recorded here, not pinned in a test.
+- **100-day bar (alpha, beta, gamma):** the rows and summaries are identical to Step 4 (population 538 / 527 / 527, deaths 922 / 1034 / 990, famine 400 each, realm score -46.4 / 58.1 / -44.6).
+  Not a skipped run: the world sim fights rarely (4 `combat.fight` calls in the first 12 days on alpha) and none of them moved a death count. Bulk balance is not moved; the foe's choice is the same
+  kind of draw taken one turn earlier, and the target distribution is unchanged.
+- **Tests:** `tests/test_enemy_intent.py` (12). Full suite under PyPy: 1896 passed, 26 skipped.

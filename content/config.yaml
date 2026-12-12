@@ -631,7 +631,9 @@ combat:                    # fights between people and monsters, one turn at a t
   hit_min: 0.4
   hit_max: 0.95
   variance: 0.2            # each blow varies by up to this share of its attack
-  defend_share: 0.5        # damage taken while defending is this share of the blow
+  defend_share: 0.5        # damage taken while defending is this share of the blow (Brace: any blow or ability that lands, until the fighter's next turn)
+  intent:                  # a foe's next move, said aloud (combat.py replan): always for a boss and for a foe far beyond the party; for any other foe only for
+    big_ability: 1.5       # a damage ability whose power is at least this many times the foe's own blow
   defend_below: 0.35       # a fighter below this share of their hit points may brace instead of attacking
   flee_base: 0.4           # chance a party that is losing badly gets away, each turn
   max_rounds: 30           # a fight that goes on this long is a draw

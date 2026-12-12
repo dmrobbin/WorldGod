@@ -184,6 +184,25 @@
   // the sentence keeps its <b> marks and nothing else of the text: names and labels are escaped first
   const safeSentence = e => esc(logSentence(e)).replace(/&lt;(\/?)b( class=&quot;n&quot;)?&gt;/g, '<$1b$2>');
 
+  // ---- What a foe has said it will do ----------------------------------------------------------------------------------
+  // A foe's `intent` is set by an intent event and cleared by that foe's next turn. The fighters it is aimed at are marked, and Brace says what it would save.
+  const range = (lo, hi) => lo === hi ? String(lo) : lo + ' to ' + hi;
+  const listNames = keys => { const n = keys.map(dn); return n.length < 2 ? n.join('') : n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1]; };
+  function intentText(e) {
+    const who = dn(e.actor), at = e.targets.length ? listNames(e.targets) : '';
+    if (e.action === 'blow') return who + ' rears back to strike ' + at + '.';
+    return who + (at ? ' gathers ' + e.label + ' against ' + at : ' prepares ' + e.label) + '.';
+  }
+  const intentShort = e => (e.action === 'blow' ? 'a blow' : e.label) + (e.targets.length ? ' at ' + listNames(e.targets) : '');
+  const aimedAt = key => Object.values(F).filter(f => f.side === 'foes' && !f.down && f.intent && f.intent.targets.indexOf(key) >= 0);
+  // for the fighter, what each foe aiming at them would do, as plain words: "Brood Mother's blow: about 9 to 15, braced about 5 to 7"
+  function incoming(key) {
+    return aimedAt(key).map(f => {
+      const r = (f.intent.estimates || []).find(x => x.key === key);
+      return dn(f.key) + "'s " + (f.intent.action === 'blow' ? 'blow' : f.intent.label) + (r ? ': about ' + range(r.lo, r.hi) + ', braced about ' + range(r.braced_lo, r.braced_hi) : '');
+    });
+  }
+
   // ---- Boxes -----------------------------------------------------------------------------------------------------------
   function buildBox(f) {
     const li = document.createElement('li');
@@ -200,7 +219,9 @@
     li.classList.toggle('down', !!f.down); li.classList.toggle('active', activeKey === f.key);
     li.querySelector('.top b').textContent = dn(f.key);
     li.querySelector('.lv').innerHTML = lvHtml(f);
-    li.querySelector('.tags').innerHTML = (mine(f.key) ? WG.tag('You') : '') + (activeKey === f.key ? WG.tag('Acting', 'now') : '') + (f.down ? WG.tag('Down', 'dim') : '');
+    const aimers = aimedAt(f.key);
+    li.classList.toggle('aimed', aimers.length > 0);
+    li.querySelector('.tags').innerHTML = (mine(f.key) ? WG.tag('You') : '') + (activeKey === f.key ? WG.tag('Acting', 'now') : '') + (aimers.length ? WG.tag('Aimed at', 'foe') : '') + (f.down ? WG.tag('Down', 'dim') : '');
     li.querySelector('.state').textContent = foe ? f.condition : Math.max(0, Math.round(f.hp)) + ' / ' + Math.round(f.max_hp);
     const lore = li.querySelector('.foe-lore'); lore.hidden = !(foe && f.look); lore.textContent = look(f);
     const seg = li.querySelector('.seg:not(.mp)');
@@ -210,9 +231,11 @@
     if (foe) seg.setAttribute('aria-valuetext', f.condition);
     const mp = li.querySelector('.seg.mp');
     mp.hidden = foe || !f.mp_max; if (!mp.hidden) mp.firstElementChild.style.setProperty('--v', Math.round(f.mp / f.mp_max * 100) + '%');
-    li.querySelector('.fx-chips').innerHTML = (f.status || []).map(s => '<span class="fx-st ' + stKind(s.status) + '" aria-label="' + esc(stName(s.status)) + ', ' + s.turns + ' turns left">' + esc(stName(s.status)) + ' <b>' + s.turns + '</b></span>').join('');
+    li.querySelector('.fx-chips').innerHTML = (f.intent && !f.down ? '<span class="fx-intent" aria-label="Next: ' + esc(intentShort(f.intent)) + '"><i>Next</i> ' + esc(f.intent.action === 'blow' ? 'Blow' : f.intent.label) +
+      (f.intent.targets.length ? ' <span class="to">&rarr; ' + esc(listNames(f.intent.targets)) + '</span>' : '') + '</span>' : '') + (f.status || []).map(s => '<span class="fx-st ' + stKind(s.status) + '" aria-label="' + esc(stName(s.status)) + ', ' + s.turns + ' turns left">' + esc(stName(s.status)) + ' <b>' + s.turns + '</b></span>').join('');
     li.querySelector('.unit-btn').setAttribute('aria-label', dn(f.key) + ', ' + (foe ? f.condition : Math.round(f.hp) + ' of ' + Math.round(f.max_hp) + ' hit points') +
-      ((f.status || []).length ? ', ' + f.status.map(s => stName(s.status) + ' ' + s.turns + ' turns').join(', ') : '') + (li.classList.contains('can-target') ? '. Choose as target' : ''));
+      ((f.status || []).length ? ', ' + f.status.map(s => stName(s.status) + ' ' + s.turns + ' turns').join(', ') : '') +
+      (f.intent && !f.down ? '. Next: ' + intentShort(f.intent) : '') + (aimers.length ? '. Aimed at by ' + aimers.map(a => dn(a.key)).join(' and ') : '') + (li.classList.contains('can-target') ? '. Choose as target' : ''));
   }
   function refreshAll() {
     Object.values(F).forEach(updateBox);
@@ -286,6 +309,7 @@
     if (e.type === 'lineup') return u * 2.2;
     if (e.type === 'round_start') return u * 0.6;
     if (e.type === 'tick') return u * 0.7;
+    if (e.type === 'intent') return u * 1.3;
     if (e.type === 'round_end') return u * 1.1;
     if (e.type === 'end') return u * 1.5;
     const strong = (e.targets || []).some(t => t.result === 'crit' || t.fell);
@@ -294,7 +318,7 @@
   function apply(e, instant) {
     if (e.type === 'lineup') {
       info = {kind: e.kind, where: e.where, scene: e.scene || []};
-      F = {}; e.fighters.forEach(f => { F[f.key] = Object.assign({down: false}, f, {status: f.status || []}); });
+      F = {}; e.fighters.forEach(f => { F[f.key] = Object.assign({down: false, intent: null}, f, {status: f.status || []}); });
       orderKeys = e.fighters.map(f => f.key); activeKey = null; acted = new Set();
       $('foeList').innerHTML = ''; $('sideList').innerHTML = '';
       e.fighters.forEach(f => { $(f.side === 'foes' ? 'foeList' : 'sideList').appendChild(buildBox(f)); });
@@ -312,7 +336,16 @@
       newRound(e.round); $('combatRound').textContent = 'Round ' + e.round; $('fxSum').textContent = '';
       setCard('<p class="big" style="font-size:1.5rem">Round ' + e.round + '</p><p class="hint">Order: ' + e.order.map(k => esc(dn(k))).join(', ') + '.</p>', '');
       refreshAll(); renderStrip();
+    } else if (e.type === 'intent') {
+      const f = F[e.actor]; if (f) f.intent = e;
+      refreshAll();
+      const said = intentText(e), est = e.estimates || [];
+      setCard('<div class="who"><span class="lab side-foes-card">Foe</span><b>' + esc(dn(e.actor)) + '</b><span class="tag foe">Next move</span></div><p class="what">' + esc(said) + '</p>' +
+        (est.length ? '<ul class="res">' + est.map(r => '<li style="border-left-color:var(--danger)"><b>' + esc(dn(r.key)) + '</b> <span>about ' + range(r.lo, r.hi) + ' damage</span> <span class="hint">braced, about ' + range(r.braced_lo, r.braced_hi) + '</span></li>').join('') + '</ul>' : ''), 'intent');
+      addLog('<span class="tag foe">Next</span> ' + esc(said) + (est.length ? ' <small>' + est.map(r => esc(dn(r.key)) + ' about ' + range(r.lo, r.hi) + ', braced ' + range(r.braced_lo, r.braced_hi)).join('; ') + '</small>' : ''), 'side-foes intent');
     } else if (e.type === 'turn') {
+      const lost = F[e.actor] && F[e.actor].intent && (e.action === 'stunned' || e.action === 'afraid');   // what it meant to do comes to nothing
+      if (F[e.actor]) F[e.actor].intent = null;
       activeKey = e.actor; acted.add(e.actor);
       e.targets.forEach(t => {
         const f = F[t.key]; if (!f) return;
@@ -326,6 +359,7 @@
         if (e.targets.every(t => t.key !== e.actor)) a.status = aa.status || [];   // the actor's own statuses count down
       }
       refreshAll(); renderStrip(); cardTurn(e);
+      if (lost) $('fxCardBody').insertAdjacentHTML('beforeend', '<p class="hint">What it meant to do comes to nothing.</p>');
       addLog((mine(e.actor) ? '<span class="mk">You</span>' : '') + safeSentence(e), 'side-' + e.side + (mine(e.actor) ? ' you' : '') + (e.targets.some(t => t.result === 'crit') ? ' crit' : ''));
       if (!instant) e.targets.forEach(t => {
         const ally = t.side === 'party';
@@ -471,8 +505,14 @@
   }
   function msgLine() {
     const t = target && F[target];
+    const warn = aimedAt(ME).length ? ' ' + esc(listNames(aimedAt(ME).map(f => f.key))) + (aimedAt(ME).length === 1 ? ' is' : ' are') + ' aiming at you.' : '';
     $('combatMsg').innerHTML = pendingAbility ? 'Choose who ' + esc(pendingAbility.label) + ' is used on, or cancel.'
-      : 'Your turn, ' + esc(dn(waitView.actor)) + '. Target: <b>' + esc(t ? dn(t.key) : 'none') + '</b>' + (t ? ' (' + esc(t.condition) + ')' : '') + ((waitView.options || {}).retreat ? '' : '. There is no retreat from this fight');
+      : 'Your turn, ' + esc(dn(waitView.actor)) + '. Target: <b>' + esc(t ? dn(t.key) : 'none') + '</b>' + (t ? ' (' + esc(t.condition) + ')' : '') + ((waitView.options || {}).retreat ? '' : '. There is no retreat from this fight') + (warn ? '.' + warn : '');
+  }
+  // Brace's line: plain, or, when a foe has said it is aiming at this fighter, what that would do and what bracing would leave of it
+  function braceNote() {
+    const inc = incoming(waitView.actor);
+    return inc.length ? 'Halves what lands until your next turn. Coming: ' + inc.join('; ') + '.' : 'Guard until your next turn.';
   }
   function drawCommands() {
     const box = $('combatCommands'), v = waitView, can = v.options || {}, est = v.estimates || {}, keys = foeKeys();
@@ -507,7 +547,7 @@
       ((v.abilities || []).length ? '<h4 class="cmd-group-t">Abilities</h4><ul class="rows">' + abil + '</ul>' : '') +
       '<h4 class="cmd-group-t">Items</h4><ul class="rows">' + potions + '</ul>' +
       '<h4 class="cmd-group-t">Guard or flee</h4><ul class="rows">' +
-      row('shield', 'Brace', 'Guard until your next turn.', '', 'data-brace="1" data-pop="brace" data-pop-touch="no"', '', 'brace') +
+      row('shield', 'Brace', braceNote(), '', 'data-brace="1" data-pop="brace" data-pop-touch="no"', '', 'brace') +
       row(can.retreat ? 'exit' : 'lock', 'Retreat', '', '', 'data-retreat="1" data-pop="retreat"' + (can.retreat ? ' data-pop-touch="no"' : ''), can.retreat ? '' : 'There is no retreat from this fight.', 'retreat') +
       '</ul></div>';
     WG.fxTip.sync();
@@ -653,8 +693,8 @@
       const f = F[arg]; if (!f) return null; const foe = f.side === 'foes';
       let h = '<div class="h">' + esc(dn(f.key)) + (mine(f.key) ? ' <span class="tag">You</span>' : '') + (f.down ? ' <span class="tag dim">Down</span>' : '') + '</div>';
       h += '<p class="m">' + (f.far_above ? SKULL + ' ' : '') + esc(lvText(f)) + (lvText(f) ? ' · ' : '') + (foe ? esc(f.condition) : Math.round(f.hp) + ' / ' + Math.round(f.max_hp) + ' hit points') + '</p>';
-      if (foe) { if (f.look) h += '<p>' + esc(look(f)) + '</p>'; }
-      else h += '<p>' + Math.round(f.mp) + ' / ' + Math.round(f.mp_max) + ' mana</p>';
+      if (foe) { if (f.look) h += '<p>' + esc(look(f)) + '</p>'; if (f.intent && !f.down) h += '<div class="k">Next move</div><p>' + esc(intentText(f.intent)) + '</p>'; }
+      else { h += '<p>' + Math.round(f.mp) + ' / ' + Math.round(f.mp_max) + ' mana</p>'; const inc = incoming(f.key); if (inc.length) h += '<div class="k">Aimed at</div><p>' + inc.map(esc).join('<br>') + '</p>'; }
       if ((f.status || []).length) h += '<p>' + f.status.map(x => esc(stName(x.status)) + ': ' + x.turns + ' turn' + (x.turns === 1 ? '' : 's') + ' left').join('<br>') + '</p>';
       else h += '<p class="m">No status effects.</p>';
       return h;
@@ -677,7 +717,11 @@
       } else if (a.heal != null) h += '<p>Heals about ' + a.heal + '.</p>' + tail;
       return h;
     }
-    if (kind === 'brace') return '<div class="h">Brace</div><p>Guard until your next turn: blows against you do less.</p>';
+    if (kind === 'brace') {
+      const inc = incoming(waitView.actor);
+      return '<div class="h">Brace</div><p>Guard until your next turn: a blow or ability that lands on you does half the damage (a shield still soaks first).</p>' +
+        (inc.length ? '<div class="k">Coming at you</div><p>' + inc.map(esc).join('<br>') + '</p><p class="m">Estimates: the real damage is rolled when it lands.</p>' : '<p class="m">No foe has said what it will do to you.</p>');
+    }
     if (kind === 'potion') return '<div class="h">Healing potion</div><p>Heal yourself or an ally who is hurt.</p>' + (potionCount() != null ? '<p class="m">' + potionCount() + ' left.</p>' : '');
     if (kind === 'retreat') return '<div class="h">Retreat</div><p>' + ((waitView.options || {}).retreat ? 'Leave the fight. The fight is over for you and the party.' : 'There is no retreat from this fight.') + '</p>';
     return null;
