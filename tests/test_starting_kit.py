@@ -70,9 +70,16 @@ def test_the_player_view_lists_the_worn_kit_with_what_each_piece_adds(started):
     assert weapon["name"] == "Iron martial weapon" and weapon["condition"] == "sound" and weapon["proficiency"] == 1.0
     assert weapon["bonus"]["type"] == "attack" and weapon["bonus"]["amount"] > 0
     assert armour["bonus"]["type"] == "armour" and armour["bonus"]["amount"] > 0
-    # the armour listed is the armour the fight counts (nothing else is worn, and the swordsman has no skill that adds to it)
-    assert abs(view["numbers"]["combat"]["armour"] - armour["bonus"]["amount"]) < 0.2
+    # the armour listed is the armour the fight counts: nothing else is worn, plus what Fortitude (a martial skill every swordsman has from the start,
+    # as no stat gates a skill) adds: its share of the piece and its flat points
     world, _ = session.current()
+    from worldgod.combat import _cfg
+    from worldgod.skills import passive_total
+    person = world.npcs[session._state["characters"]["p1"]]
+    defence = passive_total(world, person, "defence")
+    assert defence > 0 and "fortitude" in person.skills
+    counted = armour["bonus"]["amount"] * (1 + defence) + defence * _cfg(world.content)["defence_base"]
+    assert abs(view["numbers"]["combat"]["armour"] - counted) < 0.2
     gear_item = world.gear[weapon["id"]]
     gear_item.custody = "someone"
     assert [p for p in session.player_view("p1")["equipment"] if p["slot"] == "right_hand"][0]["condition"] == "with the smith"

@@ -389,7 +389,7 @@
     const shown = WG.prefs && WG.prefs().log === 'short' ? all.slice(-3) : all;
     const lines = shown.length
       ? shown.map(e => '<li><span>' + esc(e.text) + '</span></li>').join('')
-      : '<li class="muted">Nothing happened to your character in this beat: ' + esc(lc.cycle) + '.</li>';
+      : '<li class="muted">Quiet.</li>';
     box.innerHTML = '<p class="log-title">' + esc(WG.clockOf(lc.cycle)) + ': for your character</p><ul class="log-list">' + lines + '</ul>';
   }
 

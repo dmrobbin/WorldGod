@@ -194,9 +194,8 @@ def validate_content(c: Content) -> list[str]:
             errors.append(f"skill {sid}: kind must be passive or active")
         if sk.get("kind") == "active" and sk.get("action") not in c.actions:
             errors.append(f"skill {sid}: active skill needs an existing action")
-        for stat in sk.get("requires", {}):
-            if stat not in ("STR", "DEX", "CON", "INT", "WIS", "CHA"):
-                errors.append(f"skill {sid}: unknown stat {stat!r}")
+        if "requires" in sk:  # a skill is learned by class and level only (Daryl, 2026-12-05); another skill first is requires_skills
+            errors.append(f"skill {sid}: no stat may be required (class and level decide, and requires_skills for another skill first)")
         if sk.get("gear", "any") not in ("any", "shield", "heavy_armour", "focus", "light_weapon"):
             errors.append(f"skill {sid}: unknown gear condition {sk.get('gear')!r}")
 
@@ -248,6 +247,8 @@ def validate_content(c: Content) -> list[str]:
             errors.append(f"class {cid}: tier must be basic, advanced, epic or hybrid")
         if tier != "basic" and not cls.get("special") and not cls.get("prerequisites", {}).get("classes"):  # special classes need only the proclamation
             errors.append(f"class {cid}: a {tier} class needs a level reached in another class as a prerequisite")
+        if "stats" in (cls.get("prerequisites") or {}):  # advanced and epic classes need a level reached in another class, never a stat (Daryl, 2026-12-05)
+            errors.append(f"class {cid}: no stat may be required, only levels")
         if tier == "hybrid" and len(cls.get("prerequisites", {}).get("classes", {})) < 2:
             errors.append(f"class {cid}: a hybrid class needs levels in at least two other classes")
         if "caste" in cls and cls["caste"] not in ("laborer", "noble", "combat"):

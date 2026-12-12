@@ -395,7 +395,7 @@ three were checked by Dracene.
   other kinds lines later.
 - **NOW (Daryl, 2026-12-11): combat feel**, see docs/COMBAT_FEEL.md. Comes before the G8 playtest. (Equipment paper-doll done, 5485ac3.)
 - **TODO (Daryl, 2026-12-10): write the missing descriptions** listed in docs/DESCRIPTIONS_TODO.md (abilities, craft verbs, services, glossary, first-hour text).
-- **TODO (Daryl, 2026-12-05): no stat requirements on skills or classes.**
+- **DONE (Daryl, 2026-12-05; built 2026-12-11, combat-feel step 4, numbers in docs/COMBAT_FEEL.md): no stat requirements on skills or classes.**
   - **The rule:**
     - A skill is learned by being the right class at the right level. Skills that need another skill first stay as
       they are.

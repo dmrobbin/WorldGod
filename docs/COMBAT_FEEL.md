@@ -86,3 +86,33 @@ special-cased, for no gain that a queue does not give.
   The screen stays up until the recap is closed (loot is in the recap, not a toast). A wild fight opens on its scene, the monster's look and level or skull, and a Fight button.
 - Not in this step: Slip away before a wild fight (it would be a new mechanic; the Retreat in the fight is the existing one), Defend as new mechanics and the mockup's
   "coming" rows (Brace and the potion row that already work are kept).
+
+## Next (Daryl, 2026-12-11): all approved, in this order
+4. Remove stat requirements from skills and classes. Skills unlock by class and level only. Basic classes have no requirement. Advanced and epic classes need only a prerequisite class level. Special classes keep their own rules. Also remove the "Nothing happened to your character in this beat" log line.
+5. Enemy intent: strong foes telegraph their next move, so Brace becomes a real choice.
+6. Several foes per dungeon room.
+Then the 30-minute G8 playtest.
+
+## Step 4 done (Thane, 2026-12-11): no stat requirements on skills or classes
+
+- **The rule, built:** a skill is learned by class and level (a skill that names another skill first, `requires_skills`, still waits for it). Basic classes have no
+  requirement. Advanced and epic classes keep their `prerequisites.level` (the character level) and `prerequisites.classes` (a level reached in another class), and
+  lose `stats`. Special classes are unchanged (proclamation only). `content.validate_content` now refuses a `requires:` on a skill or `stats` in a prerequisite.
+- **Audit, every place a stat gated:** `skills.learnable` (also what `learn`, level-up and creation call), `skilltree._why_locked` and the tree node's `requires` (and the two
+  pages that printed it), `progression.prerequisites_met` and `prerequisite_gaps` (the class change: the player's "Learn a class" service and refusals, the trainer's
+  `train_with` action in `rules.requirements_met`, the lesson shift in `activities.py`, the guild's training of CPU survivors in `adventuring.train`, the builder's
+  class list and creation's class sequence), `creation.starting_cards` (`sure`), the codex pages and the designer's two stat tables. Not gates: spells (by line and
+  tier), abilities.yaml (no requirements), actives (they come from skills). Monster evolution stages still ask for stats; they are not skills or classes.
+- **Content:** 673 `requires:` blocks removed from skills.yaml (670 with stats, 3 empty); 43 `stats:` removed from class prerequisites. `content_staging/` is an
+  old staging copy and was not touched.
+- **Cards:** `sure` is dropped from the creation cards (and "may not unlock yet" from the page): a new character has every skill their class and level allow.
+- **Log:** "Nothing happened to your character in this beat: N" is gone; an empty beat shows a muted "Quiet." under the log's title.
+- **Digests:** 30-cycle playtest `e49d315290805e39` unchanged (it hashes the player's input log and the overview). The 30-beat age (the `EXPECTED_PYPY_312` pin)
+  `97accb748e413b08` -> `1dde70faf71cfeb0`, and the scripted dungeon `d65dfd0ce71abec0` (CPython) / `2130689a660d9b74` (PyPy) -> `e7b08f486dbb6f41` on both
+  interpreters (the run still clears at beat 792). Reason, found by changing the skills alone with the old class rules (same two digests): everyone is now built with
+  the skills their class and level allow, so the world differs from beat 0 (e.g. every martial fighter has Fortitude, +5% defence and flat armour); the class change
+  rule did not move either digest. Re-pinned once.
+- **100-day bar (alpha, beta, gamma; before -> after):** population at day 100 532 -> 538, 557 -> 527, 528 -> 527; deaths over 100 days 928 -> 922, 982 -> 1034, 990 -> 990;
+  famine events 400 -> 400, 400 -> 400, 398 -> 400; crown treasury at day 100 0.9 -> 0.5, 0.9 -> 0.5, 0.6 -> 0.3 (mean over the run 2973 -> 2973, 2937 -> 2907, 2920 -> 2906).
+  The worst day's deaths rose from 76-83 to 88-91. No big regression; the shape (a crash in population around days 50 to 75, a crown treasury near zero at the end) is the same
+  before and after, so it is not this change's.

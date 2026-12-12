@@ -83,12 +83,9 @@ def prerequisites_met(world, person, cls_name: str) -> str | None:
     if content.classes[cls_name].get("special"):
         return "a royal class is granted by proclamation, not taught"  # special classes have no prerequisites, only the proclamation
     spec = content.classes[cls_name].get("prerequisites", {})
-    from .gear import effective_stat, worn
+    from .gear import worn
     if person.level < spec.get("level", 1):
         return f"needs to reach level {spec['level']}"
-    for stat, minimum in spec.get("stats", {}).items():
-        if effective_stat(world, person, stat) <= minimum:
-            return f"needs more than {minimum} {stat}"
     for category in spec.get("equipped", []):
         item = worn(world, person.id, "right_hand")
         if item is None or item.category != category:
@@ -103,21 +100,17 @@ def prerequisites_met(world, person, cls_name: str) -> str | None:
 
 
 def prerequisite_gaps(world, person, cls_name: str) -> list:
-    """What this person lacks for a class, one row each: {"what": "level" | "stat" | "weapon" | "kills" | "class" | "special", "label", "need"?, "have"?}.
+    """What this person lacks for a class, one row each: {"what": "level" | "weapon" | "kills" | "class" | "special", "label", "need"?, "have"?}.
     Empty when prerequisites_met would say None. The refusal's `missing` is made of these."""
     content = world.content
     spec = content.classes[cls_name]
     if spec.get("special"):
         return [{"what": "special", "label": "A royal class is granted by proclamation, not taught"}]
     req = spec.get("prerequisites", {})
-    from .gear import effective_stat, worn
+    from .gear import worn
     out = []
     if person.level < req.get("level", 1):
         out.append({"what": "level", "need": req["level"], "have": person.level, "label": f"You are level {person.level} of {req['level']} needed"})
-    for stat, minimum in req.get("stats", {}).items():
-        have = effective_stat(world, person, stat)
-        if have <= minimum:
-            out.append({"what": "stat", "need": minimum, "have": round(have, 1), "label": f"You need more than {minimum} {stat}; you have {round(have, 1)}"})
     for category in req.get("equipped", []):
         item = worn(world, person.id, "right_hand")
         if item is None or item.category != category:

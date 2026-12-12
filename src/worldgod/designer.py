@@ -70,7 +70,7 @@ EXAMPLES = {
             "grades": {"STR": "B", "DEX": "D", "CON": "B", "INT": "E", "WIS": "D", "CHA": "D"},
             "wear": ["right_hand", "left_hand", "torso", "head"],
             "proficient": ["martial_weapon", "shield", "heavy_armour", "helmet"],
-            "prereq": {"level": 8, "stats": {"STR": 14}, "classes": {"swordsman": 3}},
+            "prereq": {"level": 8, "classes": {"swordsman": 3}},
             "learns": [{"level": 8, "skill": "oath_strike"}],
             "notes": "Example advanced class. Needs to have reached level 3 as a swordsman, and a strong STR.",
         },
@@ -80,7 +80,7 @@ EXAMPLES = {
             "grades": {"STR": "A", "DEX": "C", "CON": "B", "INT": "D", "WIS": "E", "CHA": "D"},
             "wear": ["right_hand", "left_hand", "torso"],
             "proficient": ["martial_weapon", "light_weapon", "shield"],
-            "prereq": {"level": 16, "stats": {"STR": 16, "DEX": 14}, "classes": {"swordsman": 8}},
+            "prereq": {"level": 16, "classes": {"swordsman": 8}},
             "learns": [{"level": 16, "skill": "sword_mastery"}],
             "notes": "Example epic class. Needs the knight's Oath Strike and high STR and DEX.",
         },
@@ -329,8 +329,6 @@ pre{margin:0;white-space:pre-wrap;word-break:break-word;font:12.5px/1.5 ui-monos
         <label class="f" title="The level a person must reach before the class accepts them.">Level needed
           <input type="number" min="1" max="99" step="1" data-key="prereq.level"></label>
         <div></div>
-        <div class="wide"><span class="hint" title="Each row is a stat the person must be strictly above. 'STR above 14' means 15 or more." style="font-size:13px;color:var(--muted)">Stats above: the person must be strictly above each value</span>
-          <div class="rep" data-rep="prereq.stats" data-as="map" data-cols="stat:stats,value:number"></div></div>
         <div class="wide"><span class="hint" title="A level the person must have reached in another class at any time in their life, or be in that class now. Pick the class, then the level." style="font-size:13px;color:var(--muted)">Classes reached: the level a person must have reached in each class</span>
           <div class="rep" data-rep="prereq.classes" data-as="map" data-cols="class:classnames,value:number"></div></div>
         <div class="wide"><span class="hint" title="A gear category the person must be holding in their right hand. The check is for the category, not a particular item (for example, a light weapon of any kind)." style="font-size:13px;color:var(--muted)">Held in the right hand: a gear category they must carry</span>
@@ -393,10 +391,8 @@ pre{margin:0;white-space:pre-wrap;word-break:break-word;font:12.5px/1.5 ui-monos
       </div>
 
       <h2 style="margin-top:16px">Needs</h2>
-      <p class="help">What the person must have before they can learn this skill.</p>
+      <p class="help">What the person must have before they can learn this skill. A skill is learned by class and level; no stat is ever needed.</p>
       <div class="grid" style="margin-top:8px">
-        <div class="wide"><span class="hint" title="Each row is a stat the person must be strictly above before learning this skill. 'INT above 12' means 13 or more." style="font-size:13px;color:var(--muted)">Stats above: strictly above each value</span>
-          <div class="rep" data-rep="requires" data-as="map" data-cols="stat:stats,value:number"></div></div>
         <div class="wide"><span class="hint" title="Other skills the person must know first. This is how skills form a chain: each one needs the one before it." style="font-size:13px;color:var(--muted)">Other skills known first: a chain of skills</span>
           <div class="chips" data-chips="requires_skills" data-list="dl-skills" data-placeholder="skill id, then Enter"></div></div>
       </div>

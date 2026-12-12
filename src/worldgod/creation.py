@@ -235,8 +235,7 @@ def starting_classes(content) -> list[str]:
 def starting_cards(content) -> dict:
     """What the create screen shows for each class a player may begin as: {"default", "classes": [card]}. A card is {"id", "label", "description", "tier",
     "family", "role" (the archetype's name), "wears": [what it wears well], "avoids": [what it cannot wear], "strengths": [its two best stats], "kit": [the
-    pieces it starts in], "abilities": [{"id", "label", "kind", "level", "description", "sure"}] (the class's own skills a level 3 character can have;
-    `sure` is false when a stat the character grows into decides it), "default": bool}. Read from the content only; nothing is created."""
+    pieces it starts in], "abilities": [{"id", "label", "kind", "level", "description"}] (the class's own skills a level 3 character can have: a character has them from the start: no stat is needed), "default": bool}. Read from the content only; nothing is created."""
     from .names import upfirst
     cfg = content.config["new_game"]
     cards = []
@@ -247,10 +246,9 @@ def starting_cards(content) -> dict:
         kit = [f"{item['material'].title()} {item['category'].replace('_', ' ')}" for item in starting_kit(content, cid)]
         abilities = []
         for skill in info["skills"]:
-            raw = content.skills[skill["id"]]
             if skill["level"] <= START_LEVEL:
                 abilities.append({"id": skill["id"], "label": skill["label"], "kind": skill["kind"], "level": skill["level"],
-                                  "description": skill["description"], "sure": not raw.get("requires") and not raw.get("requires_skills")})
+                                  "description": skill["description"]})
         cards.append({"id": cid, "label": info["label"], "description": info["description"], "tier": info["tier"], "family": info["family"],
                       "role": upfirst((spec.get("archetype") or "").replace("_", " ")), "wears": [c.replace("_", " ") for c in info["proficient"]],
                       "avoids": [c.replace("_", " ") for c in info["forbidden"]], "strengths": [stat for stat, _ in grades[:2]], "kit": kit,

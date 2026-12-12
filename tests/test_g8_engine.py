@@ -42,7 +42,7 @@ def test_every_card_says_what_the_class_is_and_what_it_starts_with(content):
     for card in creation.starting_cards(content)["classes"]:
         assert card["label"] and card["role"] and card["abilities"], card["id"]
         for ability in card["abilities"]:
-            assert {"id", "label", "kind", "description", "sure"} <= set(ability)
+            assert {"id", "label", "kind", "description"} <= set(ability) and "sure" not in ability  # no stat gates a skill: every one is theirs from the start
         assert card["kit"], card["id"]  # the basic kit it is dressed in
 
 

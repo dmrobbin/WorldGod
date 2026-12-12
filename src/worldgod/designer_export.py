@@ -26,7 +26,7 @@ DEFAULT_OUT = ROOT / "reports" / "designer" / "skills.json"
 
 SKILL_DEFAULTS = {
     "label": None, "level": 1, "kind": "", "mp": 0, "ability": "", "action": "", "gear": "", "family": "",
-    "choice": "", "upgrade_of": "", "spell_picks": 0, "focus_picks": 0, "requires": {}, "requires_skills": [],
+    "choice": "", "upgrade_of": "", "spell_picks": 0, "focus_picks": 0, "requires_skills": [],
     "effect": {}, "description": "", "core_passive": False,
 }
 CLASS_DEFAULTS = {

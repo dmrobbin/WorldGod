@@ -49,18 +49,23 @@ def drop_worn(world, person_id):
             item.owner = None
 
 
-# --- skills unlock by level and stats -------------------------------------------
+# --- skills unlock by class and level --------------------------------------------
 
-def test_a_skill_needs_its_class_its_level_and_stats_more_than_the_minimum(content):
+def test_a_skill_needs_its_class_and_its_level_and_no_stat(content):
     world = fresh(content)
     edda = world.npcs["edda"]  # a sentinel
     spec = content.skills["shield_wall_drill"]
-    (stat, minimum), = spec["requires"].items()
-    edda.level = spec["level"]
-    edda.stats.update({stat: minimum})  # exactly the minimum does not meet "more than"
+    assert "requires" not in spec  # no skill asks for a stat (Daryl, 2026-12-05)
+    edda.stats.update({stat: 1.0 for stat in edda.stats})  # the weakest person there is
+    edda.level = spec["level"] - 1
     assert not learnable(content, edda, "shield_wall_drill")
-    edda.stats.update({stat: minimum + 0.5})
+    edda.level = spec["level"]
     assert learnable(content, edda, "shield_wall_drill")
+
+
+def test_no_skill_and_no_class_in_the_content_asks_for_a_stat(content):
+    assert not [sid for sid, spec in content.skills.items() if "requires" in spec]
+    assert not [cid for cid, spec in content.classes.items() if "stats" in (spec.get("prerequisites") or {})]
 
 
 def test_a_skill_is_never_offered_to_another_class(content):

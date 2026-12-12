@@ -151,8 +151,8 @@ Determinism: every random draw uses `random.Random(f"{seed}:...")` keyed by cycl
 - Worn gear that is taken off goes to the owner's stash (`stowed`).
 
 ### Skills (`skills.py`)
-- Skills unlock at level-up when the level, stats (strictly more than the threshold), and prerequisite skills
-  are met. A skill is open to its class, or to a class in its family (core skills).
+- Skills unlock at level-up by class and level alone (no stat is ever needed), once any prerequisite skill
+  (`requires_skills`) is known. A skill is open to its class, or to a class in its family (core skills).
 - Passives switch on when their gear condition holds. A passive with mp reserves that mana while it's on.
   Passives with no mp are free.
 - Actives are actions. Using one spends its mp.
@@ -164,7 +164,7 @@ Determinism: every random draw uses `random.Random(f"{seed}:...")` keyed by cycl
 
 ### Classes and progression (`progression.py`)
 - One class per person. Changing class requires:
-  - the new class's prerequisites (level, stats, skills, what's wielded, kills with a weapon category);
+  - the new class's prerequisites (a character level and the class levels reached; never a stat);
   - a trainer of that class in the same region (the learner uses the `train_with` action);
   - the training cost, paid to the trainer (default 20; assassin 40);
   - not being protected.

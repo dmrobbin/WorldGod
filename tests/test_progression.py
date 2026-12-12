@@ -8,7 +8,7 @@ from worldgod.content import build_world, load_content
 from worldgod.cycle import run_cycle
 from worldgod.gear import equip, make_item, stash_items, worn
 from worldgod.model import Champion
-from worldgod.progression import change_class, class_at, prerequisites_met, rebuild_stats, retained_share
+from worldgod.progression import change_class, class_at, prerequisite_gaps, prerequisites_met, rebuild_stats, retained_share
 from worldgod.rules import apply_effects, requirements_met
 from standins import stand_in
 
@@ -133,7 +133,7 @@ def test_a_trainee_who_cannot_afford_the_training_is_refused(content):
     assert requirements_met(content.actions["train_with"], sable, world, "shade") == "cannot afford the training"
 
 
-def test_the_shadowstalker_needs_a_level_3_skirmisher_and_more_than_15_dexterity(content):
+def test_the_shadowstalker_needs_a_level_3_skirmisher_and_no_stat(content):
     world = fresh(content)
     sable = stand_in(world, content, "sable", "skirmisher")
     make_shadowstalker_ready(world, sable)
@@ -142,10 +142,9 @@ def test_the_shadowstalker_needs_a_level_3_skirmisher_and_more_than_15_dexterity
     sable.class_history = {"skirmisher": 2}
     assert prerequisites_met(world, sable, "shadowstalker") == "needs to reach level 3 as a skirmisher"
     sable.class_history = {"skirmisher": 3}
-    sable.stats["DEX"] = 15  # the rule is strictly more than 15
-    assert prerequisites_met(world, sable, "shadowstalker") == "needs more than 15 DEX"
-    sable.stats["DEX"] = 16
+    sable.stats["DEX"] = 1  # no stat is asked for: the class level is the whole gate (Daryl, 2026-12-05)
     assert prerequisites_met(world, sable, "shadowstalker") is None
+    assert not any(row["what"] == "stat" for row in prerequisite_gaps(world, sable, "shadowstalker"))
 
 
 def test_a_champion_keeps_her_blessing_when_the_new_class_suits_her(content):

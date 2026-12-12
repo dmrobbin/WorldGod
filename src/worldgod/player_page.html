@@ -368,7 +368,7 @@ function renderLast(lc) {
   if (!lc || lc.cycle == null) { $('lastCycle').innerHTML = ''; return; }
   const lines = lc.events.length
     ? lc.events.map(e => '<li>' + esc(e.text) + ' <span class="muted">(' + esc(e.kind) + ')</span></li>').join('')
-    : '<li class="muted">Nothing happened to your character in this beat: ' + esc(lc.cycle) + '.</li>';
+    : '<li class="muted">Quiet.</li>';
   $('lastCycle').innerHTML = '<h3>' + esc(clockOf(lc.cycle)) + ': for your character</h3><ul class="menu">' + lines + '</ul>';
 }
 function renderPrompts(prompts) {
@@ -486,7 +486,6 @@ async function bookRender() {
       ' · learned at level ' + esc(k.level) + '</p>' +
       (k.choice ? '<p class="muted">Choice: ' + esc(k.choice) + '. Taking one side closes the other.</p>' : '') +
       (k.upgrade_of ? '<p class="muted">Upgrades ' + esc(k.upgrade_of) + '.</p>' : '') +
-      (Object.keys(k.requires || {}).length ? '<p class="muted">Requires ' + esc(JSON.stringify(k.requires)) + '</p>' : '') +
       '<p>' + esc(k.description) + '</p>';
   }
   body.querySelectorAll('button[data-value]').forEach(b => b.addEventListener('click', () => {

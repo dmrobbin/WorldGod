@@ -102,7 +102,7 @@ def test_a_villager_trains_as_a_smith_only_at_the_smiths_level(content):
     world = fresh(content)
     v = a_villager(world)
     spec = content.classes["blacksmith"]["prerequisites"]
-    v.stats["STR"] = max(v.stats["STR"], spec["stats"]["STR"] + 1)  # every other prerequisite is met
+    v.stats["STR"] = 1.0  # no stat is asked for: the smith's level is the gate
     v.level = spec["level"]  # a villager at the smith's level has the villager level the smith needs too
     assert prerequisites_met(world, v, "blacksmith") is None
     v.level = spec["level"] - 1

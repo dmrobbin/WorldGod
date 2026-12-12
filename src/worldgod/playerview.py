@@ -117,7 +117,7 @@ docstrings of journal.py, story.py, pack.py, equipment.py, people.py, rest.py, h
 
 G8 additions (docs/GUIDANCE_G8.md). POST /api/session/newgame {"seed"?} starts a game on config new_game (default seed, scenario none, adventure mode) and answers
 {"seed", "scenario", "mode", "cycle", "time", "intro", "classes": creation.starting_cards}. GET /api/player/options is the same cards: {"default": "swordsman",
-"classes": [{id, label, description, tier, family, role, wears, avoids, strengths, kit, abilities: [{id, label, kind, level, description, sure}], default}]}.
+"classes": [{id, label, description, tier, family, role, wears, avoids, strengths, kit, abilities: [{id, label, kind, level, description}], default}]}.
 POST /api/player/create refuses a class that is not one of them (the god view may make any). A goal step may be of kind action, move, wait, info, party
 ({"companions": [ids]}: ask them along, as POST /api/player/party), enter ({"dungeon", "companions"}) or create (a fallen character: make a new one). The fallen
 view carries "fallen_note" and the log and journal views a "fallen" note ({name, cls, level, where, when, cause, carried: {coin}, summary}). A party candidate and a

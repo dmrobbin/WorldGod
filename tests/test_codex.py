@@ -52,7 +52,7 @@ def test_a_class_page_explains_its_growth_and_prerequisites(codex):
     page = (out / "classes" / "halberdier.html").read_text(encoding="utf-8")  # an advanced class has prerequisites
     level = content.classes["halberdier"]["prerequisites"]["level"]
     assert "Growth" in page and "Prerequisites" in page
-    assert f"Reach level {level}" in page and "STR above 14" in page
+    assert f"Reach level {level}" in page and "STR above" not in page  # a level, never a stat
 
 
 def test_a_skill_page_says_what_it_does(codex):

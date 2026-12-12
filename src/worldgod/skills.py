@@ -1,4 +1,4 @@
-"""Skills: abilities a person learns by levelling up in their class, once they meet the skill's requirements.
+"""Skills: abilities a person learns by levelling up in their class (the right class at the right level; no stat is needed).
 
 Passive skills act on their own while their conditions hold (wearing the right gear, for example). A passive
 with an mp cost reserves that mana while it is switched on. A passive with no cost is free to keep.
@@ -43,14 +43,12 @@ def _pool_for(content, cls: str) -> list[str]:
 
 
 def learnable(content, person, sid: str, world=None) -> bool:
-    from .gear import effective_stat
+    """A skill is learned by being the right class at the right level. No stat is needed (Daryl, 2026-12-05). A skill that names
+    another skill first (requires_skills, a skill tree) waits for it. `world` is kept for callers that pass it."""
     spec = skill(content, sid)
     if not available_to(content, person, sid) or person.level < spec["level"]:
         return False
-    if any(prereq not in person.skills for prereq in spec.get("requires_skills", [])):
-        return False  # skill trees: some skills need another skill first
-    # stat requirements are "more than": a stat of 15 does not meet a requirement of 15
-    return all(effective_stat(world, person, stat) > minimum for stat, minimum in spec.get("requires", {}).items())
+    return all(prereq in person.skills for prereq in spec.get("requires_skills", []))  # skill trees: some skills need another skill first
 
 
 def replaced(content, person) -> set[str]:

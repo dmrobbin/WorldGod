@@ -18,7 +18,6 @@ def _node(content, sid: str, spec: dict) -> dict:
         "label": spec.get("label", sid),
         "kind": spec.get("kind", "passive"),
         "level": int(spec.get("level", 1)),
-        "requires": spec.get("requires", {}),
         "requires_skills": list(spec.get("requires_skills", [])),
         "choice": spec.get("choice") or None,
         "upgrade_of": spec.get("upgrade_of") or None,
@@ -92,16 +91,11 @@ def _state_of(world, content, person, node: dict, learned: set[str], taken_by: d
 
 
 def _why_locked(world, content, person, sid: str) -> str:
-    """What the person still lacks for a skill whose level they have reached: the stats (a requirement is "more than": 15 needs 16) and any
-    skill that must come first, in words a player can act on."""
-    from .gear import effective_stat
+    """What the person still lacks for a skill whose level they have reached: any skill that must come first, in words a player can act on.
+    (No stat is ever asked for.)"""
     from .skills import skill
     spec = skill(content, sid)
     short = []
-    for stat, minimum in spec.get("requires", {}).items():
-        have = effective_stat(world, person, stat)
-        if have <= minimum:
-            short.append(f"{stat} {int(minimum) + 1} (you have {round(have, 1):g})")
     for prereq in spec.get("requires_skills", []):
         if prereq not in person.skills:
             short.append(f"the skill {content.skills.get(prereq, {}).get('label', prereq)} first")

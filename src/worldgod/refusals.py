@@ -220,7 +220,7 @@ def explain(world, content, person, action_id: str, target_id, reason: str, memo
         from .progression import prerequisite_gaps
         gaps = prerequisite_gaps(world, person, target.cls)
         missing.extend(gaps)
-        advice = {"level": "Gain levels in dungeons: every cleared room is experience", "stat": "Raise it by levelling up and by your gear",
+        advice = {"level": "Gain levels in dungeons: every cleared room is experience",
                   "weapon": "Equip one from your pack", "kills": "Fight with that weapon in a dungeon", "class": "Take that class first and reach the level",
                   "special": "It cannot be taught"}
         if gaps and step is None:

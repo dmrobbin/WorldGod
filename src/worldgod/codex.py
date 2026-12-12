@@ -121,8 +121,6 @@ def _prereq_text(content, spec: dict) -> list[str]:
         return ["No requirements beyond being a person of the right class."]
     if "level" in spec:
         lines.append(f"Reach level {spec['level']}.")
-    for stat, minimum in spec.get("stats", {}).items():
-        lines.append(f"{stat} above {minimum}.")
     for required, level in spec.get("classes", {}).items():
         lines.append(f"Reach level {level} as a {required.replace('_', ' ')}.")
     for category in spec.get("equipped", []):
@@ -361,7 +359,6 @@ def _skill_page(content, sid: str) -> str:
         members = [c for c, v in content.classes.items() if v.get("family") == family]
         who = "every class in the " + e(family) + " family: " + ", ".join(
             f"<a href='../classes/{e(m)}.html'>{e(_cname(m))}</a>" for m in members)
-    requires = ", ".join(f"{e(k)} above {v}" for k, v in s.get("requires", {}).items()) or "nothing"
     needs = ", ".join(f"<a href='{e(r)}.html'>{e(content.skills[r]['label'])}</a>" for r in s.get("requires_skills", [])) or "none"
     if s.get("kind") == "active":
         act = content.actions.get(s.get("action"), {})
@@ -377,7 +374,6 @@ def _skill_page(content, sid: str) -> str:
         f"<section><h2>What it does</h2><p>{e(s.get('description', ''))}</p>"
         f"<dl><dt>Kind</dt><dd>{e(s.get('kind'))}</dd>"
         f"<dt>Learned at level</dt><dd>{e(s.get('level'))}</dd>"
-        f"<dt>Needs stats</dt><dd>{requires}</dd>"
         f"<dt>Needs skills</dt><dd>{needs}</dd>"
         f"<dt>Gear</dt><dd>{e(_gear_text(s.get('gear')))}</dd>"
         f"<dt>Taught to</dt><dd>{who}</dd></dl></section>"
@@ -545,8 +541,6 @@ def _skill_branch(content, sid: str, prefix: str, trail: frozenset) -> str:
     """One skill in an unlock tree: where it is taught, and the skills it needs in turn."""
     s = content.skills[sid]
     meta = [f"level {s.get('level', '?')}"]
-    for stat, minimum in s.get("requires", {}).items():
-        meta.append(e(f"{stat} above {minimum}"))
     if s.get("class"):
         meta.append(f"taught by <a href='{prefix}classes/{e(s['class'])}.html'>{e(_cname(s['class']))}</a>")
     else:
@@ -565,8 +559,6 @@ def _unlock_tree(content, cls_id: str, prefix: str = "", link: bool = True) -> s
     nodes = []
     if "level" in pre:
         nodes.append(f"<li><span class='node node-level'>Reach level {pre['level']}</span></li>")
-    for stat, minimum in pre.get("stats", {}).items():
-        nodes.append(f"<li><span class='node node-stat'>{e(stat)} above {e(minimum)}</span></li>")
     for required, level in pre.get("classes", {}).items():
         nodes.append(f"<li><span class='node node-class'>Reach level {e(level)} as a "
                      f"<a href='{prefix}classes/{e(required)}.html'>{e(_cname(required))}</a></span></li>")

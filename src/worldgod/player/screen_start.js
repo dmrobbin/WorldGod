@@ -9,8 +9,7 @@
   let intro = '';            // the welcome line of a new game (empty until it is written)
 
   function abilityHtml(a) {
-    return '<li><span><b>' + esc(a.label) + '</b> <small class="muted">' + esc(WG.pretty(a.kind)) + ' · level ' + esc(a.level) + '</small>' +
-      (a.sure === false ? ' ' + WG.tag('may not unlock yet', 'dim') : '') + '</span>' +
+    return '<li><span><b>' + esc(a.label) + '</b> <small class="muted">' + esc(WG.pretty(a.kind)) + ' · level ' + esc(a.level) + '</small></span>' +
       (a.description ? '<small>' + esc(a.description) + '</small>' : '') + '</li>';
   }
   function cardHtml(c) {

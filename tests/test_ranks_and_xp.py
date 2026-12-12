@@ -246,7 +246,7 @@ def test_a_survivor_trains_once_and_pays_the_guild_the_fee(content):
     person.region = guild.region
     person.cls = "adventurer"
     person.wealth = 50.0
-    person.stats = {k: 14.0 for k in person.stats}  # strong enough for the enforcer's prerequisites
+    person.stats = {k: 1.0 for k in person.stats}  # no stat is asked for: the level is the whole gate (Daryl, 2026-12-05)
     before_total, before_purse = total_coin(world), guild.purse
     trained = adventuring.train(world, content, guild, [person], n=1)
     fee = content.config["guild"]["training_fee"]
