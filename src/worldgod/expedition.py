@@ -167,7 +167,8 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
                     outcome = "retreated"
                     break
             foe_key = f"{index}-foe"
-            foes = [combatant_of_monster(room, foe_key, room.label)]
+            from .wild import RATING_LEVEL
+            foes = [combatant_of_monster(room, foe_key, room.label, level=RATING_LEVEL.get(dungeon.rank, 0))]  # a level for the line-up: the dungeon's rank as one
             from .combat import seated_controllers
             fighting = standing()
             live = {"log": [], "round": 0}  # the fight's round and turn order, for the page's timeline

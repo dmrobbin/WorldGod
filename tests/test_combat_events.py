@@ -164,7 +164,7 @@ def _seated_room_fight(content, seed):
     seat = Seat(patience=5.0)
     world.settings["seats"] = {PLAYER: seat}
     room = SimpleNamespace(hp=24.0, attack=5.0, armour=1.0, speed=4.0, loot={})
-    foes = [combatant_of_monster(room, f"m{i}", f"Spider {i}") for i in range(2)]
+    foes = [combatant_of_monster(room, f"m{i}", f"Spider {i}", level=2) for i in range(2)]
     party = [fighter(person.id, "party", hp=60, attack=8, speed=9), fighter("bea", "party", hp=40, attack=5, speed=6)]
     live = {"log": [], "round": 0}
     out = {}
@@ -214,7 +214,8 @@ def test_a_foes_numbers_are_not_sent_but_the_condition_the_look_and_your_own_num
     line = page["events"][0]
     foe = next(f for f in line["fighters"] if f["side"] == "foes")
     mine = next(f for f in line["fighters"] if f["key"] == person.id)
-    assert "hp" not in foe and "max_hp" not in foe and "level" not in foe and "power" not in foe and foe["condition"] and foe["look"]
+    assert "hp" not in foe and "max_hp" not in foe and "power" not in foe and foe["condition"] and foe["look"]
+    assert foe["level"] == 2 and "far_above" not in foe  # a foe you can measure shows its level
     assert mine["hp"] == mine["max_hp"] > 0 and "level" in mine and "power" not in mine
     for e in page["events"]:
         if e["type"] == "turn":
@@ -279,7 +280,8 @@ def test_a_hunts_fight_is_written_down_and_the_page_can_replay_it_after_the_figh
     assert page["events_over"] and not page["waiting"]
     assert got[0]["type"] == "lineup" and got[-1]["type"] == "end" and got[-1]["winner"] in ("party", "foes", "fled")
     foe = next(f for f in got[0]["fighters"] if f["side"] == "foes")
-    assert foe["name"] and foe["condition"] == "unhurt" and foe["look"] and "hp" not in foe  # the monster's look, and no numbers
+    assert foe["name"] and foe["condition"] == "unhurt" and foe["look"] and "hp" not in foe  # the monster's look, and no hit points
+    assert foe["level"] >= 1 and "far_above" not in foe
     mine = next(f for f in got[0]["fighters"] if f["side"] == "party")
     assert mine["name"] == "Tess" and mine["level"] == 3 and mine["order"] in (1, 2)
     # the foe's own turns between the player's are in the events (and were not in the seat's view): the page can show them in order
@@ -287,3 +289,30 @@ def test_a_hunts_fight_is_written_down_and_the_page_can_replay_it_after_the_figh
     assert [e["seq"] for e in got] == list(range(len(got)))
     # the next hunt is a new fight with its own number
     assert fight_no >= 1
+
+
+# --- a foe far beyond the player: a skull, not a number ---------------------------------------------------------------------------------
+
+def test_a_foe_far_beyond_the_player_is_marked_and_its_level_is_not_sent_at_all(content):
+    def lineup(foe_power):
+        return {"type": "lineup", "seq": 0, "round": 0, "fighters": [
+            {"key": "me", "name": "Me", "side": "party", "level": 3, "hp": 30.0, "max_hp": 30.0, "mp": 5.0, "mp_max": 5.0, "order": 1, "power": 100.0, "status": []},
+            {"key": "f", "name": "Foe", "side": "foes", "level": 17, "hp": 99.0, "max_hp": 99.0, "mp": 0.0, "mp_max": 0.0, "order": 2, "power": foe_power, "status": []}]}
+    near, edge, far = (knowledge.combat_events_for_player(content, [lineup(p)], "me")[0]["fighters"][1] for p in (399.0, 400.0, 900.0))
+    assert near["level"] == 17 and "far_above" not in near  # just under four times: measured, level shown
+    assert edge["far_above"] is True and edge["look"] == "looks far beyond you"  # at four times: the same line party.fit draws (far_beyond)
+    assert far["far_above"] is True and "level" not in far
+    assert "17" not in repr(far) and "99" not in repr(far)  # the number is nowhere in what is sent
+    from worldgod import party
+    leader, other = SimpleNamespace(power=100.0), SimpleNamespace(power=400.0)
+    assert party.fit(content, leader, other)["fit"] == "far_beyond" and knowledge.far_beyond(content, 100.0, 400.0)
+    assert party.fit(content, leader, SimpleNamespace(power=399.0))["fit"] == "stronger" and not knowledge.far_beyond(content, 100.0, 399.0)
+    assert knowledge.combat_events_for_player(content, [lineup(900.0)], None)[0]["fighters"][1].get("level") is None  # no one to measure against: no level either
+    god = lineup(900.0)
+    assert god["fighters"][1]["level"] == 17  # the raw event keeps it (the god's view)
+
+
+def test_a_dungeon_foes_level_in_the_lineup_is_its_dungeons_rank_as_a_level(content):
+    room = SimpleNamespace(hp=10.0, attack=2.0, armour=0.0, speed=3.0, loot={})
+    assert combatant_of_monster(room, "k", "Spider").level == 0  # unknown unless the run says
+    assert combatant_of_monster(room, "k", "Spider", level=3).level == 3

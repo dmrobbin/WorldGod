@@ -61,6 +61,12 @@ def look(content, own_power: float, other_power: float) -> str:
     return _cfg(content)["look"][-1][1]
 
 
+def far_beyond(content, own_power: float, other_power: float) -> bool:
+    """Whether someone is in the look's last bracket, "far beyond you": the same ratio of power that party.fit calls `far_beyond` (4 times yours)."""
+    ratio = other_power / own_power if own_power > 0 else float("inf")
+    return ratio >= _cfg(content)["look"][-2][0]
+
+
 def condition(content, hp: float, max_hp: float) -> dict:
     """A foe's health as a bar's length (0 to 1) and a word."""
     if hp <= 0:
@@ -101,7 +107,8 @@ def combat_for_player(content, view: dict) -> dict:
 def combat_events_for_player(content, events: list, own_key: str | None) -> list:
     """The fight's structured events (combat._Tape) as the page is sent them. As in a turn's view, a foe is a bar and a word: its hit points,
     mana and power are not sent, but how hurt it looks (condition and fraction), and in the line-up how it looks next to the player's own
-    fighter (`look`, never a number). A foe's level is not sent either; your own side's numbers are. The events themselves are not changed."""
+    fighter (`look`, never a number). A foe's level is sent in the line-up, unless the foe is far beyond the player (see far_beyond): then the row
+    says `far_above: true` and the number is not in it at all. Your own side's numbers are sent. The events themselves are not changed."""
     def foe_fields(row: dict, hp_key: str, max_key: str) -> dict:
         out = {k: v for k, v in row.items() if k not in (hp_key, max_key, "mp", "mp_max", "level", "power", "mp_after", "actor_after")}
         out.update(condition(content, row[hp_key], row[max_key]))
@@ -118,6 +125,10 @@ def combat_events_for_player(content, events: list, own_key: str | None) -> list
                     row = foe_fields(f, "hp", "max_hp")
                     if own is not None:
                         row["look"] = look(content, own["power"], f["power"])
+                        if far_beyond(content, own["power"], f["power"]):
+                            row["far_above"] = True  # a skull on the page, in place of the level
+                        elif f.get("level"):
+                            row["level"] = f["level"]
                     rows.append(row)
             shown.append({**e, "fighters": rows})
         elif e["type"] == "turn":

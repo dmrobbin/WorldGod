@@ -216,10 +216,10 @@ def combatant_of_person(world, person, side: str = "party") -> Combatant:
     )
 
 
-def combatant_of_monster(room, key: str, name: str, side: str = "foes") -> Combatant:
-    """A monster from a dungeon room, with the stats the room gave it."""
+def combatant_of_monster(room, key: str, name: str, side: str = "foes", level: int = 0) -> Combatant:
+    """A monster from a dungeon room, with the stats the room gave it. `level` is for the line-up only (the dungeon's rank, as a level)."""
     return Combatant(key=key, name=name, side=side, hp=room.hp, max_hp=room.hp, attack=room.attack,
-                     armour=room.armour, speed=room.speed, loot=dict(room.loot), attack_type="bludgeoning")
+                     armour=room.armour, speed=room.speed, loot=dict(room.loot), attack_type="bludgeoning", level=level)
 
 
 def ability_power(c: Combatant, spec: dict) -> float:
