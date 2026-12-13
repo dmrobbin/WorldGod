@@ -924,6 +924,14 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(200, {"ok": False, "error": str(error)})   # a refusal is an answer, not a failed request
             return self._json(200, {"ok": True, **done})
 
+        if path == "/api/player/level_up":   # {player}: the Level Up screen has been read
+            from . import session
+            try:
+                done = session.level_up_seen(str(body.get("player", "p1")))
+            except ValueError as error:
+                return self._json(400, {"ok": False, "error": str(error)})
+            return self._json(200, {"ok": True, **done})
+
         if path == "/api/player/party":   # {player, companions: [ids]}: take them along; an empty list goes on alone
             from . import session
             try:

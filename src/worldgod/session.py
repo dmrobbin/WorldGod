@@ -8,7 +8,7 @@ from __future__ import annotations
 import threading
 import time
 
-from . import instance, knowledge, locations, offers, playerview, retention, schedule, sleeping, story
+from . import instance, knowledge, levelup, locations, offers, playerview, retention, schedule, sleeping, story
 from .names import upfirst, title_case
 from .cycle import run_cycle
 from .content import build_world, load_content
@@ -476,6 +476,7 @@ def player_view(player_id: str) -> dict:
         "prompts": [p for p in pending_prompts() if p["player"] == player_id],
         "last_cycle": _last_cycle_for(person.id),
         "entering": (_state["enters"].get(player_id).payload if _state["enters"].get(player_id) else None),
+        "level_up": levelup.record(world, content, person.id),   # new levels the player has not seen yet: the Level Up screen's whole content (levelup.py)
         "instance": _instance_view(world, person.id),   # inside a dungeon: {"dungeon", "label", "room", "rooms"}; the world's clock does not run for them meanwhile
         "clock": {"beats_per_day": schedule.day_beats(content), "minutes_per_beat": 24 * 60 / schedule.day_beats(content),
                   "custom_max_beats": (content.config.get("wait") or {}).get("custom_max_beats", 480)},   # the page's clock is worked out from these, never hard-coded
@@ -1210,6 +1211,17 @@ def answer_offer(player_id: str, offer_id: str, accept: bool) -> dict:
             "beat": world.cycle, "seq": seq}
 
 
+def level_up_seen(player_id: str) -> dict:
+    """The player has read the Level Up screen: it will not be shown again (levelup.py). Nothing in the simulation reads it, so it is not logged for a replay.
+    Returns {"seen": bool} (False when nothing was waiting)."""
+    world, _ = current()
+    person_id = _state["characters"].get(player_id)
+    if world is None or person_id is None:
+        raise ValueError("this player has no character in play")
+    with _held():
+        return {"seen": levelup.acknowledge(world, person_id)}
+
+
 def queue_move(player_id: str, to: dict) -> dict:
     """Choose where the character goes: {"type": "place" | "home" | "site" | "zone" | "stop", "id": ...}. It is checked now against what
     the character can do from where they stand, and again when the beat runs. The destination is what is logged: the route follows
@@ -1505,7 +1517,7 @@ def _watch(world, person, player_id: str, look_for_dungeons: bool = False) -> di
     goal = _first_goal(world, person, options) if options is not None else None
     mates = party.members(world, person.id)
     from .healing import wounds   # the hit points they really have: person.hp is -1 until they are first hurt, which is not a wound
-    return {"hp": round(wounds(world, person)[0], 6), "harm": person.cause_of_harm, "met": len(person.met or []), "dungeons": dungeons,
+    return {"hp": round(wounds(world, person)[0], 6), "harm": person.cause_of_harm, "met": len(person.met or []), "dungeons": dungeons, "level": person.level,
             "levies": sum(1 for d in world.levies_due if tuple(d["dst"]) == ("person", person.id)),   # set up by them, paid on the slow tick
             "offers": {o["id"]: o for o in person.offers or []},                                 # a class offer, or an elder in a hunt
             "hungry": person.id in world.unfed,                                                  # could not buy their food on the slow tick
@@ -1536,6 +1548,8 @@ def _needs_them(world, person, before: dict, after: dict, goal_before: dict | No
     came = [world.npcs[m].name for m in now["here"] - old["here"] if m in world.npcs]
     if came:
         return "party", f"{' and '.join(came)} has caught up with you"
+    if after["level"] > before["level"]:   # a new level: the Level Up screen is waiting (levelup.py)
+        return "level", f"{person.name} reached level {after['level']}"
     if goal_before is not None and after["goal"] is not None and after["goal"]["id"] != goal_before["id"]:
         return "goal", after["goal"]["text"]
     return None
@@ -1582,8 +1596,9 @@ def skip(player_id: str, until: dict | None = None, choose: dict | None = None) 
         "hungry"    they could not buy their food on the slow tick
         "levy"      a levy they set up has been paid
         "party"     a companion joined or left their party, or caught up with them
+        "level"     experience has taken them up a level (the Level Up screen waits on the page)
         "goal"      what the journal would have them do next has changed (an order is ready, a companion has come)
-                    (these five are for someone awake: a sleeper keeps the night. A place opening or closing is not one: wait until it opens)
+                    (these six are for someone awake: a sleeper keeps the night. A place opening or closing is not one: wait until it opens)
         "prompt"    a choice is waiting for them (a pick); `prompts` lists them
         "seat"      a fight or a dungeon room is waiting on their turn: answer it with combat_act
         "fallen"    the character is gone

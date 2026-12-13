@@ -681,6 +681,13 @@
     <div class="cmp-acts"><button type="button" class="btn primary" id="runClose">Close</button></div>
   </div></div>
 </dialog>
+<!-- The Level Up card (screen_levelup.js): read from the server's record, shown only when no fight, card or skip has the player's attention. -->
+<dialog id="levelDialog" class="class-dialog level-dialog" aria-labelledby="levelTitle">
+  <div class="window hot"><div class="in level-in">
+    <div class="level-scroll" id="levelBody" tabindex="0" role="region" aria-label="What changed"></div>
+    <div class="level-foot"><button type="button" class="btn primary" id="levelContinue">Continue</button></div>
+  </div></div>
+</dialog>
 <script src="/play/core.js"></script>
 <script src="/play/shell.js"></script>
 <script src="/play/screen_class_tree.js"></script>
@@ -709,6 +716,7 @@
 <script src="/play/screen_display.js"></script>
 <script src="/play/screen_combat_tip.js"></script>
 <script src="/play/screen_combat.js"></script>
+<script src="/play/screen_levelup.js"></script>
 <script src="/play/main.js"></script>
 </body>
 </html>

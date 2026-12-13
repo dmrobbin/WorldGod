@@ -130,4 +130,6 @@ def finish_run(world, content, rec: dict) -> dict:
         trained = adventuring.train(world, content, guild, survivors, n)  # the guild's rules: coin, level, stats, trainer
         record["trained"] = [m.name for m in trained]
     record["entered_by"] = payload["person"]
+    from .cycle import _grant_xp
+    _grant_xp(world, content, n, only={m.id for m in members})  # the run's experience is paid as they come out: a level it earns shows at once (levelup.py)
     return record

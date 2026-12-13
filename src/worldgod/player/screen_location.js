@@ -367,7 +367,7 @@
   // Runs one timed choice to its end. `choose` is the choice (or null for a bare wait); `wait` is {beats} or {hour} for a wait.
   // Resolves with the last answer, so the caller can say what happened in its own place.
   // The engine's detail for a trip that ended without arriving (travel.py, encounters.py): "could not go on", "flees", "beaten".
-  WG.NEEDS_YOU = {offer: 'An offer is waiting', hungry: 'You are going hungry', levy: 'Your levy came in', party: 'Your party changed', goal: 'Something new to do'};
+  WG.NEEDS_YOU = {offer: 'An offer is waiting', hungry: 'You are going hungry', levy: 'Your levy came in', party: 'Your party changed', level: 'You reached a new level', goal: 'Something new to do'};
   WG.endedShort = detail => /could not go on|flees|beaten|fled/i.test(detail || '');
   WG.runTimed = async function (choose, wait, label) {
     if (WG.skipBusy) { say('Something is already under way. Stop it first.', 'bad'); return {ok: false, error: 'busy'}; }

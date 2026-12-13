@@ -243,13 +243,21 @@ def run_cycle(world: World, content, player_intents=(), progress=None) -> list[E
     return world.events[start:]
 
 
-def _grant_xp(world, content, n: int) -> None:
+def _grant_xp(world, content, n: int, only: set | None = None) -> None:
+    """Pay the experience waiting to be paid. With `only` (people's ids) just theirs is paid and the rest waits for the action tick: a player's dungeon
+    run pays its members as they come out, so the level they earn is on the page straight after the run card, not up to 12 beats later."""
+    kept = []
     for pid, amount, gid, faith in world.pending_xp:
+        if only is not None and pid not in only:
+            kept.append((pid, amount, gid, faith))
+            continue
         if pid in world.dead:
             continue
         person = world.npcs.get(pid) or world.players.get(pid)
         if person is None:
             continue
+        from . import levelup
+        was = levelup.note_before(world, content, person, amount)   # a player's character that this takes up a level: how they stood (levelup.py)
         person.xp += amount
         if gid:  # record what she added, so the report can show her effect on growth
             world.xp_log.append((n, pid, gid, amount, amount / faith))
@@ -262,7 +270,9 @@ def _grant_xp(world, content, n: int) -> None:
             if sid not in known:
                 who = "A hidden presence" if getattr(person, "hidden", False) else person.name
                 _event(world, n, "skill", f"{who} learns {content.skills[sid]['label']}.", actor=pid)
-    world.pending_xp = []
+        if getattr(person, "controlled_by", ""):
+            levelup.note_after(world, content, person, was)
+    world.pending_xp = kept
 
 
 def _event(world: World, n: int, kind: str, text: str,
