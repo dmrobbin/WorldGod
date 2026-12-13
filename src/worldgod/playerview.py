@@ -37,6 +37,9 @@ location(world, content, person, beat) -> {
                                                                                    # people at the same place, staff and people met; a service
                                                                                    # runs the menu action `action` (None: an intent, not an action)
     "crowd":  int,                                                                 # others there that are neither (a crowd of about N)
+    "trail":  [{"kind": "region"|"zone"|"town"|"site"|"place", "name", "here": bool, "go": {"to", "beats", "time"} | None}],   # outermost first; `go` is
+                                                                                   # the walk out to that level (the town: to its square; the zone: out through
+                                                                                   # the gate), None where there is none. The page's trail and Back.
     "exits":  {"places": [...], "homes": [...], "zones": [...], "sites": [...]},   # travel.exits; sites limited to ones the character knows.
                                                                                    # Every entry also has "time": {"kind": "timed", "beats", "label": "12 min"}: the walk in real minutes.
                                                                                    # exits.zones[i] also has "name" (as zone.name) and "dir" ("north" ... "west": which
@@ -360,6 +363,40 @@ def _waits(world, content, person, beat: int, about: str | None = None) -> list:
     return sorted(waits, key=lambda w: (w["beats"], -1 if w["hour"] is None else w["hour"]))
 
 
+def _trail(world, content, person, zone_names: dict) -> list:
+    """Where the character stands as a path, outermost first: [{"kind": "region" | "zone" | "town" | "site" | "place", "name", "here": bool,
+    "go": {"to": {...}, "beats", "time": {"kind": "timed", "beats", "label"}} | None}]. `go` is the walk that takes them out to that level
+    (the engine's own plan, so its time is the real one); None where there is nothing to walk (the level they are at, or one with no walk
+    out to it). Nothing is changed and no time passes: the page runs a `go` the way it runs any walk."""
+    region = world.regions.get(person.region)
+    zone = world.zones.get(person.zone)
+    site = world.sites.get(person.site)
+    place = world.places.get(person.place) if person.place and "/home:" not in person.place else None
+    walking = person.trip is not None
+
+    def go(to):
+        legs, _ = travel.plan(world, content, person, to) if not walking and zone is not None else (None, "")
+        if not legs:
+            return None
+        beats = sum(leg[2] for leg in legs)
+        return {"to": to, "beats": beats, "time": {"kind": "timed", "beats": beats, "label": costs.duration_label(beats, content)}}
+
+    out = []
+    if region is not None:
+        out.append({"kind": "region", "name": region.name, "here": False, "go": None})
+    if zone is not None:
+        out.append({"kind": "zone", "name": zone_names.get(zone.id, zone.id), "here": site is None,
+                    "go": go({"type": "zone", "id": zone.id}) if site is not None else None})
+    if site is not None:
+        square = next((pid for pid in site.places if world.places[pid].kind == "square"), None) if site.kind == travel.SETTLEMENT else None
+        at_square = square is None or person.place == square
+        out.append({"kind": "town" if site.kind == travel.SETTLEMENT else "site", "name": site.name, "here": place is None,
+                    "go": None if at_square else go({"type": "place", "id": square})})
+    if place is not None:
+        out.append({"kind": "place", "name": place.name, "here": True, "go": None})
+    return out
+
+
 def location(world, content, person, beat: int, about: str | None = None) -> dict:
     cal = schedule.calendar_at(beat, content)
     zone = world.zones[person.zone] if person.zone in world.zones else None
@@ -387,6 +424,7 @@ def location(world, content, person, beat: int, about: str | None = None) -> dic
                                            "terrain": zone.terrain, "features": named_land},
         "site": None if site is None else {"id": site.id, "kind": site.kind, "size": site.size, "name": site.name},
         "place": _place(world, content, person),
+        "trail": _trail(world, content, person, zone_names),
         "here": here, "crowd": crowd, "exits": exits,
         "actions": {"sleep": sleeping.options(world, content, person, beat), "wait": {"until": _waits(world, content, person, beat, about)}},
         "trip": None if trip is None else {"dest": trip.dest, "beats_left": max(0, trip.ready - beat) + sum(l[2] for l in trip.legs[1:]),

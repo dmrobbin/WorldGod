@@ -249,11 +249,14 @@
   };
   WG.closeAll = function () { WG.stack.length = 0; WG.layout(); };
 
-  // Esc closes the top window (or cancels whatever sits on top of it). Back does the same from the page.
+  // Esc closes the top thing, one step per press: a dialog, then the More sheet (shell.js), then the top window (a window with its own inner step,
+  // the skill book's path or a help topic, steps out of that first). On Main with nothing open it does nothing: it never walks the character.
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape' || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
     const t = e.target;
     if (t && t.tagName === 'SELECT') return;
+    // An open dialog is the top layer: Esc closes it (the browser's own cancel) and nothing under it. One step, not two.
+    if (document.querySelector('dialog[open]')) return;
     if (WG.combatActive) { if (WG.screens.combat && WG.screens.combat.escape && WG.screens.combat.escape()) e.preventDefault(); return; }
     if (WG.back()) e.preventDefault();
   });

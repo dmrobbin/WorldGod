@@ -132,10 +132,21 @@
     // An action, walk or wait the goal names is one button. A note (info) is only text: the player goes and does it.
     const verb = goalStep && WG.stepVerb(goalStep);
     if (verb) {
-      $('goalStep').hidden = false;
-      $('goalStep').textContent = verb;
-      $('goalStep').title = goalStep.label;
-      $('goalStep').setAttribute('aria-label', verb + ': ' + goalStep.label);
+      const b = $('goalStep');
+      // A goal that is somewhere else is one button, "Take me there": the walk the engine plans, with its time. It stops for anything that
+      // needs the player (WG.runTimed's reasons), and on arrival the goal shows the thing to do.
+      // A place that is shut is never walked to: the same button waits until it opens (the step carries the hour), and then it is a walk.
+      const shut = goalStep.kind === 'move' && goalStep.open === false && goalStep.opens != null;
+      const there = goalStep.kind === 'move' && !shut;
+      const time = there && goalStep.beats ? WG.minutesText(goalStep.beats) : '';
+      const opens = shut ? String(goalStep.opens % 24).padStart(2, '0') + ':00' : '';
+      b.hidden = false;
+      if (shut) b.textContent = 'Wait until ' + opens;
+      else if (there) b.innerHTML = 'Take me there' + (time ? ' <span class="tm">' + WG.esc(time) + '</span>' : '');
+      else b.textContent = verb;
+      b.title = shut ? 'It is shut now. This waits until ' + opens + ' and stops for anything that needs you. ' + goalStep.label
+        : there ? 'Walks you there' + (time ? ' (' + time + ')' : '') + ' and stops for anything that needs you. ' + goalStep.label : goalStep.label;
+      b.setAttribute('aria-label', (shut ? 'Wait until ' + opens : there ? 'Take me there' : verb) + ': ' + goalStep.label);
     }
   }
   WG.renderGoal = renderHeader;
@@ -148,7 +159,8 @@
     if (!g || !g.step) return;
     const b = $('goalStep');
     b.setAttribute('aria-busy', 'true');
-    await WG.doStep(g.step);
+    if (g.step.kind === 'move' && g.step.open === false && g.step.opens != null) await WG.runTimed(null, {hour: g.step.opens % 24}, 'Waiting');
+    else await WG.doStep(g.step);
     b.removeAttribute('aria-busy');
   });
   // A number of beats reads as hours and minutes (the page never says "beats": WG.clock has the minutes in one).

@@ -1,6 +1,6 @@
-"""The paper doll names every gear slot: the Equipment window, and the card on the Main screen (whose figure marks are only dots).
-Daryl found the Main card showed four slots by name and the other ten as unlabelled dots. These read the page script, because the page has
-no browser test of its own: the slot list in it must be the content's list, and the Main card must make a named chip for each."""
+"""The Equipment window (with its figure) and the Main card (no figure: a named chip for each of the 14 slots) name every gear slot.
+Daryl found the Main card showed four slots by name and the other ten as unlabelled dots, so the dots went. These read the page script, because
+the page has no browser test of its own: the slot list in it must be the content's list, and the Main card must make a named chip for each."""
 import re
 from pathlib import Path
 
@@ -45,4 +45,7 @@ def test_the_main_card_names_every_slot_not_only_the_accessories():
     js = _script()
     assert "chips: ORDER.map(k => chipButton(by[k]))" in js
     assert "ACCESSORY.map(k => chipButton" not in js
-    assert "stage: miniArt() + BODY.map(k => markerButton(by[k]))" in js   # the figure keeps its dots
+    assert "markerButton" not in js and "pd-mark" not in js          # no figure and no dots on the Main card
+    main = (PAGE / "screen_main.js").read_text(encoding="utf-8")
+    assert "pd-mini-stage" not in main and "c.stage" not in main and "c.chips" in main
+    assert "stageArt()" in js                                         # the Equipment window keeps its figure

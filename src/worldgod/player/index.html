@@ -30,6 +30,7 @@
 <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
 <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
 <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5 20 20"/></symbol>
 <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20zM12 10v4M12 17v.5"/></symbol>
 <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14A8 8 0 1 1 10 4a6.5 6.5 0 0 0 10 10z"/></symbol>
 <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></symbol>
@@ -52,12 +53,14 @@
     <div class="window"><div class="in cell where">
       <svg class="i" aria-hidden="true"><use href="#i-pin"/></svg>
       <div><span class="lab" id="whoLine">WorldGod</span><h1 id="placeName">Loading</h1></div>
+      <button type="button" class="btn quiet search-btn search-btn-m" data-open-search aria-label="Search places and actions" aria-keyshortcuts="/ Control+K"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg></button>
     </div></div>
     <div class="window hot"><div class="in cell goal" id="goalCell">
       <span class="tag goal" id="goalTag">Next</span><span class="goal-clock" id="goalClock"></span><strong id="goalText" role="status" aria-live="polite">Loading the game...</strong><button type="button" id="goalStop" class="btn sm sys" hidden>Stop after this stretch</button><button type="button" id="goalStep" class="btn sm primary" hidden>Walk</button><button type="button" id="goalGo" class="btn sm sys" hidden>Carry on</button><span class="hatch" aria-hidden="true"></span>
     </div></div>
     <div class="window clock-cell"><div class="in cell clock" id="clockCell">
       <div><span class="lab" id="clockDay">Day</span><b id="clockTime">--:--</b><span class="lab" id="clockBeat"></span></div>
+      <button type="button" class="btn quiet search-btn" data-open-search aria-label="Search places and actions" aria-keyshortcuts="/ Control+K"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><span class="txt">Search</span><kbd>/</kbd></button>
     </div></div>
   </header>
 
@@ -112,14 +115,13 @@
            with the search, and the routes further afield. The detailed windows are in the menu bar and in "Other windows". -->
       <section class="view calm" id="view-home" hidden aria-labelledby="homeTitle">
         <h2 class="vh" id="homeTitle" tabindex="-1">Main</h2>
+        <!-- Where you are, as a path across the top: the zone, the town, the place. Each level out to the current one is a walk (with its time);
+             Back is the one step out of a building to the square. Esc is not bound to it: it never spends game time. -->
+        <div class="window cool where-bar"><div class="in"><nav id="mainWhere" aria-label="Where you are"></nav></div></div>
         <div class="main-grid">
           <section class="window cool main-status" aria-labelledby="mainStatusTitle"><div class="in">
             <h3 class="window-head" id="mainStatusTitle">Status</h3>
             <div class="window-body" id="mainStatus"></div>
-          </div></section>
-          <section class="window cool main-where" aria-labelledby="mainWhereTitle"><div class="in">
-            <h3 class="window-head" id="mainWhereTitle">Where you are</h3>
-            <div class="window-body" id="mainWhere"></div>
           </div></section>
           <details class="window cool sec main-actions" open><summary><h3 class="window-head" id="mainActionsTitle">What you can do here</h3></summary>
             <div class="in"><div id="mainActions"></div></div>
@@ -688,6 +690,19 @@
     <div class="level-foot"><button type="button" class="btn primary" id="levelContinue">Continue</button></div>
   </div></div>
 </dialog>
+<!-- Quick search (screen_search.js): "/" or Ctrl+K. Places, actions and known routes; Enter goes or does it. -->
+<dialog id="searchDialog" class="class-dialog search-dialog" aria-labelledby="searchTitle">
+  <div class="window cool"><div class="in">
+    <h3 class="window-head" id="searchTitle">Search</h3>
+    <div class="sr-box">
+      <svg class="i" aria-hidden="true"><use href="#i-search"/></svg>
+      <input type="text" id="searchInput" role="combobox" aria-expanded="true" aria-controls="searchList" aria-autocomplete="list" aria-label="Search places and actions you know of" autocomplete="off" spellcheck="false" placeholder="Try inn, rest, smith or a place">
+      <button type="button" class="btn quiet sm" id="searchClose" aria-label="Close search">Close <kbd>Esc</kbd></button>
+    </div>
+    <div class="sr-list" id="searchList" role="listbox" aria-label="Results"></div>
+    <p class="sr-foot"><span><kbd>&uarr;</kbd><kbd>&darr;</kbd> choose</span><span><kbd>Enter</kbd> go or do it</span><span><kbd>Esc</kbd> close</span><span class="muted">Only places and actions you know of</span></p>
+  </div></div>
+</dialog>
 <script src="/play/core.js"></script>
 <script src="/play/shell.js"></script>
 <script src="/play/screen_class_tree.js"></script>
@@ -717,6 +732,7 @@
 <script src="/play/screen_combat_tip.js"></script>
 <script src="/play/screen_combat.js"></script>
 <script src="/play/screen_levelup.js"></script>
+<script src="/play/screen_search.js"></script>
 <script src="/play/main.js"></script>
 </body>
 </html>

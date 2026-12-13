@@ -656,21 +656,32 @@ details.cluster > summary:hover { background: var(--hover); }
 
 /* ===== 8. The Main screen (T6): status and where you are across the top, the actions on the left, nearby and further on the right,
    the log below (the log is the shell's own panel, under the view). Sections fold on a small screen. */
-.main-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap); align-items: start; }
+.main-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; gap: var(--gap); align-items: start; }
 .main-status { grid-column: 1; }
-.main-where { grid-column: 2; }
+.where-bar { margin-bottom: var(--gap); }
 .main-actions { grid-column: 1; }
-.main-side { grid-column: 2; display: grid; gap: var(--gap); align-content: start; min-width: 0; }
-.main-status .window-body, .main-where .window-body { padding: var(--s3) var(--s4); }
+.main-side { grid-column: 2; grid-row: 1 / span 2; display: grid; gap: var(--gap); align-content: start; min-width: 0; }
+.main-status .window-body { padding: var(--s3) var(--s4); }
 .main-status .meter-row { grid-template-columns: 3em minmax(0, 1fr) auto; }
 .status-name { margin: 0 0 var(--s2); line-height: 1.3; }
 .status-name b { font-size: var(--fs-title); }
 .status-foot { display: flex; justify-content: space-between; gap: var(--s3); flex-wrap: wrap; margin: var(--s2) 0 0; padding-top: var(--s2); border-top: 1px solid var(--line); }
 .status-foot .num { font-size: var(--fs-title); }
-.where-name { margin: 0; font-size: var(--fs-big); font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
-.where-dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s2); margin: var(--s3) 0 0; }
-.where-dl dt { font: 600 var(--fs-label)/1.2 var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--muted); }
-.where-dl dd { margin: 2px 0 0; overflow-wrap: anywhere; }
+/* The trail across the top of Main: Back, then zone > town > place, then what the place is. */
+#mainWhere { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); padding: var(--s1) var(--s3); min-height: 48px; min-width: 0; }
+#mainWhere .trail { display: flex; flex-wrap: wrap; align-items: center; min-width: 0; flex: 1 1 auto; font: 600 var(--fs-small) var(--sans); }
+#mainWhere .trail li { display: inline-flex; align-items: baseline; gap: 6px; min-width: 0; }
+#mainWhere .trail li:not(:last-child)::after { content: "\203A"; color: var(--muted); margin: 0 var(--s2); font: 700 1.1rem var(--mono); }
+#mainWhere .crumb { background: none; border: 0; padding: 0 2px; min-height: 36px; color: var(--accent); font: inherit; cursor: pointer; text-decoration: underline; text-decoration-color: rgba(90, 169, 255, .4); text-underline-offset: 4px; text-align: left; }
+#mainWhere .crumb:hover, #mainWhere .crumb:focus-visible { color: var(--ink); text-decoration-color: var(--accent); }
+#mainWhere .crumb[aria-disabled="true"] { color: var(--muted); cursor: not-allowed; text-decoration-style: dotted; }
+#mainWhere .here { color: var(--ink); font-weight: 700; overflow-wrap: anywhere; }
+#mainWhere .far { color: var(--muted); }
+#mainWhere .k, #mainWhere .tm { color: var(--muted); font: 600 .6875rem var(--mono); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+#mainWhere .trail-back { white-space: nowrap; }
+#mainWhere .trail-back .tm { margin-left: var(--s2); }
+#mainWhere .trail-back[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
+.where-facts { margin-left: auto; color: var(--muted); font-size: var(--fs-small); }
 .main-more { padding: var(--s2) var(--s4) var(--s3); justify-content: flex-end; }
 .main-wait { padding: var(--s2) var(--s4) var(--s3); border-top: 1px solid var(--line); }
 .main-wait .lab { margin: 0 0 var(--s2); }
@@ -696,8 +707,8 @@ details.sec > summary:focus-visible { outline: 2px solid var(--accent); outline-
 .shell.main-screen { grid-template-columns: minmax(0, 1fr); }
 .shell.main-screen:not(.with-world) .col-side { display: none; }
 @media (max-width: 1000px) {
-  .main-grid { grid-template-columns: minmax(0, 1fr); }
-  .main-status, .main-where, .main-actions, .main-side { grid-column: 1; }
+  .main-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .main-status, .main-actions, .main-side { grid-column: 1; grid-row: auto; }
   /* one column: the side cards join it, and the Dungeons card comes right after Where you are, before the long action list */
   .main-side { display: contents; }
   .main-dungeons { order: 1; }
@@ -705,15 +716,10 @@ details.sec > summary:focus-visible { outline: 2px solid var(--accent); outline-
   .main-side > details:not(.main-dungeons) { order: 3; }
 }
 @media (max-width: 760px) {
-  .main-status .window-body, .main-where .window-body { padding: var(--s2) var(--s3); }
+  .main-status .window-body { padding: var(--s2) var(--s3); }
   .main-status .meter-row { padding: 2px 0; grid-template-columns: 2.4em minmax(0, 1fr) auto; gap: var(--s2); }
   .main-status .meter-row .num { min-width: 4.5em; font-size: var(--fs-label); }
   .status-name b { font-size: var(--fs-body); }
-  .where-name { font-size: var(--fs-title); }
-  .where-dl { grid-template-columns: minmax(0, 1fr); gap: var(--s1); }
-  .where-dl > div { display: flex; gap: var(--s2); }
-  .where-dl dt { min-width: 3.5em; padding-top: 2px; }
-  .where-dl dd { margin: 0; }
 }
 
 /* Combat is played with a finger as often as a mouse: its buttons keep the 44 px touch size even when they are small. */
@@ -825,20 +831,11 @@ details.sec > summary:focus-visible { outline: 2px solid var(--accent); outline-
 .pd-box:hover, .pd-box:focus-visible, .pd-box[aria-pressed="true"] { background: var(--hover); border-left-color: var(--accent); }
 .pd-box[aria-pressed="true"] { border-color: var(--accent); }
 .pd-box:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; z-index: 1; }
-/* The Main card: the same figure, small, with a marker on each body point. The marker looks as small as before but is a 44 px target. */
+/* The Main card: a named chip for each of the 14 gear slots (no figure; the Equipment window has it). */
 #mainEquip { min-width: 0; padding: var(--s3) var(--s4); }
 #mainEquip .hint { margin: 0 0 var(--s2); }
-.pd-mini { display: grid; grid-template-columns: 224px minmax(0, 1fr); gap: var(--s4); align-items: start; }
-.pd-mini-stage { position: relative; width: 100%; max-width: 224px; aspect-ratio: 240 / 520; margin: 0 auto; }
-.pd-mini-side { display: grid; gap: var(--s3); min-width: 0; align-content: start; }
-.pd-mini-side .acts { padding: 0; }
-.pd-mark { position: absolute; width: 44px; height: 44px; transform: translate(-50%, -50%); padding: 0; border: 0; border-radius: 50%;
-  background: transparent; cursor: pointer; display: grid; place-items: center; }
-.pd-mark::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--panel-solid); }
-.pd-mark.eq-empty::before { background: var(--panel-solid); border: 1.5px solid var(--muted); box-sizing: border-box; }
-.pd-mark.wanted::before { border: 1.5px dashed var(--accent); }
-.pd-mark:hover { background: var(--hover); }
-.pd-mark:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.pd-mini { display: grid; gap: var(--s3); min-width: 0; }   /* the Main card: the 14 named slots, then Open Equipment */
+.pd-mini .acts { padding: 0; }
 .pd-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
 .pd-chip { display: grid; gap: 2px; align-content: center; text-align: left; min-height: 48px; padding: 6px 8px; background: var(--panel-solid); color: var(--ink); border: 0; font: inherit; cursor: pointer; min-width: 0; }
 .pd-chip .lab { font-size: .625rem; }
@@ -875,9 +872,6 @@ details.sec > summary:focus-visible { outline: 2px solid var(--accent); outline-
   .pd-box { position: static !important; width: auto !important; height: auto !important; min-height: 56px; padding: 6px 8px; }
   .pd-box b, .pd-box small { font-size: var(--fs-small); }
   .pd-box .eq-top .lab { font-size: .625rem; }
-}
-@media (max-width: 560px) {
-  .pd-mini { grid-template-columns: minmax(0, 1fr); }
 }
 /* Rows of text that stack: a title, then its notes (the journal, the pack, the orders, the conditions). */
 .row-plain.stack > .t { display: grid; gap: 2px; min-width: 0; }
@@ -1064,4 +1058,49 @@ li[aria-selected="true"] > .ct-row { border-color: var(--line-hi); border-left-c
   .lv-row { grid-template-columns: 2.8em minmax(0, 1fr); }
   .lv-row .lv-n { display: none; }   /* the stat's three letters and its numbers are enough on a phone; the full name is the label's title */
   .lv-v { text-align: right; }
+}
+/* The goal line's "Take me there": one line, with the walk's time beside it. */
+#goalStep { white-space: nowrap; }
+#goalStep .tm { margin-left: var(--s2); font-weight: 600; opacity: .75; }
+@media (max-width: 760px) {
+  /* Phone: Back on its own line start, the trail on a line under it, what the place is under that. */
+  #mainWhere { padding: var(--s1) var(--s2); }
+  #mainWhere .trail { flex: 0 0 100%; order: 3; }
+  #mainWhere .trail-back { min-height: var(--touch); }
+  #mainWhere .k { display: none; }
+  .where-facts { order: 4; margin-left: 0; flex: 0 0 100%; }
+}
+/* Quick search: the Search button in the header, and the palette (screen_search.js). */
+.search-btn { white-space: nowrap; gap: var(--s2); }
+.search-btn .i { width: 1.2em; height: 1.2em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.search-btn kbd, .sr-foot kbd, .sr-box kbd { font: 700 .6875rem var(--mono); border: 1px solid var(--line-hi); border-bottom-width: 2px; padding: 0 5px; color: var(--muted); margin-left: 4px; background: #0a0f18; }
+.clock { gap: var(--s3); }
+.search-btn-m { display: none; margin-left: auto; min-width: var(--touch); min-height: var(--touch); justify-content: center; }
+.search-dialog { width: min(100%, 40rem); max-height: 84vh; margin-top: 8vh; overflow: visible; }
+.search-dialog .window { width: 100%; }
+.sr-box { display: flex; align-items: center; gap: var(--s3); padding: var(--s3) var(--s4); border-bottom: 1px solid var(--line); }
+.sr-box > .i { width: 1.4em; height: 1.4em; flex: none; color: var(--accent); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.sr-box input { flex: 1; min-width: 0; min-height: var(--touch); font-size: 1.125rem; }
+.sr-list { max-height: 52vh; overflow: auto; padding-bottom: var(--s2); }
+.sr-list .lab { padding: var(--s3) var(--s4) var(--s1); margin: 0; }
+.sr-list ul { list-style: none; margin: 0; padding: 0; }
+.sr-note { padding: var(--s2) var(--s4); margin: 0; }
+.sr-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: var(--s3); align-items: center; min-height: 56px; padding: var(--s2) var(--s4); border-left: 3px solid transparent; border-top: 1px solid var(--line); cursor: pointer; }
+.sr-row small { display: block; color: var(--muted); font-size: var(--fs-small); }
+.sr-row .go { font: 700 var(--fs-label) var(--mono); letter-spacing: var(--track-label); color: var(--muted); text-transform: uppercase; white-space: nowrap; }
+.sr-row.sel { background: var(--hover); border-left-color: var(--accent); }
+.sr-row.sel .go { color: var(--accent); }
+.sr-row.goal { border-left-color: var(--signal); }
+.sr-row.off { opacity: .7; cursor: not-allowed; }
+.sr-foot { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); margin: 0; padding: var(--s2) var(--s4) var(--s3); border-top: 1px solid var(--line); color: var(--muted); font-size: var(--fs-small); }
+@media (max-width: 760px) {
+  /* Phone: the clock cell is hidden, so the button sits in the place cell; the palette fills the screen. */
+  .clock-cell .search-btn { display: none; }
+  .search-btn-m { display: inline-flex; }
+  .search-dialog { width: 100vw; max-width: 100vw; height: 100vh; max-height: 100vh; margin: 0; }
+  .search-dialog .window, .search-dialog .window > .in { clip-path: none; height: 100%; }
+  .search-dialog .window > .in { display: flex; flex-direction: column; }
+  .sr-list { max-height: none; flex: 1; }
+  .sr-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .sr-row .go, .sr-foot span:nth-child(-n+3) { display: none; }
 }

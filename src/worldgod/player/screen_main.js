@@ -34,21 +34,47 @@
   }
 
   // ---- Where you are ----------------------------------------------------------------------------------------------
+  // The trail comes from the engine (location.trail): each level out to here is a walk with its real time, or nothing to walk. A crumb with a
+  // walk is a button that takes you out to that level (the same walk and the same stops as any other: WG.moveTo). Back is the one step out of a
+  // building, to the square. Esc does not do it: Esc only closes things, and a walk costs game time.
+  const KIND = {region: 'Region', zone: 'Zone', town: 'Town', site: 'Site'};
   function drawWhere(loc) {
-    const p = loc.place, t = loc.time || {};
-    const town = loc.site ? loc.site.name : (loc.region ? loc.region.name : '');
-    const zone = loc.zone ? zoneName(loc.zone) + (loc.zone.terrain ? ', ' + WG.pretty(loc.zone.terrain) : '') : '';
-    let kind = 'Out in the open';
-    if (p) kind = (p.label || WG.pretty(p.kind)) + (p.home ? ' (a home)' : ' · open ' + String(p.opens).padStart(2, '0') + ':00 to ' + String(p.closes).padStart(2, '0') + ':00');
-    $('mainWhere').innerHTML =
-      '<p class="where-name">' + esc(p ? p.name : (town || 'Open country')) + '</p>' +
-      '<p class="muted">' + esc(kind) + '</p>' +
-      '<dl class="where-dl">' +
-      '<div><dt>Town</dt><dd>' + esc(town || '—') + '</dd></div>' +
-      '<div><dt>Zone</dt><dd>' + esc(zone || '—') + '</dd></div>' +
-      '<div><dt>Time</dt><dd>' + esc(t.label || '') + (t.phase ? ' · ' + esc(WG.pretty(t.phase)) : '') + '</dd></div>' +
-      '</dl>';
+    const p = loc.place, trail = loc.trail || [];
+    const why = loc.shift ? WG.shiftReason(loc) : (loc.trip ? 'You are on the road.' : '');
+    const town0 = trail.find(t => t.kind === 'town' || t.kind === 'site');
+    const crumb = t => {
+      const kind = t.kind === 'place' ? ((p && (p.label || WG.pretty(p.kind))) || 'Place') : KIND[t.kind];
+      const small = '<small class="k">' + esc(kind) + '</small>';
+      // a settlement's zone has the settlement's name: the zone crumb then says what it is (the country round it)
+      if (t.kind === 'zone' && town0 && town0.name === t.name) t = Object.assign({}, t, {name: 'Around ' + t.name});
+      if (t.here) return '<li><span class="here" aria-current="location">' + esc(t.name) + '</span>' + small + '</li>';
+      if (!t.go) return '<li><span class="far">' + esc(t.name) + '</span>' + small + '</li>';
+      const time = t.go.time ? t.go.time.label : WG.minutesText(t.go.beats);
+      return '<li><button type="button" class="crumb" data-trail-go="' + esc(JSON.stringify(t.go.to)) + '" data-trail-name="' + esc(t.name) + '" data-fkey="tr-' + esc(t.kind) + '"' +
+        (why ? ' aria-disabled="true"' : '') + ' title="' + esc((why || 'Walk out to ' + t.name) + ' (' + time + ')') + '" aria-label="' + esc('Go out to ' + t.name + ', ' + time + (why ? '. ' + why : '')) + '">' +
+        esc(t.name) + '</button>' + small + '<small class="tm">' + esc(time) + '</small></li>';
+    };
+    const town = trail.find(t => t.kind === 'town' || t.kind === 'site');
+    const back = p && town && town.go ? town : null;   // inside a building: one step out is the square
+    const backTime = back ? (back.go.time ? back.go.time.label : WG.minutesText(back.go.beats)) : '';
+    const facts = [];
+    if (p) facts.push(p.home ? 'A home' : 'Open ' + String(p.opens).padStart(2, '0') + ':00 to ' + String(p.closes).padStart(2, '0') + ':00');
+    else facts.push('Out in the open');
+    if (loc.zone && loc.zone.terrain) facts.push(WG.pretty(loc.zone.terrain));
+    const html =
+      '<button type="button" class="btn quiet sm trail-back" data-fkey="tr-back"' + (back && !why ? ' data-trail-go="' + esc(JSON.stringify(back.go.to)) + '" data-trail-name="' + esc(back.name) + '"' : ' aria-disabled="true"') +
+      ' title="' + esc(back ? (why || 'Back out to ' + back.name + ' (' + backTime + ')') : 'Nothing to step back to here') + '"' +
+      (back ? ' aria-label="' + esc('Back out to ' + back.name + ', ' + backTime + (why ? '. ' + why : '')) + '"' : '') + '>' + WG.icon('back') + ' Back' +
+      (back ? '<span class="tm">' + esc(backTime) + '</span>' : '') + '</button>' +
+      '<ol class="trail">' + trail.filter(t => t.kind !== 'region' || !loc.site).map(crumb).join('') + '</ol>' +
+      '<span class="where-facts">' + esc(facts.join(' · ')) + '</span>';
+    WG.keepFocus($('mainWhere'), () => { $('mainWhere').innerHTML = html; });
   }
+  $('mainWhere').addEventListener('click', e => {
+    const b = e.target.closest('[data-trail-go]');
+    if (!b || b.getAttribute('aria-disabled') === 'true') return;
+    WG.moveTo(JSON.parse(b.dataset.trailGo), 'Walking to ' + b.dataset.trailName);
+  });
 
   // ---- What you can do here ---------------------------------------------------------------------------------------
   function drawActions(s, loc) {
@@ -147,10 +173,8 @@
     WG.keepFocus(box, () => {
       box.innerHTML = '<p class="hint">' + c.worn + ' of ' + c.total + ' slots worn.' +
         (c.wantedEmpty ? (c.wantedEmpty.length ? ' Wanted and empty: ' + esc(c.wantedEmpty.join(', ')) + '.' : ' Nothing your class wants is empty.') : '') + '</p>' +
-        '<div class="pd-mini">' +
-        '<div class="pd-mini-stage" role="group" aria-label="Worn body slots">' + c.stage + '</div>' +
-        '<div class="pd-mini-side"><div class="pd-chips" role="group" aria-label="All gear slots">' + c.chips + '</div>' +
-        '<div class="acts"><button type="button" class="btn" data-fkey="me-open" data-equip-open="">Open Equipment</button></div></div></div>';
+        '<div class="pd-mini"><div class="pd-chips" role="group" aria-label="All gear slots">' + c.chips + '</div>' +
+        '<div class="acts"><button type="button" class="btn" data-fkey="me-open" data-equip-open="">Open Equipment</button></div></div>';
     });
   }
   WG.drawMainEquip = drawEquip;
@@ -177,4 +201,8 @@
   $('view-home').addEventListener('click', e => WG.townClick(e));
   $('win-place').addEventListener('click', e => WG.townClick(e));
   $('townSearch').addEventListener('input', () => WG.town.search($('townSearch').value));
+  // Esc in the search box clears it: one step back, and the box is empty again (a second Esc then does what Esc does on the page).
+  $('townSearch').addEventListener('keydown', e => {
+    if (e.key === 'Escape' && $('townSearch').value) { e.preventDefault(); e.stopPropagation(); $('townSearch').value = ''; WG.town.search(''); }
+  });
 })();

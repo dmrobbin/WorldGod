@@ -70,7 +70,7 @@
     right_hand: 'Weapon hand', left_hand: 'Off hand', amulet: 'Amulet', earring: 'Earring', accessory_1: 'Accessory 1', accessory_2: 'Accessory 2'};
   const LW = 740, LH = 600, BW = 140, BH = 72, BWA = 140;
   const FIG_X = 188, FIG_Y = 64, FIG_S = 1.4;
-  const MINI = [180, 56, 240, 520];   // the small figure on the Main screen: the part of the stage it shows
+  const MINI = [180, 56, 240, 520];   // the phone window's figure: the part of the stage it shows
   // side: T above the head, L and R the body columns, A the accessory column (no leader line: an accessory has no body point).
   // left, top: the box corner; anchor: the body point on the figure, in figure units. The right column sits well clear of the hands,
   // and Neck and Torso have a clear row each, so their lines do not run into one another.
@@ -134,11 +134,6 @@
     const b = BOX[k];
     return 'left:' + pct(b.left / LW * 100) + ';top:' + pct(b.top / LH * 100) + ';width:' + pct(boxW(k) / LW * 100) + ';height:' + pct(BH / LH * 100);
   }
-  // Where a marker goes on the small figure, in percent of its box.
-  function markStyle(k) {
-    const p = at(BOX[k].anchor);
-    return 'left:' + pct((p[0] - MINI[0]) / MINI[2] * 100) + ';top:' + pct((p[1] - MINI[1]) / MINI[3] * 100);
-  }
   const labelOf = s => LABEL[s.slot] || s.label;
   const plainName = p => p.name + (p.enhancement ? ' +' + p.enhancement : '');
   // What a screen reader says for a slot: "Head: Iron helm, grade C", or "Arms: empty, wanted by your class".
@@ -167,18 +162,13 @@
     if (data) data.slots.forEach(s => { wanted[s.slot] = !!s.wanted; });
     return ORDER.map(k => ({slot: k, label: LABEL[k], worn: worn[k] || null, wanted: !!wanted[k]}));
   }
-  function markerButton(s) {
-    const w = s.worn, wanted = !w && s.wanted;
-    return '<button type="button" class="pd-mark' + (w ? '' : ' eq-empty') + (wanted ? ' wanted' : '') + '" data-equip-open="' + esc(s.slot) +
-      '" data-fkey="mk-' + esc(s.slot) + '" style="' + markStyle(s.slot) + '" aria-label="' + esc(ariaSlot(s)) + '"></button>';
-  }
   function chipButton(s) {
     const w = s.worn;
     return '<button type="button" class="pd-chip' + (w ? '' : ' eq-empty') + '" data-equip-open="' + esc(s.slot) + '" data-fkey="ch-' + esc(s.slot) + '" aria-label="' + esc(ariaSlot(s)) + '">' +
       '<span class="lab">' + esc(labelOf(s)) + '</span>' + (w ? '<b>' + pieceName(w) + '</b>' : '<small>Empty</small>') + '</button>';
   }
-  // {worn, total, wantedEmpty (labels, or null when not known yet), stage (html), chips (html)}. The figure's dots carry no words, so the
-  // chips name EVERY slot (body and accessories), worn or empty: nothing on the card is only a dot.
+  // {worn, total, wantedEmpty (labels, or null when not known yet), chips (html)}. The Main card has no figure: one named chip for EVERY
+  // slot (body and accessories), worn or empty. The figure is the Equipment window's.
   function mainCard() {
     const slots = slotsView();
     const by = {};
@@ -186,7 +176,6 @@
     return {
       worn: slots.filter(s => s.worn).length, total: slots.length,
       wantedEmpty: data ? slots.filter(s => !s.worn && s.wanted).map(labelOf) : null,
-      stage: miniArt() + BODY.map(k => markerButton(by[k])).join(''),
       chips: ORDER.map(k => chipButton(by[k])).join('')
     };
   }
