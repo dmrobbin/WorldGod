@@ -324,7 +324,7 @@
     if (e.type === 'lineup') return u * 1.2;   // the VS screen has already shown who is here
     if (e.type === 'round_start') return u * 0.6;
     if (e.type === 'tick') return u * 0.7;
-    if (e.type === 'intent') return u * 1.3;
+    if (e.type === 'intent') return u * 0.15;   // a forecast, not a turn: the tag on the foe changes and the show goes straight on
     if (e.type === 'round_end') return u * 1.1;
     if (e.type === 'end') return u * 1.5;
     const strong = (e.targets || []).some(t => t.result === 'crit' || t.fell);
@@ -350,12 +350,11 @@
       setCard('<p class="big" style="font-size:1.5rem">Round ' + e.round + '</p><p class="hint">Order: ' + e.order.map(k => esc(dn(k))).join(', ') + '.</p>', '');
       refreshAll(); renderStrip();
     } else if (e.type === 'intent') {
+      // What a foe means to do next is a forecast, not something that happened: it sits on the foe as a small "Next" tag (updateBox), is said again on the
+      // player's turn ("aiming at you", and what Brace would save) and in the foe's pop-up. It is not a row in the log and not a card of its own, so the log
+      // holds only what was done, one row for each turn.
       const f = F[e.actor]; if (f) f.intent = e;
       refreshAll();
-      const said = intentText(e), est = e.estimates || [];
-      setCard('<div class="who"><span class="lab side-foes-card">Foe</span><b>' + esc(dn(e.actor)) + '</b><span class="tag foe">Next move</span></div><p class="what">' + esc(said) + '</p>' +
-        (est.length ? '<ul class="res">' + est.map(r => '<li style="border-left-color:var(--danger)"><b>' + esc(dn(r.key)) + '</b> <span>about ' + range(r.lo, r.hi) + ' damage</span> <span class="hint">braced, about ' + range(r.braced_lo, r.braced_hi) + '</span></li>').join('') + '</ul>' : ''), 'intent');
-      addLog('<span class="tag foe">Next</span> ' + esc(said) + (est.length ? ' <small>' + est.map(r => esc(dn(r.key)) + ' about ' + range(r.lo, r.hi) + ', braced ' + range(r.braced_lo, r.braced_hi)).join('; ') + '</small>' : ''), 'side-foes intent');
     } else if (e.type === 'turn') {
       const lost = F[e.actor] && F[e.actor].intent && (e.action === 'stunned' || e.action === 'afraid');   // what it meant to do comes to nothing
       if (F[e.actor]) F[e.actor].intent = null;
@@ -699,7 +698,7 @@
       const f = F[arg]; if (!f) return null; const foe = f.side === 'foes';
       let h = '<div class="h">' + esc(dn(f.key)) + (mine(f.key) ? ' <span class="tag">You</span>' : '') + (f.down ? ' <span class="tag dim">Down</span>' : '') + '</div>';
       h += '<p class="m">' + (f.far_above ? SKULL + ' ' : '') + esc(lvText(f)) + (lvText(f) ? ' · ' : '') + (foe ? esc(f.condition) : Math.round(f.hp) + ' / ' + Math.round(f.max_hp) + ' hit points') + '</p>';
-      if (foe) { if (f.look) h += '<p>' + esc(look(f)) + '</p>'; if ((f.marks || []).length) h += '<div class="k">Mutations</div><p>' + f.marks.map(m => '<b>' + esc(m.label) + '</b>' + (m.text ? ': ' + esc(m.text) : '')).join('<br>') + '</p>'; if (f.intent && !f.down) h += '<div class="k">Next move</div><p>' + esc(intentText(f.intent)) + '</p>'; }
+      if (foe) { if (f.look) h += '<p>' + esc(look(f)) + '</p>'; if ((f.marks || []).length) h += '<div class="k">Mutations</div><p>' + f.marks.map(m => '<b>' + esc(m.label) + '</b>' + (m.text ? ': ' + esc(m.text) : '')).join('<br>') + '</p>'; if (f.intent && !f.down) h += '<div class="k">Next move</div><p>' + esc(intentText(f.intent)) + '</p>' + (f.intent.estimates || []).map(r => '<p class="m">' + esc(dn(r.key)) + ': about ' + range(r.lo, r.hi) + ', braced about ' + range(r.braced_lo, r.braced_hi) + '.</p>').join(''); }
       else { h += '<p>' + Math.round(f.mp) + ' / ' + Math.round(f.mp_max) + ' mana</p>'; const inc = incoming(f.key); if (inc.length) h += '<div class="k">Aimed at</div><p>' + inc.map(esc).join('<br>') + '</p>'; }
       if ((f.status || []).length) h += '<p>' + f.status.map(x => esc(stName(x.status)) + ': ' + x.turns + ' turn' + (x.turns === 1 ? '' : 's') + ' left').join('<br>') + '</p>';
       else h += '<p class="m">No status effects.</p>';

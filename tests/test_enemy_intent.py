@@ -172,3 +172,15 @@ def test_only_a_boss_room_makes_a_boss():
     boss = combatant_of_monster(SimpleNamespace(kind="boss", hp=10, attack=2, armour=1, speed=5, loot={}), "9-foe", "Brood Mother")
     plain = combatant_of_monster(SimpleNamespace(kind="encounter", hp=10, attack=2, armour=1, speed=5, loot={}), "1-foe", "ghoul")
     assert boss.boss and not plain.boss
+
+
+def test_the_page_shows_an_intent_as_a_tag_on_the_foe_and_never_as_a_turn():
+    """One foe turn is one row in the log. What a foe means to do next is a forecast: a "Next" tag on the foe and a line on the player's turn, with no log
+    row and no action card of its own (it read as the monster spending a turn "aiming")."""
+    js = (Path(__file__).resolve().parents[1] / "src" / "worldgod" / "player" / "screen_combat.js").read_text(encoding="utf-8")
+    start = js.index("else if (e.type === 'intent') {")
+    branch = js[start:js.index("else if (e.type === 'turn')", start)]
+    assert "f.intent = e" in branch and "refreshAll()" in branch      # the tag on the foe
+    assert "addLog" not in branch and "setCard" not in branch         # no row, no card
+    assert "fx-intent" in js and "aiming at you" in js                # the tag, and the player's-turn line, are still there
+    assert "e.type === 'intent') return u * 0.15" in js               # and a forecast does not hold the show up like a turn
