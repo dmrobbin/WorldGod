@@ -149,7 +149,7 @@
         (c.wantedEmpty ? (c.wantedEmpty.length ? ' Wanted and empty: ' + esc(c.wantedEmpty.join(', ')) + '.' : ' Nothing your class wants is empty.') : '') + '</p>' +
         '<div class="pd-mini">' +
         '<div class="pd-mini-stage" role="group" aria-label="Worn body slots">' + c.stage + '</div>' +
-        '<div class="pd-mini-side"><div class="pd-chips" role="group" aria-label="Accessories">' + c.chips + '</div>' +
+        '<div class="pd-mini-side"><div class="pd-chips" role="group" aria-label="All gear slots">' + c.chips + '</div>' +
         '<div class="acts"><button type="button" class="btn" data-fkey="me-open" data-equip-open="">Open Equipment</button></div></div></div>';
     });
   }

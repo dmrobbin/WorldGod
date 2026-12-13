@@ -177,7 +177,8 @@
     return '<button type="button" class="pd-chip' + (w ? '' : ' eq-empty') + '" data-equip-open="' + esc(s.slot) + '" data-fkey="ch-' + esc(s.slot) + '" aria-label="' + esc(ariaSlot(s)) + '">' +
       '<span class="lab">' + esc(labelOf(s)) + '</span>' + (w ? '<b>' + pieceName(w) + '</b>' : '<small>Empty</small>') + '</button>';
   }
-  // {worn, total, wantedEmpty (labels, or null when not known yet), stage (html), chips (html)}
+  // {worn, total, wantedEmpty (labels, or null when not known yet), stage (html), chips (html)}. The figure's dots carry no words, so the
+  // chips name EVERY slot (body and accessories), worn or empty: nothing on the card is only a dot.
   function mainCard() {
     const slots = slotsView();
     const by = {};
@@ -186,7 +187,7 @@
       worn: slots.filter(s => s.worn).length, total: slots.length,
       wantedEmpty: data ? slots.filter(s => !s.worn && s.wanted).map(labelOf) : null,
       stage: miniArt() + BODY.map(k => markerButton(by[k])).join(''),
-      chips: ACCESSORY.map(k => chipButton(by[k])).join('')
+      chips: ORDER.map(k => chipButton(by[k])).join('')
     };
   }
   // The Main screen opens the window on a slot (or, with no slot, on the window as it stands). The window's open hook takes it.
