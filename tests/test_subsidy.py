@@ -139,7 +139,8 @@ def test_a_full_age_with_the_food_subsidy_pays_out_and_keeps_every_ledger(conten
     # Famine is a V1 balance question, not a rule the engine guarantees: this checks the subsidy works and the books hold.
     world = fresh(content, seed="subsidy-age")
     subsidised = 0.0
-    for _ in range(60):
+    # a cycle is a beat now, and the subsidy is paid on the slow clock (schedule.py): run until it has come round a few times
+    for _ in range(content.config["time"]["clocks"]["slow_every"] * 3 + 1):
         run_cycle(world, content, [])
         subsidised += sum(e.delta for e in world.ledger if e.metric == "coin" and e.cycle == world.cycle
                           and "realm subsidy" in e.source)

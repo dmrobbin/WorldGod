@@ -116,7 +116,8 @@ def test_discord_never_changes_the_score_directly(content):
 
 def test_discord_runs_in_a_full_age_without_breaking_anything(content):
     world = fresh(content)
-    for _ in range(100):
+    # a cycle is a beat now, and the goddesses act on the strategic clock (schedule.py): run until it has come round once
+    for _ in range(content.config["time"]["clocks"]["strategic_every"] + 1):
         run_cycle(world, content, [])
     assert not [e for e in world.events if e.kind == "invariant"]
     assert any(r.goddess == "discord" for r in world.goddess_log)

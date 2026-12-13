@@ -1,5 +1,6 @@
-"""A scripted dungeon run (docs/PLAYABLE_PLAN.md, M5): a blademaster party enters a rank F dungeon known to the capital, and
-the last cycle's events name the outcome. The dungeon is made by the test, so the run does not wait on the dungeon god's
+"""A scripted dungeon run (docs/PLAYABLE_PLAN.md, M5): a blademaster party enters a rank F dungeon known to the capital. The entry
+is one beat ("goes into ..."); the party is away while the world runs on (instance.py, G9), and the beat its time is up an event says
+how the run ended ("comes out of ...: cleared."). The dungeon is made by the test, so the run does not wait on the dungeon god's
 spawn rate. Long, so it runs with RUN_SLOW=1 only."""
 from pathlib import Path
 
@@ -34,6 +35,12 @@ def test_long_run_a_blademaster_party_enters_a_dungeon_and_reaches_an_outcome(co
     events = run_cycle(world, content, [intent])
     entered = [e for e in events if e.actor == hero.id and e.kind in ("dungeon", "failed")]
     assert entered, "the entry left no event in the last cycle"
-    last = entered[-1]
-    assert last.kind == "dungeon", f"the entry was refused: {last.text}"
-    assert any(f": {outcome}." in last.text for outcome in OUTCOMES), f"no outcome in: {last.text}"
+    assert entered[-1].kind == "dungeon", f"the entry was refused: {entered[-1].text}"
+    assert "goes into" in entered[-1].text and not any(f": {outcome}." in entered[-1].text for outcome in OUTCOMES), "the entry is not the outcome"
+    out = None
+    for _ in range(400):   # the party is away for the run's time (3 beats a room, 6 at least); the world keeps running
+        out = next((e for e in run_cycle(world, content, []) if e.actor == hero.id and e.kind == "dungeon" and "comes out of" in e.text), None)
+        if out is not None:
+            break
+    assert out is not None, "the party never came out"
+    assert any(f": {outcome}." in out.text for outcome in OUTCOMES), f"no outcome in: {out.text}"

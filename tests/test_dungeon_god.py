@@ -94,7 +94,8 @@ def test_word_of_a_dungeon_spreads_one_region_at_a_time(content):
 
 def test_a_full_age_with_the_dungeon_god_keeps_every_ledger(content):
     world = fresh(content, seed="god-age")
-    for _ in range(60):
+    # a cycle is a beat now, and the dungeon god builds on the strategic clock (schedule.py): run until it has come round once
+    for _ in range(content.config["time"]["clocks"]["strategic_every"] + 1):
         run_cycle(world, content, [])
     assert not [e for e in world.events if e.kind == "invariant"]
     assert total_coin(world) == pytest.approx(world.coin_minted - world.coin_burned)
