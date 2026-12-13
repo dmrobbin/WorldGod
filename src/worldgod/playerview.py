@@ -40,6 +40,8 @@ location(world, content, person, beat) -> {
     "trail":  [{"kind": "region"|"zone"|"town"|"site"|"place", "name", "here": bool, "go": {"to", "beats", "time"} | None}],   # outermost first; `go` is
                                                                                    # the walk out to that level (the town: to its square; the zone: out through
                                                                                    # the gate), None where there is none. The page's trail and Back.
+    "map":    {"kind": "town"|"wild"|"interior", ...} | None,                      # placemap.build: the layout the page draws (slot grids, roads, edge routes,
+                                                                                   # interior plans); None on a trip or in a dungeon. Deterministic, read-only.
     "exits":  {"places": [...], "homes": [...], "zones": [...], "sites": [...]},   # travel.exits; sites limited to ones the character knows.
                                                                                    # Every entry also has "time": {"kind": "timed", "beats", "label": "12 min"}: the walk in real minutes.
                                                                                    # exits.zones[i] also has "name" (as zone.name) and "dir" ("north" ... "west": which
@@ -135,7 +137,7 @@ only where someone who runs the place is hiring; the reason says why not. A shif
 """
 from __future__ import annotations
 
-from . import costs, knowledge, locations, party, schedule, sleeping, travel, work
+from . import costs, knowledge, locations, party, placemap, schedule, sleeping, travel, work
 from .character import xp_to_reach
 from .combat import STATS, combatant_of_person
 from .gear import effective_stat
@@ -425,6 +427,7 @@ def location(world, content, person, beat: int, about: str | None = None) -> dic
         "site": None if site is None else {"id": site.id, "kind": site.kind, "size": site.size, "name": site.name},
         "place": _place(world, content, person),
         "trail": _trail(world, content, person, zone_names),
+        "map": placemap.build(world, content, person, exits, zone_names),
         "here": here, "crowd": crowd, "exits": exits,
         "actions": {"sleep": sleeping.options(world, content, person, beat), "wait": {"until": _waits(world, content, person, beat, about)}},
         "trip": None if trip is None else {"dest": trip.dest, "beats_left": max(0, trip.ready - beat) + sum(l[2] for l in trip.legs[1:]),

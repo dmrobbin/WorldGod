@@ -94,7 +94,7 @@
   function placeRow(p, loc) {
     const shut = !p.open;
     if (!shut) {
-      return '<li><button type="button" class="row-btn no-icon" data-fkey="p-' + esc(p.id) + '" data-enter="' + esc(p.id) + '">' +
+      return '<li data-for="' + esc(p.id) + '"><button type="button" class="row-btn no-icon" data-fkey="p-' + esc(p.id) + '" data-enter="' + esc(p.id) + '">' +
         '<span class="t"><b>' + esc(p.name) + '</b><small>' + esc(WG.pretty(p.kind)) + ', ' + esc(WG.minutesText(p.beats)) + ' away</small></span>' +
         '<span class="go"><span class="txt">Enter · ' + esc(WG.minutesText(p.beats)) + '</span>' + WG.icon('next') + '</span></button></li>';
     }
@@ -102,7 +102,7 @@
     const wait = shiftReason(loc) || p.opens_in == null ? '' :
       '<div class="row-line"><button type="button" class="btn sm" data-fkey="w-' + esc(p.id) + '" data-wait-beats="' + esc(p.opens_in) + '">Wait until ' +
       esc(hourOf(p)) + ' · ' + esc(WG.minutesText(p.opens_in)) + '</button></div>';
-    return '<li class="shut-row"><div class="row-btn no-icon" aria-disabled="true"><span class="t"><b>' + esc(p.name) + '</b><small>' +
+    return '<li class="shut-row" data-for="' + esc(p.id) + '"><div class="row-btn no-icon" aria-disabled="true"><span class="t"><b>' + esc(p.name) + '</b><small>' +
       esc(WG.pretty(p.kind)) + ', ' + esc(WG.minutesText(p.beats)) + ' away</small><small class="reason">' + esc(why) + '</small></span>' +
       '<span class="go"><span class="txt">Closed</span>' + WG.icon('lock') + '</span></div>' + wait + '</li>';
   }
@@ -196,11 +196,15 @@
   }
   // The menu's help line, shown under the verb when the engine gives one (no line when it does not).
   function helpLine(e) { return e.help ? '<small class="muted help">' + esc(e.help) + '</small>' : ''; }
-  function verbRow(e) {
+  // The cost and time a row shows under its verb ("from 12 coin · 40 min"); the station on the map says the same.
+  function verbBits(e) {
     const found = servicesNamed(e.action, e.target);
     const time = (e.time && e.time.label) || (found.s && found.s.time && found.s.time.label) || '';
     const cost = (e.cost && e.cost.label) || (found.s && found.s.price && found.s.price.label) || '';
-    const bits = [cost, time].filter(Boolean).join(' · ');
+    return [cost, time].filter(Boolean).join(' · ');
+  }
+  function verbRow(e) {
+    const bits = verbBits(e);
     const key = 'v-' + e.action + '-' + (e.target || '');
     if (e.eligible) {
       const instant = e.time && e.time.kind === 'instant';
@@ -549,6 +553,8 @@
     verbRow: verbRow,
     verbList: verbList,
     verbName: verbName,
+    verbBits: verbBits,
+    reasonOf: reasonOf,
     placeRow: placeRow,
     groupedPlaces: groupedPlaces,
     results: resultsHtml,

@@ -7,6 +7,7 @@
   const WG = window.WG;
   const $ = WG.$, esc = WG.esc;
   const TOP_ACTIONS = 5;      // the actions shown here; "All actions" opens the place
+  const STATIONS = 6;         // the stations on a place's map: the list beside it shows as many rows
   const NEARBY = 6;           // the places shown here; "All places" opens the place
 
   // A zone has a name from the engine when it has one; until then, its id.
@@ -15,8 +16,13 @@
   // not a thing to do first), then the refusals.
   function topActions(s, loc) {
     const menu = WG.town.verbList('');   // the same deduped list the place screen shows
-    const rank = e => (e.action === 'collect_gear' ? 0 : e.eligible ? (e.action === 'stow_piece' ? 2 : 1) : 3);
-    return menu.map((e, i) => ({e: e, i: i})).sort((a, b) => rank(a.e) - rank(b.e) || a.i - b.i).map(x => x.e);
+    const goal = s.goal && s.goal.step && s.goal.step.kind === 'action' ? s.goal.step.action : null;
+    const rank = e => (e.action === 'collect_gear' ? 0 : e.eligible ? (e.action === 'stow_piece' ? 2 : e.action === goal ? 0.5 : 1) : 3);
+    // the engine lists one entry per person for some actions (twelve "Ask X to come along"): the first of each kind come before the second of any,
+    // so a short list shows what there is to do here rather than one action twelve times
+    const seen = {};
+    return menu.map((e, i) => ({e: e, i: i, n: (seen[e.action] = (seen[e.action] == null ? 0 : seen[e.action] + 1))}))
+      .sort((a, b) => rank(a.e) - rank(b.e) || (a.e.action === 'hunt_wild' || b.e.action === 'hunt_wild' ? 0 : a.n - b.n) || a.i - b.i).map(x => x.e);
   }
 
   // ---- Status -----------------------------------------------------------------------------------------------------
@@ -44,7 +50,8 @@
     const town0 = trail.find(t => t.kind === 'town' || t.kind === 'site');
     const crumb = t => {
       const kind = t.kind === 'place' ? ((p && (p.label || WG.pretty(p.kind))) || 'Place') : KIND[t.kind];
-      const small = '<small class="k">' + esc(kind) + '</small>';
+      // a place whose kind is its name ("Square") says it once
+      const small = kind.toLowerCase() === String(t.name).toLowerCase() ? '' : '<small class="k">' + esc(kind) + '</small>';
       // a settlement's zone has the settlement's name: the zone crumb then says what it is (the country round it)
       if (t.kind === 'zone' && town0 && town0.name === t.name) t = Object.assign({}, t, {name: 'Around ' + t.name});
       if (t.here) return '<li><span class="here" aria-current="location">' + esc(t.name) + '</span>' + small + '</li>';
@@ -80,7 +87,9 @@
   function drawActions(s, loc) {
     const box = $('mainActions');
     WG.keepFocus(box, () => {
-      const list = topActions(s, loc).slice(0, TOP_ACTIONS);
+      // inside a place the map has six stations: the list shows as many, numbered the same (placemap.py plans)
+      const list = topActions(s, loc).slice(0, loc.map && loc.map.kind === 'interior' ? STATIONS : TOP_ACTIONS);
+      WG.mainActionList = list;
       let html = loc.place
         ? (list.length ? '<ul class="rows indexed">' + list.map(WG.town.verbRow).join('') + '</ul>' : '<p class="hint">Nothing to do here right now.</p>')
         : '<p class="hint">You are out in the open. Walk to a place to act there.</p>';
@@ -89,14 +98,24 @@
         '<button type="button" class="btn" data-fkey="main-wait" data-open-wait="1">' + WG.icon('clock') + 'Wait</button>' +
         '<button type="button" class="btn" data-fkey="main-rest" data-open-rest="1">' + WG.icon('heart') + 'Rest</button></div></div>';
       box.innerHTML = html;
+      Array.from(box.querySelectorAll('ul.rows.indexed > li')).forEach((li, i) => { li.dataset.for = 'st-' + (i + 1); });   // row n and station n light each other
     });
   }
 
   // ---- Nearby in this town: the search, then the places ------------------------------------------------------------
   function drawNearby(loc) {
     const box = $('mainNearby');
+    const wild = !loc.place && loc.map && loc.map.kind === 'wild';
+    $('mainNearbyTitle').textContent = wild ? 'Nearby' : 'Places here';
     WG.keepFocus(box, () => {
       if (WG.town.query()) { box.innerHTML = WG.town.results(loc); return; }
+      if (wild) {   // out in the open: the sites of this country, the same ones the map shows
+        const why = loc.shift ? WG.shiftReason(loc) : '';
+        const tiles = loc.map.tiles.filter(t => !t.here);
+        box.innerHTML = tiles.length ? '<ul class="rows">' + tiles.map(t => goRow('site', t.id, t.name, WG.pretty(t.kind) + (t.rank ? ', rank ' + t.rank : '') + ', ' + (t.time ? t.time.label : WG.minutesText(t.beats)) + ' away', t.beats, why)).join('') + '</ul>'
+          : '<p class="hint">No place in this country is known to you yet. The routes out are on the map.</p>';
+        return;
+      }
       const all = WG.town.groupedPlaces(loc).reduce((acc, g) => acc.concat(g.list), []);
       const open = all.filter(p => p.open), shut = all.filter(p => !p.open);
       const shown = open.concat(shut).slice(0, NEARBY);
@@ -108,16 +127,20 @@
   }
 
   // ---- Further afield: other zones and sites, with the time to walk --------------------------------------------
+  // A way to somewhere else (a site or a neighbouring zone): the row, with the walk's time, or why not now.
+  function goRow(type, id, name, small, beats, why) {
+    return '<li data-for="' + esc(id) + '"><button type="button" class="row-btn no-icon"' + (why ? ' aria-disabled="true"' : '') + ' data-go-type="' + esc(type) + '" data-go-id="' + esc(id) +
+      '" data-go-name="' + esc(name) + '"><span class="t"><b>' + esc(name) + '</b><small>' + esc(small) + '</small>' +
+      (why ? '<small class="reason">' + esc(why) + '</small>' : '') + '</span>' +
+      '<span class="go"><span class="txt">' + (why ? 'Not now' : 'Go · ' + esc(WG.minutesText(beats))) + '</span>' + WG.icon(why ? 'lock' : 'next') + '</span></button></li>';
+  }
+  WG.goRow = goRow;
   function drawFar(s, loc) {
     const box = $('mainFar');
     const ex = loc.exits || {};
     const onShift = !!loc.shift;
     const why = onShift ? WG.shiftReason(loc) : '';
-    const row = (type, id, name, small, beats) =>
-      '<li><button type="button" class="row-btn no-icon"' + (why ? ' aria-disabled="true"' : '') + ' data-go-type="' + esc(type) + '" data-go-id="' + esc(id) +
-      '" data-go-name="' + esc(name) + '"><span class="t"><b>' + esc(name) + '</b><small>' + esc(small) + '</small>' +
-      (why ? '<small class="reason">' + esc(why) + '</small>' : '') + '</span>' +
-      '<span class="go"><span class="txt">' + (why ? 'Not now' : 'Go · ' + esc(WG.minutesText(beats))) + '</span>' + WG.icon(why ? 'lock' : 'next') + '</span></button></li>';
+    const row = (type, id, name, small, beats) => goRow(type, id, name, small, beats, why);
     const sites = (ex.sites || []).map(x => row('site', x.id, x.name, WG.pretty(x.kind), x.beats));
     const zones = (ex.zones || []).map(z => row('zone', z.id, zoneName(z), (z.terrain ? WG.pretty(z.terrain) : 'Open country') + (z.dir ? ' · ' + z.dir : ''), z.beats));
     const rows = sites.concat(zones);
@@ -195,7 +218,11 @@
     drawNearby(loc);
     drawFar(s, loc);
     drawEquip();
+    WG.placeMap.draw(loc);
   };
+
+  // A phone reads the map and the lists first: the gear card starts folded (it is one tap away, and the slots are still in the Equipment window).
+  if (window.matchMedia && window.matchMedia('(max-width: 760px)').matches) document.querySelector('.main-equip').removeAttribute('open');
 
   // The Main screen's clicks are the place's clicks (walk, act, next step, wait, open the place or travel).
   $('view-home').addEventListener('click', e => WG.townClick(e));

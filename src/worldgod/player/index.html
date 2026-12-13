@@ -119,21 +119,34 @@
              Back is the one step out of a building to the square. Esc is not bound to it: it never spends game time. -->
         <div class="window cool where-bar"><div class="in"><nav id="mainWhere" aria-label="Where you are"></nav></div></div>
         <div class="main-grid">
-          <section class="window cool main-status" aria-labelledby="mainStatusTitle"><div class="in">
-            <h3 class="window-head" id="mainStatusTitle">Status</h3>
-            <div class="window-body" id="mainStatus"></div>
-          </div></section>
-          <details class="window cool sec main-actions" open><summary><h3 class="window-head" id="mainActionsTitle">What you can do here</h3></summary>
-            <div class="in"><div id="mainActions"></div></div>
-          </details>
-          <div class="main-side">
-            <details class="window cool sec main-dungeons" open><summary><h3 class="window-head" id="mainDungeonsTitle">Dungeons</h3></summary>
-              <div class="in"><div id="mainDungeons"></div></div>
-            </details>
+          <!-- left: you (status, then the gear slots) -->
+          <div class="main-left">
+            <section class="window cool main-status" aria-labelledby="mainStatusTitle"><div class="in">
+              <h3 class="window-head" id="mainStatusTitle">Status</h3>
+              <div class="window-body" id="mainStatus"></div>
+            </div></section>
             <details class="window cool sec main-equip" open><summary><h3 class="window-head" id="mainEquipTitle">Equipment</h3></summary>
               <div class="in"><div id="mainEquip"></div></div>
             </details>
-            <details class="window cool sec" open><summary><h3 class="window-head" id="mainNearbyTitle">Nearby in this town</h3></summary>
+          </div>
+          <!-- centre: the map of where you stand (placemap.py), with the Map / List switch, and what just happened under it -->
+          <div class="main-centre">
+            <section class="window cool pm-win" id="mainMapWin" aria-labelledby="pmTitle"><div class="in">
+              <h3 class="window-head" id="pmTitle"><span id="pmName">Map</span><span class="r" id="pmSub"></span></h3>
+              <div class="pm-tools" id="pmTools" role="group" aria-label="Show the places as">
+                <button type="button" class="seg-btn on" id="pmMapBtn" aria-pressed="true"><svg class="i" aria-hidden="true"><use href="#i-map"/></svg> Map</button>
+                <button type="button" class="seg-btn" id="pmListBtn" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-scroll"/></svg> List</button>
+              </div>
+              <div id="mainMap"></div>
+            </div></section>
+            <section class="window cool pm-log" id="mainLogWin" aria-labelledby="mainLogTitle"><div class="in">
+              <h3 class="window-head" id="mainLogTitle">What just happened<span class="r">your character</span></h3>
+              <div id="mainLast"></div>
+            </div></section>
+          </div>
+          <!-- right: the places here (with the search), what you can do, the dungeons, and the routes further out -->
+          <div class="main-side">
+            <details class="window cool sec main-places" open><summary><h3 class="window-head" id="mainNearbyTitle">Places here</h3></summary>
               <div class="in">
               <div class="town-search">
                 <label for="townSearch">Search places, people and services</label>
@@ -141,7 +154,13 @@
               </div>
               <div id="mainNearby"></div>
             </div></details>
-            <details class="window cool sec" open><summary><h3 class="window-head" id="mainFarTitle">Further afield</h3></summary>
+            <details class="window cool sec main-actions" open><summary><h3 class="window-head" id="mainActionsTitle">What you can do here</h3></summary>
+              <div class="in"><div id="mainActions"></div></div>
+            </details>
+            <details class="window cool sec main-dungeons" open><summary><h3 class="window-head" id="mainDungeonsTitle">Dungeons</h3></summary>
+              <div class="in"><div id="mainDungeons"></div></div>
+            </details>
+            <details class="window cool sec main-far"><summary><h3 class="window-head" id="mainFarTitle">Further afield</h3></summary>
               <div class="in">
                 <button type="button" class="map-card" data-open-map="1" aria-label="Open the map">
                   <span class="map-thumb" id="mainMapThumb" aria-hidden="true"></span>
@@ -714,6 +733,7 @@
 <script src="/play/screen_people.js"></script>
 <script src="/play/screen_location.js"></script>
 <script src="/play/screen_main.js"></script>
+<script src="/play/screen_placemap.js"></script>
 <script src="/play/screen_travel.js"></script>
 <script src="/play/screen_class.js"></script>
 <script src="/play/screen_map.js"></script>

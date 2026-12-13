@@ -656,11 +656,9 @@ details.cluster > summary:hover { background: var(--hover); }
 
 /* ===== 8. The Main screen (T6): status and where you are across the top, the actions on the left, nearby and further on the right,
    the log below (the log is the shell's own panel, under the view). Sections fold on a small screen. */
-.main-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; gap: var(--gap); align-items: start; }
-.main-status { grid-column: 1; }
+.main-grid { display: grid; grid-template-columns: 264px minmax(0, 1fr) 300px; gap: var(--gap); align-items: start; }
+.main-left, .main-centre, .main-side { display: grid; gap: var(--gap); align-content: start; min-width: 0; }
 .where-bar { margin-bottom: var(--gap); }
-.main-actions { grid-column: 1; }
-.main-side { grid-column: 2; grid-row: 1 / span 2; display: grid; gap: var(--gap); align-content: start; min-width: 0; }
 .main-status .window-body { padding: var(--s3) var(--s4); }
 .main-status .meter-row { grid-template-columns: 3em minmax(0, 1fr) auto; }
 .status-name { margin: 0 0 var(--s2); line-height: 1.3; }
@@ -706,14 +704,20 @@ details.sec > summary:focus-visible { outline: 2px solid var(--accent); outline-
 /* The shell: on the Main screen the side column goes (the vitals are the status above); a world panel keeps its column. */
 .shell.main-screen { grid-template-columns: minmax(0, 1fr); }
 .shell.main-screen:not(.with-world) .col-side { display: none; }
-@media (max-width: 1000px) {
-  .main-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
-  .main-status, .main-actions, .main-side { grid-column: 1; grid-row: auto; }
-  /* one column: the side cards join it, and the Dungeons card comes right after Where you are, before the long action list */
-  .main-side { display: contents; }
-  .main-dungeons { order: 1; }
-  .main-actions { order: 2; }
-  .main-side > details:not(.main-dungeons) { order: 3; }
+/* A tablet: the map takes the full width on top, and the two side columns sit under it. A phone (below) is one column. */
+@media (max-width: 1100px) {
+  .main-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .main-centre { grid-column: 1 / -1; grid-row: 1; }
+}
+@media (max-width: 760px) {
+  .main-grid { grid-template-columns: minmax(0, 1fr); }
+  /* a phone reads in this order: the map, the lists, then you (status and gear, gear folded), then what just happened */
+  .main-left, .main-centre, .main-side { display: contents; }
+  .main-centre { grid-column: auto; grid-row: auto; }
+  #mainMapWin { order: 1; }
+  .main-side > * { order: 2; }
+  .main-left > * { order: 3; }
+  #mainLogWin { order: 4; }
 }
 @media (max-width: 760px) {
   .main-status .window-body { padding: var(--s2) var(--s3); }
@@ -1104,3 +1108,134 @@ li[aria-selected="true"] > .ct-row { border-color: var(--line-hi); border-left-c
   .sr-row { grid-template-columns: minmax(0, 1fr) auto; }
   .sr-row .go, .sr-foot span:nth-child(-n+3) { display: none; }
 }
+
+/* ===== 9. The place map on the Main screen (screen_placemap.js, placemap.py) =====================================================
+   The drawing is SVG in the page's own tokens, so it follows the light and dark themes. Both drawings are in the page; a phone shows the tall one. */
+.window-head .r { margin-left: auto; color: var(--muted); font-weight: 600; text-transform: none; letter-spacing: 0; font-family: var(--sans); }
+.pm-tools { display: flex; gap: var(--s2); padding: var(--s2) var(--s3) 0; }
+.seg-btn { display: inline-flex; align-items: center; gap: var(--s2); min-height: 36px; padding: 0 var(--s3); background: transparent; border: 1px solid var(--line); color: var(--muted);
+  font: 700 var(--fs-label) var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; cursor: pointer; }
+.seg-btn .i { width: 1.1em; height: 1.1em; }
+.seg-btn:hover { color: var(--ink); }
+.seg-btn.on { border-color: var(--line-hi); color: var(--accent); background: var(--hover); }
+.seg-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pm-none { padding: var(--s4); margin: 0; }
+.pm-skip { position: absolute; left: -9999px; }
+.pm-skip:focus { position: static; display: block; margin: var(--s2) var(--s3) 0; padding: var(--s2) var(--s3); background: var(--panel-solid); color: var(--accent); border: 1px solid var(--line-hi); font: 600 var(--fs-small) var(--sans); }
+/* the map: four edge routes round the drawing */
+.pm-frame { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; grid-template-rows: 40px auto 40px; padding: var(--s3); }
+.pm-edgebar.n { grid-column: 1 / -1; grid-row: 1; } .pm-edgebar.s { grid-column: 1 / -1; grid-row: 3; }
+.pm-edgecol.w { grid-column: 1; grid-row: 2; } .pm-edgecol.e { grid-column: 3; grid-row: 2; }
+.pm-stage { grid-column: 2; grid-row: 2; min-width: 0; }
+.pm-edgebar, .pm-edgecol { display: flex; min-width: 0; }
+.pm-edgebar { justify-content: center; } .pm-edgecol { align-items: stretch; }
+.pm-edge { display: flex; align-items: center; justify-content: center; gap: var(--s2); background: var(--hover); border: 1px solid var(--line); color: var(--ink); min-width: 0; padding: 0 var(--s3);
+  font: 600 var(--fs-small) var(--sans); cursor: pointer; transition: background .15s, border-color .15s; }
+.pm-edge:hover:not([aria-disabled="true"]), .pm-edge:focus-visible { border-color: var(--line-hi); background: var(--hover); }
+.pm-edge:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.pm-edge[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
+.pm-edge .ar { color: var(--accent); font: 700 1.15rem var(--mono); }
+.pm-edge .tm { color: var(--muted); font: 600 var(--fs-label) var(--mono); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+.pm-edge .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.pm-edgebar .pm-edge { width: min(100%, 26rem); }
+.pm-edgecol .pm-edge { flex-direction: column; width: 100%; padding: var(--s3) 0; }
+.pm-edgecol .pm-edge .nm, .pm-edgecol .pm-edge .tm { writing-mode: vertical-rl; }
+.pm-edgecol.w .pm-edge .nm, .pm-edgecol.w .pm-edge .tm { transform: rotate(180deg); }
+.pm-edge.none { flex: 1; border: 0; background: none; }
+.pm-frame.no-n { grid-template-rows: 0 auto 40px; } .pm-frame.no-s { grid-template-rows: 40px auto 0; } .pm-frame.no-n.no-s { grid-template-rows: 0 auto 0; }
+.pm-frame.no-w { grid-template-columns: 0 minmax(0, 1fr) 40px; } .pm-frame.no-e { grid-template-columns: 40px minmax(0, 1fr) 0; } .pm-frame.no-w.no-e { grid-template-columns: 0 minmax(0, 1fr) 0; }
+.pm-frame.no-n > .pm-edgebar.n, .pm-frame.no-s > .pm-edgebar.s, .pm-frame.no-w > .pm-edgecol.w, .pm-frame.no-e > .pm-edgecol.e { visibility: hidden; }
+.pm-wide { display: block; } .pm-tall { display: none; }
+.pm-svg { display: block; width: 100%; height: auto; background: var(--bg); border: 1px solid var(--line); }
+/* inside the drawing */
+.pm-contours path { fill: none; stroke: var(--accent); stroke-opacity: .22; stroke-width: 1; }
+.pm-contours path.idx { stroke-opacity: .4; stroke-width: 1.4; }
+.pm-wall { fill: var(--panel); stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 2 5; }
+.pm-fields { stroke: var(--line); stroke-width: 1; fill: transparent; }
+.pm-field { fill: var(--muted); font: 700 12px var(--mono); letter-spacing: .12em; }
+.pm-roads path { fill: none; stroke: var(--line); stroke-width: 7; stroke-linecap: round; stroke-opacity: .6; }
+.pm-road { fill: none; stroke: var(--muted); stroke-opacity: .55; stroke-width: 3; stroke-dasharray: 9 6; }
+.pm-river { fill: none; stroke: var(--accent); stroke-opacity: .45; stroke-width: 6; stroke-linecap: round; }
+.pm-wood { stroke: var(--good); stroke-opacity: .4; fill-opacity: 1; }
+.pm-place { cursor: pointer; outline: none; }
+.pm-place polygon, .pm-place circle:not(.pm-you):not(.pm-you-ring) { fill: var(--panel-solid); stroke: var(--accent); stroke-width: 1.5; transition: fill .15s, stroke .15s; }
+.pm-place polygon { fill: var(--panel-solid); }
+.pm-place .pm-hit { fill: transparent; stroke: none; }
+.pm-place:hover polygon, .pm-place.hl polygon, .pm-place:hover circle:first-child, .pm-place.hl circle:first-child { fill: var(--hover); stroke: var(--ink); }
+.pm-place:focus-visible polygon, .pm-place:focus-visible circle:first-child { stroke: var(--ink); stroke-width: 3; }
+.pm-place:focus-visible .pm-hit { stroke: var(--ink); stroke-width: 2; }
+.pm-t { fill: var(--ink); font-family: var(--mono); font-weight: 700; letter-spacing: .08em; paint-order: stroke; stroke: var(--panel-solid); stroke-width: 3px; stroke-linejoin: round; }
+.pm-s { fill: var(--muted); font-family: var(--mono); font-weight: 600; letter-spacing: .06em; paint-order: stroke; stroke: var(--panel-solid); stroke-width: 3px; stroke-linejoin: round; }
+.pm-m { fill: var(--muted); font-family: var(--mono); font-weight: 600; letter-spacing: .06em; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }
+.pm-ic { stroke: var(--accent); fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; color: var(--accent); }
+.pm-place.closed polygon { stroke: var(--muted); stroke-dasharray: 5 4; stroke-opacity: .8; }
+.pm-place.closed .pm-t, .pm-place.closed .pm-m, .pm-place.closed .pm-s { fill: var(--muted); } .pm-place.closed .pm-ic { stroke: var(--muted); }
+.pm-place.goal polygon, .pm-place.goal circle:first-child { stroke: var(--signal); fill: var(--hover-signal); filter: drop-shadow(0 0 5px var(--signal)); }
+.pm-place.goal .pm-ic { stroke: var(--signal); }
+.pm-place.foe polygon, .pm-place.foe circle:first-child { stroke: var(--danger); } .pm-place.foe .pm-ic { stroke: var(--danger); }
+.pm-place.here polygon { stroke: var(--ink); stroke-width: 1.5; }
+.pm-place.here { cursor: default; }
+.pm-gate { fill: none; stroke: var(--muted); stroke-width: 2.2; }
+.pm-place:hover .pm-gate, .pm-place.hl .pm-gate { stroke: var(--ink); }
+.pm-you { fill: var(--ink); } .pm-you-ring { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-opacity: .7; }
+@media (prefers-reduced-motion: no-preference) { .pm-you-ring { animation: pmping 2.2s ease-out infinite; transform-box: fill-box; transform-origin: center; } }
+@keyframes pmping { 0% { transform: scale(.7); opacity: .9; } 100% { transform: scale(1.5); opacity: 0; } }
+.pm-tall .pm-t, .pm-tall .pm-s, .pm-tall .pm-m { letter-spacing: .02em; }
+.pm-legend { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); padding: 0 var(--s3) var(--s3); margin: 0; list-style: none; color: var(--muted); font-size: var(--fs-small); }
+.pm-legend li { display: inline-flex; align-items: center; gap: var(--s2); }
+.pm-legend .k { width: 14px; height: 10px; display: inline-block; border: 1.5px solid var(--accent); background: var(--hover); clip-path: polygon(3px 0, 100% 0, 100% 70%, calc(100% - 3px) 100%, 0 100%, 0 30%); }
+.pm-legend .k.you { background: var(--ink); border-color: var(--ink); border-radius: 50%; clip-path: none; width: 10px; }
+.pm-legend .k.goal { border-color: var(--signal); background: var(--hover-signal); } .pm-legend .k.shut { border-color: var(--muted); border-style: dashed; background: transparent; }
+.pm-legend .k.foe { border-color: var(--danger); } .pm-legend .k.road { border: 0; border-top: 2px dashed var(--muted); background: none; height: 0; clip-path: none; }
+.pm-list { padding: var(--s2) 0 var(--s3); }
+.pm-lh { margin: var(--s3) var(--s4) var(--s1); }
+.pm-log .window-head .r { margin-left: auto; }
+/* the columns beside the map */
+.main-side .row-btn { min-height: 52px; padding: var(--s2) var(--s3); }
+.main-side .main-places .row-btn .go .txt, .main-side .main-dungeons .row-btn .go .txt { display: none; }
+.main-side .town-search { padding: var(--s3) var(--s3) 0; }
+.main-side .rows li.hl > .row-btn, .pm-list .rows li.hl > .row-btn { background: var(--hover); border-left-color: var(--accent); }
+.main-left .meter-row { grid-template-columns: 2.6em minmax(0, 1fr) auto; gap: var(--s2); }
+.main-left .meter-row .num { min-width: 4em; font-size: 1rem; }
+.main-left .pd-chip { min-height: 44px; padding: 5px 8px; } .main-left .pd-chip .lab { font-size: .5625rem; } .main-left .pd-chip b, .main-left .pd-chip small { font-size: .8125rem; line-height: 1.2; }
+.main-left .pd-mini .acts .btn { width: 100%; }
+.main-left #mainEquip { padding: var(--s3) var(--s4); } .main-left #mainEquip .hint { margin: 0 0 var(--s2); }
+@media (max-width: 760px) {
+  .pm-wide { display: none; } .pm-tall { display: block; }
+  .pm-frame { grid-template-columns: 36px minmax(0, 1fr) 36px; grid-template-rows: 44px auto 44px; padding: var(--s2); }
+  .pm-frame.no-n { grid-template-rows: 0 auto 44px; } .pm-frame.no-s { grid-template-rows: 44px auto 0; } .pm-frame.no-n.no-s { grid-template-rows: 0 auto 0; }
+  .pm-frame.no-w { grid-template-columns: 0 minmax(0, 1fr) 36px; } .pm-frame.no-e { grid-template-columns: 36px minmax(0, 1fr) 0; } .pm-frame.no-w.no-e { grid-template-columns: 0 minmax(0, 1fr) 0; }
+  .pm-edgebar .pm-edge { width: 100%; }
+  .pm-edgecol .pm-edge .nm { font-size: .75rem; max-height: 9.5rem; }
+  .pm-edgecol .pm-edge .tm { font-size: .6875rem; }
+  .pm-edgecol .pm-edge { padding: var(--s2) 0; gap: var(--s1); }
+  .pm-legend { gap: 2px var(--s3); font-size: .75rem; padding: 0 var(--s2) var(--s2); }
+  .main-places .town-search, .main-side .town-search { padding: var(--s2) var(--s3) 0; }
+}
+/* the actions card is narrow: the verb and its cost, the reason when it is not open; the long help is in the place window */
+.main-side .main-actions .row-btn .go .txt, .main-side .main-actions small.help { display: none; }
+#mainDungeons > .hint, #mainNearby > .hint, #mainActions > .hint { padding: var(--s3) var(--s4) 0; margin: 0; }
+/* inside a place: the room, its stations, the door */
+.pm-wall.solid { stroke-dasharray: none; }
+.pm-feel { margin: 0; padding: var(--s3) var(--s4) 0; color: var(--muted); font-size: var(--fs-small); }
+.pm-keys { margin: 0; padding: 0 var(--s4) var(--s3); color: var(--muted); font-size: var(--fs-small); }
+.pm-decor polygon { fill: var(--hover-signal); stroke: var(--line); stroke-width: 1.5; }
+.pm-coal { fill: var(--hover-signal); stroke: var(--danger); stroke-width: 1; }
+.pm-bay { fill: none; stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 6; }
+.pm-pin { fill: var(--panel-solid); stroke: var(--accent); stroke-width: 1.5; } .pm-pinn { fill: var(--ink); font-family: var(--mono); font-weight: 800; }
+.pm-place.goal .pm-pin { stroke: var(--signal); } .pm-place.locked .pm-pin { stroke: var(--muted); }
+.pm-place.locked polygon { stroke: var(--muted); stroke-dasharray: 5 4; stroke-opacity: .8; }
+.pm-place.locked .pm-t, .pm-place.locked .pm-m, .pm-place.locked .pm-s { fill: var(--muted); } .pm-place.locked .pm-ic { stroke: var(--muted); }
+.pm-place.door polygon { stroke: var(--muted); }
+.pm-person circle { fill: var(--panel-solid); stroke: var(--ink); stroke-width: 1.5; } .pm-pl { fill: var(--ink); font-family: var(--mono); font-weight: 800; }
+.pm-legend .k.who { border-radius: 50%; clip-path: none; width: 10px; background: var(--panel-solid); border-color: var(--ink); }
+.pm-place.st:hover polygon { fill: var(--hover); }
+/* in a room the actions come first in the right column, and the places are folded away until asked for */
+#view-home[data-map="interior"] .main-side .main-actions { order: -1; }
+@media (max-width: 760px) {
+  #view-home[data-map="interior"] .main-side .main-actions { order: 2; }
+  #view-home[data-map="interior"] .main-side > :not(.main-actions) { order: 3; }
+  #view-home[data-map="interior"] .main-left > * { order: 4; }
+  #view-home[data-map="interior"] #mainLogWin { order: 5; }
+}
+.pm-paper { fill: none; stroke: var(--muted); stroke-width: 1.2; }

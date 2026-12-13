@@ -51,7 +51,7 @@
     $('shell').classList.toggle('with-world', !!worldOn && mode === 'play');
     $('vitals').classList.toggle('in-combat', !!WG.combatActive);
     // The recent lines under the page are for the Main screen; the Log window already holds all of them.
-    $('logBox').hidden = mode !== 'play' || !!(WG.top() && WG.top().id === 'win-log');
+    $('logBox').hidden = mode !== 'play' || onMain || !!(WG.top() && WG.top().id === 'win-log');   // (the Main screen has its own, under the map)
     renderMenubar();
   };
 
@@ -394,9 +394,10 @@
 
   // ---- The log: what happened to the character just now ------------------------------------------------------
   function renderLast(lc) {
-    const box = $('lastCycle');
+    const box = $('lastCycle'), mainBox = $('mainLast');   // the Main screen draws the same lines under its map
+    const put = html => { box.innerHTML = html; if (mainBox) mainBox.innerHTML = html; };
     if (!lc || lc.cycle == null) {
-      box.innerHTML = '<div class="window-body">' + WG.empty('Nothing has happened yet', WG.worldMode() ? 'Advance a beat and what happens to your character appears here.' : 'Choose something to do and what happens to your character appears here.') + '</div>';
+      put('<div class="window-body">' + WG.empty('Nothing has happened yet', WG.worldMode() ? 'Advance a beat and what happens to your character appears here.' : 'Choose something to do and what happens to your character appears here.') + '</div>');
       return;
     }
     // A timed choice that ran over several beats shows every beat's events (they include the last beat's own).
@@ -407,7 +408,7 @@
     const lines = shown.length
       ? shown.map(e => '<li><span>' + esc(e.text) + '</span></li>').join('')
       : '<li class="muted">Quiet.</li>';
-    box.innerHTML = '<p class="log-title">' + esc(WG.clockOf(lc.cycle)) + ': for your character</p><ul class="log-list">' + lines + '</ul>';
+    put('<p class="log-title">' + esc(WG.clockOf(lc.cycle)) + ': for your character</p><ul class="log-list">' + lines + '</ul>');
   }
 
   // ---- The world clock (World mode, for designers): advance a beat, or let it advance itself ---------------------------------------------------
