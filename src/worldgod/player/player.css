@@ -675,6 +675,13 @@ details.cluster > summary:hover { background: var(--hover); }
 .main-wait { padding: var(--s2) var(--s4) var(--s3); border-top: 1px solid var(--line); }
 .main-wait .lab { margin: 0 0 var(--s2); }
 .main-wait .acts { padding: 0; }
+.wait-custom { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s3); align-items: end; margin: 0 0 var(--s2); }
+.wait-custom .field { flex: 0 1 7rem; }
+.wait-custom .field input { width: 100%; }
+.rest-until { padding: 0 var(--s4) var(--s3); align-items: center; }
+.rest-until .lab { margin: 0; }
+.rest-until .btn small { color: var(--muted); }
+.rest-until .btn, .wait-custom .btn { min-height: 2.75rem; }   /* a thumb-sized target */
 /* Folding sections: a summary that reads like the window head, with a +/- mark. */
 details.sec > summary { list-style: none; cursor: pointer; background: var(--panel-solid); }
 details.sec > summary::-webkit-details-marker { display: none; }

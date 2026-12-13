@@ -41,9 +41,9 @@
     const box = $('travelQueued');
     if (!q) { box.textContent = ''; box.className = 'msg'; return; }
     let text = '';
-    if (q.kind === 'move') text = q.payload.to && q.payload.to.type === 'stop' ? 'Chosen for the next beat: stop the trip.' : 'Chosen for the next beat: go to ' + labelOf(q.payload.to || {}) + '.';
-    else if (q.kind === 'sleep') text = 'Chosen for the next beat: sleep ' + (q.payload.at === 'inn' ? 'at the inn.' : 'at home.');
-    else if (q.kind === 'wake') text = 'Chosen for the next beat: wake early.';
+    if (q.kind === 'move') text = q.payload.to && q.payload.to.type === 'stop' ? 'Chosen: stop the trip.' : 'Chosen: go to ' + labelOf(q.payload.to || {}) + '.';
+    else if (q.kind === 'sleep') text = 'Chosen: sleep ' + (q.payload.at === 'inn' ? 'at the inn.' : 'at home.');
+    else if (q.kind === 'wake') text = 'Chosen: wake early.';
     box.textContent = text;
     box.className = 'msg good';
   }

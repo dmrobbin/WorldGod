@@ -8,7 +8,7 @@ from __future__ import annotations
 import threading
 import time
 
-from . import knowledge, locations, offers, playerview, retention, schedule, sleeping, story
+from . import instance, knowledge, locations, offers, playerview, retention, schedule, sleeping, story
 from .names import upfirst, title_case
 from .cycle import run_cycle
 from .content import build_world, load_content
@@ -337,6 +337,7 @@ def queue_action(player_id: str, action_id: str, target_id) -> dict:
     if world is None or person_id not in world.npcs:
         raise ValueError("this player has no character in play")
     person = world.npcs[person_id]
+    _outside(world, person)
     entry = next((e for e in player_menu(world, content, person, adventure=_state["mode"] == "adventure")
                   if e["action"] == action_id and e["target"] == target_id), None)
     if entry is None:
@@ -350,6 +351,12 @@ def queue_action(player_id: str, action_id: str, target_id) -> dict:
     _state["queued"][player_id] = Intent(actor_id=person_id, kind="action", action_id=action_id,
                                          target_id=target_id, timestamp=0.5, source="player", player_id=player_id)
     return {"queued": action_id, "target": target_id}
+
+
+def _outside(world, person) -> None:
+    """A character inside a dungeon is out of the world's time (instance.py): nothing from outside is chosen for them until they come out."""
+    if instance.inside(world, person.id):
+        raise ValueError("you are inside a dungeon: the world waits outside until you come out")
 
 
 def interact(player_id: str, action_id: str, target_id, choices: dict | None = None) -> dict:
@@ -367,6 +374,7 @@ def interact(player_id: str, action_id: str, target_id, choices: dict | None = N
     if world is None or person_id not in world.npcs:
         raise ValueError("this player has no character in play")
     person = world.npcs[person_id]
+    _outside(world, person)
     if person.held or person.stand_in:
         raise ValueError("a character who is logged off or standing in cannot do that")
     if person.shift or person.trip or person.asleep_until >= 0:
@@ -468,11 +476,23 @@ def player_view(player_id: str) -> dict:
         "prompts": [p for p in pending_prompts() if p["player"] == player_id],
         "last_cycle": _last_cycle_for(person.id),
         "entering": (_state["enters"].get(player_id).payload if _state["enters"].get(player_id) else None),
+        "instance": _instance_view(world, person.id),   # inside a dungeon: {"dungeon", "label", "room", "rooms"}; the world's clock does not run for them meanwhile
+        "clock": {"beats_per_day": schedule.day_beats(content), "minutes_per_beat": 24 * 60 / schedule.day_beats(content),
+                  "custom_max_beats": (content.config.get("wait") or {}).get("custom_max_beats", 480)},   # the page's clock is worked out from these, never hard-coded
     }
     if knowledge.god():  # the god's view (studio --god): what the simulation holds about the world and this character, which they do not know
         view["god"] = {"seed": _state["seed"], "scenario": _state["scenario"], "archetype": person.archetype,
                        "drives": content.archetypes[person.archetype]["drives"], "overview": {k: v for k, v in overview(world).items() if k != "map"}}
     return view
+
+
+def _instance_view(world, person_id: str) -> dict | None:
+    """instance.view with the dungeon's name added ("Sunken Crypt"), for the header: while the party is inside it says so, and never shows a beat."""
+    inside = instance.view(world, person_id)
+    if inside is not None:
+        dungeon = world.dungeons.get(inside["dungeon"])
+        inside["label"] = title_case(dungeon.theme) if dungeon is not None else "a dungeon"
+    return inside
 
 
 def fallen_note(world, content, person_id: str) -> dict:
@@ -591,6 +611,13 @@ def help_view(player_id: str, params: dict) -> dict:
     return helpwords.view(content, q=str(params.get("q") or ""), term=str(params.get("term") or ""))
 
 
+def news_policy(content) -> dict:
+    """The trim policy that keeps what the news reads: lore.news looks `knowledge.news.window_days` back, so the events are kept that long (and a
+    beat more), not the 240 beats retention keeps by default. Fast-forward used the default, and so lost the minor rumours older than a day."""
+    slow = content.config["time"]["clocks"]["slow_every"]
+    return {"events_beats": content.config["knowledge"]["news"]["window_days"] * slow + 1}
+
+
 LIVE_TRIM = True   # adventure play drops the logs nothing reads again once a day (_daily_trim); a test switches it off to compare
 
 
@@ -604,8 +631,7 @@ def _daily_trim(world, content) -> None:
     if not LIVE_TRIM or _state["mode"] != "adventure" or world.cycle % slow:
         return
     with _held():
-        days = content.config["knowledge"]["news"]["window_days"]
-        retention.trim(world, {"events_beats": days * slow + 1})
+        retention.trim(world, news_policy(content))
         _state["trimmed"] = True
 
 
@@ -1125,6 +1151,7 @@ def set_party(player_id: str, companion_ids: list) -> dict:
     if world is None or person_id not in world.npcs:
         raise ValueError("this player has no character in play")
     person = world.npcs[person_id]
+    _outside(world, person)
     strangers = [cid for cid in companion_ids if cid in world.npcs and cid not in knowledge.known_people(world, content, person)]
     if strangers:
         raise ValueError("you do not know them: meet them first, or find them on the guild's roster at the hall")
@@ -1183,6 +1210,7 @@ def queue_move(player_id: str, to: dict) -> dict:
     if world is None or person_id not in world.npcs:
         raise ValueError("this player has no character in play")
     person = world.npcs[person_id]
+    _outside(world, person)
     if person.held or person.stand_in:
         raise ValueError("a character who is logged off or standing in cannot move")
     if person.asleep_until >= world.cycle:
@@ -1219,6 +1247,7 @@ def queue_sleep(player_id: str, at: str) -> dict:
     if world is None or person_id not in world.npcs:
         raise ValueError("this player has no character in play")
     person = world.npcs[person_id]
+    _outside(world, person)
     if person.shift:
         raise ValueError(f"they are on a shift until {schedule.calendar_at(person.shift['until'], content).clock}")
     if at == "wake":
@@ -1447,12 +1476,58 @@ def _active(person) -> bool:
     return bool(person.shift or person.trip or person.asleep_until >= 0)
 
 
+def _first_goal(world, person, options: dict) -> dict | None:
+    """The first thing the journal would tell this character to do ({"id", "text", "step"}), for one who is free to do it; None while they are busy."""
+    from . import journal
+    if person.shift or person.trip is not None or person.asleep_until >= 0:
+        return None
+    found = journal.goals(world, world.content, person, options, offers.view(world, world.content, person))
+    return found[0] if found else None
+
+
 def _watch(world, person, player_id: str, look_for_dungeons: bool = False) -> dict:
     """What a skip compares from one beat to the next to know that something has happened to the character. Dungeons open on the action
     tick or slower, so they are only looked for on those beats."""
-    dungeons = {d["id"] for d in dungeon_options(player_id)["dungeons"]} if look_for_dungeons else None
+    from . import party
+    options = dungeon_options(player_id) if look_for_dungeons else None
+    dungeons = {d["id"] for d in options["dungeons"]} if options is not None else None
+    goal = _first_goal(world, person, options) if options is not None else None
+    mates = party.members(world, person.id)
     from .healing import wounds   # the hit points they really have: person.hp is -1 until they are first hurt, which is not a wound
-    return {"hp": round(wounds(world, person)[0], 6), "harm": person.cause_of_harm, "met": len(person.met or []), "dungeons": dungeons}
+    return {"hp": round(wounds(world, person)[0], 6), "harm": person.cause_of_harm, "met": len(person.met or []), "dungeons": dungeons,
+            "levies": sum(1 for d in world.levies_due if tuple(d["dst"]) == ("person", person.id)),   # set up by them, paid on the slow tick
+            "offers": {o["id"]: o for o in person.offers or []},                                 # a class offer, or an elder in a hunt
+            "hungry": person.id in world.unfed,                                                  # could not buy their food on the slow tick
+            "party": {"members": list(mates), "here": {m for m in mates if party.arrives_in(world, m) == 0 and world.npcs[m].place == person.place}},
+            "goal": goal}
+
+
+def _needs_them(world, person, before: dict, after: dict, goal_before: dict | None) -> tuple | None:
+    """The stops of a skip that are not threats but need the player (docs/TIME_G9.md), as (reason, detail) or None: an offer has come (a class,
+    or an elder in a hunt), they have gone hungry, a levy they set up has been paid, someone has joined or left their party or turned up, or
+    what the journal would have them do next has changed (an order is ready, a companion has come: the goal moved on). A place opening or
+    closing is not one of them: "wait until it opens" covers that. A sleeper is not woken by these."""
+    new = [o for key, o in after["offers"].items() if key not in before["offers"] and o.get("kind") in ("class", "hunt")]
+    if new:
+        who = world.npcs.get(new[0].get("from") or "")
+        return "offer", (f"{who.name} has an offer for you" if who is not None else "an elder has been found: press on or turn back" if new[0].get("kind") == "hunt" else "an offer is waiting for you")
+    if after["hungry"] and not before["hungry"]:
+        return "hungry", f"{person.name} could not buy food today and is going hungry"
+    if after["levies"] < before["levies"]:
+        return "levy", "the levy you set up has come in"
+    old, now = before["party"], after["party"]
+    if now["members"] != old["members"]:
+        joined = [world.npcs[m].name for m in now["members"] if m not in old["members"] and m in world.npcs]
+        left = [m for m in old["members"] if m not in now["members"]]
+        if joined:
+            return "party", f"{' and '.join(joined)} joined you"
+        return "party", ("a companion has left your party" if left else "your party changed")
+    came = [world.npcs[m].name for m in now["here"] - old["here"] if m in world.npcs]
+    if came:
+        return "party", f"{' and '.join(came)} has caught up with you"
+    if goal_before is not None and after["goal"] is not None and after["goal"]["id"] != goal_before["id"]:
+        return "goal", after["goal"]["text"]
+    return None
 
 
 def _skip_seats(world, player_id: str) -> list:
@@ -1492,6 +1567,12 @@ def skip(player_id: str, until: dict | None = None, choose: dict | None = None) 
         "hurt"      their hit points or the harm done to them changed
         "met"       they met someone new before the activity ended (not while asleep)
         "dungeon"   a dungeon they could enter has opened
+        "offer"     a class offer, or an elder found in a hunt, is waiting on an answer
+        "hungry"    they could not buy their food on the slow tick
+        "levy"      a levy they set up has been paid
+        "party"     a companion joined or left their party, or caught up with them
+        "goal"      what the journal would have them do next has changed (an order is ready, a companion has come)
+                    (these five are for someone awake: a sleeper keeps the night. A place opening or closing is not one: wait until it opens)
         "prompt"    a choice is waiting for them (a pick); `prompts` lists them
         "seat"      a fight or a dungeon room is waiting on their turn: answer it with combat_act
         "fallen"    the character is gone
@@ -1545,7 +1626,9 @@ def skip(player_id: str, until: dict | None = None, choose: dict | None = None) 
         return _skip_answer(world, seats, player_id, started, mine, prompts,
                             f"waiting for {' and '.join(names)} to choose", [{"player": pid, "name": n} for pid, n in zip(idle, names)])
     for pid, st in seats.items():
-        st["dungeons"] = {d["id"] for d in dungeon_options(pid)["dungeons"]}  # the ones they could enter now; a new one stops the skip
+        options = dungeon_options(pid)
+        st["dungeons"] = {d["id"] for d in options["dungeons"]}  # the ones they could enter now; a new one stops the skip
+        st["goal"] = _first_goal(world, world.npcs[st["person"]], options)  # and the goal they start with: a change of it stops a wait
     action_every = content.config["time"]["clocks"]["action_every"]
     while True:
         for pid, st in seats.items():
@@ -1580,17 +1663,22 @@ def skip(player_id: str, until: dict | None = None, choose: dict | None = None) 
                 continue
             after = _watch(world, person, pid, look_for_dungeons=world.cycle % action_every == 0)
             opened = after["dungeons"] - st["dungeons"] if after["dungeons"] is not None else set()
+            goal_before = st["goal"]
             if after["dungeons"] is not None:
                 st["dungeons"] = after["dungeons"]
+                st["goal"] = after["goal"]
             hostile = next((e for e in beat_events if e.kind in HOSTILE_KINDS and e.actor != person.id and person.name in e.text), None)
             finished = st["had"] and not _active(person)  # a chunk of an activity (until: beats) also stops when the activity ends
             b = before[pid]
+            asleep = person.asleep_until >= 0 or b["bed"]  # a sleeper, or one going to bed: only a real threat stops a night (below)
             if hostile is not None:
                 st["reason"], st["detail"] = "attacked", hostile.text
             elif after["hp"] != b["hp"] and (after["hp"] >= 0 and (b["hp"] < 0 or after["hp"] < b["hp"])) or after["harm"] != b["harm"]:
                 st["reason"], st["detail"] = "hurt", person.cause_of_harm or "they were hurt"
             elif opened:
                 st["reason"], st["detail"] = "dungeon", "a dungeon has opened"
+            elif not asleep and (needs := _needs_them(world, person, b, after, goal_before)):
+                st["reason"], st["detail"] = needs
             elif after["met"] > b["met"] and not finished and person.asleep_until < 0 and not b["bed"]:  # a sleeper, or one going to bed, is not stopped by a name: only a real threat stops a night
                 st["reason"], st["detail"] = "met", f"they met {world.npcs[person.met[-1]].name}"
             elif finished:  # the whole activity is over (a trip is one activity, however many legs): for the caller, how a trip ended
@@ -1655,7 +1743,7 @@ def _run_one(world, content, scripted, step: int, cycles: int, record: bool = Tr
         _state["picks"].clear()
         _state["enters"].clear()
         _state["moves"].clear()
-        retention.trim(world)  # a fast-forward keeps only windows of the logs; see retention.py
+        retention.trim(world, news_policy(content))  # a fast-forward keeps only windows of the logs (retention.py), the events as far back as the news reads
         _state["trimmed"] = True
         return {"cycle": world.cycle, "seconds": round(time.perf_counter() - began, 3), "changes": [],
                 "events": [], "invariants": 0}

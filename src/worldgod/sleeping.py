@@ -11,7 +11,7 @@ Nothing here is drawn at random. CPU adventurers still rest at the guild, and pa
 """
 from __future__ import annotations
 
-from . import locations, schedule
+from . import costs, locations, schedule
 from .model import Event
 
 WAKE_HOUR_DEFAULT = 6
@@ -46,8 +46,9 @@ def fee(content) -> float:
 
 
 def rest_hour(content) -> dict:
-    """Config location.rest_hour: the beats, the keeper's fee and the share of hit points and mana an hour's rest gives back."""
-    return {"beats": 10, "fee": 0.5, "heal": 0.25, "mana": 0.25, **(_cfg(content).get("rest_hour") or {})}
+    """Config location.rest_hour (with the beats from time.durations.rest_at_inn): the keeper's fee and the share of hit points and mana an hour's rest gives back."""
+    from . import costs
+    return {"fee": 0.5, "heal": 0.25, "mana": 0.25, **(_cfg(content).get("rest_hour") or {}), "beats": costs.beats_of(content, "rest_at_inn")}
 
 
 def can_rest(world, content, person) -> str:
@@ -62,6 +63,38 @@ def can_rest(world, content, person) -> str:
     if _balance(world, ("person", person.id)) + 1e-9 < rest_hour(content)["fee"]:
         return "you cannot pay for a room"
     return ""
+
+
+def open_share(content) -> float:
+    """Config location.rest_open.share: what an hour in the open gives back, as a share of what an inn's hour gives (half)."""
+    return float((_cfg(content).get("rest_open") or {}).get("share", 0.5))
+
+
+def open_rest_refusal(world, content, person) -> str:
+    """"" if a controlled person can sit down and rest where they stand, else why not: only a player's character rests by choice, they must be
+    free, and there must be something to recover (hit points or mana short of full)."""
+    from .healing import wounds
+    from .mana import pool
+    if not person.controlled_by:
+        return "only a player's character rests by choice"
+    if person.held or person.stand_in:
+        return "they are logged off"
+    if person.shift or person.trip is not None or person.asleep_until >= world.cycle:
+        return "you are busy"
+    hp, most = wounds(world, person)
+    if hp >= most - 1e-6 and person.mp >= pool(world, person) - 1e-6:
+        return "you are already rested"
+    return ""
+
+
+def start_open_rest(world, content, person) -> dict:
+    """Hold the character for an hour, for nothing: what they get back (half an inn's share) is given when it ends (activities.finish)."""
+    from . import activities
+    cfg = rest_hour(content)
+    share = open_share(content)
+    out = activities.begin(world, content, person, "rest", costs.beats_of(content, "rest_open"), "Resting in the open", "", paid=0.0,
+                           heal=cfg["heal"] * share, mana=cfg["mana"] * share, said="gets up after an hour's rest in the open.")
+    return {"rest_until": out["until"]}
 
 
 def start_rest(world, content, person) -> dict:

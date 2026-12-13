@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from worldgod import agents, creation, locations, saves, session, wild
+from worldgod import agents, costs, creation, locations, saves, session, wild
 from worldgod.content import build_world, load_content
 from worldgod.cycle import run_cycle
 from worldgod.model import NPC
@@ -273,7 +273,7 @@ def test_a_hunt_holds_the_character_for_the_search_then_fights_and_pays_in_exper
     hero.inventory = {}
     xp_before = hero.xp
     answer = _answering(lambda: session.skip(PLAYER, choose={"action": "hunt_wild", "target": "near"}))
-    assert hero.shift is None and answer["beats"] >= content.config["wild"]["hunt"]["beats"]
+    assert hero.shift is None and answer["beats"] >= costs.beats_of(content, "hunt_wild")
     texts = [e["text"] for e in answer["events"]]
     assert any("set out to hunt by the roadside" in t for t in texts) and any(" finds a " in t for t in texts)
     assert any("brings down" in t for t in texts) and any("comes back to the gate" in t for t in texts)

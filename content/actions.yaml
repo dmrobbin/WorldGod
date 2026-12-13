@@ -191,6 +191,7 @@ arm_up:
   group: pack
   verb: "Take up arms from the ground"
   help: "Take up weapons and armour lying about the region that suit your class, for the empty slots you wear."
+  time: {kind: instant}       # picking things up off the ground: no time worth counting
   label: took up arms from the ground
   venue: barracks
   tags:
@@ -752,7 +753,6 @@ pray:                         # a player prays at a temple: two hours, and a sma
   group: service
   verb: "Pray at the temple"
   help: "Pray at a temple. Once a day it gives you a small gift of experience."
-  time: {kind: timed, beats_from: prayer.beats}
   label: prayed at the temple
   player_venue: temple
   tags:
@@ -766,7 +766,6 @@ hunt_wild:                    # a player hunts beyond a gate: a search of two ho
   group: other
   verb: "Hunt {target}"
   help: "Go out from the gate after the wild creatures of the region. It takes time and ends in a fight you can break off on your turn; it may leave materials and experience."
-  time: {kind: timed, beats_from: wild.hunt.beats}
   label: set out to hunt {target}
   player_venue: gate
   tags:
@@ -825,7 +824,6 @@ rest_at_guild:                # a full rest at the guild hall, for a small fee t
   group: service
   verb: "Rest at the guild"
   help: "Take a full rest at the guild hall. The guild asks a small fee, and your hit points and mana come back in full."
-  time: {kind: timed, beats_from: guild.rest_beats}
   label: rested at the guild
   player_venue: guild_hall
   tags:
@@ -853,7 +851,6 @@ treat_wounds:                 # the healer at the infirmary closes the character
   group: service
   verb: "Treat wounds"
   help: "Have a healer at the infirmary close all your wounds. The price follows what is missing, and it takes a short while."
-  time: {kind: timed, beats_from: healing.treat_beats}
   label: had wounds treated by {target}
   player_venue: infirmary
   tags:
@@ -909,7 +906,6 @@ rest_at_inn:                  # an hour's rest at an inn: a share of the hit poi
   group: service
   verb: "Rest an hour at the inn"
   help: "Rest an hour at an inn. You pay the keeper a small fee and get back part of your hit points and mana."
-  time: {kind: timed, beats_from: location.rest_hour.beats}
   label: rested an hour at the inn
   player_venue: inn
   tags:
@@ -919,6 +915,18 @@ rest_at_inn:                  # an hour's rest at an inn: a share of the hit poi
   risk: 0.0
   effects:
     rest: true
+rest_open:                    # an hour's rest wherever the character stands: free, and half the rate of a bed (sleeping.start_open_rest)
+  group: service
+  verb: "Rest in the open"
+  help: "Sit down and rest for an hour, wherever you are. It costs nothing, and gives back half of what an inn's hour does."
+  label: rested an hour in the open
+  tags:
+  - economy
+  gains:
+    wealth: 0.0
+  risk: 0.0
+  effects:
+    rest_open: true
 commission_enhance:
   group: service
   verb: "Improve gear (+{from} → +{to})"
@@ -938,7 +946,6 @@ work:                       # odd jobs for a player's character (work.py): a shi
   group: work
   verb: "Take odd jobs for {target}"
   help: "Take odd jobs for whoever runs the place. A shift takes time, and the wage is paid when it ends."
-  time: {kind: timed, beats_from: location.work.shift_beats}   # a shift is four in-game hours
   label: took odd jobs for {target}
   tags:
   - economy
@@ -1070,7 +1077,6 @@ learn_class:                  # a player's lesson at a trainers' hall: half a da
   group: service
   verb: "Learn {class} from {target}"
   help: "Spend time and coin learning a new class from a trainer. You keep your level and change what you can do."
-  time: {kind: timed, beats_from: progression.lesson_beats}
   label: began lessons with {target}
   tags:
   - knowledge

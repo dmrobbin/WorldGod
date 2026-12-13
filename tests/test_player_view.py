@@ -115,7 +115,7 @@ def test_the_sleep_and_wait_offers_follow_where_the_character_is(started):
     loc = playerview.location(world, content, hero, 200)
     assert loc["actions"]["sleep"]["available"] is False and loc["actions"]["sleep"]["why_not"]
     waits = loc["actions"]["wait"]["until"]
-    assert {"hour": 6, "label": "until morning", "beats": 100, "places": [], "time": {"kind": "timed", "beats": 100, "label": "10 h"}} in waits
+    assert {"hour": 6, "label": "until morning", "beats": 100, "places": [], "time": {"kind": "timed", "beats": 100, "label": "10 h"}, "group": "clock", "id": "morning"} in waits
     assert any(w["label"].startswith("until the ") and w["label"].endswith("opens") for w in waits)  # the shut shops of the site
     assert [w["beats"] for w in waits] == sorted(w["beats"] for w in waits)
     inn = next(p for p in world.sites[CAPITAL].places if world.places[p].kind == "inn" and any(n.workplace == p for n in world.npcs.values()))

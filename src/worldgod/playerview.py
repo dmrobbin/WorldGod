@@ -46,7 +46,8 @@ location(world, content, person, beat) -> {
                                                                                    # (the provider is there now, awake), "open": bool (the place is open now)}]: what that
                                                                                    # place offers, so the town list can be searched; [] where it offers nothing
     "actions": {"sleep": {"available", "at": ["inn", "home"], "fee", "wakes", "why_not", "time", "missing", "next_step"},
-                "wait": {"until": [{"hour": int, "label": str, "beats": int, "time": time block, "places": [place id], "arrives"?: {"id", "name", "clock"}}]}},
+                "wait": {"until": [{"hour": int | None, "label": str, "beats": int, "time": time block, "places": [place id], "group": "length" | "clock" | "place" | "person",
+                                           "id"?: "hour" | "three_hours" | "morning" | "noon" | "evening", "arrives"?: {"id", "name", "clock"}}]}},   # config wait.presets; a length has hour None
                                                                                    # wait is a pacing control: the session runs the beats. The label
                                                                                    # names what opens then ("until the smithy opens"); `about` (a place id,
                                                                                    # optional) puts the place asked about first
@@ -298,6 +299,25 @@ def _opening_names(kinds: list, limit: int = 3) -> str:
     return ", ".join(kinds[:limit]) + f" and {len(kinds) - limit} more"
 
 
+def _presets(content, beat: int, taken_hours: set) -> list:
+    """The fixed waits (config wait.presets): a length, or a time of day when it is near enough (wait.max_beats). A time of day another
+    wait already names (the morning, a place's opening hour) is not offered twice."""
+    cfg = content.config.get("wait") or {}
+    out = []
+    for spec in cfg.get("presets") or []:
+        if "beats" in spec:
+            beats, hour = int(spec["beats"]), None
+        else:
+            hour = int(spec["hour"])
+            beats = schedule.beats_until(beat, content, hour)
+            if hour in taken_hours or beats > cfg.get("max_beats", 120):
+                continue
+        out.append({"id": spec["id"], "hour": hour, "label": spec["label"], "beats": beats, "places": [],
+                    "group": "length" if hour is None else "clock",
+                    "time": {"kind": "timed", "beats": beats, "label": costs.duration_label(beats, content)}})
+    return out
+
+
 def _waits(world, content, person, beat: int, about: str | None = None) -> list:
     """Hours the character might wait until: the morning, and when the shut places of this site will open. Each hour is
     named for the places that actually open then, the ones that matter first: the place they asked about (`about`, a place
@@ -323,17 +343,21 @@ def _waits(world, content, person, beat: int, about: str | None = None) -> list:
         verb = "opens" if len(kinds) == 1 else "open"
         entry = hours.setdefault(hour, {"label": f"until the {names} {verb}", "places": []})
         entry["places"] = pids
-    waits = [{"hour": h, "label": e["label"], "beats": schedule.beats_until(beat, content, h), "places": e["places"],
+    waits = [{"hour": h, "label": e["label"], "beats": schedule.beats_until(beat, content, h), "places": e["places"], "group": "place",
               "time": {"kind": "timed", "beats": schedule.beats_until(beat, content, h),
                        "label": costs.duration_label(schedule.beats_until(beat, content, h), content)}}
              for h, e in hours.items()]
+    for w in waits:  # the morning is a time of day, not a place's opening
+        if w["hour"] == sleeping.wake_hour(content) and w["label"] == "until morning":
+            w["group"], w["id"] = "clock", "morning"
+    waits.extend(_presets(content, beat, {w["hour"] for w in waits}))
     from . import gear, refusals
     offer = refusals.arrival_offer(world, content, person, lambda n: gear.can_enhance(content, n) or gear.can_enchant(content, n))
     if offer is not None:  # the place is open but its staff have not turned up: the hour they do is not the hour it opens ("08:24", not "08:00")
         waits.append({"hour": int(offer["clock"][:2]), "label": f"until {offer['name']} arrives ({offer['clock']})", "beats": offer["beats"],
-                      "places": [person.place], "arrives": {"id": offer["id"], "name": offer["name"], "clock": offer["clock"]},
+                      "places": [person.place], "arrives": {"id": offer["id"], "name": offer["name"], "clock": offer["clock"]}, "group": "person",
                       "time": {"kind": "timed", "beats": offer["beats"], "label": costs.duration_label(offer["beats"], content)}})
-    return sorted(waits, key=lambda w: (w["beats"], w["hour"]))
+    return sorted(waits, key=lambda w: (w["beats"], -1 if w["hour"] is None else w["hour"]))
 
 
 def location(world, content, person, beat: int, about: str | None = None) -> dict:

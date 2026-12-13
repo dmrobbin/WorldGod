@@ -174,7 +174,7 @@
   };
 
   // An offer: say yes or no. Esc does not answer it; the character decides.
-  // An elder in a hunt: danger words, not a class card. Press on (the character is held a beat, then the fight) or turn back (free).
+  // An elder in a hunt: danger words, not a class card. Press on (the character is held a few minutes, then the fight) or turn back (free).
   function openHuntOffer(offer) {
     const choices = offer.choices || [];
     const yes = choices.find(c => c.answer === true), no = choices.find(c => c.answer === false);
@@ -182,7 +182,7 @@
       yesLabel: yes ? yes.label : 'Press on', noLabel: no ? no.label : 'Turn back'};
     show(offer.label || 'Something stronger', '<p class="class-danger">Looks <b>' + esc(lookWords(offer.look)) + '</b>.</p>' +
       '<p>' + esc(offer.text || '') + '</p>' +
-      '<p class="class-note">Turning back costs nothing. Pressing on holds your character for one beat, and the fight follows.</p>',
+      '<p class="class-note">Turning back costs nothing. Pressing on holds your character for a few minutes, and the fight follows.</p>',
       current.yesLabel, current.noLabel);
     dlg.classList.add('danger');
   }
@@ -211,7 +211,7 @@
     }
     close();
     const text = (j.events || []).map(ev => ev.text || '').filter(Boolean).join(' ');
-    if (offer.kind === 'hunt') {   // an elder: pressing on holds the character a beat, and the time runs on into the fight
+    if (offer.kind === 'hunt') {   // an elder: pressing on holds the character a few minutes, and the time runs on into the fight
       WG.toast(accept ? 'Pressing on' : 'Turning back', text || (accept ? 'The fight is closing in.' : 'You come back to the gate. Nothing is lost.'));
       await WG.refresh();
       if (accept) await WG.runTimed(null, null, 'Closing in on…');

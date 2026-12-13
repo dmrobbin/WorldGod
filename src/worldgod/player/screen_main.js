@@ -59,11 +59,9 @@
         ? (list.length ? '<ul class="rows indexed">' + list.map(WG.town.verbRow).join('') + '</ul>' : '<p class="hint">Nothing to do here right now.</p>')
         : '<p class="hint">You are out in the open. Walk to a place to act there.</p>';
       html += '<div class="acts main-more"><button type="button" class="btn sm" data-open-place="1">All actions →</button></div>';
-      const until = (loc.actions && loc.actions.wait && loc.actions.wait.until) || [];
-      if (until.length) {
-        html += '<div class="main-wait"><p class="lab">Or let time pass</p><div class="acts">' + until.map(w =>
-          '<button type="button" class="btn" data-wait="' + esc(w.beats) + '">Wait ' + esc(w.label) + ' · ' + esc((w.time && w.time.label) || WG.minutesText(w.beats)) + '</button>').join('') + '</div></div>';
-      }
+      html += '<div class="main-wait"><p class="lab">Let time pass</p><div class="acts">' +
+        '<button type="button" class="btn" data-fkey="main-wait" data-open-wait="1">' + WG.icon('clock') + 'Wait</button>' +
+        '<button type="button" class="btn" data-fkey="main-rest" data-open-rest="1">' + WG.icon('heart') + 'Rest</button></div></div>';
       box.innerHTML = html;
     });
   }

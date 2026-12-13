@@ -32,6 +32,7 @@
 <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
 <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20zM12 10v4M12 17v.5"/></symbol>
 <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14A8 8 0 1 1 10 4a6.5 6.5 0 0 0 10 10z"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></symbol>
 <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></symbol>
 <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2M20 5v13h-6a2 2 0 0 0-2 2"/></symbol>
 <symbol id="i-map" viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></symbol>
@@ -174,7 +175,7 @@
         <div class="window cool"><div class="in">
           <h2 class="window-head" id="menuTitle" tabindex="-1">Actions</h2>
           <div class="window-body">
-            <p class="hint">Choose one action. It happens in the next beat. Greyed-out actions say why they can't be taken.</p>
+            <p class="hint">Choose one action. It happens when time next passes. Greyed-out actions say why they can't be taken.</p>
             <label class="check"><input type="checkbox" id="menuOnlyOpen"> Only what I can do now</label>
           </div>
           <ul id="menu" class="rows indexed"></ul>
@@ -201,7 +202,7 @@
               <button type="button" class="tab" role="tab" id="tab-run" aria-controls="panel-run" aria-selected="false" tabindex="-1">Last run</button>
             </div>
             <div class="tabpanel" role="tabpanel" id="panel-go" aria-labelledby="tab-go">
-              <p class="hint">Choose a dungeon and who goes with you. The party enters during the next beat.</p>
+              <p class="hint">Choose a dungeon and who goes with you. While you are inside, the world waits outside.</p>
               <h3 class="lab">Dungeons</h3>
               <div id="dungeonList" role="radiogroup" aria-label="Dungeons" class="scroll"></div>
               <h3 class="lab">Companions <span id="companionCount" class="muted"></span></h3>
@@ -266,7 +267,7 @@
                 <label><input type="radio" name="prefTheme" value="none"> Match my system</label>
               </fieldset>
               <fieldset class="pref">
-                <legend class="lab">Under the page, the last beat</legend>
+                <legend class="lab">Under the page, what just happened</legend>
                 <label><input type="radio" name="prefLog" value="full"> Every line</label>
                 <label><input type="radio" name="prefLog" value="short"> The last three lines</label>
               </fieldset>
@@ -293,7 +294,7 @@
             <div id="travelTrip"></div>
             <p id="travelQueued" class="msg" role="status" aria-live="polite"></p>
             <h3 class="cmd-group-t">Where to go</h3>
-            <p class="hint">Each choice is one trip, taken over the next beats. One beat is six in-game minutes.</p>
+            <p class="hint">Each choice is one trip. It takes the time shown beside it, and you can stop on the way.</p>
             <ul id="travelList" class="rows indexed scroll"></ul>
             <h3 class="cmd-group-t">Sleep</h3>
             <div id="sleepBox"></div>
@@ -468,6 +469,26 @@
         </div></div>
       </section>
 
+      <section class="view" id="win-wait" data-window="Wait" hidden aria-labelledby="win-wait-h">
+        <div class="window cool"><div class="in">
+          <h2 class="window-head" id="win-wait-h" tabindex="-1">Wait</h2>
+          <div class="window-body">
+            <p class="lab" id="waitNow" aria-live="polite"></p>
+            <p class="hint">Let time pass where you stand. It stops for anything that needs you: a fight, a wound, an offer, hunger, a companion.</p>
+            <p class="msg bad" id="waitWhy" role="status" hidden></p>
+            <div id="waitRows" aria-live="polite"><p class="hint">Loading...</p></div>
+            <h3 class="cmd-group-t">A time of your own</h3>
+            <form id="waitForm" class="wait-custom">
+              <label class="field"><span>Hours</span><input id="waitH" type="number" inputmode="numeric" min="0" max="48" value="0"></label>
+              <label class="field"><span>Minutes</span><input id="waitM" type="number" inputmode="numeric" min="0" max="59" step="5" value="30"></label>
+              <button type="submit" class="btn" id="waitCustomGo">Wait</button>
+            </form>
+            <p class="hint" id="waitCustomSay" aria-live="polite"></p>
+            <p id="waitMsg" class="msg" role="status" aria-live="polite"></p>
+          </div>
+        </div></div>
+      </section>
+
       <section class="view" id="win-rest" data-window="Rest" hidden aria-labelledby="win-rest-h">
         <div class="window cool"><div class="in">
           <h2 class="window-head" id="win-rest-h" tabindex="-1">Rest</h2>
@@ -622,7 +643,8 @@
           <li class="more-phone"><button type="button" class="row-btn no-icon" data-more-slot="party"><span class="t"><b>Party</b><small>Who goes with you, and the people you have met</small></span><span class="go">Open</span></button></li>
           <li><button type="button" class="row-btn no-icon" data-more-win="win-travel"><span class="t"><b>Travel and sleep</b><small>Where to go, and where to sleep</small></span><span class="go">Open</span></button></li>
           <li id="moreWorldItem" hidden><button type="button" class="row-btn no-icon" data-more-win="win-menu"><span class="t"><b>Actions</b><small>Everything your character can do, with what each takes</small></span><span class="go">Open</span></button></li>
-          <li><button type="button" class="row-btn no-icon" data-more-win="win-rest"><span class="t"><b>Rest</b><small>A bed at the inn or the guild</small></span><span class="go">Open</span></button></li>
+          <li><button type="button" class="row-btn no-icon" data-more-win="win-wait"><span class="t"><b>Wait</b><small>An hour, until morning, or a time of your own</small></span><span class="go">Open</span></button></li>
+          <li><button type="button" class="row-btn no-icon" data-more-win="win-rest"><span class="t"><b>Rest</b><small>Rest until you are healed, rested or it is morning</small></span><span class="go">Open</span></button></li>
           <li><button type="button" class="row-btn no-icon" data-more-win="win-help"><span class="t"><b>Help</b><small>How the bar, the goal line and the windows work</small></span><span class="go">Open</span></button></li>
           <li><button type="button" class="row-btn no-icon" data-more-win="win-settings"><span class="t"><b>Settings</b><small>Your character: log off, log back on, give it up</small></span><span class="go">Open</span></button></li>
           <li><button type="button" class="row-btn no-icon" data-more-win="win-saves"><span class="t"><b>Save and load</b><small>Two autosaves and three save slots</small></span><span class="go">Open</span></button></li>
@@ -681,6 +703,7 @@
 <script src="/play/screen_party.js"></script>
 <script src="/play/screen_people_met.js"></script>
 <script src="/play/screen_rest.js"></script>
+<script src="/play/screen_wait.js"></script>
 <script src="/play/screen_help.js"></script>
 <script src="/play/screen_saves.js"></script>
 <script src="/play/screen_display.js"></script>

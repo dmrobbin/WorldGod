@@ -187,6 +187,11 @@ def requirements_met(action: dict, actor, world: World, target_id: str | None = 
         reason = can_rest(world, world.content, actor)
         if reason:
             return reason
+    if effects.get("rest_open"):  # an hour in the open: only a rested-out character is refused, and a busy one
+        from .sleeping import open_rest_refusal
+        reason = open_rest_refusal(world, world.content, actor)
+        if reason:
+            return reason
     if effects.get("treat_wounds"):  # the healer here treats the wounds, for the price by what is missing
         from .healing import treat_refusal
         healer = world.npcs.get(target_id)
@@ -637,6 +642,9 @@ def apply_effects(action: dict, actor, target_id: str | None, world: World, rng)
         elif key == "rest":
             from .sleeping import start_rest
             result.update(start_rest(world, world.content, actor))
+        elif key == "rest_open":
+            from .sleeping import start_open_rest
+            result.update(start_open_rest(world, world.content, actor))
         elif key == "treat_wounds":
             from .healing import start_treatment
             result.update(start_treatment(world, world.content, actor, world.npcs[target_id]))

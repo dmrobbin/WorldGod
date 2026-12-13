@@ -10,6 +10,7 @@ import html
 import json
 import re
 import threading
+import time
 import webbrowser
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -712,7 +713,21 @@ class Handler(BaseHTTPRequestHandler):
     def _json(self, status: int, payload: dict) -> None:
         self._send(status, json.dumps(payload).encode("utf-8"), "application/json; charset=utf-8")
 
+    READ_TRIES = 4
+
     def do_GET(self):
+        """A read made while a beat runs can see the world change under it ("dictionary changed size during iteration"). That is not an error of the
+        read: it is asked again a moment later, up to READ_TRIES times, and the answer is only sent once it is whole. (Without this the connection
+        was dropped with no answer, and the play page sat on "Loading": docs/TIME_G9.md.)"""
+        for attempt in range(self.READ_TRIES):
+            try:
+                return self._get()
+            except RuntimeError as error:
+                if "during iteration" not in str(error) or attempt == self.READ_TRIES - 1:
+                    raise
+                time.sleep(0.03 * (attempt + 1))
+
+    def _get(self):
         path = urlparse(self.path).path
         if path == "/":
             page = render_page(read_texts(), recent_reports())

@@ -27,7 +27,7 @@ def test_a_shift_runs_to_its_end_and_says_done():
     world, content, hero, smith = _start(coin=20.0)
     start = world.cycle
     done = session.skip("p1", choose={"action": "work", "target": smith.id})
-    shift = content.config["location"]["work"]["shift_beats"]
+    shift = costs.beats_of(content, "work")
     assert done["stopped_because"] == "done" and done["from_beat"] == start and done["to_beat"] == world.cycle == done["beats"] + start
     assert shift <= done["beats"] <= shift + 1 and hero.shift is None and hero.wealth > 20.0
     assert any("finishes a shift" in row["text"] for row in done["events"])  # the character's own story comes back

@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from worldgod import agents, creation, locations, money, playerview, work
+from worldgod import agents, costs, creation, locations, money, playerview, work
 from worldgod.content import build_world, load_content
 from worldgod.cycle import Intent, run_cycle
 from worldgod.invariants import check_invariants
@@ -62,7 +62,7 @@ def test_a_shift_is_paid_when_it_ends_by_the_realm_and_the_log_names_the_employe
     wage = hero.shift["wage"]
     assert 20 * 0.7 <= wage <= 20 * 1.3 and hero.shift["employer"] == smith.id and hero.shift["fund"] == realm.id
     assert hero.wealth == before_hero  # nothing is paid until the shift is done
-    beats = content.config["location"]["work"]["shift_beats"]
+    beats = costs.beats_of(content, "work")
     assert hero.shift["until"] == world.cycle + beats
     world.cycle = hero.shift["until"] - 1
     work.finish_shifts(world, content, world.cycle)  # one beat early: still working

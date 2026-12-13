@@ -6,7 +6,7 @@ the player view) knows these too. A shift made here has a `kind` ("lesson", ...)
 """
 from __future__ import annotations
 
-from . import refusals, schedule, sleeping
+from . import costs, refusals, schedule, sleeping
 from .model import Event
 from .progression import change_class, prerequisites_met, training_cost
 from .money import person_account, transfer
@@ -32,7 +32,7 @@ def start_lesson(world, content, person, trainer) -> dict:
     cost = training_cost(content, trainer.cls)
     transfer(world, person_account(world, person), person_account(world, trainer), cost, "training")
     label = f"Learning {trainer.cls.replace('_', ' ')} from {trainer.name}"
-    out = begin(world, content, person, "lesson", content.config["progression"]["lesson_beats"], label, trainer.id, cls=trainer.cls, paid=cost)
+    out = begin(world, content, person, "lesson", costs.beats_of(content, "learn_class"), label, trainer.id, cls=trainer.cls, paid=cost)
     return {"lesson_until": out["until"], "lesson": trainer.cls}
 
 
@@ -47,7 +47,7 @@ def pray_refusal(world, content, person) -> str:
 
 
 def start_prayer(world, content, person) -> dict:
-    out = begin(world, content, person, "pray", int(content.config["prayer"]["beats"]), "Praying at the temple", "")
+    out = begin(world, content, person, "pray", costs.beats_of(content, "pray"), "Praying at the temple", "")
     return {"pray_until": out["until"]}
 
 
@@ -94,7 +94,7 @@ def hunt_preview(world, content, person, band) -> dict:
     mean = sum(powers) / len(powers) if powers else 0.0
     loot = sorted({item.replace("_", " ") for k in kinds for item in (content.wild[k].get("drops") or {})})
     return {"title": f"Hunt {cfg['bands'][band]}", "look": knowledge.look(content, own.max_hp * max(own.attack, 0.1), mean),
-            "may_meet": sorted(content.wild[k]["label"] for k in kinds), "may_leave": loot, "beats": int(cfg["beats"]),
+            "may_meet": sorted(content.wild[k]["label"] for k in kinds), "may_leave": loot, "beats": costs.beats_of(content, "hunt_wild"),
             "flee": "You can break off the fight on your turn, and nothing is lost."}
 
 
@@ -106,7 +106,7 @@ def start_hunt(world, content, person, band) -> dict:
     rng = random.Random(f"{world.seed}:hunt:{person.id}:{world.cycle}")
     rep = wild.representative(world, content, person, band, rng, level=wild.party_level(world, person))
     cfg = content.config["wild"]["hunt"]
-    out = begin(world, content, person, "hunt", int(cfg["beats"]), f"Hunting {cfg['bands'][band]}", "", rep=rep, began=world.cycle)
+    out = begin(world, content, person, "hunt", costs.beats_of(content, "hunt_wild"), f"Hunting {cfg['bands'][band]}", "", rep=rep, began=world.cycle)
     return {"hunt_until": out["until"], "hunt_warning": rep["warning"]}
 
 
@@ -145,7 +145,7 @@ def finish(world, content, person, shift: dict, beat: int) -> None:
         heal(world, person, shift.get("heal", cfg["heal"]) * most)
         full = pool(world, person)
         person.mp = min(full, person.mp + shift.get("mana", cfg["mana"]) * full)
-        world.events.append(Event(cycle=beat, kind="sleep", actor=person.id, action="rest", text=f"{person.name} gets up after an hour's rest."))
+        world.events.append(Event(cycle=beat, kind="sleep", actor=person.id, action="rest", text=f"{person.name} " + shift.get("said", "gets up after an hour's rest.")))
         return
     if shift.get("kind") == "lesson":
         cls = shift["cls"]

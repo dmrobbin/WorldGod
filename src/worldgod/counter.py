@@ -11,7 +11,7 @@ Nothing here draws a random number.
 """
 from __future__ import annotations
 
-from . import activities
+from . import activities, costs
 from .money import price, person_account, purse_of, transfer, treasury_of, _balance
 from .rules import coin_of
 
@@ -172,7 +172,7 @@ def start_guild_rest(world, content, person) -> dict:
     guild = guild_of(world, person.region)
     cost = content.config["guild"]["inn_cost"]
     transfer(world, person_account(world, person), ("guild", guild.id), cost, "a room at the guild")
-    out = activities.begin(world, content, person, "rest", int(content.config["guild"].get("rest_beats", 12)), f"Resting at {guild.name}", "", paid=cost, heal=1.0, mana=1.0)
+    out = activities.begin(world, content, person, "rest", costs.beats_of(content, "rest_at_guild"), f"Resting at {guild.name}", "", paid=cost, heal=1.0, mana=1.0)
     return {"rest_until": out["until"]}
 
 

@@ -7,7 +7,8 @@ Everything here only reads. An action declares how long it takes in actions.yaml
     time: {kind: timed, beats_from: location.work.shift_beats}   # the beats come from a config value
     cost: {coin: 5, earns: 0, ready_in_beats: 0} # optional flat figures, for an action no other source prices
 
-An action with no `time` is timed and takes DEFAULT_BEATS. Prices are not repeated in yaml: they come from where the game already keeps
+How long a timed action takes is in config.yaml, time.durations (one table: an action's id, then `default`); an action with no entry takes the
+default. A `time:` of its own with `beats` or `beats_from` still wins, for an action that wants something special. Prices are not repeated in yaml: they come from where the game already keeps
 them (the enhancement and enchantment tables, the market price, the wage), and `cost:` only fills in for an action with no such source.
 describe() puts both answers in the shapes the page binds to (documented in worldgod.playerview).
 """
@@ -15,7 +16,7 @@ from __future__ import annotations
 
 from . import schedule
 
-DEFAULT_BEATS = 1          # an action with no `time:` is timed and takes one beat (6 in-game minutes)
+DEFAULT_BEATS = 1          # the fallback for an action with no entry in config time.durations: one beat (6 in-game minutes)
 TIME_KINDS = ("instant", "timed")
 INSTANT_LABEL = "No time passes"
 
@@ -51,15 +52,30 @@ def _config_path(content, dotted: str):
     return node
 
 
-def time_of(content, action: dict) -> dict:
-    """{"kind": "instant" | "timed", "beats": int, "label": str} for an action, from its `time:` (default: timed, one beat)."""
+def durations(content) -> dict:
+    """Config time.durations: beats by action id, and `default`."""
+    return ((getattr(content, "config", None) or {}).get("time") or {}).get("durations") or {}
+
+
+def beats_of(content, action_id: str) -> int:
+    """How many beats a timed action takes, from the one table (time.durations)."""
+    table = durations(content)
+    beats = table.get(action_id, table.get("default", DEFAULT_BEATS))
+    return int(beats) if isinstance(beats, (int, float)) and not isinstance(beats, bool) and beats > 0 else DEFAULT_BEATS
+
+
+def time_of(content, action: dict, action_id: str = "") -> dict:
+    """{"kind": "instant" | "timed", "beats": int, "label": str} for an action, from its `time:` and the durations table (default: timed, one beat)."""
     spec = action.get("time") or {}
     if spec.get("kind") == "instant":
         return {"kind": "instant", "beats": 0, "label": INSTANT_LABEL}
     beats = spec.get("beats")
     if beats is None and spec.get("beats_from"):
         beats = _config_path(content, spec["beats_from"])
-    beats = int(beats) if isinstance(beats, (int, float)) and beats > 0 else DEFAULT_BEATS
+    if isinstance(beats, (int, float)) and beats > 0:
+        beats = int(beats)
+    else:
+        beats = beats_of(content, action_id)
     return {"kind": "timed", "beats": beats, "label": duration_label(beats, content)}
 
 
@@ -269,12 +285,23 @@ def describe(world, content, person, action_id: str, target_id=None) -> dict:
     action = content.actions[action_id]
     coin, earns, ready = _priced(world, content, person, action, target_id)
     paid = "on_ready" if action.get("effects", {}).get("hand_over_gear") else "now"  # a commission is paid by the attempt, when the crafter does the work
-    return {"time": time_of(content, action), "cost": cost_block(content, coin, earns, ready, paid)}
+    return {"time": time_of(content, action, action_id), "cost": cost_block(content, coin, earns, ready, paid)}
 
 
 def time_problems(content) -> list[str]:
-    """Content check (validation): every action's `time:` and `cost:` are well formed."""
+    """Content check (validation): config time.durations, and every action's `time:` and `cost:`, are well formed."""
     out = []
+    table = durations(content)
+    if not isinstance(table, dict) or not isinstance(table.get("default"), int):
+        out.append("config.yaml time.durations: needs a `default` (whole beats)")
+    else:
+        for key, value in table.items():
+            if key != "default" and key not in content.actions:
+                out.append(f"config.yaml time.durations.{key}: is not an action")
+            if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+                out.append(f"config.yaml time.durations.{key}: must be a whole number of beats, 1 or more")
+            elif key in content.actions and (content.actions[key].get("time") or {}).get("kind") == "instant":
+                out.append(f"config.yaml time.durations.{key}: that action is instant (actions.yaml), it has no duration")
     for aid, action in content.actions.items():
         spec = action.get("time")
         if spec is not None:

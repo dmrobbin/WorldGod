@@ -3,6 +3,17 @@
 time:
   day_hours: 0.333      # real hours per in-game day (0.333 is about 20 minutes, so the calendar matches the beat)
   cycle_days: 1         # in-game days per world update: a cycle is a beat, and a day is 240 beats
+  durations:            # how long a player's timed actions take, in beats (a beat is 6 in-game minutes: 10 beats an hour). The one place to change them
+                        # (costs.beats_of). An action with no entry takes `default`; "instant" actions (actions.yaml `time: {kind: instant}`) take none
+    default: 1
+    hunt_wild: 20       # the search, from the gate and back (two hours)
+    learn_class: 120    # a lesson at a trainers' hall: half a day
+    pray: 20            # two hours on the knees
+    rest_at_guild: 12   # a full rest at the guild hall (for guild.inn_cost)
+    rest_at_inn: 10     # an hour's rest at an inn
+    rest_open: 10       # an hour's rest in the open: free, and it gives back location.rest_open.share of what the inn's hour does
+    treat_wounds: 6     # an infirmary closes the wounds
+    work: 40            # one shift of odd jobs: four in-game hours
   clocks:               # how often each kind of update runs (see docs/TIMESCALE_PLAN.md)
     beat_seconds: 5          # real seconds per beat, the smallest tick
     action_every: 12         # beats between each person's action (12 beats is one minute)
@@ -22,6 +33,15 @@ calendar:               # the in-game calendar: a day count and the time of day 
     evening: [18, 22]
   seasons: []           # empty for now. Later: [{id: spring, from_day: 1, to_day: 90}, ...], tiling year_days exactly
 
+wait:                   # what "Wait" offers a player (playerview._waits), besides when the places here open and when someone turns up
+  presets:              # a length of time ({beats}), or a time of day ({hour}); "until morning" is the wake hour (location.wake_hour) and is always there
+  - {id: hour, label: "1 hour", beats: 10}
+  - {id: three_hours, label: "3 hours", beats: 30}
+  - {id: noon, label: "until noon", hour: 12}
+  - {id: evening, label: "until evening", hour: 18}
+  max_beats: 120        # a time-of-day preset further away than this (12 hours) is not offered: waiting a whole day is a custom wait
+  custom_max_beats: 480   # the longest a custom wait may be (two days is the most one skip runs: session.SKIP_LIMIT_DAYS)
+
 menu:                   # what a player's menu shows (agents.player_menu, docs/SERVICES_G4.md)
   adventure_hides: [realm, crime, scholar, fight, npc]   # action groups (actions.yaml `group`) a player does not see in adventure mode: the realm's levers, crime, research, and skill fights. World mode keeps them
   one_row_kinds: [healer_in_region]   # a service the staff of a place all give alike is one row, not one for each person (the first who can take the coin)
@@ -36,7 +56,8 @@ location:               # the location model: where people are, and how far apar
   rest: {hours: 8, min_hours: 4, max_hours: 10}   # a night: they wake at the next wake_hour when it is min_hours to max_hours away, otherwise
                                                    # after `hours` (so going to bed at 06:00 wakes at 14:00, not 24 hours later)
   inn: {fee: 1.0}       # coin a night's lodging costs, paid to the inn's keeper (a first guess: guild.inn_cost)
-  rest_hour: {beats: 10, fee: 0.5, heal: 0.25, mana: 0.25}   # "Rest an hour" at an inn: the time, the keeper's fee, and the share of hit points and mana it gives back
+  rest_hour: {fee: 0.5, heal: 0.25, mana: 0.25}   # "Rest an hour" at an inn (time.durations.rest_at_inn): the keeper's fee, and the share of hit points and mana it gives back
+  rest_open: {share: 0.5}   # "Rest in the open" (time.durations.rest_open) is free and gives back this share of what the inn's hour gives: half the rate
   visit: {extra_walk_beats: 1}   # walking to someone's door, on top of the settlement's walking time
   travel:
     beats_per_zone:     # beats to cross a zone of each terrain (a first guess: 10 beats is one in-game hour)
@@ -50,7 +71,6 @@ location:               # the location model: where people are, and how far apar
     tax: false
   work:                 # odd jobs: a player's character does a shift for the person who runs the place, and is paid when it ends (work.py)
     hours: [8, 18]      # the working day: a shift starts and ends inside it, so at most two fit (a first guess: about 40 coin a day)
-    shift_beats: 40     # one shift is four in-game hours (10 beats an hour)
     wage: 20            # coin one shift pays at an average fit, paid when it ends by the realm that holds the land (its treasury, as the
                         # CPU's employees are), with the employer named in the log. Nothing is minted. 100 coin (a first enhance) takes about 3 days
                         # of steady work, after rent and tax
@@ -202,7 +222,6 @@ wild:                      # monsters outside settlements: how many roam, and wh
   meat: 2                  # meat a fallen wild creature leaves for the stores (food for the brood)
   xp: 6                    # experience the killer earns for a wild kill
   hunt:                    # a player's hunt: a representative of the wild pool, not the creature itself (wild.py, activities.py, docs/WILD_FIGHTS.md)
-    beats: 20              # the search, from the gate and back (two hours)
     hurt_share: 0.5        # a character with less than this share of their hit points is not sent out
     newbie_levels: 5       # up to this level a representative stands at the hunter's own level, no higher (see cap_over)
     cap_over: {newbie: 0, after: 1}   # levels over the hunter a representative may stand, by the hunter's level
@@ -488,7 +507,6 @@ economy:                   # coin: what it costs to live, what employees are pai
 
 progression:               # class changes
   default_cost: 20          # training cost, in coin, for a class that does not set its own
-  lesson_beats: 120         # how long a lesson at a trainers' hall takes a player's character: half a day (activities.py)
   reset_level: 1            # changing class brings a person back to this level
   retained_stats: [1.0, 0.8, 0.5]  # share of their stats kept on a change of class: the first change 100%, the second 80%, every later one 50%
 
@@ -640,11 +658,9 @@ companions:                # asking someone to come along (party.py, docs/SERVIC
   menu_max: 8
   fee: 0
 prayer:                    # a player's prayer at a temple (activities.py): a small gift of experience, once a day (docs/SERVICES_G4.md, decision 3; blessings come later)
-  beats: 20                # two hours on the knees
   xp: 3                    # experience it gives
   per_day: 1               # prayers that count each day
 healing:                   # mending a player's character in town (healing.py): the infirmary treats wounds for a price by what is missing
-  treat_beats: 6           # how long a treatment takes (a tenth of an hour each beat)
   price_per_hp: 0.3        # coin for each hit point missing (a potion is 8 for 15, about half a coin each)
   min_price: 1.0           # the least a healer asks
 combat:                    # fights between people and monsters, one turn at a time (see combat.py)
@@ -708,7 +724,6 @@ guild:                     # the adventurers' guild of each city: enlists, rests
   training_fee: 5          # coin an adventurer pays the guild to train into a combat class
   inn_cost: 1.0            # coin an adventurer pays the guild for a full rest
   sell_share: 1.0          # share of the market price the guild pays for loot
-  rest_beats: 12           # how long a player's rest at the guild takes (a full rest for inn_cost)
   camp_kit_price: 6        # coin the guild hall asks for a camp kit, for a player
   sign_on:                 # a player signs on at a guild hall before going into a dungeon (counter.py)
     required: true

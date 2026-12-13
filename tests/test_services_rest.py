@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from worldgod import agents, locations, rules, session, sleeping, work
+from worldgod import agents, costs, locations, rules, session, sleeping, work
 from worldgod.healing import missing_hp, wounds
 
 CONTENT_DIR = Path(__file__).resolve().parents[1] / "content"
@@ -55,7 +55,7 @@ def test_the_inn_offers_a_night_an_hours_rest_and_to_stop_playing_each_with_its_
     assert keeper is not None
     night, hour, off = (_row(world, content, hero, a) for a in ("sleep_at_inn", "rest_at_inn", "log_off"))
     assert night["eligible"] and night["intent"] == {"kind": "sleep", "at": "inn"} and night["cost"]["coin"] == sleeping.fee(content)
-    assert night["time"]["beats"] > hour["time"]["beats"] == content.config["location"]["rest_hour"]["beats"]
+    assert night["time"]["beats"] > hour["time"]["beats"] == costs.beats_of(content, "rest_at_inn")
     assert hour["eligible"] and hour["cost"]["coin"] == content.config["location"]["rest_hour"]["fee"] and hour["where"] == "inn" and hour["group"] == "service"
     assert off["eligible"] and off["intent"] == {"kind": "log_off"}
     assert "until" in night["verb"]
@@ -133,7 +133,7 @@ def test_a_healer_treats_wounds_for_a_price_by_what_is_missing_and_there_is_one_
     assert len(rows) == 1, "one row for the service, not one for each healer"
     row = rows[0]
     price = max(content.config["healing"]["min_price"], round(gone * content.config["healing"]["price_per_hp"], 1))
-    assert row["eligible"] and row["cost"]["coin"] == price and row["time"]["beats"] == content.config["healing"]["treat_beats"] and row["where"] == "infirmary"
+    assert row["eligible"] and row["cost"]["coin"] == price and row["time"]["beats"] == costs.beats_of(content, "treat_wounds") and row["where"] == "infirmary"
     healers = [p for p in agents.player_menu(world, content, hero) if p["action"] == "buy_potion"]
     assert len(healers) == 1
     healer = world.npcs[row["target"]]
@@ -275,7 +275,7 @@ def test_praying_holds_the_character_and_gives_a_small_gift_of_experience_once_a
     hero.shift = None
     row = _row(world, content, hero, "pray")
     cfg = content.config["prayer"]
-    assert row["eligible"] and row["where"] == "temple" and row["time"]["beats"] == cfg["beats"] and row["cost"]["coin"] == 0
+    assert row["eligible"] and row["where"] == "temple" and row["time"]["beats"] == costs.beats_of(content, "pray") and row["cost"]["coin"] == 0
     day = world.cycle // 240
     for _ in range(cfg["per_day"] + 1):
         rules.apply_effects(content.actions["pray"], hero, None, world, random.Random(1))

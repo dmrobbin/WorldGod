@@ -44,7 +44,8 @@ def treat_price(world, content, person) -> float:
 
 
 def treat_beats(content) -> int:
-    return int(_cfg(content).get("treat_beats", 6))
+    from . import costs
+    return costs.beats_of(content, "treat_wounds")
 
 
 def treat_refusal(world, content, patient, healer) -> str:

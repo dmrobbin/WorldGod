@@ -42,7 +42,7 @@ BY_CLASS_KEYS = ("caste", "tier", "kind")
 FEATURES_KEYS = ("reach", "link_gap", "kinds", "syllables", "avoid", "settlement_names")
 FEATURE_KIND_KEYS = ("terrain", "min", "titles")
 SYLLABLE_KEYS = ("onset", "nucleus", "coda", "ending")
-LOCATION_KEYS = ("enabled", "strict", "arrival", "sleep", "wake_hour", "rest", "rest_hour", "inn", "visit", "travel", "encounter", "rules", "work", "player_upkeep")
+LOCATION_KEYS = ("enabled", "strict", "arrival", "sleep", "wake_hour", "rest", "rest_hour", "rest_open", "inn", "visit", "travel", "encounter", "rules", "work", "player_upkeep")
 # The plans are one per settlement size (config `settlements`), and one each for a dungeon and a lone landmark.
 EXTRA_PLANS = ("dungeon", "landmark")
 NAME_TOKENS = ("feature", "adjective", "noun")   # in a place name pattern
@@ -649,10 +649,12 @@ def _location(content, location, places, known: _Known, out: list[str]) -> None:
         fee = location["inn"].get("fee")
         if not _number(fee) or fee < 0:
             out.append(f"{where}.inn.fee: must be a number of 0 or more")
-    if "rest_hour" in location and _keys(f"{where}.rest_hour", location["rest_hour"], ("beats", "fee", "heal", "mana"), out):
+    if "rest_open" in location and _keys(f"{where}.rest_open", location["rest_open"], ("share",), out):
+        share = location["rest_open"].get("share")
+        if not _number(share) or not 0 < share <= 1:
+            out.append(f"{where}.rest_open.share: must be a share above 0, up to 1 (of what the inn's hour gives)")
+    if "rest_hour" in location and _keys(f"{where}.rest_hour", location["rest_hour"], ("fee", "heal", "mana"), out):
         hour = location["rest_hour"]
-        if "beats" in hour and not (_int(hour["beats"]) and hour["beats"] > 0):
-            out.append(f"{where}.rest_hour.beats: must be a whole number of beats, 1 or more")
         if "fee" in hour and (not _number(hour["fee"]) or hour["fee"] < 0):
             out.append(f"{where}.rest_hour.fee: must be a number of 0 or more")
         for share in ("heal", "mana"):
@@ -717,13 +719,11 @@ def _encounter(where: str, encounter, out: list[str]) -> None:
 
 def _work(where: str, work, has_places: bool, known: _Known, out: list[str]) -> None:
     where = f"{where}.work"
-    if not _keys(where, work, ("hours", "shift_beats", "wage", "fit", "fund", "kinds"), out):
+    if not _keys(where, work, ("hours", "wage", "fit", "fund", "kinds"), out):
         return
     hours = work.get("hours")
     if not (_hours(hours) and hours[0] < hours[1]):
         out.append(f"{where}.hours: must be [from, to] hours, the start before the end")
-    if not (_int(work.get("shift_beats")) and work["shift_beats"] >= 1):
-        out.append(f"{where}.shift_beats: must be a whole number of beats, 1 or more")
     if not (_number(work.get("wage")) and work["wage"] > 0):
         out.append(f"{where}.wage: must be a number above 0")
     fit = work.get("fit")

@@ -323,7 +323,8 @@ character, and combat has seats.
 | G4 | built (S0 to S9, docs/SERVICES_G4.md build notes); waiting for Lumi's live pass |
 | G7 game menus | **done**: seven-slot bar with More sheet; Journal and goal line, Log, Pack, Equipment with compare, Party and People met, Rest, Help (content/help.yaml), Settings (client-side, light theme, text size), Save and load (3 slots, 2 autosaves, compressed trimmed copies under 1 MB). Daily trim in adventure play done 2026-12-10: world stays ~50 MB instead of growing ~180 MB a day; digests hold; events kept for the 4-day news window. Note: the fast-forward trim (240 beats) can drop minor wild rumours older than a day; one-line fix if wanted. Next: G8. |
 | G8 guidance | **built 2026-12-11**: goal chain with buttons through the first hour, 10 starting classes with cards, party sorted by fit, run result card, new game, fallen state, help commands, Daryl's first-hour text and descriptions. Dungeon digest re-pinned to d65dfd0ce71abec0 (party order + run record keys). Open until two testers have played 30 minutes. |
-| G9 to G10 | not started |
+| G9 time feel | **built 2026-12-12**: `time.durations` table, `arm_up` instant, Wait window with presets, Rest in the open at half rate and Rest until, new stop reasons (offer, hungry, levy, companions, goal), dungeon instance (`instance.py`; equals the old behaviour, 1 beat at entry), clock text without beats, rumour trim fix, Loading stall fixed (studio read retry). No digest moved. See docs/TIME_G9.md. |
+| G10 | not started |
 
 ## Issues found during G0 to G2 (to schedule)
 
@@ -343,7 +344,7 @@ three were checked by Dracene.
   names. Fix with G6 (the player's view).
 - **The create screen's clock shows "--:--"**: the session state has no time before a character exists. A small
   endpoint change (the new `time` block from T2 may already cover it).
-- **The studio stops answering while it runs long batches of beats**, so the page sticks on "Loading". Look at it with
+- **The studio stops answering while it runs long batches of beats**, so the page sticks on "Loading" (fixed in G9: reads retry on a mid-beat dictionary change). Look at it with
   W8 (time feel), since fast-forward and travel will run many beats at once.
 - **Three slow "full age" tests fail with RUN_SLOW=1** (`test_discord`, `test_dungeon_god`, `test_subsidy`): they
   expect strategic-clock events within 60 to 100 beats, which the timescale's slower clocks no longer give. They

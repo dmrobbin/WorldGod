@@ -155,7 +155,7 @@ def test_the_time_and_cost_declarations_are_checked(content):
     bad.actions["a2"] = {"time": {"kind": "instant", "beats": 3}}
     bad.actions["a3"] = {"time": {"beats": 0}}
     bad.actions["a4"] = {"time": {"beats_from": "location.nothing"}}
-    bad.actions["a5"] = {"time": {"beats": 2, "beats_from": "location.work.shift_beats"}}
+    bad.actions["a5"] = {"time": {"beats": 2, "beats_from": "time.durations.work"}}
     bad.actions["a6"] = {"cost": {"coin": -1, "gold": 2}}
     bad.actions["a7"] = {"time": "4 h"}
     problems = " | ".join(costs.time_problems(bad))

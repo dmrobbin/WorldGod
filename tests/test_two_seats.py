@@ -3,7 +3,7 @@ activity carries on, a seat with nothing to do holds the world still, and a repl
 import copy
 
 from test_instant import CONTENT_DIR, SEED
-from worldgod import inputlog, locations, money, session
+from worldgod import costs, inputlog, locations, money, session
 
 
 def _two():
@@ -37,7 +37,7 @@ def _walk(place):
 
 def test_the_world_stops_at_the_earliest_end_and_the_others_carry_on():
     world, content, a, b, smith, square, inn = _two()
-    shift = content.config["location"]["work"]["shift_beats"]
+    shift = costs.beats_of(content, "work")
     walk = content.config["location"]["travel"]["walk_beats"]["town"]
 
     # Ada chooses her shift, but Bryn has nothing under way: the world holds still and says who it waits for

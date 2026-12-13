@@ -3,7 +3,7 @@ import pytest
 
 from test_instant import _start
 from test_player_session import _serve
-from worldgod import session
+from worldgod import costs, session
 
 
 def test_a_new_session_is_in_world_mode_and_advance_runs_as_it_always_did():
@@ -69,7 +69,7 @@ def test_world_mode_still_makes_a_stand_in_of_an_idle_player():
 def test_repeated_chunks_carry_a_shift_on_cleanly():
     world, content, hero, smith = _start(coin=20.0)
     session.set_mode("adventure")
-    shift = content.config["location"]["work"]["shift_beats"]
+    shift = costs.beats_of(content, "work")
     first = session.skip("p1", until={"beats": 25}, choose={"action": "work", "target": smith.id})
     assert first["stopped_because"] == "elapsed" and first["beats"] == 25 and hero.shift is not None
     second = session.skip("p1", until={"beats": 25})

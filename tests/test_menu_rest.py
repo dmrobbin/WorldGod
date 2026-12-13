@@ -37,12 +37,15 @@ def test_a_hurt_character_sees_treatment_first_with_a_step_when_it_is_far(hero_w
     view = session.menu_view("rest", PLAYER, {})
     assert view["state"]["label"] == "Badly hurt" and view["state"]["hurt"]
     treat = next(o for o in view["options"] if o["id"] == "treat_wounds")
+    assert next(o for o in view["options"] if o["id"] == "rest_open")["useful"]
     assert treat["useful"] and not treat["eligible"] and treat["next_step"]["kind"] in ("move", "info")
-    # at the infirmary it is the first thing listed: eligible when the healer is in, else with the reason
+    # at the infirmary it is the first thing listed when the healer is in; with the healer out the free rest in the open is the first that can be done,
+    # and the treatment is listed after it with its reason
     world.cycle = 120
     _go(world, hero, "infirmary")
-    first = session.menu_view("rest", PLAYER, {})["options"][0]
-    assert first["id"] == "treat_wounds" and (first["eligible"] or first["reason"])
+    options = session.menu_view("rest", PLAYER, {})["options"]
+    treat = next(o for o in options if o["id"] == "treat_wounds")
+    assert (options[0]["id"] == "treat_wounds") if treat["eligible"] else (options[0]["id"] == "rest_open" and treat["reason"])
 
 
 def test_a_busy_character_is_told_so_not_shown_nothing(hero_world):

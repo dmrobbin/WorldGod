@@ -294,3 +294,4 @@ Then the 30-minute G8 playtest.
   there; a mutated boss on the VS screen with its mutations under it, in the foe box and in the hover.
 - **Tests**: `tests/test_dungeon_rules.py` (13): the three rules over 6 ranks x 3 themes x 40 seeds, unchanged layouts where the rules were already kept, the smallest dungeon, validation, 2 to 3 distinct-slot mutations from the right
   families, a seed fixing them, only the boss carrying them, `combat.mutate`, the marks reaching a run's fight, `party_is_fresh`, a fresh party keeping its kit, a hurt party resting, and no seat question for a fresh rest.
+- **Daryl's decision (2026-12-12): duos keep struggling in dungeons.** A party of two at level 5 clearing about 10% of rank E dungeons (40% before the layout rules) is accepted; the ladder and the layout rules are not retuned for it. Parties of four hold their clear rate (97.1% -> 95.9%).

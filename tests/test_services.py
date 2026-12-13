@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from worldgod import agents, creation, locations, session
+from worldgod import agents, costs, creation, locations, session
 from worldgod.content import load_content
 
 CONTENT_DIR = Path(__file__).resolve().parents[1] / "content"
@@ -164,7 +164,7 @@ def test_a_lesson_is_offered_only_by_masters_at_the_hall_with_the_class_named_an
     assert all(world.npcs[e["target"]].workplace == hero.place for e in entries)
     for e in entries:
         assert e["verb"].startswith("Learn ") and world.npcs[e["target"]].cls.replace("_", " ") in e["verb"] and e["target_name"] in e["verb"]
-        assert e["time"]["kind"] == "timed" and e["time"]["beats"] == content.config["progression"]["lesson_beats"]
+        assert e["time"]["kind"] == "timed" and e["time"]["beats"] == costs.beats_of(content, "learn_class")
         assert e["cost"]["coin"] == content.classes[world.npcs[e["target"]].cls].get("training_cost", content.config["progression"]["default_cost"])
         assert e["where"] == "trainer_hall" and e["group"] == "service"
         p = e["preview"]

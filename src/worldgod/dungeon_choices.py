@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import random
 
-from . import expedition
+from . import expedition, instance
 from .combat import combatant_of_person
 
 
@@ -74,7 +74,11 @@ def enter_dungeon(world, content, person, dungeon_id, companion_ids, choices: di
         return _refused(str(error))
     rng = random.Random(f"{world.seed}:enter:{person.id}:{n}")
     purses = {m.id: m.wealth for m in members}
-    record = expedition.run(world, content, dungeon, party, rng, cycle=n, policy=dict(choices or {}))
+    instance.enter(world, party.id, members, dungeon.id, n)  # from here until `leave` the party is out of the world's time (instance.py)
+    try:
+        record = expedition.run(world, content, dungeon, party, rng, cycle=n, policy=dict(choices or {}))
+    finally:
+        instance.leave(world, party.id)  # they come out at the beat they went in at (it checks that the world did not move for them)
     record["coin_by"] = {m.id: round(m.wealth - purses[m.id], 2) for m in members}  # what each member's purse gained (for the result summary)
     if record.get("outcome") in ("refused", "closed"):  # the run's own refusal, with its reason from its log
         record["reason"] = "; ".join(record["log"]) or f"the dungeon is {record['outcome']}"

@@ -1,6 +1,6 @@
 /* The town and the place. Where the character is; the places grouped by purpose, open ones first; a search over places, services and
    people; "Where can I...?" quick links; and, inside a place, "What you can do here": every action that belongs to this place, with its
-   cost and time. Instant actions (commissions, collecting) resolve at once with no beat passing; timed ones are chosen for the next beat.
+   cost and time. Instant actions (commissions, collecting) resolve at once with no time passing; timed ones run through the one loop below.
    A refusal says what is missing and offers the next step as a button. Everything comes from the state's "location" block and the menu
    (playerview: menu time, cost, missing, next_step; exits.places[].services with the provider's own price and time). */
 (function () {
@@ -305,11 +305,8 @@
 
   // ---- Waiting and ways out -----------------------------------------------------------------------------------------
   function waitRows(loc) {
-    const until = (loc.actions && loc.actions.wait && loc.actions.wait.until) || [];
-    if (!until.length) return '';
-    return section('Wait', '<div class="acts">' + until.map(w =>
-      '<button type="button" class="btn" data-wait="' + esc(w.beats) + '">Wait ' + esc(w.label) + ' (' + esc(WG.minutesText(w.beats)) + ')</button>').join('') +
-      '</div>');
+    return section('Wait', '<div class="acts"><button type="button" class="btn" data-open-wait="1">' + WG.icon('clock') + 'Wait</button>' +
+      '<button type="button" class="btn" data-open-rest="1">' + WG.icon('heart') + 'Rest</button></div>');
   }
   function waysOut(loc) {
     const x = loc.exits || {};
@@ -342,7 +339,7 @@
 
   // Messages go to the Main screen's line and the place window's line, whichever is on screen.
   function say(text, kind) {
-    ['locMsg', 'placeMsg'].forEach(id => { const el = $(id); if (el) { el.textContent = text; el.className = 'msg ' + (kind || ''); } });
+    ['locMsg', 'placeMsg', 'waitMsg'].forEach(id => { const el = $(id); if (el) { el.textContent = text; el.className = 'msg ' + (kind || ''); } });
   }
   // ---- Timed choices: one loop for every walk, shift, sleep, wait and timed action ------------------------------------
   // A timed choice goes through skip (POST /api/player/skip). The world runs in chunks of CHUNK beats, so the page stays live:
@@ -370,6 +367,7 @@
   // Runs one timed choice to its end. `choose` is the choice (or null for a bare wait); `wait` is {beats} or {hour} for a wait.
   // Resolves with the last answer, so the caller can say what happened in its own place.
   // The engine's detail for a trip that ended without arriving (travel.py, encounters.py): "could not go on", "flees", "beaten".
+  WG.NEEDS_YOU = {offer: 'An offer is waiting', hungry: 'You are going hungry', levy: 'Your levy came in', party: 'Your party changed', goal: 'Something new to do'};
   WG.endedShort = detail => /could not go on|flees|beaten|fled/i.test(detail || '');
   WG.runTimed = async function (choose, wait, label) {
     if (WG.skipBusy) { say('Something is already under way. Stop it first.', 'bad'); return {ok: false, error: 'busy'}; }
@@ -412,7 +410,10 @@
           if (!sh) { say(last.detail || 'Something happened.', ''); break; }   // the search is over: a fight that follows takes the turns
         }
         if (last.stopped_because !== 'elapsed') {
-          if (last.stopped_because === 'done' && WG.endedShort(last.detail)) {
+          if (WG.NEEDS_YOU[last.stopped_because]) {   // not a problem: something that needs an answer, or changes what you can do (the engine's reasons: session.skip)
+            say(last.detail || 'Stopped.', '');
+            WG.toast(WG.NEEDS_YOU[last.stopped_because], last.detail || '');
+          } else if (last.stopped_because === 'done' && WG.endedShort(last.detail)) {
             // a trip that did not arrive (could not go on, fled, beaten): said as a problem, never as a normal arrival
             say(last.detail, 'bad'); WG.toast('The trip ended short', last.detail, 'err');
           } else if (last.stopped_because === 'done') say(last.detail || 'Done.', 'good');
@@ -421,8 +422,9 @@
         }
         await WG.refresh();                       // the page takes the new state, and the goal bar its progress
         d = WG.state || {};
-        if (remaining != null && remaining <= 0) { say((label || 'Done') + ' ' + clockNow(d) + '.', 'good'); break; }
-        if (remaining == null && !underWay(d)) { say((label || 'Done') + '. Now ' + clockNow(d) + '.', 'good'); break; }
+        const past = (label || 'Done').replace(/^Waiting/, 'Waited');   // "Waiting 1 hour" ends as "Waited 1 hour. Now 12:00."
+        if (remaining != null && remaining <= 0) { say(past + '. Now ' + clockNow(d) + '.', 'good'); break; }
+        if (remaining == null && !underWay(d)) { say(past + '. Now ' + clockNow(d) + '.', 'good'); break; }
         // a walk, shift or sleep names what is under way; a plain wait keeps its own label and its end time
         const under = underWay(d);
         run.progress = (under ? activityOf(d) : (label || 'Working')) + '… ' + clockNow(d) +
@@ -438,7 +440,7 @@
       await WG.refresh();
     }
   };
-  WG.stopTimed = function () { if (WG.skipBusy) WG.skipBusy.stop = true; };
+  WG.stopTimed = function () { if (WG.skipBusy) WG.skipBusy.stop = true; if (WG.restLoop) WG.restLoop.stop = true; };
 
   // A timed action (odd jobs, a lesson, a craft) runs through the same loop as a walk.
   async function act(action, target, label) {
@@ -527,6 +529,8 @@
     const q = t.closest('button[data-quick]');
     if (q) { enter(q.dataset.quick); return; }
     if (t.closest('button[data-quick-here]')) { const v = $('placeVerbs'); if (v) v.scrollIntoView({block: 'start'}); return; }
+    if (t.closest('button[data-open-wait]')) { WG.open('win-wait', t.closest('button')); return; }
+    if (t.closest('button[data-open-rest]')) { WG.open('win-rest', t.closest('button')); return; }
     const wb = t.closest('button[data-wait-beats]');
     if (wb) { waitFor(wb.dataset.waitBeats); return; }
     const w = t.closest('button[data-wait]');

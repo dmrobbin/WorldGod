@@ -45,7 +45,7 @@
     box.dataset.to = r.to;
     box.innerHTML = '<div class="window cool"><div class="in"><div class="window-body">' +
       '<p class="lab">' + WG.icon('map') + ' Route to ' + esc(r.name) + '</p>' +
-      '<p>' + esc(r.label) + '. The walk runs over the next beats, and you can stop it on the way.</p>' +
+      '<p>' + esc(r.label) + '. The walk takes the time shown, and you can stop it on the way.</p>' +
       '<div class="acts"><button type="button" class="btn primary" id="mapGo">Go · ' + esc(r.time.label) + '</button>' +
       '<button type="button" class="btn" id="mapCancel">Cancel</button></div></div></div></div>';
     if (was !== r.to) $('mapGo').focus({preventScroll: true});

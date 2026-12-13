@@ -97,21 +97,23 @@
     return c && c.fit_label ? '<small class="fit' + (c.fit === 'far_beyond' ? ' fit-far' : '') + '">' + WG.esc(c.fit_label) + '</small>' : '';
   };
 
-  // One clock for the whole page. A day is 240 beats of 5 seconds (20 minutes of real time); the in-game day is 24 hours,
-  // so each beat is 6 in-game minutes. The label shows the day, the in-game time, the beat and the real time so far.
+  // One clock for the whole page: the in-game day and time, and nothing else (no beats, no real seconds). How long a day is comes from the server
+  // (state.clock, from the world's own config), so the page never holds its own copy; until the first state arrives it assumes the shipped 240 and 6.
+  WG.clock = {perDay: 240, minutes: 6};
+  WG.setClock = function (c) {
+    if (c && c.beats_per_day > 0 && c.minutes_per_beat > 0) WG.clock = {perDay: c.beats_per_day, minutes: c.minutes_per_beat};
+  };
   WG.clockOf = function (beat) {
     if (typeof beat !== 'number' || !isFinite(beat)) return 'Day --, --:--';   // the state has no clock before a character exists
     const p = WG.clockParts(beat);
-    return 'Day ' + p.day + ', ' + p.hh + ':' + p.mm + ' (beat ' + beat + ', ' + p.real + ' of real time)';
+    return 'Day ' + p.day + ', ' + p.hh + ':' + p.mm;
   };
   WG.clockParts = function (beat) {
-    const day = Math.floor(beat / 240) + 1;
-    const mins = Math.floor((beat % 240) * 6);
+    const day = Math.floor(beat / WG.clock.perDay) + 1;
+    const mins = Math.floor((beat % WG.clock.perDay) * WG.clock.minutes);
     const hour = Math.floor(mins / 60);
-    const secs = beat * 5;
-    const part = hour < 5 ? 'Night' : hour < 8 ? 'Dawn' : hour < 12 ? 'Morning' : hour < 17 ? 'Afternoon' : hour < 21 ? 'Evening' : 'Night';
-    return {day: day, hh: String(hour).padStart(2, '0'), mm: String(mins % 60).padStart(2, '0'), part: part,
-            real: secs < 60 ? secs + ' s' : (Math.floor(secs / 60) + ' min ' + (secs % 60) + ' s')};
+    const part = hour < 5 ? 'Night' : hour < 8 ? 'Dawn' : hour < 12 ? 'Morning' : hour < 17 ? 'Afternoon' : hour < 21 ? 'Evening' : 'Night';   // (the header uses the server's phase when it has one)
+    return {day: day, hh: String(hour).padStart(2, '0'), mm: String(mins % 60).padStart(2, '0'), part: part};
   };
 
   // ---- Components built from strings ------------------------------------------------------------------------------
@@ -260,15 +262,21 @@
   let refreshToken = 0;
   WG.refresh = async function () {
     const token = ++refreshToken;
-    let state;
-    try {
-      state = await WG.get('/api/player/state?player=' + WG.PLAYER);
-    } catch (error) {
+    let state = null;
+    for (let tries = 0; tries < 3 && !state; tries++) {   // the engine may be mid-beat when the page asks: a read that fails is tried again, not shown as a dead game
+      try {
+        state = await WG.get('/api/player/state?player=' + WG.PLAYER);
+      } catch (error) {
+        if (tries < 2) await new Promise(r => setTimeout(r, 300 * (tries + 1)));
+      }
+    }
+    if (!state) {
       if (token === refreshToken) WG.screens.start.fail(NO_ANSWER);
       return null;
     }
     if (token !== refreshToken) return null;
     WG.state = state;
+    WG.setClock(state && state.clock);
     WG.layoutState();
     for (const name of Object.keys(WG.screens)) {
       const s = WG.screens[name];

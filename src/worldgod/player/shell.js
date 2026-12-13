@@ -6,7 +6,7 @@
   const $ = WG.$, esc = WG.esc;
 
   const WINDOW_VIEWS = ['win-sheet', 'win-equip', 'win-party', 'win-menu', 'win-tree', 'win-dungeons', 'win-settings', 'win-travel', 'win-book', 'win-place', 'win-map', 'win-lore',
-    'win-journal-now', 'win-journal-heard', 'win-log', 'win-pack-carried', 'win-pack-orders', 'win-met', 'win-rest', 'win-help', 'win-saves'];
+    'win-journal-now', 'win-journal-heard', 'win-log', 'win-pack-carried', 'win-pack-orders', 'win-met', 'win-rest', 'win-wait', 'win-help', 'win-saves'];
   const ALL_VIEWS = ['view-start', 'view-create', 'view-home', 'view-combat'].concat(WINDOW_VIEWS);
 
   // loading | nosession | create | play
@@ -97,12 +97,13 @@
     $('whoLine').textContent = c ? c.name + ' · ' + pretty(c.cls) + ' · level ' + c.level : 'WorldGod';
     const loc = s && s.location;
     const where = loc && (loc.place ? loc.place.name : loc.site ? loc.site.name : null);
-    $('placeName').textContent = c ? (where || c.region_name || pretty(c.region)) : (mode === 'create' ? 'New character' : (mode === 'nosession' ? 'No session' : 'Loading'));
+    $('placeName').textContent = c && s.instance ? 'Inside ' + s.instance.label + (s.instance.room ? ' · room ' + s.instance.room + ' of ' + s.instance.rooms : '')
+      : c ? (where || c.region_name || pretty(c.region)) : (mode === 'create' ? 'New character' : (mode === 'nosession' ? 'No session' : 'Loading'));
     if (s && s.started && typeof s.cycle === 'number') {
       const p = WG.clockParts(s.cycle);
       $('clockDay').textContent = 'Day ' + p.day;
-      $('clockTime').textContent = p.hh + ':' + p.mm + ' · ' + p.part;
-      $('clockBeat').textContent = 'beat ' + s.cycle;
+      $('clockTime').textContent = p.hh + ':' + p.mm + ' · ' + (s.time && s.time.phase ? pretty(s.time.phase) : p.part);
+      $('clockBeat').textContent = s.instance ? 'world waits' : '';   // the clock is the world's: while the party is in a dungeon it does not run
       $('clockCell').title = WG.clockOf(s.cycle);
       $('goalClock').textContent = 'Day ' + p.day + ' · ' + p.hh + ':' + p.mm;   // the phone has no clock cell; the goal line carries the time
     } else {
@@ -148,9 +149,9 @@
     await WG.doStep(g.step);
     b.removeAttribute('aria-busy');
   });
-  // One beat is six in-game minutes, so a number of beats reads as hours and minutes.
+  // A number of beats reads as hours and minutes (the page never says "beats": WG.clock has the minutes in one).
   WG.minutesText = function (beats) {
-    const mins = Math.round((beats || 0) * 6);
+    const mins = Math.round((beats || 0) * WG.clock.minutes);
     if (mins < 1) return 'no time';
     const h = Math.floor(mins / 60), m = mins % 60;
     return [h ? h + ' h' : '', m ? m + ' min' : ''].filter(Boolean).join(' ');
@@ -359,12 +360,12 @@
   // ---- Back ------------------------------------------------------------------------------------------------------
   $('backBtn').addEventListener('click', () => WG.back());
 
-  // ---- Prompts: the System asks, and the next beat waits ------------------------------------------------------------
+  // ---- Prompts: the System asks, and time waits ------------------------------------------------------------
   function renderPrompts(prompts) {
     const box = $('prompts');
     if (!prompts.length) { box.innerHTML = ''; return; }
     box.innerHTML = '<div class="alert window hot"><div class="in"><p class="src lab">' + WG.icon('alert') + 'System</p><h3>Choose</h3>' +
-      '<p class="hint">The next beat waits until you answer.</p>' +
+      '<p class="hint">Time waits until you answer.</p>' +
       prompts.map(p => '<div><p class="prompt-q">' + esc(p.label) + '</p><div class="acts">' +
         p.options.map(o => '<button type="button" class="btn sys fill" data-prompt="' + esc(p.id) + '" data-option="' + esc(o) + '">' + esc(o) + '</button>').join('') +
         '</div></div>').join('') + '</div></div>';
@@ -377,7 +378,7 @@
     await WG.refresh();
   });
 
-  // ---- The log: what happened to the character in the last beat ------------------------------------------------------
+  // ---- The log: what happened to the character just now ------------------------------------------------------
   function renderLast(lc) {
     const box = $('lastCycle');
     if (!lc || lc.cycle == null) {
@@ -395,7 +396,7 @@
     box.innerHTML = '<p class="log-title">' + esc(WG.clockOf(lc.cycle)) + ': for your character</p><ul class="log-list">' + lines + '</ul>';
   }
 
-  // ---- The world clock: advance a beat, or let it advance itself ---------------------------------------------------
+  // ---- The world clock (World mode, for designers): advance a beat, or let it advance itself ---------------------------------------------------
   function setCycleMsg(text, kind) { $('cycleMsg').textContent = text; $('cycleMsg').className = 'msg ' + (kind || ''); }
   WG.setCycleMsg = setCycleMsg;
   $('next').addEventListener('click', async () => {
@@ -407,7 +408,7 @@
     $('next').disabled = false;
     // A refusal always says why, here and as a notice, since the panel may be out of sight.
     if (!j.ok) { setCycleMsg(j.error, 'bad'); WG.toast('Time did not pass', j.error, 'err'); return; }
-    setCycleMsg(WG.clockOf(j.to_cycle) + '. That beat took ' + j.last_seconds.toFixed(2) + ' s.', 'good');
+    setCycleMsg(WG.clockOf(j.to_cycle) + '.', 'good');
     await WG.refresh();
   });
   // The designers' switch: adventure (the world waits for the player) or world (time runs on request, with the panel).

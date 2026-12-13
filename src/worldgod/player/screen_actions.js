@@ -1,4 +1,4 @@
-/* Actions: choose one action for the next beat. Greyed-out actions say why. */
+/* Actions (World mode): choose one action for when time next passes. Greyed-out actions say why. */
 (function () {
   'use strict';
   const WG = window.WG;
@@ -57,7 +57,7 @@
       // say the chosen action the way its row reads, not by its id
       const picked = state.queued && entries.find(e => sameAsQueued(e));
       $('queued').textContent = state.queued
-        ? 'Chosen for the next beat: ' + (picked ? labelOf(picked) : state.queued.action) + '.'
+        ? 'Chosen: ' + (picked ? labelOf(picked) : state.queued.action) + '. It happens when time next passes.'
         : 'Nothing chosen yet. The character will rest.';
       $('queued').className = 'msg' + (state.queued ? ' good' : '');
     },

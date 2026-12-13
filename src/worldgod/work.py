@@ -1,6 +1,6 @@
 """Odd jobs: a player's character does a shift for the person who runs the place they stand in, and is paid when it ends.
 
-A shift is a block of time (config location.work.shift_beats, four in-game hours by default) inside the working day. While it
+A shift is a block of time (config time.durations.work, four in-game hours by default) inside the working day. While it
 runs the character takes no other choice (cycle._drop_for_workers). When it ends the wage is paid out of the treasury of the faction that
 holds the land (the same transfer that pays the CPU's employees), and the log names the employer. A settlement's purse cannot fund it:
 it only passes rent on to the king, about 35 coin a day in the capital. A daily budget (config location.work.fund) keeps shifts from
@@ -10,7 +10,7 @@ The CPU does not take odd jobs yet (G10): the `work` action has no targets for a
 """
 from __future__ import annotations
 
-from . import locations, schedule, travel
+from . import costs, locations, schedule, travel
 from .gear import effective_stat
 from .model import Event
 from .money import transfer
@@ -113,7 +113,7 @@ def blocker(world, content, person, employer_id) -> tuple[str, str] | None:
     start, end = cfg["hours"][0], _day_end(content, place)
     if now.hour < start:
         return "early", f"odd jobs start at {start:02d}:00"
-    if now.hour >= end or schedule.beats_until(world.cycle, content, end % 24) < cfg["shift_beats"]:
+    if now.hour >= end or schedule.beats_until(world.cycle, content, end % 24) < shift_beats(content):
         return "late", f"too late for a full shift: the work day ends at {end:02d}:00"
     wage = wage_for(world, content, person, place)
     faction = owner_of(world, place)
@@ -122,6 +122,11 @@ def blocker(world, content, person, employer_id) -> tuple[str, str] | None:
     if fund_left(world, content, faction) < wage:
         return "fund", f"{world.factions[faction].name} has spent its wage fund for odd jobs today"
     return None
+
+
+def shift_beats(content) -> int:
+    """How long a shift of odd jobs takes (config time.durations.work: four in-game hours)."""
+    return costs.beats_of(content, "work")
 
 
 def refusal(world, content, person, employer_id) -> str | None:
@@ -134,7 +139,7 @@ def start(world, content, person, employer_id, beat: int) -> dict:
     """Begin a shift (the caller has checked `refusal`). Returns what the action log says about it."""
     place = world.places[person.place]
     wage = wage_for(world, content, person, place)
-    until = beat + config(content)["shift_beats"]
+    until = beat + shift_beats(content)
     faction = owner_of(world, place)
     world.work_fund[faction] = fund_left(world, content, faction) - wage  # the day's budget is spent as the shift begins
     person.shift = {"employer": employer_id, "place": place.id, "wage": wage, "until": until, "fund": faction}

@@ -5,22 +5,59 @@ what the character needs now, and says what each gives back. Taking one is the m
 """
 from __future__ import annotations
 
-from . import journal, sleeping
+import math
+
+from . import costs, journal, schedule, sleeping
 from .healing import wounds
 from .mana import max_mana
 
-ORDER = ("treat_wounds", "drink_potion", "rest_at_inn", "rest_at_guild", "sleep_at_inn", "sleep_at_home")
+ORDER = ("treat_wounds", "drink_potion", "rest_open", "rest_at_inn", "rest_at_guild", "sleep_at_inn", "sleep_at_home")
+REPEATABLE = ("rest_open", "rest_at_inn")   # an hour of rest that can be taken again and again: these also offer "rest until"
 
 
 def _gives(content, action: str) -> str:
     combat = content.config["combat"]
     share = sleeping.rest_hour(content)["heal"]
+    open_share = f"{share * sleeping.open_share(content) * 100:g}"
     return {"treat_wounds": "Closes all your wounds.",
+            "rest_open": f"Free, wherever you are. Gives back {open_share} percent of your hit points and mana each hour.",
             "drink_potion": f"Restores {combat['potion_heal']} hit points at once.",
             "rest_at_inn": f"Gives back {round(share * 100)} percent of your hit points and mana.",
             "rest_at_guild": "Gives back all your hit points and mana.",
             "sleep_at_inn": "Gives back all your hit points and mana, and passes the night.",
             "sleep_at_home": "Gives back all your hit points and mana, and passes the night, free."}.get(action, "")
+
+
+def until_rows(world, content, person, action: str) -> list:
+    """What "rest until" offers for a repeatable hour of rest: [{"id": "healed" | "rested" | "morning", "label", "hours", "beats", "fee", "time"}], with
+    how many hours of this rest it takes (rounded up: each hour gives back a fixed share) and what the keeper charges for them. A row that would
+    do nothing (nothing to heal, nothing short, the morning already here) is left out."""
+    cfg = sleeping.rest_hour(content)
+    hour_beats = costs.beats_of(content, action)
+    heal_rate = cfg["heal"] * (sleeping.open_share(content) if action == "rest_open" else 1.0)
+    mana_rate = cfg["mana"] * (sleeping.open_share(content) if action == "rest_open" else 1.0)
+    hp, most = wounds(world, person)
+    full = max_mana(content, person, world)
+    short_hp = (most - hp) / most if most > 0 else 0.0
+    short_mp = (full - person.mp) / full if full > 0 else 0.0
+
+    def hours_for(share: float, rate: float) -> int:
+        return 0 if share <= 1e-6 or rate <= 0 else max(1, math.ceil(share / rate - 1e-9))
+
+    rows = []
+    want = {"healed": hours_for(short_hp, heal_rate), "rested": max(hours_for(short_hp, heal_rate), hours_for(short_mp, mana_rate))}
+    morning = schedule.beats_until(world.cycle, content, sleeping.wake_hour(content))
+    want["morning"] = max(1, math.ceil(morning / hour_beats))
+    labels = {"healed": "Until healed", "rested": "Until rested", "morning": "Until morning"}
+    for key in ("healed", "rested", "morning"):
+        hours = want[key]
+        if not hours or (key == "rested" and short_mp <= 1e-6):  # nothing to offer; "rested" is the same as "healed" when only hit points are short
+            continue
+        beats = hours * hour_beats
+        rows.append({"id": key, "label": labels[key], "hours": hours, "beats": beats,
+                     "fee": round(hours * (cfg["fee"] if action == "rest_at_inn" else 0.0), 2),
+                     "time": {"kind": "timed", "beats": beats, "label": costs.duration_label(beats, content)}})
+    return rows
 
 
 def view(world, content, person, menu: list) -> dict:
@@ -46,6 +83,8 @@ def view(world, content, person, menu: list) -> dict:
         row["id"] = action
         row["gives"] = _gives(content, action)
         row["useful"] = state["hurt"] if action in ("treat_wounds", "drink_potion") else True
+        if action in REPEATABLE and row["eligible"]:
+            row["until"] = until_rows(world, content, person, action)
         options.append(row)
     options.sort(key=lambda r: (not r["eligible"], not r["useful"], ORDER.index(r["id"])))
     return {"state": state, "options": options,
