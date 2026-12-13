@@ -56,10 +56,20 @@ def test_a_room_numbers_its_stations_like_the_list_and_has_a_door_and_number_key
     assert "numberKey" in js and "/^[1-6]$/" in js and "dialog[open]" in js                 # number keys: not in a field, not over a window or dialog
     assert "m.exit" in js and "WG.moveTo(out.to" in js                                     # the door is the walk out to the square
     assert 'data-map="interior"' in _src("player.css")                                     # in a room the actions come first
-    assert "const goal = s.goal" in main                                                    # the goal's action is among the first stations
+    assert "const goal = s.goal" in main                                                    # the goal's action leads its class
 
 
 def test_the_trail_says_a_name_once_and_the_ways_out_are_numbered():
     main, js = _src("screen_main.js"), _src("screen_placemap.js")
     assert "kind.toLowerCase() === String(t.name).toLowerCase() ? ''" in main               # "Square", not "Square SQUARE"
     assert js.count('<ul class="rows indexed">') >= 3                                      # places, ways out and the groups all carry the number column
+
+
+def test_stations_are_services_then_jobs_with_the_anywhere_actions_after_and_unnumbered():
+    main, js = _src("screen_main.js"), _src("screen_placemap.js")
+    assert "e.slot === 'service' ? 0 : e.slot === 'job' ? 1 : 2" in main                    # the server's classes decide the order, not a list in JS
+    assert "e.action === goal ? 0" in main and "tier(a.e) - tier(b.e)" in main             # services, then jobs; the goal first within its class
+    assert "filter(e => e.slot === 'service' || e.slot === 'job').slice(0, STATIONS)" in main   # only they get a station: row n is station n
+    assert "WG.mainActionList = list" in main and '<p class="lab main-anywhere">Other actions</p><ul class="rows">' in main   # the rest: listed, no number
+    assert "pm-bay" not in js and "pm-bay" not in _src("player.css")                       # fewer than six stations: no empty bays drawn
+    assert "e.eligible" in js and "'lock'" in js                                            # a locked service keeps its station, dashed with a lock

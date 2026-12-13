@@ -68,7 +68,8 @@ pending_levy(world, content, person) -> {"count": int, "estimate": float, "arriv
 
 The menu (agents.player_menu, in session.player_view["menu"]) also says on every entry `where` (the kind of place the verb is done at, "here" for
 with a person or thing where you stand, or "anywhere") and `group` (service, work, craft, pack, realm, crime, scholar, fight, other); in adventure
-mode the realm, crime, scholar and fight groups are not listed (config menu.adventure_hides). It gains these keys on every entry
+mode the realm, crime, scholar and fight groups are not listed (config menu.adventure_hides). The page adds `slot` (placemap.slot_of): what the entry is
+in the room the character stands in, "service" (the place's own), "job" (odd jobs here) or "general" (anywhere, or with anyone). It gains these keys on every entry
 (docs/TOWN_AND_TIME.md, T1; the old keys stay):
 
     "verb":      str   # the button's words, an imperative with the target filled in: "Take odd jobs for Brannoc", "Improve gear (+0 → +1)",

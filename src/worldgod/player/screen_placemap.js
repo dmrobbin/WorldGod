@@ -190,11 +190,7 @@
         : m.decor === 'Notice board' ? [0, 1, 2].map(k => '<rect class="pm-paper" x="' + n1(d.x + d.w * (.3 + k * .22)) + '" y="' + n1(d.y + d.h * (.38 + (k % 2) * .12)) + '" width="' + (wide ? 22 : 13) + '" height="' + (wide ? 28 : 16) + '"/>').join('') : '') + '</g>');
     lay.stations.forEach((slot, i) => {
       const e = entries[i];
-      if (!e) {   // a slot with no action: a faint empty bay, so the room does not read as broken
-        const b = box(slot);
-        out.push('<polygon class="pm-bay" aria-hidden="true" points="' + cut(b.x, b.y, b.w, b.h, 10) + '"/>');
-        return;
-      }
+      if (!e) return;   // a place with fewer than six services and jobs has fewer stations: no empty bays
       const b = box(slot), n = i + 1, ok = !!e.eligible;
       const title = WG.town.verbName(e), meta = WG.town.verbBits(e) || (ok ? '' : 'not yet');
       const maxT = Math.floor((b.w - 2 * pinR - (wide ? 52 : 36)) / (f1 * 0.62));
@@ -307,10 +303,11 @@
       box.innerHTML = '<button type="button" class="pm-skip" data-pm-skip="1">Skip the map and go to the list of places</button>' +
         frame(m, [wildSvg(m, 'wide', st), wildSvg(m, 'tall', st)], why) + legend([['you', 'You'], ['goal', 'Goal'], ['open', 'Place'], ['foe', 'Dungeon'], ['road', 'Way']]);
     } else {
-      const more = Math.max(0, ((WG.state && WG.state.menu) ? WG.town.verbList('').length : 0) - m.layouts.wide.stations.length);
+      const nSt = Math.min(6, (WG.mainActionList || []).length);
+      const more = Math.max(0, ((WG.state && WG.state.menu) ? WG.town.verbList('').length : 0) - (WG.mainActionList || []).length);
       box.innerHTML = '<p class="pm-feel">' + esc(m.feel || '') + '</p><button type="button" class="pm-skip" data-pm-skip="1">Skip the room and go to the list of actions</button>' +
         frame({edges: {}}, [interiorSvg(m, loc, 'wide', st, why), interiorSvg(m, loc, 'tall', st, why)], why) + legend(KEYS_ROOM) +
-        '<p class="pm-keys">Keys <kbd>1</kbd> to <kbd>' + Math.min(6, (WG.mainActionList || []).length) + '</kbd> do the numbered station.' + (more ? ' ' + more + ' more in the list.' : '') + '</p>';
+        '<p class="pm-keys">' + (nSt ? (nSt > 1 ? 'Keys <kbd>1</kbd> to <kbd>' + nSt + '</kbd> do' : 'Key <kbd>1</kbd> does') + ' the numbered station.' : 'Nothing to do on the map right now.') + (more ? ' ' + more + ' more in the list.' : '') + '</p>';
     }
     if (keep) {   // the same tile or button gets the focus back: the one that is on screen
       const sel = keep.indexOf('id:') === 0 ? '[data-id="' + keep.slice(3).replace(/"/g, '\\"') + '"]' : '[data-fkey="' + keep.slice(2).replace(/"/g, '\\"') + '"]';

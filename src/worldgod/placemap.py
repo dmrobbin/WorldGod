@@ -245,6 +245,27 @@ def _interior(world, content, person) -> dict | None:
             "title": place.name if place else "A home", "sub": spec.get("label", "Home") if place else "Home"}
 
 
+# What a menu entry is to the room it is done in, for the stations on a room's map and the order of the list beside it:
+#   "service"  what this place itself offers (the action's venue is this kind of place, or it is a thing or person here: a crafter's finished work)
+#   "job"      the odd jobs here (menu group "work")
+#   "general"  what can be done anywhere or with anyone (take off gear, rest in the open, ask someone along): in the list, with no station
+COMPANION_TARGETS = ("companion_here", "follower_here")
+
+
+def slot_of(content, entry: dict, place_kind: str) -> str:
+    """The class of a menu entry in the place of `place_kind` ("home" at a home). Read from the entry's own `where` and `group` (agents.player_menu) and
+    the action's target in actions.yaml: nothing here lists an action by name."""
+    if entry.get("group") == "work":
+        return "job"
+    where = entry.get("where")
+    if where == place_kind:
+        return "service"
+    action = content.actions.get(entry.get("action"), {})
+    if where == "here" and action.get("target") not in COMPANION_TARGETS:
+        return "service"
+    return "general"
+
+
 def build(world, content, person, exits, zone_names) -> dict | None:
     """The map for where the person stands, or None where there is nothing to draw (a dungeon, a trip, a world with no places)."""
     if not person.zone or person.trip is not None or person.zone not in world.zones:

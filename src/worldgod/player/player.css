@@ -680,6 +680,7 @@ details.cluster > summary:hover { background: var(--hover); }
 #mainWhere .trail-back .tm { margin-left: var(--s2); }
 #mainWhere .trail-back[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
 .where-facts { margin-left: auto; color: var(--muted); font-size: var(--fs-small); }
+.main-anywhere { margin: var(--s3) var(--s4) var(--s2); }
 .main-more { padding: var(--s2) var(--s4) var(--s3); justify-content: flex-end; }
 .main-wait { padding: var(--s2) var(--s4) var(--s3); border-top: 1px solid var(--line); }
 .main-wait .lab { margin: 0 0 var(--s2); }
@@ -1221,7 +1222,6 @@ li[aria-selected="true"] > .ct-row { border-color: var(--line-hi); border-left-c
 .pm-keys { margin: 0; padding: 0 var(--s4) var(--s3); color: var(--muted); font-size: var(--fs-small); }
 .pm-decor polygon { fill: var(--hover-signal); stroke: var(--line); stroke-width: 1.5; }
 .pm-coal { fill: var(--hover-signal); stroke: var(--danger); stroke-width: 1; }
-.pm-bay { fill: none; stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 6; }
 .pm-pin { fill: var(--panel-solid); stroke: var(--accent); stroke-width: 1.5; } .pm-pinn { fill: var(--ink); font-family: var(--mono); font-weight: 800; }
 .pm-place.goal .pm-pin { stroke: var(--signal); } .pm-place.locked .pm-pin { stroke: var(--muted); }
 .pm-place.locked polygon { stroke: var(--muted); stroke-dasharray: 5 4; stroke-opacity: .8; }

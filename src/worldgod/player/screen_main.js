@@ -7,6 +7,7 @@
   const WG = window.WG;
   const $ = WG.$, esc = WG.esc;
   const TOP_ACTIONS = 5;      // the actions shown here; "All actions" opens the place
+  const ANYWHERE_ROWS = 3;    // in a room, the unnumbered other actions (anywhere and elsewhere) under the numbered ones
   const STATIONS = 6;         // the stations on a place's map: the list beside it shows as many rows
   const NEARBY = 6;           // the places shown here; "All places" opens the place
 
@@ -18,11 +19,17 @@
     const menu = WG.town.verbList('');   // the same deduped list the place screen shows
     const goal = s.goal && s.goal.step && s.goal.step.kind === 'action' ? s.goal.step.action : null;
     const rank = e => (e.action === 'collect_gear' ? 0 : e.eligible ? (e.action === 'stow_piece' ? 2 : e.action === goal ? 0.5 : 1) : 3);
+    // inside a place the map's stations come first, in the server's classes (placemap.slot_of): the place's own services, then the jobs here,
+    // then the anywhere-actions, which get no station. Within a class the goal's action leads, then finished work to collect, then what is open,
+    // then what is locked (a locked service still has its station, so the player sees what the place offers).
+    const room = !!(loc && loc.map && loc.map.kind === 'interior');
+    const tier = e => (e.slot === 'service' ? 0 : e.slot === 'job' ? 1 : 2);
+    const roomRank = e => (tier(e) === 2 ? rank(e) : e.action === goal ? 0 : e.action === 'collect_gear' ? 0.5 : e.eligible ? 1 : 3);
     // the engine lists one entry per person for some actions (twelve "Ask X to come along"): the first of each kind come before the second of any,
     // so a short list shows what there is to do here rather than one action twelve times
     const seen = {};
     return menu.map((e, i) => ({e: e, i: i, n: (seen[e.action] = (seen[e.action] == null ? 0 : seen[e.action] + 1))}))
-      .sort((a, b) => rank(a.e) - rank(b.e) || (a.e.action === 'hunt_wild' || b.e.action === 'hunt_wild' ? 0 : a.n - b.n) || a.i - b.i).map(x => x.e);
+      .sort((a, b) => (room ? tier(a.e) - tier(b.e) || roomRank(a.e) - roomRank(b.e) : rank(a.e) - rank(b.e)) || (a.e.action === 'hunt_wild' || b.e.action === 'hunt_wild' ? 0 : a.n - b.n) || a.i - b.i).map(x => x.e);
   }
 
   // ---- Status -----------------------------------------------------------------------------------------------------
@@ -87,12 +94,17 @@
   function drawActions(s, loc) {
     const box = $('mainActions');
     WG.keepFocus(box, () => {
-      // inside a place the map has six stations: the list shows as many, numbered the same (placemap.py plans)
-      const list = topActions(s, loc).slice(0, loc.map && loc.map.kind === 'interior' ? STATIONS : TOP_ACTIONS);
+      // inside a place the map has up to six stations, one per service or job: the numbered rows are exactly those, so row n is station n.
+      // The anywhere-actions follow, unnumbered (they are in the list, not on the map)
+      const room = !!(loc.map && loc.map.kind === 'interior'), ranked = topActions(s, loc);
+      const list = room ? ranked.filter(e => e.slot === 'service' || e.slot === 'job').slice(0, STATIONS) : ranked.slice(0, TOP_ACTIONS);
+      const anywhere = room ? ranked.filter((e, i) => e.slot !== 'service' && e.slot !== 'job' && ranked.findIndex(x => x.action === e.action) === i).slice(0, ANYWHERE_ROWS) : [];   // one row per kind: "All actions" has the rest
       WG.mainActionList = list;
       let html = loc.place
-        ? (list.length ? '<ul class="rows indexed">' + list.map(WG.town.verbRow).join('') + '</ul>' : '<p class="hint">Nothing to do here right now.</p>')
+        ? (list.length ? '<ul class="rows indexed">' + list.map(WG.town.verbRow).join('') + '</ul>'
+          : room && anywhere.length ? '' : '<p class="hint">Nothing to do here right now.</p>')
         : '<p class="hint">You are out in the open. Walk to a place to act there.</p>';
+      if (anywhere.length) html += '<p class="lab main-anywhere">Other actions</p><ul class="rows">' + anywhere.map(WG.town.verbRow).join('') + '</ul>';
       html += '<div class="acts main-more"><button type="button" class="btn sm" data-open-place="1">All actions →</button></div>';
       html += '<div class="main-wait"><p class="lab">Let time pass</p><div class="acts">' +
         '<button type="button" class="btn" data-fkey="main-wait" data-open-wait="1">' + WG.icon('clock') + 'Wait</button>' +

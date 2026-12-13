@@ -8,7 +8,7 @@ from __future__ import annotations
 import threading
 import time
 
-from . import instance, knowledge, levelup, locations, offers, playerview, retention, schedule, sleeping, story
+from . import instance, knowledge, levelup, locations, offers, placemap, playerview, retention, schedule, sleeping, story
 from .names import upfirst, title_case
 from .cycle import run_cycle
 from .content import build_world, load_content
@@ -460,6 +460,11 @@ def player_view(player_id: str) -> dict:
                 "goal": {"id": "create", "text": "Your character has fallen. Make a new one", "step": {"kind": "create", "label": "Make a new character"}} if fell else None}
     person = world.npcs[person_id]
     queued = _state["queued"].get(player_id)
+    menu = player_menu(world, content, person, adventure=_state["mode"] == "adventure") + (sleeping.menu_rows(world, content, person, world.cycle) if locations.active(world, content) else [])
+    here = world.places.get(person.place)
+    kind = here.kind if here is not None else ("home" if "/home:" in (person.place or "") else "")
+    for entry in menu:   # what each entry is to this room: its own service, a job here, or general (placemap.slot_of)
+        entry["slot"] = placemap.slot_of(content, entry, kind)
     view = {
         "started": True, "fallen": False, "cycle": world.cycle, "time": _time_block(world), "mode": _state["mode"],
         "character": {"id": person.id, "name": person.name, "cls": person.cls, "level": person.level,
@@ -469,7 +474,7 @@ def player_view(player_id: str) -> dict:
         "equipment": playerview.equipment(world, content, person),
         "pending_levy": playerview.pending_levy(world, content, person),
         "location": playerview.location(world, content, person, world.cycle) if world.sites else None,
-        "menu": player_menu(world, content, person, adventure=_state["mode"] == "adventure") + (sleeping.menu_rows(world, content, person, world.cycle) if locations.active(world, content) else []),
+        "menu": menu,
         "offers": offers.view(world, content, person),
         "goal": _goal_of(world, content, person, player_id),
         "queued": {"action": queued.action_id, "target": queued.target_id} if queued else None,

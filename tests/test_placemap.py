@@ -240,3 +240,61 @@ def test_lines_break_at_a_space_and_never_overrun():
     assert placemap._lines("Hollow Tongs", 11) == ["Hollow", "Tongs"]
     for text in ("Hollow Tongs of Zunda Workshop Extended", "Supercalifragilistic", "A B"):
         assert all(len(line) <= 11 for line in placemap._lines(text, 11)) and len(placemap._lines(text, 11)) <= 2
+
+
+# ---- Stations: the place's own services, then jobs, then anywhere-actions (placemap.slot_of; the menu carries it as "slot") -------------------------
+
+def _slots_at(world, hero, kind):
+    pl = next(p for p in world.places.values() if p.kind == kind and p.site == hero.site)
+    locations.put(world, hero, pl.site, pl.id)
+    by = {}
+    for e in session.player_view(PLAYER)["menu"]:
+        by.setdefault(e["slot"], set()).add(e["action"])
+    return by
+
+
+def test_every_menu_entry_has_a_slot_and_a_place_gets_its_own_services_first(newcomer):
+    world, content, hero = newcomer
+    hero.guild_card = "signed-on"
+    for kind in ("smithy", "inn", "guild_hall", "workshop", "market", "temple", "square"):
+        pl = next(p for p in world.places.values() if p.kind == kind and p.site == hero.site)
+        locations.put(world, hero, pl.site, pl.id)
+        menu = session.player_view(PLAYER)["menu"]
+        assert menu and all(e["slot"] in ("service", "job", "general") for e in menu), kind
+    smithy = _slots_at(world, hero, "smithy")
+    assert "commission_enhance" in smithy["service"] and "work" in smithy["job"]
+    assert "stow_piece" in smithy["general"] and "work" not in smithy["service"]
+    inn = _slots_at(world, hero, "inn")
+    assert {"ask_rumours", "sleep_at_inn"} <= inn["service"] and "log_off" in inn["service"]
+    guild = _slots_at(world, hero, "guild_hall")
+    assert {"read_notice_board", "sign_on_guild"} <= guild["service"] and "buy_field_guide" in guild["service"]
+    assert "commission_enchant" in _slots_at(world, hero, "workshop")["service"]
+
+
+def test_another_places_action_and_asking_someone_along_are_general_not_services(newcomer):
+    world, content, hero = newcomer
+    hero.guild_card = "signed-on"
+    for kind in ("smithy", "inn", "guild_hall", "workshop"):
+        slots = _slots_at(world, hero, kind)
+        assert "ask_along" not in slots.get("service", set()) | slots.get("job", set()), kind
+        for a in slots.get("service", set()):                       # a service is this place's own, or something the place offers wherever
+            assert content.actions.get(a, {}).get("target") not in placemap.COMPANION_TARGETS, (kind, a)
+
+
+def test_slot_of_reads_the_entry_and_the_actions_data_and_names_no_action():
+    content = type("C", (), {"actions": {"ask": {"target": "companion_here"}, "pray": {}, "tidy": {}}})()
+    f = placemap.slot_of
+    assert f(content, {"action": "x", "group": "work", "where": "smithy"}, "smithy") == "job"
+    assert f(content, {"action": "pray", "where": "temple"}, "temple") == "service"            # the entry's place is this place's kind
+    assert f(content, {"action": "pray", "where": "temple"}, "inn") == "general"               # another place's action, shown for reference
+    assert f(content, {"action": "tidy", "where": "here"}, "inn") == "service"                 # "here": offered by this place
+    assert f(content, {"action": "ask", "where": "here"}, "inn") == "general"                  # a companion's action is not a place service
+    assert f(content, {"action": "tidy", "where": "anywhere"}, "inn") == "general"
+    assert not hasattr(placemap, "SERVICES"), "the split comes from the data, not a list of action names"
+
+
+def test_the_slot_is_only_a_label_it_moves_no_digest(newcomer):
+    world, content, hero = newcomer
+    before = _snapshot(world)
+    session.player_view(PLAYER)
+    assert _snapshot(world) == before
