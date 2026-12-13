@@ -99,7 +99,7 @@ def expire_due(world, cycle: int) -> list:
     from .model import Event
     ended = []
     for dungeon in sorted(world.dungeons.values(), key=lambda d: d.id):
-        if dungeon.status == "open" and not dungeon.permanent and cycle >= dungeon.expires:
+        if dungeon.status == "open" and not dungeon.permanent and cycle >= dungeon.expires and not dungeon.occupied_by:  # (a party inside it holds it open)
             back = collapse(world, dungeon, f"{dungeon.id} runs out of time")
             dungeon.status = "collapsed"
             world.events.append(Event(
@@ -121,7 +121,7 @@ def regenerate(world, content, cycle: int) -> float:
     open_count = sum(1 for d in world.dungeons.values() if d.status == "open")
     grown = 0.0
     for dungeon in sorted(world.dungeons.values(), key=lambda d: d.id):
-        if dungeon.status not in ("open", "cleared"):  # a cleared dungeon refills too, so it can be entered again
+        if dungeon.status not in ("open", "cleared") or dungeon.occupied_by:  # a cleared dungeon refills too, so it can be entered again; not while a party is inside
             continue
         cap = dungeon.treasure_cap
         since = dungeon.last_entered if dungeon.last_entered >= 0 else dungeon.created

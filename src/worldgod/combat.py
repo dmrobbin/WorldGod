@@ -301,7 +301,7 @@ def recover_wounds(world) -> None:
     """Each cycle, hit points recover a share of the maximum, as mana does. Downed people recover too."""
     share = world.content.config["combat"]["recover_share"]
     for person in list(world.npcs.values()) + list(world.players.values()):
-        if person.hp < 0:  # below zero means never hurt: full hit points
+        if person.hp < 0 or getattr(person, "away", ""):  # below zero means never hurt: full hit points; a party inside a dungeon does not mend meanwhile (instance.py)
             continue
         full = combatant_of_person(world, person).max_hp
         if person.hp < full:

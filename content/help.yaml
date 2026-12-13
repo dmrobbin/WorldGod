@@ -68,7 +68,7 @@ terms:
     see: [dungeon, guild]
   - id: dungeon
     label: Dungeon
-    text: "A place of rooms with foes, traps and chests. A party of {min_party} to {max_party} goes in together, and the run ends cleared, failed or left. Its rank tells how hard it is for someone of your rank."
+    text: "A place of rooms with foes, traps and chests. A party of {min_party} to {max_party} goes in together, and the run ends cleared, failed or left. Its rank tells how hard it is for someone of your rank. A run takes time, shown on its row, and no one else can go in while you are inside. The world goes on without you, and when you come out you are told how long you were gone and what happened meanwhile."
     see: [party, rank, camp_kit]
   - id: party
     label: Party
@@ -80,7 +80,7 @@ terms:
     see: [party]
   - id: beat
     label: Time
-    text: "The clock on your screen is the world's. Looking, talking, shopping and opening menus take no time. Everything else takes the time shown beside it. The world waits while you choose, and moves only when you act, wait or rest. A wait stops for anything that needs you: a fight, a wound, an offer, hunger, a levy paid, or a companion joining. Inside a dungeon the world waits outside."
+    text: "The clock on your screen is the world's. Looking, talking, shopping and opening menus take no time. Everything else takes the time shown beside it. The world waits while you choose, and moves only when you act, wait or rest. A wait stops for anything that needs you: a fight, a wound, an offer, hunger, a levy paid, or a companion joining. Inside a dungeon the world goes on without you, and no one can reach you there."
     see: [rest]
   - id: skill
     label: Skills

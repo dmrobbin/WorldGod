@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import random
 
-from . import expedition, ranks
+from . import expedition, instance, ranks
 from .combat import combatant_of_person
 from .model import Event
 from .money import _balance, price, transfer
@@ -46,7 +46,7 @@ def fund_guilds(world, content) -> None:
 def roster(world, guild) -> list:
     """Living adventurers of the guild's city who belong to no faction: its rookies, and those who have trained."""
     return sorted((p for p in world.npcs.values()
-                   if p.region == guild.region and p.faction is None and "adventurer" in p.tags),
+                   if p.region == guild.region and p.faction is None and "adventurer" in p.tags and not p.away),  # (one who is inside a dungeon is not on the roster until they come out)
                   key=lambda p: p.id)
 
 
@@ -117,7 +117,7 @@ def _choose_party(world, content, guild) -> tuple[list, object] | None:
     if following:
         fit = [p for p in fit if p.id not in following]
     claimed = reservations.held(world)  # a player on the way to a dungeon holds it for a while (reservations.py)
-    open_here = [d for d in world.dungeons.values() if d.status == "open" and guild.region in d.known and d.id not in claimed]
+    open_here = [d for d in world.dungeons.values() if d.status == "open" and not d.occupied_by and guild.region in d.known and d.id not in claimed]
     for rank in reversed(ranks.letters(content)):
         group = [p for p in fit if p.rank == rank]
         dungeons = sorted((d for d in open_here if d.rank == rank), key=lambda d: d.id)
@@ -178,8 +178,9 @@ def train(world, content, guild, members: list, n: int) -> list:
 
 
 def adventure(world, content, n: int) -> list:
-    """Each guild, in turn: enlists, rests, sends one party out by rank, sells the loot, and trains the survivors."""
-    records = []
+    """Each guild, in turn: enlists, rests, and sends one party out by rank. The party is away for the run's time (instance.py); `finish_run` settles
+    the run when they come out."""
+    sent = []
     for guild in sorted(world.guilds.values(), key=lambda g: g.id):
         enlist(world, content, guild, n)
         rest_at_guild(world, content, guild, n)
@@ -189,14 +190,29 @@ def adventure(world, content, n: int) -> list:
         members, dungeon = choice
         party = expedition.form_party(world, content, [m.id for m in members],
                                       party_id=f"{guild.id}-party-{n}")
-        rng = random.Random(f"{world.seed}:adventure:{guild.id}:{n}")
-        record = expedition.run(world, content, dungeon, party, rng, cycle=n)
-        survivors = [m for m in members if m.power > 0]  # those who died in the dungeon are not paid
-        for item, qty in party.stash.items():
-            guild.stock[item] = guild.stock.get(item, 0.0) + qty
-        party.stash.clear()
-        if survivors:
-            record["sold"] = sell_loot(world, content, guild, survivors, n)
-            record["trained"] = [p.name for p in train(world, content, guild, survivors, n)]
-        records.append(record)
-    return records
+        sent.append(instance.send(world, content, party, members, dungeon, n, "guild", {"guild": guild.id, "n": n}))
+    return sent
+
+
+def finish_run(world, content, rec: dict) -> dict:
+    """A guild's party comes out of its dungeon (instance.come_back): the run is played out and settled at this beat, the loot goes to the guild,
+    the guild buys it and trains the survivors."""
+    n = world.cycle
+    guild = world.guilds[rec["payload"]["guild"]]
+    party = world.parties[rec["party"]]
+    dungeon = world.dungeons.get(rec["dungeon"])
+    members = [world.npcs[m] for m in rec["members"] if m in world.npcs]
+    rng = random.Random(f"{world.seed}:adventure:{guild.id}:{rec['payload']['n']}")
+    try:
+        record = expedition.run(world, content, dungeon, party, rng, cycle=n) if dungeon is not None \
+            else {"outcome": "closed", "log": ["the dungeon is gone"], "dungeon": rec["dungeon"], "theme": ""}
+    finally:
+        instance.leave(world, party.id)
+    survivors = [m for m in members if m.power > 0]  # those who died in the dungeon are not paid
+    for item, qty in party.stash.items():
+        guild.stock[item] = guild.stock.get(item, 0.0) + qty
+    party.stash.clear()
+    if survivors:
+        record["sold"] = sell_loot(world, content, guild, survivors, n)
+        record["trained"] = [p.name for p in train(world, content, guild, survivors, n)]
+    return record

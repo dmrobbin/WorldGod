@@ -34,6 +34,8 @@ def enter_dungeon(world, content, person, dungeon_id, companion_ids, choices: di
         return _refused(f"there is no dungeon called {dungeon_id}")
     if dungeon.status != "open":
         return _refused("that dungeon is not open")
+    if dungeon.occupied_by:
+        return _refused("another party is inside that dungeon right now")
     if not known_to(person, dungeon):
         return _refused("that dungeon is not known where they are")
     from .locations import scope_for
@@ -42,6 +44,8 @@ def enter_dungeon(world, content, person, dungeon_id, companion_ids, choices: di
         return _refused("they must be at the mouth of the dungeon to go in")
 
     from .playerchar import untouchable
+    if person.away:
+        return _refused(f"{person.name} is already inside a dungeon")
     if untouchable(person):
         return _refused(f"{person.name} is logged off or standing in, and cannot go into a dungeon")
     if person.trip is not None or person.shift:  # busy on the road or at work: nothing is left half done by going in
@@ -51,6 +55,8 @@ def enter_dungeon(world, content, person, dungeon_id, companion_ids, choices: di
         other = world.npcs.get(cid)
         if other is None or other.id == person.id:
             return _refused(f"there is no companion called {cid}")
+        if other.away:
+            return _refused(f"{other.name} is {instance.away_note(world, other)}")
         if untouchable(other):
             return _refused(f"{other.name} is logged off or standing in, and cannot go into a dungeon")
         if other.region != person.region:
@@ -68,38 +74,60 @@ def enter_dungeon(world, content, person, dungeon_id, companion_ids, choices: di
         if fighter.hp / fighter.max_hp < guild_cfg["rested_share"]:
             return _refused(f"{member.name} is not rested enough to go in")
 
+    from . import ranks
+    if ranks.index(content, dungeon.rank) > ranks.index(content, ranks.party_rank(content, members)):  # a refusal now, not after the hours it would take
+        return _refused(f"a party of rank {ranks.party_rank(content, members)} may not enter a rank {dungeon.rank} dungeon")
     try:
         party = expedition.form_party(world, content, [m.id for m in members], party_id=f"{person.id}-party-{n}")
     except ValueError as error:  # a member who cannot fight (not of the combat caste) is a refusal, not a crash
         return _refused(str(error))
-    rng = random.Random(f"{world.seed}:enter:{person.id}:{n}")
+    instance.send(world, content, party, members, dungeon, n, "player", {"person": person.id, "n": n, "choices": dict(choices or {})})
+    from . import reservations
+    reservations.release(world, person.id)  # they have gone in: the claim is spent (the dungeon is theirs while they are inside)
+    return {"outcome": "away", "dungeon": dungeon.id, "party": party.id, "members": [m.id for m in members], "return_at": n + instance.duration(content, dungeon)}
+
+
+def finish_run(world, content, rec: dict) -> dict:
+    """The party's time in the dungeon is up (instance.come_back): play the run out now, settle it, and put them back in the world. A seated
+    member answers the rooms' questions and takes their turns in the fights inside this call. Returns the record of the run (the same one
+    world.expeditions keeps), with what each member's purse gained, whether the loot was kept, who trained, and "away": how long they were gone."""
+    payload = rec["payload"]
+    person = world.npcs.get(payload["person"])
+    dungeon = world.dungeons.get(rec["dungeon"])
+    party = world.parties[rec["party"]]
+    members = [world.npcs[m] for m in rec["members"] if m in world.npcs]
+    choices = payload.get("choices") or {}
+    n = world.cycle  # the run's results land now, at the beat they come out
     purses = {m.id: m.wealth for m in members}
-    instance.enter(world, party.id, members, dungeon.id, n)  # from here until `leave` the party is out of the world's time (instance.py)
+    rng = random.Random(f"{world.seed}:enter:{payload['person']}:{payload['n']}")
     try:
-        record = expedition.run(world, content, dungeon, party, rng, cycle=n, policy=dict(choices or {}))
+        record = expedition.run(world, content, dungeon, party, rng, cycle=n, policy=dict(choices)) if dungeon is not None \
+            else {"outcome": "closed", "log": ["the dungeon is gone"], "dungeon": rec["dungeon"], "theme": ""}
     finally:
-        instance.leave(world, party.id)  # they come out at the beat they went in at (it checks that the world did not move for them)
+        instance.leave(world, party.id)
     record["coin_by"] = {m.id: round(m.wealth - purses[m.id], 2) for m in members}  # what each member's purse gained (for the result summary)
+    record["away"] = {"entered": rec["entered"], "returned": n, "beats": n - rec["entered"]}
     if record.get("outcome") in ("refused", "closed"):  # the run's own refusal, with its reason from its log
         record["reason"] = "; ".join(record["log"]) or f"the dungeon is {record['outcome']}"
         return record
 
-    record["kept"] = (choices or {}).get("loot", "sell") in ("carry", "keep")  # carried out in the pack, or left with the market (for the result summary)
+    record["kept"] = choices.get("loot", "sell") in ("carry", "keep")  # carried out in the pack, or left with the market (for the result summary)
+    if person is None:  # the leader is gone: what they carried goes to the market
+        record["kept"] = False
     if record["kept"]:
         for item, qty in party.stash.items():
             person.inventory[item] = person.inventory.get(item, 0.0) + qty
     else:
-        market = world.regions[person.region].stock
+        region = person.region if person is not None else party.region
+        market = world.regions[region].stock
         for item, qty in party.stash.items():
             market[item] = market.get(item, 0.0) + qty
     party.stash.clear()
-    guild = next((g for g in world.guilds.values() if g.region == person.region), None)
+    guild = next((g for g in world.guilds.values() if g.region == party.region), None)
     survivors = [m for m in members if m.power > 0]  # as in the guild's own runs, only survivors train
     if guild is not None and survivors:
         from . import adventuring
         trained = adventuring.train(world, content, guild, survivors, n)  # the guild's rules: coin, level, stats, trainer
         record["trained"] = [m.name for m in trained]
-    record["entered_by"] = person.id
-    from . import reservations
-    reservations.release(world, person.id)  # they have been in: the claim is spent
+    record["entered_by"] = payload["person"]
     return record

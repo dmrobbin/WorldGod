@@ -675,6 +675,8 @@ details.cluster > summary:hover { background: var(--hover); }
 .main-wait { padding: var(--s2) var(--s4) var(--s3); border-top: 1px solid var(--line); }
 .main-wait .lab { margin: 0 0 var(--s2); }
 .main-wait .acts { padding: 0; }
+.away-news { margin: var(--s2) 0 0; padding-left: 1.2em; }
+.away-news li { margin: 2px 0; }
 .wait-custom { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s3); align-items: end; margin: 0 0 var(--s2); }
 .wait-custom .field { flex: 0 1 7rem; }
 .wait-custom .field input { width: 100%; }

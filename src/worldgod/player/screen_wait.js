@@ -24,7 +24,7 @@
     const s = WG.state, loc = s && s.location;
     if (!loc) return 'There is nothing to wait in yet.';
     if (WG.skipBusy) return 'Something is already under way. Stop it first.';
-    if (s.instance) return 'You are inside a dungeon: the world waits outside until you come out.';
+    if (s.instance) return 'You are inside a dungeon. You can wait again when you come out.';
     if (loc.asleep) return 'You are asleep until ' + loc.asleep.until + '.';
     if (loc.trip) return 'You are on the road. Stop the trip first, or let it finish.';
     if (loc.shift) return WG.shiftReason ? WG.shiftReason(loc) : 'You are busy.';

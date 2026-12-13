@@ -44,6 +44,8 @@ def conditions(world, content, person) -> list:
         out.append({"id": "signed_on", "label": "Signed on", "blurb": "The adventurers' guild will take you into its dungeons."})
     elif counter.sign_on_cfg(content)["required"]:
         out.append({"id": "unsigned", "label": "Not signed on", "blurb": "You must sign on at a guild hall to go into a dungeon."})
+    if person.away:
+        out.append({"id": "inside", "label": "In a dungeon", "blurb": "Your party is inside. The world goes on without you, and you come back to what it did."})
     if person.held or person.stand_in:
         out.append({"id": "away", "label": "Away", "blurb": "Your character is held while you are away."})
     return out

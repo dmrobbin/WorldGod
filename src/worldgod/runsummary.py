@@ -88,7 +88,15 @@ def summary(world, content, person, record: dict) -> dict:
         first = help_text.first_hour_line(content, "after_first_clear")  # said on the card of the first clear
         if first:
             lines.append(first)
-    return {"dungeon": name, "rank": record.get("dungeon_rank", ""), "outcome": outcome, "title": title,
+    away = record.get("away")
+    gone = None
+    if away:  # "While you were away": how long the world went on without them, and what it did (instance.news_while_away)
+        from . import costs, schedule
+        gone = {"beats": away["beats"], "label": costs.duration_label(away["beats"], content),
+                "from": schedule.calendar_at(away["entered"], content).label, "to": schedule.calendar_at(away["returned"], content).label,
+                "news": list(away.get("news") or [])}
+        lines.insert(1, f"You were away {gone['label']}.")
+    return {"dungeon": name, "rank": record.get("dungeon_rank", ""), "outcome": outcome, "title": title, "away": gone,
             "rooms": {"cleared": record.get("rooms_cleared", 0), "seen": len(rooms)}, "coin": round(coin, 1), "xp": round(xp, 1),
             "loot": loot, "kept": bool(record.get("kept")), "chests": {"opened": opened, "skipped": skipped, "items": items}, "fell": fell + (["You"] if me_down else []),
             "died": died, "hurt": hurt + (["You"] if me_hurt else []), "rank_progress": progress, "lines": lines, "beat": record.get("cycle", 0)}

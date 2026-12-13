@@ -1,5 +1,5 @@
 """G9, time feel (docs/TIME_G9.md): one table of durations, a free rest in the open, the waits the page offers, the stops of a skip that need the player
-(each one made to happen for real), and a dungeon run as its own instance of time."""
+(each one made to happen for real). The dungeon as its own instance is in test_instance_g9.py."""
 import copy
 from pathlib import Path
 
@@ -274,85 +274,6 @@ def test_a_place_opening_is_not_a_stop(started):
     world.cycle = 60   # 06:00
     done = session.skip(PLAYER, until={"hour": 9})
     assert done["stopped_because"] == "elapsed", done
-
-
-# --- a dungeon run is its own instance of time -------------------------------------------------------------------------------
-
-def test_the_instance_checks_that_the_world_did_not_move_for_the_party(started):
-    world, content, hero, dungeon = started
-    instance.enter(world, "party-x", [hero], dungeon.id, world.cycle)
-    assert instance.inside(world, hero.id) == dungeon.id and instance.view(world, hero.id) == {"dungeon": dungeon.id, "room": 0, "rooms": 0}
-    instance.note_room(world, "party-x", 2, 5)
-    assert instance.view(world, hero.id) == {"dungeon": dungeon.id, "room": 2, "rooms": 5}
-    with pytest.raises(instance.InstanceBroken, match="already inside"):
-        instance.enter(world, "party-y", [hero], dungeon.id, world.cycle)
-    assert instance.leave(world, "party-x") == {"beat": world.cycle, "rooms": 5}
-    assert instance.inside(world, hero.id) is None and "instances" not in world.settings   # no trace in the world
-
-    instance.enter(world, "party-x", [hero], dungeon.id, world.cycle)
-    world.cycle += 1   # the world's clock moved while they were in: a bug
-    with pytest.raises(instance.InstanceBroken, match="clock moved"):
-        instance.leave(world, "party-x")
-    world.cycle -= 1
-    assert "instances" not in world.settings
-
-    instance.enter(world, "party-x", [hero], dungeon.id, world.cycle)
-    hero.shift = {"kind": "work", "label": "x", "employer": "", "place": hero.place, "wage": 0.0, "until": world.cycle + 5, "fund": ""}   # the world gave them a shift
-    with pytest.raises(instance.InstanceBroken, match="changed by the world"):
-        instance.leave(world, "party-x")
-    hero.shift = None
-    with pytest.raises(instance.InstanceBroken, match="was not inside"):
-        instance.leave(world, "party-x")
-
-
-def test_a_run_is_out_of_the_worlds_time_while_it_lasts_and_costs_the_one_beat_it_is_entered_in(started, monkeypatch):
-    world, content, hero, dungeon = started
-    mate = _adventurer_here(world, content, hero)
-    locations.put(world, hero, mate.site, mate.place)
-    session.set_party(PLAYER, [mate.id])
-    mouth = f"dungeon:{dungeon.id}"
-    for _ in range(60):
-        if hero.site == mouth:
-            break
-        _skip_through(hero, choose={"move": {"type": "site", "id": mouth}}) if hero.trip is None else _skip_through(hero)
-    assert hero.site == mouth and mate.site == mouth
-    entered_at = world.cycle
-    seen = []
-    real_note = instance.note_room
-
-    def spy(w, party_id, room, rooms):
-        real_note(w, party_id, room, rooms)
-        seen.append({"cycle": w.cycle, "view": instance.view(w, hero.id), "mate": instance.view(w, mate.id),
-                     "state": session.player_view(PLAYER)["instance"], "kinds": sorted({e.kind for e in w.events[events_at:]}),
-                     "unfed": set(w.unfed), "levies": len(w.levies_due), "place": (hero.place, hero.site), "shift": hero.shift, "asleep": hero.asleep_until})
-        for call in (lambda: session.interact(PLAYER, "read_notice_board", None), lambda: session.queue_action(PLAYER, "rest_open", None),
-                     lambda: session.queue_move(PLAYER, {"type": "stop"}), lambda: session.queue_sleep(PLAYER, "inn"), lambda: session.set_party(PLAYER, [])):
-            with pytest.raises(ValueError, match="inside a dungeon"):
-                call()
-
-    events_at = len(world.events)
-    before = {"unfed": set(world.unfed), "levies": len(world.levies_due), "place": (hero.place, hero.site)}
-    monkeypatch.setattr(instance, "note_room", spy)
-    session.queue_enter(PLAYER, dungeon.id, None, {})
-    answer, _ = _answering(lambda: session.skip(PLAYER, until={"beats": 1}))
-    while answer["stopped_because"] == "prompt":
-        for prompt in answer["prompts"]:
-            session.answer(prompt["player"], prompt["id"], prompt["options"][0])
-        answer, _ = _answering(lambda: session.skip(PLAYER, until={"beats": 1}))
-    assert seen, "the run never reported a room"
-    rooms = len(dungeon.rooms) or seen[0]["view"]["rooms"]
-    for row in seen:
-        assert row["cycle"] == entered_at + 1, "the world's beat counter moved inside the dungeon"   # (the beat the entry is made in is already counted: one beat, once)
-        assert row["view"]["dungeon"] == dungeon.id and row["mate"]["dungeon"] == dungeon.id and {k: v for k, v in row["state"].items() if k != "label"} == row["view"]
-        assert row["state"]["label"] and "beat" not in str(row["state"]).lower()
-        assert 1 <= row["view"]["room"] <= row["view"]["rooms"] and "beat" not in row["view"] and "cycle" not in row["view"]
-        assert (row["unfed"], row["levies"], row["place"]) == (before["unfed"], before["levies"], before["place"])   # no hunger, no levy, no move
-        assert row["shift"] is None and row["asleep"] < 0
-        assert not {"famine", "raid", "levy", "crime", "encounter", "trap", "wild"} & set(row["kinds"]), row["kinds"]   # no world event reached them
-    assert [row["view"]["room"] for row in seen] == sorted(row["view"]["room"] for row in seen)
-    # out again: no trace, the world beat they went in at plus the one beat the entry was made in
-    assert "instances" not in world.settings and instance.inside(world, hero.id) is None and session.player_view(PLAYER)["instance"] is None
-    assert world.cycle == entered_at + 1
 
 
 # --- the news window, in a fast-forward --------------------------------------------------------------------------------------

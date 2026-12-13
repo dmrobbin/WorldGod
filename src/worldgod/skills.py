@@ -207,6 +207,8 @@ def update_passives(world, content, n: int) -> list[tuple]:
     from .mana import pool, reserved
     changes = []
     for person in sorted(world.npcs.values(), key=lambda p: p.id):
+        if person.away:
+            continue  # inside a dungeon: nothing in the world reaches them (instance.py)
         for sid in sorted(person.skills):
             spec = skill(content, sid)
             if spec["kind"] != "passive":

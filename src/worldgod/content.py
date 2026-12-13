@@ -251,6 +251,9 @@ def validate_content(c: Content) -> list[str]:
     dcfg = c.config.get("dungeons", {})
     if dcfg.get("min_fights", 1) < 1 or dcfg.get("max_camps", 0) < 0 or dcfg.get("min_fights", 1) > dcfg.get("max_rooms", 99):
         errors.append("config dungeons: min_fights must be 1 or more (and no more than max_rooms) and max_camps 0 or more")
+    dt = dcfg.get("time") or {}
+    if dt and not all(isinstance(dt.get(k), int) and dt[k] >= 1 for k in ("beats_per_room", "min_beats")):
+        errors.append("config dungeons.time: beats_per_room and min_beats must be whole numbers, 1 or more")
     bm = dcfg.get("boss_mutations") or {}
     if bm and (len(bm.get("count", [])) != 2 or not 0 <= bm["count"][0] <= bm["count"][1] or not bm.get("tiers")):
         errors.append("config dungeons.boss_mutations: count must be [fewest, most] (0 or more) and tiers must list the tiers allowed")

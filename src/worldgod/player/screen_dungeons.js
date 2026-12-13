@@ -40,7 +40,7 @@
         const blocked = x.can_enter ? '' : '<small class="reason">' + esc(x.why_not) + (x.next_step ? ' ' + esc(stepText(x.next_step)) + '.' : '') + '</small>';
         return '<label class="choice"><input type="radio" name="dungeon" data-fkey="d:' + esc(x.id) + '" value="' + esc(x.id) + '"' + (x.id === chosenDungeon ? ' checked' : '') + (x.can_enter ? '' : ' aria-disabled="true"') + '>' +
           '<span class="t"><b>' + esc(WG.pretty(x.theme)) + '</b><small>rank ' + esc(x.rank) + ' · ' + esc(x.feel) + (x.where ? ' · ' + esc(x.where) : '') +
-          (x.time ? ' · ' + esc(x.time.label) + ' away' : '') + '</small>' + blocked + '</span></label>';
+          (x.time ? ' · ' + esc(x.time.label) + ' away' : '') + (x.inside ? ' · about ' + esc(x.inside.label) + ' inside' : '') + (x.taken ? ' · taken by another party' : '') + '</small>' + blocked + '</span></label>';
       }).join('');
     }
     $('dungeonList').classList.toggle('scroll', d.dungeons.length > 0);
@@ -74,7 +74,7 @@
     $('companionCount').textContent = d.companions.length ? '(' + here + ' here' + (coming ? ', ' + coming + ' on the way' : '') + ')' : '';
     const shown = ordered.filter(c => !f || (c.name + ' ' + c.cls).toLowerCase().indexOf(f) >= 0);
     $('companionList').innerHTML = d.companions.length
-      ? (shown.length ? shown.map(c => '<label class="choice"><input type="checkbox" data-fkey="c:' + esc(c.id) + '" value="' + esc(c.id) + '"' + (chosenCompanions.has(c.id) ? ' checked' : '') + '>' +
+      ? (shown.length ? shown.map(c => '<label class="choice"><input type="checkbox" data-fkey="c:' + esc(c.id) + '" value="' + esc(c.id) + '"' + (chosenCompanions.has(c.id) ? ' checked' : '') + (c.away ? ' disabled' : '') + '>' +
         '<span class="t"><b>' + esc(c.name) + '</b><small>' + esc(WG.pretty(c.cls)) + (c.rank ? ' · rank ' + esc(c.rank) : '') + ' · ' + esc(companionState(c)) + '</small>' + WG.fitLine(c) + '</span></label>').join('')
         : '<p class="row-plain muted">No one matches. Clear the search to see everyone.</p>')
       : WG.empty('No one here can go with you', 'People you have met can go with you, and the guild hall keeps a roster of fighters you can choose from.');
@@ -251,6 +251,13 @@
     return '<li class="row-plain"><span><strong>' + (r.index + 1) + '. ' + kind + '</strong>' + what + retreat +
       (hp ? '<br><span class="muted">Party: ' + hp + '</span>' : '') + '</span></li>';
   }
+  // "While you were away": how long the world went on without the party, and the news it made (instance.news_while_away).
+  function awayHtml(a) {
+    if (!a) return '';
+    return '<h4 class="lab" id="awayHead">While you were away</h4>' +
+      '<p class="muted">' + esc(a.label) + ' passed (' + esc(a.from) + ' to ' + esc(a.to) + ').</p>' +
+      ((a.news || []).length ? '<ul class="away-news">' + a.news.map(n => '<li>' + esc(n) + '</li>').join('') + '</ul>' : '<p class="muted">Nothing of note happened.</p>');
+  }
   // The result of a run the character led: a dialog with what it paid, who fell or was hurt, and the next rank. No hit points, no power.
   function runCardHtml(s) {
     const r = s.rooms || {}, ch = s.chests || {};
@@ -270,7 +277,7 @@
       '<dt>Chests</dt><dd>' + chests + '</dd>' +
       '<dt>Fell</dt><dd>' + names(s.fell) + '</dd>' +
       (s.died && s.died.length ? '<dt>Did not come back</dt><dd>' + names(s.died) + '</dd>' : '') +
-      '<dt>Hurt</dt><dd>' + names(s.hurt) + '</dd></dl>' + rank;
+      '<dt>Hurt</dt><dd>' + names(s.hurt) + '</dd></dl>' + rank + awayHtml(s.away);
   }
   WG.showRunCard = function (s) {
     if (!s || !s.dungeon) return;

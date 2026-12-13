@@ -58,6 +58,9 @@ def _row(world, content, person, other, seen: dict | None) -> dict:
            "here": other.place == person.place and other.site == person.site,
            "in_party": follows, "look": knowledge.look(content, person.power, other.power), "condition": _condition(world, other),
            "last_seen": None, "step": None}
+    if other.away:  # inside a dungeon: not here, cannot be looked for, and the book says where they are
+        from .instance import away_note
+        row["here"], row["away"] = False, away_note(world, other)
     if seen:
         site = world.sites.get(seen["site"])
         place = world.places.get(seen["place"])
@@ -65,7 +68,7 @@ def _row(world, content, person, other, seen: dict | None) -> dict:
         where = (f"{place.name} in {site.name}" if place is not None and site is not None and site.kind == "settlement"
                  else place.name if place is not None else site.name if site is not None else "")
         row["last_seen"] = {"where": where, "beat": seen["beat"], "when": cal.label}
-        if not row["here"] and place is not None:
+        if not row["here"] and place is not None and not other.away:
             row["step"] = journal._walk_to(world, content, person, place, f"Look for {other.name}")
     return row
 

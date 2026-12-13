@@ -29,7 +29,7 @@ def is_stand_in(person) -> bool:
 def untouchable(person) -> bool:
     """A held or stand-in character cannot die, and cannot be harmed by a battle or an ordeal (Daryl's decision on the
     king: a player never comes back to a dead character). Orders from the realm still come from them."""
-    return is_held(person) or is_stand_in(person) or getattr(person, "asleep_until", -1) >= 0  # a sleeper is safe too
+    return is_held(person) or is_stand_in(person) or getattr(person, "asleep_until", -1) >= 0 or bool(getattr(person, "away", ""))  # a sleeper is safe too, and so is a party inside a dungeon (instance.py)
 
 
 def _say(world, person, text: str) -> None:

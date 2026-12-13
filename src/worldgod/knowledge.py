@@ -163,8 +163,8 @@ def known_people(world, content, person) -> set:
     from . import party
     known = set(person.met or []) | set(party.members(world, person.id))
     if person.place:  # whoever stands with them: they can be spoken to, and asked
-        known |= {o.id for o in world.npcs.values() if o.place == person.place and o.site == person.site and not o.hidden}
+        known |= {o.id for o in world.npcs.values() if o.place == person.place and o.site == person.site and not o.hidden and not o.away}
     place = world.places.get(person.place) if person.place else None
     if place is not None and place.kind == "guild_hall":
-        known |= {o.id for o in world.npcs.values() if o.region == person.region and o.zone in world.zones}  # the placed: a newcomer is on the roster at the next action tick
+        known |= {o.id for o in world.npcs.values() if o.region == person.region and o.zone in world.zones and not o.away}  # the placed: a newcomer is on the roster at the next action tick
     return known

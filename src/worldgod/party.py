@@ -109,6 +109,9 @@ def problem(world, content, leader, companion_ids: list) -> str:
             return f"{other.name} cannot join a party"
         if content.classes.get(other.cls, {}).get("caste") != "combat":
             return f"{other.name} is not a fighter"
+        if other.away:
+            from .instance import away_note
+            return f"{other.name} is {away_note(world, other)}"
         if other.held or other.stand_in or other.trip is not None:
             return f"{other.name} is not free to join"
         if cid in taken:

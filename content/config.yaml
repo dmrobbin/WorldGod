@@ -639,6 +639,9 @@ dungeons:                  # generated labyrinths of monsters and treasure, each
   expires_after: 2400      # beats before an uncleared dungeon collapses and returns its power to the god (2400 beats is 10 days)
   safe_room_before_boss: true  # the middle room before the boss is always a safe room where a camp kit works
   player_reserve_beats: 480   # a dungeon a player hears of or sets out for is theirs this long: the guilds' parties leave it alone (reservations.py)
+  time:                    # how long a run takes (instance.py): the party is away from the world that long, then comes out and the run's result lands
+    beats_per_room: 3      #   18 minutes a room, whatever happens in it
+    min_beats: 6           #   and never less than this (a short dungeon still takes an hour)
   build_interval: 5        # the dungeon god considers making a dungeon every this many cycles
   max_open: 3              # most open dungeons the god keeps at once
   max_reach: 3             # a dungeon lies within this many zones of a settlement: close enough to be reached

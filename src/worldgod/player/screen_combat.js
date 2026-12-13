@@ -70,6 +70,7 @@
   }
   function applyView(v) {
     if (!hasCharacter()) return;
+    if ('instance' in v && WG.state && JSON.stringify(WG.state.instance || null) !== JSON.stringify(v.instance || null)) { WG.state.instance = v.instance || null; WG.renderGoal(); }   // inside a dungeon: the header names it and the room
     ME = WG.state.character.id;
     if (v.fight != null && 'events' in v) {
       if (v.fight !== fightNo) {

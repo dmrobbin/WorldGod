@@ -68,7 +68,7 @@ def place_index(world) -> dict:
         index: dict[str, list] = {}
         for pid in sorted(world.npcs):
             place = world.npcs[pid].place
-            if place:
+            if place and not world.npcs[pid].away:  # a party inside a dungeon is not standing anywhere in the world (instance.py)
                 index.setdefault(place, []).append(pid)
         world.place_index = index
     return world.place_index
@@ -326,7 +326,7 @@ def settle(world, content, acted: dict | None = None) -> None:
     following = party.followers(world)  # a party's followers stay where their leader is (party.follow), whatever the clock says
     if acted is None:
         for person in sorted(world.npcs.values(), key=lambda n: n.id):
-            if "wild" in person.tags or person.trip is not None or person.id in following:
+            if "wild" in person.tags or person.trip is not None or person.id in following or person.away:  # (a party inside a dungeon stays where it went in)
                 continue
             if person.controlled_by:
                 if not person.zone:  # never placed (a migrated save): held people to the inn, the rest to the arrival place
@@ -335,11 +335,11 @@ def settle(world, content, acted: dict | None = None) -> None:
             _schedule(ctx, person)
     else:
         for person in sorted(world.npcs.values(), key=lambda n: n.id):  # anyone the actions just made (a hatchling) is placed now
-            if not person.zone and not person.controlled_by and "wild" not in person.tags:
+            if not person.zone and not person.controlled_by and "wild" not in person.tags and not person.away:
                 _schedule(ctx, person)
         for pid in sorted(acted):
             person = world.npcs.get(pid)
-            if person is None or person.controlled_by or "wild" in person.tags or person.trip is not None or pid in following:
+            if person is None or person.controlled_by or "wild" in person.tags or person.trip is not None or pid in following or person.away:
                 continue
             if not person.zone or world.zones[person.zone].region != person.region:
                 _schedule(ctx, person)  # the action moved their region (a caravan): settle them again where they are now

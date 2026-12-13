@@ -121,7 +121,7 @@
       }
       box.innerHTML = '<ul class="rows">' + d.dungeons.map(x => {
         const at = !!x.here;
-        const small = (x.where ? x.where : '') + (at ? ' · you are at its mouth' : x.time ? ' · ' + x.time.label + ' away' : '');
+        const small = (x.where ? x.where : '') + (at ? ' · you are at its mouth' : x.time ? ' · ' + x.time.label + ' away' : '') + (x.inside ? ' · about ' + x.inside.label + ' inside' : '') + (x.taken ? ' · taken by another party' : '');
         const verb = x.can_enter ? 'Enter' : dungeonVerb(x.next_step);
         return '<li><button type="button" class="row-btn no-icon" data-fkey="md-' + esc(x.id) + '" data-dungeon="' + esc(x.id) + '"><span class="t"><b>' + esc(WG.pretty(x.theme)) + '</b><small>' + esc(small) + '</small>' +
           (x.can_enter ? '' : '<small class="reason">' + esc(x.why_not) + '</small>') + '</span><span class="go"><span class="txt">' + esc(verb) + '</span>' + WG.icon('next') + '</span></button>' +

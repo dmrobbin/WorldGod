@@ -9,7 +9,7 @@ from worldgod import dungeon_ops, expedition
 from worldgod.combat import Combatant
 from worldgod.content import build_world, load_content
 from worldgod.cycle import Intent, run_cycle
-from worldgod.dungeon_choices import enter_dungeon
+from instance_helpers import enter_and_come_out as enter_dungeon
 from worldgod.expedition import rest_in_safe_room
 
 CONTENT_DIR = Path(__file__).resolve().parents[1] / "content"

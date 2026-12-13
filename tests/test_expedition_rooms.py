@@ -7,7 +7,7 @@ import pytest
 from worldgod import dungeon_ops
 from worldgod.content import build_world, load_content
 from worldgod.creation import make_into
-from worldgod.dungeon_choices import enter_dungeon
+from instance_helpers import enter_and_come_out as enter_dungeon
 
 CONTENT_DIR = Path(__file__).resolve().parents[1] / "content"
 KINDS = {"encounter", "boss", "trap", "camp", "treasure"}

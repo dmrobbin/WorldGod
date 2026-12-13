@@ -43,7 +43,7 @@ def test_long_run_demo_seed_digest_matches_pypy_312():
 # the party's choices end to end. CPython and PyPy give the same digest, so one pin serves both. History: e7b08f486dbb6f41 (no stat gates, 2026-12-11; was
 # d65dfd0ce71abec0 on CPython and 2130689a660d9b74 on PyPy), 09c1c915579ff715 (enemy intent: a foe's target is drawn at the end of its previous turn), then the value
 # below (several foes to a room: the dungeon's rooms hold more than one foe and each foe is weaker).
-EXPECTED_DUNGEON = "32c64b604f6e3360"  # 2026-12-12: dungeon layout rules (3 fights at least, no safe room before the first fight, at most 2), a safe room not offered to a party that is fresh, and mutations on every boss (was 6d1801766da4b3d5)
+EXPECTED_DUNGEON = "36711680a45bd527"  # 2026-12-12 (G9, the dungeon as an instance): the run takes world time (3 beats a room, 6 at least) and its result lands when the party comes out, so the run record, its beat and the world around it moved (was 32c64b604f6e3360). Before that, dungeon layout rules (3 fights at least, no safe room before the first fight, at most 2), a safe room not offered to a party that is fresh, and mutations on every boss (was 6d1801766da4b3d5)
 DUNGEON_SEED = "demo"
 DUNGEON_MAX_BEATS = 2000
 

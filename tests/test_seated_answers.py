@@ -81,7 +81,7 @@ def test_an_ability_the_turn_does_not_list_is_refused_and_a_turn_takes_one_answe
         session.combat_act("p1", {"kind": "brace"})  # answered already: a second click does not answer the next turn
     assert seat.actions.get_nowait() == {"kind": "brace"}
     assert seat.actions.empty()
-    assert session.combat_view("p1") == {"waiting": False}
+    assert session.combat_view("p1") == {"waiting": False, "instance": None}   # "instance": the page header reads it while the party is inside a dungeon
 
 
 def test_an_ability_is_taken_only_when_the_turn_lists_it_as_usable_and_in_reach(started):

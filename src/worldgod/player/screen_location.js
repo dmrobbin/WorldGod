@@ -416,7 +416,7 @@
           } else if (last.stopped_because === 'done' && WG.endedShort(last.detail)) {
             // a trip that did not arrive (could not go on, fled, beaten): said as a problem, never as a normal arrival
             say(last.detail, 'bad'); WG.toast('The trip ended short', last.detail, 'err');
-          } else if (last.stopped_because === 'done') say(last.detail || 'Done.', 'good');
+          } else if (last.stopped_because === 'done') say(last.detail || (last.run_summary ? 'You are out of the dungeon.' : 'Done.'), 'good');
           else { say(last.detail || 'Stopped.', 'bad'); WG.toast('Stopped', last.detail || last.stopped_because); }
           break;
         }

@@ -89,6 +89,11 @@ def requirements_met(action: dict, actor, world: World, target_id: str | None = 
     req = action.get("requires", {})
     effects = action.get("effects", {})
 
+    if getattr(actor, "away", ""):
+        return f"{actor.name} is inside a dungeon"  # (instance.py: away from the world until they come out)
+    if target_id is not None and target_id in world.npcs and world.npcs[target_id].away:
+        from .instance import away_note
+        return f"{world.npcs[target_id].name} is {away_note(world, world.npcs[target_id])}"
     wrong_place = venue_gap(action, actor, world)
     if wrong_place:
         return f"you need to be at the {world.content.places['kinds'][wrong_place]['label'].lower()} for that"

@@ -15,7 +15,12 @@ from .model import Event
 from .money import _balance, person_account, purse_of, transfer, treasury_of
 from .rules import is_human
 from .schedule import shielded
-from .playerchar import is_held  # a held character costs nothing: no food, rent, tax or wages (docs/PLAYABLE_PLAN.md)
+from .playerchar import is_held as _is_held  # a held character costs nothing: no food, rent, tax or wages (docs/PLAYABLE_PLAN.md)
+
+
+def is_held(person) -> bool:
+    """Costs nothing and is paid nothing: a held character, and a party inside a dungeon (instance.py), who are out of the world until they come out."""
+    return _is_held(person) or bool(getattr(person, "away", ""))
 from .retirees import is_retired
 
 
@@ -75,7 +80,7 @@ def buy_food(world, content, per_person: float, limit: float) -> float:
             plans.append((person, account, affordable))
     total = sum(units for _, _, units in plans)
     if total <= 0 and not free_units or limit <= 0:
-        world.unfed = {p.id for p in world.npcs.values() if is_human(world, p) and not is_retired(p)}
+        world.unfed = {p.id for p in world.npcs.values() if is_human(world, p) and not is_retired(p) and not p.away}
         return 0.0
     share = min(1.0, limit / total) if total > 0 else 1.0  # scale everyone back if the land cannot feed them all
     for person, account, units in plans:
@@ -83,7 +88,7 @@ def buy_food(world, content, per_person: float, limit: float) -> float:
         if dst is not None:
             transfer(world, account, dst, units * share * price, "food bought at market")
     # the hungry are those who could not get their full share: famine falls on them, not on the fed
-    world.unfed = {p.id for p in world.npcs.values() if is_human(world, p) and not is_retired(p)
+    world.unfed = {p.id for p in world.npcs.values() if is_human(world, p) and not is_retired(p) and not p.away
                    and min(per_person, plan_units.get(p.id, 0.0) * share) < per_person - 1e-9}
     return total * share + sum(free_units.values())
 
@@ -210,7 +215,7 @@ def public_spending(world, content) -> None:
         if faction.extinct or surplus <= 0:
             continue
         people = [p for p in sorted(world.npcs.values(), key=lambda p: p.id)
-                  if is_human(world, p) and world.regions[p.region].owner == faction.id]
+                  if is_human(world, p) and not p.away and world.regions[p.region].owner == faction.id]
         if not people:
             continue
         share = surplus * cfg["public_spending"] / len(people)

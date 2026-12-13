@@ -142,18 +142,44 @@ Daryl's decisions: dungeons are a separate instance; free rest in the open at ha
 - **Wait**: presets (1 hour, 3 hours, until morning, noon, evening, until a place opens, until a person arrives, custom) built in `playerview`, shown in a new Wait window (`screen_wait.js`). One Wait button replaces "Next beat" and "Or let time pass"; "Advance a beat" stays in World mode only. Presets live under the `wait:` block in config.
 - **Rest in the open**: a new player-only `rest_open` action, free, half the bed rate (`location.rest_open.share: 0.5`), 10 beats an hour, refused when busy, logged off or already rested. The Rest window gets "Rest until healed / rested / morning" (`rest.until_rows`, `screen_rest.js`).
 - **Stop reasons** (in `session.skip`, via `_needs_them`): class or hunt offer, hungry, levy paid, companion joined, left or caught up, goal changed. A place opening or closing is not a stop; the "until a place opens" preset covers it. The page treats these as calm stops (toast, no error).
-- **Dungeon instance** (`src/worldgod/instance.py`): `enter` and `leave`, with `note_room`, `inside` and `view`. `leave` raises `InstanceBroken` if the world clock moved or a held party field (region, sleep, shift, trip, hunger) changed. `session` refuses interact, queue_action, set_party, queue_move and queue_sleep for a character inside ("the world waits outside until you come out"). The page header shows "WORLD WAITS" and "Inside <dungeon> - room N of M".
+- **Dungeon instance** (`src/worldgod/instance.py`): rebuilt after the first cut, see "The dungeon instance" below.
 - **Page text**: every beat and real-time line from audit (a) fixed; the clock shows "Day N, HH:MM" only; `clockParts` reads `state.clock` (beats_per_day, minutes_per_beat) instead of a hard-coded 240 and 6; help entry `beat` is now "Time".
 - **Rumour trim fix**: `session.news_policy` gives the fast-forward trim the same 4-day news window as the daily trim. A 4-day fast-forward took 52.7 s against 54.9 s before (no slowdown) and kept 56,409 events instead of 13,989.
 - **Loading stall**: root cause found and fixed (below).
 
-### Finding: the instance equals today's behaviour
+### The dungeon instance (Daryl's correction: the world does not pause)
 
-A dungeon run was already outside world time: `expedition.run` blocks the sim thread inside one stage of one beat, so no NPC acts, nobody eats, no levy or world event touches the party while it runs. Nothing needed to move. The work was making that explicit (`instance.py`), guarding it, testing it, and removing any page copy that implied world time passes inside. The one beat charged at entry is kept: removing it would change cycle semantics and the digests.
+The first cut paused the world during a run. Daryl's correction: the outside world keeps running without the party in it, and the party is put back into the world at the current world time when it comes out.
+
+- **Going in** (`instance.send`): each member gets `person.away = <dungeon id>`, the dungeon gets `occupied_by = <party id>`, and a record goes into `world.settings["instances"][party_id]` with the members, `entered`, `return_at`, the room count, a snapshot (`held`) of the fields the world must not touch, and the payload (player: person and choices; guild: guild). `dungeon.last_entered` is set. The run itself is not played yet.
+- **How long** (`dungeons.time` in `content/config.yaml`): `beats_per_room: 3`, `min_beats: 6`. A run lasts `max(6, 3 * rooms)` beats (a two-room run is 36 minutes). Validated in `content.py`.
+- **Away means absent**: every sim loop that reads people skips `person.away`: hunger, levies, rent, wages and public spending (`treasury`), mana and wound recovery, passives, power drift, CPU decisions (`cycle._choose_all`), action targets (`_apply_action` and `rules.requirements_met` both refuse an away actor or target), `locations.place_index` and `settle`, `knowledge.known_people`, `people` (shown as "away in <dungeon>", no "Look for" step), party invites (`party.problem`), recruiting, `playerchar.untouchable`, `dungeon_ops` (an occupied dungeon neither expires nor regrows) and the journal ("In a dungeon").
+- **Occupied**: `refusals.enter_refusal` and `dungeon_choices.enter_dungeon` refuse with "another party is inside it right now". `session.dungeon_options` marks it `taken` and gives each dungeon an "about N inside" time; the dungeon window and the Main card say so. CPU guild parties (`adventuring._choose_party`) skip occupied dungeons.
+- **Coming out** (`instance.come_back`, first thing in the "Adventurers and wild creatures" stage, every beat): for each record due, `arrive` compares the snapshot to the members now; any field the world changed is reported as an "invariant" event (not raised), then the run is played (`expedition.run`, rng seeded from the entry) and its result is applied at that beat: dungeon status (cleared, boss down, regrow), loot, XP, coin, deaths, rank clears, the hold release, the expedition record, stash and training for guilds. `instance.leave` clears the flags and the record. A death inside is applied on exit, then the party is back in the world at the current world time.
+- **Player**: the seat skips until the party is out. While inside the header shows "Inside <dungeon> - room N of M", the clock shows "Away", and the goal button is "Carry on". Wait, queue and party changes are refused ("you are inside a dungeon: you can choose again when you come out"). A skip that ends on the exit gives the stop "done" with "You are out of the dungeon." The run card gets a "While you were away" section: the time that passed (with start and end clock) and up to four lines of news from the lore news kinds plus other parties' dungeon clears (or "Nothing of note happened."). The player's hold timer is released at entry (`reservations.release`).
+- **Saves**: the away flags, `occupied_by` and the record are plain world state, so a save made mid-run loads still away, and the run comes out at the same beat (tests: `saves.save/load` and `session.save_slot/load_slot`).
+- **Multi-seat**: only the seat whose character is away is held; the others carry on, and the skip loop does not evaluate stop reasons for an away seat.
+- **Empirical check that the world does not touch them**: `away1.py` and `away2.py` (scratchpad) ran guild runs and a forced 520-beat absence over two slow ticks: no member field changed, no event named a member, no `unfed` entry, no invariant event. This found two leaks (power drift in `balance.update_balance`, and `locations.settle` placing an away person), both fixed.
 
 ### Digests
 
-No digest moved. The 30-cycle playtest is `e49d315290805e39`, the age digest is `017ccc5493995150` and the scripted dungeon digest is `32c64b604f6e3360`, all as pinned (`test_determinism_pypy` passes). Reasons: `rest_open` is player-only (CPU agents cannot pick it), the new durations equal the old values, `arm_up` is a player-menu action only, and the instance adds no key or record to world state or the expedition record. The per-room dungeon time proposed in the plan (the only digest-moving step) was dropped by Daryl's decision.
+- The 30-beat age digest is unchanged: `017ccc5493995150`.
+- The 30-cycle playtest is unchanged: `e49d315290805e39` (no dungeon run completes inside it).
+- The scripted dungeon moved: `32c64b604f6e3360` to `36711680a45bd527` (outcome still "cleared"; also reproduced on CPython). Reason: the run now takes world time and its result lands at the exit beat (792 entry, 802 exit) instead of the entry beat, so the expedition record, its beat and everything the world did in between moved. Re-pinned in `tests/test_determinism_pypy.py` with that reason in the comment.
+
+### The 100-day bar, before and after
+
+`tests/balance/harness.py --days 100` on seeds alpha, beta and gamma, same code except the instance change (population at day 100, deaths, famine events, crown treasury mean, brood treasury):
+
+| Seed | Population | Deaths | Famine events | Crown treasury mean | Brood treasury |
+|---|---|---|---|---|---|
+| alpha | 530 to 531 | 948 to 950 | 399 to 399 | 2969 to 2969 | 30 to 30 |
+| beta | 573 to 541 | 1004 to 979 | 400 to 400 | 2901 to 2900 | 36 to 36 |
+| gamma | 549 to 533 | 995 to 974 | 399 to 399 | 2916 to 2910 | 31 to 31 |
+
+Famine and treasuries do not move. Population and deaths move on beta and gamma (largest day-by-day gap 43 and 23 people) because CPU parties that are away are no longer acted on by the world for the run's duration and their results land later, which changes the history from the first run on (a different path, not a visible change of rate; I did not trace which individual events differ). The earlier steps of this project moved the bar by similar amounts (for example 527 to 580 in `docs/COMBAT_FEEL.md`). No seed shows a trend (alpha is flat, beta and gamma are about 5 percent lower with fewer deaths).
+
+CPU dungeon runs over the same 100 days (`s6_tally`; every CPU party is rank F in that window): alpha 12 to 16 runs (all cleared), beta 16 to 16, gamma 18 to 18; no deaths in any run before or after. Alpha has four more runs in the window; I did not trace why. A run keeps a party away 6 to 9 beats against 240 a day, so the absence itself is small.
 
 ### The Loading stall
 
@@ -161,9 +187,17 @@ Reads made while a beat runs could raise `RuntimeError: dictionary changed size 
 
 ### Tests
 
-`tests/test_time_g9.py` (25 tests): durations table, `arm_up` instant, table validation, open rest and its refusals, CPU never rests, `until_rows`, Wait presets and clock state, each stop reason run for real (class offer, hunt elder, hungry, levy, companion join, leave and catch-up, goal change), a sleeper keeping the night, a place opening not stopping, the instance (enter and leave checks, a real dungeon run with the world cycle unchanged inside, guards, no world events, no trace afterwards), the news-window trim, and the read retry (unit and over HTTP). Existing tests moved to `costs.beats_of`. Pages checked with Playwright at 1280 and 375: no console or page errors, no overflow, Wait window, custom wait, Rest until healed, a real class offer stopping "Until evening", the dungeon header.
+`tests/test_time_g9.py` (25 tests): durations table, `arm_up` instant, table validation, open rest and its refusals, CPU never rests, `until_rows`, Wait presets and clock state, each stop reason run for real (class offer, hunt elder, hungry, levy, companion join, leave and catch-up, goal change), a sleeper keeping the night, a place opening not stopping, the news-window trim, and the read retry (unit and over HTTP). Existing tests moved to `costs.beats_of`. `tests/test_instance_g9.py` (new, 15 tests) covers the instance: going in marks away and occupied, minimum duration, the world running over a window that includes a slow tick with nothing touching the members, away refusals, no CPU decisions for away people, a guild party away and back, an occupied dungeon neither expiring nor regrowing, a death inside applied on exit, saves mid-away (world and session), the player's run with news, the dungeon shown as taken, an away companion, and a two-seat game with one seat away. `tests/instance_helpers.py` gives the older dungeon tests `enter_and_come_out`. Pages checked with Playwright at 1280 and 375: no console or page errors, no overflow, Wait window, custom wait, Rest until healed, a real class offer stopping "Until evening", the dungeon header.
+
+### Full suite
+
+PyPy, all tests: 2026 passed, 27 skipped, 2 failed on the first run. Both failures were exact-shape asserts on `combat_view` (it now carries `"instance"`); the tests were updated and pass. `RUN_SLOW` determinism pins pass (age and playtest unchanged, dungeon re-pinned; the dungeon digest also reproduces on CPython). Pages checked with Playwright at 1280 and 375: enter, play the rooms, header "Inside Spider Hollows - room N of M" with the clock "Away", outro, run card with "While you were away", log "You are out of the dungeon.", dungeon gone from the board; no console or page errors, no overflow.
 
 ### Remaining risks
+
+- The "news" lines in "While you were away" are tested at engine level only; on the page a run only shows "Nothing of note happened" because nothing newsworthy fits in 36 minutes at the start of a game.
+- A page-level load of a save made mid-run and the "Carry on" button are tested through the session, not on the page.
+- The bar moved on beta and gamma (population down about 5 percent, deaths down about 2 percent); it is a different history, not a traced cause.
 
 - Hungry and levy stops are verified at the engine level only, not on the page (the page path is shared with the verified offer stop).
 - Stop tuning is a guess until played: a wait may feel fussy or too quiet.

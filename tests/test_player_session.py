@@ -80,7 +80,7 @@ def test_a_pending_pick_is_asked_before_the_cycle_and_answered_once(started):
 def test_a_combat_choice_is_only_taken_on_the_players_turn_and_for_a_listed_target(started):
     session.create_character("p1", {"name": "Tess", "classes": [_first_class()]})
     seat = session.current()[0].settings["seats"]["p1"]
-    assert session.combat_view("p1") == {"waiting": False}
+    assert session.combat_view("p1") == {"waiting": False, "instance": None}   # "instance": the page header reads it while the party is inside a dungeon
     with pytest.raises(ValueError):
         session.combat_act("p1", {"kind": "brace"})
     seat.waiting_for = "tess"  # what the fight sets while it waits on this player's turn

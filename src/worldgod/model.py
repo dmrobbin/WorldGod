@@ -117,6 +117,7 @@ class NPC:
     pending_picks: list = field(default_factory=list)  # picks a level-up offered a controlled person, awaiting an answer
     held: bool = False      # a controlled person who logged off in a town: costs nothing while held (see playerchar.py)
     stand_in: bool = False  # a controlled person absent too long: upkeep still applies, but nothing can affect them
+    away: str = ""           # the dungeon this person is inside right now (instance.py): out of the world's sim until they come out; empty when in the world
     inventory: dict[str, float] = field(default_factory=dict)
     mp: float = 0.0                                          # current mana
     skills: list[str] = field(default_factory=list)          # skills learned
@@ -426,6 +427,7 @@ class Dungeon:
     last_entered: int = -1      # the last cycle a party went in (-1: never)
     chest_budget: float = 0.0   # the extra gold its chests are rolled from (see chests.py)
     chests_rolled: bool = False  # the chests are due when a party first goes in; once rolled they stay
+    occupied_by: str = ""        # the party inside it now (instance.py): no other party may go in, and it neither collapses nor refills meanwhile
 
 
 @dataclass
@@ -612,7 +614,7 @@ class World:
         """Everyone in a region, sorted by id. During a decision phase this is read from the region index."""
         if self.region_npcs is not None:
             return self.region_npcs.get(region_id, [])
-        return sorted((n for n in self.npcs.values() if n.region == region_id), key=lambda n: n.id)
+        return sorted((n for n in self.npcs.values() if n.region == region_id and not n.away), key=lambda n: n.id)
 
     def person(self, npc_id: str | None) -> NPC | None:
         """A living or fallen person by id, or None."""

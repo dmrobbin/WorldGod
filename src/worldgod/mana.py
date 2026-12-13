@@ -43,4 +43,6 @@ def rest(world, person) -> None:
 def regenerate(world, content) -> None:
     """Each cycle, every person recovers mana up to their pool (what is not reserved)."""
     for person in world.npcs.values():
+        if person.away:
+            continue  # inside a dungeon: nothing in the world reaches them (instance.py)
         person.mp = min(pool(world, person), person.mp + content.config["mana"]["regen"])

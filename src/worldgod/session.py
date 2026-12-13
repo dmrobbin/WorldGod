@@ -354,9 +354,9 @@ def queue_action(player_id: str, action_id: str, target_id) -> dict:
 
 
 def _outside(world, person) -> None:
-    """A character inside a dungeon is out of the world's time (instance.py): nothing from outside is chosen for them until they come out."""
+    """A character inside a dungeon is away from the world (instance.py): nothing from outside is chosen for them until they come out."""
     if instance.inside(world, person.id):
-        raise ValueError("you are inside a dungeon: the world waits outside until you come out")
+        raise ValueError("you are inside a dungeon: you can choose again when you come out")
 
 
 def interact(player_id: str, action_id: str, target_id, choices: dict | None = None) -> dict:
@@ -491,7 +491,8 @@ def _instance_view(world, person_id: str) -> dict | None:
     inside = instance.view(world, person_id)
     if inside is not None:
         dungeon = world.dungeons.get(inside["dungeon"])
-        inside["label"] = title_case(dungeon.theme) if dungeon is not None else "a dungeon"
+        site = world.sites.get(f"dungeon:{dungeon.id}") if dungeon is not None else None
+        inside["label"] = site.name if site is not None else title_case(dungeon.theme) if dungeon is not None else "a dungeon"   # the name the board and the window use ("Spider Hollows"), not its kind
     return inside
 
 
@@ -791,6 +792,9 @@ def combat_view(player_id: str, since: int | None = None, fight: int | None = No
     beginning. The events outlive the turn: they are sent while the fight runs between the player's turns, and after it ends.
     A foe's numbers are not the player's to count: its hit points come as a condition and a bar, as in the turn itself (knowledge.combat_events_for_player)."""
     out = _combat_turn(player_id)
+    world_now = _state["world"]
+    person_now = _state["characters"].get(player_id)
+    out["instance"] = _instance_view(world_now, person_now) if world_now is not None and person_now else None  # inside a dungeon: the page's header says so ("room 2 of 5") while the fights are played
     seat = _seat_of(player_id)
     if since is None or seat is None or seat.events is None:
         return out
@@ -1016,8 +1020,8 @@ def dungeon_options(player_id: str) -> dict:
     for d in world.dungeons.values():
         if d.status != "open" or not known_to(person, d):
             continue
-        busy = person.trip is not None or bool(person.shift) or person.asleep_until >= 0
-        why = "they are busy" if busy else why_not(d)  # on a trip, a shift or asleep: nothing to do about the mouth until that is over
+        busy = person.trip is not None or bool(person.shift) or person.asleep_until >= 0 or bool(person.away)
+        why = "they are busy" if busy else ("another party is inside it right now" if d.occupied_by else why_not(d))  # on a trip, a shift or asleep: nothing to do about the mouth until that is over
         site = world.sites.get(f"dungeon:{d.id}")
         missing, step = refusals.enter_refusal(world, content, person, d, why) if why else ([], None)
         if why and "mouth" in why and have < size["min"] and step is not None and step["kind"] == "move":
@@ -1031,7 +1035,8 @@ def dungeon_options(player_id: str) -> dict:
                          "name": f"{upfirst(site.name if site is not None else d.theme.replace('_', ' '))}, rank {d.rank}",
                          "where": names.get(d.zone, d.zone), "feel": knowledge.difficulty(content, d, own_rank), "rank": d.rank,
                          "here": site is not None and person.site == site.id,
-                         "can_enter": not why, "why_not": why,
+                         "inside": {"beats": instance.duration(content, d), "label": costs.duration_label(instance.duration(content, d), content)},  # how long a run takes (the world goes on that long without them)
+                         "can_enter": not why, "why_not": why, "taken": bool(d.occupied_by),   # a party is inside it now: the board shows it as taken
                          "missing": missing, "next_step": step,
                          "time": {"kind": "timed", "beats": beats, "label": costs.duration_label(beats, content)} if beats else None})
         if knowledge.god():
@@ -1054,6 +1059,10 @@ def dungeon_options(player_id: str) -> dict:
     for entry in companions:
         other = world.npcs[entry["id"]]
         entry["rank"] = ranks.party_rank(content, [other])  # the guild's roster: a name, a class and a rank, and nothing more
+        if other.away:  # inside a dungeon: neither here nor coming, and not to be named
+            entry["here"], entry["coming"], entry["away"] = False, False, True
+            entry["label"] = instance.away_note(world, other)
+            continue
         if entry["coming"]:
             entry["label"] = f"on the way, about {costs.duration_label(entry['arrives_in'], content)}"
         elif entry["here"]:
@@ -1107,6 +1116,8 @@ def queue_enter(player_id: str, dungeon_id: str, companion_ids: list | None, cho
     for cid in companion_ids:
         if cid not in known:
             raise ValueError(f"{cid} is not in the region to go with them")
+        if world.npcs[cid].away:
+            raise ValueError(f"{world.npcs[cid].name} is {instance.away_note(world, world.npcs[cid])}")
     absent = [cid for cid in companion_ids if not known[cid]["here"]]  # location.rules.player.companion: place: they must stand with the character
     if absent:
         from . import refusals
@@ -1472,14 +1483,14 @@ HOSTILE_KINDS = frozenset({"raid", "crime", "encounter", "trap", "wild", "battle
 
 
 def _active(person) -> bool:
-    """Whether the character is in the middle of something that takes time: a shift, a trip or a night's sleep."""
-    return bool(person.shift or person.trip or person.asleep_until >= 0)
+    """Whether the character is in the middle of something that takes time: a shift, a trip, a night's sleep or a run through a dungeon."""
+    return bool(person.shift or person.trip or person.asleep_until >= 0 or person.away)
 
 
 def _first_goal(world, person, options: dict) -> dict | None:
     """The first thing the journal would tell this character to do ({"id", "text", "step"}), for one who is free to do it; None while they are busy."""
     from . import journal
-    if person.shift or person.trip is not None or person.asleep_until >= 0:
+    if person.shift or person.trip is not None or person.asleep_until >= 0 or person.away:
         return None
     found = journal.goals(world, world.content, person, options, offers.view(world, world.content, person))
     return found[0] if found else None
@@ -1644,6 +1655,7 @@ def skip(player_id: str, until: dict | None = None, choose: dict | None = None) 
             before[pid] = _watch(world, world.npcs[st["person"]], pid)
             queued_bed = _state["moves"].get(pid)
             before[pid]["bed"] = world.npcs[st["person"]].asleep_until >= 0 or (queued_bed is not None and queued_bed.kind == "sleep")  # asleep, or going to bed this beat
+            before[pid]["inside"] = bool(world.npcs[st["person"]].away) or pid in _state["enters"]  # in a dungeon, or going in on this beat
         ran_from = len(world.events)
         try:
             result = _advance(1)
@@ -1661,6 +1673,8 @@ def skip(player_id: str, until: dict | None = None, choose: dict | None = None) 
             if person is None:
                 st["reason"], st["detail"] = "fallen", "the character is gone"
                 continue
+            if person.away:  # inside a dungeon: the world goes on without them and nothing of it reaches them; the beats go by until they come out (instance.py)
+                continue
             after = _watch(world, person, pid, look_for_dungeons=world.cycle % action_every == 0)
             opened = after["dungeons"] - st["dungeons"] if after["dungeons"] is not None else set()
             goal_before = st["goal"]
@@ -1668,10 +1682,13 @@ def skip(player_id: str, until: dict | None = None, choose: dict | None = None) 
                 st["dungeons"] = after["dungeons"]
                 st["goal"] = after["goal"]
             hostile = next((e for e in beat_events if e.kind in HOSTILE_KINDS and e.actor != person.id and person.name in e.text), None)
+            came_out = before[pid]["inside"] and not person.away and any(r.get("entered_by") == person.id and r.get("cycle") == world.cycle for r in world.expeditions[-3:])
             finished = st["had"] and not _active(person)  # a chunk of an activity (until: beats) also stops when the activity ends
             b = before[pid]
             asleep = person.asleep_until >= 0 or b["bed"]  # a sleeper, or one going to bed: only a real threat stops a night (below)
-            if hostile is not None:
+            if came_out:  # out of the dungeon: the run's card says how it went (and how long they were away), so that is what the skip ends on
+                st["reason"], st["detail"] = "done", "You are out of the dungeon."
+            elif hostile is not None:
                 st["reason"], st["detail"] = "attacked", hostile.text
             elif after["hp"] != b["hp"] and (after["hp"] >= 0 and (b["hp"] < 0 or after["hp"] < b["hp"])) or after["harm"] != b["harm"]:
                 st["reason"], st["detail"] = "hurt", person.cause_of_harm or "they were hurt"

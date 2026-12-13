@@ -200,6 +200,8 @@ def run_cycle(world: World, content, player_intents=(), progress=None) -> list[E
     if due.action:  # a few actions send a person somewhere: the second pass of the tick
         settle(world, content, {i.actor_id: (i.action_id, i.target_id) for i in npc_intents if i.kind == "action"})
     prog.stage("Adventurers and wild creatures")
+    from .instance import come_back
+    come_back(world, content, n)             # every beat: the parties whose time in a dungeon is up come out, and their runs are settled now
     if due.action:
         adventure(world, content, n)         # guilds enlist, rest, send parties into dungeons, and buy their loot
         resolve_deaths(world, content, n)
@@ -278,7 +280,8 @@ def _npc_intents(world: World, content, rng, prog=None) -> list[Intent]:
     # Who is in each region, sorted by id, so choices look up a region's people instead of scanning everyone.
     world.region_npcs = {r: [] for r in world.regions}
     for n in sorted(world.npcs.values(), key=lambda n: n.id):
-        world.region_npcs.setdefault(n.region, []).append(n)
+        if not n.away:  # the party inside a dungeon is not in the region (instance.py)
+            world.region_npcs.setdefault(n.region, []).append(n)
     world.decision_memo = {}  # passive totals and worn gear, looked up once each for this phase
     try:
         return _choose_all(world, content, rng, prog)
@@ -294,7 +297,7 @@ def _choose_all(world: World, content, rng, prog=None) -> list[Intent]:
     for i, npc in enumerate(people):
         if prog is not None and i % 25 == 0:
             prog.within("Deciding what people do", i, len(people))
-        if npc.controlled_by:  # a player's character acts only on the player's choices, never the CPU's
+        if npc.controlled_by or npc.away:  # a player's character acts only on the player's choices, never the CPU's; a party inside a dungeon does nothing in the world
             continue
         if npc.id in world.refusing:  # unpaid employees do not work this cycle
             continue
@@ -354,7 +357,7 @@ def _apply_action(intent: Intent, world: World, content, rng, n: int) -> None:
                actor=intent.actor_id, action=intent.action_id)
         return
     target = world.npcs.get(intent.target_id) if intent.target_id else None
-    if target is not None and (getattr(target, "stand_in", False) or getattr(target, "asleep_until", -1) >= 0):  # a stand-in or a sleeper cannot be affected by other people's actions
+    if target is not None and (getattr(target, "stand_in", False) or getattr(target, "asleep_until", -1) >= 0 or getattr(target, "away", "")):  # a stand-in, a sleeper or a party inside a dungeon cannot be affected by other people's actions
         _event(world, n, "failed", f"{intent.actor_id} could not act: {target.name} cannot be affected.",
                actor=intent.actor_id, action=intent.action_id)
         return
@@ -504,8 +507,7 @@ def _enter(intent: Intent, world: World, content, n: int) -> None:
     else:
         dungeon = world.dungeons.get(record["dungeon"])  # the dungeon by name ("Sunken Crypt, rank F"), not by id (its site is gone once it is cleared)
         name = f"{string.capwords(content.dungeons['themes'].get(dungeon.theme, {}).get('label', dungeon.theme))}, rank {dungeon.rank}" if dungeon is not None else record["dungeon"]
-        _event(world, n, "dungeon", f"{person.name} enters {name}: {record['outcome']}.",
-               actor=person.id, action="enter")
+        _event(world, n, "dungeon", f"{person.name} goes into {name}.", actor=person.id, action="enter")  # they are away from here: the run is played out when their time is up (instance.py)
 
 
 def _drop_for_sleepers(world: World, intents: list, n: int) -> list:

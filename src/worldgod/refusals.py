@@ -325,8 +325,10 @@ def sleep_refusal(world, content, person, places: dict) -> tuple[list, dict | No
 def enter_refusal(world, content, person, dungeon, why: str) -> tuple[list, dict | None]:
     """(missing, next_step) for a dungeon the person cannot go into now. `why` is the old one-line reason. Away from the mouth the next step is
     the trip there (to the dungeon's site, which `exits.sites` lists with the same id); too high a rank says what rank is needed; busy says so."""
-    if person.trip is not None or person.shift or person.asleep_until >= 0:
+    if person.trip is not None or person.shift or person.asleep_until >= 0 or person.away:
         return [{"what": "busy", "label": why}], None
+    if dungeon.occupied_by:
+        return [{"what": "other", "label": upfirst(why)}], None  # another party is inside: nothing to do but wait
     site = world.sites.get(f"dungeon:{dungeon.id}")
     if "mouth" in why and site is not None:
         have = world.sites[person.site].name if person.site in world.sites else "the open country"

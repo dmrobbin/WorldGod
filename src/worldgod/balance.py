@@ -18,6 +18,8 @@ def update_balance(world, content) -> tuple[list[str], BalanceRecord]:
     # People's power and coin drift back to their own starting values, so no one snowballs forever.
     # A blessed person drifts back to base plus the blessing's boost, so the boost holds while the blessing does.
     for npc in world.npcs.values():
+        if npc.away:
+            continue  # inside a dungeon: nothing in the world reaches them (instance.py)
         blessing_boost = sum(c.boost for c in world.champions if c.npc_id == npc.id)
         target = npc.base_power + blessing_boost
         npc.power += (target - npc.power) * cfg["faction_decay"]

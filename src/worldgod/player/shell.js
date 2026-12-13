@@ -92,20 +92,21 @@
     $('goalStep').hidden = true;
     $('goalStop').hidden = !(WG.skipBusy && !WG.skipBusy.stop);
     // A held activity (a hunt, a lesson, a rest) with no run going on: it waits for the player to carry on, not on a reload.
-    $('goalGo').hidden = !(mode === 'play' && s && s.location && s.location.shift && !WG.skipBusy && !WG.combatActive && !(s.prompts || []).length);
+    $('goalGo').hidden = !(mode === 'play' && s && s.location && (s.location.shift || s.instance) && !WG.skipBusy && !WG.combatActive && !(s.prompts || []).length);
     const c = s && s.character;
     $('whoLine').textContent = c ? c.name + ' · ' + pretty(c.cls) + ' · level ' + c.level : 'WorldGod';
     const loc = s && s.location;
     const where = loc && (loc.place ? loc.place.name : loc.site ? loc.site.name : null);
-    $('placeName').textContent = c && s.instance ? 'Inside ' + s.instance.label + (s.instance.room ? ' · room ' + s.instance.room + ' of ' + s.instance.rooms : '')
+    $('placeName').textContent = c && s.instance ? 'Inside ' + s.instance.label + (s.instance.room ? ' · room ' + s.instance.room + ' of ' + s.instance.rooms : ' · away')
       : c ? (where || c.region_name || pretty(c.region)) : (mode === 'create' ? 'New character' : (mode === 'nosession' ? 'No session' : 'Loading'));
     if (s && s.started && typeof s.cycle === 'number') {
       const p = WG.clockParts(s.cycle);
-      $('clockDay').textContent = 'Day ' + p.day;
-      $('clockTime').textContent = p.hh + ':' + p.mm + ' · ' + (s.time && s.time.phase ? pretty(s.time.phase) : p.part);
-      $('clockBeat').textContent = s.instance ? 'world waits' : '';   // the clock is the world's: while the party is in a dungeon it does not run
-      $('clockCell').title = WG.clockOf(s.cycle);
-      $('goalClock').textContent = 'Day ' + p.day + ' · ' + p.hh + ':' + p.mm;   // the phone has no clock cell; the goal line carries the time
+      const away = !!s.instance;   // the party is in a dungeon: the world goes on without them, so its clock is not theirs to read until they are out
+      $('clockDay').textContent = away ? 'Away' : 'Day ' + p.day;
+      $('clockTime').textContent = away ? 'in the dungeon' : p.hh + ':' + p.mm + ' · ' + (s.time && s.time.phase ? pretty(s.time.phase) : p.part);
+      $('clockBeat').textContent = '';
+      $('clockCell').title = away ? 'The world goes on without you while you are in the dungeon' : WG.clockOf(s.cycle);
+      $('goalClock').textContent = away ? 'Away' : 'Day ' + p.day + ' · ' + p.hh + ':' + p.mm;   // the phone has no clock cell; the goal line carries the time
     } else {
       $('clockDay').textContent = 'Day';
       $('clockTime').textContent = '--:--';
@@ -120,6 +121,7 @@
       const loc = s.location;
       if ((s.prompts || []).length) WG.setGoal('Next', 'Answer the choice waiting for you');
       else if (WG.skipBusy && WG.skipBusy.progress) WG.setGoal('Now', WG.skipBusy.progress);
+      else if (s.instance) WG.setGoal('Now', 'Your party is inside ' + s.instance.label + '. Carry on to see how the run goes');
       else if (loc && loc.asleep) WG.setGoal('Now', 'Asleep until ' + loc.asleep.until + '. Nothing you choose happens until you wake');
       else if (loc && loc.trip) WG.setGoal('Now', 'On the road, about ' + WG.minutesText(loc.trip.beats_left) + ' to go');
       else if (loc && loc.shift) WG.setGoal('Now', WG.busyText(loc));
@@ -139,7 +141,7 @@
   WG.renderGoal = renderHeader;
   // Stop lives in the goal bar, so it is there on every screen while a timed choice runs (walk, shift, sleep, wait).
   $('goalStop').addEventListener('click', () => { WG.stopTimed(); $('goalStop').hidden = true; $('goalText').textContent = 'Stopping after this stretch…'; });
-  $('goalGo').addEventListener('click', () => { const sh = WG.state && WG.state.location && WG.state.location.shift; if (sh) WG.runTimed(null, null, sh.label); });
+  $('goalGo').addEventListener('click', () => { const sh = WG.state && WG.state.location && WG.state.location.shift; if (WG.state && WG.state.instance) WG.runTimed(null, null, 'Going on'); else if (sh) WG.runTimed(null, null, sh.label); });
   // The goal's step runs the way any next step does (WG.doStep). Busy until the answer; the page redraws with the new state.
   $('goalStep').addEventListener('click', async () => {
     const g = WG.state && WG.state.goal;
