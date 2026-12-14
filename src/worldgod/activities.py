@@ -84,17 +84,15 @@ def hunt_preview(world, content, person, band) -> dict:
     from .combat import combatant_of_person
     cfg = content.config["wild"]["hunt"]
     used, kinds = wild.ready_kinds(content, band, person.level)
-    over = cfg["cap_over"]["newbie" if person.level <= cfg["newbie_levels"] else "after"]
     own = combatant_of_person(world, person)
     powers = []
     for k in kinds:
-        level, scale = wild.fair_stand(content, k, person.level, over)
-        f = wild.combatant_of_wild(content, k, "p", k, level=level, scale=scale)
+        f = wild.combatant_of_wild(content, k, "p", k, level=person.level)  # the stage at the hunter's own level, as a hunt will meet it
         powers.append(f.max_hp * f.attack)
     mean = sum(powers) / len(powers) if powers else 0.0
     loot = sorted({item.replace("_", " ") for k in kinds for item in (content.wild[k].get("drops") or {})})
     return {"title": f"Hunt {cfg['bands'][band]}", "look": knowledge.look(content, own.max_hp * max(own.attack, 0.1), mean),
-            "may_meet": sorted(content.wild[k]["label"] for k in kinds), "may_leave": loot, "beats": costs.beats_of(content, "hunt_wild"),
+            "may_meet": sorted(wild.stage_spec(content, k)[2].get("label", k) for k in kinds), "may_leave": loot, "beats": costs.beats_of(content, "hunt_wild"),
             "flee": "You can break off the fight on your turn, and nothing is lost."}
 
 

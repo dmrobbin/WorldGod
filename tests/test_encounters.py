@@ -11,7 +11,7 @@ from worldgod.content import build_world, load_content
 from worldgod.invariants import check_invariants, position_problems
 from worldgod.model import NPC
 from worldgod.seat import Seat
-from worldgod.wild import RATING_LEVEL, combatant_of_wild
+from worldgod.wild import combatant_of_wild
 
 CONTENT_DIR = Path(__file__).resolve().parents[1] / "content"
 CAPITAL = "settlement:capital-capital"
@@ -60,13 +60,12 @@ def _creature(world, kind, zone, key="wild-test"):
 
 # --- the fighter -----------------------------------------------------------------------------------------------------
 
-def test_a_wild_creature_is_a_fighter_built_from_its_wild_yaml_entry(content):
-    spec = content.wild["wandering_spirit"]
-    f = combatant_of_wild(content, "wandering_spirit", "x", "Wandering spirit")
+def test_a_wild_creature_is_a_fighter_built_from_its_line_stage(content):
+    f = combatant_of_wild(content, "spirit", "x", "Spirit", level=3)
     cfg = content.config["combat"]
-    assert f.hp == f.max_hp == cfg["base_hp"] + cfg["hp_per_con"] * spec["stats"]["CON"] + cfg["hp_per_level"] * RATING_LEVEL[spec["rating"]]
-    assert f.attack == cfg["base_attack"] + cfg["attack_per_str"] * spec["stats"]["STR"] and f.side == "foes"
-    assert f.abilities == spec["abilities"] and f.stats["WIS"] == 8 and f.armour == 0.0
+    assert f.hp == f.max_hp == pytest.approx(cfg["base_hp"] + cfg["hp_per_con"] * f.stats["CON"] + cfg["hp_per_level"] * 3)  # the combat rules' hit points, for its level and constitution
+    assert f.attack > cfg["base_attack"] and f.side == "foes" and f.level == 3 and f.rank == "F"
+    assert f.abilities == ["hex", "greater_hex", "garrote"] and f.stats["WIS"] > 8  # the Spirit stage's skills, from its line
 
 
 def test_every_wild_kind_makes_a_fighter_with_known_abilities(content):
@@ -87,8 +86,8 @@ def test_a_spawned_wild_creature_remembers_which_kind_it_is(content):
 # --- the road --------------------------------------------------------------------------------------------------------
 
 def _worm(content):
-    """What a hard fight would be: a great worm at its own level and full strength, as a representative."""
-    return {"kind": "great_worm", "name": "Great worm", "label": "Great worm", "rating": "A", "level": 22, "scale": 1.0, "surprise": False, "band": "far", "warning": ""}
+    """What a hard fight would be: a storm elemental at level 22, as a representative."""
+    return {**wild._member(content, "storm_elemental", "storm_elemental", 22, "Storm elemental"), "band": "far", "warning": "", "adds": []}
 
 
 @pytest.fixture
@@ -100,7 +99,7 @@ def hard(monkeypatch, content):
 def test_a_creature_roaming_the_zone_is_always_met_but_it_is_a_representative_that_is_fought_and_the_creature_stays(world, content):
     hero = _hero(world, content)
     zone, came = _stand_on_the_road(world, hero)
-    creature = _creature(world, "wandering_spirit", zone)
+    creature = _creature(world, "spirit", zone)
     hero.trip = object()
     encounters.meet(world, content, hero, zone, came, 7)
     assert creature.id in world.npcs  # a win does not thin the pool: the representative stood for the kind
@@ -114,7 +113,7 @@ def test_a_zone_with_a_settlement_is_never_an_encounter(world, content):
     hero = _hero(world, content)
     zone = "z2-3"
     assert world.zones[zone].settlement
-    _creature(world, "great_worm", zone)
+    _creature(world, "storm_elemental", zone)
     encounters.meet(world, content, hero, zone, "z2-4", 3)
     assert not [e for e in world.events if e.kind == "encounter"]
 
@@ -157,7 +156,7 @@ def test_the_same_seed_person_and_beat_meet_the_same_thing(content):
 def test_a_seated_player_makes_their_own_turns(world, content):
     hero = _hero(world, content)
     zone, came = _stand_on_the_road(world, hero)
-    _creature(world, "feral_slime", zone)
+    _creature(world, "red_slime", zone)
     seat = Seat()
     world.settings["seats"] = {"p1": seat}
     for _ in range(60):
@@ -169,7 +168,7 @@ def test_a_seated_player_makes_their_own_turns(world, content):
 def test_a_player_who_retreats_goes_back_a_zone_and_the_trip_ends(world, content):
     hero = _hero(world, content)
     zone, came = _stand_on_the_road(world, hero)
-    _creature(world, "great_worm", zone)
+    _creature(world, "storm_elemental", zone)
     seat = Seat()
     world.settings["seats"] = {"p1": seat}
     for _ in range(40):
@@ -183,7 +182,7 @@ def test_a_player_who_retreats_goes_back_a_zone_and_the_trip_ends(world, content
 def test_a_cpu_played_character_who_is_losing_badly_runs_away_like_anyone(world, content, hard):
     hero = _hero(world, content, level=3)
     zone, came = _stand_on_the_road(world, hero)
-    _creature(world, "great_worm", zone)
+    _creature(world, "storm_elemental", zone)
     hero.trip = object()
     encounters.meet(world, content, hero, zone, came, 5)
     assert hero.trip is None and hero.power > 0 and hero.zone in (came, zone, "z2-3") or hero.hp == 1.0
@@ -192,7 +191,7 @@ def test_a_cpu_played_character_who_is_losing_badly_runs_away_like_anyone(world,
 def test_a_beaten_player_wakes_at_the_nearest_gate_with_one_hit_point_and_nobody_dies(world, content, hard):
     hero = _hero(world, content, level=3)
     zone, came = _stand_on_the_road(world, hero)
-    _creature(world, "great_worm", zone)
+    _creature(world, "storm_elemental", zone)
     seat = Seat()
     world.settings["seats"] = {"p1": seat}
     for _ in range(80):
@@ -209,7 +208,7 @@ def test_with_road_death_switched_on_a_beaten_player_can_die_later(world, conten
     cfg.config["location"]["encounter"]["road_death"] = True
     hero = _hero(world, content, level=3)
     zone, came = _stand_on_the_road(world, hero)
-    _creature(world, "great_worm", zone)
+    _creature(world, "storm_elemental", zone)
     seat = Seat()
     world.settings["seats"] = {"p1": seat}
     for _ in range(80):
@@ -236,18 +235,18 @@ def test_a_trip_that_meets_something_fights_it_on_the_beat_and_goes_on(world, co
 
 # --- calibration -----------------------------------------------------------------------------------------------------
 
-def test_a_character_of_the_first_levels_beats_the_near_creatures_and_not_the_far_ones(world, content):
+def test_a_character_of_the_first_levels_wins_some_near_fights_at_their_own_level_and_none_of_the_far_ones(world, content):
     hero = _hero(world, content, level=3)
     rate = {}
     for band in ("near", "far"):
-        kinds = sorted(k for k, s in content.wild.items() if s["band"] == band)
+        kinds = sorted(k for k, s in content.wild.items() if s["band"] == band and (band == "far" or wild.min_level(content, k) <= 3))
         wins = fights = 0
         for kind in kinds:
             for i in range(25):
                 hero.hp = -1.0
                 r = fight(content, random.Random(f"cal:{kind}:{i}"), [combatant_of_person(world, hero)],
-                          [combatant_of_wild(content, kind, "foe", kind)], can_flee=False)
+                          [combatant_of_wild(content, kind, "foe", kind, level=3)], can_flee=False)
                 wins += r.winner == "party"
                 fights += 1
         rate[band] = wins / fights
-    assert rate["near"] >= 0.8 and rate["far"] <= 0.25, rate
+    assert 0.3 <= rate["near"] <= 0.9 and rate["far"] <= 0.25, rate  # a stage ready for them at their own level, in full: a real fight; a far stage is out of reach

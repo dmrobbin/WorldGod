@@ -230,7 +230,8 @@ def test_a_party_fights_every_foe_in_a_room_and_each_kill_pays(content):
     assert record["outcome"] == "cleared" and not record["died"]
     fight = record["rooms"][0]["fight"]
     assert fight["foes"] == ["Skeleton A", "Skeleton B", "Ghoul"] and fight["foe"] == "Skeleton A, Skeleton B and Ghoul"
-    assert record["xp"] == pytest.approx(4 * (10.0 + 6.0 + 4.0))  # every foe that fell paid its experience to each of the four
+    assert record["xp"] == pytest.approx(10.0 + 6.0 + 4.0)  # every foe that fell paid its experience once, divided evenly among the four who stood (5 each)
+    assert all(share == pytest.approx(5.0) for share in record["xp_by"].values())
     assert record["loot"]["iron"] == pytest.approx(1.5)  # and left its loot
     log = " ".join(record["log"])
     assert "Skeleton A falls" in log or "Skeleton B falls" in log or "Ghoul falls" in log

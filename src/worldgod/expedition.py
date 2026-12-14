@@ -211,10 +211,10 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
                     settle(key)
             xp_before = dict(xp_earned)
             for f, foe_key in zip(group, foe_keys):
-                if foe_key in result.fallen:  # a kill: everyone still standing shares its experience
-                    for key in fighters:
-                        if key in people and fighters[key].hp > 0 and key not in downed:
-                            xp_earned[key] += f.xp
+                if foe_key in result.fallen:  # a kill: its experience is one pool, divided evenly among those still standing (a party earns what one fighter would)
+                    sharers = [key for key in fighters if key in people and fighters[key].hp > 0 and key not in downed]
+                    for key in sharers:
+                        xp_earned[key] += f.xp / len(sharers)
             for material, amount in result.loot.items():
                 record["loot"][material] = record["loot"].get(material, 0.0) + amount
                 party.stash[material] = party.stash.get(material, 0.0) + amount

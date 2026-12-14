@@ -104,7 +104,7 @@ def test_arriving_at_the_mouth_through_skip_lets_the_player_in(started):
         answer = _skip_through(hero, choose={"move": {"type": "site", "id": mouth}}) if hero.trip is None and hero.site != mouth else _skip_through(hero)
         if hero.site == mouth:
             break
-    assert answer["stopped_because"] == "done" and hero.site == mouth and hero.trip is None
+    assert answer["stopped_because"] in ("done", "dungeon") and hero.site == mouth and hero.trip is None  # a fight on the road (full strength now) moves the clock: another dungeon may open as they arrive
     assert world.places[hero.place].kind == "mouth"
     option = next(d for d in session.dungeon_options(PLAYER)["dungeons"] if d["id"] == dungeon.id)
     assert option["here"] is True and option["can_enter"] is True and option["missing"] == [] and option["next_step"] is None and option["time"] is None

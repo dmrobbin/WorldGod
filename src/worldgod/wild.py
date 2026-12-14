@@ -2,7 +2,8 @@
 
 A wild creature is weak near a settlement and stronger further out. Its band comes from how many zone steps it is
 from the nearest settlement: near (0 to 4 steps), mid (5 to 9) or far (10 or more). Wild creatures are not people:
-they belong to no faction and are not counted as brood or Crown members.
+they belong to no faction and are not counted as brood or Crown members. What kinds there are is content/wild.yaml, a spawn table: each entry is a
+stage of a monster line (content/monsters.yaml), and a creature a player fights is built the way that line's monsters are (docs/WILD_FIGHTS.md, section 0).
 
 Each cycle a region with room may gain one, and wild creatures are brought down by hunters in the same region: the
 brood (who eat the meat) and the Crown's guards (who earn the experience). This is a simple resolution for now, not a
@@ -11,6 +12,7 @@ fight: a hunter who outmatches a creature has a chance to bring it down, and the
 from __future__ import annotations
 
 import random
+import threading
 
 from .model import NPC, Event
 
@@ -74,24 +76,115 @@ def spawn_wild(world, content, n: int) -> None:
         world.events.append(Event(cycle=n, kind="wild", text=f"A {spec['label'].lower()} appears near {world.regions[region.id].name}."))
 
 
-RATING_LEVEL = {"F": 1, "E": 3, "D": 6, "C": 10, "B": 15, "A": 22}  # the level a wild creature fights at, by its rating
+RATING_LEVEL = {"F": 1, "E": 3, "D": 6, "C": 10, "B": 15, "A": 22}  # the level a dungeon of each rank is shown at in a line-up (expedition.py)
 
 
-def combatant_of_wild(content, kind_id: str, key: str, name: str, side: str = "foes", level: int | None = None, scale: float = 1.0):
-    """A wild creature as a fighter, from its wild.yaml entry: hit points from its constitution and the level its rating gives,
-    a blow from its strength, speed from the same blend of stats people use, the abilities it lists, and a ward from its wisdom.
-    It carries no gear, so no armour. Its mana is a plain 20, enough for what a wild creature does. `level` and `scale` (all its stats times
-    this) let a hunt's representative stand weaker than its kind (docs/WILD_FIGHTS.md, 4.2); the road's creatures use the kind as written."""
-    from .combat import Combatant, STATS, max_hp_of
-    spec = content.wild[kind_id]
-    cfg = content.config["combat"]
-    stats = {s: float(spec["stats"].get(s, 0)) * scale for s in STATS}  # a hunt's representative may be scaled down for a young character (representative)
-    level = RATING_LEVEL[spec["rating"]] if level is None else level
-    hp = max_hp_of(cfg, stats["CON"], level)
-    return Combatant(key=key, name=name, side=side, hp=hp, max_hp=hp, attack=cfg["base_attack"] + cfg["attack_per_str"] * stats["STR"],
-                     armour=0.0, speed=sum(share * stats[s] for s, share in cfg["speed_stats"].items()), stats=stats,
-                     ward=cfg["ward_base"] + cfg["ward_per_wis"] * stats["WIS"], mp=20.0, mp_max=20.0,
-                     abilities=[a for a in spec.get("abilities", []) if a in content.abilities], level=int(level), rank=spec["rating"])
+# --- a creature is a monster line's stage, built the way a line monster is (docs/WILD_FIGHTS.md, section 0) --------------------------------
+
+def stage_spec(content, kind: str, stage: str | None = None) -> tuple[str, int, dict]:
+    """(the line's id, the stage's index in it, the stage) a spawn-table entry names: its own `line` and `stage`, or another stage of the same line (`stage`)."""
+    spec = content.wild[kind]
+    line = content.monsters[spec["line"]]
+    wanted = stage or spec["stage"]
+    for i, st in enumerate(line["stages"]):
+        if st["id"] == wanted:
+            return spec["line"], i, st
+    raise KeyError(f"wild {kind}: the line {spec['line']} has no stage {wanted}")
+
+
+def stage_level(content, kind: str, stage: str | None = None) -> int:
+    """The level a line's stage asks of a monster that reaches it (its `requires.level`; the first stage of a line asks none: 1)."""
+    return max(1, int(stage_spec(content, kind, stage)[2].get("requires", {}).get("level", 1)))
+
+
+def next_stage(content, kind: str, stage: str | None = None) -> str | None:
+    """The id of the stage after this one on the entry's line, or None at its end: where a line that has grown a whole stage goes when it steps up."""
+    line_id, i, _ = stage_spec(content, kind, stage)
+    stages = content.monsters[line_id]["stages"]
+    return stages[i + 1]["id"] if i + 1 < len(stages) else None
+
+
+_FOUNDRY_LOCK = threading.RLock()  # the scratch world is shared: a page read and a running beat may both build a template at once
+_FOUNDRIES: dict = {}  # id(content) -> (weak reference to the content, {"world": scratch world, "built": {(line, stage index, level): template combatant}})
+
+
+def _foundry(content) -> dict:
+    """Where wild creatures are built: a scratch world made once per content (never the real world: `update_passives` walks every person in a world, and the
+    growth rolls are seeded by the world's seed and the person's id, so a creature built in a real world would differ from one built in another) and the
+    templates built in it so far."""
+    import weakref
+    held = _FOUNDRIES.get(id(content))
+    if held is not None and held[0]() is content:
+        return held[1]
+    for key in [k for k, (ref, _) in _FOUNDRIES.items() if ref() is None]:
+        del _FOUNDRIES[key]
+    from .content import build_world
+    world = build_world(content, "wild-foundry")
+    world.npcs.clear()
+    world.players.clear()
+    foundry = {"world": world, "built": {}}
+    _FOUNDRIES[id(content)] = (weakref.ref(content), foundry)
+    return foundry
+
+
+def _template(content, line_id: str, stage_index: int, level: int):
+    """The fighter a line's stage is at a level: a person of the line's own class made at that level, put on the line, evolved through its stages (their growth,
+    skills and armour), and read as a combatant, as a monster of the brood is. Built once for each (line, stage, level) and kept; the id it is made under
+    (wild:line:stage:level) seeds its growth, so the same stage at the same level is the same creature in every world and every run."""
+    from . import monsters
+    from .character import initialise
+    from .combat import combatant_of_person
+    from .skills import update_passives
+    with _FOUNDRY_LOCK:
+        return _build_template(content, line_id, stage_index, level)
+
+
+def _build_template(content, line_id: str, stage_index: int, level: int):
+    """_template's body, run under _FOUNDRY_LOCK."""
+    from . import monsters
+    from .character import initialise
+    from .combat import combatant_of_person
+    from .skills import update_passives
+    foundry = _foundry(content)
+    key = (line_id, stage_index, level)
+    made = foundry["built"].get(key)
+    if made is not None:
+        return made
+    world = foundry["world"]
+    pid = f"wild:{line_id}:{stage_index}:{level}"
+    person = NPC(id=pid, name="wild", faction=None, region=sorted(world.regions)[0], archetype="brood_spawn", protected=False, cls="brood_spawn", order_affinity=5.0)
+    world.npcs[pid] = person
+    try:
+        initialise(person, content.classes["brood_spawn"], world, content, start_level=level)
+        monsters.start_line(content, person, line_id, 0)
+        for stage in content.monsters[line_id]["stages"][1:stage_index + 1]:
+            monsters.evolve(content, person, stage, 0)
+        update_passives(world, content, 0)
+        person.hp = -1.0
+        made = combatant_of_person(world, person, side="foes")
+    finally:
+        del world.npcs[pid]
+    made.level = level
+    made.rank = content.monsters[line_id]["stages"][stage_index].get("rating", "")
+    foundry["built"][key] = made
+    return made
+
+
+def combatant_of_wild(content, kind_id: str, key: str, name: str, side: str = "foes", level: int | None = None, pace: float | None = None, stage: str | None = None):
+    """A wild creature as a fighter: its entry's line stage at `level` (the stage's own level when none is given), built as a line monster is (`_template`), with
+    its hit points, blow and abilities times `pace` (config wild.hunt.pace, 1.0: in full). `stage` is another stage of the entry's line (an elder's
+    next stage, a group's). A copy of the kept template, so what a fight does to it never reaches the next one."""
+    import copy
+    line_id, index, st = stage_spec(content, kind_id, stage)
+    level = stage_level(content, kind_id, stage) if level is None else max(1, int(level))
+    pace = hunt_cfg(content)["pace"] if pace is None else pace
+    c = copy.deepcopy(_template(content, line_id, index, level))
+    c.key, c.name, c.side = key, name, side
+    c.max_hp *= pace
+    c.hp = c.max_hp
+    c.attack *= pace
+    c.might *= pace
+    return c
 
 
 def hunters_in(world, region_id: str, monsters_faction: str) -> list[NPC]:
@@ -189,8 +282,8 @@ def note(world, content, region_id: str, kind: str, delta: float, won: bool = Fa
 # --- the representative a hunt fights (docs/WILD_FIGHTS.md, 4.2) -------------------------------------------------------------------------
 
 def min_level(content, kind: str) -> int:
-    """The level from which a character is thought ready for this kind (by its rating)."""
-    return hunt_cfg(content)["min_level"][content.wild[kind]["rating"]]
+    """The level from which a character is thought ready for this entry: the level its stage asks of a monster that reaches it."""
+    return stage_level(content, kind)
 
 
 def ready_kinds(content, band: str, level: int) -> tuple[str, list[str]]:
@@ -209,36 +302,25 @@ def bands_for(content, level: int) -> list[str]:
     return [b for b in BANDS if any(spec.get("band") == b and min_level(content, k) <= level for k, spec in content.wild.items())]
 
 
-def family_next(content, kind: str) -> str | None:
-    """The next kind up the same family (undead, serpent, cat ...) by rating, or None: where a line that has grown goes when it steps up."""
-    spec = content.wild[kind]
-    higher = sorted((k for k, o in content.wild.items() if o.get("family") == spec.get("family") and RATINGS.index(o["rating"]) > RATINGS.index(spec["rating"])),
-                    key=lambda k: (RATINGS.index(content.wild[k]["rating"]), k))
-    return higher[0] if higher else None
-
-
-def fair_stand(content, kind: str, hunter_level: int, over: int) -> tuple[int, float]:
-    """The level a representative of this kind stands at for this hunter, and the scale on its stats: the kind's own level and full stats when
-    that is within `over` levels of the hunter, otherwise stood down to that level with its stats scaled by (cap / its level) to the power in
-    config wild.hunt.scale (never below its floor). Measured in tests/playtest/wild_calibration.py."""
-    cfg = hunt_cfg(content)["scale"]
-    own = RATING_LEVEL[content.wild[kind]["rating"]]
-    cap = max(1, hunter_level + over)
-    if own <= cap:
-        return own, 1.0
-    return cap, max(cfg["floor"], (cap / own) ** cfg["exponent"])
+def _member(content, kind: str, stage: str, level: int, name: str, surprise: bool = False) -> dict:
+    """One creature of a representative, as the record a hunt keeps: {"kind", "line", "stage", "name", "label", "rating", "level", "pace", "surprise"}.
+    `rating` is the stage's own (what is fought, not what the entry is filed as)."""
+    line_id, _, st = stage_spec(content, kind, stage)
+    label = st.get("label", st["id"])
+    return {"kind": kind, "line": line_id, "stage": st["id"], "name": name or label, "label": label, "rating": st.get("rating") or content.wild[kind]["rating"],
+            "level": int(level), "pace": hunt_cfg(content)["pace"], "surprise": surprise}
 
 
 def representative(world, content, person, band: str, rng, level: int | None = None) -> dict:
     """The fighter a hunt (or a meeting on the road) sets against a character, drawn from the wild pool of this band: not any one creature, but
-    one of the kind, as the pool holds it. {"kind", "name", "label", "rating", "level", "scale", "surprise", "warning"}.
+    one of the kind, as the pool holds it. {"kind", "line", "stage", "name", "label", "rating", "level", "pace", "surprise", "band", "warning", "adds"}.
 
-    The kind is a weighted draw among those the character is ready for (a kind with more living creatures in the region comes up more). Its
-    stage then stands down to the hunter's own level (newbies: no higher; later: a level over), so the common fight is easy. When that kind's line has
-    grown in this region (strength over config record.surprise_at) there is a chance of a surprise: an elder of the kind, stood at a good
-    deal over the hunter, or the next kind up its family when the line has grown a whole stage. Two draws, both from `rng`."""
+    The kind is a weighted draw among those the character is ready for (a kind with more living creatures in the region comes up more). Its line's stage
+    is built at the hunter's own level, in full (config wild.hunt.pace): a hunt is a fair fight and the party is how a player handles danger. When that
+    kind's line has grown in this region (strength over config record.surprise_at) there is a chance of a surprise: an elder, the same stage built
+    `elder_over` levels higher, or the next stage of the line when it has grown a whole stage. Two draws, both from `rng`."""
     hcfg, rcfg = hunt_cfg(content), record_cfg(content)
-    level = person.level if level is None else level  # a party is met at its top level, not its sum: companions are a safety net, not a way to farm
+    level = person.level if level is None else level  # a party is met at its top level, not its sum: companions make it easier, which is what they are for
     newbie = level <= hcfg["newbie_levels"]
     used, kinds = ready_kinds(content, band, level)
     alive: dict = {}
@@ -256,49 +338,32 @@ def representative(world, content, person, band: str, rng, level: int | None = N
     grown = strength(world, content, person.region, kind)
     chance = min(rcfg["surprise_max"], max(0.0, grown - rcfg["surprise_at"])) * (rcfg["newbie_share"] if newbie else 1.0)
     surprise = rng.random() < chance
-    label = content.wild[kind]["label"]
-    name = label
-    over = hcfg["cap_over"]["newbie" if newbie else "after"]
+    stage, name, at = content.wild[kind]["stage"], "", level
     if surprise:
-        over = hcfg["surprise_over"]
-        up = family_next(content, kind) if grown >= rcfg["promote_at"] else None
+        up = next_stage(content, kind) if grown >= rcfg["promote_at"] else None
         if up is not None:
-            kind, label = up, content.wild[up]["label"]
-            name = label
+            stage = up
         else:
-            name = f"{hcfg['elder_title']} {label.lower()}"
-    stood, scale = fair_stand(content, kind, level, over)
-    rep = {"kind": kind, "name": name, "label": label, "rating": content.wild[kind]["rating"], "level": stood, "scale": round(scale, 4),
-           "surprise": surprise, "band": used, "warning": hcfg["warning"] if surprise else ""}
-    rep["adds"] = group_of(content, rep, kinds, level, newbie, rng)  # the rest of its group, drawn last so what is drawn before it is as it was
+            at = level + hcfg["elder_over"]
+            name = f"{hcfg['elder_title']} {stage_spec(content, kind)[2].get('label', stage).lower()}"
+    rep = _member(content, kind, stage, at, name, surprise)
+    rep.update({"band": used, "warning": hcfg["warning"] if surprise else ""})
+    rep["adds"] = group_of(content, rep, newbie, rng)  # the rest of its group, drawn last so what is drawn before it is as it was
     return rep
 
 
-def group_of(content, rep: dict, kinds: list[str], level: int, newbie: bool, rng) -> list[dict]:
-    """The creatures that stand with the one a hunt drew, each a representative of its own ({"kind", "name", "label", "rating", "level", "scale",
-    "surprise"}), from `rng` (one draw for how many, then one or two for each: another kind of the family, and which). How many comes from config
-    wild.hunt.group by the band it is met in and the hunter's level (`newbie`); they are all of the lead's family, from the kinds the hunter is ready
-    for (`kinds`). An elder (a surprise) stands alone. Empty for a lone creature."""
-    hunt = hunt_cfg(content)
-    cfg = hunt["group"]
+def group_of(content, rep: dict, newbie: bool, rng) -> list[dict]:
+    """The creatures that stand with the one a hunt drew, each of the same kind and stage as it (a record like `rep`, from `rng`: one draw for how many).
+    How many comes from config wild.hunt.group by the band it is met in and the hunter's level (`newbie`). An elder (a surprise) stands alone. Empty for a lone
+    creature."""
+    cfg = hunt_cfg(content)["group"]
     low, high = cfg["adds"][rep["band"]]
     if newbie:
         high = min(high, cfg["newbie_max_adds"])
     count = low + int(rng.random() * (high - low + 1)) if high > low else low
     if rep["surprise"] or count <= 0:
         return []
-    family = content.wild[rep["kind"]].get("family")
-    kin = [k for k in kinds if k != rep["kind"] and family and content.wild[k].get("family") == family]
-    over = hunt["cap_over"]["newbie" if newbie else "after"]
-    adds = []
-    for _ in range(count):
-        kind = rep["kind"]
-        if kin and rng.random() < cfg["mixed_chance"]:
-            kind = kin[int(rng.random() * len(kin))]
-        stood, scale = fair_stand(content, kind, level, over)
-        label = content.wild[kind]["label"]
-        adds.append({"kind": kind, "name": label, "label": label, "rating": content.wild[kind]["rating"], "level": stood, "scale": round(scale, 4), "surprise": False})
-    return adds
+    return [_member(content, rep["kind"], rep["stage"], rep["level"], "") for _ in range(count)]
 
 
 def group_share(content, rep: dict) -> dict:
@@ -308,6 +373,11 @@ def group_share(content, rep: dict) -> dict:
         return {"hp": 1.0, "attack": 1.0, "reward": 1.0}
     table = hunt_cfg(content)["group"]["foe_scale"]
     return table[str(min(n, max(int(k) for k in table)))]
+
+
+def _fighter(content, m: dict, key: str, name: str, side: str):
+    """A member of a representative as a fighter. A record kept by an older build may lack `line`, `stage` or `pace`: the entry's own stage and the configured pace stand in."""
+    return combatant_of_wild(content, m["kind"], key, name, side, level=m.get("level"), pace=m.get("pace"), stage=m.get("stage"))
 
 
 def foes_of_rep(content, rep: dict, key: str, side: str = "foes") -> list:
@@ -320,7 +390,7 @@ def foes_of_rep(content, rep: dict, key: str, side: str = "foes") -> list:
     names = foe_names([m["name"] for m in members]) if len(members) > 1 else [rep["name"]]
     out = []
     for n, (m, name) in enumerate(zip(members, names)):
-        foe = combatant_of_wild(content, m["kind"], key if n == 0 else f"{key}-{n + 1}", name, side, level=m["level"], scale=m["scale"])
+        foe = _fighter(content, m, key if n == 0 else f"{key}-{n + 1}", name, side)
         foe.hp = foe.max_hp = foe.hp * share["hp"]
         foe.attack *= share["attack"]
         foe.might *= share["attack"]  # its abilities hit as much weaker as its blow
@@ -362,24 +432,28 @@ def companions_here(world, person) -> list:
 
 def foe_of(content, rep: dict, key: str, side: str = "foes"):
     """The fighter a representative is."""
-    return combatant_of_wild(content, rep["kind"], key, rep["name"], side, level=rep["level"], scale=rep["scale"])
+    return _fighter(content, rep, key, rep["name"], side)
 
 
 def kill_xp(content, person, rep: dict) -> float:
-    """What beating a representative earns: the wild kill's experience by the rating of the stage, more for an elder, and a quarter when the
-    hunter is far above it (so a hunt is not a grind)."""
+    """What beating a creature earns a hunter: a share of what its level costs to climb (config wild.hunt.xp_level_share), times the multiplier of the stage's
+    rating (a higher stage, or a surprise, pays more), so a fight at full strength pays by how strong the creature really was; a quarter when the hunter is
+    far above it (a hunt is not a grind)."""
+    from .character import xp_cost
     cfg = hunt_cfg(content)
-    xp = content.config["wild"]["xp"] * cfg["xp_by_rating"][rep["rating"]] * (cfg["surprise_xp"] if rep["surprise"] else 1.0)
-    if person.level - rep["level"] >= cfg["xp_gap"]["levels"]:
+    level = int(rep.get("level") or stage_level(content, rep["kind"], rep.get("stage")))
+    xp = xp_cost(level, content.config["character"]) * cfg["xp_level_share"] * cfg["xp_by_rating"][rep["rating"]] * (cfg["surprise_xp"] if rep["surprise"] else 1.0)
+    if person.level - level >= cfg["xp_gap"]["levels"]:
         xp *= cfg["xp_gap"]["share"]
     return xp
 
 
 def drops_of(content, rep: dict) -> dict:
-    """The materials a beaten representative leaves, from its kind's `drops` in wild.yaml (doubled for an elder), and for a stage B or A a chance
-    of brood essence of its grade, which is the caller's roll."""
-    mult = 2 if rep["surprise"] else 1
-    return {item: qty * mult for item, qty in (content.wild[rep["kind"]].get("drops") or {}).items()}
+    """The materials a beaten creature leaves, from its entry's `drops` times the multiplier of the stage's rating (rounded, at least one), doubled for an
+    elder or a stage up, and for a stage B or A a chance of brood essence of its grade, which is the caller's roll."""
+    cfg = hunt_cfg(content)
+    mult = cfg["drops_by_rating"][rep["rating"]] * (2 if rep["surprise"] else 1)
+    return {item: max(1, round(qty * mult)) for item, qty in (content.wild[rep["kind"]].get("drops") or {}).items()}
 
 
 def clash(world, content, n: int) -> None:
@@ -409,15 +483,26 @@ def clash(world, content, n: int) -> None:
 def wild_problems(content) -> list[str]:
     """Everything wrong with the wild monster content. Empty means it is consistent."""
     out = []
+    prices = (content.config.get("market") or {}).get("base_prices") or {}
     for wid, spec in (content.wild or {}).items():
         if spec.get("rating") not in RATINGS:
             out.append(f"wild {wid}: rating must be one of {', '.join(RATINGS)}")
         if spec.get("band") not in BANDS:
             out.append(f"wild {wid}: band must be near, mid or far")
-        for ab in spec.get("abilities", []):
-            if ab not in content.abilities:
-                out.append(f"wild {wid}: names an ability that does not exist: {ab}")
-        prices = (content.config.get("market") or {}).get("base_prices") or {}
+        line = (content.monsters or {}).get(spec.get("line"))
+        if line is None:
+            out.append(f"wild {wid}: names a monster line that does not exist: {spec.get('line')}")
+        elif spec.get("stage") not in [st.get("id") for st in line.get("stages", [])]:
+            out.append(f"wild {wid}: the line {spec['line']} has no stage {spec.get('stage')}")
+        else:
+            stage = next(st for st in line["stages"] if st["id"] == spec["stage"])
+            if spec.get("rating") != stage.get("rating"):
+                out.append(f"wild {wid}: rated {spec.get('rating')}, but the stage {spec['stage']} is rated {stage.get('rating')}: an entry is the stage it names")
+            if spec.get("label") != stage.get("label"):
+                out.append(f"wild {wid}: called {spec.get('label')}, but the stage is called {stage.get('label')}")
+        for stat in ("stats", "abilities", "essence"):
+            if stat in spec:
+                out.append(f"wild {wid}: {stat} belongs to the monster line, not the spawn table")
         for item in spec.get("drops") or {}:
             if item not in prices:
                 out.append(f"wild {wid}: drops {item}, which has no price in market.base_prices (it could not be sold)")

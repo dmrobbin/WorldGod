@@ -1,4 +1,4 @@
-# Wild-monster fights (design only, nothing built)
+# Wild-monster fights (section 0, 2026-12-13, is what is built; sections 1 to 8 are the earlier design)
 
 Status: design for Daryl to read and answer section 7. No code has changed. Written by Thane after reading `wild.py`, `encounters.py`, `monsters.py`,
 `combat.py`, `lore.py`, `content/wild.yaml`, `content/monsters.yaml` and the `wild`, `monsters` and `location.encounter` blocks of `content/config.yaml`.
@@ -7,6 +7,110 @@ Claims marked "not measured" have not been tested.
 Daryl's intent (docs/SERVICES_G4.md, decision 11): the player does not fight the actual wild monster. They fight a **representative** drawn from the
 wild pool that drives the wild population. The main goal is easy fights for early players, with the occasional unexpected threat when a monster line
 has grown stronger naturally: by fighting other monsters, or by killing those who came to fight it.
+
+## 0. Revision, 2026-12-13: a wild creature is a monster line's stage (BUILT; sections 1 to 8 below describe the design this replaced)
+
+Daryl's decision: wild monsters come from the monster lines in `content/monsters.yaml`; there is no separate wild or feral version. A hunt exists to fight monsters
+and earn experience, parties are how a player handles danger, and casualties are expected. So a wild creature is a line's stage built the way a line monster is
+(a person of class `brood_spawn` made at a level, put on the line, evolved through its stages: stats, growth, skills, passives, armour from its evolutions, essence
+as mana), at the hunter's own level and **in full**. Nothing scales a hunt's foe by the party's size.
+
+### 0.1 What was built
+
+- **`content/wild.yaml` is a spawn table.** Each entry names a `line` and a `stage`, with `label`, `rating` (both must equal the stage's: `wild_problems`), `band`, `description`
+  and `drops` (one of a material). No stats, abilities or essence (they are a content error). Entries, by band: near: spirit, blue/red/green/yellow slime, wisp;
+  mid: adder, stalking cat, lurker, cockatrice, sabre cat; far: great serpent, storm elemental, skeleton lord. The great worm is retired (the worm line stops at D, and
+  no other non-brood line has an A stage below level 16); the mantis is the Lurker, the bog warden the Skeleton lord, the feral slime is the four slimes of stage 0.
+- **A creature** (`wild.combatant_of_wild`): `_template(line, stage index, level)` builds it in a private scratch world made once per content (`_foundry`), never in the real
+  world (`update_passives` walks every person of a world; growth rolls are seeded by the world seed and the person's id). Its id is `wild:line:stage:level`, so the same
+  stage at the same level is the same creature in every world and run. Templates are kept per (line, stage, level) and handed out as deep copies: a fight never reaches the next
+  one. Measured: the scratch world 0.3 s once per content (a few seconds on a loaded machine), a first build of a (line, stage, level) 8 to 15 ms, a cached foe 0.06 ms.
+  `wild.hunt.pace` (1.0) multiplies hit points, blow and abilities: a knob, kept at 1.0.
+- **How a hunt picks:** the entries of the band whose stage asks no more level than the hunter has (`min_level` is the stage's `requires.level`; a band with none falls to the next band
+  in), weighted by creatures alive in the region, built at the hunter's level (a party is met at its top level). Adds are the same entry and stage (`mixed_chance` and `family` are gone);
+  counts and the `foe_scale` shares are as before. A **surprise** is above that: an **elder** is the same stage built `elder_over` (2) levels higher, and a line that has grown a whole stage sends
+  the **next stage of its line** at the hunter's level (`next_stage` replaces `family_next`). The line record keeps its keys (entry ids).
+- **Rewards** follow the creature's real strength (`wild.kill_xp`, `wild.drops_of`): experience is `wild.hunt.xp_level_share` (0.5) of what the creature's level costs to climb, times the
+  stage's rating multiplier (`xp_by_rating`: F 0.8, E 1.0, D 1.5, C 2.0, B 2.6, A 3.2), doubled for an elder or a stage up, a quarter for a party member 4 or more levels over it. Drops are
+  one material per entry times `drops_by_rating` (F 2, E 3, D 5, C 8, B 12, A 16), doubled for an elder.
+- **Saves:** format 6. Old ids take the new ones (a feral slime is a red slime, a wandering spirit a spirit, a giant mantis a lurker, a feral cockatrice a cockatrice, a bog warden a skeleton
+  lord), the great worm's creatures and record go, a record for two old ids that now share one keeps the stronger, and a hunt held in the middle of a search keeps a representative that means the same in the new terms.
+- **Digests.** The 30-beat age and the scripted dungeon did not move for any of this (wild work runs on the daily slow tick, which neither reaches). A new pin,
+  `test_long_run_wild_creatures_digest_matches` (sixty days of `spawn_wild`, `resolve_wild` and `clash` on the demo seed), moved once: 97f57e123be0605d to 92973fee10268068 (87 wild events, was 95),
+  because the great worm is retired, the slime entry is four, and every entry carries its stage's name. The 100-day bar on alpha, beta and gamma is in the report that came with this change.
+
+### 0.2 Content fixed on the way
+
+- **Duplicate abilities.** A stage's skill that repeats an ability an earlier stage already had now `upgrade_of` that skill, so a creature has each ability once: Evil chicken and Chimera (Quick Knife),
+  Serpent and Adder (Venom Fang), Ant larva and worker and queen, Green slime (Quick Knife, Frost Lance), White slime (Mend), Spinner (Hex, three skills), Stalker (Mark for Death), Burrower (Pick
+  Strike, Crushing Shove), Zombie (Shove). The elemental ladders do the same (a Wisp's bolts replace the Spark's touches, a Storm elemental's strikes the bolts), so a Wisp has 3 abilities, not 6.
+- **Blue slime** no longer heals (a solo creature mending itself stalls a fight): Blue Splash throws sticky ooze that blinds (Pocket Sand), and its CPU action says so.
+- **Casters under ward.** Cause: every line is built from the same `brood_spawn` grades, so a creature's casting stat is about 10 to 12 at levels 3 to 8; ability damage is a flat stat times a scale less the
+  target's ward (half the target's Wisdom, about 5 for a hero), and the starter spells scale low (Hex 0.8 x Wisdom, Dissonance 0.8 x Charisma, the touches 0.9 x Intelligence), so they did 1 to 4 damage
+  where physical lines did 7 to 15. Fix, in content: the Spirit's Wail is Greater Hex (1.4 x Wisdom, weakens and exposes), the touches are 1.1, bolts 1.25 (they were 0.9 and 1.2), the Cockatrice grows
+  Charisma with Wisdom, Venomous Hex 1.0 (it was 0.7). Net of a level 3 hero's ward: Spirit Greater Hex 9.5, Spark touch 6.3, Wisp bolt 10.3, Cockatrice Withering Word 10.8. The ability descriptions say the
+  new numbers. (I first tried bigger scales: a Wisp then won 5% of solo fights at level 3, with stun and slow on every bolt, so they were pulled back.)
+
+### 0.3 Measured (swordsman, starting kit, CPU-played with flight allowed, as the game plays a character that is not seated; no potions; 60 fights per cell)
+
+"Beaten" is the party losing the fight (the hunter wakes at 1 hit point). Companions are a priest (party 2) and a priest and a skirmisher (party 3), all at the hunter's level.
+
+| | solo win / beaten / fled | HP lost (lead) | with 1 companion: win / beaten, lead HP lost | with 2: win / beaten |
+|---|---|---|---|---|
+| L1 near | 50 / 23 / 27% | 68% | 78 / 5%, 71% | 100 / 0% |
+| L2 near | 33 / 37 / 30% | 81% | 93 / 0%, 16% | 100 / 0% |
+| L3 near | 52 / 28 / 20% | 68% | 100 / 0%, 4% | 100 / 0% |
+| L3 mid | 20 / 55 / 25% | 87% | 100 / 0%, 3% | 100 / 0% |
+| L4 near | 37 / 38 / 25% | 76% | 100 / 0%, 5% | 100 / 0% |
+| L4 mid | 28 / 47 / 25% | 87% | 100 / 0%, 4% | 100 / 0% |
+| L5 near | 50 / 22 / 28% | 67% | 98 / 0%, 4% | 100 / 0% |
+| L5 mid | 27 / 47 / 27% | 88% | 98 / 2%, 7% | 100 / 0% |
+
+The old hunts, same harness: 100% won, 5 to 12% HP lost, nobody beaten, at every level. Stages B and C at their own level (hunter at the stage's level):
+
+| stage | solo win / beaten / fled | HP lost | 1 companion | 2 companions |
+|---|---|---|---|---|
+| Sabre cat (C, L8) | 32 / 33 / 35% | 80% | 97 / 2% | 100 / 0% |
+| Storm elemental (B, L9) | 67 / 17 / 17% | 52% | 100 / 0% | 100 / 0% |
+| Great serpent (B, L10) | 40 / 25 / 35% | 76% | 100 / 0% | 100 / 0% |
+| Skeleton lord (B, L11) | 33 / 35 / 32% | 70% | 85 / 5% | 100 / 0% |
+
+Surprises (level 3 and 5 solo): an elder (same stage, 2 levels up) wins 15 to 30% (beaten 38 to 65%); a stage up wins 20 to 40%. With one companion every one of them wins 95 to 100%.
+Two readings: a solo CPU swordsman at full strength is a coin toss at best in the near band and loses more than it wins in the mid band, and **one companion removes nearly all of it** (a foe's
+blows are shared, a priest heals, two blows a round); a human with potions and a choice of when to flee will do better than the CPU, which is not measured.
+
+### 0.4 Rewards, per hunt and per hour (experience; solo and with one companion; a hunt is 20 beats, plus 6 for a treatment when the lead ends under half hit points)
+
+| | old xp per hunt | old xp per in-game hour | old levels per in-game day | new xp per attempt (solo) | per hour | levels per day | with 1 companion: per attempt | per hour | levels per day |
+|---|---|---|---|---|---|---|---|---|---|
+| L1 near | 7.0 | 3.5 | 1.4 | 13.7 | 5.7 | 2.3 | 21.2 | 8.8 | 3.5 |
+| L3 near | 8.2 | 4.1 | 1.4 | 18.3 | 7.6 | 2.6 | 36.7 | 18.4 | 6.4 |
+| L3 mid | 10.2 | 5.1 | 1.8 | 10.3 | 4.0 | 1.4 | 51.5 | 25.6 | 8.9 |
+| L5 near | 6.8 | 3.4 | 1.0 | 18.0 | 7.4 | 2.3 | 40.2 | 20.0 | 6.1 |
+| L5 mid | 11.6 | 5.8 | 1.8 | 15.7 | 6.2 | 1.9 | 58.0 | 28.6 | 8.7 |
+
+(An in-game day is 20 real minutes, so a real hour is three days.) A win pays 27 to 59 experience (old 7 to 12) and 2 to 10 coin of materials (old 1 to 4); a B stage at its own level pays 134 to 153 and
+12 to 24 coin. **Where this stands: solo, the reward per attempt is only 1.0 to 2.2 times the old one** (a win is worth 2.4 to 5 times as much, but a solo CPU hunter wins 20 to 50%; the mid band at levels 3 to 5
+is about even with the old rate); **with a companion it is 2.5 to 6 times**, and a companion used to earn the same as the hunter (everyone standing earned the full amount), which made a party's leveling very
+fast (about 6 to 9 levels a day at levels 3 to 5). **Now applied (Daryl): a win's experience and drops are one pool divided evenly among the members who fought and are standing** (`encounters.settle`;
+the leader always counts), so the per-person figures above for "with 1 companion" are halved (each earns half of one hunter's pay, the party as a whole earns what one hunter would). The materials
+are divided too (fractions are kept); a single brood essence cannot be cut, so one member gets it, by a fixed draw. The pool itself (`xp_level_share`, the rating table) is unchanged. Coin: the drops do not
+cover the infirmary's price for a solo loser (about 5 to 10 coin of treatment at 0.3 a hit point against 1 to 4 coin of drops per attempt), with a companion they do; a free rest (an hour in the open or at an inn) is the other way back.
+
+### 0.5 What losing a hunt costs (existing rules, unchanged; the code is `encounters.hunt` and `settle`)
+
+Beaten: the hunter wakes at the gate at **1 hit point**, nobody dies on a hunt (a companion who falls is left at 1 hit point at least), the search's 20 beats are spent, **no experience and no drops**, and the line
+that won grows (`wild.record.growth_kill`, 0.25 of a stage: it raises the chance of an elder or a stage up there). Nothing in the pack is lost. To hunt again they must be at half their hit points
+(`hurt_share`): an infirmary treats the wounds in 6 beats for 0.3 coin a hit point (about 10 coin at level 3), or they rest. A flight (the player on their turn, or the CPU when losing badly) costs only the
+time and leaves the line's record alone. On the road the same, with `road_death` off. The cost of a loss is therefore the time (about 2.6 in-game hours with treatment), the coin of treatment and the
+line's growth; it is survivable and mildly meaningful. If Daryl wants it to bite more (some drops lost, a debuff, a death roll on the road) that is a rule change not made here.
+
+### 0.6 Still open
+
+- The bog, mantis and worm are named for what exists: no mantis line, no bog warden, no worm above D. Daryl named the substitutes; a worm line to A would let the far band have its A back.
+- The lines' casters are fixed in content only as far as the abilities go; every line still grows from the same `brood_spawn` grades, so a creature's identity comes from its stage growth and skills.
+- B and C stages of the lines that are not in the spawn table (the brood lines, the ants, the grasshopper) were measured before the caster fix and are not in the table above.
+- Experience for a party, above.
 
 ## 1. What exists today
 
@@ -310,6 +414,6 @@ met by player losses alone: it needs the natural growth of W6 (clashes between k
   (it never passes the 1.5 cap and the 0.3 the oldest creature may add); about one line in ten is over 0.5 at the end. The harness has no players winning, so real play is
   rarer still: every win lowers a line.
 - **Companions** (question 8): the companions who stand where the character does (and are free) fight beside them in a hunt and on the road, played by the CPU. The foe is met at
-  the party's top level, not its sum, so a party is a safety net, not a way to farm. Everyone standing at the end earns the experience; a companion who falls is left hurt, not dead.
+  the party's top level, not its sum, so a party is a safety net, not a way to farm. The win's experience and drops are divided evenly among those standing at the end; a companion who falls is left hurt, not dead.
 - **Not built**: the field guide does not list wild kinds (the lore test and the guide's refusal ask for dungeon foes); a surprise met on the road has no confirmation (the warning
   and the fight screen's look word show, and fleeing is free).

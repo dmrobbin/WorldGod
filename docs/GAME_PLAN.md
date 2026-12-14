@@ -200,6 +200,7 @@ check of every changed screen (desktop and 375 px, keyboard), and a status entry
 | G8 | **Guidance** | The first hour is written and playable; the goal line is always shown; every command has its description; a new player tester can play 30 minutes without asking a question. | G3, G7 |
 | G9 | **Time feel** | The play page shows only the in-game clock; actions have durations; "Wait" and "Rest until" replace "Next beat"; fast-forward stops for anything that needs the player. | G2, G3 |
 | G10 | **CPUs in the world** | The "at the same place" rule applies to everyone; the balance harness at 100 cycles shows no regression in population, famine, treasuries or deaths. | G4, G9 |
+| G11 | **Monster design** | Monsters are a real threat from their own design, not just bigger numbers. Lines reach high levels (20–100) with new stages and identities. Skills matter more than stats. The far wilderness has rank A threats. XP pays a whole level only for a monster at least a tier above the character, and coin from drops keeps pace with level. Balance is measured against geared characters of each class, not starter kits. | G9 |
 
 **Critical path:** G0 → G2 → G3 → G4 → G10. G1, G5 and G7 run beside it. G3 is the point to stop and play.
 

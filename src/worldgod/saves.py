@@ -23,7 +23,7 @@ from .model import World
 
 ROOT = Path(__file__).resolve().parents[2]
 SAVES_DIR = ROOT / "saves"
-FORMAT_VERSION = 5   # 5: the character's kept log and where they last saw each person (story, seen); 4: the wild record (how far each wild line has grown); 2: the location model (sites, places, features, graves, the new fields on people); 3: what a character knows (known zones, bestiary, news heard)
+FORMAT_VERSION = 6   # 6: wild creatures are named for the monster line stages they are (wild.yaml ids and labels; the great worm is gone); 5: the character's kept log and where they last saw each person (story, seen); 4: the wild record (how far each wild line has grown); 2: the location model (sites, places, features, graves, the new fields on people); 3: what a character knows (known zones, bestiary, news heard)
 OLDEST_FORMAT = 1
 
 # Config sections a format 2 world reads. A migration copies one into an old world's settings only if the content it was
@@ -103,7 +103,7 @@ def save(world: World, name: str, *, trim: bool = False, compress: bool = False)
 # MIGRATIONS[n] is the list of steps that bring a world from format n to n + 1, run in order. A step is
 # step(world, content) -> None, where content is the current content or None. Later tasks add steps to the end of a list.
 
-MIGRATIONS: dict[int, list] = {1: [], 2: [], 3: [], 4: []}
+MIGRATIONS: dict[int, list] = {1: [], 2: [], 3: [], 4: [], 5: []}
 
 
 def _step(from_format: int):
@@ -201,6 +201,55 @@ def _kept_story(world: World, content) -> None:
                 person.story = []
             if getattr(person, "seen", None) is None:
                 person.seen = {}
+
+
+WILD_RENAMED = {"wandering_spirit": "spirit", "feral_slime": "red_slime", "giant_mantis": "lurker", "feral_cockatrice": "cockatrice", "bog_warden": "skeleton_lord",
+                "great_worm": None}  # wild.yaml ids before format 6: the entry that is now each (None: retired)
+
+
+def _rep_renamed(rep: dict, content) -> None:
+    """A hunt's representative kept by an older build, and its group, named for the entries there are now: the new id, the line and stage that entry names,
+    its label, rating and the configured pace (an older record had a `scale`, which meant a creature stood down; it is gone)."""
+    for member in [rep, *(rep.get("adds") or [])]:
+        kind = member.get("kind")
+        kind = WILD_RENAMED[kind] or "storm_elemental" if kind in WILD_RENAMED else kind  # a retired great worm was the far band's strongest: its nearest is the storm elemental
+        member["kind"] = kind
+        member.pop("scale", None)
+        if content is not None and kind in (content.wild or {}):
+            spec = content.wild[kind]
+            member["line"], member["stage"] = spec["line"], spec["stage"]
+            member["label"], member["rating"] = spec["label"], spec["rating"]
+            if not member.get("name") or member["name"] in ("Wandering spirit", "Feral slime", "Giant mantis", "Feral cockatrice", "Bog warden", "Great worm"):
+                member["name"] = spec["label"]
+            member["pace"] = content.config["wild"]["hunt"]["pace"]
+
+
+@_step(5)
+def _wild_by_stage(world: World, content) -> None:
+    """A format 5 world names its wild creatures for the old kinds: they take the new ids (a feral slime is a red slime, a wandering spirit a spirit ...), the
+    record of each line moves to the new id (the stronger of two when both exist), the great worm is no more (its creatures are gone, its record dropped),
+    and a hunt in the middle of a search or an offer to an elder keeps a representative that now means the same thing in the new terms."""
+    for npc in list(world.npcs.values()):
+        kind = getattr(npc, "wild_kind", "")
+        if kind in WILD_RENAMED:
+            new = WILD_RENAMED[kind]
+            if new is None:
+                del world.npcs[npc.id]
+                continue
+            npc.wild_kind = new
+            if content is not None and new in (content.wild or {}):
+                npc.name = content.wild[new]["label"]
+        for held in (getattr(npc, "shift", None), *(getattr(npc, "offers", None) or [])):
+            if isinstance(held, dict) and isinstance(held.get("rep"), dict):
+                _rep_renamed(held["rep"], content)
+    for region_id, record in list((getattr(world, "wild_record", None) or {}).items()):
+        for old, new in WILD_RENAMED.items():
+            entry = record.pop(old, None)
+            if entry is None or new is None:
+                continue
+            kept = record.get(new)
+            if kept is None or entry.get("strength", 0.0) > kept.get("strength", 0.0):
+                record[new] = entry
 
 
 def migrate(world: World, from_format: int, content=None) -> World:

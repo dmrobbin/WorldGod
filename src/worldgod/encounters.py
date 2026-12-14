@@ -2,8 +2,8 @@
 
 When a player's trip steps into a zone that holds no settlement, they may meet a wild creature. A creature already roaming that zone means a meeting
 for certain; otherwise there is a chance by band (near, mid or far from a settlement, config location.encounter.chance). What they meet is not that
-creature but a **representative** drawn from the wild pool of the band (wild.representative): one of the kind, stood down to the hunter's own level
-(so the common fight is easy), and now and then, when the line has grown in that region, an elder or a stage up. Nothing is taken out of the world
+creature but a **representative** drawn from the wild pool of the band (wild.representative): a monster line's stage, built the way a line monster is at the
+hunter's own level and in full, and now and then, when the line has grown in that region, an elder or a stage up. Nothing is taken out of the world
 for it: the roaming creature stays.
 
 A hunt (activities.py, the `hunt_wild` action) is the same fight, started on purpose from a gate: its representative was drawn when the hunt began and
@@ -89,25 +89,35 @@ def settle(world, content, person, rep: dict, rng, intro: str) -> str:
         wild.note(world, content, person.region, rep["kind"], -rec["loss"], lost=True)
         share = wild.reward_share(content, rep)  # a group's members each give a share of a lone creature's experience and drops
         members = [rep, *(rep.get("adds") or [])]
-        for who in [person, *mates]:  # everyone who fought and is standing earns it, as in a dungeon
-            if who is person or result.hp.get(who.id, 1.0) > 0:
-                gained[who.id] = sum(wild.kill_xp(content, who, m) for m in members) * share
-                world.pending_xp.append((who.id, gained[who.id], None, 1.0))
+        # What the fight pays is one pool, divided evenly among the members who fought and are standing (the leader always counts), as in a
+        # dungeon's coin: experience and the materials a creature leaves. A party does not earn more for being bigger, it shares.
+        earners = [who for who in [person, *mates] if who is person or result.hp.get(who.id, 1.0) > 0]
+        n = len(earners)
+        for who in earners:
+            gained[who.id] = sum(wild.kill_xp(content, who, m) for m in members) * share / n
+            world.pending_xp.append((who.id, gained[who.id], None, 1.0))
         found: dict = {}
         for m in members:
             for item, qty in wild.drops_of(content, m).items():
                 found[item] = found.get(item, 0.0) + qty * share
         for item, qty in found.items():
-            person.inventory[item] = person.inventory.get(item, 0.0) + qty
-        grade = rep["rating"]
+            for who in earners:
+                who.inventory[item] = who.inventory.get(item, 0.0) + qty / n
+        grade, mine = rep["rating"], {item: qty / n for item, qty in found.items()}  # `mine` is the leader's own share, for the page's conclusion
         if grade in ("B", "A") and random.Random(f"{world.seed}:essence:{person.id}:{world.cycle}").random() < content.config["wild"]["hunt"]["essence_chance"]:
-            found[f"brood_essence_{grade}"] = 1.0
-            person.inventory[f"brood_essence_{grade}"] = person.inventory.get(f"brood_essence_{grade}", 0.0) + 1.0
+            key = f"brood_essence_{grade}"  # one unit cannot be cut: it goes to one of them, by a fixed draw
+            lucky = earners[random.Random(f"{world.seed}:essence-to:{person.id}:{world.cycle}").randrange(n)]
+            found[key] = 1.0
+            lucky.inventory[key] = lucky.inventory.get(key, 0.0) + 1.0
+            if lucky is person:
+                mine[key] = 1.0
         text = f"{person.name} brings down the {wild.group_name(rep)}"
         if found:
             text += ", and finds " + ", ".join(f"{q:g} {i.replace('_', ' ')}" for i, q in found.items())
+            if n > 1:
+                text += f", shared among {n}"
         _say(world, person, text + ".")
-        combat.set_rewards(live, content, {w.id: w for w in [person, *mates]}, gained, items=found)
+        combat.set_rewards(live, content, {w.id: w for w in [person, *mates]}, gained, items=mine)
     elif result.winner == "foes":
         wild.note(world, content, person.region, rep["kind"], rec["growth_kill"], won=True)
     if not won:

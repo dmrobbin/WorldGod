@@ -581,12 +581,12 @@ abilities:
       turns: 1
       amount: 1
   fire_touch:
-    description: "Want to start a fire for next to nothing? Lay a Fire Touch on your enemy and let the embers do their work. Small sparks add up.\nHits one enemy for fire damage based on 0.9x your Intelligence. The target burns for 1 damage a turn for 2 turns. Repeat burns add up. Costs 1 mana."
+    description: "Want to start a fire for next to nothing? Lay a Fire Touch on your enemy and let the embers do their work. Small sparks add up.\nHits one enemy for fire damage based on 1.1x your Intelligence. The target burns for 1 damage a turn for 2 turns. Repeat burns add up. Costs 1 mana."
     label: Fire Touch
     kind: damage
     type: fire
     stat: INT
-    scale: 0.9
+    scale: 1.1
     target: one_enemy
     mp: 1
     effects:
@@ -594,12 +594,12 @@ abilities:
       turns: 2
       amount: 1
   frost_touch:
-    description: "Is your opponent a little too light on their feet? One Frost Touch will chill those legs. A tiny cost for a slower enemy.\nHits one enemy for frost damage based on 0.9x your Intelligence. The target is slowed for 2 turns: they act later, miss more and are easier to hit. Costs 1 mana."
+    description: "Is your opponent a little too light on their feet? One Frost Touch will chill those legs. A tiny cost for a slower enemy.\nHits one enemy for frost damage based on 1.1x your Intelligence. The target is slowed for 2 turns: they act later, miss more and are easier to hit. Costs 1 mana."
     label: Frost Touch
     kind: damage
     type: frost
     stat: INT
-    scale: 0.9
+    scale: 1.1
     target: one_enemy
     mp: 1
     effects:
@@ -607,12 +607,12 @@ abilities:
       turns: 2
       amount: 0.3
   lightning_touch:
-    description: "Need to interrupt someone on a budget? A Lightning Touch locks up your target where they stand. Rarely will so little mana buy so much.\nHits one enemy for lightning damage based on 0.9x your Intelligence. The target is stunned and loses their next turn. Costs 1 mana."
+    description: "Need to interrupt someone on a budget? A Lightning Touch locks up your target where they stand. Rarely will so little mana buy so much.\nHits one enemy for lightning damage based on 1.1x your Intelligence. The target is stunned and loses their next turn. Costs 1 mana."
     label: Lightning Touch
     kind: damage
     type: lightning
     stat: INT
-    scale: 0.9
+    scale: 1.1
     target: one_enemy
     mp: 1
     effects:
@@ -620,12 +620,12 @@ abilities:
       turns: 1
       amount: 1
   fire_bolt:
-    description: "Looking to set something alight from a safe distance? Loose a Fire Bolt. Your target will be busy burning while you pick the next move.\nHits one enemy for fire damage based on 1.2x your Intelligence. The target burns for 1 damage a turn for 2 turns. Repeat burns add up. Costs 2 mana."
+    description: "Looking to set something alight from a safe distance? Loose a Fire Bolt. Your target will be busy burning while you pick the next move.\nHits one enemy for fire damage based on 1.25x your Intelligence. The target burns for 1 damage a turn for 2 turns. Repeat burns add up. Costs 2 mana."
     label: Fire Bolt
     kind: damage
     type: fire
     stat: INT
-    scale: 1.2
+    scale: 1.25
     target: one_enemy
     mp: 2
     effects:
@@ -633,12 +633,12 @@ abilities:
       turns: 2
       amount: 1
   frost_bolt:
-    description: "Is something charging at you? Meet the charge with a Frost Bolt and take the speed out of their stride. Distance is a wonderful thing.\nHits one enemy for frost damage based on 1.2x your Intelligence. The target is slowed for 2 turns: they act later, miss more and are easier to hit. Costs 2 mana."
+    description: "Is something charging at you? Meet the charge with a Frost Bolt and take the speed out of their stride. Distance is a wonderful thing.\nHits one enemy for frost damage based on 1.25x your Intelligence. The target is slowed for 2 turns: they act later, miss more and are easier to hit. Costs 2 mana."
     label: Frost Bolt
     kind: damage
     type: frost
     stat: INT
-    scale: 1.2
+    scale: 1.25
     target: one_enemy
     mp: 2
     effects:
@@ -646,12 +646,12 @@ abilities:
       turns: 2
       amount: 0.3
   lightning_bolt:
-    description: "Need a moment to breathe? Call down a Lightning Bolt. Your target is struck senseless and loses their next turn, all for very little mana. One flash buys you precious time.\nHits one enemy for lightning damage based on 1.2x your Intelligence. The target is stunned and loses their next turn. Costs 2 mana."
+    description: "Need a moment to breathe? Call down a Lightning Bolt. Your target is struck senseless and loses their next turn, all for very little mana. One flash buys you precious time.\nHits one enemy for lightning damage based on 1.25x your Intelligence. The target is stunned and loses their next turn. Costs 2 mana."
     label: Lightning Bolt
     kind: damage
     type: lightning
     stat: INT
-    scale: 1.2
+    scale: 1.25
     target: one_enemy
     mp: 2
     effects:
@@ -737,12 +737,12 @@ abilities:
       turns: 1
       amount: 1
   venomous_hex:
-    description: "Prefer your enemy's end slow and certain? A Venomous Hex plants a curse that poisons from within. Cast again and the venom grows.\nHits one enemy for poison damage based on 0.7x your Intelligence. The target takes 1 poison damage a turn for 3 turns. Repeat doses add up. Costs 9 mana."
+    description: "Prefer your enemy's end slow and certain? A Venomous Hex plants a curse that poisons from within. Cast again and the venom grows.\nHits one enemy for poison damage based on 1.0x your Intelligence. The target takes 1 poison damage a turn for 3 turns. Repeat doses add up. Costs 9 mana."
     label: Venomous Hex
     kind: damage
     type: poison
     stat: INT
-    scale: 0.7
+    scale: 1.0
     target: one_enemy
     mp: 9
     effects:

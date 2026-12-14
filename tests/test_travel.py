@@ -109,7 +109,9 @@ def test_a_trip_to_another_settlement_goes_out_by_the_gate_along_the_road_and_in
     assert "capital" in seen_regions and "lowmere" in seen_regions
 
 
-def test_the_trip_to_a_place_walks_on_from_the_gate(world, content):
+def test_the_trip_to_a_place_walks_on_from_the_gate(world, content, monkeypatch):
+    from worldgod import encounters
+    monkeypatch.setattr(encounters, "meet", lambda *a, **k: None)  # this test is about the legs; a road fight can end the trip (wild foes are full strength now)
     hero = hero_in(world, content, MILLBROOK)
     inn = next(p for p in world.sites[CAPITAL].places if world.places[p].kind == "inn")
     go(world, content, hero, {"type": "place", "id": inn})

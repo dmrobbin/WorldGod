@@ -181,7 +181,7 @@ def test_a_rooms_fight_reports_its_experience_loot_and_the_levels_the_run_will_p
     me = members[0]
     live = {"events": events, "rewards": rewards, "expects_rewards": True}
     o = outro_of(content, events, me.id, live)
-    assert o["result"] == "victory" and o["xp"] == pytest.approx(20.0) and o["xp_when"] == "run_end"  # each of the four gets what the three that fell paid
+    assert o["result"] == "victory" and o["xp"] == pytest.approx(5.0) and o["xp_when"] == "run_end"  # each of the four gets a quarter of what the three that fell paid
     assert o["xp"] * len(members) == pytest.approx(record["xp"])  # and the run's own total says the same
     assert o["items"] == [{"id": "iron", "label": o["items"][0]["label"], "qty": 1.5}]  # the loot is what the tape's end says the foes left
     assert o["levels"] == levels_after(me, content, o["xp"] + 0.0)  # the levels the experience reaches, on top of what the character has

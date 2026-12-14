@@ -15,11 +15,15 @@ from .content import build_world, load_content
 from .gear import KINDS, count
 from .model import Event
 from .scenarios import SCENARIOS
+from .worldsync import WORLD
 
 _state: dict = {"world": None, "content": None, "scenario": None, "seed": None, "history": [],
                 "paused": False, "players": {}, "prompts": {}, "answers": [], "characters": {}, "queued": {},
                 "picks": {}, "enters": {}, "moves": {}, "trimmed": False, "mode": "world", "seated": set()}
 # One cycle at a time. Progress is read without the lock, so the page can still poll while a cycle runs.
+# Two locks, always taken in this order: `_lock` serialises the requests that change the world (a beat, an interaction), and the world lock
+# (worldsync.WORLD) is what a page read takes, so it never sees a beat half done. A fight that waits for the player parks the second one
+# (seat.py), so reads are answered during the wait, while another change to the world still waits on `_lock`.
 _lock = threading.RLock()
 LOCK_WAIT = 30.0  # seconds a request waits for the beat that holds the world before it is told the world is busy (_held)
 SEAT_PATIENCE = 1800.0  # seconds a fight or a dungeon room waits for a seated player before the seat answers for them (seat.py)
@@ -34,17 +38,40 @@ class _Held:
     """`with _held():` takes the world's lock, or gives up with WorldBusy after LOCK_WAIT seconds. The lock is always released on the way out."""
 
     def __enter__(self):
+        began = time.monotonic()
         if not _lock.acquire(timeout=LOCK_WAIT):
+            raise WorldBusy("the world is busy finishing another request: try again in a moment")
+        if not WORLD.acquire(timeout=max(0.0, LOCK_WAIT - (time.monotonic() - began))):
+            _lock.release()
             raise WorldBusy("the world is busy finishing another request: try again in a moment")
         return self
 
     def __exit__(self, *exc):
+        WORLD.release()
         _lock.release()
         return False
 
 
 def _held() -> _Held:
     return _Held()
+
+
+class _Reading:
+    """`with reading():` is what a page read does: it waits for the beat in hand (milliseconds) and then sees the world whole. Never taken inside
+    `_held()` by another thread's request, and takes no part of `_lock`, so a read cannot wait on a request that is itself waiting for a read."""
+
+    def __enter__(self):
+        if not WORLD.acquire(timeout=LOCK_WAIT):
+            raise WorldBusy("the world is busy finishing another request: try again in a moment")
+        return self
+
+    def __exit__(self, *exc):
+        WORLD.release()
+        return False
+
+
+def reading() -> _Reading:
+    return _Reading()
 DEFAULT_PLAYER = "p1"  # the studio has one player for now; every choice is still keyed by player id
 # What the page polls while a cycle runs: whether one is running, where it has got to, and a short log.
 _progress: dict = {"busy": False, "state": "idle", "cycle": 0, "label": "", "fraction": 0.0, "log": []}

@@ -43,7 +43,7 @@ def test_long_run_demo_seed_digest_matches_pypy_312():
 # the party's choices end to end. CPython and PyPy give the same digest, so one pin serves both. History: e7b08f486dbb6f41 (no stat gates, 2026-12-11; was
 # d65dfd0ce71abec0 on CPython and 2130689a660d9b74 on PyPy), 09c1c915579ff715 (enemy intent: a foe's target is drawn at the end of its previous turn), then the value
 # below (several foes to a room: the dungeon's rooms hold more than one foe and each foe is weaker).
-EXPECTED_DUNGEON = "36711680a45bd527"  # 2026-12-12 (G9, the dungeon as an instance): the run takes world time (3 beats a room, 6 at least) and its result lands when the party comes out, so the run record, its beat and the world around it moved (was 32c64b604f6e3360). Before that, dungeon layout rules (3 fights at least, no safe room before the first fight, at most 2), a safe room not offered to a party that is fresh, and mutations on every boss (was 6d1801766da4b3d5)
+EXPECTED_DUNGEON = "cab16ded8c7358a4"  # 2026-12-13 (party XP split): a dungeon kill's experience is one pool divided evenly among those still standing, not paid in full to each, so the run record and the experience the survivors are paid moved; the run still clears, and enters at the same beat (792) (was 36711680a45bd527). Before that, 2026-12-12 (G9, the dungeon as an instance): the run takes world time (3 beats a room, 6 at least) and its result lands when the party comes out, so the run record, its beat and the world around it moved (was 32c64b604f6e3360). Before that, dungeon layout rules (3 fights at least, no safe room before the first fight, at most 2), a safe room not offered to a party that is fresh, and mutations on every boss (was 6d1801766da4b3d5)
 DUNGEON_SEED = "demo"
 DUNGEON_MAX_BEATS = 2000
 
@@ -61,3 +61,35 @@ def test_long_run_scripted_dungeon_digest_matches():
     digest, outcome, entered = digest_of_dungeon_run()
     assert outcome == "cleared", f"the scripted run no longer clears its dungeon: {outcome} (entered at beat {entered})"
     assert digest == EXPECTED_DUNGEON
+
+
+# The world's own wild creatures (wild.spawn_wild, resolve_wild and clash, which the 30-beat age above never reaches: they run on the daily slow tick): sixty days of
+# them on the demo seed, hashed by the wild events, the creatures left and the record of each line. It moved once, for docs/WILD_FIGHTS.md section 0: the spawn
+# table became the monster line stages (the great worm, which no line has a stage for, is retired; the feral slime is four slimes; each entry is named for its stage).
+# History: 97f57e123be0605d before, 92973fee10268068 after (87 wild events, was 95).
+EXPECTED_WILD = "92973fee10268068"
+WILD_DAYS = 60
+
+
+def digest_of_wild(seed: str = SEED, days: int = WILD_DAYS) -> str:
+    from worldgod import wild
+    content = load_content(CONTENT_DIR)
+    world = build_world(content, seed)
+    h = hashlib.sha256()
+    start = len(world.events)
+    for day in range(1, days + 1):
+        n = 240 * day
+        world.cycle = n
+        wild.spawn_wild(world, content, n)
+        wild.resolve_wild(world, content, n)
+        wild.clash(world, content, n)
+    for e in world.events[start:]:
+        if e.kind == "wild":
+            h.update(f"{e.cycle}|{e.kind}|{e.text}".encode())
+    state = {"wild": sorted((n.id, n.wild_kind, n.region, n.zone) for n in world.npcs.values() if "wild" in n.tags), "record": world.wild_record}
+    h.update(json.dumps(state, sort_keys=True, default=str).encode())
+    return h.hexdigest()[:16]
+
+
+def test_long_run_wild_creatures_digest_matches():
+    assert digest_of_wild() == EXPECTED_WILD

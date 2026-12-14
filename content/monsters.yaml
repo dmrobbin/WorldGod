@@ -250,6 +250,7 @@ lines:
         action: web_bind
         mp: 3
         gear: any
+        upgrade_of: spit_silk
         description: A binding web that weakens the foe for two turns. 3 mana per use.
       - id: spinner_silk
         label: Spinner Silk
@@ -328,6 +329,7 @@ lines:
         action: spinner_web_snare
         mp: 3
         gear: any
+        upgrade_of: web_bind
         description: A web of hexes that weakens the foe. 3 mana per use.
   stalker_brood:
     label: Stalker brood
@@ -469,6 +471,7 @@ lines:
         action: stalker_prey
         mp: 4
         gear: any
+        upgrade_of: reaper_mark
         description: Marks the foe for a deadly strike. 4 mana per use.
   burrower_brood:
     label: Burrower brood
@@ -603,6 +606,7 @@ lines:
         action: rockjaw_crush
         mp: 4
         gear: any
+        upgrade_of: tunnel_rush
         description: A crushing bite that stuns the foe for two turns. 4 mana per use.
       - id: burrower_surge
         label: Burrower Surge
@@ -611,6 +615,7 @@ lines:
         action: burrower_surge
         mp: 3
         gear: any
+        upgrade_of: dig_bite
         description: A heavy strike from below. 3 mana per use.
   undead_spirit:
     label: Undead spirit
@@ -665,11 +670,11 @@ lines:
       - id: undead_wail
         label: Undead Wail
         kind: active
-        ability: dissonance
+        ability: greater_hex
         action: undead_wail
-        mp: 3
+        mp: 5
         gear: any
-        description: A wail that jars the hearing of the foes in the fight.
+        description: A wail that saps the foe's strength and lays them open to the next blow. 5 mana per use.
       - id: undead_grave_cold
         label: Undead Grave Cold
         kind: active
@@ -768,6 +773,7 @@ lines:
         action: hunk_slam
         mp: 2
         gear: any
+        upgrade_of: zombie_drag
         description: 'A heavy shove that knocks the foe off balance: it loses its next turn. 2 mana per use.'
       - id: zombie_hunk_stomp
         label: Zombie Hunk Stomp
@@ -1142,6 +1148,7 @@ lines:
         action: larva_nip
         mp: 2
         gear: any
+        upgrade_of: larval_nip
         description: A quick nip that bleeds. 2 mana per use.
       - id: larva_wriggle
         label: Larva Wriggle
@@ -1270,6 +1277,7 @@ lines:
         action: queen_bite
         mp: 2
         gear: any
+        upgrade_of: worker_bite
         description: A quick bite that bleeds. 2 mana per use.
     - id: queen
       label: Queen ant
@@ -1553,6 +1561,7 @@ lines:
       essence: 18
       growth:
         WIS: 3
+        CHA: 3
       skills:
       - id: petrify_glare
         label: Petrify Glare
@@ -1646,6 +1655,7 @@ lines:
         action: chicken_talon
         mp: 2
         gear: any
+        upgrade_of: evil_peck
         description: A raking talon cut. 2 mana per use.
   blue_slime:
     label: Blue slime
@@ -1678,13 +1688,13 @@ lines:
         gear: any
         description: A quick, sticky cut. 2 mana per use.
       - id: blue_soothe
-        label: Blue Soothe
+        label: Blue Splash
         kind: active
-        ability: mend
+        ability: pocket_sand
         action: blue_soothe
-        mp: 3
+        mp: 2
         gear: any
-        description: A cool ooze that heals an ally. 3 mana per use.
+        description: A splash of sticky ooze that blinds the foe. 2 mana per use.
       - id: blue_slick
         label: Blue Slick
         kind: passive
@@ -1866,6 +1876,7 @@ lines:
         action: green_poke
         mp: 2
         gear: any
+        upgrade_of: slime_sting
         description: A quick jab. 2 mana per use.
       - id: green_slide
         label: Green Slide
@@ -1911,6 +1922,7 @@ lines:
         action: green_frost
         mp: 4
         gear: any
+        upgrade_of: silver_frost
         description: A lance of cold. 4 mana per use.
       - id: green_chill
         label: Green Chill
@@ -2149,6 +2161,7 @@ lines:
         action: white_purify
         mp: 3
         gear: any
+        upgrade_of: pale_mend
         description: A cleansing ooze that mends an ally. 3 mana per use.
       - id: white_chill
         label: White Chill
@@ -2258,6 +2271,7 @@ lines:
         action: serpent_sting
         mp: 2
         gear: any
+        upgrade_of: serpent_venom_fang
         description: A quick venomous bite. 2 mana per use.
     - id: great_serpent
       label: Great serpent
@@ -2511,6 +2525,7 @@ lines:
         mp: 2
         element: fire
         gear: any
+        upgrade_of: elem_fire_touch
         description: A bolt of fire. 2 mana per use.
       - id: elem_frost_bolt
         label: Frost Bolt
@@ -2520,6 +2535,7 @@ lines:
         mp: 2
         element: frost
         gear: any
+        upgrade_of: elem_frost_touch
         description: A bolt of frost. 2 mana per use.
       - id: elem_lightning_bolt
         label: Lightning Bolt
@@ -2529,6 +2545,7 @@ lines:
         mp: 2
         element: lightning
         gear: any
+        upgrade_of: elem_lightning_touch
         description: A bolt of lightning. 2 mana per use.
     - id: storm_elemental
       label: Storm elemental
@@ -2551,6 +2568,7 @@ lines:
         mp: 3
         element: fire
         gear: any
+        upgrade_of: elem_fire_bolt
         description: A strike of fire. 3 mana per use.
       - id: elem_frost_strike
         label: Frost Strike
@@ -2560,6 +2578,7 @@ lines:
         mp: 3
         element: frost
         gear: any
+        upgrade_of: elem_frost_bolt
         description: A strike of frost. 3 mana per use.
       - id: elem_lightning_strike
         label: Lightning Strike
@@ -2569,6 +2588,7 @@ lines:
         mp: 3
         element: lightning
         gear: any
+        upgrade_of: elem_lightning_bolt
         description: A strike of lightning. 3 mana per use.
     - id: primal_elemental
       label: Primal elemental
@@ -2591,6 +2611,7 @@ lines:
         mp: 4
         element: fire
         gear: any
+        upgrade_of: elem_fire_strike
         description: A burst of fire that hits every foe. 4 mana per use.
       - id: elem_frost_burst
         label: Frost Burst
@@ -2600,6 +2621,7 @@ lines:
         mp: 4
         element: frost
         gear: any
+        upgrade_of: elem_frost_strike
         description: A burst of frost that hits every foe. 4 mana per use.
       - id: elem_lightning_burst
         label: Lightning Burst
@@ -2609,4 +2631,5 @@ lines:
         mp: 4
         element: lightning
         gear: any
+        upgrade_of: elem_lightning_strike
         description: A burst of lightning that hits every foe. 4 mana per use.

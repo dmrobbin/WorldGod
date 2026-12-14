@@ -263,13 +263,18 @@ li.shut .scroll { border: 0; border-top: 1px solid var(--line); max-height: 18re
 
 /* ===== 4. Shell ===== */
 .shell { max-width: 1280px; margin: 0 auto; padding: var(--s3) var(--s4) var(--s6); display: grid; grid-template-columns: minmax(0, 1fr) var(--side); gap: var(--gap); align-items: start; }
-.topbar { grid-column: 1 / -1; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--gap); align-items: stretch; }
+.topbar { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "where clock" "goal goal"; gap: var(--gap); align-items: stretch; }
+.where-win { grid-area: where; min-width: 0; }
+.clock-cell { grid-area: clock; }
+.goal-win { grid-area: goal; min-width: 0; }
 .topbar .cell { display: flex; align-items: center; gap: var(--s3); padding: var(--s2) var(--s4); min-height: 60px; }
 .where h1 { font: 800 var(--fs-big)/1.05 var(--sans); letter-spacing: .02em; text-transform: uppercase; overflow-wrap: anywhere; }
 .where .lab { display: block; margin-bottom: 2px; }
 .where > .i { width: 1.6em; height: 1.6em; color: var(--accent); }
 .goal .tag { align-self: center; padding: 6px var(--s2); font-size: var(--fs-label); letter-spacing: .12em; }
-.goal strong { font-size: var(--fs-title); font-weight: 600; overflow-wrap: anywhere; }
+.topbar .goal { min-height: 44px; padding-block: var(--s1, 4px); }   /* the goal row is one compact line; a long goal wraps rather than being cut */
+.goal strong { flex: 1 1 auto; min-width: 0; font-size: var(--fs-title); font-weight: 600; overflow-wrap: anywhere; }
+.goal .btn { flex: none; }
 .goal .hatch { align-self: stretch; width: 14px; margin-left: auto; flex: none; background: repeating-linear-gradient(135deg, var(--signal) 0 3px, transparent 3px 7px); opacity: .85; }
 .clock { text-align: right; justify-content: flex-end; }
 .clock b { display: block; font: 700 var(--fs-title) var(--mono); }
@@ -599,7 +604,7 @@ details.cluster > summary:hover { background: var(--hover); }
 }
 @media (max-width: 760px) {
   .shell { padding: var(--s2) var(--s3) var(--s5); }
-  .topbar { grid-template-columns: minmax(0, 1fr); }
+  .topbar { grid-template-columns: minmax(0, 1fr); grid-template-areas: "where" "goal"; }
   .clock-cell { display: none; }
   /* on a phone the clock sits on its own line above the goal, so the goal sentence keeps the room it needs */
   .topbar .goal { flex-wrap: wrap; }

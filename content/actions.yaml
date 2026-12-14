@@ -3157,7 +3157,7 @@ elem_lightning_burst:
     ability_hit: lightning_burst
   target: hostile_in_region
 undead_wail:
-  label: used dissonance on {target}
+  label: used greater hex on {target}
   tags:
   - hunt
   gains:
@@ -3166,10 +3166,10 @@ undead_wail:
   risk: 0.3
   requires:
     skill: undead_wail
-    mp: 3
+    mp: 5
   effects:
-    spend_mp: 3
-    ability_hit: dissonance
+    spend_mp: 5
+    ability_hit: greater_hex
   target: hostile_in_region
 
 undead_grave_cold:
@@ -3205,7 +3205,7 @@ blue_ooze:
   target: hostile_in_region
 
 blue_soothe:
-  label: used mend on {target}
+  label: used pocket sand on {target}
   tags:
   - hunt
   gains:
@@ -3214,10 +3214,10 @@ blue_soothe:
   risk: 0.3
   requires:
     skill: blue_soothe
-    mp: 3
+    mp: 2
   effects:
-    spend_mp: 3
-    ability_hit: mend
+    spend_mp: 2
+    ability_hit: pocket_sand
   target: hostile_in_region
 
 yellow_sting:

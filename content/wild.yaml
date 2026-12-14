@@ -1,223 +1,132 @@
-# Wild monsters: creatures that live outside settlements and dungeons. Weak near settlements (band near) and
-# stronger further out (band far). rating is F (weakest) to A (strongest); abilities are from abilities.yaml.
-# drops: the materials a beaten representative leaves in a hunter's pack (the player's hunts, docs/WILD_FIGHTS.md); each has a price in config market.base_prices.
+# Wild monsters: what a hunt or a meeting on the road can find outside the settlements, by band (near, mid or far from a settlement).
+# This is a spawn table, not a bestiary: every entry names a monster line and a stage in monsters.yaml (`line`, `stage`) and the creature is built the way that
+# line's monsters are (wild.py, docs/WILD_FIGHTS.md section 0): its stats, skills, passives, armour and mana come from the line. Nothing here is a stat.
+# label: what the entry is called  rating: F (weakest) to A, read by the world's own wild creatures (their power)  drops: the material one beaten creature leaves
+# (its quantity is multiplied by the rating of the stage fought: config wild.hunt.drops_by_rating); each has a price in config market.base_prices.
 wild:
-  wandering_spirit:
-    label: Wandering spirit
-    family: undead
+  spirit:
+    label: Spirit
+    line: undead_spirit
+    stage: spirit
     rating: F
     band: near
-    stats:
-      STR: 4
-      DEX: 6
-      CON: 4
-      INT: 6
-      WIS: 8
-      CHA: 6
-    essence: 8
-    abilities:
-    - hex
-    description: A lost spirit that drifts near the roads and the fields. Weak, and easy to drive off.
+    description: A lost spirit that drifts near the roads and the fields. It hexes the careless and throttles the unwary.
     drops:
       bone: 1
-  feral_slime:
-    label: Feral slime
-    family: slime
-    rating: E
+  blue_slime:
+    label: Blue slime
+    line: blue_slime
+    stage: blue_slime
+    rating: F
     band: near
-    stats:
-      STR: 5
-      DEX: 5
-      CON: 7
-      INT: 3
-      WIS: 6
-      CHA: 2
-    essence: 10
-    abilities:
-    - quick_knife
-    description: An ooze from the ditches that sticks to anything it touches.
+    description: An ooze from the ditches that sticks to anything it touches, and splashes its goo in the eyes.
     drops:
       ichor: 1
-  giant_mantis:
-    label: Giant mantis
-    family: bug
-    rating: D
-    band: mid
-    stats:
-      STR: 10
-      DEX: 12
-      CON: 8
-      INT: 4
-      WIS: 6
-      CHA: 3
-    essence: 18
-    abilities:
-    - ambush
-    description: A patient hunter of the high grass, quick to strike from cover.
+  red_slime:
+    label: Red slime
+    line: red_slime
+    stage: red_slime
+    rating: E
+    band: near
+    description: A ditch ooze gone red and hot, that spits fire at whoever comes close.
     drops:
-      chitin: 2
-  feral_cockatrice:
-    label: Feral cockatrice
-    family: bird
-    rating: C
-    band: mid
-    stats:
-      STR: 10
-      DEX: 10
-      CON: 10
-      INT: 6
-      WIS: 12
-      CHA: 4
-    essence: 26
-    abilities:
-    - withering_word
-    - venomous_hex
-    description: A bird of the hills whose glare leaves the foe weakened.
+      ichor: 1
+  green_slime:
+    label: Green slime
+    line: green_slime
+    stage: green_slime
+    rating: E
+    band: near
+    description: A ditch ooze gone green and sour, that stings and keeps stinging.
     drops:
-      feather: 2
-  bog_warden:
-    label: Bog warden
-    family: undead
-    rating: B
-    band: far
-    stats:
-      STR: 16
-      DEX: 8
-      CON: 16
-      INT: 8
-      WIS: 12
-      CHA: 8
-    essence: 36
-    abilities:
-    - crushing_shove
-    - shield_bash
-    description: An old guard of the marsh, found only far from any road.
+      ichor: 1
+  yellow_slime:
+    label: Yellow slime
+    line: yellow_slime
+    stage: yellow_slime
+    rating: E
+    band: near
+    description: A ditch ooze gone yellow, that jabs hard from the grass.
     drops:
-      bone: 3
-  great_worm:
-    label: Great worm
-    family: bug
-    rating: A
-    band: far
-    stats:
-      STR: 20
-      DEX: 8
-      CON: 22
-      INT: 4
-      WIS: 6
-      CHA: 2
-    essence: 60
-    abilities:
-    - scythe_swing
-    - raid_cut
-    description: A worm that tunnels under the wild lands, seldom seen and seldom survived.
-    drops:
-      chitin: 4
-  adder:
-    label: Adder
-    family: serpent
-    rating: D
-    band: mid
-    stats:
-      STR: 8
-      DEX: 10
-      CON: 8
-      INT: 4
-      WIS: 6
-      CHA: 3
-    essence: 16
-    abilities:
-    - venom_fang
-    description: A venomous snake of the roadside grass. It bites and is gone.
-    drops:
-      fang: 2
-  great_serpent:
-    label: Great serpent
-    family: serpent
-    rating: B
-    band: far
-    stats:
-      STR: 16
-      DEX: 10
-      CON: 18
-      INT: 4
-      WIS: 8
-      CHA: 3
-    essence: 40
-    abilities:
-    - constrict
-    description: A serpent long enough to wrap a cart. Seen only far from the roads.
-    drops:
-      fang: 3
-  stalking_cat:
-    label: Stalking cat
-    family: cat
-    rating: D
-    band: mid
-    stats:
-      STR: 8
-      DEX: 12
-      CON: 6
-      INT: 6
-      WIS: 8
-      CHA: 4
-    essence: 16
-    abilities:
-    - pounce
-    description: A cat that waits in the grass and strikes from cover.
-    drops:
-      hide: 2
-  sabre_cat:
-    label: Sabre cat
-    family: cat
-    rating: C
-    band: mid
-    stats:
-      STR: 12
-      DEX: 14
-      CON: 10
-      INT: 6
-      WIS: 8
-      CHA: 4
-    essence: 26
-    abilities:
-    - rake
-    description: A cat with long teeth, and claws that open the skin.
-    drops:
-      hide: 2
+      ichor: 1
   wisp:
     label: Wisp
-    family: elemental
+    line: elemental_line
+    stage: wisp
     rating: D
     band: near
-    stats:
-      STR: 4
-      DEX: 8
-      CON: 4
-      INT: 12
-      WIS: 8
-      CHA: 6
-    essence: 14
-    abilities:
-    - frost_bolt
-    description: A cold light that drifts over the marsh, and burns the careless.
+    description: A cold light that drifts over the marsh, and burns the careless with bolts of fire, frost and lightning.
     drops:
-      ember_dust: 2
-  storm_elemental:
-    label: Storm elemental
-    family: elemental
+      ember_dust: 1
+  adder:
+    label: Adder
+    line: serpent_line
+    stage: adder
+    rating: D
+    band: mid
+    description: A venomous snake of the roadside grass. It bites, and the venom does the rest.
+    drops:
+      fang: 1
+  stalking_cat:
+    label: Stalking cat
+    line: cat_line
+    stage: stalking_cat
+    rating: D
+    band: mid
+    description: A cat that waits in the grass and pounces from cover.
+    drops:
+      hide: 1
+  lurker:
+    label: Lurker
+    line: stalker_brood
+    stage: lurker
+    rating: D
+    band: mid
+    description: A patient hunter of the high grass, quick to strike from cover.
+    drops:
+      chitin: 1
+  cockatrice:
+    label: Cockatrice
+    line: evil_chicken
+    stage: cockatrice
+    rating: D
+    band: mid
+    description: A bird of the hills whose glare leaves the foe weakened.
+    drops:
+      feather: 1
+  sabre_cat:
+    label: Sabre cat
+    line: cat_line
+    stage: sabre_cat
+    rating: C
+    band: mid
+    description: A cat with long teeth, and claws that open the skin.
+    drops:
+      hide: 1
+  great_serpent:
+    label: Great serpent
+    line: serpent_line
+    stage: great_serpent
     rating: B
     band: far
-    stats:
-      STR: 8
-      DEX: 12
-      CON: 10
-      INT: 18
-      WIS: 10
-      CHA: 4
-    essence: 40
-    abilities:
-    - lightning_strike
+    description: A serpent long enough to wrap a cart. Seen only far from the roads.
+    drops:
+      fang: 1
+  storm_elemental:
+    label: Storm elemental
+    line: elemental_line
+    stage: storm_elemental
+    rating: B
+    band: far
     description: A knot of wind and thunder that comes down from the high ground.
     drops:
-      ember_dust: 3
+      ember_dust: 1
+  skeleton_lord:
+    label: Skeleton lord
+    line: skeleton
+    stage: skeleton_lord
+    rating: B
+    band: far
+    description: An old guard of the marsh, found only far from any road, that does not tire and does not fall easily.
+    drops:
+      bone: 1

@@ -80,17 +80,16 @@ def test_an_elder_always_stands_alone(world, content):
     assert seen > 10
 
 
-def test_the_group_is_all_of_one_family_and_ready_kinds(world, content):
+def test_the_group_is_all_of_one_kind_and_stage_at_the_hunters_level(world, content):
     quiet = no_surprises(content)
     person = hero(world, quiet, 12)
-    mixed = False
+    seen = 0
     for rep in draws(world, quiet, person, "mid", 200):
-        family = content.wild[rep["kind"]]["family"]
         for add in rep["adds"]:
-            assert content.wild[add["kind"]]["family"] == family
+            seen += 1
+            assert (add["kind"], add["line"], add["stage"], add["level"], add["rating"]) == (rep["kind"], rep["line"], rep["stage"], rep["level"], rep["rating"])
             assert wild.min_level(content, add["kind"]) <= 12
-            mixed |= add["kind"] != rep["kind"]
-    assert mixed  # a family with two kinds the hunter is ready for does sometimes mix them (cats)
+    assert seen > 20  # and there are groups to look at
 
 
 def test_a_group_is_the_same_every_time_the_same_draw_is_made(world, content):
@@ -104,8 +103,8 @@ def test_a_group_is_the_same_every_time_the_same_draw_is_made(world, content):
 
 def sample_group(content, kind="adder", adds=2, level=6):
     spec = content.wild[kind]
-    rep = {"kind": kind, "name": spec["label"], "label": spec["label"], "rating": spec["rating"], "level": level, "scale": 1.0, "surprise": False, "band": "mid", "warning": ""}
-    rep["adds"] = [{"kind": kind, "name": spec["label"], "label": spec["label"], "rating": spec["rating"], "level": level, "scale": 1.0, "surprise": False} for _ in range(adds)]
+    rep = {**wild._member(content, kind, spec["stage"], level, spec["label"]), "band": "mid", "warning": ""}
+    rep["adds"] = [wild._member(content, kind, spec["stage"], level, spec["label"]) for _ in range(adds)]
     return rep
 
 
@@ -161,28 +160,29 @@ def test_experience_and_drops_scale_with_the_group(content):
 def test_beating_a_group_pays_every_member_and_says_so(world, content):
     person = hero(world, content, 20)
     world.pending_xp.clear()
-    rep = sample_group(content, kind="wandering_spirit", adds=2, level=1)
-    rep["name"] = rep["label"] = "Wandering spirit"
+    rep = sample_group(content, kind="spirit", adds=2, level=1)
+    rep["name"] = rep["label"] = "Spirit"
     for add in rep["adds"]:
-        add.update(name="Wandering spirit", label="Wandering spirit")
+        add.update(name="Spirit", label="Spirit")
     person.inventory.pop("bone", None)
     winner = encounters.settle(world, content, person, rep, random.Random("pays"), "{name} finds {foe}.")
     assert winner == "party"
     share = reward_share(content, rep)
     paid = [xp for who, xp, _, _ in world.pending_xp if who == person.id]
     assert len(paid) == 1 and paid[0] == pytest.approx(sum(wild.kill_xp(content, person, m) for m in [rep, *rep["adds"]]) * share)
-    assert person.inventory["bone"] == pytest.approx(3 * share)  # one bone each, a share each
+    bones = sum(wild.drops_of(content, m).get("bone", 0) for m in [rep, *rep["adds"]])
+    assert bones >= 3 and person.inventory["bone"] == pytest.approx(bones * share)  # every member leaves its bones, a share each
     said = [e.text for e in world.events if e.kind == "encounter"]
-    assert any("a group of 3: Wandering Spirit A, Wandering Spirit B and Wandering Spirit C" in t for t in said)
+    assert any("a group of 3: Spirit A, Spirit B and Spirit C" in t for t in said)
     assert any("brings down the group" in t for t in said)
 
 
 def test_the_opening_names_the_group_and_the_fight_has_every_foe(world, content):
     person = hero(world, content, 20)
-    rep = sample_group(content, kind="wandering_spirit", adds=2, level=1)
-    rep["name"] = rep["label"] = "Wandering spirit"
+    rep = sample_group(content, kind="spirit", adds=2, level=1)
+    rep["name"] = rep["label"] = "Spirit"
     for add in rep["adds"]:
-        add.update(name="Wandering spirit", label="Wandering spirit")
+        add.update(name="Spirit", label="Spirit")
     live: dict = {}
     from worldgod import combat
     original = combat.fight
@@ -197,29 +197,27 @@ def test_the_opening_names_the_group_and_the_fight_has_every_foe(world, content)
         encounters.settle(world, content, person, rep, random.Random("opening"), "{name} meets {foe} on the road.")
     finally:
         combat.fight = original
-    assert seen["foes"] == ["Wandering Spirit A", "Wandering Spirit B", "Wandering Spirit C"]
+    assert seen["foes"] == ["Spirit A", "Spirit B", "Spirit C"]
     assert "meets a group of 3" in seen["scene"][0]
 
 
 def test_a_lone_creature_is_met_with_the_words_it_always_had(world, content):
     person = hero(world, content, 20)
-    rep = sample_group(content, kind="wandering_spirit", adds=0, level=1)
-    rep["name"] = rep["label"] = "Wandering spirit"
+    rep = sample_group(content, kind="spirit", adds=0, level=1)
+    rep["name"] = rep["label"] = "Spirit"
     encounters.settle(world, content, person, rep, random.Random("lone"), "{name} finds {foe}.")
     said = [e.text for e in world.events if e.kind == "encounter"]
-    assert any(t == "Tess finds a wandering spirit." for t in said) and any("brings down the wandering spirit" in t for t in said)
+    assert any(t == "Tess finds a spirit." for t in said) and any("brings down the spirit" in t for t in said)
 
 
 def test_the_bestiary_learns_each_kind_in_the_group_once(world, content):
     person = hero(world, content, 20)
     person.bestiary = {}
     rep = sample_group(content, kind="stalking_cat", adds=2, level=1)
-    rep["adds"][0].update(kind="sabre_cat", name="Sabre cat", label="Sabre cat", rating="C")
-    rep["adds"][1].update(kind="sabre_cat", name="Sabre cat", label="Sabre cat", rating="C")
+    rep["adds"] = [wild._member(content, "sabre_cat", "sabre_cat", 1, "Sabre cat") for _ in range(2)]
     # make the creatures harmless so the fight is won: this tests the record, not the balance
-    weak = copy.deepcopy(content)
-    for kind in ("stalking_cat", "sabre_cat"):
-        weak.wild[kind]["stats"] = {s: 1 for s in weak.wild[kind]["stats"]}
-    encounters.settle(world, weak, person, rep, random.Random("bestiary"), "{name} finds {foe}.")
+    for m in [rep, *rep["adds"]]:
+        m["pace"] = 0.05
+    encounters.settle(world, content, person, rep, random.Random("bestiary"), "{name} finds {foe}.")
     assert sorted(person.bestiary) == ["Sabre cat", "Stalking cat"]
     assert person.bestiary["Sabre cat"]["fought"] == 1  # once for the kind, though two stood there

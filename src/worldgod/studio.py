@@ -703,6 +703,9 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
     def _send(self, status: int, body: bytes, content_type: str) -> None:
+        if self._deferred is not None:
+            self._deferred.append((status, body, content_type))
+            return
         self.send_response(status)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
@@ -713,19 +716,28 @@ class Handler(BaseHTTPRequestHandler):
     def _json(self, status: int, payload: dict) -> None:
         self._send(status, json.dumps(payload).encode("utf-8"), "application/json; charset=utf-8")
 
-    READ_TRIES = 4
+    _deferred = None  # while a read holds the world lock, its answer is kept here and sent after the lock is let go (a slow client must not hold the world)
 
     def do_GET(self):
-        """A read made while a beat runs can see the world change under it ("dictionary changed size during iteration"). That is not an error of the
-        read: it is asked again a moment later, up to READ_TRIES times, and the answer is only sent once it is whole. (Without this the connection
-        was dropped with no answer, and the play page sat on "Loading": docs/TIME_G9.md.)"""
-        for attempt in range(self.READ_TRIES):
-            try:
-                return self._get()
-            except RuntimeError as error:
-                if "during iteration" not in str(error) or attempt == self.READ_TRIES - 1:
-                    raise
-                time.sleep(0.03 * (attempt + 1))
+        """A page read sees the world whole: it takes the world lock, so it waits for the beat in hand (milliseconds; a fight that waits for the
+        player parks the lock and reads go on being answered) and never sees a beat half done. The progress poll is the exception: it is read
+        without the lock by design, so the page can show a long run moving. (This replaces the retry the studio had for "dictionary changed
+        size during iteration", which dropped the connection once in a while: docs/TIME_G9.md.)"""
+        path = urlparse(self.path).path
+        if not path.startswith("/api/") or path == "/api/session/progress":
+            return self._get()
+        from . import session
+        self._deferred = []
+        try:
+            with session.reading():
+                self._get()
+        except session.WorldBusy as error:
+            self._deferred = None
+            return self._json(503, {"ok": False, "error": str(error)})
+        finally:
+            answers, self._deferred = self._deferred, None
+        for status, body, content_type in answers or []:
+            self._send(status, body, content_type)
 
     def _get(self):
         path = urlparse(self.path).path

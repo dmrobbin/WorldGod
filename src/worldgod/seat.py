@@ -9,6 +9,8 @@ from __future__ import annotations
 import queue
 import time
 
+from .worldsync import parked
+
 
 class Seat:
     """`patience` is how long (real seconds) a wait for the player may last before the seat answers for them (None: forever, as the combat
@@ -53,18 +55,19 @@ class Seat:
     def _wait(self) -> dict | None:
         """The player's answer, or None once the seat is closed or its patience has run out."""
         began = time.monotonic()
-        while True:
-            if self.closed:
-                return None
-            try:
-                raw = self.actions.get(timeout=self.POLL)
-            except queue.Empty:
-                if self.patience is not None and time.monotonic() - began >= self.patience:
+        with parked():  # the beat waits on the player, not on the world: page reads are answered meanwhile (worldsync.py)
+            while True:
+                if self.closed:
                     return None
-                continue
-            if raw.get("kind") == "_closed":
-                return None
-            return raw
+                try:
+                    raw = self.actions.get(timeout=self.POLL)
+                except queue.Empty:
+                    if self.patience is not None and time.monotonic() - began >= self.patience:
+                        return None
+                    continue
+                if raw.get("kind") == "_closed":
+                    return None
+                return raw
 
     def act(self, action: dict) -> None:
         """The page sends a choice: {"kind": "ability", "ability": id, "target": key}, {"kind": "blow", "target": key},

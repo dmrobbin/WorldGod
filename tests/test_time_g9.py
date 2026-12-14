@@ -291,26 +291,71 @@ def test_a_fast_forward_keeps_the_events_the_news_reads(started):
 
 # --- the "Loading" stall: a read made while a beat runs ----------------------------------------------------------------------
 
-def test_a_read_that_sees_the_world_change_is_asked_again_not_dropped(monkeypatch):
-    from worldgod import studio
-    handler = studio.Handler.__new__(studio.Handler)
-    calls = []
+def test_a_page_read_waits_for_the_beat_in_hand_and_sees_the_world_whole(started):
+    import threading
+    import time
+    in_beat, let_go, got = threading.Event(), threading.Event(), []
 
-    def flaky():
-        calls.append(1)
-        if len(calls) < 3:
-            raise RuntimeError("dictionary changed size during iteration")
-        return "answered"
+    def beat():  # a request that is changing the world holds it
+        with session._held():
+            in_beat.set()
+            let_go.wait(10)
 
-    monkeypatch.setattr(handler, "_get", flaky, raising=False)
-    assert handler.do_GET() == "answered" and len(calls) == 3
-    monkeypatch.setattr(handler, "_get", lambda: (_ for _ in ()).throw(RuntimeError("something else")), raising=False)
-    with pytest.raises(RuntimeError, match="something else"):
-        handler.do_GET()   # only the world changing under a read is asked again
+    def read():
+        with session.reading():
+            got.append(time.monotonic())
+
+    beater = threading.Thread(target=beat)
+    beater.start()
+    assert in_beat.wait(5)
+    reader = threading.Thread(target=read)
+    reader.start()
+    reader.join(0.3)
+    assert reader.is_alive() and not got       # the read is waiting for the beat, not looking at it
+    freed = time.monotonic()
+    let_go.set()
+    reader.join(5)
+    beater.join(5)
+    assert got and got[0] >= freed             # and gets in the moment the beat is done
 
 
-def test_the_play_page_state_answers_every_time_while_a_long_skip_runs(started):
-    """The page asks for its state while the world runs a stretch of beats (the loop in screen_location). Every ask must come back whole."""
+def test_reads_are_answered_while_a_fight_waits_for_the_player_but_another_change_to_the_world_still_waits(started):
+    import threading
+    import time
+    from worldgod.seat import Seat
+    seat = Seat(patience=5.0)
+    waiting, outcome = threading.Event(), {}
+
+    def beat():  # a beat in a fight that waits on the player's turn
+        with session._held():
+            waiting.set()
+            outcome["answer"] = seat.ask({"id": "room-0", "options": ["fight", "retreat"]})
+
+    beater = threading.Thread(target=beat)
+    beater.start()
+    assert waiting.wait(5)
+    time.sleep(0.2)
+    with session.reading():                    # parked: the read is not kept waiting for the player
+        pass
+    def change():
+        with session._held():
+            outcome["other"] = "in"
+
+    other = threading.Thread(target=change, daemon=True)
+    other.start()
+    other.join(0.3)
+    assert other.is_alive()                    # a change to the world is still held back until the beat is over
+    seat.act({"kind": "room", "choice": "fight"})
+    beater.join(5)
+    assert outcome["answer"]["choice"] == "fight" and not beater.is_alive()
+    other.join(5)
+    assert outcome.get("other") == "in"
+
+
+@pytest.mark.parametrize("readers", [1, 3])
+def test_the_play_page_state_answers_every_time_while_a_long_skip_runs(started, readers):
+    """The page asks for its state while the world runs a stretch of beats (the loop in screen_location). Every ask must come back whole, with one
+    reader and with three at once."""
     import json
     import threading
     import urllib.request
@@ -329,14 +374,16 @@ def test_the_play_page_state_answers_every_time_while_a_long_skip_runs(started):
             except Exception as error:  # a dropped connection, a reset, a 500
                 failures.append(repr(error))
 
-    reader = threading.Thread(target=ask, daemon=True)
-    reader.start()
+    threads = [threading.Thread(target=ask, daemon=True) for _ in range(readers)]
+    for reader in threads:
+        reader.start()
     try:
         for _ in range(3):
             session.skip(PLAYER, until={"beats": 120})
     finally:
         running[0] = False
-        reader.join(10)
+        for reader in threads:
+            reader.join(10)
         server.shutdown()
         server.server_close()
-    assert len(answers) > 5 and failures == [], failures[:3]
+    assert len(answers) > 5 * readers and failures == [], failures[:3]

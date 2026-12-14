@@ -48,19 +48,19 @@
 
 <div class="shell" id="shell">
 
-  <!-- Header: where you are, what to do next (the goal line), when it is -->
+  <!-- Header: row 1 where you are and when it is, row 2 the goal line across the full width -->
   <header class="topbar" id="topbar">
-    <div class="window"><div class="in cell where">
+    <div class="window where-win"><div class="in cell where">
       <svg class="i" aria-hidden="true"><use href="#i-pin"/></svg>
       <div><span class="lab" id="whoLine">WorldGod</span><h1 id="placeName">Loading</h1></div>
       <button type="button" class="btn quiet search-btn search-btn-m" data-open-search aria-label="Search places and actions" aria-keyshortcuts="/ Control+K"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg></button>
     </div></div>
-    <div class="window hot"><div class="in cell goal" id="goalCell">
-      <span class="tag goal" id="goalTag">Next</span><span class="goal-clock" id="goalClock"></span><strong id="goalText" role="status" aria-live="polite">Loading the game...</strong><button type="button" id="goalStop" class="btn sm sys" hidden>Stop after this stretch</button><button type="button" id="goalStep" class="btn sm primary" hidden>Walk</button><button type="button" id="goalGo" class="btn sm sys" hidden>Carry on</button><span class="hatch" aria-hidden="true"></span>
-    </div></div>
     <div class="window clock-cell"><div class="in cell clock" id="clockCell">
       <div><span class="lab" id="clockDay">Day</span><b id="clockTime">--:--</b><span class="lab" id="clockBeat"></span></div>
       <button type="button" class="btn quiet search-btn" data-open-search aria-label="Search places and actions" aria-keyshortcuts="/ Control+K"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><span class="txt">Search</span><kbd>/</kbd></button>
+    </div></div>
+    <div class="window hot goal-win"><div class="in cell goal" id="goalCell">
+      <span class="tag goal" id="goalTag">Next</span><span class="goal-clock" id="goalClock"></span><strong id="goalText" role="status" aria-live="polite">Loading the game...</strong><button type="button" id="goalStop" class="btn sm sys" hidden>Stop after this stretch</button><button type="button" id="goalStep" class="btn sm primary" hidden>Walk</button><button type="button" id="goalGo" class="btn sm sys" hidden>Carry on</button><span class="hatch" aria-hidden="true"></span>
     </div></div>
   </header>
 
