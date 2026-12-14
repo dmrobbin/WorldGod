@@ -104,3 +104,39 @@ def test_the_shipped_dungeon_content_is_valid(content):
 def test_a_theme_with_an_unknown_monster_is_reported(content):
     content.dungeons["themes"]["undead"]["room_monsters"].append("dragon")
     assert any("unknown monster dragon" in e for e in validate_content(content))
+
+
+# --- a theme for each monster line (docs/DESIGN_DUNGEONS.md, "Themes") ----------------------------------------------------------
+
+def _god_themes(content):
+    return {k: v for k, v in content.dungeons["themes"].items() if not v.get("lair")}
+
+
+def test_there_is_a_theme_for_every_family_of_monster_line_and_the_lair_stays_a_lair(content):
+    themes = content.dungeons["themes"]
+    assert {"serpent_nest", "cat_den", "storm_spire", "slime_pit", "ant_colony", "field_burrows", "cockatrice_roost", "marrow_hive", "stalker_den",
+            "burrower_tunnels", "undead", "insects"} <= set(_god_themes(content))
+    assert themes["brood_lair"]["lair"] and "brood_lair" not in _god_themes(content)
+    assert validate_content(content) == []
+
+
+def test_every_theme_monster_drops_something_priced_and_sits_in_the_band_of_the_first_two_themes(content):
+    prices = content.config["market"]["base_prices"]
+    mons = content.dungeons["monsters"]
+    new = [t for k, t in _god_themes(content).items() if k not in ("undead", "insects")]
+    assert len(new) == 10
+    for theme in new:
+        for mid in theme["room_monsters"]:
+            m = mons[mid]
+            assert m["loot"] and set(m["loot"]) <= set(prices), (mid, m["loot"])
+            assert 8 <= m["hp"] <= 30 and 3 <= m["attack"] <= 8 and 0 <= m["armour"] <= 3 and 2 <= m["speed"] <= 9 and 5 <= m["xp"] <= 12, mid
+        boss = theme["boss"]
+        assert set(boss["loot"]) <= set(prices) and boss["loot"]
+        assert 54 <= boss["hp"] <= 80 and 8 <= boss["attack"] <= 12 and 1 <= boss["armour"] <= 6 and 3 <= boss["speed"] <= 10 and 60 <= boss["xp"] <= 85, boss["label"]
+
+
+def test_every_theme_makes_a_dungeon_with_its_own_boss_and_mutations(content):
+    for tid, theme in _god_themes(content).items():
+        d = generate(content, tid, 30.0, f"themes:{tid}", f"dungeon_{tid}", god="dungeon_god", created=0)
+        assert d.rooms[-1].kind == "boss" and d.rooms[-1].label == theme["boss"]["label"] and d.theme == tid
+        assert len(d.rooms[-1].mutations) >= 2

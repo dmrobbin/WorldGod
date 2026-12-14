@@ -43,7 +43,7 @@ def test_long_run_demo_seed_digest_matches_pypy_312():
 # the party's choices end to end. CPython and PyPy give the same digest, so one pin serves both. History: e7b08f486dbb6f41 (no stat gates, 2026-12-11; was
 # d65dfd0ce71abec0 on CPython and 2130689a660d9b74 on PyPy), 09c1c915579ff715 (enemy intent: a foe's target is drawn at the end of its previous turn), then the value
 # below (several foes to a room: the dungeon's rooms hold more than one foe and each foe is weaker).
-EXPECTED_DUNGEON = "cab16ded8c7358a4"  # 2026-12-13 (party XP split): a dungeon kill's experience is one pool divided evenly among those still standing, not paid in full to each, so the run record and the experience the survivors are paid moved; the run still clears, and enters at the same beat (792) (was 36711680a45bd527). Before that, 2026-12-12 (G9, the dungeon as an instance): the run takes world time (3 beats a room, 6 at least) and its result lands when the party comes out, so the run record, its beat and the world around it moved (was 32c64b604f6e3360). Before that, dungeon layout rules (3 fights at least, no safe room before the first fight, at most 2), a safe room not offered to a party that is fresh, and mutations on every boss (was 6d1801766da4b3d5)
+EXPECTED_DUNGEON = "a2915b51faab157d"  # 2026-12-13 (dungeon themes, one for each monster line: the god picks among twelve themes, not two, so the dungeon the scripted run goes into is another theme's; it still clears and enters at beat 792; the 30-beat age and the wild digest did not move) (was cab16ded8c7358a4). Before that, 2026-12-13 (party XP split): a dungeon kill's experience is one pool divided evenly among those still standing, not paid in full to each, so the run record and the experience the survivors are paid moved; the run still clears, and enters at the same beat (792) (was 36711680a45bd527). Before that, 2026-12-12 (G9, the dungeon as an instance): the run takes world time (3 beats a room, 6 at least) and its result lands when the party comes out, so the run record, its beat and the world around it moved (was 32c64b604f6e3360). Before that, dungeon layout rules (3 fights at least, no safe room before the first fight, at most 2), a safe room not offered to a party that is fresh, and mutations on every boss (was 6d1801766da4b3d5)
 DUNGEON_SEED = "demo"
 DUNGEON_MAX_BEATS = 2000
 
@@ -66,8 +66,8 @@ def test_long_run_scripted_dungeon_digest_matches():
 # The world's own wild creatures (wild.spawn_wild, resolve_wild and clash, which the 30-beat age above never reaches: they run on the daily slow tick): sixty days of
 # them on the demo seed, hashed by the wild events, the creatures left and the record of each line. It moved once, for docs/WILD_FIGHTS.md section 0: the spawn
 # table became the monster line stages (the great worm, which no line has a stage for, is retired; the feral slime is four slimes; each entry is named for its stage).
-# History: 97f57e123be0605d before, 92973fee10268068 after (87 wild events, was 95).
-EXPECTED_WILD = "92973fee10268068"
+# History: 97f57e123be0605d before, 92973fee10268068 after (87 wild events, was 95); then 718c0aad65f30dd0 with the rank A far entries.
+EXPECTED_WILD = "718c0aad65f30dd0"  # 2026-12-13: the rank A stages (wyrm, dire cat, primal elemental) joined the far band of the spawn table, so the far zones draw from eight kinds, not three, and what spawns, clashes and falls there moved (was 92973fee10268068)
 WILD_DAYS = 60
 
 

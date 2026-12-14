@@ -130,3 +130,30 @@ wild:
     description: An old guard of the marsh, found only far from any road, that does not tire and does not fall easily.
     drops:
       bone: 1
+  wyrm:
+    label: Wyrm
+    line: serpent_line
+    stage: wyrm
+    rating: A
+    band: far
+    description: A serpent grown past all measure, that has outlived every hunter who sought it. Its roll crushes and stuns.
+    drops:
+      fang: 1
+  dire_cat:
+    label: Dire cat
+    line: cat_line
+    stage: dire_cat
+    rating: A
+    band: far
+    description: A great cat grown fast and huge in the wild grass, that now takes down what a pack of hunters would flee.
+    drops:
+      hide: 1
+  primal_elemental:
+    label: Primal elemental
+    line: elemental_line
+    stage: primal_elemental
+    rating: A
+    band: far
+    description: The storm itself, given a will and a body, that walks the high ground and answers to nothing.
+    drops:
+      ember_dust: 1

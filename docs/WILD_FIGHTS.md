@@ -105,7 +105,27 @@ that won grows (`wild.record.growth_kill`, 0.25 of a stage: it raises the chance
 time and leaves the line's record alone. On the road the same, with `road_death` off. The cost of a loss is therefore the time (about 2.6 in-game hours with treatment), the coin of treatment and the
 line's growth; it is survivable and mildly meaningful. If Daryl wants it to bite more (some drops lost, a debuff, a death roll on the road) that is a rule change not made here.
 
-### 0.6 Still open
+### 0.6 Rank A stages in the far band (2026-12-13)
+
+The far band now also holds the three rank A stages: **Wyrm** (serpent line), **Dire cat** (cat line) and **Primal elemental** (elemental line), each in `content/wild.yaml` like the B entries (drops: fang, hide and ember dust, the same materials as the line's lower stages; the existing `drops_by_rating` A multiplier of 16 and `xp_by_rating` A 3.2 apply: a lone A kill at level 16 pays 265 XP where a B kill pays 215, and the pool is split among the party). They appear only once the hunter meets the stage's level (16): at 15 the far band is the three B stages, at 16 it is six kinds.
+**Not included:** the Queen's guard (marrow brood) and the Queen ant (ant worker line). Both are hive-bound: no stage of either line is in the spawn table, a queen is the heart of a nest (a dungeon boss, not a wanderer), and a hunt is for what roams the roads. They stay dungeon material.
+**At the top of a line** there is no next stage, so a grown A line (`grown >= promote_at`) springs an **elder** (the same stage at hunter level + 2, "Elder wyrm"), never a promotion. A B entry whose line goes on to A is promoted to that A stage at the hunter's level, at any hunter level (as it always was: the wyrm, dire cat and primal elemental were already each line's next stage).
+Measured, swordsman with the starting kit, CPU-played with flight allowed, 40 fights per cell, solo / with a priest / with a priest and a skirmisher (all at the hunter's level; the foes pay the party's split, so a member's XP is the figure divided by the party):
+
+| | solo win / beaten / lead HP lost | with 1 companion win / beaten | with 2 win |
+|---|---|---|---|
+| L16 wyrm | 40 / 38 / 66% | 92 / 0 | 100 |
+| L16 dire cat | 22 / 60 / 87% | 92 / 5 | 100 |
+| L16 primal elemental | 28 / 52 / 79% | 80 / 2 | 100 |
+| L30 wyrm, dire cat, primal | 28, 20, 60 / 52, 62, 18 beaten | 100 all | 100 |
+| L50 wyrm, dire cat, primal | 38, 22, 72 / 60, 75, 12 beaten | 100 all | 100 |
+| far hunt as drawn (groups of 1 to 4), L16 / L30 / L50 | 20 / 32 / 32 win; 40 / 30 / 45 beaten | 95 / 95 / 98 win | 100 |
+| elder A stage, solo L16 / L30 / L50 | wyrm 30 / 12 / 20, dire cat 10 / 18 / 32, primal 48 / 55 / 62 win | 65 to 100 win | 95 to 100 |
+| B promoted to A at hunter level, solo L16 / L30 / L50 | 25 to 50 / 35 to 78 / 35 to 68 win | 82 to 100 | 98 to 100 |
+
+Same shape as the lower bands: solo is a coin toss at best (a dire cat is the hardest, a primal elemental the softest), one companion makes it safe, two make it certain. The levels 30 and 50 heroes wear the starting kit, not endgame gear, which flatters the foes; it is the same hero the lower bands were measured with. The world's own wild creatures (CPU world, 100 days, three seeds): the people are identical to the tick (population, deaths, levels), since wild creatures only sit in the regions' roaming caps and are brought down by hunters of the monster faction; the far zones now hold two or three rank A creatures among the 24 alive where they held none.
+
+### 0.7 Still open
 
 - The bog, mantis and worm are named for what exists: no mantis line, no bog warden, no worm above D. Daryl named the substitutes; a worm line to A would let the far band have its A back.
 - The lines' casters are fixed in content only as far as the abilities go; every line still grows from the same `brood_spawn` grades, so a creature's identity comes from its stage growth and skills.

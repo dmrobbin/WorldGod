@@ -215,6 +215,39 @@ def test_a_line_that_has_grown_a_whole_stage_sends_the_next_stage_of_its_line_at
     assert ups and all(r["rating"] == "C" and r["level"] == hero.level and r["name"] == "Sabre cat" for r in ups)
 
 
+A_STAGES = ("wyrm", "dire_cat", "primal_elemental")
+
+
+def test_the_rank_a_stages_are_far_entries_that_wait_for_the_stages_level(world, content):
+    for kind in A_STAGES:
+        spec = content.wild[kind]
+        assert spec["rating"] == "A" and spec["band"] == "far" and wild.min_level(content, kind) == 16 and wild.next_stage(content, kind) is None
+    assert wild.wild_problems(content) == []
+    low = _hero(world, content, level=15)
+    seen = {wild.representative(world, content, low, "far", random.Random(f"a15:{i}"))["kind"] for i in range(300)}
+    assert seen and not seen & set(A_STAGES)  # at 15 the far band is the B stages only
+    high = _hero(world, content, level=16, pid="p1-character-y", player="p2")
+    seen = {wild.representative(world, content, high, "far", random.Random(f"a16:{i}"))["kind"] for i in range(300)}
+    assert set(A_STAGES) <= seen
+    for kind in A_STAGES:
+        rep = {"kind": kind, "name": "x", "label": "x", "level": 16, "pace": 1.0, "surprise": False, **{k: wild._member(content, kind, content.wild[kind]["stage"], 16, "")[k] for k in ("line", "stage", "rating")}}
+        assert wild.kill_xp(content, high, rep) > wild.kill_xp(content, high, {**rep, "rating": "B"})  # the existing formulas: A pays more than B
+        assert wild.drops_of(content, rep) == {next(iter(content.wild[kind]["drops"])): content.config["wild"]["hunt"]["drops_by_rating"]["A"]}
+
+
+def test_at_the_top_of_a_line_a_grown_line_sends_an_elder_since_there_is_no_next_stage(world, content):
+    hero = _hero(world, content, level=16)
+    wild.note(world, content, "capital", "wyrm", 3.0, won=True)  # grown past a whole stage: a promotion if the line had a stage above
+    reps = [wild.representative(world, content, hero, "far", random.Random(f"top{i}")) for i in range(600)]
+    wyrms = [r for r in reps if r["kind"] == "wyrm" and r["surprise"]]
+    over = content.config["wild"]["hunt"]["elder_over"]
+    assert wyrms and all(r["stage"] == "wyrm" and r["name"] == "Elder wyrm" and r["level"] == hero.level + over and r["adds"] == [] for r in wyrms)
+    # while a B stage whose line goes on to A is sent as that A stage at the hunter's level
+    wild.note(world, content, "capital", "great_serpent", 3.0, won=True)
+    ups = [r for r in (wild.representative(world, content, hero, "far", random.Random(f"up{i}")) for i in range(600)) if r["kind"] == "great_serpent" and r["surprise"]]
+    assert ups and all(r["stage"] == "wyrm" and r["rating"] == "A" and r["level"] == hero.level for r in ups)
+
+
 def test_experience_follows_the_creatures_level_and_stage_a_surprise_pays_more_and_a_far_stronger_hunter_earns_a_quarter(world, content):
     from worldgod.character import xp_cost
     hero = _hero(world, content, level=3)

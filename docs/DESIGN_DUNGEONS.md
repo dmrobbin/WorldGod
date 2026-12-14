@@ -180,6 +180,134 @@ Fixes open problem 1 (specialists go hungry because their customers are poor).
   Settlements and regions are unchanged.
 - **Routes.** Reach is measured along passable terrain, so mountains and marshes limit access.
 
+
+## Themes: one for each monster line (2026-12-13, content only)
+
+Daryl chose the content-only option: every theme is still the stat-block format above (no line-built foes: that is G11), and there is one theme for each family of monster line in `monsters.yaml`. The god picks among the twelve non-lair themes with equal weight. Each theme has a label, room monsters named after the line's early and mid stages, a boss named after its top stage, `mutation_families` from the line's family, and loot from the line's own drops (`wild.yaml`) or the brood's, so nothing a new theme holds drops nothing. (The older themes keep what they had: the ghoul and the spiders drop nothing.)
+
+**Merged:** the six slime lines (blue, red, green, yellow, black, white) are one *slime pit*; the four ant lines (larva, worker, soldier, scout) are one *ant colony*; the worm and grasshopper lines are one set of *field burrows* (both are field bugs, a slow soil-dweller and a quick leaper). The undead lines (spirit, zombie, skeleton) are the existing *sunken crypt* and the spinner brood is the existing *spider hollows*, both unchanged. The marrow, stalker and burrower brood lines each have a theme of their own, since they are three different creatures; **the brood lair stays a lair** (made only by the world, never by a god). The elemental family has only two body slots in `mutations.yaml`, and a boss grows up to three, so the storm spire's boss draws from the elemental and the brood families.
+
+**Balance** (CPU parties of four, `s13_trials` style, a fresh world and dungeon seed a run; clear / wipe at C and B, 96 runs a cell, with the old themes as the control: crypt 93 / 7 and 90 / 10, hollows 95 / 5 and 96 / 4): the first stat blocks left five themes tougher than the control (serpent nest 86 / 14 and 76 / 24, burrower tunnels, cockatrice roost, marrow hive and field burrows 79 to 89 clear at B); armour and hit points came down on those, and after the second pass every theme is within the control's band at C and B (serpent nest 97 / 3 and 89 / 11, marrow hive 92 / 8 and 89 / 12, burrower tunnels 97 / 3 and 85 / 16, cockatrice roost 95 / 5 and 95 / 5). F, E and D clear 96 to 100% in every theme. The 100-day bar (alpha, beta, gamma) is unchanged in kind: population 533, 555, 534, mean level 16.9, 16.6, 16.7, deaths 928, 933, 1009, 13, 16 and 18 expeditions all cleared (before the themes: 531, 543, 524; 16.9, 16.6, 16.8; 893, 982, 982; 9, 10, 19).
+
+The stat blocks (hp, attack, armour, speed, loot, xp; the dungeon's strength scales hp, attack and xp, armour stays):
+
+**sunken crypt** (`undead`): undead_spirit, zombie, skeleton (the existing theme, unchanged). Boss mutation families: undead, brood.
+
+| creature | hp | attack | armour | speed | loot | xp |
+|---|---|---|---|---|---|---|
+| skeleton | 14 | 4 | 1 | 4 | iron 1 | 6 |
+| ghoul | 18 | 5 | 1 | 3 | - | 8 |
+| wight | 22 | 6 | 2 | 5 | gems 1 | 12 |
+| **Skeleton Knight** (boss) | 60 | 9 | 4 | 6 | iron 3, gems 1 | 60 |
+
+**spider hollows** (`insects`): spinner_brood (the existing theme, unchanged). Boss mutation families: bug, brood.
+
+| creature | hp | attack | armour | speed | loot | xp |
+|---|---|---|---|---|---|---|
+| giant spider | 16 | 5 | 1 | 6 | - | 8 |
+| drider scout | 20 | 6 | 2 | 7 | - | 10 |
+| giant wasp | 10 | 4 | 0 | 9 | - | 5 |
+| **Drider Queen** (boss) | 70 | 10 | 3 | 8 | gems 2 | 80 |
+
+**serpent nest** (`serpent_nest`): serpent_line. Boss mutation families: serpent.
+
+| creature | hp | attack | armour | speed | loot | xp |
+|---|---|---|---|---|---|---|
+| serpent hatchling | 12 | 4 | 1 | 5 | fang 1 | 5 |
+| adder | 16 | 6 | 1 | 6 | fang 1 | 8 |
+| great serpent | 22 | 6 | 2 | 4 | fang 1, hide 1 | 12 |
+| **Wyrm** (boss) | 60 | 8 | 4 | 5 | fang 3, gems 1 | 75 |
+
+**cat den** (`cat_den`): cat_line. Boss mutation families: cat.
+
+| creature | hp | attack | armour | speed | loot | xp |
+|---|---|---|---|---|---|---|
+| wild kitten | 9 | 4 | 0 | 8 | hide 1 | 5 |
+| stalking cat | 13 | 6 | 0 | 9 | hide 1 | 8 |
+| sabre cat | 17 | 8 | 1 | 8 | hide 1, fang 1 | 12 |
+| **Dire Cat** (boss) | 54 | 11 | 2 | 10 | hide 3, fang 1 | 75 |
+
+**storm spire** (`storm_spire`): elemental_line. Boss mutation families: elemental, brood.
+
+| creature | hp | attack | armour | speed | loot | xp |
+|---|---|---|---|---|---|---|
+| spark | 8 | 5 | 0 | 7 | ember_dust 1 | 5 |
+| wisp | 12 | 6 | 0 | 8 | ember_dust 1 | 8 |
+| storm elemental | 20 | 8 | 1 | 6 | ember_dust 2 | 12 |
+| **Primal Elemental** (boss) | 60 | 11 | 3 | 7 | ember_dust 3, gems 1 | 80 |
+
+**slime pit** (`slime_pit`): blue, red, green, yellow, black and white slime (merged: one family, one ooze). Boss mutation families: slime.
+
+| creature | hp | attack | armour | speed | loot | xp |
+|---|---|---|---|---|---|---|
+| blue slime | 16 | 3 | 0 | 2 | ichor 1 | 5 |
+| red slime | 18 | 5 | 0 | 3 | ichor 1 | 7 |
+| green slime | 20 | 4 | 1 | 3 | ichor 1 | 7 |
+| black slime | 22 | 6 | 1 | 3 | ichor 1, gems 0.5 | 10 |
+| **Gold Slime** (boss) | 76 | 8 | 1 | 4 | ichor 2, gold 1, gems 1 | 70 |
+
+**ant colony** (`ant_colony`): ant_larva, ant_worker, ant_soldier, ant_scout (merged: one colony). Boss mutation families: bug.
+
+| creature | hp | attack | armour | speed | loot | xp |
+|---|---|---|---|---|---|---|
+| worker ant | 14 | 4 | 2 | 5 | chitin 1 | 6 |
+| scout ant | 12 | 5 | 1 | 8 | chitin 1 | 7 |
+| soldier ant | 20 | 6 | 3 | 5 | chitin 1 | 9 |
+| **Queen Ant** (boss) | 70 | 9 | 4 | 4 | chitin 3, gems 1 | 80 |
+
+**field burrows** (`field_burrows`): worm and grasshopper (merged: the field's bugs). Boss mutation families: bug.
+
+| creature | hp | attack | armour | speed | loot | xp |
+|---|---|---|---|---|---|---|
+| giant worm | 20 | 4 | 1 | 2 | ichor 1 | 6 |
+| giant grasshopper | 13 | 5 | 0 | 9 | chitin 1 | 7 |
+| bully worm | 24 | 6 | 2 | 2 | ichor 1, chitin 1 | 10 |
+| **Devil Hopper** (boss) | 58 | 9 | 2 | 9 | chitin 3, gems 1 | 70 |
+
+**cockatrice roost** (`cockatrice_roost`): evil_chicken. Boss mutation families: bird.
+
+| creature | hp | attack | armour | speed | loot | xp |
+|---|---|---|---|---|---|---|
+| evil chicken | 11 | 4 | 0 | 6 | feather 1 | 5 |
+| cockatrice | 16 | 6 | 1 | 6 | feather 1 | 8 |
+| basilisk | 20 | 6 | 1 | 4 | feather 1, gems 0.5 | 12 |
+| **Chimera** (boss) | 60 | 10 | 3 | 6 | feather 3, gems 1 | 80 |
+
+**marrow hive** (`marrow_hive`): marrow_brood. Boss mutation families: brood.
+
+| creature | hp | attack | armour | speed | loot | xp |
+|---|---|---|---|---|---|---|
+| marrow drone | 16 | 5 | 2 | 5 | chitin 1 | 7 |
+| marrow warrior | 18 | 6 | 2 | 5 | chitin 1 | 9 |
+| marrow spitter | 18 | 6 | 1 | 6 | chitin 1, ichor 1 | 10 |
+| **Queen's Guard** (boss) | 64 | 10 | 4 | 5 | brood_parts 2 | 85 |
+
+**stalker den** (`stalker_den`): stalker_brood. Boss mutation families: brood.
+
+| creature | hp | attack | armour | speed | loot | xp |
+|---|---|---|---|---|---|---|
+| stalker nymph | 11 | 4 | 0 | 8 | chitin 1 | 5 |
+| lurker | 15 | 6 | 1 | 8 | chitin 1 | 8 |
+| ambusher | 18 | 8 | 1 | 9 | chitin 1 | 11 |
+| **Reaper** (boss) | 58 | 12 | 2 | 10 | chitin 2, brood_parts 1 | 80 |
+
+**burrower tunnels** (`burrower_tunnels`): burrower_brood. Boss mutation families: brood.
+
+| creature | hp | attack | armour | speed | loot | xp |
+|---|---|---|---|---|---|---|
+| burrow grub | 16 | 3 | 1 | 2 | chitin 1 | 5 |
+| mound back | 24 | 5 | 2 | 2 | chitin 1 | 8 |
+| tunneler | 20 | 6 | 2 | 3 | chitin 1, brood_parts 0.5 | 11 |
+| **Rockjaw** (boss) | 70 | 9 | 4 | 3 | brood_parts 2, gems 1 | 80 |
+
+**Maw's lair** (`brood_lair`): the brood queen's lair (a lair: made only by the world, unchanged). Boss mutation families: brood.
+
+| creature | hp | attack | armour | speed | loot | xp |
+|---|---|---|---|---|---|---|
+| brood spawn | 30 | 8 | 3 | 5 | brood_parts 1 | 14 |
+| brood guardian | 45 | 11 | 5 | 4 | brood_parts 2 | 22 |
+| **Queen Maw** (boss) | 200 | 22 | 8 | 7 | brood_parts 6 | 150 |
+
 ## Pitfalls to watch
 
 - **Power and coin both need a ledger.** Power has no conservation test yet. Add one alongside coin.

@@ -56,6 +56,256 @@ monsters:
     loot: {}
     xp: 5
 
+  # a theme's creatures, one theme for each monster line in monsters.yaml (the stages a dungeon can hold); docs/WILD_FIGHTS.md section 0.8
+  serpent_hatchling:
+    label: serpent hatchling
+    hp: 12
+    attack: 4
+    armour: 1
+    speed: 5
+    loot: {fang: 1}
+    xp: 5
+  adder:
+    label: adder
+    hp: 16
+    attack: 6
+    armour: 1
+    speed: 6
+    loot: {fang: 1}
+    xp: 8
+  great_serpent:
+    label: great serpent
+    hp: 22
+    attack: 6
+    armour: 2
+    speed: 4
+    loot: {fang: 1, hide: 1}
+    xp: 12
+  kitten:
+    label: wild kitten
+    hp: 9
+    attack: 4
+    armour: 0
+    speed: 8
+    loot: {hide: 1}
+    xp: 5
+  stalking_cat:
+    label: stalking cat
+    hp: 13
+    attack: 6
+    armour: 0
+    speed: 9
+    loot: {hide: 1}
+    xp: 8
+  sabre_cat:
+    label: sabre cat
+    hp: 17
+    attack: 8
+    armour: 1
+    speed: 8
+    loot: {hide: 1, fang: 1}
+    xp: 12
+  spark:
+    label: spark
+    hp: 8
+    attack: 5
+    armour: 0
+    speed: 7
+    loot: {ember_dust: 1}
+    xp: 5
+  wisp:
+    label: wisp
+    hp: 12
+    attack: 6
+    armour: 0
+    speed: 8
+    loot: {ember_dust: 1}
+    xp: 8
+  storm_elemental:
+    label: storm elemental
+    hp: 20
+    attack: 8
+    armour: 1
+    speed: 6
+    loot: {ember_dust: 2}
+    xp: 12
+  blue_slime:
+    label: blue slime
+    hp: 16
+    attack: 3
+    armour: 0
+    speed: 2
+    loot: {ichor: 1}
+    xp: 5
+  red_slime:
+    label: red slime
+    hp: 18
+    attack: 5
+    armour: 0
+    speed: 3
+    loot: {ichor: 1}
+    xp: 7
+  green_slime:
+    label: green slime
+    hp: 20
+    attack: 4
+    armour: 1
+    speed: 3
+    loot: {ichor: 1}
+    xp: 7
+  black_slime:
+    label: black slime
+    hp: 22
+    attack: 6
+    armour: 1
+    speed: 3
+    loot: {ichor: 1, gems: 0.5}
+    xp: 10
+  worker_ant:
+    label: worker ant
+    hp: 14
+    attack: 4
+    armour: 2
+    speed: 5
+    loot: {chitin: 1}
+    xp: 6
+  scout_ant:
+    label: scout ant
+    hp: 12
+    attack: 5
+    armour: 1
+    speed: 8
+    loot: {chitin: 1}
+    xp: 7
+  soldier_ant:
+    label: soldier ant
+    hp: 20
+    attack: 6
+    armour: 3
+    speed: 5
+    loot: {chitin: 1}
+    xp: 9
+  giant_worm:
+    label: giant worm
+    hp: 20
+    attack: 4
+    armour: 1
+    speed: 2
+    loot: {ichor: 1}
+    xp: 6
+  giant_grasshopper:
+    label: giant grasshopper
+    hp: 13
+    attack: 5
+    armour: 0
+    speed: 9
+    loot: {chitin: 1}
+    xp: 7
+  bully_worm:
+    label: bully worm
+    hp: 24
+    attack: 6
+    armour: 2
+    speed: 2
+    loot: {ichor: 1, chitin: 1}
+    xp: 10
+  evil_chicken:
+    label: evil chicken
+    hp: 11
+    attack: 4
+    armour: 0
+    speed: 6
+    loot: {feather: 1}
+    xp: 5
+  cockatrice:
+    label: cockatrice
+    hp: 16
+    attack: 6
+    armour: 1
+    speed: 6
+    loot: {feather: 1}
+    xp: 8
+  basilisk:
+    label: basilisk
+    hp: 20
+    attack: 6
+    armour: 1
+    speed: 4
+    loot: {feather: 1, gems: 0.5}
+    xp: 12
+  marrow_drone:
+    label: marrow drone
+    hp: 16
+    attack: 5
+    armour: 2
+    speed: 5
+    loot: {chitin: 1}
+    xp: 7
+  marrow_warrior:
+    label: marrow warrior
+    hp: 18
+    attack: 6
+    armour: 2
+    speed: 5
+    loot: {chitin: 1}
+    xp: 9
+  marrow_spitter:
+    label: marrow spitter
+    hp: 18
+    attack: 6
+    armour: 1
+    speed: 6
+    loot: {chitin: 1, ichor: 1}
+    xp: 10
+  stalker_nymph:
+    label: stalker nymph
+    hp: 11
+    attack: 4
+    armour: 0
+    speed: 8
+    loot: {chitin: 1}
+    xp: 5
+  stalker_lurker:
+    label: lurker
+    hp: 15
+    attack: 6
+    armour: 1
+    speed: 8
+    loot: {chitin: 1}
+    xp: 8
+  stalker_ambusher:
+    label: ambusher
+    hp: 18
+    attack: 8
+    armour: 1
+    speed: 9
+    loot: {chitin: 1}
+    xp: 11
+  burrow_grub:
+    label: burrow grub
+    hp: 16
+    attack: 3
+    armour: 1
+    speed: 2
+    loot: {chitin: 1}
+    xp: 5
+  mound_back:
+    label: mound back
+    hp: 24
+    attack: 5
+    armour: 2
+    speed: 2
+    loot: {chitin: 1}
+    xp: 8
+  tunneler:
+    label: tunneler
+    hp: 20
+    attack: 6
+    armour: 2
+    speed: 3
+    loot: {chitin: 1, brood_parts: 0.5}
+    xp: 11
+
   brood_spawn:
     label: brood spawn
     hp: 30
@@ -98,6 +348,126 @@ themes:
       loot: {gems: 2}
       xp: 80
       mutation_families: [bug, brood]
+  serpent_nest:                 # the serpent line: armoured and patient
+    label: serpent nest
+    room_monsters: [serpent_hatchling, adder, great_serpent]
+    boss:
+      label: Wyrm
+      hp: 60
+      attack: 8
+      armour: 4
+      speed: 5
+      loot: {fang: 3, gems: 1}
+      xp: 75
+      mutation_families: [serpent]
+  cat_den:                 # the cat line: quick and fragile
+    label: cat den
+    room_monsters: [kitten, stalking_cat, sabre_cat]
+    boss:
+      label: Dire Cat
+      hp: 54
+      attack: 11
+      armour: 2
+      speed: 10
+      loot: {hide: 3, fang: 1}
+      xp: 75
+      mutation_families: [cat]
+  storm_spire:                 # the elemental line: hits first, falls fast (the elemental family has only two body slots, so the brood's make up the third)
+    label: storm spire
+    room_monsters: [spark, wisp, storm_elemental]
+    boss:
+      label: Primal Elemental
+      hp: 60
+      attack: 11
+      armour: 3
+      speed: 7
+      loot: {ember_dust: 3, gems: 1}
+      xp: 80
+      mutation_families: [elemental, brood]
+  slime_pit:                 # all six slime lines in one pit: soft, slow, a great many hit points
+    label: slime pit
+    room_monsters: [blue_slime, red_slime, green_slime, black_slime]
+    boss:
+      label: Gold Slime
+      hp: 76
+      attack: 8
+      armour: 1
+      speed: 4
+      loot: {ichor: 2, gold: 1, gems: 1}
+      xp: 70
+      mutation_families: [slime]
+  ant_colony:                 # the four ant lines (larva, worker, soldier, scout): armoured and orderly
+    label: ant colony
+    room_monsters: [worker_ant, scout_ant, soldier_ant]
+    boss:
+      label: Queen Ant
+      hp: 70
+      attack: 9
+      armour: 4
+      speed: 4
+      loot: {chitin: 3, gems: 1}
+      xp: 80
+      mutation_families: [bug]
+  field_burrows:                 # the worm and grasshopper lines together: slow soil-dwellers and a quick leaper
+    label: field burrows
+    room_monsters: [giant_worm, giant_grasshopper, bully_worm]
+    boss:
+      label: Devil Hopper
+      hp: 58
+      attack: 9
+      armour: 2
+      speed: 9
+      loot: {chitin: 3, gems: 1}
+      xp: 70
+      mutation_families: [bug]
+  cockatrice_roost:                 # the evil chicken line: quick birds, and worse
+    label: cockatrice roost
+    room_monsters: [evil_chicken, cockatrice, basilisk]
+    boss:
+      label: Chimera
+      hp: 60
+      attack: 10
+      armour: 3
+      speed: 6
+      loot: {feather: 3, gems: 1}
+      xp: 80
+      mutation_families: [bird]
+  marrow_hive:                 # the marrow brood line: the brood's own hive, a lesser thing than Maw's lair
+    label: marrow hive
+    room_monsters: [marrow_drone, marrow_warrior, marrow_spitter]
+    boss:
+      label: Queen's Guard
+      hp: 64
+      attack: 10
+      armour: 4
+      speed: 5
+      loot: {brood_parts: 2}
+      xp: 85
+      mutation_families: [brood]
+  stalker_den:                 # the stalker brood line: ambushers, quick and quiet
+    label: stalker den
+    room_monsters: [stalker_nymph, stalker_lurker, stalker_ambusher]
+    boss:
+      label: Reaper
+      hp: 58
+      attack: 12
+      armour: 2
+      speed: 10
+      loot: {chitin: 2, brood_parts: 1}
+      xp: 80
+      mutation_families: [brood]
+  burrower_tunnels:                 # the burrower brood line: heavy and slow to start
+    label: burrower tunnels
+    room_monsters: [burrow_grub, mound_back, tunneler]
+    boss:
+      label: Rockjaw
+      hp: 70
+      attack: 9
+      armour: 4
+      speed: 3
+      loot: {brood_parts: 2, gems: 1}
+      xp: 80
+      mutation_families: [brood]
   brood_lair:             # the brood queen's lair: very strong, for the bravest only. Permanent (see dungeon_ops.create_lair)
     label: Maw's lair
     lair: true             # made only by the world at the start, never by a god
