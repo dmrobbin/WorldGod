@@ -96,7 +96,7 @@ def hard(monkeypatch, content):
     monkeypatch.setattr(wild, "representative", lambda world, content, person, band, rng, level=None: _worm(content))
 
 
-def test_a_creature_roaming_the_zone_is_always_met_but_it_is_a_representative_that_is_fought_and_the_creature_stays(world, content):
+def test_a_creature_roaming_the_zone_is_always_met_but_it_is_a_representative_that_is_fought_and_the_creature_stays(world, content, xp_paid):
     hero = _hero(world, content)
     zone, came = _stand_on_the_road(world, hero)
     creature = _creature(world, "spirit", zone)
@@ -106,7 +106,7 @@ def test_a_creature_roaming_the_zone_is_always_met_but_it_is_a_representative_th
     texts = [e.text for e in world.events if e.kind == "encounter"]
     assert any("meets a " in t and "on the road" in t for t in texts) and any("drives off" in t for t in texts)
     assert hero.trip is not None and (hero.zone == zone)  # the trip goes on
-    assert any(x[0] == hero.id and x[1] > 0 for x in world.pending_xp)
+    assert any(who == hero.id and amount > 0 for who, amount in xp_paid)
 
 
 def test_a_zone_with_a_settlement_is_never_an_encounter(world, content):

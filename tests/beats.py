@@ -10,3 +10,5 @@ def one_stage_per_beat(content) -> None:
     clocks["action_every"] = 1
     clocks["slow_every"] = 1
     clocks["strategic_every"] = 1
+    clocks["weekly_every"] = 1
+    ((content.config.get("npc") or {}).get("commit") or {})["enabled"] = False  # and everyone chooses afresh every beat: no commitments (commitments.py)

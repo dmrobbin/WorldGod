@@ -95,7 +95,8 @@ def settle(world, content, person, rep: dict, rng, intro: str) -> str:
         n = len(earners)
         for who in earners:
             gained[who.id] = sum(wild.kill_xp(content, who, m) for m in members) * share / n
-            world.pending_xp.append((who.id, gained[who.id], None, 1.0))
+            from .cycle import queue_xp
+            queue_xp(world, content, who.id, gained[who.id], None, 1.0)  # the player's own share is paid at once; a companion's waits for the action tick
         found: dict = {}
         for m in members:
             for item, qty in wild.drops_of(content, m).items():

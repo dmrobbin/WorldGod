@@ -379,13 +379,15 @@ def requirements_met(action: dict, actor, world: World, target_id: str | None = 
         return "not strong enough yet"
     if effects.get("contest") and (not isinstance(actor, NPC) or actor.faction is None):
         return "only factions can contest regions"
-    if effects.get("contest") and target_id in world.contested_this_cycle:
+    if effects.get("contest") and (target_id in world.contested_this_cycle
+                                   or (isinstance(actor, NPC) and not actor.controlled_by and target_id in world.contested_window)):
         return "already under attack this cycle"
     if effects.get("contest") and target_id in world.regions:
         from .battle import attack_is_winnable
         if not attack_is_winnable(world, actor, world.regions[target_id]):
             return "they would not win that fight"
-    if ("target_power" in effects or "ability_hit" in effects) and target_id in world.drained_this_cycle:
+    if ("target_power" in effects or "ability_hit" in effects) and (
+            target_id in world.drained_this_cycle or (isinstance(actor, NPC) and not actor.controlled_by and target_id in world.drained_window)):
         return "already drained this cycle"
 
     if effects.get("build_temple"):
@@ -541,6 +543,8 @@ def apply_effects(action: dict, actor, target_id: str | None, world: World, rng)
                 continue  # (requirements_met refuses this first; the shield is checked here too, where the coin would move)
             taken = transfer(world, person_account(world, target), person_account(world, actor), -value, label)
             result["taken"]["gold"] = taken
+            from .commitments import interrupt
+            interrupt(target, "attacked")  # robbed
         elif key == "earn":  # work and trade: the people of the region pay for what the actor does
             from .charisma import trade_factor
             from .money import customers_coin, pay_from_locals, person_account
@@ -601,6 +605,9 @@ def apply_effects(action: dict, actor, target_id: str | None, world: World, rng)
         elif key == "ability_hit":  # an ability used in the world wounds the target's hit points, as in a fight
             from .combat import ability_hit
             world.drained_this_cycle.add(target.id)
+            world.drained_window.add(target.id)
+            from .commitments import interrupt
+            interrupt(target, "attacked")
             ability_hit(world, actor, target, value)
         elif key == "proclaim_heir":  # a king or queen names a noble heir: they take up the royal line at once
             from .progression import change_class, royal_heir_class
@@ -735,6 +742,9 @@ def apply_effects(action: dict, actor, target_id: str | None, world: World, rng)
             _return_gear(world, item)  # back to its owner, or kept for them to collect
         elif key == "target_power":
             world.drained_this_cycle.add(target.id)
+            world.drained_window.add(target.id)
+            from .commitments import interrupt
+            interrupt(target, "attacked")
             before = target.power
             if value < 0:
                 target.cause_of_harm = f"from {label}, by {actor.name}"
@@ -855,6 +865,7 @@ def _contest(world: World, actor, region_id: str, rng) -> str:
     """An attack on a neighbouring region is fought as a battle. Fortifications fall with the land."""
     from .battle import battle
     world.contested_this_cycle.add(region_id)
+    world.contested_window.add(region_id)
     region = world.regions[region_id]
     if battle(world, actor, region, rng):
         region.owner = actor.faction

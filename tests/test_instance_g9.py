@@ -26,7 +26,7 @@ def content():
 
 
 def _fields(person) -> dict:
-    return {k: v for k, v in dataclasses.asdict(person).items() if k != "away"}
+    return {k: v for k, v in dataclasses.asdict(person).items() if k not in ("away", "decide_offset")}   # decide_offset is a cache of a seeded number (commitments.offset), not world state
 
 
 def _go_in(content, seed, at=1, prep=None):
@@ -111,9 +111,13 @@ def test_a_person_who_is_away_cannot_be_acted_on_or_asked(content):
 
 def test_nothing_is_decided_for_a_party_that_is_away(content):
     world, dungeon, hero, mate, entered = _go_in(content, "away-choose")
-    from worldgod.cycle import _choose_all
+    from worldgod.cycle import _npc_intents
     import random
-    intents = _choose_all(world, content, random.Random("x"))
+    intents = []
+    for beat in range(content.config["time"]["clocks"]["action_every"]):  # each person's own beat comes round once in a window
+        world.cycle = beat
+        intents += _npc_intents(world, content, random.Random("x"))
+    assert intents
     assert not [i for i in intents if i.actor_id in (hero.id, mate.id)]
 
 

@@ -283,6 +283,8 @@ def change_class(world, content, person, new_cls: str, n: int) -> None:
     from .mana import max_mana
     from .skills import forget_specialties, learn
     old_cls = person.cls
+    from .commitments import interrupt
+    interrupt(person, "class")  # the options they chose from are not the ones they now have
     pre_level = person.level  # spells kept on a change depend on the level reached before it
     spells = list(person.known_spells)  # the spells a person knows are kept by level on a change, as the share below says
     person.reclasses = getattr(person, "reclasses", 0) + 1  # the more classes, the harder to kill
@@ -318,3 +320,6 @@ def change_class(world, content, person, new_cls: str, n: int) -> None:
     if blessing == "abandoned":
         world.events.append(Event(cycle=n, kind="goddess", actor=person.id,
                                   text=f"The goddess abandons {person.name}, who no longer serves her cause."))
+    if getattr(person, "controlled_by", ""):  # a player's passives follow their new class at once (the change took them off with the old gear)
+        from .cycle import refresh_passives
+        refresh_passives(world, content, person, n)

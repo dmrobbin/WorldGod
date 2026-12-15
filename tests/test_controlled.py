@@ -11,7 +11,7 @@ import pytest
 
 from worldgod import inputlog
 from worldgod.content import build_world, load_content
-from worldgod.cycle import Intent, _choose_all, run_cycle
+from worldgod.cycle import Intent, _npc_intents, run_cycle
 from worldgod.invariants import check_invariants
 from worldgod.money import total_coin
 from worldgod.scenarios import SCENARIOS
@@ -32,7 +32,11 @@ def test_a_controlled_character_takes_no_cpu_action(content):
     world = build_world(content, "controlled")
     villager = a_villager(world)
     villager.controlled_by = "player-1"
-    intents = _choose_all(world, content, random.Random(1))
+    intents = []
+    for beat in range(content.config["time"]["clocks"]["action_every"]):  # everyone's own beat comes round once in a window
+        world.cycle = beat
+        intents += _npc_intents(world, content, random.Random(1))
+    assert intents  # the others did choose
     assert all(intent.actor_id != villager.id for intent in intents)
     assert all(decision.npc_id != villager.id for decision in world.decisions)
 

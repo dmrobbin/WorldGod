@@ -38,13 +38,21 @@ def test_each_clock_is_due_on_its_own_beats(content):
     assert due_clocks(world, content).strategic is True
 
 
-def test_people_decide_only_on_the_action_tick(content):
+def test_people_decide_only_on_their_own_beat_of_the_action_window(content):
+    # Everyone's decision beat is offset by a seeded per-person value (commitments.py): each person is scored on their own beat of the action
+    # window, once per window, and no one is scored on a beat that is not theirs.
+    from worldgod import commitments
     small_clocks(content)
     world = build_world(content, "decide")
-    run_cycle(world, content, [])  # beat 1: not an action beat
-    assert world.decisions == []
-    run_cycle(world, content, [])  # beat 2: the action tick
+    window = content.config["time"]["clocks"]["action_every"]
+    run_cycle(world, content, [])  # beat 1
+    run_cycle(world, content, [])  # beat 2: the window is complete
     assert world.decisions
+    seen = [d.npc_id for d in world.decisions]
+    assert len(seen) == len(set(seen)), "no one is scored twice in one window"
+    for d in world.decisions:
+        assert (d.cycle - commitments.offset(world, content, world.npcs[d.npc_id])) % window == 0
+    assert {d.cycle for d in world.decisions} == {1, 2}, "the offsets spread the deciding over both beats of the window"
 
 
 def test_a_snapshot_is_taken_every_beat(content):

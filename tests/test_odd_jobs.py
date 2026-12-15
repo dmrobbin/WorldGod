@@ -59,6 +59,7 @@ def test_a_shift_is_paid_when_it_ends_by_the_realm_and_the_log_names_the_employe
     realm = _realm(world, smith)
     before_hero, before_realm, total = hero.wealth, realm.treasury, money.total_coin(world)
     _work(world, hero, smith)
+    before_realm, total = realm.treasury, money.total_coin(world)  # that beat's own levies and purchases (staggered CPU actions run on every beat) are not the shift's
     wage = hero.shift["wage"]
     assert 20 * 0.7 <= wage <= 20 * 1.3 and hero.shift["employer"] == smith.id and hero.shift["fund"] == realm.id
     assert hero.wealth == before_hero  # nothing is paid until the shift is done

@@ -17,3 +17,19 @@ def pytest_collection_modifyitems(config, items):
     for item in items:
         if any(marker in item.name for marker in SLOW_MARKERS):
             item.add_marker(skip)
+
+
+@pytest.fixture
+def xp_paid(monkeypatch):
+    """Every share of experience a fight or action pays, as (person id, amount). A player's own share is paid at once (cycle.queue_xp) and a CPU
+    person's waits for the action tick, so the pending list alone no longer tells the whole story: this watches the door they both go through."""
+    from worldgod import cycle
+    paid = []
+    real = cycle.queue_xp
+
+    def spy(world, content, person_id, amount, gid="", faith=1.0):
+        paid.append((person_id, amount))
+        return real(world, content, person_id, amount, gid, faith)
+
+    monkeypatch.setattr(cycle, "queue_xp", spy)
+    return paid

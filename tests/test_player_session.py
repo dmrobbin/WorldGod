@@ -65,15 +65,20 @@ def test_a_player_with_no_character_has_no_menu(started):
 def test_a_pending_pick_is_asked_before_the_cycle_and_answered_once(started):
     made = session.create_character("p1", {"name": "Tess", "classes": [_first_class()]})
     world = session.current()[0]
-    real = sorted(load_content(CONTENT_DIR).skills)[:2]  # two real skill ids, so the engine can look them up
-    world.npcs[made["id"]].pending_picks = [
+    person = world.npcs[made["id"]]
+    person.skills, person.active_skills = [], []
+    from worldgod import skills as skills_module
+    content = load_content(CONTENT_DIR)
+    real = [s for s in sorted(content.skills) if skills_module.learnable(content, person, s)][:2]  # two skills the character may really take
+    person.pending_picks = [
         {"id": "slot:test", "kind": "skill", "label": "Choose a skill",
          "options": [{"id": sid, "label": sid} for sid in real]}]
     with pytest.raises(session.WaitingForPlayer) as waiting:
         session.advance(1)
     assert waiting.value.prompts[0]["id"] == "slot:test"
-    session.answer("p1", "slot:test", real[0])
-    session.advance(1)  # the answer goes to the cycle as a pick intent; the cycle runs
+    session.answer("p1", "slot:test", real[0])   # learnt at once, between two beats (cycle.apply_instant)
+    assert real[0] in person.skills and not person.pending_picks
+    session.advance(1)
     assert not session.pending_prompts()
 
 

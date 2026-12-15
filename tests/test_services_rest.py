@@ -269,7 +269,7 @@ def test_the_guild_rests_a_signed_on_character_fully_for_its_fee_and_sells_camp_
 
 # --- S7 and S8: the temple and companions ---------------------------------------------------------------------------------------------
 
-def test_praying_holds_the_character_and_gives_a_small_gift_of_experience_once_a_day(town):
+def test_praying_holds_the_character_and_gives_a_small_gift_of_experience_once_a_day(town, xp_paid):
     world, content, hero = town
     _go(world, hero, "temple")
     hero.shift = None
@@ -281,7 +281,7 @@ def test_praying_holds_the_character_and_gives_a_small_gift_of_experience_once_a
         rules.apply_effects(content.actions["pray"], hero, None, world, random.Random(1))
         assert hero.shift["kind"] == "pray"
         _finish(world, content, hero)
-    gifts = [x for x in world.pending_xp if x[0] == hero.id and x[1] == float(cfg["xp"])]
+    gifts = [x for x in xp_paid if x[0] == hero.id and x[1] == float(cfg["xp"])]
     assert len(gifts) == cfg["per_day"] and hero.prayed_day == day
     _go(world, hero, "square")
     assert not _row(world, content, hero, "pray")["eligible"] and _row(world, content, hero, "pray")["next_step"]

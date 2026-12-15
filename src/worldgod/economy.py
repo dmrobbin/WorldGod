@@ -106,57 +106,63 @@ def region_yield_bonus(world, content, rid: str) -> float:
     return min(content.config["map"]["yield_cap"], total)
 
 
-def produce_and_eat(world, content, n: int) -> None:
-    """Each cycle: stored food spoils a little, zones yield into their region's stock, and people eat."""
+def produce_and_eat(world, content, n: int, days: float = 1.0) -> None:
+    """The weekly tick (cycle.run_cycle): `days` days at once (7 with the shipped clocks, schedule.week_days). Stored food spoils a little each day
+    (compounded), zones yield into their region's stock, and people eat, all in the daily amounts times `days`: the same rates over the week, in one go."""
     from .population import region_population
     cfg = content.config["map"]
     for region in world.regions.values():
         for item in FOOD + ("fungus",):
             if item in region.stock:
-                region.stock[item] *= 1 - cfg["spoilage"]
-    for rid, region in world.regions.items():  # land that replenishes a little each cycle (a region's "regrow" in world.yaml)
+                region.stock[item] *= (1 - cfg["spoilage"]) ** days
+    for rid, region in world.regions.items():  # land that replenishes a little each day (a region's "regrow" in world.yaml)
         for item, amount in content.world["regions"][rid].get("regrow", {}).items():
-            region.stock[item] = region.stock.get(item, 0.0) + amount
+            region.stock[item] = region.stock.get(item, 0.0) + amount * days
     bonus = {rid: region_yield_bonus(world, content, rid) for rid in world.regions}
     for zone in world.zones.values():
         region = world.regions[zone.region]
         for item, amount in zone.yields.items():  # workers with a yield passive make their region's land produce more
-            region.stock[item] = region.stock.get(item, 0.0) + amount * cfg["yield_scale"] * (1 + bonus[zone.region])
+            region.stock[item] = region.stock.get(item, 0.0) + amount * cfg["yield_scale"] * (1 + bonus[zone.region]) * days
 
-    _feed_brood(world, content, n)
+    _feed_brood(world, content, n, days)
     people = sum(region_population(world, rid) for rid in world.regions)
-    need = people * cfg["food_per_person"]
+    need = people * cfg["food_per_person"] * days
     if need <= 0:
         return
     from .treasury import buy_food
     available = sum(food_stock(r) for r in world.regions.values())
-    eaten = buy_food(world, content, cfg["food_per_person"], min(available, need))  # people pay for what they eat
+    eaten = buy_food(world, content, cfg["food_per_person"] * days, min(available, need))  # people pay for what they eat
     for item in FOOD:
         share = eaten * (pooled(world, item) / available) if available else 0.0
         if share > 0:
             take_pooled(world, item, share, prefer="capital")
     if eaten < need - 1e-9:
-        _famine(world, content, n)
+        _famine(world, content, n, days)
 
 
-def _feed_brood(world, content, n: int) -> None:
+def _feed_brood(world, content, n: int, days: float = 1.0) -> None:
     """Brood creatures eat meat first, then food. Any that go unfed weaken."""
     from .rules import is_human  # noqa: F401
     brood = [p for p in world.npcs.values() if p.faction == content.config["factions"]["roles"]["monsters"]]
     if not brood:
         return
     cfg = content.config["brood"]
-    need = len(brood) * cfg["upkeep"]
-    if take_food(world, need, prefer="marrow"):
+    daily = len(brood) * cfg["upkeep"]
+    fed = days if take_food(world, daily * days, prefer="marrow") else 0.0
+    if not fed and days > 1:  # the week's food is not all there: the brood eats for as many of the days as it can, and goes hungry for the rest
+        fed = min(days - 1, float(int(food_available(world) / daily + 1e-9)))
+        if fed > 0:
+            take_food(world, daily * fed, prefer="marrow")
+    if fed:
         from .monsters import feed
-        feed(content, brood, cfg["upkeep"])  # the food the brood eats becomes bio-mass for its monsters
-        return
-    for person in brood:
-        person.power = max(0.0, person.power - cfg["starve"])
-    world.events.append(Event(cycle=n, kind="brood", text="The brood goes hungry, and its young weaken."))
+        feed(content, brood, cfg["upkeep"] * fed)  # the food the brood eats becomes bio-mass for its monsters
+    if fed < days:
+        for person in brood:
+            person.power = max(0.0, person.power - cfg["starve"] * (days - fed))
+        world.events.append(Event(cycle=n, kind="brood", text="The brood goes hungry, and its young weaken."))
 
 
-def _famine(world, content, n: int) -> None:
+def _famine(world, content, n: int, days: float = 1.0) -> None:
     """Famine takes hold of a region only when a significant share of its people are starving."""
     from .rules import is_human
     cfg = content.config["map"]
@@ -171,6 +177,6 @@ def _famine(world, content, n: int) -> None:
             from .schedule import shielded
             if not person.protected and not shielded(person):  # the named are fed first; a player's character is shielded
                 person.cause_of_harm = f"starved in the famine in {region.name}"
-                person.power = max(0.0, person.power - cfg["famine_damage"])
+                person.power = max(0.0, person.power - cfg["famine_damage"] * min(days, world.hungry_days.get(person.id, days)))
         world.events.append(Event(cycle=n, kind="famine",
                                   text=f"Famine grips {region.name}: {len(hungry)} of {len(people)} people are starving."))

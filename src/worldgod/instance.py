@@ -61,8 +61,10 @@ def send(world, content, party, members: list, dungeon, beat: int, kind: str, pa
     table[party.id] = {"kind": kind, "dungeon": dungeon.id, "party": party.id, "members": [m.id for m in members], "entered": beat,
                        "return_at": beat + duration(content, dungeon), "room": 0, "rooms": len(dungeon.rooms),
                        "held": {m.id: _held_of(m) for m in members}, "payload": dict(payload or {})}
+    from .commitments import interrupt
     for person in members:
         person.away = dungeon.id
+        interrupt(person, "away")
     dungeon.occupied_by = party.id
     dungeon.last_entered = beat  # regeneration waits until no one has entered for a while: they have
     from . import locations
@@ -175,6 +177,9 @@ def come_back(world, content, n: int) -> list:
             name = _name(world, content, record)
             world.events.append(Event(cycle=n, kind="dungeon", actor=rec["payload"]["person"], action="enter",
                                       text=f"{leader.name if leader is not None else 'The party'} comes out of {name}: {record.get('outcome', '')}."))
+        if rec["kind"] == "player" and record.get("died"):  # a player's run: those who fell in it are taken out of the world now, so the result and the party agree
+            from .succession import resolve_deaths
+            resolve_deaths(world, content, n)
         out.append(record)
     return out
 

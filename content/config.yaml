@@ -16,9 +16,12 @@ time:
     work: 40            # one shift of odd jobs: four in-game hours
   clocks:               # how often each kind of update runs (see docs/TIMESCALE_PLAN.md)
     beat_seconds: 5          # real seconds per beat, the smallest tick
-    action_every: 12         # beats between each person's action (12 beats is one minute)
-    slow_every: 240          # beats between slow updates: payroll, rent, tax, food, famine, births, levies
-    strategic_every: 720     # beats between strategic updates: factions, goddesses, dungeon god
+    action_every: 12         # beats between each person's action (12 beats is one minute). Each CPU person acts on their own beat of this window
+                             # (npc.commit.stagger), and re-decides only when their commitment ends or is interrupted
+    slow_every: 240          # beats between slow updates (a day): payroll, levies, deaths, guild adventures, monster evolution, births, raids, wild creatures
+    strategic_every: 720     # beats between strategic updates (three days): goddesses, rumours, the dungeon god
+    weekly_every: 1680       # beats between weekly updates (seven days): food, eating and famine, rent and tax (all seven days' worth at once), faction orders,
+                             # diplomacy, relations drifting to neutral. A multiple of slow_every
     combat_clock: "separate" # fights run on their own clock, not the beat
 
 calendar:               # the in-game calendar: a day count and the time of day (see schedule.Calendar). Seasons come later.
@@ -115,6 +118,23 @@ balance:
 npc:
   act_threshold: 0.2    # an NPC only acts if its best option scores above this
   noise: 0.3            # random spread added to scores so NPCs aren't robotic
+  commit:               # how often a CPU person decides (commitments.py): a choice commits them for a time, and each person acts on a beat of their own
+    enabled: true       # false: everyone re-scores everything on one beat in twelve, as before
+    stagger: true       # each person acts on their own beat of the 12-beat window (a seeded offset), not all on the one
+    default: 24         # beats a choice commits for when its action and group name none (the tick is 12 beats; a commitment of 12 or fewer is none)
+    idle: 24            # beats a choice of nothing lasts, so a person with nothing to do is not re-scored on every beat of theirs
+    groups:             # beats by action group (actions.yaml `group`); an action the player's time.durations lists (hunt_wild, learn_class, pray, rest, work) keeps its own
+      work: 80          # a shift of work: eight hours
+      craft: 80
+      scholar: 80
+      realm: 120        # the realm's levers: half a day
+      crime: 60
+      service: 12       # a service at a counter: no commitment
+      pack: 0
+      npc: 12
+      other: 20
+    reactive_effects: [ability_hit, target_power, contest]   # fights and contests for a region are never committed to: the situation moves, so they are scored each time
+    broke_below: 0.5    # coin: at the daily check a committed person with less than this stops and decides afresh
 
 echo:
   lifespan_cycles: 5    # how long a generated thief-monster stays in the world
@@ -192,11 +212,11 @@ character:
 map:
   width: 20                 # zones across the map
   height: 14                # zones down the map
-  yield_scale: 1.0          # multiplies everything a zone yields
-  food_per_person: 1.0      # food a person eats each cycle
-  spoilage: 0.1             # share of stored food that spoils each cycle; surplus levels off
+  yield_scale: 1.0          # multiplies everything a zone yields (a day's worth; the weekly tick lands seven days at once)
+  food_per_person: 1.0      # food a person eats each day (eaten weekly: seven days' worth at the weekly tick)
+  spoilage: 0.1             # share of stored food that spoils each day (compounded over the week at the weekly tick); surplus levels off
   yield_cap: 1.0           # the most a region's land can be raised by its workers' yield passives (1.0 is double)
-  famine_damage: 0.5        # power a person loses each cycle a region is short of food
+  famine_damage: 0.5        # power a person loses for each day a region is short of food (seven days' worth when the weekly tick finds it short)
   famine_threshold: 0.15    # famine only takes hold of a region when this share of its people are starving
   start_stock_cycles: 10    # starting stock, in cycles of each zone's yield
   terrain_weights:          # how often each terrain appears in a new map
@@ -280,8 +300,8 @@ monsters:                  # monsters evolve along a line (content/monsters.yaml
 
 brood:
   hatch_food: 2           # food (or meat) a new brood creature costs to hatch
-  upkeep: 1               # food (or meat) each brood creature eats each cycle
-  starve: 1               # power a brood creature loses each cycle it goes unfed
+  upkeep: 1               # food (or meat) each brood creature eats each day (weekly: seven days at once)
+  starve: 1               # power a brood creature loses for each day it goes unfed (weekly: seven days at once)
   hatchling_level: 3      # new hatchlings start here: too weak at level 1 to survive
   meat_per_death: 1       # meat a human death leaves for the brood to eat
   queen_rate: 0.1         # chance each cycle that the brood queen lays a clutch, which costs no food to hatch
@@ -485,8 +505,8 @@ economy:                   # coin: what it costs to live, what employees are pai
   purse_start: 30           # each settlement's starting purse
   starting_coin: 50         # every human starts with at least this much (TEMPORARY patch: raised from 10 so the world does not deflate to nothing in a month; revisit with the real economy fix)
   food_price: 0.4           # coin per unit of food bought on the market
-  rent: 0.2                 # coin each person pays for their home each cycle
-  tax_rate: 0.05            # share of what each person holds that they pay the settlement each cycle
+  rent: 0.2                 # coin each person pays for their home each day (paid weekly: seven days at once)
+  tax_rate: 0.05            # share of what each person holds that they pay the settlement each day (weekly: seven times the share, at the weekly tick)
   governor_salary: 2        # coin a governor is paid each cycle from their settlement's purse
   remit_share: 0.5          # share of a settlement's purse above the reserve that the governor sends to the king
   remit_reserve: 20         # coin a governor keeps in the purse for improvements
@@ -571,7 +591,7 @@ relations:
   raid_won: -12         # change when a faction takes a region from another faction
   raid_lost: -6         # change when a faction's raid is driven back
   theft: -4             # change when an NPC robs an NPC of another faction
-  decay: 0.05           # how fast every relation drifts back toward neutral each cycle
+  decay: 0.05           # how fast every relation drifts back toward neutral each day (compounded over the week at the weekly tick)
 
 dungeons:                  # generated labyrinths of monsters and treasure, each built around a boss
   reference_spend: 30      # a god spending this much makes a dungeon of standard strength (1.0)
@@ -642,7 +662,9 @@ dungeons:                  # generated labyrinths of monsters and treasure, each
   time:                    # how long a run takes (instance.py): the party is away from the world that long, then comes out and the run's result lands
     beats_per_room: 3      #   18 minutes a room, whatever happens in it
     min_beats: 6           #   and never less than this (a short dungeon still takes an hour)
-  build_interval: 5        # the dungeon god considers making a dungeon every this many cycles
+  build_interval: 5        # the dungeon god looks at making a dungeon on a strategic tick (every 720 beats) whose beat number is a multiple of this. 5 divides 720, so
+                           # that is every strategic tick: this is NOT "every 5 beats" (the god acts on the strategic clock only). A larger number that does not
+                           # divide 720 would make it skip some of those ticks
   max_open: 3              # most open dungeons the god keeps at once
   max_reach: 3             # a dungeon lies within this many zones of a settlement: close enough to be reached
   max_share: 0.5           # most of the god's power one dungeon may take

@@ -158,6 +158,8 @@ class NPC:
     shift: dict | None = None   # a shift of odd jobs in progress (controlled people only): employer, place, wage, until (work.py)
     met: list | None = None     # controlled people only: ids of people they have shared a place with, in order met
     known_sites: list | None = None  # controlled people only: ids of sites they have stood in, in order (the seam W3 builds on)
+    commit: dict | None = None  # a CPU person's commitment (commitments.py): {"action", "target", "until"}: what they chose, and the beat it holds to
+    decide_offset: int = -1     # the beat of the action window a CPU person acts on (commitments.offset), worked out from the seed and their id the first time it is asked
     prayed_day: int = -1          # controlled people only: the last day a prayer earned them experience (activities.py)
     prayed_count: int = 0         # prayers that earned experience on that day
     guild_card: str = ""          # controlled people only: the guild they have signed on with (counter.py); "" until they do
@@ -556,6 +558,8 @@ class World:
     settings: dict = field(default_factory=dict)  # the run's config, so rules can read tunables
     contested_this_cycle: set[str] = field(default_factory=set)  # a region is attacked at most once a cycle
     drained_this_cycle: set[str] = field(default_factory=set)    # a person takes one blow of power a cycle
+    contested_window: set[str] = field(default_factory=set)  # the same two caps for CPU people, over the whole 12-beat window (they act on staggered beats): reset on the window's first beat
+    drained_window: set[str] = field(default_factory=set)
     pending_xp: list[tuple] = field(default_factory=list)  # (person, xp, goddess id, goddess multiplier)
     goddesses: dict[str, Goddess] = field(default_factory=dict)
     champions: list[Champion] = field(default_factory=list)
@@ -585,7 +589,9 @@ class World:
     gear: dict[str, Gear] = field(default_factory=dict)
     next_gear: int = 0  # counter for naming gear as it is made
     refusing: set = field(default_factory=set)  # employees who will not work this cycle, for want of wages
-    unfed: set = field(default_factory=set)     # people who could not buy their food this cycle
+    unfed: set = field(default_factory=set)     # people who could not buy their food at the last weekly tick
+    larder: dict = field(default_factory=dict)  # person id -> coin they set aside each day for the week's food and rent (treasury.set_aside), taken back out at the weekly tick
+    hungry_days: dict = field(default_factory=dict)  # of those, how many days of the week's food each went without (treasury.buy_food); famine takes that many days' damage
     work_fund: dict = field(default_factory=dict)       # odd jobs: {"day": n, faction id: coin its wage fund has left today} (work.fund_left)
     subsidy_budget: dict = field(default_factory=dict)  # faction id -> coin its treasury may still subsidise this cycle
     gods: dict = field(default_factory=dict)            # god id -> God

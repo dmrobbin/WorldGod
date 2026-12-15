@@ -53,7 +53,9 @@ def test_three_days_with_the_trim_are_identical_to_three_days_without(monkeypatc
     assert trimmed == plain
     assert f"A feral slime has been seen near {far}." in json.loads(plain)["news"]       # the minor event the default 240-beat window would have lost
     assert sizes[0] == plain_sizes[0]                                                       # all three days of events are inside the news window: kept
-    assert sizes[1] < plain_sizes[1] / 2 and sizes[2] < plain_sizes[2] / 2, (sizes, plain_sizes)   # the decisions and the ledger were trimmed
+    # The decisions keep each person's last few chosen ones (a count, not a time), and with commitments there are about 6x fewer decisions, so the
+    # window holds more of them than it did: they are trimmed, but not to under half.
+    assert sizes[1] < plain_sizes[1] and sizes[2] < plain_sizes[2] / 2, (sizes, plain_sizes)   # the decisions and the ledger were trimmed
 
 
 def test_the_trim_runs_only_in_adventure_play_at_the_day_boundary(monkeypatch):

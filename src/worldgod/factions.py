@@ -137,6 +137,11 @@ def decide_orders(world, content, n: int) -> None:
         key = choose_order(world, faction, content)
         verb, tags, secondary = ORDERS[key]
         leader = _leader(world, faction)
+        if faction.order_name != key:  # a new order arrives: its members stop what they were committed to and decide afresh (commitments.py)
+            from .commitments import interrupt
+            for member in world.npcs.values():
+                if member.faction == faction.id:
+                    interrupt(member, "order")
         faction.order_name = key
         faction.order_tags = list(tags)
         faction.order_secondary = list(secondary)

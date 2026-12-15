@@ -1,6 +1,7 @@
 """Resolves one world cycle.
 
-Order of play within a cycle:
+A cycle is one beat. Which systems run on it depends on the clocks (schedule.py): every beat, or on the action tick (every 12 beats), the slow tick (a
+day), the strategic tick (three days) or the weekly tick (seven days). Order of play within a cycle:
   1. NPCs decide from the start-of-cycle state.
   2. Player collections are judged against the start-of-cycle state.
      (So a player who returns after a cycle sees the consequences of the last one.)
@@ -34,7 +35,7 @@ from .skills import skill_actions, update_passives
 from .population import grow as grow_population
 from .population import region_population
 from .raids import spawn_and_expire
-from .succession import resolve_deaths
+from .succession import doomed, resolve_deaths
 from .invariants import check_invariants
 from .model import Commission, Decision, Echo, Event, NPC, Player, Snapshot, Theft, World
 from .relations import decay_relations, shift_relation
@@ -85,16 +86,21 @@ def run_cycle(world: World, content, player_intents=(), progress=None) -> list[E
     rng = random.Random(f"{world.seed}:{n}")
     world.contested_this_cycle = set()
     world.drained_this_cycle = set()
-    world.laid_low = set()
+    if n % content.config["time"]["clocks"]["action_every"] == 0:  # the first beat of a 12-beat window: CPU people act on staggered beats, so what they may do "once a cycle" is once a window
+        world.contested_window = set()
+        world.drained_window = set()
+        world.laid_low = set()
     from .skills import apply_picks
     apply_picks(world, content, player_intents, n)  # every beat: answers to pending picks land before anything else
-    from .schedule import due_clocks
+    from .schedule import due_clocks, week_days
     due = due_clocks(world, content)  # which slow systems are due on this beat (see schedule.py)
     prog.stage("Deaths and succession")
-    if due.action:
-        resolve_deaths(world, content, n)  # the fallen do not act this cycle
+    if due.slow:
+        resolve_deaths(world, content, n)  # the fallen are taken out of the world once a day (a person at the death threshold cannot decide or act in between:
+                                           # commitments.alive, and gets no experience: _grant_xp)
         from .succession import ensure_heirs
         ensure_heirs(world, content, n)     # a realm with a king or queen always has a prince or princess to take the throne
+    if due.action:
         regenerate(world, content)          # mana comes back; reserved mana does not
         from .combat import recover_wounds
         recover_wounds(world)               # hurt people recover a little each cycle
@@ -117,8 +123,8 @@ def run_cycle(world: World, content, player_intents=(), progress=None) -> list[E
                    actor=creature.id)
     from .monsters import evolve_monsters
     prog.stage("Brood and monsters")
-    if due.strategic:
-        evolve_monsters(world, content, n)   # monsters evolve once their bio-mass and requirements are met
+    if due.slow:
+        evolve_monsters(world, content, n)   # monsters evolve once their bio-mass and requirements are met (daily; it was every strategic tick)
     prog.stage("Payroll, food and taxes")
     if due.slow:
         from .work import open_day
@@ -126,9 +132,20 @@ def run_cycle(world: World, content, player_intents=(), progress=None) -> list[E
         from .money import collect_levies
         collect_levies(world)                # levies that actions set up since the last slow tick are taken now
         payroll(world, content, n)           # employees are paid first; those unpaid refuse to work
-        open_subsidies(world, content)       # realms set aside coin to help the specialists their people cannot pay
-        produce_and_eat(world, content, n)   # land yields goods, and people buy and eat food
-        living_costs(world, content)         # rent and tax are paid to the settlement
+        from .commitments import daily_check
+        daily_check(world, content)          # the unpaid, and those with an empty purse, stop what they were committed to
+        open_subsidies(world, content, week_days(content) if due.weekly else 1.0)  # realms set aside coin to help the specialists their people cannot pay (a week's worth on the weekly tick, when food is bought)
+        if not due.weekly:                   # the other days of the week: set aside what the day's food and rent cost (the weekly tick pays the week's bill from it)
+            from .treasury import set_aside
+            set_aside(world, content)
+        if due.weekly:                       # food, eating, famine, rent and tax are weekly: seven days' worth at once
+            from .treasury import release_larders
+            release_larders(world)
+            days = week_days(content)
+            produce_and_eat(world, content, n, days)  # land yields goods, and people buy and eat food
+            living_costs(world, content, days)        # rent and tax are paid to the settlement
+            from .commitments import weekly_check
+            weekly_check(world, content)              # those the food left hungry stop what they were committed to
         remit(world, content)                # governors send the king's share to the treasury
         public_spending(world, content)      # and the realm spends its surplus on its people
         fund_guilds(world, content)          # the realm funds the adventurers' guilds, as a social service
@@ -139,8 +156,10 @@ def run_cycle(world: World, content, player_intents=(), progress=None) -> list[E
         for god in world.gods.values():  # gods gain their power each strategic tick; they do not act on people
             income(world, god.id, f"{god.name} gathers power")
         goddess_assess(world, content, n)
-        decide_orders(world, content, n)
+    if due.weekly:
+        decide_orders(world, content, n)     # the faction leaders' orders and their diplomacy are weekly
         run_diplomacy(world, content, n)
+    if due.strategic:
         spread_rumours(world, content)       # word of open dungeons reaches the next regions
         god_acts(world, content, n)          # the dungeon god, on its schedule, makes a dungeon where it can be cleared
 
@@ -148,12 +167,12 @@ def run_cycle(world: World, content, player_intents=(), progress=None) -> list[E
     if due.action:
         from .locations import settle
         settle(world, content)  # people are where the clock puts them before they decide (docs/LOCATION_MODEL.md, 6.2)
-    npc_intents = _npc_intents(world, content, rng, prog) if due.action else []  # people decide on the action tick
+    npc_intents = _npc_intents(world, content, rng, prog)  # the people whose own beat of the window this is decide (or repeat what they are committed to): commitments.py
     if due.action:
         from .work import crafter_intents
         npc_intents += crafter_intents(world, content, n)  # a smith works the pieces players have left with them
-    # a faction that lays low this cycle generates less chaos and earns less coin
-    world.laid_low = {
+    # a faction that lays low this window generates less chaos and earns less coin
+    world.laid_low |= {
         world.person(i.actor_id).faction for i in npc_intents
         if i.kind == "action" and "lay_low" in content.actions[i.action_id].get("effects", {})
         and world.person(i.actor_id) is not None and world.person(i.actor_id).faction
@@ -175,9 +194,13 @@ def run_cycle(world: World, content, player_intents=(), progress=None) -> list[E
             # a player's town choices (piece, option, essence) travel with the intent, so nothing asks mid-cycle
             world.choices = dict((intent.payload or {}).get("choices") or {})
             try:
-                _apply_action(intent, world, content, rng, n)
+                done = _apply_action(intent, world, content, rng, n)
             finally:
                 world.choices = {}
+            if not done and intent.source == "npc":
+                npc = world.npcs.get(intent.actor_id)
+                if npc is not None:
+                    npc.commit = None  # what they were doing cannot be done now: they decide afresh on their next beat
         elif intent.kind == "deliver":
             _deliver(intent, world, n)
         elif intent.kind == "pick":
@@ -197,13 +220,14 @@ def run_cycle(world: World, content, player_intents=(), progress=None) -> list[E
     finish_shifts(world, content, n)  # every beat: a shift that has run its time is paid
     wake_due(world, content, n)  # every beat: those whose night is over wake rested (docs/LOCATION_MODEL.md, 6.6)
     advance_trips(world, content, n)  # every beat: the legs of a player's trip that fall due (docs/LOCATION_MODEL.md, 7.2)
-    if due.action:  # a few actions send a person somewhere: the second pass of the tick
+    if due.action or npc_intents:  # a few actions send a person somewhere: the second pass, for those who acted this beat
+        from .locations import settle
         settle(world, content, {i.actor_id: (i.action_id, i.target_id) for i in npc_intents if i.kind == "action"})
     prog.stage("Adventurers and wild creatures")
     from .instance import come_back
     come_back(world, content, n)             # every beat: the parties whose time in a dungeon is up come out, and their runs are settled now
-    if due.action:
-        adventure(world, content, n)         # guilds enlist, rest, send parties into dungeons, and buy their loot
+    if due.slow:
+        adventure(world, content, n)         # guilds enlist, rest, send parties into dungeons, and buy their loot (daily; it was every action tick)
         resolve_deaths(world, content, n)
     from .wild import clash, resolve_wild, spawn_wild
     if due.slow:
@@ -220,8 +244,8 @@ def run_cycle(world: World, content, player_intents=(), progress=None) -> list[E
             _event(world, n, "balance", message)
         regenerate_dungeons(world, content, n)  # scratch: treasure regrows in dungeons nobody has entered
         expire_due(world, n)                 # dungeons that were never cleared collapse, returning their power
-    if due.strategic:
-        decay_relations(world, content.config["relations"]["decay"])
+    if due.weekly:
+        decay_relations(world, 1 - (1 - content.config["relations"]["decay"]) ** week_days(content))  # the daily drift, compounded over the week
     if due.action:
         _expire_echoes(world, n)
     prog.stage("Checks")
@@ -243,6 +267,27 @@ def run_cycle(world: World, content, player_intents=(), progress=None) -> list[E
     return world.events[start:]
 
 
+def queue_xp(world, content, person_id: str, amount: float, gid="", faith: float = 1.0) -> None:
+    """Earn experience. A player's own character is paid at once, at the beat it was earned (hunt, prayer, an action, a dungeon run), so the level
+    it brings is on the page straight away. Everyone else queues it for the action tick (`_grant_xp`), as before. The dead earn nothing either way
+    (`_grant_xp` drops a dead person's share), and a character whose power is at the death threshold is not paid early."""
+    world.pending_xp.append((person_id, amount, gid, faith))
+    person = world.npcs.get(person_id)
+    if person is not None and getattr(person, "controlled_by", "") and person_id not in world.dead and not doomed(content, person):
+        _grant_xp(world, content, world.cycle, only={person_id})
+
+
+def refresh_passives(world, content, person, n: int | None = None) -> None:
+    """Switch a player's character's passives on or off now, from their gear, skills and class as they stand. It runs the moment any of those
+    changes (an action, a pick, a level, a new class), so the page never shows a passive a beat behind. CPU people keep the action tick's pass."""
+    if not getattr(person, "controlled_by", ""):
+        return
+    n = world.cycle if n is None else n
+    for who, sid, on in update_passives(world, content, n, only=person):
+        name = content.skills[sid]["label"]
+        _event(world, n, "skill", f"{who.name} {'draws on' if on else 'lets go of'} {name}.", actor=who.id)
+
+
 def _grant_xp(world, content, n: int, only: set | None = None) -> None:
     """Pay the experience waiting to be paid. With `only` (people's ids) just theirs is paid and the rest waits for the action tick: a player's dungeon
     run pays its members as they come out, so the level they earn is on the page straight after the run card, not up to 12 beats later."""
@@ -254,7 +299,7 @@ def _grant_xp(world, content, n: int, only: set | None = None) -> None:
         if pid in world.dead:
             continue
         person = world.npcs.get(pid) or world.players.get(pid)
-        if person is None:
+        if person is None or (pid in world.npcs and doomed(content, person)):  # the dead do not level, nor one who has fallen but is not yet taken out of the world
             continue
         from . import levelup
         was = levelup.note_before(world, content, person, amount)   # a player's character that this takes up a level: how they stood (levelup.py)
@@ -272,6 +317,7 @@ def _grant_xp(world, content, n: int, only: set | None = None) -> None:
                 _event(world, n, "skill", f"{who} learns {content.skills[sid]['label']}.", actor=pid)
         if getattr(person, "controlled_by", ""):
             levelup.note_after(world, content, person, was)
+            refresh_passives(world, content, person, n)  # a new skill or class level may bring a passive
     world.pending_xp = kept
 
 
@@ -281,6 +327,45 @@ def _event(world: World, n: int, kind: str, text: str,
 
 
 def _npc_intents(world: World, content, rng, prog=None) -> list[Intent]:
+    """What the CPU people whose beat this is do: each either repeats what they are committed to, or chooses afresh (commitments.py). With
+    npc.commit off, everyone chooses afresh on the action tick, as before."""
+    from . import commitments
+    beat = world.cycle
+    if commitments.enabled(content):
+        due = [n for n in world.npcs.values() if commitments.acts_this_beat(world, content, n, beat)]
+    else:
+        due = list(world.npcs.values()) if beat % content.config["time"]["clocks"]["action_every"] == 0 else []
+    if not due:
+        return []
+    due.sort(key=lambda n: n.id)
+    repeats, fresh = [], []
+    for npc in due:
+        if npc.controlled_by or doomed(content, npc):
+            continue
+        if npc.away:  # a party inside a dungeon does nothing in the world, and when it comes out it decides afresh
+            commitments.interrupt(npc, "away")
+            continue
+        if npc.id in world.refusing:  # unpaid employees do not work this cycle
+            continue
+        if commitments.enabled(content) and commitments.active(npc, beat):
+            repeats.append(npc)
+        else:
+            fresh.append(npc)
+    intents = []
+    for npc in repeats:  # still committed: do it again, as before, without scoring the options again
+        c = npc.commit
+        if c["action"]:
+            commitments.STATS["repeated"] += 1
+            intents.append(Intent(actor_id=npc.id, kind="action", action_id=c["action"], target_id=c["target"], timestamp=rng.random(), source="npc",
+                                  payload={"repeat": True}))
+        else:
+            commitments.STATS["idle"] += 1
+    if fresh:
+        intents += _decide(world, content, rng, fresh, prog)
+    return intents
+
+
+def _decide(world: World, content, rng, people: list, prog=None) -> list[Intent]:
     # Every faction's wage bill, worked out once. Nothing changes while NPCs choose, so one pass is enough.
     wages = content.config["economy"]["wages"]
     world.wage_bills = {f: 0.0 for f in world.factions}
@@ -294,23 +379,21 @@ def _npc_intents(world: World, content, rng, prog=None) -> list[Intent]:
             world.region_npcs.setdefault(n.region, []).append(n)
     world.decision_memo = {}  # passive totals and worn gear, looked up once each for this phase
     try:
-        return _choose_all(world, content, rng, prog)
+        return _choose_all(world, content, rng, people, prog)
     finally:
         world.wage_bills = None
         world.region_npcs = None
         world.decision_memo = None
 
 
-def _choose_all(world: World, content, rng, prog=None) -> list[Intent]:
+def _choose_all(world: World, content, rng, people: list, prog=None) -> list[Intent]:
+    """`people`: who chooses afresh now, sorted by id (they are not a player's, not away, not fallen, not unpaid: `_npc_intents`)."""
+    from . import commitments
     intents = []
-    people = sorted(world.npcs.values(), key=lambda n: n.id)
     for i, npc in enumerate(people):
         if prog is not None and i % 25 == 0:
             prog.within("Deciding what people do", i, len(people))
-        if npc.controlled_by or npc.away:  # a player's character acts only on the player's choices, never the CPU's; a party inside a dungeon does nothing in the world
-            continue
-        if npc.id in world.refusing:  # unpaid employees do not work this cycle
-            continue
+        commitments.STATS["decided"] += 1
         chosen, candidates = choose_action(npc, world, content, rng)
         world.decisions.append(Decision(
             cycle=world.cycle, npc_id=npc.id,
@@ -320,6 +403,8 @@ def _choose_all(world: World, content, rng, prog=None) -> list[Intent]:
             blessed_by=blessing_goddess(world, npc) or "",
             chosen_tags=list(content.actions[chosen.action_id].get("tags", [])) if chosen else [],
         ))
+        if commitments.enabled(content):
+            commitments.commit(world, content, npc, chosen.action_id if chosen else None, chosen.target_id if chosen else None, world.cycle)
         if chosen is None:
             continue
         intents.append(Intent(
@@ -359,18 +444,19 @@ def _describe(action: dict, actor, world: World, target_id: str | None) -> str:
     return text
 
 
-def _apply_action(intent: Intent, world: World, content, rng, n: int) -> None:
+def _apply_action(intent: Intent, world: World, content, rng, n: int) -> bool:
+    """Do one action. True if it was done, False if it could not be (the actor has fallen, the target cannot be affected, a requirement fails)."""
     action = content.actions[intent.action_id]
     if intent.actor_id not in world.npcs and intent.actor_id not in world.players:
         # a person who fell earlier this cycle (or was removed) cannot act on a choice queued before that
         _event(world, n, "failed", f"{intent.actor_id} could not act: they have fallen.",
                actor=intent.actor_id, action=intent.action_id)
-        return
+        return False
     target = world.npcs.get(intent.target_id) if intent.target_id else None
     if target is not None and (getattr(target, "stand_in", False) or getattr(target, "asleep_until", -1) >= 0 or getattr(target, "away", "")):  # a stand-in, a sleeper or a party inside a dungeon cannot be affected by other people's actions
         _event(world, n, "failed", f"{intent.actor_id} could not act: {target.name} cannot be affected.",
                actor=intent.actor_id, action=intent.action_id)
-        return
+        return False
     actor = entity(world, intent.actor_id)
 
     reason = requirements_met(action, actor, world, intent.target_id)
@@ -378,13 +464,13 @@ def _apply_action(intent: Intent, world: World, content, rng, n: int) -> None:
         if intent.source == "player":
             _event(world, n, "failed", f"{actor.name} could not act: {reason}.",
                    actor=actor.id, action=intent.action_id)
-        return
+        return False
 
     contested_region = world.regions.get(intent.target_id)
     prior_owner = contested_region.owner if contested_region else None
     result = apply_effects(action, actor, intent.target_id, world, rng)
     amount, faith, gid = xp_breakdown(world, content, actor, action)
-    world.pending_xp.append((actor.id, amount, gid, faith))
+    queue_xp(world, content, actor.id, amount, gid, faith)
     text = _describe(action, actor, world, intent.target_id)
     cfg = content.config["relations"]
     if result["contest"] == "won":
@@ -452,11 +538,14 @@ def _apply_action(intent: Intent, world: World, content, rng, n: int) -> None:
         from .character import _cfg
         # a villager who takes part in an action, even as its target, learns from it too
         share = _cfg(content)["xp_per_action"] * content.classes[target.cls].get("xp_multiplier", 1.0) * 0.5
-        world.pending_xp.append((target.id, share, "", 1.0))
+        queue_xp(world, content, target.id, share, "", 1.0)
 
     loot = {item: amount for item, amount in result["taken"].items() if amount > 0}
     if action.get("crime") and isinstance(actor, Player) and loot:
         _spawn_echo(world, content, actor, intent.target_id, loot, n)
+    if getattr(actor, "controlled_by", ""):
+        refresh_passives(world, content, actor, n)  # gear put on or away, a class learnt: their passives follow now
+    return True
 
 
 def apply_instant(world: World, content, intent: Intent, seq: int) -> list[Event]:
@@ -473,6 +562,10 @@ def apply_instant(world: World, content, intent: Intent, seq: int) -> list[Event
     if intent.kind == "party":  # a player takes companions along (or goes on alone): no action, no randomness
         from . import party
         return party.apply(world, content, intent.actor_id, list((intent.payload or {}).get("companions") or []))
+    if intent.kind == "pick":  # a player answers a pending pick (a skill from a slot, a spell): it is learnt now, not at the next beat
+        from .skills import apply_pick
+        apply_pick(world, content, intent, n)
+        return world.events[start:]
     rng = random.Random(f"{world.seed}:{n}:i{seq}")
     world.choices = dict((intent.payload or {}).get("choices") or {})
     try:
@@ -599,6 +692,8 @@ def _deliver(intent: Intent, world: World, n: int) -> None:
     for item, qty in items.items():
         player.inventory[item] -= qty
         npc.inventory[item] = npc.inventory.get(item, 0) + qty
+    from .commitments import interrupt
+    interrupt(npc, "offer")  # a commission handed to them: they decide afresh (and take it up)
 
     offer = intent.payload["commission"]
     commission_id = f"com-{player.id}-{n}"

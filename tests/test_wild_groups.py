@@ -157,7 +157,7 @@ def test_experience_and_drops_scale_with_the_group(content):
 
 # --- the fight ------------------------------------------------------------------------------------------------------------
 
-def test_beating_a_group_pays_every_member_and_says_so(world, content):
+def test_beating_a_group_pays_every_member_and_says_so(world, content, xp_paid):
     person = hero(world, content, 20)
     world.pending_xp.clear()
     rep = sample_group(content, kind="spirit", adds=2, level=1)
@@ -168,7 +168,7 @@ def test_beating_a_group_pays_every_member_and_says_so(world, content):
     winner = encounters.settle(world, content, person, rep, random.Random("pays"), "{name} finds {foe}.")
     assert winner == "party"
     share = reward_share(content, rep)
-    paid = [xp for who, xp, _, _ in world.pending_xp if who == person.id]
+    paid = [xp for who, xp in xp_paid if who == person.id]
     assert len(paid) == 1 and paid[0] == pytest.approx(sum(wild.kill_xp(content, person, m) for m in [rep, *rep["adds"]]) * share)
     bones = sum(wild.drops_of(content, m).get("bone", 0) for m in [rep, *rep["adds"]])
     assert bones >= 3 and person.inventory["bone"] == pytest.approx(bones * share)  # every member leaves its bones, a share each

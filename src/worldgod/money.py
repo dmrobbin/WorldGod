@@ -37,6 +37,8 @@ def _balance(world, account) -> float:
         return world.factions[key].treasury
     if kind == "guild":
         return world.guilds[key].purse
+    if kind == "larder":
+        return world.larder.get(key, 0.0)
     return world.settlements[key].purse
 
 
@@ -49,6 +51,11 @@ def _set(world, account, value: float) -> None:
         world.factions[key].treasury = value
     elif kind == "guild":
         world.guilds[key].purse = value
+    elif kind == "larder":
+        if value > 1e-12:
+            world.larder[key] = value
+        else:
+            world.larder.pop(key, None)
     else:
         world.settlements[key].purse = value
 
@@ -58,7 +65,8 @@ def total_coin(world) -> float:
     people = sum(p.wealth for p in list(world.npcs.values()) + list(world.dead.values())
                  + list(world.scattered.values()) + list(world.players.values()))
     return (people + sum(f.treasury for f in world.factions.values())
-            + sum(s.purse for s in world.settlements.values()) + sum(g.purse for g in world.guilds.values()))
+            + sum(s.purse for s in world.settlements.values()) + sum(g.purse for g in world.guilds.values())
+            + sum(world.larder.values()))
 
 
 def treasury_of(world, region_id: str):
@@ -153,11 +161,22 @@ def queue_levy(world, region_id: str, per_person: float, dst, reason: str) -> No
 
 
 def collect_levies(world) -> float:
-    """Collect every levy the actions set up since the last slow tick, in the order they were set up."""
+    """Collect every levy the actions set up since the last slow tick, in the order they were set up.
+
+    There are thousands of them (every committed tax-collector sets one up each time they act), and each one asks the same question of the same few
+    regions: who lives here and could pay? Outside a decision phase `world.people_in` finds that by scanning and sorting everyone in the world, and
+    `humans_with_coin` tests `is_human` on all of them again, so a day's levies cost about 0.45 s, nearly half of the slow tick. Nobody comes or goes
+    while they are collected, so each region's people are listed once (`eligible`), and each levy only looks at which of them still hold coin."""
     from .model import Event
+    from .rules import is_human
+    from .schedule import shielded
+    eligible: dict = {}
     collected = 0.0
     for due in world.levies_due:
-        got = levy(world, due["region"], due["per_person"], due["dst"], due["reason"])
+        region = due["region"]
+        if region not in eligible:
+            eligible[region] = [p for p in world.people_in(region) if is_human(world, p) and not shielded(p)]
+        got = levy(world, region, due["per_person"], due["dst"], due["reason"], eligible[region])
         collected += got
         payee = world.npcs.get(due["dst"][1]) if due["dst"][0] == "person" else None
         if payee is not None and payee.controlled_by:  # a player is told when what they set up lands
@@ -168,11 +187,13 @@ def collect_levies(world) -> float:
     return collected
 
 
-def levy(world, region_id: str, per_person: float, dst, reason: str) -> float:
-    """Each person of the region pays up to `per_person`, to `dst`. Returns the total collected."""
+def levy(world, region_id: str, per_person: float, dst, reason: str, people: list | None = None) -> float:
+    """Each person of the region pays up to `per_person`, to `dst`. Returns the total collected. `people` is the region's human, unshielded people
+    when the caller has already listed them (collect_levies); those with coin are picked out of it before anyone pays, as humans_with_coin does."""
     from .schedule import shielded
     collected = 0.0
-    for p in humans_with_coin(world, region_id):
+    payers = [p for p in people if p.wealth > 0] if people is not None else humans_with_coin(world, region_id)
+    for p in payers:
         if shielded(p):  # the player shield: a player's own character pays no levies
             continue
         collected += transfer(world, ("person", p.id), dst, per_person, reason)

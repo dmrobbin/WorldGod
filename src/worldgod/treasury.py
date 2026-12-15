@@ -79,8 +79,10 @@ def buy_food(world, content, per_person: float, limit: float) -> float:
         if affordable > 0:
             plans.append((person, account, affordable))
     total = sum(units for _, _, units in plans)
+    days = per_person / max(1e-9, content.config["map"]["food_per_person"])  # the weekly tick buys a week's food at once: 7 days (1 on a daily tick)
     if total <= 0 and not free_units or limit <= 0:
         world.unfed = {p.id for p in world.npcs.values() if is_human(world, p) and not is_retired(p) and not p.away}
+        world.hungry_days = {pid: days for pid in world.unfed}
         return 0.0
     share = min(1.0, limit / total) if total > 0 else 1.0  # scale everyone back if the land cannot feed them all
     for person, account, units in plans:
@@ -90,11 +92,49 @@ def buy_food(world, content, per_person: float, limit: float) -> float:
     # the hungry are those who could not get their full share: famine falls on them, not on the fed
     world.unfed = {p.id for p in world.npcs.values() if is_human(world, p) and not is_retired(p) and not p.away
                    and min(per_person, plan_units.get(p.id, 0.0) * share) < per_person - 1e-9}
+    # How many of the days this purchase covers each hungry person went without: a person who could buy three days of a week's food ate for three days
+    # and starved for four, as they would have day by day (a part-fed day counts as a day without). On a daily tick it is the one day.
+    daily = per_person / days
+    world.hungry_days = {pid: max(1.0, days - int(min(per_person, plan_units.get(pid, 0.0) * share) / daily + 1e-9)) for pid in world.unfed}
     return total * share + sum(free_units.values())
 
 
-def living_costs(world, content) -> None:
-    """Rent (a fixed amount) and tax (a share of what each person holds), paid into the settlement where they live."""
+def set_aside(world, content) -> None:
+    """The days of a week that are not its weekly tick: after the wages, where food and rent used to be paid each day, a person puts aside what a day's food
+    and rent cost, as far as their purse goes (food first). The week's bill is paid out of it at the weekly tick (release_larders, then buy_food and
+    living_costs). Without it, food and rent bought once a week would catch a purse already spent on the week's other costs, and most people (who hold
+    next to nothing between wages) could not eat: the daily wage is still the first claim on food, as it was. Coin only moves from a purse into the
+    larder account (money.py) and back, so none is made or lost."""
+    cfg = _cfg(content)
+    daily_food = cfg["food_price"] * content.config["map"]["food_per_person"]
+    for person in sorted(world.npcs.values(), key=lambda p: p.id):
+        if not is_human(world, person) or is_retired(person) or is_held(person):
+            continue
+        account = person_account(world, person)
+        if account[0] == "treasury":
+            continue  # a leader eats and lives from the realm's treasury, which is never short at the weekly tick
+        pays = _player_upkeep(content) if shielded(person) else {}
+        rent = cfg["rent"] if pays.get("rent", True) and _collector(world, person.region) is not None else 0.0
+        transfer(world, account, ("larder", person.id), daily_food + rent, "set aside for the week's food and rent")
+
+
+def release_larders(world) -> None:
+    """The weekly tick: everything set aside this week goes back into its owner's purse (the dead's to the estate that holds their purse), so that the week's food,
+    rent and tax are paid from it by the same code that paid them each day."""
+    for pid in sorted(world.larder):
+        person = world.person(pid) or world.players.get(pid)
+        if person is None:
+            continue
+        transfer(world, ("larder", pid), ("person", pid), world.larder[pid], "taken out of the larder")
+    for pid in [p for p in world.larder if world.person(p) is None and p not in world.players]:
+        dst = treasury_of(world, "capital")  # someone no longer in the world at all: the coin goes to the realm
+        if dst is not None:
+            transfer(world, ("larder", pid), dst, world.larder[pid], "an unclaimed larder")
+
+
+def living_costs(world, content, days: float = 1.0) -> None:
+    """Rent (a fixed amount) and tax (a share of what each person holds), paid into the settlement where they live. They are paid weekly (cycle.run_cycle),
+    `days` days at once: the daily rent times `days` and the daily tax share times `days` (never more than all of it)."""
     from .retirees import is_retired
     cfg = _cfg(content)
     for person in sorted(world.npcs.values(), key=lambda p: p.id):
@@ -108,9 +148,9 @@ def living_costs(world, content) -> None:
             continue
         pays = _player_upkeep(content) if shielded(person) else {}  # a player's character pays what config location.player_upkeep says
         if pays.get("rent", True):
-            transfer(world, account, dst, cfg["rent"], "rent")
+            transfer(world, account, dst, cfg["rent"] * days, "rent")
         if pays.get("tax", True):
-            transfer(world, account, dst, _balance(world, account) * cfg["tax_rate"], "tax")
+            transfer(world, account, dst, _balance(world, account) * min(1.0, cfg["tax_rate"] * days), "tax")
 
 
 def _defect(world, npc, n: int) -> None:
@@ -167,16 +207,17 @@ def remit(world, content) -> None:
         transfer(world, ("purse", spot.id), owner, surplus * cfg["remit_share"], "remitted to the king")
 
 
-def open_subsidies(world, content) -> None:
+def open_subsidies(world, content, days: float = 1.0) -> None:
     """Each realm sets aside a budget this cycle for subsidising its specialists: a share of its treasury above
-    the floor. The budget is spent as specialists work (see `subsidy_for`)."""
+    the floor. The budget is spent as specialists work (see `subsidy_for`). On the weekly tick, when food is bought for seven days at once,
+    `days` is 7 and the budget is seven days' worth, so the food subsidy keeps its daily share."""
     cfg = _cfg(content)["subsidy"]
     world.subsidy_budget = {}
     for faction in world.factions.values():
         if faction.extinct or not cfg:
             continue
         surplus = faction.treasury - cfg["treasury_floor"]
-        world.subsidy_budget[faction.id] = max(0.0, surplus) * cfg["budget_share"]
+        world.subsidy_budget[faction.id] = max(0.0, surplus) * cfg["budget_share"] * days
 
 
 def subsidy_owner(world, content, actor, purpose: str) -> str | None:

@@ -144,34 +144,44 @@ def _offer_spell(person, content) -> None:
 def apply_picks(world, content, intents, n: int) -> None:
     """Apply the answers to pending picks that came in on this cycle's intents, before the cycle's level-ups. An answer
     names the pending pick and one of its options, as payload choices {"pick": {"id": ..., "choice": ...}}. A bad answer
-    is a logged failure, and the pick stays pending."""
+    is a logged failure, and the pick stays pending. (The play page answers a pick at once, between two beats, through
+    cycle.apply_instant, which calls apply_pick; this loop is for a scripted or replayed answer that rides on a beat.)"""
     for intent in intents:
-        answer = ((intent.payload or {}).get("choices") or {}).get("pick")
-        if not answer:
-            continue
-        person = world.npcs.get(intent.actor_id)
-        if person is None or not is_controlled(person):
-            _pick_failed(world, n, intent.actor_id, "no pick is waiting for them")
-            continue
-        pending = next((p for p in person.pending_picks if p["id"] == answer.get("id")), None)
-        if pending is None:
-            _pick_failed(world, n, person.id, "that pick is no longer waiting")
-            continue
-        choice = answer.get("choice")
-        if choice not in {o["id"] for o in pending["options"]}:
-            _pick_failed(world, n, person.id, "that is not one of the options")
-            continue
-        if pending["kind"] == "skill":
-            if choice in person.skills or not learnable(content, person, choice, world):
-                _pick_failed(world, n, person.id, "they do not qualify for it")
-                continue
-            _grant(world, person, content, choice)
-            text = f"{person.name} learns {content.skills[choice]['label']}."
-        else:
-            person.known_spells.append(choice)
-            text = f"{person.name} learns the spell {content.spells[choice]['label']}."
-        person.pending_picks.remove(pending)
-        world.events.append(Event(cycle=n, kind="pick", text=text, actor=person.id))
+        apply_pick(world, content, intent, n)
+
+
+def apply_pick(world, content, intent, n: int) -> bool:
+    """Apply one pick answer now. True if it was taken; a bad answer is a logged failure and the pick stays pending. A skill
+    or spell learnt here may be a passive, so the character's passives are recomputed at once (cycle.refresh_passives)."""
+    answer = ((intent.payload or {}).get("choices") or {}).get("pick")
+    if not answer:
+        return False
+    person = world.npcs.get(intent.actor_id)
+    if person is None or not is_controlled(person):
+        _pick_failed(world, n, intent.actor_id, "no pick is waiting for them")
+        return False
+    pending = next((p for p in person.pending_picks if p["id"] == answer.get("id")), None)
+    if pending is None:
+        _pick_failed(world, n, person.id, "that pick is no longer waiting")
+        return False
+    choice = answer.get("choice")
+    if choice not in {o["id"] for o in pending["options"]}:
+        _pick_failed(world, n, person.id, "that is not one of the options")
+        return False
+    if pending["kind"] == "skill":
+        if choice in person.skills or not learnable(content, person, choice, world):
+            _pick_failed(world, n, person.id, "they do not qualify for it")
+            return False
+        _grant(world, person, content, choice)
+        text = f"{person.name} learns {content.skills[choice]['label']}."
+    else:
+        person.known_spells.append(choice)
+        text = f"{person.name} learns the spell {content.spells[choice]['label']}."
+    person.pending_picks.remove(pending)
+    world.events.append(Event(cycle=n, kind="pick", text=text, actor=person.id))
+    from .cycle import refresh_passives
+    refresh_passives(world, content, person, n)
+    return True
 
 
 def _pick_failed(world, n: int, actor_id: str, reason: str) -> None:
@@ -199,14 +209,15 @@ def _active_now(world, person, sid: str) -> bool:
     return spec["kind"] == "passive" and wearing(world, person, spec.get("gear", "any"))
 
 
-def update_passives(world, content, n: int) -> list[tuple]:
-    """Switch passives on or off as their conditions and the person's free mana allow.
+def update_passives(world, content, n: int, only=None) -> list[tuple]:
+    """Switch passives on or off as their conditions and the person's free mana allow. With `only` (one person) it works for them alone:
+    a player's character has theirs recomputed the moment their gear, skills or class change (cycle.refresh_passives).
 
     Returns (person, skill id, switched on?) for each change.
     """
     from .mana import pool, reserved
     changes = []
-    for person in sorted(world.npcs.values(), key=lambda p: p.id):
+    for person in ([only] if only is not None else sorted(world.npcs.values(), key=lambda p: p.id)):
         if person.away:
             continue  # inside a dungeon: nothing in the world reaches them (instance.py)
         for sid in sorted(person.skills):

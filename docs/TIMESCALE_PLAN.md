@@ -151,3 +151,50 @@ needs `expires_after: 10` interpreted as days (2400 beats), or it stays at 10 be
 
 **Not yet applied.** This table is the proposal. It isn't in `content/config.yaml` yet, because the slow-clock values
 stay as they are and the per-decision gains live in `actions.yaml`, outside the config.
+
+## Weekly clock, commitments and stagger (2026-12-14)
+
+Speed work before the next playtest. No balance tuning was done: the economy and the monsters get rebalanced later.
+
+### Baseline and result (idle CPU, seed alpha, 10 in-game days, 667 NPCs)
+
+| | Before | After |
+|---|---|---|
+| Real seconds per in-game day | 10.9 | 4.05 (about -63%) |
+| `choose_action` calls per day | 13,319 (0.61 ms each) | 1,883 (-86%) |
+| Actions applied per day | about 12.4k | about 12.4k (repeats keep the rate) |
+
+Before, action ticks were 88.6% of the time (NPC decisions about 80% of the total, 405 ms of a 508 ms action tick), slow ticks 6.4%, strategic ticks 3.6%, beat ticks 1.4%. Inside a decision the cost was candidate targets plus requirement checks (about 53 checks and 12 target lists per decision). Food, orders and relations were under 2% together. After: decisions about 35%, apply about 23%, `collect_levies` about 12%.
+
+### Weekly clock
+
+`time.clocks.weekly_every: 1680` (7 x slow). A config without it falls back to the slow clock, so old saves and test content keep their pace. It must be a multiple of `slow_every`.
+
+Weekly (amounts x7, proportional, nothing else tuned): food production, spoilage (compounded), eating, brood upkeep and famine; rent and tax; the food subsidy budget; `decide_orders` and diplomacy; `decay_relations` (compounded, 1-(1-d)^7).
+
+Daily (slow tick): monster evolution, guild `adventure()`, `resolve_deaths` and `ensure_heirs`. Strategic keeps the gods, rumours and `goddess_assess`.
+
+- Famine damage is proportional: a hungry person takes the damage for the days they went without food (`world.hungry_days`, set in `buy_food`), not a flat x7.
+- The larder: people hold almost nothing between wages, so a purchase made only on the weekly tick starved about 40% of the world on day 7 in the first smoke run. On the other six days, after payroll, each human sets the day's food and rent aside in a `("larder", pid)` account (`treasury.set_aside`); the weekly tick returns it (`release_larders`) before food and rent are taken. Coin is moved, not made, and `total_coin` counts it.
+- Known effect, not tuned: weekly tax samples a nearly empty purse, so tax collected is well below the daily model. Rent is unaffected.
+- `choose_focus` still uses a food threshold of "2 days' need" (not scaled).
+- Deaths: a person at the death threshold is "doomed" (`succession.doomed`) until the daily `resolve_deaths`. A doomed person cannot decide or act and earns no XP. A player's dungeon run that kills someone resolves deaths at once (`instance.come_back`).
+- `build_interval` comment fixed: the god acts only on strategic ticks, and 5 divides 720, so it acts on every strategic tick.
+
+### Player QoL
+
+For player-controlled characters only (CPUs keep their timing): XP is paid when earned (`cycle.queue_xp`: hunt, dungeon exit, actions), skill and class picks apply through `apply_instant` (kind "pick"), and passives recompute at once (`cycle.refresh_passives`) when gear, skills or class change. Dead and doomed people still do not level.
+
+### Commitments and stagger (`src/worldgod/commitments.py`)
+
+- Stagger: each person has a seeded offset, `crc32(seed:id:stagger) % action_every`, and acts on beats where `(beat - offset) % 12 == 0`.
+- Commitment: a chosen action commits the NPC for the action's own `time.beats`, else `time.durations[action]`, else `npc.commit.groups[group]`, else `npc.commit.default`. Instant and reactive actions (`reactive_effects`: ability_hit, target_power, contest) commit nothing; idle commits `npc.commit.idle`. Durations of 12 beats or less commit nothing.
+- While committed, on their own beat the NPC repeats the same action without scoring it. The action is applied as often as before, so earnings and levies accrue at the same rate; only re-scoring is saved. A failed repeat clears the commitment.
+- Interrupts (re-decide at once): attacked (drained, robbed, ability hit), unpaid, broke (below `broke_below`), hungry (weekly), a changed faction order, a party offer, a class change, and being sent away on a run.
+- `rules.py` window caps: CPU people get an "once per 12-beat window" cap on `contested_window` / `drained_window`; the per-beat sets stay for players. `laid_low` now accumulates over the window and resets on its first beat.
+- NPCs have no sleep action (sleeping is positional), so there is no CPU "sleep the night" commitment.
+- Save format is now 7 (adds `larder`, `hungry_days`, `contested_window`, `drained_window`).
+
+### `collect_levies` fix
+
+About 10k levies a day (repeated realm actions) each called `humans_with_coin`, which calls `world.people_in(region)`. Outside a decision phase that scans and sorts the whole world and re-tests `is_human` for everyone, per levy. Now each region's eligible people are listed once per `collect_levies`, and `levy(..., people=None)` accepts the list. Results are identical (checked on a real day-2 world with 10,299 levies: wealth, treasuries, purses and ledger equal); time went from 1147 ms to 97 ms.

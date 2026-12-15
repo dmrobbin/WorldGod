@@ -190,8 +190,8 @@ def test_going_hungry_stops_a_wait(started):
     _calm(world, hero)
     hero.wealth = 0.0
     world.coin_minted = 0.0 + sum(1 for _ in ())   # (the books are not the point here: the ledger check is not run)
-    slow = content.config["time"]["clocks"]["slow_every"]
-    world.cycle = slow - 6   # the food is bought on the slow tick
+    weekly = content.config["time"]["clocks"]["weekly_every"]
+    world.cycle = weekly - 6   # the food is bought on the weekly tick
     done = session.skip(PLAYER, until={"beats": 40})
     assert hero.id in world.unfed
     assert done["stopped_because"] == "hungry" and "going hungry" in done["detail"]

@@ -313,12 +313,34 @@ def answer(player_id: str, prompt_id: str, option: str) -> dict:
     if option not in prompt["options"]:
         raise ValueError(f"{option!r} is not one of the options")
     items.remove(prompt)
-    if prompt.get("kind") == "pick":  # the answer goes to the cycle as a pick intent
-        _state["picks"].setdefault(player_id, []).append({"id": prompt_id, "choice": option})
     world = _state["world"]
+    if prompt.get("kind") == "pick":  # a pick is learnt now, between two beats, through cycle.apply_instant (and logged with the counter transactions)
+        _answer_pick(player_id, prompt_id, option)
     record = {"cycle": (world.cycle + 1) if world else 0, "player": player_id, "prompt": prompt_id, "option": option}
     _state["answers"].append(record)
     return record
+
+
+def _answer_pick(player_id: str, prompt_id: str, option: str) -> list:
+    """Learn the skill or spell a player picked, at once: the same code a beat runs for a pick (skills.apply_pick), at the beat the world stands at,
+    in the log of instants so a replay learns it at the same point. A refusal (they no longer qualify) is a logged failed event and the pick stays
+    pending, so it is offered again at the next advance. Returns the events it made."""
+    from . import inputlog
+    from .cycle import Intent, apply_instant
+    world, content = current()
+    person_id = _state["characters"].get(player_id)
+    if world is None or person_id not in world.npcs:
+        return []
+    intent = Intent(actor_id=person_id, kind="pick", timestamp=0.5, source="player", player_id=player_id,
+                    payload={"choices": {"pick": {"id": prompt_id, "choice": option}}})
+    with _held():
+        seq = inputlog.record_instant(world, intent)
+        made = apply_instant(world, content, intent, seq)
+        rows = _event_rows(world, made)
+        if _state["history"]:
+            _state["history"][-1]["events"].extend(rows)
+        _keep_story(world, rows)
+    return made
 
 
 def create_character(player_id: str, spec: dict, starting_only: bool = False) -> dict:
@@ -1552,7 +1574,7 @@ def _watch(world, person, player_id: str, look_for_dungeons: bool = False) -> di
     return {"hp": round(wounds(world, person)[0], 6), "harm": person.cause_of_harm, "met": len(person.met or []), "dungeons": dungeons, "level": person.level,
             "levies": sum(1 for d in world.levies_due if tuple(d["dst"]) == ("person", person.id)),   # set up by them, paid on the slow tick
             "offers": {o["id"]: o for o in person.offers or []},                                 # a class offer, or an elder in a hunt
-            "hungry": person.id in world.unfed,                                                  # could not buy their food on the slow tick
+            "hungry": person.id in world.unfed,                                                  # could not buy their food on the weekly tick
             "party": {"members": list(mates), "here": {m for m in mates if party.arrives_in(world, m) == 0 and world.npcs[m].place == person.place}},
             "goal": goal}
 
@@ -1567,7 +1589,7 @@ def _needs_them(world, person, before: dict, after: dict, goal_before: dict | No
         who = world.npcs.get(new[0].get("from") or "")
         return "offer", (f"{who.name} has an offer for you" if who is not None else "an elder has been found: press on or turn back" if new[0].get("kind") == "hunt" else "an offer is waiting for you")
     if after["hungry"] and not before["hungry"]:
-        return "hungry", f"{person.name} could not buy food today and is going hungry"
+        return "hungry", f"{person.name} could not buy food this week and is going hungry"
     if after["levies"] < before["levies"]:
         return "levy", "the levy you set up has come in"
     old, now = before["party"], after["party"]
@@ -1625,7 +1647,7 @@ def skip(player_id: str, until: dict | None = None, choose: dict | None = None) 
         "met"       they met someone new before the activity ended (not while asleep)
         "dungeon"   a dungeon they could enter has opened
         "offer"     a class offer, or an elder found in a hunt, is waiting on an answer
-        "hungry"    they could not buy their food on the slow tick
+        "hungry"    they could not buy their food on the weekly tick
         "levy"      a levy they set up has been paid
         "party"     a companion joined or left their party, or caught up with them
         "level"     experience has taken them up a level (the Level Up screen waits on the page)

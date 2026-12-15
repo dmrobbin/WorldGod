@@ -86,7 +86,7 @@ def test_a_creature_that_lives_long_adds_a_little_strength_up_to_its_cap(world, 
 
 def test_the_record_survives_a_save_and_an_old_save_gains_an_empty_one(world, content):
     wild.note(world, content, "capital", "adder", 0.3, won=True)
-    assert saves.FORMAT_VERSION == 6
+    assert saves.FORMAT_VERSION == 7
     old = build_world(content, "old-save")
     del old.wild_record  # a format 3 world had no such field
     saves.migrate(old, 3, content)
@@ -485,13 +485,13 @@ def _settled(world, content, level=15, **rep):
     return hero, out
 
 
-def test_a_win_leaves_the_materials_in_the_pack_where_the_counters_will_buy_them_and_experience_goes_through_the_usual_door(world, content):
+def test_a_win_leaves_the_materials_in_the_pack_where_the_counters_will_buy_them_and_experience_goes_through_the_usual_door(world, content, xp_paid):
     from worldgod import counter, playerview
     hero, winner = _settled(world, content)
     assert winner == "party" and hero.inventory["bone"] == 2
     assert "bone" in counter.sellable(world, content, hero)
     assert any(r["id"] == "bone" and r["value"] > 0 for r in playerview.pack(world, content, hero))
-    assert any(who == hero.id and amount > 0 for who, amount, _, _ in world.pending_xp)
+    assert any(who == hero.id and amount > 0 for who, amount in xp_paid)
 
 
 def test_a_strong_representative_may_leave_brood_essence_of_its_grade_and_a_weak_one_never_does(world, content):
@@ -592,7 +592,7 @@ def test_a_line_growing_bold_is_talked_of_only_where_a_player_is_in_the_world(co
 
 # --- companions ------------------------------------------------------------------------------------------------------------------------------
 
-def test_a_companion_standing_here_fights_beside_the_character_the_foe_is_met_at_the_partys_top_level_and_both_earn_experience(world, content):
+def test_a_companion_standing_here_fights_beside_the_character_the_foe_is_met_at_the_partys_top_level_and_both_earn_experience(world, content, xp_paid):
     from worldgod import encounters, party
     hero = _hero(world, content, level=2)
     mate = _hero(world, content, level=9, cls="skirmisher", pid="mate-x", player="")
@@ -608,7 +608,7 @@ def test_a_companion_standing_here_fights_beside_the_character_the_foe_is_met_at
     locations.put(world, mate, CAPITAL, gate_place)
     rep = {"kind": "adder", "name": "Adder", "label": "Adder", "rating": "D", "level": 6, "pace": 1.0, "surprise": False, "band": "mid", "warning": ""}
     assert encounters.settle(world, content, hero, rep, random.Random("mates"), "{name} meets a {foe}.") == "party"
-    paid = {who for who, amount, _, _ in world.pending_xp if amount > 0}
+    paid = {who for who, amount in xp_paid if amount > 0}
     assert {hero.id, mate.id} <= paid
 
 
@@ -625,7 +625,7 @@ def _party_at_the_gate(world, content, hero_level=3, mate_level=3):
     return hero, mate
 
 
-def test_a_party_divides_the_experience_and_the_drops_evenly_among_those_who_fought(world, content):
+def test_a_party_divides_the_experience_and_the_drops_evenly_among_those_who_fought(world, content, xp_paid):
     from worldgod import encounters
     hero, mate = _party_at_the_gate(world, content)
     rep = {**_weak(content), "rating": "F"}
@@ -633,7 +633,7 @@ def test_a_party_divides_the_experience_and_the_drops_evenly_among_those_who_fou
     bones = wild.drops_of(content, rep)["bone"]
     world.pending_xp.clear()
     assert encounters.settle(world, content, hero, rep, random.Random("split"), "{name} meets {foe}.") == "party"
-    paid = {who: amount for who, amount, _, _ in world.pending_xp}
+    paid = dict(xp_paid)
     assert paid[hero.id] == pytest.approx(pool / 2) and paid[mate.id] == pytest.approx(pool / 2)
     assert sum(paid.values()) == pytest.approx(pool)  # a party earns what one hunter would, not twice
     assert hero.inventory["bone"] == pytest.approx(bones / 2) and mate.inventory["bone"] == pytest.approx(bones / 2)
@@ -641,14 +641,14 @@ def test_a_party_divides_the_experience_and_the_drops_evenly_among_those_who_fou
     assert any("shared among 2" in t for t in said)
 
 
-def test_a_lone_hunter_keeps_all_of_it(world, content):
+def test_a_lone_hunter_keeps_all_of_it(world, content, xp_paid):
     from worldgod import encounters
     hero = _hero(world, content, level=3)
     hero.inventory = {}
     rep = _weak(content)
     world.pending_xp.clear()
     assert encounters.settle(world, content, hero, rep, random.Random("alone"), "{name} meets {foe}.") == "party"
-    assert [amount for who, amount, _, _ in world.pending_xp if who == hero.id] == [pytest.approx(wild.kill_xp(content, hero, rep))]
+    assert [amount for who, amount in xp_paid if who == hero.id] == [pytest.approx(wild.kill_xp(content, hero, rep))]
     assert hero.inventory["bone"] == pytest.approx(wild.drops_of(content, rep)["bone"])
     assert not any("shared among" in e.text for e in world.events if e.kind == "encounter")
 

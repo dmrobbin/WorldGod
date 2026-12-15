@@ -149,6 +149,9 @@ def apply(world, content, leader_id: str, companion_ids: list) -> list:
             elif (other.place, other.site) != (leader.place, leader.site):
                 coming[cid] = world.cycle + walk_beats(world, content, leader, other)[0]
         table[leader_id] = list(companion_ids)
+        from .commitments import interrupt
+        for cid in companion_ids:  # a player's asking them along is an offer: they stop what they were committed to
+            interrupt(world.npcs[cid], "offer")
         names = ", ".join(world.npcs[c].name for c in companion_ids)
         text = f"{leader.name} takes {names} along."
         if coming:

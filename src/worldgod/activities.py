@@ -124,7 +124,8 @@ def finish(world, content, person, shift: dict, beat: int) -> None:
         taken = getattr(person, "prayed_count", 0) if person.prayed_day == today else 0
         gift = taken < cfg["per_day"]
         if gift:
-            world.pending_xp.append((person.id, float(cfg["xp"]), "", 1.0))
+            from .cycle import queue_xp
+            queue_xp(world, content, person.id, float(cfg["xp"]), "", 1.0)  # a player's own prayer pays at once
             person.prayed_day = today
             person.prayed_count = taken + 1
         world.events.append(Event(cycle=beat, kind="action", actor=person.id,

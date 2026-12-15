@@ -23,7 +23,7 @@ from .model import World
 
 ROOT = Path(__file__).resolve().parents[2]
 SAVES_DIR = ROOT / "saves"
-FORMAT_VERSION = 6   # 6: wild creatures are named for the monster line stages they are (wild.yaml ids and labels; the great worm is gone); 5: the character's kept log and where they last saw each person (story, seen); 4: the wild record (how far each wild line has grown); 2: the location model (sites, places, features, graves, the new fields on people); 3: what a character knows (known zones, bestiary, news heard)
+FORMAT_VERSION = 7   # 7: the weekly clock and CPU commitments (the larder, the hunger record, the once-a-window caps); 6: wild creatures are named for the monster line stages they are (wild.yaml ids and labels; the great worm is gone); 5: the character's kept log and where they last saw each person (story, seen); 4: the wild record (how far each wild line has grown); 2: the location model (sites, places, features, graves, the new fields on people); 3: what a character knows (known zones, bestiary, news heard)
 OLDEST_FORMAT = 1
 
 # Config sections a format 2 world reads. A migration copies one into an old world's settings only if the content it was
@@ -103,7 +103,7 @@ def save(world: World, name: str, *, trim: bool = False, compress: bool = False)
 # MIGRATIONS[n] is the list of steps that bring a world from format n to n + 1, run in order. A step is
 # step(world, content) -> None, where content is the current content or None. Later tasks add steps to the end of a list.
 
-MIGRATIONS: dict[int, list] = {1: [], 2: [], 3: [], 4: [], 5: []}
+MIGRATIONS: dict[int, list] = {1: [], 2: [], 3: [], 4: [], 5: [], 6: []}
 
 
 def _step(from_format: int):
@@ -289,3 +289,13 @@ def list_saves() -> list[str]:
     if not SAVES_DIR.exists():
         return []
     return sorted(p.stem for p in SAVES_DIR.glob("*.save"))
+
+
+@_step(6)
+def _weekly_fields(world: World, content) -> None:
+    """The weekly clock's new world fields: the larder (coin set aside each day for the week's food and rent), the days each hungry person went without,
+    and the once-a-window caps for CPU people. A world from before has none. It also carries its own config, with no weekly clock and no commitments, so
+    it keeps its own pace (schedule.due_clocks reads a missing weekly_every as the slow clock; commitments.enabled reads a missing npc.commit as off)."""
+    for name, kind in (("larder", dict), ("hungry_days", dict), ("contested_window", set), ("drained_window", set)):
+        if name not in world.__dict__:
+            setattr(world, name, kind())

@@ -2,12 +2,14 @@
 
 Each call to run_cycle is one beat. The beat count is world.cycle. A stage runs only when its clock is due:
   - beat: every beat (player choices, picks and dungeon entry)
-  - action: every action_every beats (people decide and act, deaths, skills, recovery, guild adventures, experience)
-  - slow: every slow_every beats (payroll, food and starvation, rent and tax, levies, population, raids, wild creatures,
+  - action: every action_every beats (each person acts on their own beat of the window, a CPU person re-deciding only when their commitment ends
+    or is interrupted: commitments.py; passives, mana, wound recovery, experience)
+  - slow (a day): every slow_every beats (payroll, levies, deaths, guild adventures, monster evolution, population, raids, wild creatures,
     balance and invariant checks, dungeon regrowth)
-  - strategic: every strategic_every beats (goddesses, orders, diplomacy, rumours, the dungeon god, monster evolution,
-    relations)
-The periods live in config (time.clocks), one value per clock.
+  - strategic: every strategic_every beats (goddesses, rumours, the dungeon god)
+  - weekly: every weekly_every beats (food, eating and famine, rent and tax, faction orders and diplomacy, relations drifting back to neutral)
+The periods live in config (time.clocks), one value per clock. A weekly system works in whole weeks: what it did each day it now does in one go,
+with its amounts multiplied by `week_days` (7), so the rate over a week is the one it had.
 
 The calendar (docs/LOCATION_MODEL.md, 6.8) is also here: the day count, the time of day, a phase of the day, and room for
 seasons. It stores nothing. It is a pure function of the beat and config, so it needs no save change.
@@ -23,6 +25,7 @@ class Due:
     action: bool
     slow: bool
     strategic: bool
+    weekly: bool = False
 
 
 def shielded(person) -> bool:
@@ -36,11 +39,20 @@ def due_clocks(world, content) -> Due:
     """Which clocks are due on the beat that is about to run (world.cycle has already moved on to it)."""
     clocks = content.config["time"]["clocks"]
     beat = world.cycle
+    weekly = clocks.get("weekly_every", clocks["slow_every"])  # content with no weekly clock has its weekly systems on the slow one
     return Due(
         action=beat % clocks["action_every"] == 0,
         slow=beat % clocks["slow_every"] == 0,
         strategic=beat % clocks["strategic_every"] == 0,
+        weekly=beat % weekly == 0,
     )
+
+
+def week_days(content) -> float:
+    """How many slow ticks (days) one weekly tick stands for: what a daily system's amounts are multiplied by to run weekly (7 with the shipped
+    clocks; 1 where there is no weekly clock, or where a test puts every clock on every beat)."""
+    clocks = content.config["time"]["clocks"]
+    return clocks.get("weekly_every", clocks["slow_every"]) / clocks["slow_every"]
 
 
 # --- the calendar -----------------------------------------------------------------------------------------------------

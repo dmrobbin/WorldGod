@@ -779,6 +779,9 @@ def _clocks(config: dict, out: list[str]) -> None:
         out.append(f"config.yaml time.clocks: slow_every ({slow}) must be a multiple of action_every ({action})")
     if strategic % slow:
         out.append(f"config.yaml time.clocks: strategic_every ({strategic}) must be a multiple of slow_every ({slow})")
+    weekly = clocks.get("weekly_every", slow)
+    if not _int(weekly) or weekly <= 0 or weekly % slow:
+        out.append(f"config.yaml time.clocks: weekly_every ({weekly}) must be a whole multiple of slow_every ({slow})")
 
 
 # --- world.yaml -------------------------------------------------------------------------------------------------------
