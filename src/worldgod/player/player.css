@@ -393,7 +393,11 @@ li.shut .scroll { border: 0; border-top: 1px solid var(--line); max-height: 18re
 #view-combat .skull, .fx-tip .skull { width: 1.15em; height: 1.15em; vertical-align: -.2em; fill: none; stroke: var(--danger); stroke-width: 1.3; stroke-linejoin: miter; stroke-linecap: square; }
 #view-combat .unit .mp { color: var(--muted); font: 600 var(--fs-label) var(--mono); }
 #view-combat .seg > span { transition: width .6s cubic-bezier(.2, .7, .2, 1); }
-#view-combat .seg.mp { height: 6px; }
+#view-combat .mp-row { display: grid; grid-template-columns: 2.2em minmax(0, 1fr) auto; align-items: center; gap: var(--s2); }
+#view-combat .mp-row[hidden] { display: none; }
+#view-combat .mp-row .lab { color: var(--mp); font: 700 var(--fs-label) var(--mono); letter-spacing: .06em; }
+#view-combat .mp-row .num { color: var(--ink); font: 600 var(--fs-label) var(--mono); min-width: 4.2em; text-align: right; }
+#view-combat .seg.mp { height: 8px; }
 .fx-chips { display: flex; flex-wrap: wrap; gap: var(--s1); min-height: 0; }
 .fx-st { display: inline-flex; align-items: center; gap: 4px; padding: 0 6px; border: 1px solid var(--line-hi); color: var(--accent); font: 700 .6875rem/1.6 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
 .fx-st.bad { border-color: var(--danger); color: var(--danger); }

@@ -151,6 +151,7 @@
       ((f.marks || []).length ? '<ul class="vs-marks" aria-label="Mutations">' + f.marks.map(m => '<li><b>' + esc(m.label) + '</b>' + (m.text ? ' <span>' + esc(m.text) + '</span>' : '') + '</li>').join('') + '</ul>' : '') + '</li>';
     $('vsParty').innerHTML = e.fighters.filter(f => f.side === 'party').sort((a, b) => (b.key === ME) - (a.key === ME)).map(box).join('');   // you first
     $('vsFoes').innerHTML = e.fighters.filter(f => f.side === 'foes').map(box).join('');
+    syncVitals(e.fighters.find(f => f.key === ME));   // the bars start from the line-up, not from a state the server may already have settled
   }
   $('fxOpenFight').addEventListener('click', () => { show('fight'); goal('Watch', 'The fight is starting'); updateControls(); pump(); $('cmdHead').focus({preventScroll: true}); });
 
@@ -223,7 +224,7 @@
     li.className = 'unit side-' + f.side + ' enter'; li.dataset.key = f.key;
     li.innerHTML = '<button type="button" class="unit-btn" data-key="' + esc(f.key) + '" data-pop="unit:' + esc(f.key) + '"><span class="top"><b></b><span class="lv"></span><span class="tags"></span><span class="state num"></span></span>' +
       '<span class="foe-lore" hidden></span><span class="foe-marks" hidden></span><span class="seg ' + (f.side === 'foes' ? 'foe' : 'hp') + '" role="meter" aria-valuemin="0" aria-valuemax="100"><span></span></span>' +
-      '<span class="seg mp thin" aria-hidden="true" hidden><span></span></span><span class="fx-chips"></span></button><span class="float-layer" aria-hidden="true"></span>';
+      '<span class="mp-row" hidden><span class="lab">MP</span><span class="seg mp" role="meter" aria-valuemin="0" aria-valuemax="100"><span></span></span><span class="num"></span></span><span class="fx-chips"></span></button><span class="float-layer" aria-hidden="true"></span>';
     return li;
   }
   function updateBox(f) {
@@ -244,19 +245,30 @@
     seg.setAttribute('aria-valuenow', pct);
     seg.setAttribute('aria-label', dn(f.key) + (foe ? ' condition' : ' hit points'));
     if (foe) seg.setAttribute('aria-valuetext', f.condition);
-    const mp = li.querySelector('.seg.mp');
-    mp.hidden = foe || !f.mp_max; if (!mp.hidden) mp.firstElementChild.style.setProperty('--v', Math.round(f.mp / f.mp_max * 100) + '%');
+    const row = li.querySelector('.mp-row');
+    row.hidden = foe || !f.mp_max;
+    if (!row.hidden) {
+      const mp = row.querySelector('.seg.mp'), pctMp = Math.round(Math.max(0, f.mp) / f.mp_max * 100);
+      mp.firstElementChild.style.setProperty('--v', pctMp + '%');
+      mp.setAttribute('aria-valuenow', pctMp); mp.setAttribute('aria-label', dn(f.key) + ' mana'); mp.setAttribute('aria-valuetext', Math.round(f.mp) + ' of ' + Math.round(f.mp_max) + ' mana');
+      row.querySelector('.num').textContent = Math.round(f.mp) + ' / ' + Math.round(f.mp_max);
+    }
     li.querySelector('.fx-chips').innerHTML = (f.intent && !f.down ? '<span class="fx-intent" aria-label="Next: ' + esc(intentShort(f.intent)) + '"><i>Next</i> ' + esc(f.intent.action === 'blow' ? 'Blow' : f.intent.label) +
       (f.intent.targets.length ? ' <span class="to">&rarr; ' + esc(listNames(f.intent.targets)) + '</span>' : '') + '</span>' : '') + (f.status || []).map(s => '<span class="fx-st ' + stKind(s.status) + '" aria-label="' + esc(stName(s.status)) + ', ' + s.turns + ' turns left">' + esc(stName(s.status)) + ' <b>' + s.turns + '</b></span>').join('');
-    li.querySelector('.unit-btn').setAttribute('aria-label', dn(f.key) + ', ' + (foe ? f.condition : Math.round(f.hp) + ' of ' + Math.round(f.max_hp) + ' hit points') +
+    li.querySelector('.unit-btn').setAttribute('aria-label', dn(f.key) + ', ' + (foe ? f.condition : Math.round(f.hp) + ' of ' + Math.round(f.max_hp) + ' hit points' + (!foe && f.mp_max ? ', ' + Math.round(f.mp) + ' of ' + Math.round(f.mp_max) + ' mana' : '')) +
       ((f.status || []).length ? ', ' + f.status.map(s => stName(s.status) + ' ' + s.turns + ' turns').join(', ') : '') +
       (f.intent && !f.down ? '. Next: ' + intentShort(f.intent) : '') + (aimers.length ? '. Aimed at by ' + aimers.map(a => dn(a.key)).join(' and ') : '') + (li.classList.contains('can-target') ? '. Choose as target' : ''));
+  }
+  // The Status card and the character panel show your HP and MP as of the event on screen (the server writes them to the person only when the fight ends).
+  function syncVitals(f) {
+    const me = f || F[ME];
+    WG.combatVitals = me ? {hp: me.hp, max: me.max_hp, mp: me.mp_max ? me.mp : null} : null;
+    WG.renderVitals(); WG.drawStatus();
   }
   function refreshAll() {
     Object.values(F).forEach(updateBox);
     $('foesN').textContent = standing('foes').length + ' standing'; $('sideN').textContent = standing('party').length + ' standing';
-    const me = F[ME];
-    WG.combatVitals = me ? {hp: me.hp, max: me.max_hp} : null; WG.renderVitals();
+    syncVitals();
     WG.fxTip.sync();
   }
   function floatOn(key, text, cls) {

@@ -127,6 +127,13 @@
     return '<div class="meter-row"><span class="lab">' + WG.icon(iconName) + esc(short) + '</span>' +
       '<div class="seg ' + kind + '"' + aria + '><span style="--v:' + pct + '%"></span></div><span class="num">' + nums + '</span></div>';
   };
+  // The character's numbers as the page should show them now. While a fight is playing back, HP and MP follow the event on screen (WG.combatVitals, set by
+  // screen_combat.js from each played event), because the server writes them to the person only when the fight ends. Otherwise they are the state's own.
+  WG.liveNumbers = function (n) {
+    const v = WG.combatVitals;
+    if (!v || !n) return n;
+    return Object.assign({}, n, {hp: {now: v.hp, max: v.max}, mp: Object.assign({}, n.mp, {now: typeof v.mp === 'number' ? v.mp : n.mp.now})});
+  };
   WG.tag = (text, kind) => '<span class="tag' + (kind ? ' ' + kind : '') + '">' + esc(text) + '</span>';
   WG.empty = (title, hint) => '<div class="empty"><b>' + esc(title) + '</b>' + (hint ? '<span>' + esc(hint) + '</span>' : '') + '</div>';
 

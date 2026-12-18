@@ -34,7 +34,7 @@
 
   // ---- Status -----------------------------------------------------------------------------------------------------
   function drawStatus(s) {
-    const c = s.character, n = s.numbers, box = $('mainStatus');
+    const c = s.character, n = WG.liveNumbers(s.numbers), box = $('mainStatus');   // live: during a fight, HP and MP follow the played event
     const xpSpan = n.xp.next == null ? 1 : n.xp.next - n.xp.level_start;
     const toNext = n.xp.to_next == null ? 'Top level' : Math.round(n.xp.to_next * 10) / 10 + ' xp to level ' + (n.level + 1);
     box.innerHTML =
@@ -219,6 +219,8 @@
   });
 
   // The whole Main screen. Called after every state change, with the place screen, by WG.drawLocation.
+  WG.drawStatus = function () { if (WG.state && WG.state.character && WG.state.numbers) drawStatus(WG.state); };   // the fight redraws it as each event is shown
+
   WG.drawMain = function () {
     const s = WG.state;
     const loc = s && s.location;

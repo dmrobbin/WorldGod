@@ -179,13 +179,12 @@
     const body = $('vitalsBody');
     $('vitalsTitle').textContent = c ? c.name : 'Character';
     if (!c || !n) { body.innerHTML = '<p class="muted">No character yet. Create one to see its numbers here.</p>'; return; }
-    // During a fight the fighter's own hit points are the live ones; otherwise the state's numbers are.
-    const v = WG.combatVitals;
-    const hp = v ? {now: v.hp, max: v.max} : n.hp;
+    // During a fight the fighter's own hit points and mana are the live ones, as far as the event on screen; otherwise the state's numbers are.
+    const live = WG.liveNumbers(n), hp = live.hp;
     const xpSpan = n.xp.next == null ? 1 : n.xp.next - n.xp.level_start;
     body.innerHTML =
       WG.meter('HP', 'Hit points', 'hp', hp.now, hp.max, 'heart') +
-      WG.meter('MP', 'Mana', 'mp', n.mp.now, n.mp.max, 'drop') +
+      WG.meter('MP', 'Mana', 'mp', live.mp.now, live.mp.max, 'drop') +
       WG.meter('XP', 'Experience into this level', 'xp', n.xp.now - n.xp.level_start, xpSpan, 'diamond') +
       '<dl class="chips">' +
       '<div><dt>Class</dt><dd>' + esc(pretty(c.cls)) + '</dd></div>' +
