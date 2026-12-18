@@ -702,6 +702,14 @@
     <div class="cmp-acts"><button type="button" class="btn primary" id="runClose">Close</button></div>
   </div></div>
 </dialog>
+<!-- The loot pop-up (screen_loot.js): a chest's contents shared by the party; the run waits for the player's Need, Greed or Pass. -->
+<dialog id="lootDialog" class="class-dialog loot-dialog" aria-labelledby="lootTitle">
+  <div class="window cool"><div class="in">
+    <h3 class="window-head" id="lootTitle" tabindex="-1">A chest</h3>
+    <div class="window-body" id="lootBody"></div>
+    <div class="loot-acts" id="lootActs"></div>
+  </div></div>
+</dialog>
 <!-- The Level Up card (screen_levelup.js): read from the server's record, shown only when no fight, card or skip has the player's attention. -->
 <dialog id="levelDialog" class="class-dialog level-dialog" aria-labelledby="levelTitle">
   <div class="window hot"><div class="in level-in">
@@ -750,6 +758,7 @@
 <script src="/play/screen_saves.js"></script>
 <script src="/play/screen_display.js"></script>
 <script src="/play/screen_combat_tip.js"></script>
+<script src="/play/screen_loot.js"></script>
 <script src="/play/screen_combat.js"></script>
 <script src="/play/screen_levelup.js"></script>
 <script src="/play/screen_search.js"></script>

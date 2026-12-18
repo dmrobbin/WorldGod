@@ -85,6 +85,8 @@ class Seat:
         self.view = None
         if raw is None:  # nobody is there: the safest answer (back out of a room, use what helps, skip what risks)
             options = list(prompt.get("options", []))
+            if prompt.get("default") in options:  # a question that names its own (loot: pass)
+                return {"kind": "room", "choice": prompt["default"]}
             return {"kind": "room", "choice": "retreat" if "retreat" in options else ("use" if "use" in options else (options[0] if options else ""))}
         return raw
 

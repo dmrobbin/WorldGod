@@ -61,10 +61,11 @@ def create_lair(world, content):
     return dungeon
 
 
-def pay_out(world, content, dungeon, amount: float, recipients: list, reason: str) -> float:
+def pay_out(world, content, dungeon, amount: float, recipients: list, reason: str, opener=None) -> float:
     """Pay up to `amount` of the dungeon's treasure to the recipients, split evenly. Returns what was paid.
 
-    Limited by what the dungeon still promises and by the power it holds to back it.
+    Limited by what the dungeon still promises and by the power it holds to back it. With an `opener` the split is in whole coins and
+    the opener also takes what does not divide (a chest's gold: loot.py).
     """
     per_coin = content.config["dungeons"]["power_per_coin"]
     affordable = reserve_of(world, dungeon) / per_coin if per_coin > 0 else dungeon.treasury
@@ -74,8 +75,13 @@ def pay_out(world, content, dungeon, amount: float, recipients: list, reason: st
     power.burn(world, dungeon.id, paid * per_coin, reason)
     dungeon.treasury -= paid
     share = paid / len(recipients)
+    if opener is not None and len(recipients) > 1:
+        from .loot import split_gold
+        share, extra = split_gold(paid, len(recipients))
+    else:
+        extra = share
     for person in recipients:
-        mint(world, ("person", person.id), share, reason)
+        mint(world, ("person", person.id), extra if (opener is not None and person.id == opener.id) else share, reason)
     return paid
 
 

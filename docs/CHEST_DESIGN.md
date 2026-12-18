@@ -32,3 +32,12 @@ Status: decided with Daryl; content settings in config.yaml; engine part with Ya
 
 - config.yaml `dungeons.chests`: the epic chances by rank and the epic gold chance.
 - Prices for gear and enchanted gear, derived from the existing gear values and enhancement and enchantment costs.
+
+## Sharing a chest (P7, loot.py)
+
+12. **Gold** is split in whole coins among the members standing when the chest opens. What does not divide (the remainder, and any fraction of a coin) goes to the opener: the party's player if it has one, else its first member standing.
+13. **Items are rolled for**, Need, Greed or Pass. Everyone who does not pass rolls a d100; any Need beats any Greed; the highest roll wins; a tie is rolled again among those tied. The roll is seeded from the world seed, the dungeon, the party, the cycle, the room and the chest.
+14. **The winner is given the piece** as a piece of gear (stowed, theirs to put on). It is no longer sold: the dungeon's treasury keeps the item's value and returns it to the god when the dungeon closes.
+15. **If everyone passes** the item is left behind: its chest goes back to its room and the dungeon keeps it (it is not given to the opener, because a pass means "I do not want it").
+16. **Who chooses what.** The player chooses in the loot pop-up, and the run waits. With a player in the party a computer member never chooses Need: Greed for a piece that beats what they wear in its slot and their class may use, else Pass. In a party of computer members only: Need for such an upgrade, Greed for a piece their class may use but that is no upgrade, Pass for a piece their class may not use.
+17. **A wipe** loses the shares: the chests go back to their rooms, as before. The pop-up says winners keep their shares if the party gets out.

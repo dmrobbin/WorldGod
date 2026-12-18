@@ -52,7 +52,8 @@ def summary(world, content, person, record: dict) -> dict:
     rooms = record.get("rooms") or []
     opened = sum((r.get("chests") or {}).get("opened", 0) for r in rooms)
     skipped = sum((r.get("chests") or {}).get("skipped", 0) for r in rooms)
-    items = [f"{s['material'].replace('_', ' ')} {s['category'].replace('_', ' ')} ({s['grade']})" for s in record.get("sold", [])]
+    # the pieces the party won from its chests (loot.py): "Iron martial weapon +1 (you)", "... (Jornel)"; a piece no one wanted is left behind
+    items = [f"{w['label']} ({'you' if w['winner'] == person.id else w['winner_name']})" for w in record.get("won", [])]
     fell = [n for n in record.get("downed", []) if n != person.name and n not in record.get("died", [])]
     me_down = person.name in record.get("downed", []) and person.name not in record.get("died", [])
     died = list(record.get("died", []))
@@ -73,7 +74,7 @@ def summary(world, content, person, record: dict) -> dict:
     if loot:
         lines.append(("You carry out " if record.get("kept") else "The market takes ") + ", ".join(f"{l['label'].lower()} x{counter.amount(l['amount'])}" for l in loot) + ".")
     if opened or skipped:
-        lines.append(f"You opened {_plural(opened, 'chest')}" + (f" and left {skipped} shut." if skipped else ".") + (f" Found: {', '.join(items)}." if items else ""))
+        lines.append(f"You opened {_plural(opened, 'chest')}" + (f" and left {skipped} shut." if skipped else ".") + (f" Won: {', '.join(items)}." if items else ""))
     if died:
         lines.append(f"{', '.join(died)} did not come back.")
     if fell or me_down:

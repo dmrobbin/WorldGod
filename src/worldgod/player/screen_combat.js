@@ -14,6 +14,7 @@
     boss: {fight: 'Fight', retreat: 'Retreat'},
     camp: {use: 'Use the camp kit', skip: 'Keep the camp kit'},
     chests: {open: 'Open the chests', skip: 'Leave the chests'},
+    loot: {need: 'Need', greed: 'Greed', pass: 'Pass', continue: 'Continue'},
   };
   const STATUS = {slow: ['Slowed', 'bad'], poison: ['Poisoned', 'bad'], weaken: ['Weakened', 'bad'], bleed: ['Bleeding', 'bad'], burn: ['Burning', 'bad'], stun: ['Stunned', 'bad'],
     silence: ['Silenced', 'bad'], blind: ['Blinded', 'bad'], fear: ['Afraid', 'bad'], root: ['Rooted', 'bad'], charm: ['Charmed', 'bad'], vulnerable: ['Vulnerable', 'bad'], mark: ['Marked', 'bad'],
@@ -84,6 +85,7 @@
       if (v.outro) outroData = v.outro;
     } else if (!('events' in v)) seenFirst = true;
     if (!acting) waitView = v.waiting ? v : null;
+    if (phase === 'room' && WG.loot.isOpen() && !waitView && !queue.length && !acting) { WG.loot.hide(); show('idle'); return; }   // the run has nothing more to ask about the loot
     if ((phase === 'fight' && finished) || phase === 'outro') return;
     const room = waitView && waitView.kind === 'room';
     if (!engaged()) {
@@ -112,6 +114,7 @@
   function goal(tag, text) { WG.goalOverride = text; WG.goalOverrideTag = tag; WG.renderGoal(); }
   function show(p) {
     phase = p;
+    if (p !== 'room') WG.loot.hide();
     const was = WG.combatActive;
     WG.combatActive = p !== 'idle';
     WG.combatView = p === 'idle' ? null : {kind: p === 'room' ? 'room' : 'turn'};
@@ -163,6 +166,13 @@
     const key = JSON.stringify([p.id, p.options]);
     if (key === roomKey) return;
     roomKey = key;
+    if (p.room_kind === 'loot') {   // a chest's loot is a pop-up of its own (screen_loot.js); the room screen behind it just says what is going on
+      $('cmdHead').textContent = 'Dungeon'; $('combatCommands').innerHTML = '';
+      $('combatMsg').textContent = 'A chest is open: the party is dividing the loot.';
+      WG.loot.show(p, choice => sendCombat({kind: 'room', choice: choice}));
+      return;
+    }
+    WG.loot.hide();   // the run has gone on to another question
     $('cmdHead').textContent = 'Dungeon';
     $('combatMsg').textContent = p.label + ': ' + p.question.charAt(0).toUpperCase() + p.question.slice(1) + '?';
     WG.keepFocus($('combatCommands'), () => {
@@ -646,12 +656,14 @@
     if (!j.ok) {
       $('combatError').textContent = j.error === 'The game did not answer. Is the studio still running?' ? 'That choice did not reach the game. Try again.' : j.error;
       document.querySelectorAll('#fxCmd button').forEach(b => { b.disabled = false; });
+      if (WG.loot.isOpen()) WG.loot.retry(j.error);   // the answer did not get through: the pop-up asks again
       return;
     }
     if (action.kind === 'potion') WG.refresh();   // the count and the numbers changed
     if (action.kind === 'room') {
       // the room's question is answered: a fight follows (its events come with the next poll) or the run goes on without one
       roomKey = ''; waitView = null;
+      if (WG.loot.isOpen()) { poll(); return; }   // a loot answer: the pop-up stays until the run asks its next question (the result, the next chest) or has none
       if (action.choice === 'fight') { $('combatMsg').textContent = 'Choice sent. The fight is starting.'; $('combatCommands').innerHTML = ''; }
       else { show('idle'); }
       poll();

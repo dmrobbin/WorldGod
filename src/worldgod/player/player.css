@@ -796,6 +796,27 @@ details.sec > summary:focus-visible { outline: 2px solid var(--accent); outline-
 .map-thumb svg { width: 100%; height: 100%; display: block; }
 .map-thumb svg text { display: none; }   /* the scan label is cut off at thumbnail size; the picture is the point */
 
+/* The loot pop-up (screen_loot.js): the item and the choice, then every roll and who won */
+.loot-dialog { width: min(94vw, 36rem); }
+.loot-dialog .loot-where { margin: 0; font: 700 var(--fs-label) var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; }
+.loot-item { display: grid; gap: 2px; padding: var(--s3); border: 1px solid var(--line-hi); border-left: 3px solid var(--accent); background: var(--panel-solid); }
+.loot-item b { font-size: 1.25rem; overflow-wrap: anywhere; }
+.loot-fit { font-size: var(--fs-small); } .loot-fit.upgrade { color: var(--good); } .loot-fit.forbidden { color: var(--lock); }
+.loot-rows { display: grid; margin: 0; padding: 0; list-style: none; border: 1px solid var(--line); }
+.loot-row { display: grid; grid-template-columns: minmax(0, 1fr) 4.5rem 6rem 3.5rem; align-items: baseline; gap: var(--s2); padding: var(--s2) var(--s3); border-left: 3px solid transparent; }
+.loot-row + .loot-row { border-top: 1px solid var(--line); }
+.loot-row .ch { font: 700 var(--fs-label) var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--ink); }
+.loot-row .ch.need { color: var(--accent); } .loot-row .ch.pass { color: var(--muted); }
+.loot-row .roll { text-align: right; font: 800 1.125rem var(--mono); } .loot-row .roll small { display: block; font: 600 .6875rem var(--mono); }
+.loot-row .win { font: 800 var(--fs-label) var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--accent); text-align: right; }
+.loot-row.won { background: rgba(90, 169, 255, .12); border-left-color: var(--accent); }
+.loot-row.passed .who { color: var(--muted); }
+.loot-line { margin: 0; font-size: 1.0625rem; }
+.loot-acts { display: flex; flex-wrap: wrap; gap: var(--s2); padding: var(--s3) var(--s4) var(--s4); align-items: center; }
+.loot-acts .btn { flex: 1 1 8rem; }
+.loot-sent { flex: 0 0 100%; }
+.loot-dialog[open] .window { animation: lv-in .22s ease-out; }
+@media (prefers-reduced-motion: reduce) { .loot-dialog[open] .window { animation: none; } }
 /* The class dialog (screen_class.js): a card for a lesson or an offer, two answers at the foot. */
 .class-dialog { border: 0; padding: 0; background: transparent; color: inherit; width: min(92vw, 30rem); max-height: 88vh; overflow: auto; }
 .class-dialog::backdrop { background: rgba(4, 8, 14, 0.72); }

@@ -266,7 +266,7 @@
       ? (s.loot || []).map(l => esc(l.label) + ' x' + esc(WG.trimNumber(l.amount))).join(', ') + (s.kept ? ', carried out' : ', the market takes it')
       : 'None';
     const chests = ch.opened || ch.skipped
-      ? 'Opened ' + esc(ch.opened || 0) + (ch.skipped ? ', left ' + esc(ch.skipped) + ' shut' : '') + ((ch.items || []).length ? '. Found ' + esc(ch.items.join(', ')) : '')
+      ? 'Opened ' + esc(ch.opened || 0) + (ch.skipped ? ', left ' + esc(ch.skipped) + ' shut' : '') + ((ch.items || []).length ? '. Won ' + esc(ch.items.join(', ')) : '')
       : 'None';
     const rank = s.rank_progress && s.rank_progress.line ? '<p class="hint">' + esc(s.rank_progress.line) + '</p>' : '';
     return '<h3 class="window-head" id="runTitle">' + esc(s.title || s.dungeon) + '</h3>' +
