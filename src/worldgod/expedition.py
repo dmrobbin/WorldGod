@@ -420,8 +420,13 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
 
     for key in list(downed):  # a downed fighter may not survive the trip out
         person = people[key]
-        if rng.random() < death_chance(content, person):
-            person.cause_of_harm = f"from wounds taken in the {dungeon.theme.replace('_', ' ')} dungeon"
+        dies = rng.random() < death_chance(content, person)  # drawn for everyone, so the run's stream is the same whether or not a player is in it
+        cause = f"from wounds taken in the {dungeon.theme.replace('_', ' ')} dungeon"
+        from . import fall
+        if fall.begin(world, content, person, "dungeon", cause, f"You fell in the {dungeon.theme.replace('_', ' ')} dungeon."):
+            record["log"].append(f"{person.name} is carried out, barely breathing: their fate waits on the wheel.")  # a player's character: the player chooses (fall.py)
+        elif dies:
+            person.cause_of_harm = cause
             person.power = 0.0
             record["died"].append(person.name)
             record["log"].append(f"{person.name} dies of their wounds.")

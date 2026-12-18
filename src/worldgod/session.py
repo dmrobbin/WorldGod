@@ -8,7 +8,7 @@ from __future__ import annotations
 import threading
 import time
 
-from . import instance, knowledge, levelup, locations, offers, placemap, playerview, retention, schedule, sleeping, story
+from . import fall, instance, knowledge, levelup, locations, offers, placemap, playerview, retention, schedule, sleeping, story
 from .names import upfirst, title_case
 from .cycle import run_cycle
 from .content import build_world, load_content
@@ -300,6 +300,16 @@ def _sync_pick_prompts() -> None:
             _state["prompts"][player_id][-1]["kind"] = "pick"
 
 
+def _falls_waiting() -> list[dict]:
+    """A character who has fallen holds the world as a pick does (fall.py): their player answers first. Shaped as prompts, but not in the page's list of them."""
+    world = _state["world"]
+    if world is None:
+        return []
+    owners = {person_id: player_id for player_id, person_id in _state["characters"].items()}
+    return [{"player": owners.get(p.id, p.controlled_by), "id": "fall", "kind": "fall", "label": "Your character has fallen", "options": ["continue", "fade"]}
+            for p in fall.pending(world)]
+
+
 def pending_prompts() -> list[dict]:
     return [{"player": pid, **p} for pid, items in _state["prompts"].items() for p in items]
 
@@ -376,6 +386,29 @@ def create_character(player_id: str, spec: dict, starting_only: bool = False) ->
     return {"id": person.id, "name": person.name, "cls": person.cls, "region": person.region, "report": report, "first_hour": said}
 
 
+class FallWaiting(ValueError):
+    """The character has fallen and their player has not chosen yet (fall.py): nothing else can be done until they have."""
+
+
+def _no_fall_waiting(player_id: str) -> None:
+    world = _state["world"]
+    person = world.npcs.get(_state["characters"].get(player_id, "")) if world is not None else None
+    if person is not None and person.fall:
+        raise FallWaiting("your character has fallen: choose whether to continue your legend or fade into history first")
+
+
+def _unless_fallen(func):
+    """A choice the player makes for their character is refused while the character's fall waits on them (fall.py): they answer it first."""
+    import functools
+
+    @functools.wraps(func)
+    def guarded(player_id, *args, **kwargs):
+        _no_fall_waiting(player_id)
+        return func(player_id, *args, **kwargs)
+    return guarded
+
+
+@_unless_fallen
 def queue_action(player_id: str, action_id: str, target_id) -> dict:
     """Choose the character's action for the next cycle. The choice is checked against the menu now, and it is
     applied when that cycle runs. Choosing again before then replaces it."""
@@ -408,6 +441,7 @@ def _outside(world, person) -> None:
         raise ValueError("you are inside a dungeon: you can choose again when you come out")
 
 
+@_unless_fallen
 def interact(player_id: str, action_id: str, target_id, choices: dict | None = None) -> dict:
     """A counter transaction (commission, collect, buy, sell: an action whose `time` is instant) happens now. No beat passes and nothing else
     in the world moves: the action resolves at the beat the world stands at, is logged under it with its place in the order (inputlog),
@@ -530,6 +564,7 @@ def player_view(player_id: str) -> dict:
         "prompts": [p for p in pending_prompts() if p["player"] == player_id],
         "last_cycle": _last_cycle_for(person.id),
         "entering": (_state["enters"].get(player_id).payload if _state["enters"].get(player_id) else None),
+        "fall": fall.view(world, content, person),   # a fall waiting on the player's choice: the fall screen's whole content (fall.py); the world is still until they answer
         "level_up": levelup.record(world, content, person.id),   # new levels the player has not seen yet: the Level Up screen's whole content (levelup.py)
         "instance": _instance_view(world, person.id),   # inside a dungeon: {"dungeon", "label", "room", "rooms"}; the world's clock does not run for them meanwhile
         "clock": {"beats_per_day": schedule.day_beats(content), "minutes_per_beat": 24 * 60 / schedule.day_beats(content),
@@ -1150,6 +1185,7 @@ def dungeon_options(player_id: str) -> dict:
     return out
 
 
+@_unless_fallen
 def queue_enter(player_id: str, dungeon_id: str, companion_ids: list | None, choices: dict) -> dict:
     """Choose the dungeon, the companions and the run's choices. The party goes in during the next cycle. With no companions named (None) the
     character's party (set_party) goes in with them; an empty list is a deliberate "alone"."""
@@ -1206,6 +1242,7 @@ def map_view(player_id: str, to: str | None = None, scale: str = "auto", embed: 
     return playermap.view(world, content, world.npcs[person_id], to=to or None, scale=scale, embed=embed)
 
 
+@_unless_fallen
 def set_party(player_id: str, companion_ids: list) -> dict:
     """Take these people along with the character (they must be standing with them), or with no ids go on alone. It happens now, between two
     beats, and is logged with the counter transactions so a replay forms the same party at the same beat. From then on, whenever the character
@@ -1238,6 +1275,7 @@ def set_party(player_id: str, companion_ids: list) -> dict:
             "beat": world.cycle, "seq": seq}
 
 
+@_unless_fallen
 def answer_offer(player_id: str, offer_id: str, accept: bool) -> dict:
     """Accept or decline what has been offered the character (offers.py: a royal class, today). It happens now, between two beats, and is logged
     with the counter transactions so a replay answers the same way at the same beat. Returns {"offers" (what still waits), "events", "beat", "seq"}."""
@@ -1265,6 +1303,38 @@ def answer_offer(player_id: str, offer_id: str, accept: bool) -> dict:
             "beat": world.cycle, "seq": seq}
 
 
+def answer_fall(player_id: str, choice: str) -> dict:
+    """The player's answer to their fallen character's screen: "continue" (the wheel is spun, and lands where the fall's own draw says: it was drawn when
+    they fell, so nothing here can change it) or "fade" (the character dies). It happens now, between two beats, and is logged with the counter
+    transactions so a replay answers the same way at the same beat. Returns {"choice", "died", "roll", "chance", "odds", "events", "beat", "seq"}:
+    where the wheel stopped (0 to 1; it kills below `chance`), and what happened."""
+    from . import inputlog
+    from .cycle import Intent, apply_instant
+    world, content = current()
+    person_id = _state["characters"].get(player_id)
+    if world is None or person_id not in world.npcs:
+        raise ValueError("this player has no character in play")
+    person = world.npcs[person_id]
+    if choice not in ("continue", "fade"):
+        raise ValueError("choose to continue your legend, or to fade into history")
+    record = person.fall
+    if not record:
+        raise ValueError("your character has not fallen")
+    _touch(player_id)
+    intent = Intent(actor_id=person_id, kind="fall", timestamp=0.5, source="player", player_id=player_id,
+                    payload={"fall": record["id"], "choice": choice})
+    with _held():
+        seq = inputlog.record_instant(world, intent)
+        made = apply_instant(world, content, intent, seq)
+        rows = _event_rows(world, made)
+        if _state["history"]:
+            _state["history"][-1]["events"].extend(rows)
+        _keep_story(world, rows)
+    last = person.last_fall or {}
+    return {"choice": choice, "died": bool(last.get("died")), "roll": last.get("roll"), "chance": last.get("chance"), "odds": fall.odds_text(record["chance"]),
+            "events": rows if knowledge.god() else knowledge.players_story(rows, person), "beat": world.cycle, "seq": seq}
+
+
 def level_up_seen(player_id: str) -> dict:
     """The player has read the Level Up screen: it will not be shown again (levelup.py). Nothing in the simulation reads it, so it is not logged for a replay.
     Returns {"seen": bool} (False when nothing was waiting)."""
@@ -1276,6 +1346,7 @@ def level_up_seen(player_id: str) -> dict:
         return {"seen": levelup.acknowledge(world, person_id)}
 
 
+@_unless_fallen
 def queue_move(player_id: str, to: dict) -> dict:
     """Choose where the character goes: {"type": "place" | "home" | "site" | "zone" | "stop", "id": ...}. It is checked now against what
     the character can do from where they stand, and again when the beat runs. The destination is what is logged: the route follows
@@ -1314,6 +1385,7 @@ def queue_move(player_id: str, to: dict) -> dict:
     return {"moving": dict(to), "beats": 0 if to.get("type") == "stop" else sum(leg[2] for leg in legs)}
 
 
+@_unless_fallen
 def queue_sleep(player_id: str, at: str) -> dict:
     """Choose to go to bed, "inn" or "home", or {"at": "wake"} to wake early, for the next beat. A pending move is replaced: a person
     does one of them. The fee is taken when the beat runs."""
@@ -1372,6 +1444,7 @@ def claim_npc(player_id: str, npc_id: str) -> dict:
     return {"id": npc_id, "name": world.npcs[npc_id].name}
 
 
+@_unless_fallen
 def abandon_character(player_id: str) -> dict:
     from . import playerchar
     world, _ = current()
@@ -1383,6 +1456,7 @@ def abandon_character(player_id: str) -> dict:
     return {"abandoned": True}
 
 
+@_unless_fallen
 def log_off_character(player_id: str) -> dict:
     """Log off in a town: the character is held and saved, so it costs nothing until the player returns."""
     from . import playerchar, saves
@@ -1517,9 +1591,9 @@ def _advance(cycles: int = 1, record: bool = True) -> dict:
         raise ValueError("start a session first")
     _sync_pick_prompts()
     _check_stand_ins()
-    if pending_prompts():
+    if pending_prompts() or _falls_waiting():
         _progress.update(state="waiting")
-        raise WaitingForPlayer(pending_prompts())
+        raise WaitingForPlayer(pending_prompts() + _falls_waiting())
     with _held():
         scripted = SCENARIOS[_state["scenario"]]()
         start_cycle = world.cycle
@@ -1621,6 +1695,7 @@ def _skip_seats(world, player_id: str) -> list:
     return ids
 
 
+@_unless_fallen
 def skip(player_id: str, until: dict | None = None, choose: dict | None = None) -> dict:
     """Let time pass for a player's character: a timed choice runs until it is over, or until something needs them (docs/TOWN_AND_TIME.md, T3b).
     The skip is the world's, not the player's (docs/GAME_PLAN.md, Multiplayer design): the world runs to the earliest moment any seated
@@ -1655,6 +1730,7 @@ def skip(player_id: str, until: dict | None = None, choose: dict | None = None) 
                     (these six are for someone awake: a sleeper keeps the night. A place opening or closing is not one: wait until it opens)
         "prompt"    a choice is waiting for them (a pick); `prompts` lists them
         "seat"      a fight or a dungeon room is waiting on their turn: answer it with combat_act
+        "fall"      the character has fallen and their player must choose: continue the legend (a wheel), or fade into history (fall.py)
         "fallen"    the character is gone
         "limit"     SKIP_LIMIT_DAYS passed
         "waiting"   their own activity carries on, but the world stopped for another seat: `waiting_for` says who and `detail` why
@@ -1755,7 +1831,9 @@ def skip(player_id: str, until: dict | None = None, choose: dict | None = None) 
             finished = st["had"] and not _active(person)  # a chunk of an activity (until: beats) also stops when the activity ends
             b = before[pid]
             asleep = person.asleep_until >= 0 or b["bed"]  # a sleeper, or one going to bed: only a real threat stops a night (below)
-            if came_out:  # out of the dungeon: the run's card says how it went (and how long they were away), so that is what the skip ends on
+            if person.fall:  # they have fallen: the fall screen waits on them, and the world with it (fall.py)
+                st["reason"], st["detail"] = "fall", "your character has fallen"
+            elif came_out:  # out of the dungeon: the run's card says how it went (and how long they were away), so that is what the skip ends on
                 st["reason"], st["detail"] = "done", "You are out of the dungeon."
             elif hostile is not None:
                 st["reason"], st["detail"] = "attacked", hostile.text

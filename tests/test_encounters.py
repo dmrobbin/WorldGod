@@ -185,10 +185,10 @@ def test_a_cpu_played_character_who_is_losing_badly_runs_away_like_anyone(world,
     _creature(world, "storm_elemental", zone)
     hero.trip = object()
     encounters.meet(world, content, hero, zone, came, 5)
-    assert hero.trip is None and hero.power > 0 and hero.zone in (came, zone, "z2-3") or hero.hp == 1.0
+    assert hero.trip is None and hero.power > 0 and hero.zone in (came, zone, "z2-3") or (hero.fall and hero.hp == 0.0)  # fled, or fell and waits on the wheel
 
 
-def test_a_beaten_player_wakes_at_the_nearest_gate_with_one_hit_point_and_nobody_dies(world, content, hard):
+def _beaten_on_the_road(world, content):
     hero = _hero(world, content, level=3)
     zone, came = _stand_on_the_road(world, hero)
     _creature(world, "storm_elemental", zone)
@@ -198,23 +198,41 @@ def test_a_beaten_player_wakes_at_the_nearest_gate_with_one_hit_point_and_nobody
         seat.act({"kind": "blow", "target": f"rep-{hero.id}-{world.cycle}"})  # the player stands and fights to the end
     hero.trip = object()
     encounters.meet(world, content, hero, zone, came, 5)
-    assert hero.hp == 1.0 and hero.trip is None and hero.site == CAPITAL
-    assert world.places[hero.place].kind == "gate" and hero.power > 0
-    assert any("is beaten" in e.text for e in world.events) and position_problems(world) == [] and check_invariants(world) == []
+    return hero, zone
 
 
-def test_with_road_death_switched_on_a_beaten_player_can_die_later(world, content, hard):
-    cfg = copy.deepcopy(content)
-    cfg.config["location"]["encounter"]["road_death"] = True
-    hero = _hero(world, content, level=3)
+def test_a_beaten_player_has_fallen_and_waits_on_their_choice_where_they_stood(world, content, hard):
+    hero, zone = _beaten_on_the_road(world, content)
+    assert hero.fall and hero.fall["kind"] == "road" and hero.hp == 0.0 and hero.power > 0
+    assert hero.zone == zone and hero.site == "" and hero.trip is not None  # nothing has moved them yet: where they wake is the wheel's to say
+    assert any("is beaten" in e.text for e in world.events) and position_problems(world) == []
+
+
+def test_a_beaten_player_who_lives_wakes_at_the_nearest_gate_with_one_hit_point(world, content, hard):
+    hero, _ = _beaten_on_the_road(world, content)
+    hero.fall["roll"] = 0.99  # the wheel lands on a life
+    from worldgod import fall
+    fall.apply(world, content, hero.id, hero.fall["id"], "continue")
+    assert hero.fall is None and hero.hp == 1.0 and hero.trip is None and hero.site == CAPITAL
+    assert world.places[hero.place].kind == "gate" and hero.power > 0 and hero.id in world.npcs
+    assert position_problems(world) == [] and check_invariants(world) == []
+
+
+def test_a_beaten_player_who_fades_dies_on_the_road_and_the_grave_says_where(world, content, hard):
+    hero, zone = _beaten_on_the_road(world, content)
+    from worldgod import fall
+    fall.apply(world, content, hero.id, hero.fall["id"], "fade")
+    assert hero.id in world.dead and hero.id not in world.npcs and world.graves[hero.id]["zone"] == zone
+    assert "on the road" in world.graves[hero.id]["cause"]
+
+
+def test_a_cpu_played_character_beaten_on_the_road_still_wakes_at_the_gate_with_no_wheel(world, content, hard):
+    hero = _hero(world, content, level=3, player="")
     zone, came = _stand_on_the_road(world, hero)
     _creature(world, "storm_elemental", zone)
-    seat = Seat()
-    world.settings["seats"] = {"p1": seat}
-    for _ in range(80):
-        seat.act({"kind": "blow", "target": f"rep-{hero.id}-{world.cycle}"})
-    encounters.meet(world, cfg, hero, zone, came, 5)
-    assert hero.power == 0.0
+    hero.trip = object()
+    encounters.meet(world, content, hero, zone, came, 5)
+    assert hero.fall is None and (hero.hp == 1.0 and hero.site == CAPITAL or hero.power > 0)
 
 
 # --- a whole trip ----------------------------------------------------------------------------------------------------

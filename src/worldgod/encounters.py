@@ -128,7 +128,7 @@ def settle(world, content, person, rep: dict, rng, intro: str) -> str:
 
 def meet(world, content, person, zone_id: str, came_from: str, beat: int) -> None:
     """Roll for an encounter on a step of the road, and fight it. The person's hit points, mana and potions, the trip and, if they
-    are beaten or flee, where they stand, are all settled here."""
+    are beaten or flee, where they stand, are all settled here. A player's character who is beaten falls (fall.py): where they wake, if they do, is settled by their answer."""
     if not _cfg(content):
         return
     rng = random.Random(f"{world.seed}:road:{person.id}:{beat}")
@@ -144,19 +144,22 @@ def meet(world, content, person, zone_id: str, came_from: str, beat: int) -> Non
         person.trip = None
         _say(world, person, f"{person.name} flees back the way they came.")
     elif winner == "foes":
-        site, gate = _nearest_gate(world, person)
-        person.hp = 1.0
-        person.trip = None
-        locations.put(world, person, site.id, gate)
-        if _cfg(content).get("road_death", False):
-            person.power = 0.0  # the one place a road can kill: switched off for now (Daryl)
-        _say(world, person, f"{person.name} is beaten, and wakes at the gate of {site.name}, barely alive.")
+        from . import fall
+        foe = wild.group_name(rep)
+        if fall.begin(world, content, person, "road", f"beaten by the {foe} on the road", f"You were beaten by the {foe} on the road."):
+            _say(world, person, f"{person.name} is beaten by the {foe}.")  # a player's character waits on the wheel (fall.py): where they wake, if they do, is settled there
+        else:
+            site, gate = _nearest_gate(world, person)
+            person.hp = 1.0
+            person.trip = None
+            locations.put(world, person, site.id, gate)
+            _say(world, person, f"{person.name} is beaten, and wakes at the gate of {site.name}, barely alive.")
     locations.invalidate(world)
 
 
 def hunt(world, content, person, rep: dict, began: int) -> None:
-    """The search is over: fight the representative the hunt drew. They stand at the gate they set out from; if they are beaten they wake there at
-    one hit point, and if they flee they come back to it (nothing is lost)."""
+    """The search is over: fight the representative the hunt drew. They stand at the gate they set out from; if they flee they come back to it (nothing is lost), and if a player's
+    character is beaten they fall (fall.py): the player chooses, and if the character lives they wake there at one hit point."""
     rng = random.Random(f"{world.seed}:hunt:{person.id}:{began}:fight")
     winner = settle(world, content, person, rep, rng, "{name} finds {foe}.")
     if winner == "party":
@@ -164,6 +167,11 @@ def hunt(world, content, person, rep: dict, began: int) -> None:
     elif winner == "fled":
         _say(world, person, f"{person.name} breaks off and comes back to the gate.", "hunt")
     elif winner == "foes":
-        person.hp = 1.0
-        _say(world, person, f"{person.name} is beaten, and is carried back to the gate, barely alive.", "hunt")
+        from . import fall
+        foe = wild.group_name(rep)
+        if fall.begin(world, content, person, "hunt", f"beaten by the {foe} on a hunt", f"You were beaten by the {foe} on the hunt."):
+            _say(world, person, f"{person.name} is beaten by the {foe}.", "hunt")  # the wheel decides what follows (fall.py)
+        else:
+            person.hp = 1.0
+            _say(world, person, f"{person.name} is beaten, and is carried back to the gate, barely alive.", "hunt")
     locations.invalidate(world)

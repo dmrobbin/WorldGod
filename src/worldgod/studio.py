@@ -936,6 +936,14 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(200, {"ok": False, "error": str(error)})   # a refusal is an answer, not a failed request
             return self._json(200, {"ok": True, **done})
 
+        if path == "/api/player/fall":   # {player, choice: "continue" | "fade"}: the fallen character's screen: spin the wheel, or fade into history (fall.py)
+            from . import session
+            try:
+                done = session.answer_fall(str(body.get("player", "p1")), str(body.get("choice", "")))
+            except ValueError as error:
+                return self._json(200, {"ok": False, "error": str(error)})
+            return self._json(200, {"ok": True, **done})
+
         if path == "/api/player/level_up":   # {player}: the Level Up screen has been read
             from . import session
             try:

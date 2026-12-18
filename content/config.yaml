@@ -68,7 +68,6 @@ location:               # the location model: where people are, and how far apar
     walk_beats: {village: 1, town: 2, city: 3}   # beats from place to place inside a settlement, by its size
   encounter:
     chance: {near: 0.05, mid: 0.12, far: 0.25}   # per step into a zone with no settlement, by distance from one (a first guess)
-    road_death: false   # nobody dies on the road for now (Daryl): a beaten player wakes at the nearest gate
   player_upkeep:        # whether a player's character pays the daily rent and the tax on what they hold (food is always bought). For now: no.
     rent: false         # (set both to true to put the upkeep back, as for everyone else; docs/PLAYABLE_PLAN.md)
     tax: false

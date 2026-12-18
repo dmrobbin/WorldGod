@@ -29,7 +29,7 @@ def is_stand_in(person) -> bool:
 def untouchable(person) -> bool:
     """A held or stand-in character cannot die, and cannot be harmed by a battle or an ordeal (Daryl's decision on the
     king: a player never comes back to a dead character). Orders from the realm still come from them."""
-    return is_held(person) or is_stand_in(person) or getattr(person, "asleep_until", -1) >= 0 or bool(getattr(person, "away", ""))  # a sleeper is safe too, and so is a party inside a dungeon (instance.py)
+    return is_held(person) or is_stand_in(person) or getattr(person, "asleep_until", -1) >= 0 or bool(getattr(person, "away", "")) or bool(getattr(person, "fall", None))  # a sleeper is safe too, and so is a party inside a dungeon (instance.py), and so is a character whose fall waits on its player (fall.py)
 
 
 def _say(world, person, text: str) -> None:
@@ -60,6 +60,8 @@ def abandon(world, player_id: str) -> str | None:
     person = character_of(world, player_id)
     if person is None:
         return "you control no character"
+    if person.fall:
+        return "your character has fallen: choose whether to continue your legend or fade into history first"  # a fall is not a thing to walk away from (fall.py)
     person.controlled_by = ""
     person.held = False
     person.stand_in = False
@@ -86,6 +88,8 @@ def log_off(world, player_id: str) -> str | None:
     person = character_of(world, player_id)
     if person is None:
         return "you control no character"
+    if person.fall:
+        return "your character has fallen: choose whether to continue your legend or fade into history first"
     if world.sites:  # where there are places: at a place that has beds (an inn) or at their own home, not anywhere in a region with a town
         from .locations import home_place_id
         from .sleeping import lodging_here
@@ -115,6 +119,9 @@ def mark_stand_in(world, player_id: str) -> str | None:
     if person is None:
         return "you control no character"
     person.stand_in = True
+    if person.fall:  # nobody is there to answer it, and a stand-in cannot die: they live (fall.py)
+        from . import fall
+        fall.spare(world, world.content, person)
     _say(world, person, f"{person.name} is absent, and stands in for the player.")
     return None
 

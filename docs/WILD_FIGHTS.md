@@ -99,10 +99,10 @@ cover the infirmary's price for a solo loser (about 5 to 10 coin of treatment at
 
 ### 0.5 What losing a hunt costs (existing rules, unchanged; the code is `encounters.hunt` and `settle`)
 
-Beaten: the hunter wakes at the gate at **1 hit point**, nobody dies on a hunt (a companion who falls is left at 1 hit point at least), the search's 20 beats are spent, **no experience and no drops**, and the line
+Beaten: the player's character falls and the world waits for their choice (`fall.py`: continue the legend against the death chance, or fade into history); if they live the hunter wakes at the gate at **1 hit point**. A companion who falls is left at 1 hit point at least, the search's 20 beats are spent, **no experience and no drops**, and the line
 that won grows (`wild.record.growth_kill`, 0.25 of a stage: it raises the chance of an elder or a stage up there). Nothing in the pack is lost. To hunt again they must be at half their hit points
 (`hurt_share`): an infirmary treats the wounds in 6 beats for 0.3 coin a hit point (about 10 coin at level 3), or they rest. A flight (the player on their turn, or the CPU when losing badly) costs only the
-time and leaves the line's record alone. On the road the same, with `road_death` off. The cost of a loss is therefore the time (about 2.6 in-game hours with treatment), the coin of treatment and the
+time and leaves the line's record alone. On the road the same. The cost of a loss is therefore the time (about 2.6 in-game hours with treatment), the coin of treatment and the
 line's growth; it is survivable and mildly meaningful. If Daryl wants it to bite more (some drops lost, a debuff, a death roll on the road) that is a rule change not made here.
 
 ### 0.6 Rank A stages in the far band (2026-12-13)
@@ -156,7 +156,7 @@ guards. Nobody else touches it, and no wild creature ever kills anyone or grows.
 chance by band (`location.encounter.chance`: near 0.05, mid 0.12, far 0.25) of one ephemeral creature of that band, uniform among its kinds. The fight
 is `combat.fight` with the player's seat as controller, so it waits on their turns as a dungeon room does. `wild.combatant_of_wild` builds the fighter
 from `wild.yaml` stats at a fixed level per rating (F 1, E 3, D 6, C 10, B 15, A 22). A win gives `wild.xp` (6) whatever the rating. A flee puts the
-player back where they came from. A loss wakes them at the nearest gate at 1 hit point (`road_death: false`, so nobody dies on the road).
+player back where they came from. A loss is a fall (`fall.py`): the player chooses, and if they live they wake at the nearest gate at 1 hit point.
 The bestiary is **not** written for wild fights (`lore.learn_foe` is dungeon-only; docs/KNOWLEDGE_G6.md says so).
 
 **Evolution.** `content/monsters.yaml` holds the monster lines, each a ladder of stages rated F to A. Today a stage's growth comes from bio-mass,
@@ -261,7 +261,7 @@ The surprise is never silent: before the fight, the band's words change ("the tr
 - **A win does not remove a roaming creature** by default: the representative stands for the kind, not for one animal. The kind's `strength` falls a
   little, which is the "thinning" a player can feel. I recommend one small real effect: a won hunt lowers the region's spawn weight for that kind for
   a day (a filter applied after the existing spawn draw, from a separate keyed stream, so the number of shared draws does not change).
-- **A loss** (the player is beaten and wakes at the gate at 1 hit point, as on the road; no death while `road_death` is false) raises `strength`
+- **A loss** (the player is beaten: a fall, then a wake at the gate at 1 hit point if they live, as on the road) raises `strength`
   and `won` for the kind. A line that keeps winning grows. It does not spawn extra creatures.
 - **A flee** costs nothing, and records nothing for the line (a flee is neither).
 - If Daryl wants a won hunt to remove a roaming creature of that kind from the region (making kills thin the population for real), that is a small

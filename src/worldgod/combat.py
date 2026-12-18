@@ -297,7 +297,11 @@ def ability_hit(world, actor: NPC, target: NPC, ability_id: str) -> float:
     from .expedition import death_chance
     target.hp = 0.0
     rng = random.Random(f"{world.seed}:fall:{world.cycle}:{actor.id}:{target.id}")
-    if rng.random() < death_chance(world.content, target):
+    dies = rng.random() < death_chance(world.content, target)
+    from . import fall
+    if fall.begin(world, world.content, target, "struck", f"struck down by {actor.name} in combat", f"You were struck down by {actor.name}."):
+        pass  # a player's character: their player chooses, and the wheel decides (fall.py)
+    elif dies:
         target.cause_of_harm = f"struck down by {actor.name} in combat"
         target.power = 0.0  # the death step in the cycle records it
     return damage

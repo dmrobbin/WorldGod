@@ -710,6 +710,10 @@
     <div class="loot-acts" id="lootActs"></div>
   </div></div>
 </dialog>
+<!-- The fall screen (screen_fall.js): fills the screen when a character has fallen; the answer (continue the legend, or fade into history) is the only way out. -->
+<dialog id="fallDialog" class="fall-dialog" aria-labelledby="fallTitle" aria-describedby="fallWhere">
+  <div class="window foe fall-window"><div class="in fall-in" id="fallBody"></div></div>
+</dialog>
 <!-- The Level Up card (screen_levelup.js): read from the server's record, shown only when no fight, card or skip has the player's attention. -->
 <dialog id="levelDialog" class="class-dialog level-dialog" aria-labelledby="levelTitle">
   <div class="window hot"><div class="in level-in">
@@ -762,6 +766,7 @@
 <script src="/play/screen_loot.js"></script>
 <script src="/play/screen_combat.js"></script>
 <script src="/play/screen_levelup.js"></script>
+<script src="/play/screen_fall.js"></script>
 <script src="/play/screen_search.js"></script>
 <script src="/play/main.js"></script>
 </body>

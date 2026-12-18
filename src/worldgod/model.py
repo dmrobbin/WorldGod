@@ -171,6 +171,8 @@ class NPC:
     story: list | None = None   # controlled people only: their own lines of the log, [{"beat", "kind", "text"}], newest last, capped (story.py); never read by the simulation
     seen: dict | None = None    # controlled people only: where they last saw each person they have met, {id: {"site", "place", "beat"}} (people book; never read by the simulation)
     wild_kind: str = ""         # the wild.yaml id of a wild creature
+    last_fall: dict | None = None  # controlled people only: how their last fall was answered, {"id", "choice", "died", "roll", "chance"} (fall.py); never read by the simulation
+    fall: dict | None = None    # controlled people only: a fall waiting on its player (fall.py): the world stands still until they choose; nothing can touch the character meanwhile
 
 
 @dataclass

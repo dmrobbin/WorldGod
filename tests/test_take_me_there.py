@@ -93,7 +93,7 @@ def test_a_journey_stopped_on_the_road_keeps_its_trip_and_carries_on_to_the_same
     assert out["stopped_because"] == "done" and hero.site == site["id"] and hero.trip is None
 
 
-@pytest.mark.parametrize("winner, why, said", [("fled", "done", "flees back the way they came"), ("foes", "hurt", "is beaten")])
+@pytest.mark.parametrize("winner, why, said", [("fled", "done", "flees back the way they came"), ("foes", "fall", "is beaten")])
 def test_a_road_meeting_that_goes_badly_ends_the_walk_short_and_says_so(newcomer, monkeypatch, winner, why, said):
     """The real road meeting (encounters.meet), forced to happen on every step and to end as given: the walk stops, in words, short of the place.
     The page reads that as a trip that did not arrive (WG.endedShort), never as an arrival."""
@@ -103,11 +103,14 @@ def test_a_road_meeting_that_goes_badly_ends_the_walk_short_and_says_so(newcomer
     monkeypatch.setattr(encounters, "_meeting", lambda w, c, p, zone, rng: None if w.zones[zone].settlement else wild.band_for_steps(1))
     monkeypatch.setattr(encounters, "settle", lambda *a, **k: winner)
     out = _chunks(session.skip(PLAYER, {"beats": 12}, {"move": {"type": "site", "id": site["id"]}}))
-    assert out["stopped_because"] == why                                   # a flight ends the trip ("done"); a beating is a "hurt" stop (hit points 1)
-    assert hero.trip is None and hero.site != site["id"]
+    assert out["stopped_because"] == why                                   # a flight ends the trip ("done"); a beating is a "fall": the player's character waits on the wheel (fall.py)
     assert any(said in row["text"] for row in out["events"])               # and the story says what happened
     if winner == "foes":
+        assert hero.fall and hero.hp == 0.0 and hero.trip is not None and hero.site != site["id"]  # nothing has moved them yet
+        hero.fall["roll"] = 0.99                                           # the wheel lands on a life
+        session.answer_fall(PLAYER, "continue")
         assert hero.hp == 1.0
+    assert hero.trip is None and hero.site != site["id"]
 
 
 def _shut_step(world, content, hero):

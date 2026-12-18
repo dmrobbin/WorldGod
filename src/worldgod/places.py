@@ -699,10 +699,8 @@ def _travel(where: str, travel, known: _Known, out: list[str]) -> None:
 def _encounter(where: str, encounter, out: list[str]) -> None:
     from .wild import BANDS
     where = f"{where}.encounter"
-    if not _keys(where, encounter, ("chance", "road_death"), out):
+    if not _keys(where, encounter, ("chance",), out):
         return
-    if not isinstance(encounter.get("road_death"), bool):
-        out.append(f"{where}.road_death: must be true or false")
     chance = encounter.get("chance")
     if not isinstance(chance, dict):
         out.append(f"{where}.chance: needs a chance for each band ({', '.join(BANDS)})")

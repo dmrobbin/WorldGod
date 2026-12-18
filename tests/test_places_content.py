@@ -296,7 +296,7 @@ LOCATION_CASES = [
      "location.encounter.chance.mid: must be a chance from 0 to 1"),
     ("13 unknown band", lambda c: c["location"]["encounter"]["chance"].update(distant=0.5),
      "chance: 'distant' is not a band"),
-    ("13 road death", lambda c: c["location"]["encounter"].update(road_death="no"), "location.encounter.road_death: must be true or false"),
+    ("13 road death is gone", lambda c: c["location"]["encounter"].update(road_death=False), "unknown key 'road_death'"),
     ("14 unknown target kind", lambda c: c["location"]["rules"]["player"].update(smith_nearby="place"),
      "location.rules.player: 'smith_nearby' is not a target kind (or venue)"),
     ("14 unknown scope", lambda c: c["location"]["rules"]["cpu"].update(smith_in_region="room"),

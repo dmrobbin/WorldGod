@@ -273,7 +273,7 @@ def test_a_hunts_fight_is_written_down_and_the_page_can_replay_it_after_the_figh
             shown_at_turns.append(len(got))
             session.combat_act(PLAYER, {"kind": "blow", "target": view["targets"][0]["key"]})
             answered = view
-    assert out["r"]["stopped_because"] in ("hurt", "done", "elapsed", "met")
+    assert out["r"]["stopped_because"] in ("hurt", "done", "elapsed", "met", "fall")  # a lost fight is a fall: the player's character waits on the wheel (fall.py)
     assert shown_at_turns and shown_at_turns[0] >= 2  # the first turn already has the line-up and the round's opening to show
     page = session.combat_view(PLAYER, since=cursor, fight=fight_no)  # the fight has ended: what the last blow did is still to be fetched
     got += page["events"]

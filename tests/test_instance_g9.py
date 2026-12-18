@@ -189,8 +189,11 @@ def test_a_death_inside_is_applied_on_the_way_out_not_before(content, monkeypatc
         run_cycle(world, content, [])
         assert hero.power > 0 and hero.id in world.npcs, "they cannot die while away"
     record = come_out(world, content, entered)
-    assert record["outcome"] == "wiped" and sorted(record["died"]) == sorted([hero.name, mate.name])
-    assert hero.power == 0 and not hero.away
+    assert record["outcome"] == "wiped" and record["died"] == [mate.name]  # the companion's death is rolled as ever; the player's character waits on their choice (fall.py)
+    assert hero.power > 0 and hero.fall and hero.fall["kind"] == "dungeon" and not hero.away and mate.id not in world.npcs
+    from worldgod import fall
+    fall.apply(world, content, hero.id, hero.fall["id"], "fade")
+    assert hero.id in world.dead and hero.id in world.graves
 
 
 def test_the_run_is_settled_at_the_beat_they_come_out(content):

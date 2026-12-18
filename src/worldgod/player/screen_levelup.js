@@ -48,8 +48,8 @@
 
   // Whether something else has the player's attention: a fight or a room question (and its recap), a card, a skip under way.
   function blocked() {
-    if (WG.combatActive || WG.pendingRunCard || WG.skipBusy) return true;
-    return ['runDialog', 'classDialog', 'loadDialog'].some(id => { const d = $(id); return d && d.open; });
+    if (WG.combatActive || WG.pendingRunCard || WG.skipBusy || (WG.state && WG.state.fall)) return true;   // a fall waiting on its answer comes first (screen_fall.js)
+    return ['runDialog', 'classDialog', 'loadDialog', 'fallDialog'].some(id => { const d = $(id); return d && d.open; });
   }
   WG.tryLevelUp = function () {
     const r = WG.state && WG.state.level_up;

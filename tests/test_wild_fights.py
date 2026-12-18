@@ -401,7 +401,7 @@ def test_the_row_after_a_hunt_is_there_again_and_the_character_is_free(gate):
     assert hero.shift is None and any(r["eligible"] for r in _rows(session.player_view(PLAYER)))
 
 
-def test_beaten_in_a_hunt_wakes_at_the_gate_at_one_hit_point_and_the_line_grows(gate, monkeypatch):
+def test_beaten_in_a_hunt_waits_on_the_wheel_then_wakes_at_the_gate_at_one_hit_point_and_the_line_grows(gate, monkeypatch):
     world, content, hero = gate
     _at_gate(world, hero)
     worm = {"kind": "storm_elemental", "name": "Storm elemental", "label": "Storm elemental", "rating": "A", "level": 22, "pace": 1.0, "surprise": False, "band": "far", "warning": ""}
@@ -409,6 +409,9 @@ def test_beaten_in_a_hunt_wakes_at_the_gate_at_one_hit_point_and_the_line_grows(
     hero.hp = -1.0
     before = (world.wild_record.get("capital", {}).get("storm_elemental") or {}).get("strength", 0.0)
     _answering(lambda: session.skip(PLAYER, choose={"action": "hunt_wild", "target": "near"}))
+    assert hero.fall and hero.fall["kind"] == "hunt" and hero.hp == 0.0 and hero.power > 0  # the player chooses first (fall.py)
+    hero.fall["roll"] = 0.99  # the wheel lands on a life
+    session.answer_fall(PLAYER, "continue")
     assert hero.hp == 1.0 and world.places[hero.place].kind == "gate" and hero.shift is None and hero.power > 0
     assert world.wild_record["capital"]["storm_elemental"]["won"] >= 1
     assert world.wild_record["capital"]["storm_elemental"]["strength"] > before

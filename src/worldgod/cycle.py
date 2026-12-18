@@ -563,6 +563,9 @@ def apply_instant(world: World, content, intent: Intent, seq: int) -> list[Event
     if intent.kind == "party":  # a player takes companions along (or goes on alone): no action, no randomness
         from . import party
         return party.apply(world, content, intent.actor_id, list((intent.payload or {}).get("companions") or []))
+    if intent.kind == "fall":  # a player answers their fallen character's screen: spin the wheel, or fade into history (fall.py)
+        from . import fall
+        return fall.apply(world, content, intent.actor_id, (intent.payload or {}).get("fall", ""), (intent.payload or {}).get("choice", ""))
     if intent.kind == "pick":  # a player answers a pending pick (a skill from a slot, a spell): it is learnt now, not at the next beat
         from .skills import apply_pick
         apply_pick(world, content, intent, n)

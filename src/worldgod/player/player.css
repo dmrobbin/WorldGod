@@ -1346,3 +1346,46 @@ li[aria-selected="true"] > .ct-row { border-color: var(--line-hi); border-left-c
   #view-home[data-map="interior"] #mainLogWin { order: 5; }
 }
 .pm-paper { fill: none; stroke: var(--muted); stroke-width: 1.2; }
+
+/* The fall screen (screen_fall.js): fills the screen, cannot be dismissed. A System window in the foe's red; the wheel's end wedge is the real chance, the two choices sit side by side. */
+.fall-dialog { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; color: inherit; overflow: auto;
+  background: radial-gradient(ellipse at 50% 38%, rgba(70, 18, 28, 0.55), rgba(6, 3, 6, 0.97) 70%), var(--bg); }
+.fall-dialog[open] { display: grid; place-items: center; }
+.fall-dialog::backdrop { background: var(--bg); }
+.fall-window { width: min(94vw, 40rem); margin: var(--s4) 0; }
+.fall-in { background: var(--panel-solid); padding: var(--s5) var(--s5) var(--s4); display: grid; gap: var(--s3); justify-items: center; text-align: center; }
+.fl-sys { margin: 0; color: var(--signal); }
+.fl-sys::before { content: "// "; }
+.fl-title { margin: 0; font: 800 var(--fs-big)/1.1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--danger); }
+.fl-title:focus { outline: none; }
+.fl-title.lived { color: var(--good); }
+.fl-who { margin: 0; color: var(--muted); }
+.fl-who b { color: var(--ink); }
+.fl-where { margin: 0; font-size: var(--fs-title); overflow-wrap: anywhere; }
+.fl-stage { display: grid; gap: var(--s2); justify-items: center; margin: var(--s2) 0; }
+.fl-wheel { width: min(15rem, 44vh); height: auto; overflow: visible; }
+.fl-rotor { transform-origin: 110px 110px; transform-box: view-box; }
+.fl-life { fill: rgba(127, 224, 168, 0.32); }
+.fl-end { fill: var(--danger); fill-opacity: .85; }
+.fl-ticks line { stroke: var(--panel-solid); stroke-width: 1.5; stroke-opacity: .7; }
+.fl-rim { fill: none; stroke: var(--ink); stroke-opacity: .55; stroke-width: 2; }
+.fl-hub { fill: var(--panel-solid); stroke: var(--ink); stroke-opacity: .55; stroke-width: 2; }
+.fl-pointer { fill: var(--signal); stroke: var(--panel-solid); stroke-width: 1.5; }
+.fl-key { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s1) var(--s4); margin: 0; padding: 0; list-style: none; font-size: var(--fs-small); }
+.fl-key li { display: inline-flex; align-items: center; gap: var(--s2); }
+.fl-sw { width: 12px; height: 12px; border: 1px solid var(--ink); display: inline-block; }
+.fl-sw.end { background: var(--danger); }
+.fl-sw.life { background: rgba(127, 224, 168, 0.6); }
+.fl-result { min-height: 1.5em; margin: 0; font-weight: 600; }
+.fl-result.good { color: var(--good); }
+.fl-result.bad { color: var(--danger); }
+.fl-acts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); width: 100%; min-height: 5rem; align-content: start; }   /* the same height before and after the answer, so the window does not jump */
+.fl-go { flex-direction: column; align-items: stretch; gap: var(--s1); padding: var(--s3) var(--s4); height: auto; text-align: center; }
+.fl-go .fl-b { font-weight: 700; font-size: var(--fs-title); }
+.fl-go small { font-size: var(--fs-small); font-weight: 400; opacity: .85; white-space: normal; }
+.fl-next { grid-column: 1 / -1; justify-self: center; min-width: 12rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .fall-dialog[open] .fall-window { animation: fl-in .5s ease-out; }
+  @keyframes fl-in { from { transform: translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }
+}
+@media (max-height: 760px) { .fl-wheel { width: min(12.5rem, 36vh); } .fall-in { padding-top: var(--s4); gap: var(--s2); } }
