@@ -197,3 +197,41 @@ piece stays the rule.
     30% less damage), Eternal Aegis (100: the party takes no damage for 2 turns).
   - Weapon skills: Sovereign Bash, Bastion Quake. Spells: Sovereign Ward, Unbreakable Oath. Buff: Rallying Banner
     (party: +10% damage and armour, 3 turns).
+
+## Session 5: Enchanter family (2026-12-18, approved)
+
+Charm stays a stop (a charmed foe skips its turns; it never fights for the party).
+
+- **Enchanter** (basic, bard-style support). Advanced classes open at Enchanter 10.
+  - Passives: Enchanter Spell Book (1), ★ Silver Voice (2: +5% persuade and recruit), ★ Lingering Song (5: party buffs
+    last 1 turn longer), ★ Haggler (9: buy 5% cheaper, sell 5% dearer; check in the economy fix), Spell Focus (12),
+    Encore (15: 15% chance a party buff costs no mana).
+  - Spells: Enchanter's Hymn, Honeyed Word, Sweet Offer, Cleansing Hymn, Discord (a foe's next attack hits a random
+    target, its own side included).
+  - Buffs: Battle Hymn (party: +10% attack, 3 turns), Song of Courage (party: fear immunity, +10% ward, 3 turns),
+    Quickstep Melody (party: +10% dodge, 3 turns).
+- **Illusionist** (advanced, chaos).
+  - Passives: Illusionist Spell Book (1), ★ Veil of Images (1: +8% dodge), ★ Unseen (10: targeted last while an ally
+    stands), ★ Phantasm (18: blind and fear last 1 turn longer), False Path (25: a foe that misses you is confused for
+    1 turn).
+  - Spells: Phantasm Strike, Mirror Image, Veil of Fear, False Path, Doppelganger (a decoy absorbs the next attack on an
+    ally). Buffs: Vanish (self: untargetable 1 turn), Blur (party: +10% dodge, 2 turns).
+- **Phantasmist** (new epic, from Illusionist 25).
+  - Passives: ★ Master of Illusion (1: +15% dodge), ★ Nightmare (10: feared foes take 15% more damage), ★ Shifting
+    Shadows (20: a miss on the party has a 20% chance to blind the attacker), Hall of Mirrors (35: Mirror Image makes two
+    copies), Waking Dream (100: all foes feared and blinded for 2 turns).
+  - Spells: Terror (heavy psychic damage and fear), Mass Invisibility (party: the first attack on each member misses).
+- **Spellbinder** (advanced, chaos).
+  - Passives: Spellbinder Spell Book (1), ★ Binding Word (1: silence and root last 1 turn longer), ★ Iron Tongue (10:
+    +8% recruit and persuade), ★ Silver Chains (18: rooted foes take 10% more damage), Master Binding (25: control
+    spells 15% more likely to land).
+  - Spells: Binding Word, Silver Chains, Barbed Chain, Hold Fast, Binding Pact. Buff: Oathbound (one ally: immune to
+    charm, fear and stun, 3 turns).
+- **Dominator** (new epic, from Spellbinder 25).
+  - Passives: ★ Domination (1: charm lasts 1 turn longer), ★ Will Breaker (10: controlled foes take 15% more damage),
+    ★ Commanding Presence (20: +10% recruit and persuade; recruits join on 10% better terms), Shackled Mind (35: a hit
+    charmed foe has a 50% chance to stay charmed), Absolute Command (100: every foe below 50% HP charmed for 2 turns).
+  - Spells: Mind Lock (stun 2 turns), Puppet Strings (a foe attacks itself once). Buff: Iron Will (party: control
+    immunity, 2 turns).
+
+**The arcane family is complete** (Arcanist, Warder and Enchanter trees).
