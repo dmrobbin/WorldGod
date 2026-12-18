@@ -145,7 +145,7 @@
     const pack = ((WG.state && WG.state.numbers && WG.state.numbers.pack) || []);
     if (!pack.length || (kind !== 'market' && kind !== 'guild_hall')) return '';
     const rows = pack.map(x => '<li class="row-plain"><span class="t"><b>' + esc(x.label) + '</b><small>' + esc(WG.trimNumber(x.count)) + ' carried · ' +
-      esc(x.unit) + ' coin each</small></span><span class="go"><span class="txt">' + esc(x.value) + ' coin</span></span></li>').join('');
+      esc(x.unit) + ' coin each</small></span><span class="go"><span class="txt">' + esc(WG.coin(x.value)) + ' coin</span></span></li>').join('');
     return '<ul class="rows">' + rows + '</ul>';
   }
   WG.trimNumber = function (n) { return String(Math.round(Number(n) * 100) / 100); };

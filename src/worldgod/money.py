@@ -19,6 +19,12 @@ from __future__ import annotations
 from .model import NPC
 
 
+def coins(amount: float) -> str:
+    """A sum of coin as the player is shown it: a whole number ("73"), and "<1" for a sliver. The engine keeps the exact value; this is only for words."""
+    whole = round(amount)
+    return "<1" if amount > 0 and whole < 1 else str(whole)
+
+
 # --- accounts --------------------------------------------------------------------
 
 def person_account(world, person):
@@ -182,7 +188,7 @@ def collect_levies(world) -> float:
         if payee is not None and payee.controlled_by:  # a player is told when what they set up lands
             what = due["reason"].split(": ", 1)[-1]
             world.events.append(Event(cycle=world.cycle, kind="levy", actor=payee.id, action="levy",
-                                      text=f"Levy collected: +{got:.1f} coin ({what})."))
+                                      text=f"Levy collected: +{coins(got)} coin ({what})."))
     world.levies_due = []
     return collected
 

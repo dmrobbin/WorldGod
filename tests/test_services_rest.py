@@ -402,7 +402,7 @@ def test_a_sale_the_guilds_purse_cannot_cover_says_how_much_sold_and_leaves_the_
     assert hero.wealth == pytest.approx(coin + 4.0) and guild.purse == pytest.approx(0.0)
     assert 0 < _pack_count(hero, "gems") < 2.0 and _pack_count(hero, "gems") == pytest.approx(2.0 - row["qty"], abs=0.01)
     assert total_coin(world) == pytest.approx(total)
-    assert "sold gems to the guild, 0.3 of 2 gems for 4.0 coin (the guild could pay for no more)" in text
+    assert "sold gems to the guild, 0.3 of 2 gems for 4 coin (the guild could pay for no more)" in text
     assert "  " not in text and "0.2666" not in text
 
 

@@ -1276,6 +1276,10 @@ li[aria-selected="true"] > .ct-row { border-color: var(--line-hi); border-left-c
 .dm-room.go:focus-visible polygon { stroke: var(--ink); stroke-width: 3.4; }
 .dm-legend .k.seen { border-color: var(--accent); } .dm-legend .k.go { border-color: var(--accent); border-width: 2.5px; }
 .dm-suggest { margin: var(--s2) 0 0; font-size: var(--fs-small); }
+.dm-ways .rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.dm-ways .rows li { min-width: 0; }
+.dm-ways .rows li:nth-child(odd):last-child { grid-column: 1 / -1; }
+.dm-ways .rows li:nth-child(2) { border-top: 0; }
 
 /* the columns beside the map */
 .main-side .row-btn { min-height: 52px; padding: var(--s2) var(--s3); }

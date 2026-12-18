@@ -75,7 +75,7 @@ def test_a_shift_is_paid_when_it_ends_by_the_realm_and_the_log_names_the_employe
     assert money.total_coin(world) == pytest.approx(total)
     assert money.total_coin(world) == pytest.approx(world.coin_minted - world.coin_burned)
     pay = [e for e in world.events if e.kind == "work" and e.actor == hero.id]
-    assert len(pay) == 1 and smith.name in pay[0].text and f"{wage:.1f} coin" in pay[0].text
+    assert len(pay) == 1 and smith.name in pay[0].text and f"paid {round(wage)} coin" in pay[0].text
 
 
 def test_the_employer_needs_no_purse_of_their_own(world, content):

@@ -22,7 +22,8 @@ INSTANT_LABEL = "No time passes"
 
 
 def _num(x: float) -> str:
-    return f"{x:.0f}" if abs(x - round(x)) < 0.05 else f"{x:.1f}"
+    """A sum of coin in words: a whole number (the engine keeps the exact value)."""
+    return f"{round(x)}"
 
 
 def coin_text(x: float) -> str:

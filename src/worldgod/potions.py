@@ -11,7 +11,7 @@ number, and the CPU never buys (the action is a player's: agents.available_actio
 """
 from __future__ import annotations
 
-from .money import person_account, transfer
+from .money import coins, person_account, transfer
 from .rules import coin_of
 
 RECIPE = "brew_healing_potion"
@@ -77,4 +77,4 @@ def buy(world, content, buyer, healer) -> str:
     healer.inventory[item] -= 1
     buyer.inventory[item] = buyer.inventory.get(item, 0) + 1
     paid = transfer(world, person_account(world, buyer), person_account(world, healer), price(content), f"{buyer.name} buys a healing potion from {healer.name}")
-    return f", for {paid:g} coin"
+    return f", for {coins(paid)} coin"

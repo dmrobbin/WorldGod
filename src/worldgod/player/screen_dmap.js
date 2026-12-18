@@ -50,7 +50,7 @@
     const at = r => ({x: PAD + r.x * (CELL + GAP), y: PAD + r.y * (CELL + GAP)});
     const take = new Set(p.options.filter(o => o !== 'retreat'));
     const rooms = m.rooms, here = rooms[m.here];
-    const out = ['<svg class="dm-svg" style="max-width:' + Math.min(760, Math.round(W * 1.15)) + 'px" viewBox="0 0 ' + W + ' ' + H + '" role="group" aria-label="Map of the dungeon. The same choices are in the list under it." preserveAspectRatio="xMidYMid meet">'];
+    const out = ['<svg class="dm-svg" viewBox="0 0 ' + W + ' ' + H + '" role="group" aria-label="Map of the dungeon. The same choices are in the list under it." preserveAspectRatio="xMidYMid meet">'];
     out.push('<g class="dm-doors" aria-hidden="true">' + m.doors.map(d => {
       const a = rooms[d[0]], b = rooms[d[1]], pa = at(a), pb = at(b);
       const open = (a.state === 'entered' || a.state === 'here') && (b.state === 'entered' || b.state === 'here');
@@ -93,5 +93,19 @@
     return list.length ? '<p class="dm-suggest muted">' + list.join(' · ') + '. They only suggest: you decide.</p>' : '';
   }
 
-  WG.dmap = {svg: svg, exits: exits, legend: legend, suggestions: suggestions, way: way};
+  // Scale the map to the room there is: the page should not need scrolling to see the map and every way on from it. Everything else in the card keeps its size;
+  // what is left of the window's height, under the map's top and above the menu bar, is the map's.
+  function fit(root) {
+    const svg = root && root.querySelector('.dm-svg'); if (!svg) return;
+    const box = svg.viewBox.baseVal, natural = Math.min(760, Math.round(box.width * 1.15));
+    svg.style.maxWidth = natural + 'px';
+    const r = svg.getBoundingClientRect(), top = r.top + window.pageYOffset;
+    const below = root.getBoundingClientRect().bottom - r.bottom;   // the legend, the suggestions and the list of ways on
+    const bar = document.getElementById('menubar'), barH = bar ? bar.getBoundingClientRect().height : 0;
+    const room = window.innerHeight - top - below - barH - 16;
+    svg.style.maxWidth = Math.max(180, Math.min(natural, Math.floor(room * box.width / box.height))) + 'px';
+  }
+  window.addEventListener('resize', () => { const root = document.getElementById('combatCommands'); if (root && root.querySelector('.dm-svg')) fit(root); });
+
+  WG.dmap = {svg: svg, exits: exits, legend: legend, suggestions: suggestions, way: way, fit: fit};
 })();

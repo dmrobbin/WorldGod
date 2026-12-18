@@ -11,7 +11,7 @@
   let sending = false;
 
   const names = list => list.map(m => esc(m.name) + (m.you ? ' (you)' : '')).join(', ');
-  const coin = n => Math.round(n * 10) / 10;
+  const coin = n => WG.coin(n);
 
   function claim(p, send) {
     const it = p.item, you = (p.members || []).find(m => m.you);

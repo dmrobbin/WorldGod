@@ -277,3 +277,14 @@ def test_a_computer_party_goes_the_same_way_each_time(content):
         record = enter_dungeon(world, content, hero, dungeon.id, [mate.id], {}, 1)
         outcomes.append((record["outcome"], record["path"], record.get("moves")))
     assert outcomes[0] == outcomes[1]
+
+
+def test_coin_in_words_is_whole_and_the_page_is_told_a_map_counts_rooms_explored(content):
+    from worldgod import instance
+    from worldgod.money import coins
+    assert [coins(v) for v in (72.9, 0.0, 0.3, 45.8333, 4.4, 1000.0)] == ["73", "0", "<1", "46", "4", "1000"]
+    world, hero, mate, dungeon = party_world(content, "header")
+    entered = instance.send(world, content, expedition.form_party(world, content, [hero.id, mate.id]), [hero, mate], dungeon, 1, "player")
+    assert "map" not in instance.view(world, hero.id)
+    instance.note_room(world, entered["party"], 2, len(dungeon.rooms), explored=True)
+    assert instance.view(world, hero.id)["map"] is True and instance.view(world, hero.id)["room"] == 2

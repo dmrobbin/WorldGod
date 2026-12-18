@@ -10,7 +10,8 @@
   let group = '';            // '' is every group
   let seq = 0;               // a slow answer for an old filter is dropped
 
-  function money(v) { return String(Math.round((Number(v) || 0) * 10) / 10); }
+  function money(v) { return WG.coin(v); }
+  function rate(v) { return String(Math.round((Number(v) || 0) * 10) / 10); }   // a price for one (it can be a fraction of a coin)
 
   function groupTabs(counts) {
     const total = Object.keys(counts || {}).reduce((a, k) => a + (counts[k] || 0), 0);
@@ -23,7 +24,7 @@
 
   function rowHtml(r) {
     const count = r.count > 1 ? ' × ' + r.count : '';
-    const worth = r.value ? '<small class="num">Worth ' + money(r.value) + ' coin' + (r.unit ? ' (' + money(r.unit) + ' each)' : '') + '</small>' : '';
+    const worth = r.value ? '<small class="num">Worth ' + money(r.value) + ' coin' + (r.unit ? ' (' + rate(r.unit) + ' each)' : '') + '</small>' : '';
     const step = r.step;
     const info = step && step.kind === 'info' ? '<small class="muted">' + esc(step.label) + '</small>' : '';
     const why = !r.can_use && r.use ? '<small class="reason">' + esc(r.use) + '</small>' : '';

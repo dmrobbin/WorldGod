@@ -27,7 +27,7 @@
     // "Rest until": the same hour of rest, taken again and again until the aim is reached (or something needs you). Each says how long and what it costs.
     const until = open && (o.until || []).length ? '<div class="row-line rest-until" role="group" aria-label="Rest until"><span class="lab">Rest until</span>' +
       o.until.map(u => '<button type="button" class="btn sm" data-go="' + i + '" data-until="' + esc(u.id) + '" data-fkey="rest-until-' + esc(o.action) + '-' + esc(u.id) + '">' +
-        esc(u.label.replace(/^Until /, '')) + ' <small>' + esc(u.time.label + (u.fee ? ' · ' + (Math.round(u.fee * 10) / 10) + ' coin' : '')) + '</small></button>').join('') + '</div>' : '';
+        esc(u.label.replace(/^Until /, '')) + ' <small>' + esc(u.time.label + (u.fee ? ' · ' + WG.coin(u.fee) + ' coin' : '')) + '</small></button>').join('') + '</div>' : '';
     return '<li>' + button + until + next + '</li>';
   }
 

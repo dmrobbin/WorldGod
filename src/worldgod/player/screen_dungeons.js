@@ -245,7 +245,7 @@
     if (r.chests) what += ' · chests ' + (r.chests.opened ? 'opened' : 'skipped');
     if (r.camp) what += r.camp.fresh ? ' · everyone fresh' : ' · camp ' + (r.camp.choice === 'use' ? (r.camp.kit_used ? 'kit used' : 'no kit') : 'skipped');
     if (r.damage) what += ' · trap, ' + esc(Math.round(r.damage * 10) / 10) + ' damage';
-    if (r.coin) what += ' · ' + esc(Math.round(r.coin * 10) / 10) + ' coin';
+    if (r.coin) what += ' · ' + esc(WG.coin(r.coin)) + ' coin';
     const retreat = r.line !== false && (r.kind === 'encounter' || r.kind === 'boss') ? (r.can_retreat ? ' (retreat possible here)' : ' (no retreat here)') : '';
     const hp = (r.party_hp || []).map(m => esc(m.name) + ' ' + Math.max(0, Math.round(m.hp))).join(', ');
     return '<li class="row-plain"><span><strong>' + (r.line !== false ? r.index + 1 : r.index) + '. ' + kind + '</strong>' + what + retreat +
@@ -271,7 +271,7 @@
     const rank = s.rank_progress && s.rank_progress.line ? '<p class="hint">' + esc(s.rank_progress.line) + '</p>' : '';
     return '<h3 class="window-head" id="runTitle">' + esc(s.title || s.dungeon) + '</h3>' +
       '<p class="muted">' + esc(s.dungeon) + (s.rank ? ', rank ' + esc(s.rank) : '') + ' · ' + esc(r.cleared || 0) + ' of ' + esc(r.seen || 0) + ' rooms cleared</p>' +
-      '<dl class="facts"><dt>Coin</dt><dd>' + esc(WG.trimNumber(s.coin || 0)) + ' coin</dd>' +
+      '<dl class="facts"><dt>Coin</dt><dd>' + esc(WG.coin(s.coin || 0)) + ' coin</dd>' +
       '<dt>Experience</dt><dd>' + esc(WG.trimNumber(s.xp || 0)) + '</dd>' +
       '<dt>Loot</dt><dd>' + loot + '</dd>' +
       '<dt>Chests</dt><dd>' + chests + '</dd>' +

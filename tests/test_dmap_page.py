@@ -29,3 +29,17 @@ def test_the_map_draws_what_is_known_and_marks_the_end_zone_and_the_party():
     for word in ("NOISE", "GLINT", "WARM"):
         assert word in js   # what can be told of a room from next door
     assert "They only suggest: you decide" in js   # the computer members' leanings are suggestions
+
+
+def test_the_map_is_scaled_to_the_room_there_is_and_the_header_counts_rooms_explored():
+    js, shell = _src("screen_dmap.js"), _src("shell.js")
+    assert "function fit(root)" in js and "window.innerHeight" in js and "menubar" in js   # what is left of the window's height is the map's
+    assert "WG.dmap.fit($('combatCommands'))" in _src("screen_combat.js")
+    assert "s.instance.map ?" in shell and "' explored'" in shell
+
+
+def test_coin_is_shown_in_whole_numbers_on_the_page():
+    core = _src("core.js")
+    assert "WG.coin = v =>" in core and "WG.purse = v =>" in core and "Math.floor" in core
+    assert "WG.purse(n.coin)" in _src("shell.js") and "WG.purse(n.coin)" in _src("screen_main.js") and "WG.purse(n.coin)" in _src("screen_sheet.js")
+    assert "WG.coin(s.coin || 0)" in _src("screen_dungeons.js")

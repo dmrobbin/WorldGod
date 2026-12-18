@@ -23,6 +23,7 @@ import random
 
 from . import gear
 from .model import Gear
+from .money import coins
 
 NEED, GREED, PASS = "need", "greed", "pass"
 DIE = 100
@@ -160,7 +161,7 @@ def award(world, content, dungeon, chest: dict, result: dict) -> Gear | None:
 def line(result: dict) -> str:
     """One line for the run's log."""
     if result.get("kind") == "gold":
-        return f"A chest holds {result['value']:.1f} gold: {result['share']:.0f} each, {result['opener_share']:.1f} to the opener." + (" (epic)" if result.get("epic") else "")
+        return f"A chest holds {coins(result['value'])} gold: {coins(result['share'])} each, {coins(result['opener_share'])} to the opener." + (" (epic)" if result.get("epic") else "")
     if result.get("left_behind"):
         return f"A chest holds {result['label']}. Everyone passes: it is left behind."
     how = "Need" if result["need_won"] else "Greed"

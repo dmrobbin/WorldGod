@@ -44,7 +44,7 @@
       WG.meter('HP', 'Hit points', 'hp', n.hp.now, n.hp.max, 'heart') +
       WG.meter('MP', 'Mana', 'mp', n.mp.now, n.mp.max, 'drop') +
       WG.meter('XP', 'Experience into this level', 'xp', n.xp.now - n.xp.level_start, xpSpan, 'diamond') +
-      '<p class="status-foot"><span><b class="num">' + esc(Math.floor(n.coin * 10) / 10) + '</b> coin</span><span class="muted">' + esc(toNext) + '</span></p>';
+      '<p class="status-foot"><span><b class="num">' + esc(WG.purse(n.coin)) + '</b> coin</span><span class="muted">' + esc(toNext) + '</span></p>';
   }
 
   // ---- Where you are ----------------------------------------------------------------------------------------------

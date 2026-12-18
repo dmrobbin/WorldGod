@@ -72,11 +72,13 @@ def send(world, content, party, members: list, dungeon, beat: int, kind: str, pa
     return table[party.id]
 
 
-def note_room(world, party_id: str, room: int, rooms: int) -> None:
-    """The run's own progress: the room the party is in (1 to `rooms`)."""
+def note_room(world, party_id: str, room: int, rooms: int, explored: bool = False) -> None:
+    """The run's own progress: the room the party is in (1 to `rooms`) in a line of rooms, or, on a map (`explored`), how many of the `rooms` it has been in."""
     record = _table(world).get(party_id)
     if record is not None:
         record["room"], record["rooms"] = room, rooms
+        if explored:
+            record["map"] = True
 
 
 def due(world) -> list:
@@ -136,7 +138,8 @@ def view(world, person_id: str) -> dict | None:
     `room` is 0 until the run is being played ("away" until then)."""
     for record in _table(world).values():
         if person_id in record["members"]:
-            return {"dungeon": record["dungeon"], "room": record["room"], "rooms": record["rooms"], "playing": bool(record.get("playing"))}
+            return {"dungeon": record["dungeon"], "room": record["room"], "rooms": record["rooms"], "playing": bool(record.get("playing")),
+                    **({"map": True} if record.get("map") else {})}  # on a map `room` is the number of rooms explored so far
     return None
 
 

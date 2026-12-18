@@ -17,6 +17,9 @@
   WG.esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]);
   const esc = WG.esc;
   WG.icon = (name, cls) => '<svg class="i' + (cls ? ' ' + cls : '') + '" aria-hidden="true"><use href="#i-' + name + '"/></svg>';
+  // Coin is shown in whole numbers (the engine keeps tenths): a sum paid or costed rounds, a purse rounds down so it never promises more than there is, and a sliver is "<1".
+  WG.coin = v => { const n = Number(v) || 0, r = Math.round(n); return n > 0 && r < 1 ? '<1' : String(r); };
+  WG.purse = v => String(Math.floor((Number(v) || 0) + 1e-6));
   WG.cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
 
   // ---- Talking to the game ----------------------------------------------------------------------------------------

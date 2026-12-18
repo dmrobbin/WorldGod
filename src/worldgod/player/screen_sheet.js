@@ -28,7 +28,7 @@
         '<p><strong>' + esc(c.name) + '</strong>, ' + esc(WG.pretty(n.class)) + ', level ' + num(n.level) + ', rank ' + num(n.rank) + '.</p>' +
         '<dl class="facts" aria-label="Character">' +
         '<dt>Power</dt><dd class="num">' + num(n.power) + '</dd>' +
-        '<dt>Coin</dt><dd class="num">' + num(n.coin) +
+        '<dt>Coin</dt><dd class="num">' + esc(WG.purse(n.coin)) +
           (state.pending_levy && state.pending_levy.arrives ? ' <span class="muted">(levy due: ' + levyAmount(state.pending_levy.estimate) +
             ' coin at ' + esc(state.pending_levy.arrives) + ')</span>' : '') + '</dd>' +
         '<dt>Hit points</dt><dd class="num">' + num(Math.round(n.hp.now)) + ' / ' + num(Math.round(n.hp.max)) + '</dd>' +

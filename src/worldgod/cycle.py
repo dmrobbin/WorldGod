@@ -38,6 +38,7 @@ from .raids import spawn_and_expire
 from .succession import doomed, resolve_deaths
 from .invariants import check_invariants
 from .model import Commission, Decision, Echo, Event, NPC, Player, Snapshot, Theft, World
+from .money import coins
 from .relations import decay_relations, shift_relation
 from .rules import apply_effects, entity, requirements_met
 
@@ -495,7 +496,7 @@ def _apply_action(intent: Intent, world: World, content, rng, n: int) -> bool:
     if result.get("rest_until"):
         text += f", until {result['rest_until']}"
     if result.get("treat_until"):
-        text += f", until {result['treat_until']} for {result['treat_price']:g} coin"
+        text += f", until {result['treat_until']} for {coins(result['treat_price'])} coin"
     if result.get("drank"):
         text += result["drank"]
     if result.get("put_away"):
@@ -506,7 +507,7 @@ def _apply_action(intent: Intent, world: World, content, rng, n: int) -> bool:
         if result.get(key):
             text += f": {result[key]}"
     if result.get("shift_until"):
-        text += f", a shift until {result['shift_until']} for {result['wage']:.1f} coin"
+        text += f", a shift until {result['shift_until']} for {coins(result['wage'])} coin"
     if result.get("enhanced"):
         text += f", and it is now {result['enhanced']}"
     if result.get("enchanted"):

@@ -12,7 +12,7 @@ Nothing here draws a random number.
 from __future__ import annotations
 
 from . import activities, costs
-from .money import price, person_account, purse_of, transfer, treasury_of, _balance
+from .money import coins, price, person_account, purse_of, transfer, treasury_of, _balance
 from .rules import coin_of
 
 MARKET_BOARD_DEFAULT = {"tax": 0.05}
@@ -113,8 +113,8 @@ def sell(world, content, person, item: str, where: str) -> str:
     stock[item] = stock.get(item, 0.0) + units
     if have - units > 1e-6:
         who = "the guild" if where == "guild" else "the region's treasury"
-        return f", {amount(units)} of {amount(have)} {item.replace('_', ' ')} for {paid:.1f} coin ({who} could pay for no more)"
-    return f", {amount(units)} {item.replace('_', ' ')} for {paid:.1f} coin"
+        return f", {amount(units)} of {amount(have)} {item.replace('_', ' ')} for {coins(paid)} coin ({who} could pay for no more)"
+    return f", {amount(units)} {item.replace('_', ' ')} for {coins(paid)} coin"
 
 
 def signed_on(person) -> bool:
@@ -193,4 +193,4 @@ def buy_camp_kit(world, content, person) -> str:
     item = content.config["combat"]["camp_item"]
     paid = transfer(world, person_account(world, person), ("guild", guild.id), camp_kit_price(content), f"{person.name} buys a camp kit")
     person.inventory[item] = person.inventory.get(item, 0) + 1
-    return f", for {paid:g} coin"
+    return f", for {coins(paid)} coin"

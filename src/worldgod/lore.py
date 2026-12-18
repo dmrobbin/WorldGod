@@ -19,7 +19,7 @@ import re
 
 from . import costs, knowledge, locations, schedule, travel
 from .dungeon import foes_of
-from .money import burn, person_account, transfer, treasury_of
+from .money import burn, coins, person_account, transfer, treasury_of
 from .names import upfirst
 from .rules import coin_of
 
@@ -236,7 +236,7 @@ def buy(world, content, buyer, item_id: str) -> str:
     else:
         burn(world, person_account(world, buyer), cost, f"{buyer.name} buys {label.lower()}")
     buyer.inventory[item_id] = buyer.inventory.get(item_id, 0) + 1
-    return f"{label}, for {cost:g} coin"
+    return f"{label}, for {coins(cost)} coin"
 
 
 def _map_region(world, person):

@@ -100,7 +100,7 @@
     $('whoLine').textContent = c ? c.name + ' · ' + pretty(c.cls) + ' · level ' + c.level : 'WorldGod';
     const loc = s && s.location;
     const where = loc && (loc.place ? loc.place.name : loc.site ? loc.site.name : null);
-    $('placeName').textContent = c && s.instance ? 'Inside ' + s.instance.label + (s.instance.room ? ' · room ' + s.instance.room + ' of ' + s.instance.rooms : ' · away')
+    $('placeName').textContent = c && s.instance ? 'Inside ' + s.instance.label + (s.instance.room ? (s.instance.map ? ' · ' + s.instance.room + ' of ' + s.instance.rooms + ' explored' : ' · room ' + s.instance.room + ' of ' + s.instance.rooms) : ' · away')
       : c ? (where || c.region_name || pretty(c.region)) : (mode === 'create' ? 'New character' : (mode === 'nosession' ? 'No session' : 'Loading'));
     if (s && s.started && typeof s.cycle === 'number') {
       const p = WG.clockParts(s.cycle);
@@ -194,7 +194,7 @@
       '<div><dt>Class</dt><dd>' + esc(pretty(c.cls)) + '</dd></div>' +
       '<div><dt>Level</dt><dd class="num">' + esc(n.level) + '</dd></div>' +
       '<div><dt>Rank</dt><dd class="num">' + esc(n.rank) + '</dd></div>' +
-      '<div><dt>Coin</dt><dd class="num">' + esc(n.coin) + '</dd></div>' +
+      '<div><dt>Coin</dt><dd class="num">' + esc(WG.purse(n.coin)) + '</dd></div>' +
       '<div><dt>Mana held</dt><dd class="num">' + esc(n.mp.reserved) + '</dd></div>' +
       '<div><dt>To next</dt><dd class="num">' + (n.xp.to_next == null ? 'top' : esc(Math.ceil(n.xp.to_next))) + '</dd></div></dl>';
   }

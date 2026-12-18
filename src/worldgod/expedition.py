@@ -32,6 +32,7 @@ from .names import title_case
 from .dungeon import foe_names, foes_of, has_hoard, has_trap
 from .combat import Combatant, camp_gain, combatant_of_monster, combatant_of_person, fight
 from .model import Event, Party
+from .money import coins
 from .rules import is_human
 
 
@@ -135,7 +136,7 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
     due = come_due(world, content, dungeon, cycle)  # the first party in makes the dungeon's chests due
     if due["chests"]:
         record["chests"] = due["chests"]
-        record["log"].append(f"{due['chests']} treasure chests are due ({due['coin']:.1f} coin of loot).")
+        record["log"].append(f"{due['chests']} treasure chests are due ({coins(due['coin'])} coin of loot).")
     if due["debt"] > 1e-9:
         record["log"].append(f"{dungeon.god} cannot pay the full tax and is in debt.")
 
@@ -184,7 +185,7 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
         entered.add(index)
         record["path"].append(index)
         told.clear()
-        instance.note_room(world, party.id, len(entered) if mapped else index + 1, len(dungeon.rooms))  # the page's "room 3 of 5" while the party is in (a CPU party has no instance)
+        instance.note_room(world, party.id, len(entered) if mapped else index + 1, len(dungeon.rooms), explored=mapped)  # the page's "room 3 of 5" while the party is in (a CPU party has no instance)
         entry = {"index": index, "kind": room.kind, "label": getattr(room, "label", room.kind),
                  "can_retreat": not sealed, "line": not mapped, "outcome": None, "fight": None, "chests": None, "camp": None,
                  "party_hp": []}
@@ -266,7 +267,7 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
                 recipients = [people[c.key] for c in standing() if c.key in people]
                 paid = dungeon_ops.pay_out(world, content, dungeon, room.coin, recipients, f"loot from {dungeon.id}")
                 record["coin"] += paid
-                record["log"].append(f"The {room.label} falls. {paid:.1f} coin is paid out.")
+                record["log"].append(f"The {room.label} falls. {coins(paid)} coin is paid out.")
                 paid_by_fight(paid / len(recipients) if recipients else 0.0)
             else:
                 paid_by_fight()
@@ -301,8 +302,8 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
                 paid = dungeon_ops.pay_out(world, content, dungeon, room.coin, recipients,
                                            f"treasure from {dungeon.id}")
                 record["coin"] += paid
-                record["log"].append(f"The party finds {paid:.1f} coin.")
-                told.append(f"The party finds {paid:.1f} coin.")
+                record["log"].append(f"The party finds {coins(paid)} coin.")
+                told.append(f"The party finds {coins(paid)} coin.")
                 if room.kind == "treasure":
                     entry["outcome"] = "treasure"
                 entry["coin"] = paid
@@ -390,7 +391,7 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
             told.clear()
             if here in entered:
                 record["path"].append(here)
-                instance.note_room(world, party.id, len(entered), len(dungeon.rooms))
+                instance.note_room(world, party.id, len(entered), len(dungeon.rooms), explored=True)
                 status = None
             else:
                 status = play_room(here, dungeon.rooms[here])
@@ -495,5 +496,5 @@ def _finish(world, record: dict) -> dict:
 def _event(record: dict):
     text = (f"Party {record['party']} (rank {record['party_rank'] or '-'}) went into {record['dungeon']} "
             f"(rank {record['dungeon_rank']}): {record['outcome']}, {record['rooms_cleared']} rooms cleared, "
-            f"{record['xp']:.0f} experience, {record['coin']:.1f} coin.")
+            f"{record['xp']:.0f} experience, {coins(record['coin'])} coin.")
     return Event(cycle=record["cycle"], kind="expedition", text=text)

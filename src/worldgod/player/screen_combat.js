@@ -196,7 +196,8 @@
     const news = (p.news || []).map(t => '<li>' + esc(t) + '</li>').join('');
     WG.keepFocus($('combatCommands'), () => {
       $('combatCommands').innerHTML = '<div class="dm-card">' + (news ? '<ul class="dm-news" aria-label="What just happened in this room">' + news + '</ul>' : '') +
-        WG.dmap.svg(p) + WG.dmap.legend + WG.dmap.suggestions(p) + '</div><div class="indexed"><ul class="rows">' + rows + '</ul></div>';
+        WG.dmap.svg(p) + WG.dmap.legend + WG.dmap.suggestions(p) + '</div><div class="indexed dm-ways"><ul class="rows">' + rows + '</ul></div>';
+      WG.dmap.fit($('combatCommands'));
     });
     $('cmdHead').focus({preventScroll: true});
   }

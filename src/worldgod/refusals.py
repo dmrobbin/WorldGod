@@ -10,6 +10,8 @@ game's state and never written to it:
 """
 from __future__ import annotations
 
+import math
+
 from . import costs, locations, potions, schedule, travel, work
 from .names import upfirst
 from .rules import coin_of, venue_gap
@@ -261,7 +263,7 @@ def explain(world, content, person, action_id: str, target_id, reason: str, memo
     have = coin_of(world, person)
     if need > 0 and have + 1e-9 < need:
         missing.append({"what": "coin", "need": round(need, 2), "have": round(have, 2),
-                        "label": f"You have {costs._num(have)} of {costs._num(need)} coin"})
+                        "label": f"You have {costs._num(math.floor(have + 1e-9))} of {costs._num(math.ceil(need - 1e-9))} coin"})
         if step is None:
             step = _earn_step(world, content, person, memo)
     if not missing:  # the refusal is one the page has no word for yet: say it plainly rather than nothing
@@ -300,7 +302,7 @@ def sleep_refusal(world, content, person, places: dict) -> tuple[list, dict | No
     lodgings = {k for k, spec in content.places["kinds"].items() if spec.get("lodging")}
     if why_inn == "you cannot pay for a room":  # at an inn with a keeper, short of the fee
         have = coin_of(world, person)
-        missing.append({"what": "coin", "need": fee, "have": round(have, 2), "label": f"You have {costs._num(have)} of {costs._num(fee)} coin"})
+        missing.append({"what": "coin", "need": fee, "have": round(have, 2), "label": f"You have {costs._num(math.floor(have + 1e-9))} of {costs._num(math.ceil(fee - 1e-9))} coin"})
         return missing, _earn_step(world, content, person, memo)
     homeward = None
     if person.home and person.home == person.site and why_home == "you can only sleep at home when you are there":

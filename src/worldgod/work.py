@@ -13,7 +13,7 @@ from __future__ import annotations
 from . import costs, locations, schedule, travel
 from .gear import effective_stat
 from .model import Event
-from .money import transfer
+from .money import coins, transfer
 
 
 def config(content) -> dict:
@@ -166,9 +166,9 @@ def finish_shifts(world, content, beat: int) -> None:
         wage = shift["wage"]
         paid = transfer(world, ("treasury", shift["fund"]), ("person", person.id), wage, f"a shift's wage from {employer.name} (realm wage fund)")
         where = content.places["kinds"][place.kind]["label"].lower()
-        short = f" (only {paid:.1f} of the {wage:.1f} owed: the treasury ran short)" if paid < wage - 1e-9 else ""
+        short = f" (only {coins(paid)} of the {coins(wage)} owed: the treasury ran short)" if paid < wage - 1e-9 else ""
         world.events.append(Event(cycle=beat, kind="work", actor=person.id, action="work",
-                                  text=f"{person.name} finishes a shift at the {where} for {employer.name} and is paid {paid:.1f} coin{short}."))
+                                  text=f"{person.name} finishes a shift at the {where} for {employer.name} and is paid {coins(paid)} coin{short}."))
 
 
 def nobody_hiring(world, content, person) -> str:

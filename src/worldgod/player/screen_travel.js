@@ -93,7 +93,7 @@
     const s = view.sleep || {};
     const at = s.at || [];
     let buttons = '';
-    if (at.indexOf('inn') >= 0) buttons += '<button type="button" class="btn" data-sleep="inn">Sleep at the inn · ' + esc(s.fee) + ' coin · until ' + esc(s.wakes || 'morning') + '</button>';
+    if (at.indexOf('inn') >= 0) buttons += '<button type="button" class="btn" data-sleep="inn">Sleep at the inn · ' + esc(WG.coin(s.fee)) + ' coin · until ' + esc(s.wakes || 'morning') + '</button>';
     if (at.indexOf('home') >= 0) buttons += '<button type="button" class="btn" data-sleep="home">Sleep at home · until ' + esc(s.wakes || 'morning') + '</button>';
     box.innerHTML = '<div class="window cool"><div class="in"><div class="window-body">' +
       '<p class="hint">Sleep until ' + esc(s.wakes || 'morning') + '. You are rested when you wake.</p>' +
