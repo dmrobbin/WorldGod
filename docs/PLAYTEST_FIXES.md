@@ -47,3 +47,5 @@ P5 and P6 change the same main and fight screens, so they go to one agent in tur
 - **Moving:** each step is a vote. With a player in the party only players vote (the computer members' favourites are suggestions); the most votes wins and a tie is a seeded coin flip. A computer party votes by preference (new rooms first, a hurt voter wants a warm light or a glint, the boss last, badly hurt wants out). The way out is the start room; a castle's sealed rooms shut behind the party. No fight-or-run question remains on a map; a computer party still flees from a fight it is losing.
 - **Old dungeons:** a dungeon with no map (an old save, or rooms edited by hand) still plays as a line with the old questions.
 - **Time:** unchanged and set at the door (3 beats a room of the dungeon, start room included), because the run is played when the party comes out.
+
+**Approved by Daryl (2026-12-18):** all ten P8 decisions above stand as built, including time set at the door (3 beats per room), plurality voting with a coin flip only on ties, all-CPU parties keeping the in-fight flee, CPU retreat via the start room, and rooms (camps included) met once.
