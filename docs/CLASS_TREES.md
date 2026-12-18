@@ -235,3 +235,12 @@ Charm stays a stop (a charmed foe skips its turns; it never fights for the party
     immunity, 2 turns).
 
 **The arcane family is complete** (Arcanist, Warder and Enchanter trees).
+
+## Martial family: shape (2026-12-18)
+
+- **Ranged:** a new basic **Archer** with its own tree, and a ranged advanced branch from the light-blade basic class.
+- **Skirmisher and Duelist merge** into one light-blade basic class; its branches include Shadowstalker (stealth) and
+  Fencing Master (dueling).
+- **Branching:** the most generalist martial class gets advanced classes by weapon weight (light, medium, heavy). The
+  other trees keep one advanced branch each unless a session finds a reason.
+- One tree per session.
