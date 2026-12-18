@@ -365,20 +365,36 @@ li.shut .scroll { border: 0; border-top: 1px solid var(--line); max-height: 18re
 #view-combat .init .is-now.side-foes { background: var(--danger); color: var(--danger-ink); border-color: var(--danger); box-shadow: 0 0 10px rgba(255, 125, 134, 0.4); }
 #view-combat .init .is-now .ix, #view-combat .init .is-now .sd { color: inherit; }
 #view-combat .init .is-fallen { opacity: .4; text-decoration: line-through; }
-#view-combat .init li { min-height: 56px; }
+#view-combat .init li { min-height: 48px; }
 #fxFight { min-width: 0; }   /* a grid item of the view: without this a long turn order (five or more fighters) widens the whole page instead of scrolling inside its strip */
-.fx-roundsum { margin: var(--s2) 0; min-height: 1.5em; padding: 0 var(--s3); color: var(--ink); font: 700 var(--fs-small) var(--mono); letter-spacing: .04em; }
+.fx-roundsum { margin: var(--s1) 0; min-height: 1.5em; padding: 0 var(--s3); color: var(--ink); font: 700 var(--fs-small) var(--mono); letter-spacing: .04em; }
 .fx-roundsum:empty::before { content: " "; }
 .fx-roundsum b { color: var(--accent); }
 
-/* The grid: boxes on the left; action card, command and log on the right. On a phone the card and the command come first. */
-.fx-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-areas: "boxes card" "boxes cmd" "boxes log"; grid-template-rows: auto auto 1fr; gap: var(--gap); align-items: start; }
-.fx-grid > .boxes { grid-area: boxes; display: grid; gap: var(--gap); }
+/* The grid, top to bottom: the fighters in one row; what just happened (the last five); the command, as columns across; what happened in the fight.
+   On a phone it is one stack, with the card and the command first. */
+.fx-grid { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "boxes" "card" "cmd" "log"; gap: var(--gap); align-items: start; }
+.fx-grid > .boxes { grid-area: boxes; display: flex; gap: var(--gap); align-items: stretch; }
+.fx-grid > .boxes > section { flex: var(--n, 1) 1 0; min-width: 0; }
+.fx-grid > .boxes ul { display: flex; flex-wrap: wrap; }
+.fx-grid > .boxes .unit { flex: 1 1 140px; min-width: 0; }
+.fx-grid > .boxes .unit + .unit { border-left: 1px solid var(--line); }
 .fx-card { grid-area: card; } .fx-cmd { grid-area: cmd; } .fx-log { grid-area: log; }
-@media (max-width: 760px) { .fx-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "card" "cmd" "boxes" "log"; } }
+@media (max-width: 760px) {
+  .fx-grid { grid-template-areas: "card" "cmd" "boxes" "log"; }
+  .fx-grid > .boxes { display: grid; }
+  .fx-grid > .boxes .unit { flex-basis: 100%; }
+}
 
 /* Boxes */
 #view-combat .unit { position: relative; padding: 0; }
+/* in the one row a fighter's box is narrow: its flavour line is in its pop-up, and the name row may wrap */
+@media (min-width: 761px) {
+  #view-combat .boxes .foe-lore { display: none; }
+  #view-combat .boxes .foe-marks { font-size: var(--fs-small); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  #view-combat .boxes .unit .top .state { margin-left: auto; }
+  #view-combat .boxes .fx-intent { flex-wrap: wrap; overflow-wrap: normal; }
+}
 #view-combat .unit-btn { all: unset; box-sizing: border-box; display: grid; gap: 6px; width: 100%; padding: var(--s3) var(--s4); cursor: default; }
 #view-combat .unit-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
 #view-combat .unit.can-target .unit-btn { cursor: pointer; }
@@ -409,13 +425,15 @@ li.shut .scroll { border: 0; border-top: 1px solid var(--line); max-height: 18re
 .fx-intent .to { color: var(--muted); }
 #view-combat .unit.aimed { box-shadow: inset 0 0 0 1px var(--danger); }
 #view-combat .unit.aimed.active { box-shadow: inset 3px 0 0 var(--accent), inset 0 0 0 1px var(--danger); }
-#view-combat .float-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-#view-combat .float { position: absolute; right: var(--s4); top: 6px; font: 800 1.5rem/1 var(--mono); color: var(--ink); text-shadow: 0 0 8px rgba(0, 0, 0, .8), 0 0 2px #000; }
+/* Floating numbers have a strip of their own in each box, between the name and the bar: several at once (damage, a status, a fall) sit side by side, and none
+   can land on the condition word or on another. The strip keeps its height whether or not there is a number in it, so nothing below it jumps. */
+#view-combat .float-layer { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px var(--s3); min-height: 1.5rem; pointer-events: none; }
+#view-combat .float { font: 800 1.25rem/1 var(--mono); color: var(--ink); text-shadow: 0 0 8px rgba(0, 0, 0, .8), 0 0 2px #000; white-space: nowrap; }
 #view-combat .float.ally { color: var(--danger); } #view-combat .float.heal { color: var(--good); } #view-combat .float.miss { color: var(--muted); font-size: 1rem; text-transform: uppercase; letter-spacing: .08em; }
 #view-combat .float.status { color: var(--accent); font-size: .875rem; text-transform: uppercase; letter-spacing: .06em; }
-#view-combat .float.crit { font-size: 2.25rem; color: var(--ink); }
-#view-combat .float.crit::after { content: "CRITICAL"; display: block; margin-top: 2px; font-size: .6875rem; letter-spacing: .16em; color: var(--accent-ink); background: var(--accent); padding: 2px 6px; text-align: center; }
-#view-combat .float.fall { color: var(--danger); font-size: 1.125rem; text-transform: uppercase; letter-spacing: .1em; top: 34px; }
+#view-combat .float.crit { font-size: 1.5rem; color: var(--ink); }
+#view-combat .float.crit::after { content: "CRIT"; margin-left: 6px; vertical-align: .25em; font-size: .625rem; letter-spacing: .16em; color: var(--accent-ink); background: var(--accent); padding: 2px 5px; }
+#view-combat .float.fall { color: var(--danger); font-size: 1rem; text-transform: uppercase; letter-spacing: .1em; }
 /* The popover: one shared box for every hover, focus or tap note. It lives on <body>, so no window edge can clip it, and it is opaque and above everything. */
 .fx-tip { position: fixed; z-index: 9999; left: 0; top: 0; width: max-content; max-width: min(340px, calc(100vw - 16px)); box-sizing: border-box; padding: var(--s3) var(--s4); display: grid; gap: 4px; overflow-y: auto; pointer-events: none;
   background: var(--panel-solid); border: 1px solid var(--line-hi); border-left-width: 4px; box-shadow: 0 0 0 1px #05070b, 0 12px 30px rgba(0, 0, 0, .8); font-size: var(--fs-small); line-height: 1.4; color: var(--ink); }
@@ -435,28 +453,44 @@ li.shut .scroll { border: 0; border-top: 1px solid var(--line); max-height: 18re
 @keyframes fx-tipin { from { opacity: 0; } to { opacity: 1; } }
 
 /* The action card */
-.fx-card .fx-body { padding: var(--s3) var(--s4) var(--s4); display: grid; gap: var(--s2); min-height: 152px; align-content: start; }
-.fx-card .who { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; }
-.fx-card .who b { font-size: var(--fs-title); }
-.fx-card .what { font-size: 1.125rem; line-height: 1.35; font-weight: 600; }
-.fx-card .res { display: grid; gap: 4px; }
-.fx-card .res li { display: flex; gap: var(--s2); flex-wrap: wrap; align-items: baseline; padding: 4px var(--s2); border-left: 3px solid var(--line); background: rgba(255, 255, 255, .03); }
-.fx-card .res .amt { font: 800 1.25rem var(--mono); }
+/* the last five things shown, newest first and brightest, one row each: who, what, then the result on each target. Room for all five is kept, so the command under it does not move. */
+.fx-card .fx-body { padding: var(--s2) 0 var(--s2); }
+.fx-recent { display: grid; align-content: start; min-height: calc(5 * 2.25rem); }
+.fx-recent .ev { display: flex; flex-wrap: wrap; align-items: center; gap: 2px var(--s3); min-height: 2.25rem; padding: 3px var(--s4); border-left: 3px solid transparent; color: var(--muted); font-size: var(--fs-small); }
+.fx-recent .ev + .ev { border-top: 1px solid var(--line); }
+.fx-recent .ev.now { color: var(--ink); background: rgba(90, 169, 255, .08); border-left-color: var(--accent); font-size: 1rem; }
+.fx-card .who { display: flex; align-items: center; gap: var(--s2); flex: 0 0 6.5rem; }
+.fx-card .what { flex: 1 1 14rem; line-height: 1.35; font-weight: 600; }
+.fx-card .hint { flex: 0 1 auto; margin: 0; }
+.fx-card .res { display: flex; flex-wrap: wrap; gap: 4px var(--s2); flex: 0 1 auto; }
+.fx-card .res li { display: flex; gap: var(--s2); align-items: baseline; padding: 2px var(--s2); border-left: 3px solid var(--line); background: rgba(255, 255, 255, .03); }
+.fx-card .res .amt { font: 800 1.125rem var(--mono); }
 .fx-card .res .amt.heal { color: var(--good); } .fx-card .res .amt.dmg { color: var(--ink); } .fx-card .res .amt.miss { color: var(--muted); font-size: var(--fs-body); }
 .fx-card .side-party-card { color: var(--accent); } .fx-card .side-foes-card { color: var(--danger); }
-.fx-card.crit { --c: var(--line-hi); } .fx-card.crit .what { color: var(--accent); }
+.fx-card.crit { --c: var(--line-hi); } .fx-card.crit .ev.now .what { color: var(--accent); }
 .fx-card.fall { --c: var(--danger); }
 
 .fx-card.win { --c: var(--good); } .fx-card.win .fx-body { background: linear-gradient(180deg, rgba(127, 224, 168, .12), transparent); }
-.fx-card .big { font: 800 2rem/1 var(--sans); letter-spacing: .04em; text-transform: uppercase; }
+.fx-card .big { font: 800 1.5rem/1 var(--sans); letter-spacing: .04em; text-transform: uppercase; }
 .fx-card.win .big { color: var(--good); }
 .fx-card .lineup { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); }
 .fx-card .lineup ul { display: grid; gap: 2px; font-size: var(--fs-small); }
 .fx-card .lineup small { color: var(--muted); }
 @media (max-width: 480px) { .fx-card .lineup { grid-template-columns: 1fr; } }
 
-/* The command window */
+/* The command window: the groups are columns across the window, each listing its options downwards (one stack on a phone) */
 .fx-cmd { scroll-margin-top: var(--s2); }
+.cmd-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
+.cmd-cols.has-abil { grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, 1fr); }
+.cmd-col + .cmd-col { border-left: 1px solid var(--line); }
+.cmd-col .cmd-group-t { border-top: 0; }
+/* a column is narrow: no row numbers there (they are not shortcuts), and the icon and the cost take little room */
+.cmd-col .row-btn { grid-template-columns: 1.4em minmax(0, 1fr) auto; gap: 0 var(--s2); padding: var(--s2) var(--s3); }
+.cmd-col .row-btn::before { display: none; }
+.cmd-col .row-plain { grid-template-columns: minmax(0, 1fr); padding: var(--s2) var(--s3); }
+.cmd-col .row-plain::before { display: none; }
+.cmd-col .row-btn .t small.reason::before { content: none; }
+@media (max-width: 760px) { .cmd-cols, .cmd-cols.has-abil { grid-template-columns: minmax(0, 1fr); } .cmd-col + .cmd-col { border-left: 0; } .cmd-col .cmd-group-t { border-top: 1px solid var(--line); } }
 .fx-cmd .fx-sub { padding: var(--s2) var(--s4); color: var(--muted); font-size: var(--fs-small); }
 .fx-target { display: flex; flex-wrap: wrap; gap: var(--s2); padding: var(--s2) var(--s4) var(--s3); border: 0; margin: 0; }
 .fx-target legend { padding: var(--s2) var(--s4) var(--s1); float: left; width: 100%; font: 700 var(--fs-label)/1.2 var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--muted); margin-left: calc(-1 * var(--s4)); }
@@ -540,8 +574,8 @@ li.shut .scroll { border: 0; border-top: 1px solid var(--line); max-height: 18re
 /* Motion: only when the player has not asked for less (the checkbox above previews that) */
 #view-combat .float { animation: fx-float 1.3s cubic-bezier(.2, .8, .3, 1) both; }
 #view-combat .float.crit { animation: fx-pop 1.5s cubic-bezier(.2, .8, .3, 1) both; }
-@keyframes fx-float { 0% { opacity: 0; transform: translateY(10px) scale(.8); } 15% { opacity: 1; transform: translateY(0) scale(1.1); } 100% { opacity: 0; transform: translateY(-22px); } }
-@keyframes fx-pop { 0% { opacity: 0; transform: scale(.5); } 15% { opacity: 1; transform: scale(1.35); } 30% { transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-18px); } }
+@keyframes fx-float { 0% { opacity: 0; transform: translateY(6px) scale(.8); } 15% { opacity: 1; transform: translateY(0) scale(1.1); } 75% { opacity: 1; } 100% { opacity: 0; transform: translateY(-3px); } }
+@keyframes fx-pop { 0% { opacity: 0; transform: scale(.5); } 15% { opacity: 1; transform: scale(1.25); } 30% { transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-3px); } }
 #view-combat .unit.hit .unit-btn { animation: fx-shake .35s linear; }
 #view-combat .unit.crit-hit .unit-btn { animation: fx-shake .5s linear; }
 #view-combat .unit.fell .unit-btn { animation: fx-fall .7s ease-out both; }
@@ -1239,6 +1273,23 @@ li[aria-selected="true"] > .ct-row { border-color: var(--line-hi); border-left-c
 .pm-person circle { fill: var(--panel-solid); stroke: var(--ink); stroke-width: 1.5; } .pm-pl { fill: var(--ink); font-family: var(--mono); font-weight: 800; }
 .pm-legend .k.who { border-radius: 50%; clip-path: none; width: 10px; background: var(--panel-solid); border-color: var(--ink); }
 .pm-place.st:hover polygon { fill: var(--hover); }
+/* the context decides the right column's order on a desktop (screen_main.js setContext): at a dungeon's mouth the dungeon leads, then what can be
+   done here; in a room the actions lead; at the square and in the open the places lead, as they are drawn */
+.dg-here { display: grid; gap: var(--s2); padding: var(--s3) var(--s3) var(--s3); border-left: 3px solid var(--accent); background: var(--panel-solid); }
+.dg-here .t { display: grid; gap: 2px; margin: 0; }
+.dg-here .t b { font-size: 1.125rem; } .dg-here .t small { color: var(--muted); }
+.dg-here .acts { display: flex; flex-wrap: wrap; gap: var(--s2); } .dg-here .acts .btn { flex: 1 1 auto; justify-content: center; }
+.dg-here .btn .tm { margin-left: var(--s2); color: var(--muted); font-size: .75rem; }
+@media (min-width: 761px) and (max-width: 1100px) {
+  /* a dungeon's mouth has no map to show: the options come first, left, and the map card (nothing but a line) and the log go under them */
+  #view-home[data-ctx="dungeon"] .main-side { grid-column: 1; grid-row: 1; }
+  #view-home[data-ctx="dungeon"] .main-left { grid-column: 2; grid-row: 1; }
+  #view-home[data-ctx="dungeon"] .main-centre { grid-row: 2; }
+}
+@media (min-width: 761px) {
+  #view-home[data-ctx="dungeon"] .main-side .main-dungeons { order: -2; }
+  #view-home[data-ctx="dungeon"] .main-side .main-actions { order: -1; }
+}
 /* in a room the actions come first in the right column, and the places are folded away until asked for */
 #view-home[data-map="interior"] .main-side .main-actions { order: -1; }
 @media (max-width: 760px) {

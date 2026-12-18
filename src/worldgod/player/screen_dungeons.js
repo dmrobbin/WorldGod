@@ -285,13 +285,19 @@
     $('runBody').innerHTML = runCardHtml(s);
     if (!$('runDialog').open) $('runDialog').showModal();
     $('runClose').focus();
-    try { localStorage.setItem('worldgod.runSeen', s.dungeon + '|' + s.beat); } catch (error) { /* a private window keeps no record: the card may show again */ }
+    runKnown = s.dungeon + '|' + s.beat;
   };
-  // A run that ended in a fight is answered by the rooms view, not the skip: its card shows once (the last run seen is remembered).
+  // A run's card shows once, when the run ends in this game on this page. The first run the page is told of is only noted (a page that opens on an old run, a reload,
+  // or a save that was just loaded is not an ending), and a later one that differs is new: it ended while the page was open. A run that ended in a fight is answered by
+  // the rooms view, not the skip, so this is how its card is found. (It used to be remembered in localStorage by dungeon and beat, which belongs to the browser and not to
+  // the game: a save loaded over a later game showed its old run's card again.)
+  let runKnown;   // undefined until the page has been told of its first run; then the last run it knows of
+  WG.forgetRuns = function () { runKnown = undefined; };   // the world was replaced (a save loaded): the next run it is told of is the new world's, not news
   function showRunOnce(s) {
-    let seen = null;
-    try { seen = localStorage.getItem('worldgod.runSeen'); } catch (error) { seen = null; }
-    if (seen !== s.dungeon + '|' + s.beat) WG.showRunCard(s);
+    const key = s.dungeon + '|' + s.beat;
+    if (runKnown === undefined) { runKnown = key; return; }
+    if (key !== runKnown) WG.showRunCard(s);
+    runKnown = key;
   }
   $('runClose').addEventListener('click', () => $('runDialog').close());
 
@@ -299,6 +305,7 @@
     let j;
     try { j = await WG.get('/api/player/rooms?player=' + WG.PLAYER); } catch (error) { return; }
     if (j.run && j.run.summary) showRunOnce(j.run.summary);
+    if (!j.run && runKnown === undefined) runKnown = null;   // told of no run yet: the first one to end is news
     if (!j.run) { $('runRooms').innerHTML = '<p class="muted">You have not been into a dungeon yet.</p>'; return; }
     const run = j.run;
     $('runRooms').innerHTML = '<p><strong>' + esc(WG.pretty(run.theme)) + '</strong>, cycle ' + esc(run.cycle) +

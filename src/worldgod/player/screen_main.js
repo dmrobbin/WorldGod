@@ -18,7 +18,8 @@
   function topActions(s, loc) {
     const menu = WG.town.verbList('');   // the same deduped list the place screen shows
     const goal = s.goal && s.goal.step && s.goal.step.kind === 'action' ? s.goal.step.action : null;
-    const rank = e => (e.action === 'collect_gear' ? 0 : e.eligible ? (e.action === 'stow_piece' ? 2 : e.action === goal ? 0.5 : 1) : 3);
+    // taking off gear and parting ways are open but never the thing to do first: they sink below what the place is for
+    const rank = e => (e.action === 'collect_gear' ? 0 : e.eligible ? (e.action === 'stow_piece' || e.action === 'part_ways' ? 2 : e.action === goal ? 0.5 : 1) : 3);
     // inside a place the map's stations come first, in the server's classes (placemap.slot_of): the place's own services, then the jobs here,
     // then the anywhere-actions, which get no station. Within a class the goal's action leads, then finished work to collect, then what is open,
     // then what is locked (a locked service still has its station, so the player sees what the place offers).
@@ -171,16 +172,40 @@
     if (/^Find companions/.test(n.label || '')) return 'Find companions';
     return n.kind === 'move' ? 'Go there' : 'Prepare';
   }
+  // The way out of a dungeon's mouth: the walk to the country round it (the zone crumb of the trail), else one level out.
+  function leaveStep(loc) {
+    const trail = (loc && loc.trail) || [];
+    return trail.filter(t => t.go && (t.kind === 'zone' || t.kind === 'site')).sort((a, b) => (a.kind === 'zone' ? 0 : 1) - (b.kind === 'zone' ? 0 : 1))[0] || null;
+  }
+  // The card for the dungeon you stand at: what it is, then the three things to do about it, all one press away.
+  function hereCard(x, loc) {
+    const small = (x.where ? x.where : '') + ' · you are at its mouth' + (x.inside ? ' · about ' + x.inside.label + ' inside' : '') + (x.taken ? ' · taken by another party' : '');
+    const out = leaveStep(loc), why = loc && loc.shift ? WG.shiftReason(loc) : '';
+    const time = out ? (out.go.time ? out.go.time.label : WG.minutesText(out.go.beats)) : '';
+    return '<div class="dg-here"><p class="t"><b>' + esc(WG.pretty(x.theme)) + '</b><small>' + esc(small) + '</small>' + (x.can_enter ? '' : '<small class="reason">' + esc(x.why_not) + '</small>') + '</p>' +
+      '<div class="acts">' +
+      '<button type="button" class="btn primary" data-fkey="md-' + esc(x.id) + '" data-dungeon="' + esc(x.id) + '">' + esc(x.can_enter ? 'Enter' : dungeonVerb(x.next_step)) + '</button>' +
+      '<button type="button" class="btn" data-fkey="md-party" data-open-party="1">Party</button>' +
+      (out ? '<button type="button" class="btn quiet" data-fkey="md-leave" data-trail-go="' + esc(JSON.stringify(out.go.to)) + '" data-trail-name="' + esc(out.name) + '"' + (why ? ' aria-disabled="true"' : '') +
+        ' title="' + esc((why || 'Walk out to ' + out.name) + ' (' + time + ')') + '">Leave<span class="tm">' + esc(time) + '</span></button>' : '') +
+      '</div>' +
+      (!x.can_enter && x.next_step && x.next_step.kind !== 'info' ? '<div class="acts"><button type="button" class="btn sm" data-dstep="' + esc(JSON.stringify(x.next_step)) + '">' + esc(x.next_step.label) + '</button></div>' : '') +
+      '</div>';
+  }
   WG.drawMainDungeons = function () {
     const d = WG.dungeonData, box = $('mainDungeons');
     if (!d || !box) return;
+    setContext();
     WG.keepFocus(box, () => {
       if (!d.dungeons.length) {
         box.innerHTML = '<p class="hint">No dungeon is known to you yet. Read the notice board at the guild hall, or ask about rumours at an inn.</p>' +
           (d.next_step && d.next_step.kind !== 'info' ? '<div class="acts"><button type="button" class="btn primary" data-dstep="' + esc(JSON.stringify(d.next_step)) + '">' + esc(d.next_step.label) + '</button></div>' : '');
         return;
       }
-      box.innerHTML = '<ul class="rows">' + d.dungeons.map(x => {
+      // the one you stand at leads, with its options on the card (enter, the party, leave); the rest follow as rows
+      const mouth = d.dungeons.find(x => x.here), loc = WG.state && WG.state.location;
+      const lead = mouth ? hereCard(mouth, loc) : '';
+      box.innerHTML = lead + (d.dungeons.length > (mouth ? 1 : 0) ? '<ul class="rows">' : '<ul hidden>') + d.dungeons.filter(x => x !== mouth).map(x => {
         const at = !!x.here;
         const small = (x.where ? x.where : '') + (at ? ' · you are at its mouth' : x.time ? ' · ' + x.time.label + ' away' : '') + (x.inside ? ' · about ' + x.inside.label + ' inside' : '') + (x.taken ? ' · taken by another party' : '');
         const verb = x.can_enter ? 'Enter' : dungeonVerb(x.next_step);
@@ -191,6 +216,10 @@
     });
   };
   $('mainDungeons').addEventListener('click', async e => {
+    const lv = e.target.closest('[data-trail-go]');
+    if (lv) { if (lv.getAttribute('aria-disabled') !== 'true') WG.moveTo(JSON.parse(lv.dataset.trailGo), 'Walking to ' + lv.dataset.trailName); return; }
+    const pt = e.target.closest('[data-open-party]');
+    if (pt) { WG.open('win-party', pt); return; }
     const b = e.target.closest('[data-dungeon]');
     if (b) { WG.chooseDungeon(b.dataset.dungeon, b); return; }
     const s = e.target.closest('[data-dstep]');
@@ -221,6 +250,13 @@
   // The whole Main screen. Called after every state change, with the place screen, by WG.drawLocation.
   WG.drawStatus = function () { if (WG.state && WG.state.character && WG.state.numbers) drawStatus(WG.state); };   // the fight redraws it as each event is shown
 
+  // What the player stands at decides which card leads the right column (player.css, #view-home[data-ctx]): the mouth of a dungeon, a room
+  // with services, the town square, or the open country. Drawn with the Main screen and again when the dungeons arrive.
+  function setContext() {
+    const loc = WG.state && WG.state.location, d = WG.dungeonData, root = $('view-home');
+    if (!loc || !root) return;
+    root.dataset.ctx = d && d.dungeons.some(x => x.here) ? 'dungeon' : loc.map && loc.map.kind === 'interior' ? 'room' : loc.place ? 'town' : 'wild';
+  }
   WG.drawMain = function () {
     const s = WG.state;
     const loc = s && s.location;
@@ -232,6 +268,7 @@
     drawNearby(loc);
     drawFar(s, loc);
     drawEquip();
+    setContext();
     WG.placeMap.draw(loc);
   };
 

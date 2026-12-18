@@ -115,6 +115,7 @@
     if (!r.ok) { $('savesMsg').textContent = r.error; $('savesMsg').className = 'msg bad'; return; }
     $('savesMsg').textContent = '';
     WG.closeAll();                 // the world changed under every window: start from the page
+    if (WG.forgetRuns) WG.forgetRuns();   // and an old run in the loaded game is not a run that has just ended
     await WG.refresh();            // every screen reads the loaded world
     WG.toast('Save loaded', 'The world is back at ' + ((r.card && r.card.when) || 'that save') + '.');
   }

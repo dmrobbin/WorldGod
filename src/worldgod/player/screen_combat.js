@@ -103,7 +103,7 @@
     queue = []; history = []; F = {}; orderKeys = []; acted = new Set(); activeKey = null; round = 0; info = {};
     paused = false; decision = false; finished = false; skipping = false; target = null; pendingAbility = null; logRound = null; endEvent = null; decisionKey = ''; outroData = null;
     fightNo = no; cursor = -1;
-    $('foeList').innerHTML = ''; $('sideList').innerHTML = ''; $('combatOrder').innerHTML = ''; $('combatLog').innerHTML = ''; $('fxCardBody').textContent = '';
+    $('foeList').innerHTML = ''; $('sideList').innerHTML = ''; $('combatOrder').innerHTML = ''; $('combatLog').innerHTML = ''; $('fxCardBody').textContent = ''; recent = [];
     $('fxSum').textContent = ''; $('combatError').textContent = ''; $('combatCommands').innerHTML = ''; $('combatMsg').textContent = '';
     $('cmdHead').textContent = 'Command'; $('combatRound').textContent = 'Line-up';
     $('fxCard').className = 'window cool fx-card';
@@ -173,13 +173,15 @@
   }
 
   // ---- Words for events ------------------------------------------------------------------------------------------------
+  // Damage and healing are shown as whole numbers (the engine's are tenths: 19.4 is 19); a sliver is "<1", never a misleading 0.
+  const whole = q => { const r = Math.round(q); return q > 0 && r < 1 ? '<1' : String(r); };
   function resultParts(t) {
     const p = [];
-    if (t.result === 'crit') p.push('<b class="n">' + t.amount + '</b> damage, critical');
-    else if (t.result === 'hit') p.push('<b class="n">' + t.amount + '</b> damage');
+    if (t.result === 'crit') p.push('<b class="n">' + whole(t.amount) + '</b> damage, critical');
+    else if (t.result === 'hit') p.push('<b class="n">' + whole(t.amount) + '</b> damage');
     else if (t.result === 'miss') p.push('missed');
     else if (t.result === 'dodge') p.push('dodged');
-    else if (t.result === 'heal') p.push(t.healed ? 'healed <b class="n">' + t.healed + '</b>' : 'no effect');
+    else if (t.result === 'heal') p.push(t.healed ? 'healed <b class="n">' + whole(t.healed) + '</b>' : 'no effect');
     (t.statuses || []).forEach(s => p.push(stName(s.status).toLowerCase() + ' for ' + s.turns + ' turns'));
     if (t.fell) p.push('<b>falls</b>');
     return p;
@@ -223,8 +225,8 @@
     const li = document.createElement('li');
     li.className = 'unit side-' + f.side + ' enter'; li.dataset.key = f.key;
     li.innerHTML = '<button type="button" class="unit-btn" data-key="' + esc(f.key) + '" data-pop="unit:' + esc(f.key) + '"><span class="top"><b></b><span class="lv"></span><span class="tags"></span><span class="state num"></span></span>' +
-      '<span class="foe-lore" hidden></span><span class="foe-marks" hidden></span><span class="seg ' + (f.side === 'foes' ? 'foe' : 'hp') + '" role="meter" aria-valuemin="0" aria-valuemax="100"><span></span></span>' +
-      '<span class="mp-row" hidden><span class="lab">MP</span><span class="seg mp" role="meter" aria-valuemin="0" aria-valuemax="100"><span></span></span><span class="num"></span></span><span class="fx-chips"></span></button><span class="float-layer" aria-hidden="true"></span>';
+      '<span class="float-layer" aria-hidden="true"></span><span class="foe-lore" hidden></span><span class="foe-marks" hidden></span><span class="seg ' + (f.side === 'foes' ? 'foe' : 'hp') + '" role="meter" aria-valuemin="0" aria-valuemax="100"><span></span></span>' +
+      '<span class="mp-row" hidden><span class="lab">MP</span><span class="seg mp" role="meter" aria-valuemin="0" aria-valuemax="100"><span></span></span><span class="num"></span></span><span class="fx-chips"></span></button>';
     return li;
   }
   function updateBox(f) {
@@ -268,13 +270,14 @@
   function refreshAll() {
     Object.values(F).forEach(updateBox);
     $('foesN').textContent = standing('foes').length + ' standing'; $('sideN').textContent = standing('party').length + ' standing';
+    $('foesTitle').closest('section').style.setProperty('--n', Object.values(F).filter(f => f.side === 'foes').length || 1);    // each window's share of the row is its fighters
+    $('sideTitle').closest('section').style.setProperty('--n', Object.values(F).filter(f => f.side === 'party').length || 1);
     syncVitals();
     WG.fxTip.sync();
   }
   function floatOn(key, text, cls) {
     const li = document.querySelector('#view-combat .unit[data-key="' + key + '"]'); if (!li) return;
-    const el = document.createElement('span'); el.className = 'float ' + cls; el.textContent = text;
-    if (cls.indexOf('fall') >= 0 || cls.indexOf('status') >= 0) el.style.top = '34px';
+    const el = document.createElement('span'); el.className = 'float ' + cls; el.textContent = text;   // the strip lays them side by side: none sits on another, or on the condition word
     li.querySelector('.float-layer').appendChild(el);
     setTimeout(() => el.remove(), reduced() ? Math.max(900, dwell(null) * 0.8) : 1500);
   }
@@ -315,18 +318,26 @@
   }
 
   // ---- The action card -------------------------------------------------------------------------------------------------
-  function setCard(html, cls) { const c = $('fxCard'); c.className = 'window cool fx-card' + (cls ? ' ' + cls : ''); void c.offsetWidth; $('fxCardBody').innerHTML = html; }
+  // "What just happened" holds the last five things shown, newest first: each turn is one row (who, what, the result on each target).
+  const RECENT = 5;
+  let recent = [];
+  function drawCard() {
+    const c = $('fxCard'), now = recent[0];
+    c.className = 'window cool fx-card' + (now && now.cls ? ' ' + now.cls : ''); void c.offsetWidth;
+    $('fxCardBody').innerHTML = '<ol class="fx-recent">' + recent.map((r, i) => '<li class="ev' + (i === 0 ? ' now' : '') + '">' + r.html + '</li>').join('') + '</ol>';
+  }
+  function setCard(html, cls) { recent.unshift({html: html, cls: cls}); recent.length = Math.min(recent.length, RECENT); drawCard(); }
   function cardTurn(e) {
     const crit = e.targets.some(t => t.result === 'crit'), fell = e.targets.some(t => t.fell);
     const named = e.action === 'blow' || e.action === 'ability';
     const what = named ? esc(dn(e.actor)) + (e.action === 'blow' ? ' strikes ' : ' uses <b>' + esc(e.label) + '</b> on ') + e.targets.map(t => esc(dn(t.key))).join(' and ') : esc(logSentence(e).replace(/<[^>]*>/g, '').replace(/\.$/, ''));
     const res = e.targets.map(t => '<li style="border-left-color:' + (t.side === 'foes' ? 'var(--danger)' : 'var(--accent)') + '"><b>' + esc(dn(t.key)) + '</b> ' +
-      (t.amount ? '<span class="amt dmg">' + t.amount + '</span><span>damage' + (t.result === 'crit' ? ', <b style="color:var(--accent)">critical hit</b>' : '') + '</span>' :
-       t.result === 'miss' ? '<span class="amt miss">Missed</span>' : t.result === 'dodge' ? '<span class="amt miss">Dodged</span>' : t.healed ? '<span class="amt heal">+' + t.healed + '</span><span>healed</span>' : '') +
+      (t.amount ? '<span class="amt dmg">' + whole(t.amount) + '</span><span>damage' + (t.result === 'crit' ? ', <b style="color:var(--accent)">critical hit</b>' : '') + '</span>' :
+       t.result === 'miss' ? '<span class="amt miss">Missed</span>' : t.result === 'dodge' ? '<span class="amt miss">Dodged</span>' : t.healed ? '<span class="amt heal">+' + whole(t.healed) + '</span><span>healed</span>' : '') +
       (t.statuses || []).map(s => '<span class="fx-st ' + stKind(s.status) + '">' + esc(stName(s.status)) + ' <b>' + s.turns + '</b> turns</span>').join(' ') +
       (t.fell ? ' <span class="tag foe">' + (t.side === 'foes' ? 'Down' : 'Falls') + '</span>' : '') + '</li>').join('');
-    setCard('<div class="who"><span class="lab side-' + e.side + '-card">' + (e.side === 'foes' ? 'Foe' : mine(e.actor) ? 'You' : 'Your side') + '</span><b>' + esc(dn(e.actor)) + '</b>' + (crit ? '<span class="tag">Critical</span>' : '') + '</div>' +
-      '<p class="what">' + what + '</p>' + (res ? '<ul class="res">' + res + '</ul>' : ''), (crit ? 'crit' : '') + (fell ? ' fall' : ''));
+    setCard('<span class="who"><span class="lab side-' + e.side + '-card">' + (e.side === 'foes' ? 'Foe' : mine(e.actor) ? 'You' : 'Your side') + '</span>' + (crit ? '<span class="tag">Critical</span>' : '') + '</span>' +
+      '<span class="what">' + what + '</span>' + (res ? '<ul class="res">' + res + '</ul>' : ''), (crit ? 'crit' : '') + (fell ? ' fall' : ''));
   }
 
   // ---- Applying one event ----------------------------------------------------------------------------------------------
@@ -351,15 +362,15 @@
       e.fighters.forEach(f => { $(f.side === 'foes' ? 'foeList' : 'sideList').appendChild(buildBox(f)); });
       $('fxTitle').firstChild.textContent = (e.where ? 'Fight in ' + e.where : e.kind === 'wild' ? 'Fight on the road' : 'Fight') + ' ';
       refreshAll(); renderStrip();
-      setCard('<p class="lab">Line-up</p><p class="what">' + e.fighters.filter(f => f.side === 'party').map(f => esc(dn(f.key))).join(', ') + ' against ' + e.fighters.filter(f => f.side === 'foes').map(f => esc(dn(f.key))).join(', ') + '.</p>' +
-        '<p class="hint">Turn order: ' + e.fighters.map(f => esc(dn(f.key))).join(', ') + '.</p>', '');
+      setCard('<span class="who"><span class="lab">Line-up</span></span><span class="what">' + e.fighters.filter(f => f.side === 'party').map(f => esc(dn(f.key))).join(', ') + ' against ' + e.fighters.filter(f => f.side === 'foes').map(f => esc(dn(f.key))).join(', ') + '.</span>' +
+        '<span class="hint">Turn order: ' + e.fighters.map(f => esc(dn(f.key))).join(', ') + '.</span>', '');
       (info.scene || []).forEach(t => addLog('<b>' + esc(t) + '</b>', 'scene'));
       addLog('<b>Line-up.</b> ' + e.fighters.filter(f => f.side === 'party').map(f => esc(dn(f.key))).join(', ') + ' against ' + e.fighters.filter(f => f.side === 'foes').map(f => esc(dn(f.key))).join(', ') + '.');
       $('combatRound').textContent = 'Line-up';
     } else if (e.type === 'round_start') {
       round = e.round; orderKeys = e.order; acted = new Set(); activeKey = null;
       newRound(e.round); $('combatRound').textContent = 'Round ' + e.round; $('fxSum').textContent = '';
-      setCard('<p class="big" style="font-size:1.5rem">Round ' + e.round + '</p><p class="hint">Order: ' + e.order.map(k => esc(dn(k))).join(', ') + '.</p>', '');
+      setCard('<span class="who"><span class="lab">Round ' + e.round + '</span></span><span class="what">A new round begins.</span><span class="hint">Order: ' + e.order.map(k => esc(dn(k))).join(', ') + '.</span>', '');
       refreshAll(); renderStrip();
     } else if (e.type === 'intent') {
       // What a foe means to do next is a forecast, not something that happened: it sits on the foe as a small "Next" tag (updateBox), is said again on the
@@ -383,15 +394,15 @@
         if (e.targets.every(t => t.key !== e.actor)) a.status = aa.status || [];   // the actor's own statuses count down
       }
       refreshAll(); renderStrip(); cardTurn(e);
-      if (lost) $('fxCardBody').insertAdjacentHTML('beforeend', '<p class="hint">What it meant to do comes to nothing.</p>');
+      if (lost) { recent[0].html += '<span class="hint">What it meant to do comes to nothing.</span>'; drawCard(); }
       addLog((mine(e.actor) ? '<span class="mk">You</span>' : '') + safeSentence(e), 'side-' + e.side + (mine(e.actor) ? ' you' : '') + (e.targets.some(t => t.result === 'crit') ? ' crit' : ''));
       if (!instant) e.targets.forEach(t => {
         const ally = t.side === 'party';
-        if (t.result === 'crit') floatOn(t.key, '-' + t.amount, 'crit');
-        else if (t.amount) floatOn(t.key, '-' + t.amount, ally ? 'ally' : '');
+        if (t.result === 'crit') floatOn(t.key, '-' + whole(t.amount), 'crit');
+        else if (t.amount) floatOn(t.key, '-' + whole(t.amount), ally ? 'ally' : '');
         else if (t.result === 'miss') floatOn(t.key, 'Miss', 'miss');
         else if (t.result === 'dodge') floatOn(t.key, 'Dodge', 'miss');
-        else if (t.healed) floatOn(t.key, '+' + t.healed, 'heal');
+        else if (t.healed) floatOn(t.key, '+' + whole(t.healed), 'heal');
         (t.statuses || []).forEach(s => floatOn(t.key, stName(s.status) + ' ' + s.turns, 'status'));
         if (t.fell) floatOn(t.key, ally ? 'Falls' : 'Down', 'fall');
         if (t.amount) hitFlash(t.key, t.result === 'crit', t.fell);
@@ -400,21 +411,21 @@
       const f = F[e.actor]; activeKey = e.actor;
       if (f) { if (f.side === 'party') f.hp = e.hp_after; else { f.fraction = e.fraction; f.condition = e.condition; } if (e.fell) f.down = true; }
       refreshAll(); renderStrip();
-      const said = e.heal ? esc(dn(e.actor)) + ' recovers <b>' + e.amount + '</b> from ' + esc(e.status) + '.' : esc(dn(e.actor)) + ' takes <b>' + e.amount + '</b> from ' + esc(e.status) + '.';
-      setCard('<div class="who"><b>' + esc(dn(e.actor)) + '</b></div><p class="what">' + said + '</p>', '');
+      const said = e.heal ? esc(dn(e.actor)) + ' recovers <b>' + whole(e.amount) + '</b> from ' + esc(e.status) + '.' : esc(dn(e.actor)) + ' takes <b>' + whole(e.amount) + '</b> from ' + esc(e.status) + '.';
+      setCard('<span class="who"><span class="lab">' + (e.heal ? 'Recovery' : 'Over time') + '</span></span><span class="what">' + said + '</span>', '');
       addLog(said, 'side-' + e.side + ' tick');
-      if (!instant) floatOn(e.actor, (e.heal ? '+' : '-') + e.amount, e.heal ? 'heal' : 'ally');
+      if (!instant) floatOn(e.actor, (e.heal ? '+' : '-') + whole(e.amount), e.heal ? 'heal' : 'ally');
     } else if (e.type === 'round_end') {
       activeKey = null; renderStrip(); refreshAll();
       const dealt = Math.round(e.damage.party), took = Math.round(e.damage.foes);
       $('fxSum').innerHTML = 'Round ' + e.round + ': you dealt <b>' + dealt + '</b>, took <b>' + took + '</b>.';
       if (logRound) logRound.querySelector('.sum').textContent = 'You dealt ' + dealt + ', took ' + took;
-      setCard('<p class="what">Round ' + e.round + ': you dealt ' + dealt + ', took ' + took + '.</p>', '');
+      setCard('<span class="who"><span class="lab">Round ' + e.round + ' over</span></span><span class="what">You dealt ' + dealt + ' and took ' + took + '.</span>', '');
     } else if (e.type === 'end') {
       activeKey = null; renderStrip(); refreshAll();
       const won = e.winner === 'party';
-      setCard('<p class="big">' + (won ? 'Victory' : e.winner === 'fled' ? 'You got away' : e.winner === 'foes' ? 'Defeated' : 'No winner') + '</p>' +
-        '<p class="what">' + (won ? 'Every foe is down, after ' + e.rounds + ' round' + (e.rounds === 1 ? '' : 's') + '.' : e.winner === 'fled' ? 'The fight is left behind.' : '') + '</p>', won ? 'win' : 'fall');
+      setCard('<span class="who"><span class="big">' + (won ? 'Victory' : e.winner === 'fled' ? 'You got away' : e.winner === 'foes' ? 'Defeated' : 'No winner') + '</span></span>' +
+        '<span class="what">' + (won ? 'Every foe is down, after ' + e.rounds + ' round' + (e.rounds === 1 ? '' : 's') + '.' : e.winner === 'fled' ? 'The fight is left behind.' : '') + '</span>', won ? 'win' : 'fall');
       addLog('<b>' + (won ? 'Victory.' : e.winner === 'fled' ? 'The party got away.' : 'The fight is over.') + '</b>', 'side-party');
       $('combatRound').textContent = won ? 'Won in ' + e.rounds + ' round' + (e.rounds === 1 ? '' : 's') : e.winner === 'fled' ? 'Left' : 'Over';
     }
@@ -514,9 +525,11 @@
     $('cmdHead').textContent = 'Command · ' + dn(waitView.actor);
     drawCommands(); updateControls();
     $('cmdHead').focus({preventScroll: true});
-    if (window.matchMedia('(max-width: 760px)').matches) {   // on a phone the command window is well below the strip and the boxes: bring it up for the player's turn
-      const r = $('fxCmd').getBoundingClientRect();
+    const r = $('fxCmd').getBoundingClientRect(), phone = window.matchMedia('(max-width: 760px)').matches;
+    if (phone) {   // on a phone the command window is well below the strip and the boxes: bring it up for the player's turn
       if (r.top > window.innerHeight * 0.6 || r.top < 0) $('fxCmd').scrollIntoView({block: 'start', behavior: reduced() ? 'instant' : 'smooth'});
+    } else if (r.bottom > window.innerHeight || r.top < 0) {   // on a desktop it sits under the fighters and the card: show all of it if it fits (the fighters stay in view above it)
+      $('fxCmd').scrollIntoView({block: r.height > window.innerHeight ? 'start' : 'end', behavior: reduced() ? 'instant' : 'smooth'});
     }
   }
   function syncTargets() {
@@ -566,14 +579,14 @@
       ? (can.potion_targets || []).map(key => row('flask', key === v.actor ? 'Drink a potion' : 'Give ' + dn(key) + ' a potion',
           left != null ? left + ' left' : '', '', 'data-potion="' + esc(key) + '" data-pop="potion" data-pop-touch="no"', '', 'p-' + key)).join('')
       : row('flask', 'Drink a potion', '', '', 'data-none="1" data-pop="potion"', (left === 0 || can.potions === 0) ? 'No potions' : 'No one is hurt', 'p-none');
-    box.innerHTML = '<div class="indexed">' + chips +
-      '<h4 class="cmd-group-t">Attack</h4><ul class="rows">' + strike + '</ul>' +
-      ((v.abilities || []).length ? '<h4 class="cmd-group-t">Abilities</h4><ul class="rows">' + abil + '</ul>' : '') +
-      '<h4 class="cmd-group-t">Items</h4><ul class="rows">' + potions + '</ul>' +
-      '<h4 class="cmd-group-t">Guard or flee</h4><ul class="rows">' +
-      row('shield', 'Brace', braceNote(), '', 'data-brace="1" data-pop="brace" data-pop-touch="no"', '', 'brace') +
-      row(can.retreat ? 'exit' : 'lock', 'Retreat', '', '', 'data-retreat="1" data-pop="retreat"' + (can.retreat ? ' data-pop-touch="no"' : ''), can.retreat ? '' : 'There is no retreat from this fight.', 'retreat') +
-      '</ul></div>';
+    // the groups are columns across the window on a desktop (each lists its options downwards) and one stack on a phone
+    const col = (title, rows) => '<section class="cmd-col"><h4 class="cmd-group-t">' + title + '</h4><ul class="rows">' + rows + '</ul></section>';
+    const hasAbil = (v.abilities || []).length > 0;
+    box.innerHTML = '<div class="indexed">' + chips + '<div class="cmd-cols' + (hasAbil ? ' has-abil' : '') + '">' +
+      col('Attack', strike) + (hasAbil ? col('Abilities', abil) : '') + col('Items', potions) +
+      col('Guard or flee', row('shield', 'Brace', braceNote(), '', 'data-brace="1" data-pop="brace" data-pop-touch="no"', '', 'brace') +
+        row(can.retreat ? 'exit' : 'lock', 'Retreat', '', '', 'data-retreat="1" data-pop="retreat"' + (can.retreat ? ' data-pop-touch="no"' : ''), can.retreat ? '' : 'There is no retreat from this fight.', 'retreat')) +
+      '</div></div>';
     WG.fxTip.sync();
   }
   // A new target: the line and the estimates change in place (nothing is redrawn under a finger).
@@ -657,8 +670,7 @@
     outroTries = 0;
     setTimeout(showOutro, instant || reduced() ? 0 : dwell(e));
   }
-  // For the eye only (the sim keeps its fractions): whole numbers, and a little is "<1" rather than a misleading 0.
-  const whole = q => { const r = Math.round(q); return q > 0 && r < 1 ? '<1' : String(r); };
+  // (whole, above: for the eye only, the sim keeps its fractions)
   // "1 gem", "4 iron": a one is singular (a raw resource is named by its plural or mass id: gems, herbs, brood parts; a made item has a capitalised label and is left alone), and a quantity is a whole number of at least 1.
   const oneOf = label => { const s = String(label); if (s !== s.toLowerCase()) return s; return /ies$/i.test(s) ? s.slice(0, -3) + 'y' : /(ss|us|is)$/i.test(s) ? s : /s$/i.test(s) ? s.slice(0, -1) : s; };
   const itemLine = i => { const n = Math.max(1, Math.round(i.qty)); return '<b>' + n + '</b> ' + esc(n === 1 ? oneOf(i.label) : i.label); };

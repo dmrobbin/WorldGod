@@ -20,7 +20,7 @@
       '<span class="lv-v">' + esc(num(s.from)) + ARROW + '<b>' + esc(num(s.to)) + '</b> <span class="lv-d">(' + esc(signed(s.change)) + ')</span></span></li>';
   }
   function vitalRow(label, c) {
-    return '<li class="lv-row ' + (c.changed ? 'up' : 'same') + '"><span class="lv-k">' + label + '</span><span class="lv-n">' + (label === 'HP' ? 'Hit points, most you can have' : 'Mana, whole pool') + '</span>' +
+    return '<li class="lv-row ' + (c.changed ? 'up' : 'same') + '"><span class="lv-k">' + label + '</span><span class="lv-n">' + (label === 'HP' ? 'Hit points' : 'Mana') + '</span>' +
       '<span class="lv-v">' + esc(num(c.from)) + ARROW + '<b>' + esc(num(c.to)) + '</b> <span class="lv-d">(' + esc(signed(c.change)) + ')</span></span></li>';
   }
   function kindTag(k) { return '<span class="tag dim">' + (k === 'active' ? 'Active' : 'Passive') + '</span>'; }
