@@ -1,0 +1,109 @@
+# Class tree decisions
+
+Design-only decisions from Daryl's tree sessions (plan 6 in IDEAS_PLAN.md). Built in G14.
+Rules that apply to every tree (G13): core skills are marked per skill by design; after leaving a tree, its class
+skills stay greyed out with the reason and its passives stop; upgrades are kept for a return.
+
+## Session 1: Conjurer / Arcanist tree (2026-12-18)
+
+**Shape**
+- **Arcanist** (basic) replaces Conjurer by rename. It keeps its fire, ice and lightning spells and **Mage Ward**.
+  **Mend Touch** leaves the list, because healing belongs to the faith classes.
+- **Fire Mage**, **Ice Mage** and **Lightning Mage** are advanced classes after the Arcanist. Each has passives for its
+  element (cost, accuracy, damage) and a unique spell at class level 100.
+- **Pyromancer**, **Cryosorcerer** and **Stormcaster** are the epic classes after each mage. They have stronger passives
+  and a level-100 spell each.
+- **Elementalist** is an epic class that needs the prerequisite level in all three mages. Its level-100 spell deals all
+  three elements.
+- **Spellblade → Archmage** and **Warlock → Voidweaver** stay as further branches out of the Arcanist. Each gets its
+  own session later.
+- **Elemental Avatar** is a special class (plan 12), not part of this tree.
+
+**Arcanist skills (approved)** (★ = core)
+
+| Level | Skill | Facts line |
+|---|---|---|
+| 1 | Arcanist Spell Book | Learn two Arcanist spells. Each upgrade adds one more. |
+| 2 | Arcanist's Training | +3% critical chance with spells. |
+| 5 | ★ Elemental Attunement | +5% fire, ice and lightning damage. |
+| 6 | Spell Focus | +15% power to one learned spell, up to three. |
+| 9 | ★ Elemental Guard | +5% ward. |
+| 12 | ★ Mana Flow (new) | Spells cost 10% less mana. |
+| 15 | Spell Precision | +10% critical damage with spells. |
+
+Spells: Spark Dart, Flame Bolt, Ice Shard (was Frost Shard), Mage Ward. Buffs: Arcane Focus (self: the next spell
+can't miss and costs no mana, 1 turn), Elemental Weapon (one ally: +15% fire, ice or lightning damage on their attacks,
+chosen on cast, 3 turns), Mana Tap (self: restore 10% of max mana; the next spell costs more). The advanced mages open at Arcanist level 10
+(recommended; it was Conjurer 7 to 8).
+
+**Engine need (G14): scoped buffs.** A buff can be limited to **spells only** or to **skills only** (actives that are
+not spells, mostly for the physical classes), for example `crit_chance` with `applies_to: spells | skills`. The scope is
+checked where the blow is resolved. Design it as one general scope field, so later scopes (melee only, one element) fit.
+
+**Core skills per class:** aim for 3 to 5 in every class (Daryl, 2026-12-18).
+
+**The three mages (approved)** follow one template (★ = core; proposed: damage, cost, accuracy):
+
+| Level | Template | Fire Mage | Ice Mage | Lightning Mage |
+|---|---|---|---|---|
+| 1 | Spell book | Fire Mage Spell Book | Ice Mage Spell Book | Lightning Mage Spell Book |
+| 1 | ★ Element damage | Kindled Soul: +10% fire damage. | Winter's Heart: +10% ice damage. | Live Current: +10% lightning damage. |
+| 8 | ★ Element cost | Fuel the Flame: fire spells cost 15% less mana. | Still Mind: ice spells cost 15% less mana. | Conduit: lightning spells cost 15% less mana. |
+| 15 | ★ Element accuracy | True Flame: +10% hit chance with fire spells. | Cold Aim: +10% hit chance with ice spells. | Arc Sight: +10% hit chance with lightning spells. |
+| 22 | Status | Spreading Fire: burns last 1 turn longer. | Deep Chill: a slowed foe hit again by ice may freeze. | Overcharge: shock's stun chance +10%. |
+| 30 | Element crits | Inferno: +15% critical damage with fire spells. | Shatter: +15% critical damage against slowed or frozen foes. | Thunderclap: +5% critical chance with lightning spells. |
+| 100 | Unique spell | Sunfall: huge fire damage to all foes, and they burn. | Absolute Zero: ice damage to all foes, and they freeze. | Heaven's Wrath: heavy lightning to one foe, chaining to the others. |
+
+**Mage spells**
+
+| | Fire Mage | Ice Mage | Lightning Mage |
+|---|---|---|---|
+| Single target | Flame Lance | Ice Spear | Lightning Bolt |
+| Area | Fireball | Frost Nova | Chain Lightning |
+| Status | Immolate (heavy burn) | Freezing Grasp (freeze) | Static Field (shock to all) |
+| Defensive | Flame Ward (burns attackers) | Ice Armour (armour) | Storm Shield (ward, may shock) |
+| Buff | Kindle (party: +10% attack, 3 turns) | Frost Armour (party: +15% armour, 3 turns) | Haste (party: act sooner, 2 turns) |
+| Buff | Heat Haze (self: +15% dodge, 2 turns) | Cold Clarity (self: +20% hit, spells 10% cheaper, 2 turns) | Static Charge (one ally: the first foe to strike them is shocked) |
+| Buff | Burning Blood (one ally: attacks may burn, 3 turns) | Rime Shell (one ally: next hit halved, attacker slowed) | Quickened Mind (self: the next spell takes no turn) |
+
+## The epic classes (approved)
+
+Each opens at level 25 in its mage (as Archmage and Voidweaver do today).
+
+| Level | Template | Pyromancer | Cryosorcerer | Stormcaster |
+|---|---|---|---|---|
+| 1 | Spell book | Pyromancer Spell Book | Cryosorcerer Spell Book | Stormcaster Spell Book |
+| 1 | ★ Element mastery | Living Flame: +20% fire damage. | Heart of Ice: +20% ice damage. | Storm Born: +20% lightning damage. |
+| 10 | ★ Resistance | Fireproof: 25% less fire damage taken. | Frostproof: 25% less ice damage taken. | Grounded: 25% less lightning damage taken. |
+| 20 | ★ Element pierce | White Heat: fire spells ignore 15% of fire resistance. | Bitter Cold: ice spells ignore 15% of ice resistance. | Overload: lightning spells ignore 15% of lightning resistance. |
+| 35 | Signature | Wildfire: a burning foe's burn spreads when it falls. | Permafrost: freezes last 1 turn longer. | Storm Surge: each lightning spell raises the next one's damage by 5%, up to 25%. |
+| 50 | Element crits | Phoenix Spark: +10% critical chance with fire spells. | Glacial Edge: +25% critical damage against frozen foes. | Thunderhead: +20% critical damage with lightning spells. |
+| 100 | Unique spell | Phoenix: fire to all foes; if the caster falls this fight, they rise once at half HP. | Eternal Winter: every foe frozen for 2 turns. | Storm Lord: lightning strikes random foes each turn for 3 turns. |
+
+| | Pyromancer | Cryosorcerer | Stormcaster |
+|---|---|---|---|
+| Spells | Flame Pillar, Firestorm, Combust (detonates a burn for its remaining damage) | Glacier, Blizzard, Shatter Point (heavy damage to a frozen foe, ends the freeze) | Thunderbolt, Tempest, Ball Lightning (hits a random foe for 3 turns) |
+| Buff | Fire Aura (party: melee attackers take fire damage, 3 turns) | Glacial Wall (party: +25% ward and armour, everyone acts later, 2 turns) | Storm Speed (party: Haste plus +10% dodge, 3 turns) |
+| Buff | Rising Heat (self: +5% spell damage each turn, up to 5 stacks, for the fight) | Frozen Time (self: can't be hit or act for 1 turn) | Lightning Reflexes (self: the first attack each turn misses, 2 turns) |
+| Buff | Cauterise (party: small heal, clears bleed and poison) | Winter's Embrace (party: small regeneration, 3 turns) | Charged Air (party: attacks may shock, 3 turns) |
+
+## Elementalist (approved)
+
+Epic. Needs the epic threshold (level 25) in Fire, Ice and Lightning Mage.
+
+| Level | Skill | Facts line |
+|---|---|---|
+| 1 | Elementalist Spell Book | Learn spells from all three element lines. |
+| 1 | ★ Trinity | +10% fire, ice and lightning damage. |
+| 10 | ★ Elemental Cycle | A spell of a different element from the last costs 20% less mana. |
+| 20 | ★ Balance | +10% hit chance with elemental spells. |
+| 35 | Convergence | A foe hit by all three elements within 3 turns takes 20% more damage from you. |
+| 100 | Prismatic Ray | Fire, ice and lightning damage to one foe, with all three statuses. |
+
+Spells: Tri-Bolt (one hit of all three elements), Elemental Storm (all foes, a random element status). Buffs: Elemental
+Harmony (party: +10% resistance and +10% damage for all three elements, 3 turns), Attune (one ally: their weapon deals
+the element the foe is weakest to, 3 turns), Prismatic Shield (self: absorbs 20% of max HP; on breaking, deals all three
+elements to nearby foes).
+
+**Session 1 complete** apart from Spellblade → Archmage and Warlock → Voidweaver, which get their own sessions.
+Name clash to settle when building: Ice Mage has both Ice Armour (self defensive) and Frost Armour (party buff).
