@@ -160,7 +160,7 @@ def test_relations_drift_a_week_at_once(world, content):
 def test_a_person_at_the_death_threshold_does_not_act_or_earn_but_leaves_the_world_with_the_day(world, content):
     cpu = next(p for p in sorted(world.npcs.values(), key=lambda p: p.id)
                if not p.controlled_by and "wild" not in p.tags and p.faction is not None and p.role != "leader")
-    cpu.power = content.config["succession"]["death_power"]
+    cpu.power = content.config["succession"]["death_power"] - 0.01   # below the threshold: a person exactly on it lives
     cpu.xp = 0.0
     world.pending_xp.append((cpu.id, 50.0, "", 1.0))
     world.cycle = 11

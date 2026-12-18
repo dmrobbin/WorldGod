@@ -63,7 +63,7 @@ def test_a_level_earned_by_a_prayer_is_on_the_character_at_once(hero):
 
 def test_a_character_at_the_death_threshold_is_not_paid_and_the_dead_never_are(hero):
     world, content, person = hero
-    person.power = content.config["succession"]["death_power"]
+    person.power = content.config["succession"]["death_power"] - 0.01   # below the threshold (a person exactly on it lives: a level-1 character stands there)
     before = person.xp
     cycle.queue_xp(world, content, person.id, 50.0)
     assert person.xp == before                       # not paid early: they are about to fall

@@ -92,6 +92,12 @@ def _cfg(content) -> dict:
     return content.config["combat"]
 
 
+def _floor_hp(cfg: dict, hp: float) -> float:
+    """Hit points after a blow or a tick: whole hit points are what is shown, so less than `down_below` of one counts as none, and the fighter is down
+    at once (without it a hero left with 0.04 read "0 / 40" and still took a turn). Saves made before the setting existed keep the old zero."""
+    return 0.0 if hp < cfg.get("down_below", 0.0) else hp
+
+
 def max_hp_of(cfg: dict, con: float, level: int) -> float:
     return cfg["base_hp"] + cfg["hp_per_con"] * con + cfg["hp_per_level"] * level
 
@@ -283,7 +289,7 @@ def ability_hit(world, actor: NPC, target: NPC, ability_id: str) -> float:
     raw = ability_power(attacker, spec)
     reduction = victim.armour if spec["type"] in PHYSICAL else victim.ward
     damage = max(1.0, raw - reduction)
-    new_hp = victim.hp - damage
+    new_hp = _floor_hp(_cfg(world.content), victim.hp - damage)
     if new_hp > 0:
         target.hp = new_hp
         return damage
@@ -634,7 +640,7 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
                 target.status["shield"]["amount"] = left - absorbed
         if target.defending:
             amount *= cfg["defend_share"]
-        target.hp = max(0.0, target.hp - amount)
+        target.hp = _floor_hp(cfg, max(0.0, target.hp - amount))
         if target.hp <= 0 and target.key not in fallen:
             log.append(f"{target.name} falls.")
             fallen.append(target.key)
@@ -697,7 +703,7 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
         for status in ("bleed", "burn", "poison"):
             if _has(c, status) and c.hp > 0:
                 dmg = _amount(c, status, 1.0)
-                c.hp = max(0.0, c.hp - dmg)
+                c.hp = _floor_hp(cfg, max(0.0, c.hp - dmg))
                 log.append(f"{c.name} takes {dmg:.1f} from {status}.")
                 if c.hp <= 0 and c.key not in fallen:
                     log.append(f"{c.name} falls.")

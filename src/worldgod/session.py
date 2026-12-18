@@ -354,7 +354,7 @@ def create_character(player_id: str, spec: dict, starting_only: bool = False) ->
         raise ValueError("a new character begins as one of: " + ", ".join(creation.starting_classes(content)))
     if player_id in _state["characters"] and _state["characters"][player_id] in world.npcs:
         raise ValueError("this player already has a character")
-    spec = {"level": creation.START_LEVEL, **spec}  # level 1 has power exactly at the death threshold; adventurers start at 3 to 5
+    spec = {"level": creation.START_LEVEL, **spec}  # level 1: power is the death threshold itself, which is not below it (succession.doomed)
     region = "capital" if "capital" in world.regions else sorted(world.regions)[0]
     person_id = creation.next_character_id(world, player_id)  # never an id a dead or scattered person holds
     # A character made with no gear named starts in the basic kit of their class, as every new adventurer does

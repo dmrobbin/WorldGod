@@ -26,7 +26,7 @@ def _standing(world, person) -> bool:
     from .playerchar import untouchable
     if untouchable(person):  # a held or stand-in character is not drawn into a battle
         return False
-    return person.power > world.settings["succession"]["death_power"] and (person.hp < 0 or person.hp > 0)
+    return person.power >= world.settings["succession"]["death_power"] and (person.hp < 0 or person.hp > 0)
 
 
 def _weapon_value(world, person) -> float:

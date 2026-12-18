@@ -580,6 +580,7 @@ details.cluster > summary:hover { background: var(--hover); }
 .node .lv { font: 700 var(--fs-label) var(--mono); color: var(--muted); }
 .node .nm { font-weight: 600; overflow-wrap: anywhere; }
 .node .meta { display: block; color: var(--muted); font-size: var(--fs-small); font-weight: 400; }
+.node .desc { display: block; margin-top: var(--s1); color: var(--ink); font-size: var(--fs-small); font-weight: 400; overflow-wrap: anywhere; }
 .node.locked, .node.closed { color: var(--muted); }
 .choice-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); border-top: 1px solid var(--line); }
 .choice-pair > .node { border-top: 0; }

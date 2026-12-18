@@ -131,7 +131,7 @@ def class_info(content, cid: str) -> dict:
     }
 
 
-START_LEVEL = 3   # a player's character begins at this level (session.create_character)
+START_LEVEL = 1   # a player's character begins at this level (session.create_character)
 TIERS = ("basic", "advanced", "epic")
 SHOW_ROYAL = True  # TESTING ONLY: list the special (royal) classes on the class screen too. Set False to hide them again.
 CASTE_ORDER = ("combat", "noble", "laborer")

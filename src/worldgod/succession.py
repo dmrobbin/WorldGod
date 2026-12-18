@@ -17,11 +17,11 @@ def _say(world, n: int, kind: str, text: str, actor: str | None = None) -> None:
 
 
 def doomed(content, npc) -> bool:
-    """A person whose power is at the death threshold has fallen, though they stay in world.npcs until the next resolve_deaths (once a day, on the slow
+    """A person whose power is below the death threshold has fallen (a level-1 person with average stats stands exactly on it, and lives; a death sets power to 0), though they stay in world.npcs until the next resolve_deaths (once a day, on the slow
     tick). Until then they cannot decide or act (cycle._choose_all, commitments) and earn no experience (cycle._grant_xp, queue_xp): the dead do not level.
     A held or stand-in character cannot die."""
     from .playerchar import untouchable
-    return npc.power <= content.config["succession"]["death_power"] and not untouchable(npc)
+    return npc.power < content.config["succession"]["death_power"] and not untouchable(npc)
 
 
 def resolve_deaths(world, content, n: int) -> None:

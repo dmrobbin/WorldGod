@@ -151,7 +151,8 @@ def test_the_first_dungeon_is_played_by_following_the_goal_line_and_ends_with_a_
     if summary["outcome"] == "cleared":
         assert summary["rank_progress"]["line"] and summary["coin"] >= 0
         assert _goal()["step"]["kind"] == "move"  # the way back is one button
-        assert "town" in _goal()["step"]["label"].lower() or "head back" in _goal()["step"]["label"].lower()
+        label = _goal()["step"]["label"].lower()
+        assert "town" in label or "head back" in label or "infirmary" in label   # a level-1 hero comes out hurt: the way on is the infirmary
 
 
 def test_the_goal_never_points_at_a_dungeon_above_the_characters_rank():

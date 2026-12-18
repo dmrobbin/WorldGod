@@ -92,7 +92,10 @@
     $('goalStep').hidden = true;
     $('goalStop').hidden = !(WG.skipBusy && !WG.skipBusy.stop);
     // A held activity (a hunt, a lesson, a rest) with no run going on: it waits for the player to carry on, not on a reload.
-    $('goalGo').hidden = !(mode === 'play' && s && s.location && (s.location.shift || s.instance) && !WG.skipBusy && !WG.combatActive && !(s.prompts || []).length);
+    // A trip is held the same way: a stop (a name met, a goal changed, Stop, a reload, a save loaded) leaves it under way, and only the player moves it on.
+    const idle = mode === 'play' && s && s.location && !WG.skipBusy && !WG.combatActive && !(s.prompts || []).length;
+    $('goalGo').hidden = !(idle && (s.location.shift || s.instance || s.location.trip));
+    $('goalCancel').hidden = !(idle && s.location.trip && !s.instance);   // stop where you stand: the engine ends the trip at the last place or zone reached
     const c = s && s.character;
     $('whoLine').textContent = c ? c.name + ' · ' + pretty(c.cls) + ' · level ' + c.level : 'WorldGod';
     const loc = s && s.location;
@@ -123,7 +126,7 @@
       else if (WG.skipBusy && WG.skipBusy.progress) WG.setGoal('Now', WG.skipBusy.progress);
       else if (s.instance) WG.setGoal('Now', 'Your party is inside ' + s.instance.label + '. Carry on to see how the run goes');
       else if (loc && loc.asleep) WG.setGoal('Now', 'Asleep until ' + loc.asleep.until + '. Nothing you choose happens until you wake');
-      else if (loc && loc.trip) WG.setGoal('Now', 'On the road, about ' + WG.minutesText(loc.trip.beats_left) + ' to go');
+      else if (loc && loc.trip) WG.setGoal('Now', 'On the road, about ' + WG.minutesText(loc.trip.beats_left) + ' to go. Carry on, or cancel the trip');
       else if (loc && loc.shift) WG.setGoal('Now', WG.busyText(loc));
       else if (s.queued) WG.setGoal('Next', (WG.worldMode() ? 'Advance a beat: ' : '') + queuedLabel() + ' is chosen');
       else if (s.goal) { WG.setGoal('Next', s.goal.text); goalStep = s.goal.step || null; }
@@ -152,7 +155,8 @@
   WG.renderGoal = renderHeader;
   // Stop lives in the goal bar, so it is there on every screen while a timed choice runs (walk, shift, sleep, wait).
   $('goalStop').addEventListener('click', () => { WG.stopTimed(); $('goalStop').hidden = true; $('goalText').textContent = 'Stopping after this stretch…'; });
-  $('goalGo').addEventListener('click', () => { const sh = WG.state && WG.state.location && WG.state.location.shift; if (WG.state && WG.state.instance) WG.runTimed(null, null, 'Going on'); else if (sh) WG.runTimed(null, null, sh.label); });
+  $('goalGo').addEventListener('click', () => { const sh = WG.state && WG.state.location && WG.state.location.shift; if (WG.state && WG.state.instance) WG.runTimed(null, null, 'Going on'); else if (sh) WG.runTimed(null, null, sh.label); else if (WG.state && WG.state.location && WG.state.location.trip) WG.runTimed(null, null, 'Walking'); });
+  $('goalCancel').addEventListener('click', () => { if (WG.state && WG.state.location && WG.state.location.trip) WG.runTimed({move: {type: 'stop'}}, null, 'Stopping'); });
   // The goal's step runs the way any next step does (WG.doStep). Busy until the answer; the page redraws with the new state.
   $('goalStep').addEventListener('click', async () => {
     const g = WG.state && WG.state.goal;

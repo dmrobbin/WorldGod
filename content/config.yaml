@@ -585,7 +585,7 @@ raids:
   archetype: bandit       # the archetype the raiders are made from
   
 succession:
-  death_power: 0.5   # a person whose power falls to this or below dies
+  death_power: 0.5   # a person whose power falls below this dies (a level-1 person with average stats has exactly power_scale: they live; any loss then kills them)
 
 relations:
   raid_won: -12         # change when a faction takes a region from another faction
@@ -726,6 +726,7 @@ combat:                    # fights between people and monsters, one turn at a t
   flee_base: 0.4           # chance a party that is losing badly gets away, each turn
   max_rounds: 30           # a fight that goes on this long is a draw
   potion_item: healing_potion
+  down_below: 0.5          # a fighter left with less than this many hit points is down: the page shows whole hit points, so a sliver that reads as 0 must not act again (a save made before this keeps 0)
   potion_heal: 15          # hit points a healing potion restores
   potion_price: 8          # coin a healer asks for one (potions.py); it goes to the healer, nothing is minted or burned
   potion_sellers: [healer, physician]   # the classes that sell potions: the same as the infirmary's staff (places.yaml)

@@ -276,7 +276,7 @@ core:
     gear: any
     mp: 0
     label: Attunement II
-    description: A deeper feel for magic. Raises strength by 8% in every fight, which lifts your basic attack and the power of every ability you use. Replaces Attunement, so the 5% it gave no longer applies. Needs 14 intelligence.
+    description: A deeper feel for magic. Raises strength by 8% in every fight, which lifts your basic attack and the power of every ability you use. Replaces Attunement, so the 5% it gave no longer applies.
     family: arcane
     effect:
       strength: 0.08

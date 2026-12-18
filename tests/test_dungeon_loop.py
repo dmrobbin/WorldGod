@@ -560,7 +560,7 @@ def test_dungeon_loop():
     made = session.create_character(PLAYER, {"name": "Tess", "classes": [classes[0]]})
     hero = world.npcs[made["id"]]
     hero.guild_card = "signed-on"  # (see the fixtures above)
-    assert hero.rank == "F" and hero.level == 3
+    assert hero.rank == "F" and hero.level == creation.START_LEVEL == 1
     piece = next(g for g in world.gear.values() if g.owner == hero.id and g.category in ("martial_weapon", "light_armour", "arcane_weapon", "robe"))
     cost = content.config["gear"]["enhancement"]["cost"][piece.enhancement]
     world.coin_minted += cost + 25  # the first 100 coin is the errand test's business: here the purse is made up for the commission

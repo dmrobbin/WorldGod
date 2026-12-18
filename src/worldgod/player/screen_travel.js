@@ -34,7 +34,8 @@
     box.innerHTML = '<div class="window cool"><div class="in"><div class="window-body">' +
       '<p class="lab">' + WG.icon('map') + ' On the road</p>' +
       '<p>Heading to ' + esc(labelOf(view.trip.dest)) + ', about ' + esc(timeOf(left)) + ' to go.</p>' +
-      '<div class="acts"><button type="button" class="btn" id="travelStop">Stop here</button></div></div></div></div>';
+      '<div class="acts"><button type="button" class="btn primary" id="travelGo">Carry on</button><button type="button" class="btn" id="travelStop">Cancel trip</button></div>' +
+      '<p class="hint">Cancel trip stops you where you are now: at the last place or stretch of road you reached.</p></div></div></div>';
   }
   function drawQueued() {
     const q = view && view.queued;
@@ -141,6 +142,7 @@
   });
   $('win-travel').addEventListener('click', e => {
     if (e.target.closest('#travelStop')) { moveTo({type: 'stop'}); return; }
+    if (e.target.closest('#travelGo')) { WG.runTimed(null, null, 'Walking').then(say).then(load); return; }
     const s = e.target.closest('button[data-sleep]');
     if (s) sleepAt(s.dataset.sleep);
   });

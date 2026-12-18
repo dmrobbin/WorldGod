@@ -14,7 +14,8 @@
       : n.status === 'closed' ? WG.tag('Closed', 'dim') : n.status === 'locked' ? WG.tag('Locked', 'dim') : WG.tag('Available');
     return '<div class="node ' + esc(n.status) + '"><span class="mk" aria-hidden="true">' + (n.status === 'learned' ? '✓' : n.next ? '▸' : ' ') + '</span>' +
       '<span class="lv">' + esc(n.level) + '</span><span class="nm">' + esc(n.label) + ' ' + tag +
-      '<span class="meta">' + esc(n.kind) + (n.mp ? ' · ' + n.mp + ' MP' : '') + ' · ' + esc(state) + '</span></span></div>';
+      '<span class="meta">' + esc(n.kind) + (n.mp ? ' · ' + n.mp + ' MP' : '') + ' · ' + esc(state) + '</span>' +
+      (n.status === 'learned' && n.description ? '<span class="desc">' + esc(n.description) + '</span>' : '') + '</span></div>';   // a learned skill says what it does, as in the skill book
   }
   function clusterHtml(cluster) {
     // Nodes that share a choice group sit side by side as one row: the two sides of the choice.
