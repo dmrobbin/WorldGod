@@ -107,3 +107,31 @@ elements to nearby foes).
 
 **Session 1 complete** apart from Spellblade → Archmage and Warlock → Voidweaver, which get their own sessions.
 Name clash to settle when building: Ice Mage has both Ice Armour (self defensive) and Frost Armour (party buff).
+
+## Session 2: Spellblade, Runeblade, Archmage (2026-12-18, approved)
+
+- **Spellblade** (advanced, from Arcanist 10). Light and medium blades, with a caster focus in the off hand (G11 lets it
+  hold a blade although the Arcanist can't).
+  - Passives: Spellblade Spell Book (1), ★ Blade and Spell (1: +6% attack with skills and spells), ★ Spell Edge (8:
+    +5% critical chance with skills), ★ Arcane Sense (15: +5% dodge), Spell Steel (22: +5% ward while holding a blade),
+    Twin Cast (30: a blade skill right after a spell costs 20% less mana).
+  - Weapon skills: ★ Quick Cut (1: 90% damage, acts sooner next turn), ★ Lunge (5: 120% damage, +15% hit), Riposte (12:
+    brace; the next melee attack is countered at 150%), Disarming Strike (18: 100%, the foe deals 20% less for 2 turns),
+    Whirling Edge (25: 70% to every foe).
+  - Spells: Blade Flare, Blade of Ice, Storm Edge, Rend, Blade Flurry, Spell Sever, Piercing Thrust.
+  - Buffs: Imbue Blade (self: attacks deal fire, ice or lightning, 3 turns), Mirror Step (self: the next attack
+    misses), Battle Cant (party: +10% attack with skills, 3 turns).
+- **Runeblade** (new epic, from Spellblade 25; working name, alternatives Arcane Knight and Spellsword).
+  - Passives: Runeblade Spell Book (1), ★ Runed Steel (1: +12% attack with skills), ★ Elemental Edge (10: imbued attacks
+    +15% element damage), ★ Rune Ward (20: +10% ward and armour holding a blade), Spellstrike (35: a blade skill has a 20%
+    chance to cast your last spell free), Blade Saint (50: +20% critical damage with skills), Thousand Blades (100: every
+    foe hit 3 times with the imbued element).
+  - Weapon skills: Cleaving Arc (1), Pommel Break (15), Bladestorm (30), Executioner's Cut (45), Unbroken Guard (60).
+  - Spells: Rune Slash, Arc Cleave, Runic Brand. Buffs: Runic Aegis, Warding Glyph, Arcane Rush.
+- **Archmage** (reworked: pure arcane epic, from level 25 in any element mage). Meteor Shower moves to the Pyromancer,
+  Glacial Nova to the Cryosorcerer.
+  - Passives: Archmage Spell Book (1), ★ Arcane Mastery (1: +20% arcane damage), ★ Mana Sea (10: +25% max mana),
+    ★ Runic Mastery (20: +10% ward), Spell Weaving (35: every third spell costs no mana), Ascendant (50: +15% critical
+    damage with spells), Unmaking (100: massive arcane damage ignoring resistance).
+  - Spells: Arcane Torrent, Arcane Missiles, Dispel, Archmage Ward. Buffs: Mana Surge, Arcane Brilliance, Counterspell.
+- Weapon skills cost a little mana, less than spells; no new resource.
