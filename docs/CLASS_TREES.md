@@ -158,3 +158,42 @@ Signature mechanic: **pacts**, strong self-buffs paid in HP instead of mana (Blo
     Armour (self: absorbs 20% of max HP; on breaking, nearby foes are feared).
 
 **The Arcanist family is complete.**
+
+## Session 4: Warder family (2026-12-18, approved)
+
+Permanent gear changes stay within **enhancements and enchantments** (no rune system on gear). One enchantment per
+piece stays the rule.
+
+- **Warder** (basic, the protector; the Cleric owns healing). Advanced classes open at Warder 10.
+  - Passives: Warder Spell Book (1), ★ Warder's Vigil (2: +5% ward), ★ Steady Hands (5: your shields absorb 15% more),
+    ★ Interpose (9: once per fight, take a killing blow aimed at an ally), Spell Focus (12), Warding Circle (15: adjacent
+    allies take 5% less damage).
+  - Spells: Rune Ward, Ward (one ally, absorbs 15% of your max HP), Stone Skin, Taunting Ward, Warden's Cleanse, Hex
+    Script, Radiant Bulwark, Warding Touch (the one small heal). The Warding Circle heal spell and Aegis of Faith move to
+    the Cleric.
+  - Buffs: Sanctuary (party: +10% ward, 3 turns), Unyielding (self: can't drop below 1 HP for 1 turn), Shared Burden (one
+    ally: half their damage goes to you, 3 turns).
+- **Runesmith** (advanced crafter, from Warder 10).
+  - Passives: ★ Enhance (1), ★ Enchant (4), ★ Steady Chisel (10: enhance fails 15% less), Essence Thrift (18: enchanting
+    uses 25% less essence), Deep Enchant (25: enchantments made are 20% stronger), Master's Mark (30: worked gear worth
+    20% more, sells faster).
+  - Spells: Rune Spark, Carved Ward, Rune Fire, Runic Haste. Buff: Glyph of Warding (before a fight: absorbs the first
+    hit on the party).
+- **Rune Master** (new epic, from Runesmith 25).
+  - Passives: ★ Greater Enhance (1: a successful enhance can add two levels), ★ Empowered Enchantments (10: enchantments
+    on gear this character wears are 25% stronger; replaces the Twin Enchant idea), ★ Flawless Work (20: a failed enhance
+    never destroys the item), Living Enchant (35: enchantments grow with the wearer's level), Masterwork (100: once a
+    week, raise one item's grade by one; tune in G11).
+  - Spells: Rune of Binding (roots all foes), Runic Overload (damage by how many enchantments the foe's gear carries).
+- **Ward Knight** (advanced, order, magic tank, from Warder 10; shield and heavy armour).
+  - Passives: ★ Warden's Oath (1: +8% armour with a shield), ★ Spellguard (8: 15% less spell damage), ★ Retribution
+    Ward (15: 20% of ward-absorbed damage reflected), Bastion (22: taunted foes deal 10% less), Steadfast (30: can't be
+    stunned or knocked down).
+  - Weapon skills: Shield Bash, Bulwark Strike, Shield Rush. Spells: Ward Stance, Shield Wall Call. Buffs: Stand Firm
+    (party: +10% armour, 3 turns), Spell Wall (self: the next enemy spell is absorbed).
+- **Ward Sovereign** (epic, order, from Ward Knight 25).
+  - Passives: ★ Sovereign Ward (1: +15% ward and armour), ★ Aegis Aura (10: party takes 8% less damage), ★ Unbreakable
+    (20: +25% max HP), Judgement (35: a foe that strikes you takes +15% from your party), Last Bastion (50: below 25% HP,
+    30% less damage), Eternal Aegis (100: the party takes no damage for 2 turns).
+  - Weapon skills: Sovereign Bash, Bastion Quake. Spells: Sovereign Ward, Unbreakable Oath. Buff: Rallying Banner
+    (party: +10% damage and armour, 3 turns).
