@@ -135,3 +135,26 @@ Name clash to settle when building: Ice Mage has both Ice Armour (self defensive
     damage with spells), Unmaking (100: massive arcane damage ignoring resistance).
   - Spells: Arcane Torrent, Arcane Missiles, Dispel, Archmage Ward. Buffs: Mana Surge, Arcane Brilliance, Counterspell.
 - Weapon skills cost a little mana, less than spells; no new resource.
+
+## Session 3: Warlock, Voidweaver (2026-12-18, approved)
+
+Signature mechanic: **pacts**, strong self-buffs paid in HP instead of mana (Blood Mage later takes HP casting further).
+
+- **Warlock** (advanced, chaos, from Arcanist 10).
+  - Passives: Warlock Spell Book (1), ★ Dark Pact (1: +10% void and necrotic damage), ★ Lingering Curse (8: debuffs
+    last 1 turn longer), ★ Corrupting Presence (15: +5% dodge), Hex Luck (22: +8% critical damage against debuffed
+    foes), Feast of Misery (30: +5% spell damage on a foe per debuff it carries).
+  - Spells: Curse Pang, Venom Hex, Soul Drain, Gloom Cloud, Hollow Grip, Mark of Fate.
+  - Buffs: Blood Pact (self, 10% HP: +20% spell damage, 3 turns), Shadow Mantle (self: +15% dodge, misses weaken the
+    attacker, 2 turns), Dark Gift (one ally, 5% of your HP: +15% damage, 3 turns).
+- **Voidweaver** (epic, chaos, from Warlock 25).
+  - Passives: Voidweaver Spell Book (1), ★ Voidweaver Resonance (1: +20% void damage), ★ Void Veil (10: +8% dodge),
+    ★ Entropy (20: void spells ignore 15% of ward), Hungering Void (35: void damage heals 10% of the damage dealt),
+    Unravel (50: +20% critical damage with void spells), Event Horizon (100: heavy void damage to all foes, fear, buffs
+    removed).
+  - Spells: Void Maw, Void Veil, Entropy Bolt, Null Rift (all foes, silences casters 1 turn), Soul Rend (heavy, more
+    per debuff), Void Siphon (takes HP from a foe and gives it to an ally; replaces Abyssal Mend).
+  - Buffs: Void Shroud (party: +15% dodge, 2 turns), Abyssal Pact (self, 20% HP: spells cost no mana, 2 turns), Hollow
+    Armour (self: absorbs 20% of max HP; on breaking, nearby foes are feared).
+
+**The Arcanist family is complete.**
