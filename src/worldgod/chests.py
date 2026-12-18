@@ -75,7 +75,7 @@ def roll(content, dungeon, rng: random.Random) -> list[dict]:
     ladder = item_ladder(content)
     budget = dungeon.chest_budget
     gold_chance = content.config["dungeons"]["chests"]["epic_gold_chance"]
-    slots = len(dungeon.rooms)  # at most one chest per room, so every chest has a room
+    slots = len([r for r in dungeon.rooms if r.kind != "start"])  # at most one chest per room, so every chest has a room (the start room holds none)
     chests: list[dict] = []
     while budget > 0 and len(chests) < slots:
         affordable = [e for e in ladder if e["value"] <= budget]
@@ -98,9 +98,10 @@ def roll(content, dungeon, rng: random.Random) -> list[dict]:
 
 
 def place(dungeon, chests: list[dict], rng: random.Random) -> None:
-    """Put each chest in a random room of the dungeon (a room may hold more than one)."""
+    """Put each chest in a random room of the dungeon (a room may hold more than one; the start room holds none)."""
+    homes = [r for r in dungeon.rooms if r.kind != "start"]
     for chest in chests:
-        room = dungeon.rooms[rng.randrange(len(dungeon.rooms))]
+        room = homes[rng.randrange(len(homes))]
         room.chests.append(chest)
 
 

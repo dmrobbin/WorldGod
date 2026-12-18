@@ -15,6 +15,7 @@
     camp: {use: 'Use the camp kit', skip: 'Keep the camp kit'},
     chests: {open: 'Open the chests', skip: 'Leave the chests'},
     loot: {need: 'Need', greed: 'Greed', pass: 'Pass', continue: 'Continue'},
+    move: {retreat: 'Retreat'},
   };
   const STATUS = {slow: ['Slowed', 'bad'], poison: ['Poisoned', 'bad'], weaken: ['Weakened', 'bad'], bleed: ['Bleeding', 'bad'], burn: ['Burning', 'bad'], stun: ['Stunned', 'bad'],
     silence: ['Silenced', 'bad'], blind: ['Blinded', 'bad'], fear: ['Afraid', 'bad'], root: ['Rooted', 'bad'], charm: ['Charmed', 'bad'], vulnerable: ['Vulnerable', 'bad'], mark: ['Marked', 'bad'],
@@ -85,6 +86,7 @@
       if (v.outro) outroData = v.outro;
     } else if (!('events' in v)) seenFirst = true;
     if (!acting) waitView = v.waiting ? v : null;
+    if (phase === 'room' && movedOn && !waitView && !queue.length && !acting && !(v.instance && v.instance.playing)) { movedOn = false; show('idle'); return; }   // the run is over: no more rooms to choose
     if (phase === 'room' && WG.loot.isOpen() && !waitView && !queue.length && !acting) { WG.loot.hide(); show('idle'); return; }   // the run has nothing more to ask about the loot
     if ((phase === 'fight' && finished) || phase === 'outro') return;
     const room = waitView && waitView.kind === 'room';
@@ -159,7 +161,7 @@
   $('fxOpenFight').addEventListener('click', () => { show('fight'); goal('Watch', 'The fight is starting'); updateControls(); pump(); $('cmdHead').focus({preventScroll: true}); });
 
   // ---- A dungeon room's question ----------------------------------------------------------------------------------------
-  let roomKey = '';
+  let roomKey = '', movedOn = false, lastRoomKind = '';   // movedOn: a "which way" answer is in, and the run is walking on (the map stays up until it asks again or ends)
   function showRoom() { decision = false; roomKey = ''; $('combatCommands').innerHTML = ''; $('combatError').textContent = ''; $('cmdHead').textContent = 'Dungeon'; show('room'); goal('Next', 'Your choice in the dungeon'); }
   function drawRoom() {
     const p = waitView.prompt, table = ROOM_CHOICES[p.room_kind] || {};
@@ -173,6 +175,9 @@
       return;
     }
     WG.loot.hide();   // the run has gone on to another question
+    $('fxGrid').classList.toggle('mapped', p.room_kind === 'move');
+    lastRoomKind = p.room_kind; movedOn = false;
+    if (p.room_kind === 'move') { drawMove(p); return; }
     $('cmdHead').textContent = 'Dungeon';
     $('combatMsg').textContent = p.label + ': ' + p.question.charAt(0).toUpperCase() + p.question.slice(1) + '?';
     WG.keepFocus($('combatCommands'), () => {
@@ -181,6 +186,33 @@
     });
     $('cmdHead').focus({preventScroll: true});
   }
+
+  // "Which way?": the dungeon's map (screen_dmap.js), what the last room did, and the same choices as a list. Retreat is only offered at the start room.
+  function drawMove(p) {
+    $('cmdHead').textContent = 'Dungeon map';
+    $('combatMsg').textContent = p.retreat ? 'You are at the start. Choose a room, or retreat to leave the dungeon.' : 'Which way? To leave the dungeon, walk back to the start and retreat there.';
+    const rows = WG.dmap.exits(p).map(e => row(e.end ? 'skull' : e.state === 'unknown' || e.state === 'sign' ? 'next' : 'back', e.text, e.detail, '', 'data-room="' + esc(e.id) + '"', '', 'room-' + e.id)).join('') +
+      (p.retreat ? row('exit', 'Retreat', 'Walk out of the dungeon. The run ends and you keep what you have earned.', '', 'data-room="retreat"', '', 'room-retreat') : '');
+    const news = (p.news || []).map(t => '<li>' + esc(t) + '</li>').join('');
+    WG.keepFocus($('combatCommands'), () => {
+      $('combatCommands').innerHTML = '<div class="dm-card">' + (news ? '<ul class="dm-news" aria-label="What just happened in this room">' + news + '</ul>' : '') +
+        WG.dmap.svg(p) + WG.dmap.legend + WG.dmap.suggestions(p) + '</div><div class="indexed"><ul class="rows">' + rows + '</ul></div>';
+    });
+    $('cmdHead').focus({preventScroll: true});
+  }
+  // a lit room on the map is a button too
+  $('combatCommands').addEventListener('click', e => {
+    const g = e.target.closest('.dm-room.go'); if (g && !acting) sendCombat({kind: 'room', choice: g.dataset.room});
+  });
+  $('combatCommands').addEventListener('keydown', e => {
+    const g = e.target.closest && e.target.closest('.dm-room.go');
+    if (g && (e.key === 'Enter' || e.key === ' ') && !acting) { e.preventDefault(); sendCombat({kind: 'room', choice: g.dataset.room}); }
+  });
+  $('combatCommands').addEventListener('mouseover', e => {   // the list and the map are one thing: pointing at one lights the other
+    const t = e.target.closest('[data-room]'); if (!t) return;
+    document.querySelectorAll('#combatCommands .dm-room.hl').forEach(x => x.classList.remove('hl'));
+    const g = document.querySelector('#combatCommands .dm-room[data-room="' + t.dataset.room + '"]'); if (g) g.classList.add('hl');
+  });
 
   // ---- Words for events ------------------------------------------------------------------------------------------------
   // Damage and healing are shown as whole numbers (the engine's are tenths: 19.4 is 19); a sliver is "<1", never a misleading 0.
@@ -663,6 +695,11 @@
     if (action.kind === 'room') {
       // the room's question is answered: a fight follows (its events come with the next poll) or the run goes on without one
       roomKey = ''; waitView = null;
+      if (lastRoomKind === 'move' && action.choice !== 'retreat') {   // the party walks on: the map stays up (dimmed) until the run asks again, fights, or ends
+        movedOn = true; $('combatMsg').textContent = 'Moving...';
+        const next = j.combat; if (next && next.waiting) applyView(next); else poll();
+        return;
+      }
       if (WG.loot.isOpen()) { poll(); return; }   // a loot answer: the pop-up stays until the run asks its next question (the result, the next chest) or has none
       if (action.choice === 'fight') { $('combatMsg').textContent = 'Choice sent. The fight is starting.'; $('combatCommands').innerHTML = ''; }
       else { show('idle'); }

@@ -10,7 +10,7 @@ from worldgod.creation import make_into
 from instance_helpers import enter_and_come_out as enter_dungeon
 
 CONTENT_DIR = Path(__file__).resolve().parents[1] / "content"
-KINDS = {"encounter", "boss", "trap", "camp", "treasure"}
+KINDS = {"start", "encounter", "boss", "trap", "camp", "treasure"}
 
 
 @pytest.fixture
@@ -35,11 +35,12 @@ def test_each_room_is_recorded_in_order_with_its_kind_outcome_and_party_hit_poin
     assert "reason" not in record
     rooms = record["rooms"]
     assert rooms, "a run through a dungeon with rooms records at least the first one"
-    assert [r["index"] for r in rooms] == list(range(len(rooms)))  # in order, from the first room
+    assert [r["index"] for r in rooms] == list(dict.fromkeys(record["path"]))  # in the order the party first came to each, from the start room
+    assert rooms[0]["index"] == 0 and rooms[0]["kind"] == "start"
     for room in rooms:
         assert room["kind"] in KINDS
         assert isinstance(room["can_retreat"], bool)
-        assert room["outcome"] is not None or room["index"] == len(rooms) - 1  # a finished room has an outcome
+        assert room["outcome"] is not None or room["kind"] in ("start", "treasure", "boss") or room is rooms[-1]  # a finished room has an outcome (the start has nothing to settle)
         ids = {p["id"] for p in room["party_hp"]}
         assert {hero.id, mate.id} <= ids  # both members' hit points are on every room
         for p in room["party_hp"]:

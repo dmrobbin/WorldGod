@@ -40,3 +40,10 @@ P5 and P6 change the same main and fight screens, so they go to one agent in tur
 - **Ability text style:** docs/WRITING_ABILITIES.md holds the notes for new abilities. No mass rewrite now.
 - **Stale requirement text:** "Needs 14 intelligence" (Focused Mind and Attunement) is stale, because stat requirements are gone. Fix those lines as part of P4.
 - **Combat text:** damage shows decimals ("19.4 damage"), and the floating damage number overlaps the foe's condition word. Fold both into P6.
+
+### P8 as built (maps.py, expedition.py `walk`/`decide`, screen_dmap.js)
+- **Map:** `maps.build` lays the rooms on a grid from the dungeon's seed (stream `:map`): room 0 is an empty start room, then the ordinary rooms numbered by distance from the start, then a castle's sealed chain, and the boss last as a dead end, so every other room can be visited first. Tests hold this on every map made (tests/test_dungeon_maps.py). The start room is on top of the rooms the dungeon is sized by.
+- **Rooms:** a monster room may also have a trap and treasure, a trap room treasure, a treasure room a trap (config `dungeons.map`, stream `:mix`). Met in the order trap, monsters, treasure, chests. A room is met the first time the party enters it.
+- **Moving:** each step is a vote. With a player in the party only players vote (the computer members' favourites are suggestions); the most votes wins and a tie is a seeded coin flip. A computer party votes by preference (new rooms first, a hurt voter wants a warm light or a glint, the boss last, badly hurt wants out). The way out is the start room; a castle's sealed rooms shut behind the party. No fight-or-run question remains on a map; a computer party still flees from a fight it is losing.
+- **Old dungeons:** a dungeon with no map (an old save, or rooms edited by hand) still plays as a line with the old questions.
+- **Time:** unchanged and set at the door (3 beats a room of the dungeon, start room included), because the run is played when the party comes out.

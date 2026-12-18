@@ -1255,6 +1255,28 @@ li[aria-selected="true"] > .ct-row { border-color: var(--line-hi); border-left-c
 .pm-list { padding: var(--s2) 0 var(--s3); }
 .pm-lh { margin: var(--s3) var(--s4) var(--s1); }
 .pm-log .window-head .r { margin-left: auto; }
+/* the dungeon map (screen_dmap.js): rooms on a grid in the place map's style; a lit room is a way on */
+.fx-grid.solo.mapped { max-width: 880px; }
+.dm-card { padding: var(--s3) var(--s4) 0; }
+.dm-news { margin: 0 0 var(--s3); padding: var(--s2) var(--s3); list-style: none; border-left: 2px solid var(--accent); background: var(--hover); font-size: var(--fs-small); display: grid; gap: var(--s1); }
+.dm-svg { display: block; width: 100%; height: auto; margin: 0 auto; background: var(--bg); border: 1px solid var(--line); }
+.dm-doors line { stroke: var(--muted); stroke-width: 4; stroke-linecap: butt; stroke-opacity: .5; stroke-dasharray: 3 5; }
+.dm-doors line.open { stroke-opacity: .85; stroke-dasharray: none; }
+.dm-room polygon { fill: var(--panel-solid); stroke: var(--muted); stroke-width: 1.5; transition: fill .15s, stroke .15s; }
+.dm-room.entered polygon, .dm-room.here polygon { stroke: var(--accent); fill: var(--hover); }
+.dm-room.here polygon { stroke: var(--ink); stroke-width: 2.4; }
+.dm-room.sign polygon, .dm-room.unknown polygon { fill: transparent; stroke-dasharray: 5 4; stroke-opacity: .8; }
+.dm-room.unknown .pm-t { fill: var(--muted); }
+.dm-room.end polygon { stroke: var(--danger); stroke-dasharray: none; }
+.dm-room.end .pm-t { fill: var(--danger); }
+.dm-room.go { cursor: pointer; outline: none; }
+.dm-room.go polygon { stroke: var(--accent); stroke-width: 2.6; stroke-dasharray: none; stroke-opacity: 1; fill: var(--hover); }
+.dm-room.end.go polygon { stroke: var(--danger); }
+.dm-room.go:hover polygon, .dm-room.go.hl polygon { stroke: var(--ink); }
+.dm-room.go:focus-visible polygon { stroke: var(--ink); stroke-width: 3.4; }
+.dm-legend .k.seen { border-color: var(--accent); } .dm-legend .k.go { border-color: var(--accent); border-width: 2.5px; }
+.dm-suggest { margin: var(--s2) 0 0; font-size: var(--fs-small); }
+
 /* the columns beside the map */
 .main-side .row-btn { min-height: 52px; padding: var(--s2) var(--s3); }
 .main-side .main-places .row-btn .go .txt, .main-side .main-dungeons .row-btn .go .txt { display: none; }

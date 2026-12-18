@@ -76,7 +76,7 @@ class Seat:
         self.actions.put(action)
 
     def ask(self, prompt: dict) -> dict:
-        """A question the run asks at a room: fight or retreat, open or skip the chests, use or skip the camp kit. The page
+        """A question the run asks at a room: which way to go next (a map), fight or retreat (a dungeon with no map), open or skip the chests, use or skip the camp kit, claim a chest's loot. The page
         answers with {"kind": "room", "choice": ...}, and the run waits until it does, as a fight waits for a turn."""
         self.waiting_for = prompt.get("id", "room")
         self.view = {"kind": "room", "prompt": dict(prompt)}

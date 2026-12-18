@@ -49,17 +49,18 @@ def run_with(content, seed, answers):
     return record, seat, world, dungeon, hero, mate
 
 
-def test_a_seated_run_pauses_for_each_choice_kind_and_retreat_ends_the_run(content):
-    record, seat, world, dungeon, hero, mate = run_with(content, "seated-retreat", {"encounter": "retreat",
-                                                                                   "boss": "retreat"})
+def test_a_seated_run_is_asked_which_way_and_never_fight_or_retreat(content):
+    record, seat, world, dungeon, hero, mate = run_with(content, "seated-walk", {})
     assert "reason" not in record
     assert seat.asked, "a seated run should be asked at least one room question"
-    assert {p["room_kind"] for p in seat.asked} <= {"encounter", "boss", "chests", "camp"}
-    fights = [p for p in seat.asked if p["room_kind"] in ("encounter", "boss")]
-    if fights:  # the first fight room was answered with a retreat, so the run ends there
-        assert record["outcome"] == "retreated"
-        retreated = [r for r in record["rooms"] if r["outcome"] == "retreated"]
-        assert retreated and retreated[-1]["fight"] is None
+    assert {p["room_kind"] for p in seat.asked} <= {"move", "chests", "camp", "loot"}  # no fight-or-retreat question: a map's way out is the start room
+    assert record["outcome"] == "cleared" and record["path"][-1] == len(dungeon.rooms) - 1
+
+
+def test_retreating_from_the_start_room_ends_the_run(content):
+    record, seat, world, dungeon, hero, mate = run_with(content, "seated-retreat", {"move": "retreat"})
+    assert seat.asked[0]["room_kind"] == "move" and "retreat" in seat.asked[0]["options"]
+    assert record["outcome"] == "retreated" and record["path"] == [0]
 
 
 def test_an_answer_to_open_or_skip_the_chests_changes_what_the_room_records(content):

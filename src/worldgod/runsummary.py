@@ -98,6 +98,6 @@ def summary(world, content, person, record: dict) -> dict:
                 "news": list(away.get("news") or [])}
         lines.insert(1, f"You were away {gone['label']}.")
     return {"dungeon": name, "rank": record.get("dungeon_rank", ""), "outcome": outcome, "title": title, "away": gone,
-            "rooms": {"cleared": record.get("rooms_cleared", 0), "seen": len(rooms)}, "coin": round(coin, 1), "xp": round(xp, 1),
+            "rooms": {"cleared": record.get("rooms_cleared", 0), "seen": len([r for r in rooms if r.get("kind") != "start"])}, "coin": round(coin, 1), "xp": round(xp, 1),
             "loot": loot, "kept": bool(record.get("kept")), "chests": {"opened": opened, "skipped": skipped, "items": items}, "fell": fell + (["You"] if me_down else []),
             "died": died, "hurt": hurt + (["You"] if me_hurt else []), "rank_progress": progress, "lines": lines, "beat": record.get("cycle", 0)}

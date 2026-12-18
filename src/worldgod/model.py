@@ -389,8 +389,9 @@ class God:
 
 @dataclass
 class Room:
-    """One room of a dungeon. Kinds: encounter (monsters), treasure (coin), trap (damage to the party),
-    camp (a safe place to rest with camp gear), boss (the last room)."""
+    """One room of a dungeon. Kinds: start (the entrance: nothing in it), encounter (monsters), treasure (coin), trap (damage to the party),
+    camp (a safe place to rest with camp gear), boss (the end zone). A room can hold a mix: an encounter room may also have a trap
+    (`damage`) and treasure (`hoard`), a trap room treasure, a treasure room a trap; they are met in that order, trap first (dungeon.py)."""
     kind: str
     label: str = ""
     hp: float = 0.0
@@ -404,6 +405,7 @@ class Room:
     locked: bool = False  # a castle room: once a party enters, it cannot retreat
     chests: list = field(default_factory=list)  # treasure chests in this room (see chests.py); opened once the room is cleared
     mutations: list = field(default_factory=list)  # a boss: the ids of the body-part mutations it grew (content/mutations.yaml), drawn when the dungeon is made. A save made before they existed has none
+    hoard: bool = False   # a room that is not a treasure room but also holds treasure (its `coin`, paid after the trap and the foes)
     adds: list = field(default_factory=list)  # Rooms of kind encounter: the other foes that stand with this room's monster (dungeon.py `foes`). A save made before they existed has no `adds`: read it through dungeon.foes_of
 
 
@@ -429,6 +431,7 @@ class Dungeon:
     last_entered: int = -1      # the last cycle a party went in (-1: never)
     chest_budget: float = 0.0   # the extra gold its chests are rolled from (see chests.py)
     chests_rolled: bool = False  # the chests are due when a party first goes in; once rolled they stay
+    layout: dict = field(default_factory=dict)  # the map (maps.py): {"cells": [[x, y], ...] one for each room, "links": [[a, b], ...] the doors between rooms}. Empty on a save made before maps: its rooms are a line
     occupied_by: str = ""        # the party inside it now (instance.py): no other party may go in, and it neither collapses nor refills meanwhile
 
 

@@ -662,6 +662,15 @@ dungeons:                  # generated labyrinths of monsters and treasure, each
   time:                    # how long a run takes (instance.py): the party is away from the world that long, then comes out and the run's result lands
     beats_per_room: 3      #   18 minutes a room, whatever happens in it
     min_beats: 6           #   and never less than this (a short dungeon still takes an hour)
+  map:                     # the dungeon's map (maps.py): square rooms on a grid, a start room, and the boss in the end zone. The party picks the next room; to leave it walks back to the start
+    arm_chance: 0.4        #   chance each new room is built on the one just made (a long arm) rather than on a random room
+    loop_chance: 0.25      #   chance two neighbouring rooms that are not joined get a door between them (a loop)
+    trap_chance: 0.25      #   chance a monster room or a treasure room also holds a trap
+    treasure_chance: 0.2   #   chance a monster room or a trap room also holds treasure
+    trap_share: 1.0        #   a trap in a mixed room hurts this share of what a trap room's trap does
+    hurt_below: 0.6        #   a computer voter below this share of its hit points wants the rooms with a warm light or a glint first
+    retreat_below: 0.35    #   below this share it wants to go back to the start and leave
+    step_cap: 4            #   a computer party that has taken this many steps for each room in the dungeon heads for the way out
   build_interval: 5        # the dungeon god looks at making a dungeon on a strategic tick (every 720 beats) whose beat number is a multiple of this. 5 divides 720, so
                            # that is every strategic tick: this is NOT "every 5 beats" (the god acts on the strategic clock only). A larger number that does not
                            # divide 720 would make it skip some of those ticks

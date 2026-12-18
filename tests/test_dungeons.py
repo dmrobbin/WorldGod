@@ -52,7 +52,7 @@ def test_room_count_stays_within_the_configured_bounds(content):
     for spend in (1, 30, 500):
         for i in range(10):
             count = len(generate(content, "undead", spend, f"s{i}", "d").rooms)
-            assert 2 <= count <= cfg["max_rooms"] + content.config["castle"]["guard_rooms"] + 1  # a castle adds its rooms
+            assert 3 <= count <= cfg["max_rooms"] + content.config["castle"]["guard_rooms"] + 2  # a castle adds its rooms, and the start room comes on top
 
 
 def test_monsters_come_only_from_their_themes_pool(content):

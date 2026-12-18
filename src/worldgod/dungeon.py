@@ -4,11 +4,14 @@ A god spends power to make a dungeon. The spend sets its strength (how tough its
 treasury (what the loot is worth). The layout comes from a seed, so the same spend and seed always give the same
 dungeon. Nothing here touches the world: placing, discovering and clearing dungeons is elsewhere.
 
-Layout: a line of rooms ending in the boss room. Rooms before the boss are drawn by weight from room_weights,
+Layout: a map of square rooms on a grid (maps.py): a start room, the ordinary rooms, and the end zone, where the boss waits. The start room is
+room 0 and holds nothing; it is in addition to the rooms the dungeon is sized by. Rooms before the boss are drawn by weight from room_weights,
 except that the middle of them is a safe room (a camp), so a party that is hurt has somewhere to recover. Three rules then hold of every layout
 (`min_fights`, `max_camps` in config.yaml): no safe room before the first fight, at most `max_camps` safe rooms, and at least `min_fights` fights, the
 boss's and a castle's guard rooms counted. A layout that breaks one has rooms turned into fights (or into treasure, for too many safe rooms) from a
 random stream of its own, so a layout that already kept the rules is the one it always was.
+A room can hold a mix (`map` in config.yaml): a monster room may also have a trap and treasure, a trap room treasure, a treasure room a trap. A party
+meets them in that order, the trap first and the treasure last. The mixes are drawn from a stream of their own.
 Monsters near the boss are tougher than those at the entrance (`ramp`). Every monster and the boss gives
 experience when it falls, scaled by strength.
 
@@ -69,6 +72,17 @@ def foes_of(room) -> list:
     """Every foe in a room that holds monsters: its own monster first, then the ones that stand with it. A room of any other kind has none.
     (A room from a save made before foes were added has no `adds`.)"""
     return [room, *getattr(room, "adds", ())] if room.kind in ("encounter", "boss") else []
+
+
+def has_trap(room) -> bool:
+    """Whether a room has a trap: a trap room, or any other room that also holds one (its `damage`)."""
+    return room.kind == "trap" or room.damage > 0
+
+
+def has_hoard(room) -> bool:
+    """Whether a room has treasure lying in it for the party to take: a treasure room, or any other room that also holds some (a boss's coin is not this:
+    it is paid when the boss falls). A room made before maps has no `hoard`."""
+    return room.kind == "treasure" or bool(getattr(room, "hoard", False))
 
 
 def foe_names(labels: list[str]) -> list[str]:
@@ -161,6 +175,21 @@ def _keep_the_rules(content, cfg: dict, theme: dict, monsters: dict, rooms: list
                 need -= 1
 
 
+def _mix_rooms(cfg: dict, rooms: list, strength: float, count: int, rng: random.Random) -> None:
+    """Give some rooms a second thing to meet, in place: a monster room may also have a trap and treasure, a trap room treasure, a treasure room a trap.
+    The sealed rooms and the safe room stay as they are. Drawn from a stream of its own, so the rooms themselves are the ones they were."""
+    mix = cfg.get("map") or {}
+    trap_chance, treasure_chance = float(mix.get("trap_chance", 0.25)), float(mix.get("treasure_chance", 0.2))
+    for index, room in enumerate(rooms):
+        if room.locked or room.kind == "camp":
+            continue
+        damage = cfg["trap_damage"] * _scale_at(cfg, strength, index, count) * float(mix.get("trap_share", 1.0))
+        if room.kind in ("encounter", "treasure") and rng.random() < trap_chance:
+            room.damage = damage
+        if room.kind in ("encounter", "trap") and rng.random() < treasure_chance:
+            room.hoard = True
+
+
 def boss_mutations(content, cfg: dict, boss: dict, rng: random.Random) -> list[str]:
     """The body-part mutations a boss has grown: config dungeons.boss_mutations.count of them, each from a different body slot, drawn from the
     families its theme names (`mutation_families`) and the tiers the config allows. The ids, in the order grown."""
@@ -219,6 +248,7 @@ def generate(content, theme_id: str, spend: float, seed: str, dungeon_id: str,
             rooms.append(Room(kind="treasure", label="a treasure room"))
 
     _keep_the_rules(content, cfg, theme, monsters, rooms, safe, count, strength, rank, f"{seed}:dungeon:{dungeon_id}:rules")
+    _mix_rooms(cfg, rooms, strength, count, random.Random(f"{seed}:dungeon:{dungeon_id}:mix"))
 
     vault_coin = 0.0
     if is_castle(content, rank):
@@ -246,7 +276,7 @@ def generate(content, theme_id: str, spend: float, seed: str, dungeon_id: str,
     # The rest of the treasure is shared out in full: half over the open treasure rooms, and the boss keeps the other
     # half. With no open treasure rooms the boss keeps all of it. The vault has already taken its share.
     rest = treasure - vault_coin
-    open_treasure = [r for r in rooms if r.kind == "treasure" and not r.locked]
+    open_treasure = [r for r in rooms if has_hoard(r) and not r.locked]
     if vault_coin > 0:
         # a castle: the boss takes half of what the vault leaves, and the rest goes to the open treasure rooms,
         # or into the vault when there are none, so the vault always holds the most
@@ -265,5 +295,9 @@ def generate(content, theme_id: str, spend: float, seed: str, dungeon_id: str,
                 room.coin = per_room
     rooms[-1].coin = boss_share
 
+    from . import maps
+    chain = len(rooms) - (count - 1) - 1  # the sealed rooms of a castle: they come before the boss
+    layout = maps.build(random.Random(f"{seed}:dungeon:{dungeon_id}:map"), count - 1, chain, cfg.get("map"))
+    rooms.insert(0, Room(kind="start", label="the entrance"))  # room 0: the map's start
     return Dungeon(id=dungeon_id, theme=theme_id, god=god, spend=spend, strength=strength, seed=seed,
-                   rooms=rooms, treasury=treasure, created=created, rank=rank)
+                   rooms=rooms, treasury=treasure, created=created, rank=rank, layout=layout)

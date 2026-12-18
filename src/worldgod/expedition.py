@@ -3,10 +3,15 @@
 Rules:
   - Only a party of people of the combat caste, from the same region, can go. Its rank is the lowest rank among its
     members (ranks.py). It may not enter a dungeon ranked above it.
-  - Rooms are taken in order. An encounter is a fight (combat.py). A trap hurts everyone standing. A safe room
-    (a camp) needs a camp kit to heal: one kit, carried by someone in the party, heals everyone in the room and is used
-    up. Mana comes back for everyone, kit or no kit. A treasure room pays out its coin. The boss room
-    ends the run if the party wins.
+  - A dungeon is a map (maps.py): the party starts in the start room and chooses the next room from the doors of the one it is in. Members vote
+    (with a player in the party only the players vote, and the computer members' favourites are only suggestions); the most votes wins and a tie is a
+    coin flip. The way out is the start room: walk back to it and retreat (a castle's sealed rooms shut behind the party, so there is none from
+    there). A computer party that is badly hurt heads back to the start by the same rule. A dungeon with no map (a save made before maps) is a line of
+    rooms taken in order, with a fight-or-retreat question at each fight.
+  - A room is met the first time the party enters it, whatever it holds, in this order: a trap hurts everyone standing, then monsters are a
+    fight (combat.py), then treasure pays out its coin, then the chests are opened. A safe room (a camp) needs a camp kit to heal: one kit,
+    carried by someone in the party, heals everyone in the room and is used up. Mana comes back for everyone, kit or no kit. The boss, in
+    the end zone, ends the run if the party wins.
   - Hit points, potions and wounds carry from room to room and into the next run.
   - Every monster that falls gives experience to the fighters who are still standing, scaled by the dungeon's
     strength. A party that retreats keeps the experience it earned. Experience is paid to survivors at the end of
@@ -20,9 +25,11 @@ Rules:
 """
 from __future__ import annotations
 
-from . import dungeon_ops, instance, power, ranks
+import random
+
+from . import dungeon_ops, instance, maps, power, ranks
 from .names import title_case
-from .dungeon import foe_names, foes_of
+from .dungeon import foe_names, foes_of, has_hoard, has_trap
 from .combat import Combatant, camp_gain, combatant_of_monster, combatant_of_person, fight
 from .model import Event, Party
 from .rules import is_human
@@ -160,21 +167,40 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
     sealed = False  # a castle room has been entered: no retreat from here
     from .combat import party_seat
     room_seat = party_seat(world, members)  # a seated member answers the questions a room asks; a CPU party is never asked
-    for index, room in enumerate(dungeon.rooms):
+    mapped = maps.is_mapped(dungeon)  # a dungeon made before maps is a line of rooms, played in order
+    map_cfg = cfg.get("map") or {}
+    entered: set[int] = set()  # the rooms the party has been in (each is met once, the first time)
+    record["path"] = []  # the rooms the party went through, in order (a map: the way it walked, backtracking and all)
+    told: list[str] = []  # what happened in the room the party has just met, in a line each, for the map's "which way" question
+
+    def play_room(index: int, room) -> str | None:
+        """Meet everything in a room, in order: the trap first, then the monsters, then the treasure (and the chests last). Returns None when the party carries on,
+        or "wiped" / "retreated" when the run ends here."""
+        nonlocal sealed
         if room.locked:
             sealed = True
         if not standing():
-            outcome = "wiped"
-            break
-        instance.note_room(world, party.id, index + 1, len(dungeon.rooms))  # the page's "room 3 of 5" while the party is in (a CPU party has no instance)
+            return "wiped"
+        entered.add(index)
+        record["path"].append(index)
+        told.clear()
+        instance.note_room(world, party.id, len(entered) if mapped else index + 1, len(dungeon.rooms))  # the page's "room 3 of 5" while the party is in (a CPU party has no instance)
         entry = {"index": index, "kind": room.kind, "label": getattr(room, "label", room.kind),
-                 "can_retreat": not sealed, "outcome": None, "fight": None, "chests": None, "camp": None,
+                 "can_retreat": not sealed, "line": not mapped, "outcome": None, "fight": None, "chests": None, "camp": None,
                  "party_hp": []}
         record["rooms"].append(entry)
-        if room.kind in ("encounter", "boss"):
+        if has_trap(room):  # the trap comes first: it hurts everyone standing
+            for c in standing():
+                c.hp = max(0.0, c.hp - room.damage)
+                settle(c.key)
+            record["log"].append(f"A trap springs on the party for {room.damage:.1f} each.")
+            told.append(f"A trap springs: {room.damage:.0f} damage to each of you.")
+            entry["outcome"] = "trap"
+            entry["damage"] = room.damage
+        if room.kind in ("encounter", "boss") and standing():
             group = foes_of(room)  # the room's own monster first, then the foes that stand with it
             names = foe_names([f.label for f in group])
-            if room_seat is not None and not sealed:  # the party may retreat here, so the seat decides: fight or retreat
+            if room_seat is not None and not sealed and not mapped:  # a dungeon with no map: the party may retreat here, so the seat decides: fight or retreat
                 answer = room_seat.ask({"id": f"room-{index}", "kind": "room", "room": index, "room_kind": room.kind,
                                         "label": _names_text(names), "foes": names, "question": "fight or retreat",
                                         "options": ["fight", "retreat"]})
@@ -182,17 +208,18 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
                     entry["outcome"] = "retreated"
                     record["log"].append(f"The party retreats from the {room.label} without a fight.")
                     snap(entry)
-                    outcome = "retreated"
-                    break
+                    return "retreated"
             from .wild import RATING_LEVEL
             foe_keys = [f"{index}-foe" if n == 0 else f"{index}-foe-{n + 1}" for n in range(len(group))]  # the room's own monster keeps the plain key
             foes = [combatant_of_monster(f, key, name, level=RATING_LEVEL.get(dungeon.rank, 0), rank=dungeon.rank, content=content)  # a level for the line-up: the dungeon's rank as one
                     for f, key, name in zip(group, foe_keys, names)]
             from .combat import seated_controllers
             fighting = standing()
-            live = {"log": [], "round": 0, "kind": "room", "where": f"{title_case(dungeon.theme)}, room {index + 1} of {len(dungeon.rooms)}", "expects_rewards": True}  # the fight's round and turn order, for the page's timeline
-            result = fight(content, rng, fighting, foes, can_flee=not sealed, live=live,
-                           controllers=seated_controllers(world, fighting, foes, can_flee=not sealed, live=live))  # a controlled member waits for their turn
+            where = (f"{title_case(dungeon.theme)}, the end zone" if room.kind == "boss" else title_case(dungeon.theme)) if mapped else f"{title_case(dungeon.theme)}, room {index + 1} of {len(dungeon.rooms)}"
+            live = {"log": [], "round": 0, "kind": "room", "where": where, "expects_rewards": True}  # the fight's round and turn order, for the page's timeline
+            can_flee = not sealed and (not mapped or room_seat is None)  # a map's only way out is the start room; a computer party still flees when it is losing
+            result = fight(content, rng, fighting, foes, can_flee=can_flee, live=live,
+                           controllers=seated_controllers(world, fighting, foes, can_flee=can_flee, live=live))  # a controlled member waits for their turn
             record["log"].extend(result.log)
             entry["fight"] = {"foe": _names_text(names), "foes": names, "winner": result.winner, "rounds": result.rounds}
             from . import lore
@@ -226,17 +253,15 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
             if result.winner != "party":
                 paid_by_fight()  # a flight or a defeat pays what had fallen before it
             if result.winner == "fled":
-                outcome = "retreated"
                 entry["outcome"] = "retreated"
                 snap(entry)
-                break
+                return "retreated"
             if result.winner == "foes":
-                outcome = "wiped"
                 entry["outcome"] = "wiped"
                 snap(entry)
-                break
+                return "wiped"
             entry["outcome"] = "won"
-            record["rooms_cleared"] += 1
+            told.append(f"The party defeats {_names_text(names)}.")
             if room.kind == "boss":
                 recipients = [people[c.key] for c in standing() if c.key in people]
                 paid = dungeon_ops.pay_out(world, content, dungeon, room.coin, recipients, f"loot from {dungeon.id}")
@@ -245,15 +270,7 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
                 paid_by_fight(paid / len(recipients) if recipients else 0.0)
             else:
                 paid_by_fight()
-        elif room.kind == "trap":
-            for c in standing():
-                c.hp = max(0.0, c.hp - room.damage)
-                settle(c.key)
-            record["log"].append(f"A trap springs on the party for {room.damage:.1f} each.")
-            entry["outcome"] = "trap"
-            entry["damage"] = room.damage
-            record["rooms_cleared"] += 1
-        elif room.kind == "camp":  # a safe room: a camp kit heals everyone in it
+        if room.kind == "camp":  # a safe room: a camp kit heals everyone in it
             here = standing()
             use_kit = policy.get("camp", "use") == "use"
             if party_is_fresh(here, people):  # a rest would give no one anything: it is not offered, a camp kit is not spent, and no one is asked
@@ -276,16 +293,19 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
                 else:
                     record["log"].append("The party rests in a safe room. A camp kit is used up and everyone is healed."
                                          if used else "The party rests in a safe room, but no one carries a camp kit.")
-            record["rooms_cleared"] += 1
-        elif room.kind == "treasure":
+        if room.kind == "camp":
+            told.append(record["log"][-1])
+        if room.kind != "boss" and has_hoard(room):  # the treasure comes last
             recipients = [people[c.key] for c in standing() if c.key in people]
-            paid = dungeon_ops.pay_out(world, content, dungeon, room.coin, recipients,
-                                       f"treasure from {dungeon.id}")
-            record["coin"] += paid
-            record["log"].append(f"The party finds {paid:.1f} coin.")
-            entry["outcome"] = "treasure"
-            entry["coin"] = paid
-            record["rooms_cleared"] += 1
+            if recipients:
+                paid = dungeon_ops.pay_out(world, content, dungeon, room.coin, recipients,
+                                           f"treasure from {dungeon.id}")
+                record["coin"] += paid
+                record["log"].append(f"The party finds {paid:.1f} coin.")
+                told.append(f"The party finds {paid:.1f} coin.")
+                if room.kind == "treasure":
+                    entry["outcome"] = "treasure"
+                entry["coin"] = paid
         chest_count = len(room.chests)
         chests_open = policy.get("chests", "open") == "open"
         if chest_count and room_seat is not None:  # the seat decides for this room: open or skip
@@ -301,7 +321,89 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
             me = next((p for p in here if getattr(p, "controlled_by", "")), None)
             _open_room_chests(world, content, dungeon, party, cycle, room, index, opened, record, here,
                               room_seat if me is not None else None, me, getattr(room, "label", room.kind))
+        if room.kind != "start":
+            record["rooms_cleared"] += 1
         snap(entry)  # the party's hit points once the room is done
+        return None
+
+    def decide(here: int, options: list, retreat_ok: bool, moves: int, news: list) -> str:
+        """The party chooses where to go next: a room number (as text) or "retreat" (from the start room). With a player in the party only the players vote
+        (the computer members' favourites are shown to them as suggestions); a computer party votes by preference. The most votes wins, and a tie is
+        settled by a coin flip (a seeded draw: the same run goes the same way)."""
+        choices = maps.preference(dungeon, here, options, entered, sealed, 1.0, map_cfg, False) + (["retreat"] if retreat_ok else [])  # the likeliest way first, the boss's door and the way out last
+        if len(choices) == 1:
+            return choices[0]
+        cap_hit = moves >= int(map_cfg.get("step_cap", 4)) * len(dungeon.rooms)
+        voters = [key for key in fighters if key in people and key in {c.key for c in standing()}]
+
+        def favourite(key: str) -> str:
+            share = 0.0 if cap_hit else fighters[key].hp / max(fighters[key].max_hp, 1e-9)
+            return maps.preference(dungeon, here, options, entered, sealed, share, map_cfg, retreat_ok, vote_rng)[0]
+
+        seats = world.settings.get("seats") or {}
+        players = [(key, seats[people[key].controlled_by]) for key in voters if getattr(people[key], "controlled_by", "") in seats]
+        votes: dict[str, str] = {}
+        if players:
+            mates = [key for key in voters if key not in {k for k, _ in players}]
+            suggest = [{"name": people[key].name, "choice": favourite(key)} for key in mates]
+            default = "retreat" if retreat_ok else str(maps.back_toward_start(dungeon, here, options))
+            for key, seat in players:
+                answer = seat.ask({"id": f"move-{moves}", "kind": "room", "room": here, "room_kind": "move", "label": dungeon.rooms[here].label,
+                                   "question": "which way", "options": choices, "default": default, "retreat": retreat_ok,
+                                   "map": maps.view(dungeon, here, entered, sealed), "suggest": suggest, "news": news,
+                                   "party": [{"name": people[k].name, "hp": round(fighters[k].hp, 1), "max_hp": round(fighters[k].max_hp, 1)} for k in voters],
+                                   "vote_by": people[key].name})
+                pick = answer.get("choice")
+                votes[key] = pick if pick in choices else default
+        else:
+            votes = {key: favourite(key) for key in voters}
+        choice, flipped = maps.tally(votes, vote_rng)
+        record.setdefault("moves", []).append({"from": here, "to": choice, "votes": {people[k].name: v for k, v in votes.items()}, "coin": flipped})
+        if flipped:
+            record["log"].append("The party is split on which way to go; a coin flip settles it.")
+        return choice
+
+    def walk() -> str:
+        """Play a map: the start room, then wherever the party chooses to go, until the boss falls (cleared), the party is wiped out, or it walks back to
+        the start and retreats. A room is met the first time the party enters it; going back through it costs nothing."""
+        nonlocal sealed
+        here, moves = 0, 0
+        status = play_room(0, dungeon.rooms[0])
+        while True:
+            if status:
+                return status
+            if not standing():
+                return "wiped"
+            if dungeon.rooms[here].kind == "boss":
+                return "cleared"
+            news = list(told)
+            options = maps.exits(dungeon, here, entered, sealed)
+            retreat_ok = here == 0 and not sealed
+            if not options and not retreat_ok:
+                return "retreated"  # nowhere left to go (cannot happen on a made map)
+            choice = decide(here, options, retreat_ok, moves, news)
+            if choice == "retreat":
+                record["log"].append("The party walks back to the start and leaves the dungeon.")
+                return "retreated"
+            moves += 1
+            here = int(choice)
+            told.clear()
+            if here in entered:
+                record["path"].append(here)
+                instance.note_room(world, party.id, len(entered), len(dungeon.rooms))
+                status = None
+            else:
+                status = play_room(here, dungeon.rooms[here])
+
+    vote_rng = random.Random(f"{dungeon.seed}:{dungeon.id}:{party.id}:{cycle}:votes")  # the party's coin flips and arguments over which way to go
+    if mapped:
+        outcome = walk()
+    else:
+        for index, room in enumerate(dungeon.rooms):
+            status = play_room(index, room)
+            if status:
+                outcome = status
+                break
 
     if outcome == "wiped":  # the chests go back to the rooms they came from; the dungeon keeps them
         for index, chest, _ in opened:

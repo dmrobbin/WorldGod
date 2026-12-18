@@ -244,11 +244,11 @@
     if (r.fight) what += ' · vs ' + esc(r.fight.foe) + ', ' + esc(r.fight.rounds) + ' rounds';
     if (r.chests) what += ' · chests ' + (r.chests.opened ? 'opened' : 'skipped');
     if (r.camp) what += r.camp.fresh ? ' · everyone fresh' : ' · camp ' + (r.camp.choice === 'use' ? (r.camp.kit_used ? 'kit used' : 'no kit') : 'skipped');
-    if (r.damage) what += ' · trap, ' + esc(r.damage) + ' damage';
-    if (r.coin) what += ' · ' + esc(r.coin) + ' coin';
-    const retreat = r.kind === 'encounter' || r.kind === 'boss' ? (r.can_retreat ? ' (retreat possible here)' : ' (no retreat here)') : '';
+    if (r.damage) what += ' · trap, ' + esc(Math.round(r.damage * 10) / 10) + ' damage';
+    if (r.coin) what += ' · ' + esc(Math.round(r.coin * 10) / 10) + ' coin';
+    const retreat = r.line !== false && (r.kind === 'encounter' || r.kind === 'boss') ? (r.can_retreat ? ' (retreat possible here)' : ' (no retreat here)') : '';
     const hp = (r.party_hp || []).map(m => esc(m.name) + ' ' + Math.max(0, Math.round(m.hp))).join(', ');
-    return '<li class="row-plain"><span><strong>' + (r.index + 1) + '. ' + kind + '</strong>' + what + retreat +
+    return '<li class="row-plain"><span><strong>' + (r.line !== false ? r.index + 1 : r.index) + '. ' + kind + '</strong>' + what + retreat +
       (hp ? '<br><span class="muted">Party: ' + hp + '</span>' : '') + '</span></li>';
   }
   // "While you were away": how long the world went on without the party, and the news it made (instance.news_while_away).
