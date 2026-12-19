@@ -10,8 +10,8 @@ Status: decisions made in discussion, and most of them built. Read with `PROJECT
 3. **Speed** is a blend of DEX and WIS (`combat.speed_stats`, 0.7 and 0.3). A class or a skill may use a different
    stat later, so the blend is data, not code. Some classes (the thief, and other nimble classes) will get speed
    bonuses. **Built** (the blend). **Proposed** (the class bonuses).
-4. **Mana.** Spent to use an active ability. Reserved while a passive is on, and that reserve is not spent. Mana that
-   is not reserved returns when a person rests at a camp, an inn or home. **Built** (rest at an inn and at a camp).
+4. **Mana.** Spent to use an active ability. A passive with a mana toggle holds that mana while it is switched on, and held mana is not spent. Mana that
+   is not held returns when a person rests at a camp, an inn or home. **Built** (rest at an inn and at a camp).
    Homes do not exist yet; they go on the list for later.
 5. **Targets vary by ability.** Abilities that hit more than one enemy are rare in the martial classes.
 6. **Status effects** are wide: see the list below.
@@ -100,8 +100,8 @@ An ability names its own driving stat, so the rule above is a default.
 ## Mana
 
 - **Active abilities** cost mana when used.
-- **Passives** reserve mana while they are on.
-- **Rest** at an inn, a camp, or home returns all unreserved mana. **Built** for the inn and the camp.
+- **Passives** with a mana toggle hold that mana while they are switched on.
+- **Rest** at an inn, a camp, or home returns all mana that is not held. **Built** for the inn and the camp.
 - **Open:** mana still regenerates a little every cycle (as now). The brief says it should come back on rest. Should
   the per-cycle regeneration stop, so that rest is the only way back? See the questions below.
 
@@ -135,7 +135,7 @@ An ability names its own driving stat, so the rule above is a default.
 
 ## Decisions, round two (built)
 
-- **Cycle regeneration stays.** Mana still regenerates each cycle, and rest returns all unreserved mana.
+- **Cycle regeneration stays.** Mana still regenerates each cycle, and rest returns all mana that is not held.
 - **Wars carry hit points.** A fighter who survives a round goes into the next one wounded. Between rounds, healers mend
   the most hurt (`mend`, a healer's skill), and potions are drunk. A fighter who is out of the round can be healed
   before their next fight, which is why healers matter to an army.

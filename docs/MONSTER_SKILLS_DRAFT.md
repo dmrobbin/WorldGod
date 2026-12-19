@@ -32,8 +32,8 @@ Current: `blue_slime` passive (gel skin).
 
 | Skill | Kind | Effect or ability | mp | Description |
 |---|---|---|---|---|
-| blue_ooze | active | quick_knife | 2 | A quick, sticky cut. 2 mana per use. |
-| blue_soothe | active | mend | 3 | A cool ooze that heals an ally. 3 mana per use. |
+| blue_ooze | active | quick_knife | 2 | A quick, sticky cut. Costs 2 mana. |
+| blue_soothe | active | mend | 3 | A cool ooze that heals an ally. Costs 3 mana. |
 | blue_slick | passive | dodge +0.03 | | Slides out of the way of blows. +3% dodge. |
 | blue_thick | passive | defence +0.03 | | A thicker, wetter skin. +3% defence. |
 | blue_engulf | passive | attack +0.02 | | Gathers a little more weight into each blow. +2% attack. |
@@ -48,7 +48,7 @@ Current: `garrote` (active, mp 2).
 
 | Skill | Kind | Effect or ability | mp | Description |
 |---|---|---|---|---|
-| yellow_sting | active | power_strike | 3 | A heavy slap of acid. 3 mana per use. |
+| yellow_sting | active | power_strike | 3 | A heavy slap of acid. Costs 3 mana. |
 | yellow_acid | passive | attack +0.03 | | Acid in every blow. +3% attack. |
 | yellow_spread | passive | defence +0.03 | | Spreads out to take the force of a blow. +3% defence. |
 | yellow_shine | passive | crit_chance +0.03 | | Glints where the light hits it. +3% critical chance. |
@@ -64,7 +64,7 @@ Current: `dissonance` (active, mp 4).
 
 | Skill | Kind | Effect or ability | mp | Description |
 |---|---|---|---|---|
-| black_pulse | active | shove | 2 | A heavy push of dark slime. 2 mana per use. |
+| black_pulse | active | shove | 2 | A heavy push of dark slime. Costs 2 mana. |
 | black_dense | passive | defence +0.05 | | Dense and hard to cut through. +5% defence. |
 | black_drain | passive | attack +0.03 | | Pulls strength from what it touches. +3% attack. |
 | black_smother | passive | dodge +0.03 | | Smothers the blow before it lands. +3% dodge. |
@@ -81,7 +81,7 @@ Current: `quick_knife` (active, mp 2).
 
 | Skill | Kind | Effect or ability | mp | Description |
 |---|---|---|---|---|
-| larva_nip | active | quick_knife | 2 | A quick nip that bleeds. 2 mana per use. |
+| larva_nip | active | quick_knife | 2 | A quick nip that bleeds. Costs 2 mana. |
 | larva_wriggle | passive | dodge +0.03 | | Wriggles out of the way. +3% dodge. |
 | larva_shell | passive | defence +0.03 | | A soft shell that hardens. +3% defence. |
 | larva_hunger | passive | attack +0.02 | | Hungry for every blow. +2% attack. |
@@ -98,7 +98,7 @@ Current: 2 skills (`mend` active and a passive). Add 8.
 | Skill | Kind | Effect or ability | mp | Description |
 |---|---|---|---|---|
 | white_glow | passive | defence +0.03 | | A pale sheen that turns blows. +3% defence. |
-| white_purify | active | mend | 3 | A cleansing ooze that mends an ally. 3 mana per use. |
+| white_purify | active | mend | 3 | A cleansing ooze that mends an ally. Costs 3 mana. |
 | white_chill | passive | dodge +0.03 | | Cool and hard to hold. +3% dodge. |
 | white_pale | passive | attack +0.03 | | Pale power in each blow. +3% attack. |
 | white_drift | passive | dodge +0.02 | | Drifts out of reach. +2% dodge. |
@@ -115,9 +115,9 @@ Current: 2 skills (`ambush` active and a passive). Add 8.
 |---|---|---|---|---|
 | scout_sprint | passive | dodge +0.04 | | Quick over open ground. +4% dodge. |
 | scout_sight | passive | crit_chance +0.03 | | Spots the weak point. +3% critical chance. |
-| scout_nip | active | quick_knife | 2 | A quick, bleeding bite. 2 mana per use. |
+| scout_nip | active | quick_knife | 2 | A quick, bleeding bite. Costs 2 mana. |
 | scout_lurk | passive | dodge +0.03 | | Keeps out of sight. +3% dodge. |
-| scout_lunge | active | pounce | 2 | A short, quick leap. 2 mana per use. |
+| scout_lunge | active | pounce | 2 | A short, quick leap. Costs 2 mana. |
 | scout_feeler | passive | attack +0.03 | | Feels out the foe first. +3% attack. |
 | scout_shell | passive | defence +0.02 | | A light shell. +2% defence. |
 | scout_run | passive | dodge +0.02 | | Runs off a blow. +2% dodge. |
@@ -131,10 +131,10 @@ Current: 3 skills (`shamble` passive, `hunk_bulk` passive, `hunk_slam` active). 
 
 | Skill | Stage | Kind | Effect or ability | mp | Description |
 |---|---|---|---|---|---|
-| zombie_drag | zombie | active | shove | 2 | A slow drag that knocks the foe back. 2 mana per use. |
+| zombie_drag | zombie | active | shove | 2 | A slow drag that knocks the foe back. Costs 2 mana. |
 | zombie_rot | zombie | passive | attack +0.02 | | Rotting flesh strikes harder. +2% attack. |
 | zombie_sway | zombie | passive | dodge +0.02 | | Sways out of a blow. +2% dodge. |
-| zombie_hunk_stomp | zombie_hunk | active | power_strike | 3 | A heavy stomp. 3 mana per use. |
+| zombie_hunk_stomp | zombie_hunk | active | power_strike | 3 | A heavy stomp. Costs 3 mana. |
 | zombie_hunk_stretch | zombie_hunk | passive | defence +0.03 | | Thick, tough flesh. +3% defence. |
 | zombie_hunk_lurch | zombie_hunk | passive | attack +0.03 | | Lurches into each blow. +3% attack. |
 | zombie_hunk_stiff | zombie_hunk | passive | defence +0.02 | | Stiffens on impact. +2% defence. |
@@ -147,9 +147,9 @@ Current: 3 skills (`raid_cut` and `shove` actives, one passive). Add 7, split ac
 |---|---|---|---|---|---|
 | worm_coil | worm | passive | defence +0.02 | | Coils tight around a blow. +2% defence. |
 | worm_tunnel | worm | passive | dodge +0.02 | | Slips underground. +2% dodge. |
-| worm_bite | worm | active | quick_knife | 2 | A quick, bleeding bite. 2 mana per use. |
+| worm_bite | worm | active | quick_knife | 2 | A quick, bleeding bite. Costs 2 mana. |
 | worm_bulk | bully_worm | passive | defence +0.04 | | A thick, heavy body. +4% defence. |
-| worm_crush | bully_worm | active | crushing_shove | 4 | Crushes the foe underground. 4 mana per use. |
+| worm_crush | bully_worm | active | crushing_shove | 4 | Crushes the foe underground. Costs 4 mana. |
 | worm_thresh | bully_worm | passive | attack +0.03 | | Thrashes into each blow. +3% attack. |
 | worm_thick | bully_worm | passive | crit_chance +0.02 | | Hard to pierce. +2% critical chance. |
 
@@ -160,11 +160,11 @@ Current: 3 skills (`power_strike` active, two passives). Add 7.
 | Skill | Stage | Kind | Effect or ability | mp | Description |
 |---|---|---|---|---|---|
 | hop_leap | grasshopper | passive | dodge +0.03 | | Springs out of the way. +3% dodge. |
-| hop_kick | grasshopper | active | pounce | 2 | A leaping kick. 2 mana per use. |
+| hop_kick | grasshopper | active | pounce | 2 | A leaping kick. Costs 2 mana. |
 | hop_wing | grasshopper | passive | attack +0.02 | | Sharp wings for each blow. +2% attack. |
 | hop_devil | devil_hopper | passive | crit_chance +0.03 | | Strikes from unexpected angles. +3% critical chance. |
 | hop_spring | devil_hopper | passive | dodge +0.03 | | Springs away from danger. +3% dodge. |
-| hop_slam | devil_hopper | active | savage_leap | 4 | A heavy leap that stuns. 4 mana per use. |
+| hop_slam | devil_hopper | active | savage_leap | 4 | A heavy leap that stuns. Costs 4 mana. |
 | hop_hard | devil_hopper | passive | defence +0.03 | | Hardened shell. +3% defence. |
 
 Note: `savage_leap` belongs to the cat line, so it would need sharing or replacing with a grasshopper ability.
@@ -178,7 +178,7 @@ Current: 3 skills (`firebolt` and `soul_scorch` actives, one passive). Add 7.
 | red_ember | red_slime | passive | attack +0.03 | | Burning in every blow. +3% attack. |
 | red_glow | red_slime | passive | defence +0.02 | | A hot skin that turns blows. +2% defence. |
 | red_flicker | red_slime | passive | dodge +0.02 | | Flickers out of reach. +2% dodge. |
-| red_blaze | gold_slime | active | fire_bolt | 4 | A bolt of fire. 4 mana per use. |
+| red_blaze | gold_slime | active | fire_bolt | 4 | A bolt of fire. Costs 4 mana. |
 | red_scald | gold_slime | passive | attack +0.03 | | Scalds whatever it touches. +3% attack. |
 | red_molten | gold_slime | passive | defence +0.03 | | Molten skin. +3% defence. |
 | red_cinder | gold_slime | passive | crit_chance +0.02 | | Finds the hot spot. +2% critical chance. |
@@ -192,9 +192,9 @@ Current: 3 skills (`frost_lance` and `quick_knife` actives, one passive). Add 7.
 | Skill | Stage | Kind | Effect or ability | mp | Description |
 |---|---|---|---|---|---|
 | green_drip | green_slime | passive | defence +0.02 | | A slick green coat. +2% defence. |
-| green_poke | green_slime | active | quick_knife | 2 | A quick jab. 2 mana per use. |
+| green_poke | green_slime | active | quick_knife | 2 | A quick jab. Costs 2 mana. |
 | green_slide | green_slime | passive | dodge +0.02 | | Slides off a blow. +2% dodge. |
-| green_frost | silver_slime | active | frost_lance | 4 | A lance of cold. 4 mana per use. |
+| green_frost | silver_slime | active | frost_lance | 4 | A lance of cold. Costs 4 mana. |
 | green_chill | silver_slime | passive | defence +0.03 | | Cold armour. +3% defence. |
 | green_mirror | silver_slime | passive | crit_chance +0.02 | | Reflects the light into a foe. +2% critical chance. |
 | green_shine | silver_slime | passive | attack +0.03 | | Shines through each blow. +3% attack. |
@@ -206,9 +206,9 @@ Current: 3 skills (`scythe_swing` active, two passives). Add 7.
 | Skill | Stage | Kind | Effect or ability | mp | Description |
 |---|---|---|---|---|---|
 | soldier_guard | ant_soldier | passive | defence +0.03 | | A guarding stance. +3% defence. |
-| soldier_jaw | ant_soldier | active | power_strike | 3 | A heavy bite. 3 mana per use. |
+| soldier_jaw | ant_soldier | active | power_strike | 3 | A heavy bite. Costs 3 mana. |
 | soldier_march | ant_soldier | passive | attack +0.02 | | Marches into each blow. +2% attack. |
-| soldier_general | ant_general | active | crushing_shove | 4 | A shove that stuns the foe. 4 mana per use. |
+| soldier_general | ant_general | active | crushing_shove | 4 | A shove that stuns the foe. Costs 4 mana. |
 | soldier_iron | ant_general | passive | defence +0.04 | | Hard, iron-like armour. +4% defence. |
 | soldier_command | ant_general | passive | attack +0.03 | | Strikes with a commander's force. +3% attack. |
 | soldier_rally | ant_general | passive | dodge +0.02 | | Keeps out of reach in the press. +2% dodge. |
@@ -221,7 +221,7 @@ Current: 3 skills (`scythe_swing` active, two passives). Add 7.
 | skel_bone | skeleton | passive | defence +0.02 | | Bone that deflects. +2% defence. |
 | skel_strike | skeleton_lord | passive | attack +0.03 | | A lord's strength in each blow. +3% attack. |
 | skel_grip | skeleton_lord | passive | crit_chance +0.02 | | A bony grip. +2% critical chance. |
-| skel_bash | skeleton_lord | active | shove | 2 | A bony shove. 2 mana per use. |
+| skel_bash | skeleton_lord | active | shove | 2 | A bony shove. Costs 2 mana. |
 
 ## Ant worker (3 stages, essence 60 at the top; 5 skills now, add 5)
 
@@ -229,7 +229,7 @@ Current: 3 skills (`scythe_swing` active, two passives). Add 7.
 |---|---|---|---|---|---|
 | worker_carry | ant_worker | passive | attack +0.02 | | Strong from carrying. +2% attack. |
 | worker_dig | ant_worker | passive | defence +0.02 | | Tough from digging. +2% defence. |
-| worker_bite | ant_worker | active | quick_knife | 2 | A quick, bleeding bite. 2 mana per use. |
+| worker_bite | ant_worker | active | quick_knife | 2 | A quick, bleeding bite. Costs 2 mana. |
 | worker_tend | queen | passive | defence +0.03 | | Guards the nest. +3% defence. |
 | worker_drive | queen | passive | attack +0.03 | | Drives the colony on. +3% attack. |
 
@@ -239,7 +239,7 @@ Current: 3 skills (`scythe_swing` active, two passives). Add 7.
 |---|---|---|---|---|---|
 | chicken_peck | evil_chicken | passive | dodge +0.02 | | Pecks off a blow. +2% dodge. |
 | chicken_flock | chimera | passive | attack +0.03 | | Strength of the flock. +3% attack. |
-| chicken_talon | chimera | active | quick_knife | 2 | A raking talon cut. 2 mana per use. |
+| chicken_talon | chimera | active | quick_knife | 2 | A raking talon cut. Costs 2 mana. |
 
 ## Spinner brood (4 stages; 7 skills now, add 3)
 
@@ -247,7 +247,7 @@ Current: 3 skills (`scythe_swing` active, two passives). Add 7.
 |---|---|---|---|---|---|
 | spinner_thread | web_drone | passive | dodge +0.02 | | Hangs on a thread to slip a blow. +2% dodge. |
 | spinner_silk | silk_spinner | passive | defence +0.03 | | Layers of silk. +3% defence. |
-| spinner_web_snare | web_matriarch | active | hex | 3 | A web of hexes that weakens the foe. 3 mana per use. |
+| spinner_web_snare | web_matriarch | active | hex | 3 | A web of hexes that weakens the foe. Costs 3 mana. |
 
 ## Stalker brood (4 stages; 7 skills now, add 3)
 
@@ -255,7 +255,7 @@ Current: 3 skills (`scythe_swing` active, two passives). Add 7.
 |---|---|---|---|---|---|
 | stalker_shade | lurker | passive | dodge +0.03 | | Keeps to the shadows. +3% dodge. |
 | stalker_hush | ambusher | passive | crit_chance +0.03 | | Strikes unseen. +3% critical chance. |
-| stalker_prey | reaper | active | mark_for_death | 4 | Marks the foe for a deadly strike. 4 mana per use. |
+| stalker_prey | reaper | active | mark_for_death | 4 | Marks the foe for a deadly strike. Costs 4 mana. |
 
 ## Burrower brood (4 stages; 7 skills now, add 3)
 
@@ -263,14 +263,14 @@ Current: 3 skills (`scythe_swing` active, two passives). Add 7.
 |---|---|---|---|---|---|
 | burrower_dig | burrow_grub | passive | defence +0.02 | | Hardened by digging. +2% defence. |
 | burrower_mound | mound_back | passive | attack +0.03 | | Bursts up under a foe. +3% attack. |
-| burrower_surge | rockjaw | active | pick_strike | 3 | A heavy strike from below. 3 mana per use. |
+| burrower_surge | rockjaw | active | pick_strike | 3 | A heavy strike from below. Costs 3 mana. |
 
 ## Serpent (4 stages; 7 skills now, add 3)
 
 | Skill | Stage | Kind | Effect or ability | mp | Description |
 |---|---|---|---|---|---|
 | serpent_hiss | hatchling | passive | crit_chance +0.02 | | A hiss that finds the weak point. +2% critical chance. |
-| serpent_sting | adder | active | venom_fang | 2 | A quick venomous bite. 2 mana per use. |
+| serpent_sting | adder | active | venom_fang | 2 | A quick venomous bite. Costs 2 mana. |
 | serpent_wind | great_serpent | passive | dodge +0.03 | | Coils and slips. +3% dodge. |
 
 ## Cat (4 stages; 8 skills now, add 2)

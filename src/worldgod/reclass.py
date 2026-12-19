@@ -110,3 +110,17 @@ def refund(world, content, person, amount: float) -> None:
     account = desk_account(world, person.region)
     if account is not None and amount > 0:
         transfer(world, account, person_account(world, person), min(amount, max(0.0, _balance(world, account))), "a lesson refunded")
+
+
+BLURB_LIMIT = 110
+
+
+def blurb(content, cls_id: str, limit: int = BLURB_LIMIT) -> str:
+    """The class's own `description` as the desk's row says it, on one short line: the first sentence when it fits, else cut at a word with an ellipsis. "" while the class has none."""
+    text = " ".join(str((content.classes.get(cls_id) or {}).get("description") or "").split())
+    if len(text) <= limit:
+        return text
+    first = text[:limit + 1].rsplit(". ", 1)[0] if ". " in text[:limit + 1] else ""
+    if first and len(first) + 1 <= limit:
+        return first + "."
+    return text[:limit - 1].rsplit(" ", 1)[0].rstrip(" ,;:-") + "\u2026"

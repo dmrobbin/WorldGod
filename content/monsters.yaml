@@ -27,7 +27,7 @@ lines:
         ability: quick_knife
         mp: 2
         gear: any
-        description: A quick bite that bleeds. 2 mana per use.
+        description: A quick bite that bleeds. Costs 2 mana.
       branches:
       - marrow_brood/drone
       - spinner_brood/web_drone
@@ -60,7 +60,7 @@ lines:
         ability: raid_cut
         mp: 2
         gear: any
-        description: A slashing lash that bleeds the foe for two turns. 2 mana per use.
+        description: A slashing lash that bleeds the foe for two turns. Costs 2 mana.
     - id: warrior
       label: Warrior
       rating: D
@@ -91,7 +91,7 @@ lines:
         ability: power_strike
         mp: 3
         gear: any
-        description: A heavy blow with the whole body. 3 mana per use.
+        description: A heavy blow with the whole body. Costs 3 mana.
     - id: spitter
       label: Spitter
       rating: C
@@ -121,7 +121,7 @@ lines:
         ability: venomous_hex
         mp: 9
         gear: any
-        description: A spit of venom that poisons the foe for three turns. 9 mana per use.
+        description: A spit of venom that poisons the foe for three turns. Costs 9 mana.
     - id: guardian
       label: Guardian
       rating: B
@@ -153,7 +153,7 @@ lines:
         ability: crushing_shove
         mp: 4
         gear: any
-        description: A slam that stuns the foe for two turns. 4 mana per use.
+        description: A slam that stuns the foe for two turns. Costs 4 mana.
     - id: queens_guard
       label: Queen's guard
       rating: A
@@ -186,7 +186,7 @@ lines:
         ability: scythe_swing
         mp: 2
         gear: any
-        description: A sweep that strikes every foe in the fight. 2 mana per use.
+        description: A sweep that strikes all foes. Costs 2 mana.
   spinner_brood:
     label: Spinner brood
     family: brood
@@ -212,7 +212,7 @@ lines:
         action: spit_silk
         mp: 3
         gear: any
-        description: A thread of silk that weakens the foe for two turns. 3 mana per use.
+        description: A thread of silk that weakens the foe for two turns. Costs 3 mana.
       - id: spinner_thread
         label: Spinner Thread
         kind: passive
@@ -251,7 +251,7 @@ lines:
         mp: 3
         gear: any
         upgrade_of: spit_silk
-        description: A binding web that weakens the foe for two turns. 3 mana per use.
+        description: A binding web that weakens the foe for two turns. Costs 3 mana.
       - id: spinner_silk
         label: Spinner Silk
         kind: passive
@@ -289,7 +289,7 @@ lines:
         action: weaver_venom
         mp: 9
         gear: any
-        description: A venom in the silk that poisons the foe for three turns. 9 mana per use.
+        description: A venom in the silk that poisons the foe for three turns. Costs 9 mana.
     - id: web_matriarch
       label: Web Matriarch
       rating: B
@@ -321,7 +321,7 @@ lines:
         action: matriarch_cage
         mp: 5
         gear: any
-        description: A cage of curse that weakens the foe and leaves it open to blows. 5 mana per use.
+        description: A cage of curse that weakens the foe and leaves it open to blows. Costs 5 mana.
       - id: spinner_web_snare
         label: Spinner Web Snare
         kind: active
@@ -330,7 +330,7 @@ lines:
         mp: 3
         gear: any
         upgrade_of: web_bind
-        description: A web of hexes that weakens the foe. 3 mana per use.
+        description: A web of hexes that weakens the foe. Costs 3 mana.
   stalker_brood:
     label: Stalker brood
     family: brood
@@ -356,7 +356,7 @@ lines:
         action: quick_bite
         mp: 2
         gear: any
-        description: A quick bite that bleeds the foe for two turns. 2 mana per use.
+        description: A quick bite that bleeds the foe for two turns. Costs 2 mana.
     - id: lurker
       label: Lurker
       rating: D
@@ -386,7 +386,7 @@ lines:
         action: pounce
         mp: 3
         gear: any
-        description: A pounce from cover that bleeds the foe. 3 mana per use.
+        description: A pounce from cover that bleeds the foe. Costs 3 mana.
       - id: stalker_shade
         label: Stalker Shade
         kind: passive
@@ -424,7 +424,7 @@ lines:
         action: ambush_kill
         mp: 4
         gear: any
-        description: A killing strike from cover that marks the foe for the next blow. 4 mana per use.
+        description: A killing strike from cover that marks the foe for the next blow. Costs 4 mana.
       - id: stalker_hush
         label: Stalker Hush
         kind: passive
@@ -463,7 +463,7 @@ lines:
         action: reaper_mark
         mp: 6
         gear: any
-        description: A mark that makes the foe the next target of every blow. 6 mana per use.
+        description: A mark that makes the foe the next target of every blow. Costs 6 mana.
       - id: stalker_prey
         label: Stalker Prey
         kind: active
@@ -472,7 +472,7 @@ lines:
         mp: 4
         gear: any
         upgrade_of: reaper_mark
-        description: Marks the foe for a deadly strike. 4 mana per use.
+        description: Marks the foe for a deadly strike. Costs 4 mana.
   burrower_brood:
     label: Burrower brood
     family: brood
@@ -498,7 +498,7 @@ lines:
         action: dig_bite
         mp: 2
         gear: any
-        description: A blow with the digging jaws. 2 mana per use.
+        description: A blow with the digging jaws. Costs 2 mana.
       - id: burrower_dig
         label: Burrower Dig
         kind: passive
@@ -536,7 +536,7 @@ lines:
         action: mound_shove
         mp: 2
         gear: any
-        description: 'A shove that knocks the foe off balance: it loses its next turn. 2 mana per use.'
+        description: 'A shove that knocks the foe off balance: it loses its next turn. Costs 2 mana.'
       - id: burrower_mound
         label: Burrower Mound
         kind: passive
@@ -574,7 +574,7 @@ lines:
         action: tunnel_rush
         mp: 4
         gear: any
-        description: A rush from underground that stuns the foe for two turns. 4 mana per use.
+        description: A rush from underground that stuns the foe for two turns. Costs 4 mana.
     - id: rockjaw
       label: Rockjaw
       rating: B
@@ -607,7 +607,7 @@ lines:
         mp: 4
         gear: any
         upgrade_of: tunnel_rush
-        description: A crushing bite that stuns the foe for two turns. 4 mana per use.
+        description: A crushing bite that stuns the foe for two turns. Costs 4 mana.
       - id: burrower_surge
         label: Burrower Surge
         kind: active
@@ -616,7 +616,7 @@ lines:
         mp: 3
         gear: any
         upgrade_of: dig_bite
-        description: A heavy strike from below. 3 mana per use.
+        description: A heavy strike from below. Costs 3 mana.
   undead_spirit:
     label: Undead spirit
     family: undead
@@ -638,7 +638,7 @@ lines:
         action: chill_touch
         mp: 3
         gear: any
-        description: A cold touch that weakens the living for two turns. 3 mana per use.
+        description: A cold touch that weakens the living for two turns. Costs 3 mana.
       - id: undead_shroud
         label: Undead Shroud
         kind: passive
@@ -674,7 +674,7 @@ lines:
         action: undead_wail
         mp: 5
         gear: any
-        description: A wail that saps the foe's strength and lays them open to the next blow. 5 mana per use.
+        description: A wail that saps the foe's strength and lays them open to the next blow. Costs 5 mana.
       - id: undead_grave_cold
         label: Undead Grave Cold
         kind: active
@@ -729,7 +729,7 @@ lines:
         action: zombie_drag
         mp: 2
         gear: any
-        description: A slow drag that knocks the foe back. 2 mana per use.
+        description: A slow drag that knocks the foe back. Costs 2 mana.
       - id: zombie_rot
         label: Zombie Rot
         kind: passive
@@ -774,7 +774,7 @@ lines:
         mp: 2
         gear: any
         upgrade_of: zombie_drag
-        description: 'A heavy shove that knocks the foe off balance: it loses its next turn. 2 mana per use.'
+        description: 'A heavy shove that knocks the foe off balance: it loses its next turn. Costs 2 mana.'
       - id: zombie_hunk_stomp
         label: Zombie Hunk Stomp
         kind: active
@@ -782,7 +782,7 @@ lines:
         action: zombie_hunk_stomp
         mp: 3
         gear: any
-        description: A heavy stomp. 3 mana per use.
+        description: A heavy stomp. Costs 3 mana.
       - id: zombie_hunk_stretch
         label: Zombie Hunk Stretch
         kind: passive
@@ -858,7 +858,7 @@ lines:
         action: oath_blade
         mp: 3
         gear: any
-        description: A blow with a rusted blade. 3 mana per use.
+        description: A blow with a rusted blade. Costs 3 mana.
       - id: knight_shield
         label: Knight Shield
         kind: passive
@@ -897,7 +897,7 @@ lines:
         action: bone_crush
         mp: 4
         gear: any
-        description: A crushing blow that stuns the foe for two turns. 4 mana per use.
+        description: A crushing blow that stuns the foe for two turns. Costs 4 mana.
       - id: skel_strike
         label: Skel Strike
         kind: passive
@@ -919,7 +919,7 @@ lines:
         action: skel_bash
         mp: 2
         gear: any
-        description: A bony shove. 2 mana per use.
+        description: A bony shove. Costs 2 mana.
   worm:
     label: Giant worm
     family: bug
@@ -938,7 +938,7 @@ lines:
         action: burrow_bite
         mp: 2
         gear: any
-        description: A bite that tears and bleeds. 2 mana per use.
+        description: A bite that tears and bleeds. Costs 2 mana.
       - id: worm_coil
         label: Worm Coil
         kind: passive
@@ -960,7 +960,7 @@ lines:
         action: worm_bite
         mp: 2
         gear: any
-        description: A quick, bleeding bite. 2 mana per use.
+        description: A quick, bleeding bite. Costs 2 mana.
     - id: bully_worm
       label: Bully worm
       rating: D
@@ -990,7 +990,7 @@ lines:
         action: bully_shove
         mp: 2
         gear: any
-        description: 'A shove that knocks the foe off balance: it loses its next turn. 2 mana per use.'
+        description: 'A shove that knocks the foe off balance: it loses its next turn. Costs 2 mana.'
       - id: worm_bulk
         label: Worm Bulk
         kind: passive
@@ -1005,7 +1005,7 @@ lines:
         action: worm_crush
         mp: 4
         gear: any
-        description: Crushes the foe underground. 4 mana per use.
+        description: Crushes the foe underground. Costs 4 mana.
       - id: worm_thresh
         label: Worm Thresh
         kind: passive
@@ -1052,7 +1052,7 @@ lines:
         action: hop_kick
         mp: 2
         gear: any
-        description: A leaping kick. 2 mana per use.
+        description: A leaping kick. Costs 2 mana.
       - id: hop_wing
         label: Hop Wing
         kind: passive
@@ -1082,7 +1082,7 @@ lines:
         action: devil_kick
         mp: 3
         gear: any
-        description: A kick from a great leap. 3 mana per use.
+        description: A kick from a great leap. Costs 3 mana.
       - id: hopping
         label: Hopping
         kind: passive
@@ -1111,7 +1111,7 @@ lines:
         action: hop_slam
         mp: 4
         gear: any
-        description: A heavy leap that stuns. 4 mana per use.
+        description: A heavy leap that stuns. Costs 4 mana.
       - id: hop_hard
         label: Hop Hard
         kind: passive
@@ -1140,7 +1140,7 @@ lines:
         action: larval_nip
         mp: 2
         gear: any
-        description: A small bite that bleeds. 2 mana per use.
+        description: A small bite that bleeds. Costs 2 mana.
       - id: larva_nip
         label: Larva Nip
         kind: active
@@ -1149,7 +1149,7 @@ lines:
         mp: 2
         gear: any
         upgrade_of: larval_nip
-        description: A quick nip that bleeds. 2 mana per use.
+        description: A quick nip that bleeds. Costs 2 mana.
       - id: larva_wriggle
         label: Larva Wriggle
         kind: passive
@@ -1246,7 +1246,7 @@ lines:
         action: worker_bite
         mp: 2
         gear: any
-        description: A quick, bleeding bite. 2 mana per use.
+        description: A quick, bleeding bite. Costs 2 mana.
     - id: juvenile_queen
       label: Juvenile queen
       rating: C
@@ -1278,7 +1278,7 @@ lines:
         mp: 2
         gear: any
         upgrade_of: worker_bite
-        description: A quick bite that bleeds. 2 mana per use.
+        description: A quick bite that bleeds. Costs 2 mana.
     - id: queen
       label: Queen ant
       rating: A
@@ -1310,7 +1310,7 @@ lines:
         action: swarm_call
         mp: 2
         gear: any
-        description: The swarm sweeps every foe in the fight. 2 mana per use.
+        description: The swarm sweeps all foes. Costs 2 mana.
       - id: worker_tend
         label: Worker Tend
         kind: passive
@@ -1359,7 +1359,7 @@ lines:
         action: soldier_jaw
         mp: 3
         gear: any
-        description: A heavy bite. 3 mana per use.
+        description: A heavy bite. Costs 3 mana.
       - id: soldier_march
         label: Soldier March
         kind: passive
@@ -1396,7 +1396,7 @@ lines:
         action: general_sweep
         mp: 2
         gear: any
-        description: A sweep that strikes every foe in the fight. 2 mana per use.
+        description: A sweep that strikes all foes. Costs 2 mana.
       - id: soldier_general
         label: Soldier General
         kind: active
@@ -1404,7 +1404,7 @@ lines:
         action: soldier_general
         mp: 4
         gear: any
-        description: A shove that stuns the foe. 4 mana per use.
+        description: A shove that stuns the foe. Costs 4 mana.
       - id: soldier_iron
         label: Soldier Iron
         kind: passive
@@ -1448,7 +1448,7 @@ lines:
         action: scout_bite
         mp: 3
         gear: any
-        description: A quick strike from cover. 3 mana per use.
+        description: A quick strike from cover. Costs 3 mana.
       - id: keen_eyes
         label: Keen Eyes
         kind: passive
@@ -1477,7 +1477,7 @@ lines:
         action: scout_nip
         mp: 2
         gear: any
-        description: A quick, bleeding bite. 2 mana per use.
+        description: A quick, bleeding bite. Costs 2 mana.
       - id: scout_lurk
         label: Scout Lurk
         kind: passive
@@ -1492,7 +1492,7 @@ lines:
         action: scout_lunge
         mp: 2
         gear: any
-        description: A short, quick leap. 2 mana per use.
+        description: A short, quick leap. Costs 2 mana.
       - id: scout_feeler
         label: Scout Feeler
         kind: passive
@@ -1539,7 +1539,7 @@ lines:
         action: evil_peck
         mp: 2
         gear: any
-        description: A peck that bleeds. 2 mana per use.
+        description: A peck that bleeds. Costs 2 mana.
       - id: chicken_peck
         label: Chicken Peck
         kind: passive
@@ -1570,7 +1570,7 @@ lines:
         action: petrify_glare
         mp: 3
         gear: any
-        description: A glare that weakens the foe for two turns. 3 mana per use.
+        description: A glare that weakens the foe for two turns. Costs 3 mana.
       - id: scaled_hide
         label: Scaled Hide
         kind: passive
@@ -1601,7 +1601,7 @@ lines:
         action: venom_gaze
         mp: 9
         gear: any
-        description: A venomous gaze that poisons the foe for three turns. 9 mana per use.
+        description: A venomous gaze that poisons the foe for three turns. Costs 9 mana.
       - id: hardened_scales
         label: Hardened Scales
         kind: passive
@@ -1633,7 +1633,7 @@ lines:
         action: chimera_breath
         mp: 3
         gear: any
-        description: A breath of frost that slows the foe. 3 mana per use.
+        description: A breath of frost that slows the foe. Costs 3 mana.
       - id: three_heads
         label: Three Heads
         kind: passive
@@ -1656,7 +1656,7 @@ lines:
         mp: 2
         gear: any
         upgrade_of: evil_peck
-        description: A raking talon cut. 2 mana per use.
+        description: A raking talon cut. Costs 2 mana.
   blue_slime:
     label: Blue slime
     family: slime
@@ -1686,7 +1686,7 @@ lines:
         action: blue_ooze
         mp: 2
         gear: any
-        description: A quick, sticky cut. 2 mana per use.
+        description: A quick, sticky cut. Costs 2 mana.
       - id: blue_soothe
         label: Blue Splash
         kind: active
@@ -1694,7 +1694,7 @@ lines:
         action: blue_soothe
         mp: 2
         gear: any
-        description: A splash of sticky ooze that blinds the foe. 2 mana per use.
+        description: A splash of sticky ooze that blinds the foe. Costs 2 mana.
       - id: blue_slick
         label: Blue Slick
         kind: passive
@@ -1762,7 +1762,7 @@ lines:
         action: slime_burn
         mp: 3
         gear: any
-        description: A burning spit. 3 mana per use.
+        description: A burning spit. Costs 3 mana.
       - id: red_ember
         label: Red Ember
         kind: passive
@@ -1813,7 +1813,7 @@ lines:
         action: gold_burn
         mp: 8
         gear: any
-        description: A burning blast that sets the foe alight for two turns. 8 mana per use.
+        description: A burning blast that sets the foe alight for two turns. Costs 8 mana.
       - id: red_blaze
         label: Red Blaze
         kind: active
@@ -1821,7 +1821,7 @@ lines:
         action: red_blaze
         mp: 4
         gear: any
-        description: A bolt of fire. 4 mana per use.
+        description: A bolt of fire. Costs 4 mana.
       - id: red_scald
         label: Red Scald
         kind: passive
@@ -1861,7 +1861,7 @@ lines:
         action: slime_sting
         mp: 2
         gear: any
-        description: A sting that bleeds. 2 mana per use.
+        description: A sting that bleeds. Costs 2 mana.
       - id: green_drip
         label: Green Drip
         kind: passive
@@ -1877,7 +1877,7 @@ lines:
         mp: 2
         gear: any
         upgrade_of: slime_sting
-        description: A quick jab. 2 mana per use.
+        description: A quick jab. Costs 2 mana.
       - id: green_slide
         label: Green Slide
         kind: passive
@@ -1914,7 +1914,7 @@ lines:
         action: silver_frost
         mp: 3
         gear: any
-        description: A cold spit that slows the foe. 3 mana per use.
+        description: A cold spit that slows the foe. Costs 3 mana.
       - id: green_frost
         label: Green Frost
         kind: active
@@ -1923,7 +1923,7 @@ lines:
         mp: 4
         gear: any
         upgrade_of: silver_frost
-        description: A lance of cold. 4 mana per use.
+        description: A lance of cold. Costs 4 mana.
       - id: green_chill
         label: Green Chill
         kind: passive
@@ -1966,7 +1966,7 @@ lines:
         action: sticky_pull
         mp: 3
         gear: any
-        description: A sticky cord that stuns the foe for a turn. 3 mana per use.
+        description: A sticky cord that stuns the foe for a turn. Costs 3 mana.
       - id: yellow_sting
         label: Yellow Sting
         kind: active
@@ -1974,7 +1974,7 @@ lines:
         action: yellow_sting
         mp: 3
         gear: any
-        description: A heavy slap of acid. 3 mana per use.
+        description: A heavy slap of acid. Costs 3 mana.
       - id: yellow_acid
         label: Yellow Acid
         kind: passive
@@ -2049,7 +2049,7 @@ lines:
         action: dark_engulf
         mp: 4
         gear: any
-        description: A jarring chord through every foe in the region. 4 mana per use.
+        description: A jarring chord through all foes. Costs 4 mana.
       - id: black_pulse
         label: Black Pulse
         kind: active
@@ -2057,7 +2057,7 @@ lines:
         action: black_pulse
         mp: 2
         gear: any
-        description: A heavy push of dark slime. 2 mana per use.
+        description: A heavy push of dark slime. Costs 2 mana.
       - id: black_dense
         label: Black Dense
         kind: passive
@@ -2146,7 +2146,7 @@ lines:
         action: pale_mend
         mp: 3
         gear: any
-        description: A mending for a wounded ally. 3 mana per use.
+        description: A mending for a wounded ally. Costs 3 mana.
       - id: white_glow
         label: White Glow
         kind: passive
@@ -2162,7 +2162,7 @@ lines:
         mp: 3
         gear: any
         upgrade_of: pale_mend
-        description: A cleansing ooze that mends an ally. 3 mana per use.
+        description: A cleansing ooze that mends an ally. Costs 3 mana.
       - id: white_chill
         label: White Chill
         kind: passive
@@ -2256,7 +2256,7 @@ lines:
         action: serpent_venom_fang
         mp: 2
         gear: any
-        description: A venomous bite. 2 mana per use.
+        description: A venomous bite. Costs 2 mana.
       - id: adder_coil
         label: Adder coil
         kind: passive
@@ -2272,7 +2272,7 @@ lines:
         mp: 2
         gear: any
         upgrade_of: serpent_venom_fang
-        description: A quick venomous bite. 2 mana per use.
+        description: A quick venomous bite. Costs 2 mana.
     - id: great_serpent
       label: Great serpent
       rating: B
@@ -2295,7 +2295,7 @@ lines:
         action: serpent_constrict
         mp: 3
         gear: any
-        description: Wraps the foe and slows it. 3 mana per use.
+        description: Wraps the foe and slows it. Costs 3 mana.
       - id: sidewinder_glide
         label: Sidewinder glide
         kind: passive
@@ -2332,7 +2332,7 @@ lines:
         action: serpent_death_roll
         mp: 4
         gear: any
-        description: A roll that crushes and stuns. 4 mana per use.
+        description: A roll that crushes and stuns. Costs 4 mana.
       - id: wyrm_scales
         label: Wyrm scales
         kind: passive
@@ -2384,7 +2384,7 @@ lines:
         action: cat_pounce
         mp: 2
         gear: any
-        description: A quick leap from cover. 2 mana per use.
+        description: A quick leap from cover. Costs 2 mana.
       - id: padded_steps
         label: Padded steps
         kind: passive
@@ -2415,7 +2415,7 @@ lines:
         action: cat_rake
         mp: 2
         gear: any
-        description: Tears the foe and makes it bleed. 2 mana per use.
+        description: Tears the foe and makes it bleed. Costs 2 mana.
       - id: keen_sight
         label: Keen sight
         kind: passive
@@ -2452,7 +2452,7 @@ lines:
         action: cat_savage_leap
         mp: 4
         gear: any
-        description: A heavy leap that stuns. 4 mana per use.
+        description: A heavy leap that stuns. Costs 4 mana.
       - id: dire_pounce
         label: Dire pounce
         kind: passive
@@ -2487,7 +2487,7 @@ lines:
         mp: 1
         element: fire
         gear: any
-        description: A small touch of fire. 1 mana per use.
+        description: A small touch of fire. Costs 1 mana.
       - id: elem_frost_touch
         label: Frost Touch
         kind: active
@@ -2496,7 +2496,7 @@ lines:
         mp: 1
         element: frost
         gear: any
-        description: A small touch of frost. 1 mana per use.
+        description: A small touch of frost. Costs 1 mana.
       - id: elem_lightning_touch
         label: Lightning Touch
         kind: active
@@ -2505,7 +2505,7 @@ lines:
         mp: 1
         element: lightning
         gear: any
-        description: A small touch of lightning. 1 mana per use.
+        description: A small touch of lightning. Costs 1 mana.
     - id: wisp
       label: Wisp
       rating: D
@@ -2526,7 +2526,7 @@ lines:
         element: fire
         gear: any
         upgrade_of: elem_fire_touch
-        description: A bolt of fire. 2 mana per use.
+        description: A bolt of fire. Costs 2 mana.
       - id: elem_frost_bolt
         label: Frost Bolt
         kind: active
@@ -2536,7 +2536,7 @@ lines:
         element: frost
         gear: any
         upgrade_of: elem_frost_touch
-        description: A bolt of frost. 2 mana per use.
+        description: A bolt of frost. Costs 2 mana.
       - id: elem_lightning_bolt
         label: Lightning Bolt
         kind: active
@@ -2546,7 +2546,7 @@ lines:
         element: lightning
         gear: any
         upgrade_of: elem_lightning_touch
-        description: A bolt of lightning. 2 mana per use.
+        description: A bolt of lightning. Costs 2 mana.
     - id: storm_elemental
       label: Storm elemental
       rating: B
@@ -2569,7 +2569,7 @@ lines:
         element: fire
         gear: any
         upgrade_of: elem_fire_bolt
-        description: A strike of fire. 3 mana per use.
+        description: A strike of fire. Costs 3 mana.
       - id: elem_frost_strike
         label: Frost Strike
         kind: active
@@ -2579,7 +2579,7 @@ lines:
         element: frost
         gear: any
         upgrade_of: elem_frost_bolt
-        description: A strike of frost. 3 mana per use.
+        description: A strike of frost. Costs 3 mana.
       - id: elem_lightning_strike
         label: Lightning Strike
         kind: active
@@ -2589,7 +2589,7 @@ lines:
         element: lightning
         gear: any
         upgrade_of: elem_lightning_bolt
-        description: A strike of lightning. 3 mana per use.
+        description: A strike of lightning. Costs 3 mana.
     - id: primal_elemental
       label: Primal elemental
       rating: A
@@ -2612,7 +2612,7 @@ lines:
         element: fire
         gear: any
         upgrade_of: elem_fire_strike
-        description: A burst of fire that hits every foe. 4 mana per use.
+        description: A burst of fire that hits all foes. Costs 4 mana.
       - id: elem_frost_burst
         label: Frost Burst
         kind: active
@@ -2622,7 +2622,7 @@ lines:
         element: frost
         gear: any
         upgrade_of: elem_frost_strike
-        description: A burst of frost that hits every foe. 4 mana per use.
+        description: A burst of frost that hits all foes. Costs 4 mana.
       - id: elem_lightning_burst
         label: Lightning Burst
         kind: active
@@ -2632,4 +2632,4 @@ lines:
         element: lightning
         gear: any
         upgrade_of: elem_lightning_strike
-        description: A burst of lightning that hits every foe. 4 mana per use.
+        description: A burst of lightning that hits all foes. Costs 4 mana.

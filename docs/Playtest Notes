@@ -1,0 +1,56 @@
+Playtest Notes
+
+Have the player character start at LV.1.
+
+In testing I sometimes encountered an issue where my game would get stuck saying that i was 'On the road, about <time> min to go' but never resolve and just be stuck. I tried loading my save but it wouldnt work. See if you can figure out why this happens and lets also probably put a cancel button in for situations like this. If you load my 'Superbian' save it was stuck there when i saved it. I think it happened when I clicked the prompt to travel to buy a potion from the guide. It's possible it happened when I clicked the 'back' button. There's a second save called 'Gandalf' that encountered the same error. Considering this a major blocker to even playtesting.
+
+When arriving at a dungeon the main page should update with the necessary options for the dungeon rather than me needing to go to the dungeon tab. Let's try and make it so that no matter where the player is the main screen will have the most relevant options. ()
+
+in combat the what just happened window should show the last 5 events. We should also adjust the layout of combat menus, lets put the health bars for the combatants in a row at the top, widen the what just happened and put it beneath and layout the player commands beneath that horizontally with vertically cascading options within each category |attack (undear neath that list the attack options)| Abilities| Items | ect.
+Then beneath that we cand widen the 'what happeend in this fight view'
+
+That should help to reduce scrolling in the combat page while presenting more useful information at a glance. Also lets ignore phone layouts for now and focus on just desktop, we might add more views for mobile later but it's really not a priority and I won't be testing on mobile anytime soon.
+
+
+in dungeons opening a chest should show the loot right away in a screen that pops up for the party. Opening a chest should be one of the best feelings for a player we need to make it more engaging, as of now I don't even know what was in a chest after I open it. Gold should be split evenly while items should be distributed in some way (some kind of claim/roll system. Look at how MMO's distribute loot for instance.)
+
+	Also for dungeons we absolutely need to have a map and have the player choose paths rather than just move forward in a line. We can start with very simple maps i'm thinking just squares representing rooms alligned in simple patterns with a definitive start and end. Each room can contain a monster, treasure, trap, or any combination of the them. The order events should be resolved in is always Trap first, and treasure last. The boss is always on the end zone, it should always be possible to visit every other room before the boss even should that require backtracking. Rather than give player parties the option to run or fight every monster encounter, lets instead just allow the player to exit by traveling back to the start and selecting retreat from there. 
+
+	The player characters in the party should decide which direction to go in with a coin flip on disagreements, then the party will move into the selected zone. An example map concept 
+	  []
+	  []
+	[][][]
+	[]  []
+	[][][]
+	  []
+	  [][]
+
+
+
+In the skills menu the player should be able to see the descriptions of their learned skills like they can in the skill book
+
+The focused mind skill description doesn't seem right
+Focused Mind · passive · learned at level 3
+
+A calm head gives the spell its full force.
+
+like what does that mean? We should have actual technical explanations like we do with atttunement:
+
+A deeper feel for magic. Raises strength by 8% in every fight, which lifts your basic attack and the power of every ability you use. Replaces Attunement, so the 5% it gave no longer applies. Needs 14 intelligence.
+
+to be honest id cut some of the fluff text on most of these:
+Raises strength by 8%. Replaces Attunement. Requires 14 intelligence.
+
+notice how i don't feel the need to spell out Everything. Assume our players aren't stupid
+
+I hate all of these ability descriptions for similar reasons:
+
+Feint
+Blows that land can leave the target afraid.
+Fortitude
+Hardened by years of hard work. Free to keep.
+
+Keep these in mind but don't go re-writing the abilities. Keep notes somewhere for easy reference when writing new abilities.
+
+In combat I hit 0HP with no other party members and the fight still allowed me to make another action before settling it as defeat.
+

@@ -367,7 +367,7 @@ def _skill_page(content, sid: str) -> str:
                        f"<p class='muted'>What the action does:</p><ul>{effects or '<li>nothing else</li>'}</ul>")
     else:
         mp = s.get("mp", 0)
-        cost = "free to keep" if not mp else f"reserves {mp} mana while switched on"
+        cost = "free to keep" if not mp else f"{mp} mana toggle"
         effect_html = f"<ul>{''.join(f'<li>{e(x)}</li>' for x in _effect_text(s.get('effect', {})))}</ul><p class='muted'>{cost}.</p>"
     body = (
         f"<section><h2>What it does</h2><p>{e(s.get('description', ''))}</p>"
@@ -404,9 +404,9 @@ TERMS = [
     ("Grade (F to A)", "How fast each stat grows per level in a class. A grows fastest. The rate is in config.yaml under character.grade_rate."),
     ("Family", "A group of classes that share core skills, such as martial or arcane. Core skills are kept through a class change."),
     ("Side", "Which way a class leans in the order and chaos balance: order, chaos, or neutral."),
-    ("Passive skill", "Acts on its own while its gear condition holds. It may reserve mana while it is on, or be free to keep."),
+    ("Passive skill", "Acts on its own while its gear condition holds. Some have a mana toggle."),
     ("Active skill", "Used as an action. Each use spends its mana."),
-    ("Mana (mp)", "The pool a person spends on active skills and keeps for passives that reserve it."),
+    ("Mana (mp)", "The pool a person spends on active skills and keeps for passives with a mana toggle."),
     ("Strength", "The number a fighter's power is multiplied by in battle, raised by weapon, skills and rally."),
     ("Attack and defence", "Multipliers added to a fighter's strength when they attack or defend."),
     ("Per ally", "Adds defence for each other defender who has the same skill, such as shield wall."),
@@ -736,11 +736,11 @@ def _monster_skill_html(content, sid: str, prefix: str) -> str:
     s = content.skills[sid]
     kind = s.get("kind", "")
     if kind == "active":
-        detail = f"ability {s.get('ability', '')}, {s.get('mp', 0)} essence per use"
+        detail = f"ability {s.get('ability', '')}, costs {s.get('mp', 0)} mana"
     else:
         detail = "; ".join(_effect_text(s.get("effect", {})))
         if s.get("mp"):
-            detail += f"; reserves {s['mp']} essence"
+            detail += f"; {s['mp']} mana toggle"
     return (f"<li><a href='{prefix}skills/{e(sid)}.html'>{e(s['label'])}</a> <span class='muted'>({e(kind)})</span>"
             f"<br><span class='muted'>{e(s.get('description', ''))}</span>"
             f"<br><span class='muted'>{e(detail)}</span></li>")

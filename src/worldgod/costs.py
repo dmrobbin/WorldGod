@@ -272,7 +272,7 @@ def verb_for(world, content, person, action_id: str, target_id=None) -> str:
         everything, how_much, _ = counter.sale_words(world, content, person, target_id, where)
         text = text.replace("{all}", everything).replace("{qty}", how_much)
     if "{class}" in text:  # a lesson names the class it teaches (with none picked it reads "Learn a class")
-        text = text.replace("{class}", name.lower() if name and target_id in content.classes else "a class")
+        text = text.replace("{class}", name if name and target_id in content.classes else "a class")
     return text.replace("{target}", name or "someone")
 
 

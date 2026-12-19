@@ -220,9 +220,9 @@ The Warlock's signature mechanic is Corruption. It does not require a new combat
 Warlock signature passive
 warlock_pact — Core Passive
 - +10% strength.
-- Reserves 8 mana while switched on.
+- 8 mana toggle.
 - This is the Warlock's core passive, so it is retained as a core skill on reclass.
-This should be the class's defining passive. Its higher mana reservation is the trade-off for the stronger bonuses.
+This should be the class's defining passive. Its higher mana toggle is the trade-off for the stronger bonuses.
 Warlock skill progression
 Level	Skill	Kind	Description
 1	pact_training	Passive	+5% void damage
@@ -309,7 +309,7 @@ The Voidweaver should feel like a major step up from the Warlock. It gains acces
 Voidweaver signature passive
 voidweaver_resonance — Core Passive
 - +12% void damage.
-- Reserves 12 mana while switched on.
+- 12 mana toggle.
 The Voidweaver's identity is built around void damage, but it should still have access to arcane damage to avoid becoming helpless against enemies with void resistance.
 Voidweaver skill progression
 Level	Skill	Kind	Description

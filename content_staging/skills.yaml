@@ -21,7 +21,7 @@ conjurer:
     gear: any
     mp: 0
     label: Conjurer's Training
-    description: Hours of drill with the staff find the weak point in a spell. +3% critical chance.
+    description: +3% Critical Chance.
     effect:
       crit_chance: 0.03
   elemental_guard:
@@ -33,7 +33,7 @@ conjurer:
     gear: any
     mp: 0
     label: Elemental Guard
-    description: A thin ward that turns magic aside, learned from holding the elements in check.
+    description: +5% Ward.
     effect:
       ward: 0.05
   spell_precision:
@@ -45,7 +45,7 @@ conjurer:
     gear: any
     mp: 0
     label: Spell Precision
-    description: Bolts that find the gap in a guard land hard. +10% critical damage.
+    description: +10% Critical Damage.
     effect:
       crit_damage: 0.1
   conjurer_spell_book:
@@ -85,7 +85,7 @@ core:
     effect:
       defence: 0.05
     label: Fortitude
-    description: Hardened by years of hard work. Free to keep.
+    description: +5% Defence.
   attunement:
     family: arcane
     role: core
@@ -98,7 +98,7 @@ core:
     effect:
       strength: 0.05
     label: Attunement
-    description: A feel for magic. Raises strength by 5% in every fight, which lifts your basic attack and the power of every ability you use. Free to keep, as it is a core skill that a class change does not take.
+    description: +5% Strength.
   evasion:
     family: martial
     level: 5
@@ -110,7 +110,7 @@ core:
     effect:
       dodge: 0.06
     label: Evasion
-    description: Quick feet and a sense for the blow before it lands. +6% dodge.
+    description: +6% Dodge.
   composure:
     family: social
     role: core
@@ -123,7 +123,7 @@ core:
     effect:
       defence: 0.05
     label: Composure
-    description: A calm bearing under pressure. Free to keep.
+    description: +5% Defence.
   drilled:
     family: martial
     role: core
@@ -136,7 +136,7 @@ core:
     effect:
       crit_chance: 0.05
     label: Drilled
-    description: Years of drill find the weak point in the armour. +5% critical chance.
+    description: +5% Critical Chance.
   hardened_blows:
     family: martial
     role: core
@@ -149,7 +149,7 @@ core:
     effect:
       crit_damage: 0.06
     label: Hardened Blows
-    description: A body hardened by work hits with its whole weight. +6% critical damage.
+    description: +6% Critical Damage.
   shield_discipline:
     family: martial
     role: core
@@ -163,7 +163,7 @@ core:
       defence: 0.05
       per_ally: 0.04
     label: Shield Discipline
-    description: A held line is worth more than a single hero.
+    description: +5% Defence. +4% Defence for each other ally with this skill who is also defending. Needs a shield.
   focused_mind:
     family: arcane
     role: core
@@ -176,7 +176,7 @@ core:
     effect:
       strength: 0.05
     label: Focused Mind
-    description: A calm head gives the spell its full force.
+    description: +5% Strength.
   keen_insight:
     family: arcane
     role: core
@@ -189,7 +189,7 @@ core:
     effect:
       arcane: 0.06
     label: Keen Insight
-    description: Arcane spells find the weak point and bite a little harder.
+    description: +6% Arcane Spell Power.
   arcane_ward:
     family: arcane
     role: core
@@ -202,7 +202,7 @@ core:
     effect:
       defence: 0.08
     label: Arcane Ward
-    description: A thin shield of force, always present.
+    description: +8% Defence.
   pleasant_company:
     family: social
     role: core
@@ -215,7 +215,7 @@ core:
     effect:
       recruit: 0.04
     label: Pleasant Company
-    description: People are easier to win over when they like you.
+    description: +4% Recruit.
   quick_wit:
     family: social
     role: core
@@ -228,7 +228,7 @@ core:
     effect:
       persuade: 0.05
     label: Quick Wit
-    description: The right word, at the right moment.
+    description: +5% Persuade.
   sway:
     family: social
     role: core
@@ -241,7 +241,7 @@ core:
     effect:
       strength: 0.05
     label: Sway
-    description: Others follow a confident voice into a fight.
+    description: +5% Strength.
   mana_well:
     level: 11
     requires:
@@ -250,7 +250,7 @@ core:
     gear: any
     mp: 0
     label: Mana Well
-    description: A deep well of mana steadies the mind. Free to keep.
+    description: +6% Strength.
     family: arcane
     role: core
     effect:
@@ -263,7 +263,7 @@ core:
     gear: any
     mp: 0
     label: Spell Mastery
-    description: Years of casting make the arcane spell itself obey.
+    description: +8% Arcane Spell Power.
     family: arcane
     role: core
     effect:
@@ -276,7 +276,7 @@ core:
     gear: any
     mp: 0
     label: Arcane Wisdom
-    description: Knowing the weave lets a caster stand behind a shield of their own making.
+    description: +8% Defence.
     family: arcane
     role: core
     effect:
@@ -289,7 +289,7 @@ core:
     gear: any
     mp: 0
     label: Steady Casting
-    description: Hands and mind steady together, so the spell holds its shape.
+    description: +7% Strength.
     family: arcane
     effect:
       strength: 0.07
@@ -301,7 +301,7 @@ core:
     gear: any
     mp: 3
     label: Spell Shield
-    description: A thin ward of force, kept up while the caster is ready to fight. Reserves 3 mana.
+    description: +10% Defence. 3 mana toggle.
     family: arcane
     effect:
       defence: 0.1
@@ -313,7 +313,7 @@ core:
     gear: focus
     mp: 2
     label: Arcane Weave
-    description: With a focus in hand, the caster weaves arcane force into every spell. Reserves 2 mana.
+    description: +8% Arcane Spell Power. Needs a focus. 2 mana toggle.
     family: arcane
     effect:
       arcane: 0.08
@@ -325,7 +325,7 @@ core:
     gear: any
     mp: 0
     label: Attunement II
-    description: A deeper feel for magic. Raises strength by 8% in every fight, which lifts your basic attack and the power of every ability you use. Replaces Attunement, so the 5% it gave no longer applies.
+    description: +8% Strength. Replaces Attunement.
     family: arcane
     effect:
       strength: 0.08
@@ -340,7 +340,7 @@ core:
     gear: any
     mp: 0
     label: Keen Insight II
-    description: Arcane spells find the weak point sooner and hit harder. Replaces Keen Insight.
+    description: +10% Arcane Spell Power. Replaces Keen Insight.
     family: arcane
     effect:
       arcane: 0.1
@@ -355,7 +355,7 @@ core:
     gear: any
     mp: 0
     label: Steady Casting II
-    description: The spell holds its shape through the worst of a fight. Replaces Steady Casting.
+    description: +11% Strength. Replaces Steady Casting.
     family: arcane
     effect:
       strength: 0.11
@@ -370,7 +370,7 @@ core:
     gear: any
     mp: 4
     label: Spell Shield II
-    description: A stronger ward, kept up for 4 mana. Replaces Spell Shield.
+    description: +14% Defence. Replaces Spell Shield. 4 mana toggle.
     family: arcane
     effect:
       defence: 0.14
@@ -385,7 +385,7 @@ core:
     gear: focus
     mp: 3
     label: Arcane Weave II
-    description: A finer weave of arcane force, reserving 3 mana. Replaces Arcane Weave.
+    description: +10% Arcane Spell Power. Replaces Arcane Weave. Needs a focus. 3 mana toggle.
     family: arcane
     effect:
       arcane: 0.1
@@ -400,7 +400,7 @@ core:
     gear: any
     mp: 0
     label: Veteran's Grit
-    description: Every campaign has taught the veteran to take a hit and keep going.
+    description: +6% Defence.
     effect:
       defence: 0.06
     family: martial
@@ -413,7 +413,7 @@ core:
     gear: any
     mp: 0
     label: Battle Honour
-    description: A name earned in fights makes every stroke a sure one. +8% critical chance.
+    description: +8% Critical Chance.
     effect:
       crit_chance: 0.08
     family: martial
@@ -426,7 +426,7 @@ core:
     gear: any
     mp: 0
     label: Iron Constitution
-    description: The body that has survived a hundred battles does not easily give out.
+    description: +8% Defence.
     effect:
       defence: 0.08
     family: martial
@@ -439,7 +439,7 @@ core:
     gear: any
     mp: 0
     label: Battle Rhythm
-    description: 'Falling into the drum of the fight: the blow comes half a beat late. +4% dodge.'
+    description: +4% Dodge.
     effect:
       dodge: 0.04
     family: martial
@@ -451,7 +451,7 @@ core:
     gear: any
     mp: 0
     label: Iron Grip
-    description: 'A grip on the hilt that a sword cannot twist free of. The blow lands heavy: +7% critical damage.'
+    description: +7% Critical Damage.
     effect:
       crit_damage: 0.07
     family: martial
@@ -463,7 +463,7 @@ core:
     gear: any
     mp: 0
     label: Tactical Sense
-    description: 'Reading the field: where the enemy is thin, the blow goes in. +4% critical chance.'
+    description: +4% Critical Chance.
     effect:
       crit_chance: 0.04
     family: martial
@@ -475,7 +475,7 @@ core:
     gear: shield
     mp: 0
     label: Stand Fast
-    description: Feet set, weight low. The line does not move.
+    description: +7% Defence. Needs a shield.
     effect:
       defence: 0.07
     family: martial
@@ -487,7 +487,7 @@ core:
     gear: any
     mp: 0
     label: Punishing Blows
-    description: Each hit is heavier than the last, until the enemy stops getting up. +10% critical damage.
+    description: +10% Critical Damage.
     effect:
       crit_damage: 0.1
     family: martial
@@ -499,7 +499,7 @@ core:
     gear: any
     mp: 0
     label: Drilled II
-    description: Ten thousand repetitions have become instinct. +9% critical chance. Replaces Drilled.
+    description: +9% Critical Chance. Replaces Drilled.
     effect:
       crit_chance: 0.09
     family: martial
@@ -514,7 +514,7 @@ core:
     gear: any
     mp: 0
     label: Hardened Blows II
-    description: A body that has learned to carry the strain of a long fight. +10% critical damage. Replaces Hardened Blows.
+    description: +10% Critical Damage. Replaces Hardened Blows.
     effect:
       crit_damage: 0.1
     family: martial
@@ -529,7 +529,7 @@ core:
     gear: shield
     mp: 0
     label: Shield Discipline II
-    description: The shield wall is a single animal now, and it is hard to break.
+    description: +8% Defence. +6% Defence for each other ally with this skill who is also defending. Replaces Shield Discipline. Needs a shield.
     effect:
       defence: 0.08
       per_ally: 0.06
@@ -545,7 +545,7 @@ core:
     gear: any
     mp: 0
     label: Battle Rhythm II
-    description: The drum is inside them. They fight to a tune only they can hear. +8% dodge. Replaces Battle Rhythm.
+    description: +8% Dodge. Replaces Battle Rhythm.
     effect:
       dodge: 0.08
     family: martial
@@ -560,7 +560,7 @@ core:
     gear: any
     mp: 0
     label: Courtesy
-    description: Manners open doors that force cannot.
+    description: +4% Persuade.
     effect:
       persuade: 0.04
     family: social
@@ -573,7 +573,7 @@ core:
     gear: any
     mp: 0
     label: Standing
-    description: A name that people hesitate to strike.
+    description: +5% Defence.
     effect:
       defence: 0.05
     family: social
@@ -586,7 +586,7 @@ core:
     gear: any
     mp: 0
     label: Presence
-    description: A room turns when you enter it, and stays turned.
+    description: +6% Strength.
     effect:
       strength: 0.06
     family: social
@@ -599,7 +599,7 @@ core:
     gear: any
     mp: 0
     label: Silver Words
-    description: Words that sound like a promise, and are usually kept.
+    description: +5% Persuade.
     effect:
       persuade: 0.05
     family: social
@@ -611,7 +611,7 @@ core:
     gear: any
     mp: 0
     label: Kind Word
-    description: A timely kindness that makes the listener feel seen.
+    description: +4% Persuade.
     effect:
       persuade: 0.04
     family: social
@@ -623,7 +623,7 @@ core:
     gear: any
     mp: 0
     label: Gilded Tongue
-    description: The speech is so smooth that the listener does not notice the hook.
+    description: +6% Persuade.
     effect:
       persuade: 0.06
     family: social
@@ -635,7 +635,7 @@ core:
     gear: any
     mp: 0
     label: Commanding Voice
-    description: A voice made to be obeyed, even by those who would rather not.
+    description: +5% Strength.
     effect:
       strength: 0.05
     family: social
@@ -647,7 +647,7 @@ core:
     gear: any
     mp: 0
     label: Courtly Manners
-    description: Polished manners that make strangers wish to belong.
+    description: +5% Recruit.
     effect:
       recruit: 0.05
     family: social
@@ -659,7 +659,7 @@ core:
     gear: any
     mp: 0
     label: Pleasant Company II
-    description: Everyone you meet leaves feeling they have a friend in you.
+    description: +8% Recruit. Replaces Pleasant Company.
     effect:
       recruit: 0.08
     family: social
@@ -674,7 +674,7 @@ core:
     gear: any
     mp: 0
     label: Quick Wit II
-    description: The right word arrives before the question is finished.
+    description: +8% Persuade. Replaces Quick Wit.
     effect:
       persuade: 0.08
     family: social
@@ -689,7 +689,7 @@ core:
     gear: any
     mp: 0
     label: Sway II
-    description: A crowd that rises as one behind you.
+    description: +8% Strength. Replaces Sway.
     effect:
       strength: 0.08
     family: social
@@ -704,7 +704,7 @@ core:
     gear: any
     mp: 0
     label: Silver Words II
-    description: A promise so well put that it becomes true.
+    description: +8% Persuade. Replaces Silver Words.
     effect:
       persuade: 0.08
     family: social
@@ -720,7 +720,7 @@ faith:
     gear: any
     mp: 0
     label: Devotion
-    description: The faithful carry a ward of prayer that the wicked find hard to pass. Free to keep.
+    description: +10% Ward.
     effect:
       ward: 0.1
     family: faith
@@ -733,7 +733,7 @@ faith:
     gear: any
     mp: 0
     label: Faithful Heart
-    description: A heart that does not waver when the world does.
+    description: +5% Defence.
     effect:
       defence: 0.05
     family: faith
@@ -746,7 +746,7 @@ faith:
     gear: any
     mp: 0
     label: Hymn of Steadiness
-    description: Sung together, a hymn steadies every voice in the line.
+    description: +6% Strength.
     effect:
       strength: 0.06
     family: faith
@@ -759,7 +759,7 @@ faith:
     gear: any
     mp: 0
     label: Grace
-    description: Something beyond the self that answers the faithful when they most need it.
+    description: +8% Ward.
     effect:
       ward: 0.08
     family: faith
@@ -772,7 +772,7 @@ faith:
     gear: any
     mp: 0
     label: Blessed Edge
-    description: 'A blessing on the faithful''s words: radiant spells strike a little harder.'
+    description: +4% Radiant Damage.
     effect:
       radiant: 0.04
     family: faith
@@ -784,7 +784,7 @@ faith:
     gear: any
     mp: 0
     label: Warding Prayer
-    description: A prayer said under the breath, which turns a curse aside.
+    description: +6% Ward.
     effect:
       ward: 0.06
     family: faith
@@ -796,7 +796,7 @@ faith:
     gear: any
     mp: 0
     label: Sacred Vow
-    description: A vow kept in the body as much as in the spirit.
+    description: +5% Defence.
     effect:
       defence: 0.05
     family: faith
@@ -808,7 +808,7 @@ faith:
     gear: any
     mp: 0
     label: Comfort
-    description: A hand on a shoulder that makes the frightened listen.
+    description: +4% Persuade.
     effect:
       persuade: 0.04
     family: faith
@@ -820,7 +820,7 @@ faith:
     gear: any
     mp: 0
     label: Pilgrim's Stamina
-    description: Miles on foot have made the faithful tireless.
+    description: +5% Defence.
     effect:
       defence: 0.05
     family: faith
@@ -832,7 +832,7 @@ faith:
     gear: any
     mp: 0
     label: Judgement Eye
-    description: The faithful see the wicked for what they are, and smite them harder.
+    description: +5% Radiant Damage.
     effect:
       radiant: 0.05
     family: faith
@@ -844,7 +844,7 @@ faith:
     gear: any
     mp: 0
     label: Vigil
-    description: A night of watching that keeps the ward up.
+    description: +7% Ward.
     effect:
       ward: 0.07
     family: faith
@@ -856,7 +856,7 @@ faith:
     gear: any
     mp: 0
     label: Sanctuary Light
-    description: A light that covers the whole company, and those who stand within it.
+    description: +5% Defence for each other ally with this skill who is also defending.
     effect:
       per_ally: 0.05
     family: faith
@@ -868,7 +868,7 @@ faith:
     gear: any
     mp: 0
     label: Warding Prayer II
-    description: The prayer is now a shield made of words.
+    description: +10% Ward. Replaces Warding Prayer.
     effect:
       ward: 0.1
     family: faith
@@ -883,7 +883,7 @@ faith:
     gear: any
     mp: 0
     label: Blessed Edge II
-    description: The blessing has sunk deeper into the faithful's words. Replaces Blessed Edge.
+    description: +6% Radiant Damage. Replaces Blessed Edge.
     effect:
       radiant: 0.06
     family: faith
@@ -898,7 +898,7 @@ faith:
     gear: any
     mp: 0
     label: Judgement Eye II
-    description: The eye sees the true weakness, and radiant judgement goes straight to it.
+    description: +8% Radiant Damage. Replaces Judgement Eye.
     effect:
       radiant: 0.08
     family: faith
@@ -913,7 +913,7 @@ faith:
     gear: any
     mp: 0
     label: Vigil II
-    description: A watch that does not end.
+    description: +10% Ward. Replaces Vigil.
     effect:
       ward: 0.1
     family: faith
@@ -933,7 +933,7 @@ labor:
     effect:
       yield: 0.03
     label: Hardy
-    description: Hardy enough for the long day. +3% yield.
+    description: +3% Yield.
   nimble:
     family: labor
     level: 6
@@ -945,7 +945,7 @@ labor:
     effect:
       craft: 0.04
     label: Nimble
-    description: Quick hands at the bench. +4% craft.
+    description: +4% Craft.
   steady_hands:
     family: labor
     level: 9
@@ -957,7 +957,7 @@ labor:
     effect:
       craft: 0.05
     label: Steady Hands
-    description: Steady hands. +5% craft.
+    description: +5% Craft.
   tough_living:
     family: labor
     level: 12
@@ -969,7 +969,7 @@ labor:
     effect:
       provision: 0.03
     label: Tough Living
-    description: Hard living, and little to waste. Covers 3% of food need.
+    description: +3% Provision.
   honest_work:
     level: 1
     requires: {}
@@ -977,7 +977,7 @@ labor:
     gear: any
     mp: 0
     label: Honest Work
-    description: Honest work on the land. +2% yield.
+    description: +2% Yield.
     effect:
       yield: 0.02
     family: labor
@@ -990,7 +990,7 @@ labor:
     gear: any
     mp: 0
     label: Community
-    description: The village stands together and brings in new hands. +4% recruit.
+    description: +4% Recruit.
     effect:
       recruit: 0.04
     family: labor
@@ -1003,7 +1003,7 @@ labor:
     gear: any
     mp: 0
     label: Old Hands
-    description: Old hands know the land. +5% yield.
+    description: +5% Yield.
     effect:
       yield: 0.05
     family: labor
@@ -1016,7 +1016,7 @@ labor:
     gear: any
     mp: 0
     label: Calloused Palms
-    description: Hands used to the work need less food. Covers 3% of food need.
+    description: +3% Provision.
     effect:
       provision: 0.03
     family: labor
@@ -1028,7 +1028,7 @@ labor:
     gear: any
     mp: 0
     label: Weathered
-    description: A life outdoors reads the weather. +3% yield.
+    description: +3% Yield.
     effect:
       yield: 0.03
     family: labor
@@ -1040,7 +1040,7 @@ labor:
     gear: any
     mp: 0
     label: Quick Hands
-    description: Quick hands for the tools. +4% craft.
+    description: +4% Craft.
     effect:
       craft: 0.04
     family: labor
@@ -1052,7 +1052,7 @@ labor:
     gear: any
     mp: 0
     label: Knack
-    description: A knack for the trade. +4% craft.
+    description: +4% Craft.
     effect:
       craft: 0.04
     family: labor
@@ -1064,7 +1064,7 @@ labor:
     gear: any
     mp: 0
     label: Endure
-    description: Endurance on little food. Covers 4% of food need.
+    description: +4% Provision.
     effect:
       provision: 0.04
     family: labor
@@ -1076,7 +1076,7 @@ labor:
     gear: any
     mp: 0
     label: Haggle
-    description: Haggling at the market. +4% persuade.
+    description: +4% Persuade.
     effect:
       persuade: 0.04
     family: labor
@@ -1088,7 +1088,7 @@ labor:
     gear: any
     mp: 0
     label: Nimble II
-    description: Quicker still at the bench. +7% craft. Replaces Nimble.
+    description: +7% Craft. Replaces Nimble.
     effect:
       craft: 0.07
     family: labor
@@ -1103,7 +1103,7 @@ labor:
     gear: any
     mp: 0
     label: Tough Living II
-    description: Little to waste, and less needed. Covers 5% of food need. Replaces Tough Living.
+    description: +5% Provision. Replaces Tough Living.
     effect:
       provision: 0.05
     family: labor
@@ -1118,7 +1118,7 @@ labor:
     gear: any
     mp: 0
     label: Steady Hands II
-    description: Steadier still. +7% craft. Replaces Steady Hands.
+    description: +7% Craft. Replaces Steady Hands.
     effect:
       craft: 0.07
     family: labor
@@ -1133,7 +1133,7 @@ labor:
     gear: any
     mp: 0
     label: Calloused Palms II
-    description: Hands that need little. Covers 6% of food need. Replaces Calloused Palms.
+    description: +6% Provision. Replaces Calloused Palms.
     effect:
       provision: 0.06
     family: labor
@@ -1149,7 +1149,7 @@ villager:
     gear: any
     mp: 0
     label: Stubborn
-    description: Stubborn people keep their own food longer. Covers 2% of food need.
+    description: +2% Provision.
     effect:
       provision: 0.02
     class: villager
@@ -1161,7 +1161,7 @@ villager:
     gear: any
     mp: 0
     label: Market Sense
-    description: Knows the prices at market. +3% persuade.
+    description: +3% Persuade.
     effect:
       persuade: 0.03
     class: villager
@@ -1173,7 +1173,7 @@ villager:
     gear: any
     mp: 0
     label: Day Labour
-    description: A day's work in the fields. +2% yield.
+    description: +2% Yield.
     effect:
       yield: 0.02
     class: villager
@@ -1185,7 +1185,7 @@ villager:
     gear: any
     mp: 0
     label: Scrapper
-    description: Scraps food from the hedgerows. +2% yield.
+    description: +2% Yield.
     effect:
       yield: 0.02
     class: villager
@@ -1197,7 +1197,7 @@ villager:
     gear: any
     mp: 0
     label: Dog-tired Grit
-    description: Works through the day on little food. Covers 3% of food need.
+    description: +3% Provision.
     effect:
       provision: 0.03
     class: villager
@@ -1209,7 +1209,7 @@ villager:
     gear: any
     mp: 0
     label: Pitchfork
-    description: A pitchfork and a strong back. +3% yield.
+    description: +3% Yield.
     effect:
       yield: 0.03
     class: villager
@@ -1221,7 +1221,7 @@ villager:
     gear: any
     mp: 0
     label: Neighbourly
-    description: Neighbours share what they have, and bring others in. +3% recruit.
+    description: +3% Recruit.
     effect:
       recruit: 0.03
     class: villager
@@ -1233,7 +1233,7 @@ villager:
     gear: any
     mp: 0
     label: Village Wisdom
-    description: Knows the village and who to ask. +3% persuade.
+    description: +3% Persuade.
     effect:
       persuade: 0.03
     class: villager
@@ -1247,7 +1247,7 @@ warlock:
     gear: any
     mp: 8
     label: Warlock's Pact
-    description: 'The pact is kept in every fight: +6% critical chance, and 8 mana stays reserved for it.'
+    description: +6% Critical Chance. 8 mana toggle.
     effect:
       crit_chance: 0.06
     core_passive: true
@@ -1260,7 +1260,7 @@ warlock:
     gear: any
     mp: 0
     label: Corrupting Presence
-    description: A dark presence that makes the blows miss the warlock. +5% dodge.
+    description: +5% Dodge.
     effect:
       dodge: 0.05
   dark_insight:
@@ -1272,7 +1272,7 @@ warlock:
     gear: any
     mp: 0
     label: Dark Insight
-    description: Void magic comes easily to a warlock who has made a pact with it. +5% void damage.
+    description: +5% Void Damage.
     effect:
       void: 0.05
   hex_luck:
@@ -1284,7 +1284,7 @@ warlock:
     gear: any
     mp: 0
     label: Hex Luck
-    description: Each curse finds a weak point in the foe. +8% critical damage.
+    description: +8% Critical Damage.
     effect:
       crit_damage: 0.08
   warlock_spell_book:
@@ -1321,7 +1321,7 @@ voidweaver:
     gear: any
     mp: 12
     label: Voidweaver's Resonance
-    description: 'A resonance with the void: +12% void damage, and 12 mana stays reserved for it.'
+    description: +12% Void Damage. 12 mana toggle.
     effect:
       void: 0.12
     core_passive: true
@@ -1334,7 +1334,7 @@ voidweaver:
     gear: any
     mp: 0
     label: Void Veil
-    description: A veil of void that turns the blow aside. +8% dodge.
+    description: +8% Dodge.
     effect:
       dodge: 0.08
   voidweaver_spell_book:
@@ -1371,7 +1371,7 @@ warder:
     gear: any
     mp: 0
     label: Warders Vigil
-    description: A watch kept over the ward. +5% ward.
+    description: +5% Ward.
     effect:
       ward: 0.05
   rune_ward:
@@ -1383,7 +1383,7 @@ warder:
     gear: any
     mp: 0
     label: Rune Ward
-    description: A rune on the shield that turns blows. +5% defence.
+    description: +5% Defence.
     effect:
       defence: 0.05
   wardens_patience:
@@ -1395,7 +1395,7 @@ warder:
     gear: any
     mp: 0
     label: Wardens Patience
-    description: A warder who waits out the blow. +4% ward.
+    description: +4% Ward.
     effect:
       ward: 0.04
   stone_skin:
@@ -1407,7 +1407,7 @@ warder:
     gear: any
     mp: 0
     label: Stone Skin
-    description: Skin hardened by the rune. +5% defence.
+    description: +5% Defence.
     effect:
       defence: 0.05
   warding_circle:
@@ -1419,7 +1419,7 @@ warder:
     gear: any
     mp: 0
     label: Warding Circle
-    description: A circle of ward around the warder. +6% ward.
+    description: +6% Ward.
     effect:
       ward: 0.06
   arcane_steadiness:
@@ -1431,7 +1431,7 @@ warder:
     gear: any
     mp: 0
     label: Arcane Steadiness
-    description: A steady mind sees the blow first. +4% dodge.
+    description: +4% Dodge.
     effect:
       dodge: 0.04
   warder_spell_book:
@@ -1468,7 +1468,7 @@ enchanter:
     gear: any
     mp: 0
     label: Enchanters Hymn
-    description: A hymn that makes every word carry. +4% persuade.
+    description: +4% Persuade.
     effect:
       persuade: 0.04
   charm_script:
@@ -1480,7 +1480,7 @@ enchanter:
     gear: any
     mp: 0
     label: Charm Script
-    description: A charm written in the margins, and it brings people in. +3% recruit.
+    description: +3% Recruit.
     effect:
       recruit: 0.03
   honeyed_tongue:
@@ -1492,7 +1492,7 @@ enchanter:
     gear: any
     mp: 0
     label: Honeyed Tongue
-    description: Words that go down easily. +4% persuade.
+    description: +4% Persuade.
     effect:
       persuade: 0.04
   sweet_offer:
@@ -1504,7 +1504,7 @@ enchanter:
     gear: any
     mp: 0
     label: Sweet Offer
-    description: An offer no one refuses. +4% recruit.
+    description: +4% Recruit.
     effect:
       recruit: 0.04
   charm_bond:
@@ -1516,7 +1516,7 @@ enchanter:
     gear: any
     mp: 0
     label: Charm Bond
-    description: A bond that holds the listener. +5% persuade.
+    description: +5% Persuade.
     effect:
       persuade: 0.05
   glamour:
@@ -1528,7 +1528,7 @@ enchanter:
     gear: any
     mp: 0
     label: Glamour
-    description: A glamour that makes the blow miss. +4% dodge.
+    description: +4% Dodge.
     effect:
       dodge: 0.04
   enchanter_spell_book:
@@ -1565,7 +1565,7 @@ spellblade:
     gear: any
     mp: 0
     label: Blade And Spell
-    description: Blade and spell together. +6% attack.
+    description: +6% Attack.
     effect:
       attack: 0.06
     core_passive: true
@@ -1578,7 +1578,7 @@ spellblade:
     gear: any
     mp: 0
     label: Spell Edge
-    description: The arcane force runs along the edge. +5% critical chance.
+    description: +5% Critical Chance.
     effect:
       crit_chance: 0.05
   arcane_sense:
@@ -1590,7 +1590,7 @@ spellblade:
     gear: any
     mp: 0
     label: Arcane Sense
-    description: The blade feels the spell coming. +4% dodge.
+    description: +4% Dodge.
     effect:
       dodge: 0.04
   blade_ward:
@@ -1602,7 +1602,7 @@ spellblade:
     gear: any
     mp: 0
     label: Blade Ward
-    description: A ward along the edge. +5% ward.
+    description: +5% Ward.
     effect:
       ward: 0.05
   twin_strike:
@@ -1614,7 +1614,7 @@ spellblade:
     gear: any
     mp: 0
     label: Twin Strike
-    description: Blade and spell in one stroke. +6% critical damage.
+    description: +6% Critical Damage.
     effect:
       crit_damage: 0.06
   spell_steel:
@@ -1626,7 +1626,7 @@ spellblade:
     gear: any
     mp: 0
     label: Spell Steel
-    description: Steel that carries the spell turns the blow aside. +5% dodge.
+    description: +5% Dodge.
     effect:
       dodge: 0.05
   storm_brand:
@@ -1638,7 +1638,7 @@ spellblade:
     gear: any
     mp: 0
     label: Storm Brand
-    description: A brand of lightning on the blade. +6% lightning.
+    description: +6% Lightning Damage.
     effect:
       lightning: 0.06
     choice: spellblade_27
@@ -1651,7 +1651,7 @@ spellblade:
     gear: any
     mp: 0
     label: Arcane Brand
-    description: A brand of arcane force on the blade. +6% arcane.
+    description: +6% Arcane Spell Power.
     effect:
       arcane: 0.06
     choice: spellblade_27
@@ -1711,7 +1711,7 @@ runesmith:
     gear: any
     mp: 0
     label: Runecraft
-    description: Every rune cut is a ward. +8% ward.
+    description: +8% Ward.
     effect:
       ward: 0.08
     core_passive: true
@@ -1724,7 +1724,7 @@ runesmith:
     gear: any
     mp: 0
     label: Rune Resolve
-    description: Runes hold under pressure. +4% defence.
+    description: +4% Defence.
     effect:
       defence: 0.04
   rune_patience:
@@ -1736,7 +1736,7 @@ runesmith:
     gear: any
     mp: 0
     label: Rune Patience
-    description: Runes cut slowly and hold for ever. +4% ward.
+    description: +4% Ward.
     effect:
       ward: 0.04
   carved_wards:
@@ -1748,7 +1748,7 @@ runesmith:
     gear: any
     mp: 0
     label: Carved Wards
-    description: Wards carved into the armour. +4% defence.
+    description: +4% Defence.
     effect:
       defence: 0.04
   rune_surge:
@@ -1760,7 +1760,7 @@ runesmith:
     gear: any
     mp: 0
     label: Rune Surge
-    description: A rune that surges with power. +5% ward.
+    description: +5% Ward.
     effect:
       ward: 0.05
   master_rune:
@@ -1772,7 +1772,7 @@ runesmith:
     gear: any
     mp: 0
     label: Master Rune
-    description: Runes that the master alone can cut. +6% ward.
+    description: +6% Ward.
     effect:
       ward: 0.06
   runesmith_spell_book:
@@ -1809,7 +1809,7 @@ ward_knight:
     gear: shield
     mp: 0
     label: Wardens Oath
-    description: A knight's oath to the ward. +8% defence while a shield is held.
+    description: +8% Defence. Needs a shield.
     effect:
       defence: 0.08
     core_passive: true
@@ -1822,7 +1822,7 @@ ward_knight:
     gear: any
     mp: 0
     label: Ward Bulwark
-    description: A ward on the shield that turns magic aside. +5% ward.
+    description: +5% Ward.
     effect:
       ward: 0.05
   shield_of_faith:
@@ -1834,7 +1834,7 @@ ward_knight:
     gear: any
     mp: 0
     label: Shield Of Faith
-    description: A shield that carries a ward. +5% defence.
+    description: +5% Defence.
     effect:
       defence: 0.05
   ward_rampart:
@@ -1846,7 +1846,7 @@ ward_knight:
     gear: any
     mp: 0
     label: Ward Rampart
-    description: A rampart of ward. +5% ward.
+    description: +5% Ward.
     effect:
       ward: 0.05
   bastion_oath:
@@ -1858,7 +1858,7 @@ ward_knight:
     gear: any
     mp: 0
     label: Bastion Oath
-    description: An oath that holds the line. +5% defence.
+    description: +5% Defence.
     effect:
       defence: 0.05
   steadfast:
@@ -1870,7 +1870,7 @@ ward_knight:
     gear: any
     mp: 0
     label: Steadfast
-    description: Steady as the wall, and as hard to hit. +5% dodge.
+    description: +5% Dodge.
     effect:
       dodge: 0.05
   ward_knight_spell_book:
@@ -1907,7 +1907,7 @@ illusionist:
     gear: any
     mp: 0
     label: Veil Of Images
-    description: A veil of false images. +5% defence.
+    description: +5% Defence.
     effect:
       defence: 0.05
     core_passive: true
@@ -1920,7 +1920,7 @@ illusionist:
     gear: any
     mp: 0
     label: Phantasm
-    description: The illusion persuades as well as it deceives. +5% persuade.
+    description: +5% Persuade.
     effect:
       persuade: 0.05
   mirror_image:
@@ -1932,7 +1932,7 @@ illusionist:
     gear: any
     mp: 0
     label: Mirror Image
-    description: An image that takes the blow, so the blow misses. +5% dodge.
+    description: +5% Dodge.
     effect:
       dodge: 0.05
   shimmer:
@@ -1944,7 +1944,7 @@ illusionist:
     gear: any
     mp: 0
     label: Shimmer
-    description: A shimmer that disarms the listener. +4% persuade.
+    description: +4% Persuade.
     effect:
       persuade: 0.04
   false_path:
@@ -1956,7 +1956,7 @@ illusionist:
     gear: any
     mp: 0
     label: False Path
-    description: A path that leads the foe astray. +6% dodge.
+    description: +6% Dodge.
     effect:
       dodge: 0.06
   grand_illusion:
@@ -1968,7 +1968,7 @@ illusionist:
     gear: any
     mp: 0
     label: Grand Illusion
-    description: An illusion the whole room believes. +5% persuade.
+    description: +5% Persuade.
     effect:
       persuade: 0.05
   illusionist_spell_book:
@@ -2005,7 +2005,7 @@ spellbinder:
     gear: any
     mp: 0
     label: Binding Word
-    description: A word that binds people to the cause. +5% recruit.
+    description: +5% Recruit.
     effect:
       recruit: 0.05
     core_passive: true
@@ -2018,7 +2018,7 @@ spellbinder:
     gear: any
     mp: 0
     label: Iron Tongue
-    description: Words that hold like iron. +5% persuade.
+    description: +5% Persuade.
     effect:
       persuade: 0.05
   binding_oath:
@@ -2030,7 +2030,7 @@ spellbinder:
     gear: any
     mp: 0
     label: Binding Oath
-    description: An oath that holds the sworn. +4% recruit.
+    description: +4% Recruit.
     effect:
       recruit: 0.04
   silver_chains:
@@ -2042,7 +2042,7 @@ spellbinder:
     gear: any
     mp: 0
     label: Silver Chains
-    description: Words that bind like chains. +4% persuade.
+    description: +4% Persuade.
     effect:
       persuade: 0.04
   binding_pact:
@@ -2054,7 +2054,7 @@ spellbinder:
     gear: any
     mp: 0
     label: Binding Pact
-    description: A pact that draws people in. +5% recruit.
+    description: +5% Recruit.
     effect:
       recruit: 0.05
   master_binding:
@@ -2066,7 +2066,7 @@ spellbinder:
     gear: any
     mp: 0
     label: Master Binding
-    description: A binding that never slips. +5% persuade.
+    description: +5% Persuade.
     effect:
       persuade: 0.05
   spellbinder_spell_book:
@@ -2103,7 +2103,7 @@ archmage:
     gear: any
     mp: 0
     label: Arcane Mastery
-    description: Arcane force obeys the archmage. +10% arcane.
+    description: +10% Arcane Spell Power.
     effect:
       arcane: 0.1
     core_passive: true
@@ -2116,7 +2116,7 @@ archmage:
     gear: any
     mp: 0
     label: Spell Storm
-    description: A storm of lightning gathers in the archmage's spells. +8% lightning.
+    description: +8% Lightning Damage.
     effect:
       lightning: 0.08
   mana_sea:
@@ -2128,7 +2128,7 @@ archmage:
     gear: any
     mp: 0
     label: Mana Sea
-    description: A sea of mana in the archmage's keeping. +6% critical chance.
+    description: +6% Critical Chance.
     effect:
       crit_chance: 0.06
   runic_mastery:
@@ -2140,7 +2140,7 @@ archmage:
     gear: any
     mp: 0
     label: Runic Mastery
-    description: Every rune answers to the archmage. +6% ward.
+    description: +6% Ward.
     effect:
       ward: 0.06
   spell_weaving:
@@ -2152,7 +2152,7 @@ archmage:
     gear: any
     mp: 0
     label: Spell Weaving
-    description: Spells woven into one another. +5% arcane.
+    description: +5% Arcane Spell Power.
     effect:
       arcane: 0.05
   ascendant:
@@ -2164,7 +2164,7 @@ archmage:
     gear: any
     mp: 0
     label: Ascendant
-    description: The archmage stands above the storm. +10% critical damage.
+    description: +10% Critical Damage.
     effect:
       crit_damage: 0.1
   archmage_spell_book:
@@ -2201,7 +2201,7 @@ ward_sovereign:
     gear: any
     mp: 0
     label: Sovereign Ward
-    description: A ward that rules the field. +10% defence.
+    description: +10% Defence.
     effect:
       defence: 0.1
     core_passive: true
@@ -2214,7 +2214,7 @@ ward_sovereign:
     gear: any
     mp: 0
     label: Ward Mastery
-    description: Every ward holds a little longer. +8% ward.
+    description: +8% Ward.
     effect:
       ward: 0.08
   sovereign_bulwark:
@@ -2226,7 +2226,7 @@ ward_sovereign:
     gear: any
     mp: 0
     label: Sovereign Bulwark
-    description: The sovereign's ward holds the realm. +6% defence.
+    description: +6% Defence.
     effect:
       defence: 0.06
   warding_law:
@@ -2238,7 +2238,7 @@ ward_sovereign:
     gear: any
     mp: 0
     label: Warding Law
-    description: The law of the ward is the sovereign's law. +6% ward.
+    description: +6% Ward.
     effect:
       ward: 0.06
   steadfast_realm:
@@ -2250,7 +2250,7 @@ ward_sovereign:
     gear: any
     mp: 0
     label: Steadfast Realm
-    description: The realm stands, and the blows fall short. +5% dodge.
+    description: +5% Dodge.
     effect:
       dodge: 0.05
   ward_eternal:
@@ -2262,7 +2262,7 @@ ward_sovereign:
     gear: any
     mp: 0
     label: Ward Eternal
-    description: A ward that does not fail. +6% ward.
+    description: +6% Ward.
     effect:
       ward: 0.06
   ward_sovereign_spell_book:
@@ -2299,7 +2299,7 @@ bard:
     gear: any
     mp: 0
     label: Ballad
-    description: A ballad that makes the listener stand a little taller. +4% strength.
+    description: +4% Strength.
     effect:
       strength: 0.04
   crowd_gift:
@@ -2311,7 +2311,7 @@ bard:
     gear: any
     mp: 0
     label: Crowd Gift
-    description: A bard who knows every face in the tavern. +4% persuade.
+    description: +4% Persuade.
     effect:
       persuade: 0.04
   discord_chord:
@@ -2323,7 +2323,7 @@ bard:
     gear: any
     mp: 4
     label: Discord Chord
-    description: A jarring chord that spreads through every enemy in the region. 4 mana per use.
+    description: Hits all enemies for psychic damage equal to 0.8× Charisma. Costs 4 mana.
     ability: dissonance
     action: discord_chord
   stage_presence:
@@ -2335,7 +2335,7 @@ bard:
     gear: any
     mp: 0
     label: Stage Presence
-    description: A bard who fills the room. +4% persuade.
+    description: +4% Persuade.
     effect:
       persuade: 0.04
   rallying_refrain:
@@ -2347,7 +2347,7 @@ bard:
     gear: any
     mp: 0
     label: Rallying Refrain
-    description: A refrain the company joins. +5% strength.
+    description: +5% Strength.
     effect:
       strength: 0.05
   encore_chord:
@@ -2359,7 +2359,7 @@ bard:
     gear: any
     mp: 4
     label: Encore Chord
-    description: A second chord that jars every enemy in the region. 4 mana per use.
+    description: Hits all enemies for psychic damage equal to 0.8× Charisma. Costs 4 mana.
     ability: dissonance
     action: encore_chord
   troupe:
@@ -2371,7 +2371,7 @@ bard:
     gear: any
     mp: 0
     label: Troupe
-    description: A troupe that goes where the bard goes. +5% recruit.
+    description: +5% Recruit.
     effect:
       recruit: 0.05
   hero_tale:
@@ -2383,7 +2383,7 @@ bard:
     gear: any
     mp: 0
     label: Hero Tale
-    description: A tale told so well the listener believes it. +5% persuade.
+    description: +5% Persuade.
     effect:
       persuade: 0.05
 herald:
@@ -2396,7 +2396,7 @@ herald:
     gear: any
     mp: 0
     label: Herald Call
-    description: A voice that calls people to the banner. +4% recruit.
+    description: +4% Recruit.
     effect:
       recruit: 0.04
   herald_voice:
@@ -2408,7 +2408,7 @@ herald:
     gear: any
     mp: 0
     label: Herald Voice
-    description: A herald's voice carries to the back of the hall. +3% persuade.
+    description: +3% Persuade.
     effect:
       persuade: 0.03
   proclamation:
@@ -2420,7 +2420,7 @@ herald:
     gear: any
     mp: 3
     label: Proclamation
-    description: A proclamation that weakens the foe's resolve for two turns. 3 mana per use.
+    description: Hits one enemy for psychic damage equal to 1.2× Charisma and weakens them, cutting their damage by 20% for two turns. Costs 3 mana.
     ability: withering_word
     action: proclamation
   royal_summons:
@@ -2432,7 +2432,7 @@ herald:
     gear: any
     mp: 0
     label: Royal Summons
-    description: A summons no subject ignores. +5% recruit.
+    description: +5% Recruit.
     effect:
       recruit: 0.05
   clear_voice:
@@ -2444,7 +2444,7 @@ herald:
     gear: any
     mp: 0
     label: Clear Voice
-    description: A voice that carries to the back of the hall. +4% persuade.
+    description: +4% Persuade.
     effect:
       persuade: 0.04
   banner_stance:
@@ -2456,7 +2456,7 @@ herald:
     gear: any
     mp: 0
     label: Banner Stance
-    description: A herald's stance behind the banner. +4% defence.
+    description: +4% Defence.
     effect:
       defence: 0.04
   open_road:
@@ -2468,7 +2468,7 @@ herald:
     gear: any
     mp: 0
     label: Open Road
-    description: Every town on the road knows the herald. +5% recruit.
+    description: +5% Recruit.
     effect:
       recruit: 0.05
   herald_law:
@@ -2480,7 +2480,7 @@ herald:
     gear: any
     mp: 0
     label: Herald Law
-    description: The herald's word is read aloud and obeyed. +5% persuade.
+    description: +5% Persuade.
     effect:
       persuade: 0.05
 courtier:
@@ -2493,7 +2493,7 @@ courtier:
     gear: any
     mp: 0
     label: Favours
-    description: A favour done is a debt remembered. +4% recruit.
+    description: +4% Recruit.
     effect:
       recruit: 0.04
   poise:
@@ -2505,7 +2505,7 @@ courtier:
     gear: any
     mp: 0
     label: Poise
-    description: A calm bearing under pressure. +4% defence.
+    description: +4% Defence.
     effect:
       defence: 0.04
   graceful_exit:
@@ -2517,7 +2517,7 @@ courtier:
     gear: any
     mp: 0
     label: Graceful Exit
-    description: A courtier leaves before the blow lands. +4% defence.
+    description: +4% Defence.
     effect:
       defence: 0.04
   gifts:
@@ -2529,7 +2529,7 @@ courtier:
     gear: any
     mp: 0
     label: Gifts
-    description: A gift at the right moment. +4% recruit.
+    description: +4% Recruit.
     effect:
       recruit: 0.04
   innuendo:
@@ -2541,7 +2541,7 @@ courtier:
     gear: any
     mp: 0
     label: Innuendo
-    description: A remark that is heard twice. +5% persuade.
+    description: +5% Persuade.
     effect:
       persuade: 0.05
   high_society:
@@ -2553,7 +2553,7 @@ courtier:
     gear: any
     mp: 0
     label: High Society
-    description: The courtier knows every house. +5% recruit.
+    description: +5% Recruit.
     effect:
       recruit: 0.05
   soft_power:
@@ -2565,7 +2565,7 @@ courtier:
     gear: any
     mp: 0
     label: Soft Power
-    description: Influence that never raises its voice. +5% persuade.
+    description: +5% Persuade.
     effect:
       persuade: 0.05
   courtiers_manners:
@@ -2577,7 +2577,7 @@ courtier:
     gear: any
     mp: 0
     label: Courtly Manners
-    description: Manners open doors. +4% persuade.
+    description: +4% Persuade.
     effect:
       persuade: 0.04
 scholar:
@@ -2590,7 +2590,7 @@ scholar:
     gear: any
     mp: 0
     label: Scholars Reading
-    description: Years of reading give a steady mind. +4% ward.
+    description: +4% Ward.
     effect:
       ward: 0.04
   research:
@@ -2602,7 +2602,7 @@ scholar:
     gear: any
     mp: 0
     label: Research
-    description: Careful research turns up the argument that wins. +3% persuade.
+    description: +3% Persuade.
     effect:
       persuade: 0.03
   library_mind:
@@ -2614,7 +2614,7 @@ scholar:
     gear: any
     mp: 0
     label: Library Mind
-    description: A mind that holds a library. +5% ward.
+    description: +5% Ward.
     effect:
       ward: 0.05
   marginalia:
@@ -2626,7 +2626,7 @@ scholar:
     gear: any
     mp: 0
     label: Marginalia
-    description: Notes in the margins steady the mind. +4% ward.
+    description: +4% Ward.
     effect:
       ward: 0.04
   precise_argument:
@@ -2638,7 +2638,7 @@ scholar:
     gear: any
     mp: 0
     label: Precise Argument
-    description: An argument built to the last detail. +4% persuade.
+    description: +4% Persuade.
     effect:
       persuade: 0.04
   old_tomes:
@@ -2650,7 +2650,7 @@ scholar:
     gear: any
     mp: 0
     label: Old Tomes
-    description: Old tomes hold old wards. +5% ward.
+    description: +5% Ward.
     effect:
       ward: 0.05
   deep_study:
@@ -2662,7 +2662,7 @@ scholar:
     gear: any
     mp: 0
     label: Deep Study
-    description: Long study gives the scholar a steady strength. +4% strength.
+    description: +4% Strength.
     effect:
       strength: 0.04
   archive_recall:
@@ -2674,7 +2674,7 @@ scholar:
     gear: any
     mp: 0
     label: Archive Recall
-    description: The archive answers when called. +4% defence.
+    description: +4% Defence.
     effect:
       defence: 0.04
 steward:
@@ -2687,7 +2687,7 @@ steward:
     gear: any
     mp: 0
     label: Stewardship
-    description: The household runs as the steward wants. +3% defence.
+    description: +3% Defence.
     effect:
       defence: 0.03
   accounts:
@@ -2699,7 +2699,7 @@ steward:
     gear: any
     mp: 0
     label: Accounts
-    description: Every coin is accounted for, and the account persuades. +4% persuade.
+    description: +4% Persuade.
     effect:
       persuade: 0.04
   good_order:
@@ -2711,7 +2711,7 @@ steward:
     gear: any
     mp: 0
     label: Good Order
-    description: Good order draws people in. +3% recruit.
+    description: +3% Recruit.
     effect:
       recruit: 0.03
   ledgers:
@@ -2723,7 +2723,7 @@ steward:
     gear: any
     mp: 0
     label: Ledgers
-    description: Every coin in its column. +3% persuade.
+    description: +3% Persuade.
     effect:
       persuade: 0.03
   granaries:
@@ -2735,7 +2735,7 @@ steward:
     gear: any
     mp: 0
     label: Granaries
-    description: Stores kept for a lean year. +4% provision.
+    description: +4% Provision.
     effect:
       provision: 0.04
   tithes:
@@ -2747,7 +2747,7 @@ steward:
     gear: any
     mp: 0
     label: Tithes
-    description: The tithe is collected, and the people come to it. +4% recruit.
+    description: +4% Recruit.
     effect:
       recruit: 0.04
   estate_order:
@@ -2759,7 +2759,7 @@ steward:
     gear: any
     mp: 0
     label: Estate Order
-    description: The estate runs in order. +4% strength.
+    description: +4% Strength.
     effect:
       strength: 0.04
   quartermaster:
@@ -2771,7 +2771,7 @@ steward:
     gear: any
     mp: 0
     label: Quartermaster
-    description: Nothing is missing from the store. +5% defence.
+    description: +5% Defence.
     effect:
       defence: 0.05
 troubadour:
@@ -2784,7 +2784,7 @@ troubadour:
     gear: any
     mp: 0
     label: Troubadours Art
-    description: A troubadour's art wins the room. +6% persuade.
+    description: +6% Persuade.
     effect:
       persuade: 0.06
     core_passive: true
@@ -2797,7 +2797,7 @@ troubadour:
     gear: any
     mp: 0
     label: Verse
-    description: Verses that carry a fight. +5% strength.
+    description: +5% Strength.
     effect:
       strength: 0.05
   grand_chorus:
@@ -2809,7 +2809,7 @@ troubadour:
     gear: any
     mp: 4
     label: Grand Chorus
-    description: A chorus that jars every enemy in the region. 4 mana per use.
+    description: Hits all enemies for psychic damage equal to 0.8× Charisma. Costs 4 mana.
     ability: dissonance
     action: grand_chorus
   refrain:
@@ -2821,7 +2821,7 @@ troubadour:
     gear: any
     mp: 0
     label: Refrain
-    description: A refrain the crowd sings back. +4% strength.
+    description: +4% Strength.
     effect:
       strength: 0.04
   solo:
@@ -2833,7 +2833,7 @@ troubadour:
     gear: any
     mp: 0
     label: Solo
-    description: A solo that stops the room. +4% persuade.
+    description: +4% Persuade.
     effect:
       persuade: 0.04
   harmony:
@@ -2845,7 +2845,7 @@ troubadour:
     gear: any
     mp: 0
     label: Harmony
-    description: Voices that blend and draw more in. +4% recruit.
+    description: +4% Recruit.
     effect:
       recruit: 0.04
   crowd_roar:
@@ -2857,7 +2857,7 @@ troubadour:
     gear: any
     mp: 4
     label: Crowd Roar
-    description: A jarring chord that spreads through every enemy in the region. 4 mana per use.
+    description: Hits all enemies for psychic damage equal to 0.8× Charisma. Costs 4 mana.
     ability: dissonance
     action: crowd_roar
   standing_ovation:
@@ -2869,7 +2869,7 @@ troubadour:
     gear: any
     mp: 0
     label: Standing Ovation
-    description: A room that rises for the troubadour. +6% persuade.
+    description: +6% Persuade.
     effect:
       persuade: 0.06
   crowd_favour:
@@ -2881,7 +2881,7 @@ troubadour:
     gear: any
     mp: 0
     label: Crowd Favour
-    description: The crowd takes the troubadour's side. +6% persuade.
+    description: +6% Persuade.
     effect:
       persuade: 0.06
     choice: troubadour_27
@@ -2894,7 +2894,7 @@ troubadour:
     gear: any
     mp: 0
     label: Ballad of War
-    description: A song that lifts the fighters. +6% strength.
+    description: +6% Strength.
     effect:
       strength: 0.06
     choice: troubadour_27
@@ -2908,7 +2908,7 @@ spymaster:
     gear: any
     mp: 0
     label: Shadow Network
-    description: Friends in every house. +5% recruit.
+    description: +5% Recruit.
     effect:
       recruit: 0.05
     core_passive: true
@@ -2921,7 +2921,7 @@ spymaster:
     gear: any
     mp: 0
     label: Quiet Eyes
-    description: Watching where others do not look. +5% persuade.
+    description: +5% Persuade.
     effect:
       persuade: 0.05
   spymaster_whisper:
@@ -2933,7 +2933,7 @@ spymaster:
     gear: any
     mp: 3
     label: Spymaster Whisper
-    description: A whisper that weakens the target for two turns. 3 mana per use.
+    description: Hits one enemy for psychic damage equal to 1.2× Charisma and weakens them, cutting their damage by 20% for two turns. Costs 3 mana.
     ability: withering_word
     action: spymaster_whisper
   back_channels:
@@ -2945,7 +2945,7 @@ spymaster:
     gear: any
     mp: 0
     label: Back Channels
-    description: Friends in every house. +4% recruit.
+    description: +4% Recruit.
     effect:
       recruit: 0.04
   false_name:
@@ -2957,7 +2957,7 @@ spymaster:
     gear: any
     mp: 0
     label: False Name
-    description: A name that is never the real one. +4% defence.
+    description: +4% Defence.
     effect:
       defence: 0.04
   dead_drop:
@@ -2969,7 +2969,7 @@ spymaster:
     gear: any
     mp: 0
     label: Dead Drop
-    description: A drop where the word is left. +5% recruit.
+    description: +5% Recruit.
     effect:
       recruit: 0.05
   blackmail:
@@ -2981,7 +2981,7 @@ spymaster:
     gear: any
     mp: 3
     label: Blackmail
-    description: A whisper that weakens the target for two turns. 3 mana per use.
+    description: Hits one enemy for psychic damage equal to 1.2× Charisma and weakens them, cutting their damage by 20% for two turns. Costs 3 mana.
     ability: withering_word
     action: blackmail
   shadow_council:
@@ -2993,7 +2993,7 @@ spymaster:
     gear: any
     mp: 0
     label: Shadow Council
-    description: A council that meets unseen. +5% persuade.
+    description: +5% Persuade.
     effect:
       persuade: 0.05
 magistrate:
@@ -3006,7 +3006,7 @@ magistrate:
     gear: any
     mp: 0
     label: Law Of The Land
-    description: The law is the magistrate's shield. +5% defence.
+    description: +5% Defence.
     effect:
       defence: 0.05
     core_passive: true
@@ -3019,7 +3019,7 @@ magistrate:
     gear: any
     mp: 0
     label: Precedent
-    description: Precedent settles the argument. +4% persuade.
+    description: +4% Persuade.
     effect:
       persuade: 0.04
   authority:
@@ -3031,7 +3031,7 @@ magistrate:
     gear: any
     mp: 0
     label: Authority
-    description: The magistrate's word is law. +5% strength.
+    description: +5% Strength.
     effect:
       strength: 0.05
   sentence:
@@ -3043,7 +3043,7 @@ magistrate:
     gear: any
     mp: 0
     label: Sentence
-    description: A sentence that the court accepts. +4% persuade.
+    description: +4% Persuade.
     effect:
       persuade: 0.04
   court_order:
@@ -3055,7 +3055,7 @@ magistrate:
     gear: any
     mp: 0
     label: Court Order
-    description: Order kept in the court. +4% defence.
+    description: +4% Defence.
     effect:
       defence: 0.04
   bench:
@@ -3067,7 +3067,7 @@ magistrate:
     gear: any
     mp: 0
     label: Bench
-    description: The bench is hard to move. +5% defence.
+    description: +5% Defence.
     effect:
       defence: 0.05
   verdict:
@@ -3079,7 +3079,7 @@ magistrate:
     gear: any
     mp: 0
     label: Verdict
-    description: A verdict that settles the matter. +5% persuade.
+    description: +5% Persuade.
     effect:
       persuade: 0.05
   statute:
@@ -3091,7 +3091,7 @@ magistrate:
     gear: any
     mp: 0
     label: Statute
-    description: A statute that binds the realm. +5% strength.
+    description: +5% Strength.
     effect:
       strength: 0.05
 court_composer:
@@ -3104,7 +3104,7 @@ court_composer:
     gear: any
     mp: 0
     label: Composers Gift
-    description: Music that the court cannot refuse. +8% persuade.
+    description: +8% Persuade.
     effect:
       persuade: 0.08
     core_passive: true
@@ -3117,7 +3117,7 @@ court_composer:
     gear: any
     mp: 0
     label: Symphony
-    description: A symphony that lifts the whole company. +6% strength.
+    description: +6% Strength.
     effect:
       strength: 0.06
   crescendo:
@@ -3129,7 +3129,7 @@ court_composer:
     gear: any
     mp: 4
     label: Crescendo
-    description: A crescendo that jars every enemy in the region. 4 mana per use.
+    description: Hits all enemies for psychic damage equal to 0.8× Charisma. Costs 4 mana.
     ability: dissonance
     action: crescendo
   opera:
@@ -3141,7 +3141,7 @@ court_composer:
     gear: any
     mp: 0
     label: Opera
-    description: An opera that the court still hums. +6% persuade.
+    description: +6% Persuade.
     effect:
       persuade: 0.06
   chamber_suite:
@@ -3153,7 +3153,7 @@ court_composer:
     gear: any
     mp: 0
     label: Chamber Suite
-    description: A suite for the small hall. +5% recruit.
+    description: +5% Recruit.
     effect:
       recruit: 0.05
   anthem:
@@ -3165,7 +3165,7 @@ court_composer:
     gear: any
     mp: 0
     label: Anthem
-    description: An anthem the realm learns by heart. +6% recruit.
+    description: +6% Recruit.
     effect:
       recruit: 0.06
   grand_finale:
@@ -3177,7 +3177,7 @@ court_composer:
     gear: any
     mp: 4
     label: Grand Finale
-    description: A jarring chord that spreads through every enemy in the region. 4 mana per use.
+    description: Hits all enemies for psychic damage equal to 0.8× Charisma. Costs 4 mana.
     ability: dissonance
     action: grand_finale
   requiem:
@@ -3189,7 +3189,7 @@ court_composer:
     gear: any
     mp: 0
     label: Requiem
-    description: A requiem that the court cannot forget. +6% persuade.
+    description: +6% Persuade.
     effect:
       persuade: 0.06
 lord_spymaster:
@@ -3202,7 +3202,7 @@ lord_spymaster:
     gear: any
     mp: 0
     label: Master Of Secrets
-    description: The network answers to one voice. +8% recruit.
+    description: +8% Recruit.
     effect:
       recruit: 0.08
     core_passive: true
@@ -3215,7 +3215,7 @@ lord_spymaster:
     gear: any
     mp: 0
     label: Silent Hand
-    description: Nothing is said that the lord does not hear. +6% persuade.
+    description: +6% Persuade.
     effect:
       persuade: 0.06
   whisper_death:
@@ -3227,7 +3227,7 @@ lord_spymaster:
     gear: any
     mp: 3
     label: Whisper Death
-    description: A whisper that weakens the target for two turns. 3 mana per use.
+    description: Hits one enemy for psychic damage equal to 1.2× Charisma and weakens them, cutting their damage by 20% for two turns. Costs 3 mana.
     ability: withering_word
     action: whisper_death
   network_reach:
@@ -3239,7 +3239,7 @@ lord_spymaster:
     gear: any
     mp: 0
     label: Network Reach
-    description: The network reaches every court. +6% recruit.
+    description: +6% Recruit.
     effect:
       recruit: 0.06
   cold_read:
@@ -3251,7 +3251,7 @@ lord_spymaster:
     gear: any
     mp: 0
     label: Cold Read
-    description: The lord reads the room before it speaks. +6% persuade.
+    description: +6% Persuade.
     effect:
       persuade: 0.06
   hidden_city:
@@ -3263,7 +3263,7 @@ lord_spymaster:
     gear: any
     mp: 0
     label: Hidden City
-    description: A city of informers. +5% recruit.
+    description: +5% Recruit.
     effect:
       recruit: 0.05
   unmake_word:
@@ -3275,7 +3275,7 @@ lord_spymaster:
     gear: any
     mp: 3
     label: Unmake Word
-    description: A whisper that weakens the target for two turns. 3 mana per use.
+    description: Hits one enemy for psychic damage equal to 1.2× Charisma and weakens them, cutting their damage by 20% for two turns. Costs 3 mana.
     ability: withering_word
     action: unmake_word
   one_word:
@@ -3287,7 +3287,7 @@ lord_spymaster:
     gear: any
     mp: 0
     label: One Word
-    description: One word from the lord is enough. +6% persuade.
+    description: +6% Persuade.
     effect:
       persuade: 0.06
 chancellor:
@@ -3300,7 +3300,7 @@ chancellor:
     gear: any
     mp: 0
     label: Chancellors Seal
-    description: A seal that binds the realm's word. +8% persuade.
+    description: +8% Persuade.
     effect:
       persuade: 0.08
     core_passive: true
@@ -3313,7 +3313,7 @@ chancellor:
     gear: any
     mp: 0
     label: Treaty Law
-    description: Treaties hold, and so does the chancellor. +6% defence.
+    description: +6% Defence.
     effect:
       defence: 0.06
   state_council:
@@ -3325,7 +3325,7 @@ chancellor:
     gear: any
     mp: 0
     label: State Council
-    description: The council answers to the chancellor. +6% strength.
+    description: +6% Strength.
     effect:
       strength: 0.06
   treasury_law:
@@ -3337,7 +3337,7 @@ chancellor:
     gear: any
     mp: 0
     label: Treasury Law
-    description: The treasury answers to the law. +6% defence.
+    description: +6% Defence.
     effect:
       defence: 0.06
   unbroken_council:
@@ -3349,7 +3349,7 @@ chancellor:
     gear: any
     mp: 0
     label: Unbroken Council
-    description: The council votes as one. +6% persuade.
+    description: +6% Persuade.
     effect:
       persuade: 0.06
   statecraft:
@@ -3361,7 +3361,7 @@ chancellor:
     gear: any
     mp: 0
     label: Statecraft
-    description: Statecraft that holds the realm together. +5% strength.
+    description: +5% Strength.
     effect:
       strength: 0.05
   grand_accord:
@@ -3373,7 +3373,7 @@ chancellor:
     gear: any
     mp: 0
     label: Grand Accord
-    description: An accord that binds the factions. +6% recruit.
+    description: +6% Recruit.
     effect:
       recruit: 0.06
   sovereign_counsel:
@@ -3385,7 +3385,7 @@ chancellor:
     gear: any
     mp: 0
     label: Sovereign Counsel
-    description: The chancellor's counsel is the realm's. +6% persuade.
+    description: +6% Persuade.
     effect:
       persuade: 0.06
 young_noble:
@@ -3398,7 +3398,7 @@ young_noble:
     gear: any
     mp: 0
     label: Good Breeding
-    description: Good breeding is a kind of armour in the hall. +3% persuade.
+    description: +3% Persuade.
     effect:
       persuade: 0.03
   noblesse:
@@ -3410,7 +3410,7 @@ young_noble:
     gear: any
     mp: 0
     label: Noblesse
-    description: A name that draws people in. +3% recruit.
+    description: +3% Recruit.
     effect:
       recruit: 0.03
   courtly_bow:
@@ -3422,7 +3422,7 @@ young_noble:
     gear: any
     mp: 0
     label: Courtly Bow
-    description: A bow that disarms a rival. +3% defence.
+    description: +3% Defence.
     effect:
       defence: 0.03
   courtly_wit:
@@ -3434,7 +3434,7 @@ young_noble:
     gear: any
     mp: 0
     label: Courtly Wit
-    description: A quick wit at dinner. +3% persuade.
+    description: +3% Persuade.
     effect:
       persuade: 0.03
   hunting_party:
@@ -3446,7 +3446,7 @@ young_noble:
     gear: any
     mp: 0
     label: Hunting Party
-    description: Riding out with friends. +3% strength.
+    description: +3% Strength.
     effect:
       strength: 0.03
   duelling_etiquette:
@@ -3458,7 +3458,7 @@ young_noble:
     gear: any
     mp: 0
     label: Duelling Etiquette
-    description: Etiquette that keeps the blade on the right side. +4% defence.
+    description: +4% Defence.
     effect:
       defence: 0.04
   family_name:
@@ -3470,7 +3470,7 @@ young_noble:
     gear: any
     mp: 0
     label: Family Name
-    description: The family name opens doors. +4% recruit.
+    description: +4% Recruit.
     effect:
       recruit: 0.04
   princely_bearing:
@@ -3482,7 +3482,7 @@ young_noble:
     gear: any
     mp: 0
     label: Princely Bearing
-    description: A bearing that persuades without a word. +4% persuade.
+    description: +4% Persuade.
     effect:
       persuade: 0.04
 landed_squire:
@@ -3495,7 +3495,7 @@ landed_squire:
     gear: any
     mp: 0
     label: Estate Wardship
-    description: The estate is kept safe. +4% defence.
+    description: +4% Defence.
     effect:
       defence: 0.04
   tenant_loyalty:
@@ -3507,7 +3507,7 @@ landed_squire:
     gear: any
     mp: 0
     label: Tenant Loyalty
-    description: Tenants who trust the squire. +3% recruit.
+    description: +3% Recruit.
     effect:
       recruit: 0.03
   manor_grit:
@@ -3519,7 +3519,7 @@ landed_squire:
     gear: any
     mp: 0
     label: Manor Grit
-    description: Years of managing the land. +4% strength.
+    description: +4% Strength.
     effect:
       strength: 0.04
   yeoman_ties:
@@ -3531,7 +3531,7 @@ landed_squire:
     gear: any
     mp: 0
     label: Yeoman Ties
-    description: Yeomen who stay loyal. +3% recruit.
+    description: +3% Recruit.
     effect:
       recruit: 0.03
   stout_hold:
@@ -3543,7 +3543,7 @@ landed_squire:
     gear: any
     mp: 0
     label: Stout Hold
-    description: A stout hall on the hill. +4% defence.
+    description: +4% Defence.
     effect:
       defence: 0.04
   harvest_ledger:
@@ -3555,7 +3555,7 @@ landed_squire:
     gear: any
     mp: 0
     label: Harvest Ledger
-    description: The harvest carried in by strong arms. +4% yield.
+    description: +4% Yield.
     effect:
       yield: 0.04
   hedge_guard:
@@ -3567,7 +3567,7 @@ landed_squire:
     gear: any
     mp: 0
     label: Hedge Guard
-    description: The hedges keep the squire's land safe. +4% defence.
+    description: +4% Defence.
     effect:
       defence: 0.04
   county_muster:
@@ -3579,7 +3579,7 @@ landed_squire:
     gear: any
     mp: 0
     label: County Muster
-    description: A county muster brings the squire's people. +4% recruit.
+    description: +4% Recruit.
     effect:
       recruit: 0.04
 court_page:
@@ -3592,7 +3592,7 @@ court_page:
     gear: any
     mp: 0
     label: Attend
-    description: A page who is always at hand. +2% persuade.
+    description: +2% Persuade.
     effect:
       persuade: 0.02
   errand_run:
@@ -3604,7 +3604,7 @@ court_page:
     gear: any
     mp: 0
     label: Errand Run
-    description: Quick legs carry the message. +3% strength.
+    description: +3% Strength.
     effect:
       strength: 0.03
   pageboy_grace:
@@ -3616,7 +3616,7 @@ court_page:
     gear: any
     mp: 0
     label: Pageboy Grace
-    description: Manners learned at the foot of the throne. +3% persuade.
+    description: +3% Persuade.
     effect:
       persuade: 0.03
   message_run:
@@ -3628,7 +3628,7 @@ court_page:
     gear: any
     mp: 0
     label: Message Run
-    description: A run that never fails. +3% strength.
+    description: +3% Strength.
     effect:
       strength: 0.03
   polite_listening:
@@ -3640,7 +3640,7 @@ court_page:
     gear: any
     mp: 0
     label: Polite Listening
-    description: A page who hears and says nothing. +3% persuade.
+    description: +3% Persuade.
     effect:
       persuade: 0.03
   palace_errands:
@@ -3652,7 +3652,7 @@ court_page:
     gear: any
     mp: 0
     label: Palace Errands
-    description: Errands that bring people to the page. +3% recruit.
+    description: +3% Recruit.
     effect:
       recruit: 0.03
   page_courage:
@@ -3664,7 +3664,7 @@ court_page:
     gear: any
     mp: 0
     label: Page Courage
-    description: Courage learned on the stair. +4% defence.
+    description: +4% Defence.
     effect:
       defence: 0.04
   pages_quick_hands:
@@ -3676,7 +3676,7 @@ court_page:
     gear: any
     mp: 0
     label: Quick Hands
-    description: Quick hands at the door. +3% defence.
+    description: +3% Defence.
     effect:
       defence: 0.03
 prince:
@@ -3689,7 +3689,7 @@ prince:
     gear: any
     mp: 0
     label: Royal Blood
-    description: The blood of the crown. +5% persuade.
+    description: +5% Persuade.
     effect:
       persuade: 0.05
     core_passive: true
@@ -3702,7 +3702,7 @@ prince:
     gear: any
     mp: 0
     label: Heir Apparent
-    description: The realm already looks to the prince. +4% recruit.
+    description: +4% Recruit.
     effect:
       recruit: 0.04
   princely_duty:
@@ -3714,7 +3714,7 @@ prince:
     gear: any
     mp: 0
     label: Princely Duty
-    description: A prince's duty is to be seen. +4% defence.
+    description: +4% Defence.
     effect:
       defence: 0.04
   princely_poise:
@@ -3726,7 +3726,7 @@ prince:
     gear: any
     mp: 0
     label: Princely Poise
-    description: Poise in every room. +3% persuade.
+    description: +3% Persuade.
     effect:
       persuade: 0.03
   guard_of_honour:
@@ -3738,7 +3738,7 @@ prince:
     gear: any
     mp: 0
     label: Guard Of Honour
-    description: An honour guard who stands close. +4% defence.
+    description: +4% Defence.
     effect:
       defence: 0.04
   royal_tour:
@@ -3750,7 +3750,7 @@ prince:
     gear: any
     mp: 0
     label: Royal Tour
-    description: A tour that brings the people to the crown. +4% recruit.
+    description: +4% Recruit.
     effect:
       recruit: 0.04
   command:
@@ -3762,7 +3762,7 @@ prince:
     gear: any
     mp: 0
     label: Command
-    description: A prince's command carries weight. +4% strength.
+    description: +4% Strength.
     effect:
       strength: 0.04
   heir_of_the_realm:
@@ -3774,7 +3774,7 @@ prince:
     gear: any
     mp: 0
     label: Heir Of The Realm
-    description: The realm looks to the heir. +5% persuade.
+    description: +5% Persuade.
     effect:
       persuade: 0.05
 princess:
@@ -3787,7 +3787,7 @@ princess:
     gear: any
     mp: 0
     label: Royal Grace
-    description: The grace of the crown. +5% recruit.
+    description: +5% Recruit.
     effect:
       recruit: 0.05
     core_passive: true
@@ -3800,7 +3800,7 @@ princess:
     gear: any
     mp: 0
     label: Courtly Favour
-    description: A favour the realm remembers. +4% persuade.
+    description: +4% Persuade.
     effect:
       persuade: 0.04
   princess_duty:
@@ -3812,7 +3812,7 @@ princess:
     gear: any
     mp: 0
     label: Princess Duty
-    description: A princess's duty is to be loved. +4% defence.
+    description: +4% Defence.
     effect:
       defence: 0.04
   gracious_manner:
@@ -3824,7 +3824,7 @@ princess:
     gear: any
     mp: 0
     label: Gracious Manner
-    description: A manner that charms the court. +3% persuade.
+    description: +3% Persuade.
     effect:
       persuade: 0.03
   court_favour:
@@ -3836,7 +3836,7 @@ princess:
     gear: any
     mp: 0
     label: Court Favour
-    description: A favour the court remembers. +4% recruit.
+    description: +4% Recruit.
     effect:
       recruit: 0.04
   royal_visit:
@@ -3848,7 +3848,7 @@ princess:
     gear: any
     mp: 0
     label: Royal Visit
-    description: A visit that wins the town. +4% recruit.
+    description: +4% Recruit.
     effect:
       recruit: 0.04
   beloved:
@@ -3860,7 +3860,7 @@ princess:
     gear: any
     mp: 0
     label: Beloved
-    description: The realm loves the princess. +5% recruit.
+    description: +5% Recruit.
     effect:
       recruit: 0.05
   royal_kind_word:
@@ -3872,7 +3872,7 @@ princess:
     gear: any
     mp: 0
     label: Kind Word
-    description: A kind word goes far. +4% persuade.
+    description: +4% Persuade.
     effect:
       persuade: 0.04
 king:
@@ -3896,7 +3896,7 @@ king:
     gear: any
     mp: 0
     label: Crown
-    description: The crown is the king's own. +8% persuade.
+    description: +8% Persuade.
     effect:
       persuade: 0.08
     core_passive: true
@@ -3909,7 +3909,7 @@ king:
     gear: any
     mp: 0
     label: Rule Of Law
-    description: The realm stands on the king's law. +6% defence.
+    description: +6% Defence.
     effect:
       defence: 0.06
   sovereign_will:
@@ -3921,7 +3921,7 @@ king:
     gear: any
     mp: 0
     label: Sovereign Will
-    description: The realm answers to one will. +6% recruit.
+    description: +6% Recruit.
     effect:
       recruit: 0.06
   royal_seal:
@@ -3933,7 +3933,7 @@ king:
     gear: any
     mp: 0
     label: Royal Seal
-    description: The royal seal carries authority. +6% persuade.
+    description: +6% Persuade.
     effect:
       persuade: 0.06
   crown_levy:
@@ -3945,7 +3945,7 @@ king:
     gear: any
     mp: 0
     label: Crown Levy
-    description: The crown's levy holds the realm. +5% defence.
+    description: +5% Defence.
     effect:
       defence: 0.05
   royal_standard:
@@ -3957,7 +3957,7 @@ king:
     gear: any
     mp: 0
     label: Royal Standard
-    description: The standard draws every loyal heart. +6% recruit.
+    description: +6% Recruit.
     effect:
       recruit: 0.06
   throne_strength:
@@ -3969,7 +3969,7 @@ king:
     gear: any
     mp: 0
     label: Throne Strength
-    description: The throne lends its strength. +6% strength.
+    description: +6% Strength.
     effect:
       strength: 0.06
   kingship_eternal:
@@ -3981,7 +3981,7 @@ king:
     gear: any
     mp: 0
     label: Kingship Eternal
-    description: A reign that outlasts its king. +6% defence.
+    description: +6% Defence.
     effect:
       defence: 0.06
 queen:
@@ -4005,7 +4005,7 @@ queen:
     gear: any
     mp: 0
     label: Crown Grace
-    description: The crown's grace draws every heart. +8% recruit.
+    description: +8% Recruit.
     effect:
       recruit: 0.08
     core_passive: true
@@ -4018,7 +4018,7 @@ queen:
     gear: any
     mp: 0
     label: Queens Mercy
-    description: A mercy that keeps the realm together. +6% defence.
+    description: +6% Defence.
     effect:
       defence: 0.06
   royal_favour:
@@ -4030,7 +4030,7 @@ queen:
     gear: any
     mp: 0
     label: Royal Favour
-    description: A favour from the queen is worth an army. +6% persuade.
+    description: +6% Persuade.
     effect:
       persuade: 0.06
   queenly_grace:
@@ -4042,7 +4042,7 @@ queen:
     gear: any
     mp: 0
     label: Queenly Grace
-    description: A grace the court cannot resist. +6% persuade.
+    description: +6% Persuade.
     effect:
       persuade: 0.06
   mothers_guard:
@@ -4054,7 +4054,7 @@ queen:
     gear: any
     mp: 0
     label: Mothers Guard
-    description: A guard for the realm's young. +5% defence.
+    description: +5% Defence.
     effect:
       defence: 0.05
   royal_household:
@@ -4066,7 +4066,7 @@ queen:
     gear: any
     mp: 0
     label: Royal Household
-    description: A household that draws people in. +6% recruit.
+    description: +6% Recruit.
     effect:
       recruit: 0.06
   court_strength:
@@ -4078,7 +4078,7 @@ queen:
     gear: any
     mp: 0
     label: Court Strength
-    description: The court stands with the queen. +6% strength.
+    description: +6% Strength.
     effect:
       strength: 0.06
   queens_legacy:
@@ -4090,7 +4090,7 @@ queen:
     gear: any
     mp: 0
     label: Queens Legacy
-    description: A reign remembered for generations. +6% persuade.
+    description: +6% Persuade.
     effect:
       persuade: 0.06
 priest:
@@ -4103,7 +4103,7 @@ priest:
     gear: any
     mp: 3
     label: Sacred Word
-    description: A mending word for a wounded ally. 3 mana per use.
+    description: Restores health to one ally equal to 2× Wisdom. Costs 3 mana.
     ability: mend
     action: sacred_word
   sacred_watch:
@@ -4115,7 +4115,7 @@ priest:
     gear: any
     mp: 0
     label: Sacred Watch
-    description: A watch over the faithful. +5% ward.
+    description: +5% Ward.
     effect:
       ward: 0.05
   quiet_chapel:
@@ -4127,7 +4127,7 @@ priest:
     gear: any
     mp: 0
     label: Quiet Chapel
-    description: A chapel quiet enough to think in. +4% ward.
+    description: +4% Ward.
     effect:
       ward: 0.04
   litany:
@@ -4139,7 +4139,7 @@ priest:
     gear: any
     mp: 0
     label: Litany
-    description: A litany that steadies the line. +4% strength.
+    description: +4% Strength.
     effect:
       strength: 0.04
   fasting:
@@ -4151,7 +4151,7 @@ priest:
     gear: any
     mp: 0
     label: Fasting
-    description: Fasting makes the mind clear. +3% defence.
+    description: +3% Defence.
     effect:
       defence: 0.03
   vesper_light:
@@ -4163,7 +4163,7 @@ priest:
     gear: any
     mp: 2
     label: Vesper Light
-    description: A light of prayer that burns the foe. 2 mana per use.
+    description: Hits one enemy for radiant damage equal to 1× Wisdom. Costs 2 mana.
     ability: holy_word
     action: vesper_light
   sacred_wisdom:
@@ -4175,7 +4175,7 @@ priest:
     gear: any
     mp: 0
     label: Sacred Wisdom
-    description: A wisdom that holds the ward. +5% ward.
+    description: +5% Ward.
     effect:
       ward: 0.05
   priests_devotion:
@@ -4187,7 +4187,7 @@ priest:
     gear: any
     mp: 0
     label: Devotion
-    description: Steady devotion keeps the mind whole. +4% ward.
+    description: +4% Ward.
     effect:
       ward: 0.04
 shrine_keeper:
@@ -4200,7 +4200,7 @@ shrine_keeper:
     gear: any
     mp: 0
     label: Candle Keeping
-    description: The candles are kept lit. +3% ward.
+    description: +3% Ward.
     effect:
       ward: 0.03
   shrine_mend:
@@ -4212,7 +4212,7 @@ shrine_keeper:
     gear: any
     mp: 3
     label: Shrine Mend
-    description: A mending for a wounded ally. 3 mana per use.
+    description: Restores health to one ally equal to 2× Wisdom. Costs 3 mana.
     ability: mend
     action: shrine_mend
   lamp_oil:
@@ -4224,7 +4224,7 @@ shrine_keeper:
     gear: any
     mp: 0
     label: Lamp Oil
-    description: The lamps are never allowed to die. +3% ward.
+    description: +3% Ward.
     effect:
       ward: 0.03
   sanctuary:
@@ -4236,7 +4236,7 @@ shrine_keeper:
     gear: any
     mp: 0
     label: Sanctuary
-    description: The shrine is a place of safety. +3% defence.
+    description: +3% Defence.
     effect:
       defence: 0.03
   pilgrim_mend:
@@ -4248,7 +4248,7 @@ shrine_keeper:
     gear: any
     mp: 3
     label: Pilgrim Mend
-    description: A mending for a wounded pilgrim. 3 mana per use.
+    description: Restores health to one ally equal to 2× Wisdom. Costs 3 mana.
     ability: mend
     action: pilgrim_mend
   holy_ground:
@@ -4260,7 +4260,7 @@ shrine_keeper:
     gear: any
     mp: 0
     label: Holy Ground
-    description: Holy ground keeps the ward strong. +5% ward.
+    description: +5% Ward.
     effect:
       ward: 0.05
   faithful_hearth:
@@ -4272,7 +4272,7 @@ shrine_keeper:
     gear: any
     mp: 0
     label: Faithful Hearth
-    description: The faithful return to the hearth. +4% recruit.
+    description: +4% Recruit.
     effect:
       recruit: 0.04
   shrine_vigil:
@@ -4284,7 +4284,7 @@ shrine_keeper:
     gear: any
     mp: 0
     label: Vigil
-    description: A vigil through the night. +3% defence.
+    description: +3% Defence.
     effect:
       defence: 0.03
 acolyte:
@@ -4297,7 +4297,7 @@ acolyte:
     gear: any
     mp: 0
     label: Humble Service
-    description: Service to others steadies the acolyte. +3% ward.
+    description: +3% Ward.
     effect:
       ward: 0.03
   acolyte_poultice:
@@ -4309,7 +4309,7 @@ acolyte:
     gear: any
     mp: 2
     label: Acolyte Poultice
-    description: A poultice for a wounded ally. 2 mana per use.
+    description: Restores health to one ally equal to 1.2× Wisdom. Costs 2 mana.
     ability: poultice
     action: acolyte_poultice
   quiet_prayer:
@@ -4321,7 +4321,7 @@ acolyte:
     gear: any
     mp: 0
     label: Quiet Prayer
-    description: A prayer that steadies the hand. +4% ward.
+    description: +4% Ward.
     effect:
       ward: 0.04
   bells:
@@ -4333,7 +4333,7 @@ acolyte:
     gear: any
     mp: 0
     label: Bells
-    description: The bells keep the faithful in mind. +3% ward.
+    description: +3% Ward.
     effect:
       ward: 0.03
   errands_of_mercy:
@@ -4345,7 +4345,7 @@ acolyte:
     gear: any
     mp: 0
     label: Errands Of Mercy
-    description: Small kindnesses steady the acolyte. +3% defence.
+    description: +3% Defence.
     effect:
       defence: 0.03
   bandage_song:
@@ -4357,7 +4357,7 @@ acolyte:
     gear: any
     mp: 2
     label: Bandage Song
-    description: A song over a wounded ally. 2 mana per use.
+    description: Restores health to one ally equal to 1.2× Wisdom. Costs 2 mana.
     ability: poultice
     action: bandage_song
   steady_hands_acolyte:
@@ -4369,7 +4369,7 @@ acolyte:
     gear: any
     mp: 0
     label: Steady Hands Acolyte
-    description: The hands do not shake. +4% ward.
+    description: +4% Ward.
     effect:
       ward: 0.04
   lamp_bearer:
@@ -4381,7 +4381,7 @@ acolyte:
     gear: any
     mp: 0
     label: Lamp Bearer
-    description: The acolyte carries the light forward. +3% strength.
+    description: +3% Strength.
     effect:
       strength: 0.03
 preacher:
@@ -4394,7 +4394,7 @@ preacher:
     gear: any
     mp: 0
     label: Sermon
-    description: A sermon that brings people to the pews. +4% recruit.
+    description: +4% Recruit.
     effect:
       recruit: 0.04
   preach_smite:
@@ -4406,7 +4406,7 @@ preacher:
     gear: any
     mp: 3
     label: Preach Smite
-    description: A word of judgment that strikes the foe. 3 mana per use.
+    description: Hits one enemy for radiant damage equal to 1.3× Wisdom. Costs 3 mana.
     ability: smite
     action: preach_smite
   stirring_word:
@@ -4418,7 +4418,7 @@ preacher:
     gear: any
     mp: 0
     label: Stirring Word
-    description: A word that stirs the crowd. +4% persuade.
+    description: +4% Persuade.
     effect:
       persuade: 0.04
   hellfire_word:
@@ -4430,7 +4430,7 @@ preacher:
     gear: any
     mp: 0
     label: Hellfire Word
-    description: A word that frightens the wicked into listening. +4% persuade.
+    description: +4% Persuade.
     effect:
       persuade: 0.04
   hymn_of_zeal:
@@ -4442,7 +4442,7 @@ preacher:
     gear: any
     mp: 0
     label: Hymn Of Zeal
-    description: A hymn of zeal lifts the singers. +3% strength.
+    description: +3% Strength.
     effect:
       strength: 0.03
   fervour:
@@ -4454,7 +4454,7 @@ preacher:
     gear: any
     mp: 0
     label: Fervour
-    description: Fervour that spreads through the pews. +4% recruit.
+    description: +4% Recruit.
     effect:
       recruit: 0.04
   pulpit_judgement:
@@ -4466,7 +4466,7 @@ preacher:
     gear: any
     mp: 3
     label: Pulpit Judgement
-    description: A word of judgment that strikes the foe. 3 mana per use.
+    description: Hits one enemy for radiant damage equal to 1.3× Wisdom. Costs 3 mana.
     ability: smite
     action: pulpit_judgement
   congregation:
@@ -4478,7 +4478,7 @@ preacher:
     gear: any
     mp: 0
     label: Congregation
-    description: A congregation that grows each week. +5% recruit.
+    description: +5% Recruit.
     effect:
       recruit: 0.05
 missionary:
@@ -4491,7 +4491,7 @@ missionary:
     gear: any
     mp: 0
     label: Travelling Word
-    description: A word carried down every road. +4% recruit.
+    description: +4% Recruit.
     effect:
       recruit: 0.04
   sacred_road:
@@ -4503,7 +4503,7 @@ missionary:
     gear: any
     mp: 2
     label: Sacred Road
-    description: A holy word that burns the foe. 2 mana per use.
+    description: Hits one enemy for radiant damage equal to 1× Wisdom. Costs 2 mana.
     ability: holy_word
     action: sacred_road
   convert_heart:
@@ -4515,7 +4515,7 @@ missionary:
     gear: any
     mp: 0
     label: Convert Heart
-    description: A heart won over. +5% recruit.
+    description: +5% Recruit.
     effect:
       recruit: 0.05
   foreign_tongues:
@@ -4527,7 +4527,7 @@ missionary:
     gear: any
     mp: 0
     label: Foreign Tongues
-    description: Words the far villages understand. +4% persuade.
+    description: +4% Persuade.
     effect:
       persuade: 0.04
   open_door:
@@ -4539,7 +4539,7 @@ missionary:
     gear: any
     mp: 0
     label: Open Door
-    description: A door opened by a kind word. +4% recruit.
+    description: +4% Recruit.
     effect:
       recruit: 0.04
   long_road:
@@ -4551,7 +4551,7 @@ missionary:
     gear: any
     mp: 0
     label: Long Road
-    description: The road is long, and the missionary is tough. +3% defence.
+    description: +3% Defence.
     effect:
       defence: 0.03
   fellowship:
@@ -4563,7 +4563,7 @@ missionary:
     gear: any
     mp: 0
     label: Fellowship
-    description: A fellowship that welcomes every stranger. +4% recruit.
+    description: +4% Recruit.
     effect:
       recruit: 0.04
   remote_blessing:
@@ -4575,7 +4575,7 @@ missionary:
     gear: any
     mp: 2
     label: Remote Blessing
-    description: A holy word that burns the foe. 2 mana per use.
+    description: Hits one enemy for radiant damage equal to 1× Wisdom. Costs 2 mana.
     ability: holy_word
     action: remote_blessing
 cantor:
@@ -4588,7 +4588,7 @@ cantor:
     gear: any
     mp: 0
     label: Chant
-    description: A chant that carries through the hall. +4% persuade.
+    description: +4% Persuade.
     effect:
       persuade: 0.04
   hymn_strength:
@@ -4600,7 +4600,7 @@ cantor:
     gear: any
     mp: 0
     label: Hymn Strength
-    description: A hymn that lifts the singers. +4% strength.
+    description: +4% Strength.
     effect:
       strength: 0.04
   choir_ward:
@@ -4612,7 +4612,7 @@ cantor:
     gear: any
     mp: 0
     label: Choir Ward
-    description: A choir that keeps the faithful safe. +4% ward.
+    description: +4% Ward.
     effect:
       ward: 0.04
   resonance:
@@ -4624,7 +4624,7 @@ cantor:
     gear: any
     mp: 0
     label: Resonance
-    description: A voice that carries without effort. +3% persuade.
+    description: +3% Persuade.
     effect:
       persuade: 0.03
   chorale:
@@ -4636,7 +4636,7 @@ cantor:
     gear: any
     mp: 0
     label: Chorale
-    description: A chorale that lifts the company. +4% strength.
+    description: +4% Strength.
     effect:
       strength: 0.04
   lullaby:
@@ -4648,7 +4648,7 @@ cantor:
     gear: any
     mp: 0
     label: Lullaby
-    description: A lullaby that settles the nerves. +3% defence.
+    description: +3% Defence.
     effect:
       defence: 0.03
   vigil_chant:
@@ -4660,7 +4660,7 @@ cantor:
     gear: any
     mp: 0
     label: Vigil Chant
-    description: A chant through the long night. +4% ward.
+    description: +4% Ward.
     effect:
       ward: 0.04
   harmony_chord:
@@ -4672,7 +4672,7 @@ cantor:
     gear: any
     mp: 4
     label: Harmony Chord
-    description: A chord that jars every enemy in the region. 4 mana per use.
+    description: Hits all enemies for psychic damage equal to 0.8× Charisma. Costs 4 mana.
     ability: dissonance
     action: harmony_chord
 high_priest:
@@ -4685,7 +4685,7 @@ high_priest:
     gear: any
     mp: 0
     label: Divine Office
-    description: The office of the high priest. +6% ward.
+    description: +6% Ward.
     effect:
       ward: 0.06
     core_passive: true
@@ -4698,7 +4698,7 @@ high_priest:
     gear: any
     mp: 0
     label: Hallowed
-    description: The ground is hallowed by the priest's step. +4% strength.
+    description: +4% Strength.
     effect:
       strength: 0.04
   benediction_rite:
@@ -4710,7 +4710,7 @@ high_priest:
     gear: any
     mp: 5
     label: Benediction Rite
-    description: A blessing of healing for a wounded ally. 5 mana per use.
+    description: Restores health to one ally equal to 2.4× Wisdom. Costs 5 mana.
     ability: benediction
     action: benediction_rite
   consecrated_hands:
@@ -4722,7 +4722,7 @@ high_priest:
     gear: any
     mp: 0
     label: Consecrated Hands
-    description: Hands that have been blessed. +4% ward.
+    description: +4% Ward.
     effect:
       ward: 0.04
   liturgy:
@@ -4734,7 +4734,7 @@ high_priest:
     gear: any
     mp: 0
     label: Liturgy
-    description: A liturgy that lifts the company. +4% strength.
+    description: +4% Strength.
     effect:
       strength: 0.04
   holy_sanctum:
@@ -4746,7 +4746,7 @@ high_priest:
     gear: any
     mp: 0
     label: Holy Sanctum
-    description: A sanctum where the ward holds. +5% ward.
+    description: +5% Ward.
     effect:
       ward: 0.05
   blessed_mend:
@@ -4758,7 +4758,7 @@ high_priest:
     gear: any
     mp: 3
     label: Blessed Mend
-    description: A mending for a wounded ally. 3 mana per use.
+    description: Restores health to one ally equal to 2× Wisdom. Costs 3 mana.
     ability: mend
     action: blessed_mend
   high_office:
@@ -4770,7 +4770,7 @@ high_priest:
     gear: any
     mp: 0
     label: High Office
-    description: The office carries its own ward. +6% ward.
+    description: +6% Ward.
     effect:
       ward: 0.06
 inquisitor:
@@ -4783,7 +4783,7 @@ inquisitor:
     gear: any
     mp: 0
     label: Inquisitors Zeal
-    description: Zeal that cannot be argued down. +5% persuade.
+    description: +5% Persuade.
     effect:
       persuade: 0.05
     core_passive: true
@@ -4796,7 +4796,7 @@ inquisitor:
     gear: any
     mp: 0
     label: Interrogation
-    description: Questions that find the truth. +4% persuade.
+    description: +4% Persuade.
     effect:
       persuade: 0.04
   zeal_watch:
@@ -4808,7 +4808,7 @@ inquisitor:
     gear: any
     mp: 0
     label: Zeal Watch
-    description: A watch kept for heresy. +4% persuade.
+    description: +4% Persuade.
     effect:
       persuade: 0.04
   dread_question:
@@ -4820,7 +4820,7 @@ inquisitor:
     gear: any
     mp: 0
     label: Dread Question
-    description: A question that cannot be lied to. +4% persuade.
+    description: +4% Persuade.
     effect:
       persuade: 0.04
   hunt_heresy:
@@ -4832,7 +4832,7 @@ inquisitor:
     gear: any
     mp: 0
     label: Hunt Heresy
-    description: The inquisitor hunts with a steady arm. +4% strength.
+    description: +4% Strength.
     effect:
       strength: 0.04
   purge_word:
@@ -4844,7 +4844,7 @@ inquisitor:
     gear: any
     mp: 3
     label: Purge Word
-    description: A word of judgment that strikes the foe. 3 mana per use.
+    description: Hits one enemy for radiant damage equal to 1.3× Wisdom. Costs 3 mana.
     ability: smite
     action: purge_word
   inquisitors_law:
@@ -4856,7 +4856,7 @@ inquisitor:
     gear: any
     mp: 0
     label: Inquisitors Law
-    description: The law of the inquisition. +5% persuade.
+    description: +5% Persuade.
     effect:
       persuade: 0.05
   inquisitors_inquiry:
@@ -4868,7 +4868,7 @@ inquisitor:
     gear: any
     mp: 3
     label: Inquisition
-    description: A word of judgment that strikes the foe. 3 mana per use.
+    description: Hits one enemy for radiant damage equal to 1.3× Wisdom. Costs 3 mana.
     ability: smite
     action: inquisitors_inquiry
 evangelist:
@@ -4881,7 +4881,7 @@ evangelist:
     gear: any
     mp: 0
     label: Evangelists Fire
-    description: A fire that spreads from heart to heart. +6% recruit.
+    description: +6% Recruit.
     effect:
       recruit: 0.06
     core_passive: true
@@ -4894,7 +4894,7 @@ evangelist:
     gear: any
     mp: 0
     label: Open Hearts
-    description: Hearts open at a single word. +4% recruit.
+    description: +4% Recruit.
     effect:
       recruit: 0.04
   spreading_word:
@@ -4906,7 +4906,7 @@ evangelist:
     gear: any
     mp: 0
     label: Spreading Word
-    description: The word spreads across the realm. +5% persuade.
+    description: +5% Persuade.
     effect:
       persuade: 0.05
   open_road_faith:
@@ -4918,7 +4918,7 @@ evangelist:
     gear: any
     mp: 0
     label: Open Road Faith
-    description: Every road leads to a new flock. +4% recruit.
+    description: +4% Recruit.
     effect:
       recruit: 0.04
   flock:
@@ -4930,7 +4930,7 @@ evangelist:
     gear: any
     mp: 0
     label: Flock
-    description: A flock that follows the evangelist. +4% recruit.
+    description: +4% Recruit.
     effect:
       recruit: 0.04
   hymn_of_return:
@@ -4942,7 +4942,7 @@ evangelist:
     gear: any
     mp: 0
     label: Hymn Of Return
-    description: A hymn that brings the lapsed home. +5% recruit.
+    description: +5% Recruit.
     effect:
       recruit: 0.05
   fiery_sermon:
@@ -4954,7 +4954,7 @@ evangelist:
     gear: any
     mp: 0
     label: Fiery Sermon
-    description: A sermon that burns in the listener. +5% persuade.
+    description: +5% Persuade.
     effect:
       persuade: 0.05
   world_mission:
@@ -4966,7 +4966,7 @@ evangelist:
     gear: any
     mp: 0
     label: World Mission
-    description: A mission that spans the realm. +5% recruit.
+    description: +5% Recruit.
     effect:
       recruit: 0.05
 saint:
@@ -4979,7 +4979,7 @@ saint:
     gear: any
     mp: 0
     label: Sainthood
-    description: A life that the faithful follow. +10% ward.
+    description: +10% Ward.
     effect:
       ward: 0.1
     core_passive: true
@@ -4992,7 +4992,7 @@ saint:
     gear: any
     mp: 0
     label: Saints Grace
-    description: The saint's grace lifts the company. +6% strength.
+    description: +6% Strength.
     effect:
       strength: 0.06
   saints_mend:
@@ -5004,7 +5004,7 @@ saint:
     gear: any
     mp: 5
     label: Saints Mend
-    description: A great healing for a wounded ally. 5 mana per use.
+    description: Restores health to one ally equal to 3× Wisdom. Costs 5 mana.
     ability: mend_greater
     action: saints_mend
   miracle_of_hands:
@@ -5016,7 +5016,7 @@ saint:
     gear: any
     mp: 0
     label: Miracle Of Hands
-    description: Hands that heal by a word. +6% ward.
+    description: +6% Ward.
     effect:
       ward: 0.06
   blessed_ground:
@@ -5028,7 +5028,7 @@ saint:
     gear: any
     mp: 0
     label: Blessed Ground
-    description: The ground the saint walks on is blessed. +6% ward.
+    description: +6% Ward.
     effect:
       ward: 0.06
   holy_patience:
@@ -5040,7 +5040,7 @@ saint:
     gear: any
     mp: 0
     label: Holy Patience
-    description: Holy patience that outlasts every trial. +5% defence.
+    description: +5% Defence.
     effect:
       defence: 0.05
   saints_blessing:
@@ -5052,7 +5052,7 @@ saint:
     gear: any
     mp: 5
     label: Saints Blessing
-    description: A blessing of healing for a wounded ally. 5 mana per use.
+    description: Restores health to one ally equal to 2.4× Wisdom. Costs 5 mana.
     ability: benediction
     action: saints_blessing
   eternal_light:
@@ -5064,7 +5064,7 @@ saint:
     gear: any
     mp: 0
     label: Eternal Light
-    description: A light that does not go out. +6% ward.
+    description: +6% Ward.
     effect:
       ward: 0.06
 grand_inquisitor:
@@ -5077,7 +5077,7 @@ grand_inquisitor:
     gear: any
     mp: 0
     label: Grand Zeal
-    description: A zeal that the realm fears. +8% persuade.
+    description: +8% Persuade.
     effect:
       persuade: 0.08
     core_passive: true
@@ -5090,7 +5090,7 @@ grand_inquisitor:
     gear: any
     mp: 0
     label: Purge
-    description: The guilty are found, and the faithful are kept. +6% defence.
+    description: +6% Defence.
     effect:
       defence: 0.06
   judgment:
@@ -5102,7 +5102,7 @@ grand_inquisitor:
     gear: any
     mp: 3
     label: Judgment
-    description: A judgment that strikes the foe. 3 mana per use.
+    description: Hits one enemy for radiant damage equal to 1.3× Wisdom. Costs 3 mana.
     ability: smite
     action: judgment
   inquisitors_fury:
@@ -5114,7 +5114,7 @@ grand_inquisitor:
     gear: any
     mp: 0
     label: Inquisitors Fury
-    description: A fury that cannot be turned. +6% persuade.
+    description: +6% Persuade.
     effect:
       persuade: 0.06
   unyielding_law:
@@ -5126,7 +5126,7 @@ grand_inquisitor:
     gear: any
     mp: 0
     label: Unyielding Law
-    description: The law of the inquisition is unyielding. +6% defence.
+    description: +6% Defence.
     effect:
       defence: 0.06
   hunt_eternal:
@@ -5138,7 +5138,7 @@ grand_inquisitor:
     gear: any
     mp: 0
     label: Hunt Eternal
-    description: The hunt does not end. +5% strength.
+    description: +5% Strength.
     effect:
       strength: 0.05
   final_judgment:
@@ -5150,7 +5150,7 @@ grand_inquisitor:
     gear: any
     mp: 3
     label: Final Judgment
-    description: A word of judgment that strikes the foe. 3 mana per use.
+    description: Hits one enemy for radiant damage equal to 1.3× Wisdom. Costs 3 mana.
     ability: smite
     action: final_judgment
   grand_zeal_ii:
@@ -5162,7 +5162,7 @@ grand_inquisitor:
     gear: any
     mp: 0
     label: Grand Zeal Ii
-    description: A zeal that the realm fears. +6% persuade.
+    description: +6% Persuade.
     effect:
       persuade: 0.06
 farmer:
@@ -5175,7 +5175,7 @@ farmer:
     gear: any
     mp: 0
     label: Tilled Soil
-    description: The soil is turned and sown with care. +5% yield.
+    description: +5% Yield.
     effect:
       yield: 0.05
     core_passive: true
@@ -5188,7 +5188,7 @@ farmer:
     gear: any
     mp: 0
     label: Crop Rotation
-    description: Crops rotated each season, so the land keeps giving. +4% yield.
+    description: +4% Yield.
     effect:
       yield: 0.04
   granary_keeping:
@@ -5200,7 +5200,7 @@ farmer:
     gear: any
     mp: 0
     label: Granary Keeping
-    description: Stores kept for the lean months. Covers 5% of food need.
+    description: +5% Provision.
     effect:
       provision: 0.05
   fertile_fields:
@@ -5212,7 +5212,7 @@ farmer:
     gear: any
     mp: 0
     label: Fertile Fields
-    description: Manure and marl make the fields richer. +5% yield.
+    description: +5% Yield.
     effect:
       yield: 0.05
   seed_saving:
@@ -5224,7 +5224,7 @@ farmer:
     gear: any
     mp: 0
     label: Seed Saving
-    description: Seed kept from the best plants. +4% yield.
+    description: +4% Yield.
     effect:
       yield: 0.04
   hardy_harvest:
@@ -5236,7 +5236,7 @@ farmer:
     gear: any
     mp: 0
     label: Hardy Harvest
-    description: A good harvest feeds the household. Covers 6% of food need.
+    description: +6% Provision.
     effect:
       provision: 0.06
   field_mastery:
@@ -5248,7 +5248,7 @@ farmer:
     gear: any
     mp: 0
     label: Field Mastery
-    description: Every field worked to its full measure. +6% yield.
+    description: +6% Yield.
     effect:
       yield: 0.06
   good_harvest:
@@ -5260,7 +5260,7 @@ farmer:
     gear: any
     mp: 0
     label: Good Harvest
-    description: A harvest that outlasts the year. +6% yield.
+    description: +6% Yield.
     effect:
       yield: 0.06
 healer:
@@ -5273,7 +5273,7 @@ healer:
     gear: any
     mp: 0
     label: Healers Rest
-    description: The village keeps the healer fed. Covers 4% of food need.
+    description: +4% Provision.
     effect:
       provision: 0.04
     core_passive: true
@@ -5286,7 +5286,7 @@ healer:
     gear: any
     mp: 0
     label: Herb Gardens
-    description: Herb beds in the village plots. +4% yield.
+    description: +4% Yield.
     effect:
       yield: 0.04
   bedside_care:
@@ -5298,7 +5298,7 @@ healer:
     gear: any
     mp: 0
     label: Bedside Care
-    description: Patients come back and bring their family. +4% recruit.
+    description: +4% Recruit.
     effect:
       recruit: 0.04
   apothecary:
@@ -5310,7 +5310,7 @@ healer:
     gear: any
     mp: 0
     label: Apothecary
-    description: Remedies brewed to a better grade. +5% brewing yield.
+    description: +5% Brew Yield.
     effect:
       brew_yield: 0.05
   healing_patience:
@@ -5322,7 +5322,7 @@ healer:
     gear: any
     mp: 0
     label: Healing Patience
-    description: Patience that keeps the sick fed. Covers 5% of food need.
+    description: +5% Provision.
     effect:
       provision: 0.05
   trusted_name:
@@ -5334,7 +5334,7 @@ healer:
     gear: any
     mp: 0
     label: Trusted Name
-    description: A name the village trusts. +5% recruit.
+    description: +5% Recruit.
     effect:
       recruit: 0.05
   herb_mastery:
@@ -5346,7 +5346,7 @@ healer:
     gear: any
     mp: 0
     label: Herb Mastery
-    description: Every herb bed a model. +5% yield.
+    description: +5% Yield.
     effect:
       yield: 0.05
   steady_care:
@@ -5358,7 +5358,7 @@ healer:
     gear: any
     mp: 0
     label: Steady Care
-    description: Care that never lapses. Covers 6% of food need.
+    description: +6% Provision.
     effect:
       provision: 0.06
 hunter:
@@ -5371,7 +5371,7 @@ hunter:
     gear: any
     mp: 0
     label: Tracking Game
-    description: Tracks the game to the meat. +4% yield.
+    description: +4% Yield.
     effect:
       yield: 0.04
     core_passive: true
@@ -5384,7 +5384,7 @@ hunter:
     gear: any
     mp: 0
     label: Game Trails
-    description: Known trails to the best ground. +4% yield.
+    description: +4% Yield.
     effect:
       yield: 0.04
   snares_set:
@@ -5396,7 +5396,7 @@ hunter:
     gear: any
     mp: 0
     label: Snares Set
-    description: Snares set at dawn and checked at dusk. +5% yield.
+    description: +5% Yield.
     effect:
       yield: 0.05
   skinning:
@@ -5408,7 +5408,7 @@ hunter:
     gear: any
     mp: 0
     label: Skinning
-    description: Skins and hides dressed well. +4% provision.
+    description: +4% Provision.
     effect:
       provision: 0.04
   hunters_larder:
@@ -5420,7 +5420,7 @@ hunter:
     gear: any
     mp: 0
     label: Hunters Larder
-    description: The larder feeds the household. Covers 5% of food need.
+    description: +5% Provision.
     effect:
       provision: 0.05
   wild_patience:
@@ -5432,7 +5432,7 @@ hunter:
     gear: any
     mp: 0
     label: Wild Patience
-    description: Waiting for the game that comes. +5% yield.
+    description: +5% Yield.
     effect:
       yield: 0.05
   trapping_eye:
@@ -5444,7 +5444,7 @@ hunter:
     gear: any
     mp: 0
     label: Trapping Eye
-    description: A trap set where the game walks. +5% yield.
+    description: +5% Yield.
     effect:
       yield: 0.05
   larder_fill:
@@ -5456,7 +5456,7 @@ hunter:
     gear: any
     mp: 0
     label: Larder Fill
-    description: A larder full through the winter. Covers 6% of food need.
+    description: +6% Provision.
     effect:
       provision: 0.06
 innkeeper:
@@ -5469,7 +5469,7 @@ innkeeper:
     gear: any
     mp: 0
     label: Warm Welcome
-    description: Every traveller leaves with a friend. +5% recruit.
+    description: +5% Recruit.
     effect:
       recruit: 0.05
     core_passive: true
@@ -5482,7 +5482,7 @@ innkeeper:
     gear: any
     mp: 0
     label: Full Larder
-    description: The inn's kitchen feeds the household. Covers 5% of food need.
+    description: +5% Provision.
     effect:
       provision: 0.05
   kitchen_garden:
@@ -5494,7 +5494,7 @@ innkeeper:
     gear: any
     mp: 0
     label: Kitchen Garden
-    description: A garden behind the inn. +3% yield.
+    description: +3% Yield.
     effect:
       yield: 0.03
   good_cellar:
@@ -5506,7 +5506,7 @@ innkeeper:
     gear: any
     mp: 0
     label: Good Cellar
-    description: Guests come back for the cellar. +4% recruit.
+    description: +4% Recruit.
     effect:
       recruit: 0.04
   stable_yard:
@@ -5518,7 +5518,7 @@ innkeeper:
     gear: any
     mp: 0
     label: Stable Yard
-    description: Horses and hands kept fed from the yard. Covers 4% of food need.
+    description: +4% Provision.
     effect:
       provision: 0.04
   hospitality:
@@ -5530,7 +5530,7 @@ innkeeper:
     gear: any
     mp: 0
     label: Hospitality
-    description: A full table makes people listen. +4% persuade.
+    description: +4% Persuade.
     effect:
       persuade: 0.04
   regulars:
@@ -5542,7 +5542,7 @@ innkeeper:
     gear: any
     mp: 0
     label: Regulars
-    description: People come back, and bring neighbours. +4% recruit.
+    description: +4% Recruit.
     effect:
       recruit: 0.04
   innkeepers_word:
@@ -5554,7 +5554,7 @@ innkeeper:
     gear: any
     mp: 0
     label: Innkeepers Word
-    description: The innkeeper's word is trusted. +5% recruit.
+    description: +5% Recruit.
     effect:
       recruit: 0.05
 blacksmith:
@@ -5578,7 +5578,7 @@ blacksmith:
     gear: any
     mp: 0
     label: Smiths Eye
-    description: A feel for good iron. +10% craft.
+    description: +10% Craft.
     effect:
       craft: 0.1
     core_passive: true
@@ -5591,7 +5591,7 @@ blacksmith:
     gear: any
     mp: 0
     label: Bellows
-    description: Bellows that keep the fire true. +4% craft.
+    description: +4% Craft.
     effect:
       craft: 0.04
   anvil_sense:
@@ -5603,7 +5603,7 @@ blacksmith:
     gear: any
     mp: 0
     label: Anvil Sense
-    description: The smith hears the metal ring. +5% craft.
+    description: +5% Craft. Enhancing costs 5% less.
     effect:
       craft: 0.05
       enhance_cost: 0.05
@@ -5616,7 +5616,7 @@ blacksmith:
     gear: any
     mp: 0
     label: Quenching
-    description: Quenched steel, true and hard. +5% craft.
+    description: +5% Craft.
     effect:
       craft: 0.05
   tongs:
@@ -5628,7 +5628,7 @@ blacksmith:
     gear: any
     mp: 0
     label: Tongs
-    description: Tongs that hold the work true. +5% craft.
+    description: +5% Craft.
     effect:
       craft: 0.05
   ore_sense:
@@ -5640,7 +5640,7 @@ blacksmith:
     gear: any
     mp: 0
     label: Ore Sense
-    description: Finds the ore in the land. +3% yield.
+    description: +3% Yield.
     effect:
       yield: 0.03
   hot_iron:
@@ -5652,7 +5652,7 @@ blacksmith:
     gear: any
     mp: 0
     label: Hot Iron
-    description: Iron worked hot and fast. +6% craft.
+    description: +6% Craft.
     effect:
       craft: 0.06
   masterwork_steel:
@@ -5664,7 +5664,7 @@ blacksmith:
     gear: any
     mp: 0
     label: Masterwork Steel
-    description: Steel the smith is proud of. +7% craft.
+    description: +7% Craft.
     effect:
       craft: 0.07
 tailor:
@@ -5677,7 +5677,7 @@ tailor:
     gear: any
     mp: 0
     label: Nimble Fingers
-    description: Quick hands that finish a seam well. +8% craft.
+    description: +8% Craft.
     effect:
       craft: 0.08
     core_passive: true
@@ -5690,7 +5690,7 @@ tailor:
     gear: any
     mp: 0
     label: Tough Weave
-    description: Cloth woven close and true. +4% craft.
+    description: +4% Craft.
     effect:
       craft: 0.04
   measure_twice:
@@ -5702,7 +5702,7 @@ tailor:
     gear: any
     mp: 0
     label: Measure Twice
-    description: Measure twice, cut once. +4% craft.
+    description: +4% Craft.
     effect:
       craft: 0.04
   hemline:
@@ -5714,7 +5714,7 @@ tailor:
     gear: any
     mp: 0
     label: Hemline
-    description: Cloth let out for a growing family. Covers 3% of food need.
+    description: +3% Provision.
     effect:
       provision: 0.03
   embroidery:
@@ -5726,7 +5726,7 @@ tailor:
     gear: any
     mp: 0
     label: Embroidery
-    description: Embroidery that draws the eye. +3% recruit.
+    description: +3% Recruit.
     effect:
       recruit: 0.03
   cut_to_fit:
@@ -5738,7 +5738,7 @@ tailor:
     gear: any
     mp: 0
     label: Cut To Fit
-    description: A cut that fits the wearer. +5% craft.
+    description: +5% Craft.
     effect:
       craft: 0.05
   finishing_touch:
@@ -5750,7 +5750,7 @@ tailor:
     gear: any
     mp: 0
     label: Finishing Touch
-    description: The last stitch makes the garment worth more. +6% craft.
+    description: +6% Craft.
     effect:
       craft: 0.06
   bespoke:
@@ -5762,7 +5762,7 @@ tailor:
     gear: any
     mp: 0
     label: Bespoke
-    description: Cloth made for one person. +6% craft.
+    description: +6% Craft.
     effect:
       craft: 0.06
 estate_master:
@@ -5775,7 +5775,7 @@ estate_master:
     gear: any
     mp: 0
     label: Estate Keeping
-    description: The estate runs on the master's word. +8% yield.
+    description: +8% Yield.
     effect:
       yield: 0.08
     core_passive: true
@@ -5788,7 +5788,7 @@ estate_master:
     gear: any
     mp: 0
     label: Great Harvest
-    description: The whole estate brings in more. +6% yield.
+    description: +6% Yield.
     effect:
       yield: 0.06
   stone_barns:
@@ -5800,7 +5800,7 @@ estate_master:
     gear: any
     mp: 0
     label: Stone Barns
-    description: Barns that keep the harvest safe. Covers 6% of food need.
+    description: +6% Provision.
     effect:
       provision: 0.06
   long_harvest:
@@ -5812,7 +5812,7 @@ estate_master:
     gear: any
     mp: 0
     label: Long Harvest
-    description: A harvest that lasts the year. +6% yield.
+    description: +6% Yield.
     effect:
       yield: 0.06
   estate_stores:
@@ -5824,7 +5824,7 @@ estate_master:
     gear: any
     mp: 0
     label: Estate Stores
-    description: Stores that carry the estate through a hard winter. Covers 8% of food need.
+    description: +8% Provision.
     effect:
       provision: 0.08
   breadbasket:
@@ -5836,7 +5836,7 @@ estate_master:
     gear: any
     mp: 0
     label: Breadbasket
-    description: The region's granary is full. +6% yield.
+    description: +6% Yield.
     effect:
       yield: 0.06
   estates_crown:
@@ -5848,7 +5848,7 @@ estate_master:
     gear: any
     mp: 0
     label: Estates Crown
-    description: The estate feeds its own. Covers 8% of food need.
+    description: +8% Provision.
     effect:
       provision: 0.08
   land_of_plenty:
@@ -5860,7 +5860,7 @@ estate_master:
     gear: any
     mp: 0
     label: Land Of Plenty
-    description: The land gives more than it is asked. +8% yield.
+    description: +8% Yield.
     effect:
       yield: 0.08
 physician:
@@ -5873,7 +5873,7 @@ physician:
     gear: any
     mp: 0
     label: Healers Calm
-    description: The village is fed through its illness. Covers 8% of food need.
+    description: +8% Provision.
     effect:
       provision: 0.08
     core_passive: true
@@ -5886,7 +5886,7 @@ physician:
     gear: any
     mp: 0
     label: Bedside Art
-    description: A physician the sick come back to. +6% recruit.
+    description: +6% Recruit.
     effect:
       recruit: 0.06
   calm_remedy:
@@ -5898,7 +5898,7 @@ physician:
     gear: any
     mp: 0
     label: Calm Remedy
-    description: Remedies brewed to a finer grade. +6% brewing yield.
+    description: +6% Brew Yield.
     effect:
       brew_yield: 0.06
   physicians_patience:
@@ -5910,7 +5910,7 @@ physician:
     gear: any
     mp: 0
     label: Physicians Patience
-    description: Patience for the sick and their households. Covers 6% of food need.
+    description: +6% Provision.
     effect:
       provision: 0.06
   healing_lore:
@@ -5922,7 +5922,7 @@ physician:
     gear: any
     mp: 0
     label: Healing Lore
-    description: Lore that makes the remedy hold. +6% brewing yield.
+    description: +6% Brew Yield.
     effect:
       brew_yield: 0.06
   herb_lore_master:
@@ -5934,7 +5934,7 @@ physician:
     gear: any
     mp: 0
     label: Herb Lore Master
-    description: The herb beds are planted and tended by the physician. +6% yield.
+    description: +6% Yield.
     effect:
       yield: 0.06
   physician_hearth:
@@ -5946,7 +5946,7 @@ physician:
     gear: any
     mp: 0
     label: Physician Hearth
-    description: The physician's household never goes hungry. Covers 8% of food need.
+    description: +8% Provision.
     effect:
       provision: 0.08
   master_physician:
@@ -5958,7 +5958,7 @@ physician:
     gear: any
     mp: 0
     label: Master Physician
-    description: A physician the realm trusts. +8% recruit.
+    description: +8% Recruit.
     effect:
       recruit: 0.08
 huntmaster:
@@ -5971,7 +5971,7 @@ huntmaster:
     gear: any
     mp: 0
     label: Wild Instinct
-    description: The huntmaster reads the land for the game. +8% yield.
+    description: +8% Yield.
     effect:
       yield: 0.08
     core_passive: true
@@ -5984,7 +5984,7 @@ huntmaster:
     gear: any
     mp: 0
     label: Beast Lore
-    description: Every trail leads to food. +6% yield.
+    description: +6% Yield.
     effect:
       yield: 0.06
   tracking_mastery:
@@ -5996,7 +5996,7 @@ huntmaster:
     gear: any
     mp: 0
     label: Tracking Mastery
-    description: The huntmaster knows where the game feeds. +6% yield.
+    description: +6% Yield.
     effect:
       yield: 0.06
   game_reserve:
@@ -6008,7 +6008,7 @@ huntmaster:
     gear: any
     mp: 0
     label: Game Reserve
-    description: A reserve kept for the lean season. Covers 6% of food need.
+    description: +6% Provision.
     effect:
       provision: 0.06
   quarry_sense:
@@ -6020,7 +6020,7 @@ huntmaster:
     gear: any
     mp: 0
     label: Quarry Sense
-    description: The game is always found. +6% yield.
+    description: +6% Yield.
     effect:
       yield: 0.06
   trophy_hall:
@@ -6032,7 +6032,7 @@ huntmaster:
     gear: any
     mp: 0
     label: Trophy Hall
-    description: The hall is full of the huntmaster's stories. +6% recruit.
+    description: +6% Recruit.
     effect:
       recruit: 0.06
   larder_master:
@@ -6044,7 +6044,7 @@ huntmaster:
     gear: any
     mp: 0
     label: Larder Master
-    description: A larder that feeds the region. Covers 8% of food need.
+    description: +8% Provision.
     effect:
       provision: 0.08
   apex_predator:
@@ -6056,7 +6056,7 @@ huntmaster:
     gear: any
     mp: 0
     label: Apex Predator
-    description: The huntmaster is the land's apex. +8% yield.
+    description: +8% Yield.
     effect:
       yield: 0.08
 tavern_lord:
@@ -6069,7 +6069,7 @@ tavern_lord:
     gear: any
     mp: 0
     label: House Renown
-    description: The house is known in every town on the road. +8% recruit.
+    description: +8% Recruit.
     effect:
       recruit: 0.08
     core_passive: true
@@ -6082,7 +6082,7 @@ tavern_lord:
     gear: any
     mp: 0
     label: House Of Plenty
-    description: A house that feeds all who come in. Covers 6% of food need.
+    description: +6% Provision.
     effect:
       provision: 0.06
   warm_hearth:
@@ -6094,7 +6094,7 @@ tavern_lord:
     gear: any
     mp: 0
     label: Warm Hearth
-    description: A hearth that draws people in. +6% recruit.
+    description: +6% Recruit.
     effect:
       recruit: 0.06
   grand_hospitality:
@@ -6106,7 +6106,7 @@ tavern_lord:
     gear: any
     mp: 0
     label: Grand Hospitality
-    description: A word from the tavern lord is heard. +8% persuade.
+    description: +8% Persuade.
     effect:
       persuade: 0.08
   famous_menu:
@@ -6118,7 +6118,7 @@ tavern_lord:
     gear: any
     mp: 0
     label: Famous Menu
-    description: A menu known across the realm, and it feeds. Covers 6% of food need.
+    description: +6% Provision.
     effect:
       provision: 0.06
   road_inn:
@@ -6130,7 +6130,7 @@ tavern_lord:
     gear: any
     mp: 0
     label: Road Inn
-    description: Every road has the tavern lord's inn. +6% recruit.
+    description: +6% Recruit.
     effect:
       recruit: 0.06
   open_doors:
@@ -6142,7 +6142,7 @@ tavern_lord:
     gear: any
     mp: 0
     label: Open Doors
-    description: Every door in the realm is open. +6% recruit.
+    description: +6% Recruit.
     effect:
       recruit: 0.06
   lords_welcome:
@@ -6154,7 +6154,7 @@ tavern_lord:
     gear: any
     mp: 0
     label: Lords Welcome
-    description: A welcome for every stranger. +6% persuade.
+    description: +6% Persuade.
     effect:
       persuade: 0.06
 forgemaster:
@@ -6167,7 +6167,7 @@ forgemaster:
     gear: any
     mp: 0
     label: Forgemasters Art
-    description: Work that a lesser smith could not reach. +15% craft.
+    description: +15% Craft.
     effect:
       craft: 0.15
     core_passive: true
@@ -6180,7 +6180,7 @@ forgemaster:
     gear: any
     mp: 0
     label: Forge Fire
-    description: A fire that never goes out. +6% craft.
+    description: +6% Craft.
     effect:
       craft: 0.06
   master_anvil:
@@ -6192,7 +6192,7 @@ forgemaster:
     gear: any
     mp: 0
     label: Master Anvil
-    description: An anvil the forgemaster trusts. +6% craft.
+    description: +6% Craft. +4% Enhance Chance. Enhancing costs 4% less.
     effect:
       craft: 0.06
       enhance_chance: 0.04
@@ -6206,7 +6206,7 @@ forgemaster:
     gear: any
     mp: 0
     label: Master Craft
-    description: The grade of every piece climbs. +10% craft.
+    description: +10% Craft.
     effect:
       craft: 0.1
   ore_mastery:
@@ -6218,7 +6218,7 @@ forgemaster:
     gear: any
     mp: 0
     label: Ore Mastery
-    description: The ore is found and worked to its last grain. +6% yield.
+    description: +6% Yield.
     effect:
       yield: 0.06
   tempered_pieces:
@@ -6230,7 +6230,7 @@ forgemaster:
     gear: any
     mp: 0
     label: Tempered Pieces
-    description: Every piece tempered to its best. +8% craft.
+    description: +8% Craft.
     effect:
       craft: 0.08
   forge_plenty:
@@ -6242,7 +6242,7 @@ forgemaster:
     gear: any
     mp: 0
     label: Forge Plenty
-    description: The forge's household is fed by its trade. Covers 6% of food need.
+    description: +6% Provision.
     effect:
       provision: 0.06
   forgemasters_legacy:
@@ -6254,7 +6254,7 @@ forgemaster:
     gear: any
     mp: 0
     label: Forgemasters Legacy
-    description: Work that outlives the forge. +8% craft.
+    description: +8% Craft.
     effect:
       craft: 0.08
 master_tailor:
@@ -6267,7 +6267,7 @@ master_tailor:
     gear: any
     mp: 0
     label: Masterwork Cloth
-    description: Cloth the master makes the way it should be made. +12% craft.
+    description: +12% Craft.
     effect:
       craft: 0.12
     core_passive: true
@@ -6280,7 +6280,7 @@ master_tailor:
     gear: any
     mp: 0
     label: Perfect Seam
-    description: A seam that does not part. +6% craft.
+    description: +6% Craft.
     effect:
       craft: 0.06
   fine_fleece:
@@ -6292,7 +6292,7 @@ master_tailor:
     gear: any
     mp: 0
     label: Fine Fleece
-    description: The region's fleece is the best in the realm. +6% yield.
+    description: +6% Yield.
     effect:
       yield: 0.06
   bespoke_trade:
@@ -6304,7 +6304,7 @@ master_tailor:
     gear: any
     mp: 0
     label: Bespoke Trade
-    description: A trade in made clothes that feeds the household. Covers 6% of food need.
+    description: +6% Provision.
     effect:
       provision: 0.06
   silk_road:
@@ -6316,7 +6316,7 @@ master_tailor:
     gear: any
     mp: 0
     label: Silk Road
-    description: Cloth that travels the realm. +5% recruit.
+    description: +5% Recruit.
     effect:
       recruit: 0.05
   court_cut:
@@ -6328,7 +6328,7 @@ master_tailor:
     gear: any
     mp: 0
     label: Court Cut
-    description: The cut that the court copies. +6% craft.
+    description: +6% Craft.
     effect:
       craft: 0.06
   finest_finish:
@@ -6340,7 +6340,7 @@ master_tailor:
     gear: any
     mp: 0
     label: Finest Finish
-    description: Every seam is the last the master needs. +10% craft.
+    description: +10% Craft.
     effect:
       craft: 0.1
   grand_wardrobe:
@@ -6352,7 +6352,7 @@ master_tailor:
     gear: any
     mp: 0
     label: Grand Wardrobe
-    description: Wool and flax for the whole region. +8% yield.
+    description: +8% Yield.
     effect:
       yield: 0.08
 swordsman:
@@ -6365,7 +6365,7 @@ swordsman:
     gear: any
     mp: 0
     label: Swordsmans Drill
-    description: Drill with the blade finds the weak line. +3% critical chance.
+    description: +3% Critical Chance.
     effect:
       crit_chance: 0.03
   sword_strike:
@@ -6377,7 +6377,7 @@ swordsman:
     gear: any
     mp: 3
     label: Sword Strike
-    description: 'A heavy blow with the sword: 3 mana per use.'
+    description: Hits one enemy for bludgeoning damage equal to 1.6× Strength. Costs 3 mana.
     ability: power_strike
     action: sword_strike
   parry:
@@ -6389,7 +6389,7 @@ swordsman:
     gear: any
     mp: 0
     label: Parry
-    description: A blade raised in time turns the blow aside. +5% dodge.
+    description: +5% Dodge.
     effect:
       dodge: 0.05
   parrying_drill:
@@ -6401,7 +6401,7 @@ swordsman:
     gear: any
     mp: 0
     label: Parrying Drill
-    description: Drill in the parry until it is automatic. +3% dodge.
+    description: +3% Dodge.
     effect:
       dodge: 0.03
   cut_and_thrust:
@@ -6413,7 +6413,7 @@ swordsman:
     gear: any
     mp: 0
     label: Cut And Thrust
-    description: A cut that lands true does more damage. +10% critical damage.
+    description: +10% Critical Damage.
     effect:
       crit_damage: 0.1
   blade_rhythm:
@@ -6425,7 +6425,7 @@ swordsman:
     gear: any
     mp: 0
     label: Blade Rhythm
-    description: The blade falls in rhythm. +4% strength.
+    description: +4% Strength.
     effect:
       strength: 0.04
   sword_guard:
@@ -6437,7 +6437,7 @@ swordsman:
     gear: any
     mp: 0
     label: Sword Guard
-    description: A guard that holds the blade ready. +4% defence.
+    description: +4% Defence.
     effect:
       defence: 0.04
   edge_of_steel:
@@ -6449,7 +6449,7 @@ swordsman:
     gear: any
     mp: 0
     label: Edge Of Steel
-    description: The edge goes through. +5% critical chance.
+    description: +5% Critical Chance.
     effect:
       crit_chance: 0.05
 pikeman:
@@ -6462,7 +6462,7 @@ pikeman:
     gear: any
     mp: 0
     label: Phalanx Drill
-    description: Standing in line makes the pikeman harder to hit. +4% defence.
+    description: +4% Defence.
     effect:
       defence: 0.04
   pike_thrust:
@@ -6474,7 +6474,7 @@ pikeman:
     gear: any
     mp: 2
     label: Pike Thrust
-    description: 'A thrust from long reach: 2 mana per use.'
+    description: Hits one enemy for piercing damage equal to 1.3× Strength. Costs 2 mana.
     ability: pike_thrust
     action: pike_thrust
   hold_the_line:
@@ -6486,7 +6486,7 @@ pikeman:
     gear: any
     mp: 0
     label: Hold The Line
-    description: Each pike beside the pikeman holds the line. +4% per ally.
+    description: +4% Defence for each other ally with this skill who is also defending.
     effect:
       per_ally: 0.04
   long_reach:
@@ -6498,7 +6498,7 @@ pikeman:
     gear: any
     mp: 0
     label: Long Reach
-    description: The pike reaches further than the foe expects. +3% strength.
+    description: +3% Strength.
     effect:
       strength: 0.03
   shieldline:
@@ -6510,7 +6510,7 @@ pikeman:
     gear: any
     mp: 0
     label: Shieldline
-    description: A line of shields. +4% defence.
+    description: +4% Defence.
     effect:
       defence: 0.04
   pike_wall:
@@ -6522,7 +6522,7 @@ pikeman:
     gear: any
     mp: 0
     label: Pike Wall
-    description: Each pike beside the next adds to the wall. +4% per ally.
+    description: +4% Defence for each other ally with this skill who is also defending.
     effect:
       per_ally: 0.04
   pike_stab:
@@ -6534,7 +6534,7 @@ pikeman:
     gear: any
     mp: 2
     label: Pike Stab
-    description: A thrust from behind the wall. 2 mana per use.
+    description: Hits one enemy for piercing damage equal to 1.3× Strength. Costs 2 mana.
     ability: pike_thrust
     action: pike_stab
   steady_ranks:
@@ -6546,7 +6546,7 @@ pikeman:
     gear: any
     mp: 0
     label: Steady Ranks
-    description: The ranks do not break. +4% defence.
+    description: +4% Defence.
     effect:
       defence: 0.04
 brawler:
@@ -6559,7 +6559,7 @@ brawler:
     gear: any
     mp: 0
     label: Street Fighting
-    description: Years of brawls teach the blow that lands. +3% critical chance.
+    description: +3% Critical Chance.
     effect:
       crit_chance: 0.03
   brawlers_shove:
@@ -6571,7 +6571,7 @@ brawler:
     gear: any
     mp: 2
     label: Brawlers Shove
-    description: 'A shove that knocks the foe off balance: it loses its next turn. 2 mana per use.'
+    description: Hits one enemy for bludgeoning damage equal to 0.8× Strength and stuns them for one turn. Costs 2 mana.
     ability: shove
     action: brawlers_shove
   clinch:
@@ -6583,7 +6583,7 @@ brawler:
     gear: any
     mp: 0
     label: Clinch
-    description: A clinch that wears the foe down. +4% strength.
+    description: +4% Strength.
     effect:
       strength: 0.04
   bruiser:
@@ -6595,7 +6595,7 @@ brawler:
     gear: any
     mp: 0
     label: Bruiser
-    description: A bruiser's blows land hard. +8% critical damage.
+    description: +8% Critical Damage.
     effect:
       crit_damage: 0.08
   iron_knuckles:
@@ -6607,7 +6607,7 @@ brawler:
     gear: any
     mp: 0
     label: Iron Knuckles
-    description: Knuckles that find the soft place. +3% critical chance.
+    description: +3% Critical Chance.
     effect:
       crit_chance: 0.03
   brawlers_crushing_shove:
@@ -6619,7 +6619,7 @@ brawler:
     gear: any
     mp: 4
     label: Brawlers Crushing Shove
-    description: A harder shove that holds the foe for two turns. 4 mana per use. Replaces Shove.
+    description: Hits one enemy for bludgeoning damage equal to 1.2× Strength and stuns them for two turns. Replaces Shove. Costs 4 mana.
     ability: crushing_shove
     action: brawlers_crushing_shove
     upgrade_of: brawlers_shove
@@ -6634,7 +6634,7 @@ brawler:
     gear: any
     mp: 0
     label: Back Alley
-    description: Back-alley habits keep the brawler out of reach. +4% dodge.
+    description: +4% Dodge.
     effect:
       dodge: 0.04
   bloodied:
@@ -6646,7 +6646,7 @@ brawler:
     gear: any
     mp: 0
     label: Bloodied
-    description: A brawler fights harder once bloodied. +10% critical damage.
+    description: +10% Critical Damage.
     effect:
       crit_damage: 0.1
 skirmisher:
@@ -6659,7 +6659,7 @@ skirmisher:
     gear: any
     mp: 0
     label: Skirmish Footwork
-    description: Quick feet take the blow away. +5% dodge.
+    description: +5% Dodge.
     effect:
       dodge: 0.05
   skirmishers_cut:
@@ -6671,7 +6671,7 @@ skirmisher:
     gear: any
     mp: 2
     label: Skirmishers Cut
-    description: A quick stab that bleeds the foe for two turns. 2 mana per use.
+    description: Hits one enemy for piercing damage equal to 0.9× Dexterity and bleeds them for two turns. Costs 2 mana.
     ability: quick_knife
     action: skirmishers_cut
   hit_and_run:
@@ -6683,7 +6683,7 @@ skirmisher:
     gear: any
     mp: 0
     label: Hit And Run
-    description: Strike and back away. +4% dodge.
+    description: +4% Dodge.
     effect:
       dodge: 0.04
   skirmishers_ambush:
@@ -6695,7 +6695,7 @@ skirmisher:
     gear: any
     mp: 3
     label: Skirmishers Ambush
-    description: 'Out of the hedge and into the flank: a piercing strike that bleeds. 3 mana per use.'
+    description: Hits one enemy for piercing damage equal to 1.4× Dexterity and bleeds them for two turns. Costs 3 mana.
     ability: ambush
     action: skirmishers_ambush
   darting_step:
@@ -6707,7 +6707,7 @@ skirmisher:
     gear: any
     mp: 0
     label: Darting Step
-    description: A quick step out of reach. +3% dodge.
+    description: +3% Dodge.
     effect:
       dodge: 0.03
   scout:
@@ -6719,7 +6719,7 @@ skirmisher:
     gear: any
     mp: 0
     label: Scout
-    description: A scout's eye for the weak point. +3% critical chance.
+    description: +3% Critical Chance.
     effect:
       crit_chance: 0.03
   ambush_eye:
@@ -6731,7 +6731,7 @@ skirmisher:
     gear: any
     mp: 0
     label: Ambush Eye
-    description: The ambush is seen before it starts. +10% critical damage.
+    description: +10% Critical Damage.
     effect:
       crit_damage: 0.1
   light_feet:
@@ -6743,7 +6743,7 @@ skirmisher:
     gear: any
     mp: 0
     label: Light Feet
-    description: Light feet on the stair and the field. +4% dodge.
+    description: +4% Dodge.
     effect:
       dodge: 0.04
 duelist:
@@ -6756,7 +6756,7 @@ duelist:
     gear: any
     mp: 0
     label: Duellists Poise
-    description: A poised duellist strikes where the foe is not ready. +3% critical chance.
+    description: +3% Critical Chance.
     effect:
       crit_chance: 0.03
   duellists_thrust:
@@ -6768,7 +6768,7 @@ duelist:
     gear: any
     mp: 2
     label: Duellists Thrust
-    description: A thrust that finds the gap and bleeds the foe for two turns. 2 mana per use.
+    description: Hits one enemy for piercing damage equal to 0.9× Dexterity and bleeds them for two turns. Costs 2 mana.
     ability: quick_knife
     action: duellists_thrust
   riposte:
@@ -6780,7 +6780,7 @@ duelist:
     gear: any
     mp: 0
     label: Riposte
-    description: The duellist answers every attack. +5% dodge.
+    description: +5% Dodge.
     effect:
       dodge: 0.05
   stranglehold:
@@ -6792,7 +6792,7 @@ duelist:
     gear: any
     mp: 3
     label: Stranglehold
-    description: 'A cord round the throat: the foe is stunned for a turn. 3 mana per use.'
+    description: Hits one enemy for bludgeoning damage equal to 1.2× Dexterity and stuns them for one turn. Costs 3 mana.
     ability: garrote
     action: stranglehold
   measure:
@@ -6804,7 +6804,7 @@ duelist:
     gear: any
     mp: 0
     label: Measure
-    description: A duellist measures the distance. +8% critical damage.
+    description: +8% Critical Damage.
     effect:
       crit_damage: 0.08
   fleet_step:
@@ -6816,7 +6816,7 @@ duelist:
     gear: any
     mp: 0
     label: Fleet Step
-    description: Fleet feet on the floor. +4% dodge.
+    description: +4% Dodge.
     effect:
       dodge: 0.04
   counter_thrust:
@@ -6828,7 +6828,7 @@ duelist:
     gear: any
     mp: 0
     label: Counter Thrust
-    description: A thrust in answer to every blow. +4% critical chance.
+    description: +4% Critical Chance.
     effect:
       crit_chance: 0.04
   flourish:
@@ -6840,7 +6840,7 @@ duelist:
     gear: any
     mp: 0
     label: Flourish
-    description: A flourish that is also a lesson. +10% critical damage.
+    description: +10% Critical Damage.
     effect:
       crit_damage: 0.1
 reaver:
@@ -6853,7 +6853,7 @@ reaver:
     gear: any
     mp: 0
     label: Reavers Rush
-    description: The reaver moves in and hits hard. +6% critical damage.
+    description: +6% Critical Damage.
     effect:
       crit_damage: 0.06
   reavers_cut:
@@ -6865,7 +6865,7 @@ reaver:
     gear: any
     mp: 2
     label: Reavers Cut
-    description: A slashing cut that bleeds the foe for two turns. 2 mana per use.
+    description: Hits one enemy for slashing damage equal to 1× Strength and bleeds them for two turns. Costs 2 mana.
     ability: raid_cut
     action: reavers_cut
   war_cry:
@@ -6877,7 +6877,7 @@ reaver:
     gear: any
     mp: 0
     label: War Cry
-    description: A war cry that hardens the reaver. +3% strength.
+    description: +3% Strength.
     effect:
       strength: 0.03
   reavers_sweep:
@@ -6889,7 +6889,7 @@ reaver:
     gear: any
     mp: 2
     label: Reavers Sweep
-    description: A wide sweep that strikes every foe in the fight. 2 mana per use.
+    description: Hits all enemies for slashing damage equal to 1× Strength. Costs 2 mana.
     ability: scythe_swing
     action: reavers_sweep
   plunder_eye:
@@ -6901,7 +6901,7 @@ reaver:
     gear: any
     mp: 0
     label: Plunder Eye
-    description: The eye for the richest prize. +4% critical chance.
+    description: +4% Critical Chance.
     effect:
       crit_chance: 0.04
   raiders_footwork:
@@ -6913,7 +6913,7 @@ reaver:
     gear: any
     mp: 0
     label: Raiders Footwork
-    description: Raiders learn to be where the blow is not. +4% dodge.
+    description: +4% Dodge.
     effect:
       dodge: 0.04
   hard_bargain:
@@ -6925,7 +6925,7 @@ reaver:
     gear: any
     mp: 0
     label: Hard Bargain
-    description: The reaver does not give ground. +4% strength.
+    description: +4% Strength.
     effect:
       strength: 0.04
   gore:
@@ -6937,7 +6937,7 @@ reaver:
     gear: any
     mp: 0
     label: Gore
-    description: A gore that goes deep. +10% critical damage.
+    description: +10% Critical Damage.
     effect:
       crit_damage: 0.1
 sentinel:
@@ -6950,7 +6950,7 @@ sentinel:
     gear: shield
     mp: 0
     label: Sentinels Stance
-    description: Feet set and shield up. +6% defence while a shield is held.
+    description: +6% Defence. Needs a shield.
     effect:
       defence: 0.06
   sentinels_bash:
@@ -6962,7 +6962,7 @@ sentinel:
     gear: shield
     mp: 3
     label: Sentinels Bash
-    description: A bash with the shield that stuns the foe for a turn. 3 mana per use.
+    description: Hits one enemy for bludgeoning damage equal to 1× Strength and stuns them for one turn. Needs a shield. Costs 3 mana.
     ability: shield_bash
     action: sentinels_bash
   line_holder:
@@ -6975,7 +6975,7 @@ sentinel:
     gear: any
     mp: 0
     label: Line Holder
-    description: Each ally who holds the same line adds to the sentinel's defence. +4% per ally.
+    description: +4% Defence for each other ally with this skill who is also defending.
     effect:
       per_ally: 0.04
   shield_wall_drill:
@@ -6987,7 +6987,7 @@ sentinel:
     gear: any
     mp: 0
     label: Shield Wall Drill
-    description: Drill in holding the line. +4% defence.
+    description: +4% Defence.
     effect:
       defence: 0.04
   rooted:
@@ -6999,7 +6999,7 @@ sentinel:
     gear: any
     mp: 0
     label: Rooted
-    description: Rooted like a post. +4% defence.
+    description: +4% Defence.
     effect:
       defence: 0.04
   steady_breath:
@@ -7011,7 +7011,7 @@ sentinel:
     gear: any
     mp: 0
     label: Steady Breath
-    description: Breath kept steady under blows. +3% dodge.
+    description: +3% Dodge.
     effect:
       dodge: 0.03
   shield_rush:
@@ -7023,7 +7023,7 @@ sentinel:
     gear: shield
     mp: 3
     label: Shield Rush
-    description: A rush behind the shield that stuns the foe for a turn. 3 mana per use.
+    description: Hits one enemy for bludgeoning damage equal to 1× Strength and stuns them for one turn. Needs a shield. Costs 3 mana.
     ability: shield_bash
     action: shield_rush
   iron_guard:
@@ -7035,7 +7035,7 @@ sentinel:
     gear: any
     mp: 0
     label: Iron Guard
-    description: A guard that holds the whole line. +5% defence.
+    description: +5% Defence.
     effect:
       defence: 0.05
 blademaster:
@@ -7048,7 +7048,7 @@ blademaster:
     gear: any
     mp: 0
     label: Blade Mastery
-    description: The blademaster's cut is known in every fight. +6% critical chance.
+    description: +6% Critical Chance.
     effect:
       crit_chance: 0.06
     core_passive: true
@@ -7061,7 +7061,7 @@ blademaster:
     gear: any
     mp: 0
     label: Swift Cut
-    description: A quick recovery into the next cut. +5% critical damage.
+    description: +5% Critical Damage.
     effect:
       crit_damage: 0.05
   blades_edge:
@@ -7073,7 +7073,7 @@ blademaster:
     gear: any
     mp: 0
     label: Blades Edge
-    description: A sharper weight behind each stroke. +6% strength.
+    description: +6% Strength.
     effect:
       strength: 0.06
   parry_riposte:
@@ -7085,7 +7085,7 @@ blademaster:
     gear: any
     mp: 0
     label: Parry Riposte
-    description: A parry that becomes a counter-cut. +5% dodge.
+    description: +5% Dodge.
     effect:
       dodge: 0.05
   blademasters_strike:
@@ -7097,7 +7097,7 @@ blademaster:
     gear: any
     mp: 4
     label: Blademasters Strike
-    description: A blow that carries the whole of the blademaster's training. 4 mana per use.
+    description: Hits one enemy for bludgeoning damage equal to 1.6× Strength. Costs 4 mana.
     ability: master_strike
     action: blademasters_strike
   steel_discipline:
@@ -7109,7 +7109,7 @@ blademaster:
     gear: any
     mp: 0
     label: Steel Discipline
-    description: Years of drill in the strength of the arm. +5% strength.
+    description: +5% Strength.
     effect:
       strength: 0.05
   blade_storm:
@@ -7121,7 +7121,7 @@ blademaster:
     gear: any
     mp: 3
     label: Blade Storm
-    description: A fast flurry of blows. 3 mana per use.
+    description: Hits one enemy for bludgeoning damage equal to 1.6× Strength. Costs 3 mana.
     ability: power_strike
     action: blade_storm
   unbroken_edge:
@@ -7133,7 +7133,7 @@ blademaster:
     gear: any
     mp: 0
     label: Unbroken Edge
-    description: The edge does not dull in a long fight. +8% critical damage.
+    description: +8% Critical Damage.
     effect:
       crit_damage: 0.08
 halberdier:
@@ -7146,7 +7146,7 @@ halberdier:
     gear: any
     mp: 0
     label: Halberd Stance
-    description: A held halberd line, with the ranks behind. +6% per ally.
+    description: +6% Defence for each other ally with this skill who is also defending.
     effect:
       per_ally: 0.06
     core_passive: true
@@ -7159,7 +7159,7 @@ halberdier:
     gear: any
     mp: 0
     label: Halberd Hook
-    description: The halberd's hook catches the blow. +4% dodge.
+    description: +4% Dodge.
     effect:
       dodge: 0.04
   polearm_drill:
@@ -7171,7 +7171,7 @@ halberdier:
     gear: any
     mp: 0
     label: Polearm Drill
-    description: Drill with the polearm finds the joint in the armour. +5% critical damage.
+    description: +5% Critical Damage.
     effect:
       crit_damage: 0.05
   hold_ground:
@@ -7183,7 +7183,7 @@ halberdier:
     gear: any
     mp: 0
     label: Hold Ground
-    description: The halberdier holds ground the others cannot. +5% per ally.
+    description: +5% Defence for each other ally with this skill who is also defending.
     effect:
       per_ally: 0.05
   reach_guard:
@@ -7195,7 +7195,7 @@ halberdier:
     gear: any
     mp: 0
     label: Reach Guard
-    description: A guard that keeps the foe at the halberd's length. +5% defence.
+    description: +5% Defence.
     effect:
       defence: 0.05
   halberd_thrust:
@@ -7207,7 +7207,7 @@ halberdier:
     gear: any
     mp: 2
     label: Halberd Thrust
-    description: A thrust from long reach. 2 mana per use.
+    description: Hits one enemy for piercing damage equal to 1.3× Strength. Costs 2 mana.
     ability: pike_thrust
     action: halberd_thrust
   line_breaker:
@@ -7219,7 +7219,7 @@ halberdier:
     gear: any
     mp: 0
     label: Line Breaker
-    description: The halberd breaks the enemy line. +5% critical chance.
+    description: +5% Critical Chance.
     effect:
       crit_chance: 0.05
   halberd_reach:
@@ -7231,7 +7231,7 @@ halberdier:
     gear: any
     mp: 0
     label: Halberd Reach
-    description: The halberd's length turns every stroke. +5% strength.
+    description: +5% Strength.
     effect:
       strength: 0.05
 juggernaut:
@@ -7244,7 +7244,7 @@ juggernaut:
     gear: any
     mp: 0
     label: Unbroken
-    description: A body that takes the blow and keeps coming. +6% defence.
+    description: +6% Defence.
     effect:
       defence: 0.06
     core_passive: true
@@ -7257,7 +7257,7 @@ juggernaut:
     gear: any
     mp: 0
     label: Juggernauts Momentum
-    description: Once the juggernaut is moving, nothing stops it. +6% critical damage.
+    description: +6% Critical Damage.
     effect:
       crit_damage: 0.06
   crushing_weight:
@@ -7269,7 +7269,7 @@ juggernaut:
     gear: any
     mp: 0
     label: Crushing Weight
-    description: The weight of the body behind each blow. +5% strength.
+    description: +5% Strength.
     effect:
       strength: 0.05
   juggernauts_smash:
@@ -7281,7 +7281,7 @@ juggernaut:
     gear: any
     mp: 3
     label: Juggernauts Smash
-    description: A smash with the whole weight of the body. 3 mana per use.
+    description: Hits one enemy for bludgeoning damage equal to 1.4× Strength. Costs 3 mana.
     ability: hammer_strike
     action: juggernauts_smash
   hide_of_iron:
@@ -7293,7 +7293,7 @@ juggernaut:
     gear: any
     mp: 0
     label: Hide Of Iron
-    description: A hide that takes the blow. +5% defence.
+    description: +5% Defence.
     effect:
       defence: 0.05
   ground_shaker:
@@ -7305,7 +7305,7 @@ juggernaut:
     gear: any
     mp: 2
     label: Ground Shaker
-    description: 'A shove that knocks the foe off balance: it loses its next turn. 2 mana per use.'
+    description: Hits one enemy for bludgeoning damage equal to 0.8× Strength and stuns them for one turn. Costs 2 mana.
     ability: shove
     action: ground_shaker
   rampage:
@@ -7317,7 +7317,7 @@ juggernaut:
     gear: any
     mp: 0
     label: Rampage
-    description: The juggernaut is hardest to stop when it is angry. +5% critical chance.
+    description: +5% Critical Chance.
     effect:
       crit_chance: 0.05
   stonewall:
@@ -7329,7 +7329,7 @@ juggernaut:
     gear: any
     mp: 0
     label: Stonewall
-    description: Nothing moves the juggernaut. +5% defence.
+    description: +5% Defence.
     effect:
       defence: 0.05
 shadowstalker:
@@ -7342,7 +7342,7 @@ shadowstalker:
     gear: any
     mp: 0
     label: Shadow Stalk
-    description: The shadowstalker strikes from where the foe cannot look. +5% critical chance.
+    description: +5% Critical Chance.
     effect:
       crit_chance: 0.05
     core_passive: true
@@ -7355,7 +7355,7 @@ shadowstalker:
     gear: any
     mp: 0
     label: Shadow Step
-    description: A step that leaves no sound. +4% dodge.
+    description: +4% Dodge.
     effect:
       dodge: 0.04
   unseen:
@@ -7367,7 +7367,7 @@ shadowstalker:
     gear: any
     mp: 0
     label: Unseen
-    description: Hard to find, and harder to hit. +6% dodge.
+    description: +6% Dodge.
     effect:
       dodge: 0.06
   twilight:
@@ -7379,7 +7379,7 @@ shadowstalker:
     gear: any
     mp: 0
     label: Twilight
-    description: The strike comes at dusk. +8% critical damage.
+    description: +8% Critical Damage.
     effect:
       crit_damage: 0.08
   stalkers_mark:
@@ -7391,7 +7391,7 @@ shadowstalker:
     gear: any
     mp: 6
     label: Stalkers Mark
-    description: A strike that marks the foe for the next blow. 6 mana per use.
+    description: Hits one enemy for piercing damage equal to 2.8× Dexterity and marks them, so the next hit on them deals 60% more damage for two turns. Costs 6 mana.
     ability: mark_for_death
     action: stalkers_mark
   hidden_blade:
@@ -7403,7 +7403,7 @@ shadowstalker:
     gear: any
     mp: 2
     label: Hidden Blade
-    description: A quick stab that bleeds the foe for two turns. 2 mana per use.
+    description: Hits one enemy for piercing damage equal to 0.9× Dexterity and bleeds them for two turns. Costs 2 mana.
     ability: quick_knife
     action: hidden_blade
   cloak_of_dusk:
@@ -7415,7 +7415,7 @@ shadowstalker:
     gear: any
     mp: 0
     label: Cloak Of Dusk
-    description: A cloak that hides the stalker's line. +6% dodge.
+    description: +6% Dodge.
     effect:
       dodge: 0.06
   night_work:
@@ -7427,7 +7427,7 @@ shadowstalker:
     gear: any
     mp: 0
     label: Night Work
-    description: Work done where no one is looking. +5% critical chance.
+    description: +5% Critical Chance.
     effect:
       crit_chance: 0.05
 fencing_master:
@@ -7440,7 +7440,7 @@ fencing_master:
     gear: any
     mp: 0
     label: Fencing
-    description: Every touch of the blade is a lesson in the next. +5% critical chance.
+    description: +5% Critical Chance.
     effect:
       crit_chance: 0.05
     core_passive: true
@@ -7453,7 +7453,7 @@ fencing_master:
     gear: any
     mp: 0
     label: Measured Stance
-    description: A calm stance that turns the blow aside. +5% dodge.
+    description: +5% Dodge.
     effect:
       dodge: 0.05
   en_garde:
@@ -7465,7 +7465,7 @@ fencing_master:
     gear: any
     mp: 0
     label: En Garde
-    description: A stance ready for any blow. +4% critical chance.
+    description: +4% Critical Chance.
     effect:
       crit_chance: 0.04
   riposte_master:
@@ -7477,7 +7477,7 @@ fencing_master:
     gear: any
     mp: 0
     label: Riposte Master
-    description: A riposte that finishes the blow. +6% critical damage.
+    description: +6% Critical Damage.
     effect:
       crit_damage: 0.06
   flow:
@@ -7489,7 +7489,7 @@ fencing_master:
     gear: any
     mp: 0
     label: Flow
-    description: The blade moves like water. +6% dodge.
+    description: +6% Dodge.
     effect:
       dodge: 0.06
   feint:
@@ -7501,7 +7501,7 @@ fencing_master:
     gear: any
     mp: 2
     label: Feint
-    description: A feint that bleeds the foe for two turns. 2 mana per use.
+    description: Hits one enemy for piercing damage equal to 0.9× Dexterity and bleeds them for two turns. Costs 2 mana.
     ability: quick_knife
     action: feint
   master_measure:
@@ -7513,7 +7513,7 @@ fencing_master:
     gear: any
     mp: 0
     label: Master Measure
-    description: The master measures the reach to a hair. +10% critical damage.
+    description: +10% Critical Damage.
     effect:
       crit_damage: 0.1
   perfect_form:
@@ -7525,7 +7525,7 @@ fencing_master:
     gear: any
     mp: 0
     label: Perfect Form
-    description: Form that never falters. +5% dodge.
+    description: +5% Dodge.
     effect:
       dodge: 0.05
 marauder:
@@ -7538,7 +7538,7 @@ marauder:
     gear: any
     mp: 0
     label: Marauders Fury
-    description: The marauder fights hardest when the field is theirs. +8% critical damage.
+    description: +8% Critical Damage.
     effect:
       crit_damage: 0.08
     core_passive: true
@@ -7551,7 +7551,7 @@ marauder:
     gear: any
     mp: 0
     label: Looter
-    description: A marauder takes what the field gives. +4% strength.
+    description: +4% Strength.
     effect:
       strength: 0.04
   marauders_blow:
@@ -7563,7 +7563,7 @@ marauder:
     gear: any
     mp: 3
     label: Marauders Blow
-    description: A heavy blow taken from the last camp. 3 mana per use.
+    description: Hits one enemy for bludgeoning damage equal to 1.6× Strength. Costs 3 mana.
     ability: power_strike
     action: marauders_blow
   spoils:
@@ -7575,7 +7575,7 @@ marauder:
     gear: any
     mp: 0
     label: Spoils
-    description: Plunder makes a marauder bolder. +5% strength.
+    description: +5% Strength.
     effect:
       strength: 0.05
   savage_blows:
@@ -7587,7 +7587,7 @@ marauder:
     gear: any
     mp: 0
     label: Savage Blows
-    description: Blows with no mercy in them. +5% critical chance.
+    description: +5% Critical Chance.
     effect:
       crit_chance: 0.05
   raid_leader:
@@ -7599,7 +7599,7 @@ marauder:
     gear: any
     mp: 0
     label: Raid Leader
-    description: The marauder leads from the front. +5% strength.
+    description: +5% Strength.
     effect:
       strength: 0.05
   scorched_camp:
@@ -7611,7 +7611,7 @@ marauder:
     gear: any
     mp: 2
     label: Scorched Camp
-    description: A slashing cut that bleeds the foe for two turns. 2 mana per use.
+    description: Hits one enemy for slashing damage equal to 1× Strength and bleeds them for two turns. Costs 2 mana.
     ability: raid_cut
     action: scorched_camp
   bloodlust:
@@ -7623,7 +7623,7 @@ marauder:
     gear: any
     mp: 0
     label: Bloodlust
-    description: The fight only sharpens the marauder. +10% critical damage.
+    description: +10% Critical Damage.
     effect:
       crit_damage: 0.1
 shieldwall:
@@ -7636,7 +7636,7 @@ shieldwall:
     gear: shield
     mp: 0
     label: Shieldwall Stance
-    description: The wall holds because each shield holds beside the next. +6% defence while a shield is held.
+    description: +6% Defence. Needs a shield.
     effect:
       defence: 0.06
     core_passive: true
@@ -7649,7 +7649,7 @@ shieldwall:
     gear: any
     mp: 0
     label: Iron Wall
-    description: A wall of iron that takes blows meant for others. +5% defence.
+    description: +5% Defence.
     effect:
       defence: 0.05
   shield_brothers:
@@ -7661,7 +7661,7 @@ shieldwall:
     gear: any
     mp: 0
     label: Shield Brothers
-    description: Each shield beside the next adds to the wall. +5% per ally.
+    description: +5% Defence for each other ally with this skill who is also defending.
     effect:
       per_ally: 0.05
   shieldwall_bash:
@@ -7673,7 +7673,7 @@ shieldwall:
     gear: shield
     mp: 3
     label: Shieldwall Bash
-    description: A bash with the shield that stuns the foe for a turn. 3 mana per use.
+    description: Hits one enemy for bludgeoning damage equal to 1× Strength and stuns them for one turn. Needs a shield. Costs 3 mana.
     ability: shield_bash
     action: shieldwall_bash
   bastion_walk:
@@ -7685,7 +7685,7 @@ shieldwall:
     gear: any
     mp: 0
     label: Bastion Walk
-    description: A wall that moves as one. +5% defence.
+    description: +5% Defence.
     effect:
       defence: 0.05
   locked_shields:
@@ -7697,7 +7697,7 @@ shieldwall:
     gear: shield
     mp: 0
     label: Locked Shields
-    description: Shields locked together. +5% defence while a shield is held.
+    description: +5% Defence. Needs a shield.
     effect:
       defence: 0.05
   bulwark_charge:
@@ -7709,7 +7709,7 @@ shieldwall:
     gear: shield
     mp: 3
     label: Bulwark Charge
-    description: A charge behind the shield that stuns the foe for a turn. 3 mana per use.
+    description: Hits one enemy for bludgeoning damage equal to 1× Strength and stuns them for one turn. Needs a shield. Costs 3 mana.
     ability: shield_bash
     action: bulwark_charge
   unmoved:
@@ -7721,7 +7721,7 @@ shieldwall:
     gear: any
     mp: 0
     label: Unmoved
-    description: The line does not give. +6% defence.
+    description: +6% Defence.
     effect:
       defence: 0.06
 warlord_of_blades:
@@ -7734,7 +7734,7 @@ warlord_of_blades:
     gear: any
     mp: 0
     label: Masters Edge
-    description: The warlord's blade is the standard the line measures itself against. +8% critical chance.
+    description: +8% Critical Chance.
     effect:
       crit_chance: 0.08
     core_passive: true
@@ -7747,7 +7747,7 @@ warlord_of_blades:
     gear: any
     mp: 0
     label: Command Of The Blade
-    description: Men follow a blade they have seen win. +8% strength.
+    description: +8% Strength.
     effect:
       strength: 0.08
   blade_lord:
@@ -7759,7 +7759,7 @@ warlord_of_blades:
     gear: any
     mp: 0
     label: Blade Lord
-    description: The lord's cut is known along the road. +10% critical damage.
+    description: +10% Critical Damage.
     effect:
       crit_damage: 0.1
   unending_strength:
@@ -7771,7 +7771,7 @@ warlord_of_blades:
     gear: any
     mp: 0
     label: Unending Strength
-    description: Strength that does not run out in a long fight. +6% strength.
+    description: +6% Strength.
     effect:
       strength: 0.06
   iron_march:
@@ -7783,7 +7783,7 @@ warlord_of_blades:
     gear: any
     mp: 0
     label: Iron March
-    description: The march does not slow the warlord. +5% dodge.
+    description: +5% Dodge.
     effect:
       dodge: 0.05
   warlords_cleave:
@@ -7795,7 +7795,7 @@ warlord_of_blades:
     gear: any
     mp: 4
     label: Warlords Cleave
-    description: A cut that ends the argument. 4 mana per use.
+    description: Hits one enemy for bludgeoning damage equal to 1.6× Strength. Costs 4 mana.
     ability: master_strike
     action: warlords_cleave
   warlords_storm:
@@ -7807,7 +7807,7 @@ warlord_of_blades:
     gear: any
     mp: 2
     label: Warlords Storm
-    description: A cut that reaches every foe in the fight. 2 mana per use.
+    description: Hits all enemies for slashing damage equal to 1× Strength. Costs 2 mana.
     ability: scythe_swing
     action: warlords_storm
   legend_of_steel:
@@ -7819,7 +7819,7 @@ warlord_of_blades:
     gear: any
     mp: 0
     label: Legend Of Steel
-    description: The warlord's name keeps the line steady. +15% critical damage.
+    description: +15% Critical Damage.
     effect:
       crit_damage: 0.15
 titan:
@@ -7832,7 +7832,7 @@ titan:
     gear: any
     mp: 0
     label: Titans Bulk
-    description: A body built to take the worst the field can give. +10% defence.
+    description: +10% Defence.
     effect:
       defence: 0.1
     core_passive: true
@@ -7845,7 +7845,7 @@ titan:
     gear: any
     mp: 0
     label: Mountain Frame
-    description: A frame that does not bend. +6% defence.
+    description: +6% Defence.
     effect:
       defence: 0.06
   earthshaking:
@@ -7857,7 +7857,7 @@ titan:
     gear: any
     mp: 0
     label: Earthshaking
-    description: The blows shake the ground. +8% critical damage.
+    description: +8% Critical Damage.
     effect:
       crit_damage: 0.08
   tireless:
@@ -7869,7 +7869,7 @@ titan:
     gear: any
     mp: 0
     label: Tireless
-    description: The titan keeps going longer than the rest. +5% strength.
+    description: +5% Strength.
     effect:
       strength: 0.05
   titans_fall:
@@ -7881,7 +7881,7 @@ titan:
     gear: any
     mp: 4
     label: Titans Fall
-    description: A crushing shove that holds the foe for two turns. 4 mana per use.
+    description: Hits one enemy for bludgeoning damage equal to 1.2× Strength and stuns them for two turns. Costs 4 mana.
     ability: crushing_shove
     action: titans_fall
   colossus:
@@ -7893,7 +7893,7 @@ titan:
     gear: any
     mp: 0
     label: Colossus
-    description: The colossus does not fall. +6% defence.
+    description: +6% Defence.
     effect:
       defence: 0.06
   titans_crush:
@@ -7905,7 +7905,7 @@ titan:
     gear: any
     mp: 3
     label: Titans Crush
-    description: A blow that breaks the ground under the foe. 3 mana per use.
+    description: Hits one enemy for bludgeoning damage equal to 1.4× Strength. Costs 3 mana.
     ability: hammer_strike
     action: titans_crush
   titan_might:
@@ -7917,7 +7917,7 @@ titan:
     gear: any
     mp: 0
     label: Titan Might
-    description: Strength enough for two fighters. +8% strength.
+    description: +8% Strength.
     effect:
       strength: 0.08
 shadow_lord:
@@ -7930,7 +7930,7 @@ shadow_lord:
     gear: any
     mp: 0
     label: Shadow Lords Veil
-    description: The shadow lord is never where the blow was aimed. +8% dodge.
+    description: +8% Dodge.
     effect:
       dodge: 0.08
     core_passive: true
@@ -7943,7 +7943,7 @@ shadow_lord:
     gear: any
     mp: 0
     label: Unseen Hand
-    description: A hand that strikes unseen. +6% critical chance.
+    description: +6% Critical Chance.
     effect:
       crit_chance: 0.06
   lord_of_shadow:
@@ -7955,7 +7955,7 @@ shadow_lord:
     gear: any
     mp: 0
     label: Lord Of Shadow
-    description: Shadow obeys the lord. +6% dodge.
+    description: +6% Dodge.
     effect:
       dodge: 0.06
   death_in_the_dark:
@@ -7967,7 +7967,7 @@ shadow_lord:
     gear: any
     mp: 0
     label: Death In The Dark
-    description: The strike comes from a place the foe has already left. +10% critical damage.
+    description: +10% Critical Damage.
     effect:
       crit_damage: 0.1
   dark_patience:
@@ -7979,7 +7979,7 @@ shadow_lord:
     gear: any
     mp: 0
     label: Dark Patience
-    description: The lord waits for the one blow. +5% critical chance.
+    description: +5% Critical Chance.
     effect:
       crit_chance: 0.05
   death_mark:
@@ -7991,7 +7991,7 @@ shadow_lord:
     gear: any
     mp: 6
     label: Death Mark
-    description: A mark that makes the foe the next target of every blow. 6 mana per use.
+    description: Hits one enemy for piercing damage equal to 2.8× Dexterity and marks them, so the next hit on them deals 60% more damage for two turns. Costs 6 mana.
     ability: mark_for_death
     action: death_mark
   nightfall:
@@ -8003,7 +8003,7 @@ shadow_lord:
     gear: any
     mp: 0
     label: Nightfall
-    description: The lord's presence falls like night. +6% strength.
+    description: +6% Strength.
     effect:
       strength: 0.06
   vanishing_lord:
@@ -8015,7 +8015,7 @@ shadow_lord:
     gear: any
     mp: 0
     label: Vanishing Lord
-    description: The lord is gone before the blow lands. +8% dodge.
+    description: +8% Dodge.
     effect:
       dodge: 0.08
 bastion:
@@ -8028,7 +8028,7 @@ bastion:
     gear: shield
     mp: 0
     label: Bastions Core
-    description: The bastion does not move when the line does. +10% defence while a shield is held.
+    description: +10% Defence. Needs a shield.
     effect:
       defence: 0.1
     core_passive: true
@@ -8041,7 +8041,7 @@ bastion:
     gear: any
     mp: 0
     label: Stone Heart
-    description: A heart that holds the line. +6% defence.
+    description: +6% Defence.
     effect:
       defence: 0.06
   fortress_wall:
@@ -8053,7 +8053,7 @@ bastion:
     gear: any
     mp: 0
     label: Fortress Wall
-    description: A wall the foe cannot pass. +6% defence.
+    description: +6% Defence.
     effect:
       defence: 0.06
   rallied_shields:
@@ -8065,7 +8065,7 @@ bastion:
     gear: any
     mp: 0
     label: Rallied Shields
-    description: The shields behind the bastion hold too. +5% per ally.
+    description: +5% Defence for each other ally with this skill who is also defending.
     effect:
       per_ally: 0.05
   unbreakable:
@@ -8077,7 +8077,7 @@ bastion:
     gear: any
     mp: 0
     label: Unbreakable
-    description: A defence the strongest blows do not break. +6% defence.
+    description: +6% Defence.
     effect:
       defence: 0.06
   bastion_crush:
@@ -8089,7 +8089,7 @@ bastion:
     gear: shield
     mp: 3
     label: Bastion Crush
-    description: A bash with the shield that stuns the foe for a turn. 3 mana per use.
+    description: Hits one enemy for bludgeoning damage equal to 1× Strength and stuns them for one turn. Needs a shield. Costs 3 mana.
     ability: shield_bash
     action: bastion_crush
   garrison:
@@ -8101,7 +8101,7 @@ bastion:
     gear: any
     mp: 0
     label: Garrison
-    description: A garrison that holds the walls with the bastion. +6% per ally.
+    description: +6% Defence for each other ally with this skill who is also defending.
     effect:
       per_ally: 0.06
   unbroken_line:
@@ -8113,7 +8113,7 @@ bastion:
     gear: any
     mp: 0
     label: Unbroken Line
-    description: The line does not give. +6% defence.
+    description: +6% Defence.
     effect:
       defence: 0.06
 
@@ -8127,7 +8127,7 @@ class_identity:
     gear: any
     mp: 0
     label: Haymaker
-    description: "Blows that bludgeon hit harder."
+    description: +6% Bludgeoning Damage.
     effect:
       bludgeoning_bonus: 0.06
   duelist_identity:
@@ -8137,7 +8137,7 @@ class_identity:
     gear: any
     mp: 0
     label: Feint
-    description: "Blows that land can leave the target afraid."
+    description: 8% chance each blow that lands makes the target Afraid.
     effect:
       fear_on_hit: 0.08
   pikeman_identity:
@@ -8147,7 +8147,7 @@ class_identity:
     gear: any
     mp: 0
     label: Planted
-    description: "A foe that strikes the pikeman can be rooted, so it cannot retreat."
+    description: 10% chance a foe that strikes it is Rooted.
     effect:
       root_on_struck: 0.1
   reaver_identity:
@@ -8157,7 +8157,7 @@ class_identity:
     gear: any
     mp: 0
     label: Rend
-    description: "Blows that land can open a bleed."
+    description: 12% chance each blow that lands makes the target Bleed.
     effect:
       bleed_on_hit: 0.12
   sentinel_identity:
@@ -8167,7 +8167,7 @@ class_identity:
     gear: any
     mp: 0
     label: Watch
-    description: "When struck, the sentinel draws the next attacks to itself."
+    description: When struck, 15% chance it gains Taunt and draws the next attacks to itself.
     effect:
       taunt_when_struck: 0.15
   skirmisher_identity:
@@ -8177,7 +8177,7 @@ class_identity:
     gear: any
     mp: 0
     label: Hit and Run
-    description: "When struck, the skirmisher can move quicker in the next turn."
+    description: When struck, 10% chance it gains Haste.
     effect:
       haste_when_struck: 0.1
   swordsman_identity:
@@ -8187,7 +8187,7 @@ class_identity:
     gear: any
     mp: 0
     label: Marked
-    description: "Blows that land mark the target, so it takes more from the next."
+    description: 10% chance each blow that lands Marks the target, so it takes more damage from the next blow.
     effect:
       mark_on_hit: 0.1
   blademaster_identity:
@@ -8197,7 +8197,7 @@ class_identity:
     gear: any
     mp: 0
     label: Cutting Edge
-    description: "Slashing abilities hit harder."
+    description: +8% Slashing Damage.
     effect:
       slashing_bonus: 0.08
   fencing_master_identity:
@@ -8207,7 +8207,7 @@ class_identity:
     gear: any
     mp: 0
     label: Riposte
-    description: "Blows that land can weaken the target's attacks."
+    description: 10% chance each blow that lands Weakens the target.
     effect:
       weaken_on_hit: 0.1
   halberdier_identity:
@@ -8217,7 +8217,7 @@ class_identity:
     gear: any
     mp: 0
     label: Reach
-    description: "Piercing abilities hit harder."
+    description: +8% Piercing Damage.
     effect:
       piercing_bonus: 0.08
   juggernaut_identity:
@@ -8227,7 +8227,7 @@ class_identity:
     gear: any
     mp: 0
     label: Unstoppable
-    description: "When struck, the juggernaut can gain a guard for a turn."
+    description: When struck, 10% chance it gains Guard.
     effect:
       guard_when_struck: 0.1
   marauder_identity:
@@ -8237,7 +8237,7 @@ class_identity:
     gear: any
     mp: 0
     label: Plunder
-    description: "Takes back a share of the damage it lands as hit points."
+    description: Heals 5% of the damage it deals.
     effect:
       lifesteal: 0.05
   shadowstalker_identity:
@@ -8247,7 +8247,7 @@ class_identity:
     gear: any
     mp: 0
     label: Ambush
-    description: "Blows that land can blind the target."
+    description: 10% chance each blow that lands Blinds the target.
     effect:
       blind_on_hit: 0.1
   shieldwall_identity:
@@ -8257,7 +8257,7 @@ class_identity:
     gear: any
     mp: 0
     label: Shield Wall
-    description: "When struck, the shieldwall can gain a shield for a turn."
+    description: When struck, 12% chance it gains a Shield.
     effect:
       shield_when_struck: 0.12
   bastion_identity:
@@ -8267,7 +8267,7 @@ class_identity:
     gear: any
     mp: 0
     label: Immovable
-    description: "A foe that strikes the bastion can be slowed."
+    description: 10% chance a foe that strikes it is Slowed.
     effect:
       slow_on_struck: 0.1
   shadow_lord_identity:
@@ -8277,7 +8277,7 @@ class_identity:
     gear: any
     mp: 0
     label: Lord of Shadow
-    description: "A foe that strikes the shadow lord can be left afraid."
+    description: 10% chance a foe that strikes it is Afraid.
     effect:
       fear_on_struck: 0.1
   titan_identity:
@@ -8287,7 +8287,7 @@ class_identity:
     gear: any
     mp: 0
     label: Colossus
-    description: "Strength is 8% higher in every fight, which lifts the basic attack and every ability."
+    description: +8% Strength.
     effect:
       strength: 0.08
   warlord_of_blades_identity:
@@ -8297,7 +8297,7 @@ class_identity:
     gear: any
     mp: 0
     label: Commanding Strike
-    description: "Blows that land can stun the target."
+    description: 6% chance each blow that lands Stuns the target.
     effect:
       stun_on_hit: 0.06
   conjurer_identity:
@@ -8307,7 +8307,7 @@ class_identity:
     gear: any
     mp: 0
     label: Spark Mind
-    description: "Lightning spells hit harder."
+    description: +6% Lightning Damage.
     effect:
       lightning_bonus: 0.06
   enchanter_identity:
@@ -8317,7 +8317,7 @@ class_identity:
     gear: any
     mp: 0
     label: Warm Voice
-    description: "When struck, the enchanter can mend itself over a few turns."
+    description: When struck, 10% chance it Regenerates over a few turns.
     effect:
       regenerate_when_struck: 0.1
   warder_identity:
@@ -8327,7 +8327,7 @@ class_identity:
     gear: any
     mp: 0
     label: Wardstone
-    description: "Shrugs off part of any radiant damage taken."
+    description: Shrugs off 6% of Radiant damage taken.
     effect:
       radiant_resist: 0.06
   illusionist_identity:
@@ -8337,7 +8337,7 @@ class_identity:
     gear: any
     mp: 0
     label: Phantasm
-    description: "Psychic spells hit harder."
+    description: +6% Psychic Damage.
     effect:
       psychic_bonus: 0.06
   runesmith_identity:
@@ -8347,7 +8347,7 @@ class_identity:
     gear: any
     mp: 0
     label: Runed Edge
-    description: "Force spells hit harder."
+    description: +6% Force Damage.
     effect:
       force_bonus: 0.06
   spellbinder_identity:
@@ -8357,7 +8357,7 @@ class_identity:
     gear: any
     mp: 0
     label: Binding Word
-    description: "Blows that land can silence the target."
+    description: 8% chance each blow that lands Silences the target.
     effect:
       silence_on_hit: 0.08
   spellblade_identity:
@@ -8367,7 +8367,7 @@ class_identity:
     gear: any
     mp: 0
     label: Blade and Spell
-    description: "Arcane spells hit harder."
+    description: +6% Arcane Damage.
     effect:
       arcane_bonus: 0.06
   ward_knight_identity:
@@ -8377,7 +8377,7 @@ class_identity:
     gear: any
     mp: 0
     label: Warden's Oath
-    description: "Shrugs off part of any fire damage taken."
+    description: Shrugs off 6% of Fire damage taken.
     effect:
       fire_resist: 0.06
   warlock_identity:
@@ -8387,7 +8387,7 @@ class_identity:
     gear: any
     mp: 0
     label: Pact
-    description: "Necrotic spells hit harder."
+    description: +6% Necrotic Damage.
     effect:
       necrotic_bonus: 0.06
   archmage_identity:
@@ -8397,7 +8397,7 @@ class_identity:
     gear: any
     mp: 0
     label: Frost Mastery
-    description: "Frost spells hit harder."
+    description: +8% Frost Damage.
     effect:
       frost_bonus: 0.08
   voidweaver_identity:
@@ -8407,7 +8407,7 @@ class_identity:
     gear: any
     mp: 0
     label: Silence Ward
-    description: "A foe that strikes the voidweaver can be silenced."
+    description: 10% chance a foe that strikes it is Silenced.
     effect:
       silence_on_struck: 0.1
   ward_sovereign_identity:
@@ -8417,7 +8417,7 @@ class_identity:
     gear: any
     mp: 0
     label: Sovereign Aegis
-    description: "Radiant spells hit harder."
+    description: +8% Radiant Damage.
     effect:
       radiant_bonus: 0.08
 
@@ -8431,7 +8431,7 @@ noncombat_jobs:
     gear: any
     mp: 0
     label: Tailor's Stitch
-    description: Cloth stitched to a finer quality. +5% craft.
+    description: +5% Craft.
     effect:
       craft: 0.05
   couture_quality:
@@ -8443,7 +8443,7 @@ noncombat_jobs:
     gear: any
     mp: 0
     label: Couture Quality
-    description: Garments made to the highest quality. +7% craft.
+    description: +7% Craft.
     effect:
       craft: 0.07
   forge_quality:
@@ -8455,7 +8455,7 @@ noncombat_jobs:
     gear: any
     mp: 0
     label: Forge Quality
-    description: Blades and armour forged to the highest quality. +7% craft.
+    description: +7% Craft.
     effect:
       craft: 0.07
   quality_hammer:
@@ -8467,7 +8467,7 @@ noncombat_jobs:
     gear: any
     mp: 0
     label: Quality Hammer
-    description: A hammer that brings the metal to a finer grade. +5% craft.
+    description: +5% Craft.
     effect:
       craft: 0.05
   enhance_craft:
@@ -8479,7 +8479,7 @@ noncombat_jobs:
     gear: any
     mp: 0
     label: Enhancing Craft
-    description: Each enhancement is more likely to take. +6% enhance chance.
+    description: +6% Enhance Chance.
     effect:
       enhance_chance: 0.06
   enchant_focus:
@@ -8491,7 +8491,7 @@ noncombat_jobs:
     gear: any
     mp: 0
     label: Enchanting Focus
-    description: Enchantments are more likely to take hold. +6% enchant success.
+    description: +6% Enchant Success.
     effect:
       enchant_success: 0.06
   royal_treasury:
@@ -8503,7 +8503,7 @@ noncombat_jobs:
     gear: any
     mp: 0
     label: Royal Treasury
-    description: The crown's levies bring in more. +8% tax yield.
+    description: +8% Tax Yield.
     effect:
       tax_yield: 0.08
   royal_muster:
@@ -8515,7 +8515,7 @@ noncombat_jobs:
     gear: any
     mp: 0
     label: Royal Muster
-    description: The king's call raises more men. +8% muster strength.
+    description: +8% Muster Strength.
     effect:
       muster_strength: 0.08
   queens_treasury:
@@ -8527,7 +8527,7 @@ noncombat_jobs:
     gear: any
     mp: 0
     label: Queen's Treasury
-    description: The queen's dues bring in more. +6% tax yield.
+    description: +6% Tax Yield.
     effect:
       tax_yield: 0.06
   queens_muster:
@@ -8539,7 +8539,7 @@ noncombat_jobs:
     gear: any
     mp: 0
     label: Queen's Muster
-    description: The queen's call raises more men. +6% muster strength.
+    description: +6% Muster Strength.
     effect:
       muster_strength: 0.06
   civic_works:
@@ -8551,7 +8551,7 @@ noncombat_jobs:
     gear: any
     mp: 0
     label: Civic Works
-    description: Public works bring more from the land. +4% yield.
+    description: +4% Yield.
     effect:
       yield: 0.04
   patrol_orders:
@@ -8563,7 +8563,7 @@ noncombat_jobs:
     gear: any
     mp: 0
     label: Patrol Orders
-    description: Patrols keep the walls manned. +4% defence.
+    description: +4% Defence.
     effect:
       defence: 0.04
 
@@ -8578,7 +8578,7 @@ voidweaver_completion:
     gear: any
     mp: 0
     label: Dark Mantle
-    description: A mantle of void that shrugs off part of any void damage taken.
+    description: Shrugs off 10% of Void damage taken.
     family: arcane
     effect:
       void_resist: 0.1
@@ -8591,7 +8591,7 @@ voidweaver_completion:
     gear: any
     mp: 0
     label: Silent Sanctum
-    description: Blows that strike the voidweaver leave the attacker weakened.
+    description: A blow that strikes it has an 8% chance to Weaken the attacker.
     family: arcane
     effect:
       weaken_on_struck: 0.08
@@ -8604,7 +8604,7 @@ voidweaver_completion:
     gear: any
     mp: 0
     label: Gravity Well
-    description: Blows that land can stun the target.
+    description: 6% chance each blow that lands Stuns the target.
     family: arcane
     effect:
       stun_on_hit: 0.06
@@ -8617,7 +8617,7 @@ voidweaver_completion:
     gear: any
     mp: 0
     label: Event Horizon
-    description: Void spells hit harder.
+    description: +10% Void Damage.
     family: arcane
     effect:
       void_bonus: 0.1

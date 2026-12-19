@@ -608,6 +608,8 @@ details.cluster > summary::-webkit-details-marker { display: none; }
 details.cluster > summary::before { content: "+"; display: inline-block; width: 1.4em; color: var(--muted); }
 details.cluster[open] > summary::before { content: "-"; }
 details.cluster > summary:hover { background: var(--hover); }
+.desk-intro { margin: var(--s3) var(--s4); }
+.rows > li.tier-head { padding: var(--s2) var(--s4); font: 700 var(--fs-label) var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--muted); border-top: 1px solid var(--line); list-style: none; }
 .node { display: grid; grid-template-columns: 1.4em 3.2em minmax(0, 1fr); gap: 0 var(--s2); padding: 8px var(--s4); border-top: 1px solid var(--line); align-items: baseline; }
 .node .mk { font-family: var(--mono); color: var(--accent); }
 .node.learned .mk { color: var(--good); }

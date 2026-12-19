@@ -44,11 +44,11 @@ terms:
     see: [rest, healing_potion, condition]
   - id: mana
     label: Mana
-    text: "What your active skills cost to use. A passive skill you keep on holds some of it in reserve, so you cannot spend it. Resting gives it back."
+    text: "What your active skills cost to use. A passive with a mana toggle holds that mana while it is switched on, so it cannot be spent. Resting gives back the mana that is not held."
     see: [skill, passive, active]
   - id: class
     label: Class
-    text: "What you are trained as. It sets what you can do, which gear you wear well and which you must wear. Learn a new class from a trainer, for time and coin; you keep your level."
+    text: "Your class determines your learned skills and equipment proficiency. Once you've reached the requirements you can re-class at the guild desk."
     see: [proficiency, skill]
   - id: coin
     label: Coin
@@ -88,7 +88,7 @@ terms:
     see: [passive, active, mana]
   - id: passive
     label: Passive
-    text: "A skill that is on all the time. It holds some of your mana in reserve while it is on."
+    text: "A skill that works all the time. If it has a mana toggle, it holds that much mana while it is switched on."
     see: [skill, mana]
   - id: active
     label: Active

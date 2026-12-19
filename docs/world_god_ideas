@@ -1,0 +1,227 @@
+
+Combat status. 
+	We added ranged weapons to the equipment list. Now to make those work I want to implement a simple system for ranged attacks. We'll give characters weilding a ranged weapon(including spell casting weapons), a status of back row and give melee weapons front row. 
+	While there are front row characters on the defenders side melee attacks against back row defenders have a 15% accuracy penalty
+	When there are no front row characters on the defenders side melee attacks against back row defenders gain 15% accuracy bonus.
+
+	We're going to also need to start restricting weapon based damage skills to only being usable when equipped with the right weapon type (Spell casting abilities should be restricted to one of the caster type weapons)
+
+	we'll want to have each weapon type excell at certain aspects but have versions of all types for each weapon. For example, poison skills are going to be most effective on light/ranged weapons but that doesn't mean heavy weapons shouldn't get skills as well. 
+
+	We want to dramatically increase our volume of skills. Lets start by adding elemental skills for all weapon types. We'll have fire ice lightning be the base elements and make the skills to use other elements more advanced. Include skills for status ailments as well.
+
+
+Get go down each class tree one at a time and rework them. I'll be the one making the decisions and you prompt me. With each prompt show me the skill list of the class that we're on and the names and core passives of the classes that proceed and preceed this one. 
+
+we're going to refine some class skill definitions, we should have a concept of class skills and core skills. Class skills are skills that are only available to members of that class or a another class in the same tree. Core skills are skills that will always be available once unlocked even should the user change classes. For spells while the spell casting and focus skills are class skills the actual spell book contents are still always maintained. 
+Ask me 5 more follow up questions about how skills should work? 
+
+Also on skills, we'll need to have a way of using skills outside of combat. Not damage skills but things like heals and buffs should still work and should be able to be cast on any person nearby with mana recovering as normal. For buffs we'll need to make sure to check to see if they have a duration as time passes.
+
+Also I want to revisit how reclassing works and leveling in general. Instead of stats being lost on returning to level 1 lets instead let the character keep all of their stats so that reclassing is just growth. If we keep everything else as it is I think that will make reclassing a more attractive option for those looking to quickly raise their stats while still offering benefits to those that would like to master a class and learn it's best skills. To make levels match this we'll need to have 2 different levels for each character. their total level and their level in a class. (As of now the total level is just to visually account of how strong a character is in terms of overall stats still use the individual class levels for stat scaling and exp gain, we will probably end up slowing xp gain per total level but not yet)
+
+Intelligent monsters: The idea is to be able to have civilazation of creatures that use monster rules. They'd be their own faction with the goal of making them a playable faction for the player to play as a monster like character. (For starters we'd just have them be a player option in the regular town so that I can button down their mechanics)
+
+We wouldn't use actual monsters that we've already made but we could take from what we've already done for the evolutions list. We'd want to split it into a few races of monsters to choose from each with some mutations only for them with a larger list shared between them. For monsters their race is basically a class, mutations are gear and evolutions are a soft equivalent to the reclass system. Monsters have less starting choices than human characters but should be compensated with their own powerful system that differs from humans. 
+
+for their evolutions we'll have their evolution path be infinite like player races but just keep track of them as roman numerals for now (Oozling I -> Oozling II) We'll also have branching paths for elements so someone can qualify to be a fire/ice/lighting Beastren/Dracari/Oozeling by reaching a certain level and taking a certain mutation. This will only add to the number of mutations they have to choose from (gaining mutations tied to their element).
+
+For the monster races since their growth is tied to their evolution stage rather than class which is much easier to change I want to give them the ability to choose their own stat progressions with a point buy system, have them start with more stat points than humans overall (if humans start with average 10's accross all stats, monster races should average all 13's). Have them be able to use points to buy increased stat progression ranks, figure out a number so that if they spend all their points on one stat they could start with one B and the rest F when creating their character initially and give them additional points to spend when evolving. If they put all of their points into one stat they should be able to have an A rank stat after their first evolution.
+
+in addition to mutations they should also get some relevant ability(s) to their evolution identity upon leveling up. (Actually this should probably be how all monsters work)
+
+we'll also make their first evolution quick so that they can get some mutations by like lv 10.
+
+Races:
+	Humans: 
+		racial bonus: co-operative nature. When in a party each member earns 2% more xp stacking up to 5% for a party of 3+ humans
+	Elves: 
+		racial bonus: elven wisdom, increase all int/wis/cha stat gains by 2%
+	(Intelligent) Monster:
+		all of them should have an augmented 'basic strike' replacement
+		Beastren beast race: (mutations from beast category monsters)
+			basic attack: 'claws': does slashing damage with chance of bleed
+		Dracari dragon race (need to have some kind of unique breath weapon ability that changes/empowers as they evolve):
+			basic attack: same as beastren
+		Oozeling slime race (evolutions will change their primary damage type and give powerful resistances to the specific type focused on their evolution):
+			basic attack: 'corrode' does acid damage
+
+
+Lets add broader categorys for monsters that we will use for later reference of skills/abilities. Group them similarly to how dnd does it: Beasts, Aberations, Divine, Dragon, undead etc. Use your best guess when placing our current monster families into these categories and we'll confirm later. Also i want it to be possible for a monster to belong to more than one category.
+
+A cool ability I thought of for the best classes: 'Survival of the fittest': Raise the critical hit chance of all comatants by 20%. Increase by an additional 20% on each upgrade. 
+
+Monsters:
+	Angels (special): 
+		Servants of a goddess (These monsters only appear in goddess made dungeons:
+		cherub -> cupid -> seraph -> eidolon
+	
+	split the bird line:
+		evil chicken -> Murder pidgeon -> Dark Eagle -> Death Vulture
+
+	Dragons:
+		Baby dragon (C)-> dragon (B) -> Elder Dragon (A)
+
+	Ape:
+		monkey -> Armed Ape -> Slugger Primate -> Monkey King(A)
+		monkey -> Gorrilla -> Kongling -> Great Kong -> Thunder Kong
+		Great Kong -> Fire Kong
+		Great Kong -> Ice Kong 
+
+
+
+Also I want to add more general monster mutations that can be obtained by any monster:
+	feral: 
+	intelligent:
+	savage:
+	etc,
+	These should be generalized buffs that aren't specific
+Then we also want to add more monster mutations that belong to members of a specific family, these should be more specialized to a specific general niche:
+	undead get an extra set of tank mutations
+	beasts would get mutations to focus on physical stats
+	etc.
+Then we also want to add monster mutations that are only available when becoming a specific Evolution. These should be highly specialized and marked:
+	for example
+
+
+Spells: We need to do the same thing with spells, organize the spells into types and lets go through the list 
+
+
+Pets:
+	we want to add a system for allowing a character to manage a companion monster as a pet/party member. The monster should recieve a portion of the XP when they participate in fights. When evolving the owner should be given the choices for mutations and evolution path.
+	Pets take their own actions in fight but we should have a way for their owner to give general commands such as (target this enemy/heal/support)
+
+Class identities:
+	Conjurer(Change to 'Arcanist'): Fire, Ice lighting spells
+		We want to add advanced classes focusing on each of these each with a unique unlockable spell of their element at level 100 They should also all have passive abilities that improve the spells of their chosen element in various ways (Reducing cost, improving accuracy, damage, ect): 
+			Fire Mage
+			Ice Mage
+			Lighting Mage
+		Then we also want to add an epic class extension of each with a unique unlockable spell of their element at level 100 these ones should have even greater passives that :
+			Pyromancer
+			Cryosorcerer
+			Stormcaster
+		As well as an epic class that can only be obtained by reaching pre requisite levels of all of the advanced elemental classes with a unique spell at lv 100 that does the damage of all three elements.
+			Elementalist
+
+	(Faith classes)
+		Cleric (order):
+			wisdom based healing skills and buffs
+		Cleric (chaos):
+			wisdom based damage skills and buffs
+
+
+I want to add spell book items that allow a caster to learn a spell from their class list
+lets sepparate spell casting from spells by putting them in another skill dropdown 'spell book' before selecting the specific spell 'spark bolt'
+I also want to add consumable spell scrolls that allow a user to cast a specific spell 
+
+Quests:
+	System assigned goals that give requirements on completion, issued by meeting specific criteria. Quests should have rewards and failure conditions/rewards. 
+	our current 'guide' system that prompts players to register with the guild and do their first dungeon should be a good first quest that is unlocked for every new player character(all special classes that have quest unlocks should be an option so we can seed the related item/or event into the players next drop)
+
+	Elite Monster hunting:
+		unlock condition:
+			issued by quest board
+		Description:
+			a high level monster has been spotted close to town, Eliminate it before anyone gets hurt
+		Completion Condition:
+			defeat the elite monster
+		Reward:
+			<gold>
+		Failure Condition:
+			one week has passed without the monster's defeat
+		Failure: 
+			increase in the power of wild monsters 
+
+	Special Quest:
+		Holy Champion:
+			unlock condition: 
+				pickup a blessed weapon 
+			Description:
+				You have aqcuired <item name> a weapon blessed by the goddess <goddess>. To unlock it's true power travel to a temple of <temple> and swear yourself to <goddess>
+			Completion Conditions:
+				perform the 'sacred rite' action at the temple:
+			Reward:
+				Sacred Armsman class
+			Failure Condition: 
+				lose possesion of the weapon for any reason:
+			Failure:
+				no reward
+
+
+
+Special class ideas:
+
+	Sacred Armsman (unlocked by completing the Holy Champion special quest):
+		A rank progression in all stats
+
+		You've obtained a weapon blessed by a goddess.
+		skills
+			+ passive: whims of the goddess: the goddess can punish those who use her gifts against her wishes (Track the users order and chaos score when it falls below a certain threshold have the goddess forcefully pull the character into a solo dungeon)
+			+ passive: When weilding a blessed weapon deal 10% more damage when fighting her foes (order or chaos aligned enemies opposite your element)
+			+ core active: damaging single target skill
+			+ choice: choice of either spell book or a passive buff to defence while weilding a blessed weapon (do this same choice in following levels but for spell focus or a buff to a different substat)
+			+ active: a powerful group healing skill for order blessed or a powerful aoe damage skill for chaos blessed
+
+		To make work:
+			Make one weapon of each weapon type that is blessed by the goddess. These weapons are made of 'angelic' material which only drops from monsters in the angel line. .  Give them names and for each give a small short edict on how the goddess would want for the wielder of this weapnon 
+			EX Holy sword of order, <Name>: 'Let the hero who bears this blade use it to wipe away the darkness and restore the light'
+			EX Holy knuckles of evil <Name>: 'My chosen champion! Use this power to disrupt order and bring about the age of Chaos!'
+
+
+	(After we work on spells)
+
+	Sacred Smith (requires levels in the advanced smith class as well as the advanced faith class)
+
+
+	Elemental Avatar(unlocked by obtaining every fire ice and lightning spell:
+		Counts as conjurer family so shares all class skills with the basic advanced and epic classes.
+		Passives: regenerate mana every other turn
+		spells that give powerful resistances to fire ice ligning dmg
+		aoe buff spells to increase partywide damage of an element 
+		a new spell of each element
+		a final spell unlocked at level 100, Final genesis: An enourmous amount of damage of all three elements but it takes 100% of the casters mana.
+
+
+	Living Weapon (we'll need to make a quest that triggers when the player picks up the sentient weapon that implies that the weapon that they've just picked up isn't normal and that just holding it they can feel that it wants to fight even stronger enemies together. The class is unlocked by falling in battle with the weapon where we'll guarantee the character survives if they change to the Living Weapon class):
+		It also won't just be a random weapon. before the class is taken let's just let the weapon be 
+		Description: 
+		The lines between <Weapon> and <adventurer> have begun to blur. The desire to fight is strong, but is it truly yours?
+
+		weapon that can also serve as a companion/pet, we'll have it learn skills and when equipped it will add a portion of it's stats to the player and give them access to it's skills.
+		The class skills that the player learns should contain buffs that apply to player and weapon, a skill to equip the weapon from it's battle position mid combat (making the previously equipped item go to the players inventory), and an ultimate ability to temporarily gain the full stats of the weapon
+
+	Blood Mage:
+		spells and abilities that are more effecive the lower the caster's HP. 
+		Spells/Abilities that take HP instead of mana
+
+		Sanguine Sorcerer:
+			spells and abilities that are more effective the lower the target's HP
+			spells and abilities that heal the caster in addition to other benefits
+
+
+	Monkey Lord(unlocked by obtaining the staff of the monkey king:
+
+	Monster Blooded (classes with monster abilities:
+		Hybrid:
+
+		Demon Host:
+			Demonic like natural attacks with skills and abilities that drain your own health
+			Unholy Knight:
+				abilities framed around using demonic blood to empower equipment
+				Demon Prince:
+					very powerful damaging abilities and skills
+
+
+	We'll need a different set of classes/quests for monstrous races as they don't have classes, they should be easy to come up with ideas though as they should all revolve around creating unique evolutions with new mutation sets.
+	For example 
+
+
+
+
+
+Another thing. For player characters I do want perma-death. We should already have a rule somewhere that characters that fall in battle have a chance of dying I thinkg something like 30%. 
+
+When a player character falls lets have their be a screen where we decide if their dead or not. Prompt the player to either 'Continue your legend' or 'fade into history'
+If they choose to continue spin a wheel and use our death chance to see if they die. If they do die prompt the player to make a new character. Do the same if they chose to 'fade into history'
+

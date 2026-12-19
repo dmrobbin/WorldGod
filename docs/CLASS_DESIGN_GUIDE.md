@@ -118,7 +118,7 @@ A skill can require gear to be worn for it to work: **any** (no condition), **no
 - The pool is `base + per_point × stat`, times the class's **mana multiplier** (default 1). Base 4, per point 0.4
   (`config.yaml` `mana`). A class with a mana multiplier above 1 is a caster.
 - Mana regenerates 2 per cycle, up to the pool. Rest at a guild, inn or safe room restores it.
-- Passives reserve mana while switched on, so the reserve is not spent on actives.
+- A passive with a mana toggle holds that mana while it is switched on, so it is not spent on actives.
 
 ## 5. Learning and experience
 
@@ -163,9 +163,9 @@ Balance rule: about **two thirds** of a class's skills come from its family, and
 
 ### Kind and what it does
 
-- **Passive**: works all the time while switched on. Has an **effect** (below). It may reserve mana (its **mana** field),
+- **Passive**: works all the time while switched on. Has an **effect** (below). It may have a mana toggle (its **mana** field),
   and it can have a gear condition.
-- **Active**: used as an action in a fight. Has an **ability** (below), spends its **mana** per use, and is also the
+- **Active**: used as an action in a fight. Has an **ability** (below), costs its **mana** each time it is used, and is also the
   basis of a world action (what the person does outside a fight). See the note on abilities below.
 
 ### Effect keys (passives)

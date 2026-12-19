@@ -11,7 +11,7 @@ import pytest
 
 from worldgod import agents, costs, creation, locations, session
 from worldgod.content import load_content
-from worldgod.progression import training_cost
+from worldgod.progression import class_label, training_cost
 
 CONTENT_DIR = Path(__file__).resolve().parents[1] / "content"
 PLAYER = "p1"
@@ -174,7 +174,7 @@ def test_the_desk_offers_every_class_a_signed_on_character_qualifies_for_with_th
     open_now = [e for e in entries if e["eligible"]]
     assert len(open_now) >= 5
     for e in open_now:
-        assert e["verb"].startswith("Learn ") and e["target"].replace("_", " ") in e["verb"] and e["target_name"]
+        assert e["verb"] == "Learn " + e["target_name"] and e["target_name"] == class_label(e["target"]) and e["target_name"][0].isupper()  # the class by its display name, "Learn Court Page"
         assert e["time"]["kind"] == "timed" and e["time"]["beats"] == costs.beats_of(content, "learn_class")
         assert e["cost"]["coin"] == training_cost(content, e["target"])
         assert e["cost"]["coin"] == 100 if (content.classes[e["target"]].get("caste") == "noble" and content.classes[e["target"]].get("tier", "basic") == "basic") else True
@@ -200,6 +200,52 @@ def test_a_class_they_do_not_qualify_for_shows_what_is_missing_and_only_the_next
         assert e["missing"] and all(m["what"] != "other" for m in e["missing"]), e["reason"]
         assert e["next_step"] is not None
     assert all(e["target"] in {x["target"] for x in shut} or prerequisites_met(world, hero, e["target"]) is None for e in _lessons(world, content, hero))
+
+
+def test_the_player_view_sends_a_class_they_cannot_take_yet_as_a_shut_row_with_its_reason(town):
+    """What the page binds to (session.player_view's menu): a level 1 swordsman's Learn Blademaster is not eligible, says what is missing, and is a next step.
+    The page draws any entry with eligible false as the Not yet row with that reason (screen_location verbRow), never as an open Review row."""
+    world, content, heroes = town
+    hero = _swordsman(world, "sw-view")
+    hero.wealth = 500.0
+    _at_the_desk(world, hero)
+    assert hero.level == 1 and content.classes["blademaster"]["prerequisites"]["classes"]["swordsman"] > 1
+    menu = session.player_view("sw-view")["menu"]
+    row = next(e for e in menu if e["action"] == "learn_class" and e["target"] == "blademaster")
+    assert row["eligible"] is False and row["verb"] == "Learn Blademaster"
+    assert row["reason"] and "Swordsman level" in row["reason"] and "you have 1" in row["reason"]
+    assert [m["what"] for m in row["missing"]] == ["class"] and row["class"]["next"] and row["class"]["tier"] == "advanced"
+    assert "preview" not in row  # the card a lesson opens is for a class they can take
+    js = (Path(__file__).resolve().parents[1] / "src" / "worldgod" / "player" / "screen_location.js").read_text(encoding="utf-8")
+    assert "if (e.eligible) {" in js and "Not yet</span>" in js and "reasonOf(e)" in js  # the one row builder: open only when eligible, else Not yet with the reason
+
+
+def test_the_desk_rows_say_what_the_class_is_and_the_help_line_is_said_once(town):
+    world, content, heroes = town
+    from worldgod.reclass import blurb
+    hero = _swordsman(world, "sw-desc")
+    hero.wealth = 500.0
+    _at_the_desk(world, hero)
+    entries = _lessons(world, content, hero)
+    assert entries and all(e["class"]["description"] == blurb(content, e["target"]) for e in entries)
+    assert all(len(e["class"]["description"]) <= 110 for e in entries)
+    assert all(e["help"] for e in entries)  # the one sentence the page says once, above the list
+    js = (Path(__file__).resolve().parents[1] / "src" / "worldgod" / "player" / "screen_location.js").read_text(encoding="utf-8")
+    assert "desk-intro" in js and "isDeskClass(e) ? (e.class && e.class.description)" in js and "tier-head" in js
+
+
+def test_a_class_description_is_cut_at_a_sentence_or_a_word(town):
+    world, content, heroes = town
+    from worldgod.reclass import blurb
+
+    class Stub:
+        classes = {"a": {"description": "Holds the line. Then also does a great many other things that run on and on and on, well past what a single row of the list can hold."},
+                   "b": {"description": "Walks the long road between the far towns carrying word and letters for anyone who can pay the small fee they ask for it"},
+                   "c": {"description": "  Short   words. "}, "d": {"description": ""}}
+    assert blurb(Stub, "a") == "Holds the line."
+    b = blurb(Stub, "b")
+    assert b.endswith("\u2026") and len(b) <= 110 and not b[:-1].endswith(" ") and b[:-1] in Stub.classes["b"]["description"]
+    assert blurb(Stub, "c") == "Short words." and blurb(Stub, "d") == "" and blurb(Stub, "zz") == ""
 
 
 def test_a_character_who_is_not_signed_on_gets_no_class_and_is_told_to_sign_on(town):

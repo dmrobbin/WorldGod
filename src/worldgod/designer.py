@@ -94,7 +94,7 @@ EXAMPLES = {
         "oath_strike": {
             "label": "Oath Strike", "kind": "active", "class": "knight", "level": 8, "ability": "oath_strike",
             "action": "oath_strike", "mp": 3, "gear": "any",
-            "description": "A heavy blow that makes the target turn on the knight. 3 mana per use.",
+            "description": "A heavy blow that makes the target turn on the knight. Costs 3 mana.",
             "notes": "Example active skill. Its ability is the new one below, so edit both together.",
         },
         "sword_mastery": {
@@ -104,7 +104,7 @@ EXAMPLES = {
         },
         "nibble": {
             "label": "Nibble", "kind": "active", "monster": "brood", "stage": "larva", "ability": "quick_knife",
-            "mp": 2, "gear": "any", "description": "A quick, piercing bite from a larva. 2 essence per use.",
+            "mp": 2, "gear": "any", "description": "A quick, piercing bite from a larva. Costs 2 mana.",
             "notes": "Example monster skill, taught at the larva stage. Uses an existing ability.",
         },
         "chitin_skin": {
@@ -127,7 +127,7 @@ EXAMPLES = {
         "brood_roar": {
             "label": "Brood Roar", "kind": "active", "monster": "brood", "stage": "broodlord",
             "ability": "brood_roar", "mp": 6, "gear": "any",
-            "description": "A roar that frightens every enemy in the fight for a turn. 6 essence per use.",
+            "description": "A roar that frightens all enemies in the fight for a turn. Costs 6 mana.",
             "notes": "Example monster active, taught at the broodlord stage. Its ability is the new one below.",
         },
     },
@@ -366,14 +366,14 @@ pre{margin:0;white-space:pre-wrap;word-break:break-word;font:12.5px/1.5 ui-monos
           <input data-key="monster" list="dl-lines" autocomplete="off" placeholder="ash_brood"></label>
         <label class="f hidden" data-owner="monster" title="The stage on that line at which the monster learns this skill. The stage's id, as you named it in the Monster line tab.">Stage <span class="hint">The stage at which it is learned</span>
           <input data-key="stage" list="dl-stages" autocomplete="off" placeholder="drone"></label>
-        <div class="f wide" title="Passive: works all the time while it is switched on, reserving any mana it names. Active: used as an action in a fight, spending mana each time, and it needs an ability."><span>Kind <span class="hint">Passive works all the time. Active is used in fights.</span></span>
+        <div class="f wide" title="Passive: works all the time while it is switched on, with any mana toggle it names. Active: used as an action in a fight, spending mana each time, and it needs an ability."><span>Kind <span class="hint">Passive works all the time. Active is used in fights.</span></span>
           <div class="radios" data-radio="kind">
             <label><input type="radio" name="kind" value="passive" checked> Passive</label>
             <label><input type="radio" name="kind" value="active"> Active</label>
           </div></div>
         <label class="f" title="The level at which the person learns this skill. Not used for monster skills, whose level comes from their stage.">Learned at level <span class="hint">Not used for monster skills</span>
           <input type="number" min="1" max="99" step="1" data-key="level"></label>
-        <label class="f" title="Passive: mana kept back while it is on, so it cannot be spent on actives. Active: mana spent each time it is used. 0 means it costs nothing.">Mana <span class="hint">Passive: reserved while on. Active: spent per use.</span>
+        <label class="f" title="Passive: mana kept back while it is on, so it cannot be spent on actives. Active: mana spent each time it is used. 0 means it costs nothing.">Mana <span class="hint">Passive: a mana toggle while on. Active: costs this each use.</span>
           <input type="number" min="0" step="1" data-key="mp"></label>
         <label class="f" title="The gear that must be worn for the skill to work. Any: no condition. None: no gear needed at all. Focus: a staff or an orb. Light weapon, shield and heavy armour: the wearer must have that kind of gear on.">Gear condition <span class="hint">What must be worn for it to work</span>
           <select data-key="gear" data-options="gear"></select></label>
@@ -427,7 +427,7 @@ pre{margin:0;white-space:pre-wrap;word-break:break-word;font:12.5px/1.5 ui-monos
               <input type="number" min="0" step="0.1" data-key="new_scale"></label>
             <label class="f" title="Who the ability can affect: one enemy, all enemies, one ally, all allies, or the user.">Target <span class="hint">Who it can hit or help</span>
               <select data-key="new_target" data-options="targets"></select></label>
-            <label class="f" title="The mana spent each time the ability is used.">Mana per use <span class="hint">Spent each time it is used</span>
+            <label class="f" title="The mana spent each time the ability is used.">Mana cost <span class="hint">Spent each time it is used</span>
               <input type="number" min="0" step="1" data-key="new_mp"></label>
           </div>
           <h2 style="margin-top:14px">Statuses it applies on a hit</h2>
@@ -464,7 +464,7 @@ pre{margin:0;white-space:pre-wrap;word-break:break-word;font:12.5px/1.5 ui-monos
           <input data-skey="label" placeholder="Larva"></label>
         <label class="f" title="Bio-mass spent to reach this stage. Monsters gain bio-mass when the brood eats (monsters.biomass_per_food in config.yaml). The first stage costs nothing.">Bio-mass cost <span class="hint">Spent to reach it. The first stage costs 0.</span>
           <input type="number" min="0" step="0.5" data-skey="cost"></label>
-        <label class="f" title="The monster's essence at this stage: its pool of mana. Active skills spend it, and passives reserve part of it.">Essence <span class="hint">The mana pool at this stage</span>
+        <label class="f" title="The monster's essence at this stage: its pool of mana. Active skills spend it, and passives with a mana toggle hold part of it.">Essence <span class="hint">The mana pool at this stage</span>
           <input type="number" min="0" step="1" data-skey="essence"></label>
         <label class="f" title="The monster must be at least this level before it can evolve into this stage.">Level needed <span class="hint">Monster level before evolving</span>
           <input type="number" min="1" step="1" data-skey="level"></label>

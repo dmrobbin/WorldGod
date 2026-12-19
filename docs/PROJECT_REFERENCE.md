@@ -153,14 +153,14 @@ Determinism: every random draw uses `random.Random(f"{seed}:...")` keyed by cycl
 ### Skills (`skills.py`)
 - Skills unlock at level-up by class and level alone (no stat is ever needed), once any prerequisite skill
   (`requires_skills`) is known. A skill is open to its class, or to a class in its family (core skills).
-- Passives switch on when their gear condition holds. A passive with mp reserves that mana while it's on.
+- Passives switch on when their gear condition holds. A passive with a mana toggle holds that mana while it's switched on.
   Passives with no mp are free.
 - Actives are actions. Using one spends its mp.
 - A class change keeps core skills and forgets specialty skills.
 
 ### Mana (`mana.py`)
 - Pool = (base 4 + 0.4 × the class's mana stat, WIS by default, INT for casters) × the class's multiplier (mages 3).
-- Regenerates 2 per cycle up to the pool, minus anything reserved by passives.
+- Regenerates 2 per cycle up to the pool, minus anything held by passive mana toggles.
 
 ### Classes and progression (`progression.py`)
 - One class per person. Changing class requires:
@@ -369,8 +369,8 @@ Determinism: every random draw uses `random.Random(f"{seed}:...")` keyed by cycl
 - Speed is a blend of DEX and WIS (`combat.speed_stats`, 0.7 and 0.3).
 - Death: a downed fighter dies with a 1 in 3 chance if they have never reclassed, and 1 / (4 + reclasses) after. Each
   change of class adds one reclass (`person.reclasses`).
-- Mana: unreserved mana returns on a paid rest at the guild, and in a dungeon's safe room (everyone standing there).
-  Reserved mana (passives switched on) is not returned. Mana still regenerates each cycle (open question, see the design).
+- Mana: mana that is not held returns on a paid rest at the guild, and in a dungeon's safe room (everyone standing there).
+  Held mana (passives switched on) is not returned. Mana still regenerates each cycle (open question, see the design).
 - A faction leader's account is the realm's treasury, which is no longer taxed by the realm (this was draining the
   Ashen Tower).
 

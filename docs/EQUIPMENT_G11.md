@@ -1,0 +1,339 @@
+# G11: Equipment
+
+Status: design for Daryl's review (Thane, 2026-12-19). Nothing here is built, and no code or content was changed to write it. It follows
+`docs/GAME_PLAN.md` (the G11 row), `docs/EQUIPMENT_PROPOSAL.md` (the item tables), `docs/IDEAS_PLAN.md` (plans 1 to 3), `docs/CLASS_TREES.md`
+(the "engine need" notes) and `docs/COMBAT_DESIGN.md`. Counts marked "measured" come from loading `content/` as it stands in the working tree
+(Daryl's uncommitted edits included, read only) and reading `gear.py`, `combat.py`, `spells.py`, `skills.py` and `creation.py`. Section 7 says
+what I did not check.
+
+## 1. Summary
+
+G11 is one job with two halves that share a vocabulary.
+
+1. **Real item types.** Today an item has one of 19 generic categories (`martial_weapon`, `heavy_armour`, `robe`, ...). G11 replaces the category
+   with a *type* (longsword, spear, kite shield, chain shirt), which belongs to a *family* (medium martial, polearm, shield) and, for armour, a
+   *weight* (clothing, light, medium, heavy). Classes are proficient in families or exact types.
+2. **The combat rules that ask "what are you holding?"** Rows (the weapon sets front or back), `requires_weapon` on skills, the Spell book command
+   and spell items, counters, and the pieces of the class trees that depend on a shield or a polearm (Block, Reach).
+
+What I found that shapes the design:
+
+- **The gear code is small and already generic.** `gear.py` is 448 lines. A category carries a slot, a kind (weapon, armor, focus, trinket), a
+  scale and optionally one fight effect; everything else (enchantments, enhancement, crafting, ground stock, the equipment window) keys off
+  `kind` and `slot`, not the category name. So the new types fit the same record. Only 24 lines of `src/` and 23 test files name one of the four main categories (`martial_weapon`, `light_weapon`, `heavy_armour`, `light_armour`).
+- **A great deal of the proposal is data, not engine.** The existing fight effects already cover crit chance, crit damage, dodge, ward, armour,
+  attack, lifesteal, `<status>_on_hit` (bleed, stun, fear, poison, slow...), `<status>_on_struck` and resistances. Maybe two thirds of the
+  proposal's weapon "traits" are a line of data. The truly new engine pieces are six: a hit bonus and a speed bonus on gear, armour piercing,
+  first strike, double strike, cleave and the things that need a defender's choice (block, counter, guard-ignoring). Section 3.9 sorts them.
+- **The starting-kit check finds a real fault today.** The Sentinel starts with a martial weapon and light armour, but its level 1 and level 3
+  skills (Sentinel's Stance, Sentinel's Bash) are gated `gear: shield`, and the kit has no shield. A new Sentinel cannot use its first skills.
+  Measured over the ten classes a player can start as; it is the only one, but nothing stops the next one.
+- **Rows change what staves mean.** A conjurer's staff is a focus, so a conjurer is back row the moment rows exist. Every melee attacker then
+  loses 15% accuracy against every mage. That is the intended play, and it is also the largest balance move in G11, so rows come in behind a
+  switch and are measured on their own (section 4).
+- **A saved world carries its own content** (`saves.py`). An old save would keep `martial_weapon` forever unless a migration rewrites its gear,
+  its classes' proficiency lists and its recipes. "Old saves mapped" is therefore a real task, not a label (decision D2).
+
+Recommendation in one line: add the new structure (families, weights, hands, delivery, rows, tags) **on top of the 19 existing categories first,
+with every number unchanged and proven by parity tests**, switch each rule on one at a time with a balance run between, and only then add the new
+item types and class proficiencies as content. This is the way G10 was built, and it works for the same reason: the result never moves by
+accident.
+
+## 2. Current state (measured)
+
+| Thing | Today |
+|---|---|
+| Item record | `Gear`: `kind`, `category`, `slot`, `material`, `quality`, `enhancement`, enchantment fields, `name` (a recipe's cosmetic name) |
+| Categories | 19 in `config.yaml gear.categories`: weapons `martial_weapon`, `light_weapon`; foci `staff`, `orb`; `shield`; armour `heavy_armour`, `light_armour`, `robe`, `helmet`, `gauntlets`, `belt`, `greaves`, `boots`, `cloak`; trinkets `ring`, `bracelet`, `amulet`, `earring`, `pendant` |
+| Slots | 14: head, torso, arms, waist, legs, boots, cape, left_hand, right_hand, accessory_1, accessory_2, amulet, earring, neck |
+| Value | material base x category scale x (1 + grade modifier) x enhancement; weapon attack = `weapon_scale` x value x proficiency; armour likewise |
+| Proficiency | a class lists `proficient` and `forbidden` categories. Proficient 100%; unskilled 70% (weapons) or 50% (armour); forbidden 0% and not takeable |
+| Class data | 75 classes. `wear` (slots to fill): 42 wear right hand and torso, 22 torso only, 7 add the left hand, 4 none. `forbidden` is used by 14 of the 75 |
+| Weapon stat and damage | `config gear.weapon_stats` and `weapon_damage` by category (martial STR slashing; light STR or DEX piercing; staff and orb INT arcane) |
+| Fight effects from gear | `fx()` and `gear_effect()` read a category's `effect` and an enchantment's effect: crit, dodge, ward, armour, attack, lifesteal, statuses on hit or when struck, resistances |
+| Skills gated by gear | `gear:` on a skill: 688 `any`, 13 `shield`, 2 `focus`, 1 `passive`. `wearing()` also knows `heavy_armour` and `light_weapon`, which no skill uses |
+| Skills and spells | 939 skills, 148 of them with an ability (87 physical damage, 61 magic damage or heal or buff); 62 spells in `spells.yaml`, merged into abilities |
+| Spell book | a *skill* with `spell_picks` (12 spell book skills). Learning it gives picks; a pick adds a spell to `known_spells`; every known spell whose tier the level allows is castable. No preparing, no cap |
+| Rows, delivery, counters, block, reach | none. Combat has no positions; every foe can target every fighter (taunt and guard aside) |
+| Spell and ability menu | the player's turn has Attack, Abilities (spells and skills mixed), Items, Brace and Retreat (`screen_combat.js`) |
+| Starting kit | `creation.starting_kit`: the first of martial, light, staff, orb the class is proficient in, plus light armour (robe where light is forbidden), grade E. CPU adventurers get a fixed `adventurers.gear`: a martial weapon and light armour whatever their class |
+| Recipes | 33 crafts, 9 gear categories made. Names (`names:`) are cosmetic and already stored on the item |
+| Frost | key `frost` in 118 lines of content (about a third are keys and ids), 9 of code, 1 test |
+| Saves | pickled worlds carry their own content; `saves.FORMAT_VERSION` is 7 and migrations are a chain (`saves.py`) |
+| Gear lookups | `worn()` and `worn_items()` scan every item in `world.gear` (the latter memoised per person). Fine at today's size; a cost at the many-actors scale G10 aims at |
+
+## 3. Design
+
+### 3.1 Items, families, weights: the data model
+
+A new content file `content/gear.yaml` (loaded as `content.gear`) holds the vocabulary:
+
+```
+families:   light_martial, medium_martial, heavy_martial, polearm, ranged, offhand, wand_rod, staff, focus, shield,
+            armour weights: clothing, light, medium, heavy; accessory
+types:      longsword: {family: medium_martial, slot: right_hand, kind: weapon, hands: 1, stat: [STR], damage: slashing,
+                        scale: 1.0, delivery: melee, effect: {...}, trait: {...}, names: [...]}
+weights:    clothing / light / medium / heavy: {armour_scale, dodge, speed, slot shares}
+legacy:     the 19 old categories, each mapped to the type that carries its numbers exactly (section 3.12)
+```
+
+- **`kind` stays** (`weapon`, `armor`, `focus`, `trinket`). Enchanting, enhancing, ground stock, the market and the equipment window already run on
+  it and need no change. `category` on `Gear` keeps its name and holds the *type id*, so the 23 test files and 24 lines of `src/` that name a category do not churn.
+- **Armour is a slot x weight grid, not a long list.** The proposal's table has about 80 named armour pieces. Mechanically a "chain shirt" and a
+  "scale mail" are both medium torso armour; the name is flavour, and the recipe `names:` list already stores a cosmetic name on the item. So
+  armour is 7 slots x 4 weights = 28 types, each with a `names` list taken from the proposal. The same goes for accessories (5 types with names).
+  Weapons are the families where the type matters: about 35 types with a real identity. The whole system is roughly **70 types, not 130**
+  (decision D1). Nothing in the proposal is lost: the names are all there, and any name can become its own type later if it earns a trait.
+- **Weights** carry armour scale, dodge and speed. Heavier armour gives more armour and costs dodge and speed. A weight's numbers are spread over
+  the slots by a share (torso 0.4, legs 0.15, head 0.15, arms 0.1, boots 0.1, waist 0.05, cape 0.05), so a full set pays the full figure and one
+  heavy helm pays a little. Starting numbers (tuned in T8, flagged as guesses): armour scale clothing 0.5, light 0.7, medium 0.85, heavy 1.0
+  (today's robe, light and heavy; medium is new); dodge 0, 0, -0.03, -0.07; speed 0, 0, -0.5, -1.5. A fighter pays the weight's penalty whether
+  or not they are proficient: nobody wears plate to dance.
+- **Proficiency** becomes three fields on a class instead of the mixed `proficient` and `forbidden` lists: `weapons` (family ids or type ids),
+  `armour` (the heaviest weight; each weight includes the lighter ones) and `shields` (a list of weights). Clothing and every accessory are
+  universal ("every class can fill every slot"). `forbidden` goes: an unskilled piece counts at today's 70% or 50% and nothing is unwearable. The
+  proposal's class-line table is the source for the new fields.
+- **Names the player sees.** The equipment window and the pack show the type's name ("Iron longsword +2"), or the recipe's cosmetic name when it
+  has one, as `label()` does today. The family and weight show as small labels ("Medium martial", "Heavy armour"), for the proficiency note.
+
+### 3.2 Hands
+
+A type has `hands: 1 or 2`. A two-handed item (heavy martial, polearm greater weapons, staves, bows, crossbows) sits in the right hand and fills
+the left; while one is worn the left hand cannot hold anything. `equip_piece` refuses a left-hand item while a two-hander is worn and says why
+("Your hands are full with the greatsword"); putting on a two-hander puts a worn left-hand piece in the pack, as an instant action (the same
+stow the equipment window already does). Off-hand weapons (parrying dagger, main gauche, off-hand hatchet, sai) are `kind: weapon` in the left
+hand, and so are shields and foci. The off-hand weapon adds its trait and, for the hatchet, a share of its value to the basic blow.
+
+### 3.3 Proficiency and the kit
+
+- A **starting kit** is the first weapon type of the class's `weapons` list (or the class's explicit `kit:` where it needs more), plus the
+  heaviest armour the class is proficient in up to *light* (a recruit does not start in plate), plus anything a skill the class has at levels 1
+  to 3 needs. The Sentinel's kit therefore gets a buckler or round shield. A character starts in grade E, wool, as today.
+- **CPU adventurers** currently all start with a martial weapon and light armour whatever their class (a conjurer starts with a sword and uses
+  it at 70%). They should start with `starting_kit(class)` too. It is the right behaviour and it moves the CPU adventurers' numbers, so it gets
+  its own balance step (T10) and is not folded into the mapping.
+
+### 3.4 Delivery: the one new attribute everything else reads
+
+Rows, counters, Reach and Block all ask the same question: *is this blow melee or ranged, and did it come from a blow, a skill or a spell?*
+G11 gives every strike two small attributes, computed where the blow is resolved (`combat.strike`):
+
+| Attribute | Values | Source |
+|---|---|---|
+| `delivery` | `melee`, `ranged` | the basic blow: the weapon type's `delivery` (a bow, crossbow, sling, throwing weapon, wand, rod, staff or focus is ranged; everything else melee; unarmed is melee). An ability: its own `delivery` if it sets one, else a spell and any damage type of the magic groups is ranged, a physical skill is melee unless its `requires_weapon` names only ranged families |
+| `source` | `blow`, `skill`, `spell` | a basic blow; an active skill's ability; a spell from `spells.yaml` |
+
+The attributes read only data that exists, and nothing reads them until T3 and later, so T2 changes no result. A monster ability that spits or
+breathes sets `delivery: ranged` in its ability record; the default for an unmarked monster ability is melee.
+
+### 3.5 Rows (Daryl: "row is based on weapon for now")
+
+- **A fighter's row** is `back` when the main-hand weapon is ranged (`delivery: ranged`), or a wand, rod or staff, or when the main hand is empty
+  and the off-hand holds a focus. Everything else is `front`, including unarmed. The weapon sets the row; a player cannot pick it (IDEAS plan 1).
+  It is worked out when the fight starts from what is worn, so changing a piece between fights changes the row.
+- **The rule is soft** (decision D3): a *melee* attack against a back-row defender has `combat.rows.back_penalty` (0.15) subtracted from its
+  chance to hit while the defender's side has anyone standing in the front row, and gets `front_fallen_bonus` (0.15) added once the front row has
+  fallen. The result is clamped by the existing `hit_min` and `hit_max`. Ranged attacks and spells ignore rows. A back-row attacker with a melee
+  weapon pays nothing. No row has a capacity.
+- **Monsters.** A dungeon monster (`Room`) gets `row`, default `front`, settable in the dungeon content. Wild creatures and CPU foes are
+  `combatant_of_person`, so their weapon sets the row like anyone's. Monster stages in G12's designs get `row` on the stage, defaulting to `back`
+  when every active skill the stage has is ranged or a spell, so the spitters, casters and breath users go back without a table. I have not
+  checked every existing wild line against that default (section 7).
+- **Where it plugs in.** `fight()` already builds the `party` and `foes` lists and keeps `_hit_chance` for both strikes and estimates. The row
+  modifier needs the defender's side, which `strike` has through the closure and `strike_estimate` (module level, used by the player's turn)
+  lacks, so it gets a small `row_mod` argument. The tape's `lineup` event carries each fighter's row so the screen can draw two rows per side.
+- **Reach** (a flag on a melee skill) means the skill *ignores the back-row penalty*: the pikeman hits the mage in the back row at full accuracy
+  (decision D4 explains why, and what it changes in CLASS_TREES).
+
+### 3.6 `requires_weapon`
+
+A skill (or an ability) can carry `requires_weapon: [ids]`. Each id is a family or an exact type, and the skill is usable when the main-hand
+weapon is *any* of them (family match or type match). That answers "an exact weapon or a family, depending on context" with one vocabulary and
+no mode flag. Two extra ids: `unarmed` (nothing in the main hand) and `melee`, `ranged` (the weapon's delivery).
+
+- **Class-line defaults.** Writing a tag on 87 physical skills by hand is how it goes wrong. A class names `weapon_default` (usually its
+  `weapons` families); a physical damage skill with no tag inherits it. Healing, buffs, spells and passives inherit nothing (decision D5: spells
+  are gated by the Spell book skill, not by a focus; the element x weapon matrix in G14 decides whether a spell wants a focus). A skill that is
+  about one weapon says so on its own (Pike Thrust: pike and spear; Aimed Shot: ranged; Lunge: rapier, short sword).
+- **The line the player reads.** A tagged skill carries the house-style gear line after its effect and "Replaces" line and before its mana line:
+  "Needs a ranged weapon." / "Needs a spear." / "Needs a shield." A tool writes it from the tag (`simulate.py skilltext --write`, like the
+  scratchpad generator did) and a content test checks that the line in each description matches its tag, so the words and the rule cannot drift.
+  The write pass touches `content/skills.yaml`, which has uncommitted edits, so it waits until those are committed (D5).
+- **What the player sees.** The skill book and the combat menu grey a skill whose requirement is not met and say why ("Needs a ranged weapon"),
+  as a shield skill does today. The CPU does not pick an ability it cannot use (`combatant_of_person` already filters abilities by `wearing()`;
+  the new test replaces that condition and keeps `gear: shield` working).
+- **Validation (content test).** Every id in a tag is a real family or type; a skill's tag can be met by *some* type the skill's class is proficient
+  in (otherwise the skill is dead); a passive's `gear:` condition still works as today.
+
+### 3.7 Spell book, spell books and scrolls
+
+What stays: the Spell book *skill* (`spell_picks`) gives picks, a pick adds a spell to `known_spells`, tiers and levels decide when a spell is
+castable, there is no preparing and no cap. "Once a spell is learned it stays in the book" is already how `known_spells` works, and a reclass
+keeps them (`progression`), so no change there.
+
+What is new:
+
+1. **A Spell book command** in combat, beside Attack, Abilities, Items and Brace: it lists the character's castable spells (and, in G15, out of
+   combat). Abilities then lists skills only. A spell is an ability with a `source: spell` flag, so the combat view splits them by that flag and
+   the CPU's choice is unchanged. A spell you can't cast now shows greyed with the reason ("Needs the Spell book skill", "Needs level 8").
+2. **Spell book items** teach one spell. Reading one *adds the spell to the reader's `known_spells`, whatever their class* (the spell's line and
+   tier limits apply only to the picks a class's own Spell book skill grants). It is consumed. It does not need the skill to read.
+3. **Casting needs a Spell book skill.** `castable()` gains one condition: the character has an active skill with `spell_picks` (a Spell book
+   skill of any class, not switched off by G13's leaving-the-tree rule). So a warrior who reads a book of Flame Bolt has the spell in his list
+   and cannot cast it until he has a Spell book skill; the spell is not lost. Today any known spell is castable, and every caster has the skill, so
+   this changes no existing result.
+4. **Scrolls** are single-use: used from the Items group, they cast one named spell at no mana, once, and need neither the skill nor the
+   knowledge; they do not teach the spell. A scroll spell uses the reader's own stats, so a non-caster's scroll is weak but real. The scroll is
+   spent on use.
+5. **Where they come from.** As carried readable items like the traveller's map (`lore.py`): the pack key is `book_<spell>` and `scroll_<spell>`,
+   so every spell has both for free. G11 makes them drop from chests and bosses by spell tier and sellable at the market by tier; shops that stock
+   them, and the quests that hand them out, are later. Item prices follow the spell's tier.
+
+### 3.8 Counters
+
+One mechanism for Riposte, Riposte Stance, Riposte Master, Riposte Perfected, Counter Stance, Bladework and the pike and parrying dagger traits.
+
+- A fighter can hold a `counter` status (a normal status with `turns` and `amount`) and can have counter passives. The status record gains optional
+  parameters: `on` (`dodge`, `hit` or `both`), `uses` (a number, or `turn` for once per turn, or unlimited for the length of the status), and
+  `crit` (the counter may crit).
+- **When it fires.** After a *melee* strike aimed at the holder resolves, in `strike()`: if it was dodged and `on` includes dodge, or it landed and
+  `on` includes hit and the holder is still standing, the holder strikes back **at once** with its own basic blow at `amount` x the blow, through
+  the normal armour, ward and resistance rules. No turn is spent, no mana is paid.
+- **Rules (decision D8).** A counter never triggers another counter (a flag on the call). Spells and ranged blows never trigger one. A counter does
+  not roll to hit (it is a reaction to an attacker who has just committed), cannot be dodged, and rolls a crit only if its record says it may.
+  When a guard takes a blow meant for someone else, the guard is the one struck and the one who counters. It draws nothing from the dice until a
+  counter exists, so a fight with no counters is byte for byte the fight it was.
+- **Where the numbers live.** Skills set them (`amount: 1.5, on: hit, uses: 1` is Riposte); gear traits use the same record (a pike: `amount:
+  0.15, on: hit`; a parrying dagger: `on: dodge`). The tape gets a `counter` event so the combat screen can show it.
+
+### 3.9 The other engine needs from CLASS_TREES, and where each goes
+
+| Need | What | Goes in | Why |
+|---|---|---|---|
+| **Block** | A shield type has `block` (light 5%, medium 10%, heavy 15%, per the proposal). A *melee or ranged physical* blow that would land rolls the holder's block chance; a block stops it outright (and Sentinel skills add to the chance). Spells are not blocked. Flails ignore it | **G11** | Needs the shield types; it is the shield's whole identity and the Sentinel's first skill (D9) |
+| **Reach** | The flag in 3.5: a melee skill ignores the back-row penalty | **G11** | Needs rows and polearm types; one condition in the row modifier |
+| **Lifesteal on skills** | An ability may carry `lifesteal: share` (a share of the damage it lands). `strike()` already adds gear lifesteal; the ability's share is added to it | **G11, engine only** | Ten lines beside the existing gear case. No content uses it until the Reaver tree, so I would not write content for it in G11 |
+| **Scoped buffs** (`applies_to: spells or skills`, later melee only, one element) | A passive or buff that applies only to blows of one `source` or `delivery` | **G14** | The attributes it reads (`source`, `delivery`) are built in G11, so G14 adds only the scope field where blows are resolved. Nothing before the tree rework uses it |
+| **Stacks counter** (Combo, Bloodlust, Devotion, Momentum, Storm Surge, Rising Heat, Saturation) | One general counter on a fighter: add, spend, decay | **G14** | It belongs to the trees that use it, and its design (decay, max, spend rules) is easiest to settle with the first tree |
+| *Resurrection* (Saint) | A fallen ally returns mid-fight | later, with the permadeath work | Not gear; listed in CLASS_TREES only to say it exists |
+
+### 3.10 Frost is shown as "ice"
+
+The key stays `frost` in data (decision D7). One display word, `names.damage_word`, maps it to "ice", and every string the engine builds from a
+damage type uses it: the combat log and tape ("(ice)"), the estimate text, the enchantment lines, the build and monster texts, the glossary. The
+authored words in content (labels and descriptions such as "Frost Shard", "Blade of Frost", "Frost Mastery", "Rimed") are Daryl's to change:
+CLASS_TREES already renames Frost Shard to Ice Shard. A content test lists every player-visible string that still says "frost" (labels,
+descriptions, help, config option text), so the list is exact and the check keeps it empty. My count is about 80 lines of the 118 that mention
+frost are words a player can read; I did not sort them one by one (section 7).
+
+### 3.11 The starting-kit check
+
+A content test, parametrised over every class: *a character of this class, in its starting kit, can use every skill it has at levels 1 to 3, and
+every kit item is one the class is proficient in or no better.* For the ten classes a player can start as, "kit" is `starting_kit(class)`. For
+every other class (advanced, epic, noble and so on) the kit is what a reclassing character would carry, so the test checks only that *some* type
+the class is proficient in satisfies each level 1 to 3 skill's `requires_weapon` and `gear:`. Run against today's content it fails exactly once
+(the Sentinel, above) and passes the rest, which is what a check like this should do before it is turned on.
+
+### 3.12 Crafting and old saves
+
+- **Crafting.** Recipes keep their shape (`maker`, `inputs`, `material`, `category`, `names`); `category` becomes a type or a family (a family
+  recipe makes a random type of it, as `names:` already does). The proposal's split holds: smiths make martial weapons, shields, medium and heavy
+  armour; tailors clothing, light armour and cloaks; enchanters and gem cutters foci and accessories. T9 rewrites the 33 recipes and checks that every
+  type is made by someone.
+- **Old saves (decision D2).** Format 8 migration: each `Gear.category` is rewritten through `gear.legacy`; the carried content's gear section,
+  recipes, and each class's `weapons`, `armour` and `shields` fields are adopted from the current content *for the gear fields only* (the rest of an
+  old world's rules stay as they were saved, as `saves.py` intends); carried `proficient` and `forbidden` lists are translated by the same map. The
+  `legacy` table is the only thing that has to be exact: each old category maps to the type that carries its numbers, and the parity test proves it.
+
+## 4. Risks to balance, and how we measure them
+
+| # | Risk | Where it shows | Plan |
+|---|---|---|---|
+| R1 | **Rows make mages much safer.** Every staff user is back row and melee attackers lose 15% against them | dungeon clear rates and fall rates for conjurer, enchanter, warder and priest lines; wild fights against casters | Rows behind `combat.rows.enabled`; measure with it on and off before enabling (T3) |
+| R2 | **Armour weight penalties** make heavy classes slower and easier to hit | speed order in fights, falls of the Swordsman and Sentinel lines | The penalties are config numbers; measure speed order and fall rate per class at levels 5, 15 and 30 (T8) |
+| R3 | **New types change class strength** (a class's best weapon is no longer "the martial weapon") | per-class damage per turn | The mapping step keeps numbers exactly; new types arrive one family at a time against a table (below) |
+| R4 | **CPU adventurers' kits change** (T10) | adventurer level, deaths, guild purses over 100 days | Its own step, the G10 harness tolerances |
+| R5 | **Counters and block can stall a fight** (two counter users trade blows) | rounds per fight, draws at `max_rounds` | A counter never triggers a counter; block is capped; a test pits two Bladework users against each other and expects a result in under 30 rounds |
+| R6 | **Spell items hand casting to everyone** | none until a non-caster has a Spell book skill; scrolls are one-use | A scroll's power uses the reader's stats; price by tier; no shop stock in G11 |
+| R7 | **Gear scans cost more** with more slots, items and actors | seconds per day at scale | The by-owner index (T1) before any more is added |
+| R8 | **Every digest moves** if anything but the mapping changes | the three pinned digests (age, dungeon, LOD) | T1 to T7 change no digest and a parity test says so; T8, T9 and T10 re-pin with a stated reason each |
+
+### 4.1 What we measure
+
+T0 adds, without changing behaviour: a snapshot `before_g11.json` of `combatant_of_person` for every class at levels 1, 10 and 30 in its starting
+kit (attack, armour, ward, speed, dodge, crit, hit points, abilities usable), the 100-day harness numbers of G10 (population, famine, treasuries,
+deaths, adventurer level), the three digests, and a report of the starting-kit check on today's content.
+
+**The family table** (`tests/balance/gear_table.py`): for each weapon type at grade E and C in iron, expected damage per turn at levels 10 and 30
+against three reference foes (armour 0, 5, 12), with the stat that type scales with at a fixed value. It prints a table and checks the design
+ordering the proposal gives (light martial: crits and speed; medium: balanced; heavy: raw damage and cleave; ranged: accuracy and first strike).
+The pass band for a family against the medium martial baseline is plus or minus 15%, except where the family's trait is the point (cleave and
+double strike get the credit of their expected extra hits).
+
+**Tolerances for the 100-day run** are the ones G10 settled (population, famine events, treasuries, deaths), unchanged.
+
+### 4.2 What does not move
+
+T1 to T7 are required to change nothing: the same three digests, the same `before_g11.json` to the last digit, on CPython and PyPy. If one
+moves, the task is wrong, not the baseline.
+
+## 5. Build order
+
+| Task | What | Tests | Moves digests |
+|---|---|---|---|
+| **T0 Baseline and instruments** | `before_g11.json`; the family table tool; the starting-kit check run as a report on today's content (it names the Sentinel); the 100-day numbers | A harness smoke test; the JSON is stable for a fixed seed | No |
+| **T1 Gear index** | `gear_by_owner` derived index (never saved) behind `worn`, `worn_items`, `stash_items`, `stow_all`, `drop_all`; `by-slot` lookup; the same lists in the same order | Parity: for every person on a day-5 world the old scan and the index agree; an equip, a drop and a loot pickup keep the index true; speed check | No |
+| **T2 Delivery and source** | `delivery` and `source` on every strike (blow, skill, spell) and on abilities; monster abilities get a `delivery` field (default melee) | Every ability and spell has a delivery; the basic blow's delivery follows the weapon type; nothing reads them yet, so every result is identical | No |
+| **T3 Rows** | `row` on `Combatant` from the weapon; `Room.row`; the hit modifier in `strike` and `strike_estimate`; the tape's lineup carries rows; `combat.rows.enabled` (off) | With rows off, results identical. With rows on: a melee blow at a back-row defender with a living front row has a lower hit chance, the front fallen raises it, ranged and spells ignore rows, a back-row melee attacker pays nothing | No (switch off) |
+| **T4 Counters, block, lifesteal on skills, Reach flag** | The engine of 3.8 and 3.9 with stub abilities in tests; no content uses them | A counter fires on a dodged and on a landed melee blow, not on a spell or a ranged blow, never chains, needs the holder standing, draws no dice when none exists; block stops a physical blow at the set chance and spells are not blocked; an ability's lifesteal heals the share; two counter users finish in under 30 rounds | No |
+| **T5 Types on the old categories** | `content/gear.yaml` with families, weights, hands and `legacy`; the 19 categories carry `family`, `weight`, `hands`, `delivery`; classes accept family ids in `proficient`; validation | Every old category has a family; every proficient id resolves; combatant snapshots equal `before_g11.json` | No |
+| **T6 `requires_weapon`** | The tag, `weapon_default` on classes, the check in `combatant_of_person` and the menu, the greying and reason, the text generator and its test (the write pass waits for the commit of `skills.yaml`) | The tag matches by family and by exact type, `unarmed`, `melee`, `ranged`; defaults inherit only on physical damage skills; every tag is satisfiable by its class; `gear: shield` still works; the skill book greys with the reason | No (until content tags it) |
+| **T7 Hands and weights** | Two-handed and off-hand rules in `equip_piece` and the equipment window; the weight table with penalties at zero | A two-hander blocks the left hand and says why; putting one on stows the shield; with every penalty zero, results identical | No |
+| **T8 Traits and weight numbers** | The new gear keys (`hit`, `speed`, armour pierce, first strike, double strike, cleave, ignore guard, ignore block, disarm) and the data-only traits on the types; the weight penalties set from R2 | Each trait has a unit test against a stub fight; the family table within its band; speed order and fall rate per class within tolerance | **Yes**; re-pin with reasons |
+| **T9 Content: the types, class lines, recipes** | The ~70 types and their names; the proficiency fields for the 75 classes from the proposal's table; the 33 recipes; the market and ground stock by family | Every class has a weapon and can fill every slot; every type is made by someone; every recipe's category resolves; the family table | **Yes**; re-pin |
+| **T10 Kits** | `starting_kit` by the rule in 3.3; CPU adventurers start in their class's kit; the Sentinel gets a shield | The starting-kit check (3.11) on every class; the CPU kit test; the 100-day tolerances | **Yes**; re-pin |
+| **T11 Spell book** | The Spell book command and view split; spell book items and scrolls; the casting condition; chest and boss drops; market sale by tier | Reading adds the spell for any class; a non-caster cannot cast without the skill; the scroll casts once at no mana and teaches nothing; reclass keeps the book; the CPU's spell choice is unchanged | No for CPUs; the dungeon digest only if drops are on |
+| **T12 Ice** | `names.damage_word` used by every engine string; the content test that lists remaining player-visible "frost" | The test passes when Daryl's labels are changed; the engine strings read "ice" | No (words) |
+| **T13 Saves, format 8** | The migration of 3.12 | An old save loads, every item resolves to a type, every class has the new fields, a fight gives the same numbers as before the migration, the old and new fingerprints are told apart | No |
+| **T14 The page** | The create screen's kit card, the equipment window (family, weight, hands, proficiency note), the combat screen's two rows per side and the Spell book column, the skill book's gear line and greying, the pack's books and scrolls | Page tests like `test_placemap_page`; a look at each at 1280 and 1024 | No |
+| **T15 Balance and the final bar** | The family table, the per-class snapshot, rows on versus off, and a 100-day run on 3 seeds; the results go into this document and the GAME_PLAN row | The tolerances of 4.1 | Final re-pin |
+
+What can run at once: T1 and T2 together, and T12 any time. T3 and T4 can go in parallel after T2. T5 to T7 are the structure; T8 to T10 are
+the measured steps and go in order. T11 needs T2 only. T13 can be done as soon as T5 and T9 exist, and must be done before Daryl's dev saves are
+used again.
+
+The two content tasks (T9 and T10) edit `content/classes.yaml` and `content/skills.yaml`, which have Daryl's uncommitted edits. I will not start
+those until he has committed or told me to work on a copy.
+
+## 6. Decisions for Daryl
+
+| # | Question | Recommendation |
+|---|---|---|
+| D1 | The proposal lists about 130 items. How many types does the engine need? | About 70: weapons as real types (about 35), armour as 7 slots x 4 weights with the proposal's names as cosmetic `names`, accessories as 5 types with names. A name earns its own type later if it earns a trait. The names and the proficiency table are kept in full |
+| D2 | What happens to old saves? | A format 8 migration that rewrites gear categories and the gear fields of the carried content and classes through the `legacy` table, as 3.12 says. The alternative (old saves keep the old categories and a warning) doubles the gear tests for as long as it lasts. These are your own dev saves, so I would take the migration once and drop the old path |
+| D3 | Are rows soft (a penalty) or hard (the front row must fall first)? | Soft, as IDEAS plan 1 approved: melee against a back-row defender loses 15 points of hit chance while the front row stands, and gains 15 once it has fallen. Ranged and spells ignore rows; no row capacity; no choice of row |
+| D4 | What does Reach mean under soft rows? CLASS_TREES says "polearm skills can hit the front row from the back row" and "Dragon's Reach: Reach also lets you hit the back row". Under D3 nobody is stopped from hitting anyone, so the first reading has nothing to do | Reach means *ignores the back-row penalty*, so a pikeman hits a mage at full accuracy. I would reword the two CLASS_TREES lines to say that, and drop "also lets you hit the back row" (it says the same thing). If you meant hard rows (a back-row melee fighter cannot attack, only a Reach fighter can), D3 changes and so does the pikeman's whole tree, so please say now |
+| D5 | How does `requires_weapon` choose between a family and an exact weapon, and how does the "Needs" line get written? | One list of ids that may be families or types. Physical damage skills inherit their class's `weapon_default`; spells, heals, buffs and passives inherit nothing and are gated by the Spell book skill alone. A generator writes the "Needs ..." line from the tag and a test keeps them in step; because it edits `skills.yaml` it runs after your edits there are committed |
+| D6 | Spell book rules: who can read a book, who can cast, what a scroll does | Anyone can read a book and gets the spell. Casting any spell needs an active Spell book skill and the level for its tier. A scroll casts one spell once, at no mana, with the reader's own stats, and teaches nothing. No preparing and no spell cap, as today. Books and scrolls drop from chests and bosses in G11; shops and quests later |
+| D7 | Frost to ice: rename the key or the words? | The words. The key stays `frost` (118 lines, saves and monster data would all move for no player-visible gain). One display word is used by every engine string, a test lists the authored text that still says "frost", and you rename the labels (Ice Shard and the rest) in your files |
+| D8 | Counter rules | A counter strikes back at once with the holder's basic blow x its amount, after a *melee* blow that was dodged or landed on a holder who is still standing; never off a spell or a ranged blow, never off another counter; it does not roll to hit and cannot be dodged; it crits only where the skill says so. Parameters (`on`, `uses`, `crit`) cover Riposte, Riposte Stance, Riposte Master, Riposte Perfected, Counter Stance, Bladework and the pike and parrying dagger |
+| D9 | Which CLASS_TREES engine needs go in G11? | **G11:** Block (it is the shield), Reach (it is rows), lifesteal on skills (engine only, ten lines, no content). **G14:** scoped buffs (G11 supplies the `source` and `delivery` they read) and the stacks counter (it should be designed with its first tree). Resurrection is not gear and stays out |
+| D10 | The kit rule | A class starts in the first weapon of its `weapons` list, the heaviest armour it may wear up to light, and whatever its level 1 to 3 skills need (the Sentinel's shield). CPU adventurers get the same kit by class instead of a martial weapon and light armour each. The starting-kit check is a permanent test over every class |
+| D11 | Armour weight numbers (armour scale, dodge, speed) | Start from clothing 0.5 / light 0.7 / medium 0.85 / heavy 1.0 armour and dodge 0, 0, -3%, -7%, speed 0, 0, -0.5, -1.5; set them at T8 from the measured fall rates and speed order, not from this table |
+
+## 7. What I did not verify
+
+- I did not build or run any of this. The behaviours in 3.5, 3.8 and 3.9 are designed from reading `combat.py` and CLASS_TREES; the first real
+  check is T3 and T4's tests.
+- I counted frost by grep: 118 lines in content, 9 in code, 1 in tests. The "about 80 are words a player reads" figure is an estimate; some are
+  monster and skill ids that look like words. The T12 test gives the exact list.
+- I looked at how dungeon monsters (`Room`) and wild creatures (`combatant_of_person`) are made. I did not read every wild line's skills, so the
+  "back row when every active skill is ranged or a spell" default for monster stages is a rule I think is right, not one I tested.
+- I did not measure how often melee fights against casters happen today, so I cannot say how large R1 is. T3 measures it with rows off and on.
+- The proposal's class-line table and CLASS_TREES disagree in places (CLASS_TREES adds an Archer, a Ranger, a Martial Artist and a Vanguard; the
+  proposal does not know them). The proficiency table in T9 is the proposal's, extended for those classes when their trees are built (G14);
+  until then they need nothing in G11 except that a ranged family exists for the Archer.
+- A reclass stows the worn gear today (`progression.preview` says how many pieces); I did not check what the page does about the empty hands. After
+  G11 an empty main hand greys a weapon skill, so this probably needs a line on the reclass card. It is a T14 item.
+- I did not check how many dev saves exist or whether any must survive (`saves/` is not mine to touch); D2 assumes only yours.
+- I read Daryl's uncommitted `content/` files and edited none of them.

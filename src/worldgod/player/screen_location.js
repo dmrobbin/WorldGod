@@ -193,8 +193,12 @@
     const why = (e.missing || []).map(m => m.label).filter(Boolean);
     return why.length ? why.join('. ') : (e.reason || 'not now');
   }
-  // The menu's help line, shown under the verb when the engine gives one (no line when it does not).
-  function helpLine(e) { return e.help ? '<small class="muted help">' + esc(e.help) + '</small>' : ''; }
+  // The menu's help line, shown under the verb when the engine gives one (no line when it does not). A class on the guild desk's list says what the class
+  // is instead (its own description): the desk says what a lesson does once, in the list's intro.
+  function helpLine(e) {
+    const text = isDeskClass(e) ? (e.class && e.class.description) || '' : e.help;
+    return text ? '<small class="muted help">' + esc(text) + '</small>' : '';
+  }
   // The cost and time a row shows under its verb ("from 12 coin · 40 min"); the station on the map says the same.
   function verbBits(e) {
     const found = servicesNamed(e.action, e.target);
@@ -254,17 +258,33 @@
       .filter(e => !q || (verbName(e) + ' ' + (e.label || '')).toLowerCase().indexOf(q) >= 0);
   }
   // The guild desk's classes (learn_class with a class as its target): a long list, so it is folded into two groups, the next steps from the classes the
-  // character has been in (open, with what each still asks for) and every other class they qualify for (folded). Each group lists what is open first.
-  const TIER = {basic: 0, advanced: 1, epic: 2};
+  // character has been in (open, with what each still asks for) and every other class they qualify for (folded, by tier). The desk says once what a lesson
+  // is; each row says what its class is.
+  const TIER = {basic: 0, advanced: 1, epic: 2}, TIER_NAME = {basic: 'Basic', advanced: 'Advanced', epic: 'Epic'};
   const isDeskClass = e => e.action === 'learn_class' && e.target != null;
   function deskHtml(rows) {
     const order = (a, b) => (a.eligible === b.eligible ? 0 : a.eligible ? -1 : 1) ||
       ((TIER[a.class && a.class.tier] || 0) - (TIER[b.class && b.class.tier] || 0)) || String(verbName(a)).localeCompare(String(verbName(b)));
+    const byTierName = (a, b) => ((TIER[a.class && a.class.tier] || 0) - (TIER[b.class && b.class.tier] || 0)) ||
+      (a.eligible === b.eligible ? 0 : a.eligible ? -1 : 1) || String(verbName(a)).localeCompare(String(verbName(b)));
     const next = rows.filter(e => e.class && e.class.next).sort(order);
-    const rest = rows.filter(e => !(e.class && e.class.next)).sort(order);
-    const group = (title, list, open) => list.length ?
-      '<details class="cluster"' + (open ? ' open' : '') + '><summary>' + esc(title) + ' · ' + list.length + '</summary><ul class="rows">' + list.map(verbRow).join('') + '</ul></details>' : '';
-    return group('Next steps in your line', next, true) + group('Other classes you qualify for', rest, !next.length);
+    const rest = rows.filter(e => !(e.class && e.class.next)).sort(byTierName);
+    const tierOf = e => (e.class && e.class.tier) || 'basic';
+    const byTier = list => {   // a small header over each tier's rows (in the order basic, advanced, epic), the rows alphabetical within it
+      let html = '', seen = '';
+      list.forEach(e => {
+        if (tierOf(e) !== seen) {
+          seen = tierOf(e);
+          html += '<li class="tier-head">' + esc(TIER_NAME[seen] || seen) + ' · ' + list.filter(x => tierOf(x) === seen).length + '</li>';
+        }
+        html += verbRow(e);
+      });
+      return html;
+    };
+    const group = (title, list, open, tiers) => list.length ?
+      '<details class="cluster"' + (open ? ' open' : '') + '><summary>' + esc(title) + ' · ' + list.length + '</summary><ul class="rows">' + (tiers ? byTier(list) : list.map(verbRow).join('')) + '</ul></details>' : '';
+    const intro = rows[0] && rows[0].help ? '<p class="hint desk-intro">' + esc(rows[0].help) + '</p>' : '';
+    return intro + group('Next steps in your line', next, true, false) + group('Other classes you qualify for', rest, !next.length, true);
   }
   function verbsHtml(q, which) {
     const list = verbList(q, which);

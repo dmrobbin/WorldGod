@@ -30,7 +30,7 @@ brood_guardian:
 conjurer:
   tier: basic
   spell_lines: [conjurer]   # the spell lists it may learn from (spells.yaml `line`)
-  description: "Shapes fire, frost and arcane force into reliable bolts."
+  description: ""
   caste: combat
   family: arcane
   archetype: wizard
@@ -44,7 +44,7 @@ conjurer:
 
 warlock:
   spell_lines: [warlock]   # the spell lists it may learn from (spells.yaml `line`)
-  description: "Curses and poison that linger in the foe."
+  description: ""
   side: chaos
   caste: combat
   tier: advanced
@@ -63,7 +63,7 @@ warlock:
 
 voidweaver:
   spell_lines: [warlock, voidweaver]   # the spell lists it may learn from (spells.yaml `line`)
-  description: "Commands the void: silence, stun and crushing force."
+  description: ""
   side: chaos
   caste: combat
   tier: epic
@@ -81,7 +81,7 @@ voidweaver:
     classes: {warlock: 25}
 
 swordsman:
-  description: "A blade for hire at the front of the line, with strikes that land hard."
+  description: ""
   side: order
   caste: combat
   tier: basic
@@ -93,7 +93,7 @@ swordsman:
   proficient: [martial_weapon, light_armour, heavy_armour, helmet]
 
 pikeman:
-  description: "Holds the line with a long pike and a steady shield wall."
+  description: ""
   side: order
   caste: combat
   tier: basic
@@ -105,7 +105,7 @@ pikeman:
   proficient: [martial_weapon, heavy_armour, light_armour, shield]
 
 brawler:
-  description: "Fights with fists and wits, and knocks the foe off balance."
+  description: ""
   side: chaos
   caste: combat
   tier: basic
@@ -117,7 +117,7 @@ brawler:
   proficient: [martial_weapon, light_armour, gauntlets]
 
 skirmisher:
-  description: "Quick and light: dodges, cuts and slips into the flank."
+  description: ""
   side: chaos
   caste: combat
   tier: basic
@@ -130,7 +130,7 @@ skirmisher:
   forbidden: [heavy_armour, shield]
 
 duelist:
-  description: "A poised blade that counters and finds the gap."
+  description: ""
   side: chaos
   caste: combat
   tier: basic
@@ -143,7 +143,7 @@ duelist:
   forbidden: [heavy_armour, shield]
 
 reaver:
-  description: "A raider who cuts, bleeds and sweeps the field."
+  description: ""
   side: chaos
   caste: combat
   tier: basic
@@ -155,7 +155,7 @@ reaver:
   proficient: [martial_weapon, light_weapon, light_armour]
 
 sentinel:
-  description: "A shield that stays where it is put."
+  description: ""
   side: order
   caste: combat
   tier: basic
@@ -167,7 +167,7 @@ sentinel:
   proficient: [martial_weapon, shield, heavy_armour, helmet]
 
 blademaster:
-  description: "Strikes true with a blade and a trained eye."
+  description: ""
   side: order
   tier: advanced
   caste: combat
@@ -182,7 +182,7 @@ blademaster:
     classes: {swordsman: 8}
 
 halberdier:
-  description: "Holds the line with a halberd and the ranks behind."
+  description: ""
   side: order
   tier: advanced
   caste: combat
@@ -197,7 +197,7 @@ halberdier:
     classes: {pikeman: 8}
 
 juggernaut:
-  description: "A heavy body that takes the blow and keeps going."
+  description: ""
   side: chaos
   tier: advanced
   caste: combat
@@ -212,7 +212,7 @@ juggernaut:
     classes: {brawler: 12}
 
 shadowstalker:
-  description: "Strikes from cover and marks the foe for the next blow."
+  description: ""
   side: chaos
   tier: advanced
   caste: combat
@@ -228,7 +228,7 @@ shadowstalker:
     classes: {skirmisher: 8}
 
 fencing_master:
-  description: "A master of the dodge and the counter-thrust."
+  description: ""
   tier: advanced
   caste: combat
   family: martial
@@ -243,7 +243,7 @@ fencing_master:
     classes: {duelist: 10}
 
 marauder:
-  description: "A raider who grows bolder with every fight won."
+  description: ""
   side: chaos
   tier: advanced
   caste: combat
@@ -258,7 +258,7 @@ marauder:
     classes: {reaver: 12}
 
 shieldwall:
-  description: "The wall that holds because every shield holds beside the next."
+  description: ""
   side: order
   tier: advanced
   caste: combat
@@ -273,7 +273,7 @@ shieldwall:
     classes: {sentinel: 12}
 
 warlord_of_blades:
-  description: "Commands the blade line, a legend of steel."
+  description: ""
   tier: epic
   caste: combat
   family: martial
@@ -287,7 +287,7 @@ warlord_of_blades:
     classes: {blademaster: 25}
 
 titan:
-  description: "A mountain of a fighter who shakes the ground."
+  description: ""
   side: chaos
   tier: epic
   caste: combat
@@ -302,7 +302,7 @@ titan:
     classes: {juggernaut: 25}
 
 shadow_lord:
-  description: "A lord of shadow who is never where the blow lands."
+  description: ""
   side: chaos
   tier: epic
   caste: combat
@@ -318,7 +318,7 @@ shadow_lord:
     classes: {shadowstalker: 25}
 
 bastion:
-  description: "The fortress of the line. It does not move."
+  description: ""
   side: order
   tier: epic
   caste: combat
@@ -411,7 +411,7 @@ tailor:
     classes: {villager: 6}
 
 estate_master:
-  description: "Runs a great estate: its harvests and stores feed more people and bring in more yield."
+  description: ""
   tier: epic
   caste: laborer
   family: labor
@@ -425,7 +425,7 @@ estate_master:
     classes: {farmer: 25}
 
 physician:
-  description: "The court physician: healing lore, calm remedies and a patient hand keep the sick alive and the herbs in stock."
+  description: ""
   tier: epic
   caste: laborer
   family: labor
@@ -439,7 +439,7 @@ physician:
     classes: {healer: 25}
 
 huntmaster:
-  description: "Leads the hunt: wild instinct, beast lore and quarry sense bring in game, and the larder is never empty."
+  description: ""
   tier: epic
   caste: laborer
   family: labor
@@ -453,7 +453,7 @@ huntmaster:
     classes: {hunter: 25}
 
 tavern_lord:
-  description: "Owns the realm's finest inns: renown, plenty and good hospitality draw travellers and recruits."
+  description: ""
   tier: epic
   caste: laborer
   family: labor
@@ -467,7 +467,7 @@ tavern_lord:
     classes: {innkeeper: 25}
 
 forgemaster:
-  description: "Master of the great forge: its craft lifts the quality of everything made, and its fire and ore work better than anyone's."
+  description: ""
   tier: epic
   caste: laborer
   family: labor
@@ -481,7 +481,7 @@ forgemaster:
     classes: {blacksmith: 25}
 
 master_tailor:
-  description: "The court's finest tailor: masterwork cloth, perfect seams and bespoke trade make the best garments in the realm."
+  description: ""
   tier: epic
   caste: laborer
   family: labor
@@ -497,7 +497,7 @@ master_tailor:
 # --- redesigned arcane, social, succession and faith classes ---
 warder:
   spell_lines: [warder]   # the spell lists it may learn from (spells.yaml `line`)
-  description: "Keeps the wards and weakens the foe with hexes."
+  description: ""
   tier: basic
   caste: combat
   family: arcane
@@ -530,7 +530,7 @@ warder:
   mana_multiplier: 1.5
 enchanter:
   spell_lines: [enchanter]   # the spell lists it may learn from (spells.yaml `line`)
-  description: "Charms the foe and persuades the room."
+  description: ""
   side: chaos
   tier: basic
   caste: combat
@@ -552,7 +552,7 @@ enchanter:
   mana_multiplier: 1.5
 spellblade:
   spell_lines: [conjurer, spellblade]   # the spell lists it may learn from (spells.yaml `line`)
-  description: "Blade and spell in one stroke."
+  description: ""
   tier: advanced
   caste: combat
   family: arcane
@@ -585,7 +585,7 @@ spellblade:
     classes: {conjurer: 7}
 runesmith:
   spell_lines: [runesmith]   # the spell lists it may learn from (spells.yaml `line`)
-  description: "Carves wards and hexes into steel and stone."
+  description: ""
   tier: advanced
   caste: combat
   family: arcane
@@ -609,7 +609,7 @@ runesmith:
     classes: {warder: 7}
 ward_knight:
   spell_lines: [warder, ward_knight]   # the spell lists it may learn from (spells.yaml `line`)
-  description: "A shield-bearer whose wards turn magic aside."
+  description: ""
   side: order
   tier: advanced
   caste: combat
@@ -645,7 +645,7 @@ ward_knight:
     classes: {warder: 7}
 illusionist:
   spell_lines: [illusionist, enchanter]   # the spell lists it may learn from (spells.yaml `line`)
-  description: "Images and words that make the foe miss."
+  description: ""
   side: chaos
   tier: advanced
   caste: combat
@@ -671,7 +671,7 @@ illusionist:
     classes: {enchanter: 7}
 spellbinder:
   spell_lines: [illusionist, spellbinder]   # the spell lists it may learn from (spells.yaml `line`)
-  description: "Binds the foe with words and oaths."
+  description: ""
   side: chaos
   tier: advanced
   caste: combat
@@ -697,7 +697,7 @@ spellbinder:
 archmage:
   side: order
   spell_lines: [conjurer, spellblade, archmage]   # the spell lists it may learn from (spells.yaml `line`)
-  description: "A storm of lightning and fire over the field."
+  description: ""
   tier: epic
   caste: combat
   family: arcane
@@ -721,7 +721,7 @@ archmage:
     classes: {spellblade: 25}
 ward_sovereign:
   spell_lines: [warder, ward_knight, ward_sovereign]   # the spell lists it may learn from (spells.yaml `line`)
-  description: "Rules the wards: the realm's shield."
+  description: ""
   side: order
   tier: epic
   caste: combat
@@ -926,7 +926,7 @@ magistrate:
   prerequisites:
     classes: {steward: 7}
 court_composer:
-  description: "The court's own composer: its music persuades, its anthems raise recruits, and its finales move a whole crowd."
+  description: ""
   side: order
   tier: epic
   caste: noble
@@ -950,7 +950,7 @@ court_composer:
   prerequisites:
     classes: {troubadour: 25}
 lord_spymaster:
-  description: "Master of the realm's secrets: networks, cold reads and silent hands recruit, and unmake those who stand in the way."
+  description: ""
   side: chaos
   tier: epic
   caste: noble
@@ -974,7 +974,7 @@ lord_spymaster:
   prerequisites:
     classes: {spymaster: 25}
 chancellor:
-  description: "Runs the realm's law and treasury: the council's rulings and treaties carry further, and the court's grants weigh more."
+  description: ""
   side: order
   tier: epic
   caste: noble
@@ -1104,7 +1104,7 @@ princess:
   mana_multiplier: 1.0
   training_cost: 40
 king:
-  description: "The sovereign. Taxes, the muster and the crown's law and treasury all answer to the king's word."
+  description: ""
   side: order
   special: true  # granted by a king or queen (proclaim heir, or succession), never trained
   tier: epic
@@ -1127,7 +1127,7 @@ king:
   mana_multiplier: 1.0
   training_cost: 100
 queen:
-  description: "The sovereign's queen: grace, a mother's guard and a royal household strengthen the realm."
+  description: ""
   side: order
   special: true  # granted by a king or queen (proclaim heir, or succession), never trained
   tier: epic
@@ -1338,7 +1338,7 @@ evangelist:
   prerequisites:
     classes: {missionary: 7}
 saint:
-  description: "A saint of the faith: miracles of the hands, blessed ground and holy patience make faithful places safer."
+  description: ""
   side: order
   tier: epic
   caste: noble
@@ -1361,7 +1361,7 @@ saint:
   prerequisites:
     classes: {high_priest: 25}
 grand_inquisitor:
-  description: "Leads the inquisition: zeal, purges and judgement against heresy and crime, by word and by the sword."
+  description: ""
   side: order
   tier: epic
   caste: noble

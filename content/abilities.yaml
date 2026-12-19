@@ -151,7 +151,7 @@ abilities:
       turns: 2
     type: bludgeoning
   dissonance:
-    description: "Too many enemies and not enough patience? Unleash Dissonance and let every one of them hear that terrible note. One voice, a whole crowd in pain.\nHits every enemy for psychic damage based on 0.8x your Charisma. Costs 4 mana."
+    description: "Too many enemies and not enough patience? Unleash Dissonance and let every one of them hear that terrible note. One voice, a whole crowd in pain.\nHits all enemies for psychic damage based on 0.8x your Charisma. Costs 4 mana."
     label: Dissonance
     kind: damage
     stat: CHA
@@ -266,7 +266,7 @@ abilities:
     effects: []
     type: bludgeoning
   scythe_swing:
-    description: "Surrounded? Take a wide Scythe Swing and harvest the whole row at once. Why settle for one when every enemy is in reach?\nHits every enemy for slashing damage based on 1x your Strength. Costs 2 mana."
+    description: "Surrounded? Take a wide Scythe Swing and harvest the whole row at once. Why settle for one when every enemy is in reach?\nHits all enemies for slashing damage based on 1x your Strength. Costs 2 mana."
     label: Scythe Swing
     kind: damage
     stat: STR
@@ -698,7 +698,7 @@ abilities:
       turns: 1
       amount: 1
   fire_burst:
-    description: "Why burn one when you can burn them all? Release a Fire Burst across the enemy line. Warmth for everyone.\nHits every enemy for fire damage based on 1.8x your Intelligence. Each target burns for 1 damage a turn for 2 turns. Repeat burns add up. Costs 4 mana."
+    description: "Why burn one when you can burn them all? Release a Fire Burst across the enemy line. Warmth for everyone.\nHits all enemies for fire damage based on 1.8x your Intelligence. Each target burns for 1 damage a turn for 2 turns. Repeat burns add up. Costs 4 mana."
     label: Fire Burst
     kind: damage
     type: fire
@@ -711,7 +711,7 @@ abilities:
       turns: 2
       amount: 1
   frost_burst:
-    description: "Is the whole pack rushing you? A Frost Burst chills every enemy at once. Watch the charge grind down.\nHits every enemy for frost damage based on 1.8x your Intelligence. Each target is slowed for 2 turns: they act later, miss more and are easier to hit. Costs 4 mana."
+    description: "Is the whole pack rushing you? A Frost Burst chills every enemy at once. Watch the charge grind down.\nHits all enemies for frost damage based on 1.8x your Intelligence. Each target is slowed for 2 turns: they act later, miss more and are easier to hit. Costs 4 mana."
     label: Frost Burst
     kind: damage
     type: frost
@@ -724,7 +724,7 @@ abilities:
       turns: 2
       amount: 0.3
   lightning_burst:
-    description: "Want the whole battlefield to stop and stare? Loose a Lightning Burst. Every enemy takes the jolt, and the next turn belongs to you.\nHits every enemy for lightning damage based on 1.8x your Intelligence. Each target is stunned and loses their next turn. Costs 4 mana."
+    description: "Want the whole battlefield to stop and stare? Loose a Lightning Burst. Every enemy takes the jolt, and the next turn belongs to you.\nHits all enemies for lightning damage based on 1.8x your Intelligence. Each target is stunned and loses their next turn. Costs 4 mana."
     label: Lightning Burst
     kind: damage
     type: lightning

@@ -253,9 +253,10 @@ def player_menu(world: World, content, person, adventure: bool = False) -> list[
             from .progression import preview
             entry["preview"] = preview(world, content, person, entry["target"])
         if content.actions[entry["action"]].get("target") == "class_to_take" and entry["target"] in content.classes:  # what the page groups the desk's list by
-            from .reclass import next_steps
+            from .reclass import blurb, next_steps
             spec = content.classes[entry["target"]]
-            entry["class"] = {"tier": spec.get("tier", "basic"), "caste": spec.get("caste", ""), "next": entry["target"] in next_steps(world, content, person)}
+            entry["class"] = {"tier": spec.get("tier", "basic"), "caste": spec.get("caste", ""), "next": entry["target"] in next_steps(world, content, person),
+                              "description": blurb(content, entry["target"])}
         handed = content.actions[entry["action"]].get("effects", {}).get("hand_over_gear")
         if handed:  # what a commission lets the player pick: the piece, the enchantment and the essence
             from .gear import commission_picker
