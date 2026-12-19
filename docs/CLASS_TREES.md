@@ -244,3 +244,25 @@ Charm stays a stop (a charmed foe skips its turns; it never fights for the party
 - **Branching:** the most generalist martial class gets advanced classes by weapon weight (light, medium, heavy). The
   other trees keep one advanced branch each unless a session finds a reason.
 - One tree per session.
+
+## Martial session 1: Fighter tree (2026-12-18, approved)
+
+**Swordsman is renamed Fighter** (basic, any martial weapon, armour up to heavy). Advanced classes by weapon weight
+open at Fighter 10: Blade Dancer (light) → Sword Saint, Blademaster (medium) → Warlord of Blades, Warbreaker (heavy) →
+Dreadnought. Skill buffs use the "skills only" scope.
+
+- **Fighter:** ★ Fighter's Drill (1: +5% attack with skills), ★ Sword Strike (1: 150% to one foe), Guard Break (4: 100%,
+  foe armour −15% for 2 turns), ★ Parry (6: +5% dodge against melee), Rallying Cry (9: party +10% attack, 3 turns),
+  ★ Weapon Versatility (12: +5% hit with any martial weapon; a mid-fight weapon swap costs no turn), Cleave (15: 80% to
+  the target and the foe beside it), Second Wind (18: once per fight, heal 15% of max HP).
+- **Blade Dancer** (light weapons): ★ Flowing Steel (1: +8% skill crit chance with a light weapon), Twin Cuts (1: 2 hits
+  at 70%), ★ Light Feet (8: +8% dodge), Dancing Blades (15: 3 hits at 50% on random foes), ★ Momentum (22: each skill
+  in a row +5% damage, up to 25%), Blade Waltz (30: self, act sooner and +10% dodge, 3 turns).
+- **Blademaster** (medium weapons): ★ Blade Mastery (1: +8% skill attack with a medium weapon), Blademaster's Strike
+  (1: 170%), ★ Perfect Form (8: +8% hit), Riposte Stance (15: parry and counter the next melee attack at 120%),
+  ★ Weapon Lore (22: the medium weapon's trait 50% stronger), Blade Storm (30: 100% to every foe).
+- **Warbreaker** (heavy weapons): ★ Heavy Hands (1: +12% skill attack with a two-handed weapon, act slightly later),
+  Crushing Blow (1: 200%, −15% hit), ★ Unstoppable (8: attacks can't be parried or shield-blocked), Sunder (15: 130%,
+  foe armour −25% for 3 turns), ★ Brute Force (22: +15% skill crit damage), Earthsplitter (30: 120% to every foe, may
+  stun).
+- Epics: to be written next in this session.
