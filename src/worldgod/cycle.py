@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import random
 import string
+import zlib
 from dataclasses import dataclass
 
 from .agents import blessing_changed, choose_action
@@ -85,7 +86,6 @@ def run_cycle(world: World, content, player_intents=(), progress=None) -> list[E
     world.cycle += 1
     n = world.cycle
     start = len(world.events)
-    rng = random.Random(f"{world.seed}:{n}")
     world.contested_this_cycle = set()
     world.drained_this_cycle = set()
     if n % content.config["time"]["clocks"]["action_every"] == 0:  # the first beat of a 12-beat window: CPU people act on staggered beats, so what they may do "once a cycle" is once a window
@@ -167,9 +167,11 @@ def run_cycle(world: World, content, player_intents=(), progress=None) -> list[E
 
     prog.stage("Deciding what people do")
     if due.action:
+        from . import lod
         from .locations import settle
+        lod.update(world, content, n)  # who the world is looking at, from the window's first beat (lod.py)
         settle(world, content)  # people are where the clock puts them before they decide (docs/LOCATION_MODEL.md, 6.2)
-    npc_intents = _npc_intents(world, content, rng, prog)  # the people whose own beat of the window this is decide (or repeat what they are committed to): commitments.py
+    npc_intents = _npc_intents(world, content, prog)  # the people whose own beat of the window this is decide (or repeat what they are committed to): commitments.py
     if due.action:
         from .work import crafter_intents
         npc_intents += crafter_intents(world, content, n)  # a smith works the pieces players have left with them
@@ -196,7 +198,7 @@ def run_cycle(world: World, content, player_intents=(), progress=None) -> list[E
             # a player's town choices (piece, option, essence) travel with the intent, so nothing asks mid-cycle
             world.choices = dict((intent.payload or {}).get("choices") or {})
             try:
-                done = _apply_action(intent, world, content, rng, n)
+                done = _apply_action(intent, world, content, _Stream(world, n, f"{intent.actor_id}:{intent.action_id}"), n)
             finally:
                 world.choices = {}
             if not done and intent.source == "npc":
@@ -328,7 +330,31 @@ def _event(world: World, n: int, kind: str, text: str,
     world.events.append(Event(cycle=n, kind=kind, text=text, actor=actor, action=action))
 
 
-def _npc_intents(world: World, content, rng, prog=None) -> list[Intent]:
+def _key(world: World, beat: int, who: str) -> int:
+    """An integer seed for one person (or one intent) on one beat: a pure function of the world's seed, the beat and who. Integers, not
+    strings: a string seed costs about 400 microseconds on PyPy (it is hashed in Python), an integer about 27 (docs/CPUS_G10.md, D8)."""
+    return zlib.crc32(f"{world.seed}:{beat}:{who}".encode())
+
+
+def _unit(world: World, beat: int, who: str) -> float:
+    """A number in [0, 1) for one person on one beat, for the order their repeated action lands in. No random generator is built."""
+    return _key(world, beat, who) / 4294967296.0
+
+
+class _Stream:
+    """The random stream an action's effects draw from: seeded from the world, the beat and who acts, so it does not depend on who else
+    acted or in what order. The generator is built on the first draw (most actions draw nothing)."""
+
+    def __init__(self, world: World, beat: int, who: str):
+        self._seed, self._rng = _key(world, beat, who), None
+
+    def __getattr__(self, name):
+        if self._rng is None:
+            self._rng = random.Random(self._seed)
+        return getattr(self._rng, name)
+
+
+def _npc_intents(world: World, content, prog=None) -> list[Intent]:
     """What the CPU people whose beat this is do: each either repeats what they are committed to, or chooses afresh (commitments.py). With
     npc.commit off, everyone chooses afresh on the action tick, as before."""
     from . import commitments
@@ -356,18 +382,20 @@ def _npc_intents(world: World, content, rng, prog=None) -> list[Intent]:
     intents = []
     for npc in repeats:  # still committed: do it again, as before, without scoring the options again
         c = npc.commit
-        if c["action"]:
+        if c.get("lumped"):  # a far person's lump was applied for all of this stretch when they chose it (lod.py)
+            commitments.STATS["lumped"] += 1
+        elif c["action"]:
             commitments.STATS["repeated"] += 1
-            intents.append(Intent(actor_id=npc.id, kind="action", action_id=c["action"], target_id=c["target"], timestamp=rng.random(), source="npc",
+            intents.append(Intent(actor_id=npc.id, kind="action", action_id=c["action"], target_id=c["target"], timestamp=_unit(world, world.cycle, npc.id), source="npc",
                                   payload={"repeat": True}))
         else:
             commitments.STATS["idle"] += 1
     if fresh:
-        intents += _decide(world, content, rng, fresh, prog)
+        intents += _decide(world, content, fresh, prog)
     return intents
 
 
-def _decide(world: World, content, rng, people: list, prog=None) -> list[Intent]:
+def _decide(world: World, content, people: list, prog=None) -> list[Intent]:
     # Every faction's wage bill, worked out once. Nothing changes while NPCs choose, so one pass is enough.
     wages = content.config["economy"]["wages"]
     world.wage_bills = {f: 0.0 for f in world.factions}
@@ -381,21 +409,23 @@ def _decide(world: World, content, rng, people: list, prog=None) -> list[Intent]
             world.region_npcs.setdefault(n.region, []).append(n)
     world.decision_memo = {}  # passive totals and worn gear, looked up once each for this phase
     try:
-        return _choose_all(world, content, rng, people, prog)
+        return _choose_all(world, content, people, prog)
     finally:
         world.wage_bills = None
         world.region_npcs = None
         world.decision_memo = None
 
 
-def _choose_all(world: World, content, rng, people: list, prog=None) -> list[Intent]:
+def _choose_all(world: World, content, people: list, prog=None) -> list[Intent]:
     """`people`: who chooses afresh now, sorted by id (they are not a player's, not away, not fallen, not unpaid: `_npc_intents`)."""
-    from . import commitments
+    from . import commitments, lod
     intents = []
+    tiers = lod.active(world)  # with tiers, a far person's choice holds them for a day (lod.far_length), so they are scored about once in it
     for i, npc in enumerate(people):
         if prog is not None and i % 25 == 0:
             prog.within("Deciding what people do", i, len(people))
         commitments.STATS["decided"] += 1
+        rng = random.Random(_key(world, world.cycle, npc.id))  # this person's own draws this beat: the noise of their scoring, then their place in the beat's order
         chosen, candidates = choose_action(npc, world, content, rng)
         world.decisions.append(Decision(
             cycle=world.cycle, npc_id=npc.id,
@@ -405,13 +435,21 @@ def _choose_all(world: World, content, rng, people: list, prog=None) -> list[Int
             blessed_by=blessing_goddess(world, npc) or "",
             chosen_tags=list(content.actions[chosen.action_id].get("tags", [])) if chosen else [],
         ))
+        far = 0
         if commitments.enabled(content):
-            commitments.commit(world, content, npc, chosen.action_id if chosen else None, chosen.target_id if chosen else None, world.cycle)
+            far = lod.far_length(world, content, npc, npc.commit is None) if tiers and lod.tier_of(world, npc) == 2 else 0
+            commitments.commit(world, content, npc, chosen.action_id if chosen else None, chosen.target_id if chosen else None, world.cycle, far)
         if chosen is None:
             continue
+        payload = None
+        if far and npc.commit and npc.commit["action"] == chosen.action_id:
+            k = lod.lump_size(world, content, npc, chosen.action_id, npc.commit["until"], world.cycle)
+            if k > 1:
+                npc.commit["lumped"] = True
+                payload = {"lump": k}
         intents.append(Intent(
             actor_id=npc.id, kind="action", action_id=chosen.action_id, target_id=chosen.target_id,
-            timestamp=rng.random(), source="npc",
+            timestamp=rng.random(), source="npc", payload=payload,
         ))
     return intents
 
@@ -472,9 +510,10 @@ def _apply_action(intent: Intent, world: World, content, rng, n: int) -> bool:
     prior_owner = contested_region.owner if contested_region else None
     if intent.source == "npc":
         go_before(world, actor, action, intent.target_id)  # a CPU whose rule is the site goes to the person or the place first (G10)
-    result = apply_effects(action, actor, intent.target_id, world, rng)
+    scale = int((intent.payload or {}).get("lump", 1))  # a far person's lump: one application for the repeats of their stretch (lod.py)
+    result = apply_effects(action, actor, intent.target_id, world, rng, scale)
     amount, faith, gid = xp_breakdown(world, content, actor, action)
-    queue_xp(world, content, actor.id, amount, gid, faith)
+    queue_xp(world, content, actor.id, amount * scale, gid, faith)
     text = _describe(action, actor, world, intent.target_id)
     cfg = content.config["relations"]
     if result["contest"] == "won":

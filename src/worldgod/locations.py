@@ -299,6 +299,20 @@ def _schedule(ctx: _Pass, person) -> None:
         _stand(world, person, home, ctx.first(home, "square") or ctx.first(home, "inn") or home.places[0])
 
 
+def _far_stand(ctx: _Pass, person) -> None:
+    """A far person (tier 2) is not worked out by the clock: they keep the place they were last given, except that nobody far is behind their
+    own door or asleep in bed, so the same-place rule does not hold a far smith or a far target out of reach for ever on the strength of the
+    hour they were last looked at. At work if they have a workplace, else in the square of the site they belong to. When they come near
+    again the ordinary pass places them where the clock says."""
+    if not person.place or HOME_MARK in person.place:
+        work = ctx.world.places.get(person.workplace)
+        site = ctx.world.sites.get(person.home)
+        if work is not None and work.site == person.home:
+            _stand(ctx.world, person, site, work.id)
+        elif site is not None:
+            _stand(ctx.world, person, site, ctx.first(site, "square") or ctx.first(site, "inn") or site.places[0])
+
+
 def _venue(ctx: _Pass, person, action: dict, target_id) -> None:
     """After an action: some actions send a person to the kind of place they are done at, or to their target. Only a person with
     nothing else to do: on shift they stay at work, and asleep they stay at home (the order of 6.1)."""
@@ -343,7 +357,8 @@ def settle(world, content, acted: dict | None = None) -> None:
     if not active(world, content):
         return
     ctx = _Pass(world, content)
-    from . import party
+    from . import lod, party
+    tiers = lod.active(world)
     following = party.followers(world)  # a party's followers stay where their leader is (party.follow), whatever the clock says
     if acted is None:
         for person in sorted(world.npcs.values(), key=lambda n: n.id):
@@ -353,7 +368,10 @@ def settle(world, content, acted: dict | None = None) -> None:
                 if not person.zone:  # never placed (a migrated save): held people to the inn, the rest to the arrival place
                     arrive(world, content, person, held=person.held)
                 continue
-            _schedule(ctx, person)
+            if tiers and person.zone and world.zones[person.zone].region == person.region and lod.tier_of(world, person) == 2:
+                _far_stand(ctx, person)  # a far person is not placed by the clock (docs/CPUS_G10.md, 4.3); one whose region changed is (a spreading brood)
+            else:
+                _schedule(ctx, person)
     else:
         for person in sorted(world.npcs.values(), key=lambda n: n.id):  # anyone the actions just made (a hatchling) is placed now
             if not person.zone and not person.controlled_by and "wild" not in person.tags and not person.away:
@@ -363,7 +381,9 @@ def settle(world, content, acted: dict | None = None) -> None:
             if person is None or person.controlled_by or "wild" in person.tags or person.trip is not None or pid in following or person.away:
                 continue
             if not person.zone or world.zones[person.zone].region != person.region:
-                _schedule(ctx, person)  # the action moved their region (a caravan): settle them again where they are now
+                _schedule(ctx, person)  # the action moved their region (a caravan, a spreading brood): settle them again where they are now, far or near
+            elif tiers and lod.tier_of(world, person) == 2:
+                continue  # a far person acts without going anywhere
             else:
                 action_id, target_id = acted[pid]
                 _venue(ctx, person, content.actions[action_id], target_id)
@@ -446,6 +466,9 @@ def go_before(world, actor, action: dict, target_id) -> None:
     drawn at random."""
     if getattr(actor, "controlled_by", "") or not actor.zone or HOME_MARK in actor.place:
         return
+    from . import lod
+    if lod.is_far(world, actor):
+        return  # a far person does not go anywhere first
     kind = action.get("target")
     if kind == "rival_temple" and scope_for(world, actor, kind) == "site":
         temple = world.temples.get(target_id)

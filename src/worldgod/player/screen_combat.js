@@ -192,7 +192,7 @@
     $('cmdHead').textContent = 'Dungeon map';
     $('combatMsg').textContent = p.retreat ? 'You are at the start. Choose a room, or retreat to leave the dungeon.' : 'Which way? To leave the dungeon, walk back to the start and retreat there.';
     const rows = WG.dmap.exits(p).map(e => row(e.end ? 'skull' : e.state === 'unknown' || e.state === 'sign' ? 'next' : 'back', e.text, e.detail, '', 'data-room="' + esc(e.id) + '"', '', 'room-' + e.id)).join('') +
-      (p.retreat ? row('exit', 'Retreat', 'Walk out of the dungeon. The run ends and you keep what you have earned.', '', 'data-room="retreat"', '', 'room-retreat') : '');
+      (p.retreat ? row('exit', 'Retreat', 'Walk out of the dungeon with your treasure and your life.', '', 'data-room="retreat"', '', 'room-retreat') : '');
     const news = (p.news || []).map(t => '<li>' + esc(t) + '</li>').join('');
     WG.keepFocus($('combatCommands'), () => {
       $('combatCommands').innerHTML = '<div class="dm-card">' + (news ? '<ul class="dm-news" aria-label="What just happened in this room">' + news + '</ul>' : '') +

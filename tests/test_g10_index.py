@@ -119,3 +119,31 @@ def test_the_site_index_follows_a_move(world, content):
     after = locations.site_index(world)
     assert person.id in after[other] and person.id not in after.get(old_site, [])
     locations.put(world, person, old_site, world.sites[old_site].places[0])
+
+
+def test_the_site_lists_of_the_other_kinds_match_here_ok(content):
+    """G10, T13: for a CPU at the site rule the people-of-a-kind lists are worked out once per (region, site, kind) per phase, with `here_ok` written
+    out. They must be what `here_ok` gives, person by person, for every kind that reads them."""
+    w = build_world(content, "demo")
+    for _ in range(30):
+        run_cycle(w, content, [])
+    kinds = ("smith_in_region", "enchanter_in_region", "healer_in_region", "trainer_in_region", "noble_in_region", "commoner_in_region", "npc_in_region")
+    assert all(locations.scope_for(w, next(iter(w.npcs.values())), k) == "site" for k in kinds), "the shipped rules put these kinds at the site"
+    askers = [n for n in sorted(w.npcs.values(), key=lambda n: n.id) if not n.controlled_by][::7]
+    outside = {(n.id, k): agents._candidate_targets({"target": k}, n, w) for n in askers for k in kinds}
+    _enter_phase(w)
+    try:
+        inside = {(n.id, k): agents._candidate_targets({"target": k}, n, w) for n in askers for k in kinds}
+        for n in askers:
+            for k in kinds:
+                for other_id in inside[n.id, k]:
+                    assert locations.here_ok(w, n, w.npcs[other_id], k), (n.id, k, other_id)
+    finally:
+        _leave_phase(w)
+    assert inside == outside
+    from worldgod.schedule import shielded
+    for n in askers:  # and nobody is missing: the theft list, rebuilt from `here_ok` alone
+        want = [o.id for o in w.people_in(n.region) if o.id != n.id and not o.protected and o.wealth > 0 and not shielded(o)
+                and locations.here_ok(w, n, o, "npc_in_region")]
+        assert inside[n.id, "npc_in_region"] == want
+    assert any(inside[key] for key in inside), "the test world must have someone to find, or it proves nothing"

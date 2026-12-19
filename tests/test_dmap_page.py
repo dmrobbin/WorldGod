@@ -28,7 +28,7 @@ def test_the_map_draws_what_is_known_and_marks_the_end_zone_and_the_party():
     assert "END" in js and "ZONE" in js and "pm-you" in js and "role=\"button\"" in js and "tabindex=\"0\"" in js
     for word in ("NOISE", "GLINT", "WARM"):
         assert word in js   # what can be told of a room from next door
-    assert "They only suggest: you decide" in js   # the computer members' leanings are suggestions
+    assert "dm-suggest" in js   # the computer members' leanings are shown as suggestions
 
 
 def test_the_map_is_scaled_to_the_room_there_is_and_the_header_counts_rooms_explored():

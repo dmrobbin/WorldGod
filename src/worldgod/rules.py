@@ -491,8 +491,9 @@ def requirements_met(action: dict, actor, world: World, target_id: str | None = 
     return None
 
 
-def apply_effects(action: dict, actor, target_id: str | None, world: World, rng) -> dict:
-    """Apply an action's effects. Returns what changed hands, any contest outcome, and any conversion."""
+def apply_effects(action: dict, actor, target_id: str | None, world: World, rng, scale: int = 1) -> dict:
+    """Apply an action's effects. Returns what changed hands, any contest outcome, and any conversion. `scale` > 1 is a far person's lump
+    (lod.py): the amounts of the effects in lod.LUMP_EFFECTS times the repeats it stands for, and nothing else about the action changes."""
     result: dict = {"taken": {}, "contest": None, "converted": None}
     region = world.regions[actor.region]
     target = world.npcs.get(target_id)
@@ -502,6 +503,11 @@ def apply_effects(action: dict, actor, target_id: str | None, world: World, rng)
 
     lying_low = isinstance(actor, NPC) and actor.faction in world.laid_low
     for key, value in action.get("effects", {}).items():
+        if scale > 1:
+            if key in ("earn", "stability"):
+                value = value * scale
+            elif key in ("region_produce", "region_consume"):
+                value = {item: amount * scale for item, amount in value.items()}
         if key == "wealth":  # a cost: coin spent on the realm leaves the economy. There are no flat grants.
             from .money import burn, person_account
             if value > 0:

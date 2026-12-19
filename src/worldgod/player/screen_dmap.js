@@ -90,7 +90,7 @@
   function suggestions(p) {
     const rooms = p.map.rooms, here = rooms[p.map.here];
     const list = (p.suggest || []).map(s => esc(s.name) + ' ' + (s.choice === 'retreat' ? 'wants to leave' : 'leans ' + esc(way(here, rooms[Number(s.choice)]))));
-    return list.length ? '<p class="dm-suggest muted">' + list.join(' · ') + '. They only suggest: you decide.</p>' : '';
+    return list.length ? '<p class="dm-suggest muted">' + list.join(' · ') + '. </p>' : '';
   }
 
   // Scale the map to the room there is: the page should not need scrolling to see the map and every way on from it. Everything else in the card keeps its size;

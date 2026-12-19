@@ -231,7 +231,7 @@ lod:
 - With `focus: players` and no player in play, the world runs as `none`. A world nobody is in is not coarsened by surprise: the
   coarse run is opted into.
 
-### 4.7 Budget (estimate, to be replaced by T14's measurement)
+### 4.7 Budget (estimate; T15's measurement is in the build log and does not meet it)
 
 Per person per day: tier 1 about 5 to 6 ms (what we pay now). Tier 0 a little more (places). Tier 2 target 0.3 to 0.5 ms
 (decisions once a day, repeats lumped, no positions). If a player has a region of 600 people around them and the world has
@@ -410,3 +410,136 @@ finds marks only in its own settlement); train_with 11 then 6. Deaths are the da
 the same-place rule did not move the one-a-day figure. Hostile actions are 0.2% of all NPC actions in this world, so there is little for the rule to remove; I did not trace the individual deaths.
 Not checked in these runs: a region famine the baseline lacks (the JSON has totals only), and the 100-day tolerances (T16).
 Digests: the 30-beat age and the scripted dungeon moved (T4 was the first step that moved them) and are re-pinned; the wild digest did not.
+
+**T11, per-person random streams (2026-12-18).** The shared per-beat `random.Random(f"{seed}:{beat}")` is gone. A person's scoring noise and intent
+timestamp come from `random.Random(_key(world, beat, person_id))`, where `_key` is the crc32 of `seed:beat:id` (an integer seed: about 27 us on PyPy
+against 405 us for a string seed). The apply loop hands each action a lazy `_Stream` (a `Random` built only if the action draws) keyed on
+`seed:beat:actor:action`; repeats take a plain float from the same crc32 (0.5 us). `apply_instant` keeps its own string seed (rare).
+- Cost, interleaved A/B on PyPy, demo seed, 5 days, warm seconds a day: before 5.95 / 5.56 / 6.04 (mean 5.85), after 5.86 / 5.96 / 6.11 (mean 5.98),
+  about +2.2%, inside the 3% target and inside the run-to-run noise (about 15%).
+- Digests moved once, as the design says: age `fb89ded8f8cf3c92` to `daa136830c61cf9b`, dungeon `74f0d7076f0f2b8e` to `9fea7912a895b315`; wild did not move.
+- Smoke, 3 seeds, 10 days (`after_t11_g10.json`): 33 of 33 checks against the baseline.
+- `tests/test_streams.py`: same seed same story; the key is pure; the stream is lazy and equals `Random(_key)`; a person's choice does not depend on
+  whether an unrelated villager exists in another region.
+
+**T12, the LOD engine, no savings yet (2026-12-18).** `src/worldgod/lod.py` keeps the focus set and the tiers; nothing reads a tier yet, so behaviour
+is unchanged (all three digests unchanged on PyPy with `RUN_SLOW=1`).
+- `lod.update` runs once per action window in `run_cycle`, before positions. Focus is awake controlled characters (not held, not stand-in) at their
+  site or zone, a character away in a dungeon at its mouth zone, and the next stop of a trip. `focus: regions` uses the main settlement of each named
+  region. A site or zone stays live for `demote_after` beats after it leaves focus; tiers are 0 (focus site/zone), 1 (region of a live place, or within
+  `near_steps` zones), 2 (rest). No player and no designer regions means everyone is tier 1 (D4).
+- `world.lod` is saved; an old save without it counts everyone as tier 1. `lod:` block in `content/config.yaml`, checked by `places_problems`.
+- The harness rows carry a `tiers` census. `tests/test_lod.py` (15): defaults, no player, switches off, tier counts, near_steps, held/stand-in,
+  trip, dungeon, two players, demotion delay, designer regions, same-seed repeat, save and load, old save, config checks.
+
+**T13, what the far tier does (2026-12-18).** Built as designed, with these differences, each stated.
+- *Deciding.* A far person who chooses an action that commits (a shift of work, a realm lever: natural duration over one window) is held to it
+  for at least `far_every` beats (`commitments.commit(..., far=N)`; the action is done again on each of their own beats, as before, and the
+  lumpable ones once for the stretch, T14). A far person with no commitment at all (just gone far, or an interrupt ended it) takes a first stretch of
+  a length of their own, from one window to `far_every` (`lod.far_length`), so a day's far decisions spread over the whole day. **A choice that does
+  not commit** (a counter, a fight or a contest, a choice of nothing) **is scored again on the next beat, far or near**: my first build held
+  those for a day too, and the 100-day run showed far regions losing fewer people (a far region held its population while the same region with the
+  level of detail off was cut to a third by the day-50 war), so a far region must keep its fights and its trade at the rate it had. Measured:
+  decisions a day fall about 25% for a far person (2.2 against 2.9), not the 10-fold the table in 4.3 hoped for; the saving is in what a day's
+  repeats cost, which is T14.
+- *Positions.* A far person is not placed by the clock and is not sent to a venue (`settle` and `go_before` skip them). Two things are still done:
+  nobody far is left behind their own door (`_far_stand`: at the workplace, else the square of their home site, so the same-place rule does not
+  hold a far smith or a far target out of reach for ever on the strength of the hour they were last looked at), and **a far person whose action
+  moved their region is placed in the new one** (a spreading brood, a caravan). The parity run found that the first build skipped that second one
+  for far people: far brood spread into a region and stayed standing in the one they left, so the Crown's hunters there never met them (6 hunted
+  brood deaths in thornpass over 20 days with the level of detail off, none with it on; a regression test now holds it). **Tier 1 is left exactly as
+  today**, not placed at "site level only" as 4.3 says: tier 1 is also what the world is when there are no tiers, and a half-placed tier 1 would
+  have made `focus: none` differ from the baseline for no measured gain.
+- *Candidate lists.* A far person's lists come from the site index through `site_of` (their home site) exactly as everyone's do. What I added is the
+  memo in `agents._candidate_targets.people()`: a CPU at the site rule reads one list per (region, site, kind) per decision phase instead of running
+  `here_ok` over the region's people for every asker (`tests/test_g10_index.py` shows the lists equal `here_ok`'s). Results are bit for bit what they
+  were; about 10% off a day at every tier, and it is what keeps the far tier's decisions cheap.
+- *Promotion.* `lod.update` compares the far regions before and after the window's foci: a region that has become near has its people's
+  commitments cleared (`interrupt(npc, "promoted")`), they keep their `decide_offset`, and the same window's positions pass places them where the
+  clock says. Demotion has the `demote_after` delay (T12).
+- Digests: none of the three moved (their worlds have no live focus, so nobody is far). Tests: `tests/test_lod_far.py` (10): scored less often
+  than a near person; spread over the day; not left behind a door; found by the home site; a far commitment runs and an interrupt ends it; a far
+  choice holds for the stretch and a counter does not; promotion drops the commitment, keeps the beat and places them; a player coming near makes
+  no burst of events; the same action from the same state leaves the same stock, coin and treasuries whether the actor is far or near; a far
+  person who moved region is placed in the new one.
+
+**T14, lumps (2026-12-18).** The measure asked: the far tier alone saved about 7% of a day at 83% far, because what a day costs is the repeats of
+four trade actions (`farm_fields`, `peddle_goods`, `repair_for_coin`, `tend_sick`: 2,360 of 13,700 applications a day and 1.8 s of the 2.5 s of
+applying), each of which makes every customer in the region pay (`pay_from_locals`, over 100 people each time). So:
+- `lod.lumpable` in `config.yaml` lists the actions a far person does once for a stretch (a config list, not a flag in `actions.yaml`, which this
+  work does not touch). When a far person chooses one, the application stands for the repeats of their stretch (its beats divided by the window, at
+  most what the region's stock would have allowed one by one); the amounts of `earn`, `stability`, `region_produce` and `region_consume` and the
+  experience are multiplied, and their own repeats in the stretch are skipped (`commit["lumped"]`). `places_problems` refuses an action that has a
+  target, is instant, or has any other effect.
+- A lump is paid at the start of the stretch, not the end. An interrupt (a purse run dry, a blow) leaves the person paid for repeats that did not
+  happen; a lump also does not stop at the realm-wide limits the repeats test one by one (`realm_below` grain 200 for the fields, `realm_above`
+  grain 100 for peddling), so it can overshoot them by up to a stretch's worth for one person.
+- `tests/test_lod_lumps.py` is what decides what may be listed: on five worlds a lump of 8 and eight repeats leave the same stock and stability and
+  the same coin to the third decimal (`tend_sick` 22.950 for both; `farm_fields` 7.370 for both). Taking lumps out of the 100-day far runs made no
+  visible difference to any region's population, so they are not what moves a far region.
+
+**T15, scale run and parity (2026-12-18).** `tests/balance/scale.py` multiplies the world's people (`harness.py --people N`; `tests/test_scale_generator.py`):
+every ordinary person is copied in their own region with a new id, no home and no commitment, never as a leader, and their coin counted as minted.
+It multiplies density, not the map: the same seven regions hold five times the people, so a region's customers, scans and levies grow with it.
+Read the table with that in mind: it is harsher than a world that grows by adding regions. Demo seed, PyPy 3.12, nothing else running, seconds
+for the last of the days run (warm; day 1 is the interpreter warming up, 2 to 3 times slower). The centre is `lowmere`. `near_steps 2` leaves 21% of
+people far (the demo map is small: most regions are within two squares of each other); `near_steps 0` leaves 83% far.
+
+| People | Level of detail off | `near_steps 2` (21% far) | `near_steps 0` (83% far) | Off, ms per person per day |
+|---|---|---|---|---|
+| 689 (x1) | 4.55 s | 4.42 s | 3.74 s (-18%) | 6.6 |
+| 1,335 (x2) | 12.6 s | 13.1 s | 9.0 s (-29%) | 9.4 |
+| 3,277 (x5) | 61.8 s | 61.3 s | 40.1 s (-35%) | 18.9 |
+| 4,897 (x7.5) | 130 s | not run | 75.6 s (-42%) | 26.6 |
+
+What this says, plainly:
+- The budget in 4.7 is **not met**. Off, a day costs about 6.6 ms a person at the size the game has today and 27 ms a person at 4,900 in these seven
+  regions: the cost is quadratic in a region's people (every trade action makes every customer in the region pay, every decision scans the region's
+  people for targets). The far tier takes a day at 4,900 people from 130 s to 76 s; it does not bring a far person near the 0.4 ms the estimate
+  hoped for (about 13 ms at 4,900 with 83% far). With a player in a region of 600 and the rest far the day is about the size of today's at 600 plus
+  a far crowd that still costs a good part of what it did.
+- Before the lumps and the candidate memo the same x5 world cost 81 s off and 52 s at `near_steps 0`; the memo made every tier cheaper
+  (a x5 day off went from about 90 to 62 s), the lumps made the far one cheaper still.
+- Where the rest goes (CPython profile at x3, 83% far, before the last inlining, so the shares are approximate): choosing, about 55%, of which the
+  candidate lists (`here_ok` over a region's people for each kind) about 30% of the whole day; applying about 35%, of which the trade actions that are
+  not lumped (a far person's counter trades, `recruit_commoner`, the realm levers) and `requirements_met`. The next levers, in order: keep the
+  candidate lists across the beats of a window instead of rebuilding them each beat (they change only when someone moves or dies); a region index
+  for `pay_from_locals` so a trade does not walk every customer; and a world that grows by adding regions, which is what the game will do.
+- Determinism: `tests/test_determinism_lod.py` (slow) pins a one-day run with most of the world far; CPython 3.13 and PyPy 3.12 give the same
+  digest, `492441052813e859`. The three older digests did not move.
+- LOD parity (`tests/balance/parity.py`, then `compare.py` on the same two files), 3 seeds, level of detail off against centred on `lowmere`:
+  at day 10, every region within 10% and the whole-world checks 33 of 33 at `near_steps 0` and at 2. At day 100 see T16.
+
+**T16, the final bar: 100 in-game days, 3 seeds (2026-12-19).** Four runs of the three seeds (`demo`, `alpha`, `beta`), 100 days each (24,000 beats), final settings:
+the tree before G10 (commit `6a97c42`, run with the same harness: `pre100_g10.json`), the tree now with the level of detail off (`after_t16_off_g10.json`),
+and now centred on `lowmere` with `near_steps 2` (21% far) and `near_steps 0` (83% far) (`after_t16_lod_g10.json`, `after_t16_lod0_g10.json`).
+The centre is a stand-in for a player, since the harness has none; with no player and `focus: players` nobody is far and a run is the "off" row.
+
+| Run | Population day 100 (demo, alpha, beta) | Famine events | Deaths a day, days 4 to 100 | Checks against pre-G10 | Checks against off |
+|---|---|---|---|---|---|
+| Before G10 | 505, 557, 501 | 58, 55, 58 | 8.9, 7.9, 11.6 | | |
+| G10 rules, off | 551, 557, 554 | 56, 56, 58 | 7.8, 9.5, 8.8 | 26 of 27 (beta population +10.6%, limit 10%) | |
+| `near_steps 2` (21% far) | 551, 533, 566 | 56, 55, 59 | 7.3, 9.3, 9.4 | 26 of 27 (beta +13%) | 27 of 27 |
+| `near_steps 0` (83% far) | 532, 554, 584 | 56, 56, 56 | 6.9, 7.2, 6.2 | 25 of 27 (beta +17% and deaths a day 11.6 to 6.2) | 27 of 27 |
+
+Warm seconds a day at the demo's size: 6.4 before G10, 5.7 to 6.0 with the rules, 5.0 at `near_steps 2`, 5.1 to 5.4 at `near_steps 0` (the machine's noise is about 15%).
+Coin burned a day is 199 to 200 in every run; coin minted within 1%; the action mix moves at most 2 points (group `realm`) against the same seed; the
+Crown's treasury is spent to nothing by day 100 in every run, so the treasury check does not apply (it needs a baseline over a tenth of the start).
+
+What to read from it:
+- **The rules (A and B) lift the population at day 100 by about 7% on average (+9% demo, 0 alpha, +10.6% beta) and cut the deaths a day outside
+  famine days** (demo 2.75 to 1.84; alpha and beta flat). A fight now needs the same site, so fewer happen. This is the "CPU deaths too low" question
+  of D6, and Daryl's "challenge over safety" rule makes it his to judge; the lever is the `meeting chance` in D6 (a CPU that has no one at its own
+  site sometimes meets someone in the street), not built.
+- The beta seed's baseline is the low one of the three (501 against 505 and 557); with G10 the three seeds end at 551, 557, 554. Part of the
+  beta "fail" is the baseline's own spread, which is why I report it as a fail rather than adjust the tolerance.
+- **The level of detail itself stays inside the tolerances:** 27 of 27 against the same seeds with it off, at both settings, at day 100, and at day 10
+  every region is within 10%. Deaths a day fall as the far share rises (`near_steps 0`: 6.2 to 7.2 against 7.8 to 9.5 off: -12%, -25% and -30%, the beta seed
+  right at the 30% line), so a far region is a little safer than a near one.
+- **Region by region at day 100 the parity check fails** (`parity.py`: the small regions thornpass and ashford, which the day-50 to 75 war cuts
+  to 15 to 55 people in every run, differ by 8% to 57% either way between off and on; capital, 300 people, differs +5% to +13% at `near_steps 0`).
+  The direction is not the same from seed to seed or between the two settings, so I read it as the war's chance rather than a bias, but I cannot
+  prove that from three seeds; a second long run per seed would tell. (The first build did have a bias, a far region keeping its people through the
+  war; the regression it found is fixed and held by a test: see T13.)
+- Not verified: the 100-day figures use a lowmere centre only; a player who moves between regions (promotion mid-war) is covered by unit tests
+  (`test_lod_far.py`) but not by a long run. A far region's brood and the hunters that meet them were checked over 20 days, not 100.

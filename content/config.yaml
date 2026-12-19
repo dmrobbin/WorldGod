@@ -116,6 +116,15 @@ location:               # the location model: where people are, and how far apar
       hostile_in_region: site
       venue: site             # a CPU goes to the kind of place an action is done at, before it acts (the hours do not stop it: D2)
 
+lod:                    # level of detail (docs/CPUS_G10.md, section 4, lod.py): how closely the world looks at people far from the players
+  enabled: true
+  focus: players        # players (where awake players' characters are) | regions (the regions in focus_regions: the studio, scale runs) | none (everyone is near: the world as it was)
+  focus_regions: []
+  near_steps: 4         # zones from a focus that still count as near (a day's walk)
+  far_every: 240        # beats between a far person's rescoring (a day)
+  demote_after: 60      # beats a place stays as close as it was after the last time it was in focus (five windows)
+  lumpable: [farm_fields, peddle_goods, repair_for_coin, tend_sick]   # actions a far person does once for a whole stretch, with the amounts times its repeats (lod.py; tests/test_lod_lumps.py shows each is linear)
+
 balance:
   decay: 0.1            # how fast Order/Chaos drift back toward equilibrium each cycle
   equilibrium: 0

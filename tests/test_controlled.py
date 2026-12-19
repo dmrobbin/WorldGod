@@ -35,7 +35,7 @@ def test_a_controlled_character_takes_no_cpu_action(content):
     intents = []
     for beat in range(content.config["time"]["clocks"]["action_every"]):  # everyone's own beat comes round once in a window
         world.cycle = beat
-        intents += _npc_intents(world, content, random.Random(1))
+        intents += _npc_intents(world, content)
     assert intents  # the others did choose
     assert all(intent.actor_id != villager.id for intent in intents)
     assert all(decision.npc_id != villager.id for decision in world.decisions)

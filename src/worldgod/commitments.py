@@ -76,11 +76,19 @@ def duration(content, action_id: str) -> int:
     return int(groups.get(action.get("group"), c.get("default", 0)))
 
 
-def commit(world, content, npc, action_id, target_id, beat: int) -> None:
+def commit(world, content, npc, action_id, target_id, beat: int, far: int = 0) -> None:
     """Commit a person to what they just chose, for its duration. A choice that lasts no longer than the window commits to nothing: they
-    will decide afresh on their next beat in any case. `action_id` None is the choice of nothing (idle)."""
+    will decide afresh on their next beat in any case. `action_id` None is the choice of nothing (idle).
+    A far person (`far` > 0: the beats a far choice holds them for, lod.far_length; docs/CPUS_G10.md 4.3) who chooses an action that commits is held
+    to it for that long at least (it is done again on each of their beats, as before, and the config's lumpable ones are done once for the stretch).
+    A choice that does not commit (a counter, a fight, a contest: its situation moves) and a choice of nothing are as for everyone: they are scored
+    again on their next beat, so a far region keeps its fights and its trade at the rate it had. An interrupt ends a commitment, and they are scored
+    on their next beat."""
     every = content.config["time"]["clocks"]["action_every"]
     d = int(cfg(content).get("idle", 0)) if action_id is None else duration(content, action_id)
+    if far and action_id is not None and d > every:
+        npc.commit = {"action": action_id, "target": target_id, "until": beat + max(d, far)}
+        return
     if d <= every:
         npc.commit = None
         return

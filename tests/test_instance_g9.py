@@ -116,7 +116,7 @@ def test_nothing_is_decided_for_a_party_that_is_away(content):
     intents = []
     for beat in range(content.config["time"]["clocks"]["action_every"]):  # each person's own beat comes round once in a window
         world.cycle = beat
-        intents += _npc_intents(world, content, random.Random("x"))
+        intents += _npc_intents(world, content)
     assert intents
     assert not [i for i in intents if i.actor_id in (hero.id, mate.id)]
 

@@ -15,6 +15,7 @@ and, for the CPU-in-the-world work (docs/CPUS_G10.md, 5.2), with the instruments
   - coin: coin burned and minted that day, and the burned coin by reason
   - mean_wealth, adventurer_level (mean level of people tagged adventurer), guild_purses
   - commitments: decisions, repeats, idle and interrupts that day
+  - tiers: how many people were in each level-of-detail tier (0 present, 1 near, 2 far) at the end of the day
   - seconds: real seconds the day took, and seconds_by_stage (the cycle's own stages)
 `--time-only` runs with no instruments at all and prints only seconds per day, for a clean speed figure.
 
@@ -23,6 +24,9 @@ Run it:
   python tests/balance/harness.py --seeds demo alpha --days 5
   python tests/balance/harness.py --content content_staging --out before.json
   python tests/balance/harness.py --time-only --seeds demo --days 3
+  python tests/balance/harness.py --seeds demo --focus region_id      (the level of detail centred on one region: the others are far)
+  python tests/balance/harness.py --seeds demo --focus                (the level of detail off)
+  python tests/balance/harness.py --seeds demo --people 5 --time-only  (five times the people, for the cost at scale)
 
 A day is 240 beats, so 3 days is 720 beats. The output is printed as a table and, with --out, saved as JSON.
 """
@@ -38,6 +42,11 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
 from worldgod import commitments, cycle  # noqa: E402
+
+try:  # the level of detail is G10's; a tree from before it (the baseline for a long run) has none
+    from worldgod import lod  # noqa: E402
+except ImportError:
+    lod = None
 from worldgod.content import build_world, load_content  # noqa: E402
 from worldgod.cycle import run_cycle  # noqa: E402
 from worldgod.schedule import calendar, day_beats  # noqa: E402
@@ -70,7 +79,7 @@ class _Instruments:
 
         def apply(intent, world, content, rng, n):
             if intent.source == "npc":
-                inst.actions[intent.action_id] += 1
+                inst.actions[intent.action_id] += int((intent.payload or {}).get("lump", 1))  # a far person's lump stands for its repeats
             return inst._orig_apply(intent, world, content, rng, n)
 
         def stage(progress, label):
@@ -100,9 +109,15 @@ class _Instruments:
         return got
 
 
-def run_seed(content, seed: str, days: int, instruments: bool = True) -> list[dict]:
+def run_seed(content, seed: str, days: int, instruments: bool = True, lod_settings: dict | None = None, people: float = 1.0) -> list[dict]:
     """One row per in-game day for one seed. With `instruments` the rows also carry the extra figures listed at the top of this file."""
     world = build_world(content, seed)
+    if lod_settings:  # a centre for the level of detail (there is no player here): its own copy of the settings, the content's stay as they are
+        world.settings = {**world.settings, "lod": {**(world.settings.get("lod") or {}), **lod_settings}}
+    if people != 1.0:  # a bigger world for measuring (scale.py)
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from scale import multiply
+        multiply(world, people)
     rows = []
     famine_seen = 0
     dead_seen = 0
@@ -170,6 +185,7 @@ def run_seed(content, seed: str, days: int, instruments: bool = True) -> list[di
                     "adventurer_level": round(sum(adventurers) / len(adventurers), 2) if adventurers else 0.0,
                     "guild_purses": {g.id: round(g.purse, 1) for g in world.guilds.values()},
                     "commitments": dict(sorted(delta.items())),
+                    "tiers": {str(t): c for t, c in lod.census(world).items()} if lod else {},
                     "seconds": round(seconds, 2),
                     "seconds_by_stage": stages,
                 })
@@ -213,12 +229,21 @@ def main() -> None:
     parser.add_argument("--days", type=int, default=DEFAULT_DAYS)
     parser.add_argument("--content", default=str(ROOT / "content"))
     parser.add_argument("--out", default="")
+    parser.add_argument("--focus", nargs="*", default=None, metavar="REGION",
+                        help="run with the level of detail centred on these regions (lod.focus: regions); with no region named, switch it off (lod.enabled: false)")
+    parser.add_argument("--near-steps", type=int, default=None, help="with --focus: how many zones from the centre count as near (the content's lod.near_steps if left out)")
+    parser.add_argument("--people", type=float, default=1.0, help="multiply the world's people (scale.py), to measure a bigger world")
     parser.add_argument("--time-only", action="store_true", help="no instruments: print only the seconds each day took")
     args = parser.parse_args()
     content = load_content(Path(args.content))
     rows = []
+    lod_settings = None
+    if args.focus is not None:
+        lod_settings = {"enabled": True, "focus": "regions", "focus_regions": args.focus} if args.focus else {"enabled": False}
+        if args.focus and args.near_steps is not None:
+            lod_settings["near_steps"] = args.near_steps
     for seed in args.seeds:
-        rows.extend(run_seed(content, seed, args.days, instruments=not args.time_only))
+        rows.extend(run_seed(content, seed, args.days, instruments=not args.time_only, lod_settings=lod_settings, people=args.people))
     if args.time_only:
         for r in rows:
             print(f"{r['seed']:12} day {r['day']:>3}  {r['seconds']:6.2f} s  population {r['population']}")

@@ -35,7 +35,15 @@ def _candidate_targets(action: dict, npc, world: World) -> list[str | None]:
     def people():
         """Who is close enough to deal with: the region's people, as ever, or only those at the same zone, site or place."""
         here = world.people_in(npc.region)
-        return here if scope == "region" else [o for o in here if here_ok(world, npc, o, kind)]
+        if scope == "region":
+            return here
+        if scope == "site" and not getattr(npc, "controlled_by", "") and site_of(npc):
+            # a CPU at the site rule: the list is the same for everyone of the site, so it is worked out once per decision phase (G10, T13). It is
+            # `here_ok` written out for this case: the same site (`in_scope`), and one the CPU can reach (`reachable`)
+            mine = site_of(npc)
+            return world.memo(("people_site", npc.region, mine, kind),
+                              lambda: [o for o in here if (o.site or o.home) == mine and reachable(world, o, kind)])
+        return [o for o in here if here_ok(world, npc, o, kind)]
 
     if kind == "npc_in_region":
         # NPCs only steal from unprotected people; protected ones are safe from NPC crime.

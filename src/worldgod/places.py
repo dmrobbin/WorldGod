@@ -66,6 +66,7 @@ def places_problems(content) -> list[str]:
     if places is not None:
         _places_file(content, places, known, out)
     _clocks(config, out)
+    _lod(config.get("lod"), content, out)
     _world(content, places, out)
     return out
 
@@ -764,6 +765,48 @@ def _rules(where: str, rules, out: list[str]) -> None:
                 out.append(f"{where}.{audience}.{kind}: scope must be one of {', '.join(SCOPES)}, not {scope!r}")
             elif audience == "cpu" and scope == "place":
                 out.append(f"{where}.cpu.{kind}: a CPU person goes to the place for the action, so its scope is region, zone or site, not place")
+
+
+def _lod(lod, content, out: list[str]) -> None:
+    """Config `lod` (lod.py): the keys it knows, a focus mode that exists, regions that exist, and whole numbers where whole numbers go."""
+    if lod is None:
+        return
+    allowed = ("enabled", "focus", "focus_regions", "near_steps", "far_every", "demote_after", "lumpable")
+    if not _keys("config.yaml lod", lod, allowed, out):
+        return
+    if "enabled" in lod and not isinstance(lod["enabled"], bool):
+        out.append("config.yaml lod.enabled: must be true or false")
+    if lod.get("focus", "players") not in ("players", "regions", "none"):
+        out.append(f"config.yaml lod.focus: must be players, regions or none, not {lod['focus']!r}")
+    regions = lod.get("focus_regions", [])
+    if not isinstance(regions, list):
+        out.append("config.yaml lod.focus_regions: must be a list of region ids")
+    else:
+        known = set(((content.world or {}).get("regions")) or {})
+        for region in regions:
+            if known and region not in known:
+                out.append(f"config.yaml lod.focus_regions: {region!r} is not a region in world.yaml")
+    for key, floor in (("near_steps", 0), ("far_every", 1), ("demote_after", 0)):
+        if key in lod and (not _int(lod[key]) or lod[key] < floor):
+            out.append(f"config.yaml lod.{key}: must be a whole number of at least {floor}")
+    lumpable = lod.get("lumpable", [])
+    if not isinstance(lumpable, list):
+        out.append("config.yaml lod.lumpable: must be a list of action ids")
+    else:
+        from .lod import LUMP_EFFECTS
+        for action_id in lumpable:
+            spec = (content.actions or {}).get(action_id)
+            if spec is None:
+                out.append(f"config.yaml lod.lumpable: {action_id!r} is not an action")
+                continue
+            extra = sorted(set(spec.get("effects") or {}) - set(LUMP_EFFECTS))
+            if spec.get("target") or extra or (spec.get("time") or {}).get("kind") == "instant":
+                out.append(f"config.yaml lod.lumpable: {action_id!r} cannot be lumped: only an action with no target, no instant time and effects from "
+                           f"{', '.join(LUMP_EFFECTS)} is the same amount again for each repeat" + (f" (it also has {', '.join(extra)})" if extra else ""))
+    clocks = ((content.config or {}).get("time") or {}).get("clocks") or {}
+    action = clocks.get("action_every")
+    if _int(lod.get("far_every")) and _int(action) and action > 0 and lod["far_every"] % action:
+        out.append(f"config.yaml lod.far_every ({lod['far_every']}) must be a multiple of time.clocks.action_every ({action}): a far person is looked at on a window's first beat")
 
 
 def _clocks(config: dict, out: list[str]) -> None:
