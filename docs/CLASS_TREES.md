@@ -396,3 +396,122 @@ Proposal:
 - **Lifesteal on skills:** already an enchantment key; skills need it as an effect too.
 - **Resurrection:** a fallen ally returns mid-fight (Saint). It must work with the permadeath screen: a fall only
   counts once the fight ends.
+
+## Martial session 4: full drafts for the remaining combat trees (2026-12-18, for review)
+
+Daryl approved the second branches (Martial Artist, Vanguard): more class options are welcome as long as they aren't
+redundant. The **Order and Chaos Clerics are combat-caste classes**; the social priest classes stay in the noble caste
+and get a later session.
+
+### Brawler tree (knuckles, claws, maces; STR). Signature: Combo
+
+Combo: attacks marked (+1) add a combo stack (max 5); finishers spend all stacks for their bonus per stack.
+
+- **Brawler** (basic): ★ Iron Fists (1: +5% skill attack unarmed or with knuckles/claws), ★ Jab (1: 80%, +1 combo),
+  Haymaker (4: finisher, 100% +30% per stack), ★ Thick Skull (6: stun lasts 1 turn less on you), Body Blow (9: 100%,
+  the foe acts later, +1 combo), ★ Brawler's Grit (12: below 50% HP, +10% skill attack), Shove (15: 70%, foe's next
+  attack −20%, +1 combo), Second Wind (18: self, heal 15% of max HP once per fight).
+- **Juggernaut** (advanced, unstoppable bruiser): ★ Unstoppable Force (1: can't be stunned while you have 3+ stacks),
+  Juggernaut's Smash (1: finisher, 120% +35% per stack), ★ Iron Hide (8: +10% armour), Ground Shaker (15: 80% to every
+  foe, +1 combo), ★ Momentum Body (22: each stack also gives +3% damage reduction), Bull Rush (30: 150%, knocks the foe
+  to act last).
+- **Titan** (epic): ★ Titan's Frame (1: +20% max HP), Titan's Crush (1: finisher, 150% +40% per stack, stun at 5),
+  ★ Earthshaker (10: area skills +1 combo per foe hit, up to 3), ★ Colossal Strength (20: finishers ignore 25% armour),
+  Seismic Slam (35: 120% to every foe, slow), Unbreakable (50: self, take 30% less damage, 2 turns), Titan's Fall (100:
+  finisher on every foe at 200% +50% per stack).
+- **Martial Artist** (advanced, new: speed and flurries): ★ Flowing Stance (1: +8% dodge unarmed), Flurry of Blows (1:
+  3 hits at 40%, +1 combo per hit), ★ Inner Focus (8: combo stacks don't fade between fights in a dungeon run... no:
+  stacks last 1 turn longer before fading), Pressure Point (15: 90%, silence 1 turn, +1 combo), ★ Counter Stance (22:
+  counter the first melee attack each turn at 70%), Hundred Fists (30: finisher, 6 hits at 30% +5% per stack each).
+- **Grandmaster** (epic, new): ★ Perfect Balance (1: +12% dodge, +10% hit), Palm Strike (1: finisher, 150% +30% per
+  stack, ignores armour), ★ Way of the Fist (10: every 3rd skill is free and +1 extra combo), ★ Still Water (20: each
+  dodge adds a combo stack), Stunning Fist (35: 100%, stun 1 turn), Ki Surge (50: self, act twice next turn), Thousand
+  Palms (100: finisher, 10 hits at 40% +10% per stack each).
+
+### Pikeman tree (spear, pike, halberd, glaive). Signature: Reach and Set
+
+Reach: polearm skills can hit the front row from the back row (G11 rows). Set: a stance; the first foe to act this
+turn takes a hit before it acts.
+
+- **Pikeman** (basic): ★ Long Arm (1: polearm skills have Reach), ★ Pike Thrust (1: 140%), Set for Charge (4: Set
+  stance, 100% to the first foe to act), ★ Hold the Line (6: +10% armour while an ally stands beside you), Pike Stab
+  (9: 100%, bleed), ★ Keep Them Back (12: foes you hit act later), Sweep (15: 70% to two foes), Shield of Spears (18:
+  party, foes that attack the front row take 30% from you, 2 turns).
+- **Halberdier** (advanced, heavy polearm): ★ Halberd Mastery (1: +10% skill attack with a two-handed polearm),
+  Halberd Cleave (1: 110% to the target and the foe beside it), ★ Hook and Pull (8: your hits remove a foe's guard),
+  Halberd Thrust (15: 170%, pierces to the foe behind), ★ Bulwark of Steel (22: Set hits 150% and can stun), Whirling
+  Polearm (30: 90% to every foe).
+- **Dragoon** (epic, new: leaping strikes): ★ Sky Lancer (1: +12% skill attack with polearms), Jump (1: leave the fight
+  for 1 turn, untargetable, then land for 250%), ★ Dragon's Reach (10: Reach also lets you hit the back row), ★ Aerial
+  Mastery (20: Jump can't be countered and ignores 20% armour), Lance Charge (35: 180%, act first next turn), Dragon
+  Dive (50: Jump lands on every foe at 150%), Dragonfall (100: Jump for 2 turns, land for 500% on one foe and 150% on the
+  rest).
+
+### Reaver tree (axes, light and medium; chaos). Signature: Bloodlust
+
+Bloodlust: each hit adds 1 stack and each kill 3 (max 10); each stack +2% damage; stacks fade by 1 each turn you don't
+hit.
+
+- **Reaver** (basic): ★ Blood Hunger (1: Bloodlust), ★ Reaver's Cut (1: 130%, bleed), Reaver's Sweep (4: 80% to two
+  foes), ★ Savage (6: +10% skill crit chance against bleeding foes), Rend (9: 90%, heavy bleed), ★ Feast (12: skills
+  heal you for 5% of the damage dealt), Taunting Roar (15: foes target you, 2 turns), War Paint (18: self, +15% attack,
+  −10% armour, 3 turns).
+- **Marauder** (advanced, savage area): ★ Frenzy (1: at 5+ Bloodlust, act sooner), Marauder's Blow (1: 160%),
+  ★ Blood Spray (8: kills deal 50% to the foes beside the victim), Scorched Camp (15: 90% to every foe, burn),
+  ★ Thirst (22: Feast heals 10% instead of 5%), Reckless Swing (30: 220%, you take 20% more damage next turn).
+- **Ravager** (epic, new): ★ Endless Hunger (1: Bloodlust max 20), Ravaging Strike (1: 200%, +5% per stack), ★ Killing
+  Spree (10: a kill refunds your last skill's mana), ★ Death Wish (20: below 30% HP, +25% damage and Feast doubled),
+  Carnage (35: 120% to every foe, +1 stack per foe hit), Blood Rage (50: self, can't fall below 1 HP for 2 turns),
+  Red Harvest (100: 150% to every foe, heal 25% of all damage dealt).
+
+### Sentinel tree (shield, heavy armour; order). Signature: Block
+
+Block: while holding a shield, a chance to stop a blow outright (by shield weight, G11).
+
+- **Sentinel** (basic): ★ Shield Training (1: +10% block chance), ★ Sentinel's Bash (1: 100%, stun 1 turn on a crit),
+  Shield Rush (4: 90%, taunt 2 turns), ★ Stalwart (6: +10% armour), Guard Ally (9: take the next hit on one ally),
+  ★ Iron Wall (12: blocked blows give 5% max HP back), Provoke (15: every foe targets you, 1 turn), Steady (18: self, +25%
+  block chance, 2 turns).
+- **Shieldwall** (advanced, party protection): ★ Phalanx (1: allies beside you +10% armour), Shieldwall Bash (1: 120%,
+  slow), ★ Cover (8: 25% chance to take a blow aimed at an ally), Bulwark Charge (15: 130%, taunt), ★ Unbowed (22: can't
+  be knocked down or feared), Shield Wall (30: party, +20% armour, 2 turns).
+- **Bastion** (epic): ★ Living Fortress (1: +20% max HP, +10% block), Bastion Crush (1: 150%, stun), ★ Aegis (10: blocks
+  also protect the ally beside you), ★ Last Stand (20: below 25% HP, block chance doubled), Rampart (35: party, take 20%
+  less damage, 2 turns), Defiance (50: taunt every foe and take 40% less damage, 2 turns), Unbreakable Wall (100: for 3
+  turns every blow on the party is redirected to you and blocked at double chance).
+- **Vanguard** (advanced, new: offensive shield): ★ Shield Fighter (1: shield skills +15% damage), Shield Charge (1:
+  140%, act first next turn), ★ Momentum Guard (8: after a shield skill, +15% block until your next turn), Shield Slam
+  (15: 110%, stun 1 turn), ★ Spearhead (22: the first skill each fight deals +50%), Breakthrough (30: 120%, the foe's
+  armour −25% for 3 turns).
+- **Warden of the Line** (epic, new): ★ Line Breaker (1: +15% skill attack with a shield), Ram (1: 180%, the foe acts
+  last), ★ Rally Point (10: each foe you stun gives the party +5% attack, up to 15%), ★ Iron Advance (20: block chance also
+  adds to your hit chance), Shield Storm (35: 100% to every foe, slow), Vanguard's Oath (50: party, +15% attack and armour,
+  2 turns), Unstoppable Advance (100: 3 shield charges at 150% each on random foes, each stunning).
+
+### Cleric trees (combat caste, WIS). Signature: Devotion
+
+Devotion: healing or smiting adds stacks (max 5); prayers spend them for stronger effects. The Order and Chaos Clerics
+are two separate basic classes, tied to the world's order and chaos scores.
+
+- **Order Cleric** (basic, heals and buffs): ★ Devotion (1), ★ Healing Light (1: heal one ally, +1 devotion), Purify (4:
+  remove a debuff), ★ Faithful Shield (6: your heals also give a small ward), Blessing (9: party, +10% armour, 3 turns),
+  ★ Mending Prayer (12: spend devotion, heal every ally, +10% per stack), Smite (15: holy damage to one foe), Sanctuary of
+  Light (18: one ally can't fall below 1 HP for 1 turn).
+- **High Priest** (advanced, Order): ★ Radiance (1: heals +15%), Greater Heal (1: big heal on one ally), ★ Blessed Ground
+  (8: allies regenerate a little each turn), Holy Ward (15: party ward), ★ Shepherd (22: an ally below 30% HP gets your
+  heals at +30%), Prayer of Mending (30: spend devotion, a heal that jumps to 3 allies).
+- **Saint** (epic, Order): ★ Saint's Grace (1: heals +25%), Divine Light (1: heal all allies), ★ Miracle Worker (10:
+  devotion max 8), ★ Halo (20: party takes 10% less damage), Resurrection (35: a fallen ally returns at 30% HP, once per
+  fight), Divine Intervention (50: one ally is invulnerable for 1 turn), Ascension (100: every ally fully healed and
+  cleansed; fallen allies return at 50%).
+- **Chaos Cleric** (basic, damage and buffs): ★ Devotion (1), ★ Smite (1: holy damage, +1 devotion), Brand (4: holy
+  burn, 3 turns), ★ Zeal (6: +10% spell damage while you have devotion), Battle Prayer (9: party, +10% attack, 3 turns),
+  ★ Wrath (12: spend devotion, holy damage to every foe +15% per stack), Penance (15: the foe takes more damage the more
+  it attacks), Mend Wounds (18: a small heal on yourself).
+- **Inquisitor** (advanced, Chaos): ★ Judgement (1: +15% damage to debuffed foes), Condemn (1: heavy holy damage,
+  silence 1 turn), ★ Interrogate (8: your debuffs last 1 turn longer), Purging Flame (15: holy burn on every foe),
+  ★ Fervour (22: each kill gives 2 devotion), Verdict (30: spend devotion, heavy damage, +20% per stack).
+- **Grand Inquisitor** (epic, Chaos): ★ Sentence (1: +25% damage to foes below 50% HP), Execute (1: holy damage, double
+  below 25% HP), ★ Inquisition (10: devotion max 8), ★ Unrepentant (20: your holy burns spread when the foe falls), Pyre
+  (35: holy fire on every foe, burn), Zealot's Fury (50: self, spells free for 2 turns), Final Judgement (100: every foe
+  below 30% HP falls; the rest take heavy holy damage).
