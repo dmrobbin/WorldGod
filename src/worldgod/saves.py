@@ -85,10 +85,12 @@ def save(world: World, name: str, *, trim: bool = False, compress: bool = False)
         target.content = copy.copy(world.content)
         target.content.config = target.settings
     index, target.place_index = target.place_index, None  # derived from positions and rebuilt on demand, so never saved
+    by_site, target.site_index = target.site_index, None
     try:
         data = pickle.dumps(payload, protocol=pickle.HIGHEST_PROTOCOL)
     finally:
         target.place_index = index
+        target.site_index = by_site
         if seats is not None:
             target.settings["seats"] = seats
     if compress:

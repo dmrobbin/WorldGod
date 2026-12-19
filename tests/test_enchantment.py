@@ -18,7 +18,9 @@ CONTENT_DIR = Path(__file__).resolve().parents[1] / "content"
 
 @pytest.fixture
 def content():
-    return load_content(CONTENT_DIR)
+    c = load_content(CONTENT_DIR)
+    c.config["location"]["rules"]["cpu"] = {}  # these tests are about the enchantment's own rules, with people placed by region; where a CPU must stand to do it is tests/test_cpu_scope_kinds.py
+    return c
 
 
 class Always(random.Random):

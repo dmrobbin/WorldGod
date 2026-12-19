@@ -762,6 +762,8 @@ def _rules(where: str, rules, out: list[str]) -> None:
                 out.append(f"{where}.{audience}: {kind!r} is not a target kind (or venue)")
             if scope not in SCOPES:
                 out.append(f"{where}.{audience}.{kind}: scope must be one of {', '.join(SCOPES)}, not {scope!r}")
+            elif audience == "cpu" and scope == "place":
+                out.append(f"{where}.cpu.{kind}: a CPU person goes to the place for the action, so its scope is region, zone or site, not place")
 
 
 def _clocks(config: dict, out: list[str]) -> None:

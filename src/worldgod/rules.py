@@ -7,7 +7,7 @@ from __future__ import annotations
 from .gear import claimable, equip, forge, fully_equipped, on_ground, sell
 from .money import customers_coin
 from .model import NPC, World, clamp
-from .locations import here_ok, scope_for
+from .locations import here_ok, scope_for, temple_in_site
 from .schedule import shielded
 from .relations import get_relation
 from .progression import prerequisites_met, training_cost  # progression imports only model, so this cannot loop
@@ -411,8 +411,11 @@ def requirements_met(action: dict, actor, world: World, target_id: str | None = 
             return "her own shrine"
         if temple.region != actor.region and temple.region not in world.regions[actor.region].neighbors:
             return "too far away"
-        if scope_for(world, actor, kind) == "place" and (not temple.place or temple.place != actor.place):
+        scope = scope_for(world, actor, kind)
+        if scope == "place" and (not temple.place or temple.place != actor.place):
             return "you are not at that shrine"
+        if scope == "site" and not temple_in_site(world, actor, temple):
+            return "that shrine is not in this settlement"
     elif kind == "npc_in_region":
         target = world.npcs.get(target_id)
         if target is None:

@@ -20,7 +20,9 @@ class Always(random.Random):
 
 @pytest.fixture
 def content():
-    return load_content(CONTENT_DIR)
+    c = load_content(CONTENT_DIR)
+    c.config["location"]["rules"]["cpu"] = {}  # these tests are about the commission's own rules, with people placed by region; where a CPU must stand is tests/test_cpu_scope_kinds.py
+    return c
 
 
 def parties(content, seed):

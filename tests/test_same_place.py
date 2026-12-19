@@ -48,11 +48,13 @@ def test_the_scopes_mean_what_they_say(world, content):
     assert locations.in_scope(world, a, a, "place")  # a person is where they are
 
 
-def test_a_kind_that_is_not_listed_is_the_regions_rule_and_the_cpus_list_is_empty(world, content):
-    assert content.config["location"]["rules"]["cpu"] == {}
+def test_a_kind_that_is_not_listed_is_the_regions_rule_and_the_cpus_list_holds_only_site_kinds(world, content):
+    listed = content.config["location"]["rules"]["cpu"]  # G10 switches the CPU's kinds on one at a time, always at the site (docs/CPUS_G10.md)
+    assert set(listed.values()) <= {"site"}
     cpu = next(n for n in world.npcs.values() if n.cls == "swordsman" and not n.controlled_by)
     for kind in ("smith_in_region", "npc_in_region", "venue", "something_new"):
-        assert locations.scope_for(world, cpu, kind) == "region"
+        assert locations.scope_for(world, cpu, kind) == listed.get(kind, "region")
+    assert locations.scope_for(world, cpu, "something_new") == "region"
     hero = _hero(world, content, f"{CAPITAL}/square-1")
     assert locations.scope_for(world, hero, "smith_in_region") == "place" and locations.scope_for(world, hero, "something_new") == "region"
 

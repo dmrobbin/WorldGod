@@ -79,8 +79,28 @@ def enlist(world, content, guild, n: int) -> list:
     return joined
 
 
+def _inn_for(world, content, guild, person):
+    """The inn, and the keeper who is paid, where a CPU adventurer takes a room (G10, decision D9): the inn of the settlement they belong to,
+    else the inn of the guild's own; None if config guild.rest_at is not "inn" or neither has a keeper (a region with no inn keeps the old path)."""
+    if _cfg(content).get("rest_at", "guild") != "inn":  # (a save made before G10 carries its own config: it rests at the guild, as it did)
+        return None
+    from .locations import active, first_place, site_of
+    from .sleeping import keeper_of
+    if not active(world, content):
+        return None
+    guild_place = world.places.get(getattr(guild, "place", ""))
+    for site_id in (site_of(person), guild_place.site if guild_place else ""):
+        site = world.sites.get(site_id)
+        inn = first_place(world, site, "inn") if site else ""
+        keeper = keeper_of(world, inn) if inn else None
+        if keeper is not None and keeper.id != person.id:
+            return site_id, inn, keeper
+    return None
+
+
 def rest_at_guild(world, content, guild, n: int) -> None:
-    """Hurt adventurers pay the guild for a full rest. Those who cannot pay go without."""
+    """Hurt adventurers pay for a full rest: the keeper of an inn where they are (G10), or the guild when there is no inn to go to. Those who
+    cannot pay go without."""
     cfg = _cfg(content)
     for person in roster(world, guild):
         combatant = combatant_of_person(world, person)
@@ -88,7 +108,14 @@ def rest_at_guild(world, content, guild, n: int) -> None:
             continue
         if _balance(world, ("person", person.id)) < cfg["inn_cost"]:
             continue
-        transfer(world, ("person", person.id), ("guild", guild.id), cfg["inn_cost"], "a room at the guild")
+        inn = _inn_for(world, content, guild, person)
+        if inn is not None:
+            site_id, place, keeper = inn
+            transfer(world, ("person", person.id), ("person", keeper.id), cfg["inn_cost"], "a room at the inn")
+            from .locations import put_here
+            put_here(world, person, site_id, place)  # they went to the inn for it
+        else:
+            transfer(world, ("person", person.id), ("guild", guild.id), cfg["inn_cost"], "a room at the guild")
         person.hp = -1.0  # hit points back to full
         from .mana import rest as mana_rest
         mana_rest(world, person)

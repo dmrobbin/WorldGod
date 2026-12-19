@@ -582,6 +582,7 @@ class World:
     graves: dict = field(default_factory=dict)                  # id of a dead player character -> the record of its death
     next_character: int = 0     # counts the characters players have made, so a new character's id is never reused
     place_index: dict | None = None  # derived: place id -> the ids of the people there. Never saved. Rebuilt on demand.
+    site_index: dict | None = None   # derived: site id -> the ids of the people there (at a place of it or in its open ground). Never saved. Rebuilt with the place index.
     laid_low: set = field(default_factory=set)  # factions keeping out of sight this cycle
     wage_bills: dict | None = None  # faction -> wage bill, held only while NPCs choose (see cycle._npc_intents)
     region_npcs: dict | None = None  # region -> its people, sorted by id, held only while NPCs choose (see cycle._npc_intents)

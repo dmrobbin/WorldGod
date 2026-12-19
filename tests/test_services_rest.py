@@ -318,16 +318,17 @@ def test_a_meeting_does_not_stop_a_night_or_the_going_to_bed(town, monkeypatch):
     try:
         real, calls = session._watch, {"n": 0}
 
+        ruler = next(n for n in sorted(world.npcs.values(), key=lambda n: n.id) if n.role == "leader" and not n.controlled_by)  # someone who matters (session.who_matters)
+
         def meeting_every_beat(w, person, pid, look_for_dungeons=False):  # someone new turns up in each beat of the skip
-            row = real(w, person, pid, look_for_dungeons)
             calls["n"] += 1
-            if calls["n"] % 2 == 0:
-                row["met"] += 1
-            return row
+            if calls["n"] % 2 == 0:  # (the second look of a beat: the character has now met the ruler, as note_met would have written down)
+                person.met = [*(person.met or []), ruler.id]
+            return real(w, person, pid, look_for_dungeons)
         monkeypatch.setattr(session, "_watch", meeting_every_beat)
         answer = session.skip("p1", choose={"sleep": "inn"})
         assert answer["stopped_because"] == "done" and answer["beats"] > 40 and hero.asleep_until < 0
-        # an awake wait is still stopped by a new face
+        # an awake wait is still stopped by a new face that matters
         calls["n"] = 0
         awake = session.skip("p1", until={"beats": 30})
         assert awake["stopped_because"] == "met" and awake["beats"] == 1

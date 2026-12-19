@@ -355,3 +355,58 @@ now sees people that have moved to a place for an action, and that is the same d
   beyond naming the dependency.
 
 **Approved by Daryl (2026-12-18):** D1 to D11 as recommended.
+
+
+## Build log
+
+**T0 (2026-12-18).** `tests/balance/harness.py` now takes the instruments of 5.2 (per-region population, births, action counts and groups, coin
+burned and minted per day, mean wealth, adventurer level, guild purses, commitment counters, seconds per stage) and `--time-only` for a clean
+seconds-per-day. Baseline: `tests/balance/before_g10.json` (3 seeds, 10 days, demo / alpha / beta). Day 10 population 669 / 667 / 672, four
+famine events each (all on day 7, about 40 deaths that day), crown treasury 9019 / 9000 / 8821, brood 247 / 300 / 278, mean deaths per day
+over days 4 to 10 of 6.7 / 7.1 / 7.4. Note for T10: that death mean is almost all the day-7 famine, so the 30% tolerance there really tests
+the famine. Clean time per warm day on PyPy: about 5 to 6 s (the machine is noisy, about 15%).
+
+**T1 (2026-12-18).** `site_index` / `people_on_site` beside the place index (derived, dropped with it, never saved); `human_in_region` and
+`hostile_in_region` lists are built once per region per decision phase instead of scanning everyone per decision. Same results (the 30-row
+10-day run is identical to the baseline, three digests unchanged, `tests/test_g10_index.py`). In-process A/B on the demo seed: warm day
+6.7 / 5.5 s before, 4.7 / 4.4 s after, about 20% faster. Caching the positions pass's `_Pass` was measured and left out: it costs 0.12 s a day
+(about 2%), not worth a staleness risk.
+
+**T2 to T9 (2026-12-18).** `locations.site_of`, `reachable`, `here_ok` at scope site for a CPU, `go_before` (a CPU goes to the target's place, or to
+the kind of place an action is done at, before the action applies; not when asleep at home, not for a player), `put_here`, `temple_in_site`;
+`cycle._apply_action` calls `go_before` for an NPC intent; `places._rules` refuses a CPU scope of `place`. Switched on one at a time in
+`config.yaml location.rules.cpu`: smith and enchanter (T3), trainer, healer, rival temple (T4), noble and commoner (T5), theft and human (T6),
+hostile (T7), venue (T8); and `guild.rest_at: inn` (T9: a hurt CPU adventurer goes to the inn of its own settlement and pays the keeper
+through the ledger; the guild keeps the old path when there is no keeper, and a config without the key rests at the guild). Each step ran
+3 days on 3 seeds against the baseline with `tests/balance/compare.py`; every step passed every check.
+What I found on the way:
+- Almost no CPU action takes a person target. Over 10 days on the three seeds (about 404,000 NPC actions) the person-target kinds are about
+  3,400 recruit_commoner, 990 hostile (holy_hunt and skill strikes), 190 steal, 11 train_with and none for smith, enchanter, healer, rival
+  temple or noble. So T3 changed nothing at all, and the rule's weight is in recruiting, hunting and theft. 87% of NPC actions have a venue:
+  that is what T8 touches.
+- One shared random stream means any single change in who is a candidate moves every draw after it, so a step shows noise on everything,
+  not only on the action it changes. The tolerances are what to read; per-person streams (T11) are what will make a step's effect clean.
+- The site rule needs "reachable": a person behind their own door (home place) is not a candidate, and a service at a bench (smith,
+  enchanter, healer) needs the provider at their workplace with the place open, as a player's commission already does.
+- A CPU must not pick a player's character as its master, smith, enchanter or healer: the fee would move coin to the player (the
+  `test_player_coin_shield` invariant; with a small site pool it happened). `agents._cpu_may_deal_with` keeps the player shield.
+- The older `Player` record (the scripted age's two players) stands nowhere: `scope_for` gives it the region rule.
+- Venue at the site (D2: a person on shift may step out) brings guards and clerks to the gate and hall. A player standing there now
+  meets new faces sooner, and each new face stops a skip ("met"). Three hunt tests had to run with the venue off for that reason; it is a
+  play-feel point for Daryl to look at, not a bug.
+
+**T10, the smoke checkpoint (2026-12-18).** 3 seeds, 10 days, all rules on, against `before_g10.json` (`tests/balance/after_t10_g10.json`,
+`python tests/balance/compare.py tests/balance/before_g10.json tests/balance/after_t10_g10.json`): 33 of 33 checks pass.
+
+| Seed | Pop day 10 (base, now) | Famine events | Crown treasury | Brood treasury | Deaths/day days 4-10 | without the famine day | Largest action-group move |
+|---|---|---|---|---|---|---|---|
+| demo | 669, 661 | 4, 4 | 9019, 9003 | 247, 280 | 6.71, 7.14 | 1.00, 1.00 | realm -1.1 points |
+| alpha | 667, 672 | 4, 4 | 9000, 8920 | 300, 280 | 7.14, 7.29 | 0.83, 1.00 | realm -1.5 points |
+| beta | 672, 672 | 4, 4 | 8821, 8827 | 278, 260 | 7.43, 8.14 | 1.17, 1.00 | realm -1.6 points |
+
+Coin burned a day within 2% on every seed; total minted identical. Warm seconds a day 5.35 / 4.55 / 4.60 against 5.31 / 4.57 / 4.49. By target
+kind (3 seeds, 10 days, before then now): recruit_commoner 3,393 then 3,188; hostile 986 then 971; theft 192 then 89 (halved: a thief now
+finds marks only in its own settlement); train_with 11 then 6. Deaths are the day-7 famine (about 45 that day) plus about one a day;
+the same-place rule did not move the one-a-day figure. Hostile actions are 0.2% of all NPC actions in this world, so there is little for the rule to remove; I did not trace the individual deaths.
+Not checked in these runs: a region famine the baseline lacks (the JSON has totals only), and the 100-day tolerances (T16).
+Digests: the 30-beat age and the scripted dungeon moved (T4 was the first step that moved them) and are re-pinned; the wild digest did not.

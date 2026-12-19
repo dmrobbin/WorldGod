@@ -21,6 +21,8 @@ from .placebuild import HALL, SETTLEMENT, home_kind_of, pick_home, primary_settl
 SLEEP_DEFAULT = (22, 6)
 MEET_LIMIT = 12      # a room this full is a crowd: standing in it meets only those who work there
 EVENING = (18, 22)   # adventurers spend the evening at the inn
+HOME_MARK = "/home:"
+BENCH_KINDS = ("smith_in_region", "enchanter_in_region", "healer_in_region")  # services done at a bench: the provider must be at work, and the work place open
 PERSON_TARGETS = ("npc_in_region", "human_in_region", "hostile_in_region", "trainer_in_region", "smith_in_region",
                   "enchanter_in_region", "healer_in_region", "commoner_in_region", "noble_in_region")
 
@@ -71,7 +73,26 @@ def place_index(world) -> dict:
             if place and not world.npcs[pid].away:  # a party inside a dungeon is not standing anywhere in the world (instance.py)
                 index.setdefault(place, []).append(pid)
         world.place_index = index
+        world.site_index = None  # the site index is rebuilt whenever the place index is
     return world.place_index
+
+
+def site_index(world) -> dict:
+    """{site id: the ids of the people of the site, sorted}: those standing there and those who live there (`site_of`). Derived like the
+    place index (it is dropped when that is, and never saved), so a lookup by site is a dictionary read, not a scan of everyone."""
+    place_index(world)  # settles whether anyone has moved since the last build
+    if world.site_index is None:
+        index: dict[str, list] = {}
+        for pid in sorted(world.npcs):
+            person = world.npcs[pid]
+            if site_of(person) and not person.away:
+                index.setdefault(site_of(person), []).append(pid)
+        world.site_index = index
+    return world.site_index
+
+
+def people_on_site(world, site_id: str) -> list:
+    return list(site_index(world).get(site_id, []))
 
 
 def people_at(world, place_id: str) -> list:
@@ -358,26 +379,102 @@ SCOPES = ("region", "zone", "site", "place")
 def scope_for(world, actor, kind: str) -> str:
     """How close two people must be for a target kind (or "venue"): region, zone, site or place. Players and CPUs have their own
     lists in config location.rules; a kind not listed is "region", which is the rule the game had before the model."""
+    if not hasattr(actor, "site"):  # the older Player record (the scripted age's two players) stands nowhere: it keeps the region's rule
+        return "region"
     rules = (world.settings.get("location") or {}).get("rules") or {}
     return (rules.get("player" if getattr(actor, "controlled_by", "") else "cpu") or {}).get(kind, "region")
 
 
+def site_of(person) -> str:
+    """The site a person belongs to for the same-site rule: the one they stand in, else the one they live in. The two are the same for
+    nearly everyone (the pass puts a CPU person in their home's site), so a person who is not placed (the far tier, 4.3 of docs/CPUS_G10.md)
+    is still found where they live. "" for someone in open country with no home."""
+    return person.site or person.home
+
+
+def reachable(world, other, kind: str) -> bool:
+    """Whether a CPU can deal with `other` where they stand now (G10, 2.1): not behind their own door, and for a service that is done at
+    a bench (the smith, the enchanter, the healer) at their workplace with the place open: the rule a player's commission already
+    follows (work.py), so an off-shift smith cannot be commissioned by anyone."""
+    place = other.place
+    if place and HOME_MARK in place:
+        return False
+    if kind in BENCH_KINDS:
+        from . import travel
+        return bool(other.workplace) and place == other.workplace and travel.is_open(world, world.content, other.workplace)
+    return True
+
+
 def in_scope(world, actor, other, scope: str) -> bool:
-    """Whether `other` is as close to `actor` as the scope asks."""
+    """Whether `other` is as close to `actor` as the scope asks. For a CPU the site is the site they belong to (`site_of`), and in a
+    land with no settlement (open country, no home) the same zone."""
     if scope == "region":
         return other.region == actor.region
     if scope == "zone":
         return bool(actor.zone) and other.zone == actor.zone
     if scope == "site":
-        return bool(actor.site) and other.site == actor.site
+        if getattr(actor, "controlled_by", ""):
+            return bool(actor.site) and other.site == actor.site
+        mine = site_of(actor)
+        if mine:
+            return site_of(other) == mine
+        return bool(actor.zone) and other.zone == actor.zone and not site_of(other)
     return bool(actor.place) and other.place == actor.place
 
 
 def here_ok(world, actor, other, kind: str) -> bool:
     """Whether a person is where `actor` can deal with them, for a target kind. With the kind's scope at "region" this is exactly
-    the old test, `other.region == actor.region`."""
+    the old test, `other.region == actor.region`. A CPU at scope "site" must also be able to reach them (`reachable`)."""
     scope = scope_for(world, actor, kind)
-    return other.region == actor.region if scope == "region" else in_scope(world, actor, other, scope)
+    if scope == "region":
+        return other.region == actor.region
+    if not in_scope(world, actor, other, scope):
+        return False
+    return reachable(world, other, kind) if scope == "site" and not getattr(actor, "controlled_by", "") else True
+
+
+def temple_in_site(world, actor, temple) -> bool:
+    """Whether a shrine stands in the site the actor belongs to (a CPU's scope "site" for `rival_temple`)."""
+    place = world.places.get(temple.place)
+    return place is not None and bool(site_of(actor)) and place.site == site_of(actor)
+
+
+def go_before(world, actor, action: dict, target_id) -> None:
+    """G10's "go, then do" (docs/CPUS_G10.md, 2.1): a CPU whose rule for this action is the site stands at the target's place, or at
+    the kind of place the action is done at, before the action applies. The move is instant. It is not made by someone asleep at home,
+    by a player's character, or when the other person is not in the actor's site; being on shift does not stop it (D2). Nothing is
+    drawn at random."""
+    if getattr(actor, "controlled_by", "") or not actor.zone or HOME_MARK in actor.place:
+        return
+    kind = action.get("target")
+    if kind == "rival_temple" and scope_for(world, actor, kind) == "site":
+        temple = world.temples.get(target_id)
+        if temple is not None and temple_in_site(world, actor, temple):
+            put_here(world, actor, world.places[temple.place].site, temple.place)
+        return
+    if kind in PERSON_TARGETS and scope_for(world, actor, kind) == "site":
+        target = world.npcs.get(target_id)
+        if target is not None and target.site and target.place and site_of(target) == site_of(actor) and HOME_MARK not in target.place:
+            put_here(world, actor, target.site, target.place)
+        return
+    venue = action.get("venue")
+    if not venue or venue in ("away", "target") or scope_for(world, actor, "venue") != "site":
+        return
+    site = world.sites.get(site_of(actor))
+    if site is None:
+        return
+    place = actor.workplace if venue == "work" and actor.workplace in world.places else first_place(world, site, venue) if venue != "work" else ""
+    if place:
+        put_here(world, actor, site.id, place)
+
+
+def put_here(world, person, site: str, place: str) -> None:
+    """Stand a CPU person at a place of a site, at once. (`put` is the player's: it also records visits.)"""
+    s = world.sites[site]
+    if person.site == site and person.place == place:
+        return
+    person.zone, person.site, person.place = s.zone, site, place
+    invalidate(world)
 
 
 def where_to_find(world, content, kind: str) -> str:

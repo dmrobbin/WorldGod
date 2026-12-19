@@ -103,7 +103,18 @@ location:               # the location model: where people are, and how far apar
       employer_here: place     # take odd jobs from the person who runs the place you stand in
       venue: place             # a player does an action at the kind of place it is done at (an action's `venue:`)
       companion: place         # the people a player takes into a dungeon must stand with them (dungeon_options, queue_enter)
-    cpu: {}             # filled one kind at a time at G10
+    cpu:                # G10: the CPU's same-site rule, switched on one kind at a time (docs/CPUS_G10.md); a CPU goes to the person, then acts
+      smith_in_region: site
+      enchanter_in_region: site
+      trainer_in_region: site
+      healer_in_region: site
+      rival_temple: site
+      noble_in_region: site
+      commoner_in_region: site
+      npc_in_region: site
+      human_in_region: site
+      hostile_in_region: site
+      venue: site             # a CPU goes to the kind of place an action is done at, before it acts (the hours do not stop it: D2)
 
 balance:
   decay: 0.1            # how fast Order/Chaos drift back toward equilibrium each cycle
@@ -756,7 +767,8 @@ guild:                     # the adventurers' guild of each city: enlists, rests
   enlist_per_cycle: 1      # most new adventurers a guild enlists in a cycle
   signing_purse: 20        # coin the guild gives each recruit, to start on the road
   training_fee: 5          # coin an adventurer pays the guild to train into a combat class
-  inn_cost: 1.0            # coin an adventurer pays the guild for a full rest
+  inn_cost: 1.0            # coin an adventurer pays for a full rest
+  rest_at: inn               # who is paid: inn (the keeper of the inn where the adventurer is, G10 D9) or guild (the guild, as before)
   sell_share: 1.0          # share of the market price the guild pays for loot
   camp_kit_price: 6        # coin the guild hall asks for a camp kit, for a player
   sign_on:                 # a player signs on at a guild hall before going into a dungeon (counter.py)

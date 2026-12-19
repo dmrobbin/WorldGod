@@ -96,11 +96,13 @@ def test_a_newer_or_unknown_format_is_refused(save_dir, content):
 def test_a_current_save_round_trips_and_does_not_keep_the_derived_index(save_dir, content):
     world = build_world(content, "round-trip")
     world.place_index = {"somewhere": ["someone"]}
+    world.site_index = {"somewhere-wider": ["someone"]}
     saves.save(world, "now")
     assert world.place_index == {"somewhere": ["someone"]}  # still there after saving
+    assert world.site_index == {"somewhere-wider": ["someone"]}
     loaded = saves.load("now")
     assert loaded.migrated_from == saves.FORMAT_VERSION
-    assert loaded.world.place_index is None  # derived, so it is rebuilt, never saved
+    assert loaded.world.place_index is None and loaded.world.site_index is None  # derived, so rebuilt, never saved
     assert loaded.world.sites == world.sites and loaded.world.graves == {}  # the places a build made are saved
 
 

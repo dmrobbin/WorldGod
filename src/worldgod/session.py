@@ -1636,6 +1636,43 @@ def _first_goal(world, person, options: dict) -> dict | None:
     return found[0] if found else None
 
 
+def who_matters(world, content, person, other) -> str:
+    """Why meeting `other` should stop a skip, or "" for an ordinary person (a guard or clerk on duty, a commoner): they are still written
+    down in the people met, they just do not stop the clock. What matters (Daryl, 2026-12-18): someone with an offer for the character, an
+    enemy (or anything that is not a person), a ruler, a noble, or the master of a guild or a trainers' hall, a companion, and an adventurer
+    of a rank at or above the character's."""
+    from . import party, ranks
+    from .progression import class_label
+    from .rules import is_enemy, is_human
+    if any(o.get("from") == other.id for o in person.offers or []):
+        return "has an offer for them"
+    if not is_human(world, other) or is_enemy(world, person, other):
+        return "an enemy"
+    if other.role == "leader":
+        return "a ruler"
+    if (content.classes.get(other.cls) or {}).get("caste") == "noble":
+        return f"a noble, {class_label(other.cls).lower()}"
+    where = world.places.get(other.workplace)
+    if where is not None and where.kind in ("guild_hall", "trainer_hall"):
+        return "a master"
+    if other.id in party.members(world, person.id) or person.id in party.members(world, other.id):
+        return "a companion"
+    if "adventurer" in other.tags and ranks.index(content, other.rank) >= ranks.index(content, person.rank):
+        return "an adventurer of their rank or above"
+    return ""
+
+
+def _met_who_matters(world, content, person, count_before: int):
+    """The first of the people the character has just met who matters (who_matters), as (person, why), or None."""
+    for other_id in (person.met or [])[count_before:]:
+        other = world.npcs.get(other_id)
+        if other is not None:
+            why = who_matters(world, content, person, other)
+            if why:
+                return other, why
+    return None
+
+
 def _watch(world, person, player_id: str, look_for_dungeons: bool = False) -> dict:
     """What a skip compares from one beat to the next to know that something has happened to the character. Dungeons open on the action
     tick or slower, so they are only looked for on those beats."""
@@ -1719,7 +1756,8 @@ def skip(player_id: str, until: dict | None = None, choose: dict | None = None) 
         "elapsed"   the asked-for time has passed
         "attacked"  an event this beat names the character as the one acted on (a raid, an encounter, a theft attempt)
         "hurt"      their hit points or the harm done to them changed
-        "met"       they met someone new before the activity ended (not while asleep)
+        "met"       they met someone new who matters before the activity ended (not while asleep): an offer, an enemy, a ruler, noble or master, a
+                    companion, an adventurer of their rank or above (who_matters); an ordinary face is only written down
         "dungeon"   a dungeon they could enter has opened
         "offer"     a class offer, or an elder found in a hunt, is waiting on an answer
         "hungry"    they could not buy their food on the weekly tick
@@ -1843,8 +1881,9 @@ def skip(player_id: str, until: dict | None = None, choose: dict | None = None) 
                 st["reason"], st["detail"] = "dungeon", "a dungeon has opened"
             elif not asleep and (needs := _needs_them(world, person, b, after, goal_before)):
                 st["reason"], st["detail"] = needs
-            elif after["met"] > b["met"] and not finished and person.asleep_until < 0 and not b["bed"]:  # a sleeper, or one going to bed, is not stopped by a name: only a real threat stops a night
-                st["reason"], st["detail"] = "met", f"they met {world.npcs[person.met[-1]].name}"
+            elif (after["met"] > b["met"] and not finished and person.asleep_until < 0 and not b["bed"]  # a sleeper, or one going to bed, is not stopped by a name: only a real threat stops a night
+                  and (important := _met_who_matters(world, content, person, b["met"])) is not None):  # an ordinary face is written down but does not stop the clock
+                st["reason"], st["detail"] = "met", f"they met {important[0].name}, {important[1]}"
             elif finished:  # the whole activity is over (a trip is one activity, however many legs): for the caller, how a trip ended
                 st["reason"] = "done"
                 st["detail"] = next((e.text for e in reversed(beat_events) if e.actor == person.id and e.action == "move"), "") if pid == player_id else ""

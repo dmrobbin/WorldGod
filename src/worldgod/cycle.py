@@ -41,6 +41,7 @@ from .model import Commission, Decision, Echo, Event, NPC, Player, Snapshot, The
 from .money import coins
 from .relations import decay_relations, shift_relation
 from .rules import apply_effects, entity, requirements_met
+from .locations import go_before
 
 
 @dataclass
@@ -469,6 +470,8 @@ def _apply_action(intent: Intent, world: World, content, rng, n: int) -> bool:
 
     contested_region = world.regions.get(intent.target_id)
     prior_owner = contested_region.owner if contested_region else None
+    if intent.source == "npc":
+        go_before(world, actor, action, intent.target_id)  # a CPU whose rule is the site goes to the person or the place first (G10)
     result = apply_effects(action, actor, intent.target_id, world, rng)
     amount, faith, gid = xp_breakdown(world, content, actor, action)
     queue_xp(world, content, actor.id, amount, gid, faith)

@@ -1,0 +1,3029 @@
+{
+  "rows": [
+    {
+      "seed": "demo",
+      "day": 1,
+      "population": 689,
+      "famine_events": 0,
+      "realm_score": -55.4,
+      "treasuries": {
+        "crown": 7449.3,
+        "brood": 400
+      },
+      "deaths": 0,
+      "region_population": {
+        "ashford": 105,
+        "capital": 315,
+        "lowmere": 127,
+        "marrow": 39,
+        "thornpass": 103
+      },
+      "births": 1,
+      "actions": {
+        "ambush_travellers": 200,
+        "arm_up": 14,
+        "brew_ale": 20,
+        "call_the_levy": 3487,
+        "consolidate_rule": 98,
+        "craft_amulet": 6,
+        "craft_belt": 2,
+        "craft_boots": 2,
+        "craft_cloak": 11,
+        "craft_gauntlets": 2,
+        "craft_helmet": 2,
+        "craft_light_armour": 3,
+        "craft_light_weapon": 21,
+        "craft_mythril_armor": 4,
+        "craft_mythril_weapon": 2,
+        "craft_robe": 11,
+        "craft_shield": 2,
+        "craft_staff": 5,
+        "craft_weapon": 18,
+        "craft_wool_belt": 1,
+        "craft_wool_gauntlets": 2,
+        "crown_tithe": 2853,
+        "farm_fields": 787,
+        "hatch_brood": 39,
+        "improve_settlement": 8,
+        "lay_low": 21,
+        "make_camp_kit": 9,
+        "muster": 504,
+        "patrol": 50,
+        "peddle_goods": 2089,
+        "plunder": 381,
+        "raise_temple": 8,
+        "recruit_commoner": 452,
+        "repair_for_coin": 2082,
+        "sell_held": 10,
+        "sell_weapons": 13,
+        "tend_sick": 320,
+        "trade_grain": 9,
+        "trade_iron": 7,
+        "train_with": 3,
+        "travel_trade": 4
+      },
+      "groups": {
+        "craft": 2198,
+        "crime": 98,
+        "npc": 3,
+        "pack": 14,
+        "realm": 8003,
+        "work": 3246
+      },
+      "coin": {
+        "burned": 4836.0,
+        "minted": 0.0,
+        "total_minted": 20270.0,
+        "total_burned": 4836.0,
+        "burned_by": {
+          "called the levy to the banners": 3487,
+          "drilled new recruits": 1000,
+          "tightened control": 192,
+          "improved the town's walls and housing": 60,
+          "raised a shrine": 12,
+          "took Mosra the Grey into the ranks": 1,
+          "took Shaldar Below into the ranks": 1,
+          "took Hosys Rastan into the ranks": 1,
+          "took Tirkel Rilow into the ranks": 1,
+          "took Vovel Delley into the ranks": 1,
+          "took Giasys Hollowell into the ranks": 1,
+          "took Navia the Tall into the ranks": 1
+        }
+      },
+      "mean_wealth": 1.46,
+      "adventurer_level": 3.67,
+      "guild_purses": {
+        "guild-capital": 41.0
+      },
+      "commitments": {
+        "decided": 2287,
+        "idle": 9,
+        "interrupt:broke": 463,
+        "interrupt:class": 1,
+        "repeated": 11285
+      },
+      "seconds": 10.28,
+      "seconds_by_stage": {
+        "Deaths and succession": 0.187,
+        "Skills and passives": 0.211,
+        "Population, raids and recruits": 0.012,
+        "Brood and monsters": 0.003,
+        "Payroll, food and taxes": 0.099,
+        "Gods and goddesses": 0.0,
+        "Deciding what people do": 3.89,
+        "Applying actions": 5.289,
+        "Adventurers and wild creatures": 0.09,
+        "Experience and balance": 0.172,
+        "Checks": 0.231
+      }
+    },
+    {
+      "seed": "demo",
+      "day": 2,
+      "population": 690,
+      "famine_events": 0,
+      "realm_score": -54.05,
+      "treasuries": {
+        "crown": 9632.3,
+        "brood": 400
+      },
+      "deaths": 1,
+      "region_population": {
+        "ashford": 108,
+        "capital": 315,
+        "lowmere": 127,
+        "marrow": 39,
+        "thornpass": 101
+      },
+      "births": 1,
+      "actions": {
+        "ambush_travellers": 249,
+        "arm_up": 100,
+        "brew_ale": 20,
+        "call_the_levy": 395,
+        "consolidate_rule": 4,
+        "craft_belt": 4,
+        "craft_cloak": 2,
+        "craft_earring": 6,
+        "craft_greaves": 2,
+        "craft_light_weapon": 53,
+        "craft_ring": 7,
+        "craft_robe": 3,
+        "craft_weapon": 42,
+        "craft_wool_belt": 1,
+        "crown_tithe": 8150,
+        "extort": 59,
+        "farm_fields": 1585,
+        "hatch_brood": 2,
+        "holy_hunt": 16,
+        "lay_low": 40,
+        "make_camp_kit": 7,
+        "muster": 6,
+        "patrol": 158,
+        "peddle_goods": 745,
+        "plunder": 509,
+        "recruit_commoner": 488,
+        "repair_for_coin": 712,
+        "sell_held": 2,
+        "sell_weapons": 13,
+        "steal": 2,
+        "tend_sick": 320,
+        "travel_trade": 2
+      },
+      "groups": {
+        "craft": 852,
+        "crime": 65,
+        "pack": 100,
+        "realm": 10013,
+        "work": 2674
+      },
+      "coin": {
+        "burned": 418.0,
+        "minted": 0.0,
+        "total_minted": 20270.0,
+        "total_burned": 5254.0,
+        "burned_by": {
+          "called the levy to the banners": 264,
+          "tightened control": 6,
+          "drilled new recruits": 4,
+          "took Broman Groton into the ranks": 1,
+          "took Nialia Grelow into the ranks": 1,
+          "took Sheven Barlow into the ranks": 1,
+          "took Lole Dremwyn into the ranks": 1,
+          "took Baldar Bruham into the ranks": 1,
+          "took Griandon Hiwick into the ranks": 1,
+          "took Celton Soton into the ranks": 1,
+          "took Dewyn Grimore into the ranks": 1,
+          "took Rasan Varwick into the ranks": 1
+        }
+      },
+      "mean_wealth": 1.82,
+      "adventurer_level": 3.62,
+      "guild_purses": {
+        "guild-capital": 22.0
+      },
+      "commitments": {
+        "decided": 2255,
+        "idle": 37,
+        "interrupt:attacked": 2,
+        "interrupt:broke": 334,
+        "repeated": 11488
+      },
+      "seconds": 7.64,
+      "seconds_by_stage": {
+        "Deaths and succession": 0.222,
+        "Skills and passives": 0.236,
+        "Population, raids and recruits": 0.01,
+        "Brood and monsters": 0.002,
+        "Payroll, food and taxes": 0.089,
+        "Gods and goddesses": 0.0,
+        "Deciding what people do": 3.11,
+        "Applying actions": 3.496,
+        "Adventurers and wild creatures": 0.073,
+        "Experience and balance": 0.106,
+        "Checks": 0.203
+      }
+    },
+    {
+      "seed": "demo",
+      "day": 3,
+      "population": 691,
+      "famine_events": 0,
+      "realm_score": -54.95,
+      "treasuries": {
+        "crown": 10280.7,
+        "brood": 400
+      },
+      "deaths": 1,
+      "region_population": {
+        "ashford": 107,
+        "capital": 315,
+        "lowmere": 127,
+        "marrow": 39,
+        "thornpass": 103
+      },
+      "births": 0,
+      "actions": {
+        "ambush_travellers": 192,
+        "arm_up": 48,
+        "blade_storm": 3,
+        "blademasters_strike": 2,
+        "brawlers_shove": 1,
+        "brew_ale": 20,
+        "call_the_levy": 578,
+        "consolidate_rule": 2,
+        "consult_for_coin": 7,
+        "craft_earring": 9,
+        "craft_light_weapon": 32,
+        "craft_staff": 4,
+        "craft_weapon": 15,
+        "crown_tithe": 10356,
+        "extort": 75,
+        "farm_fields": 664,
+        "forbidden_research": 9,
+        "hatch_brood": 2,
+        "holy_hunt": 55,
+        "lay_low": 40,
+        "make_camp_kit": 7,
+        "mine_ore": 3,
+        "patrol": 158,
+        "peddle_goods": 280,
+        "plunder": 569,
+        "recruit_commoner": 2,
+        "repair_for_coin": 239,
+        "research": 4,
+        "sell_weapons": 19,
+        "steal": 8,
+        "tend_sick": 320
+      },
+      "groups": {
+        "?": 6,
+        "craft": 325,
+        "crime": 85,
+        "pack": 48,
+        "realm": 11952,
+        "scholar": 20,
+        "work": 1287
+      },
+      "coin": {
+        "burned": 392.0,
+        "minted": 0.0,
+        "total_minted": 20270.0,
+        "total_burned": 5646.0,
+        "burned_by": {
+          "called the levy to the banners": 378,
+          "opened a forbidden grimoire": 8,
+          "studied ancient texts": 3,
+          "tightened control": 2,
+          "took Gulten Korwick into the ranks": 1
+        }
+      },
+      "mean_wealth": 1.89,
+      "adventurer_level": 3.62,
+      "guild_purses": {
+        "guild-capital": 23.0
+      },
+      "commitments": {
+        "decided": 1924,
+        "idle": 40,
+        "interrupt:attacked": 6,
+        "interrupt:broke": 333,
+        "repeated": 11839
+      },
+      "seconds": 6.13,
+      "seconds_by_stage": {
+        "Deaths and succession": 0.227,
+        "Skills and passives": 0.249,
+        "Population, raids and recruits": 0.008,
+        "Brood and monsters": 0.002,
+        "Payroll, food and taxes": 0.102,
+        "Gods and goddesses": 0.166,
+        "Deciding what people do": 2.658,
+        "Applying actions": 2.09,
+        "Adventurers and wild creatures": 0.084,
+        "Experience and balance": 0.234,
+        "Checks": 0.22
+      }
+    },
+    {
+      "seed": "demo",
+      "day": 4,
+      "population": 691,
+      "famine_events": 0,
+      "realm_score": -54.5,
+      "treasuries": {
+        "crown": 10340.9,
+        "brood": 400
+      },
+      "deaths": 1,
+      "region_population": {
+        "ashford": 107,
+        "capital": 316,
+        "lowmere": 127,
+        "marrow": 39,
+        "thornpass": 102
+      },
+      "births": 1,
+      "actions": {
+        "ambush_travellers": 278,
+        "arm_up": 43,
+        "blademasters_strike": 1,
+        "brawlers_shove": 2,
+        "brew_ale": 20,
+        "call_the_levy": 484,
+        "consult_for_coin": 7,
+        "craft_amulet": 7,
+        "craft_brood_weapon": 2,
+        "craft_earring": 6,
+        "craft_greaves": 2,
+        "craft_light_weapon": 15,
+        "craft_ring": 7,
+        "craft_weapon": 46,
+        "crown_tithe": 10380,
+        "extort": 65,
+        "farm_fields": 602,
+        "hatch_brood": 3,
+        "holy_hunt": 14,
+        "keep_order": 17,
+        "lay_low": 38,
+        "mine_ore": 218,
+        "patrol": 157,
+        "peddle_goods": 238,
+        "plunder": 482,
+        "repair_for_coin": 212,
+        "research": 7,
+        "sell_weapons": 33,
+        "steal": 8,
+        "sword_strike": 1,
+        "tend_sick": 320,
+        "unleash_chaos": 6
+      },
+      "groups": {
+        "?": 4,
+        "craft": 330,
+        "crime": 73,
+        "pack": 43,
+        "realm": 11853,
+        "scholar": 20,
+        "work": 1398
+      },
+      "coin": {
+        "burned": 338.0,
+        "minted": 0.0,
+        "total_minted": 20270.0,
+        "total_burned": 5984.0,
+        "burned_by": {
+          "called the levy to the banners": 299,
+          "kept the peace": 34,
+          "studied ancient texts": 5
+        }
+      },
+      "mean_wealth": 1.94,
+      "adventurer_level": 3.75,
+      "guild_purses": {
+        "guild-capital": 4.0
+      },
+      "commitments": {
+        "decided": 1866,
+        "idle": 49,
+        "interrupt:attacked": 8,
+        "interrupt:broke": 333,
+        "repeated": 11906
+      },
+      "seconds": 5.71,
+      "seconds_by_stage": {
+        "Deaths and succession": 0.207,
+        "Skills and passives": 0.215,
+        "Population, raids and recruits": 0.009,
+        "Brood and monsters": 0.002,
+        "Payroll, food and taxes": 0.087,
+        "Gods and goddesses": 0.0,
+        "Deciding what people do": 2.55,
+        "Applying actions": 2.092,
+        "Adventurers and wild creatures": 0.077,
+        "Experience and balance": 0.172,
+        "Checks": 0.211
+      }
+    },
+    {
+      "seed": "demo",
+      "day": 5,
+      "population": 692,
+      "famine_events": 0,
+      "realm_score": -54.95,
+      "treasuries": {
+        "crown": 10144.3,
+        "brood": 400
+      },
+      "deaths": 1,
+      "region_population": {
+        "ashford": 107,
+        "capital": 317,
+        "lowmere": 127,
+        "marrow": 39,
+        "thornpass": 102
+      },
+      "births": 1,
+      "actions": {
+        "ambush_travellers": 256,
+        "arm_up": 10,
+        "blade_storm": 1,
+        "blademasters_strike": 4,
+        "brew_ale": 20,
+        "call_the_levy": 450,
+        "consult_for_coin": 13,
+        "craft_light_weapon": 19,
+        "craft_ring": 2,
+        "craft_weapon": 29,
+        "crown_tithe": 10359,
+        "extort": 61,
+        "farm_fields": 640,
+        "forbidden_research": 5,
+        "hatch_brood": 2,
+        "holy_hunt": 53,
+        "keep_order": 3,
+        "lay_low": 40,
+        "make_camp_kit": 18,
+        "mine_ore": 258,
+        "muster": 7,
+        "patrol": 158,
+        "peddle_goods": 249,
+        "plunder": 502,
+        "repair_for_coin": 213,
+        "research": 2,
+        "sell_weapons": 33,
+        "tend_sick": 320
+      },
+      "groups": {
+        "?": 5,
+        "craft": 314,
+        "crime": 61,
+        "pack": 10,
+        "realm": 11830,
+        "scholar": 20,
+        "work": 1487
+      },
+      "coin": {
+        "burned": 325.0,
+        "minted": 0.0,
+        "total_minted": 20270.0,
+        "total_burned": 6309.0,
+        "burned_by": {
+          "called the levy to the banners": 302,
+          "drilled new recruits": 12,
+          "kept the peace": 6,
+          "opened a forbidden grimoire": 4,
+          "studied ancient texts": 1
+        }
+      },
+      "mean_wealth": 1.87,
+      "adventurer_level": 3.86,
+      "guild_purses": {
+        "guild-capital": 5.0
+      },
+      "commitments": {
+        "decided": 1835,
+        "idle": 46,
+        "interrupt:attacked": 1,
+        "interrupt:broke": 330,
+        "repeated": 11939
+      },
+      "seconds": 5.25,
+      "seconds_by_stage": {
+        "Deaths and succession": 0.202,
+        "Skills and passives": 0.219,
+        "Population, raids and recruits": 0.008,
+        "Brood and monsters": 0.002,
+        "Payroll, food and taxes": 0.077,
+        "Gods and goddesses": 0.0,
+        "Deciding what people do": 2.355,
+        "Applying actions": 1.93,
+        "Adventurers and wild creatures": 0.067,
+        "Experience and balance": 0.106,
+        "Checks": 0.196
+      }
+    },
+    {
+      "seed": "demo",
+      "day": 6,
+      "population": 695,
+      "famine_events": 0,
+      "realm_score": -54.95,
+      "treasuries": {
+        "crown": 9845.3,
+        "brood": 400
+      },
+      "deaths": 1,
+      "region_population": {
+        "ashford": 106,
+        "capital": 319,
+        "lowmere": 127,
+        "marrow": 40,
+        "thornpass": 103
+      },
+      "births": 1,
+      "actions": {
+        "ambush_travellers": 239,
+        "arm_up": 5,
+        "blademasters_strike": 1,
+        "brew_ale": 20,
+        "call_the_levy": 429,
+        "consult_for_coin": 7,
+        "craft_brood_weapon": 2,
+        "craft_light_weapon": 12,
+        "craft_weapon": 27,
+        "crown_tithe": 10424,
+        "extort": 67,
+        "farm_fields": 710,
+        "hatch_brood": 2,
+        "holy_hunt": 68,
+        "lay_low": 40,
+        "make_camp_kit": 20,
+        "mine_ore": 145,
+        "patrol": 160,
+        "peddle_goods": 297,
+        "plunder": 520,
+        "recruit_commoner": 6,
+        "repair_for_coin": 178,
+        "research": 6,
+        "sell_weapons": 26,
+        "sword_strike": 1,
+        "tend_sick": 320,
+        "unleash_chaos": 7
+      },
+      "groups": {
+        "?": 2,
+        "craft": 265,
+        "crime": 67,
+        "pack": 5,
+        "realm": 11888,
+        "scholar": 20,
+        "work": 1492
+      },
+      "coin": {
+        "burned": 289.0,
+        "minted": 0.0,
+        "total_minted": 20270.0,
+        "total_burned": 6598.0,
+        "burned_by": {
+          "called the levy to the banners": 284,
+          "studied ancient texts": 4,
+          "took Kinda Grorham into the ranks": 1
+        }
+      },
+      "mean_wealth": 1.82,
+      "adventurer_level": 3.86,
+      "guild_purses": {
+        "guild-capital": 6.0
+      },
+      "commitments": {
+        "decided": 1858,
+        "idle": 51,
+        "interrupt:attacked": 2,
+        "interrupt:broke": 334,
+        "repeated": 11932
+      },
+      "seconds": 5.55,
+      "seconds_by_stage": {
+        "Deaths and succession": 0.21,
+        "Skills and passives": 0.211,
+        "Population, raids and recruits": 0.008,
+        "Brood and monsters": 0.002,
+        "Payroll, food and taxes": 0.079,
+        "Gods and goddesses": 0.177,
+        "Deciding what people do": 2.473,
+        "Applying actions": 1.945,
+        "Adventurers and wild creatures": 0.07,
+        "Experience and balance": 0.082,
+        "Checks": 0.205
+      }
+    },
+    {
+      "seed": "demo",
+      "day": 7,
+      "population": 651,
+      "famine_events": 4,
+      "realm_score": -54.05,
+      "treasuries": {
+        "crown": 10454.7,
+        "brood": 400
+      },
+      "deaths": 44,
+      "region_population": {
+        "ashford": 106,
+        "capital": 278,
+        "deepwood": 1,
+        "lowmere": 126,
+        "marrow": 38,
+        "thornpass": 102
+      },
+      "births": 0,
+      "actions": {
+        "ambush_travellers": 164,
+        "arm_up": 8,
+        "brew_ale": 20,
+        "call_the_levy": 538,
+        "consult_for_coin": 12,
+        "craft_light_weapon": 17,
+        "craft_weapon": 17,
+        "crown_tithe": 10619,
+        "extort": 65,
+        "farm_fields": 607,
+        "forbidden_research": 8,
+        "holy_hunt": 20,
+        "lay_low": 40,
+        "make_camp_kit": 20,
+        "mine_ore": 176,
+        "muster": 2,
+        "patrol": 160,
+        "peddle_goods": 225,
+        "plunder": 578,
+        "recruit_commoner": 2,
+        "repair_for_coin": 287,
+        "sell_weapons": 22,
+        "steal": 7,
+        "tend_sick": 87
+      },
+      "groups": {
+        "craft": 363,
+        "crime": 72,
+        "pack": 8,
+        "realm": 12123,
+        "scholar": 20,
+        "work": 1115
+      },
+      "coin": {
+        "burned": 383.0,
+        "minted": 9.3,
+        "total_minted": 20279.3,
+        "total_burned": 6981.0,
+        "burned_by": {
+          "called the levy to the banners": 372,
+          "opened a forbidden grimoire": 6,
+          "drilled new recruits": 4,
+          "took Lialtar Ragar into the ranks": 1
+        }
+      },
+      "mean_wealth": 1.88,
+      "adventurer_level": 3.85,
+      "guild_purses": {
+        "guild-capital": 1.0
+      },
+      "commitments": {
+        "decided": 1883,
+        "idle": 86,
+        "interrupt:attacked": 7,
+        "interrupt:broke": 331,
+        "interrupt:hungry": 2,
+        "interrupt:order": 348,
+        "repeated": 11904
+      },
+      "seconds": 6.04,
+      "seconds_by_stage": {
+        "Deaths and succession": 0.377,
+        "Skills and passives": 0.256,
+        "Population, raids and recruits": 0.007,
+        "Brood and monsters": 0.002,
+        "Payroll, food and taxes": 0.133,
+        "Gods and goddesses": 0.005,
+        "Deciding what people do": 2.778,
+        "Applying actions": 1.892,
+        "Adventurers and wild creatures": 0.147,
+        "Experience and balance": 0.152,
+        "Checks": 0.204
+      }
+    },
+    {
+      "seed": "demo",
+      "day": 8,
+      "population": 657,
+      "famine_events": 0,
+      "realm_score": -56.3,
+      "treasuries": {
+        "crown": 9956.8,
+        "brood": 360
+      },
+      "deaths": 0,
+      "region_population": {
+        "ashford": 106,
+        "capital": 282,
+        "deepwood": 1,
+        "lowmere": 126,
+        "marrow": 39,
+        "thornpass": 103
+      },
+      "births": 2,
+      "actions": {
+        "ambush_travellers": 289,
+        "arm_up": 44,
+        "brew_ale": 20,
+        "call_the_levy": 653,
+        "consolidate_rule": 2,
+        "craft_brood_weapon": 2,
+        "craft_earring": 5,
+        "craft_light_weapon": 11,
+        "craft_mythril_weapon": 4,
+        "craft_weapon": 9,
+        "crown_tithe": 10479,
+        "extort": 20,
+        "hatch_brood": 4,
+        "lay_low": 40,
+        "make_camp_kit": 15,
+        "muster": 2,
+        "nest": 20,
+        "patrol": 176,
+        "peddle_goods": 229,
+        "plunder": 446,
+        "repair_for_coin": 132,
+        "sell_held": 3,
+        "sell_weapons": 18,
+        "tend_sick": 320,
+        "trade_grain": 2,
+        "trade_iron": 1,
+        "travel_trade": 4
+      },
+      "groups": {
+        "craft": 196,
+        "crime": 22,
+        "pack": 44,
+        "realm": 12109,
+        "work": 579
+      },
+      "coin": {
+        "burned": 484.0,
+        "minted": 0.0,
+        "total_minted": 20279.3,
+        "total_burned": 7465.0,
+        "burned_by": {
+          "called the levy to the banners": 440,
+          "bred a new brood": 40,
+          "drilled new recruits": 2,
+          "tightened control": 2
+        }
+      },
+      "mean_wealth": 1.94,
+      "adventurer_level": 4.08,
+      "guild_purses": {
+        "guild-capital": 2.0
+      },
+      "commitments": {
+        "decided": 1659,
+        "idle": 55,
+        "interrupt:broke": 299,
+        "repeated": 11346
+      },
+      "seconds": 4.05,
+      "seconds_by_stage": {
+        "Deaths and succession": 0.192,
+        "Skills and passives": 0.218,
+        "Population, raids and recruits": 0.011,
+        "Brood and monsters": 0.04,
+        "Payroll, food and taxes": 0.071,
+        "Gods and goddesses": 0.0,
+        "Deciding what people do": 1.997,
+        "Applying actions": 1.083,
+        "Adventurers and wild creatures": 0.023,
+        "Experience and balance": 0.153,
+        "Checks": 0.182
+      }
+    },
+    {
+      "seed": "demo",
+      "day": 9,
+      "population": 660,
+      "famine_events": 0,
+      "realm_score": -54.95,
+      "treasuries": {
+        "crown": 9518.6,
+        "brood": 320
+      },
+      "deaths": 1,
+      "region_population": {
+        "ashford": 107,
+        "capital": 285,
+        "deepwood": 2,
+        "lowmere": 127,
+        "marrow": 39,
+        "thornpass": 100
+      },
+      "births": 1,
+      "actions": {
+        "ambush_travellers": 240,
+        "arm_up": 5,
+        "brew_ale": 20,
+        "call_the_levy": 556,
+        "craft_earring": 2,
+        "craft_light_weapon": 13,
+        "craft_weapon": 7,
+        "crown_tithe": 10612,
+        "extort": 20,
+        "hatch_brood": 6,
+        "holy_hunt": 10,
+        "lay_low": 40,
+        "make_camp_kit": 18,
+        "nest": 20,
+        "patrol": 186,
+        "peddle_goods": 199,
+        "plunder": 494,
+        "recruit_commoner": 28,
+        "repair_for_coin": 196,
+        "sell_weapons": 20,
+        "sword_strike": 9,
+        "tend_sick": 320
+      },
+      "groups": {
+        "?": 9,
+        "craft": 256,
+        "crime": 20,
+        "pack": 5,
+        "realm": 12192,
+        "work": 539
+      },
+      "coin": {
+        "burned": 385.0,
+        "minted": 0.0,
+        "total_minted": 20279.3,
+        "total_burned": 7850.0,
+        "burned_by": {
+          "called the levy to the banners": 341,
+          "bred a new brood": 40,
+          "took Liase Wamham into the ranks": 1,
+          "took Solys Waham into the ranks": 1,
+          "took Browen Rorton into the ranks": 1,
+          "took Javel Twofold into the ranks": 1
+        }
+      },
+      "mean_wealth": 1.86,
+      "adventurer_level": 4.23,
+      "guild_purses": {
+        "guild-capital": 3.0
+      },
+      "commitments": {
+        "decided": 1662,
+        "idle": 60,
+        "interrupt:broke": 298,
+        "repeated": 11419
+      },
+      "seconds": 3.79,
+      "seconds_by_stage": {
+        "Deaths and succession": 0.223,
+        "Skills and passives": 0.216,
+        "Population, raids and recruits": 0.01,
+        "Brood and monsters": 0.002,
+        "Payroll, food and taxes": 0.076,
+        "Gods and goddesses": 0.026,
+        "Deciding what people do": 1.772,
+        "Applying actions": 1.067,
+        "Adventurers and wild creatures": 0.025,
+        "Experience and balance": 0.109,
+        "Checks": 0.18
+      }
+    },
+    {
+      "seed": "demo",
+      "day": 10,
+      "population": 661,
+      "famine_events": 0,
+      "realm_score": -54.5,
+      "treasuries": {
+        "crown": 9003.0,
+        "brood": 280
+      },
+      "deaths": 2,
+      "region_population": {
+        "ashford": 106,
+        "capital": 288,
+        "deepwood": 2,
+        "lowmere": 126,
+        "marrow": 39,
+        "thornpass": 100
+      },
+      "births": 1,
+      "actions": {
+        "ambush_travellers": 217,
+        "arm_up": 9,
+        "blade_storm": 2,
+        "blademasters_strike": 2,
+        "brew_ale": 20,
+        "call_the_levy": 510,
+        "craft_brood_weapon": 2,
+        "craft_earring": 2,
+        "craft_light_weapon": 12,
+        "craft_ring": 2,
+        "craft_weapon": 10,
+        "crown_tithe": 10677,
+        "extort": 41,
+        "hatch_brood": 6,
+        "holy_hunt": 57,
+        "improve_settlement": 10,
+        "lay_low": 40,
+        "make_camp_kit": 16,
+        "muster": 16,
+        "nest": 20,
+        "patrol": 165,
+        "peddle_goods": 214,
+        "pike_thrust": 1,
+        "plunder": 518,
+        "recruit_commoner": 17,
+        "repair_for_coin": 173,
+        "sell_weapons": 14,
+        "sword_strike": 3,
+        "tend_sick": 320
+      },
+      "groups": {
+        "?": 8,
+        "craft": 231,
+        "crime": 41,
+        "pack": 9,
+        "realm": 12253,
+        "work": 554
+      },
+      "coin": {
+        "burned": 492.0,
+        "minted": 9.3,
+        "total_minted": 20288.6,
+        "total_burned": 8342.0,
+        "burned_by": {
+          "called the levy to the banners": 321,
+          "improved the town's walls and housing": 100,
+          "bred a new brood": 40,
+          "drilled new recruits": 28,
+          "took Velis Helow into the ranks": 1,
+          "took Liltic the Grey into the ranks": 1,
+          "took Kirkor Vulow into the ranks": 1
+        }
+      },
+      "mean_wealth": 1.77,
+      "adventurer_level": 4.62,
+      "guild_purses": {
+        "guild-capital": 6.0
+      },
+      "commitments": {
+        "decided": 1687,
+        "idle": 51,
+        "interrupt:attacked": 2,
+        "interrupt:broke": 299,
+        "repeated": 11460
+      },
+      "seconds": 3.95,
+      "seconds_by_stage": {
+        "Deaths and succession": 0.27,
+        "Skills and passives": 0.229,
+        "Population, raids and recruits": 0.011,
+        "Brood and monsters": 0.003,
+        "Payroll, food and taxes": 0.08,
+        "Gods and goddesses": 0.0,
+        "Deciding what people do": 1.891,
+        "Applying actions": 1.065,
+        "Adventurers and wild creatures": 0.036,
+        "Experience and balance": 0.091,
+        "Checks": 0.188
+      }
+    },
+    {
+      "seed": "alpha",
+      "day": 1,
+      "population": 688,
+      "famine_events": 0,
+      "realm_score": -57.2,
+      "treasuries": {
+        "crown": 7512.6,
+        "brood": 400
+      },
+      "deaths": 0,
+      "region_population": {
+        "ashford": 107,
+        "capital": 314,
+        "lowmere": 126,
+        "marrow": 39,
+        "thornpass": 102
+      },
+      "births": 1,
+      "actions": {
+        "ambush_travellers": 160,
+        "arm_up": 13,
+        "brew_ale": 20,
+        "call_the_levy": 3362,
+        "consolidate_rule": 135,
+        "craft_boots": 4,
+        "craft_cloak": 7,
+        "craft_earring": 7,
+        "craft_greaves": 2,
+        "craft_light_armour": 2,
+        "craft_light_weapon": 18,
+        "craft_mythril_armor": 2,
+        "craft_mythril_weapon": 2,
+        "craft_robe": 5,
+        "craft_shield": 3,
+        "craft_weapon": 35,
+        "craft_wool_belt": 8,
+        "craft_wool_gauntlets": 6,
+        "crown_tithe": 2818,
+        "extort": 5,
+        "farm_fields": 980,
+        "hatch_brood": 40,
+        "keep_order": 10,
+        "lay_low": 16,
+        "make_camp_kit": 13,
+        "muster": 481,
+        "patrol": 29,
+        "peddle_goods": 1938,
+        "plunder": 369,
+        "raise_temple": 4,
+        "recruit_commoner": 536,
+        "repair_for_coin": 2096,
+        "sell_held": 9,
+        "sell_weapons": 22,
+        "steal": 10,
+        "tend_sick": 320,
+        "trade_grain": 5,
+        "trade_iron": 7,
+        "train_with": 2,
+        "travel_trade": 6
+      },
+      "groups": {
+        "craft": 2232,
+        "crime": 150,
+        "npc": 2,
+        "pack": 13,
+        "realm": 7825,
+        "work": 3285
+      },
+      "coin": {
+        "burned": 4696.0,
+        "minted": 0.0,
+        "total_minted": 20270.0,
+        "total_burned": 4696.0,
+        "burned_by": {
+          "called the levy to the banners": 3362,
+          "drilled new recruits": 954,
+          "tightened control": 268,
+          "kept the peace": 20,
+          "raised a shrine": 8,
+          "took Hisin Grarton into the ranks": 1,
+          "took Sherkic Walow into the ranks": 1,
+          "took Dresic Drarham into the ranks": 1,
+          "took Riandis Mumlow into the ranks": 1,
+          "took Grurnys Storton into the ranks": 1,
+          "took Jurnin the Fair into the ranks": 1,
+          "took Wianel Stonehand into the ranks": 1
+        }
+      },
+      "mean_wealth": 1.47,
+      "adventurer_level": 3.94,
+      "guild_purses": {
+        "guild-capital": 41.0
+      },
+      "commitments": {
+        "decided": 2365,
+        "idle": 8,
+        "interrupt:attacked": 8,
+        "interrupt:broke": 463,
+        "interrupt:class": 1,
+        "repeated": 11152
+      },
+      "seconds": 7.6,
+      "seconds_by_stage": {
+        "Deaths and succession": 0.113,
+        "Skills and passives": 0.121,
+        "Population, raids and recruits": 0.007,
+        "Brood and monsters": 0.002,
+        "Payroll, food and taxes": 0.069,
+        "Gods and goddesses": 0.0,
+        "Deciding what people do": 2.551,
+        "Applying actions": 4.338,
+        "Adventurers and wild creatures": 0.045,
+        "Experience and balance": 0.094,
+        "Checks": 0.172
+      }
+    },
+    {
+      "seed": "alpha",
+      "day": 2,
+      "population": 689,
+      "famine_events": 0,
+      "realm_score": -57.2,
+      "treasuries": {
+        "crown": 9727.3,
+        "brood": 400
+      },
+      "deaths": 1,
+      "region_population": {
+        "ashford": 108,
+        "capital": 315,
+        "lowmere": 126,
+        "marrow": 39,
+        "thornpass": 101
+      },
+      "births": 1,
+      "actions": {
+        "ambush_travellers": 210,
+        "arm_up": 73,
+        "brawlers_shove": 2,
+        "brew_ale": 20,
+        "call_the_levy": 354,
+        "consolidate_rule": 2,
+        "craft_cloak": 2,
+        "craft_earring": 2,
+        "craft_light_weapon": 33,
+        "craft_robe": 2,
+        "craft_staff": 11,
+        "craft_weapon": 42,
+        "craft_wool_belt": 2,
+        "craft_wool_gauntlets": 2,
+        "crown_tithe": 8431,
+        "extort": 124,
+        "farm_fields": 1477,
+        "hatch_brood": 2,
+        "holy_hunt": 23,
+        "lay_low": 40,
+        "make_camp_kit": 7,
+        "mine_ore": 125,
+        "muster": 4,
+        "patrol": 58,
+        "peddle_goods": 682,
+        "plunder": 548,
+        "recruit_commoner": 466,
+        "repair_for_coin": 605,
+        "sell_weapons": 11,
+        "steal": 3,
+        "sword_strike": 1,
+        "tend_sick": 320
+      },
+      "groups": {
+        "?": 3,
+        "craft": 719,
+        "crime": 129,
+        "pack": 73,
+        "realm": 10136,
+        "work": 2624
+      },
+      "coin": {
+        "burned": 383.0,
+        "minted": 0.0,
+        "total_minted": 20270.0,
+        "total_burned": 5079.0,
+        "burned_by": {
+          "called the levy to the banners": 230,
+          "drilled new recruits": 6,
+          "tightened control": 2,
+          "took Memia Vurton into the ranks": 1,
+          "took Giara Stumton into the ranks": 1,
+          "took Kerin Deshaw into the ranks": 1,
+          "took Suvis Doshaw into the ranks": 1,
+          "took Larnar Dishaw into the ranks": 1,
+          "took Shuvor Rogar into the ranks": 1,
+          "took Dialton Brashaw into the ranks": 1,
+          "took Riamwyn Humgar into the ranks": 1,
+          "took Nialic Torford into the ranks": 1
+        }
+      },
+      "mean_wealth": 1.84,
+      "adventurer_level": 3.88,
+      "guild_purses": {
+        "guild-capital": 22.0
+      },
+      "commitments": {
+        "decided": 2182,
+        "idle": 37,
+        "interrupt:attacked": 4,
+        "interrupt:broke": 331,
+        "repeated": 11541
+      },
+      "seconds": 5.81,
+      "seconds_by_stage": {
+        "Deaths and succession": 0.148,
+        "Skills and passives": 0.138,
+        "Population, raids and recruits": 0.007,
+        "Brood and monsters": 0.002,
+        "Payroll, food and taxes": 0.062,
+        "Gods and goddesses": 0.0,
+        "Deciding what people do": 2.281,
+        "Applying actions": 2.774,
+        "Adventurers and wild creatures": 0.048,
+        "Experience and balance": 0.086,
+        "Checks": 0.174
+      }
+    },
+    {
+      "seed": "alpha",
+      "day": 3,
+      "population": 690,
+      "famine_events": 0,
+      "realm_score": -57.2,
+      "treasuries": {
+        "crown": 10399.3,
+        "brood": 400
+      },
+      "deaths": 1,
+      "region_population": {
+        "ashford": 108,
+        "capital": 316,
+        "lowmere": 126,
+        "marrow": 39,
+        "thornpass": 101
+      },
+      "births": 1,
+      "actions": {
+        "ambush_travellers": 251,
+        "arm_up": 58,
+        "brawlers_shove": 1,
+        "brew_ale": 20,
+        "call_the_levy": 600,
+        "consolidate_rule": 2,
+        "craft_amulet": 6,
+        "craft_light_weapon": 27,
+        "craft_ring": 7,
+        "craft_weapon": 21,
+        "crown_tithe": 10315,
+        "extort": 124,
+        "farm_fields": 555,
+        "hatch_brood": 2,
+        "holy_hunt": 17,
+        "lay_low": 40,
+        "make_camp_kit": 7,
+        "mine_ore": 266,
+        "muster": 8,
+        "patrol": 60,
+        "peddle_goods": 232,
+        "plunder": 508,
+        "repair_for_coin": 217,
+        "sell_weapons": 13,
+        "steal": 6,
+        "sword_strike": 1,
+        "tend_sick": 320
+      },
+      "groups": {
+        "?": 2,
+        "craft": 298,
+        "crime": 132,
+        "pack": 58,
+        "realm": 11801,
+        "work": 1393
+      },
+      "coin": {
+        "burned": 405.0,
+        "minted": 0.0,
+        "total_minted": 20270.0,
+        "total_burned": 5484.0,
+        "burned_by": {
+          "called the levy to the banners": 391,
+          "drilled new recruits": 12,
+          "tightened control": 2
+        }
+      },
+      "mean_wealth": 1.95,
+      "adventurer_level": 3.82,
+      "guild_purses": {
+        "guild-capital": 3.0
+      },
+      "commitments": {
+        "decided": 1899,
+        "idle": 48,
+        "interrupt:attacked": 5,
+        "interrupt:broke": 331,
+        "repeated": 11834
+      },
+      "seconds": 4.53,
+      "seconds_by_stage": {
+        "Deaths and succession": 0.161,
+        "Skills and passives": 0.161,
+        "Population, raids and recruits": 0.007,
+        "Brood and monsters": 0.002,
+        "Payroll, food and taxes": 0.071,
+        "Gods and goddesses": 0.106,
+        "Deciding what people do": 1.925,
+        "Applying actions": 1.662,
+        "Adventurers and wild creatures": 0.056,
+        "Experience and balance": 0.118,
+        "Checks": 0.181
+      }
+    },
+    {
+      "seed": "alpha",
+      "day": 4,
+      "population": 695,
+      "famine_events": 0,
+      "realm_score": -57.2,
+      "treasuries": {
+        "crown": 10463.1,
+        "brood": 400
+      },
+      "deaths": 1,
+      "region_population": {
+        "ashford": 107,
+        "capital": 317,
+        "deepwood": 1,
+        "lowmere": 127,
+        "marrow": 39,
+        "northmarch": 1,
+        "thornpass": 103
+      },
+      "births": 2,
+      "actions": {
+        "ambush_travellers": 207,
+        "arm_up": 27,
+        "brew_ale": 20,
+        "call_the_levy": 484,
+        "craft_brood_weapon": 2,
+        "craft_greaves": 2,
+        "craft_light_weapon": 34,
+        "craft_ring": 7,
+        "craft_weapon": 31,
+        "crown_tithe": 10514,
+        "extort": 118,
+        "farm_fields": 539,
+        "hatch_brood": 2,
+        "holy_hunt": 19,
+        "improve_settlement": 6,
+        "lay_low": 38,
+        "make_camp_kit": 13,
+        "mine_ore": 206,
+        "muster": 17,
+        "patrol": 60,
+        "peddle_goods": 222,
+        "plunder": 552,
+        "repair_for_coin": 217,
+        "sell_weapons": 28,
+        "tend_sick": 320
+      },
+      "groups": {
+        "craft": 334,
+        "crime": 118,
+        "pack": 27,
+        "realm": 11899,
+        "work": 1307
+      },
+      "coin": {
+        "burned": 389.0,
+        "minted": 9.3,
+        "total_minted": 20279.3,
+        "total_burned": 5873.0,
+        "burned_by": {
+          "called the levy to the banners": 297,
+          "improved the town's walls and housing": 60,
+          "drilled new recruits": 32
+        }
+      },
+      "mean_wealth": 1.92,
+      "adventurer_level": 3.96,
+      "guild_purses": {
+        "guild-capital": 1.0
+      },
+      "commitments": {
+        "decided": 1827,
+        "idle": 54,
+        "interrupt:attacked": 1,
+        "interrupt:broke": 328,
+        "repeated": 11912
+      },
+      "seconds": 4.86,
+      "seconds_by_stage": {
+        "Deaths and succession": 0.271,
+        "Skills and passives": 0.187,
+        "Population, raids and recruits": 0.008,
+        "Brood and monsters": 0.002,
+        "Payroll, food and taxes": 0.072,
+        "Gods and goddesses": 0.0,
+        "Deciding what people do": 2.134,
+        "Applying actions": 1.674,
+        "Adventurers and wild creatures": 0.072,
+        "Experience and balance": 0.164,
+        "Checks": 0.19
+      }
+    },
+    {
+      "seed": "alpha",
+      "day": 5,
+      "population": 697,
+      "famine_events": 0,
+      "realm_score": -57.2,
+      "treasuries": {
+        "crown": 10194.9,
+        "brood": 400
+      },
+      "deaths": 1,
+      "region_population": {
+        "ashford": 107,
+        "capital": 318,
+        "deepwood": 1,
+        "lowmere": 128,
+        "marrow": 39,
+        "northmarch": 1,
+        "thornpass": 103
+      },
+      "births": 2,
+      "actions": {
+        "ambush_travellers": 344,
+        "arm_up": 23,
+        "brew_ale": 20,
+        "call_the_levy": 455,
+        "craft_light_weapon": 20,
+        "craft_robe": 7,
+        "craft_weapon": 15,
+        "craft_wool_belt": 2,
+        "crown_tithe": 10531,
+        "extort": 174,
+        "farm_fields": 565,
+        "hatch_brood": 2,
+        "holy_hunt": 32,
+        "improve_settlement": 14,
+        "lay_low": 38,
+        "make_camp_kit": 20,
+        "mine_ore": 226,
+        "patrol": 60,
+        "peddle_goods": 217,
+        "plunder": 416,
+        "recruit_commoner": 4,
+        "repair_for_coin": 198,
+        "sell_weapons": 27,
+        "steal": 4,
+        "tend_sick": 320
+      },
+      "groups": {
+        "craft": 289,
+        "crime": 178,
+        "pack": 23,
+        "realm": 11896,
+        "work": 1348
+      },
+      "coin": {
+        "burned": 438.0,
+        "minted": 0.0,
+        "total_minted": 20279.3,
+        "total_burned": 6311.0,
+        "burned_by": {
+          "called the levy to the banners": 296,
+          "improved the town's walls and housing": 140,
+          "took Vinia Huford into the ranks": 1,
+          "took Wondor Hiley into the ranks": 1
+        }
+      },
+      "mean_wealth": 1.88,
+      "adventurer_level": 4.12,
+      "guild_purses": {
+        "guild-capital": 2.0
+      },
+      "commitments": {
+        "decided": 1882,
+        "idle": 83,
+        "interrupt:attacked": 3,
+        "interrupt:broke": 333,
+        "repeated": 11935
+      },
+      "seconds": 5.02,
+      "seconds_by_stage": {
+        "Deaths and succession": 0.326,
+        "Skills and passives": 0.238,
+        "Population, raids and recruits": 0.022,
+        "Brood and monsters": 0.002,
+        "Payroll, food and taxes": 0.105,
+        "Gods and goddesses": 0.0,
+        "Deciding what people do": 2.182,
+        "Applying actions": 1.701,
+        "Adventurers and wild creatures": 0.064,
+        "Experience and balance": 0.102,
+        "Checks": 0.193
+      }
+    },
+    {
+      "seed": "alpha",
+      "day": 6,
+      "population": 699,
+      "famine_events": 0,
+      "realm_score": -57.2,
+      "treasuries": {
+        "crown": 9854.0,
+        "brood": 400
+      },
+      "deaths": 1,
+      "region_population": {
+        "ashford": 109,
+        "capital": 319,
+        "deepwood": 1,
+        "lowmere": 129,
+        "marrow": 39,
+        "northmarch": 1,
+        "thornpass": 101
+      },
+      "births": 2,
+      "actions": {
+        "ambush_travellers": 269,
+        "arm_up": 7,
+        "brew_ale": 20,
+        "call_the_levy": 416,
+        "craft_brood_weapon": 2,
+        "craft_gauntlets": 2,
+        "craft_light_weapon": 4,
+        "craft_weapon": 28,
+        "crown_tithe": 10696,
+        "extort": 120,
+        "farm_fields": 646,
+        "hatch_brood": 2,
+        "holy_hunt": 25,
+        "lay_low": 40,
+        "make_camp_kit": 20,
+        "mine_ore": 141,
+        "patrol": 55,
+        "peddle_goods": 256,
+        "plunder": 488,
+        "raise_temple": 2,
+        "recruit_commoner": 8,
+        "repair_for_coin": 174,
+        "sell_weapons": 28,
+        "steal": 4,
+        "tend_sick": 320
+      },
+      "groups": {
+        "craft": 258,
+        "crime": 124,
+        "pack": 7,
+        "realm": 12001,
+        "work": 1383
+      },
+      "coin": {
+        "burned": 288.0,
+        "minted": 0.0,
+        "total_minted": 20279.3,
+        "total_burned": 6599.0,
+        "burned_by": {
+          "called the levy to the banners": 282,
+          "raised a shrine": 4,
+          "took Grune the Fair into the ranks": 1,
+          "took Jona Grasmore into the ranks": 1
+        }
+      },
+      "mean_wealth": 1.82,
+      "adventurer_level": 4.12,
+      "guild_purses": {
+        "guild-capital": 3.0
+      },
+      "commitments": {
+        "decided": 1850,
+        "idle": 83,
+        "interrupt:attacked": 2,
+        "interrupt:broke": 335,
+        "repeated": 12006
+      },
+      "seconds": 5.06,
+      "seconds_by_stage": {
+        "Deaths and succession": 0.286,
+        "Skills and passives": 0.213,
+        "Population, raids and recruits": 0.012,
+        "Brood and monsters": 0.003,
+        "Payroll, food and taxes": 0.083,
+        "Gods and goddesses": 0.19,
+        "Deciding what people do": 2.215,
+        "Applying actions": 1.64,
+        "Adventurers and wild creatures": 0.059,
+        "Experience and balance": 0.083,
+        "Checks": 0.187
+      }
+    },
+    {
+      "seed": "alpha",
+      "day": 7,
+      "population": 657,
+      "famine_events": 4,
+      "realm_score": -57.2,
+      "treasuries": {
+        "crown": 10479.4,
+        "brood": 400
+      },
+      "deaths": 45,
+      "region_population": {
+        "ashford": 107,
+        "capital": 282,
+        "deepwood": 1,
+        "lowmere": 125,
+        "marrow": 39,
+        "northmarch": 1,
+        "thornpass": 102
+      },
+      "births": 1,
+      "actions": {
+        "ambush_travellers": 278,
+        "arm_up": 7,
+        "brawlers_shove": 1,
+        "brew_ale": 20,
+        "call_the_levy": 411,
+        "consolidate_rule": 2,
+        "craft_cloak": 2,
+        "craft_light_weapon": 29,
+        "craft_weapon": 23,
+        "crown_tithe": 10688,
+        "extort": 142,
+        "farm_fields": 542,
+        "hatch_brood": 2,
+        "holy_hunt": 24,
+        "improve_settlement": 10,
+        "keep_order": 10,
+        "lay_low": 40,
+        "make_camp_kit": 20,
+        "mine_ore": 259,
+        "patrol": 60,
+        "peddle_goods": 215,
+        "pike_thrust": 1,
+        "plunder": 478,
+        "recruit_commoner": 8,
+        "repair_for_coin": 222,
+        "sell_weapons": 33,
+        "tend_sick": 278
+      },
+      "groups": {
+        "?": 2,
+        "craft": 329,
+        "crime": 144,
+        "pack": 7,
+        "realm": 12009,
+        "work": 1314
+      },
+      "coin": {
+        "burned": 405.0,
+        "minted": 9.3,
+        "total_minted": 20288.6,
+        "total_burned": 7004.0,
+        "burned_by": {
+          "called the levy to the banners": 281,
+          "improved the town's walls and housing": 100,
+          "kept the peace": 20,
+          "tightened control": 2,
+          "took Vewen Destan into the ranks": 1,
+          "took Tindis Twofold into the ranks": 1
+        }
+      },
+      "mean_wealth": 1.86,
+      "adventurer_level": 4.13,
+      "guild_purses": {
+        "guild-capital": 1.0
+      },
+      "commitments": {
+        "decided": 1887,
+        "idle": 82,
+        "interrupt:attacked": 1,
+        "interrupt:broke": 334,
+        "interrupt:hungry": 6,
+        "interrupt:order": 354,
+        "repeated": 12001
+      },
+      "seconds": 4.95,
+      "seconds_by_stage": {
+        "Deaths and succession": 0.291,
+        "Skills and passives": 0.204,
+        "Population, raids and recruits": 0.008,
+        "Brood and monsters": 0.002,
+        "Payroll, food and taxes": 0.095,
+        "Gods and goddesses": 0.004,
+        "Deciding what people do": 2.238,
+        "Applying actions": 1.641,
+        "Adventurers and wild creatures": 0.075,
+        "Experience and balance": 0.117,
+        "Checks": 0.189
+      }
+    },
+    {
+      "seed": "alpha",
+      "day": 8,
+      "population": 664,
+      "famine_events": 0,
+      "realm_score": -57.2,
+      "treasuries": {
+        "crown": 9914.9,
+        "brood": 360
+      },
+      "deaths": 1,
+      "region_population": {
+        "ashford": 109,
+        "capital": 286,
+        "deepwood": 1,
+        "lowmere": 126,
+        "marrow": 40,
+        "northmarch": 1,
+        "thornpass": 101
+      },
+      "births": 2,
+      "actions": {
+        "ambush_travellers": 208,
+        "arm_up": 58,
+        "brew_ale": 20,
+        "call_the_levy": 640,
+        "craft_amulet": 3,
+        "craft_brood_weapon": 2,
+        "craft_earring": 10,
+        "craft_light_weapon": 9,
+        "craft_mythril_weapon": 5,
+        "craft_weapon": 9,
+        "crown_tithe": 10509,
+        "extort": 54,
+        "hatch_brood": 2,
+        "holy_hunt": 36,
+        "improve_settlement": 10,
+        "lay_low": 40,
+        "make_camp_kit": 7,
+        "nest": 20,
+        "patrol": 115,
+        "peddle_goods": 184,
+        "pike_thrust": 1,
+        "plunder": 532,
+        "recruit_commoner": 6,
+        "repair_for_coin": 204,
+        "sell_weapons": 13,
+        "tend_sick": 320
+      },
+      "groups": {
+        "?": 1,
+        "craft": 262,
+        "crime": 54,
+        "pack": 58,
+        "realm": 12118,
+        "work": 524
+      },
+      "coin": {
+        "burned": 571.0,
+        "minted": 0.0,
+        "total_minted": 20288.6,
+        "total_burned": 7575.0,
+        "burned_by": {
+          "called the levy to the banners": 429,
+          "improved the town's walls and housing": 100,
+          "bred a new brood": 40,
+          "took Sonwyn Fairweather into the ranks": 1,
+          "took Tondor Gisby into the ranks": 1
+        }
+      },
+      "mean_wealth": 1.93,
+      "adventurer_level": 4.33,
+      "guild_purses": {
+        "guild-capital": 2.0
+      },
+      "commitments": {
+        "decided": 1714,
+        "idle": 62,
+        "interrupt:attacked": 1,
+        "interrupt:broke": 299,
+        "repeated": 11366
+      },
+      "seconds": 3.69,
+      "seconds_by_stage": {
+        "Deaths and succession": 0.222,
+        "Skills and passives": 0.216,
+        "Population, raids and recruits": 0.011,
+        "Brood and monsters": 0.029,
+        "Payroll, food and taxes": 0.066,
+        "Gods and goddesses": 0.0,
+        "Deciding what people do": 1.645,
+        "Applying actions": 1.031,
+        "Adventurers and wild creatures": 0.021,
+        "Experience and balance": 0.195,
+        "Checks": 0.167
+      }
+    },
+    {
+      "seed": "alpha",
+      "day": 9,
+      "population": 667,
+      "famine_events": 0,
+      "realm_score": -58.1,
+      "treasuries": {
+        "crown": 9409.1,
+        "brood": 320
+      },
+      "deaths": 1,
+      "region_population": {
+        "ashford": 106,
+        "capital": 290,
+        "deepwood": 1,
+        "lowmere": 128,
+        "marrow": 39,
+        "northmarch": 1,
+        "thornpass": 102
+      },
+      "births": 2,
+      "actions": {
+        "ambush_travellers": 242,
+        "arm_up": 16,
+        "brawlers_shove": 5,
+        "brew_ale": 20,
+        "call_the_levy": 584,
+        "consolidate_rule": 2,
+        "craft_amulet": 2,
+        "craft_earring": 5,
+        "craft_light_weapon": 8,
+        "craft_ring": 6,
+        "craft_weapon": 9,
+        "crown_tithe": 10697,
+        "extort": 56,
+        "holy_hunt": 28,
+        "lay_low": 40,
+        "make_camp_kit": 7,
+        "muster": 4,
+        "nest": 20,
+        "patrol": 110,
+        "peddle_goods": 234,
+        "plunder": 478,
+        "recruit_commoner": 14,
+        "repair_for_coin": 175,
+        "sell_weapons": 13,
+        "sword_strike": 1,
+        "tend_sick": 320
+      },
+      "groups": {
+        "?": 6,
+        "craft": 225,
+        "crime": 58,
+        "pack": 16,
+        "realm": 12217,
+        "work": 574
+      },
+      "coin": {
+        "burned": 426.0,
+        "minted": 0.0,
+        "total_minted": 20288.6,
+        "total_burned": 8001.0,
+        "burned_by": {
+          "called the levy to the banners": 375,
+          "bred a new brood": 40,
+          "drilled new recruits": 4,
+          "tightened control": 2,
+          "took Revin Tuden into the ranks": 1,
+          "took Shenia Korgar into the ranks": 1,
+          "took Navin Beham into the ranks": 1,
+          "took Jivel Woshaw into the ranks": 1,
+          "took Riarwen Brulow into the ranks": 1
+        }
+      },
+      "mean_wealth": 1.83,
+      "adventurer_level": 4.8,
+      "guild_purses": {
+        "guild-capital": 3.0
+      },
+      "commitments": {
+        "decided": 1708,
+        "idle": 82,
+        "interrupt:broke": 300,
+        "repeated": 11470
+      },
+      "seconds": 3.52,
+      "seconds_by_stage": {
+        "Deaths and succession": 0.207,
+        "Skills and passives": 0.203,
+        "Population, raids and recruits": 0.011,
+        "Brood and monsters": 0.002,
+        "Payroll, food and taxes": 0.067,
+        "Gods and goddesses": 0.019,
+        "Deciding what people do": 1.659,
+        "Applying actions": 0.976,
+        "Adventurers and wild creatures": 0.022,
+        "Experience and balance": 0.101,
+        "Checks": 0.17
+      }
+    },
+    {
+      "seed": "alpha",
+      "day": 10,
+      "population": 672,
+      "famine_events": 0,
+      "realm_score": -57.2,
+      "treasuries": {
+        "crown": 8920.2,
+        "brood": 280
+      },
+      "deaths": 1,
+      "region_population": {
+        "ashford": 107,
+        "capital": 294,
+        "deepwood": 1,
+        "lowmere": 128,
+        "marrow": 40,
+        "northmarch": 1,
+        "thornpass": 101
+      },
+      "births": 2,
+      "actions": {
+        "ambush_travellers": 250,
+        "arm_up": 7,
+        "brew_ale": 20,
+        "call_the_levy": 527,
+        "craft_amulet": 3,
+        "craft_brood_weapon": 2,
+        "craft_earring": 3,
+        "craft_light_weapon": 23,
+        "craft_weapon": 2,
+        "crown_tithe": 10839,
+        "extort": 58,
+        "farm_fields": 85,
+        "hatch_brood": 3,
+        "holy_hunt": 32,
+        "lay_low": 40,
+        "make_camp_kit": 14,
+        "nest": 20,
+        "patrol": 128,
+        "peddle_goods": 156,
+        "pike_thrust": 3,
+        "plunder": 466,
+        "recruit_commoner": 25,
+        "repair_for_coin": 155,
+        "sell_weapons": 16,
+        "sword_strike": 1,
+        "tend_sick": 320
+      },
+      "groups": {
+        "?": 4,
+        "craft": 218,
+        "crime": 58,
+        "pack": 7,
+        "realm": 12330,
+        "work": 581
+      },
+      "coin": {
+        "burned": 384.0,
+        "minted": 0.0,
+        "total_minted": 20288.6,
+        "total_burned": 8385.0,
+        "burned_by": {
+          "called the levy to the banners": 339,
+          "bred a new brood": 40,
+          "took Dralys Twofold into the ranks": 1,
+          "took Drowen Lightfoot into the ranks": 1,
+          "took Cenia Drelow into the ranks": 1,
+          "took Shulten Dosmore into the ranks": 1,
+          "took Driwen Vishaw into the ranks": 1
+        }
+      },
+      "mean_wealth": 1.73,
+      "adventurer_level": 4.87,
+      "guild_purses": {
+        "guild-capital": 4.0
+      },
+      "commitments": {
+        "decided": 1690,
+        "idle": 71,
+        "interrupt:broke": 298,
+        "repeated": 11579
+      },
+      "seconds": 3.53,
+      "seconds_by_stage": {
+        "Deaths and succession": 0.21,
+        "Skills and passives": 0.209,
+        "Population, raids and recruits": 0.011,
+        "Brood and monsters": 0.003,
+        "Payroll, food and taxes": 0.069,
+        "Gods and goddesses": 0.0,
+        "Deciding what people do": 1.696,
+        "Applying actions": 0.976,
+        "Adventurers and wild creatures": 0.022,
+        "Experience and balance": 0.083,
+        "Checks": 0.172
+      }
+    },
+    {
+      "seed": "beta",
+      "day": 1,
+      "population": 691,
+      "famine_events": 0,
+      "realm_score": -59.0,
+      "treasuries": {
+        "crown": 7451.0,
+        "brood": 400
+      },
+      "deaths": 0,
+      "region_population": {
+        "ashford": 107,
+        "capital": 316,
+        "deepwood": 1,
+        "lowmere": 126,
+        "marrow": 40,
+        "thornpass": 101
+      },
+      "births": 1,
+      "actions": {
+        "ambush_travellers": 158,
+        "arm_up": 11,
+        "brew_ale": 20,
+        "call_the_levy": 3415,
+        "consolidate_rule": 105,
+        "craft_amulet": 5,
+        "craft_boots": 2,
+        "craft_cloak": 5,
+        "craft_light_weapon": 17,
+        "craft_mythril_helmet": 4,
+        "craft_mythril_weapon": 2,
+        "craft_shield": 4,
+        "craft_staff": 1,
+        "craft_weapon": 31,
+        "craft_wool_belt": 10,
+        "craft_wool_gauntlets": 12,
+        "crown_tithe": 2652,
+        "extort": 4,
+        "farm_fields": 845,
+        "hatch_brood": 39,
+        "keep_order": 9,
+        "lay_low": 11,
+        "make_camp_kit": 14,
+        "muster": 535,
+        "patrol": 27,
+        "peddle_goods": 1947,
+        "plunder": 308,
+        "raise_temple": 7,
+        "recruit_commoner": 502,
+        "repair_for_coin": 2367,
+        "sell_held": 12,
+        "sell_weapons": 14,
+        "steal": 10,
+        "tend_sick": 320,
+        "trade_grain": 8,
+        "trade_iron": 8,
+        "train_with": 1,
+        "travel_trade": 2
+      },
+      "groups": {
+        "craft": 2488,
+        "crime": 119,
+        "npc": 1,
+        "pack": 11,
+        "realm": 7663,
+        "work": 3162
+      },
+      "coin": {
+        "burned": 4793.0,
+        "minted": 0.0,
+        "total_minted": 20270.0,
+        "total_burned": 4793.0,
+        "burned_by": {
+          "called the levy to the banners": 3415,
+          "drilled new recruits": 1064,
+          "tightened control": 204,
+          "kept the peace": 18,
+          "raised a shrine": 12,
+          "took Gondis Drashaw into the ranks": 1,
+          "took Drialtia Broley into the ranks": 1,
+          "took Brindia Drolford into the ranks": 1,
+          "took Parnys Salby into the ranks": 1,
+          "took Domon Brightwater into the ranks": 1,
+          "took Turnan Warley into the ranks": 1,
+          "took Jusel Ruham into the ranks": 1
+        }
+      },
+      "mean_wealth": 1.45,
+      "adventurer_level": 3.67,
+      "guild_purses": {
+        "guild-capital": 41.0
+      },
+      "commitments": {
+        "decided": 2312,
+        "idle": 6,
+        "interrupt:attacked": 10,
+        "interrupt:broke": 478,
+        "interrupt:class": 1,
+        "repeated": 11138
+      },
+      "seconds": 7.16,
+      "seconds_by_stage": {
+        "Deaths and succession": 0.106,
+        "Skills and passives": 0.116,
+        "Population, raids and recruits": 0.009,
+        "Brood and monsters": 0.002,
+        "Payroll, food and taxes": 0.081,
+        "Gods and goddesses": 0.0,
+        "Deciding what people do": 2.257,
+        "Applying actions": 4.164,
+        "Adventurers and wild creatures": 0.059,
+        "Experience and balance": 0.091,
+        "Checks": 0.179
+      }
+    },
+    {
+      "seed": "beta",
+      "day": 2,
+      "population": 693,
+      "famine_events": 0,
+      "realm_score": -59.0,
+      "treasuries": {
+        "crown": 9606.5,
+        "brood": 400
+      },
+      "deaths": 1,
+      "region_population": {
+        "ashford": 109,
+        "capital": 316,
+        "deepwood": 2,
+        "lowmere": 126,
+        "marrow": 39,
+        "thornpass": 101
+      },
+      "births": 1,
+      "actions": {
+        "ambush_travellers": 171,
+        "arm_up": 87,
+        "brawlers_shove": 1,
+        "brew_ale": 20,
+        "call_the_levy": 370,
+        "craft_amulet": 7,
+        "craft_boots": 2,
+        "craft_cloak": 3,
+        "craft_light_weapon": 42,
+        "craft_ring": 6,
+        "craft_robe": 4,
+        "craft_shield": 1,
+        "craft_weapon": 33,
+        "craft_wool_gauntlets": 2,
+        "crown_tithe": 8082,
+        "extort": 98,
+        "farm_fields": 1537,
+        "holy_hunt": 26,
+        "improve_settlement": 17,
+        "keep_order": 1,
+        "lay_low": 40,
+        "make_camp_kit": 7,
+        "mine_ore": 173,
+        "muster": 4,
+        "patrol": 47,
+        "peddle_goods": 792,
+        "plunder": 569,
+        "recruit_commoner": 518,
+        "repair_for_coin": 658,
+        "sell_held": 2,
+        "sell_weapons": 17,
+        "steal": 4,
+        "tend_sick": 320,
+        "travel_trade": 4
+      },
+      "groups": {
+        "?": 1,
+        "craft": 782,
+        "crime": 102,
+        "pack": 87,
+        "realm": 9845,
+        "work": 2848
+      },
+      "coin": {
+        "burned": 567.0,
+        "minted": 0.0,
+        "total_minted": 20270.0,
+        "total_burned": 5360.0,
+        "burned_by": {
+          "called the levy to the banners": 239,
+          "improved the town's walls and housing": 170,
+          "drilled new recruits": 6,
+          "kept the peace": 2,
+          "took Grira the Fair into the ranks": 1,
+          "took Jiltis Hollowell into the ranks": 1,
+          "took Welic Draswick into the ranks": 1,
+          "took Fildis Manmore into the ranks": 1,
+          "took Tovwyn Bremford into the ranks": 1,
+          "took Siawen Braton into the ranks": 1,
+          "took Kura Hinham into the ranks": 1,
+          "took Fialtel Hollowell into the ranks": 1
+        }
+      },
+      "mean_wealth": 1.81,
+      "adventurer_level": 3.62,
+      "guild_purses": {
+        "guild-capital": 22.0
+      },
+      "commitments": {
+        "decided": 2196,
+        "idle": 66,
+        "interrupt:attacked": 2,
+        "interrupt:broke": 337,
+        "repeated": 11538
+      },
+      "seconds": 5.68,
+      "seconds_by_stage": {
+        "Deaths and succession": 0.147,
+        "Skills and passives": 0.137,
+        "Population, raids and recruits": 0.011,
+        "Brood and monsters": 0.003,
+        "Payroll, food and taxes": 0.071,
+        "Gods and goddesses": 0.0,
+        "Deciding what people do": 2.007,
+        "Applying actions": 2.909,
+        "Adventurers and wild creatures": 0.059,
+        "Experience and balance": 0.081,
+        "Checks": 0.168
+      }
+    },
+    {
+      "seed": "beta",
+      "day": 3,
+      "population": 697,
+      "famine_events": 0,
+      "realm_score": -59.0,
+      "treasuries": {
+        "crown": 10184.7,
+        "brood": 400
+      },
+      "deaths": 1,
+      "region_population": {
+        "ashford": 109,
+        "capital": 318,
+        "deepwood": 2,
+        "lowmere": 126,
+        "marrow": 39,
+        "northmarch": 1,
+        "thornpass": 102
+      },
+      "births": 1,
+      "actions": {
+        "ambush_travellers": 221,
+        "arm_up": 55,
+        "brew_ale": 20,
+        "call_the_levy": 556,
+        "consolidate_rule": 11,
+        "craft_amulet": 7,
+        "craft_light_weapon": 35,
+        "craft_ring": 8,
+        "craft_staff": 5,
+        "craft_weapon": 34,
+        "crown_tithe": 10263,
+        "extort": 101,
+        "farm_fields": 602,
+        "hatch_brood": 2,
+        "holy_hunt": 54,
+        "improve_settlement": 10,
+        "keep_order": 9,
+        "lay_low": 40,
+        "mine_ore": 266,
+        "muster": 3,
+        "patrol": 60,
+        "peddle_goods": 219,
+        "plunder": 519,
+        "recruit_commoner": 4,
+        "repair_for_coin": 259,
+        "sell_weapons": 19,
+        "tend_sick": 320
+      },
+      "groups": {
+        "craft": 367,
+        "crime": 112,
+        "pack": 55,
+        "realm": 11741,
+        "work": 1427
+      },
+      "coin": {
+        "burned": 490.0,
+        "minted": 0.0,
+        "total_minted": 20270.0,
+        "total_burned": 5850.0,
+        "burned_by": {
+          "called the levy to the banners": 353,
+          "improved the town's walls and housing": 100,
+          "kept the peace": 18,
+          "tightened control": 16,
+          "drilled new recruits": 2,
+          "took Rialde Rilton into the ranks": 1
+        }
+      },
+      "mean_wealth": 1.9,
+      "adventurer_level": 3.57,
+      "guild_purses": {
+        "guild-capital": 3.0
+      },
+      "commitments": {
+        "decided": 1992,
+        "idle": 79,
+        "interrupt:attacked": 1,
+        "interrupt:broke": 337,
+        "repeated": 11791
+      },
+      "seconds": 4.6,
+      "seconds_by_stage": {
+        "Deaths and succession": 0.153,
+        "Skills and passives": 0.165,
+        "Population, raids and recruits": 0.008,
+        "Brood and monsters": 0.002,
+        "Payroll, food and taxes": 0.07,
+        "Gods and goddesses": 0.106,
+        "Deciding what people do": 1.941,
+        "Applying actions": 1.703,
+        "Adventurers and wild creatures": 0.07,
+        "Experience and balance": 0.122,
+        "Checks": 0.177
+      }
+    },
+    {
+      "seed": "beta",
+      "day": 4,
+      "population": 701,
+      "famine_events": 0,
+      "realm_score": -59.0,
+      "treasuries": {
+        "crown": 10242.0,
+        "brood": 400
+      },
+      "deaths": 1,
+      "region_population": {
+        "ashford": 110,
+        "capital": 320,
+        "deepwood": 3,
+        "lowmere": 126,
+        "marrow": 39,
+        "northmarch": 2,
+        "thornpass": 101
+      },
+      "births": 2,
+      "actions": {
+        "ambush_travellers": 217,
+        "arm_up": 25,
+        "brew_ale": 20,
+        "call_the_levy": 478,
+        "craft_amulet": 2,
+        "craft_brood_weapon": 2,
+        "craft_earring": 4,
+        "craft_light_weapon": 17,
+        "craft_weapon": 48,
+        "crown_tithe": 10399,
+        "extort": 116,
+        "farm_fields": 591,
+        "hatch_brood": 2,
+        "holy_hunt": 52,
+        "keep_order": 10,
+        "lay_low": 40,
+        "make_camp_kit": 14,
+        "mine_ore": 221,
+        "muster": 6,
+        "patrol": 60,
+        "peddle_goods": 238,
+        "plunder": 521,
+        "recruit_commoner": 2,
+        "repair_for_coin": 274,
+        "sell_weapons": 36,
+        "steal": 8,
+        "tend_sick": 320
+      },
+      "groups": {
+        "craft": 397,
+        "crime": 124,
+        "pack": 25,
+        "realm": 11787,
+        "work": 1390
+      },
+      "coin": {
+        "burned": 326.0,
+        "minted": 0.0,
+        "total_minted": 20270.0,
+        "total_burned": 6176.0,
+        "burned_by": {
+          "called the levy to the banners": 295,
+          "kept the peace": 20,
+          "drilled new recruits": 10,
+          "took Kuvan Stashaw into the ranks": 1
+        }
+      },
+      "mean_wealth": 1.87,
+      "adventurer_level": 3.69,
+      "guild_purses": {
+        "guild-capital": 4.0
+      },
+      "commitments": {
+        "decided": 1961,
+        "idle": 108,
+        "interrupt:attacked": 8,
+        "interrupt:broke": 342,
+        "repeated": 11871
+      },
+      "seconds": 5.17,
+      "seconds_by_stage": {
+        "Deaths and succession": 0.185,
+        "Skills and passives": 0.206,
+        "Population, raids and recruits": 0.009,
+        "Brood and monsters": 0.002,
+        "Payroll, food and taxes": 0.074,
+        "Gods and goddesses": 0.0,
+        "Deciding what people do": 2.297,
+        "Applying actions": 1.873,
+        "Adventurers and wild creatures": 0.071,
+        "Experience and balance": 0.169,
+        "Checks": 0.195
+      }
+    },
+    {
+      "seed": "beta",
+      "day": 5,
+      "population": 702,
+      "famine_events": 0,
+      "realm_score": -59.0,
+      "treasuries": {
+        "crown": 10030.3,
+        "brood": 400
+      },
+      "deaths": 1,
+      "region_population": {
+        "ashford": 109,
+        "capital": 321,
+        "deepwood": 3,
+        "lowmere": 127,
+        "marrow": 38,
+        "northmarch": 2,
+        "thornpass": 102
+      },
+      "births": 2,
+      "actions": {
+        "ambush_travellers": 295,
+        "arm_up": 12,
+        "brew_ale": 20,
+        "call_the_levy": 451,
+        "craft_weapon": 38,
+        "crown_tithe": 10530,
+        "extort": 113,
+        "farm_fields": 645,
+        "hatch_brood": 2,
+        "holy_hunt": 39,
+        "keep_order": 1,
+        "lay_low": 38,
+        "make_camp_kit": 20,
+        "mine_ore": 223,
+        "patrol": 58,
+        "peddle_goods": 269,
+        "plunder": 442,
+        "recruit_commoner": 20,
+        "repair_for_coin": 212,
+        "sell_weapons": 23,
+        "tend_sick": 320
+      },
+      "groups": {
+        "craft": 293,
+        "crime": 113,
+        "pack": 12,
+        "realm": 11876,
+        "work": 1477
+      },
+      "coin": {
+        "burned": 301.0,
+        "minted": 0.0,
+        "total_minted": 20270.0,
+        "total_burned": 6477.0,
+        "burned_by": {
+          "called the levy to the banners": 296,
+          "kept the peace": 2,
+          "took Carnen Kiwyn into the ranks": 1,
+          "took Brirnel Stegar into the ranks": 1,
+          "took Merkan Rarham into the ranks": 1
+        }
+      },
+      "mean_wealth": 1.83,
+      "adventurer_level": 3.75,
+      "guild_purses": {
+        "guild-capital": 5.0
+      },
+      "commitments": {
+        "decided": 1920,
+        "idle": 123,
+        "interrupt:attacked": 1,
+        "interrupt:broke": 345,
+        "repeated": 11974
+      },
+      "seconds": 5.04,
+      "seconds_by_stage": {
+        "Deaths and succession": 0.191,
+        "Skills and passives": 0.207,
+        "Population, raids and recruits": 0.008,
+        "Brood and monsters": 0.002,
+        "Payroll, food and taxes": 0.075,
+        "Gods and goddesses": 0.0,
+        "Deciding what people do": 2.238,
+        "Applying actions": 1.854,
+        "Adventurers and wild creatures": 0.071,
+        "Experience and balance": 0.1,
+        "Checks": 0.198
+      }
+    },
+    {
+      "seed": "beta",
+      "day": 6,
+      "population": 703,
+      "famine_events": 0,
+      "realm_score": -59.0,
+      "treasuries": {
+        "crown": 9746.1,
+        "brood": 400
+      },
+      "deaths": 1,
+      "region_population": {
+        "ashford": 108,
+        "capital": 322,
+        "deepwood": 3,
+        "lowmere": 127,
+        "marrow": 39,
+        "northmarch": 2,
+        "thornpass": 102
+      },
+      "births": 1,
+      "actions": {
+        "ambush_travellers": 251,
+        "arm_up": 5,
+        "brew_ale": 20,
+        "call_the_levy": 393,
+        "craft_brood_weapon": 2,
+        "craft_light_weapon": 18,
+        "craft_weapon": 20,
+        "craft_wool_belt": 2,
+        "crown_tithe": 10578,
+        "extort": 104,
+        "farm_fields": 730,
+        "hatch_brood": 3,
+        "holy_hunt": 51,
+        "lay_low": 40,
+        "make_camp_kit": 20,
+        "mine_ore": 157,
+        "patrol": 58,
+        "peddle_goods": 309,
+        "plunder": 499,
+        "recruit_commoner": 8,
+        "repair_for_coin": 196,
+        "sell_weapons": 30,
+        "steal": 13,
+        "tend_sick": 320
+      },
+      "groups": {
+        "craft": 288,
+        "crime": 117,
+        "pack": 5,
+        "realm": 11881,
+        "work": 1536
+      },
+      "coin": {
+        "burned": 255.0,
+        "minted": 0.0,
+        "total_minted": 20270.0,
+        "total_burned": 6732.0,
+        "burned_by": {
+          "called the levy to the banners": 253,
+          "took Sura Koham into the ranks": 1,
+          "took Genwen the Lame into the ranks": 1
+        }
+      },
+      "mean_wealth": 1.78,
+      "adventurer_level": 3.75,
+      "guild_purses": {
+        "guild-capital": 6.0
+      },
+      "commitments": {
+        "decided": 1915,
+        "idle": 113,
+        "interrupt:attacked": 10,
+        "interrupt:broke": 341,
+        "repeated": 12025
+      },
+      "seconds": 5.35,
+      "seconds_by_stage": {
+        "Deaths and succession": 0.182,
+        "Skills and passives": 0.225,
+        "Population, raids and recruits": 0.009,
+        "Brood and monsters": 0.003,
+        "Payroll, food and taxes": 0.081,
+        "Gods and goddesses": 0.195,
+        "Deciding what people do": 2.344,
+        "Applying actions": 1.832,
+        "Adventurers and wild creatures": 0.073,
+        "Experience and balance": 0.12,
+        "Checks": 0.197
+      }
+    },
+    {
+      "seed": "beta",
+      "day": 7,
+      "population": 655,
+      "famine_events": 4,
+      "realm_score": -59.0,
+      "treasuries": {
+        "crown": 10381.2,
+        "brood": 380
+      },
+      "deaths": 51,
+      "region_population": {
+        "ashford": 107,
+        "capital": 277,
+        "deepwood": 3,
+        "lowmere": 125,
+        "marrow": 40,
+        "northmarch": 2,
+        "thornpass": 101
+      },
+      "births": 1,
+      "actions": {
+        "ambush_travellers": 272,
+        "arm_up": 7,
+        "brew_ale": 20,
+        "call_the_levy": 421,
+        "craft_light_weapon": 15,
+        "craft_weapon": 14,
+        "crown_tithe": 10657,
+        "extort": 131,
+        "farm_fields": 659,
+        "hatch_brood": 3,
+        "holy_hunt": 49,
+        "improve_settlement": 7,
+        "keep_order": 10,
+        "lay_low": 39,
+        "make_camp_kit": 20,
+        "mine_ore": 150,
+        "muster": 2,
+        "nest": 10,
+        "patrol": 60,
+        "peddle_goods": 272,
+        "pike_thrust": 1,
+        "plunder": 473,
+        "recruit_commoner": 2,
+        "repair_for_coin": 211,
+        "sell_weapons": 17,
+        "steal": 2,
+        "sword_strike": 2,
+        "tend_sick": 320
+      },
+      "groups": {
+        "?": 3,
+        "craft": 277,
+        "crime": 133,
+        "pack": 7,
+        "realm": 12005,
+        "work": 1421
+      },
+      "coin": {
+        "burned": 399.0,
+        "minted": 9.3,
+        "total_minted": 20279.3,
+        "total_burned": 7131.0,
+        "burned_by": {
+          "called the levy to the banners": 286,
+          "improved the town's walls and housing": 70,
+          "kept the peace": 20,
+          "bred a new brood": 20,
+          "drilled new recruits": 2,
+          "took Sile the Quiet into the ranks": 1
+        }
+      },
+      "mean_wealth": 1.83,
+      "adventurer_level": 2.67,
+      "guild_purses": {
+        "guild-capital": 1.0
+      },
+      "commitments": {
+        "decided": 1936,
+        "idle": 102,
+        "interrupt:attacked": 2,
+        "interrupt:broke": 333,
+        "interrupt:hungry": 7,
+        "interrupt:order": 348,
+        "repeated": 12012
+      },
+      "seconds": 4.94,
+      "seconds_by_stage": {
+        "Deaths and succession": 0.295,
+        "Skills and passives": 0.203,
+        "Population, raids and recruits": 0.008,
+        "Brood and monsters": 0.002,
+        "Payroll, food and taxes": 0.104,
+        "Gods and goddesses": 0.004,
+        "Deciding what people do": 2.148,
+        "Applying actions": 1.687,
+        "Adventurers and wild creatures": 0.093,
+        "Experience and balance": 0.117,
+        "Checks": 0.189
+      }
+    },
+    {
+      "seed": "beta",
+      "day": 8,
+      "population": 661,
+      "famine_events": 0,
+      "realm_score": -55.85,
+      "treasuries": {
+        "crown": 9839.6,
+        "brood": 340
+      },
+      "deaths": 0,
+      "region_population": {
+        "ashford": 108,
+        "capital": 282,
+        "deepwood": 3,
+        "lowmere": 125,
+        "marrow": 40,
+        "northmarch": 2,
+        "thornpass": 101
+      },
+      "births": 1,
+      "actions": {
+        "ambush_travellers": 238,
+        "arm_up": 61,
+        "brew_ale": 20,
+        "call_the_levy": 621,
+        "consolidate_rule": 2,
+        "craft_brood_weapon": 3,
+        "craft_earring": 7,
+        "craft_light_weapon": 9,
+        "craft_mythril_weapon": 3,
+        "craft_ring": 6,
+        "craft_weapon": 5,
+        "crown_tithe": 10434,
+        "extort": 100,
+        "hatch_brood": 7,
+        "improve_settlement": 6,
+        "keep_order": 10,
+        "lay_low": 39,
+        "make_camp_kit": 7,
+        "muster": 4,
+        "nest": 20,
+        "patrol": 107,
+        "peddle_goods": 215,
+        "pike_thrust": 1,
+        "plunder": 496,
+        "recruit_commoner": 7,
+        "repair_for_coin": 159,
+        "sell_weapons": 14,
+        "tend_sick": 320
+      },
+      "groups": {
+        "?": 1,
+        "craft": 213,
+        "crime": 102,
+        "pack": 61,
+        "realm": 11989,
+        "work": 555
+      },
+      "coin": {
+        "burned": 532.0,
+        "minted": 0.0,
+        "total_minted": 20279.3,
+        "total_burned": 7663.0,
+        "burned_by": {
+          "called the levy to the banners": 405,
+          "improved the town's walls and housing": 60,
+          "bred a new brood": 40,
+          "kept the peace": 20,
+          "drilled new recruits": 4,
+          "tightened control": 2,
+          "took Paldis Lightfoot into the ranks": 1
+        }
+      },
+      "mean_wealth": 1.92,
+      "adventurer_level": 2.78,
+      "guild_purses": {
+        "guild-capital": 2.0
+      },
+      "commitments": {
+        "decided": 1709,
+        "idle": 89,
+        "interrupt:broke": 302,
+        "repeated": 11302
+      },
+      "seconds": 3.58,
+      "seconds_by_stage": {
+        "Deaths and succession": 0.184,
+        "Skills and passives": 0.201,
+        "Population, raids and recruits": 0.011,
+        "Brood and monsters": 0.028,
+        "Payroll, food and taxes": 0.066,
+        "Gods and goddesses": 0.0,
+        "Deciding what people do": 1.604,
+        "Applying actions": 1.032,
+        "Adventurers and wild creatures": 0.023,
+        "Experience and balance": 0.169,
+        "Checks": 0.166
+      }
+    },
+    {
+      "seed": "beta",
+      "day": 9,
+      "population": 667,
+      "famine_events": 0,
+      "realm_score": -52.25,
+      "treasuries": {
+        "crown": 9300.9,
+        "brood": 300
+      },
+      "deaths": 1,
+      "region_population": {
+        "ashford": 107,
+        "capital": 287,
+        "deepwood": 3,
+        "lowmere": 126,
+        "marrow": 40,
+        "northmarch": 2,
+        "thornpass": 102
+      },
+      "births": 2,
+      "actions": {
+        "ambush_travellers": 279,
+        "arm_up": 15,
+        "brew_ale": 20,
+        "call_the_levy": 567,
+        "craft_earring": 13,
+        "craft_light_weapon": 9,
+        "craft_mythril_weapon": 2,
+        "craft_weapon": 10,
+        "crown_tithe": 10508,
+        "extort": 100,
+        "hatch_brood": 7,
+        "holy_hunt": 49,
+        "improve_settlement": 10,
+        "keep_order": 10,
+        "lay_low": 40,
+        "make_camp_kit": 7,
+        "muster": 2,
+        "nest": 20,
+        "patrol": 124,
+        "peddle_goods": 169,
+        "plunder": 456,
+        "recruit_commoner": 25,
+        "repair_for_coin": 248,
+        "sell_weapons": 11,
+        "sword_strike": 2,
+        "tend_sick": 320
+      },
+      "groups": {
+        "?": 2,
+        "craft": 300,
+        "crime": 100,
+        "pack": 15,
+        "realm": 12097,
+        "work": 509
+      },
+      "coin": {
+        "burned": 520.0,
+        "minted": 0.0,
+        "total_minted": 20279.3,
+        "total_burned": 8183.0,
+        "burned_by": {
+          "called the levy to the banners": 353,
+          "improved the town's walls and housing": 100,
+          "bred a new brood": 40,
+          "kept the peace": 20,
+          "drilled new recruits": 2,
+          "took Murar Morden into the ranks": 1,
+          "took Waldel Riham into the ranks": 1,
+          "took Fanda Starwick into the ranks": 1,
+          "took Wialde Salton into the ranks": 1,
+          "took Kiasel Wosby into the ranks": 1
+        }
+      },
+      "mean_wealth": 1.8,
+      "adventurer_level": 2.78,
+      "guild_purses": {
+        "guild-capital": 3.0
+      },
+      "commitments": {
+        "decided": 1751,
+        "idle": 90,
+        "interrupt:attacked": 1,
+        "interrupt:broke": 302,
+        "repeated": 11362
+      },
+      "seconds": 3.5,
+      "seconds_by_stage": {
+        "Deaths and succession": 0.202,
+        "Skills and passives": 0.211,
+        "Population, raids and recruits": 0.012,
+        "Brood and monsters": 0.003,
+        "Payroll, food and taxes": 0.065,
+        "Gods and goddesses": 0.018,
+        "Deciding what people do": 1.662,
+        "Applying actions": 0.956,
+        "Adventurers and wild creatures": 0.026,
+        "Experience and balance": 0.099,
+        "Checks": 0.164
+      }
+    },
+    {
+      "seed": "beta",
+      "day": 10,
+      "population": 672,
+      "famine_events": 0,
+      "realm_score": -50.45,
+      "treasuries": {
+        "crown": 8826.7,
+        "brood": 260
+      },
+      "deaths": 2,
+      "region_population": {
+        "ashford": 107,
+        "capital": 292,
+        "deepwood": 3,
+        "lowmere": 127,
+        "marrow": 40,
+        "northmarch": 2,
+        "thornpass": 101
+      },
+      "births": 2,
+      "actions": {
+        "ambush_travellers": 199,
+        "arm_up": 3,
+        "brew_ale": 20,
+        "call_the_levy": 491,
+        "consolidate_rule": 3,
+        "craft_earring": 2,
+        "craft_light_weapon": 13,
+        "craft_weapon": 5,
+        "crown_tithe": 10693,
+        "extort": 92,
+        "farm_fields": 42,
+        "hatch_brood": 7,
+        "holy_hunt": 63,
+        "lay_low": 40,
+        "make_camp_kit": 18,
+        "muster": 9,
+        "nest": 20,
+        "patrol": 148,
+        "peddle_goods": 228,
+        "plunder": 534,
+        "recruit_commoner": 38,
+        "repair_for_coin": 138,
+        "sell_weapons": 14,
+        "tend_sick": 320
+      },
+      "groups": {
+        "craft": 190,
+        "crime": 95,
+        "pack": 3,
+        "realm": 12242,
+        "work": 610
+      },
+      "coin": {
+        "burned": 368.0,
+        "minted": 9.3,
+        "total_minted": 20288.6,
+        "total_burned": 8551.0,
+        "burned_by": {
+          "called the levy to the banners": 306,
+          "bred a new brood": 40,
+          "drilled new recruits": 12,
+          "tightened control": 4,
+          "took Colar Gragar into the ranks": 1,
+          "took Dora Sorden into the ranks": 1,
+          "took Wiandel Horgar into the ranks": 1,
+          "took Tinwyn Bewyn into the ranks": 1,
+          "took Vuldys Vuham into the ranks": 1,
+          "took Susia Sowick into the ranks": 1
+        }
+      },
+      "mean_wealth": 1.71,
+      "adventurer_level": 2.89,
+      "guild_purses": {
+        "guild-capital": 1.0
+      },
+      "commitments": {
+        "decided": 1731,
+        "idle": 88,
+        "interrupt:broke": 301,
+        "repeated": 11497
+      },
+      "seconds": 3.54,
+      "seconds_by_stage": {
+        "Deaths and succession": 0.263,
+        "Skills and passives": 0.212,
+        "Population, raids and recruits": 0.012,
+        "Brood and monsters": 0.003,
+        "Payroll, food and taxes": 0.066,
+        "Gods and goddesses": 0.0,
+        "Deciding what people do": 1.675,
+        "Applying actions": 0.946,
+        "Adventurers and wild creatures": 0.034,
+        "Experience and balance": 0.081,
+        "Checks": 0.163
+      }
+    }
+  ],
+  "summary": {
+    "demo": {
+      "population_end": 661,
+      "famine_total": 4,
+      "deaths_total": 52,
+      "realm_score_end": -54.5,
+      "seconds_per_day": 5.84
+    },
+    "alpha": {
+      "population_end": 672,
+      "famine_total": 4,
+      "deaths_total": 53,
+      "realm_score_end": -57.2,
+      "seconds_per_day": 4.86
+    },
+    "beta": {
+      "population_end": 672,
+      "famine_total": 4,
+      "deaths_total": 59,
+      "realm_score_end": -50.45,
+      "seconds_per_day": 4.86
+    }
+  }
+}

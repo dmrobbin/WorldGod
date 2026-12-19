@@ -5,9 +5,11 @@ they're made in.
 """
 from __future__ import annotations
 
+from bisect import bisect_left
+
 from .gear import can_enchant, can_enhance
 from .goddess import blessing_goddess, champion_actions, champion_tags, favour_bonus
-from .locations import here_ok, in_scope, scope_for, where_to_find
+from .locations import here_ok, reachable, scope_for, site_of, temple_in_site, where_to_find
 from .schedule import shielded
 from .model import Candidate, World
 from .progression import proclaimable
@@ -15,6 +17,13 @@ from .rules import coin_of, is_enemy, is_human, requirements_met
 
 
 PROVIDER_KINDS = ("smith_in_region", "enchanter_in_region", "trainer_in_region", "healer_in_region")  # kinds that name a provider of a service
+
+
+def _cpu_may_deal_with(npc, other) -> bool:
+    """A CPU person pays a provider's fee, and the player shield (docs/TIMESCALE_PLAN.md) keeps the CPU's coin from moving to or from a
+    player's character for now: a CPU does not pick a player's character as its smith, enchanter, healer or master. (A player is never
+    asked: this is for the CPU's lists.) With the rule at the site the pool is small enough for a player to be picked, so it is stated."""
+    return bool(getattr(npc, "controlled_by", "")) or not shielded(other)
 
 
 def _candidate_targets(action: dict, npc, world: World) -> list[str | None]:
@@ -26,7 +35,7 @@ def _candidate_targets(action: dict, npc, world: World) -> list[str | None]:
     def people():
         """Who is close enough to deal with: the region's people, as ever, or only those at the same zone, site or place."""
         here = world.people_in(npc.region)
-        return here if scope == "region" else [o for o in here if in_scope(world, npc, o, scope)]
+        return here if scope == "region" else [o for o in here if here_ok(world, npc, o, kind)]
 
     if kind == "npc_in_region":
         # NPCs only steal from unprotected people; protected ones are safe from NPC crime.
@@ -44,19 +53,19 @@ def _candidate_targets(action: dict, npc, world: World) -> list[str | None]:
             from .activities import teaches
             return [o.id for o in people() if o.cls != npc.cls and o.id != npc.id and teaches(world, world.content, o)]
         if scope != "region":
-            return [o.id for o in people() if o.cls != npc.cls and o.id != npc.id]
+            return [o.id for o in people() if o.cls != npc.cls and o.id != npc.id and _cpu_may_deal_with(npc, o)]
         others = world.memo(("trainers", npc.region, npc.cls),
                             lambda: [o.id for o in world.people_in(npc.region) if o.cls != npc.cls])
         return [i for i in others if i != npc.id]
     if kind == "smith_in_region":  # a person here who can enhance gear, other than the person asking
         return [o.id for o in people()
-                if o.id != npc.id and can_enhance(world.content, o)]
+                if o.id != npc.id and can_enhance(world.content, o) and _cpu_may_deal_with(npc, o)]
     if kind == "enchanter_in_region":  # a person here who can imbue brood enchantments, other than the person asking
         return [o.id for o in people()
-                if o.id != npc.id and can_enchant(world.content, o)]
+                if o.id != npc.id and can_enchant(world.content, o) and _cpu_may_deal_with(npc, o)]
     if kind == "healer_in_region":  # a person here who sells healing potions, other than the person asking (the CPU never buys: not in its actions)
         from .potions import can_sell
-        return [o.id for o in people() if o.id != npc.id and can_sell(world.content, o)]
+        return [o.id for o in people() if o.id != npc.id and can_sell(world.content, o) and _cpu_may_deal_with(npc, o)]
     if kind == "employer_here":  # whoever runs the place a player's character stands in; the CPU takes no odd jobs yet
         if not getattr(npc, "controlled_by", ""):
             return []
@@ -116,8 +125,11 @@ def _candidate_targets(action: dict, npc, world: World) -> list[str | None]:
         here = world.regions[npc.region].neighbors + [npc.region]
         return sorted(t.id for t in world.temples.values()
                       if t.goddess != gid and t.region in here
-                      and (scope != "place" or (bool(t.place) and t.place == npc.place)))
+                      and (scope != "place" or (bool(t.place) and t.place == npc.place))
+                      and (scope != "site" or temple_in_site(world, npc, t)))
     if kind in ("human_in_region", "hostile_in_region"):
+        if world.decision_memo is not None and (scope == "region" or (scope == "site" and not getattr(npc, "controlled_by", "") and site_of(npc))):
+            return _kind_in_region(world, npc, kind, scope)
         found = []
         for other in sorted(world.npcs.values(), key=lambda n: n.id):
             if other.id == npc.id or not here_ok(world, npc, other, kind):
@@ -133,6 +145,32 @@ def _candidate_targets(action: dict, npc, world: World) -> list[str | None]:
             if world.regions[rid].owner != npc.faction
         )
     raise ValueError(f"unknown target kind {kind!r}")
+
+
+def _kind_in_region(world: World, npc, kind: str, scope: str = "region") -> list[str]:
+    """The people of a region (or, at scope "site", of the asker's site, those who can be reached) who are human, or who are enemies of
+    this person's faction, by id, other than the person asking. Nothing changes while NPCs choose, so each list is worked out once per
+    phase and each asker only has itself taken out. It reads everyone there, those away in a dungeon too, exactly as the scan it
+    replaces did (`here_ok` for each person)."""
+    def everyone_by(key) -> dict:
+        grouped: dict[str, list] = {}
+        for other in sorted(world.npcs.values(), key=lambda n: n.id):
+            grouped.setdefault(key(other), []).append(other)
+        return grouped
+    if scope == "region":
+        where = npc.region
+        pool = world.memo("everyone_by_region", lambda: everyone_by(lambda o: o.region)).get(where, [])
+        keep = lambda o: True
+    else:  # the site the asker belongs to; a person who cannot be reached (behind their own door) is left out
+        where = site_of(npc)
+        pool = world.memo("everyone_by_site", lambda: everyone_by(site_of)).get(where, [])
+        keep = lambda o: reachable(world, o, kind)
+    if kind == "human_in_region":
+        ids = world.memo(("humans", scope, where), lambda: [o.id for o in pool if keep(o) and is_human(world, o)])
+    else:  # being an enemy depends on the asker's faction alone
+        ids = world.memo(("hostiles", scope, where, npc.faction), lambda: [o.id for o in pool if keep(o) and is_enemy(world, npc, o)])
+    at = bisect_left(ids, npc.id)
+    return ids[:at] + ids[at + 1:] if at < len(ids) and ids[at] == npc.id else list(ids)
 
 
 def blessing_changed(candidates: list[Candidate], chosen: Candidate | None) -> bool:

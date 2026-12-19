@@ -17,7 +17,9 @@ CONTENT_DIR = Path(__file__).resolve().parents[1] / "content"
 
 @pytest.fixture
 def content():
-    return load_content(CONTENT_DIR)
+    c = load_content(CONTENT_DIR)
+    c.config["location"]["rules"]["cpu"] = {}  # these tests are about the class change's own rules, with people placed by region; where a CPU must stand is tests/test_cpu_scope_kinds.py
+    return c
 
 
 def fresh(content, seed="progression-test"):

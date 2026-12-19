@@ -150,6 +150,10 @@ def test_using_an_active_skill_spends_its_mana(content):
     target.faction = "brood"  # an enemy of the crown
     target.region = world.npcs["oriel"].region    # in the mage's own region...
     world.relations[pair_key("crown", "brood")] = -50  # ...and an enemy
+    from worldgod import locations  # ...and, since a CPU deals with an enemy only in its own settlement (G10), standing with it in the square
+    site = next(s for s in sorted(world.sites.values(), key=lambda s: s.id) if s.kind == "settlement" and world.zones[s.zone].region == oriel.region)
+    for person in (oriel, target):
+        locations.put_here(world, person, site.id, locations.first_place(world, site, "square"))
     assert requirements_met(content.actions["discord_chord"], oriel, world, target.id) is None
     apply_effects(content.actions["discord_chord"], oriel, target.id, world, random.Random(0))
     assert oriel.mp == pytest.approx(10 - content.actions["discord_chord"]["effects"]["spend_mp"])
