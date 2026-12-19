@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import random
 
-from .gear import worn, worn_items
+from .gear import weapon_met, worn, worn_items
 from .model import Event
 
 
@@ -188,6 +188,27 @@ def _pick_failed(world, n: int, actor_id: str, reason: str) -> None:
     world.events.append(Event(cycle=n, kind="failed", text=f"{actor_id} could not choose: {reason}.", actor=actor_id))
 
 
+def required_weapons(content, sid: str) -> list[str]:
+    """The weapon ids a skill asks of the main hand (`requires_weapon`): its own tag, else, for a physical damage skill, its class's `weapon_default`.
+    Healing, buffs, spells and passives inherit nothing. An empty list asks nothing; a skill may say `requires_weapon: []` to opt out of the default."""
+    spec = content.skills[sid]
+    if "requires_weapon" in spec:
+        return list(spec["requires_weapon"] or [])
+    if not spec.get("ability"):
+        return []
+    from .combat import PHYSICAL
+    ability = content.abilities.get(spec["ability"])
+    if ability and ability.get("kind") == "damage" and not ability.get("spell") and ability.get("type") in PHYSICAL:
+        return list(content.classes.get(spec.get("class"), {}).get("weapon_default") or [])
+    return []
+
+
+def usable_now(world, person, sid: str) -> bool:
+    """Whether the person's gear meets everything a skill asks: its `gear` condition and the weapon it requires."""
+    spec = world.content.skills[sid]
+    return wearing(world, person, spec.get("gear", "any")) and weapon_met(world, person, required_weapons(world.content, sid))
+
+
 def wearing(world, person, condition: str) -> bool:
     """Whether the person's gear meets a passive's gear condition."""
     if condition == "shield":
@@ -206,7 +227,7 @@ def wearing(world, person, condition: str) -> bool:
 
 def _active_now(world, person, sid: str) -> bool:
     spec = skill(world.content, sid)
-    return spec["kind"] == "passive" and wearing(world, person, spec.get("gear", "any"))
+    return spec["kind"] == "passive" and usable_now(world, person, sid)
 
 
 def update_passives(world, content, n: int, only=None) -> list[tuple]:
@@ -265,4 +286,4 @@ def skill_actions(person, content, world=None) -> list[str]:
     gone = replaced(content, person)
     return [content.skills[sid]["action"] for sid in person.skills
             if content.skills[sid]["kind"] == "active" and content.skills[sid].get("action") and sid not in gone
-            and (world is None or wearing(world, person, content.skills[sid].get("gear", "any")))]
+            and (world is None or usable_now(world, person, sid))]

@@ -590,10 +590,10 @@ class World:
     features: dict[str, Feature] = field(default_factory=dict)  # feature id -> Feature
     graves: dict = field(default_factory=dict)                  # id of a dead player character -> the record of its death
     next_character: int = 0     # counts the characters players have made, so a new character's id is never reused
-    place_index: dict | None = None  # derived: place id -> the ids of the people there. Never saved. Rebuilt on demand.
+    place_index: dict | None = field(default=None, repr=False, compare=False)  # derived (a cache, not world state): place id -> the ids of the people there. Never saved. Rebuilt on demand.
     lod: dict | None = None          # level of detail (lod.py): per site, zone and near region, the last beat it was in focus; saved so a load resumes the same tiers. None: no tiers
     gear_index: tuple | None = field(default=None, repr=False, compare=False)  # derived (a cache, so it is not part of the world's state, repr or equality): (the state it was read at, owner id -> that person's gear in world.gear order), gear.by_owner. Never saved. Rebuilt when it is out of date
-    site_index: dict | None = None   # derived: site id -> the ids of the people there (at a place of it or in its open ground). Never saved. Rebuilt with the place index.
+    site_index: dict | None = field(default=None, repr=False, compare=False)   # derived (a cache, not world state): site id -> the ids of the people there (at a place of it or in its open ground). Never saved. Rebuilt with the place index.
     laid_low: set = field(default_factory=set)  # factions keeping out of sight this cycle
     wage_bills: dict | None = None  # faction -> wage bill, held only while NPCs choose (see cycle._npc_intents)
     region_npcs: dict | None = None  # region -> its people, sorted by id, held only while NPCs choose (see cycle._npc_intents)

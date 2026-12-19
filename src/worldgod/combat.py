@@ -18,7 +18,7 @@ import random
 import time
 from dataclasses import dataclass, field
 
-from .gear import effective_stat, proficiency, value, worn, worn_items
+from .gear import effective_stat, needs_line, proficiency, value, weight_penalty, worn, worn_items
 from .spells import split_effects
 
 PHYSICAL = ("slashing", "piercing", "bludgeoning")
@@ -71,6 +71,7 @@ class Combatant:
     mp: float = 0.0          # mana now
     mp_max: float = 0.0      # the pool, less what passives reserve
     abilities: list = field(default_factory=list)  # ability ids the fighter can use
+    locked: dict = field(default_factory=dict)     # ability id -> why it cannot be used now (the weapon it asks for is not in hand): shown greyed, never chosen
     focus: dict = field(default_factory=dict)      # spell id -> power multiplier from its focus
     status: dict = field(default_factory=dict)     # status name -> {"turns": n, "amount": x}
     level: int = 0           # the fighter's level (0 when the source has none, as a dungeon's monsters); shown in the line-up, never used by the rules
@@ -110,7 +111,8 @@ def max_hp_of(cfg: dict, con: float, level: int) -> float:
 def speed_of(world, person) -> float:
     """Who acts first: a blend of stats (config `combat.speed_stats`). A class may use other stats later."""
     weights = _cfg(world.content)["speed_stats"]
-    return sum(share * effective_stat(world, person, stat) for stat, share in weights.items())
+    speed = sum(share * effective_stat(world, person, stat) for stat, share in weights.items())
+    return speed + weight_penalty(world, person)[1] if getattr(world.content, "gear", None) else speed   # heavy armour slows (gear.yaml weights)
 
 
 def category_delivery(info: dict) -> str:
@@ -236,10 +238,17 @@ def combatant_of_person(world, person, side: str = "party") -> Combatant:
     defence = passive_total(world, person, "defence") + mutation_effects(world, person).get("defence", 0.0)  # a body part can harden too
     armour = armour * (1 + defence + gear_effect(world, person, "armour")) + defence * cfg["defence_base"]  # a skill protects even unarmoured
     gone = replaced(content, person)
-    from .skills import wearing
-    abilities = [content.skills[sid]["ability"] for sid in person.skills
-                 if content.skills[sid].get("ability") and sid not in gone
-                 and wearing(world, person, content.skills[sid].get("gear", "any"))]  # a shield bash needs a shield
+    from .skills import required_weapons, usable_now, wearing
+    abilities, locked = [], {}
+    for sid in person.skills:
+        spec = content.skills[sid]
+        if not spec.get("ability") or sid in gone:
+            continue
+        if usable_now(world, person, sid):   # a shield bash needs a shield, a skill that asks for a weapon needs it in hand
+            abilities.append(spec["ability"])
+        elif wearing(world, person, spec.get("gear", "any")):
+            locked[spec["ability"]] = needs_line(content, required_weapons(content, sid))  # shown greyed with the reason, never chosen
+
     from .spells import castable, focus_multiplier
     abilities += [s for s in castable(content, person) if s not in abilities]  # known spells the level allows
     focus = {s: focus_multiplier(content, n) for s, n in person.focus.items() if s in abilities}
@@ -264,7 +273,7 @@ def combatant_of_person(world, person, side: str = "party") -> Combatant:
         on_hit={s: fx(world, person, f"{s}_on_hit") for s in STATUSES if fx(world, person, f"{s}_on_hit") > 0},
         on_struck={s: fx(world, person, f"{s}_on_struck") for s in STATUSES if fx(world, person, f"{s}_on_struck") > 0},
         when_struck={s: fx(world, person, f"{s}_when_struck") for s in STATUSES if fx(world, person, f"{s}_when_struck") > 0},
-        dodge=passive_total(world, person, "dodge") + gear_effect(world, person, "dodge"),
+        dodge=passive_total(world, person, "dodge") + gear_effect(world, person, "dodge") + weight_penalty(world, person)[0],
         crit_chance=cfg["crit_base_chance"] + passive_total(world, person, "crit_chance") + gear_effect(world, person, "crit_chance"),
         weapon_bonus=_weapon_bonus(world, person),
         poison_on_hit=gear_effect(world, person, "poison_on_hit"),
@@ -281,6 +290,7 @@ def combatant_of_person(world, person, side: str = "party") -> Combatant:
         mp=min(person.mp, mp_max) if person.mp >= 0 else mp_max,
         mp_max=mp_max,
         abilities=abilities,
+        locked=locked,
         focus=focus,
         level=int(person.level),
         rank=getattr(person, "rank", "") or "",
@@ -1300,6 +1310,10 @@ def ability_views(abilities: dict, actor, allies, enemies, cfg: dict | None = No
             elif spec["kind"] == "heal":
                 view["heal"] = int(round(ability_power(actor, spec)))
         views.append(view)
+    for ability_id, reason in actor.locked.items():  # a skill the weapon in hand cannot use: in the list, greyed, with the reason
+        spec = abilities[ability_id]
+        views.append({"id": ability_id, "label": spec.get("label", ability_id), "mp": spec["mp"], "usable": False, "targets": [],
+                      "description": spec.get("description", ""), **({"reason": reason} if cfg is not None else {})})
     return views
 
 

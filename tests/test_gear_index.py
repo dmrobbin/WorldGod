@@ -106,7 +106,9 @@ def test_reading_the_index_changes_nothing_that_shows_in_the_worlds_state():
     world = build_world(content, "gear-index-repr")
     before = repr(world)
     gear.by_owner(world)                       # built by a read
-    assert repr(world) == before and world.gear_index is not None
+    from worldgod import locations
+    locations.site_index(world)                # the place and site indexes are caches too
+    assert repr(world) == before and world.gear_index is not None and world.place_index is not None and world.site_index is not None
     from worldgod.model import GEAR_EPOCH
     GEAR_EPOCH[0] += 7                         # anything bumping the epoch (any world's gear) makes the next read rebuild it
     gear.by_owner(world)

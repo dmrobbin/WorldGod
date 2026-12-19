@@ -23,7 +23,7 @@ from __future__ import annotations
 
 from .names import title_case
 from .character import advance, initialise, xp_to_reach
-from .gear import enchant_lines, enchant_options_for, make_item  # noqa: F401
+from .gear import covers, enchant_lines, enchant_options_for, make_item  # noqa: F401
 from .model import NPC
 from .progression import change_class, class_tree, prerequisites_met, retained_share
 from .skills import learn, learnable, update_passives
@@ -50,8 +50,8 @@ def options(content) -> dict:
         for slot in gear["slots"]:  # every slot can be filled; the class's own slots are marked as worn
             cats = [k for k, v in gear["categories"].items() if v["slot"] == slot]
             slots[slot] = {"worn_by_class": slot in spec.get("wear", ["right_hand", "torso"]),
-                           "categories": [{"category": "none", "label": "None", "proficient": True, "forbidden": False}] + [{"category": k, "proficient": k in spec.get("proficient", []),
-                                           "forbidden": k in spec.get("forbidden", [])} for k in cats]}
+                           "categories": [{"category": "none", "label": "None", "proficient": True, "forbidden": False}] + [{"category": k, "proficient": covers(content, spec.get("proficient", []), k),
+                                           "forbidden": covers(content, spec.get("forbidden", []), k)} for k in cats]}
         gear_by_class[cid] = slots
     enchant = gear["enchantment"]
     return {
@@ -213,14 +213,14 @@ def starting_kit(content, cls: str) -> list[dict]:
     materials = content.config["gear"]["materials"]
     categories = content.config["gear"]["categories"]
     kit = []
-    allowed = [c for c in WEAPON_ORDER if c in categories and c not in forbidden]
-    weapon = next((c for c in allowed if c in proficient), allowed[0] if allowed else None)  # a class with no weapon of its own carries a plain one, unskilled
+    allowed = [c for c in WEAPON_ORDER if c in categories and not covers(content, forbidden, c)]
+    weapon = next((c for c in allowed if covers(content, proficient, c)), allowed[0] if allowed else None)  # a class with no weapon of its own carries a plain one, unskilled
     if weapon:
         kind = categories[weapon]["kind"]
         material = "iron" if kind in materials["iron"] else next(m for m in sorted(materials) if kind in materials[m])
         kit.append({"category": weapon, "material": material, "grade": "E"})
-    armour = "light_armour" if "light_armour" not in forbidden else "robe"
-    if armour in categories and armour not in forbidden:
+    armour = "light_armour" if not covers(content, forbidden, "light_armour") else "robe"
+    if armour in categories and not covers(content, forbidden, armour):
         kit.append({"category": armour, "material": "wool", "grade": "E"})
     return kit
 
@@ -314,6 +314,11 @@ def make_into(world, content, spec: dict, person_id: str, region: str, faction: 
 def _equip(world, content, person, entries: list) -> None:
     """Make each piece of gear the spec names, with its grade, enhancement and enchantment, and wear it."""
     gear_cfg = content.config["gear"]
+    chosen = [e["category"] for e in entries if e.get("category") in gear_cfg["categories"]]
+    two = next((c for c in chosen if int(gear_cfg["categories"][c].get("hands", 1)) >= 2), None)
+    left = next((c for c in chosen if gear_cfg["categories"][c]["slot"] == "left_hand"), None)
+    if two and left:   # the hands rule (docs/EQUIPMENT_G11.md, 3.2): a two-hander leaves no hand for a shield, an orb or an off-hand weapon
+        raise ValueError(f"the {two.replace('_', ' ')} takes both hands: there is no hand free for the {left.replace('_', ' ')}")
     for entry in entries:
         category = entry["category"]
         if category in ("none", "", None):  # nothing in this slot
@@ -322,7 +327,7 @@ def _equip(world, content, person, entries: list) -> None:
             raise ValueError(f"unknown gear category {category}")
         if gear_cfg["categories"][category]["slot"] != entry.get("slot", gear_cfg["categories"][category]["slot"]):
             raise ValueError(f"{category} does not go in {entry.get('slot')}")
-        if category in content.classes[person.cls].get("forbidden", []):  # every class can use every slot; only forbidden kinds are barred
+        if covers(content, content.classes[person.cls].get("forbidden", []), category):  # every class can use every slot; only forbidden kinds are barred
             raise ValueError(f"a {person.cls.replace('_', ' ')} cannot wear {category.replace('_', ' ')}")
         material = entry.get("material", "iron")
         grade = entry.get("grade", "D")

@@ -5,9 +5,10 @@ transaction (session.interact), so it is logged and a replay does the same. The 
 `why_not`): never in a fight, on a trip, on a shift or asleep.
 
 A piece: {"id", "slot", "name", "category", "kind", "material", "grade", "enhancement", "enchantment", "condition", "proficiency", "bonus",
-"usable", "note", "worn", "state_label", "condition_label"}. An option for a slot also has "change": {"amount", "type", "text"} against what is worn there,
+"usable", "note", "worn", "state_label", "condition_label", "family", "weight" ("" unless armour), "hands"}. An option for a slot also has "change": {"amount", "type", "text"} against what is worn there,
 "changes" (the table: [{"stat", "label", "now", "new", "delta", "better", "unit"}] worked out from the fighter's own numbers with and without the piece),
-"proficiency" ({"now", "new", "label"}) and "step", the action. A worn piece has "changes_if_off", what the table would lose.
+"proficiency" ({"now", "new", "label"}), "blocked" (why it cannot be put on for the hands it needs, or ""), "also_takes_off" (the left-hand piece a two-hander puts
+away, or "") and "step", the action. A worn piece has "changes_if_off", what the table would lose.
 """
 from __future__ import annotations
 
@@ -16,7 +17,7 @@ import dataclasses
 
 from . import costs, journal
 from .combat import STATS, combatant_of_person
-from .gear import category_info, label, proficiency, stash_items, value, wear_slots, worn, worn_items
+from .gear import category_info, family_of, hands_blocked, hands_of, label, proficiency, stash_items, value, wear_slots, weight_of, worn, worn_items
 
 
 CONDITION_LABELS = {"sound": "In good order", "with the smith": "With the smith", "ready to collect": "Ready to collect"}   # gear does not wear out yet
@@ -51,7 +52,8 @@ def piece(world, content, person, item) -> dict:
     return {"id": item.id, "slot": item.slot, "name": label(item), "category": item.category, "kind": item.kind, "material": item.material,
             "grade": item.quality, "enhancement": item.enhancement, "enchantment": item.enchant_name,
             "condition": condition, "condition_label": CONDITION_LABELS[condition], "worn": not item.stowed, "state_label": "Worn" if not item.stowed else "In your pack",
-            "proficiency": round(prof, 2), "bonus": bonus, "usable": prof > 0, "note": note}
+            "proficiency": round(prof, 2), "bonus": bonus, "usable": prof > 0, "note": note,
+            "family": family_of(content, item.category), "weight": weight_of(content, item.category), "hands": hands_of(content, item.category)}
 
 
 def _numbers(fighter) -> dict:
@@ -149,10 +151,16 @@ def view(world, content, person, fighting: bool = False) -> dict:
             if row["slot"] != slot:
                 continue
             gone = [current["id"]] if current is not None else []
-            opt = {**row, "change": _change(row, current), "changes": _table(now, _fighter_if(world, person, row["id"], gone), _primary(row))}
+            item = world.gear[row["id"]]
+            blocked = hands_blocked(world, person, item)
+            other = worn(world, person.id, "left_hand") if (row["hands"] >= 2 and slot == "right_hand") else None   # a two-hander puts the left hand's piece away
+            if other is not None:
+                gone.append(other.id)
+            opt = {**row, "change": _change(row, current), "changes": _table(now, _fighter_if(world, person, row["id"], gone), _primary(row)),
+                   "blocked": blocked, "also_takes_off": label(other) if other is not None else ""}
             opt["proficiency"] = _proficiency(current, row)
             opt["proficiency_value"] = row["proficiency"]
-            opt["step"] = None if (reason or not row["usable"]) else {"kind": "action", "action": "equip_piece", "target": row["id"],
+            opt["step"] = None if (reason or not row["usable"] or blocked) else {"kind": "action", "action": "equip_piece", "target": row["id"],
                                                                       "label": f"Put on {row['name']}", **_timing(world, content, person, "equip_piece", row["id"])}
             options.append(opt)
         slots.append({"slot": slot, "label": slot.replace("_", " ").capitalize(), "wanted": slot in wanted, "worn": current, "options": options,

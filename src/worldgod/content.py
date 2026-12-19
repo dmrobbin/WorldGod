@@ -37,6 +37,7 @@ class Content:
     wild: dict = field(default_factory=dict)       # wild monsters that roam outside settlements, by id (see wild.py)
     spells: dict = field(default_factory=dict)     # spells for the arcane lines, by id (spell book and spell focus pick them)
     places: dict | None = None                     # places.yaml: place kinds, homes, features and names (docs/LOCATION_MODEL.md); None if the file is absent
+    gear: dict | None = None                       # gear.yaml: the item families, the armour weights and the legacy map (docs/EQUIPMENT_G11.md); None if the file is absent
     help: dict | None = None                       # help.yaml: the Help window's glossary, keys and guides, and a line for each group of actions (help.py); None if absent
 
 
@@ -61,6 +62,8 @@ def validate_content(c: Content) -> list[str]:
     errors.extend(enchant_problems(c))
     from .places import places_problems
     errors.extend(places_problems(c))
+    from .gear import vocabulary_problems
+    errors.extend(vocabulary_problems(c))  # gear.yaml: families, weights and the legacy map (docs/EQUIPMENT_G11.md)
     from .help import help_problems
     errors.extend(help_problems(c))  # the Help window's words (help.yaml)
     from .costs import time_problems
@@ -353,7 +356,7 @@ def validate_content(c: Content) -> list[str]:
 
 FILES = ("config.yaml", "actions.yaml", "archetypes.yaml", "world.yaml", "classes.yaml", "skills.yaml",
          "recipes.yaml", "dungeons.yaml", "abilities.yaml", "monsters.yaml", "mutations.yaml", "wild.yaml", "spells.yaml")
-OPTIONAL_FILES = ("places.yaml", "help.yaml")  # read when the folder has them: without one, the model that file drives is dormant
+OPTIONAL_FILES = ("places.yaml", "help.yaml", "gear.yaml")  # read when the folder has them: without one, the model that file drives is dormant
 
 
 def _maker_place(config: dict, maker) -> dict:
@@ -492,6 +495,7 @@ def parse_content(texts: dict[str, str]) -> Content:
         spells=(read("spells.yaml") or {}).get("spells", {}) or {},
         places=read("places.yaml") if texts.get("places.yaml") else None,
         help=read("help.yaml") if texts.get("help.yaml") else None,
+        gear=read("gear.yaml") if texts.get("gear.yaml") else None,
     )
     _families(content.classes, content.skills)
     for sid, spell in content.spells.items():  # a spell is cast like an ability: merged into the abilities

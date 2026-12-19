@@ -334,27 +334,27 @@ lay_low:
 
 gear:                       # equipment: each item has a slot, a category (its kind of gear), and a material and grade
   slots: [head, torso, arms, waist, legs, boots, cape, left_hand, right_hand, accessory_1, accessory_2, amulet, earring, neck]
-  categories:               # which slot each category goes in, the kind it counts as, and how it scales the material
-    martial_weapon: {slot: right_hand, kind: weapon, scale: 1.0}
-    light_weapon:   {slot: right_hand, kind: weapon, scale: 0.8, effect: {crit_chance: 0.10}}  # versatile: +10% crit chance
-    staff:          {slot: right_hand, kind: focus, scale: 1.0, delivery: ranged}   # a blow from a focus is a bolt: ranged
-    orb:            {slot: left_hand, kind: focus, scale: 0.8, delivery: ranged}
-    shield:         {slot: left_hand, kind: armor, scale: 0.8}
-    heavy_armour:   {slot: torso, kind: armor, scale: 1.0}
-    light_armour:   {slot: torso, kind: armor, scale: 0.7}
-    robe:           {slot: torso, kind: armor, scale: 0.5}
-    helmet:         {slot: head, kind: armor, scale: 0.4}
-    gauntlets:      {slot: arms, kind: armor, scale: 0.3}
-    belt:           {slot: waist, kind: armor, scale: 0.2}
-    greaves:        {slot: legs, kind: armor, scale: 0.3}
-    boots:          {slot: boots, kind: armor, scale: 0.3}
-    cloak:          {slot: cape, kind: armor, scale: 0.2}
-    ring:           {slot: accessory_1, kind: trinket, scale: 1.0, bonus_stat: INT, bonus_scale: 0.25}
-    bracelet:       {slot: accessory_2, kind: trinket, scale: 1.0, bonus_stat: CHA, bonus_scale: 0.25}
+  categories:               # which slot each category goes in, the kind it counts as, and how it scales the material. `family` is in gear.yaml (a class may list a family for every category in it); `hands` is how many hands the item takes (default 1; a two-hander goes in the right hand and fills the left too. No category is two-handed until the types arrive: today's staff and orb are carried together)
+    martial_weapon: {family: medium_martial, hands: 1, slot: right_hand, kind: weapon, scale: 1.0}
+    light_weapon:   {family: light_martial, hands: 1, slot: right_hand, kind: weapon, scale: 0.8, effect: {crit_chance: 0.10}}  # versatile: +10% crit chance
+    staff:          {family: staff, hands: 1, slot: right_hand, kind: focus, scale: 1.0, delivery: ranged}   # a blow from a focus is a bolt: ranged
+    orb:            {family: focus, hands: 1, slot: left_hand, kind: focus, scale: 0.8, delivery: ranged}
+    shield:         {family: shield, hands: 1, slot: left_hand, kind: armor, scale: 0.8}
+    heavy_armour:   {family: heavy, slot: torso, kind: armor, scale: 1.0}
+    light_armour:   {family: light, slot: torso, kind: armor, scale: 0.7}
+    robe:           {family: clothing, slot: torso, kind: armor, scale: 0.5}
+    helmet:         {family: heavy, slot: head, kind: armor, scale: 0.4}
+    gauntlets:      {family: heavy, slot: arms, kind: armor, scale: 0.3}
+    belt:           {family: light, slot: waist, kind: armor, scale: 0.2}
+    greaves:        {family: heavy, slot: legs, kind: armor, scale: 0.3}
+    boots:          {family: light, slot: boots, kind: armor, scale: 0.3}
+    cloak:          {family: light, slot: cape, kind: armor, scale: 0.2}
+    ring:           {family: accessory, slot: accessory_1, kind: trinket, scale: 1.0, bonus_stat: INT, bonus_scale: 0.25}
+    bracelet:       {family: accessory, slot: accessory_2, kind: trinket, scale: 1.0, bonus_stat: CHA, bonus_scale: 0.25}
     # new accessory slots. A category may also give a fight effect (the effect is a share, added while it is worn).
-    amulet:         {slot: amulet, kind: trinket, scale: 1.0, bonus_stat: WIS, bonus_scale: 0.25, effect: {crit_chance: 0.03}}
-    earring:        {slot: earring, kind: trinket, scale: 1.0, bonus_stat: DEX, bonus_scale: 0.25, effect: {dodge: 0.03}}
-    pendant:        {slot: neck, kind: trinket, scale: 1.0, bonus_stat: WIS, bonus_scale: 0.25, effect: {crit_damage: 0.05}}
+    amulet:         {family: accessory, slot: amulet, kind: trinket, scale: 1.0, bonus_stat: WIS, bonus_scale: 0.25, effect: {crit_chance: 0.03}}
+    earring:        {family: accessory, slot: earring, kind: trinket, scale: 1.0, bonus_stat: DEX, bonus_scale: 0.25, effect: {dodge: 0.03}}
+    pendant:        {family: accessory, slot: neck, kind: trinket, scale: 1.0, bonus_stat: WIS, bonus_scale: 0.25, effect: {crit_damage: 0.05}}
   materials:                # base value of a finished item of each kind, before its category and grade
     iron: {weapon: 4, armor: 3, trinket: 1}
     mythril: {weapon: 9, armor: 8, focus: 9, trinket: 6}   # rare: mined only from mountains, and only worked by skilled smiths

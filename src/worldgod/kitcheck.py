@@ -7,6 +7,8 @@ has) only has to be satisfiable: some piece the class is proficient in gives eac
 """
 from __future__ import annotations
 
+from .gear import covers
+
 FIRST_SKILL_LEVEL = 3   # a new character has the skills of its class up to here soon enough that they must work
 
 
@@ -45,10 +47,10 @@ def problems(content, cls: str, starting: bool) -> list[str]:
     if starting:
         kit = _kit_categories(content, cls)
         for category in kit:
-            if category in info.get("forbidden", []):
+            if covers(content, info.get("forbidden", []), category):
                 out.append(f"{cls}: starts with {category}, which it may not wear")
     else:
-        kit = [c for c in info.get("proficient", [])]
+        kit = [c for c in content.config["gear"]["categories"] if covers(content, info.get("proficient", []), c)]
     for sid, condition, level in first_skills(content, cls):
         if not _gives(content, kit, condition):
             where = "its starting kit" if starting else "the gear it is proficient in"

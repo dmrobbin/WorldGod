@@ -473,6 +473,10 @@ def requirements_met(action: dict, actor, world: World, target_id: str | None = 
             from .gear import forbidden
             if forbidden(world.content, actor, item.category):
                 return "your class cannot use that"
+            from .gear import hands_blocked
+            full = hands_blocked(world, actor, item)
+            if full:
+                return full
         elif item.stowed:
             return "it is already put away"
     elif kind == "ready_gear":
@@ -843,13 +847,18 @@ def apply_effects(action: dict, actor, target_id: str | None, world: World, rng,
         elif key == "equip":
             result["equipped"] = [g.id for g in equip(world, actor)]
         elif key == "equip_piece":  # a player puts a stowed piece on; whatever was in that slot is put away
-            from .gear import label, worn
+            from .gear import hands_of, label, worn
             item = world.gear[target_id]
             old = worn(world, actor.id, item.slot)
             if old is not None:
                 old.stowed = True
                 result["put_away"] = label(old)
             item.stowed = False
+            if item.slot == "right_hand" and hands_of(world.content, item.category) >= 2:  # a two-hander takes the other hand too
+                left = worn(world, actor.id, "left_hand")
+                if left is not None:
+                    left.stowed = True
+                    result["put_away_too"] = label(left)
         elif key == "stow_piece":  # a player takes a worn piece off and puts it in the pack
             world.gear[target_id].stowed = True
         elif key == "sell_gear":  # gear sold: the people of the region pay for it

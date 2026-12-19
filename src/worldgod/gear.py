@@ -32,6 +32,194 @@ def category_info(content, category: str) -> dict:
     return content.config["gear"]["categories"][category]
 
 
+def family_of(content, category: str) -> str:
+    """The family a category belongs to (gear.yaml `families`), or '' for content from before families existed."""
+    return content.config["gear"]["categories"].get(category, {}).get("family", "")
+
+
+def weight_of(content, category: str) -> str:
+    """The armour weight of a category (clothing, light, medium or heavy): its own `weight`, else its family's. '' for anything that is not armour."""
+    info = content.config["gear"]["categories"].get(category, {})
+    if info.get("weight"):
+        return info["weight"]
+    families = (getattr(content, "gear", None) or {}).get("families", {})
+    return families.get(info.get("family", ""), {}).get("weight", "")
+
+
+def hands_of(content, category: str) -> int:
+    """How many hands an item of this category takes: 1 (default) or 2."""
+    return int(content.config["gear"]["categories"].get(category, {}).get("hands", 1))
+
+
+def worn_two_hander(world, person_id: str) -> Gear | None:
+    """The worn right-hand piece that takes both hands, if there is one."""
+    item = worn(world, person_id, "right_hand")
+    return item if item is not None and hands_of(world.content, item.category) >= 2 else None
+
+
+def hands_blocked(world, person, item: Gear) -> str:
+    """Why this piece cannot be put on for the hands it needs, or '': a left-hand piece while a two-hander is worn ("Your hands are full with the
+    greatsword"). Putting a two-hander on is allowed: it puts the left-hand piece away (equip_piece)."""
+    if item.slot == "left_hand":
+        two = worn_two_hander(world, person.id)
+        if two is not None and two.id != item.id:
+            return f"Your hands are full with the {label(two)}. Take it off first."
+    return ""
+
+
+def weight_penalty(world, person) -> tuple[float, float]:
+    """(dodge, speed) the armour weights cost the person: each worn piece pays its weight's figure times its slot's share, so a full set pays the whole
+    figure and one heavy helm a little. Proficiency does not matter: nobody wears plate to dance. Zero until T8 sets the numbers."""
+    gear_cfg = getattr(world.content, "gear", None)
+    if not gear_cfg:
+        return 0.0, 0.0
+    weights, shares = gear_cfg.get("weights") or {}, gear_cfg.get("slot_shares") or {}
+    if not any(w.get("dodge") or w.get("speed") for w in weights.values()):
+        return 0.0, 0.0
+    dodge = speed = 0.0
+    for item in worn_items(world, person.id):
+        share = shares.get(item.slot)
+        weight = weights.get(weight_of(world.content, item.category)) if share else None
+        if weight is not None:
+            dodge += share * weight.get("dodge", 0.0)
+            speed += share * weight.get("speed", 0.0)
+    return dodge, speed
+
+
+def covers(content, ids, category: str) -> bool:
+    """Whether a list of ids (a class's `proficient` or `forbidden`) names the category: either exactly, or by the family it belongs to."""
+    return category in ids or family_of(content, category) in ids
+
+
+# --- what a skill asks of the weapon in hand (`requires_weapon`, docs/EQUIPMENT_G11.md 3.6) --------------------------------------
+
+WEAPON_WORDS = ("unarmed", "melee", "ranged")   # the ids a tag may use besides a family or a type
+
+
+def delivery_of(content, category: str) -> str:
+    """How a blow of this kind of gear reaches its target (config `delivery`, else a focus is ranged and anything else melee)."""
+    info = content.config["gear"]["categories"].get(category, {})
+    return info.get("delivery") or ("ranged" if info.get("kind") == "focus" else "melee")
+
+
+def weapon_matches(content, ids, category: str | None) -> bool:
+    """Whether a main hand holding `category` (None: nothing) is one a tag's ids name. An id is a family or an exact type, or `unarmed` (nothing in
+    the hand), `melee` or `ranged` (the weapon's delivery; a bare hand is melee)."""
+    for wid in ids:
+        if wid == "unarmed":
+            if category is None:
+                return True
+        elif wid == "melee":
+            if category is None or delivery_of(content, category) == "melee":
+                return True
+        elif wid == "ranged":
+            if category is not None and delivery_of(content, category) == "ranged":
+                return True
+        elif category is not None and (wid == category or wid == family_of(content, category)):
+            return True
+    return False
+
+
+def weapon_met(world, person, ids) -> bool:
+    """Whether the main-hand weapon person holds meets a skill's `requires_weapon`. No ids: nothing is asked."""
+    if not ids:
+        return True
+    item = worn(world, person.id, "right_hand")
+    return weapon_matches(world.content, ids, item.category if item is not None else None)
+
+
+def needs_words(content, wid: str) -> str:
+    """One id of a tag as the words after "Needs": 'a polearm', 'a ranged weapon', 'empty hands'."""
+    if wid == "unarmed":
+        return "empty hands"
+    if wid in ("melee", "ranged"):
+        return f"a {wid} weapon"
+    cat = content.config["gear"]["categories"].get(wid, {})
+    fam = ((getattr(content, "gear", None) or {}).get("families") or {}).get(wid, {})
+    return cat.get("needs") or fam.get("needs") or "a " + wid.replace("_", " ")
+
+
+def needs_line(content, ids) -> str:
+    """The line a skill's description carries for a weapon tag: "Needs a polearm." or "Needs a sword or an axe." ('' for no tag)."""
+    words = [needs_words(content, wid) for wid in ids]
+    return "Needs " + " or ".join(words) + "." if words else ""
+
+
+def vocabulary_problems(content) -> list[str]:
+    """What is wrong with gear.yaml and the categories and classes that use it, as readable lines. Empty means it is consistent (and for content with no
+    gear.yaml, nothing is asked)."""
+    gear = getattr(content, "gear", None)
+    if gear is None:
+        return []
+    errors = []
+    cats = content.config["gear"]["categories"]
+    families, weights = gear.get("families") or {}, gear.get("weights") or {}
+    for fid, fam in families.items():
+        if fam.get("kind") not in ("weapon", "focus", "armor", "trinket"):
+            errors.append(f"gear.yaml: family {fid} needs a kind (weapon, focus, armor or trinket)")
+        if fam.get("weight") and fam["weight"] not in weights:
+            errors.append(f"gear.yaml: family {fid} names the weight {fam['weight']!r}, which is not one of the weights")
+    shares = gear.get("slot_shares") or {}
+    if any(slot not in content.config["gear"]["slots"] or not isinstance(n, (int, float)) for slot, n in shares.items()):
+        errors.append("gear.yaml: slot_shares must be numbers for slots of the gear config")
+    for wid, w in weights.items():
+        for key in ("armour_scale", "dodge", "speed"):
+            if not isinstance(w.get(key), (int, float)):
+                errors.append(f"gear.yaml: weight {wid} needs a number for {key}")
+    for cid, info in cats.items():
+        if info.get("family") not in families:
+            errors.append(f"gear category {cid}: family {info.get('family')!r} is not in gear.yaml families")
+            continue
+        if families[info["family"]]["kind"] != info.get("kind"):
+            errors.append(f"gear category {cid}: it is a {info.get('kind')} but its family {info['family']} is for {families[info['family']]['kind']}")
+        if info.get("hands", 1) not in (1, 2):
+            errors.append(f"gear category {cid}: hands must be 1 or 2")
+        if info.get("hands", 1) == 2 and info.get("slot") != "right_hand":
+            errors.append(f"gear category {cid}: a two-handed piece goes in the right hand")
+        if info.get("weight") and info["weight"] not in weights:
+            errors.append(f"gear category {cid}: unknown weight {info['weight']!r}")
+        if info.get("kind") == "armor" and not weight_of(content, cid) and info.get("slot") in (gear.get("slot_shares") or {}):
+            errors.append(f"gear category {cid}: a worn armour piece needs an armour weight (its family's or its own)")
+    legacy = gear.get("legacy") or {}
+    if set(legacy) != set(cats):
+        errors.append(f"gear.yaml: legacy must map exactly the categories (missing {sorted(set(cats) - set(legacy))}, extra {sorted(set(legacy) - set(cats))})")
+    for old, new in legacy.items():
+        if new not in cats:
+            errors.append(f"gear.yaml: legacy {old} maps to {new!r}, which is not a category")
+    known = set(cats) | set(families)
+    allowed_ids = known | set(WEAPON_WORDS)
+    for cid, cls in content.classes.items():
+        for wid in cls.get("weapon_default", []) or []:
+            if wid not in allowed_ids:
+                errors.append(f"class {cid}: weapon_default names {wid!r}, which is neither a weapon type, a family, nor one of {', '.join(WEAPON_WORDS)}")
+    for sid, sk in content.skills.items():
+        tag = sk.get("requires_weapon")
+        if tag is None:
+            continue
+        if not isinstance(tag, list):
+            errors.append(f"skill {sid}: requires_weapon must be a list of ids")
+            continue
+        for wid in tag:
+            if wid not in allowed_ids:
+                errors.append(f"skill {sid}: requires_weapon names {wid!r}, which is neither a weapon type, a family, nor one of {', '.join(WEAPON_WORDS)}")
+    from .skills import required_weapons
+    mains = [c for c, info in cats.items() if info.get("slot") == "right_hand" and info.get("kind") in ("weapon", "focus")]
+    for sid, sk in content.skills.items():   # a tagged skill must be usable by some weapon its class is proficient in (or by bare hands)
+        ids = required_weapons(content, sid)
+        cls = content.classes.get(sk.get("class"))
+        if not ids or cls is None or not isinstance(sk.get("requires_weapon", []), list):
+            continue
+        held = [None] + [c for c in mains if covers(content, cls.get("proficient", []), c)]
+        if not any(weapon_matches(content, ids, c) for c in held):
+            errors.append(f"skill {sid}: needs {needs_line(content, ids)[6:-1]}, which no weapon the class {sk['class']} is proficient in can be")
+    for cid, cls in content.classes.items():
+        for key in ("proficient", "forbidden"):
+            for name in cls.get(key, []) or []:
+                if name not in known:
+                    errors.append(f"class {cid}: {key} names {name!r}, which is neither a gear category nor a family")
+    return errors
+
+
 def value(world, item: Gear) -> float:
     """Base value of the material for this kind, scaled by the category, the workmanship grade and its enhancement."""
     cfg = world.content.config["gear"]
@@ -277,14 +465,14 @@ def wear_slots(content, person) -> list[str]:
 
 
 def forbidden(content, person, category: str) -> bool:
-    return category in class_of(content, person).get("forbidden", [])
+    return covers(content, class_of(content, person).get("forbidden", []), category)
 
 
 def proficiency(content, person, item: Gear) -> float:
     """How much of an item's value the person gets from it: all of it if proficient, less if unskilled, none if forbidden."""
     if forbidden(content, person, item.category):
         return 0.0
-    if item.category in class_of(content, person).get("proficient", []):
+    if covers(content, class_of(content, person).get("proficient", []), item.category):
         return 1.0
     cfg = content.config["gear"]
     if item.kind == "armor":
@@ -398,7 +586,15 @@ def _takeable(world, person, slot: str) -> list[Gear]:
     content = world.content
     return [g for g in world.gear.values()
             if g.slot == slot and not forbidden(content, person, g.category)
-            and ((g.owner is None and g.region == person.region) or (g.owner == person.id and g.stowed))]
+            and ((g.owner is None and g.region == person.region) or (g.owner == person.id and g.stowed))
+            and not _hands_clash(world, person, g)]
+
+
+def _hands_clash(world, person, item: Gear) -> bool:
+    """A computer's own taking up of gear keeps the hands rule: no left-hand piece beside a two-hander, no two-hander beside a left-hand piece."""
+    if item.slot == "left_hand":
+        return worn_two_hander(world, person.id) is not None
+    return item.slot == "right_hand" and hands_of(world.content, item.category) >= 2 and worn(world, person.id, "left_hand") is not None
 
 
 def claimable(world, person) -> bool:

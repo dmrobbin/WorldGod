@@ -1,0 +1,59 @@
+# The gear vocabulary (docs/EQUIPMENT_G11.md, 3.1): the families a kind of item belongs to, the armour weights, and the map from the old categories to
+# the types that carry their numbers. The categories themselves (slot, kind, scale, delivery, hands) are in config.yaml gear.categories until the types
+# arrive (T9); each names its `family` here.
+#
+# A class lists families or exact category ids in `proficient` (and `forbidden`): a family covers every item that belongs to it.
+# `kind` is the item kind the family is for (weapon, focus, armor, trinket). An armour family names its `weight`. `needs` is how a skill's "Needs ..." line
+# names a weapon of the family ("Needs a polearm."); a type may carry its own `needs` ("a spear").
+
+families:
+  light_martial:   {label: Light martial weapons, kind: weapon, needs: a light weapon}     # daggers, short swords, rapiers, hatchets
+  medium_martial:  {label: Medium martial weapons, kind: weapon, needs: a martial weapon}    # swords, axes, maces, spears
+  heavy_martial:   {label: Heavy martial weapons, kind: weapon, needs: a heavy weapon}     # greatswords, greataxes, mauls (two-handed)
+  polearm:         {label: Polearms, kind: weapon, needs: a polearm}                  # pikes, halberds, glaives (two-handed)
+  ranged:          {label: Ranged weapons, kind: weapon, needs: a ranged weapon}            # bows, crossbows, slings, throwing weapons
+  offhand:         {label: Off-hand weapons, kind: weapon, needs: an off-hand weapon}          # parrying dagger, main gauche, sai
+  wand_rod:        {label: Wands and rods, kind: focus, needs: a wand or rod}
+  staff:           {label: Staves, kind: focus, needs: a staff}
+  focus:           {label: Orbs and other foci, kind: focus, needs: a focus}
+  shield:          {label: Shields, kind: armor, needs: a shield}
+  clothing:        {label: Clothing, kind: armor, weight: clothing}
+  light:           {label: Light armour, kind: armor, weight: light}
+  medium:          {label: Medium armour, kind: armor, weight: medium}
+  heavy:           {label: Heavy armour, kind: armor, weight: heavy}
+  accessory:       {label: Accessories, kind: trinket}
+
+# What each armour weight does. A fighter pays a weight's dodge and speed whether or not they are proficient (nobody wears plate to dance). Every
+# number is zero until T8, which sets them from the measured fall rates and speed order; `armour_scale` is the type's own scale once the types arrive
+# (today the categories' `scale` stands).
+weights:
+  clothing: {label: Clothing, armour_scale: 0.5,  dodge: 0.0, speed: 0.0}
+  light:    {label: Light,    armour_scale: 0.7,  dodge: 0.0, speed: 0.0}
+  medium:   {label: Medium,   armour_scale: 0.85, dodge: 0.0, speed: 0.0}
+  heavy:    {label: Heavy,    armour_scale: 1.0,  dodge: 0.0, speed: 0.0}
+
+# How much of a weight's numbers one slot carries, so a full set pays the full figure and one heavy helm pays a little.
+slot_shares: {torso: 0.4, legs: 0.15, head: 0.15, arms: 0.1, boots: 0.1, waist: 0.05, cape: 0.05}
+
+# Each old category and the type that carries its numbers exactly. Today the type is the category itself; T9 splits the categories into types and
+# changes only the right-hand side, and the save migration reads this table.
+legacy:
+  martial_weapon: martial_weapon
+  light_weapon: light_weapon
+  staff: staff
+  orb: orb
+  shield: shield
+  heavy_armour: heavy_armour
+  light_armour: light_armour
+  robe: robe
+  helmet: helmet
+  gauntlets: gauntlets
+  belt: belt
+  greaves: greaves
+  boots: boots
+  cloak: cloak
+  ring: ring
+  bracelet: bracelet
+  amulet: amulet
+  earring: earring
+  pendant: pendant
