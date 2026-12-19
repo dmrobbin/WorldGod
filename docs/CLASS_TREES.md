@@ -347,3 +347,52 @@ Archer skills that shared a name with the Ranger's are renamed (Pinning Shot →
   foe at 40%, 2 turns), Blot Out the Sun (100: 80% to every foe each turn for 3 turns, undodgeable).
 
 **Archer tree complete.**
+
+## Plan for the remaining combat trees (Dracene, 2026-12-18, for Daryl's review)
+
+Every tree uses the template the sessions settled on:
+- **Basic class:** about 8 skills to level 18. Two or three attacks, one party buff, 3 to 5 ★ core passives. Advanced
+  classes open at level 10.
+- **Advanced class:** 6 skills to level 30. Two attacks, one self or party buff, 3 ★ core passives with real mechanics
+  (no flat stat lines).
+- **Epic class:** opens at advanced level 25. 7 skills, ending in a level-100 signature skill.
+- **Scoped buffs:** "skills only" for martial classes, "spells only" for casters.
+- **Signature mechanic:** each tree has one mechanic that makes it play differently.
+
+### Martial
+
+| Tree | Identity | Signature mechanic | Branches → epics |
+|---|---|---|---|
+| **Brawler** (knuckles, claws, maces; STR) | Bruiser who fights up close | **Combo:** each hit adds a combo stack; finishers spend them for big damage | Juggernaut (unstoppable bruiser) → Titan; **Martial Artist** (new: speed, unarmed flurries) → **Grandmaster** (new) |
+| **Pikeman** (spear, pike, halberd, glaive) | Reach fighter, line holder | **Reach:** polearm skills can hit the front row from the back row. **Set for charge:** the first foe to act this turn takes a hit | Halberdier (heavy polearm, cleaves) → **Dragoon** (new: leaping strikes that can't be countered) |
+| **Reaver** (axes, light and medium; chaos) | Raider who grows stronger as the fight goes on | **Bloodlust:** stacks from hits and kills, raising damage. Some skills heal for damage dealt | Marauder (savage, area hits) → **Ravager** (new: kills refresh skills, low-HP frenzy) |
+| **Sentinel** (shield, heavy armour; order) | The physical tank (the Ward Knight is the magic tank) | **Block:** a shield gives a chance to stop a blow outright. Taunts and guarding allies | Shieldwall (party protection) → Bastion; **Vanguard** (new: offensive shield, charges and bashes) → **Warden of the Line** (new) |
+
+Open for Daryl: the second branches for Brawler and Sentinel (Martial Artist, Vanguard). They follow the "only where a
+clear second identity exists" rule, but each adds a class line to build.
+
+### Faith (the combat role of the priest classes)
+
+Today there are six basic priest classes (priest, shrine keeper, acolyte, preacher, missionary, cantor) that mostly
+differ in their social jobs. Daryl's notes want a **Cleric** with an Order version (healing and buffs) and a Chaos version
+(damage and buffs), both on WIS, tied to the world's order and chaos scores. Healing moved here from the Warder.
+
+Proposal:
+- **Cleric** (new basic combat priest, WIS): heals, cures, one smite. Signature: **Devotion**, a resource built by
+  healing and spent on stronger prayers. At level 10 the Cleric chooses a side:
+  - **Order:** High Priest (heals, wards, party buffs) → **Saint** (resurrection, mass heals).
+  - **Chaos:** Inquisitor (smites, damage over time, debuffs) → **Grand Inquisitor** (judgement and executes).
+- The other priest basics (shrine keeper, preacher, missionary, cantor, acolyte) stay as **non-combat** faith classes for
+  the town and the world simulation (tending shrines, preaching, converting). Evangelist stays the missionary's advanced
+  class. They get a later non-combat session.
+- Cantor's hymns overlap the Enchanter, so the cantor becomes a temple singer (morale and faith work), not a combat bard.
+
+### Engine needs these trees add (for G11 and G14)
+
+- **Stacks:** one general stack counter on a fighter, used by Combo, Bloodlust, Devotion, Momentum, Storm Surge, Rising
+  Heat and Saturation.
+- **Reach:** a polearm skill may target the front row from the back row (needs G11 rows).
+- **Block:** a shield's chance to stop a blow outright (G11 shields).
+- **Lifesteal on skills:** already an enchantment key; skills need it as an effect too.
+- **Resurrection:** a fallen ally returns mid-fight (Saint). It must work with the permadeath screen: a fall only
+  counts once the fight ends.
