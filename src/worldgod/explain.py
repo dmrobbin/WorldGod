@@ -4,7 +4,7 @@ from __future__ import annotations
 
 STAT_NAMES = {"STR": "Strength", "DEX": "Dexterity", "CON": "Constitution", "INT": "Intelligence", "WIS": "Wisdom",
               "CHA": "Charisma"}
-MAGIC = ("fire", "frost", "lightning", "poison", "arcane", "void", "force", "radiant", "necrotic", "psychic")
+MAGIC = ("fire", "ice", "lightning", "poison", "arcane", "void", "force", "radiant", "necrotic", "psychic")
 PHYSICAL = ("slashing", "piercing", "bludgeoning")
 
 

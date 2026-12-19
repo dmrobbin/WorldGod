@@ -46,13 +46,13 @@ Rules used for this draft:
 | Spellblade | advanced | Blade and Spell | arcane_bonus | 6% | Arcane spells hit harder. | Arcane Sense |
 | Ward Knight | advanced | Warden's Oath | fire_resist | 6% | Shrugs off part of any fire damage taken. | Ward Bulwark |
 | Warlock | advanced | Pact | necrotic_bonus | 6% | Necrotic spells hit harder. | Corrupting Presence |
-| Archmage (epic) | epic | Frost Mastery | frost_bonus | 8% | Frost spells hit harder. | Mana Sea |
+| Archmage (epic) | epic | Ice Mastery | ice_bonus | 8% | Ice spells hit harder. | Mana Sea |
 | Voidweaver (epic) | epic | Silence Ward | silence_on_struck | 10% | A foe that strikes the voidweaver can be silenced. | Spell Book (focus) |
 | Ward Sovereign (epic) | epic | Sovereign Aegis | radiant_bonus | 8% | Radiant spells hit harder. | Sovereign Bulwark |
 
 ## Coverage
 
-- Damage types covered as bonuses: slashing, piercing, bludgeoning, fire, frost, lightning, arcane, force, radiant,
+- Damage types covered as bonuses: slashing, piercing, bludgeoning, fire, ice, lightning, arcane, force, radiant,
   necrotic, psychic. Void and poison are not covered yet.
 - Statuses covered: bleed, fear, root, taunt, haste, guard, blind, slow, weaken, mark, silence, stun, shield, regenerate. Root works in combat (no retreat, no dodge).
   Burn, charm, vulnerable and poison are not covered yet.

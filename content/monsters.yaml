@@ -1629,11 +1629,11 @@ lines:
       - id: chimera_breath
         label: Chimera Breath
         kind: active
-        ability: frost_lance
+        ability: ice_lance
         action: chimera_breath
         mp: 3
         gear: any
-        description: A breath of frost that slows the foe. Costs 3 mana.
+        description: A breath of ice that slows the foe. Costs 3 mana.
       - id: three_heads
         label: Three Heads
         kind: passive
@@ -1907,22 +1907,22 @@ lines:
           ward: 0.05
         gear: any
         description: A bright ooze that turns magic. +5% ward.
-      - id: silver_frost
-        label: Silver Frost
+      - id: silver_ice
+        label: Silver Ice
         kind: active
-        ability: frost_lance
-        action: silver_frost
+        ability: ice_lance
+        action: silver_ice
         mp: 3
         gear: any
         description: A cold spit that slows the foe. Costs 3 mana.
-      - id: green_frost
-        label: Green Frost
+      - id: green_ice
+        label: Green Ice
         kind: active
-        ability: frost_lance
-        action: green_frost
+        ability: ice_lance
+        action: green_ice
         mp: 4
         gear: any
-        upgrade_of: silver_frost
+        upgrade_of: silver_ice
         description: A lance of cold. Costs 4 mana.
       - id: green_chill
         label: Green Chill
@@ -2488,15 +2488,15 @@ lines:
         element: fire
         gear: any
         description: A small touch of fire. Costs 1 mana.
-      - id: elem_frost_touch
-        label: Frost Touch
+      - id: elem_ice_touch
+        label: Ice Touch
         kind: active
-        ability: frost_touch
-        action: elem_frost_touch
+        ability: ice_touch
+        action: elem_ice_touch
         mp: 1
-        element: frost
+        element: ice
         gear: any
-        description: A small touch of frost. Costs 1 mana.
+        description: A small touch of ice. Costs 1 mana.
       - id: elem_lightning_touch
         label: Lightning Touch
         kind: active
@@ -2527,16 +2527,16 @@ lines:
         gear: any
         upgrade_of: elem_fire_touch
         description: A bolt of fire. Costs 2 mana.
-      - id: elem_frost_bolt
-        label: Frost Bolt
+      - id: elem_ice_bolt
+        label: Ice Bolt
         kind: active
-        ability: frost_bolt
-        action: elem_frost_bolt
+        ability: ice_bolt
+        action: elem_ice_bolt
         mp: 2
-        element: frost
+        element: ice
         gear: any
-        upgrade_of: elem_frost_touch
-        description: A bolt of frost. Costs 2 mana.
+        upgrade_of: elem_ice_touch
+        description: A bolt of ice. Costs 2 mana.
       - id: elem_lightning_bolt
         label: Lightning Bolt
         kind: active
@@ -2570,16 +2570,16 @@ lines:
         gear: any
         upgrade_of: elem_fire_bolt
         description: A strike of fire. Costs 3 mana.
-      - id: elem_frost_strike
-        label: Frost Strike
+      - id: elem_ice_strike
+        label: Ice Strike
         kind: active
-        ability: frost_strike
-        action: elem_frost_strike
+        ability: ice_strike
+        action: elem_ice_strike
         mp: 3
-        element: frost
+        element: ice
         gear: any
-        upgrade_of: elem_frost_bolt
-        description: A strike of frost. Costs 3 mana.
+        upgrade_of: elem_ice_bolt
+        description: A strike of ice. Costs 3 mana.
       - id: elem_lightning_strike
         label: Lightning Strike
         kind: active
@@ -2613,16 +2613,16 @@ lines:
         gear: any
         upgrade_of: elem_fire_strike
         description: A burst of fire that hits all foes. Costs 4 mana.
-      - id: elem_frost_burst
-        label: Frost Burst
+      - id: elem_ice_burst
+        label: Ice Burst
         kind: active
-        ability: frost_burst
-        action: elem_frost_burst
+        ability: ice_burst
+        action: elem_ice_burst
         mp: 4
-        element: frost
+        element: ice
         gear: any
-        upgrade_of: elem_frost_strike
-        description: A burst of frost that hits all foes. Costs 4 mana.
+        upgrade_of: elem_ice_strike
+        description: A burst of ice that hits all foes. Costs 4 mana.
       - id: elem_lightning_burst
         label: Lightning Burst
         kind: active

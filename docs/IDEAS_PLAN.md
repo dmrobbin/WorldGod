@@ -50,7 +50,7 @@ This fits the vision: choices with consequences, and options that unlock through
 kind of skill, but each family is best at something. The total number of skills goes up a lot, starting with elements
 and status ailments.
 
-**Exists:** 6 skills each for fire, frost and lightning. The statuses already work in combat: stun, burn, slow, shield,
+**Exists:** 6 skills each for fire, ice and lightning. The statuses already work in combat: stun, burn, slow, shield,
 weaken, blind, bleed, vulnerable, mark, taunt, poison, haste, guard, fear, root, regenerate, silence and charm.
 
 **Design:**
@@ -72,8 +72,8 @@ weaken, blind, bleed, vulnerable, mark, taunt, poison, haste, guard, fear, root,
   each cell a template with its own name. For example, 3 elements × 7 families × 3 tiers is 63 skills, all from one
   table. Each one gets a name and a terse facts line (`WRITING_ABILITIES.md`). This scales cleanly to more elements.
 
-**Open:** "Ice" or "frost"? The content uses `frost` and your notes say ice (Ice Mage, Cryosorcerer). I'd rename to ice
-for the player and keep one key.
+**Decided (2026-12-19):** ice. The content used `frost` and the notes said ice (Ice Mage, Cryosorcerer); everything is now ice, and old saves are migrated. (was: "Ice" or "frost"? I'd rename to ice
+for the player and keep one key.)
 
 ## 3. Skill model: class skills, core skills, spells
 
@@ -346,7 +346,7 @@ These come through quests, items or feats. Each needs its trigger, and some need
 
 1. The five skill questions in plan 3.
 2. Reclassing: slow XP by total level now, and keep a cap or cooldown? (plan 5)
-3. Ice or frost? (plan 2)
+3. Ice or frost? (plan 2): decided, ice
 4. Monster growth points: a separate pool, or shared with stat points? (plan 8)
 5. Monster categories: confirm the table in plan 7.
 6. Permadeath on every fall, or only dungeon falls? (plan 11)

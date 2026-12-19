@@ -328,7 +328,7 @@ Determinism: every random draw uses `random.Random(f"{seed}:...")` keyed by cycl
 - A skill's name, description and effect must describe the same thing. Charisma skills affect recruiting (`recruit`),
   persuasion (`persuade`) or trade. Dodging is defence, and blows are attack.
 - Only effect keys the engine reads may be used: strength, attack, defence, per_ally, rally, craft, recruit, persuade,
-  ward, and the damage types (fire, frost, lightning, arcane, force, radiant, necrotic, and the rest). A damage type
+  ward, and the damage types (fire, ice, lightning, arcane, force, radiant, necrotic, and the rest). A damage type
   raises the damage of that type's abilities only. A new key needs an engine hook and a line in the codex glossary.
 - Attack bonuses are for the martial classes, and for spellblades, who fight with a blade and a spell. Everyone else's
   damage bonus is to their own element, or it is a defence, craft, persuade, recruit or ward bonus that matches the name.

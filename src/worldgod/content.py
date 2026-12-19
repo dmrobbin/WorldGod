@@ -302,7 +302,7 @@ def validate_content(c: Content) -> list[str]:
         if len(options) < 2:
             errors.append(f"choice {slot}: needs at least two options")
     from .combat import PHYSICAL
-    types = set(PHYSICAL) | {"fire", "frost", "lightning", "poison", "arcane", "void", "force", "radiant",
+    types = set(PHYSICAL) | {"fire", "ice", "lightning", "poison", "arcane", "void", "force", "radiant",
                              "necrotic", "psychic"}
     for aid, ab in c.abilities.items():
         if ab.get("kind") not in ("damage", "heal", "buff", "debuff", "cleanse"):
@@ -313,6 +313,11 @@ def validate_content(c: Content) -> list[str]:
             errors.append(f"ability {aid}: unknown stat {ab.get('stat')}")
         if ab.get("target") not in ("one_enemy", "all_enemies", "one_ally", "all_allies", "self"):
             errors.append(f"ability {aid}: unknown target {ab.get('target')}")
+        if ab.get("delivery") not in (None, "melee", "ranged"):
+            errors.append(f"ability {aid}: delivery must be melee or ranged, not {ab.get('delivery')}")
+    for gid, info in ((c.config.get("gear") or {}).get("categories") or {}).items():
+        if info.get("delivery") not in (None, "melee", "ranged"):
+            errors.append(f"gear category {gid}: delivery must be melee or ranged, not {info.get('delivery')}")
     for sid, sk in c.skills.items():
         if sk.get("ability") and sk["ability"] not in c.abilities:
             errors.append(f"skill {sid}: names an ability that does not exist: {sk['ability']}")

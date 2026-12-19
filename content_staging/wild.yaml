@@ -179,7 +179,7 @@ wild:
       CHA: 6
     essence: 14
     abilities:
-    - frost_bolt
+    - ice_bolt
     description: A cold light that drifts over the marsh, and burns the careless.
   storm_elemental:
     label: Storm elemental

@@ -111,7 +111,7 @@ Level	Skill ID	Kind	Effect
 21	elemental_attunement	Passive	+5% fire damage
 31	arcane_focus	Passive	+5% arcane damage
 41	mana_efficiency	Passive	+5% strength
-51	elemental_mastery	Passive	+5% frost damage
+51	elemental_mastery	Passive	+5% ice damage
 61	warding_runes	Passive	+5% ward
 71	void_attunement	Passive	+5% void damage
 81	greater_focus	Passive	+8% arcane damage
@@ -122,7 +122,7 @@ Family active skill additions
 These are useful shared abilities that can be learned by all three classes.
 Skill	Ability	Mana	Target	Effect
 firebolt	firebolt	5	one_enemy	INT fire damage, burn
-frost_shard	frost_shard	6	one_enemy	INT frost damage, slow
+ice_shard	ice_shard	6	one_enemy	INT ice damage, slow
 arcane_burst	arcane_burst	10	one_enemy	INT arcane damage
 mana_barrier	mana_barrier	8	self	Shield
 lightning_lance	lightning_lance	12	one_enemy	INT lightning damage
@@ -141,8 +141,8 @@ Level	Skill	Kind	Description
 6	flame_surge	Active	Fire damage with a chance to burn
 8	flame_surge_ii	Upgrade	Improves damage and burn
 9	elemental_guard	Passive	+5% ward
-12	frost_bind	Active	Frost damage and slow
-12	frost_bind_ii	Upgrade	Improves slow duration
+12	ice_bind	Active	Ice damage and slow
+12	ice_bind_ii	Upgrade	Improves slow duration
 15	spell_precision	Passive	+5% arcane damage
 16	spell_precision_ii	Upgrade	Improves arcane damage bonus
 18	charged_bolt	Active	Stronger arcane damage, higher mana cost
@@ -159,7 +159,7 @@ Level	Skill	Kind	Description
 36	shattering_bolt_ii	Upgrade	Improves vulnerability
 39	elemental_mastery	Passive	+5% fire damage
 40	elemental_mastery_ii	Upgrade	Improves fire damage bonus
-42	glacial_spike	Active	Frost damage and slow
+42	glacial_spike	Active	Ice damage and slow
 44	glacial_spike_ii	Upgrade	Improves damage
 45	arcane_resilience	Passive	+5% strength
 48	arcane_resilience_ii	Upgrade	Improves strength bonus
@@ -178,7 +178,7 @@ Level	Skill	Kind	Description
 72	mana_cascade_ii	Upgrade	Improves damage
 75	elemental_saturation	Passive	+8% elemental damage
 76	elemental_saturation_ii	Upgrade	Improves elemental damage bonus
-78	frozen_collapse	Active	Frost damage and slow
+78	frozen_collapse	Active	Ice damage and slow
 80	frozen_collapse_ii	Upgrade	Improves damage
 81	arcane_mastery	Passive	+8% arcane damage
 84	arcane_mastery_ii	Upgrade	Improves arcane damage bonus
@@ -197,17 +197,17 @@ The active abilities should use the following effects. The scale values are init
 Ability	Damage type	Stat	Scale	Target	Mana	Effects
 arcane_missile	arcane	INT	0.8	one_enemy	4	—
 flame_surge	fire	INT	0.9	one_enemy	6	burn
-frost_bind	frost	INT	0.7	one_enemy	7	slow
+ice_bind	ice	INT	0.7	one_enemy	7	slow
 charged_bolt	arcane	INT	1.2	one_enemy	9	—
 arcane_surge	arcane	INT	1.4	one_enemy	12	—
 scorching_ray	fire	INT	1.1	one_enemy	10	burn
 shattering_bolt	arcane	INT	1.0	one_enemy	11	vulnerable
-glacial_spike	frost	INT	1.2	one_enemy	12	slow
+glacial_spike	ice	INT	1.2	one_enemy	12	slow
 overcharged_spell	arcane	INT	1.7	one_enemy	17	—
 concentrated_blast	arcane	INT	1.8	one_enemy	18	—
 burning_orbit	fire	INT	1.5	one_enemy	17	burn
 mana_cascade	arcane	INT	2.0	one_enemy	22	—
-frozen_collapse	frost	INT	1.6	one_enemy	19	slow
+frozen_collapse	ice	INT	1.6	one_enemy	19	slow
 prismatic_bolt	arcane	INT	2.1	one_enemy	23	—
 grand_conjuration	arcane	INT	2.4	one_enemy	28	vulnerable
 master_of_elements	fire	INT	2.5	one_enemy	30	burn

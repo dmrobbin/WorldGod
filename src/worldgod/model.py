@@ -406,6 +406,7 @@ class Room:
     xp: float = 0.0      # experience for defeating the monster here (the boss too)
     locked: bool = False  # a castle room: once a party enters, it cannot retreat
     chests: list = field(default_factory=list)  # treasure chests in this room (see chests.py); opened once the room is cleared
+    row: str = "front"    # "front" or "back": a monster that stands behind the others (combat.rows). A save made before rows existed reads as front
     mutations: list = field(default_factory=list)  # a boss: the ids of the body-part mutations it grew (content/mutations.yaml), drawn when the dungeon is made. A save made before they existed has none
     hoard: bool = False   # a room that is not a treasure room but also holds treasure (its `coin`, paid after the trap and the foes)
     adds: list = field(default_factory=list)  # Rooms of kind encounter: the other foes that stand with this room's monster (dungeon.py `foes`). A save made before they existed has no `adds`: read it through dungeon.foes_of
@@ -508,6 +509,9 @@ class BalanceRecord:
     counter: str | None  # "rebellion" | "crackdown" | None
 
 
+GEAR_EPOCH = [0]   # counts every change of who owns a piece of gear, in any world: gear.by_owner is rebuilt when it moves
+
+
 @dataclass
 class Gear:
     """One weapon or piece of armour. Its material sets the base value; its quality grade (F to A) scales it."""
@@ -531,6 +535,11 @@ class Gear:
     enchant_tier: str = ""      # the grade of brood essence the buff was made from
     enchant_name: str = ""      # the buff's name, as shown on the gear
     name: str = ""              # what the recipe called it (a dagger, a carapace shield), or empty for the category
+
+    def __setattr__(self, name, value):
+        if name == "owner":   # who holds a piece is what gear.by_owner is made from; the count tells it to look again, whoever changed the owner
+            GEAR_EPOCH[0] += 1
+        object.__setattr__(self, name, value)
 
 
 @dataclass
@@ -583,6 +592,7 @@ class World:
     next_character: int = 0     # counts the characters players have made, so a new character's id is never reused
     place_index: dict | None = None  # derived: place id -> the ids of the people there. Never saved. Rebuilt on demand.
     lod: dict | None = None          # level of detail (lod.py): per site, zone and near region, the last beat it was in focus; saved so a load resumes the same tiers. None: no tiers
+    gear_index: tuple | None = field(default=None, repr=False, compare=False)  # derived (a cache, so it is not part of the world's state, repr or equality): (the state it was read at, owner id -> that person's gear in world.gear order), gear.by_owner. Never saved. Rebuilt when it is out of date
     site_index: dict | None = None   # derived: site id -> the ids of the people there (at a place of it or in its open ground). Never saved. Rebuilt with the place index.
     laid_low: set = field(default_factory=set)  # factions keeping out of sight this cycle
     wage_bills: dict | None = None  # faction -> wage bill, held only while NPCs choose (see cycle._npc_intents)

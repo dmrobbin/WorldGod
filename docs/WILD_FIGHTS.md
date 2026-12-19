@@ -42,7 +42,7 @@ as mana), at the hunter's own level and **in full**. Nothing scales a hunt's foe
 ### 0.2 Content fixed on the way
 
 - **Duplicate abilities.** A stage's skill that repeats an ability an earlier stage already had now `upgrade_of` that skill, so a creature has each ability once: Evil chicken and Chimera (Quick Knife),
-  Serpent and Adder (Venom Fang), Ant larva and worker and queen, Green slime (Quick Knife, Frost Lance), White slime (Mend), Spinner (Hex, three skills), Stalker (Mark for Death), Burrower (Pick
+  Serpent and Adder (Venom Fang), Ant larva and worker and queen, Green slime (Quick Knife, Ice Lance), White slime (Mend), Spinner (Hex, three skills), Stalker (Mark for Death), Burrower (Pick
   Strike, Crushing Shove), Zombie (Shove). The elemental ladders do the same (a Wisp's bolts replace the Spark's touches, a Storm elemental's strikes the bolts), so a Wisp has 3 abilities, not 6.
 - **Blue slime** no longer heals (a solo creature mending itself stalls a fight): Blue Splash throws sticky ooze that blinds (Pocket Sand), and its CPU action says so.
 - **Casters under ward.** Cause: every line is built from the same `brood_spawn` grades, so a creature's casting stat is about 10 to 12 at levels 3 to 8; ability damage is a flat stat times a scale less the

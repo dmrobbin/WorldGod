@@ -337,8 +337,8 @@ gear:                       # equipment: each item has a slot, a category (its k
   categories:               # which slot each category goes in, the kind it counts as, and how it scales the material
     martial_weapon: {slot: right_hand, kind: weapon, scale: 1.0}
     light_weapon:   {slot: right_hand, kind: weapon, scale: 0.8, effect: {crit_chance: 0.10}}  # versatile: +10% crit chance
-    staff:          {slot: right_hand, kind: focus, scale: 1.0}
-    orb:            {slot: left_hand, kind: focus, scale: 0.8}
+    staff:          {slot: right_hand, kind: focus, scale: 1.0, delivery: ranged}   # a blow from a focus is a bolt: ranged
+    orb:            {slot: left_hand, kind: focus, scale: 0.8, delivery: ranged}
     shield:         {slot: left_hand, kind: armor, scale: 0.8}
     heavy_armour:   {slot: torso, kind: armor, scale: 1.0}
     light_armour:   {slot: torso, kind: armor, scale: 0.7}
@@ -379,8 +379,8 @@ gear:                       # equipment: each item has a slot, a category (its k
   ability_types:           # the damage types a weapon adds to a skill of that type (its value is added to the skill's damage)
     martial_weapon: [slashing]
     light_weapon: [slashing, piercing, bludgeoning]   # versatile: every non-magical type
-    staff: [fire, frost, lightning, arcane, void, force, radiant, necrotic, psychic]         # mage weapons: every magical type
-    orb: [fire, frost, lightning, arcane, void, force, radiant, necrotic, psychic]
+    staff: [fire, ice, lightning, arcane, void, force, radiant, necrotic, psychic]         # mage weapons: every magical type
+    orb: [fire, ice, lightning, arcane, void, force, radiant, necrotic, psychic]
   unskilled_weapon: 0.7     # a weapon outside a class's proficiencies counts for this share of its value
   unskilled_armour: 0.5     # armour outside a class's proficiencies counts for this share of its value
   quality_modifier:         # how workmanship scales the base: A makes it stronger, F leaves it poor
@@ -428,7 +428,7 @@ gear:                       # equipment: each item has a slot, a category (its k
       barbed: {label: Barbed, kinds: [weapon], rarity: common, description: "Adds to the power of every piercing ability the wearer uses. Strength scales with the essence tier.", effect: {piercing_bonus: 0.1}}
       crushing: {label: Crushing, kinds: [weapon], rarity: common, description: "Adds to the power of every bludgeoning ability the wearer uses. Strength scales with the essence tier.", effect: {bludgeoning_bonus: 0.1}}
       searing: {label: Searing, kinds: [weapon], rarity: uncommon, description: "Adds to the power of every fire ability the wearer uses. Strength scales with the essence tier.", effect: {fire_bonus: 0.15}}
-      rimed: {label: Rimed, kinds: [weapon], rarity: uncommon, description: "Adds to the power of every frost ability the wearer uses. Strength scales with the essence tier.", effect: {frost_bonus: 0.15}}
+      rimed: {label: Rimed, kinds: [weapon], rarity: uncommon, description: "Adds to the power of every ice ability the wearer uses. Strength scales with the essence tier.", effect: {ice_bonus: 0.15}}
       thundering: {label: Thundering, kinds: [weapon], rarity: uncommon, description: "Adds to the power of every lightning ability the wearer uses. Strength scales with the essence tier.", effect: {lightning_bonus: 0.15}}
       toxic: {label: Toxic, kinds: [weapon], rarity: uncommon, description: "Adds to the power of every poison ability the wearer uses. Strength scales with the essence tier.", effect: {poison_bonus: 0.15}}
       runic: {label: Runic, kinds: [weapon], rarity: uncommon, description: "Adds to the power of every arcane ability the wearer uses. Strength scales with the essence tier.", effect: {arcane_bonus: 0.15}}
@@ -456,7 +456,7 @@ gear:                       # equipment: each item has a slot, a category (its k
       riveted: {label: Riveted, kinds: [armor], rarity: common, description: "Shrugs off part of any piercing damage taken. Strength scales with the essence tier.", effect: {piercing_resist: 0.15}}
       padded: {label: Padded, kinds: [armor], rarity: common, description: "Shrugs off part of any bludgeoning damage taken. Strength scales with the essence tier.", effect: {bludgeoning_resist: 0.15}}
       flameproof: {label: Flameproof, kinds: [armor], rarity: uncommon, description: "Shrugs off part of any fire damage taken. Strength scales with the essence tier.", effect: {fire_resist: 0.2}}
-      frostproof: {label: Frostproof, kinds: [armor], rarity: uncommon, description: "Shrugs off part of any frost damage taken. Strength scales with the essence tier.", effect: {frost_resist: 0.2}}
+      iceproof: {label: Iceproof, kinds: [armor], rarity: uncommon, description: "Shrugs off part of any ice damage taken. Strength scales with the essence tier.", effect: {ice_resist: 0.2}}
       insulated: {label: Insulated, kinds: [armor], rarity: uncommon, description: "Shrugs off part of any lightning damage taken. Strength scales with the essence tier.", effect: {lightning_resist: 0.2}}
       venom_coated: {label: Venom Coated, kinds: [armor], rarity: uncommon, description: "Shrugs off part of any poison damage taken. Strength scales with the essence tier.", effect: {poison_resist: 0.2}}
       spellwoven: {label: Spellwoven, kinds: [armor], rarity: uncommon, description: "Shrugs off part of any arcane damage taken. Strength scales with the essence tier.", effect: {arcane_resist: 0.15}}
@@ -722,6 +722,10 @@ combat:                    # fights between people and monsters, one turn at a t
   camp_rest: 0.5           # share of max hit points a fighter recovers in a safe room, with a camp kit in the party
   hp_per_con: 1.5          # extra hit points per point of effective constitution
   hp_per_level: 2          # extra hit points per level
+  rows:                    # soft rows (docs/EQUIPMENT_G11.md, D3): a fighter with a ranged weapon or a focus stands in the back row
+    enabled: false         # off: every fighter is hit alike. On: a melee blow at a back-row fighter loses `back_penalty` of its chance to hit while that fighter's front row stands
+    back_penalty: 0.15     # (a ranged blow, a spell, or a melee blow with Reach ignores it). The chance to hit is clamped as before
+    front_fallen_bonus: 0.15  # the same blow gains this once the front row has fallen
   base_attack: 2           # attack before strength and weapon
   attack_per_str: 0.5      # attack per point of effective strength
   weapon_scale: 1.0        # attack per point of weapon value, times the fighter's proficiency with it

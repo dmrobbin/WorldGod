@@ -14,7 +14,7 @@ from __future__ import annotations
 TIER_RANK = {"basic": 0, "advanced": 1, "epic": 2}
 KINDS = ("damage", "heal", "buff", "debuff", "cleanse")
 TARGETS = ("one_enemy", "all_enemies", "one_ally", "all_allies", "self")
-DAMAGE_TYPES = ("slashing", "piercing", "bludgeoning", "fire", "frost", "lightning", "poison", "arcane", "void",
+DAMAGE_TYPES = ("slashing", "piercing", "bludgeoning", "fire", "ice", "lightning", "poison", "arcane", "void",
                 "force", "radiant", "necrotic", "psychic")
 
 

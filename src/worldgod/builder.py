@@ -75,7 +75,7 @@ def gear_breakdown(world, person, item) -> dict:
              "versatile": len(weapon_stats) > 1,
              "blow_adds": round(weapon_scale * worth * prof, 2) if item.slot == "right_hand" else 0.0}
     skill_types = {t: round(weapon_scale * worth * prof, 2) for t in types}
-    magical_types = ("fire", "frost", "lightning", "arcane", "void", "force", "radiant", "necrotic", "psychic")
+    magical_types = ("fire", "ice", "lightning", "arcane", "void", "force", "radiant", "necrotic", "psychic")
     enchant = None
     if item.enchantment:
         enchant = {"name": item.enchant_name, "option": item.enchantment, "tier": item.enchant_tier,

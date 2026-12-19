@@ -15,6 +15,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import pickle
+import re
 import zlib
 from dataclasses import dataclass
 from pathlib import Path
@@ -23,7 +24,7 @@ from .model import World
 
 ROOT = Path(__file__).resolve().parents[2]
 SAVES_DIR = ROOT / "saves"
-FORMAT_VERSION = 7   # 7: the weekly clock and CPU commitments (the larder, the hunger record, the once-a-window caps); 6: wild creatures are named for the monster line stages they are (wild.yaml ids and labels; the great worm is gone); 5: the character's kept log and where they last saw each person (story, seen); 4: the wild record (how far each wild line has grown); 2: the location model (sites, places, features, graves, the new fields on people); 3: what a character knows (known zones, bestiary, news heard)
+FORMAT_VERSION = 8   # 8: frost is ice (every id and word of the element, in the world and in the content it carries); 7: the weekly clock and CPU commitments (the larder, the hunger record, the once-a-window caps); 6: wild creatures are named for the monster line stages they are (wild.yaml ids and labels; the great worm is gone); 5: the character's kept log and where they last saw each person (story, seen); 4: the wild record (how far each wild line has grown); 2: the location model (sites, places, features, graves, the new fields on people); 3: what a character knows (known zones, bestiary, news heard)
 OLDEST_FORMAT = 1
 
 # Config sections a format 2 world reads. A migration copies one into an old world's settings only if the content it was
@@ -86,11 +87,13 @@ def save(world: World, name: str, *, trim: bool = False, compress: bool = False)
         target.content.config = target.settings
     index, target.place_index = target.place_index, None  # derived from positions and rebuilt on demand, so never saved
     by_site, target.site_index = target.site_index, None
+    held_gear, target.gear_index = target.gear_index, None
     try:
         data = pickle.dumps(payload, protocol=pickle.HIGHEST_PROTOCOL)
     finally:
         target.place_index = index
         target.site_index = by_site
+        target.gear_index = held_gear
         if seats is not None:
             target.settings["seats"] = seats
     if compress:
@@ -105,7 +108,7 @@ def save(world: World, name: str, *, trim: bool = False, compress: bool = False)
 # MIGRATIONS[n] is the list of steps that bring a world from format n to n + 1, run in order. A step is
 # step(world, content) -> None, where content is the current content or None. Later tasks add steps to the end of a list.
 
-MIGRATIONS: dict[int, list] = {1: [], 2: [], 3: [], 4: [], 5: [], 6: []}
+MIGRATIONS: dict[int, list] = {1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 7: []}
 
 
 def _step(from_format: int):
@@ -301,3 +304,80 @@ def _weekly_fields(world: World, content) -> None:
     for name, kind in (("larder", dict), ("hungry_days", dict), ("contested_window", set), ("drained_window", set)):
         if name not in world.__dict__:
             setattr(world, name, kind())
+
+
+# --- format 8: frost is ice ------------------------------------------------------------------------------------------------
+
+_FROST = re.compile(r"(?<![A-Za-z])(frost)(proof)?(?![a-z])", re.IGNORECASE)
+
+
+def ice_for_frost(text: str) -> str:
+    """The same words with the element called ice: ids ("elem_frost_bolt" is "elem_ice_bolt"), labels ("Frost Lance" is "Ice Lance"), prose ("a frost
+    shard" is "an ice shard"). Only the whole word, so a name that merely contains it is left alone. The source tree was renamed with the same rule."""
+    if "rost" not in text and "ROST" not in text:
+        return text
+    def word(m):
+        found = m.group(1)
+        new = "ICE" if found.isupper() else "Ice" if found[0].isupper() else "ice"
+        return new + (m.group(2) or "")
+    out = _FROST.sub(word, text)
+    return re.sub(r"\b([Aa]) (?=[Ii]ce)", lambda m: m.group(1) + "n ", out) if out != text else out
+
+
+def rewrite_strings(world: World, change) -> None:
+    """Replace every string the world holds, dict keys included, with `change(string)`: in place, in the order things were in, through lists, dicts,
+    sets, tuples and the world's own records (the content it carries too). A tool for a migration that renames an id or a word."""
+    seen: set = set()
+    stack: list = [world]
+
+    def conv(value):
+        if isinstance(value, str):
+            return change(value)
+        if isinstance(value, (dict, list, set)) or (hasattr(value, "__dict__") and type(value).__module__.startswith("worldgod")):
+            if id(value) not in seen:
+                seen.add(id(value))
+                stack.append(value)
+            return value
+        if isinstance(value, tuple):
+            new = tuple(conv(item) for item in value)
+            if all(a is b for a, b in zip(new, value)):
+                return value
+            return type(value)(*new) if hasattr(value, "_fields") else new
+        if isinstance(value, frozenset):
+            new = frozenset(conv(item) for item in value)
+            return value if new == value else new
+        return value
+
+    while stack:
+        node = stack.pop()
+        if isinstance(node, dict):
+            items = list(node.items())
+            pairs = [(conv(k), conv(v)) for k, v in items]
+            if any(nk is not k or nv is not v for (nk, nv), (k, v) in zip(pairs, items)):
+                node.clear()
+                node.update(pairs)
+        elif isinstance(node, list):
+            for i, item in enumerate(node):
+                new = conv(item)
+                if new is not item:
+                    node[i] = new
+        elif isinstance(node, set):
+            pairs = [(item, conv(item)) for item in node]
+            if any(a is not b for a, b in pairs):
+                node.clear()
+                node.update(b for _, b in pairs)
+        else:
+            fields = vars(node)
+            for key, item in list(fields.items()):
+                new = conv(item)
+                if new is not item:
+                    fields[key] = new
+    world.decision_memo = None
+
+
+@_step(7)
+def _frost_is_ice(world: World, content) -> None:
+    """A format 7 world calls the element frost: in the ids and keys of the content it carries (abilities, spells, skills, monsters, the config's gear
+    options), in what its people know and have (skills, spells, focus), in its history and its words. Every one becomes ice, in place and in the
+    order it was in, so the world carries on on its own rules with the element's new name. (It does not adopt the current content.)"""
+    rewrite_strings(world, ice_for_frost)

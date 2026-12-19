@@ -86,7 +86,7 @@ def test_a_creature_that_lives_long_adds_a_little_strength_up_to_its_cap(world, 
 
 def test_the_record_survives_a_save_and_an_old_save_gains_an_empty_one(world, content):
     wild.note(world, content, "capital", "adder", 0.3, won=True)
-    assert saves.FORMAT_VERSION == 7
+    assert saves.FORMAT_VERSION == 8
     old = build_world(content, "old-save")
     del old.wild_record  # a format 3 world had no such field
     saves.migrate(old, 3, content)
@@ -160,7 +160,7 @@ def test_every_entry_names_a_real_stage_and_a_creature_is_that_stage_built_as_a_
     adder = wild.combatant_of_wild(content, "adder", "a", "Adder", level=3)
     assert adder.level == 3 and adder.rank == "D" and adder.max_hp > 30 and adder.abilities == ["venom_fang"]  # the line's skills, once each
     wisp = wild.combatant_of_wild(content, "wisp", "w", "Wisp", level=3)
-    assert wisp.abilities == ["fire_bolt", "frost_bolt", "lightning_bolt"]  # a stage's spells replace the last stage's, they do not pile up
+    assert wisp.abilities == ["fire_bolt", "ice_bolt", "lightning_bolt"]  # a stage's spells replace the last stage's, they do not pile up
     assert wild.combatant_of_wild(content, "skeleton_lord", "b", "Skeleton lord", level=11).armour > 0  # armour from growth: the evolutions it went through
 
 

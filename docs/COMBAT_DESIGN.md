@@ -45,7 +45,7 @@ are on.
 | Group | Types | Reduced by |
 |---|---|---|
 | Physical | slashing, piercing, bludgeoning | armour |
-| Elemental | fire, frost, lightning, poison | wards |
+| Elemental | fire, ice, lightning, poison | wards |
 | Arcane | arcane, void, force | wards |
 | Spirit | radiant, necrotic, psychic | wards |
 

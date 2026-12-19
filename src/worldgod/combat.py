@@ -23,7 +23,7 @@ from .spells import split_effects
 
 PHYSICAL = ("slashing", "piercing", "bludgeoning")
 # Every damage type. A passive can name one of these to make that type's abilities hit harder (e.g. fire: 0.05).
-DAMAGE_TYPES = PHYSICAL + ("fire", "frost", "lightning", "poison", "arcane", "void", "force", "radiant", "necrotic",
+DAMAGE_TYPES = PHYSICAL + ("fire", "ice", "lightning", "poison", "arcane", "void", "force", "radiant", "necrotic",
                            "psychic")
 STATS =("STR", "DEX", "CON", "INT", "WIS", "CHA")
 
@@ -42,6 +42,11 @@ class Combatant:
     loot: dict = field(default_factory=dict)  # materials dropped when a foe falls
     defending: bool = False
     attack_type: str = "bludgeoning"          # the damage type of a basic blow
+    block: float = 0.0                        # chance to stop outright a physical blow that would land (a shield: gear `block`, and skills)
+    counters: dict = field(default_factory=dict)  # passive counters: "hit" and "dodge" -> the share of its blow it strikes back with (once a round; gear `counter_hit`, `counter_dodge`)
+    reach: bool = False                       # its blows ignore the back-row penalty (the Reach passive: a polearm, a whip)
+    row: str = "front"                        # "front" or "back" (soft rows: docs/EQUIPMENT_G11.md, D3). A fighter with a ranged weapon or a focus stands back
+    blow_delivery: str = "melee"              # how a basic blow reaches the target: "melee" or "ranged" (the weapon's: a bow, a wand or a staff is ranged)
     stats: dict = field(default_factory=dict)  # STR, DEX, ... (what abilities scale with)
     might: float = 1.0       # the multiplier on abilities (legacy and passive strength)
     boost: dict = field(default_factory=dict)  # damage type -> bonus to that type's abilities (from passives)
@@ -59,7 +64,7 @@ class Combatant:
     on_struck: dict = field(default_factory=dict)   # status -> chance a blow that strikes it applies it to the attacker (gear: <status>_on_struck)
     when_struck: dict = field(default_factory=dict) # status -> chance that a blow striking it gives it the status (gear: <status>_when_struck)
     fire_resist: float = 0.0         # share of fire damage it shrugs off (insulating blubber)
-    cold_resist: float = 0.0         # share of frost damage it shrugs off (insulating blubber)
+    cold_resist: float = 0.0         # share of ice damage it shrugs off (insulating blubber)
     blind_resist: float = 0.0        # share of the blind penalty it shrugs off (compound eyes)
     mutations: list = field(default_factory=list)  # its body-part mutations: the triggers it carries
     triggered: set = field(default_factory=set)     # once-per-battle triggers that have fired
@@ -106,6 +111,57 @@ def speed_of(world, person) -> float:
     """Who acts first: a blend of stats (config `combat.speed_stats`). A class may use other stats later."""
     weights = _cfg(world.content)["speed_stats"]
     return sum(share * effective_stat(world, person, stat) for stat, share in weights.items())
+
+
+def category_delivery(info: dict) -> str:
+    """How a blow of this kind of gear reaches its target: its own `delivery` in the config, else a focus is ranged (a bolt) and anything else melee. A save
+    from before the setting existed carries content with none, so the kind decides."""
+    return info.get("delivery") or ("ranged" if info.get("kind") == "focus" else "melee")
+
+
+def blow_delivery_of(world, person) -> str:
+    """The delivery of the basic blow of the weapon in hand (a bare hand is melee). Nothing reads it before rows and counters (docs/EQUIPMENT_G11.md, T3 and T4)."""
+    item = worn(world, person.id, "right_hand")
+    if item is None:
+        return "melee"
+    return category_delivery(world.content.config["gear"]["categories"].get(item.category, {"kind": item.kind}))
+
+
+def row_of(world, person) -> str:
+    """The row a person stands in: back with a ranged weapon in the main hand, or with an empty main hand and a focus in the other (a wand-less caster);
+    front otherwise. It comes from the gear alone, so changing weapon changes the row."""
+    main, off = worn(world, person.id, "right_hand"), worn(world, person.id, "left_hand")
+    cats = world.content.config["gear"]["categories"]
+    if main is not None:
+        return "back" if category_delivery(cats.get(main.category, {"kind": main.kind})) == "ranged" else "front"
+    if off is not None and cats.get(off.category, {}).get("kind", off.kind) == "focus":
+        return "back"
+    return "front"
+
+
+def row_mod(cfg: dict, attacker: Combatant, target: Combatant, pool, delivery: str, reach: bool = False) -> float:
+    """The change to the chance to hit from the rows (config `combat.rows`; `pool` is every fighter in the fight). A melee blow at a back-row target loses
+    `back_penalty` while that target's front row still stands, and gains `front_fallen_bonus` once it has fallen. Ranged blows and spells ignore rows, and
+    so does a melee blow with Reach. A back-row attacker pays nothing."""
+    rows = cfg.get("rows")
+    if not rows or not rows.get("enabled") or delivery == "ranged" or reach or target.row != "back":
+        return 0.0
+    front_up = any(f.side == target.side and f.row != "back" and f.hp > 0 for f in pool)
+    return -rows["back_penalty"] if front_up else rows["front_fallen_bonus"]
+
+
+def ability_delivery(spec: dict) -> str:
+    """How an ability reaches its target: its own `delivery`, else a spell and any magic damage type is ranged, and a physical skill is melee."""
+    if spec.get("delivery"):
+        return spec["delivery"]
+    if spec.get("spell") or (spec.get("kind") == "damage" and spec.get("type") not in PHYSICAL):
+        return "ranged"
+    return "melee"
+
+
+def ability_source(spec: dict) -> str:
+    """What an ability is: "spell" (from spells.yaml) or "skill" (any other active). A basic blow has the source "blow"."""
+    return "spell" if spec.get("spell") else "skill"
 
 
 def weapon_stat_value(world, person) -> tuple[float, str]:
@@ -195,6 +251,11 @@ def combatant_of_person(world, person, side: str = "party") -> Combatant:
         speed=speed_of(world, person),
         potions=int(person.inventory.get(cfg["potion_item"], 0)),
         attack_type=attack_type,
+        blow_delivery=blow_delivery_of(world, person),
+        row=row_of(world, person),
+        reach=passive_total(world, person, "reach") > 0,
+        block=fx(world, person, "block"),
+        counters={how: fx(world, person, f"counter_{how}") for how in ("hit", "dodge") if fx(world, person, f"counter_{how}") > 0},
         stats={s: effective_stat(world, person, s) for s in STATS},
         might=might,
         boost={t: passive_total(world, person, t) + fx(world, person, f"{t}_bonus") for t in DAMAGE_TYPES},
@@ -231,7 +292,7 @@ def combatant_of_monster(room, key: str, name: str, side: str = "foes", level: i
     A boss that grew mutations (`room.mutations`) carries them when `content` is given: see mutate."""
     c = Combatant(key=key, name=name, side=side, hp=room.hp, max_hp=room.hp, attack=room.attack,
                   armour=room.armour, speed=room.speed, loot=dict(room.loot), attack_type="bludgeoning", level=level,
-                  boss=getattr(room, "kind", "") == "boss", rank=rank)
+                  boss=getattr(room, "kind", "") == "boss", rank=rank, row=getattr(room, "row", "front") or "front")
     if content is not None and getattr(room, "mutations", None):
         mutate(content, c, room.mutations)
     return c
@@ -337,14 +398,23 @@ STATUSES = ("stun", "bleed", "burn", "poison", "slow", "haste", "weaken", "vulne
 STACKING = ("burn", "poison")  # damage over time that builds up: each new application adds to the damage per turn
 
 
-def _apply_status(target: Combatant, status: str, turns: int, amount: float) -> None:
-    """A status lands. Landing it again refreshes its turns. Burn and poison stack their damage; the others keep the larger amount."""
+COUNTER_PARAMS = ("on", "uses", "crit")  # the optional parameters of the `counter` status (docs/EQUIPMENT_G11.md, 3.8)
+
+
+def _apply_status(target: Combatant, status: str, turns: int, amount: float, **params) -> None:
+    """A status lands. Landing it again refreshes its turns. Burn and poison stack their damage; the others keep the larger amount.
+    `params` are the extra fields a status may carry (a counter's `on`, `uses` and `crit`); a fresh landing starts them afresh."""
     current = target.status.get(status, {"turns": 0, "amount": 0.0})
     if status in STACKING:
         amount = current["amount"] + amount
     else:
         amount = max(current["amount"], amount)
-    target.status[status] = {"turns": max(current["turns"], turns), "amount": amount}
+    target.status[status] = {"turns": max(current["turns"], turns), "amount": amount, **params}
+
+
+def _params(eff: dict) -> dict:
+    """The extra fields of a status effect as written in content (only a counter has any)."""
+    return {k: eff[k] for k in COUNTER_PARAMS if k in eff} if eff.get("status") == "counter" else {}
 
 
 def _after_defence(target: Combatant, raw: float, dtype: str) -> float:
@@ -358,17 +428,17 @@ def _after_defence(target: Combatant, raw: float, dtype: str) -> float:
         damage *= max(0.0, 1 - target.poison_resist)  # venom coated gear shrugs off part of a poison blow
     if dtype == "fire":
         damage *= max(0.0, 1 - target.fire_resist)
-    if dtype == "frost":
+    if dtype == "ice":
         damage *= max(0.0, 1 - target.cold_resist)
     return damage
 
 
-def strike_estimate(cfg: dict, attacker: Combatant, target: Combatant, base: float, dtype: str, braced: bool | None = None) -> dict:
+def strike_estimate(cfg: dict, attacker: Combatant, target: Combatant, base: float, dtype: str, braced: bool | None = None, mod: float = 0.0) -> dict:
     """What one blow is likely to do, for the player's turn (docs/COMBAT_FEEL.md): the chance to land it in percent (speed and dodge both count), the
     least and most it does when it lands (the blow's own spread, then armour, resistances, and the target's vulnerable, mark or bracing), and the
     chance of a critical. It draws no random number and changes nothing. A guard that may step in and a shield that may soak are not counted.
-    `braced` (True or False) overrides whether the target is bracing, to ask both ways."""
-    hit = _hit_chance(cfg, attacker, target)
+    `braced` (True or False) overrides whether the target is bracing, to ask both ways. `mod` is the change to the chance to hit from the rows (row_mod)."""
+    hit = _hit_chance(cfg, attacker, target, mod)
     if target.dodge > 0 and not _has(target, "root"):
         hit *= 1 - target.dodge
     weaken = max(0.0, 1 - _amount(attacker, "weaken", 0.0))
@@ -396,10 +466,11 @@ def _speed(c: Combatant, cfg: dict) -> float:
     return speed
 
 
-def _hit_chance(cfg: dict, attacker: Combatant, target: Combatant) -> float:
+def _hit_chance(cfg: dict, attacker: Combatant, target: Combatant, mod: float = 0.0) -> float:
     chance = cfg["hit_base"] + cfg["hit_per_speed"] * (_speed(attacker, cfg) - _speed(target, cfg))
     if _has(attacker, "blind"):
         chance -= cfg["blind_penalty"] * (1 - attacker.blind_resist)
+    chance += mod  # the rows (row_mod): a back-row target is harder to hit while the front row stands
     return max(cfg["hit_min"], min(cfg["hit_max"], chance))
 
 
@@ -442,7 +513,9 @@ class _Tape:
       round_start  {order: [keys]}                       the order the round will run in
       turn         {actor, name, side, action, id, label, targets: [{key, name, side, result, amount, crit, guarded_for, fell, healed,
                     statuses, hp_after, max_hp, status_after}], mp_after, actor_after}   one action. action: blow, ability, brace, potion,
-                    retreat, retreat_failed, stunned, afraid. result: hit, crit, miss, dodge, heal, status; fell: the target went down
+                    retreat, retreat_failed, stunned, afraid. result: hit, crit, miss, dodge, block, heal, status, counter; fell: the target went down.
+                    A fighter who struck the actor back (a counter) is not a target of the action: the actor's own entry carries it, with `countered`
+                    (the damage the actor took from counters) and `countered_by` (the keys); its result is "counter" unless the actor was also a target
       tick         {actor, status, amount, heal, hp_after, max_hp, fell}   damage over time, or regeneration (heal true), at the start of a turn
       intent       {actor, name, side, action, id, label, targets: [keys], why, estimates: [{key, hit, lo, hi, braced_lo, braced_hi}]}   a foe's next move, said
                    aloud: written when it is decided (before the first round, then at the end of that foe's last turn) and carried out on its next turn unless it
@@ -476,7 +549,8 @@ class _Tape:
         self._add({**{k: (list(v) if isinstance(v, (list, tuple)) else v) for k, v in self.about.items()}, "type": "lineup", "fighters": [
             {"key": f.key, "name": f.name, "side": f.side, "level": f.level, "rank": f.rank, "hp": round(f.hp, 1), "max_hp": round(f.max_hp, 1),
              "mp": round(f.mp, 1), "mp_max": round(f.mp_max, 1), "order": i + 1, "power": round(f.max_hp * max(f.attack, 0.1), 2),
-             "status": self._status(f), **({"marks": [dict(m) for m in f.marks]} if f.marks else {})} for i, f in enumerate(order)]})
+             "status": self._status(f), **({"marks": [dict(m) for m in f.marks]} if f.marks else {}),
+             **({"row": "back"} if f.row == "back" else {})} for i, f in enumerate(order)]})
 
     def round_start(self, n: int, cfg: dict) -> None:
         if self.events is None:
@@ -524,6 +598,18 @@ class _Tape:
             t["amount"] = round(amount, 1)
         if guarded_for is not None:
             t["guarded_for"] = guarded_for.key
+
+    def counter(self, holder, victim, amount: float) -> None:
+        """A counter: `holder` struck back at `victim` (the one whose action it is) for `amount`. The victim's entry says how much (`countered`) and by whom."""
+        if self.events is None or self.cur is None:
+            return
+        new = victim.key not in self.cur["targets"]
+        t = self._target(victim)
+        if new:
+            t["result"] = "counter"
+        t["countered"] = round(t.get("countered", 0.0) + amount, 1)
+        t.setdefault("countered_by", []).append(holder.key)
+        self.dealt[holder.side] += amount
 
     def settle(self) -> None:
         """The action is done: what it left on each fighter (a heal, a status, a fall), before the turn's statuses count down."""
@@ -618,11 +704,11 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
         """The enemies a fighter may attack: if any of them taunts, only the taunters."""
         return [e for e in _alive(enemies) if _has(e, "taunt")] or _alive(enemies)
 
-    def take_hit(target: Combatant, amount: float, attacker: Combatant | None = None) -> float:
+    def take_hit(target: Combatant, amount: float, attacker: Combatant | None = None, redirect: bool = True) -> float:
         """Damage lands. A guard on the same side takes it instead. Vulnerable and mark add to it. A shield absorbs
-        first, then the rest lands on hit points. A bracing fighter takes less."""
+        first, then the rest lands on hit points. A bracing fighter takes less. A counter (`redirect` False) is not taken by a guard."""
         allies = party if target.side == "party" else foes
-        guards = [a for a in _alive(allies) if a is not target and _has(a, "guard")]
+        guards = [a for a in _alive(allies) if a is not target and _has(a, "guard")] if redirect else []
         aimed = target
         if guards and not _has(target, "guard"):
             guard = guards[0]
@@ -655,15 +741,65 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
                     loot[material] = loot.get(material, 0.0) + qty
         return amount
 
-    def strike(attacker: Combatant, target: Combatant, base: float, dtype: str, label: str, effects: list) -> None:
-        """One blow of an attack or an ability at a target. It may miss. If it lands, it applies its effects."""
-        if rng.random() > _hit_chance(cfg, attacker, target):
+    counted: dict = {}   # a fighter's key -> the round it last countered (a passive counter answers once a round)
+
+    def counter_of(holder: Combatant, outcome: str):
+        """The counter that answers a blow, or None: (share of its blow, may crit, the status record that pays for it or None). A `counter` status says
+        when it answers (`on`: dodge, hit or both) and how often (`uses`: a number, `turn` for once a round, or unlimited). A passive counter answers once a round."""
+        record = holder.status.get("counter")
+        if record is not None and record["turns"] > 0 and record.get("on", "both") in (outcome, "both"):
+            uses = record.get("uses", "unlimited")
+            if uses == "turn":
+                if counted.get(holder.key) != rounds:
+                    return record["amount"], bool(record.get("crit")), None
+            elif uses == "unlimited" or record.get("used", 0) < uses:
+                return record["amount"], bool(record.get("crit")), record
+        share = holder.counters.get(outcome, 0.0)
+        if share > 0 and counted.get(holder.key) != rounds:
+            return share, False, None
+        return None
+
+    def counter(attacker: Combatant, holder: Combatant, outcome: str, delivery: str) -> None:
+        """A melee blow at `holder` was dodged or landed: if it holds a counter that answers, it strikes back at once with its own blow. No turn is spent, no
+        mana paid, no roll to hit, no dodge; a counter never answers a spell or a ranged blow and never sets off another counter. Nothing is drawn when
+        the holder has no counter, so a fight without counters is the fight it was."""
+        if delivery != "melee" or holder.hp <= 0 or attacker.hp <= 0 or holder.side == attacker.side:
+            return
+        answer = counter_of(holder, outcome)
+        if answer is None:
+            return
+        share, may_crit, record = answer
+        if record is not None:
+            record["used"] = record.get("used", 0) + 1
+        counted[holder.key] = rounds
+        raw = holder.attack * share * (1 + cfg["variance"] * (2 * rng.random() - 1))
+        crit = may_crit and holder.crit_chance > 0 and rng.random() < holder.crit_chance
+        if crit:
+            raw *= 1 + holder.crit_damage
+        aimed, took = struck.get("aimed"), struck.get("to")
+        landed = take_hit(attacker, _after_defence(attacker, raw, holder.attack_type), holder, redirect=False)
+        struck["aimed"], struck["to"] = aimed, took
+        tape.counter(holder, attacker, landed)
+        log.append(f"{holder.name} strikes back at {attacker.name} for {landed:.1f}" + (" (a critical blow)." if crit else "."))
+
+    def strike(attacker: Combatant, target: Combatant, base: float, dtype: str, label: str, effects: list, delivery: str | None = None, source: str = "blow",
+               reach: bool = False, lifesteal: float = 0.0) -> None:
+        """One blow of an attack or an ability at a target. It may miss. If it lands, it applies its effects. `delivery` ("melee" or "ranged"; a basic blow's is
+        the weapon's) and `source` ("blow", "skill" or "spell") say what kind of blow it is, for the rules that ask (rows, counters, block, scoped buffs)."""
+        delivery = delivery or attacker.blow_delivery
+        struck["delivery"], struck["source"] = delivery, source
+        if rng.random() > _hit_chance(cfg, attacker, target, row_mod(cfg, attacker, target, fighters, delivery, reach or attacker.reach)):
             log.append(f"{attacker.name}'s {label} misses {target.name}.")
             tape.hit(target, "miss")
             return
         if target.dodge > 0 and not _has(target, "root") and rng.random() < target.dodge:  # a dodge draws only when the target can dodge
             log.append(f"{target.name} dodges {attacker.name}'s {label}.")
             tape.hit(target, "dodge")
+            counter(attacker, target, "dodge", delivery)
+            return
+        if target.block > 0 and dtype in PHYSICAL and source != "spell" and rng.random() < target.block:  # a block draws only when the target can block
+            log.append(f"{target.name} blocks {attacker.name}'s {label}.")
+            tape.hit(target, "block")
             return
         crit = False
         raw = base * (1 + cfg["variance"] * (2 * rng.random() - 1))
@@ -676,9 +812,10 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
         landed = take_hit(target, damage, attacker)
         tape.hit(struck["to"], "crit" if crit else "hit", landed, struck["aimed"] if struck["to"] is not struck["aimed"] else None)
         log.append(f"{attacker.name}'s {label} hits {target.name} for {landed:.1f} ({dtype}).")
-        if attacker.lifesteal > 0 and landed > 0:  # gear that drinks some of what it lands
-            attacker.hp = min(attacker.max_hp, attacker.hp + attacker.lifesteal * landed)
-            log.append(f"{attacker.name} takes back {attacker.lifesteal * landed:.1f} hit points.")
+        steal = attacker.lifesteal + lifesteal  # gear that drinks some of what it lands, and an ability that does
+        if steal > 0 and landed > 0:
+            attacker.hp = min(attacker.max_hp, attacker.hp + steal * landed)
+            log.append(f"{attacker.name} takes back {steal * landed:.1f} hit points.")
         for status, chance in attacker.on_hit.items():  # gear that inflicts a status on what it lands
             if rng.random() < chance:
                 _apply_status(target, status, 2, 1.0)
@@ -699,8 +836,9 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
             log.append(f"{attacker.name} is poisoned by {target.name}'s barbs.")
         fire_mutation_triggers(attacker, target, landed, rng)
         for eff in effects:
-            _apply_status(target, eff["status"], int(eff["turns"]), float(eff.get("amount", 0.0)))
+            _apply_status(target, eff["status"], int(eff["turns"]), float(eff.get("amount", 0.0)), **_params(eff))
             log.append(f"{target.name} is {eff['status']} for {eff['turns']} turns.")
+        counter(attacker, struck["to"], "hit", delivery)  # last: the blow has done all it does before the answer comes
 
     def tick(c: Combatant) -> None:
         """At the start of a fighter's turn: damage over time, then regeneration."""
@@ -790,12 +928,14 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
             return
         if kind == "damage":
             for t in reach:
-                strike(c, t, power, spec["type"], spec["label"], spec.get("effects", []))
+                strike(c, t, power, spec["type"], spec["label"], spec.get("effects", []), ability_delivery(spec), ability_source(spec), bool(spec.get("reach")), float(spec.get("lifesteal", 0.0)))
+                if c.hp <= 0:   # a counter can fell the one who struck
+                    break
             return
         # buff, debuff and cleanse do no damage. A cleanse removes its statuses first, then its own statuses land.
         cleanse, applied = split_effects(spec.get("effects", []))
         for t in reach:
-            if kind == "debuff" and rng.random() > _hit_chance(cfg, c, t):
+            if kind == "debuff" and rng.random() > _hit_chance(cfg, c, t, row_mod(cfg, c, t, fighters, ability_delivery(spec), bool(spec.get("reach")) or c.reach)):
                 log.append(f"{c.name}'s {spec['label']} misses {t.name}.")
                 tape.hit(t, "miss")
                 continue
@@ -804,7 +944,7 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
                 if t.status.pop(status, None) is not None:
                     log.append(f"{spec['label']} clears {status} from {t.name}.")
             for eff in applied:
-                _apply_status(t, eff["status"], int(eff["turns"]), float(eff.get("amount", 0.0)))
+                _apply_status(t, eff["status"], int(eff["turns"]), float(eff.get("amount", 0.0)), **_params(eff))
                 log.append(f"{spec['label']} leaves {t.name} {eff['status']} for {eff['turns']} turns.")
 
     # --- a foe's intent ------------------------------------------------------------------------------------------------------------
@@ -870,14 +1010,17 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
             label, dtype, base = spec["label"], spec.get("type"), ability_power(c, spec)
             reach = group_of(c, spec["target"], plan["target"], allies, enemies)
             hurts = spec["kind"] == "damage"
+            how, reaches = ability_delivery(spec), bool(spec.get("reach")) or c.reach
         else:
             label, dtype, base, reach, hurts = "blow", c.attack_type, c.attack, [plan["target"]], True
+            how, reaches = c.blow_delivery, c.reach
         rows = []
         if hurts:
             for t in reach:
                 if t.side == c.side:
                     continue
-                one, braced = strike_estimate(cfg, c, t, base, dtype, braced=False), strike_estimate(cfg, c, t, base, dtype, braced=True)
+                mod = row_mod(cfg, c, t, fighters, how, reaches)
+                one, braced = strike_estimate(cfg, c, t, base, dtype, braced=False, mod=mod), strike_estimate(cfg, c, t, base, dtype, braced=True, mod=mod)
                 rows.append({"key": t.key, "hit": one["hit"], "lo": one["lo"], "hi": one["hi"], "braced_lo": braced["lo"], "braced_hi": braced["hi"]})
         tape.intent(c, plan, label, why, reach, rows)
 
@@ -1148,9 +1291,12 @@ def ability_views(abilities: dict, actor, allies, enemies, cfg: dict | None = No
             pool = {c.key: c for c in (enemies if spec["target"] in ("one_enemy", "all_enemies") else allies) if c.hp > 0}
             if spec["kind"] == "damage":
                 power = ability_power(actor, spec)
-                view["estimate"] = {key: strike_estimate(cfg, actor, c, power, spec["type"]) for key, c in pool.items() if key in targets}
+                how, reaches = ability_delivery(spec), bool(spec.get("reach")) or actor.reach
+                view["estimate"] = {key: strike_estimate(cfg, actor, c, power, spec["type"], mod=row_mod(cfg, actor, c, list(allies) + list(enemies), how, reaches))
+                                    for key, c in pool.items() if key in targets}
             elif spec["kind"] == "debuff":
-                view["estimate"] = {key: {"hit": int(round(_hit_chance(cfg, actor, c) * 100))} for key, c in pool.items() if key in targets}
+                view["estimate"] = {key: {"hit": int(round(_hit_chance(cfg, actor, c, row_mod(cfg, actor, c, list(allies) + list(enemies), ability_delivery(spec), bool(spec.get("reach")) or actor.reach)) * 100))}
+                                    for key, c in pool.items() if key in targets}
             elif spec["kind"] == "heal":
                 view["heal"] = int(round(ability_power(actor, spec)))
         views.append(view)
@@ -1173,7 +1319,8 @@ def _seat_turn(seat, everyone: list[Combatant], cfg: dict, can_flee: bool = True
             "potion_targets": hurt,
         }
         seat.abilities = ability_views(abilities, actor, allies, enemies, cfg) if abilities is not None else []
-        seat.estimates = {"blow": {e.key: strike_estimate(cfg, actor, e, actor.attack, actor.attack_type) for e in enemies if e.hp > 0}}  # what a plain blow would do, per foe
+        seat.estimates = {"blow": {e.key: strike_estimate(cfg, actor, e, actor.attack, actor.attack_type, mod=row_mod(cfg, actor, e, everyone, actor.blow_delivery, actor.reach))
+                                     for e in enemies if e.hp > 0}}  # what a plain blow would do, per foe
         seat.log = live["log"] if live is not None else None  # the fight's own log, which fills as the turns run (session.combat_act reads it)
         return seat.choose(actor, {c.key: c for c in everyone}, enemies)
     return controller

@@ -130,10 +130,11 @@ def grave_of(world, person) -> dict:
     """The record of where and how a player's character fell, and what they carried, for a later resurrection
     (docs/LOCATION_MODEL.md, 6.9). The character themself stays whole in world.dead; this adds what the death scatters.
     The gear ids are the pieces they owned: succession drops them on the ground straight after this is written."""
+    from .gear import by_owner
     return {"player": person.controlled_by, "name": person.name, "cycle": world.cycle, "region": person.region,
             "zone": person.zone, "site": person.site, "place": person.place, "cause": person.cause_of_harm,
             "cls": person.cls, "level": person.level, "wealth": person.wealth, "inventory": dict(person.inventory),
-            "gear": sorted(g.id for g in world.gear.values() if g.owner == person.id)}
+            "gear": sorted(g.id for g in by_owner(world).get(person.id, ()))}
 
 
 def released_on_death(world, person) -> None:

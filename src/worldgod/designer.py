@@ -419,7 +419,7 @@ pre{margin:0;white-space:pre-wrap;word-break:break-word;font:12.5px/1.5 ui-monos
               <input data-key="new_label" placeholder="Firebolt"></label>
             <label class="f" title="Damage: hurts the target. Heal: restores hit points to an ally.">Kind <span class="hint">Damage hurts a target. Heal restores an ally.</span>
               <select data-key="new_kind" data-options="abilityKinds"></select></label>
-            <label class="f" title="The kind of damage. Slashing, piercing and bludgeoning are physical, cut by armour. The others (fire, frost, lightning, arcane, and so on) are cut by ward. Element bonuses from passives raise damage of their own type.">Damage type <span class="hint">Physical is cut by armour; the rest by ward</span>
+            <label class="f" title="The kind of damage. Slashing, piercing and bludgeoning are physical, cut by armour. The others (fire, ice, lightning, arcane, and so on) are cut by ward. Element bonuses from passives raise damage of their own type.">Damage type <span class="hint">Physical is cut by armour; the rest by ward</span>
               <select data-key="new_type" data-options="damageTypes"></select></label>
             <label class="f" title="The stat the damage is built from. A caster's ability scales with INT, a fighter's with STR, and so on.">Stat it scales with <span class="hint">The stat the damage is built from</span>
               <select data-key="new_stat" data-options="stats"></select></label>

@@ -31,7 +31,7 @@ skills stay greyed out with the reason and its passives stop; upgrades are kept 
 | 12 | ★ Mana Flow (new) | Spells cost 10% less mana. |
 | 15 | Spell Precision | +10% critical damage with spells. |
 
-Spells: Spark Dart, Flame Bolt, Ice Shard (was Frost Shard), Mage Ward. Buffs: Arcane Focus (self: the next spell
+Spells: Spark Dart, Flame Bolt, Ice Shard (was Ice Shard), Mage Ward. Buffs: Arcane Focus (self: the next spell
 can't miss and costs no mana, 1 turn), Elemental Weapon (one ally: +15% fire, ice or lightning damage on their attacks,
 chosen on cast, 3 turns), Mana Tap (self: restore 10% of max mana; the next spell costs more). The advanced mages open at Arcanist level 10
 (recommended; it was Conjurer 7 to 8).
@@ -59,10 +59,10 @@ checked where the blow is resolved. Design it as one general scope field, so lat
 | | Fire Mage | Ice Mage | Lightning Mage |
 |---|---|---|---|
 | Single target | Flame Lance | Ice Spear | Lightning Bolt |
-| Area | Fireball | Frost Nova | Chain Lightning |
+| Area | Fireball | Ice Nova | Chain Lightning |
 | Status | Immolate (heavy burn) | Freezing Grasp (freeze) | Static Field (shock to all) |
 | Defensive | Flame Ward (burns attackers) | Ice Armour (armour) | Storm Shield (ward, may shock) |
-| Buff | Kindle (party: +10% attack, 3 turns) | Frost Armour (party: +15% armour, 3 turns) | Haste (party: act sooner, 2 turns) |
+| Buff | Kindle (party: +10% attack, 3 turns) | Ice Armour (party: +15% armour, 3 turns) | Haste (party: act sooner, 2 turns) |
 | Buff | Heat Haze (self: +15% dodge, 2 turns) | Cold Clarity (self: +20% hit, spells 10% cheaper, 2 turns) | Static Charge (one ally: the first foe to strike them is shocked) |
 | Buff | Burning Blood (one ally: attacks may burn, 3 turns) | Rime Shell (one ally: next hit halved, attacker slowed) | Quickened Mind (self: the next spell takes no turn) |
 
@@ -74,7 +74,7 @@ Each opens at level 25 in its mage (as Archmage and Voidweaver do today).
 |---|---|---|---|---|
 | 1 | Spell book | Pyromancer Spell Book | Cryosorcerer Spell Book | Stormcaster Spell Book |
 | 1 | ★ Element mastery | Living Flame: +20% fire damage. | Heart of Ice: +20% ice damage. | Storm Born: +20% lightning damage. |
-| 10 | ★ Resistance | Fireproof: 25% less fire damage taken. | Frostproof: 25% less ice damage taken. | Grounded: 25% less lightning damage taken. |
+| 10 | ★ Resistance | Fireproof: 25% less fire damage taken. | Iceproof: 25% less ice damage taken. | Grounded: 25% less lightning damage taken. |
 | 20 | ★ Element pierce | White Heat: fire spells ignore 15% of fire resistance. | Bitter Cold: ice spells ignore 15% of ice resistance. | Overload: lightning spells ignore 15% of lightning resistance. |
 | 35 | Signature | Wildfire: a burning foe's burn spreads when it falls. | Permafrost: freezes last 1 turn longer. | Storm Surge: each lightning spell raises the next one's damage by 5%, up to 25%. |
 | 50 | Element crits | Phoenix Spark: +10% critical chance with fire spells. | Glacial Edge: +25% critical damage against frozen foes. | Thunderhead: +20% critical damage with lightning spells. |
@@ -106,7 +106,7 @@ the element the foe is weakest to, 3 turns), Prismatic Shield (self: absorbs 20%
 elements to nearby foes).
 
 **Session 1 complete** apart from Spellblade → Archmage and Warlock → Voidweaver, which get their own sessions.
-Name clash to settle when building: Ice Mage has both Ice Armour (self defensive) and Frost Armour (party buff).
+Name clash to settle when building: Ice Mage has both Ice Armour (self defensive) and Ice Armour (party buff, was Frost Armour): the two need different names.
 
 ## Session 2: Spellblade, Runeblade, Archmage (2026-12-18, approved)
 
@@ -364,7 +364,7 @@ Every tree uses the template the sessions settled on:
 | Tree | Identity | Signature mechanic | Branches → epics |
 |---|---|---|---|
 | **Brawler** (knuckles, claws, maces; STR) | Bruiser who fights up close | **Combo:** each hit adds a combo stack; finishers spend them for big damage | Juggernaut (unstoppable bruiser) → Titan; **Martial Artist** (new: speed, unarmed flurries) → **Grandmaster** (new) |
-| **Pikeman** (spear, pike, halberd, glaive) | Reach fighter, line holder | **Reach:** polearm skills can hit the front row from the back row. **Set for charge:** the first foe to act this turn takes a hit | Halberdier (heavy polearm, cleaves) → **Dragoon** (new: leaping strikes that can't be countered) |
+| **Pikeman** (spear, pike, halberd, glaive) | Reach fighter, line holder | **Reach:** polearm skills ignore the back-row penalty, so they hit the back row at full accuracy. **Set for charge:** the first foe to act this turn takes a hit | Halberdier (heavy polearm, cleaves) → **Dragoon** (new: leaping strikes that can't be countered) |
 | **Reaver** (axes, light and medium; chaos) | Raider who grows stronger as the fight goes on | **Bloodlust:** stacks from hits and kills, raising damage. Some skills heal for damage dealt | Marauder (savage, area hits) → **Ravager** (new: kills refresh skills, low-HP frenzy) |
 | **Sentinel** (shield, heavy armour; order) | The physical tank (the Ward Knight is the magic tank) | **Block:** a shield gives a chance to stop a blow outright. Taunts and guarding allies | Shieldwall (party protection) → Bastion; **Vanguard** (new: offensive shield, charges and bashes) → **Warden of the Line** (new) |
 
@@ -391,7 +391,7 @@ Proposal:
 
 - **Stacks:** one general stack counter on a fighter, used by Combo, Bloodlust, Devotion, Momentum, Storm Surge, Rising
   Heat and Saturation.
-- **Reach:** a polearm skill may target the front row from the back row (needs G11 rows).
+- **Reach:** a skill with Reach ignores the back-row penalty (soft rows: melee against a back-row foe loses 15 points of hit chance while the front row stands; Daryl, 2026-12-19). G11 builds it with rows.
 - **Block:** a shield's chance to stop a blow outright (G11 shields).
 - **Lifesteal on skills:** already an enchantment key; skills need it as an effect too.
 - **Resurrection:** a fallen ally returns mid-fight (Saint). It must work with the permadeath screen: a fall only
@@ -430,7 +430,7 @@ Combo: attacks marked (+1) add a combo stack (max 5); finishers spend all stacks
 
 ### Pikeman tree (spear, pike, halberd, glaive). Signature: Reach and Set
 
-Reach: polearm skills can hit the front row from the back row (G11 rows). Set: a stance; the first foe to act this
+Reach: polearm skills ignore the back-row penalty (G11 rows: melee against a back-row foe is at -15 points of hit chance while the front row stands). Set: a stance; the first foe to act this
 turn takes a hit before it acts.
 
 - **Pikeman** (basic): ★ Long Arm (1: polearm skills have Reach), ★ Pike Thrust (1: 140%), Set for Charge (4: Set
@@ -442,7 +442,7 @@ turn takes a hit before it acts.
   Halberd Thrust (15: 170%, pierces to the foe behind), ★ Bulwark of Steel (22: Set hits 150% and can stun), Whirling
   Polearm (30: 90% to every foe).
 - **Dragoon** (epic, new: leaping strikes): ★ Sky Lancer (1: +12% skill attack with polearms), Jump (1: leave the fight
-  for 1 turn, untargetable, then land for 250%), ★ Dragon's Reach (10: Reach also lets you hit the back row), ★ Aerial
+  for 1 turn, untargetable, then land for 250%), ★ Dragon's Reach (10: effect to be redefined; Reach alone now covers the back row), ★ Aerial
   Mastery (20: Jump can't be countered and ignores 20% armour), Lance Charge (35: 180%, act first next turn), Dragon
   Dive (50: Jump lands on every foe at 150%), Dragonfall (100: Jump for 2 turns, land for 500% on one foe and 150% on the
   rest).

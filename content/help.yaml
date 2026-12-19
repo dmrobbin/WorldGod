@@ -104,7 +104,7 @@ terms:
     see: [ward]
   - id: ward
     label: Ward
-    text: "It cuts the damage of fire, frost, lightning, poison, arcane and spirit blows. It comes from your Wisdom and from some passives."
+    text: "It cuts the damage of fire, ice, lightning, poison, arcane and spirit blows. It comes from your Wisdom and from some passives."
     see: [armour]
   - id: speed
     label: Speed
@@ -220,7 +220,7 @@ terms:
     see: [attack]
   - id: resistances
     label: "Resistances"
-    text: "The share of one kind of damage, such as fire or frost, that you shrug off. Mostly found on gear."
+    text: "The share of one kind of damage, such as fire or ice, that you shrug off. Mostly found on gear."
     see: [ward, armour]
   - id: levy
     label: "Levy"

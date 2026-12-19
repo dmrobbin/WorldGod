@@ -6,7 +6,7 @@
 #                illusionist, spellbinder, runesmith, enchanter, warder
 #   tier:        basic, advanced or epic (the flashiest and most powerful are advanced or epic)
 #   kind:        damage, heal, buff, debuff or cleanse (cleanse is new: it removes the named statuses from the target)
-#   type:        a damage type for damage spells (slashing, piercing, bludgeoning, fire, frost, lightning, poison, arcane,
+#   type:        a damage type for damage spells (slashing, piercing, bludgeoning, fire, ice, lightning, poison, arcane,
 #                void, force, radiant, necrotic, psychic); none for heals, buffs, debuffs and cleanses
 #   stat:        STR, DEX, CON, INT, WIS or CHA
 #   scale:       the base is the stat times this
@@ -48,13 +48,13 @@ spells:
     - status: burn
       turns: 2
       amount: 2
-  frost_shard:
-    label: Frost Shard
+  ice_shard:
+    label: Ice Shard
     description: A shard of ice that hits one enemy and slows it.
     line: conjurer
     tier: basic
     kind: damage
-    type: frost
+    type: ice
     stat: INT
     scale: 1.0
     target: one_enemy
@@ -107,13 +107,13 @@ spells:
     - status: burn
       turns: 3
       amount: 3
-  blade_of_frost:
-    label: Blade of Frost
-    description: A frost-touched strike that slows one enemy.
+  blade_of_ice:
+    label: Blade of Ice
+    description: An ice-touched strike that slows one enemy.
     line: spellblade
     tier: advanced
     kind: damage
-    type: frost
+    type: ice
     stat: STR
     scale: 0.9
     target: one_enemy
@@ -211,11 +211,11 @@ spells:
       amount: 4
   glacial_nova:
     label: Glacial Nova
-    description: A burst of frost that slows all enemies.
+    description: A burst of ice that slows all enemies.
     line: archmage
     tier: epic
     kind: damage
-    type: frost
+    type: ice
     stat: INT
     scale: 1.8
     target: all_enemies

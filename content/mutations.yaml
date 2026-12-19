@@ -482,8 +482,8 @@ mutations:
     trigger: passive
     element: fire
     adjective: Ember-cored
-  frost_core:
-    label: Frost core
+  ice_core:
+    label: Ice core
     family: elemental
     slot: torso
     tier: 1
@@ -491,8 +491,8 @@ mutations:
     effect:
       cold_resist: 0.3
     trigger: passive
-    element: frost
-    adjective: Frost-cored
+    element: ice
+    adjective: Ice-cored
   storm_core:
     label: Storm core
     family: elemental
@@ -518,8 +518,8 @@ mutations:
     chance: 0.2
     element: fire
     adjective: Ember-fisted
-  frost_fist:
-    label: Frost fist
+  ice_fist:
+    label: Ice fist
     family: elemental
     slot: right_hand
     tier: 1
@@ -530,8 +530,8 @@ mutations:
     turns: 2
     amount: 0.4
     chance: 0.2
-    element: frost
-    adjective: Frost-fisted
+    element: ice
+    adjective: Ice-fisted
   storm_fist:
     label: Storm fist
     family: elemental
@@ -1039,7 +1039,7 @@ mutations:
     family: elemental
     slot: torso
     tier: 2
-    upgrades: frost_core
+    upgrades: ice_core
     effect:
       cold_resist: 0.4
     trigger: passive
@@ -1074,7 +1074,7 @@ mutations:
     family: elemental
     slot: right_hand
     tier: 2
-    upgrades: frost_fist
+    upgrades: ice_fist
     effect: {}
     trigger: on_hit_landed
     status: slow

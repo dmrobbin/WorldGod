@@ -96,7 +96,7 @@ Counted from `content/actions.yaml`, `places.yaml`, `abilities.yaml`, `help.yaml
   amount healed), "Retreat" (**no line**: not what it costs, not that a hunt loses nothing but a dungeon run is left), abilities (label and
   mana only).
 - **Abilities: 125 in `abilities.yaml`, 63 with no description**, among them player ones: `power_strike`, `quick_knife`, `arcane_bolt`,
-  `hex`, `mend`, `shove`, `shield_bash`, `smite`, `firebolt`, `frost_lance`, `pounce`, `holy_word`. Even those that have one are not drawn:
+  `hex`, `mend`, `shove`, `shield_bash`, `smite`, `firebolt`, `ice_lance`, `pounce`, `holy_word`. Even those that have one are not drawn:
   `screen_combat.js` never reads `description`. Skills are better: all 939 have a description (shown in the Skills window).
 - Dungeon room questions ("fight or retreat", "open or skip the chests", "use or keep the camp kit") are bare option words with no consequence.
 - Status words in the log ("Tess is slow for 2 turns", "bloodied") are explained nowhere.

@@ -183,7 +183,7 @@ An effect is a key and a value. The value is a **share**: 0.05 means 5%. Passive
 | **recruit** | Adds to the chance a commoner joins them. |
 | **persuade** | Adds to the chance a persuasion works. |
 | **ward** | Adds to the ward against magic. |
-| **damage types** (fire, frost, lightning, poison, arcane, void, force, radiant, necrotic, psychic, slashing, piercing, bludgeoning) | Adds to the damage of that type's abilities. |
+| **damage types** (fire, ice, lightning, poison, arcane, void, force, radiant, necrotic, psychic, slashing, piercing, bludgeoning) | Adds to the damage of that type's abilities. |
 
 ### Role
 

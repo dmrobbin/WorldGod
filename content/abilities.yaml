@@ -1,6 +1,6 @@
 # Abilities: what an active skill does in a fight. A skill links to one with `ability: <id>`.
 #   kind:    damage (hurts the target) or heal (restores a fighter's hit points)
-#   type:    the damage type (see docs/COMBAT_DESIGN.md): slashing, piercing, bludgeoning, fire, frost, lightning,
+#   type:    the damage type (see docs/COMBAT_DESIGN.md): slashing, piercing, bludgeoning, fire, ice, lightning,
 #            poison, arcane, void, force, radiant, necrotic, psychic
 #   stat:    the stat that drives it (STR, DEX, CON, INT, WIS, CHA). A weapon's own stat is used for basic blows.
 #   scale:   the base is the stat times this
@@ -479,9 +479,9 @@ abilities:
     mp: 5
     effects: []
     type: arcane
-  frost_lance:
-    description: "Is your enemy too quick for you? Hurl a Frost Lance and slow them to a crawl for two turns. A keen mind sharpens the ice. Why chase when you can freeze?\nHits one enemy for frost damage based on 1x your Intelligence. The target is slowed for 2 turns: they act later, miss more and are easier to hit. Costs 3 mana."
-    label: Frost Lance
+  ice_lance:
+    description: "Is your enemy too quick for you? Hurl an Ice Lance and slow them to a crawl for two turns. A keen mind sharpens the ice. Why chase when you can freeze?\nHits one enemy for ice damage based on 1x your Intelligence. The target is slowed for 2 turns: they act later, miss more and are easier to hit. Costs 3 mana."
+    label: Ice Lance
     kind: damage
     stat: INT
     scale: 1.0
@@ -491,10 +491,10 @@ abilities:
     - status: slow
       turns: 2
       amount: 0.3
-    type: frost
-  frost_lance_ii:
-    description: "Need that chill to last? Frost Lance II strikes harder and keeps your target slow for longer. A colder, crueller point.\nHits one enemy for frost damage based on 1.6x your Intelligence. The target is slowed for 3 turns: they act later, miss more and are easier to hit. Costs 4 mana."
-    label: Frost Lance II
+    type: ice
+  ice_lance_ii:
+    description: "Need that chill to last? Ice Lance II strikes harder and keeps your target slow for longer. A colder, crueller point.\nHits one enemy for ice damage based on 1.6x your Intelligence. The target is slowed for 3 turns: they act later, miss more and are easier to hit. Costs 4 mana."
+    label: Ice Lance II
     kind: damage
     stat: INT
     scale: 1.6
@@ -504,7 +504,7 @@ abilities:
     - status: slow
       turns: 3
       amount: 0.3
-    type: frost
+    type: ice
 
   venom_fang:
     description: "In no mood for a fair fight? Strike with Venom Fang. The wound is only the beginning, as poison keeps working for two turns and every fresh bite makes the venom stronger. Why stop at one?\nHits one enemy for piercing damage based on 1x your Dexterity. The target takes 1 poison damage a turn for 2 turns. Repeat doses add up. Costs 2 mana."
@@ -593,11 +593,11 @@ abilities:
     - status: burn
       turns: 2
       amount: 1
-  frost_touch:
-    description: "Is your opponent a little too light on their feet? One Frost Touch will chill those legs. A tiny cost for a slower enemy.\nHits one enemy for frost damage based on 1.1x your Intelligence. The target is slowed for 2 turns: they act later, miss more and are easier to hit. Costs 1 mana."
-    label: Frost Touch
+  ice_touch:
+    description: "Is your opponent a little too light on their feet? One Ice Touch will chill those legs. A tiny cost for a slower enemy.\nHits one enemy for ice damage based on 1.1x your Intelligence. The target is slowed for 2 turns: they act later, miss more and are easier to hit. Costs 1 mana."
+    label: Ice Touch
     kind: damage
-    type: frost
+    type: ice
     stat: INT
     scale: 1.1
     target: one_enemy
@@ -632,11 +632,11 @@ abilities:
     - status: burn
       turns: 2
       amount: 1
-  frost_bolt:
-    description: "Is something charging at you? Meet the charge with a Frost Bolt and take the speed out of their stride. Distance is a wonderful thing.\nHits one enemy for frost damage based on 1.25x your Intelligence. The target is slowed for 2 turns: they act later, miss more and are easier to hit. Costs 2 mana."
-    label: Frost Bolt
+  ice_bolt:
+    description: "Is something charging at you? Meet the charge with an Ice Bolt and take the speed out of their stride. Distance is a wonderful thing.\nHits one enemy for ice damage based on 1.25x your Intelligence. The target is slowed for 2 turns: they act later, miss more and are easier to hit. Costs 2 mana."
+    label: Ice Bolt
     kind: damage
-    type: frost
+    type: ice
     stat: INT
     scale: 1.25
     target: one_enemy
@@ -671,11 +671,11 @@ abilities:
     - status: burn
       turns: 2
       amount: 1
-  frost_strike:
-    description: "Want to hit hard and cool things down? A Frost Strike bites deep and leaves your attacker sluggish. Winter is on your side.\nHits one enemy for frost damage based on 1.5x your Intelligence. The target is slowed for 2 turns: they act later, miss more and are easier to hit. Costs 3 mana."
-    label: Frost Strike
+  ice_strike:
+    description: "Want to hit hard and cool things down? An Ice Strike bites deep and leaves your attacker sluggish. Winter is on your side.\nHits one enemy for ice damage based on 1.5x your Intelligence. The target is slowed for 2 turns: they act later, miss more and are easier to hit. Costs 3 mana."
+    label: Ice Strike
     kind: damage
-    type: frost
+    type: ice
     stat: INT
     scale: 1.5
     target: one_enemy
@@ -710,11 +710,11 @@ abilities:
     - status: burn
       turns: 2
       amount: 1
-  frost_burst:
-    description: "Is the whole pack rushing you? A Frost Burst chills every enemy at once. Watch the charge grind down.\nHits all enemies for frost damage based on 1.8x your Intelligence. Each target is slowed for 2 turns: they act later, miss more and are easier to hit. Costs 4 mana."
-    label: Frost Burst
+  ice_burst:
+    description: "Is the whole pack rushing you? An Ice Burst chills every enemy at once. Watch the charge grind down.\nHits all enemies for ice damage based on 1.8x your Intelligence. Each target is slowed for 2 turns: they act later, miss more and are easier to hit. Costs 4 mana."
+    label: Ice Burst
     kind: damage
-    type: frost
+    type: ice
     stat: INT
     scale: 1.8
     target: all_enemies

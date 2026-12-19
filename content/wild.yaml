@@ -55,7 +55,7 @@ wild:
     stage: wisp
     rating: D
     band: near
-    description: A cold light that drifts over the marsh, and burns the careless with bolts of fire, frost and lightning.
+    description: A cold light that drifts over the marsh, and burns the careless with bolts of fire, ice and lightning.
     drops:
       ember_dust: 1
   adder:

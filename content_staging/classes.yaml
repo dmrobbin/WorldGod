@@ -30,7 +30,7 @@ brood_guardian:
 conjurer:
   tier: basic
   spell_lines: [conjurer]   # the spell lists it may learn from (spells.yaml `line`)
-  description: "Shapes fire, frost and arcane force into reliable bolts."
+  description: "Shapes fire, ice and arcane force into reliable bolts."
   caste: combat
   family: arcane
   archetype: wizard

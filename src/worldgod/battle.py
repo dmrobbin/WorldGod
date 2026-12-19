@@ -15,7 +15,7 @@ from __future__ import annotations
 from .combat import combatant_of_person, fight, max_hp_of
 from .defence import land_defence
 from .expedition import death_chance
-from .gear import proficiency, value, worn
+from .gear import by_owner, proficiency, value, worn
 from .model import Event
 from .relations import allied
 from .charisma import rally
@@ -68,7 +68,7 @@ def strength(world, person, role: str = "attack", side=None) -> float:
 def armour(world, person) -> float:
     """What the person's armour and shield add to their defence, scaled by how skilled they are in them."""
     return sum(value(world, g) * proficiency(world.content, person, g)
-               for g in world.gear.values() if g.owner == person.id and g.kind == "armor")
+               for g in by_owner(world).get(person.id, ()) if g.kind == "armor")
 
 
 def _side(world, faction_ids: set[str], region_id: str) -> list:

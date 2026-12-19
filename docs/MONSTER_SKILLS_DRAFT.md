@@ -187,14 +187,14 @@ Note: `fire_bolt` is the new elemental ability, so this line needs it wired up b
 
 ## Green slime (2 stages: green slime C, silver slime C; essence 26 and 26)
 
-Current: 3 skills (`frost_lance` and `quick_knife` actives, one passive). Add 7.
+Current: 3 skills (`ice_lance` and `quick_knife` actives, one passive). Add 7.
 
 | Skill | Stage | Kind | Effect or ability | mp | Description |
 |---|---|---|---|---|---|
 | green_drip | green_slime | passive | defence +0.02 | | A slick green coat. +2% defence. |
 | green_poke | green_slime | active | quick_knife | 2 | A quick jab. Costs 2 mana. |
 | green_slide | green_slime | passive | dodge +0.02 | | Slides off a blow. +2% dodge. |
-| green_frost | silver_slime | active | frost_lance | 4 | A lance of cold. Costs 4 mana. |
+| green_ice | silver_slime | active | ice_lance | 4 | A lance of cold. Costs 4 mana. |
 | green_chill | silver_slime | passive | defence +0.03 | | Cold armour. +3% defence. |
 | green_mirror | silver_slime | passive | crit_chance +0.02 | | Reflects the light into a foe. +2% critical chance. |
 | green_shine | silver_slime | passive | attack +0.03 | | Shines through each blow. +3% attack. |

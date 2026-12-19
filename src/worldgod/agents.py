@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from bisect import bisect_left
 
-from .gear import can_enchant, can_enhance
+from .gear import by_owner, can_enchant, can_enhance
 from .goddess import blessing_goddess, champion_actions, champion_tags, favour_bonus
 from .locations import here_ok, reachable, scope_for, site_of, temple_in_site, where_to_find
 from .schedule import shielded
@@ -108,11 +108,11 @@ def _candidate_targets(action: dict, npc, world: World) -> list[str | None]:
     if kind in ("stowed_gear", "worn_gear"):  # a player's own pieces, put away or on (gear.py; the Equipment window)
         if not getattr(npc, "controlled_by", ""):
             return []
-        return sorted(g.id for g in world.gear.values() if g.owner == npc.id and not g.custody and not g.ready and g.stowed == (kind == "stowed_gear"))
+        return sorted(g.id for g in by_owner(world).get(npc.id, ()) if not g.custody and not g.ready and g.stowed == (kind == "stowed_gear"))
     if kind == "gear_in_custody":  # gear this smith is holding for enhancement
         return sorted(g.id for g in world.gear.values() if g.custody == npc.id and not g.ready)  # finished work waits for its owner
     if kind == "ready_gear":  # a piece of mine the crafter has finished and is keeping for me
-        return sorted(g.id for g in world.gear.values() if g.owner == npc.id and g.ready)
+        return sorted(g.id for g in by_owner(world).get(npc.id, ()) if g.ready)
     if kind == "noble_in_region":  # a noble of the realm who can be proclaimed heir
         return [o.id for o in people()
                 if o.faction == npc.faction and o.id != npc.id and proclaimable(world, o)]

@@ -8396,10 +8396,10 @@ class_identity:
     kind: passive
     gear: any
     mp: 0
-    label: Frost Mastery
-    description: +8% Frost Damage.
+    label: Ice Mastery
+    description: +8% Ice Damage.
     effect:
-      frost_bonus: 0.08
+      ice_bonus: 0.08
   voidweaver_identity:
     class: voidweaver
     level: 1

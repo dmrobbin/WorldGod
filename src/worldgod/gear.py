@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import random
 
-from .model import Gear
+from .model import GEAR_EPOCH, Gear
 
 KINDS = ("weapon", "armor")          # the broad groups the smiths and the ground stock count
 DEFAULT_CATEGORY = {"weapon": "martial_weapon", "armor": "heavy_armour"}
@@ -113,7 +113,7 @@ def enchant_effects(world, item: Gear) -> dict:
 
 def commission_enchant_item(world, client) -> Gear | None:
     """The piece an enchanter would imbue: the client's own, with no enchantment yet, of the highest value."""
-    owned = [g for g in world.gear.values() if g.owner == client.id and not g.enchantment and g.custody is None
+    owned = [g for g in by_owner(world).get(client.id, ()) if not g.enchantment and g.custody is None
              and enchant_options_for(world.content, g)]
     return _pick_piece(world, client, "enchant", owned)
 
@@ -125,7 +125,7 @@ def commission_picker(world, content, person, job: str) -> dict:
     cfg = content.config["gear"]["enchantment"]
     out = {"job": job, "pieces": [], "essences": []}
     if job == "enchant":
-        owned = [g for g in world.gear.values() if g.owner == person.id and not g.enchantment and g.custody is None and enchant_options_for(content, g)]
+        owned = [g for g in by_owner(world).get(person.id, ()) if not g.enchantment and g.custody is None and enchant_options_for(content, g)]
         for g in sorted(owned, key=lambda g: (-value(world, g), g.id)):
             options = [{"id": o, "label": cfg["options"][o]["label"], "rarity": cfg["options"][o]["rarity"], "cost": enchant_cost(content, o),
                         "success": enchant_success(content, o), "description": cfg["options"][o].get("description", "")} for o in enchant_options_for(content, g)]
@@ -136,7 +136,7 @@ def commission_picker(world, content, person, job: str) -> dict:
                 out["essences"].append({"grade": grade, "count": count, "strength": cfg["tier_strength"][grade]})
     else:
         cap = enhance_cap(content)
-        for g in sorted((g for g in world.gear.values() if g.owner == person.id and g.enhancement < cap and g.custody is None), key=lambda g: (-value(world, g), g.id)):
+        for g in sorted((g for g in by_owner(world).get(person.id, ()) if g.enhancement < cap and g.custody is None), key=lambda g: (-value(world, g), g.id)):
             out["pieces"].append({"id": g.id, "label": label(g), "enhancement": g.enhancement, "cost": enhance_cost(content, g.enhancement, world, None)})
     return out
 
@@ -161,7 +161,7 @@ def commission_item(world, client) -> Gear | None:
     """The piece of gear a client would have enhanced: their own, under the cap, with the highest value unless the
     client chooses (see _pick_piece)."""
     cap = enhance_cap(world.content)
-    owned = [g for g in world.gear.values() if g.owner == client.id and g.enhancement < cap and g.custody is None]
+    owned = [g for g in by_owner(world).get(client.id, ()) if g.enhancement < cap and g.custody is None]
     return _pick_piece(world, client, "enhance", owned)
 
 
@@ -339,21 +339,36 @@ def effective_stat(world, person, stat: str) -> float:
     return person.stats.get(stat, 0.0) + bonus
 
 
+def by_owner(world) -> dict:
+    """Every piece of gear by who owns it: owner id -> their gear, in the order of `world.gear` (so it reads exactly as a scan of every piece would). Derived and
+    never saved. It is read again when the gear table is another one, has another size, or any piece has changed hands (model.GEAR_EPOCH), so a piece
+    given or taken anywhere, tests included, is seen; stowing and putting on change no owner and need no rebuilding."""
+    state = (id(world.gear), len(world.gear), GEAR_EPOCH[0])
+    held = world.gear_index
+    if held is None or held[0] != state:
+        owners: dict = {}
+        for item in world.gear.values():
+            if item.owner is not None:
+                owners.setdefault(item.owner, []).append(item)
+        held = world.gear_index = (state, owners)
+    return held[1]
+
+
 def worn(world, person_id: str, slot: str) -> Gear | None:
-    for item in world.gear.values():
-        if item.owner == person_id and item.slot == slot and not item.stowed:
+    for item in by_owner(world).get(person_id, ()):
+        if item.slot == slot and not item.stowed:
             return item
     return None
 
 
 def worn_items(world, person_id: str) -> list[Gear]:
     return list(world.memo(("worn", person_id), lambda: tuple(
-        g for g in world.gear.values() if g.owner == person_id and not g.stowed)))
+        g for g in by_owner(world).get(person_id, ()) if not g.stowed)))
 
 
 def stash_items(world, person_id: str) -> list[Gear]:
     """Gear the person owns but is not wearing."""
-    return [g for g in world.gear.values() if g.owner == person_id and g.stowed]
+    return [g for g in by_owner(world).get(person_id, ()) if g.stowed]
 
 
 def stow_all(world, person) -> list[Gear]:
@@ -422,7 +437,7 @@ def equip(world, person) -> list[Gear]:
 
 def drop_all(world, person) -> list[Gear]:
     """A fallen person's gear, worn or stashed, lies where they fell."""
-    dropped = [g for g in world.gear.values() if g.owner == person.id]
+    dropped = list(by_owner(world).get(person.id, ()))
     for item in dropped:
         item.owner = None
         item.region = person.region

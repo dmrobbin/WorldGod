@@ -1,6 +1,6 @@
 # G11: Equipment
 
-Status: design for Daryl's review (Thane, 2026-12-19). Nothing here is built, and no code or content was changed to write it. It follows
+Status: approved by Daryl on 2026-12-19 with the changes in the Approvals section, and being built (the Build log at the end says how far). The sections below are the design as written for his review; where a decision changed, the Approvals section and the decision table (section 6) say so, and they win. It follows
 `docs/GAME_PLAN.md` (the G11 row), `docs/EQUIPMENT_PROPOSAL.md` (the item tables), `docs/IDEAS_PLAN.md` (plans 1 to 3), `docs/CLASS_TREES.md`
 (the "engine need" notes) and `docs/COMBAT_DESIGN.md`. Counts marked "measured" come from loading `content/` as it stands in the working tree
 (Daryl's uncommitted edits included, read only) and reading `gear.py`, `combat.py`, `spells.py`, `skills.py` and `creation.py`. Section 7 says
@@ -58,7 +58,7 @@ accident.
 | Spell and ability menu | the player's turn has Attack, Abilities (spells and skills mixed), Items, Brace and Retreat (`screen_combat.js`) |
 | Starting kit | `creation.starting_kit`: the first of martial, light, staff, orb the class is proficient in, plus light armour (robe where light is forbidden), grade E. CPU adventurers get a fixed `adventurers.gear`: a martial weapon and light armour whatever their class |
 | Recipes | 33 crafts, 9 gear categories made. Names (`names:`) are cosmetic and already stored on the item |
-| Frost | key `frost` in 118 lines of content (about a third are keys and ids), 9 of code, 1 test |
+| Frost | key `frost` in 118 lines of content (about a third are keys and ids), 9 of code, 1 test (measured before the rename; D7 renamed all of it to `ice`) |
 | Saves | pickled worlds carry their own content; `saves.FORMAT_VERSION` is 7 and migrations are a chain (`saves.py`) |
 | Gear lookups | `worn()` and `worn_items()` scan every item in `world.gear` (the latter memoised per person). Fine at today's size; a cost at the many-actors scale G10 aims at |
 
@@ -217,14 +217,14 @@ One mechanism for Riposte, Riposte Stance, Riposte Master, Riposte Perfected, Co
 | **Stacks counter** (Combo, Bloodlust, Devotion, Momentum, Storm Surge, Rising Heat, Saturation) | One general counter on a fighter: add, spend, decay | **G14** | It belongs to the trees that use it, and its design (decay, max, spend rules) is easiest to settle with the first tree |
 | *Resurrection* (Saint) | A fallen ally returns mid-fight | later, with the permadeath work | Not gear; listed in CLASS_TREES only to say it exists |
 
-### 3.10 Frost is shown as "ice"
+### 3.10 Frost is renamed to ice, everywhere
 
-The key stays `frost` in data (decision D7). One display word, `names.damage_word`, maps it to "ice", and every string the engine builds from a
-damage type uses it: the combat log and tape ("(ice)"), the estimate text, the enchantment lines, the build and monster texts, the glossary. The
-authored words in content (labels and descriptions such as "Frost Shard", "Blade of Frost", "Frost Mastery", "Rimed") are Daryl's to change:
-CLASS_TREES already renames Frost Shard to Ice Shard. A content test lists every player-visible string that still says "frost" (labels,
-descriptions, help, config option text), so the list is exact and the check keeps it empty. My count is about 80 lines of the 118 that mention
-frost are words a player can read; I did not sort them one by one (section 7).
+Daryl's call (D7, revised): ice is the better name, so the element is `ice` in the data, the code, the tests and the docs, not only on screen. The
+old element key `frost` and its words are gone: damage types, content ids and text (`ice_shard`, `Ice Armour`, `ice_resist`, "Iceproof"),
+code, tests and docs were rewritten together with one script (whole words, case kept, "a frost" becoming "an ice"). Left alone on purpose:
+"Permafrost" (a spell name in CLASS_TREES), "Frostmere" and "frostbite" style words that are not the element, and the monster stat `cold_resist`
+(whose text now reads "Shrugs off ice"). Old saves still load: format 8 migrates them (3.12), rewriting every `frost` string and key in the saved
+world, including the content it carries, and a test builds an old-style world to prove it.
 
 ### 3.11 The starting-kit check
 
@@ -293,7 +293,7 @@ moves, the task is wrong, not the baseline.
 | **T9 Content: the types, class lines, recipes** | The ~70 types and their names; the proficiency fields for the 75 classes from the proposal's table; the 33 recipes; the market and ground stock by family | Every class has a weapon and can fill every slot; every type is made by someone; every recipe's category resolves; the family table | **Yes**; re-pin |
 | **T10 Kits** | `starting_kit` by the rule in 3.3; CPU adventurers start in their class's kit; the Sentinel gets a shield | The starting-kit check (3.11) on every class; the CPU kit test; the 100-day tolerances | **Yes**; re-pin |
 | **T11 Spell book** | The Spell book command and view split; spell book items and scrolls; the casting condition; chest and boss drops; market sale by tier | Reading adds the spell for any class; a non-caster cannot cast without the skill; the scroll casts once at no mana and teaches nothing; reclass keeps the book; the CPU's spell choice is unchanged | No for CPUs; the dungeon digest only if drops are on |
-| **T12 Ice** | `names.damage_word` used by every engine string; the content test that lists remaining player-visible "frost" | The test passes when Daryl's labels are changed; the engine strings read "ice" | No (words) |
+| **T12 Ice** | **Done before T0** (D7 revised): `frost` renamed to `ice` in content, code, tests and docs, and the format 8 migration rewrites it in old saves | Content, tests and the migration test pass; both digests re-pinned (CPython and PyPy agree) | Yes: re-pinned |
 | **T13 Saves, format 8** | The migration of 3.12 | An old save loads, every item resolves to a type, every class has the new fields, a fight gives the same numbers as before the migration, the old and new fingerprints are told apart | No |
 | **T14 The page** | The create screen's kit card, the equipment window (family, weight, hands, proficiency note), the combat screen's two rows per side and the Spell book column, the skill book's gear line and greying, the pack's books and scrolls | Page tests like `test_placemap_page`; a look at each at 1280 and 1024 | No |
 | **T15 Balance and the final bar** | The family table, the per-class snapshot, rows on versus off, and a 100-day run on 3 seeds; the results go into this document and the GAME_PLAN row | The tolerances of 4.1 | Final re-pin |
@@ -315,7 +315,7 @@ those until he has committed or told me to work on a copy.
 | D4 | What does Reach mean under soft rows? CLASS_TREES says "polearm skills can hit the front row from the back row" and "Dragon's Reach: Reach also lets you hit the back row". Under D3 nobody is stopped from hitting anyone, so the first reading has nothing to do | Reach means *ignores the back-row penalty*, so a pikeman hits a mage at full accuracy. I would reword the two CLASS_TREES lines to say that, and drop "also lets you hit the back row" (it says the same thing). If you meant hard rows (a back-row melee fighter cannot attack, only a Reach fighter can), D3 changes and so does the pikeman's whole tree, so please say now |
 | D5 | How does `requires_weapon` choose between a family and an exact weapon, and how does the "Needs" line get written? | One list of ids that may be families or types. Physical damage skills inherit their class's `weapon_default`; spells, heals, buffs and passives inherit nothing and are gated by the Spell book skill alone. A generator writes the "Needs ..." line from the tag and a test keeps them in step; because it edits `skills.yaml` it runs after your edits there are committed |
 | D6 | Spell book rules: who can read a book, who can cast, what a scroll does | Anyone can read a book and gets the spell. Casting any spell needs an active Spell book skill and the level for its tier. A scroll casts one spell once, at no mana, with the reader's own stats, and teaches nothing. No preparing and no spell cap, as today. Books and scrolls drop from chests and bosses in G11; shops and quests later |
-| D7 | Frost to ice: rename the key or the words? | The words. The key stays `frost` (118 lines, saves and monster data would all move for no player-visible gain). One display word is used by every engine string, a test lists the authored text that still says "frost", and you rename the labels (Ice Shard and the rest) in your files |
+| D7 | Frost to ice: rename the key or the words? | **Decided by Daryl: rename everything** (the element key, content ids and text, code, tests and docs), with a save migration from frost to ice and the digests re-pinned. My first recommendation (keep the key, change the display word) was not taken |
 | D8 | Counter rules | A counter strikes back at once with the holder's basic blow x its amount, after a *melee* blow that was dodged or landed on a holder who is still standing; never off a spell or a ranged blow, never off another counter; it does not roll to hit and cannot be dodged; it crits only where the skill says so. Parameters (`on`, `uses`, `crit`) cover Riposte, Riposte Stance, Riposte Master, Riposte Perfected, Counter Stance, Bladework and the pike and parrying dagger |
 | D9 | Which CLASS_TREES engine needs go in G11? | **G11:** Block (it is the shield), Reach (it is rows), lifesteal on skills (engine only, ten lines, no content). **G14:** scoped buffs (G11 supplies the `source` and `delivery` they read) and the stacks counter (it should be designed with its first tree). Resurrection is not gear and stays out |
 | D10 | The kit rule | A class starts in the first weapon of its `weapons` list, the heaviest armour it may wear up to light, and whatever its level 1 to 3 skills need (the Sentinel's shield). CPU adventurers get the same kit by class instead of a martial weapon and light armour each. The starting-kit check is a permanent test over every class |
@@ -325,8 +325,7 @@ those until he has committed or told me to work on a copy.
 
 - I did not build or run any of this. The behaviours in 3.5, 3.8 and 3.9 are designed from reading `combat.py` and CLASS_TREES; the first real
   check is T3 and T4's tests.
-- I counted frost by grep: 118 lines in content, 9 in code, 1 in tests. The "about 80 are words a player reads" figure is an estimate; some are
-  monster and skill ids that look like words. The T12 test gives the exact list.
+- The frost rename is mechanical and word-based; I read the result of the CLASS_TREES and content changes only by tests and by grep for leftover "frost", not line by line.
 - I looked at how dungeon monsters (`Room`) and wild creatures (`combatant_of_person`) are made. I did not read every wild line's skills, so the
   "back row when every active skill is ranged or a spell" default for monster stages is a rule I think is right, not one I tested.
 - I did not measure how often melee fights against casters happen today, so I cannot say how large R1 is. T3 measures it with rows off and on.
@@ -337,3 +336,24 @@ those until he has committed or told me to work on a copy.
   G11 an empty main hand greys a weapon skill, so this probably needs a line on the reclass card. It is a T14 item.
 - I did not check how many dev saves exist or whether any must survive (`saves/` is not mine to touch); D2 assumes only yours.
 - I read Daryl's uncommitted `content/` files and edited none of them.
+
+## 8. Approvals (Daryl, 2026-12-19)
+
+- **D3 and D4: soft rows.** Reach means "ignores the back-row penalty". The Reach lines in `docs/CLASS_TREES.md` (the Pikeman table row, the engine-needs
+  bullet, the Pikeman tree intro) are reworded to say that. **Dragon's Reach**, whose old effect was "Reach also lets you hit the back row", now says
+  "effect to be redefined; Reach alone now covers the back row": it needs a new effect from Daryl.
+- **D7 changed:** frost is renamed to ice everywhere, not just on screen; old saves map frost to ice in the migration; digests re-pinned.
+- All other decisions (D1, D2, D5, D6, D8 to D11) stand as recommended.
+- Daryl committed his own work (`3c10093`), so `content/`, `content_staging/`, `designer.py`, `codex.py` and the docs are open to edit.
+- Nothing is committed by the builder; the coordinator commits.
+
+## 9. Build log
+
+| Step | State | What happened |
+|---|---|---|
+| **Ice rename (T12, done first)** | done | `frost` renamed to `ice` across 38 tracked files (content, content_staging, src, tests, docs). `saves.FORMAT_VERSION` is 8; `MIGRATIONS[7]` rewrites strings and dict keys in the world and its content through `saves.rewrite_strings`; `tests/test_save_ice.py` (3 tests). **Digests re-pinned**: age (PyPy) `54e902e6e753df13` to `9b5e13e10d67fc9b`, LOD `117cac3f89f36b0f` to `69d858bc68678d27` (ids and age text lines sort differently; CPython and PyPy agree); the dungeon digest `094059dddea5fc7b` did not move |
+| **T0 Baseline** | done | `src/worldgod/kitcheck.py` (the starting-kit check, 3.11) and `tests/balance/g11_baseline.py` (`snapshot`, `table`, `kit`). Outputs kept: `tests/balance/before_g11_classes.json` (75 classes x levels 1, 10, 30 in the starting kit: 225 rows), `before_g11_table.txt` (damage per turn by category against armour 0, 5, 12), `before_g11_100_demo.json`, `_alpha.json`, `_beta.json` (100 in-game days, taken on a copy of the tree after the ice rename and before any G11 code). The kit check today fails for only one class: the Sentinel (`sentinels_bash` and `sentinels_stance` need a shield the starting kit does not give), which T10 fixes |
+| **T1 Gear index** | done | `gear.by_owner(world)` (one index of owner to items, rebuilt when the gear list or any item's owner changes: `Gear.__setattr__` bumps `model.GEAR_EPOCH`); `worn`, `worn_items`, `stash_items`, `drop_all` and the per-person scans in `agents`, `battle`, `journal`, `playerchar`, `report` use it. `World.gear_index` is derived and never saved. `tests/test_gear_index.py` (4 tests: agreement with a full scan across two days of cycles and every way an owner changes, a clone, never saved). No digest moved |
+| **T2 Delivery and source** | done | `combat.category_delivery`, `blow_delivery_of`, `ability_delivery`, `ability_source`; `Combatant.blow_delivery`; `strike()` records `delivery` and `source`; `staff` and `orb` are `delivery: ranged` in `config.yaml`; validation of both fields. `tests/test_delivery.py` (5 tests). No digest moved; the class snapshot is identical (0 of 225 differ) |
+| **T3 Rows** | done, switched off | `combat.rows` in `config.yaml` (`enabled: false`, `back_penalty: 0.15`, `front_fallen_bonus: 0.15`); `Combatant.row`, `row_of` (back with a ranged main hand, or an empty main hand and a focus in the other), `Room.row` (default front), `row_mod`, `_hit_chance(..., mod)` and `strike_estimate(..., mod)`; every estimate shown to the player counts the rows; the tape lineup carries `row: back` only when it is back. `tests/test_rows.py` (10 tests: off changes nothing; on, melee at the back row loses 15 points while the front stands and gains 15 once it has fallen; ranged, spells, Reach and a back-row attacker pay nothing). No digest moved |
+| **T4 Counters, block, lifesteal, Reach flag** | done, no content uses them | `counter` status with `on`, `uses`, `crit` (`_apply_status(..., **params)`); passive counters from gear keys `counter_hit` and `counter_dodge` (once a round); `strike()` fires a counter after a dodged or landed melee blow (not a spell or a ranged one, not off a counter, holder standing, no roll to hit, no dodge); `Combatant.block` (gear key `block`; physical non-spell blows only, drawn only when block is above 0); ability `lifesteal`; `Combatant.reach` (passive effect `reach`) and ability `reach: true`; the tape gets result `block` and `counter` (`countered`, `countered_by`). `tests/test_counters.py` (16 tests, including two counter users finishing in under 30 rounds). No digest moved |

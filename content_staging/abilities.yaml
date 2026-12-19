@@ -1,6 +1,6 @@
 # Abilities: what an active skill does in a fight. A skill links to one with `ability: <id>`.
 #   kind:    damage (hurts the target) or heal (restores a fighter's hit points)
-#   type:    the damage type (see docs/COMBAT_DESIGN.md): slashing, piercing, bludgeoning, fire, frost, lightning,
+#   type:    the damage type (see docs/COMBAT_DESIGN.md): slashing, piercing, bludgeoning, fire, ice, lightning,
 #            poison, arcane, void, force, radiant, necrotic, psychic
 #   stat:    the stat that drives it (STR, DEX, CON, INT, WIS, CHA). A weapon's own stat is used for basic blows.
 #   scale:   the base is the stat times this
@@ -438,8 +438,8 @@ abilities:
     mp: 5
     effects: []
     type: arcane
-  frost_lance:
-    label: Frost Lance
+  ice_lance:
+    label: Ice Lance
     kind: damage
     stat: INT
     scale: 1.0
@@ -449,9 +449,9 @@ abilities:
     - status: slow
       turns: 2
       amount: 0.3
-    type: frost
-  frost_lance_ii:
-    label: Frost Lance II
+    type: ice
+  ice_lance_ii:
+    label: Ice Lance II
     kind: damage
     stat: INT
     scale: 1.6
@@ -461,7 +461,7 @@ abilities:
     - status: slow
       turns: 3
       amount: 0.3
-    type: frost
+    type: ice
 
   venom_fang:
     label: Venom Fang
@@ -543,10 +543,10 @@ abilities:
     - status: burn
       turns: 2
       amount: 1
-  frost_touch:
-    label: Frost Touch
+  ice_touch:
+    label: Ice Touch
     kind: damage
-    type: frost
+    type: ice
     stat: INT
     scale: 0.9
     target: one_enemy
@@ -579,10 +579,10 @@ abilities:
     - status: burn
       turns: 2
       amount: 1
-  frost_bolt:
-    label: Frost Bolt
+  ice_bolt:
+    label: Ice Bolt
     kind: damage
-    type: frost
+    type: ice
     stat: INT
     scale: 1.2
     target: one_enemy
@@ -615,10 +615,10 @@ abilities:
     - status: burn
       turns: 2
       amount: 1
-  frost_strike:
-    label: Frost Strike
+  ice_strike:
+    label: Ice Strike
     kind: damage
-    type: frost
+    type: ice
     stat: INT
     scale: 1.5
     target: one_enemy
@@ -651,10 +651,10 @@ abilities:
     - status: burn
       turns: 2
       amount: 1
-  frost_burst:
-    label: Frost Burst
+  ice_burst:
+    label: Ice Burst
     kind: damage
-    type: frost
+    type: ice
     stat: INT
     scale: 1.8
     target: all_enemies

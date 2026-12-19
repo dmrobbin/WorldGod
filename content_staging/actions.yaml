@@ -2256,7 +2256,7 @@ chimera_breath:
     mp: 3
   effects:
     spend_mp: 3
-    ability_hit: frost_lance
+    ability_hit: ice_lance
   target: hostile_in_region
 slime_burn:
   label: used slime burn on {target}
@@ -2303,8 +2303,8 @@ slime_sting:
     spend_mp: 2
     ability_hit: quick_knife
   target: hostile_in_region
-silver_frost:
-  label: used silver frost on {target}
+silver_ice:
+  label: used silver ice on {target}
   tags:
   - hunt
   gains:
@@ -2312,11 +2312,11 @@ silver_frost:
     knowledge: 0.3
   risk: 0.3
   requires:
-    skill: silver_frost
+    skill: silver_ice
     mp: 3
   effects:
     spend_mp: 3
-    ability_hit: frost_lance
+    ability_hit: ice_lance
   target: hostile_in_region
 sticky_pull:
   label: used sticky pull on {target}
@@ -2468,8 +2468,8 @@ elem_fire_touch:
     spend_mp: 1
     ability_hit: fire_touch
   target: hostile_in_region
-elem_frost_touch:
-  label: used frost touch on {target}
+elem_ice_touch:
+  label: used ice touch on {target}
   tags:
   - hunt
   gains:
@@ -2477,11 +2477,11 @@ elem_frost_touch:
     knowledge: 0.3
   risk: 0.3
   requires:
-    skill: elem_frost_touch
+    skill: elem_ice_touch
     mp: 1
   effects:
     spend_mp: 1
-    ability_hit: frost_touch
+    ability_hit: ice_touch
   target: hostile_in_region
 elem_lightning_touch:
   label: used lightning touch on {target}
@@ -2513,8 +2513,8 @@ elem_fire_bolt:
     spend_mp: 2
     ability_hit: fire_bolt
   target: hostile_in_region
-elem_frost_bolt:
-  label: used frost bolt on {target}
+elem_ice_bolt:
+  label: used ice bolt on {target}
   tags:
   - hunt
   gains:
@@ -2522,11 +2522,11 @@ elem_frost_bolt:
     knowledge: 0.3
   risk: 0.3
   requires:
-    skill: elem_frost_bolt
+    skill: elem_ice_bolt
     mp: 2
   effects:
     spend_mp: 2
-    ability_hit: frost_bolt
+    ability_hit: ice_bolt
   target: hostile_in_region
 elem_lightning_bolt:
   label: used lightning bolt on {target}
@@ -2558,8 +2558,8 @@ elem_fire_strike:
     spend_mp: 3
     ability_hit: fire_strike
   target: hostile_in_region
-elem_frost_strike:
-  label: used frost strike on {target}
+elem_ice_strike:
+  label: used ice strike on {target}
   tags:
   - hunt
   gains:
@@ -2567,11 +2567,11 @@ elem_frost_strike:
     knowledge: 0.3
   risk: 0.3
   requires:
-    skill: elem_frost_strike
+    skill: elem_ice_strike
     mp: 3
   effects:
     spend_mp: 3
-    ability_hit: frost_strike
+    ability_hit: ice_strike
   target: hostile_in_region
 elem_lightning_strike:
   label: used lightning strike on {target}
@@ -2603,8 +2603,8 @@ elem_fire_burst:
     spend_mp: 4
     ability_hit: fire_burst
   target: hostile_in_region
-elem_frost_burst:
-  label: used frost burst on {target}
+elem_ice_burst:
+  label: used ice burst on {target}
   tags:
   - hunt
   gains:
@@ -2612,11 +2612,11 @@ elem_frost_burst:
     knowledge: 0.3
   risk: 0.3
   requires:
-    skill: elem_frost_burst
+    skill: elem_ice_burst
     mp: 4
   effects:
     spend_mp: 4
-    ability_hit: frost_burst
+    ability_hit: ice_burst
   target: hostile_in_region
 elem_lightning_burst:
   label: used lightning burst on {target}
@@ -2921,8 +2921,8 @@ green_poke:
     ability_hit: quick_knife
   target: hostile_in_region
 
-green_frost:
-  label: used frost lance on {target}
+green_ice:
+  label: used ice lance on {target}
   tags:
   - hunt
   gains:
@@ -2930,11 +2930,11 @@ green_frost:
     knowledge: 0.3
   risk: 0.3
   requires:
-    skill: green_frost
+    skill: green_ice
     mp: 4
   effects:
     spend_mp: 4
-    ability_hit: frost_lance
+    ability_hit: ice_lance
   target: hostile_in_region
 
 soldier_jaw:

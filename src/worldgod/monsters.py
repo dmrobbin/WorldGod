@@ -195,7 +195,7 @@ def mutation_problems(content) -> list[str]:
 
 _PASSIVE_WORDS = {"dodge": "Harder to hit", "armour_flat": "A thicker hide", "defence": "A thicker hide", "crit_chance": "Strikes true more often", "crit_damage": "Its critical blows hit harder",
                   "attack": "Hits harder", "stat_STR": "Hits harder", "stat_CON": "Hardier", "stat_DEX": "Quicker", "stat_INT": "Quicker", "stat_WIS": "Better warded",
-                  "fire_resist": "Shrugs off fire", "cold_resist": "Shrugs off frost", "blind_resist": "Sees through blinding", "poison_on_hit": "Venom in its blows"}
+                  "fire_resist": "Shrugs off fire", "cold_resist": "Shrugs off ice", "blind_resist": "Sees through blinding", "poison_on_hit": "Venom in its blows"}
 _STATUS_VERB = {"poison": "poison you", "bleed": "make you bleed", "slow": "slow you", "burn": "burn you", "stun": "stun you", "weaken": "weaken you"}
 _STRUCK_VERB = {"poison": "poisoned", "slow": "slowed", "weaken": "weakened", "bleed": "made to bleed"}
 

@@ -729,8 +729,8 @@ def _pool_size(world: World, person) -> float:
 
 
 def _carried_text(world: World, person_id: str) -> str:
-    from .gear import describe
-    items = [g for g in world.gear.values() if g.owner == person_id]
+    from .gear import by_owner, describe
+    items = list(by_owner(world).get(person_id, ()))
     return "; ".join(describe(world, g) for g in items) or "nothing"
 
 

@@ -13,12 +13,12 @@ Field: `description:` on the ability in `content/abilities.yaml`. Where it shows
 | id | label | kind | mana | description |
 |---|---|---|---|---|
 | `fire_touch` | Fire Touch | damage | 1 |  |
-| `frost_touch` | Frost Touch | damage | 1 |  |
+| `ice_touch` | Ice Touch | damage | 1 |  |
 | `lightning_touch` | Lightning Touch | damage | 1 |  |
 | `challenge` | Challenge | damage | 2 |  |
 | `dirty_trick` | Dirty Trick | damage | 2 |  |
 | `fire_bolt` | Fire Bolt | damage | 2 |  |
-| `frost_bolt` | Frost Bolt | damage | 2 |  |
+| `ice_bolt` | Ice Bolt | damage | 2 |  |
 | `holy_word` | Holy Word | damage | 2 |  |
 | `lightning_bolt` | Lightning Bolt | damage | 2 |  |
 | `mark_prey` | Mark Prey | damage | 2 |  |
@@ -38,8 +38,8 @@ Field: `description:` on the ability in `content/abilities.yaml`. Where it shows
 | `constrict` | Constrict | damage | 3 |  |
 | `fire_strike` | Fire Strike | damage | 3 |  |
 | `firebolt` | Firebolt | damage | 3 |  |
-| `frost_lance` | Frost Lance | damage | 3 |  |
-| `frost_strike` | Frost Strike | damage | 3 |  |
+| `ice_lance` | Ice Lance | damage | 3 |  |
+| `ice_strike` | Ice Strike | damage | 3 |  |
 | `garrote` | Garrote | damage | 3 |  |
 | `hammer_strike` | Hammer Strike | damage | 3 |  |
 | `hex` | Hex | damage | 3 |  |
@@ -57,8 +57,8 @@ Field: `description:` on the ability in `content/abilities.yaml`. Where it shows
 | `dissonance` | Dissonance | damage | 4 |  |
 | `fire_burst` | Fire Burst | damage | 4 |  |
 | `firebolt_ii` | Firebolt II | damage | 4 |  |
-| `frost_burst` | Frost Burst | damage | 4 |  |
-| `frost_lance_ii` | Frost Lance II | damage | 4 |  |
+| `ice_burst` | Ice Burst | damage | 4 |  |
+| `ice_lance_ii` | Ice Lance II | damage | 4 |  |
 | `grand_challenge` | Grand Challenge | damage | 4 |  |
 | `lightning_burst` | Lightning Burst | damage | 4 |  |
 | `master_strike` | Master's Strike | damage | 4 |  |

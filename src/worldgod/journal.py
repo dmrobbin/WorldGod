@@ -53,9 +53,9 @@ def conditions(world, content, person) -> list:
 
 def orders(world, content, person) -> list:
     """Pieces handed to a crafter, [{"id", "name", "where", "place", "state", "ready_in"?, "step"}]: "with the smith" or "ready to collect"."""
-    from .gear import label
+    from .gear import by_owner, label
     out = []
-    for item in sorted((g for g in world.gear.values() if g.owner == person.id and (g.custody or g.ready)), key=lambda g: g.id):
+    for item in sorted((g for g in by_owner(world).get(person.id, ()) if (g.custody or g.ready)), key=lambda g: g.id):
         crafter = world.npcs.get(item.custody) if item.custody else None
         place = world.places.get(crafter.workplace) if crafter is not None and crafter.workplace else None
         row = {"id": item.id, "name": label(item), "state": "ready to collect" if item.ready else "with the smith",
