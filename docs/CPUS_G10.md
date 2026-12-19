@@ -353,3 +353,5 @@ now sees people that have moved to a place for an action, and that is the same d
 - The budget in 4.7 is arithmetic on today's per-person cost. It is not a measurement of any tiered build.
 - G15 (out-of-combat casting; CPU healers use it) will want the same-place index and tier 0 people; I have not designed for it
   beyond naming the dependency.
+
+**Approved by Daryl (2026-12-18):** D1 to D11 as recommended.

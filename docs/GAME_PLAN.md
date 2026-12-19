@@ -333,7 +333,7 @@ character, and combat has seats.
 | G8 guidance | **built 2026-12-11**: goal chain with buttons through the first hour, 10 starting classes with cards, party sorted by fit, run result card, new game, fallen state, help commands, Daryl's first-hour text and descriptions. Dungeon digest re-pinned to d65dfd0ce71abec0 (party order + run record keys). Open until two testers have played 30 minutes. |
 | G9 time feel | **built 2026-12-12**: `time.durations` table, `arm_up` instant, Wait window with presets, Rest in the open at half rate and Rest until, new stop reasons (offer, hungry, levy, companions, goal), dungeon instance (`instance.py`; the party is away for the run's world time, 3 beats a room and at least 6, the world goes on without them, the result lands when they come out, the dungeon is occupied meanwhile), clock text without beats, rumour trim fix, Loading stall fixed (studio read retry). Scripted dungeon digest moved to `36711680a45bd527` (the run now takes world time); the others did not. See docs/TIME_G9.md. |
 | Permadeath | next: every fall offers Continue your legend (a seeded wheel against the death chance) or Fade into history; the reclass reduction to the death chance stays (Daryl, 2026-12-18). |
-| G10 | not started |
+| G10 | building: design approved (docs/CPUS_G10.md, D1 to D11 as recommended, 2026-12-18) |
 
 ## Issues found during G0 to G2 (to schedule)
 
