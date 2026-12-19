@@ -207,6 +207,7 @@ check of every changed screen (desktop and 375 px, keyboard), and a status entry
 | G15 | **Out-of-combat casting** | Heals and buffs on anyone in the same place; CPU healers use it. | G14 |
 | G16 | **Quests and goddess dungeons** | quests.yaml framework with trigger seeding for testing; goddess-made dungeons for the divine chain. | G12 |
 | G17+ | **Special classes, races, pets** | One special class per quest; human and elf, then monster races; pets, then Living Weapon. | G16 |
+| G18 | **Non-combat class trees** | Daryl-led sessions for the labour, social, noble priest and succession classes, built the same way as the combat trees in docs/CLASS_TREES.md. | G14 |
 
 **Critical path:** G0 → G2 → G3 → G4 → G10. G1, G5 and G7 run beside it. G3 is the point to stop and play.
 
