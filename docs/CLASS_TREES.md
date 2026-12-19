@@ -279,3 +279,25 @@ Dreadnought. Skill buffs use the "skills only" scope.
   World Breaker (100: 400% to one foe, 100% to the others, stuns all).
 
 **Fighter tree complete.**
+
+## Martial session 2: Rogue tree (2026-12-18)
+
+**Skirmisher and Duelist merge into Rogue** (basic, light weapons, DEX). Advanced at Rogue 10: Shadowstalker → Shadow
+Lord, Fencing Master → Blade Virtuoso (new), Ranger (ranged, back row) → Deadeye (new).
+
+**Root (Daryl):** root's job is to take away the target's dodge (today it removes dodge entirely, and blocks retreat).
+Kept as is; no front-row rule for now.
+
+- **Rogue:** ★ Footwork (1: +6% dodge), ★ Quick Stab (1: 100%, bleed 2 turns), Dirty Trick (4: 60%, blind 1 turn),
+  ★ Opportunist (7: +15% skill damage against bleeding, blinded or stunned foes), Ambush (9: 150%, first turn or while
+  hidden, always crits), ★ Envenom (12: self, skills poison for 3 turns), Hit and Run (15: after a skill, +10% dodge until
+  your next turn), Stranglehold (18: 120%, stun 1 turn).
+- **Shadowstalker:** ★ Shadow Stalk (1: +8% skill crit chance), Fade (1: hidden, targeted last until you act), ★ Unseen
+  (8: +8% dodge), Stalker's Mark (15: 200%, the party's next hit on the foe +20%), ★ Twilight (22: +20% skill crit damage
+  while hidden), Hidden Blade (30: 120%, bleed, hidden again).
+- **Fencing Master:** ★ En Garde (1: +8% dodge against melee), Lunge (1: 140%, +15% hit), ★ Riposte Master (8: a dodged
+  melee attack is countered at 80%), Feint (15: 90%; the next skill always hits and crits), ★ Measure (22: +10% crit damage
+  against a foe fighting only you), Flurry of Thrusts (30: 4 hits at 45%).
+- **Ranger:** ★ Steady Aim (1: +8% ranged hit), Aimed Shot (1: 160%, act slightly later), ★ Hunter's Mark (8: +10% skill
+  damage to the last foe hit), Pinning Shot (15: 100%, root 2 turns), ★ Skirmish Shot (22: a ranged skill right after a
+  melee skill costs no mana), Volley (30: 70% to every foe).
