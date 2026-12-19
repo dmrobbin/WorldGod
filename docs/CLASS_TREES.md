@@ -265,4 +265,17 @@ Dreadnought. Skill buffs use the "skills only" scope.
   Crushing Blow (1: 200%, −15% hit), ★ Unstoppable (8: attacks can't be parried or shield-blocked), Sunder (15: 130%,
   foe armour −25% for 3 turns), ★ Brute Force (22: +15% skill crit damage), Earthsplitter (30: 120% to every foe, may
   stun).
-- Epics: to be written next in this session.
+- **Sword Saint** (epic, from Blade Dancer 25): ★ Saint's Grace (1: single-target skills strike twice, the second at
+  40%), Flash Step (1: 150%, act first next turn), ★ Untouchable (10: +12% dodge; each dodge +10% to the next skill),
+  ★ Keen Edge (20: +10% skill crit chance), Petal Storm (35: 5 hits at 40% on random foes, each can crit), Blade
+  Harmony (50: self, skills cost no mana for 3 turns), Thousand Cuts (100: 10 hits at 50% on one foe).
+- **Warlord of Blades** (epic, from Blademaster 25): ★ Warlord's Presence (1: party +5% skill attack), Warlord's Cleave
+  (1: 180% to the target and the foe beside it), ★ Battle Commander (10: party buffs 25% stronger), Veteran's Form (20:
+  +10% hit and +10% ward), ★ War Cry (35: party +15% attack and fear immunity, 3 turns), Press the Attack (50: 130%; the
+  next ally to act deals +20%), Warlord's Storm (100: 150% to every foe, party +10% attack for 2 turns).
+- **Dreadnought** (epic, from Warbreaker 25): ★ Iron Colossus (1: +15% max HP, can't be knocked down), Ruin (1: 250%,
+  −15% hit), ★ Armour Breaker (10: skills ignore 20% of armour), ★ Relentless (20: a missed skill refunds its mana),
+  Shatter Guard (35: 150%, removes buffs and shields), Wrath (50: self, +25% damage and +10% damage taken, 3 turns),
+  World Breaker (100: 400% to one foe, 100% to the others, stuns all).
+
+**Fighter tree complete.**
