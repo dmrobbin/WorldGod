@@ -92,30 +92,40 @@ def test_a_cpu_client_goes_to_the_smithy_and_the_gear_changes_hands(world, conte
     assert item.custody == smith.id  # the piece is with the smith, as for a player's commission
 
 
-# --- T4: the trainer, the healer and the rival temple --------------------------------------------------------------------
+# --- T4: the healer and the rival temple; the guild desk (a class is taken up there, with no master and no trainer kind) --------------------------
 
-def test_the_shipped_config_lists_the_trainer_the_healer_and_the_rival_temple_at_the_site(content):
+def test_the_shipped_config_lists_the_healer_and_the_rival_temple_at_the_site_and_no_trainer(content):
     rules = content.config["location"]["rules"]["cpu"]
-    assert all(rules.get(k) == "site" for k in ("trainer_in_region", "healer_in_region", "rival_temple"))
+    assert all(rules.get(k) == "site" for k in ("healer_in_region", "rival_temple"))
+    assert "trainer_in_region" not in rules and "trainer_in_region" not in content.config["location"]["rules"]["player"]
 
 
-def test_a_cpu_learns_only_from_a_master_in_its_site_who_is_not_behind_their_door(world, content):
+def test_a_cpu_takes_up_a_class_at_the_guild_desk_with_no_master_anywhere(world, content):
     sites = _by_site(world)
-    home_site, other_site = [s for s, people in sites.items() if len(people) >= 4][:2]
-    client = sites[home_site][0]
-    master = next(n for n in sites[home_site][1:] if n.cls != client.cls)
-    far = next(n for n in sites[other_site] if n.cls != client.cls)
-    square = locations.first_place(world, world.sites[home_site], "square")
-    _stand(world, client, home_site, square)
-    _stand(world, master, home_site, square)
-    _stand(world, far, other_site, locations.first_place(world, world.sites[other_site], "square"))
+    home_site = next(s for s, people in sites.items() if len(people) >= 4)
+    client = next(n for n in sites[home_site] if n.cls == "villager")
+    for n in world.npcs.values():  # no master of any class is left in the world: nothing gates on them
+        n.tags = [t for t in n.tags if t != "trainer"]
+    client.wealth = 1e6
+    client.level = 30
+    client.class_history = {"villager": 30}
+    _stand(world, client, home_site, locations.first_place(world, world.sites[home_site], "square"))
     action = content.actions["train_with"]
-    assert requirements_met(action, client, world, master.id) != "no trainer is here"
-    assert requirements_met(action, client, world, far.id) == "no trainer is here"
-    _stand(world, master, home_site, locations.home_place_id(master))  # asleep at home: not available
-    assert requirements_met(action, client, world, master.id) == "no trainer is here"
     from worldgod import agents
-    assert master.id not in agents._candidate_targets(action, client, world) and far.id not in agents._candidate_targets(action, client, world)
+    options = agents._candidate_targets(action, client, world)
+    assert "swordsman" in options and "villager" not in options
+    assert all(requirements_met(action, client, world, cls) is None for cls in options)
+    before = client.wealth
+    guild = world.guilds["guild-capital"]
+    held = guild.purse
+    assert _apply_action(Intent(actor_id=client.id, kind="action", action_id="train_with", target_id="swordsman", timestamp=0.0, source="npc"), world, content, random.Random(1), 1)
+    assert client.cls == "swordsman" and client.wealth < before
+    from worldgod.progression import training_cost
+    if world.regions[client.region].id == "capital":
+        assert guild.purse == held + training_cost(content, "swordsman")  # the fee lands at the desk
+    from worldgod.reclass import desk_place
+    desk = desk_place(world, content, world.sites[home_site])
+    assert desk and client.place == desk  # it went to its own settlement's desk to do it
 
 
 def test_a_cpu_desecrates_only_a_shrine_in_its_own_settlement(world, content, monkeypatch):

@@ -1073,14 +1073,15 @@ recruit_commoner:
   effects:
     treasury_pay: 1
     recruit_commoner: true
-learn_class:                  # a player's lesson at a trainers' hall: half a day with a master, then the class (activities.py). The CPU changes class with train_with
+learn_class:                  # a player's lesson at their settlement's guild desk: half a day, then the class (activities.py, reclass.py). No master is needed: any class they qualify for. The CPU changes class with train_with
   group: service
-  verb: "Learn {class} from {target}"
-  help: "Spend time and coin learning a new class from a trainer. You keep your level and change what you can do."
-  label: began lessons with {target}
+  verb: "Learn {class}"
+  help: "Spend time and coin at the guild desk to take up a class you qualify for. You keep your level and change what you can do."
+  label: began lessons in {target}
+  player_venue: desk          # any settlement's guild desk (reclass.desk_kinds): the guild hall, the trainers' hall or the town hall
   tags:
   - knowledge
-  target: trainer_in_region   # a master at a place that teaches (activities.teaches); the class is theirs
+  target: class_to_take       # a class the desk offers (reclass.options): a player must be signed on at the guild
   gains:
     wealth: 0.0
   risk: 0.0
@@ -1088,14 +1089,14 @@ learn_class:                  # a player's lesson at a trainers' hall: half a da
     lesson: true
 train_with:
   group: npc
-  verb: "Train with {target}"
-  help: "Train with a teacher to take up their class."
-  label: trained with {target}
-  venue: target
+  verb: "Take up {target}"
+  help: "Take up the next class of your line, at the guild desk, for a fee."
+  label: took up {target}
+  venue: desk
   tags:
   - knowledge
   - economy
-  target: trainer_in_region
+  target: class_to_take
   gains:
     knowledge: 1.0
     power: 0.5

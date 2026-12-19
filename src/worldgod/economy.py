@@ -7,6 +7,7 @@ the work they do. A region without enough food suffers famine, and its people we
 """
 from __future__ import annotations
 
+import math
 import random
 
 from .model import Event, Zone, Region
@@ -18,7 +19,7 @@ BROOD_FOOD = ("meat", "fungus")  # what the brood eats first: the dead, and the 
 def pooled(world, item: str) -> float:
     """What the realm holds of an item. Until roads and trade exist, stock is pooled across the realm,
     while what each zone can yield still depends on its terrain."""
-    return sum(r.stock.get(item, 0.0) for r in world.regions.values())
+    return math.fsum(r.stock.get(item, 0.0) for r in world.regions.values())  # fsum: the same last digit on CPython (whose sum() is compensated from 3.12) and PyPy; a limit such as `realm_below: grain: 200` is met at exactly that figure
 
 
 def food_available(world) -> float:

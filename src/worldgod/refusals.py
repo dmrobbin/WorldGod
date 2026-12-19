@@ -187,13 +187,15 @@ def explain(world, content, person, action_id: str, target_id, reason: str, memo
         here = world.places.get(person.place)
         missing.append({"what": "place", "need": label, "have": here.name if here is not None else "outside",
                         "label": f"You need to be at the {label.lower()}"})
-        place = _nearest(world, content, person, {kind_at})
+        from .reclass import desk_kinds
+        at_kinds = set(desk_kinds(content)) if action.get("target") == "class_to_take" else {kind_at}  # a desk is kept by several kinds of place
+        place = _nearest(world, content, person, at_kinds)
         step = (_go(world, content, person, place, "Go there") if place is not None
                 else (step_to(world, content, person, {kind_at}, "Go to the " + content.places["kinds"][kind_at]["label"].lower()) if kind_at == "guild_hall" else None)
                 or {"kind": "info", "label": locations.where_to_find(world, content, kind_at)})
     target = world.npcs.get(target_id) if target_id else None
     kind = action.get("target")
-    if target_id is None and kind in ("smith_in_region", "enchanter_in_region", "trainer_in_region", "healer_in_region") and not kind_at:
+    if target_id is None and kind in ("smith_in_region", "enchanter_in_region", "healer_in_region") and not kind_at:
         missing.append({"what": "here", "label": reason})  # no one here offers it
         here = world.places.get(person.place)
         offer = arrival_offer(world, content, person, _provides(world, content, kind)) if here is not None and here.kind in provider_place_kinds(content, kind) else None
@@ -218,9 +220,16 @@ def explain(world, content, person, action_id: str, target_id, reason: str, memo
         if step is not None and step.get("arrives"):
             missing[-1].update(label=f"{step['arrives']['name']} has not arrived yet", arrives=step["arrives"])
     effects = action.get("effects", {})
-    if effects.get("lesson") and target is not None:
+    if effects.get("lesson") and target_id is None and reason.startswith("sign on at the guild"):  # the desk lists nothing until they are signed on
+        missing.append({"what": "guild", "label": "Sign on at the guild first"})
+        here = world.places.get(person.place)
+        if here is not None and here.kind == "guild_hall":
+            step = {"kind": "action", "action": "sign_on_guild", "target": None, "label": "Sign on with the guild"}
+        else:  # signing on is done at an adventurers' guild hall, which may be in another settlement
+            step = step_to(world, content, person, {"guild_hall"}, "Go to the guild hall to sign on") or step
+    if effects.get("lesson") and target_id in content.classes:  # a class at the guild desk the character does not qualify for yet: what is missing
         from .progression import prerequisite_gaps
-        gaps = prerequisite_gaps(world, person, target.cls)
+        gaps = prerequisite_gaps(world, person, target_id)
         missing.extend(gaps)
         advice = {"level": "Gain levels in dungeons: every cleared room is experience",
                   "weapon": "Equip one from your pack", "kills": "Fight with that weapon in a dungeon", "class": "Take that class first and reach the level",

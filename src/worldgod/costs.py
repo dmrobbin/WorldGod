@@ -147,9 +147,9 @@ def _priced(world, content, person, action: dict, target_id) -> tuple[float, flo
     if effects.get("buy_potion"):
         from . import potions
         coin += potions.price(content)
-    if effects.get("lesson") and target_id in world.npcs:
+    if effects.get("lesson") and target_id in content.classes:  # a lesson's fee is the class's, paid at the guild desk
         from .progression import training_cost
-        coin += training_cost(content, world.npcs[target_id].cls)
+        coin += training_cost(content, target_id)
     if effects.get("sell_goods") and target_id in (person.inventory or {}):
         from . import counter
         earns = counter.quote(world, world.content, person, target_id, effects["sell_goods"])[1]
@@ -210,10 +210,13 @@ def where_of(content, action_id: str) -> str:
     action = content.actions[action_id]
     kinds = (getattr(content, "places", None) or {}).get("kinds", {})
     venue = action.get("player_venue") or action.get("venue")
+    if venue == "desk":  # the guild desk (reclass.py): the page places the row by the player's own settlement (agents.player_menu); this is the best kind
+        from .reclass import DESKS
+        return next((k for k in DESKS if k in kinds), "here")
     if venue in kinds:
         return venue
     target = action.get("target")
-    if venue == "target" or target in ("smith_in_region", "enchanter_in_region", "healer_in_region", "trainer_in_region"):
+    if venue == "target" or target in ("smith_in_region", "enchanter_in_region", "healer_in_region"):
         from .refusals import provider_place_kinds
         found = sorted(provider_place_kinds(content, target)) if target else []
         return found[0] if found else "here"
@@ -238,6 +241,9 @@ def target_name(world, target_id) -> str | None:
     items = ((getattr(world.content, "config", None) or {}).get("knowledge") or {}).get("items") or {}
     if target_id in items:  # something carried to read (lore.py)
         return items[target_id]["label"]
+    if target_id in (getattr(world.content, "classes", None) or {}):  # a class the guild desk offers (reclass.py)
+        from .progression import class_label
+        return class_label(target_id)
     return None
 
 
@@ -265,9 +271,8 @@ def verb_for(world, content, person, action_id: str, target_id=None) -> str:
         where = content.actions[action_id].get("effects", {}).get("sell_goods", "market")
         everything, how_much, _ = counter.sale_words(world, content, person, target_id, where)
         text = text.replace("{all}", everything).replace("{qty}", how_much)
-    if "{class}" in text:  # a lesson names what it teaches (with no master it reads "Learn a class from someone", not "at the smithy")
-        teacher = world.npcs.get(target_id)
-        text = text.replace("{class}", teacher.cls.replace("_", " ") if teacher is not None else "a class")
+    if "{class}" in text:  # a lesson names the class it teaches (with none picked it reads "Learn a class")
+        text = text.replace("{class}", name.lower() if name and target_id in content.classes else "a class")
     return text.replace("{target}", name or "someone")
 
 

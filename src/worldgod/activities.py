@@ -1,14 +1,14 @@
 """Things a player's character does that take a while and hold them for it: a lesson, a treatment, a prayer, a rest (docs/SERVICES_G4.md).
 
 They ride on the shift the odd jobs use (person.shift), so everything that already knows "they are busy until" (the menu, skip, sleep, travel,
-the player view) knows these too. A shift made here has a `kind` ("lesson", ...), a `label` ("Learning pikeman from Master Villager") and a `with`
-(the person who gives it); work.finish_shifts hands it to `finish` when its time is up. Nothing here draws a random number.
+the player view) knows these too. A shift made here has a `kind` ("lesson", ...), a `label` ("Learning pikeman at the guild desk") and a `with`
+(the person who gives it, if any: a lesson at the guild desk has none); work.finish_shifts hands it to `finish` when its time is up. Nothing here draws a random number.
 """
 from __future__ import annotations
 
-from . import costs, refusals, schedule, sleeping
+from . import costs, schedule, sleeping
 from .model import Event
-from .progression import change_class, prerequisites_met, training_cost
+from .progression import change_class, prerequisites_met
 from .money import person_account, transfer
 
 
@@ -19,21 +19,13 @@ def begin(world, content, person, kind: str, beats: int, label: str, with_id: st
     return {"until": schedule.calendar_at(until, content).clock}
 
 
-def teaches(world, content, trainer) -> bool:
-    """Whether this person gives lessons to a player: they work at a kind of place that offers the teach_class service, are of an ordinary class and
-    are there. (A royal class is granted, not taught.)"""
-    place = world.places.get(trainer.workplace)
-    return (place is not None and trainer.place == place.id and place.kind in refusals.provider_place_kinds(content, "trainer_in_region")
-            and not content.classes[trainer.cls].get("special"))
-
-
-def start_lesson(world, content, person, trainer) -> dict:
-    """The coin goes to the trainer now; the class is taken when the lesson ends."""
-    cost = training_cost(content, trainer.cls)
-    transfer(world, person_account(world, person), person_account(world, trainer), cost, "training")
-    label = f"Learning {trainer.cls.replace('_', ' ')} from {trainer.name}"
-    out = begin(world, content, person, "lesson", costs.beats_of(content, "learn_class"), label, trainer.id, cls=trainer.cls, paid=cost)
-    return {"lesson_until": out["until"], "lesson": trainer.cls}
+def start_lesson(world, content, person, cls: str) -> dict:
+    """The fee goes to the guild desk now (reclass.py); the class is taken when the lesson ends. No master is involved: `employer` stays empty."""
+    from . import reclass
+    cost = reclass.pay(world, content, person, cls, "training")
+    label = f"Learning {cls.replace('_', ' ')} at the guild desk"
+    out = begin(world, content, person, "lesson", costs.beats_of(content, "learn_class"), label, "", cls=cls, paid=cost)
+    return {"lesson_until": out["until"], "lesson": cls}
 
 
 def _day(world, content) -> int:
@@ -150,8 +142,11 @@ def finish(world, content, person, shift: dict, beat: int) -> None:
         cls = shift["cls"]
         if prerequisites_met(world, person, cls) is not None or person.cls == cls:  # something changed while they studied: the coin comes back
             trainer = world.npcs.get(shift["employer"])
-            if trainer is not None:
+            if trainer is not None:  # a lesson begun with a master before the guild desk took over: the master gives the fee back
                 transfer(world, person_account(world, trainer), person_account(world, person), min(shift["paid"], _purse(world, trainer)), "a lesson refunded")
+            else:
+                from . import reclass
+                reclass.refund(world, content, person, shift["paid"])
             world.events.append(Event(cycle=beat, kind="guild", actor=person.id, text=f"{person.name}'s lesson comes to nothing, and the fee is returned."))
             return
         change_class(world, content, person, cls, beat)

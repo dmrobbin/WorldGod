@@ -11,6 +11,7 @@ import pytest
 
 from worldgod import agents, costs, creation, locations, session
 from worldgod.content import load_content
+from worldgod.progression import training_cost
 
 CONTENT_DIR = Path(__file__).resolve().parents[1] / "content"
 PLAYER = "p1"
@@ -119,7 +120,7 @@ def test_every_action_has_a_group_and_a_place_the_page_can_use(town):
         assert costs.where_of(content, aid)
     assert costs.where_of(content, "commission_enhance") == "smithy"
     assert costs.where_of(content, "buy_potion") == "infirmary"
-    assert costs.where_of(content, "train_with") == "trainer_hall"
+    assert costs.where_of(content, "train_with") == "guild_hall" and costs.where_of(content, "learn_class") == "guild_hall"  # a class is taken up at the guild desk
     assert costs.where_of(content, "ask_rumours") == "inn"
     assert costs.where_of(content, "work") == "here"
     assert costs.where_of(content, "read_lore") == "anywhere"
@@ -134,21 +135,29 @@ def test_a_crafters_work_is_done_at_the_place_that_crafts(town):
     assert costs.where_of(content, "make_camp_kit") == "workshop"
 
 
-# --- S2: trainers ---------------------------------------------------------------------------------------------------------------------
+# --- S2: the guild desk (a class is taken up there, with no master) ----------------------------------------------------------------------
 
-def _at_the_hall(world, hero):
+def _at_the_desk(world, hero, signed=True):
     site = world.sites["settlement:capital-capital"]
-    place = next(p for p in site.places if world.places[p].kind == "trainer_hall")
+    place = next(p for p in site.places if world.places[p].kind == "guild_hall")
     locations.put(world, hero, site.id, place)
     locations.invalidate(world)
+    if signed:
+        hero.guild_card = hero.guild_card or "guild-capital"
     return place
+
+
+def _swordsman(world, pid="sw"):
+    """A fresh swordsman of their own (the module's heroes are shared, so a test that needs a class does not change theirs)."""
+    session.create_character(pid, {"name": "Sword" + pid, "classes": ["swordsman"]})
+    return world.npcs[session._state["characters"][pid]]
 
 
 def _lessons(world, content, hero):
     return [e for e in agents.player_menu(world, content, hero, adventure=True) if e["action"] == "learn_class" and e["target"]]
 
 
-def test_a_lesson_is_offered_only_by_masters_at_the_hall_with_the_class_named_and_the_price_shown(town):
+def test_the_desk_offers_every_class_a_signed_on_character_qualifies_for_with_the_class_named_and_the_price_shown(town):
     world, content, heroes = town
     hero = heroes[next(iter(heroes))]
     hero.wealth = 500.0
@@ -156,27 +165,65 @@ def test_a_lesson_is_offered_only_by_masters_at_the_hall_with_the_class_named_an
     locations.put(world, hero, "settlement:capital-capital", smithy)
     locations.invalidate(world)
     away = [e for e in agents.player_menu(world, content, hero, adventure=True) if e["action"] in ("learn_class", "train_with")]
-    assert all(e["action"] == "learn_class" and e["target"] is None and not e["eligible"] for e in away)  # no master here: it says where to find one, never "Train with the smith"
-    _at_the_hall(world, hero)
+    assert len(away) == 1 and away[0]["action"] == "learn_class" and away[0]["target"] is None and not away[0]["eligible"]  # one row says where, never a row per class
+    assert away[0]["where"] == "guild_hall"  # the city's desk is its guild hall
+    _at_the_desk(world, hero)
+    assert not [n for n in world.npcs.values() if n.workplace == hero.place]  # no master stands here
     entries = _lessons(world, content, hero)
-    assert entries
-    masters = {world.npcs[e["target"]].cls for e in entries}
-    assert all(world.npcs[e["target"]].workplace == hero.place for e in entries)
-    for e in entries:
-        assert e["verb"].startswith("Learn ") and world.npcs[e["target"]].cls.replace("_", " ") in e["verb"] and e["target_name"] in e["verb"]
+    assert entries and all(e["target"] in content.classes and e["target"] != hero.cls for e in entries)
+    open_now = [e for e in entries if e["eligible"]]
+    assert len(open_now) >= 5
+    for e in open_now:
+        assert e["verb"].startswith("Learn ") and e["target"].replace("_", " ") in e["verb"] and e["target_name"]
         assert e["time"]["kind"] == "timed" and e["time"]["beats"] == costs.beats_of(content, "learn_class")
-        assert e["cost"]["coin"] == content.classes[world.npcs[e["target"]].cls].get("training_cost", content.config["progression"]["default_cost"])
-        assert e["where"] == "trainer_hall" and e["group"] == "service"
+        assert e["cost"]["coin"] == training_cost(content, e["target"])
+        assert e["cost"]["coin"] == 100 if (content.classes[e["target"]].get("caste") == "noble" and content.classes[e["target"]].get("tier", "basic") == "basic") else True
+        assert e["where"] == "guild_hall" and e["group"] == "service"
         p = e["preview"]
         assert p["level_after"] == content.config["progression"]["reset_level"] and 0 < p["stats_kept"] <= 100 and p["label"]
-    assert len(masters) >= 2
+        assert e["class"]["tier"] in ("basic", "advanced", "epic")
+    assert not any(content.classes[e["target"]].get("special") or not content.classes[e["target"]].get("caste") for e in entries)  # a royal class is granted, not taken
+    assert {e["target"] for e in entries if e["class"]["next"]} <= {e["target"] for e in entries}
+
+
+def test_a_class_they_do_not_qualify_for_shows_what_is_missing_and_only_the_next_steps_are_shown_greyed(town):
+    world, content, heroes = town
+    hero = _swordsman(world)
+    hero.wealth = 500.0
+    _at_the_desk(world, hero)
+    from worldgod.progression import class_children, prerequisites_met
+    shut = [e for e in _lessons(world, content, hero) if not e["eligible"]]
+    assert shut
+    for e in shut:
+        assert e["class"]["next"] and e["target"] in class_children(content, hero.cls), e["target"]  # greyed rows are the next steps of a class the character is in
+        assert prerequisites_met(world, hero, e["target"]) == e["reason"]
+        assert e["missing"] and all(m["what"] != "other" for m in e["missing"]), e["reason"]
+        assert e["next_step"] is not None
+    assert all(e["target"] in {x["target"] for x in shut} or prerequisites_met(world, hero, e["target"]) is None for e in _lessons(world, content, hero))
+
+
+def test_a_character_who_is_not_signed_on_gets_no_class_and_is_told_to_sign_on(town):
+    world, content, heroes = town
+    hero = heroes[next(iter(heroes))]
+    hero.wealth = 500.0
+    _at_the_desk(world, hero, signed=False)
+    was, hero.guild_card = hero.guild_card, ""
+    try:
+        menu = [e for e in agents.player_menu(world, content, hero, adventure=True) if e["action"] == "learn_class"]
+        assert len(menu) == 1 and menu[0]["target"] is None and not menu[0]["eligible"]
+        assert menu[0]["reason"] == "sign on at the guild first"
+        assert [m["what"] for m in menu[0]["missing"]] == ["guild"] and menu[0]["next_step"]["action"] == "sign_on_guild"
+        from worldgod import rules
+        assert rules.requirements_met(content.actions["learn_class"], hero, world, "swordsman") == "sign on at the guild first"
+    finally:
+        hero.guild_card = was
 
 
 def test_a_refused_lesson_says_what_is_missing_and_what_to_do(town):
     world, content, heroes = town
     hero = heroes[next(iter(heroes))]
     hero.wealth = 0.0
-    _at_the_hall(world, hero)
+    _at_the_desk(world, hero)
     refused = [e for e in _lessons(world, content, hero) if not e["eligible"]]
     assert refused
     for e in refused:
@@ -187,29 +234,46 @@ def test_a_refused_lesson_says_what_is_missing_and_what_to_do(town):
     assert coin["need"] == poor["cost"]["coin"] and coin["have"] == 0
 
 
-def test_a_lesson_holds_the_character_then_changes_their_class(town):
+def test_a_lesson_holds_the_character_pays_the_guild_then_changes_their_class(town):
     world, content, heroes = town
     hero = heroes[next(iter(heroes))]
     hero.wealth = 500.0
     hero.level = 12
-    _at_the_hall(world, hero)
+    _at_the_desk(world, hero)
     pick = next((e for e in _lessons(world, content, hero) if e["eligible"]), None)
     assert pick is not None, [(e["target_name"], e["reason"]) for e in _lessons(world, content, hero)]
-    master = world.npcs[pick["target"]]
-    before, was = hero.wealth, hero.cls
+    cls = pick["target"]
+    before, was, purse = hero.wealth, hero.cls, world.guilds["guild-capital"].purse
     from worldgod import rules, work
     import random
-    result = rules.apply_effects(content.actions["learn_class"], hero, master.id, world, random.Random(1))
-    assert result["lesson"] == master.cls and hero.shift["kind"] == "lesson" and hero.cls == was
-    assert hero.wealth == before - pick["cost"]["coin"]
+    result = rules.apply_effects(content.actions["learn_class"], hero, cls, world, random.Random(1))
+    assert result["lesson"] == cls and hero.shift["kind"] == "lesson" and hero.cls == was
+    assert hero.wealth == before - pick["cost"]["coin"] and world.guilds["guild-capital"].purse == purse + pick["cost"]["coin"]  # the fee goes to the guild
     view = work.view(world, content, hero)
-    assert view["kind"] == "lesson" and master.cls.replace("_", " ") in view["label"]
+    assert view["kind"] == "lesson" and cls.replace("_", " ") in view["label"]
     world.cycle = hero.shift["until"] - 1
     work.finish_shifts(world, content, world.cycle)
     assert hero.cls == was and hero.shift is not None  # not over yet
     work.finish_shifts(world, content, hero.shift["until"])
-    assert hero.shift is None and hero.cls == master.cls and hero.level == content.config["progression"]["reset_level"]
+    assert hero.shift is None and hero.cls == cls and hero.level == content.config["progression"]["reset_level"]
     world.cycle += 1
+
+
+def test_a_lesson_that_comes_to_nothing_gives_the_fee_back_from_the_guild(town):
+    world, content, heroes = town
+    hero = heroes[next(iter(heroes))]
+    hero.wealth = 500.0
+    hero.cls, hero.level = "swordsman", 12
+    _at_the_desk(world, hero)
+    cls = next(e["target"] for e in _lessons(world, content, hero) if e["eligible"])
+    from worldgod import rules, work
+    import random
+    rules.apply_effects(content.actions["learn_class"], hero, cls, world, random.Random(1))
+    paid = hero.shift["paid"]
+    assert paid > 0 and hero.wealth == 500.0 - paid
+    hero.cls = cls  # something changed while they studied: they are already of that class
+    work.finish_shifts(world, content, hero.shift["until"])
+    assert hero.wealth == 500.0 and hero.cls == cls
 
 
 def test_the_cpu_still_trains_by_train_with_and_a_player_does_not_see_it_in_adventure_mode(town):
@@ -278,3 +342,40 @@ def test_a_lessons_preview_names_the_verbs_gained_and_lost_as_button_words(town)
     for row in p["verbs_gained"] + p["verbs_lost"]:
         assert row["label"] and "{" not in row["label"] and not ID_SHAPED.search(row["label"])
     assert not {r["action"] for r in p["verbs_gained"]} & {r["action"] for r in p["verbs_lost"]}
+
+
+# --- a class change at full health is not a wound; a real wound still stops a skip ---------------------------------------------------------
+
+def test_a_class_change_at_full_health_does_not_stop_the_skip_as_hurt_but_a_real_wound_does(town, monkeypatch):
+    world, content, heroes = town
+    hero = _swordsman(world, "sw2")
+    hero.wealth = 500.0
+    hero.level = 12
+    _at_the_desk(world, hero)
+    hero.hp = -1.0  # unhurt
+    from worldgod import healing
+    cls = next(e["target"] for e in _lessons(world, content, hero) if e["eligible"] and e["target"] != "swordsman")
+    full_before = healing.wounds(world, hero)
+    stops = []
+    for _ in range(40):  # the lesson is run to its end, whatever else stops it on the way
+        out = session.skip("sw2", choose={"action": "learn_class", "target": cls}) if hero.shift is None else session.skip("sw2")
+        stops.append(out["stopped_because"])
+        if hero.shift is None:
+            break
+    assert hero.cls == cls and hero.shift is None
+    after = healing.wounds(world, hero)
+    assert after[0] == after[1] and after[1] != full_before[1], "the most they can have moved with the class, and they were never wounded"
+    assert "hurt" not in stops, stops
+    # a wound that is real: hit points lost in the middle of a wait stop it
+    real = _advance = session._advance
+    beats = []
+
+    def wounding(n):
+        out = real(n)
+        beats.append(1)
+        if len(beats) == 3:
+            hero.hp = max(1.0, healing.wounds(world, hero)[1] - 7.0)
+        return out
+    monkeypatch.setattr(session, "_advance", wounding)
+    out = session.skip("sw2", until={"beats": 12})
+    assert out["stopped_because"] == "hurt" and len(beats) <= 4, (out["stopped_because"], len(beats))

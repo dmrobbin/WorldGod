@@ -22,7 +22,6 @@ from .combat import combatant_of_person
 from .model import Event
 from .money import _balance, price, transfer
 from .progression import change_class, prerequisites_met
-from .retirees import trainer_for
 from .rules import is_human
 
 
@@ -190,8 +189,6 @@ def train(world, content, guild, members: list, n: int) -> list:
         for cls in listed:
             if prerequisites_met(world, person, cls) is not None:
                 continue
-            if not trainer_for(world, cls):
-                continue  # an advanced class needs a trainer of its family
             cost = _cfg(content)["training_fee"]
             if _balance(world, ("person", person.id)) < cost:
                 continue

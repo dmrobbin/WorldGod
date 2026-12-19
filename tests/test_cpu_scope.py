@@ -10,7 +10,7 @@ from worldgod.content import build_world, load_content
 from worldgod.cycle import run_cycle
 
 CONTENT_DIR = Path(__file__).resolve().parents[1] / "content"
-KINDS = ("human_in_region", "hostile_in_region", "npc_in_region", "smith_in_region", "trainer_in_region", "noble_in_region", "commoner_in_region")
+KINDS = ("human_in_region", "hostile_in_region", "npc_in_region", "smith_in_region", "noble_in_region", "commoner_in_region")
 
 
 @pytest.fixture(scope="module")

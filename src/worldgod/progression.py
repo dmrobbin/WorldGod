@@ -222,7 +222,13 @@ def verbs_changed(content, person, new_archetype: str) -> dict:
 
 
 def training_cost(content, cls_name: str) -> float:
-    return content.classes[cls_name].get("training_cost", content.config["progression"]["default_cost"])
+    """What taking up a class costs at the guild desk: its own `training_cost`, else the default; a noble basic class (caste noble, no prerequisites: open
+    to anyone who can pay) is a flat `progression.noble_basic_cost` whoever asks."""
+    spec = content.classes[cls_name]
+    cfg = content.config["progression"]
+    if spec.get("caste") == "noble" and spec.get("tier", "basic") == "basic" and not spec.get("prerequisites") and "noble_basic_cost" in cfg:
+        return cfg["noble_basic_cost"]
+    return spec.get("training_cost", cfg["default_cost"])
 
 
 # --- the change -------------------------------------------------------------------

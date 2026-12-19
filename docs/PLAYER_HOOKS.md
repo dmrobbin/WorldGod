@@ -38,7 +38,7 @@ Status: scouted, not built. Nothing here changes the code yet. Add to this list 
 | Choose a spell focus | Exists | `builder.focus_spell`, `spells.focus_spell` | Used in the builder. |
 | Choose one skill from a choice group (level 27 for the spellblade and troubadour groups) | Auto | `skills.learn` | Picked at random, seeded by the world, the person and the group. Groups today: `spellblade_27` (Storm Brand or Arcane Brand) and `troubadour_27` (Crowd Favour or Ballad of War). A player needs a chooser. |
 | Change class (reclass) and accept the trainer's terms | Exists in builder | `builder.py` reclass | Only in the builder, not in the world. |
-| Choose a trainer in the region | Auto | `rules.py` (`trainer_in_region`) | The first trainer who qualifies is used. |
+| Choose a class to take up | Exists | `reclass.py` (`class_to_take`), `learn_class` | At the guild desk: any class the character qualifies for, no trainer. A CPU is offered the same list (`train_with`) and the ordinary scoring picks. |
 
 ## Monsters
 

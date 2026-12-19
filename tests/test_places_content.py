@@ -158,10 +158,8 @@ PLACES_CASES = [
      "kind inn: offers sleep_at_inn, which pays a keeper, but nobody works here"),
     ("6 nobody offers it", lambda p: p["kinds"]["guild_hall"].update(services=[]), "service enlist_guild: no place kind offers it"),
     # 7: coverage of the person-provider target kinds
-    ("7 no service", lambda p: p["services"].pop("teach_class") and p["kinds"]["trainer_hall"].update(services=[]),
-     "target kind trainer_in_region (used by learn_class, train_with) has no service"),
-    ("7 no place", lambda p: p["kinds"]["trainer_hall"].update(services=[]),
-     "target kind trainer_in_region (used by learn_class, train_with) has no place"),
+    ("7 the guild desk is offered", lambda p: [p["kinds"][k].update(services=[s for s in p["kinds"][k].get("services", []) if s != "reclass"]) for k in ("guild_hall", "trainer_hall", "hall")],
+     "service reclass: no place kind offers it"),
     ("7 smith no place", lambda p: p["kinds"]["smithy"].update(services=[]),
      "target kind smith_in_region (used by commission_enhance) has no place"),
     ("7 enchanter no place", lambda p: p["kinds"]["workshop"].update(services=[]),
@@ -364,7 +362,7 @@ def test_a_regions_seat_zone_must_exist_and_belong_to_it(shipped):
 # --- what the shipped content must mean ------------------------------------------------------------------------------------
 
 def test_every_person_provider_target_kind_is_covered_by_a_place(shipped):
-    """An action that needs a smith, an enchanter or a trainer must have a service, and a place that offers it."""
+    """An action that needs a smith, an enchanter or a healer must have a service, and a place that offers it."""
     used = {a["target"] for a in shipped.actions.values() if a.get("target") in PROVIDER_TARGET_KINDS}
     assert used == set(PROVIDER_TARGET_KINDS), "every provider target kind should be used by some action"
     kinds, services = shipped.places["kinds"], shipped.places["services"]

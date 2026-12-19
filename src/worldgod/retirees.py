@@ -1,25 +1,14 @@
-"""Retired adventurers: one per class family, at level 50, who train the advanced classes of their family.
+"""Retired adventurers: one per class family, at level 50, who live on in the trainers' halls.
 
 A retiree is protected (no one may harm them), and lives in the first city, housed by its guild. They pay no rent,
-tax or food: the guild keeps them, and spends only on them. A class of the basic tier needs no trainer; a class of
-the advanced tier (or higher) needs a living trainer of its family in the realm.
+tax or food: the guild keeps them, and spends only on them. They no longer teach: a class is taken up at the guild
+desk by anyone who qualifies for it (reclass.py), so a retiree is a person to meet and nothing gates on them.
 """
 from __future__ import annotations
 
 from .names import title_case
 from .character import initialise
 from .model import NPC
-
-
-def trainer_for(world, cls_name: str):
-    """A living trainer who can teach this class, or None. Basic classes need no trainer, so they always pass."""
-    content = world.content
-    spec = content.classes[cls_name]
-    if spec.get("tier", "basic") == "basic":
-        return True
-    families = set(spec.get("families") or [])
-    return next((p for p in world.npcs.values()
-                 if "trainer" in p.tags and families & set(content.classes[p.cls].get("families") or [])), None)
 
 
 def seed(world, content) -> list:

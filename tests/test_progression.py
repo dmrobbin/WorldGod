@@ -103,25 +103,48 @@ def test_specialty_skills_are_forgotten_and_core_skills_kept(content):
 def test_a_protected_person_cannot_change_class(content):
     world = fresh(content)
     king = world.npcs["aldren"]
-    shade = stand_in(world, content, "shade", "shadowstalker")  # a shadowstalker, who can train others
-    king.region = shade.region  # the trainer is here; only the king's protection stands in the way
-    assert requirements_met(content.actions["train_with"], king, world, shade.id) == \
-        "the protected cannot change class"
+    assert requirements_met(content.actions["train_with"], king, world, "swordsman") == "the protected cannot change class"
 
 
-def test_a_trainer_is_needed_and_the_cost_is_paid(content):
+def test_no_trainer_is_needed_and_the_cost_is_paid_at_the_guild_desk(content):
     world = fresh(content)
     sable = stand_in(world, content, "sable", "skirmisher")
     make_shadowstalker_ready(world, sable)
     sable.protected = False
     sable.wealth = 100
-    shade = stand_in(world, content, "shade", "shadowstalker")  # the shadowstalker trainer
-    sable.region = shade.region
+    assert not [n for n in world.npcs.values() if n.cls == "shadowstalker"]  # no shadowstalker is anywhere: the class is taken up all the same
     assert prerequisites_met(world, sable, "shadowstalker") is None
+    assert requirements_met(content.actions["train_with"], sable, world, "shadowstalker") is None
     before = sable.wealth
-    apply_effects(content.actions["train_with"], sable, shade.id, world, random.Random(0))
+    from worldgod.reclass import desk_account
+    from worldgod.money import _balance
+    account = desk_account(world, sable.region)
+    held = _balance(world, account)
+    apply_effects(content.actions["train_with"], sable, "shadowstalker", world, random.Random(0))
     assert sable.cls == "shadowstalker"
     assert sable.wealth == pytest.approx(before - content.classes["shadowstalker"]["training_cost"])
+    assert _balance(world, account) == pytest.approx(held + content.classes["shadowstalker"]["training_cost"])  # the fee lands at the desk
+
+
+def test_a_cpu_person_takes_up_a_class_it_qualifies_for_at_the_desk_by_the_ordinary_choice(content):
+    from worldgod import agents
+    world = fresh(content)
+    sable = stand_in(world, content, "sable", "skirmisher")
+    make_shadowstalker_ready(world, sable)
+    sable.protected = False
+    sable.wealth = 100
+    sable.archetype = "guard"  # an archetype whose actions include train_with
+    options = agents._candidate_targets(content.actions["train_with"], sable, world)
+    assert "shadowstalker" in options and "skirmisher" not in options  # a class it qualifies for, never its own
+    assert "blademaster" not in options and "archmage" not in options  # nor one it does not qualify for or cannot pay for
+    sable.wealth = 0
+    assert agents._candidate_targets(content.actions["train_with"], sable, world) == []
+    sable.wealth = 100
+    _, scored = agents.choose_action(sable, world, content, random.Random(0))
+    chosen = next((c for c in scored if c.action_id == "train_with" and c.target_id == "shadowstalker" and c.eligible), None)
+    assert chosen is not None  # it is among the options the CPU scores, with the same gain as any other class
+    apply_effects(content.actions["train_with"], sable, chosen.target_id, world, random.Random(0))
+    assert sable.cls == "shadowstalker"
 
 
 def test_a_trainee_who_cannot_afford_the_training_is_refused(content):
@@ -130,9 +153,7 @@ def test_a_trainee_who_cannot_afford_the_training_is_refused(content):
     make_shadowstalker_ready(world, sable)
     sable.protected = False
     sable.wealth = 0
-    shade = stand_in(world, content, "shade", "shadowstalker")
-    sable.region = shade.region
-    assert requirements_met(content.actions["train_with"], sable, world, "shade") == "cannot afford the training"
+    assert requirements_met(content.actions["train_with"], sable, world, "shadowstalker") == "cannot afford the training"
 
 
 def test_the_shadowstalker_needs_a_level_8_skirmisher_and_no_stat(content):
@@ -197,3 +218,18 @@ def test_a_full_age_with_class_changes_stays_consistent(content):
     for _ in range(100):
         run_cycle(world, content, [])
     assert not [e for e in world.events if e.kind == "invariant"]
+
+
+def test_a_noble_basic_class_costs_a_flat_price_from_the_config_and_no_other_class_does(content):
+    from worldgod.progression import training_cost
+    flat = content.config["progression"]["noble_basic_cost"]
+    assert flat == 100
+    noble_basic = [c for c, s in content.classes.items() if s.get("caste") == "noble" and s.get("tier", "basic") == "basic" and not s.get("prerequisites") and not s.get("special")]
+    assert len(noble_basic) >= 10 and all(training_cost(content, c) == flat for c in noble_basic)
+    assert training_cost(content, "swordsman") == content.classes["swordsman"].get("training_cost", content.config["progression"]["default_cost"])
+    assert training_cost(content, "shadowstalker") == content.classes["shadowstalker"]["training_cost"]
+    others = [c for c, s in content.classes.items() if c not in noble_basic and not s.get("special")]
+    assert any(training_cost(content, c) != flat for c in others)
+    content.config["progression"]["noble_basic_cost"] = 250  # the number is the config's
+    assert all(training_cost(content, c) == 250 for c in noble_basic)
+

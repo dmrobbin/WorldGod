@@ -92,7 +92,6 @@ location:               # the location model: where people are, and how far apar
       smith_in_region: place
       enchanter_in_region: place
       healer_in_region: place   # a potion is bought from the healer at the infirmary
-      trainer_in_region: place
       commoner_in_region: place
       noble_in_region: place
       npc_in_region: place
@@ -106,7 +105,6 @@ location:               # the location model: where people are, and how far apar
     cpu:                # G10: the CPU's same-site rule, switched on one kind at a time (docs/CPUS_G10.md); a CPU goes to the person, then acts
       smith_in_region: site
       enchanter_in_region: site
-      trainer_in_region: site
       healer_in_region: site
       rival_temple: site
       noble_in_region: site
@@ -546,6 +544,7 @@ economy:                   # coin: what it costs to live, what employees are pai
 
 progression:               # class changes
   default_cost: 20          # training cost, in coin, for a class that does not set its own
+  noble_basic_cost: 100     # a flat price, in coin, for taking up a noble basic class (caste noble, no prerequisites), whatever the class sets
   reset_level: 1            # changing class brings a person back to this level
   retained_stats: [1.0, 0.8, 0.5]  # share of their stats kept on a change of class: the first change 100%, the second 80%, every later one 50%
 
@@ -862,7 +861,7 @@ retirees:                 # one retired adventurer per class family, level 50, p
     social: bard
     labor: villager
     faith: saint
-  regional:               # the trainers' hall of every other town and city has masters too (retirees.seed_services): each teaches the class they are
+  regional:               # the trainers' hall of every other town and city has masters too (retirees.seed_services): each is the class they are, and teaches nothing now (a class is taken up at the guild desk, reclass.py)
     per_hall: 2
     level: 30
     classes: [swordsman, brawler, halberdier, herald, spellblade]

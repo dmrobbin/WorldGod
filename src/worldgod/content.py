@@ -12,7 +12,7 @@ from .roster import DEFAULT_CLASS
 
 DRIVES = {"order", "wealth", "power", "knowledge", "territory", "security"}
 TARGET_KINDS = {"npc_in_region", "adjacent_enemy_region", "human_in_region", "hostile_in_region", "rival_temple",
-                "commoner_in_region", "trainer_in_region", "adjacent_region", "noble_in_region", "gear_in_region", "smith_in_region", "gear_in_custody", "enchanter_in_region", "healer_in_region", "ready_gear", "stowed_gear", "worn_gear", "employer_here", "talker_here", "readable_in_pack", "sellable_in_pack", "companion_here", "follower_here", "hunt_band"}
+                "commoner_in_region", "class_to_take", "adjacent_region", "noble_in_region", "gear_in_region", "smith_in_region", "gear_in_custody", "enchanter_in_region", "healer_in_region", "ready_gear", "stowed_gear", "worn_gear", "employer_here", "talker_here", "readable_in_pack", "sellable_in_pack", "companion_here", "follower_here", "hunt_band"}
 TAGS = {"order", "chaos", "raid", "recruit", "defense", "rule", "wealth", "economy", "knowledge", "hide", "crime",
         "hunt", "preserve", "faith"}
 REQUIREMENT_KEYS = {"wealth_min", "stock", "faction_power_min", "target_wealth_min",

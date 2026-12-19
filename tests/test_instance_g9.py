@@ -100,7 +100,7 @@ def test_the_world_goes_on_without_the_party_and_nothing_in_it_reaches_them(cont
 def test_a_person_who_is_away_cannot_be_acted_on_or_asked(content):
     world, dungeon, hero, mate, entered = _go_in(content, "away-refuse")
     stranger = next(p for p in world.npcs.values() if p.region == hero.region and not p.away and not p.controlled_by and "wild" not in p.tags)
-    action = next(a for a in content.actions.values() if a.get("target") == "trainer_in_region")
+    action = next(a for a in content.actions.values() if a.get("target") == "npc_in_region")
     assert "inside a dungeon" in rules.requirements_met(action, mate, world, stranger.id)
     assert "away in" in rules.requirements_met(action, stranger, world, mate.id)
     stranger.controlled_by = "p-other"

@@ -41,16 +41,31 @@ def test_every_town_and_city_has_a_trainers_hall_with_masters_and_a_workshop_wit
         assert any(can_enchant(content, n) and n.workplace in workshops for n in world.npcs.values()), site.id
 
 
-def test_a_lesson_can_be_had_at_a_small_towns_hall(town):
-    world, content, hero = town
-    capital = world.sites["settlement:capital-capital"]
-    site, hall = next((s, p) for s, p in _places(world, "trainer_hall") if s.id != capital.id)
-    locations.put(world, hero, site.id, hall)
+def _desk_menu(world, content, hero, site, place):
+    locations.put(world, hero, site.id, place)
     locations.invalidate(world)
+    return [e for e in agents.player_menu(world, content, hero, adventure=True) if e["action"] == "learn_class"]
+
+
+def test_every_settlement_has_a_guild_desk_the_guild_hall_in_a_city_the_trainers_hall_in_a_town_the_town_hall_in_a_village(town):
+    from worldgod.reclass import desk_place
+    world, content, hero = town
     hero.wealth = 500.0
-    rows = [e for e in agents.player_menu(world, content, hero, adventure=True) if e["action"] == "learn_class" and e["target"]]
-    assert rows and all(world.npcs[e["target"]].workplace == hall for e in rows)
-    assert all(e["preview"]["verbs_gained"] is not None for e in rows)
+    hero.guild_card = hero.guild_card or "guild-capital"  # signed on once, at the adventurers' guild
+    kinds = {}
+    for settlement in world.settlements.values():
+        site = world.sites[f"settlement:{settlement.id}"]
+        desk = desk_place(world, content, site)
+        assert desk, site.id
+        kinds.setdefault(settlement.kind, set()).add(world.places[desk].kind)
+        rows = _desk_menu(world, content, hero, site, desk)
+        assert [e for e in rows if e["eligible"] and e["target"]], (site.id, [(e["target"], e["reason"]) for e in rows][:3])  # at their own settlement's desk a class is offered
+        assert all(e["where"] == world.places[desk].kind for e in rows)
+        elsewhere = next(p for p in site.places if world.places[p].kind == "market")
+        away = _desk_menu(world, content, hero, site, elsewhere)
+        assert len(away) == 1 and away[0]["target"] is None and not away[0]["eligible"] and away[0]["where"] == world.places[desk].kind  # one row says where the desk is
+    assert kinds == {"city": {"guild_hall"}, "town": {"trainer_hall"}, "village": {"hall"}}
+    assert [n for n in world.npcs.values() if world.places.get(n.workplace) is not None and world.places[n.workplace].kind == "trainer_hall"], "the retired masters are still there, as people"
 
 
 def test_the_enchanter_class_list_is_the_only_switch(town):

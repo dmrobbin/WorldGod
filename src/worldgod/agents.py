@@ -13,10 +13,10 @@ from .locations import here_ok, reachable, scope_for, site_of, temple_in_site, w
 from .schedule import shielded
 from .model import Candidate, World
 from .progression import proclaimable
-from .rules import coin_of, is_enemy, is_human, requirements_met
+from .rules import coin_of, is_enemy, is_human, requirements_met, venue_gap
 
 
-PROVIDER_KINDS = ("smith_in_region", "enchanter_in_region", "trainer_in_region", "healer_in_region")  # kinds that name a provider of a service
+PROVIDER_KINDS = ("smith_in_region", "enchanter_in_region", "healer_in_region")  # kinds that name a provider of a service
 
 
 def _cpu_may_deal_with(npc, other) -> bool:
@@ -55,16 +55,9 @@ def _candidate_targets(action: dict, npc, world: World) -> list[str | None]:
         ]
     if kind == "adjacent_region":
         return sorted(world.regions[npc.region].neighbors)
-    if kind == "trainer_in_region":  # anyone else here may teach; the rules decide who can afford and qualify
-        # the list for everyone of this class in this region is shared during a decision phase; only the asker is removed
-        if getattr(npc, "controlled_by", ""):  # a player learns only from a master who teaches at a hall (activities.teaches)
-            from .activities import teaches
-            return [o.id for o in people() if o.cls != npc.cls and o.id != npc.id and teaches(world, world.content, o)]
-        if scope != "region":
-            return [o.id for o in people() if o.cls != npc.cls and o.id != npc.id and _cpu_may_deal_with(npc, o)]
-        others = world.memo(("trainers", npc.region, npc.cls),
-                            lambda: [o.id for o in world.people_in(npc.region) if o.cls != npc.cls])
-        return [i for i in others if i != npc.id]
+    if kind == "class_to_take":  # a class the guild desk offers (reclass.py): a player's every class they qualify for and the next steps they do not yet, a CPU's every class it qualifies for and can pay for
+        from . import reclass
+        return reclass.options(world, world.content, npc)
     if kind == "smith_in_region":  # a person here who can enhance gear, other than the person asking
         return [o.id for o in people()
                 if o.id != npc.id and can_enhance(world.content, o) and _cpu_may_deal_with(npc, o)]
@@ -230,6 +223,10 @@ def player_menu(world: World, content, person, adventure: bool = False) -> list[
             # no one to deal with here: say where one is to be found, so the menu is never just silent
             entries.append({"action": action_id, "label": action.get("label", action_id), "target": None, "eligible": False,
                             "reason": where_to_find(world, content, kind)})
+        if kind == "class_to_take" and (not targets or venue_gap(action, person, world)):  # the desk is not open to them here: one row says why, not a row per class
+            targets = []
+            entries.append({"action": action_id, "label": action.get("label", action_id), "target": None, "eligible": False,
+                            "reason": requirements_met(action, person, world, None)})
         if not targets and kind == "companion_here":  # no one to ask here: say where fighters are to be found
             from .party import asking_place
             entries.append({"action": action_id, "label": action.get("label", action_id), "target": None, "eligible": False,
@@ -249,9 +246,16 @@ def player_menu(world: World, content, person, adventure: bool = False) -> list[
     for entry in entries:
         entry.update(for_entry(world, content, person, entry, memo))  # time, cost, and for a refusal what is missing and the next step
         entry["where"], entry["group"] = costs.where_of(content, entry["action"]), costs.group_of(content, entry["action"])
-        if content.actions[entry["action"]].get("effects", {}).get("lesson") and entry["target"] in world.npcs:  # what the class would do, before anything changes
+        if content.actions[entry["action"]].get("target") == "class_to_take":  # the desk is the guild hall, the trainers' hall or the town hall: the kind where this player stands, or where theirs is
+            from .reclass import desk_gap
+            entry["where"] = desk_gap(world, content, person) or (world.places[person.place].kind if person.place in world.places else entry["where"])
+        if content.actions[entry["action"]].get("effects", {}).get("lesson") and entry["eligible"] and entry["target"] in content.classes:  # what the class would do, before anything changes
             from .progression import preview
-            entry["preview"] = preview(world, content, person, world.npcs[entry["target"]].cls)
+            entry["preview"] = preview(world, content, person, entry["target"])
+        if content.actions[entry["action"]].get("target") == "class_to_take" and entry["target"] in content.classes:  # what the page groups the desk's list by
+            from .reclass import next_steps
+            spec = content.classes[entry["target"]]
+            entry["class"] = {"tier": spec.get("tier", "basic"), "caste": spec.get("caste", ""), "next": entry["target"] in next_steps(world, content, person)}
         handed = content.actions[entry["action"]].get("effects", {}).get("hand_over_gear")
         if handed:  # what a commission lets the player pick: the piece, the enchantment and the essence
             from .gear import commission_picker
@@ -302,16 +306,9 @@ def choose_action(npc, world: World, content, rng) -> tuple[Candidate | None, li
         # purse too small for this action rules out every target without asking each one (same reason, same result)
         purse_short = (coin_of(world, npc) < action.get("requires", {}).get("wealth_min", 0)
                        and not action.get("effects", {}).get("enhance"))  # a smith's enhance is paid by the piece's owner: asked per piece
-        by_class: dict = {}  # a trainer's answer depends only on their class (train_with: no requirements, one change of class)
-        trainer_action = action.get("target") == "trainer_in_region"
         for target_id in _candidate_targets(action, npc, world):
             if purse_short:
                 reason = "not enough gold"
-            elif trainer_action:
-                cls = world.npcs[target_id].cls
-                if cls not in by_class:
-                    by_class[cls] = requirements_met(action, npc, world, target_id)
-                reason = by_class[cls]
             else:
                 reason = requirements_met(action, npc, world, target_id)
             if reason is not None:

@@ -120,16 +120,9 @@ def test_the_service_tour(tour):
     _take("pray")
     _finish(world, content, hero)
 
-    # the trainers' hall: a lesson changes the class after the lesson's time
+    # the guild desk: a class they qualify for is taken up after the lesson's time (no master is needed, and the hall of the retired masters is no part of it)
     hero.level = 12
-    for _ in range(20):  # the masters keep their hours: wait for ten o'clock (a new face stops a wait, so ask again)
-        if 100 <= world.cycle % 240 < 160:
-            break
-        session.skip("p1", until={"hour": 10})
-    _at(world, hero, "trainer_hall")
-    # A master who did something at the market this window stood there (G10: a person on shift may step out for an action, and the next window's
-    # pass brings them back), and which master it was depends on the draws. The tour asks what the hall offers when its masters are at their posts.
-    locations.settle(world, content)
+    _at(world, hero, "guild_hall")
     lessons = [e for e in _view()["menu"] if e["action"] == "learn_class" and e["target"] and e["eligible"]]
     assert lessons, [(e["verb"], e["reason"], e["missing"]) for e in _view()["menu"] if e["action"] == "learn_class"] + [world.cycle, hero.shift, hero.trip, hero.asleep_until, hero.place]
     assert lessons[0]["preview"]["level_after"] == content.config["progression"]["reset_level"]
@@ -138,7 +131,7 @@ def test_the_service_tour(tour):
     if hero.shift is not None:  # the skip stopped early (a new face, a blow): the class is not changed until the lesson's time is up
         assert hero.shift["kind"] == "lesson" and hero.cls == was
     _finish(world, content, hero)
-    assert hero.cls == world.npcs[lessons[0]["target"]].cls
+    assert hero.cls == lessons[0]["target"]
 
     # the workshop: an enchantment commissioned with choices, done by the enchanter and collected
     shop = next(p for p in world.sites[CAPITAL].places if world.places[p].kind == "workshop" and any(n.workplace == p and can_enchant(content, n) for n in world.npcs.values()))

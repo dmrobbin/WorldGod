@@ -11,10 +11,10 @@
 kinds:
   trainer_hall:
     label: Trainers' hall
-    description: "Retired masters teach here. Ask one to show you their way of fighting, working or praying."
+    description: "Retired masters keep their old practice floor here and tell of their way of fighting, working or praying. A town's guild desk is kept here: take up a class you qualify for."
     staff: {tags: [trainer]}
     hours: [8, 18]
-    services: [teach_class]
+    services: [reclass]
     per_staff: 8
     names:
       with_feature: ["The {feature} {noun}", "{feature} {noun}", "The {adjective} {noun} of {feature}"]
@@ -94,7 +94,7 @@ kinds:
     description: "The adventurers' guild. Sign on, train, and sell what you bring back from the dungeons."
     staff: {}
     hours: [0, 24]
-    services: [enlist_guild, train_guild, sell_loot]
+    services: [enlist_guild, reclass, train_guild, sell_loot]
     names:
       with_feature: ["The {feature} {noun}", "{feature} {noun}", "The {adjective} {noun} of {feature}"]
       plain: ["The {adjective} {noun}"]
@@ -119,6 +119,7 @@ kinds:
     description: "Where the governor keeps the seal, the tax rolls and the council table."
     staff: {classes: [king, queen, chancellor, magistrate, steward, courtier, herald, young_noble, landed_squire]}
     hours: [8, 18]
+    services: [reclass]      # a village has no trainers' hall or guild hall: its guild desk is kept at the town hall
     per_staff: 15
     names:
       with_feature: ["The {feature} {noun}", "{feature} {noun}", "The {adjective} {noun} of {feature}"]
@@ -193,7 +194,7 @@ services:                 # a service is a conversation with a person in a place
   enchant_gear: {label: Enchant gear,    action: commission_enchant, provider_kind: enchanter_in_region}
   buy_potion:   {label: Buy a healing potion, action: buy_potion, provider_kind: healer_in_region}
   treat_wounds: {label: Treat wounds,    action: treat_wounds, provider_kind: healer_in_region}   # the healer mends what is missing, for a price by hit points (healing.py)
-  teach_class:  {label: Learn a class,   action: train_with,         provider_kind: trainer_in_region}
+  reclass:      {label: Learn a class,   action: learn_class}          # the guild desk: any class they qualify for (reclass.py); the trainers' hall teaches nothing now
   sleep_at_inn: {label: Rent a bed,      action: null, fee_to: keeper}   # an intent, not an action: the fee goes to the inn's keeper
   log_off:      {label: Stop playing here, action: null}                 # an intent: the character rests here until the player returns
   enlist_guild: {label: Join the guild,  action: null}     # the guild's own work (adventuring.enlist), not an action yet

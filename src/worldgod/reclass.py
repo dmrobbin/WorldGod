@@ -1,0 +1,112 @@
+"""Taking up a new class at the guild desk. A character who qualifies for a class may take it: there is no master to find and none to wait for.
+
+A player's character goes to the guild hall, signed on (the guild card), and picks a class from the desk's list: every class they qualify for,
+and the next steps from the classes they have been in that they do not qualify for yet, greyed with what is missing. The fee is the class's
+`training_cost`, paid to the guild. The lesson (half a day, `time.durations.learn_class`) is the same as it was with a master.
+A CPU person does the same with `train_with`: it goes to the guild hall if its settlement has one, and takes up a next step it qualifies for. Where the
+region has no guild the fee goes to the treasury (or the city's purse) instead: the desk is the rule, the guild's account is only where the fee lands.
+The retired masters in the trainers' halls remain as people; they teach nothing and gate nothing. Nothing here draws a random number."""
+from __future__ import annotations
+
+from . import counter
+from .money import purse_of, treasury_of
+from .progression import class_children, prerequisites_met, training_cost
+
+
+def learnable(content, cls_id: str) -> bool:
+    """A class a character can take: an ordinary one of a caste (a royal class is granted by proclamation, and the brood's classes have no caste)."""
+    spec = content.classes.get(cls_id)
+    return spec is not None and not spec.get("special") and bool(spec.get("caste"))
+
+
+def next_steps(world, content, person) -> list[str]:
+    """The classes that grow out of the ones this person is in or has been in (a basic class's advanced classes, an advanced class's epic ones), by id.
+    The page lists only these when the person does not qualify yet; a CPU person looks at only these."""
+    def compute():
+        held = {person.cls} | set(getattr(person, "class_history", None) or ())
+        out = {kid for cls in held if cls in content.classes for kid in class_children(content, cls)}
+        return sorted(kid for kid in out if kid != person.cls and learnable(content, kid))
+    return world.memo(("next_steps", person.cls, tuple(sorted(getattr(person, "class_history", None) or ()))), compute)
+
+
+DESKS = ("guild_hall", "trainer_hall", "hall")   # where a settlement's guild desk is, best first: a city's guild hall, a town's trainers' hall, a village's town hall
+
+
+def desk_kinds(content) -> list[str]:
+    """The kinds of place that keep a desk: those places.yaml gives the `reclass` service, best first."""
+    offered = {k for k, spec in ((getattr(content, "places", None) or {}).get("kinds") or {}).items() if "reclass" in (spec.get("services") or [])}
+    return [k for k in DESKS if k in offered]
+
+
+def desk_place(world, content, site) -> str:
+    """The place of this site that keeps the desk ("" if it has none)."""
+    for kind in desk_kinds(content):
+        found = next((p for p in site.places if world.places[p].kind == kind), "")
+        if found:
+            return found
+    return ""
+
+
+def desk_gap(world, content, person) -> str | None:
+    """None if a player's character stands at a desk; else the kind of place to go to (the best desk of their settlement, else the first kind)."""
+    kinds = desk_kinds(content)
+    here = world.places.get(person.place)
+    if not kinds or (here is not None and here.kind in kinds):
+        return None
+    site = world.sites.get(person.site)
+    if site is not None:
+        found = desk_place(world, content, site)
+        if found:
+            return world.places[found].kind
+    return kinds[0]
+
+
+def desk_refusal(world, content, person) -> str:
+    """Why a player's character cannot use the guild desk at all, or "": they are signed on (the guild card, from the adventurers' guild)."""
+    if not counter.signed_on(person):
+        return "sign on at the guild first"
+    return ""
+
+
+def options(world, content, person) -> list[str]:
+    """The classes the desk lists for this person: for a player every class they qualify for and then the next steps they do not qualify for yet
+    (nothing at all until they are signed on at a guild here); for a CPU person every class it qualifies for and can pay for."""
+    if getattr(person, "controlled_by", ""):
+        if desk_refusal(world, content, person):
+            return []
+        taking = [cid for cid in sorted(content.classes)
+                  if cid != person.cls and learnable(content, cid) and prerequisites_met(world, person, cid) is None]
+        return taking + [cid for cid in next_steps(world, content, person) if cid not in taking]
+    taught = world.memo(("learnable",), lambda: sorted(cid for cid in content.classes if learnable(content, cid)))
+    purse = person.wealth
+    return [cid for cid in taught if cid != person.cls and purse >= fee(content, cid) and prerequisites_met(world, person, cid) is None]
+
+
+def fee(content, cls_id: str) -> float:
+    return training_cost(content, cls_id)
+
+
+def desk_account(world, region_id: str):
+    """Where the fee lands: the region's guild, else the realm's treasury, else the city's purse."""
+    guild = counter.guild_of(world, region_id)
+    if guild is not None:
+        return ("guild", guild.id)
+    return treasury_of(world, region_id) or purse_of(world, region_id)
+
+
+def pay(world, content, person, cls_id: str, reason: str) -> float:
+    """The person pays the class's fee at the desk. Returns what was paid."""
+    from .money import person_account, transfer
+    cost = fee(content, cls_id)
+    account = desk_account(world, person.region)
+    if account is not None and cost > 0:
+        transfer(world, person_account(world, person), account, cost, reason)
+    return cost
+
+
+def refund(world, content, person, amount: float) -> None:
+    """A lesson that comes to nothing gives the fee back, as far as the desk still holds it."""
+    from .money import _balance, person_account, transfer
+    account = desk_account(world, person.region)
+    if account is not None and amount > 0:
+        transfer(world, account, person_account(world, person), min(amount, max(0.0, _balance(world, account))), "a lesson refunded")

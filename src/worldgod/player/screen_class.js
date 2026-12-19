@@ -1,4 +1,4 @@
-/* The cards: one dialog for everything that must be read before it is done. A class (a lesson from a master, or an offer from the realm),
+/* The cards: one dialog for everything that must be read before it is done. A class (a lesson at the guild desk, or an offer from the realm),
    signing on at the guild (its preview), and a commission at a workshop or smithy (the piece, the option and the essence to work with).
    Each shows what happens before anything changes. The dialog is a native <dialog>, so focus stays inside it while it is open.
    An offer is not decided by Esc; every other card is closed by Esc with nothing changed. */
@@ -63,9 +63,8 @@
     if (!entry || !entry.preview) return;
     const p = entry.preview;
     const mins = entry.time && entry.time.beats != null ? WG.minutesText(entry.time.beats) : '';
-    const who = entry.target_name || (entry.target ? WG.personName(entry.target) : '') || 'your master';
     current = {kind: 'learn', yes: () => { close(); return WG.actTimed('learn_class', entry.target == null ? null : entry.target, 'Learning'); }};
-    show('Learn ' + p.label + ' from ' + who,
+    show('Learn ' + p.label + ' at the guild desk',
       classCard(p) + '<p class="class-note">Lessons take ' + esc(mins || 'a while') + '. Nothing changes until the lessons are over; ' +
       'you can still choose not to go ahead.</p>',
       'Start the lessons', 'Keep my class');

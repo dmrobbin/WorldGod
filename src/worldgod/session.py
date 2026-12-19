@@ -1682,7 +1682,8 @@ def _watch(world, person, player_id: str, look_for_dungeons: bool = False) -> di
     goal = _first_goal(world, person, options) if options is not None else None
     mates = party.members(world, person.id)
     from .healing import wounds   # the hit points they really have: person.hp is -1 until they are first hurt, which is not a wound
-    return {"hp": round(wounds(world, person)[0], 6), "harm": person.cause_of_harm, "met": len(person.met or []), "dungeons": dungeons, "level": person.level,
+    hp, most = wounds(world, person)
+    return {"hp": round(hp, 6), "wound": round(max(0.0, most - hp), 6), "harm": person.cause_of_harm, "met": len(person.met or []), "dungeons": dungeons, "level": person.level,
             "levies": sum(1 for d in world.levies_due if tuple(d["dst"]) == ("person", person.id)),   # set up by them, paid on the slow tick
             "offers": {o["id"]: o for o in person.offers or []},                                 # a class offer, or an elder in a hunt
             "hungry": person.id in world.unfed,                                                  # could not buy their food on the weekly tick
@@ -1875,7 +1876,7 @@ def skip(player_id: str, until: dict | None = None, choose: dict | None = None) 
                 st["reason"], st["detail"] = "done", "You are out of the dungeon."
             elif hostile is not None:
                 st["reason"], st["detail"] = "attacked", hostile.text
-            elif after["hp"] != b["hp"] and (after["hp"] >= 0 and (b["hp"] < 0 or after["hp"] < b["hp"])) or after["harm"] != b["harm"]:
+            elif after["hp"] != b["hp"] and (after["hp"] >= 0 and (b["hp"] < 0 or after["wound"] > b["wound"] + 1e-6)) or after["harm"] != b["harm"]:  # hurt is more of them missing, not fewer hit points: a class change moves the most they can have
                 st["reason"], st["detail"] = "hurt", person.cause_of_harm or "they were hurt"
             elif opened:
                 st["reason"], st["detail"] = "dungeon", "a dungeon has opened"

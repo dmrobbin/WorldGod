@@ -74,6 +74,9 @@ def _players_piece(world: World, item_id) -> bool:
 
 def venue_gap(action: dict, actor, world: World) -> str | None:
     """The kind of place a player must be at for this action, if they are somewhere else (None: they are where it is done, or it needs no place)."""
+    if action.get("target") == "class_to_take" and getattr(actor, "controlled_by", "") and scope_for(world, actor, "venue") == "place":  # the guild desk: any settlement's (reclass.py)
+        from .reclass import desk_gap
+        return desk_gap(world, world.content, actor)
     venue = (action.get("player_venue") if getattr(actor, "controlled_by", "") else None) or action.get("venue")  # (`player_venue`: a place only a player's character is held to)
     if venue and getattr(actor, "controlled_by", "") and scope_for(world, actor, "venue") == "place":  # a player does it where it is done
         kinds = (getattr(world.content, "places", None) or {}).get("kinds", {})
@@ -139,11 +142,7 @@ def requirements_met(action: dict, actor, world: World, target_id: str | None = 
         reason = refusal(world, world.content, actor, target_id)
         if reason:
             return reason
-    if effects.get("lesson"):  # a lesson: the master teaches here, the character is free, and the class can be taken
-        from .activities import teaches
-        trainer = world.npcs.get(target_id)
-        if trainer is None or not teaches(world, world.content, trainer):
-            return "no master is teaching here"
+    if effects.get("lesson"):  # a lesson at the guild desk: the character is free, and the class can be taken (the desk's own rules are with class_to_take below)
         if actor.shift or actor.trip is not None or actor.asleep_until >= 0:
             return "you are busy"
     if effects.get("ask_along"):  # at the guild hall or an inn, a fighter who can come (party.problem says who cannot, and why)
@@ -443,17 +442,23 @@ def requirements_met(action: dict, actor, world: World, target_id: str | None = 
             return "not one of the living"
         if kind == "hostile_in_region" and not is_enemy(world, actor, target):
             return "not an enemy"
-    elif kind == "trainer_in_region":
-        trainer = world.npcs.get(target_id)
-        if trainer is None or not here_ok(world, actor, trainer, kind) or trainer.id == actor.id:
-            return "no trainer is here"
+    elif kind == "class_to_take":  # the guild desk (reclass.py): any class the character qualifies for, with no master to find
+        from . import reclass
+        if getattr(actor, "controlled_by", ""):
+            reason = reclass.desk_refusal(world, world.content, actor)
+            if reason:
+                return reason
+        if target_id is None:
+            return "there is no class to take up"
+        if not reclass.learnable(world.content, target_id):
+            return "no such class is taken up here"
         if actor.protected:
             return "the protected cannot change class"
-        if trainer.cls == actor.cls:
+        if target_id == actor.cls:
             return "already of that class"
-        if actor.wealth < training_cost(world.content, trainer.cls):  # the cheap check first: most candidates fail it
+        if actor.wealth < training_cost(world.content, target_id):  # the cheap check first: most candidates fail it
             return "cannot afford the training"
-        reason = prerequisites_met(world, actor, trainer.cls)
+        reason = prerequisites_met(world, actor, target_id)
         if reason is not None:
             return reason
     elif kind in ("stowed_gear", "worn_gear"):
@@ -498,7 +503,8 @@ def apply_effects(action: dict, actor, target_id: str | None, world: World, rng,
     region = world.regions[actor.region]
     target = world.npcs.get(target_id)
     who = _who(world, actor)
-    label = f"{who}: {action['label'].replace('{target}', target.name if target else 'a region')}"
+    named = target.name if target else (target_id.replace("_", " ") if target_id in world.content.classes else "a region")  # (a class at the guild desk is named by its words)
+    label = f"{who}: {action['label'].replace('{target}', named)}"
     subject = actor.faction if isinstance(actor, NPC) and actor.faction else ""
 
     lying_low = isinstance(actor, NPC) and actor.faction in world.laid_low
@@ -633,9 +639,9 @@ def apply_effects(action: dict, actor, target_id: str | None, world: World, rng,
         elif key == "hear_rumours":  # a player asks at the inn or reads the guild's board: dungeons they have not heard of become known to them
             from .rumours import hear
             result["heard"] = hear(world, world.content, actor, value)
-        elif key == "lesson":  # the coin goes to the master and the character is held for the lesson; the class comes when it ends (activities.py)
+        elif key == "lesson":  # the coin goes to the guild desk and the character is held for the lesson; the class comes when it ends (activities.py)
             from .activities import start_lesson
-            result.update(start_lesson(world, world.content, actor, world.npcs[target_id]))
+            result.update(start_lesson(world, world.content, actor, target_id))
         elif key == "ask_along":
             from . import party
             party.apply(world, world.content, actor.id, party.members(world, actor.id) + [target_id])
@@ -829,13 +835,11 @@ def apply_effects(action: dict, actor, target_id: str | None, world: World, rng,
             world.regions[actor.region].capacity += value["capacity"]
             result["improved"] = spot.name
         elif key == "change_class":
-            from .money import person_account, transfer
-            from .progression import change_class, training_cost
-            trainer = world.npcs[target_id]
-            cost = training_cost(world.content, trainer.cls)
-            transfer(world, person_account(world, actor), person_account(world, trainer), cost, "training")
-            change_class(world, world.content, actor, trainer.cls, world.cycle)
-            result["trained"] = trainer.cls
+            from . import reclass
+            from .progression import change_class
+            reclass.pay(world, world.content, actor, target_id, "training")  # the fee lands at the desk (the guild, else the realm's treasury)
+            change_class(world, world.content, actor, target_id, world.cycle)
+            result["trained"] = target_id
         elif key == "equip":
             result["equipped"] = [g.id for g in equip(world, actor)]
         elif key == "equip_piece":  # a player puts a stowed piece on; whatever was in that slot is put away

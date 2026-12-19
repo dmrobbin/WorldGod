@@ -20,7 +20,6 @@
   const GROUPS = [
     ['Craft and trade', ['smithy', 'workshop', 'market']],
     ['Work', ['guild_hall', 'barracks', 'gate']],
-    ['Learn', ['trainer_hall']],
     ['Rest', ['inn']],
     ['Civic', null],
   ];
@@ -29,7 +28,7 @@
     {id: 'gear', label: 'Improve gear', services: ['enhance_gear', 'enchant_gear']},
     {id: 'coin', label: 'Earn coin', services: [], note: 'odd jobs at a place that hires'},
     {id: 'sleep', label: 'Sleep', services: ['sleep_at_inn']},
-    {id: 'train', label: 'Train', services: ['teach_class']},
+    {id: 'train', label: 'Learn a class', services: ['reclass']},
     {id: 'heal', label: 'Heal', services: ['treat_wounds', 'buy_potion']},
   ];
 
@@ -56,7 +55,7 @@
   }
   // The menu entries the place screen (and the Actions window, in World mode) does not show: the place's own and the anywhere ones.
   WG.inPlace = function (e) { return e.where === 'anywhere' || belongsHere(e); };
-  // The busy line, in the engine's words for what the character is held at ("Learning pikeman from Master X", "Resting at The Inn").
+  // The busy line, in the engine's words for what the character is held at ("Learning pikeman at the guild desk", "Resting at The Inn").
   WG.busyText = function (loc) {
     const sh = loc && loc.shift;
     return sh ? (sh.label || 'Busy') + ' until ' + sh.until : '';
@@ -251,15 +250,29 @@
     all.forEach(e => { if (e.action !== 'hunt_wild') unique.push(e); else if (e === all.find(x => x.action === 'hunt_wild')) unique.push.apply(unique, hunts); });
     const people = {};
     unique.forEach(e => { people[e.action] = (people[e.action] || 0) + 1; });
-    return unique.map(e => (people[e.action] > 1 && e.target && e.action !== 'hunt_wild' ? Object.assign({}, e, {provider: WG.personName(e.target)}) : e))
+    return unique.map(e => (people[e.action] > 1 && e.target && e.action !== 'hunt_wild' && e.action !== 'learn_class' ? Object.assign({}, e, {provider: WG.personName(e.target)}) : e))
       .filter(e => !q || (verbName(e) + ' ' + (e.label || '')).toLowerCase().indexOf(q) >= 0);
+  }
+  // The guild desk's classes (learn_class with a class as its target): a long list, so it is folded into two groups, the next steps from the classes the
+  // character has been in (open, with what each still asks for) and every other class they qualify for (folded). Each group lists what is open first.
+  const TIER = {basic: 0, advanced: 1, epic: 2};
+  const isDeskClass = e => e.action === 'learn_class' && e.target != null;
+  function deskHtml(rows) {
+    const order = (a, b) => (a.eligible === b.eligible ? 0 : a.eligible ? -1 : 1) ||
+      ((TIER[a.class && a.class.tier] || 0) - (TIER[b.class && b.class.tier] || 0)) || String(verbName(a)).localeCompare(String(verbName(b)));
+    const next = rows.filter(e => e.class && e.class.next).sort(order);
+    const rest = rows.filter(e => !(e.class && e.class.next)).sort(order);
+    const group = (title, list, open) => list.length ?
+      '<details class="cluster"' + (open ? ' open' : '') + '><summary>' + esc(title) + ' · ' + list.length + '</summary><ul class="rows">' + list.map(verbRow).join('') + '</ul></details>' : '';
+    return group('Next steps in your line', next, true) + group('Other classes you qualify for', rest, !next.length);
   }
   function verbsHtml(q, which) {
     const list = verbList(q, which);
     if (!list.length) return which === 'anywhere' ? '' : '<p class="hint">Nothing to do here' + (q ? ' that matches' : '') + ' right now.</p>';
     // eligible rows first; the hunts stay one block in their band order (near, mid, far), a refused one among them rather than after them
     const top = e => e.eligible || e.action === 'hunt_wild';
-    return '<ul class="rows">' + list.filter(top).map(verbRow).join('') + list.filter(e => !top(e)).map(verbRow).join('') + '</ul>';
+    const desk = list.filter(isDeskClass), other = list.filter(e => !isDeskClass(e));
+    return '<ul class="rows">' + other.filter(top).map(verbRow).join('') + other.filter(e => !top(e)).map(verbRow).join('') + '</ul>' + (desk.length ? deskHtml(desk) : '');
   }
 
   // ---- People -------------------------------------------------------------------------------------------------------

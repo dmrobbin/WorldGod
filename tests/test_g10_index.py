@@ -127,7 +127,7 @@ def test_the_site_lists_of_the_other_kinds_match_here_ok(content):
     w = build_world(content, "demo")
     for _ in range(30):
         run_cycle(w, content, [])
-    kinds = ("smith_in_region", "enchanter_in_region", "healer_in_region", "trainer_in_region", "noble_in_region", "commoner_in_region", "npc_in_region")
+    kinds = ("smith_in_region", "enchanter_in_region", "healer_in_region", "noble_in_region", "commoner_in_region", "npc_in_region")
     assert all(locations.scope_for(w, next(iter(w.npcs.values())), k) == "site" for k in kinds), "the shipped rules put these kinds at the site"
     askers = [n for n in sorted(w.npcs.values(), key=lambda n: n.id) if not n.controlled_by][::7]
     outside = {(n.id, k): agents._candidate_targets({"target": k}, n, w) for n in askers for k in kinds}

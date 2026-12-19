@@ -34,6 +34,10 @@ smithy with a smith who has not arrived says so (done).
 
 ### 2.2 Trainers (`train_with`, service `teach_class`)
 
+> **Superseded 2026-12-19.** A class is no longer learned from a master. Any class a character qualifies for is taken up at the guild desk (`learn_class`,
+> service `reclass` at every settlement's guild desk (the guild hall, the trainers' hall or the town hall), target kind `class_to_take`, `src/worldgod/reclass.py`); the trainers' halls and their retired masters remain as
+> places and people and teach nothing. The notes below are the state before that change.
+
 Exists: a class change, at a trainer's hall (capital only: 1 hall, 5 masters) or from any person of another class.
 
 Missing against the pattern:

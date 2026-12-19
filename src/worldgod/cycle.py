@@ -471,6 +471,8 @@ def _describe(action: dict, actor, world: World, target_id: str | None) -> str:
         target_name = material_label(target_id).lower()
     elif target_id in ((world.content.config.get("knowledge") or {}).get("items") or {}):  # something read from the pack (lore.py)
         target_name = f"the {world.content.config['knowledge']['items'][target_id]['label'].lower()}"
+    elif target_id in world.content.classes:  # a class taken up at the guild desk (reclass.py)
+        target_name = target_id.replace("_", " ")
     # Player crimes are public news, so the thief stays anonymous. Hidden people stay unseen.
     if action.get("crime") and isinstance(actor, Player):
         actor_name = "A masked thief"

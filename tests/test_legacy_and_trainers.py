@@ -89,25 +89,22 @@ def test_legacy_is_kept_when_changing_class(content):
     assert person.legacy["martial"] == 1
 
 
-# --- tiers and trainers -------------------------------------------------------------------
+# --- tiers: no class waits on a trainer ---------------------------------------------------
 
-def test_a_basic_class_needs_no_trainer(content):
+def test_no_class_needs_a_trainer_any_more(content):
+    assert not hasattr(retirees, "trainer_for")  # a class is taken up at the guild desk (reclass.py) by anyone who qualifies for it
+
+
+def test_the_guild_trains_a_listed_class_with_no_trainer_alive(content):
+    from worldgod import adventuring
     world = fresh(content)
-    assert retirees.trainer_for(world, "swordsman")
-
-
-def test_an_advanced_class_needs_a_trainer_of_its_family(content):
-    world = fresh(content)
-    trainer = retirees.trainer_for(world, "shadowstalker")  # martial, advanced
-    assert trainer is not None and content.classes[trainer.cls]["family"] == "martial"
-
-
-def test_without_a_trainer_an_advanced_class_cannot_be_taught(content):
-    world = fresh(content)
-    for p in list(world.npcs.values()):
-        if "trainer" in p.tags and content.classes[p.cls].get("family") == "martial":
-            p.tags.remove("trainer")
-    assert retirees.trainer_for(world, "shadowstalker") is None
+    for p in world.npcs.values():
+        p.tags = [t for t in p.tags if t != "trainer"]
+    person = a_villager(world)
+    person.wealth = 100.0
+    guild = next(iter(world.guilds.values()))
+    trained = adventuring.train(world, content, guild, [person], 1)
+    assert trained == [person] and person.cls in content.config["guild"]["training"]
 
 
 # --- the retired masters ----------------------------------------------------------------

@@ -23,7 +23,7 @@ MEET_LIMIT = 12      # a room this full is a crowd: standing in it meets only th
 EVENING = (18, 22)   # adventurers spend the evening at the inn
 HOME_MARK = "/home:"
 BENCH_KINDS = ("smith_in_region", "enchanter_in_region", "healer_in_region")  # services done at a bench: the provider must be at work, and the work place open
-PERSON_TARGETS = ("npc_in_region", "human_in_region", "hostile_in_region", "trainer_in_region", "smith_in_region",
+PERSON_TARGETS = ("npc_in_region", "human_in_region", "hostile_in_region", "smith_in_region",
                   "enchanter_in_region", "healer_in_region", "commoner_in_region", "noble_in_region")
 
 
@@ -313,6 +313,14 @@ def _far_stand(ctx: _Pass, person) -> None:
             _stand(ctx.world, person, site, ctx.first(site, "square") or ctx.first(site, "inn") or site.places[0])
 
 
+def _venue_kinds(content, venue: str) -> list[str]:
+    """The kinds of place an action's venue can mean: the kind itself, or for "desk" the kinds that keep the guild desk, best first (reclass.py)."""
+    if venue == "desk":
+        from .reclass import desk_kinds
+        return desk_kinds(content)
+    return [venue]
+
+
 def _venue(ctx: _Pass, person, action: dict, target_id) -> None:
     """After an action: some actions send a person to the kind of place they are done at, or to their target. Only a person with
     nothing else to do: on shift they stay at work, and asleep they stay at home (the order of 6.1)."""
@@ -345,7 +353,7 @@ def _venue(ctx: _Pass, person, action: dict, target_id) -> None:
         if person.workplace in world.places:
             _stand(world, person, site, person.workplace)
         return
-    place = ctx.first(site, venue)
+    place = next((p for p in (ctx.first(site, k) for k in _venue_kinds(world.content, venue)) if p), "")
     if place:
         _stand(world, person, site, place)
 
@@ -486,7 +494,8 @@ def go_before(world, actor, action: dict, target_id) -> None:
     site = world.sites.get(site_of(actor))
     if site is None:
         return
-    place = actor.workplace if venue == "work" and actor.workplace in world.places else first_place(world, site, venue) if venue != "work" else ""
+    place = (actor.workplace if venue == "work" and actor.workplace in world.places
+             else next((p for p in (first_place(world, site, k) for k in _venue_kinds(world.content, venue)) if p), "") if venue != "work" else "")
     if place:
         put_here(world, actor, site.id, place)
 
