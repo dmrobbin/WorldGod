@@ -337,3 +337,13 @@ Archer skills that shared a name with the Ranger's are renamed (Pinning Shot →
 - **Warbow:** ★ Heavy Draw (1: +10% ranged skill attack with a two-handed bow), Arrow Hail (1: 70% to every foe), ★ Broad
   Arrows (8: area skills +10%), Fire Arrows (15: 80% to every foe, burn), ★ Barrage (22: area skills cost 20% less mana),
   Suppressing Fire (30: 60% to every foe, they act later for 1 turn).
+- **Marksman** (epic, from Sharpshooter 25): ★ Marksman's Calm (1: +10% ranged skill crit chance), Kill Shot (1: 200%,
+  300% below 30% HP), ★ Patient Aim (10: no attack last turn, next ranged skill crits), ★ Armour Seeker (20: ranged
+  skills ignore 25% armour), Marked for Death (35: party +20% to the foe, 3 turns), Bullseye (50: self, ranged skills
+  can't miss and +25%, 2 turns), Perfect Shot (100: 600%, always crits).
+- **Arrowstorm** (epic, from Warbow 25): ★ Endless Quiver (1: area skills 25% cheaper), Storm of Arrows (1: 100% to
+  every foe), ★ Saturation (10: each area skill +10% to the next, up to 30%), ★ Wide Spread (20: area skills +15%),
+  Burning Rain (35: 90% to every foe, burn and slow), Hail of Steel (50: self, single-target skills also hit every other
+  foe at 40%, 2 turns), Blot Out the Sun (100: 80% to every foe each turn for 3 turns, undodgeable).
+
+**Archer tree complete.**
