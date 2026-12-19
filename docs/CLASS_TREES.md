@@ -321,3 +321,19 @@ Kept as is; no front-row rule for now.
 **Engine need (G11): counters.** A `counter` status: when its holder dodges or takes a melee blow (not a spell, not a
 ranged weapon), they strike back at once at a set % of their damage, with no turn or mana cost; a counter never
 triggers another counter. Used by Riposte, Riposte Stance, Riposte Master, Riposte Perfected and Bladework.
+
+## Martial session 3: Archer tree (2026-12-18)
+
+**Archer** (new basic, bows only, back row). Advanced at Archer 10: Sharpshooter → Marksman, Warbow → Arrowstorm.
+Archer skills that shared a name with the Ranger's are renamed (Pinning Shot → Tether Shot, Volley → Arrow Hail).
+
+- **Archer:** ★ Archer's Eye (1: +5% ranged hit), ★ Power Shot (1: 150%), Crippling Shot (4: 90%, slow 2 turns), ★ Keep
+  Distance (7: 10% less melee damage taken while an ally stands in the front row), Double Shot (9: 2 hits at 70%),
+  ★ Quick Draw (12: +5% ranged skill crit chance), Tether Shot (15: 80%, root 2 turns), Covering Fire (18: party, foes
+  that attack the front row take an arrow for 40%, 2 turns).
+- **Sharpshooter:** ★ Dead Aim (1: +10% ranged skill crit damage), Called Shot (1: 180%, can't be dodged), ★ Weak Spot
+  (8: ranged skills ignore 10% armour), Headshot (15: 140%, stun 1 turn on a crit), ★ Focus (22: each turn hitting the
+  same foe, +10% to the next shot at it, up to 30%), Hawk's Gaze (30: self, +20% hit and +10% crit chance, 3 turns).
+- **Warbow:** ★ Heavy Draw (1: +10% ranged skill attack with a two-handed bow), Arrow Hail (1: 70% to every foe), ★ Broad
+  Arrows (8: area skills +10%), Fire Arrows (15: 80% to every foe, burn), ★ Barrage (22: area skills cost 20% less mana),
+  Suppressing Fire (30: 60% to every foe, they act later for 1 turn).
