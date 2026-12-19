@@ -420,8 +420,8 @@ Combo: attacks marked (+1) add a combo stack (max 5); finishers spend all stacks
   Seismic Slam (35: 120% to every foe, slow), Unbreakable (50: self, take 30% less damage, 2 turns), Titan's Fall (100:
   finisher on every foe at 200% +50% per stack).
 - **Martial Artist** (advanced, new: speed and flurries): ★ Flowing Stance (1: +8% dodge unarmed), Flurry of Blows (1:
-  3 hits at 40%, +1 combo per hit), ★ Inner Focus (8: combo stacks don't fade between fights in a dungeon run... no:
-  stacks last 1 turn longer before fading), Pressure Point (15: 90%, silence 1 turn, +1 combo), ★ Counter Stance (22:
+  3 hits at 40%, +1 combo per hit), ★ Inner Focus (8: combo stacks last 1 turn
+  longer before fading), Pressure Point (15: 90%, silence 1 turn, +1 combo), ★ Counter Stance (22:
   counter the first melee attack each turn at 70%), Hundred Fists (30: finisher, 6 hits at 30% +5% per stack each).
 - **Grandmaster** (epic, new): ★ Perfect Balance (1: +12% dodge, +10% hit), Palm Strike (1: finisher, 150% +30% per
   stack, ignores armour), ★ Way of the Fist (10: every 3rd skill is free and +1 extra combo), ★ Still Water (20: each
