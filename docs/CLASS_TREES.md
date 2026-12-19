@@ -301,3 +301,23 @@ Kept as is; no front-row rule for now.
 - **Ranger:** ★ Steady Aim (1: +8% ranged hit), Aimed Shot (1: 160%, act slightly later), ★ Hunter's Mark (8: +10% skill
   damage to the last foe hit), Pinning Shot (15: 100%, root 2 turns), ★ Skirmish Shot (22: a ranged skill right after a
   melee skill costs no mana), Volley (30: 70% to every foe).
+- **Shadow Lord** (epic, from Shadowstalker 25): ★ Shadow Lord's Veil (1: +10% dodge, start every fight hidden), Shadow
+  Strike (1: 180%, bleed if hidden), ★ Death in the Dark (10: +25% skill crit damage while hidden), ★ Vanishing Lord (20:
+  a foe felled by your skill hides you again), Smoke Veil (35: party, each ally hidden until they act), Shadow Dance (50:
+  3 hits at 80% on random foes, each counted as from hiding), Death Mark (100: kills a foe below 25% HP; otherwise 300%).
+- **Blade Virtuoso** (epic, from Fencing Master 25): ★ Virtuoso's Poise (1: +10% dodge and +10% hit against melee),
+  Perfect Thrust (1: 170%, can't be dodged or parried), ★ Riposte Perfected (10: counters deal 120% and can crit),
+  ★ Read the Blade (20: after a foe attacks you, your next skill on it +20%), Disarm (35: 100%, the foe deals 30% less for
+  2 turns), Bladework (50: self, counter every melee attack for 2 turns), **Perfect Duel** (100: the Virtuoso and one foe
+  can only target each other for 3 turns; no one else can hit either; +50% damage to it; ends early if it falls. Daryl
+  chose this full version).
+- **Deadeye** (epic, from Ranger 25): ★ Eagle Eye (1: +10% ranged skill crit chance), Piercing Arrow (1: 150%, ignores
+  armour, also hits the foe behind), ★ Patient Hunter (10: no attack last turn, next ranged skill +30%), ★ Long Shot (20:
+  ranged skills ignore 15% of ward and armour), Rain of Arrows (35: 90% to every foe, slowed), Steady Breath (50: self,
+  every ranged skill crits for 2 turns), One Shot (100: 500%, can't miss).
+
+**Rogue tree complete.**
+
+**Engine need (G11): counters.** A `counter` status: when its holder dodges or takes a melee blow (not a spell, not a
+ranged weapon), they strike back at once at a set % of their damage, with no turn or mana cost; a counter never
+triggers another counter. Used by Riposte, Riposte Stance, Riposte Master, Riposte Perfected and Bladework.
