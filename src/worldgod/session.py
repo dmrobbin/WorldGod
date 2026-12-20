@@ -936,7 +936,7 @@ def combat_act(player_id: str, action: dict, wait: float = 4.0) -> dict:
         if action.get("choice") not in view["prompt"].get("options", []):
             raise ValueError(f"{action.get('choice')!r} is not an answer to this room's question")
     else:
-        if kind not in ("blow", "ability", "brace", "retreat", "potion"):
+        if kind not in ("blow", "ability", "brace", "retreat", "potion", "scroll"):
             raise ValueError(f"{kind!r} is not a choice in combat")
         options = view.get("options", {})
         if kind == "blow" and action.get("target") not in {t["key"] for t in view["targets"]}:
@@ -948,6 +948,14 @@ def combat_act(player_id: str, action: dict, wait: float = 4.0) -> dict:
                 raise ValueError("this character has no potion to drink")
             if action.get("target") not in options.get("potion_targets", []):
                 raise ValueError("that person is not in reach of a potion")
+        if kind == "scroll":
+            scroll = next((a for a in view.get("scrolls", []) if a.get("id") == action.get("scroll")), None)
+            if scroll is None:
+                raise ValueError("this character has no such scroll")
+            if not scroll.get("usable"):
+                raise ValueError(f"this character cannot read {scroll.get('label', 'that scroll')} right now")
+            if action.get("target") not in scroll.get("targets", []):
+                raise ValueError("that target is not in reach of the scroll")
         if kind == "ability":
             ability = next((a for a in view.get("abilities", []) if a.get("id") == action.get("ability")), None)
             if ability is None:

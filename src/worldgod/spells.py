@@ -41,10 +41,32 @@ def level_needed(content, spell_id: str) -> int:
     return int(content.config["spells"]["tier_level"][content.spells[spell_id]["tier"]])
 
 
+def has_spell_book(content, person) -> bool:
+    """Whether the person has a Spell book skill (any class's: a skill that grants spell picks). A book can teach a spell to anyone, but only
+    someone with the skill can cast what they know."""
+    return any(content.skills.get(sid, {}).get("spell_picks", 0) > 0 for sid in person.skills)
+
+
 def castable(content, person) -> list[str]:
-    """The spells the person can cast now: every spell they know, at the level its tier needs. A spell carried over
+    """The spells the person can cast now: every spell they know, at the level its tier needs, if they have a Spell book skill. A spell carried over
     from another line stays castable; only picks are limited to the lists the class draws on (usable_by)."""
+    if not has_spell_book(content, person):
+        return []
     return [s for s in person.known_spells if s in content.spells and person.level >= level_needed(content, s)]
+
+
+def uncastable(content, person) -> dict[str, str]:
+    """The spells the person knows and cannot cast now, each with the reason in words: {spell id: "Needs the Spell book skill."}. They stay in the book."""
+    book = has_spell_book(content, person)
+    out = {}
+    for s in person.known_spells:
+        if s not in content.spells:
+            continue
+        if not book:
+            out[s] = "Needs the Spell book skill."
+        elif person.level < level_needed(content, s):
+            out[s] = f"Needs level {level_needed(content, s)}."
+    return out
 
 
 def focus_multiplier(content, tiers: int) -> float:

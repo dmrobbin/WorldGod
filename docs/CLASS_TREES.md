@@ -442,7 +442,7 @@ turn takes a hit before it acts.
   Halberd Thrust (15: 170%, pierces to the foe behind), ★ Bulwark of Steel (22: Set hits 150% and can stun), Whirling
   Polearm (30: 90% to every foe).
 - **Dragoon** (epic, new: leaping strikes): ★ Sky Lancer (1: +12% skill attack with polearms), Jump (1: leave the fight
-  for 1 turn, untargetable, then land for 250%), ★ Dragon's Reach (10: effect to be redefined; Reach alone now covers the back row), ★ Aerial
+  for 1 turn, untargetable, then land for 250%), ★ Dragon's Reach (10: strike from above: +15% hit against back-row foes), ★ Aerial
   Mastery (20: Jump can't be countered and ignores 20% armour), Lance Charge (35: 180%, act first next turn), Dragon
   Dive (50: Jump lands on every foe at 150%), Dragonfall (100: Jump for 2 turns, land for 500% on one foe and 150% on the
   rest).

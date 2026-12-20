@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import re
 
-from . import costs, knowledge, locations, schedule, travel
+from . import costs, knowledge, locations, schedule, spellbooks, travel
 from .dungeon import foes_of
 from .money import burn, coins, person_account, transfer, treasury_of
 from .names import upfirst
@@ -203,13 +203,13 @@ def items(content) -> dict:
 
 def item_label(content, item_id: str) -> str | None:
     spec = items(content).get(item_id)
-    return spec["label"] if spec else None
+    return spec["label"] if spec else spellbooks.label(content, item_id)
 
 
 def carried(content, person) -> list:
-    """The readable items in the pack, sorted: [item id]."""
+    """The readable items in the pack, sorted: [item id]. The map and the guide, and the spell books (a scroll is cast in a fight, not read)."""
     pack = person.inventory or {}
-    return sorted(i for i in items(content) if pack.get(i, 0) >= 1)
+    return sorted([i for i in items(content) if pack.get(i, 0) >= 1] + spellbooks.carried(content, person, "book"))
 
 
 def price(content, item_id: str) -> float:
@@ -250,6 +250,8 @@ def _map_region(world, person):
 
 
 def read_refusal(world, content, reader, item_id: str) -> str:
+    if spellbooks.parse(content, item_id) is not None:
+        return spellbooks.read_refusal(content, reader, item_id)
     if item_id not in items(content) or (reader.inventory or {}).get(item_id, 0) < 1:
         return "you do not carry that"
     if item_id == "traveller_map" and _map_region(world, reader)[0] is None:
@@ -261,7 +263,9 @@ def read_refusal(world, content, reader, item_id: str) -> str:
 
 def read(world, content, reader, item_id: str) -> str:
     """Use the item up and learn what it holds. A traveller's map shows the zones and settlements of one country next door; a field guide opens
-    an entry in the bestiary for every foe of the dungeons the reader knows of."""
+    an entry in the bestiary for every foe of the dungeons the reader knows of; a spell book teaches its spell."""
+    if spellbooks.parse(content, item_id) is not None:
+        return spellbooks.read(content, reader, item_id)
     reader.inventory[item_id] -= 1
     label = item_label(content, item_id)
     if item_id == "traveller_map":
@@ -396,8 +400,13 @@ def pack_view(world, content, person) -> list:
     out = []
     for item_id in carried(content, person):
         reason = read_refusal(world, content, person, item_id)
-        out.append({"id": item_id, "label": item_label(content, item_id), "blurb": items(content)[item_id].get("blurb", ""),
+        found = spellbooks.parse(content, item_id)
+        blurb = f"Teaches {content.spells[found[1]]['label']} to whoever reads it. Casting it needs a Spell book skill." if found else items(content)[item_id].get("blurb", "")
+        out.append({"id": item_id, "label": item_label(content, item_id), "blurb": blurb,
                     "count": int(person.inventory.get(item_id, 0)), "can_read": not reason, "reason": reason})
+    for item_id in spellbooks.carried(content, person, "scroll"):   # a scroll is kept in the pack and cast from the Items group in a fight
+        out.append({"id": item_id, "label": item_label(content, item_id), "blurb": f"Casts {content.spells[spellbooks.parse(content, item_id)[1]]['label']} once, in a fight, at no mana. It needs no Spell book skill.",
+                    "count": int(person.inventory.get(item_id, 0)), "can_read": False, "reason": spellbooks.read_refusal(content, person, item_id)})
     return out
 
 

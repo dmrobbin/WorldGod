@@ -109,6 +109,8 @@ def resolve(world, content, dungeon, party, cycle: int, index: int, n: int, ches
         if seat is not None:
             _tell(seat, party, index, n, "result", result, room_label)
         return result
+    if chest["kind"] == "spell":
+        return _resolve_spell(world, content, dungeon, party, cycle, index, n, chest, standing, room_label, result, names, player_in, seat, me)
     item = chest["item"]
     piece = piece_of(world, item)
     label = gear.label(piece)
@@ -139,6 +141,41 @@ def resolve(world, content, dungeon, party, cycle: int, index: int, n: int, ches
     return result
 
 
+def _resolve_spell(world, content, dungeon, party, cycle, index, n, chest, standing, room_label, result, names, player_in, seat, me) -> dict:
+    """A spell book or a scroll is rolled for like a piece of gear. Only a player's character reads a book or casts from a scroll (a computer member
+    has no use for either), so a party of computer members leaves it where it lies. A player Needs a book that teaches them something and Greeds a
+    scroll; a book they already know can be Greeded to sell."""
+    from . import spellbooks
+    item_id = chest["item_id"]
+    kind, spell = spellbooks.parse(content, item_id)
+    label = spellbooks.label(content, item_id)
+    choices, fits = {}, {}
+    for person in standing:
+        player = bool(getattr(person, "controlled_by", ""))
+        known = spell in person.known_spells
+        fits[person.id] = "scroll" if kind == "scroll" else ("known" if known else "new")
+        choices[person.id] = (NEED if fits[person.id] == "new" else GREED) if player else PASS
+    if seat is not None and me is not None and me.id in choices:
+        prompt = {"id": f"{party.id}-{index}-loot-{n}-claim", "kind": "room", "room": index, "room_kind": "loot", "stage": "claim", "label": room_label,
+                  "question": "claim " + label, "options": [NEED, GREED, PASS], "default": PASS,
+                  "item": {"label": label, "category": "spell " + kind, "grade": content.spells[spell]["tier"], "value": round(spellbooks.price(content, item_id), 1),
+                           "epic": False, "slot": "", "wearing": "", "fit": fits[me.id], "spell": spell},
+                  "members": [{"id": p.id, "name": p.name, "you": p.id == me.id} for p in standing]}
+        answer = seat.ask(prompt)
+        choices[me.id] = answer.get("choice") if answer.get("choice") in (NEED, GREED, PASS) else PASS
+    rng = random.Random(f"{world.seed}:loot:{dungeon.id}:{party.id}:{cycle}:{index}:{n}")
+    rolls, winner = roll_for(rng, choices, [p.id for p in standing])
+    rows = {r["id"]: r for r in rolls}
+    result.update(kind="spell", label=label, item_id=item_id, category="spell " + kind, material="", grade=content.spells[spell]["tier"], enhancement=0,
+                  value=round(spellbooks.price(content, item_id), 1), winner=winner, winner_name=names.get(winner, ""), left_behind=winner is None,
+                  need_won=bool(winner and choices[winner] == NEED),
+                  rolls=[{"id": p.id, "name": p.name, "choice": choices[p.id], "fit": fits[p.id], "roll": rows[p.id]["roll"] if p.id in rows else None,
+                          "again": rows[p.id].get("again", []) if p.id in rows else [], "won": p.id == winner} for p in standing])
+    if seat is not None:
+        _tell(seat, party, index, n, "result", result, room_label)
+    return result
+
+
 def _tell(seat, party, index: int, n: int, stage: str, result: dict, room_label: str) -> None:
     """Show the player what came of the chest (every roll and who won) and wait for them to go on."""
     seat.ask({"id": f"{party.id}-{index}-loot-{n}-{stage}", "kind": "room", "room": index, "room_kind": "loot", "stage": stage, "label": room_label,
@@ -146,7 +183,16 @@ def _tell(seat, party, index: int, n: int, stage: str, result: dict, room_label:
 
 
 def award(world, content, dungeon, chest: dict, result: dict) -> Gear | None:
-    """Give a won item to its winner as a piece of gear (stowed: it is theirs to put on). Returns the piece."""
+    """Give a won item to its winner as a piece of gear (stowed: it is theirs to put on). Returns the piece. A won spell book or scroll goes into the
+    winner's pack instead (spellbooks.give) and no piece comes back."""
+    if result.get("kind") == "spell" and result.get("winner"):
+        from . import spellbooks
+        winner = world.npcs.get(result["winner"])
+        if winner is not None:
+            if winner.inventory is None:
+                winner.inventory = {}
+            spellbooks.give(winner, result["item_id"])
+        return None
     if result.get("kind") != "item" or not result.get("winner"):
         return None
     zone = world.zones.get(dungeon.zone)

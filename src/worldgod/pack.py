@@ -9,7 +9,7 @@ A row: {"id", "group", "label", "count", "unit", "value", "blurb", "can_use", "u
 """
 from __future__ import annotations
 
-from . import costs, counter, lore, refusals
+from . import costs, counter, lore, refusals, spellbooks
 from .healing import wounds
 
 GROUPS = ("materials", "consumables", "readables", "other")
@@ -38,6 +38,8 @@ def rows(world, content, person) -> list:
     inventory = person.inventory or {}
     out = []
     for item in counter.sellable(world, content, person):
+        if spellbooks.parse(content, item) is not None:   # books and scrolls are shown with the readables below
+            continue
         count = round(float(inventory[item]), 2)
         unit = round(price(world, person.region, item), 2) if person.region in world.regions else 0.0
         out.append({"id": item, "group": "materials", "label": counter.label(item), "count": count, "unit": unit, "value": round(count * unit, 1),
@@ -66,9 +68,14 @@ def rows(world, content, person) -> list:
     for read in lore.pack_view(world, content, person):
         row = {"id": read["id"], "group": "readables", "label": read["label"], "count": read["count"], "unit": 0.0, "value": 0.0, "blurb": read["blurb"],
                "can_use": read["can_read"], "use": read["reason"] or None, "step": None}
+        if spellbooks.parse(content, read["id"]) is not None:   # a book or a scroll: the market board buys it whole, at a share of its price
+            row["unit"] = round(spellbooks.sale_price(content, read["id"]), 2)
+            row["value"] = round(row["unit"] * read["count"], 1)
         if read["can_read"]:
             info = costs.describe(world, content, person, "read_lore", read["id"])
             row["step"] = {"kind": "action", "action": "read_lore", "target": read["id"], "time": info["time"], "cost": info["cost"], "label": f"Read {read['label'].lower()}"}
+        elif spellbooks.parse(content, read["id"]) is not None:
+            row["step"] = _sell_step(world, content, person, read["id"])
         out.append(row)
     known = {r["id"] for r in out}
     for item, qty in sorted(inventory.items()):

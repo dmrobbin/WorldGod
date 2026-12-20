@@ -27,7 +27,7 @@ from __future__ import annotations
 
 import random
 
-from . import dungeon_ops, instance, maps, power, ranks
+from . import dungeon_ops, instance, maps, power, ranks, spellbooks
 from .names import title_case
 from .dungeon import foe_names, foes_of, has_hoard, has_trap
 from .combat import Combatant, camp_gain, combatant_of_monster, combatant_of_person, fight
@@ -236,6 +236,8 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
                         people[key].inventory[combat_cfg["potion_item"]] = max(
                             0, people[key].inventory.get(combat_cfg["potion_item"], 0) - result.potions_used[key])
                         fighters[key].potions = int(people[key].inventory.get(combat_cfg["potion_item"], 0))
+                    if key in result.scrolls_used:
+                        spellbooks.spend(content, people[key], result.scrolls_used[key])
                     settle(key)
             xp_before = dict(xp_earned)
             for f, foe_key in zip(group, foe_keys):
@@ -486,7 +488,7 @@ def _settle_chests(world, content, dungeon, opened: list, members: list, record:
                 record["log"].append(f"The dungeon can only pay {paid:.1f} of the chest's {chest['value']:.1f} gold.")
         elif result.get("winner"):
             piece = loot.award(world, content, dungeon, chest, result)
-            record.setdefault("won", []).append({"id": piece.id, "label": result["label"], "winner": result["winner"], "winner_name": result["winner_name"],
+            record.setdefault("won", []).append({"id": piece.id if piece is not None else result["item_id"], "label": result["label"], "winner": result["winner"], "winner_name": result["winner_name"],
                                                  "grade": result["grade"], "value": result["value"]})
         else:
             dungeon.rooms[index].chests.append(chest)  # no one wanted it: the dungeon keeps it

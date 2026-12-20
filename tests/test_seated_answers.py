@@ -101,6 +101,19 @@ def test_an_ability_is_taken_only_when_the_turn_lists_it_as_usable_and_in_reach(
     assert seat.actions.get_nowait() == {"kind": "ability", "ability": "mend", "target": "ann"}
 
 
+def test_a_scroll_is_taken_only_when_the_turn_lists_it_and_the_target_is_in_reach(started):
+    seat = _seat()
+    _turn(seat)
+    seat.view["scrolls"] = [{"id": "spark_dart", "label": "Spark Dart", "mp": 0, "usable": True, "targets": ["orc"], "qty": 1, "scroll": True}]
+    with pytest.raises(ValueError):
+        session.combat_act("p1", {"kind": "scroll", "scroll": "ember", "target": "orc"})  # not a scroll the turn lists
+    with pytest.raises(ValueError):
+        session.combat_act("p1", {"kind": "scroll", "scroll": "spark_dart", "target": "tess"})  # an ally is not in its reach
+    assert seat.actions.empty()
+    session.combat_act("p1", {"kind": "scroll", "scroll": "spark_dart", "target": "orc"})
+    assert seat.actions.get_nowait() == {"kind": "scroll", "scroll": "spark_dart", "target": "orc"}
+
+
 def _fighter(key, side, hp=20.0, attack=5.0, speed=5.0, potions=0):
     return Combatant(key=key, name=key.title(), side=side, hp=hp, max_hp=hp, attack=attack, armour=0.0, speed=speed,
                      potions=potions)

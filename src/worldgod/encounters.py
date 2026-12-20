@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import random
 
-from . import locations, wild
+from . import locations, spellbooks, wild
 from .model import Event
 from .wild import band_for_steps, steps_from_settlement, wild_in_zone
 
@@ -79,6 +79,7 @@ def settle(world, content, person, rep: dict, rng, intro: str) -> str:
         if used:
             item = content.config["combat"]["potion_item"]
             who.inventory[item] = max(0, who.inventory.get(item, 0) - used)
+        spellbooks.spend(content, who, result.scrolls_used.get(who.id))
     won = result.winner == "party"
     gained: dict = {}  # what the fight paid each of the party, for the page's conclusion (combat.set_rewards)
     from .lore import learn_wild

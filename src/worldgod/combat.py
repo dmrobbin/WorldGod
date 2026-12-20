@@ -82,6 +82,7 @@ class Combatant:
     abilities: list = field(default_factory=list)  # ability ids the fighter can use
     locked: dict = field(default_factory=dict)     # ability id -> why it cannot be used now (the weapon it asks for is not in hand): shown greyed, never chosen
     focus: dict = field(default_factory=dict)      # spell id -> power multiplier from its focus
+    scrolls: dict = field(default_factory=dict)    # spell id -> scrolls carried (each is cast once at no mana from the Items group; a computer never reads one)
     status: dict = field(default_factory=dict)     # status name -> {"turns": n, "amount": x}
     level: int = 0           # the fighter's level (0 when the source has none, as a dungeon's monsters); shown in the line-up, never used by the rules
     boss: bool = False       # a dungeon's boss: its next move is telegraphed (docs/COMBAT_FEEL.md, step 5)
@@ -100,6 +101,7 @@ class Result:
     loot: dict[str, float]                        # materials taken from the foes that fell
     mp: dict[str, float] = field(default_factory=dict)            # mana left, by key
     abilities_used: dict[str, int] = field(default_factory=dict)  # ability uses, by key
+    scrolls_used: dict[str, dict[str, int]] = field(default_factory=dict)  # scrolls read, by key and spell id
     killers: dict[str, str] = field(default_factory=dict)         # fallen key -> the key of who landed the killing blow
 
 
@@ -264,7 +266,11 @@ def combatant_of_person(world, person, side: str = "party") -> Combatant:
             locked[spec["ability"]] = needs_line(content, required_weapons(content, sid))  # shown greyed with the reason, never chosen
 
     from .spells import castable, focus_multiplier
-    abilities += [s for s in castable(content, person) if s not in abilities]  # known spells the level allows
+    from .spellbooks import scrolls_of
+    abilities += [s for s in castable(content, person) if s not in abilities]  # known spells the level allows, to someone with a Spell book skill
+    from .spells import uncastable
+    for spell, why in uncastable(content, person).items():   # a known spell that cannot be cast now is in the list, greyed, with the reason
+        locked.setdefault(spell, why)
     focus = {s: focus_multiplier(content, n) for s, n in person.focus.items() if s in abilities}
     from .monsters import armour_from_growth
     armour += mutation_effects(world, person).get("armour_flat", 0.0) + armour_from_growth(content, person)  # monsters: flat armour
@@ -309,6 +315,7 @@ def combatant_of_person(world, person, side: str = "party") -> Combatant:
         mp_max=mp_max,
         abilities=abilities,
         locked=locked,
+        scrolls=scrolls_of(content, person),
         focus=focus,
         level=int(person.level),
         rank=getattr(person, "rank", "") or "",
@@ -718,6 +725,7 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
     fallen: list[str] = []
     potions_used: dict[str, int] = {}
     abilities_used: dict[str, int] = {}
+    scrolls_used: dict[str, dict[str, int]] = {}
     killers: dict[str, str] = {}
     loot: dict[str, float] = {}
     rounds = 0
@@ -969,10 +977,11 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
             return _alive(allies)
         return [target]
 
-    def use(c: Combatant, ability_id: str, target: Combatant, allies, enemies) -> None:
+    def use(c: Combatant, ability_id: str, target: Combatant, allies, enemies, free: bool = False) -> None:
         spec = content.abilities[ability_id]
         tape.begin(c, "ability", ability_id, spec.get("label", ability_id))
-        c.mp -= spec["mp"]
+        if not free:   # a scroll costs no mana
+            c.mp -= spec["mp"]
         abilities_used[c.key] = abilities_used.get(c.key, 0) + 1
         power = ability_power(c, spec)
         kind = spec["kind"]
@@ -1136,6 +1145,12 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
             if action is not None:
                 if action[0] == "ability" and actor.mp >= content.abilities[action[1]]["mp"]:
                     use(actor, action[1], action[2], allies, enemies)
+                elif action[0] == "scroll" and actor.scrolls.get(action[1], 0) > 0 and action[1] in content.spells and not _has(actor, "silence"):
+                    actor.scrolls[action[1]] -= 1
+                    scrolls_used.setdefault(actor.key, {})
+                    scrolls_used[actor.key][action[1]] = scrolls_used[actor.key].get(action[1], 0) + 1
+                    log.append(f"{actor.name} reads a scroll of {content.spells[action[1]]['label']}.")
+                    use(actor, action[1], action[2], allies, enemies, free=True)
                 elif action[0] == "blow" and _alive(enemies):
                     tape.begin(actor, "blow", "blow", "blow")
                     blow(actor, action[1])
@@ -1212,7 +1227,7 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
     return Result(
         winner=winner, rounds=rounds, log=log,
         hp={f.key: f.hp for f in fighters}, potions_used=potions_used, fallen=fallen, loot=loot,
-        mp={f.key: f.mp for f in fighters}, abilities_used=abilities_used, killers=killers,
+        mp={f.key: f.mp for f in fighters}, abilities_used=abilities_used, scrolls_used=scrolls_used, killers=killers,
     )
 
 
@@ -1324,15 +1339,17 @@ def party_seat(world, people) -> object | None:
     return None
 
 
-def ability_views(abilities: dict, actor, allies, enemies, cfg: dict | None = None) -> list[dict]:
+def ability_views(abilities: dict, actor, allies, enemies, cfg: dict | None = None, ids: list | None = None, free: bool = False) -> list[dict]:
     """The actor's own abilities, in the order their skills list them, for the seat: each with its label, its mp cost,
     whether the actor can use it now (silence and mana both count), and the keys it may take this turn. A harmful
     ability reaches the standing foes, a healing or buffing one the standing allies, a self-only one only the actor.
     With the combat config (cfg) each also says what it would do: `reason` when it is not usable (in words), and `estimate`, per target: the
     hit chance and the damage range of a damaging ability (strike_estimate), the hit chance of a debuff, or `heal` for a healing one."""
     views = []
-    for ability_id in actor.abilities:
+    for ability_id in (actor.abilities if ids is None else ids):   # `ids` and `free` are for the scrolls: the spells named, at no mana
         spec = abilities[ability_id]
+        if free:
+            spec = {**spec, "mp": 0}
         if spec["target"] in ("one_enemy", "all_enemies"):
             targets = [f.key for f in _alive(enemies)]
         elif spec["target"] in ("one_ally", "all_allies"):
@@ -1342,6 +1359,8 @@ def ability_views(abilities: dict, actor, allies, enemies, cfg: dict | None = No
         view = {"id": ability_id, "label": spec.get("label", ability_id), "mp": spec["mp"],
                 "usable": actor.mp >= spec["mp"] and not _has(actor, "silence"), "targets": targets,
                 "description": spec.get("description", "")}  # what it does, in words ('' until written: docs/DESCRIPTIONS_TODO.md)
+        if spec.get("spell"):   # the combat screen's Spell book command lists these apart from the skills
+            view["spell"] = True
         if spec["target"] in ("all_enemies", "all_allies"):  # hits every standing foe or ally: no target to pick
             view["area"] = True
         if cfg is not None:
@@ -1359,7 +1378,7 @@ def ability_views(abilities: dict, actor, allies, enemies, cfg: dict | None = No
             elif spec["kind"] == "heal":
                 view["heal"] = int(round(ability_power(actor, spec)))
         views.append(view)
-    for ability_id, reason in actor.locked.items():  # a skill the weapon in hand cannot use: in the list, greyed, with the reason
+    for ability_id, reason in (actor.locked.items() if ids is None else ()):  # a skill the weapon in hand cannot use: in the list, greyed, with the reason
         spec = abilities[ability_id]
         views.append({"id": ability_id, "label": spec.get("label", ability_id), "mp": spec["mp"], "usable": False, "targets": [],
                       "description": spec.get("description", ""), **({"reason": reason} if cfg is not None else {})})
@@ -1382,6 +1401,8 @@ def _seat_turn(seat, everyone: list[Combatant], cfg: dict, can_flee: bool = True
             "potion_targets": hurt,
         }
         seat.abilities = ability_views(abilities, actor, allies, enemies, cfg) if abilities is not None else []
+        seat.scrolls = [{**v, "qty": actor.scrolls[v["id"]], "scroll": True}   # the Items group: each scroll carried, cast once at no mana
+                        for v in ability_views(abilities, actor, allies, enemies, cfg, ids=sorted(s for s, n in actor.scrolls.items() if n > 0), free=True)] if abilities is not None else []
         seat.estimates = {"blow": {e.key: strike_estimate(cfg, actor, e, actor.attack, actor.attack_type, mod=row_mod(cfg, actor, e, everyone, actor.blow_delivery, actor.reach))
                                      for e in enemies if e.hp > 0}}  # what a plain blow would do, per foe
         seat.log = live["log"] if live is not None else None  # the fight's own log, which fills as the turns run (session.combat_act reads it)

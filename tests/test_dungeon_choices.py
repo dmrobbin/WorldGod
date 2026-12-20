@@ -149,3 +149,26 @@ def test_a_controlled_survivor_goes_through_the_guilds_training(content, monkeyp
     guild_id, trained_ids = calls[-1]
     assert guild_id == guild.id
     assert person.id in trained_ids or person.power <= 0  # a survivor is offered training; the fallen are not
+
+
+def test_a_scroll_cast_in_a_run_is_used_up_when_the_run_ends(content):
+    world, dungeon, person, companion = ready_party(content, "scroll-run")
+    person.inventory["scroll_spark_dart"] = 2
+
+    class ScrollSeat(ScriptedSeat):
+        def __init__(self):
+            super().__init__()
+            self.cast = 0
+
+        def choose(self, actor, combat, enemies):
+            if actor.key == person.id and actor.scrolls.get("spark_dart") and self.cast < 1:
+                self.cast += 1
+                return ("scroll", "spark_dart", enemies[0])
+            return super().choose(actor, combat, enemies)
+
+    seat = ScrollSeat()
+    world.settings["seats"] = {"player-1": seat}
+    enter_dungeon(world, content, person, dungeon.id, [companion.id], {}, 1)
+    assert seat.cast == 1
+    assert person.inventory.get("scroll_spark_dart") == 1  # one cast, one used up; the other is still carried
+    assert "spark_dart" not in person.known_spells

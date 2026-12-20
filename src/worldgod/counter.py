@@ -11,7 +11,9 @@ Nothing here draws a random number.
 """
 from __future__ import annotations
 
-from . import activities, costs
+import math
+
+from . import activities, costs, spellbooks
 from .money import coins, price, person_account, purse_of, transfer, treasury_of, _balance
 from .rules import coin_of
 
@@ -32,13 +34,13 @@ def guild_of(world, region_id: str):
 
 
 def sellable(world, content, person) -> list:
-    """The materials a character carries that the market trades in: [item ids], by name."""
+    """The materials a character carries that the market trades in, and the spell books and scrolls it buys (spellbooks.py): [item ids], by name."""
     base = content.config["market"]["base_prices"]
-    return sorted(i for i, q in (person.inventory or {}).items() if q > 1e-9 and i in base)
+    return sorted(i for i, q in (person.inventory or {}).items() if q > 1e-9 and (i in base or (q >= 1 and spellbooks.parse(content, i) is not None)))
 
 
-def label(item: str) -> str:
-    return item.replace("_", " ").capitalize()
+def label(item: str, content=None) -> str:
+    return (content and spellbooks.label(content, item)) or item.replace("_", " ").capitalize()
 
 
 def _payer(world, region_id: str, where: str):
@@ -51,7 +53,7 @@ def _payer(world, region_id: str, where: str):
 
 def _unit(world, content, person, item: str, where: str) -> float:
     """What one unit fetches the seller: the region's price, less the board's tax at the market, at the guild's share at the guild."""
-    unit = price(world, person.region, item)
+    unit = spellbooks.sale_price(content, item) if spellbooks.parse(content, item) is not None else price(world, person.region, item)
     if where == "guild":
         return unit * content.config["guild"]["sell_share"]
     return unit * (1.0 - board(content)["tax"])
@@ -65,6 +67,8 @@ def quote(world, content, person, item: str, where: str) -> tuple[float, float]:
     if have <= 1e-9 or payer is None or unit <= 0:
         return 0.0, 0.0
     units = min(have, _balance(world, payer) / unit)
+    if spellbooks.parse(content, item) is not None:
+        units = float(math.floor(units + 1e-9))   # a book or a scroll is sold whole
     return (units, units * unit) if units > 1e-9 else (0.0, 0.0)
 
 
@@ -109,8 +113,9 @@ def sell(world, content, person, item: str, where: str) -> str:
     person.inventory[item] -= units
     if person.inventory[item] <= 1e-9:
         del person.inventory[item]
-    stock = world.regions[person.region].stock
-    stock[item] = stock.get(item, 0.0) + units
+    if spellbooks.parse(content, item) is None:   # a book or a scroll goes to no one's stock: the market has no price for it to move
+        stock = world.regions[person.region].stock
+        stock[item] = stock.get(item, 0.0) + units
     if have - units > 1e-6:
         who = "the guild" if where == "guild" else "the region's treasury"
         return f", {amount(units)} of {amount(have)} {item.replace('_', ' ')} for {coins(paid)} coin ({who} could pay for no more)"

@@ -105,6 +105,32 @@ def place(dungeon, chests: list[dict], rng: random.Random) -> None:
         room.chests.append(chest)
 
 
+def spell_chests(world, content, dungeon) -> list:
+    """The spell book or scroll chests of a dungeon (config dungeons.chests.spells): one among its rooms by `chance`, one more in the boss's room by
+    `boss_chance`. A chest holds one book or scroll of a spell of the tier its rank gives. They cost the dungeon nothing (value 0) and are rolled from
+    a stream of their own, so the gold and gear chests are as they were. Returns [(room index, chest)]."""
+    from . import spellbooks
+    cfg = (content.config["dungeons"]["chests"].get("spells") or {})
+    tier = (cfg.get("tier_by_rank") or {}).get(dungeon.rank)
+    pool = sorted(s for s, spec in content.spells.items() if spec["tier"] == tier)
+    if not cfg or not pool:
+        return []
+    rng = random.Random(f"{world.seed}:spellchests:{dungeon.id}")
+    homes = [i for i, r in enumerate(dungeon.rooms) if r.kind != "start"]
+    boss = [i for i, r in enumerate(dungeon.rooms) if r.kind == "boss"]
+    wanted = []
+    if homes and rng.random() < float(cfg.get("chance", 0.0)):
+        wanted.append(homes[rng.randrange(len(homes))])
+    if boss and rng.random() < float(cfg.get("boss_chance", 0.0)):
+        wanted.append(boss[0])
+    out = []
+    for index in wanted:
+        spell = pool[rng.randrange(len(pool))]
+        kind = "scroll" if rng.random() < float(cfg.get("scroll_share", 0.0)) else "book"
+        out.append((index, {"kind": "spell", "value": 0.0, "epic": False, "item_id": spellbooks.scroll_id(spell) if kind == "scroll" else spellbooks.book_id(spell)}))
+    return out
+
+
 def come_due(world, content, dungeon, cycle: int) -> dict:
     """The first party into a dungeon makes its chests due. The god pays power for the coin they hold; if it cannot, it
     goes into debt for the rest. Returns what was rolled and paid."""
@@ -114,6 +140,8 @@ def come_due(world, content, dungeon, cycle: int) -> dict:
     rng = random.Random(f"{world.seed}:chests:{dungeon.id}")
     chests = roll(content, dungeon, rng)
     place(dungeon, chests, rng)
+    for index, chest in spell_chests(world, content, dungeon):
+        dungeon.rooms[index].chests.append(chest)
     coin = sum(c["value"] for c in chests)
     cost = coin * content.config["dungeons"]["power_per_coin"]
     god = world.gods[dungeon.god]

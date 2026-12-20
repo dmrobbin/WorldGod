@@ -626,6 +626,11 @@ dungeons:                  # generated labyrinths of monsters and treasure, each
       B: 0.16
       A: 0.20
     epic_gold_chance: 0.1  # chance an epic chest is filled with gold of the same value instead of an item
+    spells:                # spell books and scrolls in a dungeon (spellbooks.py): chests of their own, rolled from a stream of their own so the other chests do not move
+      chance: 0.2          # chance a dungeon has one spell chest among its rooms (not the start room)
+      boss_chance: 0.35    # chance the boss's room holds one more
+      scroll_share: 0.6    # of those chests, the share that hold a scroll (the rest a book)
+      tier_by_rank: {F: basic, E: basic, D: basic, C: advanced, B: advanced, A: epic}   # the tier of the spell, by the dungeon's rank
   death_chance: 0.3333     # a downed party member dies with this chance when the run ends, if they have never reclassed
   death_reclass_offset: 4  # after reclassing, the chance is 1 / (this + reclasses): 1/5 after one, 1/6 after two
   max_party: 6             # most people in one party
@@ -705,6 +710,9 @@ spells:                    # the spell book and spell focus (spells.py)
   max_focus: 3             # most tiers of focus one spell can take
   focus_bonus: 0.15        # power a spell gains per tier of focus
   tier_level: {basic: 1, advanced: 20, epic: 40}   # level needed before a spell of this tier can be cast
+  book_price: {basic: 40, advanced: 160, epic: 640}    # a spell book (`book_<spell>` in the pack: reading it teaches the spell, spellbooks.py), by the spell's tier
+  scroll_price: {basic: 10, advanced: 40, epic: 160}   # a scroll (`scroll_<spell>`: cast once in a fight at no mana), by tier
+  sell_share: 0.5          # the share of its price the market board pays for a book or a scroll
 companions:                # asking someone to come along (party.py, docs/SERVICES_G4.md S8): where, how many are listed, and what it costs (free for now: decision 7)
   places: [guild_hall, inn]
   menu_max: 8

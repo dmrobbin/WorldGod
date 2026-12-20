@@ -56,7 +56,7 @@ def test_chests_are_rolled_from_the_extra_gold_and_never_exceed_it(content):
     due = chests.come_due(world, content, dungeon, cycle=1)
     assert due["chests"] > 0
     assert due["coin"] <= dungeon.chest_budget + 1e-6
-    placed = sum(len(r.chests) for r in dungeon.rooms)
+    placed = sum(1 for r in dungeon.rooms for c in r.chests if c["kind"] != "spell")
     assert placed == due["chests"]
 
 
@@ -102,7 +102,7 @@ def test_a_run_settles_its_chests_by_outcome_and_keeps_the_ledgers(content):
         party = expedition.form_party(world, content, [a.id for a in allies])
         record = expedition.run(world, content, dungeon, party, random.Random(seed), cycle=2)
         due = record.get("chests", 0)
-        left = sum(len(r.chests) for r in dungeon.rooms)
+        left = sum(1 for r in dungeon.rooms for c in r.chests if c["kind"] != "spell")  # a spell book or scroll is left where it lies by a party with no player in it
         if record["outcome"] == "cleared":
             assert left == 0  # every room was cleared, so every chest was opened and settled
         elif record["outcome"] == "wiped":

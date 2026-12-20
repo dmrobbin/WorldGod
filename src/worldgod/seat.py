@@ -29,6 +29,7 @@ class Seat:
         self.options: dict = {}  # the choices allowed on this turn: retreat, potion and the potion's targets
         self.estimates: dict = {}  # what the actor's plain blow would do to each foe this turn: {"blow": {foe key: {hit, lo, hi, crit}}} (no random number drawn)
         self.abilities: list[dict] = []  # the actor's own abilities this turn: id, label, mp, usable, targets
+        self.scrolls: list[dict] = []  # the scrolls the actor carries, shaped like abilities (mp 0) with `qty` and `scroll`: used from the Items group, once each
         self.round: int = 0  # the round the fight is in, for the page's timeline (0 outside a fight)
         self.log: list | None = None  # the running fight's log (a live list), so an answer can say what its turn did
         self.events: list | None = None  # the running (or last) fight's structured events (combat._Tape), kept after the fight so the page can finish replaying it
@@ -71,7 +72,7 @@ class Seat:
 
     def act(self, action: dict) -> None:
         """The page sends a choice: {"kind": "ability", "ability": id, "target": key}, {"kind": "blow", "target": key},
-        {"kind": "potion", "target": key}, {"kind": "brace"},
+        {"kind": "potion", "target": key}, {"kind": "scroll", "scroll": spell id, "target": key}, {"kind": "brace"},
         {"kind": "retreat"}, or, for a room's question, {"kind": "room", "choice": option}."""
         self.actions.put(action)
 
@@ -103,6 +104,7 @@ class Seat:
             "options": dict(self.options),
             "estimates": {k: dict(v) for k, v in self.estimates.items()},
             "abilities": [dict(a) for a in self.abilities],
+            "scrolls": [dict(a) for a in self.scrolls],
             "fighters": [{"key": c.key, "name": getattr(c, "name", c.key), "side": getattr(c, "side", ""),
                           "hp": round(float(getattr(c, "hp", 0.0)), 1),
                           "max_hp": round(float(getattr(c, "max_hp", 0.0) or 0.0), 1),
@@ -118,6 +120,8 @@ class Seat:
             return ("blow", next(iter(enemies))) if enemies else ("brace",)
         if raw.get("kind") == "ability":
             return ("ability", raw.get("ability"), combat.get(raw.get("target"), actor))
+        if raw.get("kind") == "scroll":
+            return ("scroll", raw.get("scroll"), combat.get(raw.get("target"), actor))
         if raw.get("kind") == "blow":
             return ("blow", combat.get(raw.get("target"), next(iter(enemies))))
         if raw.get("kind") == "potion":  # a healing potion, for the ally named (default: the one who drinks)

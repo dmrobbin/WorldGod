@@ -165,7 +165,10 @@ def pack(world, content, person) -> list:
     from . import counter
     from .money import price
     out = []
+    from . import spellbooks
     for item in counter.sellable(world, content, person):
+        if spellbooks.parse(content, item) is not None:   # books and scrolls are listed by the pack screen (pack.py)
+            continue
         count = round(float(person.inventory[item]), 2)
         unit = round(price(world, person.region, item), 2) if person.region in world.regions else 0.0
         out.append({"id": item, "label": counter.label(item), "count": count, "unit": unit, "value": round(count * unit, 1)})

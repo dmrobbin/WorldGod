@@ -108,6 +108,7 @@ def test_a_focused_spell_hits_harder():
 
 def test_a_known_spell_is_cast_only_at_the_level_its_tier_needs():
     world, person = make("spellblade", 1)
+    person.skills.append("spellblade_spell_book")  # casting needs the Spell book skill (a level 1 spellblade has not got it yet)
     person.spell_picks = 1
     pick_spell(world, person, CONTENT, "spark_dart")  # a conjurer spell: spellblades draw on it too
     advanced = spells_of("spellblade", "advanced")[0]

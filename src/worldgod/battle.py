@@ -12,6 +12,7 @@ bracket is recorded in world.battles, so the report can draw it.
 """
 from __future__ import annotations
 
+from . import spellbooks
 from .combat import combatant_of_person, fight, max_hp_of
 from .defence import land_defence
 from .expedition import death_chance
@@ -196,6 +197,8 @@ def battle(world, actor, region, rng) -> bool:
             if pid in result.potions_used:
                 person.inventory[content.config["combat"]["potion_item"]] = max(
                     0, person.inventory.get(content.config["combat"]["potion_item"], 0) - result.potions_used[pid])
+            if pid in result.scrolls_used:
+                spellbooks.spend(content, person, result.scrolls_used[pid])
         for pid in result.fallen:
             victim = by_id[pid]
             victim.hp = 0.0
