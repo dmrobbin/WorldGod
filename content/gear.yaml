@@ -1,42 +1,43 @@
-# The gear vocabulary (docs/EQUIPMENT_G11.md, 3.1): the families a kind of item belongs to, the armour weights, and the map from the old categories to
-# the types that carry their numbers. The categories themselves (slot, kind, scale, delivery, hands) are in config.yaml gear.categories until the types
-# arrive (T9); each names its `family` here.
+# The gear vocabulary (docs/EQUIPMENT_G11.md, 3.1): the families a kind of item belongs to, the armour weights, and the types of gear. The nineteen original
+# categories (slot, kind, scale, delivery, hands) stay in config.yaml gear.categories, each naming its `family` here; every other type is below, under `types`,
+# and is added to the same list when the content loads.
 #
-# A class lists families or exact category ids in `proficient` (and `forbidden`): a family covers every item that belongs to it.
-# `kind` is the item kind the family is for (weapon, focus, armor, trinket). An armour family names its `weight`. `needs` is how a skill's "Needs ..." line
+# A class lists families or exact type ids in `weapons` (what it is trained in, the first one being the weapon it starts with), the heaviest `armour` weight it is
+# trained in, and its `shields`: a family covers every item that belongs to it. Nothing is forbidden: what a class is not trained in counts for less.
+# `kind` is the item kind the family is for (weapon, focus, armor, trinket). An armour family names its `weight`. `kit` is the type a class that lists the family starts with. `needs` is how a skill's "Needs ..." line
 # names a weapon of the family ("Needs a polearm."); a type may carry its own `needs` ("a spear").
 
 families:
-  light_martial:   {label: Light martial weapons, kind: weapon, needs: a light weapon}     # daggers, short swords, rapiers, hatchets
-  medium_martial:  {label: Medium martial weapons, kind: weapon, needs: a martial weapon}    # swords, axes, maces, spears
-  heavy_martial:   {label: Heavy martial weapons, kind: weapon, needs: a heavy weapon}     # greatswords, greataxes, mauls (two-handed)
-  polearm:         {label: Polearms, kind: weapon, needs: a polearm}                  # pikes, halberds, glaives (two-handed)
-  ranged:          {label: Ranged weapons, kind: weapon, needs: a ranged weapon}            # bows, crossbows, slings, throwing weapons
-  offhand:         {label: Off-hand weapons, kind: weapon, needs: an off-hand weapon}          # parrying dagger, main gauche, sai
-  wand_rod:        {label: Wands and rods, kind: focus, needs: a wand or rod}
-  staff:           {label: Staves, kind: focus, needs: a staff}
-  focus:           {label: Orbs and other foci, kind: focus, needs: a focus}
-  shield:          {label: Shields, kind: armor, needs: a shield}
+  light_martial:   {label: Light martial weapons, kind: weapon, needs: a light weapon, kit: dagger}     # daggers, short swords, rapiers, hatchets
+  medium_martial:  {label: Medium martial weapons, kind: weapon, needs: a medium weapon, kit: longsword}    # swords, axes, maces, spears
+  heavy_martial:   {label: Heavy martial weapons, kind: weapon, needs: a heavy weapon, kit: greatsword}     # greatswords, greataxes, mauls (two-handed)
+  polearm:         {label: Polearms, kind: weapon, needs: a polearm, kit: halberd}                  # pikes, halberds, glaives (two-handed)
+  ranged:          {label: Ranged weapons, kind: weapon, needs: a ranged weapon, kit: shortbow}            # bows, crossbows, slings, throwing weapons
+  offhand:         {label: Off-hand weapons, kind: weapon, needs: an off-hand weapon, kit: parrying_dagger}          # parrying dagger, main gauche, sai
+  wand_rod:        {label: Wands and rods, kind: focus, needs: a wand or rod, kit: wand}
+  staff:           {label: Staves, kind: focus, needs: a staff, kit: staff}
+  focus:           {label: Orbs and other foci, kind: focus, needs: a focus, kit: orb}
+  shield:          {label: Shields, kind: armor, needs: a shield, kit: medium_shield}
   clothing:        {label: Clothing, kind: armor, weight: clothing}
   light:           {label: Light armour, kind: armor, weight: light}
   medium:          {label: Medium armour, kind: armor, weight: medium}
   heavy:           {label: Heavy armour, kind: armor, weight: heavy}
   accessory:       {label: Accessories, kind: trinket}
 
-# What each armour weight does. A fighter pays a weight's dodge and speed whether or not they are proficient (nobody wears plate to dance). Every
-# number is zero until T8, which sets them from the measured fall rates and speed order; `armour_scale` is the type's own scale once the types arrive
-# (today the categories' `scale` stands).
+# What each armour weight does. A fighter pays a weight's dodge and speed whether or not they are proficient (nobody wears plate to dance). The numbers
+# were set at T9 from the proposal's starting figures and checked against the measured speed order and fall rates (docs/EQUIPMENT_G11.md, build log); `armour_scale` is the weight's
+# own scale, which each armour type's `scale` follows (its slot's share of it).
 weights:
   clothing: {label: Clothing, armour_scale: 0.5,  dodge: 0.0, speed: 0.0}
   light:    {label: Light,    armour_scale: 0.7,  dodge: 0.0, speed: 0.0}
-  medium:   {label: Medium,   armour_scale: 0.85, dodge: 0.0, speed: 0.0}
-  heavy:    {label: Heavy,    armour_scale: 1.0,  dodge: 0.0, speed: 0.0}
+  medium:   {label: Medium,   armour_scale: 0.85, dodge: -0.03, speed: -0.5}
+  heavy:    {label: Heavy,    armour_scale: 1.0,  dodge: -0.07, speed: -1.5}
 
 # How much of a weight's numbers one slot carries, so a full set pays the full figure and one heavy helm pays a little.
 slot_shares: {torso: 0.4, legs: 0.15, head: 0.15, arms: 0.1, boots: 0.1, waist: 0.05, cape: 0.05}
 
-# Each old category and the type that carries its numbers exactly. Today the type is the category itself; T9 splits the categories into types and
-# changes only the right-hand side, and the save migration reads this table.
+# Each old category and the type that carries its numbers exactly. The nineteen categories stayed types of their own (a save and a test that name one still
+# find it), so the table maps each to itself; the loader checks that it covers the categories exactly.
 legacy:
   martial_weapon: martial_weapon
   light_weapon: light_weapon
@@ -57,3 +58,97 @@ legacy:
   amulet: amulet
   earring: earring
   pendant: pendant
+
+# Every kind of gear that is not one of the nineteen original categories in config.yaml (docs/EQUIPMENT_G11.md, T9). The loader adds each type to the gear
+# categories, so the engine sees one list. A type has:
+#   family, slot, kind, hands (1 or 2: a two-hander goes in the right hand and fills the left), scale (its share of the material's worth)
+#   stat      the stats a basic blow scales with: the highest counts          damage   the damage type of its basic blow
+#   delivery  melee or ranged (a focus is ranged unless it says melee)       ability_types   the types of skill it adds its value to (default: its own
+#   effect    what it does while worn: the fight keys of gear (crit_chance,    damage type, or every magical type for a focus; "magic+bludgeoning" for both)
+#             dodge, ward, block, counter_hit, <status>_on_hit...) and the traits in gear.py (hit, speed, armour_pierce, first_strike, double_strike,
+#             cleave, ignore_guard, ignore_block, disarm_on_hit, offhand_share)
+#   names     cosmetic names a made piece may take (the item keeps one)       trait   the line a player reads, kept beside the numbers
+#   weight    (a shield) its weight
+types:
+  # --- light martial: one hand, STR or DEX -----------------------------------------------------------------
+  dagger: {family: light_martial, slot: right_hand, kind: weapon, hands: 1, scale: 0.8, stat: [STR, DEX], damage: piercing, effect: {crit_chance: 0.1, speed: 1.0}, trait: +10% crit chance; quick (+1 speed)}
+  rapier: {family: light_martial, slot: right_hand, kind: weapon, hands: 1, scale: 0.8, stat: [STR, DEX], damage: piercing, effect: {crit_damage: 0.25}, trait: +25% crit damage}
+  short_sword: {family: light_martial, slot: right_hand, kind: weapon, hands: 1, scale: 0.8, stat: [STR, DEX], damage: slashing, effect: {hit: 0.05}, trait: +5% to hit}
+  knuckles: {family: light_martial, slot: right_hand, kind: weapon, hands: 1, scale: 0.8, stat: [STR, DEX], damage: bludgeoning, effect: {double_strike: 0.6}, trait: "strikes twice per blow, 60% each"}
+  claws: {family: light_martial, slot: right_hand, kind: weapon, hands: 1, scale: 0.8, stat: [STR, DEX], damage: slashing, effect: {bleed_on_hit: 0.15}, trait: 15% chance to cause bleed}
+  whip: {family: light_martial, slot: right_hand, kind: weapon, hands: 1, scale: 0.8, stat: [STR, DEX], damage: slashing, effect: {ignore_guard: 1}, trait: reaches past a guard and a taunt}
+  war_fan: {family: light_martial, slot: right_hand, kind: weapon, hands: 1, scale: 0.8, stat: [STR, DEX], damage: slashing, effect: {dodge: 0.05}, trait: +5% dodge}
+
+  # --- medium martial: one hand, STR -----------------------------------------------------------------------
+  longsword: {family: medium_martial, slot: right_hand, kind: weapon, hands: 1, scale: 1.0, stat: [STR], damage: slashing, effect: {hit: 0.03, crit_chance: 0.03}, trait: "balanced: +3% to hit and +3% crit chance"}
+  sabre: {family: medium_martial, slot: right_hand, kind: weapon, hands: 1, scale: 1.0, stat: [STR], damage: slashing, effect: {speed: 1.0}, trait: +1 speed}
+  hand_axe: {family: medium_martial, slot: right_hand, kind: weapon, hands: 1, scale: 1.0, stat: [STR], damage: slashing, effect: {bleed_on_hit: 0.1}, trait: 10% chance to cause bleed}
+  mace: {family: medium_martial, slot: right_hand, kind: weapon, hands: 1, scale: 1.0, stat: [STR], damage: bludgeoning, effect: {armour_pierce: 0.25}, trait: ignores a quarter of armour}
+  flail: {family: medium_martial, slot: right_hand, kind: weapon, hands: 1, scale: 1.0, stat: [STR], damage: bludgeoning, effect: {ignore_block: 1}, trait: "ignores a shield's block"}
+  spear: {family: medium_martial, slot: right_hand, kind: weapon, hands: 1, scale: 1.0, stat: [STR], damage: piercing, effect: {first_strike: 1}, trait: strikes first in round 1}
+  war_pick: {family: medium_martial, slot: right_hand, kind: weapon, hands: 1, scale: 1.0, stat: [STR], damage: piercing, trait: +crit damage against armoured foes}   # the trait is not in the engine yet: data only
+
+  # --- heavy martial: two hands, STR -----------------------------------------------------------------------
+  greatsword: {family: heavy_martial, slot: right_hand, kind: weapon, hands: 2, scale: 1.2, stat: [STR], damage: slashing, effect: {crit_chance: 0.05}, trait: high damage; +5% crit chance}
+  greataxe: {family: heavy_martial, slot: right_hand, kind: weapon, hands: 2, scale: 1.3, stat: [STR], damage: slashing, effect: {cleave: 0.4}, trait: "cleave: 40% of the blow to a second foe"}
+  maul: {family: heavy_martial, slot: right_hand, kind: weapon, hands: 2, scale: 1.3, stat: [STR], damage: bludgeoning, effect: {stun_on_hit: 0.1}, trait: 10% chance to stun}
+  war_scythe: {family: heavy_martial, slot: right_hand, kind: weapon, hands: 2, scale: 1.3, stat: [STR], damage: slashing, effect: {fear_on_hit: 0.1}, trait: 10% chance to cause fear}
+
+  # --- polearms: two hands, STR ----------------------------------------------------------------------------
+  halberd: {family: polearm, slot: right_hand, kind: weapon, hands: 2, scale: 1.2, stat: [STR], damage: slashing, effect: {hit: 0.05, first_strike: 1}, trait: +5% to hit; strikes first in round 1}
+  glaive: {family: polearm, slot: right_hand, kind: weapon, hands: 2, scale: 1.2, stat: [STR], damage: slashing, effect: {cleave: 0.3, speed: 1.0}, trait: "cleave: 30% to a second foe; +1 speed"}
+  pike: {family: polearm, slot: right_hand, kind: weapon, hands: 2, scale: 1.2, stat: [STR], damage: piercing, effect: {counter_hit: 0.15}, trait: foes that strike you take a 15% counter}
+
+  # --- ranged: DEX; a blow from one is ranged --------------------------------------------------------------
+  shortbow: {family: ranged, slot: right_hand, kind: weapon, hands: 2, scale: 0.9, delivery: ranged, stat: [DEX], damage: piercing, effect: {speed: 1.0, hit: 0.05}, trait: "fast: +1 speed; +5% to hit"}
+  longbow: {family: ranged, slot: right_hand, kind: weapon, hands: 2, scale: 1.2, delivery: ranged, stat: [DEX], damage: piercing, effect: {speed: -1.0}, trait: high damage; slow (-1 speed)}
+  crossbow: {family: ranged, slot: right_hand, kind: weapon, hands: 2, scale: 1.1, delivery: ranged, stat: [DEX], damage: piercing, effect: {armour_pierce: 0.3}, trait: ignores 30% of armour}
+  sling: {family: ranged, slot: right_hand, kind: weapon, hands: 1, scale: 0.7, delivery: ranged, stat: [DEX], damage: bludgeoning, effect: {stun_on_hit: 0.05}, trait: cheap; 5% chance to stun}
+  throwing_knives: {family: ranged, slot: right_hand, kind: weapon, hands: 1, scale: 0.8, delivery: ranged, stat: [DEX], damage: piercing, effect: {crit_chance: 0.1}, trait: +10% crit chance}
+  javelins: {family: ranged, slot: right_hand, kind: weapon, hands: 1, scale: 1.0, delivery: ranged, stat: [DEX], damage: piercing, trait: a heavy opening throw in round 1}   # the trait is not in the engine yet: data only
+  blowgun: {family: ranged, slot: right_hand, kind: weapon, hands: 1, scale: 0.6, delivery: ranged, stat: [DEX], damage: piercing, effect: {poison_on_hit: 0.2}, trait: 20% chance to poison}
+
+  # --- off-hand weapons: left hand, STR or DEX (they add a trait, not a blow, except the hatchet) ----------
+  parrying_dagger: {family: offhand, slot: left_hand, kind: weapon, hands: 1, scale: 0.5, stat: [STR, DEX], damage: piercing, effect: {dodge: 0.05, counter_dodge: 0.5}, trait: +5% dodge; strikes back at a blow it makes you dodge}
+  main_gauche: {family: offhand, slot: left_hand, kind: weapon, hands: 1, scale: 0.5, stat: [STR, DEX], damage: piercing, effect: {block: 0.1}, trait: +10% to stop a blow}
+  offhand_hatchet: {family: offhand, slot: left_hand, kind: weapon, hands: 1, scale: 0.6, stat: [STR, DEX], damage: slashing, effect: {offhand_share: 0.3}, trait: adds 30% of its value to your blow}
+  sai: {family: offhand, slot: left_hand, kind: weapon, hands: 1, scale: 0.5, stat: [STR, DEX], damage: piercing, effect: {disarm_on_hit: 0.15}, trait: "15% chance to disarm: the foe hits softer for a turn"}
+
+  # --- shields: left hand ----------------------------------------------------------------------------------
+  light_shield: {family: shield, slot: left_hand, kind: armor, hands: 1, scale: 0.6, effect: {dodge: 0.03, block: 0.05}, weight: light, names: [buckler, targe], trait: +3% dodge; 5% chance to stop a physical blow}
+  medium_shield: {family: shield, slot: left_hand, kind: armor, hands: 1, scale: 0.8, effect: {block: 0.1}, weight: medium, names: [round shield, heater shield, kite shield], trait: 10% chance to stop a physical blow}
+  heavy_shield: {family: shield, slot: left_hand, kind: armor, hands: 1, scale: 1.0, effect: {block: 0.15, speed: -0.5}, weight: heavy, names: [tower shield, pavise], trait: 15% chance to stop a physical blow; heavy (-0.5 speed)}
+
+  # --- casters' foci. A focus adds its value to the spells of every magical type; the one-handed leave a hand for an off-hand focus ----
+  wand: {family: wand_rod, slot: right_hand, kind: focus, hands: 1, scale: 1.0, delivery: ranged, stat: [INT], damage: arcane, names: [wand, rod, scepter], trait: +spell power}
+  ritual_knife: {family: wand_rod, slot: right_hand, kind: focus, hands: 1, scale: 0.9, delivery: ranged, stat: [INT], damage: necrotic, trait: +spell power; its basic blow is necrotic}
+  quarterstaff: {family: staff, slot: right_hand, kind: focus, hands: 2, scale: 1.0, delivery: melee, stat: [STR, INT], damage: bludgeoning, ability_types: magic+bludgeoning, trait: +spell power; strikes as bludgeoning in melee}
+  greatstaff: {family: staff, slot: right_hand, kind: focus, hands: 2, scale: 1.25, delivery: ranged, stat: [INT], damage: arcane, trait: big spell power}
+  crook: {family: staff, slot: right_hand, kind: focus, hands: 2, scale: 1.0, delivery: ranged, stat: [WIS], damage: arcane, trait: +spell power; scales with wisdom}
+  tome: {family: focus, slot: left_hand, kind: focus, hands: 1, scale: 0.8, delivery: ranged, stat: [INT], damage: arcane, trait: +mana}   # the mana is not in the engine yet: data only
+  holy_symbol: {family: focus, slot: left_hand, kind: focus, hands: 1, scale: 0.8, delivery: ranged, stat: [WIS], damage: radiant, effect: {ward: 0.05}, trait: +5% ward}
+  censer: {family: focus, slot: left_hand, kind: focus, hands: 1, scale: 0.8, delivery: ranged, stat: [WIS], damage: radiant, trait: +healing to allies}   # the trait is not in the engine yet: data only
+  crystal: {family: focus, slot: left_hand, kind: focus, hands: 1, scale: 0.8, delivery: ranged, stat: [INT], damage: arcane, effect: {crit_chance: 0.05}, trait: +5% crit chance}
+  lantern: {family: focus, slot: left_hand, kind: focus, hands: 1, scale: 0.8, delivery: ranged, stat: [WIS], damage: radiant, effect: {hit: 0.03, ward: 0.03}, trait: +3% to hit and +3% ward}
+
+  # --- armour: seven slots by four weights. The nine cells that were categories keep their old ids (robe, light_armour, heavy_armour, helmet, gauntlets, greaves, belt, boots, cloak) ----
+  head_clothing: {family: clothing, slot: head, kind: armor, hands: 1, scale: 0.2, names: [cap, hood, hat, headband, circlet, "wizard's hat"], trait: clothing head armour}
+  head_light: {family: light, slot: head, kind: armor, hands: 1, scale: 0.28, names: [leather cap, padded coif], trait: light head armour}
+  head_medium: {family: medium, slot: head, kind: armor, hands: 1, scale: 0.34, names: [chain coif, kettle hat, open helm], trait: medium head armour}
+  torso_medium: {family: medium, slot: torso, kind: armor, hands: 1, scale: 0.85, names: [chain shirt, scale mail, brigandine, breastplate], trait: medium torso armour}
+  arms_clothing: {family: clothing, slot: arms, kind: armor, hands: 1, scale: 0.15, names: [gloves, wraps, cloth bracers], trait: clothing arms armour}
+  arms_light: {family: light, slot: arms, kind: armor, hands: 1, scale: 0.21, names: [leather gloves, leather vambraces], trait: light arms armour}
+  arms_medium: {family: medium, slot: arms, kind: armor, hands: 1, scale: 0.255, names: [chain gauntlets, splinted vambraces], trait: medium arms armour}
+  waist_clothing: {family: clothing, slot: waist, kind: armor, hands: 1, scale: 0.1, names: [sash, rope belt, cloth girdle], trait: clothing waist armour}
+  waist_medium: {family: medium, slot: waist, kind: armor, hands: 1, scale: 0.17, names: [studded belt, war belt], trait: medium waist armour}
+  waist_heavy: {family: heavy, slot: waist, kind: armor, hands: 1, scale: 0.2, names: [plate tassets, faulds], trait: heavy waist armour}
+  legs_clothing: {family: clothing, slot: legs, kind: armor, hands: 1, scale: 0.15, names: [trousers, breeches, skirt, leggings], trait: clothing legs armour}
+  legs_light: {family: light, slot: legs, kind: armor, hands: 1, scale: 0.21, names: [leather leggings, padded trousers], trait: light legs armour}
+  legs_medium: {family: medium, slot: legs, kind: armor, hands: 1, scale: 0.255, names: [chain chausses, scale leggings], trait: medium legs armour}
+  boots_clothing: {family: clothing, slot: boots, kind: armor, hands: 1, scale: 0.15, names: [shoes, sandals, slippers], trait: clothing boots armour}
+  boots_medium: {family: medium, slot: boots, kind: armor, hands: 1, scale: 0.255, names: [reinforced boots, chain boots], trait: medium boots armour}
+  boots_heavy: {family: heavy, slot: boots, kind: armor, hands: 1, scale: 0.3, names: [sabatons, plate boots], trait: heavy boots armour}
+  cape_clothing: {family: clothing, slot: cape, kind: armor, hands: 1, scale: 0.1, names: [cloak, shawl, scarf, mantle], trait: clothing cape armour}
+  cape_medium: {family: medium, slot: cape, kind: armor, hands: 1, scale: 0.17, names: [fur mantle, lined cloak], trait: medium cape armour}
+  cape_heavy: {family: heavy, slot: cape, kind: armor, hands: 1, scale: 0.2, names: [war cloak, tabard], trait: heavy cape armour}
+

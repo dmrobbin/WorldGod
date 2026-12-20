@@ -83,7 +83,7 @@ def test_one_seat_behaves_as_before():
 
 def test_a_replay_of_both_players_skips_and_instants_is_identical():
     world, content, a, b, smith, square, inn = _two()
-    piece = next(g for g in world.gear.values() if g.owner == a.id and g.category == "martial_weapon")
+    piece = next(g for g in world.gear.values() if g.owner == a.id and g.category == "longsword")
     world.coin_minted += 200.0
     a.wealth += 200.0
     session.interact("p1", "commission_enhance", smith.id, {"piece": piece.id})   # an instant for Ada

@@ -30,7 +30,7 @@ def test_armour_has_a_weight_and_the_old_categories_land_where_the_proposal_puts
     assert [gear.weight_of(content, c) for c in ("robe", "light_armour", "heavy_armour")] == ["clothing", "light", "heavy"]
     assert gear.weight_of(content, "martial_weapon") == ""
     assert gear.family_of(content, "martial_weapon") == "medium_martial" and gear.family_of(content, "light_weapon") == "light_martial"
-    assert gear.hands_of(content, "staff") == 1 and gear.hands_of(content, "martial_weapon") == 1 and gear.hands_of(content, "ring") == 1
+    assert gear.hands_of(content, "staff") == 2 and gear.hands_of(content, "martial_weapon") == 1 and gear.hands_of(content, "ring") == 1
 
 
 def test_a_family_in_a_class_list_covers_every_category_in_it(content):
@@ -48,42 +48,60 @@ def _person(content, world, cls):
     return person
 
 
-def test_proficiency_by_family_equals_proficiency_by_category(content):
-    by_category = copy.deepcopy(content)
-    by_family = copy.deepcopy(content)
-    swap = {"martial_weapon": "medium_martial", "light_weapon": "light_martial", "heavy_armour": "heavy", "light_armour": "light", "robe": "clothing"}
-    spec = by_family.classes["swordsman"]
-    spec["proficient"] = [swap.get(c, c) for c in spec["proficient"]]
-    spec["forbidden"] = [swap.get(c, c) for c in spec.get("forbidden", [])]
-    assert spec["proficient"] != by_category.classes["swordsman"]["proficient"]
-    values = {}
-    for name, c in (("category", by_category), ("family", by_family)):
-        world = build_world(c, "vocab")
-        person = _person(c, world, "swordsman")
-        seen = []
-        for category in c.config["gear"]["categories"]:
-            slot = c.config["gear"]["categories"][category]["slot"]
-            kind = c.config["gear"]["categories"][category]["kind"]
-            item = gear.make_item(world, "capital", category, "gems" if kind in ("focus", "trinket") else "iron", "E", owner="p")
-            seen.append((category, gear.proficiency(c, person, item), gear.forbidden(c, person, category)))
-        values[name] = seen
-    # the heavy family also covers helmet, gauntlets and greaves (the old lists name those one by one), so compare only what the swap names exactly
-    named = {"martial_weapon", "light_weapon", "heavy_armour", "light_armour", "robe", "staff", "orb", "shield"}
-    assert [r for r in values["category"] if r[0] in named] == [r for r in values["family"] if r[0] in named]
+def test_a_class_is_trained_by_family_type_and_weight(content):
+    swordsman = content.classes["swordsman"]
+    assert swordsman["weapons"] == ["medium_martial", "light_martial", "heavy_martial"] and swordsman["armour"] == "heavy"
+    for trained in ("martial_weapon", "longsword", "light_weapon", "dagger", "greatsword", "heavy_armour", "light_armour", "robe", "helmet", "head_medium", "ring"):
+        assert gear.trained(content, swordsman, trained), trained
+    for untrained in ("halberd", "shortbow", "staff", "wand", "orb", "shield", "light_shield"):
+        assert not gear.trained(content, swordsman, untrained), untrained
+    conjurer = content.classes["conjurer"]   # a caster: foci, and clothing only
+    assert gear.trained(content, conjurer, "wand") and gear.trained(content, conjurer, "robe") and not gear.trained(content, conjurer, "light_armour")
+    sentinel = content.classes["sentinel"]
+    assert gear.trained(content, sentinel, "light_shield") and gear.trained(content, sentinel, "heavy_shield") and gear.trained(content, sentinel, "shield")
 
 
-def test_the_starting_kit_follows_families(content):
+def test_nothing_is_forbidden_to_a_class_with_weapons_and_untrained_gear_counts_for_less(content):
+    world = build_world(content, "vocab")
+    person = _person(content, world, "conjurer")
+    cfg = content.config["gear"]
+    for category in cfg["categories"]:
+        assert not gear.forbidden(content, person, category), category
+    plate = gear.make_item(world, "capital", "heavy_armour", "iron", "E", owner="p")
+    sword = gear.make_item(world, "capital", "longsword", "iron", "E", owner="p")
+    wand = gear.make_item(world, "capital", "wand", "gems", "E", owner="p")
+    assert gear.proficiency(content, person, plate) == cfg["unskilled_armour"]
+    assert gear.proficiency(content, person, sword) == cfg["unskilled_weapon"]
+    assert gear.proficiency(content, person, wand) == 1.0
+
+
+def test_a_class_on_the_old_lists_keeps_its_old_rules(content):
     c = copy.deepcopy(content)
-    c.classes["conjurer"]["proficient"] = ["staff", "clothing"]
-    c.classes["conjurer"]["forbidden"] = ["light"]
-    kit = [e["category"] for e in creation.starting_kit(c, "conjurer")]
-    assert kit == ["staff", "robe"]       # light armour is forbidden by its family: a robe
+    spec = {k: v for k, v in c.classes["swordsman"].items() if k not in ("weapons", "armour", "shields", "weapon_default")}
+    spec.update(proficient=["medium_martial", "light"], forbidden=["heavy"])   # a class from an old save, by family
+    c.classes["swordsman"] = spec
+    world = build_world(c, "vocab")
+    person = _person(c, world, "swordsman")
+    assert gear.forbidden(c, person, "heavy_armour") and gear.forbidden(c, person, "helmet") and not gear.forbidden(c, person, "light_armour")
+    assert gear.trained(c, spec, "martial_weapon") and gear.trained(c, spec, "light_armour") and not gear.trained(c, spec, "light_weapon")
+    assert gear.proficiency(c, person, gear.make_item(world, "capital", "heavy_armour", "iron", "E", owner="p")) == 0.0
+
+
+def test_the_starting_kit_follows_the_first_weapon_and_the_armour_weight(content):
+    kits = {cls: [e["category"] for e in creation.starting_kit(content, cls)] for cls in ("swordsman", "conjurer", "sentinel", "duelist")}
+    assert kits["swordsman"] == ["longsword", "light_armour"]
+    assert kits["conjurer"] == ["wand", "robe"]
+    assert kits["sentinel"] == ["longsword", "light_armour", "light_shield"]
+    assert kits["duelist"][0] == "rapier"
+    c = copy.deepcopy(content)
+    c.classes["conjurer"]["weapons"] = ["staff"]
+    assert [e["category"] for e in creation.starting_kit(c, "conjurer")][0] == "staff"
 
 
 @pytest.mark.parametrize("edit, message", [
     (lambda t: t.replace("martial_weapon: {family: medium_martial", "martial_weapon: {family: nowhere", 1), "family 'nowhere' is not in gear.yaml families"),
     (lambda t: t.replace("martial_weapon: {family: medium_martial", "martial_weapon: {family: light", 1), "but its family light is for armor"),
-    (lambda t: t.replace("family: staff, hands: 1", "family: staff, hands: 3", 1), "hands must be 1 or 2"),
+    (lambda t: t.replace("family: staff, hands: 2", "family: staff, hands: 3", 1), "hands must be 1 or 2"),
 ])
 def test_a_category_that_does_not_fit_its_family_is_a_content_error(edit, message):
     texts = read_texts(CONTENT_DIR)
@@ -94,7 +112,7 @@ def test_a_category_that_does_not_fit_its_family_is_a_content_error(edit, messag
 
 def test_a_class_naming_gear_that_does_not_exist_is_a_content_error():
     texts = read_texts(CONTENT_DIR)
-    texts["classes.yaml"] = texts["classes.yaml"].replace("proficient: [", "proficient: [warhammer_of_doom, ", 1)
+    texts["classes.yaml"] = texts["classes.yaml"].replace("weapons: [", "weapons: [warhammer_of_doom, ", 1)
     with pytest.raises(ValueError, match="neither a gear category nor a family"):
         parse_content(texts)
 
@@ -106,7 +124,10 @@ def test_the_legacy_map_must_cover_the_categories_exactly():
         parse_content(texts)
 
 
-def test_content_without_gear_yaml_still_loads():
+def test_content_without_gear_yaml_is_an_error_that_names_what_is_missing():
+    """The recipes make families and types, which are in gear.yaml: without it they name kinds of gear that do not exist (an old save carries its own
+    content and gets gear.yaml from the current content when it is migrated)."""
     texts = read_texts(CONTENT_DIR)
     del texts["gear.yaml"]
-    parse_content(texts)
+    with pytest.raises(ValueError, match="forge category 'medium_martial' is unknown"):
+        parse_content(texts)

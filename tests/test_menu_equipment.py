@@ -71,9 +71,15 @@ def test_taking_a_piece_off_leaves_the_slot_empty_and_says_so(hero_world):
         session.interact(PLAYER, "stow_piece", item.id)    # already put away: not on the menu
 
 
-def test_refusals_say_why(hero_world):
+def _on_the_old_lists(content, monkeypatch, cls):
+    """Nothing is forbidden to a class with `weapons` (unskilled gear is worn at a penalty), so a refusal needs a class on the old lists, as in an old save."""
+    old = {k: v for k, v in content.classes[cls].items() if k not in ("weapons", "armour", "shields", "weapon_default")}
+    monkeypatch.setitem(content.classes, cls, {**old, "proficient": ["martial_weapon", "light_armour"], "forbidden": ["heavy_armour"]})
+
+
+def test_refusals_say_why(hero_world, monkeypatch):
     world, content, hero = hero_world
-    hero.cls = next(i for i, c in sorted(content.classes.items()) if c.get("forbidden"))   # a class that may not wear everything
+    _on_the_old_lists(content, monkeypatch, hero.cls)
     category = next(c for c in content.config["gear"]["categories"] if gear.forbidden(content, hero, c))
     banned = gear.make_item(world, hero.region, category, "iron", "C", owner=hero.id)
     banned.stowed = True
@@ -153,9 +159,9 @@ def test_the_compare_card_is_a_table_that_matches_what_happens_when_the_piece_go
     assert after == attack["new"]                                                         # what the card said is what the fighter became
 
 
-def test_an_unskilled_piece_says_so_in_the_proficiency_line(hero_world):
+def test_an_unskilled_piece_says_so_in_the_proficiency_line(hero_world, monkeypatch):
     world, content, hero = hero_world
-    hero.cls = next(i for i, c in sorted(content.classes.items()) if c.get("forbidden"))
+    _on_the_old_lists(content, monkeypatch, hero.cls)
     banned = next(c for c in content.config["gear"]["categories"] if gear.forbidden(content, hero, c))
     item = gear.make_item(world, hero.region, banned, "iron", "C", owner=hero.id)
     item.stowed = True

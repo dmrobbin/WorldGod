@@ -285,7 +285,8 @@ def _class_page(content, cls_id: str, people: dict[str, int]) -> str:
         return f"<table><thead><tr><th>Skill</th><th>Level</th><th>Kind</th></tr></thead><tbody>{rows}</tbody></table>"
 
     prereq = "".join(f"<li>{e(line)}</li>" for line in _prereq_text(content, cls.get("prerequisites", {})))
-    proficient = ", ".join(e(p.replace("_", " ")) for p in cls.get("proficient", [])) or "none"
+    from .gear import trained_lines
+    proficient = ", ".join(e(p) for p in trained_lines(content, cls)) or "none"
     tree = ""
     if cls.get("tier", "basic") != "basic":
         tree = (f"<section><h2>Unlock tree</h2><p class='muted'>What this class needs before it will accept a person, "

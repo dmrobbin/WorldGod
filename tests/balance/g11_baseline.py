@@ -1,7 +1,8 @@
 """G11 baselines (docs/EQUIPMENT_G11.md, 4.1): what every class is as a fighter in its starting kit, and a table of what each weapon does.
 
 Not part of the everyday suite. `snapshot` writes (or, with --check, compares against) a JSON of `combatant_of_person` for every class at levels 1, 10 and 30
-in its starting kit: the parity tests of T1 to T7 hold the numbers to this file to the last digit. `table` prints the family table: the damage per turn each weapon
+in its starting kit: the parity tests of T1 to T7 held the numbers to `before_g11_classes.json` to the last digit. From T9 on the kits and the proficiencies differ by design (159 of the
+225 rows moved), so the file to hold to is `after_g11_classes.json`. `table` prints the family table: the damage per turn each weapon
 category gives at levels 10 and 30 against three reference foes. `kit` prints the starting-kit check on the content.
 
   python tests/balance/g11_baseline.py snapshot --out tests/balance/before_g11_classes.json
@@ -52,7 +53,13 @@ def snapshot(content, seed: str = "g11") -> dict:
 
 def table(content, seed: str = "g11") -> list[str]:
     """Damage per turn of a basic blow, by weapon category, at grade E and C in iron (gems for a focus), with the stat the weapon scales with at the level's value, against three foes."""
+    import copy
     cfg = content.config["combat"]
+    content = copy.deepcopy(content)   # the table compares what the weapons do, not who is trained: the two reference classes are trained in every weapon and focus
+    for cls, kinds in (("swordsman", ("weapon",)), ("conjurer", ("focus",))):
+        content.classes[cls]["weapons"] = [c for c, s in content.config["gear"]["categories"].items() if s["kind"] in kinds]
+    content.classes["swordsman"]["grades"]["DEX"] = content.classes["swordsman"]["grades"]["STR"]   # and its strength and dexterity are level, so a bow and a sword compare by the weapon
+    content.classes["conjurer"]["grades"]["WIS"] = content.classes["conjurer"]["grades"]["INT"]   # likewise a caster's wisdom and intelligence, so a crook and a wand do
     lines = ["weapon            grade level   vs armour 0     5    12   (damage per turn: a blow that lands x hit chance x crit; the class is the one used)"]
     for category, spec in sorted(content.config["gear"]["categories"].items()):
         if spec["kind"] not in ("weapon", "focus") or spec["slot"] != "right_hand":
@@ -65,8 +72,9 @@ def table(content, seed: str = "g11") -> list[str]:
                 row = []
                 for armour in (0.0, 5.0, 12.0):
                     foe = combat.Combatant(key="foe", name="foe", side="foes", hp=100, max_hp=100, attack=1, armour=armour, speed=c.speed)
-                    est = combat.strike_estimate(cfg, c, foe, c.attack, c.attack_type)
-                    row.append(est["hit"] / 100.0 * (est["lo"] + est["hi"]) / 2 * (1 + est["crit"] / 100.0 * c.crit_damage))
+                    share = c.double_strike or 1.0   # gear that strikes twice makes two blows at that share each
+                    est = combat.strike_estimate(cfg, c, foe, c.attack * share, c.attack_type)
+                    row.append(est["hit"] / 100.0 * (est["lo"] + est["hi"]) / 2 * (1 + est["crit"] / 100.0 * c.crit_damage) * (2 if c.double_strike else 1))   # a cleave's extra target does not count
                 lines.append(f"{category:<17} {grade:<5} {level:<5}        " + "  ".join(f"{x:5.1f}" for x in row) + f"   ({cls})")
     return lines
 

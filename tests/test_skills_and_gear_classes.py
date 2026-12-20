@@ -190,10 +190,11 @@ def test_a_mage_cannot_wear_heavy_armour(content):
 
 def test_an_unskilled_wearer_gets_less_from_gear(content):
     world = fresh(content)
-    robe = make_item(world, "marrow", "robe", "wool", "D", owner="edda")  # a guard in a robe: unskilled
+    robe = make_item(world, "marrow", "robe", "wool", "D", owner="edda")  # a guard is trained in heavy armour, and so in the lighter weights too
     armoured = make_item(world, "marrow", "heavy_armour", "iron", "D", owner="edda")
-    assert proficiency(content, world.npcs["edda"], robe) == content.config["gear"]["unskilled_armour"]
+    assert proficiency(content, world.npcs["edda"], robe) == 1.0
     assert proficiency(content, world.npcs["edda"], armoured) == 1.0
+    assert proficiency(content, world.npcs["oriel"], make_item(world, "marrow", "heavy_armour", "iron", "D", owner="oriel")) == content.config["gear"]["unskilled_armour"]  # a mage in plate: unskilled
 
 
 def test_a_mage_is_proficient_with_a_staff_and_gets_full_value(content):

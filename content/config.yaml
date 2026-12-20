@@ -334,12 +334,12 @@ lay_low:
 
 gear:                       # equipment: each item has a slot, a category (its kind of gear), and a material and grade
   slots: [head, torso, arms, waist, legs, boots, cape, left_hand, right_hand, accessory_1, accessory_2, amulet, earring, neck]
-  categories:               # which slot each category goes in, the kind it counts as, and how it scales the material. `family` is in gear.yaml (a class may list a family for every category in it); `hands` is how many hands the item takes (default 1; a two-hander goes in the right hand and fills the left too. No category is two-handed until the types arrive: today's staff and orb are carried together)
+  categories:               # which slot each category goes in, the kind it counts as, and how it scales the material. `family` is in gear.yaml (a class may list a family for every category in it); `hands` is how many hands the item takes (default 1; a two-hander goes in the right hand and fills the left too). Only the nineteen original kinds are here; the other types are in gear.yaml and are added to this list when the content loads
     martial_weapon: {family: medium_martial, hands: 1, slot: right_hand, kind: weapon, scale: 1.0}
     light_weapon:   {family: light_martial, hands: 1, slot: right_hand, kind: weapon, scale: 0.8, effect: {crit_chance: 0.10}}  # versatile: +10% crit chance
-    staff:          {family: staff, hands: 1, slot: right_hand, kind: focus, scale: 1.0, delivery: ranged}   # a blow from a focus is a bolt: ranged
+    staff:          {family: staff, hands: 2, slot: right_hand, kind: focus, scale: 1.0, delivery: ranged}   # a blow from a focus is a bolt: ranged
     orb:            {family: focus, hands: 1, slot: left_hand, kind: focus, scale: 0.8, delivery: ranged}
-    shield:         {family: shield, hands: 1, slot: left_hand, kind: armor, scale: 0.8}
+    shield:         {family: shield, weight: medium, hands: 1, slot: left_hand, kind: armor, scale: 0.8}
     heavy_armour:   {family: heavy, slot: torso, kind: armor, scale: 1.0}
     light_armour:   {family: light, slot: torso, kind: armor, scale: 0.7}
     robe:           {family: clothing, slot: torso, kind: armor, scale: 0.5}
@@ -844,7 +844,7 @@ adventurers:              # adventurers who enter the realm to fill the gaps, an
   noble_chance: 0.1       # share of new adventurers who are nobles, with a purse from the realm
   noble_class: young_noble
   noble_purse: 40   # coin the realm's treasury gives a noble adventurer, so the noble is not poor
-  gear:                   # the basic equipment every new adventurer carries
+  gear:                   # the plain kit, for a class that lists no `weapons`; every other class carries its own basic kit (creation.starting_kit)
     - [martial_weapon, iron, E]
     - [light_armour, wool, E]
 

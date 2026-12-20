@@ -2,6 +2,9 @@
 # Each stat has a growth grade from F (almost no growth) to A (strong growth). Growth rates live in
 # config.yaml under character.grade_rate.
 # jobs: the action tags this class earns most of its XP from (see actions.yaml).
+# weapons: the weapon families and exact types (gear.yaml) the class is trained in; the first is what a new character starts with. armour: the heaviest weight
+#   it is trained in (clothing, light, medium, heavy; each includes the lighter). shields: the shield weights it is trained in. Accessories are open to every class,
+#   and everything else may still be used, at a loss (config gear.unskilled_*). weapon_default: the weapons a physical skill of the class needs in hand unless it says otherwise.
 
 # --- basic classes ------------------------------------------------------------
 
@@ -12,6 +15,9 @@ villager:
   grades: {STR: D, DEX: D, CON: E, INT: F, WIS: E, CHA: F}
   jobs: [wealth, economy]
   family: labor
+  weapons: [dagger, sling, quarterstaff, crook, hand_axe]
+  armour: light
+  shields: []
   any_action: true     # learns from everything they do, not only their job
   xp_multiplier: 2.0  # and learns twice as fast
 
@@ -37,8 +43,9 @@ conjurer:
   grades: {STR: D, DEX: C, CON: D, INT: B, WIS: C, CHA: D}
   jobs: [hunt, knowledge]
   wear: [right_hand, torso]
-  proficient: [staff, orb, robe, ring, bracelet, cloak]
-  forbidden: [heavy_armour, light_armour, shield, martial_weapon]
+  weapons: [wand_rod, staff, focus]
+  armour: clothing
+  shields: []
   mana_stat: INT
   mana_multiplier: 1.5
 
@@ -53,8 +60,9 @@ warlock:
   grades: {STR: D, DEX: D, CON: D, INT: A, WIS: C, CHA: C}
   jobs: [knowledge, crime]
   wear: [right_hand, torso]
-  proficient: [staff, orb, robe, ring, bracelet, cloak]
-  forbidden: [heavy_armour, light_armour, shield, martial_weapon]
+  weapons: [wand_rod, staff, focus]
+  armour: clothing
+  shields: []
   mana_stat: INT
   mana_multiplier: 2
   training_cost: 40
@@ -72,8 +80,9 @@ voidweaver:
   grades: {STR: E, DEX: D, CON: D, INT: A, WIS: B, CHA: C}
   jobs: [knowledge]
   wear: [right_hand, torso]
-  proficient: [staff, orb, robe, ring, bracelet, cloak]
-  forbidden: [heavy_armour, light_armour, shield, martial_weapon]
+  weapons: [wand_rod, staff, focus]
+  armour: clothing
+  shields: []
   mana_stat: INT
   mana_multiplier: 2.5
   training_cost: 100
@@ -90,7 +99,10 @@ swordsman:
   grades: {STR: B, DEX: C, CON: C, INT: E, WIS: E, CHA: D}
   jobs: [order, defense]
   wear: [right_hand, torso]
-  proficient: [martial_weapon, light_armour, heavy_armour, helmet]
+  weapons: [medium_martial, light_martial, heavy_martial]
+  armour: heavy
+  shields: []
+  weapon_default: [medium_martial, light_martial, heavy_martial]
 
 pikeman:
   description: ""
@@ -102,7 +114,10 @@ pikeman:
   grades: {STR: B, DEX: D, CON: C, INT: E, WIS: E, CHA: D}
   jobs: [defense, order]
   wear: [right_hand, torso, left_hand]
-  proficient: [martial_weapon, heavy_armour, light_armour, shield]
+  weapons: [spear, pike, halberd, glaive, medium_martial]
+  armour: heavy
+  shields: [medium]
+  weapon_default: [medium_martial, polearm]
 
 brawler:
   description: ""
@@ -114,7 +129,10 @@ brawler:
   grades: {STR: A, DEX: C, CON: B, INT: E, WIS: E, CHA: E}
   jobs: [chaos, raid]
   wear: [right_hand, torso]
-  proficient: [martial_weapon, light_armour, gauntlets]
+  weapons: [knuckles, claws, mace, flail, maul]
+  armour: heavy
+  shields: []
+  weapon_default: [light_martial, medium_martial, heavy_martial]
 
 skirmisher:
   description: ""
@@ -126,8 +144,10 @@ skirmisher:
   grades: {STR: C, DEX: A, CON: C, INT: D, WIS: D, CHA: D}
   jobs: [raid, hide]
   wear: [right_hand, torso]
-  proficient: [light_weapon, light_armour, cloak]
-  forbidden: [heavy_armour, shield]
+  weapons: [light_martial, ranged, offhand]
+  armour: light
+  shields: []
+  weapon_default: [light_martial, ranged, offhand]
 
 duelist:
   description: ""
@@ -139,8 +159,10 @@ duelist:
   grades: {STR: D, DEX: A, CON: C, INT: D, WIS: D, CHA: C}
   jobs: [crime, hide]
   wear: [right_hand, torso]
-  proficient: [light_weapon, light_armour, cloak]
-  forbidden: [heavy_armour, shield]
+  weapons: [rapier, short_sword, dagger, war_fan, offhand]
+  armour: light
+  shields: [light]
+  weapon_default: [light_martial, offhand]
 
 reaver:
   description: ""
@@ -152,7 +174,10 @@ reaver:
   grades: {STR: B, DEX: B, CON: C, INT: E, WIS: E, CHA: D}
   jobs: [raid, economy]
   wear: [right_hand, torso]
-  proficient: [martial_weapon, light_weapon, light_armour]
+  weapons: [hand_axe, light_martial, medium_martial, greataxe, throwing_knives]
+  armour: medium
+  shields: []
+  weapon_default: [light_martial, medium_martial, heavy_martial, ranged]
 
 sentinel:
   description: ""
@@ -164,7 +189,10 @@ sentinel:
   grades: {STR: B, DEX: D, CON: A, INT: E, WIS: D, CHA: C}
   jobs: [defense, order]
   wear: [right_hand, torso, left_hand]
-  proficient: [martial_weapon, shield, heavy_armour, helmet]
+  weapons: [medium_martial]
+  armour: heavy
+  shields: [light, medium, heavy]
+  weapon_default: [medium_martial]
 
 blademaster:
   description: ""
@@ -176,7 +204,10 @@ blademaster:
   grades: {STR: A, DEX: C, CON: C, INT: E, WIS: E, CHA: D}
   jobs: [order, defense]
   wear: [right_hand, torso]
-  proficient: [martial_weapon, light_armour, heavy_armour, helmet]
+  weapons: [medium_martial, light_martial, heavy_martial]
+  armour: heavy
+  shields: []
+  weapon_default: [medium_martial, light_martial, heavy_martial]
   training_cost: 40
   prerequisites:            # a swordsman who has learned the drill of the blade
     classes: {swordsman: 8}
@@ -191,7 +222,10 @@ halberdier:
   grades: {STR: A, DEX: D, CON: C, INT: E, WIS: E, CHA: D}
   jobs: [defense, order]
   wear: [right_hand, torso, left_hand]
-  proficient: [martial_weapon, heavy_armour, light_armour, shield]
+  weapons: [spear, pike, halberd, glaive, medium_martial]
+  armour: heavy
+  shields: [medium]
+  weapon_default: [medium_martial, polearm]
   training_cost: 40
   prerequisites:            # a pikeman who has learned to hold the line
     classes: {pikeman: 8}
@@ -206,7 +240,10 @@ juggernaut:
   grades: {STR: A, DEX: D, CON: A, INT: E, WIS: E, CHA: E}
   jobs: [chaos, raid]
   wear: [right_hand, torso]
-  proficient: [martial_weapon, light_armour, heavy_armour, gauntlets]
+  weapons: [knuckles, claws, mace, flail, maul]
+  armour: heavy
+  shields: []
+  weapon_default: [light_martial, medium_martial, heavy_martial]
   training_cost: 40
   prerequisites:            # a brawler who has learned the shove
     classes: {brawler: 12}
@@ -221,8 +258,10 @@ shadowstalker:
   grades: {STR: C, DEX: A, CON: C, INT: D, WIS: D, CHA: D}
   jobs: [raid, hide]
   wear: [right_hand, torso]
-  proficient: [light_weapon, light_armour, cloak]
-  forbidden: [heavy_armour, shield]
+  weapons: [light_martial, ranged, offhand]
+  armour: light
+  shields: []
+  weapon_default: [light_martial, ranged, offhand]
   training_cost: 40
   prerequisites:            # a skirmisher who has learned the quick cut
     classes: {skirmisher: 8}
@@ -236,8 +275,10 @@ fencing_master:
   grades: {STR: D, DEX: A, CON: C, INT: D, WIS: D, CHA: C}
   jobs: [crime, hide]
   wear: [right_hand, torso]
-  proficient: [light_weapon, light_armour, cloak]
-  forbidden: [heavy_armour, shield]
+  weapons: [rapier, short_sword, dagger, war_fan, offhand]
+  armour: light
+  shields: [light]
+  weapon_default: [light_martial, offhand]
   training_cost: 40
   prerequisites:            # a duelist who has learned to answer every attack
     classes: {duelist: 10}
@@ -252,7 +293,10 @@ marauder:
   grades: {STR: A, DEX: C, CON: C, INT: E, WIS: E, CHA: D}
   jobs: [raid, economy]
   wear: [right_hand, torso]
-  proficient: [martial_weapon, light_weapon, light_armour]
+  weapons: [hand_axe, light_martial, medium_martial, greataxe, throwing_knives]
+  armour: medium
+  shields: []
+  weapon_default: [light_martial, medium_martial, heavy_martial, ranged]
   training_cost: 40
   prerequisites:            # a reaver who has learned the sweep
     classes: {reaver: 12}
@@ -267,7 +311,10 @@ shieldwall:
   grades: {STR: B, DEX: D, CON: A, INT: E, WIS: D, CHA: C}
   jobs: [defense, order]
   wear: [right_hand, torso, left_hand]
-  proficient: [martial_weapon, shield, heavy_armour, helmet]
+  weapons: [medium_martial]
+  armour: heavy
+  shields: [light, medium, heavy]
+  weapon_default: [medium_martial]
   training_cost: 40
   prerequisites:            # a sentinel who has learned to hold the line with others
     classes: {sentinel: 12}
@@ -281,7 +328,10 @@ warlord_of_blades:
   grades: {STR: A, DEX: C, CON: B, INT: E, WIS: E, CHA: D}
   jobs: [order, raid]
   wear: [right_hand, torso]
-  proficient: [martial_weapon, light_armour, heavy_armour, helmet]
+  weapons: [medium_martial, light_martial, heavy_martial]
+  armour: heavy
+  shields: []
+  weapon_default: [medium_martial, light_martial, heavy_martial]
   training_cost: 100
   prerequisites:            # a blademaster who has learned the blademaster's strike
     classes: {blademaster: 25}
@@ -296,7 +346,10 @@ titan:
   grades: {STR: A, DEX: D, CON: A, INT: E, WIS: E, CHA: E}
   jobs: [chaos, raid]
   wear: [right_hand, torso]
-  proficient: [martial_weapon, light_armour, heavy_armour, gauntlets]
+  weapons: [knuckles, claws, mace, flail, maul]
+  armour: heavy
+  shields: []
+  weapon_default: [light_martial, medium_martial, heavy_martial]
   training_cost: 100
   prerequisites:            # a juggernaut who has learned the smash
     classes: {juggernaut: 25}
@@ -311,8 +364,10 @@ shadow_lord:
   grades: {STR: C, DEX: A, CON: C, INT: D, WIS: D, CHA: D}
   jobs: [raid, hide]
   wear: [right_hand, torso]
-  proficient: [light_weapon, light_armour, cloak]
-  forbidden: [heavy_armour, shield]
+  weapons: [light_martial, ranged, offhand]
+  armour: light
+  shields: []
+  weapon_default: [light_martial, ranged, offhand]
   training_cost: 100
   prerequisites:            # a shadowstalker who has learned the stalker's mark
     classes: {shadowstalker: 25}
@@ -327,7 +382,10 @@ bastion:
   grades: {STR: B, DEX: D, CON: A, INT: E, WIS: D, CHA: C}
   jobs: [defense, order]
   wear: [right_hand, torso, left_hand]
-  proficient: [martial_weapon, shield, heavy_armour, helmet]
+  weapons: [medium_martial]
+  armour: heavy
+  shields: [light, medium, heavy]
+  weapon_default: [medium_martial]
   training_cost: 100
   prerequisites:            # a shieldwall who has learned the shield bash
     classes: {shieldwall: 25}
@@ -340,7 +398,9 @@ farmer:
   grades: {STR: C, DEX: D, CON: B, INT: E, WIS: D, CHA: D}
   jobs: [economy, preserve]
   wear: [right_hand, torso]
-  proficient: [light_weapon, light_armour, robe]
+  weapons: [hand_axe, war_scythe, crook, sling, quarterstaff]
+  armour: light
+  shields: []
   training_cost: 40
   prerequisites:            # a villager who has learned the pitchfork
     classes: {villager: 18}
@@ -353,7 +413,9 @@ healer:
   grades: {STR: E, DEX: D, CON: D, INT: C, WIS: B, CHA: C}
   jobs: [preserve, faith]
   wear: [right_hand, torso]
-  proficient: [staff, orb, robe, ring, bracelet]
+  weapons: [staff, holy_symbol, censer, wand_rod]
+  armour: clothing
+  shields: []
   training_cost: 40
   prerequisites:            # a villager who has learned to be a good neighbour
     classes: {villager: 21}
@@ -366,7 +428,9 @@ hunter:
   grades: {STR: C, DEX: B, CON: C, INT: D, WIS: C, CHA: D}
   jobs: [hunt, knowledge]
   wear: [right_hand, torso]
-  proficient: [light_weapon, light_armour, cloak]
+  weapons: [light_martial, ranged, spear]
+  armour: light
+  shields: []
   training_cost: 40
   prerequisites:            # a villager who has learned to scrap
     classes: {villager: 12}
@@ -379,7 +443,9 @@ innkeeper:
   grades: {STR: D, DEX: D, CON: C, INT: D, WIS: C, CHA: B}
   jobs: [economy, recruit]
   wear: [torso]
-  proficient: [robe, light_armour]
+  weapons: [mace, dagger, quarterstaff]
+  armour: light
+  shields: []
   training_cost: 40
   prerequisites:            # a villager who knows the village
     classes: {villager: 20}
@@ -392,7 +458,9 @@ blacksmith:
   grades: {STR: B, DEX: C, CON: B, INT: D, WIS: D, CHA: D}
   jobs: [economy, knowledge]
   wear: [right_hand, torso]
-  proficient: [martial_weapon, heavy_armour, gauntlets, helmet]
+  weapons: [medium_martial, maul]
+  armour: heavy
+  shields: [medium]
   training_cost: 40
   prerequisites:            # a villager who has worked a day at the forge
     classes: {villager: 9}
@@ -405,7 +473,9 @@ tailor:
   grades: {STR: E, DEX: B, CON: D, INT: D, WIS: C, CHA: C}
   jobs: [economy, knowledge]
   wear: [torso]
-  proficient: [robe, light_armour, cloak]
+  weapons: [dagger, rapier, wand_rod]
+  armour: light
+  shields: []
   training_cost: 40
   prerequisites:            # a villager with an eye for cloth
     classes: {villager: 6}
@@ -419,7 +489,9 @@ estate_master:
   grades: {STR: C, DEX: D, CON: A, INT: E, WIS: D, CHA: C}
   jobs: [economy, preserve]
   wear: [right_hand, torso]
-  proficient: [light_weapon, light_armour, robe]
+  weapons: [hand_axe, war_scythe, crook, sling, quarterstaff]
+  armour: light
+  shields: []
   training_cost: 100
   prerequisites:            # a farmer who has learned fieldwork
     classes: {farmer: 25}
@@ -433,7 +505,9 @@ physician:
   grades: {STR: E, DEX: D, CON: D, INT: C, WIS: A, CHA: C}
   jobs: [preserve, faith]
   wear: [right_hand, torso]
-  proficient: [staff, orb, robe, ring, bracelet]
+  weapons: [staff, holy_symbol, censer, wand_rod]
+  armour: clothing
+  shields: []
   training_cost: 100
   prerequisites:            # a healer who has learned the poultice
     classes: {healer: 25}
@@ -447,7 +521,9 @@ huntmaster:
   grades: {STR: C, DEX: A, CON: C, INT: D, WIS: C, CHA: D}
   jobs: [hunt, knowledge]
   wear: [right_hand, torso]
-  proficient: [light_weapon, light_armour, cloak]
+  weapons: [light_martial, ranged, spear]
+  armour: light
+  shields: []
   training_cost: 100
   prerequisites:            # a hunter who has learned quiet step
     classes: {hunter: 25}
@@ -461,7 +537,9 @@ tavern_lord:
   grades: {STR: D, DEX: D, CON: C, INT: D, WIS: C, CHA: A}
   jobs: [economy, recruit]
   wear: [torso]
-  proficient: [robe, light_armour]
+  weapons: [mace, dagger, quarterstaff]
+  armour: light
+  shields: []
   training_cost: 100
   prerequisites:            # an innkeeper who has learned hospitality
     classes: {innkeeper: 25}
@@ -475,7 +553,9 @@ forgemaster:
   grades: {STR: A, DEX: C, CON: B, INT: D, WIS: D, CHA: D}
   jobs: [economy, knowledge]
   wear: [right_hand, torso]
-  proficient: [martial_weapon, heavy_armour, gauntlets, helmet]
+  weapons: [medium_martial, maul]
+  armour: heavy
+  shields: [medium]
   training_cost: 100
   prerequisites:            # a blacksmith who has learned the anvil's ring
     classes: {blacksmith: 25}
@@ -489,7 +569,9 @@ master_tailor:
   grades: {STR: E, DEX: A, CON: D, INT: D, WIS: C, CHA: C}
   jobs: [economy, knowledge]
   wear: [torso]
-  proficient: [robe, light_armour, cloak]
+  weapons: [dagger, rapier, wand_rod]
+  armour: light
+  shields: []
   training_cost: 100
   prerequisites:            # a tailor who has learned to make the cloth stand
     classes: {tailor: 25}
@@ -514,18 +596,9 @@ warder:
   wear: &id001
   - right_hand
   - torso
-  proficient: &id002
-  - staff
-  - orb
-  - robe
-  - ring
-  - bracelet
-  - cloak
-  forbidden: &id003
-  - heavy_armour
-  - light_armour
-  - shield
-  - martial_weapon
+  weapons: [wand_rod, staff, focus]
+  armour: clothing
+  shields: []
   mana_stat: WIS
   mana_multiplier: 1.5
 enchanter:
@@ -546,8 +619,9 @@ enchanter:
   jobs:
   - knowledge
   wear: *id001
-  proficient: *id002
-  forbidden: *id003
+  weapons: [wand_rod, staff, focus]
+  armour: clothing
+  shields: []
   mana_stat: INT
   mana_multiplier: 1.5
 spellblade:
@@ -570,14 +644,10 @@ spellblade:
   wear:
   - right_hand
   - torso
-  proficient:
-  - martial_weapon
-  - light_armour
-  - staff
-  - orb
-  - robe
-  - ring
-  - bracelet
+  weapons: [wand_rod, staff, focus, light_martial, medium_martial]
+  armour: medium
+  shields: []
+  weapon_default: [light_martial, medium_martial]
   mana_stat: INT
   mana_multiplier: 2
   training_cost: 40
@@ -600,8 +670,9 @@ runesmith:
   jobs:
   - knowledge
   wear: *id001
-  proficient: *id002
-  forbidden: *id003
+  weapons: [wand_rod, staff, focus]
+  armour: clothing
+  shields: []
   mana_stat: WIS
   mana_multiplier: 2
   training_cost: 40
@@ -629,15 +700,10 @@ ward_knight:
   - right_hand
   - torso
   - left_hand
-  proficient:
-  - shield
-  - heavy_armour
-  - helmet
-  - staff
-  - orb
-  - robe
-  - ring
-  - bracelet
+  weapons: [wand_rod, staff, focus, medium_martial]
+  armour: heavy
+  shields: [medium, heavy]
+  weapon_default: [medium_martial]
   mana_stat: WIS
   mana_multiplier: 1.5
   training_cost: 40
@@ -662,8 +728,9 @@ illusionist:
   - knowledge
   - hide
   wear: *id001
-  proficient: *id002
-  forbidden: *id003
+  weapons: [wand_rod, staff, focus]
+  armour: clothing
+  shields: []
   mana_stat: INT
   mana_multiplier: 2
   training_cost: 40
@@ -687,8 +754,9 @@ spellbinder:
   jobs:
   - knowledge
   wear: *id001
-  proficient: *id002
-  forbidden: *id003
+  weapons: [wand_rod, staff, focus]
+  armour: clothing
+  shields: []
   mana_stat: INT
   mana_multiplier: 2
   training_cost: 40
@@ -712,8 +780,9 @@ archmage:
   jobs:
   - knowledge
   wear: *id001
-  proficient: *id002
-  forbidden: *id003
+  weapons: [wand_rod, staff, focus]
+  armour: clothing
+  shields: []
   mana_stat: INT
   mana_multiplier: 3
   training_cost: 100
@@ -741,15 +810,10 @@ ward_sovereign:
   - right_hand
   - torso
   - left_hand
-  proficient:
-  - shield
-  - heavy_armour
-  - helmet
-  - staff
-  - orb
-  - robe
-  - ring
-  - bracelet
+  weapons: [wand_rod, staff, focus, medium_martial]
+  armour: heavy
+  shields: [medium, heavy]
+  weapon_default: [medium_martial]
   mana_stat: WIS
   mana_multiplier: 2
   training_cost: 100
@@ -772,12 +836,9 @@ bard:
   - rule
   wear: &id004
   - torso
-  proficient: &id005
-  - robe
-  - light_armour
-  - ring
-  - bracelet
-  - cloak
+  weapons: [rapier, dagger, war_fan, tome]
+  armour: light
+  shields: []
   mana_stat: CHA
   mana_multiplier: 1.0
 herald:
@@ -797,7 +858,9 @@ herald:
   - rule
   - recruit
   wear: *id004
-  proficient: *id005
+  weapons: [rapier, dagger, war_fan, tome]
+  armour: light
+  shields: []
   mana_stat: CHA
   mana_multiplier: 1.0
 courtier:
@@ -816,7 +879,9 @@ courtier:
   jobs:
   - rule
   wear: *id004
-  proficient: *id005
+  weapons: [rapier, dagger, war_fan, tome]
+  armour: light
+  shields: []
   mana_stat: CHA
   mana_multiplier: 1.0
 scholar:
@@ -834,7 +899,9 @@ scholar:
   jobs:
   - knowledge
   wear: *id004
-  proficient: *id005
+  weapons: [rapier, dagger, war_fan, tome]
+  armour: light
+  shields: []
   mana_stat: WIS
   mana_multiplier: 1.0
 steward:
@@ -854,7 +921,9 @@ steward:
   - wealth
   - rule
   wear: *id004
-  proficient: *id005
+  weapons: [rapier, dagger, war_fan, tome]
+  armour: light
+  shields: []
   mana_stat: WIS
   mana_multiplier: 1.0
 troubadour:
@@ -873,7 +942,9 @@ troubadour:
   - recruit
   - rule
   wear: *id004
-  proficient: *id005
+  weapons: [rapier, dagger, war_fan, tome]
+  armour: light
+  shields: []
   mana_stat: CHA
   mana_multiplier: 1.5
   training_cost: 40
@@ -896,7 +967,9 @@ spymaster:
   - crime
   - hide
   wear: *id004
-  proficient: *id005
+  weapons: [rapier, dagger, war_fan, tome, throwing_knives, blowgun]
+  armour: light
+  shields: []
   mana_stat: CHA
   mana_multiplier: 1.0
   training_cost: 40
@@ -919,7 +992,9 @@ magistrate:
   - rule
   - order
   wear: *id004
-  proficient: *id005
+  weapons: [rapier, dagger, war_fan, tome]
+  armour: light
+  shields: []
   mana_stat: WIS
   mana_multiplier: 1.0
   training_cost: 40
@@ -943,7 +1018,9 @@ court_composer:
   - recruit
   - rule
   wear: *id004
-  proficient: *id005
+  weapons: [rapier, dagger, war_fan, tome]
+  armour: light
+  shields: []
   mana_stat: CHA
   mana_multiplier: 2
   training_cost: 100
@@ -967,7 +1044,9 @@ lord_spymaster:
   - crime
   - hide
   wear: *id004
-  proficient: *id005
+  weapons: [rapier, dagger, war_fan, tome, throwing_knives, blowgun]
+  armour: light
+  shields: []
   mana_stat: CHA
   mana_multiplier: 1.0
   training_cost: 100
@@ -991,7 +1070,9 @@ chancellor:
   - rule
   - order
   wear: *id004
-  proficient: *id005
+  weapons: [rapier, dagger, war_fan, tome]
+  armour: light
+  shields: []
   mana_stat: WIS
   mana_multiplier: 1.0
   training_cost: 100
@@ -1013,7 +1094,9 @@ young_noble:
   jobs:
   - rule
   wear: *id004
-  proficient: *id005
+  weapons: [rapier, dagger, war_fan, tome]
+  armour: light
+  shields: []
   mana_stat: CHA
   mana_multiplier: 1.0
 landed_squire:
@@ -1034,12 +1117,9 @@ landed_squire:
   - rule
   wear:
   - torso
-  proficient:
-  - light_armour
-  - martial_weapon
-  - robe
-  - ring
-  - bracelet
+  weapons: [longsword, sabre, spear]
+  armour: medium
+  shields: [light, medium]
   mana_stat: CHA
   mana_multiplier: 1.0
 court_page:
@@ -1058,7 +1138,9 @@ court_page:
   jobs:
   - rule
   wear: *id004
-  proficient: *id005
+  weapons: [rapier, dagger, war_fan, tome]
+  armour: light
+  shields: []
   mana_stat: CHA
   mana_multiplier: 1.0
 prince:
@@ -1078,7 +1160,9 @@ prince:
   jobs:
   - rule
   wear: *id004
-  proficient: *id005
+  weapons: [rapier, dagger, war_fan, tome]
+  armour: light
+  shields: []
   mana_stat: CHA
   mana_multiplier: 1.0
   training_cost: 40
@@ -1099,7 +1183,9 @@ princess:
   jobs:
   - rule
   wear: *id004
-  proficient: *id005
+  weapons: [rapier, dagger, war_fan, tome]
+  armour: light
+  shields: []
   mana_stat: CHA
   mana_multiplier: 1.0
   training_cost: 40
@@ -1122,7 +1208,9 @@ king:
   - rule
   - wealth
   wear: *id004
-  proficient: *id005
+  weapons: [rapier, dagger, war_fan, tome]
+  armour: light
+  shields: []
   mana_stat: CHA
   mana_multiplier: 1.0
   training_cost: 100
@@ -1145,7 +1233,9 @@ queen:
   - rule
   - wealth
   wear: *id004
-  proficient: *id005
+  weapons: [rapier, dagger, war_fan, tome]
+  armour: light
+  shields: []
   mana_stat: CHA
   mana_multiplier: 1.0
   training_cost: 100
@@ -1167,12 +1257,9 @@ priest:
   wear: &id006
   - right_hand
   - torso
-  proficient: &id007
-  - staff
-  - orb
-  - robe
-  - ring
-  - bracelet
+  weapons: [staff, wand_rod, holy_symbol, censer, mace]
+  armour: light
+  shields: []
   mana_stat: WIS
   mana_multiplier: 1.5
 shrine_keeper:
@@ -1192,7 +1279,9 @@ shrine_keeper:
   - faith
   - preserve
   wear: *id006
-  proficient: *id007
+  weapons: [staff, wand_rod, holy_symbol, censer, mace]
+  armour: light
+  shields: []
   mana_stat: WIS
   mana_multiplier: 1.0
 acolyte:
@@ -1211,7 +1300,9 @@ acolyte:
   jobs:
   - faith
   wear: *id006
-  proficient: *id007
+  weapons: [staff, wand_rod, holy_symbol, censer, mace]
+  armour: light
+  shields: []
   mana_stat: WIS
   mana_multiplier: 1.0
 preacher:
@@ -1230,7 +1321,9 @@ preacher:
   - faith
   - recruit
   wear: *id006
-  proficient: *id007
+  weapons: [staff, wand_rod, holy_symbol, censer, mace]
+  armour: light
+  shields: []
   mana_stat: CHA
   mana_multiplier: 1.0
 missionary:
@@ -1249,7 +1342,9 @@ missionary:
   - faith
   - recruit
   wear: *id006
-  proficient: *id007
+  weapons: [staff, wand_rod, holy_symbol, censer, mace]
+  armour: light
+  shields: []
   mana_stat: CHA
   mana_multiplier: 1.0
 cantor:
@@ -1267,7 +1362,9 @@ cantor:
   jobs:
   - faith
   wear: *id006
-  proficient: *id007
+  weapons: [staff, wand_rod, holy_symbol, censer, mace]
+  armour: light
+  shields: []
   mana_stat: CHA
   mana_multiplier: 1.0
 high_priest:
@@ -1286,7 +1383,9 @@ high_priest:
   jobs:
   - faith
   wear: *id006
-  proficient: *id007
+  weapons: [staff, wand_rod, holy_symbol, censer, mace]
+  armour: light
+  shields: []
   mana_stat: WIS
   mana_multiplier: 2
   training_cost: 40
@@ -1309,7 +1408,9 @@ inquisitor:
   - faith
   - crime
   wear: *id006
-  proficient: *id007
+  weapons: [staff, wand_rod, holy_symbol, censer, mace]
+  armour: medium
+  shields: [light]
   mana_stat: CHA
   mana_multiplier: 2
   training_cost: 40
@@ -1331,7 +1432,9 @@ evangelist:
   - faith
   - recruit
   wear: *id006
-  proficient: *id007
+  weapons: [staff, wand_rod, holy_symbol, censer, mace]
+  armour: light
+  shields: []
   mana_stat: CHA
   mana_multiplier: 2
   training_cost: 40
@@ -1354,7 +1457,9 @@ saint:
   jobs:
   - faith
   wear: *id006
-  proficient: *id007
+  weapons: [staff, wand_rod, holy_symbol, censer, mace]
+  armour: light
+  shields: []
   mana_stat: WIS
   mana_multiplier: 2.5
   training_cost: 100
@@ -1378,7 +1483,9 @@ grand_inquisitor:
   - faith
   - crime
   wear: *id006
-  proficient: *id007
+  weapons: [staff, wand_rod, holy_symbol, censer, mace]
+  armour: medium
+  shields: [light]
   mana_stat: CHA
   mana_multiplier: 2.5
   training_cost: 100

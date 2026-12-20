@@ -160,6 +160,8 @@ def award(world, content, dungeon, chest: dict, result: dict) -> Gear | None:
 
 def line(result: dict) -> str:
     """One line for the run's log."""
+    if not result.get("members"):   # no one standing to open it: it is left where it lies
+        return "A chest is left behind: no one is standing to open it." + (" (epic)" if result.get("epic") else "")
     if result.get("kind") == "gold":
         return f"A chest holds {coins(result['value'])} gold: {coins(result['share'])} each, {coins(result['opener_share'])} to the opener." + (" (epic)" if result.get("epic") else "")
     if result.get("left_behind"):

@@ -23,7 +23,7 @@ from __future__ import annotations
 
 from .names import title_case
 from .character import advance, initialise, xp_to_reach
-from .gear import covers, enchant_lines, enchant_options_for, make_item  # noqa: F401
+from .gear import covers, trained, trained_lines, enchant_lines, enchant_options_for, make_item  # noqa: F401
 from .model import NPC
 from .progression import change_class, class_tree, prerequisites_met, retained_share
 from .skills import learn, learnable, update_passives
@@ -50,7 +50,7 @@ def options(content) -> dict:
         for slot in gear["slots"]:  # every slot can be filled; the class's own slots are marked as worn
             cats = [k for k, v in gear["categories"].items() if v["slot"] == slot]
             slots[slot] = {"worn_by_class": slot in spec.get("wear", ["right_hand", "torso"]),
-                           "categories": [{"category": "none", "label": "None", "proficient": True, "forbidden": False}] + [{"category": k, "proficient": covers(content, spec.get("proficient", []), k),
+                           "categories": [{"category": "none", "label": "None", "proficient": True, "forbidden": False}] + [{"category": k, "proficient": trained(content, spec, k),
                                            "forbidden": covers(content, spec.get("forbidden", []), k)} for k in cats]}
         gear_by_class[cid] = slots
     enchant = gear["enchantment"]
@@ -116,7 +116,7 @@ def class_info(content, cid: str) -> dict:
         "tier": spec.get("tier", "basic"), "family": spec.get("family"), "caste": spec.get("caste"),
         "special": bool(spec.get("special")),
         "archetype": spec.get("archetype"),
-        "wear": list(spec.get("wear", [])), "proficient": list(spec.get("proficient", [])),
+        "wear": list(spec.get("wear", [])), "proficient": trained_lines(content, spec),
         "forbidden": list(spec.get("forbidden", [])),
         "parents": parents,
         "prerequisites": _prereq_text(content, spec.get("prerequisites") or {}),
@@ -209,6 +209,8 @@ def starting_kit(content, cls: str) -> list[dict]:
     that kind of thing (focus gear is not made of iron, so a caster's staff is cut crystal) and wool for the armour. It
     matches what a new adventurer carries (config adventurers.gear), but follows the class's forbidden and proficient lists."""
     info = content.classes[cls]
+    if "weapons" in info:
+        return _kit_by_line(content, cls)
     forbidden, proficient = info.get("forbidden", []), info.get("proficient", [])
     materials = content.config["gear"]["materials"]
     categories = content.config["gear"]["categories"]
@@ -222,6 +224,46 @@ def starting_kit(content, cls: str) -> list[dict]:
     armour = "light_armour" if not covers(content, forbidden, "light_armour") else "robe"
     if armour in categories and not covers(content, forbidden, armour):
         kit.append({"category": armour, "material": "wool", "grade": "E"})
+    return kit
+
+
+def _material_for(content, category: str) -> str:
+    """Iron where iron makes that kind of thing (a focus is not made of iron, so a caster's staff is cut crystal)."""
+    materials = content.config["gear"]["materials"]
+    kind = content.config["gear"]["categories"][category]["kind"]
+    return "iron" if kind in materials["iron"] else next(m for m in sorted(materials) if kind in materials[m])
+
+
+def kit_type(content, entry: str) -> str:
+    """The type a `weapons` entry means in a kit: itself if it is a type, else its family's `kit` type."""
+    if entry in content.config["gear"]["categories"]:
+        return entry
+    return content.gear["families"][entry]["kit"]
+
+
+def _kit_by_line(content, cls: str) -> list[dict]:
+    """The kit of a class with the proficiency fields (docs/EQUIPMENT_G11.md, 3.3): the first weapon of its `weapons` list (a family gives its `kit` type), the
+    heaviest armour it is trained in up to light (a recruit does not start in plate), and what the skills it has at the start need that those do not give:
+    a shield for a shield skill (the lightest the class is trained in), a focus for a focus skill. Grade E, in iron, gems or wool as the kind asks."""
+    from .kitcheck import first_skills
+    info = content.classes[cls]
+    cats = content.config["gear"]["categories"]
+    kit = []
+    if info["weapons"]:
+        weapon = kit_type(content, info["weapons"][0])
+        kit.append({"category": weapon, "material": _material_for(content, weapon), "grade": "E"})
+    armour = "light_armour" if info.get("armour", "clothing") != "clothing" else "robe"   # the torso piece of the heaviest weight up to light
+    kit.append({"category": armour, "material": "wool", "grade": "E"})
+    needs = {gear for _sid, gear, _level in first_skills(content, cls)}
+    if "shield" in needs and info.get("shields"):
+        order = ["light", "medium", "heavy"]
+        weight = min(info["shields"], key=order.index)
+        shield = next(t for t in sorted(cats) if cats[t].get("family") == "shield" and (cats[t].get("weight") or content.gear["families"]["shield"].get("weight")) == weight and t != "shield")
+        kit.append({"category": shield, "material": "iron", "grade": "E"})
+    if "focus" in needs and not any(cats[e["category"]]["kind"] == "focus" for e in kit):
+        focus = next((kit_type(content, w) for w in info["weapons"] if cats.get(kit_type(content, w), {}).get("kind") == "focus"), None)
+        if focus:
+            kit.append({"category": focus, "material": _material_for(content, focus), "grade": "E"})
     return kit
 
 
@@ -251,7 +293,7 @@ def starting_cards(content) -> dict:
                 abilities.append({"id": skill["id"], "label": skill["label"], "kind": skill["kind"], "level": skill["level"],
                                   "description": skill["description"]})
         cards.append({"id": cid, "label": info["label"], "description": info["description"], "tier": info["tier"], "family": info["family"],
-                      "role": upfirst((spec.get("archetype") or "").replace("_", " ")), "wears": [c.replace("_", " ") for c in info["proficient"]],
+                      "role": upfirst((spec.get("archetype") or "").replace("_", " ")), "wears": list(info["proficient"]),
                       "avoids": [c.replace("_", " ") for c in info["forbidden"]], "strengths": [stat for stat, _ in grades[:2]], "kit": kit,
                       "abilities": abilities, "default": cid == cfg["start_class"], "tree": class_tree(content, cid)})
     return {"default": cfg["start_class"], "classes": cards}

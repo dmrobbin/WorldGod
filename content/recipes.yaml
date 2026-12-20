@@ -1,6 +1,6 @@
 # Recipes: every piece of equipment that can be made. Each recipe becomes an action for its maker.
 #   maker:    the archetype that can make it (blacksmith or artificer).
-#   category: the kind of gear made (see config.yaml gear.categories).
+#   category: the kind of gear made: a type (config.yaml gear.categories, gear.yaml types) or a family (gear.yaml families), which makes one of its types each time.
 #   material: what it is made from (see config.yaml gear.materials).
 #   inputs:   what the region must hold, and what is used up.
 #   smith_level: the level a maker must have to work this recipe (optional).
@@ -10,22 +10,20 @@
 craft_weapon:
   help: "Is someone marching to war empty-handed? Forge iron weapons and put good steel in their grip. Every army starts at your anvil.\nBlacksmith work. Uses 2 iron, 1 coal and 1 lumber from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
   maker: blacksmith
-  category: martial_weapon
+  category: medium_martial
   material: iron
   label: "forged iron weapons"
   verb: "Forge iron weapons"
-  names: ["greatsword", "spear", "war hammer", "hand axe"]
   tags: [economy, order, defense]
   inputs: {iron: 2, coal: 1, lumber: 1}
 
 craft_mythril_weapon:
   help: "Is plain iron no longer good enough? Forge mythril weapons fit for a legend. Somewhere a hero is waiting for exactly this blade.\nBlacksmith work, level 14 or higher. Uses 2 mythril, 1 coal and 1 lumber from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
   maker: blacksmith
-  category: martial_weapon
+  category: medium_martial
   material: mythril
   label: "forged mythril weapons"
   verb: "Forge mythril weapons"
-  names: ["greatsword", "spear", "war hammer", "hand axe"]
   tags: [economy, order, defense]
   smith_level: 14
   inputs: {mythril: 2, coal: 1, lumber: 1}
@@ -33,11 +31,10 @@ craft_mythril_weapon:
 craft_brood_weapon:
   help: "What better way to fight the brood than with their own shells? Forge brood-chitin weapons and turn their armour against them.\nBlacksmith work, level 10 or higher. Uses 2 brood parts, 1 coal and 1 lumber from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
   maker: blacksmith
-  category: martial_weapon
+  category: medium_martial
   material: brood_parts
   label: "forged brood-chitin weapons"
   verb: "Forge brood-chitin weapons"
-  names: ["greatsword", "spear", "war hammer", "hand axe"]
   tags: [economy, order, defense]
   smith_level: 10
   inputs: {brood_parts: 2, coal: 1, lumber: 1}
@@ -45,11 +42,10 @@ craft_brood_weapon:
 craft_light_weapon:
   help: "Does someone prefer quick hands to a heavy swing? Forge daggers and short blades. Small, sharp and always welcome.\nBlacksmith work, level 4 or higher. Uses 1 iron and 1 coal from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
   maker: blacksmith
-  category: light_weapon
+  category: light_martial
   material: iron
   label: "forged iron daggers and short blades"
   verb: "Forge iron daggers and short blades"
-  names: ["dagger", "rapier"]
   tags: [economy, order, defense]
   smith_level: 4
   inputs: {iron: 1, coal: 1}
@@ -107,7 +103,6 @@ craft_shield:
   material: iron
   label: "forged iron shields"
   verb: "Forge iron shields"
-  names: ["kite shield", "tower shield"]
   tags: [economy, order, defense]
   inputs: {iron: 2, lumber: 1}
 
@@ -204,7 +199,6 @@ craft_staff:
   material: gems
   label: "carved staves"
   verb: "Carve staves"
-  names: ["wand"]
   tags: [economy, knowledge]
   smith_level: 6
   inputs: {gems: 2, lumber: 2}
@@ -212,11 +206,10 @@ craft_staff:
 craft_orb:
   help: "Looking to put real wonder into someone's hands? Enchant orbs. Every spellcaster dreams of one that glows just so.\nArtificer work, level 14 or higher. Uses 1 gem and 1 mythril from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
   maker: artificer
-  category: orb
+  category: focus
   material: mythril
   label: "enchanted orbs"
   verb: "Enchant orbs"
-  names: ["rune stone", "lantern", "tome"]
   tags: [economy, knowledge]
   smith_level: 14
   inputs: {gems: 1, mythril: 1}
@@ -323,7 +316,6 @@ craft_brood_shield:
   material: brood_parts
   label: "forged brood-chitin shields"
   verb: "Forge brood-chitin shields"
-  names: ["carapace shield"]
   tags: [economy, order, defense]
   smith_level: 10
   inputs: {brood_parts: 2, lumber: 1}
@@ -399,3 +391,104 @@ craft_wool_gauntlets:
   tags: [economy, order]
   smith_level: 2
   inputs: {wool: 1}
+
+# --- blacksmith: the new weapon families and medium armour (docs/EQUIPMENT_G11.md, T9) --------------
+craft_heavy_weapon:
+  help: "Does someone want to end the fight in one swing? Forge great blades and mauls. Two hands, no shield, and a lot of respect.\nBlacksmith work, level 10 or higher. Uses 3 iron, 1 coal and 1 lumber from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
+  maker: blacksmith
+  category: heavy_martial
+  material: iron
+  label: "forged great weapons"
+  verb: "Forge great weapons"
+  tags: [economy, order, defense]
+  smith_level: 10
+  inputs: {iron: 3, coal: 1, lumber: 1}
+
+craft_polearm:
+  help: "Is there a line that needs holding? Forge pikes and halberds. Whoever stands behind them stays out of arm's reach.\nBlacksmith work, level 8 or higher. Uses 2 iron and 2 lumber from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
+  maker: blacksmith
+  category: polearm
+  material: iron
+  label: "forged polearms"
+  verb: "Forge polearms"
+  tags: [economy, order, defense]
+  smith_level: 8
+  inputs: {iron: 2, lumber: 2}
+
+craft_ranged_weapon:
+  help: "Why get close at all? Make bows, crossbows and throwing weapons. A good hunt starts at a distance.\nBlacksmith work, level 6 or higher. Uses 1 iron and 2 lumber from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
+  maker: blacksmith
+  category: ranged
+  material: iron
+  label: "made bows and throwing weapons"
+  verb: "Make bows and throwing weapons"
+  tags: [economy, order, defense]
+  smith_level: 6
+  inputs: {iron: 1, lumber: 2}
+
+craft_offhand_weapon:
+  help: "Is one blade not quite enough? Forge parrying daggers and sai for the other hand. A little cleverness goes a long way.\nBlacksmith work, level 6 or higher. Uses 1 iron and 1 coal from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
+  maker: blacksmith
+  category: offhand
+  material: iron
+  label: "forged off-hand blades"
+  verb: "Forge off-hand blades"
+  tags: [economy, order, defense]
+  smith_level: 6
+  inputs: {iron: 1, coal: 1}
+
+craft_medium_armour:
+  help: "Is plate too much and leather too little? Forge medium armour. Chain, scale and a good fit, from cap to boots.\nBlacksmith work, level 8 or higher. Uses 1 iron and 2 wool from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
+  maker: blacksmith
+  category: medium
+  material: iron
+  label: "forged medium armour"
+  verb: "Forge medium armour"
+  tags: [economy, order, defense]
+  smith_level: 8
+  inputs: {iron: 1, wool: 2}
+
+craft_heavy_armour:
+  help: "Is a wall of steel what a front line needs? Forge heavy armour, plate and mail from cap to greaves. It is slow to wear and hard to break.\nBlacksmith work, level 12 or higher. Uses 2 iron and 2 wool from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
+  maker: blacksmith
+  category: heavy
+  material: iron
+  label: "forged heavy armour"
+  verb: "Forge heavy armour"
+  tags: [economy, order, defense]
+  smith_level: 12
+  inputs: {iron: 2, wool: 2}
+
+# --- tailor: clothing and light gear ------------------------------------------------------
+craft_clothing:
+  help: "Does everyone need something to wear? Sew clothing, from caps to shoes. Nobody is turned away from a good seam.\nTailor work. Uses 2 wool from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
+  maker: tailor
+  category: clothing
+  material: wool
+  label: "sewn clothing"
+  verb: "Sew clothing"
+  tags: [economy, order]
+  inputs: {wool: 2}
+
+craft_light_gear:
+  help: "Who moves quickly and travels light? Stitch leather and padded gear. Soft boots and hooded cloaks have saved many a traveller.\nTailor work, level 6 or higher. Uses 2 wool from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
+  maker: tailor
+  category: light
+  material: wool
+  label: "stitched light gear"
+  verb: "Stitch light gear"
+  tags: [economy, order]
+  smith_level: 6
+  inputs: {wool: 2}
+
+# --- artificer: wands and rods -------------------------------------------------------------
+craft_wand:
+  help: "Does a spell need a fine point to aim from? Carve wands and rods. Light in the hand, and the other hand stays free for an orb.\nArtificer work, level 4 or higher. Uses 1 gem and 1 lumber from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
+  maker: artificer
+  category: wand_rod
+  material: gems
+  label: "carved wands and rods"
+  verb: "Carve wands and rods"
+  tags: [economy, knowledge]
+  smith_level: 4
+  inputs: {gems: 1, lumber: 1}

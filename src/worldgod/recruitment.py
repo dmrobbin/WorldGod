@@ -75,7 +75,7 @@ def new_adventurer(world, content, n: int, k: int) -> NPC:
     person.rank = content.config["ranks"]["letters"][0]
     person.tags.append("adventurer")
     world.npcs[pid] = person
-    for category, material, quality in cfg["gear"]:
+    for category, material, quality in adventurer_kit(content, cls):
         make_item(world, region, category, material, quality, owner=pid)
     if noble:  # a noble hero is not poor: the realm pays their purse from its treasury
         owner = world.regions[region].owner
@@ -85,6 +85,15 @@ def new_adventurer(world, content, n: int, k: int) -> NPC:
         world.events.append(Event(cycle=n, kind="recruit", actor=pid,
                                   text=f"{person.name}, a noble of level {person.level}, comes to the realm."))
     return person
+
+
+def adventurer_kit(content, cls: str) -> list[tuple]:
+    """What a new adventurer of this class carries, as (category, material, grade): the class's own basic kit (its kind of weapon, its armour, a shield or
+    a focus where its skills need one: creation.starting_kit) for a class that lists `weapons`; the plain kit of config adventurers.gear for any other."""
+    if "weapons" in content.classes[cls] and getattr(content, "gear", None):
+        from .creation import starting_kit
+        return [(e["category"], e["material"], e["grade"]) for e in starting_kit(content, cls)]
+    return [tuple(entry) for entry in content.config["adventurers"]["gear"]]
 
 
 def regulate(world, content, n: int) -> list:

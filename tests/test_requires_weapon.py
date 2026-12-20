@@ -53,7 +53,8 @@ def test_a_tag_matches_by_family_by_exact_type_and_by_delivery(base):
 def test_the_needs_line_is_written_from_the_tag(base):
     assert gear.needs_line(base, ["ranged"]) == "Needs a ranged weapon."
     assert gear.needs_line(base, ["polearm"]) == "Needs a polearm."
-    assert gear.needs_line(base, ["light_martial", "medium_martial"]) == "Needs a light weapon or a martial weapon."
+    assert gear.needs_line(base, ["light_martial", "medium_martial"]) == "Needs a light weapon or a medium weapon."
+    assert gear.needs_line(base, ["light_martial", "medium_martial", "heavy_martial", "ranged"]) == "Needs a martial weapon or a ranged weapon."
     assert gear.needs_line(base, ["unarmed"]) == "Needs empty hands."
     assert gear.needs_line(base, []) == ""
 
@@ -116,12 +117,13 @@ def test_a_gear_condition_still_works_beside_a_weapon_tag(base):
     assert c.skills[sid]["ability"] not in combat.combatant_of_person(world, person).abilities
     assert c.skills[sid]["ability"] not in combat.combatant_of_person(world, person).locked   # no shield: not even offered
     gear.make_item(world, "capital", "shield", "iron", "E", owner="n")
+    gear.make_item(world, "capital", "martial_weapon", "iron", "E", owner="n")   # the bash needs a weapon in hand as well
     assert c.skills[sid]["ability"] in combat.combatant_of_person(world, person).abilities
 
 
 def test_a_default_that_names_nothing_is_a_content_error():
     texts = read_texts(CONTENT_DIR)
-    texts["classes.yaml"] = texts["classes.yaml"].replace("\nswordsman:\n", "\nswordsman:\n  weapon_default: [warhammer_of_doom]\n", 1)
+    texts["classes.yaml"] = texts["classes.yaml"].replace("  weapon_default: [medium_martial, light_martial, heavy_martial]", "  weapon_default: [warhammer_of_doom]", 1)
     with pytest.raises(ValueError, match="weapon_default names 'warhammer_of_doom'"):
         parse_content(texts)
 

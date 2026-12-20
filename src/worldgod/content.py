@@ -101,7 +101,7 @@ def validate_content(c: Content) -> list[str]:
             forge_spec = effects["forge"]
             materials = c.config.get("gear", {}).get("materials", {})
             categories = c.config.get("gear", {}).get("categories", {})
-            if forge_spec.get("category") not in categories:
+            if forge_spec.get("category") not in categories and forge_spec.get("category") not in ((c.gear or {}).get("families") or {}):
                 errors.append(f"action {aid}: forge category {forge_spec.get('category')!r} is unknown")
             if forge_spec.get("material") not in materials:
                 errors.append(f"action {aid}: forge material {forge_spec.get('material')!r} is unknown")
@@ -164,7 +164,8 @@ def validate_content(c: Content) -> list[str]:
     materials = c.config.get("gear", {}).get("materials", {})
     categories = c.config.get("gear", {}).get("categories", {})
     for aid, a in c.actions.items():
-        if "forge" in a.get("effects", {}) and a["effects"]["forge"].get("category") not in categories:
+        if "forge" in a.get("effects", {}) and a["effects"]["forge"].get("category") not in categories \
+                and a["effects"]["forge"].get("category") not in ((c.gear or {}).get("families") or {}):
             errors.append(f"action {aid}: forge category {a['effects']['forge'].get('category')!r} is unknown")
     for nid, n in npcs.items():
         for g in n.get("gear", []):
@@ -369,12 +370,12 @@ def _maker_place(config: dict, maker) -> dict:
 MENU_GROUPS = ("service", "work", "craft", "pack", "realm", "crime", "scholar", "fight", "npc", "other")
 
 
-def _recipe_actions(recipes: dict, config: dict) -> dict:
+def _recipe_actions(recipes: dict, config: dict, gear: dict | None = None) -> dict:
     """Turn each recipe into the action that makes it: what the region must hold, and what it yields."""
     caps = config.get("gear", {}).get("ground_cap", {})
     actions = {}
     for rid, rec in recipes.items():
-        category = config.get("gear", {}).get("categories", {}).get(rec.get("category"), {})
+        category = config.get("gear", {}).get("categories", {}).get(rec.get("category")) or ((gear or {}).get("families") or {}).get(rec.get("category"), {})  # a recipe may make a family
         kind = category.get("kind", "weapon")
         requires = {"region": dict(rec.get("inputs", {}))}
         if "smith_level" in rec:
@@ -464,9 +465,12 @@ def parse_content(texts: dict[str, str]) -> Content:
         return yaml.load(texts[name], Loader=_UniqueKeyLoader)
 
     config = read("config.yaml")
+    gear_vocabulary = read("gear.yaml") if texts.get("gear.yaml") else None
+    from .gear import merge_types
+    merge_types(config, gear_vocabulary)   # the types of gear.yaml join the categories of config.yaml
     actions = read("actions.yaml")
     archetypes = read("archetypes.yaml")
-    for rid, action in _recipe_actions(read("recipes.yaml") or {}, config).items():
+    for rid, action in _recipe_actions(read("recipes.yaml") or {}, config, gear_vocabulary).items():
         actions[rid] = action  # every recipe is an action its maker can take
         maker = archetypes.get(action["maker"], {})
         if rid not in maker.setdefault("actions", []):  # a recipe may already be listed on its archetype
@@ -495,7 +499,7 @@ def parse_content(texts: dict[str, str]) -> Content:
         spells=(read("spells.yaml") or {}).get("spells", {}) or {},
         places=read("places.yaml") if texts.get("places.yaml") else None,
         help=read("help.yaml") if texts.get("help.yaml") else None,
-        gear=read("gear.yaml") if texts.get("gear.yaml") else None,
+        gear=gear_vocabulary,
     )
     _families(content.classes, content.skills)
     for sid, spell in content.spells.items():  # a spell is cast like an ability: merged into the abilities

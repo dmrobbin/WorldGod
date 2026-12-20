@@ -24,7 +24,7 @@ from .model import World
 
 ROOT = Path(__file__).resolve().parents[2]
 SAVES_DIR = ROOT / "saves"
-FORMAT_VERSION = 8   # 8: frost is ice (every id and word of the element, in the world and in the content it carries); 7: the weekly clock and CPU commitments (the larder, the hunger record, the once-a-window caps); 6: wild creatures are named for the monster line stages they are (wild.yaml ids and labels; the great worm is gone); 5: the character's kept log and where they last saw each person (story, seen); 4: the wild record (how far each wild line has grown); 2: the location model (sites, places, features, graves, the new fields on people); 3: what a character knows (known zones, bestiary, news heard)
+FORMAT_VERSION = 9   # 9: gear families and types (the carried content gets gear.yaml and its types, so a recipe for a family can be made); 8: frost is ice (every id and word of the element, in the world and in the content it carries); 7: the weekly clock and CPU commitments (the larder, the hunger record, the once-a-window caps); 6: wild creatures are named for the monster line stages they are (wild.yaml ids and labels; the great worm is gone); 5: the character's kept log and where they last saw each person (story, seen); 4: the wild record (how far each wild line has grown); 2: the location model (sites, places, features, graves, the new fields on people); 3: what a character knows (known zones, bestiary, news heard)
 OLDEST_FORMAT = 1
 
 # Config sections a format 2 world reads. A migration copies one into an old world's settings only if the content it was
@@ -108,7 +108,7 @@ def save(world: World, name: str, *, trim: bool = False, compress: bool = False)
 # MIGRATIONS[n] is the list of steps that bring a world from format n to n + 1, run in order. A step is
 # step(world, content) -> None, where content is the current content or None. Later tasks add steps to the end of a list.
 
-MIGRATIONS: dict[int, list] = {1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 7: []}
+MIGRATIONS: dict[int, list] = {1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 7: [], 8: []}
 
 
 def _step(from_format: int):
@@ -381,3 +381,18 @@ def _frost_is_ice(world: World, content) -> None:
     options), in what its people know and have (skills, spells, focus), in its history and its words. Every one becomes ice, in place and in the
     order it was in, so the world carries on on its own rules with the element's new name. (It does not adopt the current content.)"""
     rewrite_strings(world, ice_for_frost)
+
+
+# --- format 9: gear families and types ---------------------------------------------------------------------------------------
+
+@_step(8)
+def _adopt_gear_types(world: World, content) -> None:
+    """The recipes of the current content make a family's types, so the world needs them: it gets gear.yaml from the current content and the types are
+    added to the gear categories it carries (the categories it already has are not touched, and its classes keep their own proficiency lists). A world
+    with no current content to take them from keeps its own kinds of gear, and its people keep the items they have."""
+    if content is None or not getattr(content, "gear", None) or getattr(world.content, "gear", None):
+        return
+    from .gear import merge_types
+    world.content.gear = copy.deepcopy(content.gear)
+    world.content.gear.pop("core", None)
+    merge_types(world.settings, world.content.gear)

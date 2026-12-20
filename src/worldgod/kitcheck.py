@@ -7,7 +7,7 @@ has) only has to be satisfiable: some piece the class is proficient in gives eac
 """
 from __future__ import annotations
 
-from .gear import covers
+from .gear import covers, trained
 
 FIRST_SKILL_LEVEL = 3   # a new character has the skills of its class up to here soon enough that they must work
 
@@ -23,13 +23,13 @@ def _gives(content, categories: list[str], condition: str) -> bool:
     if condition in ("any", "", None, "passive"):
         return True
     if condition == "shield":
-        return "shield" in categories
+        return any(cats[c].get("family") == "shield" for c in categories if c in cats)
     if condition == "heavy_armour":
-        return "heavy_armour" in categories
+        return any(c == "heavy_armour" or (cats[c].get("slot") == "torso" and cats[c].get("family") == "heavy") for c in categories if c in cats)
     if condition == "focus":
         return any(cats[c]["kind"] == "focus" for c in categories if c in cats)
     if condition == "light_weapon":
-        return "light_weapon" in categories
+        return any(c == "light_weapon" or cats[c].get("family") == "light_martial" for c in categories if c in cats)
     return True
 
 
@@ -50,7 +50,7 @@ def problems(content, cls: str, starting: bool) -> list[str]:
             if covers(content, info.get("forbidden", []), category):
                 out.append(f"{cls}: starts with {category}, which it may not wear")
     else:
-        kit = [c for c in content.config["gear"]["categories"] if covers(content, info.get("proficient", []), c)]
+        kit = [c for c in content.config["gear"]["categories"] if trained(content, info, c)]
     for sid, condition, level in first_skills(content, cls):
         if not _gives(content, kit, condition):
             where = "its starting kit" if starting else "the gear it is proficient in"

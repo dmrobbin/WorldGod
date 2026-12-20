@@ -31,7 +31,7 @@ def _start(coin=300.0):
 
 
 def _piece(world, hero):
-    return next(g for g in world.gear.values() if g.owner == hero.id and g.category == "martial_weapon")
+    return next(g for g in world.gear.values() if g.owner == hero.id and g.category == "longsword")
 
 
 def test_a_commission_is_done_at_once_and_no_beat_passes():

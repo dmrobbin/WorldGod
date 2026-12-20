@@ -33,6 +33,7 @@ def test_shield_bash_is_not_in_a_fight_without_a_shield(content):
 def test_shield_bash_is_in_a_fight_with_a_shield(content):
     world, person = knight(content)
     make_item(world, "capital", "shield", "iron", "C", owner=person.id)
+    make_item(world, "capital", "martial_weapon", "iron", "C", owner=person.id)   # a bash needs a medium weapon in hand as well as the shield
     equip(world, person)
     assert content.skills["sentinels_bash"]["ability"] in combatant_of_person(world, person).abilities
 

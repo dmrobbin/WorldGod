@@ -18,7 +18,7 @@ import random
 import time
 from dataclasses import dataclass, field
 
-from .gear import effective_stat, needs_line, proficiency, value, weight_penalty, worn, worn_items
+from .gear import effective_stat, needs_line, proficiency, trait_totals, value, weight_penalty, worn, worn_items
 from .spells import split_effects
 
 PHYSICAL = ("slashing", "piercing", "bludgeoning")
@@ -42,6 +42,15 @@ class Combatant:
     loot: dict = field(default_factory=dict)  # materials dropped when a foe falls
     defending: bool = False
     attack_type: str = "bludgeoning"          # the damage type of a basic blow
+    hit_bonus: float = 0.0                    # added to the chance to hit (gear trait `hit`)
+    armour_pierce: float = 0.0                # the share of a target's armour its physical blows ignore (gear trait)
+    first_strike: bool = False                # acts before everyone in round 1 (gear trait)
+    opening: bool = False                     # (in a fight) still in the round it strikes first in
+    double_strike: float = 0.0                # a basic blow strikes twice, the second for this share (gear trait)
+    cleave: float = 0.0                       # a landed basic blow also hits a second foe for this share (gear trait)
+    ignore_guard: bool = False                # its blows go past a guard's cover and a taunt (gear trait)
+    ignore_block: bool = False                # its blows ignore a shield's block (gear trait)
+    disarm_on_hit: float = 0.0                # chance a landed blow weakens the target for a turn (gear trait)
     block: float = 0.0                        # chance to stop outright a physical blow that would land (a shield: gear `block`, and skills)
     counters: dict = field(default_factory=dict)  # passive counters: "hit" and "dodge" -> the share of its blow it strikes back with (once a round; gear `counter_hit`, `counter_dodge`)
     reach: bool = False                       # its blows ignore the back-row penalty (the Reach passive: a polearm, a whip)
@@ -112,6 +121,7 @@ def speed_of(world, person) -> float:
     """Who acts first: a blend of stats (config `combat.speed_stats`). A class may use other stats later."""
     weights = _cfg(world.content)["speed_stats"]
     speed = sum(share * effective_stat(world, person, stat) for stat, share in weights.items())
+    speed += trait_totals(world, person).get("speed", 0.0)   # a quick weapon (gear trait `speed`)
     return speed + weight_penalty(world, person)[1] if getattr(world.content, "gear", None) else speed   # heavy armour slows (gear.yaml weights)
 
 
@@ -229,6 +239,10 @@ def combatant_of_person(world, person, side: str = "party") -> Combatant:
         prof = proficiency(content, person, item)
         if item.kind == "weapon" and item.slot == "right_hand":
             attack += cfg["weapon_scale"] * value(world, item) * prof
+        elif item.kind == "weapon" and item.slot == "left_hand":   # an off-hand weapon may add a share of its value to the blow (gear trait `offhand_share`)
+            share = (content.config["gear"]["categories"][item.category].get("effect") or {}).get("offhand_share", 0.0)
+            if share:
+                attack += cfg["weapon_scale"] * value(world, item) * prof * share
         elif item.kind == "armor":  # shields count as armour too
             armour += cfg["armour_scale"] * value(world, item) * prof
     is_combat = content.classes.get(person.cls, {}).get("caste") == "combat"
@@ -255,6 +269,7 @@ def combatant_of_person(world, person, side: str = "party") -> Combatant:
     from .monsters import armour_from_growth
     armour += mutation_effects(world, person).get("armour_flat", 0.0) + armour_from_growth(content, person)  # monsters: flat armour
     mp_max = max(0.0, max_mana(content, person, world) - reserved(world, person))
+    traits = trait_totals(world, person)   # what the gear's types add beyond the older keys: hit, pierce, first strike, double strike, cleave, guard and block
     return Combatant(
         key=person.id, name=person.name, side=side, hp=hp, max_hp=max_hp, attack=attack, armour=armour,
         speed=speed_of(world, person),
@@ -263,6 +278,9 @@ def combatant_of_person(world, person, side: str = "party") -> Combatant:
         blow_delivery=blow_delivery_of(world, person),
         row=row_of(world, person),
         reach=passive_total(world, person, "reach") > 0,
+        hit_bonus=traits.get("hit", 0.0), armour_pierce=traits.get("armour_pierce", 0.0), first_strike=bool(traits.get("first_strike")),
+        double_strike=traits.get("double_strike", 0.0), cleave=traits.get("cleave", 0.0), ignore_guard=bool(traits.get("ignore_guard")),
+        ignore_block=bool(traits.get("ignore_block")), disarm_on_hit=traits.get("disarm_on_hit", 0.0),
         block=fx(world, person, "block"),
         counters={how: fx(world, person, f"counter_{how}") for how in ("hit", "dodge") if fx(world, person, f"counter_{how}") > 0},
         stats={s: effective_stat(world, person, s) for s in STATS},
@@ -427,10 +445,11 @@ def _params(eff: dict) -> dict:
     return {k: eff[k] for k in COUNTER_PARAMS if k in eff} if eff.get("status") == "counter" else {}
 
 
-def _after_defence(target: Combatant, raw: float, dtype: str) -> float:
-    """What a blow of `raw` strength does to a target once armour (or ward) and resistances have had their say, before guards, shields and statuses."""
+def _after_defence(target: Combatant, raw: float, dtype: str, pierce: float = 0.0) -> float:
+    """What a blow of `raw` strength does to a target once armour (or ward) and resistances have had their say, before guards, shields and statuses.
+    `pierce` is the share of the target's armour a physical blow ignores."""
     if dtype in PHYSICAL:
-        damage = max(1.0, raw - target.armour)
+        damage = max(1.0, raw - (target.armour * (1 - pierce) if pierce else target.armour))
     else:
         damage = max(1.0, raw - target.ward)
     damage *= max(0.0, 1 - target.resist.get(dtype, 0.0))  # gear that shrugs off a damage type
@@ -454,7 +473,7 @@ def strike_estimate(cfg: dict, attacker: Combatant, target: Combatant, base: flo
     weaken = max(0.0, 1 - _amount(attacker, "weaken", 0.0))
 
     def after(raw: float) -> float:
-        damage = _after_defence(target, raw * weaken, dtype)
+        damage = _after_defence(target, raw * weaken, dtype, attacker.armour_pierce)
         if _has(target, "vulnerable"):
             damage *= 1 + _amount(target, "vulnerable", cfg["vulnerable_share"])
         if _has(target, "mark"):
@@ -465,6 +484,11 @@ def strike_estimate(cfg: dict, attacker: Combatant, target: Combatant, base: flo
 
     low, high = after(base * (1 - cfg["variance"])), after(base * (1 + cfg["variance"]))
     return {"hit": int(round(hit * 100)), "lo": max(1, int(round(low))), "hi": max(1, int(round(high))), "crit": int(round(attacker.crit_chance * 100))}
+
+
+def _rank(c: Combatant, cfg: dict) -> tuple:
+    """Where a fighter stands in the turn order: those with an opening strike (gear trait `first_strike`, round 1 only) first, then the fastest, then by key."""
+    return (not c.opening, -_speed(c, cfg), c.key)
 
 
 def _speed(c: Combatant, cfg: dict) -> float:
@@ -480,6 +504,7 @@ def _hit_chance(cfg: dict, attacker: Combatant, target: Combatant, mod: float = 
     chance = cfg["hit_base"] + cfg["hit_per_speed"] * (_speed(attacker, cfg) - _speed(target, cfg))
     if _has(attacker, "blind"):
         chance -= cfg["blind_penalty"] * (1 - attacker.blind_resist)
+    chance += attacker.hit_bonus  # a weapon that finds its mark (gear trait `hit`)
     chance += mod  # the rows (row_mod): a back-row target is harder to hit while the front row stands
     return max(cfg["hit_min"], min(cfg["hit_max"], chance))
 
@@ -505,7 +530,7 @@ def fire_mutation_triggers(attacker: Combatant, target: Combatant, landed: float
 def _publish_order(live: dict, fighters: list[Combatant], cfg: dict, acting_key: str) -> None:
     """The whole fight's turn order for the page's timeline: who is acting, who acts after them this round, and the order
     the next round will run in (speed decides it, so the same ranking holds until someone falls or is hasted or slowed)."""
-    ranked = sorted((f for f in fighters if f.hp > 0), key=lambda f: (-_speed(f, cfg), f.key))
+    ranked = sorted((f for f in fighters if f.hp > 0), key=lambda f: _rank(f, cfg))
     keys = [f.key for f in ranked]
     live["acting"] = acting_key
     live["order"] = [{"key": f.key, "name": f.name, "side": f.side} for f in ranked]
@@ -555,7 +580,7 @@ class _Tape:
     def lineup(self, cfg: dict) -> None:
         if self.events is None:
             return
-        order = sorted((f for f in self.fighters.values() if f.hp > 0), key=lambda f: (-_speed(f, cfg), f.key))
+        order = sorted((f for f in self.fighters.values() if f.hp > 0), key=lambda f: _rank(f, cfg))
         self._add({**{k: (list(v) if isinstance(v, (list, tuple)) else v) for k, v in self.about.items()}, "type": "lineup", "fighters": [
             {"key": f.key, "name": f.name, "side": f.side, "level": f.level, "rank": f.rank, "hp": round(f.hp, 1), "max_hp": round(f.max_hp, 1),
              "mp": round(f.mp, 1), "mp_max": round(f.mp_max, 1), "order": i + 1, "power": round(f.max_hp * max(f.attack, 0.1), 2),
@@ -566,7 +591,7 @@ class _Tape:
         if self.events is None:
             return
         self.round = n
-        order = sorted((f for f in self.fighters.values() if f.hp > 0), key=lambda f: (-_speed(f, cfg), f.key))
+        order = sorted((f for f in self.fighters.values() if f.hp > 0), key=lambda f: _rank(f, cfg))
         self.dealt = {"party": 0.0, "foes": 0.0}
         self._add({"type": "round_start", "order": [f.key for f in order]})
 
@@ -687,6 +712,8 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
     controllers = controllers or {}
     cfg = _cfg(content)
     fighters = party + foes
+    for f in fighters:
+        f.opening = f.first_strike   # a fighter with an opening strike acts before the others in round 1
     log: list[str] = live["log"] if live is not None else []  # a live fight writes its log as it goes
     fallen: list[str] = []
     potions_used: dict[str, int] = {}
@@ -710,15 +737,17 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
         allies, enemies = (party, foes) if c.side == "party" else (foes, party)
         return (enemies, allies) if _has(c, "charm") else (allies, enemies)
 
-    def taunted(enemies: list[Combatant]) -> list[Combatant]:
-        """The enemies a fighter may attack: if any of them taunts, only the taunters."""
+    def taunted(enemies: list[Combatant], by: Combatant | None = None) -> list[Combatant]:
+        """The enemies a fighter may attack: if any of them taunts, only the taunters (a blow that ignores guards may pick anyone)."""
+        if by is not None and by.ignore_guard:
+            return _alive(enemies)
         return [e for e in _alive(enemies) if _has(e, "taunt")] or _alive(enemies)
 
     def take_hit(target: Combatant, amount: float, attacker: Combatant | None = None, redirect: bool = True) -> float:
         """Damage lands. A guard on the same side takes it instead. Vulnerable and mark add to it. A shield absorbs
         first, then the rest lands on hit points. A bracing fighter takes less. A counter (`redirect` False) is not taken by a guard."""
         allies = party if target.side == "party" else foes
-        guards = [a for a in _alive(allies) if a is not target and _has(a, "guard")] if redirect else []
+        guards = [a for a in _alive(allies) if a is not target and _has(a, "guard")] if redirect and not (attacker is not None and attacker.ignore_guard) else []
         aimed = target
         if guards and not _has(target, "guard"):
             guard = guards[0]
@@ -807,7 +836,7 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
             tape.hit(target, "dodge")
             counter(attacker, target, "dodge", delivery)
             return
-        if target.block > 0 and dtype in PHYSICAL and source != "spell" and rng.random() < target.block:  # a block draws only when the target can block
+        if target.block > 0 and dtype in PHYSICAL and source != "spell" and not attacker.ignore_block and rng.random() < target.block:  # a block draws only when the target can block
             log.append(f"{target.name} blocks {attacker.name}'s {label}.")
             tape.hit(target, "block")
             return
@@ -818,7 +847,7 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
             raw *= 1 + attacker.crit_damage
             crit = True
             log.append(f"{attacker.name}'s {label} is a critical blow.")
-        damage = _after_defence(target, raw, dtype)
+        damage = _after_defence(target, raw, dtype, attacker.armour_pierce)
         landed = take_hit(target, damage, attacker)
         tape.hit(struck["to"], "crit" if crit else "hit", landed, struck["aimed"] if struck["to"] is not struck["aimed"] else None)
         log.append(f"{attacker.name}'s {label} hits {target.name} for {landed:.1f} ({dtype}).")
@@ -844,11 +873,29 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
         if target.poison_retaliation > 0 and rng.random() < target.poison_retaliation:  # poisonous: striking it poisons you
             _apply_status(attacker, "poison", 3, 1.0)
             log.append(f"{attacker.name} is poisoned by {target.name}'s barbs.")
+        if attacker.disarm_on_hit and rng.random() < attacker.disarm_on_hit:  # a blow that knocks the weapon loose: the target hits softer for a turn
+            _apply_status(target, "weaken", 1, 0.5)
+            log.append(f"{target.name} is disarmed by {attacker.name}'s {label}.")
         fire_mutation_triggers(attacker, target, landed, rng)
         for eff in effects:
             _apply_status(target, eff["status"], int(eff["turns"]), float(eff.get("amount", 0.0)), **_params(eff))
             log.append(f"{target.name} is {eff['status']} for {eff['turns']} turns.")
         counter(attacker, struck["to"], "hit", delivery)  # last: the blow has done all it does before the answer comes
+        return landed
+
+    def blow(actor: Combatant, target: Combatant) -> None:
+        """A basic blow. With gear that strikes twice (`double_strike`) it is two strikes at that share each; a landed blow with `cleave` also strikes a second
+        foe for that share. A fighter with neither makes one strike, drawing exactly what it always drew."""
+        if actor.double_strike:
+            landed = strike(actor, target, actor.attack * actor.double_strike, actor.attack_type, "blow", [])
+            if actor.hp > 0 and target.hp > 0:
+                landed = strike(actor, target, actor.attack * actor.double_strike, actor.attack_type, "second blow", []) or landed
+        else:
+            landed = strike(actor, target, actor.attack, actor.attack_type, "blow", [])
+        if actor.cleave and landed and actor.hp > 0:
+            others = sorted((e for e in _alive(sides(actor)[1]) if e is not target), key=lambda f: f.key)
+            if others:
+                strike(actor, others[0], actor.attack * actor.cleave, actor.attack_type, "cleaving blow", [])
 
     def tick(c: Combatant) -> None:
         """At the start of a fighter's turn: damage over time, then regeneration."""
@@ -890,7 +937,7 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
                     options.append((2.0 * spec["scale"], ability_id, patient))
                 continue
             if spec["target"] in ("one_enemy", "all_enemies"):
-                pool = taunted(enemies)
+                pool = taunted(enemies, c)
             elif spec["target"] in ("one_ally", "all_allies"):
                 pool = _alive(allies)
             else:  # self
@@ -969,7 +1016,7 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
         choice = pick_ability(c, allies, enemies) if c.abilities else None
         if choice is not None:
             return {"kind": "ability", "id": choice[0], "target": choice[1]}
-        pool = sorted(taunted(enemies), key=lambda f: f.key)
+        pool = sorted(taunted(enemies, c), key=lambda f: f.key)
         target = min(pool, key=lambda f: (f.hp, f.key)) if rng.random() < 0.5 else rng.choice(pool)
         return {"kind": "blow", "id": "blow", "target": target}
 
@@ -979,14 +1026,14 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
         if target.hp <= 0:
             return False
         if plan["kind"] == "blow":
-            return target in taunted(enemies)
+            return target in taunted(enemies, c)
         spec = content.abilities[plan["id"]]
         if c.mp < spec["mp"] or _has(c, "silence"):
             return False
         if spec["kind"] == "heal":
             return target in _alive(allies) and target.hp < cfg["heal_below"] * target.max_hp
         if spec["target"] in ("one_enemy", "all_enemies"):
-            return target in taunted(enemies)
+            return target in taunted(enemies, c)
         if spec["target"] in ("one_ally", "all_allies"):
             return target in _alive(allies)
         return target is c
@@ -1042,7 +1089,7 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
         if live is not None:
             live["round"] = rounds
         tape.round_start(rounds, cfg)
-        for actor in sorted(_alive(fighters), key=lambda f: (-_speed(f, cfg), f.key)):
+        for actor in sorted(_alive(fighters), key=lambda f: _rank(f, cfg)):
             if actor.hp <= 0 or not _alive(party) or not _alive(foes):
                 continue
             if live is not None:
@@ -1091,7 +1138,7 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
                     use(actor, action[1], action[2], allies, enemies)
                 elif action[0] == "blow" and _alive(enemies):
                     tape.begin(actor, "blow", "blow", "blow")
-                    strike(actor, action[1], actor.attack, actor.attack_type, "blow", [])
+                    blow(actor, action[1])
                 elif action[0] == "brace":
                     tape.begin(actor, "brace")
                     actor.defending = True
@@ -1123,7 +1170,7 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
                     use(actor, plan["id"], plan["target"], allies, enemies)
                 else:
                     tape.begin(actor, "blow", "blow", "blow")
-                    strike(actor, plan["target"], actor.attack, actor.attack_type, "blow", [])
+                    blow(actor, plan["target"])
                 end_turn(actor)
                 replan(actor)
                 if live is not None and live.get("pace") and controllers:
@@ -1139,17 +1186,19 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
                 actor.defending = True  # braces: the next blow against them is softened
                 log.append(f"{actor.name} braces behind their guard.")
             else:
-                pool = sorted(taunted(enemies), key=lambda f: f.key)
+                pool = sorted(taunted(enemies, actor), key=lambda f: f.key)
                 target = min(pool, key=lambda f: (f.hp, f.key)) if actor.side == "foes" and rng.random() < 0.5 \
                     else rng.choice(pool)
                 tape.begin(actor, "blow", "blow", "blow")
-                strike(actor, target, actor.attack, actor.attack_type, "blow", [])
+                blow(actor, target)
             end_turn(actor)
             if live is not None and live.get("pace") and controllers and actor.key not in controllers:
                 time.sleep(live["pace"])  # a viewer with a player present can follow each CPU action as it happens
         tape.settle()   # a retreat ends the round without a count-down: the action is still written down
         tape.seal()
         tape.round_end()
+        for f in fighters:
+            f.opening = False   # the opening strike is for round 1 only
 
     if fled:
         winner = "fled"
@@ -1321,7 +1370,7 @@ def _seat_turn(seat, everyone: list[Combatant], cfg: dict, can_flee: bool = True
                abilities: dict | None = None):
     def controller(actor, allies, enemies):
         # the turn order for the page's timeline: everyone still standing, by speed, as the fight will run them
-        alive = sorted((f for f in everyone if f.hp > 0), key=lambda f: (-_speed(f, cfg), f.key))
+        alive = sorted((f for f in everyone if f.hp > 0), key=lambda f: _rank(f, cfg))
         seat.order = [{"key": f.key, "name": f.name, "side": f.side} for f in alive]
         seat.round = int(live.get("round", 0)) if live is not None else 0  # the round the fight is in
         # which choices are allowed on this turn, so the page can disable the rest

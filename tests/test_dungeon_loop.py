@@ -561,7 +561,7 @@ def test_dungeon_loop():
     hero = world.npcs[made["id"]]
     hero.guild_card = "signed-on"  # (see the fixtures above)
     assert hero.rank == "F" and hero.level == creation.START_LEVEL == 1
-    piece = next(g for g in world.gear.values() if g.owner == hero.id and g.category in ("martial_weapon", "light_armour", "arcane_weapon", "robe"))
+    piece = next(g for g in world.gear.values() if g.owner == hero.id and g.kind in ("weapon", "focus"))   # the starting weapon (armour is commissioned elsewhere, and the walk takes longer)
     cost = content.config["gear"]["enhancement"]["cost"][piece.enhancement]
     world.coin_minted += cost + 25  # the first 100 coin is the errand test's business: here the purse is made up for the commission
     hero.wealth += cost + 25
@@ -579,6 +579,11 @@ def test_dungeon_loop():
     assert piece.custody == entry["target"] and not piece.ready
 
     # hearing of a dungeon with no help: the game says where, the board says what and how many
+    # (the brood lair's rumour spreads from region to region as the days pass, and how long the smith keeps the character waiting depends on how the world has gone: the test is
+    # about a newcomer who has heard of none, so the capital has not heard of the lair yet)
+    lair = world.dungeons.get("lair-brood")
+    if lair is not None and hero.region in lair.known:
+        lair.known.remove(hero.region)
     assert session.dungeon_options(PLAYER)["dungeons"] == [] and not [s for s in playerview.location(world, content, hero, world.cycle)["exits"]["sites"] if s["id"].startswith("dungeon:")]
     step = session.dungeon_options(PLAYER)["next_step"]
     assert step["kind"] == "move" and "guild hall" in step["label"]

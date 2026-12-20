@@ -19,7 +19,7 @@ def base():
 
 
 def two_handed(base):
-    """A copy of the content in which the staff is two-handed (no category is, until the types arrive)."""
+    """A copy of the content in which the staff is two-handed (it is, in the shipped content: the copy is kept so these tests do not hang on that)."""
     c = copy.deepcopy(base)
     c.config["gear"]["categories"]["staff"]["hands"] = 2
     return c
@@ -109,12 +109,15 @@ def test_only_a_right_hand_piece_may_take_two_hands(base):
 
 
 def test_with_every_weight_penalty_zero_nothing_moves(base):
-    world, person = setup(base, "swordsman")
+    zeroed = copy.deepcopy(base)
+    for weight in zeroed.gear["weights"].values():
+        weight["dodge"] = weight["speed"] = 0.0
+    world, person = setup(zeroed, "swordsman")
     give(world, "heavy_armour", stowed=False)
     give(world, "helmet", stowed=False)
     assert gear.weight_penalty(world, person) == (0.0, 0.0)
     plain = combat.combatant_of_person(world, person)
-    fresh = copy.deepcopy(base)
+    fresh = copy.deepcopy(zeroed)
     del fresh.gear
     world2, person2 = setup(fresh, "swordsman")
     give(world2, "heavy_armour", stowed=False)

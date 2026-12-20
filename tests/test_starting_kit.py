@@ -27,8 +27,7 @@ def test_every_class_gets_a_kit_it_may_wear(cls):
         assert entry["category"] not in info.get("forbidden", [])
         assert entry["grade"] == "E"
     weapon = [e for e in kit if CONTENT.config["gear"]["categories"][e["category"]]["kind"] in ("weapon", "focus")]
-    skilled = [c for c in creation.WEAPON_ORDER if c in info.get("proficient", []) and c not in info.get("forbidden", [])]
-    assert len(weapon) == 1 and (weapon[0]["category"] in skilled or not skilled)
+    assert len(weapon) == 1 and ("weapons" not in info or gear.trained(CONTENT, info, weapon[0]["category"]))   # the class's own kind of weapon (its first `weapons` entry); a class with no lists carries a plain one
     assert any(e["material"] == "wool" for e in kit)
 
 
@@ -37,18 +36,18 @@ def test_a_swordsman_starts_with_an_iron_weapon_and_wool_light_armour_worn(start
     world, _ = session.current()
     held = [g for g in world.gear.values() if g.owner == made["id"]]
     by_category = {g.category: g for g in held}
-    assert set(by_category) == {"martial_weapon", "light_armour"}
-    assert (by_category["martial_weapon"].material, by_category["martial_weapon"].quality) == ("iron", "E")
+    assert set(by_category) == {"longsword", "light_armour"}
+    assert (by_category["longsword"].material, by_category["longsword"].quality) == ("iron", "E")
     assert (by_category["light_armour"].material, by_category["light_armour"].quality) == ("wool", "E")
     assert not any(g.stowed for g in held)
     assert gear.worn(world, made["id"], "torso") is by_category["light_armour"]
 
 
-def test_a_conjurer_gets_a_focus_and_a_robe_because_light_armour_is_forbidden(started):
+def test_a_conjurer_gets_a_wand_and_a_robe_because_a_conjurer_wears_clothing(started):
     made = session.create_character("p1", {"name": "Mira", "classes": ["conjurer"]})
     world, _ = session.current()
     categories = sorted(g.category for g in world.gear.values() if g.owner == made["id"])
-    assert categories == ["robe", "staff"]
+    assert categories == ["robe", "wand"]
 
 
 def test_gear_named_in_the_spec_is_not_added_to(started):
@@ -67,7 +66,7 @@ def test_the_player_view_lists_the_worn_kit_with_what_each_piece_adds(started):
     weapon, armour = pieces["right_hand"], pieces["torso"]
     assert (weapon["kind"], weapon["material"], weapon["grade"], weapon["enhancement"]) == ("weapon", "iron", "E", 0)
     assert (armour["kind"], armour["material"], armour["grade"]) == ("armor", "wool", "E")
-    assert weapon["name"] == "Iron martial weapon" and weapon["condition"] == "sound" and weapon["proficiency"] == 1.0
+    assert weapon["name"] == "Iron longsword" and weapon["condition"] == "sound" and weapon["proficiency"] == 1.0
     assert weapon["bonus"]["type"] == "attack" and weapon["bonus"]["amount"] > 0
     assert armour["bonus"]["type"] == "armour" and armour["bonus"]["amount"] > 0
     # the armour listed is the armour the fight counts: nothing else is worn, plus what Fortitude (a martial skill every swordsman has from the start,

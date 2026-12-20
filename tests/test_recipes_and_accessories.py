@@ -26,8 +26,12 @@ def every_category(content):
 
 
 def test_every_gear_category_has_a_recipe(content):
-    made = {a["effects"]["forge"]["category"] for a in content.actions.values()
-            if "forge" in a.get("effects", {})}
+    from worldgod.gear import types_of_family
+    made = set()
+    for a in content.actions.values():
+        if "forge" in a.get("effects", {}):
+            kind = a["effects"]["forge"]["category"]
+            made |= set(types_of_family(content, kind)) | {kind}   # a recipe for a family makes any of its types
     missing = every_category(content) - made
     assert not missing, f"no recipe makes {sorted(missing)}"
 
@@ -52,8 +56,12 @@ def test_a_blacksmith_and_an_artificer_make_different_things(content):
                                       "cloak", "ring", "bracelet"])
 def test_each_category_can_be_made_and_lands_in_its_slot(content, category):
     world = fresh(content)
-    action_id = next(aid for aid, a in content.actions.items()
-                     if a.get("effects", {}).get("forge", {}).get("category") == category)
+    family = content.config["gear"]["categories"][category].get("family")
+    made_by = {}   # recipe for the category itself first, else one for its family (it makes one of the family's types)
+    for aid, a in content.actions.items():
+        if "forge" in a.get("effects", {}):
+            made_by.setdefault(a["effects"]["forge"]["category"], aid)
+    action_id = made_by.get(category) or made_by[family]
     action = content.actions[action_id]
     maker = world.npcs["brannoc"] if action_id in content.archetypes["blacksmith"]["actions"] else world.npcs["ilse"]
     maker.level = 40  # high enough for any recipe's level
@@ -64,8 +72,8 @@ def test_each_category_can_be_made_and_lands_in_its_slot(content, category):
     assert requirements_met(action, maker, world) is None, action_id
     apply_effects(action, maker, None, world, random.Random(0))
     made = list(world.gear.values())[-1]
-    assert made.category == category
-    assert made.slot == content.config["gear"]["categories"][category]["slot"]
+    assert made.category == category or content.config["gear"]["categories"][made.category]["family"] == family
+    assert made.slot == content.config["gear"]["categories"][made.category]["slot"]
 
 
 def test_a_ring_adds_to_its_stat_and_leaves_the_base_stat_alone(content):

@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import random
 
-from .gear import weapon_met, worn, worn_items
+from .gear import family_of as gear_family, weapon_met, weight_of, worn, worn_items
 from .model import Event
 
 
@@ -213,15 +213,15 @@ def wearing(world, person, condition: str) -> bool:
     """Whether the person's gear meets a passive's gear condition."""
     if condition == "shield":
         item = worn(world, person.id, "left_hand")
-        return item is not None and item.category == "shield"
+        return item is not None and gear_family(world.content, item.category) == "shield"
     if condition == "heavy_armour":
         item = worn(world, person.id, "torso")
-        return item is not None and item.category == "heavy_armour"
+        return item is not None and (item.category == "heavy_armour" or weight_of(world.content, item.category) == "heavy")
     if condition == "focus":
         return any(g.kind == "focus" for g in worn_items(world, person.id) if g.slot in ("right_hand", "left_hand"))
     if condition == "light_weapon":  # a dagger or short blade in hand
         item = worn(world, person.id, "right_hand")
-        return item is not None and item.category == "light_weapon"
+        return item is not None and (item.category == "light_weapon" or gear_family(world.content, item.category) == "light_martial")
     return True
 
 

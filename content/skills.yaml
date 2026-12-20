@@ -5351,7 +5351,7 @@ swordsman:
     gear: any
     mp: 3
     label: Sword Strike
-    description: Hits one enemy for bludgeoning damage equal to 1.6× Strength. Costs 3 mana.
+    description: Hits one enemy for bludgeoning damage equal to 1.6× Strength. Needs a martial weapon. Costs 3 mana.
     ability: power_strike
     action: sword_strike
   parry:
@@ -5432,7 +5432,7 @@ pikeman:
     gear: any
     mp: 2
     label: Pike Thrust
-    description: Hits one enemy for piercing damage equal to 1.3× Strength. Costs 2 mana.
+    description: Hits one enemy for piercing damage equal to 1.3× Strength. Needs a medium weapon or a polearm. Costs 2 mana.
     ability: pike_thrust
     action: pike_thrust
   hold_the_line:
@@ -5482,7 +5482,7 @@ pikeman:
     gear: any
     mp: 2
     label: Pike Stab
-    description: Hits one enemy for piercing damage equal to 1.3× Strength. Costs 2 mana.
+    description: Hits one enemy for piercing damage equal to 1.3× Strength. Needs a medium weapon or a polearm. Costs 2 mana.
     ability: pike_thrust
     action: pike_stab
   steady_ranks:
@@ -5513,7 +5513,7 @@ brawler:
     gear: any
     mp: 2
     label: Brawler's Shove
-    description: Hits one enemy for bludgeoning damage equal to 0.8× Strength and stuns them for one turn. Costs 2 mana.
+    description: Hits one enemy for bludgeoning damage equal to 0.8× Strength and stuns them for one turn. Needs a martial weapon. Costs 2 mana.
     ability: shove
     action: brawlers_shove
   clinch:
@@ -5553,7 +5553,7 @@ brawler:
     gear: any
     mp: 4
     label: Brawler's Crushing Shove
-    description: Hits one enemy for bludgeoning damage equal to 1.2× Strength and stuns them for two turns. Replaces Shove. Costs 4 mana.
+    description: Hits one enemy for bludgeoning damage equal to 1.2× Strength and stuns them for two turns. Replaces Shove. Needs a martial weapon. Costs 4 mana.
     ability: crushing_shove
     action: brawlers_crushing_shove
     upgrade_of: brawlers_shove
@@ -5597,7 +5597,7 @@ skirmisher:
     gear: any
     mp: 2
     label: Skirmisher's Cut
-    description: Hits one enemy for piercing damage equal to 0.9× Dexterity and bleeds them for two turns. Costs 2 mana.
+    description: Hits one enemy for piercing damage equal to 0.9× Dexterity and bleeds them for two turns. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 2 mana.
     ability: quick_knife
     action: skirmishers_cut
   hit_and_run:
@@ -5617,7 +5617,7 @@ skirmisher:
     gear: any
     mp: 3
     label: Skirmisher's Ambush
-    description: Hits one enemy for piercing damage equal to 1.4× Dexterity and bleeds them for two turns. Costs 3 mana.
+    description: Hits one enemy for piercing damage equal to 1.4× Dexterity and bleeds them for two turns. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 3 mana.
     ability: ambush
     action: skirmishers_ambush
   darting_step:
@@ -5678,7 +5678,7 @@ duelist:
     gear: any
     mp: 2
     label: Duellist's Thrust
-    description: Hits one enemy for piercing damage equal to 0.9× Dexterity and bleeds them for two turns. Costs 2 mana.
+    description: Hits one enemy for piercing damage equal to 0.9× Dexterity and bleeds them for two turns. Needs a light weapon or an off-hand weapon. Costs 2 mana.
     ability: quick_knife
     action: duellists_thrust
   riposte:
@@ -5698,7 +5698,7 @@ duelist:
     gear: any
     mp: 3
     label: Stranglehold
-    description: Hits one enemy for bludgeoning damage equal to 1.2× Dexterity and stuns them for one turn. Costs 3 mana.
+    description: Hits one enemy for bludgeoning damage equal to 1.2× Dexterity and stuns them for one turn. Needs a light weapon or an off-hand weapon. Costs 3 mana.
     ability: garrote
     action: stranglehold
   measure:
@@ -5759,7 +5759,7 @@ reaver:
     gear: any
     mp: 2
     label: Reaver's Cut
-    description: Hits one enemy for slashing damage equal to 1× Strength and bleeds them for two turns. Costs 2 mana.
+    description: Hits one enemy for slashing damage equal to 1× Strength and bleeds them for two turns. Needs a martial weapon or a ranged weapon. Costs 2 mana.
     ability: raid_cut
     action: reavers_cut
   war_cry:
@@ -5779,7 +5779,7 @@ reaver:
     gear: any
     mp: 2
     label: Reaver's Sweep
-    description: Hits all enemies for slashing damage equal to 1× Strength. Costs 2 mana.
+    description: Hits all enemies for slashing damage equal to 1× Strength. Needs a martial weapon or a ranged weapon. Costs 2 mana.
     ability: scythe_swing
     action: reavers_sweep
   plunder_eye:
@@ -5840,7 +5840,7 @@ sentinel:
     gear: shield
     mp: 3
     label: Sentinel's Bash
-    description: Hits one enemy for bludgeoning damage equal to 1× Strength and stuns them for one turn. Needs a shield. Costs 3 mana.
+    description: Hits one enemy for bludgeoning damage equal to 1× Strength and stuns them for one turn. Needs a shield. Needs a medium weapon. Costs 3 mana.
     ability: shield_bash
     action: sentinels_bash
   line_holder:
@@ -5890,7 +5890,7 @@ sentinel:
     gear: shield
     mp: 3
     label: Shield Rush
-    description: Hits one enemy for bludgeoning damage equal to 1× Strength and stuns them for one turn. Needs a shield. Costs 3 mana.
+    description: Hits one enemy for bludgeoning damage equal to 1× Strength and stuns them for one turn. Needs a shield. Needs a medium weapon. Costs 3 mana.
     ability: shield_bash
     action: shield_rush
   iron_guard:
@@ -5952,7 +5952,7 @@ blademaster:
     gear: any
     mp: 4
     label: Blademaster's Strike
-    description: Hits one enemy for bludgeoning damage equal to 1.6× Strength. Costs 4 mana.
+    description: Hits one enemy for bludgeoning damage equal to 1.6× Strength. Needs a martial weapon. Costs 4 mana.
     ability: master_strike
     action: blademasters_strike
   steel_discipline:
@@ -5972,7 +5972,7 @@ blademaster:
     gear: any
     mp: 3
     label: Blade Storm
-    description: Hits one enemy for bludgeoning damage equal to 1.6× Strength. Costs 3 mana.
+    description: Hits one enemy for bludgeoning damage equal to 1.6× Strength. Needs a martial weapon. Costs 3 mana.
     ability: power_strike
     action: blade_storm
   unbroken_edge:
@@ -6044,7 +6044,7 @@ halberdier:
     gear: any
     mp: 2
     label: Halberd Thrust
-    description: Hits one enemy for piercing damage equal to 1.3× Strength. Costs 2 mana.
+    description: Hits one enemy for piercing damage equal to 1.3× Strength. Needs a medium weapon or a polearm. Costs 2 mana.
     ability: pike_thrust
     action: halberd_thrust
   line_breaker:
@@ -6106,7 +6106,7 @@ juggernaut:
     gear: any
     mp: 3
     label: Juggernaut's Smash
-    description: Hits one enemy for bludgeoning damage equal to 1.4× Strength. Costs 3 mana.
+    description: Hits one enemy for bludgeoning damage equal to 1.4× Strength. Needs a martial weapon. Costs 3 mana.
     ability: hammer_strike
     action: juggernauts_smash
   hide_of_iron:
@@ -6126,7 +6126,7 @@ juggernaut:
     gear: any
     mp: 2
     label: Ground Shaker
-    description: Hits one enemy for bludgeoning damage equal to 0.8× Strength and stuns them for one turn. Costs 2 mana.
+    description: Hits one enemy for bludgeoning damage equal to 0.8× Strength and stuns them for one turn. Needs a martial weapon. Costs 2 mana.
     ability: shove
     action: ground_shaker
   rampage:
@@ -6198,7 +6198,7 @@ shadowstalker:
     gear: any
     mp: 6
     label: Stalker's Mark
-    description: Hits one enemy for piercing damage equal to 2.8× Dexterity and marks them, so the next hit on them deals 60% more damage for two turns. Costs 6 mana.
+    description: Hits one enemy for piercing damage equal to 2.8× Dexterity and marks them, so the next hit on them deals 60% more damage for two turns. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 6 mana.
     ability: mark_for_death
     action: stalkers_mark
   hidden_blade:
@@ -6208,7 +6208,7 @@ shadowstalker:
     gear: any
     mp: 2
     label: Hidden Blade
-    description: Hits one enemy for piercing damage equal to 0.9× Dexterity and bleeds them for two turns. Costs 2 mana.
+    description: Hits one enemy for piercing damage equal to 0.9× Dexterity and bleeds them for two turns. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 2 mana.
     ability: quick_knife
     action: hidden_blade
   cloak_of_dusk:
@@ -6290,7 +6290,7 @@ fencing_master:
     gear: any
     mp: 2
     label: Feint
-    description: Hits one enemy for piercing damage equal to 0.9× Dexterity and bleeds them for two turns. Costs 2 mana.
+    description: Hits one enemy for piercing damage equal to 0.9× Dexterity and bleeds them for two turns. Needs a light weapon or an off-hand weapon. Costs 2 mana.
     ability: quick_knife
     action: feint
   master_measure:
@@ -6342,7 +6342,7 @@ marauder:
     gear: any
     mp: 3
     label: Marauder's Blow
-    description: Hits one enemy for bludgeoning damage equal to 1.6× Strength. Costs 3 mana.
+    description: Hits one enemy for bludgeoning damage equal to 1.6× Strength. Needs a martial weapon or a ranged weapon. Costs 3 mana.
     ability: power_strike
     action: marauders_blow
   spoils:
@@ -6382,7 +6382,7 @@ marauder:
     gear: any
     mp: 2
     label: Scorched Camp
-    description: Hits one enemy for slashing damage equal to 1× Strength and bleeds them for two turns. Costs 2 mana.
+    description: Hits one enemy for slashing damage equal to 1× Strength and bleeds them for two turns. Needs a martial weapon or a ranged weapon. Costs 2 mana.
     ability: raid_cut
     action: scorched_camp
   bloodlust:
@@ -6434,7 +6434,7 @@ shieldwall:
     gear: shield
     mp: 3
     label: Shieldwall Bash
-    description: Hits one enemy for bludgeoning damage equal to 1× Strength and stuns them for one turn. Needs a shield. Costs 3 mana.
+    description: Hits one enemy for bludgeoning damage equal to 1× Strength and stuns them for one turn. Needs a shield. Needs a medium weapon. Costs 3 mana.
     ability: shield_bash
     action: shieldwall_bash
   bastion_walk:
@@ -6464,7 +6464,7 @@ shieldwall:
     gear: shield
     mp: 3
     label: Bulwark Charge
-    description: Hits one enemy for bludgeoning damage equal to 1× Strength and stuns them for one turn. Needs a shield. Costs 3 mana.
+    description: Hits one enemy for bludgeoning damage equal to 1× Strength and stuns them for one turn. Needs a shield. Needs a medium weapon. Costs 3 mana.
     ability: shield_bash
     action: bulwark_charge
   unmoved:
@@ -6536,7 +6536,7 @@ warlord_of_blades:
     gear: any
     mp: 4
     label: Warlord's Cleave
-    description: Hits one enemy for bludgeoning damage equal to 1.6× Strength. Costs 4 mana.
+    description: Hits one enemy for bludgeoning damage equal to 1.6× Strength. Needs a martial weapon. Costs 4 mana.
     ability: master_strike
     action: warlords_cleave
   warlords_storm:
@@ -6546,7 +6546,7 @@ warlord_of_blades:
     gear: any
     mp: 2
     label: Warlord's Storm
-    description: Hits all enemies for slashing damage equal to 1× Strength. Costs 2 mana.
+    description: Hits all enemies for slashing damage equal to 1× Strength. Needs a martial weapon. Costs 2 mana.
     ability: scythe_swing
     action: warlords_storm
   legend_of_steel:
@@ -6608,7 +6608,7 @@ titan:
     gear: any
     mp: 4
     label: Titan's Fall
-    description: Hits one enemy for bludgeoning damage equal to 1.2× Strength and stuns them for two turns. Costs 4 mana.
+    description: Hits one enemy for bludgeoning damage equal to 1.2× Strength and stuns them for two turns. Needs a martial weapon. Costs 4 mana.
     ability: crushing_shove
     action: titans_fall
   colossus:
@@ -6628,7 +6628,7 @@ titan:
     gear: any
     mp: 3
     label: Titan's Crush
-    description: Hits one enemy for bludgeoning damage equal to 1.4× Strength. Costs 3 mana.
+    description: Hits one enemy for bludgeoning damage equal to 1.4× Strength. Needs a martial weapon. Costs 3 mana.
     ability: hammer_strike
     action: titans_crush
   titan_might:
@@ -6700,7 +6700,7 @@ shadow_lord:
     gear: any
     mp: 6
     label: Death Mark
-    description: Hits one enemy for piercing damage equal to 2.8× Dexterity and marks them, so the next hit on them deals 60% more damage for two turns. Costs 6 mana.
+    description: Hits one enemy for piercing damage equal to 2.8× Dexterity and marks them, so the next hit on them deals 60% more damage for two turns. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 6 mana.
     ability: mark_for_death
     action: death_mark
   nightfall:
@@ -6782,7 +6782,7 @@ bastion:
     gear: shield
     mp: 3
     label: Bastion Crush
-    description: Hits one enemy for bludgeoning damage equal to 1× Strength and stuns them for one turn. Needs a shield. Costs 3 mana.
+    description: Hits one enemy for bludgeoning damage equal to 1× Strength and stuns them for one turn. Needs a shield. Needs a medium weapon. Costs 3 mana.
     ability: shield_bash
     action: bastion_crush
   garrison:

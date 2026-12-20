@@ -191,3 +191,10 @@ def test_a_party_of_computer_members_rolls_by_class_fit_and_is_never_asked(conte
     result = record["chest_loot"][0]
     for row in result["rolls"]:
         assert row["choice"] == loot.cpu_choice(row["fit"], False)
+
+
+def test_a_chest_with_no_one_standing_to_open_it_has_a_line():
+    from worldgod import loot
+    for kind in ("gold", "item"):
+        result = {"room": 2, "chest": 0, "epic": False, "members": [], "opener": None, "left_behind": True, "kind": kind}
+        assert loot.line(result) == "A chest is left behind: no one is standing to open it."

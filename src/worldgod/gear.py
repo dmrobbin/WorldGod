@@ -51,6 +51,72 @@ def hands_of(content, category: str) -> int:
     return int(content.config["gear"]["categories"].get(category, {}).get("hands", 1))
 
 
+# The fight traits a type of gear can carry in its `effect` (docs/EQUIPMENT_G11.md, 3.1 and T8), beside the older keys combat.gear_effect reads:
+#   hit            added to the chance to hit (0.05 is 5 points)
+#   speed          added to speed
+#   armour_pierce  the share of the target's armour a physical blow ignores
+#   first_strike   acts before everyone in round 1
+#   double_strike  the share of a basic blow the second of two strikes does (a basic blow strikes twice)
+#   cleave         the share of a landed basic blow that a second foe takes
+#   ignore_guard   blows ignore a guard's cover and a taunt (they may pick any foe)
+#   ignore_block   blows ignore a shield's block
+#   disarm_on_hit  chance a landed blow weakens the target for a turn
+#   offhand_share  (an off-hand weapon) the share of its value added to the basic blow
+TRAIT_KEYS = ("hit", "speed", "armour_pierce", "first_strike", "double_strike", "cleave", "ignore_guard", "ignore_block", "disarm_on_hit", "offhand_share")
+
+
+def trait_totals(world, person) -> dict:
+    """The traits (TRAIT_KEYS) of everything the person wears, summed: from each piece's type and its enchantment. Empty for gear with none."""
+    cats = world.content.config["gear"]["categories"]
+    total: dict = {}
+    for item in worn_items(world, person.id):
+        sources = [cats[item.category].get("effect") or {}]
+        if item.enchantment:
+            sources.append(enchant_effects(world, item))
+        for source in sources:
+            for key in TRAIT_KEYS:
+                if key in source:
+                    total[key] = total.get(key, 0.0) + source[key]
+    return total
+
+
+TYPE_FIELDS = ("family", "slot", "kind", "hands", "scale", "delivery", "effect", "names", "trait", "weight", "bonus_stat", "bonus_scale")
+MAGIC_TYPES = ["fire", "ice", "lightning", "arcane", "void", "force", "radiant", "necrotic", "psychic"]   # what a focus adds its value to
+PHYSICAL_TYPES = ["slashing", "piercing", "bludgeoning"]
+
+
+def merge_types(config: dict, gear: dict | None) -> None:
+    """Add the types of gear.yaml to the gear config's categories (and weapon stats, damage types and ability types), so the engine sees one list. The nineteen
+    original categories stay in config.yaml; `gear["core"]` remembers which they are. A type may not reuse a category's id."""
+    if not gear:
+        return
+    cfg = config["gear"]
+    cats = cfg["categories"]
+    gear["core"] = list(cats)
+    for tid, t in (gear.get("types") or {}).items():
+        if tid in cats:
+            raise ValueError(f"gear type {tid} has the same id as a gear category in config.yaml")
+        cats[tid] = {k: (list(t[k]) if isinstance(t[k], list) else dict(t[k]) if isinstance(t[k], dict) else t[k]) for k in TYPE_FIELDS if k in t}
+        if t.get("stat"):
+            cfg["weapon_stats"][tid] = list(t["stat"])
+        if t.get("damage"):
+            cfg["weapon_damage"][tid] = t["damage"]
+        spec = t.get("ability_types")
+        if spec == "magic+bludgeoning":
+            cfg["ability_types"][tid] = MAGIC_TYPES + ["bludgeoning"]
+        elif spec:
+            cfg["ability_types"][tid] = list(spec)
+        elif t.get("kind") == "focus":
+            cfg["ability_types"][tid] = list(MAGIC_TYPES)
+        elif t.get("damage"):
+            cfg["ability_types"][tid] = [t["damage"]]
+
+
+def types_of_family(content, family: str) -> list[str]:
+    """The ids of every category (type) in a family, in a fixed order: the recipe that makes a family picks one of these."""
+    return sorted(cid for cid, info in content.config["gear"]["categories"].items() if info.get("family") == family)
+
+
 def worn_two_hander(world, person_id: str) -> Gear | None:
     """The worn right-hand piece that takes both hands, if there is one."""
     item = worn(world, person_id, "right_hand")
@@ -141,7 +207,15 @@ def needs_words(content, wid: str) -> str:
 
 def needs_line(content, ids) -> str:
     """The line a skill's description carries for a weapon tag: "Needs a polearm." or "Needs a sword or an axe." ('' for no tag)."""
-    words = [needs_words(content, wid) for wid in ids]
+    ids = list(ids)
+    martial = ["light_martial", "medium_martial", "heavy_martial"]
+    words = []
+    for wid in ids:   # the three martial families together are "a martial weapon"
+        if wid in martial and all(m in ids for m in martial):
+            if wid == martial[0]:
+                words.append("a martial weapon")
+        else:
+            words.append(needs_words(content, wid))
     return "Needs " + " or ".join(words) + "." if words else ""
 
 
@@ -181,14 +255,24 @@ def vocabulary_problems(content) -> list[str]:
         if info.get("kind") == "armor" and not weight_of(content, cid) and info.get("slot") in (gear.get("slot_shares") or {}):
             errors.append(f"gear category {cid}: a worn armour piece needs an armour weight (its family's or its own)")
     legacy = gear.get("legacy") or {}
-    if set(legacy) != set(cats):
-        errors.append(f"gear.yaml: legacy must map exactly the categories (missing {sorted(set(cats) - set(legacy))}, extra {sorted(set(legacy) - set(cats))})")
+    core = set(gear.get("core") or cats)   # the original categories (config.yaml); the types of gear.yaml are new and need no mapping
+    if set(legacy) != core:
+        errors.append(f"gear.yaml: legacy must map exactly the categories (missing {sorted(core - set(legacy))}, extra {sorted(set(legacy) - core)})")
     for old, new in legacy.items():
         if new not in cats:
             errors.append(f"gear.yaml: legacy {old} maps to {new!r}, which is not a category")
     known = set(cats) | set(families)
     allowed_ids = known | set(WEAPON_WORDS)
     for cid, cls in content.classes.items():
+        if "weapons" in cls:
+            for wid in cls["weapons"]:
+                if wid not in known:
+                    errors.append(f"class {cid}: weapons names {wid!r}, which is neither a gear category nor a family")
+            if cls.get("armour", "clothing") not in ARMOUR_RANK:
+                errors.append(f"class {cid}: armour must be one of {', '.join(ARMOUR_RANK)}")
+            for w in cls.get("shields") or []:
+                if w not in weights:
+                    errors.append(f"class {cid}: shields names the weight {w!r}, which is not one of the weights")
         for wid in cls.get("weapon_default", []) or []:
             if wid not in allowed_ids:
                 errors.append(f"class {cid}: weapon_default names {wid!r}, which is neither a weapon type, a family, nor one of {', '.join(WEAPON_WORDS)}")
@@ -209,7 +293,7 @@ def vocabulary_problems(content) -> list[str]:
         cls = content.classes.get(sk.get("class"))
         if not ids or cls is None or not isinstance(sk.get("requires_weapon", []), list):
             continue
-        held = [None] + [c for c in mains if covers(content, cls.get("proficient", []), c)]
+        held = [None] + [c for c in mains if trained(content, cls, c)]
         if not any(weapon_matches(content, ids, c) for c in held):
             errors.append(f"skill {sid}: needs {needs_line(content, ids)[6:-1]}, which no weapon the class {sk['class']} is proficient in can be")
     for cid, cls in content.classes.items():
@@ -447,10 +531,16 @@ def forge(world, smith, category: str, material: str, rng, names: list | None = 
     craft = passive_total(world, smith, "craft")  # a smith's skill can raise the grade by one
     if craft and rng.random() < craft and quality != cap:
         quality = GRADES[min(GRADES.index(quality) + 1, GRADES.index(cap))]
+    category = resolve_category(category)
+    families = (getattr(world.content, "gear", None) or {}).get("families") or {}
+    if category in families and category not in world.content.config["gear"]["categories"]:   # a recipe for a family makes one of its types (drawn from the item's id, not the shared stream)
+        category = random.Random(f"{world.seed}:type:{world.next_gear + 1}").choice(types_of_family(world.content, category))
+    own = world.content.config["gear"]["categories"][category].get("names")
+    names = own or names   # a type with names of its own (a buckler, a cap) uses them; a recipe's names serve the plain categories
     name = ""
     if names:
         name = random.Random(f"{world.seed}:name:{world.next_gear + 1}").choice(list(names))
-    return make_item(world, smith.region, resolve_category(category), material, quality, name=name)
+    return make_item(world, smith.region, category, material, quality, name=name)
 
 
 # --- classes ----------------------------------------------------------------------
@@ -464,15 +554,52 @@ def wear_slots(content, person) -> list[str]:
     return list(class_of(content, person).get("wear", DEFAULT_WEAR))
 
 
+ARMOUR_RANK = {"clothing": 0, "light": 1, "medium": 2, "heavy": 3}   # each weight a class may wear includes the lighter ones
+
+
 def forbidden(content, person, category: str) -> bool:
-    return covers(content, class_of(content, person).get("forbidden", []), category)
+    """Whether the class may not use this kind of gear at all. A class with the new proficiency fields (`weapons`, `armour`, `shields`) has nothing forbidden:
+    what it is not trained in counts for less, and everything may be worn."""
+    cls = class_of(content, person)
+    if "weapons" in cls:
+        return False
+    return covers(content, cls.get("forbidden", []), category)
+
+
+def trained(content, cls: dict, category: str) -> bool:
+    """Whether a class is trained in a kind of gear (it counts in full): its weapons and foci by family or type, its armour up to its heaviest weight, its
+    shields by weight, and every accessory. For a class with the old `proficient` list, that list."""
+    if "weapons" not in cls:
+        return covers(content, cls.get("proficient", []), category)
+    info = content.config["gear"]["categories"].get(category, {})
+    if info.get("kind") == "trinket":
+        return True
+    if info.get("kind") in ("weapon", "focus"):
+        return covers(content, cls["weapons"], category)
+    weight = weight_of(content, category)
+    if info.get("slot") == "left_hand":   # a shield
+        return weight in (cls.get("shields") or [])
+    return ARMOUR_RANK.get(weight, 0) <= ARMOUR_RANK.get(cls.get("armour", "clothing"), 0)
+
+
+def trained_lines(content, cls: dict) -> list[str]:
+    """What a class is trained in, as words for a screen: its weapons and foci as listed (a family or a type), its armour, its shields. For a class on the
+    old lists, its `proficient` list."""
+    if "weapons" not in cls:
+        return [p.replace("_", " ") for p in cls.get("proficient", [])]
+    families = (getattr(content, "gear", None) or {}).get("families") or {}
+    lines = [(families[w].get("label") or w).lower() if w in families else w.replace("_", " ") for w in cls["weapons"]]
+    armour = cls.get("armour", "clothing")
+    lines.append("clothing" if armour == "clothing" else f"{armour} armour")
+    lines += [f"{w} shield" for w in cls.get("shields") or []]
+    return lines
 
 
 def proficiency(content, person, item: Gear) -> float:
     """How much of an item's value the person gets from it: all of it if proficient, less if unskilled, none if forbidden."""
     if forbidden(content, person, item.category):
         return 0.0
-    if covers(content, class_of(content, person).get("proficient", []), item.category):
+    if trained(content, class_of(content, person), item.category):
         return 1.0
     cfg = content.config["gear"]
     if item.kind == "armor":
