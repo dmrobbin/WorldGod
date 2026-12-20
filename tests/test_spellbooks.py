@@ -18,6 +18,7 @@ CONTENT = load_content(Path(__file__).resolve().parents[1] / "content")
 
 def make(cls: str, level: int):
     world, person, _ = build(CONTENT, {"name": "Test", "classes": [cls], "level": level})
+    person.known_spells, person.focus, person.spell_picks, person.focus_picks = [], {}, 0, 0  # a computer-played caster spends its picks on the way up (D15): these tests start with a blank book
     return world, person
 
 

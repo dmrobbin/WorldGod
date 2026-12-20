@@ -94,6 +94,9 @@ def learn(world, person, content) -> list[str]:
             _grant(world, person, content, sid)
             new.append(sid)
             found = True
+    if (person.spell_picks or person.focus_picks) and not is_controlled(person):
+        from .spells import spend_picks  # a computer-played caster spends its picks as soon as it can cast what it picks
+        spend_picks(world, person, content)
     return new
 
 

@@ -193,7 +193,7 @@ def test_a_party_that_is_wiped_leaves_the_dungeon_open(content):
     for seed in range(25):
         world = fresh(content, seed=f"wipe-{seed}")
         dungeon = dungeon_ops.create(world, content, "dungeon_god", "undead", 30, "wipe", created=0)
-        ids = combat_party(world, content, 2, level=4, rank="E")  # the dungeon's rank, but only two of them
+        ids = combat_party(world, content, 2, level=2, rank="E")  # the dungeon's rank, but only two of them (two conjurers: they cast now, so at level 4 none of 25 is wiped, at 3 two, at 2 four)
         if len(ids) < 2:
             pytest.skip("this age lacks two combat people in one region")
         party = expedition.form_party(world, content, ids)

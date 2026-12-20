@@ -20,6 +20,7 @@ def spells_of(line: str, tier: str | None = None) -> list[str]:
 def make(cls: str, level: int):
     """A person of the class at the level, made by the creation screen."""
     world, person, _ = build(CONTENT, {"name": "Test", "classes": [cls], "level": level})
+    person.known_spells, person.focus, person.spell_picks, person.focus_picks = [], {}, 0, 0  # a computer-played caster spends its picks on the way up (D15): these tests start with a blank book
     return world, person
 
 

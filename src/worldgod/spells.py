@@ -101,6 +101,37 @@ def focus_spell(world, person, content, spell_id: str) -> None:
     person.focus_picks -= 1
 
 
+# What a computer-played caster learns: the kinds in this proportion (a damage spell for every two others), so a book of two gives a damage spell and a
+# heal where its lists have one, and a later book adds more of what the person has least of.
+KIND_SHARE = {"damage": 2.0, "heal": 1.0, "buff": 1.0, "debuff": 1.0, "cleanse": 0.5}
+KIND_ORDER = {kind: i for i, kind in enumerate(KINDS)}
+
+
+def spend_picks(world, person, content) -> None:
+    """Spend a computer-played person's spell book and spell focus picks, as a sensible player would (nothing else ever does: a player's own picks wait for
+    their answer). A spell pick goes to a spell the person can cast now (a pick with none to learn waits for a later level), of the kind they have least of
+    against KIND_SHARE and, within a kind, the strongest; a focus pick goes to the strongest damage spell they know that can take more, then the next."""
+    abilities = content.abilities
+    while person.spell_picks > 0:
+        options = [sid for sid in sorted(content.spells) if sid not in person.known_spells and usable_by(content, person.cls, sid)
+                   and person.level >= level_needed(content, sid)]
+        if not options:
+            break
+        have = {kind: sum(1 for s in person.known_spells if s in content.spells and content.spells[s]["kind"] == kind) for kind in KINDS}
+        best = min(options, key=lambda sid: (have[content.spells[sid]["kind"]] / KIND_SHARE[content.spells[sid]["kind"]],
+                                             KIND_ORDER[content.spells[sid]["kind"]], -float(abilities[sid].get("scale", 0.0)), sid))
+        person.known_spells.append(best)
+        person.spell_picks -= 1
+    cap = content.config["spells"]["max_focus"]
+    while person.focus_picks > 0:
+        known = [s for s in person.known_spells if s in content.spells and person.focus.get(s, 0) < cap and person.level >= level_needed(content, s)]
+        if not known:
+            break
+        best = min(known, key=lambda sid: (content.spells[sid]["kind"] != "damage", -float(abilities[sid].get("scale", 0.0)), person.focus.get(sid, 0), sid))
+        person.focus[best] = person.focus.get(best, 0) + 1
+        person.focus_picks -= 1
+
+
 def keep(person, content, kept: list[str]) -> None:
     """Keep only the spells on this list: the rest are forgotten, and so is their focus."""
     person.known_spells = [s for s in kept if s in content.spells]
