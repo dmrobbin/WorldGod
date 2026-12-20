@@ -11,15 +11,15 @@ about plus or minus 10 points. Section 7 says what I did not check.
 G12 asks for monsters that are a threat because of how they are designed, and for balance measured against geared characters. Measuring first
 changed what I think the job is.
 
-1. **The brood is not weak. It is unused.** On three seeds over 100 days its roster is 40 monsters, mean level 14 to 15, the queen at 31, a dozen
-   stage-B guardians. Its six best units beat a geared level 50 party of four 92% of the time (section 2.1). But it fought **zero battles**, kept
+1. **The brood is strong enough to matter at level 30, and unused.** On three seeds over 100 days its roster is 40 monsters, mean level 14 to 15, the queen at 31, a dozen
+   stage-B guardians. Its six best units beat a geared level 30 party of four (97 to 100%) and are a coin flip for level 40, but lose to level 50 (section 2.1). It fought **zero battles**, kept
    all three of its regions, took none of the Crown's, and the only brood deaths I read in the event log were hatchlings that crossed the border and
    were hunted. The Crown's 237 people hold 8.7 times its power and spend the 100 days on famine and levy, not on the brood. "Quieter" is the right
    word: the brood has no action that makes it fight. The fix is behaviour first (D1), then design.
 2. **The monsters a player meets sit far below the ladder.** The rank ladder in `config.yaml` says rank A is a level 50 party. Today's rank A stages
-   (wyrm, dire cat, primal elemental, queen's guard, queen ant) require **level 16**, and a geared level 30 party beats three of them 87 to 100%
-   of the time. Nothing in `monsters.yaml` asks for more than level 16. Re-levelled to the ladder, a level 50 queen's guard beats a level 50 party
-   of four (3 foes against 4) every time (section 2.2): the numbers are enough, the levels are what is missing (D2).
+   (wyrm, dire cat, primal elemental, queen's guard, queen ant) require **level 16**, and a geared level 30 party beats three of them 73 to 100%
+   of the time (all but the queen's guard 100%). Nothing in `monsters.yaml` asks for more than level 16. Built at higher levels the same stages
+   hold their own: a level 50 queen's guard is an even fight for a level 50 party (section 2.2). The numbers are enough; the levels are what is missing (D2).
 3. **Monsters have no design of their own yet.** All 23 lines are built on one class (`brood_spawn`, grades STR B, DEX C, CON B, INT E, WIS E, CHA F), so
    every monster grows the same stat curve. Of 149 passives, **133 give 5% or less**. Abilities are only damage and a status (63 abilities, 18
    statuses, no summon, no phase). Every monster stands in the front row, because `row_of` reads gear and monsters wear none.
@@ -67,62 +67,77 @@ Three seeds (demo, alpha, beta), 100 days, `after_g11` content, one run each.
 | Actions | | `ambush_travellers` 247, `hatch_brood` 1; no action attacks a region |
 | Deaths | | 739 total; 319 starved in Capital alone; the brood deaths I read were hatchlings hunted at the border by the Crown's holy hunters (38 `holy_hunt`) |
 
-What the brood would do in a fight is another matter. The day-100 roster from the demo seed, as fighters, against a geared party of four (swordsman,
-pikeman, conjurer, warder; grade C iron kit with helmet, gauntlets, greaves and boots; 40 fights; party win rate):
+What the brood would do in a fight is another matter. The day-100 roster of each seed, as fighters, against a geared party of four (swordsman,
+pikeman, conjurer, warder; grade C iron kit with helmet, gauntlets, greaves and boots; **the conjurer and warder have spent their spell picks**, see
+2.2; 30 fights; party win rate, range over the three seeds):
 
-| Party level | brood top 3 | brood top 6 | the start roster (queen and two wardens) |
-|---|---|---|---|
-| 10 | 0% | 0% | 0% |
-| 20 | 2% | 0% | 0% |
-| 30 | 70% | 0% | 72% |
-| 40 | 100% | 0% | 98% |
-| 50 | 100% | 8% | 100% |
+| Party level | brood top 3 | brood top 6 |
+|---|---|---|
+| 10 | 0% | 0% |
+| 20 | 73 to 77% | 0% |
+| 30 | 100% | 0 to 3% |
+| 40 | 100% | 27 to 67% |
+| 50 | 100% | 97 to 100% |
 
-So the brood's field force is already strong once it is together: six units stop a level 50 party. Its three best units are only a coin flip for a
-level 30 party. What it lacks is a way to be met. The players meet wild creatures, not the brood, unless they walk into Marrow.
+So the brood's field force is a real threat to a level 30 party once it is together (six units stop it), and a level 50 party beats it. What it lacks is
+a way to be met. The players meet wild creatures, not the brood, unless they walk into Marrow. (My first measurement, with casters that cast nothing,
+said the brood's top six beat a level 50 party; that was the instrument, not the brood: see 2.2.)
 
 ### 2.2 Monsters against geared characters
 
-The party is four fighters at level L (swordsman, pikeman, conjurer, warder), **three foes** of one stage, 30 fights per cell. Gear: the G11 starter kit,
-and "geared" = the same kit at grade C in iron with helmet, gauntlets, greaves and boots (what a smithy commission gives). Party win rate:
+The party is four fighters at level L (swordsman, pikeman, conjurer, warder), **three foes** of one stage, 30 fights per cell (so plus or minus 15 points
+in the middle). Kits: the G11 starter kit; "shop" = the same kit at grade C in iron with helmet, gauntlets, greaves and boots (what a smithy commission
+gives); "end" = grade A mythril. Party win rate, starter / shop / end (the full table is `tests/balance/before_g12_stages.txt`):
 
-| Stage (level) | P10 kit / geared | P30 kit / geared | P50 kit / geared |
+| Stage (level) | P10 | P30 | P50 |
 |---|---|---|---|
-| marrow warrior D (4) | 83 / 93 | 100 / 100 | 100 / 100 |
-| marrow spitter C (7) | 20 / 13 | 100 / 100 | 100 / 100 |
-| marrow guardian B (11) | 0 / 0 | 100 / 100 | 100 / 100 |
-| marrow queen's guard A (16) | 0 / 0 | **3 / 3** | 97 / 93 |
-| wyrm A (16) | 0 / 0 | 100 / 100 | 100 / 100 |
-| dire cat A (16) | 0 / 0 | 93 / 93 | 100 / 100 |
-| primal elemental A (16) | 0 / 0 | 97 / 97 | 100 / 100 |
-| queen ant A (16) | 0 / 0 | 87 / 93 | 100 / 100 |
-| every stage below C, all lines | 100 | 100 | 100 |
+| marrow warrior D (4) | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 |
+| marrow spitter C (7) | 100 / 97 / 100 | 100 / 100 / 100 | 100 / 100 / 100 |
+| marrow guardian B (11) | 13 / 13 / 33 | 100 / 100 / 100 | 100 / 100 / 100 |
+| marrow queen's guard A (16) | 0 / 0 / 0 | **80 / 73 / 80** | 100 / 100 / 100 |
+| wyrm A (16) | 7 / 10 / 40 | 100 / 100 / 100 | 100 / 100 / 100 |
+| dire cat A (16) | 0 / 0 / 7 | 100 / 100 / 100 | 100 / 100 / 100 |
+| primal elemental A (16) | 0 / 0 / 0 | 100 / 100 / 100 | 100 / 100 / 100 |
+| queen ant A (16) | 0 / 0 / 0 | 100 / 100 / 100 | 100 / 100 / 100 |
+
+Of the 59 stages, 42 are beaten every time in every cell; the 17 that are not are the rank C and above stages at level 10, and the queen's guard at level 30.
 
 Findings:
 
-- **Only the queen's guard is a real threat to a level 30 party**; the other rank A stages are not. The brood line is the only one with a
-  strong rank A (hp 112, attack 27.6, armour 4.9, six skills). Wyrm: hp 97, attack 14.6, three skills.
-- **Gear is a small lever in these fights.** Grade C iron changes a result by up to 10 points either way; the armour weight penalties cost about as
-  much as the armour gives at L10. A swordsman at L30: starter armour 0.6, grade C iron set 3.1, grade A mythril set 8.9; attack 24.4, 25.6, 34.5.
-  Mythril at the party (35 to 100) moves a win rate by 5 to 15 points. Level and the number of foes decide fights. "Measured against geared
-  characters" therefore needs two reference kits: the **shop kit** (grade C iron) and the **end kit** (grade A mythril); the starter kit is only
-  the floor.
-- **Re-levelling alone works.** The same stages built at higher levels (3 foes against a geared party of four):
+- **A level 30 party beats every wild rank A stage, and the queen's guard is the only one that fights back.** Level 30 is where the ladder says rank C
+  or B lives. The brood's top stage (hp 112, attack 27.6, armour 4.9, six skills) is the one real wall; the wyrm (hp 97, attack 14.6, three skills) is not.
+- **The instrument matters: a CPU caster casts nothing.** A person made by `initialise` has spell picks it never spends: `skills._grant` gives a CPU
+  `spell_picks`, and nothing in `src/` spends them for a CPU (a player's are offered; `spells.pick_spell` is only called from the builder and the play
+  page). So every CPU conjurer, warder, priest and the rest of the casters fight with a basic blow only, in the world as well as in my first tables, which had the party win
+  3% against the queen's guard at level 30 for that reason. The baseline now has the party spend its picks the way a player would (the strongest damage spell,
+  then the strongest heal); it moves the party's win rate by up to 77 points. **This is not G12's to fix quietly** (it would strengthen every CPU caster and move
+  the digests and the 100-day bar), so it is a question for Daryl (D15), but G12's balance must be measured with casters that cast.
+- **A conjurer's `attack` ignores its focus, by design.** `combatant_of_person` adds a weapon's value to the basic blow only for `kind == "weapon"`; a focus
+  (wand, staff, orb) adds to **spell power** instead (`_weapon_bonus`: 4.25, 5.75, 7.5 to every magical type at starter, shop and end kit), so a conjurer's blow
+  does not grow with its focus and its spells do. It is not a bug (COMBAT_DESIGN says only that a focus sets the stat and the damage type of the blow).
+- **Gear is a small lever in these fights.** Grade C iron changes a result by a few points either way; the armour weight penalties cost about as much as the
+  armour gives at L10. A swordsman at L30: starter armour 0.6, grade C iron set 3.1, grade A mythril set 8.9; attack 24.8, 26.0, 34.9. The end kit moves a win
+  rate by 5 to 30 points where the fight is close. "Measured against geared characters" therefore uses the **shop kit** (grade C iron) and the **end kit**
+  (grade A mythril); the starter kit is only the floor.
+- **Re-levelling alone works.** The same stages built at higher levels (three foes against the shop-kit party), from `before_g12_levels.txt`:
 
 | Foe (stage) | built at level | P22 | P35 | P50 | P75 | P100 |
 |---|---|---|---|---|---|---|
-| spitter (C) | 22 | 12% | 100% | 100% | 100% | 100% |
-| guardian (B) | 35 | 0% | 8% | 98% | 100% | 100% |
-| queen's guard (A) | 30 | 0% | 0% | 68% | 100% | 100% |
-| queen's guard (A) | 50 | 0% | 0% | 0% | 85% | 100% |
-| queen's guard (A) | 75 | 0% | 0% | 0% | 0% | 50% |
-| wyrm (A) | 50 | 0% | 0% | 10% | 100% | 100% |
-| wyrm (A) | 100 | 0% | 0% | 0% | 0% | 10% |
+| spitter (C) | 22 | 97% | 100% | 100% | 100% | 100% |
+| spitter (C) | 35 | 23% | 100% | 100% | 100% | 100% |
+| guardian (B) | 35 | 10% | 100% | 100% | 100% | 100% |
+| guardian (B) | 50 | 0% | 40% | 100% | 100% | 100% |
+| queen's guard (A) | 30 | 0% | 70% | 100% | 100% | 100% |
+| queen's guard (A) | 50 | 0% | 0% | 40% | 100% | 100% |
+| queen's guard (A) | 75 | 0% | 0% | 0% | 50% | 97% |
+| queen's guard (A) | 100 | 0% | 0% | 0% | 0% | 53% |
+| wyrm (A) | 50 | 0% | 43% | 97% | 100% | 100% |
+| wyrm (A) | 100 | 0% | 0% | 0% | 43% | 90% |
 
-  A level 50 queen's guard has hp 224, attack 43.5; a level 100 one hp 400, attack 69.5. A level 100 party (hp about 300, attack about 60) beats
-  three of them 0% of the time. Monster stats follow the level through the same grade table as people, so a ladder of stage levels gives a ladder
-  of threat with no new stat tuning. A same-level group of three beats four fighters, so a "fair" group is smaller or lower (rule of thumb from
-  the table: three foes at about 0.8 of the party's level is an even fight).
+  A level 50 queen's guard has hp 224, attack 43.5; a level 100 one hp 400, attack 69.5. Monster stats follow the level through the same grade table as
+  people, so a ladder of levels gives a ladder of threat with no new stat tuning. **An even fight (three foes against four) is a foe at about the party's own level
+  for the brood's top stage, and about 1.3 to 1.4 times it for the other lines' stages** (queen's guard at 75 against party 75: 50%; guardian at 50 against party 35,
+  wyrm at 50 against party 35: about 40%). That gap is what the weaker lines' skills (D3) have to close.
 
 ### 2.3 Experience and coin per level
 
@@ -153,16 +168,17 @@ There are two kinds of monster, and they need different levers.
 
 - **Wild and dungeon monsters** do not level. A hunt builds the creature at the hunter's level (`representative`), so its stats are fair by
   construction; what the stage's level decides is **from what level the entry appears** (`min_level`). Today rank A appears at level 16. The lever
-  is the stage's level: put the stage levels on the ladder, so rank A is met from level 40, and the far wilderness stops handing rank A to a level
+  is the stage's level: put the stage levels on the ladder, so rank A is met from level 50, and the far wilderness stops handing rank A to a level
   16 character. An A entry in the far band now means what the ladder says it means.
 - **The brood's own monsters** level like people (kills, hunts). Their stats come from their level, not their stage; the stage gives skills,
   armour per evolution and mutations. So lifting stage levels does **not** make them stronger; it slows when they evolve, and raises what a stage
   is worth. The levers for brood strength are its XP pace, its numbers, its skills and, above all, what it does (3.7).
 
-The stage ladder proposed: **E 5, D 10, C 18, B 28, A 40**, from the rule of thumb in 2.2 (an even fight for three foes at about 0.8 of the party's
-level, ladder party levels 12, 22, 35, 50). The line's last stage moves up with it. A few lines get **mythic stages** above A (level 60, 80, 100)
+The stage ladder proposed: **E 5, D 12, C 22, B 35, A 50**, which is the party ladder of `config ranks` itself. (My first draft said E 5, D 10, C 18, B 28, A 40,
+from a measurement in which casters cast nothing; with them casting, an even fight for three foes is a foe at 1.0 to 1.4 times the party's level, so a
+stage at 0.8 of the ladder would be too easy: see 2.2. D2 was approved with the lower numbers; this is a correction for Daryl to confirm.) The line's last stage moves up with it. A few lines get **mythic stages** above A (level 60, 80, 100)
 for the creatures the far wilderness and the lair hold: the queen's guard (a stage past it), the elder dragon, the Monkey King, the primal
-elemental. No new rank letter (D2): the stage keeps its letter A and the level is what tells a level 40 wyrm from a level 80 one.
+elemental. No new rank letter (D2): the stage keeps its letter A and the level is what tells a level 50 wyrm from a level 80 one.
 
 ### 3.2 Skills over stats (what a monster has)
 
@@ -262,8 +278,8 @@ Target at day 100 (3 seeds), proposed:
 | Battles the brood starts | 0 | 2 to 6 |
 | People killed by the brood in the world (non-brood deaths with a brood killer) | about 0 (I did not classify all 739) | 15 or more, with at least one adventurer party broken |
 | Crown regions lost | 0 | none in 2 of 3 seeds, one at most in the third |
-| Brood top 3 against a geared level 30 party | party wins 70% | party wins 30 to 40% |
-| Brood top 6 against a geared level 50 party | party wins 8% | party wins 15% or less (already met) |
+| Brood top 3 against a geared level 30 party | party wins 100% | party wins 30 to 40% |
+| Brood top 6 against a geared level 50 party | party wins 97 to 100% | party wins 50% or less |
 | Realm score | +59 | 30 or more |
 | Population, famine, deaths | 565 to 598; 56; 737 to 963 | within 10% |
 
@@ -372,7 +388,7 @@ Baselines are saved as `before_g12_*` next to the `after_g11_*` files.
 
 The rules of thumb for passing a step:
 
-- **Stage table**: 3 foes of the stage at the ladder level against a geared party of ladder level win 50% of the time, plus or minus 15 (D10 to A40).
+- **Stage table**: 3 foes of the stage at the ladder level against a geared party of ladder level (D12 to A50) win 50% of the time, plus or minus 15 (each line's skills carry the gap in 2.2).
 - **Brood**: the target table in 3.7, three seeds.
 - **100-day bar** (G10 tolerances, `after_g11_shop_100_*`): population within 10% (565 to 598), famine events within the baseline plus 10, no new
   invariant, brood and Crown treasuries not at zero, realm score at or above +30, seconds per day within 20%.
@@ -413,7 +429,7 @@ the danger early. T11 last. **T14 is built last of all**, after the final bar, b
 | # | Question | Recommendation |
 |---|---|---|
 | D1 | The brood has no action that fights it. Do we add `assault` and a target (3.7), and may the Crown lose a region? | **Yes**, behind `brood.assault.enabled`, measured with it off and on first. The Crown may lose at most one border region in a 100-day run, in one seed of three, and the realm score must stay at or above +30. The target table is 3.7. If you would rather the brood only take travellers and the land stay safe, we raise `ambush_travellers` deaths instead and keep the regions fixed |
-| D2 | Do stage levels move onto the ladder, and do we add a rank above A? | **Move them**: E 5, D 10, C 18, B 28, A 40; mythic stages at 60, 80 and 100 on four or five lines. **No new rank letter**: the level tells a level 40 wyrm from a level 80 one, and "tier" for XP is a separate level table (3.8) |
+| D2 | Do stage levels move onto the ladder, and do we add a rank above A? | **Move them**: E 5, D 12, C 22, B 35, A 50 (the ladder itself; corrected from E 5, D 10, C 18, B 28, A 40 after the re-measure, see 2.2); mythic stages at 60, 80 and 100 on four or five lines. **No new rank letter**: the level tells a level 40 wyrm from a level 80 one, and "tier" for XP is a separate level table (3.8) |
 | D3 | How much engine for monster identity, and what happens to the "10 skills a line" draft? | 2 to 6 skills a stage, none under 5%, level-gated skills (3.2). Build only **phase** and **summon**; leave grab and swallow for the trees. Retire the 10-skill rule |
 | D4 | Categories and mutation pools: is the table in 3.3 right, and do a category's grades replace the single `brood_spawn` stat shape? | Yes to both: the approved table, one grade record per category with a per-line override; three pools with at most one general part per evolution (3.4). Cost: every foe's stats move once (T3), measured on its own |
 | D5 | New lines: bird as a branch of the evil chicken, dragon (the wyrm can branch to the baby dragon), two ape branches; angels wait for G16 | As written in 3.5. If you want the wyrm to stay a serpent, the baby dragon starts at the far band as its own spawn |
@@ -425,7 +441,8 @@ the danger early. T11 last. **T14 is built last of all**, after the final bar, b
 | D11 | Coin in the Halls: all coin is backed by power, and the Halls have no god | A named, capped source: the Halls mint at most `perpetual.coin_per_week` per person-week into the player's purse, recorded in the ledger as "Proving Halls", and the invariant check allows that one source. The alternative (a god's reserve topped from the dungeon god each week) ties the tool to god power that is not there in a world that has spent it |
 | D12 | Reward falloff: counted per person or per floor for everyone, and the numbers | **Per person** (it is the farming guard): clears this week 1, 2, 3, ... pay 1.0, 0.8, 0.6, 0.45, 0.3, 0.2, 0.1 of XP, chests and coin; the weekly reset sets the count to 0. The numbers are config |
 | D13 | Who may go in: a rank gate like other dungeons (a party's rank must reach the dungeon's), or none | **None.** You reach floor 5 only by clearing 1 to 4 and may leave at each tier, so the rank gate would only stop Daryl testing; the floor list shows the foe level so a low party is not surprised |
-| D14 | Does anything persist between entries (a checkpoint at the last tier cleared), and can Daryl start high to test a monster? | **No checkpoint**: every entry starts at floor 1, as he asked. For testing a given tier, set `perpetual.entries_per_day` to 0 and the config `perpetual.start_floor` (default 1, the first floor of the run; used only when set, and shown on the page as a test setting). Both are config, not a menu |
+| D14 | Does anything persist between entries (a checkpoint at the last tier cleared), and can Daryl start high to test a monster? | **No checkpoint**: every entry starts at floor 1, as he asked. For testing: `perpetual.entries_per_day` 0 turns the daily limit off, and **with the god's view on (`--god` or WORLDGOD_GOD=1, `knowledge.god()`) the floor list gets a "start at floor N" choice** (a dev-only start; the run is otherwise the same, and its record says it was a test start). Cheap: one argument on the entry call, honoured only when `knowledge.god()` is true |
+| D15 | CPU casters never spend their spell picks (found in T0, 2.2). Fix it in G12? | **Yes, as its own step with a 100-day check**, because a CPU conjurer that never casts is far weaker than the same person played, and the adventurer and dungeon numbers have all been tuned with that. A CPU spends its picks as the baseline does (the strongest damage spell its level allows, then the strongest heal; deterministic). It will move the digests and raise adventurer strength, so it comes **after T4 and before T5**, where the ladder is set, so the ladder is set against characters that cast. Alternative: leave it and measure only with a player's spells, which leaves the world's casters weak. Not done yet: waiting for Daryl |
 
 ## 7. What I did not verify
 
@@ -439,7 +456,7 @@ the danger early. T11 last. **T14 is built last of all**, after the final bar, b
   whole class by class table against the new monsters (T13).
 - I did not test the target numbers: 0.25 to 0.35 power ratio, 2 to 6 battles, 15 deaths are a proposal from what the roster looks like, not from
   running an assault. They are what T10 sets out to hit and should be changed by what it finds.
-- The stage ladder of 3.1 is the interpolation of four re-levelled fights each (an even fight at about 0.8 of the party's level); the exact levels
+- The stage ladder of 3.1 is the interpolation of four re-levelled fights each (an even fight is a foe at 1.0 to 1.4 times the party's level, the corrected ladder); the exact levels
   will be set at T5 from the table, not from this document.
 - I did not read all of `dungeons.yaml`'s themes or the boss mutation families, and the dungeon half of the XP rule (3.8) is designed from
   `expedition.py`'s pooled XP, not from running it.
@@ -476,3 +493,24 @@ the danger early. T11 last. **T14 is built last of all**, after the final bar, b
   monster's tier is the higher of its dungeon rank and `xp.tier_rule.rank_level`. Behind `xp.tier_rule.enabled` (off). Tests: `tests/test_g12_xp.py` (10).
   Not done: a line-monster room's own level (comes with T14a); the boss pays like any foe of the floor (no extra tier).
 - **Checks:** full suite with RUN_SLOW=1 (224 files): everything passes except the two known failures (`test_adventuring` and `test_subsidy`, the full-age ledger tests, failing before G12). The four digests did not move.
+
+**Checkpoint 2: T3 and T4 (2026-12-20, uncommitted).**
+
+- **Instrument corrected first.** The party's casters had never cast (see 2.2 and D15). `g12_baseline.party` now spends the conjurer's and warder's spell and focus picks
+  (`learn_spells`), and the baselines `before_g12_stages.txt`, `before_g12_levels.txt` and `before_g12_brood_*.json` were run again; sections 1, 2.1, 2.2, 3.1, 3.7 and D2 are
+  rewritten to those numbers. The conjurer's `attack` not growing with its focus is by design (2.2), not a bug.
+- **T3 Categories and grades.** `config monsters.categories` (monstrosity, beast, undead, ooze, elemental, dragon, aberration, divine, each with a grade for every stat);
+  `categories:` on all 23 lines (the approved table) and on the serpent line's great serpent and wyrm (dragon, beast); `monsters.categories_of`, `growth_class`,
+  `person_growth_class`; `character.advance` grows a line monster on its first category's grades, and `wild._build_template` builds a creature on its stage's;
+  `monsters.problems` rejects an unknown category. Monstrosity is the old brood_spawn shape, so the brood's own stats do not move. **No digest moved** (the plan said
+  they would; the wild digest does not read a creature's stats): age, dungeon, LOD and wild all hold, CPython and PyPy. 19 of the 59 stages moved (hp and attack by a few
+  points at their level-16-or-lower stage levels); the real change shows in what a hunt builds at the hunter's level: at level 50, an ooze or an undead has about 270
+  hit points and 14 to 17 attack, a beast 166 and 31, a dragon (the wyrm) 219 and 55, against a monstrosity's 199 and 31. The grades are a first set, not tuned: the
+  low-attack categories (ooze, undead, elemental, aberration) lose to nobody at their own level until T6 gives them skills. Page chip: with T12.
+- **T4 Skills that come with level, and phase and summon.** A stage skill may carry `level: N` (`monsters.merge_into_skills`, `teach_stage`, `learn_level_skills`; taught on
+  level-up in `character.advance`, and in `wild._build_template` for a creature built at a level). A skill with a `phase: {below, status, ability, text}` gives a fighter a phase
+  (`Combatant.phases`, read in `combatant_of_person`): the first time its hit points fall to `below` of its best it gains the status and the ability, once a fight. An ability of
+  kind `summon` (`summon: {kind, count, level_share}`, a wild kind) calls creatures onto the caller's side: at most `combat.summon.per_summoner` 2 standing, a side of at most `side_max`
+  6, never by a summoned creature; they are not in the result, and the tape writes a `summon` event (the page draws it in T12). `content.validate_content` and
+  `monsters.problems` check the new keys. No content uses them yet (T6). Tests: `tests/test_g12_skills.py` (16).
+- **Checks.** Full suite, RUN_SLOW=1, 224 files: everything passes except the two known failures (`test_adventuring`, `test_subsidy`) and one test that the T3 stats moved: `test_encounters::test_a_trip_that_meets_something_fights_it_on_the_beat_and_goes_on`. Its seeded trip used to end beaten; with the spirit line now undead and aberration the hero flees ("flees back the way they came", which leaves them on a road zone with no trip, as designed), and the test's end-state check did not list that. The check now accepts fled and waiting on the wheel; the test passes (17 of 17). The four digests did not move.

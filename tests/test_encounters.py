@@ -248,7 +248,9 @@ def test_a_trip_that_meets_something_fights_it_on_the_beat_and_goes_on(world, co
         travel.advance_trips(world, cfg, world.cycle)
     assert any(e.kind == "encounter" for e in world.events)
     assert position_problems(world) == []
-    assert hero.trip is None and (hero.site == "settlement:lowmere-lowmere" or hero.hp == 1.0 or hero.site == CAPITAL)
+    # the trip ends one of several ways: arrived, beaten and woken at a gate, or fled back onto the road (no site, no trip, no fall), or beaten and waiting on the wheel
+    fled = hero.site == "" and hero.zone and hero.fall is None
+    assert hero.trip is None and (hero.site == "settlement:lowmere-lowmere" or hero.hp == 1.0 or hero.site == CAPITAL or fled or hero.fall is not None)
 
 
 # --- calibration -----------------------------------------------------------------------------------------------------

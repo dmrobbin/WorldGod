@@ -11,6 +11,7 @@ lines:
     label: Marrow brood
     rebirth: true
     family: brood
+    categories: [monstrosity]   # what it is (config monsters.categories): the first sets how its stats grow
     description: The brood of Marrow Wood. Each stage eats its way up from a larva to the queen's guard, and each stage is
       harder to kill than the last.
     stages:
@@ -190,6 +191,7 @@ lines:
   spinner_brood:
     label: Spinner brood
     family: brood
+    categories: [monstrosity]   # what it is (config monsters.categories): the first sets how its stats grow
     description: The web-weavers. They wait in the silk and bind the foe before they strike.
     stages:
     - id: web_drone
@@ -334,6 +336,7 @@ lines:
   stalker_brood:
     label: Stalker brood
     family: brood
+    categories: [monstrosity]   # what it is (config monsters.categories): the first sets how its stats grow
     description: The ambushers. Quick, quiet and patient, they strike from where the foe is not looking.
     stages:
     - id: nymph
@@ -476,6 +479,7 @@ lines:
   burrower_brood:
     label: Burrower brood
     family: brood
+    categories: [monstrosity]   # what it is (config monsters.categories): the first sets how its stats grow
     description: The diggers. Heavy and slow to start, they make a wall of their own bodies and break the line.
     stages:
     - id: burrow_grub
@@ -620,6 +624,7 @@ lines:
   undead_spirit:
     label: Undead spirit
     family: undead
+    categories: [undead, aberration]   # what it is (config monsters.categories): the first sets how its stats grow
     description: 'A wandering spirit that settles into a body: a zombie or a skeleton.'
     stages:
     - id: spirit
@@ -707,6 +712,7 @@ lines:
   zombie:
     label: Zombie
     family: undead
+    categories: [undead]   # what it is (config monsters.categories): the first sets how its stats grow
     description: A body that will not stay down, and grows heavier as it rots.
     stages:
     - id: zombie
@@ -807,6 +813,7 @@ lines:
   skeleton:
     label: Skeleton
     family: undead
+    categories: [undead]   # what it is (config monsters.categories): the first sets how its stats grow
     description: Bone that has learned to fight, and then to lead.
     stages:
     - id: skeleton
@@ -923,6 +930,7 @@ lines:
   worm:
     label: Giant worm
     family: bug
+    categories: [beast]   # what it is (config monsters.categories): the first sets how its stats grow
     description: A slow worm that grows into a bully of the soil.
     stages:
     - id: giant_worm
@@ -1023,6 +1031,7 @@ lines:
   grasshopper:
     label: Giant grasshopper
     family: bug
+    categories: [beast]   # what it is (config monsters.categories): the first sets how its stats grow
     description: A leaper of the grass that grows into a devil of the fields.
     stages:
     - id: giant_grasshopper
@@ -1122,6 +1131,7 @@ lines:
   ant_larva:
     label: Ant larva
     family: bug
+    categories: [beast]   # what it is (config monsters.categories): the first sets how its stats grow
     description: A soft grub that becomes a worker or a soldier.
     stages:
     - id: ant_larva
@@ -1210,6 +1220,7 @@ lines:
     label: Worker ant
     rebirth: true
     family: bug
+    categories: [beast]   # what it is (config monsters.categories): the first sets how its stats grow
     description: The colony's hands. Most grow no further, but a few become queens.
     stages:
     - id: worker_ant
@@ -1328,6 +1339,7 @@ lines:
   ant_soldier:
     label: Soldier ant
     family: bug
+    categories: [beast]   # what it is (config monsters.categories): the first sets how its stats grow
     description: The colony's shield and spear. It may become a general, or leave as a scout.
     stages:
     - id: soldier_ant
@@ -1429,6 +1441,7 @@ lines:
   ant_scout:
     label: Scout ant
     family: bug
+    categories: [beast]   # what it is (config monsters.categories): the first sets how its stats grow
     description: A quick ant that finds the way and the weak point.
     stages:
     - id: scout_ant
@@ -1524,6 +1537,7 @@ lines:
   evil_chicken:
     label: Evil chicken
     family: bird
+    categories: [beast]   # what it is (config monsters.categories): the first sets how its stats grow
     description: A fowl gone wrong, that pecks and grows into something worse.
     stages:
     - id: evil_chicken
@@ -1660,6 +1674,7 @@ lines:
   blue_slime:
     label: Blue slime
     family: slime
+    categories: [ooze, elemental]   # what it is (config monsters.categories): the first sets how its stats grow
     description: A harmless ooze that can grow into a red, green or yellow slime.
     stages:
     - id: blue_slime
@@ -1747,6 +1762,7 @@ lines:
   red_slime:
     label: Red slime
     family: slime
+    categories: [ooze, elemental]   # what it is (config monsters.categories): the first sets how its stats grow
     description: A hot ooze that burns through to gold.
     stages:
     - id: red_slime
@@ -1846,6 +1862,7 @@ lines:
   green_slime:
     label: Green slime
     family: slime
+    categories: [ooze]   # what it is (config monsters.categories): the first sets how its stats grow
     description: A sour ooze that grows into a silver slime.
     stages:
     - id: green_slime
@@ -1948,6 +1965,7 @@ lines:
   yellow_slime:
     label: Yellow slime
     family: slime
+    categories: [ooze]   # what it is (config monsters.categories): the first sets how its stats grow
     description: A sticky ooze that can turn black or white.
     stages:
     - id: yellow_slime
@@ -2034,6 +2052,7 @@ lines:
   black_slime:
     label: Black slime
     family: slime
+    categories: [ooze]   # what it is (config monsters.categories): the first sets how its stats grow
     description: A dark ooze that eats the light around it.
     stages:
     - id: black_slime
@@ -2124,6 +2143,7 @@ lines:
   white_slime:
     label: White slime
     family: slime
+    categories: [ooze]   # what it is (config monsters.categories): the first sets how its stats grow
     description: A pale ooze that brings healing and sleep.
     stages:
     - id: white_slime
@@ -2216,6 +2236,7 @@ lines:
     label: Serpent line
     rebirth: true
     family: serpent
+    categories: [beast]   # what it is (config monsters.categories): the first sets how its stats grow
     description: Serpents that start in the grass and grow long enough to hunt the roads.
     stages:
     - id: serpent_hatchling
@@ -2274,6 +2295,7 @@ lines:
         upgrade_of: serpent_venom_fang
         description: A quick venomous bite. Costs 2 mana.
     - id: great_serpent
+      categories: [dragon, beast]   # from this stage on it grows as a dragon
       label: Great serpent
       rating: B
       cost: 14
@@ -2311,6 +2333,7 @@ lines:
         gear: any
         description: Coils and slips. +3% dodge.
     - id: wyrm
+      categories: [dragon, beast]   # from this stage on it grows as a dragon
       label: Wyrm
       rating: A
       cost: 20
@@ -2344,6 +2367,7 @@ lines:
     label: Cat line
     rebirth: true
     family: cat
+    categories: [beast]   # what it is (config monsters.categories): the first sets how its stats grow
     description: Cats that stalk the high grass and grow fast enough to bring down a deer.
     stages:
     - id: kitten
@@ -2471,6 +2495,7 @@ lines:
     label: Elemental line
     rebirth: true
     family: elemental
+    categories: [elemental]   # what it is (config monsters.categories): the first sets how its stats grow
     description: Elementals that gather from the land. Each one takes a random element when it forms.
     stages:
     - id: spark

@@ -139,7 +139,8 @@ def levels_after(person, content, gained: float) -> list[int]:
 def advance(person, content, world) -> list[int]:
     """Apply any level-ups the person's experience has earned. Returns the levels reached."""
     cfg = _cfg(content)
-    cls = content.classes[person.cls]
+    from .monsters import person_growth_class
+    cls = person_growth_class(content, person)  # a monster grows on its category's grades (config monsters.categories); anyone else on their class's
     reached = []
     while person.level < cfg["max_level"] and person.xp >= xp_to_reach(person.level + 1, cfg):
         person.level += 1
@@ -151,6 +152,9 @@ def advance(person, content, world) -> list[int]:
         record_level(person, person.cls, person.level)
     from .skills import learn
     learn(world, person, content)  # levelling up can unlock skills
+    if reached and getattr(person, "monster_line", ""):
+        from .monsters import learn_level_skills
+        learn_level_skills(content, person)  # and a monster's stage skills that ask for a level (docs/MONSTERS_G12.md 3.2)
     if reached:
         before = person.base_power
         derive_power(person, cfg)

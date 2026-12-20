@@ -155,10 +155,12 @@ def _build_template(content, line_id: str, stage_index: int, level: int):
     person = NPC(id=pid, name="wild", faction=None, region=sorted(world.regions)[0], archetype="brood_spawn", protected=False, cls="brood_spawn", order_affinity=5.0)
     world.npcs[pid] = person
     try:
-        initialise(person, content.classes["brood_spawn"], world, content, start_level=level)
+        initialise(person, monsters.growth_class(content, content.classes["brood_spawn"], line_id, content.monsters[line_id]["stages"][stage_index]["id"]),
+                   world, content, start_level=level)  # the stats of the stage's own category (a wild creature does not level: it is built at its level)
         monsters.start_line(content, person, line_id, 0)
         for stage in content.monsters[line_id]["stages"][1:stage_index + 1]:
             monsters.evolve(content, person, stage, 0)
+        monsters.learn_level_skills(content, person)   # the skills its stage grants at levels up to this one
         update_passives(world, content, 0)
         person.hp = -1.0
         made = combatant_of_person(world, person, side="foes")

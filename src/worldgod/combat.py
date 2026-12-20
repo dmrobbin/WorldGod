@@ -88,6 +88,9 @@ class Combatant:
     boss: bool = False       # a dungeon's boss: its next move is telegraphed (docs/COMBAT_FEEL.md, step 5)
     marks: list = field(default_factory=list)  # a boss's mutations, in words, for the VS screen and the hover: [{"id", "label", "text"}] (the rules never read it)
     rank: str = ""           # F to A, for the VS screen: an adventurer's own rank, a dungeon monster's dungeon rank, a wild creature's rating ("" when the source has none)
+    phases: list = field(default_factory=list)  # a monster's phases (docs/MONSTERS_G12.md 3.2): once its hit points fall to `below` of its best it gains a status and/or an ability, once a fight
+    summoned_by: str = ""    # the key of the fighter that called this one into the fight ("" for anyone who was there at the start): a summoned fighter cannot summon
+    summons_made: int = 0    # how many it has called this fight
 
 
 @dataclass
@@ -276,6 +279,7 @@ def combatant_of_person(world, person, side: str = "party") -> Combatant:
     armour += mutation_effects(world, person).get("armour_flat", 0.0) + armour_from_growth(content, person)  # monsters: flat armour
     mp_max = max(0.0, max_mana(content, person, world) - reserved(world, person))
     traits = trait_totals(world, person)   # what the gear's types add beyond the older keys: hit, pierce, first strike, double strike, cleave, guard and block
+    phases = [{"id": sid, **content.skills[sid]["phase"]} for sid in person.skills if content.skills.get(sid, {}).get("phase") and sid not in gone]   # a monster's phases
     return Combatant(
         key=person.id, name=person.name, side=side, hp=hp, max_hp=max_hp, attack=attack, armour=armour,
         speed=speed_of(world, person),
@@ -306,6 +310,7 @@ def combatant_of_person(world, person, side: str = "party") -> Combatant:
         fire_resist=gear_effect(world, person, "fire_resist"),
         cold_resist=gear_effect(world, person, "cold_resist"),
         blind_resist=gear_effect(world, person, "blind_resist"),
+        phases=phases,
         mutations=[content.mutations[m] for m in person.mutations.values() if m in content.mutations
                    and content.mutations[m].get("trigger", "passive") != "passive"],
         crit_damage=cfg["crit_base_damage"] + passive_total(world, person, "crit_damage") + gear_effect(world, person, "crit_damage"),
@@ -594,6 +599,19 @@ class _Tape:
              "status": self._status(f), **({"marks": [dict(m) for m in f.marks]} if f.marks else {}),
              **({"row": "back"} if f.row == "back" else {})} for i, f in enumerate(order)]})
 
+    def summoned(self, caller, made: list) -> None:
+        """Creatures called into the fight: {type summon, actor, fighters: [the same record a lineup gives]}. (The page draws them from this: T12.)"""
+        for f in made:   # they are fighters of this tape from now on, and nothing the action did before they came is theirs to settle
+            self.fighters[f.key] = f
+            if self.cur is not None:
+                self.cur["hp"][f.key] = f.hp
+                self.cur["status"][f.key] = {}
+        if self.events is None:
+            return
+        self._add({"type": "summon", "actor": caller.key, "name": caller.name, "side": caller.side, "fighters": [
+            {"key": f.key, "name": f.name, "side": f.side, "level": f.level, "rank": f.rank, "hp": round(f.hp, 1), "max_hp": round(f.max_hp, 1),
+             "mp": round(f.mp, 1), "mp_max": round(f.mp_max, 1), "status": self._status(f), **({"row": "back"} if f.row == "back" else {})} for f in made]})
+
     def round_start(self, n: int, cfg: dict) -> None:
         if self.events is None:
             return
@@ -719,6 +737,7 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
     controllers = controllers or {}
     cfg = _cfg(content)
     fighters = party + foes
+    summoned_keys: set = set()   # fighters called in mid-fight (summon): they fight but are not in the result
     for f in fighters:
         f.opening = f.first_strike   # a fighter with an opening strike acts before the others in round 1
     log: list[str] = live["log"] if live is not None else []  # a live fight writes its log as it goes
@@ -778,6 +797,8 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
         if target.defending:
             amount *= cfg["defend_share"]
         target.hp = _floor_hp(cfg, max(0.0, target.hp - amount))
+        if target.hp > 0 and target.phases:
+            fire_phases(target)
         if target.hp <= 0 and target.key not in fallen:
             log.append(f"{target.name} falls.")
             fallen.append(target.key)
@@ -787,6 +808,48 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
                 for material, qty in target.loot.items():
                     loot[material] = loot.get(material, 0.0) + qty
         return amount
+
+    def fire_phases(c: Combatant) -> None:
+        """A monster's phase: the first time its hit points are at or under `below` of its best, it gains the phase's status and ability and says so. Once a fight."""
+        for phase in c.phases:
+            mark = f"phase:{phase['id']}"
+            if mark in c.triggered or c.hp > phase["below"] * c.max_hp:
+                continue
+            c.triggered.add(mark)
+            if phase.get("status"):
+                _apply_status(c, phase["status"], int(phase.get("turns", 3)), float(phase.get("amount", 1.0)))
+            if phase.get("ability") and phase["ability"] not in c.abilities:
+                c.abilities.append(phase["ability"])
+            log.append(f"{c.name} {phase.get('text') or 'changes'}.")
+
+    def summon(c: Combatant, spec: dict) -> None:
+        """A summoning ability: the caller's side gains up to `count` creatures of the named wild kind, at the caller's level times `level_share`, as long as the
+        caller has fewer than `per_summoner` of them standing and the side fewer than `side_max` fighters (config combat.summon). A summoned creature cannot summon
+        and, when the fight is over, is not part of the result (nobody outside the fight knows its key)."""
+        from . import wild
+        limits = cfg.get("summon") or {}
+        side = party if c.side == "party" else foes
+        mine = sum(1 for a in side if a.summoned_by == c.key and a.hp > 0)
+        room = min(int(spec["summon"].get("count", 1)), int(limits.get("per_summoner", 2)) - mine, int(limits.get("side_max", 6)) - len(_alive(side)))
+        if c.summoned_by or room <= 0:
+            log.append(f"{c.name} calls out, and no one answers.")
+            return
+        made = []
+        for _ in range(room):
+            c.summons_made += 1
+            kid = wild.combatant_of_wild(content, spec["summon"]["kind"], f"{c.key}~{c.summons_made}", spec["summon"].get("name") or "", c.side,
+                                         level=max(1, int(c.level * float(spec["summon"].get("level_share", 0.7)))) if c.level else None)
+            if not kid.name:
+                kid.name = content.wild[spec["summon"]["kind"]]["label"]
+            kid.summoned_by = c.key
+            kid.abilities = [a for a in kid.abilities if content.abilities[a]["kind"] != "summon"]
+            kid.opening = False
+            side.append(kid)
+            fighters.append(kid)
+            summoned_keys.add(kid.key)
+            made.append(kid)
+            log.append(f"{kid.name} answers {c.name}'s call.")
+        tape.summoned(c, made)
 
     counted: dict = {}   # a fighter's key -> the round it last countered (a passive counter answers once a round)
 
@@ -930,6 +993,13 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
                 c.status.pop(status)
         tape.seal()
 
+    def can_summon(c: Combatant) -> bool:
+        """Whether a fighter may call creatures now: it is not itself summoned, has fewer than `per_summoner` of its own standing, and its side has room."""
+        limits = cfg.get("summon") or {}
+        side = party if c.side == "party" else foes
+        return (not c.summoned_by and sum(1 for a in side if a.summoned_by == c.key and a.hp > 0) < int(limits.get("per_summoner", 2))
+                and len(_alive(side)) < int(limits.get("side_max", 6)))
+
     def pick_ability(c: Combatant, allies, enemies):
         """The CPU's choice: mend the most hurt ally when someone is low; otherwise the strongest ability it can pay for.
         Returns (ability id, target), or None to make a basic blow."""
@@ -937,6 +1007,10 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
         for ability_id in c.abilities:
             spec = content.abilities[ability_id]
             if c.mp < spec["mp"] or _has(c, "silence"):
+                continue
+            if spec["kind"] == "summon":   # worth its creatures' blows while it may still call (it is not asked to call again while two are standing)
+                if can_summon(c):
+                    options.append((c.attack * 0.5 * int(spec["summon"].get("count", 1)), ability_id, c))
                 continue
             if spec["kind"] == "heal":
                 hurt = [a for a in _alive(allies) if a.hp < cfg["heal_below"] * a.max_hp]
@@ -985,6 +1059,9 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
         abilities_used[c.key] = abilities_used.get(c.key, 0) + 1
         power = ability_power(c, spec)
         kind = spec["kind"]
+        if kind == "summon":
+            summon(c, spec)
+            return
         reach = group_of(c, spec["target"], target, allies, enemies)
         if kind == "heal":
             for t in reach:
@@ -1041,6 +1118,8 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
             return False
         if spec["kind"] == "heal":
             return target in _alive(allies) and target.hp < cfg["heal_below"] * target.max_hp
+        if spec["kind"] == "summon":
+            return can_summon(c)
         if spec["target"] in ("one_enemy", "all_enemies"):
             return target in taunted(enemies, c)
         if spec["target"] in ("one_ally", "all_allies"):
@@ -1224,6 +1303,10 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
     else:
         winner = "draw"
     tape.end(winner, rounds, loot)
+    if summoned_keys:   # a summoned creature is gone when the fight is: nothing outside it knows its key
+        fighters = [f for f in fighters if f.key not in summoned_keys]
+        fallen[:] = [k for k in fallen if k not in summoned_keys]
+        killers = {k: v for k, v in killers.items() if k not in summoned_keys}
     return Result(
         winner=winner, rounds=rounds, log=log,
         hp={f.key: f.hp for f in fighters}, potions_used=potions_used, fallen=fallen, loot=loot,

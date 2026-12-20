@@ -325,6 +325,16 @@ monsters:                  # monsters evolve along a line (content/monsters.yaml
     names: [elite, scion, paragon]   # the first three rebirths, in order
     first_growth: 2        # growth multiplier of the first rebirth; each later rebirth adds one (2, 3, 4, ...)
     beyond: "rebirth {n}"   # the name of a rebirth after the named ones, where n is the rebirth number
+  categories:              # what a monster is (docs/MONSTERS_G12.md 3.3). A line (and a stage, from that stage on) lists them in content/monsters.yaml; the first one sets
+                           # how its stats grow (a grade for each stat, as a class has: character.grade_rate), the rest add what it is (mutation pools, resistances, who hunts it well)
+    monstrosity: {label: Monstrosity, grades: {STR: B, DEX: C, CON: B, INT: E, WIS: E, CHA: F}, description: "Bred things of bulk and spine: the brood."}
+    beast: {label: Beast, grades: {STR: B, DEX: B, CON: C, INT: F, WIS: E, CHA: F}, description: "Quick, strong animals and insects that live by tooth and claw."}
+    undead: {label: Undead, grades: {STR: D, DEX: E, CON: A, INT: E, WIS: E, CHA: F}, description: "The risen dead: hard to put down, slow to hit hard."}
+    ooze: {label: Ooze, grades: {STR: E, DEX: E, CON: A, INT: F, WIS: F, CHA: F}, description: "Soft bodies with a great many hit points and little aim."}
+    elemental: {label: Elemental, grades: {STR: E, DEX: C, CON: D, INT: A, WIS: D, CHA: F}, description: "Forces given shape: they hit with spells, not with fists."}
+    dragon: {label: Dragon, grades: {STR: A, DEX: C, CON: B, INT: D, WIS: D, CHA: D}, description: "The great scaled things of the far wilds: strong in every way."}
+    aberration: {label: Aberration, grades: {STR: D, DEX: C, CON: C, INT: B, WIS: B, CHA: D}, description: "Things that should not be: cunning, and wrong."}
+    divine: {label: Divine, grades: {STR: C, DEX: C, CON: C, INT: D, WIS: A, CHA: A}, description: "Servants of the goddesses. No line is one yet (goddess dungeons come with G16)."}
 
 brood:
   hatch_food: 2           # food (or meat) a new brood creature costs to hatch
@@ -767,6 +777,9 @@ healing:                   # mending a player's character in town (healing.py): 
   min_price: 1.0           # the least a healer asks
 combat:                    # fights between people and monsters, one turn at a time (see combat.py)
   base_hp: 10              # hit points of any fighter before constitution and level
+  summon:                  # a monster's summoning ability (abilities.yaml kind summon; docs/MONSTERS_G12.md 3.2)
+    per_summoner: 2        # most creatures one caller has standing at a time
+    side_max: 6            # most fighters a side may have, summoned ones included (a summoned creature cannot summon)
   recover_share: 0.1       # share of max hit points a wounded person regains each cycle (outside a fight)
   camp_item: camp_kit
   camp_rest: 0.5           # share of max hit points a fighter recovers in a safe room, with a camp kit in the party

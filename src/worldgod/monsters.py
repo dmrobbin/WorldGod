@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import random
 
-from .combat import DAMAGE_TYPES
+from .combat import DAMAGE_TYPES, STATUSES
 from .enchant_keys import known_key
 from .model import Event
 from .names import title_case
@@ -47,6 +47,34 @@ def current_stage(content, person) -> dict | None:
     return line["stages"][i] if i >= 0 else None
 
 
+def categories_of(content, line_id: str, stage_id: str | None = None) -> list[str]:
+    """What a monster of this line is at this stage, as category ids (config monsters.categories): the line's own, replaced by the `categories` of the
+    latest stage up to this one that names any (the wyrm is a dragon and a beast; its line began as a beast). The first one sets how its stats grow."""
+    line = content.monsters[line_id]
+    found = list(line.get("categories") or [])
+    if stage_id is not None:
+        for stage in line["stages"][:stage_index(line, stage_id) + 1]:
+            found = list(stage.get("categories") or found)
+    return found
+
+
+def growth_class(content, cls: dict, line_id: str | None, stage_id: str | None = None) -> dict:
+    """A class record whose stat grades are those of the monster's first category (config monsters.categories[...].grades), so the monster grows as what it
+    is rather than on one shape for every line. With no line, or a category with no grades, the class as it was."""
+    if not line_id or line_id not in content.monsters:
+        return cls
+    table = content.config.get("monsters", {}).get("categories") or {}
+    first = (categories_of(content, line_id, stage_id) or [None])[0]
+    grades = (table.get(first) or {}).get("grades")
+    return cls if not grades else {**cls, "grades": dict(grades)}
+
+
+def person_growth_class(content, person) -> dict:
+    """The class record a person grows on: their class, with a line monster's category grades."""
+    cls = content.classes[person.cls]
+    return growth_class(content, cls, getattr(person, "monster_line", "") or None, getattr(person, "stage", None) or None)
+
+
 def next_stage(content, person) -> dict | None:
     line = line_of(content, person)
     if line is None:
@@ -77,6 +105,26 @@ def unmet(content, person, stage: dict, cycle: int) -> list[str]:
     return out
 
 
+def teach_stage(person, stage: dict) -> None:
+    """Teach a stage's skills: those with no `level` of their own at once (as it has always been), the others from the level they name (`learn_level_skills`
+    teaches them as the monster climbs). docs/MONSTERS_G12.md 3.2: abilities come with level, not only with evolution."""
+    for skill in stage.get("skills", []):
+        if skill["id"] not in person.skills and skill.get("level", 0) <= person.level:
+            person.skills.append(skill["id"])
+
+
+def learn_level_skills(content, person) -> list[str]:
+    """After a level-up: the skills of the stages the monster has been through that name a level it has now reached (a skill of an earlier stage that asked for
+    a higher level than the monster had then). Returns the new skill ids."""
+    line = line_of(content, person)
+    if line is None:
+        return []
+    before = set(person.skills)
+    for stage in line["stages"][:stage_index(line, person.stage) + 1]:
+        teach_stage(person, stage)
+    return [sid for sid in person.skills if sid not in before]
+
+
 def start_line(content, person, line_id: str, cycle: int) -> None:
     """Put a creature on a line at its first stage, and teach it that stage's skills."""
     line = content.monsters[line_id]
@@ -84,9 +132,7 @@ def start_line(content, person, line_id: str, cycle: int) -> None:
     person.monster_line = line_id
     person.stage = first["id"]
     person.stage_cycle = cycle
-    for skill in first.get("skills", []):
-        if skill["id"] not in person.skills:
-            person.skills.append(skill["id"])
+    teach_stage(person, first)
 
 
 def rebirth_multiplier(content, person) -> float:
@@ -132,9 +178,7 @@ def evolve(content, person, stage: dict, cycle: int) -> None:
     multiplier = rebirth_multiplier(content, person)
     for stat, amount in stage.get("growth", {}).items():
         person.stats[stat] = person.stats.get(stat, 0.0) + amount * multiplier
-    for skill in stage.get("skills", []):
-        if skill["id"] not in person.skills:
-            person.skills.append(skill["id"])
+    teach_stage(person, stage)
 
 
 def feed(content, persons, units: float) -> None:
@@ -164,9 +208,7 @@ def branch(content, person, line_id: str, entry: dict, cycle: int) -> None:
     person.monster_line = line_id
     person.stage = entry["id"]
     person.stage_cycle = cycle
-    for skill in entry.get("skills", []):
-        if skill["id"] not in person.skills:
-            person.skills.append(skill["id"])
+    teach_stage(person, entry)
 
 
 MUTATION_SLOTS = ("head", "torso", "arms", "legs", "left_hand", "right_hand")
@@ -331,7 +373,7 @@ def merge_into_skills(lines: dict, skills: dict) -> None:
                 entry = {k: v for k, v in skill.items() if k != "id"}
                 entry["monster"] = line_id
                 entry["stage"] = stage["id"]
-                entry["level"] = stage.get("requires", {}).get("level", 1)
+                entry["level"] = skill.get("level", stage.get("requires", {}).get("level", 1))  # a skill may be learnt later than its stage: at its own level
                 skills[skill["id"]] = entry
 
 
@@ -350,6 +392,11 @@ def problems(lines: dict, content) -> list[str]:
             out.append(f"line {line_id}: stage ids repeat")
         if stages[0].get("cost", 0) != 0:
             out.append(f"line {line_id}: the first stage costs nothing")
+        known = content.config.get("monsters", {}).get("categories") or {}
+        for owner, cats in [(f"line {line_id}", line.get("categories") or [])] + [(f"line {line_id}, stage {s.get('id')}", s.get("categories") or []) for s in stages]:
+            for cat in cats:
+                if known and cat not in known:
+                    out.append(f"{owner}: category {cat} is not one of config monsters.categories")
         for stage in stages:
             where = f"line {line_id}, stage {stage.get('id')}"
             if not stage.get("id"):
@@ -374,6 +421,18 @@ def problems(lines: dict, content) -> list[str]:
                     continue
                 if skill.get("kind") not in KINDS:
                     out.append(f"{where}: skill {sid} must be passive or active")
+                if "level" in skill and (not isinstance(skill["level"], int) or skill["level"] < 1):
+                    out.append(f"{where}: skill {sid} level must be a whole number from 1")
+                phase = skill.get("phase")
+                if phase is not None:
+                    if not (0 < phase.get("below", 0) < 1):
+                        out.append(f"{where}: skill {sid} phase needs `below`, a share of its hit points between 0 and 1")
+                    if not (phase.get("status") or phase.get("ability")):
+                        out.append(f"{where}: skill {sid} phase must give a status or an ability")
+                    if phase.get("status") and phase["status"] not in STATUSES:
+                        out.append(f"{where}: skill {sid} phase names an unknown status {phase['status']}")
+                    if phase.get("ability") and phase["ability"] not in content.abilities:
+                        out.append(f"{where}: skill {sid} phase names an ability that does not exist: {phase['ability']}")
                 if skill.get("kind") == "active" and skill.get("ability") not in content.abilities:
                     out.append(f"{where}: skill {sid} names an ability that does not exist: {skill.get('ability')}")
                 if skill.get("kind") == "passive":

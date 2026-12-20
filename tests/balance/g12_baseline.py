@@ -53,12 +53,37 @@ def kit_for(content, cls: str, kit: str) -> list[dict]:
     return pieces
 
 
+def learn_spells(content, person) -> None:
+    """Spend a person's spell book picks and spell focus picks the way a player would (the strongest damage spell their level allows, then the strongest
+    heal). A CPU caster spends none (nothing in `src/` calls `spells.pick_spell` for a CPU: found while building this), so a character made by `fighter`
+    never casts; a baseline that left it so would understate every party with a caster."""
+    from worldgod import spells as sp
+    abilities = content.abilities
+    while person.spell_picks > 0:
+        options = [sid for sid in sorted(content.spells) if sp.usable_by(content, person.cls, sid) and sid not in person.known_spells
+                   and person.level >= sp.level_needed(content, sid)]
+        options.sort(key=lambda sid: (abilities[sid]["kind"] != "damage", -abilities[sid].get("scale", 0.0), sid))
+        if not options:
+            break
+        person.known_spells.append(options[0])
+        person.spell_picks -= 1
+    cap = content.config["spells"]["max_focus"]
+    while person.focus_picks > 0 and person.known_spells:
+        best = min(person.known_spells, key=lambda sid: (person.focus.get(sid, 0) >= cap, abilities[sid]["kind"] != "damage", -abilities[sid].get("scale", 0.0), sid))
+        if person.focus.get(best, 0) >= cap:
+            break
+        person.focus[best] = person.focus.get(best, 0) + 1
+        person.focus_picks -= 1
+
+
 def party(content, level: int, kit: str) -> list:
-    """The party as fighters at this level in this kit, keyed p0 to p3 on the party side."""
+    """The party as fighters at this level in this kit, keyed p0 to p3 on the party side, with their spells learnt (learn_spells)."""
     world = build_world(content, "g12")
     out = []
     for i, cls in enumerate(PARTY):
-        _, c = fighter(world, content, cls, level, kit=kit_for(content, cls, kit))
+        person, _ = fighter(world, content, cls, level, kit=kit_for(content, cls, kit))
+        learn_spells(content, person)
+        c = combat.combatant_of_person(world, person)
         c.key, c.side = f"p{i}", "party"
         out.append(c)
     return out

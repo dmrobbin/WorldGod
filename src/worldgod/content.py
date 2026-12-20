@@ -311,8 +311,10 @@ def validate_content(c: Content) -> list[str]:
     types = set(PHYSICAL) | {"fire", "ice", "lightning", "poison", "arcane", "void", "force", "radiant",
                              "necrotic", "psychic"}
     for aid, ab in c.abilities.items():
-        if ab.get("kind") not in ("damage", "heal", "buff", "debuff", "cleanse"):
-            errors.append(f"ability {aid}: kind must be damage, heal, buff, debuff or cleanse")
+        if ab.get("kind") not in ("damage", "heal", "buff", "debuff", "cleanse", "summon"):
+            errors.append(f"ability {aid}: kind must be damage, heal, buff, debuff, cleanse or summon")
+        if ab.get("kind") == "summon" and (ab.get("summon") or {}).get("kind") not in (c.wild or {}):
+            errors.append(f"ability {aid}: a summon names a wild kind that does not exist: {(ab.get('summon') or {}).get('kind')}")
         if ab.get("kind") == "damage" and ab.get("type") not in types:
             errors.append(f"ability {aid}: unknown damage type {ab.get('type')}")
         if ab.get("stat") not in ("STR", "DEX", "CON", "INT", "WIS", "CHA"):
