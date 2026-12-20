@@ -8,7 +8,7 @@ learned.
 from __future__ import annotations
 
 from .names import title_case
-from .skills import learnable
+from .skills import learnable, unmet_line, weapon_line
 
 BAND = 10
 
@@ -25,6 +25,7 @@ def _node(content, sid: str, spec: dict) -> dict:
         "family_core": bool(spec.get("family") and not spec.get("class")),
         "mp": int(spec.get("mp", 0) or 0),
         "description": spec.get("description", ""),
+        "needs": weapon_line(content, sid),   # what it asks of the gear ("Needs a medium weapon."), or ''
     }
 
 
@@ -119,7 +120,8 @@ def annotate(world, content, person, branch: dict) -> dict:
             if state["status"] == "available" and not next_marked:
                 state["next"] = True
                 next_marked = True
-            nodes.append({**node, **state})
+            unmet = unmet_line(world, person, node["id"]) if node["needs"] and state["status"] == "learned" else ""   # a learned skill the gear in hand cannot use now
+            nodes.append({**node, **state, **({"unmet": unmet} if unmet else {})})
         opened = any(n["status"] == "learned" for n in nodes)
         clusters.append({**cluster, "open": opened or any(n["status"] == "available" for n in nodes), "nodes": nodes})
     return {**branch, "clusters": clusters}

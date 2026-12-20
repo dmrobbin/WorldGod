@@ -979,7 +979,7 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
 
     def use(c: Combatant, ability_id: str, target: Combatant, allies, enemies, free: bool = False) -> None:
         spec = content.abilities[ability_id]
-        tape.begin(c, "ability", ability_id, spec.get("label", ability_id))
+        tape.begin(c, "ability", ability_id, ("Scroll of " if free else "") + spec.get("label", ability_id))   # free: read from a scroll
         if not free:   # a scroll costs no mana
             c.mp -= spec["mp"]
         abilities_used[c.key] = abilities_used.get(c.key, 0) + 1
@@ -1381,7 +1381,7 @@ def ability_views(abilities: dict, actor, allies, enemies, cfg: dict | None = No
     for ability_id, reason in (actor.locked.items() if ids is None else ()):  # a skill the weapon in hand cannot use: in the list, greyed, with the reason
         spec = abilities[ability_id]
         views.append({"id": ability_id, "label": spec.get("label", ability_id), "mp": spec["mp"], "usable": False, "targets": [],
-                      "description": spec.get("description", ""), **({"reason": reason} if cfg is not None else {})})
+                      "description": spec.get("description", ""), **({"spell": True} if spec.get("spell") else {}), **({"reason": reason} if cfg is not None else {})})
     return views
 
 

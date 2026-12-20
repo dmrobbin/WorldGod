@@ -22,6 +22,9 @@
   }
   const nameOf = p => esc(p.name) + (p.enhancement ? ' +' + esc(p.enhancement) : '');
   const noteOf = p => [WG.pretty(p.material), 'grade ' + p.grade].join(' · ');
+  // What kind of piece it is, for the compare card and the stowed list: its family ("Medium martial weapons"), the weight of armour, and two hands where it takes both.
+  const kindOf = p => [p.family_label || (p.weight_label ? p.weight_label + ' armour' : ''), p.hands >= 2 ? 'Two-handed' : ''].filter(Boolean).join(' · ');
+  const traitOf = p => p.trait ? '<small class="trait"><span class="lab">Trait</span> ' + esc(p.trait) + '</small>' : '';
 
   // The Now / New / Change table of the mockup. The engine's rows come primary stat first; a unit of % means percentage points, so the
   // change reads in points. Green is a rise that is better, red a fall that is worse; the words sit in hidden text for screen readers.
@@ -191,7 +194,7 @@
     const on = chosen && chosen.kind === 'piece' && chosen.id === p.id;
     return '<li><button type="button" class="row-btn no-icon' + (on ? ' chosen' : '') + '" data-stowed="' + esc(p.id) + '" data-fkey="st-' + esc(p.id) +
       '" aria-pressed="' + (on ? 'true' : 'false') + '"><span class="t"><b>' + nameOf(p) + '</b><small>' +
-      esc(WG.pretty(p.slot)) + ' · ' + esc(noteOf(p)) + (p.bonus ? ' · ' + bonusText(p.bonus) : '') + ' · ' + esc(p.condition_label || '') + '</small>' +
+      esc(WG.pretty(p.slot)) + (kindOf(p) ? ' · ' + esc(kindOf(p)) : '') + ' · ' + esc(noteOf(p)) + (p.bonus ? ' · ' + bonusText(p.bonus) : '') + ' · ' + esc(p.condition_label || '') + '</small>' +
       (p.usable ? '' : '<small class="reason">' + esc(p.note || 'Cannot be used yet') + '</small>') +
       '</span><span class="go">Compare</span></button></li>';
   }
@@ -207,7 +210,7 @@
   // and the stowed pieces that fit it.
   function compareHtml(s) {
     const worn = s.worn;
-    const now = worn ? '<b>' + pieceName(worn) + '</b><small>' + esc(noteOf(worn)) + ' · ' + bonusText(worn.bonus) + '</small>'
+    const now = worn ? '<b>' + pieceName(worn) + '</b><small>' + esc(kindOf(worn)) + '</small><small>' + esc(noteOf(worn)) + ' · ' + bonusText(worn.bonus) + '</small>' + traitOf(worn) + (worn.note ? '<small class="reason">' + esc(worn.note) + '</small>' : '')
                      : '<b>Empty</b><small>' + (s.wanted ? 'Your class wears something here' : 'Nothing worn here') + '</small>';
     const why = data.can_change ? '' : (data.why_not || 'Gear cannot change here.');
     const piece = chosen.kind === 'piece' ? data.stowed.find(p => p.id === chosen.id) : null;
@@ -229,16 +232,17 @@
     const opt = s.options.find(o => o.id === piece.id);
     const change = opt && opt.change;
     const cls = !change ? 'same' : change.amount > 0 ? 'up' : change.amount < 0 ? 'down' : 'same';
-    const reason = !data.can_change ? why : !piece.usable ? (piece.note || 'Cannot be used yet') : '';
+    const reason = !data.can_change ? why : (opt && opt.blocked) ? opt.blocked : !piece.usable ? (piece.note || 'Cannot be used yet') : '';
     return '<section class="window cool compare-card" aria-labelledby="equipCmpH"><div class="in">' +
       '<h3 class="window-head" id="equipCmpH" tabindex="-1">Compare · ' + esc(s.label) + ' <span class="r">' + esc(piece.name) + '</span></h3>' +
       '<div class="window-body">' +
       '<div class="cmp-pieces"><div><span class="lab">Now</span>' + now + '</div>' +
-      '<div><span class="lab">New</span><b>' + nameOf(piece) + '</b><small>' + esc(noteOf(piece)) + '</small></div></div>' +
+      '<div><span class="lab">New</span><b>' + nameOf(piece) + '</b><small>' + esc(kindOf(piece)) + '</small><small>' + esc(noteOf(piece)) + '</small>' + traitOf(piece) + '</div></div>' +
       (opt && opt.changes && opt.changes.length ? changesTable('Changes if you equip ' + piece.name, opt.changes)
         : (change ? '<p class="cmp-change"><span class="delta ' + cls + '">' + esc(change.text) + '</span></p>' : '')) +
       (opt && opt.proficiency ? '<p class="cmp-prof"><span class="lab">Proficiency</span> ' + esc(opt.proficiency.label) + '</p>' : '') +
       (worn ? '<p class="hint">' + pieceName(worn) + ' goes into your pack, stowed.</p>' : '') +
+      (opt && opt.also_takes_off ? '<p class="hint">Both hands are needed: ' + esc(opt.also_takes_off) + ' goes into your pack too.</p>' : '') +
       '<div class="cmp-acts">' +
       act('Equip', 'btn primary', 'data-equip="' + esc(piece.id) + '"', !reason, reason, 'eq-' + piece.id) +
       act('Keep stowed', 'btn quiet', 'data-keep', true, '', 'keep-' + piece.id) +

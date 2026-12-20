@@ -225,6 +225,21 @@ def wearing(world, person, condition: str) -> bool:
     return True
 
 
+GEAR_NEEDS = {"shield": "Needs a shield.", "heavy_armour": "Needs heavy armour.", "focus": "Needs a focus in hand.", "light_weapon": "Needs a light weapon."}
+
+
+def weapon_line(content, sid: str) -> str:
+    """What a skill asks of the gear, in a line ("Needs a medium weapon."), or '' when it asks nothing: its gear condition, else its weapon tag."""
+    from .gear import needs_line
+    cond = content.skills[sid].get("gear", "any")
+    return GEAR_NEEDS.get(cond) or needs_line(content, required_weapons(content, sid))
+
+
+def unmet_line(world, person, sid: str) -> str:
+    """Why the person's gear does not meet a skill now ("Needs a shield."), or '' when it does."""
+    return "" if usable_now(world, person, sid) else weapon_line(world.content, sid)
+
+
 def _active_now(world, person, sid: str) -> bool:
     spec = skill(world.content, sid)
     return spec["kind"] == "passive" and usable_now(world, person, sid)

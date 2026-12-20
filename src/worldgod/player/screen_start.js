@@ -6,17 +6,21 @@
   const $ = WG.$, esc = WG.esc;
   let cards = [];            // the class cards, as the engine gave them
   let defaultId = 'swordsman';
+  let untrained = '';        // the one line for what a class is not trained in
   let intro = '';            // the welcome line of a new game (empty until it is written)
 
   function abilityHtml(a) {
     return '<li><span><b>' + esc(a.label) + '</b> <small class="muted">' + esc(WG.pretty(a.kind)) + ' · level ' + esc(a.level) + '</small></span>' +
-      (a.description ? '<small>' + esc(a.description) + '</small>' : '') + '</li>';
+      (a.description ? '<small>' + esc(a.description) + '</small>' : '') + (a.needs && (a.description || '').indexOf(a.needs) < 0 ? '<small class="needs">' + esc(a.needs) + '</small>' : '') + '</li>';
   }
   function cardHtml(c) {
     const facts = [];
     if ((c.strengths || []).length) facts.push('<dt>Strengths</dt><dd>' + esc(c.strengths.join(', ')) + '</dd>');
-    if ((c.kit || []).length) facts.push('<dt>Starting kit</dt><dd>' + esc(c.kit.join(', ')) + '</dd>');
-    if ((c.wears || []).length) facts.push('<dt>Wears</dt><dd>' + esc(c.wears.join(', ')) + '</dd>');
+    if ((c.kit_detail || []).length) facts.push('<dt>Starting kit</dt><dd><ul class="cc-kit">' + c.kit_detail.map(k => '<li>' + esc(k.label) +
+      (k.family || k.hands >= 2 ? ' <small class="muted">· ' + esc([k.family, k.hands >= 2 ? 'two-handed' : ''].filter(Boolean).join(', ')) + '</small>' : '') +
+      (k.trait ? ' <small class="muted">· ' + esc(k.trait) + '</small>' : '') + '</li>').join('') + '</ul></dd>');
+    else if ((c.kit || []).length) facts.push('<dt>Starting kit</dt><dd>' + esc(c.kit.join(', ')) + '</dd>');
+    if ((c.wears || []).length) facts.push('<dt>Trained in</dt><dd>' + esc(c.wears.join(', ')) + (untrained ? '<br><small class="muted">' + esc(untrained) + '</small>' : '') + '</dd>');
     const abilities = c.abilities || [];
     return '<div class="class-row"><label class="choice class-card"><input type="radio" name="cClass" value="' + esc(c.id) + '"' + (c.id === defaultId ? ' checked' : '') + '>' +
       '<span class="t"><span class="cc-head"><b>' + esc(c.label || c.id) + '</b>' + (c.role ? '<small class="muted">' + esc(c.role) + '</small>' : '') + '</span>' +
@@ -40,7 +44,7 @@
   }
   async function loadClasses() {
     const j = await WG.get('/api/player/options');
-    cards = j.classes || [];
+    cards = j.classes || []; untrained = j.untrained || '';
     if (j.default) defaultId = j.default;
     drawCards();
   }
@@ -50,7 +54,7 @@
     const j = await WG.post('/api/session/newgame', {});
     if (!j.ok) { WG.toast('The game did not start', j.error || 'Try again in a moment.', 'err'); return; }
     intro = j.intro || '';
-    if (j.classes && (j.classes.classes || []).length) { cards = j.classes.classes; defaultId = j.classes.default || defaultId; drawCards(); }
+    if (j.classes && (j.classes.classes || []).length) { cards = j.classes.classes; defaultId = j.classes.default || defaultId; untrained = j.classes.untrained || ''; drawCards(); }
     await WG.refresh();
   }
   WG.openCreate = function () { $('cName').focus(); return {ok: true, text: ''}; };

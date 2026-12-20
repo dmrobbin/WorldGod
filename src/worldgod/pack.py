@@ -5,7 +5,7 @@ show the materials only, with a sell button where one was possible; here a row s
 be done where the character stands, where to go (a step in the shape refusals.py uses). Pieces of gear are not carried here: they are worn or
 stowed (equipment.py) or with a crafter (journal.orders).
 
-A row: {"id", "group", "label", "count", "unit", "value", "blurb", "can_use", "use", "step"} with "unit" and "value" for what a market pays.
+A row: {"id", "group", "label", "count", "unit", "value", "blurb", "can_use", "use", "step"} (a spell book also has "sell": the market's step) with "unit" and "value" for what a market pays.
 """
 from __future__ import annotations
 
@@ -74,6 +74,8 @@ def rows(world, content, person) -> list:
         if read["can_read"]:
             info = costs.describe(world, content, person, "read_lore", read["id"])
             row["step"] = {"kind": "action", "action": "read_lore", "target": read["id"], "time": info["time"], "cost": info["cost"], "label": f"Read {read['label'].lower()}"}
+            if spellbooks.parse(content, read["id"]) is not None:   # a book can also be sold (a second step beside Read)
+                row["sell"] = _sell_step(world, content, person, read["id"])
         elif spellbooks.parse(content, read["id"]) is not None:
             row["step"] = _sell_step(world, content, person, read["id"])
         out.append(row)

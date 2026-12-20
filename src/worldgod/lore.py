@@ -406,7 +406,7 @@ def pack_view(world, content, person) -> list:
                     "count": int(person.inventory.get(item_id, 0)), "can_read": not reason, "reason": reason})
     for item_id in spellbooks.carried(content, person, "scroll"):   # a scroll is kept in the pack and cast from the Items group in a fight
         out.append({"id": item_id, "label": item_label(content, item_id), "blurb": f"Casts {content.spells[spellbooks.parse(content, item_id)[1]]['label']} once, in a fight, at no mana. It needs no Spell book skill.",
-                    "count": int(person.inventory.get(item_id, 0)), "can_read": False, "reason": spellbooks.read_refusal(content, person, item_id)})
+                    "count": int(person.inventory.get(item_id, 0)), "can_read": False, "reason": ""})   # nothing to refuse: the blurb says it is cast in a fight
     return out
 
 

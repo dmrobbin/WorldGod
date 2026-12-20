@@ -151,7 +151,7 @@
     $('fxScene').innerHTML = wild ? e.scene.map(t => '<p class="scene">' + esc(t) + '</p>').join('') : '';
     const named = f => { const same = e.fighters.filter(x => x.name === f.name && x.side === f.side); return same.length > 1 ? f.name + ' ' + String.fromCharCode(65 + same.indexOf(f)) : f.name; };
     const box = f => '<li class="vs-box side-' + f.side + '"><span class="vs-name">' + esc(named(f)) + (f.key === ME ? ' <span class="tag">You</span>' : '') + '</span>' +
-      '<span class="vs-meta">' + (f.rank ? '<span>Rank ' + esc(f.rank) + '</span>' : '') + (lvHtml(f) ? '<span>' + lvHtml(f) + '</span>' : '') + (f.far_above ? '<span>Far beyond you</span>' : '') + '</span>' +
+      '<span class="vs-meta">' + (f.rank ? '<span>Rank ' + esc(f.rank) + '</span>' : '') + (lvHtml(f) ? '<span>' + lvHtml(f) + '</span>' : '') + (f.far_above ? '<span>Far beyond you</span>' : '') + (f.row === 'back' ? '<span>Back row</span>' : '') + '</span>' +
       (f.side === 'foes' && f.look ? '<span class="vs-look">' + esc(look(f)) + '</span>' : '') +
       ((f.marks || []).length ? '<ul class="vs-marks" aria-label="Mutations">' + f.marks.map(m => '<li><b>' + esc(m.label) + '</b>' + (m.text ? ' <span>' + esc(m.text) + '</span>' : '') + '</li>').join('') + '</ul>' : '') + '</li>';
     $('vsParty').innerHTML = e.fighters.filter(f => f.side === 'party').sort((a, b) => (b.key === ME) - (a.key === ME)).map(box).join('');   // you first
@@ -300,7 +300,7 @@
     }
     li.querySelector('.fx-chips').innerHTML = (f.intent && !f.down ? '<span class="fx-intent" aria-label="Next: ' + esc(intentShort(f.intent)) + '"><i>Next</i> ' + esc(f.intent.action === 'blow' ? 'Blow' : f.intent.label) +
       (f.intent.targets.length ? ' <span class="to">&rarr; ' + esc(listNames(f.intent.targets)) + '</span>' : '') + '</span>' : '') + (f.status || []).map(s => '<span class="fx-st ' + stKind(s.status) + '" aria-label="' + esc(stName(s.status)) + ', ' + s.turns + ' turns left">' + esc(stName(s.status)) + ' <b>' + s.turns + '</b></span>').join('');
-    li.querySelector('.unit-btn').setAttribute('aria-label', dn(f.key) + ', ' + (foe ? f.condition : Math.round(f.hp) + ' of ' + Math.round(f.max_hp) + ' hit points' + (!foe && f.mp_max ? ', ' + Math.round(f.mp) + ' of ' + Math.round(f.mp_max) + ' mana' : '')) +
+    li.querySelector('.unit-btn').setAttribute('aria-label', dn(f.key) + (f.row === 'back' ? ', back row' : '') + ', ' + (foe ? f.condition : Math.round(f.hp) + ' of ' + Math.round(f.max_hp) + ' hit points' + (!foe && f.mp_max ? ', ' + Math.round(f.mp) + ' of ' + Math.round(f.mp_max) + ' mana' : '')) +
       ((f.status || []).length ? ', ' + f.status.map(s => stName(s.status) + ' ' + s.turns + ' turns').join(', ') : '') +
       (f.intent && !f.down ? '. Next: ' + intentShort(f.intent) : '') + (aimers.length ? '. Aimed at by ' + aimers.map(a => dn(a.key)).join(' and ') : '') + (li.classList.contains('can-target') ? '. Choose as target' : ''));
   }
@@ -402,7 +402,15 @@
       F = {}; e.fighters.forEach(f => { F[f.key] = Object.assign({down: false, intent: null}, f, {status: f.status || []}); });
       orderKeys = e.fighters.map(f => f.key); activeKey = null; acted = new Set();
       $('foeList').innerHTML = ''; $('sideList').innerHTML = '';
-      e.fighters.forEach(f => { $(f.side === 'foes' ? 'foeList' : 'sideList').appendChild(buildBox(f)); });
+      ['foes', 'party'].forEach(side => {   // two rows a side when anyone stands in the back: the front row first, each with its label (docs/EQUIPMENT_G11.md, 3.5)
+        const list = $(side === 'foes' ? 'foeList' : 'sideList'), mine = e.fighters.filter(f => f.side === side);
+        const back = mine.filter(f => f.row === 'back'), front = mine.filter(f => f.row !== 'back');
+        list.classList.toggle('has-rows', back.length > 0);
+        const label = t => { const li = document.createElement('li'); li.className = 'row-label'; li.textContent = t; return li; };
+        if (back.length) list.appendChild(label('Front row' + (front.length ? '' : ' (empty)')));
+        front.forEach(f => list.appendChild(buildBox(f)));
+        if (back.length) { list.appendChild(label('Back row')); back.forEach(f => list.appendChild(buildBox(f))); }
+      });
       $('fxTitle').firstChild.textContent = (e.where ? 'Fight in ' + e.where : e.kind === 'wild' ? 'Fight on the road' : 'Fight') + ' ';
       refreshAll(); renderStrip();
       setCard('<span class="who"><span class="lab">Line-up</span></span><span class="what">' + e.fighters.filter(f => f.side === 'party').map(f => esc(dn(f.key))).join(', ') + ' against ' + e.fighters.filter(f => f.side === 'foes').map(f => esc(dn(f.key))).join(', ') + '.</span>' +
@@ -609,13 +617,21 @@
       '<label data-pop="unit:' + esc(k) + '"><input type="radio" name="fxTgt" value="' + esc(k) + '"' + (k === target ? ' checked' : '') + '><b>' + esc(dn(k)) + '</b><span>' + esc(f.condition) +
       ((f.status || []).length ? ' · ' + esc(f.status.map(s => stName(s.status)).join(', ')) : '') + '</span></label>'; }).join('') + '</fieldset>' : '';
     const strike = keys.length ? row('sword', 'Strike', estText((est.blow || {})[target]), '', 'data-strike="1" data-pop="blow" data-pop-touch="no"', '', 'strike') : '<li class="row-plain dim">No one to strike.</li>';
-    const abil = (v.abilities || []).map((a, i) => {
+    const abilRow = (a, i) => {
       const none = !(a.targets || []).length;
       const why = !a.usable ? (a.reason || 'Cannot use now') : (none ? 'No one in reach' : '');
       const foeSide = (a.targets || []).length && a.targets.every(k => keys.indexOf(k) >= 0);
       const e = a.estimate ? (a.area ? a.estimate[Object.keys(a.estimate)[0]] : a.estimate[target]) : null;
       const small = [a.description || '', e ? estText(e, a.area) : (a.heal != null ? 'Heals about ' + a.heal : '')].filter(Boolean).join(' ');
-      return row('bolt', a.label, small, a.mp + ' MP', 'data-ability="' + i + '" data-pop="abil:' + i + '"' + (why ? '' : ' data-pop-touch="no"') + (foeSide ? ' data-foe-side="1"' : ''), why, 'a-' + i);
+      return row(a.spell ? 'book' : 'bolt', a.label, small, a.mp + ' MP', 'data-ability="' + i + '" data-pop="abil:' + i + '"' + (why ? '' : ' data-pop-touch="no"') + (foeSide ? ' data-foe-side="1"' : ''), why, 'a-' + i);
+    };
+    const all = v.abilities || [];   // spells have a column of their own, the Spell book; Abilities lists skills only
+    const abil = all.map((a, i) => a.spell ? '' : abilRow(a, i)).join(''), book = all.map((a, i) => a.spell ? abilRow(a, i) : '').join('');
+    const scrolls = (v.scrolls || []).map((a, i) => {   // each scroll carried: cast once, at no mana, by anyone; shown with the Items
+      const none = !(a.targets || []).length, why = !a.usable ? (a.reason || 'Cannot use now') : (none ? 'No one in reach' : '');
+      const e = a.estimate ? (a.area ? a.estimate[Object.keys(a.estimate)[0]] : a.estimate[target]) : null;
+      const small = ['Scroll, used up when read.', e ? estText(e, a.area) : (a.heal != null ? 'Heals about ' + a.heal : '')].filter(Boolean).join(' ');
+      return row('scroll', 'Scroll of ' + a.label, small, '× ' + a.qty, 'data-scroll="' + i + '" data-pop="scr:' + i + '"' + (why ? '' : ' data-pop-touch="no"'), why, 's-' + i);
     }).join('');
     const left = potionCount();
     const potions = can.potion
@@ -624,9 +640,9 @@
       : row('flask', 'Drink a potion', '', '', 'data-none="1" data-pop="potion"', (left === 0 || can.potions === 0) ? 'No potions' : 'No one is hurt', 'p-none');
     // the groups are columns across the window on a desktop (each lists its options downwards) and one stack on a phone
     const col = (title, rows) => '<section class="cmd-col"><h4 class="cmd-group-t">' + title + '</h4><ul class="rows">' + rows + '</ul></section>';
-    const hasAbil = (v.abilities || []).length > 0;
-    box.innerHTML = '<div class="indexed">' + chips + '<div class="cmd-cols' + (hasAbil ? ' has-abil' : '') + '">' +
-      col('Attack', strike) + (hasAbil ? col('Abilities', abil) : '') + col('Items', potions) +
+    const hasAbil = !!abil, hasBook = !!book;
+    box.innerHTML = '<div class="indexed">' + chips + '<div class="cmd-cols' + (hasAbil ? ' has-abil' : '') + (hasBook ? ' has-book' : '') + '">' +
+      col('Attack', strike) + (hasAbil ? col('Abilities', abil) : '') + (hasBook ? col('Spell book', book) : '') + col('Items', potions + scrolls) +
       col('Guard or flee', row('shield', 'Brace', braceNote(), '', 'data-brace="1" data-pop="brace" data-pop-touch="no"', '', 'brace') +
         row(can.retreat ? 'exit' : 'lock', 'Retreat', '', '', 'data-retreat="1" data-pop="retreat"' + (can.retreat ? ' data-pop-touch="no"' : ''), can.retreat ? '' : 'There is no retreat from this fight.', 'retreat')) +
       '</div></div>';
@@ -642,6 +658,11 @@
       if (!a || !s || !a.estimate || a.area) return;
       s.textContent = [a.description || '', estText(a.estimate[target])].filter(Boolean).join(' ');
     });
+    document.querySelectorAll('#fxCmd [data-scroll]').forEach(b => {
+      const a = (waitView.scrolls || [])[Number(b.dataset.scroll)], s = b.querySelector('[data-est]');
+      if (!a || !s || !a.estimate || a.area) return;
+      s.textContent = ['Scroll, used up when read.', estText(a.estimate[target])].join(' ');
+    });
     WG.fxTip.sync();
   }
   document.addEventListener('change', e => { if (e.target.name === 'fxTgt' && decision) retarget(e.target.value); });
@@ -651,12 +672,13 @@
     const r = [...document.querySelectorAll('#fxCmd input[name="fxTgt"]')].find(x => x.value === f.key);   // through the radio, so the window updates in place
     if (r && !r.checked) { r.checked = true; r.dispatchEvent(new Event('change', {bubbles: true})); }
   });
-  function chooseAbility(a) {
+  function chooseAbility(a, scroll) {
+    const kind = scroll ? 'scroll' : 'ability', named = t => scroll ? {kind: kind, scroll: a.id, target: t} : {kind: kind, ability: a.id, target: t};
     const targets = a.targets || [];
     // an ability that hits every foe or ally it reaches, or is for the actor alone, needs no target picked; one that harms a foe uses the target chosen above
-    if (a.area || (targets.length === 1 && targets[0] === waitView.actor)) { sendCombat({kind: 'ability', ability: a.id, target: targets[0]}); return; }
-    if (targets.indexOf(target) >= 0 && targets.every(k => foeKeys().indexOf(k) >= 0)) { sendCombat({kind: 'ability', ability: a.id, target: target}); return; }
-    pendingAbility = a; msgLine();
+    if (a.area || (targets.length === 1 && targets[0] === waitView.actor)) { sendCombat(named(targets[0])); return; }
+    if (targets.indexOf(target) >= 0 && targets.every(k => foeKeys().indexOf(k) >= 0)) { sendCombat(named(target)); return; }
+    pendingAbility = Object.assign({}, a, {scroll: !!scroll}); msgLine();
     WG.keepFocus($('combatCommands'), drawCommands);
     const c = $('combatCommands').querySelector('[data-cancel-ability]'); if (c) c.focus({preventScroll: true});
   }
@@ -671,9 +693,10 @@
     if (b.getAttribute('aria-disabled') === 'true') return;
     const d = b.dataset;
     if (d.room != null) sendCombat({kind: 'room', choice: d.room});
-    else if (d.abilityTarget != null) sendCombat({kind: 'ability', ability: pendingAbility.id, target: d.abilityTarget});
+    else if (d.abilityTarget != null) sendCombat(pendingAbility.scroll ? {kind: 'scroll', scroll: pendingAbility.id, target: d.abilityTarget} : {kind: 'ability', ability: pendingAbility.id, target: d.abilityTarget});
     else if (d.strike != null) sendCombat({kind: 'blow', target: target});
     else if (d.ability != null) chooseAbility((waitView.abilities || [])[Number(d.ability)]);
+    else if (d.scroll != null) chooseAbility((waitView.scrolls || [])[Number(d.scroll)], true);
     else if (d.potion != null) sendCombat({kind: 'potion', target: d.potion});
     else if (d.brace != null) sendCombat({kind: 'brace'});
     else if (d.retreat != null) sendCombat({kind: 'retreat'});
@@ -793,6 +816,17 @@
       if (a.estimate) {
         const e = a.area ? a.estimate[Object.keys(a.estimate)[0]] : a.estimate[target];
         if (e) h += against(a.area) + '<p>' + esc(estText(e, a.area)) + '</p>' + (e.crit && e.lo != null ? '<p class="m">About ' + e.crit + '% of blows that land are critical.</p>' : '') + tail;
+      } else if (a.heal != null) h += '<p>Heals about ' + a.heal + '.</p>' + tail;
+      return h;
+    }
+    if (kind === 'scr') {
+      const a = (waitView.scrolls || [])[+arg]; if (!a) return null;
+      let h = '<div class="h">Scroll of ' + esc(a.label) + '</div><p class="m">Costs no mana. Used up when read; ' + a.qty + ' carried.</p>' + (a.description ? '<p>' + esc(a.description) + '</p>' : '') +
+        '<p class="m">Anyone can read a scroll, and it teaches nothing. It uses your own strength.</p>';
+      if (!a.usable) return h + '<p class="bad">Unavailable: ' + esc(a.reason || 'cannot use it now') + '</p>';
+      if (a.estimate) {
+        const e = a.area ? a.estimate[Object.keys(a.estimate)[0]] : a.estimate[target];
+        if (e) h += against(a.area) + '<p>' + esc(estText(e, a.area)) + '</p>' + tail;
       } else if (a.heal != null) h += '<p>Heals about ' + a.heal + '.</p>' + tail;
       return h;
     }

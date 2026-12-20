@@ -1391,3 +1391,27 @@ li[aria-selected="true"] > .ct-row { border-color: var(--line-hi); border-left-c
   @keyframes fl-in { from { transform: translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }
 }
 @media (max-height: 760px) { .fl-wheel { width: min(12.5rem, 36vh); } .fall-in { padding-top: var(--s4); gap: var(--s2); } }
+
+/* G11: two rows a side in a fight (the line-up puts the front row first, then the back row, each under its label), the Spell book column, a skill the gear in hand cannot use,
+   and a piece's trait line in the equipment window. */
+.fx-grid > .boxes ul.has-rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+.fx-grid > .boxes ul.has-rows .row-label { grid-column: 1 / -1; padding: var(--s1) var(--s4); font: 700 var(--fs-label) var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); background: rgba(255, 255, 255, 0.03); border-top: 1px solid var(--line); }
+.fx-grid > .boxes ul.has-rows .row-label:first-child { border-top: 0; }
+.fx-grid > .boxes ul.has-rows .unit + .unit { border-left: 1px solid var(--line); }
+.fx-grid > .boxes ul.has-rows .unit { border-top: 1px solid var(--line); }
+.fx-grid > .boxes ul.has-rows .row-label + .unit { border-top: 0; }
+.cmd-cols.has-book { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.cmd-cols.has-abil.has-book { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr); }
+@media (max-width: 760px) { .cmd-cols.has-book, .cmd-cols.has-abil.has-book { grid-template-columns: minmax(0, 1fr); } }
+.node .needs { display: block; margin-top: var(--s1); color: var(--muted); font-size: var(--fs-small); font-weight: 400; }
+.node.unmet .nm { color: var(--muted); }
+.node.unmet .needs.unmet { color: var(--danger); }
+.cmp-pieces .trait .lab { margin-right: var(--s1); }
+.cc-kit { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.cc-abilities .needs { color: var(--muted); }
+/* With the Spell book column the command window has four or five columns: below a wide desktop it falls to two, so no column is squeezed to a few words. */
+@media (min-width: 761px) and (max-width: 1180px) {
+  .cmd-cols.has-book, .cmd-cols.has-abil.has-book { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cmd-cols.has-book > .cmd-col:nth-child(odd) { border-left: 0; }
+  .cmd-cols.has-book > .cmd-col:nth-child(n+3) { border-top: 1px solid var(--line); }
+}

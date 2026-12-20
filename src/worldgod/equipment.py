@@ -5,7 +5,7 @@ transaction (session.interact), so it is logged and a replay does the same. The 
 `why_not`): never in a fight, on a trip, on a shift or asleep.
 
 A piece: {"id", "slot", "name", "category", "kind", "material", "grade", "enhancement", "enchantment", "condition", "proficiency", "bonus",
-"usable", "note", "worn", "state_label", "condition_label", "family", "weight" ("" unless armour), "hands"}. An option for a slot also has "change": {"amount", "type", "text"} against what is worn there,
+"usable", "note", "worn", "state_label", "condition_label", "family", "weight" ("" unless armour), "hands", "family_label", "weight_label", "trait" (the type's one-line effect, or "")}. An option for a slot also has "change": {"amount", "type", "text"} against what is worn there,
 "changes" (the table: [{"stat", "label", "now", "new", "delta", "better", "unit"}] worked out from the fighter's own numbers with and without the piece),
 "proficiency" ({"now", "new", "label"}), "blocked" (why it cannot be put on for the hands it needs, or ""), "also_takes_off" (the left-hand piece a two-hander puts
 away, or "") and "step", the action. A worn piece has "changes_if_off", what the table would lose.
@@ -41,6 +41,18 @@ def bonus_of(world, content, person, item) -> tuple[dict, float]:
     return {"type": "focus", "amount": round(base, 1)}, prof
 
 
+def _family_label(content, category: str) -> str:
+    """The family's name for the window ("Medium martial weapons"), or '' for content with none."""
+    families = (getattr(content, "gear", None) or {}).get("families", {})
+    return families.get(family_of(content, category), {}).get("label", "")
+
+
+def _weight_label(content, category: str) -> str:
+    """"Heavy" for a piece of heavy armour, '' for anything that is not armour."""
+    weight = weight_of(content, category)
+    return ((getattr(content, "gear", None) or {}).get("weights", {}).get(weight, {}).get("label", "")) if weight else ""
+
+
 def piece(world, content, person, item) -> dict:
     bonus, prof = bonus_of(world, content, person, item)
     note = ""
@@ -53,7 +65,9 @@ def piece(world, content, person, item) -> dict:
             "grade": item.quality, "enhancement": item.enhancement, "enchantment": item.enchant_name,
             "condition": condition, "condition_label": CONDITION_LABELS[condition], "worn": not item.stowed, "state_label": "Worn" if not item.stowed else "In your pack",
             "proficiency": round(prof, 2), "bonus": bonus, "usable": prof > 0, "note": note,
-            "family": family_of(content, item.category), "weight": weight_of(content, item.category), "hands": hands_of(content, item.category)}
+            "family": family_of(content, item.category), "weight": weight_of(content, item.category), "hands": hands_of(content, item.category),
+            "family_label": _family_label(content, item.category), "weight_label": _weight_label(content, item.category),
+            "trait": content.config["gear"]["categories"].get(item.category, {}).get("trait", "")}
 
 
 def _numbers(fighter) -> dict:

@@ -12,10 +12,11 @@
     if (n.status === 'closed') state = 'closed: took ' + n.taken;
     const tag = n.status === 'learned' ? WG.tag('Learned', 'done') : n.next ? WG.tag('Next', 'goal')
       : n.status === 'closed' ? WG.tag('Closed', 'dim') : n.status === 'locked' ? WG.tag('Locked', 'dim') : WG.tag('Available');
-    return '<div class="node ' + esc(n.status) + '"><span class="mk" aria-hidden="true">' + (n.status === 'learned' ? '✓' : n.next ? '▸' : ' ') + '</span>' +
+    const needs = n.unmet ? '<span class="needs unmet">' + 'Not usable with what you hold now. ' + esc(n.unmet) + '</span>' : n.needs && n.status !== 'learned' ? '<span class="needs">' + esc(n.needs) + '</span>' : '';
+    return '<div class="node ' + esc(n.status) + (n.unmet ? ' unmet' : '') + '"><span class="mk" aria-hidden="true">' + (n.status === 'learned' ? '✓' : n.next ? '▸' : ' ') + '</span>' +
       '<span class="lv">' + esc(n.level) + '</span><span class="nm">' + esc(n.label) + ' ' + tag +
       '<span class="meta">' + esc(n.kind) + (n.mp ? ' · ' + n.mp + ' MP' : '') + ' · ' + esc(state) + '</span>' +
-      (n.status === 'learned' && n.description ? '<span class="desc">' + esc(n.description) + '</span>' : '') + '</span></div>';   // a learned skill says what it does, as in the skill book
+      (n.status === 'learned' && n.description ? '<span class="desc">' + esc(n.description) + '</span>' : '') + needs + '</span></div>';   // a learned skill says what it does, as in the skill book
   }
   function clusterHtml(cluster) {
     // Nodes that share a choice group sit side by side as one row: the two sides of the choice.
@@ -71,7 +72,7 @@
         ' · learned at level ' + esc(k.level) + '</p>' +
         (k.choice ? '<p class="hint">Choice: ' + esc(k.choice) + '. Taking one side closes the other.</p>' : '') +
         (k.upgrade_of ? '<p class="hint">Upgrades ' + esc(k.upgrade_of) + '.</p>' : '') +
-        '<p class="desc">' + esc(k.description) + '</p></div>';
+        '<p class="desc">' + esc(k.description) + '</p>' + (k.needs && k.description.indexOf(k.needs) < 0 ? '<p class="hint">' + esc(k.needs) + '</p>' : '') + '</div>';
     }
     // a step is chosen by its button; the first row takes focus so the keyboard lands inside the new step
     const first = body.querySelector('button[data-value]');

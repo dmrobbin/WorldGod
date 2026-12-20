@@ -195,9 +195,9 @@ def class_tree(content, cls_name: str, person=None, world=None) -> dict:
 
 def preview(world, content, person, cls_name: str) -> dict:
     """What taking a class would do, in words and small numbers, before anything is changed (the player's own numbers are theirs to see):
-    {"cls", "label", "description", "level_now", "level_after", "stats_kept" (percent), "gear_stowed" (count), "blessing", "archetype"
+    {"cls", "label", "description", "level_now", "level_after", "stats_kept" (percent), "gear_stowed" (count), "trained_in" (words), "gear_line" (what the empty hands mean, or ''), "blessing", "archetype"
     (the work they would be given), "changes" (classes changed so far)}. Reads only."""
-    from .gear import worn_items
+    from .gear import trained_lines, worn_items
     spec = content.classes[cls_name]
     reclass = getattr(person, "reclasses", 0) + 1
     return {"cls": cls_name, "label": cls_name.replace("_", " "), "description": spec.get("description", ""),
@@ -205,7 +205,19 @@ def preview(world, content, person, cls_name: str) -> dict:
             "stats_kept": round(retained_share(content, reclass) * 100), "gear_stowed": len(worn_items(world, person.id)),
             "blessing": blessing_after(world, person, cls_name), "archetype": spec.get("archetype", person.archetype),
             "changes": getattr(person, "reclasses", 0), "tree": class_tree(content, cls_name, person, world),
+            "trained_in": trained_lines(content, spec), "gear_line": _hands_line(content, spec, len(worn_items(world, person.id))),
             **verbs_changed(content, person, spec.get("archetype", person.archetype))}
+
+
+def _hands_line(content, spec: dict, stowed: int) -> str:
+    """What a change of class does to the hands, for the class card: the worn pieces are put away, so the main hand is empty and a weapon skill has nothing
+    to use until a weapon of the new class's kind is put on ('' when nothing is worn, or the class lists no weapons)."""
+    if not stowed or not spec.get("weapons"):
+        return ""
+    first = spec["weapons"][0]
+    families = (getattr(content, "gear", None) or {}).get("families") or {}
+    name = (families[first].get("label") or first).lower() if first in families else first.replace("_", " ")
+    return f"Your hands will be empty. This class is trained in {name}: put one on before you fight, or its weapon skills will not work."
 
 
 def verbs_changed(content, person, new_archetype: str) -> dict:

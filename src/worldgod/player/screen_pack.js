@@ -28,7 +28,7 @@
     const step = r.step;
     const info = step && step.kind === 'info' ? '<small class="muted">' + esc(step.label) + '</small>' : '';
     const why = !r.can_use && r.use ? '<small class="reason">' + esc(r.use) + '</small>' : '';
-    const button = WG.stepButton(step, 'pk-' + r.id);
+    const button = WG.stepButton(step, 'pk-' + r.id) + (r.sell ? WG.stepButton(r.sell, 'pks-' + r.id).replace('btn sm primary', 'btn sm') : '');
     return '<li class="row-plain stack"><span class="t"><b>' + esc(r.label) + esc(count) + '</b>' +
       (r.blurb ? '<small>' + esc(r.blurb) + '</small>' : '') + worth + info + why + '</span>' +
       (button ? '<div class="row-line">' + button + '</div>' : '') + '</li>';
