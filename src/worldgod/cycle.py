@@ -305,7 +305,8 @@ def _grant_xp(world, content, n: int, only: set | None = None) -> None:
         person = world.npcs.get(pid) or world.players.get(pid)
         if person is None or (pid in world.npcs and doomed(content, person)):  # the dead do not level, nor one who has fallen but is not yet taken out of the world
             continue
-        from . import levelup
+        from . import levelup, xp_rules
+        amount = amount / xp_rules.divider(content, person)  # a person with many levels behind them climbs a little slower (config xp.total_level_divider; off: 1)
         was = levelup.note_before(world, content, person, amount)   # a player's character that this takes up a level: how they stood (levelup.py)
         person.xp += amount
         if gid:  # record what she added, so the report can show her effect on growth

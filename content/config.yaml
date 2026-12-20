@@ -226,6 +226,17 @@ character:
     B: 1.0
     A: 2.0
 
+xp:                        # experience rules that follow the ladder (docs/MONSTERS_G12.md 3.8 and 3.10; xp_rules.py). Both switches are off until the 100-day check
+  total_level_divider:     # experience earned is divided by 1 + total level / per (total level: the peak level in every class a person has been in)
+    enabled: false
+    per: 200
+  tier_rule:               # what a kill pays follows the foe's tier against the character's (total level), not the creature's rating
+    enabled: false
+    tiers: [1, 5, 12, 22, 35, 50, 70, 85]   # the level each tier begins at: F, E, D, C, B, A, then two above A for mythic stages and characters past 50
+    shares: {above: 1.0, same: 0.35, below1: 0.10, below2: 0.02}   # of one level's cost, for a foe a tier or more above, of the same tier, one below, two or more below
+    cap_levels: 1.0        # a fight pays at most this many levels' cost to one person, however many foes it had
+    rank_level: {F: 2, E: 8, D: 16, C: 28, B: 42, A: 60}   # the level taken for a flat-stat dungeon monster of this rank (its tier is the higher of the rank's and this level's)
+
 map:
   width: 20                 # zones across the map
   height: 14                # zones down the map

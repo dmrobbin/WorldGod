@@ -1,6 +1,6 @@
 # G12: Monster design
 
-Status: **proposed, waiting for Daryl.** Nothing in here is built. It follows `docs/GAME_PLAN.md` (the G12 row), `docs/IDEAS_PLAN.md` (the monster
+Status: **approved by Daryl on 2026-12-20 (D1 to D9 as recommended), and being built** (the Build log at the end says how far). Section 3.12 and T14, the permanent dungeon, were added the same day at his request; its decisions D10 to D14 (section 6) are proposed and wait for him. It follows `docs/GAME_PLAN.md` (the G12 row), `docs/IDEAS_PLAN.md` (the monster
 categories table, the three mutation tiers, abilities gained on level-up, the bird, dragon and ape lines, plan 5 on class level and total level),
 `docs/MONSTER_DESIGN.md`, `docs/MONSTER_SKILLS_DRAFT.md` and the content and code named in section 2. Every number marked "measured" comes from
 loading `content/` as committed at `1f13b20` and running it (PyPy, 2026-12-20); the fight numbers are 30 to 60 seeded fights per cell, so read them to
@@ -302,6 +302,52 @@ A save carries its own content, so an old save keeps its old monsters; nothing i
 there is **no format bump** unless T8 finds one it needs. A new world gets everything. If a stored field turns up, the migration is a plain
 default (`FORMAT_VERSION` 11).
 
+### 3.12 The permanent dungeon: the Proving Halls (T14; Daryl, 2026-12-20)
+
+Daryl's problem in playtesting: he clears every dungeon in under 15 minutes and then has only roadside hunts to level and to test with. He wants a
+tool for **levelling and for testing fights against monster types and levels, and loot drops**, once G12's monsters exist to fill it. So it is the
+**last step of G12**, built after T13. It is a player tool: no CPU ever enters or sees it.
+
+**Shape.** One permanent dungeon in the capital: a chain of 12 floors, two to a tier: F, F, E, E, D, D, C, C, B, B, A, A.
+
+- **Each floor is a real dungeon** made by `dungeon.generate` at its rank, with its own rooms, map, chests and boss. The G12 change to the maker (T14a) is that a
+  floor's foes are **line monsters**: a theme's `room_monsters` may name `line/stage`, and the room carries `line`, `stage` and `level`; the fight builds
+  the foe the way a hunt does (`wild._template`), so a floor of rank D has the level 10 stages, a floor of rank A the level 40 ones and its second A
+  floor the mythic neighbour. Floors of an ordinary dungeon keep their flat numbers.
+- **Floor ranks and strengths** are config (`perpetual.floors`): rank, strength, foe level, for example F 0.5 and 0.9, E 1.0 and 1.6, D 2.1 and 2.7,
+  C 3.3 and 4.0, B 4.8 and 5.6, A 6.6 and 8.0. Foe levels follow the ladder of 3.1.
+- **Retreat only between tiers.** Within a tier (the two floors of one rank) the party cannot leave: the entrance room's retreat is off, as in a castle.
+  After the second floor of each tier the party is asked **go on or leave**; a CPU companion follows the leader (the seated player decides). Leaving,
+  falling (the whole party down), or clearing the twelfth floor ends the run, and the **next entry starts at the first F floor**. Nothing is kept
+  between entries except what was paid out: experience to survivors (as any retreat keeps it), loot, coin.
+- **Themes are rolled each week.** Each floor's theme is drawn from the themes whose monsters have a stage of that rank (`random.Random(f"{seed}:proving:{week}:{floor}")`);
+  the week is `days_passed // 7`. The floor's page shows **its rank, its theme's label, its foes' level and its loot** (3.12.1).
+- **Monsters repopulate between runs.** A floor is built at the moment a run enters it, from `(week, floor, run counter)`, so rooms, foes, boss mutations
+  and chests are fresh every time and never carry a half-cleared state. Nothing is stored for a floor between runs.
+- **Players only.** Nobody but a controlled character (and the companions that character brings, up to the party size) may enter; guild parties, raiders,
+  the CPU mission pickers and `gods.py` never see it, it is not in `world.dungeons`, and it has no mouth on the map. A world with no player never makes it
+  (the starter dungeon's precedent), so the non-player digests do not move.
+- **Once a day per person**: `perpetual.entries_per_day` is 1; each person (leader and companions alike) has a last-entry day. It is a config number: 0
+  means unlimited, for testing.
+- **Rewards fall with repetition and reset each week.** Each person has a count of runs through each floor this week. A floor's XP, chests and coin are
+  multiplied by `perpetual.reward_by_clear`, indexed by the number of times that person has cleared that floor this week: 1.0, 0.8, 0.6, 0.45, 0.3, 0.2,
+  0.1 (the seventh and later). The week's reset puts every count to zero. All three numbers are in config.
+- **Coin** comes from a reserve the Halls refill each week (D11).
+
+#### 3.12.1 What Daryl sees
+
+Before going in: the floor list, each with its rank, this week's theme, the foe level, how many times he has cleared it this week, and the reward share it will
+pay now. In the run: the floor's rank and theme on the room screen and in the log line; between tiers the "go on or leave" question with what the run has
+earned so far. After: a **loot panel** for the run (every chest item with its grade and material, every material dropped, the coin, the XP, each floor's reward share)
+so loot rolls can be read, and the run record keeps it. A debug line (`perpetual.show_rolls`, off by default) adds the roll's seed and the chest tables used.
+
+#### 3.12.2 What it stores and what it costs
+
+One new world field, `world.proving`: `{"week": n, "themes": {floor: theme}, "runs": n, "last_entry": {person: day}, "clears": {person: {floor: count}}}`, nothing else
+(floors are rebuilt, not stored). This is the one stored field G12 adds, so it is the **format 11** migration (D9's "only a stored field would change
+that"): an empty dict on an old save. The entrance is a place in the capital (a place kind with a door like the guild's); I have not yet checked how places
+are added (section 7). No digest moves: nothing happens in a world with no player.
+
 ## 4. Risks to balance, and how we measure them
 
 | # | Risk | Where it shows | Plan |
@@ -314,6 +360,8 @@ default (`FORMAT_VERSION` 11).
 | R6 | **Drops by tier drain treasuries** | brood and Crown treasuries; coin burned and minted | T9; treasuries within the G10 tolerance |
 | R7 | **Summon and phase make fights long or loop** | rounds per fight, draws at `max_rounds` | a summoned creature cannot summon; a cap at the group size; a test in which a summoner fights a summoner ends in under 30 rounds |
 | R8 | **Old digests all move** | age `10ab6c923e28c3be`, dungeon `b2a5ce18f65f0c5c`, LOD `d82ed48fa5ac803a`, wild `718c0aad65f30dd0` | each step that moves one says why; re-pinned with CPython and PyPy agreeing |
+| R9 | **The Halls' coin prints money** | coin minted, invariants (power and coin move together) | D11: a named, capped source; the ledger test knows it; the 100-day runs have no player so they show nothing |
+| R10 | **A floor is too hard or too easy for its rank** | the stage table per floor; the same fight table at T14 | each floor's foe level is config; the check is the 50% rule of 4.1 at the ladder party level |
 
 ### 4.1 What we measure
 
@@ -354,10 +402,11 @@ CPython and PyPy.
 | **T11 Tier rule and divider on** | switch on both after the 100-day check | Section 4.1 XP rows; reclass counts | **Yes** |
 | **T12 The page** | the monster card (categories, exclusive mark, level skills), the fight screen's monster rows, the hunt's warning text | Page tests; a look at 1280 and 1024 (desktop only) | No |
 | **T13 Final bar** | the stage table, brood targets, geared parties of each class, the 100-day run on 3 seeds; results into this document and the GAME_PLAN row | Section 4.1 | Final re-pin |
+| **T14 The permanent dungeon (last)** | 14a: line-monster rooms in the dungeon maker (`line`, `stage`, `level` on `Room`, the foe built by `wild._template`, theme pools by rank). 14b: the chain (`perpetual.py`): floor config, weekly theme roll, floors built at entry, the between-tier question, retreat and fall resets, the daily limit, the per-person weekly clear counts and the reward falloff, the coin reserve, `world.proving`. 14c: the entrance place and the page (floor list with rank, theme, level, clears and reward share; the in-run rank and theme; the loot panel). 14d: format 11 | The floor ranks and themes by week; retreat refused inside a tier and allowed between; a fall and a retreat restart at floor 1; a second entry on the same day refused, allowed the next day; the reward share by clear count and its weekly reset; a CPU never enters (a world with a CPU party and no player makes no Halls); a floor's foes are line stages at its level; the coin reserve holds and invariants pass; old save loads; the page (floor list, loot panel) looked at at 1280 and 1024 | No (format 11 only) |
 
 What can run at once: T1, T2 and T4 together; T3 before T5; T6 after T3, T4 and T5; T7 any time after T3; T8 after T6 and T7; T10 after T5 (so it
 sees the new stages) and is the most important step, so I would build it **before T6** for a first look at what the brood does if Daryl wants
-the danger early. T11 last.
+the danger early. T11 last. **T14 is built last of all**, after the final bar, because its floors are made of the new stages; T14a (line monsters in rooms) could be built earlier if T5 and T6 are done, but nothing needs it before T14.
 
 ## 6. Decisions for Daryl
 
@@ -372,6 +421,11 @@ the danger early. T11 last.
 | D7 | Coin keeping pace: drops by tier priced up, paid by treasuries, no minted coin | Yes (3.9). The alternative (a coin drop per kill) prints money into a closed economy and would need a matching sink |
 | D8 | Total level: derived from `class_history`, the XP divider `1 + total/200`, foe level for a reclassed character from total level, reclass cap and lowered death chance kept until the check | Yes, as 3.10. Divider off until T11 |
 | D9 | Old saves | No migration and no format bump; an old save keeps its old monsters. Only a stored new field would change that |
+| D10 | The Halls' floors use **line monsters**, not the flat stats in `dungeons.yaml` | Yes, for the Halls only (T14a). A room may name `line/stage` and carries a level; every other dungeon keeps its flat numbers until a later step moves them. The 3.8 dungeon XP rule applies to both |
+| D11 | Coin in the Halls: all coin is backed by power, and the Halls have no god | A named, capped source: the Halls mint at most `perpetual.coin_per_week` per person-week into the player's purse, recorded in the ledger as "Proving Halls", and the invariant check allows that one source. The alternative (a god's reserve topped from the dungeon god each week) ties the tool to god power that is not there in a world that has spent it |
+| D12 | Reward falloff: counted per person or per floor for everyone, and the numbers | **Per person** (it is the farming guard): clears this week 1, 2, 3, ... pay 1.0, 0.8, 0.6, 0.45, 0.3, 0.2, 0.1 of XP, chests and coin; the weekly reset sets the count to 0. The numbers are config |
+| D13 | Who may go in: a rank gate like other dungeons (a party's rank must reach the dungeon's), or none | **None.** You reach floor 5 only by clearing 1 to 4 and may leave at each tier, so the rank gate would only stop Daryl testing; the floor list shows the foe level so a low party is not surprised |
+| D14 | Does anything persist between entries (a checkpoint at the last tier cleared), and can Daryl start high to test a monster? | **No checkpoint**: every entry starts at floor 1, as he asked. For testing a given tier, set `perpetual.entries_per_day` to 0 and the config `perpetual.start_floor` (default 1, the first floor of the run; used only when set, and shown on the page as a test setting). Both are config, not a menu |
 
 ## 7. What I did not verify
 
@@ -392,13 +446,33 @@ the danger early. T11 last.
 - `row_of` returning front for every monster is from reading `combat.py` and `monsters.yaml` (no `row` key); I did not run a fight to see it.
 - The reclass numbers (peak per class, total level as a sum) come from `progression.py` and `character.py`; I did not run a reclass chain to see
   `class_history` after a return to a class.
+- **T14 is designed from reading `dungeon.py`, `dungeon_ops.py`, `dungeon_choices.py`, `expedition.py`, `instance.py` and `starter.py`, not from running anything.** Not checked: how to add an entrance place in the capital (places, `locations`, and whether a place can open a flow like the guild's); whether `expedition.run` can be called floor by floor inside one `finish_run` and keep the seated player's questions in order; whether the retreat-off rule of a castle can be set from the start room; how a line-monster foe reaches the fight screen and the loot and XP code that read `Room.loot` and `Room.xp`; the invariant check for the one unbacked coin source.
 - I have not touched the page (T12), the designer's Monster line tab (`designer.py`, `monster_builder.py`), or `codex.py`; all three read the
   stage format and will need the new keys (`categories`, `row`, skill `level`, mutation `pool`).
 
-## 8. Approvals
+## 8. Approvals (Daryl, 2026-12-20)
 
-Waiting for Daryl. Decisions D1 to D9 are in section 6.
+- **D1 to D9 approved as recommended** (section 6).
+- **The permanent dungeon** (3.12, T14): "Let's do the permanent dungeon at the end of G12 once we have the new monsters to fill it, it should serve to help me test fights against different monster types/levels. I'll need to test the loot drops as well." The suggestions were accepted "with the added caveat that an individual can only enter the dungeon 1/day to reduce the farming". The shape (12 floors F, F, E, E, D, D, C, C, B, B, A, A; retreat only between tiers; a retreat or a fall restarts at the first floor; the week rolls each floor's theme; monsters repopulate between runs; players only, their party may come along; reward falloff on floors cleared many times this week, reset weekly, numbers in config; each floor shows its rank and theme; loot visible) is the coordinator's brief of the same day. **D10 to D14 are not yet decided.**
 
 ## 9. Build log
 
-Nothing built.
+**Checkpoint 1: T0, T1 and T2 (2026-12-20, uncommitted).** No digest moves; both XP switches ship off.
+
+- **T0 Baselines and instruments.** `tests/balance/g12_baseline.py` (subcommands `stages`, `levels`, `brood`, `xp`, `kits`; the three kits `starter`, `shop`
+  (grade C iron plus helmet, gauntlets, greaves, boots) and `end` (grade A mythril)). Baselines kept next to the `after_g11_*` files: `before_g12_stages.txt`
+  (59 stages, three foes against a geared party of four at levels 10, 30 and 50, in all three kits), `before_g12_levels.txt` (stages re-built at higher levels),
+  `before_g12_xp.txt`, `before_g12_kits.txt`, and `before_g12_brood_{demo,alpha,beta}.json` (100 days: roster by stage, power against the Crown, battles,
+  deaths, treasuries, top units, and the shop-kit fights). The brood runs reproduce section 2.1 exactly (demo: 39 members, ratio 0.116, 0 battles, 739
+  deaths of which 67 name a brood creature), so the figures there are repeatable. Test: `tests/test_g12_baseline.py` (6). **Noise:** 30 fights a cell is
+  plus or minus 15 points at the middle of the range (two runs of the same cell, with different seeds, differed by up to 13); the final bar should use 100.
+  Found while building it: a conjurer's `attack` does not change with the grade or material of its focus (21.3 at level 30 in all three kits), so the "geared"
+  comparison says nothing about casters through that column; spell damage may take it from somewhere else. I did not chase it.
+- **T1 Total level and the divider.** `character.total_level` (derived from `class_history`, nothing stored), `xp_rules.divider`, and the division in
+  `cycle._grant_xp` (so every route to experience is covered, and `levelup.note_before` sees the divided amount). Config block `xp` (`total_level_divider`
+  off, `per` 200).
+- **T2 Tier table and the XP rule.** `xp_rules.py` (tiers 1, 5, 12, 22, 35, 50, 70, 85; shares 1.0 above, 0.35 same, 0.10 one below, 0.02 lower; cap one
+  level a fight); `wild.kill_xp` and a new `wild.fight_xp` (the encounter's pooled pay, capped), and the dungeon kill accounting in `expedition.run`; a flat dungeon
+  monster's tier is the higher of its dungeon rank and `xp.tier_rule.rank_level`. Behind `xp.tier_rule.enabled` (off). Tests: `tests/test_g12_xp.py` (10).
+  Not done: a line-monster room's own level (comes with T14a); the boss pays like any foe of the floor (no extra tier).
+- **Checks:** full suite with RUN_SLOW=1 (224 files): everything passes except the two known failures (`test_adventuring` and `test_subsidy`, the full-age ledger tests, failing before G12). The four digests did not move.

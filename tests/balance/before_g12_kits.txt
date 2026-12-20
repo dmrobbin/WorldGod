@@ -1,0 +1,18 @@
+swordsman  L30 starter  hp   108 atk  24.8 arm  0.59 ward 8.63 spd 23.2 dodge 0.00
+swordsman  L30 shop     hp   108 atk  26.0 arm  3.05 ward 8.63 spd 22.6 dodge-0.03
+swordsman  L30 end      hp   108 atk  34.9 arm  8.85 ward 8.63 spd 22.6 dodge-0.03
+swordsman  L50 starter  hp   165 atk  34.8 arm  0.59 ward11.16 spd 31.9 dodge 0.00
+swordsman  L50 shop     hp   165 atk  36.0 arm  3.05 ward11.16 spd 31.3 dodge-0.03
+swordsman  L50 end      hp   165 atk  44.9 arm  8.85 ward11.16 spd 31.3 dodge-0.03
+sentinel   L30 starter  hp   172 atk  24.5 arm  1.36 ward10.70 spd 21.7 dodge 0.03
+sentinel   L30 shop     hp   172 atk  25.7 arm  4.08 ward10.70 spd 21.1 dodge 0.00
+sentinel   L30 end      hp   172 atk  34.6 arm 12.45 ward10.70 spd 21.1 dodge 0.00
+sentinel   L50 starter  hp   276 atk  34.8 arm  1.36 ward14.78 spd 29.7 dodge 0.03
+sentinel   L50 shop     hp   276 atk  36.0 arm  4.08 ward14.78 spd 29.1 dodge 0.00
+sentinel   L50 end      hp   276 atk  44.9 arm 12.45 ward14.78 spd 29.1 dodge 0.00
+conjurer   L30 starter  hp   102 atk  21.3 arm  0.42 ward13.14 spd 25.9 dodge 0.00
+conjurer   L30 shop     hp   102 atk  21.3 arm  0.57 ward13.14 spd 25.9 dodge 0.00
+conjurer   L30 end      hp   102 atk  21.3 arm  0.75 ward13.14 spd 25.9 dodge 0.00
+conjurer   L50 starter  hp   155 atk  31.2 arm  0.42 ward18.47 spd 36.7 dodge 0.00
+conjurer   L50 shop     hp   155 atk  31.2 arm  0.57 ward18.47 spd 36.7 dodge 0.00
+conjurer   L50 end      hp   155 atk  31.2 arm  0.75 ward18.47 spd 36.7 dodge 0.00

@@ -1,0 +1,19 @@
+three foes of the stage, built at a level, against the shop-kit party at party level (10, 22, 35, 50, 75, 100)
+spitter C        at L7   hp   60 atk 13.6 arm 2.7 abilities4 | L10: 53% L22:100% L35:100% L50:100% L75:100% L100:100%
+spitter C        at L12  hp   76 atk 15.9 arm 2.7 abilities4 | L10:  3% L22:100% L35:100% L50:100% L75:100% L100:100%
+spitter C        at L22  hp  111 atk 20.6 arm 2.7 abilities4 | L10:  0% L22: 20% L35:100% L50:100% L75:100% L100:100%
+spitter C        at L35  hp  156 atk 26.9 arm 2.7 abilities4 | L10:  0% L22:  0% L35: 17% L50:100% L75:100% L100:100%
+guardian B       at L11  hp   79 atk 17.7 arm 4.4 abilities5 | L10:  0% L22: 97% L35:100% L50:100% L75:100% L100:100%
+guardian B       at L22  hp  119 atk 23.5 arm 4.4 abilities5 | L10:  0% L22: 10% L35: 97% L50:100% L75:100% L100:100%
+guardian B       at L35  hp  165 atk 30.2 arm 4.4 abilities5 | L10:  0% L22:  0% L35: 10% L50: 97% L75:100% L100:100%
+guardian B       at L50  hp  215 atk 36.6 arm 4.4 abilities5 | L10:  0% L22:  0% L35:  0% L50: 10% L75:100% L100:100%
+queens_guard A   at L16  hp  108 atk 25.4 arm 4.9 abilities6 | L10:  0% L22:  0% L35: 67% L50:100% L75:100% L100:100%
+queens_guard A   at L30  hp  156 atk 32.7 arm 4.9 abilities6 | L10:  0% L22:  0% L35:  0% L50: 63% L75:100% L100:100%
+queens_guard A   at L50  hp  224 atk 43.5 arm 4.9 abilities6 | L10:  0% L22:  0% L35:  0% L50:  0% L75: 73% L100:100%
+queens_guard A   at L75  hp  313 atk 58.0 arm 4.9 abilities6 | L10:  0% L22:  0% L35:  0% L50:  0% L75:  0% L100: 43%
+queens_guard A   at L100 hp  400 atk 69.5 arm 4.9 abilities6 | L10:  0% L22:  0% L35:  0% L50:  0% L75:  0% L100:  0%
+wyrm A           at L16  hp   97 atk 14.8 arm 2.9 abilities3 | L10:  0% L22: 80% L35:100% L50:100% L75:100% L100:100%
+wyrm A           at L30  hp  145 atk 21.1 arm 2.9 abilities3 | L10:  0% L22:  0% L35: 47% L50:100% L75:100% L100:100%
+wyrm A           at L50  hp  219 atk 30.9 arm 2.9 abilities3 | L10:  0% L22:  0% L35:  0% L50: 20% L75: 97% L100:100%
+wyrm A           at L75  hp  303 atk 44.0 arm 2.9 abilities3 | L10:  0% L22:  0% L35:  0% L50:  0% L75:  3% L100: 93%
+wyrm A           at L100 hp  394 atk 56.4 arm 2.9 abilities3 | L10:  0% L22:  0% L35:  0% L50:  0% L75:  0% L100: 10%

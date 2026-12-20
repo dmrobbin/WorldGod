@@ -38,6 +38,14 @@ def xp_to_reach(level: int, cfg: dict) -> float:
     return sum(xp_cost(k, cfg) for k in range(1, level))
 
 
+def total_level(person) -> int:
+    """The levels a person has climbed in all: the peak level in each class they have been in (`class_history`) plus where they stand now in the current one.
+    Derived, never stored. Going back to a class keeps only its best peak, so it is not a way to gain levels. (docs/MONSTERS_G12.md, 3.10)"""
+    history = getattr(person, "class_history", None) or {}
+    now = max(history.get(person.cls, 0), person.level)
+    return now + sum(level for cls, level in history.items() if cls != person.cls)
+
+
 def grow(person, cls: dict, rng: random.Random, cfg: dict) -> None:
     """Grow each stat by its class grade for one level gained, with bounded randomness."""
     rates = cfg["grade_rate"]

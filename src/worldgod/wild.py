@@ -440,12 +440,23 @@ def kill_xp(content, person, rep: dict) -> float:
     rating (a higher stage, or a surprise, pays more), so a fight at full strength pays by how strong the creature really was; a quarter when the hunter is
     far above it (a hunt is not a grind)."""
     from .character import xp_cost
+    from . import xp_rules
+    if xp_rules.tier_rule_on(content):  # config xp.tier_rule: what it pays follows the foe's tier against the hunter's (total level), not the rating's multiplier
+        return xp_rules.pay(content, person, xp_rules.foe_tier(content, rep["rating"], stage_level(content, rep["kind"], rep.get("stage"))))
     cfg = hunt_cfg(content)
     level = int(rep.get("level") or stage_level(content, rep["kind"], rep.get("stage")))
     xp = xp_cost(level, content.config["character"]) * cfg["xp_level_share"] * cfg["xp_by_rating"][rep["rating"]] * (cfg["surprise_xp"] if rep["surprise"] else 1.0)
     if person.level - level >= cfg["xp_gap"]["levels"]:
         xp *= cfg["xp_gap"]["share"]
     return xp
+
+
+def fight_xp(content, person, members: list, share: float) -> float:
+    """What a won fight against these creatures (the lead and its adds) pays one hunter before it is shared: each one's kill_xp times the group's reward share.
+    With the tier rule on, a fight pays at most `xp.tier_rule.cap_levels` levels in all."""
+    from . import xp_rules
+    total = sum(kill_xp(content, person, m) for m in members) * share
+    return min(total, xp_rules.cap(content, person)) if xp_rules.tier_rule_on(content) else total
 
 
 def drops_of(content, rep: dict) -> dict:

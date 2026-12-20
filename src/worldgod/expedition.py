@@ -27,7 +27,7 @@ from __future__ import annotations
 
 import random
 
-from . import dungeon_ops, instance, maps, power, ranks, spellbooks
+from . import dungeon_ops, instance, maps, power, ranks, spellbooks, xp_rules
 from .names import title_case
 from .dungeon import foe_names, foes_of, has_hoard, has_trap
 from .combat import Combatant, camp_gain, combatant_of_monster, combatant_of_person, fight
@@ -240,8 +240,14 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
                         spellbooks.spend(content, people[key], result.scrolls_used[key])
                     settle(key)
             xp_before = dict(xp_earned)
-            for f, foe_key in zip(group, foe_keys):
-                if foe_key in result.fallen:  # a kill: its experience is one pool, divided evenly among those still standing (a party earns what one fighter would)
+            killed = [f for f, foe_key in zip(group, foe_keys) if foe_key in result.fallen]
+            if xp_rules.tier_rule_on(content):  # config xp.tier_rule: the fight pays by the foes' tier against each fighter's, at most a level, shared among those standing
+                foe = xp_rules.foe_tier(content, dungeon.rank, xp_rules.cfg(content)["tier_rule"]["rank_level"].get(dungeon.rank, 0))
+                sharers = [key for key in fighters if key in people and fighters[key].hp > 0 and key not in downed]
+                for key in sharers if killed else ():
+                    xp_earned[key] += min(len(killed) * xp_rules.pay(content, people[key], foe), xp_rules.cap(content, people[key])) / len(sharers)
+            else:
+                for f in killed:  # a kill: its experience is one pool, divided evenly among those still standing (a party earns what one fighter would)
                     sharers = [key for key in fighters if key in people and fighters[key].hp > 0 and key not in downed]
                     for key in sharers:
                         xp_earned[key] += f.xp / len(sharers)

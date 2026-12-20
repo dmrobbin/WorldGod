@@ -1,0 +1,11 @@
+level cost (xp to climb one level): {1: 60, 10: 110, 16: 166, 30: 427, 50: 1186, 75: 2668, 100: 4743}
+hunt xp for one kill by rating, at the stage's own level (no gap rule):
+  F: level 3    27.5 xp   drops x2
+  E: level 3    34.3 xp   drops x3
+  D: level 4    55.1 xp   drops x5
+  C: level 7    90.0 xp   drops x8
+  B: level 11   153.4 xp   drops x12
+  A: level 16   264.9 xp   drops x16
+dungeon treasure at rank-floor strengths (coin): {'E': 25.0, 'D': 72.2, 'C': 134.6, 'B': 231.6, 'A': 370.4}
+material prices: {'bone': 1, 'ichor': 1, 'chitin': 1.5, 'feather': 1.5, 'fang': 2, 'hide': 2, 'ember_dust': 2, 'gems': 5, 'mythril': 15}
+enhancement attempt costs: [100, 200, 400, 800, 1600, 3200, 6400, 12800, 25600] sum 51100

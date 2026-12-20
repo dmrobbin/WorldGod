@@ -1,0 +1,255 @@
+{
+ "battles": 0,
+ "crown": {
+  "members": 238,
+  "power": 6825.6
+ },
+ "day0": {
+  "mean_level": 13.2,
+  "members": 5,
+  "power": 84.0,
+  "stages": {
+   "(brood_guardian)": 2,
+   "(brood_spawn)": 2,
+   "(monster_queen)": 1
+  },
+  "top_levels": [
+   30,
+   12,
+   12,
+   6,
+   6
+  ]
+ },
+ "days": 100,
+ "deaths": 817,
+ "deaths_naming_brood": 88,
+ "fights": {
+  "10": {
+   "top3": 0.0,
+   "top6": 0.0
+  },
+  "20": {
+   "top3": 0.0,
+   "top6": 0.0
+  },
+  "30": {
+   "top3": 0.6,
+   "top6": 0.0
+  },
+  "40": {
+   "top3": 1.0,
+   "top6": 0.0
+  },
+  "50": {
+   "top3": 1.0,
+   "top6": 0.1
+  }
+ },
+ "power_ratio": 0.112,
+ "regions_changed": {},
+ "samples": {
+  "25": {
+   "mean_level": 8.1,
+   "members": 41,
+   "power": 308.1,
+   "stages": {
+    "(brood_guardian)": 2,
+    "(brood_spawn)": 2,
+    "(monster_queen)": 1,
+    "drone": 4,
+    "larva": 1,
+    "spitter": 23,
+    "warrior": 8
+   },
+   "top_levels": [
+    30,
+    16,
+    15,
+    11,
+    11,
+    9,
+    9,
+    9
+   ]
+  },
+  "50": {
+   "mean_level": 9.6,
+   "members": 41,
+   "power": 408.4,
+   "stages": {
+    "(brood_guardian)": 2,
+    "(brood_spawn)": 2,
+    "(monster_queen)": 1,
+    "drone": 3,
+    "guardian": 12,
+    "larva": 1,
+    "spitter": 9,
+    "warrior": 11
+   },
+   "top_levels": [
+    30,
+    20,
+    19,
+    16,
+    16,
+    13,
+    13,
+    13
+   ]
+  },
+  "75": {
+   "mean_level": 12.0,
+   "members": 40,
+   "power": 548.4,
+   "stages": {
+    "(brood_guardian)": 2,
+    "(brood_spawn)": 2,
+    "(monster_queen)": 1,
+    "drone": 5,
+    "guardian": 22,
+    "larva": 1,
+    "spitter": 2,
+    "warrior": 5
+   },
+   "top_levels": [
+    30,
+    24,
+    23,
+    21,
+    20,
+    16,
+    16,
+    16
+   ]
+  },
+  "100": {
+   "mean_level": 14.2,
+   "members": 40,
+   "power": 765.3,
+   "stages": {
+    "(brood_guardian)": 2,
+    "(brood_spawn)": 2,
+    "(monster_queen)": 1,
+    "drone": 3,
+    "guardian": 13,
+    "larva": 1,
+    "spitter": 10,
+    "warrior": 8
+   },
+   "top_levels": [
+    31,
+    26,
+    26,
+    24,
+    23,
+    19,
+    19,
+    19
+   ]
+  }
+ },
+ "seed": "beta",
+ "top_units": [
+  {
+   "armour": 0.0,
+   "attack": 39.1,
+   "hp": 137,
+   "level": 31,
+   "name": "Queen Maw",
+   "stage": "monster_queen"
+  },
+  {
+   "armour": 0.0,
+   "attack": 33.8,
+   "hp": 158,
+   "level": 26,
+   "name": "Warden Skarn",
+   "stage": "brood_guardian"
+  },
+  {
+   "armour": 0.0,
+   "attack": 33.5,
+   "hp": 157,
+   "level": 26,
+   "name": "Warden Vael",
+   "stage": "brood_guardian"
+  },
+  {
+   "armour": 7.5,
+   "attack": 30.9,
+   "hp": 146,
+   "level": 19,
+   "name": "Elite chitinous-brainy-swift-legged Spit",
+   "stage": "spitter"
+  },
+  {
+   "armour": 5.9,
+   "attack": 31.0,
+   "hp": 141,
+   "level": 19,
+   "name": "Elite insulated-plated-overminded-twitch",
+   "stage": "spitter"
+  },
+  {
+   "armour": 0.0,
+   "attack": 19.6,
+   "hp": 111,
+   "level": 24,
+   "name": "Brood Spawn B",
+   "stage": "brood_spawn"
+  },
+  {
+   "armour": 0.0,
+   "attack": 18.6,
+   "hp": 108,
+   "level": 23,
+   "name": "Brood Spawn A",
+   "stage": "brood_spawn"
+  },
+  {
+   "armour": 7.0,
+   "attack": 30.9,
+   "hp": 139,
+   "level": 19,
+   "name": "Elite iron-skulled-toxic-chitinous-muscl",
+   "stage": "spitter"
+  },
+  {
+   "armour": 5.9,
+   "attack": 29.8,
+   "hp": 138,
+   "level": 19,
+   "name": "Elite pneumatic-lethargic-thick-skulled-",
+   "stage": "spitter"
+  },
+  {
+   "armour": 6.2,
+   "attack": 30.9,
+   "hp": 138,
+   "level": 19,
+   "name": "Elite overminded-chitinous-pneumatic-mus",
+   "stage": "spitter"
+  },
+  {
+   "armour": 6.2,
+   "attack": 30.8,
+   "hp": 138,
+   "level": 19,
+   "name": "Elite paralysing-chitinous-overminded-mu",
+   "stage": "spitter"
+  },
+  {
+   "armour": 6.6,
+   "attack": 29.3,
+   "hp": 142,
+   "level": 19,
+   "name": "Elite chitinous-shedding-brainy Spitter",
+   "stage": "spitter"
+  }
+ ],
+ "treasuries": {
+  "brood": 301.7,
+  "crown": 0.7
+ }
+}
