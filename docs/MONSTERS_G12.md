@@ -1,0 +1,404 @@
+# G12: Monster design
+
+Status: **proposed, waiting for Daryl.** Nothing in here is built. It follows `docs/GAME_PLAN.md` (the G12 row), `docs/IDEAS_PLAN.md` (the monster
+categories table, the three mutation tiers, abilities gained on level-up, the bird, dragon and ape lines, plan 5 on class level and total level),
+`docs/MONSTER_DESIGN.md`, `docs/MONSTER_SKILLS_DRAFT.md` and the content and code named in section 2. Every number marked "measured" comes from
+loading `content/` as committed at `1f13b20` and running it (PyPy, 2026-12-20); the fight numbers are 30 to 60 seeded fights per cell, so read them to
+about plus or minus 10 points. Section 7 says what I did not check.
+
+## 1. Summary
+
+G12 asks for monsters that are a threat because of how they are designed, and for balance measured against geared characters. Measuring first
+changed what I think the job is.
+
+1. **The brood is not weak. It is unused.** On three seeds over 100 days its roster is 40 monsters, mean level 14 to 15, the queen at 31, a dozen
+   stage-B guardians. Its six best units beat a geared level 50 party of four 92% of the time (section 2.1). But it fought **zero battles**, kept
+   all three of its regions, took none of the Crown's, and the only brood deaths I read in the event log were hatchlings that crossed the border and
+   were hunted. The Crown's 237 people hold 8.7 times its power and spend the 100 days on famine and levy, not on the brood. "Quieter" is the right
+   word: the brood has no action that makes it fight. The fix is behaviour first (D1), then design.
+2. **The monsters a player meets sit far below the ladder.** The rank ladder in `config.yaml` says rank A is a level 50 party. Today's rank A stages
+   (wyrm, dire cat, primal elemental, queen's guard, queen ant) require **level 16**, and a geared level 30 party beats three of them 87 to 100%
+   of the time. Nothing in `monsters.yaml` asks for more than level 16. Re-levelled to the ladder, a level 50 queen's guard beats a level 50 party
+   of four (3 foes against 4) every time (section 2.2): the numbers are enough, the levels are what is missing (D2).
+3. **Monsters have no design of their own yet.** All 23 lines are built on one class (`brood_spawn`, grades STR B, DEX C, CON B, INT E, WIS E, CHA F), so
+   every monster grows the same stat curve. Of 149 passives, **133 give 5% or less**. Abilities are only damage and a status (63 abilities, 18
+   statuses, no summon, no phase). Every monster stands in the front row, because `row_of` reads gear and monsters wear none.
+4. **Experience and coin are not tied to the ladder.** A hunt pays a share of what the *creature's* level costs, not the hunter's. A rank A kill pays
+   264 XP; a level 30 character needs 427 to level. A rank A dungeon pays about 370 coin; one enhancement attempt costs 100 to 25,600 coin.
+5. **Class level and total level can be added without a save change.** The game already resets class level to 1 on reclass and keeps 100/80/50% of
+   stats; `class_history` already records the peak level per class, so total level is a sum, not a stored field.
+
+Recommendation in one line: **make the brood act first** (an assault action, behind a switch, measured), **then lift the levels onto the ladder, give
+each line a category with its own stat shape and a few real abilities, add the three mutation pools, then the three new lines**, with the XP tier
+rule and the total-level divider in behind switches and a 100-day check between each step. The decisions are in section 6; the build order is in section 5.
+
+## 2. Current state (measured)
+
+| Thing | Today |
+|---|---|
+| Lines and stages | 23 lines, 59 stages, 236 stage skills (149 passive, 87 active). Highest stage requirement: **level 16** (queen's guard, wyrm, dire cat, primal elemental, queen ant) |
+| Stage ratings | F to A. Stage levels today: E/D 3 to 4, C 6 to 8, B 9 to 11, A 16. The ladder (`ranks`): F 1 to 3, E 5, D 12, C 22, B 35, A 50 |
+| Monster class | one: `brood_spawn` for every wild creature and hatchling (`wild.py`, `brood.py`); the queen is `monster_queen`, the wardens `brood_guardian` |
+| Rows | no monster declares a row; `row_of` reads gear, so every monster is front row |
+| Skills | 133 of 149 passives are 5% or less. `MONSTER_SKILLS_DRAFT.md` asks for 10 or more skills a line, mostly 2 to 3% passives |
+| Abilities | 63 in `abilities.yaml` (59 damage, 4 heal); targets: 54 one enemy, 5 all enemies, 4 one ally; effects are only `status`, `turns`, `amount`; 18 statuses |
+| Mutations | 94 parts in 8 families (brood 42, elemental 12, cat 8, undead 8, bird 6, bug 6, serpent 6, slime 6); slots torso 24, right hand 20, head 18, legs 14, arms 12, left hand 6. A monster grows 3 per evolution, from its own line's family only |
+| Rebirth and branches | rebirth on 5 lines; branches on 6 lines (the brood larva to four lines, the spirit to zombie or skeleton, the ant larva, the soldier ant, the blue slime, the yellow slime) |
+| Wild | 17 spawn entries in three bands. A hunt builds the creature at **the hunter's own level** ("a fair fight"); the stage's level only decides from what level the entry appears. Elder = +2 levels or the next stage. Far band already has rank A (wyrm, dire cat, primal elemental) from level 16 |
+| Hunt XP | `xp_cost(creature level) x 0.5 x rating multiplier` (F 0.8 to A 3.2); a quarter when the hunter is 4 or more levels over it |
+| Drops | one material times a multiplier by rating (F 2 to A 16); prices 1 to 2 coin. No coin from wild kills |
+| Dungeon | flat hp, attack, armour, speed, loot and xp per monster in `dungeons.yaml`; strength = (spend/30)^0.7; rank bands 1.0, 2.1, 3.25, 4.75, 6.6; reference treasure 25 coin at strength 1 (about 370 at rank A) |
+| Levels | reclass sets class level to 1 (`reset_level`), keeps 100%, 80%, then 50% of stats; at most 3 reclasses (`MAX_RECLASSES`); death chance 1/3, 1/5, 1/6 after reclass. `person.class_history` holds the peak per class. No total level anywhere in `src/` |
+| Saves | a save carries its own content; `FORMAT_VERSION` is 10 |
+
+### 2.1 The brood's threat now
+
+Three seeds (demo, alpha, beta), 100 days, `after_g11` content, one run each.
+
+| Measure | Day 0 | Day 100 (demo; alpha and beta within 2) |
+|---|---|---|
+| Members | 5 (queen L30, two wardens L12, two spawn L6) | 39 to 41 |
+| Stage mix | none (they are class people, not line monsters) | 12 spitter (C), 12 to 14 guardian (B), 6 to 8 warrior (D), 3 to 5 drone, 0 to 1 larva |
+| Levels | mean 13 | mean 14.2 to 14.7; best 31 (queen), 26 and 25 (wardens), 19 (spitters) |
+| Power (sum) against the Crown | 83 | 765 to 804 against 6,526 to 6,825 (**0.12**) |
+| Regions held | Marrow, Northmarch, Deepwood | the same three; the Crown the same four |
+| Battles (`world.battles`) | | **0** |
+| Treasury | 400 | about 360, idle |
+| Actions | | `ambush_travellers` 247, `hatch_brood` 1; no action attacks a region |
+| Deaths | | 739 total; 319 starved in Capital alone; the brood deaths I read were hatchlings hunted at the border by the Crown's holy hunters (38 `holy_hunt`) |
+
+What the brood would do in a fight is another matter. The day-100 roster from the demo seed, as fighters, against a geared party of four (swordsman,
+pikeman, conjurer, warder; grade C iron kit with helmet, gauntlets, greaves and boots; 40 fights; party win rate):
+
+| Party level | brood top 3 | brood top 6 | the start roster (queen and two wardens) |
+|---|---|---|---|
+| 10 | 0% | 0% | 0% |
+| 20 | 2% | 0% | 0% |
+| 30 | 70% | 0% | 72% |
+| 40 | 100% | 0% | 98% |
+| 50 | 100% | 8% | 100% |
+
+So the brood's field force is already strong once it is together: six units stop a level 50 party. Its three best units are only a coin flip for a
+level 30 party. What it lacks is a way to be met. The players meet wild creatures, not the brood, unless they walk into Marrow.
+
+### 2.2 Monsters against geared characters
+
+The party is four fighters at level L (swordsman, pikeman, conjurer, warder), **three foes** of one stage, 30 fights per cell. Gear: the G11 starter kit,
+and "geared" = the same kit at grade C in iron with helmet, gauntlets, greaves and boots (what a smithy commission gives). Party win rate:
+
+| Stage (level) | P10 kit / geared | P30 kit / geared | P50 kit / geared |
+|---|---|---|---|
+| marrow warrior D (4) | 83 / 93 | 100 / 100 | 100 / 100 |
+| marrow spitter C (7) | 20 / 13 | 100 / 100 | 100 / 100 |
+| marrow guardian B (11) | 0 / 0 | 100 / 100 | 100 / 100 |
+| marrow queen's guard A (16) | 0 / 0 | **3 / 3** | 97 / 93 |
+| wyrm A (16) | 0 / 0 | 100 / 100 | 100 / 100 |
+| dire cat A (16) | 0 / 0 | 93 / 93 | 100 / 100 |
+| primal elemental A (16) | 0 / 0 | 97 / 97 | 100 / 100 |
+| queen ant A (16) | 0 / 0 | 87 / 93 | 100 / 100 |
+| every stage below C, all lines | 100 | 100 | 100 |
+
+Findings:
+
+- **Only the queen's guard is a real threat to a level 30 party**; the other rank A stages are not. The brood line is the only one with a
+  strong rank A (hp 112, attack 27.6, armour 4.9, six skills). Wyrm: hp 97, attack 14.6, three skills.
+- **Gear is a small lever in these fights.** Grade C iron changes a result by up to 10 points either way; the armour weight penalties cost about as
+  much as the armour gives at L10. A swordsman at L30: starter armour 0.6, grade C iron set 3.1, grade A mythril set 8.9; attack 24.4, 25.6, 34.5.
+  Mythril at the party (35 to 100) moves a win rate by 5 to 15 points. Level and the number of foes decide fights. "Measured against geared
+  characters" therefore needs two reference kits: the **shop kit** (grade C iron) and the **end kit** (grade A mythril); the starter kit is only
+  the floor.
+- **Re-levelling alone works.** The same stages built at higher levels (3 foes against a geared party of four):
+
+| Foe (stage) | built at level | P22 | P35 | P50 | P75 | P100 |
+|---|---|---|---|---|---|---|
+| spitter (C) | 22 | 12% | 100% | 100% | 100% | 100% |
+| guardian (B) | 35 | 0% | 8% | 98% | 100% | 100% |
+| queen's guard (A) | 30 | 0% | 0% | 68% | 100% | 100% |
+| queen's guard (A) | 50 | 0% | 0% | 0% | 85% | 100% |
+| queen's guard (A) | 75 | 0% | 0% | 0% | 0% | 50% |
+| wyrm (A) | 50 | 0% | 0% | 10% | 100% | 100% |
+| wyrm (A) | 100 | 0% | 0% | 0% | 0% | 10% |
+
+  A level 50 queen's guard has hp 224, attack 43.5; a level 100 one hp 400, attack 69.5. A level 100 party (hp about 300, attack about 60) beats
+  three of them 0% of the time. Monster stats follow the level through the same grade table as people, so a ladder of stage levels gives a ladder
+  of threat with no new stat tuning. A same-level group of three beats four fighters, so a "fair" group is smaller or lower (rule of thumb from
+  the table: three foes at about 0.8 of the party's level is an even fight).
+
+### 2.3 Experience and coin per level
+
+| Thing | Today |
+|---|---|
+| `xp_cost(L)` | 60 x 1.07^(L-1) to L30 (427), then a square law: L50 about 1,190, L100 about 4,750 |
+| Hunt XP, a rank A kill | 0.5 x 3.2 x `xp_cost(16)` (165) = **264**; at L30 with the gap rule (14 levels over) a quarter: 66, 0.15 of a level |
+| Dungeon XP | flat per monster times strength, split among the survivors |
+| Wild drops | rank A: 16 units of a 1 to 2 coin material: about 16 to 32 coin |
+| Dungeon coin | 25 x (spend/30), about 370 at rank A, backed by power (`power_per_coin` 0.25); the world's coin is closed (100 days: 20,381 minted in total, 19,552 burned) |
+| Sinks | enhancement attempts 100, 200, ... 25,600 coin (51,100 to reach +9 with no failure); shop gear 4 to 9 coin a piece |
+
+A level 50 character has no tier above rank A to hunt, no source of coin that grows with level, and an enormous sink. This is what the G12 row's
+"coin keeps pace with level" points at.
+
+### 2.4 Class level and total level
+
+`progression.change_class` sets the class level to `reset_level` (1) and keeps the share of stats; `record_level` has the peak per class in
+`person.class_history`. Total level can be read from that, with no new field: `sum(class_history.values())`. A person who goes swordsman 30,
+sentinel 20 has total 50 and class level 20. The one hole: going back to a class keeps only the best peak. I accept that (it is not a way to
+gain levels).
+
+## 3. Design
+
+### 3.1 Levels onto the ladder, and two kinds of monster
+
+There are two kinds of monster, and they need different levers.
+
+- **Wild and dungeon monsters** do not level. A hunt builds the creature at the hunter's level (`representative`), so its stats are fair by
+  construction; what the stage's level decides is **from what level the entry appears** (`min_level`). Today rank A appears at level 16. The lever
+  is the stage's level: put the stage levels on the ladder, so rank A is met from level 40, and the far wilderness stops handing rank A to a level
+  16 character. An A entry in the far band now means what the ladder says it means.
+- **The brood's own monsters** level like people (kills, hunts). Their stats come from their level, not their stage; the stage gives skills,
+  armour per evolution and mutations. So lifting stage levels does **not** make them stronger; it slows when they evolve, and raises what a stage
+  is worth. The levers for brood strength are its XP pace, its numbers, its skills and, above all, what it does (3.7).
+
+The stage ladder proposed: **E 5, D 10, C 18, B 28, A 40**, from the rule of thumb in 2.2 (an even fight for three foes at about 0.8 of the party's
+level, ladder party levels 12, 22, 35, 50). The line's last stage moves up with it. A few lines get **mythic stages** above A (level 60, 80, 100)
+for the creatures the far wilderness and the lair hold: the queen's guard (a stage past it), the elder dragon, the Monkey King, the primal
+elemental. No new rank letter (D2): the stage keeps its letter A and the level is what tells a level 40 wyrm from a level 80 one.
+
+### 3.2 Skills over stats (what a monster has)
+
+Every stage gets **2 to 6 skills** and each is a different *kind* of thing. The rules, and a test for each:
+
+- **No passive under 5%.** A passive is either 5% or more or it is a trait (a status resistance, a trigger, an element). The 133 small passives are
+  deleted or merged, not renumbered.
+- **A line's identity is its active.** One signature ability per stage that no other line has, from this list of verbs that need no engine today:
+  area hit (`all_enemies`), fear, slow, root, blind, silence, charm, mark, taunt, guard, bleed or poison stacking, a self buff (`haste`, `shield`,
+  `regenerate`). Breath is `all_enemies` with an element; a roar is `fear` on all; a web is `root` on one.
+- **Skills come with level, not only with evolution.** A stage skill may carry `level: N` (the monster learns it at level N, if it is at or past
+  that stage). `merge_into_skills` already writes a `level` on each monster skill from the stage; the change is to let the skill's own value win and
+  to teach it on level-up as well as on evolution. This is "monsters gain abilities on level-up" from IDEAS.
+- **Two engine pieces are worth building, nothing else** (D3): a **phase** (a stage skill with `trigger: half_health` that grants a status or a
+  skill; the mutation trigger of that name exists, abilities do not) and a **summon** (an active that adds one or two weaker foes of its own line;
+  capped at the group size). Swallow, grab and the like stay out until a tree needs them (G14).
+- **Stats stay in the grade table.** `growth` on a stage is cut to what makes the stage feel like a step (about a third of today's) because level
+  already supplies stats.
+
+The `MONSTER_SKILLS_DRAFT.md` rule of 10 or more skills a line is **retired** (D3): it asks for more of the 2 to 3% passives. The draft's good
+active ideas are kept and moved onto the line's real stages.
+
+### 3.3 Categories give a monster its shape
+
+The approved table from IDEAS (marrow, spinner, stalker and burrower broods = Monstrosity; the undead spirit = Undead and Aberration; zombie and
+skeleton = Undead; worm, grasshopper and the ants = Beast (insect); evil chicken = Beast; the slimes = Ooze, red and blue also Elemental; serpent =
+Beast, later stages Dragon; cat = Beast; elemental = Elemental; angels = Divine; dragons = Dragon; apes = Beast, the Kongs also Elemental) goes on
+the line as `categories: [...]` (a stage may add one, as the wyrm adds Dragon). A category is a small record in `monsters.yaml` or `config.yaml`:
+
+| Category | Stat grades (what it means) | Examples of what it gives |
+|---|---|---|
+| Beast | STR, DEX high; INT, WIS low | physical stat mutations; speed and dodge |
+| Monstrosity | STR, CON high | the brood: armour and bulk |
+| Undead | CON high; no healing taken from potions; poison immune | tank mutations; fear and bone armour |
+| Ooze | CON high; resists physical; weak to one element | resistances; split and absorb |
+| Elemental | INT high; immune to its element | an element's strike and ward |
+| Dragon | all high, INT and WIS mid | breath, fear aura, scales |
+| Divine | WIS and CHA high | holy hits, heals; goddess dungeons only (G16) |
+
+The grades replace the single `brood_spawn` shape: a monster's stats come from its categories (the line may override one grade). The grades change
+every foe a little, so this is a measured step (T3). Category also decides the mutation pool (3.4), immunities and which hunters' skills help
+(Undead and holy light).
+
+### 3.4 Three mutation tiers
+
+A monster grows 3 parts per evolution today, drawn from its **line's family only**. G12 turns the family into three pools:
+
+1. **General** (any monster): Feral, Intelligent, Savage, Hardy, Swift, ...; about 12 parts, tiers 1 and 2.
+2. **Category** (a category's own): Undead tank parts, Beast physical-stat parts, Ooze resistances, Monstrosity plating and spines, Elemental and
+   Dragon parts; about 8 each. Today's 94 parts are sorted into these (the brood's 42 are Monstrosity; cat, bird, serpent and bug become Beast
+   with their trait; the rest keep their category).
+3. **Evolution-exclusive**: a part that only one stage grows (the Death Vulture's naked neck, the Monkey King's staff arm). Marked "Exclusive" on
+   the monster card and in the mutation list; one or two per top stage.
+
+The draw per evolution stays 3 parts, now drawn **at most one general**, the rest category or exclusive; a player-controlled creature chooses
+from the same list (`world.settings["mutation_chooser"]`). `mutation_problems` checks every part has a pool. Slots stay as they are (6).
+
+### 3.5 New lines
+
+- **Bird**: Evil Chicken to Murder Pigeon to Dark Eagle to Death Vulture (stages E, D, B, A at the ladder levels). The existing `evil_chicken`
+  line runs chicken, cockatrice, basilisk, chimera. I recommend a **branch** (the engine's `branches`): the chicken's second branch goes to the bird
+  line and the cockatrice branch stays, so no old stage is lost. Category Beast. Ranged-leaning: the Dark Eagle and the Death Vulture have a dive
+  that ignores the back-row penalty.
+- **Dragon**: Baby Dragon (C), Dragon (B), Elder Dragon (A), plus a mythic Ancient (level 80) for the far wilderness. The serpent line's last
+  stages (great serpent, wyrm) are already Dragon in the category table; the wyrm can branch to the baby dragon, or stay (D5 asks).
+- **Apes**: two branches from the Monkey: Armed Ape, Slugger Primate, Monkey King (A) for the arms line, and Gorilla, Kongling, Great Kong, then
+  Thunder, Fire or Ice Kong for the brute line (the three Kongs are also Elemental). The Monkey King drops its staff to become the Monkey Lord (the
+  existing `rebirth` idea, with the staff as a part).
+- **Angels** (Cherub, Cupid, Seraph, Eidolon) wait for G16, since goddess-dungeons do not exist yet; the Divine category exists with no line.
+- A rank A creature always has a **mythic** neighbour in the far band (level 60 or more) so the far wilderness changes character as the player
+  rises, not only in numbers.
+
+### 3.6 Rows, refined
+
+Every monster is front row today (measured: no monster declares a row). A stage gets `row: front|back` (and an ability a `delivery` where it
+differs), set by the rule from G11: back when every active skill is a spell or ranged, and breath users back. A back-row monster is hit at 15
+points less in melee while the front stands (G11, soft rows). Tests: every stage declares or inherits a row, a spitter is back and a guardian
+front. Monster `delivery` values already exist as a field from G11 (T2).
+
+### 3.7 Making the brood act (the threat target)
+
+The brood is measured as unused. It needs three things.
+
+- **An action that fights**, `assault`: the brood may attack a border region of another faction when its units there are strong enough
+  (`battle.attack_is_winnable` exists and is the gate), at most once in N days, with the fight using the same bracket as the Crown's. Config:
+  `brood.assault: {enabled, every_days, min_ratio, max_regions_lost}`. Off by default until measured.
+- **Numbers**: `queen_rate` 0.1 and `expand_rate` 0.3 stay; the roster is capped by food, not by the rate. Hatching more is one number; I would
+  first measure what the action does.
+- **Strength**: the stage ladder and the skills of 3.1 and 3.2 for what a stage is worth; a brood XP pace that gets the best units to level 30 or
+  more by day 100 (now 19 for a spitter).
+
+Target at day 100 (3 seeds), proposed:
+
+| Measure | Now | Target |
+|---|---|---|
+| Brood power / Crown power | 0.12 | 0.25 to 0.35 |
+| Battles the brood starts | 0 | 2 to 6 |
+| People killed by the brood in the world (non-brood deaths with a brood killer) | about 0 (I did not classify all 739) | 15 or more, with at least one adventurer party broken |
+| Crown regions lost | 0 | none in 2 of 3 seeds, one at most in the third |
+| Brood top 3 against a geared level 30 party | party wins 70% | party wins 30 to 40% |
+| Brood top 6 against a geared level 50 party | party wins 8% | party wins 15% or less (already met) |
+| Realm score | +59 | 30 or more |
+| Population, famine, deaths | 565 to 598; 56; 737 to 963 | within 10% |
+
+That is "full-strength danger, casualties expected" (Daryl, memory: challenge over safety), with the guard that the realm still stands.
+
+### 3.8 Experience that follows the ladder
+
+**Tiers** by level, from the rank ladder: tier 0 = levels 1 to 4, E 5 to 11, D 12 to 21, C 22 to 34, B 35 to 49, A 50 to 69, then two above
+(70 to 84, 85 to 100) so a level 50 to 100 character still has a tier above them. These are an XP table, not new rank letters. A creature's
+tier is the tier of its level; a character's tier is the tier of their **total level**.
+
+**Payout** per fight, to each character who stands at the end, as a share of one whole level's cost at the character's current level
+(`xp_cost`): monster **at least one tier above: 100%**; same tier: 35%; one below: 10%; two or more below: 2%. A fight pays at most one level and a
+group's foes add up inside that cap. Replaces `xp_by_rating` and `xp_gap` for hunts and the per-monster `xp` of dungeons (a dungeon's room XP becomes
+the foes' tiers). Behind `xp.tier_rule.enabled`.
+
+### 3.9 Coin that keeps pace (without printing it)
+
+The world's coin is closed, so wild kills do not mint coin. Instead **drops follow tier**: a tier's creatures drop that tier's material (the
+current bone, ichor, chitin, fang, hide and feather for E to C; dragon scale, mythril ore, great hide and so on for B and A and above), each with
+a base price that rises (prices today 1 to 2 coin; mythril is 15). A drop is sold at the market, paid by the region's treasury (the market board
+already does this), so coin moves from treasuries to the player. The check is that treasuries do not drain in 100 days (T9).
+
+### 3.10 Class level and total level
+
+- `total_level(person)` is `sum(class_history.values())` (derived, never stored), with the current class's present level counted.
+- **XP divider**: experience a person earns is divided by `1 + total_level/200` at the one place where it is applied (`cycle.py`, the
+  `pending_xp` pass), so the stored `xp` and the save stay valid. At total 100 it costs 1.5 times as much to level; at 300, 2.5 times.
+- **Foe level** for hunts, and the tier rule, use **total level**: stats are kept on reclass, so a class level 1 character with total level 60
+  fights like one.
+- **Reclass cap** stays at `MAX_RECLASSES` 3 and the lowered death chance stays, until the 100-day check (approved 2026-12-18).
+
+### 3.11 Old saves
+
+A save carries its own content, so an old save keeps its old monsters; nothing in G12 stores a new field on a person (total level is derived), so
+there is **no format bump** unless T8 finds one it needs. A new world gets everything. If a stored field turns up, the migration is a plain
+default (`FORMAT_VERSION` 11).
+
+## 4. Risks to balance, and how we measure them
+
+| # | Risk | Where it shows | Plan |
+|---|---|---|---|
+| R1 | **The brood assault wrecks the realm** | realm score, regions held, population, famine, treasuries | behind a switch; the 100-day check with it off and on; `max_regions_lost` guard; target table in 3.7 |
+| R2 | **Lifting stage levels slows brood evolution** (guardian needs 28, not 11) | stage mix at day 100; brood power | measured in T5; brood evolution gates are config; the brood's power is driven by level so the loss is skills and armour |
+| R3 | **Stat shapes per category** move every foe | the stage table of 2.2; dungeon clear rates | T3 alone, against the table; a category's grades are one number each |
+| R4 | **The XP tier rule** changes how fast everyone levels | adventurer level (20.6 at day 100), reclass counts, deaths | behind a switch; 100-day check; the divider and the tier rule separately |
+| R5 | **The total-level divider slows reclass** so far nobody does it | `class` events (14 to 26 in 100 days now); reclass counts | T2, tolerance in 4.1 |
+| R6 | **Drops by tier drain treasuries** | brood and Crown treasuries; coin burned and minted | T9; treasuries within the G10 tolerance |
+| R7 | **Summon and phase make fights long or loop** | rounds per fight, draws at `max_rounds` | a summoned creature cannot summon; a cap at the group size; a test in which a summoner fights a summoner ends in under 30 rounds |
+| R8 | **Old digests all move** | age `10ab6c923e28c3be`, dungeon `b2a5ce18f65f0c5c`, LOD `d82ed48fa5ac803a`, wild `718c0aad65f30dd0` | each step that moves one says why; re-pinned with CPython and PyPy agreeing |
+
+### 4.1 What we measure
+
+T0 adds, changing nothing, the **instruments** I used for this document, kept in `tests/balance/` (they are scratch scripts today, in
+`/tmp/to/`): a stage table (every stage against geared parties at levels 10, 30 and 50, kit and geared), the day-100 brood roster and its fights,
+and a **geared-kit builder** with two kits (shop kit: grade C iron plus helmet, gauntlets, greaves, boots; end kit: grade A mythril, same pieces).
+Baselines are saved as `before_g12_*` next to the `after_g11_*` files.
+
+The rules of thumb for passing a step:
+
+- **Stage table**: 3 foes of the stage at the ladder level against a geared party of ladder level win 50% of the time, plus or minus 15 (D10 to A40).
+- **Brood**: the target table in 3.7, three seeds.
+- **100-day bar** (G10 tolerances, `after_g11_shop_100_*`): population within 10% (565 to 598), famine events within the baseline plus 10, no new
+  invariant, brood and Crown treasuries not at zero, realm score at or above +30, seconds per day within 20%.
+- **XP**: a level 1 to 20 hunter reaches level 10 in about the days it does now (plus or minus 25%); a level 50 character gains a level from a tier
+  above in one fight and does not gain one from the same tier in fewer than three.
+
+### 4.2 What does not move
+
+T0, T1 (total level derived, divider off) and T2 change nothing: the same four digests, the same `after_g11_classes.json` to the last digit, on
+CPython and PyPy.
+
+## 5. Build order
+
+| Task | What | Tests | Moves digests |
+|---|---|---|---|
+| **T0 Baselines and instruments** | The stage table, the brood roster and fights, the two geared kits, the 100-day brood measures (`before_g12_*`) | Smoke test; JSON stable for a fixed seed | No |
+| **T1 Total level, XP divider** | `total_level()`, the divider in the `pending_xp` pass, config `xp.total_level_divider` (off), the reclass card shows class level and total | Total level from `class_history`; the divider at 0, 100, 300; stats and saves unchanged with it off | No |
+| **T2 Tier table and XP rule** | `xp.tiers`, the payout rule in `wild.kill_xp` and the dungeon foes, behind `xp.tier_rule.enabled` | Each tier gap pays what 3.8 says; the cap; a party shares; off equals today | No (off) |
+| **T3 Categories and grades** | `categories` on lines and stages, the category records, stats from grades, `monsters.problems` checks, the category chip on the monster card | Every line has a category; grades load; the stage table within its band; the 100-day bar | **Yes** (every foe's stats); wild and dungeon digests |
+| **T4 Skills, level skills, two engine pieces** | `level:` on a stage skill, teaching on level-up, phase and summon with stub content, the no-passive-under-5% test | Level skills learned at the level and not before; a summon never summons; phase fires once at half health | No (stubs only) |
+| **T5 Levels onto the ladder** | stage `requires.level` to E5/D10/C18/B28/A40; wild `min_level` follows; mythic stages begin; stage `growth` trimmed | Stage table: 50% plus or minus 15 at ladder levels; brood stage mix and the 100-day bar | **Yes** |
+| **T6 Skills rewritten** | every stage's 2 to 6 skills with identity and level skills; rows and deliveries on every stage | Every stage has an active with a signature verb; a spitter is back row; a skill never under 5% | **Yes** |
+| **T7 Mutation pools** | `pool` on every part (general, category, exclusive), the new general and category parts, the exclusive marking on the page, the draw rule | Every part has a pool; one general at most per evolution; exclusive parts only on their stage | **Yes** |
+| **T8 New lines** | bird, dragon and the two ape branches with stages, skills, parts, wild entries (far band, mythic neighbours), drops | Every new stage reachable; no line a dead end; branch tests; drops priced | **Yes** |
+| **T9 Drops by tier and prices** | tier materials, base prices, market buys; treasuries checked | Treasuries not drained; every drop has a price | **Yes** |
+| **T10 Brood behaviour** | `assault`, its config, the brood XP pace, the roster cap, the lair stage skills | Assault only when winnable; `max_regions_lost` holds; same seed gives the same battles; the 3.7 targets on 3 seeds | **Yes** |
+| **T11 Tier rule and divider on** | switch on both after the 100-day check | Section 4.1 XP rows; reclass counts | **Yes** |
+| **T12 The page** | the monster card (categories, exclusive mark, level skills), the fight screen's monster rows, the hunt's warning text | Page tests; a look at 1280 and 1024 (desktop only) | No |
+| **T13 Final bar** | the stage table, brood targets, geared parties of each class, the 100-day run on 3 seeds; results into this document and the GAME_PLAN row | Section 4.1 | Final re-pin |
+
+What can run at once: T1, T2 and T4 together; T3 before T5; T6 after T3, T4 and T5; T7 any time after T3; T8 after T6 and T7; T10 after T5 (so it
+sees the new stages) and is the most important step, so I would build it **before T6** for a first look at what the brood does if Daryl wants
+the danger early. T11 last.
+
+## 6. Decisions for Daryl
+
+| # | Question | Recommendation |
+|---|---|---|
+| D1 | The brood has no action that fights it. Do we add `assault` and a target (3.7), and may the Crown lose a region? | **Yes**, behind `brood.assault.enabled`, measured with it off and on first. The Crown may lose at most one border region in a 100-day run, in one seed of three, and the realm score must stay at or above +30. The target table is 3.7. If you would rather the brood only take travellers and the land stay safe, we raise `ambush_travellers` deaths instead and keep the regions fixed |
+| D2 | Do stage levels move onto the ladder, and do we add a rank above A? | **Move them**: E 5, D 10, C 18, B 28, A 40; mythic stages at 60, 80 and 100 on four or five lines. **No new rank letter**: the level tells a level 40 wyrm from a level 80 one, and "tier" for XP is a separate level table (3.8) |
+| D3 | How much engine for monster identity, and what happens to the "10 skills a line" draft? | 2 to 6 skills a stage, none under 5%, level-gated skills (3.2). Build only **phase** and **summon**; leave grab and swallow for the trees. Retire the 10-skill rule |
+| D4 | Categories and mutation pools: is the table in 3.3 right, and do a category's grades replace the single `brood_spawn` stat shape? | Yes to both: the approved table, one grade record per category with a per-line override; three pools with at most one general part per evolution (3.4). Cost: every foe's stats move once (T3), measured on its own |
+| D5 | New lines: bird as a branch of the evil chicken, dragon (the wyrm can branch to the baby dragon), two ape branches; angels wait for G16 | As written in 3.5. If you want the wyrm to stay a serpent, the baby dragon starts at the far band as its own spawn |
+| D6 | The XP rule: tiers by level, a whole level (one fight's cap) only from a tier above, 35% same tier, 10% one below, 2% lower, compared on **total level**, and it replaces the rating multipliers and the 4-level gap rule | Yes (3.8). Starting numbers are mine; the XP rows of 4.1 are how they are tuned |
+| D7 | Coin keeping pace: drops by tier priced up, paid by treasuries, no minted coin | Yes (3.9). The alternative (a coin drop per kill) prints money into a closed economy and would need a matching sink |
+| D8 | Total level: derived from `class_history`, the XP divider `1 + total/200`, foe level for a reclassed character from total level, reclass cap and lowered death chance kept until the check | Yes, as 3.10. Divider off until T11 |
+| D9 | Old saves | No migration and no format bump; an old save keeps its old monsters. Only a stored new field would change that |
+
+## 7. What I did not verify
+
+- I read the brood's behaviour from 100-day runs and the event log. I did **not** classify all 739 deaths by killer, so "about 0 people killed by the
+  brood" is from the death-cause text (the 67 that name a brood creature, of which I read eight, were brood creatures falling) and from there being
+  no battle; a kill by `ambush_travellers` that is worded another way would be missed.
+- The stage table uses `build_monster` (stage at its requirement level) and `wild._build_template` (any level) with a party of the same four
+  classes, one rows setting (on), 30 to 60 fights a cell, no healing items, no ability choices by a player; the CPU's fight AI decides. A different
+  party shape (two healers, a ranged party) will move the numbers; the targets are stated for this one.
+- "Geared" in 2.2 is grade C iron plus four armour pieces and, in 2.1, the grade A mythril comparison for two classes. I did not run the
+  whole class by class table against the new monsters (T13).
+- I did not test the target numbers: 0.25 to 0.35 power ratio, 2 to 6 battles, 15 deaths are a proposal from what the roster looks like, not from
+  running an assault. They are what T10 sets out to hit and should be changed by what it finds.
+- The stage ladder of 3.1 is the interpolation of four re-levelled fights each (an even fight at about 0.8 of the party's level); the exact levels
+  will be set at T5 from the table, not from this document.
+- I did not read all of `dungeons.yaml`'s themes or the boss mutation families, and the dungeon half of the XP rule (3.8) is designed from
+  `expedition.py`'s pooled XP, not from running it.
+- `row_of` returning front for every monster is from reading `combat.py` and `monsters.yaml` (no `row` key); I did not run a fight to see it.
+- The reclass numbers (peak per class, total level as a sum) come from `progression.py` and `character.py`; I did not run a reclass chain to see
+  `class_history` after a return to a class.
+- I have not touched the page (T12), the designer's Monster line tab (`designer.py`, `monster_builder.py`), or `codex.py`; all three read the
+  stage format and will need the new keys (`categories`, `row`, skill `level`, mutation `pool`).
+
+## 8. Approvals
+
+Waiting for Daryl. Decisions D1 to D9 are in section 6.
+
+## 9. Build log
+
+Nothing built.
