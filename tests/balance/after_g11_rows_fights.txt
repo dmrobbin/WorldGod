@@ -1,0 +1,40 @@
+level 10  mixed (swordsman, pikeman, conjurer, warder): party wins 51% off, 62% on
+    0:swordsman            standing at the end  22% off  34% on
+    1:pikeman              standing at the end  48% off  58% on
+    2:conjurer             standing at the end   0% off   8% on   (back row)
+    3:warder               standing at the end  46% off  60% on   (back row)
+level 10  casters (conjurer, enchanter, warder, priest): party wins 2% off, 0% on
+    0:conjurer             standing at the end   0% off   0% on   (back row)
+    1:enchanter            standing at the end   0% off   0% on   (back row)
+    2:warder               standing at the end   2% off   0% on   (back row)
+    3:priest               standing at the end   0% off   0% on   (back row)
+level 10  melee (swordsman, brawler, pikeman, sentinel): party wins 74% off, 74% on
+    0:swordsman            standing at the end  10% off  10% on
+    1:brawler              standing at the end  73% off  73% on
+    2:pikeman              standing at the end  57% off  57% on
+    3:sentinel             standing at the end  74% off  74% on
+level 10  ranged (archer-kit duelist x2, conjurer, swordsman): party wins 100% off, 100% on
+    0:duelist              standing at the end 100% off 100% on
+    1:duelist              standing at the end 100% off 100% on
+    2:conjurer             standing at the end  38% off  55% on   (back row)
+    3:swordsman            standing at the end  98% off  98% on
+level 30  mixed (swordsman, pikeman, conjurer, warder): party wins 24% off, 31% on
+    0:swordsman            standing at the end  21% off  30% on
+    1:pikeman              standing at the end  13% off  22% on
+    2:conjurer             standing at the end   1% off   6% on   (back row)
+    3:warder               standing at the end  22% off  31% on   (back row)
+level 30  casters (conjurer, enchanter, warder, priest): party wins 51% off, 24% on
+    0:conjurer             standing at the end   8% off   1% on   (back row)
+    1:enchanter            standing at the end   0% off   0% on   (back row)
+    2:warder               standing at the end  51% off  24% on   (back row)
+    3:priest               standing at the end  50% off  24% on   (back row)
+level 30  melee (swordsman, brawler, pikeman, sentinel): party wins 85% off, 85% on
+    0:swordsman            standing at the end  60% off  60% on
+    1:brawler              standing at the end  81% off  81% on
+    2:pikeman              standing at the end   6% off   6% on
+    3:sentinel             standing at the end  84% off  84% on
+level 30  ranged (archer-kit duelist x2, conjurer, swordsman): party wins 100% off, 100% on
+    0:duelist              standing at the end  97% off 100% on
+    1:duelist              standing at the end 100% off 100% on
+    2:conjurer             standing at the end  38% off  56% on   (back row)
+    3:swordsman            standing at the end 100% off 100% on

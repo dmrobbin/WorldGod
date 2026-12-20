@@ -30,9 +30,9 @@ def f(key, side, row="front", hp=30.0, **extra):
     return Combatant(key=key, name=key, side=side, hp=hp, max_hp=30.0, attack=5.0, armour=0.0, speed=5.0, row=row, **extra)
 
 
-def test_rows_are_off_by_default_and_change_nothing(content):
-    cfg = content.config["combat"]
-    assert cfg["rows"]["enabled"] is False
+def test_rows_are_on_in_the_content_and_switching_them_off_changes_nothing(content):
+    assert content.config["combat"]["rows"]["enabled"] is True   # on since G11 T15
+    cfg = cfg_on(content, enabled=False)
     front, back, foe = f("a", "party"), f("b", "party", "back"), f("x", "foes")
     assert row_mod(cfg, foe, back, [front, back, foe], "melee") == 0.0
 
@@ -85,6 +85,8 @@ def test_a_fight_with_rows_off_is_the_same_fight_whatever_the_rows(content):
 def test_a_fight_with_rows_on_hits_the_back_row_less(content):
     on = copy.deepcopy(content)
     on.config["combat"]["rows"]["enabled"] = True
+    off = copy.deepcopy(content)
+    off.config["combat"]["rows"]["enabled"] = False
 
     def hits(c):
         n = 0
@@ -94,7 +96,7 @@ def test_a_fight_with_rows_on_hits_the_back_row_less(content):
             res = fight(c, random.Random(seed), party, foes, can_flee=False)
             n += sum(1 for line in res.log if line.endswith("misses b."))
         return n
-    assert hits(on) > hits(content)
+    assert hits(on) > hits(off)
 
 
 def test_the_row_comes_from_the_weapon_in_hand(content):

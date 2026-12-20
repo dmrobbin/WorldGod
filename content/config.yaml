@@ -731,7 +731,7 @@ combat:                    # fights between people and monsters, one turn at a t
   hp_per_con: 1.5          # extra hit points per point of effective constitution
   hp_per_level: 2          # extra hit points per level
   rows:                    # soft rows (docs/EQUIPMENT_G11.md, D3): a fighter with a ranged weapon or a focus stands in the back row
-    enabled: false         # off: every fighter is hit alike. On: a melee blow at a back-row fighter loses `back_penalty` of its chance to hit while that fighter's front row stands
+    enabled: true          # on since G11 T15. Off: every fighter is hit alike. On: a melee blow at a back-row fighter loses `back_penalty` of its chance to hit while that fighter's front row stands
     back_penalty: 0.15     # (a ranged blow, a spell, or a melee blow with Reach ignores it). The chance to hit is clamped as before
     front_fallen_bonus: 0.15  # the same blow gains this once the front row has fallen
   base_attack: 2           # attack before strength and weapon
