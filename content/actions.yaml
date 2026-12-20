@@ -3688,3 +3688,33 @@ serpent_sting:
     spend_mp: 2
     ability_hit: venom_fang
   target: hostile_in_region
+brood_cry:
+  label: used brood cry on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: brood_cry
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: dissonance
+  target: hostile_in_region
+elem_tempest:
+  label: used tempest on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: elem_tempest
+    mp: 5
+  effects:
+    spend_mp: 5
+    ability_hit: overcharge
+  target: hostile_in_region

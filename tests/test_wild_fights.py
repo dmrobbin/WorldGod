@@ -147,9 +147,9 @@ def test_a_format_5_world_takes_the_new_ids_the_great_worm_goes_and_a_kept_hunt_
 
 def test_the_bands_on_offer_follow_the_level_of_the_stages(content):
     assert wild.bands_for(content, 1) == ["near"]
-    assert wild.bands_for(content, 3) == ["near", "mid"]
+    assert wild.bands_for(content, 11) == ["near"] and wild.bands_for(content, 12) == ["near", "mid"]   # the ladder: a D stage from level 12 (G12 T5)
     far = min(wild.min_level(content, k) for k, s in content.wild.items() if s["band"] == "far")
-    assert wild.bands_for(content, far - 1) == ["near", "mid"] and wild.bands_for(content, far) == ["near", "mid", "far"]
+    assert far == 35 and wild.bands_for(content, far - 1) == ["near", "mid"] and wild.bands_for(content, far) == ["near", "mid", "far"]
 
 
 def test_every_entry_names_a_real_stage_and_a_creature_is_that_stage_built_as_a_line_monster_is(content):
@@ -191,7 +191,7 @@ def test_the_same_seed_gives_the_same_representative_and_another_stream_can_give
 
 
 def test_a_line_that_has_grown_springs_a_surprise_a_line_that_has_not_never_does(world, content):
-    hero = _hero(world, content, level=4)
+    hero = _hero(world, content, level=12)
     wild.note(world, content, "capital", "adder", 0.9, won=True)
     wild.note(world, content, "capital", "stalking_cat", 0.9, won=True)
     wild.note(world, content, "capital", "wisp", 0.9, won=True)
@@ -201,12 +201,12 @@ def test_a_line_that_has_grown_springs_a_surprise_a_line_that_has_not_never_does
     assert surprises and all(r["name"].startswith("Elder ") and r["level"] == hero.level + over for r in surprises) and all(r["warning"] for r in surprises)
     assert all(r["level"] == hero.level for r in reps if not r["surprise"])
     calm = build_world(content, "calm")
-    h2 = _hero(calm, content, level=4)
+    h2 = _hero(calm, content, level=12)
     assert not any(wild.representative(calm, content, h2, "mid", random.Random(f"g{i}"))["surprise"] for i in range(400))
 
 
 def test_a_line_that_has_grown_a_whole_stage_sends_the_next_stage_of_its_line_at_the_hunters_level(world, content):
-    hero = _hero(world, content, level=10)
+    hero = _hero(world, content, level=12)
     assert wild.next_stage(content, "stalking_cat") == "sabre_cat" and wild.next_stage(content, "wisp") == "storm_elemental"
     assert wild.next_stage(content, "storm_elemental") == "primal_elemental" and wild.next_stage(content, "sabre_cat") == "dire_cat"
     wild.note(world, content, "capital", "stalking_cat", 1.9, won=True)
@@ -221,22 +221,22 @@ A_STAGES = ("wyrm", "dire_cat", "primal_elemental")
 def test_the_rank_a_stages_are_far_entries_that_wait_for_the_stages_level(world, content):
     for kind in A_STAGES:
         spec = content.wild[kind]
-        assert spec["rating"] == "A" and spec["band"] == "far" and wild.min_level(content, kind) == 16 and wild.next_stage(content, kind) is None
+        assert spec["rating"] == "A" and spec["band"] == "far" and wild.min_level(content, kind) == 50 and wild.next_stage(content, kind) == {"primal_elemental": "elemental_sovereign"}.get(kind)   # a mythic stage follows the primal elemental (T5)
     assert wild.wild_problems(content) == []
-    low = _hero(world, content, level=15)
+    low = _hero(world, content, level=49)
     seen = {wild.representative(world, content, low, "far", random.Random(f"a15:{i}"))["kind"] for i in range(300)}
-    assert seen and not seen & set(A_STAGES)  # at 15 the far band is the B stages only
-    high = _hero(world, content, level=16, pid="p1-character-y", player="p2")
-    seen = {wild.representative(world, content, high, "far", random.Random(f"a16:{i}"))["kind"] for i in range(300)}
+    assert seen and not seen & set(A_STAGES)  # at 49 the far band is the B stages only
+    high = _hero(world, content, level=50, pid="p1-character-y", player="p2")
+    seen = {wild.representative(world, content, high, "far", random.Random(f"a50:{i}"))["kind"] for i in range(300)}
     assert set(A_STAGES) <= seen
     for kind in A_STAGES:
-        rep = {"kind": kind, "name": "x", "label": "x", "level": 16, "pace": 1.0, "surprise": False, **{k: wild._member(content, kind, content.wild[kind]["stage"], 16, "")[k] for k in ("line", "stage", "rating")}}
+        rep = {"kind": kind, "name": "x", "label": "x", "level": 50, "pace": 1.0, "surprise": False, **{k: wild._member(content, kind, content.wild[kind]["stage"], 50, "")[k] for k in ("line", "stage", "rating")}}
         assert wild.kill_xp(content, high, rep) > wild.kill_xp(content, high, {**rep, "rating": "B"})  # the existing formulas: A pays more than B
         assert wild.drops_of(content, rep) == {next(iter(content.wild[kind]["drops"])): content.config["wild"]["hunt"]["drops_by_rating"]["A"]}
 
 
 def test_at_the_top_of_a_line_a_grown_line_sends_an_elder_since_there_is_no_next_stage(world, content):
-    hero = _hero(world, content, level=16)
+    hero = _hero(world, content, level=50)
     wild.note(world, content, "capital", "wyrm", 3.0, won=True)  # grown past a whole stage: a promotion if the line had a stage above
     reps = [wild.representative(world, content, hero, "far", random.Random(f"top{i}")) for i in range(600)]
     wyrms = [r for r in reps if r["kind"] == "wyrm" and r["surprise"]]
@@ -342,8 +342,10 @@ def test_the_hunt_is_offered_at_the_gate_with_its_words_and_not_elsewhere(gate):
     mid = next(z.id for z in world.zones.values() if not z.settlement and wild.band_for_steps(wild.steps_from_settlement(world, z.id)) == "mid")
     far = next(z.id for z in world.zones.values() if not z.settlement and wild.band_for_steps(wild.steps_from_settlement(world, z.id)) == "far")
     hero.known_zones = [*hero.known_zones, mid, far]
-    assert sorted(r["target"] for r in _rows(session.player_view(PLAYER))) == ["mid", "near"]  # a level 3 who has seen mid ground may hunt it, but is not ready for the far
-    hero.level = 11
+    assert sorted(r["target"] for r in _rows(session.player_view(PLAYER))) == ["near"]  # a level 3 who has seen the mid ground is not ready for it (D stages from level 12)
+    hero.level = 12
+    assert sorted(r["target"] for r in _rows(session.player_view(PLAYER))) == ["mid", "near"]  # a level 12 who has seen it may hunt it, but is not ready for the far
+    hero.level = 35
     assert sorted(r["target"] for r in _rows(session.player_view(PLAYER))) == ["far", "mid", "near"]
     hero.level = 3
     rows = sorted(_rows(session.player_view(PLAYER)), key=lambda r: ("near", "mid", "far").index(r["target"]))

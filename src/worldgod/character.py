@@ -50,7 +50,8 @@ def grow(person, cls: dict, rng: random.Random, cfg: dict) -> None:
     """Grow each stat by its class grade for one level gained, with bounded randomness."""
     rates = cfg["grade_rate"]
     for stat in STATS:
-        rate = rates[cls["grades"][stat]]
+        grade = cls["grades"][stat]
+        rate = grade if isinstance(grade, (int, float)) else rates[grade]   # a monster category may give the rate itself (config monsters.categories), for a finer step than a letter
         person.stats[stat] = min(cfg["stat_ceiling"], person.stats[stat] + rate * rng.uniform(0.8, 1.2))
 
 

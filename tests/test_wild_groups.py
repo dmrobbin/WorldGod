@@ -41,7 +41,7 @@ def no_surprises(content):
 
 # --- how many ---------------------------------------------------------------------------------------------------------
 
-@pytest.mark.parametrize("band,level", [("near", 8), ("mid", 8), ("far", 14)])
+@pytest.mark.parametrize("band,level", [("near", 8), ("mid", 12), ("far", 35)])
 def test_the_number_in_a_group_follows_the_band(world, content, band, level):
     quiet = no_surprises(content)
     person = hero(world, quiet, level)

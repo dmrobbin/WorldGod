@@ -16,11 +16,11 @@ from worldgod.content import build_world, load_content
 from worldgod.schedule import day_beats
 
 ROOT = Path(__file__).resolve().parents[2]
-LEVELS = (1, 3, 5, 10, 15)
+LEVELS = (1, 3, 5, 12, 22, 35)   # G12 T5: the ladder's levels (a mid band from 12, a far one from 35)
 
 
 def band_for(level: int) -> str:
-    return "near" if level <= 5 else "mid" if level <= 10 else "far"
+    return "near" if level < 12 else "mid" if level < 35 else "far"
 
 
 def measure(days: int = 100, seed: str = "demo", **record) -> dict:

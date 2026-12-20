@@ -47,7 +47,7 @@ def test_a_better_kit_is_a_stronger_fighter(g12, content):
 
 def test_a_stage_foe_is_built_at_its_stage_and_the_fights_are_repeatable(g12, content):
     monster, foe = g12.stage_foe(content, "marrow_brood", 5)  # the queen's guard
-    assert monster.level == 16 and foe.max_hp > 100
+    assert monster.level == 50 and foe.max_hp > 100
     pty = g12.party(content, 30, "shop")
     foes = [foe] * 3
     assert g12.fights(content, pty, foes, 4) == g12.fights(content, pty, foes, 4)

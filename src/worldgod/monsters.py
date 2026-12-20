@@ -65,8 +65,17 @@ def growth_class(content, cls: dict, line_id: str | None, stage_id: str | None =
         return cls
     table = content.config.get("monsters", {}).get("categories") or {}
     first = (categories_of(content, line_id, stage_id) or [None])[0]
-    grades = (table.get(first) or {}).get("grades")
-    return cls if not grades else {**cls, "grades": dict(grades)}
+    record = table.get(first) or {}
+    grades = record.get("grades")
+    if not grades:
+        return cls
+    scale = record.get("scale", 1.0)   # the whole category runs this many times as fast as its letters say: the knob that moves a category up or down the ladder
+    stage = next((s for s in content.monsters[line_id]["stages"] if s.get("id") == stage_id), None) if stage_id else None
+    scale *= (stage or {}).get("scale", 1.0)   # and a stage may set its own (T5: what puts each stage at an even fight on the ladder)
+    if scale != 1:
+        rates = content.config["character"]["grade_rate"]
+        return {**cls, "grades": {stat: (rates[g] if isinstance(g, str) else g) * scale for stat, g in grades.items()}}
+    return {**cls, "grades": dict(grades)}
 
 
 def person_growth_class(content, person) -> dict:
@@ -403,7 +412,15 @@ def problems(lines: dict, content) -> list[str]:
                 out.append(f"line {line_id}: a stage has no id")
             if stage.get("cost", 0) < 0 or stage.get("essence", 0) < 0:
                 out.append(f"{where}: cost and essence must be zero or more")
+            if "scale" in stage and not (isinstance(stage["scale"], (int, float)) and 0 < stage["scale"] <= 5):
+                out.append(f"{where}: scale must be a number above 0 and at most 5")
             req = stage.get("requires", {})
+            ladder = content.config.get("monsters", {}).get("ladder") or {}
+            if "level" in req and ladder and stage.get("rating") in ladder:
+                allowed = {ladder.get(stage.get("rating"))} | (set(content.config["monsters"].get("mythic_levels") or []) if stage.get("rating") == "A" else set())
+                if req["level"] not in allowed:
+                    out.append(f"{where}: level {req['level']} is not on the ladder for rating {stage.get('rating')} ({ladder.get(stage.get('rating'))}"
+                               + (f", or a mythic {content.config['monsters']['mythic_levels']}" if stage.get("rating") == "A" else "") + ")")
             for stat in list(req.get("stats", {})) + list(stage.get("growth", {})):
                 if stat not in STATS:
                     out.append(f"{where}: unknown stat {stat}")

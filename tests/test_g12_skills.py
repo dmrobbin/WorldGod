@@ -47,10 +47,13 @@ def test_a_stage_can_change_what_a_line_is(base):
 
 
 def test_the_brood_grows_as_it_always_did(base):
-    """Monstrosity is the old brood_spawn shape, so the brood's own stats do not move."""
+    """Monstrosity is the old brood_spawn shape (T3); T5 then scales it (config monsters.categories.monstrosity.scale) to put the stages on the ladder."""
     old = base.classes["brood_spawn"]["grades"]
     assert base.config["monsters"]["categories"]["monstrosity"]["grades"] == old
-    assert monsters.growth_class(base, base.classes["brood_spawn"], "marrow_brood", "larva")["grades"] == old
+    scale = base.config["monsters"]["categories"]["monstrosity"].get("scale", 1.0)
+    rates = base.config["character"]["grade_rate"]
+    got = monsters.growth_class(base, base.classes["brood_spawn"], "marrow_brood", "larva")["grades"]   # the larva has no scale of its own
+    assert got == pytest.approx({stat: rates[g] * scale for stat, g in old.items()})
 
 
 def test_a_monster_grows_on_its_categorys_grades(content):
@@ -135,8 +138,9 @@ def foe(content, kind="adder", level=10, key="f0"):
 
 
 def test_a_phase_fires_once_when_the_foe_is_at_half(content):
-    world, party = fighters(content)
+    world, party = fighters(content, level=30)   # strong enough to bring the boss down through half before it falls
     boss = foe(content, level=14)
+    boss.max_hp = boss.hp = boss.max_hp * 4
     boss.phases = [{"id": "enrage", "below": 0.5, "status": "haste", "turns": 50, "amount": 1.0, "text": "bellows and quickens"}]
     result = combat.fight(content, random.Random(3), party, [boss], can_flee=False)
     said = [line for line in result.log if "bellows and quickens" in line]

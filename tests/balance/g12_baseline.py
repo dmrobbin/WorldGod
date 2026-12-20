@@ -5,6 +5,8 @@ and the experience and coin they pay. Not part of the everyday suite; the number
         every stage of every line (or the named lines), three of it against a geared party of four at levels 10, 30 and 50, in three kits: the party's win rate
   python tests/balance/g12_baseline.py levels  [--fights 40]
         the same stages built at higher levels (what re-levelling alone does), in the shop kit
+  python tests/balance/g12_baseline.py ladder  [--fights 30] [--out file.txt]
+        every stage built at its ladder level (T5) against the party of that level, in each kit
   python tests/balance/g12_baseline.py brood   --seed demo [--days 100] [--out file.json]
         the brood's roster, power against the Crown, battles, deaths and its day-100 units as fighters against geared parties
   python tests/balance/g12_baseline.py xp
@@ -107,6 +109,28 @@ def stages(content, lines: list[str], n: int, out) -> None:
                   + "  ".join(cells), file=out, flush=True)
 
 
+def ladder(content, lines: list[str], n: int, out) -> None:
+    """The T5 table: every stage built at its ladder level (config monsters.ladder for its rating, or its own mythic level), three of it against the party at
+    that same level in each kit. Even fights are 50%; the plan's band is 50% plus or minus 15 in the shop kit."""
+    from worldgod import wild
+    cfg = content.config["monsters"]
+    cache: dict = {}
+    print(f"stage  rating level | three foes built at the ladder level against the party of that level: {'  '.join(KITS)}", file=out)
+    for line in lines:
+        for index, st in enumerate(content.monsters[line]["stages"]):
+            lv = int((st.get("requires") or {}).get("level") or cfg["ladder"][st["rating"]])
+            lv = max(lv, cfg["ladder"][st["rating"]]) if st["rating"] != "F" else lv
+            t = wild._build_template(content, line, index, lv)
+            foes = [copy.deepcopy(t) for _ in range(FOES)]
+            cells = []
+            for k in KITS:
+                if (lv, k) not in cache:
+                    cache[(lv, k)] = party(content, lv, k)
+                win, alive = fights(content, cache[(lv, k)], foes, n)
+                cells.append(f"{win * 100:3.0f}%/{alive:.1f}")
+            print(f"{line}/{st['id']:<18} {st['rating']} L{lv:<3} hp{t.max_hp:6.0f} atk{t.attack:6.1f} arm{t.armour:5.1f} spd{t.speed:5.1f} | " + "  ".join(cells), file=out, flush=True)
+
+
 CASES = [("marrow_brood", 3, "spitter C", [7, 12, 22, 35]), ("marrow_brood", 4, "guardian B", [11, 22, 35, 50]),
          ("marrow_brood", 5, "queens_guard A", [16, 30, 50, 75, 100]), ("serpent_line", 3, "wyrm A", [16, 30, 50, 75, 100])]
 PARTY_LEVELS = (10, 22, 35, 50, 75, 100)
@@ -207,7 +231,7 @@ def kits(content, out) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("what", choices=["stages", "levels", "brood", "xp", "kits"])
+    parser.add_argument("what", choices=["stages", "levels", "ladder", "brood", "xp", "kits"])
     parser.add_argument("--lines", nargs="*")
     parser.add_argument("--fights", type=int, default=30)
     parser.add_argument("--seed", default="demo")
@@ -221,6 +245,8 @@ def main() -> None:
         stages(content, args.lines or sorted(content.monsters), args.fights, sink)
     elif args.what == "levels":
         levels(content, args.fights, sink)
+    elif args.what == "ladder":
+        ladder(content, args.lines or sorted(content.monsters), args.fights, sink)
     elif args.what == "xp":
         xp(content, sink)
     elif args.what == "kits":

@@ -39,13 +39,13 @@ lines:
       rating: E
       cost: 0
       requires:
-        level: 2
+        level: 5
         stats:
           STR: 5
         age: 2
       essence: 12
       growth:
-        STR: 3
+        STR: 1
       skills:
       - id: hard_shell
         label: Hard Shell
@@ -65,9 +65,10 @@ lines:
     - id: warrior
       label: Warrior
       rating: D
+      scale: 1.11   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
       cost: 3
       requires:
-        level: 4
+        level: 12
         stats:
           STR: 8
         skills:
@@ -75,8 +76,8 @@ lines:
         age: 3
       essence: 18
       growth:
-        STR: 4
-        CON: 3
+        STR: 1
+        CON: 1
       skills:
       - id: chitin_plates
         label: Chitin Plates
@@ -96,9 +97,10 @@ lines:
     - id: spitter
       label: Spitter
       rating: C
+      scale: 1.03   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
       cost: 10
       requires:
-        level: 7
+        level: 22
         stats:
           CON: 10
         skills:
@@ -106,7 +108,7 @@ lines:
         age: 3
       essence: 26
       growth:
-        CON: 4
+        CON: 1
       skills:
       - id: thick_ichor
         label: Thick Ichor
@@ -126,9 +128,10 @@ lines:
     - id: guardian
       label: Guardian
       rating: B
+      scale: 0.94   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
       cost: 20
       requires:
-        level: 11
+        level: 35
         stats:
           STR: 14
           CON: 13
@@ -137,8 +140,8 @@ lines:
         age: 4
       essence: 36
       growth:
-        STR: 5
-        CON: 5
+        STR: 2
+        CON: 2
       skills:
       - id: carapace
         label: Carapace
@@ -158,9 +161,10 @@ lines:
     - id: queens_guard
       label: Queen's guard
       rating: A
+      scale: 0.67   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
       cost: 40
       requires:
-        level: 16
+        level: 50
         stats:
           CON: 18
           STR: 16
@@ -169,9 +173,9 @@ lines:
         age: 5
       essence: 60
       growth:
-        CON: 6
-        STR: 6
-        INT: 4
+        CON: 2
+        STR: 2
+        INT: 1
       skills:
       - id: brood_mind
         label: Brood Mind
@@ -188,6 +192,40 @@ lines:
         mp: 2
         gear: any
         description: A sweep that strikes all foes. Costs 2 mana.
+    - id: brood_sovereign
+      label: Brood sovereign
+      rating: A
+      scale: 0.61   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
+      cost: 80
+      requires:
+        level: 60
+        stats:
+          CON: 30
+          STR: 28
+        skills:
+        - swarm_sweep
+        age: 8
+      essence: 90
+      growth:
+        CON: 3
+        STR: 3
+        INT: 2
+      skills:
+      - id: sovereign_will
+        label: Sovereign Will
+        kind: passive
+        effect:
+          strength: 0.10
+        gear: any
+        description: The whole brood's will is in the sovereign's arm. +10% strength.
+      - id: brood_cry
+        label: Brood Cry
+        kind: active
+        action: brood_cry
+        ability: dissonance
+        mp: 4
+        gear: any
+        description: A cry that every ear in the nest answers, striking all foes. Costs 4 mana.
   spinner_brood:
     label: Spinner brood
     family: brood
@@ -199,13 +237,13 @@ lines:
       rating: E
       cost: 0
       requires:
-        level: 2
+        level: 5
         stats:
           WIS: 5
         age: 2
       essence: 12
       growth:
-        WIS: 3
+        WIS: 1
       skills:
       - id: spit_silk
         label: Spit Silk
@@ -225,9 +263,10 @@ lines:
     - id: silk_spinner
       label: Silk Spinner
       rating: D
+      scale: 1.9   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
       cost: 3
       requires:
-        level: 4
+        level: 12
         stats:
           WIS: 8
         skills:
@@ -235,8 +274,8 @@ lines:
         age: 3
       essence: 18
       growth:
-        WIS: 4
-        CON: 2
+        WIS: 1
+        CON: 1
       skills:
       - id: silk_veil
         label: Silk Veil
@@ -264,9 +303,10 @@ lines:
     - id: venom_weaver
       label: Venom Weaver
       rating: C
+      scale: 1.52   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
       cost: 10
       requires:
-        level: 7
+        level: 22
         stats:
           WIS: 11
           INT: 8
@@ -275,7 +315,7 @@ lines:
         age: 3
       essence: 26
       growth:
-        INT: 4
+        INT: 1
       skills:
       - id: spinners_patience
         label: Spinner's Patience
@@ -295,9 +335,10 @@ lines:
     - id: web_matriarch
       label: Web Matriarch
       rating: B
+      scale: 1.3   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
       cost: 20
       requires:
-        level: 11
+        level: 35
         stats:
           WIS: 13
           INT: 14
@@ -306,8 +347,8 @@ lines:
         age: 4
       essence: 36
       growth:
-        INT: 5
-        WIS: 5
+        INT: 2
+        WIS: 2
       skills:
       - id: web_mind
         label: Web Mind
@@ -344,13 +385,13 @@ lines:
       rating: E
       cost: 0
       requires:
-        level: 2
+        level: 5
         stats:
           DEX: 5
         age: 2
       essence: 12
       growth:
-        DEX: 3
+        DEX: 1
       skills:
       - id: quick_bite
         label: Quick Bite
@@ -363,9 +404,10 @@ lines:
     - id: lurker
       label: Lurker
       rating: D
+      scale: 1.05   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
       cost: 3
       requires:
-        level: 4
+        level: 12
         stats:
           DEX: 8
         skills:
@@ -373,7 +415,7 @@ lines:
         age: 3
       essence: 18
       growth:
-        DEX: 4
+        DEX: 1
       skills:
       - id: lurk
         label: Lurk
@@ -400,9 +442,10 @@ lines:
     - id: ambusher
       label: Ambusher
       rating: C
+      scale: 0.97   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
       cost: 10
       requires:
-        level: 7
+        level: 22
         stats:
           DEX: 11
           STR: 8
@@ -411,7 +454,7 @@ lines:
         age: 3
       essence: 26
       growth:
-        STR: 4
+        STR: 1
       skills:
       - id: ambush_reflex
         label: Ambush Reflex
@@ -438,9 +481,10 @@ lines:
     - id: reaper
       label: Reaper
       rating: B
+      scale: 0.85   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
       cost: 20
       requires:
-        level: 11
+        level: 35
         stats:
           DEX: 14
           STR: 10
@@ -449,8 +493,8 @@ lines:
         age: 4
       essence: 36
       growth:
-        DEX: 5
-        STR: 3
+        DEX: 2
+        STR: 1
       skills:
       - id: reapers_cloak
         label: Reaper's Cloak
@@ -487,13 +531,13 @@ lines:
       rating: E
       cost: 0
       requires:
-        level: 2
+        level: 5
         stats:
           CON: 5
         age: 2
       essence: 12
       growth:
-        CON: 3
+        CON: 1
       skills:
       - id: dig_bite
         label: Dig Bite
@@ -513,9 +557,10 @@ lines:
     - id: mound_back
       label: Mound Back
       rating: D
+      scale: 1.16   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
       cost: 3
       requires:
-        level: 4
+        level: 12
         stats:
           CON: 8
         skills:
@@ -523,8 +568,8 @@ lines:
         age: 3
       essence: 18
       growth:
-        CON: 4
-        STR: 2
+        CON: 1
+        STR: 1
       skills:
       - id: mound_hide
         label: Mound Hide
@@ -551,9 +596,10 @@ lines:
     - id: tunneler
       label: Tunneler
       rating: C
+      scale: 1.08   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
       cost: 10
       requires:
-        level: 7
+        level: 22
         stats:
           CON: 11
           STR: 8
@@ -562,7 +608,7 @@ lines:
         age: 3
       essence: 26
       growth:
-        STR: 4
+        STR: 1
       skills:
       - id: earth_bones
         label: Earth Bones
@@ -582,9 +628,10 @@ lines:
     - id: rockjaw
       label: Rockjaw
       rating: B
+      scale: 0.95   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
       cost: 20
       requires:
-        level: 11
+        level: 35
         stats:
           CON: 14
           STR: 12
@@ -593,8 +640,8 @@ lines:
         age: 4
       essence: 36
       growth:
-        CON: 5
-        STR: 4
+        CON: 2
+        STR: 1
       skills:
       - id: stone_hide
         label: Stone Hide
@@ -753,9 +800,10 @@ lines:
     - id: zombie_hunk
       label: Zombie hunk
       rating: D
+      scale: 0.97   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
       cost: 8
       requires:
-        level: 4
+        level: 12
         stats:
           CON: 8
         skills:
@@ -763,7 +811,7 @@ lines:
         age: 3
       essence: 18
       growth:
-        CON: 4
+        CON: 1
       skills:
       - id: hunk_bulk
         label: Hunk Bulk
@@ -846,9 +894,10 @@ lines:
     - id: skeleton_knight
       label: Skeleton knight
       rating: D
+      scale: 0.95   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
       cost: 8
       requires:
-        level: 4
+        level: 12
         stats:
           STR: 8
         skills:
@@ -856,7 +905,7 @@ lines:
         age: 3
       essence: 18
       growth:
-        STR: 4
+        STR: 1
       skills:
       - id: oath_blade
         label: Oath Blade
@@ -876,9 +925,10 @@ lines:
     - id: skeleton_lord
       label: Skeleton lord
       rating: B
+      scale: 0.91   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
       cost: 20
       requires:
-        level: 11
+        level: 35
         stats:
           STR: 14
           CON: 12
@@ -887,8 +937,8 @@ lines:
         age: 4
       essence: 36
       growth:
-        STR: 5
-        CON: 3
+        STR: 2
+        CON: 1
       skills:
       - id: lord_command
         label: Lord Command
@@ -972,9 +1022,10 @@ lines:
     - id: bully_worm
       label: Bully worm
       rating: D
+      scale: 1.1   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
       cost: 8
       requires:
-        level: 4
+        level: 12
         stats:
           CON: 8
         skills:
@@ -982,7 +1033,7 @@ lines:
         age: 3
       essence: 18
       growth:
-        CON: 4
+        CON: 1
       skills:
       - id: bully_hide
         label: Bully Hide
@@ -1072,9 +1123,10 @@ lines:
     - id: devil_hopper
       label: Devil hopper
       rating: C
+      scale: 0.86   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
       cost: 15
       requires:
-        level: 7
+        level: 22
         stats:
           DEX: 11
         skills:
@@ -1082,7 +1134,7 @@ lines:
         age: 3
       essence: 26
       growth:
-        DEX: 4
+        DEX: 1
       skills:
       - id: devil_kick
         label: Devil Kick
@@ -1261,9 +1313,10 @@ lines:
     - id: juvenile_queen
       label: Juvenile queen
       rating: C
+      scale: 1.08   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
       cost: 10
       requires:
-        level: 6
+        level: 22
         stats:
           CON: 9
           WIS: 8
@@ -1272,7 +1325,7 @@ lines:
         age: 3
       essence: 24
       growth:
-        CON: 3
+        CON: 1
       skills:
       - id: brood_care
         label: Brood Care
@@ -1293,9 +1346,10 @@ lines:
     - id: queen
       label: Queen ant
       rating: A
+      scale: 0.67   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
       cost: 40
       requires:
-        level: 16
+        level: 50
         stats:
           CON: 18
           WIS: 14
@@ -1304,8 +1358,8 @@ lines:
         age: 5
       essence: 60
       growth:
-        CON: 6
-        WIS: 4
+        CON: 2
+        WIS: 1
       skills:
       - id: egg_mother
         label: Egg Mother
@@ -1382,9 +1436,10 @@ lines:
     - id: ant_general
       label: Ant general
       rating: B
+      scale: 0.64   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
       cost: 20
       requires:
-        level: 10
+        level: 35
         stats:
           STR: 13
         skills:
@@ -1392,7 +1447,7 @@ lines:
         age: 4
       essence: 36
       growth:
-        STR: 4
+        STR: 1
       skills:
       - id: command_swarm
         label: Command Swarm
@@ -1447,9 +1502,10 @@ lines:
     - id: scout_ant
       label: Scout ant
       rating: D
+      scale: 0.94   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
       cost: 0
       requires:
-        level: 4
+        level: 12
         stats:
           DEX: 8
       essence: 16
@@ -1564,9 +1620,10 @@ lines:
     - id: cockatrice
       label: Cockatrice
       rating: D
+      scale: 1.41   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
       cost: 8
       requires:
-        level: 4
+        level: 12
         stats:
           WIS: 8
         skills:
@@ -1574,8 +1631,8 @@ lines:
         age: 3
       essence: 18
       growth:
-        WIS: 3
-        CHA: 3
+        WIS: 1
+        CHA: 1
       skills:
       - id: petrify_glare
         label: Petrify Glare
@@ -1595,9 +1652,10 @@ lines:
     - id: basilisk
       label: Basilisk
       rating: C
+      scale: 1.16   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
       cost: 15
       requires:
-        level: 7
+        level: 22
         stats:
           WIS: 11
           CON: 9
@@ -1606,7 +1664,7 @@ lines:
         age: 3
       essence: 26
       growth:
-        CON: 4
+        CON: 1
       skills:
       - id: venom_gaze
         label: Venom Gaze
@@ -1626,9 +1684,10 @@ lines:
     - id: chimera
       label: Chimera
       rating: B
+      scale: 1.05   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
       cost: 25
       requires:
-        level: 11
+        level: 35
         stats:
           STR: 12
           WIS: 13
@@ -1637,8 +1696,8 @@ lines:
         age: 4
       essence: 36
       growth:
-        STR: 4
-        WIS: 3
+        STR: 1
+        WIS: 1
       skills:
       - id: chimera_breath
         label: Chimera Breath
@@ -1805,7 +1864,7 @@ lines:
       rating: B
       cost: 25
       requires:
-        level: 11
+        level: 35
         stats:
           WIS: 12
         skills:
@@ -1813,7 +1872,7 @@ lines:
         age: 4
       essence: 36
       growth:
-        WIS: 4
+        WIS: 1
       skills:
       - id: gilded_skin
         label: Gilded Skin
@@ -1907,7 +1966,7 @@ lines:
       rating: C
       cost: 15
       requires:
-        level: 7
+        level: 22
         stats:
           WIS: 10
         skills:
@@ -1915,7 +1974,7 @@ lines:
         age: 3
       essence: 26
       growth:
-        WIS: 3
+        WIS: 1
       skills:
       - id: bright_ooze
         label: Bright Ooze
@@ -2262,13 +2321,14 @@ lines:
     - id: adder
       label: Adder
       rating: D
+      scale: 1.19   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
       cost: 8
       requires:
-        level: 3
+        level: 12
         age: 2
       essence: 14
       growth:
-        CON: 2
+        CON: 1
       skills:
       - id: serpent_venom_fang
         label: Venom Fang
@@ -2298,9 +2358,10 @@ lines:
       categories: [dragon, beast]   # from this stage on it grows as a dragon
       label: Great serpent
       rating: B
+      scale: 1.05   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
       cost: 14
       requires:
-        level: 10
+        level: 35
         age: 5
         stats:
           CON: 12
@@ -2308,7 +2369,7 @@ lines:
         - adder_coil
       essence: 22
       growth:
-        CON: 4
+        CON: 1
       skills:
       - id: serpent_constrict
         label: Constrict
@@ -2336,9 +2397,10 @@ lines:
       categories: [dragon, beast]   # from this stage on it grows as a dragon
       label: Wyrm
       rating: A
+      scale: 0.85   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
       cost: 20
       requires:
-        level: 16
+        level: 50
         age: 8
         stats:
           CON: 16
@@ -2346,7 +2408,7 @@ lines:
         - sidewinder_glide
       essence: 34
       growth:
-        CON: 6
+        CON: 2
       skills:
       - id: serpent_death_roll
         label: Death Roll
@@ -2393,13 +2455,14 @@ lines:
     - id: stalking_cat
       label: Stalking cat
       rating: D
+      scale: 1.06   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
       cost: 8
       requires:
-        level: 3
+        level: 12
         age: 2
       essence: 14
       growth:
-        DEX: 2
+        DEX: 1
       skills:
       - id: cat_pounce
         label: Pounce
@@ -2419,9 +2482,10 @@ lines:
     - id: sabre_cat
       label: Sabre cat
       rating: C
+      scale: 0.92   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
       cost: 14
       requires:
-        level: 8
+        level: 22
         age: 4
         stats:
           DEX: 12
@@ -2429,8 +2493,8 @@ lines:
         - padded_steps
       essence: 22
       growth:
-        STR: 2
-        DEX: 2
+        STR: 1
+        DEX: 1
       skills:
       - id: cat_rake
         label: Rake
@@ -2457,9 +2521,10 @@ lines:
     - id: dire_cat
       label: Dire cat
       rating: A
+      scale: 0.77   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
       cost: 22
       requires:
-        level: 16
+        level: 50
         age: 7
         stats:
           DEX: 16
@@ -2467,7 +2532,7 @@ lines:
         - keen_sight
       essence: 34
       growth:
-        STR: 3
+        STR: 1
       skills:
       - id: cat_savage_leap
         label: Savage Leap
@@ -2534,13 +2599,14 @@ lines:
     - id: wisp
       label: Wisp
       rating: D
+      scale: 1.16   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
       cost: 8
       requires:
-        level: 3
+        level: 12
         age: 2
       essence: 12
       growth:
-        INT: 2
+        INT: 1
       skills:
       - id: elem_fire_bolt
         label: Fire Bolt
@@ -2575,15 +2641,16 @@ lines:
     - id: storm_elemental
       label: Storm elemental
       rating: B
+      scale: 1.0   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
       cost: 14
       requires:
-        level: 9
+        level: 35
         age: 5
         stats:
           INT: 12
       essence: 20
       growth:
-        INT: 3
+        INT: 1
       skills:
       - id: elem_fire_strike
         label: Fire Strike
@@ -2618,15 +2685,16 @@ lines:
     - id: primal_elemental
       label: Primal elemental
       rating: A
+      scale: 0.63   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
       cost: 22
       requires:
-        level: 16
+        level: 50
         age: 8
         stats:
           INT: 16
       essence: 30
       growth:
-        INT: 4
+        INT: 1
       skills:
       - id: elem_fire_burst
         label: Fire Burst
@@ -2658,3 +2726,28 @@ lines:
         gear: any
         upgrade_of: elem_lightning_strike
         description: A burst of lightning that hits all foes. Costs 4 mana.
+    - id: elemental_sovereign
+      label: Elemental sovereign
+      rating: A
+      scale: 0.64   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
+      cost: 60
+      requires:
+        level: 80
+        age: 10
+        stats:
+          INT: 30
+        skills:
+        - elem_lightning_burst
+      essence: 60
+      growth:
+        INT: 3
+      skills:
+      - id: elem_tempest
+        label: Tempest
+        kind: active
+        ability: overcharge
+        action: elem_tempest
+        mp: 5
+        element: lightning
+        gear: any
+        description: A storm called down on one foe, that stuns it. Costs 5 mana.
