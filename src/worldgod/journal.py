@@ -64,7 +64,7 @@ def orders(world, content, person) -> list:
             beats = costs.ready_in(world, content, crafter, item, item.commissioned)
             if beats is not None:
                 row["ready_in"] = {"beats": max(0, item.commissioned + beats - world.cycle), "label": costs.duration_label(max(0, item.commissioned + beats - world.cycle), content)}
-        row["step"] = _walk_to(world, content, person, place, "Collect it" if item.ready else "Go to the smithy") if place is not None else None
+        row["step"] = _walk_to(world, content, person, place, "Collect it" if item.ready else "Go to the " + content.places["kinds"][place.kind]["label"].lower()) if place is not None else None
         out.append(row)
     return out
 

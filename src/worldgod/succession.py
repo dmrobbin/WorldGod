@@ -37,6 +37,8 @@ def _die(world, content, npc, n: int) -> None:
     world.dead[npc.id] = npc
     world.death_cycle[npc.id] = n
     from .gear import drop_all
+    from .shop import lapse_unfinished
+    lapse_unfinished(world, npc.id)  # the orders a dead smith had not yet made lapse: they were only promises
     for item in world.gear.values():  # gear a dead smith was holding goes back to its owner
         if item.custody == npc.id:
             item.custody = None

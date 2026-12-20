@@ -540,7 +540,11 @@ def forge(world, smith, category: str, material: str, rng, names: list | None = 
     name = ""
     if names:
         name = random.Random(f"{world.seed}:name:{world.next_gear + 1}").choice(list(names))
-    return make_item(world, smith.region, category, material, quality, name=name)
+    item = make_item(world, smith.region, category, material, quality, name=name)
+    from .shop import listing  # the maker's name stays with the piece and it is offered at the maker's counter or the market (shop.py)
+    item.maker = smith.id
+    item.listed = listing(world, item, smith)
+    return item
 
 
 # --- classes ----------------------------------------------------------------------
@@ -761,6 +765,9 @@ def equip(world, person) -> list[Gear]:
 def drop_all(world, person) -> list[Gear]:
     """A fallen person's gear, worn or stashed, lies where they fell."""
     dropped = list(by_owner(world).get(person.id, ()))
+    for item in [g for g in dropped if g.job == "make" and not g.ready]:  # an order not yet made is only a promise: with no owner it lapses
+        dropped.remove(item)
+        del world.gear[item.id]
     for item in dropped:
         item.owner = None
         item.region = person.region

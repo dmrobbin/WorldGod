@@ -45,7 +45,7 @@ def _known_effect(key: str) -> bool:
     return key in SIMPLE_EFFECTS or key in ("build_temple", "temple_damage", "recruit_commoner",
                                              "region_consume", "region_produce", "hatch", "lay_low",
                                              "forge", "brew", "equip", "sell_gear", "spend_mp", "change_class", "improve",
-                                             "earn", "levy", "loot", "trade_buy", "trade_sell", "travel", "ability_hit", "treasury_pay", "proclaim_heir", "enhance", "enchant", "buy_essence", "hand_over_gear", "collect_gear", "work", "hear_rumours", "buy_potion", "ask_about", "buy_lore", "read_lore", "equip_piece", "stow_piece", "lesson", "treat_wounds", "drink_potion", "rest", "rest_open", "sell_goods", "pray", "ask_along", "part_ways", "sign_on", "guild_rest", "buy_camp_kit", "hunt") \
+                                             "earn", "levy", "loot", "trade_buy", "trade_sell", "travel", "ability_hit", "treasury_pay", "proclaim_heir", "enhance", "enchant", "buy_essence", "buy_gear", "commission_gear", "finish_commission", "hand_over_gear", "collect_gear", "work", "hear_rumours", "buy_potion", "ask_about", "buy_lore", "read_lore", "equip_piece", "stow_piece", "lesson", "treat_wounds", "drink_potion", "rest", "rest_open", "sell_goods", "pray", "ask_along", "part_ways", "sign_on", "guild_rest", "buy_camp_kit", "hunt") \
         or key.startswith(("target_stock_", "stock_"))
 
 
@@ -58,6 +58,8 @@ def validate_content(c: Content) -> list[str]:
     errors.extend(wild_problems(c))
     from .spells import spell_problems
     errors.extend(spell_problems(c))
+    from .shop import problems as shop_problems
+    errors.extend(shop_problems(c))
     from .enchant_keys import enchant_problems
     errors.extend(enchant_problems(c))
     from .places import places_problems
@@ -590,6 +592,8 @@ def build_world(content: Content, seed: str) -> World:
     from .population import new_commoner
     from .economy import generate as generate_map
     generate_map(world, content)
+    from .shop import start_materials
+    start_materials(world, content)  # the makers' starting material, a stopgap until the labour classes (docs/EQUIPMENT_G11.md, 10.4)
     from . import features
     world.features = features.build_features(world, content)  # named land from the terrain, before any settlement is named
     claimed = features.assign_features(world, content.places["features"]["reach"], [sorted(

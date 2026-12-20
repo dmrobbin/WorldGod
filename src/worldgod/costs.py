@@ -102,12 +102,16 @@ def _hours_hold(content, kind: str, hour: int, key: str) -> bool:
     return hour >= lo or hour < hi if lo > hi else lo <= hour < hi
 
 
-def ready_in(world, content, smith, item, commissioned: int) -> int | None:
+def ready_in(world, content, smith, item, commissioned: int, turnaround: int | None = None) -> int | None:
     """Beats from `commissioned` until a smith finishes a commissioned piece, found by running the rule work.crafter_intents applies, on the
     clock it runs by: a smith looks at pieces on the action tick (every action_every beats), takes one a tick, only those handed in at least
     turnaround_beats ago, and only while they are at the smithy it is open and they are on shift. The pieces the smith already holds go first by
     id, each a tick. None if the smith has no smithy, or it is not done within three days (the coin may be gone by then, too: it is not asked)."""
-    turnaround = content.config["gear"]["enhancement"].get("turnaround_beats", 0)
+    if turnaround is None:
+        turnaround = content.config["gear"]["enhancement"].get("turnaround_beats", 0)
+        if item is not None and item.job == "make":   # an order for a new piece waits as long as the shop says (shop.py)
+            from .shop import cfg
+            turnaround = cfg(content)["commission_turnaround"]
     place = world.places.get(smith.workplace) if smith is not None and smith.workplace else None
     if place is None:
         return None

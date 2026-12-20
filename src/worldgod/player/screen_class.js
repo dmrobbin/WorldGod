@@ -6,6 +6,7 @@
   'use strict';
   const WG = window.WG;
   const $ = WG.$, esc = WG.esc;
+  const dlg = $('classDialog');
   let current = null;   // {kind, ...}: what the dialog is asking; yes() and no() answer it
 
   function cap(s) { s = String(s || ''); return s.charAt(0).toUpperCase() + s.slice(1); }
@@ -56,7 +57,9 @@
   function close() {
     const dlg = $('classDialog');
     if (dlg.open) dlg.close();
-    dlg.classList.remove('danger');
+    dlg.classList.remove('danger', 'wide');
+    $('classYes').hidden = false;   // (the shop's card has no second answer)
+    $('classBody').onclick = null;
     current = null;
   }
 
@@ -165,9 +168,125 @@
       fillOptions();
     }
   };
+  // The shop at a counter (shop.py): what is made and waiting, the plain pieces made on the spot, and at the smithy and the workshop an order for a piece of
+  // a type and material you choose. A row says why it cannot be bought; nothing is paid until the button is pressed, and an order is paid for when it is done.
+  let shopNote = {text: '', kind: ''};   // what the last purchase said, shown at the top of the list where it can be seen
+  const GEAR_NOUN = {smithy: 'the smithy', workshop: 'the workshop', market: 'the market'};
+  function coinWords(n) { return WG.trimNumber(n) + ' coin'; }
+  function shopBonus(b) {
+    if (!b) return '';
+    const amt = Math.round(b.amount * 10) / 10;
+    return b.type === 'attack' ? 'ATK ' + amt : b.type === 'armour' ? 'ARM ' + amt : b.type === 'stat' ? (b.stat || 'STAT') + ' +' + amt : 'FOCUS +' + amt;
+  }
+  function inputsWords(inputs) {
+    const parts = Object.keys(inputs || {}).sort().map(m => inputs[m] + ' ' + WG.pretty(m).toLowerCase());
+    return parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1] : parts.join('');
+  }
+  function shopRow(p, counter) {
+    const bits = [p.family_label || (p.weight_label ? p.weight_label + ' armour' : ''), p.hands >= 2 ? 'Two-handed' : '', WG.pretty(p.material), 'grade ' + p.grade, shopBonus(p.bonus)].filter(Boolean);
+    const key = p.basic ? 'data-buy-basic="' + esc(p.basic) + '"' : 'data-buy-piece="' + esc(p.id) + '"';
+    const off = !!p.reason;
+    return '<li class="shop-row' + (off ? ' off' : '') + '"><span class="shop-t"><b>' + esc(p.name) + '</b><small>' + esc(bits.join(' · ')) + '</small>' +
+      (p.trait ? '<small class="trait"><span class="lab">Trait</span> ' + esc(p.trait) + '</small>' : '') +
+      (p.note ? '<small class="muted">' + esc(p.note) + '</small>' : '') +
+      (p.inputs ? '<small class="muted">Made from ' + esc(inputsWords(p.inputs)) + ' of the region\'s stock.</small>' : '') +
+      (p.reason ? '<small class="reason">' + esc(p.reason) + '</small>' : '') + '</span>' +
+      '<span class="shop-price"><b>' + esc(coinWords(p.price)) + '</b>' + (p.tax ? '<small class="muted">' + esc(WG.trimNumber(p.tax)) + ' of it tax</small>' : '') + '</span>' +
+      '<button type="button" class="btn sm" ' + key + (off ? ' disabled' : '') + ' aria-label="Buy ' + esc(p.name) + ' for ' + esc(coinWords(p.price)) + '">Buy</button></li>';
+  }
+  function shopList(title, rows, counter, empty) {
+    return '<section class="shop-group"><h3 class="shop-h">' + esc(title) + '</h3>' +
+      (rows.length ? '<ul class="shop-list">' + rows.map(r => shopRow(r, counter)).join('') + '</ul>' : '<p class="class-note">' + esc(empty) + '</p>') + '</section>';
+  }
+  function shopHead(sh) {
+    const who = sh.keeper ? '<span>Served by <b>' + esc(sh.keeper.name) + '</b>, level ' + esc(sh.keeper.level) + ', best work grade ' + esc(sh.keeper.best_grade) + '.</span>' : '';
+    return '<p class="shop-head">' + who + '<span class="shop-purse">You carry <b>' + esc(coinWords(sh.coin)) + '</b></span></p>';
+  }
+  function currentShop(entry) {
+    const live = ((WG.state && WG.state.menu) || []).find(e => e.action === entry.action && e.shop);
+    return (live || entry).shop;
+  }
+  function renderBuy(entry) {
+    const sh = currentShop(entry), where = GEAR_NOUN[sh.counter] || 'here';
+    if (sh.refusal) { $('classBody').innerHTML = WG.empty('Nothing can be bought now', cap(sh.refusal) + '.'); return; }
+    const market = sh.counter === 'market';
+    $('classBody').innerHTML = shopHead(sh) + (shopNote.text ? '<p class="shop-note ' + shopNote.kind + '" role="status">' + esc(shopNote.text) + '</p>' : '') +
+      (market ? '<p class="class-note">The market sells part of what the makers here make, at the maker\'s price and ' + esc(Math.round(sh.tax * 100)) + ' percent more. The extra is a tax and goes to the realm.</p>' : '') +
+      shopList(market ? 'On the market stalls' : 'Made and waiting', sh.stock, sh.counter, market ? 'Nothing is on the stalls just now.' : 'Nothing is on the shelf just now. The makers keep the last few for their own people.') +
+      (market ? '' : shopList('Plain pieces, made when you buy', sh.basic, sh.counter, 'The smith has nothing plain to offer.')) +
+      '<p class="class-note">What you buy goes into your pack.</p>';
+  }
+  async function buyNow(entry, choices, button) {
+    button.disabled = true;
+    setMsg('', '');
+    const r = await WG.interactNow(entry.action, null, choices);
+    shopNote = r.ok ? {text: r.text, kind: 'good'} : {text: r.error || 'That could not be bought.', kind: 'bad'};
+    renderBuy(entry);
+  }
+  WG.openShop = function (entry) {
+    const sh = entry.shop;
+    if (!sh) return;
+    if (sh.mode === 'commission') return openOrder(entry);
+    current = {kind: 'shop', yes: null};
+    shopNote = {text: '', kind: ''};
+    show('Buy gear at ' + (GEAR_NOUN[sh.counter] || 'the counter'), '', 'Close', 'Close');
+    $('classYes').hidden = true;
+    dlg.classList.add('wide');
+    renderBuy(entry);
+    $('classBody').onclick = e => {
+      const b = e.target.closest('button[data-buy-piece], button[data-buy-basic]');
+      if (!b || b.disabled) return;
+      buyNow(entry, b.dataset.buyPiece ? {piece: b.dataset.buyPiece} : {basic: b.dataset.buyBasic}, b);
+    };
+  };
+  function openOrder(entry) {
+    const sh = entry.shop;
+    if (sh.refusal) { WG.toast('Cannot order now', cap(sh.refusal) + '.', 'err'); return; }
+    const byFamily = {};
+    sh.options.forEach(o => { (byFamily[o.family] = byFamily[o.family] || []).push(o); });
+    const types = Object.keys(byFamily).map(f => '<optgroup label="' + esc(WG.pretty(f)) + '">' +
+      byFamily[f].map(o => opt(o.type, o.label, false)).join('') + '</optgroup>').join('');   // (the engine's order: weapons, armour, foci, charms)
+    const body = shopHead(sh) +
+      '<p class="class-note">An order is made by the smith after a short wait and paid for when it is done, at the grade it comes out. It costs more than the same piece off the shelf. ' +
+      'If your purse or the region\'s material has run out by then, the order lapses and costs nothing.</p>' +
+      '<label class="class-field">Type<select id="shopType">' + types + '</select></label>' +
+      '<label class="class-field">Material<select id="shopMat"></select></label>' +
+      '<p id="shopInfo" class="class-note" role="status"></p>';
+    current = {kind: 'order', yes: async () => {
+      const mat = sh.options.find(o => o.type === $('shopType').value).materials.find(m => m.recipe === $('shopMat').value);
+      if (!mat || !mat.ok) { setMsg(mat ? mat.reason : 'Choose a material.', 'bad'); return; }
+      setButtons('Ordering', 'Close', true);
+      const r = await WG.interactNow(entry.action, null, {type: $('shopType').value, recipe: mat.recipe});
+      if (!r.ok) { setMsg(r.error || 'That could not be ordered.', 'bad'); setButtons('Place order', 'Close', false); return; }
+      close();
+    }};
+    show('Order gear at ' + (GEAR_NOUN[sh.counter] || 'the counter'), body, 'Place order', 'Close');
+    dlg.classList.add('wide');
+    const fill = () => {
+      const o = sh.options.find(x => x.type === $('shopType').value) || sh.options[0];
+      $('shopMat').innerHTML = o.materials.map((m, i) => '<option value="' + esc(m.recipe) + '"' + (m.ok ? '' : ' disabled') + '>' + esc(WG.pretty(m.material)) +
+        ' · ' + esc(WG.trimNumber(m.low)) + ' to ' + esc(WG.trimNumber(m.high)) + ' coin' + (m.ok ? '' : ' (' + esc(m.reason) + ')') + '</option>').join('');
+      const first = o.materials.findIndex(m => m.ok);
+      if (first >= 0) $('shopMat').selectedIndex = first;
+      info();
+    };
+    const info = () => {
+      const o = sh.options.find(x => x.type === $('shopType').value) || sh.options[0];
+      const m = o.materials.find(x => x.recipe === $('shopMat').value) || o.materials[0];
+      $('shopInfo').textContent = !m ? '' : m.ok
+        ? 'About ' + WG.trimNumber(m.low) + ' to ' + WG.trimNumber(m.high) + ' coin, paid when it is done' + (sh.ready_in ? '. Ready in about ' + sh.ready_in : '') + '. Uses ' +
+          inputsWords(m.inputs) + ' from the region\'s stock. ' + sh.queued + ' of ' + sh.queue_max + ' orders are with the smith now.'
+        : cap(m.reason) + '.';
+      $('classYes').disabled = !(m && m.ok);
+    };
+    $('shopType').addEventListener('change', fill);
+    $('shopMat').addEventListener('change', info);
+    fill();
+  }
   // The one entry point the place rows use: the card for the row's action.
   WG.openCard = function (entry) {
     if (!entry) return;
+    if (entry.shop) return WG.openShop(entry);
     if (entry.action === 'learn_class') WG.reviewLearn(entry);
     else if (entry.action === 'sign_on_guild') WG.reviewSignOn(entry);
     else if (entry.action === 'commission_enchant' || entry.action === 'commission_enhance') WG.openPicker(entry);
@@ -227,7 +346,6 @@
     await WG.refresh();
   }
 
-  const dlg = $('classDialog');
   function escaped() {
     if (current && current.kind === 'offer') { setMsg('Accept or decline first. Esc does not answer for you.', 'bad'); return; }
     close();

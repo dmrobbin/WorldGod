@@ -193,6 +193,7 @@ def crafter_intents(world, content, beat: int) -> list:
     """The action tick: a smith who holds a player's piece does the work once its turnaround has passed and the smithy is open. The
     CPU would pick the job only by chance (and a smith with a thin purse never), so a player's commission is not left to that. A smith
     does one piece a tick. If the owner can no longer pay, the piece goes back to them untouched, with a word."""
+    from . import shop
     from .cycle import Intent
     from .gear import can_enchant, can_enhance, enhance_cost, label
     from .rules import coin_of, requirements_met
@@ -201,11 +202,16 @@ def crafter_intents(world, content, beat: int) -> list:
     for item in sorted((g for g in world.gear.values() if g.custody and not g.ready), key=lambda g: g.id):
         owner, smith = world.npcs.get(item.owner or ""), world.npcs.get(item.custody)
         enchanting = item.job == "enchant"  # (a piece handed in before jobs were kept is an enhancement)
-        if owner is None or not owner.controlled_by or smith is None or not (can_enchant(content, smith) if enchanting else can_enhance(content, smith)):
+        making = item.job == "make"  # an order for a new piece (shop.py): any maker of the counter can do it, not only a crafter who works gold into gear
+        if owner is None or not owner.controlled_by or smith is None or not (making or (can_enchant(content, smith) if enchanting else can_enhance(content, smith))):
             continue
-        if smith.id in busy or beat - item.commissioned < turnaround or smith.asleep_until >= 0:
+        if smith.id in busy or beat - item.commissioned < (shop.cfg(content)["commission_turnaround"] if making else turnaround) or smith.asleep_until >= 0:
             continue
         if not smith.workplace or smith.place != smith.workplace or not travel.is_open(world, content, smith.workplace):
+            continue
+        if making:  # the grade, the material and the owner's coin are settled when the keeper makes it (shop.finish): the order lapses at no cost if any has gone
+            busy.add(smith.id)
+            out.append(Intent(actor_id=smith.id, kind="action", action_id="finish_commission", target_id=item.id, source="npc"))
             continue
         if enchanting:  # the essence, the option and the coin are checked again now: if anything has gone, the piece goes back untouched, with a word
             world.choices = dict(item.wish or {})

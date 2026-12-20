@@ -560,6 +560,37 @@ market:                    # trade: prices, taxes and tolls
     wool: 1, herbs: 1, gems: 5, mythril: 15, brood_parts: 6, peat: 0.5, clay: 0.5, salt: 1, gold: 4,
     bone: 1, ichor: 1, chitin: 1.5, feather: 1.5, fang: 2, hide: 2, ember_dust: 2}   # the last seven are what a hunt leaves (wild.yaml drops)
 
+shop:                      # buying and commissioning gear at the smithy, the workshop and the market (docs/EQUIPMENT_G11.md, section 10; shop.py)
+  stock_markup: 1.25        # a made piece for sale costs its value (gear.value) times this; the coin goes to the smith who made it or minds the counter
+  basic_markup: 1.0         # a plain piece made when it is bought costs its value times this: cheaper than stock because it is a low grade, not because it is free
+  commission_markup: 1.5    # a piece made to order costs its value, at the grade it comes out, times this: dearer than stock
+  commission_turnaround: 30 # beats from placing an order until a smith makes it (three in-game hours), at the next action tick, once the shop is open
+  queue_max: 3              # orders a smith holds at once for players
+  keep_for_cpus: 2          # the shops never sell a piece if fewer than this many of its kind (weapon, armour, focus, trinket) would be left unclaimed in the region: computers still need to equip
+  basic_grade: E            # the grade of a basic piece (a smith of level 4 makes it)
+  market: {share: 0.4, markup: 0.10}   # the share of what a smith or a workshop makes that is listed at the region's market instead of its own counter, and the extra the market adds to the smith's price: it is a tax and goes to the region's treasury
+  start_material:           # a stopgap until the labour classes gather material properly (G18): each crafter of the class adds this to the stock of the region they live in when the world is made
+    blacksmith: {iron: 12, coal: 6, lumber: 6, wool: 8}
+    tailor: {wool: 12}
+    artificer: {gems: 4, lumber: 4, iron: 2}
+  basic:                    # the plain tier at each counter: the type, and the recipe whose maker, material, inputs and level it follows (a smith's level must reach the recipe's)
+    - {type: dagger, recipe: craft_light_weapon}
+    - {type: longsword, recipe: craft_weapon}
+    - {type: greatsword, recipe: craft_heavy_weapon}
+    - {type: halberd, recipe: craft_polearm}
+    - {type: shortbow, recipe: craft_ranged_weapon}
+    - {type: parrying_dagger, recipe: craft_offhand_weapon}
+    - {type: medium_shield, recipe: craft_shield}
+    - {type: light_armour, recipe: craft_light_armour}
+    - {type: torso_medium, recipe: craft_medium_armour}
+    - {type: heavy_armour, recipe: craft_heavy_armour}
+    - {type: robe, recipe: craft_robe}
+    - {type: wand, recipe: craft_wand}
+    - {type: staff, recipe: craft_staff}
+  counters:                 # which kinds of maker stock each counter: the makers (archetypes) of the recipes it sells and takes orders for
+    smithy: [blacksmith]
+    workshop: [tailor, artificer]
+
 skills:
   shield_wall_bonus: 0.05   # a defender gains this much extra defence for each other defender with shield wall
 

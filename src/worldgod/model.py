@@ -535,6 +535,8 @@ class Gear:
     enchant_tier: str = ""      # the grade of brood essence the buff was made from
     enchant_name: str = ""      # the buff's name, as shown on the gear
     name: str = ""              # what the recipe called it (a dagger, a carapace shield), or empty for the category
+    maker: str = ""             # the smith who made it, for the price a sale pays (shop.py); empty for gear nobody made (a chest's, a starting kit's)
+    listed: str = ""            # where a piece lying on the ground is offered: "smithy", "workshop" or "market" (shop.py), or empty: not for sale
 
     def __setattr__(self, name, value):
         if name == "owner":   # who holds a piece is what gear.by_owner is made from; the count tells it to look again, whoever changed the owner

@@ -195,7 +195,7 @@ def available_actions(npc, world: World, content) -> list[str]:
     if getattr(npc, "controlled_by", ""):  # a player can use every service a place offers, whatever their class (docs/LOCATION_MODEL.md, 5)
         services = (getattr(content, "places", None) or {}).get("services", {})
         extras = list(dict.fromkeys([*(s["action"] for s in services.values() if s.get("action")),  # (once each: a service's action is not listed again below)
-                                     "collect_gear", "equip_piece", "stow_piece", "work", "ask_rumours", "read_notice_board", "ask_about", "buy_map", "buy_field_guide", "read_lore", "learn_class", "drink_potion", "rest_at_inn", "rest_open", "sell_at_market", "sell_at_guild", "sign_on_guild", "rest_at_guild", "buy_camp_kit", "buy_essence", "pray", "hunt_wild", "ask_along", "part_ways"]))
+                                     "collect_gear", "equip_piece", "stow_piece", "work", "ask_rumours", "read_notice_board", "ask_about", "buy_map", "buy_field_guide", "read_lore", "learn_class", "drink_potion", "rest_at_inn", "rest_open", "sell_at_market", "sell_at_guild", "sign_on_guild", "rest_at_guild", "buy_camp_kit", "buy_essence", "buy_gear", "buy_gear_workshop", "buy_gear_market", "commission_gear", "commission_gear_workshop", "pray", "hunt_wild", "ask_along", "part_ways"]))
         available += [a for a in extras if a in content.actions and a not in available]
     from .skills import skill_actions
     available += [a for a in skill_actions(npc, content, world) if a not in available]
@@ -261,6 +261,10 @@ def player_menu(world: World, content, person, adventure: bool = False) -> list[
         if handed:  # what a commission lets the player pick: the piece, the enchantment and the essence
             from .gear import commission_picker
             entry["picker"] = commission_picker(world, content, person, "enchant" if handed == "enchant" else "enhance")
+        shopping = content.actions[entry["action"]].get("effects", {})
+        if (shopping.get("buy_gear") or shopping.get("commission_gear")) and venue_gap(content.actions[entry["action"]], person, world) is None:  # what is for sale at this counter, or what it takes orders for (only where the player stands at it)
+            from . import shop
+            entry["shop"] = shop.view(world, content, person, shopping.get("buy_gear") or shopping.get("commission_gear"), "buy" if shopping.get("buy_gear") else "commission")
         if content.actions[entry["action"]].get("target") == "sellable_in_pack":  # how much of it there is, and what it is worth to them
             from .counter import quote
             where = content.actions[entry["action"]]["effects"]["sell_goods"]

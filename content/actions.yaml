@@ -721,6 +721,90 @@ buy_potion:                   # a healing potion from the healer at the infirmar
   risk: 0.0
   effects:
     buy_potion: true
+buy_gear:
+  group: service
+  verb: "Buy gear at the smithy"
+  help: "Buy what the smiths have made, or a plain piece made on the spot. Weapons, shields and heavier armour. Everything you buy goes into your pack."
+  time: {kind: instant}       # a transaction at a counter: nothing but the exchange takes time (docs/TOWN_AND_TIME.md)
+  label: bought gear at the smithy
+  venue: smithy
+  tags:
+  - economy
+  gains:
+    wealth: 0.0
+  risk: 0.0
+  effects:
+    buy_gear: smithy
+buy_gear_workshop:
+  group: service
+  verb: "Buy gear at the workshop"
+  help: "Buy what the tailors and artificers have made, or a plain piece made on the spot: clothing, light armour, foci and charms. Everything you buy goes into your pack."
+  time: {kind: instant}       # a transaction at a counter: nothing but the exchange takes time (docs/TOWN_AND_TIME.md)
+  label: bought gear at the workshop
+  venue: workshop
+  tags:
+  - economy
+  gains:
+    wealth: 0.0
+  risk: 0.0
+  effects:
+    buy_gear: workshop
+buy_gear_market:
+  group: service
+  verb: "Buy gear at the market"
+  help: "The market sells a share of what the region's smiths and workshops make, at the maker's price and a little more, which is a tax. Everything you buy goes into your pack."
+  time: {kind: instant}       # a transaction at a counter: nothing but the exchange takes time (docs/TOWN_AND_TIME.md)
+  label: bought gear at the market
+  venue: market
+  tags:
+  - economy
+  gains:
+    wealth: 0.0
+  risk: 0.0
+  effects:
+    buy_gear: market
+commission_gear:
+  group: service
+  verb: "Order gear at the smithy"
+  help: "Order a piece of the type and material you choose. It costs more than buying one made, is made by the smith after a short wait, and is paid for when it is done. Collect it here afterwards."
+  time: {kind: instant}
+  label: ordered gear at the smithy
+  venue: smithy
+  tags:
+  - economy
+  gains:
+    wealth: 0.0
+  risk: 0.0
+  effects:
+    commission_gear: smithy
+commission_gear_workshop:
+  group: service
+  verb: "Order gear at the workshop"
+  help: "Order a piece of the type and material you choose. It costs more than buying one made, is made after a short wait, and is paid for when it is done. Collect it here afterwards."
+  time: {kind: instant}
+  label: ordered gear at the workshop
+  venue: workshop
+  tags:
+  - economy
+  gains:
+    wealth: 0.0
+  risk: 0.0
+  effects:
+    commission_gear: workshop
+finish_commission:
+  help: "A piece a customer has ordered. Make it from the region's stock; the customer pays when it is done."
+  group: craft
+  verb: "Make {target}"
+  label: finishes {target} to order
+  tags:
+  - economy
+  - order
+  target: gear_in_custody
+  gains:
+    wealth: 0.4
+  risk: 0.0
+  effects:
+    finish_commission: true
 ask_along:                    # a player asks a fighter at the guild hall or an inn to come along: they join the party, free for now (party.py)
   group: service
   verb: "Ask {target} to come along"

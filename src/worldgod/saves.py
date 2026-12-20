@@ -24,7 +24,7 @@ from .model import World
 
 ROOT = Path(__file__).resolve().parents[2]
 SAVES_DIR = ROOT / "saves"
-FORMAT_VERSION = 9   # 9: gear families and types (the carried content gets gear.yaml and its types, so a recipe for a family can be made); 8: frost is ice (every id and word of the element, in the world and in the content it carries); 7: the weekly clock and CPU commitments (the larder, the hunger record, the once-a-window caps); 6: wild creatures are named for the monster line stages they are (wild.yaml ids and labels; the great worm is gone); 5: the character's kept log and where they last saw each person (story, seen); 4: the wild record (how far each wild line has grown); 2: the location model (sites, places, features, graves, the new fields on people); 3: what a character knows (known zones, bestiary, news heard)
+FORMAT_VERSION = 10   # 10: the shop (the carried content gets the shop's numbers and its actions, so a counter can sell and take orders); 9: gear families and types (the carried content gets gear.yaml and its types, so a recipe for a family can be made); 8: frost is ice (every id and word of the element, in the world and in the content it carries); 7: the weekly clock and CPU commitments (the larder, the hunger record, the once-a-window caps); 6: wild creatures are named for the monster line stages they are (wild.yaml ids and labels; the great worm is gone); 5: the character's kept log and where they last saw each person (story, seen); 4: the wild record (how far each wild line has grown); 2: the location model (sites, places, features, graves, the new fields on people); 3: what a character knows (known zones, bestiary, news heard)
 OLDEST_FORMAT = 1
 
 # Config sections a format 2 world reads. A migration copies one into an old world's settings only if the content it was
@@ -108,7 +108,7 @@ def save(world: World, name: str, *, trim: bool = False, compress: bool = False)
 # MIGRATIONS[n] is the list of steps that bring a world from format n to n + 1, run in order. A step is
 # step(world, content) -> None, where content is the current content or None. Later tasks add steps to the end of a list.
 
-MIGRATIONS: dict[int, list] = {1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 7: [], 8: []}
+MIGRATIONS: dict[int, list] = {1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 7: [], 8: [], 9: []}
 
 
 def _step(from_format: int):
@@ -396,3 +396,24 @@ def _adopt_gear_types(world: World, content) -> None:
     world.content.gear = copy.deepcopy(content.gear)
     world.content.gear.pop("core", None)
     merge_types(world.settings, world.content.gear)
+
+
+# --- format 10: the shop -----------------------------------------------------------------------------------------------------------------------
+
+SHOP_ACTIONS = ("buy_gear", "buy_gear_workshop", "buy_gear_market", "commission_gear", "commission_gear_workshop", "finish_commission")
+
+
+@_step(9)
+def _adopt_shop(world: World, content) -> None:
+    """The counters sell and take orders (docs/EQUIPMENT_G11.md, section 10): the carried content gets the shop's numbers and the actions from the current
+    content, if it has none of its own. Pieces already lying about were made by no one in particular and are not for sale; the starting material is for
+    a new world only. A world with no current content keeps to what it has, and has no shop."""
+    if content is None or "shop" not in content.config:
+        return
+    if "shop" not in world.content.config:
+        world.content.config["shop"] = copy.deepcopy(content.config["shop"])
+    if "shop" not in world.settings:
+        world.settings["shop"] = world.content.config["shop"]
+    for key in SHOP_ACTIONS:
+        if key in content.actions and key not in world.content.actions:
+            world.content.actions[key] = copy.deepcopy(content.actions[key])

@@ -227,6 +227,17 @@ def requirements_met(action: dict, actor, world: World, target_id: str | None = 
         reason = lore.read_refusal(world, world.content, actor, target_id)
         if reason:
             return reason
+    if effects.get("buy_gear") or effects.get("commission_gear"):  # a counter's stock, its plain tier, or an order (shop.py)
+        from . import shop
+        reason = (shop.buy_refusal(world, world.content, actor, effects["buy_gear"], world.choices) if effects.get("buy_gear")
+                  else shop.commission_refusal(world, world.content, actor, effects["commission_gear"], world.choices))
+        if reason:
+            return reason
+    if effects.get("finish_commission"):  # a piece a customer ordered, in this maker's hands and not yet made
+        from . import shop
+        reason = shop.finish_refusal(world, world.content, actor, target_id)
+        if reason:
+            return reason
     if effects.get("buy_potion"):  # a healing potion from a healer who stands here, for the coin the healer asks (potions.py)
         from . import potions
         healer = world.npcs.get(target_id)
@@ -729,6 +740,15 @@ def apply_effects(action: dict, actor, target_id: str | None, world: World, rng,
             else:
                 result["enchant_failed"] = label(item)
             _return_gear(world, item)  # back to its owner, or kept for them to collect
+        elif key == "buy_gear":  # a listed piece or a plain one made on the spot: coin changes hands, none is made or lost (shop.py)
+            from . import shop
+            result["bought_gear"] = shop.buy(world, world.content, actor, value, world.choices)
+        elif key == "commission_gear":  # an order: the piece is made now as the player's, in the keeper's hands until it is done
+            from . import shop
+            result["commissioned_gear"] = shop.commission(world, world.content, actor, value, world.choices)
+        elif key == "finish_commission":  # the keeper makes an ordered piece and is paid for it
+            from . import shop
+            result["finished_gear"] = shop.finish(world, world.content, actor, target_id, rng)
         elif key == "buy_potion":  # the healer's potion, for the healer's price: coin changes hands, none is made or lost
             from . import potions
             result["bought_potion"] = potions.buy(world, world.content, actor, world.npcs[target_id])
