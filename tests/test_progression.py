@@ -128,6 +128,7 @@ def test_no_trainer_is_needed_and_the_cost_is_paid_at_the_guild_desk(content):
 
 def test_a_cpu_person_takes_up_a_class_it_qualifies_for_at_the_desk_by_the_ordinary_choice(content):
     from worldgod import agents
+    content.config["class_choice"]["enabled"] = False  # the old rule: every class it can pay for is on offer, the day it can pay (the settled, weighted pick is tests/test_cpu_class_choice.py)
     world = fresh(content)
     sable = stand_in(world, content, "sable", "skirmisher")
     make_shadowstalker_ready(world, sable)

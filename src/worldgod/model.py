@@ -137,6 +137,7 @@ class NPC:
     clears: int = 0                                          # dungeons cleared at their current rank, toward the next
     legacy: dict = field(default_factory=dict)               # reclasses into each class family: family -> count
     reclasses: int = 0                                       # how many times this person has changed class
+    class_since: int = 0                                     # the beat they took up their current class (0 from the start)
     monster_line: str = ""                                   # the monster line it belongs to, if any
     stage: str = ""                                          # its stage on that line
     biomass: float = 0.0                                     # stored bio-mass, spent to evolve

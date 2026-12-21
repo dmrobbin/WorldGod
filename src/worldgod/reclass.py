@@ -8,7 +8,7 @@ region has no guild the fee goes to the treasury (or the city's purse) instead: 
 The retired masters in the trainers' halls remain as people; they teach nothing and gate nothing. Nothing here draws a random number."""
 from __future__ import annotations
 
-from . import counter
+from . import class_choice, counter
 from .money import purse_of, treasury_of
 from .progression import class_children, prerequisites_met, training_cost
 
@@ -79,6 +79,12 @@ def options(world, content, person) -> list[str]:
         return taking + [cid for cid in next_steps(world, content, person) if cid not in taking]
     taught = world.memo(("learnable",), lambda: sorted(cid for cid in content.classes if learnable(content, cid)))
     purse = person.wealth
+    if class_choice.enabled(content):  # a computer-played person settles first, thinks of a change only now and then, keeps coin in hand, and picks by taste (class_choice.py)
+        if person.protected or not class_choice.settled(world, content, person) or not class_choice.considers(world, content, person):
+            return []
+        affordable = [cid for cid in taught if cid != person.cls and class_choice.comfortable(content, person, fee(content, cid)) and prerequisites_met(world, person, cid) is None]
+        picked = class_choice.pick(world, content, person, affordable)
+        return [picked] if picked else []
     return [cid for cid in taught if cid != person.cls and purse >= fee(content, cid) and prerequisites_met(world, person, cid) is None]
 
 

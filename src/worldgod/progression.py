@@ -312,6 +312,7 @@ def change_class(world, content, person, new_cls: str, n: int) -> None:
     person.class_log = [(c, first) for c, first in person.class_log if first <= person.level]
     person.class_log.append((new_cls, person.level + 1))
     person.cls = new_cls
+    person.class_since = n  # the beat they took it up: a computer-played person settles before another change (class_choice.py)
     record_level(person, new_cls, person.level)
     person.archetype = content.classes[new_cls].get("archetype", person.archetype)  # and its work
     before = dict(person.stats)

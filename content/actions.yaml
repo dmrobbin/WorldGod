@@ -1182,8 +1182,8 @@ train_with:
   - economy
   target: class_to_take
   gains:
-    knowledge: 1.0
-    power: 0.5
+    knowledge: 0.5
+    power: 0.2
   risk: 0.2
   effects:
     change_class: true

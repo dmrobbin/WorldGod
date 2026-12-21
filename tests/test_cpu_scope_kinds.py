@@ -110,6 +110,7 @@ def test_a_cpu_takes_up_a_class_at_the_guild_desk_with_no_master_anywhere(world,
     client.level = 30
     client.class_history = {"villager": 30}
     _stand(world, client, home_site, locations.first_place(world, world.sites[home_site], "square"))
+    content.config["class_choice"]["enabled"] = False  # the desk's own rules, with every class on offer (the settled, weighted pick is tests/test_cpu_class_choice.py)
     action = content.actions["train_with"]
     from worldgod import agents
     options = agents._candidate_targets(action, client, world)

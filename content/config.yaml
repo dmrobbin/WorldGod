@@ -578,6 +578,40 @@ progression:               # class changes
   reset_level: 1            # changing class brings a person back to this level
   retained_stats: [1.0, 0.8, 0.5]  # share of their stats kept on a change of class: the first change 100%, the second 80%, every later one 50%
 
+class_choice:              # what class a computer-played person takes up at the guild desk, and when (class_choice.py, docs/MONSTERS_G12.md section 10). A player is not touched
+  enabled: true             # false: every class a person can afford is as likely as any other, the day they can afford it (the old rule)
+  min_days_in_class: 10     # days in a class (a start class counts from the first beat) before the person thinks of another
+  min_levels_in_class: 0    # levels gained in it before they think of another
+  coin_margin: 3.0          # they hold the fee times this, plus the reserve below, before they take a lesson: the lesson never leaves them unable to eat
+  coin_reserve: 20          # coin kept back whatever the fee
+  restless_share: 0.25      # the share of people who ever think of changing class (drawn once, for life, from the person's own stream)
+  consider_chance: 0.06     # the chance, on any day, that a restless and settled person thinks of it
+  line_bonus: 6.0           # weight of a class that is the next step of their own line
+  caste_stay: 2.0           # weight of any other class of the caste they are in
+  bold_share: 0.15          # the share of people bold enough to take a martial class from a trade or noble life (drawn once, for life)
+  taste:                    # weight by the caste of the class on offer: a bold person or a fighter by the second row, everyone else by the first
+    safe: {laborer: 3.0, noble: 1.0, combat: 0.1}
+    martial: {laborer: 0.5, noble: 1.0, combat: 5.0}
+  need:                     # what the region lacks lifts classes that fill it: a measure under `below` multiplies the weight by `bonus`
+    food:
+      measure: food_days    # days of food in store across the realm
+      below: 20
+      classes: [farmer, hunter, innkeeper]
+      bonus: 4.0
+    fighters:
+      measure: martial_share  # the share of people who are adventurers or of the combat caste
+      below: 0.06
+      caste: combat
+      tiers: [basic]
+      bonus: 3.0
+  fit_weight: 1.0           # how far the class's grades matching the person's best stats lift or lower its weight
+  fit_min: 0.5
+  fit_max: 2.0
+  fit_power: 1.0
+
+militia:                   # the militia a realm raises from its commoners (the recruit_commoner action, roster.draft_open)
+  keep_commoners: 0.0       # the share of a region's people the realm leaves at their work as commoners: it drafts no more once they are down to this (0: no limit)
+
 market:                    # trade: prices, taxes and tolls
   tax: 0.1                  # share of every sale and purchase that goes to the region's owner
   board: {tax: 0.05}        # the market board a player sells loot at: the region's treasury pays, less this share, which it keeps (counter.py)

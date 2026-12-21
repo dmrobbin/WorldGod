@@ -119,6 +119,9 @@ def _candidate_targets(action: dict, npc, world: World) -> list[str | None]:
     if kind == "commoner_in_region":
         if world.regions[npc.region].owner != npc.faction:
             return []
+        from .roster import draft_open
+        if not draft_open(world, npc.region):  # the realm leaves the commoners who feed it at their work
+            return []
         return [o.id for o in people()
                 if o.faction is None and o.cls == "villager" and o.id != npc.id]
     if kind == "rival_temple":
