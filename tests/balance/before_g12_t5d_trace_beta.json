@@ -1,0 +1,616 @@
+{
+ "seed": "beta",
+ "weeks": [
+  {
+   "day": 7,
+   "people": 1253.2,
+   "people_with_coin": 598,
+   "humans": 613,
+   "purses": 603.4,
+   "guilds": 1.0,
+   "treasury": {
+    "crown": 11332.4,
+    "brood": 388.5
+   },
+   "larders": 0,
+   "unfed": 163,
+   "starved": 43,
+   "deaths": 50,
+   "famine_events": 4,
+   "stipend_paid": 0.0,
+   "burned": 6531.0,
+   "burned_top": [
+    [
+     "called the levy to the banners",
+     5231.0
+    ],
+    [
+     "drilled new recruits",
+     978.0
+    ],
+    [
+     "tightened control",
+     150.0
+    ],
+    [
+     "improved the town's walls and housing",
+     80.0
+    ],
+    [
+     "kept the peace",
+     60.0
+    ],
+    [
+     "raised a shrine",
+     12.0
+    ]
+   ],
+   "minted": 15.3,
+   "stipend_events": 0
+  },
+  {
+   "day": 14,
+   "people": 1159.4,
+   "people_with_coin": 625,
+   "humans": 635,
+   "purses": 326.0,
+   "guilds": 9.0,
+   "treasury": {
+    "crown": 9819.4,
+    "brood": 380.6
+   },
+   "larders": 0,
+   "unfed": 125,
+   "starved": 6,
+   "deaths": 12,
+   "famine_events": 5,
+   "stipend_paid": 0.0,
+   "burned": 1893.0,
+   "burned_top": [
+    [
+     "called the levy to the banners",
+     1727.0
+    ],
+    [
+     "improved the town's walls and housing",
+     70.0
+    ],
+    [
+     "drilled new recruits",
+     46.0
+    ],
+    [
+     "kept the peace",
+     40.0
+    ],
+    [
+     "tightened control",
+     10.0
+    ]
+   ],
+   "minted": 32.6,
+   "stipend_events": 0
+  },
+  {
+   "day": 21,
+   "people": 989.0,
+   "people_with_coin": 649,
+   "humans": 658,
+   "purses": 210.6,
+   "guilds": 6.0,
+   "treasury": {
+    "crown": 8276.5,
+    "brood": 385.8
+   },
+   "larders": 0,
+   "unfed": 124,
+   "starved": 3,
+   "deaths": 10,
+   "famine_events": 4,
+   "stipend_paid": 0.0,
+   "burned": 1832.0,
+   "burned_top": [
+    [
+     "called the levy to the banners",
+     1510.0
+    ],
+    [
+     "improved the town's walls and housing",
+     250.0
+    ],
+    [
+     "drilled new recruits",
+     40.0
+    ],
+    [
+     "kept the peace",
+     20.0
+    ],
+    [
+     "tightened control",
+     8.0
+    ],
+    [
+     "took Ralar Galden into the ranks",
+     1.0
+    ]
+   ],
+   "minted": 19.3,
+   "stipend_events": 0
+  },
+  {
+   "day": 28,
+   "people": 851.2,
+   "people_with_coin": 670,
+   "humans": 679,
+   "purses": 175.3,
+   "guilds": 2.0,
+   "treasury": {
+    "crown": 7098.7,
+    "brood": 390.6
+   },
+   "larders": 0,
+   "unfed": 125,
+   "starved": 8,
+   "deaths": 15,
+   "famine_events": 5,
+   "stipend_paid": 0.0,
+   "burned": 1381.0,
+   "burned_top": [
+    [
+     "called the levy to the banners",
+     1167.0
+    ],
+    [
+     "improved the town's walls and housing",
+     130.0
+    ],
+    [
+     "drilled new recruits",
+     44.0
+    ],
+    [
+     "kept the peace",
+     40.0
+    ]
+   ],
+   "minted": 53.1,
+   "stipend_events": 0
+  },
+  {
+   "day": 35,
+   "people": 730.0,
+   "people_with_coin": 112,
+   "humans": 698,
+   "purses": 161.3,
+   "guilds": 6.0,
+   "treasury": {
+    "crown": 6174.5,
+    "brood": 419.3
+   },
+   "larders": 0,
+   "unfed": 125,
+   "starved": 5,
+   "deaths": 12,
+   "famine_events": 4,
+   "stipend_paid": 0.0,
+   "burned": 1040.0,
+   "burned_top": [
+    [
+     "called the levy to the banners",
+     932.0
+    ],
+    [
+     "improved the town's walls and housing",
+     80.0
+    ],
+    [
+     "drilled new recruits",
+     28.0
+    ]
+   ],
+   "minted": 31.6,
+   "stipend_events": 0
+  },
+  {
+   "day": 42,
+   "people": 635.5,
+   "people_with_coin": 110,
+   "humans": 709,
+   "purses": 153.5,
+   "guilds": 3.0,
+   "treasury": {
+    "crown": 5315.3,
+    "brood": 420.1
+   },
+   "larders": 0,
+   "unfed": 127,
+   "starved": 7,
+   "deaths": 14,
+   "famine_events": 5,
+   "stipend_paid": 0.0,
+   "burned": 979.0,
+   "burned_top": [
+    [
+     "called the levy to the banners",
+     799.0
+    ],
+    [
+     "kept the peace",
+     80.0
+    ],
+    [
+     "improved the town's walls and housing",
+     60.0
+    ],
+    [
+     "drilled new recruits",
+     40.0
+    ]
+   ],
+   "minted": 28.6,
+   "stipend_events": 0
+  },
+  {
+   "day": 49,
+   "people": 543.1,
+   "people_with_coin": 112,
+   "humans": 715,
+   "purses": 172.7,
+   "guilds": 4.0,
+   "treasury": {
+    "crown": 4492.5,
+    "brood": 420.1
+   },
+   "larders": 0,
+   "unfed": 125,
+   "starved": 9,
+   "deaths": 18,
+   "famine_events": 5,
+   "stipend_paid": 0.0,
+   "burned": 919.0,
+   "burned_top": [
+    [
+     "called the levy to the banners",
+     871.0
+    ],
+    [
+     "kept the peace",
+     20.0
+    ],
+    [
+     "improved the town's walls and housing",
+     20.0
+    ],
+    [
+     "drilled new recruits",
+     4.0
+    ],
+    [
+     "tightened control",
+     4.0
+    ]
+   ],
+   "minted": 43.9,
+   "stipend_events": 0
+  },
+  {
+   "day": 56,
+   "people": 441.1,
+   "people_with_coin": 114,
+   "humans": 729,
+   "purses": 173.2,
+   "guilds": 1.0,
+   "treasury": {
+    "crown": 3548.8,
+    "brood": 420.1
+   },
+   "larders": 0,
+   "unfed": 126,
+   "starved": 1,
+   "deaths": 8,
+   "famine_events": 5,
+   "stipend_paid": 0.0,
+   "burned": 1066.0,
+   "burned_top": [
+    [
+     "called the levy to the banners",
+     950.0
+    ],
+    [
+     "improved the town's walls and housing",
+     70.0
+    ],
+    [
+     "kept the peace",
+     40.0
+    ],
+    [
+     "tightened control",
+     4.0
+    ],
+    [
+     "drilled new recruits",
+     2.0
+    ]
+   ],
+   "minted": 33.6,
+   "stipend_events": 0
+  },
+  {
+   "day": 63,
+   "people": 335.1,
+   "people_with_coin": 97,
+   "humans": 726,
+   "purses": 196.4,
+   "guilds": 8.0,
+   "treasury": {
+    "crown": 2620.3,
+    "brood": 420.1
+   },
+   "larders": 0,
+   "unfed": 245,
+   "starved": 15,
+   "deaths": 24,
+   "famine_events": 5,
+   "stipend_paid": 0.0,
+   "burned": 1010.0,
+   "burned_top": [
+    [
+     "called the levy to the banners",
+     857.0
+    ],
+    [
+     "kept the peace",
+     80.0
+    ],
+    [
+     "drilled new recruits",
+     40.0
+    ],
+    [
+     "improved the town's walls and housing",
+     30.0
+    ],
+    [
+     "took Fenden Starford into the ranks",
+     1.0
+    ],
+    [
+     "took Brara Kuwick into the ranks",
+     1.0
+    ]
+   ],
+   "minted": 9.3,
+   "stipend_events": 0
+  },
+  {
+   "day": 70,
+   "people": 236.2,
+   "people_with_coin": 64,
+   "humans": 711,
+   "purses": 177.9,
+   "guilds": 1.0,
+   "treasury": {
+    "crown": 1721.6,
+    "brood": 420.1
+   },
+   "larders": 0,
+   "unfed": 372,
+   "starved": 28,
+   "deaths": 34,
+   "famine_events": 5,
+   "stipend_paid": 0.0,
+   "burned": 1056.0,
+   "burned_top": [
+    [
+     "called the levy to the banners",
+     870.0
+    ],
+    [
+     "drilled new recruits",
+     120.0
+    ],
+    [
+     "kept the peace",
+     40.0
+    ],
+    [
+     "improved the town's walls and housing",
+     20.0
+    ],
+    [
+     "tightened control",
+     6.0
+    ]
+   ],
+   "minted": 66.1,
+   "stipend_events": 0
+  },
+  {
+   "day": 77,
+   "people": 127.5,
+   "people_with_coin": 37,
+   "humans": 685,
+   "purses": 167.7,
+   "guilds": 7.0,
+   "treasury": {
+    "crown": 721.1,
+    "brood": 420.1
+   },
+   "larders": 0,
+   "unfed": 523,
+   "starved": 44,
+   "deaths": 53,
+   "famine_events": 5,
+   "stipend_paid": 0.0,
+   "burned": 1130.0,
+   "burned_top": [
+    [
+     "called the levy to the banners",
+     956.0
+    ],
+    [
+     "drilled new recruits",
+     82.0
+    ],
+    [
+     "improved the town's walls and housing",
+     50.0
+    ],
+    [
+     "kept the peace",
+     40.0
+    ],
+    [
+     "tightened control",
+     2.0
+    ]
+   ],
+   "minted": 29.6,
+   "stipend_events": 0
+  },
+  {
+   "day": 84,
+   "people": 20.3,
+   "people_with_coin": 15,
+   "humans": 615,
+   "purses": 23.7,
+   "guilds": 1.0,
+   "treasury": {
+    "crown": 183.3,
+    "brood": 420.1
+   },
+   "larders": 0,
+   "unfed": 625,
+   "starved": 53,
+   "deaths": 63,
+   "famine_events": 5,
+   "stipend_paid": 0.0,
+   "burned": 690.0,
+   "burned_top": [
+    [
+     "called the levy to the banners",
+     578.0
+    ],
+    [
+     "improved the town's walls and housing",
+     70.0
+    ],
+    [
+     "drilled new recruits",
+     22.0
+    ],
+    [
+     "kept the peace",
+     20.0
+    ]
+   ],
+   "minted": 33.6,
+   "stipend_events": 0
+  },
+  {
+   "day": 91,
+   "people": 20.3,
+   "people_with_coin": 5,
+   "humans": 595,
+   "purses": 17.3,
+   "guilds": 0.0,
+   "treasury": {
+    "crown": 4.8,
+    "brood": 418.3
+   },
+   "larders": 0,
+   "unfed": 622,
+   "starved": 69,
+   "deaths": 138,
+   "famine_events": 5,
+   "stipend_paid": 0.0,
+   "burned": 253.0,
+   "burned_top": [
+    [
+     "called the levy to the banners",
+     167.0
+    ],
+    [
+     "drilled new recruits",
+     68.0
+    ],
+    [
+     "took Nuwen Briwick into the ranks",
+     1.0
+    ],
+    [
+     "took Shinan the Lame into the ranks",
+     1.0
+    ],
+    [
+     "took Felar Diford into the ranks",
+     1.0
+    ],
+    [
+     "took Siawen Braton into the ranks",
+     1.0
+    ]
+   ],
+   "minted": 28.9,
+   "stipend_events": 0
+  },
+  {
+   "day": 98,
+   "people": 20.2,
+   "people_with_coin": 5,
+   "humans": 569,
+   "purses": 13.0,
+   "guilds": 0.0,
+   "treasury": {
+    "crown": 3.7,
+    "brood": 418.3
+   },
+   "larders": 0,
+   "unfed": 608,
+   "starved": 87,
+   "deaths": 95,
+   "famine_events": 4,
+   "stipend_paid": 0.0,
+   "burned": 33.0,
+   "burned_top": [
+    [
+     "called the levy to the banners",
+     33.0
+    ]
+   ],
+   "minted": 27.9,
+   "stipend_events": 0
+  },
+  {
+   "day": 100,
+   "people": 21.4,
+   "people_with_coin": 15,
+   "humans": 590,
+   "purses": 12.5,
+   "guilds": 0.0,
+   "treasury": {
+    "crown": 0.6,
+    "brood": 415.7
+   },
+   "larders": 2.0,
+   "unfed": 608,
+   "starved": 0,
+   "deaths": 2,
+   "famine_events": 0,
+   "stipend_paid": 0.0,
+   "burned": 3.0,
+   "burned_top": [
+    [
+     "called the levy to the banners",
+     3.0
+    ]
+   ],
+   "minted": 0,
+   "stipend_events": 0
+  }
+ ],
+ "coin_minted_total": 20567.2,
+ "coin_burned_total": 19816.0
+}

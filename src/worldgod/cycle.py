@@ -144,6 +144,8 @@ def run_cycle(world: World, content, player_intents=(), progress=None) -> list[E
             from .treasury import release_larders
             release_larders(world)
             days = week_days(content)
+            from .stipend import pay_stipends
+            pay_stipends(world, content, n, days)     # the realm pays those who cannot afford the week's food, through their settlement's leader (before the food is bought)
             produce_and_eat(world, content, n, days)  # land yields goods, and people buy and eat food
             living_costs(world, content, days)        # rent and tax are paid to the settlement
             from .commitments import weekly_check

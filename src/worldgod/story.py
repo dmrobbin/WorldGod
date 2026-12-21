@@ -19,7 +19,7 @@ GROUPS = {      # the chips the Log offers: the kinds of event each holds
     "fights": {"battle", "encounter", "dungeon", "expedition", "boss", "trap", "monster", "wild", "camp", "treasure", "raid", "brood", "death"},
     "travel": {"move", "travel", "sleep", "enter"},
     "people": {"party", "recruit", "guild", "pick", "defection", "crime"},
-    "money": {"deliver", "collect", "commission", "levy", "famine"},
+    "money": {"deliver", "collect", "commission", "levy", "famine", "stipend"},
     "system": {"level", "class", "rank", "skill", "offer", "goddess", "balance", "number"},
 }
 ACTION_GROUPS = {   # a plain "action" line is sorted by the group its action belongs to (actions.yaml)

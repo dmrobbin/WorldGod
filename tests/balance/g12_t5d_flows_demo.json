@@ -1,0 +1,789 @@
+{
+ "seed": "demo",
+ "weeks": [
+  {
+   "day": 7,
+   "people": 1267.2,
+   "people_with_coin": 644,
+   "humans": 654,
+   "purses": 638.4,
+   "guilds": 1.0,
+   "treasury": {
+    "crown": 11130.0,
+    "brood": 380
+   },
+   "larders": 0,
+   "unfed": 0,
+   "starved": 0,
+   "deaths": 8,
+   "famine_events": 0,
+   "stipend_paid": 1383.2,
+   "burned": 6772.0,
+   "burned_top": [
+    [
+     "called the levy to the banners",
+     5340.0
+    ],
+    [
+     "drilled new recruits",
+     1000.0
+    ],
+    [
+     "tightened control",
+     172.0
+    ],
+    [
+     "improved the town's walls and housing",
+     140.0
+    ],
+    [
+     "kept the peace",
+     40.0
+    ],
+    [
+     "bought supplies",
+     20.0
+    ]
+   ],
+   "minted": 15.3,
+   "crown_in": [
+    [
+     "remitted to the king",
+     13078.9
+    ],
+    [
+     "repaired tools for coin (market tax)",
+     2018.5
+    ],
+    [
+     "peddled goods at market (market tax)",
+     1991.4
+    ],
+    [
+     "food bought at market",
+     1674.2
+    ],
+    [
+     "tended the fields (market tax)",
+     1417.5
+    ]
+   ],
+   "flows": {
+    "tax": 6447.3,
+    "wages": 1195.2,
+    "rent": 617.7,
+    "governor's salary": 126.0,
+    "remitted to the king": 13078.9,
+    "public spending": 7861.3,
+    "taken out of the larder": 419.4,
+    "food allotment": 1383.2,
+    "food stipend": 1383.2,
+    "food bought": 1674.2
+   },
+   "stipend_events": 9
+  },
+  {
+   "day": 14,
+   "people": 1097.7,
+   "people_with_coin": 657,
+   "humans": 664,
+   "purses": 384.5,
+   "guilds": 2.0,
+   "treasury": {
+    "crown": 9620.9,
+    "brood": 380
+   },
+   "larders": 0,
+   "unfed": 0,
+   "starved": 0,
+   "deaths": 6,
+   "famine_events": 0,
+   "stipend_paid": 1408.4,
+   "burned": 1950.0,
+   "burned_top": [
+    [
+     "called the levy to the banners",
+     1696.0
+    ],
+    [
+     "kept the peace",
+     100.0
+    ],
+    [
+     "improved the town's walls and housing",
+     100.0
+    ],
+    [
+     "drilled new recruits",
+     40.0
+    ],
+    [
+     "opened a forbidden grimoire",
+     8.0
+    ],
+    [
+     "studied ancient texts",
+     5.0
+    ]
+   ],
+   "minted": 24.6,
+   "crown_in": [
+    [
+     "repaired tools for coin (market tax)",
+     1993.5
+    ],
+    [
+     "peddled goods at market (market tax)",
+     1910.0
+    ],
+    [
+     "food bought at market",
+     1701.4
+    ],
+    [
+     "remitted to the king",
+     1699.5
+    ],
+    [
+     "tended the fields (market tax)",
+     1570.1
+    ]
+   ],
+   "flows": {
+    "tax": 6365.9,
+    "wages": 1200.0,
+    "rent": 624.6,
+    "governor's salary": 111.0,
+    "remitted to the king": 1699.5,
+    "public spending": 7656.2,
+    "taken out of the larder": 423.6,
+    "food allotment": 1408.4,
+    "food stipend": 1408.4,
+    "food bought": 1701.4
+   },
+   "stipend_events": 9
+  },
+  {
+   "day": 21,
+   "people": 953.9,
+   "people_with_coin": 669,
+   "humans": 676,
+   "purses": 261.7,
+   "guilds": 2.0,
+   "treasury": {
+    "crown": 8326.3,
+    "brood": 380
+   },
+   "larders": 0,
+   "unfed": 0,
+   "starved": 0,
+   "deaths": 8,
+   "famine_events": 0,
+   "stipend_paid": 1442.0,
+   "burned": 1588.0,
+   "burned_top": [
+    [
+     "called the levy to the banners",
+     1282.0
+    ],
+    [
+     "improved the town's walls and housing",
+     170.0
+    ],
+    [
+     "kept the peace",
+     80.0
+    ],
+    [
+     "drilled new recruits",
+     46.0
+    ],
+    [
+     "studied ancient texts",
+     4.0
+    ],
+    [
+     "tightened control",
+     4.0
+    ]
+   ],
+   "minted": 34.9,
+   "crown_in": [
+    [
+     "repaired tools for coin (market tax)",
+     1996.4
+    ],
+    [
+     "peddled goods at market (market tax)",
+     1954.8
+    ],
+    [
+     "food bought at market",
+     1701.1
+    ],
+    [
+     "tended the fields (market tax)",
+     1655.3
+    ],
+    [
+     "remitted to the king",
+     616.7
+    ]
+   ],
+   "flows": {
+    "tax": 6485.7,
+    "wages": 1201.2,
+    "rent": 660.8,
+    "governor's salary": 56.0,
+    "remitted to the king": 616.7,
+    "public spending": 6557.4,
+    "taken out of the larder": 424.8,
+    "food allotment": 1442.0,
+    "food stipend": 1442.0,
+    "food bought": 1701.1
+   },
+   "stipend_events": 9
+  },
+  {
+   "day": 28,
+   "people": 827.3,
+   "people_with_coin": 679,
+   "humans": 688,
+   "purses": 218.9,
+   "guilds": 1.0,
+   "treasury": {
+    "crown": 7203.9,
+    "brood": 380
+   },
+   "larders": 0,
+   "unfed": 0,
+   "starved": 0,
+   "deaths": 6,
+   "famine_events": 0,
+   "stipend_paid": 1472.6,
+   "burned": 1302.0,
+   "burned_top": [
+    [
+     "called the levy to the banners",
+     1103.0
+    ],
+    [
+     "improved the town's walls and housing",
+     110.0
+    ],
+    [
+     "kept the peace",
+     60.0
+    ],
+    [
+     "drilled new recruits",
+     22.0
+    ],
+    [
+     "studied ancient texts",
+     3.0
+    ],
+    [
+     "opened a forbidden grimoire",
+     2.0
+    ]
+   ],
+   "minted": 17.3,
+   "crown_in": [
+    [
+     "peddled goods at market (market tax)",
+     1857.8
+    ],
+    [
+     "repaired tools for coin (market tax)",
+     1794.3
+    ],
+    [
+     "food bought at market",
+     1716.1
+    ],
+    [
+     "tended the fields (market tax)",
+     1585.3
+    ],
+    [
+     "tended the sick (market tax)",
+     585.9
+    ]
+   ],
+   "flows": {
+    "tax": 6093.4,
+    "wages": 1204.2,
+    "rent": 680.7,
+    "governor's salary": 55.7,
+    "remitted to the king": 333.1,
+    "public spending": 5608.7,
+    "taken out of the larder": 426.0,
+    "food allotment": 1472.6,
+    "food stipend": 1472.6,
+    "food bought": 1716.1
+   },
+   "stipend_events": 9
+  },
+  {
+   "day": 35,
+   "people": 730.4,
+   "people_with_coin": 104,
+   "humans": 698,
+   "purses": 211.4,
+   "guilds": 2.0,
+   "treasury": {
+    "crown": 6255.1,
+    "brood": 380
+   },
+   "larders": 0,
+   "unfed": 0,
+   "starved": 0,
+   "deaths": 7,
+   "famine_events": 0,
+   "stipend_paid": 1492.4,
+   "burned": 1080.0,
+   "burned_top": [
+    [
+     "called the levy to the banners",
+     956.0
+    ],
+    [
+     "drilled new recruits",
+     40.0
+    ],
+    [
+     "kept the peace",
+     40.0
+    ],
+    [
+     "improved the town's walls and housing",
+     40.0
+    ],
+    [
+     "opened a forbidden grimoire",
+     3.0
+    ],
+    [
+     "took Brivan Gimham into the ranks",
+     1.0
+    ]
+   ],
+   "minted": 33.9,
+   "crown_in": [
+    [
+     "food bought at market",
+     1735.7
+    ],
+    [
+     "peddled goods at market (market tax)",
+     1709.9
+    ],
+    [
+     "repaired tools for coin (market tax)",
+     1669.6
+    ],
+    [
+     "tended the fields (market tax)",
+     1465.5
+    ],
+    [
+     "tended the sick (market tax)",
+     585.8
+    ]
+   ],
+   "flows": {
+    "tax": 5667.0,
+    "wages": 1217.4,
+    "rent": 706.0,
+    "governor's salary": 55.0,
+    "remitted to the king": 254.8,
+    "public spending": 4850.9,
+    "taken out of the larder": 438.6,
+    "food allotment": 1492.4,
+    "food stipend": 1492.4,
+    "food bought": 1735.7
+   },
+   "stipend_events": 9
+  },
+  {
+   "day": 42,
+   "people": 622.3,
+   "people_with_coin": 103,
+   "humans": 704,
+   "purses": 172.2,
+   "guilds": 8.0,
+   "treasury": {
+    "crown": 5277.8,
+    "brood": 380
+   },
+   "larders": 0,
+   "unfed": 538,
+   "starved": 1,
+   "deaths": 8,
+   "famine_events": 4,
+   "stipend_paid": 1272.8,
+   "burned": 1127.0,
+   "burned_top": [
+    [
+     "called the levy to the banners",
+     975.0
+    ],
+    [
+     "improved the town's walls and housing",
+     70.0
+    ],
+    [
+     "kept the peace",
+     60.0
+    ],
+    [
+     "drilled new recruits",
+     20.0
+    ],
+    [
+     "took Lesic Gruham into the ranks",
+     1.0
+    ],
+    [
+     "took Hosys Rastan into the ranks",
+     1.0
+    ]
+   ],
+   "minted": 15.3,
+   "crown_in": [
+    [
+     "food bought at market",
+     1617.9
+    ],
+    [
+     "peddled goods at market (market tax)",
+     1539.1
+    ],
+    [
+     "repaired tools for coin (market tax)",
+     1327.3
+    ],
+    [
+     "tended the fields (market tax)",
+     1325.6
+    ],
+    [
+     "tended the sick (market tax)",
+     510.5
+    ]
+   ],
+   "flows": {
+    "tax": 4906.0,
+    "wages": 1225.2,
+    "rent": 618.3,
+    "governor's salary": 56.0,
+    "remitted to the king": 159.2,
+    "public spending": 4070.7,
+    "taken out of the larder": 445.2,
+    "food allotment": 1272.8,
+    "food stipend": 1272.8,
+    "food bought": 1617.9
+   },
+   "stipend_events": 9
+  },
+  {
+   "day": 49,
+   "people": 517.1,
+   "people_with_coin": 103,
+   "humans": 694,
+   "purses": 177.1,
+   "guilds": 1.0,
+   "treasury": {
+    "crown": 4435.8,
+    "brood": 380
+   },
+   "larders": 0,
+   "unfed": 543,
+   "starved": 17,
+   "deaths": 25,
+   "famine_events": 4,
+   "stipend_paid": 1036.2,
+   "burned": 967.0,
+   "burned_top": [
+    [
+     "called the levy to the banners",
+     876.0
+    ],
+    [
+     "kept the peace",
+     60.0
+    ],
+    [
+     "drilled new recruits",
+     20.0
+    ],
+    [
+     "improved the town's walls and housing",
+     10.0
+    ],
+    [
+     "opened a forbidden grimoire",
+     1.0
+    ]
+   ],
+   "minted": 41.9,
+   "crown_in": [
+    [
+     "food bought at market",
+     1384.2
+    ],
+    [
+     "peddled goods at market (market tax)",
+     1315.5
+    ],
+    [
+     "repaired tools for coin (market tax)",
+     1215.4
+    ],
+    [
+     "tended the fields (market tax)",
+     1112.3
+    ],
+    [
+     "tended the sick (market tax)",
+     430.3
+    ]
+   ],
+   "flows": {
+    "tax": 4235.9,
+    "wages": 1229.4,
+    "rent": 622.6,
+    "governor's salary": 56.0,
+    "remitted to the king": 177.7,
+    "public spending": 3381.1,
+    "taken out of the larder": 448.8,
+    "food allotment": 1036.2,
+    "food stipend": 1036.2,
+    "food bought": 1384.2
+   },
+   "stipend_events": 9
+  },
+  {
+   "day": 56,
+   "people": 421.7,
+   "people_with_coin": 101,
+   "humans": 678,
+   "purses": 183.4,
+   "guilds": 2.0,
+   "treasury": {
+    "crown": 3601.3,
+    "brood": 380
+   },
+   "larders": 0,
+   "unfed": 540,
+   "starved": 30,
+   "deaths": 36,
+   "famine_events": 4,
+   "stipend_paid": 802.7,
+   "burned": 936.0,
+   "burned_top": [
+    [
+     "called the levy to the banners",
+     914.0
+    ],
+    [
+     "kept the peace",
+     20.0
+    ],
+    [
+     "opened a forbidden grimoire",
+     1.0
+    ],
+    [
+     "studied ancient texts",
+     1.0
+    ]
+   ],
+   "minted": 33.9,
+   "crown_in": [
+    [
+     "food bought at market",
+     1151.8
+    ],
+    [
+     "repaired tools for coin (market tax)",
+     1149.8
+    ],
+    [
+     "peddled goods at market (market tax)",
+     1059.9
+    ],
+    [
+     "tended the fields (market tax)",
+     847.8
+    ],
+    [
+     "tended the sick (market tax)",
+     356.4
+    ]
+   ],
+   "flows": {
+    "tax": 3536.0,
+    "wages": 1231.8,
+    "rent": 625.6,
+    "governor's salary": 56.0,
+    "remitted to the king": 187.6,
+    "public spending": 2703.5,
+    "taken out of the larder": 450.6,
+    "food allotment": 802.7,
+    "food stipend": 802.7,
+    "food bought": 1151.8
+   },
+   "stipend_events": 9
+  },
+  {
+   "day": 63,
+   "people": 340.3,
+   "people_with_coin": 101,
+   "humans": 674,
+   "purses": 184.1,
+   "guilds": 9.0,
+   "treasury": {
+    "crown": 2811.8,
+    "brood": 380
+   },
+   "larders": 0,
+   "unfed": 527,
+   "starved": 22,
+   "deaths": 29,
+   "famine_events": 4,
+   "stipend_paid": 582.8,
+   "burned": 874.0,
+   "burned_top": [
+    [
+     "called the levy to the banners",
+     814.0
+    ],
+    [
+     "kept the peace",
+     60.0
+    ]
+   ],
+   "minted": 28.6,
+   "crown_in": [
+    [
+     "food bought at market",
+     933.5
+    ],
+    [
+     "peddled goods at market (market tax)",
+     916.6
+    ],
+    [
+     "repaired tools for coin (market tax)",
+     884.9
+    ],
+    [
+     "tended the fields (market tax)",
+     667.7
+    ],
+    [
+     "tended the sick (market tax)",
+     292.8
+    ]
+   ],
+   "flows": {
+    "tax": 2871.4,
+    "wages": 1234.8,
+    "rent": 630.0,
+    "governor's salary": 56.0,
+    "remitted to the king": 195.0,
+    "public spending": 2060.8,
+    "taken out of the larder": 453.6,
+    "food allotment": 582.8,
+    "food stipend": 582.8,
+    "food bought": 933.5
+   },
+   "stipend_events": 9
+  },
+  {
+   "day": 70,
+   "people": 232.0,
+   "people_with_coin": 28,
+   "humans": 661,
+   "purses": 170.9,
+   "guilds": 1.0,
+   "treasury": {
+    "crown": 1836.1,
+    "brood": 380
+   },
+   "larders": 0,
+   "unfed": 524,
+   "starved": 39,
+   "deaths": 47,
+   "famine_events": 4,
+   "stipend_paid": 314.1,
+   "burned": 1126.0,
+   "burned_top": [
+    [
+     "called the levy to the banners",
+     944.0
+    ],
+    [
+     "improved the town's walls and housing",
+     80.0
+    ],
+    [
+     "kept the peace",
+     60.0
+    ],
+    [
+     "drilled new recruits",
+     40.0
+    ],
+    [
+     "took Dunn Stonebreaker into the ranks",
+     1.0
+    ],
+    [
+     "took Dase Dewick into the ranks",
+     1.0
+    ]
+   ],
+   "minted": 52.9,
+   "crown_in": [
+    [
+     "repaired tools for coin (market tax)",
+     796.6
+    ],
+    [
+     "peddled goods at market (market tax)",
+     692.2
+    ],
+    [
+     "food bought at market",
+     669.0
+    ],
+    [
+     "tended the fields (market tax)",
+     423.3
+    ],
+    [
+     "tended the sick (market tax)",
+     222.2
+    ]
+   ],
+   "flows": {
+    "tax": 2226.7,
+    "wages": 1239.0,
+    "rent": 633.0,
+    "governor's salary": 52.5,
+    "remitted to the king": 175.9,
+    "public spending": 1370.3,
+    "taken out of the larder": 456.6,
+    "food allotment": 314.1,
+    "food stipend": 314.1,
+    "food bought": 669.0
+   },
+   "stipend_events": 9
+  }
+ ],
+ "coin_minted_total": 20474.3,
+ "coin_burned_total": 17722.0
+}

@@ -83,7 +83,7 @@ MAJOR_KINDS = frozenset({
 })
 MINOR_KINDS = frozenset({
     "action", "skill", "failed", "monster", "wild", "guild", "recruit", "deliver", "collect", "trap",
-    "treasure", "encounter", "camp", "travel", "sleep",
+    "treasure", "encounter", "camp", "travel", "sleep", "stipend",
 })
 
 

@@ -1,0 +1,584 @@
+{
+ "seed": "alpha",
+ "weeks": [
+  {
+   "day": 7,
+   "people": 1289.0,
+   "people_with_coin": 651,
+   "humans": 655,
+   "purses": 646.8,
+   "guilds": 1.0,
+   "treasury": {
+    "crown": 11332.6,
+    "brood": 394.5
+   },
+   "larders": 0,
+   "unfed": 0,
+   "starved": 0,
+   "deaths": 9,
+   "famine_events": 0,
+   "stipend_paid": 1374.8,
+   "burned": 6534.0,
+   "burned_top": [
+    [
+     "called the levy to the banners",
+     5326.0
+    ],
+    [
+     "drilled new recruits",
+     880.0
+    ],
+    [
+     "tightened control",
+     188.0
+    ],
+    [
+     "improved the town's walls and housing",
+     70.0
+    ],
+    [
+     "kept the peace",
+     40.0
+    ],
+    [
+     "raised a shrine",
+     12.0
+    ]
+   ],
+   "minted": 24.6,
+   "stipend_events": 9
+  },
+  {
+   "day": 14,
+   "people": 1124.2,
+   "people_with_coin": 659,
+   "humans": 663,
+   "purses": 347.3,
+   "guilds": 1.0,
+   "treasury": {
+    "crown": 9831.0,
+    "brood": 394.5
+   },
+   "larders": 0,
+   "unfed": 0,
+   "starved": 0,
+   "deaths": 6,
+   "famine_events": 0,
+   "stipend_paid": 1397.2,
+   "burned": 1984.0,
+   "burned_top": [
+    [
+     "called the levy to the banners",
+     1704.0
+    ],
+    [
+     "improved the town's walls and housing",
+     170.0
+    ],
+    [
+     "kept the peace",
+     80.0
+    ],
+    [
+     "drilled new recruits",
+     26.0
+    ],
+    [
+     "tightened control",
+     2.0
+    ],
+    [
+     "bought supplies",
+     2.0
+    ]
+   ],
+   "minted": 25.6,
+   "stipend_events": 9
+  },
+  {
+   "day": 21,
+   "people": 973.8,
+   "people_with_coin": 668,
+   "humans": 672,
+   "purses": 264.8,
+   "guilds": 3.0,
+   "treasury": {
+    "crown": 8478.1,
+    "brood": 394.5
+   },
+   "larders": 0,
+   "unfed": 0,
+   "starved": 0,
+   "deaths": 7,
+   "famine_events": 0,
+   "stipend_paid": 1421.2,
+   "burned": 1593.0,
+   "burned_top": [
+    [
+     "called the levy to the banners",
+     1490.0
+    ],
+    [
+     "drilled new recruits",
+     60.0
+    ],
+    [
+     "kept the peace",
+     20.0
+    ],
+    [
+     "improved the town's walls and housing",
+     20.0
+    ],
+    [
+     "tightened control",
+     2.0
+    ],
+    [
+     "took Peldon Soslow into the ranks",
+     1.0
+    ]
+   ],
+   "minted": 14.3,
+   "stipend_events": 9
+  },
+  {
+   "day": 28,
+   "people": 860.7,
+   "people_with_coin": 673,
+   "humans": 677,
+   "purses": 218.0,
+   "guilds": 6.0,
+   "treasury": {
+    "crown": 7456.7,
+    "brood": 394.5
+   },
+   "larders": 0,
+   "unfed": 0,
+   "starved": 0,
+   "deaths": 7,
+   "famine_events": 0,
+   "stipend_paid": 1433.6,
+   "burned": 1206.0,
+   "burned_top": [
+    [
+     "called the levy to the banners",
+     1102.0
+    ],
+    [
+     "drilled new recruits",
+     64.0
+    ],
+    [
+     "improved the town's walls and housing",
+     40.0
+    ]
+   ],
+   "minted": 36.9,
+   "stipend_events": 9
+  },
+  {
+   "day": 35,
+   "people": 752.7,
+   "people_with_coin": 106,
+   "humans": 687,
+   "purses": 214.8,
+   "guilds": 1.0,
+   "treasury": {
+    "crown": 6451.4,
+    "brood": 394.5
+   },
+   "larders": 0,
+   "unfed": 0,
+   "starved": 0,
+   "deaths": 7,
+   "famine_events": 0,
+   "stipend_paid": 1461.6,
+   "burned": 1140.0,
+   "burned_top": [
+    [
+     "called the levy to the banners",
+     1000.0
+    ],
+    [
+     "drilled new recruits",
+     60.0
+    ],
+    [
+     "improved the town's walls and housing",
+     60.0
+    ],
+    [
+     "kept the peace",
+     20.0
+    ]
+   ],
+   "minted": 30.6,
+   "stipend_events": 9
+  },
+  {
+   "day": 42,
+   "people": 648.9,
+   "people_with_coin": 105,
+   "humans": 689,
+   "purses": 189.1,
+   "guilds": 5.0,
+   "treasury": {
+    "crown": 5516.1,
+    "brood": 394.5
+   },
+   "larders": 0,
+   "unfed": 265,
+   "starved": 0,
+   "deaths": 7,
+   "famine_events": 4,
+   "stipend_paid": 1343.9,
+   "burned": 1079.0,
+   "burned_top": [
+    [
+     "called the levy to the banners",
+     959.0
+    ],
+    [
+     "kept the peace",
+     40.0
+    ],
+    [
+     "drilled new recruits",
+     40.0
+    ],
+    [
+     "improved the town's walls and housing",
+     40.0
+    ]
+   ],
+   "minted": 21.6,
+   "stipend_events": 9
+  },
+  {
+   "day": 49,
+   "people": 548.1,
+   "people_with_coin": 96,
+   "humans": 692,
+   "purses": 162.3,
+   "guilds": 11.0,
+   "treasury": {
+    "crown": 4613.8,
+    "brood": 394.5
+   },
+   "larders": 0,
+   "unfed": 529,
+   "starved": 2,
+   "deaths": 10,
+   "famine_events": 4,
+   "stipend_paid": 1092.5,
+   "burned": 1050.0,
+   "burned_top": [
+    [
+     "called the levy to the banners",
+     920.0
+    ],
+    [
+     "drilled new recruits",
+     70.0
+    ],
+    [
+     "improved the town's walls and housing",
+     60.0
+    ]
+   ],
+   "minted": 38.9,
+   "stipend_events": 9
+  },
+  {
+   "day": 56,
+   "people": 439.3,
+   "people_with_coin": 104,
+   "humans": 672,
+   "purses": 181.4,
+   "guilds": 2.0,
+   "treasury": {
+    "crown": 3752.4,
+    "brood": 394.5
+   },
+   "larders": 0,
+   "unfed": 532,
+   "starved": 25,
+   "deaths": 31,
+   "famine_events": 4,
+   "stipend_paid": 847.6,
+   "burned": 976.0,
+   "burned_top": [
+    [
+     "called the levy to the banners",
+     928.0
+    ],
+    [
+     "kept the peace",
+     40.0
+    ],
+    [
+     "tightened control",
+     4.0
+    ],
+    [
+     "drilled new recruits",
+     4.0
+    ]
+   ],
+   "minted": 53.9,
+   "stipend_events": 9
+  },
+  {
+   "day": 63,
+   "people": 337.1,
+   "people_with_coin": 103,
+   "humans": 662,
+   "purses": 187.7,
+   "guilds": 11.0,
+   "treasury": {
+    "crown": 2813.5,
+    "brood": 394.5
+   },
+   "larders": 0,
+   "unfed": 522,
+   "starved": 26,
+   "deaths": 33,
+   "famine_events": 4,
+   "stipend_paid": 584.4,
+   "burned": 1026.0,
+   "burned_top": [
+    [
+     "called the levy to the banners",
+     884.0
+    ],
+    [
+     "kept the peace",
+     80.0
+    ],
+    [
+     "drilled new recruits",
+     60.0
+    ],
+    [
+     "tightened control",
+     2.0
+    ]
+   ],
+   "minted": 12.3,
+   "stipend_events": 9
+  },
+  {
+   "day": 70,
+   "people": 243.3,
+   "people_with_coin": 32,
+   "humans": 652,
+   "purses": 167.7,
+   "guilds": 3.0,
+   "treasury": {
+    "crown": 1944.1,
+    "brood": 394.5
+   },
+   "larders": 0,
+   "unfed": 514,
+   "starved": 31,
+   "deaths": 39,
+   "famine_events": 4,
+   "stipend_paid": 346.7,
+   "burned": 1013.0,
+   "burned_top": [
+    [
+     "called the levy to the banners",
+     941.0
+    ],
+    [
+     "kept the peace",
+     40.0
+    ],
+    [
+     "improved the town's walls and housing",
+     30.0
+    ],
+    [
+     "drilled new recruits",
+     2.0
+    ]
+   ],
+   "minted": 47.9,
+   "stipend_events": 9
+  },
+  {
+   "day": 77,
+   "people": 146.8,
+   "people_with_coin": 32,
+   "humans": 654,
+   "purses": 176.1,
+   "guilds": 8.0,
+   "treasury": {
+    "crown": 1039.0,
+    "brood": 394.5
+   },
+   "larders": 0,
+   "unfed": 508,
+   "starved": 23,
+   "deaths": 29,
+   "famine_events": 4,
+   "stipend_paid": 91.4,
+   "burned": 1005.0,
+   "burned_top": [
+    [
+     "called the levy to the banners",
+     931.0
+    ],
+    [
+     "improved the town's walls and housing",
+     50.0
+    ],
+    [
+     "kept the peace",
+     20.0
+    ],
+    [
+     "tightened control",
+     2.0
+    ],
+    [
+     "drilled new recruits",
+     2.0
+    ]
+   ],
+   "minted": 35.6,
+   "stipend_events": 9
+  },
+  {
+   "day": 84,
+   "people": 8.9,
+   "people_with_coin": 4,
+   "humans": 649,
+   "purses": 75.3,
+   "guilds": 1.0,
+   "treasury": {
+    "crown": 363.1,
+    "brood": 394.5
+   },
+   "larders": 0,
+   "unfed": 521,
+   "starved": 33,
+   "deaths": 40,
+   "famine_events": 4,
+   "stipend_paid": 0.0,
+   "burned": 940.0,
+   "burned_top": [
+    [
+     "called the levy to the banners",
+     802.0
+    ],
+    [
+     "improved the town's walls and housing",
+     70.0
+    ],
+    [
+     "kept the peace",
+     66.0
+    ],
+    [
+     "tightened control",
+     2.0
+    ]
+   ],
+   "minted": 30.6,
+   "stipend_events": 0
+  },
+  {
+   "day": 91,
+   "people": 7.1,
+   "people_with_coin": 4,
+   "humans": 592,
+   "purses": 31.5,
+   "guilds": 0.0,
+   "treasury": {
+    "crown": 47.3,
+    "brood": 388.5
+   },
+   "larders": 0,
+   "unfed": 604,
+   "starved": 49,
+   "deaths": 103,
+   "famine_events": 4,
+   "stipend_paid": 0.0,
+   "burned": 351.0,
+   "burned_top": [
+    [
+     "called the levy to the banners",
+     301.0
+    ],
+    [
+     "improved the town's walls and housing",
+     30.0
+    ],
+    [
+     "kept the peace",
+     20.0
+    ]
+   ],
+   "minted": 19.6,
+   "stipend_events": 0
+  },
+  {
+   "day": 98,
+   "people": 6.7,
+   "people_with_coin": 4,
+   "humans": 565,
+   "purses": 27.4,
+   "guilds": 0.0,
+   "treasury": {
+    "crown": 1.0,
+    "brood": 388.5
+   },
+   "larders": 0,
+   "unfed": 609,
+   "starved": 78,
+   "deaths": 86,
+   "famine_events": 4,
+   "stipend_paid": 0.0,
+   "burned": 78.0,
+   "burned_top": [
+    [
+     "called the levy to the banners",
+     78.0
+    ]
+   ],
+   "minted": 27.9,
+   "stipend_events": 0
+  },
+  {
+   "day": 100,
+   "people": 6.5,
+   "people_with_coin": 4,
+   "humans": 585,
+   "purses": 26.4,
+   "guilds": 0.0,
+   "treasury": {
+    "crown": 1.2,
+    "brood": 388.5
+   },
+   "larders": 0,
+   "unfed": 609,
+   "starved": 0,
+   "deaths": 2,
+   "famine_events": 0,
+   "stipend_paid": 0.0,
+   "burned": 10.0,
+   "burned_top": [
+    [
+     "called the levy to the banners",
+     10.0
+    ]
+   ],
+   "minted": 9.3,
+   "stipend_events": 0
+  }
+ ],
+ "coin_minted_total": 20567.2,
+ "coin_burned_total": 19985.0
+}

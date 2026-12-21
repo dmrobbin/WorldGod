@@ -566,11 +566,17 @@ economy:                   # coin: what it costs to live, what employees are pai
     pikeman: 0.6
   subsidy:                  # a realm pays its specialists the coin their customers cannot (a social service)
     work: false             # pay the shortfall when a specialist's services are not paid for by their customers
-    food: true              # top up a specialist's food money when they cannot afford to eat
+    food: false             # (off: the food stipend below replaces it, paid through the settlement leaders) top up a specialist's food money when they cannot afford to eat
     classes: [villager, blacksmith, tailor, innkeeper, farmer, hunter, healer]  # villagers too: a realm feeds its commoners short of coin
     need_below: 1.0         # only specialists with less than this in their purse are helped
     treasury_floor: 100     # the realm's treasury must hold more than this before it subsidises anyone
     budget_share: 0.05      # share of the treasury above the floor that may be spent on subsidies each cycle
+  stipend:                  # the realm's weekly food stipend, paid through the settlement leaders (stipend.py, docs/MONSTERS_G12.md section 12)
+    enabled: true
+    treasury_floor: 300     # the realm keeps this much before it pays a stipend
+    max_share: 0.25         # the most of the treasury above the floor that one week's stipend may take (a short budget cuts every shortfall by the same share)
+    classes: []             # who qualifies: empty is everyone who cannot pay for the week's food from their own coin; or a list of class ids
+    players: false          # a player's character is shielded from famine and eats from their own purse: it is not paid
 
 progression:               # class changes
   default_cost: 20          # training cost, in coin, for a class that does not set its own

@@ -42,6 +42,7 @@ def only_this_person_hungry(world, person, coin=0.0):
 
 
 def test_a_short_specialist_is_fed_by_the_realm_that_holds_their_land(content):
+    content.config["economy"]["subsidy"]["food"] = True  # the mechanism, with the switch on (shipped off: the food stipend, stipend.py, does this now)
     world = fresh(content)
     specialist = a_specialist(world)
     only_this_person_hungry(world, specialist)
@@ -137,10 +138,14 @@ def test_the_work_subsidy_pays_a_specialist_whose_customers_have_no_coin(content
 
 def test_a_full_age_with_the_food_subsidy_pays_out_and_keeps_every_ledger(content):
     # Famine is a V1 balance question, not a rule the engine guarantees: this checks the subsidy works and the books hold.
+    # The food subsidy is off in the shipped config (the food stipend, stipend.py, replaces it): this switches it on and the stipend off, and runs to the first weekly
+    # tick, when food is bought and the subsidy is paid (the old loop stopped three slow ticks in, before any week).
+    content.config["economy"]["subsidy"]["food"] = True
+    content.config["economy"]["stipend"]["enabled"] = False
     world = fresh(content, seed="subsidy-age")
     subsidised = 0.0
-    # a cycle is a beat now, and the subsidy is paid on the slow clock (schedule.py): run until it has come round a few times
-    for _ in range(content.config["time"]["clocks"]["slow_every"] * 3 + 1):
+    from worldgod.schedule import day_beats
+    for _ in range(day_beats(content) * 7 + 1):
         run_cycle(world, content, [])
         subsidised += sum(e.delta for e in world.ledger if e.metric == "coin" and e.cycle == world.cycle
                           and "realm subsidy" in e.source)

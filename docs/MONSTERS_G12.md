@@ -412,6 +412,7 @@ CPython and PyPy.
 | **T5 Levels onto the ladder** | stage `requires.level` to E5/D12/C22/B35/A50 (a first stage keeps none); wild `min_level` follows; mythic stages begin (brood sovereign 60, elemental sovereign 80); stage `growth` trimmed to a third; category and stage `scale` fitted to the band. **Built, checkpoint 4** | Stage table: 50% plus or minus 15 at ladder levels; brood stage mix and the 100-day bar | **Yes** |
 | **T5b CPU class choice** | `class_choice.py`: settle first, comfortable coin, a weighted pick by line, taste, need and fit from the person's own stream; `train_with` appeals less; the militia floor `militia.keep_commoners` (off). **Built, section 10** | `tests/test_cpu_class_choice.py`; the 100-day census on 3 seeds | **Yes** |
 | **T5c The Crown's draft by need** | `militia.py`: officers only draft, only where the garrison is under a target (base share plus threat from the brood, wild creatures, open dungeons and recent violent deaths), appeal scaled by the gap; `keep_commoners` stays a backstop. **Built, section 11** | `tests/test_militia.py`; the 100-day census on 3 seeds; a brood surge | **Yes** |
+| **T5d The Crown's food stipend** | `stipend.py`: each week the realm pays the settlements' leaders an allotment for the residents who cannot pay for the week's food, and they pay it out (all transfers); the old food subsidy is switched off; `test_subsidy` repaired. **Built, section 12** | `tests/test_stipend.py` (12); the 100-day trace on 3 seeds | No (the digests cover under 7 days) |
 | **T6 Skills rewritten** | every stage's 2 to 6 skills with identity and level skills; rows and deliveries on every stage | Every stage has an active with a signature verb; a spitter is back row; a skill never under 5% | **Yes** |
 | **T7 Mutation pools** | `pool` on every part (general, category, exclusive), the new general and category parts, the exclusive marking on the page, the draw rule | Every part has a pool; one general at most per evolution; exclusive parts only on their stage | **Yes** |
 | **T8 New lines** | bird, dragon and the two ape branches with stages, skills, parts, wild entries (far band, mythic neighbours), drops | Every new stage reachable; no line a dead end; branch tests; drops priced | **Yes** |
@@ -654,3 +655,61 @@ A surge on demo, day 8: 150 hatchlings made in Marrow the way the queen makes th
 - The soldiers drafted in a surge are never released; with no way to demobilise, a long run of threats ratchets the garrison up. It is cheap to add (a pikeman of the realm goes back to villager when the garrison is well over target and the person is a militia class), but it is a new rule, so not built.
 - `militia.keep_commoners` can stay 0: with the draft by need, D17 is no longer pressing.
 - The day 7 coin step, and the late weekly famines from day 78, still wait.
+
+
+## 12. T5d: the Crown's food stipend, paid through the settlement leaders (asked 2026-12-21, uncommitted)
+
+Daryl asked whether the main cause of famine is that people cannot afford food while food is plentiful. **For the first five weeks, yes.** Daryl's design: Crown-led social programmes, a food stipend out of the taxes to those in need, with the settlement leaders receiving the coin from the Crown to provide for their people.
+
+### 12.1 What the money was doing (traced, `tests/balance/coin_trace.py`, demo seed, the T5c world)
+
+- **Weeks 1 to 5: coin, not food.** Every weekly tick has the whole week's food in store (5,767 against 4,578 needed on day 7). About 125 to 160 people are unfed each week, nearly all with 0 coin (swordsmen 42, shieldwall 13, courtiers 9, halberdiers 9, mostly the Capital), and the Capital passes the 15% famine threshold so 35 to 43 starve on day 8.
+- **Why they have no coin: it is burned.** There is no wage for most classes (only sentinel, brawler and pikeman have one), and the Crown's soldiers each pay 1 coin from their own purse every time they call the levy (`call_the_levy`, `wealth: -1`, a Crown faction action every member has). The coin is **burned**, not moved: 5,340 coin in the first week, then 800 to 1,700 a week. Muster ("drilled new recruits") burns 1,000 to 5,000 the same way, and the other realm levers (keep the peace, improve walls) smaller amounts. Nothing in the world mints coin except dungeon loot: 20,550 coin exist at the start and 19,900 are burned by day 100 (`coin_burned_total`).
+- **The Crown treasury is not hoarding.** It starts near 1,380, goes to about 11,100 on day 7 (the first week's market taxes and the tithe remitted by the settlements, 13,000), and then falls by 800 to 1,500 every week to almost nothing by day 91, by 77 to 90% of the week's burn. Its income (market tax on every sale, about 2,000 each for peddling, repairing and fields, and the food people buy, 1,700 a week) comes back out as `public spending` (7,861 in week 1, 4,851 in week 5, 1,370 in week 10), wages (1,200) and the burn.
+- **The late collapse (from day 63) is the money running out.** Ordinary people's coin comes from public spending and the old food subsidy (the villagers' two biggest inflows: 921 to 2,891 and 625 to 771 a week), both paid from the Crown treasury. As the treasury falls with the burn, public spending falls (2,061 in week 9) and the subsidy's budget with it; people hold coin 352 (107 people with 1 or more) on day 63, 242 (34) on day 70 and 8 (4) on day 84. Unfed then rises 181, 334, 487, 553, 622: villagers and farmers who work the land are broke while food sits in store, because rent, tax (5% a day, so 35% of what they hold each week) and food take what the Crown no longer sends.
+- **A second limit appears at about day 42 once the villagers live (T5c):** the population reaches 700 (a week's need 4,900 units), the stock settles at 4,850 (it was 5,767 on day 7), so the land is about 1 to 2% short for everyone and each person is "hungry" for a day. That is a land-against-population question, not coin.
+
+### 12.2 What was built (`stipend.py`, config `economy.stipend`, `tests/test_stipend.py`)
+
+Each week, after the larders are paid back and before the food is bought (`cycle.py`):
+1. **Need.** A person's shortfall is the week's food (`food_price` x `food_per_person` x 7 = 2.8 coin) less the coin they hold. Not paid: a faction leader (eats from the treasury), a retiree, a held character, and a player's character (shielded from famine, eats from their own purse; `economy.stipend.players: false` pays them if switched on).
+2. **Allotment.** The realm that holds their land sends their settlement (their home, or the region's city if they live outside one) the sum of its residents' shortfalls, to the leader's keeping: the settlement's purse, which the governor spends, pays a salary from and remits from (`money.purse_of`). It comes from the treasury above `treasury_floor` 300, at most `max_share` 0.25 of that surplus a week; a short budget cuts every shortfall by the same share. The ledger label is "The Crown's food allotment to X".
+3. **Stipend.** The leader pays each person their (scaled) shortfall from the purse, ledger label "The Crown's food stipend", and one line a week per settlement says so: "Prince Calen receives 622 coin from The Crown for Capital and pays 222 people their food stipend." (`kind: stipend`, a minor event in the Log's money group). Both steps are `transfer`s, so no coin is made (tested: the world's coin is the same before and after). The food they buy is paid to the realm's treasury, so the coin comes back round.
+4. **Not held by a realm.** A region with no owner, or held by the brood (not a human faction), pays nothing. A region with no settlement is paid by the realm directly.
+5. **The old food subsidy is folded in.** `economy.subsidy.food` is now `false`: the stipend is the one help with food. The subsidy's code stays for its `work` purpose (also off). `test_subsidy`, one of the two known failures, **now passes**: its full-age test stopped three slow ticks in, before the first weekly tick (where food is bought), so it never saw a payment; it now runs a week with the subsidy on and the stipend off. One unit test there switches the food subsidy on for itself.
+6. **Public spending is left as it is** (the equal dividend, 10% of the surplus above 300 a day). It and the stipend overlap in purpose; section 12.5 says what I would do.
+
+### 12.3 Results (100 days, three seeds, demo / alpha / beta; before is T5c; `trace_*` and `t5d_*` files)
+
+| | T5c | T5d |
+|---|---|---|
+| unfed at the first weekly tick | 157 / 154 / 163 | 0 / 0 / 0 |
+| unfed, weeks 1 to 5 | about 125 a week | 0 (one beta week: 2 and 1) |
+| starved on day 8 | 39 / 35 / 43 | 0 / 0 / 0 |
+| famine events | 56 / 56 / 66 | 36 / 36 / 47 |
+| deaths in 100 days | 475 / 468 / 548 | 511 / 416 / 583 |
+| population, day 50 / day 100 | 705, 593 / 696, 596 / 717, 590 | 697, 572 / 693, 585 / 702, 577 |
+| adventurers, day 7 | 12 / 16 / 8 | 51 / 51 / 51 |
+| adventurers, day 30 / 50 | 16, 19 / 19, 18 / 14, 14 | 52, 40 / 51, 52 / 51, 43 |
+| adventurers, day 100 | 20 / 20 / 16 | 23 / 23 / 21 |
+| spell-book holders, day 7 | 1 / 1 / 1 | 8 / 11 / 8 |
+| spell-book holders, day 30 / 50 / 75 | 2, 4, 3 / 4, 1, 4 / 2, 1, 5 | 9, 8, 3 / 11, 12, 3 / 8, 6, 3 |
+| computer expeditions | 30 / 32 / 32 | 31 / 32 / 32 |
+| Crown treasury, day 49 | 4,518 / 4,505 / 4,492 | 4,436 / 4,614 / 4,508 |
+| stipend paid, weeks 1 to 5 | - | about 1,380 to 1,490 a week |
+
+All 51 adventurers (the conjurers among them) now live through day 7: the caster count holds at 8 to 12 to day 50, then falls with the money. The stipend itself is cheap: the food it buys is paid back into the treasury, so the Crown treasury follows the same line with and without it.
+
+Weeks 6 on: unfed 538 / 265 / 548 on day 42, about 530 until day 77, 600 from day 84 (T5c: about 125, then 181, 334, 487, 553, 622). Two things bind. The weekly cap (a quarter of what is over 300) is hit from week 6 as the treasury shrinks (stipend 1,273, 1,036, 803, 583, 314, 40, 0 on days 42 to 84), and the land is a little short (12.1). From day 91 the treasury is empty (11 coin on day 91 and under 1 after). **So the Crown cannot sustain the stipend: it runs dry around day 84 on every seed**, because the treasury itself is being emptied by the burn, not by the stipend.
+
+### 12.4 Where the coin goes: the sink is the realm's levers
+
+An experiment (`tests/balance/levy_experiment.py`, not a rule): only officers may call the levy. It does **not** help. The soldiers' burn moves to muster ("drilled new recruits", 5,454 in week 1) and the officers and leaders still burn about 900 a week calling the levy; the Crown treasury is about 10% higher on day 42 (demo: 5,926 against 5,278, unfed 180 against 538 that week) and then follows the same line (the same unfed from day 49, treasury 3.9 on day 98). So **the cause is the cost model**: every realm lever (`wealth: -N`) destroys coin, with nothing that makes it. Whoever pays it, about 1,000 coin a week leaves the world, which is the whole treasury in eleven weeks.
+
+### 12.5 Decisions for Daryl
+
+| # | Question | Recommendation |
+|---|---|---|
+| D18 | The realm's levers burn about 1,000 coin a week and nothing mints coin, so by day 84 the world has none and the food stipend, public spending and the wages all stop. Make the money supply last? | **Yes, as its own step.** The smallest way: the levers pay their coin to people instead of burning it (a levy or a muster is wages to the men called, so `call_the_levy` and `muster` become transfers to the soldiers or into the market), keeping burn only for things that are gone (walls, books, enchantments). A second way, if Daryl wants the Crown to earn: a region's land yields a little coin each week into its settlement purse (a trade income). I would do the first. |
+| D19 | Public spending (an equal dividend to everyone) and the stipend overlap. | Keep the stipend, and shrink public spending to a small share (it is the largest outflow, 7,800 in week 1) or drop it to the stipend alone. It moves the balance, so not done. |
+| D20 | The land feeds about 690 people at 7 units a week; the population reaches 700 by day 42, so every week from then is a day short for everyone. | Raise the farms' yield a little, or lower the regions' capacity so the population stops at what the land holds. Not done. |
