@@ -62,6 +62,10 @@ def test_recruitment_takes_a_commoner_from_the_factions_own_land(content):
     edda = world.npcs["edda"]
     commoner = next(n for n in world.npcs.values() if n.region == "capital" and n.faction is None)
     action = content.actions["recruit_commoner"]
+    assert requirements_met(action, edda, world, commoner.id) is not None  # a sentinel is a soldier, not an officer (militia.py): she does not draft
+    edda.role = "leader"
+    world.settings["militia"]["base_share"] = 0.9  # and a leader drafts where the garrison is under its target (tests/test_militia.py)
+    world.settings["militia"]["max_share"] = 0.9
     assert requirements_met(action, edda, world, commoner.id) is None
     rival = stand_in(world, content, "rival-lead", "sentinel", "brood", "capital", level=20)  # a faction the capital is not its own
     rival.wealth = 10

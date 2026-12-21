@@ -445,9 +445,9 @@ def requirements_met(action: dict, actor, world: World, target_id: str | None = 
             return "not one of the common people here"
         if world.regions[actor.region].owner != getattr(actor, "faction", None):
             return "this land is not yours to recruit from"
-        from .roster import draft_open
-        if not draft_open(world, actor.region):
-            return "the commoners left here are needed at their work"
+        from .militia import draft_open
+        if not draft_open(world, actor):
+            return "the garrison here is enough, or this is not an officer's to order"
     elif kind in ("human_in_region", "hostile_in_region"):
         target = world.npcs.get(target_id)
         if target is None or not here_ok(world, actor, target, kind) or target.id == actor.id:

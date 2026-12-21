@@ -158,8 +158,11 @@ def test_the_shipped_config_lists_the_noble_and_the_commoner_at_the_site(content
 
 def test_a_cpu_recruits_only_a_villager_standing_in_its_own_settlement(world, content):
     from worldgod import agents
+    from worldgod import militia
+    world.settings["militia"]["base_share"] = world.settings["militia"]["max_share"] = 0.9  # a garrison under its target, so the officer may draft (militia.py)
     recruiter = next(n for n in sorted(world.npcs.values(), key=lambda n: n.id)
-                     if "recruit_commoner" in agents.available_actions(n, world, content) and n.faction and world.regions[n.region].owner == n.faction and n.home)
+                     if "recruit_commoner" in agents.available_actions(n, world, content) and n.faction and world.regions[n.region].owner == n.faction and n.home
+                     and militia.is_officer(world, n))
     villagers = [n for n in sorted(world.npcs.values(), key=lambda n: n.id) if n.faction is None and n.cls == "villager" and n.region == recruiter.region and n.home]
     near = next(v for v in villagers if v.home == recruiter.home)
     far = next((v for v in villagers if v.home != recruiter.home), None)

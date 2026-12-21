@@ -119,8 +119,8 @@ def _candidate_targets(action: dict, npc, world: World) -> list[str | None]:
     if kind == "commoner_in_region":
         if world.regions[npc.region].owner != npc.faction:
             return []
-        from .roster import draft_open
-        if not draft_open(world, npc.region):  # the realm leaves the commoners who feed it at their work
+        from .militia import draft_open
+        if not draft_open(world, npc):  # only an officer drafts, and only where the garrison is under its target (militia.py)
             return []
         return [o.id for o in people()
                 if o.faction is None and o.cls == "villager" and o.id != npc.id]
@@ -325,10 +325,16 @@ def choose_action(npc, world: World, content, rng) -> tuple[Candidate | None, li
             gain = sum(arch["drives"].get(d, 0.0) * v for d, v in action.get("gains", {}).items())
             risk_penalty = action.get("risk", 0.0) * arch["risk_aversion"]
             noise = rng.uniform(0, cfg["noise"])
+            drive = directive
+            if "recruit_commoner" in action.get("effects", {}):  # the draft's appeal follows the gap between the garrison and its target (militia.py)
+                from .militia import appeal
+                scale = appeal(world, npc)
+                gain *= scale
+                drive = directive * scale
             candidates.append(Candidate(
                 action_id, target_id, eligible=True,
-                gain=gain, risk_penalty=risk_penalty, noise=noise, directive=directive,
-                blessing=blessing, score=gain - risk_penalty + noise + directive,
+                gain=gain, risk_penalty=risk_penalty, noise=noise, directive=drive,
+                blessing=blessing, score=gain - risk_penalty + noise + drive,
             ))
 
     eligible = [c for c in candidates if c.eligible]

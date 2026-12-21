@@ -28,7 +28,12 @@ def census(world, content) -> dict:
         spec = content.classes[n.cls]
         castes["villager" if n.cls == "villager" else spec["caste"]] += 1
     book = sum(1 for n in people if any(content.skills.get(s, {}).get("spell_picks") for s in n.skills))
-    return {"people": len(people), "castes": dict(castes), "adventurers": sum(1 for n in people if "adventurer" in n.tags),
+    brood = [n for n in world.npcs.values() if n.faction == "brood"]
+    crown = [n for n in world.npcs.values() if n.faction == "crown"]
+    return {"crown_members": len(crown), "pikemen": sum(1 for n in world.npcs.values() if n.cls == "pikeman"),
+            "crown_soldiers": sum(1 for n in crown if content.classes.get(n.cls, {}).get("caste") == "combat"),
+            "brood_creatures": len(brood), "brood_power": round(sum(n.power for n in brood), 1),
+            "people": len(people), "castes": dict(castes), "adventurers": sum(1 for n in people if "adventurer" in n.tags),
             "book_holders": book, "classes": dict(Counter(n.cls for n in people).most_common(14))}
 
 
@@ -58,6 +63,7 @@ def run(seed: str, days: int, keep: float | None = None, old_choice: bool = Fals
     exp = [e for e in world.events if e.kind == "expedition"]
     out["expeditions"] = len(exp)
     out["expeditions_by_30_days"] = dict(Counter((e.cycle // day_beats(content)) // 30 for e in exp))
+    out["recruit_actions"] = sum(1 for e in world.events if e.action == "recruit_commoner")
     out["class_events"] = sum(out["reclass_by_day"].values())
     return out
 

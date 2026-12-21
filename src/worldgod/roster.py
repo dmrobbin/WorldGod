@@ -55,14 +55,3 @@ def problems(content) -> list[str]:
         if key not in known:
             out.append(f"roster: {key[0]}/{key[1]}/{key[2]} has {have} classes, which the roster does not allow")
     return out
-
-
-def draft_open(world, region_id: str) -> bool:
-    """Whether the realm may take another commoner of this region into the militia: config `militia.keep_commoners` is the share of a region's people who are
-    left at their work (0 means no limit, as it was). The villagers are the ones who farm, mine and fish; a militia drawn from all of them leaves no one to feed it."""
-    keep = (world.settings.get("militia") or {}).get("keep_commoners", 0.0)
-    if keep <= 0:
-        return True
-    people = world.people_in(region_id)
-    commoners = sum(1 for p in people if p.faction is None and p.cls == "villager")
-    return commoners - 1 >= keep * len(people)

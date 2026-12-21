@@ -609,8 +609,19 @@ class_choice:              # what class a computer-played person takes up at the
   fit_max: 2.0
   fit_power: 1.0
 
-militia:                   # the militia a realm raises from its commoners (the recruit_commoner action, roster.draft_open)
-  keep_commoners: 0.0       # the share of a region's people the realm leaves at their work as commoners: it drafts no more once they are down to this (0: no limit)
+militia:                   # the militia a realm raises from its commoners (the recruit_commoner action, militia.py, docs/MONSTERS_G12.md section 11)
+  drafters: [king, queen, prince, princess, chancellor, magistrate, steward, landed_squire, young_noble]  # the classes that draft (a faction's leader does too): officers and nobles, never the soldiers
+  base_share: 0.30          # the share of a region's people who should be the realm's soldiers (combat caste, of the realm that holds it) when nothing threatens: the start's garrisons are 0.30 to 0.35
+  max_share: 0.60           # the most the target rises to, whatever the threat
+  full_gap: 0.10            # a region this far under its target (a share of its people) drafts at full appeal; at the target, not at all
+  threat:                   # each adds this share of the people to a region's target
+    brood_here: 0.004       # per brood creature in the region
+    brood_next: 0.002       # per brood creature in a region beside it
+    wild: 0.01              # per wild creature in the region
+    dungeon: 0.03           # per open dungeon in the region
+    violent_death: 0.01     # per person who fell to violence there ("struck down") in the last death_days
+    death_days: 7
+  keep_commoners: 0.0       # a backstop: the share of a region's people left as commoners; no more are drafted once they are down to it (0: no limit)
 
 market:                    # trade: prices, taxes and tolls
   tax: 0.1                  # share of every sale and purchase that goes to the region's owner

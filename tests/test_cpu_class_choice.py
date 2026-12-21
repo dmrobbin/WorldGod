@@ -222,14 +222,3 @@ def test_a_villager_who_has_the_level_leans_to_a_trade_that_feeds_the_realm(worl
         got = reclass.options(world, content, person)
         counts["laborer" if content.classes[got[0]]["caste"] == "laborer" else "other"] += 1
     assert counts["laborer"] > counts["other"]
-
-
-def test_the_militia_draft_is_unlimited_by_default_and_leaves_workers_when_a_floor_is_set(world, content):
-    from worldgod.roster import draft_open
-    assert content.config["militia"]["keep_commoners"] == 0.0  # as it was: the realm may draft every commoner (docs/MONSTERS_G12.md, 10.4)
-    region = next(rid for rid in world.regions if sum(1 for p in world.people_in(rid) if p.faction is None and p.cls == "villager") > 3)
-    assert draft_open(world, region)
-    world.settings["militia"]["keep_commoners"] = 0.99  # a floor no region can keep
-    assert not draft_open(world, region)
-    world.settings["militia"]["keep_commoners"] = 0.0001
-    assert draft_open(world, region)
