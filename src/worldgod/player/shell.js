@@ -7,7 +7,7 @@
 
   const WINDOW_VIEWS = ['win-sheet', 'win-equip', 'win-species', 'win-mutations', 'win-party', 'win-menu', 'win-tree', 'win-dungeons', 'win-settings', 'win-travel', 'win-book', 'win-place', 'win-map', 'win-lore',
     'win-journal-now', 'win-journal-heard', 'win-log', 'win-pack-carried', 'win-pack-orders', 'win-met', 'win-rest', 'win-wait', 'win-help', 'win-saves'];
-  const ALL_VIEWS = ['view-start', 'view-create', 'view-home', 'view-combat'].concat(WINDOW_VIEWS);
+  const ALL_VIEWS = ['view-start', 'view-create', 'view-home', 'view-depths', 'view-combat'].concat(WINDOW_VIEWS);
 
   // loading | nosession | create | play
   WG.mode = function () {
@@ -28,7 +28,7 @@
     const top = WG.top();
     let show = 'view-start';
     if (mode === 'create') show = 'view-create';
-    else if (mode === 'play') show = WG.combatActive ? 'view-combat' : (top ? top.id : 'view-home');
+    else if (mode === 'play') show = WG.combatActive ? 'view-combat' : (top ? top.id : (WG.inDepths() ? 'view-depths' : 'view-home'));   // a monster underground has the Depths for its Main screen
     ALL_VIEWS.forEach(id => { $(id).hidden = id !== show; });
     const inWindow = mode === 'play' && !WG.combatActive && !!top;
     $('backBar').hidden = !inWindow;
@@ -101,6 +101,7 @@
     const loc = s && s.location;
     const where = loc && (loc.place ? loc.place.name : loc.site ? loc.site.name : null);
     $('placeName').textContent = c && s.instance ? 'Inside ' + s.instance.label + (s.instance.room ? (s.instance.map ? ' · ' + s.instance.room + ' of ' + s.instance.rooms + ' explored' : ' · room ' + s.instance.room + ' of ' + s.instance.rooms) : ' · away')
+      : c && WG.isBelow() ? 'The Depths · ' + s.depths.rest.name
       : c ? (where || c.region_name || pretty(c.region)) : (mode === 'create' ? 'New character' : (mode === 'nosession' ? 'No session' : 'Loading'));
     if (s && s.started && typeof s.cycle === 'number') {
       const p = WG.clockParts(s.cycle);
@@ -236,7 +237,8 @@
     {id: 'more', label: 'More', svg: MORE_SVG, more: true},
   ];
   const PHONE_ONLY_IN_MORE = ['journal', 'party'];   // on a phone these two are reached from More
-  const HUMAN_ONLY_SLOTS = ['party'];   // a monster has no party to ask people into, and no guild, shop or road to walk (the More sheet's `data-human-only` entries are hidden too)
+  const HUMAN_ONLY_SLOTS = ['party'];
+  const BELOW_HIDES_SLOTS = ['map'];   // a monster in the Depths has no map of the world to read   // a monster has no party to ask people into, and no guild, shop or road to walk (the More sheet's `data-human-only` entries are hidden too)
 
   // Which slot and tab a window belongs to, for the entry on top of the stack.
   function slotFor(entry) {
@@ -266,7 +268,7 @@
     const monster = WG.isMonster();
     document.querySelectorAll('#moreSheet [data-human-only]').forEach(x => { x.hidden = monster; });
     SLOTS.forEach((s, i) => {
-      list.children[i].hidden = monster && HUMAN_ONLY_SLOTS.indexOf(s.id) >= 0;
+      list.children[i].hidden = (monster && HUMAN_ONLY_SLOTS.indexOf(s.id) >= 0) || (WG.isBelow() && BELOW_HIDES_SLOTS.indexOf(s.id) >= 0);
       const b = list.children[i].firstChild;
       const current = s.main ? !top : !!(here && here.slot.id === s.id);
       if (current) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');

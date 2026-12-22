@@ -48,25 +48,28 @@ def _held_of(person) -> dict:
             "inventory": dict(person.inventory), "faction": person.faction, "cls": person.cls, "level": person.level, "power": person.power}
 
 
-def send(world, content, party, members: list, dungeon, beat: int, kind: str, payload: dict | None = None) -> dict:
+def send(world, content, party, members: list, dungeon, beat: int, kind: str, payload: dict | None = None, beats: int | None = None) -> dict:
     """The party goes in at `beat`. They are away until `beat` plus the run's duration, and the dungeon is occupied. `kind` is "player" (the
-    run is played through a seat) or "guild" (the computer's party); `payload` is what the exit needs (the choices, the guild, ...).
+    run is played through a seat), "guild" (the computer's party) or "depths" (a player's monster on a floor of the Depths: the floor is not in
+    the world, so it is not marked occupied; depths.py); `payload` is what the exit needs (the choices, the guild, ...). `beats` is how long the run takes
+    when it is not the dungeon's own (a floor part cleared is shorter).
     Raises InstanceBroken if a member is already inside a dungeon or the dungeon is occupied."""
-    if dungeon.occupied_by:
+    if dungeon.occupied_by and kind != "depths":
         raise InstanceBroken(f"{dungeon.id} is already occupied by {dungeon.occupied_by}")
     for person in members:
         if person.away:
             raise InstanceBroken(f"{person.name} is already inside {person.away}")
     table = world.settings.setdefault(KEY, {})
     table[party.id] = {"kind": kind, "dungeon": dungeon.id, "party": party.id, "members": [m.id for m in members], "entered": beat,
-                       "return_at": beat + duration(content, dungeon), "room": 0, "rooms": len(dungeon.rooms),
+                       "return_at": beat + (duration(content, dungeon) if beats is None else max(1, int(beats))), "room": 0, "rooms": len(dungeon.rooms),
                        "held": {m.id: _held_of(m) for m in members}, "payload": dict(payload or {})}
     from .commitments import interrupt
     for person in members:
         person.away = dungeon.id
         interrupt(person, "away")
-    dungeon.occupied_by = party.id
-    dungeon.last_entered = beat  # regeneration waits until no one has entered for a while: they have
+    if kind != "depths":
+        dungeon.occupied_by = party.id
+        dungeon.last_entered = beat  # regeneration waits until no one has entered for a while: they have
     from . import locations
     locations.invalidate(world)  # nobody stands where they stood
     return table[party.id]
@@ -170,9 +173,17 @@ def come_back(world, content, n: int) -> list:
             world.events.append(Event(cycle=n, kind="invariant", text=f"the world touched someone inside a dungeon ({line})"))
         if rec["kind"] == "player":
             from .dungeon_choices import finish_run
+        elif rec["kind"] == "depths":
+            from .depths import finish_run
         else:
             from .adventuring import finish_run
         record = finish_run(world, content, rec)
+        if rec["kind"] == "depths":  # a floor of the Depths is nobody else's news, and a death is resolved as the player's own run's is
+            if record.get("died"):
+                from .succession import resolve_deaths
+                resolve_deaths(world, content, n)
+            out.append(record)
+            continue
         if rec["kind"] == "player":
             leader = world.npcs.get(rec["payload"]["person"])
             if record.get("outcome") not in ("refused", "closed") and leader is not None:

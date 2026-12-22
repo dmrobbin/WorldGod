@@ -182,6 +182,52 @@
         <p id="locMsg" class="msg" role="status" aria-live="polite"></p>
       </section>
 
+      <!-- The Depths: a player's monster underground (screen_depths.js, depths.view). Drawn from state.depths; the emergence screen takes its place when the last warden has fallen. -->
+      <section class="view calm" id="view-depths" hidden aria-labelledby="depthsTitle">
+        <h2 class="vh" id="depthsTitle" tabindex="-1">The Depths</h2>
+        <div id="depthsEmerge" hidden></div>
+        <div id="depthsGrid">
+          <div class="window cool where-bar"><div class="in"><nav id="depthsWhere" class="dp-where" aria-label="Where you are"></nav></div></div>
+          <div class="main-grid">
+            <div class="main-left">
+              <section class="window cool main-status" aria-labelledby="depthsStatusTitle"><div class="in">
+                <h3 class="window-head" id="depthsStatusTitle">Status</h3>
+                <div class="window-body" id="depthsStatus"></div>
+              </div></section>
+              <section class="window cool sec" aria-labelledby="depthsMutTitle"><div class="in">
+                <h3 class="window-head" id="depthsMutTitle">Mutations</h3>
+                <div class="window-body" id="depthsMutations"></div>
+              </div></section>
+            </div>
+            <div class="main-centre">
+              <section class="window cool" aria-labelledby="depthsRestTitle"><div class="in">
+                <h3 class="window-head" id="depthsRestTitle">The rest area</h3>
+                <div class="window-body" id="depthsRest"></div>
+              </div></section>
+              <section class="window cool" aria-labelledby="depthsFloorTitle"><div class="in">
+                <h3 class="window-head" id="depthsFloorTitle">Today's floor</h3>
+                <div class="window-body" id="depthsFloor"></div>
+              </div></section>
+            </div>
+            <div class="main-side">
+              <section class="window cool" aria-labelledby="depthsWardenTitle"><div class="in">
+                <h3 class="window-head" id="depthsWardenTitle">The warden</h3>
+                <div class="window-body" id="depthsWarden"></div>
+              </div></section>
+              <section class="window cool" aria-labelledby="depthsSleepTitle"><div class="in">
+                <h3 class="window-head" id="depthsSleepTitle">Rest</h3>
+                <div class="window-body" id="depthsSleep"></div>
+              </div></section>
+              <section class="window cool" aria-labelledby="depthsEvolveTitle"><div class="in">
+                <h3 class="window-head" id="depthsEvolveTitle">Evolve</h3>
+                <div class="window-body" id="depthsEvolve"></div>
+              </div></section>
+            </div>
+          </div>
+        </div>
+        <p id="depthsMsg" class="msg" role="status" aria-live="polite"></p>
+      </section>
+
       <!-- The place: the whole of where the character is, with every action here (opened from "All actions") -->
       <section class="view" id="win-place" data-window="The place" hidden aria-labelledby="placeTitle">
         <div class="window cool"><div class="in">
@@ -780,6 +826,7 @@
 <script src="/play/screen_equip.js"></script>
 <script src="/play/screen_species.js"></script>
 <script src="/play/screen_mutations.js"></script>
+<script src="/play/screen_depths.js"></script>
 <script src="/play/screen_party.js"></script>
 <script src="/play/screen_people_met.js"></script>
 <script src="/play/screen_rest.js"></script>

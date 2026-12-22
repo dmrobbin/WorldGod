@@ -59,6 +59,12 @@ def home_view(world, person_id: str) -> dict | None:
 
 # --- standing somewhere ----------------------------------------------------------------------------------------------
 
+def _below(person) -> bool:
+    """A player's monster in the Depths (depths.py) stands in no place of the world: nobody sees it, finds it or meets it."""
+    state = getattr(person, "depths", None)
+    return bool(state) and not state.get("emerged")
+
+
 def invalidate(world) -> None:
     world.place_index = None
 
@@ -70,7 +76,7 @@ def place_index(world) -> dict:
         index: dict[str, list] = {}
         for pid in sorted(world.npcs):
             place = world.npcs[pid].place
-            if place and not world.npcs[pid].away:  # a party inside a dungeon is not standing anywhere in the world (instance.py)
+            if place and not world.npcs[pid].away and not _below(world.npcs[pid]):  # a party inside a dungeon is not standing anywhere in the world (instance.py), nor is a monster in the Depths (depths.py)
                 index.setdefault(place, []).append(pid)
         world.place_index = index
         world.site_index = None  # the site index is rebuilt whenever the place index is
@@ -85,7 +91,7 @@ def site_index(world) -> dict:
         index: dict[str, list] = {}
         for pid in sorted(world.npcs):
             person = world.npcs[pid]
-            if site_of(person) and not person.away:
+            if site_of(person) and not person.away and not _below(person):
                 index.setdefault(site_of(person), []).append(pid)
         world.site_index = index
     return world.site_index
@@ -154,7 +160,7 @@ def note_met(world) -> None:
     meet only those who work there. Ids are added in the order met (sorted within one moment). They have also now stood in the
     site they are in."""
     index = place_index(world)
-    for person in sorted((n for n in world.npcs.values() if n.controlled_by and n.place), key=lambda n: n.id):
+    for person in sorted((n for n in world.npcs.values() if n.controlled_by and n.place and not _below(n)), key=lambda n: n.id):   # a monster below meets no one
         if person.site:
             if person.known_sites is None:
                 person.known_sites = []

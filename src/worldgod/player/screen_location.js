@@ -542,6 +542,7 @@
     if (n.kind === 'wait') return waitFor(n.beats);
     if (n.kind === 'party') return WG.sendForParty(n.companions || []);
     if (n.kind === 'enter') return WG.enterDungeon(n.dungeon, n.companions || []);
+    if (n.kind === 'depths') return WG.depthsGo(n.what);   // a monster of the Depths: down into the floor, to the warden, or to bed (screen_depths.js)
     if (n.kind === 'create') return WG.openCreate();
     return {ok: false, error: 'That step is only a note.'};
   };

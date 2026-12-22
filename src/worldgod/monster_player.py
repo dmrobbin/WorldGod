@@ -98,9 +98,23 @@ def level_floor(content, stage: dict) -> int:
     return max(int((stage.get("requires") or {}).get("level", 0)), int(table.get(stage.get("rating", ""), 0)))
 
 
+def time_text(content, beats: int) -> str:
+    """A length of time as the player reads it, never in cycles: "12 min", "2 h", "1 day 6 h" (a beat is the clock's own unit: costs.duration_label)."""
+    from . import costs, schedule
+    beats = max(0, int(beats))
+    day = schedule.day_beats(content)
+    if beats >= day:
+        days, rest = divmod(beats, day)
+        return f"{days} day{'' if days == 1 else 's'}" + (f" {costs.duration_label(rest, content)}" if rest else "")
+    return costs.duration_label(beats, content)
+
+
 def missing(content, person, stage: dict, cycle: int) -> list[str]:
-    """What still stands between a player's monster and a stage: `monsters.unmet`, with the level the ladder asks (`level_floor`) in place of the stage's own."""
-    out = [m for m in monsters.unmet(content, person, stage, cycle) if not m.startswith("level ")]
+    """What still stands between a player's monster and a stage: `monsters.unmet`, with the level the ladder asks (`level_floor`) in place of the stage's own, and a wait in the clock's
+    units (never "cycles")."""
+    import re
+    out = [re.sub(r"^(\d+) more cycles at this stage$", lambda m: f"{time_text(content, int(m.group(1)))} more at this stage", m)
+           for m in monsters.unmet(content, person, stage, cycle) if not m.startswith("level ")]
     floor = level_floor(content, stage)
     if person.level < floor:
         out.append(f"level {floor}")
@@ -127,7 +141,7 @@ def needs_of(content, person, stage: dict, cycle: int) -> list[dict]:
         out.append({"text": f"The skill {label}", "met": person is not None and sid in person.skills})
     if "age" in req:
         waited = (cycle - person.stage_cycle) if person is not None else 0
-        out.append({"text": f"{req['age']} cycles at this stage" + (f" ({max(0, waited)} so far)" if person is not None else ""), "met": person is not None and waited >= req["age"]})
+        out.append({"text": f"{time_text(content, req['age'])} at this stage" + (f" ({time_text(content, max(0, waited))} so far)" if person is not None else ""), "met": person is not None and waited >= req["age"]})
     return out
 
 
@@ -261,7 +275,7 @@ def species_name(content, person) -> str:
 def summary(content, person) -> dict:
     """The short form for the state: {"kind": "monster", "line", "line_label", "stage", "stage_label", "rating"}."""
     stage = _stage_of(content, person)
-    return {"kind": "monster", "line": person.monster_line, "line_label": line_label(content, person.monster_line), "stage": person.stage,
+    return {"kind": "monster", "biomass": round(person.biomass, 1), "line": person.monster_line, "line_label": line_label(content, person.monster_line), "stage": person.stage,
             "stage_label": species_name(content, person), "rating": stage.get("rating", "")}
 
 
@@ -302,7 +316,7 @@ def species_view(world, content, person) -> dict:
             "categories": [_label(c) for c in monsters.categories_of(content, person.monster_line, person.stage)],
             "strengths": [s for s, _ in ranked[:2]], "growth": {k: round(v, 2) for k, v in stage.get("growth", {}).items()},
             "biomass": round(person.biomass, 1), "evolutions": getattr(person, "evolutions", 0), "rebirths": getattr(person, "rebirths", 0),
-            "cycles_here": max(0, world.cycle - person.stage_cycle), "row": getattr(person, "row", "") or monsters.stage_row(content, line, stage),
+            "cycles_here": max(0, world.cycle - person.stage_cycle), "time_here": time_text(content, max(0, world.cycle - person.stage_cycle)), "row": getattr(person, "row", "") or monsters.stage_row(content, line, stage),
             "stage_number": index + 1, "stages_in_line": len(line["stages"]), "top": monsters.next_stage(content, person) is None and not stage.get("branches"),
             "tree": tree_for(content, person.monster_line, index, person, world.cycle), "choices": choices, "ready": any(c["ready"] for c in choices),
             "skills": skill_rows(content, stage, person)}

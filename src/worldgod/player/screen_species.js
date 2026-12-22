@@ -39,7 +39,7 @@
       ['What it is', (d.categories || []).join(', ')], ['Strongest stats', (d.strengths || []).join(', ')],
       ['Growth at this stage', Object.keys(d.growth || {}).map(k => k + ' +' + d.growth[k]).join(', ') || 'none'],
       ['Stands in the', d.row === 'back' ? 'back row' : 'front row'],
-      ['Bio-mass', String(d.biomass)], ['Evolutions so far', String(d.evolutions) + (d.rebirths ? ' · reborn ' + d.rebirths + 'x' : '')], ['Cycles at this stage', String(d.cycles_here)]]
+      ['Bio-mass', String(d.biomass)], ['Evolutions so far', String(d.evolutions) + (d.rebirths ? ' · reborn ' + d.rebirths + 'x' : '')], ['Time at this stage', d.time_here]]
       .filter(f => f[1] !== '' && f[1] != null);
     box.innerHTML =
       '<div class="window-body"><p><strong>' + esc(d.name) + '</strong>, ' + esc(d.stage_label) + ', level ' + esc(d.level) + '.</p>' +

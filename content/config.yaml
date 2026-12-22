@@ -970,6 +970,25 @@ ranks:                     # dungeon and adventurer ranks, from F (rookie) to A 
     A: 6.6
   clears_to_promote: 3     # an adventurer clears dungeons of their own rank this many times to move up one rank
 
+depths:                    # the Depths: four floors where a player's monster begins (depths.py, docs/LABYRINTHS.md)
+  floors:                  # by rank, in order. strength: how big the floor is (rooms and fights follow it, as for any dungeon: dungeons.base_rooms, rooms_per_strength); foe_level: the level its monsters are
+                           # built at (the rank's rung on the ladder, monsters.player.rank_levels); warden: the stage that guards the way down (empty: the strongest stage of the rank by hit points times blow,
+                           # or name one, "line/stage") and the level it is met at (one below the next rank's rung: the most a stage of the rank can be). pace: the floor's foes' hit points and blows as a share
+                           # of what the stage has at its level (a hunt's `wild.hunt.pace`): an equal foe is a coin flip for a level 1 monster, and a loss is a fall (one chance in three of dying), so the F floor's are two fifths (measured: docs/LABYRINTHS.md, flag 2)
+    F: {strength: 0.9, foe_level: 1, pace: 0.4, warden_level: 4, warden: ""}
+    E: {strength: 1.5, foe_level: 5, pace: 1.0, warden_level: 11, warden: ""}
+    D: {strength: 2.7, foe_level: 12, pace: 1.0, warden_level: 21, warden: ""}
+    C: {strength: 4.0, foe_level: 22, pace: 1.0, warden_level: 34, warden: ""}
+  biomass_per_kill: {F: 0.5, E: 1.0, D: 2.0, C: 3.0}   # bio-mass a monster takes from each foe it beats on a floor, by the foe's rating (nothing underground feeds it)
+  text:                    # what the rest areas say (the goddess's voice: she watches over the monster from the first breath)
+    wake: "You wake in the dark, small and new, and the Depths hum around you. I am with you here. Past this resting place the floor waits, full of creatures that will not welcome you, and every one you beat teaches your body what it can become. Rest when you must. When you are ready to go deeper, face the warden who keeps the way down."
+    rest:
+      F: "A hollow in the stone, warm enough, with a trickle of water and the sound of the floor beyond. Nothing hunts you here."
+      E: "A ledge above the tunnels, dry and quiet. The dark below smells of ant, slime and old bone."
+      D: "A shelf of cold rock, scratched by claws that were not yours. The creatures below are stronger and they hunt in groups."
+      C: "A vaulted alcove where the stone is warm from something deep below. You are close to the surface now, and everything between you and it is dangerous."
+    emerge: "The last warden falls, and the stone above you opens. Air that is not stone, and a light you have not known, pour down the passage. You climb. The Depths made you; the world above is waiting for what you have become. I will be watching."
+
 lair:                      # the brood queen's lair: one permanent dungeon, built when the world is made
   theme: brood_lair
   region: marrow           # where it lies

@@ -12,7 +12,7 @@ page runs it the way it runs any other next step. A character always has at leas
 """
 from __future__ import annotations
 
-from . import costs, counter, monster_player, ranks, refusals, travel
+from . import costs, counter, depths, monster_player, ranks, refusals, travel
 from .healing import wounds
 
 HURT_BELOW = 0.6   # the share of hit points under which mending is the next sensible thing
@@ -97,6 +97,8 @@ def goals(world, content, person, options: dict | None = None, offers: list | No
     out: list = []
     if person.shift or person.trip is not None or person.asleep_until >= world.cycle:
         return out  # busy: the page says what they are doing, and nothing else is theirs to do now
+    if depths.is_below(person):   # a monster of the Depths: the rest area's own goals (depths.goals)
+        return depths.goals(world, content, person)
     for o in offers or []:
         if o["kind"] != "sign_on":  # a class offer or an elder's hunt waits on an answer
             out.append({"id": f"offer:{o['id']}", "text": f"Answer the offer waiting for you: {o['label']}", "step": None})

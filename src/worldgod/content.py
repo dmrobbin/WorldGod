@@ -268,6 +268,23 @@ def validate_content(c: Content) -> list[str]:
                 line_entry(c, entry)
             except (KeyError, ValueError) as err:
                 errors.append(f"labyrinth theme {tid}: {entry!r} is not a line monster ({err})")
+    depths = c.config.get("depths") or {}   # the Depths (depths.py): four floors, each with a theme of its rank, a foe level, a strength and a warden
+    for rank, floor in (depths.get("floors") or {}).items():
+        if rank not in c.config.get("ranks", {}).get("letters", []):
+            errors.append(f"config depths.floors: {rank} is not a rank")
+            continue
+        if not any(t.get("rank") == rank for t in (dungeons.get("labyrinth_themes") or {}).values()):
+            errors.append(f"config depths.floors.{rank}: no labyrinth theme has rank {rank}")
+        for key in ("strength", "foe_level", "warden_level"):
+            if not isinstance(floor.get(key), (int, float)) or floor[key] <= 0:
+                errors.append(f"config depths.floors.{rank}: {key} must be a number above 0")
+        named = floor.get("warden") or ""
+        if named:
+            line_id, _, stage_id = str(named).partition("/")
+            if not any(st["id"] == stage_id for st in (c.monsters.get(line_id) or {}).get("stages", [])):
+                errors.append(f"config depths.floors.{rank}: the warden {named!r} is not a stage of a line (line/stage)")
+        if rank not in (depths.get("biomass_per_kill") or {}):
+            errors.append(f"config depths.biomass_per_kill: no amount for rank {rank}")
     dcfg = c.config.get("dungeons", {})
     if dcfg.get("min_fights", 1) < 1 or dcfg.get("max_camps", 0) < 0 or dcfg.get("min_fights", 1) > dcfg.get("max_rooms", 99):
         errors.append("config dungeons: min_fights must be 1 or more (and no more than max_rooms) and max_camps 0 or more")

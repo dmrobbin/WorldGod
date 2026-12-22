@@ -1455,3 +1455,20 @@ li[aria-selected="true"] > .ct-row { border-color: var(--line-hi); border-left-c
 .mu-none { color: var(--muted); font-size: var(--fs-small); }
 .mu-part { overflow-wrap: anywhere; }
 .mu-text { color: var(--muted); }
+
+/* The Depths (docs/LABYRINTHS.md, L3): a monster's Main screen underground. The same frame as Main; amber only for what the System says (the waking words, the emergence). */
+.dp-where { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); padding: var(--s1) var(--s3); min-height: 48px; }
+.dp-floors { list-style: none; margin: 0; padding: 0; display: flex; gap: var(--s2); flex-wrap: wrap; }
+.dp-floor { display: inline-flex; align-items: baseline; gap: var(--s2); padding: 2px var(--s3); border: 1px solid var(--line); background: var(--panel-solid); color: var(--muted); }
+.dp-floor b { font: 700 var(--fs-title) var(--mono); }
+.dp-floor small { font-size: var(--fs-label); }
+.dp-floor.is-here { border-color: var(--accent); color: var(--ink); box-shadow: inset 3px 0 0 var(--accent); }
+.dp-floor.is-beaten { border-color: var(--good); color: var(--ink); }
+.dp-sys { border: 1px solid var(--signal); border-left-width: 3px; background: rgba(255, 178, 36, 0.07); padding: var(--s3) var(--s4); margin-bottom: var(--s3); }
+.dp-sys p { margin: 0; }
+.dp-sys .src { margin-bottom: var(--s1); color: var(--signal); }
+.dp-warden { margin: 0 0 var(--s2); font-size: var(--fs-title); }
+.dp-sure { border: 1px solid var(--line-hi); border-left: 3px solid var(--accent); padding: var(--s3); background: var(--panel-solid); margin-top: var(--s2); }
+.dp-sure p { margin: 0 0 var(--s2); }
+#depthsGrid[hidden], #depthsEmerge[hidden] { display: none; }
+#depthsEmerge { max-width: 46rem; margin: var(--s6) auto; }

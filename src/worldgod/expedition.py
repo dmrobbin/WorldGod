@@ -111,8 +111,14 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
     """Send a party through a dungeon. Returns the record of the run (also kept in world.expeditions).
 
     policy holds the party's choices, given up front: "chests" is "open" (the default) or "skip" (a cleared room's chests
-    are left where they are), and "camp" is "use" (the default) or "skip" (the party keeps its camp kit in a safe room)."""
+    are left where they are), and "camp" is "use" (the default) or "skip" (the party keeps its camp kit in a safe room).
+
+    A labyrinth's run (docs/LABYRINTHS.md, the Depths) has policy["labyrinth"] = {"cleared": set of room numbers, "cause", "where"}: the dungeon is a floor that is
+    not in the world (a god made no part of it and no treasury backs it), so nothing is paid from a treasury, no chest is rolled, no rank is asked or promoted, and
+    clearing it collapses nothing. A room cleared earlier the same day is walked through (it holds nothing), a room cleared in this run is added to the set, and the
+    party may leave from any room that is not sealed. `record["kills"]` lists the rating of each foe beaten, for what a monster earns from them."""
     policy = policy or {}
+    lab = policy.get("labyrinth")
     cfg = content.config["dungeons"]
     combat_cfg = content.config["combat"]
     dungeon.last_entered = cycle  # regeneration waits until no one has entered for rest_cycles
@@ -120,6 +126,8 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
               "members": [], "outcome": "", "rooms_cleared": 0, "downed": [], "downed_ids": [], "died": [], "coin": 0.0,
               "loot": {}, "xp": 0.0, "dungeon_rank": dungeon.rank, "party_rank": "", "log": [], "rooms": []}
 
+    if lab is not None:
+        record["labyrinth"] = True  # the world is told nothing of it (_finish)
     members = [m for m in (_living_person(world, pid) for pid in party.members) if m is not None]
     record["members"] = [m.name for m in members]
     if dungeon.status != "open":
@@ -127,13 +135,13 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
         return _finish(world, record)
     party_rank = ranks.party_rank(content, members)
     record["party_rank"] = party_rank
-    if not members or ranks.index(content, dungeon.rank) > ranks.index(content, party_rank):
+    if not members or (lab is None and ranks.index(content, dungeon.rank) > ranks.index(content, party_rank)):
         record["outcome"] = "refused"
         record["log"].append(f"a party of rank {party_rank} may not enter a rank {dungeon.rank} dungeon")
         return _finish(world, record)
 
     from .chests import come_due
-    due = come_due(world, content, dungeon, cycle)  # the first party in makes the dungeon's chests due
+    due = come_due(world, content, dungeon, cycle) if lab is None else {"chests": 0, "coin": 0.0, "debt": 0.0}  # the first party in makes the dungeon's chests due (a labyrinth has none)
     if due["chests"]:
         record["chests"] = due["chests"]
         record["log"].append(f"{due['chests']} treasure chests are due ({coins(due['coin'])} coin of loot).")
@@ -186,6 +194,11 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
         record["path"].append(index)
         told.clear()
         instance.note_room(world, party.id, len(entered) if mapped else index + 1, len(dungeon.rooms), explored=mapped)  # the page's "room 3 of 5" while the party is in (a CPU party has no instance)
+        if lab is not None and index in lab["cleared"]:  # cleared earlier today: nothing is left in it
+            record["rooms"].append({"index": index, "kind": room.kind, "label": getattr(room, "label", room.kind), "can_retreat": not sealed, "line": not mapped,
+                                    "outcome": "cleared", "fight": None, "chests": None, "camp": None, "party_hp": []})
+            told.append("The room is empty: you cleared it earlier today.")
+            return None
         entry = {"index": index, "kind": room.kind, "label": getattr(room, "label", room.kind),
                  "can_retreat": not sealed, "line": not mapped, "outcome": None, "fight": None, "chests": None, "camp": None,
                  "party_hp": []}
@@ -241,6 +254,8 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
                     settle(key)
             xp_before = dict(xp_earned)
             killed = [f for f, foe_key in zip(group, foe_keys) if foe_key in result.fallen]
+            if lab is not None:
+                record.setdefault("kills", []).extend(stage_rating(content, f) or dungeon.rank for f in killed)
             if xp_rules.tier_rule_on(content):  # config xp.tier_rule: the fight pays by the foes' tier against each fighter's, at most a level, shared among those standing
                 foe = xp_rules.foe_tier(content, dungeon.rank, xp_rules.cfg(content)["tier_rule"]["rank_level"].get(dungeon.rank, 0))
                 lined = [f for f in killed if getattr(f, "line", "")]
@@ -274,7 +289,7 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
                 return "wiped"
             entry["outcome"] = "won"
             told.append(f"The party defeats {_names_text(names)}.")
-            if room.kind == "boss":
+            if room.kind == "boss" and lab is None:
                 recipients = [people[c.key] for c in standing() if c.key in people]
                 paid = dungeon_ops.pay_out(world, content, dungeon, room.coin, recipients, f"loot from {dungeon.id}")
                 record["coin"] += paid
@@ -290,12 +305,16 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
                 entry["outcome"] = "fresh"
                 record["log"].append("The party reaches a safe room. Everyone is fresh, so there is nothing to rest from.")
             else:
-                if room_seat is not None:  # the seat decides for this room: use or skip the camp kit
+                if room_seat is not None and lab is None:  # the seat decides for this room: use or skip the camp kit (a labyrinth's safe room asks nothing)
                     answer = room_seat.ask({"id": f"room-{index}-camp", "kind": "room", "room": index, "room_kind": "camp",
                                             "label": room.label, "question": "use or skip the camp kit",
                                             "options": ["use", "skip"]})
                     use_kit = answer.get("choice") != "skip"
                 used = rest_in_safe_room(world, combat_cfg, here, people, use_kit=use_kit)
+                if lab is not None:  # a labyrinth's safe room needs no kit: a monster has no pack, so the room itself mends it
+                    for c in here:
+                        c.hp = c.max_hp
+                    use_kit, used = True, False
                 entry["camp"] = {"choice": "use" if use_kit else "skip", "kit_used": used}
                 entry["outcome"] = "rested"
                 for c in here:
@@ -304,10 +323,10 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
                     record["log"].append("The party rests in a safe room and keeps its camp kit.")
                 else:
                     record["log"].append("The party rests in a safe room. A camp kit is used up and everyone is healed."
-                                         if used else "The party rests in a safe room, but no one carries a camp kit.")
+                                         if used else "The party rests in a safe room and is healed." if lab is not None else "The party rests in a safe room, but no one carries a camp kit.")
         if room.kind == "camp":
             told.append(record["log"][-1])
-        if room.kind != "boss" and has_hoard(room):  # the treasure comes last
+        if room.kind != "boss" and has_hoard(room) and lab is None:  # the treasure comes last
             recipients = [people[c.key] for c in standing() if c.key in people]
             if recipients:
                 paid = dungeon_ops.pay_out(world, content, dungeon, room.coin, recipients,
@@ -335,6 +354,8 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
                               room_seat if me is not None else None, me, getattr(room, "label", room.kind))
         if room.kind != "start":
             record["rooms_cleared"] += 1
+        if lab is not None and room.kind not in ("start", "camp"):
+            lab["cleared"].add(index)  # a labyrinth's room stays cleared until the day turns
         snap(entry)  # the party's hit points once the room is done
         return None
 
@@ -364,7 +385,7 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
                                    "question": "which way", "options": choices, "default": default, "retreat": retreat_ok,
                                    "map": maps.view(dungeon, here, entered, sealed), "suggest": suggest, "news": news,
                                    "party": [{"name": people[k].name, "hp": round(fighters[k].hp, 1), "max_hp": round(fighters[k].max_hp, 1)} for k in voters],
-                                   "vote_by": people[key].name})
+                                   "vote_by": people[key].name, "labyrinth": lab is not None})
                 pick = answer.get("choice")
                 votes[key] = pick if pick in choices else default
         else:
@@ -390,12 +411,12 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
                 return "cleared"
             news = list(told)
             options = maps.exits(dungeon, here, entered, sealed)
-            retreat_ok = here == 0 and not sealed
+            retreat_ok = (here == 0 or lab is not None) and not sealed  # a labyrinth's party may leave from any room that is not sealed
             if not options and not retreat_ok:
                 return "retreated"  # nowhere left to go (cannot happen on a made map)
             choice = decide(here, options, retreat_ok, moves, news)
             if choice == "retreat":
-                record["log"].append("The party walks back to the start and leaves the dungeon.")
+                record["log"].append("The party walks back to the start and leaves the dungeon." if lab is None else "The party leaves the floor and goes back to the rest area.")
                 return "retreated"
             moves += 1
             here = int(choice)
@@ -423,7 +444,7 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
         record["log"].append("The party is wiped out: the chests it had opened go back to their rooms.")
     else:
         _settle_chests(world, content, dungeon, opened, [people[m.id] for m in members if m.id in people], record, party)
-    if outcome == "cleared":
+    if outcome == "cleared" and lab is None:
         dungeon.status = "cleared"
         back = dungeon_ops.collapse(world, dungeon, f"{dungeon.id} is cleared")
         record["log"].append(f"{dungeon.id} is cleared. {back:.1f} power returns to its god.")
@@ -432,9 +453,9 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
     for key in list(downed):  # a downed fighter may not survive the trip out
         person = people[key]
         dies = rng.random() < death_chance(content, person)  # drawn for everyone, so the run's stream is the same whether or not a player is in it
-        cause = f"from wounds taken in the {dungeon.theme.replace('_', ' ')} dungeon"
+        cause = f"from wounds taken in the {dungeon.theme.replace('_', ' ')} dungeon" if lab is None else lab["cause"]
         from . import fall
-        if fall.begin(world, content, person, "dungeon", cause, f"You fell in the {dungeon.theme.replace('_', ' ')} dungeon."):
+        if fall.begin(world, content, person, "dungeon", cause, f"You fell in the {dungeon.theme.replace('_', ' ')} dungeon." if lab is None else lab["where"]):
             record["log"].append(f"{person.name} is carried out, barely breathing: their fate waits on the wheel.")  # a player's character: the player chooses (fall.py)
         elif dies:
             person.cause_of_harm = cause
@@ -448,7 +469,7 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
         if xp_earned[person.id] > 0:
             world.pending_xp.append((person.id, xp_earned[person.id], "", 1.0))
             record["xp"] += xp_earned[person.id]
-        if outcome == "cleared" and person.rank == dungeon.rank:
+        if outcome == "cleared" and person.rank == dungeon.rank and lab is None:
             person.clears += 1
             if ranks.promote_if_due(content, person):
                 record["log"].append(f"{person.name} is promoted to rank {person.rank}.")
@@ -505,7 +526,8 @@ def _settle_chests(world, content, dungeon, opened: list, members: list, record:
 
 def _finish(world, record: dict) -> dict:
     world.expeditions.append(record)
-    world.events.append(_event(record))
+    if not record.get("labyrinth"):  # a labyrinth's run is the monster's own business: no event for the world's news
+        world.events.append(_event(record))
     return record
 
 

@@ -206,7 +206,7 @@ def test_the_needs_show_progress_and_what_is_met(played):
     person.level = 12
     texts = {n["text"]: n["met"] for n in mp.needs_of(content, person, adder, world.cycle)}
     assert texts["8 bio-mass (you have 8.0)"] is True and texts["Level 12 (you are 12)"] is True
-    assert any("cycles at this stage" in t and not met for t, met in texts.items())
+    assert any("at this stage" in t and "cycle" not in t and not met for t, met in texts.items())   # in the clock's units (L3), never cycles
 
 
 def test_the_mutations_window_shows_each_slot_and_each_part(content):
@@ -258,7 +258,7 @@ def test_a_monsters_menu_holds_only_what_a_monster_can_do(played):
     allowed = set(content.config["monsters"]["player"]["actions"])
     actions = {m["action"] for m in session.player_view(PLAYER)["menu"]}
     assert "rest_open" in actions
-    assert {a for a in actions if a not in ("sleep_at_inn", "log_off")} <= allowed, "no guild, shop, craft or work"
+    assert {a for a in actions if a not in ("sleep_at_inn", "sleep_at_depths", "log_off")} <= allowed, "no guild, shop, craft or work"   # a monster below has one bed: the rest area's (L3)
     from worldgod.agents import player_menu
     assert {e["action"] for e in player_menu(world, content, person)} <= allowed
 
@@ -278,7 +278,7 @@ def test_a_humans_menu_is_still_the_whole_list():
 def test_a_monster_is_not_told_to_sign_on_with_the_guild(played):
     world, content, person = played
     goals = journal.goals(world, content, person, session.dungeon_options(PLAYER), [])
-    assert [g["id"] for g in goals] == ["idle"] and "guild" not in goals[0]["text"].lower()
+    assert [g["id"] for g in goals][:2] == ["floor", "warden"] and all("guild" not in g["text"].lower() for g in goals)   # the Depths' own goals (L3)
 
 
 def test_every_screen_a_monster_keeps_reads_without_error(played):

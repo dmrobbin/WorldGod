@@ -42,6 +42,7 @@
     data = j;
     WG.keepFocus($('mutations'), draw);
     if (WG.drawMainEquip) WG.drawMainEquip();
+    if (WG.drawDepths) WG.drawDepths();
   }
 
   // The card on the Main screen where a human's gear is: what is grown, and the way into the window.

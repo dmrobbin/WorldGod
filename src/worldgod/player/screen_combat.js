@@ -190,9 +190,12 @@
   // "Which way?": the dungeon's map (screen_dmap.js), what the last room did, and the same choices as a list. Retreat is only offered at the start room.
   function drawMove(p) {
     $('cmdHead').textContent = 'Dungeon map';
-    $('combatMsg').textContent = p.retreat ? 'You are at the start. Choose a room, or retreat to leave the dungeon.' : 'Which way? To leave the dungeon, walk back to the start and retreat there.';
+    const lab = !!p.labyrinth;   // a floor of the Depths: you may go back to the rest area from any room that is not sealed
+    $('combatMsg').textContent = lab ? (p.retreat ? 'Choose a room, or go back to the rest area. What you cleared stays clear until the floor refills.' : 'Which way? This room is sealed: there is no way back to the rest area from here.')
+      : p.retreat ? 'You are at the start. Choose a room, or retreat to leave the dungeon.' : 'Which way? To leave the dungeon, walk back to the start and retreat there.';
     const rows = WG.dmap.exits(p).map(e => row(e.end ? 'skull' : e.state === 'unknown' || e.state === 'sign' ? 'next' : 'back', e.text, e.detail, '', 'data-room="' + esc(e.id) + '"', '', 'room-' + e.id)).join('') +
-      (p.retreat ? row('exit', 'Retreat', 'Walk out of the dungeon with your treasure and your life.', '', 'data-room="retreat"', '', 'room-retreat') : '');
+      (p.retreat ? (lab ? row('exit', 'Back to the rest area', 'Leave the floor. The rooms you cleared stay clear today.', '', 'data-room="retreat"', '', 'room-retreat')
+        : row('exit', 'Retreat', 'Walk out of the dungeon with your treasure and your life.', '', 'data-room="retreat"', '', 'room-retreat')) : '');
     const news = (p.news || []).map(t => '<li>' + esc(t) + '</li>').join('');
     WG.keepFocus($('combatCommands'), () => {
       $('combatCommands').innerHTML = '<div class="dm-card">' + (news ? '<ul class="dm-news" aria-label="What just happened in this room">' + news + '</ul>' : '') +

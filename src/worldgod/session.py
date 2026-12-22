@@ -374,6 +374,8 @@ def create_character(player_id: str, spec: dict, starting_only: bool = False) ->
     # (make_into only wears what the spec names, so without this a created character had nothing to wear or to commission against).
     if monster:   # a monster wears nothing and carries no purse: its body is what it has
         person, report = monster_player.make_monster(world, content, spec, person_id, region, player_id)
+        from . import depths
+        depths.begin(world, content, person)   # and it wakes in the rest area of the F floor of the Depths, not in the capital (the world sees nothing of it)
     else:
         if not spec.get("gear") and spec.get("classes") and spec["classes"][-1] in content.classes:
             spec["gear"] = creation.starting_kit(content, spec["classes"][-1])  # the class they end creation in, which is what they wear it as
@@ -540,7 +542,7 @@ def player_view(player_id: str) -> dict:
     place the page binds to: hp, mp, xp, level, rank, the six stats, attack, armour, ward, speed, resistances and coin; and the
     time, region, zone, site, place, people here, exits, sleep and wait offers, trip and sleep state."""
     from .agents import player_menu
-    from . import monster_player
+    from . import depths, monster_player
     world, content = current()
     if world is None:
         return {"started": False}
@@ -578,6 +580,7 @@ def player_view(player_id: str) -> dict:
         "fall": fall.view(world, content, person),   # a fall waiting on the player's choice: the fall screen's whole content (fall.py); the world is still until they answer
         "level_up": levelup.record(world, content, person.id),   # new levels the player has not seen yet: the Level Up screen's whole content (levelup.py)
         "instance": _instance_view(world, person.id),   # inside a dungeon: {"dungeon", "label", "room", "rooms"}; the world's clock does not run for them meanwhile
+        "depths": depths.view(world, content, person),   # a player's monster of the Depths: the floor, its warden, the rest area's choices (depths.py); None for anyone else
         "clock": {"beats_per_day": schedule.day_beats(content), "minutes_per_beat": 24 * 60 / schedule.day_beats(content),
                   "custom_max_beats": (content.config.get("wait") or {}).get("custom_max_beats", 480)},   # the page's clock is worked out from these, never hard-coded
     }
@@ -590,6 +593,10 @@ def player_view(player_id: str) -> dict:
 def _instance_view(world, person_id: str) -> dict | None:
     """instance.view with the dungeon's name added ("Sunken Crypt"), for the header: while the party is inside it says so, and never shows a beat."""
     inside = instance.view(world, person_id)
+    if inside is not None and str(inside["dungeon"]).startswith("depths-"):   # a floor of the Depths, or a warden's hall: not a dungeon of the world
+        rank = str(inside["dungeon"]).split("-")[1]
+        inside["label"] = f"the {rank} warden's hall" if str(inside["dungeon"]).endswith("-warden") else f"the {rank} floor"
+        return inside
     if inside is not None:
         dungeon = world.dungeons.get(inside["dungeon"])
         site = world.sites.get(f"dungeon:{dungeon.id}") if dungeon is not None else None
@@ -1105,6 +1112,9 @@ def dungeon_options(player_id: str) -> dict:
     if world is None or person_id not in world.npcs:
         return {"dungeons": [], "companions": [], "followers": [], "party": None, "choices": DUNGEON_CHOICES}
     person = world.npcs[person_id]
+    from . import depths as _depths
+    if _depths.is_below(person):   # the Depths have no notice board and no guild: the rest area's own choices are the dungeon (depths.py)
+        return {"dungeons": [], "companions": [], "followers": [], "party": None, "choices": DUNGEON_CHOICES}
     from . import ranks, party, refusals, travel, costs
     from .dungeon_choices import known_to
     own_rank = ranks.party_rank(content, [person])
@@ -1251,6 +1261,49 @@ def queue_enter(player_id: str, dungeon_id: str, companion_ids: list | None, cho
         actor_id=person_id, kind="enter", timestamp=0.5, source="player", player_id=player_id,
         payload={"dungeon": dungeon_id, "companions": list(companion_ids), "choices": dict(choices or {})})
     return {"entering": dungeon_id, "companions": list(companion_ids), "choices": dict(choices or {})}
+
+
+@_unless_fallen
+def queue_depths(player_id: str, what: str) -> dict:
+    """A player's monster goes down: into today's floor ("floor") or to face its warden ("warden"), on the next beat (depths.py). The run then plays as a dungeon's does."""
+    from .cycle import Intent
+    from . import depths
+    world, content = current()
+    person_id = _state["characters"].get(player_id)
+    if world is None or person_id not in world.npcs:
+        raise ValueError("this player has no character in play")
+    person = world.npcs[person_id]
+    if what not in ("floor", "warden"):
+        raise ValueError("go into the floor or face the warden")
+    why = depths.can_enter(world, content, person, what)
+    if why:
+        raise ValueError(why)
+    _touch(player_id)
+    _autosave(player_id, "before you went down" if what == "floor" else "before the warden")
+    _state["queued"].pop(player_id, None)
+    _state["enters"][player_id] = Intent(actor_id=person_id, kind="enter", timestamp=0.5, source="player", player_id=player_id, payload={"depths": what})
+    return {"entering": what}
+
+
+def depths_told(player_id: str) -> dict:
+    """The emergence screen has been read (the player pressed on): the monster is on the surface from here."""
+    from . import depths
+    world, content = current()
+    person_id = _state["characters"].get(player_id)
+    if world is None or person_id not in world.npcs:
+        raise ValueError("this player has no character in play")
+    depths.told(world, content, world.npcs[person_id])
+    return {"told": True}
+
+
+def _note_emergence(player_id: str) -> None:
+    """A monster that has just beaten the C warden: the game is saved at the surface's door, once."""
+    world, _content = current()
+    person = world.npcs.get(_state["characters"].get(player_id, "")) if world is not None else None
+    state = getattr(person, "depths", None) if person is not None else None
+    if state and state.get("emerged") and not state.get("saved"):
+        _autosave(player_id, "when you came out of the Depths")
+        state["saved"] = True
 
 
 def map_view(player_id: str, to: str | None = None, scale: str = "auto", embed: bool = False) -> dict:
@@ -1919,6 +1972,7 @@ def skip(player_id: str, until: dict | None = None, choose: dict | None = None) 
             for st in seats.values():
                 st["reason"], st["detail"] = "limit", "that is as long as one skip runs"
             break
+    _note_emergence(player_id)
     waiting_for = []
     stopped = [pid for pid, st in seats.items() if st["reason"] and pid != player_id]
     if not seats[player_id]["reason"] and stopped:  # the caller's own activity goes on; the world stopped for someone else

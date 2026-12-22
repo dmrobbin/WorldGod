@@ -60,7 +60,7 @@
     return j;
   };
   // The button word for a next step; its full wording is the button's title and the step's label.
-  const VERBS = {move: 'Walk', wait: 'Wait', party: 'Ask along', enter: 'Enter', create: 'Create'};
+  const VERBS = {move: 'Walk', wait: 'Wait', party: 'Ask along', enter: 'Enter', create: 'Create', depths: 'Go'};
   WG.stepVerb = function (step) {
     if (!step) return '';
     if (VERBS[step.kind]) return VERBS[step.kind];
@@ -73,7 +73,7 @@
   };
   // A next step as a button (action, walk or wait); a note (info) has no button. The step's own wording is the title and accessible name.
   WG.stepButton = function (step, key) {
-    if (!step || ['action', 'move', 'wait', 'party', 'enter', 'create'].indexOf(step.kind) < 0) return '';
+    if (!step || ['action', 'move', 'wait', 'party', 'enter', 'create', 'depths'].indexOf(step.kind) < 0) return '';
     const verb = WG.stepVerb(step);
     return '<button type="button" class="btn sm primary" data-fkey="' + WG.esc(key) + '" data-step="' + WG.esc(JSON.stringify(step)) +
       '" title="' + WG.esc(step.label) + '" aria-label="' + WG.esc(verb + ': ' + step.label) + '">' + WG.esc(verb) + '</button>';
@@ -83,6 +83,9 @@
   WG.isMonster = function () { const c = WG.state && WG.state.character; return !!(c && c.kind === 'monster'); };
   WG.kindText = function (c) { return c && c.species ? c.species.stage_label : WG.pretty(c ? c.cls : ''); };   // "Drone" for a monster, "Swordsman" for a human
   WG.kindWord = function () { return WG.isMonster() ? 'Species' : 'Class'; };
+  // A player's monster is underground until it has beaten the last warden (state.depths, depths.view); the Depths view stays up until the emergence screen has been read.
+  WG.isBelow = function () { const d = WG.state && WG.state.depths; return !!(d && !d.emerged); };
+  WG.inDepths = function () { const d = WG.state && WG.state.depths; return !!(d && (!d.emerged || !d.told)); };
 
   // A fallen character's note (the engine's fallen_note, or the "fallen" note of the log and the journal): who fell, where, when, how, and what
   // the engine summed up. `actions` is the buttons the caller offers (a new game, a new character), or nothing.

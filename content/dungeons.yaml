@@ -486,4 +486,96 @@ themes:
 # Labyrinth themes: the themes of a labyrinth's floors (docs/LABYRINTHS.md), never drawn by a god and never found in a world's dungeons. A floor's monsters are
 # line monsters, not flat numbers: `room_monsters` lists "line/stage" (or "line/stage@level") and the theme's `boss` is {label, line, stage, level}. The room
 # carries that line, stage and level and its foe is built the way a hunt builds a creature (dungeon.py, combat.combatant_of_monster). `rank` names the floor's rank.
-labyrinth_themes: {}
+labyrinth_themes:
+  # The Depths (docs/LABYRINTHS.md): four floors, F, E, D and C. Each day a floor rolls one of the themes of its rank (depths.py). A theme is a few line monsters of that
+  # rank for its rooms and a floor boss that is one of them under a name. Foe levels and floor strength are config `depths.floors`; the floor's warden is another matter.
+  depths_f_nest:
+    label: The Nest
+    rank: F
+    room_monsters: ["marrow_brood/larva", "ant_larva/ant_larva"]
+    boss: {label: the Gorged Larva, line: marrow_brood, stage: larva}
+  depths_f_seep:
+    label: The Seep
+    rank: F
+    room_monsters: ["blue_slime/blue_slime", "undead_spirit/spirit"]
+    boss: {label: the Great Blue Ooze, line: blue_slime, stage: blue_slime}
+  depths_f_den:
+    label: The Den
+    rank: F
+    room_monsters: ["cat_line/kitten", "serpent_line/serpent_hatchling"]
+    boss: {label: the Alpha Kitten, line: cat_line, stage: kitten}
+  depths_f_flicker:
+    label: The Flicker
+    rank: F
+    room_monsters: ["elemental_line/spark", "undead_spirit/spirit"]
+    boss: {label: the Bright Spark, line: elemental_line, stage: spark}
+  depths_e_hive:
+    label: The Hive Tunnels
+    rank: E
+    room_monsters: ["marrow_brood/drone", "ant_worker/worker_ant", "ant_soldier/soldier_ant"]
+    boss: {label: the Tunnel Captain, line: ant_soldier, stage: soldier_ant}
+  depths_e_ooze:
+    label: The Ooze Pits
+    rank: E
+    room_monsters: ["green_slime/green_slime", "red_slime/red_slime", "yellow_slime/yellow_slime"]
+    boss: {label: the Seething Slime, line: red_slime, stage: red_slime}
+  depths_e_bones:
+    label: The Bone Gallery
+    rank: E
+    room_monsters: ["skeleton/skeleton", "zombie/zombie"]
+    boss: {label: the Rattling Marshal, line: skeleton, stage: skeleton}
+  depths_e_web:
+    label: The Web Warren
+    rank: E
+    room_monsters: ["spinner_brood/web_drone", "stalker_brood/nymph", "burrower_brood/burrow_grub"]
+    boss: {label: the Web Spinner, line: spinner_brood, stage: web_drone}
+  depths_e_burrow:
+    label: The Gnawed Burrow
+    rank: E
+    room_monsters: ["worm/giant_worm", "grasshopper/giant_grasshopper", "evil_chicken/evil_chicken"]
+    boss: {label: the Cockerel Tyrant, line: evil_chicken, stage: evil_chicken}
+  depths_d_hive:
+    label: The Hive Galleries
+    rank: D
+    room_monsters: ["marrow_brood/warrior", "ant_scout/scout_ant"]
+    boss: {label: the Hive Marshal, line: marrow_brood, stage: warrior}
+  depths_d_stalk:
+    label: The Stalking Ground
+    rank: D
+    room_monsters: ["cat_line/stalking_cat", "stalker_brood/lurker", "serpent_line/adder"]
+    boss: {label: the Stalking Terror, line: cat_line, stage: stalking_cat}
+  depths_d_crypt:
+    label: The Hollow Crypt
+    rank: D
+    room_monsters: ["skeleton/skeleton_knight", "zombie/zombie_hunk", "elemental_line/wisp"]
+    boss: {label: the Hollow Knight, line: skeleton, stage: skeleton_knight}
+  depths_d_warren:
+    label: The Silk Warren
+    rank: D
+    room_monsters: ["burrower_brood/mound_back", "worm/bully_worm", "spinner_brood/silk_spinner"]
+    boss: {label: the Mound King, line: burrower_brood, stage: mound_back}
+  depths_d_roost:
+    label: The Stone Roost
+    rank: D
+    room_monsters: ["evil_chicken/cockatrice", "serpent_line/adder", "worm/bully_worm"]
+    boss: {label: the Roost-Lord, line: evil_chicken, stage: cockatrice}
+  depths_c_deep:
+    label: The Black Deep
+    rank: C
+    room_monsters: ["black_slime/black_slime", "white_slime/white_slime", "green_slime/silver_slime"]
+    boss: {label: the Black Tide, line: black_slime, stage: black_slime}
+  depths_c_brood:
+    label: The Brood Chambers
+    rank: C
+    room_monsters: ["marrow_brood/spitter", "ant_worker/juvenile_queen", "burrower_brood/tunneler"]
+    boss: {label: the Brood Princess, line: ant_worker, stage: juvenile_queen}
+  depths_c_hunt:
+    label: The Pale Hunt
+    rank: C
+    room_monsters: ["cat_line/sabre_cat", "stalker_brood/ambusher", "spinner_brood/venom_weaver"]
+    boss: {label: the Pale Sabre, line: cat_line, stage: sabre_cat}
+  depths_c_roost:
+    label: The Dread Roost
+    rank: C
+    room_monsters: ["evil_chicken/basilisk", "grasshopper/devil_hopper", "burrower_brood/tunneler"]
+    boss: {label: the Dread Basilisk, line: evil_chicken, stage: basilisk}

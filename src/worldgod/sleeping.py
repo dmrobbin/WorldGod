@@ -91,8 +91,8 @@ def start_open_rest(world, content, person) -> dict:
     """Hold the character for an hour, for nothing: what they get back (half an inn's share) is given when it ends (activities.finish)."""
     from . import activities
     cfg = rest_hour(content)
-    share = open_share(content)
-    out = activities.begin(world, content, person, "rest", costs.beats_of(content, "rest_open"), "Resting in the open", "", paid=0.0,
+    share = 1.0 if depths_below(person) else open_share(content)   # the Depths' rest area is a proper resting place: an hour there gives what an inn's hour does
+    out = activities.begin(world, content, person, "rest", costs.beats_of(content, "rest_open"), "Resting in the open" if share < 1.0 else "Resting in the rest area", "", paid=0.0,
                            heal=cfg["heal"] * share, mana=cfg["mana"] * share, said="gets up after an hour's rest in the open.")
     return {"rest_until": out["until"]}
 
@@ -106,6 +106,12 @@ def start_rest(world, content, person) -> dict:
     transfer(world, person_account(world, person), person_account(world, keeper), cfg["fee"], "an hour's rest at the inn")
     out = activities.begin(world, content, person, "rest", int(cfg["beats"]), f"Resting at {world.places[person.place].name}", keeper.id, paid=cfg["fee"])
     return {"rest_until": out["until"]}
+
+
+def depths_below(person) -> bool:
+    """Whether a player's monster is in the Depths (depths.py): it has no inn, no home and no town."""
+    from . import depths
+    return depths.is_below(person)
 
 
 def is_asleep(person) -> bool:
@@ -136,6 +142,11 @@ def can_sleep(world, content, person, at: str, beat: int) -> str:
         return "they are already asleep"
     if person.trip is not None:
         return "they are on a trip"
+    if at == "depths":  # a monster of the Depths beds down in its floor's rest area: free, and only there (depths.py)
+        from . import depths
+        return "" if depths.is_below(person) else "you can only sleep here in the Depths"
+    if depths_below(person):
+        return "there is no inn in the Depths: bed down in the rest area"
     if at == "inn":
         if not lodging_here(world, content, person):
             return "you can only sleep at an inn"
@@ -179,6 +190,12 @@ def menu_rows(world, content, person, beat: int) -> list:
     cannot be done what is missing and the next step. Nothing is changed."""
     from . import costs, playerchar, refusals
     from .help import intent_line as help_line
+    if depths_below(person):  # a monster of the Depths has one bed: the rest area's
+        why = can_sleep(world, content, person, "depths", beat)
+        wake = schedule.calendar_at(wake_beat(content, beat + 1), content).clock
+        return [{"action": "sleep_at_depths", "label": "slept in the rest area", "target": None, "target_name": "", "verb": f"Sleep here until {wake}", "eligible": not why,
+                 "reason": why, "time": {"kind": "timed", "beats": wake_beat(content, beat + 1) - (beat + 1), "label": costs.duration_label(wake_beat(content, beat + 1) - (beat + 1), content)},
+                 "cost": costs.cost_block(content), "where": "depths", "group": "service", "intent": {"kind": "sleep", "at": "depths"}, "help": "", "missing": [], "next_step": None}]
     offer = options(world, content, person, beat)
     rows = []
     for at in ("inn", "home"):
@@ -216,7 +233,7 @@ def go_to_bed(world, content, person, at: str, beat: int) -> str:
         transfer(world, ("person", person.id), ("person", keeper.id), fee(content), "a room at the inn")
     person.asleep_until = wake_beat(content, beat)
     world.events.append(Event(cycle=beat, kind="sleep", actor=person.id, action="sleep",
-                              text=f"{person.name} goes to bed at {'the inn' if at == 'inn' else 'home'}, until "
+                              text=f"{person.name} goes to bed at {'the inn' if at == 'inn' else 'home' if at == 'home' else 'the rest area'}, until "
                                    f"{schedule.calendar_at(person.asleep_until, content).clock}."))
     return ""
 

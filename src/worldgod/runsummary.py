@@ -13,6 +13,9 @@ from . import help as help_text
 
 
 def _name(content, record: dict) -> str:
+    if record.get("depths"):   # a floor of the Depths, or a warden's hall (depths.py)
+        rank = record["depths"]["rank"]
+        return f"the {rank} warden's hall" if record["depths"]["what"] == "warden" else f"the {rank} floor of the Depths"
     theme = content.dungeons["themes"].get(record.get("theme"), {})
     return string.capwords(theme.get("label", str(record.get("theme", "")).replace("_", " ")))
 
@@ -62,6 +65,11 @@ def summary(world, content, person, record: dict) -> dict:
     progress = rank_progress(content, person, record) if person.id in (record.get("coin_by") or {}) else None
 
     title = {"cleared": f"Cleared {name}.", "retreated": f"You pulled out of {name}.", "wiped": f"The party was beaten in {name}."}.get(outcome, f"{name}: {outcome}.")
+    depths = record.get("depths")
+    if depths:   # a labyrinth's run: the floor, or the warden who keeps the way down
+        title = {"floor": {"cleared": f"The {depths['rank']} floor is clear for today.", "retreated": f"You went back to the rest area.", "wiped": f"The {depths['rank']} floor beat you."},
+                 "warden": {"cleared": "The warden falls." + (" The way to the surface is open." if record.get("emerged") else f" The way down to the {record['opened']} floor is open." if record.get("opened") else ""),
+                            "retreated": "You turned back.", "wiped": "The warden beat you."}}[depths["what"]].get(outcome, f"{name}: {outcome}.")
     lines = [title]
     if outcome == "wiped" and not died:
         lines.append("Everyone was carried out alive.")
@@ -70,7 +78,13 @@ def summary(world, content, person, record: dict) -> dict:
         paid.append(f"{counter.amount(coin)} coin")
     if xp >= 0.5:
         paid.append(f"{counter.amount(xp)} experience")
-    lines.append("You got " + " and ".join(paid) + "." if paid else "You got no coin or experience from it.")
+    biomass = float(record.get("biomass") or 0.0)
+    if depths:   # nothing underground pays coin: experience and bio-mass are the reward
+        if biomass >= 0.05:
+            paid.append(f"{counter.amount(biomass)} bio-mass")
+        lines.append("You got " + " and ".join(paid) + "." if paid else "You got no experience or bio-mass from it.")
+    else:
+        lines.append("You got " + " and ".join(paid) + "." if paid else "You got no coin or experience from it.")
     if loot:
         lines.append(("You carry out " if record.get("kept") else "The market takes ") + ", ".join(f"{l['label'].lower()} x{counter.amount(l['amount'])}" for l in loot) + ".")
     if opened or skipped:
@@ -97,7 +111,9 @@ def summary(world, content, person, record: dict) -> dict:
                 "from": schedule.calendar_at(away["entered"], content).label, "to": schedule.calendar_at(away["returned"], content).label,
                 "news": list(away.get("news") or [])}
         lines.insert(1, f"You were away {gone['label']}.")
-    return {"dungeon": name, "rank": record.get("dungeon_rank", ""), "outcome": outcome, "title": title, "away": gone,
+    if depths:
+        progress = None
+    return {"dungeon": name, "rank": record.get("dungeon_rank", ""), "outcome": outcome, "title": title, "away": gone, "biomass": round(biomass, 1), "depths": bool(depths),
             "rooms": {"cleared": record.get("rooms_cleared", 0), "seen": len([r for r in rooms if r.get("kind") != "start"])}, "coin": round(coin, 1), "xp": round(xp, 1),
             "loot": loot, "kept": bool(record.get("kept")), "chests": {"opened": opened, "skipped": skipped, "items": items}, "fell": fell + (["You"] if me_down else []),
             "died": died, "hurt": hurt + (["You"] if me_hurt else []), "rank_progress": progress, "lines": lines, "beat": record.get("cycle", 0)}

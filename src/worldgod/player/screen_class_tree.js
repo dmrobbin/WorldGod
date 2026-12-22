@@ -36,7 +36,7 @@
 
     const needText = n => n.needs.length ? n.needs.map(x => x.text).join(', ') : (n.tier === 'basic' ? W.start : n.requires.join(' '));
     const label = n => n.label + ', ' + tierOf(n).toLowerCase() + (n.needs.length ? ', needs ' + needText(n) : '') + (n.current ? ', ' + W.current : n.qualifies ? ', you qualify now' : '');
-    const kidsWord = n => { const e = n.children.filter(k => k.tier === 'epic').length; return e ? e + ' epic' : n.children.length + ' more'; };
+    const kidsWord = n => { const e = opt.tiers ? 0 : n.children.filter(k => k.tier === 'epic').length; return e ? e + ' epic' : n.children.length + ' more'; };   // a monster's tree has no epic classes: it says "more"
 
     function nodeHtml(n, level) {
       const isOpen = open.has(n.id), kids = n.children;
