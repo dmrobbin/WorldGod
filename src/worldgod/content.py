@@ -254,6 +254,20 @@ def validate_content(c: Content) -> list[str]:
                 slots = {m["slot"] for m in (c.mutations or {}).values() if m.get("family") in fams and m.get("tier", 1) in want.get("tiers", [1]) and not m.get("exclusive")}
                 if len(slots) < max(want.get("count", [0, 0])):
                     errors.append(f"dungeon theme {tid}: its boss's mutation families give only {len(slots)} body slots, fewer than the {max(want['count'])} a boss may grow")
+    for tid, theme in (dungeons.get("labyrinth_themes") or {}).items():   # a labyrinth's floor: line monsters, a rank, a boss that is a line stage too
+        if theme.get("rank") not in c.config.get("ranks", {}).get("letters", []):
+            errors.append(f"labyrinth theme {tid}: needs a rank")
+        entries = [*theme.get("room_monsters", []), *(theme.get("boss_adds") or []), theme.get("boss", {})]
+        if not theme.get("room_monsters") or not isinstance(theme.get("boss"), dict) or not theme["boss"].get("line"):
+            errors.append(f"labyrinth theme {tid}: needs room_monsters and a boss naming a line and a stage")
+        for entry in entries:
+            if not entry:
+                continue
+            try:
+                from .dungeon import line_entry
+                line_entry(c, entry)
+            except (KeyError, ValueError) as err:
+                errors.append(f"labyrinth theme {tid}: {entry!r} is not a line monster ({err})")
     dcfg = c.config.get("dungeons", {})
     if dcfg.get("min_fights", 1) < 1 or dcfg.get("max_camps", 0) < 0 or dcfg.get("min_fights", 1) > dcfg.get("max_rooms", 99):
         errors.append("config dungeons: min_fights must be 1 or more (and no more than max_rooms) and max_camps 0 or more")

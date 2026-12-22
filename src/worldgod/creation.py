@@ -304,7 +304,8 @@ def starting_cards(content) -> dict:
     gear_cfg = content.config["gear"]
     untrained = (f"Anything else can be used, but a weapon you are not trained in counts for {round(gear_cfg['unskilled_weapon'] * 100)} percent of its worth "
                  f"and armour for {round(gear_cfg['unskilled_armour'] * 100)} percent.")
-    return {"default": cfg["start_class"], "classes": cards, "untrained": untrained}
+    from . import monster_player
+    return {"default": cfg["start_class"], "classes": cards, "untrained": untrained, "monsters": monster_player.cards(content)}   # a player may also begin as a monster (monster_player.py)
 
 
 def next_character_id(world, player_id: str) -> str:

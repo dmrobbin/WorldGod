@@ -36,9 +36,10 @@
     try { j = await WG.get('/api/player/tree?player=' + WG.PLAYER); } catch (error) { return; }
     if (!j.tree) { $('tree').innerHTML = '<div class="window-body">' + WG.empty('No skills to show', 'Create a character to see its skill tree.') + '</div>'; return; }
     const t = j.tree, p = t.progress;
+    $('treeHint').textContent = WG.isMonster() ? 'The skills of each stage you have been through, and of the one ahead. A skill is learned at its level; those of the next stage come when you evolve.' : 'Levels are grouped in tens for now. A group opens once its first skill is learned.';
     $('tree').innerHTML = '<div class="window-body"><p><strong>' + esc(t.branch.label) + '</strong> · learned ' + p.skills.length + ' skills' +
       (p.spell_picks ? ' · ' + p.spell_picks + ' spell pick(s) to spend' : '') + '</p></div>' +
-      '<h3 class="cmd-group-t">Shared ' + esc(t.family) + ' skills</h3>' + t.spine.map(nodeHtml).join('') +
+      (t.spine.length ? '<h3 class="cmd-group-t">Shared ' + esc(t.family) + ' skills</h3>' + t.spine.map(nodeHtml).join('') : '') +
       '<h3 class="cmd-group-t">' + esc(t.branch.label) + '</h3>' + t.branch.clusters.map(clusterHtml).join('');
   }
   WG.screens.skills = {onState: loadTree};

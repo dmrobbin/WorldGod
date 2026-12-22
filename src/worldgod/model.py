@@ -411,6 +411,9 @@ class Room:
     mutations: list = field(default_factory=list)  # a boss: the ids of the body-part mutations it grew (content/mutations.yaml), drawn when the dungeon is made. A save made before they existed has none
     hoard: bool = False   # a room that is not a treasure room but also holds treasure (its `coin`, paid after the trap and the foes)
     adds: list = field(default_factory=list)  # Rooms of kind encounter: the other foes that stand with this room's monster (dungeon.py `foes`). A save made before they existed has no `adds`: read it through dungeon.foes_of
+    line: str = ""        # a labyrinth's room (docs/LABYRINTHS.md): the monster line its foe is, and the stage and level it is built at (`wild._template`), as a hunt builds a creature. "" is a flat-number monster. A save made before them reads as ""
+    stage: str = ""
+    level: int = 0
 
 
 @dataclass

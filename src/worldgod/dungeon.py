@@ -15,6 +15,13 @@ meets them in that order, the trap first and the treasure last. The mixes are dr
 Monsters near the boss are tougher than those at the entrance (`ramp`). Every monster and the boss gives
 experience when it falls, scaled by strength.
 
+Labyrinth rooms: a theme's `room_monsters` (and its `boss`) may name a line monster instead of a flat-number one: "line/stage", or "line/stage@level"
+(a boss: {line, stage, level}). The room then carries `line`, `stage` and `level`, and its foe is built the way a hunt builds a creature
+(`wild._template`: the stage's stats, skills, passives, armour and body parts at that level; `combat.combatant_of_monster`). The room's own hp, attack,
+armour and speed are what that creature has, so a room of several foes can be made weaker by `foe_scale` as any room is, and its experience and loot are
+what a hunt of the same creature pays (`wild.stage_xp`, `wild.stage_drops`). A line room is not made stronger by the dungeon's strength or its ramp: its
+level is its strength. A theme of line rooms is a labyrinth theme (content/dungeons.yaml `labyrinth_themes`, never drawn by a god): see docs/LABYRINTHS.md.
+
 Foes: a monster room is one monster and, by the dungeon's rank, some others that stand with it (`foes` in config.yaml). A boss room is
 the boss and its retinue. When a room holds several, each is weaker than a lone monster would be (`foe_scale`), so the room is about as hard as
 before, and each gives a share of the experience and loot. The extra foes are drawn from their own random stream, so the layout of the rooms is the
@@ -59,7 +66,52 @@ def is_castle(content, rank: str) -> bool:
     return ranks.index(content, rank) >= ranks.index(content, content.config["castle"]["min_rank"])
 
 
-def _monster_room(theme_monsters: dict, mid: str, scale: float, strength: float) -> Room:
+def is_line_entry(mid: str) -> bool:
+    """Whether a theme's monster entry names a line monster ("line/stage" or "line/stage@level") and not a flat-number one."""
+    return "/" in mid
+
+
+def line_entry(content, mid) -> tuple[str, str, int | None]:
+    """(line id, stage id, level or None) of a line entry: a "line/stage[@level]" string or a {line, stage, level} dict (a boss). None for the level asks for
+    the stage's own (the level its `requires` names, or 1 for a line's first stage). Raises KeyError for a line or stage the content does not have."""
+    if isinstance(mid, dict):
+        line_id, stage_id, level = mid["line"], mid["stage"], mid.get("level")
+    else:
+        text, _, at = mid.partition("@")
+        line_id, _, stage_id = text.partition("/")
+        level = int(at) if at else None
+    stages = content.monsters[line_id]["stages"]
+    if not any(st["id"] == stage_id for st in stages):
+        raise KeyError(f"the line {line_id} has no stage {stage_id}")
+    return line_id, stage_id, (None if level is None else max(1, int(level)))
+
+
+def stage_rating(content, room) -> str:
+    """The rating (F to A) of the stage a labyrinth's room holds; "" for a flat-number room."""
+    if not getattr(room, "line", ""):
+        return ""
+    return next((st.get("rating", "") for st in content.monsters[room.line]["stages"] if st["id"] == room.stage), "")
+
+
+def _line_room(content, mid, kind: str = "encounter", level: int | None = None) -> Room:
+    """A room whose foe is a line's stage at a level (the entry's own, else `level`, else the stage's own), with the stats, experience and loot that creature
+    has (see the module's words). Its experience and loot are a lone creature's: `_scale_room` shares them when it stands with others."""
+    from . import wild
+    line_id, stage_id, at = line_entry(content, mid)
+    stages = content.monsters[line_id]["stages"]
+    index = next(i for i, st in enumerate(stages) if st["id"] == stage_id)
+    stage = stages[index]
+    level = at or level or max(1, int((stage.get("requires") or {}).get("level", 1)))
+    made = wild._template(content, line_id, index, level)
+    rating = stage.get("rating") or "F"
+    return Room(kind=kind, label=stage.get("label", stage_id), hp=made.max_hp, attack=made.attack, armour=made.armour, speed=made.speed,
+                loot=wild.stage_drops(content, line_id, stage_id, rating), xp=wild.stage_xp(content, level, rating),
+                line=line_id, stage=stage_id, level=level, row=made.row)
+
+
+def _monster_room(theme_monsters: dict, mid: str, scale: float, strength: float, content=None, level: int | None = None) -> Room:
+    if is_line_entry(mid):
+        return _line_room(content, mid, "encounter", level)  # a labyrinth's room: its level is its strength
     m = theme_monsters[mid]
     # strength raises hit points and attack; armour stays as the monster's own, so a stronger dungeon is not
     # one that cannot be hurt at all
@@ -114,7 +166,8 @@ def _scale_for(table: dict, count: int) -> dict:
     return table[str(min(count, max(int(k) for k in table)))]
 
 
-def add_foes(cfg: dict, theme: dict, monsters: dict, room: Room, lead: str | None, rank: str, scale: float, strength: float, rng: random.Random) -> None:
+def add_foes(cfg: dict, theme: dict, monsters: dict, room: Room, lead: str | None, rank: str, scale: float, strength: float, rng: random.Random,
+             content=None, level: int | None = None) -> None:
     """Give a monster room (or a boss room) the foes that stand with it, and make the group weaker to match. `lead` is the monster the room was made
     from (None for a boss: its retinue is `boss_adds`, or else the theme's room monsters). Each add is that monster again or, by `mixed_chance`, a
     different one from the pool. Does nothing when the dungeon's rank gives this kind of room no adds."""
@@ -137,7 +190,7 @@ def add_foes(cfg: dict, theme: dict, monsters: dict, room: Room, lead: str | Non
             mids.append(lead)
     share = _scale_for(foes_cfg["foe_scale"], len(mids) + 1)
     for mid in mids:
-        add = _monster_room(monsters, mid, scale, strength)
+        add = _monster_room(monsters, mid, scale, strength, content, level)
         _scale_room(add, share)
         room.adds.append(add)
     _scale_room(room, _scale_for(foes_cfg["boss_foe_scale" if boss else "foe_scale"], len(mids) + 1))
@@ -149,7 +202,8 @@ def _scale_at(cfg: dict, strength: float, index: int, count: int) -> float:
     return strength * (1 + cfg["ramp"] * depth)
 
 
-def _keep_the_rules(content, cfg: dict, theme: dict, monsters: dict, rooms: list, safe: int, count: int, strength: float, rank: str, stream: str) -> None:
+def _keep_the_rules(content, cfg: dict, theme: dict, monsters: dict, rooms: list, safe: int, count: int, strength: float, rank: str, stream: str,
+                    level: int | None = None) -> None:
     """Make the rooms before the boss keep the layout rules (see the module's words), in place. Rooms are turned into encounters (drawn from the theme's
     room monsters, with their foes, on a random stream of their own) or, for a surplus of safe rooms, into treasure rooms."""
     fix, fix_foes = random.Random(stream), random.Random(stream + ":foes")
@@ -157,8 +211,8 @@ def _keep_the_rules(content, cfg: dict, theme: dict, monsters: dict, rooms: list
     def fight_at(index: int) -> None:
         scale = _scale_at(cfg, strength, index, count)
         mid = fix.choice(theme["room_monsters"])
-        rooms[index] = _monster_room(monsters, mid, scale, strength)
-        add_foes(cfg, theme, monsters, rooms[index], mid, rank, scale, strength, fix_foes)
+        rooms[index] = _monster_room(monsters, mid, scale, strength, content, level)
+        add_foes(cfg, theme, monsters, rooms[index], mid, rank, scale, strength, fix_foes, content, level)
 
     camps = [i for i, r in enumerate(rooms) if r.kind == "camp"]
     if camps and not any(r.kind == "encounter" for r in rooms[:camps[0]]):
@@ -211,13 +265,20 @@ def boss_mutations(content, cfg: dict, boss: dict, rng: random.Random) -> list[s
     return chosen
 
 
+def theme_of(content, theme_id: str) -> dict:
+    """A theme by id: one of the world's dungeon themes, or a labyrinth theme (content/dungeons.yaml `labyrinth_themes`)."""
+    data = content.dungeons
+    return data["themes"][theme_id] if theme_id in data["themes"] else data["labyrinth_themes"][theme_id]
+
+
 def generate(content, theme_id: str, spend: float, seed: str, dungeon_id: str,
-             god: str = "", created: int = 0) -> Dungeon:
-    """Make a dungeon of the given theme. Deterministic for a given seed and dungeon id."""
+             god: str = "", created: int = 0, foe_level: int | None = None) -> Dungeon:
+    """Make a dungeon of the given theme. Deterministic for a given seed and dungeon id. `foe_level` is the level the theme's line monsters are built at
+    when their entry names none (the stage's own level when this is None too); a flat-number theme ignores it."""
     cfg = content.config["dungeons"]
     castle_cfg = content.config["castle"]
     data = content.dungeons
-    theme = data["themes"][theme_id]
+    theme = theme_of(content, theme_id)
     monsters = data["monsters"]
     rng = random.Random(f"{seed}:dungeon:{dungeon_id}")
     foe_rng = random.Random(f"{seed}:dungeon:{dungeon_id}:foes")  # the extra foes, apart from the layout
@@ -238,8 +299,8 @@ def generate(content, theme_id: str, spend: float, seed: str, dungeon_id: str,
             kind = "camp"  # a safe room, whatever the dice say
         if kind == "encounter":
             mid = rng.choice(theme["room_monsters"])
-            rooms.append(_monster_room(monsters, mid, scale, strength))
-            add_foes(cfg, theme, monsters, rooms[-1], mid, rank, scale, strength, foe_rng)
+            rooms.append(_monster_room(monsters, mid, scale, strength, content, foe_level))
+            add_foes(cfg, theme, monsters, rooms[-1], mid, rank, scale, strength, foe_rng, content, foe_level)
         elif kind == "trap":
             rooms.append(Room(kind="trap", label="a trap", damage=cfg["trap_damage"] * scale))
         elif kind == "camp":
@@ -247,7 +308,7 @@ def generate(content, theme_id: str, spend: float, seed: str, dungeon_id: str,
         else:
             rooms.append(Room(kind="treasure", label="a treasure room"))
 
-    _keep_the_rules(content, cfg, theme, monsters, rooms, safe, count, strength, rank, f"{seed}:dungeon:{dungeon_id}:rules")
+    _keep_the_rules(content, cfg, theme, monsters, rooms, safe, count, strength, rank, f"{seed}:dungeon:{dungeon_id}:rules", foe_level)
     _mix_rooms(cfg, rooms, strength, count, random.Random(f"{seed}:dungeon:{dungeon_id}:mix"))
 
     vault_coin = 0.0
@@ -255,9 +316,9 @@ def generate(content, theme_id: str, spend: float, seed: str, dungeon_id: str,
         scale = strength * (1 + cfg["ramp"])
         for _ in range(castle_cfg["guard_rooms"]):  # sealed guard rooms: the monsters carry extra loot
             mid = rng.choice(theme["room_monsters"])
-            guard = _monster_room(monsters, mid, scale, strength)
+            guard = _monster_room(monsters, mid, scale, strength, content, foe_level)
             guard.locked = True
-            add_foes(cfg, theme, monsters, guard, mid, rank, scale, strength, foe_rng)
+            add_foes(cfg, theme, monsters, guard, mid, rank, scale, strength, foe_rng, content, foe_level)
             for foe in foes_of(guard):  # every guard in the room carries the extra loot
                 foe.loot = {k: v * castle_cfg["guard_loot"] for k, v in foe.loot.items()}
             rooms.append(guard)
@@ -266,12 +327,18 @@ def generate(content, theme_id: str, spend: float, seed: str, dungeon_id: str,
 
     boss = theme["boss"]
     boss_scale = strength * cfg["boss_scale"]
-    rooms.append(Room(kind="boss", label=boss["label"], hp=boss["hp"] * boss_scale,
-                      attack=boss["attack"] * boss_scale, armour=boss["armour"],
-                      speed=boss["speed"], loot=dict(boss.get("loot", {})),
-                      xp=boss.get("xp", 0) * strength, locked=is_castle(content, rank)))
-    add_foes(cfg, theme, monsters, rooms[-1], None, rank, strength * (1 + cfg["ramp"]), strength, foe_rng)  # the boss's retinue
-    rooms[-1].mutations = boss_mutations(content, cfg, boss, random.Random(f"{seed}:dungeon:{dungeon_id}:mutations"))
+    if boss.get("line"):  # a labyrinth's boss: a line monster at a level, with the body parts of its stages (no mutations are drawn for it)
+        lead = _line_room(content, boss, "boss", foe_level)
+        lead.label, lead.locked = boss.get("label") or lead.label, is_castle(content, rank)
+        rooms.append(lead)
+    else:
+        rooms.append(Room(kind="boss", label=boss["label"], hp=boss["hp"] * boss_scale,
+                          attack=boss["attack"] * boss_scale, armour=boss["armour"],
+                          speed=boss["speed"], loot=dict(boss.get("loot", {})),
+                          xp=boss.get("xp", 0) * strength, locked=is_castle(content, rank)))
+    add_foes(cfg, theme, monsters, rooms[-1], None, rank, strength * (1 + cfg["ramp"]), strength, foe_rng, content, foe_level)  # the boss's retinue
+    if not boss.get("line"):
+        rooms[-1].mutations = boss_mutations(content, cfg, boss, random.Random(f"{seed}:dungeon:{dungeon_id}:mutations"))
 
     # The rest of the treasure is shared out in full: half over the open treasure rooms, and the boss keeps the other
     # half. With no open treasure rooms the boss keeps all of it. The vault has already taken its share.

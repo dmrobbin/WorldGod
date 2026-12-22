@@ -607,7 +607,7 @@ def refresh_name(content, person) -> None:
     adjectives of its body parts, in the order they were grown, as in gliding-hooked-raking), and its base (its current
     form, such as Basilisk). A creature with no line keeps its name."""
     line = content.monsters.get(getattr(person, "monster_line", "") or "")
-    if line is None:
+    if line is None or getattr(person, "controlled_by", ""):   # a player's monster keeps the name its player gave it
         return
     stage = current_stage(content, person) or {}
     adjectives = [content.mutations[m].get("adjective", content.mutations[m].get("label", m)).lower()
@@ -622,6 +622,8 @@ def evolve_monsters(world, content, cycle: int) -> None:
     """Each monster that is ready evolves, and the realm's record says so. A stage's branches are tried first, in order;
     the next stage of the monster's own line is the fallback."""
     for person in sorted(world.npcs.values(), key=lambda p: p.id):
+        if person.controlled_by:   # a player's monster evolves when its player chooses to, and picks its parts (monster_player.py); the world never does it for them
+            continue
         picked = branch_entry(content, person, cycle)
         if picked is not None:
             line_id, entry = picked

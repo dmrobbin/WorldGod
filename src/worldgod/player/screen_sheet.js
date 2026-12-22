@@ -25,7 +25,7 @@
       const resist = Object.keys(n.combat.resist || {});
       $('sheet').innerHTML =
         '<div class="window-body">' +
-        '<p><strong>' + esc(c.name) + '</strong>, ' + esc(WG.pretty(n.class)) + ', level ' + num(n.level) + ', rank ' + num(n.rank) + '.</p>' +
+        '<p><strong>' + esc(c.name) + '</strong>, ' + esc(n.species || WG.pretty(n.class)) + ', level ' + num(n.level) + ', rank ' + num(n.rank) + '.</p>' +
         '<dl class="facts" aria-label="Character">' +
         '<dt>Power</dt><dd class="num">' + num(n.power) + '</dd>' +
         '<dt>Coin</dt><dd class="num">' + esc(WG.purse(n.coin)) +

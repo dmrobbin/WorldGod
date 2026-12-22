@@ -320,6 +320,8 @@ default (`FORMAT_VERSION` 11).
 
 ### 3.12 The permanent dungeon: the Proving Halls (T14; Daryl, 2026-12-20)
 
+*Daryl calls a multi-floor chained dungeon a **labyrinth** (2026-12-22): the Proving Halls and the Depths (where a player monster begins) are the two. **T14a, line-monster rooms, is built** as step L1 of `docs/LABYRINTHS.md` (section 3 there): a theme's monsters name `line/stage[@level]`, the room carries `line`, `stage` and `level`, and the foe is built as a hunt builds one. The Halls' themes go in `content/dungeons.yaml` `labyrinth_themes`.*
+
 Daryl's problem in playtesting: he clears every dungeon in under 15 minutes and then has only roadside hunts to level and to test with. He wants a
 tool for **levelling and for testing fights against monster types and levels, and loot drops**, once G12's monsters exist to fill it. So it is the
 **last step of G12**, built after T13. It is a player tool: no CPU ever enters or sees it.

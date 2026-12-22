@@ -1430,3 +1430,28 @@ li[aria-selected="true"] > .ct-row { border-color: var(--line-hi); border-left-c
   .cmd-cols.has-book > .cmd-col:nth-child(odd) { border-left: 0; }
   .cmd-cols.has-book > .cmd-col:nth-child(n+3) { border-top: 1px solid var(--line); }
 }
+
+/* A player's monster (docs/LABYRINTHS.md): the creation tabs and species cards, the Species window and the Mutations window. Same frame, same tokens. */
+#cKinds { margin-bottom: var(--s3); }
+#menubarList > li[hidden] { display: none !important; }
+.cc-parts { margin-top: var(--s3); }
+.cc-parts > summary { cursor: pointer; font: 700 var(--fs-label) var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--accent); }
+.cc-parts .cc-facts { margin-top: var(--s2); }
+.cc-part { cursor: help; border-bottom: 1px dotted var(--line-hi); }
+.cc-part.is-excl { color: var(--ink); border-bottom-style: solid; }
+.sp-choices { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s3); }
+.sp-choice { display: grid; gap: var(--s2); padding: var(--s3); border: 1px solid var(--line); border-left: 3px solid var(--line); background: var(--panel-solid); }
+.sp-choice.is-ready { border-left-color: var(--good); }
+.sp-choice p { margin: 0; }
+.sp-needs { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: var(--fs-small); }
+.sp-needs .mk { display: inline-block; width: 1.2em; text-align: center; }
+.sp-needs .met { color: var(--good); }
+.sp-needs .unmet { color: var(--muted); }
+.sp-grants > summary { cursor: pointer; font-size: var(--fs-small); color: var(--accent); }
+.mu-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: var(--s2); }
+.mu-slot { display: grid; align-content: start; gap: var(--s1); padding: var(--s3); border: 1px solid var(--line); border-left: 3px solid var(--line-hi); background: var(--panel-solid); min-width: 0; }
+.mu-slot.is-empty { border-left-style: dashed; border-left-color: var(--line); background: transparent; }
+.mu-slot.is-graft { border-left-color: var(--accent); }
+.mu-none { color: var(--muted); font-size: var(--fs-small); }
+.mu-part { overflow-wrap: anywhere; }
+.mu-text { color: var(--muted); }

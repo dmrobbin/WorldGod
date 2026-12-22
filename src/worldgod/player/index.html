@@ -96,13 +96,21 @@
           <div class="window-body">
             <div id="fallenBox" class="stack" hidden></div>
             <p id="cIntro" class="hint" hidden></p>
-            <p class="hint">Choose your starting class. You can learn others later.</p>
+            <div class="tabs" role="tablist" aria-label="What to create" id="cKinds">
+              <button type="button" class="tab" role="tab" id="cKindHuman" data-kind="human" aria-selected="true">Create a character</button>
+              <button type="button" class="tab" role="tab" id="cKindMonster" data-kind="monster" aria-selected="false" tabindex="-1">Create a monster</button>
+            </div>
+            <p class="hint" id="cHint">Choose your starting class. You can learn others later.</p>
             <div class="fields">
               <label class="field"><span>Name</span><input id="cName" type="text" value="Adventurer" maxlength="40" autocomplete="off"></label>
             </div>
-            <fieldset class="class-picker">
+            <fieldset class="class-picker" id="cClassBox">
               <legend class="lab">Class</legend>
               <div id="cClasses" class="class-list" role="radiogroup" aria-label="Class"></div>
+            </fieldset>
+            <fieldset class="class-picker" id="cMonsterBox" hidden>
+              <legend class="lab">Species</legend>
+              <div id="cMonsters" class="class-list" role="radiogroup" aria-label="Species"></div>
             </fieldset>
             <div class="row"><button id="cMake" type="button" class="btn primary">Create character</button></div>
             <p id="createMsg" class="msg" role="status" aria-live="polite"></p>
@@ -191,6 +199,22 @@
         </div></div>
       </section>
 
+      <!-- Species: a monster's class window (monster_player.species_view) -->
+      <section class="view" id="win-species" data-window="Species" hidden aria-labelledby="speciesTitle">
+        <div class="window cool"><div class="in">
+          <h2 class="window-head" id="speciesTitle" tabindex="-1">Your species</h2>
+          <div id="species"><div class="window-body"><p class="hint">Loading...</p></div></div>
+        </div></div>
+      </section>
+
+      <!-- Mutations: a monster's equipment window (monster_player.mutations_view) -->
+      <section class="view" id="win-mutations" data-window="Mutations" hidden aria-labelledby="mutationsTitle">
+        <div class="window cool"><div class="in">
+          <h2 class="window-head" id="mutationsTitle" tabindex="-1">Your mutations</h2>
+          <div id="mutations"><div class="window-body"><p class="hint">Loading...</p></div></div>
+        </div></div>
+      </section>
+
       <!-- Actions -->
       <section class="view" id="win-menu" data-window="Actions" hidden aria-labelledby="menuTitle">
         <div class="window cool"><div class="in">
@@ -208,7 +232,7 @@
       <section class="view" id="win-tree" data-window="Skills" hidden aria-labelledby="treeTitle">
         <div class="window cool"><div class="in">
           <h2 class="window-head" id="treeTitle" tabindex="-1">Skills</h2>
-          <div class="window-body"><p class="hint">Levels are grouped in tens for now. A group opens once its first skill is learned.</p></div>
+          <div class="window-body"><p class="hint" id="treeHint">Levels are grouped in tens for now. A group opens once its first skill is learned.</p></div>
           <div id="tree"></div>
         </div></div>
       </section>
@@ -661,8 +685,8 @@
         <h2 class="window-head" id="moreTitle" tabindex="-1">More</h2>
         <ul class="rows more-rows">
           <li class="more-phone"><button type="button" class="row-btn no-icon" data-more-slot="journal"><span class="t"><b>Journal</b><small>Now, heard, foes and reading, dungeons, log</small></span><span class="go">Open</span></button></li>
-          <li class="more-phone"><button type="button" class="row-btn no-icon" data-more-slot="party"><span class="t"><b>Party</b><small>Who goes with you, and the people you have met</small></span><span class="go">Open</span></button></li>
-          <li><button type="button" class="row-btn no-icon" data-more-win="win-travel"><span class="t"><b>Travel and sleep</b><small>Where to go, and where to sleep</small></span><span class="go">Open</span></button></li>
+          <li class="more-phone" data-human-only><button type="button" class="row-btn no-icon" data-more-slot="party"><span class="t"><b>Party</b><small>Who goes with you, and the people you have met</small></span><span class="go">Open</span></button></li>
+          <li data-human-only><button type="button" class="row-btn no-icon" data-more-win="win-travel"><span class="t"><b>Travel and sleep</b><small>Where to go, and where to sleep</small></span><span class="go">Open</span></button></li>
           <li id="moreWorldItem" hidden><button type="button" class="row-btn no-icon" data-more-win="win-menu"><span class="t"><b>Actions</b><small>Everything your character can do, with what each takes</small></span><span class="go">Open</span></button></li>
           <li><button type="button" class="row-btn no-icon" data-more-win="win-wait"><span class="t"><b>Wait</b><small>An hour, until morning, or a time of your own</small></span><span class="go">Open</span></button></li>
           <li><button type="button" class="row-btn no-icon" data-more-win="win-rest"><span class="t"><b>Rest</b><small>Rest until you are healed, rested or it is morning</small></span><span class="go">Open</span></button></li>
@@ -754,6 +778,8 @@
 <script src="/play/screen_pack.js"></script>
 <script src="/play/screen_log.js"></script>
 <script src="/play/screen_equip.js"></script>
+<script src="/play/screen_species.js"></script>
+<script src="/play/screen_mutations.js"></script>
 <script src="/play/screen_party.js"></script>
 <script src="/play/screen_people_met.js"></script>
 <script src="/play/screen_rest.js"></script>

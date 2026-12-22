@@ -215,9 +215,13 @@ def player_menu(world: World, content, person, adventure: bool = False) -> list[
     filtered: `available_actions`, which the autopilot and the CPU score, is not."""
     from . import costs
     hidden = set((content.config.get("menu") or {}).get("adventure_hides") or []) if adventure else set()
+    from .monster_player import allowed_actions
+    only = allowed_actions(content, person)   # a player's monster has a short menu of its own; a human has all of them
     entries = []
     for action_id in available_actions(person, world, content):
         if hidden and costs.group_of(content, action_id) in hidden:
+            continue
+        if only is not None and action_id not in only:
             continue
         action = content.actions[action_id]
         targets = _candidate_targets(action, person, world)

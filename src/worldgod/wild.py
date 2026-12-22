@@ -460,10 +460,29 @@ def kill_xp(content, person, rep: dict) -> float:
         return xp_rules.pay(content, person, xp_rules.foe_tier(content, rep["rating"], stage_level(content, rep["kind"], rep.get("stage"))))
     cfg = hunt_cfg(content)
     level = int(rep.get("level") or stage_level(content, rep["kind"], rep.get("stage")))
-    xp = xp_cost(level, content.config["character"]) * cfg["xp_level_share"] * cfg["xp_by_rating"][rep["rating"]] * (cfg["surprise_xp"] if rep["surprise"] else 1.0)
+    xp = stage_xp(content, level, rep["rating"]) * (cfg["surprise_xp"] if rep["surprise"] else 1.0)
     if person.level - level >= cfg["xp_gap"]["levels"]:
         xp *= cfg["xp_gap"]["share"]
     return xp
+
+
+def stage_xp(content, level: int, rating: str) -> float:
+    """What one creature of this level and rating is worth before a hunter's gap or a surprise is counted: a share of what the level costs to climb, times the
+    rating's multiplier (config wild.hunt). A labyrinth's room holds this as its experience (dungeon.py), so a floor pays what a hunt of the same foe does."""
+    from .character import xp_cost
+    cfg = hunt_cfg(content)
+    return xp_cost(level, content.config["character"]) * cfg["xp_level_share"] * cfg["xp_by_rating"][rating]
+
+
+def stage_drops(content, line_id: str, stage_id: str, rating: str) -> dict:
+    """The materials a creature of this line's stage leaves: the drops of the first wild entry (by id) that is that stage, times the rating's multiplier (as
+    `drops_of` has it for a hunt). Empty when no wild entry is that stage."""
+    cfg = hunt_cfg(content)
+    for kind in sorted(content.wild):
+        spec = content.wild[kind]
+        if spec.get("line") == line_id and spec.get("stage") == stage_id:
+            return {item: max(1, round(qty * cfg["drops_by_rating"][rating])) for item, qty in (spec.get("drops") or {}).items()}
+    return {}
 
 
 def fight_xp(content, person, members: list, share: float) -> float:

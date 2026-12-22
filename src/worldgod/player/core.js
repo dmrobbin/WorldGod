@@ -79,6 +79,11 @@
       '" title="' + WG.esc(step.label) + '" aria-label="' + WG.esc(verb + ': ' + step.label) + '">' + WG.esc(verb) + '</button>';
   };
 
+  // A player's monster has a species where a human has a class, and mutations where a human has equipment (docs/LABYRINTHS.md).
+  WG.isMonster = function () { const c = WG.state && WG.state.character; return !!(c && c.kind === 'monster'); };
+  WG.kindText = function (c) { return c && c.species ? c.species.stage_label : WG.pretty(c ? c.cls : ''); };   // "Drone" for a monster, "Swordsman" for a human
+  WG.kindWord = function () { return WG.isMonster() ? 'Species' : 'Class'; };
+
   // A fallen character's note (the engine's fallen_note, or the "fallen" note of the log and the journal): who fell, where, when, how, and what
   // the engine summed up. `actions` is the buttons the caller offers (a new game, a new character), or nothing.
   WG.fallenCard = function (n, actions) {

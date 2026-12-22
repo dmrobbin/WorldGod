@@ -8,6 +8,11 @@
   let defaultId = 'swordsman';
   let untrained = '';        // the one line for what a class is not trained in
   let intro = '';            // the welcome line of a new game (empty until it is written)
+  let monsters = [];         // the monster cards (monster_player.cards): the lines a player may begin as, each from its first stage
+  let monsterDefault = '';
+  let kind = 'human';        // what the player is creating: 'human' (a class) or 'monster' (a species)
+  const MONSTER_WORDS = {tree: 'Evolution tree', details: 'Stage details', start: 'The first stage', here: 'You are here', hereLong: 'This is your stage now.', current: 'your stage now', none: 'No further stages.'};
+  const MONSTER_TIERS = {basic: 'First stage', advanced: 'Evolution', epic: 'Later stage'};
 
   function abilityHtml(a) {
     return '<li><span><b>' + esc(a.label) + '</b> <small class="muted">' + esc(WG.pretty(a.kind)) + ' · level ' + esc(a.level) + '</small></span>' +
@@ -29,6 +34,57 @@
       (abilities.length ? '<span class="lab cc-lab">Abilities</span><ul class="cc-abilities">' + abilities.map(abilityHtml).join('') + '</ul>' : '') +
       '</span></label><div class="class-tree" data-tree="' + esc(c.id) + '"></div></div>';
   }
+  // A monster's card: the first stage it begins as, what it is, the body it starts with, its skills, the parts it can grow, and where it leads.
+  function partsHtml(groups) {
+    const total = groups.reduce((n, g) => n + g.parts.length, 0);
+    return '<details class="cc-parts"><summary>Parts it can grow (' + total + ')</summary><dl class="facts cc-facts">' + groups.map(g =>
+      '<dt>' + esc(g.label) + '</dt><dd>' + g.parts.map(p => '<span class="cc-part' + (p.exclusive ? ' is-excl' : '') + '" title="' + esc((p.text || '') + ' (tier ' + p.tier + (p.exclusive ? ', only its own stage' : '') + ')') + '">' + esc(p.label) + '</span>').join(', ') + '</dd>').join('') + '</dl></details>';
+  }
+  function monsterHtml(m) {
+    const facts = [];
+    if ((m.categories || []).length) facts.push('<dt>What it is</dt><dd>' + esc(m.categories.join(', ')) + '</dd>');
+    if ((m.strengths || []).length) facts.push('<dt>Strengths</dt><dd>' + esc(m.strengths.join(', ')) + '</dd>');
+    if ((m.slots || []).length) facts.push('<dt>Body</dt><dd>' + esc(m.slots.map(s => s.label).join(', ')) + '</dd>');
+    if ((m.ends || []).length) facts.push('<dt>It can become</dt><dd>' + esc(m.ends.join(', ')) + '</dd>');
+    const abilities = m.abilities || [];
+    return '<div class="class-row"><label class="choice class-card"><input type="radio" name="cMonster" value="' + esc(m.id) + '"' + (m.id === monsterDefault ? ' checked' : '') + '>' +
+      '<span class="t"><span class="cc-head"><b>' + esc(m.label) + '</b><small class="muted">' + esc(m.line_label) + ' · rank ' + esc(m.rating) + '</small></span>' +
+      (m.description ? '<small class="cc-desc">' + esc(m.description) + '</small>' : '') +
+      (facts.length ? '<dl class="facts cc-facts">' + facts.join('') + '</dl>' : '') +
+      (abilities.length ? '<span class="lab cc-lab">Skills</span><ul class="cc-abilities">' + abilities.map(abilityHtml).join('') + '</ul>' : '') +
+      ((m.parts || []).length ? partsHtml(m.parts) : '') +
+      '</span></label><div class="class-tree" data-tree="' + esc(m.id) + '"></div></div>';
+  }
+  function drawMonsters() {
+    const first = monsters.filter(m => m.id === monsterDefault), rest = monsters.filter(m => m.id !== monsterDefault);
+    $('cMonsters').innerHTML = first.concat(rest).map(monsterHtml).join('');
+    monsters.forEach(m => {
+      const el = $('cMonsters').querySelector('.class-tree[data-tree="' + m.id + '"]');
+      if (el && m.tree && WG.classTree) WG.classTree.mount(el, m.tree, {title: 'What ' + m.label + ' can become', detailOnSelect: true, words: MONSTER_WORDS, tiers: MONSTER_TIERS});
+    });
+  }
+  // The two things to create: a character (a class) or a monster (a species). The name box, the hint and the button follow the choice; the name kept is whatever was typed.
+  function setKind(k) {
+    kind = k;
+    $('cKinds').querySelectorAll('[role=tab]').forEach(b => { const on = b.dataset.kind === k; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
+    $('cClassBox').hidden = k !== 'human';
+    $('cMonsterBox').hidden = k !== 'monster';
+    $('cHint').textContent = k === 'monster' ? 'Choose what you begin as. You start at the bottom of the Depths, and grow by fighting and evolving.' : 'Choose your starting class. You can learn others later.';
+    $('cMake').textContent = k === 'monster' ? 'Create monster' : 'Create character';
+    const name = $('cName');
+    if (k === 'monster' && name.value === 'Adventurer') name.value = '';
+    if (k === 'human' && !name.value) name.value = 'Adventurer';
+    name.placeholder = k === 'monster' ? 'Name your monster' : '';
+    if (k === 'monster' && !$('cMonsters').children.length) drawMonsters();
+  }
+  $('cKinds').addEventListener('click', e => { const b = e.target.closest('[data-kind]'); if (b) setKind(b.dataset.kind); });
+  $('cKinds').addEventListener('keydown', e => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    const to = kind === 'human' ? 'monster' : 'human';
+    setKind(to);
+    $('cKinds').querySelector('[data-kind="' + to + '"]').focus();
+  });
   // The starting class comes first and is preselected, so the default is the first thing the player sees.
   function drawCards() {
     const first = cards.filter(c => c.id === defaultId), rest = cards.filter(c => c.id !== defaultId);
@@ -42,10 +98,17 @@
       if (el && c.tree && WG.classTree) WG.classTree.mount(el, c.tree, {title: 'Where ' + (c.label || c.id) + ' leads', detailOnSelect: true});
     });
   }
+  function takeMonsters(j) {
+    monsters = (j.monsters && j.monsters.monsters) || []; monsterDefault = (j.monsters && j.monsters.default) || '';
+    $('cMonsters').innerHTML = '';
+    $('cKindMonster').hidden = !monsters.length;
+    if (kind === 'monster') { if (monsters.length) drawMonsters(); else setKind('human'); }
+  }
   async function loadClasses() {
     const j = await WG.get('/api/player/options');
     cards = j.classes || []; untrained = j.untrained || '';
     if (j.default) defaultId = j.default;
+    takeMonsters(j);
     drawCards();
   }
 
@@ -54,7 +117,7 @@
     const j = await WG.post('/api/session/newgame', {});
     if (!j.ok) { WG.toast('The game did not start', j.error || 'Try again in a moment.', 'err'); return; }
     intro = j.intro || '';
-    if (j.classes && (j.classes.classes || []).length) { cards = j.classes.classes; defaultId = j.classes.default || defaultId; untrained = j.classes.untrained || ''; drawCards(); }
+    if (j.classes && (j.classes.classes || []).length) { cards = j.classes.classes; defaultId = j.classes.default || defaultId; untrained = j.classes.untrained || ''; takeMonsters(j.classes); drawCards(); }
     await WG.refresh();
   }
   WG.openCreate = function () { $('cName').focus(); return {ok: true, text: ''}; };
@@ -65,10 +128,11 @@
     if (e.target.closest('button[data-make]')) WG.openCreate();
   });
   $('cMake').addEventListener('click', async () => {
-    const pick = document.querySelector('input[name="cClass"]:checked');
-    if (!pick) { $('createMsg').textContent = 'Choose a class first.'; $('createMsg').className = 'msg bad'; return; }
+    const monster = kind === 'monster';
+    const pick = document.querySelector(monster ? 'input[name="cMonster"]:checked' : 'input[name="cClass"]:checked');
+    if (!pick) { $('createMsg').textContent = monster ? 'Choose what to begin as first.' : 'Choose a class first.'; $('createMsg').className = 'msg bad'; return; }
     $('cMake').disabled = true;
-    const j = await WG.post('/api/player/create', {player: WG.PLAYER, spec: {name: $('cName').value || 'Adventurer', classes: [pick.value]}});
+    const j = await WG.post('/api/player/create', {player: WG.PLAYER, spec: monster ? {name: $('cName').value, monster: pick.value} : {name: $('cName').value || 'Adventurer', classes: [pick.value]}});
     $('cMake').disabled = false;
     $('createMsg').textContent = j.ok ? 'Created. Choose an action.' : j.error;
     $('createMsg').className = 'msg ' + (j.ok ? 'good' : 'bad');

@@ -12,7 +12,7 @@ page runs it the way it runs any other next step. A character always has at leas
 """
 from __future__ import annotations
 
-from . import costs, counter, ranks, refusals, travel
+from . import costs, counter, monster_player, ranks, refusals, travel
 from .healing import wounds
 
 HURT_BELOW = 0.6   # the share of hit points under which mending is the next sensible thing
@@ -108,12 +108,14 @@ def goals(world, content, person, options: dict | None = None, offers: list | No
             out.append({"id": f"collect:{order['id']}", "text": f"Collect your {order['name']}" + (f" at the {order['where']}" if order["where"] else ""),
                         "step": order["step"] or {"kind": "action", "action": "collect_gear", "target": None, "label": "Collect it"}})
     dungeons = (options or {}).get("dungeons") or []
-    if counter.sign_on_cfg(content)["required"] and not counter.signed_on(person):
+    if monster_player.is_monster(person):   # a monster has no guild to sign on with, no board and no smith: its goals are its own (the labyrinth's, docs/LABYRINTHS.md)
+        pass
+    elif counter.sign_on_cfg(content)["required"] and not counter.signed_on(person):
         missing, step = refusals.enter_refusal(world, content, person, _any_dungeon(world), "sign on at the guild hall first")
         out.append({"id": "sign_on", "text": "Sign on with the adventurers' guild", "step": step})
     else:
         out.extend(_dungeon_goals(world, content, person, options or {}, dungeons))
-    for order in orders(world, content, person):
+    for order in (orders(world, content, person) if not monster_player.is_monster(person) else ()):
         if order["state"] != "ready to collect":
             ready = f", ready in about {order['ready_in']['label']}" if order.get("ready_in") else ""
             out.append({"id": f"wait:{order['id']}", "text": f"Your {order['name']} is with the smith{ready}", "step": order["step"]})
@@ -237,6 +239,8 @@ def _any_dungeon(world):
 
 def _idle(world, content, person) -> dict:
     """With nothing pressing, a suggestion: never an empty goal line."""
+    if monster_player.is_monster(person):
+        return {"id": "idle", "text": "Rest, grow stronger, and find your way", "step": {"kind": "info", "label": "Rest in the open"}}
     here = world.places.get(person.place)
     if here is not None and here.kind == "guild_hall" and "read_notice_board" in content.actions:
         info = costs.describe(world, content, person, "read_notice_board", None)

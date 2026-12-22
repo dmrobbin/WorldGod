@@ -11,9 +11,14 @@
   const FOLD_ABOVE = 8;       // a tree of more than this many classes folds the epic classes away
   let uid = 0;
 
+  // opt.tiers and opt.words rename what the tree calls things, so a monster's evolution tree reads as stages, not classes ("First stage", "Your stage now").
+  const WORDS = {tree: 'Class tree', details: 'Class details', start: 'A starting class', here: 'You are here', hereLong: 'This is your class now.', current: 'your class now', none: 'No advanced paths yet.'};
+
   function mount(el, tree, opt) {
     const u = 'ct' + (++uid);
     opt = opt || {};
+    const W = Object.assign({}, WORDS, opt.words || {});
+    const tierOf = n => (opt.tiers && opt.tiers[n.tier]) || TIER[n.tier] || n.tier;
     const byId = {}, parent = {};
     (function index(n, up) { byId[n.id] = n; parent[n.id] = up; n.children.forEach(k => index(k, n.id)); })(tree.root, null);
     // opt.detailOnSelect: the details panel stays shut (and nothing is marked selected) until the player picks a node, so a list of trees stays short.
@@ -29,13 +34,13 @@
     })(tree.root);
     keepOpen(tree.target);
 
-    const needText = n => n.needs.length ? n.needs.map(x => x.text).join(', ') : (n.tier === 'basic' ? 'A starting class' : n.requires.join(' '));
-    const label = n => n.label + ', ' + (TIER[n.tier] || n.tier).toLowerCase() + (n.needs.length ? ', needs ' + needText(n) : '') + (n.current ? ', your class now' : n.qualifies ? ', you qualify now' : '');
+    const needText = n => n.needs.length ? n.needs.map(x => x.text).join(', ') : (n.tier === 'basic' ? W.start : n.requires.join(' '));
+    const label = n => n.label + ', ' + tierOf(n).toLowerCase() + (n.needs.length ? ', needs ' + needText(n) : '') + (n.current ? ', ' + W.current : n.qualifies ? ', you qualify now' : '');
     const kidsWord = n => { const e = n.children.filter(k => k.tier === 'epic').length; return e ? e + ' epic' : n.children.length + ' more'; };
 
     function nodeHtml(n, level) {
       const isOpen = open.has(n.id), kids = n.children;
-      const tags = (n.current ? '<span class="tag">You are here</span>' : '') + (n.qualifies ? '<span class="tag done">Ready</span>' : '') + (n.id !== tree.root.id ? '<span class="tag dim">' + esc(TIER[n.tier] || n.tier) + '</span>' : '');
+      const tags = (n.current ? '<span class="tag">' + esc(W.here) + '</span>' : '') + (n.qualifies ? '<span class="tag done">Ready</span>' : '') + (n.id !== tree.root.id ? '<span class="tag dim">' + esc(tierOf(n)) + '</span>' : '');
       return '<li role="treeitem" id="' + u + '-' + esc(n.id) + '" data-id="' + esc(n.id) + '" aria-level="' + level + '" aria-selected="' + (n.id === sel) + '" tabindex="' + (n.id === focusId ? 0 : -1) + '"' +
         (kids.length ? ' aria-expanded="' + isOpen + '"' : '') + ' aria-label="' + esc(label(n)) + '">' +
         '<div class="ct-row' + (n.current ? ' is-current' : '') + (n.qualifies ? ' is-ready' : '') + '">' +
@@ -48,19 +53,19 @@
     function detailHtml(n) {
       const rows = [];
       if (n.needs.length || n.requires.length) rows.push('<dt>Needs</dt><dd>' + (n.requires.length ? n.requires.map(esc).join('<br>') : esc(needText(n))) + '</dd>');
-      else rows.push('<dt>Needs</dt><dd>Nothing: a starting class.</dd>');
-      if (n.current) rows.push('<dt>You</dt><dd>This is your class now.</dd>');
+      else rows.push('<dt>Needs</dt><dd>Nothing: ' + esc(W.start.toLowerCase()) + '.</dd>');
+      if (n.current) rows.push('<dt>You</dt><dd>' + esc(W.hereLong) + '</dd>');
       else if (n.qualifies) rows.push('<dt>You</dt><dd class="ct-ok">You qualify now.</dd>');
       else if (n.gaps && n.gaps.length) rows.push('<dt>You lack</dt><dd>' + n.gaps.map(g => esc(g.replace(/^Needs /, ''))).join('<br>') + '</dd>');
       if (n.children.length) rows.push('<dt>Leads to</dt><dd>' + n.children.map(k => esc(k.label)).join(', ') + '</dd>');
-      return '<h5 class="ct-dh">' + esc(n.label) + ' <span class="tag dim">' + esc(TIER[n.tier] || n.tier) + '</span></h5>' +
+      return '<h5 class="ct-dh">' + esc(n.label) + ' <span class="tag dim">' + esc(tierOf(n)) + '</span></h5>' +
         (n.description ? '<p class="ct-dd">' + esc(n.description) + '</p>' : '') + '<dl class="ct-facts">' + rows.join('') + '</dl>';
     }
 
     el.innerHTML = '<div class="ctree">' + (opt.title ? '<h4 class="ct-title" id="' + u + '-t">' + esc(opt.title) + '</h4>' : '') +
-      '<ul role="tree" class="ct-tree" aria-label="' + esc(opt.title || 'Class tree') + '">' + nodeHtml(tree.root, 1) + '</ul>' +
-      (tree.advanced ? '' : '<p class="ct-empty">No advanced paths yet.</p>') +
-      '<div class="ct-detail" id="' + u + '-d" role="region" aria-live="polite" aria-label="Class details"></div></div>';
+      '<ul role="tree" class="ct-tree" aria-label="' + esc(opt.title || W.tree) + '">' + nodeHtml(tree.root, 1) + '</ul>' +
+      (tree.advanced ? '' : '<p class="ct-empty">' + esc(W.none) + '</p>') +
+      '<div class="ct-detail" id="' + u + '-d" role="region" aria-live="polite" aria-label="' + esc(W.details) + '"></div></div>';
     const ul = el.querySelector('.ct-tree'), det = el.querySelector('.ct-detail');
     const li = id => ul.querySelector('li[data-id="' + id + '"]');
     function select(id) {

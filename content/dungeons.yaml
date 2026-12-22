@@ -482,3 +482,8 @@ themes:
       loot: {brood_parts: 6}
       xp: 150
       mutation_families: [brood]
+
+# Labyrinth themes: the themes of a labyrinth's floors (docs/LABYRINTHS.md), never drawn by a god and never found in a world's dungeons. A floor's monsters are
+# line monsters, not flat numbers: `room_monsters` lists "line/stage" (or "line/stage@level") and the theme's `boss` is {label, line, stage, level}. The room
+# carries that line, stage and level and its foe is built the way a hunt builds a creature (dungeon.py, combat.combatant_of_monster). `rank` names the floor's rank.
+labyrinth_themes: {}

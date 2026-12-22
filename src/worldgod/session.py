@@ -356,11 +356,14 @@ def _answer_pick(player_id: str, prompt_id: str, option: str) -> list:
 def create_character(player_id: str, spec: dict, starting_only: bool = False) -> dict:
     """Make the player's character in the current world, in the capital (or the first region if there is none). With `starting_only` (the play page's
     create route) the class must be one a new player may begin as (creation.starting_classes); the studio's god view and the tests may make any."""
-    from . import creation
+    from . import creation, monster_player
     world, content = current()
     if world is None:
         raise ValueError("start a session first")
-    if starting_only and not set(spec.get("classes") or []) <= set(creation.starting_classes(content)):
+    monster = str(spec.get("monster") or "")   # a monster's spec names the line it begins as (monster_player.starting_lines) and no class
+    if monster:
+        spec = {**spec, "line": monster}
+    elif starting_only and not set(spec.get("classes") or []) <= set(creation.starting_classes(content)):
         raise ValueError("a new character begins as one of: " + ", ".join(creation.starting_classes(content)))
     if player_id in _state["characters"] and _state["characters"][player_id] in world.npcs:
         raise ValueError("this player already has a character")
@@ -369,21 +372,27 @@ def create_character(player_id: str, spec: dict, starting_only: bool = False) ->
     person_id = creation.next_character_id(world, player_id)  # never an id a dead or scattered person holds
     # A character made with no gear named starts in the basic kit of their class, as every new adventurer does
     # (make_into only wears what the spec names, so without this a created character had nothing to wear or to commission against).
-    if not spec.get("gear") and spec.get("classes") and spec["classes"][-1] in content.classes:
-        spec["gear"] = creation.starting_kit(content, spec["classes"][-1])  # the class they end creation in, which is what they wear it as
-    person, report = creation.make_into(world, content, spec, person_id=person_id, region=region, player_id=player_id)
+    if monster:   # a monster wears nothing and carries no purse: its body is what it has
+        person, report = monster_player.make_monster(world, content, spec, person_id, region, player_id)
+    else:
+        if not spec.get("gear") and spec.get("classes") and spec["classes"][-1] in content.classes:
+            spec["gear"] = creation.starting_kit(content, spec["classes"][-1])  # the class they end creation in, which is what they wear it as
+        person, report = creation.make_into(world, content, spec, person_id=person_id, region=region, player_id=player_id)
     _state["characters"][player_id] = person.id
     if world.sites:  # everyone not yet placed gets a place now (the same pass that places anyone the actions just made), so a new character's guild roster is not empty until the first tick
         locations.settle(world, content, acted={})
     purse = content.config["economy"]["starting_coin"]  # the same start every CPU human gets, recorded in the ledger
-    if person.wealth < purse:
+    if person.wealth < purse and not monster:
         world.coin_minted += purse - person.wealth
         person.wealth = purse
     from .seat import Seat
     world.settings.setdefault("seats", {}).setdefault(player_id, Seat(patience=SEAT_PATIENCE))  # where this player's combat turns wait
     _seat_player(player_id)
-    said = [t for t in (story.say_once(person, line, world.cycle, content) for line in ("begin", "midnight")) if t]  # the first-hour lines (empty until written)
-    return {"id": person.id, "name": person.name, "cls": person.cls, "region": person.region, "report": report, "first_hour": said}
+    said = [] if monster else [t for t in (story.say_once(person, line, world.cycle, content) for line in ("begin", "midnight")) if t]  # the first-hour lines (empty until written)
+    made = {"id": person.id, "name": person.name, "cls": person.cls, "region": person.region, "report": report, "first_hour": said}
+    if monster:
+        made["species"] = monster_player.summary(content, person)
+    return made
 
 
 class FallWaiting(ValueError):
@@ -531,6 +540,7 @@ def player_view(player_id: str) -> dict:
     place the page binds to: hp, mp, xp, level, rank, the six stats, attack, armour, ward, speed, resistances and coin; and the
     time, region, zone, site, place, people here, exits, sleep and wait offers, trip and sleep state."""
     from .agents import player_menu
+    from . import monster_player
     world, content = current()
     if world is None:
         return {"started": False}
@@ -552,7 +562,8 @@ def player_view(player_id: str) -> dict:
         "started": True, "fallen": False, "cycle": world.cycle, "time": _time_block(world), "mode": _state["mode"],
         "character": {"id": person.id, "name": person.name, "cls": person.cls, "level": person.level,
                       "region": person.region, "region_name": world.regions[person.region].name if person.region in world.regions else person.region,
-                      "power": round(person.power, 1), "wealth": round(person.wealth, 1)},
+                      "power": round(person.power, 1), "wealth": round(person.wealth, 1),
+                      **({"kind": "monster", "species": monster_player.summary(content, person)} if monster_player.is_monster(person) else {"kind": "human"})},
         "numbers": playerview.numbers(world, content, person),
         "equipment": playerview.equipment(world, content, person),
         "pending_levy": playerview.pending_levy(world, content, person),
@@ -601,7 +612,7 @@ def fallen_note(world, content, person_id: str) -> dict:
     cause = grave.get("cause") or person.cause_of_harm or ""
     cycle = grave.get("cycle", world.death_cycle.get(person_id, world.cycle))
     when = schedule.calendar_at(cycle, content).label
-    return {"name": person.name, "cls": person.cls, "level": person.level, "where": where, "when": when, "cause": cause,
+    return {"name": person.name, "cls": playerview.species_of(content, person) or person.cls, "level": person.level, "where": where, "when": when, "cause": cause,
             "carried": {"coin": round(grave.get("wealth", person.wealth), 1)},
             "summary": f"{person.name} fell{' in ' + where if where else ''}" + (f", {cause}" if cause else "") + f". {when}."}
 
@@ -1053,6 +1064,9 @@ def tree_view(player_id: str) -> dict:
     if world is None or person_id not in world.npcs:
         return {"tree": None}
     person = world.npcs[person_id]
+    from . import monster_player
+    if monster_player.is_monster(person):   # a monster's skills are its stages': the Skills window reads them as clusters
+        return monster_player.skills_view(world, content, person)
     family = content.classes[person.cls].get("family", "")
     spine = [{**n, **skilltree._state_of(world, content, person, n, set(person.skills), {})}
              for n in skilltree.spine(content, family)]
@@ -2008,3 +2022,25 @@ MENU_VIEWS["people"] = people_view
 MENU_VIEWS["rest"] = rest_view
 MENU_VIEWS["help"] = help_view
 MENU_VIEWS["saves"] = saves_view
+
+
+def species_view(player_id: str, params: dict) -> dict:
+    """The Species window of a monster (monster_player.species_view): its line and stage, the evolution tree with what each step needs, and the skills of the stage."""
+    from . import monster_player
+    world, content, person = _viewer(player_id)
+    if not monster_player.is_monster(person):
+        raise ValueError("only a monster has a species")
+    return monster_player.species_view(world, content, person)
+
+
+def mutations_view(player_id: str, params: dict) -> dict:
+    """The Mutations window of a monster (monster_player.mutations_view): its body's slots with the part in each, and its grafts."""
+    from . import monster_player
+    world, content, person = _viewer(player_id)
+    if not monster_player.is_monster(person):
+        raise ValueError("only a monster has mutations")
+    return monster_player.mutations_view(world, content, person)
+
+
+MENU_VIEWS["species"] = species_view
+MENU_VIEWS["mutations"] = mutations_view

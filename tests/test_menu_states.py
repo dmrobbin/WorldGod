@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from test_sign_on_flow import PLAYER, _fresh
+from test_sign_on_flow import CONTENT_DIR, PLAYER, _fresh
 from worldgod import locations, saves, session, story
 
 NEEDS_A_CHARACTER = ("journal", "log", "pack", "equipment", "party", "people", "rest")
@@ -28,10 +28,30 @@ def _snapshot(world, hero):
 
 
 def test_the_registry_holds_every_window_the_plan_names():
-    assert set(session.MENU_VIEWS) == {"journal", "log", "pack", "equipment", "party", "people", "rest", "help", "saves"}
+    assert set(session.MENU_VIEWS) == {"journal", "log", "pack", "equipment", "party", "people", "rest", "help", "saves", "species", "mutations"}
 
 
-@pytest.mark.parametrize("name", sorted(session.MENU_VIEWS))
+MONSTER_ONLY = ("species", "mutations")   # a human character has neither: a monster's Species and Mutations (docs/LABYRINTHS.md)
+
+
+@pytest.mark.parametrize("name", MONSTER_ONLY)
+def test_a_monsters_windows_read_and_change_nothing(tmp_path, monkeypatch, name):
+    monkeypatch.setattr(saves, "SAVES_DIR", tmp_path)
+    session.start(CONTENT_DIR, "starter", "none")
+    session._state["characters"].clear()
+    session.create_character(PLAYER, {"name": "Bloop", "monster": "blue_slime"}, starting_only=True)
+    world, _content = session.current()
+    hero = world.npcs[session._state["characters"][PLAYER]]
+    before = _snapshot(world, hero)
+    first, second = session.menu_view(name, PLAYER, {}), session.menu_view(name, PLAYER, {})
+    assert _snapshot(world, hero) == before
+    assert json.dumps(first, default=str, sort_keys=True) == json.dumps(second, default=str, sort_keys=True)
+    with pytest.raises(ValueError, match="no character"):
+        session.menu_view(name, "nobody", {})
+    session._state["characters"].clear()
+
+
+@pytest.mark.parametrize("name", sorted(set(session.MENU_VIEWS) - set(MONSTER_ONLY)))
 def test_every_window_reads_and_changes_nothing(hero_world, name):
     world, content, hero = hero_world
     hero.story = [{"beat": 1, "kind": "battle", "group": "fights", "text": "Tess hit a goblin"}]

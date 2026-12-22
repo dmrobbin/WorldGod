@@ -175,6 +175,12 @@ def pack(world, content, person) -> list:
     return sorted(out, key=lambda r: (-r["value"], r["id"]))
 
 
+def species_of(content, person) -> str | None:
+    """What a monster is called where a human's class stands: its stage ("Blue Slime"); None for a person who is not a monster."""
+    from . import monster_player
+    return monster_player.species_name(content, person) if monster_player.is_monster(person) else None
+
+
 def numbers(world, content, person) -> dict:
     from . import journal
     fighter = combatant_of_person(world, person)
@@ -184,7 +190,7 @@ def numbers(world, content, person) -> dict:
     pool = max_mana(content, person, world)
     held = reserved(world, person)
     return {
-        "level": person.level, "class": person.cls, "rank": person.rank, "power": round(person.power, 1),
+        "level": person.level, "class": person.cls, "rank": person.rank, "species": species_of(content, person), "power": round(person.power, 1),
         "coin": round(person.wealth, 1), "consumables": consumables(content, person), "pack": pack(world, content, person),
         "rank_next": journal.rank_next(world, content, person), "conditions": journal.conditions(world, content, person),
         "hp": {"now": round(fighter.hp, 1), "max": round(fighter.max_hp, 1)},

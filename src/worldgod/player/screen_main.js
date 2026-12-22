@@ -39,7 +39,7 @@
     const xpSpan = n.xp.next == null ? 1 : n.xp.next - n.xp.level_start;
     const toNext = n.xp.to_next == null ? 'Top level' : Math.round(n.xp.to_next * 10) / 10 + ' xp to level ' + (n.level + 1);
     box.innerHTML =
-      '<p class="status-name"><b>' + esc(c.name) + '</b> <span class="muted">' + esc(WG.pretty(c.cls)) + ' · level ' + esc(n.level) +
+      '<p class="status-name"><b>' + esc(c.name) + '</b> <span class="muted">' + esc(WG.kindText(c)) + ' · level ' + esc(n.level) +
       ' · rank ' + esc(n.rank) + '</span></p>' +
       WG.meter('HP', 'Hit points', 'hp', n.hp.now, n.hp.max, 'heart') +
       WG.meter('MP', 'Mana', 'mp', n.mp.now, n.mp.max, 'drop') +
@@ -233,6 +233,11 @@
     const box = $('mainEquip');
     const pd = WG.paperDoll;
     if (!box || !pd || !WG.state || !WG.state.character) return;
+    $('mainEquipTitle').textContent = WG.isMonster() ? 'Mutations' : 'Equipment';
+    if (WG.isMonster()) {   // a monster has its body's parts where a human has gear (screen_mutations.js)
+      WG.keepFocus(box, () => { box.innerHTML = WG.screens.mutations.mainCard(); });
+      return;
+    }
     const c = pd.mainCard();
     WG.keepFocus(box, () => {
       box.innerHTML = '<p class="hint">' + c.worn + ' of ' + c.total + ' slots worn.' +

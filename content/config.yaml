@@ -319,6 +319,9 @@ wild:                      # monsters outside settlements: how many roam, and wh
 monsters:                  # monsters evolve along a line (content/monsters.yaml)
   biomass_per_food: 1.0    # bio-mass a monster gains for each unit of food the brood eats
   default_line: marrow_brood  # the line new hatchlings join; they start as larvae and grow up through its stages
+  player:                  # a monster a player plays (monster_player.py, docs/LABYRINTHS.md)
+    actions: [rest_open, read_lore]   # the only actions on its menu: it has no guild, shop, craft, work or realm, so none of theirs are offered
+    rank_levels: {F: 1, E: 5, D: 12, C: 22, B: 35, A: 50}   # the lowest level a player's monster may evolve into a stage of each rating (the ladder, docs/MONSTERS_G12.md 2.2): the content gives a branch's first stage no level of its own
   mutations_per_evolution: 3   # body parts a monster grows each time it evolves (1 was the old rule; 3 fills six slots in two evolutions)
   armour_per_evolution: 0.5   # flat armour a monster gains at each evolution, so every evolution adds a little defence
   rebirth:                 # an elite returns to its base form and grows again: it keeps its stats and loses its mutations

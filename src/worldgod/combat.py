@@ -335,7 +335,22 @@ def combatant_of_person(world, person, side: str = "party") -> Combatant:
 
 def combatant_of_monster(room, key: str, name: str, side: str = "foes", level: int = 0, rank: str = "", content=None) -> Combatant:
     """A monster from a dungeon room, with the stats the room gave it. `level` and `rank` are for the line-up only (the dungeon's rank, as a level, and as itself).
-    A boss that grew mutations (`room.mutations`) carries them when `content` is given: see mutate."""
+    A boss that grew mutations (`room.mutations`) carries them when `content` is given: see mutate.
+    A labyrinth's room (`room.line`) is a creature of a monster line's stage, built as a hunt builds one (wild.combatant_of_stage: its skills, passives, armour
+    and body parts as well as its stats), then made as strong as the room says (a room of several foes makes each weaker: its hit points, blow and abilities by the
+    share the room's numbers are of a lone creature's)."""
+    if getattr(room, "line", "") and content is not None:
+        from .wild import combatant_of_stage
+        c = combatant_of_stage(content, room.line, room.stage, key, name, side, level=room.level or None)
+        hp_share = room.hp / c.max_hp if c.max_hp else 1.0
+        blow = room.attack / c.attack if c.attack else 1.0
+        c.max_hp = c.hp = c.max_hp * hp_share
+        c.attack *= blow
+        c.might *= blow  # its abilities hit as much weaker as its blow
+        c.boss = getattr(room, "kind", "") == "boss"
+        c.row = getattr(room, "row", c.row) or c.row
+        c.loot = dict(room.loot)
+        return c
     c = Combatant(key=key, name=name, side=side, hp=room.hp, max_hp=room.hp, attack=room.attack,
                   armour=room.armour, speed=room.speed, loot=dict(room.loot), attack_type="bludgeoning", level=level,
                   boss=getattr(room, "kind", "") == "boss", rank=rank, row=getattr(room, "row", "front") or "front")

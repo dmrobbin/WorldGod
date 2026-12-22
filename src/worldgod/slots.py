@@ -44,6 +44,12 @@ def _where(world, person) -> str:
     return place.name if place is not None else site.name if site is not None else ""
 
 
+def _kind(content, person) -> str:
+    """What a card calls a character where a human has a class: a monster's stage ("Blue Slime"), else the class id."""
+    from .playerview import species_of
+    return species_of(content, person) or person.cls
+
+
 def write(world, content, slot: str, person, reason: str) -> dict:
     """Save the world into this slot, with its card. `person` is the character the card names. Returns the card."""
     if not valid(slot):
@@ -52,7 +58,7 @@ def write(world, content, slot: str, person, reason: str) -> dict:
     path = saves.save(world, slot, trim=True, compress=True)
     meta = {"slot": slot, "kind": "auto" if slot in AUTO else "manual", "reason": reason,
             "saved_at": time.strftime("%Y-%m-%d %H:%M:%S"), "beat": world.cycle, "when": schedule.calendar_at(world.cycle, content).label,
-            "character": {"name": person.name, "cls": person.cls, "level": person.level, "rank": person.rank}, "where": _where(world, person),
+            "character": {"name": person.name, "cls": _kind(content, person), "level": person.level, "rank": person.rank}, "where": _where(world, person),
             "format": saves.FORMAT_VERSION, "build": saves.build_fingerprint(), "bytes": path.stat().st_size, "seconds": round(time.perf_counter() - began, 2)}
     tmp = _sidecar(slot).with_suffix(".tmp")
     tmp.write_text(json.dumps(meta), encoding="utf-8")

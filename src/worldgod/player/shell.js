@@ -5,7 +5,7 @@
   const WG = window.WG;
   const $ = WG.$, esc = WG.esc;
 
-  const WINDOW_VIEWS = ['win-sheet', 'win-equip', 'win-party', 'win-menu', 'win-tree', 'win-dungeons', 'win-settings', 'win-travel', 'win-book', 'win-place', 'win-map', 'win-lore',
+  const WINDOW_VIEWS = ['win-sheet', 'win-equip', 'win-species', 'win-mutations', 'win-party', 'win-menu', 'win-tree', 'win-dungeons', 'win-settings', 'win-travel', 'win-book', 'win-place', 'win-map', 'win-lore',
     'win-journal-now', 'win-journal-heard', 'win-log', 'win-pack-carried', 'win-pack-orders', 'win-met', 'win-rest', 'win-wait', 'win-help', 'win-saves'];
   const ALL_VIEWS = ['view-start', 'view-create', 'view-home', 'view-combat'].concat(WINDOW_VIEWS);
 
@@ -97,7 +97,7 @@
     $('goalGo').hidden = !(idle && (s.location.shift || s.instance || s.location.trip));
     $('goalCancel').hidden = !(idle && s.location.trip && !s.instance);   // stop where you stand: the engine ends the trip at the last place or zone reached
     const c = s && s.character;
-    $('whoLine').textContent = c ? c.name + ' · ' + pretty(c.cls) + ' · level ' + c.level : 'WorldGod';
+    $('whoLine').textContent = c ? c.name + ' · ' + WG.kindText(c) + ' · level ' + c.level : 'WorldGod';
     const loc = s && s.location;
     const where = loc && (loc.place ? loc.place.name : loc.site ? loc.site.name : null);
     $('placeName').textContent = c && s.instance ? 'Inside ' + s.instance.label + (s.instance.room ? (s.instance.map ? ' · ' + s.instance.room + ' of ' + s.instance.rooms + ' explored' : ' · room ' + s.instance.room + ' of ' + s.instance.rooms) : ' · away')
@@ -191,7 +191,7 @@
       WG.meter('MP', 'Mana', 'mp', live.mp.now, live.mp.max, 'drop') +
       WG.meter('XP', 'Experience into this level', 'xp', n.xp.now - n.xp.level_start, xpSpan, 'diamond') +
       '<dl class="chips">' +
-      '<div><dt>Class</dt><dd>' + esc(pretty(c.cls)) + '</dd></div>' +
+      '<div><dt>' + WG.kindWord() + '</dt><dd>' + esc(WG.kindText(c)) + '</dd></div>' +
       '<div><dt>Level</dt><dd class="num">' + esc(n.level) + '</dd></div>' +
       '<div><dt>Rank</dt><dd class="num">' + esc(n.rank) + '</dd></div>' +
       '<div><dt>Coin</dt><dd class="num">' + esc(WG.purse(n.coin)) + '</dd></div>' +
@@ -205,13 +205,21 @@
   // Main screen. A window may belong to more than one slot (Dungeons is under Journal and under Party); the slot the
   // window was opened from decides which tab is marked.
   const MORE_SVG = '<svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+  const HUMAN_STATUS_TABS = [
+    {label: 'Status', win: 'win-sheet'},
+    {label: 'Equipment', win: 'win-equip'},
+    {label: 'Skills', win: 'win-tree'},
+    {label: 'Skill book', win: 'win-book'}];
+  // A monster has the same Status slot with its own two windows where the class and the gear were: Species (the line, the stage, the evolution tree) and Mutations (the body's slots and parts).
+  const MONSTER_STATUS_TABS = [
+    {label: 'Status', win: 'win-sheet'},
+    {label: 'Species', win: 'win-species'},
+    {label: 'Mutations', win: 'win-mutations'},
+    {label: 'Skills', win: 'win-tree'}];
+  const STATUS_SLOT = {id: 'status', label: 'Status', icon: 'user', tabs: HUMAN_STATUS_TABS};
   const SLOTS = [
     {id: 'main', label: 'Main', icon: 'pin', main: true},
-    {id: 'status', label: 'Status', icon: 'user', tabs: [
-      {label: 'Status', win: 'win-sheet'},
-      {label: 'Equipment', win: 'win-equip'},
-      {label: 'Skills', win: 'win-tree'},
-      {label: 'Skill book', win: 'win-book'}]},
+    STATUS_SLOT,
     {id: 'pack', label: 'Pack', icon: 'bag', tabs: [
       {label: 'Carried', win: 'win-pack-carried'},
       {label: 'Orders', win: 'win-pack-orders'}]},
@@ -228,9 +236,11 @@
     {id: 'more', label: 'More', svg: MORE_SVG, more: true},
   ];
   const PHONE_ONLY_IN_MORE = ['journal', 'party'];   // on a phone these two are reached from More
+  const HUMAN_ONLY_SLOTS = ['party'];   // a monster has no party to ask people into, and no guild, shop or road to walk (the More sheet's `data-human-only` entries are hidden too)
 
   // Which slot and tab a window belongs to, for the entry on top of the stack.
   function slotFor(entry) {
+    STATUS_SLOT.tabs = WG.isMonster() ? MONSTER_STATUS_TABS : HUMAN_STATUS_TABS;   // read each time: the same character may be a monster after a new game
     const with_ = SLOTS.filter(s => s.tabs && s.tabs.some(t => t.win === entry.id));
     if (!with_.length) return null;
     const slot = with_.find(s => s.id === entry.slot) || with_[0];
@@ -244,6 +254,7 @@
     const list = $('menubarList');
     const top = WG.top();
     const here = top ? slotFor(top) : null;
+    STATUS_SLOT.tabs = WG.isMonster() ? MONSTER_STATUS_TABS : HUMAN_STATUS_TABS;
     const waiting = !!(WG.state && WG.state.offers && WG.state.offers.length);
     const ready = !!(WG.journal && (WG.journal.orders || []).some(o => o.state === 'ready to collect'));
     if (!list.children.length) {   // drawn once; after that only the state changes, so a focused button is never replaced
@@ -252,7 +263,10 @@
         (s.more ? ' aria-expanded="false" aria-controls="moreSheet"' : '') + '>' +
         (s.svg || WG.icon(s.icon)) + '<span class="slot-label">' + s.label + '</span></button></li>').join('');
     }
+    const monster = WG.isMonster();
+    document.querySelectorAll('#moreSheet [data-human-only]').forEach(x => { x.hidden = monster; });
     SLOTS.forEach((s, i) => {
+      list.children[i].hidden = monster && HUMAN_ONLY_SLOTS.indexOf(s.id) >= 0;
       const b = list.children[i].firstChild;
       const current = s.main ? !top : !!(here && here.slot.id === s.id);
       if (current) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
