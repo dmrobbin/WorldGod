@@ -22,7 +22,7 @@ def monster_lines(content) -> list[str]:
     return sorted(content.monsters)
 
 
-def _climb(content, world, creature, to_index: int) -> None:
+def _climb(content, world, creature, to_index: int, specimen: bool = False) -> None:
     """Evolve the creature up its line to the stage at to_index, the way the tester grows a foe to a stage."""
     from .character import advance, xp_to_reach
     from .monsters import evolve, next_stage, stage_index, line_of
@@ -43,35 +43,34 @@ def _climb(content, world, creature, to_index: int) -> None:
                 creature.skills.append(sid)
         evolve(content, creature, nxt, world.cycle)
         from .monsters import grow_mutation
-        grow_mutation(world, content, creature, world.cycle)  # a creature grows its parts as it evolves
+        grow_mutation(world, content, creature, world.cycle, specimen=specimen)  # a creature grows its parts as it evolves
 
 
 def _set_parts(content, creature, parts: list[str]) -> None:
-    """Put the named body parts on the creature, in order. An upgrade must replace a part it improves, so its base
-    must come first (or already be there)."""
-    from .monsters import MUTATION_SLOTS, refresh_name
-    family = content.monsters[creature.monster_line].get("family")
+    """Put the named body parts on the creature, in order. An upgrade must replace a part it improves, so its base must come first (or already be there). A part must be
+    one the creature's line may grow (its pools, `monsters.part_in_pool`) and have a slot on its body (`monsters.part_slot`: an open slot of its kind, or the one holding the part it improves)."""
+    from .monsters import _ancestors, part_in_pool, part_slot, refresh_name, slot_label
     creature.mutations = {}
     creature.mutation_order = []
     for mid in parts:
         spec = content.mutations.get(mid)
         if spec is None:
             raise ValueError(f"there is no body part {mid}")
-        if spec["slot"] not in MUTATION_SLOTS:
-            raise ValueError(f"{mid} is not a body part slot")
-        if family is not None and spec.get("family", family) != family:
+        if not part_in_pool(content, creature, spec):
             raise ValueError(f"{mid} does not grow on this line")
-        base = creature.mutations.get(spec["slot"])
-        if spec.get("upgrades"):
-            if base != spec["upgrades"]:
+        if any(mid in _ancestors(content.mutations, held) for held in creature.mutations.values()):
+            raise ValueError(f"the creature already has {mid}")
+        slot = part_slot(content, creature, mid)
+        if slot is None:
+            if spec.get("upgrades"):
                 raise ValueError(f"{mid} improves {spec['upgrades']}, which the creature does not have in that slot")
-            creature.mutations[spec["slot"]] = mid
-            creature.mutation_order[creature.mutation_order.index(base)] = mid
-        else:
-            if base is not None:
-                raise ValueError(f"the {spec['slot']} slot is already taken by {base}")
-            creature.mutations[spec["slot"]] = mid
+            raise ValueError(f"the {slot_label(content, spec['slot']).lower()} slot is already taken")
+        base = creature.mutations.get(slot)
+        creature.mutations[slot] = mid
+        if base is None:
             creature.mutation_order.append(mid)
+        else:
+            creature.mutation_order[creature.mutation_order.index(base)] = mid
     refresh_name(content, creature)
 
 
@@ -81,6 +80,7 @@ def build_monster(content, spec: dict, seed: str = "monster-creation"):
       stage:     the stage index it is at (0 is the line's first stage)
       rebirths:  how many times it has returned to its base form (each one needs a flagged line at its top stage)
       mutations: optional list of body-part ids, in the order they were grown; omitted, the monster grows its own parts
+      specimen:  true to grow the parts of the typical creature of each stage (the draw of a hunt's creature, `wild`), the same in every world: what the ladder tables measure
     Raises ValueError for a bad spec."""
     from .brood import new_hatchling
     from .content import build_world
@@ -102,11 +102,11 @@ def build_monster(content, spec: dict, seed: str = "monster-creation"):
     start_line(content, creature, line_id, world.cycle)
     creature.name = "Created monster"
     for _ in range(rebirths):
-        _climb(content, world, creature, last)
+        _climb(content, world, creature, last, specimen=bool(spec.get("specimen")))
         if not can_rebirth(content, creature):
             raise ValueError(f"{line_id} could not reach its top stage to be reborn")
         rebirth(content, creature, world.cycle)
-    _climb(content, world, creature, stage)
+    _climb(content, world, creature, stage, specimen=bool(spec.get("specimen")))
     if spec.get("mutations") is not None:  # null means the monster grows its own parts
         _set_parts(content, creature, list(spec["mutations"]))
     refresh_name(content, creature)

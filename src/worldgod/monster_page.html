@@ -455,8 +455,8 @@
     $("parts-note").textContent = `Grow ${d.pending_parts} more part${d.pending_parts === 1 ? "" : "s"}.`;
     $("part-choices").innerHTML = d.part_choices.map((p) =>
       `<button type="button" class="choice" data-part="${esc(p.id)}">
-        <span>${esc(p.label)}${p.upgrades ? " (upgrade)" : ""}</span>
-        <small>${esc(title(p.slot))}: ${esc(Object.entries(p.effect).map(([k, v]) => `${k} ${v}`).join(", ") || "no effect listed")}</small></button>`).join("");
+        <span>${esc(p.label)}${p.upgrades ? " (upgrade)" : ""}${p.exclusive ? " (Exclusive)" : ""}</span>
+        <small>${esc(p.slot_label || title(p.slot))}: ${esc(p.text || Object.entries(p.effect).map(([k, v]) => `${k} ${v}`).join(", ") || "no effect listed")}</small></button>`).join("");
 
     $("prestige").disabled = !d.can_prestige;
     $("prestige-note").textContent = d.can_prestige
@@ -464,7 +464,7 @@
       : "Only a monster at the top of a line that allows prestige can prestige.";
 
     $("parts").innerHTML = d.parts.map((p) =>
-      `<li><span class="muted">${esc(title(p.slot))}:</span> ${p.label ? esc(p.label) : "none"}</li>`).join("");
+      `<li><span class="muted">${esc(p.slot_label || title(p.slot))}:</span> ${p.label ? esc(p.label) + (p.exclusive ? " (Exclusive)" : "") : "none"}</li>`).join("");
     $("skills").innerHTML = d.skills.length ? d.skills.map(skillChip).join("") : `<span class="muted">No skills yet.</span>`;
     $("log").innerHTML = d.log.map((l) => `<li>${esc(l)}</li>`).join("");
     $("sheet").innerHTML = sheetHtml(d.sheet);

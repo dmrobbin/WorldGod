@@ -1,0 +1,64 @@
+
+level 1: bands on offer ['near']  (the swordsman alone, shop kit, 20 fights per cell)
+  near (by the roadside): group sizes [1, 2], 5 kinds
+    blue_slime         blue_slime       F  x1  60%  x2  65%
+    green_slime        green_slime      E  x1  40%  x2  55%
+    red_slime          red_slime        E  x1  90%  x2 100%
+    spirit             spirit           F  x1  75%  x2  95%
+    yellow_slime       yellow_slime     E  x1  30%  x2  50%
+    all kinds alike:    x1  59%  x2  73%   mean  66%
+
+level 12: bands on offer ['near', 'mid']  (the swordsman alone, shop kit, 20 fights per cell)
+  near (by the roadside): group sizes [1, 2], 6 kinds
+    blue_slime         blue_slime       F  x1  70%  x2  60%
+    green_slime        green_slime      E  x1  60%  x2  85%
+    red_slime          red_slime        E  x1  80%  x2  95%
+    spirit             spirit           F  x1  40%  x2  35%
+    wisp               wisp             D  x1   5%  x2   0%
+    yellow_slime       yellow_slime     E  x1  70%  x2  85%
+    all kinds alike:    x1  54%  x2  60%   mean  57%
+  mid (in the hills): group sizes [1, 2, 3], 4 kinds
+    adder              adder            D  x1   5%  x2   0%  x3   0%
+    cockatrice         cockatrice       D  x1  25%  x2   5%  x3   0%
+    lurker             lurker           D  x1   5%  x2   5%  x3   0%
+    stalking_cat       stalking_cat     D  x1   5%  x2   5%  x3   0%
+    all kinds alike:    x1  10%  x2   4%  x3   0%   mean   5%
+
+level 22: bands on offer ['near', 'mid']  (the swordsman alone, shop kit, 20 fights per cell)
+  near (by the roadside): group sizes [1, 2], 6 kinds
+    blue_slime         blue_slime       F  x1  60%  x2  50%
+    green_slime        green_slime      E  x1  55%  x2  85%
+    red_slime          red_slime        E  x1  75%  x2  65%
+    spirit             spirit           F  x1  20%  x2  20%
+    wisp               wisp             D  x1   0%  x2   0%
+    yellow_slime       yellow_slime     E  x1  60%  x2  70%
+    all kinds alike:    x1  45%  x2  48%   mean  47%
+  mid (in the hills): group sizes [1, 2, 3], 5 kinds
+    adder              adder            D  x1   0%  x2   0%  x3   0%
+    cockatrice         cockatrice       D  x1   5%  x2   0%  x3   0%
+    lurker             lurker           D  x1   0%  x2   0%  x3   0%
+    sabre_cat          sabre_cat        C  x1  15%  x2   5%  x3   5%
+    stalking_cat       stalking_cat     D  x1   0%  x2   0%  x3   0%
+    all kinds alike:    x1   4%  x2   1%  x3   1%   mean   2%
+
+level 35: bands on offer ['near', 'mid', 'far']  (the swordsman alone, shop kit, 20 fights per cell)
+  near (by the roadside): group sizes [1, 2], 6 kinds
+    blue_slime         blue_slime       F  x1  65%  x2  50%
+    green_slime        green_slime      E  x1  65%  x2  75%
+    red_slime          red_slime        E  x1  75%  x2  55%
+    spirit             spirit           F  x1   5%  x2   0%
+    wisp               wisp             D  x1   0%  x2   0%
+    yellow_slime       yellow_slime     E  x1  70%  x2  60%
+    all kinds alike:    x1  47%  x2  40%   mean  43%
+  mid (in the hills): group sizes [1, 2, 3], 5 kinds
+    adder              adder            D  x1   0%  x2   0%  x3   0%
+    cockatrice         cockatrice       D  x1   5%  x2   0%  x3   0%
+    lurker             lurker           D  x1   0%  x2   0%  x3   0%
+    sabre_cat          sabre_cat        C  x1  15%  x2   0%  x3   0%
+    stalking_cat       stalking_cat     D  x1   0%  x2   0%  x3   0%
+    all kinds alike:    x1   4%  x2   0%  x3   0%   mean   1%
+  far (far out in the wilds): group sizes [2, 3, 4], 3 kinds
+    great_serpent      great_serpent    B  x2   0%  x3   0%  x4   0%
+    skeleton_lord      skeleton_lord    B  x2   0%  x3   0%  x4   0%
+    storm_elemental    storm_elemental  B  x2   0%  x3   0%  x4   0%
+    all kinds alike:    x2   0%  x3   0%  x4   0%   mean   0%

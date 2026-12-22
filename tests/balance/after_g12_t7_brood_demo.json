@@ -1,0 +1,247 @@
+{
+ "battles": 0,
+ "crown": {
+  "members": 399,
+  "power": 19644.0
+ },
+ "day0": {
+  "mean_level": 13.2,
+  "members": 5,
+  "power": 83.2,
+  "stages": {
+   "(brood_guardian)": 2,
+   "(brood_spawn)": 2,
+   "(monster_queen)": 1
+  },
+  "top_levels": [
+   30,
+   12,
+   12,
+   6,
+   6
+  ]
+ },
+ "days": 100,
+ "deaths": 105,
+ "deaths_naming_brood": 7,
+ "fights": {
+  "10": {
+   "top3": 0.0,
+   "top6": 0.0
+  },
+  "20": {
+   "top3": 0.767,
+   "top6": 0.0
+  },
+  "30": {
+   "top3": 1.0,
+   "top6": 0.8
+  },
+  "40": {
+   "top3": 1.0,
+   "top6": 1.0
+  },
+  "50": {
+   "top3": 1.0,
+   "top6": 1.0
+  }
+ },
+ "power_ratio": 0.037,
+ "regions_changed": {},
+ "samples": {
+  "25": {
+   "mean_level": 9.1,
+   "members": 39,
+   "power": 342.9,
+   "stages": {
+    "(brood_guardian)": 2,
+    "(brood_spawn)": 2,
+    "(monster_queen)": 1,
+    "drone": 29,
+    "larva": 5
+   },
+   "top_levels": [
+    30,
+    15,
+    15,
+    13,
+    11,
+    9,
+    9,
+    9
+   ]
+  },
+  "50": {
+   "mean_level": 10.6,
+   "members": 40,
+   "power": 448.7,
+   "stages": {
+    "(brood_guardian)": 2,
+    "(brood_spawn)": 2,
+    "(monster_queen)": 1,
+    "drone": 15,
+    "larva": 4,
+    "warrior": 16
+   },
+   "top_levels": [
+    30,
+    19,
+    19,
+    18,
+    16,
+    13,
+    13,
+    13
+   ]
+  },
+  "75": {
+   "mean_level": 13.3,
+   "members": 41,
+   "power": 635.8,
+   "stages": {
+    "(brood_guardian)": 2,
+    "(brood_spawn)": 2,
+    "(monster_queen)": 1,
+    "drone": 7,
+    "larva": 7,
+    "warrior": 22
+   },
+   "top_levels": [
+    30,
+    23,
+    22,
+    22,
+    20,
+    16,
+    16,
+    16
+   ]
+  },
+  "100": {
+   "mean_level": 14.2,
+   "members": 40,
+   "power": 719.5,
+   "stages": {
+    "(brood_guardian)": 2,
+    "(brood_spawn)": 2,
+    "(monster_queen)": 1,
+    "drone": 2,
+    "larva": 10,
+    "warrior": 23
+   },
+   "top_levels": [
+    31,
+    26,
+    25,
+    25,
+    23,
+    19,
+    19,
+    19
+   ]
+  }
+ },
+ "seed": "demo",
+ "top_units": [
+  {
+   "armour": 0.0,
+   "attack": 38.1,
+   "hp": 137,
+   "level": 31,
+   "name": "Queen Maw",
+   "stage": "monster_queen"
+  },
+  {
+   "armour": 0.0,
+   "attack": 33.9,
+   "hp": 158,
+   "level": 26,
+   "name": "Warden Vael",
+   "stage": "brood_guardian"
+  },
+  {
+   "armour": 0.0,
+   "attack": 32.4,
+   "hp": 150,
+   "level": 25,
+   "name": "Warden Skarn",
+   "stage": "brood_guardian"
+  },
+  {
+   "armour": 0.0,
+   "attack": 20.1,
+   "hp": 114,
+   "level": 25,
+   "name": "Brood Spawn A",
+   "stage": "brood_spawn"
+  },
+  {
+   "armour": 0.0,
+   "attack": 19.3,
+   "hp": 107,
+   "level": 23,
+   "name": "Brood Spawn B",
+   "stage": "brood_spawn"
+  },
+  {
+   "armour": 2.1,
+   "attack": 22.2,
+   "hp": 110,
+   "level": 19,
+   "name": "toxic-hardy Warrior",
+   "stage": "warrior"
+  },
+  {
+   "armour": 2.1,
+   "attack": 21.1,
+   "hp": 110,
+   "level": 19,
+   "name": "insulated-serrated-hardy Warrior",
+   "stage": "warrior"
+  },
+  {
+   "armour": 3.0,
+   "attack": 19.9,
+   "hp": 106,
+   "level": 19,
+   "name": "thick-skulled-swift-chitinous Warrior",
+   "stage": "warrior"
+  },
+  {
+   "armour": 1.7,
+   "attack": 20.6,
+   "hp": 106,
+   "level": 19,
+   "name": "venomous-gland-laden-keen Warrior",
+   "stage": "warrior"
+  },
+  {
+   "armour": 2.1,
+   "attack": 20.2,
+   "hp": 105,
+   "level": 19,
+   "name": "regenerating-stubborn-pneumatic Warrior",
+   "stage": "warrior"
+  },
+  {
+   "armour": 1.7,
+   "attack": 20.3,
+   "hp": 105,
+   "level": 19,
+   "name": "paralysing-brainy-intelligent Warrior",
+   "stage": "warrior"
+  },
+  {
+   "armour": 1.7,
+   "attack": 20.3,
+   "hp": 103,
+   "level": 19,
+   "name": "keen-regenerating-brainy Warrior",
+   "stage": "warrior"
+  }
+ ],
+ "treasuries": {
+  "brood": 400,
+  "crown": 16764.8
+ }
+}

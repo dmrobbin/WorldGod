@@ -197,7 +197,7 @@ def boss_mutations(content, cfg: dict, boss: dict, rng: random.Random) -> list[s
     families = set(boss.get("mutation_families") or [])
     if not want or not families:
         return []
-    pool = [mid for mid, spec in sorted(content.mutations.items()) if spec.get("family") in families and spec.get("tier", 1) in want["tiers"]]
+    pool = [mid for mid, spec in sorted(content.mutations.items()) if spec.get("family") in families and spec.get("tier", 1) in want["tiers"] and not spec.get("exclusive")]   # an exclusive part is grown only by its own stage
     rng.shuffle(pool)
     count = rng.randint(*want["count"])
     chosen, slots = [], set()

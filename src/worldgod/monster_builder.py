@@ -13,7 +13,7 @@ from .character import advance, initialise, xp_to_reach
 from .combat import combatant_of_person
 from .content import build_world
 from .model import NPC
-from .monsters import (MUTATION_SLOTS, _grow_one_mutation, branch, branch_entry, can_rebirth, evolve, line_of,
+from .monsters import (_grow_one_mutation, mark_of, part_options, part_slot, slot_label, slots_of, branch, branch_entry, can_rebirth, evolve, line_of,
                        next_stage, refresh_name, rebirth, stage_index, start_line, unmet)
 from .codex import _effect_text
 from .skills import learn, update_passives
@@ -47,6 +47,7 @@ class MonsterBuilder:
             self.monster.skill_levels.setdefault(sid, 1)
         refresh_name(content, self.monster)  # the name follows the line and stage from the start
         self.pending_parts = 0  # body parts still to choose for the evolution just made
+        self.general_taken = False  # a general part has been chosen for the evolution just made (at most one)
         self.log: list[str] = [f"made a level 1 {self._line_label()}"]
 
     # --- helpers --------------------------------------------------------------------------------
@@ -188,22 +189,16 @@ class MonsterBuilder:
                 "growth": {k: round(v, 2) for k, v in entry.get("growth", {}).items()}, "grants": grants}
 
     def _part_choices(self) -> list[dict]:
-        """The body parts the monster may grow now: an open slot's base part, or an upgrade of a part it holds."""
+        """The body parts the monster may grow now (`monsters.part_options`: its pools, up to the tier its stage allows, with a slot for them): a new part for an open slot, an upgrade
+        of a part it holds, an exclusive part of its stage. At most one general part to an evolution."""
         m = self._m()
-        line = self.content.monsters[m.monster_line]
-        family = line.get("family")
-        open_slots = [s for s in MUTATION_SLOTS if s not in m.mutations]
         out = []
-        for mid, spec in sorted(self.content.mutations.items()):
-            if family is not None and spec.get("family", family) != family:
-                continue
-            if spec.get("upgrades"):
-                if m.mutations.get(spec["slot"]) != spec["upgrades"]:
-                    continue
-            elif spec["slot"] not in open_slots:
-                continue
-            out.append({"id": mid, "label": spec.get("label", mid), "slot": spec["slot"],
-                        "upgrades": spec.get("upgrades"), "effect": spec.get("effect", {})})
+        for mid in part_options(self.content, m, allow_general=not self.general_taken):
+            spec = self.content.mutations[mid]
+            slot = part_slot(self.content, m, mid)
+            out.append({"id": mid, "label": spec.get("label", mid), "slot": slot, "slot_label": slot_label(self.content, slot), "pool": spec.get("pool"), "tier": spec.get("tier", 1),
+                        "exclusive": bool(spec.get("exclusive")), "grants_slot": spec.get("grants_slot"), "upgrades": spec.get("upgrades"),
+                        "text": mark_of(self.content, mid)["text"], "effect": spec.get("effect", {})})
         return out
 
     def _skills(self) -> list[dict]:
@@ -235,9 +230,10 @@ class MonsterBuilder:
                         "ward": round(ct.ward, 1), "speed": round(ct.speed, 1)},
             "skills": self._skills(),
             "sheet": self._sheet(ct),
-            "parts": [{"slot": s, "part": m.mutations.get(s),
-                       "label": self.content.mutations[m.mutations[s]].get("label", m.mutations[s]) if m.mutations.get(s) else None}
-                      for s in MUTATION_SLOTS],
+            "parts": [{"slot": s, "slot_label": slot_label(self.content, s), "part": m.mutations.get(s),
+                       "label": self.content.mutations[m.mutations[s]].get("label", m.mutations[s]) if m.mutations.get(s) else None,
+                       "exclusive": bool(m.mutations.get(s) and self.content.mutations[m.mutations[s]].get("exclusive"))}
+                      for s in slots_of(self.content, m)],
             "evolutions": self._next_choices(),
             "pending_parts": self.pending_parts,
             "part_choices": self._part_choices() if self.pending_parts else [],
@@ -300,6 +296,7 @@ class MonsterBuilder:
             evolve(self.content, m, next_stage(self.content, m), self.world.cycle)
         refresh_name(self.content, m)
         self.pending_parts = self.content.config["monsters"].get("mutations_per_evolution", 1)
+        self.general_taken = False
         self.log.append(f"evolved into {choice['label']}")
         return self.state()
 
@@ -312,12 +309,13 @@ class MonsterBuilder:
             raise ValueError("that body part is not open to this monster")
         self.world.settings["mutation_chooser"] = lambda w, p, options: part_id if part_id in options else None
         try:
-            picked = _grow_one_mutation(self.world, self.content, m, self.world.cycle, index=len(m.mutations) + self.pending_parts)
+            picked = _grow_one_mutation(self.world, self.content, m, self.world.cycle, index=len(m.mutations) + self.pending_parts, allow_general=not self.general_taken)
         finally:
             self.world.settings.pop("mutation_chooser", None)
         if picked is None:
             raise ValueError("that body part could not be grown")
         self.pending_parts -= 1
+        self.general_taken = self.general_taken or self.content.mutations[picked].get("pool") == "general"
         self.log.append(f"grew {self.content.mutations[picked].get('label', picked)}")
         return self.state()
 

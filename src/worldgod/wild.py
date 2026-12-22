@@ -160,6 +160,7 @@ def _build_template(content, line_id: str, stage_index: int, level: int):
         monsters.start_line(content, person, line_id, 0)
         for stage in content.monsters[line_id]["stages"][1:stage_index + 1]:
             monsters.evolve(content, person, stage, 0)
+            monsters.grow_mutation(world, content, person, 0, specimen=True)   # and its body parts, as a brood creature grows them: a wild creature of a line shows the parts of every stage it came through (G12 T7)
         monsters.learn_level_skills(content, person)   # the skills its stage grants at levels up to this one
         update_passives(world, content, 0)
         person.hp = -1.0

@@ -84,7 +84,7 @@ def stage_foe(content, line: str, index: int):
     """(the monster person, its fighter) for a stage built at its own requirement level (`monster_creation.build_monster`)."""
     from worldgod.combat import combatant_of_person
     from worldgod.monster_creation import build_monster
-    world, monster = build_monster(content, {"line": line, "stage": index})
+    world, monster = build_monster(content, {"line": line, "stage": index, "specimen": True})   # the parts of the stage's typical creature, as a hunt builds it (G12 T7)
     return monster, combatant_of_person(world, monster, side="foes")
 
 

@@ -251,7 +251,7 @@ def validate_content(c: Content) -> list[str]:
                 if not any(m.get("family") == fam for m in (c.mutations or {}).values()):
                     errors.append(f"dungeon theme {tid}: mutation family {fam} has no mutations")
             if want and fams:
-                slots = {m["slot"] for m in (c.mutations or {}).values() if m.get("family") in fams and m.get("tier", 1) in want.get("tiers", [1])}
+                slots = {m["slot"] for m in (c.mutations or {}).values() if m.get("family") in fams and m.get("tier", 1) in want.get("tiers", [1]) and not m.get("exclusive")}
                 if len(slots) < max(want.get("count", [0, 0])):
                     errors.append(f"dungeon theme {tid}: its boss's mutation families give only {len(slots)} body slots, fewer than the {max(want['count'])} a boss may grow")
     dcfg = c.config.get("dungeons", {})

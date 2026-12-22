@@ -234,7 +234,7 @@ A monster grows 3 parts per evolution today, drawn from its **line's family only
    the monster card and in the mutation list; one or two per top stage.
 
 The draw per evolution stays 3 parts, now drawn **at most one general**, the rest category or exclusive; a player-controlled creature chooses
-from the same list (`world.settings["mutation_chooser"]`). `mutation_problems` checks every part has a pool. Slots stay as they are (6).
+from the same list (`world.settings["mutation_chooser"]`). `mutation_problems` checks every part has a pool. **Slots do not stay at six (changed in T7, section 15):** each category names its own body slots in config, so an ooze has a core, a membrane and a pseudopod and a beast a head, torso, forelimbs, hindlimbs and tail; a part may add slots (a second head, an organ).
 
 ### 3.5 New lines
 
@@ -414,7 +414,7 @@ CPython and PyPy.
 | **T5c The Crown's draft by need** | `militia.py`: officers only draft, only where the garrison is under a target (base share plus threat from the brood, wild creatures, open dungeons and recent violent deaths), appeal scaled by the gap; `keep_commoners` stays a backstop. **Built, section 11** | `tests/test_militia.py`; the 100-day census on 3 seeds; a brood surge | **Yes** |
 | **T5d The Crown's food stipend** | `stipend.py`: each week the realm pays the settlements' leaders an allotment for the residents who cannot pay for the week's food, and they pay it out (all transfers); the old food subsidy is switched off; `test_subsidy` repaired. **Built, section 12** | `tests/test_stipend.py` (12); the 100-day trace on 3 seeds | No (the digests cover under 7 days) |
 | **T6 Skills rewritten** | every stage's 2 to 6 skills with identity and level skills; rows and deliveries on every stage; the mythic stages' skills; the ladder re-fitted. **Built, section 14** | Every stage has an active with a signature verb; a spitter is back row; a skill never under 5% (`tests/test_g12_t6.py`, 23) | **Yes** (age and LOD re-pinned; dungeon and wild held) |
-| **T7 Mutation pools** | `pool` on every part (general, category, exclusive), the new general and category parts, the exclusive marking on the page, the draw rule | Every part has a pool; one general at most per evolution; exclusive parts only on their stage | **Yes** |
+| **T7 Mutation pools** | body slots as data per category, `pool` on every part (general, category, exclusive), 176 parts, `grants_slot` (a second head, an organ), the exclusive marking on every page, the draw rule. **Built, section 15** | Every part has a pool and a slot that fits; one general at most per evolution; exclusive parts only on their stage; old saves load | No (held) |
 | **T8 New lines** | bird, dragon and the two ape branches with stages, skills, parts, wild entries (far band, mythic neighbours), drops | Every new stage reachable; no line a dead end; branch tests; drops priced | **Yes** |
 | **T9 Drops by tier and prices** | tier materials, base prices, market buys; treasuries checked | Treasuries not drained; every drop has a price | **Yes** |
 | **T10 Brood behaviour** | `assault`, its config, the brood XP pace, the roster cap, the lair stage skills | Assault only when winnable; `max_regions_lost` holds; same seed gives the same battles; the 3.7 targets on 3 seeds | **Yes** |
@@ -549,6 +549,16 @@ the danger early. T11 last. **T14 is built last of all**, after the final bar, b
 - **Engine.** A summon may name a line stage; a summon with a `scale` is chosen like an attack (queens now summon); `monsters.derived_row` and `stage_row` (a back row by the G11 rule, 17 stages); `monsters.problems` checks rows and signatures.
 - **Ladder.** Shop kit, D to A: 40 of 40 inside 35 to 65% (was 34 of 40); the four C and B slimes 50 to 60% (were 100%). 40 stage scales moved (`tests/balance/g12_t6_scales.json`). The brood: stage mix and members as in T5; its six strongest are old class monsters with no T6 skills (T10).
 - **Digests.** Age `d3d61287fe23bed5` and LOD `e47470070481e89c` re-pinned; dungeon and wild held. Full suite: only the known `test_adventuring`. 3 older test files changed (14.7).
+
+
+**Checkpoint 6: T7, mutation pools and body slots (2026-12-21, uncommitted; the whole account is section 15).**
+
+- **Body.** Slots are data: `config monsters.categories.<id>.slots`, a line's own `slots`, `monsters.universal_slots` (`trait`, where a general part goes) and the slots a part grants (`grants_slot`). `MUTATION_SLOTS` is only the fallback. A creature's slot list is `monsters.slots_of`.
+- **Parts.** 176 (was 94): 12 general, 141 category, 23 exclusive; every one has a `pool`, a slot of its pool and a tier. `mutation_problems` checks all of it.
+- **Draw.** 3 parts an evolution, at most one general, tiers by rating (F and E 1, D and C 2, B and A 3), the first draw of a computer's evolution is the stage's exclusive part if it has one. The per-person stream is the one it was. A new **specimen** stream gives a hunt, a dungeon room and the ladder the typical parts of a stage, the same in every world.
+- **Ladder.** Shop kit, D to A: 40 of 40 inside 35 to 65% (22 were outside with random parts, 18 with the specimen parts, before 24 stage scales were re-fitted). 24 scales moved (`tests/balance/g12_t7_scales.json`).
+- **Digests.** Age, dungeon, LOD and wild **did not move** (CPython 3.13 and PyPy): the 30-beat age and the scripted rank F dungeon grow no part from the new pools, and the LOD day does not reach an evolution. Nothing re-pinned.
+- **Tests.** `tests/test_g12_t7.py` (56). Full suite: see 15.9.
 
 **The caster check (asked with T5; 2026-12-20, read only, nothing changed).** Spell-book holders over 100 days on three seeds (a script that counted, each day, who has a book, who died, who changed class): **8 to 11 at the start, the same on days 1 to 6, 1 from day 7 to day 100 on all three seeds** (the one left is the level 30 spellblade). It is not the guild desk and not reclassing (nobody left a caster class alive; none appeared in `left`). It is two things. (1) **Death on day 7**: the first weekly food check starves a third of the Capital (100 of 321 people on demo; 44 of the day's 46 deaths are "starved in the famine in Capital"), and 47 of the realm's 51 adventurers, all ten conjurers among them, live in the Capital: 41 of the 51 die that day (swordsmen 18 to 5, pikemen 14 to 5, priests 6 to 0, nobles 3 to 0, conjurers 10 to 0). The same famine is in the G11 baselines (56 famine events in 100 days). (2) **Nothing replaces them**: `recruitment.deficit` is `0.2 x villagers (by class) - adventurers`, and the villager count falls from 142 on day 1 to 2 on day 2 and 0 to 4 after (**this was first put down to the guild desk; section 10 shows it is the realm's militia draft, not the desk**); the deficit is negative for the rest of the age and not one adventurer enters (the three that did were on day 1). So the class that the plan counts on for a mixed party is gone from the world by day 7, and so are most of the priests and nobles. (In 100 days a few martial classes appear from reclassing, e.g. a brawler on day 27.) The wild and the dungeons are not affected (a creature is built at the hunter's level, a player's party has what the player picks); it matters for the computer parties in the age's dungeons and for the realm's strength. The fix is D16. A smaller question for later: the day 7 famine kills the adventurers of the Capital, which is the age's own pre-existing behaviour and not touched here.
 
@@ -922,3 +932,125 @@ The age digest moved `13d96a32ab85e3e0` to `d3d61287fe23bed5` and the LOD digest
 Full suite (232 files, `RUN_SLOW=1`, PyPy): everything passes except `test_adventuring::test_a_full_age_with_guilds_and_adventurers_keeps_every_ledger`, the known stale loop. The first run found three tests T6 moved (`test_delivery`, `test_encounters` (3 tests) and `test_wild_fights` (2), above); they were changed and the three files run again: 64 passed. The slow `test_g12_t6` (the ladder band) passes. Also run before the suite: a 12-day world simulation with the new skills (704 people, 157,000 actions, no error).
 
 Not done, and said plainly: **the six strongest brood members are old class monsters with no T6 skills** (14.4); T10 and the lair stage skills wait. F stages are unbalanced at both ends (spark 13%, kitten 97%) as in T5. The generator that wrote the content is not in the repo (the content is the source). The 22 level skills and the 7 phases are measured only through the ladder and the unit tests, not one by one. The solo hunt numbers in 14.5 are for a swordsman only; the other classes alone were not run.
+
+## 15. T7: mutation pools, with body slots that fit each creature (asked 2026-12-21, built 2026-12-21, uncommitted)
+
+### 15.1 What was built
+
+- **The body is data.** `config monsters.categories.<id>.slots` names a category's slots; a line may name its own (`slots:` in monsters.yaml: the serpent line is `head, body, tail`); `config monsters.universal_slots` (`trait`) is the slot a general part goes in on every body; a part may add a slot (`grants_slot`, 15.5). `monsters.body_slots(content, line, stage)` is the body before any part grants a slot, `monsters.slots_of(content, person)` the full list. `MUTATION_SLOTS` (the old six) is only the fallback for a line with none. `config monsters.slot_labels` names each slot kind for a page ("Left claw", "Core", "Second head" for `head_2`).
+- **Pools.** Every part has a `pool` (`general`, `category` or `exclusive`); `mutation_problems` checks the pool, that the slot is one the pool has (a general part only a universal slot), that a category part names a category that exists, that an exclusive part names a real `line/stage` and is no higher a tier than that stage is dealt, that an upgrade keeps its base's pool, category and slot kind at a higher tier, that every category has slots, and the old trigger, status and effect-key checks. The content is clean.
+- **Draw.** `monsters.part_options` is what a creature may grow now: parts of its pools, up to the tier its stage's rating allows (`config monsters.part_tiers`: F and E 1, D and C 2, B and A 3), with a slot for them (a new part in an open slot of its kind, an upgrade of a part it holds, an exclusive part), leaving out a part it holds or has improved. `grow_mutation` draws `mutations_per_evolution` (3), **at most one from the general pool**. The stream is the same one a person had (`{seed}:{cycle}:mutate:{person}:{index}`), so a draw differs only by what is on offer. With `config monsters.exclusive_first` (on), a computer's first draw of an evolution is the stage's exclusive part if it has one; a player's chooser (`world.settings["mutation_chooser"]`, unchanged) sees every option, exclusive ones marked.
+- **Two categories.** A creature of two categories (a blue slime is ooze and elemental; the great serpent and wyrm are dragon and beast) has the **union of their slots in order**, the first category's first, unless its line names `slots` (the serpent line does, so its parts are head, body and tail whichever category they come from). It draws from **both** categories' pools, by the categories of its **current stage** (`monsters.categories_of`: a line's own, replaced by the latest stage that names any), so a serpent grows beast parts until the great serpent and dragon parts too from then on. Family-flavoured parts (cat, bird, serpent, bug, slime, brood) are offered only to lines of that family; a part whose `family` is its category's is generic to the category.
+- **Exclusive parts** are grown only by the stage they name, marked "Exclusive" (an `exclusive` flag on the mark the fight screens read; "(Exclusive)" in the monster builder, "Exclusive" pills on the codex page, an "Exclusive" tag with the slot on the VS box and the foe's hover). One may take the place of an ordinary part in its slot kind when none is open (`part_slot`: an exclusive part is grafted on). **Wild monsters grow them too:** `wild._build_template` now grows each stage's parts as a brood creature does (with a stage-only stream, below), so a rare top-stage creature on the road, a dungeon room's creature and the Proving Halls' high floors carry their stage's exclusive parts and every part of the stages before.
+- **The specimen stream.** The draw above is per person, so a ladder or hunt creature built in a world got other parts each time (the same stage swung from 47% to 93% in the ladder). `grow_mutation(..., specimen=True)` draws from `specimen:{line}:{stage}:{index}` (no world, person or cycle), so the typical creature of a stage has the same parts in every world and at every level. `wild._build_template`, `monster_creation.build_monster({"specimen": True})` and the ladder use it; **the brood (a living NPC) keeps the per-person stream**.
+- **Surfaces.** The monster builder lists the creature's own slots (with `slot_label`, `exclusive`), offers choices with `slot`, `slot_label`, `pool`, `tier`, `exclusive`, `grants_slot`, `upgrades`, `text`, and offers one general part an evolution (`general_taken`). The codex line page has a Body section: the line's slots, and its exclusive, category and general parts with Exclusive and Grants pills. The fight screens (`screen_combat.js`) show the slot and "Exclusive" beside a foe's parts; `combatant_of_person` now fills the marks of any creature with parts (a brood member as well as a wild one). A boss in a dungeon never grows an exclusive part (`dungeon.boss_mutations`, the content check on boss families).
+
+### 15.2 The slot table (config `monsters.categories.<id>.slots`)
+
+| Category | Slots | Used by |
+|---|---|---|
+| monstrosity | head, torso, arms, legs, left hand ("Left claw"), right hand ("Right claw") | the four brood lines (marrow, spinner, stalker, burrower; unchanged: the six old names) |
+| beast | head, torso, forelimbs, hindlimbs, tail | worm, grasshopper, the four ant lines, evil chicken, cat; the serpent line names its own: head, body, tail |
+| undead | head, torso, arms, legs, aura | zombie, skeleton, and the spirit (with aberration) |
+| ooze | core, membrane, pseudopod | green, yellow, black and white slime; blue and red slime (with elemental) |
+| elemental | core, aura, limbs | the elemental line |
+| dragon | head, body, wings, claws, tail | the great serpent and wyrm (with beast), on the serpent line's own slots |
+| aberration | eyes, body, tendrils | the spirit only (with undead) |
+| divine | head, body, wings | no line yet |
+| (every body) | trait ("Temperament"): the general parts | |
+| (granted) | head_2 ("Second head"), organ | `twin_heads`, `gland_cluster` |
+
+A creature of two categories has the union (the blue slime: core, membrane, pseudopod, aura, limbs, trait; the spirit: the six undead and aberration slots, then trait); aberration and divine have slots but few or no lines yet (below).
+
+### 15.3 The pools (`content/mutations.yaml`, 176 parts; was 94)
+
+| Pool | Parts | What |
+|---|---|---|
+| General | 12, tiers 1 and 2, slot `trait` | Feral to Savage, Intelligent to Cunning, Hardy to Resilient, Swift to Fleet, Keen to Predatory, Stubborn to Unyielding: six base parts each with a tier 2 upgrade, of attack, INT and WIS, CON and armour, dodge, critical chance, defence |
+| Category | 141 | monstrosity 46 (the brood's 42 less `thicker_chitin_iii`, and five new: twin heads, gland cluster and the three organs of 15.5), beast 36 (cat 8, bird 6, bug 6, serpent 6, generic 10), elemental 15, undead 14, ooze 12 (slime 6, generic 6), dragon 12, aberration 6 |
+| Exclusive | 23, tiers 2 and 3 | one or two for each top stage that has others below it, below |
+
+**The 94 old parts are all kept** (93 as they were, re-sorted into pools and re-slotted: brood to monstrosity with slots unchanged; cat, bird, serpent, bug to beast with their trait kept as `family` (a cat part grows only on a cat line); the slimes to ooze: torso to core, left hand to membrane, right hand to pseudopod; elemental and undead likewise); the one gone is `thicker_chitin_iii`, whose tier 3 is now `living_carapace` (it upgrades `thicker_chitin_ii`). New category parts were written for beast (generic: thick hide, heavy forelimbs, strong haunches, lashing tail, sharp fangs, each with an upgrade), undead (grave chill, unwearying legs, hollow gaze), ooze (elastic membrane, dense nucleus, lashing pseudopod), elemental auras (heat shimmer, frost mist, static field), **dragon (none before: horned brow, ember maw, scaled hide, leathern wings, rending talons, spiked tail, each with an upgrade)** and aberration (many eyes, warped flesh, grasping tendrils, each with an upgrade).
+
+Exclusive parts (stage, slot, tier):
+
+| Part | Stage | Slot | Tier |
+|---|---|---|---|
+| Sovereign's crown, Brood heart | marrow_brood / brood_sovereign | head, torso | 3 |
+| Silk spinnerets | spinner_brood / web_matriarch | left hand | 2 |
+| Scythe arms | stalker_brood / reaper | arms | 3 |
+| Rock jaws | burrower_brood / rockjaw | head | 3 |
+| Bloated gut | zombie / zombie_hunk | torso | 2 |
+| Crown of bone, Rib shield | skeleton / skeleton_lord | head, torso | 3 |
+| Bulging bulk | worm / bully_worm | torso | 2 |
+| Sawtooth legs | grasshopper / devil_hopper | hindlimbs | 2 |
+| Egg sac, Royal mandibles | ant_worker / queen | torso, head | 3 |
+| Command pheromones | ant_soldier / ant_general | head | 3 |
+| Serpent tail, Goat horns | evil_chicken / chimera | tail, head | 3 |
+| Molten core | red_slime / gold_slime | core | 3 |
+| Mirror membrane | green_slime / silver_slime | membrane | 2 |
+| Venom maw, Wyrm coils | serpent_line / wyrm | head, body | 3 |
+| Dire fangs, Shadow coat | cat_line / dire_cat | head, torso | 3 |
+| Sovereign's heart, Storm crown | elemental_line / elemental_sovereign | core, aura | 3 |
+
+Every line with two or more stages has one or two exclusive parts on its top stage (tested). Where two exclusive parts are named for a stage, the draw (exclusive first, then the rest of the three) takes one and may take the other.
+
+### 15.4 A part, as a page reads it (for the bestiary)
+
+Each part in `content.mutations` has `label`, `family`, `pool`, `slot` (a kind, `head` fits `head_2`), `tier`, `upgrades` (the part it improves or ""), `effect`, `trigger` (`passive`, `battle_start`, `on_hit_taken`, `on_hit_landed`, `half_health`, `first_hit_landed`), `status`, `turns`, `amount`, `chance` for a triggered one, `adjective` (the name builder), and as the pool needs: `category` (category part), `exclusive: "line/stage"` (exclusive part), `grants_slot` (a part that adds a slot). `monsters.mark_of(content, id, slot)` gives `{id, label, text, slot, exclusive}`; `monsters.mutation_words(spec)` the plain effect words; `monsters.slots_of`, `monsters.part_options`, `monsters.part_slot` the rest.
+
+### 15.5 `grants_slot`: more body (two examples, no new engine)
+
+A part with `grants_slot: <slot id>` adds that slot to the creature while it holds the part. A slot id with a number after it (`head_2`) is a slot of the same **kind** as the one before (`head`), so any head part fits it; `slot_label` reads "Second head". The two examples, both in the monstrosity pool and tier 2:
+
+- **Twin heads** (`twin_heads`, head slot): grants `head_2`. A second head takes a head part in its own slot (the build keeps both in `person.mutations`: `head` and `head_2`).
+- **Gland cluster** (`gland_cluster`, torso slot): grants `organ`. Three organ parts (tier 1, slot `organ`): **Venom gland** (`on_hit_landed`, poison 30%), **Adrenal gland** (`battle_start`, haste), **Fire sac** (`on_hit_landed`, burn 25%). They use the existing triggers and statuses only, and are offered only to a body that has an organ slot.
+- A part that grants a slot, like an exclusive one, may take the place of an ordinary part in its slot kind when none is open (otherwise a body of six slots would be full before a gland cluster came up), and is not itself replaced by a graft. An upgrade of one must grant the slot too (checked).
+- **Adding more is content only**: a new organ is a part with `slot: organ`; a new slot is a part with `grants_slot`; a new kind of slot is a label in `monsters.slot_labels` and a part. No engine change.
+
+### 15.6 Old saves
+
+A save from before T7 holds parts under the six old names (`person.mutations` stays slot to part). Nothing is migrated on load: `monsters.refresh_slots` runs when a creature's options are read (a draw, a builder page) and moves a part under a slot the body lacks to the slot `config monsters.legacy_slots.<category>` names, if that is free (a beast's `arms` become `forelimbs`, `legs` `hindlimbs`, a slime's `torso` its `core`). **A part with nowhere to go stays under its old name, and still counts**: a fight reads the parts, not the slots (`combatant_of_person`, `gear.mutation_effects`), so such a creature loads and fights exactly as before. The brood's body is the six old names, so a brood save needs nothing. Tested (a beast, a beast with two parts wanting one slot, a brood save).
+
+### 15.7 Ladder (`after_g12_t7_ladder.txt` against `after_g12_t6_ladder.txt`; shop kit, 30 fights a cell)
+
+**D to A: 40 of 40 stages inside 35 to 65%** (22 were outside after the new parts with a per-person draw; 18 with the specimen draw; all 40 after the scales were re-fitted). By rating, the mean shop-kit win (range):
+
+| Rating | Stages | T6 | T7 |
+|---|---|---|---|
+| F | 7 | 38.6 (13 to 97) | 38.6 (13 to 97), unchanged |
+| E | 14 | 95.3 (80 to 100) | 95.3 (80 to 100), unchanged: easy |
+| D | 12 | 51.5 (37 to 60) | 49.2 (40 to 60) |
+| C | 11 | 53.8 (43 to 63) | 51.7 (43 to 63) |
+| B | 10 | 51.0 (43 to 57) | 49.3 (40 to 57) |
+| A | 7 | 49.6 (47 to 53) | 47.1 (37 to 53) |
+
+Starter kit: D 46 to 44, C 47 to 44, B 50 to 47, A 49 to 48; end kit: D 70 to 72, C 65 to 65, B 62 to 60, A 56 to 58. The stages that moved 8 points or more, shop kit: warrior 47 to 57, zombie hunk 37 to 57, basilisk 50 to 63 (these three were low or lazy before), sabre cat 60 to 47, dire cat 47 to 37, adder 60 to 47, great serpent 53 to 40, bully worm 57 to 47, skeleton knight 57 to 40, devil hopper 60 to 50, venom weaver 63 to 53, ambusher 53 to 43. The dire cat sits at the bottom of the band: its win has a cliff (scale 0.64 reads 37%, 0.65 reads about 70%), so 37% is where the scale could be set without jumping.
+
+**What the 22 scale changes say** (T6 to T7; `tests/balance/g12_t7_scales.json` holds 24 stages, two of which, silk spinner and black slime, came out the same): the brood's warrior 1.579 to 0.865 (the biggest: a D stage now has tier 2 parts the brood's old class had no use for), spitter 1.076 to 0.851, guardian 0.968 to 0.836, queen's guard 0.68 to 0.522, brood sovereign 0.422 to 0.575, stalking cat 1.029 to 0.888, sabre cat 0.818 to 0.749, dire cat 0.675 to 0.64, wisp 0.878 to 0.846, storm elemental 0.863 to 0.79, primal elemental 0.8 to 0.733, elemental sovereign 0.679 to 0.492, wyrm 0.825 to 0.789, basilisk 1.446 to 1.305, chimera 0.947 to 0.893, skeleton lord 1.276 to 1.221, devil hopper 0.967 to 0.835, reaper 0.734 to 0.672, zombie hunk 0.767 to 0.756, bully worm 1.787 to 1.612, web matriarch 1.074 to 0.969, gold slime 1.799 to 1.826. Parts carry more of a stage's strength, so the stats that are grown by scale come down (as T5 found: later stages carry more that is not growth). A stage's scale applies to the levels a brood member gains at that stage (T5), so the brood's warriors are a little weaker and its power fell (15.8).
+
+Method, as T6: the tuner (`g12_tune.py`) per stage, applied, then the summoners retuned last (the brood sovereign's fight depends on the warriors it summons: tuned first it read 100%), and the two cliffs (wisp 0.846, dire cat 0.64) by hand. 30-fight cells are plus or minus 9 points, so a stage reading 40% or 63% is in the band by its reading, not by a margin.
+
+### 15.8 The brood and the roadside (against `after_g12_t6_*`)
+
+Brood, 100 days, three seeds (`after_g12_t7_brood_{demo,alpha,beta}.json`): **the stage mix, the members and the mean level are the same as T6** (40, 41, 40 members; 14.2, 14.9, 14.0; 23, 26, 23 warriors; 10, 8, 9 larvae; 2, 2, 3 drones), battles 0 and regions lost 0 on all three. Brood power 783, 839, 761 to **720, 769, 704** (down 8%); the ratio to the Crown 0.040, 0.045, 0.039 to 0.037, 0.041, 0.036. Top three against the geared party: unchanged at every level. Top six at level 30: 50, 40, 50% to 80, 83, 80% (noise at 30 fights, plus the warriors' lower scale: the six strongest are still the old class monsters (the queen, two guardians and two spawn), which have no pools). The brood is not a threat now, as at T6 (T10 still to come).
+
+Roadside hunts (`after_g12_t7_hunts_{party,solo,solo_starter}.txt`; 20 fights a cell; hunters at levels 1, 12, 22 and 35): **a party of four with shop gear wins every hunt as before** (100% in every cell but two single cells at 95%). The lone swordsman, shop kit, all kinds alike, one creature and two (T6 in brackets): level 1 near 59 and 73% (59, 73); level 12 near 54 and 60 (58, 60); level 12 mid **10, 4 and 0%** (15, 2, 5); level 22 near 45 and 48 (48, 48); level 22 mid **4, 1, 1%** (7, 0, 0); level 35 near 47 and 40 (48, 40); level 35 mid **4, 0, 0%** (6, 0, 0); the far band 0 at every size as before. Starter kit: level 1 near 36 and 31, level 12 near 50 and 42, level 22 near 45 and 39, level 35 near 46 and 39 (T6 within 4 points); the mid bands 0 to 8%. **The wild creatures now carry parts, so the lone fighter is a little worse off against the cats, the wisp and the adder** (wisp 30 to 5%, stalking cat 20 to 5% at level 12); nothing else moves by more than the noise of 20 fights. Hunting alone is still a coin toss near the road and a loss in the hills, as T6 found, by design.
+
+### 15.9 Digests, tests and checks
+
+**All four digests held** on CPython 3.13 and PyPy (age `d3d61287fe23bed5`, scripted dungeon `19841776b9375e8e` clearing at beat 792, LOD `e47470070481e89c`, wild `718c0aad65f30dd0`): the 30-beat age evolves nothing, the scripted dungeon is a rank F cockatrice roost, the LOD day evolves nothing, the wild digest covers spawns. **Nothing was re-pinned.** The brood in a long run (the 100-day measures above) does move, as it must.
+
+`tests/test_g12_t7.py` (56): the content is clean and each of its rules is a problem when broken (no pool, a slot the pool lacks, a general part in a head slot, an exclusive part with an unknown stage or a slot its line lacks, an upgrade in another slot, a category that does not exist); the pools' sizes; one or two exclusive parts on every top stage; the 94 old parts all present but one; slots by category, the union for two categories, a line's own `slots`, the old six as the fallback, slot kind and labels; a duplicate head (`twin_heads`, `head_2` takes a head part) and an organ slot (`gland_cluster`; no organ is offered to a body without one; the organ fires in a fight; effect and trigger keys are existing ones); the draw (three a round, one general at most, in the trait slot, tiers by rating for every stage of every line, a creature of two categories draws from both, a part of another family not offered, an exclusive part only to its own stage and dealt first, grafted on when the slot is full, the stream stable and the specimen identical in two worlds, a chooser sees every option, only one general offered per evolution, an upgrade goes where its base is); wild creatures show exclusive parts and carry their earlier stages' parts, the same at every level; marks with slot and exclusive; no description calls the part "it" or "its"; a boss draws no exclusive part; the builder lists the creature's slots and offers choices with pool, slot and exclusive flag; the codex page lists the body with Exclusive; old saves (a beast's `arms` and `legs` move, parts with nowhere to go stay and still fight, a brood save is untouched, the legacy map names only real slots). Changed: `test_mutation_growth` (a tier 2 upgrade test now needs a D stage); `test_g12_skills` (two phase tests fought a level 30 and a level 10 pair against the adder, which carries its parts now and bites harder: the pairs are level 40 and level 20). The file runs in about 75 s.
+
+**Full suite** (233 files, `RUN_SLOW=1`, PyPy, 14 at a time): everything passes except `test_adventuring::test_a_full_age_with_guilds_and_adventurers_keeps_every_ledger`, the known stale loop. The first run found the two `test_g12_skills` tests above; the file was changed and run again (16 passed), and `test_g12_t7` was trimmed after that run (it rebuilt a world for each draw; now it re-draws on one creature a cycle at a time) and run again (56 passed).
+
+### 15.10 Left out, and not done
+
+- **No player choice screen and no monster builder refresh** (playable monsters come after G12). The builder's data carries the slots, pools, exclusive flags and `grants_slot` for when it is drawn; its page shows the slot label and "(Exclusive)" and nothing more.
+- **Organs that need new engine code** are left out: swallow (hold and digest a foe), an organ that spits a new kind of attack, an organ that stores a resource. The three organs that exist use `on_hit_landed` and `battle_start` with poison, burn and haste, which are existing keys.
+- **Divine has slots (head, body, wings) and no parts**, as no line is divine yet (T8 and later); **aberration has six parts and one F stage** (the spirit), so they are rarely grown; the exclusive parts of a line with one stage (none today) would never be dealt.
+- **Only two parts grant a slot** (twin heads, gland cluster), and both are in the brood's pool; a beast or a dragon with a second head, or an organ of its own, is content to be written when the lines call for it. A creature holds at most the parts its slots allow, so a stage's three draws mostly improve parts it holds once the body is full: the wild dire cat (three evolutions, nine draws) shows four parts.
+- **A creature of two categories draws from both pools** by its stage; the draw is not weighted by category, so a wyrm draws a beast part as often as a dragon part.
+- **Not verified:** the codex and the builder were exercised by tests and not looked at in a browser; the fight-screen change (`screen_combat.js`, `player.css`) is a few lines and was not seen in the player UI.
+

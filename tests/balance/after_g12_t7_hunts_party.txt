@@ -1,0 +1,64 @@
+
+level 1: bands on offer ['near']  (party of four, shop kit, 20 fights per cell)
+  near (by the roadside): group sizes [1, 2], 5 kinds
+    blue_slime         blue_slime       F  x1 100%  x2 100%
+    green_slime        green_slime      E  x1 100%  x2 100%
+    red_slime          red_slime        E  x1 100%  x2 100%
+    spirit             spirit           F  x1 100%  x2 100%
+    yellow_slime       yellow_slime     E  x1 100%  x2 100%
+    all kinds alike:    x1 100%  x2 100%   mean 100%
+
+level 12: bands on offer ['near', 'mid']  (party of four, shop kit, 20 fights per cell)
+  near (by the roadside): group sizes [1, 2], 6 kinds
+    blue_slime         blue_slime       F  x1 100%  x2 100%
+    green_slime        green_slime      E  x1 100%  x2 100%
+    red_slime          red_slime        E  x1 100%  x2 100%
+    spirit             spirit           F  x1 100%  x2 100%
+    wisp               wisp             D  x1 100%  x2 100%
+    yellow_slime       yellow_slime     E  x1 100%  x2 100%
+    all kinds alike:    x1 100%  x2 100%   mean 100%
+  mid (in the hills): group sizes [1, 2, 3], 4 kinds
+    adder              adder            D  x1 100%  x2 100%  x3 100%
+    cockatrice         cockatrice       D  x1 100%  x2 100%  x3 100%
+    lurker             lurker           D  x1 100%  x2 100%  x3 100%
+    stalking_cat       stalking_cat     D  x1 100%  x2 100%  x3 100%
+    all kinds alike:    x1 100%  x2 100%  x3 100%   mean 100%
+
+level 22: bands on offer ['near', 'mid']  (party of four, shop kit, 20 fights per cell)
+  near (by the roadside): group sizes [1, 2], 6 kinds
+    blue_slime         blue_slime       F  x1 100%  x2 100%
+    green_slime        green_slime      E  x1 100%  x2 100%
+    red_slime          red_slime        E  x1 100%  x2 100%
+    spirit             spirit           F  x1 100%  x2 100%
+    wisp               wisp             D  x1 100%  x2 100%
+    yellow_slime       yellow_slime     E  x1 100%  x2 100%
+    all kinds alike:    x1 100%  x2 100%   mean 100%
+  mid (in the hills): group sizes [1, 2, 3], 5 kinds
+    adder              adder            D  x1 100%  x2 100%  x3 100%
+    cockatrice         cockatrice       D  x1 100%  x2 100%  x3 100%
+    lurker             lurker           D  x1 100%  x2 100%  x3 100%
+    sabre_cat          sabre_cat        C  x1 100%  x2 100%  x3 100%
+    stalking_cat       stalking_cat     D  x1 100%  x2 100%  x3 100%
+    all kinds alike:    x1 100%  x2 100%  x3 100%   mean 100%
+
+level 35: bands on offer ['near', 'mid', 'far']  (party of four, shop kit, 20 fights per cell)
+  near (by the roadside): group sizes [1, 2], 6 kinds
+    blue_slime         blue_slime       F  x1 100%  x2 100%
+    green_slime        green_slime      E  x1 100%  x2 100%
+    red_slime          red_slime        E  x1 100%  x2 100%
+    spirit             spirit           F  x1 100%  x2 100%
+    wisp               wisp             D  x1 100%  x2 100%
+    yellow_slime       yellow_slime     E  x1 100%  x2 100%
+    all kinds alike:    x1 100%  x2 100%   mean 100%
+  mid (in the hills): group sizes [1, 2, 3], 5 kinds
+    adder              adder            D  x1 100%  x2 100%  x3 100%
+    cockatrice         cockatrice       D  x1  95%  x2 100%  x3 100%
+    lurker             lurker           D  x1 100%  x2 100%  x3 100%
+    sabre_cat          sabre_cat        C  x1 100%  x2 100%  x3 100%
+    stalking_cat       stalking_cat     D  x1 100%  x2 100%  x3 100%
+    all kinds alike:    x1  99%  x2 100%  x3 100%   mean 100%
+  far (far out in the wilds): group sizes [2, 3, 4], 3 kinds
+    great_serpent      great_serpent    B  x2 100%  x3 100%  x4 100%
+    skeleton_lord      skeleton_lord    B  x2 100%  x3 100%  x4 100%
+    storm_elemental    storm_elemental  B  x2 100%  x3 100%  x4 100%
+    all kinds alike:    x2 100%  x3 100%  x4 100%   mean 100%

@@ -138,7 +138,7 @@ def foe(content, kind="adder", level=10, key="f0"):
 
 
 def test_a_phase_fires_once_when_the_foe_is_at_half(content):
-    world, party = fighters(content, level=30)   # strong enough to bring the boss down through half before it falls
+    world, party = fighters(content, level=40)   # strong enough to bring the boss down through half before it falls (the adder carries its parts now: T7)
     boss = foe(content, level=14)
     boss.max_hp = boss.hp = boss.max_hp * 4
     boss.phases = [{"id": "enrage", "below": 0.5, "status": "haste", "turns": 50, "amount": 1.0, "text": "bellows and quickens"}]
@@ -148,7 +148,7 @@ def test_a_phase_fires_once_when_the_foe_is_at_half(content):
 
 
 def test_a_phase_can_grant_an_ability(content):
-    world, party = fighters(content)
+    world, party = fighters(content, level=20)   # the adder carries its parts now (T7), and a level 10 pair can fall before the phase
     boss = foe(content, level=14)
     assert "fire_bolt" not in boss.abilities
     boss.phases = [{"id": "flame", "below": 0.9, "ability": "fire_bolt", "text": "kindles"}]

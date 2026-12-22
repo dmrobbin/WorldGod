@@ -86,7 +86,7 @@ class Combatant:
     status: dict = field(default_factory=dict)     # status name -> {"turns": n, "amount": x}
     level: int = 0           # the fighter's level (0 when the source has none, as a dungeon's monsters); shown in the line-up, never used by the rules
     boss: bool = False       # a dungeon's boss: its next move is telegraphed (docs/COMBAT_FEEL.md, step 5)
-    marks: list = field(default_factory=list)  # a boss's mutations, in words, for the VS screen and the hover: [{"id", "label", "text"}] (the rules never read it)
+    marks: list = field(default_factory=list)  # a boss's mutations, in words, for the VS screen and the hover: [{"id", "label", "text"}, and "slot" (its label), "exclusive": True where they apply] (the rules never read it)
     rank: str = ""           # F to A, for the VS screen: an adventurer's own rank, a dungeon monster's dungeon rank, a wild creature's rating ("" when the source has none)
     phases: list = field(default_factory=list)  # a monster's phases (docs/MONSTERS_G12.md 3.2): once its hit points fall to `below` of its best it gains a status and/or an ability, once a fight
     summoned_by: str = ""    # the key of the fighter that called this one into the fight ("" for anyone who was there at the start): a summoned fighter cannot summon
@@ -280,7 +280,7 @@ def combatant_of_person(world, person, side: str = "party") -> Combatant:
     for spell, why in uncastable(content, person).items():   # a known spell that cannot be cast now is in the list, greyed, with the reason
         locked.setdefault(spell, why)
     focus = {s: focus_multiplier(content, n) for s, n in person.focus.items() if s in abilities}
-    from .monsters import armour_from_growth
+    from .monsters import armour_from_growth, part_marks
     armour += mutation_effects(world, person).get("armour_flat", 0.0) + armour_from_growth(content, person)  # monsters: flat armour
     mp_max = max(0.0, max_mana(content, person, world) - reserved(world, person))
     traits = trait_totals(world, person)   # what the gear's types add beyond the older keys: hit, pierce, first strike, double strike, cleave, guard and block
@@ -329,6 +329,7 @@ def combatant_of_person(world, person, side: str = "party") -> Combatant:
         focus=focus,
         level=int(person.level),
         rank=getattr(person, "rank", "") or "",
+        marks=part_marks(content, person) if getattr(person, "mutations", None) else [],   # a monster's body parts, in words, for the VS screen (G12 T7)
     )
 
 
@@ -348,14 +349,14 @@ def mutate(content, c: Combatant, ids: list) -> None:
     adds to its armour, dodge, critical chance, attack and so on; a triggered one (a venomous blow, a rage at half health) is carried as a trigger. A monster
     has no stats of its own, so a stat a part adds goes where the stat does for a person: strength to its attack, constitution to its hit points, dexterity and
     intelligence to its speed and ward by the same weights. Its words (`marks`) are for the page."""
-    from .monsters import mutation_words
+    from .monsters import mark_of
     cfg = _cfg(content)
     total: dict = {}
     for mid in ids:
         spec = content.mutations.get(mid)
         if spec is None:
             continue
-        c.marks.append({"id": mid, "label": spec.get("label", mid), "text": mutation_words(spec)})
+        c.marks.append(mark_of(content, mid))
         if spec.get("trigger", "passive") == "passive":
             for key, amount in spec.get("effect", {}).items():
                 total[key] = total.get(key, 0.0) + amount

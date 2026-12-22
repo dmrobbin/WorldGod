@@ -747,6 +747,44 @@ def _monster_skill_html(content, sid: str, prefix: str) -> str:
             f"<br><span class='muted'>{e(detail)}</span></li>")
 
 
+def _part_li(content, mid: str) -> str:
+    from .monsters import mutation_words, slot_label
+    spec = content.mutations[mid]
+    tags = f"<span class='muted'>{e(slot_label(content, spec['slot']))}, tier {spec.get('tier', 1)}</span>"
+    if spec.get("exclusive"):
+        tags += " <span class='pill'>Exclusive</span>"
+    if spec.get("grants_slot"):
+        tags += f" <span class='pill'>Grants {e(slot_label(content, spec['grants_slot']).lower())}</span>"
+    up = f" <span class='muted'>(improves {e(content.mutations[spec['upgrades']].get('label', spec['upgrades']))})</span>" if spec.get("upgrades") else ""
+    return f"<li><strong>{e(spec.get('label', mid))}</strong>{up} {tags}<br><span class='muted'>{e(mutation_words(spec))}</span></li>"
+
+
+def _line_body_html(content, line_id: str) -> str:
+    """A line's body: its slots, and the parts its creatures can grow by pool (general, its categories', exclusive to its stages) (G12 T7)."""
+    from .monsters import body_slots, categories_of, slot_kind, slot_label
+    line = content.monsters[line_id]
+    last = line["stages"][-1]["id"] if line.get("stages") else None
+    slots = body_slots(content, line_id, last)
+    cats = []
+    for st in line.get("stages", []):
+        for c in categories_of(content, line_id, st["id"]):
+            if c not in cats:
+                cats.append(c)
+    family = line.get("family")
+    general = [m for m, s in content.mutations.items() if s.get("pool") == "general"]
+    granted = {slot_kind(s["grants_slot"]) for s in content.mutations.values() if s.get("grants_slot")}
+    fits = {slot_kind(s) for s in slots} | granted   # a part with no slot on this body is not listed
+    mine = [m for m, s in content.mutations.items() if s.get("pool") == "category" and s.get("category") in cats and s.get("family") in (None, family, s.get("category"))
+            and slot_kind(s["slot"]) in fits]
+    own = [m for m, s in content.mutations.items() if s.get("pool") == "exclusive" and str(s.get("exclusive", "")).startswith(line_id + "/")]
+    def block(title, ids):
+        return f"<h3>{e(title)} ({len(ids)})</h3><ul>{''.join(_part_li(content, m) for m in ids)}</ul>" if ids else ""
+    return (f"<section><h2>Body</h2><p>Body slots: {e(', '.join(slot_label(content, s) for s in slots))}. A monster grows "
+            f"{content.config.get('monsters', {}).get('mutations_per_evolution', 1)} parts each time it evolves: at most one general, the rest from its categories "
+            f"({e(', '.join(cats) or 'none')}) or exclusive to the stage it has reached.</p>"
+            f"{block('Exclusive parts', own)}{block('Category parts', mine)}{block('General parts', general)}</section>")
+
+
 def _monster_line_page(content, line_id: str) -> str:
     line = content.monsters[line_id]
     cards = []
@@ -768,7 +806,7 @@ def _monster_line_page(content, line_id: str) -> str:
             f"{branch_html}<p class='muted'>Skills learned here:</p><ul>{skill_list}</ul></section>")
     body = (f"<section><p>{e(line.get('description', ''))}</p>"
             f"<p class='muted'>{len(line.get('stages', []))} stages. The first stage is where a monster starts.</p></section>"
-            + "".join(cards))
+            + "".join(cards) + _line_body_html(content, line_id))
     crumbs = f"<a href='../index.html'>Home</a> &rsaquo; <a href='../monsters.html'>Monsters</a> &rsaquo; {e(line.get('label', line_id))}"
     return page(line.get("label", line_id), body, depth=1, crumbs=crumbs)
 

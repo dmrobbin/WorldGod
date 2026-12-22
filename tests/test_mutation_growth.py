@@ -30,6 +30,7 @@ def test_an_evolution_grows_the_configured_number_of_parts():
 
 def test_a_held_part_can_be_upgraded_while_other_slots_are_open():
     world, creature = marrow()
+    creature.stage = "warrior"   # a D stage is dealt tier 2 parts (config monsters.part_tiers); a larva only tier 1
     creature.mutations = {"torso": "thicker_chitin"}
     creature.mutation_order = ["thicker_chitin"]
     seen = []

@@ -245,22 +245,242 @@ def branch(content, person, line_id: str, entry: dict, cycle: int) -> None:
     teach_stage(person, entry)
 
 
-MUTATION_SLOTS = ("head", "torso", "arms", "legs", "left_hand", "right_hand")
+MUTATION_SLOTS = ("head", "torso", "arms", "legs", "left_hand", "right_hand")   # the body before G12 T7: now only the fallback for a creature whose line and categories name no slots
 TRIGGERS = ("passive", "battle_start", "on_hit_taken", "on_hit_landed", "half_health", "first_hit_landed")
+POOLS = ("general", "category", "exclusive")   # who may grow a part: any monster, the monsters of one category, or only the one stage named in `exclusive` (docs/MONSTERS_G12.md 3.4, section 15)
+
+
+# --- the body: slots are data (G12 T7) -----------------------------------------------------------------------------------------------------------
+
+def slot_kind(slot: str) -> str:
+    """The kind of a slot: its id without a number after it (head_2, a second head a part grants, is a slot of the kind head, so head parts fit it)."""
+    head, sep, tail = slot.rpartition("_")
+    return head if sep and tail.isdigit() and head else slot
+
+
+def slot_label(content, slot: str) -> str:
+    """What a slot is called on a page: config monsters.slot_labels for its kind, with "Second", "Third" and so on before a numbered one (head_2 reads "Second head")."""
+    labels = content.config.get("monsters", {}).get("slot_labels") or {}
+    kind = slot_kind(slot)
+    name = labels.get(kind, kind.replace("_", " ").capitalize())
+    if kind == slot:
+        return name
+    number = int(slot[len(kind) + 1:])
+    return f"{('Second', 'Third', 'Fourth', 'Fifth')[number - 2] if 2 <= number <= 5 else f'No. {number}'} {name.lower()}"
+
+
+def category_slots(content, categories: list[str]) -> list[str]:
+    """The slots of some categories (config monsters.categories.<id>.slots), the first category's first, each slot once."""
+    table = content.config.get("monsters", {}).get("categories") or {}
+    out: list = []
+    for cat in categories:
+        for slot in (table.get(cat) or {}).get("slots") or ():
+            if slot not in out:
+                out.append(slot)
+    return out
+
+
+def body_slots(content, line_id: str | None, stage_id: str | None = None) -> list[str]:
+    """The slots of a creature of a line before any part grants more: the line's own `slots`, else the union of its categories' at that stage, else the old six;
+    then the universal slots every body has (config monsters.universal_slots, where a general part goes)."""
+    line = content.monsters.get(line_id or "") or {}
+    base = list(line.get("slots") or ()) or (category_slots(content, categories_of(content, line_id, stage_id)) if line_id in content.monsters else []) or list(MUTATION_SLOTS)
+    for slot in content.config.get("monsters", {}).get("universal_slots") or ():
+        if slot not in base:
+            base.append(slot)
+    return base
+
+
+def slots_of(content, person) -> list[str]:
+    """Every slot a creature has: its body (`body_slots`) and the slots its parts grant (`grants_slot`), in the order they came."""
+    out = body_slots(content, getattr(person, "monster_line", "") or None, getattr(person, "stage", None) or None)
+    for _ in range(3):   # a part in a granted slot may grant one in turn
+        for mid in list(getattr(person, "mutations", {}).values()):
+            slot = (content.mutations.get(mid) or {}).get("grants_slot")
+            if slot and slot not in out:
+                out.append(slot)
+    return out
+
+
+def refresh_slots(content, person) -> None:
+    """Move a part kept under a slot the creature's body no longer has to the slot config monsters.legacy_slots names for its category, if that slot is free (a save
+    from before the body was data keeps its parts in the six old slots). A part with nowhere to go stays where it is: a fight reads the parts, not the slots, so it still works."""
+    held = getattr(person, "mutations", None)
+    if not held:
+        return
+    slots = set(slots_of(content, person))
+    stale = [s for s in held if s not in slots]
+    if not stale:
+        return
+    cats = categories_of(content, getattr(person, "monster_line", "") or "", getattr(person, "stage", None) or None) if getattr(person, "monster_line", "") in content.monsters else []
+    legacy = (content.config.get("monsters", {}).get("legacy_slots") or {}).get(cats[0] if cats else "", {})
+    for slot in stale:
+        target = legacy.get(slot)
+        if target and target in slots and target not in held:
+            held.update({target: held[slot]})
+            del held[slot]
+    # keep the dict in the order the parts were grown
+    order = {mid: i for i, mid in enumerate(getattr(person, "mutation_order", []))}
+    person.mutations = dict(sorted(held.items(), key=lambda kv: order.get(kv[1], len(order))))
+
+
+def tier_cap(content, person) -> int:
+    """The highest tier of part a creature may be dealt now: config monsters.part_tiers for the rating of its stage (F and E tier 1, D and C tier 2, B and A tier 3)."""
+    table = content.config.get("monsters", {}).get("part_tiers") or {}
+    stage = current_stage(content, person) or {}
+    return int(table.get(stage.get("rating"), max(table.values(), default=99)))
+
+
+def _ancestors(mutations: dict, mid: str) -> set:
+    """The part and every part it improves, up the chain."""
+    out = set()
+    while mid and mid not in out:
+        out.add(mid)
+        mid = (mutations.get(mid) or {}).get("upgrades") or ""
+    return out
+
+
+def part_in_pool(content, person, spec: dict) -> bool:
+    """Whether a creature's stage may grow this part by its pool: a general part, a category part of one of the stage's categories (and, when it names a family, of the line's
+    family or of its own category's), or an exclusive part of exactly this stage. A part with no pool (an older one) is the line family's, as before."""
+    line_id = getattr(person, "monster_line", "") or ""
+    line = content.monsters.get(line_id, {})
+    family = line.get("family")
+    pool = spec.get("pool")
+    if pool == "general":
+        return True
+    if pool == "category":
+        cats = categories_of(content, line_id, getattr(person, "stage", None) or None) if line_id in content.monsters else []
+        return spec.get("category") in cats and spec.get("family") in (None, family, spec.get("category"))
+    if pool == "exclusive":
+        return spec.get("exclusive") == f"{line_id}/{getattr(person, 'stage', '')}"
+    return family is None or spec.get("family", family) == family
+
+
+def part_slot(content, person, mid: str) -> str | None:
+    """The slot a part would go in on this creature, or None when it cannot be grown now: an upgrade goes where the part it improves is; a base part in the first open
+    slot of its kind; an exclusive part, or one that grants a slot, in an open slot of its kind or, if there is none, in place of an ordinary part there."""
+    spec = content.mutations[mid]
+    held = person.mutations
+    if spec.get("upgrades"):
+        return next((s for s, m in held.items() if m == spec["upgrades"]), None)
+    slots = [s for s in slots_of(content, person) if slot_kind(s) == slot_kind(spec["slot"])]
+    free = next((s for s in slots if s not in held), None)
+    if free is not None or not (spec.get("pool") == "exclusive" or spec.get("grants_slot")):
+        return free
+    return next((s for s in slots if not _fixed(content, held[s])), None)   # grafted on: takes the place of an ordinary part
+
+
+def _fixed(content, mid: str) -> bool:
+    """A part that a graft does not replace: an exclusive part, or one that grants a slot."""
+    spec = content.mutations.get(mid) or {}
+    return bool(spec.get("exclusive") or spec.get("grants_slot"))
+
+
+def part_options(content, person, allow_general: bool = True) -> list[str]:
+    """The ids of the parts a creature may grow now, sorted: those of its pools (`part_in_pool`) up to the tier its stage allows (`tier_cap`) that have a slot (`part_slot`),
+    leaving out a part it holds or has improved, and leaving out the general pool when `allow_general` is false (an evolution grows at most one general part)."""
+    mutations = content.mutations or {}
+    if not mutations:
+        return []
+    refresh_slots(content, person)
+    cap = tier_cap(content, person)
+    owned = set()
+    for mid in person.mutations.values():
+        owned |= _ancestors(mutations, mid)
+    out = []
+    for mid, spec in mutations.items():
+        if mid in owned or spec.get("tier", 1) > cap or not part_in_pool(content, person, spec):
+            continue
+        if spec.get("pool") == "general" and not allow_general:
+            continue
+        if part_slot(content, person, mid) is not None:
+            out.append(mid)
+    return sorted(out)
+
+
+def mark_of(content, mid: str, slot: str | None = None) -> dict:
+    """A part as a fight screen or a page lists it: {"id", "label", "text"}, and "slot" (its label) when it is known, "exclusive": True for an exclusive part."""
+    spec = content.mutations[mid]
+    out = {"id": mid, "label": spec.get("label", mid), "text": mutation_words(spec)}
+    if slot:
+        out["slot"] = slot_label(content, slot)
+    if spec.get("pool") == "exclusive":
+        out["exclusive"] = True
+    return out
+
+
+def part_marks(content, person) -> list[dict]:
+    """A creature's body parts as `mark_of` lists them, in the order grown (what a fight screen shows beside a foe)."""
+    held = {m: s for s, m in person.mutations.items()}
+    ids = [m for m in getattr(person, "mutation_order", []) if m in held and m in content.mutations]
+    return [mark_of(content, m, held[m]) for m in ids]
+
+
+def _pool_slots(content, spec: dict) -> set:
+    """The slot kinds a part of a pool can have a place for: a general part, the universal slots; a category part, its category's slots and those of the lines of its family;
+    an exclusive part, the slots of its line; and any slot some part grants."""
+    mcfg = content.config.get("monsters", {})
+    kinds = {slot_kind(s) for s in mcfg.get("universal_slots") or ()} if spec.get("pool") == "general" else set()
+    if spec.get("pool") == "category":
+        kinds |= {slot_kind(s) for s in category_slots(content, [spec.get("category")])}
+        kinds |= {slot_kind(s) for ln in content.monsters.values() if ln.get("family") == spec.get("family") for s in ln.get("slots") or ()}
+    if spec.get("pool") == "exclusive":
+        line_id, _, stage_id = str(spec.get("exclusive", "")).partition("/")
+        if line_id in content.monsters:
+            kinds |= {slot_kind(s) for s in body_slots(content, line_id, stage_id)}
+    if spec.get("pool") != "general":   # a general part has only the universal slots: a granted head slot is for head parts
+        kinds |= {slot_kind(m["grants_slot"]) for m in (content.mutations or {}).values() if m.get("grants_slot")}
+    return kinds
 
 
 def mutation_problems(content) -> list[str]:
     """Everything wrong with the mutation content, as messages. Empty means it is consistent."""
     out = []
     mutations = content.mutations or {}
+    mcfg = content.config.get("monsters", {})
+    cats = mcfg.get("categories") or {}
+    tiers = mcfg.get("part_tiers") or {}
+    for cid, cat in cats.items():
+        if not cat.get("slots"):
+            out.append(f"config monsters.categories.{cid}: needs slots (the body of a creature of the category)")
+    for lid, line in content.monsters.items():
+        if "slots" in line and not (isinstance(line["slots"], list) and line["slots"]):
+            out.append(f"monster line {lid}: slots must be a list")
     for mid, spec in mutations.items():
         where = f"mutation {mid}"
-        if spec.get("slot") not in MUTATION_SLOTS:
-            out.append(f"{where}: slot must be one of {', '.join(MUTATION_SLOTS)}")
+        pool = spec.get("pool")
+        if pool not in POOLS:
+            out.append(f"{where}: pool must be one of {', '.join(POOLS)}")
+        elif not spec.get("slot") or slot_kind(spec["slot"]) not in _pool_slots(content, spec):
+            out.append(f"{where}: slot {spec.get('slot')} is not a body slot of its pool")
+        if pool == "category" and spec.get("category") not in cats:
+            out.append(f"{where}: a category part names a category (config monsters.categories): {spec.get('category')}")
+        if pool == "exclusive":
+            ref = str(spec.get("exclusive", ""))
+            line_id, _, stage_id = ref.partition("/")
+            stage = next((s for s in content.monsters.get(line_id, {}).get("stages", []) if s["id"] == stage_id), None)
+            if stage is None:
+                out.append(f"{where}: exclusive names a line/stage that does not exist: {ref}")
+            elif tiers and spec.get("tier", 1) > tiers.get(stage.get("rating"), 99):
+                out.append(f"{where}: tier {spec.get('tier', 1)} is more than a {stage.get('rating')} stage is dealt (config monsters.part_tiers)")
+        elif spec.get("exclusive"):
+            out.append(f"{where}: only an exclusive part names the stage that grows it")
         if spec.get("trigger", "passive") not in TRIGGERS:
             out.append(f"{where}: trigger must be one of {', '.join(TRIGGERS)}")
-        if spec.get("upgrades") and spec["upgrades"] not in mutations:
-            out.append(f"{where}: upgrades a mutation that does not exist: {spec['upgrades']}")
+        if spec.get("upgrades"):
+            base = mutations.get(spec["upgrades"])
+            if base is None:
+                out.append(f"{where}: upgrades a mutation that does not exist: {spec['upgrades']}")
+            else:
+                if base.get("pool") != pool or base.get("category") != spec.get("category") or slot_kind(base.get("slot", "")) != slot_kind(spec.get("slot", "")):
+                    out.append(f"{where}: an upgrade stays in its base's pool, category and slot")
+                if spec.get("tier", 1) <= base.get("tier", 1):
+                    out.append(f"{where}: an upgrade is a higher tier than the part it improves")
+                if base.get("grants_slot") and base["grants_slot"] != spec.get("grants_slot"):
+                    out.append(f"{where}: an upgrade of a part that grants a slot grants it too")
+        if spec.get("grants_slot") and not isinstance(spec["grants_slot"], str):
+            out.append(f"{where}: grants_slot must be a slot id")
         if spec.get("trigger", "passive") != "passive" and not spec.get("status"):
             out.append(f"{where}: a triggered mutation needs a status")
         for key in spec.get("effect", {}):
@@ -269,35 +489,38 @@ def mutation_problems(content) -> list[str]:
     return out
 
 
-_PASSIVE_WORDS = {"dodge": "Harder to hit", "armour_flat": "A thicker hide", "defence": "A thicker hide", "crit_chance": "Strikes true more often", "crit_damage": "Its critical blows hit harder",
-                  "attack": "Hits harder", "stat_STR": "Hits harder", "stat_CON": "Hardier", "stat_DEX": "Quicker", "stat_INT": "Quicker", "stat_WIS": "Better warded",
-                  "fire_resist": "Shrugs off fire", "cold_resist": "Shrugs off ice", "blind_resist": "Sees through blinding", "poison_on_hit": "Venom in its blows"}
-_STATUS_VERB = {"poison": "poison you", "bleed": "make you bleed", "slow": "slow you", "burn": "burn you", "stun": "stun you", "weaken": "weaken you"}
-_STRUCK_VERB = {"poison": "poisoned", "slow": "slowed", "weaken": "weakened", "bleed": "made to bleed"}
+_PASSIVE_WORDS = {"dodge": "Harder to hit", "armour_flat": "A thicker hide", "defence": "A thicker hide", "crit_chance": "Strikes true more often", "crit_damage": "Critical blows hit harder",
+                  "attack": "Hits harder", "stat_STR": "Hits harder", "stat_CON": "Hardier", "stat_DEX": "Quicker", "stat_INT": "Sharper-witted", "stat_WIS": "Better warded", "stat_CHA": "More commanding",
+                  "fire_resist": "Shrugs off fire", "cold_resist": "Shrugs off ice", "blind_resist": "Sees through blinding", "poison_on_hit": "Venom in the blows"}
+_STATUS_VERB = {"poison": "poison you", "bleed": "make you bleed", "slow": "slow you", "burn": "burn you", "stun": "stun you", "weaken": "weaken you", "root": "root you"}
+_STRUCK_VERB = {"poison": "poisoned", "slow": "slowed", "weaken": "weakened", "bleed": "made to bleed", "burn": "burned", "stun": "stunned", "root": "rooted"}
 
 
 def mutation_words(spec: dict) -> str:
-    """What a mutation does, in a short plain sentence for the fight screens ("Harder to hit." "Its blows can poison you (30%)."). Read from its effect and
-    trigger; a part with several effects says each once."""
+    """What a mutation does, in a short plain sentence for the fight screens ("Harder to hit." "Blows can poison you (30%)."). Read from its effect and
+    trigger; a part with several effects says each once. A part that grants a slot says so. Never "it" and never "its": the words are about the part."""
     trigger, status = spec.get("trigger", "passive"), spec.get("status", "")
     chance = f" ({round(spec.get('chance', 1.0) * 100)}%)" if spec.get("chance", 1.0) < 1 else ""
     parts = []
     for key in spec.get("effect", {}):
-        if trigger == "passive" or key not in ("poison_on_hit",):  # a triggered part's own effect list is just its flavour: the trigger says it
-            if trigger == "passive":
-                word = _PASSIVE_WORDS.get(key, key.replace("_", " "))
-                if word not in parts:
-                    parts.append(word)
+        if trigger == "passive":  # a triggered part's own effect list is just its flavour: the trigger says it
+            word = _PASSIVE_WORDS.get(key, key.replace("_", " "))
+            if word not in parts:
+                parts.append(word)
     if trigger == "on_hit_landed":
-        parts.append(f"Its blows can {_STATUS_VERB.get(status, status)}{chance}")
+        parts.append(f"Blows can {_STATUS_VERB.get(status, status)}{chance}")
     elif trigger == "on_hit_taken":
-        parts.append("Gains a shield when struck" + chance if status == "shield" else f"Whoever strikes it may be {_STRUCK_VERB.get(status, status + 'ed')}{chance}")
+        parts.append("Gains a shield when struck" + chance if status == "shield" else f"Whoever strikes may be {_STRUCK_VERB.get(status, status + 'ed')}{chance}")
     elif trigger == "battle_start":
-        parts.append(f"Starts the fight {'hasted' if status == 'haste' else status}")
+        parts.append(f"Starts the fight {'hasted' if status == 'haste' else 'shielded' if status == 'shield' else status}")
     elif trigger == "half_health":
         parts.append("Recovers hit points once badly hurt" if status == "regenerate" else f"Turns {status} at half health")
     elif trigger == "first_hit_landed":
-        parts.append(f"Its first blow can {_STATUS_VERB.get(status, status)}")
+        parts.append(f"The first blow can {_STATUS_VERB.get(status, status)}")
+    if spec.get("grants_slot"):
+        kind = slot_kind(spec["grants_slot"]).replace("_", " ")
+        same = slot_kind(spec.get("slot", "")) == slot_kind(spec["grants_slot"])
+        parts.append(f"Opens {'another' if same else 'an' if kind[0] in 'aeiou' else 'a'} {kind} slot")
     return ". ".join(parts) + "." if parts else ""
 
 
@@ -309,46 +532,48 @@ def armour_from_growth(content, person) -> float:
     return float(content.config["monsters"].get("armour_per_evolution", 0.0)) * getattr(person, "evolutions", 0)
 
 
-def grow_mutation(world, content, person, cycle: int) -> str | None:
-    """After an evolution a monster grows config monsters.mutations_per_evolution body parts, one after another. Each
-    part is chosen from what it can grow now: a tier-1 part for an open slot, or an upgrade of a part it already has
-    (so upgrades are available straight away, not only once every slot is full). A player-controlled creature picks
-    through world.settings["mutation_chooser"] if one is set: chooser(world, person, options) -> mutation id or None.
-    Returns the last part grown, or None if none could be."""
+def grow_mutation(world, content, person, cycle: int, specimen: bool = False) -> str | None:
+    """After an evolution a monster grows config monsters.mutations_per_evolution body parts, one after another, at most one of them from the general pool. Each part is
+    drawn from what the creature can grow now (`part_options`: its pools, up to the tier its stage allows, with a slot for it: a new part for an open slot, an upgrade of
+    a part it holds, an exclusive part of the stage it has just reached). A player-controlled creature picks through world.settings["mutation_chooser"] if one is set:
+    chooser(world, person, options) -> mutation id or None. Returns the last part grown, or None if none could be.
+
+    `specimen` draws from a stream of the line and stage alone (not the world's seed, the person or the cycle): the parts of the typical creature of a stage, which is the creature a hunt,
+    a dungeon room and the ladder table build (`wild._build_template`, `monster_creation.build_monster` with `specimen`), the same in every world."""
     count = int(content.config.get("monsters", {}).get("mutations_per_evolution", 1))
-    last = None
+    last, general = None, False
     for index in range(count):
-        pick = _grow_one_mutation(world, content, person, cycle, index)
+        pick = _grow_one_mutation(world, content, person, cycle, index, allow_general=not general, specimen=specimen)
         if pick is None:
             break
+        general = general or content.mutations[pick].get("pool") == "general"
         last = pick
     return last
 
 
-def _grow_one_mutation(world, content, person, cycle: int, index: int) -> str | None:
+def _grow_one_mutation(world, content, person, cycle: int, index: int, allow_general: bool = True, specimen: bool = False) -> str | None:
     mutations = content.mutations or {}
     if not mutations:
         return None
-    rng = random.Random(f"{world.seed}:{cycle}:mutate:{person.id}:{index}")
-    line = content.monsters.get(getattr(person, "monster_line", "") or "", {})
-    family = line.get("family")  # a creature grows only the parts of its own family
-    mine = {m: spec for m, spec in mutations.items() if family is None or spec.get("family", family) == family}
-    open_slots = [slot for slot in MUTATION_SLOTS if slot not in person.mutations]
-    options = sorted(
-        [m for m, spec in mine.items() if spec["slot"] in open_slots and not spec.get("upgrades")]
-        + [m for m, spec in mine.items() if spec.get("upgrades") and person.mutations.get(spec["slot"]) == spec["upgrades"]])
+    rng = random.Random(f"specimen:{person.monster_line}:{person.stage}:{index}" if specimen else f"{world.seed}:{cycle}:mutate:{person.id}:{index}")
+    options = part_options(content, person, allow_general)
     if not options:
         return None
     chooser = world.settings.get("mutation_chooser")
-    pick = chooser(world, person, options) if chooser else rng.choice(options)
+    if chooser:
+        pick = chooser(world, person, options)
+    else:
+        if index == 0 and content.config.get("monsters", {}).get("exclusive_first"):   # a stage's own part comes first when it has one
+            options = [m for m in options if mutations[m].get("pool") == "exclusive"] or options
+        pick = rng.choice(options)
     if pick is None:
         return None
-    slot = mutations[pick]["slot"]
+    slot = part_slot(content, person, pick)
     base = person.mutations.get(slot)
     person.mutations[slot] = pick
     if base is None:
         person.mutation_order.append(pick)
-    else:  # an upgrade takes the base part's place in the name, so the name keeps its order
+    else:  # an upgrade (or an exclusive part) takes the part it replaces' place in the name, so the name keeps its order
         person.mutation_order[person.mutation_order.index(base)] = pick
     refresh_name(content, person)
     world.events.append(Event(cycle=cycle, kind="monster", text=f"{person.name} grows {mutations[pick].get('label', pick)}.",
