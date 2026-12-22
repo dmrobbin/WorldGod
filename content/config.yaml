@@ -337,6 +337,7 @@ monsters:                  # monsters evolve along a line (content/monsters.yaml
   universal_slots: [trait]   # every creature has these: a general part (pool general) goes here, so there is one temperament to a body, upgraded in place
   slot_labels:               # what a slot is called on the pages (a slot id with a number after it, head_2, is the same kind of slot as head and reads "Second head")
     trait: Temperament
+    graft: Graft               # a part that grants a slot is kept under its own key, not in a body slot
     head: Head
     torso: Torso
     body: Body

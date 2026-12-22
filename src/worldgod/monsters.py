@@ -252,8 +252,18 @@ POOLS = ("general", "category", "exclusive")   # who may grow a part: any monste
 
 # --- the body: slots are data (G12 T7) -----------------------------------------------------------------------------------------------------------
 
+GRAFT = "graft:"   # a part that grants a slot (a graft) is kept in `person.mutations` under this and the slot it grants (graft:head_2), not in a body slot (G12 T7b)
+
+
+def is_graft(slot: str) -> bool:
+    """Whether a key of `person.mutations` is a graft's: not a slot of the body, never filled by a part of the draw."""
+    return slot.startswith(GRAFT)
+
+
 def slot_kind(slot: str) -> str:
-    """The kind of a slot: its id without a number after it (head_2, a second head a part grants, is a slot of the kind head, so head parts fit it)."""
+    """The kind of a slot: its id without a number after it (head_2, a second head a part grants, is a slot of the kind head, so head parts fit it). A graft's key is of the kind graft."""
+    if is_graft(slot):
+        return "graft"
     head, sep, tail = slot.rpartition("_")
     return head if sep and tail.isdigit() and head else slot
 
@@ -263,7 +273,7 @@ def slot_label(content, slot: str) -> str:
     labels = content.config.get("monsters", {}).get("slot_labels") or {}
     kind = slot_kind(slot)
     name = labels.get(kind, kind.replace("_", " ").capitalize())
-    if kind == slot:
+    if kind == slot or is_graft(slot):
         return name
     number = int(slot[len(kind) + 1:])
     return f"{('Second', 'Third', 'Fourth', 'Fifth')[number - 2] if 2 <= number <= 5 else f'No. {number}'} {name.lower()}"
@@ -292,7 +302,7 @@ def body_slots(content, line_id: str | None, stage_id: str | None = None) -> lis
 
 
 def slots_of(content, person) -> list[str]:
-    """Every slot a creature has: its body (`body_slots`) and the slots its parts grant (`grants_slot`), in the order they came."""
+    """Every slot a creature has: its body (`body_slots`) and the slots its grafts grant (`grants_slot`), in the order they came. A graft's own key is not a slot."""
     out = body_slots(content, getattr(person, "monster_line", "") or None, getattr(person, "stage", None) or None)
     for _ in range(3):   # a part in a granted slot may grant one in turn
         for mid in list(getattr(person, "mutations", {}).values()):
@@ -308,9 +318,15 @@ def refresh_slots(content, person) -> None:
     held = getattr(person, "mutations", None)
     if not held:
         return
+    # a part that grants a slot, kept in a body slot by a save from before T7b, is a graft now: it moves to its own key and frees the slot
+    for slot in [s for s, m in held.items() if not is_graft(s) and (content.mutations.get(m) or {}).get("grants_slot")]:
+        mid = held.pop(slot)
+        held[GRAFT + content.mutations[mid]["grants_slot"]] = mid
     slots = set(slots_of(content, person))
-    stale = [s for s in held if s not in slots]
+    stale = [s for s in held if s not in slots and not is_graft(s)]
     if not stale:
+        order = {mid: i for i, mid in enumerate(getattr(person, "mutation_order", []))}
+        person.mutations = dict(sorted(held.items(), key=lambda kv: order.get(kv[1], len(order))))
         return
     cats = categories_of(content, getattr(person, "monster_line", "") or "", getattr(person, "stage", None) or None) if getattr(person, "monster_line", "") in content.monsters else []
     legacy = (content.config.get("monsters", {}).get("legacy_slots") or {}).get(cats[0] if cats else "", {})
@@ -359,22 +375,26 @@ def part_in_pool(content, person, spec: dict) -> bool:
 
 def part_slot(content, person, mid: str) -> str | None:
     """The slot a part would go in on this creature, or None when it cannot be grown now: an upgrade goes where the part it improves is; a base part in the first open
-    slot of its kind; an exclusive part, or one that grants a slot, in an open slot of its kind or, if there is none, in place of an ordinary part there."""
+    slot of its kind; an exclusive part in an open slot of its kind or, if there is none, in place of an ordinary part there. A part that grants a slot is a graft: it takes
+    no slot and replaces nothing, it is kept under its own key (`GRAFT` + the slot it grants), and the creature needs a slot of the part's own kind to carry it."""
     spec = content.mutations[mid]
     held = person.mutations
     if spec.get("upgrades"):
         return next((s for s, m in held.items() if m == spec["upgrades"]), None)
     slots = [s for s in slots_of(content, person) if slot_kind(s) == slot_kind(spec["slot"])]
+    if spec.get("grants_slot"):
+        key = GRAFT + spec["grants_slot"]
+        return key if slots and key not in held else None
     free = next((s for s in slots if s not in held), None)
-    if free is not None or not (spec.get("pool") == "exclusive" or spec.get("grants_slot")):
+    if free is not None or spec.get("pool") != "exclusive":
         return free
     return next((s for s in slots if not _fixed(content, held[s])), None)   # grafted on: takes the place of an ordinary part
 
 
 def _fixed(content, mid: str) -> bool:
-    """A part that a graft does not replace: an exclusive part, or one that grants a slot."""
+    """A part that an exclusive part does not replace: another exclusive part."""
     spec = content.mutations.get(mid) or {}
-    return bool(spec.get("exclusive") or spec.get("grants_slot"))
+    return bool(spec.get("exclusive"))
 
 
 def part_options(content, person, allow_general: bool = True) -> list[str]:
@@ -520,7 +540,8 @@ def mutation_words(spec: dict) -> str:
     if spec.get("grants_slot"):
         kind = slot_kind(spec["grants_slot"]).replace("_", " ")
         same = slot_kind(spec.get("slot", "")) == slot_kind(spec["grants_slot"])
-        parts.append(f"Opens {'another' if same else 'an' if kind[0] in 'aeiou' else 'a'} {kind} slot")
+        stays = slot_kind(spec.get("slot", "body")).replace("_", " ")
+        parts.append(f"Grafts on a second {kind}; the {stays} part stays" if same else f"Grafts on {'an' if kind[0] in 'aeiou' else 'a'} {kind} slot; the {stays} part stays")
     return ". ".join(parts) + "." if parts else ""
 
 

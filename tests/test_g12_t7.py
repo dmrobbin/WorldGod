@@ -17,12 +17,19 @@ from worldgod.content import load_content
 from worldgod.dungeon import boss_mutations
 from worldgod.monster_builder import MonsterBuilder
 from worldgod.monster_creation import build_monster
-from worldgod.monsters import (MUTATION_SLOTS, POOLS, body_slots, category_slots, grow_mutation, mark_of, mutation_problems, mutation_words, part_marks, part_options,
+from worldgod.monsters import (GRAFT, MUTATION_SLOTS, POOLS, is_graft, body_slots, category_slots, grow_mutation, mark_of, mutation_problems, mutation_words, part_marks, part_options,
                                part_slot, slot_kind, slot_label, slots_of)
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTENT = load_content(ROOT / "content")
 MCFG = CONTENT.config["monsters"]
+
+
+@pytest.fixture(autouse=True)
+def no_chooser_left_behind():
+    """A world's settings are the content's config, so a chooser a test sets would reach every test after it."""
+    yield
+    CONTENT.config.pop("mutation_chooser", None)
 
 
 def stage_index(line_id, stage_id):
@@ -208,17 +215,93 @@ def test_a_part_that_grants_a_slot_adds_it_to_the_body():
     assert "head_2" not in slots_of(CONTENT, plain)
 
 
-def test_a_second_head_takes_a_head_part_in_its_own_slot():
-    _, m = creature("marrow_brood", "warrior", ["twin_heads"])
-    assert m.mutations == {"head": "twin_heads"}
-    options = part_options(CONTENT, m)
-    head_parts = [o for o in options if CONTENT.mutations[o]["slot"] == "head"]
+def test_a_graft_takes_no_slot_and_leaves_the_head_part_where_it_is():
+    _, m = creature("marrow_brood", "warrior", ["extra_brains", "twin_heads"])
+    assert m.mutations == {"head": "extra_brains", GRAFT + "head_2": "twin_heads"}
+    assert "twin_heads" not in [p for s, p in m.mutations.items() if not is_graft(s)]
+    assert not any(is_graft(s) for s in slots_of(CONTENT, m)), "a graft's key is not a slot of the body"
+    assert slot_kind(GRAFT + "head_2") == "graft" and slot_label(CONTENT, GRAFT + "head_2") == "Graft"
+
+
+def test_twin_heads_never_replaces_a_head_part_even_a_tier_two_one():
+    assert CONTENT.mutations["overmind"]["upgrades"] == "extra_brains" and CONTENT.mutations["overmind"]["tier"] == 2
+    _, m = creature("marrow_brood", "warrior", ["extra_brains", "overmind"])
+    held = dict(m.mutations)
+    assert held == {"head": "overmind"}
+    assert part_slot(CONTENT, m, "twin_heads") == GRAFT + "head_2"
+    _, m2 = creature("marrow_brood", "warrior", ["extra_brains", "overmind", "twin_heads"])
+    assert {s: p for s, p in m2.mutations.items() if not is_graft(s)} == held   # the tier 2 head part and its upgrade path stay
+    assert m2.mutations[GRAFT + "head_2"] == "twin_heads"
+
+
+def test_a_second_head_takes_a_head_part_while_the_first_keeps_its_own():
+    world, m = creature("marrow_brood", "warrior", ["extra_brains", "twin_heads"])
+    head_parts = [o for o in part_options(CONTENT, m) if CONTENT.mutations[o]["slot"] == "head" and not CONTENT.mutations[o].get("upgrades")]
     assert head_parts, "the open head_2 slot is for head parts"
-    first = head_parts[0]
-    assert part_slot(CONTENT, m, first) == "head_2"
-    world, m2 = creature("marrow_brood", "warrior", ["twin_heads", first])
-    assert m2.mutations == {"head": "twin_heads", "head_2": first}
-    assert len(slots_of(CONTENT, m2)) == len(slots_of(CONTENT, m)) and "head_2" in slots_of(CONTENT, m2)
+    assert part_slot(CONTENT, m, head_parts[0]) == "head_2"
+    world.settings["mutation_chooser"] = lambda w, p, options: next((o for o in options if CONTENT.mutations[o]["slot"] == "head" and not CONTENT.mutations[o].get("upgrades")), options[0])
+    grow_mutation(world, CONTENT, m, 5)
+    filled = [s for s in m.mutations if slot_kind(s) == "head"]
+    assert sorted(filled) == ["head", "head_2"], m.mutations   # two real heads
+    assert m.mutations["head"] == "extra_brains" and m.mutations[GRAFT + "head_2"] == "twin_heads"
+
+
+def test_a_graft_is_grown_once_and_only_by_a_body_with_a_slot_of_its_kind():
+    _, m = creature("marrow_brood", "warrior", ["twin_heads"])
+    assert "twin_heads" not in part_options(CONTENT, m)   # held
+    assert part_slot(CONTENT, m, "gland_cluster") == GRAFT + "organ"
+    _, ooze = creature("yellow_slime", "yellow_slime")
+    bare = copy.copy(ooze)
+    assert part_slot(CONTENT, ooze, "twin_heads") is None   # a body with no head slot cannot carry a second head
+    bare.mutations = {}
+
+
+def test_an_upgrade_of_a_graft_stays_a_graft_and_still_grants_the_slot():
+    up = {**CONTENT.mutations["twin_heads"], "label": "Hydra heads", "tier": 3, "upgrades": "twin_heads", "adjective": "Hydra-headed"}
+    bad = with_mutations(hydra_heads=up)
+    assert mutation_problems(bad) == []
+    _, m = creature("marrow_brood", "brood_sovereign", ["extra_brains", "twin_heads"])
+    m.mutation_order = ["extra_brains", "twin_heads"]
+    assert part_slot(bad, m, "hydra_heads") == GRAFT + "head_2"
+    missing = with_mutations(hydra_heads={**up, "grants_slot": ""})
+    assert any("hydra_heads" in p and "grants" in p for p in mutation_problems(missing))
+
+
+def test_a_graft_is_not_replaced_by_an_exclusive_part_and_replaces_nothing():
+    _, m = creature("marrow_brood", "brood_sovereign", ["extra_brains", "twin_heads", "thicker_skull"])
+    assert sorted(s for s in m.mutations if slot_kind(s) == "head") == ["head", "head_2"]   # both heads are filled
+    assert part_slot(CONTENT, m, "sovereigns_crown") in ("head", "head_2")   # an exclusive part may take the place of an ordinary head part
+    world = _world(m)
+    world.settings["mutation_chooser"] = lambda w, p, options: "sovereigns_crown" if "sovereigns_crown" in options else None
+    grow_mutation(world, CONTENT, m, 3)
+    assert m.mutations[GRAFT + "head_2"] == "twin_heads"   # the graft stays
+    assert "sovereigns_crown" in m.mutations.values() and sorted(s for s in m.mutations if slot_kind(s) == "head") == ["head", "head_2"]
+
+
+def test_an_old_save_with_twin_heads_in_a_body_slot_moves_it_to_the_graft_key():
+    _, m = creature("marrow_brood", "warrior", ["extra_brains"])
+    m.mutations = {"head": "twin_heads", "torso": "gland_cluster", "arms": "thicker_chitin"}
+    m.mutation_order = ["twin_heads", "gland_cluster", "thicker_chitin"]
+    part_options(CONTENT, m)
+    assert m.mutations == {GRAFT + "head_2": "twin_heads", GRAFT + "organ": "gland_cluster", "arms": "thicker_chitin"} or \
+        sorted(m.mutations.items()) == sorted({GRAFT + "head_2": "twin_heads", GRAFT + "organ": "gland_cluster", "arms": "thicker_chitin"}.items())
+    assert "head" not in m.mutations and "torso" not in m.mutations   # the slots are free again
+    assert {"head_2", "organ", "head", "torso"} <= set(slots_of(CONTENT, m))
+    world = _world(m)
+    ct = combatant_of_person(world, m, side="foes")
+    assert {mk["id"] for mk in ct.marks} == {"twin_heads", "gland_cluster", "thicker_chitin"}
+    assert [mk["slot"] for mk in ct.marks if mk["id"] == "twin_heads"] == ["Graft"]
+
+
+def test_the_builder_lists_a_graft_beside_the_body():
+    b = MonsterBuilder(CONTENT, "marrow_brood", seed="t7b-builder")
+    m = b._m()
+    m.mutations = {"head": "extra_brains", GRAFT + "head_2": "twin_heads"}
+    m.mutation_order = ["extra_brains", "twin_heads"]
+    parts = b.state()["parts"]
+    assert [p["label"] for p in parts if p["slot"] == "head"] == ["Extra brains"]
+    assert [(p["slot_label"], p["label"]) for p in parts if p["slot"].startswith(GRAFT)] == [("Graft", "Twin heads")]
+    assert [p["slot"] for p in parts if p["slot"] == "head_2"] == ["head_2"] and [p["label"] for p in parts if p["slot"] == "head_2"] == [None]
 
 
 def test_an_organ_slot_is_opened_by_a_gland_cluster_and_nothing_else_fills_it():
@@ -229,8 +312,9 @@ def test_an_organ_slot_is_opened_by_a_gland_cluster_and_nothing_else_fills_it():
     _, m = creature("marrow_brood", "warrior", ["gland_cluster"])
     assert "organ" in slots_of(CONTENT, m)
     assert set(organs) <= set(part_options(CONTENT, m))
-    _, m2 = creature("marrow_brood", "warrior", ["gland_cluster", "venom_gland"])
-    assert m2.mutations["organ"] == "venom_gland"
+    _, m2 = creature("marrow_brood", "warrior", ["thicker_chitin", "gland_cluster", "venom_gland"])
+    assert m2.mutations == {"torso": "thicker_chitin", GRAFT + "organ": "gland_cluster", "organ": "venom_gland"} or \
+        sorted(m2.mutations.items()) == sorted({"torso": "thicker_chitin", GRAFT + "organ": "gland_cluster", "organ": "venom_gland"}.items())   # the torso part stays; the organ is filled
 
 
 def test_organ_parts_use_only_existing_effect_and_trigger_keys():
@@ -253,9 +337,9 @@ def _world(m):
     return build_world(CONTENT, "t7-world")
 
 
-def test_a_granting_part_must_not_be_dropped_for_a_graft_and_its_slot_is_kept():
-    _, m = creature("marrow_brood", "warrior", ["twin_heads", "gland_cluster"])
-    assert m.mutations["head"] == "twin_heads" and m.mutations["torso"] == "gland_cluster"
+def test_two_grafts_leave_the_torso_and_head_parts_alone():
+    _, m = creature("marrow_brood", "warrior", ["extra_brains", "thicker_chitin", "twin_heads", "gland_cluster"])
+    assert m.mutations["head"] == "extra_brains" and m.mutations["torso"] == "thicker_chitin"
     assert {"head_2", "organ"} <= set(slots_of(CONTENT, m))
 
 
@@ -491,9 +575,9 @@ def test_no_part_description_calls_the_part_it():
         assert words and not pattern.search(words), (mid, words)
 
 
-def test_grants_slot_parts_say_what_slot_they_open():
-    assert "head slot" in mutation_words(CONTENT.mutations["twin_heads"])
-    assert "organ slot" in mutation_words(CONTENT.mutations["gland_cluster"])
+def test_grants_slot_parts_say_what_they_graft_on():
+    assert "second head" in mutation_words(CONTENT.mutations["twin_heads"]) and "head part stays" in mutation_words(CONTENT.mutations["twin_heads"])
+    assert "organ slot" in mutation_words(CONTENT.mutations["gland_cluster"]) and "torso part stays" in mutation_words(CONTENT.mutations["gland_cluster"])
 
 
 def test_a_boss_never_grows_an_exclusive_or_general_part():

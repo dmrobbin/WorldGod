@@ -13,7 +13,7 @@ from .character import advance, initialise, xp_to_reach
 from .combat import combatant_of_person
 from .content import build_world
 from .model import NPC
-from .monsters import (_grow_one_mutation, mark_of, part_options, part_slot, slot_label, slots_of, branch, branch_entry, can_rebirth, evolve, line_of,
+from .monsters import (_grow_one_mutation, is_graft, mark_of, part_options, part_slot, slot_label, slots_of, branch, branch_entry, can_rebirth, evolve, line_of,
                        next_stage, refresh_name, rebirth, stage_index, start_line, unmet)
 from .codex import _effect_text
 from .skills import learn, update_passives
@@ -233,7 +233,9 @@ class MonsterBuilder:
             "parts": [{"slot": s, "slot_label": slot_label(self.content, s), "part": m.mutations.get(s),
                        "label": self.content.mutations[m.mutations[s]].get("label", m.mutations[s]) if m.mutations.get(s) else None,
                        "exclusive": bool(m.mutations.get(s) and self.content.mutations[m.mutations[s]].get("exclusive"))}
-                      for s in slots_of(self.content, m)],
+                      for s in slots_of(self.content, m)]
+                     + [{"slot": s, "slot_label": slot_label(self.content, s), "part": mid, "label": self.content.mutations[mid].get("label", mid), "exclusive": False}
+                        for s, mid in m.mutations.items() if is_graft(s)],   # the grafts: parts that opened a slot, kept beside the body (G12 T7b)
             "evolutions": self._next_choices(),
             "pending_parts": self.pending_parts,
             "part_choices": self._part_choices() if self.pending_parts else [],

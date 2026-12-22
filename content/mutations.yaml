@@ -8,7 +8,8 @@
 #             A slot id with a number after it (head_2) is a slot of the same kind as head: head parts fit it
 #   tier:     1 base, 2 upgrade, 3 advanced. A creature is dealt parts up to the tier config monsters.part_tiers gives its stage's rating (F, E 1; D, C 2; B, A 3)
 #   upgrades: the id of the part this one improves, or "" for a base part
-#   grants_slot: the slot this part adds to its creature's body (twin_heads: a second head; gland_cluster: an organ slot the organ parts fit). An upgrade of such a part grants it too
+#   grants_slot: the slot this part adds to its creature's body (twin_heads: a second head; gland_cluster: an organ slot the organ parts fit). Such a part is a graft (G12 T7b): it takes no
+#             slot of the body and replaces nothing (the creature keeps its head and torso parts); `slot` is the kind of slot the creature needs a body with to carry it. An upgrade of one grants it too
 #   effect:   stat_STR/stat_DEX/stat_CON/stat_INT/stat_WIS/stat_CHA amounts; blind_resist, fire_resist, cold_resist shares;
 #             armour_flat, defence, dodge, crit_chance, crit_damage, poison_on_hit, poison_retaliation, attack shares. Only a passive part's effect counts
 #   trigger:  passive | battle_start | on_hit_taken | on_hit_landed | half_health | first_hit_landed

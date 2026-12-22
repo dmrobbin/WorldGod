@@ -754,7 +754,7 @@ def _part_li(content, mid: str) -> str:
     if spec.get("exclusive"):
         tags += " <span class='pill'>Exclusive</span>"
     if spec.get("grants_slot"):
-        tags += f" <span class='pill'>Grants {e(slot_label(content, spec['grants_slot']).lower())}</span>"
+        tags += f" <span class='pill'>Graft: adds {e(slot_label(content, spec['grants_slot']).lower())}</span>"
     up = f" <span class='muted'>(improves {e(content.mutations[spec['upgrades']].get('label', spec['upgrades']))})</span>" if spec.get("upgrades") else ""
     return f"<li><strong>{e(spec.get('label', mid))}</strong>{up} {tags}<br><span class='muted'>{e(mutation_words(spec))}</span></li>"
 

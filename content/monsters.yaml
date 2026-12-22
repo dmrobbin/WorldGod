@@ -141,7 +141,7 @@ lines:
     - id: spitter
       label: Spitter
       rating: C
-      scale: 0.851   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
+      scale: 0.876   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 10
       requires:
         level: 22
@@ -182,7 +182,7 @@ lines:
     - id: guardian
       label: Guardian
       rating: B
-      scale: 0.836   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
+      scale: 0.8   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 20
       requires:
         level: 35
@@ -233,7 +233,7 @@ lines:
     - id: queens_guard
       label: Queen's guard
       rating: A
-      scale: 0.522   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
+      scale: 0.471   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 40
       requires:
         level: 50
@@ -296,7 +296,7 @@ lines:
     - id: brood_sovereign
       label: Brood sovereign
       rating: A
-      scale: 0.575   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
+      scale: 0.542   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 80
       requires:
         level: 60
@@ -621,7 +621,7 @@ lines:
     - id: ambusher
       label: Ambusher
       rating: C
-      scale: 1.209   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
+      scale: 0.801   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 10
       requires:
         level: 22
@@ -670,7 +670,7 @@ lines:
     - id: reaper
       label: Reaper
       rating: B
-      scale: 0.672   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
+      scale: 0.598   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 20
       requires:
         level: 35
@@ -797,7 +797,7 @@ lines:
     - id: tunneler
       label: Tunneler
       rating: C
-      scale: 0.665   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
+      scale: 0.6   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 10
       requires:
         level: 22
@@ -810,6 +810,7 @@ lines:
       essence: 30
       growth:
         STR: 1
+        CON: 4   # a flat step (T7b): the win rate here has a cliff at scale 0.595 (87% to 23%); this holds the low side of it inside the band
       skills:
       - id: cave_in
         label: Cave-In
@@ -846,7 +847,7 @@ lines:
     - id: rockjaw
       label: Rockjaw
       rating: B
-      scale: 0.729   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
+      scale: 0.6   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 20
       requires:
         level: 35
