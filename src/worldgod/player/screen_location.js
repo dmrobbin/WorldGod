@@ -487,9 +487,9 @@
   // Sleeping and waking are intents: the engine's menu names them, and they are queued at /api/player/sleep. The time then runs through
   // the one loop. A run can end early on the first beat of sleep (the engine reports done there), with the character still asleep: the loop
   // then runs again, until the character is awake.
-  WG.sleepAt = async function (at) {
-    const label = at === 'wake' ? 'Waking' : 'Sleeping';
-    const j0 = await WG.post('/api/player/sleep', {player: WG.PLAYER, at: at});
+  WG.sleepAt = async function (at, extra) {
+    const label = at === 'wake' ? 'Waking' : extra && extra.evolve ? 'Evolving' : 'Sleeping';
+    const j0 = await WG.post('/api/player/sleep', Object.assign({player: WG.PLAYER, at: at}, extra || {}));
     if (!j0.ok) { say(j0.error, 'bad'); return j0; }
     let j = j0;
     for (let tries = 0; tries < 4; tries++) {

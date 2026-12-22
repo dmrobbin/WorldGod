@@ -987,6 +987,8 @@ depths:                    # the Depths: four floors where a player's monster be
       E: "A ledge above the tunnels, dry and quiet. The dark below smells of ant, slime and old bone."
       D: "A shelf of cold rock, scratched by claws that were not yours. The creatures below are stronger and they hunt in groups."
       C: "A vaulted alcove where the stone is warm from something deep below. You are close to the surface now, and everything between you and it is dangerous."
+    evolve: "You are ready to change. I will not choose for you: pick the path, then each part your body will grow, and I will hold you through the whole of the day. What you take down here, you carry up with you."
+    evolved: "You wake changed. I felt the day pass through you, and I am glad of what you chose. This is what you have become: your body, your skills and the parts you grew are all yours now."
     emerge: "The last warden falls, and the stone above you opens. Air that is not stone, and a light you have not known, pour down the passage. You climb. The Depths made you; the world above is waiting for what you have become. I will be watching."
 
 lair:                      # the brood queen's lair: one permanent dungeon, built when the world is made

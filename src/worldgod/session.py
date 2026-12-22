@@ -1296,6 +1296,32 @@ def depths_told(player_id: str) -> dict:
     return {"told": True}
 
 
+def evolve_plan(player_id: str, to: str, picks: list) -> dict:
+    """Where a monster's evolution has got to, for the pick screens: the path, the picks made, the full list for the next pick, and what it would change (monster_player.evolution_plan).
+    Nothing is changed. ValueError for a path or a pick that is not open."""
+    from . import monster_player
+    world, content = current()
+    person_id = _state["characters"].get(player_id)
+    if world is None or person_id not in world.npcs:
+        raise ValueError("this player has no character in play")
+    person = world.npcs[person_id]
+    if not monster_player.is_monster(person):
+        raise ValueError("only a monster evolves")
+    return monster_player.evolution_plan(world, content, person, str(to), [str(p) for p in picks or []])
+
+
+def evolve_told(player_id: str) -> dict:
+    """The wake-up report has been read: it is not shown again."""
+    world, _content = current()
+    person_id = _state["characters"].get(player_id)
+    if world is None or person_id not in world.npcs:
+        raise ValueError("this player has no character in play")
+    state = getattr(world.npcs[person_id], "depths", None)
+    if state and state.get("report"):
+        state["report_told"] = True
+    return {"told": True}
+
+
 def _note_emergence(player_id: str) -> None:
     """A monster that has just beaten the C warden: the game is saved at the surface's door, once."""
     world, _content = current()
@@ -1461,9 +1487,10 @@ def queue_move(player_id: str, to: dict) -> dict:
 
 
 @_unless_fallen
-def queue_sleep(player_id: str, at: str) -> dict:
+def queue_sleep(player_id: str, at: str, evolve: dict | None = None) -> dict:
     """Choose to go to bed, "inn" or "home", or {"at": "wake"} to wake early, for the next beat. A pending move is replaced: a person
-    does one of them. The fee is taken when the beat runs."""
+    does one of them. The fee is taken when the beat runs. `evolve` ({"to", "picks"}) is a player's monster in the Depths sleeping on an evolution: refused now, before any time passes, if
+    the path or a pick is not open (monster_player.evolution_refusal); made when the beat runs."""
     from .cycle import Intent
     from . import sleeping
     world, content = current()
@@ -1482,12 +1509,19 @@ def queue_sleep(player_id: str, at: str) -> dict:
         why = sleeping.can_sleep(world, content, person, at, world.cycle + 1)
         if why:
             raise ValueError(why)
+        if evolve:
+            from . import monster_player
+            if at != "depths":
+                raise ValueError("a monster evolves in the Depths")
+            why = monster_player.evolution_refusal(world, content, person, str(evolve.get("to", "")), list(evolve.get("picks") or []))
+            if why:
+                raise ValueError(why)
         kind = "sleep"
     _touch(player_id)
     if kind == "sleep":
-        _autosave(player_id, "when you went to bed")
+        _autosave(player_id, "before you evolved" if evolve else "when you went to bed")
     _state["queued"].pop(player_id, None)  # going to bed replaces an action chosen for the same beat
-    _state["moves"][player_id] = Intent(actor_id=person_id, kind=kind, timestamp=0.5, source="player", player_id=player_id, payload={"at": at})
+    _state["moves"][player_id] = Intent(actor_id=person_id, kind=kind, timestamp=0.5, source="player", player_id=player_id, payload={"at": at, **({"evolve": {"to": str(evolve["to"]), "picks": [str(p) for p in evolve.get("picks") or []]}} if evolve else {})})
     return {"sleeping" if kind == "sleep" else "waking": at}
 
 

@@ -704,7 +704,7 @@ def _sleep(intent: Intent, world: World, content, n: int) -> None:
         _event(world, n, "failed", f"{intent.actor_id} could not {intent.kind}: they have fallen.", actor=intent.actor_id, action=intent.kind)
         return
     reason = wake_early(world, content, person, n) if intent.kind == "wake" else go_to_bed(
-        world, content, person, (intent.payload or {}).get("at", ""), n)
+        world, content, person, (intent.payload or {}).get("at", ""), n, (intent.payload or {}).get("evolve"))
     if reason:
         _event(world, n, "failed", f"{person.name} could not {intent.kind}: {reason}.", actor=person.id, action=intent.kind)
 

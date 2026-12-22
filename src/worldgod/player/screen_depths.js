@@ -7,6 +7,7 @@
   const WG = window.WG;
   const $ = WG.$, esc = WG.esc;
   let sure = false;   // the warden's confirmation is showing
+  let flow = null;    // the evolution being chosen: {choices, to, picks: [part ids], plan, busy}
 
   function msg(text, kind) { const m = $('depthsMsg'); if (m) { m.textContent = text || ''; m.className = 'msg' + (kind ? ' ' + kind : ''); } }
 
@@ -77,10 +78,151 @@
 
   function drawEvolve(d) {
     const e = d.evolve;
+    const why = e.evolving ? 'You are changing: the day is not over.' : e.ready && !e.available ? e.reason : !e.ready ? 'You are not ready to evolve yet.' : '';
     $('depthsEvolve').innerHTML =
-      '<p>' + (e.ready ? '<span class="tag done">Ready</span> ' : '') + esc(e.text) + '</p>' +
-      '<div class="acts">' + button('Evolve', 'data-dp-evolve="1"', true, 'Evolving opens in the next build.', false) + '</div>' +
-      '<p class="hint">Evolving takes a day, and you choose the parts you grow. The Species window lists what each path still needs.</p>';
+      '<p>' + (e.ready ? '<span class="tag done">Ready</span> ' : '') + esc(e.evolving ? 'Your body is changing. You wake when the day is over.' : e.text) + '</p>' +
+      '<div class="acts">' + button('Evolve', 'data-dp-evolve="1"', !e.available, why, e.available) + '</div>' +
+      (!e.available && why && e.ready ? '<p class="reason">' + esc(why) + '</p>' : '') +
+      '<p class="hint">Evolving takes a day: you choose the path and the ' + esc(e.count) + ' parts you grow before it begins, and you wake as what you have become. The Species window lists what each path still needs.</p>';
+  }
+
+  // --- the evolution: path, parts, summary, the day, the wake-up report -------------------------------------------------------------------------------
+
+  const sign = n => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n);
+
+  function marks(o) {
+    return (o.exclusive ? WG.tag('Exclusive', 'goal') + ' ' : '') + (o.graft ? WG.tag('Graft', 'done') + ' ' : '') + (o.general ? WG.tag('General', 'dim') + ' ' : '') +
+      (o.upgrade ? WG.tag('Improves ' + o.upgrade, 'dim') + ' ' : '') + (o.replaces ? WG.tag('Replaces ' + o.replaces, 'foe') + ' ' : '');
+  }
+
+  function partLine(o, grouped) {
+    return '<b>' + esc(o.label) + '</b> <small class="muted">' + (grouped ? '' : esc(o.slot) + ' · ') + 'tier ' + esc(o.tier) + '</small> ' + marks(o) + (o.text ? '<small class="dp-ptext">' + esc(o.text) + '</small>' : '');
+  }
+
+  function skillLine(k) {
+    return '<li><span><b>' + esc(k.label) + '</b> <small class="muted">' + esc(WG.pretty(k.kind || 'skill')) + '</small></span>' + (k.description ? '<small>' + esc(k.description) + '</small>' : '') + '</li>';
+  }
+
+  function changesHtml(c, wake) {
+    const stats = c.stats.filter(x => x.delta !== 0);
+    const rows = [];
+    rows.push(['Stage', c.from.stage_label + ' (' + c.from.rating + ') → ' + c.to.stage_label + ' (' + c.to.rating + ')' + (c.line_changed ? ' · ' + c.to.line_label + ' line' : '')]);
+    if (c.biomass_spent) rows.push(['Bio-mass spent', String(c.biomass_spent)]);
+    rows.push(['Stats', stats.length ? stats.map(x => x.stat + ' ' + x.before + ' → ' + x.after + ' (' + sign(x.delta) + ')').join(', ') : 'none change on this path']);
+    if (c.armour) rows.push(['Armour', sign(c.armour)]);
+    if (wake) {
+      rows.push(['Hit points', wake.hp.before + ' → ' + wake.hp.after]);
+      rows.push(['Mana', wake.mp.before + ' → ' + wake.mp.after]);
+    }
+    if (c.slots_opened.length) rows.push(['New body slots', c.slots_opened.join(', ')]);
+    if (c.slots_closed.length) rows.push(['Slots you no longer have', c.slots_closed.join(', ')]);
+    if (c.parts_moved.length) rows.push(['Parts that moved', c.parts_moved.map(m => m.part + ': ' + m.from + ' → ' + m.to).join('; ')]);
+    if ((c.parts_stray || []).length) rows.push(['Parts with no slot now', c.parts_stray.map(m => m.part + ' (was ' + m.slot + ')').join('; ') + '. They still work in a fight.']);
+    return '<dl class="facts" aria-label="What changes">' + rows.map(r => '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>').join('') + '</dl>' +
+      '<h4 class="cmd-group-t">Parts you grow</h4>' + (c.parts.length ? '<ul class="dp-grown">' + c.parts.map(o => '<li>' + partLine(o) + '</li>').join('') + '</ul>' : '<p class="hint">No part can be grown on this path.</p>') +
+      '<h4 class="cmd-group-t">Skills you gain</h4>' + (c.skills_gained.length ? '<ul class="cc-abilities">' + c.skills_gained.map(skillLine).join('') + '</ul>' : '<p class="hint">None.</p>') +
+      (c.skills_lost.length ? '<h4 class="cmd-group-t">Skills you lose</h4><ul class="cc-abilities">' + c.skills_lost.map(skillLine).join('') + '</ul>' : '');
+  }
+
+  function flowHead(title, sub) {
+    return '<h3 class="window-head" id="flowTitle" tabindex="-1">' + esc(title) + '</h3>' + (sub ? '<p class="dp-flow-sub">' + sub + '</p>' : '');
+  }
+
+  function bodyNote(b) {
+    if (!b || !(b.opened.length || b.closed.length || b.moved.length || b.stray.length)) return '';
+    const bits = [];
+    if (b.opened.length) bits.push('opens ' + b.opened.join(', '));
+    if (b.closed.length) bits.push('closes ' + b.closed.join(', '));
+    if (b.moved.length) bits.push(b.moved.map(m => m.part + ' moves to ' + m.to).join(', '));
+    if (b.stray.length) bits.push(b.stray.map(m => m.part).join(', ') + ' would have no slot, and still work');
+    return '<p class="muted"><span class="lab">Body</span> ' + esc(bits.join('; ')) + '.</p>';
+  }
+
+  function drawPaths(d) {
+    const box = $('depthsFlow');
+    box.innerHTML = '<div class="window hot"><div class="in"><div class="window-body">' + flowHead('Evolve: choose your path', 'Each path is a different body. Your parts stay, and you choose what you grow next.') +
+      '<ul class="sp-choices dp-paths">' + flow.choices.map(c => {
+        const growth = Object.keys(c.growth || {}).map(k => k + ' +' + c.growth[k]).join(', ');
+        return '<li class="sp-choice is-ready"><div class="sp-head"><b>' + esc(c.label) + '</b> <small class="muted">rank ' + esc(c.rating) + (c.branch ? ' · a branch into another line' : '') + '</small></div>' +
+          (c.description ? '<p class="muted">' + esc(c.description) + '</p>' : '') + (growth ? '<p class="muted"><span class="lab">Grows</span> ' + esc(growth) + '</p>' : '') + bodyNote(c.body) +
+          ((c.grants || []).length ? '<ul class="cc-abilities">' + c.grants.map(skillLine).join('') + '</ul>' : '') +
+          '<div class="acts"><button type="button" class="btn primary" data-dp-path="' + esc(c.to) + '">Take this path</button></div></li>';
+      }).join('') + '</ul><div class="acts"><button type="button" class="btn" data-dp-cancel="1">Not now</button></div></div></div></div>';
+  }
+
+  function drawPicks() {
+    const p = flow.plan, box = $('depthsFlow');
+    const done = p.done;
+    const groups = [];
+    for (const o of p.options) {
+      let g = groups.find(x => x.slot === o.slot);
+      if (!g) { g = {slot: o.slot, rows: []}; groups.push(g); }
+      g.rows.push(o);
+    }
+    const side = '<aside class="dp-picks" aria-label="Your picks"><h4 class="cmd-group-t">Your picks</h4><ol>' +
+      Array.from({length: p.of}, (_, i) => p.picks[i]
+        ? '<li class="is-made"><span>' + partLine(p.picks[i]) + '</span><button type="button" class="btn sm" data-dp-undo="' + i + '">Change</button></li>'
+        : '<li class="is-open ' + (i === p.picks.length && !done ? 'is-next' : '') + '"><span class="muted">Part ' + (i + 1) + (i === p.picks.length && !done ? ' (choosing)' : '') + '</span></li>').join('') + '</ol></aside>';
+    const head = flowHead('Evolve into ' + p.to.label + ' (' + p.to.rating + ')', done ? 'Check what you chose, then evolve.' : 'Part <b>' + p.step + '</b> of ' + p.of + ': choose what your body grows. This is everything your body can grow now.');
+    const main = done
+      ? '<div class="dp-summary"><div class="dp-sys"><p class="src lab">' + WG.icon('alert') + ' System</p><p>Evolving takes a day. You will sleep through it, the floors refill as usual, and you wake as ' + esc(p.to.label) + '.</p></div>' +
+        changesHtml(p.changes) + '<div class="acts"><button type="button" class="btn primary" data-dp-confirm="1"' + (flow.busy ? ' aria-busy="true"' : '') + '>Evolve and sleep through the day</button>' +
+        '<button type="button" class="btn" data-dp-back="1">Back</button><button type="button" class="btn" data-dp-cancel="1">Not now</button></div></div>'
+      : '<div class="dp-options">' + groups.map(g => '<section class="dp-slot" aria-label="' + esc(g.slot) + '"><h4 class="cmd-group-t">' + esc(g.slot) + '</h4><ul class="dp-opts">' +
+          g.rows.map(o => '<li><button type="button" class="dp-opt' + (o.exclusive ? ' is-exclusive' : '') + '" data-dp-pick="' + esc(o.id) + '" data-fkey="pick-' + esc(o.id) + '">' + partLine(o, true) + '</button></li>').join('') +
+          '</ul></section>').join('') + '<div class="acts"><button type="button" class="btn" data-dp-back="1">Back</button><button type="button" class="btn" data-dp-cancel="1">Not now</button></div></div>';
+    box.innerHTML = '<div class="window hot"><div class="in"><div class="window-body">' + head + '<div class="dp-flow-grid">' + main + side + '</div></div></div></div>';
+  }
+
+  function drawFlow() {
+    const d = WG.state && WG.state.depths;
+    $('depthsGrid').hidden = true; $('depthsEmerge').hidden = true;
+    const box = $('depthsFlow'); box.hidden = false;
+    if (!flow.to) drawPaths(d); else if (flow.plan) drawPicks();
+    const h = $('flowTitle'); if (h) h.focus({preventScroll: true});
+    window.scrollTo(0, 0);
+  }
+
+  function leaveFlow() {
+    flow = null;
+    $('depthsFlow').hidden = true;
+    WG.drawDepths();
+  }
+
+  async function loadPlan() {
+    const j = await WG.post('/api/player/evolve/plan', {player: WG.PLAYER, to: flow.to, picks: flow.picks});
+    if (!j.ok) { msg(j.error, 'bad'); await WG.refresh(); leaveFlow(); return; }
+    flow.plan = j; flow.picks = j.picks.map(x => x.id);
+    drawFlow();
+  }
+
+  WG.startEvolve = async function () {
+    const d = WG.state && WG.state.depths;
+    if (!d || !d.evolve || !d.evolve.available) { msg(d && d.evolve && d.evolve.reason ? d.evolve.reason : 'You are not ready to evolve yet.', 'bad'); return; }
+    msg('');
+    if (WG.stack && WG.stack.length) WG.closeAll();   // from a goal on another screen: back to the Main screen, where the pick screens are
+    flow = {choices: d.evolve.choices, to: d.evolve.choices.length === 1 ? d.evolve.choices[0].to : null, picks: [], plan: null};
+    if (flow.to) return loadPlan();
+    drawFlow();
+  };
+
+  async function confirmEvolve() {
+    if (flow.busy) return;
+    flow.busy = true;
+    const body = {to: flow.to, picks: flow.picks};
+    flow = null;
+    $('depthsFlow').hidden = true; WG.drawDepths();
+    return WG.sleepAt('depths', {evolve: body});
+  }
+
+  function drawReport(d) {
+    const r = d.evolve.report;
+    $('depthsGrid').hidden = true; $('depthsEmerge').hidden = true;
+    const box = $('depthsFlow'); box.hidden = false;
+    box.innerHTML = '<div class="window hot"><div class="in"><p class="src lab">' + WG.icon('alert') + ' System</p><div class="window-body">' +
+      '<h3 class="window-head" id="flowTitle" tabindex="-1">You wake as ' + esc(r.to.stage_label) + '</h3>' + (r.text ? '<p>' + esc(r.text) + '</p>' : '') +
+      changesHtml(r, r) + '<div class="acts"><button type="button" class="btn primary" data-dp-woke="1">Go on</button></div></div></div></div>';
+    const h = $('flowTitle'); if (h && !WG.combatActive) h.focus({preventScroll: true});
   }
 
   function drawMutations() {
@@ -102,6 +244,10 @@
     const s = WG.state, d = s && s.depths;
     if (!d || !s.character || !$('view-depths')) return;
     if (d.emerged) { WG.keepFocus($('view-depths'), () => drawEmerge(d)); return; }
+    if (flow && d.evolve.available) return;   // the pick screens own the view until the player leaves them or confirms
+    if (d.evolve.report) { drawReport(d); return; }
+    flow = null;
+    $('depthsFlow').hidden = true;
     $('depthsGrid').hidden = false; $('depthsEmerge').hidden = true;
     WG.keepFocus($('view-depths'), () => { drawWhere(d); drawStatus(s); drawRest(d); drawFloor(d); drawWarden(d); drawSleep(s, d); drawEvolve(d); drawMutations(); });
   };
@@ -109,6 +255,7 @@
   // Going down: the engine queues the run, and the one timed loop plays it (the rooms, the fights and the result card are the dungeon's own).
   WG.depthsGo = async function (what) {
     if (what === 'sleep') return WG.sleepAt('depths');
+    if (what === 'evolve') return WG.startEvolve();
     const j = await WG.post('/api/player/depths', {player: WG.PLAYER, what: what});
     if (!j.ok) { msg(j.error, 'bad'); return j; }
     sure = false;
@@ -123,6 +270,24 @@
     if (b.dataset.dpGo) { b.setAttribute('aria-busy', 'true'); await WG.depthsGo(b.dataset.dpGo); b.removeAttribute('aria-busy'); return; }
     if (b.dataset.dpSure) { sure = true; WG.drawDepths(); const f = document.querySelector('#depthsWarden [data-dp-go]'); if (f) f.focus(); return; }
     if (b.dataset.dpNo) { sure = false; WG.drawDepths(); return; }
+    if (b.dataset.dpEvolve) { WG.startEvolve(); return; }
+    if (b.dataset.dpPath) { flow.to = b.dataset.dpPath; flow.picks = []; await loadPlan(); return; }
+    if (b.dataset.dpPick) { flow.picks.push(b.dataset.dpPick); await loadPlan(); return; }
+    if (b.dataset.dpUndo !== undefined) { flow.picks = flow.picks.slice(0, Number(b.dataset.dpUndo)); await loadPlan(); return; }
+    if (b.dataset.dpBack) {
+      if (flow.picks.length) { flow.picks.pop(); await loadPlan(); }
+      else if (flow.choices.length > 1) { flow.to = null; flow.plan = null; drawFlow(); }
+      else leaveFlow();
+      return;
+    }
+    if (b.dataset.dpCancel) { leaveFlow(); return; }
+    if (b.dataset.dpConfirm) { await confirmEvolve(); return; }
+    if (b.dataset.dpWoke) {
+      b.setAttribute('aria-busy', 'true');
+      await WG.post('/api/player/evolve/told', {player: WG.PLAYER});
+      await WG.refresh();
+      return;
+    }
     if (b.dataset.dpRest) { WG.actTimed('rest_open', null, 'Resting'); return; }
     if (b.dataset.dpSleep) { WG.sleepAt('depths'); return; }
     if (b.dataset.dpTold) {

@@ -189,7 +189,7 @@ def view(world, content, person) -> dict | None:
     state = getattr(person, "depths", None)
     if not state:
         return None
-    from . import costs, monster_player
+    from . import costs, monster_player, sleeping
     order = ranks(content)
     if state.get("emerged"):
         return {"emerged": True, "told": bool(state.get("told")), "floors": [{"rank": r, "state": "beaten"} for r in order],
@@ -208,6 +208,7 @@ def view(world, content, person) -> dict | None:
     why_floor, why_warden = can_enter(world, content, person, "floor"), can_enter(world, content, person, "warden")
     species = monster_player.species_view(world, content, person)
     ready = [c for c in species["choices"] if c["ready"]]
+    why_evolve = sleeping.can_sleep(world, content, person, "depths", world.cycle + 1) if ready else ""
     next_day = (today(world, content) + 1) * schedule.day_beats(content)
     return {
         "emerged": False, "floor": state["floor"] + 1, "floors": [{"rank": r, "state": ("beaten" if r in state["wardens"] else "here" if r == rank else "ahead")} for r in order],
@@ -221,12 +222,24 @@ def view(world, content, person) -> dict | None:
         "actions": {"floor": {"eligible": not why_floor, "reason": why_floor},
                     "warden": {"eligible": not why_warden, "reason": why_warden},
                     "rest": {"eligible": not (person.asleep_until >= 0), "reason": "you are asleep" if person.asleep_until >= 0 else ""}},
-        "evolve": {"ready": bool(ready), "available": False,
+        "evolve": {"ready": bool(ready), "available": bool(ready) and not why_evolve, "reason": why_evolve if ready else "",
+                   "choices": [{**{k: c[k] for k in ("to", "label", "rating", "branch", "description", "growth", "grants")}, "body": _body_change(world, content, person, c["to"])} for c in ready],
+                   "count": int(content.config.get("monsters", {}).get("mutations_per_evolution", 1)),
+                   "evolving": person.asleep_until >= 0 and state.get("evolving_until", -1) > world.cycle,
+                   "report": state["report"] if state.get("report") and not state.get("report_told") and person.asleep_until < 0 else None,
                    "text": (f"You are ready to evolve into {', '.join(c['label'] for c in ready)}." if ready else
                             (f"To evolve: {'; '.join(species['choices'][0]['missing'])}." if species["choices"] and species["choices"][0]["missing"] else
                              ("You are at the end of your line." if species["top"] else "Nothing to evolve into yet."))),
                    "to": [c["to"] for c in ready]},
     }
+
+
+def _body_change(world, content, person, to: str) -> dict:
+    """What taking a path does to the body, for the path screen: the slots it opens and closes, and the parts it would leave without a slot."""
+    from . import monster_player
+    sim, _made, _options, _done = monster_player._try(world, content, person, to, [])
+    c = monster_player._changes(world, content, person, sim, [])
+    return {"opened": c["slots_opened"], "closed": c["slots_closed"], "moved": c["parts_moved"], "stray": c["parts_stray"]}
 
 
 def instance_beats(content, rooms: int) -> int:
@@ -341,6 +354,10 @@ def goals(world, content, person) -> list:
     rank = rank_of(content, person)
     hp, most = wounds(world, person)
     out = []
+    from . import monster_player, sleeping
+    ready = [c for c in monster_player.species_view(world, content, person)["choices"] if c["ready"]]
+    if ready and not sleeping.can_sleep(world, content, person, "depths", world.cycle + 1):
+        out.append({"id": "evolve", "text": f"You are ready to evolve into {' or '.join(c['label'] for c in ready)}", "step": {"kind": "depths", "what": "evolve", "label": "Evolve"}})
     if most > 0 and hp < most * 0.6:
         out.append({"id": "rest", "text": "You are hurt. Rest before you go on", "step": {"kind": "depths", "what": "sleep", "label": "Sleep here"}})
     if not can_enter(world, content, person, "floor"):

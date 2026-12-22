@@ -516,8 +516,9 @@ _STATUS_VERB = {"poison": "poison you", "bleed": "make you bleed", "slow": "slow
 _STRUCK_VERB = {"poison": "poisoned", "slow": "slowed", "weaken": "weakened", "bleed": "made to bleed", "burn": "burned", "stun": "stunned", "root": "rooted"}
 
 
-def mutation_words(spec: dict) -> str:
-    """What a mutation does, in a short plain sentence for the fight screens ("Harder to hit." "Blows can poison you (30%)."). Read from its effect and
+def mutation_words(spec: dict, own: bool = False) -> str:
+    """What a mutation does, in a short plain sentence for the fight screens ("Harder to hit." "Blows can poison you (30%)."), as a foe's part is read by the one who fights it. `own` is for a
+    part the reader grows (the pick screens and the Mutations window): the blows are the reader's, so they poison "the foe". Read from its effect and
     trigger; a part with several effects says each once. A part that grants a slot says so. Never "it" and never "its": the words are about the part."""
     trigger, status = spec.get("trigger", "passive"), spec.get("status", "")
     chance = f" ({round(spec.get('chance', 1.0) * 100)}%)" if spec.get("chance", 1.0) < 1 else ""
@@ -542,7 +543,8 @@ def mutation_words(spec: dict) -> str:
         same = slot_kind(spec.get("slot", "")) == slot_kind(spec["grants_slot"])
         stays = slot_kind(spec.get("slot", "body")).replace("_", " ")
         parts.append(f"Grafts on a second {kind}; the {stays} part stays" if same else f"Grafts on {'an' if kind[0] in 'aeiou' else 'a'} {kind} slot; the {stays} part stays")
-    return ". ".join(parts) + "." if parts else ""
+    text = ". ".join(parts) + "." if parts else ""
+    return text.replace(" you", " the foe") if own and trigger in ("on_hit_landed", "first_hit_landed") else text
 
 
 def armour_from_growth(content, person) -> float:

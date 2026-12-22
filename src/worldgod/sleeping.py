@@ -222,12 +222,26 @@ def menu_rows(world, content, person, beat: int) -> list:
     return rows
 
 
-def go_to_bed(world, content, person, at: str, beat: int) -> str:
-    """Put a controlled person to sleep. Returns "" or why they cannot. At an inn the fee is paid first."""
+def go_to_bed(world, content, person, at: str, beat: int, evolve: dict | None = None) -> str:
+    """Put a controlled person to sleep. Returns "" or why they cannot. At an inn the fee is paid first. A player's monster in the Depths may sleep on an evolution (`evolve`: {"to", "picks"},
+    docs/LABYRINTHS.md L4): it is checked first, made all at once, and the monster sleeps a whole day."""
     from .money import transfer
     why = can_sleep(world, content, person, at, beat)
     if why:
         return why
+    if evolve:
+        from . import monster_player
+        if at != "depths":
+            return "a monster evolves in the Depths"
+        why = monster_player.evolution_refusal(world, content, person, str(evolve.get("to", "")), list(evolve.get("picks") or []))
+        if why:
+            return why
+        monster_player.evolve_now(world, content, person, str(evolve["to"]), list(evolve.get("picks") or []), beat)
+        person.asleep_until = beat + schedule.day_beats(content)
+        person.depths["evolving_until"] = person.asleep_until
+        world.events.append(Event(cycle=beat, kind="sleep", actor=person.id, action="sleep",
+                                  text=f"{person.name} lies down in the rest area and changes, until {schedule.calendar_at(person.asleep_until, content).clock}."))
+        return ""
     if at == "inn":
         keeper = keeper_of(world, person.place)
         transfer(world, ("person", person.id), ("person", keeper.id), fee(content), "a room at the inn")
@@ -241,6 +255,8 @@ def go_to_bed(world, content, person, at: str, beat: int) -> str:
 def wake_early(world, content, person, beat: int) -> str:
     if not is_asleep(person):
         return "they are not asleep"
+    if beat < (getattr(person, "depths", None) or {}).get("evolving_until", -1):
+        return "you are changing: the day is not over"
     person.asleep_until = -1
     world.events.append(Event(cycle=beat, kind="sleep", actor=person.id, action="wake", text=f"{person.name} wakes before morning."))
     return ""

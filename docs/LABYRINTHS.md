@@ -1,6 +1,6 @@
 # Labyrinths: the Depths, and a monster that is a player's character
 
-Status: **design approved by Daryl on 2026-12-22 (answers: full list, recommended, unlimited, recommended). L1 and L2 built and committed (`81a1989`); L3 built (uncommitted); L4 not started.**
+Status: **design approved by Daryl on 2026-12-22 (answers: full list, recommended, unlimited, recommended). L1 and L2 built and committed (`81a1989`); L3 committed (`3ea0d16`); L4 built (uncommitted). All four steps are built.**
 Builds on `docs/MONSTERS_G12.md` (the monster lines, T6 skills, T7 and T7b body parts, section 3.12 the Proving Halls).
 
 **Word.** A multi-floor, chained dungeon is a **labyrinth** (Daryl, 2026-12-22). There are two: **the Depths** (this document: where a player monster begins) and **the Proving
@@ -47,7 +47,7 @@ player sleeps), then a wake-up report shows the new stage, stats, skills and par
 | **L1** | Line-monster rooms: a theme's `room_monsters` and `boss` name `line/stage` (or `line/stage@level`); the room carries `line`, `stage`, `level`; the foe is built as a hunt builds one. Shared with the Proving Halls (T14a) | built |
 | **L2** | The monster player: the creation tab and cards, `make_monster`, the Species, Mutations and Skills windows, the monster's short menu, the world leaving it alone, a seated fight driving its actives | built |
 | **L3** | The Depths: four floors, the rest areas, the daily refill and theme roll, the wardens, the emergence stub, the fall; which places a monster sees | built |
-| **L4** | The Evolve action, the part choice, the day's sleep and wake-up report; save format 11 for the Depths' state (old saves load) | not started |
+| **L4** | The Evolve action, the part choice, the day's sleep and wake-up report; save format 11 for the Depths' state (old saves load) | built (section 4b) |
 
 ## 3. L1: line-monster rooms (built)
 
@@ -127,6 +127,63 @@ menu is the monster's short one: no guild, inn, shops or travel, and the Journal
 `runsummary.py`, `monster_player.py`, `content.py` (validation), `content/config.yaml`, `content/dungeons.yaml`; the page: `index.html`, `core.js`, `shell.js`, `screen_location.js`,
 `screen_class_tree.js`, `screen_species.js`, `screen_mutations.js`, `screen_dungeons.js`, `screen_combat.js`, `player.css`. Tests: `tests/test_depths.py` (27).
 
+## 4b. L4: Evolve (built)
+
+**Flow** (`screen_depths.js`, the `#depthsFlow` window on the Depths' main view). The rest area's **Evolve** card is live when any branch's requirements are met (disabled with the reason
+otherwise), and the journal's first goal becomes "Evolve". Then: (1) **Path**: one card per branch that is ready (the stage's skills, how it grows, a "Body" note when slots open, close,
+move or are left without a slot); skipped when only one path. (2) **Three part picks**, each showing the **full list** of what the new stage may grow, grouped by slot, each with its tier,
+effect and marks (General, Exclusive, Graft, Improves X, Replaces X). The rules are the engine's: at most one general part per evolution, the tier cap, a filled slot is not offered, a graft
+takes no slot (T7b), an exclusive part only for its stage; a **later pick sees what earlier picks opened or filled** (twin heads opens a second head slot for pick 2). A side list "Your picks"
+has **Change** on each pick; **Back** steps back; **Not now** leaves with nothing changed. (3) **Summary**: stage and rank, stat changes, the three parts, the skills gained and lost, slots
+opened and closed, then "Evolve and sleep through the day". (4) The bed is made; the **wake-up report** (goddess voice, never "it") shows the new stage and rank, stat changes, hit points and
+mana before and after, the parts grown, skills gained and lost, the body's new slots. "Go on" tells the server it was read (`/api/player/evolve/told`) and it is not shown again.
+
+**The engine does the work** (no forked rules). `monster_player.evolution_plan(world, content, person, to, picks)` is stateless: it runs the engine's steps on a deepcopy of the monster
+with a small `_Sim` world (seed, settings, events) and the pick list answering `mutation_chooser`, so the options it offers per pick are exactly `monsters.part_options` after the earlier
+picks. `evolve_now` applies the same steps to the real person: `monsters.evolve` (next stage in the same line: spends bio-mass, `evolutions += 1`, adds the stage's growth) or
+`monsters.branch` (a stage of another line), then `monsters.grow_mutation` three times with `settings["mutation_chooser"]` set to the player's picks (and removed afterwards, also on an
+exception), then `refresh_slots` and the passives. A pick that is not in the list, too many or too few picks, or a path not ready is refused with nothing changed.
+
+**Atomic at bedtime.** Nothing is applied while choosing. Confirming queues `sleep` at `depths` with `payload={"at":"depths","evolve":{"to","picks"}}` (logged, so a replay does the same);
+`cycle._sleep` passes it to `sleeping.go_to_bed`, which validates (`evolution_refusal`), calls `evolve_now`, and sleeps `day_beats` (240 beats): `asleep_until`, and
+`person.depths["evolving_until"]`; `wake_early` refuses until then ("you are changing: the day is not over"); `wake_due` heals fully. The floors refill as the day turns (they are regenerated from seed, day and
+rank), and the report is stored in `person.depths["report"]` (`report_told` false) until the page marks it read. Only at the Depths' rest areas, never below or in an inn.
+
+**Branch into another line** (blue slime to red, green or yellow slime; a larva to drone, web drone, nymph, burrow grub; spirit to zombie or skeleton): `monsters.branch` changes the line, species,
+tree and Species window; parts keep, slots re-derive (`refresh_slots`: a part in a slot the new body lacks moves where the content says, e.g. an ooze's left hand "Left claw" becomes "Membrane", or
+stays as a **stray**: it still works in a fight, and the Mutations window lists it under "Parts with no slot"). A branch gives **no stat growth and no `evolutions` count** (the engine's rule, kept; see flag 9).
+
+**Save format 11.** Yes, bumped: an old world's carried content has no `config.depths`, no `dungeons.labyrinth_themes`, no `config.monsters.player`, and its pickled people have no `depths`
+attribute (a dataclass `default_factory` leaves no class attribute). `saves._adopt_depths` (step from 10) gives every person `depths = {}`, fills the three missing sections (deep, never
+overwriting) from the current content, and applies the frost-to-ice rewrite once more (the T7 part `frost_mist` is now `ice_mist`, "Ice mist"). The evolve state itself lives in the `depths`
+dict (no other storage). A format 10 save loads and plays (tested), and an evolving monster survives a save and load.
+
+**Small fixes.** `monsters.mutation_words(spec, own=True)` says "the foe" instead of "you" for a part the player picks or owns ("Blows can poison the foe", not "poison you"); the foe-side text
+is unchanged. The F warden card's "the e floor opens" is fixed (done in L3): `leads_to.replace(/^The /, 'the ')` gives "the E floor opens".
+
+**Files.** `monster_player.py` (evolution_plan, evolution_refusal, evolve_now, part_option, strays), `sleeping.py`, `cycle.py`, `session.py` (`queue_sleep(evolve=)`, `evolve_plan`, `evolve_told`),
+`studio.py` (`/api/player/evolve/plan`, `/told`, sleep forwards `evolve`), `depths.py` (the evolve view, goal), `monsters.py` (`mutation_words`), `saves.py` (format 11), `content/config.yaml`
+(`depths.text.evolve`, `evolved`), `content/mutations.yaml` (`ice_mist`), the page (`index.html`, `screen_depths.js`, `screen_location.js` `WG.sleepAt(at, extra)`, `screen_mutations.js`, `player.css`).
+Tests: `tests/test_evolve.py` (25).
+
+**Measured: evolving at level 5 and going on to the D rest area** (scripted monster, `play2.py` in the build's scratch: clear the F floor daily, evolve at level 5 taking the first listed
+options, face a warden at warden level + margin, otherwise clear the floor, otherwise sleep; prefers a usable damage ability; 3 seeds per line, 21 monsters per margin; the F warden is a
+level 4 Spirit, E a level 11 Zombie, D a level 21 Skeleton Knight). Margin 1 (warden at level 5/12/22) and margin 2 (6/13/23):
+
+| | reached E rest area | reached D rest area | evolved at 5 |
+|---|---|---|---|
+| margin 1 | 11 of 21 | 5 of 21 | 9 |
+| margin 2 | 15 of 21 | 4 of 21 | 9 |
+
+By line at margin 1 (E / D of 3): ant larva 3 / 1, blue slime 0 / 0, cat 2 / 0, elemental 1 / 0, marrow brood 2 / 2, serpent 1 / 0, undead spirit 2 / 2. At margin 2: ant 3 / 1, blue 2 / 0, cat 3 / 0,
+elemental 0 / 0, marrow 2 / 1, serpent 3 / 0, undead 2 / 2. A survivor reached the D rest area on **day 7 to 9 at level 12 to 14** (evolving at level 5 on day 3, and a second evolution at level 12 for the
+marrow brood and the undead line). **E floor fights** (all monsters that reached E, rooms entered): margin 1, 182 fights, 47% won, 14% wiped (25 wipes); margin 2, 183 fights, 55% won, 13% wiped
+(24 wipes); the rest were fights that ended another way (the driver leaving a run). Per line the wipe rate is very uneven: undead spirit 0 of 43 and 0 of 35 (it takes the spirit's evolutions
+into a hard zombie), marrow brood 3 of 46 and 2 of 26, ant larva 5 of 40 and 3 of 51, **serpent 7 of 29 and 10 of 42, cat 5 of 14 and 4 of 11, elemental 5 of 10**.
+Notes: (a) cat, elemental and serpent have **no evolution at level 5**: their first evolution is a D-rated stage that needs level 12, 8 bio-mass and an age (so they meet E and D as a
+level 5 to 11 F-stage body); (b) blue slime's evolution is branch-only (no stat growth), so a level 5 red slime is no stronger than the blue one; it lost the F warden at level 5 twice in
+each of two seeds; (c) deaths on day 0 (a seed of most lines) are the level 1 monster losing the first fights. The driver is cruder than a player.
+
 ## 5. Flags: hard, unclear, or needing Daryl
 
 1. **Bio-mass (resolved in L3).** Daryl adopted `biomass_per_kill`: a foe beaten on a floor gives F 0.5, E 1, D 2, C 3 (config `depths.biomass_per_kill`; the Depths only, the world's
@@ -171,7 +228,22 @@ menu is the monster's short one: no guild, inn, shops or travel, and the Journal
    has no coin. (c) The Journal's Dungeons tab is still shown for a monster below (it lists nothing). (d) The C floor is a castle (guard rooms are sealed): once past the first room a monster
    cannot retreat there. (e) A warden is met at the top level of its rank, which for the F warden (Spirit, level 4, a psychic wail that hit a level 16 body for 27) is far above a level 1 monster:
    the gate is meant to be earned, the test is that a level 5 monster can win it (the scripted ones did, at level 5 and above). (f) The day boundary is 00:00 (the clock's own); a monster that
-   sleeps at 06:00 wakes on a new day with the floor refilled. (g) The scripted driver's failures at the cat line (see flag 2) are not investigated.
+   sleeps at 06:00 wakes on a new day with the floor refilled. (g) The scripted driver's failures at the cat line: investigated in L4, see flag 10.
+
+9. **A branch gives no growth (L4, needs Daryl).** `monsters.branch` (also what CPU monsters use) moves a creature to another line's entry stage, paying the cost, with **no stat growth and no
+   `evolutions += 1`** (so no `armour_per_evolution`). For a blue slime every evolution is a branch, so a level 5 red slime has the blue slime's stats; the three paths differ by skills and parts only,
+   and a branch also shows "none change on this path" in the report. The player flow follows the engine; changing the engine rule would move every digest. Say if a branch should grow like an evolution.
+10. **The cat line's deaths were the driver (L4 answer).** The Kitten stage has the other F stages' base stats (hp 27, all stats 10, mp 7) and two skills: `kitten_dash` (a self buff: haste, 1.2x Dexterity, 1 mana)
+   and `kitten_claw` (one enemy, 0.9x Dexterity, 1 mana). The F floor foes at pace 0.4 have hit points about 6.7 to 10.8 and attack 1.7 to 2.9, so the Kitten wins by using the claw. The first scripted driver used
+   "the first usable ability", which for a Kitten is Dash, every turn: it never attacked. With a driver that prefers damage abilities, the cat survived 2 of 4 seeds to the E rest area (0 of 4 before). Not
+   retuned. Still open: the cat line's first evolution needs level 12 (flag 11), and at E the cat wipes 5 of 14 / 4 of 11 fights.
+11. **Cat, elemental and serpent evolve late.** Their first evolution is a D-rated stage that needs level 12, 8 bio-mass and an age, so unlike the other four lines they do not evolve at level 5. A player who
+   picks them stays an F stage through the E floor and into D (the measured wipe rates above). That may be wanted (an easy to play, hard to grow line) or may want an E-rated first stage; for Daryl.
+12. **Daryl's frost to ice (L4).** One part had been missed in T7: `frost_mist` ("Frost mist", an aura of the ooze and elemental pools) is now `ice_mist` ("Ice mist"); the format 11 migration
+   rewrites an old world's content and people. No other element "frost" is left in `content/` or `src/` outside the migration's own words (the older docs keep it in history notes and the spell name Permafrost, as EQUIPMENT_G11 3.10 says). A test in `test_evolve.py` now fails on the whole word in `content/*.yaml`.
+13. **Left open by L4.** The wake-up report is shown once; the Journal does not keep it (the log line "becomes X" does). The evolve flow does not preview the stat gain of the stage on a same-line
+   evolution beyond the summary's "Stats" row. The monster cannot evolve above ground (the surface is not built). A same-line evolution that needs more bio-mass than the monster holds shows the
+   shortfall in the Evolve card.
 
 ## 6. Build log
 
@@ -183,3 +255,9 @@ menu is the monster's short one: no guild, inn, shops or travel, and the Journal
   `19841776b9375e8e` cleared at 792, LOD `e47470070481e89c`, wild `718c0aad65f30dd0`. Tests: `test_depths.py` (27) new; three L2 tests in `test_monster_player.py` updated (the monster's menu now has the one Sleep-here row, its goals are the Depths', its needs speak in time units). Found and fixed while playing it:
   `locations.note_met` let a monster below meet the capital's people (a CPU adventurer stopped a rest with "they met ..."); a lost fight in the first scripted runs left the F floor too hard
   (see flag 2: pace 0.4). Screenshots (1280 and 1024): rest area, warden preview, floor run, warden fight, emergence and after.
+- **2026-12-22, L4 built (uncommitted).** The Evolve action (section 4b): path, three part picks from the full list, back and change, summary, the bed that makes the day pass, the wake-up
+  report; a cross-line branch; save format 11 (reason in 4b). Digests held on PyPy and CPython 3.13 after the last edit: age `d3d61287fe23bed5`, dungeon `19841776b9375e8e` cleared at 792, LOD
+  `e47470070481e89c`, wild `718c0aad65f30dd0`. Tests: `test_evolve.py` (25) new. `frost_mist` found and renamed `ice_mist`. Screenshots (1280 and 1024, blue slime at level 5 branching to red slime):
+  `evolve_main`, `evolve_branch`, `evolve_part1`, `evolve_part3`, `evolve_confirm`, `evolve_wake`, `evolve_after`. The scripted playthrough's numbers are in 4b; the cat line's answer is flag 10.
+  Full suite (RUN_SLOW=1, 14 shards, PyPy): 2,772 passed, 1 skipped, 4 failed: the known `test_adventuring::test_a_full_age_with_guilds_and_adventurers_keeps_every_ledger` (before L4) and three the format bump
+  caused, now fixed and re-run green (`test_location_saves` and `test_wild_fights` pinned format 10; `_adopt_depths` assumed the content handed to a migration had `dungeons`, now read with `getattr`).

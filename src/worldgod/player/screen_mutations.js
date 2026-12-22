@@ -29,6 +29,8 @@
       '<div class="window-body"><p><strong>' + esc(d.name) + '</strong>, ' + esc(d.stage_label) + ': ' + esc(d.grown) + ' ' + (d.grown === 1 ? 'part' : 'parts') + ' grown, ' + esc(d.open) + ' of ' + esc(total) + ' body slots open.</p>' +
       '<p class="hint">' + (d.note ? esc(d.note) + ' ' : '') + 'Each evolution grows ' + esc(d.per_evolution) + ' parts, and this stage can grow parts up to tier ' + esc(d.tier_cap) + '.</p></div>' +
       '<div class="window-body"><h3 class="cmd-group-t">Body</h3><ul class="mu-grid" aria-label="Body slots">' + d.slots.map(slotHtml).join('') + '</ul></div>' +
+      ((d.strays || []).length ? '<div class="window-body"><h3 class="cmd-group-t">Parts with no slot</h3><p class="hint">Your body changed when you took another path, and these parts have no slot in it now. They still work in a fight.</p><ul class="mu-grid" aria-label="Parts with no slot">' +
+        d.strays.map(x => '<li class="mu-slot is-empty"><span class="lab">Was ' + esc(x.slot) + '</span><span class="mu-part"><b>' + esc(x.part) + '</b></span></li>').join('') + '</ul></div>' : '') +
       (d.grafts.length ? '<div class="window-body"><h3 class="cmd-group-t">Grafts</h3><p class="hint">A graft takes no body slot. It opens one of its own.</p><ul class="mu-grid" aria-label="Grafts">' + d.grafts.map(graftHtml).join('') + '</ul></div>' : '');
   }
 

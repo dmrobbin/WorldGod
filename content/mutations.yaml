@@ -1799,8 +1799,8 @@ mutations:
     amount: 1
     chance: 0.2
     adjective: Shimmering
-  frost_mist:
-    label: Frost mist
+  ice_mist:
+    label: Ice mist
     family: elemental
     pool: category
     category: elemental

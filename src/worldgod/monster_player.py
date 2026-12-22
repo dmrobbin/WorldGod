@@ -9,6 +9,7 @@ make_monster builds the character, cards says what the creation screen shows, sp
 from __future__ import annotations
 
 from . import monsters
+from .model import Event
 from .names import title_case, upfirst
 
 STATS = ("STR", "DEX", "CON", "INT", "WIS", "CHA")
@@ -326,7 +327,7 @@ def _part_row(content, slot: str, mid: str | None) -> dict:
     row = {"slot": slot, "label": monsters.slot_label(content, slot), "kind": monsters.slot_kind(slot), "part": None, "empty": mid is None}
     if mid is not None:
         spec = content.mutations.get(mid) or {}
-        row["part"] = {"id": mid, "label": spec.get("label", mid), "text": monsters.mutation_words(spec) if spec else "", "tier": spec.get("tier", 1),
+        row["part"] = {"id": mid, "label": spec.get("label", mid), "text": monsters.mutation_words(spec, own=True) if spec else "", "tier": spec.get("tier", 1),
                        "pool": spec.get("pool", ""), "exclusive": spec.get("pool") == "exclusive", "grants_slot": spec.get("grants_slot"),
                        "trigger": spec.get("trigger", "passive"), "upgrades": spec.get("upgrades")}
     return row
@@ -350,8 +351,8 @@ def mutations_view(world, content, person) -> dict:
             grafts.append(row)
     from .gear import mutation_effects
     return {"name": person.name, "stage_label": species_name(content, person), "slots": slots, "grafts": grafts,
-            "grown": len([1 for s in slots if not s["empty"]]) + len(grafts), "open": len([1 for s in slots if s["empty"]]),
-            "tier_cap": monsters.tier_cap(content, person),
+            "grown": len([1 for s in slots if not s["empty"]]) + len(grafts) + len(strays(content, person)), "open": len([1 for s in slots if s["empty"]]),
+            "tier_cap": monsters.tier_cap(content, person), "strays": strays(content, person),
             "per_evolution": int(content.config.get("monsters", {}).get("mutations_per_evolution", 1)),
             "note": "Body parts grow when you evolve: you choose each one." if not held else ""}
 
@@ -390,3 +391,186 @@ def allowed_actions(content, person):
     if not is_monster(person) or not getattr(person, "controlled_by", ""):
         return None
     return set((content.config.get("monsters", {}).get("player") or {}).get("actions") or ())
+
+
+# --- evolving (docs/LABYRINTHS.md, L4) ---------------------------------------------------------------------------------------------------
+#
+# A player's monster evolves when it chooses to: it picks the path (when more than one is ready), then each part it grows, then confirms. The engine does the work (`monsters.evolve` or
+# `monsters.branch`, then `monsters.grow_mutation` with a `mutation_chooser` that answers with the player's picks, as monster_builder does): nothing here is a second set of rules. Every
+# pick is shown from a copy of the monster that has already taken the choices before it, so a later pick sees the slots an earlier one opened or filled. The change is made all at once
+# when the monster goes to bed (`sleeping.go_to_bed`, the intent's payload carries the choice), and the day it sleeps is the day it takes.
+
+class _Sim:
+    """What the part draw needs of a world, for a monster that is only being tried: the seed, the settings and somewhere to write the events it would have made."""
+    def __init__(self, world):
+        self.seed, self.cycle, self.settings, self.events = world.seed, world.cycle, {}, []
+
+
+def _ready_choice(world, content, person, to: str) -> dict:
+    choice = next((c for c in _choices(world, content, person) if c["to"] == to), None)
+    if choice is None:
+        raise ValueError("that is not a path you can evolve along")
+    if not choice["ready"]:
+        raise ValueError("you are not ready to evolve into " + choice["label"] + ": you need " + ", ".join(choice["missing"]))
+    return choice
+
+
+def _step_into(content, person, choice: dict, cycle: int) -> None:
+    """The evolution itself, as the engine has it: a branch moves the monster onto another line at its entry stage, the line's next stage is an evolution."""
+    if choice["branch"]:
+        line_id, sid = choice["to"].split("/", 1)
+        monsters.branch(content, person, line_id, content.monsters[line_id]["stages"][monsters.stage_index(content.monsters[line_id], sid)], cycle)
+    else:
+        monsters.evolve(content, person, monsters.next_stage(content, person), cycle)
+
+
+def part_option(content, person, mid: str) -> dict:
+    """A part a monster may grow now, as the pick lists it: {"id", "label", "text", "tier", "slot" (where it would go, in words), "slot_kind", "exclusive", "graft", "general", "upgrade" (the part it
+    improves), "replaces" (the part an exclusive part takes the place of)}."""
+    spec = content.mutations[mid]
+    slot = monsters.part_slot(content, person, mid) or spec["slot"]
+    held = person.mutations
+    graft = monsters.is_graft(slot)
+    base = content.mutations.get(spec.get("upgrades") or "") or {}
+    old = held.get(slot) if not graft else None
+    where = f"Graft: {monsters.slot_label(content, slot[len(monsters.GRAFT):]).lower()}" if graft else monsters.slot_label(content, slot)
+    return {"id": mid, "label": spec.get("label", mid), "text": monsters.mutation_words(spec, own=True), "tier": spec.get("tier", 1), "slot": where, "slot_kind": monsters.slot_kind(spec["slot"]),
+            "exclusive": spec.get("pool") == "exclusive", "graft": graft, "general": spec.get("pool") == "general",
+            "upgrade": base.get("label", spec.get("upgrades")) if spec.get("upgrades") else None,
+            "replaces": (content.mutations.get(old) or {}).get("label", old) if old and not spec.get("upgrades") else None}
+
+
+def _options(content, person, general_taken: bool) -> list[dict]:
+    """The full list of what the monster may grow now, by the slot of its body (the body's order, grafts last), then tier, then name."""
+    order = {monsters.slot_kind(s): i for i, s in enumerate(monsters.slots_of(content, person))}
+    rows = [part_option(content, person, mid) for mid in monsters.part_options(content, person, allow_general=not general_taken)]
+    return sorted(rows, key=lambda r: (order.get(r["slot_kind"], 99), r["graft"], r["tier"], r["label"]))
+
+
+def _try(world, content, person, to: str, picks: list[str]):
+    """Take the path and the picks on a copy of the monster. Returns (copy, [the picks as options were listed when they were made], the options for the next pick, whether the picks are all made).
+    Raises ValueError for a path that is not ready or a pick that is not in the list at its turn."""
+    import copy
+    choice = _ready_choice(world, content, person, to)
+    sim, ghost = copy.deepcopy(person), _Sim(world)
+    _step_into(content, sim, choice, world.cycle)
+    count = int(content.config.get("monsters", {}).get("mutations_per_evolution", 1))
+    made, general = [], False
+    for index in range(count):
+        options = _options(content, sim, general)
+        if not options:
+            return sim, made, [], True
+        if index >= len(picks):
+            return sim, made, options, False
+        row = next((o for o in options if o["id"] == picks[index]), None)
+        if row is None:
+            raise ValueError(f"pick {index + 1} is not a part you can grow there")
+        ghost.settings["mutation_chooser"] = lambda w, p, opts, mid=row["id"]: mid if mid in opts else None
+        monsters._grow_one_mutation(ghost, content, sim, world.cycle, index, allow_general=not general)
+        general = general or row["general"]
+        made.append(row)
+    if len(picks) > count:
+        raise ValueError(f"an evolution grows {count} parts, not {len(picks)}")
+    return sim, made, [], True
+
+
+def strays(content, person) -> list[dict]:
+    """The parts a monster holds under a slot its body no longer has (a branch onto a line with fewer slots): they keep working in a fight, but have no place in the body. [{"part", "slot"}]."""
+    have = set(monsters.slots_of(content, person))
+    return [{"part": (content.mutations.get(mid) or {}).get("label", mid), "slot": monsters.slot_label(content, slot)}
+            for slot, mid in person.mutations.items() if not monsters.is_graft(slot) and slot not in have]
+
+
+def _slot_words(content, person) -> list[str]:
+    return [monsters.slot_label(content, s) for s in monsters.slots_of(content, person)]
+
+
+def _changes(world, content, before, after, made: list[dict]) -> dict:
+    """What an evolution changed, from a monster before it and the same after: the stage, the stats, the skills gained and lost, the parts grown, the slots opened or closed and the parts that moved to another."""
+    from .monsters import armour_from_growth
+    old_stage, new_stage = _stage_of(content, before), _stage_of(content, after)
+    stats = [{"stat": s, "before": round(before.stats.get(s, 0.0), 1), "after": round(after.stats.get(s, 0.0), 1), "delta": round(after.stats.get(s, 0.0) - before.stats.get(s, 0.0), 1)} for s in STATS]
+    gained = [sid for sid in after.skills if sid not in before.skills]
+    lost = [sid for sid in before.skills if sid not in after.skills]
+
+    def skill(sid):
+        spec = content.skills.get(sid, {})
+        return {"id": sid, "label": spec.get("label", sid), "kind": spec.get("kind") or "", "description": spec.get("description", "")}
+    old_slots, new_slots = _slot_words(content, before), _slot_words(content, after)
+    moved = []
+    for slot, mid in before.mutations.items():
+        now = next((s for s, m in after.mutations.items() if m == mid), None)
+        if now is not None and now != slot and not monsters.is_graft(slot):
+            moved.append({"part": (content.mutations.get(mid) or {}).get("label", mid), "from": monsters.slot_label(content, slot), "to": monsters.slot_label(content, now)})
+    return {"from": {"line": before.monster_line, "line_label": line_label(content, before.monster_line), "stage": before.stage, "stage_label": species_name(content, before), "rating": old_stage.get("rating", "")},
+            "to": {"line": after.monster_line, "line_label": line_label(content, after.monster_line), "stage": after.stage, "stage_label": species_name(content, after), "rating": new_stage.get("rating", "")},
+            "line_changed": before.monster_line != after.monster_line,
+            "stats": stats, "armour": round(armour_from_growth(content, after) - armour_from_growth(content, before), 2),
+            "biomass_spent": round(before.biomass - after.biomass, 1),
+            "skills_gained": [skill(s) for s in gained], "skills_lost": [skill(s) for s in lost],
+            "parts": made, "slots_opened": [s for s in new_slots if s not in old_slots], "slots_closed": [s for s in old_slots if s not in new_slots], "parts_moved": moved,
+            "parts_stray": strays(content, after)}
+
+
+def evolution_plan(world, content, person, to: str, picks: list[str]) -> dict:
+    """Where a player's evolution has got to: {"to" (the path), "picks" (made, as they were listed), "step" (the next pick's number), "of" (how many parts it grows), "options" (the full list for the
+    next pick, empty when done), "done", "changes" (what it would change, with the picks made so far)}. Nothing is changed. Raises ValueError for a path or a pick that is not open."""
+    sim, made, options, done = _try(world, content, person, to, list(picks))
+    choice = _ready_choice(world, content, person, to)
+    count = int(content.config.get("monsters", {}).get("mutations_per_evolution", 1))
+    return {"to": {k: choice[k] for k in ("to", "line", "stage", "label", "rating", "branch", "description")}, "picks": made, "step": len(made) + 1, "of": count, "options": options, "done": done,
+            "changes": _changes(world, content, person, sim, made)}
+
+
+def evolution_refusal(world, content, person, to: str, picks: list[str]) -> str:
+    """"" if the monster may sleep on this choice now, else why not: a path that is not ready, a pick that is not open, picks left to make, or a bed it cannot lie in."""
+    from . import sleeping
+    if not is_monster(person) or not getattr(person, "controlled_by", ""):
+        return "only a player's monster evolves by choice"
+    why = sleeping.can_sleep(world, content, person, "depths", world.cycle + 1)
+    if why:
+        return why
+    try:
+        _sim, _made, _options_left, done = _try(world, content, person, to, list(picks))
+    except ValueError as error:
+        return str(error)
+    return "" if done else "choose every part before you evolve"
+
+
+def _maxes(world, content, person) -> dict:
+    from .healing import wounds
+    from .mana import max_mana
+    return {"hp": round(wounds(world, person)[1], 1), "mp": round(max_mana(content, person, world), 1)}
+
+
+def evolve_now(world, content, person, to: str, picks: list[str], beat: int) -> dict:
+    """The evolution, made: the engine's own steps, on the monster, with its picks as the chooser's answers. Returns the wake-up report (also kept in `person.depths["report"]` until read)."""
+    import copy
+    before, was = copy.deepcopy(person), _maxes(world, content, person)
+    _sim_person, made, _left, done = _try(world, content, person, to, list(picks))   # the picks as they were listed when each was made
+    if not done:
+        raise ValueError("choose every part before you evolve")
+    choice = _ready_choice(world, content, person, to)
+    _step_into(content, person, choice, beat)
+    queue = list(picks)
+
+    def chooser(_world, _person, options):
+        pick = queue.pop(0) if queue else None
+        return pick if pick in options else None
+    world.settings["mutation_chooser"] = chooser
+    try:
+        monsters.grow_mutation(world, content, person, beat)
+    finally:
+        world.settings.pop("mutation_chooser", None)
+    monsters.refresh_slots(content, person)
+    from .skills import update_passives
+    update_passives(world, content, beat, only=person)
+    report = _changes(world, content, before, person, made)
+    now = _maxes(world, content, person)
+    report.update({"hp": {"before": was["hp"], "after": now["hp"]}, "mp": {"before": was["mp"], "after": now["mp"]}, "name": person.name, "beat": beat,
+                   "text": str((content.config.get("depths", {}).get("text") or {}).get("evolved") or "")})
+    state = getattr(person, "depths", None)
+    if isinstance(state, dict):
+        state["report"], state["report_told"] = report, False
+    world.events.append(Event(cycle=beat, kind="monster", actor=person.id, text=f"{person.name} becomes {report['to']['stage_label']}."))
+    return report

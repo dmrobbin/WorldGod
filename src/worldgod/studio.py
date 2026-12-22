@@ -936,6 +936,22 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(200, {"ok": False, "error": str(error)})   # a refusal is an answer, not a failed request
             return self._json(200, {"ok": True, **done})
 
+        if path == "/api/player/evolve/plan":   # {player, to: "line/stage", picks: [part ids]}: the path, the picks made, the full list for the next one, and what it would change
+            from . import session
+            try:
+                done = session.evolve_plan(str(body.get("player", "p1")), str(body.get("to", "")), list(body.get("picks") or []))
+            except ValueError as error:
+                return self._json(200, {"ok": False, "error": str(error)})
+            return self._json(200, {"ok": True, **done})
+
+        if path == "/api/player/evolve/told":   # {player}: the wake-up report has been read
+            from . import session
+            try:
+                done = session.evolve_told(str(body.get("player", "p1")))
+            except ValueError as error:
+                return self._json(400, {"ok": False, "error": str(error)})
+            return self._json(200, {"ok": True, **done})
+
         if path == "/api/player/depths/told":   # {player}: the emergence screen has been read
             from . import session
             try:
@@ -991,7 +1007,7 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/player/sleep":   # at is "inn", "home", or "wake" to wake early
             from . import session
             try:
-                done = session.queue_sleep(str(body.get("player", "p1")), str(body.get("at", "")))
+                done = session.queue_sleep(str(body.get("player", "p1")), str(body.get("at", "")), body.get("evolve") if isinstance(body.get("evolve"), dict) else None)
             except ValueError as error:
                 return self._json(400, {"ok": False, "error": str(error)})
             return self._json(200, {"ok": True, **done})
