@@ -15,6 +15,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from worldgod.content import build_world, load_content  # noqa: E402
 from worldgod.cycle import run_cycle  # noqa: E402
+from worldgod.money import total_coin  # noqa: E402
 from worldgod.rules import is_human  # noqa: E402
 from worldgod.schedule import day_beats  # noqa: E402
 
@@ -36,7 +37,12 @@ def state(world) -> dict:
             "purses": round(sum(s.purse for s in world.settlements.values()), 1),
             "guilds": round(sum(g.purse for g in world.guilds.values()), 1),
             "treasury": {f.id: round(f.treasury, 1) for f in world.factions.values()},
-            "larders": round(sum(world.larder.values()), 1)}
+            "larders": round(sum(world.larder.values()), 1),
+            "dead": round(sum(p.wealth for p in world.dead.values()), 1),
+            "players": round(sum(p.wealth for p in world.players.values()), 1),
+            "total": round(total_coin(world), 1), "minted_cum": round(world.coin_minted, 1), "burned_cum": round(world.coin_burned, 1),
+            "adventurers": sum(1 for n in humans if "adventurer" in n.tags),
+            "book_holders": sum(1 for n in humans if any(world.content.skills.get(s, {}).get("spell_picks") for s in n.skills))}
 
 
 def run(seed: str, days: int, switch: dict | None = None) -> dict:
@@ -83,6 +89,7 @@ def run(seed: str, days: int, switch: dict | None = None) -> dict:
                "minted": round(sum(minted.values()), 1),
                "crown_in": [(k, round(v, 1)) for k, v in Counter(crown_in).most_common(5)],
                "flows": {k: round(v, 1) for k, v in flows.items()}}
+        row["expeditions"] = sum(1 for e in events if e.kind == "expedition")
         row["stipend_events"] = sum(1 for e in events if "food stipend" in e.text)
         out["weeks"].append(row)
     out["coin_minted_total"] = round(world.coin_minted, 1)
@@ -104,7 +111,7 @@ def main() -> None:
         Path(args.out).write_text(text, encoding="utf-8")
     for w in result["weeks"]:
         print(f'd{w["day"]:>3} people {w["people"]:>7} ({w["people_with_coin"]:>3}/{w["humans"]}) purses {w["purses"]:>7} guilds {w["guilds"]:>6} crown {w["treasury"].get("crown", 0):>8} '
-              f'unfed {w["unfed"]:>3} starved {w["starved"]:>3} burned {w["burned"]:>6} {w["burned_top"][:3]}')
+              f'unfed {w["unfed"]:>3} starved {w["starved"]:>3} burned {w["burned"]:>6} total {w["total"]:>8} dead {w["dead"]:>6} adv {w["adventurers"]:>3} stipend {w["stipend_paid"]:>7}')
 
 
 if __name__ == "__main__":

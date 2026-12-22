@@ -116,6 +116,26 @@ def burn(world, src, amount: float, reason: str) -> float:
     return burned
 
 
+def circulates(world) -> bool:
+    """Whether coin spent on the realm's costs stays in the world (config economy.circulate): paid to someone, never burned."""
+    return bool(world.content.config["economy"].get("circulate", False))
+
+
+def spend(world, src, amount: float, reason: str, region_id: str | None = None, dst=None) -> float:
+    """Spend coin on the realm's costs: it goes to `dst` if one is given, else to the settlement purse that collects in `region_id` (or its realm's treasury
+    if it has no settlement): the men called and the goods bought are paid for, and the coin goes round again through the governor's remit, wages and the
+    stipend. Only where nobody is there to be paid (land with no owner and no settlement), or when config economy.circulate is off, is it burned. Returns what was spent."""
+    if amount <= 0:
+        return 0.0
+    if not circulates(world):
+        return burn(world, src, amount, reason)
+    if dst is None and region_id in world.regions:
+        dst = purse_of(world, region_id) or treasury_of(world, region_id)
+    if dst is None or dst == src:
+        return burn(world, src, amount, reason) if dst is None else 0.0
+    return transfer(world, src, dst, amount, reason)
+
+
 def mint(world, dst, amount: float, reason: str) -> float:
     """Create coin. Only used where it is paid for in something else: a dungeon's loot, paid for with divine power
     (dungeon_ops.py). Counted in world.coin_minted, so the coin ledger still balances."""

@@ -422,6 +422,7 @@ CPython and PyPy.
 | **T12 The page** | the monster card (categories, exclusive mark, level skills), the fight screen's monster rows, the hunt's warning text | Page tests; a look at 1280 and 1024 (desktop only) | No |
 | **T13 Final bar** | the stage table, brood targets, geared parties of each class, the 100-day run on 3 seeds; results into this document and the GAME_PLAN row | Section 4.1 | Final re-pin |
 | **T14 The permanent dungeon (last)** | 14a: line-monster rooms in the dungeon maker (`line`, `stage`, `level` on `Room`, the foe built by `wild._template`, theme pools by rank). 14b: the chain (`perpetual.py`): floor config, weekly theme roll, floors built at entry, the between-tier question, retreat and fall resets, the daily limit, the per-person weekly clear counts and the reward falloff, the coin reserve, `world.proving`. 14c: the entrance place and the page (floor list with rank, theme, level, clears and reward share; the in-run rank and theme; the loot panel). 14d: format 11 | The floor ranks and themes by week; retreat refused inside a tier and allowed between; a fall and a retreat restart at floor 1; a second entry on the same day refused, allowed the next day; the reward share by clear count and its weekly reset; a CPU never enters (a world with a CPU party and no player makes no Halls); a floor's foes are line stages at its level; the coin reserve holds and invariants pass; old save loads; the page (floor list, loot panel) looked at at 1280 and 1024 | No (format 11 only) |
+| **T5e The money stays in circulation** | `money.spend`: a realm cost (`wealth` levers: levy, muster and the rest; enchanting; enhancing; a recruit's pay; the town's improvements) is paid to the settlement that collects there, the crafter, the recruit or the town's builders instead of burned; config `economy.circulate`. Public spending kept at 0.1 (measured). **Built, section 13** | `tests/test_circulation.py` (12); the 100-day trace on 3 seeds, and public spending at 0.02 and 0 | **Yes** (age unmoved; dungeon and LOD re-pinned) |
 
 What can run at once: T1, T2 and T4 together; T3 before T5; T6 after T3, T4 and T5; T7 any time after T3; T8 after T6 and T7; T10 after T5 (so it
 sees the new stages) and is the most important step, so I would build it **before T6** for a first look at what the brood does if Daryl wants
@@ -710,6 +711,88 @@ An experiment (`tests/balance/levy_experiment.py`, not a rule): only officers ma
 
 | # | Question | Recommendation |
 |---|---|---|
-| D18 | The realm's levers burn about 1,000 coin a week and nothing mints coin, so by day 84 the world has none and the food stipend, public spending and the wages all stop. Make the money supply last? | **Yes, as its own step.** The smallest way: the levers pay their coin to people instead of burning it (a levy or a muster is wages to the men called, so `call_the_levy` and `muster` become transfers to the soldiers or into the market), keeping burn only for things that are gone (walls, books, enchantments). A second way, if Daryl wants the Crown to earn: a region's land yields a little coin each week into its settlement purse (a trade income). I would do the first. |
-| D19 | Public spending (an equal dividend to everyone) and the stipend overlap. | Keep the stipend, and shrink public spending to a small share (it is the largest outflow, 7,800 in week 1) or drop it to the stipend alone. It moves the balance, so not done. |
-| D20 | The land feeds about 690 people at 7 units a week; the population reaches 700 by day 42, so every week from then is a day short for everyone. | Raise the farms' yield a little, or lower the regions' capacity so the population stops at what the land holds. Not done. |
+| D18 | The realm's levers burn about 1,000 coin a week and nothing mints coin, so by day 84 the world has none and the food stipend, public spending and the wages all stop. Make the money supply last? | **Yes, as its own step.** The smallest way: the levers pay their coin to people instead of burning it (a levy or a muster is wages to the men called, so `call_the_levy` and `muster` become transfers to the soldiers or into the market), keeping burn only for things that are gone (walls, books, enchantments). A second way, if Daryl wants the Crown to earn: a region's land yields a little coin each week into its settlement purse (a trade income). I would do the first. **Built in T5e (section 13): the levers' coin is paid to the town that collects it, to the crafter or to the recruit; nothing the realm spends is burned.** |
+| D19 | Public spending (an equal dividend to everyone) and the stipend overlap. | Keep the stipend, and shrink public spending to a small share (it is the largest outflow, 7,800 in week 1) or drop it to the stipend alone. It moves the balance, so not done. **Measured in T5e (13.5): they pay for different things, and cutting public spending starves the market of coin. Kept at 0.1; the stipend stays the one help with food.** |
+| D20 | The land feeds about 690 people at 7 units a week; the population reaches 700 by day 42, so every week from then is a day short for everyone. | Raise the farms' yield a little, or lower the regions' capacity so the population stops at what the land holds. Not done. **Daryl (2026-12-21): deferred to the labour classes (G18), where stronger farmers are expected to resolve it; farm yield and region capacity are not touched. T5e makes it more visible, see 13.6.** |
+
+
+## 13. T5e: the money stays in circulation (asked 2026-12-21, uncommitted)
+
+Daryl: build D18 and D19 together; D20 (the food ceiling) is deferred to the labour classes (G18), where stronger farmers are expected to resolve it, so farm yield and region capacity are not touched.
+
+### 13.1 Where coin was burned (`tests/balance/burn_list.py`, demo seed, the first 7 days: 6,772 of 20,279 coin)
+
+| Burned | Week 1 | What it is | Now |
+|---|---|---|---|
+| "called the levy to the banners" (`call_the_levy`, `wealth -1`, every Crown member, soldiers pay from their purse) | 5,340 | the cost of raising men | paid to the settlement that collects where the caller stands |
+| "drilled new recruits" (`muster`, `wealth -2`) | 1,000 | pay and kit for recruits | same |
+| "tightened control" (`consolidate_rule`, -2) | 172 | the officers' upkeep | same |
+| "improved the town's walls and housing" (`improve`, from a settlement purse) | 140 | building work | shared equally among the town's own people as the builders' wage |
+| "kept the peace" (`keep_order`, -2) | 40 | the watch | to the settlement |
+| "bought supplies" (`buy_supplies`) | 20 | stores | to the settlement |
+| "bred a new brood" (`nest`, -2) | 20 | the brood's upkeep | to the settlement |
+| "raised a shrine" (`raise_temple`, -4) | 16 | building | to the settlement |
+| "opened a forbidden grimoire" (`forbidden_research`) | 11 | | to the settlement |
+| "studied ancient texts" (`research`) | 6 | | to the settlement |
+| "took X into the ranks" (`recruit_commoner`, `treasury_pay 1`) | 1 each | the recruit's signing coin | paid to the recruit |
+
+The rest of the `wealth: -N` levers (`fortify` -3, `press_gangs` -1, `build_network` -2, `recruit_deserters` -1, `inquisition` -1, `bolster_order` -1) go the same way as the others: one rule, in `rules.apply_effects`. Enchanting and enhancing a piece of gear burned the owner's fee; it is now the crafter's earnings (`enchant`, `enhance`).
+
+**Kept as true sinks** (nobody is there to be paid): a cost in land with no owner and no settlement; a purchase when the region has no owner, treasury or settlement (`lore.buy`, `buy_essence`, `shop._pay` fall back to a burn, as before). None was reached in 100 days on three seeds (burned 0.0). Coin held by the dead stays with them (`world.dead`, 105 to 215 coin by day 100, about 1% of the money; there is no estate, so I left it).
+
+### 13.2 What was built
+
+- `money.spend(world, src, amount, reason, region_id, dst=None)`: transfers to `dst` if given, else to the settlement purse that collects in the region (or the owner's treasury if it has no settlement); burns only when there is nobody to pay. `money.circulates(world)` reads `economy.circulate` (true; false gives the old burning back).
+- `rules.apply_effects`: the `wealth` lever, `enchant`, `enhance`, `recruit_commoner` pay and `improve` use `spend`. Nothing else changed; the coin then flows on by itself: the settlement's governor remits half of what is above 20 to the Crown, and the Crown pays wages, the stipend and public spending.
+- `coin_trace.py` now records total coin, the coin the dead hold, minted and burned to date, adventurers, spell-book holders and expeditions.
+
+### 13.3 Coin conservation (100 days, `after_g12_t5e_trace_*`)
+
+Total coin, week by week (demo): 20,279 on day 7, 20,372 on day 42, 20,447 on day 70, 20,502 on day 100; alpha 20,289 to 20,567; beta 20,279 to 20,539. **Burned: 0.0 on all three seeds** (T5d: 19,947 / 19,985 / 19,901). The 220 to 290 coin it rises by is dungeon loot minted by the gods (`coin_minted` 20,502 / 20,567 / 20,539); `total_coin == minted - burned` holds in the test over 100 days. Where it sits (demo, day 100): the Crown 16,765, people 1,932, settlement purses 1,031, the dead 106, guilds 11. The Crown holds four fifths of the money, as it did on day 7 (16,414); what it takes in, it pays out.
+
+### 13.4 Results (100 days, three seeds, demo / alpha / beta; before is T5d, `after_g12_t5d_trace_*`)
+
+| | T5d | T5e |
+|---|---|---|
+| coin burned in 100 days | 19,947 / 19,985 / 19,901 | 0 / 0 / 0 |
+| Crown treasury, day 49 / day 98 | 4,436, 1 / 4,614, 1 / 4,508, 3 | 16,603, 16,781 / 16,684, 16,793 / 16,756, 16,821 |
+| stipend paid per week | 1,380, falls to 0 by day 84 | 1,380 rising to about 1,760 / 1,995 / 1,980 (the population grows), paid to day 98 |
+| unfed at the weekly tick, day 28 / 49 / 77 / 98 | 0 / 543 / 525 / 601 (demo) | 0 / 0 / 739 / 778 (demo), alpha 0 / 729 / 821 / 865, beta 1 / 751 / 843 / 880 |
+| starved in 100 days | 348 / 267 / 416 | 1 / 22 / 13 |
+| deaths in 100 days | 511 / 416 / 583 | 105 / 124 / 120 |
+| famine events | 36 / 36 / 47 | 16 / 36 / 49 |
+| population, day 49 / day 100 | 694, 552 / 692, 565 / 699, 554 | 707, 811 / 763, 895 / 784, 913 |
+| adventurers, day 50 / day 100 | 40, 23 / 52, 23 / 43, 21 | 54, 70 / 64, 77 / 67, 84 (the trace counts every tagged human, the class report only classed people: close, not identical) |
+| spell-book holders, day 50 / day 100 | 8, 2 / 12, 1 / 6, 1 | 9, 13 / 16, 13 / 12, 16 |
+| computer expeditions | 31 / 32 / 32 | 25 / 32 / 29 |
+
+Players: a player's purse, the loot they find and every price are unchanged: `money.price` and the shop prices do not read the coin supply (`total_coin` is read in only one place, to record the endowment at build), loot is still minted by the gods, and a player is not paid the stipend or public spending as before. What changes for a player is only who receives the coin when they pay a realm cost (a settlement purse, not nowhere). Not measured with a live player; `tests/test_circulation.py` checks the lever cost from the actor's purse is the same amount.
+
+### 13.5 D19: public spending
+
+**What it pays.** Each slow tick the Crown pays 10% of its treasury above 300 equally to every person living in its land (`treasury.public_spending`): about 11,000 to 12,700 coin a week (18 coin a person), against the stipend's 1,380 to 1,760 (2.8 coin a person who cannot pay for the week's food). They overlap on paper, but not in what they do: the stipend is the week's food for those short of it, and public spending is the only steady source of coin that people have to trade with (a specialist is paid by customers' coin, so when nobody has coin nobody earns). Most of it comes back the same week as rent, tax (35% of what a person holds each week), food and the settlement's remit, so it is a loop, not a leak.
+
+**Measured on the demo seed, 100 days (`g12_t5e_ps002_demo.json`, `g12_t5e_ps00_demo.json`):**
+
+| public spending share | 0.10 (kept) | 0.02 | 0 |
+|---|---|---|---|
+| paid per week | 12,550 | 2,660 | 0 |
+| coin held by people / people with at least 1 coin (day 49) | 1,869 / 704 of 707 | 453 / 105 of 738 | 70 / 7 of 745 |
+| starved / deaths in 100 days | 1 / 105 | 5 / 106 | 97 / 203 |
+| famine events | 16 | 24 | 32 |
+| adventurers, day 98 | 68 | 73 | 67 |
+| stipend paid to day 98 | yes | yes | yes |
+
+At 0.02 only one person in seven has any coin, and at 0 only seven in the world, so the market has no customers and the stipend alone pays for food; starvation comes back at 0 (97). **I kept public spending at 0.1** and did not fold it into the stipend: one is a food relief for those in need, the other is the money the people trade with. A share between 0.02 and 0.1 (say 0.05) was not run. I did not change `economy.treasury_reserve` either. Wages stay as they are (sentinel, brawler, pikeman, about 1,200 a week).
+
+**Wages for the soldiers with none.** 102 Crown combat members have no entry in `economy.wages` (swordsman 37, shieldwall 15, blademaster 15, halberdier 13, juggernaut 7, warlord of blades 5, conjurer 4, bastion 2 and four singles). At 0.6 a day, as the pikeman, that is about 430 a week, less than a twentieth of what public spending pays and affordable (the Crown holds 16,500). **Not built:** with the coin no longer burned, no one is unfed for coin in weeks 1 to 42 (unfed 0 on all three seeds), and every one of the 654 people has coin on day 7. Reason to build it later: a soldier's wage would make them customers and pay their rent without the stipend, if Daryl wants a steadier soldier income.
+
+### 13.6 What T5e makes plain: the food ceiling (D20, deferred)
+
+Because nobody starves for want of coin any more, the population is no longer culled in weeks 6 to 14, and it grows past what the land feeds: 773 / 853 / 877 on day 77 and 811 / 895 / 913 on day 100, against a land that feeds about 690. From day 42 (alpha) to day 77 (demo) nearly everyone is "unfed" at the weekly tick (700 to 880 people each week) for want of food in stock, not coin; deaths by starvation stay low (1 / 22 / 13 in 100 days; T5d had 348 / 267 / 416 starve), so the shortfall is shared as a daily hunger, not death. This is D20, which Daryl deferred: farm yield and region capacity are untouched. It is why the unfed column in 13.4 reads worse than T5d from day 77 on (the earlier unfed were in a different state: no coin and starving).
+
+### 13.7 Tests and digests
+
+- `tests/test_circulation.py` (12 tests): a realm cost lands in the town's purse; the `wealth` lever from a person and from a leader pays the town, not the void; a region with no owner and no settlement is a true sink; the switch off restores the old burn; enchanting pays the enchanter exactly what the client paid; a recruit is paid the signing coin; `improve` pays the town's builders; a week burns nothing and the ledger holds (`total_coin == minted - burned`); with the switch off a week burns over 1,000; a long run (100 days, slow) keeps its coin.
+- Digests: the age digest did not move (`13d96a32ab85e3e0`). The dungeon digest is now `19841776b9375e8e` (was `9bb197a12cbc9c08`; the run still clears and enters at beat 792) and the LOD digest `3c017ba6e996604c` (was `e0c6e4b538ab667e`); CPython 3.13 and PyPy agree on both.
+- Full suite (231 files, `RUN_SLOW=1`, PyPy): everything passes except `test_adventuring::test_a_full_age_with_guilds_and_adventurers_keeps_every_ledger`, the known stale loop (expects a guild event within a few slow ticks); no other test needed changing for T5e.

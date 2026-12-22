@@ -548,6 +548,7 @@ charisma:                  # persuasion, trade, rally and diplomacy scale with c
   diplomacy_per_point: 2.0  # relation points an alliance proposal's bar is lowered by, per point of charisma above average
 
 economy:                   # coin: what it costs to live, what employees are paid, and how governors remit
+  circulate: true           # coin the realm spends (levies, musters, upkeep, enchanting, recruits) is paid to someone and goes round again, never burned (money.spend); false burns it
   treasury_start: 400       # each faction's starting coin: enough to keep the realm running for a long while
   purse_start: 30           # each settlement's starting purse
   starting_coin: 50         # every human starts with at least this much (TEMPORARY patch: raised from 10 so the world does not deflate to nothing in a month; revisit with the real economy fix)

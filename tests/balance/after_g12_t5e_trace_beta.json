@@ -1,0 +1,963 @@
+{
+ "seed": "beta",
+ "weeks": [
+  {
+   "day": 7,
+   "people": 1914.3,
+   "people_with_coin": 653,
+   "humans": 653,
+   "purses": 1427.7,
+   "guilds": 1.0,
+   "treasury": {
+    "crown": 16440.8,
+    "brood": 388.6
+   },
+   "larders": 0,
+   "dead": 16.9,
+   "players": 0,
+   "total": 20279.3,
+   "minted_cum": 20279.3,
+   "burned_cum": 0.0,
+   "adventurers": 52,
+   "book_holders": 8,
+   "unfed": 0,
+   "starved": 0,
+   "deaths": 7,
+   "famine_events": 0,
+   "stipend_paid": 1385.0,
+   "burned": 0,
+   "burned_top": [],
+   "minted": 15.3,
+   "crown_in": [
+    [
+     "remitted to the king",
+     21312.3
+    ],
+    [
+     "repaired tools for coin (market tax)",
+     2192.2
+    ],
+    [
+     "peddled goods at market (market tax)",
+     2063.6
+    ],
+    [
+     "food bought at market",
+     1665.8
+    ],
+    [
+     "tended the fields (market tax)",
+     1519.8
+    ]
+   ],
+   "flows": {
+    "tax": 6833.2,
+    "wages": 1176.6,
+    "rent": 600.8,
+    "governor's salary": 126.0,
+    "remitted to the king": 21312.3,
+    "public spending": 11193.1,
+    "taken out of the larder": 408.0,
+    "food allotment": 1385.0,
+    "food stipend": 1385.0,
+    "food bought": 1671.4
+   },
+   "expeditions": 1,
+   "stipend_events": 9
+  },
+  {
+   "day": 14,
+   "people": 1921.5,
+   "people_with_coin": 662,
+   "humans": 662,
+   "purses": 1315.0,
+   "guilds": 4.0,
+   "treasury": {
+    "crown": 16561.7,
+    "brood": 380.5
+   },
+   "larders": 0,
+   "dead": 25.1,
+   "players": 0,
+   "total": 20297.9,
+   "minted_cum": 20297.9,
+   "burned_cum": 0.0,
+   "adventurers": 52,
+   "book_holders": 8,
+   "unfed": 1,
+   "starved": 0,
+   "deaths": 6,
+   "famine_events": 1,
+   "stipend_paid": 1405.6,
+   "burned": 0,
+   "burned_top": [],
+   "minted": 22.6,
+   "crown_in": [
+    [
+     "remitted to the king",
+     7974.8
+    ],
+    [
+     "repaired tools for coin (market tax)",
+     2096.9
+    ],
+    [
+     "peddled goods at market (market tax)",
+     1926.4
+    ],
+    [
+     "food bought at market",
+     1688.0
+    ],
+    [
+     "tended the fields (market tax)",
+     1614.4
+    ]
+   ],
+   "flows": {
+    "tax": 6649.7,
+    "wages": 1184.4,
+    "rent": 614.8,
+    "governor's salary": 111.0,
+    "remitted to the king": 7974.8,
+    "public spending": 12577.0,
+    "taken out of the larder": 416.0,
+    "food allotment": 1405.6,
+    "food stipend": 1405.6,
+    "food bought": 1695.1
+   },
+   "expeditions": 2,
+   "stipend_events": 9
+  },
+  {
+   "day": 21,
+   "people": 1914.0,
+   "people_with_coin": 677,
+   "humans": 677,
+   "purses": 1336.3,
+   "guilds": 1.0,
+   "treasury": {
+    "crown": 16549.5,
+    "brood": 384.6
+   },
+   "larders": 0,
+   "dead": 31.8,
+   "players": 0,
+   "total": 20307.1,
+   "minted_cum": 20307.1,
+   "burned_cum": 0.0,
+   "adventurers": 53,
+   "book_holders": 8,
+   "unfed": 1,
+   "starved": 0,
+   "deaths": 7,
+   "famine_events": 1,
+   "stipend_paid": 1437.4,
+   "burned": 0,
+   "burned_top": [],
+   "minted": 14.3,
+   "crown_in": [
+    [
+     "remitted to the king",
+     8030.8
+    ],
+    [
+     "peddled goods at market (market tax)",
+     1975.7
+    ],
+    [
+     "repaired tools for coin (market tax)",
+     1956.0
+    ],
+    [
+     "food bought at market",
+     1693.0
+    ],
+    [
+     "tended the fields (market tax)",
+     1690.6
+    ]
+   ],
+   "flows": {
+    "tax": 6615.5,
+    "wages": 1196.4,
+    "rent": 663.9,
+    "governor's salary": 56.0,
+    "remitted to the king": 8030.8,
+    "public spending": 12585.4,
+    "taken out of the larder": 426.5,
+    "food allotment": 1437.4,
+    "food stipend": 1437.4,
+    "food bought": 1698.5
+   },
+   "expeditions": 1,
+   "stipend_events": 9
+  },
+  {
+   "day": 28,
+   "people": 1907.3,
+   "people_with_coin": 697,
+   "humans": 698,
+   "purses": 1308.9,
+   "guilds": 2.0,
+   "treasury": {
+    "crown": 16595.7,
+    "brood": 391.2
+   },
+   "larders": 0,
+   "dead": 49.3,
+   "players": 0,
+   "total": 20344.3,
+   "minted_cum": 20344.3,
+   "burned_cum": 0.0,
+   "adventurers": 53,
+   "book_holders": 8,
+   "unfed": 1,
+   "starved": 1,
+   "deaths": 8,
+   "famine_events": 1,
+   "stipend_paid": 1495.2,
+   "burned": 0,
+   "burned_top": [],
+   "minted": 43.1,
+   "crown_in": [
+    [
+     "remitted to the king",
+     7813.4
+    ],
+    [
+     "repaired tools for coin (market tax)",
+     2069.7
+    ],
+    [
+     "peddled goods at market (market tax)",
+     2057.3
+    ],
+    [
+     "tended the fields (market tax)",
+     1765.7
+    ],
+    [
+     "food bought at market",
+     1732.7
+    ]
+   ],
+   "flows": {
+    "tax": 6896.1,
+    "wages": 1201.2,
+    "rent": 694.7,
+    "governor's salary": 56.0,
+    "remitted to the king": 7813.4,
+    "public spending": 12627.4,
+    "taken out of the larder": 433.2,
+    "food allotment": 1495.2,
+    "food stipend": 1495.2,
+    "food bought": 1742.5
+   },
+   "expeditions": 4,
+   "stipend_events": 9
+  },
+  {
+   "day": 35,
+   "people": 1904.2,
+   "people_with_coin": 731,
+   "humans": 731,
+   "purses": 1229.0,
+   "guilds": 6.0,
+   "treasury": {
+    "crown": 16638.6,
+    "brood": 416.3
+   },
+   "larders": 0,
+   "dead": 78.7,
+   "players": 0,
+   "total": 20362.9,
+   "minted_cum": 20362.9,
+   "burned_cum": 0.0,
+   "adventurers": 60,
+   "book_holders": 10,
+   "unfed": 1,
+   "starved": 1,
+   "deaths": 8,
+   "famine_events": 1,
+   "stipend_paid": 1579.2,
+   "burned": 0,
+   "burned_top": [],
+   "minted": 36.6,
+   "crown_in": [
+    [
+     "remitted to the king",
+     7410.9
+    ],
+    [
+     "peddled goods at market (market tax)",
+     2239.0
+    ],
+    [
+     "repaired tools for coin (market tax)",
+     2044.8
+    ],
+    [
+     "tended the fields (market tax)",
+     1922.6
+    ],
+    [
+     "food bought at market",
+     1806.1
+    ]
+   ],
+   "flows": {
+    "tax": 7275.0,
+    "wages": 1204.2,
+    "rent": 718.9,
+    "governor's salary": 56.0,
+    "remitted to the king": 7410.9,
+    "public spending": 12668.3,
+    "taken out of the larder": 442.3,
+    "food allotment": 1579.2,
+    "food stipend": 1579.2,
+    "food bought": 1819.8
+   },
+   "expeditions": 2,
+   "stipend_events": 9
+  },
+  {
+   "day": 42,
+   "people": 1892.0,
+   "people_with_coin": 760,
+   "humans": 760,
+   "purses": 1190.7,
+   "guilds": 3.0,
+   "treasury": {
+    "crown": 16688.4,
+    "brood": 415.7
+   },
+   "larders": 0,
+   "dead": 101.6,
+   "players": 0,
+   "total": 20381.4,
+   "minted_cum": 20381.4,
+   "burned_cum": 0.0,
+   "adventurers": 63,
+   "book_holders": 11,
+   "unfed": 726,
+   "starved": 0,
+   "deaths": 7,
+   "famine_events": 5,
+   "stipend_paid": 1659.2,
+   "burned": 0,
+   "burned_top": [],
+   "minted": 33.6,
+   "crown_in": [
+    [
+     "remitted to the king",
+     7112.1
+    ],
+    [
+     "peddled goods at market (market tax)",
+     2366.2
+    ],
+    [
+     "repaired tools for coin (market tax)",
+     2209.2
+    ],
+    [
+     "tended the fields (market tax)",
+     2021.0
+    ],
+    [
+     "food bought at market",
+     1849.8
+    ]
+   ],
+   "flows": {
+    "tax": 7672.9,
+    "wages": 1206.6,
+    "rent": 740.0,
+    "governor's salary": 56.0,
+    "remitted to the king": 7112.1,
+    "public spending": 12720.8,
+    "taken out of the larder": 434.9,
+    "food allotment": 1659.2,
+    "food stipend": 1659.2,
+    "food bought": 1856.0
+   },
+   "expeditions": 2,
+   "stipend_events": 9
+  },
+  {
+   "day": 49,
+   "people": 1899.2,
+   "people_with_coin": 784,
+   "humans": 784,
+   "purses": 1122.5,
+   "guilds": 4.0,
+   "treasury": {
+    "crown": 16756.1,
+    "brood": 415.7
+   },
+   "larders": 0,
+   "dead": 121.9,
+   "players": 0,
+   "total": 20409.3,
+   "minted_cum": 20409.3,
+   "burned_cum": 0.0,
+   "adventurers": 67,
+   "book_holders": 12,
+   "unfed": 751,
+   "starved": 1,
+   "deaths": 10,
+   "famine_events": 5,
+   "stipend_paid": 1722.4,
+   "burned": 0,
+   "burned_top": [],
+   "minted": 33.9,
+   "crown_in": [
+    [
+     "remitted to the king",
+     6650.6
+    ],
+    [
+     "repaired tools for coin (market tax)",
+     2583.0
+    ],
+    [
+     "peddled goods at market (market tax)",
+     2497.4
+    ],
+    [
+     "tended the fields (market tax)",
+     2140.4
+    ],
+    [
+     "food bought at market",
+     1882.4
+    ]
+   ],
+   "flows": {
+    "tax": 8294.4,
+    "wages": 1212.0,
+    "rent": 771.8,
+    "governor's salary": 56.0,
+    "remitted to the king": 6650.6,
+    "public spending": 12773.6,
+    "taken out of the larder": 436.7,
+    "food allotment": 1722.4,
+    "food stipend": 1722.4,
+    "food bought": 1887.8
+   },
+   "expeditions": 3,
+   "stipend_events": 9
+  },
+  {
+   "day": 56,
+   "people": 1899.8,
+   "people_with_coin": 808,
+   "humans": 809,
+   "purses": 1133.0,
+   "guilds": 1.0,
+   "treasury": {
+    "crown": 16755.9,
+    "brood": 413.7
+   },
+   "larders": 0,
+   "dead": 134.4,
+   "players": 0,
+   "total": 20427.9,
+   "minted_cum": 20427.9,
+   "burned_cum": 0.0,
+   "adventurers": 72,
+   "book_holders": 13,
+   "unfed": 776,
+   "starved": 1,
+   "deaths": 8,
+   "famine_events": 5,
+   "stipend_paid": 1779.6,
+   "burned": 0,
+   "burned_top": [],
+   "minted": 28.6,
+   "crown_in": [
+    [
+     "remitted to the king",
+     6378.3
+    ],
+    [
+     "peddled goods at market (market tax)",
+     2662.6
+    ],
+    [
+     "repaired tools for coin (market tax)",
+     2569.2
+    ],
+    [
+     "tended the fields (market tax)",
+     2268.7
+    ],
+    [
+     "food bought at market",
+     1913.4
+    ]
+   ],
+   "flows": {
+    "tax": 8561.3,
+    "wages": 1231.2,
+    "rent": 829.8,
+    "governor's salary": 56.0,
+    "remitted to the king": 6378.3,
+    "public spending": 12783.3,
+    "taken out of the larder": 455.5,
+    "food allotment": 1779.6,
+    "food stipend": 1779.6,
+    "food bought": 1919.6
+   },
+   "expeditions": 2,
+   "stipend_events": 9
+  },
+  {
+   "day": 63,
+   "people": 1903.7,
+   "people_with_coin": 829,
+   "humans": 830,
+   "purses": 1127.6,
+   "guilds": 7.0,
+   "treasury": {
+    "crown": 16751.6,
+    "brood": 411.8
+   },
+   "larders": 0,
+   "dead": 145.4,
+   "players": 0,
+   "total": 20437.2,
+   "minted_cum": 20437.2,
+   "burned_cum": 0.0,
+   "adventurers": 73,
+   "book_holders": 13,
+   "unfed": 797,
+   "starved": 1,
+   "deaths": 10,
+   "famine_events": 5,
+   "stipend_paid": 1831.4,
+   "burned": 0,
+   "burned_top": [],
+   "minted": 10.3,
+   "crown_in": [
+    [
+     "remitted to the king",
+     6190.5
+    ],
+    [
+     "peddled goods at market (market tax)",
+     2778.3
+    ],
+    [
+     "repaired tools for coin (market tax)",
+     2633.1
+    ],
+    [
+     "tended the fields (market tax)",
+     2375.0
+    ],
+    [
+     "food bought at market",
+     1917.5
+    ]
+   ],
+   "flows": {
+    "tax": 8848.3,
+    "wages": 1243.2,
+    "rent": 890.5,
+    "governor's salary": 56.0,
+    "remitted to the king": 6190.5,
+    "public spending": 12815.0,
+    "taken out of the larder": 464.1,
+    "food allotment": 1831.4,
+    "food stipend": 1831.4,
+    "food bought": 1922.3
+   },
+   "expeditions": 1,
+   "stipend_events": 9
+  },
+  {
+   "day": 70,
+   "people": 1915.2,
+   "people_with_coin": 853,
+   "humans": 854,
+   "purses": 1103.1,
+   "guilds": 1.0,
+   "treasury": {
+    "crown": 16792.4,
+    "brood": 411.8
+   },
+   "larders": 0,
+   "dead": 160.8,
+   "players": 0,
+   "total": 20474.3,
+   "minted_cum": 20474.3,
+   "burned_cum": 0.0,
+   "adventurers": 78,
+   "book_holders": 14,
+   "unfed": 820,
+   "starved": 0,
+   "deaths": 6,
+   "famine_events": 5,
+   "stipend_paid": 1892.8,
+   "burned": 0,
+   "burned_top": [],
+   "minted": 50.1,
+   "crown_in": [
+    [
+     "remitted to the king",
+     5924.9
+    ],
+    [
+     "repaired tools for coin (market tax)",
+     2915.2
+    ],
+    [
+     "peddled goods at market (market tax)",
+     2831.2
+    ],
+    [
+     "tended the fields (market tax)",
+     2412.8
+    ],
+    [
+     "food bought at market",
+     1942.3
+    ]
+   ],
+   "flows": {
+    "tax": 9225.6,
+    "wages": 1251.6,
+    "rent": 938.5,
+    "governor's salary": 56.0,
+    "remitted to the king": 5924.9,
+    "public spending": 12842.3,
+    "taken out of the larder": 473.0,
+    "food allotment": 1892.8,
+    "food stipend": 1892.8,
+    "food bought": 1947.8
+   },
+   "expeditions": 4,
+   "stipend_events": 9
+  },
+  {
+   "day": 77,
+   "people": 1921.2,
+   "people_with_coin": 875,
+   "humans": 877,
+   "purses": 1072.7,
+   "guilds": 2.0,
+   "treasury": {
+    "crown": 16817.9,
+    "brood": 411.8
+   },
+   "larders": 0,
+   "dead": 177.3,
+   "players": 0,
+   "total": 20492.9,
+   "minted_cum": 20492.9,
+   "burned_cum": 0.0,
+   "adventurers": 82,
+   "book_holders": 15,
+   "unfed": 843,
+   "starved": 0,
+   "deaths": 9,
+   "famine_events": 5,
+   "stipend_paid": 1951.6,
+   "burned": 0,
+   "burned_top": [],
+   "minted": 24.6,
+   "crown_in": [
+    [
+     "remitted to the king",
+     5614.2
+    ],
+    [
+     "peddled goods at market (market tax)",
+     3023.8
+    ],
+    [
+     "repaired tools for coin (market tax)",
+     2910.6
+    ],
+    [
+     "tended the fields (market tax)",
+     2579.5
+    ],
+    [
+     "food bought at market",
+     1940.2
+    ]
+   ],
+   "flows": {
+    "tax": 9584.4,
+    "wages": 1258.8,
+    "rent": 1003.0,
+    "governor's salary": 56.0,
+    "remitted to the king": 5614.2,
+    "public spending": 12869.7,
+    "taken out of the larder": 478.3,
+    "food allotment": 1951.6,
+    "food stipend": 1951.6,
+    "food bought": 1944.8
+   },
+   "expeditions": 2,
+   "stipend_events": 9
+  },
+  {
+   "day": 84,
+   "people": 1921.0,
+   "people_with_coin": 895,
+   "humans": 897,
+   "purses": 1026.6,
+   "guilds": 5.0,
+   "treasury": {
+    "crown": 16859.5,
+    "brood": 411.8
+   },
+   "larders": 0,
+   "dead": 197.6,
+   "players": 0,
+   "total": 20511.5,
+   "minted_cum": 20511.5,
+   "burned_cum": 0.0,
+   "adventurers": 84,
+   "book_holders": 16,
+   "unfed": 866,
+   "starved": 3,
+   "deaths": 9,
+   "famine_events": 5,
+   "stipend_paid": 1994.0,
+   "burned": 0,
+   "burned_top": [],
+   "minted": 27.6,
+   "crown_in": [
+    [
+     "remitted to the king",
+     5191.9
+    ],
+    [
+     "peddled goods at market (market tax)",
+     3176.6
+    ],
+    [
+     "repaired tools for coin (market tax)",
+     3114.0
+    ],
+    [
+     "tended the fields (market tax)",
+     2697.5
+    ],
+    [
+     "food bought at market",
+     1974.7
+    ]
+   ],
+   "flows": {
+    "tax": 10055.0,
+    "wages": 1276.8,
+    "rent": 1041.7,
+    "governor's salary": 56.0,
+    "remitted to the king": 5191.9,
+    "public spending": 12917.6,
+    "taken out of the larder": 493.9,
+    "food allotment": 1994.0,
+    "food stipend": 1994.0,
+    "food bought": 1979.9
+   },
+   "expeditions": 2,
+   "stipend_events": 9
+  },
+  {
+   "day": 91,
+   "people": 1923.0,
+   "people_with_coin": 897,
+   "humans": 906,
+   "purses": 1052.4,
+   "guilds": 4.0,
+   "treasury": {
+    "crown": 16836.8,
+    "brood": 407.4
+   },
+   "larders": 0,
+   "dead": 207.2,
+   "players": 0,
+   "total": 20520.8,
+   "minted_cum": 20520.8,
+   "burned_cum": 0.0,
+   "adventurers": 82,
+   "book_holders": 16,
+   "unfed": 876,
+   "starved": 4,
+   "deaths": 13,
+   "famine_events": 5,
+   "stipend_paid": 2005.8,
+   "burned": 0,
+   "burned_top": [],
+   "minted": 17.3,
+   "crown_in": [
+    [
+     "remitted to the king",
+     5027.1
+    ],
+    [
+     "peddled goods at market (market tax)",
+     3208.9
+    ],
+    [
+     "repaired tools for coin (market tax)",
+     3189.3
+    ],
+    [
+     "tended the fields (market tax)",
+     2730.5
+    ],
+    [
+     "food bought at market",
+     1966.7
+    ]
+   ],
+   "flows": {
+    "tax": 10190.3,
+    "wages": 1303.8,
+    "rent": 1099.0,
+    "governor's salary": 56.0,
+    "remitted to the king": 5027.1,
+    "public spending": 12924.3,
+    "taken out of the larder": 511.5,
+    "food allotment": 2005.8,
+    "food stipend": 2005.8,
+    "food bought": 1970.9
+   },
+   "expeditions": 1,
+   "stipend_events": 9
+  },
+  {
+   "day": 98,
+   "people": 1935.3,
+   "people_with_coin": 903,
+   "humans": 913,
+   "purses": 1071.0,
+   "guilds": 1.0,
+   "treasury": {
+    "crown": 16821.5,
+    "brood": 405.9
+   },
+   "larders": 0,
+   "dead": 214.7,
+   "players": 0,
+   "total": 20539.3,
+   "minted_cum": 20539.3,
+   "burned_cum": 0.0,
+   "adventurers": 84,
+   "book_holders": 16,
+   "unfed": 880,
+   "starved": 1,
+   "deaths": 10,
+   "famine_events": 5,
+   "stipend_paid": 1980.0,
+   "burned": 0,
+   "burned_top": [],
+   "minted": 28.6,
+   "crown_in": [
+    [
+     "remitted to the king",
+     5174.9
+    ],
+    [
+     "peddled goods at market (market tax)",
+     3178.0
+    ],
+    [
+     "repaired tools for coin (market tax)",
+     3095.9
+    ],
+    [
+     "tended the fields (market tax)",
+     2706.8
+    ],
+    [
+     "food bought at market",
+     1970.5
+    ]
+   ],
+   "flows": {
+    "tax": 10051.5,
+    "wages": 1363.2,
+    "rent": 1170.9,
+    "governor's salary": 56.0,
+    "remitted to the king": 5174.9,
+    "public spending": 12888.7,
+    "taken out of the larder": 563.5,
+    "food allotment": 1980.0,
+    "food stipend": 1980.0,
+    "food bought": 1974.6
+   },
+   "expeditions": 2,
+   "stipend_events": 9
+  },
+  {
+   "day": 100,
+   "people": 1941.1,
+   "people_with_coin": 902,
+   "humans": 916,
+   "purses": 825.6,
+   "guilds": 3.0,
+   "treasury": {
+    "crown": 16865.3,
+    "brood": 402.7
+   },
+   "larders": 196.8,
+   "dead": 214.8,
+   "players": 0,
+   "total": 20539.3,
+   "minted_cum": 20539.3,
+   "burned_cum": 0.0,
+   "adventurers": 84,
+   "book_holders": 16,
+   "unfed": 880,
+   "starved": 0,
+   "deaths": 2,
+   "famine_events": 0,
+   "stipend_paid": 0.0,
+   "burned": 0,
+   "burned_top": [],
+   "minted": 0,
+   "crown_in": [
+    [
+     "remitted to the king",
+     1595.6
+    ],
+    [
+     "repaired tools for coin (market tax)",
+     879.5
+    ],
+    [
+     "peddled goods at market (market tax)",
+     846.9
+    ],
+    [
+     "tended the fields (market tax)",
+     749.0
+    ],
+    [
+     "tended the sick (market tax)",
+     207.8
+    ]
+   ],
+   "flows": {
+    "tax": 2784.1,
+    "wages": 397.2,
+    "rent": 196.8,
+    "governor's salary": 16.0,
+    "remitted to the king": 1595.6,
+    "public spending": 3699.7
+   },
+   "expeditions": 0,
+   "stipend_events": 0
+  }
+ ],
+ "coin_minted_total": 20539.3,
+ "coin_burned_total": 0.0
+}

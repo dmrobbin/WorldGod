@@ -533,10 +533,10 @@ def apply_effects(action: dict, actor, target_id: str | None, world: World, rng,
             elif key in ("region_produce", "region_consume"):
                 value = {item: amount * scale for item, amount in value.items()}
         if key == "wealth":  # a cost: coin spent on the realm leaves the economy. There are no flat grants.
-            from .money import burn, person_account
+            from .money import person_account, spend
             if value > 0:
                 raise ValueError(f"action {action['label']!r} grants coin outright: earn or levy it instead")
-            burn(world, person_account(world, actor), -value, label)
+            spend(world, person_account(world, actor), -value, label, actor.region)  # paid to the settlement that collects there, not burned (money.spend)
         elif key == "treasury_pay":  # a cost paid from the realm's treasury, not the actor's purse (it is burnt, as coin spent is)
             if "recruit_commoner" in action.get("effects", {}):
                 continue  # a recruit is paid for only when it succeeds (see recruit_commoner below)
@@ -732,7 +732,8 @@ def apply_effects(action: dict, actor, target_id: str | None, world: World, rng,
             option = world.choices.get("option")  # a player's choice, checked in requirements; a computer picks at random
             if option is None:
                 option = rng.choice(options)
-            burn(world, person_account(world, payer), enchant_cost(world.content, option), f"{who} enchants {label(item)}")
+            from .money import spend
+            spend(world, person_account(world, payer), enchant_cost(world.content, option), f"{who} enchants {label(item)}", actor.region, dst=person_account(world, actor))  # the enchanter is paid
             from .skills import passive_total  # an enchanter's skill raises the chance the enchantment takes
             chance = min(1.0, enchant_success(world.content, option) + passive_total(world, actor, "enchant_success"))
             if rng.random() < chance:
@@ -774,7 +775,8 @@ def apply_effects(action: dict, actor, target_id: str | None, world: World, rng,
             item = world.gear[target_id]
             cost = enhance_cost(world.content, item.enhancement, world, actor)  # the smith's skills make it cheaper
             payer = world.npcs.get(item.owner, actor) if item.owner else actor  # the owner of the gear pays for its upgrade
-            burn(world, person_account(world, payer), cost, f"{who} enhances {label(item)}")
+            from .money import spend
+            spend(world, person_account(world, payer), cost, f"{who} enhances {label(item)}", actor.region, dst=person_account(world, actor))  # the smith is paid
             chance = enhance_chance(world.content, item.enhancement, world, actor)  # the smith's skills raise the chance
             if rng.random() < chance:
                 item.enhancement += 1
@@ -815,8 +817,8 @@ def apply_effects(action: dict, actor, target_id: str | None, world: World, rng,
             if rng.random() < recruit_chance(world, actor):
                 pay = action.get("effects", {}).get("treasury_pay", 0)
                 if pay > 0 and isinstance(actor, NPC) and actor.faction in world.factions:
-                    from .money import burn
-                    burn(world, ("treasury", actor.faction), pay, label)  # the realm pays for a recruit that joins
+                    from .money import spend
+                    spend(world, ("treasury", actor.faction), pay, label, actor.region, dst=("person", target.id))  # the realm pays the recruit that joins
                 target.faction = actor.faction
                 target.role = "member"
                 from .roster import MILITIA_CLASS
@@ -855,8 +857,14 @@ def apply_effects(action: dict, actor, target_id: str | None, world: World, rng,
         elif key == "improve":  # a governor spends the town's purse on its walls and housing
             from .treasury import settlement_in
             spot = settlement_in(world, actor.region)
-            from .money import burn
-            burn(world, ("purse", spot.id), value["cost"], label)  # the town's coin is spent on its walls
+            from .money import circulates, burn, transfer
+            homes = sorted(p.id for p in world.npcs.values() if p.home == f"settlement:{spot.id}" and not p.away and p.region == spot.region and is_human(world, p))
+            if circulates(world) and homes:  # the town's coin pays the builders, who are its own people, in equal shares
+                each = min(value["cost"], spot.purse) / len(homes)
+                for pid in homes:
+                    transfer(world, ("purse", spot.id), ("person", pid), each, label)
+            else:
+                burn(world, ("purse", spot.id), value["cost"], label)  # the town's coin is spent on its walls
             spot.defence += value["defence"]
             spot.capacity += value["capacity"]
             world.regions[actor.region].capacity += value["capacity"]
