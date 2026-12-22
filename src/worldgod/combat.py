@@ -147,6 +147,11 @@ def blow_delivery_of(world, person) -> str:
 def row_of(world, person) -> str:
     """The row a person stands in: back with a ranged weapon in the main hand, or with an empty main hand and a focus in the other (a wand-less caster);
     front otherwise. It comes from the gear alone, so changing weapon changes the row."""
+    if getattr(person, "monster_line", ""):   # a monster's row is its stage's (docs/MONSTERS_G12.md 3.6), not what it wears
+        from .monsters import current_stage, line_of, stage_row
+        stage = current_stage(world.content, person)
+        if stage is not None:
+            return stage_row(world.content, line_of(world.content, person), stage)
     main, off = worn(world, person.id, "right_hand"), worn(world, person.id, "left_hand")
     cats = world.content.config["gear"]["categories"]
     if main is not None:
@@ -837,10 +842,14 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
         made = []
         for _ in range(room):
             c.summons_made += 1
-            kid = wild.combatant_of_wild(content, spec["summon"]["kind"], f"{c.key}~{c.summons_made}", spec["summon"].get("name") or "", c.side,
-                                         level=max(1, int(c.level * float(spec["summon"].get("level_share", 0.7)))) if c.level else None)
+            level = max(1, int(c.level * float(spec["summon"].get("level_share", 0.7)))) if c.level else None
+            if "line" in spec["summon"]:   # a stage of a monster line (a queen's own drones)
+                kid = wild.combatant_of_stage(content, spec["summon"]["line"], spec["summon"]["stage"], f"{c.key}~{c.summons_made}", spec["summon"].get("name") or "", c.side, level=level)
+            else:
+                kid = wild.combatant_of_wild(content, spec["summon"]["kind"], f"{c.key}~{c.summons_made}", spec["summon"].get("name") or "", c.side, level=level)
             if not kid.name:
-                kid.name = content.wild[spec["summon"]["kind"]]["label"]
+                kid.name = content.wild[spec["summon"]["kind"]]["label"] if "kind" in spec["summon"] else next(
+                    s.get("label", s["id"]) for s in content.monsters[spec["summon"]["line"]]["stages"] if s["id"] == spec["summon"]["stage"])
             kid.summoned_by = c.key
             kid.abilities = [a for a in kid.abilities if content.abilities[a]["kind"] != "summon"]
             kid.opening = False
@@ -1009,8 +1018,8 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
             if c.mp < spec["mp"] or _has(c, "silence"):
                 continue
             if spec["kind"] == "summon":   # worth its creatures' blows while it may still call (it is not asked to call again while two are standing)
-                if can_summon(c):
-                    options.append((c.attack * 0.5 * int(spec["summon"].get("count", 1)), ability_id, c))
+                if can_summon(c):   # a summon with a `scale` is worth that much (a queen who calls first); one without is worth its creatures' blows
+                    options.append((ability_power(c, spec) if spec.get("scale") else c.attack * 0.5 * int(spec["summon"].get("count", 1)), ability_id, c))
                 continue
             if spec["kind"] == "heal":
                 hurt = [a for a in _alive(allies) if a.hp < cfg["heal_below"] * a.max_hp]

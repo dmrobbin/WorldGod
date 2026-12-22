@@ -413,7 +413,7 @@ CPython and PyPy.
 | **T5b CPU class choice** | `class_choice.py`: settle first, comfortable coin, a weighted pick by line, taste, need and fit from the person's own stream; `train_with` appeals less; the militia floor `militia.keep_commoners` (off). **Built, section 10** | `tests/test_cpu_class_choice.py`; the 100-day census on 3 seeds | **Yes** |
 | **T5c The Crown's draft by need** | `militia.py`: officers only draft, only where the garrison is under a target (base share plus threat from the brood, wild creatures, open dungeons and recent violent deaths), appeal scaled by the gap; `keep_commoners` stays a backstop. **Built, section 11** | `tests/test_militia.py`; the 100-day census on 3 seeds; a brood surge | **Yes** |
 | **T5d The Crown's food stipend** | `stipend.py`: each week the realm pays the settlements' leaders an allotment for the residents who cannot pay for the week's food, and they pay it out (all transfers); the old food subsidy is switched off; `test_subsidy` repaired. **Built, section 12** | `tests/test_stipend.py` (12); the 100-day trace on 3 seeds | No (the digests cover under 7 days) |
-| **T6 Skills rewritten** | every stage's 2 to 6 skills with identity and level skills; rows and deliveries on every stage | Every stage has an active with a signature verb; a spitter is back row; a skill never under 5% | **Yes** |
+| **T6 Skills rewritten** | every stage's 2 to 6 skills with identity and level skills; rows and deliveries on every stage; the mythic stages' skills; the ladder re-fitted. **Built, section 14** | Every stage has an active with a signature verb; a spitter is back row; a skill never under 5% (`tests/test_g12_t6.py`, 23) | **Yes** (age and LOD re-pinned; dungeon and wild held) |
 | **T7 Mutation pools** | `pool` on every part (general, category, exclusive), the new general and category parts, the exclusive marking on the page, the draw rule | Every part has a pool; one general at most per evolution; exclusive parts only on their stage | **Yes** |
 | **T8 New lines** | bird, dragon and the two ape branches with stages, skills, parts, wild entries (far band, mythic neighbours), drops | Every new stage reachable; no line a dead end; branch tests; drops priced | **Yes** |
 | **T9 Drops by tier and prices** | tier materials, base prices, market buys; treasuries checked | Treasuries not drained; every drop has a price | **Yes** |
@@ -543,10 +543,17 @@ the danger early. T11 last. **T14 is built last of all**, after the final bar, b
 
 - **Checks.** Full suite, RUN_SLOW=1, 227 files: everything passes except the two known failures (`test_adventuring`, `test_subsidy`). The age, dungeon and wild digests held; the LOD digest is re-pinned (above).
 
+**Checkpoint 5: T6, the monster skills (2026-12-21, uncommitted; the whole account is section 14).**
+
+- **Skills.** 61 stages, 231 skills (was 239; 138 actives, 86 passives, 7 phases; 2 to 6 on every stage, was 1 to 11), one signature active a stage from a list of verbs no other skill shares, 22 level skills, 5 summoners, 7 half-health phases; the two mythic stages have their real skills. **121 passives under 5% went: 53 merged into a same-key passive on their stage, 68 deleted.**
+- **Engine.** A summon may name a line stage; a summon with a `scale` is chosen like an attack (queens now summon); `monsters.derived_row` and `stage_row` (a back row by the G11 rule, 17 stages); `monsters.problems` checks rows and signatures.
+- **Ladder.** Shop kit, D to A: 40 of 40 inside 35 to 65% (was 34 of 40); the four C and B slimes 50 to 60% (were 100%). 40 stage scales moved (`tests/balance/g12_t6_scales.json`). The brood: stage mix and members as in T5; its six strongest are old class monsters with no T6 skills (T10).
+- **Digests.** Age `d3d61287fe23bed5` and LOD `e47470070481e89c` re-pinned; dungeon and wild held. Full suite: only the known `test_adventuring`. 3 older test files changed (14.7).
+
 **The caster check (asked with T5; 2026-12-20, read only, nothing changed).** Spell-book holders over 100 days on three seeds (a script that counted, each day, who has a book, who died, who changed class): **8 to 11 at the start, the same on days 1 to 6, 1 from day 7 to day 100 on all three seeds** (the one left is the level 30 spellblade). It is not the guild desk and not reclassing (nobody left a caster class alive; none appeared in `left`). It is two things. (1) **Death on day 7**: the first weekly food check starves a third of the Capital (100 of 321 people on demo; 44 of the day's 46 deaths are "starved in the famine in Capital"), and 47 of the realm's 51 adventurers, all ten conjurers among them, live in the Capital: 41 of the 51 die that day (swordsmen 18 to 5, pikemen 14 to 5, priests 6 to 0, nobles 3 to 0, conjurers 10 to 0). The same famine is in the G11 baselines (56 famine events in 100 days). (2) **Nothing replaces them**: `recruitment.deficit` is `0.2 x villagers (by class) - adventurers`, and the villager count falls from 142 on day 1 to 2 on day 2 and 0 to 4 after (**this was first put down to the guild desk; section 10 shows it is the realm's militia draft, not the desk**); the deficit is negative for the rest of the age and not one adventurer enters (the three that did were on day 1). So the class that the plan counts on for a mixed party is gone from the world by day 7, and so are most of the priests and nobles. (In 100 days a few martial classes appear from reclassing, e.g. a brawler on day 27.) The wild and the dungeons are not affected (a creature is built at the hunter's level, a player's party has what the player picks); it matters for the computer parties in the age's dungeons and for the realm's strength. The fix is D16. A smaller question for later: the day 7 famine kills the adventurers of the Capital, which is the age's own pre-existing behaviour and not touched here.
 
 
-## 10. CPU class choice (asked 2026-12-20, built 2026-12-21, uncommitted)
+## 10. CPU class choice (asked 2026-12-20, built 2026-12-21, committed d6b6c1d)
 
 Daryl's concern: "it sounds like every villager is classing into adventurer classes", behind the adventurer drought (D16) and the day 7 famine, and the wish that more people choose labour classes such as farmer. The step as asked: stop the uniform pick over every affordable class, give the choice weights, slow its pace, leave `recruitment.deficit` alone (D16 declined). It is built (10.2). **Measuring it showed the premise is wrong**: the guild desk is not what empties the villagers (10.3). The step therefore changes almost nothing by itself, and the real cause has a switch ready, off, waiting for a decision (10.4).
 
@@ -604,7 +611,7 @@ Gates held: the 100-day harness against the T5 runs: 29 of 30 checks pass (popul
 So the draft is what starves the adventurer recruitment: with the villagers kept the ratio in `recruitment.deficit` stays positive, twice as many computer expeditions run, and adventurers are 14 to 19 at day 100 instead of 7 to 14 (still tied to the villager count, as Daryl wanted). The day 7 famine is unchanged (it is the coin). Casters stay at 1 to 4 holders: the ten Capital conjurers still die on day 7. **Recommendation:** set `keep_commoners` to 0.3 (it is the share of a region's people; the world starts at 231 villagers of 647, about 36%), and give the day 7 coin question its own small step (for example a starting purse or first wage for the adventurers and guards who start with none). Neither is done; the 100-day harness has not been run with `keep_commoners` set, only the census.
 
 
-## 11. T5c: the Crown's militia draft driven by need (asked 2026-12-21, uncommitted)
+## 11. T5c: the Crown's militia draft driven by need (asked 2026-12-21, committed 7222293)
 
 Daryl asked first whether the Crown needs that much militia (the brood are not a threat now) and what decides how many are drafted. Facts from the runs (demo seed): the Crown starts with 362 members, about 160 of them soldiers in the combat caste (sentinel 40, pikeman 38, swordsman 37, brawler 32, shieldwall 15, and the advanced classes above them), 47 pikemen in the world. `recruit_commoner` scored flat (power 2.0, security 0.5, plus the directive bonus of the Crown's orders); nothing read threat or need. The one limit, `payroll_cover 10` (ten cycles of wages in the treasury), never binds: the treasury runs 7,500 to 10,400 against a wage bill of about 300. It chains: the action is a Crown faction action (`world.yaml`), so every Crown member has it, and a new pikeman drafts too (191 of the first week's attempts). The drafted pikemen mostly `crown_tithe` (about 27,800 times in 100 days) and barely `patrol` (861). So the Crown did not need them.
 
@@ -658,7 +665,7 @@ A surge on demo, day 8: 150 hatchlings made in Marrow the way the queen makes th
 - The day 7 coin step, and the late weekly famines from day 78, still wait.
 
 
-## 12. T5d: the Crown's food stipend, paid through the settlement leaders (asked 2026-12-21, uncommitted)
+## 12. T5d: the Crown's food stipend, paid through the settlement leaders (asked 2026-12-21, committed 4b01a3e)
 
 Daryl asked whether the main cause of famine is that people cannot afford food while food is plentiful. **For the first five weeks, yes.** Daryl's design: Crown-led social programmes, a food stipend out of the taxes to those in need, with the settlement leaders receiving the coin from the Crown to provide for their people.
 
@@ -716,7 +723,7 @@ An experiment (`tests/balance/levy_experiment.py`, not a rule): only officers ma
 | D20 | The land feeds about 690 people at 7 units a week; the population reaches 700 by day 42, so every week from then is a day short for everyone. | Raise the farms' yield a little, or lower the regions' capacity so the population stops at what the land holds. Not done. **Daryl (2026-12-21): deferred to the labour classes (G18), where stronger farmers are expected to resolve it; farm yield and region capacity are not touched. T5e makes it more visible, see 13.6.** |
 
 
-## 13. T5e: the money stays in circulation (asked 2026-12-21, uncommitted)
+## 13. T5e: the money stays in circulation (asked 2026-12-21, committed ea71881)
 
 Daryl: build D18 and D19 together; D20 (the food ceiling) is deferred to the labour classes (G18), where stronger farmers are expected to resolve it, so farm yield and region capacity are not touched.
 
@@ -796,3 +803,122 @@ Because nobody starves for want of coin any more, the population is no longer cu
 - `tests/test_circulation.py` (12 tests): a realm cost lands in the town's purse; the `wealth` lever from a person and from a leader pays the town, not the void; a region with no owner and no settlement is a true sink; the switch off restores the old burn; enchanting pays the enchanter exactly what the client paid; a recruit is paid the signing coin; `improve` pays the town's builders; a week burns nothing and the ledger holds (`total_coin == minted - burned`); with the switch off a week burns over 1,000; a long run (100 days, slow) keeps its coin.
 - Digests: the age digest did not move (`13d96a32ab85e3e0`). The dungeon digest is now `19841776b9375e8e` (was `9bb197a12cbc9c08`; the run still clears and enters at beat 792) and the LOD digest `3c017ba6e996604c` (was `e0c6e4b538ab667e`); CPython 3.13 and PyPy agree on both.
 - Full suite (231 files, `RUN_SLOW=1`, PyPy): everything passes except `test_adventuring::test_a_full_age_with_guilds_and_adventurers_keeps_every_ledger`, the known stale loop (expects a guild event within a few slow ticks); no other test needed changing for T5e.
+
+
+## 14. T6: the monster skills rewritten (asked 2026-12-21, built 2026-12-21, uncommitted)
+
+Daryl: go on to T6. Every stage gets 2 to 6 skills of different kinds and one signature active no other line has; no passive under 5%; level skills; the four big slimes get a hitting skill; rows by the G11 rule; the mythic stages get their real skills; the ladder table goes back to its band. T10 (brood behaviour) is not built; the brood is measured again after T6 (14.4).
+
+### 14.1 What was built
+
+- **Counts.** 61 stages, **231 skills** (was 239): 138 actives (the old kept ones and the new), 86 passives, 7 phases; 2 skills on 5 stages, 3 on 23, 4 on 16, 5 on 14, 6 on 3 (was 1 to 11: four stages had 10 and three 11). 22 are level skills (`level: N`: a skill is learnt on reaching it, not at the stage). 81 new abilities (125 to 206), 49 more hunt actions (284 to 333: 89 old ones dropped with their skills, 138 written). Skill ids that no stage now has are gone from the content; saves carry their own content, so an old save still reads.
+- **Passives under 5%: 121 went.** 150 passives were on the stages; 121 gave under 5%. **53 were merged** into a passive of the same key on the same stage (the sum is kept in the larger one, so a stage that had four +2% attack has one +8%), **68 were deleted** (their sum under 5%, nothing to merge into). Nothing is renumbered: a passive that stays keeps its id and label. A trigger (`phase`) is exempt, and so is any passive with a `level`. `tests/test_g12_t6.py` fails a monster passive under 5%.
+- **One signature active per stage** (`signature: true` on the skill; `monsters.problems` rejects two in a stage or one on a passive). It is one of: area on all enemies (breath is an area with an element), fear, slow, root, blind, silence, mark, taunt, guard, a bleed, poison or burn, or a self buff (haste, shield, regenerate). No other skill in the world uses the same ability (a test). The list is in 14.2.
+- **Two engine pieces, small.** (1) A `summon` may name a **line stage** (`{line, stage, count, level_share}`) as well as a wild kind (`combat.summon` builds it with the new `wild.combatant_of_stage`; the name is the stage's label; the validator checks the stage exists). (2) A summon ability with a `scale` is chosen by the same score as an attack (`ability_power`), so a queen calls her brood **first**; with scale 0 the old `attack * 0.5 * count` stands. All five summon abilities carry scale 6.0. Without (2) no queen had ever summoned in a fight: the summon score was far under any area attack.
+- **Rows.** `monsters.derived_row` (back when any active is a breath, or every damaging active is ranged; a stage with no active inherits) and `monsters.stage_row` (a stage's own `row`, else the rule, inheriting from the stage before). `combat.row_of` reads it for a person who is a line monster. 17 stages derive to back and say `row: back` in the file with the G11 rule in a comment: spitter, web drone, silk spinner, venom weaver, web matriarch, spirit, chimera, red, gold, silver and white slime, wyrm, spark, wisp, storm elemental, primal elemental and elemental sovereign. A spitter is back, a guardian is front, breath is back. `delivery` is set where it differs: `dirt_spray` and the spits are ranged. `monsters.problems` rejects a row that is not front or back.
+- **Mythic stages.** The brood sovereign (A, 60): Sovereign's Cry (fear on all), Sovereign's Court (summons two warriors), a half-health phase of regenerate, strength and defence passives of 10%, and two more. The elemental sovereign (A, 80): Sovereign Storm (lightning, stuns all), Call the Elements (summons wisps), a half-health shield, +10% to fire, ice and lightning. The old brood sovereign passive `sovereign_will` shared its id with the king's class skill, so the monster merge had silently overwritten the king's skill; it is gone (and a test forbids a monster skill id that a class skill has).
+- **Upgrades kept.** The elemental line's touch, bolt, strike and burst replace one another (`upgrade_of`), and so do the tunnel rush, zombie drag, worker bite and evil peck chains. The first regeneration of the content lost every `upgrade_of`, so a wisp had seven abilities (touches and bolts together); caught by the old test of the wisp's abilities, fixed in the generator, and a new test holds it.
+- **The four big slimes** (black, white, silver, gold) each hit on constitution now, with their signature or beside it: black Smothering Engulf (silence) and Black Crush; white Pale Touch (and Pale Veil shields the party); silver Mirror Shine (hits all, slows) and Green Ice; gold Gilded Burst (hits all, burns) and Red Blaze. They are 50 to 60% in the shop column now (were 100% in all kits).
+- **Growth.** The cut to about a third was done in T5 (every `growth` is 1 to 4, 229 points became 75); no further cut. **Scales** were re-fitted: 40 stage scales moved (the record is `tests/balance/g12_t6_scales.json`; `g12_tune.py apply` writes them), no category scale moved.
+- **Descriptions** keep the voice: a pitch line (a question and an offer), then a terse facts line ("Hits one enemy for psychic damage based on 1.35x Wisdom. The target is afraid for 1 turn. Costs 3 mana."), never "it" for a skill (a test); passives say only "+N% key."; a phase ends "Once a fight."
+- **How it was made.** A generator in the scratchpad (not in the repo) read the T5 content, merged or dropped the small passives, kept the listed old actives and wrote the new skills, abilities and actions in; the files in `content/` are the source from here on. Instruments in the repo: `tests/balance/g12_tune.py` (bisects a stage's `scale` to an even fight; `apply` writes a record) and `tests/balance/g12_hunts.py` (14.5).
+
+### 14.2 Each line's signature actives (read this one, Daryl)
+
+One per stage; "back" is the row; the status or verb is what it does beyond damage.
+
+- marrow_brood: Larva (F): **Brood Gnaw**, bleed; Drone (E): **Harden**, shield, self; Warrior (D): **Brood Challenge**, taunt, self; Spitter (C, back): **Acid Spray**, all enemies, poison; Guardian (B): **Bulwark**, guard+shield, self; Queen's guard (A): **Swarm Sweep**, all enemies; Brood sovereign (A): **Sovereign's Cry**, all enemies, fear
+- spinner_brood: Web Drone (E, back): **Spit Web**, root; Silk Spinner (D, back): **Silk Snare**, all enemies, slow; Venom Weaver (C, back): **Silencing Thread**, silence; Web Matriarch (B, back): **Cage of Silk**, all enemies, root
+- stalker_brood: Nymph (E): **Ichor Spray**, blind; Lurker (D): **Lurk Strike**, mark; Ambusher (C): **Predator's Rush**, haste, self; Reaper (B): **Harvest**, all enemies, mark
+- burrower_brood: Burrow Grub (E): **Burrow**, shield, self; Mound Back (D): **Mound Quake**, all enemies, slow; Tunneler (C): **Cave-In**, all enemies, blind; Rockjaw (B): **Stone Challenge**, taunt+shield, self
+- undead_spirit: Spirit (F, back): **Spirit Wail**, fear
+- zombie: Zombie (E): **Rotting Grasp**, slow; Zombie hunk (D): **Rot Cloud**, all enemies, poison
+- skeleton: Skeleton (E): **Bone Rattle**, fear; Skeleton knight (D): **Knight's Oath**, guard, self; Skeleton lord (B): **Lord's Command**, haste, all allies
+- worm: Giant worm (E): **Dirt Spray**, blind; Bully worm (D): **Bully**, taunt, self
+- grasshopper: Giant grasshopper (E): **Spring**, haste, self; Devil hopper (C): **Devil Screech**, all enemies, fear
+- ant_larva: Ant larva (F): **Sticky Secretion**, slow
+- ant_worker: Worker ant (E): **Worker Rally**, shield, all allies; Juvenile queen (C): **Royal Pheromone**, haste, all allies; Queen ant (A): **Call the Colony**, summons, self
+- ant_soldier: Soldier ant (E): **Mandible Clamp**, root; Ant general (B): **General's Rally**, shield+haste, all allies
+- ant_scout: Scout ant (D): **Mark the Prey**, mark
+- evil_chicken: Evil chicken (E): **Squawk**, fear; Cockatrice (D): **Petrifying Gaze**, root; Basilisk (C): **Stoning Gaze**, all enemies, root; Chimera (B, back): **Chimera Breath**, all enemies, breath, burn
+- blue_slime: Blue slime (F): **Splash**, blind
+- red_slime: Red slime (E, back): **Ember Splash**, burn; Gold slime (B, back): **Gilded Burst**, all enemies, burn
+- green_slime: Green slime (E): **Corrosive Drip**, poison; Silver slime (C, back): **Mirror Shine**, all enemies, slow
+- yellow_slime: Yellow slime (E): **Adhesive Bind**, root
+- black_slime: Black slime (C): **Smothering Engulf**, silence
+- white_slime: White slime (C, back): **Pale Veil**, shield, all allies
+- serpent_line: Hatchling (F): **Venom Nip**, poison; Adder (D): **Adder Venom**, poison; Great serpent (B): **Crushing Coils**, root; Wyrm (A, back): **Wyrm Breath**, all enemies, breath, poison
+- cat_line: Kitten (F): **Kitten Dash**, haste, self; Stalking cat (D): **Rending Rake**, bleed; Sabre cat (C): **Sabre Roar**, all enemies, fear; Dire cat (A): **Dire Frenzy**, haste+regenerate, self
+- elemental_line: Spark (F, back): **Ice Touch**, slow; Wisp (D, back): **Wisp Burst**, all enemies, burn; Storm elemental (B, back): **Blinding Flash**, all enemies, blind; Primal elemental (A, back): **Primal Ward**, shield+regenerate, self; Elemental sovereign (A, back): **Sovereign Storm**, all enemies, stun
+
+
+Level skills (22; a stage's skill that comes at a level inside the stage's band, so a creature learns it on the way to the next stage): warrior Brood Rend 16; adder Adder Lunge 16; cockatrice Cockatrice Peck 16; lurker Stalker Instinct 16; silk spinner Silk Veil 16; skeleton knight Knight's Resolve 16; wisp Wisp Glow 16; ambusher Stalker's Hush 28; sabre cat Sabre Pounce 28; tunneler Packed Earth 28; venom weaver Weaver's Resolve 28; chimera Chimera Roar 42; guardian Shell Burst 42; reaper Reaper's Shadowstep 42; rockjaw Grinding Jaws 42; skeleton lord Lord's Bulwark 42; storm elemental Storm Ward 42; web matriarch Matriarch's Ward 42; dire cat Dire Senses 56; queen ant Queen's Chitin 56; queen's guard Queen's Resolve 56; wyrm Wyrm Hide 56.
+
+Phases (7, each fires once a fight at half health): the zombie hunk (regenerate), the queen's guard (haste: Queen's Fury), the brood sovereign (regenerate), the queen ant (regenerate), the wyrm (haste), the dire cat (haste), the elemental sovereign (shield). Summoners (5): the queen's guard (drones), the brood sovereign (warriors), the web matriarch (spiderlings), the queen ant (worker ants), the elemental sovereign (wisps).
+
+### 14.3 The ladder (`g12_baseline.py ladder`, 30 fights a cell; `tests/balance/after_g12_t6_ladder.txt` against `after_g12_t5_ladder.txt`)
+
+**Shop kit, D to A: 40 of 40 stages are inside 35 to 65%** (T5: 34 of 40). By rating, the mean win: D 52 (37 to 60), C 54 (43 to 63), B 51 (43 to 57), A 50 (47 to 53); T5 was 51, 64, 59, 53. The starter kit's mean is D 46, C 47, B 50, A 49; the end kit's D 70, C 65, B 62, A 56 (gear helps, as it should). **The four slimes of C and B are 50 to 60% (were 100%).** E: 14 stages, mean 95 (80 to 100): the introduction, as before. F: 7 stages, mean 39 (T5 48): ant larva 20, larva 27, blue slime 23, spirit 40, hatchling 50, spark 13 and the kitten 97; the hatchling fell from 93% (its poison bites now) and the others stand where they were; spark and the kitten are the two F outliers T5 had, left (F is the first fight, and a pair of hits at level 1 decides it).
+
+How it was tuned: area abilities dominate the AI's choice (it multiplies a damage by the number of targets) and fights are 3 to 4 rounds, so a stage with one can sit on a **cliff** in the win rate: the venom weaver went from 87% to 18% between scale 1.25 and 1.26, the primal elemental from 53% at 0.815 to 10% at 0.84. Essence, growth and the status did not help; **lowering the area ability's scale** did (silk snare 0.7 to 0.5, chimera breath 0.9 to 0.7), then a re-fit of the stage scale (`g12_tune.py`: a bracket and five bisections at 40 to 60 fights a try). The primal elemental is set at 0.80, a step inside its cliff (0.82 to 0.84). Cells are noisy (30 fights is plus or minus 9 points): the queen's guard read 67% on one sample and 50% on the next at the same scale, so it was nudged from 0.651 to 0.68.
+
+### 14.4 What the brood does after T6 (100 days, `after_g12_t6_brood_{demo,alpha,beta}.json` against `after_g12_t5_brood_*`)
+
+| | demo T5 / T6 | alpha T5 / T6 | beta T5 / T6 |
+|---|---|---|---|
+| Members at day 100 | 40 / 40 | 41 / 41 | 40 / 40 |
+| Mean level | 14.5 / 14.2 | 14.9 / 14.9 | 14.3 / 14.0 |
+| Warriors, larvae, drones | 24, 9, 2 / 23, 10, 2 | 26, 7, 3 / 26, 8, 2 | 24, 7, 4 / 23, 9, 3 |
+| Brood power | 754 / 783 | 794 / 839 | 740 / 761 |
+| Power ratio to the Crown | 0.111 / 0.040 | 0.121 / 0.045 | 0.109 / 0.039 |
+| Battles, regions lost | 0, 0 / 0, 0 | 0, 0 / 0, 0 | 0, 0 / 0, 0 |
+| Top six vs the geared party, level 30 | 40 / 50% | 70 / 40% | 63 / 50% |
+| Top six, level 40 and 50 | 100 / 100% | 100 / 100% | 100 / 100% |
+| Top three, level 20 | 77 / 77% | 73 / 73% | 77 / 77% |
+| Top three, level 30 and above | 100 / 100% | 100 / 100% | 100 / 100% |
+
+- **T6 did not move the brood much, and that is a finding.** The stage mix is what T5 left: warriors and larvae, no spitter and no guardian made by evolution. The brood's mean level (14) is under the spitter's level 22. **The six strongest members are not line stages at all**: the queen (level 31), two guardians and two spawn are the old brood classes (`(monster_queen)`, `(brood_guardian)`, `(brood_spawn)` in the census), so they have their class skills and none of the T6 skills. Only the warriors, larvae and drones among them are line members, and a warrior now fights with Brood Challenge (taunt) and, from level 16, Brood Rend. The new power is 3 to 6% over T5's (the warriors' extra skill), nothing more.
+- The power ratio to the Crown fell from about 0.11 to 0.04, but **this is not T6**: the T5 files were taken before T5c, whose draft raised the Crown's power from about 6,700 to 19,000 (399 to 427 members against 237 to 239). The brood's own power did not fall.
+- The top-three row is the same at every level; the top six at level 30 moved 40 to 50, 70 to 40, 63 to 50 (noise: 30 fights, and the top six hold the legacy classes). Nothing here shows a dangerous brood: that is T10's work, and the measure above says what T10 starts from.
+
+### 14.5 Roadside hunts: what Daryl will meet at levels 1, 12, 22 and 35 (`tests/balance/g12_hunts.py`; `after_g12_t6_hunts_*.txt`; T5 at `after_g12_t5_hunts_*`)
+
+A hunt draws one kind from the wild kinds a hunter of that level is ready for (the level the stage asks), in a band, with a group (config `wild.hunt.group`: near 0 to 1 more, mid 0 to 2, far 1 to 3; at most 1 more up to level 5). The creature is built at the hunter's level, and a group's members are weaker for being many.
+
+| Hunter level | Bands on offer | Kinds met (the rating) | Group sizes |
+|---|---|---|---|
+| 1 | near | blue slime (F), spirit (F), green, red and yellow slime (E) | 1 to 2 |
+| 12 | near, mid | near: the same and the wisp (D). Mid: adder, cockatrice, lurker, stalking cat (D) | near 1 to 2, mid 1 to 3 |
+| 22 | near, mid | near: the same. Mid: the same four and the sabre cat (C) | near 1 to 2, mid 1 to 3 |
+| 35 | near, mid, far | near and mid: the same. Far: great serpent, skeleton lord, storm elemental (B) | far 2 to 4 |
+
+Win rate, shop kit, 20 fights a cell (all kinds alike; T5 in brackets):
+
+| Hunter level | A party of four | The swordsman alone |
+|---|---|---|
+| 1, near | 100% (100) | 59% with one, 73% with two (58, 76) |
+| 12, near | 100% (100) | 58 and 60% (68, 68) |
+| 12, mid | 100% (100) | **15%** with one, **2%** with two, 5% with three (25, 2, 10) |
+| 22, near | 100% (100) | 48 and 48% (65, 65) |
+| 22, mid | 100% (100) | **7, 0, 0%** (16, 0, 0) |
+| 35, near | 100% (100) | 48 and 40% (68, 66) |
+| 35, mid | 100% (100) | **6, 0, 0%** (12, 0, 0) |
+| 35, far | 100% (100) | **0%** at every size (0) |
+
+- **A party of four with shop gear wins every roadside hunt** (a group of two to four is weaker each, the hunt is a fair fight by design: `wild.hunt.pace`), in T5 and now. **A lone swordsman does not**: near the roadside it is a coin toss (T6 is 8 to 26 points harder than T5 because the slimes now blind, burn, poison and root), in the hills and the far wilds it is a loss. With the starter kit it is worse (near 33 to 48%; `after_g12_t6_hunts_solo_starter.txt`). It reads right for "a party is how a player handles danger" (the config's own words), but a solo player will lose most hunts past level 12 unless they go near, and Daryl should know it before he plays one.
+- A level 3 character in a far-band fight does not lose as it did: a level 3 swordsman beats a level 3 primal elemental 84% and a dire cat 48% (their attack is level-scaled and their skills are not). The far band is never offered under level 35, so only a test sees it; the test was widened to 40% (14.7).
+
+### 14.6 Digests
+
+The age digest moved `13d96a32ab85e3e0` to `d3d61287fe23bed5` and the LOD digest `3c017ba6e996604c` to `e47470070481e89c` (every monster's skills changed: the fights the world holds, who is hurt, what the brood and the wild do). **The dungeon digest `19841776b9375e8e` and the wild digest `718c0aad65f30dd0` did not move** (the scripted dungeon is a cockatrice roost cleared in three turns, which the new skills do not change). CPython 3.13 and PyPy agree on all four. Both new values are pinned in `tests/test_determinism_pypy.py` and `tests/test_determinism_lod.py`.
+
+### 14.7 Tests
+
+- `tests/test_g12_t6.py` (23; one slow): every stage has 2 to 6 skills of more than one kind; no monster passive under 5% unless it is a phase; no skill id shared with a class skill; every active has its action and the same mana; one signature active per stage from the list of verbs, and no other skill uses its ability; a signature on a passive, or two, is a problem; level skills are learnt at their level and not before, within the stage's band (at least 12); every stage's row is the declared one or the rule's; a spitter is back, a guardian front, breath back; a built monster stands in its stage's row; a bad row is a problem and a stage's own row wins; description style (never "it", an active ends "Costs N mana.", a phase "Once a fight.", a passive "+N% key."); the mythic stages have a summon, a phase and an area signature; a queen's guard calls drones and its phase fires once; a summoned line stage is built at a share of the caller's level; a summon naming a missing stage is a content error; growth 1 to 4 and every gate names the stage before's skill; the four big slimes hit on constitution; a creature is a fair fight in the band it is built for; an upgraded active still replaces its base (the wisp has four abilities, not seven); slow: at least 80% of the D to A stages inside 35 to 65% (it stands at 100%).
+- Changed for T6: `test_wild_fights` (the adder's skills are now `venom_nip`, `adder_venom`, `venom_fang`; the bestiary test uses a level 25 hero: a lone level 15 lost to the adder that poisons), `test_encounters` (the spirit's abilities are `spirit_wail`, `hex`; the seated-player test uses a level 12 hero, as a lone level 5 can lose to a pair of slimes; the far-band bound is 0.4, see 14.5), `test_delivery` (a physical ability that sets its own `delivery`, such as the worm's dirt spray, is not required to be melee).
+
+### 14.8 Checks and what is not done
+
+Full suite (232 files, `RUN_SLOW=1`, PyPy): everything passes except `test_adventuring::test_a_full_age_with_guilds_and_adventurers_keeps_every_ledger`, the known stale loop. The first run found three tests T6 moved (`test_delivery`, `test_encounters` (3 tests) and `test_wild_fights` (2), above); they were changed and the three files run again: 64 passed. The slow `test_g12_t6` (the ladder band) passes. Also run before the suite: a 12-day world simulation with the new skills (704 people, 157,000 actions, no error).
+
+Not done, and said plainly: **the six strongest brood members are old class monsters with no T6 skills** (14.4); T10 and the lair stage skills wait. F stages are unbalanced at both ends (spark 13%, kitten 97%) as in T5. The generator that wrote the content is not in the repo (the content is the source). The 22 level skills and the 7 phases are measured only through the ladder and the unit tests, not one by one. The solo hunt numbers in 14.5 are for a swordsman only; the other classes alone were not run.

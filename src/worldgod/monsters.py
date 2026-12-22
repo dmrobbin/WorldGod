@@ -25,6 +25,31 @@ EFFECT_KEYS = {"strength", "attack", "defence", "per_ally", "rally", "craft", "r
                "dodge", "crit_chance", "crit_damage", "yield", "provision"} | set(DAMAGE_TYPES)
 
 
+def derived_row(content, stage: dict, before: str = "front") -> str:
+    """The row a stage takes by the G11 rule when it names none: back when every damaging active it has is a spell or ranged (a magic damage type, or a delivery
+    of ranged), or when it breathes (an ability marked `breath`); front otherwise. A stage with no active at all keeps the row of the stage before it (`before`)."""
+    from .combat import ability_delivery
+    actives = [content.abilities[s["ability"]] for s in stage.get("skills", []) if s.get("kind") == "active" and s.get("ability") in content.abilities]
+    if not actives:
+        return before
+    if any(a.get("breath") for a in actives):
+        return "back"
+    damaging = [a for a in actives if a.get("kind") == "damage"]
+    return "back" if damaging and all(ability_delivery(a) == "ranged" for a in damaging) else "front"
+
+
+def stage_row(content, line: dict, stage: dict) -> str:
+    """The row a stage stands in: its own `row`, else the one the rule gives (`derived_row`; docs/MONSTERS_G12.md 3.6)."""
+    if stage.get("row") in ("front", "back"):
+        return stage["row"]
+    before = "front"
+    for st in line["stages"]:
+        if st is stage:
+            break
+        before = st.get("row") if st.get("row") in ("front", "back") else derived_row(content, st, before)
+    return derived_row(content, stage, before)
+
+
 def line_of(content, person) -> dict | None:
     """The line a monster belongs to, or None for anyone who has not joined one."""
     if not getattr(person, "monster_line", ""):
@@ -421,6 +446,10 @@ def problems(lines: dict, content) -> list[str]:
                 if req["level"] not in allowed:
                     out.append(f"{where}: level {req['level']} is not on the ladder for rating {stage.get('rating')} ({ladder.get(stage.get('rating'))}"
                                + (f", or a mythic {content.config['monsters']['mythic_levels']}" if stage.get("rating") == "A" else "") + ")")
+            if "row" in stage and stage["row"] not in ("front", "back"):
+                out.append(f"{where}: row must be front or back")
+            if sum(1 for s in stage.get("skills", []) if s.get("signature")) > 1:
+                out.append(f"{where}: at most one skill may be the stage's signature")
             for stat in list(req.get("stats", {})) + list(stage.get("growth", {})):
                 if stat not in STATS:
                     out.append(f"{where}: unknown stat {stat}")
@@ -438,6 +467,8 @@ def problems(lines: dict, content) -> list[str]:
                     continue
                 if skill.get("kind") not in KINDS:
                     out.append(f"{where}: skill {sid} must be passive or active")
+                if skill.get("signature") and skill.get("kind") != "active":
+                    out.append(f"{where}: skill {sid} is a signature, which must be an active")
                 if "level" in skill and (not isinstance(skill["level"], int) or skill["level"] < 1):
                     out.append(f"{where}: skill {sid} level must be a whole number from 1")
                 phase = skill.get("phase")

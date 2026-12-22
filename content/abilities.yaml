@@ -762,3 +762,1095 @@ abilities:
     - status: burn
       turns: 2
       amount: 1.0
+  # --- monster abilities (G12 T6): what a line's stages do that no class does ---
+  brood_gnaw:
+    description: "Want the little ones to bleed the party before they can stand? Gnaw at an ankle and keep gnawing.\nHits one enemy for piercing damage based on 0.8x Strength. The target bleeds for 2 damage a turn for 2 turns. Costs 2 mana."
+    label: Brood Gnaw
+    kind: damage
+    type: piercing
+    stat: STR
+    scale: 0.8
+    target: one_enemy
+    mp: 2
+    effects:
+    - status: bleed
+      turns: 2
+      amount: 2
+  drone_harden:
+    description: "Need a moment of cover? Harden the shell until the blows slide off.\nGrants the caster a shield that absorbs 6 damage for 3 turns. Costs 2 mana."
+    label: Harden
+    kind: buff
+    type: none
+    stat: CON
+    scale: 1.6
+    target: self
+    mp: 2
+    effects:
+    - status: shield
+      turns: 3
+      amount: 6
+  brood_challenge:
+    description: "Want the party to hit something sturdy? Rear up and make every enemy look at you.\nGrants the caster a taunt that makes enemies attack this fighter for 2 turns. Costs 3 mana."
+    label: Brood Challenge
+    kind: buff
+    type: none
+    stat: CON
+    scale: 1.7
+    target: self
+    mp: 3
+    effects:
+    - status: taunt
+      turns: 2
+      amount: 1
+  brood_rend:
+    description: "Is the foe still on their feet? Rend them open and leave the wound to do the rest.\nHits one enemy for slashing damage based on 1.2x Strength. The target bleeds for 2 damage a turn for 3 turns. Costs 3 mana."
+    label: Brood Rend
+    kind: damage
+    type: slashing
+    stat: STR
+    scale: 1.2
+    target: one_enemy
+    mp: 3
+    effects:
+    - status: bleed
+      turns: 3
+      amount: 2
+  brood_acid_spray:
+    description: "Why spit at one when you can spit at all of them? Spray a fine mist of acid over the whole party.\nHits all enemies for poison damage based on 0.8x Constitution. Each target takes 1.5 poison damage a turn for 2 turns. Repeat doses add up. Costs 8 mana."
+    label: Acid Spray
+    kind: damage
+    type: poison
+    stat: CON
+    scale: 0.8
+    target: all_enemies
+    mp: 8
+    delivery: ranged
+    effects:
+    - status: poison
+      turns: 2
+      amount: 1.5
+  brood_spit:
+    description: "Want to stay out of reach and still hurt? A gob of venom flies farther than a claw.\nHits one enemy for poison damage based on 1.3x Constitution. The target takes 2 poison damage a turn for 3 turns. Repeat doses add up. Costs 4 mana."
+    label: Brood Spit
+    kind: damage
+    type: poison
+    stat: CON
+    scale: 1.3
+    target: one_enemy
+    mp: 4
+    delivery: ranged
+    effects:
+    - status: poison
+      turns: 3
+      amount: 2
+  brood_bulwark:
+    description: "Is the front line failing? Plant yourself in the way and take the blows meant for others.\nGrants the caster a guard that takes the blows aimed at allies for 3 turns and a shield that absorbs 10 damage for 3 turns. Costs 5 mana."
+    label: Bulwark
+    kind: buff
+    type: none
+    stat: CON
+    scale: 2.0
+    target: self
+    mp: 5
+    effects:
+    - status: guard
+      turns: 3
+      amount: 1
+    - status: shield
+      turns: 3
+      amount: 10
+  brood_shell_burst:
+    description: "Cornered by many? Shatter a plate of shell and throw the shards in every direction.\nHits all enemies for force damage based on 0.7x Constitution. Costs 6 mana."
+    label: Shell Burst
+    kind: damage
+    type: force
+    stat: CON
+    scale: 0.7
+    target: all_enemies
+    mp: 6
+    delivery: melee
+    effects: []
+  brood_swarm_sweep:
+    description: "Do you want the whole party knocked flat? A sweep of the queen's guard reaches everyone.\nHits all enemies for slashing damage based on 1x Strength. Costs 5 mana."
+    label: Swarm Sweep
+    kind: damage
+    type: slashing
+    stat: STR
+    scale: 1.0
+    target: all_enemies
+    mp: 5
+    effects: []
+  call_the_brood:
+    description: "Short of hands? Cry out and the drones come running.\nCalls up to 2 creatures of drones to the caster's side, at 50% of the caster's level; at most 2 at once. Costs 6 mana."
+    label: Call the Brood
+    kind: summon
+    type: none
+    stat: STR
+    scale: 6.0
+    target: self
+    mp: 6
+    delivery: melee
+    summon:
+      line: marrow_brood
+      stage: drone
+      count: 2
+      level_share: 0.5
+    effects: []
+  sovereign_cry:
+    description: "Does the party stand in awe, or in terror? One cry from the sovereign settles the question.\nHits all enemies for force damage based on 0.9x Strength. Each target is afraid for 2 turns. Costs 8 mana."
+    label: "Sovereign's Cry"
+    kind: damage
+    type: force
+    stat: STR
+    scale: 0.9
+    target: all_enemies
+    mp: 8
+    delivery: melee
+    effects:
+    - status: fear
+      turns: 2
+      amount: 1
+  sovereigns_court:
+    description: "Why fight alone? The sovereign keeps a court of warriors, and the court comes when called.\nCalls up to 2 creatures of warriors to the caster's side, at 60% of the caster's level; at most 2 at once. Costs 10 mana."
+    label: "Sovereign's Court"
+    kind: summon
+    type: none
+    stat: STR
+    scale: 6.0
+    target: self
+    mp: 10
+    delivery: melee
+    summon:
+      line: marrow_brood
+      stage: warrior
+      count: 2
+      level_share: 0.6
+    effects: []
+  spit_web:
+    description: "Want a foe stuck fast? A strand of silk, thrown true, ties a leg to the ground.\nHits one enemy for force damage based on 0.9x Dexterity. The target is rooted for 1 turn. Costs 3 mana."
+    label: Spit Web
+    kind: damage
+    type: force
+    stat: DEX
+    scale: 0.9
+    target: one_enemy
+    mp: 3
+    delivery: ranged
+    effects:
+    - status: root
+      turns: 1
+      amount: 1
+  silk_snare:
+    description: "Would you like the whole party slower? Lay a net of silk across the floor.\nHits all enemies for force damage based on 0.5x Dexterity. Each target is slowed by 30% for 2 turns. Costs 6 mana."
+    label: Silk Snare
+    kind: damage
+    type: force
+    stat: DEX
+    scale: 0.5
+    target: all_enemies
+    mp: 6
+    delivery: ranged
+    effects:
+    - status: slow
+      turns: 2
+      amount: 0.3
+  silencing_thread:
+    description: "Is a caster giving you trouble? A thread across the mouth ends the chanting.\nHits one enemy with a psychic hex. The target is silenced for 2 turns. Costs 4 mana."
+    label: Silencing Thread
+    kind: debuff
+    type: psychic
+    stat: DEX
+    scale: 1.5
+    target: one_enemy
+    mp: 4
+    delivery: ranged
+    effects:
+    - status: silence
+      turns: 2
+      amount: 1
+  venom_web:
+    description: "Prefer the slow way? A web wet with venom poisons everything the web touches.\nHits one enemy for poison damage based on 1.4x Dexterity. The target takes 2 poison damage a turn for 3 turns. Repeat doses add up. Costs 5 mana."
+    label: Venom Web
+    kind: damage
+    type: poison
+    stat: DEX
+    scale: 1.4
+    target: one_enemy
+    mp: 5
+    delivery: ranged
+    effects:
+    - status: poison
+      turns: 3
+      amount: 2
+  matriarch_cage:
+    description: "Want them all caught at once? Close the web around the whole party.\nHits all enemies for force damage based on 1x Dexterity. Each target is rooted for 1 turn. Costs 10 mana."
+    label: Cage of Silk
+    kind: damage
+    type: force
+    stat: DEX
+    scale: 1.0
+    target: all_enemies
+    mp: 10
+    delivery: ranged
+    effects:
+    - status: root
+      turns: 1
+      amount: 1
+  hatch_spiderlings:
+    description: "Is the lair quiet? Break an egg sac and let the young pour out.\nCalls up to 2 creatures of web drones to the caster's side, at 50% of the caster's level; at most 2 at once. Costs 6 mana."
+    label: Hatch Spiderlings
+    kind: summon
+    type: none
+    stat: DEX
+    scale: 6.0
+    target: self
+    mp: 6
+    delivery: ranged
+    summon:
+      line: spinner_brood
+      stage: web_drone
+      count: 2
+      level_share: 0.5
+    effects: []
+  ichor_spray:
+    description: "Need the party to lose their aim? A spray of ichor in the eyes will do the job.\nHits one enemy for force damage based on 0.7x Dexterity. The target is blinded for 2 turns. Costs 3 mana."
+    label: Ichor Spray
+    kind: damage
+    type: force
+    stat: DEX
+    scale: 0.7
+    target: one_enemy
+    mp: 3
+    delivery: ranged
+    effects:
+    - status: blind
+      turns: 2
+      amount: 1
+  lurk_strike:
+    description: "Would you rather the next blow land harder? Strike from the dark and mark the wound.\nHits one enemy for piercing damage based on 1.4x Dexterity. The target is marked: the next hit within 2 turns deals 40% more damage. Costs 4 mana."
+    label: Lurk Strike
+    kind: damage
+    type: piercing
+    stat: DEX
+    scale: 1.4
+    target: one_enemy
+    mp: 4
+    effects:
+    - status: mark
+      turns: 2
+      amount: 0.4
+  predators_rush:
+    description: "Is the quarry slipping away? Run the quarry down: a burst of speed, and then the kill.\nGrants the caster 40% more speed for 3 turns. Costs 5 mana."
+    label: "Predator's Rush"
+    kind: buff
+    type: none
+    stat: DEX
+    scale: 2.0
+    target: self
+    mp: 5
+    effects:
+    - status: haste
+      turns: 3
+      amount: 0.4
+  reaper_harvest:
+    description: "Want the whole party marked at once? Sweep the scythe and mark every one of them.\nHits all enemies for piercing damage based on 1x Dexterity. Each target is marked: the next hit within 2 turns deals 35% more damage. Costs 8 mana."
+    label: Harvest
+    kind: damage
+    type: piercing
+    stat: DEX
+    scale: 1.0
+    target: all_enemies
+    mp: 8
+    effects:
+    - status: mark
+      turns: 2
+      amount: 0.35
+  grub_burrow:
+    description: "Is the blow about to land? Dig in, and let the earth take the blow.\nGrants the caster a shield that absorbs 4 damage for 3 turns. Costs 2 mana."
+    label: Burrow
+    kind: buff
+    type: none
+    stat: CON
+    scale: 1.5
+    target: self
+    mp: 2
+    effects:
+    - status: shield
+      turns: 3
+      amount: 4
+  mound_quake:
+    description: "Want the whole party off balance? Shake the ground under all of them.\nHits all enemies for bludgeoning damage based on 0.8x Strength. Each target is slowed by 30% for 2 turns. Costs 5 mana."
+    label: Mound Quake
+    kind: damage
+    type: bludgeoning
+    stat: STR
+    scale: 0.8
+    target: all_enemies
+    mp: 5
+    effects:
+    - status: slow
+      turns: 2
+      amount: 0.3
+  cave_in:
+    description: "Need them blind and coughing? Bring a little of the ceiling down.\nHits all enemies for bludgeoning damage based on 0.8x Strength. Each target is blinded for 2 turns. Costs 6 mana."
+    label: Cave-In
+    kind: damage
+    type: bludgeoning
+    stat: STR
+    scale: 0.8
+    target: all_enemies
+    mp: 6
+    effects:
+    - status: blind
+      turns: 2
+      amount: 1
+  stone_challenge:
+    description: "Looking for a wall to hide behind? Stand like a rock and make them hit you.\nGrants the caster a taunt that makes enemies attack this fighter for 3 turns and a shield that absorbs 10 damage for 3 turns. Costs 6 mana."
+    label: Stone Challenge
+    kind: buff
+    type: none
+    stat: CON
+    scale: 2.0
+    target: self
+    mp: 6
+    effects:
+    - status: taunt
+      turns: 3
+      amount: 1
+    - status: shield
+      turns: 3
+      amount: 10
+  grinding_jaws:
+    description: "Is the foe still moving? Grind the jaws and the leg is gone.\nHits one enemy for slashing damage based on 1.3x Strength. The target bleeds for 2 damage a turn for 3 turns. Costs 4 mana."
+    label: Grinding Jaws
+    kind: damage
+    type: slashing
+    stat: STR
+    scale: 1.3
+    target: one_enemy
+    mp: 4
+    effects:
+    - status: bleed
+      turns: 3
+      amount: 2
+  spirit_wail:
+    description: "Does the party hear the wail, too? A thin cry from the dark, and a knee goes weak.\nHits one enemy for psychic damage based on 1.35x Wisdom. The target is afraid for 1 turn. Costs 3 mana."
+    label: Spirit Wail
+    kind: damage
+    type: psychic
+    stat: WIS
+    scale: 1.35
+    target: one_enemy
+    mp: 3
+    delivery: ranged
+    effects:
+    - status: fear
+      turns: 1
+      amount: 1
+  rotting_grasp:
+    description: "Want a foe that cannot get away? A cold hand around the ankle holds the foe back.\nHits one enemy for bludgeoning damage based on 1x Strength. The target is slowed by 30% for 2 turns. Costs 2 mana."
+    label: Rotting Grasp
+    kind: damage
+    type: bludgeoning
+    stat: STR
+    scale: 1.0
+    target: one_enemy
+    mp: 2
+    effects:
+    - status: slow
+      turns: 2
+      amount: 0.3
+  rot_cloud:
+    description: "Would you like them all choking? The smell alone is a weapon.\nHits all enemies for poison damage based on 0.5x Constitution. Each target takes 1 poison damage a turn for 2 turns. Repeat doses add up. Costs 5 mana."
+    label: Rot Cloud
+    kind: damage
+    type: poison
+    stat: CON
+    scale: 0.5
+    target: all_enemies
+    mp: 5
+    delivery: ranged
+    effects:
+    - status: poison
+      turns: 2
+      amount: 1
+  bone_rattle:
+    description: "Do bones ever frighten you? A rattle in the dark will frighten the bravest.\nHits one enemy for force damage based on 0.7x Strength. The target is afraid for 1 turn. Costs 2 mana."
+    label: Bone Rattle
+    kind: damage
+    type: force
+    stat: STR
+    scale: 0.7
+    target: one_enemy
+    mp: 2
+    effects:
+    - status: fear
+      turns: 1
+      amount: 1
+  knights_oath:
+    description: "Sworn to a post? Then stand in front of your friends and take what comes.\nGrants the caster a guard that takes the blows aimed at allies for 3 turns. Costs 3 mana."
+    label: "Knight's Oath"
+    kind: buff
+    type: none
+    stat: CON
+    scale: 1.6
+    target: self
+    mp: 3
+    effects:
+    - status: guard
+      turns: 3
+      amount: 1
+  lords_command:
+    description: "Do the dead obey? Give the word and all of them move faster.\nGrants all allies 30% more speed for 2 turns. Costs 7 mana."
+    label: "Lord's Command"
+    kind: buff
+    type: none
+    stat: CON
+    scale: 1.8
+    target: all_allies
+    mp: 7
+    effects:
+    - status: haste
+      turns: 2
+      amount: 0.3
+  dirt_spray:
+    description: "Need the party blind? A spray of dirt will do the job.\nHits one enemy for bludgeoning damage based on 0.7x Strength. The target is blinded for 2 turns. Costs 2 mana."
+    label: Dirt Spray
+    kind: damage
+    type: bludgeoning
+    stat: STR
+    scale: 0.7
+    target: one_enemy
+    mp: 2
+    delivery: ranged
+    effects:
+    - status: blind
+      turns: 2
+      amount: 1
+  bully_taunt:
+    description: "Want a fight? Swell up and make everyone look your way.\nGrants the caster a taunt that makes enemies attack this fighter for 2 turns. Costs 3 mana."
+    label: Bully
+    kind: buff
+    type: none
+    stat: CON
+    scale: 1.7
+    target: self
+    mp: 3
+    effects:
+    - status: taunt
+      turns: 2
+      amount: 1
+  spring:
+    description: "Want to be hard to catch? Spring about, and the blows go wide.\nGrants the caster 30% more speed for 2 turns. Costs 2 mana."
+    label: Spring
+    kind: buff
+    type: none
+    stat: DEX
+    scale: 1.6
+    target: self
+    mp: 2
+    effects:
+    - status: haste
+      turns: 2
+      amount: 0.3
+  devil_screech:
+    description: "Is the party brave? One screech will tell you.\nHits all enemies for psychic damage based on 0.8x Dexterity. Each target is afraid for 1 turn. Costs 6 mana."
+    label: Devil Screech
+    kind: damage
+    type: psychic
+    stat: DEX
+    scale: 0.8
+    target: all_enemies
+    mp: 6
+    delivery: ranged
+    effects:
+    - status: fear
+      turns: 1
+      amount: 1
+  sticky_secretion:
+    description: "A larva is slow, so why not slow the party too? A sticky trail underfoot does the job.\nHits one enemy for bludgeoning damage based on 0.7x Dexterity. The target is slowed by 30% for 2 turns. Costs 2 mana."
+    label: Sticky Secretion
+    kind: damage
+    type: bludgeoning
+    stat: DEX
+    scale: 0.7
+    target: one_enemy
+    mp: 2
+    effects:
+    - status: slow
+      turns: 2
+      amount: 0.3
+  worker_rally:
+    description: "Do the workers carry more than food? They carry a shield for each of their friends.\nGrants all allies a shield that absorbs 3 damage for 2 turns. Costs 3 mana."
+    label: Worker Rally
+    kind: buff
+    type: none
+    stat: CON
+    scale: 1.5
+    target: all_allies
+    mp: 3
+    effects:
+    - status: shield
+      turns: 2
+      amount: 3
+  royal_pheromone:
+    description: "Do you want the whole colony quicker? The queen's scent gets every leg moving.\nGrants all allies 25% more speed for 2 turns. Costs 5 mana."
+    label: Royal Pheromone
+    kind: buff
+    type: none
+    stat: CON
+    scale: 1.6
+    target: all_allies
+    mp: 5
+    effects:
+    - status: haste
+      turns: 2
+      amount: 0.25
+  call_the_colony:
+    description: "Is the colony far away? One call, and the workers are here.\nCalls up to 2 creatures of worker ants to the caster's side, at 60% of the caster's level; at most 2 at once. Costs 6 mana."
+    label: Call the Colony
+    kind: summon
+    type: none
+    stat: STR
+    scale: 6.0
+    target: self
+    mp: 6
+    delivery: melee
+    summon:
+      line: ant_worker
+      stage: worker_ant
+      count: 2
+      level_share: 0.6
+    effects: []
+  colony_sweep:
+    description: "Do you want everyone on the floor? A wave of mandibles reaches them all.\nHits all enemies for slashing damage based on 1x Strength. Costs 5 mana."
+    label: Colony Sweep
+    kind: damage
+    type: slashing
+    stat: STR
+    scale: 1.0
+    target: all_enemies
+    mp: 5
+    effects: []
+  mandible_clamp:
+    description: "Looking for a foe that stays put? Clamp a leg and hold on.\nHits one enemy for piercing damage based on 1x Strength. The target is rooted for 1 turn. Costs 3 mana."
+    label: Mandible Clamp
+    kind: damage
+    type: piercing
+    stat: STR
+    scale: 1.0
+    target: one_enemy
+    mp: 3
+    effects:
+    - status: root
+      turns: 1
+      amount: 1
+  general_rally:
+    description: "Is the line wavering? A rally from the general puts a shield on every soldier.\nGrants all allies a shield that absorbs 6 damage for 3 turns and 25% more speed for 2 turns. Costs 6 mana."
+    label: "General's Rally"
+    kind: buff
+    type: none
+    stat: CON
+    scale: 2.0
+    target: all_allies
+    mp: 6
+    effects:
+    - status: shield
+      turns: 3
+      amount: 6
+    - status: haste
+      turns: 2
+      amount: 0.25
+  general_sweep:
+    description: "Want to clear a path? A sweep of the general's blade reaches all of them.\nHits all enemies for slashing damage based on 0.9x Strength. Costs 5 mana."
+    label: General Sweep
+    kind: damage
+    type: slashing
+    stat: STR
+    scale: 0.9
+    target: all_enemies
+    mp: 5
+    effects: []
+  mark_the_prey:
+    description: "Can you smell where the prey hides? Mark the prey, and the swarm will follow.\nHits one enemy with a none hex. The target is marked: the next hit within 3 turns deals 35% more damage. Costs 3 mana."
+    label: Mark the Prey
+    kind: debuff
+    type: none
+    stat: DEX
+    scale: 1.5
+    target: one_enemy
+    mp: 3
+    effects:
+    - status: mark
+      turns: 3
+      amount: 0.35
+  chicken_squawk:
+    description: "Want the party flustered? One shriek from a very bad chicken is enough.\nHits one enemy for psychic damage based on 0.7x Dexterity. The target is afraid for 1 turn. Costs 2 mana."
+    label: Squawk
+    kind: damage
+    type: psychic
+    stat: DEX
+    scale: 0.7
+    target: one_enemy
+    mp: 2
+    delivery: ranged
+    effects:
+    - status: fear
+      turns: 1
+      amount: 1
+  petrifying_gaze:
+    description: "Do you dare meet the gaze? One look, and the legs stop answering.\nHits one enemy with a psychic hex. The target is rooted for 2 turns. Costs 5 mana."
+    label: Petrifying Gaze
+    kind: debuff
+    type: psychic
+    stat: WIS
+    scale: 1.6
+    target: one_enemy
+    mp: 5
+    delivery: ranged
+    effects:
+    - status: root
+      turns: 2
+      amount: 1
+  cockatrice_peck:
+    description: "A beak is a beak. Peck, and make the wound bleed.\nHits one enemy for piercing damage based on 1.2x Dexterity. The target bleeds for 2 damage a turn for 2 turns. Costs 3 mana."
+    label: Cockatrice Peck
+    kind: damage
+    type: piercing
+    stat: DEX
+    scale: 1.2
+    target: one_enemy
+    mp: 3
+    effects:
+    - status: bleed
+      turns: 2
+      amount: 2
+  stone_gaze:
+    description: "Do they all dare look up? The whole party, held in one gaze.\nHits all enemies with a psychic hex. Each target is rooted for 1 turn. Costs 9 mana."
+    label: Stoning Gaze
+    kind: debuff
+    type: psychic
+    stat: WIS
+    scale: 1.5
+    target: all_enemies
+    mp: 9
+    delivery: ranged
+    effects:
+    - status: root
+      turns: 1
+      amount: 1
+  basilisk_bite:
+    description: "Want the venom to finish what the teeth begin? The bite is only the start.\nHits one enemy for piercing damage based on 1.3x Strength. The target takes 2 poison damage a turn for 3 turns. Repeat doses add up. Costs 4 mana."
+    label: Basilisk Bite
+    kind: damage
+    type: piercing
+    stat: STR
+    scale: 1.3
+    target: one_enemy
+    mp: 4
+    effects:
+    - status: poison
+      turns: 3
+      amount: 2
+  chimera_breath:
+    description: "Hot enough for you? Three heads, and one of them breathes fire on all of you.\nHits all enemies for fire damage based on 0.7x Strength. Each target burns for 1.5 damage a turn for 2 turns. Repeat burns add up. Costs 9 mana."
+    label: Chimera Breath
+    kind: damage
+    type: fire
+    stat: STR
+    scale: 0.7
+    target: all_enemies
+    mp: 9
+    delivery: ranged
+    breath: true
+    effects:
+    - status: burn
+      turns: 2
+      amount: 1.5
+  chimera_roar:
+    description: "Do you want them to run? A roar from the lion's head will do the job.\nHits all enemies for force damage based on 0.7x Strength. Each target is afraid for 1 turn. Costs 6 mana."
+    label: Chimera Roar
+    kind: damage
+    type: force
+    stat: STR
+    scale: 0.7
+    target: all_enemies
+    mp: 6
+    delivery: melee
+    effects:
+    - status: fear
+      turns: 1
+      amount: 1
+  slime_splash:
+    description: "Do goo and eyes mix? Not well, and the party will tell you.\nHits one enemy for bludgeoning damage based on 0.7x Constitution. The target is blinded for 2 turns. Costs 2 mana."
+    label: Splash
+    kind: damage
+    type: bludgeoning
+    stat: CON
+    scale: 0.7
+    target: one_enemy
+    mp: 2
+    effects:
+    - status: blind
+      turns: 2
+      amount: 1
+  ember_splash:
+    description: "Warm enough? A splash of molten goo sets the target alight.\nHits one enemy for fire damage based on 0.9x Constitution. The target burns for 1 damage a turn for 2 turns. Repeat burns add up. Costs 3 mana."
+    label: Ember Splash
+    kind: damage
+    type: fire
+    stat: CON
+    scale: 0.9
+    target: one_enemy
+    mp: 3
+    delivery: ranged
+    effects:
+    - status: burn
+      turns: 2
+      amount: 1
+  gilded_burst:
+    description: "Want a shower of sparks? A burst of molten gold lands on every one of them.\nHits all enemies for fire damage based on 0.7x Constitution. Each target burns for 2 damage a turn for 3 turns. Repeat burns add up. Costs 8 mana."
+    label: Gilded Burst
+    kind: damage
+    type: fire
+    stat: CON
+    scale: 0.7
+    target: all_enemies
+    mp: 8
+    delivery: ranged
+    effects:
+    - status: burn
+      turns: 3
+      amount: 2
+  molten_lash:
+    description: "A good lash, in molten gold? The lash hits hard enough.\nHits one enemy for fire damage based on 1.5x Constitution. The target burns for 2 damage a turn for 2 turns. Repeat burns add up. Costs 4 mana."
+    label: Molten Lash
+    kind: damage
+    type: fire
+    stat: CON
+    scale: 1.5
+    target: one_enemy
+    mp: 4
+    delivery: ranged
+    effects:
+    - status: burn
+      turns: 2
+      amount: 2
+  corrosive_drip:
+    description: "Is the armour getting thin? A drip of acid will find the gap.\nHits one enemy for poison damage based on 0.9x Constitution. The target takes 1 poison damage a turn for 2 turns. Repeat doses add up. Costs 2 mana."
+    label: Corrosive Drip
+    kind: damage
+    type: poison
+    stat: CON
+    scale: 0.9
+    target: one_enemy
+    mp: 2
+    effects:
+    - status: poison
+      turns: 2
+      amount: 1
+  mirror_shine:
+    description: "Would a slime be cold and shiny? This one is, and the chill slows everyone the slime touches.\nHits all enemies for ice damage based on 0.9x Constitution. Each target is slowed by 30% for 2 turns. Costs 8 mana."
+    label: Mirror Shine
+    kind: damage
+    type: ice
+    stat: CON
+    scale: 0.9
+    target: all_enemies
+    mp: 8
+    delivery: ranged
+    effects:
+    - status: slow
+      turns: 2
+      amount: 0.3
+  silver_chill:
+    description: "A cold touch, and a slowed leg. What more can a slime want?\nHits one enemy for ice damage based on 1.5x Constitution. The target is slowed by 30% for 2 turns. Costs 4 mana."
+    label: Silver Chill
+    kind: damage
+    type: ice
+    stat: CON
+    scale: 1.5
+    target: one_enemy
+    mp: 4
+    delivery: ranged
+    effects:
+    - status: slow
+      turns: 2
+      amount: 0.3
+  adhesive_bind:
+    description: "Need a foe that stays? Goo holds a leg to the floor.\nHits one enemy for bludgeoning damage based on 0.8x Constitution. The target is rooted for 1 turn. Costs 3 mana."
+    label: Adhesive Bind
+    kind: damage
+    type: bludgeoning
+    stat: CON
+    scale: 0.8
+    target: one_enemy
+    mp: 3
+    effects:
+    - status: root
+      turns: 1
+      amount: 1
+  smothering_engulf:
+    description: "Do you speak with your mouth full? The black slime will make sure nobody does.\nHits one enemy for bludgeoning damage based on 1.3x Constitution. The target is silenced for 2 turns. Costs 5 mana."
+    label: Smothering Engulf
+    kind: damage
+    type: bludgeoning
+    stat: CON
+    scale: 1.3
+    target: one_enemy
+    mp: 5
+    effects:
+    - status: silence
+      turns: 2
+      amount: 1
+  black_crush:
+    description: "Is a slime heavy? The black one drops a good deal of itself on a foe.\nHits one enemy for bludgeoning damage based on 1.2x Constitution. Costs 3 mana."
+    label: Black Crush
+    kind: damage
+    type: bludgeoning
+    stat: CON
+    scale: 1.2
+    target: one_enemy
+    mp: 3
+    effects: []
+  pale_veil:
+    description: "Do you want your friends safe? A pale film over all of them takes the first blow.\nGrants all allies a shield that absorbs 6 damage for 3 turns. Costs 6 mana."
+    label: Pale Veil
+    kind: buff
+    type: none
+    stat: CON
+    scale: 1.8
+    target: all_allies
+    mp: 6
+    delivery: ranged
+    effects:
+    - status: shield
+      turns: 3
+      amount: 6
+  pale_touch:
+    description: "Is a slime gentle? Gentle enough, and still the touch burns.\nHits one enemy for radiant damage based on 1.3x Constitution. Costs 3 mana."
+    label: Pale Touch
+    kind: damage
+    type: radiant
+    stat: CON
+    scale: 1.3
+    target: one_enemy
+    mp: 3
+    delivery: ranged
+    effects: []
+  venom_nip:
+    description: "A hatchling is tiny. Tiny fangs, tiny dose, and the doses add up.\nHits one enemy for piercing damage based on 0.7x Dexterity. The target takes 1 poison damage a turn for 2 turns. Repeat doses add up. Costs 2 mana."
+    label: Venom Nip
+    kind: damage
+    type: piercing
+    stat: DEX
+    scale: 0.7
+    target: one_enemy
+    mp: 2
+    effects:
+    - status: poison
+      turns: 2
+      amount: 1
+  adder_venom:
+    description: "Want the poison to stack? A second bite doubles the first.\nHits one enemy for piercing damage based on 1.2x Dexterity. The target takes 2 poison damage a turn for 3 turns. Repeat doses add up. Costs 3 mana."
+    label: Adder Venom
+    kind: damage
+    type: piercing
+    stat: DEX
+    scale: 1.2
+    target: one_enemy
+    mp: 3
+    effects:
+    - status: poison
+      turns: 3
+      amount: 2
+  adder_lunge:
+    description: "Is the adder coiled? Then a lunge is coming, and the wound bleeds.\nHits one enemy for piercing damage based on 1.3x Dexterity. The target bleeds for 2 damage a turn for 2 turns. Costs 3 mana."
+    label: Adder Lunge
+    kind: damage
+    type: piercing
+    stat: DEX
+    scale: 1.3
+    target: one_enemy
+    mp: 3
+    effects:
+    - status: bleed
+      turns: 2
+      amount: 2
+  crushing_coils:
+    description: "Is the foe still fighting? Wind around and squeeze until they stop.\nHits one enemy for bludgeoning damage based on 1.2x Strength. The target is rooted for 2 turns. Costs 5 mana."
+    label: Crushing Coils
+    kind: damage
+    type: bludgeoning
+    stat: STR
+    scale: 1.2
+    target: one_enemy
+    mp: 5
+    effects:
+    - status: root
+      turns: 2
+      amount: 1
+  wyrm_breath:
+    description: "How hot do you like the air? The wyrm's venom breath coats the whole party.\nHits all enemies for poison damage based on 1.6x Constitution. Each target takes 3 poison damage a turn for 3 turns. Repeat doses add up. Costs 12 mana."
+    label: Wyrm Breath
+    kind: damage
+    type: poison
+    stat: CON
+    scale: 1.6
+    target: all_enemies
+    mp: 12
+    delivery: ranged
+    breath: true
+    effects:
+    - status: poison
+      turns: 3
+      amount: 3
+  kitten_dash:
+    description: "Is a kitten quick? Quick enough to be hard to hit.\nGrants the caster 30% more speed for 2 turns. Costs 1 mana."
+    label: Kitten Dash
+    kind: buff
+    type: none
+    stat: DEX
+    scale: 1.2
+    target: self
+    mp: 1
+    effects:
+    - status: haste
+      turns: 2
+      amount: 0.3
+  kitten_claw:
+    description: "Do kittens scratch? They do, and the scratch is sharper than expected.\nHits one enemy for slashing damage based on 0.9x Dexterity. Costs 1 mana."
+    label: Kitten Claw
+    kind: damage
+    type: slashing
+    stat: DEX
+    scale: 0.9
+    target: one_enemy
+    mp: 1
+    effects: []
+  rending_rake:
+    description: "Would you like them to bleed? A rake with all four claws makes sure of the bleeding.\nHits one enemy for slashing damage based on 1.3x Dexterity. The target bleeds for 2 damage a turn for 3 turns. Costs 3 mana."
+    label: Rending Rake
+    kind: damage
+    type: slashing
+    stat: DEX
+    scale: 1.3
+    target: one_enemy
+    mp: 3
+    effects:
+    - status: bleed
+      turns: 3
+      amount: 2
+  sabre_roar:
+    description: "Does the party like loud noises? Not that loud.\nHits all enemies for force damage based on 0.8x Strength. Each target is afraid for 1 turn. Costs 6 mana."
+    label: Sabre Roar
+    kind: damage
+    type: force
+    stat: STR
+    scale: 0.8
+    target: all_enemies
+    mp: 6
+    delivery: melee
+    effects:
+    - status: fear
+      turns: 1
+      amount: 1
+  sabre_pounce:
+    description: "Want the next blow to hurt more? Pounce, and the wound stays open.\nHits one enemy for piercing damage based on 1.5x Dexterity. The target is marked: the next hit within 2 turns deals 30% more damage. Costs 4 mana."
+    label: Sabre Pounce
+    kind: damage
+    type: piercing
+    stat: DEX
+    scale: 1.5
+    target: one_enemy
+    mp: 4
+    effects:
+    - status: mark
+      turns: 2
+      amount: 0.3
+  dire_frenzy:
+    description: "Is the cat angry? The faster the cat gets, the more cat there is.\nGrants the caster 40% more speed for 3 turns and 4 hit points back each turn for 3 turns. Costs 6 mana."
+    label: Dire Frenzy
+    kind: buff
+    type: none
+    stat: DEX
+    scale: 2.0
+    target: self
+    mp: 6
+    effects:
+    - status: haste
+      turns: 3
+      amount: 0.4
+    - status: regenerate
+      turns: 3
+      amount: 4
+  wisp_burst:
+    description: "Want the whole room alight? A burst of wisp-fire flares out from the wisp.\nHits all enemies for fire damage based on 0.9x Intelligence. Each target burns for 1 damage a turn for 2 turns. Repeat burns add up. Costs 4 mana."
+    label: Wisp Burst
+    kind: damage
+    type: fire
+    stat: INT
+    scale: 0.9
+    target: all_enemies
+    mp: 4
+    effects:
+    - status: burn
+      turns: 2
+      amount: 1
+  blinding_flash:
+    description: "Is this a storm? Then a flash, and nobody sees a thing.\nHits all enemies for lightning damage based on 1x Intelligence. Each target is blinded for 2 turns. Costs 8 mana."
+    label: Blinding Flash
+    kind: damage
+    type: lightning
+    stat: INT
+    scale: 1.0
+    target: all_enemies
+    mp: 8
+    effects:
+    - status: blind
+      turns: 2
+      amount: 1
+  primal_ward:
+    description: "Need to weather the storm? The primal elements wrap around the caster and close the wounds.\nGrants the caster a shield that absorbs 14 damage for 4 turns and 4 hit points back each turn for 4 turns. Costs 8 mana."
+    label: Primal Ward
+    kind: buff
+    type: none
+    stat: INT
+    scale: 2.5
+    target: self
+    mp: 8
+    effects:
+    - status: shield
+      turns: 4
+      amount: 14
+    - status: regenerate
+      turns: 4
+      amount: 4
+  sovereign_storm:
+    description: "How big a storm do you want? One that strikes every one of them, and holds them there.\nHits all enemies for lightning damage based on 1.4x Intelligence. Each target is stunned for 1 turn. Costs 14 mana."
+    label: Sovereign Storm
+    kind: damage
+    type: lightning
+    stat: INT
+    scale: 1.4
+    target: all_enemies
+    mp: 14
+    effects:
+    - status: stun
+      turns: 1
+      amount: 1
+  call_the_elements:
+    description: "Alone in the storm? Call a wisp or two, and the storm has company.\nCalls up to 2 creatures of wisps to the caster's side, at 60% of the caster's level; at most 2 at once. Costs 8 mana."
+    label: Call the Elements
+    kind: summon
+    type: none
+    stat: INT
+    scale: 6.0
+    target: self
+    mp: 8
+    delivery: ranged
+    summon:
+      kind: wisp
+      count: 2
+      level_share: 0.6
+    effects: []

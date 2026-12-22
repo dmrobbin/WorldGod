@@ -158,9 +158,9 @@ def test_every_entry_names_a_real_stage_and_a_creature_is_that_stage_built_as_a_
         assert line_id == spec["line"] and stage["id"] == spec["stage"] and "stats" not in spec and "abilities" not in spec
         assert wild.stage_level(content, kind) == max(1, stage.get("requires", {}).get("level", 1))
     adder = wild.combatant_of_wild(content, "adder", "a", "Adder", level=3)
-    assert adder.level == 3 and adder.rank == "D" and adder.max_hp > 30 and adder.abilities == ["venom_fang"]  # the line's skills, once each
+    assert adder.level == 3 and adder.rank == "D" and adder.max_hp > 30 and adder.abilities == ["venom_nip", "adder_venom", "venom_fang"]  # the line's skills, once each (G12 T6: the hatchling's and the adder's signature actives, then the old fang)
     wisp = wild.combatant_of_wild(content, "wisp", "w", "Wisp", level=3)
-    assert wisp.abilities == ["fire_bolt", "ice_bolt", "lightning_bolt"]  # a stage's spells replace the last stage's, they do not pile up
+    assert wisp.abilities == ["wisp_burst", "fire_bolt", "ice_bolt", "lightning_bolt"]  # (G12 T6: and its signature) a stage's spells replace the last stage's, they do not pile up
     assert wild.combatant_of_wild(content, "skeleton_lord", "b", "Skeleton lord", level=11).armour > 0  # armour from growth: the evolutions it went through
 
 
@@ -523,7 +523,7 @@ def test_a_loss_leaves_nothing_in_the_pack_and_the_line_that_won_grows(world, co
 
 def test_a_wild_fight_writes_the_bestiary_and_a_second_and_third_teach_speed_and_what_it_wears(world, content):
     from worldgod import lore
-    hero = _hero(world, content, level=15)
+    hero = _hero(world, content, level=25)   # G12 T6: the adder poisons now, a level 15 swordsman alone could lose
     for n in range(3):
         _settled_fight = __import__("worldgod.encounters", fromlist=["settle"]).settle
         _settled_fight(world, content, hero, {"kind": "adder", "name": "Adder", "label": "Adder", "rating": "D", "level": 6, "pace": 1.0, "surprise": False,

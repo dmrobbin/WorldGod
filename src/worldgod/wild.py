@@ -189,6 +189,18 @@ def combatant_of_wild(content, kind_id: str, key: str, name: str, side: str = "f
     return c
 
 
+def combatant_of_stage(content, line_id: str, stage_id: str, key: str, name: str, side: str = "foes", level: int | None = None):
+    """A creature of a line's stage as a fighter, as `combatant_of_wild` builds one, but named by the line and stage and not by a spawn-table entry: what a summoner of
+    its own line calls (G12 T6). It is built at `level`, or the stage's own level."""
+    import copy
+    stages = content.monsters[line_id]["stages"]
+    index = next(i for i, st in enumerate(stages) if st["id"] == stage_id)
+    level = max(1, int((stages[index].get("requires") or {}).get("level", 1))) if level is None else max(1, int(level))
+    c = copy.deepcopy(_template(content, line_id, index, level))
+    c.key, c.name, c.side = key, name, side
+    return c
+
+
 def hunters_in(world, region_id: str, monsters_faction: str) -> list[NPC]:
     """The people who hunt wild creatures here: the brood, and the Crown's guards."""
     from .roster import CROWN_GUARD_CLASS

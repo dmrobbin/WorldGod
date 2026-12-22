@@ -313,8 +313,14 @@ def validate_content(c: Content) -> list[str]:
     for aid, ab in c.abilities.items():
         if ab.get("kind") not in ("damage", "heal", "buff", "debuff", "cleanse", "summon"):
             errors.append(f"ability {aid}: kind must be damage, heal, buff, debuff, cleanse or summon")
-        if ab.get("kind") == "summon" and (ab.get("summon") or {}).get("kind") not in (c.wild or {}):
-            errors.append(f"ability {aid}: a summon names a wild kind that does not exist: {(ab.get('summon') or {}).get('kind')}")
+        if ab.get("kind") == "summon":
+            call = ab.get("summon") or {}
+            if "line" in call:   # a summoner's own line: a stage of a monster line (G12 T6: a queen calls the stages of her line)
+                stages = {s.get("id") for s in ((c.monsters or {}).get(call["line"]) or {}).get("stages", [])}
+                if call.get("stage") not in stages:
+                    errors.append(f"ability {aid}: a summon names a line stage that does not exist: {call.get('line')}/{call.get('stage')}")
+            elif call.get("kind") not in (c.wild or {}):
+                errors.append(f"ability {aid}: a summon names a wild kind that does not exist: {call.get('kind')}")
         if ab.get("kind") == "damage" and ab.get("type") not in types:
             errors.append(f"ability {aid}: unknown damage type {ab.get('type')}")
         if ab.get("stat") not in ("STR", "DEX", "CON", "INT", "WIS", "CHA"):

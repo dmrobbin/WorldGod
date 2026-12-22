@@ -19,8 +19,17 @@ lines:
       label: Larva
       rating: F
       cost: 0
-      essence: 6
+      essence: 8
       skills:
+      - id: brood_gnaw
+        label: Brood Gnaw
+        kind: active
+        signature: true
+        action: brood_gnaw
+        ability: brood_gnaw
+        mp: 2
+        gear: any
+        description: Hits one enemy for piercing damage based on 0.8x Strength. The target bleeds for 2 damage a turn for 2 turns. Costs 2 mana.
       - id: brood_bite
         label: Brood Bite
         kind: active
@@ -28,7 +37,14 @@ lines:
         ability: quick_knife
         mp: 2
         gear: any
-        description: A quick bite that bleeds. Costs 2 mana.
+        description: Hits one enemy for piercing damage based on 0.9x Dexterity. The target bleeds for 2 damage a turn for 2 turns. Costs 2 mana.
+      - id: soft_hide
+        label: Soft Hide
+        kind: passive
+        effect:
+          dodge: 0.05
+        gear: any
+        description: "+5% dodge."
       branches:
       - marrow_brood/drone
       - spinner_brood/web_drone
@@ -47,13 +63,15 @@ lines:
       growth:
         STR: 1
       skills:
-      - id: hard_shell
-        label: Hard Shell
-        kind: passive
-        effect:
-          defence: 0.05
+      - id: drone_harden
+        label: Harden
+        kind: active
+        signature: true
+        action: drone_harden
+        ability: drone_harden
+        mp: 2
         gear: any
-        description: A hard shell that turns the odd blow. +5% defence.
+        description: Grants the caster a shield that absorbs 6 damage for 3 turns. Costs 2 mana.
       - id: lash
         label: Lash
         kind: active
@@ -61,31 +79,49 @@ lines:
         ability: raid_cut
         mp: 2
         gear: any
-        description: A slashing lash that bleeds the foe for two turns. Costs 2 mana.
+        description: Hits one enemy for slashing damage based on 1x Strength. The target bleeds for 2 damage a turn for 2 turns. Costs 2 mana.
+      - id: hard_shell
+        label: Hard Shell
+        kind: passive
+        effect:
+          defence: 0.05
+        gear: any
+        description: "+5% defence."
     - id: warrior
       label: Warrior
       rating: D
-      scale: 1.11   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
+      scale: 1.579   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 3
       requires:
         level: 12
         stats:
           STR: 8
         skills:
-        - hard_shell
+        - drone_harden
         age: 3
-      essence: 18
+      essence: 20
       growth:
         STR: 1
         CON: 1
       skills:
-      - id: chitin_plates
-        label: Chitin Plates
-        kind: passive
-        effect:
-          defence: 0.07
+      - id: brood_challenge
+        label: Brood Challenge
+        kind: active
+        signature: true
+        action: brood_challenge
+        ability: brood_challenge
+        mp: 3
         gear: any
-        description: Plates of chitin that turn blows. +7% defence.
+        description: Grants the caster a taunt that makes enemies attack this fighter for 2 turns. Costs 3 mana.
+      - id: brood_rend
+        label: Brood Rend
+        kind: active
+        level: 16
+        action: brood_rend
+        ability: brood_rend
+        mp: 3
+        gear: any
+        description: Hits one enemy for slashing damage based on 1.2x Strength. The target bleeds for 2 damage a turn for 3 turns. Costs 3 mana.
       - id: brood_crush
         label: Brood Crush
         kind: active
@@ -93,42 +129,59 @@ lines:
         ability: power_strike
         mp: 3
         gear: any
-        description: A heavy blow with the whole body. Costs 3 mana.
+        description: Hits one enemy for bludgeoning damage based on 1.6x Strength. Costs 3 mana.
+      - id: chitin_plates
+        label: Chitin Plates
+        kind: passive
+        effect:
+          defence: 0.07
+        gear: any
+        description: "+7% defence."
     - id: spitter
       label: Spitter
       rating: C
-      scale: 1.03   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
+      scale: 1.076   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 10
       requires:
         level: 22
         stats:
           CON: 10
         skills:
-        - chitin_plates
+        - brood_challenge
         age: 3
-      essence: 26
+      essence: 30
+      row: back   # the G11 rule: every damaging active is a spell or ranged, or the stage breathes (monsters.stage_row)
       growth:
         CON: 1
       skills:
+      - id: brood_acid_spray
+        label: Acid Spray
+        kind: active
+        signature: true
+        action: brood_acid_spray
+        ability: brood_acid_spray
+        mp: 8
+        gear: any
+        description: Hits all enemies for poison damage based on 0.8x Constitution. Each target takes 1.5 poison damage a turn for 2 turns. Repeat doses add up. Costs 8 mana.
+      - id: venom_spit
+        label: Venom Spit
+        kind: active
+        action: venom_spit
+        ability: brood_spit
+        mp: 4
+        gear: any
+        description: Hits one enemy for poison damage based on 1.3x Constitution. The target takes 2 poison damage a turn for 3 turns. Repeat doses add up. Costs 4 mana.
       - id: thick_ichor
         label: Thick Ichor
         kind: passive
         effect:
           ward: 0.05
         gear: any
-        description: Ichor that thickens and turns the venom aside. +5% ward.
-      - id: venom_spit
-        label: Venom Spit
-        kind: active
-        action: venom_spit
-        ability: venomous_hex
-        mp: 9
-        gear: any
-        description: A spit of venom that poisons the foe for three turns. Costs 9 mana.
+        description: "+5% ward."
     - id: guardian
       label: Guardian
       rating: B
-      scale: 0.94   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
+      scale: 0.968   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 20
       requires:
         level: 35
@@ -136,20 +189,31 @@ lines:
           STR: 14
           CON: 13
         skills:
-        - venom_spit
+        - brood_acid_spray
         age: 4
-      essence: 36
+      essence: 40
       growth:
         STR: 2
         CON: 2
       skills:
-      - id: carapace
-        label: Carapace
-        kind: passive
-        effect:
-          defence: 0.12
+      - id: brood_bulwark
+        label: Bulwark
+        kind: active
+        signature: true
+        action: brood_bulwark
+        ability: brood_bulwark
+        mp: 5
         gear: any
-        description: A thick carapace that turns most blows. +12% defence.
+        description: Grants the caster a guard that takes the blows aimed at allies for 3 turns and a shield that absorbs 10 damage for 3 turns. Costs 5 mana.
+      - id: shell_burst
+        label: Shell Burst
+        kind: active
+        level: 42
+        action: shell_burst
+        ability: brood_shell_burst
+        mp: 6
+        gear: any
+        description: Hits all enemies for force damage based on 0.7x Constitution. Costs 6 mana.
       - id: brood_slam
         label: Brood Slam
         kind: active
@@ -157,11 +221,18 @@ lines:
         ability: crushing_shove
         mp: 4
         gear: any
-        description: A slam that stuns the foe for two turns. Costs 4 mana.
+        description: Hits one enemy for bludgeoning damage based on 1.2x Strength. The target is stunned for 2 turns. Costs 4 mana.
+      - id: carapace
+        label: Carapace
+        kind: passive
+        effect:
+          defence: 0.12
+        gear: any
+        description: "+12% defence."
     - id: queens_guard
       label: Queen's guard
       rating: A
-      scale: 0.67   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
+      scale: 0.68   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 40
       requires:
         level: 50
@@ -169,7 +240,7 @@ lines:
           CON: 18
           STR: 16
         skills:
-        - brood_slam
+        - brood_bulwark
         age: 5
       essence: 60
       growth:
@@ -177,25 +248,54 @@ lines:
         STR: 2
         INT: 1
       skills:
+      - id: swarm_sweep
+        label: Swarm Sweep
+        kind: active
+        signature: true
+        action: swarm_sweep
+        ability: brood_swarm_sweep
+        mp: 5
+        gear: any
+        description: Hits all enemies for slashing damage based on 1x Strength. Costs 5 mana.
+      - id: call_the_brood
+        label: Call the Brood
+        kind: active
+        action: call_the_brood
+        ability: call_the_brood
+        mp: 6
+        gear: any
+        description: "Calls up to 2 creatures of drones to the caster's side, at 50% of the caster's level; at most 2 at once. Costs 6 mana."
+      - id: queens_fury
+        label: "Queen's Fury"
+        kind: passive
+        effect: {}
+        phase:
+          below: 0.5
+          status: haste
+          turns: 6
+          amount: 0.3
+          text: "shrieks, and the swarm quickens"
+        gear: any
+        description: "The first time hit points fall to 50%, this fighter gains 30% more speed for 6 turns. Once a fight."
+      - id: queens_resolve
+        label: "Queen's Resolve"
+        kind: passive
+        level: 56
+        effect:
+          defence: 0.06
+        gear: any
+        description: "+6% defence."
       - id: brood_mind
         label: Brood Mind
         kind: passive
         effect:
           strength: 0.08
         gear: any
-        description: The brood's will steadies the guard. +8% strength.
-      - id: swarm_sweep
-        label: Swarm Sweep
-        kind: active
-        action: swarm_sweep
-        ability: scythe_swing
-        mp: 2
-        gear: any
-        description: A sweep that strikes all foes. Costs 2 mana.
+        description: "+8% strength."
     - id: brood_sovereign
       label: Brood sovereign
       rating: A
-      scale: 0.61   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
+      scale: 0.422   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 80
       requires:
         level: 60
@@ -211,21 +311,49 @@ lines:
         STR: 3
         INT: 2
       skills:
-      - id: sovereign_will
-        label: Sovereign Will
+      - id: sovereign_cry
+        label: "Sovereign's Cry"
+        kind: active
+        signature: true
+        action: sovereign_cry
+        ability: sovereign_cry
+        mp: 8
+        gear: any
+        description: Hits all enemies for force damage based on 0.9x Strength. Each target is afraid for 2 turns. Costs 8 mana.
+      - id: sovereigns_court
+        label: "Sovereign's Court"
+        kind: active
+        action: sovereigns_court
+        ability: sovereigns_court
+        mp: 10
+        gear: any
+        description: "Calls up to 2 creatures of warriors to the caster's side, at 60% of the caster's level; at most 2 at once. Costs 10 mana."
+      - id: sovereign_rise
+        label: "Sovereign's Rise"
+        kind: passive
+        effect: {}
+        phase:
+          below: 0.4
+          status: regenerate
+          turns: 5
+          amount: 8
+          text: "rises, and its wounds begin to close"
+        gear: any
+        description: "The first time hit points fall to 40%, this fighter gains 8 hit points back each turn for 5 turns. Once a fight."
+      - id: sovereign_resolve
+        label: "Sovereign's Resolve"
         kind: passive
         effect:
-          strength: 0.10
+          strength: 0.1
         gear: any
-        description: The whole brood's will is in the sovereign's arm. +10% strength.
-      - id: brood_cry
-        label: Brood Cry
-        kind: active
-        action: brood_cry
-        ability: dissonance
-        mp: 4
+        description: "+10% strength."
+      - id: sovereign_carapace
+        label: "Sovereign's Carapace"
+        kind: passive
+        effect:
+          defence: 0.1
         gear: any
-        description: A cry that every ear in the nest answers, striking all foes. Costs 4 mana.
+        description: "+10% defence."
   spinner_brood:
     label: Spinner brood
     family: brood
@@ -242,68 +370,73 @@ lines:
           WIS: 5
         age: 2
       essence: 12
+      row: back   # the G11 rule: every damaging active is a spell or ranged, or the stage breathes (monsters.stage_row)
       growth:
         WIS: 1
       skills:
-      - id: spit_silk
-        label: Spit Silk
+      - id: spit_web
+        label: Spit Web
         kind: active
-        ability: hex
-        action: spit_silk
+        signature: true
+        action: spit_web
+        ability: spit_web
         mp: 3
         gear: any
-        description: A thread of silk that weakens the foe for two turns. Costs 3 mana.
+        description: Hits one enemy for force damage based on 0.9x Dexterity. The target is rooted for 1 turn. Costs 3 mana.
       - id: spinner_thread
         label: Spinner Thread
         kind: passive
         effect:
-          dodge: 0.02
+          dodge: 0.05
         gear: any
-        description: Hangs on a thread to slip a blow. +2% dodge.
+        description: "+5% dodge."
     - id: silk_spinner
       label: Silk Spinner
       rating: D
-      scale: 1.9   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
+      scale: 1.616   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 3
       requires:
         level: 12
         stats:
           WIS: 8
         skills:
-        - spit_silk
+        - spit_web
         age: 3
-      essence: 18
+      essence: 22
+      row: back   # the G11 rule: every damaging active is a spell or ranged, or the stage breathes (monsters.stage_row)
       growth:
         WIS: 1
         CON: 1
       skills:
-      - id: silk_veil
-        label: Silk Veil
-        kind: passive
-        effect:
-          ward: 0.04
+      - id: silk_snare
+        label: Silk Snare
+        kind: active
+        signature: true
+        action: silk_snare
+        ability: silk_snare
+        mp: 6
         gear: any
-        description: A veil of silk that turns magic aside. +4% ward.
+        description: "Hits all enemies for force damage based on 0.5x Dexterity. Each target is slowed by 30% for 2 turns. Costs 6 mana."
       - id: web_bind
         label: Web Bind
         kind: active
-        ability: hex
         action: web_bind
+        ability: hex
         mp: 3
         gear: any
-        upgrade_of: spit_silk
-        description: A binding web that weakens the foe for two turns. Costs 3 mana.
-      - id: spinner_silk
-        label: Spinner Silk
+        description: "Hits one enemy for necrotic damage based on 0.8x Wisdom. The target deals 25% less damage for 2 turns. Costs 3 mana."
+      - id: silk_veil_ward
+        label: Silk Veil
         kind: passive
+        level: 16
         effect:
-          defence: 0.03
+          ward: 0.05
         gear: any
-        description: Layers of silk. +3% defence.
+        description: "+5% ward."
     - id: venom_weaver
       label: Venom Weaver
       rating: C
-      scale: 1.52   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
+      scale: 1.372   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 10
       requires:
         level: 22
@@ -311,31 +444,49 @@ lines:
           WIS: 11
           INT: 8
         skills:
-        - web_bind
+        - silk_snare
         age: 3
-      essence: 26
+      essence: 30
+      row: back   # the G11 rule: every damaging active is a spell or ranged, or the stage breathes (monsters.stage_row)
       growth:
         INT: 1
       skills:
-      - id: spinners_patience
-        label: Spinner's Patience
-        kind: passive
-        effect:
-          strength: 0.04
+      - id: silencing_thread
+        label: Silencing Thread
+        kind: active
+        signature: true
+        action: silencing_thread
+        ability: silencing_thread
+        mp: 4
         gear: any
-        description: A patient web lets the weaver strike true. +4% strength.
+        description: Hits one enemy with a psychic hex. The target is silenced for 2 turns. Costs 4 mana.
       - id: weaver_venom
         label: Weaver Venom
         kind: active
-        ability: venomous_hex
         action: weaver_venom
-        mp: 9
+        ability: venom_web
+        mp: 5
         gear: any
-        description: A venom in the silk that poisons the foe for three turns. Costs 9 mana.
+        description: Hits one enemy for poison damage based on 1.4x Dexterity. The target takes 2 poison damage a turn for 3 turns. Repeat doses add up. Costs 5 mana.
+      - id: weavers_silk
+        label: "Weaver's Silk"
+        kind: passive
+        effect:
+          ward: 0.06
+        gear: any
+        description: "+6% ward."
+      - id: weaver_resolve
+        label: "Weaver's Resolve"
+        kind: passive
+        level: 28
+        effect:
+          defence: 0.05
+        gear: any
+        description: "+5% defence."
     - id: web_matriarch
       label: Web Matriarch
       rating: B
-      scale: 1.3   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
+      scale: 1.074   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 20
       requires:
         level: 35
@@ -343,37 +494,46 @@ lines:
           WIS: 13
           INT: 14
         skills:
-        - weaver_venom
+        - silencing_thread
         age: 4
-      essence: 36
+      essence: 44
+      row: back   # the G11 rule: every damaging active is a spell or ranged, or the stage breathes (monsters.stage_row)
       growth:
         INT: 2
         WIS: 2
       skills:
+      - id: matriarch_cage
+        label: Cage of Silk
+        kind: active
+        signature: true
+        action: matriarch_cage
+        ability: matriarch_cage
+        mp: 10
+        gear: any
+        description: Hits all enemies for force damage based on 1x Dexterity. Each target is rooted for 1 turn. Costs 10 mana.
+      - id: hatch_spiderlings
+        label: Hatch Spiderlings
+        kind: active
+        action: hatch_spiderlings
+        ability: hatch_spiderlings
+        mp: 6
+        gear: any
+        description: "Calls up to 2 creatures of web drones to the caster's side, at 50% of the caster's level; at most 2 at once. Costs 6 mana."
+      - id: matriarch_ward
+        label: "Matriarch's Ward"
+        kind: passive
+        level: 42
+        effect:
+          defence: 0.06
+        gear: any
+        description: "+6% defence."
       - id: web_mind
         label: Web Mind
         kind: passive
         effect:
           ward: 0.06
         gear: any
-        description: A mind spread through the web. +6% ward.
-      - id: matriarch_cage
-        label: Matriarch Cage
-        kind: active
-        ability: greater_hex
-        action: matriarch_cage
-        mp: 5
-        gear: any
-        description: A cage of curse that weakens the foe and leaves it open to blows. Costs 5 mana.
-      - id: spinner_web_snare
-        label: Spinner Web Snare
-        kind: active
-        ability: hex
-        action: spinner_web_snare
-        mp: 3
-        gear: any
-        upgrade_of: web_bind
-        description: A web of hexes that weakens the foe. Costs 3 mana.
+        description: "+6% ward."
   stalker_brood:
     label: Stalker brood
     family: brood
@@ -393,56 +553,74 @@ lines:
       growth:
         DEX: 1
       skills:
+      - id: ichor_spray
+        label: Ichor Spray
+        kind: active
+        signature: true
+        action: ichor_spray
+        ability: ichor_spray
+        mp: 3
+        gear: any
+        description: Hits one enemy for force damage based on 0.7x Dexterity. The target is blinded for 2 turns. Costs 3 mana.
       - id: quick_bite
         label: Quick Bite
         kind: active
-        ability: quick_knife
         action: quick_bite
+        ability: quick_knife
         mp: 2
         gear: any
-        description: A quick bite that bleeds the foe for two turns. Costs 2 mana.
+        description: Hits one enemy for piercing damage based on 0.9x Dexterity. The target bleeds for 2 damage a turn for 2 turns. Costs 2 mana.
     - id: lurker
       label: Lurker
       rating: D
-      scale: 1.05   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
+      scale: 1.114   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 3
       requires:
         level: 12
         stats:
           DEX: 8
         skills:
-        - quick_bite
+        - ichor_spray
         age: 3
-      essence: 18
+      essence: 22
       growth:
         DEX: 1
       skills:
+      - id: lurk_strike
+        label: Lurk Strike
+        kind: active
+        signature: true
+        action: lurk_strike
+        ability: lurk_strike
+        mp: 4
+        gear: any
+        description: "Hits one enemy for piercing damage based on 1.4x Dexterity. The target is marked: the next hit within 2 turns deals 40% more damage. Costs 4 mana."
+      - id: shadow_cloak
+        label: Shadow Cloak
+        kind: passive
+        effect:
+          dodge: 0.06
+        gear: any
+        description: "+6% dodge."
+      - id: stalker_instinct
+        label: Stalker Instinct
+        kind: passive
+        level: 16
+        effect:
+          crit_chance: 0.05
+        gear: any
+        description: "+5% crit chance."
       - id: lurk
         label: Lurk
         kind: passive
         effect:
           defence: 0.05
         gear: any
-        description: Still in the grass, hard to find. +5% defence.
-      - id: pounce
-        label: Pounce
-        kind: active
-        ability: ambush
-        action: pounce
-        mp: 3
-        gear: any
-        description: A pounce from cover that bleeds the foe. Costs 3 mana.
-      - id: stalker_shade
-        label: Stalker Shade
-        kind: passive
-        effect:
-          dodge: 0.03
-        gear: any
-        description: Keeps to the shadows. +3% dodge.
+        description: "+5% defence."
     - id: ambusher
       label: Ambusher
       rating: C
-      scale: 0.97   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
+      scale: 1.209   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 10
       requires:
         level: 22
@@ -450,38 +628,48 @@ lines:
           DEX: 11
           STR: 8
         skills:
-        - pounce
+        - lurk_strike
         age: 3
-      essence: 26
+      essence: 30
       growth:
         STR: 1
       skills:
+      - id: predators_rush
+        label: "Predator's Rush"
+        kind: active
+        signature: true
+        action: predators_rush
+        ability: predators_rush
+        mp: 5
+        gear: any
+        description: "Grants the caster 40% more speed for 3 turns. Costs 5 mana."
+      - id: ambush_kill
+        label: Ambush Kill
+        kind: active
+        action: ambush_kill
+        ability: assassin_strike
+        mp: 4
+        gear: any
+        description: "Hits one enemy for piercing damage based on 2x Dexterity. The target is marked: the next hit within 1 turn deals 50% more damage. Costs 4 mana."
+      - id: stalker_hush
+        label: "Stalker's Hush"
+        kind: passive
+        level: 28
+        effect:
+          crit_chance: 0.06
+        gear: any
+        description: "+6% crit chance."
       - id: ambush_reflex
         label: Ambush Reflex
         kind: passive
         effect:
           strength: 0.05
         gear: any
-        description: The ambusher strikes the moment the foe turns. +5% strength.
-      - id: ambush_kill
-        label: Ambush Kill
-        kind: active
-        ability: assassin_strike
-        action: ambush_kill
-        mp: 4
-        gear: any
-        description: A killing strike from cover that marks the foe for the next blow. Costs 4 mana.
-      - id: stalker_hush
-        label: Stalker Hush
-        kind: passive
-        effect:
-          crit_chance: 0.03
-        gear: any
-        description: Strikes unseen. +3% critical chance.
+        description: "+5% strength."
     - id: reaper
       label: Reaper
       rating: B
-      scale: 0.85   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
+      scale: 0.734   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 20
       requires:
         level: 35
@@ -489,37 +677,45 @@ lines:
           DEX: 14
           STR: 10
         skills:
-        - ambush_kill
+        - predators_rush
         age: 4
-      essence: 36
+      essence: 42
       growth:
         DEX: 2
         STR: 1
       skills:
+      - id: reaper_harvest
+        label: Harvest
+        kind: active
+        signature: true
+        action: reaper_harvest
+        ability: reaper_harvest
+        mp: 8
+        gear: any
+        description: "Hits all enemies for piercing damage based on 1x Dexterity. Each target is marked: the next hit within 2 turns deals 35% more damage. Costs 8 mana."
+      - id: reaper_mark
+        label: Reaper Mark
+        kind: active
+        action: reaper_mark
+        ability: mark_for_death
+        mp: 6
+        gear: any
+        description: "Hits one enemy for piercing damage based on 2.8x Dexterity. The target is marked: the next hit within 2 turns deals 60% more damage. Costs 6 mana."
+      - id: reaper_shadowstep
+        label: "Reaper's Shadowstep"
+        kind: passive
+        level: 42
+        effect:
+          dodge: 0.06
+        gear: any
+        description: "+6% dodge."
       - id: reapers_cloak
-        label: Reaper's Cloak
+        label: "Reaper's Cloak"
         kind: passive
         effect:
           defence: 0.08
         gear: any
-        description: A cloak of shadow that turns the blow. +8% defence.
-      - id: reaper_mark
-        label: Reaper Mark
-        kind: active
-        ability: mark_for_death
-        action: reaper_mark
-        mp: 6
-        gear: any
-        description: A mark that makes the foe the next target of every blow. Costs 6 mana.
-      - id: stalker_prey
-        label: Stalker Prey
-        kind: active
-        ability: mark_for_death
-        action: stalker_prey
-        mp: 4
-        gear: any
-        upgrade_of: reaper_mark
-        description: Marks the foe for a deadly strike. Costs 4 mana.
+        description: "+8% defence."
   burrower_brood:
     label: Burrower brood
     family: brood
@@ -539,64 +735,68 @@ lines:
       growth:
         CON: 1
       skills:
+      - id: grub_burrow
+        label: Burrow
+        kind: active
+        signature: true
+        action: grub_burrow
+        ability: grub_burrow
+        mp: 2
+        gear: any
+        description: Grants the caster a shield that absorbs 4 damage for 3 turns. Costs 2 mana.
       - id: dig_bite
         label: Dig Bite
         kind: active
-        ability: pick_strike
         action: dig_bite
+        ability: pick_strike
         mp: 2
         gear: any
-        description: A blow with the digging jaws. Costs 2 mana.
-      - id: burrower_dig
-        label: Burrower Dig
-        kind: passive
-        effect:
-          defence: 0.02
-        gear: any
-        description: Hardened by digging. +2% defence.
+        description: Hits one enemy for bludgeoning damage based on 1x Strength. Costs 2 mana.
     - id: mound_back
       label: Mound Back
       rating: D
-      scale: 1.16   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
+      scale: 0.931   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 3
       requires:
         level: 12
         stats:
           CON: 8
         skills:
-        - dig_bite
+        - grub_burrow
         age: 3
-      essence: 18
+      essence: 22
       growth:
         CON: 1
         STR: 1
       skills:
+      - id: mound_quake
+        label: Mound Quake
+        kind: active
+        signature: true
+        action: mound_quake
+        ability: mound_quake
+        mp: 5
+        gear: any
+        description: "Hits all enemies for bludgeoning damage based on 0.8x Strength. Each target is slowed by 30% for 2 turns. Costs 5 mana."
+      - id: mound_shove
+        label: Mound Shove
+        kind: active
+        action: mound_shove
+        ability: shove
+        mp: 2
+        gear: any
+        description: Hits one enemy for bludgeoning damage based on 0.8x Strength. The target is stunned for 1 turn. Costs 2 mana.
       - id: mound_hide
         label: Mound Hide
         kind: passive
         effect:
           defence: 0.08
         gear: any
-        description: A hide thick as earth. +8% defence.
-      - id: mound_shove
-        label: Mound Shove
-        kind: active
-        ability: shove
-        action: mound_shove
-        mp: 2
-        gear: any
-        description: 'A shove that knocks the foe off balance: it loses its next turn. Costs 2 mana.'
-      - id: burrower_mound
-        label: Burrower Mound
-        kind: passive
-        effect:
-          attack: 0.03
-        gear: any
-        description: Bursts up under a foe. +3% attack.
+        description: "+8% defence."
     - id: tunneler
       label: Tunneler
       rating: C
-      scale: 1.08   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
+      scale: 0.665   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 10
       requires:
         level: 22
@@ -604,31 +804,48 @@ lines:
           CON: 11
           STR: 8
         skills:
-        - mound_shove
+        - mound_quake
         age: 3
-      essence: 26
+      essence: 30
       growth:
         STR: 1
       skills:
+      - id: cave_in
+        label: Cave-In
+        kind: active
+        signature: true
+        action: cave_in
+        ability: cave_in
+        mp: 6
+        gear: any
+        description: Hits all enemies for bludgeoning damage based on 0.8x Strength. Each target is blinded for 2 turns. Costs 6 mana.
+      - id: tunnel_rush
+        label: Tunnel Rush
+        kind: active
+        action: tunnel_rush
+        ability: crushing_shove
+        mp: 4
+        gear: any
+        description: Hits one enemy for bludgeoning damage based on 1.2x Strength. The target is stunned for 2 turns. Costs 4 mana.
+      - id: packed_earth
+        label: Packed Earth
+        kind: passive
+        level: 28
+        effect:
+          defence: 0.06
+        gear: any
+        description: "+6% defence."
       - id: earth_bones
         label: Earth Bones
         kind: passive
         effect:
           strength: 0.05
         gear: any
-        description: Bones like stone. +5% strength.
-      - id: tunnel_rush
-        label: Tunnel Rush
-        kind: active
-        ability: crushing_shove
-        action: tunnel_rush
-        mp: 4
-        gear: any
-        description: A rush from underground that stuns the foe for two turns. Costs 4 mana.
+        description: "+5% strength."
     - id: rockjaw
       label: Rockjaw
       rating: B
-      scale: 0.95   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
+      scale: 0.729   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 20
       requires:
         level: 35
@@ -636,38 +853,47 @@ lines:
           CON: 14
           STR: 12
         skills:
-        - tunnel_rush
+        - cave_in
         age: 4
-      essence: 36
+      essence: 44
       growth:
         CON: 2
         STR: 1
       skills:
+      - id: stone_challenge
+        label: Stone Challenge
+        kind: active
+        signature: true
+        action: stone_challenge
+        ability: stone_challenge
+        mp: 6
+        gear: any
+        description: Grants the caster a taunt that makes enemies attack this fighter for 3 turns and a shield that absorbs 10 damage for 3 turns. Costs 6 mana.
+      - id: grinding_jaws
+        label: Grinding Jaws
+        kind: active
+        level: 42
+        action: grinding_jaws
+        ability: grinding_jaws
+        mp: 4
+        gear: any
+        description: Hits one enemy for slashing damage based on 1.3x Strength. The target bleeds for 2 damage a turn for 3 turns. Costs 4 mana.
+      - id: rockjaw_crush
+        label: Rockjaw Crush
+        kind: active
+        action: rockjaw_crush
+        ability: crushing_shove
+        mp: 4
+        upgrade_of: tunnel_rush
+        gear: any
+        description: Hits one enemy for bludgeoning damage based on 1.2x Strength. The target is stunned for 2 turns. Costs 4 mana.
       - id: stone_hide
         label: Stone Hide
         kind: passive
         effect:
           defence: 0.1
         gear: any
-        description: A hide that stone cannot break. +10% defence.
-      - id: rockjaw_crush
-        label: Rockjaw Crush
-        kind: active
-        ability: crushing_shove
-        action: rockjaw_crush
-        mp: 4
-        gear: any
-        upgrade_of: tunnel_rush
-        description: A crushing bite that stuns the foe for two turns. Costs 4 mana.
-      - id: burrower_surge
-        label: Burrower Surge
-        kind: active
-        ability: pick_strike
-        action: burrower_surge
-        mp: 3
-        gear: any
-        upgrade_of: dig_bite
-        description: A heavy strike from below. Costs 3 mana.
+        description: "+10% defence."
   undead_spirit:
     label: Undead spirit
     family: undead
@@ -678,84 +904,50 @@ lines:
       label: Spirit
       rating: F
       cost: 0
-      essence: 6
+      essence: 11
+      row: back   # the G11 rule: every damaging active is a spell or ranged, or the stage breathes (monsters.stage_row)
       branches:
       - zombie/zombie
       - skeleton/skeleton
       skills:
+      - id: spirit_wail
+        label: Spirit Wail
+        kind: active
+        signature: true
+        action: spirit_wail
+        ability: spirit_wail
+        mp: 3
+        gear: any
+        description: Hits one enemy for psychic damage based on 1.35x Wisdom. The target is afraid for 1 turn. Costs 3 mana.
       - id: chill_touch
         label: Chill Touch
         kind: active
-        ability: hex
         action: chill_touch
+        ability: hex
         mp: 3
         gear: any
-        description: A cold touch that weakens the living for two turns. Costs 3 mana.
+        description: "Hits one enemy for necrotic damage based on 0.8x Wisdom. The target deals 25% less damage for 2 turns. Costs 3 mana."
       - id: undead_shroud
         label: Undead Shroud
         kind: passive
         effect:
-          dodge: 0.05
+          dodge: 0.09
         gear: any
-        description: A shroud that slips past blows.
-      - id: undead_chill
-        label: Undead Chill
-        kind: passive
-        effect:
-          defence: 0.02
-        gear: any
-        description: A cold that numbs the edges of a blow. +2% defence.
-      - id: undead_fading
-        label: Undead Fading
-        kind: passive
-        effect:
-          dodge: 0.04
-        gear: any
-        description: Fades out of the way of a swing.
-      - id: undead_restless
-        label: Undead Restless
-        kind: passive
-        effect:
-          attack: 0.03
-        gear: any
-        description: Restless energy in every blow. +3% attack.
-      - id: undead_wail
-        label: Undead Wail
-        kind: active
-        ability: greater_hex
-        action: undead_wail
-        mp: 5
-        gear: any
-        description: A wail that saps the foe's strength and lays them open to the next blow. Costs 5 mana.
-      - id: undead_grave_cold
-        label: Undead Grave Cold
-        kind: active
-        ability: garrote
-        action: undead_grave_cold
-        mp: 2
-        gear: any
-        description: A cold grip that strangles the foe.
-      - id: undead_haunting
-        label: Undead Haunting
-        kind: passive
-        effect:
-          crit_chance: 0.03
-        gear: any
-        description: Strikes from unseen angles. +3% critical chance.
+        description: "+9% dodge."
       - id: undead_spectral_hold
         label: Undead Spectral Hold
         kind: passive
         effect:
-          defence: 0.03
+          defence: 0.05
         gear: any
-        description: A spectral hold on the body. +3% defence.
-      - id: undead_unfinished
-        label: Undead Unfinished
+        description: "+5% defence."
+      - id: undead_restless
+        label: Undead Restless
         kind: passive
         effect:
-          attack: 0.02
+          attack: 0.05
         gear: any
-        description: Refuses to be laid to rest. +2% attack.
+        description: "+5% attack."
   zombie:
     label: Zombie
     family: undead
@@ -768,96 +960,91 @@ lines:
       cost: 0
       essence: 12
       skills:
-      - id: shamble
-        label: Shamble
-        kind: passive
-        effect:
-          defence: 0.03
+      - id: rotting_grasp
+        label: Rotting Grasp
+        kind: active
+        signature: true
+        action: rotting_grasp
+        ability: rotting_grasp
+        mp: 2
         gear: any
-        description: A body that keeps coming. +3% defence.
+        description: "Hits one enemy for bludgeoning damage based on 1x Strength. The target is slowed by 30% for 2 turns. Costs 2 mana."
       - id: zombie_drag
         label: Zombie Drag
         kind: active
-        ability: shove
         action: zombie_drag
+        ability: shove
         mp: 2
         gear: any
-        description: A slow drag that knocks the foe back. Costs 2 mana.
-      - id: zombie_rot
-        label: Zombie Rot
+        description: Hits one enemy for bludgeoning damage based on 0.8x Strength. The target is stunned for 1 turn. Costs 2 mana.
+      - id: dead_flesh
+        label: Dead Flesh
         kind: passive
         effect:
-          attack: 0.02
+          defence: 0.06
         gear: any
-        description: Rotting flesh strikes harder. +2% attack.
-      - id: zombie_sway
-        label: Zombie Sway
-        kind: passive
-        effect:
-          dodge: 0.02
-        gear: any
-        description: Sways out of a blow. +2% dodge.
+        description: "+6% defence."
     - id: zombie_hunk
       label: Zombie hunk
       rating: D
-      scale: 0.97   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
+      scale: 0.767   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 8
       requires:
         level: 12
         stats:
           CON: 8
         skills:
-        - shamble
+        - rotting_grasp
         age: 3
-      essence: 18
+      essence: 22
       growth:
         CON: 1
       skills:
+      - id: rot_cloud
+        label: Rot Cloud
+        kind: active
+        signature: true
+        action: rot_cloud
+        ability: rot_cloud
+        mp: 5
+        gear: any
+        description: Hits all enemies for poison damage based on 0.5x Constitution. Each target takes 1 poison damage a turn for 2 turns. Repeat doses add up. Costs 5 mana.
+      - id: hunk_slam
+        label: Hunk Slam
+        kind: active
+        action: hunk_slam
+        ability: shove
+        mp: 2
+        upgrade_of: zombie_drag
+        gear: any
+        description: Hits one enemy for bludgeoning damage based on 0.8x Strength. The target is stunned for 1 turn. Costs 2 mana.
+      - id: zombie_hunk_stomp
+        label: Zombie Hunk Stomp
+        kind: active
+        action: zombie_hunk_stomp
+        ability: power_strike
+        mp: 3
+        gear: any
+        description: Hits one enemy for bludgeoning damage based on 1.6x Strength. Costs 3 mana.
+      - id: lumbering_will
+        label: Lumbering Will
+        kind: passive
+        effect: {}
+        phase:
+          below: 0.35
+          status: regenerate
+          turns: 4
+          amount: 5
+          text: "shudders, and the flesh knits"
+        gear: any
+        description: "The first time hit points fall to 35%, this fighter gains 5 hit points back each turn for 4 turns. Once a fight."
       - id: hunk_bulk
         label: Hunk Bulk
         kind: passive
         effect:
-          defence: 0.08
+          defence: 0.13
         gear: any
-        description: A bulk of rotting flesh. +8% defence.
-      - id: hunk_slam
-        label: Hunk Slam
-        kind: active
-        ability: shove
-        action: hunk_slam
-        mp: 2
-        gear: any
-        upgrade_of: zombie_drag
-        description: 'A heavy shove that knocks the foe off balance: it loses its next turn. Costs 2 mana.'
-      - id: zombie_hunk_stomp
-        label: Zombie Hunk Stomp
-        kind: active
-        ability: power_strike
-        action: zombie_hunk_stomp
-        mp: 3
-        gear: any
-        description: A heavy stomp. Costs 3 mana.
-      - id: zombie_hunk_stretch
-        label: Zombie Hunk Stretch
-        kind: passive
-        effect:
-          defence: 0.03
-        gear: any
-        description: Thick, tough flesh. +3% defence.
-      - id: zombie_hunk_lurch
-        label: Zombie Hunk Lurch
-        kind: passive
-        effect:
-          attack: 0.03
-        gear: any
-        description: Lurches into each blow. +3% attack.
-      - id: zombie_hunk_stiff
-        label: Zombie Hunk Stiff
-        kind: passive
-        effect:
-          defence: 0.02
-        gear: any
-        description: Stiffens on impact. +2% defence.
+        description: "+13% defence."
   skeleton:
     label: Skeleton
     family: undead
@@ -870,62 +1057,82 @@ lines:
       cost: 0
       essence: 12
       skills:
+      - id: bone_rattle
+        label: Bone Rattle
+        kind: active
+        signature: true
+        action: bone_rattle
+        ability: bone_rattle
+        mp: 2
+        gear: any
+        description: Hits one enemy for force damage based on 0.7x Strength. The target is afraid for 1 turn. Costs 2 mana.
+      - id: bone_strike
+        label: Bone Strike
+        kind: active
+        action: bone_strike
+        ability: pick_strike
+        mp: 2
+        gear: any
+        description: Hits one enemy for bludgeoning damage based on 1x Strength. Costs 2 mana.
       - id: bone_guard
         label: Bone Guard
         kind: passive
         effect:
-          defence: 0.04
+          defence: 0.06
         gear: any
-        description: Bone that turns the blow. +4% defence.
-      - id: skel_rattle
-        label: Skel Rattle
-        kind: passive
-        effect:
-          dodge: 0.02
-        gear: any
-        description: Rattles out of a blow. +2% dodge.
-      - id: skel_bone
-        label: Skel Bone
-        kind: passive
-        effect:
-          defence: 0.02
-        gear: any
-        description: Bone that deflects. +2% defence.
+        description: "+6% defence."
     - id: skeleton_knight
       label: Skeleton knight
       rating: D
-      scale: 0.95   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
+      scale: 1.293   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 8
       requires:
         level: 12
         stats:
           STR: 8
         skills:
-        - bone_guard
+        - bone_rattle
         age: 3
-      essence: 18
+      essence: 22
       growth:
         STR: 1
       skills:
+      - id: knights_oath
+        label: "Knight's Oath"
+        kind: active
+        signature: true
+        action: knights_oath
+        ability: knights_oath
+        mp: 3
+        gear: any
+        description: Grants the caster a guard that takes the blows aimed at allies for 3 turns. Costs 3 mana.
       - id: oath_blade
         label: Oath Blade
         kind: active
-        ability: power_strike
         action: oath_blade
+        ability: power_strike
         mp: 3
         gear: any
-        description: A blow with a rusted blade. Costs 3 mana.
+        description: Hits one enemy for bludgeoning damage based on 1.6x Strength. Costs 3 mana.
+      - id: knights_resolve
+        label: "Knight's Resolve"
+        kind: passive
+        level: 16
+        effect:
+          ward: 0.06
+        gear: any
+        description: "+6% ward."
       - id: knight_shield
         label: Knight Shield
         kind: passive
         effect:
           defence: 0.06
-        gear: shield
-        description: A bone shield. +6% defence.
+        gear: any
+        description: "+6% defence."
     - id: skeleton_lord
       label: Skeleton lord
       rating: B
-      scale: 0.91   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
+      scale: 1.276   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 20
       requires:
         level: 35
@@ -933,50 +1140,45 @@ lines:
           STR: 14
           CON: 12
         skills:
-        - oath_blade
+        - knights_oath
         age: 4
-      essence: 36
+      essence: 40
       growth:
         STR: 2
         CON: 1
       skills:
+      - id: lords_command
+        label: "Lord's Command"
+        kind: active
+        signature: true
+        action: lords_command
+        ability: lords_command
+        mp: 7
+        gear: any
+        description: "Grants all allies 30% more speed for 2 turns. Costs 7 mana."
+      - id: bone_crush
+        label: Bone Crush
+        kind: active
+        action: bone_crush
+        ability: crushing_shove
+        mp: 4
+        gear: any
+        description: Hits one enemy for bludgeoning damage based on 1.2x Strength. The target is stunned for 2 turns. Costs 4 mana.
+      - id: lords_bulwark
+        label: "Lord's Bulwark"
+        kind: passive
+        level: 42
+        effect:
+          defence: 0.06
+        gear: any
+        description: "+6% defence."
       - id: lord_command
         label: Lord Command
         kind: passive
         effect:
           strength: 0.06
         gear: any
-        description: The lord's will steadies the dead. +6% strength.
-      - id: bone_crush
-        label: Bone Crush
-        kind: active
-        ability: crushing_shove
-        action: bone_crush
-        mp: 4
-        gear: any
-        description: A crushing blow that stuns the foe for two turns. Costs 4 mana.
-      - id: skel_strike
-        label: Skel Strike
-        kind: passive
-        effect:
-          attack: 0.03
-        gear: any
-        description: A lord's strength in each blow. +3% attack.
-      - id: skel_grip
-        label: Skel Grip
-        kind: passive
-        effect:
-          crit_chance: 0.02
-        gear: any
-        description: A bony grip. +2% critical chance.
-      - id: skel_bash
-        label: Skel Bash
-        kind: active
-        ability: shove
-        action: skel_bash
-        mp: 2
-        gear: any
-        description: A bony shove. Costs 2 mana.
+        description: "+6% strength."
   worm:
     label: Giant worm
     family: bug
@@ -989,96 +1191,70 @@ lines:
       cost: 0
       essence: 10
       skills:
+      - id: dirt_spray
+        label: Dirt Spray
+        kind: active
+        signature: true
+        action: dirt_spray
+        ability: dirt_spray
+        mp: 2
+        gear: any
+        description: Hits one enemy for bludgeoning damage based on 0.7x Strength. The target is blinded for 2 turns. Costs 2 mana.
       - id: burrow_bite
         label: Burrow Bite
         kind: active
-        ability: raid_cut
         action: burrow_bite
+        ability: raid_cut
         mp: 2
         gear: any
-        description: A bite that tears and bleeds. Costs 2 mana.
-      - id: worm_coil
-        label: Worm Coil
+        description: Hits one enemy for slashing damage based on 1x Strength. The target bleeds for 2 damage a turn for 2 turns. Costs 2 mana.
+      - id: worm_hide
+        label: Worm Hide
         kind: passive
         effect:
-          defence: 0.02
+          defence: 0.05
         gear: any
-        description: Coils tight around a blow. +2% defence.
-      - id: worm_tunnel
-        label: Worm Tunnel
-        kind: passive
-        effect:
-          dodge: 0.02
-        gear: any
-        description: Slips underground. +2% dodge.
-      - id: worm_bite
-        label: Worm Bite
-        kind: active
-        ability: quick_knife
-        action: worm_bite
-        mp: 2
-        gear: any
-        description: A quick, bleeding bite. Costs 2 mana.
+        description: "+5% defence."
     - id: bully_worm
       label: Bully worm
       rating: D
-      scale: 1.1   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
+      scale: 1.787   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 8
       requires:
         level: 12
         stats:
           CON: 8
         skills:
-        - burrow_bite
+        - dirt_spray
         age: 3
-      essence: 18
+      essence: 22
       growth:
         CON: 1
       skills:
+      - id: bully_taunt
+        label: Bully
+        kind: active
+        signature: true
+        action: bully_taunt
+        ability: bully_taunt
+        mp: 3
+        gear: any
+        description: Grants the caster a taunt that makes enemies attack this fighter for 2 turns. Costs 3 mana.
+      - id: bully_shove
+        label: Bully Shove
+        kind: active
+        action: bully_shove
+        ability: shove
+        mp: 2
+        gear: any
+        description: Hits one enemy for bludgeoning damage based on 0.8x Strength. The target is stunned for 1 turn. Costs 2 mana.
       - id: bully_hide
         label: Bully Hide
         kind: passive
         effect:
-          defence: 0.05
+          defence: 0.09
         gear: any
-        description: A hide of thick segments. +5% defence.
-      - id: bully_shove
-        label: Bully Shove
-        kind: active
-        ability: shove
-        action: bully_shove
-        mp: 2
-        gear: any
-        description: 'A shove that knocks the foe off balance: it loses its next turn. Costs 2 mana.'
-      - id: worm_bulk
-        label: Worm Bulk
-        kind: passive
-        effect:
-          defence: 0.04
-        gear: any
-        description: A thick, heavy body. +4% defence.
-      - id: worm_crush
-        label: Worm Crush
-        kind: active
-        ability: crushing_shove
-        action: worm_crush
-        mp: 4
-        gear: any
-        description: Crushes the foe underground. Costs 4 mana.
-      - id: worm_thresh
-        label: Worm Thresh
-        kind: passive
-        effect:
-          attack: 0.03
-        gear: any
-        description: Thrashes into each blow. +3% attack.
-      - id: worm_thick
-        label: Worm Thick
-        kind: passive
-        effect:
-          crit_chance: 0.02
-        gear: any
-        description: Hard to pierce. +2% critical chance.
+        description: "+9% defence."
   grasshopper:
     label: Giant grasshopper
     family: bug
@@ -1091,95 +1267,78 @@ lines:
       cost: 0
       essence: 10
       skills:
-      - id: grass_leap
-        label: Grass Leap
-        kind: passive
-        effect:
-          strength: 0.03
+      - id: spring
+        label: Spring
+        kind: active
+        signature: true
+        action: spring
+        ability: spring
+        mp: 2
         gear: any
-        description: A leap that carries the blow. +3% strength.
-      - id: hop_leap
-        label: Hop Leap
-        kind: passive
-        effect:
-          dodge: 0.03
-        gear: any
-        description: Springs out of the way. +3% dodge.
+        description: "Grants the caster 30% more speed for 2 turns. Costs 2 mana."
       - id: hop_kick
         label: Hop Kick
         kind: active
-        ability: pounce
         action: hop_kick
+        ability: pounce
         mp: 2
         gear: any
-        description: A leaping kick. Costs 2 mana.
-      - id: hop_wing
-        label: Hop Wing
+        description: Hits one enemy for piercing damage based on 1.2x Dexterity. Costs 2 mana.
+      - id: springy_legs
+        label: Springy Legs
         kind: passive
         effect:
-          attack: 0.02
+          dodge: 0.06
         gear: any
-        description: Sharp wings for each blow. +2% attack.
+        description: "+6% dodge."
     - id: devil_hopper
       label: Devil hopper
       rating: C
-      scale: 0.86   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
+      scale: 0.967   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 15
       requires:
         level: 22
         stats:
           DEX: 11
         skills:
-        - grass_leap
+        - spring
         age: 3
-      essence: 26
+      essence: 30
       growth:
         DEX: 1
       skills:
+      - id: devil_screech
+        label: Devil Screech
+        kind: active
+        signature: true
+        action: devil_screech
+        ability: devil_screech
+        mp: 6
+        gear: any
+        description: Hits all enemies for psychic damage based on 0.8x Dexterity. Each target is afraid for 1 turn. Costs 6 mana.
       - id: devil_kick
         label: Devil Kick
         kind: active
-        ability: power_strike
         action: devil_kick
+        ability: power_strike
         mp: 3
         gear: any
-        description: A kick from a great leap. Costs 3 mana.
-      - id: hopping
-        label: Hopping
-        kind: passive
-        effect:
-          attack: 0.04
-        gear: any
-        description: A hopper's stance. +4% attack.
-      - id: hop_devil
-        label: Hop Devil
-        kind: passive
-        effect:
-          crit_chance: 0.03
-        gear: any
-        description: Strikes from unexpected angles. +3% critical chance.
-      - id: hop_spring
-        label: Hop Spring
-        kind: passive
-        effect:
-          dodge: 0.03
-        gear: any
-        description: Springs away from danger. +3% dodge.
+        description: Hits one enemy for bludgeoning damage based on 1.6x Strength. Costs 3 mana.
       - id: hop_slam
         label: Hop Slam
         kind: active
-        ability: savage_leap
         action: hop_slam
+        ability: savage_leap
         mp: 4
         gear: any
-        description: A heavy leap that stuns. Costs 4 mana.
-      - id: hop_hard
-        label: Hop Hard
+        description: Hits one enemy for bludgeoning damage based on 1.6x Strength. The target is stunned for 1 turn. Costs 4 mana.
+      - id: devil_spring
+        label: Devil Spring
         kind: passive
         effect:
-          defence: 0.03
+          dodge: 0.07
         gear: any
-        description: Hardened shell. +3% defence.
+        description: "+7% dodge."
   ant_larva:
     label: Ant larva
     family: bug
@@ -1190,84 +1349,42 @@ lines:
       label: Ant larva
       rating: F
       cost: 0
-      essence: 6
+      essence: 8
       branches:
       - ant_worker/worker_ant
       - ant_soldier/soldier_ant
       skills:
+      - id: sticky_secretion
+        label: Sticky Secretion
+        kind: active
+        signature: true
+        action: sticky_secretion
+        ability: sticky_secretion
+        mp: 2
+        gear: any
+        description: "Hits one enemy for bludgeoning damage based on 0.7x Dexterity. The target is slowed by 30% for 2 turns. Costs 2 mana."
       - id: larval_nip
         label: Larval Nip
         kind: active
-        ability: quick_knife
         action: larval_nip
-        mp: 2
-        gear: any
-        description: A small bite that bleeds. Costs 2 mana.
-      - id: larva_nip
-        label: Larva Nip
-        kind: active
         ability: quick_knife
-        action: larva_nip
         mp: 2
         gear: any
-        upgrade_of: larval_nip
-        description: A quick nip that bleeds. Costs 2 mana.
+        description: Hits one enemy for piercing damage based on 0.9x Dexterity. The target bleeds for 2 damage a turn for 2 turns. Costs 2 mana.
       - id: larva_wriggle
         label: Larva Wriggle
         kind: passive
         effect:
-          dodge: 0.03
+          dodge: 0.05
         gear: any
-        description: Wriggles out of the way. +3% dodge.
+        description: "+5% dodge."
       - id: larva_shell
         label: Larva Shell
         kind: passive
         effect:
-          defence: 0.03
+          defence: 0.07
         gear: any
-        description: A soft shell that hardens. +3% defence.
-      - id: larva_hunger
-        label: Larva Hunger
-        kind: passive
-        effect:
-          attack: 0.02
-        gear: any
-        description: Hungry for every blow. +2% attack.
-      - id: larva_coil
-        label: Larva Coil
-        kind: passive
-        effect:
-          defence: 0.02
-        gear: any
-        description: Curls into a tight ball. +2% defence.
-      - id: larva_quick
-        label: Larva Quick
-        kind: passive
-        effect:
-          dodge: 0.02
-        gear: any
-        description: Moves fast for its size. +2% dodge.
-      - id: larva_grip
-        label: Larva Grip
-        kind: passive
-        effect:
-          attack: 0.02
-        gear: any
-        description: A grip that holds on. +2% attack.
-      - id: larva_sense
-        label: Larva Sense
-        kind: passive
-        effect:
-          crit_chance: 0.02
-        gear: any
-        description: Senses the soft spots. +2% critical chance.
-      - id: larva_tough
-        label: Larva Tough
-        kind: passive
-        effect:
-          defence: 0.02
-        gear: any
-        description: Toughens with each meal. +2% defence.
+        description: "+7% defence."
   ant_worker:
     label: Worker ant
     rebirth: true
@@ -1281,39 +1398,34 @@ lines:
       cost: 0
       essence: 12
       skills:
-      - id: forage
-        label: Forage
-        kind: passive
-        effect:
-          strength: 0.03
+      - id: worker_rally
+        label: Worker Rally
+        kind: active
+        signature: true
+        action: worker_rally
+        ability: worker_rally
+        mp: 3
         gear: any
-        description: A worker that carries its load. +3% strength.
-      - id: worker_carry
-        label: Worker Carry
-        kind: passive
-        effect:
-          attack: 0.02
-        gear: any
-        description: Strong from carrying. +2% attack.
-      - id: worker_dig
-        label: Worker Dig
-        kind: passive
-        effect:
-          defence: 0.02
-        gear: any
-        description: Tough from digging. +2% defence.
+        description: Grants all allies a shield that absorbs 3 damage for 2 turns. Costs 3 mana.
       - id: worker_bite
         label: Worker Bite
         kind: active
-        ability: quick_knife
         action: worker_bite
+        ability: quick_knife
         mp: 2
         gear: any
-        description: A quick, bleeding bite. Costs 2 mana.
+        description: Hits one enemy for piercing damage based on 0.9x Dexterity. The target bleeds for 2 damage a turn for 2 turns. Costs 2 mana.
+      - id: worker_toil
+        label: Worker Toil
+        kind: passive
+        effect:
+          defence: 0.06
+        gear: any
+        description: "+6% defence."
     - id: juvenile_queen
       label: Juvenile queen
       rating: C
-      scale: 1.08   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
+      scale: 2.154   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 10
       requires:
         level: 22
@@ -1321,32 +1433,41 @@ lines:
           CON: 9
           WIS: 8
         skills:
-        - forage
+        - worker_rally
         age: 3
-      essence: 24
+      essence: 30
       growth:
         CON: 1
       skills:
-      - id: brood_care
-        label: Brood Care
-        kind: passive
-        effect:
-          ward: 0.04
+      - id: royal_pheromone
+        label: Royal Pheromone
+        kind: active
+        signature: true
+        action: royal_pheromone
+        ability: royal_pheromone
+        mp: 5
         gear: any
-        description: The juvenile queen guards the young. +4% ward.
+        description: "Grants all allies 25% more speed for 2 turns. Costs 5 mana."
       - id: queen_bite
         label: Queen Bite
         kind: active
-        ability: quick_knife
         action: queen_bite
+        ability: quick_knife
         mp: 2
-        gear: any
         upgrade_of: worker_bite
-        description: A quick bite that bleeds. Costs 2 mana.
+        gear: any
+        description: Hits one enemy for piercing damage based on 0.9x Dexterity. The target bleeds for 2 damage a turn for 2 turns. Costs 2 mana.
+      - id: brood_chitin
+        label: Brood Chitin
+        kind: passive
+        effect:
+          ward: 0.06
+        gear: any
+        description: "+6% ward."
     - id: queen
       label: Queen ant
       rating: A
-      scale: 0.67   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
+      scale: 0.823   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 40
       requires:
         level: 50
@@ -1354,42 +1475,57 @@ lines:
           CON: 18
           WIS: 14
         skills:
-        - brood_care
+        - royal_pheromone
         age: 5
       essence: 60
       growth:
         CON: 2
         WIS: 1
       skills:
+      - id: swarm_call
+        label: Call the Colony
+        kind: active
+        signature: true
+        action: swarm_call
+        ability: call_the_colony
+        mp: 6
+        gear: any
+        description: "Calls up to 2 creatures of worker ants to the caster's side, at 60% of the caster's level; at most 2 at once. Costs 6 mana."
+      - id: colony_sweep
+        label: Colony Sweep
+        kind: active
+        action: colony_sweep
+        ability: colony_sweep
+        mp: 5
+        gear: any
+        description: Hits all enemies for slashing damage based on 1x Strength. Costs 5 mana.
+      - id: queens_last_stand
+        label: "Queen's Last Stand"
+        kind: passive
+        effect: {}
+        phase:
+          below: 0.5
+          status: regenerate
+          turns: 5
+          amount: 8
+          text: "screams, and the colony's care closes her wounds"
+        gear: any
+        description: "The first time hit points fall to 50%, this fighter gains 8 hit points back each turn for 5 turns. Once a fight."
+      - id: queens_chitin
+        label: "Queen's Chitin"
+        kind: passive
+        level: 56
+        effect:
+          defence: 0.06
+        gear: any
+        description: "+6% defence."
       - id: egg_mother
         label: Egg Mother
         kind: passive
         effect:
           ward: 0.08
         gear: any
-        description: The queen's eggs are guarded by her will. +8% ward.
-      - id: swarm_call
-        label: Swarm Call
-        kind: active
-        ability: scythe_swing
-        action: swarm_call
-        mp: 2
-        gear: any
-        description: The swarm sweeps all foes. Costs 2 mana.
-      - id: worker_tend
-        label: Worker Tend
-        kind: passive
-        effect:
-          defence: 0.03
-        gear: any
-        description: Guards the nest. +3% defence.
-      - id: worker_drive
-        label: Worker Drive
-        kind: passive
-        effect:
-          attack: 0.03
-        gear: any
-        description: Drives the colony on. +3% attack.
+        description: "+8% ward."
   ant_soldier:
     label: Soldier ant
     family: bug
@@ -1404,95 +1540,78 @@ lines:
       branches:
       - ant_scout/scout_ant
       skills:
+      - id: mandible_clamp
+        label: Mandible Clamp
+        kind: active
+        signature: true
+        action: mandible_clamp
+        ability: mandible_clamp
+        mp: 3
+        gear: any
+        description: Hits one enemy for piercing damage based on 1x Strength. The target is rooted for 1 turn. Costs 3 mana.
+      - id: soldier_jaw
+        label: Soldier Jaw
+        kind: active
+        action: soldier_jaw
+        ability: power_strike
+        mp: 3
+        gear: any
+        description: Hits one enemy for bludgeoning damage based on 1.6x Strength. Costs 3 mana.
       - id: mandible_guard
         label: Mandible Guard
         kind: passive
         effect:
-          defence: 0.04
+          defence: 0.07
         gear: any
-        description: Mandibles that catch the blow. +4% defence.
-      - id: soldier_guard
-        label: Soldier Guard
-        kind: passive
-        effect:
-          defence: 0.03
-        gear: any
-        description: A guarding stance. +3% defence.
-      - id: soldier_jaw
-        label: Soldier Jaw
-        kind: active
-        ability: power_strike
-        action: soldier_jaw
-        mp: 3
-        gear: any
-        description: A heavy bite. Costs 3 mana.
-      - id: soldier_march
-        label: Soldier March
-        kind: passive
-        effect:
-          attack: 0.02
-        gear: any
-        description: Marches into each blow. +2% attack.
+        description: "+7% defence."
     - id: ant_general
       label: Ant general
       rating: B
-      scale: 0.64   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
+      scale: 0.871   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 20
       requires:
         level: 35
         stats:
           STR: 13
         skills:
-        - mandible_guard
+        - mandible_clamp
         age: 4
-      essence: 36
+      essence: 40
       growth:
         STR: 1
       skills:
+      - id: general_rally
+        label: "General's Rally"
+        kind: active
+        signature: true
+        action: general_rally
+        ability: general_rally
+        mp: 6
+        gear: any
+        description: "Grants all allies a shield that absorbs 6 damage for 3 turns and 25% more speed for 2 turns. Costs 6 mana."
+      - id: general_sweep
+        label: General Sweep
+        kind: active
+        action: general_sweep
+        ability: general_sweep
+        mp: 5
+        gear: any
+        description: Hits all enemies for slashing damage based on 0.9x Strength. Costs 5 mana.
+      - id: soldier_general
+        label: Soldier General
+        kind: active
+        action: soldier_general
+        ability: crushing_shove
+        mp: 4
+        gear: any
+        description: Hits one enemy for bludgeoning damage based on 1.2x Strength. The target is stunned for 2 turns. Costs 4 mana.
       - id: command_swarm
         label: Command Swarm
         kind: passive
         effect:
           per_ally: 0.05
         gear: any
-        description: Each soldier beside the general holds the line. +5% per ally.
-      - id: general_sweep
-        label: General Sweep
-        kind: active
-        ability: scythe_swing
-        action: general_sweep
-        mp: 2
-        gear: any
-        description: A sweep that strikes all foes. Costs 2 mana.
-      - id: soldier_general
-        label: Soldier General
-        kind: active
-        ability: crushing_shove
-        action: soldier_general
-        mp: 4
-        gear: any
-        description: A shove that stuns the foe. Costs 4 mana.
-      - id: soldier_iron
-        label: Soldier Iron
-        kind: passive
-        effect:
-          defence: 0.04
-        gear: any
-        description: Hard, iron-like armour. +4% defence.
-      - id: soldier_command
-        label: Soldier Command
-        kind: passive
-        effect:
-          attack: 0.03
-        gear: any
-        description: Strikes with a commander's force. +3% attack.
-      - id: soldier_rally
-        label: Soldier Rally
-        kind: passive
-        effect:
-          dodge: 0.02
-        gear: any
-        description: Keeps out of reach in the press. +2% dodge.
+        description: "+5% per ally."
   ant_scout:
     label: Scout ant
     family: bug
@@ -1502,94 +1621,60 @@ lines:
     - id: scout_ant
       label: Scout ant
       rating: D
-      scale: 0.94   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
+      scale: 2.14   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 0
       requires:
         level: 12
         stats:
           DEX: 8
-      essence: 16
+      essence: 22
       skills:
+      - id: scout_signal
+        label: Mark the Prey
+        kind: active
+        signature: true
+        action: scout_signal
+        ability: mark_the_prey
+        mp: 3
+        gear: any
+        description: "Hits one enemy with a none hex. The target is marked: the next hit within 3 turns deals 35% more damage. Costs 3 mana."
       - id: scout_bite
         label: Scout Bite
         kind: active
-        ability: ambush
         action: scout_bite
+        ability: ambush
         mp: 3
         gear: any
-        description: A quick strike from cover. Costs 3 mana.
+        description: Hits one enemy for piercing damage based on 1.4x Dexterity. The target bleeds for 3 damage a turn for 2 turns. Costs 3 mana.
+      - id: scout_lunge
+        label: Scout Lunge
+        kind: active
+        action: scout_lunge
+        ability: pounce
+        mp: 2
+        gear: any
+        description: Hits one enemy for piercing damage based on 1.2x Dexterity. Costs 2 mana.
       - id: keen_eyes
         label: Keen Eyes
         kind: passive
         effect:
-          defence: 0.03
+          defence: 0.05
         gear: any
-        description: Keen eyes see the blow first. +3% defence.
+        description: "+5% defence."
       - id: scout_sprint
         label: Scout Sprint
         kind: passive
         effect:
-          dodge: 0.04
+          dodge: 0.09
         gear: any
-        description: Quick over open ground. +4% dodge.
-      - id: scout_sight
-        label: Scout Sight
-        kind: passive
-        effect:
-          crit_chance: 0.03
-        gear: any
-        description: Spots the weak point. +3% critical chance.
-      - id: scout_nip
-        label: Scout Nip
-        kind: active
-        ability: quick_knife
-        action: scout_nip
-        mp: 2
-        gear: any
-        description: A quick, bleeding bite. Costs 2 mana.
-      - id: scout_lurk
-        label: Scout Lurk
-        kind: passive
-        effect:
-          dodge: 0.03
-        gear: any
-        description: Keeps out of sight. +3% dodge.
-      - id: scout_lunge
-        label: Scout Lunge
-        kind: active
-        ability: pounce
-        action: scout_lunge
-        mp: 2
-        gear: any
-        description: A short, quick leap. Costs 2 mana.
+        description: "+9% dodge."
       - id: scout_feeler
         label: Scout Feeler
         kind: passive
         effect:
-          attack: 0.03
+          attack: 0.05
         gear: any
-        description: Feels out the foe first. +3% attack.
-      - id: scout_shell
-        label: Scout Shell
-        kind: passive
-        effect:
-          defence: 0.02
-        gear: any
-        description: A light shell. +2% defence.
-      - id: scout_run
-        label: Scout Run
-        kind: passive
-        effect:
-          dodge: 0.02
-        gear: any
-        description: Runs off a blow. +2% dodge.
-      - id: scout_jaw
-        label: Scout Jaw
-        kind: passive
-        effect:
-          attack: 0.02
-        gear: any
-        description: Strong jaws. +2% attack.
+        description: "+5% attack."
   evil_chicken:
     label: Evil chicken
     family: bird
@@ -1602,57 +1687,76 @@ lines:
       cost: 0
       essence: 10
       skills:
+      - id: chicken_squawk
+        label: Squawk
+        kind: active
+        signature: true
+        action: chicken_squawk
+        ability: chicken_squawk
+        mp: 2
+        gear: any
+        description: Hits one enemy for psychic damage based on 0.7x Dexterity. The target is afraid for 1 turn. Costs 2 mana.
       - id: evil_peck
         label: Evil Peck
         kind: active
-        ability: quick_knife
         action: evil_peck
+        ability: quick_knife
         mp: 2
         gear: any
-        description: A peck that bleeds. Costs 2 mana.
-      - id: chicken_peck
-        label: Chicken Peck
+        description: Hits one enemy for piercing damage based on 0.9x Dexterity. The target bleeds for 2 damage a turn for 2 turns. Costs 2 mana.
+      - id: flap
+        label: Flap
         kind: passive
         effect:
-          dodge: 0.02
+          dodge: 0.06
         gear: any
-        description: Pecks off a blow. +2% dodge.
+        description: "+6% dodge."
     - id: cockatrice
       label: Cockatrice
       rating: D
-      scale: 1.41   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
+      scale: 1.31   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 8
       requires:
         level: 12
         stats:
           WIS: 8
         skills:
-        - evil_peck
+        - chicken_squawk
         age: 3
-      essence: 18
+      essence: 22
       growth:
         WIS: 1
         CHA: 1
       skills:
       - id: petrify_glare
-        label: Petrify Glare
+        label: Petrifying Gaze
         kind: active
-        ability: withering_word
+        signature: true
         action: petrify_glare
+        ability: petrifying_gaze
+        mp: 5
+        gear: any
+        description: Hits one enemy with a psychic hex. The target is rooted for 2 turns. Costs 5 mana.
+      - id: cockatrice_peck
+        label: Cockatrice Peck
+        kind: active
+        level: 16
+        action: cockatrice_peck
+        ability: cockatrice_peck
         mp: 3
         gear: any
-        description: A glare that weakens the foe for two turns. Costs 3 mana.
-      - id: scaled_hide
-        label: Scaled Hide
+        description: Hits one enemy for piercing damage based on 1.2x Dexterity. The target bleeds for 2 damage a turn for 2 turns. Costs 3 mana.
+      - id: cockatrice_scales
+        label: Cockatrice Scales
         kind: passive
         effect:
-          defence: 0.04
+          defence: 0.06
         gear: any
-        description: Scales that turn the blow. +4% defence.
+        description: "+6% defence."
     - id: basilisk
       label: Basilisk
       rating: C
-      scale: 1.16   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
+      scale: 1.446   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 15
       requires:
         level: 22
@@ -1662,29 +1766,38 @@ lines:
         skills:
         - petrify_glare
         age: 3
-      essence: 26
+      essence: 30
       growth:
         CON: 1
       skills:
-      - id: venom_gaze
-        label: Venom Gaze
+      - id: stone_gaze
+        label: Stoning Gaze
         kind: active
-        ability: venomous_hex
-        action: venom_gaze
+        signature: true
+        action: stone_gaze
+        ability: stone_gaze
         mp: 9
         gear: any
-        description: A venomous gaze that poisons the foe for three turns. Costs 9 mana.
+        description: Hits all enemies with a psychic hex. Each target is rooted for 1 turn. Costs 9 mana.
+      - id: venom_gaze
+        label: Basilisk Bite
+        kind: active
+        action: venom_gaze
+        ability: basilisk_bite
+        mp: 4
+        gear: any
+        description: Hits one enemy for piercing damage based on 1.3x Strength. The target takes 2 poison damage a turn for 3 turns. Repeat doses add up. Costs 4 mana.
       - id: hardened_scales
         label: Hardened Scales
         kind: passive
         effect:
           defence: 0.06
         gear: any
-        description: Hardened scales. +6% defence.
+        description: "+6% defence."
     - id: chimera
       label: Chimera
       rating: B
-      scale: 1.05   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
+      scale: 0.947   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 25
       requires:
         level: 35
@@ -1692,9 +1805,10 @@ lines:
           STR: 12
           WIS: 13
         skills:
-        - venom_gaze
+        - stone_gaze
         age: 4
-      essence: 36
+      essence: 44
+      row: back   # the G11 rule: every damaging active is a spell or ranged, or the stage breathes (monsters.stage_row)
       growth:
         STR: 1
         WIS: 1
@@ -1702,34 +1816,37 @@ lines:
       - id: chimera_breath
         label: Chimera Breath
         kind: active
-        ability: ice_lance
+        signature: true
         action: chimera_breath
-        mp: 3
+        ability: chimera_breath
+        mp: 9
         gear: any
-        description: A breath of ice that slows the foe. Costs 3 mana.
+        description: Hits all enemies for fire damage based on 0.7x Strength. Each target burns for 1.5 damage a turn for 2 turns. Repeat burns add up. Costs 9 mana.
+      - id: chimera_roar
+        label: Chimera Roar
+        kind: active
+        level: 42
+        action: chimera_roar
+        ability: chimera_roar
+        mp: 6
+        gear: any
+        description: Hits all enemies for force damage based on 0.7x Strength. Each target is afraid for 1 turn. Costs 6 mana.
+      - id: chicken_talon
+        label: Chicken Talon
+        kind: active
+        action: chicken_talon
+        ability: quick_knife
+        mp: 2
+        upgrade_of: evil_peck
+        gear: any
+        description: Hits one enemy for piercing damage based on 0.9x Dexterity. The target bleeds for 2 damage a turn for 2 turns. Costs 2 mana.
       - id: three_heads
         label: Three Heads
         kind: passive
         effect:
           strength: 0.06
         gear: any
-        description: Three heads, three fights. +6% strength.
-      - id: chicken_flock
-        label: Chicken Flock
-        kind: passive
-        effect:
-          attack: 0.03
-        gear: any
-        description: Strength of the flock. +3% attack.
-      - id: chicken_talon
-        label: Chicken Talon
-        kind: active
-        ability: quick_knife
-        action: chicken_talon
-        mp: 2
-        gear: any
-        upgrade_of: evil_peck
-        description: A raking talon cut. Costs 2 mana.
+        description: "+6% strength."
   blue_slime:
     label: Blue slime
     family: slime
@@ -1740,84 +1857,50 @@ lines:
       label: Blue slime
       rating: F
       cost: 0
-      essence: 6
+      essence: 8
       branches:
       - red_slime/red_slime
       - green_slime/green_slime
       - yellow_slime/yellow_slime
       skills:
-      - id: ooze
-        label: Ooze
-        kind: passive
-        effect:
-          ward: 0.03
+      - id: slime_splash
+        label: Splash
+        kind: active
+        signature: true
+        action: slime_splash
+        ability: slime_splash
+        mp: 2
         gear: any
-        description: A wet skin that turns magic. +3% ward.
+        description: Hits one enemy for bludgeoning damage based on 0.7x Constitution. The target is blinded for 2 turns. Costs 2 mana.
       - id: blue_ooze
         label: Blue Ooze
         kind: active
-        ability: quick_knife
         action: blue_ooze
+        ability: quick_knife
         mp: 2
         gear: any
-        description: A quick, sticky cut. Costs 2 mana.
-      - id: blue_soothe
-        label: Blue Splash
-        kind: active
-        ability: pocket_sand
-        action: blue_soothe
-        mp: 2
-        gear: any
-        description: A splash of sticky ooze that blinds the foe. Costs 2 mana.
+        description: Hits one enemy for piercing damage based on 0.9x Dexterity. The target bleeds for 2 damage a turn for 2 turns. Costs 2 mana.
       - id: blue_slick
         label: Blue Slick
         kind: passive
         effect:
-          dodge: 0.03
+          dodge: 0.05
         gear: any
-        description: Slides out of the way of blows. +3% dodge.
+        description: "+5% dodge."
       - id: blue_thick
         label: Blue Thick
         kind: passive
         effect:
-          defence: 0.03
+          defence: 0.05
         gear: any
-        description: A thicker, wetter skin. +3% defence.
-      - id: blue_engulf
-        label: Blue Engulf
-        kind: passive
-        effect:
-          attack: 0.02
-        gear: any
-        description: Gathers a little more weight into each blow. +2% attack.
-      - id: blue_cling
-        label: Blue Cling
-        kind: passive
-        effect:
-          defence: 0.02
-        gear: any
-        description: Clings to what hits it. +2% defence.
-      - id: blue_wobble
-        label: Blue Wobble
-        kind: passive
-        effect:
-          dodge: 0.02
-        gear: any
-        description: Hard to pin down. +2% dodge.
+        description: "+5% defence."
       - id: blue_bloat
         label: Blue Bloat
         kind: passive
         effect:
-          attack: 0.03
+          attack: 0.05
         gear: any
-        description: Swells with each hit taken. +3% attack.
-      - id: blue_drip
-        label: Blue Drip
-        kind: passive
-        effect:
-          crit_chance: 0.02
-        gear: any
-        description: Drips into the cracks of armour. +2% critical chance.
+        description: "+5% attack."
   red_slime:
     label: Red slime
     family: slime
@@ -1828,96 +1911,74 @@ lines:
       label: Red slime
       rating: E
       cost: 0
-      essence: 10
+      essence: 11
+      row: back   # the G11 rule: every damaging active is a spell or ranged, or the stage breathes (monsters.stage_row)
       skills:
+      - id: ember_splash
+        label: Ember Splash
+        kind: active
+        signature: true
+        action: ember_splash
+        ability: ember_splash
+        mp: 3
+        gear: any
+        description: Hits one enemy for fire damage based on 0.9x Constitution. The target burns for 1 damage a turn for 2 turns. Repeat burns add up. Costs 3 mana.
       - id: slime_burn
         label: Slime Burn
         kind: active
-        ability: firebolt
         action: slime_burn
+        ability: firebolt
         mp: 3
         gear: any
-        description: A burning spit. Costs 3 mana.
-      - id: red_ember
-        label: Red Ember
+        description: Hits one enemy for fire damage based on 1x Intelligence. The target burns for 1 damage a turn for 2 turns. Repeat burns add up. Costs 3 mana.
+      - id: ember_skin
+        label: Ember Skin
         kind: passive
         effect:
-          attack: 0.03
+          defence: 0.06
         gear: any
-        description: Burning in every blow. +3% attack.
-      - id: red_glow
-        label: Red Glow
-        kind: passive
-        effect:
-          defence: 0.02
-        gear: any
-        description: A hot skin that turns blows. +2% defence.
-      - id: red_flicker
-        label: Red Flicker
-        kind: passive
-        effect:
-          dodge: 0.02
-        gear: any
-        description: Flickers out of reach. +2% dodge.
+        description: "+6% defence."
     - id: gold_slime
       label: Gold slime
       rating: B
+      scale: 1.799   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 25
       requires:
         level: 35
         stats:
           WIS: 12
         skills:
-        - slime_burn
+        - ember_splash
         age: 4
-      essence: 36
+      essence: 44
+      row: back   # the G11 rule: every damaging active is a spell or ranged, or the stage breathes (monsters.stage_row)
       growth:
         WIS: 1
       skills:
+      - id: gilded_burst
+        label: Gilded Burst
+        kind: active
+        signature: true
+        action: gilded_burst
+        ability: gilded_burst
+        mp: 8
+        gear: any
+        description: Hits all enemies for fire damage based on 0.7x Constitution. Each target burns for 2 damage a turn for 3 turns. Repeat burns add up. Costs 8 mana.
+      - id: red_blaze
+        label: Molten Lash
+        kind: active
+        action: red_blaze
+        ability: molten_lash
+        mp: 4
+        gear: any
+        description: Hits one enemy for fire damage based on 1.5x Constitution. The target burns for 2 damage a turn for 2 turns. Repeat burns add up. Costs 4 mana.
       - id: gilded_skin
         label: Gilded Skin
         kind: passive
         effect:
           ward: 0.06
         gear: any
-        description: A gilded skin that turns magic. +6% ward.
-      - id: gold_burn
-        label: Gold Burn
-        kind: active
-        ability: soul_scorch
-        action: gold_burn
-        mp: 8
-        gear: any
-        description: A burning blast that sets the foe alight for two turns. Costs 8 mana.
-      - id: red_blaze
-        label: Red Blaze
-        kind: active
-        ability: fire_bolt
-        action: red_blaze
-        mp: 4
-        gear: any
-        description: A bolt of fire. Costs 4 mana.
-      - id: red_scald
-        label: Red Scald
-        kind: passive
-        effect:
-          attack: 0.03
-        gear: any
-        description: Scalds whatever it touches. +3% attack.
-      - id: red_molten
-        label: Red Molten
-        kind: passive
-        effect:
-          defence: 0.03
-        gear: any
-        description: Molten skin. +3% defence.
-      - id: red_cinder
-        label: Red Cinder
-        kind: passive
-        effect:
-          crit_chance: 0.02
-        gear: any
-        description: Finds the hot spot. +2% critical chance.
+        description: "+6% ward."
   green_slime:
     label: Green slime
     family: slime
@@ -1930,97 +1991,71 @@ lines:
       cost: 0
       essence: 10
       skills:
+      - id: corrosive_drip
+        label: Corrosive Drip
+        kind: active
+        signature: true
+        action: corrosive_drip
+        ability: corrosive_drip
+        mp: 2
+        gear: any
+        description: Hits one enemy for poison damage based on 0.9x Constitution. The target takes 1 poison damage a turn for 2 turns. Repeat doses add up. Costs 2 mana.
       - id: slime_sting
         label: Slime Sting
         kind: active
-        ability: quick_knife
         action: slime_sting
-        mp: 2
-        gear: any
-        description: A sting that bleeds. Costs 2 mana.
-      - id: green_drip
-        label: Green Drip
-        kind: passive
-        effect:
-          defence: 0.02
-        gear: any
-        description: A slick green coat. +2% defence.
-      - id: green_poke
-        label: Green Poke
-        kind: active
         ability: quick_knife
-        action: green_poke
         mp: 2
         gear: any
-        upgrade_of: slime_sting
-        description: A quick jab. Costs 2 mana.
-      - id: green_slide
-        label: Green Slide
+        description: Hits one enemy for piercing damage based on 0.9x Dexterity. The target bleeds for 2 damage a turn for 2 turns. Costs 2 mana.
+      - id: slick_skin
+        label: Slick Skin
         kind: passive
         effect:
-          dodge: 0.02
+          dodge: 0.06
         gear: any
-        description: Slides off a blow. +2% dodge.
+        description: "+6% dodge."
     - id: silver_slime
       label: Silver slime
       rating: C
+      scale: 1.487   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 15
       requires:
         level: 22
         stats:
           WIS: 10
         skills:
-        - slime_sting
+        - corrosive_drip
         age: 3
-      essence: 26
+      essence: 30
+      row: back   # the G11 rule: every damaging active is a spell or ranged, or the stage breathes (monsters.stage_row)
       growth:
         WIS: 1
       skills:
+      - id: mirror_shine
+        label: Mirror Shine
+        kind: active
+        signature: true
+        action: mirror_shine
+        ability: mirror_shine
+        mp: 8
+        gear: any
+        description: "Hits all enemies for ice damage based on 0.9x Constitution. Each target is slowed by 30% for 2 turns. Costs 8 mana."
+      - id: green_ice
+        label: Silver Chill
+        kind: active
+        action: green_ice
+        ability: silver_chill
+        mp: 4
+        gear: any
+        description: "Hits one enemy for ice damage based on 1.5x Constitution. The target is slowed by 30% for 2 turns. Costs 4 mana."
       - id: bright_ooze
         label: Bright Ooze
         kind: passive
         effect:
           ward: 0.05
         gear: any
-        description: A bright ooze that turns magic. +5% ward.
-      - id: silver_ice
-        label: Silver Ice
-        kind: active
-        ability: ice_lance
-        action: silver_ice
-        mp: 3
-        gear: any
-        description: A cold spit that slows the foe. Costs 3 mana.
-      - id: green_ice
-        label: Green Ice
-        kind: active
-        ability: ice_lance
-        action: green_ice
-        mp: 4
-        gear: any
-        upgrade_of: silver_ice
-        description: A lance of cold. Costs 4 mana.
-      - id: green_chill
-        label: Green Chill
-        kind: passive
-        effect:
-          defence: 0.03
-        gear: any
-        description: Cold armour. +3% defence.
-      - id: green_mirror
-        label: Green Mirror
-        kind: passive
-        effect:
-          crit_chance: 0.02
-        gear: any
-        description: Reflects the light into a foe. +2% critical chance.
-      - id: green_shine
-        label: Green Shine
-        kind: passive
-        effect:
-          attack: 0.03
-        gear: any
-        description: Shines through each blow. +3% attack.
+        description: "+5% ward."
   yellow_slime:
     label: Yellow slime
     family: slime
@@ -2031,83 +2066,56 @@ lines:
       label: Yellow slime
       rating: E
       cost: 0
-      essence: 10
+      essence: 11
       branches:
       - black_slime/black_slime
       - white_slime/white_slime
       skills:
-      - id: sticky_pull
-        label: Sticky Pull
+      - id: adhesive_bind
+        label: Adhesive Bind
         kind: active
-        ability: garrote
-        action: sticky_pull
+        signature: true
+        action: adhesive_bind
+        ability: adhesive_bind
         mp: 3
         gear: any
-        description: A sticky cord that stuns the foe for a turn. Costs 3 mana.
+        description: Hits one enemy for bludgeoning damage based on 0.8x Constitution. The target is rooted for 1 turn. Costs 3 mana.
       - id: yellow_sting
         label: Yellow Sting
         kind: active
-        ability: power_strike
         action: yellow_sting
+        ability: power_strike
         mp: 3
         gear: any
-        description: A heavy slap of acid. Costs 3 mana.
+        description: Hits one enemy for bludgeoning damage based on 1.6x Strength. Costs 3 mana.
       - id: yellow_acid
         label: Yellow Acid
         kind: passive
         effect:
-          attack: 0.03
+          attack: 0.05
         gear: any
-        description: Acid in every blow. +3% attack.
+        description: "+5% attack."
       - id: yellow_spread
         label: Yellow Spread
         kind: passive
         effect:
-          defence: 0.03
+          defence: 0.05
         gear: any
-        description: Spreads out to take the force of a blow. +3% defence.
+        description: "+5% defence."
       - id: yellow_shine
         label: Yellow Shine
         kind: passive
         effect:
-          crit_chance: 0.03
+          crit_chance: 0.05
         gear: any
-        description: Glints where the light hits it. +3% critical chance.
+        description: "+5% crit chance."
       - id: yellow_thin
         label: Yellow Thin
         kind: passive
         effect:
-          dodge: 0.03
+          dodge: 0.05
         gear: any
-        description: Thin enough to slip past a swing. +3% dodge.
-      - id: yellow_rot
-        label: Yellow Rot
-        kind: passive
-        effect:
-          attack: 0.02
-        gear: any
-        description: Rots through the armour of the foe. +2% attack.
-      - id: yellow_puddle
-        label: Yellow Puddle
-        kind: passive
-        effect:
-          defence: 0.02
-        gear: any
-        description: Settles and steadies. +2% defence.
-      - id: yellow_hiss
-        label: Yellow Hiss
-        kind: passive
-        effect:
-          crit_chance: 0.02
-        gear: any
-        description: A hiss that finds the weak point. +2% critical chance.
-      - id: yellow_slurp
-        label: Yellow Slurp
-        kind: passive
-        effect:
-          dodge: 0.02
-        gear: any
-        description: Drags the blow aside. +2% dodge.
+        description: "+5% dodge."
   black_slime:
     label: Black slime
     family: slime
@@ -2117,88 +2125,48 @@ lines:
     - id: black_slime
       label: Black slime
       rating: C
+      scale: 1.965   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 0
-      essence: 24
+      essence: 30
       skills:
-      - id: dark_engulf
-        label: Dark Engulf
+      - id: smothering_engulf
+        label: Smothering Engulf
         kind: active
-        ability: dissonance
-        action: dark_engulf
-        mp: 4
+        signature: true
+        action: smothering_engulf
+        ability: smothering_engulf
+        mp: 5
         gear: any
-        description: A jarring chord through all foes. Costs 4 mana.
-      - id: black_pulse
-        label: Black Pulse
+        description: Hits one enemy for bludgeoning damage based on 1.3x Constitution. The target is silenced for 2 turns. Costs 5 mana.
+      - id: black_crush
+        label: Black Crush
         kind: active
-        ability: shove
-        action: black_pulse
-        mp: 2
+        action: black_crush
+        ability: black_crush
+        mp: 3
         gear: any
-        description: A heavy push of dark slime. Costs 2 mana.
+        description: Hits one enemy for bludgeoning damage based on 1.2x Constitution. Costs 3 mana.
       - id: black_dense
         label: Black Dense
         kind: passive
         effect:
-          defence: 0.05
+          defence: 0.1
         gear: any
-        description: Dense and hard to cut through. +5% defence.
+        description: "+10% defence."
       - id: black_drain
         label: Black Drain
         kind: passive
         effect:
-          attack: 0.03
+          attack: 0.07
         gear: any
-        description: Pulls strength from what it touches. +3% attack.
+        description: "+7% attack."
       - id: black_smother
         label: Black Smother
         kind: passive
         effect:
-          dodge: 0.03
+          dodge: 0.05
         gear: any
-        description: Smothers the blow before it lands. +3% dodge.
-      - id: black_deep
-        label: Black Deep
-        kind: passive
-        effect:
-          crit_chance: 0.03
-        gear: any
-        description: Strikes from the dark. +3% critical chance.
-      - id: black_void_skin
-        label: Black Void Skin
-        kind: passive
-        effect:
-          defence: 0.03
-        gear: any
-        description: A skin that drinks light. +3% defence.
-      - id: black_ichor
-        label: Black Ichor
-        kind: passive
-        effect:
-          attack: 0.02
-        gear: any
-        description: Stains each blow. +2% attack.
-      - id: black_sink
-        label: Black Sink
-        kind: passive
-        effect:
-          dodge: 0.02
-        gear: any
-        description: Sinks away from danger. +2% dodge.
-      - id: black_cling
-        label: Black Cling
-        kind: passive
-        effect:
-          defence: 0.02
-        gear: any
-        description: Clings to armour. +2% defence.
-      - id: black_gorge
-        label: Black Gorge
-        kind: passive
-        effect:
-          attack: 0.02
-        gear: any
-        description: Gorges on what it hits. +2% attack.
+        description: "+5% dodge."
   white_slime:
     label: White slime
     family: slime
@@ -2208,89 +2176,57 @@ lines:
     - id: white_slime
       label: White slime
       rating: C
+      scale: 2.943   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 0
-      essence: 24
+      essence: 30
+      row: back   # the G11 rule: every damaging active is a spell or ranged, or the stage breathes (monsters.stage_row)
       skills:
+      - id: pale_veil
+        label: Pale Veil
+        kind: active
+        signature: true
+        action: pale_veil
+        ability: pale_veil
+        mp: 6
+        gear: any
+        description: Grants all allies a shield that absorbs 6 damage for 3 turns. Costs 6 mana.
+      - id: pale_touch
+        label: Pale Touch
+        kind: active
+        action: pale_touch
+        ability: pale_touch
+        mp: 3
+        gear: any
+        description: Hits one enemy for radiant damage based on 1.3x Constitution. Costs 3 mana.
+      - id: pale_mend
+        label: Pale Mend
+        kind: active
+        action: pale_mend
+        ability: mend
+        mp: 3
+        gear: any
+        description: "Restores hit points to one ally, 2x Wisdom. Costs 3 mana."
       - id: pale_body
         label: Pale Body
         kind: passive
         effect:
           ward: 0.06
         gear: any
-        description: A pale body that turns magic. +6% ward.
-      - id: pale_mend
-        label: Pale Mend
-        kind: active
-        ability: mend
-        action: pale_mend
-        mp: 3
-        gear: any
-        description: A mending for a wounded ally. Costs 3 mana.
+        description: "+6% ward."
       - id: white_glow
         label: White Glow
         kind: passive
         effect:
-          defence: 0.03
+          defence: 0.07
         gear: any
-        description: A pale sheen that turns blows. +3% defence.
-      - id: white_purify
-        label: White Purify
-        kind: active
-        ability: mend
-        action: white_purify
-        mp: 3
-        gear: any
-        upgrade_of: pale_mend
-        description: A cleansing ooze that mends an ally. Costs 3 mana.
-      - id: white_chill
-        label: White Chill
-        kind: passive
-        effect:
-          dodge: 0.03
-        gear: any
-        description: Cool and hard to hold. +3% dodge.
+        description: "+7% defence."
       - id: white_pale
         label: White Pale
         kind: passive
         effect:
-          attack: 0.03
+          attack: 0.05
         gear: any
-        description: Pale power in each blow. +3% attack.
-      - id: white_drift
-        label: White Drift
-        kind: passive
-        effect:
-          dodge: 0.02
-        gear: any
-        description: Drifts out of reach. +2% dodge.
-      - id: white_hush
-        label: White Hush
-        kind: passive
-        effect:
-          defence: 0.02
-        gear: any
-        description: Quiets the blow. +2% defence.
-      - id: white_gleam
-        label: White Gleam
-        kind: passive
-        effect:
-          crit_chance: 0.03
-        gear: any
-        description: Finds the light in a foe. +3% critical chance.
-      - id: white_soak
-        label: White Soak
-        kind: passive
-        effect:
-          defence: 0.02
-        gear: any
-        description: Soaks up a hit. +2% defence.
-      - id: white_bloom
-        label: White Bloom
-        kind: passive
-        effect:
-          attack: 0.02
-        gear: any
-        description: Blooms with each kill. +2% attack.
+        description: "+5% attack."
   serpent_line:
     label: Serpent line
     rebirth: true
@@ -2304,61 +2240,72 @@ lines:
       cost: 0
       essence: 8
       skills:
-      - id: serpent_sheen
-        label: Sheen
+      - id: venom_nip
+        label: Venom Nip
+        kind: active
+        signature: true
+        action: venom_nip
+        ability: venom_nip
+        mp: 2
+        gear: any
+        description: Hits one enemy for piercing damage based on 0.7x Dexterity. The target takes 1 poison damage a turn for 2 turns. Repeat doses add up. Costs 2 mana.
+      - id: scaled_skin
+        label: Scaled Skin
         kind: passive
         effect:
-          defence: 0.02
+          defence: 0.05
         gear: any
-        description: A young skin. +2% defence.
-      - id: serpent_hiss
-        label: Serpent Hiss
-        kind: passive
-        effect:
-          crit_chance: 0.02
-        gear: any
-        description: A hiss that finds the weak point. +2% critical chance.
+        description: "+5% defence."
     - id: adder
       label: Adder
       rating: D
-      scale: 1.19   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
+      scale: 1.058   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 8
       requires:
         level: 12
         age: 2
-      essence: 14
+      essence: 22
       growth:
         CON: 1
       skills:
+      - id: adder_venom
+        label: Adder Venom
+        kind: active
+        signature: true
+        action: adder_venom
+        ability: adder_venom
+        mp: 3
+        gear: any
+        description: Hits one enemy for piercing damage based on 1.2x Dexterity. The target takes 2 poison damage a turn for 3 turns. Repeat doses add up. Costs 3 mana.
+      - id: adder_lunge
+        label: Adder Lunge
+        kind: active
+        level: 16
+        action: adder_lunge
+        ability: adder_lunge
+        mp: 3
+        gear: any
+        description: Hits one enemy for piercing damage based on 1.3x Dexterity. The target bleeds for 2 damage a turn for 2 turns. Costs 3 mana.
       - id: serpent_venom_fang
         label: Venom Fang
         kind: active
-        ability: venom_fang
         action: serpent_venom_fang
+        ability: venom_fang
         mp: 2
         gear: any
-        description: A venomous bite. Costs 2 mana.
-      - id: adder_coil
-        label: Adder coil
+        description: Hits one enemy for piercing damage based on 1x Dexterity. The target takes 1 poison damage a turn for 2 turns. Repeat doses add up. Costs 2 mana.
+      - id: sleek_scales
+        label: Sleek Scales
         kind: passive
         effect:
-          defence: 0.04
+          dodge: 0.06
         gear: any
-        description: Coiled tight. +4% defence.
-      - id: serpent_sting
-        label: Serpent Sting
-        kind: active
-        ability: venom_fang
-        action: serpent_sting
-        mp: 2
-        gear: any
-        upgrade_of: serpent_venom_fang
-        description: A quick venomous bite. Costs 2 mana.
+        description: "+6% dodge."
     - id: great_serpent
       categories: [dragon, beast]   # from this stage on it grows as a dragon
       label: Great serpent
       rating: B
-      scale: 1.05   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
+      scale: 1.097   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 14
       requires:
         level: 35
@@ -2366,38 +2313,40 @@ lines:
         stats:
           CON: 12
         skills:
-        - adder_coil
-      essence: 22
+        - adder_venom
+      essence: 40
       growth:
         CON: 1
       skills:
+      - id: crushing_coils
+        label: Crushing Coils
+        kind: active
+        signature: true
+        action: crushing_coils
+        ability: crushing_coils
+        mp: 5
+        gear: any
+        description: Hits one enemy for bludgeoning damage based on 1.2x Strength. The target is rooted for 2 turns. Costs 5 mana.
       - id: serpent_constrict
         label: Constrict
         kind: active
-        ability: constrict
         action: serpent_constrict
+        ability: constrict
         mp: 3
         gear: any
-        description: Wraps the foe and slows it. Costs 3 mana.
+        description: "Hits one enemy for bludgeoning damage based on 1.1x Strength. The target is slowed by 30% for 2 turns. Costs 3 mana."
       - id: sidewinder_glide
         label: Sidewinder glide
         kind: passive
         effect:
-          dodge: 0.05
+          dodge: 0.08
         gear: any
-        description: Slips sideways. +5% dodge.
-      - id: serpent_wind
-        label: Serpent Wind
-        kind: passive
-        effect:
-          dodge: 0.03
-        gear: any
-        description: Coils and slips. +3% dodge.
+        description: "+8% dodge."
     - id: wyrm
       categories: [dragon, beast]   # from this stage on it grows as a dragon
       label: Wyrm
       rating: A
-      scale: 0.85   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
+      scale: 0.825   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 20
       requires:
         level: 50
@@ -2405,26 +2354,56 @@ lines:
         stats:
           CON: 16
         skills:
-        - sidewinder_glide
-      essence: 34
+        - crushing_coils
+      essence: 60
+      row: back   # the G11 rule: every damaging active is a spell or ranged, or the stage breathes (monsters.stage_row)
       growth:
         CON: 2
       skills:
+      - id: wyrm_breath
+        label: Wyrm Breath
+        kind: active
+        signature: true
+        action: wyrm_breath
+        ability: wyrm_breath
+        mp: 12
+        gear: any
+        description: Hits all enemies for poison damage based on 1.6x Constitution. Each target takes 3 poison damage a turn for 3 turns. Repeat doses add up. Costs 12 mana.
       - id: serpent_death_roll
         label: Death Roll
         kind: active
-        ability: death_roll
         action: serpent_death_roll
+        ability: death_roll
         mp: 4
         gear: any
-        description: A roll that crushes and stuns. Costs 4 mana.
+        description: Hits one enemy for bludgeoning damage based on 1.8x Strength. The target is stunned for 1 turn. Costs 4 mana.
+      - id: wyrms_wrath
+        label: "Wyrm's Wrath"
+        kind: passive
+        effect: {}
+        phase:
+          below: 0.5
+          status: haste
+          turns: 6
+          amount: 0.3
+          text: "rears up, and the venom runs hot"
+        gear: any
+        description: "The first time hit points fall to 50%, this fighter gains 30% more speed for 6 turns. Once a fight."
+      - id: wyrm_hide
+        label: Wyrm Hide
+        kind: passive
+        level: 56
+        effect:
+          dodge: 0.05
+        gear: any
+        description: "+5% dodge."
       - id: wyrm_scales
         label: Wyrm scales
         kind: passive
         effect:
           defence: 0.08
         gear: any
-        description: Thick scales. +8% defence.
+        description: "+8% defence."
   cat_line:
     label: Cat line
     rebirth: true
@@ -2438,51 +2417,63 @@ lines:
       cost: 0
       essence: 7
       skills:
-      - id: feline_poise
-        label: Feline poise
-        kind: passive
-        effect:
-          dodge: 0.02
+      - id: kitten_dash
+        label: Kitten Dash
+        kind: active
+        signature: true
+        action: kitten_dash
+        ability: kitten_dash
+        mp: 1
         gear: any
-        description: Lands on its feet. +2% dodge.
-      - id: cat_stretch
-        label: Cat Stretch
-        kind: passive
-        effect:
-          attack: 0.02
+        description: "Grants the caster 30% more speed for 2 turns. Costs 1 mana."
+      - id: kitten_claw
+        label: Kitten Claw
+        kind: active
+        action: kitten_claw
+        ability: kitten_claw
+        mp: 1
         gear: any
-        description: A young cat's first strike. +2% attack.
+        description: Hits one enemy for slashing damage based on 0.9x Dexterity. Costs 1 mana.
     - id: stalking_cat
       label: Stalking cat
       rating: D
-      scale: 1.06   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
+      scale: 1.029   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 8
       requires:
         level: 12
         age: 2
-      essence: 14
+      essence: 22
       growth:
         DEX: 1
       skills:
+      - id: rending_rake
+        label: Rending Rake
+        kind: active
+        signature: true
+        action: rending_rake
+        ability: rending_rake
+        mp: 3
+        gear: any
+        description: Hits one enemy for slashing damage based on 1.3x Dexterity. The target bleeds for 2 damage a turn for 3 turns. Costs 3 mana.
       - id: cat_pounce
         label: Pounce
         kind: active
-        ability: pounce
         action: cat_pounce
+        ability: pounce
         mp: 2
         gear: any
-        description: A quick leap from cover. Costs 2 mana.
-      - id: padded_steps
-        label: Padded steps
+        description: Hits one enemy for piercing damage based on 1.2x Dexterity. Costs 2 mana.
+      - id: padded_paws
+        label: Padded Paws
         kind: passive
         effect:
-          dodge: 0.04
+          dodge: 0.07
         gear: any
-        description: Silent steps. +4% dodge.
+        description: "+7% dodge."
     - id: sabre_cat
       label: Sabre cat
       rating: C
-      scale: 0.92   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
+      scale: 0.818   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 14
       requires:
         level: 22
@@ -2490,38 +2481,56 @@ lines:
         stats:
           DEX: 12
         skills:
-        - padded_steps
-      essence: 22
+        - rending_rake
+      essence: 30
       growth:
         STR: 1
         DEX: 1
       skills:
+      - id: sabre_roar
+        label: Sabre Roar
+        kind: active
+        signature: true
+        action: sabre_roar
+        ability: sabre_roar
+        mp: 6
+        gear: any
+        description: Hits all enemies for force damage based on 0.8x Strength. Each target is afraid for 1 turn. Costs 6 mana.
+      - id: sabre_pounce
+        label: Sabre Pounce
+        kind: active
+        level: 28
+        action: sabre_pounce
+        ability: sabre_pounce
+        mp: 4
+        gear: any
+        description: "Hits one enemy for piercing damage based on 1.5x Dexterity. The target is marked: the next hit within 2 turns deals 30% more damage. Costs 4 mana."
       - id: cat_rake
         label: Rake
         kind: active
-        ability: rake
         action: cat_rake
+        ability: rake
         mp: 2
         gear: any
-        description: Tears the foe and makes it bleed. Costs 2 mana.
-      - id: keen_sight
-        label: Keen sight
+        description: Hits one enemy for slashing damage based on 1x Dexterity. The target bleeds for 2 damage a turn for 2 turns. Costs 2 mana.
+      - id: sabre_fangs
+        label: Sabre Fangs
         kind: passive
         effect:
-          crit_chance: 0.03
+          crit_chance: 0.06
         gear: any
-        description: Sees the weak point. +3% crit chance.
-      - id: cat_stalk
-        label: Cat Stalk
+        description: "+6% crit chance."
+      - id: sabre_grace
+        label: Sabre Grace
         kind: passive
         effect:
-          dodge: 0.03
+          dodge: 0.06
         gear: any
-        description: Creeps close unseen. +3% dodge.
+        description: "+6% dodge."
     - id: dire_cat
       label: Dire cat
       rating: A
-      scale: 0.77   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
+      scale: 0.675   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 22
       requires:
         level: 50
@@ -2529,33 +2538,55 @@ lines:
         stats:
           DEX: 16
         skills:
-        - keen_sight
-      essence: 34
+        - sabre_roar
+      essence: 50
       growth:
         STR: 1
       skills:
+      - id: dire_frenzy
+        label: Dire Frenzy
+        kind: active
+        signature: true
+        action: dire_frenzy
+        ability: dire_frenzy
+        mp: 6
+        gear: any
+        description: "Grants the caster 40% more speed for 3 turns and 4 hit points back each turn for 3 turns. Costs 6 mana."
       - id: cat_savage_leap
         label: Savage Leap
         kind: active
-        ability: savage_leap
         action: cat_savage_leap
+        ability: savage_leap
         mp: 4
         gear: any
-        description: A heavy leap that stuns. Costs 4 mana.
+        description: Hits one enemy for bludgeoning damage based on 1.6x Strength. The target is stunned for 1 turn. Costs 4 mana.
+      - id: dire_wrath
+        label: Dire Wrath
+        kind: passive
+        effect: {}
+        phase:
+          below: 0.4
+          status: haste
+          turns: 6
+          amount: 0.3
+          text: "snarls, and the claws come faster"
+        gear: any
+        description: "The first time hit points fall to 40%, this fighter gains 30% more speed for 6 turns. Once a fight."
+      - id: dire_senses
+        label: Dire Senses
+        kind: passive
+        level: 56
+        effect:
+          dodge: 0.06
+        gear: any
+        description: "+6% dodge."
       - id: dire_pounce
         label: Dire pounce
         kind: passive
         effect:
           attack: 0.05
         gear: any
-        description: Strikes harder. +5% attack.
-      - id: cat_dire_sprint
-        label: Cat Dire Sprint
-        kind: passive
-        effect:
-          dodge: 0.02
-        gear: any
-        description: Sprints out of a blow. +2% dodge.
+        description: "+5% attack."
   elemental_line:
     label: Elemental line
     rebirth: true
@@ -2568,168 +2599,213 @@ lines:
       rating: F
       cost: 0
       essence: 6
+      row: back   # the G11 rule: every damaging active is a spell or ranged, or the stage breathes (monsters.stage_row)
       skills:
-      - id: elem_fire_touch
-        label: Fire Touch
-        kind: active
-        ability: fire_touch
-        action: elem_fire_touch
-        mp: 1
-        element: fire
-        gear: any
-        description: A small touch of fire. Costs 1 mana.
       - id: elem_ice_touch
         label: Ice Touch
         kind: active
-        ability: ice_touch
+        signature: true
         action: elem_ice_touch
+        ability: ice_touch
         mp: 1
-        element: ice
         gear: any
-        description: A small touch of ice. Costs 1 mana.
+        description: "Hits one enemy for ice damage based on 1.1x Intelligence. The target is slowed by 30% for 2 turns. Costs 1 mana."
+      - id: elem_fire_touch
+        label: Fire Touch
+        kind: active
+        action: elem_fire_touch
+        ability: fire_touch
+        mp: 1
+        gear: any
+        description: Hits one enemy for fire damage based on 1.1x Intelligence. The target burns for 1 damage a turn for 2 turns. Repeat burns add up. Costs 1 mana.
       - id: elem_lightning_touch
         label: Lightning Touch
         kind: active
-        ability: lightning_touch
         action: elem_lightning_touch
+        ability: lightning_touch
         mp: 1
-        element: lightning
         gear: any
-        description: A small touch of lightning. Costs 1 mana.
+        description: Hits one enemy for lightning damage based on 1.1x Intelligence. The target is stunned for 1 turn. Costs 1 mana.
     - id: wisp
       label: Wisp
       rating: D
-      scale: 1.16   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
+      scale: 0.878   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 8
       requires:
         level: 12
         age: 2
-      essence: 12
+      essence: 24
+      row: back   # the G11 rule: every damaging active is a spell or ranged, or the stage breathes (monsters.stage_row)
       growth:
         INT: 1
       skills:
+      - id: wisp_burst
+        label: Wisp Burst
+        kind: active
+        signature: true
+        action: wisp_burst
+        ability: wisp_burst
+        mp: 4
+        gear: any
+        description: Hits all enemies for fire damage based on 0.9x Intelligence. Each target burns for 1 damage a turn for 2 turns. Repeat burns add up. Costs 4 mana.
       - id: elem_fire_bolt
         label: Fire Bolt
         kind: active
-        ability: fire_bolt
         action: elem_fire_bolt
+        ability: fire_bolt
         mp: 2
-        element: fire
-        gear: any
         upgrade_of: elem_fire_touch
-        description: A bolt of fire. Costs 2 mana.
+        gear: any
+        description: Hits one enemy for fire damage based on 1.25x Intelligence. The target burns for 1 damage a turn for 2 turns. Repeat burns add up. Costs 2 mana.
       - id: elem_ice_bolt
         label: Ice Bolt
         kind: active
-        ability: ice_bolt
         action: elem_ice_bolt
+        ability: ice_bolt
         mp: 2
-        element: ice
-        gear: any
         upgrade_of: elem_ice_touch
-        description: A bolt of ice. Costs 2 mana.
+        gear: any
+        description: "Hits one enemy for ice damage based on 1.25x Intelligence. The target is slowed by 30% for 2 turns. Costs 2 mana."
       - id: elem_lightning_bolt
         label: Lightning Bolt
         kind: active
-        ability: lightning_bolt
         action: elem_lightning_bolt
+        ability: lightning_bolt
         mp: 2
-        element: lightning
-        gear: any
         upgrade_of: elem_lightning_touch
-        description: A bolt of lightning. Costs 2 mana.
+        gear: any
+        description: Hits one enemy for lightning damage based on 1.25x Intelligence. The target is stunned for 1 turn. Costs 2 mana.
+      - id: wisp_glow
+        label: Wisp Glow
+        kind: passive
+        level: 16
+        effect:
+          ward: 0.05
+        gear: any
+        description: "+5% ward."
     - id: storm_elemental
       label: Storm elemental
       rating: B
-      scale: 1.0   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
+      scale: 0.863   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 14
       requires:
         level: 35
         age: 5
         stats:
           INT: 12
-      essence: 20
+      essence: 40
+      row: back   # the G11 rule: every damaging active is a spell or ranged, or the stage breathes (monsters.stage_row)
       growth:
         INT: 1
       skills:
+      - id: blinding_flash
+        label: Blinding Flash
+        kind: active
+        signature: true
+        action: blinding_flash
+        ability: blinding_flash
+        mp: 8
+        gear: any
+        description: Hits all enemies for lightning damage based on 1x Intelligence. Each target is blinded for 2 turns. Costs 8 mana.
       - id: elem_fire_strike
         label: Fire Strike
         kind: active
-        ability: fire_strike
         action: elem_fire_strike
+        ability: fire_strike
         mp: 3
-        element: fire
-        gear: any
         upgrade_of: elem_fire_bolt
-        description: A strike of fire. Costs 3 mana.
+        gear: any
+        description: Hits one enemy for fire damage based on 1.5x Intelligence. The target burns for 1 damage a turn for 2 turns. Repeat burns add up. Costs 3 mana.
       - id: elem_ice_strike
         label: Ice Strike
         kind: active
-        ability: ice_strike
         action: elem_ice_strike
+        ability: ice_strike
         mp: 3
-        element: ice
-        gear: any
         upgrade_of: elem_ice_bolt
-        description: A strike of ice. Costs 3 mana.
+        gear: any
+        description: "Hits one enemy for ice damage based on 1.5x Intelligence. The target is slowed by 30% for 2 turns. Costs 3 mana."
       - id: elem_lightning_strike
         label: Lightning Strike
         kind: active
-        ability: lightning_strike
         action: elem_lightning_strike
+        ability: lightning_strike
         mp: 3
-        element: lightning
-        gear: any
         upgrade_of: elem_lightning_bolt
-        description: A strike of lightning. Costs 3 mana.
+        gear: any
+        description: Hits one enemy for lightning damage based on 1.5x Intelligence. The target is stunned for 1 turn. Costs 3 mana.
+      - id: storm_ward
+        label: Storm Ward
+        kind: passive
+        level: 42
+        effect:
+          ward: 0.06
+        gear: any
+        description: "+6% ward."
     - id: primal_elemental
       label: Primal elemental
       rating: A
-      scale: 0.63   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
+      scale: 0.8   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 22
       requires:
         level: 50
         age: 8
         stats:
           INT: 16
-      essence: 30
+      essence: 60
+      row: back   # the G11 rule: every damaging active is a spell or ranged, or the stage breathes (monsters.stage_row)
       growth:
         INT: 1
       skills:
+      - id: primal_ward
+        label: Primal Ward
+        kind: active
+        signature: true
+        action: primal_ward
+        ability: primal_ward
+        mp: 8
+        gear: any
+        description: Grants the caster a shield that absorbs 14 damage for 4 turns and 4 hit points back each turn for 4 turns. Costs 8 mana.
       - id: elem_fire_burst
         label: Fire Burst
         kind: active
-        ability: fire_burst
         action: elem_fire_burst
+        ability: fire_burst
         mp: 4
-        element: fire
-        gear: any
         upgrade_of: elem_fire_strike
-        description: A burst of fire that hits all foes. Costs 4 mana.
+        gear: any
+        description: Hits all enemies for fire damage based on 1.8x Intelligence. Each target burns for 1 damage a turn for 2 turns. Repeat burns add up. Costs 4 mana.
       - id: elem_ice_burst
         label: Ice Burst
         kind: active
-        ability: ice_burst
         action: elem_ice_burst
+        ability: ice_burst
         mp: 4
-        element: ice
-        gear: any
         upgrade_of: elem_ice_strike
-        description: A burst of ice that hits all foes. Costs 4 mana.
+        gear: any
+        description: "Hits all enemies for ice damage based on 1.8x Intelligence. Each target is slowed by 30% for 2 turns. Costs 4 mana."
       - id: elem_lightning_burst
         label: Lightning Burst
         kind: active
-        ability: lightning_burst
         action: elem_lightning_burst
+        ability: lightning_burst
         mp: 4
-        element: lightning
-        gear: any
         upgrade_of: elem_lightning_strike
-        description: A burst of lightning that hits all foes. Costs 4 mana.
+        gear: any
+        description: Hits all enemies for lightning damage based on 1.8x Intelligence. Each target is stunned for 1 turn. Costs 4 mana.
+      - id: primal_attunement
+        label: Primal Attunement
+        kind: passive
+        effect:
+          fire: 0.08
+          ice: 0.08
+          lightning: 0.08
+        gear: any
+        description: "+8% fire damage, +8% ice damage, +8% lightning damage."
     - id: elemental_sovereign
       label: Elemental sovereign
       rating: A
-      scale: 0.64   # stat growth of this stage against its category (T5: puts it at an even fight on the ladder)
+      scale: 0.679   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 60
       requires:
         level: 80
@@ -2737,17 +2813,55 @@ lines:
         stats:
           INT: 30
         skills:
-        - elem_lightning_burst
-      essence: 60
+        - primal_ward
+      essence: 90
+      row: back   # the G11 rule: every damaging active is a spell or ranged, or the stage breathes (monsters.stage_row)
       growth:
         INT: 3
       skills:
+      - id: sovereign_storm
+        label: Sovereign Storm
+        kind: active
+        signature: true
+        action: sovereign_storm
+        ability: sovereign_storm
+        mp: 14
+        gear: any
+        description: Hits all enemies for lightning damage based on 1.4x Intelligence. Each target is stunned for 1 turn. Costs 14 mana.
+      - id: call_the_elements
+        label: Call the Elements
+        kind: active
+        action: call_the_elements
+        ability: call_the_elements
+        mp: 8
+        gear: any
+        description: "Calls up to 2 creatures of wisps to the caster's side, at 60% of the caster's level; at most 2 at once. Costs 8 mana."
       - id: elem_tempest
         label: Tempest
         kind: active
-        ability: overcharge
         action: elem_tempest
+        ability: overcharge
         mp: 5
-        element: lightning
         gear: any
-        description: A storm called down on one foe, that stuns it. Costs 5 mana.
+        description: Hits one enemy for lightning damage based on 1.8x Intelligence. The target is stunned for 1 turn. Costs 5 mana.
+      - id: sovereign_ascent
+        label: Sovereign Ascent
+        kind: passive
+        effect: {}
+        phase:
+          below: 0.5
+          status: shield
+          turns: 5
+          amount: 20
+          text: "gathers the storm, and the air turns hard"
+        gear: any
+        description: "The first time hit points fall to 50%, this fighter gains a shield that absorbs 20 damage for 5 turns. Once a fight."
+      - id: sovereign_attunement
+        label: Sovereign Attunement
+        kind: passive
+        effect:
+          fire: 0.1
+          ice: 0.1
+          lightning: 0.1
+        gear: any
+        description: "+10% fire damage, +10% ice damage, +10% lightning damage."

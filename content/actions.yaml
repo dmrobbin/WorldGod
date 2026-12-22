@@ -1860,276 +1860,6 @@ final_judgment:
     spend_mp: 3
     ability_hit: smite
   target: hostile_in_region
-brood_bite:
-  label: used brood bite on {target}
-  tags:
-  - hunt
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: brood_bite
-    mp: 2
-  effects:
-    spend_mp: 2
-    ability_hit: quick_knife
-  target: hostile_in_region
-lash:
-  label: used lash on {target}
-  tags:
-  - hunt
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: lash
-    mp: 2
-  effects:
-    spend_mp: 2
-    ability_hit: raid_cut
-  target: hostile_in_region
-brood_crush:
-  label: used brood crush on {target}
-  tags:
-  - hunt
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: brood_crush
-    mp: 3
-  effects:
-    spend_mp: 3
-    ability_hit: power_strike
-  target: hostile_in_region
-venom_spit:
-  label: used venom spit on {target}
-  tags:
-  - hunt
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: venom_spit
-    mp: 9
-  effects:
-    spend_mp: 9
-    ability_hit: venomous_hex
-  target: hostile_in_region
-brood_slam:
-  label: used brood slam on {target}
-  tags:
-  - hunt
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: brood_slam
-    mp: 4
-  effects:
-    spend_mp: 4
-    ability_hit: crushing_shove
-  target: hostile_in_region
-swarm_sweep:
-  label: used swarm sweep on {target}
-  tags:
-  - hunt
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: swarm_sweep
-    mp: 2
-  effects:
-    spend_mp: 2
-    ability_hit: scythe_swing
-  target: hostile_in_region
-spit_silk:
-  label: used spit silk on {target}
-  tags:
-  - hunt
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: spit_silk
-    mp: 3
-  effects:
-    spend_mp: 3
-    ability_hit: hex
-  target: hostile_in_region
-web_bind:
-  label: used web bind on {target}
-  tags:
-  - hunt
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: web_bind
-    mp: 3
-  effects:
-    spend_mp: 3
-    ability_hit: hex
-  target: hostile_in_region
-weaver_venom:
-  label: used weaver venom on {target}
-  tags:
-  - hunt
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: weaver_venom
-    mp: 9
-  effects:
-    spend_mp: 9
-    ability_hit: venomous_hex
-  target: hostile_in_region
-matriarch_cage:
-  label: used matriarch cage on {target}
-  tags:
-  - hunt
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: matriarch_cage
-    mp: 5
-  effects:
-    spend_mp: 5
-    ability_hit: greater_hex
-  target: hostile_in_region
-quick_bite:
-  label: used quick bite on {target}
-  tags:
-  - hunt
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: quick_bite
-    mp: 2
-  effects:
-    spend_mp: 2
-    ability_hit: quick_knife
-  target: hostile_in_region
-pounce:
-  label: used pounce on {target}
-  tags:
-  - hunt
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: pounce
-    mp: 3
-  effects:
-    spend_mp: 3
-    ability_hit: ambush
-  target: hostile_in_region
-ambush_kill:
-  label: used ambush kill on {target}
-  tags:
-  - hunt
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: ambush_kill
-    mp: 4
-  effects:
-    spend_mp: 4
-    ability_hit: assassin_strike
-  target: hostile_in_region
-reaper_mark:
-  label: used reaper mark on {target}
-  tags:
-  - hunt
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: reaper_mark
-    mp: 6
-  effects:
-    spend_mp: 6
-    ability_hit: mark_for_death
-  target: hostile_in_region
-dig_bite:
-  label: used dig bite on {target}
-  tags:
-  - hunt
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: dig_bite
-    mp: 2
-  effects:
-    spend_mp: 2
-    ability_hit: pick_strike
-  target: hostile_in_region
-mound_shove:
-  label: used mound shove on {target}
-  tags:
-  - hunt
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: mound_shove
-    mp: 2
-  effects:
-    spend_mp: 2
-    ability_hit: shove
-  target: hostile_in_region
-tunnel_rush:
-  label: used tunnel rush on {target}
-  tags:
-  - hunt
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: tunnel_rush
-    mp: 4
-  effects:
-    spend_mp: 4
-    ability_hit: crushing_shove
-  target: hostile_in_region
-rockjaw_crush:
-  label: used rockjaw crush on {target}
-  tags:
-  - hunt
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: rockjaw_crush
-    mp: 4
-  effects:
-    spend_mp: 4
-    ability_hit: crushing_shove
-  target: hostile_in_region
 sword_strike:
   label: used sword strike on {target}
   tags:
@@ -2626,6 +2356,596 @@ bastion_crush:
     spend_mp: 3
     ability_hit: shield_bash
   target: hostile_in_region
+brood_gnaw:
+  label: used brood gnaw on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: brood_gnaw
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: brood_gnaw
+  target: hostile_in_region
+brood_bite:
+  label: used brood bite on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: brood_bite
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: quick_knife
+  target: hostile_in_region
+drone_harden:
+  label: used harden on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: drone_harden
+    mp: 2
+  effects:
+    spend_mp: 2
+  target: hostile_in_region
+lash:
+  label: used lash on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: lash
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: raid_cut
+  target: hostile_in_region
+brood_challenge:
+  label: used brood challenge on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: brood_challenge
+    mp: 3
+  effects:
+    spend_mp: 3
+  target: hostile_in_region
+brood_rend:
+  label: used brood rend on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: brood_rend
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: brood_rend
+  target: hostile_in_region
+brood_crush:
+  label: used brood crush on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: brood_crush
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: power_strike
+  target: hostile_in_region
+brood_acid_spray:
+  label: used acid spray on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: brood_acid_spray
+    mp: 8
+  effects:
+    spend_mp: 8
+    ability_hit: brood_acid_spray
+  target: hostile_in_region
+venom_spit:
+  label: used venom spit on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: venom_spit
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: brood_spit
+  target: hostile_in_region
+brood_bulwark:
+  label: used bulwark on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: brood_bulwark
+    mp: 5
+  effects:
+    spend_mp: 5
+  target: hostile_in_region
+shell_burst:
+  label: used shell burst on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: shell_burst
+    mp: 6
+  effects:
+    spend_mp: 6
+    ability_hit: brood_shell_burst
+  target: hostile_in_region
+brood_slam:
+  label: used brood slam on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: brood_slam
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: crushing_shove
+  target: hostile_in_region
+swarm_sweep:
+  label: used swarm sweep on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: swarm_sweep
+    mp: 5
+  effects:
+    spend_mp: 5
+    ability_hit: brood_swarm_sweep
+  target: hostile_in_region
+call_the_brood:
+  label: used call the brood on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: call_the_brood
+    mp: 6
+  effects:
+    spend_mp: 6
+  target: hostile_in_region
+sovereign_cry:
+  label: used sovereign's cry on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: sovereign_cry
+    mp: 8
+  effects:
+    spend_mp: 8
+    ability_hit: sovereign_cry
+  target: hostile_in_region
+sovereigns_court:
+  label: used sovereign's court on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: sovereigns_court
+    mp: 10
+  effects:
+    spend_mp: 10
+  target: hostile_in_region
+spit_web:
+  label: used spit web on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: spit_web
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: spit_web
+  target: hostile_in_region
+silk_snare:
+  label: used silk snare on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: silk_snare
+    mp: 6
+  effects:
+    spend_mp: 6
+    ability_hit: silk_snare
+  target: hostile_in_region
+web_bind:
+  label: used web bind on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: web_bind
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: hex
+  target: hostile_in_region
+silencing_thread:
+  label: used silencing thread on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: silencing_thread
+    mp: 4
+  effects:
+    spend_mp: 4
+  target: hostile_in_region
+weaver_venom:
+  label: used weaver venom on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: weaver_venom
+    mp: 5
+  effects:
+    spend_mp: 5
+    ability_hit: venom_web
+  target: hostile_in_region
+matriarch_cage:
+  label: used cage of silk on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: matriarch_cage
+    mp: 10
+  effects:
+    spend_mp: 10
+    ability_hit: matriarch_cage
+  target: hostile_in_region
+hatch_spiderlings:
+  label: used hatch spiderlings on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: hatch_spiderlings
+    mp: 6
+  effects:
+    spend_mp: 6
+  target: hostile_in_region
+ichor_spray:
+  label: used ichor spray on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: ichor_spray
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: ichor_spray
+  target: hostile_in_region
+quick_bite:
+  label: used quick bite on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: quick_bite
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: quick_knife
+  target: hostile_in_region
+lurk_strike:
+  label: used lurk strike on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: lurk_strike
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: lurk_strike
+  target: hostile_in_region
+predators_rush:
+  label: used predator's rush on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: predators_rush
+    mp: 5
+  effects:
+    spend_mp: 5
+  target: hostile_in_region
+ambush_kill:
+  label: used ambush kill on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: ambush_kill
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: assassin_strike
+  target: hostile_in_region
+reaper_harvest:
+  label: used harvest on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: reaper_harvest
+    mp: 8
+  effects:
+    spend_mp: 8
+    ability_hit: reaper_harvest
+  target: hostile_in_region
+reaper_mark:
+  label: used reaper mark on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: reaper_mark
+    mp: 6
+  effects:
+    spend_mp: 6
+    ability_hit: mark_for_death
+  target: hostile_in_region
+grub_burrow:
+  label: used burrow on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: grub_burrow
+    mp: 2
+  effects:
+    spend_mp: 2
+  target: hostile_in_region
+dig_bite:
+  label: used dig bite on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: dig_bite
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: pick_strike
+  target: hostile_in_region
+mound_quake:
+  label: used mound quake on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: mound_quake
+    mp: 5
+  effects:
+    spend_mp: 5
+    ability_hit: mound_quake
+  target: hostile_in_region
+mound_shove:
+  label: used mound shove on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: mound_shove
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: shove
+  target: hostile_in_region
+cave_in:
+  label: used cave-in on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: cave_in
+    mp: 6
+  effects:
+    spend_mp: 6
+    ability_hit: cave_in
+  target: hostile_in_region
+tunnel_rush:
+  label: used tunnel rush on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: tunnel_rush
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: crushing_shove
+  target: hostile_in_region
+stone_challenge:
+  label: used stone challenge on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: stone_challenge
+    mp: 6
+  effects:
+    spend_mp: 6
+  target: hostile_in_region
+grinding_jaws:
+  label: used grinding jaws on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: grinding_jaws
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: grinding_jaws
+  target: hostile_in_region
+rockjaw_crush:
+  label: used rockjaw crush on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: rockjaw_crush
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: crushing_shove
+  target: hostile_in_region
+spirit_wail:
+  label: used spirit wail on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: spirit_wail
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: spirit_wail
+  target: hostile_in_region
 chill_touch:
   label: used chill touch on {target}
   tags:
@@ -2640,6 +2960,51 @@ chill_touch:
   effects:
     spend_mp: 3
     ability_hit: hex
+  target: hostile_in_region
+rotting_grasp:
+  label: used rotting grasp on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: rotting_grasp
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: rotting_grasp
+  target: hostile_in_region
+zombie_drag:
+  label: used zombie drag on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: zombie_drag
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: shove
+  target: hostile_in_region
+rot_cloud:
+  label: used rot cloud on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: rot_cloud
+    mp: 5
+  effects:
+    spend_mp: 5
+    ability_hit: rot_cloud
   target: hostile_in_region
 hunk_slam:
   label: used hunk slam on {target}
@@ -2656,6 +3021,65 @@ hunk_slam:
     spend_mp: 2
     ability_hit: shove
   target: hostile_in_region
+zombie_hunk_stomp:
+  label: used zombie hunk stomp on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: zombie_hunk_stomp
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: power_strike
+  target: hostile_in_region
+bone_rattle:
+  label: used bone rattle on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: bone_rattle
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: bone_rattle
+  target: hostile_in_region
+bone_strike:
+  label: used bone strike on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: bone_strike
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: pick_strike
+  target: hostile_in_region
+knights_oath:
+  label: used knight's oath on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: knights_oath
+    mp: 3
+  effects:
+    spend_mp: 3
+  target: hostile_in_region
 oath_blade:
   label: used oath blade on {target}
   tags:
@@ -2670,6 +3094,20 @@ oath_blade:
   effects:
     spend_mp: 3
     ability_hit: power_strike
+  target: hostile_in_region
+lords_command:
+  label: used lord's command on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: lords_command
+    mp: 7
+  effects:
+    spend_mp: 7
   target: hostile_in_region
 bone_crush:
   label: used bone crush on {target}
@@ -2686,6 +3124,21 @@ bone_crush:
     spend_mp: 4
     ability_hit: crushing_shove
   target: hostile_in_region
+dirt_spray:
+  label: used dirt spray on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: dirt_spray
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: dirt_spray
+  target: hostile_in_region
 burrow_bite:
   label: used burrow bite on {target}
   tags:
@@ -2700,6 +3153,20 @@ burrow_bite:
   effects:
     spend_mp: 2
     ability_hit: raid_cut
+  target: hostile_in_region
+bully_taunt:
+  label: used bully on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: bully_taunt
+    mp: 3
+  effects:
+    spend_mp: 3
   target: hostile_in_region
 bully_shove:
   label: used bully shove on {target}
@@ -2716,6 +3183,50 @@ bully_shove:
     spend_mp: 2
     ability_hit: shove
   target: hostile_in_region
+spring:
+  label: used spring on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: spring
+    mp: 2
+  effects:
+    spend_mp: 2
+  target: hostile_in_region
+hop_kick:
+  label: used hop kick on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: hop_kick
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: pounce
+  target: hostile_in_region
+devil_screech:
+  label: used devil screech on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: devil_screech
+    mp: 6
+  effects:
+    spend_mp: 6
+    ability_hit: devil_screech
+  target: hostile_in_region
 devil_kick:
   label: used devil kick on {target}
   tags:
@@ -2731,6 +3242,36 @@ devil_kick:
     spend_mp: 3
     ability_hit: power_strike
   target: hostile_in_region
+hop_slam:
+  label: used hop slam on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: hop_slam
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: savage_leap
+  target: hostile_in_region
+sticky_secretion:
+  label: used sticky secretion on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: sticky_secretion
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: sticky_secretion
+  target: hostile_in_region
 larval_nip:
   label: used larval nip on {target}
   tags:
@@ -2745,6 +3286,49 @@ larval_nip:
   effects:
     spend_mp: 2
     ability_hit: quick_knife
+  target: hostile_in_region
+worker_rally:
+  label: used worker rally on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: worker_rally
+    mp: 3
+  effects:
+    spend_mp: 3
+  target: hostile_in_region
+worker_bite:
+  label: used worker bite on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: worker_bite
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: quick_knife
+  target: hostile_in_region
+royal_pheromone:
+  label: used royal pheromone on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: royal_pheromone
+    mp: 5
+  effects:
+    spend_mp: 5
   target: hostile_in_region
 queen_bite:
   label: used queen bite on {target}
@@ -2762,7 +3346,7 @@ queen_bite:
     ability_hit: quick_knife
   target: hostile_in_region
 swarm_call:
-  label: used swarm call on {target}
+  label: used call the colony on {target}
   tags:
   - hunt
   gains:
@@ -2771,10 +3355,68 @@ swarm_call:
   risk: 0.3
   requires:
     skill: swarm_call
-    mp: 2
+    mp: 6
   effects:
-    spend_mp: 2
-    ability_hit: scythe_swing
+    spend_mp: 6
+  target: hostile_in_region
+colony_sweep:
+  label: used colony sweep on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: colony_sweep
+    mp: 5
+  effects:
+    spend_mp: 5
+    ability_hit: colony_sweep
+  target: hostile_in_region
+mandible_clamp:
+  label: used mandible clamp on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: mandible_clamp
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: mandible_clamp
+  target: hostile_in_region
+soldier_jaw:
+  label: used soldier jaw on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: soldier_jaw
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: power_strike
+  target: hostile_in_region
+general_rally:
+  label: used general's rally on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: general_rally
+    mp: 6
+  effects:
+    spend_mp: 6
   target: hostile_in_region
 general_sweep:
   label: used general sweep on {target}
@@ -2786,10 +3428,39 @@ general_sweep:
   risk: 0.3
   requires:
     skill: general_sweep
-    mp: 2
+    mp: 5
   effects:
-    spend_mp: 2
-    ability_hit: scythe_swing
+    spend_mp: 5
+    ability_hit: general_sweep
+  target: hostile_in_region
+soldier_general:
+  label: used soldier general on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: soldier_general
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: crushing_shove
+  target: hostile_in_region
+scout_signal:
+  label: used mark the prey on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: scout_signal
+    mp: 3
+  effects:
+    spend_mp: 3
   target: hostile_in_region
 scout_bite:
   label: used scout bite on {target}
@@ -2805,6 +3476,36 @@ scout_bite:
   effects:
     spend_mp: 3
     ability_hit: ambush
+  target: hostile_in_region
+scout_lunge:
+  label: used scout lunge on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: scout_lunge
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: pounce
+  target: hostile_in_region
+chicken_squawk:
+  label: used squawk on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: chicken_squawk
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: chicken_squawk
   target: hostile_in_region
 evil_peck:
   label: used evil peck on {target}
@@ -2822,7 +3523,7 @@ evil_peck:
     ability_hit: quick_knife
   target: hostile_in_region
 petrify_glare:
-  label: used petrify glare on {target}
+  label: used petrifying gaze on {target}
   tags:
   - hunt
   gains:
@@ -2831,13 +3532,41 @@ petrify_glare:
   risk: 0.3
   requires:
     skill: petrify_glare
+    mp: 5
+  effects:
+    spend_mp: 5
+  target: hostile_in_region
+cockatrice_peck:
+  label: used cockatrice peck on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: cockatrice_peck
     mp: 3
   effects:
     spend_mp: 3
-    ability_hit: withering_word
+    ability_hit: cockatrice_peck
+  target: hostile_in_region
+stone_gaze:
+  label: used stoning gaze on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: stone_gaze
+    mp: 9
+  effects:
+    spend_mp: 9
   target: hostile_in_region
 venom_gaze:
-  label: used venom gaze on {target}
+  label: used basilisk bite on {target}
   tags:
   - hunt
   gains:
@@ -2846,10 +3575,10 @@ venom_gaze:
   risk: 0.3
   requires:
     skill: venom_gaze
-    mp: 9
+    mp: 4
   effects:
-    spend_mp: 9
-    ability_hit: venomous_hex
+    spend_mp: 4
+    ability_hit: basilisk_bite
   target: hostile_in_region
 chimera_breath:
   label: used chimera breath on {target}
@@ -2861,10 +3590,85 @@ chimera_breath:
   risk: 0.3
   requires:
     skill: chimera_breath
+    mp: 9
+  effects:
+    spend_mp: 9
+    ability_hit: chimera_breath
+  target: hostile_in_region
+chimera_roar:
+  label: used chimera roar on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: chimera_roar
+    mp: 6
+  effects:
+    spend_mp: 6
+    ability_hit: chimera_roar
+  target: hostile_in_region
+chicken_talon:
+  label: used chicken talon on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: chicken_talon
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: quick_knife
+  target: hostile_in_region
+slime_splash:
+  label: used splash on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: slime_splash
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: slime_splash
+  target: hostile_in_region
+blue_ooze:
+  label: used blue ooze on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: blue_ooze
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: quick_knife
+  target: hostile_in_region
+ember_splash:
+  label: used ember splash on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: ember_splash
     mp: 3
   effects:
     spend_mp: 3
-    ability_hit: ice_lance
+    ability_hit: ember_splash
   target: hostile_in_region
 slime_burn:
   label: used slime burn on {target}
@@ -2881,8 +3685,8 @@ slime_burn:
     spend_mp: 3
     ability_hit: firebolt
   target: hostile_in_region
-gold_burn:
-  label: used gold burn on {target}
+gilded_burst:
+  label: used gilded burst on {target}
   tags:
   - hunt
   gains:
@@ -2890,11 +3694,41 @@ gold_burn:
     knowledge: 0.3
   risk: 0.3
   requires:
-    skill: gold_burn
+    skill: gilded_burst
     mp: 8
   effects:
     spend_mp: 8
-    ability_hit: soul_scorch
+    ability_hit: gilded_burst
+  target: hostile_in_region
+red_blaze:
+  label: used molten lash on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: red_blaze
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: molten_lash
+  target: hostile_in_region
+corrosive_drip:
+  label: used corrosive drip on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: corrosive_drip
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: corrosive_drip
   target: hostile_in_region
 slime_sting:
   label: used slime sting on {target}
@@ -2911,8 +3745,8 @@ slime_sting:
     spend_mp: 2
     ability_hit: quick_knife
   target: hostile_in_region
-silver_ice:
-  label: used silver ice on {target}
+mirror_shine:
+  label: used mirror shine on {target}
   tags:
   - hunt
   gains:
@@ -2920,14 +3754,14 @@ silver_ice:
     knowledge: 0.3
   risk: 0.3
   requires:
-    skill: silver_ice
-    mp: 3
+    skill: mirror_shine
+    mp: 8
   effects:
-    spend_mp: 3
-    ability_hit: ice_lance
+    spend_mp: 8
+    ability_hit: mirror_shine
   target: hostile_in_region
-sticky_pull:
-  label: used sticky pull on {target}
+green_ice:
+  label: used silver chill on {target}
   tags:
   - hunt
   gains:
@@ -2935,26 +3769,100 @@ sticky_pull:
     knowledge: 0.3
   risk: 0.3
   requires:
-    skill: sticky_pull
-    mp: 3
-  effects:
-    spend_mp: 3
-    ability_hit: garrote
-  target: hostile_in_region
-dark_engulf:
-  label: used dark engulf on {target}
-  tags:
-  - hunt
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: dark_engulf
+    skill: green_ice
     mp: 4
   effects:
     spend_mp: 4
-    ability_hit: dissonance
+    ability_hit: silver_chill
+  target: hostile_in_region
+adhesive_bind:
+  label: used adhesive bind on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: adhesive_bind
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: adhesive_bind
+  target: hostile_in_region
+yellow_sting:
+  label: used yellow sting on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: yellow_sting
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: power_strike
+  target: hostile_in_region
+smothering_engulf:
+  label: used smothering engulf on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: smothering_engulf
+    mp: 5
+  effects:
+    spend_mp: 5
+    ability_hit: smothering_engulf
+  target: hostile_in_region
+black_crush:
+  label: used black crush on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: black_crush
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: black_crush
+  target: hostile_in_region
+pale_veil:
+  label: used pale veil on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: pale_veil
+    mp: 6
+  effects:
+    spend_mp: 6
+  target: hostile_in_region
+pale_touch:
+  label: used pale touch on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: pale_touch
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: pale_touch
   target: hostile_in_region
 pale_mend:
   label: used pale mend on {target}
@@ -2971,6 +3879,51 @@ pale_mend:
     spend_mp: 3
     ability_hit: mend
   target: hostile_in_region
+venom_nip:
+  label: used venom nip on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: venom_nip
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: venom_nip
+  target: hostile_in_region
+adder_venom:
+  label: used adder venom on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: adder_venom
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: adder_venom
+  target: hostile_in_region
+adder_lunge:
+  label: used adder lunge on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: adder_lunge
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: adder_lunge
+  target: hostile_in_region
 serpent_venom_fang:
   label: used venom fang on {target}
   tags:
@@ -2985,6 +3938,21 @@ serpent_venom_fang:
   effects:
     spend_mp: 2
     ability_hit: venom_fang
+  target: hostile_in_region
+crushing_coils:
+  label: used crushing coils on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: crushing_coils
+    mp: 5
+  effects:
+    spend_mp: 5
+    ability_hit: crushing_coils
   target: hostile_in_region
 serpent_constrict:
   label: used constrict on {target}
@@ -3001,6 +3969,21 @@ serpent_constrict:
     spend_mp: 3
     ability_hit: constrict
   target: hostile_in_region
+wyrm_breath:
+  label: used wyrm breath on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: wyrm_breath
+    mp: 12
+  effects:
+    spend_mp: 12
+    ability_hit: wyrm_breath
+  target: hostile_in_region
 serpent_death_roll:
   label: used death roll on {target}
   tags:
@@ -3015,6 +3998,50 @@ serpent_death_roll:
   effects:
     spend_mp: 4
     ability_hit: death_roll
+  target: hostile_in_region
+kitten_dash:
+  label: used kitten dash on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: kitten_dash
+    mp: 1
+  effects:
+    spend_mp: 1
+  target: hostile_in_region
+kitten_claw:
+  label: used kitten claw on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: kitten_claw
+    mp: 1
+  effects:
+    spend_mp: 1
+    ability_hit: kitten_claw
+  target: hostile_in_region
+rending_rake:
+  label: used rending rake on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: rending_rake
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: rending_rake
   target: hostile_in_region
 cat_pounce:
   label: used pounce on {target}
@@ -3031,6 +4058,36 @@ cat_pounce:
     spend_mp: 2
     ability_hit: pounce
   target: hostile_in_region
+sabre_roar:
+  label: used sabre roar on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: sabre_roar
+    mp: 6
+  effects:
+    spend_mp: 6
+    ability_hit: sabre_roar
+  target: hostile_in_region
+sabre_pounce:
+  label: used sabre pounce on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: sabre_pounce
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: sabre_pounce
+  target: hostile_in_region
 cat_rake:
   label: used rake on {target}
   tags:
@@ -3045,6 +4102,20 @@ cat_rake:
   effects:
     spend_mp: 2
     ability_hit: rake
+  target: hostile_in_region
+dire_frenzy:
+  label: used dire frenzy on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: dire_frenzy
+    mp: 6
+  effects:
+    spend_mp: 6
   target: hostile_in_region
 cat_savage_leap:
   label: used savage leap on {target}
@@ -3061,21 +4132,6 @@ cat_savage_leap:
     spend_mp: 4
     ability_hit: savage_leap
   target: hostile_in_region
-elem_fire_touch:
-  label: used fire touch on {target}
-  tags:
-  - hunt
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: elem_fire_touch
-    mp: 1
-  effects:
-    spend_mp: 1
-    ability_hit: fire_touch
-  target: hostile_in_region
 elem_ice_touch:
   label: used ice touch on {target}
   tags:
@@ -3091,6 +4147,21 @@ elem_ice_touch:
     spend_mp: 1
     ability_hit: ice_touch
   target: hostile_in_region
+elem_fire_touch:
+  label: used fire touch on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: elem_fire_touch
+    mp: 1
+  effects:
+    spend_mp: 1
+    ability_hit: fire_touch
+  target: hostile_in_region
 elem_lightning_touch:
   label: used lightning touch on {target}
   tags:
@@ -3105,6 +4176,21 @@ elem_lightning_touch:
   effects:
     spend_mp: 1
     ability_hit: lightning_touch
+  target: hostile_in_region
+wisp_burst:
+  label: used wisp burst on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: wisp_burst
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: wisp_burst
   target: hostile_in_region
 elem_fire_bolt:
   label: used fire bolt on {target}
@@ -3151,6 +4237,21 @@ elem_lightning_bolt:
     spend_mp: 2
     ability_hit: lightning_bolt
   target: hostile_in_region
+blinding_flash:
+  label: used blinding flash on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: blinding_flash
+    mp: 8
+  effects:
+    spend_mp: 8
+    ability_hit: blinding_flash
+  target: hostile_in_region
 elem_fire_strike:
   label: used fire strike on {target}
   tags:
@@ -3195,6 +4296,20 @@ elem_lightning_strike:
   effects:
     spend_mp: 3
     ability_hit: lightning_strike
+  target: hostile_in_region
+primal_ward:
+  label: used primal ward on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: primal_ward
+    mp: 8
+  effects:
+    spend_mp: 8
   target: hostile_in_region
 elem_fire_burst:
   label: used fire burst on {target}
@@ -3241,8 +4356,8 @@ elem_lightning_burst:
     spend_mp: 4
     ability_hit: lightning_burst
   target: hostile_in_region
-undead_wail:
-  label: used greater hex on {target}
+sovereign_storm:
+  label: used sovereign storm on {target}
   tags:
   - hunt
   gains:
@@ -3250,15 +4365,14 @@ undead_wail:
     knowledge: 0.3
   risk: 0.3
   requires:
-    skill: undead_wail
-    mp: 5
+    skill: sovereign_storm
+    mp: 14
   effects:
-    spend_mp: 5
-    ability_hit: greater_hex
+    spend_mp: 14
+    ability_hit: sovereign_storm
   target: hostile_in_region
-
-undead_grave_cold:
-  label: used garrote on {target}
+call_the_elements:
+  label: used call the elements on {target}
   tags:
   - hunt
   gains:
@@ -3266,442 +4380,10 @@ undead_grave_cold:
     knowledge: 0.3
   risk: 0.3
   requires:
-    skill: undead_grave_cold
-    mp: 2
+    skill: call_the_elements
+    mp: 8
   effects:
-    spend_mp: 2
-    ability_hit: garrote
-  target: hostile_in_region
-
-blue_ooze:
-  label: used quick knife on {target}
-  tags:
-  - hunt
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: blue_ooze
-    mp: 2
-  effects:
-    spend_mp: 2
-    ability_hit: quick_knife
-  target: hostile_in_region
-
-blue_soothe:
-  label: used pocket sand on {target}
-  tags:
-  - hunt
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: blue_soothe
-    mp: 2
-  effects:
-    spend_mp: 2
-    ability_hit: pocket_sand
-  target: hostile_in_region
-
-yellow_sting:
-  label: used power strike on {target}
-  tags:
-  - hunt
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: yellow_sting
-    mp: 3
-  effects:
-    spend_mp: 3
-    ability_hit: power_strike
-  target: hostile_in_region
-
-black_pulse:
-  label: used shove on {target}
-  tags:
-  - hunt
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: black_pulse
-    mp: 2
-  effects:
-    spend_mp: 2
-    ability_hit: shove
-  target: hostile_in_region
-
-larva_nip:
-  label: used quick knife on {target}
-  tags:
-  - hunt
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: larva_nip
-    mp: 2
-  effects:
-    spend_mp: 2
-    ability_hit: quick_knife
-  target: hostile_in_region
-
-white_purify:
-  label: used mend on {target}
-  tags:
-  - hunt
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: white_purify
-    mp: 3
-  effects:
-    spend_mp: 3
-    ability_hit: mend
-  target: hostile_in_region
-
-scout_nip:
-  label: used quick knife on {target}
-  tags:
-  - hunt
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: scout_nip
-    mp: 2
-  effects:
-    spend_mp: 2
-    ability_hit: quick_knife
-  target: hostile_in_region
-
-scout_lunge:
-  label: used pounce on {target}
-  tags:
-  - hunt
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: scout_lunge
-    mp: 2
-  effects:
-    spend_mp: 2
-    ability_hit: pounce
-  target: hostile_in_region
-
-zombie_drag:
-  label: used shove on {target}
-  tags:
-  - hunt
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: zombie_drag
-    mp: 2
-  effects:
-    spend_mp: 2
-    ability_hit: shove
-  target: hostile_in_region
-
-zombie_hunk_stomp:
-  label: used power strike on {target}
-  tags:
-  - hunt
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: zombie_hunk_stomp
-    mp: 3
-  effects:
-    spend_mp: 3
-    ability_hit: power_strike
-  target: hostile_in_region
-
-worm_bite:
-  label: used quick knife on {target}
-  tags:
-  - hunt
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: worm_bite
-    mp: 2
-  effects:
-    spend_mp: 2
-    ability_hit: quick_knife
-  target: hostile_in_region
-
-worm_crush:
-  label: used crushing shove on {target}
-  tags:
-  - hunt
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: worm_crush
-    mp: 4
-  effects:
-    spend_mp: 4
-    ability_hit: crushing_shove
-  target: hostile_in_region
-
-hop_kick:
-  label: used pounce on {target}
-  tags:
-  - hunt
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: hop_kick
-    mp: 2
-  effects:
-    spend_mp: 2
-    ability_hit: pounce
-  target: hostile_in_region
-
-hop_slam:
-  label: used savage leap on {target}
-  tags:
-  - hunt
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: hop_slam
-    mp: 4
-  effects:
-    spend_mp: 4
-    ability_hit: savage_leap
-  target: hostile_in_region
-
-red_blaze:
-  label: used fire bolt on {target}
-  tags:
-  - hunt
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: red_blaze
-    mp: 4
-  effects:
-    spend_mp: 4
-    ability_hit: fire_bolt
-  target: hostile_in_region
-
-green_poke:
-  label: used quick knife on {target}
-  tags:
-  - hunt
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: green_poke
-    mp: 2
-  effects:
-    spend_mp: 2
-    ability_hit: quick_knife
-  target: hostile_in_region
-
-green_ice:
-  label: used ice lance on {target}
-  tags:
-  - hunt
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: green_ice
-    mp: 4
-  effects:
-    spend_mp: 4
-    ability_hit: ice_lance
-  target: hostile_in_region
-
-soldier_jaw:
-  label: used power strike on {target}
-  tags:
-  - hunt
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: soldier_jaw
-    mp: 3
-  effects:
-    spend_mp: 3
-    ability_hit: power_strike
-  target: hostile_in_region
-
-soldier_general:
-  label: used crushing shove on {target}
-  tags:
-  - hunt
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: soldier_general
-    mp: 4
-  effects:
-    spend_mp: 4
-    ability_hit: crushing_shove
-  target: hostile_in_region
-
-skel_bash:
-  label: used shove on {target}
-  tags:
-  - hunt
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: skel_bash
-    mp: 2
-  effects:
-    spend_mp: 2
-    ability_hit: shove
-  target: hostile_in_region
-
-worker_bite:
-  label: used quick knife on {target}
-  tags:
-  - hunt
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: worker_bite
-    mp: 2
-  effects:
-    spend_mp: 2
-    ability_hit: quick_knife
-  target: hostile_in_region
-
-chicken_talon:
-  label: used quick knife on {target}
-  tags:
-  - hunt
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: chicken_talon
-    mp: 2
-  effects:
-    spend_mp: 2
-    ability_hit: quick_knife
-  target: hostile_in_region
-
-spinner_web_snare:
-  label: used hex on {target}
-  tags:
-  - hunt
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: spinner_web_snare
-    mp: 3
-  effects:
-    spend_mp: 3
-    ability_hit: hex
-  target: hostile_in_region
-
-stalker_prey:
-  label: used mark for death on {target}
-  tags:
-  - hunt
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: stalker_prey
-    mp: 4
-  effects:
-    spend_mp: 4
-    ability_hit: mark_for_death
-  target: hostile_in_region
-
-burrower_surge:
-  label: used pick strike on {target}
-  tags:
-  - hunt
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: burrower_surge
-    mp: 3
-  effects:
-    spend_mp: 3
-    ability_hit: pick_strike
-  target: hostile_in_region
-
-serpent_sting:
-  label: used venom fang on {target}
-  tags:
-  - hunt
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: serpent_sting
-    mp: 2
-  effects:
-    spend_mp: 2
-    ability_hit: venom_fang
-  target: hostile_in_region
-brood_cry:
-  label: used brood cry on {target}
-  tags:
-  - hunt
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: brood_cry
-    mp: 4
-  effects:
-    spend_mp: 4
-    ability_hit: dissonance
+    spend_mp: 8
   target: hostile_in_region
 elem_tempest:
   label: used tempest on {target}

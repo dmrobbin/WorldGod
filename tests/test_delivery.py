@@ -22,7 +22,7 @@ def test_every_ability_has_a_delivery_and_a_source(content):
         assert combat.ability_source(spec) in ("skill", "spell"), aid
     assert all(combat.ability_source(content.abilities[s]) == "spell" for s in content.spells)
     assert all(combat.ability_delivery(content.abilities[s]) == "ranged" for s in content.spells)   # a spell reaches over the front row
-    physical = [a for a in content.abilities.values() if a.get("kind") == "damage" and a.get("type") in combat.PHYSICAL and not a.get("spell")]
+    physical = [a for a in content.abilities.values() if a.get("kind") == "damage" and a.get("type") in combat.PHYSICAL and not a.get("spell") and not a.get("delivery")]   # G12 T6: a monster's spit says its own
     assert physical and all(combat.ability_delivery(a) == "melee" for a in physical)                 # until a skill says otherwise
 
 
