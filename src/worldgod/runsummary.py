@@ -89,6 +89,10 @@ def summary(world, content, person, record: dict) -> dict:
         lines.append("You got " + " and ".join(paid) + "." if paid else "You got no experience or bio-mass from it.")
     else:
         lines.append("You got " + " and ".join(paid) + "." if paid else "You got no coin or experience from it.")
+    crew = [c for c in (record.get("pack") or []) if not c.get("died")]   # a monster's pack (monster_pack.py): what each member who came back earned
+    paid_crew = [f"{c['name']} earned {counter.amount(c['xp'])} experience" for c in crew if c.get("xp", 0.0) >= 0.5]
+    if paid_crew:
+        lines.append(", ".join(paid_crew) + ".")
     if loot:
         lines.append(("You carry out " if record.get("kept") else "The market takes ") + ", ".join(f"{l['label'].lower()} x{counter.amount(l['amount'])}" for l in loot) + ".")
     if opened or skipped:
@@ -120,4 +124,4 @@ def summary(world, content, person, record: dict) -> dict:
     return {"dungeon": name, "rank": record.get("dungeon_rank", ""), "outcome": outcome, "title": title, "away": gone, "biomass": round(biomass, 1), "depths": bool(depths),
             "rooms": {"cleared": record.get("rooms_cleared", 0), "seen": len([r for r in rooms if r.get("kind") != "start"])}, "coin": round(coin, 1), "xp": round(xp, 1), "xp_bonus": round(bonus, 2), "xp_bonus_text": bonus_text,
             "loot": loot, "kept": bool(record.get("kept")), "chests": {"opened": opened, "skipped": skipped, "items": items}, "fell": fell + (["You"] if me_down else []),
-            "died": died, "hurt": hurt + (["You"] if me_hurt else []), "rank_progress": progress, "lines": lines, "beat": record.get("cycle", 0)}
+            "died": died, "pack": list(record.get("pack") or []), "hurt": hurt + (["You"] if me_hurt else []), "rank_progress": progress, "lines": lines, "beat": record.get("cycle", 0)}

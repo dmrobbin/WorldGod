@@ -199,6 +199,10 @@
                 <h3 class="window-head" id="depthsMutTitle">Mutations</h3>
                 <div class="window-body" id="depthsMutations"></div>
               </div></section>
+              <section class="window cool sec" aria-labelledby="depthsPackTitle"><div class="in">
+                <h3 class="window-head" id="depthsPackTitle">Pack</h3>
+                <div class="window-body" id="depthsPack"></div>
+              </div></section>
             </div>
             <div class="main-centre">
               <section class="window cool" aria-labelledby="depthsRestTitle"><div class="in">
@@ -531,6 +535,14 @@
         </div></div>
       </section>
 
+      <!-- Pack: the creatures that fight beside a monster (pack.view) -->
+      <section class="view" id="win-mpack" data-window="Pack" hidden aria-labelledby="mpackTitle">
+        <div class="window cool"><div class="in">
+          <h2 class="window-head" id="mpackTitle" tabindex="-1">Your pack</h2>
+          <div id="mpack"><div class="window-body"><p class="hint">Loading...</p></div></div>
+        </div></div>
+      </section>
+
       <section class="view" id="win-party" data-window="Party" hidden aria-labelledby="win-party-h">
         <div class="window cool"><div class="in">
           <h2 class="window-head" id="win-party-h" tabindex="-1">Party</h2>
@@ -833,6 +845,7 @@
 <script src="/play/screen_mutations.js"></script>
 <script src="/play/screen_depths.js"></script>
 <script src="/play/screen_party.js"></script>
+<script src="/play/screen_mpack.js"></script>
 <script src="/play/screen_people_met.js"></script>
 <script src="/play/screen_rest.js"></script>
 <script src="/play/screen_wait.js"></script>

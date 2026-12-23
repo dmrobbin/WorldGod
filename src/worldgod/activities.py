@@ -144,6 +144,9 @@ def finish(world, content, person, shift: dict, beat: int) -> None:
         heal(world, person, shift.get("heal", cfg["heal"]) * most)
         full = pool(world, person)
         person.mp = min(full, person.mp + shift.get("mana", cfg["mana"]) * full)
+        if (getattr(person, "depths", None) or {}).get("pack"):   # a monster's pack rests with it (monster_pack.py)
+            from . import monster_pack as pack
+            pack.rest(world, content, person, shift.get("heal", cfg["heal"]), shift.get("mana", cfg["mana"]))
         world.events.append(Event(cycle=beat, kind="sleep", actor=person.id, action="rest", text=f"{person.name} " + shift.get("said", "gets up after an hour's rest.")))
         return
     if shift.get("kind") == "lesson":

@@ -5,7 +5,7 @@
   const WG = window.WG;
   const $ = WG.$, esc = WG.esc;
 
-  const WINDOW_VIEWS = ['win-sheet', 'win-equip', 'win-species', 'win-mutations', 'win-party', 'win-menu', 'win-tree', 'win-dungeons', 'win-settings', 'win-travel', 'win-book', 'win-place', 'win-map', 'win-lore',
+  const WINDOW_VIEWS = ['win-sheet', 'win-equip', 'win-species', 'win-mutations', 'win-mpack', 'win-party', 'win-menu', 'win-tree', 'win-dungeons', 'win-settings', 'win-travel', 'win-book', 'win-place', 'win-map', 'win-lore',
     'win-journal-now', 'win-journal-heard', 'win-log', 'win-pack-carried', 'win-pack-orders', 'win-met', 'win-rest', 'win-wait', 'win-help', 'win-saves'];
   const ALL_VIEWS = ['view-start', 'view-create', 'view-home', 'view-depths', 'view-combat'].concat(WINDOW_VIEWS);
 
@@ -224,6 +224,7 @@
     {id: 'pack', label: 'Pack', icon: 'bag', tabs: [
       {label: 'Carried', win: 'win-pack-carried'},
       {label: 'Orders', win: 'win-pack-orders'}]},
+    {id: 'crew', label: 'Pack', icon: 'users', tabs: [{label: 'Pack', win: 'win-mpack'}]},   // a monster's pack: the creatures that fight beside it (screen_mpack.js); a human has the Pack above
     {id: 'journal', label: 'Journal', icon: 'book', desk: false, tabs: [
       {label: 'Now', win: 'win-journal-now'},
       {label: 'Heard', win: 'win-journal-heard'},
@@ -237,7 +238,8 @@
     {id: 'more', label: 'More', svg: MORE_SVG, more: true},
   ];
   const PHONE_ONLY_IN_MORE = ['journal', 'party'];   // on a phone these two are reached from More
-  const HUMAN_ONLY_SLOTS = ['party'];
+  const HUMAN_ONLY_SLOTS = ['party', 'pack'];   // a monster carries nothing and asks no one along: its Pack is the creatures beside it
+  const MONSTER_ONLY_SLOTS = ['crew'];
   const BELOW_HIDES_SLOTS = ['map'];   // a monster in the Depths has no map of the world to read   // a monster has no party to ask people into, and no guild, shop or road to walk (the More sheet's `data-human-only` entries are hidden too)
 
   // Which slot and tab a window belongs to, for the entry on top of the stack.
@@ -268,7 +270,7 @@
     const monster = WG.isMonster();
     document.querySelectorAll('#moreSheet [data-human-only]').forEach(x => { x.hidden = monster; });
     SLOTS.forEach((s, i) => {
-      list.children[i].hidden = (monster && HUMAN_ONLY_SLOTS.indexOf(s.id) >= 0) || (WG.isBelow() && BELOW_HIDES_SLOTS.indexOf(s.id) >= 0);
+      list.children[i].hidden = (monster && HUMAN_ONLY_SLOTS.indexOf(s.id) >= 0) || (!monster && MONSTER_ONLY_SLOTS.indexOf(s.id) >= 0) || (WG.isBelow() && BELOW_HIDES_SLOTS.indexOf(s.id) >= 0);
       const b = list.children[i].firstChild;
       const current = s.main ? !top : !!(here && here.slot.id === s.id);
       if (current) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');

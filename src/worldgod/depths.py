@@ -298,19 +298,24 @@ def finish_hunt(world, content, person, shift: dict, beat: int) -> None:
     from . import encounters, fall, wild
     rep, began = shift["rep"], shift["began"]
     rank = rank_of(content, person)
-    expected, plain = wild.fight_xp_parts(content, person, [rep], 1.0)   # what the fight will pay, and what it would without the punch-up bonus: before it changes the monster's level
+    expected, _plain = wild.fight_xp_parts(content, person, [rep], 1.0)   # what the fight would pay a monster alone (with a pack the fight's own count is used), before it changes the monster's level
     from . import xp_rules
     biomass_mult = xp_rules.punch_up_biomass(content, person, rep["level"])   # the same multiplier on the bio-mass, for a foe above the monster
     rng = _random.Random(f"{world.seed}:depths-hunt:{person.id}:{began}:fight")
-    winner = encounters.settle(world, content, person, rep, rng, "{name} finds {foe}.", underground=True)
+    from . import monster_pack as _pack
+    crew, kept_levels, shared = _pack.ids_of(person), _pack.levels(person), {}   # the pack fights beside it (monster_pack.py): what is won is shared among those standing
+    winner = encounters.settle(world, content, person, rep, rng, "{name} finds {foe}.", underground=True, out=shared)
     result = {"foe": rep["label"], "line_label": wild.line_tag(wild.line_label(content, rep.get("line") or ""), rep["label"]), "rank": rep["rating"], "level": rep["level"], "beat": beat, "told": False, "xp": 0.0, "biomass": 0.0}
     if winner == "party":
-        gained = float(content.config["depths"]["biomass_per_kill"].get(rep["rating"], 0.0)) * biomass_mult
+        gained = _pack.share_biomass(person, [(float(content.config["depths"]["biomass_per_kill"].get(rep["rating"], 0.0)), shared.get("earners") or [person.id], biomass_mult)])
         if gained and person.power > 0:
             person.biomass += gained
+        expected = shared.get("gained", {}).get(person.id, expected)   # the player's own share of what the fight paid
         result.update(outcome="won", xp=round(expected, 2), biomass=round(gained, 2))
-        if expected > plain + 1e-9:
-            result.update(bonus=round(expected / plain, 2), bonus_text=xp_rules.punch_up_text(expected / plain))
+        if shared.get("bonus", {}).get(person.id, 1.0) > 1.0 + 1e-9:
+            result.update(bonus=round(shared["bonus"][person.id], 2), bonus_text=xp_rules.punch_up_text(shared["bonus"][person.id]))
+        if crew:
+            result["pack"] = [{"id": m.id, "name": m.name, "xp": round(shared.get("gained", {}).get(m.id, 0.0), 2), "died": m.power <= 0} for m in _pack.members(person) if m.id in crew]
         world.events.append(Event(cycle=beat, kind="depths", actor=person.id, action="hunt", text=f"{person.name} goes back to the rest area."))
     elif winner == "fled":
         result.update(outcome="fled")
@@ -322,9 +327,15 @@ def finish_hunt(world, content, person, shift: dict, beat: int) -> None:
             world.events.append(Event(cycle=beat, kind="depths", actor=person.id, action="hunt", text=f"{person.name} is beaten by the {foe}."))
         else:
             person.hp = 1.0
+    if crew and winner != "party":   # a loss or a flight still costs the pack its fallen
+        result["pack"] = [{"id": m.id, "name": m.name, "xp": 0.0, "died": m.power <= 0} for m in _pack.members(person) if m.id in crew]
+    _pack.bury(world, content, person)
     person.depths["hunt_result"] = result
     from .cycle import _grant_xp
-    _grant_xp(world, content, beat, only={person.id})   # a level it earns shows at once
+    _grant_xp(world, content, beat, only={person.id, *_pack.ids_of(person)})   # a level it earns shows at once; the pack's members are paid with it
+    if crew:
+        _pack.level_lines(person, kept_levels)
+        _pack.grow(world, content, person, beat)
 
 
 # --- the floors and the wardens -----------------------------------------------------------------------------------------------------------
@@ -483,7 +494,9 @@ def view(world, content, person) -> dict | None:
     hunt = hunt_preview(world, content, person)
     why_hunt = hunt_refusal(world, content, person)
     result = state.get("hunt_result")
+    from . import monster_pack as pack
     return {
+        "pack": pack.card(world, content, person),
         "emerged": False, "floor": state["floor"] + 1, "deepest": deep + 1, "floors": floors,
         "rank": rank, "name": f"The {rank} floor", "rest": {"name": f"The {rank} rest area", "text": _text(content, rank, "rest")},
         "wake": wake_text(content) if not state.get("woke_told") else "",
@@ -549,7 +562,9 @@ def enter(world, content, person, what: str, n: int, payload: dict | None = None
     else:
         floor = warden_dungeon(world, content, rank)
         beats = instance_beats(content, 1)
-    party = Party(id=f"{person.id}-depths-{n}", members=[person.id], region=person.region)
+    from . import monster_pack as _pack
+    crew = [m.id for m in _pack.members(person) if m.power > 0]   # a monster's pack goes down with it and fights beside it (monster_pack.py); a warden has no allies of its own, but the pack may join the player
+    party = Party(id=f"{person.id}-depths-{n}", members=[person.id, *crew], region=person.region)
     world.parties[party.id] = party
     instance.send(world, content, party, [person], floor, n, "depths", {"person": person.id, "n": n, "what": what, "rank": rank, "day": state["day"]}, beats=beats)
     world.events.append(Event(cycle=n, kind="depths", actor=person.id, action="enter",
@@ -592,13 +607,20 @@ def finish_run(world, content, rec: dict) -> dict:
     if person is None or record.get("outcome") in ("refused", "closed"):
         record["reason"] = "; ".join(record.get("log", [])) or "the floor is closed"
         return record
-    from . import xp_rules
+    from . import monster_pack as _pack, xp_rules
+    crew = [pid for pid in party.members if pid != person.id]   # the pack that went down with it
     levels = record.get("kill_levels") or []
-    gained = sum(float(content.config["depths"]["biomass_per_kill"].get(r, 0.0)) * (xp_rules.punch_up_biomass(content, person, levels[i]) if i < len(levels) else 1.0)
-                 for i, r in enumerate(record.get("kills", [])))   # each foe beaten pays its rating's bio-mass, times the punch-up bonus for a foe above the monster
+    sharers = record.get("kill_sharers")
+    owed = [(float(content.config["depths"]["biomass_per_kill"].get(r, 0.0)), sharers[i] if sharers is not None and i < len(sharers) else [person.id],
+             xp_rules.punch_up_biomass(content, person, levels[i]) if i < len(levels) else 1.0) for i, r in enumerate(record.get("kills", []))]   # each foe beaten pays its rating's bio-mass, shared by those standing, the player's part times the punch-up bonus for a foe above the monster
+    gained = _pack.share_biomass(person, owed) if sharers is not None else sum(amount * mult for amount, _, mult in owed)
     if gained and person.power > 0:
         person.biomass += gained
     record["biomass"] = round(gained, 2)
+    if crew:   # who went with it, for the run card: what each earned, and who did not come back
+        by = record.get("xp_by") or {}
+        record["pack"] = [{"id": m.id, "name": m.name, "xp": by.get(m.id, 0.0), "died": m.power <= 0} for m in _pack.members(person) if m.id in crew]
+    kept_levels = _pack.levels(person)
     outcome = record.get("outcome")
     order = ranks(content)
     if what == "floor":
@@ -617,8 +639,12 @@ def finish_run(world, content, rec: dict) -> dict:
             world.events.append(Event(cycle=n, kind="depths", actor=person.id, text=f"{person.name} beats the {warden['label']} warden and comes out into the light."))
             from . import locations
             locations.invalidate(world)
+    _pack.bury(world, content, person)
     from .cycle import _grant_xp
-    _grant_xp(world, content, n, only={person.id})   # a level it earns shows at once (levelup.py)
+    _grant_xp(world, content, n, only={person.id, *_pack.ids_of(person)})   # a level it earns shows at once (levelup.py); the pack's members are paid with it
+    if crew:
+        _pack.level_lines(person, kept_levels)
+        _pack.grow(world, content, person, n)
     return record
 
 

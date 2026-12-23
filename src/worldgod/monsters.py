@@ -609,7 +609,7 @@ def refresh_name(content, person) -> None:
     adjectives of its body parts, in the order they were grown, as in gliding-hooked-raking), and its base (its current
     form, such as Basilisk). A creature with no line keeps its name."""
     line = content.monsters.get(getattr(person, "monster_line", "") or "")
-    if line is None or getattr(person, "controlled_by", ""):   # a player's monster keeps the name its player gave it
+    if line is None or getattr(person, "controlled_by", "") or (getattr(person, "depths", None) or {}).get("pack_of"):   # a player's monster keeps the name its player gave it, and so does a member of its pack (pack.py)
         return
     stage = current_stage(content, person) or {}
     adjectives = [content.mutations[m].get("adjective", content.mutations[m].get("label", m)).lower()
@@ -626,27 +626,34 @@ def evolve_monsters(world, content, cycle: int) -> None:
     for person in sorted(world.npcs.values(), key=lambda p: p.id):
         if person.controlled_by:   # a player's monster evolves when its player chooses to, and picks its parts (monster_player.py); the world never does it for them
             continue
-        picked = branch_entry(content, person, cycle)
-        if picked is not None:
-            line_id, entry = picked
-            branch(content, person, line_id, entry, cycle)
-            world.events.append(Event(cycle=cycle, kind="monster",
-                                      text=f"{person.name} branches into {entry.get('label', entry['id'])}.", actor=person.id))
-            continue
-        nxt = next_stage(content, person)
-        if nxt is None and can_rebirth(content, person):
-            rebirth(content, person, cycle)
-            refresh_name(content, person)
-            world.events.append(Event(cycle=cycle, kind="monster",
-                                      text=f"{person.name} returns to its base form, stronger.", actor=person.id))
-            continue
-        if nxt is None or unmet(content, person, nxt, cycle):
-            continue
-        evolve(content, person, nxt, cycle)
+        evolve_one(world, content, person, cycle)
+
+
+def evolve_one(world, content, person, cycle: int) -> bool:
+    """One monster's turn at evolving, by the same rules for everyone the computer plays (the world's brood above, and a player's pack, monster_pack.py): a branch first, then the next stage of its
+    own line, or a return to its base form at the top of a line that allows it. True if it changed."""
+    picked = branch_entry(content, person, cycle)
+    if picked is not None:
+        line_id, entry = picked
+        branch(content, person, line_id, entry, cycle)
+        world.events.append(Event(cycle=cycle, kind="monster",
+                                  text=f"{person.name} branches into {entry.get('label', entry['id'])}.", actor=person.id))
+        return True
+    nxt = next_stage(content, person)
+    if nxt is None and can_rebirth(content, person):
+        rebirth(content, person, cycle)
         refresh_name(content, person)
-        world.events.append(Event(cycle=cycle, kind="monster", text=f"{person.name} evolves into {nxt.get('label', nxt['id'])}.",
-                                  actor=person.id))
-        grow_mutation(world, content, person, cycle)  # each evolution grows its body parts, once the evolution is done
+        world.events.append(Event(cycle=cycle, kind="monster",
+                                  text=f"{person.name} returns to its base form, stronger.", actor=person.id))
+        return True
+    if nxt is None or unmet(content, person, nxt, cycle):
+        return False
+    evolve(content, person, nxt, cycle)
+    refresh_name(content, person)
+    world.events.append(Event(cycle=cycle, kind="monster", text=f"{person.name} evolves into {nxt.get('label', nxt['id'])}.",
+                              actor=person.id))
+    grow_mutation(world, content, person, cycle)  # each evolution grows its body parts, once the evolution is done
+    return True
 
 
 def merge_into_skills(lines: dict, skills: dict) -> None:

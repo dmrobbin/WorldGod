@@ -1515,3 +1515,23 @@ li[aria-selected="true"] > .ct-row { border-color: var(--line-hi); border-left-c
 .tip-line, .dp-line { color: var(--muted); font-weight: 500; }
 .oc-bonus, .dp-bonus, .run-bonus { color: var(--good); font-weight: 600; }
 .oc-stats .oc-bonus { display: block; }
+
+/* A monster's pack (docs/LABYRINTHS.md, E1): the card on the Depths' Main screen and the Pack window. */
+.dp-pack { list-style: none; margin: 0 0 var(--s3); padding: 0; display: grid; gap: var(--s2); }
+.dp-pm { display: grid; gap: 2px; padding: var(--s2) var(--s3); border: 1px solid var(--line); border-left: 3px solid var(--good); background: var(--panel-solid); min-width: 0; }
+.dp-pm.is-hurt { border-left-color: var(--danger); }
+.dp-pm > span { overflow-wrap: anywhere; }
+.mp-members { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr)); gap: var(--s3); align-items: start; }
+.mp-member { display: grid; gap: var(--s2); padding: var(--s3) var(--s4); border: 1px solid var(--line); border-left: 3px solid var(--good); background: var(--panel-solid); min-width: 0; }
+.mp-member.is-hurt { border-left-color: var(--danger); }
+.mp-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--s2) var(--s3); }
+.mp-name { font-size: var(--fs-title); overflow-wrap: anywhere; }
+.mp-tags { display: inline-flex; flex-wrap: wrap; gap: var(--s1); }
+.mp-more > summary { cursor: pointer; font-size: var(--fs-small); color: var(--accent); }
+.mp-list { list-style: none; margin: var(--s2) 0 0; padding: 0; display: grid; gap: var(--s2); }
+.mp-list li { display: grid; gap: 2px; padding-left: var(--s3); border-left: 2px solid var(--line-hi); }
+.mp-text { color: var(--muted); }
+.mp-rename { display: grid; gap: var(--s2); }
+.mp-log { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s1); color: var(--muted); font-size: var(--fs-small); }
+.mp-facts { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); margin: 0; color: var(--muted); font-size: var(--fs-small); }
+.mp-facts b { color: var(--ink); }

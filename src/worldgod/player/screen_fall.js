@@ -47,6 +47,7 @@
       '<h2 id="fallTitle" class="fl-title" tabindex="-1">You have fallen</h2>' +
       '<p class="fl-who"><b>' + esc(f.name) + '</b> · ' + esc(f['class']) + ' · Level ' + esc(f.level) + '</p>' +
       '<p id="fallWhere" class="fl-where">' + esc(f.where) + '</p>' +
+      (f.pack ? '<p class="fl-pack">' + esc(f.pack) + '</p>' : '') +
       '<div class="fl-stage">' + wheel(f) +
         '<ul class="fl-key" aria-label="What the wheel holds">' +
           '<li><span class="fl-sw end" aria-hidden="true"></span><b>The end</b> <span class="muted">' + esc(odds(f)) + ' (' + esc(share) + '%)</span></li>' +

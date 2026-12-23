@@ -79,7 +79,11 @@ def death_chance(content, person) -> float:
 
 
 def _living_person(world, person_id: str):
-    return world.npcs.get(person_id) or world.players.get(person_id)
+    person = world.npcs.get(person_id) or world.players.get(person_id)
+    if person is None and "-pack-" in person_id:   # a member of a player's monster's pack (monster_pack.py) is on the player, not in the world
+        from .monster_pack import member_of
+        person = member_of(world, person_id)
+    return person
 
 
 def form_party(world, content, member_ids: list[str], party_id: str | None = None) -> Party:
@@ -265,6 +269,9 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
             if lab is not None:
                 record.setdefault("kills", []).extend(stage_rating(content, f) or dungeon.rank for f in killed)
                 record.setdefault("kill_levels", []).extend(foe_level(f) for f in killed)   # alongside `kills`: the bio-mass bonus is the punch-up rule's, by level
+                if len(fighters) > 1:   # a monster with a pack (monster_pack.py): who stood to share each foe's bio-mass, as the experience is shared
+                    standing_now = [key for key in fighters if key in people and fighters[key].hp > 0 and key not in downed]
+                    record.setdefault("kill_sharers", []).extend(list(standing_now) for _ in killed)
             if xp_rules.tier_rule_on(content):  # config xp.tier_rule: the fight pays by the foes' tier against each fighter's, at most a level, shared among those standing
                 foe = xp_rules.foe_tier(content, dungeon.rank, xp_rules.cfg(content)["tier_rule"]["rank_level"].get(dungeon.rank, 0))
                 lined = [f for f in killed if getattr(f, "line", "")]
@@ -473,7 +480,7 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
         from . import fall
         if fall.begin(world, content, person, "dungeon", cause, f"You fell in the {dungeon.theme.replace('_', ' ')} dungeon." if lab is None else lab["where"]):
             record["log"].append(f"{person.name} is carried out, barely breathing: their fate waits on the wheel.")  # a player's character: the player chooses (fall.py)
-        elif dies:
+        elif dies or (lab is not None and (getattr(person, "depths", None) or {}).get("pack_of")):   # a member of a monster's pack that goes down is lost for good (monster_pack.py)
             person.cause_of_harm = cause
             person.power = 0.0
             record["died"].append(person.name)

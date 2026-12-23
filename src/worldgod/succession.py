@@ -33,6 +33,9 @@ def resolve_deaths(world, content, n: int) -> None:
 def _die(world, content, npc, n: int) -> None:
     from .playerchar import released_on_death
     released_on_death(world, npc)  # a controlled character's death is an automatic abandon (docs/PLAYABLE_PLAN.md)
+    if getattr(npc, "depths", None) and npc.depths.get("pack"):   # a monster's pack scatters when it dies (monster_pack.py)
+        from .monster_pack import scatter
+        scatter(world, content, npc)
     del world.npcs[npc.id]
     world.dead[npc.id] = npc
     world.death_cycle[npc.id] = n

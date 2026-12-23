@@ -52,16 +52,21 @@ def _nearest_gate(world, person):
     return site, gate_of(world, site)
 
 
-def settle(world, content, person, rep: dict, rng, intro: str, underground: bool = False) -> str:
+def settle(world, content, person, rep: dict, rng, intro: str, underground: bool = False, out: dict | None = None) -> str:
     """Fight a representative with the person, and settle what follows. Returns who won: "party", "foes" or "fled". Their hit points, mana and
     potions are settled; a win earns experience and leaves the foe's materials in the pack; the line's record moves (a loss for it when it falls,
     a gain when it beats the player, nothing for a flight); the bestiary learns the foe. Where the person stands afterwards is the caller's. `underground` is a monster's hunt in the Depths (depths.finish_hunt): the same fight, flight and
-    experience, but the wild record of the region does not move and nothing is left in a pack (a monster has none)."""
+    experience, but the wild record of the region does not move and nothing is left in a pack (a monster has none). Underground, the creatures that fight beside the monster are its own pack (monster_pack.py): the
+    ones who fall are dead, and what is won is shared among those standing as a party shares it. `out`, when given, is filled with what the caller needs of that: {"earners": ids, "gained": {id: experience}, "bonus": {id: multiplier}}."""
     from . import combat
     from .combat import combatant_of_person, fight, seated_controllers
     own = combatant_of_person(world, person)
     foes = wild.foes_of_rep(content, rep, f"rep-{person.id}-{world.cycle}")  # the creature the hunt drew and the others of its group, if any
-    mates = [world.npcs[c] for c in wild.companions_here(world, person)]  # the companions who stand here fight beside them, played by the CPU
+    if underground:   # the monster's own pack fights beside it, wherever it hunts (monster_pack.py)
+        from . import monster_pack as pack
+        mates = [m for m in pack.members(person) if m.power > 0]
+    else:
+        mates = [world.npcs[c] for c in wild.companions_here(world, person)]  # the companions who stand here fight beside them, played by the CPU
     party = [own] + [combatant_of_person(world, m) for m in mates]
     opening = intro.format(name=person.name, foe=wild.group_text(rep))
     live = {"log": [], "round": 0, "kind": "wild", "scene": [opening] + ([rep["warning"]] if rep["warning"] else []), "expects_rewards": True}  # the page opens the fight with these lines
@@ -75,7 +80,12 @@ def settle(world, content, person, rep: dict, rng, intro: str, underground: bool
     person.hp = result.hp.get(person.id, person.hp)
     person.mp = result.mp.get(person.id, person.mp)
     for who in [person, *mates]:
-        if who is not person:
+        if who is not person and underground:
+            who.hp = result.hp.get(who.id, who.hp)   # a pack member who falls is dead (pack.bury takes it out of the pack)
+            if who.hp <= 0 and who.id in result.hp:
+                who.power = 0.0
+            who.mp = result.mp.get(who.id, who.mp)
+        elif who is not person:
             who.hp = max(1.0, result.hp.get(who.id, who.hp)) if who.id in result.hp else who.hp  # a companion who falls is left hurt, not dead (nobody dies on a hunt)
             who.mp = result.mp.get(who.id, who.mp)
         used = result.potions_used.get(who.id, 0)
@@ -106,6 +116,8 @@ def settle(world, content, person, rep: dict, rng, intro: str, underground: bool
                 bonus[who.id] = total / plain
             from .cycle import queue_xp
             queue_xp(world, content, who.id, gained[who.id], None, 1.0)  # the player's own share is paid at once; a companion's waits for the action tick
+        if out is not None:
+            out.update({"earners": [who.id for who in earners], "gained": dict(gained), "bonus": dict(bonus)})
         found: dict = {}
         for m in members:
             for item, qty in ({} if underground else wild.drops_of(content, m)).items():

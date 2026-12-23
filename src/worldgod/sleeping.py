@@ -279,5 +279,8 @@ def wake_due(world, content, beat: int) -> None:
         if beat >= person.asleep_until:
             full_rest(world, person)
             rest(world, person)
+            if (getattr(person, "depths", None) or {}).get("pack"):   # a monster's pack sleeps with it (monster_pack.py)
+                from . import monster_pack as pack
+                pack.rest(world, content, person)
             person.asleep_until = -1
             world.events.append(Event(cycle=beat, kind="sleep", actor=person.id, action="wake", text=f"{person.name} wakes, rested."))

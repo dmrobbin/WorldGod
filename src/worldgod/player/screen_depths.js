@@ -70,6 +70,7 @@
       const tail = r.outcome === 'won' ? ' (rank ' + r.rank + ', level ' + r.level + ').' : r.outcome === 'fled' ? ' and came back. Nothing was lost.' : '.';
       res = '<div class="dp-result" role="status"><p class="src lab">Last hunt</p><p>' + esc(text) + line + esc(tail) + '</p>' +
         (r.outcome === 'won' ? '<dl class="facts"><dt>Experience</dt><dd>+' + esc(r.xp) + (r.bonus_text ? ' <small class="dp-bonus">(' + esc(r.bonus_text) + ')</small>' : '') + '</dd><dt>Bio-mass</dt><dd>+' + esc(r.biomass) + '</dd></dl>' : '') +
+        (r.pack && r.pack.length ? '<p class="hint">' + r.pack.map(m => m.died ? esc(m.name) + ' fell and did not get up.' : r.outcome === 'won' ? esc(m.name) + ' earned ' + esc(m.xp) + ' experience.' : '').filter(Boolean).join(' ') + '</p>' : '') +
         '<div class="acts"><button type="button" class="btn" data-dp-hunt-read="1">Go on</button></div></div>';
     }
     $('depthsHunt').innerHTML = res +
@@ -95,7 +96,7 @@
     }
     $('depthsWarden').innerHTML =
       '<p class="dp-warden"><b>' + esc(w.stage_label) + '</b>' + wline + ' <span class="tag dim">rank ' + esc(w.rank) + '</span> <span class="tag dim">level ' + esc(w.level) + '</span></p>' +
-      '<p class="hint">The warden keeps the way down. Beat it and ' + esc(w.leads_to.replace(/^The /, 'the ')) + ' opens. It fights alone, you cannot leave once the door shuts, and a loss is a fall: your fate goes to the wheel. You may try as often as you live to.</p>' +
+      '<p class="hint">The warden keeps the way down. Beat it and ' + esc(w.leads_to.replace(/^The /, 'the ')) + ' opens. It has no allies' + (d.pack && d.pack.size ? ', and your pack fights beside you' : '') + ', you cannot leave once the door shuts, and a loss is a fall: your fate goes to the wheel. You may try as often as you live to.</p>' +
       (sure
         ? '<div class="dp-sure" role="group" aria-label="Face the warden"><p><b>Face the ' + esc(w.stage_label) + '</b>' + wline + ' (rank ' + esc(w.rank) + ', level ' + esc(w.level) + ')?</p><div class="acts">' +
           button('Face it', 'data-dp-go="warden"', !a.eligible, a.reason, true) + button('Not yet', 'data-dp-no="1"', false, '', false) + '</div></div>'
@@ -272,6 +273,11 @@
     if (box && WG.screens.mutations) box.innerHTML = WG.screens.mutations.mainCard();
   }
 
+  function drawPack(d) {
+    const box = $('depthsPack');
+    if (box && WG.screens.mpack) box.innerHTML = WG.screens.mpack.mainCard(d.pack);
+  }
+
   function drawEmerge(d) {
     $('depthsGrid').hidden = true;
     $('depthsEmerge').hidden = false;
@@ -291,7 +297,7 @@
     flow = null;
     $('depthsFlow').hidden = true;
     $('depthsGrid').hidden = false; $('depthsEmerge').hidden = true;
-    WG.keepFocus($('view-depths'), () => { drawWhere(d); drawStatus(s); drawRest(d); drawFloor(d); drawHunt(d); drawWarden(d); drawSleep(s, d); drawEvolve(d); drawMutations(); });
+    WG.keepFocus($('view-depths'), () => { drawWhere(d); drawStatus(s); drawRest(d); drawFloor(d); drawHunt(d); drawWarden(d); drawSleep(s, d); drawEvolve(d); drawMutations(); drawPack(d); });
   };
 
   // Going down: the engine queues the run, and the one timed loop plays it (the rooms, the fights and the result card are the dungeon's own).
@@ -350,6 +356,7 @@
       return;
     }
     if (b.dataset.mutationsOpen !== undefined) WG.open('win-mutations', b);
+    if (b.dataset.packOpen !== undefined) WG.open('win-mpack', b);
   });
 
   WG.screens.depths = {onState: function () { if (WG.drawDepths) WG.drawDepths(); }};

@@ -46,3 +46,6 @@ def regenerate(world, content) -> None:
         if person.away:
             continue  # inside a dungeon: nothing in the world reaches them (instance.py)
         person.mp = min(pool(world, person), person.mp + content.config["mana"]["regen"])
+        if (getattr(person, "depths", None) or {}).get("pack"):   # a monster's pack gets its mana back as it does (monster_pack.py)
+            from .monster_pack import regen
+            regen(world, content, person, content.config["mana"]["regen"])

@@ -692,6 +692,40 @@ def party_view(player_id: str, params: dict) -> dict:
     return people.party_view(world, content, person)
 
 
+def monster_pack_view(player_id: str, params: dict) -> dict:
+    """The Pack window of a monster (monster_pack.py): its pack, each member in full."""
+    from . import monster_player, monster_pack as pack
+    world, content, person = _viewer(player_id)
+    if not monster_player.is_monster(person):
+        raise ValueError("only a monster keeps a pack")
+    return pack.view(world, content, person)
+
+
+@_unless_fallen
+def monster_pack_action(player_id: str, do: str, member: str, name: str = "") -> dict:
+    """Let a member of the monster's pack go ("release"), or rename one ("rename"). It happens now, between two beats, and is logged with the counter transactions so a replay does the same at the
+    same beat. Returns {"pack": the window, "events", "beat", "seq"}; ValueError, with the reason, if it is refused."""
+    from . import inputlog, monster_pack as pack
+    from .cycle import Intent, apply_instant
+    world, content, person = _viewer(player_id)
+    payload = {"do": str(do), "member": str(member), **({"name": str(name)} if do == "rename" else {})}
+    why = pack.problem(world, content, person, payload)
+    if not why and do == "rename":
+        why = pack.rename_problem(content, person, str(member), str(name))
+    if why:
+        raise ValueError(why)
+    _touch(player_id)
+    intent = Intent(actor_id=person.id, kind="pack", timestamp=0.5, source="player", player_id=player_id, payload=payload)
+    with _held():
+        seq = inputlog.record_instant(world, intent)
+        made = apply_instant(world, content, intent, seq)
+        rows = _event_rows(world, made)
+        if _state["history"]:
+            _state["history"][-1]["events"].extend(rows)
+        _keep_story(world, rows)
+    return {"pack": pack.view(world, content, person), "events": rows if knowledge.god() else knowledge.players_story(rows, person), "beat": world.cycle, "seq": seq}
+
+
 def people_view(player_id: str, params: dict) -> dict:
     """The People book (people.py): everyone met, with where they were last seen. params: q, where (here|party|elsewhere), limit."""
     from . import people
@@ -2118,6 +2152,7 @@ MENU_VIEWS["log"] = log_view
 MENU_VIEWS["pack"] = pack_view
 MENU_VIEWS["equipment"] = equipment_view
 MENU_VIEWS["party"] = party_view
+MENU_VIEWS["pack_members"] = monster_pack_view
 MENU_VIEWS["people"] = people_view
 MENU_VIEWS["rest"] = rest_view
 MENU_VIEWS["help"] = help_view

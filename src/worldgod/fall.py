@@ -98,7 +98,10 @@ def view(world, content, person) -> dict | None:
     if not record:
         return None
     chance = record["chance"]
-    return {"id": record["id"], "kind": record["kind"], "where": record["where"], "name": person.name, "level": person.level,
+    from .monster_pack import members
+    crew = [m for m in members(person) if m.power > 0]   # a monster's pack (monster_pack.py): the wheel is the monster's alone; the pack waits with it, and scatters if the wheel takes it
+    pack = (f"{' and '.join(m.name for m in crew)} {'waits' if len(crew) == 1 else 'wait'} with you. If your legend goes on, they stay at your side; if the wheel takes you, they scatter into the dark.") if crew else ""
+    return {"id": record["id"], "kind": record["kind"], "where": record["where"], "name": person.name, "level": person.level, "pack": pack,
             "class": title_case(person.cls),
             "chance": round(chance, 4), "odds": odds_text(chance), "percent": round(chance * 100, 1),
             "continue": {"label": "Continue your legend", "hint": f"Spin the wheel. {odds_text(chance).capitalize()} chance that this is the end."},

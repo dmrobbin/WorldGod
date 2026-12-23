@@ -28,10 +28,10 @@ def _snapshot(world, hero):
 
 
 def test_the_registry_holds_every_window_the_plan_names():
-    assert set(session.MENU_VIEWS) == {"journal", "log", "pack", "equipment", "party", "people", "rest", "help", "saves", "species", "mutations"}
+    assert set(session.MENU_VIEWS) == {"journal", "log", "pack", "equipment", "party", "people", "rest", "help", "saves", "species", "mutations", "pack_members"}
 
 
-MONSTER_ONLY = ("species", "mutations")   # a human character has neither: a monster's Species and Mutations (docs/LABYRINTHS.md)
+MONSTER_ONLY = ("species", "mutations", "pack_members")   # a human character has none of these: a monster's Species, Mutations and Pack (docs/LABYRINTHS.md)
 
 
 @pytest.mark.parametrize("name", MONSTER_ONLY)

@@ -51,6 +51,8 @@ player sleeps), then a wake-up report shows the new stage, stats, skills and par
 | **L5a** | Rest until the floors refill | built (section 4c) |
 | **L5b** | Walk back to any floor reached; a hunt of one foe from the rest area | built (section 4d) |
 | **XP-up** | A kill pays more for a foe above the player (players only); a foe shows its monster line | built (section 4e) |
+| **E1** | The monster pack: up to four creatures (by rating) that fight beside the monster, share what it wins, grow by the computer's rules and die for good | built (section 4f) |
+| **E2** | Hunt becomes Explore: a draw of seventeen results, some of which recruit (planned in 4f; waits for Daryl's go) | planned |
 
 ## 3. L1: line-monster rooms (built)
 
@@ -352,6 +354,76 @@ and `xp_bonus_text`, `finished[].line`), `runsummary.py`, `content.py` (validate
 - **Not covered:** the "fight or retreat" prompt of an unmapped dungeon room carries `lines` (code, no test, not on a screenshot); the labyrinths are mapped, so the Depths never ask it.
 
 
+## 4f. E1: the monster pack (built)
+
+From Daryl's Explore design ("limit pack size based on monster rank"; "standard CPU monster growth options for now"). E1 is the pack itself; nothing in the game recruits yet (E2 does). Code: `monster_pack.py`
+(the name `pack.py` is the inventory's Pack window, MENUS_G7), the page's `screen_mpack.js`.
+
+**What a pack is.** A player's monster may keep a few creatures that fight beside it. Each member is a real person of a monster line (a line, a stage, a level, body parts, skills; the same build a
+wild creature gets, with the parts of every stage it came through) that the computer plays. Members are **not in `world.npcs`**: they are kept on the player's own record, `person.depths["pack"]` (a list
+of NPC objects, ids `<player id>-pack-<n>`, each with `depths["pack_of"]`). So the world neither sees nor counts them, no pass of the day touches them, and a world with no monster player cannot move
+(the digests held). The few places that must find one by id ask `monster_pack.member_of`. `person.depths` also holds `pack_next` (the next id's number) and `pack_log` (the last 12 lines of pack news).
+
+**How big** (config `depths.pack.size`, by the rating of the monster's current stage, members not counting the player): F 1, E 1, D 2, C 2, B 3, A 4. A rating that falls (a branch to a lower
+rating) takes no one away: the extras stay until one is lost or let go, and nobody new joins until the pack is under the cap again (the Pack window says so: "more than your rank allows"). I could not
+find a cleaner rule: sending the extras away would punish a player for a branch they were offered, and refusing the branch is not a rule the evolve screens have. A save with no `depths.pack` config
+uses the same numbers from the code, so a format 11 save from before E1 loads with an empty pack and the same caps and **no format bump** (format 11 is still the Depths' own).
+
+**The engine's door.** `monster_pack.recruit(world, content, person, line, stage, level, name="")` is the only way in: it checks the person is a player's monster, the cap, and the line and stage, and
+returns `{"outcome": "joined", "member"}` or `{"outcome": "refused", "reason"}`. A member's name is one word from the person-name syllables (a stream of its own), never the player's or another member's.
+There is no recruit button.
+
+**Fighting.** In every fight of the Depths the living members stand on the monster's side: a floor's rooms and a warden's hall (`depths.enter` makes the party the player plus the pack; the run is
+`expedition.run`, unchanged apart from finding a member by id) and a hunt (`encounters.settle(underground=True)` takes the pack as its companions). **A warden has no allies of its own, and the pack
+goes in with the player** (the warden's hall is one boss room, one foe). Members have no seat: the computer plays them. They fight, flee and retreat with the party.
+
+**Sharing.** As a party shares. Experience: each member standing takes its own share of the pool, by its own level (the tier rule, `xp_rules.pay`, is per person), and the punch-up bonus rides on
+the player's own share only (`players_only: true` already means a person with `controlled_by`, so a member never gets one). Bio-mass: each foe's bio-mass is divided among those standing when it
+fell (`record["kill_sharers"]`, a hunt's `earners`); the player's part times the punch-up bonus goes to the monster, a member's goes on the member (`person.biomass`, for its own evolutions). The
+hunt result and the run card say what each member earned ("Murar earned 12 experience.").
+
+**Growth.** By the computer's rules, unchanged: the evolution loop of the world's brood is now `monsters.evolve_one(world, content, person, cycle)` and `evolve_monsters` calls it for each person; a
+pack member goes through the same function once a day (the world's daily pass) and right after each run or hunt (`monster_pack.grow`): a branch first, the next stage of its line, a rebirth at the top
+of a line that allows it; each evolution grows its parts by the same random draw. What it says ("Murar branches into Worker ant.") goes to the pack's log, not the world's events. A member keeps the
+name it was given (`monsters.refresh_name` leaves a pack member's and a player's alone). Members level from their shares through `_grant_xp`, which finds them by id; no event for the world.
+
+**Death.** Permanent. A member at no hit points when a fight is over is dead: in a run it goes down, stays down, and `expedition.run` takes it out at the end as a downed fighter (the death
+draw is still taken for everyone, so the run's random stream is the same; a pack member just does not survive it); on a hunt it falls in `encounters.settle` (a companion of the roadside is left
+hurt, a pack member is not). `monster_pack.bury` removes the dead from the pack, and the run card says "Murar did not come back." A flight does not save a member who was already down.
+
+**When the player falls.** The wheel is the player's alone (`fall.py`, unchanged). The members who went down are dead; the ones standing stay with the player's body, and the fall screen says so:
+"Murar waits with you. If your legend goes on, they stay at your side; if the wheel takes you, they scatter into the dark." If the player dies (`succession._die`) the pack scatters: the list is
+emptied and nothing is kept.
+
+**Rest and mending.** A member heals and regains mana when the player does: an hour's rest (a share), a night's sleep or the rest until the floors refill (everything), and the slow mending and mana of
+every beat (`combat.recover_wounds`, `mana.regenerate` call `monster_pack.recover` and `.regen`).
+
+**The page.** Main (the Depths) has a Pack card under Mutations: "1 of 2 places filled", each member's name, stage, level, hit points and mana, and **Open Pack**. The menu bar's Pack slot is the
+monster's Pack (the human's inventory Pack is hidden for a monster: it carries nothing; a human sees no monster Pack); its window `win-mpack` ("Your pack") shows each member in full: species, rank,
+line, hit points, mana, experience, bio-mass, which row, evolutions, what its next evolution wants, the parts and skills (folded), **Rename** (a name box) and **Let go** (a confirmation: the only
+thing here that cannot be taken back), then the pack's news. `GET /api/player/pack_members`, `POST /api/player/pack_members {do: "release"|"rename", member, name}`; both are instants (`Intent` kind
+`pack`, logged as the party's joining is, so a replay does the same) and are refused while the monster is away on a run or a hunt, or its fall waits. Members appear on the player's side of every fight
+screen (the line-up, "Your side").
+
+**Not done, on purpose.** The warden's text says the pack fights beside the monster; the combat screen needs nothing new. The People, Journal and Lore windows do not list the pack. A member
+cannot be given orders (computer-played). No pack on the surface yet: the record travels with the monster out of the Depths, and its cap follows the stage's rating, but nothing above uses it.
+
+### E2 (planned, waits for Daryl's go): Hunt becomes Explore
+
+A search costs the hunt's time and draws one result by per-floor odds (config, rare results kept rare). Every fight uses the pack; recruiting goes through `recruit` and its cap check.
+1. A regular hunt. 2. A wounded giant: a stronger monster at half health with one random status. Steal the kill (solo fight, the pack joins, full XP and bio-mass) or join the raid (four temporary CPU
+allies, the pack splits XP and bio-mass with them). 3. A baby monster: eat it for bio-mass, or recruit it (at the cap check). 4. A clash of titans: watch, gain XP. 5. A sleeping den: surprise attack
+(a fight against stunned foes, extra bio-mass on a win) or steal their food (free bio-mass). 6. A near-equal rival: challenge (a fair fight, recruit it instead of bio-mass on a win), ambush (it starts
+at 80%) or avoid (back to the rest area). 7. Stalked: face it, or lead it into another monster's territory and fight the weakened winner. 8. Ambushed: no choice, the fight starts with a status or at
+lower hit points. 9. A guarded clutch: sneak an egg (a Dex check; a failure is the guardian's fight; the egg hatches into a pack member after a few days) or smash it (bio-mass, and the guardian
+comes). 10. A shed husk: consume for bio-mass, a small chance of lingering poison in the next fight. 11. A carcass: feed for bio-mass, or wait for its hunter and take the first turn. 12. A swarm
+migration: wade in (six to eight weak foes, XP each) or hide (time passes). 13. Two monsters fighting: pick a side and fight the other; the one helped may join the pack. 14. The warden's marks: study
+(reveals the warden's skills, +10% damage in the next warden fight) or mark over (draws two or three foes). 15. Surface scouts (C floor only): hide for lore about the world above, or ambush the
+straggler (a human at your level, big bio-mass). 16. A glowing pool: drink (mana back, a chance of a buff or a status in the next fight). 17. Nothing: time passes.
+
+E1 is built to fit this: `recruit` is the one door and refuses at the cap with its reason; `encounters.settle(underground=True, out=...)` already takes the pack in and reports who earned what, so a
+raid's temporary allies are more `mates`; a pack member's growth, rest and death need nothing more.
+
 ## 5. Flags: hard, unclear, or needing Daryl
 
 1. **Bio-mass (resolved in L3).** Daryl adopted `biomass_per_kill`: a foe beaten on a floor gives F 0.5, E 1, D 2, C 3 (config `depths.biomass_per_kill`; the Depths only, the world's
@@ -434,3 +506,4 @@ and `xp_bonus_text`, `finished[].line`), `runsummary.py`, `content.py` (validate
   Full suite after the final edits (RUN_SLOW=1, 14 shards, PyPy): 2,783 passed, 2 skipped, 1 failed: the known `test_adventuring::test_a_full_age_with_guilds_and_adventurers_keeps_every_ledger`.
 - **2026-12-22, L5b built (uncommitted, after L5a `7b829f2`).** Walk back to any floor reached, and a one-foe Hunt from the rest area (section 4d); the Rest panel's "Unavailable" reasons now sit under their own buttons. Digests held on PyPy and CPython 3.13 after the last edit (age `d3d61287fe23bed5`, dungeon `19841776b9375e8e` cleared at 792, LOD `e47470070481e89c`, wild `718c0aad65f30dd0`). Tests: `test_depths_walk_hunt.py` (14) new; `test_depths.py` and `test_monster_player.py` updated (the goals are floor, warden, hunt). Screenshots (1280 and 1024, `...\Temp\to\l3\shots\`): `floorbar`, `hunt_preview`, `walking`, `walked_back`, `hunt_fight`, `hunt_result`. Full suite after the final edits (RUN_SLOW=1, 14 shards, PyPy): 2,797 passed, 2 skipped, 1 failed: the known `test_adventuring::test_a_full_age_with_guilds_and_adventurers_keeps_every_ledger`. The scripted playthrough with hunts and walking back is in section 4d.
 - **2026-12-23, XP-up built (uncommitted, after L5b `fdbe180`).** The punch-up bonus (players only, per member after the split, bio-mass too) and the monster line beside a foe's name (section 4e; MONSTERS_G12.md 3.8). Digests held on PyPy and CPython 3.13 after the last edit (age `d3d61287fe23bed5`, dungeon `19841776b9375e8e` cleared at 792, LOD `e47470070481e89c`, wild `718c0aad65f30dd0`): the first try moved the dungeon digest, because the run record gained an empty `xp_bonus` key, which that digest hashes; the key is now kept only when a bonus was paid. Tests: `test_xp_up.py` (26) new. Screenshots (1280 and 1024, `...\Temp\to\l3\shots\`): `line_vs`, `line_fight`, `line_tip` (1280 and 1024), `hunt_preview_bonus`, `hunt_bonus_outro`, `hunt_bonus_result`, `floor_bonus_outro`, `run_summary_bonus`. Full suite after the final edits (RUN_SLOW=1, 14 shards, PyPy): 2,823 passed, 2 skipped, 1 failed: the known `test_adventuring::test_a_full_age_with_guilds_and_adventurers_keeps_every_ledger`.
+- **2026-12-23, E1 built (uncommitted, after XP-up `3f715d9`).** The monster pack (section 4f): members are real line monsters held in `person.depths["pack"]`, never in `world.npcs`; capped by the player's stage rating (F/E 1, D/C 2, B 3, A 4); they fight beside the player on every Depths fight, share experience and bio-mass like a party (the punch-up bonus is the player's own share only), grow by the standard CPU monster rules, die for good, and rest, mend and regain mana with the player. New: `monster_pack.py` (named so because `pack.py` is the inventory Pack window), `player/screen_mpack.js`, `tests/test_monster_pack.py` (30). Changed: `depths.py`, `encounters.py`, `expedition.py`, `cycle.py`, `monsters.py` (`evolve_one`), `activities.py`, `sleeping.py`, `mana.py`, `combat.py`, `succession.py`, `fall.py`, `runsummary.py`, `session.py`, `studio.py`, `content/config.yaml`, the page (`index.html`, `shell.js`, `screen_depths.js`, `screen_fall.js`, `player.css`). No save-format bump (11; an old save loads with an empty pack). The inventory Pack slot is hidden for monsters and the monster Pack slot for humans. `test_menu_states.py` now lists `pack_members` as monster-only. Digests held on PyPy and CPython 3.13: age `d3d61287fe23bed5`, dungeon `19841776b9375e8e` cleared at 792, LOD `e47470070481e89c`, wild `718c0aad65f30dd0`. Full suite (RUN_SLOW=1, 14 shards, PyPy): 2,852 passed, 2 skipped, 3 failed on the first run: the known `test_adventuring::test_a_full_age_with_guilds_and_adventurers_keeps_every_ledger` and two `test_menu_states` tests (the new window was not marked monster-only), fixed and re-run green (53 passed with `test_monster_pack.py`). Screenshots (1280 and 1024): `pack_main_empty|two`, `pack_window_empty|two|release|rename|renamed|released`, `pack_fight_vs`, `pack_fight`, `pack_hunt_result` in the l3 `shots` directory.

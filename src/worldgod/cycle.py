@@ -127,6 +127,9 @@ def run_cycle(world: World, content, player_intents=(), progress=None) -> list[E
     prog.stage("Brood and monsters")
     if due.slow:
         evolve_monsters(world, content, n)   # monsters evolve once their bio-mass and requirements are met (daily; it was every strategic tick)
+        for owner in [p for p in world.npcs.values() if (getattr(p, "depths", None) or {}).get("pack")]:   # a player's monster's pack grows by the same rules (monster_pack.py)
+            from .monster_pack import grow as grow_pack
+            grow_pack(world, content, owner, n)
     prog.stage("Payroll, food and taxes")
     if due.slow:
         from .work import open_day
@@ -304,10 +307,17 @@ def _grant_xp(world, content, n: int, only: set | None = None) -> None:
             continue
         if pid in world.dead:
             continue
+        from . import levelup, xp_rules
         person = world.npcs.get(pid) or world.players.get(pid)
+        if person is None and "-pack-" in pid:   # a member of a player's monster's pack (monster_pack.py): kept on the player, never in the world, and the world is told nothing of its levels
+            from .monster_pack import member_of
+            mate = member_of(world, pid)
+            if mate is not None and mate.power > 0:
+                mate.xp += amount / xp_rules.divider(content, mate)
+                advance(mate, content, world)
+            continue
         if person is None or (pid in world.npcs and doomed(content, person)):  # the dead do not level, nor one who has fallen but is not yet taken out of the world
             continue
-        from . import levelup, xp_rules
         amount = amount / xp_rules.divider(content, person)  # a person with many levels behind them climbs a little slower (config xp.total_level_divider; off: 1)
         was = levelup.note_before(world, content, person, amount)   # a player's character that this takes up a level: how they stood (levelup.py)
         person.xp += amount
@@ -610,6 +620,9 @@ def apply_instant(world: World, content, intent: Intent, seq: int) -> list[Event
     if intent.kind == "party":  # a player takes companions along (or goes on alone): no action, no randomness
         from . import party
         return party.apply(world, content, intent.actor_id, list((intent.payload or {}).get("companions") or []))
+    if intent.kind == "pack":  # a player lets a member of their monster's pack go, or renames one (monster_pack.py): no action, no randomness
+        from . import monster_pack as pack
+        return pack.apply(world, content, intent.actor_id, dict(intent.payload or {}))
     if intent.kind == "fall":  # a player answers their fallen character's screen: spin the wheel, or fade into history (fall.py)
         from . import fall
         return fall.apply(world, content, intent.actor_id, (intent.payload or {}).get("fall", ""), (intent.payload or {}).get("choice", ""))

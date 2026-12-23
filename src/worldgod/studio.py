@@ -984,6 +984,14 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(400, {"ok": False, "error": str(error)})
             return self._json(200, {"ok": True, **done})
 
+        if path == "/api/player/pack_members":   # {player, do: "release" | "rename", member: id, name}: let a member of the monster's pack go, or rename one (monster_pack.py)
+            from . import session
+            try:
+                done = session.monster_pack_action(str(body.get("player", "p1")), str(body.get("do", "")), str(body.get("member", "")), str(body.get("name", "")))
+            except ValueError as error:
+                return self._json(200, {"ok": False, "error": str(error)})   # a refusal is an answer, not a failed request
+            return self._json(200, {"ok": True, **done})
+
         if path == "/api/player/party":   # {player, companions: [ids]}: take them along; an empty list goes on alone
             from . import session
             try:

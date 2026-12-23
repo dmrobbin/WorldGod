@@ -990,6 +990,8 @@ depths:                    # the Depths: four floors where a player's monster be
   walk_minutes: 30          # a walk between two rest areas, for each floor between them (a monster may go back to any floor it has reached)
   hunt:                     # a hunt from a rest area: one foe of the floor's rank at its foe level, less than a floor (no groups, no traps, no ramp)
     pace: {F: 0.4, E: 0.8, D: 0.8, C: 0.8}   # the foe's hit points and blows as a share of what its stage has at its level, by floor (the floors' own pace is F 0.4, E/D/C 1.0)
+  pack:                     # the creatures that fight beside a monster (pack.py, docs/LABYRINTHS.md E1)
+    size: {F: 1, E: 1, D: 2, C: 2, B: 3, A: 4}   # how many may follow it (not counting the monster), by the rating of its own stage. A rating that falls takes no one away; no one new joins until there is room
   text:                    # what the rest areas say (the goddess's voice: she watches over the monster from the first breath)
     wake: "You wake in the dark, small and new, and the Depths hum around you. I am with you here. Past this resting place the floor waits, full of creatures that will not welcome you, and every one you beat teaches your body what it can become. Rest when you must. When you are ready to go deeper, face the warden who keeps the way down."
     rest:
@@ -1000,6 +1002,8 @@ depths:                    # the Depths: four floors where a player's monster be
     evolve: "You are ready to change. I will not choose for you: pick the path, then each part your body will grow, and I will hold you through the whole of the day. What you take down here, you carry up with you."
     hunt: "I will find you one creature of this floor, alone and away from its kin. It will fight you fairly: nothing stands with it, and there are no traps. What it teaches you and feeds you, you keep. If the fight goes badly you may break off on your turn and come back here; nothing is lost."
     evolved: "You wake changed. I felt the day pass through you, and I am glad of what you chose. This is what you have become: your body, your skills and the parts you grew are all yours now."
+    pack_empty: "No one follows you yet. Creatures that choose you will fight at your side, and what you win down here you will share with them."
+    pack: "These are the creatures that follow you. They fight beside you in every fight below, and they sleep when you sleep. They share what you win, and they grow on their own, by the same rules as any creature of the dark. A creature that falls does not get up again, and a stronger form of you can lead more of them."
     emerge: "The last warden falls, and the stone above you opens. Air that is not stone, and a light you have not known, pour down the passage. You climb. The Depths made you; the world above is waiting for what you have become. I will be watching."
 
 lair:                      # the brood queen's lair: one permanent dungeon, built when the world is made
