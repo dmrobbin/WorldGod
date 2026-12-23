@@ -197,6 +197,8 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
     entered: set[int] = set()  # the rooms the party has been in (each is met once, the first time)
     record["path"] = []  # the rooms the party went through, in order (a map: the way it walked, backtracking and all)
     told: list[str] = []  # what happened in the room the party has just met, in a line each, for the map's "which way" question
+    slain: dict[int, set] = {}  # a room the party fled from (a player's party on a map): the foes already beaten there, who stay beaten when it tries the room again
+    sprung: set[int] = set()    # and the rooms whose trap has already gone off
 
     def play_room(index: int, room) -> str | None:
         """Meet everything in a room, in order: the trap first, then the monsters, then the treasure (and the chests last). Returns None when the party carries on,
@@ -219,7 +221,8 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
                  "can_retreat": not sealed, "line": not mapped, "outcome": None, "fight": None, "chests": None, "camp": None,
                  "party_hp": []}
         record["rooms"].append(entry)
-        if has_trap(room):  # the trap comes first: it hurts everyone standing
+        if has_trap(room) and index not in sprung:  # the trap comes first: it hurts everyone standing
+            sprung.add(index)
             for c in standing():
                 c.hp = max(0.0, c.hp - room.damage)
                 settle(c.key)
@@ -242,13 +245,16 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
                     return "retreated"
             from .wild import RATING_LEVEL
             foe_keys = [f"{index}-foe" if n == 0 else f"{index}-foe-{n + 1}" for n in range(len(group))]  # the room's own monster keeps the plain key
+            if index in slain:   # a room the party fled and has come back to: what it beat stays beaten, the rest stand again whole
+                keep = [n for n, key in enumerate(foe_keys) if key not in slain[index]]
+                group, foe_keys, names = [group[n] for n in keep], [foe_keys[n] for n in keep], [names[n] for n in keep]
             foes = [combatant_of_monster(f, key, name, level=RATING_LEVEL.get(dungeon.rank, 0), rank=dungeon.rank, content=content)  # a level for the line-up: the dungeon's rank as one
                     for f, key, name in zip(group, foe_keys, names)]
             from .combat import seated_controllers
             fighting = standing()
             where = (f"{title_case(dungeon.theme)}, the end zone" if room.kind == "boss" else title_case(dungeon.theme)) if mapped else f"{title_case(dungeon.theme)}, room {index + 1} of {len(dungeon.rooms)}"
             live = {"log": [], "round": 0, "kind": "room", "where": where, "expects_rewards": True}  # the fight's round and turn order, for the page's timeline
-            can_flee = not sealed and (not mapped or room_seat is None)  # a map's only way out is the start room; a computer party still flees when it is losing
+            can_flee = not sealed  # any room that is not sealed, mapped or not; a player's call rolls its chance (combat.flee_chance), a computer party flees when it is losing
             result = fight(content, rng, fighting, foes, can_flee=can_flee, live=live,
                            controllers=seated_controllers(world, fighting, foes, can_flee=can_flee, live=live))  # a controlled member waits for their turn
             record["log"].extend(result.log)
@@ -308,14 +314,20 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
             if result.winner != "party":
                 paid_by_fight()  # a flight or a defeat pays what had fallen before it
             if result.winner == "fled":
-                entry["outcome"] = "retreated"
                 snap(entry)
+                if mapped and room_seat is not None:   # a player's party on a map breaks away to the room it came from; this room stays as it was (its beaten foes beaten, the rest whole)
+                    slain.setdefault(index, set()).update(k for k in foe_keys if k in result.fallen)
+                    entry["outcome"] = "fled"
+                    record["log"].append("The party breaks away and falls back.")
+                    return "fled"
+                entry["outcome"] = "retreated"
                 return "retreated"
             if result.winner == "foes":
                 entry["outcome"] = "wiped"
                 snap(entry)
                 return "wiped"
             entry["outcome"] = "won"
+            slain.pop(index, None)   # (a room fled from earlier is now done like any other)
             told.append(f"The party defeats {_names_text(names)}.")
             if room.kind == "boss" and lab is None:
                 recipients = [people[c.key] for c in standing() if c.key in people]
@@ -411,7 +423,7 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
             for key, seat in players:
                 answer = seat.ask({"id": f"move-{moves}", "kind": "room", "room": here, "room_kind": "move", "label": dungeon.rooms[here].label,
                                    "question": "which way", "options": choices, "default": default, "retreat": retreat_ok,
-                                   "map": maps.view(dungeon, here, entered, sealed), "suggest": suggest, "news": news,
+                                   "map": maps.view(dungeon, here, entered, sealed, fled=set(slain)), "suggest": suggest, "news": news,
                                    "party": [{"name": people[k].name, "hp": round(fighters[k].hp, 1), "max_hp": round(fighters[k].max_hp, 1)} for k in voters],
                                    "vote_by": people[key].name, "labyrinth": lab is not None})
                 pick = answer.get("choice")
@@ -431,6 +443,14 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
         here, moves = 0, 0
         status = play_room(0, dungeon.rooms[0])
         while True:
+            if status == "fled":   # back to the room it came from (the start room, from the first): the room it fled stays uncleared
+                back = record["path"][-2] if len(record["path"]) >= 2 else 0
+                record["path"].append(back)
+                here, status = back, None
+                moves += 1
+                told.clear()
+                told.append("The party breaks away and falls back.")
+                instance.note_room(world, party.id, len(entered), len(dungeon.rooms), explored=True)
             if status:
                 return status
             if not standing():
@@ -449,7 +469,7 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
             moves += 1
             here = int(choice)
             told.clear()
-            if here in entered:
+            if here in entered and here not in slain:   # a room it fled from is met again
                 record["path"].append(here)
                 instance.note_room(world, party.id, len(entered), len(dungeon.rooms), explored=True)
                 status = None

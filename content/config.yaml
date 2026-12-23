@@ -923,7 +923,12 @@ combat:                    # fights between people and monsters, one turn at a t
   intent:                  # a foe's next move, said aloud (combat.py replan): always for a boss and for a foe far beyond the party; for any other foe only for
     big_ability: 1.5       # a damage ability whose power is at least this many times the foe's own blow
   defend_below: 0.35       # a fighter below this share of their hit points may brace instead of attacking
-  flee_base: 0.4           # chance a party that is losing badly gets away, each turn
+  flee_base: 0.4           # chance a party that is losing badly gets away, each turn (a computer party; a player's own call to retreat rolls `flee` below)
+  flee:                    # a player's call to retreat (combat.flee_chance): the chance it gets the party away, else the turn is spent and a foe cuts off the retreat
+    base: 0.6              # at equal speed with the fastest foe still standing
+    per_speed_point: 0.02  # more (less) for each point of the fleer's own speed above (below) that foe's: the same step as hit_per_speed
+    min: 0.15
+    max: 0.95
   max_rounds: 30           # a fight that goes on this long is a draw
   potion_item: healing_potion
   down_below: 0.5          # a fighter left with less than this many hit points is down: the page shows whole hit points, so a sliver that reads as 0 must not act again (a save made before this keeps 0)

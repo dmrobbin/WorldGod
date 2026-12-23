@@ -245,8 +245,11 @@
     if (e.action === 'afraid') return a + ' is afraid and braces';
     if (e.action === 'potion') return a + ' drinks a healing potion';
     if (e.action === 'retreat_failed') return a + ' is rooted and cannot retreat';
+    if (e.action === 'flee_failed') return a + ' tries to break away, but ' + (e.label ? dn(e.id) : 'a foe') + ' cuts off the retreat';
     return a + ' retreats';
   }
+  // what a Retreat is worth, from the seat's options: "About 60% to break away." (the chance is a share between 0 and 1)
+  const fleeText = o => o.retreat_chance != null ? 'About ' + Math.round(o.retreat_chance * 100) + '% to break away.' : '';
   const logSentence = e => verbLine(e) + (e.targets.length && (e.action === 'blow' || e.action === 'ability') ? e.targets.map(t => dn(t.key) + ': ' + resultParts(t).join(', ')).join('; ') : '') + '.';
   // the sentence keeps its <b> marks and nothing else of the text: names and labels are escaped first
   const safeSentence = e => esc(logSentence(e)).replace(/&lt;(\/?)b( class=&quot;n&quot;)?&gt;/g, '<$1b$2>');
@@ -603,7 +606,7 @@
     const t = target && F[target];
     const warn = aimedAt(ME).length ? ' ' + esc(listNames(aimedAt(ME).map(f => f.key))) + (aimedAt(ME).length === 1 ? ' is' : ' are') + ' aiming at you.' : '';
     $('combatMsg').innerHTML = pendingAbility ? 'Choose who ' + esc(pendingAbility.label) + ' is used on, or cancel.'
-      : 'Your turn, ' + esc(dn(waitView.actor)) + '. Target: <b>' + esc(t ? dn(t.key) : 'none') + '</b>' + (t ? ' (' + esc(t.condition) + ')' : '') + ((waitView.options || {}).retreat ? '' : '. There is no retreat from this fight') + (warn ? '.' + warn : '');
+      : 'Your turn, ' + esc(dn(waitView.actor)) + '. Target: <b>' + esc(t ? dn(t.key) : 'none') + '</b>' + (t ? ' (' + esc(t.condition) + ')' : '') + ((waitView.options || {}).retreat ? '' : '. ' + ((waitView.options || {}).retreat_why || 'There is no retreat from this fight').replace(/\.$/, '')) + (warn ? '.' + warn : '');
   }
   // Brace's line: plain, or, when a foe has said it is aiming at this fighter, what that would do and what bracing would leave of it
   function braceNote() {
@@ -652,7 +655,7 @@
     box.innerHTML = '<div class="indexed">' + chips + '<div class="cmd-cols' + (hasAbil ? ' has-abil' : '') + (hasBook ? ' has-book' : '') + '">' +
       col('Attack', strike) + (hasAbil ? col('Abilities', abil) : '') + (hasBook ? col('Spell book', book) : '') + col('Items', potions + scrolls) +
       col('Guard or flee', row('shield', 'Brace', braceNote(), '', 'data-brace="1" data-pop="brace" data-pop-touch="no"', '', 'brace') +
-        row(can.retreat ? 'exit' : 'lock', 'Retreat', '', '', 'data-retreat="1" data-pop="retreat"' + (can.retreat ? ' data-pop-touch="no"' : ''), can.retreat ? '' : 'There is no retreat from this fight.', 'retreat')) +
+        row(can.retreat ? 'exit' : 'lock', 'Retreat', can.retreat ? fleeText(can) : '', '', 'data-retreat="1" data-pop="retreat"' + (can.retreat ? ' data-pop-touch="no"' : ''), can.retreat ? '' : (can.retreat_why || 'There is no retreat from this fight.'), 'retreat')) +
       '</div></div>';
     WG.fxTip.sync();
   }
@@ -844,7 +847,7 @@
         (inc.length ? '<div class="k">Coming at you</div><p>' + inc.map(esc).join('<br>') + '</p><p class="m">Estimates: the real damage is rolled when it lands.</p>' : '<p class="m">No foe has said what it will do to you.</p>');
     }
     if (kind === 'potion') return '<div class="h">Healing potion</div><p>Heal yourself or an ally who is hurt.</p>' + (potionCount() != null ? '<p class="m">' + potionCount() + ' left.</p>' : '');
-    if (kind === 'retreat') return '<div class="h">Retreat</div><p>' + ((waitView.options || {}).retreat ? 'Leave the fight. The fight is over for you and the party.' : 'There is no retreat from this fight.') + '</p>';
+    if (kind === 'retreat') { const o = waitView.options || {}; return '<div class="h">Retreat</div><p>' + (o.retreat ? 'Try to break away. If you get clear, the fight is over for you and the party; if not, the turn is spent. ' + fleeText(o) : (o.retreat_why || 'There is no retreat from this fight.')) + '</p>'; }
     return null;
   };
 

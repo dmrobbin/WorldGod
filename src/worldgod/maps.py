@@ -159,7 +159,7 @@ def known(dungeon, entered: set) -> set:
     return {n for e in entered for n in adj[e]}
 
 
-def view(dungeon, here: int, entered: set, sealed: bool, cleared: set | None = None) -> dict:
+def view(dungeon, here: int, entered: set, sealed: bool, cleared: set | None = None, fled: set | None = None) -> dict:
     """What the page draws: every room's place, which doors are known (a door is known once the party has entered either side of it), and for each
     room how much the party knows of it: "here", "entered" (its contents, now met), "sign" (next to a room entered: its signs), or "unknown"."""
     layout = dungeon.layout
@@ -175,6 +175,8 @@ def view(dungeon, here: int, entered: set, sealed: bool, cleared: set | None = N
             item["label"] = r.label
             from .dungeon import foes_of, has_hoard, has_trap
             item["foes"], item["trap"], item["treasure"] = bool(foes_of(r)), has_trap(r), has_hoard(r)
+            if fled and i in fled:
+                item["fled"] = True   # the party broke away from a fight here: it is not cleared
         elif state == "sign":
             item["signs"] = signs(dungeon, i) if i != last else []
         rooms.append(item)

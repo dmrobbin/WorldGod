@@ -57,7 +57,7 @@ from 0) and `round` (0 before the first).
 - `lineup` {fighters: [{key, name, side, level, hp, max_hp, mp, mp_max, order, power, status}]}, before anyone moves.
 - `round_start` {order: [keys]}, `round_end` {damage: {party, foes}}.
 - `turn` {actor, name, side, action, id, label, targets: [{key, name, side, result, amount, crit?, guarded_for?, fell?, healed?, statuses?, hp_after, max_hp,
-  status_after}], mp_after, actor_after}. action: blow, ability, brace, potion, retreat, retreat_failed, stunned, afraid. result: hit, crit, miss, dodge, heal, status.
+  status_after}], mp_after, actor_after}. action: blow, ability, brace, potion, retreat, retreat_failed (rooted), flee_failed (a player's try to retreat did not get away: `id` and `label` name the foe that cut it off; the turn is spent; docs/LABYRINTHS.md 4g), stunned, afraid. result: hit, crit, miss, dodge, heal, status.
   `fell` marks the blow that took a fighter down; `guarded_for` is who the blow was aimed at when a guard took it; `statuses` are the ones the action put on.
 - `tick` {actor, status, amount, heal, hp_after, max_hp, fell}, damage over time or regeneration at the start of a turn.
 - `end` {winner, rounds}.

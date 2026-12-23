@@ -17,6 +17,7 @@
     if (r.kind === 'boss') return ['END ZONE'];
     if (r.kind === 'camp') return ['REST'];
     const t = [];
+    if (r.fled) t.push('FLED');   // the party broke away from a fight here: the room is not cleared
     if (r.foes) t.push('FOES');
     if (r.trap) t.push('TRAP');
     if (r.treasure) t.push('LOOT');

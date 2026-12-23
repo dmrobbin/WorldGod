@@ -544,6 +544,15 @@ def _speed(c: Combatant, cfg: dict) -> float:
     return speed
 
 
+def flee_chance(cfg: dict, actor: Combatant, enemies: list[Combatant]) -> float:
+    """The chance that a controlled fighter's call to retreat gets the party away: config combat.flee `base`, plus `per_speed_point` for each point of the fighter's own
+    speed above the fastest foe still standing (below it, minus), kept between `min` and `max`. A computer party's retreat is its own rule (flee_base) and does not roll this."""
+    k = cfg.get("flee") or {"base": 1.0, "per_speed_point": 0.0, "min": 1.0, "max": 1.0}
+    fastest = max((_speed(f, cfg) for f in enemies if f.hp > 0), default=0.0)
+    chance = float(k["base"]) + float(k["per_speed_point"]) * (_speed(actor, cfg) - fastest)
+    return max(float(k["min"]), min(float(k["max"]), chance))
+
+
 def _hit_chance(cfg: dict, attacker: Combatant, target: Combatant, mod: float = 0.0) -> float:
     chance = cfg["hit_base"] + cfg["hit_per_speed"] * (_speed(attacker, cfg) - _speed(target, cfg))
     if _has(attacker, "blind"):
@@ -592,7 +601,7 @@ class _Tape:
       round_start  {order: [keys]}                       the order the round will run in
       turn         {actor, name, side, action, id, label, targets: [{key, name, side, result, amount, crit, guarded_for, fell, healed,
                     statuses, hp_after, max_hp, status_after}], mp_after, actor_after}   one action. action: blow, ability, brace, potion,
-                    retreat, retreat_failed, stunned, afraid. result: hit, crit, miss, dodge, block, heal, status, counter; fell: the target went down.
+                    retreat, retreat_failed (rooted), flee_failed (the foe named in id/label cut off the retreat; the turn is used), stunned, afraid. result: hit, crit, miss, dodge, block, heal, status, counter; fell: the target went down.
                     A fighter who struck the actor back (a counter) is not a target of the action: the actor's own entry carries it, with `countered`
                     (the damage the actor took from counters) and `countered_by` (the keys); its result is "counter" unless the actor was also a target
       tick         {actor, status, amount, heal, hp_after, max_hp, fell}   damage over time, or regeneration (heal true), at the start of a turn
@@ -788,6 +797,9 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
                 _apply_status(fighter, spec["status"], int(spec.get("turns", 3)), float(spec.get("amount", 1.0)))
                 log.append(f"{fighter.name} starts the battle {spec['status']}.")
     tape.lineup(cfg)
+    def seated() -> bool:
+        """A player is on their feet in this fight: the retreat is theirs to call, and the computer members of the party follow. (One who is down cannot call it.)"""
+        return any(f.key in controllers and f.hp > 0 for f in party)
 
     struck: dict = {}  # the last blow's target once a guard has stepped in, and who it was aimed at (read by the tape)
 
@@ -1250,7 +1262,7 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
                     end_turn(actor)
                     continue
                 losing = sum(a.hp for a in _alive(allies)) < 0.25 * sum(a.max_hp for a in allies)
-                if can_flee and losing and not _has(actor, "root") and rng.random() < cfg["flee_base"]:
+                if can_flee and losing and not seated() and not _has(actor, "root") and rng.random() < cfg["flee_base"]:   # (only a side with no player in it decides for itself)
                     tape.begin(actor, "retreat")
                     fled = True
                     log.append(f"{actor.name} calls the retreat.")
@@ -1284,10 +1296,16 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
                     tape.begin(actor, "retreat_failed")
                     log.append(f"{actor.name} is rooted and cannot retreat.")
                 elif action[0] == "retreat" and can_flee:
-                    tape.begin(actor, "retreat")
-                    fled = True
-                    log.append(f"{actor.name} calls the retreat.")
-                    break
+                    chasers = [f for f in enemies if f.hp > 0]
+                    if chasers and rng.random() >= flee_chance(cfg, actor, chasers):   # the foes are on them: the attempt uses the turn
+                        cutter = max(chasers, key=lambda f: (_speed(f, cfg), f.key))
+                        tape.begin(actor, "flee_failed", cutter.key, cutter.name)
+                        log.append(f"{actor.name} tries to break away, but {cutter.name} cuts off the retreat.")
+                    else:
+                        tape.begin(actor, "retreat")
+                        fled = True
+                        log.append(f"{actor.name} calls the retreat.")
+                        break
                 end_turn(actor)
                 continue
             if actor.side == "foes":   # a foe carries out what it chose at the end of its last turn (or chooses again if that no longer holds)
@@ -1521,6 +1539,8 @@ def _seat_turn(seat, everyone: list[Combatant], cfg: dict, can_flee: bool = True
         hurt = sorted(a.key for a in allies if 0 < a.hp < a.max_hp)  # a potion is for someone who is hurt
         seat.options = {
             "retreat": bool(can_flee and not _has(actor, "root")),
+            "retreat_chance": round(flee_chance(cfg, actor, enemies), 3) if can_flee and not _has(actor, "root") else None,   # what the Retreat row says it is worth
+            "retreat_why": "" if can_flee and not _has(actor, "root") else ("You are rooted and cannot get away." if can_flee else "There is no retreat from this fight."),
             "potion": actor.potions > 0 and bool(hurt),
             "potions": actor.potions,  # how many the actor still carries, so the page can say "2 left" and not only "none left"
             "potion_targets": hurt,

@@ -154,7 +154,7 @@ def test_the_marks_are_gone_once_the_floors_warden_is_beaten(played):
 def test_explore_is_an_intent_that_holds_the_monster_for_the_hunts_search_time(played, monkeypatch):
     world, content, p = played
     v = session.player_view(PLAYER)["depths"]
-    assert v["explore"]["eligible"] and v["explore"]["search"] == v["hunt"]["search"] and "anything may find you" in v["explore"]["text"].lower()
+    assert v["explore"]["eligible"] and v["explore"]["search"] == v["hunt"]["search"] and v["explore"]["text"]   # (its wording is config's and Daryl's to change)
     session.queue_depths(PLAYER, "explore")
     assert session._state["enters"][PLAYER].payload == {"depths": "explore"}
     monkeypatch.setattr(explore, "draw", lambda w, c, person, began: "nothing")
