@@ -52,7 +52,7 @@ player sleeps), then a wake-up report shows the new stage, stats, skills and par
 | **L5b** | Walk back to any floor reached; a hunt of one foe from the rest area | built (section 4d) |
 | **XP-up** | A kill pays more for a foe above the player (players only); a foe shows its monster line | built (section 4e) |
 | **E1** | The monster pack: up to four creatures (by rating) that fight beside the monster, share what it wins, grow by the computer's rules and die for good | built (section 4f) |
-| **E2** | Hunt becomes Explore: a draw of seventeen results, some of which recruit (planned in 4f; waits for Daryl's go) | planned |
+| **E2** | Hunt becomes Explore: a draw of seventeen results, some of which recruit, carry an effect or hold an egg | built (section 4f, E2) |
 
 ## 3. L1: line-monster rooms (built)
 
@@ -408,21 +408,81 @@ screen (the line-up, "Your side").
 **Not done, on purpose.** The warden's text says the pack fights beside the monster; the combat screen needs nothing new. The People, Journal and Lore windows do not list the pack. A member
 cannot be given orders (computer-played). No pack on the surface yet: the record travels with the monster out of the Depths, and its cap follows the stage's rating, but nothing above uses it.
 
-### E2 (planned, waits for Daryl's go): Hunt becomes Explore
+### E2: Hunt becomes Explore (built)
 
-A search costs the hunt's time and draws one result by per-floor odds (config, rare results kept rare). Every fight uses the pack; recruiting goes through `recruit` and its cap check.
-1. A regular hunt. 2. A wounded giant: a stronger monster at half health with one random status. Steal the kill (solo fight, the pack joins, full XP and bio-mass) or join the raid (four temporary CPU
-allies, the pack splits XP and bio-mass with them). 3. A baby monster: eat it for bio-mass, or recruit it (at the cap check). 4. A clash of titans: watch, gain XP. 5. A sleeping den: surprise attack
-(a fight against stunned foes, extra bio-mass on a win) or steal their food (free bio-mass). 6. A near-equal rival: challenge (a fair fight, recruit it instead of bio-mass on a win), ambush (it starts
-at 80%) or avoid (back to the rest area). 7. Stalked: face it, or lead it into another monster's territory and fight the weakened winner. 8. Ambushed: no choice, the fight starts with a status or at
-lower hit points. 9. A guarded clutch: sneak an egg (a Dex check; a failure is the guardian's fight; the egg hatches into a pack member after a few days) or smash it (bio-mass, and the guardian
-comes). 10. A shed husk: consume for bio-mass, a small chance of lingering poison in the next fight. 11. A carcass: feed for bio-mass, or wait for its hunter and take the first turn. 12. A swarm
-migration: wade in (six to eight weak foes, XP each) or hide (time passes). 13. Two monsters fighting: pick a side and fight the other; the one helped may join the pack. 14. The warden's marks: study
-(reveals the warden's skills, +10% damage in the next warden fight) or mark over (draws two or three foes). 15. Surface scouts (C floor only): hide for lore about the world above, or ambush the
-straggler (a human at your level, big bio-mass). 16. A glowing pool: drink (mana back, a chance of a buff or a status in the next fight). 17. Nothing: time passes.
+Daryl's seventeen results ("yes to all the ideas"), with the coordinator's notes. Code: `explore.py` (new, the draw, the cards, the choices and the fights), `depths.py`, `encounters.py` (`settle(arena=...)`), `activities.py`, `cycle.py` (the egg's day),
+`expedition.py` (what the monster carries into a warden or floor fight), `session.py` (two new `what`s), the page (`screen_depths.js`, `screen_location.js`, `index.html`, `player.css`). **Save format stays 11**: the new keys on `person.depths` (`explore`, `effects`, `egg`) are read with defaults, so an old save loads.
 
-E1 is built to fit this: `recruit` is the one door and refuses at the cap with its reason; `encounters.settle(underground=True, out=...)` already takes the pack in and reports who earned what, so a
-raid's temporary allies are more `mates`; a pack member's growth, rest and death need nothing more.
+**Flow.** "Hunt" is "Explore" on every rest area. The preview says what it is: the search time (the hunt's, `time.durations.hunt_wild`, about 2 h), "anything may find you", and that a fight can be broken off on your turn.
+The search is a shift (kind `hunt`, `explore: "search"`). When it ends **one result is drawn** (the world's seed, the monster and the beat the search began at, so a replay draws the same) and one of three things happens: a fight begins at once (a plain hunt, an ambush), the result is told on a short card (nothing, a clash of titans, a pool),
+or a **System card** is kept on the monster (`depths["explore"]`) and shown on the main screen with its choices, the foe's name, line, rank and level, and what each choice costs or risks. A choice is an intent, `{"depths": "choose", "to": <choice id>}`, logged like every other. A choice that starts a fight starts it one beat later
+(a shift, `explore: "fight"`, `depths.explore.fight_beats`) and goes to the normal fight screen; anything else is paid at once. What came of it is told on the hunt's result card (`depths["hunt_result"]`, now carrying a title, a text, lines, a count of allies and a kind), with Go on.
+While a card waits **nothing else can be started** (a floor, the warden, a hunt, a new Explore and a walk say "decide what you found first"; resting and sleeping stay allowed), and the main screen's goal is "Decide what you found". Every choice that cannot be made says why under its button (a full pack, an egg already held).
+Every result and every choice is therefore a logged intent plus one seeded draw: replay needs nothing more.
+
+**Odds** (config `depths.explore.odds.<rank>`: a weight per result per floor; the table is the real draw, 1,000 draws per floor, as the test measures it). The warden's marks are removed from a floor's draw once that floor's warden is beaten; surface scouts are drawn only on the floors in `explore.scouts_on` (C), whatever the weights say.
+
+| result | F | E | D | C |
+|---|---|---|---|---|
+| hunt (plain one-foe hunt) | 26.3% / 241 | 25.0% / 230 | 23.0% / 211 | 21.4% / 195 |
+| wounded giant | 4.4% / 48 | 4.5% / 48 | 5.3% / 57 | 5.4% / 57 |
+| baby monster | 7.0% / 83 | 6.2% / 72 | 5.3% / 62 | 4.5% / 46 |
+| clash of titans | 4.4% / 47 | 4.5% / 48 | 4.4% / 40 | 4.5% / 41 |
+| sleeping den | 5.3% / 54 | 5.4% / 50 | 5.3% / 50 | 5.4% / 50 |
+| rival | 5.3% / 43 | 6.2% / 61 | 7.1% / 69 | 7.1% / 67 |
+| stalked | 5.3% / 46 | 5.4% / 48 | 6.2% / 53 | 6.2% / 53 |
+| ambushed | 5.3% / 60 | 6.2% / 75 | 7.1% / 84 | 7.1% / 84 |
+| guarded clutch | 3.5% / 40 | 3.6% / 43 | 4.4% / 49 | 4.5% / 52 |
+| shed husk | 6.1% / 69 | 5.4% / 58 | 5.3% / 60 | 4.5% / 43 |
+| carcass | 5.3% / 54 | 5.4% / 54 | 5.3% / 53 | 5.4% / 62 |
+| swarm | 3.5% / 38 | 4.5% / 44 | 4.4% / 48 | 4.5% / 48 |
+| two monsters fighting | 3.5% / 37 | 3.6% / 38 | 3.5% / 41 | 3.6% / 41 |
+| warden's marks | 3.5% / 34 | 3.6% / 41 | 3.5% / 35 | 3.6% / 41 |
+| surface scouts | 0 | 0 | 0 | 3.6% / 34 |
+| glowing pool | 4.4% / 47 | 4.5% / 39 | 4.4% / 38 | 4.5% / 36 |
+| nothing | 7.0% / 59 | 6.2% / 51 | 5.3% / 50 | 4.5% / 50 |
+
+**The results and their choices** (numbers are config `depths.explore.*`; every text is config, two or three variants each, in the goddess's voice):
+1. **Hunt**: the old one-foe hunt, unchanged (it still pays through `depths.finish_hunt`).
+2. **Wounded giant**: a foe a stage above the floor's rank (level F 3, E 9, D 17, C 28), at half hit points with one random status. *Steal the kill*: the monster and the pack against it, full XP and bio-mass. *Join the raid*: four temporary computer monsters of the floor fight beside the party and
+   take their share (XP and bio-mass split among all living members; an ally that falls takes its share with it). *Slip away* (added by Thane; a card should not be a trap): back to the rest area at no cost.
+3. **Baby monster**: a level 1 monster of a line the floor's hunts draw from. *Eat it*: its bio-mass. *Take it in*: it joins the pack (`monster_pack.recruit`, level 1); a full pack refuses and says so, and the other choice stays.
+4. **Clash of titans**: no choice and no fight; XP only (what a kill of the floor's giant, at the next rating, pays, times 0.6), to the monster and to each pack member.
+5. **Sleeping den**: three foes of the floor (config `den.count`). *Surprise attack*: a fight against the group, all stunned for two turns; a win pays half as much again in bio-mass. *Steal their food*: no fight, bio-mass (per floor). 
+6. **Rival**: a creature of the floor at the monster's own level. *Challenge*: a fair fight; a win offers a second card (take the rival in, or eat it: bio-mass). *Ambush*: it starts at 80% HP. *Avoid*: back to the rest area.
+7. **Stalked**: a foe of the floor has tracked the monster. *Lure it*: the stalker is led into another monster's territory and arrives hurt, at 55% HP (`stalked.lure_hp`). *Face it*: a plain fight.
+8. **Ambushed**: no choice; a foe of the floor, and the monster begins under a status or at lower HP (a list in config, one drawn).
+9. **Guarded clutch**: *Sneak an egg*: a Dexterity roll; success holds an egg, which hatches **two days later** (config) into a level 1 member of the guardian's line's first stage, if the pack has room; a full pack on the day makes the egg wait and the main screen says so; one egg at a time. Failure is the guardian's fight.
+   *Smash the clutch*: bio-mass, then the guardian's fight.
+10. **Shed husk**: *Consume*: bio-mass, and a 25% chance of lingering poison carried into the next fight (shown on the main screen). *Leave it*.
+11. **Carcass**: *Feed*: bio-mass, no fight. *Wait for its hunter*: the hunter comes, and the monster has the first turn.
+12. **Swarm**: six to eight foes of one kind, far below the floor's level (per-floor pace multiplier F 0.3, others 0.5). *Wade in*: a fight, XP for each. *Hide*: time passes (a wait shift).
+13. **Two monsters fighting**: pick a side; the one helped fights beside the monster as a temporary ally against the other. If both survive, the helped one offers to join (a second card: *It joins*, cap permitting, or *Part ways*).
+14. **Warden's marks** (not drawn once that floor's warden is beaten): *Study* (reveals what the warden does; **+10% damage in the next warden fight**, carried and shown on the main screen until used) or *Mark over* (draws two or three foes).
+15. **Surface scouts** (C only): *Hide*: a short passage of lore about the world above (variants in config). *Ambush*: a fight against a human (a swordsman or a pikeman) at the monster's level times `scouts.level_share` (1.0), built with the same builders a recruit uses (`character.initialise`, `recruitment.adventurer_kit`, `gear.make_item`; the kit is removed from the world after the fight, the human never enters `world.npcs`); a win pays a flat 8.0 bio-mass (`scouts.biomass`).
+16. **Glowing pool**: *Drink*: mana restored in full, a 30% chance of a buff and a 15% chance of a status carried into the next fight (`pool.buff_chance`, `status_chance`). *Leave it*.
+17. **Nothing**: time passes, a line of flavour.
+
+**What needed new engine code** (everything else reuses statuses, first turn, starting HP, the pack and the run records):
+- `encounters.settle(..., out=None, arena=None)`: a runtime-only (never saved) `arena` of prebuilt foes, foe text and name, **temporary party fighters** that share the XP and bio-mass pool and are lost with it, a `setup(own, party, foes)` hook called just before the fight (statuses, starting HP, first turn, stunned groups), reward members, share and learn flags. `out` also returns the allies that stood and the HP.
+- A store of **carried effects** (`depths["effects"]`: poison, pool buff or status, warden study) applied to the matching fight only (a hunt's fight, or a warden fight, including a real warden run in `expedition.run`) and then removed; the main screen lists them.
+- The **egg** (`depths["egg"]`) and its day (`explore.daily`, from `cycle`'s daily pass).
+- A **human scout builder** (above) and the extra follow-up cards (`rival_won`, `ally_joins`).
+- A **pending card** that blocks every other depths action.
+
+**Rewards follow the existing rules**: the XP-up bonus (players only, the monster's own share after the split), the floor's bio-mass table for foes (with `biomass_above` for B and A), the pack shares every fight, a lost fight is a fall.
+
+**Scripted playthrough with Explore in place of Hunt** (7 lines x 3 seeds, the L5b driver with margin 1; the choices follow simple rules in the driver, `play4.py` in the scratch directory: the bold choice by default (raid the giant, take the baby in, attack the den, ambush the rival, lure the stalker, sneak an egg, consume the husk, wait for the carcass's hunter, wade into the swarm), but the safe one (leave, avoid, steal, hide, feed, smash) whenever HP is under 60%, and for the den and the swarm unless the monster is two or three levels above the floor's foes):
+
+| | L5b (hunts only) | E2 (Explore) |
+|---|---|---|
+| reached E | 19 of 21 | 18 of 21 |
+| reached D | 10 of 21 | 6 of 21 |
+| died (a fall that ended the monster) | 11 of 21 | 15 of 21 |
+| day and level at D | days 4 to 6, level 12 to 13 | days 5 to 7, level 12 to 13 |
+
+Explore pays less XP per search (only about a quarter of the draws are plain hunts, and a search is the same two hours) and its fights carry more risk, so fewer monsters reach D than in the hunts-only table. This was after two rounds of tuning (the swarm is one kind of foe at a low pace on F; the driver stops taking the den and the swarm unless it is strong enough, as a player would); 
+the first untuned run reached D 4 of 21. Results seen across the 21 runs: hunts 123 (122 won), baby 42, stalked 33, nothing 31, husk 31, den 30 (17 fought, none lost), rival 30, carcass 28, pool 22, ambushed 21, two fighting 21, wounded giant 20 (all won), marks 19, ally joins 19, titans 18, swarm 18 (12 fought, none lost), clutch 13 (8 fought). Falls totalled 33; only 2 came from Explore results (a plain hunt and a carcass), the rest were floor runs and wardens. A pack member was held at some point in 16 of the 21 runs (the cap on F and E is one). Challenge over safety (Daryl's rule): the numbers are left as they are, and the odds and fights are config.
 
 ## 5. Flags: hard, unclear, or needing Daryl
 
@@ -484,6 +544,10 @@ raid's temporary allies are more `mates`; a pack member's growth, rest and death
 13. **Left open by L4.** The wake-up report is shown once; the Journal does not keep it (the log line "becomes X" does). The evolve flow does not preview the stat gain of the stage on a same-line
    evolution beyond the summary's "Stats" row. The monster cannot evolve above ground (the surface is not built). A same-line evolution that needs more bio-mass than the monster holds shows the
    shortfall in the Evolve card.
+14. **E2 left open or chosen by Thane.** (a) The wounded giant card has a third choice, *Slip away*, that Daryl's list did not have (a card should not be a trap). (b) A pending card blocks every other action in the Depths until it is decided (resting and sleeping stay allowed); a monster that wants to leave a card undecided must still pick the safe choice.
+   (c) The surface scouts' human is built at the monster's level (`explore.scouts.level_share`, 1.0), with a swordsman's or pikeman's kit: a monster body may find that hard on C; lowering the share is one config line. (d) The internal `what="hunt"` intent still exists for the old tests, the page uses `explore` and `choose`; the result card is the old hunt result, extended.
+   (e) Explore pays less XP per search than the hunts-only L5b table assumed (a quarter of the draws are plain hunts), so fewer monsters reach D at the margins used there (6 of 21 against 10 of 21): that is a balance question for Daryl, not a fault; the odds, levels and rewards are all in `depths.explore`. (f) A pack member recruited at a high level may evolve at once by the standard growth rule; nothing in the card says so.
+   (g) The egg hatches on the Depths' day, not the monster's rest: sleeping through the day turn hatches it. A full pack on that day holds it with "waiting" and the main screen says so.
 
 ## 6. Build log
 
@@ -507,3 +571,4 @@ raid's temporary allies are more `mates`; a pack member's growth, rest and death
 - **2026-12-22, L5b built (uncommitted, after L5a `7b829f2`).** Walk back to any floor reached, and a one-foe Hunt from the rest area (section 4d); the Rest panel's "Unavailable" reasons now sit under their own buttons. Digests held on PyPy and CPython 3.13 after the last edit (age `d3d61287fe23bed5`, dungeon `19841776b9375e8e` cleared at 792, LOD `e47470070481e89c`, wild `718c0aad65f30dd0`). Tests: `test_depths_walk_hunt.py` (14) new; `test_depths.py` and `test_monster_player.py` updated (the goals are floor, warden, hunt). Screenshots (1280 and 1024, `...\Temp\to\l3\shots\`): `floorbar`, `hunt_preview`, `walking`, `walked_back`, `hunt_fight`, `hunt_result`. Full suite after the final edits (RUN_SLOW=1, 14 shards, PyPy): 2,797 passed, 2 skipped, 1 failed: the known `test_adventuring::test_a_full_age_with_guilds_and_adventurers_keeps_every_ledger`. The scripted playthrough with hunts and walking back is in section 4d.
 - **2026-12-23, XP-up built (uncommitted, after L5b `fdbe180`).** The punch-up bonus (players only, per member after the split, bio-mass too) and the monster line beside a foe's name (section 4e; MONSTERS_G12.md 3.8). Digests held on PyPy and CPython 3.13 after the last edit (age `d3d61287fe23bed5`, dungeon `19841776b9375e8e` cleared at 792, LOD `e47470070481e89c`, wild `718c0aad65f30dd0`): the first try moved the dungeon digest, because the run record gained an empty `xp_bonus` key, which that digest hashes; the key is now kept only when a bonus was paid. Tests: `test_xp_up.py` (26) new. Screenshots (1280 and 1024, `...\Temp\to\l3\shots\`): `line_vs`, `line_fight`, `line_tip` (1280 and 1024), `hunt_preview_bonus`, `hunt_bonus_outro`, `hunt_bonus_result`, `floor_bonus_outro`, `run_summary_bonus`. Full suite after the final edits (RUN_SLOW=1, 14 shards, PyPy): 2,823 passed, 2 skipped, 1 failed: the known `test_adventuring::test_a_full_age_with_guilds_and_adventurers_keeps_every_ledger`.
 - **2026-12-23, E1 built (uncommitted, after XP-up `3f715d9`).** The monster pack (section 4f): members are real line monsters held in `person.depths["pack"]`, never in `world.npcs`; capped by the player's stage rating (F/E 1, D/C 2, B 3, A 4); they fight beside the player on every Depths fight, share experience and bio-mass like a party (the punch-up bonus is the player's own share only), grow by the standard CPU monster rules, die for good, and rest, mend and regain mana with the player. New: `monster_pack.py` (named so because `pack.py` is the inventory Pack window), `player/screen_mpack.js`, `tests/test_monster_pack.py` (30). Changed: `depths.py`, `encounters.py`, `expedition.py`, `cycle.py`, `monsters.py` (`evolve_one`), `activities.py`, `sleeping.py`, `mana.py`, `combat.py`, `succession.py`, `fall.py`, `runsummary.py`, `session.py`, `studio.py`, `content/config.yaml`, the page (`index.html`, `shell.js`, `screen_depths.js`, `screen_fall.js`, `player.css`). No save-format bump (11; an old save loads with an empty pack). The inventory Pack slot is hidden for monsters and the monster Pack slot for humans. `test_menu_states.py` now lists `pack_members` as monster-only. Digests held on PyPy and CPython 3.13: age `d3d61287fe23bed5`, dungeon `19841776b9375e8e` cleared at 792, LOD `e47470070481e89c`, wild `718c0aad65f30dd0`. Full suite (RUN_SLOW=1, 14 shards, PyPy): 2,852 passed, 2 skipped, 3 failed on the first run: the known `test_adventuring::test_a_full_age_with_guilds_and_adventurers_keeps_every_ledger` and two `test_menu_states` tests (the new window was not marked monster-only), fixed and re-run green (53 passed with `test_monster_pack.py`). Screenshots (1280 and 1024): `pack_main_empty|two`, `pack_window_empty|two|release|rename|renamed|released`, `pack_fight_vs`, `pack_fight`, `pack_hunt_result` in the l3 `shots` directory.
+- **2026-12-23, E2 built (uncommitted, after E1 `fab7ff1`).** Hunt becomes Explore (section 4f, E2): the search, the seventeen results with their cards and choices, the temporary-ally raid, carried effects, the clutch's egg, human scouts on C, odds per floor in `depths.explore`. New: `explore.py`, `tests/test_explore.py` (47). Changed: `depths.py`, `encounters.py` (`settle(arena=...)`), `activities.py`, `cycle.py`, `expedition.py`, `session.py`, `content/config.yaml`, the page (`index.html`, `screen_depths.js`, `screen_location.js`, `player.css`); `test_depths_walk_hunt.py` (the page token is now the Explore button). No save-format bump (11). Digests held on PyPy and CPython 3.13 after the last code edit: age `d3d61287fe23bed5`, dungeon `19841776b9375e8e` cleared at 792, LOD `e47470070481e89c`, wild `718c0aad65f30dd0`. Full suite (RUN_SLOW=1, 14 shards, PyPy): 2,901 passed, 2 skipped, 1 failed: the known `test_adventuring::test_a_full_age_with_guilds_and_adventurers_keeps_every_ledger`. The scripted playthrough is in 4f, E2 (reached D 6 of 21 against L5b's 10 of 21). Screenshots (1280 and 1024, `...\Temp\to\l3\shots\`): `explore_preview`, `explore_wounded_giant|baby|den|rival|clutch`, `explore_real_card`, `explore_raid_fight`, `explore_result`, `explore_effects`, `explore_hatch`.

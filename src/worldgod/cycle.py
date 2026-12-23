@@ -130,6 +130,9 @@ def run_cycle(world: World, content, player_intents=(), progress=None) -> list[E
         for owner in [p for p in world.npcs.values() if (getattr(p, "depths", None) or {}).get("pack")]:   # a player's monster's pack grows by the same rules (monster_pack.py)
             from .monster_pack import grow as grow_pack
             grow_pack(world, content, owner, n)
+        for owner in [p for p in world.npcs.values() if (getattr(p, "depths", None) or {}).get("egg")]:   # an egg a monster carries hatches when its day comes (explore.py)
+            from .explore import daily as hatch_eggs
+            hatch_eggs(world, content, owner, n)
     prog.stage("Payroll, food and taxes")
     if due.slow:
         from .work import open_day

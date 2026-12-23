@@ -1535,3 +1535,15 @@ li[aria-selected="true"] > .ct-row { border-color: var(--line-hi); border-left-c
 .mp-log { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s1); color: var(--muted); font-size: var(--fs-small); }
 .mp-facts { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); margin: 0; color: var(--muted); font-size: var(--fs-small); }
 .mp-facts b { color: var(--ink); }
+
+/* Explore (docs/LABYRINTHS.md, E2): the System card of what was found, its choices, and what the monster carries into its next fight. */
+.dp-card { display: grid; gap: var(--s2); }
+.dp-foes { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s1); }
+.dp-foes li { padding: var(--s1) var(--s3); border: 1px solid var(--line); border-left: 3px solid var(--danger); background: var(--panel-solid); }
+.dp-choices { list-style: none; margin: var(--s2) 0 0; padding: 0; display: grid; gap: var(--s3); }
+.dp-choice { display: grid; gap: var(--s1); justify-items: start; }
+.dp-choice small { color: var(--muted); }
+.dp-choice .reason { margin: 0; }
+.dp-fx { display: grid; gap: var(--s1); margin-top: var(--s3); padding-top: var(--s3); border-top: 1px solid var(--line); }
+.dp-fx-row { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s1) var(--s2); }
+.dp-fx-row small { color: var(--muted); }

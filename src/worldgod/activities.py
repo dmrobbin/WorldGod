@@ -106,6 +106,10 @@ def finish(world, content, person, shift: dict, beat: int) -> None:
         from . import depths
         depths.arrive(world, content, person, shift, beat)
         return
+    if shift.get("kind") == "hunt" and shift.get("depths") and shift.get("explore"):  # a monster's Explore from a rest area: the search, a fight a choice started, or a wait (explore.py)
+        from . import explore
+        explore.finish(world, content, person, shift, beat)
+        return
     if shift.get("kind") == "hunt" and shift.get("depths"):  # a monster's hunt from a rest area: one foe, fought as a roadside hunt is (depths.finish_hunt)
         from . import depths
         depths.finish_hunt(world, content, person, shift, beat)

@@ -1307,15 +1307,15 @@ def queue_depths(player_id: str, what: str, to: str = "") -> dict:
     if world is None or person_id not in world.npcs:
         raise ValueError("this player has no character in play")
     person = world.npcs[person_id]
-    if what not in ("floor", "warden", "hunt", "travel"):
-        raise ValueError("go into the floor, face the warden, hunt, or walk to a floor you have reached")
+    if what not in ("floor", "warden", "hunt", "explore", "choose", "travel"):
+        raise ValueError("go into the floor, face the warden, explore, answer what you found, or walk to a floor you have reached")
     why = depths.can_enter(world, content, person, what, to)
     if why:
         raise ValueError(why)
     _touch(player_id)
-    _autosave(player_id, {"floor": "before you went down", "warden": "before the warden", "hunt": "before the hunt", "travel": "before you walked on"}[what])
+    _autosave(player_id, {"floor": "before you went down", "warden": "before the warden", "hunt": "before the hunt", "explore": "before you explored", "choose": "before you chose", "travel": "before you walked on"}[what])
     _state["queued"].pop(player_id, None)
-    _state["enters"][player_id] = Intent(actor_id=person_id, kind="enter", timestamp=0.5, source="player", player_id=player_id, payload={"depths": what, **({"to": to} if what == "travel" else {})})
+    _state["enters"][player_id] = Intent(actor_id=person_id, kind="enter", timestamp=0.5, source="player", player_id=player_id, payload={"depths": what, **({"to": to} if what in ("travel", "choose") else {})})
     return {"entering": what}
 
 

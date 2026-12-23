@@ -990,6 +990,198 @@ depths:                    # the Depths: four floors where a player's monster be
   walk_minutes: 30          # a walk between two rest areas, for each floor between them (a monster may go back to any floor it has reached)
   hunt:                     # a hunt from a rest area: one foe of the floor's rank at its foe level, less than a floor (no groups, no traps, no ramp)
     pace: {F: 0.4, E: 0.8, D: 0.8, C: 0.8}   # the foe's hit points and blows as a share of what its stage has at its level, by floor (the floors' own pace is F 0.4, E/D/C 1.0)
+  explore:                  # Explore, from a rest area (explore.py, docs/LABYRINTHS.md E2): a search that draws one result by the floor's odds. Some results are a choice, some a fight, some neither
+    odds:                   # the weight of each result on each floor (a result with no weight, or one the rules keep out, is never drawn: the warden's marks once that floor's warden is beaten, the scouts off the C floor)
+      F: {hunt: 30, wounded_giant: 5, baby: 8, titans: 5, den: 6, rival: 6, stalked: 6, ambushed: 6, clutch: 4, husk: 7, carcass: 6, swarm: 4, two_fighting: 4, marks: 4, scouts: 0, pool: 5, nothing: 8}
+      E: {hunt: 28, wounded_giant: 5, baby: 7, titans: 5, den: 6, rival: 7, stalked: 6, ambushed: 7, clutch: 4, husk: 6, carcass: 6, swarm: 5, two_fighting: 4, marks: 4, scouts: 0, pool: 5, nothing: 7}
+      D: {hunt: 26, wounded_giant: 6, baby: 6, titans: 5, den: 6, rival: 8, stalked: 7, ambushed: 8, clutch: 5, husk: 6, carcass: 6, swarm: 5, two_fighting: 4, marks: 4, scouts: 0, pool: 5, nothing: 6}
+      C: {hunt: 24, wounded_giant: 6, baby: 5, titans: 5, den: 6, rival: 8, stalked: 7, ambushed: 8, clutch: 5, husk: 5, carcass: 6, swarm: 5, two_fighting: 4, marks: 4, scouts: 4, pool: 5, nothing: 5}
+    biomass_above: {B: 4.5, A: 6.0}   # what a giant of a rating above the floors' pays when it falls (the floors' own table stops at C)
+    scouts_on: [C]          # the floors the surface scouts may come down to
+    fight_beats: 1          # a choice that ends in a fight starts it one beat later, as a hunt's search ends in one
+    giant:                  # a wounded giant: a stage of the next rating up, hurt, with one status
+      level: {F: 3, E: 9, D: 17, C: 28}   # the level it is met at, by floor (between this floor's rung and the next rank's)
+      pace: {F: 0.5, E: 0.8, D: 0.8, C: 0.8}   # its hit points and blows as a share of what its stage has at that level (the floor's hunt pace, and a little less)
+      hp: 0.5               # the share of its hit points it has left
+      allies: 4             # the creatures of the floor already at it that the player may join (they are in the fight, and the prize is shared with them)
+      statuses:             # the one it suffers, drawn from these (turns, and for damage over time the share of its best hit points each turn takes)
+        - {status: bleed, turns: 6, share: 0.04}
+        - {status: burn, turns: 5, share: 0.04}
+        - {status: poison, turns: 6, share: 0.04}
+        - {status: slow, turns: 6, amount: 0.3}
+        - {status: weaken, turns: 5, amount: 0.3}
+        - {status: vulnerable, turns: 6, amount: 0.25}
+    baby: {eat: {F: 1.0, E: 2.0, D: 4.0, C: 6.0}}   # the bio-mass a baby gives when it is eaten, by floor
+    titans: {share: 0.6}    # the experience of watching a clash: this share of what the stronger creature of the two would pay, at its level
+    den: {count: 3, stun_turns: 2, extra_biomass: 0.5, food: {F: 1.5, E: 3.0, D: 6.0, C: 9.0}}   # sleeping foes (stunned for the first turns), the share added to each one's bio-mass when the attack wins, and the free bio-mass of their hoard
+    rival: {ambush_hp: 0.8}  # a rival met by ambush starts at this share of its hit points
+    stalked: {lure_hp: 0.55} # the stalker that fought another monster first: its hit points when it reaches the player
+    ambushed:               # what an ambush does to the monster at the start: one of these (a status, or hit points)
+      - {status: weaken, turns: 2, amount: 0.4}
+      - {status: slow, turns: 3, amount: 0.3}
+      - {status: bleed, turns: 4, share: 0.05}
+      - {hp: 0.7}
+    clutch: {dex_base: 0.35, dex_per_point: 0.03, dex_floor: 0.15, dex_cap: 0.9, dex_from: 8, egg_days: 2, smash: {F: 1.0, E: 2.0, D: 4.0, C: 6.0}}   # sneaking an egg is a roll: the base chance plus this much for each point of Dexterity over `dex_from` (kept between the floor and the cap); the days until the egg hatches; the bio-mass of a smashed egg
+    husk: {consume: {F: 0.75, E: 1.5, D: 3.0, C: 4.5}, poison_chance: 0.25, poison: {status: poison, turns: 3, share: 0.04}}   # bio-mass of a shed husk, the chance it leaves lingering poison, and the poison
+    carcass: {feed: {F: 1.0, E: 2.0, D: 4.0, C: 6.0}}
+    swarm: {count: [6, 8], levels_below: 4, pace_mult: {F: 0.3, E: 0.5, D: 0.5, C: 0.5}, biomass_share: 0.25}   # how many (all of one kind), how far below the floor's level they are (never below 1), their hit points and blows as a share of a lone foe's of that floor (a level 1 body cannot be 4 levels below: the F floor's are smaller still), and the share of a floor foe's bio-mass each gives
+    two_fighting: {hp: 0.7}  # both of the creatures that were at each other start at this share of their hit points
+    marks: {mark_over: [2, 3], study_damage: 0.10}   # how many foes a marked-over place draws, and the damage a studied warden's weakness adds in the next warden fight
+    scouts: {biomass: 8.0, level_share: 1.0}   # the bio-mass of a human scout beaten from ambush, and its level as a share of the monster's own (1.0: a fight at the monster's own level)
+    pool:                   # a glowing pool: the mana comes back; and now and then it stays with the monster (a buff, or a status) into the next fight
+      buff_chance: 0.30
+      status_chance: 0.15
+      buffs:
+        - {status: haste, turns: 3, amount: 0.3, label: Quickened}
+        - {status: shield, turns: 3, share: 0.3, label: Shielded}
+        - {status: regenerate, turns: 5, share: 0.05, label: Mending}
+      statuses:
+        - {status: slow, turns: 3, amount: 0.3, label: Sluggish}
+        - {status: weaken, turns: 2, amount: 0.3, label: Drained}
+    text:                   # what each result says (the goddess's voice). Lists are variants: one is drawn. {foe}, {line}, {rank}, {level} fill in where a foe is named
+      search: "I will go ahead of you and look. Anything may find you down here: a lone creature, a stranger's quarrel, a place worth robbing, a trap, or nothing at all. The search takes time, and what it finds is not always a fight."
+      effects: "Carried into the next fight"
+      hunt:
+        title: A creature of the floor
+        intro:
+          - "A lone creature of this floor comes out of the dark, away from its kin."
+          - "Something has been following the sound of you. It steps into the light alone."
+      wounded_giant:
+        title: A wounded giant
+        intro:
+          - "A creature far stronger than this floor's own lies against the wall, torn open, with others of the floor circling it. It is hurt and it is suffering, and it is still very dangerous."
+          - "The stone is wet where a great creature has been dragged and cornered. It is bleeding, and the smaller creatures of the floor have not yet dared to finish it."
+        steal: {label: Steal the kill, hint: "Drive the others off and fight the giant alone. A win pays in full."}
+        raid: {label: Join the raid, hint: "Fight the giant beside four creatures of the floor. The prize is shared with everyone still standing."}
+        leave: {label: Slip away, hint: "Leave it to them."}
+        left: "You back away from the wall and let the dark close behind you. Not every fight is yours to take."
+      baby:
+        title: A young creature
+        intro:
+          - "A young creature of the floor has strayed from its nest, alone, no bigger than you, and no danger to you."
+          - "A hatchling squeaks in a crack of the stone. It has not learned to fear you yet."
+        eat: {label: Eat it, hint: "Take its bio-mass now."}
+        recruit: {label: Take it in, hint: "It joins your pack, at level 1, and grows as any creature of the dark does."}
+        eaten: "You take what the young creature was going to become. I will not pretend that it was kind."
+        joined: "{name} follows you home. It will fight beside you, and it will grow."
+      titans:
+        title: Giants at war
+        intro:
+          - "Two creatures far beyond you meet in the dark, and the stone shakes. You wait in a crevice where no one looks for you and watch how they move."
+          - "Something enormous has been challenged by something worse. You keep very still, and you learn."
+        done: "You watch from hiding until the winner drags itself away. You will move differently after this."
+      den:
+        title: A sleeping den
+        intro:
+          - "A den of {n} creatures lies sleeping in the hollow, full from a kill, with their hoard of food beside them."
+          - "You find a nest of sleepers, curled together in the warm, and a store of food no one is guarding."
+        attack: {label: Surprise attack, hint: "Strike while they sleep: they start the fight stunned, and a win pays extra bio-mass."}
+        steal: {label: Steal their food, hint: "Take the hoard and go. No fight, and free bio-mass."}
+        stolen: "You take the hoard one mouthful at a time, and no one wakes. I think they will go hungry."
+      rival:
+        title: A rival
+        intro:
+          - "A creature of your own strength stands across the passage, watching you the way you are watching it. Neither of you is hungry for a fair fight, and neither will back down from one."
+          - "You are not the only one who climbed this far. Another creature of your size meets your eyes and does not look away."
+        challenge: {label: Challenge, hint: "A fair fight. If you win you may take the rival into your pack instead of its bio-mass."}
+        ambush: {label: Ambush, hint: "Strike first: it begins the fight at 80% of its hit points."}
+        avoid: {label: Avoid, hint: "Slip away and go back to the rest area."}
+        avoided: "You turn your back slowly and the rival lets you go. There will be another day."
+        won: "The rival lies down and does not rise. It has the look of a creature that would follow someone stronger than itself."
+        recruit: {label: Take it in, hint: "It joins your pack."}
+        eat: {label: Take its bio-mass, hint: "Feed on what it was."}
+      stalked:
+        title: Followed
+        intro:
+          - "Something has followed you from the rest area, and it is close behind. It will not be shaken off."
+          - "Claws on the stone behind you, never quite close and never quite gone. You turn to look."
+        face: {label: Face it, hint: "Turn and fight it."}
+        lure: {label: Lead it away, hint: "Lead it into another creature's ground. It must fight its way through, and it reaches you hurt."}
+      ambushed:
+        title: Ambushed
+        intro:
+          - "The ground gives under you and something is already on your back."
+          - "You walk into a trap that was set by something that lives here. There is no time to choose."
+      clutch:
+        title: A guarded clutch
+        intro:
+          - "A clutch of eggs lies in a warm hollow with a creature of the floor curled around it, half asleep."
+          - "A nest, and one guardian, and eggs that glow faintly where the guardian's body does not cover them."
+        sneak: {label: Sneak an egg, hint: "A roll on your Dexterity. If you take one it hatches in a few days into a creature of the guardian's line, and joins your pack. If you fail, the guardian wakes."}
+        smash: {label: Smash the clutch, hint: "Take the bio-mass of the eggs. The guardian wakes and comes for you."}
+        stolen: "You lift one egg from the warmth, and the guardian never stirs. It will hatch in {days} days if you keep it safe and there is room for it."
+        caught: "The egg is in your claws, and the guardian's eye opens."
+        smashed: "The shells break, and the guardian is on you."
+        held: "You are already carrying an egg: it must hatch first."
+      husk:
+        title: A shed husk
+        intro:
+          - "A creature's old husk hangs on the wall, empty and papery, still full of what the creature was."
+          - "Something grew out of its skin here. The skin is left behind, and it is not empty of use."
+        consume: {label: Consume it, hint: "Take its bio-mass. It may carry a lingering poison into your next fight."}
+        leave: {label: Leave it, hint: "Go on."}
+        eaten: "You eat what the husk held, and it is good."
+        poisoned: "A bitterness stays in your mouth. It will be in the next fight with you."
+        left: "You leave the husk where it hangs."
+      carcass:
+        title: A fresh carcass
+        intro:
+          - "A creature of the floor lies dead and cooling in the passage, hardly touched. Whatever killed it will come back for it."
+          - "A kill, left in the open. The blood is not dry."
+        feed: {label: Feed now, hint: "Eat quickly and be gone."}
+        wait: {label: Wait for the hunter, hint: "Hide, and take the first turn when it comes back for its meal."}
+        fed: "You eat quickly and go, before the hunter comes back."
+      swarm:
+        title: A swarm on the move
+        intro:
+          - "A swarm of small creatures pours down the passage, far weaker than you, but there are so many of them."
+          - "You hear the swarm before you see it: dry legs on stone, dozens of them, small and hungry."
+        wade: {label: Wade in, hint: "Fight the whole swarm. Each creature is weak, and each one pays."}
+        hide: {label: Hide, hint: "Let it pass. Time goes by."}
+        hid: "You press into a crack and let the swarm pour by. It takes a long while."
+      two_fighting:
+        title: Two creatures fighting
+        intro:
+          - "Two creatures of the floor are at each other's throats in the passage, evenly matched and both bleeding."
+          - "A fight has broken out between two creatures, and neither has noticed you yet."
+        help: {label: "Help {name}", hint: "Fight the other beside {name}. If you both survive, {name} may follow you."}
+        joins: {label: Take it in, hint: "It joins your pack."}
+        parts: {label: Part ways, hint: "Let it go."}
+        offer: "{name} stands beside you when the other falls, hurt, and does not leave. It looks at you, and waits."
+      marks:
+        title: The warden's marks
+        intro:
+          - "The walls here are scored with deep marks, and the pattern is the one a creature leaves when it has fought here many times. This is the warden's ground."
+          - "Claw marks, a hundred of them, cut by the same hand. The warden has been here, and it will be again."
+        study: {label: Study the marks, hint: "Learn how the warden fights. Your next fight with the warden hits 10% harder."}
+        mark_over: {label: Mark over them, hint: "Scratch your own mark over the warden's. The floor's creatures come to answer it."}
+        studied: "You read the marks until you can see the warden's body in them. I will keep what you learned for the next time you face it."
+      scouts:
+        title: Surface scouts
+        intro:
+          - "Voices that are not creatures' voices, and the glint of steel. A scout from the surface has come down this far, with a lantern."
+          - "A person with a spear, mapping the passage by lamplight. They are not part of the Depths. They are the world above."
+        hide: {label: Hide and listen, hint: "Hear what the surface says."}
+        ambush: {label: Ambush the straggler, hint: "A human adventurer of your level. A win pays a great deal of bio-mass."}
+        lore:
+          - "You press into the stone and hear them talking about the town above: the lamps in the market, the crown's tax collectors, a famine that has come and gone. It is a world of warm rooms, and people who are afraid of you."
+          - "They talk about the guild and its ranks. A rank is a letter, and each one is worth more than the last, and they say there are adventurers who go home every night. You think about what a home might be."
+          - "They talk about a brood in the dark, and the crown's soldiers, and a goddess that watches. They do not know that I am listening too."
+      pool:
+        title: A glowing pool
+        intro:
+          - "A pool of faintly glowing water lies in a hollow of the rock. The light moves when you do."
+          - "There is a spring in the stone here, and the water gives off its own light."
+        drink: {label: Drink, hint: "Your mana comes back. Now and then the water stays with you into the next fight."}
+        leave: {label: Leave it, hint: "Go on."}
+        drank: "You drink, and the cold of it goes all the way down. Your mana comes back."
+        left: "You leave the pool as you found it."
+      nothing:
+        title: Nothing
+        intro:
+          - "You search, and the Depths give you nothing. Dripping stone, your own breathing, and no one."
+          - "A long walk through empty passages. Nothing here wants you today."
+          - "You find a place to sit for a while. The dark is quiet, and so are you."
   pack:                     # the creatures that fight beside a monster (pack.py, docs/LABYRINTHS.md E1)
     size: {F: 1, E: 1, D: 2, C: 2, B: 3, A: 4}   # how many may follow it (not counting the monster), by the rating of its own stage. A rating that falls takes no one away; no one new joins until there is room
   text:                    # what the rest areas say (the goddess's voice: she watches over the monster from the first breath)

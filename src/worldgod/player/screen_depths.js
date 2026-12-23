@@ -36,7 +36,16 @@
       WG.meter('HP', 'Hit points', 'hp', n.hp.now, n.hp.max, 'heart') +
       WG.meter('MP', 'Mana', 'mp', n.mp.now, n.mp.max, 'drop') +
       WG.meter('XP', 'Experience into this level', 'xp', n.xp.now - n.xp.level_start, xpSpan, 'diamond') +
-      '<p class="status-foot"><span><b class="num">' + esc(sp.biomass != null ? sp.biomass : 0) + '</b> bio-mass</span><span class="muted">' + esc(toNext) + '</span></p>';
+      '<p class="status-foot"><span><b class="num">' + esc(sp.biomass != null ? sp.biomass : 0) + '</b> bio-mass</span><span class="muted">' + esc(toNext) + '</span></p>' + carried(s.depths);
+  }
+
+  // what the monster carries into its next fight (a poison, a blessing, a warden studied) and an egg it keeps: shown on the main screen so nothing surprises the player
+  function carried(d) {
+    const x = d && d.explore;
+    if (!x || (!(x.effects || []).length && !x.egg)) return '';
+    return '<div class="dp-fx" aria-label="What you carry">' +
+      (x.effects || []).map(e => '<p class="dp-fx-row" title="' + esc(e.text) + '"><span class="tag ' + (/^(Lingering|Sluggish|Drained|Tainted)/.test(e.label) ? 'foe' : 'done') + '">' + esc(e.label || 'Effect') + '</span> <small>' + esc(e.text) + '</small></p>').join('') +
+      (x.egg ? '<p class="dp-fx-row"><span class="tag dim">' + esc(x.egg.label) + '</span> <small>' + esc(x.egg.text) + '</small></p>' : '') + '</div>';
   }
 
   function drawRest(d) {
@@ -61,26 +70,48 @@
       (!a.eligible && a.reason ? '<p class="reason">' + esc(a.reason) + '</p>' : '');
   }
 
+  const cap1 = t => t ? t.charAt(0).toUpperCase() + t.slice(1) : '';
+
+  // a creature as a card names it: its name, its line when the name does not say it, its rank and level
+  function foeRow(f) {
+    return '<li><b>' + esc(f.name) + '</b>' + (f.line ? ' <small class="dp-line">\u00b7 ' + esc(f.line) + '</small>' : '') + ' <span class="tag dim">rank ' + esc(f.rank) + '</span> <span class="tag dim">level ' + esc(f.level) + '</span></li>';
+  }
+
+  // what Explore found and waits on: a System card with the creatures, a few facts and the choices (each with its hint, or the reason it cannot be taken)
+  function drawCard(c) {
+    return '<div class="dp-sys dp-card" role="group" aria-label="' + esc(c.title) + '"><p class="src lab">' + WG.icon('alert') + ' System</p><p><b>' + esc(c.title) + '</b></p><p>' + esc(c.text) + '</p>' +
+      ((c.foes || []).length ? '<ul class="dp-foes">' + c.foes.map(foeRow).join('') + '</ul>' : '') +
+      ((c.facts || []).length ? '<dl class="facts">' + c.facts.map(f => '<dt>' + esc(f[0]) + '</dt><dd>' + esc(f[1]) + '</dd>').join('') + '</dl>' : '') +
+      '<ul class="dp-choices">' + c.choices.map(ch => '<li class="dp-choice">' + button(ch.label, 'data-dp-choose="' + esc(ch.id) + '"', !ch.eligible, ch.reason, true) + '<small>' + esc(ch.hint) + '</small>' +
+        (!ch.eligible && ch.reason ? '<p class="reason">' + esc(cap1(ch.reason)) + '.</p>' : '') + '</li>').join('') + '</ul></div>';
+  }
+
+  // the short card of what came of it: a hunt's win, a loss, a flight, or a result that was not a fight
+  function drawResult(r) {
+    const line = r.line_label ? ' <small class="dp-line">\u00b7 ' + esc(r.line_label) + '</small>' : '';   // the monster line, when the foe's own name does not say it
+    const fought = r.outcome !== 'done';
+    const text = r.outcome === 'won' ? 'You brought down the ' + r.foe : r.outcome === 'fled' ? 'You broke off the fight with the ' + r.foe : r.outcome === 'fell' ? 'The ' + r.foe + ' beat you' : '';
+    const tail = r.outcome === 'won' ? ' (rank ' + r.rank + ', level ' + r.level + ').' : r.outcome === 'fled' ? ' and came back. Nothing was lost.' : r.outcome === 'fell' ? '.' : '';
+    const got = (r.outcome === 'won' || r.xp || r.biomass);
+    return '<div class="dp-result" role="status"><p class="src lab">' + esc(r.title || 'Last hunt') + '</p>' +
+      (r.outcome === 'done' && r.text ? '<p>' + esc(r.text) + '</p>' : '') +
+      (fought && text ? '<p>' + esc(text) + line + esc(tail) + '</p>' : '') +
+      (r.outcome === 'won' && r.text ? '<p class="hint">' + esc(r.text) + '</p>' : '') +
+      (r.lines || []).map(l => '<p class="hint">' + esc(l) + '</p>').join('') +
+      (got ? '<dl class="facts"><dt>Experience</dt><dd>+' + esc(r.xp) + (r.bonus_text ? ' <small class="dp-bonus">(' + esc(r.bonus_text) + ')</small>' : '') + '</dd><dt>Bio-mass</dt><dd>+' + esc(r.biomass) + '</dd></dl>' : '') +
+      (r.pack && r.pack.length ? '<p class="hint">' + r.pack.map(m => m.died ? esc(m.name) + ' fell and did not get up.' : r.outcome === 'won' ? esc(m.name) + ' earned ' + esc(m.xp) + ' experience.' : '').filter(Boolean).join(' ') + '</p>' : '') +
+      '<div class="acts"><button type="button" class="btn" data-dp-hunt-read="1">Go on</button></div></div>';
+  }
+
   function drawHunt(d) {
-    const h = d.hunt, r = d.hunt_result;
-    let res = '';
-    if (r) {
-      const line = r.line_label ? ' <small class="dp-line">\u00b7 ' + esc(r.line_label) + '</small>' : '';   // the monster line, when the foe's own name does not say it
-      const text = r.outcome === 'won' ? 'You brought down the ' + r.foe : r.outcome === 'fled' ? 'You broke off the fight with the ' + r.foe : 'The ' + r.foe + ' beat you';
-      const tail = r.outcome === 'won' ? ' (rank ' + r.rank + ', level ' + r.level + ').' : r.outcome === 'fled' ? ' and came back. Nothing was lost.' : '.';
-      res = '<div class="dp-result" role="status"><p class="src lab">Last hunt</p><p>' + esc(text) + line + esc(tail) + '</p>' +
-        (r.outcome === 'won' ? '<dl class="facts"><dt>Experience</dt><dd>+' + esc(r.xp) + (r.bonus_text ? ' <small class="dp-bonus">(' + esc(r.bonus_text) + ')</small>' : '') + '</dd><dt>Bio-mass</dt><dd>+' + esc(r.biomass) + '</dd></dl>' : '') +
-        (r.pack && r.pack.length ? '<p class="hint">' + r.pack.map(m => m.died ? esc(m.name) + ' fell and did not get up.' : r.outcome === 'won' ? esc(m.name) + ' earned ' + esc(m.xp) + ' experience.' : '').filter(Boolean).join(' ') + '</p>' : '') +
-        '<div class="acts"><button type="button" class="btn" data-dp-hunt-read="1">Go on</button></div></div>';
-    }
-    $('depthsHunt').innerHTML = res +
-      (h.text ? '<p>' + esc(h.text) + '</p>' : '') +
-      '<dl class="facts"><dt>You find</dt><dd>one foe: rank ' + esc(h.rank) + ', level ' + esc(h.level) + '</dd>' +
-      '<dt>The search</dt><dd>about ' + esc(h.search) + '</dd>' +
-      '<dt>A win gives</dt><dd>experience and ' + esc(h.biomass) + ' bio-mass' + (h.bonus_text ? ' <small class="dp-bonus">(' + esc(h.bonus_text) + ')</small>' : '') + '</dd></dl>' +
-      '<p class="hint">' + esc(h.flee) + ' You can hunt as often as you like: it only costs time.</p>' +
-      '<div class="acts">' + button('Hunt one foe', 'data-dp-go="hunt"', !h.eligible, h.reason, false) + '</div>' +
-      (!h.eligible && h.reason ? '<p class="reason">' + esc(h.reason.charAt(0).toUpperCase() + h.reason.slice(1)) + '.</p>' : '');
+    const x = d.explore, r = d.hunt_result;
+    $('depthsHunt').innerHTML = (x.card ? drawCard(x.card) : '') + (r ? drawResult(r) : '') +
+      (x.card ? '' :
+        (x.text ? '<p>' + esc(x.text) + '</p>' : '') +
+        '<dl class="facts"><dt>The search</dt><dd>about ' + esc(x.search) + '</dd><dt>You may find</dt><dd>a creature to hunt, a stranger\u2019s quarrel, a nest, a trap, a place worth robbing, or nothing at all</dd></dl>' +
+        '<p class="hint">' + esc(x.flee) + ' You can explore as often as you like: it only costs time.</p>' +
+        '<div class="acts">' + button('Explore', 'data-dp-go="explore"', !x.eligible, x.reason, false) + '</div>' +
+        (!x.eligible && x.reason ? '<p class="reason">' + esc(cap1(x.reason)) + '.</p>' : ''));
   }
 
   function drawWarden(d) {
@@ -304,12 +335,17 @@
   WG.depthsGo = async function (what) {
     if (what === 'sleep') return WG.sleepAt('depths');
     if (what === 'evolve') return WG.startEvolve();
+    if (what === 'look') { const box = $('depthsHunt'); if (box) box.scrollIntoView({block: 'center'}); return; }   // a goal: what Explore found waits on a choice
     const to = what.indexOf('travel:') === 0 ? what.slice(7) : '';
-    const j = await WG.post('/api/player/depths', {player: WG.PLAYER, what: to ? 'travel' : what, to: to});
+    const pick = what.indexOf('choose:') === 0 ? what.slice(7) : '';
+    if (pick) what = 'choose';
+    const j = await WG.post('/api/player/depths', {player: WG.PLAYER, what: to ? 'travel' : what, to: to || pick});
     if (!j.ok) { msg(j.error, 'bad'); return j; }
     sure = false;
     if (to) { msg('You set out for the ' + to + ' rest area.', 'good'); return WG.runTimed(null, null, 'Walking to the ' + to + ' rest area'); }
     if (what === 'hunt') { msg('You go looking for a foe.', 'good'); return WG.runTimed(null, null, 'Hunting'); }
+    if (what === 'explore') { msg('You go exploring.', 'good'); return WG.runTimed(null, null, 'Exploring'); }
+    if (what === 'choose') { msg('', ''); return WG.runTimed(null, null, 'Exploring'); }
     msg(what === 'warden' ? 'You go to face the warden.' : 'You go down into the floor.', 'good');
     return WG.runTimed(null, null, what === 'warden' ? 'Facing the warden' : 'Going down');
   };
@@ -319,6 +355,7 @@
     if (!b) return;
     if (b.getAttribute('aria-disabled') === 'true') { const why = b.getAttribute('title'); if (why) msg(why, 'bad'); return; }
     if (b.dataset.dpGo) { b.setAttribute('aria-busy', 'true'); await WG.depthsGo(b.dataset.dpGo); b.removeAttribute('aria-busy'); return; }
+    if (b.dataset.dpChoose) { b.setAttribute('aria-busy', 'true'); await WG.depthsGo('choose:' + b.dataset.dpChoose); b.removeAttribute('aria-busy'); return; }
     if (b.dataset.dpTravel) { b.setAttribute('aria-busy', 'true'); await WG.depthsGo('travel:' + b.dataset.dpTravel); b.removeAttribute('aria-busy'); return; }
     if (b.dataset.dpHuntRead) {
       b.setAttribute('aria-busy', 'true');

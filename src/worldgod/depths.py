@@ -234,17 +234,22 @@ def hunt_pool(content, rank: str) -> list[tuple[str, str]]:
     return sorted(seen)
 
 
-def hunt_rep(world, content, person) -> dict:
-    """The one foe a hunt on this floor finds (drawn from the world's seed, the monster and the beat): a representative as a roadside hunt's, a lone creature at the floor's foe level,
+def wild_kind_of(content, line_id: str, stage_id: str) -> str:
+    """The wild entry (config wild table) that stands for a line's stage: the one that names the stage, else the line's first."""
+    return next((k for k in sorted(content.wild) if content.wild[k].get("line") == line_id and content.wild[k].get("stage") == stage_id),
+                next(k for k in sorted(content.wild) if content.wild[k].get("line") == line_id))
+
+
+def hunt_rep(world, content, person, tag=None) -> dict:
+    """The one foe a hunt on this floor finds (drawn from the world's seed, the monster and the beat, or `tag` where a caller has its own beat): a representative as a roadside hunt's, a lone creature at the floor's foe level,
     at the floor's hunt pace, never an elder, never with a group."""
     import random as _random
     from . import wild
     rank = rank_of(content, person)
     cfg = floor_cfg(content, rank)
-    rng = _random.Random(f"{world.seed}:depths-hunt:{person.id}:{world.cycle}")
+    rng = _random.Random(f"{world.seed}:depths-hunt:{person.id}:{world.cycle if tag is None else tag}")
     line_id, stage_id = rng.choice(hunt_pool(content, rank))
-    kind = next((k for k in sorted(content.wild) if content.wild[k].get("line") == line_id and content.wild[k].get("stage") == stage_id),
-                next(k for k in sorted(content.wild) if content.wild[k].get("line") == line_id))
+    kind = wild_kind_of(content, line_id, stage_id)
     rep = wild._member(content, kind, stage_id, int(cfg["foe_level"]), "")
     rep.update({"pace": hunt_pace(content, rank), "band": "near", "warning": "", "adds": [], "surprise": False})
     return rep
@@ -304,7 +309,10 @@ def finish_hunt(world, content, person, shift: dict, beat: int) -> None:
     rng = _random.Random(f"{world.seed}:depths-hunt:{person.id}:{began}:fight")
     from . import monster_pack as _pack
     crew, kept_levels, shared = _pack.ids_of(person), _pack.levels(person), {}   # the pack fights beside it (monster_pack.py): what is won is shared among those standing
-    winner = encounters.settle(world, content, person, rep, rng, "{name} finds {foe}.", underground=True, out=shared)
+    from . import explore
+    carried = explore.take_effects(person, {"fight"})   # what Explore left on the monster lands on it as the fight begins
+    arena = {"setup": lambda own, party, foes: [explore.apply_effect(own, e) for e in carried]} if carried else None
+    winner = encounters.settle(world, content, person, rep, rng, "{name} finds {foe}.", underground=True, out=shared, arena=arena)
     result = {"foe": rep["label"], "line_label": wild.line_tag(wild.line_label(content, rep.get("line") or ""), rep["label"]), "rank": rep["rating"], "level": rep["level"], "beat": beat, "told": False, "xp": 0.0, "biomass": 0.0}
     if winner == "party":
         gained = _pack.share_biomass(person, [(float(content.config["depths"]["biomass_per_kill"].get(rep["rating"], 0.0)), shared.get("earners") or [person.id], biomass_mult)])
@@ -429,8 +437,15 @@ def wake_text(content) -> str:
 
 def can_enter(world, content, person, what: str, to: str = "") -> str:
     """"" if the monster may go down a floor now (what is "floor", "warden", "hunt" or "travel" to the floor `to`), else why not, in words."""
+    from . import explore
+    if what == "choose":
+        return explore.choose_refusal(world, content, person, to)
+    if what in ("travel", "hunt", "floor", "warden") and is_below(person) and explore.pending(person):
+        return "decide what you found first"
     if what == "travel":
         return travel_refusal(world, content, person, to)
+    if what == "explore":
+        return explore.refusal(world, content, person)
     if what == "hunt":
         return hunt_refusal(world, content, person)
     if not is_below(person):
@@ -493,6 +508,8 @@ def view(world, content, person) -> dict | None:
                        "label": f"Walk to the {r} rest area ({costs.duration_label(beats, content)})" if beats else ""})
     hunt = hunt_preview(world, content, person)
     why_hunt = hunt_refusal(world, content, person)
+    from . import explore
+    explored = explore.view(world, content, person)
     result = state.get("hunt_result")
     from . import monster_pack as pack
     return {
@@ -507,12 +524,14 @@ def view(world, content, person) -> dict | None:
                    "leads_to": f"The {nxt} floor" if nxt else "The surface", "run": costs.duration_label(instance_beats(content, 1), content),
                    "beaten": rank in state["wardens"], "next_rank": nxt or ""},
         "hunt": {**hunt, "eligible": not why_hunt, "reason": why_hunt},
+        "explore": explored,
         "hunt_result": result if result and not result.get("told") and person.asleep_until < 0 and not person.shift and not person.fall else None,
         "actions": {"rest_refill": {"eligible": not why_refill, "reason": why_refill[:1].upper() + why_refill[1:], "beats": refill_beats, "wait": costs.duration_label(refill_beats, content),
                                     "label": f"Rest {costs.duration_label(refill_beats, content)} until the floors refill ({schedule.calendar_at(next_day, content).clock})"},
                     "floor": {"eligible": not why_floor, "reason": why_floor},
                     "warden": {"eligible": not why_warden, "reason": why_warden},
                     "hunt": {"eligible": not why_hunt, "reason": why_hunt},
+                    "explore": {"eligible": explored["eligible"], "reason": explored["reason"]},
                     "rest": {"eligible": not (person.asleep_until >= 0), "reason": "you are asleep" if person.asleep_until >= 0 else ""}},
         "evolve": {"ready": bool(ready), "available": bool(ready) and not why_evolve, "reason": why_evolve if ready else "",
                    "choices": [{**{k: c[k] for k in ("to", "label", "rating", "branch", "description", "growth", "grants")}, "body": _body_change(world, content, person, c["to"])} for c in ready],
@@ -553,6 +572,12 @@ def enter(world, content, person, what: str, n: int, payload: dict | None = None
         return start_walk(world, content, person, to, n)
     if what == "hunt":
         return start_hunt(world, content, person, n)
+    if what == "explore":
+        from . import explore
+        return explore.start(world, content, person, n)
+    if what == "choose":
+        from . import explore
+        return explore.choose(world, content, person, to, n)
     state = person.depths
     woke(person)   # the waking words were read; they are not shown again once the first descent is made
     rank = rank_of(content, person)
@@ -591,7 +616,7 @@ def finish_run(world, content, rec: dict) -> dict:
         cleared = set()
         warden = warden_of(content, rank)
         cause, where = f"from the {warden['label']} warden of the Depths", f"You fell to the {warden['label']} warden."
-    lab = {"cleared": cleared, "cause": cause, "where": where}
+    lab = {"cleared": cleared, "cause": cause, "where": where, "what": what}
     rng = _random.Random(f"{world.seed}:depths:{payload['person']}:{payload['n']}")
     try:
         record = expedition.run(world, content, floor, party, rng, cycle=n, policy={"labyrinth": lab, "chests": "skip", "camp": "use"})
@@ -672,11 +697,15 @@ def goals(world, content, person) -> list:
         out.append({"id": "evolve", "text": f"You are ready to evolve into {' or '.join(c['label'] for c in ready)}", "step": {"kind": "depths", "what": "evolve", "label": "Evolve"}})
     if most > 0 and hp < most * 0.6:
         out.append({"id": "rest", "text": "You are hurt. Rest before you go on", "step": {"kind": "depths", "what": "sleep", "label": "Sleep here"}})
+    from . import explore
+    card = explore.pending(person)
+    if card:   # what Explore found waits on a choice, and nothing else may be done first (explore.py)
+        return out + [{"id": "decide", "text": f"Decide what you found: {card['title'].lower()}", "step": {"kind": "depths", "what": "look", "label": "Look"}}]
     if not can_enter(world, content, person, "floor"):
         out.append({"id": "floor", "text": f"Clear the {rank} floor: each foe you beat feeds you and teaches you", "step": {"kind": "depths", "what": "floor", "label": f"Go down into the {rank} floor"}})
     hunt = None
-    if not hunt_refusal(world, content, person):
-        hunt = {"id": "hunt", "text": f"Hunt one {rank} foe for experience and bio-mass: it is less than a floor", "step": {"kind": "depths", "what": "hunt", "label": "Hunt"}}
+    if not hunt_refusal(world, content, person):   # (the goal keeps its id: it is Explore now)
+        hunt = {"id": "hunt", "text": f"Explore the {rank} floor for experience and bio-mass: it is less than a floor, and anything may find you", "step": {"kind": "depths", "what": "explore", "label": "Explore"}}
     order = ranks(content)
     deep = deepest_of(person.depths)
     if rank in person.depths.get("wardens", []):

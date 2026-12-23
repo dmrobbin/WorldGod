@@ -154,6 +154,11 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
         record["log"].append(f"{dungeon.god} cannot pay the full tax and is in debt.")
 
     fighters = {m.id: combatant_of_person(world, m, side="party") for m in members}
+    if lab is not None and lab.get("what"):   # what a monster carries from Explore (a poison, a pool's blessing, a warden studied) lands on it as the run begins (explore.py)
+        from . import explore
+        for m in members:
+            if getattr(m, "controlled_by", "") and (getattr(m, "depths", None) or {}).get("effects"):
+                explore.apply_effects(content, m, fighters[m.id], lab["what"])
     people = {m.id: m for m in members}
     opened: list[tuple[int, dict, dict]] = []  # (room, chest, what the party's roll for it came to) from the rooms this run cleared, settled when the run ends
     downed: set[str] = set()

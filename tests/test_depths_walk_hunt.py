@@ -196,7 +196,7 @@ def test_the_hunt_card_says_what_a_hunt_is_before_it_is_chosen(played):
     h = view()["hunt"]
     assert h["eligible"] and h["rank"] == "F" and h["level"] == 1 and h["foes"] == 1 and h["search"] == "2 h" and h["biomass"] == 0.5 and h["text"]
     js = (ROOT / "src" / "worldgod" / "player" / "screen_depths.js").read_text(encoding="utf-8")
-    for token in ("drawHunt", "data-dp-go=\"hunt\"", "data-dp-travel", "data-dp-hunt-read", "dp-act", "locked"):
+    for token in ("drawHunt", "data-dp-go=\"explore\"", "data-dp-travel", "data-dp-hunt-read", "dp-act", "locked"):
         assert token in js, token
 
 
