@@ -68,12 +68,15 @@
     const menu = s.menu || [];
     const bed = menu.find(m => m.action === 'sleep_at_depths');
     const rest = menu.find(m => m.action === 'rest_open');
+    const rf = d.actions.rest_refill;
     $('depthsSleep').innerHTML =
-      '<p class="hint">The rest area is safe. An hour here gives back a quarter of your hit points and mana. A night gives back everything, and the floors refill when the day turns.</p>' +
+      '<p class="hint">The rest area is safe. An hour here gives back a quarter of your hit points and mana. A night gives back everything, and the floors refill when the day turns, at 00:00.</p>' +
       '<div class="acts">' +
       button('Rest an hour', 'data-dp-rest="1"', !rest || !rest.eligible, rest && !rest.eligible ? rest.reason : '', false) +
-      button(bed ? bed.verb : 'Sleep here', 'data-dp-sleep="1"', !bed || !bed.eligible, bed && !bed.eligible ? bed.reason : '', false) + '</div>' +
-      (rest && !rest.eligible && rest.reason ? '<p class="reason">' + esc(rest.reason) + '</p>' : '');
+      button(bed ? bed.verb : 'Sleep here', 'data-dp-sleep="1"', !bed || !bed.eligible, bed && !bed.eligible ? bed.reason : '', false) +
+      button(rf.label, 'data-dp-refill="1"', !rf.eligible, rf.reason, false) + '</div>' +
+      (rest && !rest.eligible && rest.reason ? '<p class="reason">' + esc(rest.reason) + '</p>' : '') +
+      (!rf.eligible && rf.reason ? '<p class="reason">' + esc(rf.reason.charAt(0).toUpperCase() + rf.reason.slice(1)) + '.</p>' : '');
   }
 
   function drawEvolve(d) {
@@ -290,6 +293,7 @@
     }
     if (b.dataset.dpRest) { WG.actTimed('rest_open', null, 'Resting'); return; }
     if (b.dataset.dpSleep) { WG.sleepAt('depths'); return; }
+    if (b.dataset.dpRefill) { WG.sleepAt('depths', {rest_until: 'refill'}); return; }
     if (b.dataset.dpTold) {
       b.setAttribute('aria-busy', 'true');
       await WG.post('/api/player/depths/told', {player: WG.PLAYER});

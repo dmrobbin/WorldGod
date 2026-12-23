@@ -1487,7 +1487,7 @@ def queue_move(player_id: str, to: dict) -> dict:
 
 
 @_unless_fallen
-def queue_sleep(player_id: str, at: str, evolve: dict | None = None) -> dict:
+def queue_sleep(player_id: str, at: str, evolve: dict | None = None, rest_until: str = "") -> dict:
     """Choose to go to bed, "inn" or "home", or {"at": "wake"} to wake early, for the next beat. A pending move is replaced: a person
     does one of them. The fee is taken when the beat runs. `evolve` ({"to", "picks"}) is a player's monster in the Depths sleeping on an evolution: refused now, before any time passes, if
     the path or a pick is not open (monster_player.evolution_refusal); made when the beat runs."""
@@ -1509,6 +1509,13 @@ def queue_sleep(player_id: str, at: str, evolve: dict | None = None) -> dict:
         why = sleeping.can_sleep(world, content, person, at, world.cycle + 1)
         if why:
             raise ValueError(why)
+        if rest_until:   # a monster rests in the rest area until the floors refill: refused now if the floor is still fresh (depths.refill_rest_refusal)
+            from . import depths
+            if at != "depths" or rest_until != "refill" or evolve:
+                raise ValueError("you can only rest until the floors refill in the Depths")
+            why = depths.refill_rest_refusal(world, content, person, world.cycle + 1)
+            if why:
+                raise ValueError(why)
         if evolve:
             from . import monster_player
             if at != "depths":
@@ -1519,9 +1526,9 @@ def queue_sleep(player_id: str, at: str, evolve: dict | None = None) -> dict:
         kind = "sleep"
     _touch(player_id)
     if kind == "sleep":
-        _autosave(player_id, "before you evolved" if evolve else "when you went to bed")
+        _autosave(player_id, "before you evolved" if evolve else "before you rested" if rest_until else "when you went to bed")
     _state["queued"].pop(player_id, None)  # going to bed replaces an action chosen for the same beat
-    _state["moves"][player_id] = Intent(actor_id=person_id, kind=kind, timestamp=0.5, source="player", player_id=player_id, payload={"at": at, **({"evolve": {"to": str(evolve["to"]), "picks": [str(p) for p in evolve.get("picks") or []]}} if evolve else {})})
+    _state["moves"][player_id] = Intent(actor_id=person_id, kind=kind, timestamp=0.5, source="player", player_id=player_id, payload={"at": at, **({"rest_until": rest_until} if rest_until else {}), **({"evolve": {"to": str(evolve["to"]), "picks": [str(p) for p in evolve.get("picks") or []]}} if evolve else {})})
     return {"sleeping" if kind == "sleep" else "waking": at}
 
 

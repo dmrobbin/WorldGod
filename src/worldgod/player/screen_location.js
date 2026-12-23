@@ -488,7 +488,7 @@
   // the one loop. A run can end early on the first beat of sleep (the engine reports done there), with the character still asleep: the loop
   // then runs again, until the character is awake.
   WG.sleepAt = async function (at, extra) {
-    const label = at === 'wake' ? 'Waking' : extra && extra.evolve ? 'Evolving' : 'Sleeping';
+    const label = at === 'wake' ? 'Waking' : extra && extra.evolve ? 'Evolving' : extra && extra.rest_until ? 'Resting' : 'Sleeping';
     const j0 = await WG.post('/api/player/sleep', Object.assign({player: WG.PLAYER, at: at}, extra || {}));
     if (!j0.ok) { say(j0.error, 'bad'); return j0; }
     let j = j0;

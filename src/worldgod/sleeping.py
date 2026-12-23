@@ -222,13 +222,22 @@ def menu_rows(world, content, person, beat: int) -> list:
     return rows
 
 
-def go_to_bed(world, content, person, at: str, beat: int, evolve: dict | None = None) -> str:
+def go_to_bed(world, content, person, at: str, beat: int, evolve: dict | None = None, rest_until: str = "") -> str:
     """Put a controlled person to sleep. Returns "" or why they cannot. At an inn the fee is paid first. A player's monster in the Depths may sleep on an evolution (`evolve`: {"to", "picks"},
     docs/LABYRINTHS.md L4): it is checked first, made all at once, and the monster sleeps a whole day."""
     from .money import transfer
     why = can_sleep(world, content, person, at, beat)
     if why:
         return why
+    if rest_until:   # a monster in the Depths rests (does not sleep) until the floors refill (docs/LABYRINTHS.md L5a)
+        from . import depths
+        if at != "depths" or rest_until != "refill":
+            return "you can only rest until the floors refill in the Depths"
+        why = depths.refill_rest_refusal(world, content, person, beat)
+        if why:
+            return why
+        depths.rest_until_refill(world, content, person, beat)
+        return ""
     if evolve:
         from . import monster_player
         if at != "depths":

@@ -1007,7 +1007,7 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/player/sleep":   # at is "inn", "home", or "wake" to wake early
             from . import session
             try:
-                done = session.queue_sleep(str(body.get("player", "p1")), str(body.get("at", "")), body.get("evolve") if isinstance(body.get("evolve"), dict) else None)
+                done = session.queue_sleep(str(body.get("player", "p1")), str(body.get("at", "")), body.get("evolve") if isinstance(body.get("evolve"), dict) else None, str(body.get("rest_until") or ""))
             except ValueError as error:
                 return self._json(400, {"ok": False, "error": str(error)})
             return self._json(200, {"ok": True, **done})

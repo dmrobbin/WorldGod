@@ -1497,3 +1497,5 @@ li[aria-selected="true"] > .ct-row { border-color: var(--line-hi); border-left-c
 .dp-paths { list-style: none; padding: 0; display: grid; gap: var(--s3); grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); }
 .dp-paths .sp-choice { align-content: start; }
 @media (max-width: 1100px) { .dp-flow-grid { grid-template-columns: 1fr; } .dp-picks { position: static; order: -1; } }
+#depthsSleep .acts { display: grid; grid-template-columns: 1fr; gap: var(--s2); }
+#depthsSleep .acts .btn { text-align: left; }

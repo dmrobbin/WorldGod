@@ -74,6 +74,43 @@ def refill(world, content, person) -> None:
         state["day"], state["cleared"], state["floor_cleared"] = day, [], False
 
 
+def next_refill(world, content, beat: int) -> int:
+    """The beat the floors refill: the next day boundary (00:00) after `beat`."""
+    day = schedule.day_beats(content)
+    return (beat // day + 1) * day
+
+
+def refill_rest_refusal(world, content, person, beat: int) -> str:
+    """"" if a monster in the Depths may rest until the floors refill, else why not. The rule: there has to be something to wait for, which is a floor with a room cleared
+    (or finished) today. A floor nothing has touched is still fresh, and a new day has refilled it already (so exactly at refill time it is fresh too)."""
+    if not is_below(person):
+        return "you are not in the Depths"
+    if person.fall:
+        return "your fall waits on you"
+    if person.away or person.trip is not None or person.shift:
+        return "you are busy"
+    if person.asleep_until >= 0:
+        return "you are asleep"
+    state = person.depths
+    if state.get("day") != beat // schedule.day_beats(content) or (not state.get("cleared") and not state.get("floor_cleared")):
+        return "today's floor is still fresh"
+    return ""
+
+
+def rest_until_refill(world, content, person, beat: int) -> dict:
+    """Rest in the rest area until the floors refill: a rest (a held hour-share, as `rest_open` gives in the rest area) for every hour left to the boundary, so hit points and mana come back
+    by the rest rules over the span (a quarter an hour, never more than full), and the person gets up at 00:00 on the new day. Returns {"rest_until": clock}."""
+    from . import activities, costs, sleeping
+    beats = next_refill(world, content, beat) - beat
+    cfg = sleeping.rest_hour(content)
+    hours = beats / max(1, costs.beats_of(content, "rest_open"))
+    out = activities.begin(world, content, person, "rest", beats, "Resting until the floors refill", "", paid=0.0, heal=cfg["heal"] * hours, mana=cfg["mana"] * hours,
+                           said="gets up as the floors refill.")
+    world.events.append(Event(cycle=beat, kind="sleep", actor=person.id, action="rest",
+                              text=f"{person.name} settles in the rest area, until the floors refill at {out['until']}."))
+    return {"rest_until": out["until"], "beats": beats}
+
+
 # --- the floors and the wardens -----------------------------------------------------------------------------------------------------------
 
 def themes_of(content, rank: str) -> list[str]:
@@ -209,7 +246,9 @@ def view(world, content, person) -> dict | None:
     species = monster_player.species_view(world, content, person)
     ready = [c for c in species["choices"] if c["ready"]]
     why_evolve = sleeping.can_sleep(world, content, person, "depths", world.cycle + 1) if ready else ""
-    next_day = (today(world, content) + 1) * schedule.day_beats(content)
+    next_day = next_refill(world, content, world.cycle)
+    refill_beats = max(1, next_day - world.cycle)
+    why_refill = refill_rest_refusal(world, content, person, world.cycle)
     return {
         "emerged": False, "floor": state["floor"] + 1, "floors": [{"rank": r, "state": ("beaten" if r in state["wardens"] else "here" if r == rank else "ahead")} for r in order],
         "rank": rank, "name": f"The {rank} floor", "rest": {"name": f"The {rank} rest area", "text": _text(content, rank, "rest")},
@@ -219,7 +258,9 @@ def view(world, content, person) -> dict | None:
                   "run": costs.duration_label(max(1, instance_beats(content, left)), content)},
         "warden": {**warden, "stage_label": warden["label"], "preview": f"{warden['label']}, rank {warden['rank']}, level {warden['level']}",
                    "leads_to": f"The {nxt} floor" if nxt else "The surface", "run": costs.duration_label(instance_beats(content, 1), content)},
-        "actions": {"floor": {"eligible": not why_floor, "reason": why_floor},
+        "actions": {"rest_refill": {"eligible": not why_refill, "reason": why_refill[:1].upper() + why_refill[1:], "beats": refill_beats, "wait": costs.duration_label(refill_beats, content),
+                                    "label": f"Rest {costs.duration_label(refill_beats, content)} until the floors refill ({schedule.calendar_at(next_day, content).clock})"},
+                    "floor": {"eligible": not why_floor, "reason": why_floor},
                     "warden": {"eligible": not why_warden, "reason": why_warden},
                     "rest": {"eligible": not (person.asleep_until >= 0), "reason": "you are asleep" if person.asleep_until >= 0 else ""}},
         "evolve": {"ready": bool(ready), "available": bool(ready) and not why_evolve, "reason": why_evolve if ready else "",

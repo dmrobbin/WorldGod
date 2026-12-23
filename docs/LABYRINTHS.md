@@ -184,6 +184,54 @@ Notes: (a) cat, elemental and serpent have **no evolution at level 5**: their fi
 level 5 to 11 F-stage body); (b) blue slime's evolution is branch-only (no stat growth), so a level 5 red slime is no stronger than the blue one; it lost the F warden at level 5 twice in
 each of two seeds; (c) deaths on day 0 (a seed of most lines) are the level 1 monster losing the first fights. The driver is cruder than a player.
 
+## 4c. L5a: rest until the floors refill (built)
+
+**The button.** The rest area's Rest panel has a third button beside "Rest an hour" and "Sleep here until 06:00": **"Rest 7 h 20 min until the floors refill (00:00)"**. The time is what is left to the next
+day boundary (`depths.next_refill`, the 00:00 the floors refill at), as the game's own duration label gives it (at the start of a day it reads "Rest 24 h ..."). The three buttons are stacked full width.
+
+**The rule I chose** (`depths.refill_rest_refusal`): it is enabled when the floor has **something cleared today** (a room cleared, or the floor finished), because that is what there is to wait for. It is disabled
+with **"Today's floor is still fresh."** when nothing is cleared, and **exactly at refill time** (a new day has already refilled the floor, so it is fresh): the check compares the monster's recorded day with the
+day of the beat the rest would start. It is also refused with the usual reasons when the monster is asleep ("you are asleep"), busy, fallen, or not in the Depths. A fresh-floor monster that wants the night anyway
+still has "Sleep here until 06:00". It is not offered while evolving (the evolve flow sleeps a whole day by itself) and the server refuses the two together.
+
+**What it does.** A **rest, not a sleep**: `depths.rest_until_refill` holds the monster as a rest activity (`activities.begin`, kind `rest`, the same as the rest area's "Rest an hour") for exactly the beats to the
+boundary, and gives back the rest rules' share for every hour in that span: `rest_hour` heal and mana (a quarter an hour) times the hours, never past full (`healing.heal` caps it). So a rest that ends in 2 hours
+gives back half, a rest of 4 hours or more gives back everything, and sleeping still gives back everything whenever it is taken. Hurt people also recover a little each cycle anyway (`combat.recover_wounds`), on top.
+The monster gets up at **00:00 exactly** (the activity's end is the boundary beat), the floors are the new day's (regenerated from seed, day and rank), nothing is cleared, the page lands in the rest area with the new
+floor's theme and run time shown, and the button is disabled again ("Today's floor is still fresh.").
+
+**A logged intent.** It is the `sleep` intent with `payload={"at": "depths", "rest_until": "refill"}` (`session.queue_sleep(player, "depths", rest_until="refill")`, `/api/player/sleep` forwards `rest_until`,
+`cycle._sleep` passes it to `sleeping.go_to_bed`, which validates again at the beat and starts the rest). It is checked when queued (refused before any time passes, with the reason) and again when the beat runs; an
+autosave "before you rested" is made as for a bed. Replaying the same intent in a fresh world of the same seed lands on the same beat with the same hit points, mana, day and cleared rooms (tested).
+
+**Files.** `depths.py` (`next_refill`, `refill_rest_refusal`, `rest_until_refill`, the view's `actions.rest_refill`), `sleeping.py` (`go_to_bed(rest_until=)`), `cycle.py`, `session.py`, `studio.py`,
+`player/screen_depths.js`, `player/screen_location.js` (the "Resting" label), `player/player.css`. Tests: `tests/test_rest_refill.py` (8). No save change (format stays 11): the intent carries its own payload and no
+new state is stored.
+
+**Facts for sizing the floors** (measured, nothing changed). Floors made by `dungeon.generate` from the Depths' strengths over 200 days each: `room_count` is `base_rooms 3 + rooms_per_strength 2 x (strength - 1)`, rounded, plus 0 or 1 at random,
+capped at `max_rooms 12`; the C floor is a castle and adds its sealed chain on top.
+
+| Floor | strength | rooms (with the start room): min / typical / max | fights (the boss's included): min / typical / max | camps | treasure rooms, traps (mean a floor) |
+|---|---|---|---|---|---|
+| F | 0.9 | 4 / 4 / 5 | 3 / 3 / 3 | 0 to 1 (typical 0) | 0, 0 |
+| E | 1.5 | 5 / 5 / 6 | 3 / 3 / 4 | 1 to 2 (typical 1) | 0.2, 0.1 |
+| D | 2.7 | 7 / 7 / 8 | 3 / 4 / 6 | 1 to 2 (typical 1) | 0.6, 0.6 |
+| C | 4.0 | 13 / 14 / 14 | 5 / 8 / 11 | 1 to 2 (typical 1.5) | 2.2, 1.0 |
+
+The rooms the Depths counts as "to clear" (`today.rooms`: not the start, camps or treasure) are one fewer on F (3). A full F run is about 36 to 54 minutes of game time (3 beats a room); E, D and C longer.
+Treasure and trap rooms appear on E, D and C floors (the Depths takes the coin out, the trap damage stays).
+
+**The map at 20, 30 and 40 rooms** (a scratch copy of the config with `base_rooms` 20/30/40, `rooms_per_strength` 0, `max_rooms` 80, F floor foes at pace 0.05; screenshots at 1280 in
+`C:\Users\Daryl\AppData\Local\Temp\to\l3\shots\map_20_1280.png`, `map_30_1280.png`, `map_40_1280.png`, and `map_40_walked_1280.png`). The map screen **copes**: the SVG scales to fit (`WG.dmap.fit`), the header counts "1 of 41
+explored", the choice list stays at 3 to 4 rows. What gets worse: **the map is capped near 485 px square**, so at 40 rooms (an 11 by 7 grid) a room is about 38 px and its label ("NOISE", "TRAP", "START", "END ZONE") is
+about 5 px high and unreadable; the space either side of the map is unused. At 20 rooms (5 by 7) it reads well; at 30 (9 by 7) the labels are small but legible. Nothing broke: no console errors, every room joins the start.
+Cost: `maps.build` 300 layouts of 20/30/40 rooms took 0.31/0.47/0.66 s (about 1 to 2 ms each); a floor regenerates in 8 to 14 ms once warm (the first floor made in a process costs about 2 to 4 s, the same at every size: a
+one-time warm-up of the wild templates, not the size); the run summary is about 640 bytes at every size and the expedition record about 0.7 KB a room (12 KB at 17 rooms); the event log grows about 120 events a room
+(a 40 room floor is about 5,000 events for 12 rooms entered, mostly the combat log). The Depths' own run time shown to the player (3 beats a room, for the rooms to clear): 4 h 12 min at 20 rooms, 7 h 30 min at 30, 9 h at 40.
+**What does break the experience, not the code: a level 1 body cannot clear 20 or more rooms in one run.** The scripted monster, with foes at pace 0.05 and a level-14 label, was wiped after 12 to 20 rooms at every
+size (the fights add up with no rest between rooms; a run with trap damage set to 0 was wiped too, at room 15 of 41): fight and trap counts scale with the room count, so a bigger floor needs a retreat-and-rest rhythm (a labyrinth's party may already leave
+from any room that is not sealed, and L5a makes the wait for the refill one click) or fewer traps per room, and the day's rest needs the refill rest above.
+
 ## 5. Flags: hard, unclear, or needing Daryl
 
 1. **Bio-mass (resolved in L3).** Daryl adopted `biomass_per_kill`: a foe beaten on a floor gives F 0.5, E 1, D 2, C 3 (config `depths.biomass_per_kill`; the Depths only, the world's
@@ -261,3 +309,6 @@ each of two seeds; (c) deaths on day 0 (a seed of most lines) are the level 1 mo
   `evolve_main`, `evolve_branch`, `evolve_part1`, `evolve_part3`, `evolve_confirm`, `evolve_wake`, `evolve_after`. The scripted playthrough's numbers are in 4b; the cat line's answer is flag 10.
   Full suite (RUN_SLOW=1, 14 shards, PyPy): 2,772 passed, 1 skipped, 4 failed: the known `test_adventuring::test_a_full_age_with_guilds_and_adventurers_keeps_every_ledger` (before L4) and three the format bump
   caused, now fixed and re-run green (`test_location_saves` and `test_wild_fights` pinned format 10; `_adopt_depths` assumed the content handed to a migration had `dungeons`, now read with `getattr`).
+- **2026-12-22, L5a built (uncommitted, after L4 `6b4e786`).** Rest until the floors refill (section 4c): the button, its rule, the logged `rest_until` payload, the facts for sizing the floors. Digests held on PyPy and CPython 3.13
+  (age `d3d61287fe23bed5`, dungeon `19841776b9375e8e` cleared at 792, LOD `e47470070481e89c`, wild `718c0aad65f30dd0`). Tests: `test_rest_refill.py` (8). Screenshots: `refill_fresh|ready|resting|after_1280.png` and `_1024.png`.
+  Full suite after the final edits (RUN_SLOW=1, 14 shards, PyPy): 2,783 passed, 2 skipped, 1 failed: the known `test_adventuring::test_a_full_age_with_guilds_and_adventurers_keeps_every_ledger`.
