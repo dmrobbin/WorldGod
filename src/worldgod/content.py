@@ -285,6 +285,16 @@ def validate_content(c: Content) -> list[str]:
                 errors.append(f"config depths.floors.{rank}: the warden {named!r} is not a stage of a line (line/stage)")
         if rank not in (depths.get("biomass_per_kill") or {}):
             errors.append(f"config depths.biomass_per_kill: no amount for rank {rank}")
+        hunt_pace = ((depths.get("hunt") or {}).get("pace") or {}).get(rank)
+        if hunt_pace is not None and (not isinstance(hunt_pace, (int, float)) or hunt_pace <= 0):
+            errors.append(f"config depths.hunt.pace.{rank}: must be a number above 0")
+        stages = {(e.partition("/")[0], e.partition("/")[2].partition("@")[0]) for tid, t in (dungeons.get("labyrinth_themes") or {}).items() if t.get("rank") == rank
+                  for e in (t.get("room_monsters") or []) if isinstance(e, str) and "/" in e}
+        if not any(st.get("rating") == rank and any(w.get("line") == line for w in c.wild.values()) for line, sid in stages
+                   for st in (c.monsters.get(line) or {}).get("stages", []) if st["id"] == sid):
+            errors.append(f"config depths.floors.{rank}: a hunt there would find nothing (no room monster of rank {rank} is in the wild table)")
+    if depths and (not isinstance(depths.get("walk_minutes", 30), (int, float)) or depths.get("walk_minutes", 30) <= 0):
+        errors.append("config depths.walk_minutes: must be a number above 0")
     dcfg = c.config.get("dungeons", {})
     if dcfg.get("min_fights", 1) < 1 or dcfg.get("max_camps", 0) < 0 or dcfg.get("min_fights", 1) > dcfg.get("max_rooms", 99):
         errors.append("config dungeons: min_fights must be 1 or more (and no more than max_rooms) and max_camps 0 or more")

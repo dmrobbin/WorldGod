@@ -12,8 +12,17 @@
   function msg(text, kind) { const m = $('depthsMsg'); if (m) { m.textContent = text || ''; m.className = 'msg' + (kind ? ' ' + kind : ''); } }
 
   function drawWhere(d) {
-    const chips = d.floors.map(f => '<li class="dp-floor is-' + esc(f.state) + '"' + (f.state === 'here' ? ' aria-current="location"' : '') + '><b>' + esc(f.rank) + '</b>' +
-      '<small>' + (f.state === 'beaten' ? 'warden beaten' : f.state === 'here' ? 'you are here' : 'deeper') + '</small></li>').join('');
+    const chips = d.floors.map(f => {
+      const word = f.state === 'here' ? 'you are here' : f.state === 'locked' ? 'locked' : f.beaten ? 'warden beaten' : 'reached';
+      const inner = '<b>' + esc(f.rank) + '</b><small>' + esc(word) + '</small>';
+      const cls = 'dp-floor is-' + esc(f.state) + (f.beaten ? ' is-beaten' : '');
+      if (f.state === 'reached') {
+        return '<li class="' + cls + '"><button type="button" class="dp-floor-go" data-dp-travel="' + esc(f.rank) + '"' + (f.eligible ? '' : ' aria-disabled="true"') + ' title="' + esc(f.eligible ? f.label : f.reason) + '">' + inner +
+          '<small class="dp-walk">' + esc(f.walk) + ' walk</small></button></li>';
+      }
+      if (f.state === 'locked') return '<li class="' + cls + '" title="Not reached yet: beat the warden above it to open the way">' + inner + '</li>';
+      return '<li class="' + cls + '" aria-current="location">' + inner + '</li>';
+    }).join('');
     $('depthsWhere').innerHTML = '<span class="where-facts"><b>The Depths</b> · ' + esc(d.rest.name) + '</span><ol class="dp-floors" aria-label="The floors of the Depths">' + chips + '</ol>';
   }
 
@@ -52,8 +61,35 @@
       (!a.eligible && a.reason ? '<p class="reason">' + esc(a.reason) + '</p>' : '');
   }
 
+  function drawHunt(d) {
+    const h = d.hunt, r = d.hunt_result;
+    let res = '';
+    if (r) {
+      const text = r.outcome === 'won' ? 'You brought down the ' + r.foe + ' (rank ' + r.rank + ', level ' + r.level + ').' : 'You broke off the fight with the ' + r.foe + ' and came back. Nothing was lost.';
+      res = '<div class="dp-result" role="status"><p class="src lab">Last hunt</p><p>' + esc(text) + '</p>' +
+        (r.outcome === 'won' ? '<dl class="facts"><dt>Experience</dt><dd>+' + esc(r.xp) + '</dd><dt>Bio-mass</dt><dd>+' + esc(r.biomass) + '</dd></dl>' : '') +
+        '<div class="acts"><button type="button" class="btn" data-dp-hunt-read="1">Go on</button></div></div>';
+    }
+    $('depthsHunt').innerHTML = res +
+      (h.text ? '<p>' + esc(h.text) + '</p>' : '') +
+      '<dl class="facts"><dt>You find</dt><dd>one foe: rank ' + esc(h.rank) + ', level ' + esc(h.level) + '</dd>' +
+      '<dt>The search</dt><dd>about ' + esc(h.search) + '</dd>' +
+      '<dt>A win gives</dt><dd>experience and ' + esc(h.biomass) + ' bio-mass</dd></dl>' +
+      '<p class="hint">' + esc(h.flee) + ' You can hunt as often as you like: it only costs time.</p>' +
+      '<div class="acts">' + button('Hunt one foe', 'data-dp-go="hunt"', !h.eligible, h.reason, false) + '</div>' +
+      (!h.eligible && h.reason ? '<p class="reason">' + esc(h.reason.charAt(0).toUpperCase() + h.reason.slice(1)) + '.</p>' : '');
+  }
+
   function drawWarden(d) {
     const w = d.warden, a = d.actions.warden;
+    if (w.beaten) {
+      const next = d.floors.find(f => f.rank === w.next_rank);
+      $('depthsWarden').innerHTML =
+        '<p class="dp-warden"><b>' + esc(w.stage_label) + '</b> <span class="tag done">beaten</span> <span class="tag dim">rank ' + esc(w.rank) + '</span> <span class="tag dim">level ' + esc(w.level) + '</span></p>' +
+        '<p class="hint">You beat this warden. The way down is open, and there is no need to face the warden again.</p>' +
+        (next && next.state === 'reached' ? '<div class="acts">' + button('Walk to the ' + next.rank + ' rest area (' + next.walk + ')', 'data-dp-travel="' + esc(next.rank) + '"', !next.eligible, next.reason, false) + '</div>' : '');
+      return;
+    }
     $('depthsWarden').innerHTML =
       '<p class="dp-warden"><b>' + esc(w.stage_label) + '</b> <span class="tag dim">rank ' + esc(w.rank) + '</span> <span class="tag dim">level ' + esc(w.level) + '</span></p>' +
       '<p class="hint">The warden keeps the way down. Beat it and ' + esc(w.leads_to.replace(/^The /, 'the ')) + ' opens. It fights alone, you cannot leave once the door shuts, and a loss is a fall: your fate goes to the wheel. You may try as often as you live to.</p>' +
@@ -69,14 +105,14 @@
     const bed = menu.find(m => m.action === 'sleep_at_depths');
     const rest = menu.find(m => m.action === 'rest_open');
     const rf = d.actions.rest_refill;
+    const cap = t => t ? t.charAt(0).toUpperCase() + t.slice(1) + (/[.!?]$/.test(t) ? '' : '.') : '';
+    const row = (label, attr, ok, why) => '<div class="dp-act">' + button(label, attr, !ok, why, false) + (!ok && why ? '<p class="reason">' + esc(cap(why)) + '</p>' : '') + '</div>';
     $('depthsSleep').innerHTML =
       '<p class="hint">The rest area is safe. An hour here gives back a quarter of your hit points and mana. A night gives back everything, and the floors refill when the day turns, at 00:00.</p>' +
       '<div class="acts">' +
-      button('Rest an hour', 'data-dp-rest="1"', !rest || !rest.eligible, rest && !rest.eligible ? rest.reason : '', false) +
-      button(bed ? bed.verb : 'Sleep here', 'data-dp-sleep="1"', !bed || !bed.eligible, bed && !bed.eligible ? bed.reason : '', false) +
-      button(rf.label, 'data-dp-refill="1"', !rf.eligible, rf.reason, false) + '</div>' +
-      (rest && !rest.eligible && rest.reason ? '<p class="reason">' + esc(rest.reason) + '</p>' : '') +
-      (!rf.eligible && rf.reason ? '<p class="reason">' + esc(rf.reason.charAt(0).toUpperCase() + rf.reason.slice(1)) + '.</p>' : '');
+      row('Rest an hour', 'data-dp-rest="1"', !!(rest && rest.eligible), rest && !rest.eligible ? rest.reason : '') +
+      row(bed ? bed.verb : 'Sleep here', 'data-dp-sleep="1"', !!(bed && bed.eligible), bed && !bed.eligible ? bed.reason : '') +
+      row(rf.label, 'data-dp-refill="1"', rf.eligible, rf.reason) + '</div>';
   }
 
   function drawEvolve(d) {
@@ -252,16 +288,19 @@
     flow = null;
     $('depthsFlow').hidden = true;
     $('depthsGrid').hidden = false; $('depthsEmerge').hidden = true;
-    WG.keepFocus($('view-depths'), () => { drawWhere(d); drawStatus(s); drawRest(d); drawFloor(d); drawWarden(d); drawSleep(s, d); drawEvolve(d); drawMutations(); });
+    WG.keepFocus($('view-depths'), () => { drawWhere(d); drawStatus(s); drawRest(d); drawFloor(d); drawHunt(d); drawWarden(d); drawSleep(s, d); drawEvolve(d); drawMutations(); });
   };
 
   // Going down: the engine queues the run, and the one timed loop plays it (the rooms, the fights and the result card are the dungeon's own).
   WG.depthsGo = async function (what) {
     if (what === 'sleep') return WG.sleepAt('depths');
     if (what === 'evolve') return WG.startEvolve();
-    const j = await WG.post('/api/player/depths', {player: WG.PLAYER, what: what});
+    const to = what.indexOf('travel:') === 0 ? what.slice(7) : '';
+    const j = await WG.post('/api/player/depths', {player: WG.PLAYER, what: to ? 'travel' : what, to: to});
     if (!j.ok) { msg(j.error, 'bad'); return j; }
     sure = false;
+    if (to) { msg('You set out for the ' + to + ' rest area.', 'good'); return WG.runTimed(null, null, 'Walking to the ' + to + ' rest area'); }
+    if (what === 'hunt') { msg('You go looking for a foe.', 'good'); return WG.runTimed(null, null, 'Hunting'); }
     msg(what === 'warden' ? 'You go to face the warden.' : 'You go down into the floor.', 'good');
     return WG.runTimed(null, null, what === 'warden' ? 'Facing the warden' : 'Going down');
   };
@@ -271,6 +310,13 @@
     if (!b) return;
     if (b.getAttribute('aria-disabled') === 'true') { const why = b.getAttribute('title'); if (why) msg(why, 'bad'); return; }
     if (b.dataset.dpGo) { b.setAttribute('aria-busy', 'true'); await WG.depthsGo(b.dataset.dpGo); b.removeAttribute('aria-busy'); return; }
+    if (b.dataset.dpTravel) { b.setAttribute('aria-busy', 'true'); await WG.depthsGo('travel:' + b.dataset.dpTravel); b.removeAttribute('aria-busy'); return; }
+    if (b.dataset.dpHuntRead) {
+      b.setAttribute('aria-busy', 'true');
+      await WG.post('/api/player/depths/told', {player: WG.PLAYER, what: 'hunt'});
+      await WG.refresh();
+      return;
+    }
     if (b.dataset.dpSure) { sure = true; WG.drawDepths(); const f = document.querySelector('#depthsWarden [data-dp-go]'); if (f) f.focus(); return; }
     if (b.dataset.dpNo) { sure = false; WG.drawDepths(); return; }
     if (b.dataset.dpEvolve) { WG.startEvolve(); return; }

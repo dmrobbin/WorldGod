@@ -1264,7 +1264,7 @@ def queue_enter(player_id: str, dungeon_id: str, companion_ids: list | None, cho
 
 
 @_unless_fallen
-def queue_depths(player_id: str, what: str) -> dict:
+def queue_depths(player_id: str, what: str, to: str = "") -> dict:
     """A player's monster goes down: into today's floor ("floor") or to face its warden ("warden"), on the next beat (depths.py). The run then plays as a dungeon's does."""
     from .cycle import Intent
     from . import depths
@@ -1273,25 +1273,30 @@ def queue_depths(player_id: str, what: str) -> dict:
     if world is None or person_id not in world.npcs:
         raise ValueError("this player has no character in play")
     person = world.npcs[person_id]
-    if what not in ("floor", "warden"):
-        raise ValueError("go into the floor or face the warden")
-    why = depths.can_enter(world, content, person, what)
+    if what not in ("floor", "warden", "hunt", "travel"):
+        raise ValueError("go into the floor, face the warden, hunt, or walk to a floor you have reached")
+    why = depths.can_enter(world, content, person, what, to)
     if why:
         raise ValueError(why)
     _touch(player_id)
-    _autosave(player_id, "before you went down" if what == "floor" else "before the warden")
+    _autosave(player_id, {"floor": "before you went down", "warden": "before the warden", "hunt": "before the hunt", "travel": "before you walked on"}[what])
     _state["queued"].pop(player_id, None)
-    _state["enters"][player_id] = Intent(actor_id=person_id, kind="enter", timestamp=0.5, source="player", player_id=player_id, payload={"depths": what})
+    _state["enters"][player_id] = Intent(actor_id=person_id, kind="enter", timestamp=0.5, source="player", player_id=player_id, payload={"depths": what, **({"to": to} if what == "travel" else {})})
     return {"entering": what}
 
 
-def depths_told(player_id: str) -> dict:
+def depths_told(player_id: str, what: str = "emerge") -> dict:
     """The emergence screen has been read (the player pressed on): the monster is on the surface from here."""
     from . import depths
     world, content = current()
     person_id = _state["characters"].get(player_id)
     if world is None or person_id not in world.npcs:
         raise ValueError("this player has no character in play")
+    if what == "hunt":   # the result of a hunt has been read
+        state = world.npcs[person_id].depths or {}
+        if state.get("hunt_result"):
+            state["hunt_result"]["told"] = True
+        return {"told": True}
     depths.told(world, content, world.npcs[person_id])
     return {"told": True}
 

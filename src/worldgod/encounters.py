@@ -52,10 +52,11 @@ def _nearest_gate(world, person):
     return site, gate_of(world, site)
 
 
-def settle(world, content, person, rep: dict, rng, intro: str) -> str:
+def settle(world, content, person, rep: dict, rng, intro: str, underground: bool = False) -> str:
     """Fight a representative with the person, and settle what follows. Returns who won: "party", "foes" or "fled". Their hit points, mana and
     potions are settled; a win earns experience and leaves the foe's materials in the pack; the line's record moves (a loss for it when it falls,
-    a gain when it beats the player, nothing for a flight); the bestiary learns the foe. Where the person stands afterwards is the caller's."""
+    a gain when it beats the player, nothing for a flight); the bestiary learns the foe. Where the person stands afterwards is the caller's. `underground` is a monster's hunt in the Depths (depths.finish_hunt): the same fight, flight and
+    experience, but the wild record of the region does not move and nothing is left in a pack (a monster has none)."""
     from . import combat
     from .combat import combatant_of_person, fight, seated_controllers
     own = combatant_of_person(world, person)
@@ -64,6 +65,8 @@ def settle(world, content, person, rep: dict, rng, intro: str) -> str:
     party = [own] + [combatant_of_person(world, m) for m in mates]
     opening = intro.format(name=person.name, foe=wild.group_text(rep))
     live = {"log": [], "round": 0, "kind": "wild", "scene": [opening] + ([rep["warning"]] if rep["warning"] else []), "expects_rewards": True}  # the page opens the fight with these lines
+    if underground:
+        live["where"] = "the Depths"   # the page says where it is, not "on the road"
     _say(world, person, opening)
     if rep["warning"]:
         _say(world, person, rep["warning"])
@@ -87,7 +90,8 @@ def settle(world, content, person, rep: dict, rng, intro: str) -> str:
         learn_wild(world, content, person, member["name"], own, wild.foe_of(content, member, "look"), slain=won)
     rec = content.config["wild"]["record"]
     if won:
-        wild.note(world, content, person.region, rep["kind"], -rec["loss"], lost=True)
+        if not underground:
+            wild.note(world, content, person.region, rep["kind"], -rec["loss"], lost=True)
         share = wild.reward_share(content, rep)  # a group's members each give a share of a lone creature's experience and drops
         members = [rep, *(rep.get("adds") or [])]
         # What the fight pays is one pool, divided evenly among the members who fought and are standing (the leader always counts), as in a
@@ -100,13 +104,13 @@ def settle(world, content, person, rep: dict, rng, intro: str) -> str:
             queue_xp(world, content, who.id, gained[who.id], None, 1.0)  # the player's own share is paid at once; a companion's waits for the action tick
         found: dict = {}
         for m in members:
-            for item, qty in wild.drops_of(content, m).items():
+            for item, qty in ({} if underground else wild.drops_of(content, m)).items():
                 found[item] = found.get(item, 0.0) + qty * share
         for item, qty in found.items():
             for who in earners:
                 who.inventory[item] = who.inventory.get(item, 0.0) + qty / n
         grade, mine = rep["rating"], {item: qty / n for item, qty in found.items()}  # `mine` is the leader's own share, for the page's conclusion
-        if grade in ("B", "A") and random.Random(f"{world.seed}:essence:{person.id}:{world.cycle}").random() < content.config["wild"]["hunt"]["essence_chance"]:
+        if not underground and grade in ("B", "A") and random.Random(f"{world.seed}:essence:{person.id}:{world.cycle}").random() < content.config["wild"]["hunt"]["essence_chance"]:
             key = f"brood_essence_{grade}"  # one unit cannot be cut: it goes to one of them, by a fixed draw
             lucky = earners[random.Random(f"{world.seed}:essence-to:{person.id}:{world.cycle}").randrange(n)]
             found[key] = 1.0
@@ -121,7 +125,8 @@ def settle(world, content, person, rep: dict, rng, intro: str) -> str:
         _say(world, person, text + ".")
         combat.set_rewards(live, content, {w.id: w for w in [person, *mates]}, gained, items=mine)
     elif result.winner == "foes":
-        wild.note(world, content, person.region, rep["kind"], rec["growth_kill"], won=True)
+        if not underground:
+            wild.note(world, content, person.region, rep["kind"], rec["growth_kill"], won=True)
     if not won:
         combat.set_rewards(live, content, {person.id: person}, {person.id: 0.0}, items={})
     return result.winner

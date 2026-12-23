@@ -980,6 +980,9 @@ depths:                    # the Depths: four floors where a player's monster be
     D: {strength: 2.7, foe_level: 12, pace: 1.0, warden_level: 21, warden: ""}
     C: {strength: 4.0, foe_level: 22, pace: 1.0, warden_level: 34, warden: ""}
   biomass_per_kill: {F: 0.5, E: 1.0, D: 2.0, C: 3.0}   # bio-mass a monster takes from each foe it beats on a floor, by the foe's rating (nothing underground feeds it)
+  walk_minutes: 30          # a walk between two rest areas, for each floor between them (a monster may go back to any floor it has reached)
+  hunt:                     # a hunt from a rest area: one foe of the floor's rank at its foe level, less than a floor (no groups, no traps, no ramp)
+    pace: {F: 0.4, E: 0.8, D: 0.8, C: 0.8}   # the foe's hit points and blows as a share of what its stage has at its level, by floor (the floors' own pace is F 0.4, E/D/C 1.0)
   text:                    # what the rest areas say (the goddess's voice: she watches over the monster from the first breath)
     wake: "You wake in the dark, small and new, and the Depths hum around you. I am with you here. Past this resting place the floor waits, full of creatures that will not welcome you, and every one you beat teaches your body what it can become. Rest when you must. When you are ready to go deeper, face the warden who keeps the way down."
     rest:
@@ -988,6 +991,7 @@ depths:                    # the Depths: four floors where a player's monster be
       D: "A shelf of cold rock, scratched by claws that were not yours. The creatures below are stronger and they hunt in groups."
       C: "A vaulted alcove where the stone is warm from something deep below. You are close to the surface now, and everything between you and it is dangerous."
     evolve: "You are ready to change. I will not choose for you: pick the path, then each part your body will grow, and I will hold you through the whole of the day. What you take down here, you carry up with you."
+    hunt: "I will find you one creature of this floor, alone and away from its kin. It will fight you fairly: nothing stands with it, and there are no traps. What it teaches you and feeds you, you keep. If the fight goes badly you may break off on your turn and come back here; nothing is lost."
     evolved: "You wake changed. I felt the day pass through you, and I am glad of what you chose. This is what you have become: your body, your skills and the parts you grew are all yours now."
     emerge: "The last warden falls, and the stone above you opens. Air that is not stone, and a light you have not known, pour down the passage. You climb. The Depths made you; the world above is waiting for what you have become. I will be watching."
 

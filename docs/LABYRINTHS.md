@@ -48,6 +48,8 @@ player sleeps), then a wake-up report shows the new stage, stats, skills and par
 | **L2** | The monster player: the creation tab and cards, `make_monster`, the Species, Mutations and Skills windows, the monster's short menu, the world leaving it alone, a seated fight driving its actives | built |
 | **L3** | The Depths: four floors, the rest areas, the daily refill and theme roll, the wardens, the emergence stub, the fall; which places a monster sees | built |
 | **L4** | The Evolve action, the part choice, the day's sleep and wake-up report; save format 11 for the Depths' state (old saves load) | built (section 4b) |
+| **L5a** | Rest until the floors refill | built (section 4c) |
+| **L5b** | Walk back to any floor reached; a hunt of one foe from the rest area | built (section 4d) |
 
 ## 3. L1: line-monster rooms (built)
 
@@ -232,6 +234,89 @@ one-time warm-up of the wild templates, not the size); the run summary is about 
 size (the fights add up with no rest between rooms; a run with trap damage set to 0 was wiped too, at room 15 of 41): fight and trap counts scale with the room count, so a bigger floor needs a retreat-and-rest rhythm (a labyrinth's party may already leave
 from any room that is not sealed, and L5a makes the wait for the refill one click) or fewer traps per room, and the day's rest needs the refill rest above.
 
+## 4d. L5b: back down to a floor already reached, and a hunt from the rest area (built)
+
+Both came from Daryl's playtest: he beat the F warden just barely, landed in the E rest area too weak to win anything on that floor, and had no way back down (a soft lock). The rest area now has
+**a floor bar you can walk**, and a **Hunt** button.
+
+**The floor bar** (the where-bar at the top of the Depths screen, `drawWhere` in `screen_depths.js`). Each of F, E, D and C is one of: **"you are here"** (highlighted), **"reached"** (a button, with its walk time: "E reached
+30 min walk"), **"warden beaten"** (the same button, on a floor whose warden fell) or **"locked"** (dashed and dimmed: a floor deeper than the furthest the monster has stood on; not clickable, and the server refuses it with
+"you have not reached the E floor"). A click walks to that rest area. The goal bar and the Main page follow whichever floor the monster is on (`rank_of` reads the current floor), so the F rest area after a walk back is the F
+rest area in every card: its theme, its cleared rooms, its warden card (see below) and its hunt.
+
+**The walk.** `depths.start_walk` holds the monster as an activity (`activities.begin`, kind `depths_walk`) for `walk_minutes` (config `depths.walk_minutes`, **30**, 5 beats at 6 minutes a beat) for **each floor
+between**: F to E is 30 minutes, F to D is an hour. Nothing else happens on the way (no foes, no refill: the clock simply runs and a refill at 00:00 on the way applies on arrival, since the floor you land on is read for the
+day you arrive). It lands in the target's rest area, hurt as it left. It is refused (with the reason shown on the button's chip) when the target is the current floor ("you are on the E floor"), a locked floor ("you have not reached the D floor"), or the monster is asleep, away, busy or fallen (`_busy`).
+The walk is queued as the same `enter` intent as a run, with payload `{"depths": "travel", "to": "F"}` (`session.queue_depths(player, "travel", to="F")`), so it is logged and replays.
+
+**What a floor remembers.** `person.depths` keeps the **current floor** (`floor`, `day`, `cleared`, `floor_cleared`, as before) and the **furthest floor reached** (`deepest`), plus `stash`: for each floor
+left today, `{day, cleared, floor_cleared}`. Walking away stashes the floor you stood on; walking in restores its stash when it is from the same day (the rooms you cleared are still cleared, "0 of 3 rooms" reads
+right) and starts it fresh when it is from an earlier day (the daily refill has been through it). Stale stashes are pruned. `deepest_of(state)` is `max(deepest, floor)`, computed **before** the floor is changed.
+**No save format bump** (stays 11): an old format 11 save has no `deepest` or `stash` and loads with current floor = furthest, walks fine and keeps its furthest floor when it walks up (tested, saved and reloaded).
+
+**The warden after it is beaten.** The warden card shows a "Beaten" tag and says "You beat this warden. The way down is open, and there is no need to face the warden again." with the button **"Walk to the E rest area (30 min)"**. A rematch is **refused**
+("you have beaten this warden: the way down is open"), rather than offered: a repeat adds nothing (a win pays no bio-mass or experience on its own and the floor below is already reachable). The warden still shows in the goals only when it is
+not beaten; beaten and a floor deeper reached, the goals say "Go back down to the E rest area when you are stronger" (a `descend` step that walks there).
+
+**The hunt** (`depths.hunt_*`, `start_hunt`, `finish_hunt`; the card is "Hunt" on the Main page under Today's floor). One button, **"Hunt one foe"**, shown on every rest area the monster can stand in. Before committing the card says:
+*You find: one foe: rank E, level 5; The search: about 2 h; A win gives: experience and 1 bio-mass*; the goddess's line (`depths.text.hunt`), and "You can break off the fight on your turn, and nothing is lost. You can hunt as often as you like:
+it only costs time."
+- **The foe**: one stage of the floor's rank, at the floor's `foe_level`, drawn uniformly from the stages of that rank that the rank's labyrinth themes put in their rooms (`hunt_pool`: F 5 stages, E 6, D 6, C 4) and that a
+  wild table can name by line (so the foe is built as a roadside hunt builds one, `wild._member`). **One foe**: no group, no adds, no ramp, no traps, no surprise.
+- **Pace**: the foe's hit points and blows as a share of its stage at its level, config `depths.hunt.pace`: **F 0.4, E 0.8, D 0.8, C 0.8** (the floors' own pace is F 0.4, E/D/C 1.0). The rank, level and "one foe" are what Daryl
+  asked to see before committing; the pace is on the card in the data (`hunt.pace`) but is not shown to the player.
+- **The rules are the roadside hunt's**: the search takes the roadside's 20 beats (2 hours, `costs.hunt_wild`), the fight is seated and the player may flee on a turn (`flee`), experience is `wild.fight_xp` with the **over-level reduction**
+  (a level 12 monster gets under half of what a level 1 gets from the same foe: tested), too hurt to hunt is refused ("you are too hurt to hunt: rest first", below `wild.hunt.hurt_share`). It goes through the same
+  `encounters.settle` (new `underground=True`): no `wild.note` record of the region's creatures, no drops, no essence, and the fight screen says "Something found you in the Depths", not "on the road".
+- **A win** gives experience and **bio-mass by the foe's rating** (`biomass_per_kill`: F 0.5, E 1, D 2, C 3). **A loss is a fall** (`fall.begin`, the wheel, one chance in three of dying), the same as on a floor. Fleeing costs nothing and pays nothing.
+- **Unlimited**: hunts cost only time. The monster comes back to the rest area and sees **"Last hunt"**: the foe, its rank and level, experience and bio-mass gained (or "you broke off" / "you fell"), and a "Go on" that marks it read (`session.depths_told(player, "hunt")`). It is shown once.
+- **A logged intent**: `payload={"depths": "hunt"}`; a hunt replays to the same result in a fresh world (tested).
+
+**Small fix (from Daryl).** In the Rest panel each "Unavailable:" line now sits **under the button it belongs to** (Rest an hour, Rest until the floors refill; the sleep button has none), instead of one pile at the bottom.
+
+**Wording fixes found while looking.** The opening of a Depths fight said "on the road"; it now says "in the Depths". The hunt's win line no longer repeats the fight's own log line.
+
+**Files.** `depths.py` (`deepest_of`, `walk_beats`, `travel_refusal`, `travel_beats`, `start_walk`, `switch_floor`, `arrive`, `hunt_pace`, `hunt_pool`, `hunt_rep`, `hunt_refusal`, `hunt_preview`, `start_hunt`, `finish_hunt`; `can_enter`/`enter`/`finish_run`/`view`/`goals`
+extended), `encounters.py` (`settle(underground=)`), `activities.py` (`depths_walk` and `hunt` finish), `cycle.py` (`_enter` passes the payload), `session.py` (`queue_depths` takes travel/hunt, `depths_told(what)`), `studio.py`
+(`/api/player/depths` takes `to`, `/api/player/depths/told` takes `what`), `content.py` (validates hunt pace > 0 per rank, a hunt pool per rank, `walk_minutes` > 0), `content/config.yaml` (`walk_minutes`, `hunt.pace`, `text.hunt`), and the page
+(`index.html` the Hunt window, `screen_depths.js`, `screen_location.js`, `screen_combat.js`, `player.css`). Tests: `tests/test_depths_walk_hunt.py` (14) new; `test_depths.py` and `test_monster_player.py` updated (the enter spy takes a payload; the floor list has a
+"reached" state; the goals are floor, warden, hunt).
+
+**Playing it: the scripted monster, with walks and hunts** (`play3.py` in the build's scratch: the L4 driver plus hunting; evolves at level 5; hunts instead of waiting when the day's floor is cleared; **runs the floor only at level >= the floor's foe level + 1,
+else hunts**; faces the warden at warden level + margin; **walks back one floor after one lost fight, and returns when its level is at least the upper floor's foe level + 2**; seven lines times three seeds (the same seeds as the L4 table), stopped at the D rest area).
+
+| | reached the E rest area | reached the D rest area | days to D, level | died on the way |
+|---|---|---|---|---|
+| L4, no hunt, margin 1 | 11 of 21 | 5 of 21 | day 7 to 9, level 12 to 14 | not recorded |
+| **L5b, margin 1** | **19 of 21** | **10 of 21** | **day 4 to 6, level 12 to 13** | 11 of 21 |
+| L4, no hunt, margin 2 | 15 of 21 | 4 of 21 | | |
+| **L5b, margin 2** | **19 of 21** | **11 of 21** | **day 4 to 5, level 13 to 14** | 10 of 21 |
+| L5b, **hunts only** (never runs a floor), margin 1 | 18 of 21 | 12 of 21 | day 7 to 9, level 12 | 9 of 21 |
+
+D rest area survivors per line, margin 1 (L4 in brackets): ant larva 2 (1), marrow brood 3 (2), undead spirit 3 (2), cat 1 (0), elemental 1 (0), serpent 0 (0), blue slime 0 (0). Margin 2: ant larva 2, marrow brood 3,
+undead spirit 2, cat 1, elemental 2, serpent 1, blue slime 0.
+- **Hunting is nearly safe**: 290 of 293 hunts were won (margin 1; 332 of 332 at margin 2; 937 of 945 in the hunts-only run, 8 falls). The deaths are the floor runs on E and the wardens: in the hunts-only run (9 deaths) 3 died at the
+  E warden, 3 at the F warden (blue slime twice, serpent once) and 3 on E before the warden. So a monster can now reach level 12 by hunting alone with few losses; the cost is days (7 to 9 instead of 4 to 6).
+- **Hunting is also what makes the first days fast**: the F hunt (pace 0.4, foes of level 1) pays the level 1 rate for a level 1 monster, and a hunt takes 2 hours of search plus a short fight; in a first test run the ant larva was level 5 on the **first day** after 8 hunts. Level is limited
+  by the over-level reduction, not by a cap: a level 5 monster hunting F foes of level 1 gets a fraction of the XP. **Flag for Daryl: with unlimited hunts the first F rank levels cost hours, not days.** If that is too fast, the knob is the hunt's search time (`costs.hunt_wild`, shared with the roadside)
+  or a separate Depths hunt time; I did not add a cap.
+- Blue slime still dies at the E floor in every seed (no growth on its evolution path, see 4b) and the serpent line is mostly lost to the first E fights: the lines that were weak in L4 are still the weak ones.
+
+**Daryl's case, simulated** (margin 0: the driver faces the F warden at level 4, the warden's own level, "just barely", then plays the cautious policy above; 7 lines times 3 seeds). 11 of 21 got through the F warden and stood at the E rest area at level 4
+(the other 10 never got there: they were lost on F, the warden at equal level being a coin flip with a one in three death on a loss; that is the F warden, not the soft lock). **8 of those 11 found the E floor too hard and walked back to F** (30 minutes),
+hunted and cleared F, and **were back on E at level 7 within 0 to 1 days** (left E on day 1 or 2 at level 4 to 6; standing on E again the same day or the next; the walk is 30 minutes each way). The soft lock is gone: every monster that was too weak had a way back,
+and recovered in about a day. What the run does not fix: of the 8 who returned only 1 (undead spirit, at day 4, level 11) went on to the D rest area; 7 died on the E floor after coming back at level 7, because the driver goes straight into the floor
+at level 6 or more and the E floor's fights (pace 1.0, level 5 foes) are lethal for a level 7 body with no growth, and a loss on E is a one in three death. In all, 2 of the 21 reached D at margin 0 (day 3 to 4, level 11). Before L5b a monster in that position could only wait; a human reading the foes' level would go back and hunt longer.
+
+**Flags for Daryl.**
+- **Hunt pace** F 0.4, E 0.8, D 0.8, C 0.8 (the coordinator is checking these numbers with Daryl). They were not tuned: measured as above, hunts are won 99% of the time at these paces, so a hunt is almost risk free. If that is too soft, raise E/D/C toward 1.0 (config `depths.hunt.pace`).
+- **Unlimited hunts** make the first levels hours, not days (above). The knob is the search time.
+- **No warden rematch.** A beaten warden's button is a walk to the next floor; I did not offer a rematch because it pays nothing. Say if you want one (for bragging, or the warden's drops once there are any).
+- **No format bump** for L5b: the new record keys are read with defaults (so old format 11 saves load: current floor is furthest).
+- **Walking is a pure time cost** (30 minutes a floor, nothing on the way). A refill that falls during a walk is simply applied on arrival.
+
+
+
 ## 5. Flags: hard, unclear, or needing Daryl
 
 1. **Bio-mass (resolved in L3).** Daryl adopted `biomass_per_kill`: a foe beaten on a floor gives F 0.5, E 1, D 2, C 3 (config `depths.biomass_per_kill`; the Depths only, the world's
@@ -312,3 +397,4 @@ from any room that is not sealed, and L5a makes the wait for the refill one clic
 - **2026-12-22, L5a built (uncommitted, after L4 `6b4e786`).** Rest until the floors refill (section 4c): the button, its rule, the logged `rest_until` payload, the facts for sizing the floors. Digests held on PyPy and CPython 3.13
   (age `d3d61287fe23bed5`, dungeon `19841776b9375e8e` cleared at 792, LOD `e47470070481e89c`, wild `718c0aad65f30dd0`). Tests: `test_rest_refill.py` (8). Screenshots: `refill_fresh|ready|resting|after_1280.png` and `_1024.png`.
   Full suite after the final edits (RUN_SLOW=1, 14 shards, PyPy): 2,783 passed, 2 skipped, 1 failed: the known `test_adventuring::test_a_full_age_with_guilds_and_adventurers_keeps_every_ledger`.
+- **2026-12-22, L5b built (uncommitted, after L5a `7b829f2`).** Walk back to any floor reached, and a one-foe Hunt from the rest area (section 4d); the Rest panel's "Unavailable" reasons now sit under their own buttons. Digests held on PyPy and CPython 3.13 after the last edit (age `d3d61287fe23bed5`, dungeon `19841776b9375e8e` cleared at 792, LOD `e47470070481e89c`, wild `718c0aad65f30dd0`). Tests: `test_depths_walk_hunt.py` (14) new; `test_depths.py` and `test_monster_player.py` updated (the goals are floor, warden, hunt). Screenshots (1280 and 1024, `...\Temp\to\l3\shots\`): `floorbar`, `hunt_preview`, `walking`, `walked_back`, `hunt_fight`, `hunt_result`. Full suite after the final edits (RUN_SLOW=1, 14 shards, PyPy): 2,797 passed, 2 skipped, 1 failed: the known `test_adventuring::test_a_full_age_with_guilds_and_adventurers_keeps_every_ledger`. The scripted playthrough with hunts and walking back is in section 4d.

@@ -1499,3 +1499,12 @@ li[aria-selected="true"] > .ct-row { border-color: var(--line-hi); border-left-c
 @media (max-width: 1100px) { .dp-flow-grid { grid-template-columns: 1fr; } .dp-picks { position: static; order: -1; } }
 #depthsSleep .acts { display: grid; grid-template-columns: 1fr; gap: var(--s2); }
 #depthsSleep .acts .btn { text-align: left; }
+.dp-floor-go { display: inline-flex; align-items: baseline; gap: var(--s2); background: none; border: 0; padding: 0; margin: 0; color: inherit; font: inherit; cursor: pointer; }
+.dp-floor.is-reached:hover, .dp-floor.is-reached:focus-within { border-color: var(--accent); color: var(--ink); }
+.dp-floor-go[aria-disabled="true"] { cursor: not-allowed; opacity: .6; }
+.dp-floor-go:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.dp-floor .dp-walk { color: var(--muted); }
+.dp-floor.is-locked { opacity: .5; border-style: dashed; cursor: not-allowed; }
+#depthsSleep .dp-act { display: grid; gap: var(--s1); }
+.dp-result { border: 1px solid var(--line); border-left: 3px solid var(--good); padding: var(--s3); margin-bottom: var(--s3); background: var(--panel-solid); display: grid; gap: var(--s2); }
+.dp-result p { margin: 0; }

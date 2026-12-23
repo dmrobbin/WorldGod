@@ -656,7 +656,7 @@ def _enter(intent: Intent, world: World, content, n: int) -> None:
     payload = intent.payload or {}
     if payload.get("depths"):  # a player's monster goes down a floor of the Depths, or to its warden (depths.py): no dungeon of the world
         from . import depths
-        record = depths.enter(world, content, person, payload["depths"], n)
+        record = depths.enter(world, content, person, payload["depths"], n, payload)
         if "reason" in record:
             _event(world, n, "failed", f"{person.name} could not go down: {record['reason']}.", actor=person.id, action="enter")
         return

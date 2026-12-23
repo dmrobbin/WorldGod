@@ -409,7 +409,7 @@
   WG.runTimed = async function (choose, wait, label) {
     if (WG.skipBusy) { say('Something is already under way. Stop it first.', 'bad'); return {ok: false, error: 'busy'}; }
     const run = {stop: false, progress: ''};
-    const hunting = !!((choose && choose.action === 'hunt_wild') || (WG.state && WG.state.location && WG.state.location.shift && WG.state.location.shift.kind === 'hunt'));
+    const hunting = !!((choose && choose.action === 'hunt_wild') || /^Hunting/.test(label || '') || (WG.state && WG.state.location && WG.state.location.shift && WG.state.location.shift.kind === 'hunt'));
     WG.skipBusy = run;
     WG.skipEvents = [];
     let remaining = null, last = {ok: true}, runEnded = null;

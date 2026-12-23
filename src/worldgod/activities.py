@@ -102,6 +102,14 @@ def start_hunt(world, content, person, band) -> dict:
 
 def finish(world, content, person, shift: dict, beat: int) -> None:
     """A held character's time is up (work.finish_shifts calls this for every kind that is not odd jobs)."""
+    if shift.get("kind") == "depths_walk":  # a monster of the Depths has walked to another floor's rest area it had reached (depths.py)
+        from . import depths
+        depths.arrive(world, content, person, shift, beat)
+        return
+    if shift.get("kind") == "hunt" and shift.get("depths"):  # a monster's hunt from a rest area: one foe, fought as a roadside hunt is (depths.finish_hunt)
+        from . import depths
+        depths.finish_hunt(world, content, person, shift, beat)
+        return
     if shift.get("kind") == "hunt":  # the search is over: what it found is fought (encounters.hunt)
         if shift["rep"]["surprise"] and not shift.get("confirmed"):  # an elder: shown to them first, to press on or turn back (offers.py)
             from .offers import offer_hunt

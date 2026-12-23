@@ -139,7 +139,7 @@
   function openFight() {
     startCycle = WG.state && WG.state.last_cycle ? WG.state.last_cycle.cycle : -1;
     const first = queue.find(e => e.type === 'lineup');
-    if (first && !history.length) { drawOpening(first); show('opening'); goal('Next', first.kind === 'wild' ? 'Something is on the road: begin the fight' : 'The fight is about to begin'); $('fxOpenFight').focus({preventScroll: true}); return; }
+    if (first && !history.length) { drawOpening(first); show('opening'); goal('Next', first.kind === 'wild' ? (first.where ? 'Something found you in ' + first.where + ': begin the fight' : 'Something is on the road: begin the fight') : 'The fight is about to begin'); $('fxOpenFight').focus({preventScroll: true}); return; }
     show('fight'); goal('Watch', 'The fight is starting'); updateControls();
   }
   // the VS screen: one box for each fighter. A foe far beyond you shows the skull for its level and no rank (the server leaves both out).
@@ -147,7 +147,7 @@
     const wild = e.kind === 'wild' && e.scene && e.scene.length;
     $('fxOpen').className = 'window fx-vs ' + (wild ? 'hot alert' : 'cool');
     $('fxVsSrc').hidden = !wild;
-    $('fxOpenT').textContent = wild ? 'Something on the road' : e.where ? 'Fight in ' + e.where : 'Fight';
+    $('fxOpenT').textContent = wild ? (e.where ? 'Something found you in ' + e.where : 'Something on the road') : e.where ? 'Fight in ' + e.where : 'Fight';
     $('fxScene').innerHTML = wild ? e.scene.map(t => '<p class="scene">' + esc(t) + '</p>').join('') : '';
     const named = f => { const same = e.fighters.filter(x => x.name === f.name && x.side === f.side); return same.length > 1 ? f.name + ' ' + String.fromCharCode(65 + same.indexOf(f)) : f.name; };
     const box = f => '<li class="vs-box side-' + f.side + '"><span class="vs-name">' + esc(named(f)) + (f.key === ME ? ' <span class="tag">You</span>' : '') + '</span>' +

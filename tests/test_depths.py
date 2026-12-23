@@ -308,8 +308,8 @@ def test_a_run_is_solo_gives_bio_mass_by_rating_and_keeps_the_cleared_rooms(play
     seen = {}
     real = depths.enter
 
-    def spy(world_, content_, person, what, n):
-        out = real(world_, content_, person, what, n)
+    def spy(world_, content_, person, what, n, payload=None):
+        out = real(world_, content_, person, what, n, payload)
         seen["members"] = [list(pt.members) for pt in world_.parties.values() if person.id in pt.members]
         return out
     monkeypatch.setattr(depths, "enter", spy)
@@ -391,7 +391,7 @@ def test_beating_a_warden_opens_the_next_floors_rest_area(played):
     assert p.depths["wardens"] == ["F"] and p.depths["floor"] == 1 and not p.depths["emerged"]
     v = session.player_view(PLAYER)["depths"]
     assert v["rank"] == "E" and v["rest"]["name"] == "The E rest area"
-    assert [f["state"] for f in v["floors"]] == ["beaten", "here", "ahead", "ahead"]
+    assert [f["state"] for f in v["floors"]] == ["reached", "here", "locked", "locked"] and [f["beaten"] for f in v["floors"]] == [True, False, False, False]
     assert p.depths["cleared"] == [] and not p.depths["floor_cleared"]
 
 

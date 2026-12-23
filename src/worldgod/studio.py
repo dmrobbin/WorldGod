@@ -931,7 +931,7 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/player/depths":   # {player, what: "floor" | "warden"}: a player's monster goes down into the floor, or to its warden (depths.py)
             from . import session
             try:
-                done = session.queue_depths(str(body.get("player", "p1")), str(body.get("what", "")))
+                done = session.queue_depths(str(body.get("player", "p1")), str(body.get("what", "")), str(body.get("to", "")))
             except ValueError as error:
                 return self._json(200, {"ok": False, "error": str(error)})   # a refusal is an answer, not a failed request
             return self._json(200, {"ok": True, **done})
@@ -955,7 +955,7 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/player/depths/told":   # {player}: the emergence screen has been read
             from . import session
             try:
-                done = session.depths_told(str(body.get("player", "p1")))
+                done = session.depths_told(str(body.get("player", "p1")), str(body.get("what", "emerge")))
             except ValueError as error:
                 return self._json(400, {"ok": False, "error": str(error)})
             return self._json(200, {"ok": True, **done})

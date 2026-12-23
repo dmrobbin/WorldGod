@@ -12,6 +12,8 @@ Nothing here is in the world. A floor is made from (the world's seed, the day, t
      "day": int,               the day its cleared rooms are for
      "cleared": [room numbers], the rooms of today's floor that it has cleared
      "floor_cleared": bool,    today's floor boss has fallen
+     "deepest": 0..3,          the furthest floor it has reached (it may walk back to any floor up to this one; a record without it is on its deepest)
+     "stash": {rank: {"day", "cleared", "floor_cleared"}},   what it had cleared on the floors it left today (the top-level three are the floor it is on)
      "wardens": ["F", ...],    the wardens it has beaten
      "emerged": bool,          it beat the C warden and is on the surface
      "told": bool}             the emergence screen has been seen
@@ -59,9 +61,24 @@ def today(world, content) -> int:
     return world.cycle // schedule.day_beats(content)
 
 
+def deepest_of(state: dict) -> int:
+    """The furthest floor a monster has reached (an index). A record from before floors could be walked back to has no `deepest`: it is on its deepest."""
+    return max(int(state.get("deepest", 0)), int(state.get("floor", 0)))
+
+
+def _cfg(content) -> dict:
+    return content.config.get("depths") or {}
+
+
+def walk_beats(content) -> int:
+    """How long one floor's walk takes (config depths.walk_minutes, 30 when the content has none): in beats, at least one."""
+    from . import costs
+    return max(1, round(float(_cfg(content).get("walk_minutes", 30)) / costs.minutes_per_beat(content)))
+
+
 def begin(world, content, person) -> None:
     """A monster that begins in the Depths wakes in the F floor's rest area."""
-    person.depths = {"floor": 0, "day": today(world, content), "cleared": [], "floor_cleared": False, "wardens": [], "emerged": False, "told": False}
+    person.depths = {"floor": 0, "deepest": 0, "day": today(world, content), "cleared": [], "floor_cleared": False, "wardens": [], "emerged": False, "told": False}
     from . import locations
     locations.invalidate(world)
 
@@ -109,6 +126,198 @@ def rest_until_refill(world, content, person, beat: int) -> dict:
     world.events.append(Event(cycle=beat, kind="sleep", actor=person.id, action="rest",
                               text=f"{person.name} settles in the rest area, until the floors refill at {out['until']}."))
     return {"rest_until": out["until"], "beats": beats}
+
+
+# --- walking between the floors already reached (L5b) ----------------------------------------------------------------------------------------------
+
+def _busy(world, person) -> str:
+    if person.fall:
+        return "your fall waits on you"
+    if person.away or person.trip is not None or person.shift:
+        return "you are busy"
+    if person.asleep_until >= 0:
+        return "you are asleep"
+    return ""
+
+
+def travel_refusal(world, content, person, to: str) -> str:
+    """"" if the monster may walk to the rest area of floor `to` (a rank) now, else why not: only a floor it has reached, and not the one it is on."""
+    if not is_below(person):
+        return "you are not in the Depths"
+    order = ranks(content)
+    if to not in order:
+        return f"{to!r} is not a floor"
+    why = _busy(world, person)
+    if why:
+        return why
+    state = person.depths
+    if order.index(to) > deepest_of(state):
+        return f"you have not reached the {to} floor"
+    if order.index(to) == int(state["floor"]):
+        return f"you are on the {to} floor"
+    return ""
+
+
+def travel_beats(content, person, to: str) -> int:
+    """The walk to floor `to` from the floor the monster is on: config depths.walk_minutes for each floor between."""
+    order = ranks(content)
+    return walk_beats(content) * max(1, abs(order.index(to) - int(person.depths["floor"])))
+
+
+def start_walk(world, content, person, to: str, beat: int) -> dict:
+    """Set out for the rest area of a floor already reached. The monster is held for the walk (an activity), and arrives at its end: `arrive`."""
+    from . import activities
+    order = ranks(content)
+    beats = travel_beats(content, person, to)
+    out = activities.begin(world, content, person, "depths_walk", beats, f"Walking to the {to} rest area", "", to=order.index(to))
+    world.events.append(Event(cycle=beat, kind="depths", actor=person.id, action="walk", text=f"{person.name} sets out for the {to} rest area, and will be there at {out['until']}."))
+    return {"outcome": "away", "what": "travel", "to": to, "return_at": beat + beats}
+
+
+def _stash(state: dict, content) -> None:
+    """Keep what the monster has cleared on the floor it is leaving, for today."""
+    order = ranks(content)
+    stash = state.setdefault("stash", {})
+    stash[order[min(int(state["floor"]), len(order) - 1)]] = {"day": state["day"], "cleared": list(state.get("cleared", [])), "floor_cleared": bool(state.get("floor_cleared"))}
+
+
+def switch_floor(world, content, person, index: int) -> None:
+    """The monster is on floor `index` now: the floor it left keeps its cleared rooms for today, and the one it comes to has what it had cleared there today (or is fresh)."""
+    state = person.depths
+    order = ranks(content)
+    _stash(state, content)
+    state["deepest"] = max(deepest_of(state), index)   # before the floor changes: a record without `deepest` is on its deepest
+    state["floor"] = index
+    day = today(world, content)
+    saved = (state.get("stash") or {}).get(order[index])
+    if saved and saved.get("day") == day:
+        state["day"], state["cleared"], state["floor_cleared"] = day, list(saved["cleared"]), bool(saved["floor_cleared"])
+    else:
+        state["day"], state["cleared"], state["floor_cleared"] = day, [], False
+    state["stash"] = {r: v for r, v in state.get("stash", {}).items() if v.get("day") == day}
+    from . import locations
+    locations.invalidate(world)
+
+
+def arrive(world, content, person, shift: dict, beat: int) -> None:
+    """The walk is over (activities.finish): the monster stands in the rest area it set out for, with that floor's day as it left it."""
+    if not is_below(person):
+        return
+    index = int(shift["to"])
+    order = ranks(content)
+    if index > deepest_of(person.depths) or index >= len(order):
+        return
+    switch_floor(world, content, person, index)
+    world.events.append(Event(cycle=beat, kind="depths", actor=person.id, action="walk", text=f"{person.name} comes to the {order[index]} rest area."))
+
+
+# --- hunting one foe from a rest area (L5b) -----------------------------------------------------------------------------------------------------
+
+def hunt_pace(content, rank: str) -> float:
+    """The foe's hit points and blows as a share of what its stage has at its level (config depths.hunt.pace by rank; the floor's own pace when none is named)."""
+    named = (_cfg(content).get("hunt") or {}).get("pace") or {}
+    return float(named.get(rank, floor_cfg(content, rank).get("pace", 1.0)))
+
+
+def hunt_pool(content, rank: str) -> list[tuple[str, str]]:
+    """The (line, stage) a hunt on this floor may find: the stages of the floor's rank that its labyrinth themes hold in their rooms (the boss is not a hunt's), that the wild table
+    knows a creature of."""
+    seen: dict = {}
+    for tid in themes_of(content, rank):
+        for mid in content.dungeons["labyrinth_themes"][tid].get("room_monsters") or []:
+            if not dungeon.is_line_entry(mid):
+                continue
+            line_id, stage_id, _level = dungeon.line_entry(content, mid)
+            stage = next(st for st in content.monsters[line_id]["stages"] if st["id"] == stage_id)
+            if stage.get("rating") == rank and any(spec.get("line") == line_id for spec in content.wild.values()):
+                seen[(line_id, stage_id)] = True
+    return sorted(seen)
+
+
+def hunt_rep(world, content, person) -> dict:
+    """The one foe a hunt on this floor finds (drawn from the world's seed, the monster and the beat): a representative as a roadside hunt's, a lone creature at the floor's foe level,
+    at the floor's hunt pace, never an elder, never with a group."""
+    import random as _random
+    from . import wild
+    rank = rank_of(content, person)
+    cfg = floor_cfg(content, rank)
+    rng = _random.Random(f"{world.seed}:depths-hunt:{person.id}:{world.cycle}")
+    line_id, stage_id = rng.choice(hunt_pool(content, rank))
+    kind = next((k for k in sorted(content.wild) if content.wild[k].get("line") == line_id and content.wild[k].get("stage") == stage_id),
+                next(k for k in sorted(content.wild) if content.wild[k].get("line") == line_id))
+    rep = wild._member(content, kind, stage_id, int(cfg["foe_level"]), "")
+    rep.update({"pace": hunt_pace(content, rank), "band": "near", "warning": "", "adds": [], "surprise": False})
+    return rep
+
+
+def hunt_refusal(world, content, person) -> str:
+    if not is_below(person):
+        return "you are not in the Depths"
+    why = _busy(world, person)
+    if why:
+        return why
+    from .healing import wounds
+    hp, most = wounds(world, person)
+    if hp < most * content.config["wild"]["hunt"]["hurt_share"]:
+        return "you are too hurt to hunt: rest first"
+    return ""
+
+
+def hunt_preview(world, content, person) -> dict:
+    """What a hunt here is, before the monster commits: the rank and level of the one foe, how long the search takes, and that the fight can be broken off."""
+    from . import costs
+    rank = rank_of(content, person)
+    cfg = floor_cfg(content, rank)
+    beats = costs.beats_of(content, "hunt_wild")
+    return {"rank": rank, "level": int(cfg["foe_level"]), "foes": 1, "pace": hunt_pace(content, rank), "search": costs.duration_label(beats, content), "beats": beats,
+            "biomass": float(content.config["depths"]["biomass_per_kill"].get(rank, 0.0)),
+            "text": (_cfg(content).get("text") or {}).get("hunt") or "",
+            "flee": "You can break off the fight on your turn, and nothing is lost."}
+
+
+def start_hunt(world, content, person, beat: int) -> dict:
+    """Go looking from the rest area: the foe is drawn now and the monster is held for the search (the roadside hunt's own time, config time.durations.hunt_wild); the fight is at its end."""
+    from . import activities, costs
+    rep = hunt_rep(world, content, person)
+    rank = rank_of(content, person)
+    beats = costs.beats_of(content, "hunt_wild")
+    woke(person)
+    person.depths.pop("hunt_result", None)
+    out = activities.begin(world, content, person, "hunt", beats, f"Hunting on the {rank} floor", "", rep=rep, began=world.cycle, depths=True)
+    world.events.append(Event(cycle=beat, kind="depths", actor=person.id, action="hunt", text=f"{person.name} goes hunting on the {rank} floor, and will find something by {out['until']}."))
+    return {"outcome": "away", "what": "hunt", "return_at": beat + beats}
+
+
+def finish_hunt(world, content, person, shift: dict, beat: int) -> None:
+    """The search is over: fight the one foe it found, as a roadside hunt does (encounters.settle: the seat, the flight, the experience with the over-level reduction), take the bio-mass
+    for it, and keep a short result for the rest area. A loss is a fall."""
+    import random as _random
+    from . import encounters, fall, wild
+    rep, began = shift["rep"], shift["began"]
+    rank = rank_of(content, person)
+    expected = wild.fight_xp(content, person, [rep], 1.0)   # what the fight will pay, before it changes the monster's level
+    rng = _random.Random(f"{world.seed}:depths-hunt:{person.id}:{began}:fight")
+    winner = encounters.settle(world, content, person, rep, rng, "{name} finds {foe}.", underground=True)
+    result = {"foe": rep["label"], "rank": rep["rating"], "level": rep["level"], "beat": beat, "told": False, "xp": 0.0, "biomass": 0.0}
+    if winner == "party":
+        gained = float(content.config["depths"]["biomass_per_kill"].get(rep["rating"], 0.0))
+        if gained and person.power > 0:
+            person.biomass += gained
+        result.update(outcome="won", xp=round(expected, 2), biomass=round(gained, 2))
+        world.events.append(Event(cycle=beat, kind="depths", actor=person.id, action="hunt", text=f"{person.name} goes back to the rest area."))
+    elif winner == "fled":
+        result.update(outcome="fled")
+        world.events.append(Event(cycle=beat, kind="depths", actor=person.id, action="hunt", text=f"{person.name} breaks off and goes back to the rest area."))
+    else:
+        result.update(outcome="fell")
+        foe = rep["label"].lower()
+        if fall.begin(world, content, person, "dungeon", f"beaten by the {foe} on a hunt in the Depths", f"You were beaten by the {foe} on the hunt."):
+            world.events.append(Event(cycle=beat, kind="depths", actor=person.id, action="hunt", text=f"{person.name} is beaten by the {foe}."))
+        else:
+            person.hp = 1.0
+    person.depths["hunt_result"] = result
+    from .cycle import _grant_xp
+    _grant_xp(world, content, beat, only={person.id})   # a level it earns shows at once
 
 
 # --- the floors and the wardens -----------------------------------------------------------------------------------------------------------
@@ -200,8 +409,12 @@ def wake_text(content) -> str:
     return _text(content, "F", "wake")
 
 
-def can_enter(world, content, person, what: str) -> str:
-    """"" if the monster may go down a floor now (what is "floor" or "warden"), else why not, in words."""
+def can_enter(world, content, person, what: str, to: str = "") -> str:
+    """"" if the monster may go down a floor now (what is "floor", "warden", "hunt" or "travel" to the floor `to`), else why not, in words."""
+    if what == "travel":
+        return travel_refusal(world, content, person, to)
+    if what == "hunt":
+        return hunt_refusal(world, content, person)
     if not is_below(person):
         return "you are not in the Depths"
     if person.fall:
@@ -217,6 +430,8 @@ def can_enter(world, content, person, what: str) -> str:
             return "this floor is cleared for today: it refills tomorrow"
         return ""
     if what == "warden":
+        if rank_of(content, person) in person.depths.get("wardens", []):
+            return "you have beaten this warden: the way down is open"
         return ""
     return f"{what!r} is not somewhere to go"
 
@@ -249,19 +464,34 @@ def view(world, content, person) -> dict | None:
     next_day = next_refill(world, content, world.cycle)
     refill_beats = max(1, next_day - world.cycle)
     why_refill = refill_rest_refusal(world, content, person, world.cycle)
+    deep = deepest_of(state)
+    floors = []
+    for i, r in enumerate(order):
+        why = "" if i == state["floor"] else (travel_refusal(world, content, person, r) if i <= deep else f"you have not reached the {r} floor")
+        beats = travel_beats(content, person, r) if i != state["floor"] else 0
+        floors.append({"rank": r, "state": "here" if i == state["floor"] else "reached" if i <= deep else "locked", "beaten": r in state["wardens"], "eligible": i != state["floor"] and not why,
+                       "reason": why, "walk": costs.duration_label(beats, content) if beats else "",
+                       "label": f"Walk to the {r} rest area ({costs.duration_label(beats, content)})" if beats else ""})
+    hunt = hunt_preview(world, content, person)
+    why_hunt = hunt_refusal(world, content, person)
+    result = state.get("hunt_result")
     return {
-        "emerged": False, "floor": state["floor"] + 1, "floors": [{"rank": r, "state": ("beaten" if r in state["wardens"] else "here" if r == rank else "ahead")} for r in order],
+        "emerged": False, "floor": state["floor"] + 1, "deepest": deep + 1, "floors": floors,
         "rank": rank, "name": f"The {rank} floor", "rest": {"name": f"The {rank} rest area", "text": _text(content, rank, "rest")},
         "wake": wake_text(content) if not state.get("woke_told") else "",
         "today": {"theme": theme.get("label", floor.theme), "rooms": total, "left": left, "cleared": max(0, total - left), "fights": len(fights), "done": bool(state.get("floor_cleared")) or not left,
                   "foe_level": int(cfg["foe_level"]), "refills": schedule.calendar_at(next_day, content).clock,
                   "run": costs.duration_label(max(1, instance_beats(content, left)), content)},
         "warden": {**warden, "stage_label": warden["label"], "preview": f"{warden['label']}, rank {warden['rank']}, level {warden['level']}",
-                   "leads_to": f"The {nxt} floor" if nxt else "The surface", "run": costs.duration_label(instance_beats(content, 1), content)},
+                   "leads_to": f"The {nxt} floor" if nxt else "The surface", "run": costs.duration_label(instance_beats(content, 1), content),
+                   "beaten": rank in state["wardens"], "next_rank": nxt or ""},
+        "hunt": {**hunt, "eligible": not why_hunt, "reason": why_hunt},
+        "hunt_result": result if result and not result.get("told") and person.asleep_until < 0 and not person.shift and not person.fall else None,
         "actions": {"rest_refill": {"eligible": not why_refill, "reason": why_refill[:1].upper() + why_refill[1:], "beats": refill_beats, "wait": costs.duration_label(refill_beats, content),
                                     "label": f"Rest {costs.duration_label(refill_beats, content)} until the floors refill ({schedule.calendar_at(next_day, content).clock})"},
                     "floor": {"eligible": not why_floor, "reason": why_floor},
                     "warden": {"eligible": not why_warden, "reason": why_warden},
+                    "hunt": {"eligible": not why_hunt, "reason": why_hunt},
                     "rest": {"eligible": not (person.asleep_until >= 0), "reason": "you are asleep" if person.asleep_until >= 0 else ""}},
         "evolve": {"ready": bool(ready), "available": bool(ready) and not why_evolve, "reason": why_evolve if ready else "",
                    "choices": [{**{k: c[k] for k in ("to", "label", "rating", "branch", "description", "growth", "grants")}, "body": _body_change(world, content, person, c["to"])} for c in ready],
@@ -291,12 +521,17 @@ def instance_beats(content, rooms: int) -> int:
 
 # --- going down ------------------------------------------------------------------------------------------------------------------------
 
-def enter(world, content, person, what: str, n: int) -> dict:
-    """The monster goes into the floor or the warden's hall at beat `n` (cycle._enter): it is away while the run takes its time, then the run is played out (finish_run). Returns
-    {"outcome": "away", ...} or {"outcome": "refused", "reason": ...}."""
-    why = can_enter(world, content, person, what)
+def enter(world, content, person, what: str, n: int, payload: dict | None = None) -> dict:
+    """The monster goes into the floor or the warden's hall at beat `n` (cycle._enter): it is away while the run takes its time, then the run is played out (finish_run). A walk to another
+    floor already reached and a hunt (one foe) are shifts instead (start_walk, start_hunt). Returns {"outcome": "away", ...} or {"outcome": "refused", "reason": ...}."""
+    to = str((payload or {}).get("to") or "")
+    why = can_enter(world, content, person, what, to)
     if why:
         return {"outcome": "refused", "reason": why}
+    if what == "travel":
+        return start_walk(world, content, person, to, n)
+    if what == "hunt":
+        return start_hunt(world, content, person, n)
     state = person.depths
     woke(person)   # the waking words were read; they are not shown again once the first descent is made
     rank = rank_of(content, person)
@@ -359,11 +594,10 @@ def finish_run(world, content, rec: dict) -> dict:
         state["day"], state["cleared"] = payload["day"], sorted(lab["cleared"])
         if outcome == "cleared":
             state["floor_cleared"] = True
-    elif outcome == "cleared" and person.power > 0:
-        state.setdefault("wardens", []).append(rank)
+    elif outcome == "cleared" and person.power > 0 and rank not in state.setdefault("wardens", []):
+        state["wardens"].append(rank)
         if state["floor"] + 1 < len(order):
-            state["floor"] += 1
-            state["day"], state["cleared"], state["floor_cleared"] = today(world, content), [], False
+            switch_floor(world, content, person, state["floor"] + 1)
             record["opened"] = order[state["floor"]]
             world.events.append(Event(cycle=n, kind="depths", actor=person.id, text=f"{person.name} beats the {warden['label']} warden and goes down to the {order[state['floor']]} floor."))
         else:
@@ -403,6 +637,16 @@ def goals(world, content, person) -> list:
         out.append({"id": "rest", "text": "You are hurt. Rest before you go on", "step": {"kind": "depths", "what": "sleep", "label": "Sleep here"}})
     if not can_enter(world, content, person, "floor"):
         out.append({"id": "floor", "text": f"Clear the {rank} floor: each foe you beat feeds you and teaches you", "step": {"kind": "depths", "what": "floor", "label": f"Go down into the {rank} floor"}})
+    hunt = None
+    if not hunt_refusal(world, content, person):
+        hunt = {"id": "hunt", "text": f"Hunt one {rank} foe for experience and bio-mass: it is less than a floor", "step": {"kind": "depths", "what": "hunt", "label": "Hunt"}}
+    order = ranks(content)
+    deep = deepest_of(person.depths)
+    if rank in person.depths.get("wardens", []):
+        if int(person.depths["floor"]) < deep:   # a floor above the deepest: the warden here is beaten, the way back down is open
+            to = order[deep]
+            out.append({"id": "descend", "text": f"Go back down to the {to} rest area when you are stronger", "step": {"kind": "depths", "what": f"travel:{to}", "label": f"Walk to the {to} rest area"}})
+        return out + ([hunt] if hunt else [])
     warden = warden_of(content, rank)
     out.append({"id": "warden", "text": f"Face the {warden['label']} warden when you are ready to go deeper", "step": {"kind": "depths", "what": "warden", "label": f"Face the {warden['label']} warden"}})
-    return out
+    return out + ([hunt] if hunt else [])
