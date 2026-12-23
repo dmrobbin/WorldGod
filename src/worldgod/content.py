@@ -295,6 +295,9 @@ def validate_content(c: Content) -> list[str]:
             errors.append(f"config depths.floors.{rank}: a hunt there would find nothing (no room monster of rank {rank} is in the wild table)")
     if depths and (not isinstance(depths.get("walk_minutes", 30), (int, float)) or depths.get("walk_minutes", 30) <= 0):
         errors.append("config depths.walk_minutes: must be a number above 0")
+    punch = (c.config.get("xp") or {}).get("punch_up") or {}
+    if punch and (not isinstance(punch.get("per_level"), (int, float)) or punch["per_level"] < 0 or not isinstance(punch.get("max"), (int, float)) or punch["max"] < 1):
+        errors.append("config xp.punch_up: per_level must be a number, 0 or more, and max a number, 1 or more")
     dcfg = c.config.get("dungeons", {})
     if dcfg.get("min_fights", 1) < 1 or dcfg.get("max_camps", 0) < 0 or dcfg.get("min_fights", 1) > dcfg.get("max_rooms", 99):
         errors.append("config dungeons: min_fights must be 1 or more (and no more than max_rooms) and max_camps 0 or more")

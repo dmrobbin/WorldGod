@@ -25,6 +25,36 @@ def tier_rule_on(content) -> bool:
     return bool((cfg(content).get("tier_rule") or {}).get("enabled"))
 
 
+def punch_up_cfg(content) -> dict:
+    return cfg(content).get("punch_up") or {}
+
+
+def punch_up_mult(content, person, foe_level) -> float:
+    """What a kill of a foe of this level is multiplied by for this person: 1 + `per_level` for each level the foe stands above their own, up to `max` (config xp.punch_up).
+    1.0 when the rule is off, when the foe is at or below their level, or when it is for players only and they are a CPU person (controlled_by is empty)."""
+    p = punch_up_cfg(content)
+    if not p.get("enabled"):
+        return 1.0
+    if p.get("players_only", True) and not getattr(person, "controlled_by", ""):
+        return 1.0
+    gap = int(foe_level or 0) - int(person.level)
+    if gap <= 0:
+        return 1.0
+    return min(float(p.get("max", 2.0)), 1.0 + float(p.get("per_level", 0.1)) * gap)
+
+
+def punch_up_biomass(content, person, foe_level) -> float:
+    """The same multiplier for the bio-mass a monster player takes from a kill (1.0 when config xp.punch_up.biomass is off)."""
+    return punch_up_mult(content, person, foe_level) if punch_up_cfg(content).get("biomass", True) else 1.0
+
+
+def punch_up_text(mult: float) -> str:
+    """The note the page shows beside experience that was multiplied: "x1.3 for beating a stronger foe" (the multiplication sign is U+00D7); "" when there was no bonus."""
+    if mult <= 1.0 + 1e-9:
+        return ""
+    return f"\u00d7{mult:.2f}".rstrip("0").rstrip(".") + " for beating a stronger foe"
+
+
 def divider(content, person) -> float:
     """What the experience a person earns is divided by: 1 when the divider is off."""
     if not divider_on(content):

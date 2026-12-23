@@ -91,6 +91,14 @@ class Combatant:
     phases: list = field(default_factory=list)  # a monster's phases (docs/MONSTERS_G12.md 3.2): once its hit points fall to `below` of its best it gains a status and/or an ability, once a fight
     summoned_by: str = ""    # the key of the fighter that called this one into the fight ("" for anyone who was there at the start): a summoned fighter cannot summon
     summons_made: int = 0    # how many it has called this fight
+    line: str = ""           # the label of the monster line it belongs to ("Serpent line"), for the page to show beside its name (wild.line_label); "" for anyone else
+
+
+def _line_field(f) -> dict:
+    """{"line": "Serpent line"} for a creature of a monster line whose own name does not already say it (wild.line_tag), else nothing: the page shows it small beside the name."""
+    from .wild import line_tag
+    tag = line_tag(f.line, f.name)
+    return {"line": tag} if tag else {}
 
 
 @dataclass
@@ -617,7 +625,7 @@ class _Tape:
         self._add({**{k: (list(v) if isinstance(v, (list, tuple)) else v) for k, v in self.about.items()}, "type": "lineup", "fighters": [
             {"key": f.key, "name": f.name, "side": f.side, "level": f.level, "rank": f.rank, "hp": round(f.hp, 1), "max_hp": round(f.max_hp, 1),
              "mp": round(f.mp, 1), "mp_max": round(f.mp_max, 1), "order": i + 1, "power": round(f.max_hp * max(f.attack, 0.1), 2),
-             "status": self._status(f), **({"marks": [dict(m) for m in f.marks]} if f.marks else {}),
+             "status": self._status(f), **({"marks": [dict(m) for m in f.marks]} if f.marks else {}), **_line_field(f),
              **({"row": "back"} if f.row == "back" else {})} for i, f in enumerate(order)]})
 
     def summoned(self, caller, made: list) -> None:
@@ -631,7 +639,7 @@ class _Tape:
             return
         self._add({"type": "summon", "actor": caller.key, "name": caller.name, "side": caller.side, "fighters": [
             {"key": f.key, "name": f.name, "side": f.side, "level": f.level, "rank": f.rank, "hp": round(f.hp, 1), "max_hp": round(f.max_hp, 1),
-             "mp": round(f.mp, 1), "mp_max": round(f.mp_max, 1), "status": self._status(f), **({"row": "back"} if f.row == "back" else {})} for f in made]})
+             "mp": round(f.mp, 1), "mp_max": round(f.mp_max, 1), "status": self._status(f), **_line_field(f), **({"row": "back"} if f.row == "back" else {})} for f in made]})
 
     def round_start(self, n: int, cfg: dict) -> None:
         if self.events is None:
@@ -1376,11 +1384,12 @@ RESULT_WORDS = {"party": "victory", "foes": "defeat", "fled": "fled"}
 
 
 def set_rewards(live: dict | None, content, people: dict, gained: dict, items: dict | None = None, coin: dict | None = None,
-                owed: dict | None = None, when: str = "now") -> None:
+                owed: dict | None = None, when: str = "now", bonus: dict | None = None) -> None:
     """Write down what a fight paid, for the page's conclusion screen (outro_of). `people` is {id: person}; `gained` is {id: experience this fight earned them}.
     `items` is what was found if the fight's own loot is not all of it (a hunt's drops), `coin` {id: coin}. `when` says when the experience is paid: "now"
     (a hunt, at the end of the beat) or "run_end" (a dungeon run pays it when the party comes out), and `owed` is then what the run has earned so far,
-    which is what the level-ups are worked out from. Nothing here is read by the simulation."""
+    which is what the level-ups are worked out from. `bonus` is {id: multiplier} for those whose experience the punch-up rule multiplied (xp_rules.punch_up_mult).
+    Nothing here is read by the simulation."""
     if live is None:
         return
     from .character import levels_after
@@ -1388,7 +1397,8 @@ def set_rewards(live: dict | None, content, people: dict, gained: dict, items: d
     live["rewards"] = {
         "xp": {k: round(v, 2) for k, v in gained.items()}, "coin": {k: round(v, 2) for k, v in (coin or {}).items()},
         "items": ({k: round(v, 2) for k, v in items.items()} if items is not None else None),
-        "levels": {k: levels_after(people[k], content, total.get(k, 0.0)) for k in gained if k in people}, "when": when}
+        "levels": {k: levels_after(people[k], content, total.get(k, 0.0)) for k in gained if k in people}, "when": when,
+        "bonus": {k: round(v, 2) for k, v in (bonus or {}).items() if v > 1.0 + 1e-9}}
 
 
 def outro_of(content, events: list, own_key: str | None, live: dict | None = None) -> dict | None:
@@ -1403,6 +1413,7 @@ def outro_of(content, events: list, own_key: str | None, live: dict | None = Non
         return None
     rows = {f["key"]: {"key": f["key"], "name": f["name"], "level": f.get("level") or 0, "dealt": 0.0, "taken": 0.0, "healed": 0.0, "fell": False, "finished": []}
             for f in first["fighters"] if f["side"] == "party"}
+    foe_line = {f["key"]: f["line"] for e in events if e["type"] in ("lineup", "summon") for f in e["fighters"] if f.get("line")}   # the line a foe belongs to, for the page
     for e in events:
         if e["type"] == "turn":
             for t in e["targets"]:
@@ -1415,7 +1426,7 @@ def outro_of(content, events: list, own_key: str | None, live: dict | None = Non
                 if t.get("fell") and t["key"] in rows:
                     rows[t["key"]]["fell"] = True
                 if t.get("fell") and t["side"] == "foes" and e["actor"] in rows:
-                    rows[e["actor"]]["finished"].append({"name": t["name"], "round": e["round"]})
+                    rows[e["actor"]]["finished"].append({"name": t["name"], "round": e["round"], **({"line": foe_line[t["key"]]} if t["key"] in foe_line else {})})
         elif e["type"] == "tick" and e["actor"] in rows:
             if not e.get("heal"):
                 rows[e["actor"]]["taken"] += e["amount"]
@@ -1425,6 +1436,8 @@ def outro_of(content, events: list, own_key: str | None, live: dict | None = Non
     pending = rewards is None and bool((live or {}).get("expects_rewards"))
     rewards = rewards or {}
     xp, coin, levels = rewards.get("xp") or {}, rewards.get("coin") or {}, rewards.get("levels") or {}
+    from . import xp_rules
+    mult = (rewards.get("bonus") or {}).get(own_key, 1.0)
     for key, row in rows.items():
         row.update(dealt=round(row["dealt"], 1), taken=round(row["taken"], 1), healed=round(row["healed"], 1), xp=xp.get(key, 0.0))
     from .lore import item_label
@@ -1433,6 +1446,7 @@ def outro_of(content, events: list, own_key: str | None, live: dict | None = Non
         found = end.get("loot") or {}
     return {"result": RESULT_WORDS.get(end["winner"], "draw"), "rounds": end["rounds"], "you": own_key, "pending": pending,
             "fighters": sorted(rows.values(), key=lambda r: r["key"] != own_key), "xp": xp.get(own_key, 0.0), "xp_when": rewards.get("when", "now"), "coin": coin.get(own_key, 0.0),
+            "xp_bonus": mult, "xp_bonus_text": xp_rules.punch_up_text(mult),
             "levels": levels.get(own_key, []),
             "items": [{"id": k, "label": item_label(content, k) or k.replace("_", " "), "qty": q} for k, q in sorted(found.items()) if q > 1e-9]}
 

@@ -51,6 +51,10 @@ def summary(world, content, person, record: dict) -> dict:
     outcome = record.get("outcome") or "other"
     coin = float((record.get("coin_by") or {}).get(person.id, 0.0))
     xp = float((record.get("xp_by") or {}).get(person.id, 0.0))
+    extra = float((record.get("xp_bonus") or {}).get(person.id, 0.0))   # of it, what the punch-up bonus added (xp_rules.punch_up_mult)
+    bonus = xp / (xp - extra) if 0 < extra < xp else 1.0
+    from . import xp_rules
+    bonus_text = xp_rules.punch_up_text(bonus)
     loot = [{"label": counter.label(item), "amount": round(amount, 1)} for item, amount in sorted((record.get("loot") or {}).items()) if amount > 1e-9]
     rooms = record.get("rooms") or []
     opened = sum((r.get("chests") or {}).get("opened", 0) for r in rooms)
@@ -77,7 +81,7 @@ def summary(world, content, person, record: dict) -> dict:
     if coin >= 0.05:
         paid.append(f"{counter.amount(coin)} coin")
     if xp >= 0.5:
-        paid.append(f"{counter.amount(xp)} experience")
+        paid.append(f"{counter.amount(xp)} experience" + (f" ({bonus_text})" if bonus_text else ""))
     biomass = float(record.get("biomass") or 0.0)
     if depths:   # nothing underground pays coin: experience and bio-mass are the reward
         if biomass >= 0.05:
@@ -114,6 +118,6 @@ def summary(world, content, person, record: dict) -> dict:
     if depths:
         progress = None
     return {"dungeon": name, "rank": record.get("dungeon_rank", ""), "outcome": outcome, "title": title, "away": gone, "biomass": round(biomass, 1), "depths": bool(depths),
-            "rooms": {"cleared": record.get("rooms_cleared", 0), "seen": len([r for r in rooms if r.get("kind") != "start"])}, "coin": round(coin, 1), "xp": round(xp, 1),
+            "rooms": {"cleared": record.get("rooms_cleared", 0), "seen": len([r for r in rooms if r.get("kind") != "start"])}, "coin": round(coin, 1), "xp": round(xp, 1), "xp_bonus": round(bonus, 2), "xp_bonus_text": bonus_text,
             "loot": loot, "kept": bool(record.get("kept")), "chests": {"opened": opened, "skipped": skipped, "items": items}, "fell": fell + (["You"] if me_down else []),
             "died": died, "hurt": hurt + (["You"] if me_hurt else []), "rank_progress": progress, "lines": lines, "beat": record.get("cycle", 0)}

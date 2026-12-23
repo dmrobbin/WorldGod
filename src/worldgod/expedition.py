@@ -30,6 +30,7 @@ import random
 from . import dungeon_ops, instance, maps, power, ranks, spellbooks, xp_rules
 from .names import title_case
 from .dungeon import foe_names, foes_of, has_hoard, has_trap, stage_rating
+from .wild import line_label, line_tag
 from .combat import Combatant, camp_gain, combatant_of_monster, combatant_of_person, fight
 from .model import Event, Party
 from .money import coins
@@ -153,6 +154,12 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
     opened: list[tuple[int, dict, dict]] = []  # (room, chest, what the party's roll for it came to) from the rooms this run cleared, settled when the run ends
     downed: set[str] = set()
     xp_earned = {m.id: 0.0 for m in members}
+    xp_extra = {m.id: 0.0 for m in members}   # of that, what the punch-up bonus added (xp_rules.punch_up_mult): a player's kill of a foe above their level pays more
+
+    def foe_level(f) -> int:
+        """The level a foe is shown at: a line's stage at its own level, a flat-stat monster at the level of its dungeon's rank in a line-up (wild.RATING_LEVEL)."""
+        from .wild import RATING_LEVEL
+        return int(f.level) if getattr(f, "line", "") else RATING_LEVEL.get(dungeon.rank, 0)
 
     def standing() -> list[Combatant]:
         return [c for key, c in fighters.items() if key not in downed and c.hp > 0]
@@ -217,6 +224,7 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
             if room_seat is not None and not sealed and not mapped:  # a dungeon with no map: the party may retreat here, so the seat decides: fight or retreat
                 answer = room_seat.ask({"id": f"room-{index}", "kind": "room", "room": index, "room_kind": room.kind,
                                         "label": _names_text(names), "foes": names, "question": "fight or retreat",
+                                        "lines": [line_tag(line_label(content, getattr(f, "line", "")), n) for f, n in zip(group, names)],   # the line of each foe the name does not already say (wild.line_tag)
                                         "options": ["fight", "retreat"]})
                 if answer.get("choice") == "retreat":
                     entry["outcome"] = "retreated"
@@ -252,10 +260,11 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
                     if key in result.scrolls_used:
                         spellbooks.spend(content, people[key], result.scrolls_used[key])
                     settle(key)
-            xp_before = dict(xp_earned)
+            xp_before, extra_before = dict(xp_earned), dict(xp_extra)
             killed = [f for f, foe_key in zip(group, foe_keys) if foe_key in result.fallen]
             if lab is not None:
                 record.setdefault("kills", []).extend(stage_rating(content, f) or dungeon.rank for f in killed)
+                record.setdefault("kill_levels", []).extend(foe_level(f) for f in killed)   # alongside `kills`: the bio-mass bonus is the punch-up rule's, by level
             if xp_rules.tier_rule_on(content):  # config xp.tier_rule: the fight pays by the foes' tier against each fighter's, at most a level, shared among those standing
                 foe = xp_rules.foe_tier(content, dungeon.rank, xp_rules.cfg(content)["tier_rule"]["rank_level"].get(dungeon.rank, 0))
                 lined = [f for f in killed if getattr(f, "line", "")]
@@ -263,20 +272,27 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
                     foe = max(xp_rules.foe_tier(content, stage_rating(content, f), f.level) for f in lined)
                 sharers = [key for key in fighters if key in people and fighters[key].hp > 0 and key not in downed]
                 for key in sharers if killed else ():
-                    xp_earned[key] += min(len(killed) * xp_rules.pay(content, people[key], foe), xp_rules.cap(content, people[key])) / len(sharers)
+                    pay = min(len(killed) * xp_rules.pay(content, people[key], foe), xp_rules.cap(content, people[key])) / len(sharers)
+                    mult = sum(xp_rules.punch_up_mult(content, people[key], foe_level(f)) for f in killed) / len(killed)   # the average over the foes beaten
+                    xp_earned[key] += pay * mult
+                    xp_extra[key] += pay * (mult - 1.0)
             else:
                 for f in killed:  # a kill: its experience is one pool, divided evenly among those still standing (a party earns what one fighter would)
                     sharers = [key for key in fighters if key in people and fighters[key].hp > 0 and key not in downed]
                     for key in sharers:
-                        xp_earned[key] += f.xp / len(sharers)
+                        pay = f.xp / len(sharers)   # the pool is divided first; then each one's own level against this foe's decides the bonus
+                        mult = xp_rules.punch_up_mult(content, people[key], foe_level(f))
+                        xp_earned[key] += pay * mult
+                        xp_extra[key] += pay * (mult - 1.0)
             for material, amount in result.loot.items():
                 record["loot"][material] = record["loot"].get(material, 0.0) + amount
                 party.stash[material] = party.stash.get(material, 0.0) + amount
 
             def paid_by_fight(coin_each: float = 0.0) -> None:  # what this fight paid, for the page's conclusion (the run pays the experience when it ends)
                 from .combat import set_rewards
-                set_rewards(live, content, people, {k: xp_earned[k] - xp_before[k] for k in xp_earned}, coin={k: coin_each for k in people},
-                            owed=dict(xp_earned), when="run_end")
+                paid = {k: xp_earned[k] - xp_before[k] for k in xp_earned}
+                set_rewards(live, content, people, paid, coin={k: coin_each for k in people}, owed=dict(xp_earned), when="run_end",
+                            bonus={k: paid[k] / (paid[k] - (xp_extra[k] - extra_before[k])) for k in paid if xp_extra[k] - extra_before[k] > 1e-9})
             if result.winner != "party":
                 paid_by_fight()  # a flight or a defeat pays what had fallen before it
             if result.winner == "fled":
@@ -477,6 +493,8 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
                                           text=f"{person.name} is promoted to rank {person.rank}."))
     # what each member came out with, for the result summary (runsummary.py); read only, nothing in the simulation looks at these
     record["xp_by"] = {person.id: round(xp_earned[person.id], 2) for person in survivors}
+    if any(xp_extra[person.id] > 1e-9 for person in survivors):   # a run with no bonus keeps its record as it was
+        record["xp_bonus"] = {person.id: round(xp_extra[person.id], 2) for person in survivors if xp_extra[person.id] > 1e-9}   # of it, what the punch-up bonus added
     record["hurt"] = [person.name for person in survivors if person.id not in downed and fighters[person.id].hp < fighters[person.id].max_hp - 1e-6]
     return _finish(world, record)
 

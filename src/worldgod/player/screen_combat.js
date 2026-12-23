@@ -53,6 +53,9 @@
     return same.length > 1 ? f.name + ' ' + String.fromCharCode(65 + same.findIndex(x => x.key === key)) : f.name;
   }
 
+  // a foe's name with its monster line after it, small and muted ("Hatchling (Serpent line)"), where the page has room for it: the line-up. Not in every log line, which would only crowd them.
+  const dnx = f => esc(dn(f.key)) + (f.line ? ' <small class="muted">(' + esc(f.line) + ')</small>' : '');
+
   // ---- Polling ---------------------------------------------------------------------------------------------------------
   function setTimer(m) {
     if (pollTimer) clearInterval(pollTimer);
@@ -150,7 +153,7 @@
     $('fxOpenT').textContent = wild ? (e.where ? 'Something found you in ' + e.where : 'Something on the road') : e.where ? 'Fight in ' + e.where : 'Fight';
     $('fxScene').innerHTML = wild ? e.scene.map(t => '<p class="scene">' + esc(t) + '</p>').join('') : '';
     const named = f => { const same = e.fighters.filter(x => x.name === f.name && x.side === f.side); return same.length > 1 ? f.name + ' ' + String.fromCharCode(65 + same.indexOf(f)) : f.name; };
-    const box = f => '<li class="vs-box side-' + f.side + '"><span class="vs-name">' + esc(named(f)) + (f.key === ME ? ' <span class="tag">You</span>' : '') + '</span>' +
+    const box = f => '<li class="vs-box side-' + f.side + '"><span class="vs-name">' + esc(named(f)) + (f.key === ME ? ' <span class="tag">You</span>' : '') + '</span>' + (f.line ? '<span class="vs-line">' + esc(f.line) + '</span>' : '') +
       '<span class="vs-meta">' + (f.rank ? '<span>Rank ' + esc(f.rank) + '</span>' : '') + (lvHtml(f) ? '<span>' + lvHtml(f) + '</span>' : '') + (f.far_above ? '<span>Far beyond you</span>' : '') + (f.row === 'back' ? '<span>Back row</span>' : '') + '</span>' +
       (f.side === 'foes' && f.look ? '<span class="vs-look">' + esc(look(f)) + '</span>' : '') +
       ((f.marks || []).length ? '<ul class="vs-marks" aria-label="Mutations">' + f.marks.map(m => '<li><b>' + esc(m.label) + '</b>' + (m.exclusive ? ' <em class="vs-excl">Exclusive</em>' : '') + (m.text ? ' <span>' + esc(m.text) + '</span>' : '') + '</li>').join('') + '</ul>' : '') + '</li>';
@@ -179,7 +182,8 @@
     lastRoomKind = p.room_kind; movedOn = false;
     if (p.room_kind === 'move') { drawMove(p); return; }
     $('cmdHead').textContent = 'Dungeon';
-    $('combatMsg').textContent = p.label + ': ' + p.question.charAt(0).toUpperCase() + p.question.slice(1) + '?';
+    const foeText = (p.foes || []).length && (p.lines || []).some(Boolean) ? p.foes.map((n, i) => n + (p.lines[i] ? ' (' + p.lines[i] + ')' : '')).reduce((a, n, i, all) => a + (i === 0 ? '' : i === all.length - 1 ? ' and ' : ', ') + n, '') : p.label;   // each foe with its monster line
+    $('combatMsg').textContent = foeText + ': ' + p.question.charAt(0).toUpperCase() + p.question.slice(1) + '?';
     WG.keepFocus($('combatCommands'), () => {
       $('combatCommands').innerHTML = '<div class="indexed"><ul class="rows">' + p.options.map(o =>
         row(o === 'retreat' ? 'exit' : 'sword', table[o] || o, '', '', 'data-room="' + esc(o) + '"', '', 'room-' + o)).join('') + '</ul></div>';
@@ -270,7 +274,7 @@
   function buildBox(f) {
     const li = document.createElement('li');
     li.className = 'unit side-' + f.side + ' enter'; li.dataset.key = f.key;
-    li.innerHTML = '<button type="button" class="unit-btn" data-key="' + esc(f.key) + '" data-pop="unit:' + esc(f.key) + '"><span class="top"><b></b><span class="lv"></span><span class="tags"></span><span class="state num"></span></span>' +
+    li.innerHTML = '<button type="button" class="unit-btn" data-key="' + esc(f.key) + '" data-pop="unit:' + esc(f.key) + '"><span class="top"><b></b><small class="ln"></small><span class="lv"></span><span class="tags"></span><span class="state num"></span></span>' +
       '<span class="float-layer" aria-hidden="true"></span><span class="foe-lore" hidden></span><span class="foe-marks" hidden></span><span class="seg ' + (f.side === 'foes' ? 'foe' : 'hp') + '" role="meter" aria-valuemin="0" aria-valuemax="100"><span></span></span>' +
       '<span class="mp-row" hidden><span class="lab">MP</span><span class="seg mp" role="meter" aria-valuemin="0" aria-valuemax="100"><span></span></span><span class="num"></span></span><span class="fx-chips"></span></button>';
     return li;
@@ -281,6 +285,7 @@
     const pct = foe ? Math.round((f.fraction || 0) * 100) : (f.max_hp > 0 ? Math.round(Math.max(0, f.hp) / f.max_hp * 100) : 0);
     li.classList.toggle('down', !!f.down); li.classList.toggle('active', activeKey === f.key);
     li.querySelector('.top b').textContent = dn(f.key);
+    const ln = li.querySelector('.top .ln'); ln.textContent = f.line || ''; ln.hidden = !f.line;   // the monster line it belongs to, small beside the name
     li.querySelector('.lv').innerHTML = lvHtml(f);
     const aimers = aimedAt(f.key);
     li.classList.toggle('aimed', aimers.length > 0);
@@ -416,10 +421,10 @@
       });
       $('fxTitle').firstChild.textContent = (e.where ? 'Fight in ' + e.where : e.kind === 'wild' ? 'Fight on the road' : 'Fight') + ' ';
       refreshAll(); renderStrip();
-      setCard('<span class="who"><span class="lab">Line-up</span></span><span class="what">' + e.fighters.filter(f => f.side === 'party').map(f => esc(dn(f.key))).join(', ') + ' against ' + e.fighters.filter(f => f.side === 'foes').map(f => esc(dn(f.key))).join(', ') + '.</span>' +
+      setCard('<span class="who"><span class="lab">Line-up</span></span><span class="what">' + e.fighters.filter(f => f.side === 'party').map(f => esc(dn(f.key))).join(', ') + ' against ' + e.fighters.filter(f => f.side === 'foes').map(dnx).join(', ') + '.</span>' +
         '<span class="hint">Turn order: ' + e.fighters.map(f => esc(dn(f.key))).join(', ') + '.</span>', '');
       (info.scene || []).forEach(t => addLog('<b>' + esc(t) + '</b>', 'scene'));
-      addLog('<b>Line-up.</b> ' + e.fighters.filter(f => f.side === 'party').map(f => esc(dn(f.key))).join(', ') + ' against ' + e.fighters.filter(f => f.side === 'foes').map(f => esc(dn(f.key))).join(', ') + '.');
+      addLog('<b>Line-up.</b> ' + e.fighters.filter(f => f.side === 'party').map(f => esc(dn(f.key))).join(', ') + ' against ' + e.fighters.filter(f => f.side === 'foes').map(dnx).join(', ') + '.');
       $('combatRound').textContent = 'Line-up';
     } else if (e.type === 'round_start') {
       round = e.round; orderKeys = e.order; acted = new Set(); activeKey = null;
@@ -766,12 +771,12 @@
       h += '<p class="oc-sec none">The fight is over. Its numbers did not come through.</p>';
     } else {
       h += '<dl class="oc-stats"><div><dt>Rounds</dt><dd>' + o.rounds + '</dd></div>' +
-        '<div><dt>XP</dt><dd>' + whole(o.xp) + (when ? '<small>' + esc(when) + '</small>' : '') + '</dd></div>' +
+        '<div><dt>XP</dt><dd>' + whole(o.xp) + (o.xp_bonus_text ? '<small class="oc-bonus">' + esc(o.xp_bonus_text) + '</small>' : '') + (when ? '<small>' + esc(when) + '</small>' : '') + '</dd></div>' +
         '<div><dt>Gold</dt><dd>' + whole(o.coin) + '</dd></div>' +
         '<div><dt>Items</dt><dd>' + o.items.length + '</dd></div></dl>';
       h += '<table class="oc-table"><caption class="vh">What each of your side did</caption><thead><tr><th scope="col">Fighter</th><th class="n" scope="col">Dealt</th><th class="n" scope="col">Taken</th><th class="n" scope="col">Healed</th></tr></thead><tbody>' +
         o.fighters.map(r => '<tr><th scope="row">' + esc(r.name) + (r.key === o.you ? ' <span class="tag">You</span>' : '') + (r.fell ? ' <span class="tag foe">Fell</span>' : '') +
-          (r.finished.length ? '<small>Brought down ' + esc(r.finished.map(x => x.name + ' (round ' + x.round + ')').join(', ')) + '</small>' : '') + '</th><td class="n">' + num(r.dealt) + '</td><td class="n">' + num(r.taken) + '</td><td class="n">' + num(r.healed) + '</td></tr>').join('') + '</tbody></table>';
+          (r.finished.length ? '<small>Brought down ' + esc(r.finished.map(x => x.name + (x.line ? ' · ' + x.line : '') + ' (round ' + x.round + ')').join(', ')) + '</small>' : '') + '</th><td class="n">' + num(r.dealt) + '</td><td class="n">' + num(r.taken) + '</td><td class="n">' + num(r.healed) + '</td></tr>').join('') + '</tbody></table>';
       h += '<div class="oc-sec"><h4>Found</h4>' + (o.items.length ? '<ul>' + o.items.map(i => '<li>' + itemLine(i) + '</li>').join('') + '</ul>' : '<p class="none">Nothing was found.</p>') + '</div>';
       if (o.levels.length) h += '<div class="oc-sec"><h4>Level up</h4><ul>' + o.levels.map(n => '<li class="oc-lv">Reached level ' + n + (when ? ' (' + esc(when) + ')' : '') + '</li>').join('') + '</ul></div>';
     }
@@ -796,7 +801,7 @@
     const kind = ref.split(':')[0], arg = ref.slice(kind.length + 1);
     if (kind === 'unit') {
       const f = F[arg]; if (!f) return null; const foe = f.side === 'foes';
-      let h = '<div class="h">' + esc(dn(f.key)) + (mine(f.key) ? ' <span class="tag">You</span>' : '') + (f.down ? ' <span class="tag dim">Down</span>' : '') + '</div>';
+      let h = '<div class="h">' + esc(dn(f.key)) + (f.line ? ' <small class="tip-line">' + esc(f.line) + '</small>' : '') + (mine(f.key) ? ' <span class="tag">You</span>' : '') + (f.down ? ' <span class="tag dim">Down</span>' : '') + '</div>';
       h += '<p class="m">' + (f.far_above ? SKULL + ' ' : '') + esc(lvText(f)) + (lvText(f) ? ' · ' : '') + (foe ? esc(f.condition) : Math.round(f.hp) + ' / ' + Math.round(f.max_hp) + ' hit points') + '</p>';
       if (foe) { if (f.look) h += '<p>' + esc(look(f)) + '</p>'; if ((f.marks || []).length) h += '<div class="k">Mutations</div><p>' + f.marks.map(m => '<b>' + esc(m.label) + '</b>' + (m.exclusive ? ' (Exclusive)' : '') + (m.slot ? ' (' + esc(m.slot.toLowerCase()) + ')' : '') + (m.text ? ': ' + esc(m.text) : '')).join('<br>') + '</p>'; if (f.intent && !f.down) h += '<div class="k">Next move</div><p>' + esc(intentText(f.intent)) + '</p>' + (f.intent.estimates || []).map(r => '<p class="m">' + esc(dn(r.key)) + ': about ' + range(r.lo, r.hi) + ', braced about ' + range(r.braced_lo, r.braced_hi) + '.</p>').join(''); }
       else { h += '<p>' + Math.round(f.mp) + ' / ' + Math.round(f.mp_max) + ' mana</p>'; const inc = incoming(f.key); if (inc.length) h += '<div class="k">Aimed at</div><p>' + inc.map(esc).join('<br>') + '</p>'; }

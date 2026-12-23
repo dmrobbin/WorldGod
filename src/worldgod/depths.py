@@ -269,8 +269,11 @@ def hunt_preview(world, content, person) -> dict:
     rank = rank_of(content, person)
     cfg = floor_cfg(content, rank)
     beats = costs.beats_of(content, "hunt_wild")
-    return {"rank": rank, "level": int(cfg["foe_level"]), "foes": 1, "pace": hunt_pace(content, rank), "search": costs.duration_label(beats, content), "beats": beats,
-            "biomass": float(content.config["depths"]["biomass_per_kill"].get(rank, 0.0)),
+    from . import xp_rules
+    level = int(cfg["foe_level"])
+    return {"rank": rank, "level": level, "foes": 1, "pace": hunt_pace(content, rank), "search": costs.duration_label(beats, content), "beats": beats,
+            "biomass": round(float(content.config["depths"]["biomass_per_kill"].get(rank, 0.0)) * xp_rules.punch_up_biomass(content, person, level), 2),   # what a win pays this monster, the punch-up bonus counted
+            "bonus_text": xp_rules.punch_up_text(xp_rules.punch_up_mult(content, person, level)),   # "x1.3 for beating a stronger foe" when the foe is above the monster
             "text": (_cfg(content).get("text") or {}).get("hunt") or "",
             "flee": "You can break off the fight on your turn, and nothing is lost."}
 
@@ -295,15 +298,19 @@ def finish_hunt(world, content, person, shift: dict, beat: int) -> None:
     from . import encounters, fall, wild
     rep, began = shift["rep"], shift["began"]
     rank = rank_of(content, person)
-    expected = wild.fight_xp(content, person, [rep], 1.0)   # what the fight will pay, before it changes the monster's level
+    expected, plain = wild.fight_xp_parts(content, person, [rep], 1.0)   # what the fight will pay, and what it would without the punch-up bonus: before it changes the monster's level
+    from . import xp_rules
+    biomass_mult = xp_rules.punch_up_biomass(content, person, rep["level"])   # the same multiplier on the bio-mass, for a foe above the monster
     rng = _random.Random(f"{world.seed}:depths-hunt:{person.id}:{began}:fight")
     winner = encounters.settle(world, content, person, rep, rng, "{name} finds {foe}.", underground=True)
-    result = {"foe": rep["label"], "rank": rep["rating"], "level": rep["level"], "beat": beat, "told": False, "xp": 0.0, "biomass": 0.0}
+    result = {"foe": rep["label"], "line_label": wild.line_tag(wild.line_label(content, rep.get("line") or ""), rep["label"]), "rank": rep["rating"], "level": rep["level"], "beat": beat, "told": False, "xp": 0.0, "biomass": 0.0}
     if winner == "party":
-        gained = float(content.config["depths"]["biomass_per_kill"].get(rep["rating"], 0.0))
+        gained = float(content.config["depths"]["biomass_per_kill"].get(rep["rating"], 0.0)) * biomass_mult
         if gained and person.power > 0:
             person.biomass += gained
         result.update(outcome="won", xp=round(expected, 2), biomass=round(gained, 2))
+        if expected > plain + 1e-9:
+            result.update(bonus=round(expected / plain, 2), bonus_text=xp_rules.punch_up_text(expected / plain))
         world.events.append(Event(cycle=beat, kind="depths", actor=person.id, action="hunt", text=f"{person.name} goes back to the rest area."))
     elif winner == "fled":
         result.update(outcome="fled")
@@ -463,6 +470,7 @@ def view(world, content, person) -> dict | None:
     why_evolve = sleeping.can_sleep(world, content, person, "depths", world.cycle + 1) if ready else ""
     next_day = next_refill(world, content, world.cycle)
     refill_beats = max(1, next_day - world.cycle)
+    from . import wild
     why_refill = refill_rest_refusal(world, content, person, world.cycle)
     deep = deepest_of(state)
     floors = []
@@ -482,7 +490,7 @@ def view(world, content, person) -> dict | None:
         "today": {"theme": theme.get("label", floor.theme), "rooms": total, "left": left, "cleared": max(0, total - left), "fights": len(fights), "done": bool(state.get("floor_cleared")) or not left,
                   "foe_level": int(cfg["foe_level"]), "refills": schedule.calendar_at(next_day, content).clock,
                   "run": costs.duration_label(max(1, instance_beats(content, left)), content)},
-        "warden": {**warden, "stage_label": warden["label"], "preview": f"{warden['label']}, rank {warden['rank']}, level {warden['level']}",
+        "warden": {**warden, "stage_label": warden["label"], "line_label": wild.line_tag(wild.line_label(content, warden["line"]), warden["label"]), "preview": f"{warden['label']}, rank {warden['rank']}, level {warden['level']}",
                    "leads_to": f"The {nxt} floor" if nxt else "The surface", "run": costs.duration_label(instance_beats(content, 1), content),
                    "beaten": rank in state["wardens"], "next_rank": nxt or ""},
         "hunt": {**hunt, "eligible": not why_hunt, "reason": why_hunt},
@@ -584,7 +592,10 @@ def finish_run(world, content, rec: dict) -> dict:
     if person is None or record.get("outcome") in ("refused", "closed"):
         record["reason"] = "; ".join(record.get("log", [])) or "the floor is closed"
         return record
-    gained = sum(float(content.config["depths"]["biomass_per_kill"].get(r, 0.0)) for r in record.get("kills", []))
+    from . import xp_rules
+    levels = record.get("kill_levels") or []
+    gained = sum(float(content.config["depths"]["biomass_per_kill"].get(r, 0.0)) * (xp_rules.punch_up_biomass(content, person, levels[i]) if i < len(levels) else 1.0)
+                 for i, r in enumerate(record.get("kills", [])))   # each foe beaten pays its rating's bio-mass, times the punch-up bonus for a foe above the monster
     if gained and person.power > 0:
         person.biomass += gained
     record["biomass"] = round(gained, 2)

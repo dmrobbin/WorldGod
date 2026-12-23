@@ -65,16 +65,18 @@
     const h = d.hunt, r = d.hunt_result;
     let res = '';
     if (r) {
-      const text = r.outcome === 'won' ? 'You brought down the ' + r.foe + ' (rank ' + r.rank + ', level ' + r.level + ').' : 'You broke off the fight with the ' + r.foe + ' and came back. Nothing was lost.';
-      res = '<div class="dp-result" role="status"><p class="src lab">Last hunt</p><p>' + esc(text) + '</p>' +
-        (r.outcome === 'won' ? '<dl class="facts"><dt>Experience</dt><dd>+' + esc(r.xp) + '</dd><dt>Bio-mass</dt><dd>+' + esc(r.biomass) + '</dd></dl>' : '') +
+      const line = r.line_label ? ' <small class="dp-line">\u00b7 ' + esc(r.line_label) + '</small>' : '';   // the monster line, when the foe's own name does not say it
+      const text = r.outcome === 'won' ? 'You brought down the ' + r.foe : r.outcome === 'fled' ? 'You broke off the fight with the ' + r.foe : 'The ' + r.foe + ' beat you';
+      const tail = r.outcome === 'won' ? ' (rank ' + r.rank + ', level ' + r.level + ').' : r.outcome === 'fled' ? ' and came back. Nothing was lost.' : '.';
+      res = '<div class="dp-result" role="status"><p class="src lab">Last hunt</p><p>' + esc(text) + line + esc(tail) + '</p>' +
+        (r.outcome === 'won' ? '<dl class="facts"><dt>Experience</dt><dd>+' + esc(r.xp) + (r.bonus_text ? ' <small class="dp-bonus">(' + esc(r.bonus_text) + ')</small>' : '') + '</dd><dt>Bio-mass</dt><dd>+' + esc(r.biomass) + '</dd></dl>' : '') +
         '<div class="acts"><button type="button" class="btn" data-dp-hunt-read="1">Go on</button></div></div>';
     }
     $('depthsHunt').innerHTML = res +
       (h.text ? '<p>' + esc(h.text) + '</p>' : '') +
       '<dl class="facts"><dt>You find</dt><dd>one foe: rank ' + esc(h.rank) + ', level ' + esc(h.level) + '</dd>' +
       '<dt>The search</dt><dd>about ' + esc(h.search) + '</dd>' +
-      '<dt>A win gives</dt><dd>experience and ' + esc(h.biomass) + ' bio-mass</dd></dl>' +
+      '<dt>A win gives</dt><dd>experience and ' + esc(h.biomass) + ' bio-mass' + (h.bonus_text ? ' <small class="dp-bonus">(' + esc(h.bonus_text) + ')</small>' : '') + '</dd></dl>' +
       '<p class="hint">' + esc(h.flee) + ' You can hunt as often as you like: it only costs time.</p>' +
       '<div class="acts">' + button('Hunt one foe', 'data-dp-go="hunt"', !h.eligible, h.reason, false) + '</div>' +
       (!h.eligible && h.reason ? '<p class="reason">' + esc(h.reason.charAt(0).toUpperCase() + h.reason.slice(1)) + '.</p>' : '');
@@ -82,19 +84,20 @@
 
   function drawWarden(d) {
     const w = d.warden, a = d.actions.warden;
+    const wline = w.line_label ? ' <small class="dp-line">\u00b7 ' + esc(w.line_label) + '</small>' : '';   // the monster line, when the stage's own name does not say it
     if (w.beaten) {
       const next = d.floors.find(f => f.rank === w.next_rank);
       $('depthsWarden').innerHTML =
-        '<p class="dp-warden"><b>' + esc(w.stage_label) + '</b> <span class="tag done">beaten</span> <span class="tag dim">rank ' + esc(w.rank) + '</span> <span class="tag dim">level ' + esc(w.level) + '</span></p>' +
+        '<p class="dp-warden"><b>' + esc(w.stage_label) + '</b>' + wline + ' <span class="tag done">beaten</span> <span class="tag dim">rank ' + esc(w.rank) + '</span> <span class="tag dim">level ' + esc(w.level) + '</span></p>' +
         '<p class="hint">You beat this warden. The way down is open, and there is no need to face the warden again.</p>' +
         (next && next.state === 'reached' ? '<div class="acts">' + button('Walk to the ' + next.rank + ' rest area (' + next.walk + ')', 'data-dp-travel="' + esc(next.rank) + '"', !next.eligible, next.reason, false) + '</div>' : '');
       return;
     }
     $('depthsWarden').innerHTML =
-      '<p class="dp-warden"><b>' + esc(w.stage_label) + '</b> <span class="tag dim">rank ' + esc(w.rank) + '</span> <span class="tag dim">level ' + esc(w.level) + '</span></p>' +
+      '<p class="dp-warden"><b>' + esc(w.stage_label) + '</b>' + wline + ' <span class="tag dim">rank ' + esc(w.rank) + '</span> <span class="tag dim">level ' + esc(w.level) + '</span></p>' +
       '<p class="hint">The warden keeps the way down. Beat it and ' + esc(w.leads_to.replace(/^The /, 'the ')) + ' opens. It fights alone, you cannot leave once the door shuts, and a loss is a fall: your fate goes to the wheel. You may try as often as you live to.</p>' +
       (sure
-        ? '<div class="dp-sure" role="group" aria-label="Face the warden"><p><b>Face the ' + esc(w.stage_label) + '</b> (rank ' + esc(w.rank) + ', level ' + esc(w.level) + ')?</p><div class="acts">' +
+        ? '<div class="dp-sure" role="group" aria-label="Face the warden"><p><b>Face the ' + esc(w.stage_label) + '</b>' + wline + ' (rank ' + esc(w.rank) + ', level ' + esc(w.level) + ')?</p><div class="acts">' +
           button('Face it', 'data-dp-go="warden"', !a.eligible, a.reason, true) + button('Not yet', 'data-dp-no="1"', false, '', false) + '</div></div>'
         : '<div class="acts">' + button('Face the warden', 'data-dp-sure="1"', !a.eligible, a.reason, false) + '</div>') +
       (!a.eligible && a.reason ? '<p class="reason">' + esc(a.reason) + '</p>' : '');

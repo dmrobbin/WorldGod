@@ -50,6 +50,7 @@ player sleeps), then a wake-up report shows the new stage, stats, skills and par
 | **L4** | The Evolve action, the part choice, the day's sleep and wake-up report; save format 11 for the Depths' state (old saves load) | built (section 4b) |
 | **L5a** | Rest until the floors refill | built (section 4c) |
 | **L5b** | Walk back to any floor reached; a hunt of one foe from the rest area | built (section 4d) |
+| **XP-up** | A kill pays more for a foe above the player (players only); a foe shows its monster line | built (section 4e) |
 
 ## 3. L1: line-monster rooms (built)
 
@@ -317,6 +318,40 @@ at level 6 or more and the E floor's fights (pace 1.0, level 5 foes) are lethal 
 
 
 
+## 4e. XP-up: a kill pays more for a foe above you, and a foe shows its line (built)
+
+Two changes from Daryl's playtest. The rule itself is general (MONSTERS_G12.md 3.8, "Punching up"); this is how it reaches the Depths and what the page shows.
+
+**The punch-up bonus** (`xp_rules.punch_up_mult`, config `xp.punch_up: {enabled: true, per_level: 0.10, max: 2.0, players_only: true, biomass: true}`). A kill pays times `1 + 0.10 x (foe level - your level)` when the foe is the higher, never more than x2.0 (ten levels or more
+above). The multiplier is 1.0 at or below your level (the existing over-level penalty, `wild.hunt.xp_gap`, stays as it was: it is a separate rule for foes far below). Table: 0 above x1.0, 3 above x1.3, 6 above x1.6, 10 above x2.0, 15 above x2.0.
+- **Players only.** `players_only: true` means only a person with `controlled_by` set (the player's own character, a human or a monster) gets it. CPU people, a companion in the player's party and every CPU in the world are paid as before.
+- **Per member, after the split** (Daryl's decision). A hunt's pool is divided among the party first (`encounters.settle`: `fight_xp / n`), and the bonus rides on each member's own share by comparing that member's level with the foe's, not the party's best level
+  (`wild.fight_xp_parts(content, who, members, share)` is called for each member). A dungeon run does the same per foe killed per member (`expedition.run`: `f.xp / len(sharers)`, then each member's own multiplier).
+- **Which foe level.** A hunt: the level the creature is met at (`rep["level"]`), each foe of a group at its own level. A line room (every Depths floor, a warden, a line's room in an ordinary dungeon): the room's `level`. A **flat-stat room** (an ordinary dungeon's monster, which has no level of its own): the level the fight screen
+  shows it at, the dungeon's rank in a line-up (`wild.RATING_LEVEL`: F 1, E 3, D 6, C 10, B 15, A 22). That keeps the bonus consistent with the number the player sees, and it makes the bonus small for ordinary dungeons; a stronger reading (`xp.tier_rule.rank_level`: F 2, E 8, D 16, C 28, B 42, A 60) is one line if Daryl wants it
+  (flagged). With the tier rule on, a fight pays at most `cap_levels` levels in all, and the bonus rides on what the cap leaves (a hunt: each foe's bonus on the capped total; a dungeon room: the average multiplier over the foes beaten in that fight). Off or on, the bonus works the same way.
+- **Bio-mass.** A monster player's bio-mass from a kill is multiplied the same way (`biomass: true`): the Depths floor and the warden by each foe's level (`record["kill_levels"]`, kept beside `kills`), a Depths hunt by the foe's level. The hunt card's "A win gives" line shows the bio-mass a win would pay *this* monster
+  (the bonus counted) and the note; it says "0.65 bio-mass (x1.3 for beating a stronger foe)" for a level 3 monster hunting a level 6 foe.
+- **Where it shows** (`xp_rules.punch_up_text`: "x1.3 for beating a stronger foe", with the real multiplication sign): the fight's conclusion (a small green note under XP: `outro_of` reads `rewards["bonus"]`), the run card (Experience "132.1 (x1.2 for beating a stronger foe)" and the line "You got 132 experience (x1.2 ...) and 3.6 bio-mass"), and the Depths hunt result
+  ("+43.76 (x1.3 for beating a stronger foe)"). For a run the multiplier shown is the run's total experience over what it would have been without the bonus (the average over the foes beaten); the record keeps `xp_bonus` ({id: experience the bonus added}) only when there was one, so a world with no bonus keeps its run records as they were (the dungeon digest holds).
+
+**The line beside a foe's name.** A line creature is named only by its stage ("Hatchling"), so the page now shows its line small and muted next to it: "Hatchling  SERPENT LINE", "Larva  MARROW BROOD". It is a field on the combatant (`Combatant.line`, set in `wild.combatant_of_wild` and `combatant_of_stage` from the line's `label`)
+that the fight tape's line-up and summon events carry as `line`, only when the stage's name does not already say it (`wild.line_tag`: skipped when the line's name is inside the creature's name or the other way about: "Blue slime" in the Blue slime line, "Zombie hunk" in Zombie, "Spirit" in Undead spirit, "Skeleton knight B" in Skeleton).
+Everything that builds a line creature gets it: roadside hunts, line rooms in ordinary dungeons, the Depths' floors, wardens and hunts, summoned drones. It is shown in: the VS screen's foe box, the foe cards, the hover tip, the line-up line and the line-up card in the log, the conclusion's "Brought down ...", the Depths hunt result and warden preview and confirmation, and the
+"fight or retreat" prompt of an unmapped dungeon room (`prompt["lines"]` parallel to `foes`; not covered by a test, no screenshot). **Not** in every combat log line ("Bloop strikes Hatchling: missed"), which would only crowd them; not in the hunt preview (the foe is not drawn until the search is over); and the run summary names no foes, so there is nothing to add there.
+Your own side has none. A foe far beyond you still shows its line (its name says no more than it did).
+
+**Files.** `xp_rules.py` (`punch_up_mult`, `punch_up_biomass`, `punch_up_text`), `wild.py` (`fight_xp_parts`, `foe_level_of`, `line_label`, `line_tag`, the line on the combatants), `encounters.py`, `expedition.py`, `depths.py` (hunt result and preview, run bio-mass, warden `line_label`), `combat.py` (`Combatant.line`, `set_rewards(bonus=)`, the conclusion's `xp_bonus`
+and `xp_bonus_text`, `finished[].line`), `runsummary.py`, `content.py` (validates `xp.punch_up`), `content/config.yaml`, and the page (`screen_combat.js`, `screen_depths.js`, `screen_dungeons.js`, `player.css`). Tests: `tests/test_xp_up.py` (26). No save change (format stays 11): the new keys are in records and events only.
+
+**Flags for Daryl.**
+- **Flat-stat dungeon foes** get their bonus from the level the fight screen shows (rank E is level 3, D 6, C 10), so an ordinary dungeon pays a small bonus (a level 3 character in a rank D dungeon: x1.3). The Depths' line rooms and hunts use real stage levels and pay more. If you want the ordinary dungeons to reward punching up as much, switch the flat monsters to `xp.tier_rule.rank_level` (E 8, D 16, C 28): a one-line change in `expedition.foe_level`.
+- **The bonus compounds with the Depths' own pace.** A hunt's foe is at the floor's foe level whatever the monster's level, so a low-level monster hunting a higher floor gets the bonus on foes made easier by the hunt pace (F 0.4, E/D/C 0.8). The cap (x2.0 at ten levels) keeps it bounded; a monster four levels under the floor hunts for x1.4.
+- **Hunts are unlimited**, so the bonus makes hunting a floor above your level the fastest way to level (measured in the L5b playthrough: hunting is won 99% of the time). If that is too good, lower `per_level` or `max`, or the hunt pace on E, D and C.
+- **Players only for now** (`players_only: true`): turn it off to give the same bonus to CPU people (companions, the world's adventurers), which would move the digests.
+- **Not covered:** the "fight or retreat" prompt of an unmapped dungeon room carries `lines` (code, no test, not on a screenshot); the labyrinths are mapped, so the Depths never ask it.
+
+
 ## 5. Flags: hard, unclear, or needing Daryl
 
 1. **Bio-mass (resolved in L3).** Daryl adopted `biomass_per_kill`: a foe beaten on a floor gives F 0.5, E 1, D 2, C 3 (config `depths.biomass_per_kill`; the Depths only, the world's
@@ -398,3 +433,4 @@ at level 6 or more and the E floor's fights (pace 1.0, level 5 foes) are lethal 
   (age `d3d61287fe23bed5`, dungeon `19841776b9375e8e` cleared at 792, LOD `e47470070481e89c`, wild `718c0aad65f30dd0`). Tests: `test_rest_refill.py` (8). Screenshots: `refill_fresh|ready|resting|after_1280.png` and `_1024.png`.
   Full suite after the final edits (RUN_SLOW=1, 14 shards, PyPy): 2,783 passed, 2 skipped, 1 failed: the known `test_adventuring::test_a_full_age_with_guilds_and_adventurers_keeps_every_ledger`.
 - **2026-12-22, L5b built (uncommitted, after L5a `7b829f2`).** Walk back to any floor reached, and a one-foe Hunt from the rest area (section 4d); the Rest panel's "Unavailable" reasons now sit under their own buttons. Digests held on PyPy and CPython 3.13 after the last edit (age `d3d61287fe23bed5`, dungeon `19841776b9375e8e` cleared at 792, LOD `e47470070481e89c`, wild `718c0aad65f30dd0`). Tests: `test_depths_walk_hunt.py` (14) new; `test_depths.py` and `test_monster_player.py` updated (the goals are floor, warden, hunt). Screenshots (1280 and 1024, `...\Temp\to\l3\shots\`): `floorbar`, `hunt_preview`, `walking`, `walked_back`, `hunt_fight`, `hunt_result`. Full suite after the final edits (RUN_SLOW=1, 14 shards, PyPy): 2,797 passed, 2 skipped, 1 failed: the known `test_adventuring::test_a_full_age_with_guilds_and_adventurers_keeps_every_ledger`. The scripted playthrough with hunts and walking back is in section 4d.
+- **2026-12-23, XP-up built (uncommitted, after L5b `fdbe180`).** The punch-up bonus (players only, per member after the split, bio-mass too) and the monster line beside a foe's name (section 4e; MONSTERS_G12.md 3.8). Digests held on PyPy and CPython 3.13 after the last edit (age `d3d61287fe23bed5`, dungeon `19841776b9375e8e` cleared at 792, LOD `e47470070481e89c`, wild `718c0aad65f30dd0`): the first try moved the dungeon digest, because the run record gained an empty `xp_bonus` key, which that digest hashes; the key is now kept only when a bonus was paid. Tests: `test_xp_up.py` (26) new. Screenshots (1280 and 1024, `...\Temp\to\l3\shots\`): `line_vs`, `line_fight`, `line_tip` (1280 and 1024), `hunt_preview_bonus`, `hunt_bonus_outro`, `hunt_bonus_result`, `floor_bonus_outro`, `run_summary_bonus`. Full suite after the final edits (RUN_SLOW=1, 14 shards, PyPy): 2,823 passed, 2 skipped, 1 failed: the known `test_adventuring::test_a_full_age_with_guilds_and_adventurers_keeps_every_ledger`.

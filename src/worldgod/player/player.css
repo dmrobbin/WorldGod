@@ -1508,3 +1508,10 @@ li[aria-selected="true"] > .ct-row { border-color: var(--line-hi); border-left-c
 #depthsSleep .dp-act { display: grid; gap: var(--s1); }
 .dp-result { border: 1px solid var(--line); border-left: 3px solid var(--good); padding: var(--s3); margin-bottom: var(--s3); background: var(--panel-solid); display: grid; gap: var(--s2); }
 .dp-result p { margin: 0; }
+
+/* the monster line beside a foe's name (the stage alone, "Hatchling", does not say what kind of creature it is) and the note on experience the punch-up rule multiplied */
+#view-combat .vs-line { display: block; margin-top: 2px; color: var(--muted); font: 600 var(--fs-label) var(--mono); letter-spacing: .04em; text-transform: uppercase; }
+#view-combat .unit .top .ln { color: var(--muted); font: 600 var(--fs-label) var(--mono); letter-spacing: .04em; text-transform: uppercase; }
+.tip-line, .dp-line { color: var(--muted); font-weight: 500; }
+.oc-bonus, .dp-bonus, .run-bonus { color: var(--good); font-weight: 600; }
+.oc-stats .oc-bonus { display: block; }

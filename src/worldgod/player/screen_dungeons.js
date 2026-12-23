@@ -258,6 +258,8 @@
       '<p class="muted">' + esc(a.label) + ' passed (' + esc(a.from) + ' to ' + esc(a.to) + ').</p>' +
       ((a.news || []).length ? '<ul class="away-news">' + a.news.map(n => '<li>' + esc(n) + '</li>').join('') + '</ul>' : '<p class="muted">Nothing of note happened.</p>');
   }
+  // the note beside experience the punch-up rule multiplied ("x1.3 for beating a stronger foe"), empty when it did not apply
+  const bonusHtml = s => s.xp_bonus_text ? ' <small class="run-bonus">(' + esc(s.xp_bonus_text) + ')</small>' : '';
   // The result of a run the character led: a dialog with what it paid, who fell or was hurt, and the next rank. No hit points, no power.
   function runCardHtml(s) {
     const r = s.rooms || {}, ch = s.chests || {};
@@ -265,7 +267,7 @@
       const who = list => list && list.length ? esc(list.join(', ')) : 'Nobody';
       return '<h3 class="window-head" id="runTitle">' + esc(s.title || s.dungeon) + '</h3>' +
         '<p class="muted">' + esc(s.dungeon) + ' · ' + esc(r.cleared || 0) + ' of ' + esc(r.seen || 0) + ' rooms cleared</p>' +
-        '<dl class="facts"><dt>Experience</dt><dd>' + esc(WG.trimNumber(s.xp || 0)) + '</dd>' +
+        '<dl class="facts"><dt>Experience</dt><dd>' + esc(WG.trimNumber(s.xp || 0)) + bonusHtml(s) + '</dd>' +
         '<dt>Bio-mass</dt><dd>' + esc(WG.trimNumber(s.biomass || 0)) + '</dd>' +
         '<dt>Fell</dt><dd>' + who(s.fell) + '</dd>' +
         '<dt>Hurt</dt><dd>' + who(s.hurt) + '</dd></dl>' + awayHtml(s.away);
@@ -281,7 +283,7 @@
     return '<h3 class="window-head" id="runTitle">' + esc(s.title || s.dungeon) + '</h3>' +
       '<p class="muted">' + esc(s.dungeon) + (s.rank ? ', rank ' + esc(s.rank) : '') + ' · ' + esc(r.cleared || 0) + ' of ' + esc(r.seen || 0) + ' rooms cleared</p>' +
       '<dl class="facts"><dt>Coin</dt><dd>' + esc(WG.coin(s.coin || 0)) + ' coin</dd>' +
-      '<dt>Experience</dt><dd>' + esc(WG.trimNumber(s.xp || 0)) + '</dd>' +
+      '<dt>Experience</dt><dd>' + esc(WG.trimNumber(s.xp || 0)) + bonusHtml(s) + '</dd>' +
       '<dt>Loot</dt><dd>' + loot + '</dd>' +
       '<dt>Chests</dt><dd>' + chests + '</dd>' +
       '<dt>Fell</dt><dd>' + names(s.fell) + '</dd>' +

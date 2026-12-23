@@ -296,6 +296,11 @@ tier is the tier of its level; a character's tier is the tier of their **total l
 group's foes add up inside that cap. Replaces `xp_by_rating` and `xp_gap` for hunts and the per-monster `xp` of dungeons (a dungeon's room XP becomes
 the foes' tiers). Behind `xp.tier_rule.enabled`.
 
+**Punching up (XP-up, built).** A kill pays times `1 + per_level x (foe level - the fighter's own level)` when the foe is the higher, up to `max` (config `xp.punch_up`: `enabled: true`, `per_level: 0.10`, `max: 2.0`, `players_only: true`, `biomass: true`): a foe 3 levels above pays x1.3, 6 above x1.6, 10 or more x2.0. At or below your level it is
+1.0, and the over-level penalty (`wild.hunt.xp_gap`) is a separate rule that stays as it was. **Players only for now**: only a person with `controlled_by` set gets it; CPU people, companions in a player's party and the world's own hunters are paid as before (so the digests hold). It applies to hunts (`wild.fight_xp_parts`), ordinary dungeon rooms (`expedition`), the Depths'
+floors, wardens and hunts, with the tier rule on or off (with it on, the bonus rides on what the one-level cap leaves). **Each member of a party is compared by themselves**, to their own share after the pool is divided (Daryl), not to the party's best level. A monster player's bio-mass from a kill is multiplied the same way. The page says it where a result shows experience: "x1.3 for beating a stronger foe" (fight conclusion, run card,
+Depths hunt card). Details, the choice of foe level for flat-stat rooms, and tests: docs/LABYRINTHS.md 4e.
+
 ### 3.9 Coin that keeps pace (without printing it)
 
 The world's coin is closed, so wild kills do not mint coin. Instead **drops follow tier**: a tier's creatures drop that tier's material (the

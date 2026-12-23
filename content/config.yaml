@@ -236,6 +236,13 @@ xp:                        # experience rules that follow the ladder (docs/MONST
     shares: {above: 1.0, same: 0.35, below1: 0.10, below2: 0.02}   # of one level's cost, for a foe a tier or more above, of the same tier, one below, two or more below
     cap_levels: 1.0        # a fight pays at most this many levels' cost to one person, however many foes it had
     rank_level: {F: 2, E: 8, D: 16, C: 28, B: 42, A: 60}   # the level taken for a flat-stat dungeon monster of this rank (its tier is the higher of the rank's and this level's)
+  punch_up:                # a kill pays more when the foe is above the fighter's own level: times 1 + per_level for each level of the gap, up to max (xp_rules.punch_up_mult). Each member of a party is compared by themselves,
+                           # to the share they are paid after it is divided. Works with the tier rule on or off; the over-level penalty (wild.hunt.xp_gap) is a separate rule for foes far below
+    enabled: true
+    per_level: 0.10        # a foe 3 levels above pays 1.3 times
+    max: 2.0               # the most a kill is multiplied by (10 levels above)
+    players_only: true     # only a player's own character gets it; CPU people, companions and the world's own hunters are paid as before
+    biomass: true          # a monster player's bio-mass from a kill (config depths.biomass_per_kill) is multiplied the same way
 
 map:
   width: 20                 # zones across the map

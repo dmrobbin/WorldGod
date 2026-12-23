@@ -173,6 +173,18 @@ def _build_template(content, line_id: str, stage_index: int, level: int):
     return made
 
 
+def line_label(content, line_id: str) -> str:
+    """The name of a monster line as the page shows it beside a creature's own name ("Serpent line", "Marrow brood"), from the line's `label`."""
+    return str((content.monsters.get(line_id) or {}).get("label") or "")
+
+
+def line_tag(label: str, name: str) -> str:
+    """The line's label to show next to a creature called `name`, or "" when the name already says it ("Blue slime" in the Blue slime line, "Zombie hunk" in the
+    Zombie line, "Spirit" in the Undead spirit line: the one holds the other)."""
+    n, l = (name or "").lower(), (label or "").lower()
+    return "" if not l or not n or l in n or n in l else label
+
+
 def combatant_of_wild(content, kind_id: str, key: str, name: str, side: str = "foes", level: int | None = None, pace: float | None = None, stage: str | None = None):
     """A wild creature as a fighter: its entry's line stage at `level` (the stage's own level when none is given), built as a line monster is (`_template`), with
     its hit points, blow and abilities times `pace` (config wild.hunt.pace, 1.0: in full). `stage` is another stage of the entry's line (an elder's
@@ -183,6 +195,7 @@ def combatant_of_wild(content, kind_id: str, key: str, name: str, side: str = "f
     pace = hunt_cfg(content)["pace"] if pace is None else pace
     c = copy.deepcopy(_template(content, line_id, index, level))
     c.key, c.name, c.side = key, name, side
+    c.line = line_label(content, line_id)
     c.max_hp *= pace
     c.hp = c.max_hp
     c.attack *= pace
@@ -199,6 +212,7 @@ def combatant_of_stage(content, line_id: str, stage_id: str, key: str, name: str
     level = max(1, int((stages[index].get("requires") or {}).get("level", 1))) if level is None else max(1, int(level))
     c = copy.deepcopy(_template(content, line_id, index, level))
     c.key, c.name, c.side = key, name, side
+    c.line = line_label(content, line_id)
     return c
 
 
@@ -485,12 +499,26 @@ def stage_drops(content, line_id: str, stage_id: str, rating: str) -> dict:
     return {}
 
 
-def fight_xp(content, person, members: list, share: float) -> float:
-    """What a won fight against these creatures (the lead and its adds) pays one hunter before it is shared: each one's kill_xp times the group's reward share.
-    With the tier rule on, a fight pays at most `xp.tier_rule.cap_levels` levels in all."""
+def foe_level_of(content, rep: dict) -> int:
+    """The level a creature is met at: the representative's own, else its stage's."""
+    return int(rep.get("level") or stage_level(content, rep["kind"], rep.get("stage")))
+
+
+def fight_xp_parts(content, person, members: list, share: float) -> tuple:
+    """(what a won fight pays this hunter, what it would pay without the punch-up bonus). Each creature's kill_xp is multiplied by `xp_rules.punch_up_mult` for its own
+    level against the hunter's own, after the group's reward share (and, by the caller, after the pool is divided among the party, so each member is compared by themselves).
+    With the tier rule on, the fight pays at most `xp.tier_rule.cap_levels` levels in all, and the bonus rides on what the cap leaves."""
     from . import xp_rules
-    total = sum(kill_xp(content, person, m) for m in members) * share
-    return min(total, xp_rules.cap(content, person)) if xp_rules.tier_rule_on(content) else total
+    kills = [(kill_xp(content, person, m), xp_rules.punch_up_mult(content, person, foe_level_of(content, m))) for m in members]
+    base = sum(k for k, _ in kills) * share
+    scale = min(1.0, xp_rules.cap(content, person) / base) if xp_rules.tier_rule_on(content) and base > 0 else 1.0
+    return sum(k * m for k, m in kills) * share * scale, base * scale
+
+
+def fight_xp(content, person, members: list, share: float) -> float:
+    """What a won fight against these creatures (the lead and its adds) pays one hunter before it is shared: each one's kill_xp times the group's reward share, times the
+    punch-up bonus for a foe above the hunter (players only: xp_rules.punch_up_mult). With the tier rule on, a fight pays at most `xp.tier_rule.cap_levels` levels in all."""
+    return fight_xp_parts(content, person, members, share)[0]
 
 
 def drops_of(content, rep: dict) -> dict:

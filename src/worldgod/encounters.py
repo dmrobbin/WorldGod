@@ -98,8 +98,12 @@ def settle(world, content, person, rep: dict, rng, intro: str, underground: bool
         # dungeon's coin: experience and the materials a creature leaves. A party does not earn more for being bigger, it shares.
         earners = [who for who in [person, *mates] if who is person or result.hp.get(who.id, 1.0) > 0]
         n = len(earners)
+        bonus: dict = {}   # who got the punch-up bonus, and by how much (xp_rules.punch_up_mult): each member is compared by themselves, to their own share
         for who in earners:
-            gained[who.id] = wild.fight_xp(content, who, members, share) / n
+            total, plain = wild.fight_xp_parts(content, who, members, share)
+            gained[who.id] = total / n
+            if total > plain + 1e-9:
+                bonus[who.id] = total / plain
             from .cycle import queue_xp
             queue_xp(world, content, who.id, gained[who.id], None, 1.0)  # the player's own share is paid at once; a companion's waits for the action tick
         found: dict = {}
@@ -123,7 +127,7 @@ def settle(world, content, person, rep: dict, rng, intro: str, underground: bool
             if n > 1:
                 text += f", shared among {n}"
         _say(world, person, text + ".")
-        combat.set_rewards(live, content, {w.id: w for w in [person, *mates]}, gained, items=mine)
+        combat.set_rewards(live, content, {w.id: w for w in [person, *mates]}, gained, items=mine, bonus=bonus)
     elif result.winner == "foes":
         if not underground:
             wild.note(world, content, person.region, rep["kind"], rec["growth_kill"], won=True)
