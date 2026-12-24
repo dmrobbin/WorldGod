@@ -16,7 +16,7 @@
 
   function statRow(s) {
     const cls = !s.changed ? 'same' : s.notable ? 'up' : 'quiet';
-    return '<li class="lv-row ' + cls + '"><span class="lv-k" title="' + esc(s.name) + '">' + esc(s.id) + '</span><span class="lv-n">' + esc(s.name) + '</span>' +
+    return '<li class="lv-row ' + cls + '"><span class="lv-k" title="' + esc(s.name) + '">' + esc(s.id) + '</span><span class="lv-n">' + esc(s.name) + ' ' + WG.growthTag(s) + '</span>' +
       '<span class="lv-v">' + esc(num(s.from)) + ARROW + '<b>' + esc(num(s.to)) + '</b> <span class="lv-d">(' + esc(signed(s.change)) + ')</span></span></li>';
   }
   function vitalRow(label, c) {

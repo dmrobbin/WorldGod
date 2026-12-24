@@ -83,6 +83,12 @@
   WG.isMonster = function () { const c = WG.state && WG.state.character; return !!(c && c.kind === 'monster'); };
   WG.kindText = function (c) { return c && c.species ? c.species.stage_label : WG.pretty(c ? c.cls : ''); };   // "Drone" for a monster, "Swordsman" for a human
   WG.kindWord = function () { return WG.isMonster() ? 'Species' : 'Class'; };
+  // A stat's growth grade (F to A: how fast it grows a level, playerview.growth_grades) as a small chip; the exact rate is in the tooltip and the spoken label.
+  WG.growthTag = function (s) {
+    if (!s || !s.grade) return '';
+    const said = 'growth grade ' + s.grade + ', about ' + s.rate + ' a level';
+    return '<span class="tag dim grow-' + WG.esc(s.grade) + '" title="Grows about ' + WG.esc(s.rate) + ' a level" aria-label="' + WG.esc(said) + '">' + WG.esc(s.grade) + '</span>';
+  };
   // A player's monster is underground until it has beaten the last warden (state.depths, depths.view); the Depths view stays up until the emergence screen has been read.
   WG.isBelow = function () { const d = WG.state && WG.state.depths; return !!(d && !d.emerged); };
   WG.inDepths = function () { const d = WG.state && WG.state.depths; return !!(d && (!d.emerged || !d.told)); };

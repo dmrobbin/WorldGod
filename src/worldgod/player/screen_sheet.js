@@ -38,8 +38,8 @@
           ' <span class="muted">(' + num(Math.ceil(n.xp.to_next)) + ' to level ' + num(n.level + 1) + ')</span>') + '</dd>' +
         '</dl></div>' +
         '<div class="window-body"><h3 class="cmd-group-t">Stats</h3>' +
-        '<table class="stats"><thead><tr><th scope="col">Stat</th><th scope="col">Base</th><th scope="col">Effective</th></tr></thead><tbody>' +
-        Object.keys(STAT_NAMES).map(k => '<tr><th scope="row">' + esc(STAT_NAMES[k]) + ' <span class="muted">' + k + '</span></th>' +
+        '<table class="stats"><thead><tr><th scope="col">Stat</th><th scope="col">Growth</th><th scope="col">Base</th><th scope="col">Effective</th></tr></thead><tbody>' +
+        Object.keys(STAT_NAMES).map(k => '<tr><th scope="row">' + esc(STAT_NAMES[k]) + ' <span class="muted">' + k + '</span></th><td>' + WG.growthTag(n.stats[k]) + '</td>' +
           '<td class="num">' + num(n.stats[k].base) + '</td><td class="num">' + num(n.stats[k].effective) + '</td></tr>').join('') +
         '</tbody></table></div>' +
         // Equipment has its own window now (screen_equip.js). Here: what the next rank needs, and the conditions that hold on the character.

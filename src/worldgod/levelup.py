@@ -112,8 +112,10 @@ def record(world, content, person_id: str) -> dict | None:
     skills = [row(s) for s in after["skills"] if s in content.skills]
     skills.sort(key=lambda r: (not r["new"], r["level"], r["label"]))   # the new ones first, then in the order they are learned
     levels = after["level"] - before["level"]
+    from .playerview import growth_grades
+    growth = growth_grades(content, person)   # the grades the character grows on now
     return {"name": person.name, "class": after["cls"], "class_label": _kind_label(content, person, after["cls"]),
             "level_from": before["level"], "level_to": after["level"], "levels": levels, "beat": found["beat"],
-            "stats": [{"id": s, "name": STAT_NAMES[s], **_change(before["stats"][s], after["stats"][s], levels)} for s in STAT_ORDER],
+            "stats": [{"id": s, "name": STAT_NAMES[s], **growth.get(s, {}), **_change(before["stats"][s], after["stats"][s], levels)} for s in STAT_ORDER],
             "hp": _change(before["hp"], after["hp"]), "mp": _change(before["mp"], after["mp"]),
             "skills": skills, "new_skills": new_ids}

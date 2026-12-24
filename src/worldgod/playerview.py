@@ -181,6 +181,25 @@ def species_of(content, person) -> str | None:
     return monster_player.species_name(content, person) if monster_player.is_monster(person) else None
 
 
+def growth_grades(content, person) -> dict:
+    """How fast each stat grows a level, as the F to A grade a class sheet uses: {stat: {"grade", "rate"}}. Read from what a level-up actually grows on
+    (monsters.person_growth_class: a human's class, a monster's category times its stage's scale). A monster's rate often falls between two letters
+    (B times 0.812 is 0.81 a level); it shows as the nearest letter on a ratio scale, and "rate" carries the exact number."""
+    import math
+    from .monsters import person_growth_class
+    rates = content.config["character"]["grade_rate"]
+    grades = person_growth_class(content, person).get("grades") or {}
+    out = {}
+    for stat in STATS:
+        g = grades.get(stat)
+        if g is None:
+            continue
+        rate = float(rates[g]) if isinstance(g, str) else float(g)
+        letter = g if isinstance(g, str) else min(rates, key=lambda k: abs(math.log(max(rate, 1e-6) / rates[k])))
+        out[stat] = {"grade": letter, "rate": round(rate, 2)}
+    return out
+
+
 def numbers(world, content, person) -> dict:
     from . import journal
     fighter = combatant_of_person(world, person)
@@ -189,6 +208,7 @@ def numbers(world, content, person) -> dict:
     start, nxt = xp_to_reach(person.level, cfg), (None if top else xp_to_reach(person.level + 1, cfg))
     pool = max_mana(content, person, world)
     held = reserved(world, person)
+    growth = growth_grades(content, person)
     return {
         "level": person.level, "class": person.cls, "rank": person.rank, "species": species_of(content, person), "power": round(person.power, 1),
         "coin": round(person.wealth, 1), "consumables": consumables(content, person), "pack": pack(world, content, person),
@@ -198,7 +218,7 @@ def numbers(world, content, person) -> dict:
         "xp": {"now": round(person.xp, 1), "level_start": round(start, 1), "next": None if nxt is None else round(nxt, 1),
                "to_next": None if nxt is None else round(max(0.0, nxt - person.xp), 1),
                "share": None if nxt is None else round(min(1.0, max(0.0, (person.xp - start) / (nxt - start))), 3)},
-        "stats": {s: {"base": round(person.stats.get(s, 0.0), 1), "effective": round(effective_stat(world, person, s), 1)} for s in STATS},
+        "stats": {s: {"base": round(person.stats.get(s, 0.0), 1), "effective": round(effective_stat(world, person, s), 1), **growth.get(s, {})} for s in STATS},
         "combat": {"attack": round(fighter.attack, 1), "armour": round(fighter.armour, 1), "ward": round(fighter.ward, 1),
                    "speed": round(fighter.speed, 1), "might": round(fighter.might, 2), "dodge": round(fighter.dodge, 3),
                    "crit_chance": round(fighter.crit_chance, 3), "crit_damage": round(fighter.crit_damage, 2),
