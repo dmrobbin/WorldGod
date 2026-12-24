@@ -117,6 +117,7 @@ def settle(world, content, person, rep: dict, rng, intro: str, underground: bool
         standing_allies = [a.key for a in (arena.get("allies") or []) if result.hp.get(a.key, 0.0) > 0]   # a temporary ally takes a share of the pool, and the share is lost with it
         n = len(earners) + len(standing_allies)
         bonus: dict = {}   # who got the punch-up bonus, and by how much (xp_rules.punch_up_mult): each member is compared by themselves, to their own share
+        before = {who.id: who.level for who in earners}
         for who in earners:
             total, plain = wild.fight_xp_parts(content, who, members, share)
             gained[who.id] = total / n
@@ -147,7 +148,13 @@ def settle(world, content, person, rep: dict, rng, intro: str, underground: bool
             if n > 1:
                 text += f", shared among {n}"
         _say(world, person, text + ".")
-        combat.set_rewards(live, content, {w.id: w for w in [person, *mates]}, gained, items=mine, bonus=bonus)
+        # The levels the page lists are the ones reached: a player's share is paid at once (the level is already taken), a companion's waits (the level is worked out from what waits).
+        # Working them out from the experience again after it was paid listed a level the character had not reached, or none for one they had.
+        from . import xp_rules
+        from .character import levels_after
+        boost = xp_rules.global_multiplier(content)
+        levels = {who.id: list(range(before[who.id] + 1, who.level + 1)) + levels_after(who, content, boost * sum(a for pid, a, *_ in world.pending_xp if pid == who.id)) for who in earners}
+        combat.set_rewards(live, content, {w.id: w for w in [person, *mates]}, gained, items=mine, bonus=bonus, levels=levels)
     elif result.winner == "foes":
         if not underground:
             wild.note(world, content, person.region, rep["kind"], rec["growth_kill"], won=True)

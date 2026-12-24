@@ -514,6 +514,11 @@ labyrinth_themes:
     rank: F
     room_monsters: ["chick/chick", "grub/grub"]
     boss: {label: the Bold Chick, line: chick, stage: chick}
+  depths_f_canopy:
+    label: The Canopy
+    rank: F
+    room_monsters: ["monkey/monkey", "undead_spirit/spirit"]
+    boss: {label: the Cheeky Monkey, line: monkey, stage: monkey}
   depths_e_hive:
     label: The Hive Tunnels
     rank: E
@@ -539,6 +544,11 @@ labyrinth_themes:
     rank: E
     room_monsters: ["worm/giant_worm", "grasshopper/giant_grasshopper", "evil_chicken/evil_chicken"]
     boss: {label: the Cockerel Tyrant, line: evil_chicken, stage: evil_chicken}
+  depths_e_troop:
+    label: The Troop
+    rank: E
+    room_monsters: ["armed_ape/armed_ape", "gorilla/gorilla", "ant_soldier/soldier_ant"]
+    boss: {label: the Troop Leader, line: gorilla, stage: gorilla}
   depths_d_hive:
     label: The Hive Galleries
     rank: D
@@ -569,6 +579,11 @@ labyrinth_themes:
     rank: D
     room_monsters: ["murder_pigeon/murder_pigeon", "evil_chicken/cockatrice", "serpent_line/adder"]
     boss: {label: the Loft Tyrant, line: murder_pigeon, stage: murder_pigeon}
+  depths_d_hollow:
+    label: The Kong Hollow
+    rank: D
+    room_monsters: ["gorilla/kongling", "cat_line/stalking_cat", "serpent_line/adder"]
+    boss: {label: the Hollow Kong, line: gorilla, stage: kongling}
   depths_c_deep:
     label: The Black Deep
     rank: C
@@ -589,3 +604,8 @@ labyrinth_themes:
     rank: C
     room_monsters: ["evil_chicken/basilisk", "grasshopper/devil_hopper", "burrower_brood/tunneler"]
     boss: {label: the Dread Basilisk, line: evil_chicken, stage: basilisk}
+  depths_c_ring:
+    label: The Fighting Ring
+    rank: C
+    room_monsters: ["armed_ape/slugger_primate", "cat_line/sabre_cat", "stalker_brood/ambusher"]
+    boss: {label: the Champion Slugger, line: armed_ape, stage: slugger_primate}

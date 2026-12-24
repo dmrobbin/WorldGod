@@ -4579,3 +4579,333 @@ vulture_dive:
     spend_mp: 6
     ability_hit: vulture_dive
   target: hostile_in_region
+monkey_fling:
+  label: used fling dung on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: monkey_fling
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: monkey_fling
+  target: hostile_in_region
+monkey_scratch:
+  label: used monkey scratch on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: monkey_scratch
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: raid_cut
+  target: hostile_in_region
+club_smash:
+  label: used club smash on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: club_smash
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: club_smash
+  target: hostile_in_region
+armed_shove:
+  label: used shove on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: armed_shove
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: shove
+  target: hostile_in_region
+called_shot:
+  label: used called shot on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: called_shot
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: called_shot
+  target: hostile_in_region
+slugger_haymaker:
+  label: used haymaker on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: slugger_haymaker
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: haymaker
+  target: hostile_in_region
+staff_whirl:
+  label: used staff whirl on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: staff_whirl
+    mp: 8
+  effects:
+    spend_mp: 8
+    ability_hit: staff_whirl
+  target: hostile_in_region
+hair_clones:
+  label: used hair clones on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: hair_clones
+    mp: 10
+  effects:
+    spend_mp: 10
+    ability_hit: hair_clones
+  target: hostile_in_region
+cloud_leap:
+  label: used cloud leap on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: cloud_leap
+    mp: 5
+  effects:
+    spend_mp: 5
+    ability_hit: cloud_leap
+  target: hostile_in_region
+chest_beat:
+  label: used chest beat on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: chest_beat
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: chest_beat
+  target: hostile_in_region
+gorilla_pound:
+  label: used knuckle pound on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: gorilla_pound
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: knuckle_pound
+  target: hostile_in_region
+tremor_stomp:
+  label: used tremor stomp on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: tremor_stomp
+    mp: 6
+  effects:
+    spend_mp: 6
+    ability_hit: tremor_stomp
+  target: hostile_in_region
+kongling_smash:
+  label: used kongling smash on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: kongling_smash
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: kongling_smash
+  target: hostile_in_region
+kong_slam:
+  label: used kong slam on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: kong_slam
+    mp: 8
+  effects:
+    spend_mp: 8
+    ability_hit: kong_slam
+  target: hostile_in_region
+kong_challenge:
+  label: used kong's challenge on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: kong_challenge
+    mp: 6
+  effects:
+    spend_mp: 6
+    ability_hit: kong_challenge
+  target: hostile_in_region
+kong_rampage:
+  label: used rampage on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: kong_rampage
+    mp: 5
+  effects:
+    spend_mp: 5
+    ability_hit: kong_rampage
+  target: hostile_in_region
+thunder_clap:
+  label: used thunder clap on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: thunder_clap
+    mp: 12
+  effects:
+    spend_mp: 12
+    ability_hit: thunder_clap
+  target: hostile_in_region
+static_fist:
+  label: used static fist on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: static_fist
+    mp: 5
+  effects:
+    spend_mp: 5
+    ability_hit: static_fist
+  target: hostile_in_region
+magma_slam:
+  label: used magma slam on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: magma_slam
+    mp: 12
+  effects:
+    spend_mp: 12
+    ability_hit: magma_slam
+  target: hostile_in_region
+cinder_fist:
+  label: used cinder fist on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: cinder_fist
+    mp: 5
+  effects:
+    spend_mp: 5
+    ability_hit: cinder_fist
+  target: hostile_in_region
+frozen_pound:
+  label: used frozen pound on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: frozen_pound
+    mp: 12
+  effects:
+    spend_mp: 12
+    ability_hit: frozen_pound
+  target: hostile_in_region
+rime_fist:
+  label: used rime fist on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: rime_fist
+    mp: 5
+  effects:
+    spend_mp: 5
+    ability_hit: rime_fist
+  target: hostile_in_region

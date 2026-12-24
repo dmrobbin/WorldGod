@@ -1156,6 +1156,130 @@ mutations:
       dodge: 0.07
     trigger: passive
     adjective: Fan-tailed
+  powerful_jaw:
+    label: Powerful jaw
+    family: ape
+    pool: category
+    category: beast
+    slot: head
+    tier: 1
+    upgrades: ''
+    effect:
+      attack: 0.05
+    trigger: passive
+    adjective: Strong-jawed
+  crushing_jaw:
+    label: Crushing jaw
+    family: ape
+    pool: category
+    category: beast
+    slot: head
+    tier: 2
+    upgrades: powerful_jaw
+    effect:
+      attack: 0.08
+    trigger: passive
+    adjective: Crushing
+  barrel_chest:
+    label: Barrel chest
+    family: ape
+    pool: category
+    category: beast
+    slot: torso
+    tier: 1
+    upgrades: ''
+    effect:
+      stat_CON: 2
+    trigger: passive
+    adjective: Barrel-chested
+  iron_chest:
+    label: Iron chest
+    family: ape
+    pool: category
+    category: beast
+    slot: torso
+    tier: 2
+    upgrades: barrel_chest
+    effect:
+      stat_CON: 3
+      armour_flat: 0.5
+    trigger: passive
+    adjective: Iron-chested
+  long_arms:
+    label: Long arms
+    family: ape
+    pool: category
+    category: beast
+    slot: forelimbs
+    tier: 1
+    upgrades: ''
+    effect:
+      stat_STR: 2
+    trigger: passive
+    adjective: Long-armed
+  mighty_arms:
+    label: Mighty arms
+    family: ape
+    pool: category
+    category: beast
+    slot: forelimbs
+    tier: 2
+    upgrades: long_arms
+    effect:
+      stat_STR: 3
+      attack: 0.04
+    trigger: passive
+    adjective: Mighty-armed
+  springing_legs:
+    label: Springing legs
+    family: ape
+    pool: category
+    category: beast
+    slot: hindlimbs
+    tier: 1
+    upgrades: ''
+    effect:
+      stat_DEX: 2
+    trigger: passive
+    adjective: Springing
+  coiled_legs:
+    label: Coiled legs
+    family: ape
+    pool: category
+    category: beast
+    slot: hindlimbs
+    tier: 2
+    upgrades: springing_legs
+    effect:
+      stat_DEX: 3
+      dodge: 0.04
+    trigger: passive
+    adjective: Coiled
+  prehensile_tail:
+    label: Prehensile tail
+    family: ape
+    pool: category
+    category: beast
+    slot: tail
+    tier: 1
+    upgrades: ''
+    effect:
+      dodge: 0.04
+    trigger: passive
+    adjective: Tail-gripping
+  gripping_tail:
+    label: Gripping tail
+    family: ape
+    pool: category
+    category: beast
+    slot: tail
+    tier: 2
+    upgrades: prehensile_tail
+    effect:
+      dodge: 0.06
+      stat_DEX: 1
+    trigger: passive
+    adjective: Strong-tailed
   # ---- Category beast: serpent parts
   serpent_fangs:
     label: Serpent fangs
@@ -2467,3 +2591,74 @@ mutations:
     turns: 4
     amount: 5
     adjective: Crop-fed
+  staff_arm:
+    label: Staff arm
+    family: ape
+    pool: exclusive
+    exclusive: 'armed_ape/monkey_king'
+    slot: forelimbs
+    tier: 3
+    upgrades: ''
+    effect:
+      attack: 0.1
+      stat_STR: 3
+    trigger: passive
+    adjective: Staff-armed
+  golden_fur:
+    label: Golden fur
+    family: ape
+    pool: exclusive
+    exclusive: 'armed_ape/monkey_king'
+    slot: torso
+    tier: 3
+    upgrades: ''
+    effect:
+      defence: 0.08
+      armour_flat: 1.0
+    trigger: passive
+    adjective: Golden-furred
+  thunder_mane:
+    label: Thunder mane
+    family: ape
+    pool: exclusive
+    exclusive: 'thunder_kong/thunder_kong'
+    slot: aura
+    tier: 3
+    upgrades: ''
+    effect: {}
+    trigger: on_hit_taken
+    status: stun
+    turns: 1
+    amount: 1
+    chance: 0.15
+    adjective: Thunder-maned
+  magma_veins:
+    label: Magma veins
+    family: ape
+    pool: exclusive
+    exclusive: 'fire_kong/fire_kong'
+    slot: core
+    tier: 3
+    upgrades: ''
+    effect: {}
+    trigger: on_hit_taken
+    status: burn
+    turns: 2
+    amount: 2
+    chance: 0.3
+    adjective: Magma-veined
+  rime_hide:
+    label: Rime hide
+    family: ape
+    pool: exclusive
+    exclusive: 'ice_kong/ice_kong'
+    slot: aura
+    tier: 3
+    upgrades: ''
+    effect: {}
+    trigger: on_hit_taken
+    status: slow
+    turns: 2
+    amount: 0.3
+    chance: 0.3
+    adjective: Rime-hided

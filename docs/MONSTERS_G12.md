@@ -1172,4 +1172,77 @@ Both starters are created, grow through the F and E floors and evolve (the Chick
 
 **Tests** (`tests/test_g12_t8.py`, 29): content validation; the ratings, the branches (the Chick to the Evil chicken, the Evil chicken's second branch and its cockatrice kept, the Grub's two), the bird line's order and end; every new stage has 2 to 6 skills, one signature that nothing else uses, facts-only text and a cost of at least 1; the dives carry `reach` and say so, and `row_mod` really gives them no penalty; the Death vulture's two exclusive parts and the mutation checks; the bird family has parts for every beast slot; the wild entries; the floor themes (rank, boss stage); the create cards (the Chick and the Grub are starters, the Murder pigeon and the Evil chicken are not, their tree ends); a Chick is played up the whole line to the Death vulture (and the vulture is a dead end by design), the Death vulture offers its exclusive parts, a Grub becomes a worm or a grasshopper, the pigeon is a branch with its cost; a wild creature of each new stage is built; the Depths' hunt pool and giant pool hold the new stages. Changed with them: the three determinism pins, and four files the full suite found: `tests/test_monster_player.py` (its list of starter lines gains `chick` and `grub`), `tests/test_wild_fights.py` passed again only after the Murder pigeon was given `requires.level: 12` (it had none, so the wild table thought a level 1 character ready for a D creature on the mid band; the same guard is now a test, `test_a_wild_kind_of_rank_d_or_above_is_not_met_below_its_rung_of_the_ladder`), `tests/test_encounters.py::test_a_seated_player_makes_their_own_turns` (a lone level 12 swordsman now meets a different road creature, since the wild draw moved, and loses; the test asks that the seat makes its own turns and a fight ends, not that this one is won), and `tests/test_wild_balance.py` (the surprise-rate floor goes from 1/100 to 1/250: the five new kinds spread the creatures over more lines and the demo world measured 10 surprises in 2100 hunts, 0.5%, alpha and beta 1.3%; with T8b's ten more kinds the three worlds measure 1.4 to 2.3% again. The draw moved, not the design; a surprise is still not never). The one known failure, `test_adventuring::test_a_full_age_with_guilds_and_adventurers_keeps_every_ledger`, is old.
 
-**Left for later, listed.** Nothing deferred in T8a beyond what Daryl set aside: the old lines' gaps are untouched, and the Monkey Lord rebirth comes with T8b if at all.
+**Left for later, listed.** Nothing deferred in T8a beyond what Daryl set aside: the old lines' gaps are untouched, and the Monkey Lord rebirth is deferred in 18.2.
+
+### 18.2 T8b: the Monkey and both ape lines
+
+**Shape.** One new starter (the Monkey, F, Beast, family ape) with two branches, and five new lines; nothing old changed.
+
+| Line | Stage | Rating | Level | Cost | Gate (beyond level and cost) | Scale |
+|---|---|---|---|---|---|---|
+| `monkey` | Monkey | F | 1 | 0 | none (a start; a starter in "Create a monster") | |
+| `armed_ape` | Armed ape | E | 5 | 1 | none (a branch from the Monkey) | |
+| `armed_ape` | Slugger primate | C | 22 | 14 | STR above 12, CON above 9, the skill Club Smash, 3 beats at the stage | 0.863 |
+| `armed_ape` | Monkey King (mythic) | A | 80 | 80 | STR above 30, DEX above 28, the skill Called Shot, 8 beats at the stage | 0.494 |
+| `gorilla` | Gorilla | E | 5 | 1 | none (a branch from the Monkey) | |
+| `gorilla` | Kongling | D | 12 | 8 | CON above 8, the skill Chest Beat, 3 beats | 1.061 |
+| `gorilla` | Great Kong | B | 35 | 20 | STR above 14, CON above 12, the skill Tremor Stomp, 4 beats | 0.724 |
+| `thunder_kong`, `fire_kong`, `ice_kong` | Thunder, Fire, Ice Kong | A | 50 | 40 | none (a branch from the Great Kong: the choice is the gate) | 0.673, 0.826, 0.802 |
+
+The Kongs are three one-stage lines (the engine's branches go to the first stage of another line), categories Beast and Elemental, family ape. The Great Kong branches into all three, so "then a choice of Thunder, Fire or Ice Kong" is a real choice at evolution. The Monkey King is the mythic of the arms line: level 80 is the middle of `config monsters.mythic_levels [60, 80, 100]` (the design names the Monkey King's level as 80); it costs 80 bio-mass (the other A stages cost 40). **Ratings** follow the design's ladder where it lists them (the design gives none for these lines): E for both first branches, then the arms line skips D (Armed ape E, Slugger C, King A) and the brute line runs D, B, A, which is the order the design lists. **Not built:** the Monkey Lord rebirth (the staff as a part, section 3.5 and IDEAS_PLAN). The Monkey King's exclusive Staff arm is built, so the staff exists as a part; the rebirth that turns it into a class needs player-monster gameplay that is not designed, so it is deferred.
+
+**Skills** (descriptions are facts only; every active has its ability and hunt action; the signature of each stage is used by no other skill):
+
+| Stage | Skills |
+|---|---|
+| Monkey | **Fling Dung** (signature, bludgeoning 0.7x DEX, blinds 2 turns, 2 mana); Monkey Scratch (slashing 1x STR, bleed 2 for 2 turns); Nimble Limbs (+6% dodge) |
+| Armed ape | **Club Smash** (signature, bludgeoning 1.1x STR, slow 30% for 2 turns, 3 mana); Shove (0.8x STR, stun 1 turn); Armed Grip (+5% strength) |
+| Slugger primate | **Called Shot** (signature, 1.4x STR, marks: the next hit within 2 turns deals 35% more, 4 mana); Haymaker (replaces Shove: 1.5x STR, stun 1 turn); Slugger Footwork (level 28, +6% dodge); Heavy Gloves (+7% defence); Slugger Power (+6% strength) |
+| Monkey King | **Staff Whirl** (signature, all enemies, bludgeoning 1.1x STR, 8 mana); Hair Clones (summons up to 2 armed apes at 60% of the king's level, 10 mana); Cloud Leap (+40% speed for 3 turns); King's Rage (once, at 50%: +40% speed for 6 turns); King's Might (+10% strength); Golden Hide (+8% defence) |
+| Gorilla | **Chest Beat** (signature, taunt 2 turns, 3 mana); Knuckle Pound (1.2x STR); Gorilla Hide (+6% defence) |
+| Kongling | **Tremor Stomp** (signature, all enemies, 0.5x STR, slow 30% for 2 turns, 6 mana); Kongling Smash (replaces Knuckle Pound: 1.4x STR); Growing Arms (level 16, +6% strength); Kongling Hide (+8% defence) |
+| Great Kong | **Kong Slam** (signature, all enemies, 0.9x STR, 8 mana); Kong's Challenge (taunt 3 turns and a shield of 10 for 3 turns); Rampage (level 42, 1.8x STR, stun 1 turn); Kong Hide (+10% defence); Kong Might (+6% strength) |
+| Thunder Kong | **Thunder Clap** (signature, all enemies, lightning 1.2x STR, stun 1 turn, 12 mana); Static Fist (lightning 1.6x STR); Charged Rage (once, at 50%: +30% speed for 6 turns); Lightning Attunement (+12% lightning damage); Thunder Kong Hide (+8% defence) |
+| Fire Kong | **Magma Slam** (signature, all enemies, fire 1.1x STR, burn 2 for 3 turns, stacking); Cinder Fist (fire 1.6x STR, burn); Molten Rage (once, at 50%: 6 hit points back each turn for 5 turns); Fire Attunement (+12% fire damage); Fire Kong Hide |
+| Ice Kong | **Frozen Pound** (signature, all enemies, ice 1x STR, slow 30% for 3 turns); Rime Fist (ice 1.6x STR, slow); Glacial Rage (once, at 50%: shield of 14 for 4 turns); Ice Attunement (+12% ice damage); Ice Kong Hide |
+
+(I named the single-target Kong fists Static, Cinder and Rime: an Ember Fist part and an Ice Fist part already exist in the mutations, and no content file may name the element "frost" (the ice rename), so the third is Rime.)
+
+**Parts.** The ape family had no parts, so the beast pool gains ten (a part and its upgrade for each beast slot): Powerful jaw and Crushing jaw (head), Barrel chest and Iron chest (torso), Long arms and Mighty arms (forelimbs), Springing legs and Coiled legs (hindlimbs), Prehensile tail and Gripping tail (tail). **Exclusive** (tier 3, top stages): Staff arm and Golden fur (Monkey King), Thunder mane (Thunder Kong), Magma veins (Fire Kong), Rime hide (Ice Kong). The Great Kong has none because it is not a last stage.
+
+**Wild entries and drops:** Monkey (F, near), Armed ape (E, near), Gorilla (E, near), Kongling (D, mid), Slugger primate (C, mid), Great Kong (B, far), Thunder, Fire and Ice Kong (A, far), Monkey King (A, far, level 80). Existing materials only. **The three Kongs and the Murder pigeon asked nothing in content for their level**, so the wild table thought a level 1 character ready to meet them; they now carry `requires: level` 50 and 12, as the cockatrice and the wyrm do (found by the suite: see 18.1).
+
+**Depths.** Four new floor themes: The Canopy (F: monkey and spirit rooms), The Troop (E: armed ape, gorilla and soldier ant), The Hollow (D: kongling, stalking cat, adder) and The Ring (C: slugger primate, sabre cat, ambusher). Bosses are their own stage (a floor's warden is unchanged: strongest at its rank, still the Spirit, Zombie, Skeleton Knight and Juvenile Queen).
+
+**Ladder** (60 fights a cell, starter / shop / end kit):
+
+| Stage | Starter | Shop | End |
+|---|---|---|---|
+| Slugger primate (C, 22) | 48% | **48%** | 57% |
+| Kongling (D, 12) | 37% | **53%** | 88% |
+| Great Kong (B, 35) | 48% | **52%** | 83% |
+| Monkey King (A, 80) | 55% | **58%** | 68% |
+| Thunder Kong (A, 50) | 58% | **57%** | 53% |
+| Fire Kong (A, 50) | 52% | **52%** | 58% |
+| Ice Kong (A, 50) | 43% | **47%** | 52% |
+
+Every new C to A stage stands inside 35 to 65% in the shop kit. The new E stages are easy (Armed ape 95%, Gorilla 100%). **The Monkey is a weak F stage** (8% shop kit, 0% starter kit, the same as the Grub and for the same reason: two moves and one passive against the F floor's pairs); left as it stands.
+
+**Scripted playthrough** (Depths from creation to the D rest area, first path, extras bought; Monkey: arms line first branch, Monkey: the Gorilla branch forced; 9 seeds each):
+
+| Start | Runs | Reached E | Reached D | Died | D at |
+|---|---|---|---|---|---|
+| Monkey, Armed ape | 9 | 9 | 3 | 6 | day 3 to 5, level 12 |
+| Monkey, Gorilla | 9 | 9 | 3 | 6 | day 4 to 5, level 12 to 13 (Kongling) |
+| Ant larva (control, T8a) | 6 | 6 | 2 | 4 | day 4 |
+
+**Digests.** The age (`d3d61287fe23bed5`) and the dungeon digest (`0d6b6be32972b62b`, clears, 792) held; the ape parts did not move the roost boss. The LOD digest `d2eaca3569a0d910` to `f4c3fb8e5a31ff85` and the wild digest `afe1e2c23f6012ba` to `6cd3632e9100b501` moved with the **ten new wild entries**: with only those taken out (a copy of the tree with the wild table restored) both return to the old values. CPython 3.13 and PyPy agree.
+
+**Tests** (in `tests/test_g12_t8.py`, 36 test functions in all with T8a, 63 runs): the new stages' costs, ratings, levels and gates; every stage has 2 to 6 skills and one unique signature; descriptions match the abilities; the Monkey King's summon and phase; the Kongs are branch targets of the Great Kong and are Elemental; both ape families have parts for every beast slot; the exclusive parts; the wild entries and their levels; the floor themes; the Monkey is a starter (`tests/test_monster_player.py` lists it); a guard that every D to A wild kind is not met below its rung of the ladder, both branches can be played to the end, a Great Kong chooses a Kong, and every stage can be built as a wild creature.
+
+**What the full suite found in T8b** (all fixed, none by tuning the new stages): 
+- `tests/test_g12_ladder.py` (two tests): the mythic list and "every far A kind is met from level 50" now include the Monkey King (level 80, the last stage of the armed ape line).
+- `tests/test_evolve.py::test_the_element_is_ice_in_every_part_and_word_of_the_content`: my Ice Kong's single fist was called Frost Fist (the content may not name "frost"); it is Rime Fist now (id `rime_fist`).
+- The three Kongs had no `requires.level`, so the wild table thought a level 1 character ready for an A creature on the far band; each now has `requires: level: 50` (the guard test from 18.1 covers it).
+- `tests/test_encounters.py::test_a_creature_roaming_the_zone_is_always_met...`, `tests/test_dungeon_loop.py::test_arriving_at_the_mouth_through_skip_lets_the_player_in` and `tests/test_combat_events.py::test_a_hunts_fight_is_written_down...`: all three are about something other than the road's draw, and the draw moved again (ten more wild kinds: a level 5 swordsman lost to a draw the test needed him to win; a level 1 hero died on the road to an armed ape or a gorilla, the near band's new E kinds; a pack's foe put the hero third in the order). The first two now pin the draw to a spirit and the third accepts any place in the order. Danger is not tuned down: the E kinds are fought at full pace.
+- **A real bug, found by `tests/test_fight_outro.py::test_a_hunts_state_carries_the_conclusion_with_what_the_hunt_paid`:** the levels a hunt's conclusion lists were worked out (`combat.set_rewards`) after the player's share had already been paid (a player is paid at once), so the experience was counted twice and the page could announce a level the character had not reached (or, when the level had been taken, none). `encounters.py` now passes the levels actually reached (the level taken, plus those a companion's waiting experience will bring), and `set_rewards` takes them as an optional `levels`. Nothing in the simulation reads it: no digest moves. The old test, unchanged, passes again.

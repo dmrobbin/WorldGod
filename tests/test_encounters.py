@@ -96,7 +96,10 @@ def hard(monkeypatch, content):
     monkeypatch.setattr(wild, "representative", lambda world, content, person, band, rng, level=None: _worm(content))
 
 
-def test_a_creature_roaming_the_zone_is_always_met_but_it_is_a_representative_that_is_fought_and_the_creature_stays(world, content, xp_paid):
+def test_a_creature_roaming_the_zone_is_always_met_but_it_is_a_representative_that_is_fought_and_the_creature_stays(world, content, xp_paid, monkeypatch):
+    # The draw is pinned to a level 3 spirit: the test is about what a meeting does, and which kind the wild table drew came to decide whether a level 5 swordsman won
+    # (T8b added armed apes and gorillas to the near band, and the draw for this seed moved to one the hero lost to).
+    monkeypatch.setattr(wild, "representative", lambda world, content, person, band, rng, level=None: {**wild._member(content, "spirit", "spirit", 3, "Spirit"), "band": band, "warning": "", "adds": []})
     hero = _hero(world, content)
     zone, came = _stand_on_the_road(world, hero)
     creature = _creature(world, "spirit", zone)

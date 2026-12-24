@@ -2105,6 +2105,543 @@ lines:
           crit_chance: 0.05
         gear: any
         description: "+5% crit chance."
+  monkey:
+    label: Monkey
+    family: ape
+    categories: [beast]   # what it is (config monsters.categories): the first sets how its stats grow
+    description: A small monkey that grows into an armed ape or a gorilla.
+    stages:
+    - id: monkey
+      label: Monkey
+      rating: F
+      cost: 0
+      essence: 8
+      branches:
+      - armed_ape/armed_ape
+      - gorilla/gorilla
+      skills:
+      - id: monkey_fling
+        label: Fling Dung
+        kind: active
+        signature: true
+        action: monkey_fling
+        ability: monkey_fling
+        mp: 2
+        gear: any
+        description: "Hits one enemy for bludgeoning damage based on 0.7x Dexterity. The target is blinded for 2 turns. Costs 2 mana."
+      - id: monkey_scratch
+        label: Monkey Scratch
+        kind: active
+        action: monkey_scratch
+        ability: raid_cut
+        mp: 2
+        gear: any
+        description: "Hits one enemy for slashing damage based on 1x Strength. The target bleeds for 2 damage a turn for 2 turns. Costs 2 mana."
+      - id: monkey_nimble
+        label: Nimble Limbs
+        kind: passive
+        effect:
+          dodge: 0.06
+        gear: any
+        description: "+6% dodge."
+  armed_ape:
+    label: Armed ape
+    family: ape
+    categories: [beast]   # what it is (config monsters.categories): the first sets how its stats grow
+    description: An ape with a club, that grows into a slugger and then into a king.
+    stages:
+    - id: armed_ape
+      label: Armed ape
+      rating: E
+      cost: 1
+      essence: 12
+      growth:
+        STR: 1
+      skills:
+      - id: club_smash
+        label: Club Smash
+        kind: active
+        signature: true
+        action: club_smash
+        ability: club_smash
+        mp: 3
+        gear: any
+        description: "Hits one enemy for bludgeoning damage based on 1.1x Strength. The target is slowed by 30% for 2 turns. Costs 3 mana."
+      - id: armed_shove
+        label: Shove
+        kind: active
+        action: armed_shove
+        ability: shove
+        mp: 2
+        gear: any
+        description: "Hits one enemy for bludgeoning damage based on 0.8x Strength. The target is stunned for 1 turn. Costs 2 mana."
+      - id: armed_grip
+        label: Armed Grip
+        kind: passive
+        effect:
+          strength: 0.05
+        gear: any
+        description: "+5% strength."
+    - id: slugger_primate
+      label: Slugger primate
+      rating: C
+      scale: 0.863   # stat growth of this stage against its category (T6: puts it at an even fight on the ladder)
+      cost: 14
+      requires:
+        level: 22
+        stats:
+          STR: 12
+          CON: 9
+        skills:
+        - club_smash
+        age: 3
+      essence: 30
+      growth:
+        STR: 1
+        CON: 1
+      skills:
+      - id: called_shot
+        label: Called Shot
+        kind: active
+        signature: true
+        action: called_shot
+        ability: called_shot
+        mp: 4
+        gear: any
+        description: "Hits one enemy for bludgeoning damage based on 1.4x Strength. The target is marked: the next hit within 2 turns deals 35% more damage. Costs 4 mana."
+      - id: slugger_haymaker
+        label: Haymaker
+        kind: active
+        action: slugger_haymaker
+        ability: haymaker
+        mp: 4
+        upgrade_of: armed_shove
+        gear: any
+        description: "Hits one enemy for bludgeoning damage based on 1.5x Strength. The target is stunned for 1 turn. Costs 4 mana."
+      - id: slugger_footwork
+        label: Slugger Footwork
+        kind: passive
+        level: 28
+        effect:
+          dodge: 0.06
+        gear: any
+        description: "+6% dodge."
+      - id: slugger_gloves
+        label: Heavy Gloves
+        kind: passive
+        effect:
+          defence: 0.07
+        gear: any
+        description: "+7% defence."
+      - id: slugger_power
+        label: Slugger Power
+        kind: passive
+        effect:
+          strength: 0.06
+        gear: any
+        description: "+6% strength."
+    - id: monkey_king
+      label: Monkey King
+      rating: A
+      scale: 0.494   # stat growth of this stage against its category (T6: puts it at an even fight on the ladder)
+      cost: 80
+      requires:
+        level: 80
+        stats:
+          STR: 30
+          DEX: 28
+        skills:
+        - called_shot
+        age: 8
+      essence: 90
+      growth:
+        STR: 3
+        DEX: 3
+        CON: 2
+      skills:
+      - id: staff_whirl
+        label: Staff Whirl
+        kind: active
+        signature: true
+        action: staff_whirl
+        ability: staff_whirl
+        mp: 8
+        gear: any
+        description: "Hits all enemies for bludgeoning damage based on 1.1x Strength. Costs 8 mana."
+      - id: hair_clones
+        label: Hair Clones
+        kind: active
+        action: hair_clones
+        ability: hair_clones
+        mp: 10
+        gear: any
+        description: "Calls up to 2 creatures of armed apes to the caster's side, at 60% of the caster's level; at most 2 at once. Costs 10 mana."
+      - id: cloud_leap
+        label: Cloud Leap
+        kind: active
+        action: cloud_leap
+        ability: cloud_leap
+        mp: 5
+        gear: any
+        description: "Grants the caster 40% more speed for 3 turns. Costs 5 mana."
+      - id: kings_rage
+        label: "King's Rage"
+        kind: passive
+        effect: {}
+        phase:
+          below: 0.5
+          status: haste
+          turns: 6
+          amount: 0.4
+          text: "laughs, and the staff becomes a blur"
+        gear: any
+        description: "The first time hit points fall to 50%, this fighter gains 40% more speed for 6 turns. Once a fight."
+      - id: king_might
+        label: "King's Might"
+        kind: passive
+        effect:
+          strength: 0.1
+        gear: any
+        description: "+10% strength."
+      - id: king_hide
+        label: Golden Hide
+        kind: passive
+        effect:
+          defence: 0.08
+        gear: any
+        description: "+8% defence."
+  gorilla:
+    label: Gorilla
+    family: ape
+    categories: [beast]   # what it is (config monsters.categories): the first sets how its stats grow
+    description: A gorilla that grows into a Kong, and then into a Kong of the storm, the fire or the ice.
+    stages:
+    - id: gorilla
+      label: Gorilla
+      rating: E
+      cost: 1
+      essence: 12
+      growth:
+        CON: 1
+      skills:
+      - id: chest_beat
+        label: Chest Beat
+        kind: active
+        signature: true
+        action: chest_beat
+        ability: chest_beat
+        mp: 3
+        gear: any
+        description: "Grants the caster a taunt that makes enemies attack this fighter for 2 turns. Costs 3 mana."
+      - id: gorilla_pound
+        label: Knuckle Pound
+        kind: active
+        action: gorilla_pound
+        ability: knuckle_pound
+        mp: 2
+        gear: any
+        description: "Hits one enemy for bludgeoning damage based on 1.2x Strength. Costs 2 mana."
+      - id: gorilla_hide
+        label: Gorilla Hide
+        kind: passive
+        effect:
+          defence: 0.06
+        gear: any
+        description: "+6% defence."
+    - id: kongling
+      label: Kongling
+      rating: D
+      scale: 1.061   # stat growth of this stage against its category (T6: puts it at an even fight on the ladder)
+      cost: 8
+      requires:
+        level: 12
+        stats:
+          CON: 8
+        skills:
+        - chest_beat
+        age: 3
+      essence: 22
+      growth:
+        STR: 1
+      skills:
+      - id: tremor_stomp
+        label: Tremor Stomp
+        kind: active
+        signature: true
+        action: tremor_stomp
+        ability: tremor_stomp
+        mp: 6
+        gear: any
+        description: "Hits all enemies for bludgeoning damage based on 0.5x Strength. Each target is slowed by 30% for 2 turns. Costs 6 mana."
+      - id: kongling_smash
+        label: Kongling Smash
+        kind: active
+        action: kongling_smash
+        ability: kongling_smash
+        mp: 3
+        upgrade_of: gorilla_pound
+        gear: any
+        description: "Hits one enemy for bludgeoning damage based on 1.4x Strength. Costs 3 mana."
+      - id: kongling_arms
+        label: Growing Arms
+        kind: passive
+        level: 16
+        effect:
+          strength: 0.06
+        gear: any
+        description: "+6% strength."
+      - id: kongling_hide
+        label: Kongling Hide
+        kind: passive
+        effect:
+          defence: 0.08
+        gear: any
+        description: "+8% defence."
+    - id: great_kong
+      label: Great Kong
+      rating: B
+      scale: 0.724   # stat growth of this stage against its category (T6: puts it at an even fight on the ladder)
+      cost: 20
+      requires:
+        level: 35
+        stats:
+          STR: 14
+          CON: 12
+        skills:
+        - tremor_stomp
+        age: 4
+      essence: 44
+      branches:
+      - thunder_kong/thunder_kong
+      - fire_kong/fire_kong
+      - ice_kong/ice_kong
+      growth:
+        STR: 1
+        CON: 1
+      skills:
+      - id: kong_slam
+        label: Kong Slam
+        kind: active
+        signature: true
+        action: kong_slam
+        ability: kong_slam
+        mp: 8
+        gear: any
+        description: "Hits all enemies for bludgeoning damage based on 0.9x Strength. Costs 8 mana."
+      - id: kong_challenge
+        label: "Kong's Challenge"
+        kind: active
+        action: kong_challenge
+        ability: kong_challenge
+        mp: 6
+        gear: any
+        description: "Grants the caster a taunt that makes enemies attack this fighter for 3 turns and a shield that absorbs 10 damage for 3 turns. Costs 6 mana."
+      - id: kong_rampage
+        label: Rampage
+        kind: active
+        level: 42
+        action: kong_rampage
+        ability: kong_rampage
+        mp: 5
+        gear: any
+        description: "Hits one enemy for bludgeoning damage based on 1.8x Strength. The target is stunned for 1 turn. Costs 5 mana."
+      - id: kong_hide
+        label: Kong Hide
+        kind: passive
+        effect:
+          defence: 0.1
+        gear: any
+        description: "+10% defence."
+      - id: kong_might
+        label: Kong Might
+        kind: passive
+        effect:
+          strength: 0.06
+        gear: any
+        description: "+6% strength."
+  thunder_kong:
+    label: Thunder Kong
+    family: ape
+    categories: [beast, elemental]   # what it is (config monsters.categories): the first sets how its stats grow
+    description: A great ape that has taken in the storm.
+    stages:
+    - id: thunder_kong
+      label: Thunder Kong
+      rating: A
+      scale: 0.673   # stat growth of this stage against its category (T6: puts it at an even fight on the ladder)
+      cost: 40
+      requires:
+        level: 50   # the A rung of the ladder, as the elder cat asks: the wild table reads it for when a character is ready to meet one
+      essence: 60
+      growth:
+        STR: 2
+        CON: 2
+      skills:
+      - id: thunder_clap
+        label: Thunder Clap
+        kind: active
+        signature: true
+        action: thunder_clap
+        ability: thunder_clap
+        mp: 12
+        gear: any
+        description: "Hits all enemies for lightning damage based on 1.2x Strength. Each target is stunned for 1 turn. Costs 12 mana."
+      - id: static_fist
+        label: Static Fist
+        kind: active
+        action: static_fist
+        ability: static_fist
+        mp: 5
+        gear: any
+        description: "Hits one enemy for lightning damage based on 1.6x Strength. Costs 5 mana."
+      - id: charged_rage
+        label: Charged Rage
+        kind: passive
+        effect: {}
+        phase:
+          below: 0.5
+          status: haste
+          turns: 6
+          amount: 0.3
+          text: "roars, and lightning crawls over the fur"
+        gear: any
+        description: "The first time hit points fall to 50%, this fighter gains 30% more speed for 6 turns. Once a fight."
+      - id: lightning_attunement
+        label: Lightning Attunement
+        kind: passive
+        effect:
+          lightning: 0.12
+        gear: any
+        description: "+12% lightning damage."
+      - id: thunder_kong_hide
+        label: Thunder Kong Hide
+        kind: passive
+        effect:
+          defence: 0.08
+        gear: any
+        description: "+8% defence."
+  fire_kong:
+    label: Fire Kong
+    family: ape
+    categories: [beast, elemental]   # what it is (config monsters.categories): the first sets how its stats grow
+    description: A great ape that has taken in the fire.
+    stages:
+    - id: fire_kong
+      label: Fire Kong
+      rating: A
+      scale: 0.826   # stat growth of this stage against its category (T6: puts it at an even fight on the ladder)
+      cost: 40
+      requires:
+        level: 50   # the A rung of the ladder, as the elder cat asks: the wild table reads it for when a character is ready to meet one
+      essence: 60
+      growth:
+        STR: 2
+        CON: 2
+      skills:
+      - id: magma_slam
+        label: Magma Slam
+        kind: active
+        signature: true
+        action: magma_slam
+        ability: magma_slam
+        mp: 12
+        gear: any
+        description: "Hits all enemies for fire damage based on 1.1x Strength. Each target burns for 2 damage a turn for 3 turns. Repeat burns add up. Costs 12 mana."
+      - id: cinder_fist
+        label: Cinder Fist
+        kind: active
+        action: cinder_fist
+        ability: cinder_fist
+        mp: 5
+        gear: any
+        description: "Hits one enemy for fire damage based on 1.6x Strength. The target burns for 1 damage a turn for 2 turns. Repeat burns add up. Costs 5 mana."
+      - id: molten_rage
+        label: Molten Rage
+        kind: passive
+        effect: {}
+        phase:
+          below: 0.5
+          status: regenerate
+          turns: 5
+          amount: 6
+          text: "flares, and the molten veins glow"
+        gear: any
+        description: "The first time hit points fall to 50%, this fighter gains 6 hit points back each turn for 5 turns. Once a fight."
+      - id: fire_attunement
+        label: Fire Attunement
+        kind: passive
+        effect:
+          fire: 0.12
+        gear: any
+        description: "+12% fire damage."
+      - id: fire_kong_hide
+        label: Fire Kong Hide
+        kind: passive
+        effect:
+          defence: 0.08
+        gear: any
+        description: "+8% defence."
+  ice_kong:
+    label: Ice Kong
+    family: ape
+    categories: [beast, elemental]   # what it is (config monsters.categories): the first sets how its stats grow
+    description: A great ape that has taken in the ice.
+    stages:
+    - id: ice_kong
+      label: Ice Kong
+      rating: A
+      scale: 0.802   # stat growth of this stage against its category (T6: puts it at an even fight on the ladder)
+      cost: 40
+      requires:
+        level: 50   # the A rung of the ladder, as the elder cat asks: the wild table reads it for when a character is ready to meet one
+      essence: 60
+      growth:
+        STR: 2
+        CON: 2
+      skills:
+      - id: frozen_pound
+        label: Frozen Pound
+        kind: active
+        signature: true
+        action: frozen_pound
+        ability: frozen_pound
+        mp: 12
+        gear: any
+        description: "Hits all enemies for ice damage based on 1x Strength. Each target is slowed by 30% for 3 turns. Costs 12 mana."
+      - id: rime_fist
+        label: Rime Fist
+        kind: active
+        action: rime_fist
+        ability: rime_fist
+        mp: 5
+        gear: any
+        description: "Hits one enemy for ice damage based on 1.6x Strength. The target is slowed by 30% for 2 turns. Costs 5 mana."
+      - id: glacial_rage
+        label: Glacial Rage
+        kind: passive
+        effect: {}
+        phase:
+          below: 0.5
+          status: shield
+          turns: 4
+          amount: 14
+          text: "roars, and ice sheets over the fur"
+        gear: any
+        description: "The first time hit points fall to 50%, this fighter gains a shield that absorbs 14 damage for 4 turns. Once a fight."
+      - id: ice_attunement
+        label: Ice Attunement
+        kind: passive
+        effect:
+          ice: 0.12
+        gear: any
+        description: "+12% ice damage."
+      - id: ice_kong_hide
+        label: Ice Kong Hide
+        kind: passive
+        effect:
+          defence: 0.08
+        gear: any
+        description: "+8% defence."
   blue_slime:
     label: Blue slime
     family: slime

@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from worldgod import adventuring, agents, costs, creation, gods, inputlog, locations, money, party, playerview, reservations, session, starter, travel
+from worldgod import adventuring, agents, costs, creation, gods, inputlog, locations, money, party, playerview, reservations, session, starter, travel, wild
 from worldgod.cycle import Intent, run_cycle
 from worldgod.invariants import check_invariants
 
@@ -96,8 +96,10 @@ def test_a_known_dungeons_mouth_is_somewhere_to_travel_to_and_enter_says_how_to_
         session.queue_enter(PLAYER, dungeon.id, [], {})
 
 
-def test_arriving_at_the_mouth_through_skip_lets_the_player_in(started):
+def test_arriving_at_the_mouth_through_skip_lets_the_player_in(started, monkeypatch):
     world, content, hero, dungeon = started
+    # The walk is the test, not the road's draw: strangers are a level 1 spirit (a level 1 hero can lose to an armed ape or a gorilla, which T8b put on the near band)
+    monkeypatch.setattr(wild, "representative", lambda world, content, person, band, rng, level=None: {**wild._member(content, "spirit", "spirit", 1, "Spirit"), "band": band, "warning": "", "adds": []})
     mouth = f"dungeon:{dungeon.id}"
     answer = {}
     for _ in range(40):  # strangers on the road stop a skip ("met"): carry on until the trip is over

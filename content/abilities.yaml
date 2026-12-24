@@ -1971,3 +1971,255 @@ abilities:
     - status: poison
       turns: 3
       amount: 2
+  monkey_fling:
+    description: "Hits one enemy for bludgeoning damage based on 0.7x Dexterity. The target is blinded for 2 turns. Costs 2 mana."
+    label: Fling Dung
+    kind: damage
+    type: bludgeoning
+    stat: DEX
+    scale: 0.7
+    target: one_enemy
+    mp: 2
+    delivery: ranged
+    effects:
+    - status: blind
+      turns: 2
+      amount: 1
+  club_smash:
+    description: "Hits one enemy for bludgeoning damage based on 1.1x Strength. The target is slowed by 30% for 2 turns. Costs 3 mana."
+    label: Club Smash
+    kind: damage
+    type: bludgeoning
+    stat: STR
+    scale: 1.1
+    target: one_enemy
+    mp: 3
+    effects:
+    - status: slow
+      turns: 2
+      amount: 0.3
+  called_shot:
+    description: "Hits one enemy for bludgeoning damage based on 1.4x Strength. The target is marked: the next hit within 2 turns deals 35% more damage. Costs 4 mana."
+    label: Called Shot
+    kind: damage
+    type: bludgeoning
+    stat: STR
+    scale: 1.4
+    target: one_enemy
+    mp: 4
+    effects:
+    - status: mark
+      turns: 2
+      amount: 0.35
+  haymaker:
+    description: "Hits one enemy for bludgeoning damage based on 1.5x Strength. The target is stunned for 1 turn. Costs 4 mana."
+    label: Haymaker
+    kind: damage
+    type: bludgeoning
+    stat: STR
+    scale: 1.5
+    target: one_enemy
+    mp: 4
+    effects:
+    - status: stun
+      turns: 1
+      amount: 1
+  staff_whirl:
+    description: "Hits all enemies for bludgeoning damage based on 1.1x Strength. Costs 8 mana."
+    label: Staff Whirl
+    kind: damage
+    type: bludgeoning
+    stat: STR
+    scale: 1.1
+    target: all_enemies
+    mp: 8
+    effects: []
+  hair_clones:
+    description: "Calls up to 2 creatures of armed apes to the caster's side, at 60% of the caster's level; at most 2 at once. Costs 10 mana."
+    label: Hair Clones
+    kind: summon
+    type: none
+    stat: STR
+    scale: 6.0
+    target: self
+    mp: 10
+    delivery: melee
+    summon:
+      line: armed_ape
+      stage: armed_ape
+      count: 2
+      level_share: 0.6
+    effects: []
+  cloud_leap:
+    description: "Grants the caster 40% more speed for 3 turns. Costs 5 mana."
+    label: Cloud Leap
+    kind: buff
+    type: none
+    stat: DEX
+    scale: 2.0
+    target: self
+    mp: 5
+    effects:
+    - status: haste
+      turns: 3
+      amount: 0.4
+  chest_beat:
+    description: "Grants the caster a taunt that makes enemies attack this fighter for 2 turns. Costs 3 mana."
+    label: Chest Beat
+    kind: buff
+    type: none
+    stat: CON
+    scale: 1.6
+    target: self
+    mp: 3
+    effects:
+    - status: taunt
+      turns: 2
+      amount: 1
+  knuckle_pound:
+    description: "Hits one enemy for bludgeoning damage based on 1.2x Strength. Costs 2 mana."
+    label: Knuckle Pound
+    kind: damage
+    type: bludgeoning
+    stat: STR
+    scale: 1.2
+    target: one_enemy
+    mp: 2
+    effects: []
+  tremor_stomp:
+    description: "Hits all enemies for bludgeoning damage based on 0.5x Strength. Each target is slowed by 30% for 2 turns. Costs 6 mana."
+    label: Tremor Stomp
+    kind: damage
+    type: bludgeoning
+    stat: STR
+    scale: 0.5
+    target: all_enemies
+    mp: 6
+    effects:
+    - status: slow
+      turns: 2
+      amount: 0.3
+  kongling_smash:
+    description: "Hits one enemy for bludgeoning damage based on 1.4x Strength. Costs 3 mana."
+    label: Kongling Smash
+    kind: damage
+    type: bludgeoning
+    stat: STR
+    scale: 1.4
+    target: one_enemy
+    mp: 3
+    effects: []
+  kong_slam:
+    description: "Hits all enemies for bludgeoning damage based on 0.9x Strength. Costs 8 mana."
+    label: Kong Slam
+    kind: damage
+    type: bludgeoning
+    stat: STR
+    scale: 0.9
+    target: all_enemies
+    mp: 8
+    effects: []
+  kong_challenge:
+    description: "Grants the caster a taunt that makes enemies attack this fighter for 3 turns and a shield that absorbs 10 damage for 3 turns. Costs 6 mana."
+    label: "Kong's Challenge"
+    kind: buff
+    type: none
+    stat: CON
+    scale: 2.0
+    target: self
+    mp: 6
+    effects:
+    - status: taunt
+      turns: 3
+      amount: 1
+    - status: shield
+      turns: 3
+      amount: 10
+  kong_rampage:
+    description: "Hits one enemy for bludgeoning damage based on 1.8x Strength. The target is stunned for 1 turn. Costs 5 mana."
+    label: Rampage
+    kind: damage
+    type: bludgeoning
+    stat: STR
+    scale: 1.8
+    target: one_enemy
+    mp: 5
+    effects:
+    - status: stun
+      turns: 1
+      amount: 1
+  thunder_clap:
+    description: "Hits all enemies for lightning damage based on 1.2x Strength. Each target is stunned for 1 turn. Costs 12 mana."
+    label: Thunder Clap
+    kind: damage
+    type: lightning
+    stat: STR
+    scale: 1.2
+    target: all_enemies
+    mp: 12
+    effects:
+    - status: stun
+      turns: 1
+      amount: 1
+  static_fist:
+    description: "Hits one enemy for lightning damage based on 1.6x Strength. Costs 5 mana."
+    label: Static Fist
+    kind: damage
+    type: lightning
+    stat: STR
+    scale: 1.6
+    target: one_enemy
+    mp: 5
+    effects: []
+  magma_slam:
+    description: "Hits all enemies for fire damage based on 1.1x Strength. Each target burns for 2 damage a turn for 3 turns. Repeat burns add up. Costs 12 mana."
+    label: Magma Slam
+    kind: damage
+    type: fire
+    stat: STR
+    scale: 1.1
+    target: all_enemies
+    mp: 12
+    effects:
+    - status: burn
+      turns: 3
+      amount: 2
+  cinder_fist:
+    description: "Hits one enemy for fire damage based on 1.6x Strength. The target burns for 1 damage a turn for 2 turns. Repeat burns add up. Costs 5 mana."
+    label: Cinder Fist
+    kind: damage
+    type: fire
+    stat: STR
+    scale: 1.6
+    target: one_enemy
+    mp: 5
+    effects:
+    - status: burn
+      turns: 2
+      amount: 1
+  frozen_pound:
+    description: "Hits all enemies for ice damage based on 1x Strength. Each target is slowed by 30% for 3 turns. Costs 12 mana."
+    label: Frozen Pound
+    kind: damage
+    type: ice
+    stat: STR
+    scale: 1.0
+    target: all_enemies
+    mp: 12
+    effects:
+    - status: slow
+      turns: 3
+      amount: 0.3
+  rime_fist:
+    description: "Hits one enemy for ice damage based on 1.6x Strength. The target is slowed by 30% for 2 turns. Costs 5 mana."
+    label: Rime Fist
+    kind: damage
+    type: ice
+    stat: STR
+    scale: 1.6
+    target: one_enemy
+    mp: 5
+    effects:
+    - status: slow
+      turns: 2
+      amount: 0.3

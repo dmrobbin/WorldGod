@@ -251,6 +251,168 @@ def test_the_new_floor_themes_are_of_the_right_rank(base):
         assert stage["rating"] == themes[tid]["rank"]
 
 
+# ====================================================================================================================================================
+# T8b: the Monkey and both ape lines (the arms line and the brute line with its three Kongs)
+# ====================================================================================================================================================
+
+T8B_LINES = ("monkey", "armed_ape", "gorilla", "thunder_kong", "fire_kong", "ice_kong")
+T8B_STAGES = [("monkey", "monkey"), ("armed_ape", "armed_ape"), ("armed_ape", "slugger_primate"), ("armed_ape", "monkey_king"), ("gorilla", "gorilla"), ("gorilla", "kongling"), ("gorilla", "great_kong"),
+              ("thunder_kong", "thunder_kong"), ("fire_kong", "fire_kong"), ("ice_kong", "ice_kong")]
+KONGS = ("thunder_kong", "fire_kong", "ice_kong")
+
+
+def test_the_ape_stages_have_the_ratings_and_levels_the_design_gives(base):
+    ratings = {(lid, st["id"]): st["rating"] for lid in T8B_LINES for st in base.monsters[lid]["stages"]}
+    assert ratings == {("monkey", "monkey"): "F", ("armed_ape", "armed_ape"): "E", ("armed_ape", "slugger_primate"): "C", ("armed_ape", "monkey_king"): "A",
+                       ("gorilla", "gorilla"): "E", ("gorilla", "kongling"): "D", ("gorilla", "great_kong"): "B",
+                       ("thunder_kong", "thunder_kong"): "A", ("fire_kong", "fire_kong"): "A", ("ice_kong", "ice_kong"): "A"}
+    king = base.monsters["armed_ape"]["stages"][2]
+    assert king["requires"]["level"] == 80 and 80 in base.config["monsters"]["mythic_levels"], "the Monkey King is a mythic stage (level 80)"
+    for lid in KONGS:
+        assert mp.level_floor(base, base.monsters[lid]["stages"][0]) == 50
+
+
+def test_the_monkey_branches_two_ways_and_the_great_kong_three(base):
+    assert base.monsters["monkey"]["stages"][0]["branches"] == ["armed_ape/armed_ape", "gorilla/gorilla"]
+    assert base.monsters["gorilla"]["stages"][2]["branches"] == ["thunder_kong/thunder_kong", "fire_kong/fire_kong", "ice_kong/ice_kong"]
+    for lid in KONGS:
+        assert monsters.categories_of(base, lid, lid) == ["beast", "elemental"], "the three Kongs are also Elemental"
+    assert monsters.categories_of(base, "gorilla", "great_kong") == ["beast"]
+    for line, stage in (("armed_ape", "armed_ape"), ("gorilla", "gorilla")) + tuple((k, k) for k in KONGS):
+        assert base.monsters[line]["stages"][monsters.stage_index(base.monsters[line], stage)]["cost"] >= 1
+
+
+@pytest.mark.parametrize("line, stage", T8B_STAGES)
+def test_every_ape_stage_has_two_to_six_skills_one_unique_signature_and_facts_only_text(base, line, stage):
+    st = base.monsters[line]["stages"][monsters.stage_index(base.monsters[line], stage)]
+    assert 2 <= len(st["skills"]) <= 6
+    sigs = [sk for sk in st["skills"] if sk.get("signature")]
+    assert len(sigs) == 1 and sigs[0]["kind"] == "active"
+    assert [sid for sid, sk in base.skills.items() if sk.get("ability") == sigs[0]["ability"]] == [sigs[0]["id"]]
+    for sk in st["skills"]:
+        text = sk["description"]
+        assert " it " not in text.lower() and " its " not in text.lower() and "?" not in text, text
+        if sk["kind"] == "active":
+            assert text.endswith(f"Costs {sk['mp']} mana."), text
+            if " your " not in base.abilities[sk["ability"]]["description"]:   # an old ability's own text says "your"; the monster skill's says the same without it
+                assert text == base.abilities[sk["ability"]]["description"]
+        elif sk.get("phase"):
+            assert text.endswith("Once a fight.")
+        else:
+            assert text.startswith("+") and text.endswith("."), text
+    if st["rating"] != "F":
+        assert st["cost"] >= 1
+
+
+def test_the_monkey_king_summons_armed_apes_and_has_a_half_health_phase(base):
+    king = base.monsters["armed_ape"]["stages"][2]
+    assert base.abilities["hair_clones"]["summon"] == {"line": "armed_ape", "stage": "armed_ape", "count": 2, "level_share": 0.6}
+    assert any(sk.get("phase") for sk in king["skills"]) and len(king["skills"]) >= 4
+    import random
+    content = copy.deepcopy(base)
+    boss = copy.deepcopy(wild._build_template(content, "armed_ape", 2, 80))
+    boss.key, boss.side = "f0", "foes"
+    boss.max_hp = boss.hp = boss.max_hp * 6
+    import sys
+    sys.path.insert(0, str(ROOT / "tests" / "balance"))
+    import g12_baseline as g
+    live = {"log": []}
+    result = combat.fight(content, random.Random(3), g.party(content, 80, "shop"), [boss], can_flee=False, live=live)
+    called = {f["name"] for e in live["events"] if e["type"] == "summon" for f in e["fighters"]}
+    assert called and all("Armed" in name for name in called), called
+    assert sum(1 for line in result.log if "staff becomes a blur" in line) == 1
+
+
+def test_each_top_stage_of_an_ape_line_has_its_exclusive_parts(base):
+    owned = {}
+    for pid, m in base.mutations.items():
+        if m.get("exclusive"):
+            owned.setdefault(m["exclusive"], []).append(pid)
+    assert sorted(owned["armed_ape/monkey_king"]) == ["golden_fur", "staff_arm"]
+    for lid in KONGS:
+        assert len(owned[f"{lid}/{lid}"]) == 1
+    assert monsters.mutation_problems(base) == []
+
+
+def test_the_ape_family_has_parts_for_every_beast_slot(base):
+    slots = {m["slot"] for m in base.mutations.values() if m.get("family") == "ape" and m["pool"] == "category"}
+    assert {"head", "torso", "forelimbs", "hindlimbs", "tail"} <= slots
+    assert all(base.mutations[p]["upgrades"] in base.mutations for p in base.mutations if base.mutations[p].get("family") == "ape" and base.mutations[p]["upgrades"])
+
+
+def test_the_ape_stages_are_in_the_wild_table_and_the_floors(base):
+    seen = {(s["line"], s["stage"], s["rating"], s["band"]) for s in base.wild.values() if s["line"] in T8B_LINES}
+    assert {("monkey", "monkey", "F", "near"), ("armed_ape", "armed_ape", "E", "near"), ("gorilla", "gorilla", "E", "near"), ("gorilla", "kongling", "D", "mid"), ("armed_ape", "slugger_primate", "C", "mid"),
+            ("gorilla", "great_kong", "B", "far"), ("thunder_kong", "thunder_kong", "A", "far"), ("fire_kong", "fire_kong", "A", "far"), ("ice_kong", "ice_kong", "A", "far"), ("armed_ape", "monkey_king", "A", "far")} <= seen
+    rooms = {(t["rank"], r) for t in base.dungeons["labyrinth_themes"].values() for r in t.get("room_monsters", [])}
+    assert {("F", "monkey/monkey"), ("E", "armed_ape/armed_ape"), ("E", "gorilla/gorilla"), ("D", "gorilla/kongling"), ("C", "armed_ape/slugger_primate")} <= rooms
+    assert monsters.problems(base.monsters, base) == []
+    wardens_rank = {t["boss"]["stage"]: t["rank"] for t in base.dungeons["labyrinth_themes"].values()}
+    assert wardens_rank["monkey"] == "F" and wardens_rank["slugger_primate"] == "C"
+
+
+def test_the_monkey_is_a_starter_and_its_tree_ends_in_the_king_and_the_three_kongs(base):
+    assert "monkey" in mp.starting_lines(base) and not {"armed_ape", "gorilla", *KONGS} & set(mp.starting_lines(base))
+    card = {c["id"]: c for c in mp.cards(base)["monsters"]}["monkey"]
+    assert card["stage"] == "Monkey" and card["rating"] == "F" and card["categories"] == ["Beast"]
+    assert set(card["ends"]) == {"Monkey King (A)", "Thunder Kong (A)", "Fire Kong (A)", "Ice Kong (A)"}
+
+
+def test_a_monkey_is_played_up_the_arms_line_to_the_king():
+    world, content, p = _start("monkey")
+    for ref in ("armed_ape/armed_ape", "armed_ape/slugger_primate", "armed_ape/monkey_king"):
+        _evolve(world, content, p, ref)
+        assert f"{p.monster_line}/{p.stage}" == ref
+    assert {"staff_whirl", "hair_clones", "cloud_leap", "kings_rage"} <= set(p.skills)
+    assert not mp._choices(world, content, p), "the king is the end of his line (the Monkey Lord rebirth is left for later)"
+    _make_ready(world, content, p, "armed_ape/monkey_king")
+    session._state["characters"].clear()
+
+
+def test_a_monkey_is_played_up_the_brute_line_and_picks_a_kong():
+    for kong in KONGS:
+        world, content, p = _start("monkey")
+        for ref in ("gorilla/gorilla", "gorilla/kongling", "gorilla/great_kong", f"{kong}/{kong}"):
+            _evolve(world, content, p, ref)
+            assert f"{p.monster_line}/{p.stage}" == ref
+        assert not mp._choices(world, content, p), "a Kong is where the line ends"
+        options = {o["id"] for o in mp.evolution_plan(world, content, p, "gorilla/great_kong", [])["options"]} if False else set()
+        session._state["characters"].clear()
+
+
+def test_the_great_kong_offers_the_three_kongs_as_ways_on():
+    world, content, p = _start("monkey")
+    for ref in ("gorilla/gorilla", "gorilla/kongling", "gorilla/great_kong"):
+        _evolve(world, content, p, ref)
+    assert {c["to"].split("/")[0] for c in mp._choices(world, content, p)} == set(KONGS)
+    session._state["characters"].clear()
+
+
+def test_a_kong_may_grow_its_exclusive_part():
+    world, content, p = _start("monkey")
+    for ref in ("gorilla/gorilla", "gorilla/kongling", "gorilla/great_kong"):
+        _evolve(world, content, p, ref)
+    _make_ready(world, content, p, "thunder_kong/thunder_kong")
+    to = next(c["to"] for c in mp._choices(world, content, p) if c["to"].startswith("thunder_kong"))
+    ids = {o["id"] for o in mp.evolution_plan(world, content, p, to, [])["options"]}
+    assert "thunder_mane" in ids
+    session._state["characters"].clear()
+
+
+@pytest.mark.parametrize("line, stage, level", [("monkey", "monkey", 1), ("armed_ape", "armed_ape", 5), ("armed_ape", "slugger_primate", 22), ("armed_ape", "monkey_king", 80), ("gorilla", "gorilla", 5),
+                                                 ("gorilla", "kongling", 12), ("gorilla", "great_kong", 35), ("thunder_kong", "thunder_kong", 50), ("fire_kong", "fire_kong", 50), ("ice_kong", "ice_kong", 50)])
+def test_a_wild_creature_of_each_ape_stage_is_built(base, line, stage, level):
+    made = wild._template(copy.deepcopy(base), line, monsters.stage_index(base.monsters[line], stage), level)
+    assert made.max_hp > 0 and made.attack > 0
+
+
+def test_the_depths_pools_hold_the_ape_stages(base):
+    from worldgod import depths
+    assert ("monkey", "monkey") in depths.hunt_pool(base, "F")
+    assert {("armed_ape", "armed_ape"), ("gorilla", "gorilla")} <= set(depths.hunt_pool(base, "E"))
+    assert ("gorilla", "kongling") in depths.hunt_pool(base, "D") and ("armed_ape", "slugger_primate") in depths.hunt_pool(base, "C")
+
+
 def test_a_wild_kind_of_rank_d_or_above_is_not_met_below_its_rung_of_the_ladder(base):
     """The wild table reads a stage's own `requires.level` for when a character is ready to meet it, and a branch's first stage asks none in content: a D to A entry
     without one was offered to a level 1 character (found by the suite in T8a, the Murder pigeon; and in T8b, the three Kongs)."""

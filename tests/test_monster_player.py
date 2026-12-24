@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PAGE = ROOT / "src" / "worldgod" / "player"
 CONTENT_DIR = ROOT / "content"
 PLAYER = "p1"
-LINES = {"ant_larva", "blue_slime", "cat_line", "chick", "elemental_line", "grub", "marrow_brood", "serpent_line", "undead_spirit"}
+LINES = {"ant_larva", "blue_slime", "cat_line", "chick", "elemental_line", "grub", "marrow_brood", "monkey", "serpent_line", "undead_spirit"}
 
 
 @pytest.fixture

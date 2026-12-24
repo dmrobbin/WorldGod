@@ -283,7 +283,7 @@ def test_a_hunts_fight_is_written_down_and_the_page_can_replay_it_after_the_figh
     assert foe["name"] and foe["condition"] == "unhurt" and foe["look"] and "hp" not in foe  # the monster's look, and no hit points
     assert foe["level"] >= 1 and "far_above" not in foe
     mine = next(f for f in got[0]["fighters"] if f["side"] == "party")
-    assert mine["name"] == "Tess" and mine["level"] == 3 and mine["order"] in (1, 2)
+    assert mine["name"] == "Tess" and mine["level"] == 3 and 1 <= mine["order"] <= len(got[0]["fighters"])   # the foe may be a pack (and quick): the place in the order is not fixed
     # the foe's own turns between the player's are in the events (and were not in the seat's view): the page can show them in order
     assert any(e["type"] == "turn" and e["side"] == "foes" for e in got) or got[-1]["winner"] == "party"
     assert [e["seq"] for e in got] == list(range(len(got)))

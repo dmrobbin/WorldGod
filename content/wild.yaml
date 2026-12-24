@@ -202,3 +202,93 @@ wild:
     description: A vulture grown huge on the dead of a hundred fights, that waits for the last of the hunters to fall.
     drops:
       bone: 1
+  monkey:
+    label: Monkey
+    line: monkey
+    stage: monkey
+    rating: F
+    band: near
+    description: A quick monkey of the tree line that throws what it finds.
+    drops:
+      hide: 1
+  armed_ape:
+    label: Armed ape
+    line: armed_ape
+    stage: armed_ape
+    rating: E
+    band: near
+    description: An ape that has found a club and means to use it.
+    drops:
+      hide: 1
+  gorilla:
+    label: Gorilla
+    line: gorilla
+    stage: gorilla
+    rating: E
+    band: near
+    description: A heavy ape that beats its chest and stands its ground.
+    drops:
+      hide: 1
+  kongling:
+    label: Kongling
+    line: gorilla
+    stage: kongling
+    rating: D
+    band: mid
+    description: A young Kong, already strong enough to shake the ground.
+    drops:
+      hide: 1
+  slugger_primate:
+    label: Slugger primate
+    line: armed_ape
+    stage: slugger_primate
+    rating: C
+    band: mid
+    description: An ape that fights like a boxer and picks its spot before it swings.
+    drops:
+      hide: 1
+  great_kong:
+    label: Great Kong
+    line: gorilla
+    stage: great_kong
+    rating: B
+    band: far
+    description: A huge ape of the deep hills that fears nothing and brings the ground down on its foes.
+    drops:
+      hide: 1
+  thunder_kong:
+    label: Thunder Kong
+    line: thunder_kong
+    stage: thunder_kong
+    rating: A
+    band: far
+    description: A Kong that has taken in a storm, and fights with thunder in its fists.
+    drops:
+      ember_dust: 1
+  fire_kong:
+    label: Fire Kong
+    line: fire_kong
+    stage: fire_kong
+    rating: A
+    band: far
+    description: A Kong that has taken in a fire, and leaves a trail of scorched earth.
+    drops:
+      ember_dust: 1
+  ice_kong:
+    label: Ice Kong
+    line: ice_kong
+    stage: ice_kong
+    rating: A
+    band: far
+    description: A Kong that has taken in the cold of the high peaks, and fights in a shell of ice.
+    drops:
+      ember_dust: 1
+  monkey_king:
+    label: Monkey King
+    line: armed_ape
+    stage: monkey_king
+    rating: A
+    band: far
+    description: The king of the apes, who carries a staff and a great many clones of himself.
+    drops:
+      hide: 1
