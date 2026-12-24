@@ -421,7 +421,8 @@ def test_a_wild_kind_of_rank_d_or_above_is_not_met_below_its_rung_of_the_ladder(
     for kind, spec in base.wild.items():
         stage = wild.stage_spec(base, kind, spec.get("stage"))[2]
         if stage["rating"] in ("D", "C", "B", "A"):
-            assert wild.min_level(base, kind) >= rungs[stage["rating"]], (kind, stage["rating"], wild.min_level(base, kind))
+            below = max(v for v in rungs.values() if v < rungs[stage["rating"]])   # a stage may sit below its rung (the Adder asks 9, S1), never at or under the rung below
+            assert below < wild.min_level(base, kind), (kind, stage["rating"], wild.min_level(base, kind))
 
 
 # --- T8c: the dragon line, through the serpent -------------------------------------------------------------------------------------------

@@ -3,7 +3,8 @@
 #   rating:    the stage's threat, F (weakest) to A (strongest). Dungeon spawns will draw on it later.
 #   requires:  level, stats (strictly above), skills (known already), age (cycles at the previous stage)
 #   essence:   the monster's pool (its mana) at this stage
-#   growth:    stats added once, when the stage is reached
+#   growth:    stats added once, when the stage is reached (on evolving into it)
+#   start_stats: (a line's first stage) stats a creature is born with on top of its level's, once, when put on the line (not again on rebirth)
 #   slots:     (line) the body slots of the line's creatures, when they are not their categories' (G12 T7); parts they grow go in these
 #   skills:    skills the stage teaches. passive: effect. active: ability (from abilities.yaml) and mp.
 # Designed in the designer page (python simulate.py designer), then merged here.
@@ -3288,6 +3289,10 @@ lines:
       label: Hatchling
       rating: F
       cost: 0
+      start_stats:   # born with these on top of its level's stats, once (monsters.start_line; rebirth does not give them again): S1, the Hatchling had no E stage to grow in and died on the E floor
+        DEX: 2
+        CON: 2
+        STR: 1
       essence: 8
       skills:
       - id: venom_nip
@@ -3309,10 +3314,10 @@ lines:
     - id: adder
       label: Adder
       rating: D
-      scale: 1.058   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
+      scale: 0.812   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 8
       requires:
-        level: 12
+        level: 9   # below D's rung (12): the serpent line has no E stage, so the Adder is made easier to reach (S1)
         age: 2
       essence: 22
       branches:
@@ -3357,7 +3362,7 @@ lines:
       categories: [dragon, beast]   # from this stage on it grows as a dragon
       label: Great serpent
       rating: B
-      scale: 1.097   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
+      scale: 0.975   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 14
       requires:
         level: 35
@@ -3398,7 +3403,7 @@ lines:
       categories: [dragon, beast]   # from this stage on it grows as a dragon
       label: Wyrm
       rating: A
-      scale: 0.789   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
+      scale: 0.755   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 20
       requires:
         level: 50

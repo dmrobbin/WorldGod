@@ -166,6 +166,8 @@ def start_line(content, person, line_id: str, cycle: int) -> None:
     person.monster_line = line_id
     person.stage = first["id"]
     person.stage_cycle = cycle
+    for stat, amount in (first.get("start_stats") or {}).items():   # what a line's first stage is born with, once (S1); rebirth does not call this, so it is not given again
+        person.stats[stat] = person.stats.get(stat, 0.0) + amount
     teach_stage(person, first)
 
 
@@ -753,10 +755,17 @@ def problems(lines: dict, content) -> list[str]:
             req = stage.get("requires", {})
             ladder = content.config.get("monsters", {}).get("ladder") or {}
             if "level" in req and ladder and stage.get("rating") in ladder:
-                allowed = {ladder.get(stage.get("rating"))} | (set(content.config["monsters"].get("mythic_levels") or []) if stage.get("rating") == "A" else set())
-                if req["level"] not in allowed:
-                    out.append(f"{where}: level {req['level']} is not on the ladder for rating {stage.get('rating')} ({ladder.get(stage.get('rating'))}"
+                # A stage may ask a level below its rating's rung (the Adder asks 9 where D's rung is 12) but never above it, and never at or under the rung below (S1)
+                rung = ladder.get(stage.get("rating"))
+                below = max([v for v in ladder.values() if v < rung] or [0])
+                mythic = set(content.config["monsters"].get("mythic_levels") or []) if stage.get("rating") == "A" else set()
+                if not (isinstance(req["level"], int) and (below < req["level"] <= rung or req["level"] in mythic)):
+                    out.append(f"{where}: level {req['level']} is not on the ladder for rating {stage.get('rating')} (above {below} and up to {rung}"
                                + (f", or a mythic {content.config['monsters']['mythic_levels']}" if stage.get("rating") == "A" else "") + ")")
+            if "start_stats" in stage:
+                start = stage["start_stats"]
+                if not isinstance(start, dict) or not all(s in STATS and isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0 for s, v in start.items()):
+                    out.append(f"{where}: start_stats must be a mapping of stat names to numbers above 0")
             if "row" in stage and stage["row"] not in ("front", "back"):
                 out.append(f"{where}: row must be front or back")
             if sum(1 for s in stage.get("skills", []) if s.get("signature")) > 1:

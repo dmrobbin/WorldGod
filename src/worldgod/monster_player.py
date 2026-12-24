@@ -92,11 +92,14 @@ def skill_rows(content, stage: dict, person=None) -> list[dict]:
 
 
 def level_floor(content, stage: dict) -> int:
-    """The level a player's monster must have reached to become this stage: the stage's own `requires.level`, or the ladder's for its rating (config monsters.player.rank_levels), whichever is
-    higher. The content gives the first stage of a branch no level (a red slime asks nothing of a blue one), and a CPU monster takes it as it comes; a player's monster does not
-    step into rank E at level 1."""
+    """The level a player's monster must have reached to become this stage: the stage's own `requires.level` when it states one (it may sit below its rating's rung: S1 lowered the
+    Adder to 9), else the ladder's for its rating (config monsters.player.rank_levels). The content gives the first stage of a branch no level (a red slime asks nothing of a blue one),
+    and a CPU monster takes it as it comes; a player's monster does not step into rank E at level 1."""
+    own = (stage.get("requires") or {}).get("level")
+    if own is not None:
+        return int(own)
     table = (content.config.get("monsters", {}).get("player") or {}).get("rank_levels") or {}
-    return max(int((stage.get("requires") or {}).get("level", 0)), int(table.get(stage.get("rating", ""), 0)))
+    return int(table.get(stage.get("rating", ""), 0))
 
 
 def time_text(content, beats: int) -> str:

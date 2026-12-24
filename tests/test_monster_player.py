@@ -207,9 +207,9 @@ def test_the_needs_show_progress_and_what_is_met(played):
     world, content, person = played
     adder = content.monsters["serpent_line"]["stages"][1]
     person.biomass = 8.0
-    person.level = 12
+    person.level = 9   # the Adder asks level 9 (S1; D's rung is 12)
     texts = {n["text"]: n["met"] for n in mp.needs_of(content, person, adder, world.cycle)}
-    assert texts["8 bio-mass (you have 8.0)"] is True and texts["Level 12 (you are 12)"] is True
+    assert texts["8 bio-mass (you have 8.0)"] is True and texts["Level 9 (you are 9)"] is True
     assert any("at this stage" in t and "cycle" not in t and not met for t, met in texts.items())   # in the clock's units (L3), never cycles
 
 

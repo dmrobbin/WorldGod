@@ -39,7 +39,10 @@ def test_every_stage_that_asks_a_level_asks_its_ladder_level_or_a_mythic_one(bas
         if level is None:
             assert i == 0, f"{lid}/{st['id']}: only a line's first stage may ask no level"
         else:
-            assert level == ladder[st["rating"]] or (st["rating"] == "A" and level in mythic), f"{lid}/{st['id']}"
+            # a stage may ask a level below its rung (the Adder asks 9, S1) but never above it, and never at or under the rung below
+            rung = ladder[st["rating"]]
+            below = max([v for v in ladder.values() if v < rung] or [0])
+            assert below < level <= rung or (st["rating"] == "A" and level in mythic), f"{lid}/{st['id']}"
     assert monsters.problems(base.monsters, base) == []
 
 

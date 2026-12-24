@@ -147,7 +147,8 @@ def test_a_format_5_world_takes_the_new_ids_the_great_worm_goes_and_a_kept_hunt_
 
 def test_the_bands_on_offer_follow_the_level_of_the_stages(content):
     assert wild.bands_for(content, 1) == ["near"]
-    assert wild.bands_for(content, 11) == ["near"] and wild.bands_for(content, 12) == ["near", "mid"]   # the ladder: a D stage from level 12 (G12 T5)
+    assert wild.bands_for(content, 8) == ["near"] and wild.bands_for(content, 9) == ["near", "mid"]   # the ladder: a D stage from level 12 (G12 T5), the Adder from 9 (S1)
+    assert [k for k, s in content.wild.items() if s["band"] == "mid" and wild.min_level(content, k) < 12] == ["adder"]
     far = min(wild.min_level(content, k) for k, s in content.wild.items() if s["band"] == "far")
     assert far == 35 and wild.bands_for(content, far - 1) == ["near", "mid"] and wild.bands_for(content, far) == ["near", "mid", "far"]
 
@@ -184,7 +185,7 @@ def test_pace_scales_a_creatures_hit_points_blow_and_abilities_and_defaults_to_f
 
 
 def test_the_same_seed_gives_the_same_representative_and_another_stream_can_give_another(world, content):
-    hero = _hero(world, content, level=10)
+    hero = _hero(world, content, level=12)   # level 10 meets only the Adder on the mid band since S1 (it asks 9; every other D stage asks 12)
     a = wild.representative(world, content, hero, "mid", random.Random("same"))
     assert a == wild.representative(world, content, hero, "mid", random.Random("same"))
     assert len({wild.representative(world, content, hero, "mid", random.Random(f"s{i}"))["kind"] for i in range(80)}) > 1
@@ -502,7 +503,7 @@ def test_a_win_leaves_the_materials_in_the_pack_where_the_counters_will_buy_them
 def test_a_strong_representative_may_leave_brood_essence_of_its_grade_and_a_weak_one_never_does(world, content):
     cfg = copy.deepcopy(content)
     cfg.config["wild"]["hunt"]["essence_chance"] = 1.0
-    hero, _ = _settled(world, cfg, kind="great_serpent", name="Great serpent", label="Great serpent", rating="B", level=1, pace=0.3)
+    hero, _ = _settled(world, cfg, kind="great_serpent", name="Great serpent", label="Great serpent", rating="B", level=1, pace=0.1)   # 0.3 until S1: the Hatchling's start stats make a level 1 serpent of any stage stronger (a level 15 CPU hero fled at 0.3 and 0.2)
     assert hero.inventory.get("brood_essence_B") == 1.0 and hero.inventory.get("fang") == 12
     low, _ = _settled(build_world(cfg, "w2"), cfg)
     assert not any(k.startswith("brood_essence") for k in low.inventory)
