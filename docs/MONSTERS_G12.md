@@ -1321,3 +1321,48 @@ The change moves the Hatchling's own numbers only a little (one more reached the
 **5. Digests.** None moved: the age (`d3d61287fe23bed5`), dungeon (`0d6b6be32972b62b`), LOD (`f4c3fb8e5a31ff85`) and wild (`49c7db7fee60c912`) digests are the same with the change in and out (a copy of HEAD gives the same four), on PyPy. The scripted worlds never put a serpent Hatchling on the line or draw the Adder between levels 9 and 11, and the age's brood is the marrow brood.
 
 **Tests** (`tests/test_g12_s1.py`, 18 runs): the Adder asks 9 and a player monster is asked the same (level 8 is not enough, 9 is); a CPU serpent evolves at 9; the problems rule (13 is a problem, 5 and below is a problem, 12, 9 and 6 are fine; a mythic level is for A only); the Hatchling carries `start_stats` and no other stage does; they are added once at start (stats equal the plain stats plus the three), a line without them is untouched, rebirth does not give them again, `growth` is not `start_stats`; a player's and a wild Hatchling are built with them; a bad `start_stats` is a problem (unknown stat, zero, negative, a string, a bool, a list, a number). Changed: `tests/test_g12_ladder.py` (the rule) and the T8a guard test in `tests/test_g12_t8.py` (a D to A wild kind is not met at or below the rung below its rating).
+
+## 20. K1: combat names a move after the skill, one entry per move, and monster skills get their own moves (asked 2026-12-24, built 2026-12-24, uncommitted)
+
+**The bug.** A skill names an ability, and about 120 skills share one (quick_knife alone has 15). Combat built a fighter's moves from `content.skills[sid]["ability"]` and printed the ability's label everywhere, so a Chick's "Chick Peck" showed in combat as "Quick Knife", and an Evil chicken, who knows Chick Peck and Evil Peck (both on quick_knife), listed "Quick Knife" twice.
+
+**Part 1: names.** `Combatant.ability_names` maps an ability id to the label of the skill that gives it (`combat.combatant_of_person`), and `combat.move_label` reads it, falling back to the ability's own label. It is used in the seat's move list (`ability_views`), the fight log and tape (`use()`: the line before the blow, hit, miss, "clears", "leaves"), a foe's announced move, and the "study the warden" line in `explore.py`. A spell (from `castable`), a scroll ("Scroll of ...") and a boss's phase move keep the ability's label: no skill names them. Mechanics are unchanged.
+
+**Part 2: one entry per move.** Two or more known skills on one ability are one entry. Rule: the entry sits where the first skill on that move sits in `person.skills` (the order skills were taught), and is named after the skill that comes LAST in `person.skills`, the one learned most recently. A skill another skill replaces (`upgrade_of`) is gone before either rule applies. A move one skill can use now is not also shown greyed because another skill on it needs a weapon not in hand; if no skill on the move is usable, the greyed entry is named by the last one the same way.
+
+**Part 3: monster stages with repeats.** A scan of every path a player monster can take (each branch, cross-line too, honoring `upgrade_of`) found these skills sharing an ability with an earlier skill on the path:
+
+| Path | Repeats on one move |
+|---|---|
+| blue slime, green slime, silver slime | blue_ooze + slime_sting (quick_knife) |
+| marrow larva, stalker nymph, lurker, ambusher, reaper | brood_bite + quick_bite (quick_knife) |
+| chick, evil chicken, cockatrice, basilisk, chimera; chick, murder pigeon, dark eagle, death vulture | chick_peck + evil_peck, + murder_peck on the pigeon path, + chicken_talon at the chimera (quick_knife) |
+| ant larva, worker ant, juvenile queen, queen | larval_nip + worker_bite, + queen_bite (quick_knife) |
+| grub, giant worm, bully worm | burrow_bite + grub_chew (raid_cut) |
+
+No single line held a repeat on its own. Four same-move upgrades (burrower rockjaw, zombie hunk, juvenile queen / queen, evil chicken chimera) were renames only: the new skill replaced the old on the same ability, so nothing changed in a fight. They are now real upgrades.
+
+Ten abilities were added (id = skill id), each its own move, sized to the stage's rating:
+
+| Skill (stage) | Was on | Now |
+|---|---|---|
+| slime_sting (green slime) | quick_knife | piercing 0.8x DEX, poison 1 for 3 turns, 2 mana |
+| quick_bite (stalker nymph) | quick_knife | piercing 0.9x DEX, slow 20% for 2 turns, 2 mana |
+| chick_peck (chick) | quick_knife | piercing 1.1x DEX, no rider, 2 mana |
+| murder_peck (murder pigeon) | quick_knife | piercing 1.1x DEX, mark +20% for 2 turns, 3 mana |
+| chicken_talon (chimera) | quick_knife | slashing 1.4x STR, bleed 3 for 2 turns, 4 mana |
+| worker_bite (worker ant) | quick_knife | piercing 1.0x STR, bleed 1 for 3 turns, 2 mana |
+| queen_bite (juvenile queen, queen) | quick_knife | piercing 1.4x STR, bleed 3 for 2 turns, 3 mana |
+| grub_chew (grub) | raid_cut | slashing 1.2x STR, no rider, 2 mana |
+| hunk_slam (zombie hunk) | shove | bludgeoning 1.3x STR, stun 1 turn, 3 mana |
+| rockjaw_crush (rockjaw) | crushing_shove | bludgeoning 1.6x STR, stun 2 turns, 5 mana |
+
+(quick_knife is piercing 0.9x DEX, bleed 2 for 2 turns, 2 mana; raid_cut slashing 1.0x STR with a bleed; shove 0.8x STR, stun 1 turn, 2 mana; crushing_shove 1.2x STR, stun 2 turns, 4 mana.) Each skill's description was rewritten in the house style (the effect line, "Costs N mana.") and the hunt actions in `content/actions.yaml` carry the new `ability_hit` and mana.
+
+**Ladder** (60 fights per cell, starter / shop / end kit; the band is 35 to 65% in the shop kit). Before is HEAD, after is with part 3: chick 43/73/100 to 38/70/100; murder pigeon 48/57/95 to 40/48/92; nymph 95/98/100 to 93/98/100; ambusher 50/55/68 to 52/55/63; reaper 45/48/63 to 43/47/63; grub 0/8/100 to 0/2/98 (a weak F, as before). The heavier Queen Bite made the juvenile queen a 22% foe in the shop kit (48/52/57 before, 17/22/30 after), so its `scale` was re-fit 2.154 to 1.606 (`g12_tune.py`), giving 38/43/68; the queen is 33/38/62. Green slime, chimera, zombie hunk, rockjaw, cockatrice, basilisk and the rest did not move (a foe rarely picks the new move). Every D to A stage listed is in the shop band (chimera 35%, the lowest; death vulture 50%).
+
+**Digests.** The dungeon digest moved, `0d6b6be32972b62b` to `b3c7e4d0339acf75`, from part 1 alone: the scripted run's record carries fight lines, and they now say the skill's name. Proved by building copies with one change each: with the names put back (the ability label in every line) the digest is `0d6b6be32972b62b` again; with names kept and two skills on one move left as two entries it is `b3c7e4d0339acf75`; content alone (part 3 on the old combat code) is `0d6b6be32972b62b`. So the collapse and the ten new abilities moved nothing in the scripted run. The age (`d3d61287fe23bed5`), LOD (`f4c3fb8e5a31ff85`) and wild (`49c7db7fee60c912`) digests did not move. CPython 3.13 and PyPy agree on the dungeon digest. Repinned in `tests/test_determinism_pypy.py` with the reason.
+
+**Classes.** A class's own skill list can hold two skills on one move. Those stay on the shared ability (part 1 names them right and part 2 shows one entry), and are listed here to decide on: acolyte (poultice: acolyte_poultice, bandage_song), bard (dissonance: discord_chord, encore_chord), court composer (dissonance: crescendo, grand_finale), grand inquisitor (smite: judgment, final_judgment), inquisitor (smite: purge_word, inquisitors_inquiry), lord spymaster (withering_word: whisper_death, unmake_word), missionary (holy_word: sacred_road, remote_blessing), pikeman (pike_thrust: pike_thrust, pike_stab), preacher (smite: preach_smite, pulpit_judgement), sentinel (shield_bash: sentinels_bash, shield_rush), shieldwall (shield_bash: shieldwall_bash, bulwark_charge), shrine keeper (mend: shrine_mend, pilgrim_mend), spymaster (withering_word: spymaster_whisper, blackmail), troubadour (dissonance: grand_chorus, crowd_roar).
+
+**Tests** (`tests/test_k1_move_names.py`, 10): a Chick's move is shown and logged as "Chick Peck", never "Quick Knife"; an Evil chicken has no duplicate ids or labels; a Chimera shows "Chicken Talon" and not "Evil Peck"; the collapse rule (two skills on one move are one entry named after the one last in `person.skills`, and reordering flips it; the first skill's position is kept; a usable skill and a greyed one on one move show once, usable); a swordsman's Sword Strike is named after itself in `ability_names`, the seat view and the fight log (no "Power Strike"); a content test that no player-reachable monster path holds two active skills on one ability, and none is a same-move upgrade.

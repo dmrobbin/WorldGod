@@ -568,10 +568,10 @@ lines:
         label: Quick Bite
         kind: active
         action: quick_bite
-        ability: quick_knife
+        ability: quick_bite
         mp: 2
         gear: any
-        description: Hits one enemy for piercing damage based on 0.9x Dexterity. The target bleeds for 2 damage a turn for 2 turns. Costs 2 mana.
+        description: "Hits one enemy for piercing damage based on 0.9x Dexterity. The target is slowed by 20% for 2 turns. Costs 2 mana."
     - id: lurker
       label: Brood Lurker
       rating: D
@@ -787,7 +787,7 @@ lines:
         ability: shove
         mp: 2
         gear: any
-        description: Hits one enemy for bludgeoning damage based on 0.8x Strength. The target is stunned for 1 turn. Costs 2 mana.
+        description: Hits one enemy for bludgeoning damage based on 0.8x Strength. The target is stunned and loses their next turn. Costs 2 mana.
       - id: mound_hide
         label: Mound Hide
         kind: passive
@@ -885,11 +885,11 @@ lines:
         label: Rockjaw Crush
         kind: active
         action: rockjaw_crush
-        ability: crushing_shove
-        mp: 4
+        ability: rockjaw_crush
+        mp: 5
         upgrade_of: tunnel_rush
         gear: any
-        description: Hits one enemy for bludgeoning damage based on 1.2x Strength. The target is stunned for 2 turns. Costs 4 mana.
+        description: "Hits one enemy for bludgeoning damage based on 1.6x Strength. The target is stunned for 2 turns. Costs 5 mana."
       - id: stone_hide
         label: Stone Hide
         kind: passive
@@ -979,7 +979,7 @@ lines:
         ability: shove
         mp: 2
         gear: any
-        description: Hits one enemy for bludgeoning damage based on 0.8x Strength. The target is stunned for 1 turn. Costs 2 mana.
+        description: Hits one enemy for bludgeoning damage based on 0.8x Strength. The target is stunned and loses their next turn. Costs 2 mana.
       - id: dead_flesh
         label: Dead Flesh
         kind: passive
@@ -1016,11 +1016,11 @@ lines:
         label: Hunk Slam
         kind: active
         action: hunk_slam
-        ability: shove
-        mp: 2
+        ability: hunk_slam
+        mp: 3
         upgrade_of: zombie_drag
         gear: any
-        description: Hits one enemy for bludgeoning damage based on 0.8x Strength. The target is stunned for 1 turn. Costs 2 mana.
+        description: "Hits one enemy for bludgeoning damage based on 1.3x Strength. The target is stunned for 1 turn. Costs 3 mana."
       - id: zombie_hunk_stomp
         label: Zombie Hunk Stomp
         kind: active
@@ -1250,7 +1250,7 @@ lines:
         ability: shove
         mp: 2
         gear: any
-        description: Hits one enemy for bludgeoning damage based on 0.8x Strength. The target is stunned for 1 turn. Costs 2 mana.
+        description: Hits one enemy for bludgeoning damage based on 0.8x Strength. The target is stunned and loses their next turn. Costs 2 mana.
       - id: bully_hide
         label: Bully Hide
         kind: passive
@@ -1334,7 +1334,7 @@ lines:
         ability: savage_leap
         mp: 4
         gear: any
-        description: Hits one enemy for bludgeoning damage based on 1.6x Strength. The target is stunned for 1 turn. Costs 4 mana.
+        description: Hits one enemy for bludgeoning damage based on 1.6x Strength. The target is stunned and loses their next turn. Costs 4 mana.
       - id: devil_spring
         label: Devil Spring
         kind: passive
@@ -1370,10 +1370,10 @@ lines:
         label: Grub Chew
         kind: active
         action: grub_chew
-        ability: raid_cut
+        ability: grub_chew
         mp: 2
         gear: any
-        description: Hits one enemy for slashing damage based on 1x Strength. The target bleeds for 2 damage a turn for 2 turns. Costs 2 mana.
+        description: "Hits one enemy for slashing damage based on 1.2x Strength. Costs 2 mana."
       - id: grub_hide
         label: Grub Hide
         kind: passive
@@ -1460,10 +1460,10 @@ lines:
         label: Worker Bite
         kind: active
         action: worker_bite
-        ability: quick_knife
+        ability: worker_bite
         mp: 2
         gear: any
-        description: Hits one enemy for piercing damage based on 0.9x Dexterity. The target bleeds for 2 damage a turn for 2 turns. Costs 2 mana.
+        description: "Hits one enemy for piercing damage based on 1x Strength. The target bleeds for 1 damage a turn for 3 turns. Costs 2 mana."
       - id: worker_toil
         label: Worker Toil
         kind: passive
@@ -1474,7 +1474,7 @@ lines:
     - id: juvenile_queen
       label: Juvenile queen
       rating: C
-      scale: 2.154   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
+      scale: 1.606   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 10
       requires:
         level: 22
@@ -1501,11 +1501,11 @@ lines:
         label: Queen Bite
         kind: active
         action: queen_bite
-        ability: quick_knife
-        mp: 2
+        ability: queen_bite
+        mp: 3
         upgrade_of: worker_bite
         gear: any
-        description: Hits one enemy for piercing damage based on 0.9x Dexterity. The target bleeds for 2 damage a turn for 2 turns. Costs 2 mana.
+        description: "Hits one enemy for piercing damage based on 1.4x Strength. The target bleeds for 3 damage a turn for 2 turns. Costs 3 mana."
       - id: brood_chitin
         label: Brood Chitin
         kind: passive
@@ -1886,11 +1886,11 @@ lines:
         label: Chicken Talon
         kind: active
         action: chicken_talon
-        ability: quick_knife
-        mp: 2
+        ability: chicken_talon
+        mp: 4
         upgrade_of: evil_peck
         gear: any
-        description: Hits one enemy for piercing damage based on 0.9x Dexterity. The target bleeds for 2 damage a turn for 2 turns. Costs 2 mana.
+        description: "Hits one enemy for slashing damage based on 1.4x Strength. The target bleeds for 3 damage a turn for 2 turns. Costs 4 mana."
       - id: three_heads
         label: Three Heads
         kind: passive
@@ -1925,10 +1925,10 @@ lines:
         label: Chick Peck
         kind: active
         action: chick_peck
-        ability: quick_knife
+        ability: chick_peck
         mp: 2
         gear: any
-        description: Hits one enemy for piercing damage based on 0.9x Dexterity. The target bleeds for 2 damage a turn for 2 turns. Costs 2 mana.
+        description: "Hits one enemy for piercing damage based on 1.1x Dexterity. Costs 2 mana."
       - id: chick_down
         label: Downy Feathers
         kind: passive
@@ -1966,10 +1966,10 @@ lines:
         label: Murderous Peck
         kind: active
         action: murder_peck
-        ability: quick_knife
-        mp: 2
+        ability: murder_peck
+        mp: 3
         gear: any
-        description: Hits one enemy for piercing damage based on 0.9x Dexterity. The target bleeds for 2 damage a turn for 2 turns. Costs 2 mana.
+        description: "Hits one enemy for piercing damage based on 1.1x Dexterity. The target is marked: the next hit within 2 turns deals 20% more damage. Costs 3 mana."
       - id: pigeon_jab
         label: Pigeon Jab
         kind: active
@@ -2175,7 +2175,7 @@ lines:
         ability: shove
         mp: 2
         gear: any
-        description: "Hits one enemy for bludgeoning damage based on 0.8x Strength. The target is stunned for 1 turn. Costs 2 mana."
+        description: "Hits one enemy for bludgeoning damage based on 0.8x Strength. The target is stunned and loses their next turn. Costs 2 mana."
       - id: armed_grip
         label: Armed Grip
         kind: passive
@@ -3054,10 +3054,10 @@ lines:
         label: Slime Sting
         kind: active
         action: slime_sting
-        ability: quick_knife
+        ability: slime_sting
         mp: 2
         gear: any
-        description: Hits one enemy for piercing damage based on 0.9x Dexterity. The target bleeds for 2 damage a turn for 2 turns. Costs 2 mana.
+        description: "Hits one enemy for piercing damage based on 0.8x Dexterity. The target takes 1 poison damage a turn for 3 turns. Repeat doses add up. Costs 2 mana."
       - id: slick_skin
         label: Slick Skin
         kind: passive
@@ -3433,7 +3433,7 @@ lines:
         ability: death_roll
         mp: 4
         gear: any
-        description: Hits one enemy for bludgeoning damage based on 1.8x Strength. The target is stunned for 1 turn. Costs 4 mana.
+        description: Hits one enemy for bludgeoning damage based on 1.8x Strength. The target is stunned and loses their next turn. Costs 4 mana.
       - id: wyrms_wrath
         label: "Wyrm's Wrath"
         kind: passive
@@ -3616,7 +3616,7 @@ lines:
         ability: savage_leap
         mp: 4
         gear: any
-        description: Hits one enemy for bludgeoning damage based on 1.6x Strength. The target is stunned for 1 turn. Costs 4 mana.
+        description: Hits one enemy for bludgeoning damage based on 1.6x Strength. The target is stunned and loses their next turn. Costs 4 mana.
       - id: dire_wrath
         label: Dire Wrath
         kind: passive
@@ -3682,7 +3682,7 @@ lines:
         ability: lightning_touch
         mp: 1
         gear: any
-        description: Hits one enemy for lightning damage based on 1.1x Intelligence. The target is stunned for 1 turn. Costs 1 mana.
+        description: Hits one enemy for lightning damage based on 1.1x Intelligence. The target is stunned and loses their next turn. Costs 1 mana.
     - id: wisp
       label: Wisp
       rating: D
@@ -3731,7 +3731,7 @@ lines:
         mp: 2
         upgrade_of: elem_lightning_touch
         gear: any
-        description: Hits one enemy for lightning damage based on 1.25x Intelligence. The target is stunned for 1 turn. Costs 2 mana.
+        description: Hits one enemy for lightning damage based on 1.25x Intelligence. The target is stunned and loses their next turn. Costs 2 mana.
       - id: wisp_glow
         label: Wisp Glow
         kind: passive
@@ -3790,7 +3790,7 @@ lines:
         mp: 3
         upgrade_of: elem_lightning_bolt
         gear: any
-        description: Hits one enemy for lightning damage based on 1.5x Intelligence. The target is stunned for 1 turn. Costs 3 mana.
+        description: Hits one enemy for lightning damage based on 1.5x Intelligence. The target is stunned and loses their next turn. Costs 3 mana.
       - id: storm_ward
         label: Storm Ward
         kind: passive
@@ -3849,7 +3849,7 @@ lines:
         mp: 4
         upgrade_of: elem_lightning_strike
         gear: any
-        description: Hits all enemies for lightning damage based on 1.8x Intelligence. Each target is stunned for 1 turn. Costs 4 mana.
+        description: Hits all enemies for lightning damage based on 1.8x Intelligence. Each target is stunned and loses their next turn. Costs 4 mana.
       - id: primal_attunement
         label: Primal Attunement
         kind: passive
@@ -3900,7 +3900,7 @@ lines:
         ability: overcharge
         mp: 5
         gear: any
-        description: Hits one enemy for lightning damage based on 1.8x Intelligence. The target is stunned for 1 turn. Costs 5 mana.
+        description: Hits one enemy for lightning damage based on 1.8x Intelligence. The target is stunned and loses their next turn. Costs 5 mana.
       - id: sovereign_ascent
         label: Sovereign Ascent
         kind: passive

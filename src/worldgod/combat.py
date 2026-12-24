@@ -81,6 +81,7 @@ class Combatant:
     mp_max: float = 0.0      # the pool, less what passives reserve
     abilities: list = field(default_factory=list)  # ability ids the fighter can use
     locked: dict = field(default_factory=dict)     # ability id -> why it cannot be used now (the weapon it asks for is not in hand): shown greyed, never chosen
+    ability_names: dict = field(default_factory=dict)  # ability id -> the name of the skill that gives the move, the one learned last when several share it (K1): what combat calls the move; a spell, a phase move or a scroll keeps its ability's label
     focus: dict = field(default_factory=dict)      # spell id -> power multiplier from its focus
     scrolls: dict = field(default_factory=dict)    # spell id -> scrolls carried (each is cast once at no mana from the Items group; a computer never reads one)
     status: dict = field(default_factory=dict)     # status name -> {"turns": n, "amount": x}
@@ -271,15 +272,21 @@ def combatant_of_person(world, person, side: str = "party") -> Combatant:
     armour = armour * (1 + defence + gear_effect(world, person, "armour")) + defence * cfg["defence_base"]  # a skill protects even unarmoured
     gone = replaced(content, person)
     from .skills import required_weapons, usable_now, wearing
-    abilities, locked = [], {}
-    for sid in person.skills:
+    abilities, locked, names, locked_names = [], {}, {}, {}
+    for sid in person.skills:   # in the order the skills were learned (each is appended as it is taught)
         spec = content.skills[sid]
         if not spec.get("ability") or sid in gone:
             continue
         if usable_now(world, person, sid):   # a shield bash needs a shield, a skill that asks for a weapon needs it in hand
-            abilities.append(spec["ability"])
+            if spec["ability"] not in abilities:   # two skills on one move are one entry (K1), in the place the first holds
+                abilities.append(spec["ability"])
+            names[spec["ability"]] = spec.get("label") or spec["ability"]   # named after the skill learned last
         elif wearing(world, person, spec.get("gear", "any")):
             locked[spec["ability"]] = needs_line(content, required_weapons(content, sid))  # shown greyed with the reason, never chosen
+            locked_names[spec["ability"]] = spec.get("label") or spec["ability"]   # the same rule: the skill learned last names it
+    for ability in abilities:   # a move one skill can use now is not also shown greyed because another skill on it asks for a weapon not in hand
+        locked.pop(ability, None)
+    names.update({a: n for a, n in locked_names.items() if a in locked})
 
     from .spells import castable, focus_multiplier
     from .spellbooks import scrolls_of
@@ -333,6 +340,7 @@ def combatant_of_person(world, person, side: str = "party") -> Combatant:
         mp_max=mp_max,
         abilities=abilities,
         locked=locked,
+        ability_names=names,
         scrolls=scrolls_of(content, person),
         focus=focus,
         level=int(person.level),
@@ -400,6 +408,11 @@ def mutate(content, c: Combatant, ids: list) -> None:
     c.fire_resist += total.get("fire_resist", 0.0)
     c.cold_resist += total.get("cold_resist", 0.0)
     c.blind_resist += total.get("blind_resist", 0.0)
+
+
+def move_label(c: Combatant, ability_id: str, spec: dict) -> str:
+    """What combat calls a move a fighter makes: the skill that gives it (`Combatant.ability_names`), else the ability's own label (a spell, a boss's phase move, anything no skill names)."""
+    return c.ability_names.get(ability_id) or spec.get("label", ability_id)
 
 
 def ability_power(c: Combatant, spec: dict) -> float:
@@ -1102,7 +1115,8 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
 
     def use(c: Combatant, ability_id: str, target: Combatant, allies, enemies, free: bool = False) -> None:
         spec = content.abilities[ability_id]
-        tape.begin(c, "ability", ability_id, ("Scroll of " if free else "") + spec.get("label", ability_id))   # free: read from a scroll
+        label = spec.get("label", ability_id) if free else move_label(c, ability_id, spec)   # a scroll keeps the spell's name
+        tape.begin(c, "ability", ability_id, ("Scroll of " if free else "") + label)   # free: read from a scroll
         if not free:   # a scroll costs no mana
             c.mp -= spec["mp"]
         abilities_used[c.key] = abilities_used.get(c.key, 0) + 1
@@ -1120,7 +1134,7 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
             return
         if kind == "damage":
             for t in reach:
-                strike(c, t, power, spec["type"], spec["label"], spec.get("effects", []), ability_delivery(spec), ability_source(spec), bool(spec.get("reach")), float(spec.get("lifesteal", 0.0)))
+                strike(c, t, power, spec["type"], label, spec.get("effects", []), ability_delivery(spec), ability_source(spec), bool(spec.get("reach")), float(spec.get("lifesteal", 0.0)))
                 if c.hp <= 0:   # a counter can fell the one who struck
                     break
             return
@@ -1128,16 +1142,16 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
         cleanse, applied = split_effects(spec.get("effects", []))
         for t in reach:
             if kind == "debuff" and rng.random() > _hit_chance(cfg, c, t, row_mod(cfg, c, t, fighters, ability_delivery(spec), bool(spec.get("reach")) or c.reach)):
-                log.append(f"{c.name}'s {spec['label']} misses {t.name}.")
+                log.append(f"{c.name}'s {label} misses {t.name}.")
                 tape.hit(t, "miss")
                 continue
             tape.hit(t, "status")
             for status in cleanse:
                 if t.status.pop(status, None) is not None:
-                    log.append(f"{spec['label']} clears {status} from {t.name}.")
+                    log.append(f"{label} clears {status} from {t.name}.")
             for eff in applied:
                 _apply_status(t, eff["status"], int(eff["turns"]), float(eff.get("amount", 0.0)), **_params(eff))
-                log.append(f"{spec['label']} leaves {t.name} {eff['status']} for {eff['turns']} turns.")
+                log.append(f"{label} leaves {t.name} {eff['status']} for {eff['turns']} turns.")
 
     # --- a foe's intent ------------------------------------------------------------------------------------------------------------
     # A foe chooses its next action when its last turn ends (and before the first round), not on the turn itself, and carries that choice out when its
@@ -1201,7 +1215,7 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
             return
         if plan["kind"] == "ability":
             spec = content.abilities[plan["id"]]
-            label, dtype, base = spec["label"], spec.get("type"), ability_power(c, spec)
+            label, dtype, base = move_label(c, plan["id"], spec), spec.get("type"), ability_power(c, spec)
             reach = group_of(c, spec["target"], plan["target"], allies, enemies)
             hurts = spec["kind"] == "damage"
             how, reaches = ability_delivery(spec), bool(spec.get("reach")) or c.reach
@@ -1501,7 +1515,7 @@ def ability_views(abilities: dict, actor, allies, enemies, cfg: dict | None = No
             targets = [f.key for f in _alive(allies)]
         else:  # self-only
             targets = [actor.key]
-        view = {"id": ability_id, "label": spec.get("label", ability_id), "mp": spec["mp"],
+        view = {"id": ability_id, "label": spec.get("label", ability_id) if (free or spec.get("spell")) else move_label(actor, ability_id, spec), "mp": spec["mp"],
                 "usable": actor.mp >= spec["mp"] and not _has(actor, "silence"), "targets": targets,
                 "description": spec.get("description", "")}  # what it does, in words ('' until written: docs/DESCRIPTIONS_TODO.md)
         if spec.get("spell"):   # the combat screen's Spell book command lists these apart from the skills
@@ -1525,7 +1539,7 @@ def ability_views(abilities: dict, actor, allies, enemies, cfg: dict | None = No
         views.append(view)
     for ability_id, reason in (actor.locked.items() if ids is None else ()):  # a skill the weapon in hand cannot use: in the list, greyed, with the reason
         spec = abilities[ability_id]
-        views.append({"id": ability_id, "label": spec.get("label", ability_id), "mp": spec["mp"], "usable": False, "targets": [],
+        views.append({"id": ability_id, "label": spec.get("label", ability_id) if spec.get("spell") else move_label(actor, ability_id, spec), "mp": spec["mp"], "usable": False, "targets": [],
                       "description": spec.get("description", ""), **({"spell": True} if spec.get("spell") else {}), **({"reason": reason} if cfg is not None else {})})
     return views
 

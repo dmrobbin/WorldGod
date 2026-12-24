@@ -2722,7 +2722,7 @@ quick_bite:
     mp: 2
   effects:
     spend_mp: 2
-    ability_hit: quick_knife
+    ability_hit: quick_bite
   target: hostile_in_region
 lurk_strike:
   label: used lurk strike on {target}
@@ -2926,10 +2926,10 @@ rockjaw_crush:
   risk: 0.3
   requires:
     skill: rockjaw_crush
-    mp: 4
+    mp: 5
   effects:
-    spend_mp: 4
-    ability_hit: crushing_shove
+    spend_mp: 5
+    ability_hit: rockjaw_crush
   target: hostile_in_region
 spirit_wail:
   label: used spirit wail on {target}
@@ -3016,10 +3016,10 @@ hunk_slam:
   risk: 0.3
   requires:
     skill: hunk_slam
-    mp: 2
+    mp: 3
   effects:
-    spend_mp: 2
-    ability_hit: shove
+    spend_mp: 3
+    ability_hit: hunk_slam
   target: hostile_in_region
 zombie_hunk_stomp:
   label: used zombie hunk stomp on {target}
@@ -3314,7 +3314,7 @@ worker_bite:
     mp: 2
   effects:
     spend_mp: 2
-    ability_hit: quick_knife
+    ability_hit: worker_bite
   target: hostile_in_region
 royal_pheromone:
   label: used royal pheromone on {target}
@@ -3340,10 +3340,10 @@ queen_bite:
   risk: 0.3
   requires:
     skill: queen_bite
-    mp: 2
+    mp: 3
   effects:
-    spend_mp: 2
-    ability_hit: quick_knife
+    spend_mp: 3
+    ability_hit: queen_bite
   target: hostile_in_region
 swarm_call:
   label: used call the colony on {target}
@@ -3620,10 +3620,10 @@ chicken_talon:
   risk: 0.3
   requires:
     skill: chicken_talon
-    mp: 2
+    mp: 4
   effects:
-    spend_mp: 2
-    ability_hit: quick_knife
+    spend_mp: 4
+    ability_hit: chicken_talon
   target: hostile_in_region
 slime_splash:
   label: used splash on {target}
@@ -3743,7 +3743,7 @@ slime_sting:
     mp: 2
   effects:
     spend_mp: 2
-    ability_hit: quick_knife
+    ability_hit: slime_sting
   target: hostile_in_region
 mirror_shine:
   label: used mirror shine on {target}
@@ -4427,7 +4427,7 @@ chick_peck:
     mp: 2
   effects:
     spend_mp: 2
-    ability_hit: quick_knife
+    ability_hit: chick_peck
   target: hostile_in_region
 grub_squirm:
   label: used squirm on {target}
@@ -4457,7 +4457,7 @@ grub_chew:
     mp: 2
   effects:
     spend_mp: 2
-    ability_hit: raid_cut
+    ability_hit: grub_chew
   target: hostile_in_region
 pigeon_mob:
   label: used mobbing flurry on {target}
@@ -4484,10 +4484,10 @@ murder_peck:
   risk: 0.3
   requires:
     skill: murder_peck
-    mp: 2
+    mp: 3
   effects:
-    spend_mp: 2
-    ability_hit: quick_knife
+    spend_mp: 3
+    ability_hit: murder_peck
   target: hostile_in_region
 pigeon_jab:
   label: used pigeon jab on {target}
