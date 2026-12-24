@@ -164,8 +164,8 @@ attribute (a dataclass `default_factory` leaves no class attribute). `saves._ado
 overwriting) from the current content, and applies the frost-to-ice rewrite once more (the T7 part `frost_mist` is now `ice_mist`, "Ice mist"). The evolve state itself lives in the `depths`
 dict (no other storage). A format 10 save loads and plays (tested), and an evolving monster survives a save and load.
 
-**Small fixes.** `monsters.mutation_words(spec, own=True)` says "the foe" instead of "you" for a part the player picks or owns ("Blows can poison the foe", not "poison you"); the foe-side text
-is unchanged. The F warden card's "the e floor opens" is fixed (done in L3): `leads_to.replace(/^The /, 'the ')` gives "the E floor opens".
+**Small fixes.** `monsters.mutation_words(spec, own=True)` said "the foe" instead of "you" for a part the player picks or owns; since D1 one text serves both readers ("the target", "the attacker") and `own` is kept
+only so the old callers still work. The F warden card's "the e floor opens" is fixed (done in L3): `leads_to.replace(/^The /, 'the ')` gives "the E floor opens".
 
 **Files.** `monster_player.py` (evolution_plan, evolution_refusal, evolve_now, part_option, strays), `sleeping.py`, `cycle.py`, `session.py` (`queue_sleep(evolve=)`, `evolve_plan`, `evolve_told`),
 `studio.py` (`/api/player/evolve/plan`, `/told`, sleep forwards `evolve`), `depths.py` (the evolve view, goal), `monsters.py` (`mutation_words`), `saves.py` (format 11), `content/config.yaml`

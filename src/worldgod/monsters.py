@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import random
 
-from .combat import DAMAGE_TYPES, STATUSES
+from .combat import DAMAGE_TYPES, SELF_STATUSES, STATUSES
 from .enchant_keys import known_key
 from .model import Event
 from .names import title_case
@@ -509,42 +509,92 @@ def mutation_problems(content) -> list[str]:
     return out
 
 
-_PASSIVE_WORDS = {"dodge": "Harder to hit", "armour_flat": "A thicker hide", "defence": "A thicker hide", "crit_chance": "Strikes true more often", "crit_damage": "Critical blows hit harder",
-                  "attack": "Hits harder", "stat_STR": "Hits harder", "stat_CON": "Hardier", "stat_DEX": "Quicker", "stat_INT": "Sharper-witted", "stat_WIS": "Better warded", "stat_CHA": "More commanding",
-                  "fire_resist": "Shrugs off fire", "cold_resist": "Shrugs off ice", "blind_resist": "Sees through blinding", "poison_on_hit": "Venom in the blows"}
-_STATUS_VERB = {"poison": "poison you", "bleed": "make you bleed", "slow": "slow you", "burn": "burn you", "stun": "stun you", "weaken": "weaken you", "root": "root you"}
-_STRUCK_VERB = {"poison": "poisoned", "slow": "slowed", "weaken": "weakened", "bleed": "made to bleed", "burn": "burned", "stun": "stunned", "root": "rooted"}
+# What a body part's effects mean in a fight, as facts (D1): a number, a trigger, a length of time, and nothing else. Each passive effect key reads as "+N% word" or "+N word" (a stat),
+# worded by what combat does with it: `attack` scales the blow a fighter makes without an ability, `defence` scales its armour (and gives a few points at base), `armour_flat` adds armour points,
+# `crit_chance` adds to the chance of a critical blow, `crit_damage` to the extra damage one does, `dodge` is the chance a blow misses, and a resist cuts that damage type taken.
+_STAT_NAMES = {"STR": "Strength", "DEX": "Dexterity", "CON": "Constitution", "INT": "Intelligence", "WIS": "Wisdom", "CHA": "Charisma"}
+_SHARE_WORDS = {"attack": "basic attack damage", "defence": "defence", "dodge": "dodge", "crit_chance": "critical chance", "crit_damage": "critical damage",
+                "fire_resist": "fire resistance", "cold_resist": "cold resistance", "blind_resist": "blind resistance"}
+# Combat gives every slow and every haste the same share of speed (config combat.slow_share and haste_share) whatever amount the part carries: the words must say what happens.
+# tests/test_mutation_words.py keeps these two equal to the config.
+STATUS_SPEED_SHARE = {"slow": 0.3, "haste": 0.3}
+_TRIGGER_WORDS = {"on_hit_landed": "On hit", "on_hit_taken": "When struck", "battle_start": "At the start of the fight", "half_health": "At half hit points", "first_hit_landed": "On hit"}
+# A status as a verb: (what it reads as after "chance to", what it reads as with no chance). `{who}` is the target or the attacker, or empty when the holder gains it.
+_STATUS_CLAUSE = {
+    "weaken": ("weaken {who}, cutting their damage by {pct}", "weakens {who}, cutting their damage by {pct}"),
+    "slow": ("slow {who} by {speed}", "slows {who} by {speed}"),
+    "bleed": ("make {who} bleed for {n} damage a turn", "makes {who} bleed for {n} damage a turn"),
+    "burn": ("burn {who} for {n} damage a turn", "burns {who} for {n} damage a turn"),
+    "poison": ("poison {who} for {n} damage a turn", "poisons {who} for {n} damage a turn"),
+    "stun": ("stun {who}", "stuns {who}"),
+    "root": ("root {who}", "roots {who}"),
+}
+_HOLDER_CLAUSE = {   # a status a part gives to whoever carries it
+    "haste": ("gain {speed} more speed", "gains {speed} more speed"),
+    "shield": ("gain a shield that absorbs {n} damage", "gains a shield that absorbs {n} damage"),
+    "regenerate": ("regenerate {n} hit points a turn", "regenerates {n} hit points a turn"),
+}
+
+
+def _num(x: float) -> str:
+    """A number without a trailing zero: 3, 0.4, 2.5."""
+    return f"{round(float(x), 2):g}"
+
+
+def _pct(share: float) -> str:
+    return f"{_num(share * 100)}%"
+
+
+def _turns(n: int) -> str:
+    return f"{n} turn" + ("" if n == 1 else "s")
+
+
+def _passive_fact(key: str, amount: float) -> str:
+    """One passive effect as a fact: "+4% dodge", "+2 Constitution", "+0.5 armour"."""
+    if key.startswith("stat_"):
+        return f"+{_num(amount)} {_STAT_NAMES.get(key[5:], key[5:])}"
+    if key == "armour_flat":
+        return f"+{_num(amount)} armour"
+    if key == "poison_on_hit":
+        return f"On hit: {_pct(amount)} chance to poison the target for 1 damage a turn for 3 turns"
+    if key == "poison_retaliation":
+        return f"When struck: {_pct(amount)} chance to poison the attacker for 1 damage a turn for 3 turns"
+    return f"+{_pct(amount)} {_SHARE_WORDS.get(key, key.replace('_', ' '))}"
 
 
 def mutation_words(spec: dict, own: bool = False) -> str:
-    """What a mutation does, in a short plain sentence for the fight screens ("Harder to hit." "Blows can poison you (30%)."), as a foe's part is read by the one who fights it. `own` is for a
-    part the reader grows (the pick screens and the Mutations window): the blows are the reader's, so they poison "the foe". Read from its effect and
-    trigger; a part with several effects says each once. A part that grants a slot says so. Never "it" and never "its": the words are about the part."""
+    """What a mutation does, as plain facts in the house style of a skill's description: the number, the trigger, the time, and nothing else
+    ("+4% dodge." "On hit: 25% chance to slow the target by 30% for 2 turns."). Read from its effect and trigger; a part with several effects says each once, joined with commas.
+    A triggered part reads "Trigger: N% chance to <status> the target or the attacker for N turns." (the chance is left out when it is certain), and "Once per fight." where the
+    trigger fires once. One text for every reader, so it speaks of "the target" and "the attacker"; `own` is kept so the callers that pass it still work, and changes nothing.
+    A part that grants a slot says so. Never "it" and never "its": the words are about the part."""
     trigger, status = spec.get("trigger", "passive"), spec.get("status", "")
-    chance = f" ({round(spec.get('chance', 1.0) * 100)}%)" if spec.get("chance", 1.0) < 1 else ""
-    parts = []
-    for key in spec.get("effect", {}):
-        if trigger == "passive":  # a triggered part's own effect list is just its flavour: the trigger says it
-            word = _PASSIVE_WORDS.get(key, key.replace("_", " "))
-            if word not in parts:
-                parts.append(word)
-    if trigger == "on_hit_landed":
-        parts.append(f"Blows can {_STATUS_VERB.get(status, status)}{chance}")
-    elif trigger == "on_hit_taken":
-        parts.append("Gains a shield when struck" + chance if status == "shield" else f"Whoever strikes may be {_STRUCK_VERB.get(status, status + 'ed')}{chance}")
-    elif trigger == "battle_start":
-        parts.append(f"Starts the fight {'hasted' if status == 'haste' else 'shielded' if status == 'shield' else status}")
-    elif trigger == "half_health":
-        parts.append("Recovers hit points once badly hurt" if status == "regenerate" else f"Turns {status} at half health")
-    elif trigger == "first_hit_landed":
-        parts.append(f"The first blow can {_STATUS_VERB.get(status, status)}")
+    sentences = []
+    facts = [_passive_fact(k, v) for k, v in spec.get("effect", {}).items()] if trigger == "passive" else []   # a triggered part's own effect list is just a leftover: the trigger says it
+    plain = [f for f in facts if not f.startswith(("On hit:", "When struck:"))]
+    if plain:
+        sentences.append(", ".join(plain))
+    sentences += [f for f in facts if f.startswith(("On hit:", "When struck:"))]
+    if trigger != "passive" and status:
+        chance = float(spec.get("chance", 1.0))
+        turns, amount = int(spec.get("turns", 3)), float(spec.get("amount", 1.0))
+        holder = status in _HOLDER_CLAUSE
+        who = "" if holder else ("the attacker" if trigger == "on_hit_taken" else "the target")
+        pair = _HOLDER_CLAUSE.get(status) or _STATUS_CLAUSE.get(status) or (f"{status} {{who}}", f"{status}s {{who}}")
+        speed = _pct(STATUS_SPEED_SHARE.get(status, amount))
+        clause = pair[0 if chance < 1 else 1].format(who=who, pct=_pct(amount), speed=speed, n=_num(amount)).replace("  ", " ").strip()
+        clause += f" for {_turns(turns)}"
+        lead = _TRIGGER_WORDS.get(trigger, trigger.replace("_", " "))
+        text = f"{lead}: " + (f"{_pct(chance)} chance to {clause}" if chance < 1 else clause)
+        if trigger in ("half_health", "first_hit_landed"):
+            text += ". Once per fight"
+        sentences.append(text)
     if spec.get("grants_slot"):
         kind = slot_kind(spec["grants_slot"]).replace("_", " ")
         same = slot_kind(spec.get("slot", "")) == slot_kind(spec["grants_slot"])
         stays = slot_kind(spec.get("slot", "body")).replace("_", " ")
-        parts.append(f"Grafts on a second {kind}; the {stays} part stays" if same else f"Grafts on {'an' if kind[0] in 'aeiou' else 'a'} {kind} slot; the {stays} part stays")
-    text = ". ".join(parts) + "." if parts else ""
-    return text.replace(" you", " the foe") if own and trigger in ("on_hit_landed", "first_hit_landed") else text
+        sentences.append(f"Adds a second {kind} slot; the {stays} part stays" if same else f"Adds {'an' if kind[0] in 'aeiou' else 'a'} {kind} slot; the {stays} part stays")
+    return ". ".join(sentences) + "." if sentences else ""
 
 
 def armour_from_growth(content, person) -> float:

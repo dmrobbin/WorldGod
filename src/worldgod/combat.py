@@ -467,6 +467,7 @@ def _amount(c: Combatant, status: str, default: float) -> float:
 # status added here gets its enchantment keys automatically. root: the fighter cannot retreat and cannot dodge.
 STATUSES = ("stun", "bleed", "burn", "poison", "slow", "haste", "weaken", "vulnerable", "shield", "regenerate",
             "fear", "charm", "silence", "blind", "taunt", "mark", "guard", "root")
+SELF_STATUSES = ("haste", "shield", "regenerate")  # a body part that gives one of these gives it to its holder, even when the trigger is a blow taken (not to whoever struck)
 STACKING = ("burn", "poison")  # damage over time that builds up: each new application adds to the damage per turn
 
 
@@ -574,7 +575,7 @@ def fire_mutation_triggers(attacker: Combatant, target: Combatant, landed: float
         for spec in target.mutations:
             trig = spec.get("trigger")
             if trig == "on_hit_taken" and rng.random() < spec.get("chance", 1.0):
-                _apply_status(attacker, spec["status"], int(spec.get("turns", 3)), float(spec.get("amount", 1.0)))
+                _apply_status(target if spec["status"] in SELF_STATUSES else attacker, spec["status"], int(spec.get("turns", 3)), float(spec.get("amount", 1.0)))
             if trig == "half_health" and "half_health" not in target.triggered and target.hp <= target.max_hp / 2:
                 target.triggered.add("half_health")
                 _apply_status(target, spec["status"], int(spec.get("turns", 3)), float(spec.get("amount", 1.0)))

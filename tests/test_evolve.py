@@ -385,11 +385,12 @@ def test_a_monster_saved_before_the_report_existed_still_draws_its_screens(ready
 
 # --- the words and the page -----------------------------------------------------------------------------------------------------------------------
 
-def test_the_parts_a_monster_grows_say_the_foe_is_the_one_struck():
+def test_a_part_reads_the_same_to_the_one_who_grows_it_and_the_one_who_fights_it():
     content = load_content(CONTENT_DIR)
-    spec = content.mutations["corrosive_secretion"]
-    assert "poison you" in monsters.mutation_words(spec) and "poison the foe" in monsters.mutation_words(spec, own=True)
-    assert monsters.mutation_words(content.mutations["dense_nucleus"], own=True) == monsters.mutation_words(content.mutations["dense_nucleus"])
+    for mid, spec in content.mutations.items():
+        assert monsters.mutation_words(spec, own=True) == monsters.mutation_words(spec), mid
+    assert "poison the target" in monsters.mutation_words(content.mutations["corrosive_secretion"])
+    assert "slow the attacker" in monsters.mutation_words(content.mutations["grave_chill"])
 
 
 def test_the_page_has_the_pick_screens_and_the_routes():
