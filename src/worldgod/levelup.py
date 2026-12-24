@@ -89,6 +89,12 @@ def _change(a: float, b: float, levels: int = 1) -> dict:
     return {"from": a, "to": b, "change": change, "changed": abs(change) >= SMALL, "notable": change >= NOTABLE_PER_LEVEL * levels - 1e-9}
 
 
+def _kind_label(content, person, cls: str) -> str:
+    """What the character is, beside their name: a monster's species stage ("Evil Chicken"), never the brood class every line monster is under; a human's class."""
+    from .playerview import species_of
+    return species_of(content, person) or title_case(cls)
+
+
 def record(world, content, person_id: str) -> dict | None:
     """The screen for the player's character, or None when there is nothing waiting."""
     found = world.settings.get("level_ups", {}).get(person_id)
@@ -106,7 +112,7 @@ def record(world, content, person_id: str) -> dict | None:
     skills = [row(s) for s in after["skills"] if s in content.skills]
     skills.sort(key=lambda r: (not r["new"], r["level"], r["label"]))   # the new ones first, then in the order they are learned
     levels = after["level"] - before["level"]
-    return {"name": person.name, "class": after["cls"], "class_label": title_case(after["cls"]),
+    return {"name": person.name, "class": after["cls"], "class_label": _kind_label(content, person, after["cls"]),
             "level_from": before["level"], "level_to": after["level"], "levels": levels, "beat": found["beat"],
             "stats": [{"id": s, "name": STAT_NAMES[s], **_change(before["stats"][s], after["stats"][s], levels)} for s in STAT_ORDER],
             "hp": _change(before["hp"], after["hp"]), "mp": _change(before["mp"], after["mp"]),
