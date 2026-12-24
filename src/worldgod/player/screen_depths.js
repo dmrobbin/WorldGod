@@ -158,7 +158,7 @@
       '<p>' + (e.ready ? '<span class="tag done">Ready</span> ' : '') + esc(e.evolving ? 'Your body is changing. You wake when the day is over.' : e.text) + '</p>' +
       '<div class="acts">' + button('Evolve', 'data-dp-evolve="1"', !e.available, why, e.available) + '</div>' +
       (!e.available && why && e.ready ? '<p class="reason">' + esc(why) + '</p>' : '') +
-      '<p class="hint">Evolving takes a day: you choose the path and the ' + esc(e.count) + ' parts you grow before it begins, and you wake as what you have become. The Species window lists what each path still needs.</p>';
+      '<p class="hint">Evolving takes a day: you choose the path and the ' + esc(e.count) + ' parts you grow before it begins, and you wake as what you have become. Bio-mass you hold beyond the stage\u2019s cost can buy extra parts. The Species window lists what each path still needs.</p>';
   }
 
   // --- the evolution: path, parts, summary, the day, the wake-up report -------------------------------------------------------------------------------
@@ -166,7 +166,7 @@
   const sign = n => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n);
 
   function marks(o) {
-    return (o.exclusive ? WG.tag('Exclusive', 'goal') + ' ' : '') + (o.graft ? WG.tag('Graft', 'done') + ' ' : '') + (o.general ? WG.tag('General', 'dim') + ' ' : '') +
+    return (o.extra ? WG.tag('Extra · ' + o.price + ' bio-mass', 'done') + ' ' : '') + (o.exclusive ? WG.tag('Exclusive', 'goal') + ' ' : '') + (o.graft ? WG.tag('Graft', 'done') + ' ' : '') + (o.general ? WG.tag('General', 'dim') + ' ' : '') +
       (o.upgrade ? WG.tag('Improves ' + o.upgrade, 'dim') + ' ' : '') + (o.replaces ? WG.tag('Replaces ' + o.replaces, 'foe') + ' ' : '');
   }
 
@@ -178,11 +178,25 @@
     return '<li><span><b>' + esc(k.label) + '</b> <small class="muted">' + esc(WG.pretty(k.kind || 'skill')) + '</small></span>' + (k.description ? '<small>' + esc(k.description) + '</small>' : '') + '</li>';
   }
 
-  function changesHtml(c, wake) {
+  const bio = n => String(Math.round(n * 10) / 10);
+
+  // the bio-mass of an evolution as rows: what the stage cost, each extra part and its price, the total spent and what is left to carry over. `cost` is {stage, extras: [{label, price}], left}.
+  function costRows(c, cost) {
+    const rows = [];
+    const total = cost.stage + cost.extras.reduce((a, x) => a + x.price, 0);
+    if (cost.stage) rows.push(['Stage cost', bio(cost.stage) + ' bio-mass']);
+    cost.extras.forEach((x, i) => rows.push(['Extra part ' + (i + 1), x.label + ': ' + bio(x.price) + ' bio-mass']));
+    if (total) rows.push(['Bio-mass spent', bio(total)]);
+    rows.push(['Bio-mass left', bio(cost.left) + (cost.carried ? ' (carried over)' : ' (you carry it over)')]);
+    return rows;
+  }
+
+  function changesHtml(c, wake, cost) {
     const stats = c.stats.filter(x => x.delta !== 0);
     const rows = [];
     rows.push(['Stage', c.from.stage_label + ' (' + c.from.rating + ') → ' + c.to.stage_label + ' (' + c.to.rating + ')' + (c.line_changed ? ' · ' + c.to.line_label + ' line' : '')]);
-    if (c.biomass_spent) rows.push(['Bio-mass spent', String(c.biomass_spent)]);
+    if (cost) costRows(c, cost).forEach(r => rows.push(r));
+    else if (c.biomass_spent) rows.push(['Bio-mass spent', String(c.biomass_spent)]);
     rows.push(['Stats', stats.length ? stats.map(x => x.stat + ' ' + x.before + ' → ' + x.after + ' (' + sign(x.delta) + ')').join(', ') : 'none change on this path']);
     if (c.armour) rows.push(['Armour', sign(c.armour)]);
     if (wake) {
@@ -225,27 +239,51 @@
       }).join('') + '</ul><div class="acts"><button type="button" class="btn" data-dp-cancel="1">Not now</button></div></div></div></div>';
   }
 
-  function drawPicks() {
-    const p = flow.plan, box = $('depthsFlow');
-    const done = p.done;
+  // a list of parts grouped by the body slot they go in, in the order given
+  function groupsOf(list) {
     const groups = [];
-    for (const o of p.options) {
+    for (const o of list) {
       let g = groups.find(x => x.slot === o.slot);
       if (!g) { g = {slot: o.slot, rows: []}; groups.push(g); }
       g.rows.push(o);
     }
+    return groups;
+  }
+
+  function drawPicks() {
+    const p = flow.plan, box = $('depthsFlow');
+    const done = p.done;
+    const x = p.extra || {}, boughtNow = p.picks.filter(o => o.extra).length;
+    const buying = done && flow.buying && x.can_buy, review = done && !buying && (flow.review || !x.open);
+    const extraItems = p.picks.slice(p.of).map((o, j) => '<li class="is-made is-extra"><span>' + partLine(o) + '</span><span class="dp-xacts"><button type="button" class="btn sm" data-dp-undo="' + (p.of + j) + '">Change</button>' +
+      '<button type="button" class="btn sm" data-dp-xremove="' + (p.of + j) + '">Remove</button></span></li>').join('') +
+      (buying ? '<li class="is-open is-next is-extra"><span class="muted">Extra part ' + (boughtNow + 1) + ' (choosing) · ' + esc(bio(x.price)) + ' bio-mass</span></li>' : '');
     const side = '<aside class="dp-picks" aria-label="Your picks"><h4 class="cmd-group-t">Your picks</h4><ol>' +
       Array.from({length: p.of}, (_, i) => p.picks[i]
         ? '<li class="is-made"><span>' + partLine(p.picks[i]) + '</span><button type="button" class="btn sm" data-dp-undo="' + i + '">Change</button></li>'
-        : '<li class="is-open ' + (i === p.picks.length && !done ? 'is-next' : '') + '"><span class="muted">Part ' + (i + 1) + (i === p.picks.length && !done ? ' (choosing)' : '') + '</span></li>').join('') + '</ol></aside>';
-    const head = flowHead('Evolve into ' + p.to.label + ' (' + p.to.rating + ')', done ? 'Check what you chose, then evolve.' : 'Part <b>' + p.step + '</b> of ' + p.of + ': You can feel your body changing as you evolve');
-    const main = done
+        : '<li class="is-open ' + (i === p.picks.length && !done ? 'is-next' : '') + '"><span class="muted">Part ' + (i + 1) + (i === p.picks.length && !done ? ' (choosing)' : '') + '</span></li>').join('') + extraItems + '</ol>' +
+      (x.open && done ? '<p class="muted dp-bio"><span class="lab">Bio-mass</span> ' + esc(bio(x.have)) + ' left after the stage' + (x.stage_cost ? ' (' + esc(bio(x.stage_cost)) + ')' : '') + (x.spent ? ' and the extras (' + esc(bio(x.spent)) + ')' : '') + '</p>' : '') + '</aside>';
+    const head = flowHead('Evolve into ' + p.to.label + ' (' + p.to.rating + ')', review ? 'Check what you chose, then evolve.' : buying ? 'Extra part <b>' + (boughtNow + 1) + '</b>: ' + esc(bio(x.price)) + ' bio-mass (you have ' + esc(bio(x.have)) + ')' : done ? 'Your ' + p.of + ' parts are chosen.' : 'Part <b>' + p.step + '</b> of ' + p.of + ': You can feel your body changing as you evolve');
+    const buyRow = () => {
+      const why = x.can_buy ? '' : x.reason;
+      return '<div class="dp-buy"><div class="acts"><button type="button" class="btn" data-dp-buy="1"' + (x.can_buy ? '' : ' aria-disabled="true" title="' + esc(why) + '"') + '>Buy another part: ' + (x.price == null ? 'not offered' : esc(bio(x.price)) + ' bio-mass') + ' (you have ' + esc(bio(x.have)) + ')</button>' +
+        '<button type="button" class="btn primary" data-dp-done="1">Done</button><button type="button" class="btn" data-dp-back="1">Back</button><button type="button" class="btn" data-dp-cancel="1">Not now</button></div>' +
+        (why ? '<p class="reason">' + esc(cap1(why)) + '.</p>' : '') + '</div>';
+    };
+    const costBox = {stage: x.stage_cost || 0, extras: p.picks.filter(o => o.extra).map(o => ({label: o.label, price: o.price})), left: x.have != null ? x.have : 0};
+    const optionsList = (list, extra) => groupsOf(list).map(g => '<section class="dp-slot" aria-label="' + esc(g.slot) + '"><h4 class="cmd-group-t">' + esc(g.slot) + '</h4><ul class="dp-opts">' +
+      g.rows.map(o => '<li><button type="button" class="dp-opt' + (o.exclusive ? ' is-exclusive' : '') + '" data-dp-pick="' + esc(o.id) + '" data-fkey="pick-' + esc(o.id) + '">' + partLine(o, true) + '</button></li>').join('') +
+      '</ul></section>').join('') + '<div class="acts">' + (extra ? '<button type="button" class="btn" data-dp-nobuy="1">Not this one</button>' : '<button type="button" class="btn" data-dp-back="1">Back</button>') + '<button type="button" class="btn" data-dp-cancel="1">Not now</button></div>';
+    const main = buying
+      ? '<div class="dp-options">' + optionsList(x.options || [], true) + '</div>'
+      : done && !review
+      ? '<div class="dp-summary"><div class="dp-sys"><p class="src lab">' + WG.icon('alert') + ' System</p><p>You have <b>' + esc(bio(x.have)) + '</b> bio-mass to spare after the stage' + (boughtNow ? ' and ' + boughtNow + ' extra part' + (boughtNow === 1 ? '' : 's') : '') +
+        '. Spare bio-mass buys parts beyond the ' + esc(p.of) + ', and what you do not spend stays with you.</p></div>' + buyRow() + '</div>'
+      : done
       ? '<div class="dp-summary"><div class="dp-sys"><p class="src lab">' + WG.icon('alert') + ' System</p><p>Evolving takes a day. You will sleep through it, the floors refill as usual, and you wake as ' + esc(p.to.label) + '.</p></div>' +
-        changesHtml(p.changes) + '<div class="acts"><button type="button" class="btn primary" data-dp-confirm="1"' + (flow.busy ? ' aria-busy="true"' : '') + '>Evolve and sleep through the day</button>' +
+        changesHtml(p.changes, null, costBox) + '<div class="acts"><button type="button" class="btn primary" data-dp-confirm="1"' + (flow.busy ? ' aria-busy="true"' : '') + '>Evolve and sleep through the day</button>' +
         '<button type="button" class="btn" data-dp-back="1">Back</button><button type="button" class="btn" data-dp-cancel="1">Not now</button></div></div>'
-      : '<div class="dp-options">' + groups.map(g => '<section class="dp-slot" aria-label="' + esc(g.slot) + '"><h4 class="cmd-group-t">' + esc(g.slot) + '</h4><ul class="dp-opts">' +
-          g.rows.map(o => '<li><button type="button" class="dp-opt' + (o.exclusive ? ' is-exclusive' : '') + '" data-dp-pick="' + esc(o.id) + '" data-fkey="pick-' + esc(o.id) + '">' + partLine(o, true) + '</button></li>').join('') +
-          '</ul></section>').join('') + '<div class="acts"><button type="button" class="btn" data-dp-back="1">Back</button><button type="button" class="btn" data-dp-cancel="1">Not now</button></div></div>';
+      : '<div class="dp-options">' + optionsList(p.options, false) + '</div>';
     box.innerHTML = '<div class="window hot"><div class="in"><div class="window-body">' + head + '<div class="dp-flow-grid">' + main + side + '</div></div></div></div>';
   }
 
@@ -265,10 +303,17 @@
   }
 
   async function loadPlan() {
-    const j = await WG.post('/api/player/evolve/plan', {player: WG.PLAYER, to: flow.to, picks: flow.picks});
+    const j = await WG.post('/api/player/evolve/plan', {player: WG.PLAYER, to: flow.to, picks: flow.picks, extra: !!flow.buying});
     if (!j.ok) { msg(j.error, 'bad'); await WG.refresh(); leaveFlow(); return; }
     flow.plan = j; flow.picks = j.picks.map(x => x.id);
+    if (flow.buying && !(j.extra && j.extra.can_buy)) flow.buying = false;
     drawFlow();
+  }
+
+  // a plan for these picks without drawing it: null when the server will not have them (an extra that can no longer be paid for, a part that is no longer open)
+  async function tryPicks(picks) {
+    const j = await WG.post('/api/player/evolve/plan', {player: WG.PLAYER, to: flow.to, picks: picks, extra: false});
+    return j.ok ? j : null;
   }
 
   WG.startEvolve = async function () {
@@ -296,7 +341,7 @@
     const box = $('depthsFlow'); box.hidden = false;
     box.innerHTML = '<div class="window hot"><div class="in"><p class="src lab">' + WG.icon('alert') + ' System</p><div class="window-body">' +
       '<h3 class="window-head" id="flowTitle" tabindex="-1">You wake as ' + esc(r.to.stage_label) + '</h3>' + (r.text ? '<p>' + esc(r.text) + '</p>' : '') +
-      changesHtml(r, r) + '<div class="acts"><button type="button" class="btn primary" data-dp-woke="1">Go on</button></div></div></div></div>';
+      changesHtml(r, r, r.stage_cost != null ? {stage: r.stage_cost, extras: r.extras || [], left: r.biomass_left, carried: true} : null) + '<div class="acts"><button type="button" class="btn primary" data-dp-woke="1">Go on</button></div></div></div></div>';
     const h = $('flowTitle'); if (h && !WG.combatActive) h.focus({preventScroll: true});
   }
 
@@ -368,10 +413,23 @@
     if (b.dataset.dpNo) { sure = false; WG.drawDepths(); return; }
     if (b.dataset.dpEvolve) { WG.startEvolve(); return; }
     if (b.dataset.dpPath) { flow.to = b.dataset.dpPath; flow.picks = []; await loadPlan(); return; }
-    if (b.dataset.dpPick) { flow.picks.push(b.dataset.dpPick); await loadPlan(); return; }
-    if (b.dataset.dpUndo !== undefined) { flow.picks = flow.picks.slice(0, Number(b.dataset.dpUndo)); await loadPlan(); return; }
+    if (b.dataset.dpPick) { flow.picks.push(b.dataset.dpPick); flow.buying = false; await loadPlan(); return; }
+    if (b.dataset.dpUndo !== undefined) {   // change a part: it and every part after it are given back (an extra's price is refunded)
+      const at = Number(b.dataset.dpUndo), extra = at >= flow.plan.of;
+      flow.picks = flow.picks.slice(0, at); flow.review = false; flow.buying = extra; await loadPlan(); return;
+    }
+    if (b.dataset.dpXremove !== undefined) {   // remove one extra part: it is refunded and the extras after it are priced again; if one of them no longer fits, they go too
+      const at = Number(b.dataset.dpXremove), without = flow.picks.filter((_, i) => i !== at);
+      flow.review = false; flow.buying = false;
+      flow.picks = (await tryPicks(without)) ? without : flow.picks.slice(0, at);
+      await loadPlan(); return;
+    }
+    if (b.dataset.dpBuy) { flow.buying = true; await loadPlan(); return; }
+    if (b.dataset.dpNobuy) { flow.buying = false; await loadPlan(); return; }
+    if (b.dataset.dpDone) { flow.review = true; drawFlow(); return; }
     if (b.dataset.dpBack) {
-      if (flow.picks.length) { flow.picks.pop(); await loadPlan(); }
+      if (flow.review && flow.plan && flow.plan.extra && flow.plan.extra.open) { flow.review = false; drawFlow(); }
+      else if (flow.picks.length) { flow.picks.pop(); flow.buying = false; await loadPlan(); }
       else if (flow.choices.length > 1) { flow.to = null; flow.plan = null; drawFlow(); }
       else leaveFlow();
       return;

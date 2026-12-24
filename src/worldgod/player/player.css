@@ -1491,6 +1491,12 @@ li[aria-selected="true"] > .ct-row { border-color: var(--line-hi); border-left-c
 .dp-picks li:last-child { border-bottom: 0; }
 .dp-picks li.is-next { box-shadow: inset 3px 0 0 var(--accent); padding-left: var(--s3); }
 .dp-picks .btn.sm { padding: 2px var(--s3); min-height: 0; }
+.dp-picks li.is-extra { box-shadow: inset 3px 0 0 var(--good); padding-left: var(--s3); }
+.dp-picks li.is-extra { flex-direction: column; align-items: stretch; }
+.dp-xacts { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.dp-bio { margin: var(--s3) 0 0; font-size: var(--fs-small); }
+.dp-buy .acts { margin-top: var(--s4); }
+.dp-buy .reason { margin: var(--s2) 0 0; }
 .dp-grown { list-style: none; margin: 0 0 var(--s3); padding: 0; display: grid; gap: var(--s2); }
 .dp-grown li { padding: var(--s2) var(--s3); border: 1px solid var(--line); border-left: 3px solid var(--good); background: var(--panel-solid); }
 .dp-summary .facts { margin-bottom: var(--s3); }

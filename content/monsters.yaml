@@ -1,5 +1,5 @@
 # Monster lines: how monsters evolve. A monster belongs to a line, is at one of its stages, and stores bio-mass.
-#   cost:      bio-mass spent to reach the stage (the first stage costs nothing)
+#   cost:      bio-mass spent to reach the stage: at least 1 for any stage a monster evolves or branches into, 0 only for the first stage of a line that nothing branches into (where a monster begins)
 #   rating:    the stage's threat, F (weakest) to A (strongest). Dungeon spawns will draw on it later.
 #   requires:  level, stats (strictly above), skills (known already), age (cycles at the previous stage)
 #   essence:   the monster's pool (its mana) at this stage
@@ -54,7 +54,7 @@ lines:
     - id: drone
       label: Brood Drone
       rating: E
-      cost: 0
+      cost: 1
       requires:
         level: 5
         stats:
@@ -364,7 +364,7 @@ lines:
     - id: web_drone
       label: Brood Web Drone
       rating: E
-      cost: 0
+      cost: 1
       requires:
         level: 5
         stats:
@@ -544,7 +544,7 @@ lines:
     - id: nymph
       label: Brood Nymph
       rating: E
-      cost: 0
+      cost: 1
       requires:
         level: 5
         stats:
@@ -726,7 +726,7 @@ lines:
     - id: burrow_grub
       label: Brood Burrow Grub
       rating: E
-      cost: 0
+      cost: 1
       requires:
         level: 5
         stats:
@@ -959,7 +959,7 @@ lines:
     - id: zombie
       label: Zombie
       rating: E
-      cost: 0
+      cost: 1
       essence: 12
       skills:
       - id: rotting_grasp
@@ -1056,7 +1056,7 @@ lines:
     - id: skeleton
       label: Skeleton
       rating: E
-      cost: 0
+      cost: 1
       essence: 12
       skills:
       - id: bone_rattle
@@ -1397,7 +1397,7 @@ lines:
     - id: worker_ant
       label: Worker ant
       rating: E
-      cost: 0
+      cost: 1
       essence: 12
       skills:
       - id: worker_rally
@@ -1537,7 +1537,7 @@ lines:
     - id: soldier_ant
       label: Soldier ant
       rating: E
-      cost: 0
+      cost: 1
       essence: 12
       branches:
       - ant_scout/scout_ant
@@ -1624,7 +1624,7 @@ lines:
       label: Scout ant
       rating: D
       scale: 2.14   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
-      cost: 0
+      cost: 1
       requires:
         level: 12
         stats:
@@ -1912,7 +1912,7 @@ lines:
     - id: red_slime
       label: Red slime
       rating: E
-      cost: 0
+      cost: 1
       essence: 11
       row: back   # the G11 rule: every damaging active is a spell or ranged, or the stage breathes (monsters.stage_row)
       skills:
@@ -1990,7 +1990,7 @@ lines:
     - id: green_slime
       label: Green slime
       rating: E
-      cost: 0
+      cost: 1
       essence: 10
       skills:
       - id: corrosive_drip
@@ -2067,7 +2067,7 @@ lines:
     - id: yellow_slime
       label: Yellow slime
       rating: E
-      cost: 0
+      cost: 1
       essence: 11
       branches:
       - black_slime/black_slime
@@ -2128,7 +2128,7 @@ lines:
       label: Black slime
       rating: C
       scale: 1.965   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
-      cost: 0
+      cost: 1
       essence: 30
       skills:
       - id: smothering_engulf
@@ -2179,7 +2179,7 @@ lines:
       label: White slime
       rating: C
       scale: 2.943   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
-      cost: 0
+      cost: 1
       essence: 30
       row: back   # the G11 rule: every damaging active is a spell or ranged, or the stage breathes (monsters.stage_row)
       skills:

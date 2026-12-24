@@ -463,21 +463,44 @@ def _options(content, person, general_taken: bool) -> list[dict]:
     return sorted(rows, key=lambda r: (order.get(r["slot_kind"], 99), r["graft"], r["tier"], r["label"]))
 
 
-def _try(world, content, person, to: str, picks: list[str]):
-    """Take the path and the picks on a copy of the monster. Returns (copy, [the picks as options were listed when they were made], the options for the next pick, whether the picks are all made).
-    Raises ValueError for a path that is not ready or a pick that is not in the list at its turn."""
+def extra_settings(content, person) -> dict | None:
+    """config monsters.extra_parts for this monster, or None when it may not buy extra parts (switched off, or players only and the monster is not a player's)."""
+    cfg = (content.config.get("monsters") or {}).get("extra_parts") or {}
+    if not cfg.get("enabled") or (cfg.get("players_only", True) and not getattr(person, "controlled_by", "")):
+        return None
+    return cfg
+
+
+def extra_price(cfg: dict | None, rating: str, bought: int) -> float | None:
+    """What the next extra part costs in bio-mass when `bought` extras are already in this evolution: the base for the rating of the stage being evolved into, a further `growth` share
+    more for each one before it, rounded to one decimal (2, 3, 4.5, 6.8, ...). None when no extra is offered for that rating (nothing evolves into F)."""
+    base = ((cfg or {}).get("base") or {}).get(rating)
+    if base is None:
+        return None
+    return round(float(base) * (1 + float((cfg or {}).get("growth", 0.5))) ** bought, 1)
+
+
+def _plan_walk(world, content, person, to: str, picks: list[str]) -> dict:
+    """Take the path and the picks on a copy of the monster: the evolution's normal parts (config monsters.mutations_per_evolution), then any extras bought with the bio-mass left after
+    the stage's cost. Returns {"sim" (the copy), "made" (the picks as options were listed when they were made; an extra carries "extra": True and its "price"), "options" (for the next
+    normal pick), "done" (the normal picks are all made), "extra" (what a further part would cost and whether it can be bought: see evolution_plan)}.
+    Raises ValueError for a path that is not ready, a pick that is not in the list at its turn, or an extra that is not affordable."""
     import copy
     choice = _ready_choice(world, content, person, to)
     sim, ghost = copy.deepcopy(person), _Sim(world)
     _step_into(content, sim, choice, world.cycle)
+    stage_cost = round(person.biomass - sim.biomass, 6)
     count = int(content.config.get("monsters", {}).get("mutations_per_evolution", 1))
+    cfg = extra_settings(content, person)
     made, general = [], False
+    closed = {"open": cfg is not None, "bought": 0, "spent": 0.0, "price": None, "have": round(sim.biomass, 1), "can_buy": False, "reason": "", "stage_cost": stage_cost, "rating": choice["rating"]}
     for index in range(count):
         options = _options(content, sim, general)
         if not options:
-            return sim, made, [], True
+            closed["reason"] = "there is nothing left to grow"
+            return {"sim": sim, "made": made, "options": [], "done": True, "extra": closed}
         if index >= len(picks):
-            return sim, made, options, False
+            return {"sim": sim, "made": made, "options": options, "done": False, "extra": closed}
         row = next((o for o in options if o["id"] == picks[index]), None)
         if row is None:
             raise ValueError(f"pick {index + 1} is not a part you can grow there")
@@ -485,9 +508,49 @@ def _try(world, content, person, to: str, picks: list[str]):
         monsters._grow_one_mutation(ghost, content, sim, world.cycle, index, allow_general=not general)
         general = general or row["general"]
         made.append(row)
-    if len(picks) > count:
+    extras = list(picks[count:])
+    if extras and cfg is None:
         raise ValueError(f"an evolution grows {count} parts, not {len(picks)}")
-    return sim, made, [], True
+    spent = 0.0
+    for k, mid in enumerate(extras):
+        price = extra_price(cfg, choice["rating"], k)
+        if price is None:
+            raise ValueError("there are no extra parts to buy on this path")
+        if price > sim.biomass + 1e-9:
+            raise ValueError(f"extra part {k + 1} costs {price:g} bio-mass and you have {max(0.0, sim.biomass):.1f} left")
+        options = _options(content, sim, general)
+        row = next((o for o in options if o["id"] == mid), None)
+        if row is None:
+            raise ValueError(f"extra part {k + 1} is not a part you can grow there")
+        ghost.settings["mutation_chooser"] = lambda w, p, opts, m=mid: m if m in opts else None
+        monsters._grow_one_mutation(ghost, content, sim, world.cycle, count + k, allow_general=not general)
+        general = general or row["general"]
+        sim.biomass -= price
+        spent += price
+        made.append({**row, "extra": True, "price": price})
+    info = {**closed, "bought": len(extras), "spent": round(spent, 1), "have": round(sim.biomass, 1)}
+    if cfg is None:
+        info["reason"] = "only a player's monster can buy extra parts"
+    else:
+        nxt = extra_price(cfg, choice["rating"], len(extras))
+        left = _options(content, sim, general)
+        info["price"] = nxt
+        if nxt is None:
+            info["reason"] = "there are no extra parts to buy on this path"
+        elif not left:
+            info["reason"] = "there is nothing left to grow"
+        elif nxt > sim.biomass + 1e-9:
+            info["reason"] = f"the next part costs {nxt:g} bio-mass and you have {max(0.0, sim.biomass):.1f} left"
+        else:
+            info["can_buy"] = True
+        info["options"] = left if info["can_buy"] else []
+    return {"sim": sim, "made": made, "options": [], "done": True, "extra": info}
+
+
+def _try(world, content, person, to: str, picks: list[str]):
+    """`_plan_walk`, as the tuple the older callers read: (the copy, the picks made, the options for the next normal pick, whether the normal picks are all made)."""
+    w = _plan_walk(world, content, person, to, picks)
+    return w["sim"], w["made"], w["options"], w["done"]
 
 
 def strays(content, person) -> list[dict]:
@@ -528,14 +591,19 @@ def _changes(world, content, before, after, made: list[dict]) -> dict:
             "parts_stray": strays(content, after)}
 
 
-def evolution_plan(world, content, person, to: str, picks: list[str]) -> dict:
-    """Where a player's evolution has got to: {"to" (the path), "picks" (made, as they were listed), "step" (the next pick's number), "of" (how many parts it grows), "options" (the full list for the
-    next pick, empty when done), "done", "changes" (what it would change, with the picks made so far)}. Nothing is changed. Raises ValueError for a path or a pick that is not open."""
-    sim, made, options, done = _try(world, content, person, to, list(picks))
+def evolution_plan(world, content, person, to: str, picks: list[str], want_extra: bool = False) -> dict:
+    """Where a player's evolution has got to: {"to" (the path), "picks" (made, as they were listed; an extra one has "extra": True and its "price"), "step" (the next pick's number), "of" (how many
+    parts it grows), "options" (the full list for the next pick, empty when done), "done", "extra" (the parts bought with spare bio-mass: "open", "bought", "spent", "price" of the next one,
+    "have" (bio-mass left after the stage's cost and the extras), "can_buy", "reason" when not, "stage_cost", and with `want_extra` the "options" for the next extra), "changes" (what it would
+    change, with the picks made so far)}. Nothing is changed. Raises ValueError for a path or a pick that is not open, or an extra that cannot be paid for."""
+    w = _plan_walk(world, content, person, to, list(picks))
     choice = _ready_choice(world, content, person, to)
     count = int(content.config.get("monsters", {}).get("mutations_per_evolution", 1))
-    return {"to": {k: choice[k] for k in ("to", "line", "stage", "label", "rating", "branch", "description")}, "picks": made, "step": len(made) + 1, "of": count, "options": options, "done": done,
-            "changes": _changes(world, content, person, sim, made)}
+    extra = dict(w["extra"])
+    if not want_extra:
+        extra.pop("options", None)
+    return {"to": {k: choice[k] for k in ("to", "line", "stage", "label", "rating", "branch", "description")}, "picks": w["made"], "step": len(w["made"]) + 1, "of": count, "options": w["options"],
+            "done": w["done"], "extra": extra, "changes": _changes(world, content, person, w["sim"], w["made"])}
 
 
 def evolution_refusal(world, content, person, to: str, picks: list[str]) -> str:
@@ -563,7 +631,8 @@ def evolve_now(world, content, person, to: str, picks: list[str], beat: int) -> 
     """The evolution, made: the engine's own steps, on the monster, with its picks as the chooser's answers. Returns the wake-up report (also kept in `person.depths["report"]` until read)."""
     import copy
     before, was = copy.deepcopy(person), _maxes(world, content, person)
-    _sim_person, made, _left, done = _try(world, content, person, to, list(picks))   # the picks as they were listed when each was made
+    walked = _plan_walk(world, content, person, to, list(picks))   # the picks as they were listed when each was made, and the extras checked against the bio-mass in hand now
+    made, done = walked["made"], walked["done"]
     if not done:
         raise ValueError("choose every part before you evolve")
     choice = _ready_choice(world, content, person, to)
@@ -576,6 +645,12 @@ def evolve_now(world, content, person, to: str, picks: list[str], beat: int) -> 
     world.settings["mutation_chooser"] = chooser
     try:
         monsters.grow_mutation(world, content, person, beat)
+        count = int(content.config.get("monsters", {}).get("mutations_per_evolution", 1))
+        general = any(row["general"] for row in made[:count])
+        for k, row in enumerate(r for r in made if r.get("extra")):   # the parts bought with spare bio-mass, after the normal ones, each paid for as it is grown
+            monsters._grow_one_mutation(world, content, person, beat, count + k, allow_general=not general)
+            general = general or row["general"]
+            person.biomass -= row["price"]
     finally:
         world.settings.pop("mutation_chooser", None)
     monsters.refresh_slots(content, person)
@@ -583,6 +658,8 @@ def evolve_now(world, content, person, to: str, picks: list[str], beat: int) -> 
     update_passives(world, content, beat, only=person)
     report = _changes(world, content, before, person, made)
     now = _maxes(world, content, person)
+    bought = [{"label": row["label"], "price": row["price"]} for row in made if row.get("extra")]
+    report.update({"stage_cost": walked["extra"]["stage_cost"], "extras": bought, "extra_spent": round(sum(b["price"] for b in bought), 1), "biomass_left": round(person.biomass, 1)})
     report.update({"hp": {"before": was["hp"], "after": now["hp"]}, "mp": {"before": was["mp"], "after": now["mp"]}, "name": person.name, "beat": beat,
                    "text": str((content.config.get("depths", {}).get("text") or {}).get("evolved") or "")})
     state = getattr(person, "depths", None)

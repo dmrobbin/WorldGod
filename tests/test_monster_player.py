@@ -191,12 +191,16 @@ def test_what_a_stage_asks_of_a_player_is_the_ladders_level(content):
     red = content.monsters["red_slime"]["stages"][0]
     assert not (red.get("requires") or {}).get("level"), "the content asks none of a branch's first stage"
     assert mp.level_floor(content, red) == 5 and mp.level_floor(content, content.monsters["marrow_brood"]["stages"][2]) == 12
+    gaps = mp.missing(content, person, red, world.cycle)
+    assert len(gaps) == 2 and gaps[0].startswith("1 bio-mass") and gaps[1] == "level 5", "a branch's first stage costs at least 1 bio-mass now (B1)"
+    person.biomass = 1.0
     assert mp.missing(content, person, red, world.cycle) == ["level 5"]
     assert monsters.unmet(content, person, red, world.cycle) == []   # a CPU monster takes it as it comes
     person.level = 5
     assert mp.missing(content, person, red, world.cycle) == []
     drone = content.monsters["marrow_brood"]["stages"][1]
-    assert [n["text"] for n in mp.needs_of(content, None, drone, 0)][0] == "Level 5"
+    needs = [n["text"] for n in mp.needs_of(content, None, drone, 0)]
+    assert needs[:2] == ["1 bio-mass", "Level 5"], "the drone costs 1 bio-mass now (B1), then asks the ladder's level"
 
 
 def test_the_needs_show_progress_and_what_is_met(played):

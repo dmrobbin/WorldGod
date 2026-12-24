@@ -120,7 +120,7 @@ def test_a_pick_that_is_not_in_the_list_or_too_many_picks_are_refused(ready):
         mp.evolution_plan(world, content, p, to, ["not_a_part"])
     good = first_picks(world, content, p, to)
     assert len(good) == 3
-    with pytest.raises(ValueError, match="grows 3 parts"):
+    with pytest.raises(ValueError, match="extra part 1 is not a part you can grow"):   # a fourth pick is an extra part (B1): it must be from the list at that turn too
         mp.evolution_plan(world, content, p, to, good + [mp.evolution_plan(world, content, p, to, good[:2])["options"][0]["id"]])
     assert "choose every part" in mp.evolution_refusal(world, content, p, to, good[:2])
     assert mp.evolution_refusal(world, content, p, to, good) == ""

@@ -1335,7 +1335,7 @@ def depths_told(player_id: str, what: str = "emerge") -> dict:
     return {"told": True}
 
 
-def evolve_plan(player_id: str, to: str, picks: list) -> dict:
+def evolve_plan(player_id: str, to: str, picks: list, want_extra: bool = False) -> dict:
     """Where a monster's evolution has got to, for the pick screens: the path, the picks made, the full list for the next pick, and what it would change (monster_player.evolution_plan).
     Nothing is changed. ValueError for a path or a pick that is not open."""
     from . import monster_player
@@ -1346,7 +1346,7 @@ def evolve_plan(player_id: str, to: str, picks: list) -> dict:
     person = world.npcs[person_id]
     if not monster_player.is_monster(person):
         raise ValueError("only a monster evolves")
-    return monster_player.evolution_plan(world, content, person, str(to), [str(p) for p in picks or []])
+    return monster_player.evolution_plan(world, content, person, str(to), [str(p) for p in picks or []], want_extra=bool(want_extra))
 
 
 def evolve_told(player_id: str) -> dict:

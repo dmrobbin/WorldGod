@@ -936,10 +936,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(200, {"ok": False, "error": str(error)})   # a refusal is an answer, not a failed request
             return self._json(200, {"ok": True, **done})
 
-        if path == "/api/player/evolve/plan":   # {player, to: "line/stage", picks: [part ids]}: the path, the picks made, the full list for the next one, and what it would change
+        if path == "/api/player/evolve/plan":   # {player, to: "line/stage", picks: [part ids], extra?: true}: the path, the picks made, the full list for the next one (with `extra`, the list for the next extra part bought with spare bio-mass), and what it would change
             from . import session
             try:
-                done = session.evolve_plan(str(body.get("player", "p1")), str(body.get("to", "")), list(body.get("picks") or []))
+                done = session.evolve_plan(str(body.get("player", "p1")), str(body.get("to", "")), list(body.get("picks") or []), bool(body.get("extra")))
             except ValueError as error:
                 return self._json(200, {"ok": False, "error": str(error)})
             return self._json(200, {"ok": True, **done})

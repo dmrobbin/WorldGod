@@ -331,6 +331,11 @@ monsters:                  # monsters evolve along a line (content/monsters.yaml
     actions: [rest_open, read_lore]   # the only actions on its menu: it has no guild, shop, craft, work or realm, so none of theirs are offered
     rank_levels: {F: 1, E: 5, D: 12, C: 22, B: 35, A: 50}   # the lowest level a player's monster may evolve into a stage of each rating (the ladder, docs/MONSTERS_G12.md 2.2): the content gives a branch's first stage no level of its own
   mutations_per_evolution: 3   # body parts a monster grows each time it evolves (1 was the old rule; 3 fills six slots in two evolutions)
+  extra_parts:             # a player's monster may spend spare bio-mass on more parts when it evolves (B1, docs/MONSTERS_G12.md section 17); computer monsters always grow exactly the three
+    enabled: true
+    players_only: true     # only a monster a player controls may buy (the world's own monsters never do)
+    base: {E: 2, D: 4, C: 8, B: 12, A: 20}   # the first extra part costs this much bio-mass, by the rating of the stage being evolved into (nothing evolves into F)
+    growth: 0.5            # each further extra in the same evolution costs this share more than the one before (2, 3, 4.5, 6.8, ...), rounded to one decimal
   armour_per_evolution: 0.5   # flat armour a monster gains at each evolution, so every evolution adds a little defence
   rebirth:                 # an elite returns to its base form and grows again: it keeps its stats and loses its mutations
     names: [elite, scion, paragon]   # the first three rebirths, in order

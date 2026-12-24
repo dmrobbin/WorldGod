@@ -723,6 +723,7 @@ def problems(lines: dict, content) -> list[str]:
     out = []
     if content.config.get("monsters", {}).get("default_line", "") not in ("", *lines):
         out.append("monsters.default_line names a line that does not exist")
+    entries = {ref for line in lines.values() for stage in line.get("stages") or [] for ref in stage.get("branches") or []}   # "line/stage" of every stage another line branches into
     for line_id, line in lines.items():
         stages = line.get("stages") or []
         if not stages:
@@ -731,8 +732,11 @@ def problems(lines: dict, content) -> list[str]:
         ids = [s.get("id") for s in stages]
         if len(set(ids)) != len(ids):
             out.append(f"line {line_id}: stage ids repeat")
-        if stages[0].get("cost", 0) != 0:
+        if stages[0].get("cost", 0) != 0 and f"{line_id}/{stages[0].get('id')}" not in entries:
             out.append(f"line {line_id}: the first stage costs nothing")
+        for index, stage in enumerate(stages):   # no stage a monster evolves into is free: the minimum is 1 bio-mass (a line's own first stage, where a monster begins, is the one that costs nothing)
+            if (index > 0 or f"{line_id}/{stage.get('id')}" in entries) and stage.get("cost", 0) < 1:
+                out.append(f"line {line_id}, stage {stage.get('id')}: a stage a monster evolves into costs at least 1 bio-mass")
         known = content.config.get("monsters", {}).get("categories") or {}
         for owner, cats in [(f"line {line_id}", line.get("categories") or [])] + [(f"line {line_id}, stage {s.get('id')}", s.get("categories") or []) for s in stages]:
             for cat in cats:
