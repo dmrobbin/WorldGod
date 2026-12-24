@@ -14,14 +14,16 @@ active skill that fits the job the stage does in a fight.
 
 ## Stages
 
+Every stage label of the four brood lines starts with "Brood " (N1, 2026-12-23): "Brood Larva", "Brood Drone", "Brood Queen's guard", "Brood Web Drone", "Brood Rockjaw" and so on, because a bare "Larva" says nothing. Ids are unchanged; the table below is by label.
+
 | Stage | Rating | Bio-mass cost | Requires | Essence | Growth | Skills |
 |---|---|---|---|---|---|---|
-| Larva | F | 0 | (the start) | 6 | none | Brood Bite (2 mana, bleeds) |
-| Drone | E | 0 | level 2, STR above 5, 2 cycles as a larva | 12 | STR +3 | Hard Shell (+5% defence), Lash (2 mana, bleeds) |
-| Warrior | D | 3 | level 4, STR above 8, Hard Shell, 3 cycles | 18 | STR +4, CON +3 | Chitin Plates (+7% defence), Brood Crush (3 mana) |
-| Spitter | C | 10 | level 7, CON above 10, Chitin Plates, 3 cycles | 26 | CON +4 | Thick Ichor (+5% ward), Venom Spit (9 mana, poisons three turns) |
-| Guardian | B | 20 | level 11, STR above 14, CON above 13, Venom Spit, 4 cycles | 36 | STR +5, CON +5 | Carapace (+12% defence), Brood Slam (4 mana, stuns two turns) |
-| Queen's guard | A | 40 | level 16, CON above 18, STR above 16, Brood Slam, 5 cycles | 60 | CON +6, STR +6, INT +4 | Brood Mind (+8% strength), Swarm Sweep (2 mana, strikes every foe) |
+| Brood Larva | F | 0 | (the start) | 6 | none | Brood Bite (2 mana, bleeds) |
+| Brood Drone | E | 0 | level 2, STR above 5, 2 cycles as a larva | 12 | STR +3 | Hard Shell (+5% defence), Lash (2 mana, bleeds) |
+| Brood Warrior | D | 3 | level 4, STR above 8, Hard Shell, 3 cycles | 18 | STR +4, CON +3 | Chitin Plates (+7% defence), Brood Crush (3 mana) |
+| Brood Spitter | C | 10 | level 7, CON above 10, Chitin Plates, 3 cycles | 26 | CON +4 | Thick Ichor (+5% ward), Venom Spit (9 mana, poisons three turns) |
+| Brood Guardian | B | 20 | level 11, STR above 14, CON above 13, Venom Spit, 4 cycles | 36 | STR +5, CON +5 | Carapace (+12% defence), Brood Slam (4 mana, stuns two turns) |
+| Brood Queen's guard | A | 40 | level 16, CON above 18, STR above 16, Brood Slam, 5 cycles | 60 | CON +6, STR +6, INT +4 | Brood Mind (+8% strength), Swarm Sweep (2 mana, strikes every foe) |
 
 ## How the ratings are meant to work
 
@@ -50,10 +52,10 @@ A larva does not have to become a drone. Its stage lists `branches`, the first s
 
 | Branch | Line | Entry stage | Theme |
 |---|---|---|---|
-| Marrow | marrow_brood | Drone | the guard line above: defence, crushing blows, then the queen's guard |
-| Spinner | spinner_brood | Web Drone | binds and weakens the foe; poison from the Venom Weaver; the Web Matriarch is the apex |
-| Stalker | stalker_brood | Nymph | quick and quiet; bleeds, pounces and marks; the Reaper is the apex |
-| Burrower | burrower_brood | Burrow Grub | heavy and armoured; shoves and stuns; the Rockjaw is the apex |
+| Marrow | marrow_brood | Brood Drone | the guard line above: defence, crushing blows, then the queen's guard |
+| Spinner | spinner_brood | Brood Web Drone | binds and weakens the foe; poison from the Venom Weaver; the Web Matriarch is the apex |
+| Stalker | stalker_brood | Brood Nymph | quick and quiet; bleeds, pounces and marks; the Reaper is the apex |
+| Burrower | burrower_brood | Brood Burrow Grub | heavy and armoured; shoves and stuns; the Rockjaw is the apex |
 
 Each branch runs four stages, rated E, D, C and B, with the same cost curve as the marrow line (3, 10 and 20 bio-mass).
 The queen's guard (A) is the only A stage, and it stays on the marrow line.

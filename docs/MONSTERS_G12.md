@@ -844,10 +844,10 @@ Daryl: go on to T6. Every stage gets 2 to 6 skills of different kinds and one si
 
 One per stage; "back" is the row; the status or verb is what it does beyond damage.
 
-- marrow_brood: Larva (F): **Brood Gnaw**, bleed; Drone (E): **Harden**, shield, self; Warrior (D): **Brood Challenge**, taunt, self; Spitter (C, back): **Acid Spray**, all enemies, poison; Guardian (B): **Bulwark**, guard+shield, self; Queen's guard (A): **Swarm Sweep**, all enemies; Brood sovereign (A): **Sovereign's Cry**, all enemies, fear
-- spinner_brood: Web Drone (E, back): **Spit Web**, root; Silk Spinner (D, back): **Silk Snare**, all enemies, slow; Venom Weaver (C, back): **Silencing Thread**, silence; Web Matriarch (B, back): **Cage of Silk**, all enemies, root
-- stalker_brood: Nymph (E): **Ichor Spray**, blind; Lurker (D): **Lurk Strike**, mark; Ambusher (C): **Predator's Rush**, haste, self; Reaper (B): **Harvest**, all enemies, mark
-- burrower_brood: Burrow Grub (E): **Burrow**, shield, self; Mound Back (D): **Mound Quake**, all enemies, slow; Tunneler (C): **Cave-In**, all enemies, blind; Rockjaw (B): **Stone Challenge**, taunt+shield, self
+- marrow_brood: Brood Larva (F): **Brood Gnaw**, bleed; Brood Drone (E): **Harden**, shield, self; Brood Warrior (D): **Brood Challenge**, taunt, self; Brood Spitter (C, back): **Acid Spray**, all enemies, poison; Brood Guardian (B): **Bulwark**, guard+shield, self; Brood Queen's guard (A): **Swarm Sweep**, all enemies; Brood sovereign (A): **Sovereign's Cry**, all enemies, fear
+- spinner_brood: Brood Web Drone (E, back): **Spit Web**, root; Brood Silk Spinner (D, back): **Silk Snare**, all enemies, slow; Brood Venom Weaver (C, back): **Silencing Thread**, silence; Brood Web Matriarch (B, back): **Cage of Silk**, all enemies, root
+- stalker_brood: Brood Nymph (E): **Ichor Spray**, blind; Brood Lurker (D): **Lurk Strike**, mark; Brood Ambusher (C): **Predator's Rush**, haste, self; Brood Reaper (B): **Harvest**, all enemies, mark
+- burrower_brood: Brood Burrow Grub (E): **Burrow**, shield, self; Brood Mound Back (D): **Mound Quake**, all enemies, slow; Brood Tunneler (C): **Cave-In**, all enemies, blind; Brood Rockjaw (B): **Stone Challenge**, taunt+shield, self
 - undead_spirit: Spirit (F, back): **Spirit Wail**, fear
 - zombie: Zombie (E): **Rotting Grasp**, slow; Zombie hunk (D): **Rot Cloud**, all enemies, poison
 - skeleton: Skeleton (E): **Bone Rattle**, fear; Skeleton knight (D): **Knight's Oath**, guard, self; Skeleton lord (B): **Lord's Command**, haste, all allies

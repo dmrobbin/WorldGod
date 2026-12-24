@@ -11,7 +11,7 @@ Halls** (MONSTERS_G12.md 3.12, T14: twelve floors in the capital for levelling a
 ### 1.1 Create a monster
 
 Character creation gets a second tab beside the human one: **Create a monster**. The player picks any level 1 base stage, which is any of the 7 lines whose first stage is rated F
-(`monster_player.starting_lines`): the marrow brood **Larva**, **Spirit** (undead), **Ant larva**, **Blue slime**, the serpent **Hatchling**, **Kitten**, **Spark**. Each card shows
+(`monster_player.starting_lines`): the marrow brood **Brood Larva**, **Spirit** (undead), **Ant larva**, **Blue slime**, the serpent **Hatchling**, **Kitten**, **Spark**. Each card shows
 the stage's skills, its body slots, the parts the line can come to grow (grouped by slot, hover for what a part does, exclusive parts marked), and where the line leads (the class tree
 widget, read as an evolution tree). Then a name, then the Depths. A monster begins at level 1 on no side (`faction: None`, so the brood's logic never counts it), with no purse, and is
 controlled by its player like any character.

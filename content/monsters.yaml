@@ -17,7 +17,7 @@ lines:
       harder to kill than the last.
     stages:
     - id: larva
-      label: Larva
+      label: Brood Larva
       rating: F
       cost: 0
       essence: 8
@@ -52,7 +52,7 @@ lines:
       - stalker_brood/nymph
       - burrower_brood/burrow_grub
     - id: drone
-      label: Drone
+      label: Brood Drone
       rating: E
       cost: 0
       requires:
@@ -89,7 +89,7 @@ lines:
         gear: any
         description: "+5% defence."
     - id: warrior
-      label: Warrior
+      label: Brood Warrior
       rating: D
       scale: 0.865   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 3
@@ -139,7 +139,7 @@ lines:
         gear: any
         description: "+7% defence."
     - id: spitter
-      label: Spitter
+      label: Brood Spitter
       rating: C
       scale: 0.876   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 10
@@ -180,7 +180,7 @@ lines:
         gear: any
         description: "+5% ward."
     - id: guardian
-      label: Guardian
+      label: Brood Guardian
       rating: B
       scale: 0.8   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 20
@@ -231,7 +231,7 @@ lines:
         gear: any
         description: "+12% defence."
     - id: queens_guard
-      label: Queen's guard
+      label: Brood Queen's guard
       rating: A
       scale: 0.471   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 40
@@ -362,7 +362,7 @@ lines:
     description: The web-weavers. They wait in the silk and bind the foe before they strike.
     stages:
     - id: web_drone
-      label: Web Drone
+      label: Brood Web Drone
       rating: E
       cost: 0
       requires:
@@ -392,7 +392,7 @@ lines:
         gear: any
         description: "+5% dodge."
     - id: silk_spinner
-      label: Silk Spinner
+      label: Brood Silk Spinner
       rating: D
       scale: 1.616   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 3
@@ -435,7 +435,7 @@ lines:
         gear: any
         description: "+5% ward."
     - id: venom_weaver
-      label: Venom Weaver
+      label: Brood Venom Weaver
       rating: C
       scale: 1.372   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 10
@@ -485,7 +485,7 @@ lines:
         gear: any
         description: "+5% defence."
     - id: web_matriarch
-      label: Web Matriarch
+      label: Brood Web Matriarch
       rating: B
       scale: 0.969   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 20
@@ -542,7 +542,7 @@ lines:
     description: The ambushers. Quick, quiet and patient, they strike from where the foe is not looking.
     stages:
     - id: nymph
-      label: Nymph
+      label: Brood Nymph
       rating: E
       cost: 0
       requires:
@@ -572,7 +572,7 @@ lines:
         gear: any
         description: Hits one enemy for piercing damage based on 0.9x Dexterity. The target bleeds for 2 damage a turn for 2 turns. Costs 2 mana.
     - id: lurker
-      label: Lurker
+      label: Brood Lurker
       rating: D
       scale: 1.114   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 3
@@ -619,7 +619,7 @@ lines:
         gear: any
         description: "+5% defence."
     - id: ambusher
-      label: Ambusher
+      label: Brood Ambusher
       rating: C
       scale: 0.801   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 10
@@ -668,7 +668,7 @@ lines:
         gear: any
         description: "+5% strength."
     - id: reaper
-      label: Reaper
+      label: Brood Reaper
       rating: B
       scale: 0.598   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 20
@@ -724,7 +724,7 @@ lines:
     description: The diggers. Heavy and slow to start, they make a wall of their own bodies and break the line.
     stages:
     - id: burrow_grub
-      label: Burrow Grub
+      label: Brood Burrow Grub
       rating: E
       cost: 0
       requires:
@@ -754,7 +754,7 @@ lines:
         gear: any
         description: Hits one enemy for bludgeoning damage based on 1x Strength. Costs 2 mana.
     - id: mound_back
-      label: Mound Back
+      label: Brood Mound Back
       rating: D
       scale: 0.931   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 3
@@ -795,7 +795,7 @@ lines:
         gear: any
         description: "+8% defence."
     - id: tunneler
-      label: Tunneler
+      label: Brood Tunneler
       rating: C
       scale: 0.6   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 10
@@ -845,7 +845,7 @@ lines:
         gear: any
         description: "+5% strength."
     - id: rockjaw
-      label: Rockjaw
+      label: Brood Rockjaw
       rating: B
       scale: 0.6   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 20

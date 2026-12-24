@@ -77,7 +77,7 @@ wild:
     drops:
       hide: 1
   lurker:
-    label: Lurker
+    label: Brood Lurker
     line: stalker_brood
     stage: lurker
     rating: D

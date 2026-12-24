@@ -79,7 +79,7 @@ def test_long_run_scripted_dungeon_digest_matches():
 # them on the demo seed, hashed by the wild events, the creatures left and the record of each line. It moved once, for docs/WILD_FIGHTS.md section 0: the spawn
 # table became the monster line stages (the great worm, which no line has a stage for, is retired; the feral slime is four slimes; each entry is named for its stage).
 # History: 97f57e123be0605d before, 92973fee10268068 after (87 wild events, was 95); then 718c0aad65f30dd0 with the rank A far entries.
-EXPECTED_WILD = "718c0aad65f30dd0"  # 2026-12-13: the rank A stages (wyrm, dire cat, primal elemental) joined the far band of the spawn table, so the far zones draw from eight kinds, not three, and what spawns, clashes and falls there moved (was 92973fee10268068)
+EXPECTED_WILD = "7dadca4e8142b101"  # 2026-12-23 N1 (the brood stages are labelled "Brood ...", and the wild entry that is the stalker brood's Lurker is called Brood Lurker: six wild events say "a brood lurker" where they said "a lurker"; with the label put back in those events the digest is 718c0aad65f30dd0, so the label text is the only change; CPython and PyPy agree) (was 718c0aad65f30dd0). Before that, 2026-12-13: the rank A stages (wyrm, dire cat, primal elemental) joined the far band of the spawn table, so the far zones draw from eight kinds, not three, and what spawns, clashes and falls there moved (was 92973fee10268068)
 WILD_DAYS = 60
 
 
