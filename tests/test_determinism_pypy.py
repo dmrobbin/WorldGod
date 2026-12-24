@@ -20,6 +20,7 @@ EXPECTED_PYPY_312 = "d3d61287fe23bed5"  # 2026-12-21 G12 T6 (every monster stage
 def digest_of_age() -> str:
     """Same method as ab.py: each event's text as it happens, then a summary of the live world."""
     content = load_content(CONTENT_DIR)
+    content.config["xp"]["global_multiplier"] = 1.0   # the pin is of the rules; the shipped multiplier is for tuning the feel of the game and is free to change
     world = build_world(content, SEED)
     scripted = SCENARIOS[SCENARIO]()
     h = hashlib.sha256()
@@ -53,7 +54,18 @@ def digest_of_dungeon_run() -> tuple[str, str, int]:
     import sys
     sys.path.insert(0, str(Path(__file__).resolve().parent / "playtest"))
     import scripted_playtest
-    result = scripted_playtest.run_to_dungeon(DUNGEON_SEED, DUNGEON_MAX_BEATS)
+    from worldgod import session
+    real_start = session.start
+
+    def start(*args, **kwargs):   # the run loads its own content: it is held to a multiplier of 1.0 as the others are (see digest_of_age)
+        out = real_start(*args, **kwargs)
+        session.current()[1].config["xp"]["global_multiplier"] = 1.0
+        return out
+    session.start = start
+    try:
+        result = scripted_playtest.run_to_dungeon(DUNGEON_SEED, DUNGEON_MAX_BEATS)
+    finally:
+        session.start = real_start
     return result["digest"], result["outcome"], result["entered_at_beat"]
 
 
@@ -74,6 +86,7 @@ WILD_DAYS = 60
 def digest_of_wild(seed: str = SEED, days: int = WILD_DAYS) -> str:
     from worldgod import wild
     content = load_content(CONTENT_DIR)
+    content.config["xp"]["global_multiplier"] = 1.0   # (see digest_of_age)
     world = build_world(content, seed)
     h = hashlib.sha256()
     start = len(world.events)

@@ -19,6 +19,14 @@ def pytest_collection_modifyitems(config, items):
             item.add_marker(skip)
 
 
+@pytest.fixture(autouse=True)
+def neutral_xp_multiplier(monkeypatch):
+    """The shipped `xp.global_multiplier` (config) is a lever for tuning the feel of the game and is free to change: no test's arithmetic may depend on it, so tests run with
+    experience paid at face value (1.0). A test of the multiplier itself would undo this with `monkeypatch.undo()` or set it on its own content."""
+    from worldgod import xp_rules
+    monkeypatch.setattr(xp_rules, "global_multiplier", lambda content: 1.0)
+
+
 @pytest.fixture
 def xp_paid(monkeypatch):
     """Every share of experience a fight or action pays, as (person id, amount). A player's own share is paid at once (cycle.queue_xp) and a CPU

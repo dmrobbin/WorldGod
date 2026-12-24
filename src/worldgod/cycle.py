@@ -304,13 +304,16 @@ def _grant_xp(world, content, n: int, only: set | None = None) -> None:
     """Pay the experience waiting to be paid. With `only` (people's ids) just theirs is paid and the rest waits for the action tick: a player's dungeon
     run pays its members as they come out, so the level they earn is on the page straight after the run card, not up to 12 beats later."""
     kept = []
+    from . import xp_rules
+    boost = xp_rules.global_multiplier(content)   # config xp.global_multiplier: every gain, once, here
     for pid, amount, gid, faith in world.pending_xp:
         if only is not None and pid not in only:
             kept.append((pid, amount, gid, faith))
             continue
         if pid in world.dead:
             continue
-        from . import levelup, xp_rules
+        from . import levelup
+        amount = amount * boost
         person = world.npcs.get(pid) or world.players.get(pid)
         if person is None and "-pack-" in pid:   # a member of a player's monster's pack (monster_pack.py): kept on the player, never in the world, and the world is told nothing of its levels
             from .monster_pack import member_of

@@ -18,6 +18,7 @@ EXPECTED = "e47470070481e89c"  # 2026-12-21 G12 T6 (every monster stage has new 
 
 def digest_of_lod_day() -> str:
     c = copy.deepcopy(load_content(CONTENT_DIR))
+    c.config["xp"]["global_multiplier"] = 1.0   # the pin is of the rules; the shipped multiplier is for tuning the feel of the game (see test_determinism_pypy.digest_of_age)
     c.config["lod"] = {**c.config["lod"], "focus": "regions", "focus_regions": ["lowmere"], "near_steps": 0}
     world = build_world(c, "demo")
     h = hashlib.sha256()

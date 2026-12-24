@@ -273,10 +273,26 @@ def species_name(content, person) -> str:
     return _label(_stage_of(content, person).get("label", getattr(person, "stage", "") or ""))
 
 
-def summary(content, person) -> dict:
-    """The short form for the state: {"kind": "monster", "line", "line_label", "stage", "stage_label", "rating"}."""
+def evolve_cost(content, person) -> float | None:
+    """The bio-mass the cheapest evolution open from here costs (the next stage of the line, or a branch): what the monster must have to evolve. None at the end of the line."""
     stage = _stage_of(content, person)
-    return {"kind": "monster", "biomass": round(person.biomass, 1), "line": person.monster_line, "line_label": line_label(content, person.monster_line), "stage": person.stage,
+    line = content.monsters.get(person.monster_line) or {}
+    refs = [tuple(ref.split("/", 1)) for ref in stage.get("branches", [])]
+    nxt = monsters.next_stage(content, person)
+    if nxt is not None and not any(l == person.monster_line and s == nxt["id"] for l, s in refs):
+        refs.append((person.monster_line, nxt["id"]))
+    costs = []
+    for line_id, sid in refs:
+        entry = content.monsters[line_id]["stages"][monsters.stage_index(content.monsters[line_id], sid)]
+        costs.append(float(entry.get("cost", 0)))
+    return min(costs) if costs else None
+
+
+def summary(content, person) -> dict:
+    """The short form for the state: {"kind": "monster", "biomass", "need" (the bio-mass the next evolution costs, or None), "line", "line_label", "stage", "stage_label", "rating"}."""
+    stage = _stage_of(content, person)
+    need = evolve_cost(content, person)
+    return {"kind": "monster", "biomass": round(person.biomass, 1), "need": need, "line": person.monster_line, "line_label": line_label(content, person.monster_line), "stage": person.stage,
             "stage_label": species_name(content, person), "rating": stage.get("rating", "")}
 
 

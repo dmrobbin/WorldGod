@@ -227,6 +227,7 @@ character:
     A: 2.0
 
 xp:                        # experience rules that follow the ladder (docs/MONSTERS_G12.md 3.8 and 3.10; xp_rules.py). Both switches are off until the 100-day check
+  global_multiplier: 1.3   # every experience gain is multiplied by this (1.0 = as before); applied once where experience is paid (cycle._grant_xp)
   total_level_divider:     # experience earned is divided by 1 + total level / per (total level: the peak level in every class a person has been in)
     enabled: false
     per: 200
@@ -1044,7 +1045,7 @@ depths:                    # the Depths: four floors where a player's monster be
         - {status: slow, turns: 3, amount: 0.3, label: Sluggish}
         - {status: weaken, turns: 2, amount: 0.3, label: Drained}
     text:                   # what each result says (the goddess's voice). Lists are variants: one is drawn. {foe}, {line}, {rank}, {level} fill in where a foe is named
-      search: "I will go ahead of you and look. Anything may find you down here: a lone creature, a stranger's quarrel, a place worth robbing, a trap, or nothing at all. The search takes time, and what it finds is not always a fight."
+      search: "You hear skittering and clashing echoing from the cavern walls. You aren't alone in this place."
       effects: "Carried into the next fight"
       hunt:
         title: A creature of the floor
@@ -1198,7 +1199,7 @@ depths:                    # the Depths: four floors where a player's monster be
       C: "A vaulted alcove where the stone is warm from something deep below. You are close to the surface now, and everything between you and it is dangerous."
     evolve: "You are ready to change. I will not choose for you: pick the path, then each part your body will grow, and I will hold you through the whole of the day. What you take down here, you carry up with you."
     hunt: "I will find you one creature of this floor, alone and away from its kin. It will fight you fairly: nothing stands with it, and there are no traps. What it teaches you and feeds you, you keep. If the fight goes badly you may break off on your turn and come back here; nothing is lost."
-    evolved: "You wake changed. I felt the day pass through you, and I am glad of what you chose. This is what you have become: your body, your skills and the parts you grew are all yours now."
+    evolved: "You emerge from your slumber changed. You are no longer the creature that you were before."
     pack_empty: "No one follows you yet. Creatures that choose you will fight at your side, and what you win down here you will share with them."
     pack: "These are the creatures that follow you. They fight beside you in every fight below, and they sleep when you sleep. They share what you win, and they grow on their own, by the same rules as any creature of the dark. A creature that falls does not get up again, and a stronger form of you can lead more of them."
     emerge: "The last warden falls, and the stone above you opens. Air that is not stone, and a light you have not known, pour down the passage. You climb. The Depths made you; the world above is waiting for what you have become. I will be watching."

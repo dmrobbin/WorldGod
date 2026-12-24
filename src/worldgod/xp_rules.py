@@ -55,6 +55,11 @@ def punch_up_text(mult: float) -> str:
     return f"\u00d7{mult:.2f}".rstrip("0").rstrip(".") + " for beating a stronger foe"
 
 
+def global_multiplier(content) -> float:
+    """Every experience gain is multiplied by this (config xp.global_multiplier, 1.0 = as before). Applied once, where experience is paid (cycle._grant_xp)."""
+    return float(cfg(content).get("global_multiplier", 1.0))
+
+
 def divider(content, person) -> float:
     """What the experience a person earns is divided by: 1 when the divider is off."""
     if not divider_on(content):

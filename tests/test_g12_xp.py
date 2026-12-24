@@ -68,6 +68,7 @@ def test_the_divider_slows_the_experience_a_person_is_paid(content):
     for who in (a, b):
         who.xp = 0.0
     content.config["xp"]["total_level_divider"]["enabled"] = True
+    content.config["xp"]["global_multiplier"] = 1.0   # this test is about the divider alone; the shipped multiplier (config) is tested elsewhere
     world.pending_xp.append((a.id, 100.0, "", 1.0))
     _grant_xp(world, content, world.cycle)
     assert a.xp == pytest.approx(100.0 / (1 + total_level(a) / 200))
