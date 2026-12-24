@@ -162,7 +162,8 @@ def test_a_seated_player_makes_their_own_turns(world, content):
     for _ in range(60):
         seat.act({"kind": "blow", "target": f"rep-{hero.id}-{world.cycle}"})
     encounters.meet(world, content, hero, zone, came, 5)
-    assert seat.actions.qsize() < 60 and any("brings down" in e.text for e in world.events)  # the fight read the player's choices
+    # the fight read the player's choices. Whether the lone swordsman wins is a coin toss that the creature the road draws decides (T8a: the wild table has more kinds, so the draw for this seed is another creature, and he lost)
+    assert seat.actions.qsize() < 60 and any("brings down" in e.text or "is beaten by" in e.text for e in world.events)
 
 
 def test_a_player_who_retreats_goes_back_a_zone_and_the_trip_ends(world, content):

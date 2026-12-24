@@ -157,3 +157,48 @@ wild:
     description: The storm itself, given a will and a body, that walks the high ground and answers to nothing.
     drops:
       ember_dust: 1
+  chick:
+    label: Chick
+    line: chick
+    stage: chick
+    rating: F
+    band: near
+    description: A hungry chick that has strayed from the yard.
+    drops:
+      feather: 1
+  grub:
+    label: Grub
+    line: grub
+    stage: grub
+    rating: F
+    band: near
+    description: A fat grub of the damp soil.
+    drops:
+      chitin: 1
+  murder_pigeon:
+    label: Murder pigeon
+    line: murder_pigeon
+    stage: murder_pigeon
+    rating: D
+    band: mid
+    description: A grey bird that hunts in flocks and drives its prey to the ground.
+    drops:
+      feather: 1
+  dark_eagle:
+    label: Dark eagle
+    line: murder_pigeon
+    stage: dark_eagle
+    rating: B
+    band: far
+    description: A black eagle of the high crags that drops on its prey from above.
+    drops:
+      feather: 1
+  death_vulture:
+    label: Death vulture
+    line: murder_pigeon
+    stage: death_vulture
+    rating: A
+    band: far
+    description: A vulture grown huge on the dead of a hundred fights, that waits for the last of the hunters to fall.
+    drops:
+      bone: 1

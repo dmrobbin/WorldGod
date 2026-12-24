@@ -509,6 +509,11 @@ labyrinth_themes:
     rank: F
     room_monsters: ["elemental_line/spark", "undead_spirit/spirit"]
     boss: {label: the Bright Spark, line: elemental_line, stage: spark}
+  depths_f_yard:
+    label: The Yard
+    rank: F
+    room_monsters: ["chick/chick", "grub/grub"]
+    boss: {label: the Bold Chick, line: chick, stage: chick}
   depths_e_hive:
     label: The Hive Tunnels
     rank: E
@@ -559,6 +564,11 @@ labyrinth_themes:
     rank: D
     room_monsters: ["evil_chicken/cockatrice", "serpent_line/adder", "worm/bully_worm"]
     boss: {label: the Roost-Lord, line: evil_chicken, stage: cockatrice}
+  depths_d_loft:
+    label: The Pigeon Loft
+    rank: D
+    room_monsters: ["murder_pigeon/murder_pigeon", "evil_chicken/cockatrice", "serpent_line/adder"]
+    boss: {label: the Loft Tyrant, line: murder_pigeon, stage: murder_pigeon}
   depths_c_deep:
     label: The Black Deep
     rank: C

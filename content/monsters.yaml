@@ -1190,7 +1190,7 @@ lines:
     - id: giant_worm
       label: Giant worm
       rating: E
-      cost: 0
+      cost: 1
       essence: 10
       skills:
       - id: dirt_spray
@@ -1266,7 +1266,7 @@ lines:
     - id: giant_grasshopper
       label: Giant grasshopper
       rating: E
-      cost: 0
+      cost: 1
       essence: 10
       skills:
       - id: spring
@@ -1341,6 +1341,52 @@ lines:
           dodge: 0.07
         gear: any
         description: "+7% dodge."
+  grub:
+    label: Grub
+    family: bug
+    categories: [beast]   # what it is (config monsters.categories): the first sets how its stats grow
+    description: A pale grub that becomes a giant worm or a giant grasshopper.
+    stages:
+    - id: grub
+      label: Grub
+      rating: F
+      cost: 0
+      essence: 8
+      branches:
+      - worm/giant_worm
+      - grasshopper/giant_grasshopper
+      skills:
+      - id: grub_squirm
+        label: Squirm
+        kind: active
+        signature: true
+        action: grub_squirm
+        ability: grub_squirm
+        mp: 2
+        gear: any
+        description: Hits one enemy for bludgeoning damage based on 0.6x Dexterity. The target is rooted for 1 turn. Costs 2 mana.
+      - id: grub_chew
+        label: Grub Chew
+        kind: active
+        action: grub_chew
+        ability: raid_cut
+        mp: 2
+        gear: any
+        description: Hits one enemy for slashing damage based on 1x Strength. The target bleeds for 2 damage a turn for 2 turns. Costs 2 mana.
+      - id: grub_hide
+        label: Grub Hide
+        kind: passive
+        effect:
+          defence: 0.07
+        gear: any
+        description: "+7% defence."
+      - id: grub_wriggle
+        label: Grub Wriggle
+        kind: passive
+        effect:
+          dodge: 0.05
+        gear: any
+        description: "+5% dodge."
   ant_larva:
     label: Ant larva
     family: bug
@@ -1686,8 +1732,10 @@ lines:
     - id: evil_chicken
       label: Evil chicken
       rating: E
-      cost: 0
+      cost: 1
       essence: 10
+      branches:
+      - murder_pigeon/murder_pigeon
       skills:
       - id: chicken_squawk
         label: Squawk
@@ -1849,6 +1897,214 @@ lines:
           strength: 0.06
         gear: any
         description: "+6% strength."
+  chick:
+    label: Chick
+    family: bird
+    categories: [beast]   # what it is (config monsters.categories): the first sets how its stats grow
+    description: A chick that grows into an evil chicken.
+    stages:
+    - id: chick
+      label: Chick
+      rating: F
+      cost: 0
+      essence: 8
+      branches:
+      - evil_chicken/evil_chicken
+      skills:
+      - id: chick_fluff
+        label: Fluff Up
+        kind: active
+        signature: true
+        action: chick_fluff
+        ability: chick_fluff
+        mp: 2
+        gear: any
+        description: Grants the caster a shield that absorbs 4 damage for 3 turns. Costs 2 mana.
+      - id: chick_peck
+        label: Chick Peck
+        kind: active
+        action: chick_peck
+        ability: quick_knife
+        mp: 2
+        gear: any
+        description: Hits one enemy for piercing damage based on 0.9x Dexterity. The target bleeds for 2 damage a turn for 2 turns. Costs 2 mana.
+      - id: chick_down
+        label: Downy Feathers
+        kind: passive
+        effect:
+          dodge: 0.05
+        gear: any
+        description: "+5% dodge."
+  murder_pigeon:
+    label: Murder pigeon
+    family: bird
+    categories: [beast]   # what it is (config monsters.categories): the first sets how its stats grow
+    description: A pigeon that hunts in flocks, and grows into an eagle and then a vulture.
+    stages:
+    - id: murder_pigeon
+      label: Murder pigeon
+      rating: D
+      scale: 1.141   # stat growth of this stage against its category (T6: puts it at an even fight on the ladder)
+      cost: 8
+      requires:
+        level: 12   # the D rung of the ladder, as the cockatrice asks: the wild table reads it for when a character is ready to meet one
+      essence: 22
+      growth:
+        DEX: 1
+      skills:
+      - id: pigeon_mob
+        label: Mobbing Flurry
+        kind: active
+        signature: true
+        action: pigeon_mob
+        ability: pigeon_mob
+        mp: 6
+        gear: any
+        description: Hits all enemies for piercing damage based on 0.6x Dexterity. Each target bleeds for 1 damage a turn for 2 turns. Costs 6 mana.
+      - id: murder_peck
+        label: Murderous Peck
+        kind: active
+        action: murder_peck
+        ability: quick_knife
+        mp: 2
+        gear: any
+        description: Hits one enemy for piercing damage based on 0.9x Dexterity. The target bleeds for 2 damage a turn for 2 turns. Costs 2 mana.
+      - id: pigeon_jab
+        label: Pigeon Jab
+        kind: active
+        level: 16
+        action: pigeon_jab
+        ability: pigeon_jab
+        mp: 3
+        gear: any
+        description: Hits one enemy for piercing damage based on 1.2x Dexterity. Costs 3 mana.
+      - id: pigeon_wings
+        label: Flock Wings
+        kind: passive
+        effect:
+          dodge: 0.07
+        gear: any
+        description: "+7% dodge."
+    - id: dark_eagle
+      label: Dark eagle
+      rating: B
+      scale: 0.876   # stat growth of this stage against its category (T6: puts it at an even fight on the ladder)
+      cost: 20
+      requires:
+        level: 35
+        stats:
+          DEX: 14
+          STR: 10
+        skills:
+        - pigeon_mob
+        age: 4
+      essence: 44
+      growth:
+        DEX: 1
+        STR: 1
+      skills:
+      - id: raptor_dive
+        label: Raptor Dive
+        kind: active
+        signature: true
+        action: raptor_dive
+        ability: raptor_dive
+        mp: 7
+        gear: any
+        description: Hits one enemy for piercing damage based on 1.7x Dexterity, ignoring the back-row penalty. The target bleeds for 3 damage a turn for 2 turns. Costs 7 mana.
+      - id: eagle_rend
+        label: Rending Talons
+        kind: active
+        action: eagle_rend
+        ability: eagle_rend
+        mp: 4
+        upgrade_of: murder_peck
+        gear: any
+        description: Hits one enemy for piercing damage based on 1.3x Dexterity. The target bleeds for 2 damage a turn for 3 turns. Costs 4 mana.
+      - id: eagle_buffet
+        label: Wing Buffet
+        kind: active
+        level: 42
+        action: eagle_buffet
+        ability: eagle_buffet
+        mp: 4
+        gear: any
+        description: Hits one enemy for bludgeoning damage based on 0.9x Dexterity. The target is slowed by 30% for 2 turns. Costs 4 mana.
+      - id: eagle_plumage
+        label: Dark Plumage
+        kind: passive
+        effect:
+          dodge: 0.08
+        gear: any
+        description: "+8% dodge."
+      - id: eagle_sight
+        label: Eagle Sight
+        kind: passive
+        effect:
+          crit_chance: 0.06
+        gear: any
+        description: "+6% crit chance."
+    - id: death_vulture
+      label: Death vulture
+      rating: A
+      scale: 0.745   # stat growth of this stage against its category (T6: puts it at an even fight on the ladder)
+      cost: 40
+      requires:
+        level: 50
+        stats:
+          DEX: 17
+          CON: 12
+        skills:
+        - raptor_dive
+        age: 6
+      essence: 60
+      growth:
+        CON: 2
+      skills:
+      - id: vulture_shriek
+        label: Death Shriek
+        kind: active
+        signature: true
+        action: vulture_shriek
+        ability: vulture_shriek
+        mp: 9
+        gear: any
+        description: Hits all enemies for force damage based on 0.8x Dexterity. Each target is afraid for 2 turns. Costs 9 mana.
+      - id: vulture_dive
+        label: Carrion Dive
+        kind: active
+        action: vulture_dive
+        ability: vulture_dive
+        mp: 6
+        gear: any
+        description: Hits one enemy for piercing damage based on 2x Dexterity, ignoring the back-row penalty. The target takes 2 poison damage a turn for 3 turns. Repeat doses add up. Costs 6 mana.
+      - id: carrion_feast
+        label: Carrion Feast
+        kind: passive
+        effect: {}
+        phase:
+          below: 0.5
+          status: regenerate
+          turns: 5
+          amount: 5
+          text: "gorges on carrion, and the wounds close"
+        gear: any
+        description: "The first time hit points fall to 50%, this fighter gains 5 hit points back each turn for 5 turns. Once a fight."
+      - id: vulture_hide
+        label: Carrion Hide
+        kind: passive
+        effect:
+          defence: 0.08
+        gear: any
+        description: "+8% defence."
+      - id: vulture_sight
+        label: Vulture Sight
+        kind: passive
+        level: 56
+        effect:
+          crit_chance: 0.05
+        gear: any
+        description: "+5% crit chance."
   blue_slime:
     label: Blue slime
     family: slime

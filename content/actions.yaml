@@ -4400,3 +4400,182 @@ elem_tempest:
     spend_mp: 5
     ability_hit: overcharge
   target: hostile_in_region
+chick_fluff:
+  label: used fluff up on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: chick_fluff
+    mp: 2
+  effects:
+    spend_mp: 2
+  target: hostile_in_region
+chick_peck:
+  label: used chick peck on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: chick_peck
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: quick_knife
+  target: hostile_in_region
+grub_squirm:
+  label: used squirm on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: grub_squirm
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: grub_squirm
+  target: hostile_in_region
+grub_chew:
+  label: used grub chew on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: grub_chew
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: raid_cut
+  target: hostile_in_region
+pigeon_mob:
+  label: used mobbing flurry on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: pigeon_mob
+    mp: 6
+  effects:
+    spend_mp: 6
+    ability_hit: pigeon_mob
+  target: hostile_in_region
+murder_peck:
+  label: used murderous peck on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: murder_peck
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: quick_knife
+  target: hostile_in_region
+pigeon_jab:
+  label: used pigeon jab on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: pigeon_jab
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: pigeon_jab
+  target: hostile_in_region
+raptor_dive:
+  label: used raptor dive on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: raptor_dive
+    mp: 7
+  effects:
+    spend_mp: 7
+    ability_hit: raptor_dive
+  target: hostile_in_region
+eagle_rend:
+  label: used rending talons on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: eagle_rend
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: eagle_rend
+  target: hostile_in_region
+eagle_buffet:
+  label: used wing buffet on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: eagle_buffet
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: eagle_buffet
+  target: hostile_in_region
+vulture_shriek:
+  label: used death shriek on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: vulture_shriek
+    mp: 9
+  effects:
+    spend_mp: 9
+    ability_hit: vulture_shriek
+  target: hostile_in_region
+vulture_dive:
+  label: used carrion dive on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: vulture_dive
+    mp: 6
+  effects:
+    spend_mp: 6
+    ability_hit: vulture_dive
+  target: hostile_in_region

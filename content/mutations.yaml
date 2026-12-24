@@ -1107,6 +1107,55 @@ mutations:
       attack: 0.08
     trigger: passive
     adjective: Raking
+  keel_bone:
+    label: Keel bone
+    family: bird
+    pool: category
+    category: beast
+    slot: torso
+    tier: 1
+    upgrades: ''
+    effect:
+      stat_CON: 2
+    trigger: passive
+    adjective: Keeled
+  heavy_keel:
+    label: Heavy keel
+    family: bird
+    pool: category
+    category: beast
+    slot: torso
+    tier: 2
+    upgrades: keel_bone
+    effect:
+      stat_CON: 3
+      stat_STR: 1
+    trigger: passive
+    adjective: Deep-keeled
+  tail_feathers:
+    label: Tail feathers
+    family: bird
+    pool: category
+    category: beast
+    slot: tail
+    tier: 1
+    upgrades: ''
+    effect:
+      dodge: 0.04
+    trigger: passive
+    adjective: Feathered
+  fanned_tail:
+    label: Fanned tail
+    family: bird
+    pool: category
+    category: beast
+    slot: tail
+    tier: 2
+    upgrades: tail_feathers
+    effect:
+      dodge: 0.07
+    trigger: passive
+    adjective: Fan-tailed
   # ---- Category beast: serpent parts
   serpent_fangs:
     label: Serpent fangs
@@ -2391,3 +2440,30 @@ mutations:
     amount: 1
     chance: 0.2
     adjective: Storm-crowned
+  naked_neck:
+    label: Naked neck
+    family: bird
+    pool: exclusive
+    exclusive: 'murder_pigeon/death_vulture'
+    slot: head
+    tier: 3
+    upgrades: ''
+    effect:
+      stat_CON: 3
+      stat_WIS: 2
+    trigger: passive
+    adjective: Bare-necked
+  carrion_crop:
+    label: Carrion crop
+    family: bird
+    pool: exclusive
+    exclusive: 'murder_pigeon/death_vulture'
+    slot: torso
+    tier: 3
+    upgrades: ''
+    effect: {}
+    trigger: half_health
+    status: regenerate
+    turns: 4
+    amount: 5
+    adjective: Crop-fed

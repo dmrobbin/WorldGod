@@ -1103,3 +1103,73 @@ Daryl's rules: every evolution costs at least 1 bio-mass, and a player's monster
 - **Digests.** All four held with the minimum cost in: age `d3d61287fe23bed5`, dungeon `19841776b9375e8e` cleared at 792, LOD `e47470070481e89c`, wild `7dadca4e8142b101`.
 - **Balance** (scripted Depths playthrough, 7 lines x 3 seeds = 21 runs, same driver as E2, buys the first offered extra whenever affordable): without extras (this tree) 18 of 21 reach E, 10 reach D, 11 die; with extras 18 reach E, 11 reach D, 10 die; D reached on day 4 to 6 at level 12 to 13 in both. Extras per evolution: 1 to 3, mean 2.25 (20 evolutions). A difference of one run is inside the noise: extras do not change the early pace by themselves, they let the bio-mass a monster stores from kills turn into parts. (The E2 table said 6 of 21 reached D; the tree has changed since E2, mainly the XP multiplier and the XP-up bonus, so the base here is 10.)
 - **Not verified / for Daryl.** The page JS is checked by screenshots (1280 and 1024), not a JS test run. At 1024 the side list sits above the main column, so the buy button sits below the picks list.
+
+
+## 18. T8: the new monster lines (asked 2026-12-24, built in three parts: T8a, T8b, T8c; uncommitted)
+
+Daryl (2026-12-24): the new lines, all playable as a player's monster in the Depths. **New lines only**: no gaps or dead ends of the old lines are filled (the zombie, worm and scout ant ends, the missing E stages of the cat, serpent and elemental, and so on stay as they are). Three new F starters so the lines can be picked in "Create a monster": the Chick (bird), the Monkey (ape) and the Grub (bug). The dragon comes through the serpent. Each stage gets what T6 and T7 gave the others: rating, ladder level, growth, a cost of at least 1 bio-mass (B1), a row, categories, 2 to 6 skills with one signature active that nothing else uses, facts-only descriptions, exclusive parts on a line's top stage, wild entries and drops. Built in three parts so each can be committed: **T8a** (Chick, Grub, the bird line), **T8b** (Monkey and both ape lines), **T8c** (the dragon line and the serpent's branch into it).
+
+### 18.1 T8a: the Chick, the Grub and the bird line
+
+**Shape.** Two new starters and one new line; nothing old is removed.
+
+| Line | Stage | Rating | Level | Cost | Gate (beyond level and cost) | Notes |
+|---|---|---|---|---|---|---|
+| `chick` | Chick | F | 1 | 0 | none (a start) | branches into `evil_chicken/evil_chicken`; a starter in "Create a monster" |
+| `grub` | Grub | F | 1 | 0 | none (a start) | branches into `worm/giant_worm` and `grasshopper/giant_grasshopper`; a starter |
+| `evil_chicken` | Evil chicken | E | 5 | 0 to 1 | none | now a branch target (cost 1, B1's rule), and **gains a second branch**, `murder_pigeon/murder_pigeon`; its next stage is still the Cockatrice, so no old stage is lost |
+| `worm`, `grasshopper` | Giant worm, Giant grasshopper | E | 5 | 0 to 1 | none | branch targets of the Grub now, so cost 1 |
+| `murder_pigeon` | Murder pigeon | D | 12 | 8 | the level only (`requires.level: 12`, as the cockatrice has: the wild table reads it) | scale 1.141 |
+| `murder_pigeon` | Dark eagle | B | 35 | 20 | DEX above 14, STR above 10, the skill Mobbing Flurry, 4 beats at the stage | scale 0.876 |
+| `murder_pigeon` | Death vulture | A | 50 | 40 | DEX above 17, CON above 12, the skill Raptor Dive, 6 beats at the stage | scale 0.745; end of the line |
+
+The Murder pigeon, Dark eagle and Death vulture are one line, `murder_pigeon`, reached from the Evil chicken as a branch: the engine's branches go to the first stage of another line (the slimes and the broods work the same way), so the bird line's first stage is the Murder pigeon (rating D). Categories: Beast, family bird (so the Chick, the Evil chicken and the new line share the bird parts). **Why no C stage:** the design lists the bird line as chicken, pigeon, eagle, vulture (E, D, B, A), so there is none; the line's ratings follow the design, and the ladder's levels follow the ratings (12, 35, 50).
+
+**Skills** (every active names its ability in `abilities.yaml` and has its hunt action in `actions.yaml`; descriptions are facts only, no pitch line, never "it"):
+
+| Stage | Skills |
+|---|---|
+| Chick | **Fluff Up** (signature, shield on the caster, 4 for 3 turns, 2 mana); Chick Peck (the quick knife: piercing, bleed); Downy Feathers (+5% dodge) |
+| Grub | **Squirm** (signature, bludgeoning 0.6x DEX, roots 1 turn, 2 mana); Grub Chew (slashing 1x STR, bleed); Grub Hide (+7% defence); Grub Wriggle (+5% dodge) |
+| Murder pigeon | **Mobbing Flurry** (signature, hits all enemies, piercing 0.6x DEX, bleed 1 a turn for 2 turns, 6 mana); Murderous Peck (the quick knife); Pigeon Jab (level 16: piercing 1.2x DEX, 3 mana); Flock Wings (+7% dodge) |
+| Dark eagle | **Raptor Dive** (signature, piercing 1.7x DEX, **ignores the back-row penalty**, bleed 3 for 2 turns, 7 mana); Rending Talons (replaces Murderous Peck: piercing 1.3x DEX, bleed 2 for 3 turns, 4 mana); Wing Buffet (level 42: bludgeoning 0.9x DEX, slow 30% for 2 turns); Dark Plumage (+8% dodge); Eagle Sight (+6% crit chance) |
+| Death vulture | **Death Shriek** (signature, hits all enemies, force 0.8x DEX, afraid 2 turns, 9 mana, ranged); Carrion Dive (piercing 2x DEX, **ignores the back-row penalty**, 2 poison a turn for 3 turns, 6 mana); Carrion Feast (once a fight, at 50% hit points: 5 hit points back each turn for 5 turns); Carrion Hide (+8% defence); Vulture Sight (level 56: +5% crit chance) |
+
+**The dive** uses an engine piece that was already there: an ability with `reach: true` ignores the back-row penalty (`combat.row_mod`, built in G11 T4 for the Reach passive and ability flag; no content used it until now). Its description says so ("ignoring the back-row penalty"). Nothing is missing from the engine for T8a.
+
+**Parts.** Four new bird parts (the bird family had no torso part and no tail part): Keel bone (torso, +2 CON) and Heavy keel (its upgrade, +3 CON, +1 STR); Tail feathers (tail, +4% dodge) and Fanned tail (its upgrade, +7% dodge). Two **exclusive** parts on the Death vulture (tier 3): **Naked neck** (head, +3 CON, +2 WIS) and **Carrion crop** (torso, at half hit points: 5 hit points back each turn for 4 turns). The Dark eagle has none (a top stage only gets them).
+
+**Wild entries and drops** (`content/wild.yaml`): Chick (F, near, feather), Grub (F, near, chitin), Murder pigeon (D, mid, feather), Dark eagle (B, far, feather), Death vulture (A, far, bone). Existing materials only; T9 prices them later. The far-band entries mean the far wilderness has two more creatures at B and A from level 35 and 50; the A stage's mythic neighbours are the T8b and T8c lines (the Monkey King at level 80, the elder dragon).
+
+**Depths.** Two new floor themes: **The Yard** (F: chick and grub rooms, boss the Bold Chick) and **The Pigeon Loft** (D: murder pigeon, cockatrice and adder rooms, boss the Loft Tyrant). A floor's hunts and Explore draw from the wild table by the floor's rank, so the Chick and the Grub are met on the F floor, the Pigeon on the D floor, and the wounded giants of the next rating up now include the pigeon (on the E floor) and the eagle (on the C floor). No floor's warden changed: the warden is the strongest stage of the rank by hit points times blow at its level, still the Spirit (F), Zombie (E), Skeleton Knight (D) and Juvenile Queen (C).
+
+**The create screen.** Both starters are in the card list (the cards come from the lines whose first stage is rated F): Chick (Beast, DEX and STR strongest, its tree down to the Chimera and the Death vulture) and Grub (its tree down to the Bully worm and the Devil hopper). Screenshots at 1280 in `...\Temp\to\t8\shots\`: `t8_create_chick_1280.png`, `t8_create_grub_1280.png` (the whole list, the new card selected), `t8_species_chick_1280.png` and `t8_species_grub_1280.png` (the Species window and its tree after creating one).
+
+**Ladder** (`g12_baseline.py ladder`, 60 fights a cell; scales from `g12_tune.py`, 40 fights, in `tests/balance`): the stages stand at a fair fight on the ladder in the shop kit.
+
+| Stage | Rating, level | Starter kit | Shop kit | End kit |
+|---|---|---|---|---|
+| Murder pigeon | D, 12 | 48% | **57%** | 95% |
+| Dark eagle | B, 35 | 53% | **58%** | 70% |
+| Death vulture | A, 50 | 47% | **50%** | 50% |
+| Chick | F, 1 | 43% | 73% | 100% |
+| Grub | F, 1 | 0% | 8% | 100% |
+
+All three new D to A stages are inside 35 to 65% in the shop kit. **The Grub is a weak F stage** (8% shop, 20% for the ant larva, 13% for the spark, 23% for the blue slime): a pair of passives and a root, and no more; it is a starter, and the F floor's foes fight at 0.4 of their strength, so it can be played, but it is the weakest start. Left as it stands (F stages are a first fight, and a pair of hits at level 1 decides it, as T6 found).
+
+**Scripted playthrough** (`l3/play5.py`: the Depths from creation to the D rest area, hunts, explores, evolving with the first path and extra parts bought whenever affordable; 9 seeds for each new starter, 6 for the controls):
+
+| Start | Runs | Reached E | Reached D | Died | D at |
+|---|---|---|---|---|---|
+| Chick | 9 | 5 | 1 | 8 | day 7, level 12 |
+| Grub | 9 | 8 | 3 | 6 | day 4 to 7, level 12 to 13 |
+| Ant larva (control) | 6 | 6 | 2 | 4 | day 4, level 12 |
+| Kitten (control) | 6 | 1 | 0 | 6 | |
+
+Both starters are created, grow through the F and E floors and evolve (the Chick into the Evil chicken at level 5, then the Murder pigeon at 12 in the one run that lived; the Grub into the Giant worm at level 5 and the Bully worm at 12). The Chick is hard (five of nine runs reached E and one reached D; I did not find out why more of them die on the E floor than the ants do, and have not changed it), the Grub is about as survivable as the ant larva, and the existing Kitten is worse than either. This is the "challenge over safety" rule at work, not a fault; the numbers are the plain read. (The playthrough picks the first path of each list, so the Chick's pigeon branch is the one taken; the cockatrice path is an old stage.)
+
+**Digests.** The age digest held (`d3d61287fe23bed5`). **Three moved, each shown to come from the new content** (checked by taking the piece out and rerunning in a copy of the tree): the LOD digest `e47470070481e89c` to `d2eaca3569a0d910` and the wild digest `7dadca4e8142b101` to `afe1e2c23f6012ba` move with the **five new wild entries** (with only those taken out both return to their old values: the spawn table's draws shift when it has five more kinds); the dungeon digest `19841776b9375e8e` to `0d6b6be32972b62b` moves with the **four new bird parts** (the scripted run's cockatrice roost boss draws its mutations from the bird family; with only those four parts taken out it returns to `19841776b9375e8e`). The run still clears and enters at beat 792. CPython 3.13 and PyPy agree on all four. New pins are in `tests/test_determinism_pypy.py` and `tests/test_determinism_lod.py`.
+
+**Tests** (`tests/test_g12_t8.py`, 29): content validation; the ratings, the branches (the Chick to the Evil chicken, the Evil chicken's second branch and its cockatrice kept, the Grub's two), the bird line's order and end; every new stage has 2 to 6 skills, one signature that nothing else uses, facts-only text and a cost of at least 1; the dives carry `reach` and say so, and `row_mod` really gives them no penalty; the Death vulture's two exclusive parts and the mutation checks; the bird family has parts for every beast slot; the wild entries; the floor themes (rank, boss stage); the create cards (the Chick and the Grub are starters, the Murder pigeon and the Evil chicken are not, their tree ends); a Chick is played up the whole line to the Death vulture (and the vulture is a dead end by design), the Death vulture offers its exclusive parts, a Grub becomes a worm or a grasshopper, the pigeon is a branch with its cost; a wild creature of each new stage is built; the Depths' hunt pool and giant pool hold the new stages. Changed with them: the three determinism pins, and four files the full suite found: `tests/test_monster_player.py` (its list of starter lines gains `chick` and `grub`), `tests/test_wild_fights.py` passed again only after the Murder pigeon was given `requires.level: 12` (it had none, so the wild table thought a level 1 character ready for a D creature on the mid band; the same guard is now a test, `test_a_wild_kind_of_rank_d_or_above_is_not_met_below_its_rung_of_the_ladder`), `tests/test_encounters.py::test_a_seated_player_makes_their_own_turns` (a lone level 12 swordsman now meets a different road creature, since the wild draw moved, and loses; the test asks that the seat makes its own turns and a fight ends, not that this one is won), and `tests/test_wild_balance.py` (the surprise-rate floor goes from 1/100 to 1/250: the five new kinds spread the creatures over more lines and the demo world measured 10 surprises in 2100 hunts, 0.5%, alpha and beta 1.3%; with T8b's ten more kinds the three worlds measure 1.4 to 2.3% again. The draw moved, not the design; a surprise is still not never). The one known failure, `test_adventuring::test_a_full_age_with_guilds_and_adventurers_keeps_every_ledger`, is old.
+
+**Left for later, listed.** Nothing deferred in T8a beyond what Daryl set aside: the old lines' gaps are untouched, and the Monkey Lord rebirth comes with T8b if at all.
