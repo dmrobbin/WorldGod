@@ -1105,7 +1105,7 @@ Daryl's rules: every evolution costs at least 1 bio-mass, and a player's monster
 - **Not verified / for Daryl.** The page JS is checked by screenshots (1280 and 1024), not a JS test run. At 1024 the side list sits above the main column, so the buy button sits below the picks list.
 
 
-## 18. T8: the new monster lines (asked 2026-12-24, built in three parts: T8a, T8b, T8c; uncommitted)
+## 18. T8: the new monster lines (asked 2026-12-24, built in three parts: T8a, T8b, T8c)
 
 Daryl (2026-12-24): the new lines, all playable as a player's monster in the Depths. **New lines only**: no gaps or dead ends of the old lines are filled (the zombie, worm and scout ant ends, the missing E stages of the cat, serpent and elemental, and so on stay as they are). Three new F starters so the lines can be picked in "Create a monster": the Chick (bird), the Monkey (ape) and the Grub (bug). The dragon comes through the serpent. Each stage gets what T6 and T7 gave the others: rating, ladder level, growth, a cost of at least 1 bio-mass (B1), a row, categories, 2 to 6 skills with one signature active that nothing else uses, facts-only descriptions, exclusive parts on a line's top stage, wild entries and drops. Built in three parts so each can be committed: **T8a** (Chick, Grub, the bird line), **T8b** (Monkey and both ape lines), **T8c** (the dragon line and the serpent's branch into it).
 
@@ -1208,7 +1208,7 @@ The Kongs are three one-stage lines (the engine's branches go to the first stage
 
 (I named the single-target Kong fists Static, Cinder and Rime: an Ember Fist part and an Ice Fist part already exist in the mutations, and no content file may name the element "frost" (the ice rename), so the third is Rime.)
 
-**Parts.** The ape family had no parts, so the beast pool gains ten (a part and its upgrade for each beast slot): Powerful jaw and Crushing jaw (head), Barrel chest and Iron chest (torso), Long arms and Mighty arms (forelimbs), Springing legs and Coiled legs (hindlimbs), Prehensile tail and Gripping tail (tail). **Exclusive** (tier 3, top stages): Staff arm and Golden fur (Monkey King), Thunder mane (Thunder Kong), Magma veins (Fire Kong), Rime hide (Ice Kong). The Great Kong has none because it is not a last stage.
+**Parts.** The ape family had no parts, so the beast pool gains ten (a part and its upgrade for each beast slot): Powerful jaw and Crushing jaw (head), Barrel chest and Iron chest (torso), Long arms and Mighty arms (forelimbs), Springing legs and Coiled legs (hindlimbs), Prehensile tail and Gripping tail (tail). **Exclusive** (tier 3, top stages): Staff arm and Golden fur (Monkey King), Thunder mane (Thunder Kong), Magma veins (Fire Kong), Rime hide (Ice Kong). The Great Kong is the top stage of the gorilla line (the Kongs are lines of their own), so T7's rule (one or two exclusive parts on every top stage) gives it two: **Titan fists** (forelimbs, +8% attack, +3 STR) and **Kong's chest** (torso, +8% defence, 1 armour). Found by shard 3 of the T8b suite, which finished after my report.
 
 **Wild entries and drops:** Monkey (F, near), Armed ape (E, near), Gorilla (E, near), Kongling (D, mid), Slugger primate (C, mid), Great Kong (B, far), Thunder, Fire and Ice Kong (A, far), Monkey King (A, far, level 80). Existing materials only. **The three Kongs and the Murder pigeon asked nothing in content for their level**, so the wild table thought a level 1 character ready to meet them; they now carry `requires: level` 50 and 12, as the cockatrice and the wyrm do (found by the suite: see 18.1).
 
@@ -1246,3 +1246,54 @@ Every new C to A stage stands inside 35 to 65% in the shop kit. The new E stages
 - The three Kongs had no `requires.level`, so the wild table thought a level 1 character ready for an A creature on the far band; each now has `requires: level: 50` (the guard test from 18.1 covers it).
 - `tests/test_encounters.py::test_a_creature_roaming_the_zone_is_always_met...`, `tests/test_dungeon_loop.py::test_arriving_at_the_mouth_through_skip_lets_the_player_in` and `tests/test_combat_events.py::test_a_hunts_fight_is_written_down...`: all three are about something other than the road's draw, and the draw moved again (ten more wild kinds: a level 5 swordsman lost to a draw the test needed him to win; a level 1 hero died on the road to an armed ape or a gorilla, the near band's new E kinds; a pack's foe put the hero third in the order). The first two now pin the draw to a spirit and the third accepts any place in the order. Danger is not tuned down: the E kinds are fought at full pace.
 - **A real bug, found by `tests/test_fight_outro.py::test_a_hunts_state_carries_the_conclusion_with_what_the_hunt_paid`:** the levels a hunt's conclusion lists were worked out (`combat.set_rewards`) after the player's share had already been paid (a player is paid at once), so the experience was counted twice and the page could announce a level the character had not reached (or, when the level had been taken, none). `encounters.py` now passes the levels actually reached (the level taken, plus those a companion's waiting experience will bring), and `set_rewards` takes them as an optional `levels`. Nothing in the simulation reads it: no digest moves. The old test, unchanged, passes again.
+
+### 18.3 T8c: the dragon line, through the serpent
+
+**Shape.** One new line, `dragon`, and one new branch; no starter (the dragon comes through the serpent, as Daryl chose) and nothing of the serpent line is lost.
+
+| Line | Stage | Rating | Level | Cost | Gate (beyond level and cost) | Scale |
+|---|---|---|---|---|---|---|
+| `serpent_line` | Adder | D | 12 | 8 | **gains a branch**, `dragon/baby_dragon`; its next stage is still the Great serpent | |
+| `dragon` | Baby dragon | C | 22 | 14 | CON above 10, 3 beats at the stage (no skill gate: see below) | 1.228 |
+| `dragon` | Dragon | B | 35 | 24 | STR above 14, CON above 14, the skill Cinder Breath, 4 beats | 0.971 |
+| `dragon` | Elder dragon | A | 50 | 40 | STR above 18, CON above 18, the skill Dragon Roar, 6 beats | 0.838 |
+| `dragon` | Ancient dragon (mythic) | A | 100 | 100 | STR above 36, CON above 34, the skill Inferno, 10 beats | 0.745 |
+
+**What I chose, and why.**
+- **The branch is from the Adder (D), not the Great serpent (B) or the Wyrm (A).** A branch only goes up in rank (every other branch in the content does), and the Baby dragon is rated C: from the Adder it is a step up, from the Great serpent or the Wyrm it would be a step down. The Adder keeps both ways on: a Great serpent and the Wyrm, or a Baby dragon and the dragons. The design (3.5) allowed either the wyrm or "stay a serpent"; this keeps the serpent path whole.
+- **The Elder dragon is rated A at level 50 and the Ancient is the mythic at level 100.** The brief said "elder dragon level 100" and the design said the Ancient is level 80; the Monkey King (T8b) and the Elemental Sovereign already hold level 80, and `config monsters.mythic_levels [60, 80, 100]` leaves 100 free, so the Ancient takes 100 and the Elder is the ordinary A stage. If Daryl meant the Elder to be the level 100 one, it is one number and the Ancient's name.
+- **The Baby dragon asks no skill.** T6's gate test says a stage's gate skills come from the stage before it in its own line, and a branch's first stage has none; so its gate is the level, a CON of 10 and 3 beats.
+- **Costs:** 14 for the C stage (as the Slugger primate), 24 for the B (a little over the Great Kong's 20), 40 for the A (as every A), 100 for the mythic (the Monkey King's is 80).
+- **Categories:** Dragon alone for the line (the serpent's own Great serpent and Wyrm stay Dragon and Beast), so its parts are head, body, wings, claws and tail, and the twelve dragon parts that already existed are what a dragon grows. Family dragon.
+
+**Skills** (facts only, one signature each that nothing else uses, every active with its ability and hunt action):
+
+| Stage | Skills |
+|---|---|
+| Baby dragon | **Cinder Breath** (signature, all enemies, fire 0.8x CON, burn 1 for 2 turns, ranged, 6 mana); Claw Swipe (slashing 1.2x STR); Hatchling Scales (+7% defence); Small Wings (level 28, +6% dodge) |
+| Dragon | **Dragon Roar** (signature, all enemies, force 0.7x STR, afraid 2 turns, ranged, 9 mana); Searing Breath (replaces Cinder Breath: fire 1.2x CON, burn 2 for 3 turns, 9 mana); Dragon Claws (replaces Claw Swipe: 1.6x STR, bleed 3 for 2 turns); Dragon Scales (+9% defence); Dragon Might (level 42, +6% strength) |
+| Elder dragon | **Inferno** (signature, all enemies, fire 1.7x CON, burn 3 for 3 turns, 14 mana); Wing Gale (all enemies, force 0.9x STR, slow 30% for 2 turns); Crushing Claws (replaces Dragon Claws: 2x STR, stun 1 turn); Elder Blood (once, at 50%: 8 hit points back each turn for 5 turns); Elder Scales (+10% defence); Elder Might (+8% strength) |
+| Ancient dragon | **Cataclysm Breath** (signature, all enemies, fire 2.2x CON, burn 4 for 3 turns, 18 mana); Dread Roar (all enemies, afraid 3 turns); Tyrant Talons (replaces Crushing Claws: 2.4x STR, bleed 4 for 3 turns); Ancient Awakening (once, at 50%: a shield of 35 for 5 turns); Ancient Scales (+12% defence); Ancient Might (+10% strength) |
+
+**Parts.** None new in the pool (the dragon family has twelve, every slot). Two **exclusive** parts on the Ancient (tier 3): **Dragon heart** (body, at half hit points: 6 hit points back each turn for 5 turns) and **Eternal wings** (wings, +8% dodge, +3 DEX). The Elder dragon, not being the last stage, has none (the Ancient is).
+
+**Wild entries and drops:** Baby dragon (C, mid, hide), Dragon (B, far, ember dust), Elder dragon (A, far, ember dust), Ancient dragon (A, far, ember dust, `requires.level: 100`). Existing materials only. **Depths:** a new C floor theme, **The Dragon's Nest** (baby dragon, sabre cat and ambusher rooms; boss the Nest Guardian, a Baby dragon). The Dragon (B) is a wounded giant on the C floor. The C warden is unchanged (the Juvenile Queen).
+
+**Ladder** (60 fights, starter / shop / end kit; scales from `g12_tune.py`):
+
+| Stage | Starter | Shop | End |
+|---|---|---|---|
+| Baby dragon (C, 22) | 52% | **53%** | 60% |
+| Dragon (B, 35) | 62% | **63%** | 67% |
+| Elder dragon (A, 50) | 35% | **42%** | 42% |
+| Ancient dragon (A, 100) | 53% | **55%** | 58% |
+
+All four are inside 35 to 65% in the shop kit.
+
+**Screenshot** (1280, viewed, no console errors): `...\Temp\to\t8\shots\t8_species_serpent_line_1280.png`, the Hatchling's Species tree: the Adder branches to the Great serpent (then the Wyrm) and to the Baby dragon (then the Dragon, the Elder dragon and the Ancient dragon). There is no new create card (no new starter).
+
+**Scripted playthrough** (the Hatchling, taking the Baby-dragon branch where there is one, to the C floor; 6 seeds): **no run reached the dragon line.** All six died on or before the E floor (two reached the Adder at level 12, on day 2 and day 3, and died after); the serpent line has no E stage, so the Hatchling fights the E floor as a Hatchling, and that is the old line's gap, which Daryl set aside. The rest of the line is shown in the tests: a Hatchling is played up through the Adder to the Ancient dragon (`test_a_hatchling_is_played_up_the_serpent_and_into_the_dragon_line`), and the Adder is offered both the Great serpent and the Baby dragon.
+
+**Digests.** The age (`d3d61287fe23bed5`), the dungeon (`0d6b6be32972b62b`) and the LOD digest (`f4c3fb8e5a31ff85`) held, with T8b's two Great Kong parts in. The wild digest `6cd3632e9100b501` to `49c7db7fee60c912` moved with the **four new wild entries** (a copy of the tree with the wild table put back returns the old value). CPython 3.13 and PyPy agree.
+
+**Tests** (in `tests/test_g12_t8.py`): the dragon line's stages, levels and costs and that it has no starter; the Adder's branch and the whole serpent line kept; each stage's skills, a unique signature, the Ancient's two exclusive parts; the wild entries, their levels and the nest floor; a Hatchling played up to the Ancient; an Adder offered both ways; a wild creature of each stage built. Changed: `tests/test_g12_ladder.py` (the Ancient is a mythic at level 100, and a far A kind is met from level 50 or its mythic level), the determinism pin, and the Great Kong's two exclusive parts (Titan fists and Kong's chest, found after T8b was committed: T7 asks one or two exclusive parts on every line's top stage, and the Great Kong is the gorilla line's).

@@ -2223,3 +2223,149 @@ abilities:
     - status: slow
       turns: 2
       amount: 0.3
+  cinder_breath:
+    description: "Hits all enemies for fire damage based on 0.8x Constitution. Each target burns for 1 damage a turn for 2 turns. Repeat burns add up. Costs 6 mana."
+    label: Cinder Breath
+    kind: damage
+    type: fire
+    stat: CON
+    scale: 0.8
+    target: all_enemies
+    mp: 6
+    delivery: ranged
+    effects:
+    - status: burn
+      turns: 2
+      amount: 1
+  baby_claws:
+    description: "Hits one enemy for slashing damage based on 1.2x Strength. Costs 2 mana."
+    label: Claw Swipe
+    kind: damage
+    type: slashing
+    stat: STR
+    scale: 1.2
+    target: one_enemy
+    mp: 2
+    effects: []
+  dragon_roar:
+    description: "Hits all enemies for force damage based on 0.7x Strength. Each target is afraid for 2 turns. Costs 9 mana."
+    label: Dragon Roar
+    kind: damage
+    type: force
+    stat: STR
+    scale: 0.7
+    target: all_enemies
+    mp: 9
+    delivery: ranged
+    effects:
+    - status: fear
+      turns: 2
+      amount: 1
+  searing_breath:
+    description: "Hits all enemies for fire damage based on 1.2x Constitution. Each target burns for 2 damage a turn for 3 turns. Repeat burns add up. Costs 9 mana."
+    label: Searing Breath
+    kind: damage
+    type: fire
+    stat: CON
+    scale: 1.2
+    target: all_enemies
+    mp: 9
+    delivery: ranged
+    effects:
+    - status: burn
+      turns: 3
+      amount: 2
+  dragon_claws:
+    description: "Hits one enemy for slashing damage based on 1.6x Strength. The target bleeds for 3 damage a turn for 2 turns. Costs 4 mana."
+    label: Dragon Claws
+    kind: damage
+    type: slashing
+    stat: STR
+    scale: 1.6
+    target: one_enemy
+    mp: 4
+    effects:
+    - status: bleed
+      turns: 2
+      amount: 3
+  dragon_inferno:
+    description: "Hits all enemies for fire damage based on 1.7x Constitution. Each target burns for 3 damage a turn for 3 turns. Repeat burns add up. Costs 14 mana."
+    label: Inferno
+    kind: damage
+    type: fire
+    stat: CON
+    scale: 1.7
+    target: all_enemies
+    mp: 14
+    delivery: ranged
+    effects:
+    - status: burn
+      turns: 3
+      amount: 3
+  wing_gale:
+    description: "Hits all enemies for force damage based on 0.9x Strength. Each target is slowed by 30% for 2 turns. Costs 7 mana."
+    label: Wing Gale
+    kind: damage
+    type: force
+    stat: STR
+    scale: 0.9
+    target: all_enemies
+    mp: 7
+    effects:
+    - status: slow
+      turns: 2
+      amount: 0.3
+  crushing_claws:
+    description: "Hits one enemy for slashing damage based on 2x Strength. The target is stunned for 1 turn. Costs 5 mana."
+    label: Crushing Claws
+    kind: damage
+    type: slashing
+    stat: STR
+    scale: 2.0
+    target: one_enemy
+    mp: 5
+    effects:
+    - status: stun
+      turns: 1
+      amount: 1
+  cataclysm_breath:
+    description: "Hits all enemies for fire damage based on 2.2x Constitution. Each target burns for 4 damage a turn for 3 turns. Repeat burns add up. Costs 18 mana."
+    label: Cataclysm Breath
+    kind: damage
+    type: fire
+    stat: CON
+    scale: 2.2
+    target: all_enemies
+    mp: 18
+    delivery: ranged
+    effects:
+    - status: burn
+      turns: 3
+      amount: 4
+  dread_roar:
+    description: "Hits all enemies for force damage based on 1x Strength. Each target is afraid for 3 turns. Costs 12 mana."
+    label: Dread Roar
+    kind: damage
+    type: force
+    stat: STR
+    scale: 1.0
+    target: all_enemies
+    mp: 12
+    delivery: ranged
+    effects:
+    - status: fear
+      turns: 3
+      amount: 1
+  tyrant_talons:
+    description: "Hits one enemy for slashing damage based on 2.4x Strength. The target bleeds for 4 damage a turn for 3 turns. Costs 6 mana."
+    label: Tyrant Talons
+    kind: damage
+    type: slashing
+    stat: STR
+    scale: 2.4
+    target: one_enemy
+    mp: 6
+    effects:
+    - status: bleed
+      turns: 3
+      amount: 4

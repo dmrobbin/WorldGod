@@ -2662,3 +2662,56 @@ mutations:
     amount: 0.3
     chance: 0.3
     adjective: Rime-hided
+  dragon_heart:
+    label: Dragon heart
+    family: dragon
+    pool: exclusive
+    exclusive: 'dragon/ancient_dragon'
+    slot: body
+    tier: 3
+    upgrades: ''
+    effect: {}
+    trigger: half_health
+    status: regenerate
+    turns: 5
+    amount: 6
+    adjective: Great-hearted
+  eternal_wings:
+    label: Eternal wings
+    family: dragon
+    pool: exclusive
+    exclusive: 'dragon/ancient_dragon'
+    slot: wings
+    tier: 3
+    upgrades: ''
+    effect:
+      dodge: 0.08
+      stat_DEX: 3
+    trigger: passive
+    adjective: Eternal-winged
+  titan_fists:
+    label: Titan fists
+    family: ape
+    pool: exclusive
+    exclusive: 'gorilla/great_kong'
+    slot: forelimbs
+    tier: 3
+    upgrades: ''
+    effect:
+      attack: 0.08
+      stat_STR: 3
+    trigger: passive
+    adjective: Titan-fisted
+  kong_chest:
+    label: Kong's chest
+    family: ape
+    pool: exclusive
+    exclusive: 'gorilla/great_kong'
+    slot: torso
+    tier: 3
+    upgrades: ''
+    effect:
+      defence: 0.08
+      armour_flat: 1.0
+    trigger: passive
+    adjective: Deep-chested

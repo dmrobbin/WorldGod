@@ -2642,6 +2642,260 @@ lines:
           defence: 0.08
         gear: any
         description: "+8% defence."
+  dragon:
+    label: Dragon line
+    family: dragon
+    categories: [dragon]   # what it is (config monsters.categories): the first sets how its stats grow
+    description: A young dragon of the far hills, that grows into a dragon, an elder, and in time an ancient.
+    stages:
+    - id: baby_dragon
+      label: Baby dragon
+      rating: C
+      scale: 1.228   # stat growth of this stage against its category (T6: puts it at an even fight on the ladder)
+      cost: 14
+      requires:
+        level: 22
+        stats:
+          CON: 10
+        age: 3
+      essence: 30
+      growth:
+        CON: 1
+        STR: 1
+      skills:
+      - id: cinder_breath
+        label: Cinder Breath
+        kind: active
+        signature: true
+        action: cinder_breath
+        ability: cinder_breath
+        mp: 6
+        gear: any
+        description: "Hits all enemies for fire damage based on 0.8x Constitution. Each target burns for 1 damage a turn for 2 turns. Repeat burns add up. Costs 6 mana."
+      - id: baby_claws
+        label: Claw Swipe
+        kind: active
+        action: baby_claws
+        ability: baby_claws
+        mp: 2
+        gear: any
+        description: "Hits one enemy for slashing damage based on 1.2x Strength. Costs 2 mana."
+      - id: baby_scales
+        label: Hatchling Scales
+        kind: passive
+        effect:
+          defence: 0.07
+        gear: any
+        description: "+7% defence."
+      - id: baby_wings
+        label: Small Wings
+        kind: passive
+        level: 28
+        effect:
+          dodge: 0.06
+        gear: any
+        description: "+6% dodge."
+    - id: dragon
+      label: Dragon
+      rating: B
+      scale: 0.971   # stat growth of this stage against its category (T6: puts it at an even fight on the ladder)
+      cost: 24
+      requires:
+        level: 35
+        stats:
+          STR: 14
+          CON: 14
+        skills:
+        - cinder_breath
+        age: 4
+      essence: 48
+      growth:
+        STR: 1
+        CON: 2
+      skills:
+      - id: dragon_roar
+        label: Dragon Roar
+        kind: active
+        signature: true
+        action: dragon_roar
+        ability: dragon_roar
+        mp: 9
+        gear: any
+        description: "Hits all enemies for force damage based on 0.7x Strength. Each target is afraid for 2 turns. Costs 9 mana."
+      - id: searing_breath
+        label: Searing Breath
+        kind: active
+        action: searing_breath
+        ability: searing_breath
+        mp: 9
+        upgrade_of: cinder_breath
+        gear: any
+        description: "Hits all enemies for fire damage based on 1.2x Constitution. Each target burns for 2 damage a turn for 3 turns. Repeat burns add up. Costs 9 mana."
+      - id: dragon_claws
+        label: Dragon Claws
+        kind: active
+        action: dragon_claws
+        ability: dragon_claws
+        mp: 4
+        upgrade_of: baby_claws
+        gear: any
+        description: "Hits one enemy for slashing damage based on 1.6x Strength. The target bleeds for 3 damage a turn for 2 turns. Costs 4 mana."
+      - id: dragon_scales
+        label: Dragon Scales
+        kind: passive
+        effect:
+          defence: 0.09
+        gear: any
+        description: "+9% defence."
+      - id: dragon_might
+        label: Dragon Might
+        kind: passive
+        level: 42
+        effect:
+          strength: 0.06
+        gear: any
+        description: "+6% strength."
+    - id: elder_dragon
+      label: Elder dragon
+      rating: A
+      scale: 0.838   # stat growth of this stage against its category (T6: puts it at an even fight on the ladder)
+      cost: 40
+      requires:
+        level: 50
+        stats:
+          STR: 18
+          CON: 18
+        skills:
+        - dragon_roar
+        age: 6
+      essence: 70
+      growth:
+        STR: 2
+        CON: 2
+      skills:
+      - id: dragon_inferno
+        label: Inferno
+        kind: active
+        signature: true
+        action: dragon_inferno
+        ability: dragon_inferno
+        mp: 14
+        gear: any
+        description: "Hits all enemies for fire damage based on 1.7x Constitution. Each target burns for 3 damage a turn for 3 turns. Repeat burns add up. Costs 14 mana."
+      - id: wing_gale
+        label: Wing Gale
+        kind: active
+        action: wing_gale
+        ability: wing_gale
+        mp: 7
+        gear: any
+        description: "Hits all enemies for force damage based on 0.9x Strength. Each target is slowed by 30% for 2 turns. Costs 7 mana."
+      - id: crushing_claws
+        label: Crushing Claws
+        kind: active
+        action: crushing_claws
+        ability: crushing_claws
+        mp: 5
+        upgrade_of: dragon_claws
+        gear: any
+        description: "Hits one enemy for slashing damage based on 2x Strength. The target is stunned for 1 turn. Costs 5 mana."
+      - id: elder_blood
+        label: Elder Blood
+        kind: passive
+        effect: {}
+        phase:
+          below: 0.5
+          status: regenerate
+          turns: 5
+          amount: 8
+          text: "roars, and the wounds begin to close"
+        gear: any
+        description: "The first time hit points fall to 50%, this fighter gains 8 hit points back each turn for 5 turns. Once a fight."
+      - id: elder_scales
+        label: Elder Scales
+        kind: passive
+        effect:
+          defence: 0.1
+        gear: any
+        description: "+10% defence."
+      - id: elder_might
+        label: Elder Might
+        kind: passive
+        effect:
+          strength: 0.08
+        gear: any
+        description: "+8% strength."
+    - id: ancient_dragon
+      label: Ancient dragon
+      rating: A
+      scale: 0.745   # stat growth of this stage against its category (T6: puts it at an even fight on the ladder)
+      cost: 100
+      requires:
+        level: 100
+        stats:
+          STR: 36
+          CON: 34
+        skills:
+        - dragon_inferno
+        age: 10
+      essence: 120
+      growth:
+        STR: 3
+        CON: 3
+        DEX: 2
+      skills:
+      - id: cataclysm_breath
+        label: Cataclysm Breath
+        kind: active
+        signature: true
+        action: cataclysm_breath
+        ability: cataclysm_breath
+        mp: 18
+        gear: any
+        description: "Hits all enemies for fire damage based on 2.2x Constitution. Each target burns for 4 damage a turn for 3 turns. Repeat burns add up. Costs 18 mana."
+      - id: dread_roar
+        label: Dread Roar
+        kind: active
+        action: dread_roar
+        ability: dread_roar
+        mp: 12
+        gear: any
+        description: "Hits all enemies for force damage based on 1x Strength. Each target is afraid for 3 turns. Costs 12 mana."
+      - id: tyrant_talons
+        label: Tyrant Talons
+        kind: active
+        action: tyrant_talons
+        ability: tyrant_talons
+        mp: 6
+        upgrade_of: crushing_claws
+        gear: any
+        description: "Hits one enemy for slashing damage based on 2.4x Strength. The target bleeds for 4 damage a turn for 3 turns. Costs 6 mana."
+      - id: ancient_awakening
+        label: Ancient Awakening
+        kind: passive
+        effect: {}
+        phase:
+          below: 0.5
+          status: shield
+          turns: 5
+          amount: 35
+          text: "wakes fully, and the air shimmers around it"
+        gear: any
+        description: "The first time hit points fall to 50%, this fighter gains a shield that absorbs 35 damage for 5 turns. Once a fight."
+      - id: ancient_scales
+        label: Ancient Scales
+        kind: passive
+        effect:
+          defence: 0.12
+        gear: any
+        description: "+12% defence."
+      - id: ancient_might
+        label: Ancient Might
+        kind: passive
+        effect:
+          strength: 0.1
+        gear: any
+        description: "+10% strength."
   blue_slime:
     label: Blue slime
     family: slime
@@ -3061,6 +3315,8 @@ lines:
         level: 12
         age: 2
       essence: 22
+      branches:
+      - dragon/baby_dragon
       growth:
         CON: 1
       skills:

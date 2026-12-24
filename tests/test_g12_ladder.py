@@ -53,11 +53,12 @@ def test_a_stage_off_the_ladder_is_a_problem(content):
 
 def test_the_mythic_stages_are_rated_a_above_fifty_and_follow_the_stage_before(base):
     found = {st["id"]: st for _, _, st in stages(base) if (st.get("requires") or {}).get("level", 0) > 50}
-    assert set(found) == {"brood_sovereign", "elemental_sovereign", "monkey_king"}
+    assert set(found) == {"brood_sovereign", "elemental_sovereign", "monkey_king", "ancient_dragon"}
     assert found["brood_sovereign"]["requires"]["level"] == 60 and found["elemental_sovereign"]["requires"]["level"] == 80 and found["monkey_king"]["requires"]["level"] == 80   # T8b: the Monkey King
     assert all(st["rating"] == "A" for st in found.values())
     assert base.monsters["marrow_brood"]["stages"][-1]["id"] == "brood_sovereign" and base.monsters["elemental_line"]["stages"][-1]["id"] == "elemental_sovereign"
-    assert base.monsters["armed_ape"]["stages"][-1]["id"] == "monkey_king"
+    assert base.monsters["armed_ape"]["stages"][-1]["id"] == "monkey_king" and base.monsters["dragon"]["stages"][-1]["id"] == "ancient_dragon"
+    assert found["ancient_dragon"]["requires"]["level"] == 100   # T8c: the Ancient dragon, the third of config monsters.mythic_levels
     for st in found.values():
         for skill in st["skills"]:
             if skill["kind"] == "active":
@@ -72,7 +73,7 @@ def test_a_wild_entry_appears_from_its_stage_level(base):
     far_a = [k for k, e in base.wild.items() if e["rating"] == "A"]
     mythic = base.config["monsters"]["mythic_levels"]
     assert far_a and all(wild.min_level(base, k) == 50 or wild.min_level(base, k) in mythic for k in far_a)   # a mythic A (the Monkey King, T8b) is met from its own level
-    assert all(wild.min_level(base, k) == 50 for k in far_a if k != "monkey_king")
+    assert all(wild.min_level(base, k) == 50 for k in far_a if k not in ("monkey_king", "ancient_dragon"))
     assert "wyrm" not in wild.ready_kinds(base, "far", 49)[1] and "wyrm" in wild.ready_kinds(base, "far", 50)[1]
 
 

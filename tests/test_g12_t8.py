@@ -329,6 +329,7 @@ def test_each_top_stage_of_an_ape_line_has_its_exclusive_parts(base):
         if m.get("exclusive"):
             owned.setdefault(m["exclusive"], []).append(pid)
     assert sorted(owned["armed_ape/monkey_king"]) == ["golden_fur", "staff_arm"]
+    assert sorted(owned["gorilla/great_kong"]) == ["kong_chest", "titan_fists"]   # the top stage of the gorilla line (the Kongs are lines of their own): T7's rule asks one or two
     for lid in KONGS:
         assert len(owned[f"{lid}/{lid}"]) == 1
     assert monsters.mutation_problems(base) == []
@@ -421,3 +422,74 @@ def test_a_wild_kind_of_rank_d_or_above_is_not_met_below_its_rung_of_the_ladder(
         stage = wild.stage_spec(base, kind, spec.get("stage"))[2]
         if stage["rating"] in ("D", "C", "B", "A"):
             assert wild.min_level(base, kind) >= rungs[stage["rating"]], (kind, stage["rating"], wild.min_level(base, kind))
+
+
+# --- T8c: the dragon line, through the serpent -------------------------------------------------------------------------------------------
+
+DRAGON = [("baby_dragon", "C", 22, 14), ("dragon", "B", 35, 24), ("elder_dragon", "A", 50, 40), ("ancient_dragon", "A", 100, 100)]
+
+
+def test_the_dragon_line_is_four_stages_on_the_ladder_and_the_ancient_is_mythic(base):
+    stages = base.monsters["dragon"]["stages"]
+    assert [s["id"] for s in stages] == [d[0] for d in DRAGON]
+    for st, (sid, rating, level, cost) in zip(stages, DRAGON):
+        assert st["rating"] == rating and st["requires"]["level"] == level and st["cost"] == cost, sid
+    assert level in base.config["monsters"]["mythic_levels"], "the Ancient is the third mythic level"
+    assert monsters.categories_of(base, "dragon", "baby_dragon") == ["dragon"] and base.monsters["dragon"]["family"] == "dragon"
+    assert "dragon" not in mp.starting_lines(base), "the dragon has no starter: it comes through the serpent"
+
+
+def test_the_adder_branches_into_the_baby_dragon_and_keeps_the_great_serpent(base):
+    serpent = base.monsters["serpent_line"]["stages"]
+    adder = next(s for s in serpent if s["id"] == "adder")
+    assert adder["branches"] == ["dragon/baby_dragon"]
+    assert [s["id"] for s in serpent] == ["serpent_hatchling", "adder", "great_serpent", "wyrm"], "nothing of the serpent line is lost"
+    assert RANK_ORDER.index(base.monsters["dragon"]["stages"][0]["rating"]) > RANK_ORDER.index(adder["rating"]), "a branch only goes up in rank"
+
+
+RANK_ORDER = "FEDCBA"
+
+
+def test_each_dragon_stage_has_skills_one_unique_signature_and_the_top_has_two_exclusive_parts(base):
+    for st in base.monsters["dragon"]["stages"]:
+        assert 2 <= len(st["skills"]) <= 6, st["id"]
+        assert sum(1 for s in st["skills"] if s.get("signature")) == 1, st["id"]
+        assert st["cost"] >= 1
+    mine = sorted(pid for pid, m in base.mutations.items() if m.get("exclusive") == "dragon/ancient_dragon")
+    assert mine == ["dragon_heart", "eternal_wings"]
+    assert {base.mutations[p]["slot"] for p in mine} <= set(monsters.body_slots(base, "dragon", "ancient_dragon"))
+    assert monsters.mutation_problems(base) == []
+
+
+def test_the_dragon_stages_are_in_the_wild_table_with_their_levels_and_the_nest_floor(base):
+    seen = {(e["line"], e["stage"], e["rating"], e["band"]) for e in base.wild.values()}
+    assert {("dragon", "baby_dragon", "C", "mid"), ("dragon", "dragon", "B", "far"), ("dragon", "elder_dragon", "A", "far"), ("dragon", "ancient_dragon", "A", "far")} <= seen
+    assert wild.min_level(base, "ancient_dragon") == 100 and wild.min_level(base, "elder_dragon") == 50
+    from worldgod import depths
+    assert ("dragon", "baby_dragon") in depths.hunt_pool(base, "C")
+
+
+def test_a_hatchling_is_played_up_the_serpent_and_into_the_dragon_line():
+    world, content, p = _start("serpent_line")
+    for ref in ("serpent_line/adder", "dragon/baby_dragon", "dragon/dragon", "dragon/elder_dragon", "dragon/ancient_dragon"):
+        _evolve(world, content, p, ref)
+        assert f"{p.monster_line}/{p.stage}" == ref
+    assert {"cataclysm_breath", "dread_roar", "tyrant_talons", "ancient_awakening"} <= set(p.skills)
+    assert not mp._choices(world, content, p), "the Ancient is the end of the line"
+    session._state["characters"].clear()
+
+
+def test_an_adder_may_still_go_on_as_a_great_serpent_and_is_offered_both():
+    world, content, p = _start("serpent_line")
+    _evolve(world, content, p, "serpent_line/adder")
+    _make_ready(world, content, p, "dragon/baby_dragon")
+    _make_ready(world, content, p, "serpent_line/great_serpent")
+    offered = {c["to"] for c in mp._choices(world, content, p)}
+    assert {"dragon/baby_dragon", "serpent_line/great_serpent"} <= offered
+    session._state["characters"].clear()
+
+
+@pytest.mark.parametrize("stage, level", [("baby_dragon", 22), ("dragon", 35), ("elder_dragon", 50), ("ancient_dragon", 100)])
+def test_a_wild_creature_of_each_dragon_stage_is_built(base, stage, level):
+    made = wild._template(copy.deepcopy(base), "dragon", monsters.stage_index(base.monsters["dragon"], stage), level)
+    assert made.max_hp > 0 and made.attack > 0

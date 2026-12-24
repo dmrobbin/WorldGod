@@ -292,3 +292,39 @@ wild:
     description: The king of the apes, who carries a staff and a great many clones of himself.
     drops:
       hide: 1
+  baby_dragon:
+    label: Baby dragon
+    line: dragon
+    stage: baby_dragon
+    rating: C
+    band: mid
+    description: A young dragon that has left its nest. Its breath is small, and it scorches.
+    drops:
+      hide: 1
+  dragon:
+    label: Dragon
+    line: dragon
+    stage: dragon
+    rating: B
+    band: far
+    description: A full-grown dragon of the far hills, whose roar sends a party running.
+    drops:
+      ember_dust: 1
+  elder_dragon:
+    label: Elder dragon
+    line: dragon
+    stage: elder_dragon
+    rating: A
+    band: far
+    description: An elder dragon, grown past the reach of any hunter. Its breath burns a whole party.
+    drops:
+      ember_dust: 1
+  ancient_dragon:
+    label: Ancient dragon
+    line: dragon
+    stage: ancient_dragon
+    rating: A
+    band: far
+    description: The oldest dragon, woken from a sleep of ages. Nothing in the far wilds is older.
+    drops:
+      ember_dust: 1

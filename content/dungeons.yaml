@@ -584,6 +584,11 @@ labyrinth_themes:
     rank: D
     room_monsters: ["gorilla/kongling", "cat_line/stalking_cat", "serpent_line/adder"]
     boss: {label: the Hollow Kong, line: gorilla, stage: kongling}
+  depths_c_nest:
+    label: The Dragon's Nest
+    rank: C
+    room_monsters: ["dragon/baby_dragon", "cat_line/sabre_cat", "stalker_brood/ambusher"]
+    boss: {label: the Nest Guardian, line: dragon, stage: baby_dragon}
   depths_c_deep:
     label: The Black Deep
     rank: C

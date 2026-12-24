@@ -4909,3 +4909,168 @@ rime_fist:
     spend_mp: 5
     ability_hit: rime_fist
   target: hostile_in_region
+cinder_breath:
+  label: used cinder breath on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: cinder_breath
+    mp: 6
+  effects:
+    spend_mp: 6
+    ability_hit: cinder_breath
+  target: hostile_in_region
+baby_claws:
+  label: used claw swipe on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: baby_claws
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: baby_claws
+  target: hostile_in_region
+dragon_roar:
+  label: used dragon roar on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: dragon_roar
+    mp: 9
+  effects:
+    spend_mp: 9
+    ability_hit: dragon_roar
+  target: hostile_in_region
+searing_breath:
+  label: used searing breath on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: searing_breath
+    mp: 9
+  effects:
+    spend_mp: 9
+    ability_hit: searing_breath
+  target: hostile_in_region
+dragon_claws:
+  label: used dragon claws on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: dragon_claws
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: dragon_claws
+  target: hostile_in_region
+dragon_inferno:
+  label: used inferno on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: dragon_inferno
+    mp: 14
+  effects:
+    spend_mp: 14
+    ability_hit: dragon_inferno
+  target: hostile_in_region
+wing_gale:
+  label: used wing gale on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: wing_gale
+    mp: 7
+  effects:
+    spend_mp: 7
+    ability_hit: wing_gale
+  target: hostile_in_region
+crushing_claws:
+  label: used crushing claws on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: crushing_claws
+    mp: 5
+  effects:
+    spend_mp: 5
+    ability_hit: crushing_claws
+  target: hostile_in_region
+cataclysm_breath:
+  label: used cataclysm breath on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: cataclysm_breath
+    mp: 18
+  effects:
+    spend_mp: 18
+    ability_hit: cataclysm_breath
+  target: hostile_in_region
+dread_roar:
+  label: used dread roar on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: dread_roar
+    mp: 12
+  effects:
+    spend_mp: 12
+    ability_hit: dread_roar
+  target: hostile_in_region
+tyrant_talons:
+  label: used tyrant talons on {target}
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: tyrant_talons
+    mp: 6
+  effects:
+    spend_mp: 6
+    ability_hit: tyrant_talons
+  target: hostile_in_region
