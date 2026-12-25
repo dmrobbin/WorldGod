@@ -1501,49 +1501,56 @@ li[aria-selected="true"] > .ct-row { border-color: var(--line-hi); border-left-c
 .dp-fx-row { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s1) var(--s2); }
 .dp-fx-row small { color: var(--muted); }
 
-/* M1 begin: the monster body (the Mutations window and the evolve screens). The figure is the paper doll's: a stage in a fixed space, the boxes placed in percent, a line to each body point. */
-.bf-stage { max-width: 600px; }
-.bf-art { color: var(--accent); }
-.bf-fig { fill: rgba(90, 169, 255, 0.07); stroke: currentColor; stroke-width: 2; opacity: .55; }
-.bf-fig .bf-eye { fill: var(--danger); stroke: none; }
-.bf-lead { stroke: var(--line-hi); stroke-width: 1.5; opacity: .45; }
-.bf-dot { fill: var(--line-hi); opacity: .6; }
-.bf-lead.is-sel, .bf-lead.is-up { stroke: var(--accent); opacity: 1; }
-.bf-dot.is-sel, .bf-dot.is-up { fill: var(--accent); opacity: 1; }
-.bf-lead.is-new { stroke: var(--good); opacity: 1; }
-.bf-dot.is-new { fill: var(--good); opacity: 1; }
-.bf-lead.is-swap { stroke: var(--danger); opacity: 1; }
-.bf-dot.is-swap { fill: var(--danger); opacity: 1; }
-.bf-box { gap: 0; align-content: start; }
+/* M1 begin: the monster body (the Mutations window and the evolve screens). The body is a frame: a column of slot boxes each side of a plate, with no creature drawn. */
+.bf-fwrap { container-type: inline-size; container-name: bf; min-width: 0; }
+.bf-frame { display: grid; grid-template-columns: minmax(0, 1fr) minmax(136px, 176px) minmax(0, 1fr); gap: var(--s3); align-items: stretch; }
+.bf-col { display: flex; flex-direction: column; gap: var(--s2); min-width: 0; }
+.bf-col > .bf-box { flex: 1 1 auto; }
+.bf-plate { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s2); min-width: 0; padding: var(--s3); text-align: center; border: 1px solid var(--line-hi); background: rgba(90, 169, 255, 0.06); }
+.bf-kind { font: 700 .625rem/1.3 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.bf-rank { font: 800 2.75rem/1 var(--mono); color: var(--accent); }
+.bf-name { font-weight: 800; font-size: 1.125rem; line-height: 1.2; overflow-wrap: anywhere; }
+.bf-from { margin-top: var(--s2); color: var(--muted); }
+.bf-chips .bf-chip { text-align: left; overflow-wrap: anywhere; font-size: .6875rem; line-height: 1.3; }
+.bf-chips { display: flex; flex-direction: column; align-items: stretch; gap: var(--s1); width: 100%; }
+@container bf (max-width: 510px) {
+  .bf-frame { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .bf-plate { grid-column: 1 / -1; grid-row: 1; flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: baseline; column-gap: var(--s3); }
+  .bf-from { margin-top: 0; }
+  .bf-chips { flex-direction: row; flex-wrap: wrap; justify-content: center; width: auto; }
+}
+.bf-box { gap: var(--s1); align-content: start; min-height: 76px; border: 2px solid var(--line); border-left-width: 2px; }
 .bf-box .eq-top { flex-wrap: nowrap; justify-content: space-between; }
 .bf-box .eq-top .lab { flex: 1 1 auto; min-width: 0; }
-.bf-box b { -webkit-line-clamp: 2; line-clamp: 2; overflow-wrap: anywhere; }   /* a part name wraps to two lines; the effect line stays clamped */
-.bf-box b.bf-struck { -webkit-line-clamp: 1; line-clamp: 1; }
-.bf-fx { display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--muted); }
+.bf-pn { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 var(--s2); min-width: 0; }
+.bf-pn b { font-weight: 700; overflow-wrap: anywhere; }
+.bf-fx { display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; color: var(--muted); overflow-wrap: anywhere; }
 .bf-tier { flex: none; font: 600 .6875rem/1.4 var(--mono); padding: 0 4px; border: 1px solid var(--line); color: var(--muted); }
 .bf-flag { flex: none; font: 700 .625rem/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
-.bf-box[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--accent); background: var(--hover); }
-.bf-plan-box, .bf-plan-box:hover { background: var(--panel-solid); border-left-color: transparent; cursor: default; }
+.bf-box.eq-empty { border-style: dashed; background: transparent; }
+.bf-empty { font-style: italic; color: var(--muted); }
+.bf-box:hover, .bf-box:focus-visible { border-color: var(--line-hi); }
+.bf-box[aria-pressed="true"] { border-color: var(--accent); background: var(--hover); box-shadow: none; }
+.bf-plan-box, .bf-plan-box:hover { background: var(--panel-solid); cursor: default; border-color: var(--line); }
 .bf-plan-box.eq-empty, .bf-plan-box.eq-empty:hover { background: transparent; }
-.bf-box.is-new, .bf-box.is-new:hover { border: 2px solid var(--good); background: rgba(127, 224, 168, 0.09); }
+.bf-box.is-new, .bf-box.is-new:hover { border-color: var(--good); background: rgba(127, 224, 168, 0.09); }
 .bf-box.is-new .lab, .bf-box.is-new .bf-flag, .bf-box.is-new b { color: var(--good); }
-.bf-box.is-up, .bf-box.is-up:hover { border: 2px solid var(--accent); background: rgba(90, 169, 255, 0.12); }
-.bf-box.is-up .lab, .bf-box.is-up .bf-flag, .bf-box.is-up .bf-next { color: var(--accent); }
-.bf-box.is-up b { color: var(--muted); }
-.bf-box.is-swap, .bf-box.is-swap:hover { border: 2px solid var(--danger); background: rgba(255, 125, 134, 0.12); }
-.bf-box.is-swap .lab, .bf-box.is-swap .bf-flag { color: var(--danger); }
-.bf-box.is-swap b.bf-struck { color: var(--danger); text-decoration: line-through; font-weight: 600; }
-.bf-box.is-swap .bf-next { color: var(--good); font-weight: 700; }
-.bf-box .bf-next { font-weight: 700; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
 .bf-box.is-new .bf-tier { border-color: var(--good); }
-/* The Mutations window: the figure and the totals on the left, the slot's card on the right (under the figure on a narrow window). */
+.bf-box.is-up, .bf-box.is-up:hover { border-color: var(--accent); background: rgba(90, 169, 255, 0.12); }
+.bf-box.is-up .lab, .bf-box.is-up .bf-flag, .bf-box.is-up b { color: var(--accent); }
+.bf-box.is-up .bf-tier { border-color: var(--accent); }
+.bf-was { color: var(--muted); }
+.bf-box.is-swap, .bf-box.is-swap:hover { border-color: var(--danger); background: rgba(255, 125, 134, 0.12); }
+.bf-box.is-swap .lab, .bf-box.is-swap .bf-flag { color: var(--danger); }
+.bf-old { color: var(--danger); text-decoration: line-through; }
+/* The Mutations window: the frame on the left, the slot's card on the right (under the frame on a narrow window). */
 .bf-wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); align-items: start; }
-@media (min-width: 960px) { .bf-wrap { grid-template-columns: clamp(440px, 52%, 632px) minmax(0, 1fr); } }
+@media (min-width: 960px) { .bf-wrap { grid-template-columns: clamp(520px, 56%, 640px) minmax(0, 1fr); } }
 .bf-main { display: grid; gap: var(--s3); min-width: 0; align-content: start; }
-.bf-totals, .bf-grafts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); padding-top: var(--s2); border-top: 1px solid var(--line); }
+.bf-grafts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); padding-top: var(--s2); border-top: 1px solid var(--line); }
 .bf-grafts { align-items: flex-start; }
 .bf-grafts > .mu-grid, .bf-grafts > .hint { flex: 1 1 100%; margin: 0; }
-.bf-totals > .lab, .bf-grafts > .lab { color: var(--muted); }
+.bf-grafts > .lab { color: var(--muted); }
 .bf-chip { font: var(--fs-small) var(--mono); border: 1px solid var(--line); padding: 2px var(--s2); }
 .bf-card { border: 1px solid var(--line-hi); background: var(--panel-solid); min-width: 0; }
 .bf-card-h { margin: 0; padding: var(--s3) var(--s4); border-bottom: 1px solid var(--line); background: rgba(90, 169, 255, 0.08); }
@@ -1562,7 +1569,7 @@ li[aria-selected="true"] > .ct-row { border-color: var(--line-hi); border-left-c
 .bf-note.is-swap { color: var(--danger); }
 /* The evolve screens: the choices on the left, the body after evolving (and the picks) on the right. */
 .dp-flow-grid.has-body { grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 960px) { .dp-flow-grid.has-body { grid-template-columns: minmax(0, 1fr) clamp(440px, 52%, 632px); } }
+@media (min-width: 960px) { .dp-flow-grid.has-body { grid-template-columns: minmax(0, 1fr) clamp(520px, 56%, 640px); } }
 .dp-side { display: grid; gap: var(--s3); min-width: 0; align-content: start; order: -1; }
 @media (min-width: 960px) { .dp-side { order: 0; position: sticky; top: calc(var(--bar-h, 0px) + var(--s3)); } }
 .dp-side .dp-picks { position: static; order: 0; }

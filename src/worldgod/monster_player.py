@@ -395,8 +395,9 @@ def _slot_parts(content, person) -> dict:
     return out
 
 
-def part_totals(content, person) -> list[str]:
-    """What a monster's parts add up to, as short facts: the passive effects summed ("+2 Strength", "+9% defence"), then each part that works on a trigger in its own words."""
+def part_totals(content, person, triggered_too: bool = True) -> list[str]:
+    """What a monster's parts add up to, as short facts: the passive effects summed ("+2 Strength", "+9% defence"), then (unless `triggered_too` is False) each part that works on a trigger in
+    its own words. The body views leave the triggers out: they stay in their slot's box and card."""
     total: dict = {}
     triggered = []
     for mid in getattr(person, "mutations", {}).values():
@@ -406,12 +407,13 @@ def part_totals(content, person) -> list[str]:
                 total[key] = total.get(key, 0.0) + amount
         else:
             triggered.append(monsters.mutation_words(spec).rstrip("."))
-    return [monsters._passive_fact(k, v).rstrip(".") for k, v in total.items()] + [t for t in triggered if t]
+    return [monsters._passive_fact(k, v).rstrip(".") for k, v in total.items()] + ([t for t in triggered if t] if triggered_too else [])
 
 
 def body_view(content, base, final, made: list[dict]) -> dict:
     """The body a pick screen draws: the slots the monster will have (`final`, after the stage step and the picks), each with the part it holds before the picks (`base`) and the pick
-    that lands in it: {"slot", "label", "kind", "empty", "part" (as `_part_row`), "opened" (a slot the picks open), "pick"}. A pick is {"id", "label", "tier", "text", "kind" ("new" for an
+    that lands in it: {"slot", "label", "kind", "empty", "part" (as `_part_row`), "opened" (a slot the picks open), "pick"}. Beside the slots: "name" and "rating" of the stage the monster becomes, and
+    "totals" (what the body's parts add up to once the picks are in, as `part_totals` without the triggered effects). A pick is {"id", "label", "tier", "text", "kind" ("new" for an
     open slot, "up" for an improved part, "swap" for a part taken out), "extra"}; a graft is in "grafts" instead, and opens a slot. Nothing is changed."""
     held = base.mutations
     had = set(monsters.slots_of(content, base))
@@ -433,7 +435,8 @@ def body_view(content, base, final, made: list[dict]) -> dict:
         slot_row.update({"opened": slot not in had, "pick": picks.get(slot)})
         slots.append(slot_row)
     category, category_label = _category(content, final)
-    return {"category": category, "category_label": category_label, "slots": slots, "grafts": grafts, "tier_cap": monsters.tier_cap(content, final)}
+    return {"category": category, "category_label": category_label, "name": species_name(content, final), "rating": _stage_of(content, final).get("rating", ""), "totals": part_totals(content, final, False),
+            "slots": slots, "grafts": grafts, "tier_cap": monsters.tier_cap(content, final)}
 
 
 def mutations_view(world, content, person) -> dict:
@@ -456,7 +459,8 @@ def mutations_view(world, content, person) -> dict:
     for row in slots:
         row.update(choices.get(row["slot"], {"grows": [], "options": []}))
     category, category_label = _category(content, person)
-    return {"name": person.name, "category": category, "category_label": category_label, "totals": part_totals(content, person), "stage_label": species_name(content, person), "slots": slots, "grafts": grafts,
+    return {"name": person.name, "category": category, "category_label": category_label, "totals": part_totals(content, person, False), "stage_label": species_name(content, person),
+            "rating": _stage_of(content, person).get("rating", ""), "slots": slots, "grafts": grafts,
             "grown": len([1 for s in slots if not s["empty"]]) + len(grafts) + len(strays(content, person)), "open": len([1 for s in slots if s["empty"]]),
             "tier_cap": monsters.tier_cap(content, person), "strays": strays(content, person),
             "per_evolution": int(content.config.get("monsters", {}).get("mutations_per_evolution", 1)),

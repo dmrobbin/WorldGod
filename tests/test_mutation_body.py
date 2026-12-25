@@ -58,8 +58,10 @@ def test_a_full_slot_offers_an_exclusive_part_as_a_replacement(make):
 
 def test_the_totals_add_up_the_passive_parts_and_word_the_triggered_ones(make):
     world, content, p = make("evil_chicken", "basilisk", CHICKEN)
-    totals = mp.mutations_view(world, content, p)["totals"]
+    totals = mp.part_totals(content, p)
     assert totals[:2] == ["+5% defence", "+4% basic attack damage"] and totals[2].startswith("On hit: 30% chance to make the target bleed")
+    assert mp.mutations_view(world, content, p)["totals"] == totals[:2]   # the plate on the body shows only the summed numbers; the trigger stays in its slot's box
+    assert mp.part_totals(content, p, False) == totals[:2]
     assert mp.part_totals(content, make("evil_chicken", "basilisk", {})[2]) == []
 
 
@@ -100,12 +102,26 @@ def test_a_graft_pick_is_listed_apart_and_opens_a_slot_on_the_body(make):
     assert not any(s["pick"] for s in body["slots"])   # the graft is not a part of any slot
 
 
-def test_the_window_and_the_evolve_screens_draw_the_one_figure():
+def test_the_plan_body_and_the_window_say_what_the_plate_shows(make):
+    world, content, p = make("evil_chicken", "basilisk", CHICKEN)
+    v = mp.mutations_view(world, content, p)
+    assert v["rating"] == "C" and v["stage_label"] == "Basilisk" and v["category_label"] == "Beast" and v["totals"]
+    body = mp.evolution_plan(world, content, p, "evil_chicken/chimera", ["goat_horns"])["body"]
+    assert body["rating"] == "B" and body["name"] == "Chimera" and body["category_label"] == "Beast"   # the stage the monster becomes, not the one it is
+    assert body["totals"] == mp.part_totals(content, mp._plan_walk(world, content, p, "evil_chicken/chimera", ["goat_horns"])["sim"], False)
+    assert not any(t.startswith(("On hit", "When struck", "At the start")) for t in body["totals"])
+    assert mp.evolution_plan(world, content, p, "evil_chicken/chimera", [])["body"]["totals"] != body["totals"]   # the picks change what the parts add up to
+
+
+def test_the_window_and_the_evolve_screens_draw_the_one_frame_with_no_creature_drawn():
     mu, dp, css = _src("screen_mutations.js"), _src("screen_depths.js"), _src("player.css")
     assert "WG.bodyFigure = function" in mu and "data-bf-slot" in mu and "From your parts" in mu and "Would replace" in mu and "Grows into" in mu
-    for category in ("beast", "humanoid", "ooze", "dragon"):
-        assert category + ": {" in mu
-    assert "WG.bodyFigure({category: b.category, slots: b.slots, plan: true" in dp
+    assert "Nothing yet" in mu and "bf-plate" in mu and "bf-rank" in mu and "BODY_ORDER" in mu and "Math.ceil(slots.length / 2)" in mu   # a plate between two columns, the slots in body order
+    for gone in ("OUTLINES", "OUTLINE_OF", "<svg", "<path", "<ellipse", "layout(", "leader("):
+        assert gone not in mu, gone   # no creature is drawn: every line of a body type would share the one outline
+    for gone in (".bf-stage", ".bf-art", ".bf-fig", ".bf-lead", ".bf-dot", ".bf-eye", ".bf-totals"):
+        assert gone not in css, gone
+    assert "WG.bodyFigure({category: b.category, kindLabel: b.category_label, rank: b.rating, name: b.name, totals: b.totals, slots: b.slots, plan: true" in dp
     assert "Your body after evolving" in dp and "Evolve, losing" in dp and "Fills empty" in dp and "Now: " in dp and "Empty now" in dp
     assert "You lose ' + s.part.label" in dp and "grows in its place" in dp
     assert css.count("/* M1 begin") == 1 and "/* M1 end */" in css and css.index("/* M1 begin") > css.index("/* ===== 7.")

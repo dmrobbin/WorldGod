@@ -193,7 +193,7 @@
     if (!b || !window.WG.bodyFigure) return '';
     return '<section class="bf-plan" aria-label="Your body after evolving"><div class="bf-plan-h"><span class="lab">Your body after evolving</span>' +
       '<span class="bf-legend"><span class="is-new">New</span><span class="is-up">Improved</span><span class="is-swap">Replaced</span></span></div>' +
-      WG.bodyFigure({category: b.category, slots: b.slots, plan: true, label: 'Your body after evolving'}) +
+      WG.bodyFigure({category: b.category, kindLabel: b.category_label, rank: b.rating, name: b.name, totals: b.totals, slots: b.slots, plan: true, label: 'Your body after evolving'}) +
       (b.grafts.length ? '<ul class="bf-grafts-plan" aria-label="Grafts">' + b.grafts.map(g => '<li class="is-new"><b>+ ' + esc(g.label) + '</b> <span class="bf-tier">T' + esc(g.tier) + '</span> <small>Graft: opens ' + esc(String(g.opens || 'a slot').toLowerCase()) + '</small></li>').join('') + '</ul>' : '') +
       '</section>';
   }
