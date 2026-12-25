@@ -1442,7 +1442,7 @@ def set_rewards(live: dict | None, content, people: dict, gained: dict, items: d
                 owed: dict | None = None, when: str = "now", bonus: dict | None = None, levels: dict | None = None) -> None:
     """Write down what a fight paid, for the page's conclusion screen (outro_of). `people` is {id: person}; `gained` is {id: experience this fight earned them}.
     `items` is what was found if the fight's own loot is not all of it (a hunt's drops), `coin` {id: coin}. `when` says when the experience is paid: "now"
-    (a hunt, at the end of the beat) or "run_end" (a dungeon run pays it when the party comes out), and `owed` is then what the run has earned so far,
+    (a hunt, at the end of the beat; a player's party in a dungeon run, right after each fight, X1) or "run_end" (a computer's party pays it when it comes out), and `owed` is then what the run has earned so far,
     which is what the level-ups are worked out from. `levels` is {id: the levels reached}, when the caller knows them better than they can be worked out from `gained` (a hunt pays a player
     at once, so their experience already includes it). `bonus` is {id: multiplier} for those whose experience the punch-up rule multiplied (xp_rules.punch_up_mult).
     Nothing here is read by the simulation."""

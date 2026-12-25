@@ -1478,12 +1478,13 @@ def answer_fall(player_id: str, choice: str) -> dict:
 
 def level_up_seen(player_id: str) -> dict:
     """The player has read the Level Up screen: it will not be shown again (levelup.py). Nothing in the simulation reads it, so it is not logged for a replay.
-    Returns {"seen": bool} (False when nothing was waiting)."""
+    Returns {"seen": bool} (False when nothing was waiting). It takes the world lock as a page read does, not `_lock`: a player's party is paid after each fight of a
+    run (X1), so a level can be read while the run waits at a room's question, and `_lock` is held by the run until it ends (a request that waited on it was refused as busy)."""
     world, _ = current()
     person_id = _state["characters"].get(player_id)
     if world is None or person_id is None:
         raise ValueError("this player has no character in play")
-    with _held():
+    with reading():
         return {"seen": levelup.acknowledge(world, person_id)}
 
 

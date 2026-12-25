@@ -154,11 +154,12 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
         record["log"].append(f"{dungeon.god} cannot pay the full tax and is in debt.")
 
     fighters = {m.id: combatant_of_person(world, m, side="party") for m in members}
+    carried: dict[str, list] = {}   # the damage a monster carried in from Explore, kept so a fighter made again after a level-up has it too
     if lab is not None and lab.get("what"):   # what a monster carries from Explore (a poison, a pool's blessing, a warden studied) lands on it as the run begins (explore.py)
         from . import explore
         for m in members:
             if getattr(m, "controlled_by", "") and (getattr(m, "depths", None) or {}).get("effects"):
-                explore.apply_effects(content, m, fighters[m.id], lab["what"])
+                carried[m.id] = [e for e in explore.apply_effects(content, m, fighters[m.id], lab["what"]) if e.get("damage")]
     people = {m.id: m for m in members}
     opened: list[tuple[int, dict, dict]] = []  # (room, chest, what the party's roll for it came to) from the rooms this run cleared, settled when the run ends
     downed: set[str] = set()
@@ -192,6 +193,39 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
     sealed = False  # a castle room has been entered: no retreat from here
     from .combat import party_seat
     room_seat = party_seat(world, members)  # a seated member answers the questions a room asks; a CPU party is never asked
+    levels_seen = {m.id: m.level for m in members}   # each member's level as their fighter was made (a seated run pays after each fight, so a level can come mid-run)
+
+    def pay_now(owed: dict) -> dict:
+        """A seated run (a player's party) pays each fight's experience as soon as the fight is over, and it stays paid whatever comes after: a wipe, a death on the
+        way out. {id: experience} in; {id: the levels reached} out. A member who reaches a level is made again as a fighter (`refresh`). A computer's run pays
+        its survivors when it ends instead (below), so the stream of every unseated run is as it was."""
+        from .cycle import _grant_xp
+        before = {key: people[key].level for key in owed if key in people}
+        paying = {key for key, amount in owed.items() if amount > 1e-9 and key in people}
+        for key in paying:
+            world.pending_xp.append((key, owed[key], "", 1.0))
+            record["xp"] += owed[key]
+        if paying:
+            _grant_xp(world, content, cycle, only=paying)
+        out = {key: list(range(before[key] + 1, people[key].level + 1)) for key in before}
+        for key in paying:
+            if people[key].level != levels_seen[key]:
+                refresh(key)
+        return out
+
+    def refresh(key: str) -> None:
+        """A member who has gained a level fights the next room as who they are now: new hit points and mana pools, stats, blows, skills and passives. What they
+        carry stays as it is (hit points, mana, statuses, potions, the damage a monster brought in), and nothing is healed: a level raises the pools, not what is in them."""
+        old, person = fighters[key], people[key]
+        levels_seen[key] = person.level
+        person.hp, person.mp = old.hp, old.mp
+        new = combatant_of_person(world, person, side="party")
+        new.hp, new.mp = min(old.hp, new.max_hp), min(old.mp, new.mp_max)
+        new.status, new.potions = old.status, old.potions
+        for eff in carried.get(key, ()):
+            from . import explore
+            explore.apply_effect(new, {"damage": eff["damage"]})
+        fighters[key] = new
     mapped = maps.is_mapped(dungeon)  # a dungeon made before maps is a line of rooms, played in order
     map_cfg = cfg.get("map") or {}
     entered: set[int] = set()  # the rooms the party has been in (each is met once, the first time)
@@ -306,10 +340,12 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
                 record["loot"][material] = record["loot"].get(material, 0.0) + amount
                 party.stash[material] = party.stash.get(material, 0.0) + amount
 
-            def paid_by_fight(coin_each: float = 0.0) -> None:  # what this fight paid, for the page's conclusion (the run pays the experience when it ends)
+            fight_levels = pay_now({k: xp_earned[k] - xp_before[k] for k in xp_earned}) if room_seat is not None else None   # a player's party is paid now
+
+            def paid_by_fight(coin_each: float = 0.0) -> None:  # what this fight paid, for the page's conclusion (a computer's run pays the experience when it ends)
                 from .combat import set_rewards
                 paid = {k: xp_earned[k] - xp_before[k] for k in xp_earned}
-                set_rewards(live, content, people, paid, coin={k: coin_each for k in people}, owed=dict(xp_earned), when="run_end",
+                set_rewards(live, content, people, paid, coin={k: coin_each for k in people}, owed=dict(xp_earned), when="run_end" if fight_levels is None else "now", levels=fight_levels,
                             bonus={k: paid[k] / (paid[k] - (xp_extra[k] - extra_before[k])) for k in paid if xp_extra[k] - extra_before[k] > 1e-9})
             if result.winner != "party":
                 paid_by_fight()  # a flight or a defeat pays what had fallen before it
@@ -513,8 +549,8 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
         else:
             person.hp = max(1.0, person.hp)
     survivors = [m for m in members if m.power > 0]
-    for person in survivors:  # experience is paid out now, to those who came out alive
-        if xp_earned[person.id] > 0:
+    for person in survivors:  # a computer's run pays its experience now, to those who came out alive (a player's party was paid after each fight)
+        if xp_earned[person.id] > 0 and room_seat is None:
             world.pending_xp.append((person.id, xp_earned[person.id], "", 1.0))
             record["xp"] += xp_earned[person.id]
         if outcome == "cleared" and person.rank == dungeon.rank and lab is None:
@@ -524,9 +560,10 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
                 world.events.append(Event(cycle=cycle, kind="rank", actor=person.id,
                                           text=f"{person.name} is promoted to rank {person.rank}."))
     # what each member came out with, for the result summary (runsummary.py); read only, nothing in the simulation looks at these
-    record["xp_by"] = {person.id: round(xp_earned[person.id], 2) for person in survivors}
-    if any(xp_extra[person.id] > 1e-9 for person in survivors):   # a run with no bonus keeps its record as it was
-        record["xp_bonus"] = {person.id: round(xp_extra[person.id], 2) for person in survivors if xp_extra[person.id] > 1e-9}   # of it, what the punch-up bonus added
+    paid_to = survivors if room_seat is None else [m for m in members if m.power > 0 or xp_earned[m.id] > 1e-9]   # what a player's party earned stays earned, whoever it was that fell
+    record["xp_by"] = {person.id: round(xp_earned[person.id], 2) for person in paid_to}
+    if any(xp_extra[person.id] > 1e-9 for person in paid_to):   # a run with no bonus keeps its record as it was
+        record["xp_bonus"] = {person.id: round(xp_extra[person.id], 2) for person in paid_to if xp_extra[person.id] > 1e-9}   # of it, what the punch-up bonus added
     record["hurt"] = [person.name for person in survivors if person.id not in downed and fighters[person.id].hp < fighters[person.id].max_hp - 1e-6]
     return _finish(world, record)
 

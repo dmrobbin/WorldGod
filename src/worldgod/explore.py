@@ -188,10 +188,13 @@ def apply_effect(c, eff: dict) -> None:
         _put_status(c, eff)
 
 
-def apply_effects(content, person, c, what: str) -> None:
-    """A run on a floor or in the warden's hall takes the effects the monster carries (depths.finish_run, expedition.run): a warden's hall also takes the weakness it studied."""
-    for eff in take_effects(person, {"fight", "warden"} if what == "warden" else {"fight"}):
+def apply_effects(content, person, c, what: str) -> list:
+    """A run on a floor or in the warden's hall takes the effects the monster carries (depths.finish_run, expedition.run): a warden's hall also takes the weakness it studied.
+    Returns the effects it applied (the run keeps the damage ones, to give to the fighter it makes again after a level)."""
+    effects = take_effects(person, {"fight", "warden"} if what == "warden" else {"fight"})
+    for eff in effects:
         apply_effect(c, eff)
+    return list(effects)
 
 
 # --- starting a search -------------------------------------------------------------------------------------------------------------------------

@@ -1,7 +1,7 @@
 /* The Level Up screen. The server works out what the character was and what they are (levelup.py, sent as the state's `level_up`); this page
    only lays it out, nothing is subtracted here. It is a native <dialog>, so focus stays inside it and Esc or Continue both mean "read it".
-   It waits its turn: never over a fight (its playback and recap), a dungeon's run card, or another card. A run's experience is paid as the
-   party comes out, so the order the player sees is fight, outro, run card, then this. */
+   It waits its turn: never over a fight (its playback and recap), a dungeon's run card, or another card. A player's party is paid after each
+   fight of a run (X1), so a level can come between rooms: the fight, its recap, then this over the next room's question (never over a fight). */
 (function () {
   'use strict';
   const WG = window.WG;
@@ -48,7 +48,9 @@
 
   // Whether something else has the player's attention: a fight or a room question (and its recap), a card, a skip under way.
   function blocked() {
-    if (WG.combatActive || WG.pendingRunCard || WG.skipBusy || (WG.state && WG.state.fall)) return true;   // a fall waiting on its answer comes first (screen_fall.js)
+    const betweenRooms = WG.combatView && WG.combatView.kind === 'room';   // a room's question is up: no fight is playing and no recap is open
+    if ((WG.combatActive || WG.skipBusy) && !betweenRooms) return true;   // (a run is a skip under way, and waits for the player at each question)
+    if (WG.pendingRunCard || (WG.state && WG.state.fall)) return true;   // a fall waiting on its answer comes first (screen_fall.js)
     return ['runDialog', 'classDialog', 'loadDialog', 'fallDialog'].some(id => { const d = $(id); return d && d.open; });
   }
   WG.tryLevelUp = function () {

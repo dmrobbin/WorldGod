@@ -3,7 +3,7 @@
 The server works out both snapshots (the page never subtracts): when experience is paid to a player's character and it is enough for a new level,
 `note_before` keeps how they stood just before (once, however many levels follow), and `note_after` writes the finished record.
 Levels earned before the player has seen the screen add to one record: it keeps the first "before" and the newest "after", so three levels in a
-row read "Level 3 -> 6", not three screens. Experience is paid in cycle._grant_xp, so a dungeon's experience (paid when the party comes out) lands
+row read "Level 3 -> 6", not three screens. Experience is paid in cycle._grant_xp, so a player's dungeon experience (paid after each fight of the run, X1; a computer's party is paid when it comes out) lands
 there too, and the record waits until the page asks for it.
 
 The record is plain data in `world.settings["level_ups"]` (a saved world keeps it) and nothing in the simulation reads it: `acknowledge` removes it

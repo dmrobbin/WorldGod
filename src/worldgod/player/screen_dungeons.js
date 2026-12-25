@@ -267,7 +267,7 @@
       const who = list => list && list.length ? esc(list.join(', ')) : 'Nobody';
       return '<h3 class="window-head" id="runTitle">' + esc(s.title || s.dungeon) + '</h3>' +
         '<p class="muted">' + esc(s.dungeon) + ' · ' + esc(r.cleared || 0) + ' of ' + esc(r.seen || 0) + ' rooms cleared</p>' +
-        '<dl class="facts"><dt>Experience</dt><dd>' + esc(WG.trimNumber(s.xp || 0)) + bonusHtml(s) + '</dd>' +
+        '<dl class="facts"><dt>Experience earned</dt><dd>' + esc(WG.trimNumber(s.xp || 0)) + bonusHtml(s) + '</dd>' +
         '<dt>Bio-mass</dt><dd>' + esc(WG.trimNumber(s.biomass || 0)) + '</dd>' +
         '<dt>Fell</dt><dd>' + who(s.fell) + '</dd>' +
         '<dt>Hurt</dt><dd>' + who(s.hurt) + '</dd></dl>' + awayHtml(s.away);
@@ -283,7 +283,7 @@
     return '<h3 class="window-head" id="runTitle">' + esc(s.title || s.dungeon) + '</h3>' +
       '<p class="muted">' + esc(s.dungeon) + (s.rank ? ', rank ' + esc(s.rank) : '') + ' · ' + esc(r.cleared || 0) + ' of ' + esc(r.seen || 0) + ' rooms cleared</p>' +
       '<dl class="facts"><dt>Coin</dt><dd>' + esc(WG.coin(s.coin || 0)) + ' coin</dd>' +
-      '<dt>Experience</dt><dd>' + esc(WG.trimNumber(s.xp || 0)) + bonusHtml(s) + '</dd>' +
+      '<dt>Experience earned</dt><dd>' + esc(WG.trimNumber(s.xp || 0)) + bonusHtml(s) + '</dd>' +
       '<dt>Loot</dt><dd>' + loot + '</dd>' +
       '<dt>Chests</dt><dd>' + chests + '</dd>' +
       '<dt>Fell</dt><dd>' + names(s.fell) + '</dd>' +
