@@ -378,7 +378,7 @@ def test_the_page_has_the_creation_tab_the_two_windows_and_their_scripts():
     for needle in ('id="cKindMonster"', 'id="cMonsters"', 'id="win-species"', 'id="win-mutations"', '/play/screen_species.js', '/play/screen_mutations.js', 'data-human-only'):
         assert needle in html, needle
     assert "monster" in _src("screen_start.js") and "/api/player/create" in _src("screen_start.js")
-    assert "win-species" in _src("shell.js") and "win-mutations" in _src("shell.js") and "HUMAN_ONLY_SLOTS" in _src("shell.js")
+    assert "win-species" in _src("shell.js") and "win-mutations" in _src("shell.js") and "MONSTER_RAIL" in _src("shell.js") and "HUMAN_RAIL" in _src("shell.js")
     assert "/api/player/species" in _src("screen_species.js") and "/api/player/mutations" in _src("screen_mutations.js")
     assert "words" in _src("screen_class_tree.js") and "tiers" in _src("screen_class_tree.js")
 

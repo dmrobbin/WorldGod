@@ -16,12 +16,12 @@
   const sheetMq = window.matchMedia('(max-width: 760px)');
   const isSheet = () => sheetMq.matches;
 
-  // The height of the bottom menu bar when it is showing (it is hidden during a fight, so usually 0).
+  // The height of a bar along the foot of the page when there is one (the rail sits at the side on a desktop and is away in a fight, so this is 0 there).
   function navH() {
-    const n = document.getElementById('barWrap');
+    const n = document.getElementById('rail');
     if (!n || n.hidden) return 0;
     const b = n.getBoundingClientRect();
-    return b.height > 0 && b.bottom >= window.innerHeight - 1 && b.top < window.innerHeight ? Math.round(window.innerHeight - b.top) : 0;
+    return b.height > 0 && b.width > window.innerWidth * 0.9 && b.bottom >= window.innerHeight - 1 && b.top < window.innerHeight ? Math.round(window.innerHeight - b.top) : 0;
   }
   function fill() {
     const sh = isSheet();

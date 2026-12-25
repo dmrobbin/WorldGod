@@ -42,27 +42,35 @@
 <symbol id="i-skull" viewBox="0 0 24 24"><path d="M5 11a7 7 0 0 1 14 0c0 2-1 3-2 4v4H7v-4c-1-1-2-2-2-4zM9 12h.01M15 12h.01M10 19v-2M14 19v-2"/></symbol>
 <symbol id="i-bow" viewBox="0 0 24 24"><path d="M6 3c8 3 8 15 0 18M6 3v18M6 12h14M16 8l4 4-4 4"/></symbol>
 <symbol id="i-paw" viewBox="0 0 24 24"><path d="M12 12c-3 0-5 3-5 5 0 2 2 3 5 3s5-1 5-3c0-2-2-5-5-5zM6 9h.01M10 6h.01M14 6h.01M18 9h.01"/></symbol>
+<symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 3v18M12 8 6 12M12 8l6 4M6 12v5M18 12v5"/></symbol>
+<symbol id="i-dna" viewBox="0 0 24 24"><path d="M7 3c0 6 10 6 10 12s-10 6-10 6M17 3c0 6-10 6-10 12M8 8h8M8 16h8"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
 </svg>
 
 <a class="skip" href="#main">Skip to the main view</a>
 
 <div class="shell" id="shell">
 
-  <!-- Header: row 1 where you are and when it is, row 2 the goal line across the full width -->
+  <!-- The top bar: always on screen (a fight too). Who you are, hit points, mana and experience, the day and time. The goal line is its own row under it. -->
   <header class="topbar" id="topbar">
-    <div class="window where-win"><div class="in cell where">
-      <svg class="i" aria-hidden="true"><use href="#i-pin"/></svg>
-      <div><span class="lab" id="whoLine">WorldGod</span><h1 id="placeName">Loading</h1></div>
-      <button type="button" class="btn quiet search-btn search-btn-m" data-open-search aria-label="Search places and actions" aria-keyshortcuts="/ Control+K"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg></button>
-    </div></div>
-    <div class="window clock-cell"><div class="in cell clock" id="clockCell">
-      <div><span class="lab" id="clockDay">Day</span><b id="clockTime">--:--</b><span class="lab" id="clockBeat"></span></div>
-      <button type="button" class="btn quiet search-btn" data-open-search aria-label="Search places and actions" aria-keyshortcuts="/ Control+K"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><span class="txt">Search</span><kbd>/</kbd></button>
+    <div class="window hud-win"><div class="in hud" id="hud">
+      <div class="hud-id"><h1 id="hudName">WorldGod</h1><span class="lab" id="hudSub">Loading</span></div>
+      <div class="hud-meters" id="hudMeters" role="group" aria-label="Hit points, mana and experience" hidden></div>
+      <div class="hud-clock clock" id="clockCell">
+        <div><span class="lab" id="clockDay">Day</span><b id="clockTime">--:--</b><span class="lab" id="clockBeat"></span></div>
+        <button type="button" class="btn quiet search-btn" data-open-search aria-label="Search places and actions" aria-keyshortcuts="/ Control+K"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><span class="txt">Search</span><kbd>/</kbd></button>
+      </div>
     </div></div>
     <div class="window hot goal-win"><div class="in cell goal" id="goalCell">
       <span class="tag goal" id="goalTag">Next</span><span class="goal-clock" id="goalClock"></span><strong id="goalText" role="status" aria-live="polite">Loading the game...</strong><button type="button" id="goalStop" class="btn sm sys" hidden>Stop after this stretch</button><button type="button" id="goalStep" class="btn sm primary" hidden>Walk</button><button type="button" id="goalGo" class="btn sm sys" hidden>Carry on</button><button type="button" id="goalCancel" class="btn sm" hidden>Cancel trip</button><span class="hatch" aria-hidden="true"></span>
     </div></div>
   </header>
+
+  <!-- The rail: every other window is one click, or one key, away. Drawn by shell.js (a monster's rail differs from a human's). -->
+  <nav class="rail" id="rail" aria-label="Windows" hidden>
+    <ul id="railList"></ul>
+    <button type="button" class="rail-btn rail-more" id="railMore" aria-expanded="false" aria-controls="moreSheet"><svg class="i" aria-hidden="true"><use href="#i-more"/></svg><span class="rail-label">More</span></button>
+  </nav>
 
   <div class="col-main">
     <div id="prompts" class="stack" aria-live="polite"></div>
@@ -122,7 +130,7 @@
       <!-- The Main screen: the default view in adventure mode. Status and where you are, the top actions here, the places nearby
            with the search, and the routes further afield. The detailed windows are in the menu bar and in "Other windows". -->
       <section class="view calm" id="view-home" hidden aria-labelledby="homeTitle">
-        <h2 class="vh" id="homeTitle" tabindex="-1">Main</h2>
+        <h2 class="scene" id="homeTitle" tabindex="-1"><span class="lab" id="homeWhere"></span><span class="scene-name" id="homeName">Main</span></h2>
         <!-- Where you are, as a path across the top: the zone, the town, the place. Each level out to the current one is a walk (with its time);
              Back is the one step out of a building to the square. Esc is not bound to it: it never spends game time. -->
         <div class="window cool where-bar"><div class="in"><nav id="mainWhere" aria-label="Where you are"></nav></div></div>
@@ -184,7 +192,7 @@
 
       <!-- The Depths: a player's monster underground (screen_depths.js, depths.view). Drawn from state.depths; the emergence screen takes its place when the last warden has fallen. -->
       <section class="view calm" id="view-depths" hidden aria-labelledby="depthsTitle">
-        <h2 class="vh" id="depthsTitle" tabindex="-1">The Depths</h2>
+        <h2 class="scene" id="depthsTitle" tabindex="-1"><span class="lab" id="depthsWhereLab"></span><span class="scene-name" id="depthsName">The Depths</span></h2>
         <div id="depthsEmerge" hidden></div>
         <div id="depthsFlow" hidden></div>
         <div id="depthsGrid">
@@ -348,6 +356,11 @@
                 <button id="logOnBtn" type="button" class="btn">Log back on</button>
                 <span id="abandonSlot"><button id="abandonBtn" type="button" class="btn danger">Give up this character</button></span>
               </div>
+              <fieldset class="pref">
+                <legend class="lab">World mode</legend>
+                <label class="check"><input id="worldMode" type="checkbox"> World mode <span class="muted">for designers</span></label>
+                <p class="hint">Time passes when you ask it to, and the world panel appears beside the page. Off, the world waits for you.</p>
+              </fieldset>
             </div>
             <div class="tabpanel" role="tabpanel" id="panel-take" aria-labelledby="tab-take" hidden>
               <label class="field" id="peopleFilterWrap" hidden><span>Find someone</span><input type="text" id="peopleFilter" autocomplete="off" placeholder="Type part of a name, class or region"></label>
@@ -722,12 +735,6 @@
   </div>
 
   <div class="col-side">
-    <section class="window cool" id="vitals" aria-labelledby="vitalsTitle"><div class="in">
-      <h2 class="window-head" id="vitalsTitle">Character</h2>
-      <div class="window-body" id="vitalsBody"><p class="muted">No character yet.</p></div>
-      <div class="window-body quiet-foot"><label class="check"><input id="worldMode" type="checkbox"> World mode <span class="muted">for designers</span></label></div>
-    </div></section>
-
     <section class="window" id="timeBox" hidden aria-labelledby="timeTitle"><div class="in">
       <h2 class="window-head" id="timeTitle">The world</h2>
       <div class="window-body">
@@ -741,8 +748,8 @@
     </div></section>
   </div>
 
-  <!-- The menu bar and its More sheet. A slot is a place to go; More holds the rest. -->
-  <div class="bar-wrap" id="barWrap" hidden>
+  <!-- The More sheet, opened from the foot of the rail: the windows that are not on it. It floats beside the rail (shell.js places it). -->
+  <div class="more-wrap">
     <section class="window cool more-sheet" id="moreSheet" role="dialog" aria-labelledby="moreTitle" hidden>
       <div class="in">
         <h2 class="window-head" id="moreTitle" tabindex="-1">More</h2>
@@ -753,16 +760,13 @@
           <li id="moreWorldItem" hidden><button type="button" class="row-btn no-icon" data-more-win="win-menu"><span class="t"><b>Actions</b><small>Everything your character can do, with what each takes</small></span><span class="go">Open</span></button></li>
           <li><button type="button" class="row-btn no-icon" data-more-win="win-wait"><span class="t"><b>Wait</b><small>An hour, until morning, or a time of your own</small></span><span class="go">Open</span></button></li>
           <li><button type="button" class="row-btn no-icon" data-more-win="win-rest"><span class="t"><b>Rest</b><small>Rest until you are healed, rested or it is morning</small></span><span class="go">Open</span></button></li>
-          <li><button type="button" class="row-btn no-icon" data-more-win="win-help"><span class="t"><b>Help</b><small>How the bar, the goal line and the windows work</small></span><span class="go">Open</span></button></li>
+          <li><button type="button" class="row-btn no-icon" data-more-win="win-help"><span class="t"><b>Help</b><small>How the rail, the goal line and the windows work</small></span><span class="go">Open</span></button></li>
           <li><button type="button" class="row-btn no-icon" data-more-win="win-settings"><span class="t"><b>Settings</b><small>Your character: log off, log back on, give it up</small></span><span class="go">Open</span></button></li>
           <li><button type="button" class="row-btn no-icon" data-more-win="win-saves"><span class="t"><b>Save and load</b><small>Two autosaves and three save slots</small></span><span class="go">Open</span></button></li>
         </ul>
         <p class="more-foot">Escape closes this sheet.</p>
       </div>
     </section>
-    <nav class="window menubar" id="menubar" aria-label="Menus"><div class="in">
-      <ul id="menubarList"></ul>
-    </div></nav>
   </div>
 </div>
 

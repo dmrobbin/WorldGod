@@ -20,6 +20,8 @@ intents:
 
 keys:
   - {keys: "Esc", does: "Close the top window or the More sheet, or put back an ability you have picked in a fight"}
+  - {keys: "C, V, K, E, P, I, J, M", does: "A human's rail: open Character, Class, Skills, Equipment, Party, Bag, Journal or Map. The same key again goes back to the Main screen"}
+  - {keys: "C, V, K, U, P, I, J, M", does: "A monster's rail: open Character, Species, Skills, Mutations, Pack, Bag, Journal or Map (Map only above ground). The same key again goes back to the Main screen"}
   - {keys: "Left and Right arrow", does: "Move between tabs in a window"}
   - {keys: "Home and End", does: "Jump to the first or last tab"}
   - {keys: "Tab", does: "Move to the next button or field"}
@@ -36,7 +38,7 @@ terms:
     see: [experience, class]
   - id: experience
     label: Experience
-    text: "Earned by what you do: work, prayer, fights and dungeons. The bar on Status shows what is left to the next level."
+    text: "Earned by what you do: work, prayer, fights and dungeons. The XP bar at the top of the page shows how far you are into this level."
     see: [level]
   - id: hit_points
     label: Hit points

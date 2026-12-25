@@ -28,7 +28,7 @@ def test_the_view_carries_all_of_the_characters_own_numbers(started):
     assert n["hp"]["now"] == n["hp"]["max"] > 0  # a fresh character is unhurt
     assert set(n["mp"]) == {"now", "max", "reserved"} and n["mp"]["now"] <= n["mp"]["max"]
     assert set(n["stats"]) == {"STR", "DEX", "CON", "INT", "WIS", "CHA"}
-    assert all(set(v) == {"base", "effective"} and v["effective"] >= 0 for v in n["stats"].values())
+    assert all(set(v) == {"base", "effective", "grade", "rate"} and v["effective"] >= 0 for v in n["stats"].values())   # grade and rate: the stat's growth (F to A)
     assert {"attack", "armour", "ward", "speed", "might", "dodge", "crit_chance", "crit_damage", "resist"} == set(n["combat"])
     assert n["combat"]["attack"] > 0 and n["combat"]["speed"] > 0 and isinstance(n["combat"]["resist"], dict)
 

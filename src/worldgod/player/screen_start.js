@@ -155,7 +155,7 @@
       $('sessionMsg').className = 'msg bad';
       $('startActions').hidden = false;
       WG.layoutState();
-      $('placeName').textContent = 'No answer';
+      $('hudSub').textContent = 'No answer';
       WG.setGoal('Next', 'Check that the studio is running, then check again');
     },
     onState: async function (state) {

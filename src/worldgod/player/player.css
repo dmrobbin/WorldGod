@@ -1,7 +1,7 @@
 /* WorldGod player page: design system and shell.
    Direction C, "Tactical Frame" (docs/UI_DIRECTION.md): cut-corner frames, indexed rows, segmented meters.
    Amber means only three things: the System voice, the goal line, and "now" (whose turn it is).
-   Order of this file: 1 tokens, 2 base, 3 components, 4 shell, 5 views, 6 motion, 7 small screens. */
+   Order of this file: 1 tokens, 2 base, 3 components, 4 shell, 5 views, 6 motion, 7 narrow screens. */
 
 /* ===== 1. Design tokens ===== */
 :root {
@@ -229,7 +229,7 @@ input[type="checkbox"] { width: 20px; height: 20px; margin: 0; accent-color: var
 /* the god's view: only there when the studio runs with --god; the numbers the character would not know */
 .god-drawer { position: fixed; z-index: 39; left: var(--s4); bottom: var(--s4); max-width: min(520px, calc(100vw - 2 * var(--s4))); background: var(--panel-solid); border: 1px solid var(--signal); color: var(--ink); font: var(--fs-small) var(--mono); }
 .god-drawer summary { cursor: pointer; padding: var(--s2) var(--s3); color: var(--signal); }
-/* on a phone the menu bar is pinned to the bottom: the drawer sits above it, not over its first tab */
+/* on a narrow screen the rail is pinned to the bottom: the drawer sits above it, not over its first button */
 @media (max-width: 1000px) { .god-drawer { bottom: calc(var(--touch) + var(--s4) + var(--s2)); } }
 .god-drawer pre { margin: 0; padding: var(--s2) var(--s3); max-height: 40vh; overflow: auto; white-space: pre-wrap; border-top: 1px solid var(--line); }
 .prompt-q { font-weight: 700; margin-top: var(--s2); }
@@ -278,55 +278,82 @@ li.shut { border-top: 1px solid var(--line); }
 li.shut .scroll { border: 0; border-top: 1px solid var(--line); max-height: 18rem; }
 
 /* ===== 4. Shell ===== */
-.shell { max-width: 1280px; margin: 0 auto; padding: var(--s3) var(--s4) var(--s6); display: grid; grid-template-columns: minmax(0, 1fr) var(--side); gap: var(--gap); align-items: start; }
-.topbar { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "where clock" "goal goal"; gap: var(--gap); align-items: stretch; }
-.where-win { grid-area: where; min-width: 0; }
-.clock-cell { grid-area: clock; }
-.goal-win { grid-area: goal; min-width: 0; }
-.topbar .cell { display: flex; align-items: center; gap: var(--s3); padding: var(--s2) var(--s4); min-height: 60px; }
-.where h1 { font: 800 var(--fs-big)/1.05 var(--sans); letter-spacing: .02em; text-transform: uppercase; overflow-wrap: anywhere; }
-.where .lab { display: block; margin-bottom: 2px; }
-.where > .i { width: 1.6em; height: 1.6em; color: var(--accent); }
+/* The page is a top bar (who you are, three meters, the clock) with the goal line under it, then the rail on the left and the view beside it.
+   The bar sticks to the top (its height is --bar-h, set by shell.js) and the rail sticks under it. A fight has no rail; World mode adds a column. */
+.shell { --rail: 92px; max-width: 1280px; margin: 0 auto; padding: var(--s2) var(--s4) var(--s6); display: grid; grid-template-columns: var(--rail) minmax(0, 1fr);
+  grid-template-areas: "top top" "rail main"; gap: var(--gap); align-items: start; }
+.shell.with-world { grid-template-columns: var(--rail) minmax(0, 1fr) var(--side); grid-template-areas: "top top top" "rail main side"; }
+.shell.no-rail { grid-template-columns: minmax(0, 1fr); grid-template-areas: "top" "main"; }
+.shell.no-rail.with-world { grid-template-columns: minmax(0, 1fr) var(--side); grid-template-areas: "top top" "main side"; }
+.topbar { grid-area: top; display: grid; gap: var(--s2); position: sticky; top: 0; z-index: 20; margin-top: calc(var(--s2) * -1); padding: var(--s2) 0; background: var(--bg); }
+.hud-win { min-width: 0; }
+.goal-win { min-width: 0; }
+.hud { display: flex; align-items: center; gap: var(--s5); padding: var(--s2) var(--s4); min-height: 60px; }
+.hud-id { display: flex; flex-direction: column; gap: 2px; flex: 0 1 19rem; min-width: 11rem; }
+.hud-id h1 { font: 800 1.25rem/1.15 var(--sans); letter-spacing: .02em; overflow-wrap: anywhere; }
+.hud-id .lab { overflow-wrap: anywhere; }
+.hud-meters { display: flex; gap: var(--s5); flex: 1 1 0; min-width: 0; }
+.hm { flex: 1 1 0; min-width: 0; display: grid; gap: 4px; }
+.hm.hp { --c: var(--hp); } .hm.mp { --c: var(--mp); } .hm.xp { --c: var(--xp); }
+.hm-top { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s2); }
+.hm-top .lab { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); }
+.hm-top .lab::before { content: ""; width: 8px; height: 8px; background: var(--c); flex: none; }
+.hm-top .num { font-size: var(--fs-title); line-height: 1.2; white-space: nowrap; }
+.hm-top .num small { color: var(--muted); font-weight: 500; font-size: var(--fs-label); }
+.hm-bar { display: flex; gap: 2px; height: 8px; }
+.hm-bar i { flex: 1 1 0; background: var(--track); }
+.hm-bar i.on { background: var(--c); }
+.hud-clock { display: flex; align-items: center; justify-content: flex-end; gap: var(--s3); text-align: right; flex: none; }
+.clock b { display: block; font: 700 var(--fs-title) var(--mono); }
+.clock .lab { display: block; }
+.topbar .goal { min-height: 44px; padding: var(--s1) var(--s4); display: flex; align-items: center; gap: var(--s3); }   /* the goal row is one compact line; a long goal wraps rather than being cut */
 .goal .tag { align-self: center; padding: 6px var(--s2); font-size: var(--fs-label); letter-spacing: .12em; }
-.topbar .goal { min-height: 44px; padding-block: var(--s1, 4px); }   /* the goal row is one compact line; a long goal wraps rather than being cut */
 .goal strong { flex: 1 1 auto; min-width: 0; font-size: var(--fs-title); font-weight: 600; overflow-wrap: anywhere; }
 .goal .btn { flex: none; }
 .goal .hatch { align-self: stretch; width: 14px; margin-left: auto; flex: none; background: repeating-linear-gradient(135deg, var(--signal) 0 3px, transparent 3px 7px); opacity: .85; }
-.clock { text-align: right; justify-content: flex-end; }
-.clock b { display: block; font: 700 var(--fs-title) var(--mono); }
-.clock .lab { display: block; }
 .goal-clock { display: none; }
-.col-main { display: grid; gap: var(--gap); min-width: 0; align-content: start; padding-bottom: 4.5rem; }   /* room for the sticky menu bar (about 46 to 66 px) so the last panel scrolls clear of it */
-.col-side { display: grid; gap: var(--gap); min-width: 0; align-content: start; }
+.col-main { grid-area: main; display: grid; gap: var(--gap); min-width: 0; align-content: start; padding-bottom: var(--s5); }
+.col-side { grid-area: side; display: none; gap: var(--gap); min-width: 0; align-content: start; }
+.shell.with-world .col-side { display: grid; }
 .col-main > main, #main { display: grid; gap: var(--gap); align-content: start; }
 .back-bar { display: flex; align-items: center; gap: var(--s3); min-height: var(--touch); }
 .back-bar strong { font: 700 var(--fs-title) var(--mono); letter-spacing: .04em; text-transform: uppercase; }
 .back-bar .btn { border-left-width: 1px; }
 .view { display: grid; gap: var(--gap); min-width: 0; }
 .view > h2.view-title { font: 700 var(--fs-title) var(--mono); letter-spacing: .04em; text-transform: uppercase; }
+html { scroll-padding-top: calc(var(--bar-h, 120px) + var(--s3)); }
 
-.bar-wrap { grid-column: 1 / -1; position: sticky; bottom: 0; z-index: 10; }
-.bar-wrap > .menubar { position: relative; }
-.menubar { grid-column: 1 / -1; }
-.menubar > .in { padding: 0; }
-.menubar ul { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
-.menubar li + li { border-left: 1px solid var(--line); }
-.menubar button { display: flex; align-items: center; justify-content: center; gap: var(--s2); flex-wrap: wrap; width: 100%; min-height: var(--touch); padding: var(--s2); background: transparent; border: 0; border-bottom: 3px solid transparent;
-  color: var(--ink); font: 700 var(--fs-label) var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; }
-.menubar button .i { color: var(--accent); }
-.menubar button:hover:not([aria-disabled="true"]), .menubar button:focus-visible { background: var(--hover); color: var(--accent); }
-.menubar button[aria-current="page"] { border-bottom-color: var(--accent); color: var(--accent); }
-.menubar button[aria-disabled="true"] { color: var(--muted); cursor: not-allowed; }
-.menubar button[aria-disabled="true"] .i { color: var(--muted); }
-.menubar button { position: relative; min-width: 0; }
-.menubar .slot-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.menubar button[aria-expanded="true"] { color: var(--accent); border-bottom-color: var(--accent); background: var(--hover); }
+/* The scene heading on the Main screen: where you are (a small line over the name). The top bar does not carry the place. */
+.scene { display: grid; gap: 2px; margin-bottom: var(--s1); }
+.scene .lab { color: var(--accent); }
+.scene .lab:empty { display: none; }
+.scene-name { font: 800 var(--fs-big)/1.1 var(--sans); letter-spacing: .01em; overflow-wrap: anywhere; }
+
+/* The rail: a button for each window, with the letter that opens it; More at the foot. aria-current marks the open one. */
+.rail { grid-area: rail; position: sticky; top: calc(var(--bar-h, 120px) + var(--gap)); align-self: start; display: flex; flex-direction: column; gap: 4px;
+  height: calc(100vh - var(--bar-h, 120px) - var(--gap) - var(--s2)); min-height: 12rem; overflow-y: auto; padding: var(--s2) 6px; background: var(--panel); border: 1px solid var(--line); }
+.rail ul { display: contents; }
+.rail li { display: block; }
+.rail-btn { position: relative; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 60px; padding: 6px 2px 5px;
+  background: transparent; border: 1px solid transparent; color: var(--muted); }
+.rail-btn .i { width: 20px; height: 20px; stroke-width: 1.8; }
+.rail-label { font: 600 var(--fs-label)/1.2 var(--sans); color: var(--muted); max-width: 100%; overflow-wrap: anywhere; text-align: center; }
+.rail-key { font: 600 .625rem/1.2 var(--mono); border: 1px solid var(--line); padding: 0 5px; color: var(--muted); }
+.rail-btn:hover { background: var(--hover); color: var(--ink); }
+.rail-btn:hover .rail-label { color: var(--ink); }
+.rail-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; background: var(--hover); }
+.rail-btn[aria-current="page"], .rail-btn[aria-expanded="true"] { border-color: var(--accent); background: var(--hover); color: var(--ink); box-shadow: inset 3px 0 0 var(--accent); }
+.rail-btn[aria-current="page"] .rail-label, .rail-btn[aria-expanded="true"] .rail-label { color: var(--ink); }
+.rail-btn[aria-current="page"] .rail-key { border-color: var(--accent); color: var(--accent); }
+.rail-more { margin-top: auto; flex: none; position: sticky; bottom: 0; background: var(--panel-solid); }   /* More stays in reach when the rail has to scroll */
+@media (max-height: 760px) { .rail-key { display: none; } .rail-btn { min-height: 50px; } }
 .badge { display: inline-flex; align-items: center; min-height: 18px; padding: 0 5px; background: var(--accent); color: var(--accent-ink);
   font: 800 0.625rem/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
-.menubar .badge { margin-left: 2px; }
+.rail-btn .badge { position: absolute; top: 3px; right: 3px; min-height: 15px; padding: 0 3px; font-size: .5625rem; }
 
-/* More: a sheet above the bar, with the views that are not a slot. Escape closes it. */
-.more-sheet { position: absolute; right: var(--s3); bottom: calc(100% + var(--s2)); width: min(360px, calc(100% - 2 * var(--s3))); z-index: 11; }
+/* More: a sheet beside the rail, with the views that are not on it. Escape closes it. shell.js sets where it floats. */
+.more-wrap { display: contents; }
+.more-sheet { position: fixed; z-index: 30; width: min(360px, calc(100vw - var(--rail) - 2 * var(--s4))); max-height: calc(100vh - var(--s5)); overflow: auto; }
 .more-sheet .window-head { background: var(--panel-solid); }
 .more-rows .row-btn { min-height: 60px; }
 .more-foot { padding: var(--s2) var(--s4) var(--s3); color: var(--muted); font-size: var(--fs-small); border-top: 1px solid var(--line); }
@@ -648,34 +675,25 @@ details.cluster > summary:hover { background: var(--hover); }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
 
-/* ===== 7. Small screens: vitals first, menu bar as a sticky bottom bar, one column ===== */
+/* ===== 7. Narrow screens: not designed yet (the page is desktop first). The rail becomes a strip along the foot so nothing is out of reach. ===== */
 @media (max-width: 1000px) {
-  .shell { grid-template-columns: minmax(0, 1fr); }
-  .col-main, .col-side { display: contents; }
-  #vitals { order: 1; }
-  #prompts { order: 2; }
-  #main { order: 3; }
-  #timeBox { order: 4; }
-  #logBox { order: 5; }
-  .bar-wrap { order: 6; }
-  .topbar { order: -2; }
+  .shell, .shell.with-world, .shell.no-rail, .shell.no-rail.with-world { grid-template-columns: minmax(0, 1fr); grid-template-areas: none; padding-bottom: 88px; }
+  .topbar, .col-main, .col-side, .rail { grid-area: auto; }
+  .hud { flex-wrap: wrap; gap: var(--s2) var(--s4); }
+  .hud-meters { flex: 1 1 100%; order: 3; }
+  .rail { position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 25; height: auto; min-height: 0; flex-direction: row; overflow-x: auto; overflow-y: hidden; border-width: 1px 0 0; padding: 4px; }
+  .rail li { flex: 1 0 64px; }
+  .rail-more { margin-top: 0; flex: 1 0 64px; width: auto; }
+  .rail-key { display: none; }
+  .more-sheet { left: var(--s3) !important; right: var(--s3); bottom: 76px !important; width: auto; }
 }
 @media (max-width: 760px) {
-  .shell { padding: var(--s2) var(--s3) var(--s5); }
-  .topbar { grid-template-columns: minmax(0, 1fr); grid-template-areas: "where" "goal"; }
-  .clock-cell { display: none; }
+  .shell { padding-left: var(--s3); padding-right: var(--s3); }
   /* on a phone the clock sits on its own line above the goal, so the goal sentence keeps the room it needs */
   .topbar .goal { flex-wrap: wrap; }
   .goal-clock { display: block; order: -1; flex: 0 0 100%; font: 600 var(--fs-label)/1.2 var(--mono); color: var(--muted); white-space: nowrap; }
-  .bar-wrap { margin: 0 calc(var(--s3) * -1); }
-  .menubar { padding: 1px 0 0; clip-path: none; }
-  .menubar ul { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .slot-desk { display: none; }
+  .hud-clock .search-btn .txt, .hud-clock .search-btn kbd { display: none; }
   .more-phone { display: block; }
-  .more-sheet { left: var(--s3); right: var(--s3); width: auto; }
-  .menubar .badge { position: absolute; top: 6px; left: calc(50% + 8px); min-height: 0; width: 9px; height: 9px; padding: 0; margin: 0; font-size: 0; overflow: hidden; }
-  .menubar > .in { clip-path: none; }
-  .menubar button { flex-direction: column; gap: 2px; min-height: 56px; padding: var(--s2) 0; font-size: 0.6875rem; letter-spacing: .04em; }
   .calm .window-body { padding: var(--s4); }
   .facts { grid-template-columns: 1fr; }
   .facts dt { border-bottom: 0; padding-bottom: 0; }
@@ -684,7 +702,6 @@ details.cluster > summary:hover { background: var(--hover); }
   .window-body { padding: var(--s3); }
   .toasts { top: var(--s2); right: var(--s2); }
   .init li { flex-basis: 104px; }
-  #vitals.in-combat .hint, #vitals.in-combat .chips { display: none; }   /* in a fight the commands come first */
 }
 
 /* Equipment (Status): a long piece name wraps inside its row; the bonus and condition sit on one line under it. */
@@ -712,9 +729,6 @@ details.cluster > summary:hover { background: var(--hover); }
 .shut-row > .row-btn .t b { color: var(--muted); }
 .shut-row .row-line { padding: 0 var(--s4) var(--s3); }
 .row-line { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; }
-
-/* Quiet settings line at the foot of the Character window (World mode switch) */
-.quiet-foot { border-top: 1px solid var(--line); padding-top: var(--s2); font-size: 0.875rem; }
 
 /* ===== 8. The Main screen (T6): status and where you are across the top, the actions on the left, nearby and further on the right,
    the log below (the log is the shell's own panel, under the view). Sections fold on a small screen. */
@@ -764,9 +778,6 @@ details.sec > summary .window-head::after { content: "−"; margin-left: auto; c
 details.sec:not([open]) > summary .window-head::after { content: "+"; }
 details.sec:not([open]) > summary .window-head { border-bottom: 0; }
 details.sec > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-/* The shell: on the Main screen the side column goes (the vitals are the status above); a world panel keeps its column. */
-.shell.main-screen { grid-template-columns: minmax(0, 1fr); }
-.shell.main-screen:not(.with-world) .col-side { display: none; }
 /* A tablet: the map takes the full width on top, and the two side columns sit under it. A phone (below) is one column. */
 @media (max-width: 1100px) {
   .main-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
@@ -1172,12 +1183,10 @@ li[aria-selected="true"] > .ct-row { border-color: var(--line-hi); border-left-c
   #mainWhere .k { display: none; }
   .where-facts { order: 4; margin-left: 0; flex: 0 0 100%; }
 }
-/* Quick search: the Search button in the header, and the palette (screen_search.js). */
+/* Quick search: the Search button in the top bar, and the palette (screen_search.js). */
 .search-btn { white-space: nowrap; gap: var(--s2); }
 .search-btn .i { width: 1.2em; height: 1.2em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
 .search-btn kbd, .sr-foot kbd, .sr-box kbd { font: 700 .6875rem var(--mono); border: 1px solid var(--line-hi); border-bottom-width: 2px; padding: 0 5px; color: var(--muted); margin-left: 4px; background: #0a0f18; }
-.clock { gap: var(--s3); }
-.search-btn-m { display: none; margin-left: auto; min-width: var(--touch); min-height: var(--touch); justify-content: center; }
 .search-dialog { width: min(100%, 40rem); max-height: 84vh; margin-top: 8vh; overflow: visible; }
 .search-dialog .window { width: 100%; }
 .sr-box { display: flex; align-items: center; gap: var(--s3); padding: var(--s3) var(--s4); border-bottom: 1px solid var(--line); }
@@ -1196,9 +1205,7 @@ li[aria-selected="true"] > .ct-row { border-color: var(--line-hi); border-left-c
 .sr-row.off { opacity: .7; cursor: not-allowed; }
 .sr-foot { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); margin: 0; padding: var(--s2) var(--s4) var(--s3); border-top: 1px solid var(--line); color: var(--muted); font-size: var(--fs-small); }
 @media (max-width: 760px) {
-  /* Phone: the clock cell is hidden, so the button sits in the place cell; the palette fills the screen. */
-  .clock-cell .search-btn { display: none; }
-  .search-btn-m { display: inline-flex; }
+  /* Phone: the palette fills the screen. */
   .search-dialog { width: 100vw; max-width: 100vw; height: 100vh; max-height: 100vh; margin: 0; }
   .search-dialog .window, .search-dialog .window > .in { clip-path: none; height: 100%; }
   .search-dialog .window > .in { display: flex; flex-direction: column; }
@@ -1449,7 +1456,6 @@ li[aria-selected="true"] > .ct-row { border-color: var(--line-hi); border-left-c
 
 /* A player's monster (docs/LABYRINTHS.md): the creation tabs and species cards, the Species window and the Mutations window. Same frame, same tokens. */
 #cKinds { margin-bottom: var(--s3); }
-#menubarList > li[hidden] { display: none !important; }
 .cc-parts { margin-top: var(--s3); }
 .cc-parts > summary { cursor: pointer; font: 700 var(--fs-label) var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--accent); }
 .cc-parts .cc-facts { margin-top: var(--s2); }

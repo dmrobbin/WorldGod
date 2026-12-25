@@ -1,4 +1,4 @@
-/* The shell: header and goal line, vitals, the world clock controls, prompts, the log, the home list and the menu bar.
+/* The shell: the top bar (who you are, the three meters, the clock) and the goal line, the world clock controls, prompts, the log, and the left rail.
    It also decides which view is on screen (WG.layout) from the mode and the window stack. */
 (function () {
   'use strict';
@@ -30,13 +30,17 @@
     if (mode === 'create') show = 'view-create';
     else if (mode === 'play') show = WG.combatActive ? 'view-combat' : (top ? top.id : (WG.inDepths() ? 'view-depths' : 'view-home'));   // a monster underground has the Depths for its Main screen
     ALL_VIEWS.forEach(id => { $(id).hidden = id !== show; });
+    if (show !== WG.shown) { WG.shown = show; window.scrollTo(0, 0); }   // another view is another page: it starts at the top, not where the last one was scrolled to
     const inWindow = mode === 'play' && !WG.combatActive && !!top;
     $('backBar').hidden = !inWindow;
     $('windowTitle').textContent = inWindow ? $(top.id).getAttribute('data-window') : '';
-    $('barWrap').hidden = !(mode === 'play' && !WG.combatActive);
-    if ($('barWrap').hidden) closeMore(false);
+    // The rail is for the Main screen and the windows; a fight has the page to itself (the top bar stays).
+    const railOn = mode === 'play' && !WG.combatActive;
+    $('rail').hidden = !railOn;
+    $('shell').classList.toggle('no-rail', !railOn);
+    if (!railOn) closeMore(false);
     // Adventure mode (the default) is the player's: the world waits for them, so "The world" panel and auto-advance are hidden.
-    // World mode (designers) shows the panel again. Both need a character.
+    // World mode (designers) shows the panel again. Both need a character. The switch itself is in Settings.
     const worldOn = WG.worldMode();
     $('timeBox').hidden = mode !== 'play' || !worldOn;
     if ((mode !== 'play' || !worldOn) && $('auto').checked) { $('auto').checked = false; $('auto').dispatchEvent(new Event('change')); }
@@ -44,21 +48,29 @@
     // The Actions window is for World mode (the designers' view): adventure mode keeps it out of More.
     $('moreWorldItem').hidden = !worldOn;
     if (!worldOn && WG.top() && WG.top().id === 'win-menu') WG.stack.length = 0;
-    // The Main screen shows the status itself, so the vitals panel steps aside there; the other windows keep it.
     const onMain = mode === 'play' && !top && !WG.combatActive;
-    $('vitals').hidden = mode !== 'play' || onMain;
     $('shell').classList.toggle('main-screen', onMain);
     $('shell').classList.toggle('with-world', !!worldOn && mode === 'play');
-    $('vitals').classList.toggle('in-combat', !!WG.combatActive);
     // The recent lines under the page are for the Main screen; the Log window already holds all of them.
     $('logBox').hidden = mode !== 'play' || onMain || !!(WG.top() && WG.top().id === 'win-log');   // (the Main screen has its own, under the map)
-    renderMenubar();
+    renderRail();
+    measureBar();
   };
+
+  // The top bar sticks to the top and the rail sits under it: the bar's height is a page variable, so the rail and a scrolled-to heading clear it.
+  function measureBar() {
+    const bar = $('topbar');
+    if (!bar) return;
+    const h = Math.round(bar.getBoundingClientRect().height);
+    if (h > 0 && h !== WG.barHeight) { WG.barHeight = h; document.documentElement.style.setProperty('--bar-h', h + 'px'); }
+  }
+  window.addEventListener('resize', measureBar);
+  if (window.ResizeObserver) new ResizeObserver(measureBar).observe($('topbar'));
 
   // The state arrived: draw everything the shell owns, then pick the view.
   WG.layoutState = function () {
     renderHeader();
-    renderVitals();
+    renderHud();
     renderPrompts(WG.state && WG.state.prompts || []);
     renderLast(WG.state && WG.state.last_cycle);
     const mode = WG.mode();
@@ -97,12 +109,16 @@
     $('goalGo').hidden = !(idle && (s.location.shift || s.instance || s.location.trip));
     $('goalCancel').hidden = !(idle && s.location.trip && !s.instance);   // stop where you stand: the engine ends the trip at the last place or zone reached
     const c = s && s.character;
-    $('whoLine').textContent = c ? c.name + ' · ' + WG.kindText(c) + ' · level ' + c.level : 'WorldGod';
     const loc = s && s.location;
     const where = loc && (loc.place ? loc.place.name : loc.site ? loc.site.name : null);
-    $('placeName').textContent = c && s.instance ? 'Inside ' + s.instance.label + (s.instance.room ? (s.instance.map ? ' · ' + s.instance.room + ' of ' + s.instance.rooms + ' explored' : ' · room ' + s.instance.room + ' of ' + s.instance.rooms) : ' · away')
-      : c && WG.isBelow() ? 'The Depths · ' + s.depths.rest.name
-      : c ? (where || c.region_name || pretty(c.region)) : (mode === 'create' ? 'New character' : (mode === 'nosession' ? 'No session' : 'Loading'));
+    const region = c ? (c.region_name || pretty(c.region)) : '';
+    // Where the character is, as the Main screen's heading says it (a small line over the name). The top bar does not carry the place; a fight's own heading does.
+    const scene = c && s.instance ? {lab: 'In a dungeon', name: 'Inside ' + s.instance.label + (s.instance.room ? (s.instance.map ? ' · ' + s.instance.room + ' of ' + s.instance.rooms + ' explored' : ' · room ' + s.instance.room + ' of ' + s.instance.rooms) : ' · away')}
+      : c && WG.isBelow() ? {lab: 'The Depths', name: s.depths.rest.name}
+      : c ? {lab: where ? region : '', name: where || region}
+      : {lab: '', name: mode === 'create' ? 'New character' : (mode === 'nosession' ? 'No session' : 'Loading')};
+    $('homeWhere').textContent = scene.lab; $('homeName').textContent = scene.name || 'Main';
+    $('depthsWhereLab').textContent = scene.lab; $('depthsName').textContent = scene.name || 'The Depths';
     if (s && s.started && typeof s.cycle === 'number') {
       const p = WG.clockParts(s.cycle);
       const away = !!s.instance;   // the party is in a dungeon: the world goes on without them, so its clock is not theirs to read until they are out
@@ -176,106 +192,114 @@
     return [h ? h + ' h' : '', m ? m + ' min' : ''].filter(Boolean).join(' ');
   };
 
-  // ---- The vitals panel -------------------------------------------------------------------------------------------
-  // Only what the state endpoint reports: level, power, coin. Hit points show while a fight is on (the fight reports
-  // them). Mana and experience are drawn empty, with a note, until the character view reports them.
-  function renderVitals() {
-    const s = WG.state, c = s && s.character, n = s && s.numbers;
-    const body = $('vitalsBody');
-    $('vitalsTitle').textContent = c ? c.name : 'Character';
-    if (!c || !n) { body.innerHTML = '<p class="muted">No character yet. Create one to see its numbers here.</p>'; return; }
-    // During a fight the fighter's own hit points and mana are the live ones, as far as the event on screen; otherwise the state's numbers are.
-    const live = WG.liveNumbers(n), hp = live.hp;
-    const xpSpan = n.xp.next == null ? 1 : n.xp.next - n.xp.level_start;
-    body.innerHTML =
-      WG.meter('HP', 'Hit points', 'hp', hp.now, hp.max, 'heart') +
-      WG.meter('MP', 'Mana', 'mp', live.mp.now, live.mp.max, 'drop') +
-      WG.meter('XP', 'Experience into this level', 'xp', n.xp.now - n.xp.level_start, xpSpan, 'diamond') +
-      '<dl class="chips">' +
-      '<div><dt>' + WG.kindWord() + '</dt><dd>' + esc(WG.kindText(c)) + '</dd></div>' +
-      '<div><dt>Level</dt><dd class="num">' + esc(n.level) + '</dd></div>' +
-      '<div><dt>Rank</dt><dd class="num">' + esc(n.rank) + '</dd></div>' +
-      '<div><dt>Coin</dt><dd class="num">' + esc(WG.purse(n.coin)) + '</dd></div>' +
-      '<div><dt>Mana held</dt><dd class="num">' + esc(n.mp.reserved) + '</dd></div>' +
-      '<div><dt>To next</dt><dd class="num">' + (n.xp.to_next == null ? 'top' : esc(Math.ceil(n.xp.to_next))) + '</dd></div></dl>';
+  // ---- The top bar's character: name, species or class, level, rank (a human's coin), and the three meters ----------------
+  // Hit points and mana follow the event on screen during a fight (WG.liveNumbers), so the bar is the one place that is right in a fight too.
+  const SEGS = 14;
+  function segs(now, max) {
+    const on = !(max > 0) || !(now > 0) ? 0 : Math.min(SEGS, Math.max(1, Math.round(now / max * SEGS)));   // a sliver of life still lights one segment
+    let out = '';
+    for (let i = 0; i < SEGS; i++) out += '<i' + (i < on ? ' class="on"' : '') + '></i>';
+    return out;
   }
-  WG.renderVitals = renderVitals;
+  function meterHtml(kind, short, label, now, max, extra) {
+    const n = Math.max(0, Math.round(now)), m = Math.round(max);
+    const said = n + ' of ' + m + (extra ? ', ' + extra : '');
+    return '<div class="hm ' + kind + '" role="meter" aria-label="' + esc(label) + '" aria-valuemin="0" aria-valuemax="' + m + '" aria-valuenow="' + n + '" aria-valuetext="' + esc(said) + '" title="' + esc(label + ': ' + said) + '">' +
+      '<div class="hm-top"><span class="lab">' + esc(short) + '</span><span class="num">' + n + '<small> / ' + m + '</small></span></div>' +
+      '<div class="hm-bar" aria-hidden="true">' + segs(now, max) + '</div></div>';
+  }
+  let hudDrawn = '';
+  function renderHud() {
+    const s = WG.state, c = s && s.character, n = s && s.numbers;
+    const meters = $('hudMeters');
+    if (!c || !n) {
+      $('hudName').textContent = 'WorldGod';
+      $('hudSub').textContent = WG.mode() === 'create' ? 'New character' : (WG.mode() === 'nosession' ? 'No session' : 'Loading');
+      meters.hidden = true; meters.innerHTML = ''; hudDrawn = '';
+      return;
+    }
+    // During a fight the fighter's own hit points and mana are the live ones, as far as the event on screen; otherwise the state's numbers are.
+    const live = WG.liveNumbers(n);
+    const xpSpan = n.xp.next == null ? 1 : n.xp.next - n.xp.level_start;
+    const xpNow = n.xp.next == null ? 1 : n.xp.now - n.xp.level_start;
+    const monster = WG.isMonster();
+    $('hudName').textContent = c.name;
+    $('hudSub').textContent = WG.kindText(c) + ' · Lv ' + n.level + ' · Rank ' + n.rank + (monster ? '' : ' · ' + WG.purse(n.coin) + ' coin');
+    const html = meterHtml('hp', 'HP', 'Hit points', live.hp.now, live.hp.max) +
+      meterHtml('mp', 'MP', 'Mana', live.mp.now, live.mp.max, n.mp.reserved ? Math.round(n.mp.reserved) + ' held back by passives' : '') +
+      (n.xp.next == null ? meterHtml('xp', 'XP', 'Experience', 1, 1, 'top level') : meterHtml('xp', 'XP', 'Experience into this level', xpNow, xpSpan, Math.ceil(n.xp.to_next) + ' to level ' + (n.level + 1)));
+    meters.hidden = false;
+    if (html !== hudDrawn) { meters.innerHTML = html; hudDrawn = html; }
+  }
+  WG.renderVitals = renderHud;
 
-  // ---- The menu bar: seven slots on desktop, five on a phone (Journal and Party move into More there) ----------------
-  // A slot is a place to go. Its tabs are windows: choosing a tab replaces the window on top, so Back returns to the
-  // Main screen. A window may belong to more than one slot (Dungeons is under Journal and under Party); the slot the
-  // window was opened from decides which tab is marked.
-  const MORE_SVG = '<svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
-  const HUMAN_STATUS_TABS = [
-    {label: 'Status', win: 'win-sheet'},
-    {label: 'Equipment', win: 'win-equip'},
-    {label: 'Skills', win: 'win-tree'},
-    {label: 'Skill book', win: 'win-book'}];
-  // A monster has the same Status slot with its own two windows where the class and the gear were: Species (the line, the stage, the evolution tree) and Mutations (the body's slots and parts).
-  const MONSTER_STATUS_TABS = [
-    {label: 'Status', win: 'win-sheet'},
-    {label: 'Species', win: 'win-species'},
-    {label: 'Mutations', win: 'win-mutations'},
-    {label: 'Skills', win: 'win-tree'}];
-  const STATUS_SLOT = {id: 'status', label: 'Status', icon: 'user', tabs: HUMAN_STATUS_TABS};
-  const SLOTS = [
-    {id: 'main', label: 'Main', icon: 'pin', main: true},
-    STATUS_SLOT,
-    {id: 'pack', label: 'Pack', icon: 'bag', tabs: [
-      {label: 'Carried', win: 'win-pack-carried'},
-      {label: 'Orders', win: 'win-pack-orders'}]},
-    {id: 'crew', label: 'Pack', icon: 'users', tabs: [{label: 'Pack', win: 'win-mpack'}]},   // a monster's pack: the creatures that fight beside it (screen_mpack.js); a human has the Pack above
-    {id: 'journal', label: 'Journal', icon: 'book', desk: false, tabs: [
-      {label: 'Now', win: 'win-journal-now'},
-      {label: 'Heard', win: 'win-journal-heard'},
-      {label: 'Foes and Reading', win: 'win-lore'},
-      {label: 'Dungeons', win: 'win-dungeons'},
-      {label: 'Log', win: 'win-log'}]},
-    {id: 'map', label: 'Map', icon: 'map', tabs: [{label: 'Map', win: 'win-map'}]},
-    {id: 'party', label: 'Party', icon: 'users', desk: false, tabs: [
-      {label: 'Party', win: 'win-party'},
-      {label: 'People met', win: 'win-met'}]},
-    {id: 'more', label: 'More', svg: MORE_SVG, more: true},
-  ];
-  const PHONE_ONLY_IN_MORE = ['journal', 'party'];   // on a phone these two are reached from More
-  const HUMAN_ONLY_SLOTS = ['party', 'pack'];   // a monster carries nothing and asks no one along: its Pack is the creatures beside it
-  const MONSTER_ONLY_SLOTS = ['crew'];
-  const BELOW_HIDES_SLOTS = ['map'];   // a monster in the Depths has no map of the world to read   // a monster has no party to ask people into, and no guild, shop or road to walk (the More sheet's `data-human-only` entries are hidden too)
+  // ---- The rail: one button per window, with its key ----------------------------------------------------------------------
+  // A rail button is a place to go. Its tabs are windows: choosing a tab replaces the window on top, so Back returns to the Main screen.
+  // Pressing the button (or its key) again while its window is open returns to Main. A window may belong to two buttons (a human's Class and
+  // Skills both show the skill tree); the button it was opened from decides which tab is marked.
+  const JOURNAL = {id: 'journal', label: 'Journal', key: 'j', icon: 'book', tabs: [
+    {label: 'Now', win: 'win-journal-now'},
+    {label: 'Heard', win: 'win-journal-heard'},
+    {label: 'Foes and Reading', win: 'win-lore'},
+    {label: 'Dungeons', win: 'win-dungeons'},
+    {label: 'Log', win: 'win-log'}]};
+  const MAP = {id: 'map', label: 'Map', key: 'm', icon: 'map', belowHides: true, tabs: [{label: 'Map', win: 'win-map'}]};   // a monster in the Depths has no map of the world to read
+  const CHARACTER = {id: 'character', label: 'Character', key: 'c', icon: 'user', tabs: [{label: 'Character', win: 'win-sheet'}]};
+  const HUMAN_RAIL = [
+    CHARACTER,
+    {id: 'class', label: 'Class', key: 'v', icon: 'tree', badge: 'offers', tabs: [{label: 'Class', win: 'win-tree'}]},
+    {id: 'skills', label: 'Skills', key: 'k', icon: 'bolt', tabs: [{label: 'Skills', win: 'win-tree'}, {label: 'Skill book', win: 'win-book'}]},
+    {id: 'equipment', label: 'Equipment', key: 'e', icon: 'shield', tabs: [{label: 'Equipment', win: 'win-equip'}]},
+    {id: 'party', label: 'Party', key: 'p', icon: 'users', tabs: [{label: 'Party', win: 'win-party'}, {label: 'People met', win: 'win-met'}]},
+    {id: 'bag', label: 'Bag', key: 'i', icon: 'bag', badge: 'orders', tabs: [{label: 'Carried', win: 'win-pack-carried'}, {label: 'Orders', win: 'win-pack-orders'}]},
+    JOURNAL, MAP];
+  // A monster has a species where a human has a class, mutations where a human has equipment, and a pack of creatures where a human has a party.
+  const MONSTER_RAIL = [
+    CHARACTER,
+    {id: 'species', label: 'Species', key: 'v', icon: 'tree', tabs: [{label: 'Species', win: 'win-species'}]},
+    {id: 'skills', label: 'Skills', key: 'k', icon: 'bolt', tabs: [{label: 'Skills', win: 'win-tree'}]},
+    {id: 'mutations', label: 'Mutations', key: 'u', icon: 'dna', tabs: [{label: 'Mutations', win: 'win-mutations'}]},
+    {id: 'pack', label: 'Pack', key: 'p', icon: 'users', tabs: [{label: 'Pack', win: 'win-mpack'}]},
+    {id: 'bag', label: 'Bag', key: 'i', icon: 'bag', tabs: [{label: 'Carried', win: 'win-pack-carried'}]},
+    JOURNAL, MAP];
+  const railItems = () => WG.isMonster() ? MONSTER_RAIL : HUMAN_RAIL;
+  // The More sheet's own slots (its Journal and Party rows are for a narrow screen); they open as the rail's would.
+  const SHEET_SLOTS = {journal: 'journal', party: 'party'};
 
-  // Which slot and tab a window belongs to, for the entry on top of the stack.
+  // Which button and tab a window belongs to, for the entry on top of the stack.
   function slotFor(entry) {
-    STATUS_SLOT.tabs = WG.isMonster() ? MONSTER_STATUS_TABS : HUMAN_STATUS_TABS;   // read each time: the same character may be a monster after a new game
-    const with_ = SLOTS.filter(s => s.tabs && s.tabs.some(t => t.win === entry.id));
+    const with_ = railItems().filter(s => s.tabs.some(t => t.win === entry.id));
     if (!with_.length) return null;
     const slot = with_.find(s => s.id === entry.slot) || with_[0];
     let index = entry.tab != null && slot.tabs[entry.tab] && slot.tabs[entry.tab].win === entry.id ? entry.tab : -1;
     if (index < 0) index = slot.tabs.findIndex(t => t.win === entry.id);
     return {slot: slot, index: index};
   }
-  const moreButton = () => $('menubarList').querySelector('button[data-slot="more"]');
+  const moreButton = () => $('railMore');
+  const railButton = id => $('railList').querySelector('button[data-slot="' + id + '"]');
 
-  function renderMenubar() {
-    const list = $('menubarList');
+  function renderRail() {
+    const list = $('railList');
     const top = WG.top();
     const here = top ? slotFor(top) : null;
-    STATUS_SLOT.tabs = WG.isMonster() ? MONSTER_STATUS_TABS : HUMAN_STATUS_TABS;
+    const items = railItems();
+    const kind = WG.isMonster() ? 'monster' : 'human';
+    if (list.dataset.kind !== kind) {   // drawn again only when the kind of character changes (a new game), so a focused button is never replaced
+      list.dataset.kind = kind;
+      list.innerHTML = items.map(s =>
+        '<li><button type="button" class="rail-btn" data-slot="' + s.id + '" aria-keyshortcuts="' + s.key.toUpperCase() + '">' + WG.icon(s.icon) +
+        '<span class="rail-label">' + s.label + '</span><kbd class="rail-key" aria-hidden="true">' + s.key.toUpperCase() + '</kbd></button></li>').join('');
+    }
     const waiting = !!(WG.state && WG.state.offers && WG.state.offers.length);
     const ready = !!(WG.journal && (WG.journal.orders || []).some(o => o.state === 'ready to collect'));
-    if (!list.children.length) {   // drawn once; after that only the state changes, so a focused button is never replaced
-      list.innerHTML = SLOTS.map(s =>
-        '<li' + (PHONE_ONLY_IN_MORE.indexOf(s.id) >= 0 ? ' class="slot-desk"' : '') + '><button type="button" data-slot="' + s.id + '"' +
-        (s.more ? ' aria-expanded="false" aria-controls="moreSheet"' : '') + '>' +
-        (s.svg || WG.icon(s.icon)) + '<span class="slot-label">' + s.label + '</span></button></li>').join('');
-    }
-    const monster = WG.isMonster();
-    document.querySelectorAll('#moreSheet [data-human-only]').forEach(x => { x.hidden = monster; });
-    SLOTS.forEach((s, i) => {
-      list.children[i].hidden = (monster && HUMAN_ONLY_SLOTS.indexOf(s.id) >= 0) || (!monster && MONSTER_ONLY_SLOTS.indexOf(s.id) >= 0) || (WG.isBelow() && BELOW_HIDES_SLOTS.indexOf(s.id) >= 0);
-      const b = list.children[i].firstChild;
-      const current = s.main ? !top : !!(here && here.slot.id === s.id);
+    document.querySelectorAll('#moreSheet [data-human-only]').forEach(x => { x.hidden = kind === 'monster'; });
+    items.forEach((s, i) => {
+      const li = list.children[i], b = li.firstChild;
+      li.hidden = !!(s.belowHides && WG.isBelow());
+      const current = !!(here && here.slot.id === s.id);
       if (current) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
-      // A badge says something is waiting on a slot: offers on Main, an order ready to collect on Pack.
-      const word = s.main && waiting ? 'Waiting' : s.id === 'pack' && ready ? 'Ready' : '';
+      // A badge says something is waiting on a button: a class offered by the realm on Class, an order ready to collect on Bag.
+      const word = s.badge === 'offers' && waiting ? 'Waiting' : s.badge === 'orders' && ready ? 'Ready' : '';
       const badge = b.querySelector('.badge');
       if (word && !badge) b.insertAdjacentHTML('beforeend', '<span class="badge">' + word + '</span>');
       else if (word && badge.textContent !== word) badge.textContent = word;
@@ -283,12 +307,13 @@
     });
     renderSlotTabs(here);
   }
-  WG.renderMenubar = renderMenubar;   // the journal's read calls it when the Pack badge may have changed
+  WG.renderMenubar = renderRail;   // the journal's read calls it when the Bag badge may have changed
+  WG.renderRail = renderRail;
 
-  // The tabs of the slot the window on top belongs to. Rebuilt only when the slot changes, so focus stays put.
+  // The tabs of the button the window on top belongs to; a button with one window has no strip. Rebuilt only when the slot changes, so focus stays put.
   function renderSlotTabs(here) {
     const strip = $('slotTabs');
-    if (!here || WG.combatActive || WG.mode() !== 'play') { strip.hidden = true; strip.innerHTML = ''; strip.dataset.slot = ''; return; }
+    if (!here || here.slot.tabs.length < 2 || WG.combatActive || WG.mode() !== 'play') { strip.hidden = true; strip.innerHTML = ''; strip.dataset.slot = ''; return; }
     strip.hidden = false;
     if (strip.dataset.slot !== here.slot.id) {
       strip.dataset.slot = here.slot.id;
@@ -302,17 +327,28 @@
     });
   }
 
-  // Opens a slot's first tab from the bar, or from the More sheet. The slot is recorded on the entry.
+  // Opens a slot's first tab from the rail, a key, or the More sheet. The slot is recorded on the entry.
   function openSlot(s, opener) {
-    const top = WG.top();
-    const here = top ? slotFor(top) : null;
-    if (here && here.slot.id === s.id) return;     // already in this slot: nothing to do
     WG.stack.length = 0;
     WG.open(s.tabs[0].win, opener);
     const t = WG.top();
     t.slot = s.id;
     t.tab = 0;
     WG.layout();
+  }
+  // The same button again: its window is already open, so this goes back to the Main screen.
+  function toMain(focus) {
+    WG.stack.length = 0;
+    WG.layout();
+    if (!focus) return;
+    const h = $('homeTitle').closest('[hidden]') ? $('depthsTitle') : $('homeTitle');
+    if (h && !h.closest('[hidden]')) h.focus({preventScroll: true});
+  }
+  function toggleSlot(s, opener, viaKey) {
+    const top = WG.top();
+    const here = top ? slotFor(top) : null;
+    if (here && here.slot.id === s.id) { toMain(viaKey); return; }
+    openSlot(s, opener);
   }
 
   // Moves between the tabs of the slot on screen: the window on top is replaced, not stacked.
@@ -330,14 +366,24 @@
     if (focus && h) h.focus({preventScroll: true});
   }
 
-  $('menubarList').addEventListener('click', e => {
+  $('railList').addEventListener('click', e => {
     const b = e.target.closest('button[data-slot]');
     if (!b) return;
-    const s = SLOTS.find(x => x.id === b.dataset.slot);
-    if (s.more) { if ($('moreSheet').hidden) openMore(); else closeMore(true); return; }
     closeMore(false);
-    if (s.main) { WG.stack.length = 0; WG.layout(); return; }
-    openSlot(s, b);
+    toggleSlot(railItems().find(x => x.id === b.dataset.slot), b, false);
+  });
+  $('railMore').addEventListener('click', () => { if ($('moreSheet').hidden) openMore(); else closeMore(true); });
+  // The letter on a button opens its window, from anywhere that is not a place to type. Not in a fight (the rail is away), not under a dialog.
+  document.addEventListener('keydown', e => {
+    if (e.defaultPrevented || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.key.length !== 1) return;
+    if (WG.mode() !== 'play' || WG.combatActive || $('rail').hidden || document.querySelector('dialog[open]')) return;
+    const t = e.target;
+    if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
+    const s = railItems().find(x => x.key === e.key.toLowerCase() && !(x.belowHides && WG.isBelow()));
+    if (!s) return;
+    e.preventDefault();
+    closeMore(false);
+    toggleSlot(s, railButton(s.id), true);
   });
   $('slotTabs').addEventListener('click', e => {
     const b = e.target.closest('button[data-tab]');
@@ -358,8 +404,15 @@
   });
 
   // ---- The More sheet: Escape closes it and returns focus to More ------------------------------------------------
+  // It floats beside the rail, its foot level with the foot of the page.
   function setMoreExpanded(on) { const b = moreButton(); if (b) b.setAttribute('aria-expanded', on ? 'true' : 'false'); }
+  function placeMore() {
+    const r = $('rail').getBoundingClientRect(), sheet = $('moreSheet');
+    sheet.style.left = Math.round(r.right + 8) + 'px';
+    sheet.style.bottom = '12px';
+  }
   function openMore() {
+    placeMore();
     $('moreSheet').hidden = false;
     setMoreExpanded(true);
     const first = Array.from($('moreSheet').querySelectorAll('.more-rows button')).find(b => b.offsetParent !== null);
@@ -373,11 +426,12 @@
     if (refocus) { const b = moreButton(); if (b) b.focus(); }
   }
   WG.closeMore = closeMore;
+  window.addEventListener('resize', () => { if (!$('moreSheet').hidden) placeMore(); });
   $('moreSheet').addEventListener('click', e => {
     const b = e.target.closest('button[data-more-slot], button[data-more-win]');
     if (!b) return;
     closeMore(false);
-    if (b.dataset.moreSlot) { openSlot(SLOTS.find(x => x.id === b.dataset.moreSlot), moreButton()); return; }
+    if (b.dataset.moreSlot) { const s = railItems().find(x => x.id === SHEET_SLOTS[b.dataset.moreSlot]); if (s) openSlot(s, moreButton()); return; }
     WG.stack.length = 0;
     WG.open(b.dataset.moreWin, moreButton());
   });
@@ -389,7 +443,7 @@
     closeMore(true);
   }, true);
   document.addEventListener('pointerdown', e => {
-    if (!$('moreSheet').hidden && !e.target.closest('#moreSheet, #menubarList')) closeMore(false);
+    if (!$('moreSheet').hidden && !e.target.closest('#moreSheet, #railMore')) closeMore(false);
   });
 
   // ---- Back ------------------------------------------------------------------------------------------------------

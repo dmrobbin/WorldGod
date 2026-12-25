@@ -54,7 +54,7 @@ def test_it_opens_on_slash_outside_fields_and_ctrl_k_everywhere_and_never_in_a_f
 
 def test_the_dialog_is_labelled_keyboard_driven_and_has_a_button_for_phones_and_desktops():
     assert '<dialog id="searchDialog"' in INDEX and 'role="combobox"' in INDEX and 'aria-controls="searchList"' in INDEX and 'role="listbox"' in INDEX
-    assert INDEX.count("data-open-search") == 2 and 'aria-keyshortcuts="/ Control+K"' in INDEX      # the header button, desktop and phone
+    assert INDEX.count("data-open-search") == 1 and 'aria-keyshortcuts="/ Control+K"' in INDEX      # the top bar button
     assert "ArrowDown" in SEARCH and "ArrowUp" in SEARCH and "aria-activedescendant" in SEARCH and "aria-selected" in SEARCH
     assert "Escape" not in SEARCH                                                                     # Esc is the dialog's own close (core.js leaves open dialogs alone)
     assert "/play/screen_search.js" in INDEX
