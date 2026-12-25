@@ -793,11 +793,20 @@
   });
   $('cmdPop').addEventListener('keydown', e => {
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closePop(true); return; }
+    if (e.key === 'Tab') {   // Tab out of either end of the list puts it away and puts focus back on the button that opened it (the list is at the end of the page, so focus would otherwise wander off)
+      const f = [...$('cmdPop').querySelectorAll('select, button')].filter(x => x.offsetParent !== null);
+      if (f.length && ((!e.shiftKey && document.activeElement === f[f.length - 1]) || (e.shiftKey && document.activeElement === f[0]))) { e.preventDefault(); closePop(true); }
+      return;
+    }
     if (['ArrowDown', 'ArrowUp', 'Home', 'End'].indexOf(e.key) < 0 || e.target.tagName === 'SELECT') return;
     const rows = [...$('cpList').querySelectorAll('.cp-row')]; if (!rows.length) return;
     const at = rows.indexOf(document.activeElement);
     const next = e.key === 'Home' ? 0 : e.key === 'End' ? rows.length - 1 : e.key === 'ArrowDown' ? Math.min(rows.length - 1, at + 1) : Math.max(0, at < 0 ? 0 : at - 1);
     e.preventDefault(); rows[next].focus({preventScroll: false});
+  });
+  $('cmdPop').addEventListener('focusout', e => {   // focus went to something else on the page (not the opener buttons, not a foe card, which keep it open): put it away, leaving focus where it went
+    const to = e.relatedTarget;
+    if (pop && to && !$('cmdPop').contains(to) && !(to.closest && to.closest('.cb-cmd, #battleBoxes .unit-btn'))) closePop(false);
   });
   document.addEventListener('pointerdown', e => {   // a click anywhere else puts the list away (a foe's card keeps it: the target changes and the list answers)
     if (!pop || e.target.closest('#cmdPop, .cb-cmd, #battleBoxes .unit-btn')) return;

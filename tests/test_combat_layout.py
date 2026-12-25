@@ -58,3 +58,10 @@ def test_floating_numbers_have_a_strip_in_the_box_not_a_fixed_corner():
     assert "#view-combat .float-layer { display: flex; flex-wrap: wrap;" in css
     float_rule = css.split("#view-combat .float { font:")[1].split("}")[0]
     assert "position: absolute" not in float_rule
+
+
+def test_the_skills_list_does_not_leak_focus():
+    js = _src("screen_combat.js")
+    assert "$('cmdPop').addEventListener('focusout'" in js and "closePop(false)" in js                    # focus moved to something else on the page: the list is put away
+    assert "e.key === 'Tab'" in js and "document.activeElement === f[f.length - 1]" in js and "e.shiftKey && document.activeElement === f[0]" in js   # Tab out of either end: closed, focus back on the opener
+    assert ".cb-cmd, #battleBoxes .unit-btn" in js                                                         # the opener buttons and the foe cards keep it open (a foe card retargets)
