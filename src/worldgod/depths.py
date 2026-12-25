@@ -702,7 +702,7 @@ def goals(world, content, person) -> list:
     if card:   # what Explore found waits on a choice, and nothing else may be done first (explore.py)
         return out + [{"id": "decide", "text": f"Decide what you found: {card['title'].lower()}", "step": {"kind": "depths", "what": "look", "label": "Look"}}]
     if not can_enter(world, content, person, "floor"):
-        out.append({"id": "floor", "text": f"Clear the {rank} floor: each foe you beat feeds you and teaches you", "step": {"kind": "depths", "what": "floor", "label": f"Go down into the {rank} floor"}})
+        out.append({"id": "floor", "text": "Grow strong and ascend.", "step": {"kind": "depths", "what": "floor", "label": f"Go down into the {rank} floor"}})
     hunt = None
     if not hunt_refusal(world, content, person):   # (the goal keeps its id: it is Explore now)
         hunt = {"id": "hunt", "text": f"Explore the {rank} floor for experience and bio-mass: it is less than a floor, and anything may find you", "step": {"kind": "depths", "what": "explore", "label": "Explore"}}

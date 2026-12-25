@@ -147,7 +147,7 @@ def test_the_furthest_floor_is_kept_while_the_current_floor_follows_the_monster_
     assert "warden" not in ids and "descend" in ids and "hunt" in ids
     descend = next(g for g in depths.goals(world, content, p) if g["id"] == "descend")
     assert descend["step"] == {"kind": "depths", "what": "travel:E", "label": "Walk to the E rest area"}
-    assert "Clear the F floor" in next(g for g in depths.goals(world, content, p) if g["id"] == "floor")["text"]
+    assert "Grow strong and ascend." in next(g for g in depths.goals(world, content, p) if g["id"] == "floor")["text"]
     with pytest.raises(ValueError, match="beaten this warden"):
         session.queue_depths(PLAYER, "warden")
     # back on E with the warden unbeaten: the goal is that warden again

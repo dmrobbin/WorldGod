@@ -1078,9 +1078,9 @@ depths:                    # the Depths: four floors where a player's monster be
       titans:
         title: Giants at war
         intro:
-          - "Two creatures far beyond you meet in the dark, and the stone shakes. You wait in a crevice where no one looks for you and watch how they move."
+          - "Two creatures far beyond your power engage in battle in the large chamber. Their blows cause the very cavern walls to quake. You manage to find a safe place to observe them from, watching how the titans utilize their skills with their mutations. You'll need to grow much stronger than you are now to survive."
           - "Something enormous has been challenged by something worse. You keep very still, and you learn."
-        done: "You watch from hiding until the winner drags itself away. You will move differently after this."
+        done: ""
       den:
         title: A sleeping den
         intro:

@@ -65,7 +65,7 @@
       '<dl class="facts"><dt>Cleared today</dt><dd>' + esc(t.cleared) + ' of ' + esc(t.rooms) + ' rooms</dd>' +
       '<dt>Refills</dt><dd>at ' + esc(t.refills) + ', with a new layout</dd>' +
       '<dt>A full run</dt><dd>about ' + esc(t.run) + '</dd></dl>' +
-      '<p class="hint">Every foe you beat feeds you bio-mass and teaches you. You can go back to the rest area from any room that is not sealed, and the rooms you cleared stay clear until the floor refills.</p>' +
+      '<p class="hint">Grow strong and ascend. You can go back to the rest area from any room that is not sealed, and the rooms you cleared stay clear until the floor refills.</p>' +
       '<div class="acts">' + button(t.cleared ? 'Go back down' : 'Enter the Dungeon', 'data-dp-go="floor"', !a.eligible, a.reason, true) + '</div>' +
       (!a.eligible && a.reason ? '<p class="reason">' + esc(a.reason) + '</p>' : '');
   }
