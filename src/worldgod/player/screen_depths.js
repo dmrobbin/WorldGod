@@ -28,14 +28,9 @@
 
   function drawStatus(s) {
     const c = s.character, n = WG.liveNumbers(s.numbers);
-    const xpSpan = n.xp.next == null ? 1 : n.xp.next - n.xp.level_start;
     const toNext = n.xp.to_next == null ? 'Top level' : Math.round(n.xp.to_next * 10) / 10 + ' xp to level ' + (n.level + 1);
     const sp = c.species || {};
     $('depthsStatus').innerHTML =
-      '<p class="status-name"><b>' + esc(c.name) + '</b> <span class="muted">' + esc(WG.kindText(c)) + ' · level ' + esc(n.level) + '</span></p>' +
-      WG.meter('HP', 'Hit points', 'hp', n.hp.now, n.hp.max, 'heart') +
-      WG.meter('MP', 'Mana', 'mp', n.mp.now, n.mp.max, 'drop') +
-      WG.meter('XP', 'Experience into this level', 'xp', n.xp.now - n.xp.level_start, xpSpan, 'diamond') +
       '<p class="status-foot"><span><b class="num">' + esc(sp.biomass != null ? sp.biomass : 0) + (sp.need != null ? '/' + esc(Number(sp.need)) : '') + '</b> bio-mass</span><span class="muted">' + esc(toNext) + '</span></p>' + carried(s.depths);
   }
 

@@ -76,12 +76,6 @@
     <div id="prompts" class="stack" aria-live="polite"></div>
 
     <main id="main" tabindex="-1" aria-label="Main view">
-      <div class="back-bar" id="backBar" hidden>
-        <button id="backBtn" type="button" class="btn quiet"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg> Back <kbd>Esc</kbd></button>
-        <strong id="windowTitle"></strong>
-      </div>
-      <nav class="slot-tabs" id="slotTabs" aria-label="Tabs in this menu" hidden></nav>
-
       <!-- Session: shown when there is nothing to play yet -->
       <section class="view calm" id="view-start" aria-labelledby="startTitle">
         <div class="window cool"><div class="in">
@@ -244,6 +238,17 @@
         </div>
         <p id="depthsMsg" class="msg" role="status" aria-live="polite"></p>
       </section>
+
+      <!-- The panel: a rail window drops down beside the rail, over the Main screen (which stays where it was, dimmed and inert). It has its title, Back (a step out of a window opened from a window,
+           or out of a window's own path) and Close, the button's tabs, and a body that scrolls inside it. shell.js sizes and places it; every window below is a section in its body. -->
+      <section class="panel" id="panel" role="dialog" aria-labelledby="windowTitle" data-size="narrow" hidden>
+        <div class="panel-head back-bar" id="backBar">
+          <button id="backBtn" type="button" class="btn quiet sm" hidden><svg class="i" aria-hidden="true"><use href="#i-back"/></svg> Back</button>
+          <strong id="windowTitle" tabindex="-1"></strong>
+          <button id="panelClose" type="button" class="panel-x" aria-label="Close this window" title="Close (Esc)"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button>
+        </div>
+        <nav class="slot-tabs" id="slotTabs" aria-label="Tabs in this menu" hidden></nav>
+        <div class="panel-body" id="panelBody">
 
       <!-- The place: the whole of where the character is, with every action here (opened from "All actions") -->
       <section class="view" id="win-place" data-window="The place" hidden aria-labelledby="placeTitle">
@@ -660,6 +665,10 @@
           </dialog>
         </div></div>
       </section>
+
+        </div>
+      </section>
+      <div class="panel-scrim" id="panelScrim" hidden></div>
 
       <!-- Combat (the fight screen), and a dungeon room's question -->
       <section class="view" id="view-combat" hidden aria-labelledby="combatTitle">

@@ -28,12 +28,11 @@
     const top = WG.top();
     let show = 'view-start';
     if (mode === 'create') show = 'view-create';
-    else if (mode === 'play') show = WG.combatActive ? 'view-combat' : (top ? top.id : (WG.inDepths() ? 'view-depths' : 'view-home'));   // a monster underground has the Depths for its Main screen
-    ALL_VIEWS.forEach(id => { $(id).hidden = id !== show; });
+    else if (mode === 'play') show = WG.combatActive ? 'view-combat' : (WG.inDepths() ? 'view-depths' : 'view-home');   // a monster underground has the Depths for its Main screen. A rail window does not replace it: it is a panel over it.
+    const panelId = mode === 'play' && !WG.combatActive && top ? top.id : null;
+    ALL_VIEWS.forEach(id => { $(id).hidden = id !== show && id !== panelId; });
     if (show !== WG.shown) { WG.shown = show; window.scrollTo(0, 0); }   // another view is another page: it starts at the top, not where the last one was scrolled to
-    const inWindow = mode === 'play' && !WG.combatActive && !!top;
-    $('backBar').hidden = !inWindow;
-    $('windowTitle').textContent = inWindow ? $(top.id).getAttribute('data-window') : '';
+    drawPanel(top, panelId);
     // The rail is for the Main screen and the windows; a fight has the page to itself (the top bar stays).
     const railOn = mode === 'play' && !WG.combatActive;
     $('rail').hidden = !railOn;
@@ -48,7 +47,7 @@
     // The Actions window is for World mode (the designers' view): adventure mode keeps it out of More.
     $('moreWorldItem').hidden = !worldOn;
     if (!worldOn && WG.top() && WG.top().id === 'win-menu') WG.stack.length = 0;
-    const onMain = mode === 'play' && !top && !WG.combatActive;
+    const onMain = mode === 'play' && !WG.combatActive;   // the Main screen is on screen, under a panel when a window is open
     $('shell').classList.toggle('main-screen', onMain);
     $('shell').classList.toggle('with-world', !!worldOn && mode === 'play');
     // The recent lines under the page are for the Main screen; the Log window already holds all of them.
@@ -56,6 +55,50 @@
     renderRail();
     measureBar();
   };
+
+  // ---- The panel: a rail window drops down beside the rail, over the Main screen ------------------------------------------------
+  // The Main screen stays drawn under it (not scrolled, not redrawn), inert and dimmed by the scrim; the top bar, the goal line and the rail stay in reach.
+  // Width by window: a list-like window is narrow; the big ones (a figure, a tree, a map, the dungeons, travel) take the area right of the rail, less a strip of dimmed Main to click on.
+  const PANEL_SIZE = {'win-sheet': 'narrow', 'win-menu': 'narrow', 'win-settings': 'narrow', 'win-rest': 'narrow', 'win-wait': 'narrow', 'win-help': 'narrow', 'win-saves': 'narrow',
+    'win-journal-now': 'narrow', 'win-journal-heard': 'narrow', 'win-log': 'narrow', 'win-pack-carried': 'narrow', 'win-pack-orders': 'narrow', 'win-party': 'narrow', 'win-met': 'narrow', 'win-mpack': 'narrow',
+    'win-book': 'mid', 'win-place': 'mid', 'win-lore': 'mid',
+    'win-equip': 'wide', 'win-mutations': 'wide', 'win-tree': 'wide', 'win-species': 'wide', 'win-map': 'wide', 'win-dungeons': 'wide', 'win-travel': 'wide'};
+  const PANEL_W = {narrow: 520, mid: 700};
+  function placePanel() {
+    const p = $('panel'); if (p.hidden) return;
+    const bar = $('topbar').getBoundingClientRect(), area = document.querySelector('.col-main').getBoundingClientRect(), rail = $('rail').getBoundingClientRect();
+    const top = Math.max(0, Math.round(bar.bottom)) + 8, left = Math.round(area.left), full = Math.max(320, Math.round(area.width));
+    const want = p.dataset.size === 'wide' ? Math.min(1000, full - 56) : (PANEL_W[p.dataset.size] || 520);
+    p.style.left = left + 'px'; p.style.top = top + 'px'; p.style.width = Math.max(280, Math.min(want, full, window.innerWidth - left - 8)) + 'px';
+    const s = $('panelScrim'); s.style.left = Math.round(rail.right) + 'px'; s.style.top = Math.max(0, Math.round(bar.bottom)) + 'px';
+  }
+  function drawPanel(top, panelId) {
+    const p = $('panel');
+    p.hidden = !panelId; $('panelScrim').hidden = !panelId;
+    ['view-home', 'view-depths'].forEach(id => { $(id).inert = !!panelId; });   // the Main screen under the panel cannot take focus or clicks
+    if (!panelId) { WG.panelShown = null; return; }
+    p.dataset.size = PANEL_SIZE[panelId] || 'mid';
+    $('windowTitle').textContent = $(panelId).getAttribute('data-window');
+    const hook = WG.windowHooks[panelId];
+    $('backBtn').hidden = !(WG.stack.length > 1 || (hook && hook.back));   // a step back is for a window opened from a window, or a window with a path of its own (the skill book)
+    if (WG.panelShown !== panelId) { WG.panelShown = panelId; $('panelBody').scrollTop = 0; }
+    placePanel();
+  }
+  // How the last input came (a key or a pointer): the panel's title takes focus when a window opens, and it only shows a ring when the open came from the keyboard.
+  document.addEventListener('pointerdown', () => { document.documentElement.dataset.input = 'pointer'; }, true);
+  document.addEventListener('keydown', () => { document.documentElement.dataset.input = 'key'; }, true);
+  window.addEventListener('resize', placePanel);
+  window.addEventListener('scroll', placePanel, {passive: true});
+  if (window.ResizeObserver) new ResizeObserver(placePanel).observe($('topbar'));
+  $('panelClose').addEventListener('click', () => WG.closeAll(true));
+  $('panelScrim').addEventListener('click', () => WG.closeAll(true));
+  // Tab off either end of the panel closes it and goes back to the button that opened it, rather than wandering off behind it.
+  $('panel').addEventListener('keydown', e => {
+    if (e.key !== 'Tab') return;
+    const f = [...$('panel').querySelectorAll('button, a[href], input, select, textarea, summary, [tabindex]')].filter(x => !x.disabled && x.tabIndex >= 0 && x.getClientRects().length && !x.closest('dialog:not([open])'));
+    if (!f.length) return;
+    if ((!e.shiftKey && document.activeElement === f[f.length - 1]) || (e.shiftKey && (document.activeElement === f[0] || document.activeElement === $('panel')))) { e.preventDefault(); WG.closeAll(true); }
+  });
 
   // The top bar sticks to the top and the rail sits under it: the bar's height is a page variable, so the rail and a scrolled-to heading clear it.
   function measureBar() {
@@ -337,13 +380,7 @@
     WG.layout();
   }
   // The same button again: its window is already open, so this goes back to the Main screen.
-  function toMain(focus) {
-    WG.stack.length = 0;
-    WG.layout();
-    if (!focus) return;
-    const h = $('homeTitle').closest('[hidden]') ? $('depthsTitle') : $('homeTitle');
-    if (h && !h.closest('[hidden]')) h.focus({preventScroll: true});
-  }
+  function toMain(focus) { WG.closeAll(focus); }
   function toggleSlot(s, opener, viaKey) {
     const top = WG.top();
     const here = top ? slotFor(top) : null;
@@ -362,7 +399,7 @@
     const hook = WG.windowHooks[tab.win];
     if (hook && hook.open) hook.open();
     WG.layout();
-    const h = document.querySelector('#' + tab.win + ' .window-head');
+    const h = $('windowTitle');
     if (focus && h) h.focus({preventScroll: true});
   }
 
@@ -450,8 +487,26 @@
   $('backBtn').addEventListener('click', () => WG.back());
 
   // ---- Prompts: the System asks, and time waits ------------------------------------------------------------
+  // A prompt that arrives while a panel is open would sit under the scrim, so it is announced in a notice (which draws above the panel) with a Show button: that closes the panel
+  // and moves focus to the prompt. The panel is not closed on its own: the player may be reading. A prompt already waiting when a panel opens raises nothing (the notice came when it arrived).
+  let promptIds = new Set();
+  function announcePrompts(prompts) {
+    const now = new Set(prompts.map(p => p.id));
+    prompts.forEach(p => {
+      if (promptIds.has(p.id) || !WG.top() || WG.combatActive) return;
+      const label = String(p.label || 'Something needs an answer');
+      WG.toast('Waiting for you', label.length > 90 ? label.slice(0, 87) + '...' : label, 'ok', {stay: true, key: 'prompt-' + p.id, button: {label: 'Show', onClick: () => {
+        WG.closeAll(false);
+        const b = $('prompts').querySelector('button[data-prompt]');
+        if (b) { b.scrollIntoView({block: 'center'}); b.focus({preventScroll: true}); }
+      }}});
+    });
+    promptIds.forEach(id => { if (!now.has(id)) document.querySelectorAll('#toasts [data-key="prompt-' + id + '"]').forEach(x => x.remove()); });   // answered: its notice goes
+    promptIds = now;
+  }
   function renderPrompts(prompts) {
     const box = $('prompts');
+    announcePrompts(prompts);
     if (!prompts.length) { box.innerHTML = ''; return; }
     box.innerHTML = '<div class="alert window hot"><div class="in"><p class="src lab">' + WG.icon('alert') + 'System</p><h3>Choose</h3>' +
       '<p class="hint">Time waits until you answer.</p>' +

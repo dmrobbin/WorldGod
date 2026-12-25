@@ -35,16 +35,10 @@
 
   // ---- Status -----------------------------------------------------------------------------------------------------
   function drawStatus(s) {
-    const c = s.character, n = WG.liveNumbers(s.numbers), box = $('mainStatus');   // live: during a fight, HP and MP follow the played event
-    const xpSpan = n.xp.next == null ? 1 : n.xp.next - n.xp.level_start;
+    const n = WG.liveNumbers(s.numbers), box = $('mainStatus');   // live: during a fight, HP and MP follow the played event
     const toNext = n.xp.to_next == null ? 'Top level' : Math.round(n.xp.to_next * 10) / 10 + ' xp to level ' + (n.level + 1);
-    box.innerHTML =
-      '<p class="status-name"><b>' + esc(c.name) + '</b> <span class="muted">' + esc(WG.kindText(c)) + ' · level ' + esc(n.level) +
-      ' · rank ' + esc(n.rank) + '</span></p>' +
-      WG.meter('HP', 'Hit points', 'hp', n.hp.now, n.hp.max, 'heart') +
-      WG.meter('MP', 'Mana', 'mp', n.mp.now, n.mp.max, 'drop') +
-      WG.meter('XP', 'Experience into this level', 'xp', n.xp.now - n.xp.level_start, xpSpan, 'diamond') +
-      '<p class="status-foot"><span><b class="num">' + esc(WG.purse(n.coin)) + '</b> coin</span><span class="muted">' + esc(toNext) + '</span></p>';
+    // The name, kind, level, rank, hit points, mana and experience are in the top bar; what the bar does not say is here: the next level, and a monster's coin (a human's is in the bar).
+    box.innerHTML = '<p class="status-foot">' + (WG.isMonster() ? '<span><b class="num">' + esc(WG.purse(n.coin)) + '</b> coin</span>' : '') + '<span class="muted">' + esc(toNext) + '</span></p>';
   }
 
   // ---- Where you are ----------------------------------------------------------------------------------------------

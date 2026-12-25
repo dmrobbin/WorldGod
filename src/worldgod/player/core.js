@@ -186,7 +186,9 @@
   }
   window.addEventListener('resize', placeToasts);
   window.addEventListener('scroll', placeToasts, {passive: true});
-  WG.toast = function (title, text, kind) {
+  // opts: {stay: true} keeps the notice until it is closed; {button: {label, onClick}} adds a button to it; {key} replaces an earlier notice with the same key.
+  WG.toast = function (title, text, kind, opts) {
+    opts = opts || {};
     placeToasts();
     const box = $('toasts');
     const el = document.createElement('div');
@@ -195,10 +197,16 @@
     el.innerHTML = '<div class="in"><button type="button" class="x" aria-label="Dismiss notice">' + WG.icon('close') + '</button>' +
       '<p class="src lab">' + WG.icon('alert') + (kind === 'err' ? 'Problem' : 'System') + '</p><h3>' + esc(title) + '</h3>' +
       (text ? '<p>' + esc(text) + '</p>' : '') + '</div>';
+    if (opts.key) { el.dataset.key = opts.key; box.querySelectorAll('[data-key]').forEach(x => { if (x.dataset.key === opts.key) x.remove(); }); }
+    if (opts.button) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sm sys'; b.textContent = opts.button.label;
+      b.addEventListener('click', () => { el.remove(); opts.button.onClick(); });
+      el.querySelector('.in').appendChild(b);
+    }
     box.appendChild(el);
     let timer = null;
     const close = () => { clearTimeout(timer); el.remove(); };
-    const arm = () => { clearTimeout(timer); timer = setTimeout(close, kind === 'err' ? 12000 : 6000); };
+    const arm = () => { clearTimeout(timer); if (!opts.stay) timer = setTimeout(close, kind === 'err' ? 12000 : 6000); };
     el.querySelector('.x').addEventListener('click', close);
     el.addEventListener('mouseenter', () => clearTimeout(timer));
     el.addEventListener('focusin', () => clearTimeout(timer));
@@ -263,9 +271,8 @@
     WG.stack.push({id: id, opener: opener || document.activeElement});
     const hook = WG.windowHooks[id];
     if (hook && hook.open) hook.open();
-    WG.layout();
-    window.scrollTo(0, 0);
-    const heading = document.querySelector('#' + id + ' .window-head');
+    WG.layout();   // the window is a panel over the Main screen: the page is not scrolled, the panel starts at its own top
+    const heading = $('windowTitle');   // the panel's title is the heading focus goes to (the window's own heading is hidden in the panel)
     if (heading) heading.focus({preventScroll: true});
   };
   WG.back = function () {
@@ -282,7 +289,15 @@
     else { const t = $('homeTitle'); if (t && !t.closest('[hidden]')) t.focus({preventScroll: true}); }
     return true;
   };
-  WG.closeAll = function () { WG.stack.length = 0; WG.layout(); };
+  // Closes every window (the X, a click on the dimmed Main screen, the rail button again). With `focus`, focus goes back to the button the first window was opened from.
+  WG.closeAll = function (focus) {
+    const o = WG.stack.length ? WG.stack[0].opener : null;
+    WG.stack.length = 0;
+    WG.layout();
+    if (!focus) return;
+    if (o && document.body.contains(o) && o.getClientRects().length) o.focus({preventScroll: true});
+    else { const h = $('homeTitle').closest('[hidden]') ? $('depthsTitle') : $('homeTitle'); if (h && !h.closest('[hidden]')) h.focus({preventScroll: true}); }
+  };
 
   // Esc closes the top thing, one step per press: a dialog, then the More sheet (shell.js), then the top window (a window with its own inner step,
   // the skill book's path or a help topic, steps out of that first). On Main with nothing open it does nothing: it never walks the character.
