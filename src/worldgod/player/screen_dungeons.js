@@ -75,7 +75,7 @@
     const shown = ordered.filter(c => !f || (c.name + ' ' + c.cls).toLowerCase().indexOf(f) >= 0);
     $('companionList').innerHTML = d.companions.length
       ? (shown.length ? shown.map(c => '<label class="choice"><input type="checkbox" data-fkey="c:' + esc(c.id) + '" value="' + esc(c.id) + '"' + (chosenCompanions.has(c.id) ? ' checked' : '') + (c.away ? ' disabled' : '') + '>' +
-        '<span class="t"><b>' + esc(c.name) + '</b><small>' + esc(WG.pretty(c.cls)) + (c.rank ? ' · rank ' + esc(c.rank) : '') + ' · ' + esc(companionState(c)) + '</small>' + WG.fitLine(c) + '</span></label>').join('')
+        '<span class="t"><b>' + esc(c.name) + '</b><small>' + esc(WG.pretty(c.cls)) + (c.rank ? ' · rank ' + esc(c.rank) : '') + ' · ' + esc(companionState(c)) + '</small>' + WG.growthStrip(c.growth) + WG.fitLine(c) + '</span></label>').join('')
         : '<p class="row-plain muted">No one matches. Clear the search to see everyone.</p>')
       : WG.empty('No one here can go with you', 'People you have met can go with you, and the guild hall keeps a roster of fighters you can choose from.');
     $('companionList').classList.toggle('scroll', d.companions.length > 0);

@@ -18,6 +18,7 @@
       (p.level_now > p.level_after ? ', from level ' + esc(p.level_now) + '. Your level resets.' : '. You are already at this level or below.') + '</p>');
     rows.push('<p>You keep ' + esc(p.stats_kept) + ' percent of your stats.' +
       (p.gear_stowed ? ' ' + esc(p.gear_stowed) + ' worn piece' + (p.gear_stowed === 1 ? ' is' : 's are') + ' put away.' : '') + '</p>');
+    if (p.growth) rows.push('<p class="class-growth"><span class="lab">Growth</span> ' + WG.growthStrip(p.growth, p.growth_now) + '</p>');
     if (p.trained_in && p.trained_in.length) rows.push('<p class="muted">Trained in ' + esc(p.trained_in.join(', ')) + '.</p>');
     if (p.gear_line) rows.push('<p class="reason">' + esc(p.gear_line) + '</p>');
     if (p.blessing === 'kept') rows.push('<p>Your blessing is kept.</p>');

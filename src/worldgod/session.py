@@ -1204,7 +1204,8 @@ def dungeon_options(player_id: str) -> dict:
         entry["party"] = need
     here_rule = scope_for(world, person, "companion") == "place"
     known_people = knowledge.known_people(world, content, person)
-    companions = [{"id": o.id, "name": o.name, "cls": o.cls, "follows": o.id in follows,
+    from .playerview import growth_grades
+    companions = [{"id": o.id, "name": o.name, "cls": o.cls, "growth": growth_grades(content, o), "follows": o.id in follows,
                    "here": party.arrives_in(world, o.id) == 0 and ((o.site, o.place) == (person.site, person.place) if here_rule else True),
                    "coming": party.arrives_in(world, o.id) > 0, "arrives_in": party.arrives_in(world, o.id), **party.fit(content, person, o)}
                   for o in sorted(world.npcs.values(), key=lambda p: (p.id not in follows, party.closeness_key(person, p)))
@@ -1666,6 +1667,7 @@ def character_of_player(world, player_id: str):
 def claimable(limit: int = 30) -> list[dict]:
     """People the player could take up: unclaimed humans in the realm, by name."""
     from .rules import is_human
+    from .playerview import growth_grades
     world, content = current()
     if world is None:
         return []
@@ -1673,7 +1675,7 @@ def claimable(limit: int = 30) -> list[dict]:
     for person in sorted(world.npcs.values(), key=lambda p: p.id):
         if person.controlled_by or not is_human(world, person) or person.hidden:
             continue
-        out.append({"id": person.id, "name": person.name, "cls": person.cls, "region": person.region,
+        out.append({"id": person.id, "name": person.name, "cls": person.cls, "growth": growth_grades(content, person), "region": person.region,
                     "region_name": world.regions[person.region].name if person.region in world.regions else person.region})
         if len(out) >= limit:
             break

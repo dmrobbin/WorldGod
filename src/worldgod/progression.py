@@ -174,12 +174,14 @@ def class_tree(content, cls_name: str, person=None, world=None) -> dict:
     none, and the skill trees of other classes are visible by decision G6-7), so nothing is "???"."""
     from .codex import _prereq_text
 
+    from .playerview import class_growth
+
     def node(cid: str, seen: frozenset) -> dict:
         spec = content.classes[cid]
         pre = spec.get("prerequisites") or {}
         out = {"id": cid, "label": class_label(cid), "tier": spec.get("tier", "basic"), "description": spec.get("description", ""),
                "needs": [{"class": c, "level": lv, "text": f"{class_label(c)} {lv}"} for c, lv in (pre.get("classes") or {}).items()],
-               "requires": _prereq_text(content, pre) if pre else []}
+               "requires": _prereq_text(content, pre) if pre else [], "growth": class_growth(content, cid)}
         if person is not None and world is not None:
             gaps = prerequisite_gaps(world, person, cid)
             out.update(current=(person.cls == cid), qualifies=(person.cls != cid and not gaps), gaps=[g["label"] for g in gaps])
@@ -198,6 +200,7 @@ def preview(world, content, person, cls_name: str) -> dict:
     {"cls", "label", "description", "level_now", "level_after", "stats_kept" (percent), "gear_stowed" (count), "trained_in" (words), "gear_line" (what the empty hands mean, or ''), "blessing", "archetype"
     (the work they would be given), "changes" (classes changed so far)}. Reads only."""
     from .gear import trained_lines, worn_items
+    from .playerview import class_growth, growth_grades
     spec = content.classes[cls_name]
     reclass = getattr(person, "reclasses", 0) + 1
     return {"cls": cls_name, "label": cls_name.replace("_", " "), "description": spec.get("description", ""),
@@ -205,6 +208,7 @@ def preview(world, content, person, cls_name: str) -> dict:
             "stats_kept": round(retained_share(content, reclass) * 100), "gear_stowed": len(worn_items(world, person.id)),
             "blessing": blessing_after(world, person, cls_name), "archetype": spec.get("archetype", person.archetype),
             "changes": getattr(person, "reclasses", 0), "tree": class_tree(content, cls_name, person, world),
+            "growth": class_growth(content, cls_name), "growth_now": growth_grades(content, person),   # how fast each stat would grow, against how it grows now
             "trained_in": trained_lines(content, spec), "gear_line": _hands_line(content, spec, len(worn_items(world, person.id))),
             **verbs_changed(content, person, spec.get("archetype", person.archetype))}
 

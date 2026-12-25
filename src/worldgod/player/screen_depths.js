@@ -198,6 +198,7 @@
     if (cost) costRows(c, cost).forEach(r => rows.push(r));
     else if (c.biomass_spent) rows.push(['Bio-mass spent', String(c.biomass_spent)]);
     rows.push(['Stats', stats.length ? stats.map(x => x.stat + ' ' + x.before + ' → ' + x.after + ' (' + sign(x.delta) + ')').join(', ') : 'none change on this path']);
+    if (c.growth) rows.push(['Growth', WG.growthStrip(c.growth, c.growth_before), true]);   // html: the grade chips
     if (c.armour) rows.push(['Armour', sign(c.armour)]);
     if (wake) {
       rows.push(['Hit points', wake.hp.before + ' → ' + wake.hp.after]);
@@ -207,7 +208,7 @@
     if (c.slots_closed.length) rows.push(['Slots you no longer have', c.slots_closed.join(', ')]);
     if (c.parts_moved.length) rows.push(['Parts that moved', c.parts_moved.map(m => m.part + ': ' + m.from + ' → ' + m.to).join('; ')]);
     if ((c.parts_stray || []).length) rows.push(['Parts with no slot now', c.parts_stray.map(m => m.part + ' (was ' + m.slot + ')').join('; ') + '. They still work in a fight.']);
-    return '<dl class="facts" aria-label="What changes">' + rows.map(r => '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>').join('') + '</dl>' +
+    return '<dl class="facts" aria-label="What changes">' + rows.map(r => '<dt>' + esc(r[0]) + '</dt><dd>' + (r[2] ? r[1] : esc(r[1])) + '</dd>').join('') + '</dl>' +
       '<h4 class="cmd-group-t">Parts you grow</h4>' + (c.parts.length ? '<ul class="dp-grown">' + c.parts.map(o => '<li>' + partLine(o) + '</li>').join('') + '</ul>' : '<p class="hint">No part can be grown on this path.</p>') +
       '<h4 class="cmd-group-t">Skills you gain</h4>' + (c.skills_gained.length ? '<ul class="cc-abilities">' + c.skills_gained.map(skillLine).join('') + '</ul>' : '<p class="hint">None.</p>') +
       (c.skills_lost.length ? '<h4 class="cmd-group-t">Skills you lose</h4><ul class="cc-abilities">' + c.skills_lost.map(skillLine).join('') + '</ul>' : '');

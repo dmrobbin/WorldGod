@@ -330,6 +330,7 @@ def _row(world, content, m, full: bool) -> dict:
     from .healing import wounds
     from .mana import pool
     from . import monster_player
+    from .playerview import growth_grades
     hp, most = wounds(world, m)
     stage = monsters.current_stage(content, m) or {}
     row = {"id": m.id, "name": m.name, "line": m.monster_line, "line_label": monster_player.line_label(content, m.monster_line), "stage": m.stage,
@@ -341,7 +342,7 @@ def _row(world, content, m, full: bool) -> dict:
         nxt = next((c for c in sp["choices"]), None)
         row.update({"row": sp["row"], "description": sp["description"], "xp": round(m.xp), "biomass": round(m.biomass, 1), "evolutions": sp["evolutions"],
                     "parts": parts, "skills": [{"label": s["label"], "description": s["description"], "learned": s["learned"], "level": s["level"]} for s in sp["skills"] if s["learned"]],
-                    "stats": {k: round(v, 1) for k, v in m.stats.items()},
+                    "stats": {k: round(v, 1) for k, v in m.stats.items()}, "growth": growth_grades(content, m),
                     "next": ({"label": nxt["label"], "ready": nxt["ready"], "missing": nxt["missing"]} if nxt else None)})
     return row
 

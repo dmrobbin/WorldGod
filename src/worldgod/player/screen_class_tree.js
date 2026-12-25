@@ -57,6 +57,7 @@
       if (n.current) rows.push('<dt>You</dt><dd>' + esc(W.hereLong) + '</dd>');
       else if (n.qualifies) rows.push('<dt>You</dt><dd class="ct-ok">You qualify now.</dd>');
       else if (n.gaps && n.gaps.length) rows.push('<dt>You lack</dt><dd>' + n.gaps.map(g => esc(g.replace(/^Needs /, ''))).join('<br>') + '</dd>');
+      if (n.growth) rows.push('<dt>Growth</dt><dd>' + WG.growthStrip(n.growth) + '</dd>');
       if (n.children.length) rows.push('<dt>Leads to</dt><dd>' + n.children.map(k => esc(k.label)).join(', ') + '</dd>');
       return '<h5 class="ct-dh">' + esc(n.label) + ' <span class="tag dim">' + esc(tierOf(n)) + '</span></h5>' +
         (n.description ? '<p class="ct-dd">' + esc(n.description) + '</p>' : '') + '<dl class="ct-facts">' + rows.join('') + '</dl>';

@@ -21,7 +21,7 @@
     WG.keepFocus($('peopleList'), () => {
       $('peopleList').innerHTML = people.length
         ? (shown.length ? shown.map(p => '<li><button type="button" class="row-btn no-icon" data-npc="' + esc(p.id) + '" data-fkey="' + esc(p.id) + '">' +
-          '<span class="t"><b>Take up ' + esc(p.name) + '</b><small>' + esc(WG.pretty(p.cls)) + ', ' + esc(p.region_name || '') + '</small></span>' +
+          '<span class="t"><b>Take up ' + esc(p.name) + '</b><small>' + esc(WG.pretty(p.cls)) + ', ' + esc(p.region_name || '') + '</small>' + WG.growthStrip(p.growth) + '</span>' +
           '<span class="go"><span class="txt">Take up</span>' + WG.icon('next') + '</span></button></li>').join('')
           : '<li class="row-plain muted">No one matches. Clear the search to see everyone.</li>')
         : '<li class="row-plain muted">Nobody is free to take up.</li>';

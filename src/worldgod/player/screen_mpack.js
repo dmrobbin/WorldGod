@@ -34,7 +34,8 @@
       '<span class="mp-tags">' + WG.tag('Rank ' + m.rating) + (m.line_label && m.line_label !== m.stage_label ? WG.tag(m.line_label) : '') + (m.hurt ? WG.tag('Hurt', 'foe') : '') + '</span></div>' +
       WG.meter('HP', 'Hit points', 'hp', m.hp, m.max_hp, 'heart') + WG.meter('MP', 'Mana', 'mp', m.mp, m.max_mp, 'drop') +
       '<p class="mp-facts"><span>Experience <b class="num">' + esc(m.xp) + '</b></span><span>Bio-mass <b class="num">' + esc(m.biomass) + '</b></span><span>Stands <b>' + esc(m.row === 'back' ? 'in the back' : 'in the front') +
-      '</b></span><span>Evolutions <b class="num">' + esc(m.evolutions) + '</b></span></p>' + next +
+      '</b></span><span>Evolutions <b class="num">' + esc(m.evolutions) + '</b></span></p>' +
+      (m.growth ? '<p class="mp-growth"><span class="lab">Growth</span> ' + WG.growthStrip(m.growth) + '</p>' : '') + next +
       '<details class="mp-more"><summary>Parts (' + (m.parts || []).length + ')</summary>' + parts + '</details>' +
       '<details class="mp-more"><summary>Skills (' + (m.skills || []).length + ')</summary>' + skills + '</details>' + actions + '</li>';
   }

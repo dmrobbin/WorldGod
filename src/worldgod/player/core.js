@@ -89,6 +89,17 @@
     const said = 'growth grade ' + s.grade + ', about ' + s.rate + ' a level';
     return '<span class="tag dim grow-' + WG.esc(s.grade) + '" title="Grows about ' + WG.esc(s.rate) + ' a level" aria-label="' + WG.esc(said) + '">' + WG.esc(s.grade) + '</span>';
   };
+  // Every stat's growth grade in one line ("STR B  DEX C  ..."), for a card or a picker: a class, a monster stage, another character. With `before`
+  // (the grades now), a stat whose grade would change shows both ("CON C → B") and is marked, so the eye goes to what a choice changes.
+  WG.STAT_KEYS = ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA'];
+  WG.growthStrip = function (g, before) {
+    if (!g) return '';
+    const items = WG.STAT_KEYS.filter(k => g[k]).map(k => {
+      const was = before && before[k] && before[k].grade !== g[k].grade ? before[k] : null;
+      return '<span class="gs' + (was ? ' is-changed' : '') + '"><span class="gs-k">' + k + '</span>' + (was ? WG.growthTag(was) + '<span class="gs-to" aria-label="becomes">→</span>' : '') + WG.growthTag(g[k]) + '</span>';
+    });
+    return items.length ? '<span class="grow-strip">' + items.join('') + '</span>' : '';
+  };
   // A player's monster is underground until it has beaten the last warden (state.depths, depths.view); the Depths view stays up until the emergence screen has been read.
   WG.isBelow = function () { const d = WG.state && WG.state.depths; return !!(d && !d.emerged); };
   WG.inDepths = function () { const d = WG.state && WG.state.depths; return !!(d && (!d.emerged || !d.told)); };

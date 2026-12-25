@@ -185,10 +185,25 @@ def growth_grades(content, person) -> dict:
     """How fast each stat grows a level, as the F to A grade a class sheet uses: {stat: {"grade", "rate"}}. Read from what a level-up actually grows on
     (monsters.person_growth_class: a human's class, a monster's category times its stage's scale). A monster's rate often falls between two letters
     (B times 0.812 is 0.81 a level); it shows as the nearest letter on a ratio scale, and "rate" carries the exact number."""
-    import math
     from .monsters import person_growth_class
+    return grade_rows(content, person_growth_class(content, person).get("grades") or {})
+
+
+def class_growth(content, cid: str) -> dict:
+    """growth_grades for a class someone might take (the creation cards, the class tree, a lesson's preview)."""
+    return grade_rows(content, (content.classes.get(cid) or {}).get("grades") or {})
+
+
+def stage_growth(content, line_id: str, stage_id: str) -> dict:
+    """growth_grades for a monster stage (the create cards, the evolution tree, the evolve screen): its category's letters times the stage's scale."""
+    from .monsters import growth_class
+    return grade_rows(content, growth_class(content, content.classes["brood_spawn"], line_id, stage_id).get("grades") or {})
+
+
+def grade_rows(content, grades: dict) -> dict:
+    """{stat: {"grade", "rate"}} from a grade table whose values are letters or rates (see growth_grades)."""
+    import math
     rates = content.config["character"]["grade_rate"]
-    grades = person_growth_class(content, person).get("grades") or {}
     out = {}
     for stat in STATS:
         g = grades.get(stat)

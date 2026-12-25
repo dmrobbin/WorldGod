@@ -192,6 +192,12 @@ input[type="checkbox"] { width: 20px; height: 20px; margin: 0; accent-color: var
 .tag.foe { border-color: var(--danger); color: var(--danger); }
 .tag.done { border-color: var(--good); color: var(--good); }
 .tag.dim { border-color: var(--line); color: var(--muted); }
+.grow-strip { display: inline-flex; flex-wrap: wrap; gap: 4px var(--s3); align-items: center; }
+.grow-strip .gs { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.grow-strip .gs-k { font: 600 var(--fs-label)/1.4 var(--mono); letter-spacing: var(--track-label); color: var(--muted); }
+.grow-strip .gs.is-changed .gs-k { color: var(--ink); }
+.grow-strip .gs-to { color: var(--muted); font-size: var(--fs-label); }
+.t > .grow-strip, .mp-growth, .class-growth { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); margin-top: 4px; }
 .tag.grow-A, .tag.grow-B { border-color: var(--line-hi); color: var(--accent); }   /* a stat's growth grade (WG.growthTag): the fast-growing ones stand out */
 .tag .i { width: .95em; height: .95em; }
 

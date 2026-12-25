@@ -297,9 +297,10 @@ def starting_cards(content) -> dict:
             if skill["level"] <= START_LEVEL:
                 abilities.append({"id": skill["id"], "label": skill["label"], "kind": skill["kind"], "level": skill["level"],
                                   "description": skill["description"], "needs": weapon_line(content, skill["id"])})
+        from .playerview import class_growth
         cards.append({"id": cid, "label": info["label"], "description": info["description"], "tier": info["tier"], "family": info["family"],
                       "role": upfirst((spec.get("archetype") or "").replace("_", " ")), "wears": list(info["proficient"]),
-                      "avoids": [c.replace("_", " ") for c in info["forbidden"]], "strengths": [stat for stat, _ in grades[:2]], "kit": kit, "kit_detail": kit_detail,
+                      "avoids": [c.replace("_", " ") for c in info["forbidden"]], "strengths": [stat for stat, _ in grades[:2]], "growth": class_growth(content, cid), "kit": kit, "kit_detail": kit_detail,
                       "abilities": abilities, "default": cid == cfg["start_class"], "tree": class_tree(content, cid)})
     gear_cfg = content.config["gear"]
     untrained = (f"Anything else can be used, but a weapon you are not trained in counts for {round(gear_cfg['unskilled_weapon'] * 100)} percent of its worth "

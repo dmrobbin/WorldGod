@@ -21,6 +21,7 @@
   function cardHtml(c) {
     const facts = [];
     if ((c.strengths || []).length) facts.push('<dt>Strengths</dt><dd>' + esc(c.strengths.join(', ')) + '</dd>');
+    if (c.growth) facts.push('<dt>Growth</dt><dd>' + WG.growthStrip(c.growth) + '</dd>');
     if ((c.kit_detail || []).length) facts.push('<dt>Starting kit</dt><dd><ul class="cc-kit">' + c.kit_detail.map(k => '<li>' + esc(k.label) +
       (k.family || k.hands >= 2 ? ' <small class="muted">· ' + esc([k.family, k.hands >= 2 ? 'two-handed' : ''].filter(Boolean).join(', ')) + '</small>' : '') +
       (k.trait ? ' <small class="muted">· ' + esc(k.trait) + '</small>' : '') + '</li>').join('') + '</ul></dd>');
@@ -44,6 +45,7 @@
     const facts = [];
     if ((m.categories || []).length) facts.push('<dt>What it is</dt><dd>' + esc(m.categories.join(', ')) + '</dd>');
     if ((m.strengths || []).length) facts.push('<dt>Strengths</dt><dd>' + esc(m.strengths.join(', ')) + '</dd>');
+    if (m.growth) facts.push('<dt>Growth</dt><dd>' + WG.growthStrip(m.growth) + '</dd>');
     if ((m.slots || []).length) facts.push('<dt>Body</dt><dd>' + esc(m.slots.map(s => s.label).join(', ')) + '</dd>');
     if ((m.ends || []).length) facts.push('<dt>It can become</dt><dd>' + esc(m.ends.join(', ')) + '</dd>');
     const abilities = m.abilities || [];

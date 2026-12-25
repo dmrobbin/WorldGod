@@ -154,12 +154,14 @@ def tree_of(content, line_id: str, index: int = 0, person=None, cycle: int = 0, 
     "requires": [], "children", "current", "qualifies", "gaps"}, and for the root also {"root", "target", "advanced" (whether any stage follows), "nodes"}. A stage's `tier` is basic at the
     root, advanced one step down and epic below that (the page folds a long tree by it). With a person, the stage they are at is marked `current` and a stage they could
     evolve into now `qualifies`; `gaps` lists what a stage still needs."""
+    from .playerview import stage_growth
     line = content.monsters[line_id]
     stage = line["stages"][index]
     key = f"{line_id}/{stage['id']}"
     needs = needs_of(content, None, stage, cycle)
     node = {"id": key, "label": f"{_label(stage.get('label', stage['id']))} ({stage.get('rating', '?')})", "tier": ("basic", "advanced", "epic")[min(depth, 2)],
-            "description": stage.get("description", ""), "needs": [{"text": n["text"]} for n in needs], "requires": [], "children": [], "rating": stage.get("rating", "")}
+            "description": stage.get("description", ""), "needs": [{"text": n["text"]} for n in needs], "requires": [], "children": [], "rating": stage.get("rating", ""),
+            "growth": stage_growth(content, line_id, stage["id"])}
     if person is not None:
         here = getattr(person, "monster_line", "") == line_id and getattr(person, "stage", "") == stage["id"]
         node["current"] = here
@@ -242,6 +244,7 @@ def _line_stages(content, line_id: str) -> list[tuple]:
 def cards(content) -> dict:
     """What the create screen shows for each line a player may begin as: {"default", "monsters": [card]}. A card: {"id", "label", "description", "stage", "rating", "categories",
     "strengths" (its best stats), "slots" ([{"id", "label"}] the body it starts with), "abilities" (the stage's skills), "tree", "parts" (what it can grow, by slot), "ends" (the top stage)}."""
+    from .playerview import stage_growth
     out = []
     for line_id in starting_lines(content):
         line = content.monsters[line_id]
@@ -254,7 +257,7 @@ def cards(content) -> dict:
         out.append({"id": line_id, "label": _label(first.get("label", first["id"])), "line_label": line_label(content, line_id), "description": line.get("description", ""),
                     "stage": _label(first.get("label", first["id"])), "rating": first.get("rating", ""), "family": line.get("family", ""),
                     "categories": [_label(c) for c in monsters.categories_of(content, line_id, first["id"])],
-                    "strengths": [stat for stat, _ in ranked[:2]],
+                    "strengths": [stat for stat, _ in ranked[:2]], "growth": stage_growth(content, line_id, first["id"]),
                     "slots": [{"id": s, "label": monsters.slot_label(content, s)} for s in body],
                     "abilities": skill_rows(content, first), "tree": tree,
                     "parts": parts_of_line(content, line_id),
@@ -570,6 +573,7 @@ def _slot_words(content, person) -> list[str]:
 def _changes(world, content, before, after, made: list[dict]) -> dict:
     """What an evolution changed, from a monster before it and the same after: the stage, the stats, the skills gained and lost, the parts grown, the slots opened or closed and the parts that moved to another."""
     from .monsters import armour_from_growth
+    from .playerview import growth_grades
     old_stage, new_stage = _stage_of(content, before), _stage_of(content, after)
     stats = [{"stat": s, "before": round(before.stats.get(s, 0.0), 1), "after": round(after.stats.get(s, 0.0), 1), "delta": round(after.stats.get(s, 0.0) - before.stats.get(s, 0.0), 1)} for s in STATS]
     gained = [sid for sid in after.skills if sid not in before.skills]
@@ -587,7 +591,7 @@ def _changes(world, content, before, after, made: list[dict]) -> dict:
     return {"from": {"line": before.monster_line, "line_label": line_label(content, before.monster_line), "stage": before.stage, "stage_label": species_name(content, before), "rating": old_stage.get("rating", "")},
             "to": {"line": after.monster_line, "line_label": line_label(content, after.monster_line), "stage": after.stage, "stage_label": species_name(content, after), "rating": new_stage.get("rating", "")},
             "line_changed": before.monster_line != after.monster_line,
-            "stats": stats, "armour": round(armour_from_growth(content, after) - armour_from_growth(content, before), 2),
+            "stats": stats, "growth_before": growth_grades(content, before), "growth": growth_grades(content, after), "armour": round(armour_from_growth(content, after) - armour_from_growth(content, before), 2),
             "biomass_spent": round(before.biomass - after.biomass, 1),
             "skills_gained": [skill(s) for s in gained], "skills_lost": [skill(s) for s in lost],
             "parts": made, "slots_opened": [s for s in new_slots if s not in old_slots], "slots_closed": [s for s in old_slots if s not in new_slots], "parts_moved": moved,
