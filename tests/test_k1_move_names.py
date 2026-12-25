@@ -131,7 +131,7 @@ def test_a_swordsmans_sword_strike_is_named_sword_strike_in_the_seat_view_and_th
     hero, _ = creation.make_into(world, content, {"name": "Tess", "classes": ["swordsman"], "level": 5, "gear": GEAR}, "p1-character-x", "capital", player_id=PLAYER)
     assert "sword_strike" in hero.skills
     c = combatant_of_person(world, hero)
-    assert c.ability_names["power_strike"] == "Sword Strike"
+    assert c.ability_names["sword_strike"] == "Sword Strike"
     foe = copy.deepcopy(c)
     foe.key, foe.side, foe.name = "dummy", "foes", "Dummy"
     foe.max_hp = foe.hp = 300.0
@@ -188,3 +188,15 @@ def test_an_upgrade_that_replaces_a_skill_gives_a_different_move(base):
                 if old in skills and sk["kind"] == "active" and skills[old].get("ability") == sk.get("ability"):
                     bad.append((lid, sk["id"], old))
     assert bad == []
+
+
+# --- F1/F4: a class skill is its own move ---------------------------------------------------------------------------------------------------
+
+def test_no_class_skill_shares_an_ability_with_another_skill(base):
+    """Two skills on one ability show as one move in a fight. A class skill has its own ability, named after it; only monster skills may share one among themselves."""
+    users: dict = {}
+    for sid, sk in base.skills.items():
+        if sk.get("ability"):
+            users.setdefault(sk["ability"], []).append(sid)
+    shared = {a: ids for a, ids in users.items() if len(ids) > 1 and any(base.skills[i].get("class") for i in ids)}
+    assert shared == {}, shared

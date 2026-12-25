@@ -1498,7 +1498,7 @@ sacred_word:
     mp: 3
   effects:
     spend_mp: 3
-    ability_hit: mend
+    ability_hit: sacred_word
   target: hostile_in_region
 shrine_mend:
   label: used shrine mend on {target}
@@ -1573,7 +1573,7 @@ benediction_rite:
     mp: 5
   effects:
     spend_mp: 5
-    ability_hit: benediction
+    ability_hit: benediction_rite
   target: hostile_in_region
 inquisitors_inquiry:
   label: used inquisition on {target}
@@ -1768,7 +1768,7 @@ blessed_mend:
     mp: 3
   effects:
     spend_mp: 3
-    ability_hit: mend
+    ability_hit: blessed_mend
   target: hostile_in_region
 purge_word:
   label: used purge word on {target}
@@ -1843,7 +1843,7 @@ saints_blessing:
     mp: 5
   effects:
     spend_mp: 5
-    ability_hit: benediction
+    ability_hit: saints_blessing
   target: hostile_in_region
 final_judgment:
   label: used final judgment on {target}
@@ -1874,7 +1874,7 @@ sword_strike:
     mp: 3
   effects:
     spend_mp: 3
-    ability_hit: power_strike
+    ability_hit: sword_strike
   target: hostile_in_region
 pike_thrust:
   label: used pike thrust on {target}
@@ -1922,7 +1922,7 @@ brawlers_shove:
     mp: 2
   effects:
     spend_mp: 2
-    ability_hit: shove
+    ability_hit: brawlers_shove
   target: hostile_in_region
 brawlers_crushing_shove:
   label: used brawler's crushing shove on {target}
@@ -1938,7 +1938,7 @@ brawlers_crushing_shove:
     mp: 4
   effects:
     spend_mp: 4
-    ability_hit: crushing_shove
+    ability_hit: brawlers_crushing_shove
   target: hostile_in_region
 skirmishers_cut:
   label: used skirmisher's cut on {target}
@@ -1954,7 +1954,7 @@ skirmishers_cut:
     mp: 2
   effects:
     spend_mp: 2
-    ability_hit: quick_knife
+    ability_hit: skirmishers_cut
   target: hostile_in_region
 skirmishers_ambush:
   label: used skirmisher's ambush on {target}
@@ -1970,7 +1970,7 @@ skirmishers_ambush:
     mp: 3
   effects:
     spend_mp: 3
-    ability_hit: ambush
+    ability_hit: skirmishers_ambush
   target: hostile_in_region
 duellists_thrust:
   label: used duellist's thrust on {target}
@@ -1986,7 +1986,7 @@ duellists_thrust:
     mp: 2
   effects:
     spend_mp: 2
-    ability_hit: quick_knife
+    ability_hit: duellists_thrust
   target: hostile_in_region
 stranglehold:
   label: used stranglehold on {target}
@@ -2018,7 +2018,7 @@ reavers_cut:
     mp: 2
   effects:
     spend_mp: 2
-    ability_hit: raid_cut
+    ability_hit: reavers_cut
   target: hostile_in_region
 reavers_sweep:
   label: used reaver's sweep on {target}
@@ -2034,7 +2034,7 @@ reavers_sweep:
     mp: 2
   effects:
     spend_mp: 2
-    ability_hit: scythe_swing
+    ability_hit: reavers_sweep
   target: hostile_in_region
 sentinels_bash:
   label: used sentinel's bash on {target}
@@ -2082,7 +2082,7 @@ blademasters_strike:
     mp: 4
   effects:
     spend_mp: 4
-    ability_hit: master_strike
+    ability_hit: blademasters_strike
   target: hostile_in_region
 blade_storm:
   label: used blade storm on {target}
@@ -2098,7 +2098,7 @@ blade_storm:
     mp: 3
   effects:
     spend_mp: 3
-    ability_hit: power_strike
+    ability_hit: blade_storm
   target: hostile_in_region
 halberd_thrust:
   label: used halberd thrust on {target}
@@ -2114,7 +2114,7 @@ halberd_thrust:
     mp: 2
   effects:
     spend_mp: 2
-    ability_hit: pike_thrust
+    ability_hit: halberd_thrust
   target: hostile_in_region
 juggernauts_smash:
   label: used juggernaut's smash on {target}
@@ -2130,7 +2130,7 @@ juggernauts_smash:
     mp: 3
   effects:
     spend_mp: 3
-    ability_hit: hammer_strike
+    ability_hit: juggernauts_smash
   target: hostile_in_region
 ground_shaker:
   label: used ground shaker on {target}
@@ -2146,7 +2146,7 @@ ground_shaker:
     mp: 2
   effects:
     spend_mp: 2
-    ability_hit: shove
+    ability_hit: ground_shaker
   target: hostile_in_region
 stalkers_mark:
   label: used stalker's mark on {target}
@@ -2162,7 +2162,7 @@ stalkers_mark:
     mp: 6
   effects:
     spend_mp: 6
-    ability_hit: mark_for_death
+    ability_hit: stalkers_mark
   target: hostile_in_region
 hidden_blade:
   label: used hidden blade on {target}
@@ -2178,7 +2178,7 @@ hidden_blade:
     mp: 2
   effects:
     spend_mp: 2
-    ability_hit: quick_knife
+    ability_hit: hidden_blade
   target: hostile_in_region
 feint:
   label: used feint on {target}
@@ -2194,7 +2194,7 @@ feint:
     mp: 2
   effects:
     spend_mp: 2
-    ability_hit: quick_knife
+    ability_hit: feint
   target: hostile_in_region
 marauders_blow:
   label: used marauder's blow on {target}
@@ -2210,7 +2210,7 @@ marauders_blow:
     mp: 3
   effects:
     spend_mp: 3
-    ability_hit: power_strike
+    ability_hit: marauders_blow
   target: hostile_in_region
 scorched_camp:
   label: used scorched camp on {target}
@@ -2226,7 +2226,7 @@ scorched_camp:
     mp: 2
   effects:
     spend_mp: 2
-    ability_hit: raid_cut
+    ability_hit: scorched_camp
   target: hostile_in_region
 shieldwall_bash:
   label: used shieldwall bash on {target}
@@ -2274,7 +2274,7 @@ warlords_cleave:
     mp: 4
   effects:
     spend_mp: 4
-    ability_hit: master_strike
+    ability_hit: warlords_cleave
   target: hostile_in_region
 warlords_storm:
   label: used warlord's storm on {target}
@@ -2290,7 +2290,7 @@ warlords_storm:
     mp: 2
   effects:
     spend_mp: 2
-    ability_hit: scythe_swing
+    ability_hit: warlords_storm
   target: hostile_in_region
 titans_fall:
   label: used titan's fall on {target}
@@ -2306,7 +2306,7 @@ titans_fall:
     mp: 4
   effects:
     spend_mp: 4
-    ability_hit: crushing_shove
+    ability_hit: titans_fall
   target: hostile_in_region
 titans_crush:
   label: used titan's crush on {target}
@@ -2322,7 +2322,7 @@ titans_crush:
     mp: 3
   effects:
     spend_mp: 3
-    ability_hit: hammer_strike
+    ability_hit: titans_crush
   target: hostile_in_region
 death_mark:
   label: used death mark on {target}
@@ -2338,7 +2338,7 @@ death_mark:
     mp: 6
   effects:
     spend_mp: 6
-    ability_hit: mark_for_death
+    ability_hit: death_mark
   target: hostile_in_region
 bastion_crush:
   label: used bastion crush on {target}

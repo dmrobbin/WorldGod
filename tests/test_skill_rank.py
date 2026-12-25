@@ -77,24 +77,25 @@ def test_a_human_with_two_classes_sorts_advanced_before_basic_and_higher_levels_
     world, hero = _human(content, skills=["sword_strike", "blademasters_strike", "sentinels_bash"])
     view = _wait_view(world, hero)
     tier = {"basic": 1, "advanced": 2, "epic": 3}
-    strike = _row(view["abilities"], "master_strike")
+    strike = _row(view["abilities"], "blademasters_strike")
     assert strike["source"] == "class" and strike["from"] == "Blademaster" and strike["rank"] == "Advanced" and strike["learned_level"] == 20
     assert strike["rank_order"] == tier[content.classes["blademaster"]["tier"]] * 1000 + 20
-    basic = _row(view["abilities"], "power_strike")
+    basic = _row(view["abilities"], "sword_strike")
     assert basic["from"] == "Swordsman" and basic["rank"] == "Basic" and basic["learned_level"] == 3 and basic["rank_order"] == 1 * 1000 + 3
     ordered = sorted(view["abilities"], key=lambda r: -r["rank_order"])
-    assert [r["id"] for r in ordered].index("master_strike") < [r["id"] for r in ordered].index("power_strike")   # an advanced class's skill before a basic one's
+    assert [r["id"] for r in ordered].index("blademasters_strike") < [r["id"] for r in ordered].index("sword_strike")   # an advanced class's skill before a basic one's
     assert all(set(r) >= {"source", "from", "rank", "rank_order", "learned_level"} for r in view["abilities"])
 
 
 def test_within_one_class_the_higher_level_comes_first(content):
     world, hero = _human(content, skills=["blademasters_strike", "blade_storm"])
     rows = {r["id"]: r for r in _wait_view(world, hero)["abilities"]}
-    assert rows["power_strike"]["learned_level"] == 27 and rows["master_strike"]["learned_level"] == 20
-    assert rows["power_strike"]["rank_order"] > rows["master_strike"]["rank_order"]
+    assert rows["blade_storm"]["learned_level"] == 27 and rows["blademasters_strike"]["learned_level"] == 20
+    assert rows["blade_storm"]["rank_order"] > rows["blademasters_strike"]["rank_order"]
 
 
 def test_two_skills_on_one_move_are_one_row_that_carries_the_skill_learned_last(content):
+    content.skills["sword_strike"]["ability"] = content.skills["blade_storm"]["ability"] = "power_strike"   # class skills have a move each now (F4); put two on one to test the merge
     world, hero = _human(content, skills=["sword_strike", "blade_storm"])   # both give power_strike: the swordsman's at 3, the blademaster's at 27
     rows = [r for r in _wait_view(world, hero)["abilities"] if r["id"] == "power_strike"]
     assert len(rows) == 1 and rows[0]["from"] == "Blademaster" and rows[0]["learned_level"] == 27 and rows[0]["rank"] == "Advanced"
@@ -106,7 +107,7 @@ def test_a_skill_whose_gear_is_not_worn_comes_through_greyed_with_the_reason(con
     rows = _wait_view(world, hero)["abilities"]
     bash = _row(rows, content.skills["sentinels_bash"]["ability"])
     assert bash["usable"] is False and bash["reason"] == "Needs a shield in your left hand." and bash["from"] == "Sentinel" and bash["targets"] == []
-    sword = _row(rows, "power_strike")
+    sword = _row(rows, "sword_strike")
     assert sword["usable"] is False and sword["reason"] == "Needs a martial weapon."   # the weapon in hand is the older rule, and still the same words
 
 
@@ -161,4 +162,4 @@ def test_the_ranks_are_view_only(content):
     before = combatant_of_person(world, hero)
     _wait_view(world, hero)
     after = combatant_of_person(world, hero)
-    assert before.abilities == after.abilities and before.locked == after.locked and skill_rank.ability_ranks(world, hero)["power_strike"]["rank"] == "Basic"
+    assert before.abilities == after.abilities and before.locked == after.locked and skill_rank.ability_ranks(world, hero)["sword_strike"]["rank"] == "Basic"
