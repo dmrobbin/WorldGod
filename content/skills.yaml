@@ -1989,7 +1989,7 @@ bard:
     gear: any
     mp: 4
     label: Encore Chord
-    description: Hits all enemies for psychic damage equal to 0.8× Charisma. Costs 4 mana.
+    description: Hits all enemies for psychic damage equal to 1× Charisma. Costs 4 mana.
     ability: encore_chord
     action: encore_chord
   troupe:
@@ -2405,7 +2405,7 @@ troubadour:
     gear: any
     mp: 4
     label: Crowd Roar
-    description: Hits all enemies for psychic damage equal to 0.8× Charisma. Costs 4 mana.
+    description: Hits all enemies for psychic damage equal to 1× Charisma. Costs 4 mana.
     ability: crowd_roar
     action: crowd_roar
   standing_ovation:
@@ -2509,7 +2509,7 @@ spymaster:
     gear: any
     mp: 3
     label: Blackmail
-    description: Hits one enemy for psychic damage equal to 1.2× Charisma and weakens them, cutting their damage by 20% for two turns. Costs 3 mana.
+    description: Hits one enemy for psychic damage equal to 1.5× Charisma and weakens them, cutting their damage by 20% for two turns. Costs 3 mana.
     ability: blackmail
     action: blackmail
   shadow_council:
@@ -2633,7 +2633,7 @@ court_composer:
     gear: any
     mp: 4
     label: Crescendo
-    description: Hits all enemies for psychic damage equal to 0.8× Charisma. Costs 4 mana.
+    description: Hits all enemies for psychic damage equal to 1× Charisma. Costs 4 mana.
     ability: crescendo
     action: crescendo
   opera:
@@ -2715,7 +2715,7 @@ lord_spymaster:
     gear: any
     mp: 3
     label: Whisper Death
-    description: Hits one enemy for psychic damage equal to 1.2× Charisma and weakens them, cutting their damage by 20% for two turns. Costs 3 mana.
+    description: Hits one enemy for psychic damage equal to 1.5× Charisma and weakens them, cutting their damage by 20% for two turns. Costs 3 mana.
     ability: whisper_death
     action: whisper_death
   network_reach:
@@ -3570,7 +3570,7 @@ shrine_keeper:
     gear: any
     mp: 3
     label: Pilgrim Mend
-    description: Restores health to one ally equal to 2× Wisdom. Costs 3 mana.
+    description: Restores health to one ally equal to 2.5× Wisdom. Costs 3 mana.
     ability: pilgrim_mend
     action: pilgrim_mend
   holy_ground:
@@ -3661,7 +3661,7 @@ acolyte:
     gear: any
     mp: 2
     label: Bandage Song
-    description: Restores health to one ally equal to 1.2× Wisdom. Costs 2 mana.
+    description: Restores health to one ally equal to 1.5× Wisdom. Costs 2 mana.
     ability: bandage_song
     action: bandage_song
   steady_hands_acolyte:
@@ -3752,7 +3752,7 @@ preacher:
     gear: any
     mp: 3
     label: Pulpit Judgement
-    description: Hits one enemy for radiant damage equal to 1.3× Wisdom. Costs 3 mana.
+    description: Hits one enemy for radiant damage equal to 1.63× Wisdom. Costs 3 mana.
     ability: pulpit_judgement
     action: pulpit_judgement
   congregation:
@@ -3843,7 +3843,7 @@ missionary:
     gear: any
     mp: 2
     label: Remote Blessing
-    description: Hits one enemy for radiant damage equal to 1× Wisdom. Costs 2 mana.
+    description: Hits one enemy for radiant damage equal to 1.25× Wisdom. Costs 2 mana.
     ability: remote_blessing
     action: remote_blessing
 cantor:
@@ -4068,7 +4068,7 @@ inquisitor:
     gear: any
     mp: 3
     label: Purge Word
-    description: Hits one enemy for radiant damage equal to 1.3× Wisdom. Costs 3 mana.
+    description: Hits one enemy for radiant damage equal to 1.63× Wisdom. Costs 3 mana.
     ability: purge_word
     action: purge_word
   inquisitors_law:
@@ -4284,7 +4284,7 @@ grand_inquisitor:
     gear: any
     mp: 3
     label: Judgment
-    description: Hits one enemy for radiant damage equal to 1.3× Wisdom. Costs 3 mana.
+    description: Hits one enemy for radiant damage equal to 1.63× Wisdom. Costs 3 mana.
     ability: judgment
     action: judgment
   inquisitors_fury:
@@ -5482,7 +5482,7 @@ pikeman:
     gear: any
     mp: 2
     label: Pike Stab
-    description: Hits one enemy for piercing damage equal to 1.3× Strength. Needs a medium weapon or a polearm. Costs 2 mana.
+    description: Hits one enemy for piercing damage equal to 1.63× Strength. Needs a medium weapon or a polearm. Costs 2 mana.
     ability: pike_stab
     action: pike_stab
   steady_ranks:
@@ -5890,7 +5890,7 @@ sentinel:
     gear: shield
     mp: 3
     label: Shield Rush
-    description: Hits one enemy for bludgeoning damage equal to 1× Strength and stuns them for one turn. Needs a shield. Needs a medium weapon. Costs 3 mana.
+    description: Hits one enemy for bludgeoning damage equal to 1.25× Strength and stuns them for one turn. Needs a shield. Needs a medium weapon. Costs 3 mana.
     ability: shield_rush
     action: shield_rush
   iron_guard:
@@ -6464,7 +6464,7 @@ shieldwall:
     gear: shield
     mp: 3
     label: Bulwark Charge
-    description: Hits one enemy for bludgeoning damage equal to 1× Strength and stuns them for one turn. Needs a shield. Needs a medium weapon. Costs 3 mana.
+    description: Hits one enemy for bludgeoning damage equal to 1.25× Strength and stuns them for one turn. Needs a shield. Needs a medium weapon. Costs 3 mana.
     ability: bulwark_charge
     action: bulwark_charge
   unmoved:

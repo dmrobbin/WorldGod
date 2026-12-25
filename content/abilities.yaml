@@ -2503,11 +2503,11 @@ abilities:
     mp: 2
     effects: []
   bandage_song:
-    description: "Restores health to one ally equal to 1.2x Wisdom. Costs 2 mana."
+    description: "Restores health to one ally equal to 1.5x Wisdom. Costs 2 mana."
     label: Bandage Song
     kind: heal
     stat: WIS
-    scale: 1.2
+    scale: 1.5
     target: one_ally
     mp: 2
     effects: []
@@ -2522,11 +2522,11 @@ abilities:
     effects: []
     type: psychic
   encore_chord:
-    description: "Hits all enemies for psychic damage based on 0.8x Charisma. Costs 4 mana."
+    description: "Hits all enemies for psychic damage based on 1x Charisma. Costs 4 mana."
     label: Encore Chord
     kind: damage
     stat: CHA
-    scale: 0.8
+    scale: 1.0
     target: all_enemies
     mp: 4
     effects: []
@@ -2542,11 +2542,11 @@ abilities:
     effects: []
     type: psychic
   crescendo:
-    description: "Hits all enemies for psychic damage based on 0.8x Charisma. Costs 4 mana."
+    description: "Hits all enemies for psychic damage based on 1x Charisma. Costs 4 mana."
     label: Crescendo
     kind: damage
     stat: CHA
-    scale: 0.8
+    scale: 1.0
     target: all_enemies
     mp: 4
     effects: []
@@ -2562,11 +2562,11 @@ abilities:
     effects: []
     type: radiant
   judgment:
-    description: "Hits one enemy for radiant damage based on 1.3x Wisdom. Costs 3 mana."
+    description: "Hits one enemy for radiant damage based on 1.63x Wisdom. Costs 3 mana."
     label: Judgment
     kind: damage
     stat: WIS
-    scale: 1.3
+    scale: 1.63
     target: one_enemy
     mp: 3
     effects: []
@@ -2582,11 +2582,11 @@ abilities:
     effects: []
     type: radiant
   purge_word:
-    description: "Hits one enemy for radiant damage based on 1.3x Wisdom. Costs 3 mana."
+    description: "Hits one enemy for radiant damage based on 1.63x Wisdom. Costs 3 mana."
     label: Purge Word
     kind: damage
     stat: WIS
-    scale: 1.3
+    scale: 1.63
     target: one_enemy
     mp: 3
     effects: []
@@ -2605,11 +2605,11 @@ abilities:
       amount: 0.2
     type: psychic
   whisper_death:
-    description: "Hits one enemy for psychic damage based on 1.2x Charisma. The target deals 20% less damage for 2 turns. Costs 3 mana."
+    description: "Hits one enemy for psychic damage based on 1.5x Charisma. The target deals 20% less damage for 2 turns. Costs 3 mana."
     label: Whisper Death
     kind: damage
     stat: CHA
-    scale: 1.2
+    scale: 1.5
     target: one_enemy
     mp: 3
     effects:
@@ -2628,21 +2628,21 @@ abilities:
     effects: []
     type: radiant
   remote_blessing:
-    description: "Hits one enemy for radiant damage based on 1x Wisdom. Costs 2 mana."
+    description: "Hits one enemy for radiant damage based on 1.25x Wisdom. Costs 2 mana."
     label: Remote Blessing
     kind: damage
     stat: WIS
-    scale: 1.0
+    scale: 1.25
     target: one_enemy
     mp: 2
     effects: []
     type: radiant
   pike_stab:
-    description: "Hits one enemy for piercing damage based on 1.3x Strength. Costs 2 mana."
+    description: "Hits one enemy for piercing damage based on 1.63x Strength. Costs 2 mana."
     label: Pike Stab
     kind: damage
     stat: STR
-    scale: 1.3
+    scale: 1.63
     target: one_enemy
     mp: 2
     effects: []
@@ -2658,11 +2658,11 @@ abilities:
     effects: []
     type: radiant
   pulpit_judgement:
-    description: "Hits one enemy for radiant damage based on 1.3x Wisdom. Costs 3 mana."
+    description: "Hits one enemy for radiant damage based on 1.63x Wisdom. Costs 3 mana."
     label: Pulpit Judgement
     kind: damage
     stat: WIS
-    scale: 1.3
+    scale: 1.63
     target: one_enemy
     mp: 3
     effects: []
@@ -2680,11 +2680,11 @@ abilities:
       turns: 1
     type: bludgeoning
   shield_rush:
-    description: "Hits one enemy for bludgeoning damage based on 1x Strength. The target is stunned and loses their next turn. Costs 3 mana."
+    description: "Hits one enemy for bludgeoning damage based on 1.25x Strength. The target is stunned and loses their next turn. Costs 3 mana."
     label: Shield Rush
     kind: damage
     stat: STR
-    scale: 1.0
+    scale: 1.25
     target: one_enemy
     mp: 3
     effects:
@@ -2704,11 +2704,11 @@ abilities:
       turns: 1
     type: bludgeoning
   bulwark_charge:
-    description: "Hits one enemy for bludgeoning damage based on 1x Strength. The target is stunned and loses their next turn. Costs 3 mana."
+    description: "Hits one enemy for bludgeoning damage based on 1.25x Strength. The target is stunned and loses their next turn. Costs 3 mana."
     label: Bulwark Charge
     kind: damage
     stat: STR
-    scale: 1.0
+    scale: 1.25
     target: one_enemy
     mp: 3
     effects:
@@ -2725,11 +2725,11 @@ abilities:
     mp: 3
     effects: []
   pilgrim_mend:
-    description: "Restores health to one ally equal to 2x Wisdom. Costs 3 mana."
+    description: "Restores health to one ally equal to 2.5x Wisdom. Costs 3 mana."
     label: Pilgrim Mend
     kind: heal
     stat: WIS
-    scale: 2.0
+    scale: 2.5
     target: one_ally
     mp: 3
     effects: []
@@ -2747,11 +2747,11 @@ abilities:
       amount: 0.2
     type: psychic
   blackmail:
-    description: "Hits one enemy for psychic damage based on 1.2x Charisma. The target deals 20% less damage for 2 turns. Costs 3 mana."
+    description: "Hits one enemy for psychic damage based on 1.5x Charisma. The target deals 20% less damage for 2 turns. Costs 3 mana."
     label: Blackmail
     kind: damage
     stat: CHA
-    scale: 1.2
+    scale: 1.5
     target: one_enemy
     mp: 3
     effects:
@@ -2770,11 +2770,11 @@ abilities:
     effects: []
     type: psychic
   crowd_roar:
-    description: "Hits all enemies for psychic damage based on 0.8x Charisma. Costs 4 mana."
+    description: "Hits all enemies for psychic damage based on 1x Charisma. Costs 4 mana."
     label: Crowd Roar
     kind: damage
     stat: CHA
-    scale: 0.8
+    scale: 1.0
     target: all_enemies
     mp: 4
     effects: []
