@@ -108,4 +108,4 @@ def test_the_window_and_the_evolve_screens_draw_the_one_figure():
     assert "WG.bodyFigure({category: b.category, slots: b.slots, plan: true" in dp
     assert "Your body after evolving" in dp and "Evolve, losing" in dp and "Fills empty" in dp and "Now: " in dp and "Empty now" in dp
     assert "You lose ' + s.part.label" in dp and "grows in its place" in dp
-    assert css.count("/* M1 begin") == 1 and css.rstrip().endswith("/* M1 end */") and css.index("/* M1 begin") > css.index("/* ===== 7.")
+    assert css.count("/* M1 begin") == 1 and "/* M1 end */" in css and css.index("/* M1 begin") > css.index("/* ===== 7.")

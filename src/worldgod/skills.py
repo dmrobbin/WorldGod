@@ -228,6 +228,7 @@ def wearing(world, person, condition: str) -> bool:
     return True
 
 
+GEAR_REASONS = {"shield": "Needs a shield in your left hand.", "heavy_armour": "Needs heavy armour on your torso.", "focus": "Needs a focus in hand.", "light_weapon": "Needs a light weapon in your right hand."}   # a skill greyed in a fight: what the gear it asks for is
 GEAR_NEEDS = {"shield": "Needs a shield.", "heavy_armour": "Needs heavy armour.", "focus": "Needs a focus in hand.", "light_weapon": "Needs a light weapon."}
 
 

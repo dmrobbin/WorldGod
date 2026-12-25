@@ -30,6 +30,7 @@ class Seat:
         self.estimates: dict = {}  # what the actor's plain blow would do to each foe this turn: {"blow": {foe key: {hit, lo, hi, crit}}} (no random number drawn)
         self.abilities: list[dict] = []  # the actor's own abilities this turn: id, label, mp, usable, targets
         self.scrolls: list[dict] = []  # the scrolls the actor carries, shaped like abilities (mp 0) with `qty` and `scroll`: used from the Items group, once each
+        self.passives: list[dict] = []  # the actor's passive skills (and a monster's body parts) this turn, each with its source and rank (skill_rank.passives_of): the list shows them as always on
         self.round: int = 0  # the round the fight is in, for the page's timeline (0 outside a fight)
         self.log: list | None = None  # the running fight's log (a live list), so an answer can say what its turn did
         self.events: list | None = None  # the running (or last) fight's structured events (combat._Tape), kept after the fight so the page can finish replaying it
@@ -105,6 +106,7 @@ class Seat:
             "estimates": {k: dict(v) for k, v in self.estimates.items()},
             "abilities": [dict(a) for a in self.abilities],
             "scrolls": [dict(a) for a in self.scrolls],
+            "passives": [dict(a) for a in self.passives],
             "fighters": [{"key": c.key, "name": getattr(c, "name", c.key), "side": getattr(c, "side", ""),
                           "hp": round(float(getattr(c, "hp", 0.0)), 1),
                           "max_hp": round(float(getattr(c, "max_hp", 0.0) or 0.0), 1),

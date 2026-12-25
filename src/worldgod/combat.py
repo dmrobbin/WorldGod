@@ -271,7 +271,7 @@ def combatant_of_person(world, person, side: str = "party") -> Combatant:
     defence = passive_total(world, person, "defence") + mutation_effects(world, person).get("defence", 0.0)  # a body part can harden too
     armour = armour * (1 + defence + gear_effect(world, person, "armour")) + defence * cfg["defence_base"]  # a skill protects even unarmoured
     gone = replaced(content, person)
-    from .skills import required_weapons, usable_now, wearing
+    from .skills import GEAR_REASONS, required_weapons, usable_now, wearing
     abilities, locked, names, locked_names = [], {}, {}, {}
     for sid in person.skills:   # in the order the skills were learned (each is appended as it is taught)
         spec = content.skills[sid]
@@ -284,6 +284,9 @@ def combatant_of_person(world, person, side: str = "party") -> Combatant:
         elif wearing(world, person, spec.get("gear", "any")):
             locked[spec["ability"]] = needs_line(content, required_weapons(content, sid))  # shown greyed with the reason, never chosen
             locked_names[spec["ability"]] = spec.get("label") or spec["ability"]   # the same rule: the skill learned last names it
+        elif spec.get("gear", "any") in GEAR_REASONS:   # the gear it asks for is not worn (a shield bash with no shield): listed greyed with the reason, never chosen
+            locked[spec["ability"]] = GEAR_REASONS[spec["gear"]]
+            locked_names[spec["ability"]] = spec.get("label") or spec["ability"]
     for ability in abilities:   # a move one skill can use now is not also shown greyed because another skill on it asks for a weapon not in hand
         locked.pop(ability, None)
     names.update({a: n for a, n in locked_names.items() if a in locked})
@@ -1412,7 +1415,7 @@ def seated_controllers(world, party: list[Combatant], foes: list[Combatant], can
                 seat.live = live  # what the fight paid is written here once it is settled (set_rewards)
                 seat.fight_no = getattr(seat, "fight_no", 0) + 1  # (a stand-in seat in a test may not have the counter yet)
             controllers[fighter.key] = _seat_turn(seat, everyone, _cfg(world.content), can_flee, live,
-                                                  abilities=world.content.abilities)
+                                                  abilities=world.content.abilities, world=world, person=person)
     return controllers
 
 
@@ -1545,7 +1548,7 @@ def ability_views(abilities: dict, actor, allies, enemies, cfg: dict | None = No
 
 
 def _seat_turn(seat, everyone: list[Combatant], cfg: dict, can_flee: bool = True, live: dict | None = None,
-               abilities: dict | None = None):
+               abilities: dict | None = None, world=None, person=None):
     def controller(actor, allies, enemies):
         # the turn order for the page's timeline: everyone still standing, by speed, as the fight will run them
         alive = sorted((f for f in everyone if f.hp > 0), key=lambda f: _rank(f, cfg))
@@ -1564,6 +1567,12 @@ def _seat_turn(seat, everyone: list[Combatant], cfg: dict, can_flee: bool = True
         seat.abilities = ability_views(abilities, actor, allies, enemies, cfg) if abilities is not None else []
         seat.scrolls = [{**v, "qty": actor.scrolls[v["id"]], "scroll": True}   # the Items group: each scroll carried, cast once at no mana
                         for v in ability_views(abilities, actor, allies, enemies, cfg, ids=sorted(s for s, n in actor.scrolls.items() if n > 0), free=True)] if abilities is not None else []
+        if world is not None and person is not None:   # where each move comes from and how it ranks, so the page groups and sorts the list with no rules of its own (skill_rank)
+            from . import skill_rank
+            ranks = skill_rank.ability_ranks(world, person)
+            seat.abilities = [{**v, **ranks.get(v["id"], skill_rank.UNRANKED)} for v in seat.abilities]
+            seat.scrolls = [{**v, **skill_rank.spell_rank(world.content, v["id"], scroll=True)} for v in seat.scrolls]
+            seat.passives = skill_rank.passives_of(world, person)
         seat.estimates = {"blow": {e.key: strike_estimate(cfg, actor, e, actor.attack, actor.attack_type, mod=row_mod(cfg, actor, e, everyone, actor.blow_delivery, actor.reach))
                                      for e in enemies if e.hp > 0}}  # what a plain blow would do, per foe
         seat.log = live["log"] if live is not None else None  # the fight's own log, which fills as the turns run (session.combat_act reads it)

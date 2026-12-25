@@ -25,11 +25,21 @@ def test_what_just_happened_holds_the_last_five_things_shown():
     assert '<ol class="fx-recent">' in js and ".fx-recent" in _src("player.css")
 
 
-def test_the_command_is_columns_each_listing_its_options_downwards():
-    js, css = _src("screen_combat.js"), _src("player.css")
-    for title in ("Attack", "Abilities", "Items", "Guard or flee"):
-        assert "col('" + title + "'" in js
-    assert '<div class="cmd-cols' in js and ".cmd-cols { display: grid;" in css and ".cmd-cols.has-abil" in css
+def test_the_command_is_a_bar_with_skills_and_items_opening_a_list_above_it():
+    js, css, html = _src("screen_combat.js"), _src("player.css"), _src("index.html")
+    for part in ("id: 'strike'", "id: 'skills'", "id: 'items'", "id: 'brace'", "id: 'retreat'", "key: 'A'", "key: 'K'", "key: 'I'", "key: 'G'", "key: 'R'", '<div class="cmdbar"'):
+        assert part in js, part
+    assert ".cmdbar {" in css and ".cmd-pop {" in css and 'id="cmdPop"' in html and 'id="cpList"' in html
+    assert "cmd-cols" not in js and "fxTgt" not in js and "fx-target" not in css            # the columns and the Target radios are gone: the foe cards pick the target
+    assert "aria-pressed" in js and "WG.tag('Target', 'foe')" in js and "retarget(f.key)" in js
+
+
+def test_the_skills_list_is_grouped_sorted_and_keeps_what_cannot_be_used():
+    js = _src("screen_combat.js")
+    for part in ("rank_order", "Rank ' + esc(r.rank)", "a.source", "v.passives", "'Always on'", "r.why", "closePop(true)", "aria-haspopup=\"dialog\"", "mana:", "name:"):
+        assert part in js, part
+    for tab in ("'Species'", "'Mutations'", "'Class'", "'Spells'", "'Scrolls'"):
+        assert tab in js, tab
 
 
 def test_damage_and_healing_are_whole_numbers():

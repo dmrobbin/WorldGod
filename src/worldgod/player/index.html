@@ -825,6 +825,19 @@
     <p class="sr-foot"><span><kbd>&uarr;</kbd><kbd>&darr;</kbd> choose</span><span><kbd>Enter</kbd> go or do it</span><span><kbd>Esc</kbd> close</span><span class="muted">Only places and actions you know of</span></p>
   </div></div>
 </dialog>
+<!-- The fight's Skills and Items list: it opens above the command bar (the fight screen's script). It lives on the body so no window frame can clip it. -->
+<section class="cmd-pop" id="cmdPop" role="dialog" aria-labelledby="cpTitle" hidden>
+  <div class="cp-head">
+    <h3 class="lab cp-t" id="cpTitle">Skills</h3>
+    <label class="lab cp-sort" id="cpSortWrap">Sort
+      <select id="cpSort"><option value="rank">Rank, high to low</option><option value="mana">Mana cost</option><option value="name">Name</option></select>
+    </label>
+    <button type="button" class="cp-x" id="cpClose" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button>
+  </div>
+  <div class="cp-tabs" id="cpTabs" role="group" aria-label="Source"></div>
+  <div class="cp-list" id="cpList"></div>
+  <p class="cp-foot" id="cpFoot"></p>
+</section>
 <script src="/play/core.js"></script>
 <script src="/play/shell.js"></script>
 <script src="/play/screen_class_tree.js"></script>

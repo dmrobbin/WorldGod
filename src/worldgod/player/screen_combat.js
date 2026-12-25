@@ -37,6 +37,7 @@
   let playTimer = null, paused = false, decision = false, finished = false, skipping = false, seenFirst = false;
   let target = null, pendingAbility = null, logRound = null, endEvent = null, startCycle = -1, decisionKey = '';
   let ME = null;
+  let pop = null, popPrefs = {tab: 'all', sort: 'rank'};   // the Skills or Items list that is open (screen: the command bar), and the tab and sort the player last chose
   let outroData = null, outroTries = 0;         // the server's conclusion for the fight on screen (`outro`), and how often the page has waited for it
 
   const hasCharacter = () => !!(WG.state && WG.state.character);
@@ -109,7 +110,7 @@
     clearTimeout(playTimer); playTimer = null;
     queue = []; history = []; F = {}; orderKeys = []; acted = new Set(); activeKey = null; round = 0; info = {};
     paused = false; decision = false; finished = false; skipping = false; target = null; pendingAbility = null; logRound = null; endEvent = null; decisionKey = ''; outroData = null;
-    fightNo = no; cursor = -1;
+    fightNo = no; cursor = -1; closePop(false); popPrefs = {tab: 'all', sort: 'rank'};
     $('foeList').innerHTML = ''; $('sideList').innerHTML = ''; $('combatOrder').innerHTML = ''; $('combatLog').innerHTML = ''; $('fxCardBody').textContent = ''; recent = [];
     $('fxSum').textContent = ''; $('combatError').textContent = ''; $('combatCommands').innerHTML = ''; $('combatMsg').textContent = '';
     $('cmdHead').textContent = 'Command'; $('combatRound').textContent = 'Line-up';
@@ -119,6 +120,7 @@
   function goal(tag, text) { WG.goalOverride = text; WG.goalOverrideTag = tag; WG.renderGoal(); }
   function show(p) {
     phase = p;
+    if (p !== 'fight') closePop(false);
     if (p !== 'room') WG.loot.hide();
     const was = WG.combatActive;
     WG.combatActive = p !== 'idle';
@@ -292,7 +294,9 @@
     li.querySelector('.lv').innerHTML = lvHtml(f);
     const aimers = aimedAt(f.key);
     li.classList.toggle('aimed', aimers.length > 0);
-    li.querySelector('.tags').innerHTML = (mine(f.key) ? WG.tag('You') : '') + (activeKey === f.key ? WG.tag('Acting', 'now') : '') + (aimers.length ? WG.tag('Aimed at', 'foe') : '') + (f.down ? WG.tag('Down', 'dim') : '');
+    const can = li.classList.contains('can-target'), picked = can && li.classList.contains('sel');   // a foe card is the target picker: pressed means it is the target
+    li.querySelector('.tags').innerHTML = (mine(f.key) ? WG.tag('You') : '') + (activeKey === f.key ? WG.tag('Acting', 'now') : '') + (picked ? WG.tag('Target', 'foe') : '') + (aimers.length ? WG.tag('Aimed at', 'foe') : '') + (f.down ? WG.tag('Down', 'dim') : '');
+    const ub = li.querySelector('.unit-btn'); if (can) ub.setAttribute('aria-pressed', String(picked)); else ub.removeAttribute('aria-pressed');
     li.querySelector('.state').textContent = foe ? f.condition : Math.max(0, Math.round(f.hp)) + ' / ' + Math.round(f.max_hp);
     const lore = li.querySelector('.foe-lore'); lore.hidden = !(foe && f.look); lore.textContent = look(f);
     const marks = li.querySelector('.foe-marks'); marks.hidden = !(foe && (f.marks || []).length); marks.textContent = (f.marks || []).length ? 'Mutations: ' + f.marks.map(m => m.label + (m.exclusive ? ' (Exclusive)' : '')).join(', ') : '';
@@ -313,7 +317,7 @@
       (f.intent.targets.length ? ' <span class="to">&rarr; ' + esc(listNames(f.intent.targets)) + '</span>' : '') + '</span>' : '') + (f.status || []).map(s => '<span class="fx-st ' + stKind(s.status) + '" aria-label="' + esc(stName(s.status)) + ', ' + s.turns + ' turns left">' + esc(stName(s.status)) + ' <b>' + s.turns + '</b></span>').join('');
     li.querySelector('.unit-btn').setAttribute('aria-label', dn(f.key) + (f.row === 'back' ? ', back row' : '') + ', ' + (foe ? f.condition : Math.round(f.hp) + ' of ' + Math.round(f.max_hp) + ' hit points' + (!foe && f.mp_max ? ', ' + Math.round(f.mp) + ' of ' + Math.round(f.mp_max) + ' mana' : '')) +
       ((f.status || []).length ? ', ' + f.status.map(s => stName(s.status) + ' ' + s.turns + ' turns').join(', ') : '') +
-      (f.intent && !f.down ? '. Next: ' + intentShort(f.intent) : '') + (aimers.length ? '. Aimed at by ' + aimers.map(a => dn(a.key)).join(' and ') : '') + (li.classList.contains('can-target') ? '. Choose as target' : ''));
+      (f.intent && !f.down ? '. Next: ' + intentShort(f.intent) : '') + (aimers.length ? '. Aimed at by ' + aimers.map(a => dn(a.key)).join(' and ') : '') + (can && !picked ? '. Choose as target' : ''));
   }
   // The Status card and the character panel show your HP and MP as of the event on screen (the server writes them to the person only when the fight ends).
   function syncVitals(f) {
@@ -321,9 +325,11 @@
     WG.combatVitals = me ? {hp: me.hp, max: me.max_hp, mp: me.mp_max ? me.mp : null} : null;
     WG.renderVitals(); WG.drawStatus();
   }
+  // the Foes window's count, and on your turn the way to pick a target
+  function foesNote() { $('foesN').textContent = standing('foes').length + ' standing' + (decision && waitView && waitView.kind === 'turn' && foeKeys().length > 1 && !pendingAbility ? ' · click one to target it' : ''); }
   function refreshAll() {
     Object.values(F).forEach(updateBox);
-    $('foesN').textContent = standing('foes').length + ' standing'; $('sideN').textContent = standing('party').length + ' standing';
+    foesNote(); $('sideN').textContent = standing('party').length + ' standing';
     $('foesTitle').closest('section').style.setProperty('--n', Object.values(F).filter(f => f.side === 'foes').length || 1);    // each window's share of the row is its fighters
     $('sideTitle').closest('section').style.setProperty('--n', Object.values(F).filter(f => f.side === 'party').length || 1);
     syncVitals();
@@ -579,7 +585,7 @@
   function playerTurn() {
     const key = [waitView.round, waitView.actor].join('|');
     if (decision && key === decisionKey) return;
-    decision = true; decisionKey = key; skipping = false; clearTimeout(playTimer); playTimer = null; pendingAbility = null;
+    decision = true; decisionKey = key; skipping = false; clearTimeout(playTimer); playTimer = null; pendingAbility = null; closePop(false);
     const keys = foeKeys(), foes = standing('foes').filter(f => keys.indexOf(f.key) >= 0);
     if (!target || keys.indexOf(target) < 0) target = foes.length ? foes.slice().sort((a, b) => (a.fraction || 0) - (b.fraction || 0))[0].key : (keys[0] || null);
     activeKey = waitView.actor; renderStrip(); refreshAll(); syncTargets();
@@ -601,6 +607,7 @@
       li.classList.toggle('can-target', can); li.classList.toggle('sel', can && li.dataset.key === target);
       if (f) updateBox(f);
     });
+    foesNote();
   }
   function msgLine() {
     const t = target && F[target];
@@ -608,80 +615,211 @@
     $('combatMsg').innerHTML = pendingAbility ? 'Choose who ' + esc(pendingAbility.label) + ' is used on, or cancel.'
       : 'Your turn, ' + esc(dn(waitView.actor)) + '. Target: <b>' + esc(t ? dn(t.key) : 'none') + '</b>' + (t ? ' (' + esc(t.condition) + ')' : '') + ((waitView.options || {}).retreat ? '' : '. ' + ((waitView.options || {}).retreat_why || 'There is no retreat from this fight').replace(/\.$/, '')) + (warn ? '.' + warn : '');
   }
-  // Brace's line: plain, or, when a foe has said it is aiming at this fighter, what that would do and what bracing would leave of it
-  function braceNote() {
-    const inc = incoming(waitView.actor);
-    return inc.length ? 'Halves what lands until your next turn. Coming: ' + inc.join('; ') + '.' : 'Guard until your next turn.';
+  // ---- The command bar --------------------------------------------------------------------------------------------------
+  // The foes are the target picker (their cards: click one, or Enter or Space on it). Under them the command bar says who is targeted and offers five choices, each with a
+  // second line that says what it is worth: Strike (A), Skills (K), Items (I), Brace (G), Retreat (R). Skills and Items open a list above the bar (below).
+  // A short estimate for a button's second line and a list row: "Hit 71% · 6 to 8".
+  const estShort = (e, area) => !e ? '' : e.lo == null ? 'Hit ' + e.hit + '%' : 'Hit ' + e.hit + '% · ' + (e.lo === e.hi ? e.lo : e.lo + ' to ' + e.hi) + (area ? ' each' : '');
+  const estFor = a => a.estimate ? (a.area ? a.estimate[Object.keys(a.estimate)[0]] : a.estimate[target]) : null;
+  const strikeSub = () => foeKeys().length ? estShort(((waitView.estimates || {}).blow || {})[target]) : 'No one to strike';
+  const braceSub = () => { const n = incoming(waitView.actor).length; return n ? 'Halves what lands · ' + n + ' aimed at you' : 'Guard until your next turn'; };
+  const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many || one + 's');
+  const targetName = () => { const t = target && F[target]; return t ? dn(t.key) : 'none'; };
+  function cmdButton(c) {
+    return '<button type="button" class="cb-cmd' + (c.off ? ' off' : '') + '" data-cmd="' + c.id + '" data-fkey="cmd-' + c.id + '" ' + (c.pop || '') +
+      (c.menu ? ' aria-haspopup="dialog" aria-expanded="false"' : '') + (c.off ? ' aria-disabled="true"' : '') + ' aria-keyshortcuts="' + c.key + '">' + WG.icon(c.icon) +
+      '<span class="cb-t"><b>' + c.label + ' <kbd aria-hidden="true">' + c.key + '</kbd></b><small data-sub>' + esc(c.sub) + '</small></span></button>';
   }
   function drawCommands() {
-    const box = $('combatCommands'), v = waitView, can = v.options || {}, est = v.estimates || {}, keys = foeKeys();
+    const box = $('combatCommands'), v = waitView, can = v.options || {}, keys = foeKeys();
     msgLine();
-    const hpText = key => { const f = F[key]; return !f ? '' : f.side === 'foes' ? f.condition : Math.max(0, Math.round(f.hp)) + ' / ' + Math.round(f.max_hp) + ' HP'; };
     if (pendingAbility) {
+      const hpText = key => { const f = F[key]; return !f ? '' : f.side === 'foes' ? f.condition : Math.max(0, Math.round(f.hp)) + ' / ' + Math.round(f.max_hp) + ' HP'; };
       box.innerHTML = '<div class="indexed"><button type="button" class="btn quiet sm" data-cancel-ability style="margin:var(--s3) var(--s4)">' + WG.icon('back') + ' Cancel <kbd>Esc</kbd></button>' +
         '<h4 class="cmd-group-t">Use ' + esc(pendingAbility.label) + ' on</h4><ul class="rows">' +
         pendingAbility.targets.map(key => row('bolt', 'Use ' + pendingAbility.label + ' on ' + dn(key), hpText(key), '', 'data-ability-target="' + esc(key) + '"', '', 'at-' + key)).join('') +
         '</ul></div>';
       return;
     }
-    const chips = keys.length ? '<fieldset class="fx-target"><legend>Target</legend>' + keys.map(k => { const f = F[k]; return !f ? '' :
-      '<label data-pop="unit:' + esc(k) + '"><input type="radio" name="fxTgt" value="' + esc(k) + '"' + (k === target ? ' checked' : '') + '><b>' + esc(dn(k)) + '</b><span>' + esc(f.condition) +
-      ((f.status || []).length ? ' · ' + esc(f.status.map(s => stName(s.status)).join(', ')) : '') + '</span></label>'; }).join('') + '</fieldset>' : '';
-    const strike = keys.length ? row('sword', 'Strike', estText((est.blow || {})[target]), '', 'data-strike="1" data-pop="blow" data-pop-touch="no"', '', 'strike') : '<li class="row-plain dim">No one to strike.</li>';
-    const abilRow = (a, i) => {
-      const none = !(a.targets || []).length;
-      const why = !a.usable ? (a.reason || 'Cannot use now') : (none ? 'No one in reach' : '');
-      const foeSide = (a.targets || []).length && a.targets.every(k => keys.indexOf(k) >= 0);
-      const e = a.estimate ? (a.area ? a.estimate[Object.keys(a.estimate)[0]] : a.estimate[target]) : null;
-      const small = [a.description || '', e ? estText(e, a.area) : (a.heal != null ? 'Heals about ' + a.heal : '')].filter(Boolean).join(' ');
-      return row(a.spell ? 'book' : 'bolt', a.label, small, a.mp + ' MP', 'data-ability="' + i + '" data-pop="abil:' + i + '"' + (why ? '' : ' data-pop-touch="no"') + (foeSide ? ' data-foe-side="1"' : ''), why, 'a-' + i);
-    };
-    const all = v.abilities || [];   // spells have a column of their own, the Spell book; Abilities lists skills only
-    const abil = all.map((a, i) => a.spell ? '' : abilRow(a, i)).join(''), book = all.map((a, i) => a.spell ? abilRow(a, i) : '').join('');
-    const scrolls = (v.scrolls || []).map((a, i) => {   // each scroll carried: cast once, at no mana, by anyone; shown with the Items
-      const none = !(a.targets || []).length, why = !a.usable ? (a.reason || 'Cannot use now') : (none ? 'No one in reach' : '');
-      const e = a.estimate ? (a.area ? a.estimate[Object.keys(a.estimate)[0]] : a.estimate[target]) : null;
-      const small = ['Scroll, used up when read.', e ? estText(e, a.area) : (a.heal != null ? 'Heals about ' + a.heal : '')].filter(Boolean).join(' ');
-      return row('scroll', 'Scroll of ' + a.label, small, '× ' + a.qty, 'data-scroll="' + i + '" data-pop="scr:' + i + '"' + (why ? '' : ' data-pop-touch="no"'), why, 's-' + i);
-    }).join('');
-    const left = potionCount();
-    const potions = can.potion
-      ? (can.potion_targets || []).map(key => row('flask', key === v.actor ? 'Drink a potion' : 'Give ' + dn(key) + ' a potion',
-          left != null ? left + ' left' : '', '', 'data-potion="' + esc(key) + '" data-pop="potion" data-pop-touch="no"', '', 'p-' + key)).join('')
-      : row('flask', 'Drink a potion', '', '', 'data-none="1" data-pop="potion"', (left === 0 || can.potions === 0) ? 'No potions' : 'No one is hurt', 'p-none');
-    // the groups are columns across the window on a desktop (each lists its options downwards) and one stack on a phone
-    const col = (title, rows) => '<section class="cmd-col"><h4 class="cmd-group-t">' + title + '</h4><ul class="rows">' + rows + '</ul></section>';
-    const hasAbil = !!abil, hasBook = !!book;
-    box.innerHTML = '<div class="indexed">' + chips + '<div class="cmd-cols' + (hasAbil ? ' has-abil' : '') + (hasBook ? ' has-book' : '') + '">' +
-      col('Attack', strike) + (hasAbil ? col('Abilities', abil) : '') + (hasBook ? col('Spell book', book) : '') + col('Items', potions + scrolls) +
-      col('Guard or flee', row('shield', 'Brace', braceNote(), '', 'data-brace="1" data-pop="brace" data-pop-touch="no"', '', 'brace') +
-        row(can.retreat ? 'exit' : 'lock', 'Retreat', can.retreat ? fleeText(can) : '', '', 'data-retreat="1" data-pop="retreat"' + (can.retreat ? ' data-pop-touch="no"' : ''), can.retreat ? '' : (can.retreat_why || 'There is no retreat from this fight.'), 'retreat')) +
-      '</div></div>';
+    const left = potionCount(), scrolls = (v.scrolls || []).length;
+    const itemsSub = (can.potion ? (left != null ? plural(left, 'potion') + ' left' : 'Potions ready') : (left === 0 || can.potions === 0 ? 'No potions' : 'No one is hurt')) + (scrolls ? ' · ' + plural(scrolls, 'scroll') : '');
+    box.innerHTML = '<div class="cmdbar" role="group" aria-label="Commands">' +
+      '<div class="cb-target"><span class="lab">Target</span><b data-target-name>' + esc(targetName()) + '</b></div>' +
+      cmdButton({id: 'strike', label: 'Strike', key: 'A', icon: 'sword', sub: strikeSub(), off: !keys.length, pop: 'data-pop="blow" data-pop-touch="no"'}) +
+      cmdButton({id: 'skills', label: 'Skills', key: 'K', icon: 'bolt', sub: skillRows().filter(r => r.active && !r.off).length + ' usable', menu: true}) +
+      cmdButton({id: 'items', label: 'Items', key: 'I', icon: 'flask', sub: itemsSub, menu: true}) +
+      cmdButton({id: 'brace', label: 'Brace', key: 'G', icon: 'shield', sub: braceSub(), pop: 'data-pop="brace" data-pop-touch="no"'}) +
+      cmdButton({id: 'retreat', label: 'Retreat', key: 'R', icon: can.retreat ? 'exit' : 'lock', off: !can.retreat, pop: 'data-pop="retreat"' + (can.retreat ? ' data-pop-touch="no"' : ''),
+        sub: can.retreat ? fleeText(can).replace(/\.$/, '') : (can.retreat_why || 'There is no retreat from this fight.')}) +
+      '</div>';
     WG.fxTip.sync();
   }
-  // A new target: the line and the estimates change in place (nothing is redrawn under a finger).
+  // A new target: the name, the line and the estimates change in place (nothing is redrawn under a finger).
   function retarget(key) {
     target = key; syncTargets(); msgLine();
-    const strike = document.querySelector('#fxCmd [data-strike] [data-est]');
-    if (strike) strike.textContent = estText(((waitView.estimates || {}).blow || {})[target]);
-    document.querySelectorAll('#fxCmd [data-ability]').forEach(b => {
-      const a = (waitView.abilities || [])[Number(b.dataset.ability)], s = b.querySelector('[data-est]');
-      if (!a || !s || !a.estimate || a.area) return;
-      s.textContent = [a.description || '', estText(a.estimate[target])].filter(Boolean).join(' ');
-    });
-    document.querySelectorAll('#fxCmd [data-scroll]').forEach(b => {
-      const a = (waitView.scrolls || [])[Number(b.dataset.scroll)], s = b.querySelector('[data-est]');
-      if (!a || !s || !a.estimate || a.area) return;
-      s.textContent = ['Scroll, used up when read.', estText(a.estimate[target])].join(' ');
-    });
+    const nm = document.querySelector('#fxCmd [data-target-name]'); if (nm) nm.textContent = targetName();
+    const sub = document.querySelector('#fxCmd [data-cmd="strike"] [data-sub]'); if (sub) sub.textContent = strikeSub();
+    if (pop) renderPop();
     WG.fxTip.sync();
   }
-  document.addEventListener('change', e => { if (e.target.name === 'fxTgt' && decision) retarget(e.target.value); });
   $('battleBoxes').addEventListener('click', e => {
     const b = e.target.closest('.unit-btn'); if (!b || !decision || pendingAbility) return;
     const f = F[b.dataset.key]; if (!f || f.side !== 'foes' || f.down || foeKeys().indexOf(f.key) < 0) return;
-    const r = [...document.querySelectorAll('#fxCmd input[name="fxTgt"]')].find(x => x.value === f.key);   // through the radio, so the window updates in place
-    if (r && !r.checked) { r.checked = true; r.dispatchEvent(new Event('change', {bubbles: true})); }
+    if (f.key !== target) retarget(f.key);
+  });
+
+  // ---- Skills and Items: a list above the bar -----------------------------------------------------------------------------
+  // Skills: every move the fighter has, split by where it comes from (a monster: its species, its mutations, scrolls; an adventurer: its class, its spells, scrolls) and sorted;
+  // each row says what it would do to the current target. What cannot be used now stays in the list with the engine's reason. What is always on sits at the bottom.
+  // Items: a potion for each fighter it could help, and the scrolls carried. Nothing here has rules of its own: the server sends the source, the rank and the reasons.
+  const TABS = {
+    monster: [['all', 'All'], ['species', 'Species'], ['mutation', 'Mutations'], ['scroll', 'Scrolls']],
+    human: [['all', 'All'], ['class', 'Class'], ['spell', 'Spells'], ['scroll', 'Scrolls']],
+  };
+  const EMPTY = {
+    monster: {all: 'You know no skills yet.', species: 'Your species gives no skills.', mutation: 'No part you have grown gives a skill yet.', scroll: 'You carry no scrolls. A scroll you pick up shows here and casts once.'},
+    human: {all: 'You know no skills yet.', class: 'Your class gives no skills yet.', spell: 'You know no spells. A class with a Spell book skill can learn them.', scroll: 'You carry no scrolls.'},
+  };
+  const HIGH_RANK = /^(E|D|C|B|A|Advanced|Epic)$/;
+  const kindOf = a => a.heal != null ? 'Heal' : a.estimate ? (Object.values(a.estimate).some(x => x && x.lo != null) ? 'Damage' : 'Debuff') : (a.targets || []).length ? 'Support' : '';
+  function activeRow(a, i, scroll) {
+    const none = !(a.targets || []).length, why = !a.usable ? (a.reason || 'Cannot use now') : (none ? 'No one in reach' : '');
+    const e = estFor(a), only = (a.targets || []).length === 1 && a.targets[0] === waitView.actor;
+    return {active: true, a: a, scroll: !!scroll, rid: (scroll ? 's:' : 'a:') + a.id, src: scroll ? 'scroll' : (a.source || (a.spell ? 'spell' : WG.isMonster() ? 'species' : 'class')),
+      label: scroll ? 'Scroll of ' + a.label : a.label, from: scroll ? 'Scroll' : (a.from || ''), rank: a.rank || (scroll ? 'Scroll' : ''), order: a.rank_order || 0, mp: scroll ? 0 : (a.mp || 0),
+      cost: scroll ? '× ' + a.qty : a.mp + ' MP', text: [kindOf(a), (a.description || '').replace(/\s*Costs [\d.]+ mana\.?$/, '')].filter(Boolean).join(' · '),
+      est: why ? '' : e ? estShort(e, a.area) : a.heal != null ? 'Heals about ' + a.heal : only ? 'On you' : '', off: !!why, why: why};
+  }
+  function skillRows() {
+    const v = waitView, out = [];
+    (v.abilities || []).forEach((a, i) => out.push(activeRow(a, i, false)));
+    (v.scrolls || []).forEach((a, i) => out.push(activeRow(a, i, true)));
+    (v.passives || []).forEach(p => out.push({active: false, passive: true, rid: 'p:' + p.id, src: p.source || 'class', label: p.label, from: p.from || '', rank: p.rank || '', order: p.rank_order || 0, mp: 0, cost: '',
+      text: 'Passive · ' + (p.text || ''), est: 'Always on', off: true, why: ''}));
+    return out;
+  }
+  function itemRows() {
+    const v = waitView, can = v.options || {}, left = potionCount(), out = [];
+    const hp = key => { const f = F[key]; return !f ? '' : Math.max(0, Math.round(f.hp)) + ' / ' + Math.round(f.max_hp) + ' HP'; };
+    if (can.potion) (can.potion_targets || []).forEach(key => out.push({item: 'potion', key: key, rid: 'i:' + key, icon: 'flask', label: key === v.actor ? 'Drink a potion' : 'Give ' + dn(key) + ' a potion',
+      text: 'Heals a hurt fighter · ' + hp(key), est: left != null ? left + ' left' : '', cost: '', off: false, why: ''}));
+    else out.push({item: 'potion', rid: 'i:none', icon: 'flask', label: 'Drink a potion', text: 'Heals a hurt fighter', est: '', cost: '', off: true, why: (left === 0 || can.potions === 0) ? 'No potions' : 'No one is hurt'});
+    (v.scrolls || []).forEach((a, i) => { const r = activeRow(a, i, true); r.icon = 'scroll'; r.rank = undefined; out.push(r); });
+    return out;
+  }
+  const byRank = (x, y) => y.order - x.order || x.label.localeCompare(y.label);
+  const SORTS = {rank: byRank, mana: (x, y) => x.mp - y.mp || byRank(x, y), name: (x, y) => x.label.localeCompare(y.label)};
+  const tabsOf = () => TABS[WG.isMonster() ? 'monster' : 'human'];
+  function popRows() {
+    if (pop.mode === 'items') return itemRows();
+    const all = skillRows(), want = r => popPrefs.tab === 'all' || r.src === popPrefs.tab, f = SORTS[popPrefs.sort] || byRank;
+    const mine = all.filter(want);
+    return mine.filter(r => r.active).sort(f).concat(mine.filter(r => r.passive).sort(f));
+  }
+  function popRowHtml(r, n) {
+    const chip = r.rank === undefined ? '<span class="cp-rank ico">' + WG.icon(r.icon) + '</span>' :
+      '<span class="cp-rank' + (HIGH_RANK.test(r.rank) ? ' hi' : '') + '"' + (r.rank ? ' aria-label="Rank ' + esc(r.rank) + '"' : '') + '>' + esc(r.rank) + '</span>';
+    return '<button type="button" class="cp-row' + (r.off ? ' off' : '') + (r.passive ? ' passive' : '') + '" data-n="' + n + '" data-rid="' + esc(r.rid) + '"' + (r.off ? ' aria-disabled="true"' : '') + '>' + chip +
+      '<span class="cp-main"><span><b>' + esc(r.label) + '</b>' + (r.from ? ' <span class="lab">' + esc(r.from) + '</span>' : '') + '</span><small>' + esc(r.text) + '</small></span>' +
+      '<span class="cp-side"><span class="cp-est' + (r.why ? ' bad' : '') + '">' + esc(r.why || r.est) + '</span>' + (r.cost ? '<span class="cp-cost">' + esc(r.cost) + '</span>' : '') + '</span></button>';
+  }
+  function renderPop() {
+    if (!pop) return;
+    const skills = pop.mode === 'skills', kind = WG.isMonster() ? 'monster' : 'human';
+    const focused = document.activeElement && document.activeElement.closest && document.activeElement.closest('#cpList') ? document.activeElement.dataset.rid : null;
+    pop.rows = popRows();
+    $('cpTitle').textContent = skills ? 'Skills · on ' + targetName() : 'Items';
+    $('cpSortWrap').hidden = !skills; $('cpTabs').hidden = !skills;
+    $('cpSort').value = popPrefs.sort;
+    if (skills) {
+      const all = skillRows();
+      $('cpTabs').innerHTML = tabsOf().map(([id, label]) => {
+        const n = all.filter(r => r.active && !r.off && (id === 'all' || r.src === id)).length;
+        return '<button type="button" class="cp-tab" data-tab="' + id + '" aria-pressed="' + (popPrefs.tab === id) + '">' + label + ' ' + n + '</button>';
+      }).join('');
+    }
+    const longest = pop.rows.reduce((m, r) => Math.max(m, r.rank ? String(r.rank).length : 0), 2);
+    $('cpList').style.setProperty('--chipn', longest);
+    $('cpList').innerHTML = pop.rows.length ? pop.rows.map(popRowHtml).join('') : '<p class="cp-empty">' + esc(skills ? EMPTY[kind][popPrefs.tab] || EMPTY[kind].all : 'Nothing to use.') + '</p>';
+    $('cpFoot').textContent = skills ? 'Click a skill to use it on ' + targetName() + ' · Up and Down move · Esc closes' : 'Click an item to use it · Esc closes';
+    placePop();
+    if (focused) { const again = [...$('cpList').querySelectorAll('.cp-row')].find(b => b.dataset.rid === focused); if (again) again.focus({preventScroll: true}); }
+  }
+  // Above the bar, level with the button that opened it; if there is no room above, the roomier side (the list scrolls inside).
+  function placePop() {
+    if (!pop) return;
+    const p = $('cmdPop'), bar = document.querySelector('#combatCommands .cmdbar'), list = $('cpList');
+    if (!bar) { closePop(false); return; }
+    const r = bar.getBoundingClientRect(), o = pop.opener && document.body.contains(pop.opener) ? pop.opener.getBoundingClientRect() : r;
+    const vw = document.documentElement.clientWidth, vh = window.innerHeight, edge = 8, gap = 6, w = Math.min(640, vw - 2 * edge);
+    p.style.width = w + 'px'; p.style.left = Math.round(Math.min(Math.max(edge, o.left + o.width / 2 - w / 2), vw - w - edge)) + 'px';
+    list.style.maxHeight = '340px'; p.style.top = '0px';
+    let h = p.offsetHeight; const above = r.top - gap - edge, below = vh - r.bottom - gap - edge;
+    const fit = room => { if (h > room) { list.style.maxHeight = Math.max(96, 340 - (h - room)) + 'px'; h = p.offsetHeight; } };
+    if (h <= above || above >= below) { fit(above); p.style.top = Math.round(Math.max(edge, r.top - gap - h)) + 'px'; }
+    else { fit(below); p.style.top = Math.round(r.bottom + gap) + 'px'; }
+  }
+  function openPop(mode) {
+    if (!decision || acting || pendingAbility || !waitView || waitView.kind !== 'turn') return;
+    if (pop && pop.opener) pop.opener.setAttribute('aria-expanded', 'false');
+    const opener = document.querySelector('#combatCommands [data-cmd="' + mode + '"]');
+    pop = {mode: mode, opener: opener, rows: []};
+    if (opener) opener.setAttribute('aria-expanded', 'true');
+    WG.fxTip.close();
+    $('cmdPop').hidden = false; renderPop();
+    const first = $('cpList').querySelector('.cp-row:not(.off)') || $('cpList').querySelector('.cp-row') || $('cpClose');
+    first.focus({preventScroll: true});
+  }
+  function closePop(restore) {
+    if (!pop) return;
+    const o = pop.opener; pop = null;
+    $('cmdPop').hidden = true;
+    if (o) { o.setAttribute('aria-expanded', 'false'); if (restore && document.body.contains(o)) o.focus({preventScroll: true}); }
+  }
+  const togglePop = mode => { if (pop && pop.mode === mode) closePop(true); else openPop(mode); };
+  $('cpClose').addEventListener('click', () => closePop(true));
+  $('cpSort').addEventListener('change', e => { popPrefs.sort = e.target.value; renderPop(); });
+  $('cpTabs').addEventListener('click', e => {
+    const b = e.target.closest('[data-tab]'); if (!b) return;
+    popPrefs.tab = b.dataset.tab; renderPop();
+    const again = $('cpTabs').querySelector('[data-tab="' + popPrefs.tab + '"]'); if (again) again.focus({preventScroll: true});
+  });
+  $('cpList').addEventListener('click', e => {
+    const b = e.target.closest('.cp-row'); if (!b || !pop || b.getAttribute('aria-disabled') === 'true' || acting) return;
+    const r = pop.rows[Number(b.dataset.n)]; if (!r) return;
+    closePop(false);
+    if (r.item === 'potion') sendCombat({kind: 'potion', target: r.key});
+    else chooseAbility(r.a, r.scroll);
+  });
+  $('cmdPop').addEventListener('keydown', e => {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closePop(true); return; }
+    if (['ArrowDown', 'ArrowUp', 'Home', 'End'].indexOf(e.key) < 0 || e.target.tagName === 'SELECT') return;
+    const rows = [...$('cpList').querySelectorAll('.cp-row')]; if (!rows.length) return;
+    const at = rows.indexOf(document.activeElement);
+    const next = e.key === 'Home' ? 0 : e.key === 'End' ? rows.length - 1 : e.key === 'ArrowDown' ? Math.min(rows.length - 1, at + 1) : Math.max(0, at < 0 ? 0 : at - 1);
+    e.preventDefault(); rows[next].focus({preventScroll: false});
+  });
+  document.addEventListener('pointerdown', e => {   // a click anywhere else puts the list away (a foe's card keeps it: the target changes and the list answers)
+    if (!pop || e.target.closest('#cmdPop, .cb-cmd, #battleBoxes .unit-btn')) return;
+    closePop(false);
+  });
+  window.addEventListener('scroll', () => placePop(), true);
+  window.addEventListener('resize', () => placePop());
+
+  function runCmd(c) {
+    const can = waitView.options || {};
+    if (c === 'strike') { if (foeKeys().length) sendCombat({kind: 'blow', target: target}); }
+    else if (c === 'skills' || c === 'items') togglePop(c);
+    else if (c === 'brace') sendCombat({kind: 'brace'});
+    else if (c === 'retreat') { if (can.retreat) sendCombat({kind: 'retreat'}); }
+  }
+  // The letters work on your turn, and not while you are typing.
+  document.addEventListener('keydown', e => {
+    if (e.defaultPrevented || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.key.length !== 1) return;
+    if (phase !== 'fight' || !decision || acting || pendingAbility || !waitView || waitView.kind !== 'turn' || $('view-combat').hidden || document.querySelector('dialog[open]')) return;
+    const t = e.target; if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
+    const c = {a: 'strike', k: 'skills', i: 'items', g: 'brace', r: 'retreat'}[e.key.toLowerCase()]; if (!c) return;
+    e.preventDefault(); runCmd(c);
   });
   function chooseAbility(a, scroll) {
     const kind = scroll ? 'scroll' : 'ability', named = t => scroll ? {kind: kind, scroll: a.id, target: t} : {kind: kind, ability: a.id, target: t};
@@ -694,8 +832,8 @@
     const c = $('combatCommands').querySelector('[data-cancel-ability]'); if (c) c.focus({preventScroll: true});
   }
   function cancelAbility() {
-    pendingAbility = null; drawCommands();
-    const first = $('combatCommands').querySelector('button.row-btn:not([aria-disabled="true"])'); if (first) first.focus({preventScroll: true});
+    const was = pendingAbility; pendingAbility = null; drawCommands(); syncTargets();
+    const first = $('combatCommands').querySelector('[data-cmd="' + (was && was.scroll ? 'items' : 'skills') + '"]') || $('combatCommands').querySelector('.cb-cmd:not([aria-disabled="true"])'); if (first) first.focus({preventScroll: true});
   }
   $('combatCommands').addEventListener('click', e => {
     const b = e.target.closest('button');
@@ -705,15 +843,11 @@
     const d = b.dataset;
     if (d.room != null) sendCombat({kind: 'room', choice: d.room});
     else if (d.abilityTarget != null) sendCombat(pendingAbility.scroll ? {kind: 'scroll', scroll: pendingAbility.id, target: d.abilityTarget} : {kind: 'ability', ability: pendingAbility.id, target: d.abilityTarget});
-    else if (d.strike != null) sendCombat({kind: 'blow', target: target});
-    else if (d.ability != null) chooseAbility((waitView.abilities || [])[Number(d.ability)]);
-    else if (d.scroll != null) chooseAbility((waitView.scrolls || [])[Number(d.scroll)], true);
-    else if (d.potion != null) sendCombat({kind: 'potion', target: d.potion});
-    else if (d.brace != null) sendCombat({kind: 'brace'});
-    else if (d.retreat != null) sendCombat({kind: 'retreat'});
+    else if (d.cmd != null) runCmd(d.cmd);
   });
   async function sendCombat(action) {
     if (acting) return;
+    closePop(false);
     $('combatError').textContent = '';
     acting = true;
     document.querySelectorAll('#fxCmd button').forEach(b => { b.disabled = true; });
@@ -856,7 +990,7 @@
     startWatch: function () { setTimer('fast'); },
     stopWatch: function () { settleTimer(); },   // a fight on screen stays: it goes when its recap is closed
     // Esc inside a fight cancels an ability waiting for its target; a fight itself cannot be closed (its recap is)
-    escape: function () { if (pendingAbility) { cancelAbility(); return true; } return false; },
+    escape: function () { if (pop) { closePop(true); return true; } if (pendingAbility) { cancelAbility(); return true; } return false; },
     onState: function (state) {
       if (!state.character) { if (pollMode !== 'off') { setTimer('off'); if (engaged()) show('idle'); } return; }
       if (pollMode === 'off') { setTimer('ambient'); poll(); }

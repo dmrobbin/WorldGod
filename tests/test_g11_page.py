@@ -83,12 +83,12 @@ def test_a_spell_the_caster_cannot_cast_is_listed_greyed_and_marked_a_spell():
     assert views["spark_dart"]["usable"] is False and views["spark_dart"]["spell"] is True and "Spell book" in views["spark_dart"]["reason"]
 
 
-def test_the_fight_screen_has_a_spell_book_column_scrolls_in_items_and_two_rows():
+def test_the_fight_screen_lists_spells_and_scrolls_in_the_skills_list_and_has_two_rows():
     js = _src("screen_combat.js")
-    for part in ("col('Spell book', book)", "data-scroll=", "kind: 'scroll'", "row-label", "f.row === 'back'", "has-rows"):
+    for part in ("['spell', 'Spells']", "'Scroll of ' + a.label", "kind: 'scroll'", "(v.scrolls || [])", "row-label", "f.row === 'back'", "has-rows"):
         assert part in js, part
     css = _src("player.css")
-    assert ".cmd-cols.has-book" in css and "ul.has-rows" in css
+    assert ".cmd-pop {" in css and "ul.has-rows" in css
 
 
 def test_the_other_screens_read_the_new_fields():

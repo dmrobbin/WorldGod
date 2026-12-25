@@ -115,7 +115,7 @@ def test_a_gear_condition_still_works_beside_a_weapon_tag(base):
     world.npcs["n"] = person
     person.skills.append(sid)
     assert c.skills[sid]["ability"] not in combat.combatant_of_person(world, person).abilities
-    assert c.skills[sid]["ability"] not in combat.combatant_of_person(world, person).locked   # no shield: not even offered
+    assert combat.combatant_of_person(world, person).locked[c.skills[sid]["ability"]] == "Needs a shield in your left hand."   # no shield: listed greyed with the reason, never chosen (U3)
     gear.make_item(world, "capital", "shield", "iron", "E", owner="n")
     gear.make_item(world, "capital", "martial_weapon", "iron", "E", owner="n")   # the bash needs a weapon in hand as well
     assert c.skills[sid]["ability"] in combat.combatant_of_person(world, person).abilities
