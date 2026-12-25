@@ -22,6 +22,6 @@ def test_hp_and_mp_follow_the_played_event_in_both_places_they_are_drawn():
 
 def test_a_fighters_card_says_its_mp_in_numbers_with_a_readable_bar():
     combat, css = _src("screen_combat.js"), _src("player.css")
-    assert 'class="mp-row"' in combat and "' / ' + Math.round(f.mp_max)" in combat
-    assert "aria-valuetext" in combat and "mana'" in combat
-    assert "#view-combat .mp-row" in css and "#view-combat .seg.mp { height: 8px; }" in css
+    assert 'class="pstate num"' in combat and "' / ' + Math.round(f.mp_max) + ' MP'" in combat   # U4: "31 / 37 HP · 8 / 10 MP" on the card of your side
+    assert "' of ' + Math.round(f.mp_max) + ' mana'" in combat                                   # and said in full to a screen reader
+    assert "#view-combat .fx-cards .unit .pstate" in css

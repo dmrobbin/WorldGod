@@ -174,8 +174,15 @@ def _build_template(content, line_id: str, stage_index: int, level: int):
 
 
 def line_label(content, line_id: str) -> str:
-    """The name of a monster line as the page shows it beside a creature's own name ("Serpent line", "Marrow brood"), from the line's `label`."""
-    return str((content.monsters.get(line_id) or {}).get("label") or "")
+    """The name of a monster line as the page shows it beside a creature's own name ("Serpent line", "Marrow brood"), from the line's `label`. A line whose
+    label is only the name of one of its own stages, or holds it ("Ant larva", "Chick", "Blue slime", "Undead spirit" for the Spirit) would never show beside that stage (the name already holds it), so
+    it is shown by its family instead ("Bug line", "Bird line", "Slime line"): every creature of a line says what kind of creature it is."""
+    line = content.monsters.get(line_id) or {}
+    label = str(line.get("label") or "")
+    own = [str(s.get("label") or "").lower() for s in line.get("stages", [])]
+    if label and line.get("family") and any(s and (s in label.lower() or label.lower() in s) for s in own):
+        return f"{str(line['family']).replace('_', ' ').capitalize()} line"
+    return label
 
 
 def line_tag(label: str, name: str) -> str:

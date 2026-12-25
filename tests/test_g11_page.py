@@ -88,7 +88,7 @@ def test_the_fight_screen_lists_spells_and_scrolls_in_the_skills_list_and_has_tw
     for part in ("['spell', 'Spells']", "'Scroll of ' + a.label", "kind: 'scroll'", "(v.scrolls || [])", "row-label", "f.row === 'back'", "has-rows"):
         assert part in js, part
     css = _src("player.css")
-    assert ".cmd-pop {" in css and "ul.has-rows" in css
+    assert ".cmd-pop {" in css and "ul.fx-cards.has-rows" in css
 
 
 def test_the_other_screens_read_the_new_fields():

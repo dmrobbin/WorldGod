@@ -299,11 +299,10 @@ def test_a_line_creature_carries_its_line_in_the_fight_state_the_page_reads(base
 
 
 def test_the_line_is_left_out_of_the_fight_state_when_redundant(base):
-    foe, first, _ = _lineup(base, "blue_slime", "blue_slime", "Blue slime")
-    assert foe.line == "Blue slime" and "line" not in next(f for f in first["fighters"] if f["key"] == "f1")
-    last = base.monsters["zombie"]["stages"][-1]
-    foe, first, _ = _lineup(base, "zombie", last["id"], last["label"])
-    assert last["label"].lower().startswith("zombie") and "line" not in next(f for f in first["fighters"] if f["key"] == "f1")
+    foe, first, _ = _lineup(base, "serpent_line", "serpent_hatchling", "Serpent line hatchling")   # a name that holds the line's label does not repeat it
+    assert foe.line == "Serpent line" and "line" not in next(f for f in first["fighters"] if f["key"] == "f1")
+    foe, first, _ = _lineup(base, "blue_slime", "blue_slime", "Blue slime")                           # a line named for its creature is shown by its family instead
+    assert foe.line == "Slime line" and next(f for f in first["fighters"] if f["key"] == "f1")["line"] == "Slime line"
 
 
 def test_a_creature_that_is_not_of_a_line_has_none(base):
@@ -332,7 +331,7 @@ def test_a_roadside_foe_and_the_outro_carry_the_line(base):
 def test_the_depths_say_the_line_on_the_warden_and_the_hunt_result():
     world, content, p = _depths_world(foe_level=1, level=3)
     w = session.player_view(PLAYER)["depths"]["warden"]
-    assert w["label"] == "Ant Larva" and w["line_label"] == ""               # the name already says the line (the easy warden): not repeated
+    assert w["label"] == "Ant Larva" and w["line_label"] == "Bug line"       # the name is the line's own, so the family says what kind it is
     content.config["depths"]["floors"]["F"]["warden"] = "serpent_line/serpent_hatchling"
     depths._FLOORS.clear()
     assert session.player_view(PLAYER)["depths"]["warden"]["line_label"] == "Serpent line"
@@ -343,7 +342,7 @@ def test_the_depths_say_the_line_on_the_warden_and_the_hunt_result():
         session.queue_depths(PLAYER, "hunt")
         td.play(lambda: session.skip(PLAYER))
         r = p.depths["hunt_result"]
-        line = next(m["label"] for m in content.monsters.values() if any(s.get("label") == r["foe"] for s in m["stages"]))
+        line = next(wild.line_label(content, lid) for lid, m in content.monsters.items() if any(s.get("label") == r["foe"] for s in m["stages"]))
         assert r["line_label"] == wild.line_tag(line, r["foe"])
         seen[r["foe"]] = r["line_label"]
         if p.fall:

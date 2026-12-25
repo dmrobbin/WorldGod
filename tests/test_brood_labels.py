@@ -32,3 +32,14 @@ def test_a_name_with_part_adjectives_still_reads_and_the_line_is_still_shown():
     assert wild.line_tag("Marrow brood", "Brood Larva") == "Marrow brood"       # "Brood Larva  ·  Marrow brood": the name does not hold the line's label
     assert wild.line_tag("Marrow brood", "Brood sovereign") == "Marrow brood"
     assert wild.line_tag("Blue slime line", "Blue slime") == ""                 # the rule that skips a redundant line is unchanged
+
+
+def test_every_lines_first_stage_in_a_fight_says_what_line_it_is():
+    """A creature whose own name is its line's label ("Ant larva", "Chick", "Spirit") is shown by its family ("Bug line"), so no first stage stands alone
+    in a fight: the fighter sent to the page carries a `line`."""
+    from worldgod.combat import _line_field
+    for line_id, line in CONTENT.monsters.items():
+        first = line["stages"][0]
+        c = wild.combatant_of_stage(CONTENT, line_id, first["id"], "k", first["label"])
+        assert _line_field(c).get("line"), (line_id, first["label"], c.line)
+    assert wild.line_label(CONTENT, "ant_larva") == "Bug line" and wild.line_label(CONTENT, "marrow_brood") == "Marrow brood" and wild.line_label(CONTENT, "serpent_line") == "Serpent line"

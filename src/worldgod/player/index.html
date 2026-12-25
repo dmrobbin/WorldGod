@@ -695,13 +695,15 @@
         </div></section>
 
         <div id="fxFight" hidden>
-          <section class="window cool" id="fxTop" aria-labelledby="fxTitle"><div class="in">
-            <h2 class="window-head" id="fxTitle">Fight <span class="r" id="combatRound">Round 0</span></h2>
+          <h2 class="vh" id="fxTitle">Fight</h2>
+          <!-- U4: the turn strip (round, one chip a fighter in turn order, the playback and speed controls at the right end), the foes, the last line and the log button, your side, the command bar -->
+          <section class="fx-strip" id="fxTop" aria-label="Turn order and playback">
+            <span class="lab" id="combatRound">Round 0</span>
+            <ol class="init" id="combatOrder" aria-label="Turn order"></ol>
             <div class="fx-ctl" role="group" aria-label="Playback">
               <button type="button" class="btn sm" id="fxPause" aria-pressed="false">Pause</button>
               <button type="button" class="btn sm" id="fxNext">Next <kbd>Space</kbd></button>
               <button type="button" class="btn sm" id="fxSkip">Skip to my turn</button>
-              <span class="spacer"></span>
               <span class="lab" id="fxSpeedLab">Speed</span>
               <div class="fx-speed" role="radiogroup" aria-labelledby="fxSpeedLab">
                 <label><input type="radio" name="fxSpeed" value="slow">Slow</label>
@@ -709,26 +711,25 @@
                 <label><input type="radio" name="fxSpeed" value="fast">Fast</label>
               </div>
             </div>
-            <ol class="init" id="combatOrder" aria-label="Turn order"></ol>
-          </div></section>
-          <p class="fx-roundsum" id="fxSum" role="status"></p>
+          </section>
 
           <div class="fx-grid" id="fxGrid">
             <div class="boxes" id="battleBoxes">
-              <section class="window foe" aria-labelledby="foesTitle"><div class="in"><h3 class="window-head" id="foesTitle">Foes <span class="r" id="foesN"></span></h3><ul id="foeList"></ul></div></section>
-              <section class="window cool" aria-labelledby="sideTitle"><div class="in"><h3 class="window-head" id="sideTitle">Your side <span class="r" id="sideN"></span></h3><ul id="sideList"></ul></div></section>
+              <section class="fx-foes" aria-labelledby="foesTitle"><h3 class="fx-lab foe" id="foesTitle">Foes <span id="foesN"></span></h3><ul id="foeList" class="fx-cards"></ul></section>
+              <div class="fx-last" id="fxLast">
+                <span class="lab">Last</span>
+                <span class="fx-last-text" id="fxLastText" role="status" aria-live="polite"></span>
+                <button type="button" class="btn sm" id="fxLogBtn" aria-expanded="false" aria-controls="fxLogWin" aria-keyshortcuts="L">Fight log <kbd aria-hidden="true">L</kbd></button>
+              </div>
+              <section class="fx-side" aria-labelledby="sideTitle"><h3 class="fx-lab" id="sideTitle">Your side <span id="sideN"></span></h3><ul id="sideList" class="fx-cards"></ul></section>
             </div>
-            <section class="window cool fx-card" id="fxCard" aria-labelledby="fxCardH"><div class="in">
-              <h3 class="window-head" id="fxCardH">What just happened</h3>
-              <div class="fx-body" id="fxCardBody" role="status" aria-live="polite"></div>
-            </div></section>
             <section class="window cool fx-cmd" id="fxCmd" aria-labelledby="cmdHead"><div class="in">
               <h3 class="window-head" id="cmdHead" tabindex="-1">Command</h3>
               <p class="cmd-msg" id="combatMsg" role="status" aria-live="assertive"></p>
               <div id="combatCommands"></div>
               <p id="combatError" class="cmd-error bad" role="alert"></p>
             </div></section>
-            <section class="window fx-log" id="fxLogWin" aria-labelledby="fxLogT"><div class="in">
+            <section class="window fx-log" id="fxLogWin" aria-labelledby="fxLogT" hidden><div class="in">
               <h3 class="window-head" id="fxLogT">What happened in this fight</h3>
               <div class="fx-scroll" id="combatLog" tabindex="0" role="region" aria-label="Fight log, newest at the bottom"></div>
             </div></section>

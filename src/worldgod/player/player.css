@@ -373,11 +373,9 @@ html { scroll-padding-top: calc(var(--bar-h, 120px) + var(--s3)); }
 .calm .btn { min-height: 52px; font-size: 0.8125rem; }
 .calm input[type="text"], .calm select { min-height: 52px; }
 
-.unit + .unit { border-top: 1px solid var(--line); }
 .unit .foe-lore { margin: 0; color: var(--muted); font-size: var(--fs-label); overflow-wrap: anywhere; }
 .unit .foe-marks { margin: 0; color: var(--danger); font-size: var(--fs-label); overflow-wrap: anywhere; }
 .unit .top b { font-weight: 700; overflow-wrap: anywhere; }
-.unit .top .state { margin-left: auto; font: 600 var(--fs-label) var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
 .cmd-msg { padding: var(--s3) var(--s4); border-bottom: 1px solid var(--line); font-weight: 600; }
 .cmd-group-t { padding: var(--s2) var(--s4); font: 700 var(--fs-label)/1.2 var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--muted); background: rgba(90, 169, 255, 0.05); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .cmd-error { padding: 0 var(--s4) var(--s3); min-height: 0; }
@@ -385,18 +383,17 @@ html { scroll-padding-top: calc(var(--bar-h, 120px) + var(--s3)); }
 
 /* ---- The fight screen (screen_combat.js): the turn strip and its controls, the boxes, the action card, the command window, the log -------------
    Amber stays for the System line (the goal bar and the wild opening). The one acting is lit blue on your side and red on the foes' side. */
-.init { display: flex; align-items: stretch; overflow-x: auto; scroll-snap-type: x proximity; }
-.init li { scroll-snap-align: start; flex: 1 0 118px; display: grid; gap: 2px; padding: var(--s2) var(--s3); border: 1px solid var(--line); border-left: 0; background: var(--panel); min-height: 64px; align-content: center; }
-.init li:first-child { border-left: 1px solid var(--line); }
-.init .ix { font: 700 var(--fs-label) var(--mono); color: var(--muted); }
-.init .nm { font-weight: 700; overflow-wrap: anywhere; }
-.init .sd { font: 700 0.6875rem var(--mono); letter-spacing: .1em; text-transform: uppercase; display: flex; align-items: center; gap: 4px; color: var(--accent); }
-.init .side-foes .sd { color: var(--danger); }
-.init .is-now { flex-basis: 150px; }
-.init .is-done { opacity: .7; }
-/* The strip and its controls */
-.fx-ctl { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; padding: var(--s2) var(--s3); border-bottom: 1px solid var(--line); }
-.fx-ctl .spacer { flex: 1; }
+/* U4: the turn strip. "Round N", one chip a fighter in turn order (those who have acted dimmed, the one acting amber and saying so), the playback and speed controls at the right end. */
+.fx-strip { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); padding: var(--s2) var(--s3); margin-bottom: var(--gap); border: 1px solid var(--line); background: var(--panel); }
+.fx-strip > .lab, .fx-ctl .lab { font: 600 var(--fs-label) var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.fx-strip > .lab { flex: none; }   /* "Round N" stays at the left */
+.init { display: flex; flex: 1 1 auto; flex-wrap: wrap; align-items: center; gap: var(--s2); min-width: 0; }   /* the chips take the width they need and wrap inside their own box when they need more than there is; the controls never squeeze them: when both do not fit on a line, the controls take the next one */
+.init li { padding: 3px 10px; border: 1px solid var(--line); background: transparent; color: var(--ink); font-size: var(--fs-small); font-weight: 600; }
+.init li.side-foes { border-color: rgba(255, 125, 134, 0.5); }
+.init li.is-done { color: var(--muted); opacity: .75; }
+.init li.is-now { background: var(--signal); border-color: var(--signal); color: var(--signal-ink); opacity: 1; font-weight: 800; }
+.init li.is-fallen { opacity: .4; text-decoration: line-through; }
+.fx-ctl { display: flex; flex: none; flex-wrap: nowrap; gap: var(--s2); align-items: center; margin-left: auto; }
 .fx-ctl kbd, .btn kbd { font: 700 .6875rem var(--mono); padding: 1px 5px; border: 1px solid var(--line); color: var(--muted); }
 .fx-speed { display: inline-flex; border: 1px solid var(--line); }
 .fx-speed label { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 var(--s3); cursor: pointer; font: 700 var(--fs-label) var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
@@ -404,30 +401,15 @@ html { scroll-padding-top: calc(var(--bar-h, 120px) + var(--s3)); }
 .fx-speed input { position: absolute; opacity: 0; pointer-events: none; }
 .fx-speed label:has(input:checked) { background: var(--hover); color: var(--accent); box-shadow: inset 0 -2px 0 var(--accent); }
 .fx-speed label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: -3px; }
-#view-combat .init .is-now { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); box-shadow: 0 0 10px rgba(90, 169, 255, 0.45); animation: none; }
-#view-combat .init .is-now.side-foes { background: var(--danger); color: var(--danger-ink); border-color: var(--danger); box-shadow: 0 0 10px rgba(255, 125, 134, 0.4); }
-#view-combat .init .is-now .ix, #view-combat .init .is-now .sd { color: inherit; }
-#view-combat .init .is-fallen { opacity: .4; text-decoration: line-through; }
-#view-combat .init li { min-height: 48px; }
 #fxFight { min-width: 0; }   /* a grid item of the view: without this a long turn order (five or more fighters) widens the whole page instead of scrolling inside its strip */
-.fx-roundsum { margin: var(--s1) 0; min-height: 1.5em; padding: 0 var(--s3); color: var(--ink); font: 700 var(--fs-small) var(--mono); letter-spacing: .04em; }
-.fx-roundsum:empty::before { content: " "; }
-.fx-roundsum b { color: var(--accent); }
 
-/* The grid, top to bottom: the fighters in one row; what just happened (the last five); the command, as columns across; what happened in the fight.
-   On a phone it is one stack, with the card and the command first. */
-.fx-grid { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "boxes" "card" "cmd" "log"; gap: var(--gap); align-items: start; }
-.fx-grid > .boxes { grid-area: boxes; display: flex; gap: var(--gap); align-items: stretch; }
-.fx-grid > .boxes > section { flex: var(--n, 1) 1 0; min-width: 0; }
-.fx-grid > .boxes ul { display: flex; flex-wrap: wrap; }
-.fx-grid > .boxes .unit { flex: 1 1 140px; min-width: 0; }
-.fx-grid > .boxes .unit + .unit { border-left: 1px solid var(--line); }
-.fx-card { grid-area: card; } .fx-cmd { grid-area: cmd; } .fx-log { grid-area: log; }
-@media (max-width: 760px) {
-  .fx-grid { grid-template-areas: "card" "cmd" "boxes" "log"; }
-  .fx-grid > .boxes { display: grid; }
-  .fx-grid > .boxes .unit { flex-basis: 100%; }
-}
+
+/* The field, top to bottom (U4): the foes, the last line with the log button, the log when it is open, your side, the command bar. A column of its own (not a grid) so the command bar can stay stuck to the bottom of the screen: a sticky grid item is held inside its own cell. */
+.fx-grid { display: flex; flex-direction: column; gap: var(--gap); }
+.fx-grid > .boxes { display: contents; }
+.fx-grid > .boxes[hidden] { display: none; }
+.fx-foes { order: 1; } .fx-last { order: 2; } .fx-log { order: 3; } .fx-side { order: 4; } .fx-cmd { order: 5; }
+.fx-foes, .fx-side { min-width: 0; }
 
 /* Boxes */
 #view-combat .unit { position: relative; padding: 0; }
@@ -435,7 +417,6 @@ html { scroll-padding-top: calc(var(--bar-h, 120px) + var(--s3)); }
 @media (min-width: 761px) {
   #view-combat .boxes .foe-lore { display: none; }
   #view-combat .boxes .foe-marks { font-size: var(--fs-small); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  #view-combat .boxes .unit .top .state { margin-left: auto; }
   #view-combat .boxes .fx-intent { flex-wrap: wrap; overflow-wrap: normal; }
 }
 #view-combat .unit-btn { all: unset; box-sizing: border-box; display: grid; gap: 6px; width: 100%; padding: var(--s3) var(--s4); cursor: default; }
@@ -450,13 +431,7 @@ html { scroll-padding-top: calc(var(--bar-h, 120px) + var(--s3)); }
 #view-combat .unit.down .unit-btn { opacity: .55; }
 #view-combat .unit .lv { color: var(--muted); font: 600 var(--fs-label) var(--mono); }
 #view-combat .skull, .fx-tip .skull { width: 1.15em; height: 1.15em; vertical-align: -.2em; fill: none; stroke: var(--danger); stroke-width: 1.3; stroke-linejoin: miter; stroke-linecap: square; }
-#view-combat .unit .mp { color: var(--muted); font: 600 var(--fs-label) var(--mono); }
 #view-combat .seg > span { transition: width .6s cubic-bezier(.2, .7, .2, 1); }
-#view-combat .mp-row { display: grid; grid-template-columns: 2.2em minmax(0, 1fr) auto; align-items: center; gap: var(--s2); }
-#view-combat .mp-row[hidden] { display: none; }
-#view-combat .mp-row .lab { color: var(--mp); font: 700 var(--fs-label) var(--mono); letter-spacing: .06em; }
-#view-combat .mp-row .num { color: var(--ink); font: 600 var(--fs-label) var(--mono); min-width: 4.2em; text-align: right; }
-#view-combat .seg.mp { height: 8px; }
 .fx-chips { display: flex; flex-wrap: wrap; gap: var(--s1); min-height: 0; }
 .fx-st { display: inline-flex; align-items: center; gap: 4px; padding: 0 6px; border: 1px solid var(--line-hi); color: var(--accent); font: 700 .6875rem/1.6 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
 .fx-st.bad { border-color: var(--danger); color: var(--danger); }
@@ -495,41 +470,19 @@ html { scroll-padding-top: calc(var(--bar-h, 120px) + var(--s3)); }
 @keyframes fx-sheetin { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes fx-tipin { from { opacity: 0; } to { opacity: 1; } }
 
-/* The action card */
-/* the last five things shown, newest first and brightest, one row each: who, what, then the result on each target. Room for all five is kept, so the command under it does not move. */
-.fx-card .fx-body { padding: var(--s2) 0 var(--s2); }
-.fx-recent { display: grid; align-content: start; min-height: calc(5 * 2.25rem); }
-.fx-recent .ev { display: flex; flex-wrap: wrap; align-items: center; gap: 2px var(--s3); min-height: 2.25rem; padding: 3px var(--s4); border-left: 3px solid transparent; color: var(--muted); font-size: var(--fs-small); }
-.fx-recent .ev + .ev { border-top: 1px solid var(--line); }
-.fx-recent .ev.now { color: var(--ink); background: rgba(90, 169, 255, .08); border-left-color: var(--accent); font-size: 1rem; }
-.fx-card .who { display: flex; align-items: center; gap: var(--s2); flex: 0 0 6.5rem; }
-.fx-card .what { flex: 1 1 14rem; line-height: 1.35; font-weight: 600; }
-.fx-card .hint { flex: 0 1 auto; margin: 0; }
-.fx-card .res { display: flex; flex-wrap: wrap; gap: 4px var(--s2); flex: 0 1 auto; }
-.fx-card .res li { display: flex; gap: var(--s2); align-items: baseline; padding: 2px var(--s2); border-left: 3px solid var(--line); background: rgba(255, 255, 255, .03); }
-.fx-card .res .amt { font: 800 1.125rem var(--mono); }
-.fx-card .res .amt.heal { color: var(--good); } .fx-card .res .amt.dmg { color: var(--ink); } .fx-card .res .amt.miss { color: var(--muted); font-size: var(--fs-body); }
-.fx-card .side-party-card { color: var(--accent); } .fx-card .side-foes-card { color: var(--danger); }
-.fx-card.crit { --c: var(--line-hi); } .fx-card.crit .ev.now .what { color: var(--accent); }
-.fx-card.fall { --c: var(--danger); }
-
-.fx-card.win { --c: var(--good); } .fx-card.win .fx-body { background: linear-gradient(180deg, rgba(127, 224, 168, .12), transparent); }
-.fx-card .big { font: 800 1.5rem/1 var(--sans); letter-spacing: .04em; text-transform: uppercase; }
-.fx-card.win .big { color: var(--good); }
-.fx-card .lineup { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); }
-.fx-card .lineup ul { display: grid; gap: 2px; font-size: var(--fs-small); }
-.fx-card .lineup small { color: var(--muted); }
-@media (max-width: 480px) { .fx-card .lineup { grid-template-columns: 1fr; } }
 
 /* The command window: the command bar and its Skills and Items list are at the end of this file (U3) */
 .fx-cmd { scroll-margin-top: var(--s2); }
+/* The command bar stays in view while the field scrolls behind it (the mockup's footer): stuck to the bottom of the screen, solid, with a line on top. */
+#view-combat .fx-cmd { position: sticky; bottom: 0; z-index: 20; background: var(--panel-solid); border-top: 1px solid var(--line-hi); }
+#view-combat .fx-cmd > .in { background: var(--panel-solid); }
 .fx-cmd .fx-sub { padding: var(--s2) var(--s4); color: var(--muted); font-size: var(--fs-small); }
-.fx-grid.solo { grid-template-columns: minmax(0, 1fr); grid-template-areas: "cmd"; max-width: 640px; }
-.fx-grid.logonly { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "log"; }
+.fx-grid.solo { max-width: 640px; }
 .fx-log li.scene { color: var(--ink); }
 
 /* The log */
-.fx-log .fx-scroll { max-height: 440px; overflow-y: auto; }
+.fx-log .fx-scroll { max-height: 300px; overflow-y: auto; }
+.fx-grid.logonly .fx-log .fx-scroll { max-height: 440px; }
 .fx-log section + section { border-top: 1px solid var(--line); }
 .fx-log h4 { display: flex; gap: var(--s3); align-items: baseline; flex-wrap: wrap; padding: var(--s2) var(--s4); background: linear-gradient(rgba(90, 169, 255, .05), rgba(90, 169, 255, .05)), var(--panel-solid); border-bottom: 1px solid var(--line); font: 700 var(--fs-label)/1.2 var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--muted); position: sticky; top: 0; z-index: 1; }   /* opaque, or the rows scrolling under it show through the text */
 .fx-log h4 .sum { margin-left: auto; color: var(--ink); letter-spacing: .02em; text-transform: none; }
@@ -607,10 +560,6 @@ html { scroll-padding-top: calc(var(--bar-h, 120px) + var(--s3)); }
 #view-combat .unit.fell .unit-btn { animation: fx-fall .7s ease-out both; }
 @keyframes fx-shake { 20% { transform: translateX(-5px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
 @keyframes fx-fall { 0% { transform: translateX(0); opacity: 1; } 25% { transform: translateX(-6px) rotate(-.6deg); } 100% { transform: translateY(2px); opacity: .55; } }
-.fx-card.crit { animation: fx-flash .6s ease-out; }
-.fx-card.win .big { animation: fx-win 1.1s cubic-bezier(.2, .8, .3, 1) both; }
-@keyframes fx-flash { 0% { box-shadow: 0 0 0 0 rgba(90, 169, 255, .8); } 100% { box-shadow: 0 0 0 14px rgba(90, 169, 255, 0); } }
-@keyframes fx-win { 0% { opacity: 0; letter-spacing: .5em; } 100% { opacity: 1; letter-spacing: .04em; } }
 #view-combat .unit.enter { animation: fx-in .4s ease-out both; }
 @keyframes fx-in { from { opacity: 0; transform: translateX(-12px); } }
 /* with less motion the same beats are static: a marked number that stays for the pause, and a heavier frame */
@@ -1414,12 +1363,6 @@ li[aria-selected="true"] > .ct-row { border-color: var(--line-hi); border-left-c
 
 /* G11: two rows a side in a fight (the line-up puts the front row first, then the back row, each under its label), the Spell book column, a skill the gear in hand cannot use,
    and a piece's trait line in the equipment window. */
-.fx-grid > .boxes ul.has-rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
-.fx-grid > .boxes ul.has-rows .row-label { grid-column: 1 / -1; padding: var(--s1) var(--s4); font: 700 var(--fs-label) var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); background: rgba(255, 255, 255, 0.03); border-top: 1px solid var(--line); }
-.fx-grid > .boxes ul.has-rows .row-label:first-child { border-top: 0; }
-.fx-grid > .boxes ul.has-rows .unit + .unit { border-left: 1px solid var(--line); }
-.fx-grid > .boxes ul.has-rows .unit { border-top: 1px solid var(--line); }
-.fx-grid > .boxes ul.has-rows .row-label + .unit { border-top: 0; }
 .cmd-cols.has-book { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .cmd-cols.has-abil.has-book { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr); }
 @media (max-width: 760px) { .cmd-cols.has-book, .cmd-cols.has-abil.has-book { grid-template-columns: minmax(0, 1fr); } }
@@ -1715,3 +1658,48 @@ html[data-input="pointer"] .panel-head strong:focus { outline: none; }
 .main-status .status-foot { margin: 0; padding-top: 0; border-top: 0; }
 .toasts .btn { pointer-events: auto; margin-top: var(--s2); }   /* a notice's own button works, though the notice passes clicks through */
 /* U2 end */
+
+/* U4 begin: the rest of the fight screen. The foes are a grid of cards (the target picker), the Last line holds the latest entry with a button for the whole log, your side is a row of cards. */
+#view-combat .fx-lab { margin: 0 0 var(--s2); font: 600 var(--fs-label) var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--accent); }
+#view-combat .fx-lab.foe { color: var(--danger); }
+#view-combat .fx-lab span { color: var(--muted); }
+#view-combat ul.fx-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
+#view-combat ul.fx-cards .row-label { grid-column: 1 / -1; padding: 0; font: 700 var(--fs-label) var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+#view-combat ul.fx-cards.has-rows .row-label:not(:first-child) { margin-top: var(--s1); }
+#view-combat .fx-cards .unit { position: relative; border: 1px solid var(--line); background: var(--panel-solid); clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px)); }
+#view-combat .fx-cards .unit.side-foes { border-color: rgba(255, 125, 134, 0.3); background: rgba(255, 125, 134, 0.05); }
+#view-combat .fx-cards .unit.side-foes.sel { border-color: var(--danger); box-shadow: inset 0 0 0 1px var(--danger); background: rgba(255, 125, 134, 0.09); }
+#view-combat .fx-cards .unit.side-foes.active { box-shadow: inset 3px 0 0 var(--danger); background: rgba(255, 125, 134, 0.09); }
+#view-combat .fx-cards .unit.side-foes.sel.active { box-shadow: inset 3px 0 0 var(--danger), inset 0 0 0 1px var(--danger); }
+#view-combat .fx-cards .unit.side-party.active { border-color: var(--signal); background: rgba(255, 178, 36, 0.07); box-shadow: none; }
+#view-combat .fx-cards .unit.aimed { box-shadow: inset 0 0 0 1px var(--danger); }
+#view-combat .fx-cards .unit.aimed.active { box-shadow: inset 0 0 0 1px var(--danger); }
+#view-combat .fx-cards .unit-btn { gap: var(--s1); padding: var(--s3) var(--s4); }
+#view-combat .fx-cards .unit.can-target:hover { background: rgba(255, 125, 134, 0.1); }
+#view-combat .fx-cards .unit .top { align-items: center; flex-wrap: nowrap; gap: var(--s2); }
+#view-combat .fx-cards .unit .top b { font-size: var(--fs-title); min-width: 0; }
+#view-combat .fx-cards .unit .tags { margin-left: auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--s1); }
+#view-combat .fx-cards .unit.side-foes .tag.foe { background: var(--danger); border-color: var(--danger); color: var(--danger-ink); font-weight: 800; }
+#view-combat .fx-cards .unit .sub { display: flex; flex-wrap: wrap; gap: 0 var(--s1); font: 600 var(--fs-label) var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+#view-combat .fx-cards .unit .sub .ln, #view-combat .fx-cards .unit .sub .lv { font: inherit; letter-spacing: inherit; }
+#view-combat .fx-cards .unit .sub .ln:not([hidden])::after { content: " ·"; }
+#view-combat .fx-cards .unit .float-layer { position: absolute; right: 10px; top: 34px; left: auto; min-height: 0; justify-content: flex-end; z-index: 3; }
+#view-combat .seg.c20 { height: 8px; clip-path: none; background: repeating-linear-gradient(90deg, var(--track) 0 calc(5% - 2px), transparent calc(5% - 2px) 5%); }
+#view-combat .seg.c20 > span { inset: 0; width: auto; background: repeating-linear-gradient(90deg, var(--c) 0 calc(5% - 2px), transparent calc(5% - 2px) 5%); clip-path: inset(0 calc(100% - var(--v, 0%)) 0 0); transition: clip-path .6s cubic-bezier(.2, .7, .2, 1); }
+#view-combat .fx-state { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s2); }
+#view-combat .fx-cards .unit .state { font: var(--fs-small)/1.4 var(--sans); letter-spacing: 0; text-transform: none; color: var(--muted); }
+#view-combat .fx-next { display: flex; }
+#view-combat .fx-next:empty { display: none; }
+#view-combat .fx-next .fx-intent { align-self: flex-start; }
+#view-combat .fx-cards .unit .pstate { font-size: var(--fs-small); color: var(--muted); }
+.fx-last { display: flex; align-items: center; gap: var(--s3); min-height: 3.5rem; padding: var(--s2) var(--s4); border: 1px solid var(--line); background: var(--panel-solid); clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px)); }
+.fx-last > .lab { font: 600 var(--fs-label) var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--muted); }
+.fx-last-text { flex: 1; min-width: 0; overflow-wrap: anywhere; color: var(--muted); }
+.fx-last-text b { color: var(--ink); font-weight: 700; }
+.fx-last-text .mk { margin-right: 6px; padding: 0 4px; font: 800 .625rem/1.5 var(--mono); letter-spacing: .08em; text-transform: uppercase; background: var(--accent); color: var(--accent-ink); }
+.fx-last-text, .fx-last.crit .fx-last-text, .fx-last.fall .fx-last-text { color: var(--ink); }
+.fx-last.crit { border-color: var(--line-hi); } .fx-last.fall { border-color: var(--danger); } .fx-last.win { border-color: var(--good); }
+#fxLogBtn.on { border-color: var(--line-hi); background: var(--hover); color: var(--accent); }
+#view-combat .fx-strip .btn.sm { min-height: 36px; padding: 0 var(--s3); }   /* a little narrower, so a small fight's chips and its controls share one line at 1024 */
+@media (max-width: 760px) { #view-combat ul.fx-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* U4 end */

@@ -35,7 +35,7 @@
   let queue = [], history = [], F = {}, orderKeys = [], acted = new Set(), activeKey = null, round = 0, info = {};
   let waitView = null, acting = false;          // the turn or room the server is waiting on; an answer is on its way
   let playTimer = null, paused = false, decision = false, finished = false, skipping = false, seenFirst = false;
-  let target = null, pendingAbility = null, logRound = null, endEvent = null, startCycle = -1, decisionKey = '';
+  let target = null, pendingAbility = null, logRound = null, endEvent = null, startCycle = -1, decisionKey = '', logOpen = false;   // logOpen: the full fight log is expanded under the Last line
   let ME = null;
   let pop = null, popPrefs = {tab: 'all', sort: 'rank'};   // the Skills or Items list that is open (screen: the command bar), and the tab and sort the player last chose
   let outroData = null, outroTries = 0;         // the server's conclusion for the fight on screen (`outro`), and how often the page has waited for it
@@ -110,11 +110,10 @@
     clearTimeout(playTimer); playTimer = null;
     queue = []; history = []; F = {}; orderKeys = []; acted = new Set(); activeKey = null; round = 0; info = {};
     paused = false; decision = false; finished = false; skipping = false; target = null; pendingAbility = null; logRound = null; endEvent = null; decisionKey = ''; outroData = null;
-    fightNo = no; cursor = -1; closePop(false); popPrefs = {tab: 'all', sort: 'rank'};
-    $('foeList').innerHTML = ''; $('sideList').innerHTML = ''; $('combatOrder').innerHTML = ''; $('combatLog').innerHTML = ''; $('fxCardBody').textContent = ''; recent = [];
-    $('fxSum').textContent = ''; $('combatError').textContent = ''; $('combatCommands').innerHTML = ''; $('combatMsg').textContent = '';
+    fightNo = no; cursor = -1; closePop(false); popPrefs = {tab: 'all', sort: 'rank'}; logOpen = false;
+    $('foeList').innerHTML = ''; $('sideList').innerHTML = ''; $('combatOrder').innerHTML = ''; $('combatLog').innerHTML = ''; setLast('', ''); drawLogOpen();
+    $('combatError').textContent = ''; $('combatCommands').innerHTML = ''; $('combatMsg').textContent = '';
     $('cmdHead').textContent = 'Command'; $('combatRound').textContent = 'Line-up';
-    $('fxCard').className = 'window cool fx-card';
     WG.fxTip.close();
   }
   function goal(tag, text) { WG.goalOverride = text; WG.goalOverrideTag = tag; WG.renderGoal(); }
@@ -128,9 +127,10 @@
     $('fxOpen').hidden = p !== 'opening';
     $('fxOutro').hidden = p !== 'outro';
     $('fxFight').hidden = !(p === 'fight' || p === 'room' || p === 'outro');
-    const solo = p === 'room', out = p === 'outro';   // a room's question shows only the command window; the conclusion keeps the fight's log below it
-    ['fxTop', 'fxSum', 'battleBoxes', 'fxCard'].forEach(id => { $(id).hidden = solo || out; });
-    $('fxLogWin').hidden = solo; $('fxCmd').hidden = out;
+    const solo = p === 'room', out = p === 'outro';   // a room's question shows only the command window; the conclusion keeps the fight's whole log below it
+    ['fxTop', 'battleBoxes'].forEach(id => { $(id).hidden = solo || out; });
+    if (p !== 'fight') logOpen = false;
+    $('fxLogWin').hidden = solo || (!out && !logOpen); $('fxCmd').hidden = out; drawLogOpen();
     $('fxGrid').classList.toggle('solo', solo); $('fxGrid').classList.toggle('logonly', out);
     if (p === 'idle') { WG.goalOverride = null; WG.goalOverrideTag = null; WG.combatVitals = null; WG.fxTip.close(); }
     WG.layout(); WG.renderGoal(); WG.renderVitals();
@@ -276,47 +276,57 @@
   }
 
   // ---- Boxes -----------------------------------------------------------------------------------------------------------
+  // A card is a button (the foes' are the target picker). A foe's: name and a Target tag, "line · Lv N" in small caps, a 20-segment condition bar, a state line (the condition and its statuses) and, last,
+  // what it means to do next. A fighter on your side: name and a tag (Acting, or what it is and its level), then "HP / MP · row or status" as words.
   function buildBox(f) {
+    const foe = f.side === 'foes';
     const li = document.createElement('li');
     li.className = 'unit side-' + f.side + ' enter'; li.dataset.key = f.key;
-    li.innerHTML = '<button type="button" class="unit-btn" data-key="' + esc(f.key) + '" data-pop="unit:' + esc(f.key) + '"><span class="top"><b></b><small class="ln"></small><span class="lv"></span><span class="tags"></span><span class="state num"></span></span>' +
-      '<span class="float-layer" aria-hidden="true"></span><span class="foe-lore" hidden></span><span class="foe-marks" hidden></span><span class="seg ' + (f.side === 'foes' ? 'foe' : 'hp') + '" role="meter" aria-valuemin="0" aria-valuemax="100"><span></span></span>' +
-      '<span class="mp-row" hidden><span class="lab">MP</span><span class="seg mp" role="meter" aria-valuemin="0" aria-valuemax="100"><span></span></span><span class="num"></span></span><span class="fx-chips"></span></button>';
+    li.innerHTML = '<button type="button" class="unit-btn" data-key="' + esc(f.key) + '" data-pop="unit:' + esc(f.key) + '"><span class="top"><b></b><span class="tags"></span></span>' +
+      (foe ? '<span class="sub"><small class="ln"></small><span class="lv"></span></span>' : '') +
+      '<span class="float-layer" aria-hidden="true"></span>' +
+      (foe ? '<span class="foe-lore" hidden></span><span class="foe-marks" hidden></span><span class="seg c20 foe" role="meter" aria-valuemin="0" aria-valuemax="100"><span></span></span>' +
+        '<span class="fx-state"><span class="state num"></span><span class="fx-chips"></span></span><span class="fx-next"></span>'
+        : '<span class="pstate num"></span>') + '</button>';
     return li;
   }
+  // what a fighter on your side is, small, beside the name: the species or class for you, the monster line for a creature (the line-up does not say more), and the level
+  const whatIs = f => f.kind || (mine(f.key) ? WG.kindText(WG.state.character) : (f.line || ''));
+  const sideKind = f => { const k = whatIs(f); return k + (f.level ? (k ? ' · ' : '') + 'Lv ' + f.level : ''); };
   function updateBox(f) {
     const li = document.querySelector('#view-combat .unit[data-key="' + f.key + '"]'); if (!li) return;
     const foe = f.side === 'foes';
     const pct = foe ? Math.round((f.fraction || 0) * 100) : (f.max_hp > 0 ? Math.round(Math.max(0, f.hp) / f.max_hp * 100) : 0);
     li.classList.toggle('down', !!f.down); li.classList.toggle('active', activeKey === f.key);
     li.querySelector('.top b').textContent = dn(f.key);
-    const ln = li.querySelector('.top .ln'); ln.textContent = f.line || ''; ln.hidden = !f.line;   // the monster line it belongs to, small beside the name
-    li.querySelector('.lv').innerHTML = lvHtml(f);
     const aimers = aimedAt(f.key);
     li.classList.toggle('aimed', aimers.length > 0);
     const can = li.classList.contains('can-target'), picked = can && li.classList.contains('sel');   // a foe card is the target picker: pressed means it is the target
-    li.querySelector('.tags').innerHTML = (mine(f.key) ? WG.tag('You') : '') + (activeKey === f.key ? WG.tag('Acting', 'now') : '') + (picked ? WG.tag('Target', 'foe') : '') + (aimers.length ? WG.tag('Aimed at', 'foe') : '') + (f.down ? WG.tag('Down', 'dim') : '');
     const ub = li.querySelector('.unit-btn'); if (can) ub.setAttribute('aria-pressed', String(picked)); else ub.removeAttribute('aria-pressed');
-    li.querySelector('.state').textContent = foe ? f.condition : Math.max(0, Math.round(f.hp)) + ' / ' + Math.round(f.max_hp);
-    const lore = li.querySelector('.foe-lore'); lore.hidden = !(foe && f.look); lore.textContent = look(f);
-    const marks = li.querySelector('.foe-marks'); marks.hidden = !(foe && (f.marks || []).length); marks.textContent = (f.marks || []).length ? 'Mutations: ' + f.marks.map(m => m.label + (m.exclusive ? ' (Exclusive)' : '')).join(', ') : '';
-    const seg = li.querySelector('.seg:not(.mp)');
-    seg.firstElementChild.style.setProperty('--v', pct + '%');
-    seg.setAttribute('aria-valuenow', pct);
-    seg.setAttribute('aria-label', dn(f.key) + (foe ? ' condition' : ' hit points'));
-    if (foe) seg.setAttribute('aria-valuetext', f.condition);
-    const row = li.querySelector('.mp-row');
-    row.hidden = foe || !f.mp_max;
-    if (!row.hidden) {
-      const mp = row.querySelector('.seg.mp'), pctMp = Math.round(Math.max(0, f.mp) / f.mp_max * 100);
-      mp.firstElementChild.style.setProperty('--v', pctMp + '%');
-      mp.setAttribute('aria-valuenow', pctMp); mp.setAttribute('aria-label', dn(f.key) + ' mana'); mp.setAttribute('aria-valuetext', Math.round(f.mp) + ' of ' + Math.round(f.mp_max) + ' mana');
-      row.querySelector('.num').textContent = Math.round(f.mp) + ' / ' + Math.round(f.mp_max);
+    const stat = (f.status || []);
+    if (foe) {
+      li.querySelector('.tags').innerHTML = (picked ? WG.tag('Target', 'foe') : '') + (f.down ? WG.tag('Down', 'dim') : '');
+      const ln = li.querySelector('.sub .ln'); ln.textContent = f.line || ''; ln.hidden = !f.line;   // the monster line it belongs to, small, before the level
+      li.querySelector('.lv').innerHTML = lvHtml(f);
+      li.querySelector('.state').textContent = f.condition;
+      const lore = li.querySelector('.foe-lore'); lore.hidden = !f.look; lore.textContent = look(f);
+      const marks = li.querySelector('.foe-marks'); marks.hidden = !(f.marks || []).length; marks.textContent = (f.marks || []).length ? 'Mutations: ' + f.marks.map(m => m.label + (m.exclusive ? ' (Exclusive)' : '')).join(', ') : '';
+      const seg = li.querySelector('.seg');   // twenty segments: a foe that stands keeps at least one
+      const lit = f.down ? 0 : Math.max(1, Math.round(pct / 5));
+      seg.firstElementChild.style.setProperty('--v', lit * 5 + '%');
+      seg.setAttribute('aria-valuenow', pct); seg.setAttribute('aria-label', dn(f.key) + ' condition'); seg.setAttribute('aria-valuetext', f.condition);
+      li.querySelector('.fx-chips').innerHTML = stat.map(s => '<span class="fx-st ' + stKind(s.status) + '" aria-label="' + esc(stName(s.status)) + ', ' + s.turns + ' turns left">' + esc(stName(s.status)) + ' <b>' + s.turns + '</b></span>').join('');
+      li.querySelector('.fx-next').innerHTML = f.intent && !f.down ? '<span class="fx-intent" aria-label="Next: ' + esc(intentShort(f.intent)) + '"><i>Next</i> ' + esc(f.intent.action === 'blow' ? 'Blow' : f.intent.label) +
+        (f.intent.targets.length ? ' <span class="to">&rarr; ' + esc(listNames(f.intent.targets)) + '</span>' : '') + '</span>' : '';
+    } else {
+      const acting = activeKey === f.key;
+      li.querySelector('.tags').innerHTML = (acting ? WG.tag('Acting', 'now') : WG.tag(sideKind(f), 'dim')) + (aimers.length ? WG.tag('Aimed at', 'foe') : '') + (f.down ? WG.tag('Down', 'dim') : '');
+      const back = Object.values(F).some(x => x.side === 'party' && x.row === 'back');
+      const tail = stat.length ? stat.map(s => stName(s.status).toLowerCase() + ' ' + s.turns).join(', ') : (f.down ? 'down' : back ? (f.row === 'back' ? 'back row' : 'front row') : '');
+      li.querySelector('.pstate').textContent = Math.max(0, Math.round(f.hp)) + ' / ' + Math.round(f.max_hp) + ' HP' + (f.mp_max ? ' · ' + Math.round(f.mp) + ' / ' + Math.round(f.mp_max) + ' MP' : '') + (tail ? ' · ' + tail : '');
     }
-    li.querySelector('.fx-chips').innerHTML = (f.intent && !f.down ? '<span class="fx-intent" aria-label="Next: ' + esc(intentShort(f.intent)) + '"><i>Next</i> ' + esc(f.intent.action === 'blow' ? 'Blow' : f.intent.label) +
-      (f.intent.targets.length ? ' <span class="to">&rarr; ' + esc(listNames(f.intent.targets)) + '</span>' : '') + '</span>' : '') + (f.status || []).map(s => '<span class="fx-st ' + stKind(s.status) + '" aria-label="' + esc(stName(s.status)) + ', ' + s.turns + ' turns left">' + esc(stName(s.status)) + ' <b>' + s.turns + '</b></span>').join('');
-    li.querySelector('.unit-btn').setAttribute('aria-label', dn(f.key) + (f.row === 'back' ? ', back row' : '') + ', ' + (foe ? f.condition : Math.round(f.hp) + ' of ' + Math.round(f.max_hp) + ' hit points' + (!foe && f.mp_max ? ', ' + Math.round(f.mp) + ' of ' + Math.round(f.mp_max) + ' mana' : '')) +
-      ((f.status || []).length ? ', ' + f.status.map(s => stName(s.status) + ' ' + s.turns + ' turns').join(', ') : '') +
+    ub.setAttribute('aria-label', dn(f.key) + (mine(f.key) ? ' (you)' : '') + (f.row === 'back' ? ', back row' : '') + ', ' + (foe ? f.condition : Math.round(f.hp) + ' of ' + Math.round(f.max_hp) + ' hit points' + (f.mp_max ? ', ' + Math.round(f.mp) + ' of ' + Math.round(f.mp_max) + ' mana' : '')) +
+      (stat.length ? ', ' + stat.map(s => stName(s.status) + ' ' + s.turns + ' turns').join(', ') : '') +
       (f.intent && !f.down ? '. Next: ' + intentShort(f.intent) : '') + (aimers.length ? '. Aimed at by ' + aimers.map(a => dn(a.key)).join(' and ') : '') + (can && !picked ? '. Choose as target' : ''));
   }
   // The Status card and the character panel show your HP and MP as of the event on screen (the server writes them to the person only when the fight ends).
@@ -326,12 +336,10 @@
     WG.renderVitals(); WG.drawStatus();
   }
   // the Foes window's count, and on your turn the way to pick a target
-  function foesNote() { $('foesN').textContent = standing('foes').length + ' standing' + (decision && waitView && waitView.kind === 'turn' && foeKeys().length > 1 && !pendingAbility ? ' · click one to target it' : ''); }
+  function foesNote() { $('foesN').textContent = '· ' + standing('foes').length + ' standing' + (decision && waitView && waitView.kind === 'turn' && foeKeys().length > 1 && !pendingAbility ? ' · click one to target it' : ''); }
   function refreshAll() {
     Object.values(F).forEach(updateBox);
-    foesNote(); $('sideN').textContent = standing('party').length + ' standing';
-    $('foesTitle').closest('section').style.setProperty('--n', Object.values(F).filter(f => f.side === 'foes').length || 1);    // each window's share of the row is its fighters
-    $('sideTitle').closest('section').style.setProperty('--n', Object.values(F).filter(f => f.side === 'party').length || 1);
+    foesNote(); $('sideN').textContent = '· ' + standing('party').length + ' standing';
     syncVitals();
     WG.fxTip.sync();
   }
@@ -349,15 +357,16 @@
   }
 
   // ---- The strip -------------------------------------------------------------------------------------------------------
+  // One chip a fighter in turn order. Those who have acted are dimmed; the one acting now is amber ("now" is the one thing amber means here) and says so; a foe's chip has a red edge.
   function renderStrip() {
     const keys = orderKeys.length ? orderKeys : Object.keys(F);
     const strip = $('combatOrder');
-    strip.innerHTML = keys.map((k, i) => {
+    strip.innerHTML = keys.map(k => {
       const f = F[k]; if (!f) return '';
       const now = activeKey === k, done = acted.has(k) && !now;
       return '<li data-key="' + esc(k) + '" class="side-' + f.side + (now ? ' is-now' : '') + (done ? ' is-done' : '') + (f.down ? ' is-fallen' : '') + '"' + (now ? ' aria-current="step"' : '') + '>' +
-        '<span class="ix">' + String(i + 1).padStart(2, '0') + (now ? ' · NOW' : '') + '</span><span class="nm">' + esc(mine(k) ? dn(k) + ' (you)' : dn(k)) + '</span>' +
-        '<span class="sd">' + (f.side === 'foes' ? 'Foe' : 'Your side') + (done ? ' · done' : '') + (f.down ? ' · down' : '') + '</span></li>';
+        '<span class="nm">' + esc(dn(k)) + '</span>' + (now ? '<span class="nw"> · now</span>' : '') +
+        '<span class="vh">' + (f.side === 'foes' ? ', foe' : mine(k) ? ', you' : ', your side') + (done ? ', has acted' : '') + (f.down ? ', down' : '') + '</span></li>';
     }).join('');
     const now = strip.querySelector('.is-now');   // keep the one acting in view inside the strip (the strip scrolls; the page does not)
     if (now) strip.scrollLeft = Math.max(0, now.offsetLeft - (strip.clientWidth - now.offsetWidth) / 2);
@@ -377,28 +386,34 @@
     $('combatLog').scrollTop = $('combatLog').scrollHeight;
   }
 
-  // ---- The action card -------------------------------------------------------------------------------------------------
-  // "What just happened" holds the last five things shown, newest first: each turn is one row (who, what, the result on each target).
-  const RECENT = 5;
-  let recent = [];
-  function drawCard() {
-    const c = $('fxCard'), now = recent[0];
-    c.className = 'window cool fx-card' + (now && now.cls ? ' ' + now.cls : ''); void c.offsetWidth;
-    $('fxCardBody').innerHTML = '<ol class="fx-recent">' + recent.map((r, i) => '<li class="ev' + (i === 0 ? ' now' : '') + '">' + r.html + '</li>').join('') + '</ol>';
+  // ---- The last line --------------------------------------------------------------------------------------------------
+  // One line holds the latest thing that happened (a live region: a screen reader hears each new one); the fight log button under it opens the whole round-by-round history.
+  let lastHtml = '', lastCls = '';
+  function setLast(html, cls) {
+    lastHtml = html; lastCls = cls || '';
+    $('fxLastText').innerHTML = html;
+    $('fxLast').className = 'fx-last' + (cls ? ' ' + cls : '');
   }
-  function setCard(html, cls) { recent.unshift({html: html, cls: cls}); recent.length = Math.min(recent.length, RECENT); drawCard(); }
-  function cardTurn(e) {
-    const crit = e.targets.some(t => t.result === 'crit'), fell = e.targets.some(t => t.fell);
-    const named = e.action === 'blow' || e.action === 'ability';
-    const what = named ? esc(dn(e.actor)) + (e.action === 'blow' ? ' strikes ' : ' uses <b>' + esc(e.label) + '</b> on ') + e.targets.map(t => esc(dn(t.key))).join(' and ') : esc(logSentence(e).replace(/<[^>]*>/g, '').replace(/\.$/, ''));
-    const res = e.targets.map(t => '<li style="border-left-color:' + (t.side === 'foes' ? 'var(--danger)' : 'var(--accent)') + '"><b>' + esc(dn(t.key)) + '</b> ' +
-      (t.amount ? '<span class="amt dmg">' + whole(t.amount) + '</span><span>damage' + (t.result === 'crit' ? ', <b style="color:var(--accent)">critical hit</b>' : '') + '</span>' :
-       t.result === 'miss' ? '<span class="amt miss">Missed</span>' : t.result === 'dodge' ? '<span class="amt miss">Dodged</span>' : t.healed ? '<span class="amt heal">+' + whole(t.healed) + '</span><span>healed</span>' : '') +
-      (t.statuses || []).map(s => '<span class="fx-st ' + stKind(s.status) + '">' + esc(stName(s.status)) + ' <b>' + s.turns + '</b> turns</span>').join(' ') +
-      (t.fell ? ' <span class="tag foe">' + (t.side === 'foes' ? 'Down' : 'Falls') + '</span>' : '') + '</li>').join('');
-    setCard('<span class="who"><span class="lab side-' + e.side + '-card">' + (e.side === 'foes' ? 'Foe' : mine(e.actor) ? 'You' : 'Your side') + '</span>' + (crit ? '<span class="tag">Critical</span>' : '') + '</span>' +
-      '<span class="what">' + what + '</span>' + (res ? '<ul class="res">' + res + '</ul>' : ''), (crit ? 'crit' : '') + (fell ? ' fall' : ''));
+  const turnLine = e => (mine(e.actor) ? '<span class="mk">You</span>' : '') + safeSentence(e);
+  function drawLogOpen() {
+    $('fxLogBtn').setAttribute('aria-expanded', String(logOpen));
+    $('fxLogBtn').classList.toggle('on', logOpen);
   }
+  // Open or close the full log in place (L, or the button). Opening puts the keys on it (it scrolls); closing from inside it puts them back on the button.
+  function toggleLog(open) {
+    if (phase !== 'fight') return;
+    const was = logOpen; logOpen = open == null ? !logOpen : !!open;
+    $('fxLogWin').hidden = !logOpen; drawLogOpen();
+    if (logOpen && !was) { const l = $('combatLog'); l.scrollTop = l.scrollHeight; l.focus({preventScroll: false}); }
+    if (!logOpen && was && $('fxLogWin').contains(document.activeElement)) $('fxLogBtn').focus({preventScroll: true});
+    if (pop) placePop();
+  }
+  $('fxLogBtn').addEventListener('click', () => toggleLog());
+  document.addEventListener('keydown', e => {
+    if (e.key.toLowerCase() !== 'l' || e.defaultPrevented || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || phase !== 'fight' || $('view-combat').hidden || document.querySelector('dialog[open]')) return;
+    const t = e.target; if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
+    e.preventDefault(); toggleLog();
+  });
 
   // ---- Applying one event ----------------------------------------------------------------------------------------------
   function dwell(e) {
@@ -428,17 +443,17 @@
         front.forEach(f => list.appendChild(buildBox(f)));
         if (back.length) { list.appendChild(label('Back row')); back.forEach(f => list.appendChild(buildBox(f))); }
       });
-      $('fxTitle').firstChild.textContent = (e.where ? 'Fight in ' + e.where : e.kind === 'wild' ? 'Fight on the road' : 'Fight') + ' ';
+      $('fxTitle').textContent = e.where ? 'Fight in ' + e.where : e.kind === 'wild' ? 'Fight on the road' : 'Fight';
       refreshAll(); renderStrip();
-      setCard('<span class="who"><span class="lab">Line-up</span></span><span class="what">' + e.fighters.filter(f => f.side === 'party').map(f => esc(dn(f.key))).join(', ') + ' against ' + e.fighters.filter(f => f.side === 'foes').map(dnx).join(', ') + '.</span>' +
-        '<span class="hint">Turn order: ' + e.fighters.map(f => esc(dn(f.key))).join(', ') + '.</span>', '');
+      const said = '<b>Line-up.</b> ' + e.fighters.filter(f => f.side === 'party').map(f => esc(dn(f.key))).join(', ') + ' against ' + e.fighters.filter(f => f.side === 'foes').map(dnx).join(', ') + '.';
+      setLast(said, '');
       (info.scene || []).forEach(t => addLog('<b>' + esc(t) + '</b>', 'scene'));
-      addLog('<b>Line-up.</b> ' + e.fighters.filter(f => f.side === 'party').map(f => esc(dn(f.key))).join(', ') + ' against ' + e.fighters.filter(f => f.side === 'foes').map(dnx).join(', ') + '.');
+      addLog(said);
       $('combatRound').textContent = 'Line-up';
     } else if (e.type === 'round_start') {
       round = e.round; orderKeys = e.order; acted = new Set(); activeKey = null;
-      newRound(e.round); $('combatRound').textContent = 'Round ' + e.round; $('fxSum').textContent = '';
-      setCard('<span class="who"><span class="lab">Round ' + e.round + '</span></span><span class="what">A new round begins.</span><span class="hint">Order: ' + e.order.map(k => esc(dn(k))).join(', ') + '.</span>', '');
+      newRound(e.round); $('combatRound').textContent = 'Round ' + e.round;
+      setLast('<b>Round ' + e.round + '</b> begins. Order: ' + e.order.map(k => esc(dn(k))).join(', ') + '.', '');
       refreshAll(); renderStrip();
     } else if (e.type === 'intent') {
       // What a foe means to do next is a forecast, not something that happened: it sits on the foe as a small "Next" tag (updateBox), is said again on the
@@ -461,9 +476,10 @@
         if (a.side === 'party') { a.hp = aa.hp; a.mp = aa.mp; } else { a.condition = aa.condition; a.fraction = aa.fraction; }
         if (e.targets.every(t => t.key !== e.actor)) a.status = aa.status || [];   // the actor's own statuses count down
       }
-      refreshAll(); renderStrip(); cardTurn(e);
-      if (lost) { recent[0].html += '<span class="hint">What it meant to do comes to nothing.</span>'; drawCard(); }
-      addLog((mine(e.actor) ? '<span class="mk">You</span>' : '') + safeSentence(e), 'side-' + e.side + (mine(e.actor) ? ' you' : '') + (e.targets.some(t => t.result === 'crit') ? ' crit' : ''));
+      refreshAll(); renderStrip();
+      const crit = e.targets.some(t => t.result === 'crit'), fell = e.targets.some(t => t.fell);
+      setLast(turnLine(e) + (lost ? ' What it meant to do comes to nothing.' : ''), (crit ? 'crit' : '') + (fell ? ' fall' : ''));
+      addLog(turnLine(e), 'side-' + e.side + (mine(e.actor) ? ' you' : '') + (crit ? ' crit' : ''));
       if (!instant) e.targets.forEach(t => {
         const ally = t.side === 'party';
         if (t.result === 'crit') floatOn(t.key, '-' + whole(t.amount), 'crit');
@@ -480,20 +496,18 @@
       if (f) { if (f.side === 'party') f.hp = e.hp_after; else { f.fraction = e.fraction; f.condition = e.condition; } if (e.fell) f.down = true; }
       refreshAll(); renderStrip();
       const said = e.heal ? esc(dn(e.actor)) + ' recovers <b>' + whole(e.amount) + '</b> from ' + esc(e.status) + '.' : esc(dn(e.actor)) + ' takes <b>' + whole(e.amount) + '</b> from ' + esc(e.status) + '.';
-      setCard('<span class="who"><span class="lab">' + (e.heal ? 'Recovery' : 'Over time') + '</span></span><span class="what">' + said + '</span>', '');
+      setLast(said, '');
       addLog(said, 'side-' + e.side + ' tick');
       if (!instant) floatOn(e.actor, (e.heal ? '+' : '-') + whole(e.amount), e.heal ? 'heal' : 'ally');
     } else if (e.type === 'round_end') {
       activeKey = null; renderStrip(); refreshAll();
       const dealt = Math.round(e.damage.party), took = Math.round(e.damage.foes);
-      $('fxSum').innerHTML = 'Round ' + e.round + ': you dealt <b>' + dealt + '</b>, took <b>' + took + '</b>.';
       if (logRound) logRound.querySelector('.sum').textContent = 'You dealt ' + dealt + ', took ' + took;
-      setCard('<span class="who"><span class="lab">Round ' + e.round + ' over</span></span><span class="what">You dealt ' + dealt + ' and took ' + took + '.</span>', '');
+      setLast('<b>Round ' + e.round + ' over.</b> You dealt ' + dealt + ' and took ' + took + '.', '');
     } else if (e.type === 'end') {
       activeKey = null; renderStrip(); refreshAll();
       const won = e.winner === 'party';
-      setCard('<span class="who"><span class="big">' + (won ? 'Victory' : e.winner === 'fled' ? 'You got away' : e.winner === 'foes' ? 'Defeated' : 'No winner') + '</span></span>' +
-        '<span class="what">' + (won ? 'Every foe is down, after ' + e.rounds + ' round' + (e.rounds === 1 ? '' : 's') + '.' : e.winner === 'fled' ? 'The fight is left behind.' : '') + '</span>', won ? 'win' : 'fall');
+      setLast('<b>' + (won ? 'Victory' : e.winner === 'fled' ? 'You got away' : e.winner === 'foes' ? 'Defeated' : 'No winner') + '.</b> ' + (won ? 'Every foe is down, after ' + e.rounds + ' round' + (e.rounds === 1 ? '' : 's') + '.' : e.winner === 'fled' ? 'The fight is left behind.' : ''), won ? 'win' : 'fall');
       addLog('<b>' + (won ? 'Victory.' : e.winner === 'fled' ? 'The party got away.' : 'The fight is over.') + '</b>', 'side-party');
       $('combatRound').textContent = won ? 'Won in ' + e.rounds + ' round' + (e.rounds === 1 ? '' : 's') : e.winner === 'fled' ? 'Left' : 'Over';
     }
@@ -592,13 +606,8 @@
     goal('Next', 'Your turn, ' + dn(waitView.actor) + ': choose a target and an action');
     $('cmdHead').textContent = 'Command · ' + dn(waitView.actor);
     drawCommands(); updateControls();
-    $('cmdHead').focus({preventScroll: true});
-    const r = $('fxCmd').getBoundingClientRect(), phone = window.matchMedia('(max-width: 760px)').matches;
-    if (phone) {   // on a phone the command window is well below the strip and the boxes: bring it up for the player's turn
-      if (r.top > window.innerHeight * 0.6 || r.top < 0) $('fxCmd').scrollIntoView({block: 'start', behavior: reduced() ? 'instant' : 'smooth'});
-    } else if (r.bottom > window.innerHeight || r.top < 0) {   // on a desktop it sits under the fighters and the card: show all of it if it fits (the fighters stay in view above it)
-      $('fxCmd').scrollIntoView({block: r.height > window.innerHeight ? 'start' : 'end', behavior: reduced() ? 'instant' : 'smooth'});
-    }
+    if (!$('fxLogWin').contains(document.activeElement)) $('cmdHead').focus({preventScroll: true});   // not out of the log the player is reading (the turn is still announced)
+    // (no scrolling to the command bar: it is stuck to the bottom of the screen, so it is always in view)
   }
   function syncTargets() {
     const keys = decision && waitView && waitView.kind === 'turn' ? foeKeys() : [];
@@ -999,7 +1008,7 @@
     startWatch: function () { setTimer('fast'); },
     stopWatch: function () { settleTimer(); },   // a fight on screen stays: it goes when its recap is closed
     // Esc inside a fight cancels an ability waiting for its target; a fight itself cannot be closed (its recap is)
-    escape: function () { if (pop) { closePop(true); return true; } if (pendingAbility) { cancelAbility(); return true; } return false; },
+    escape: function () { if (pop) { closePop(true); return true; } if (pendingAbility) { cancelAbility(); return true; } if (logOpen && phase === 'fight') { toggleLog(false); return true; } return false; },
     onState: function (state) {
       if (!state.character) { if (pollMode !== 'off') { setTimer('off'); if (engaged()) show('idle'); } return; }
       if (pollMode === 'off') { setTimer('ambient'); poll(); }

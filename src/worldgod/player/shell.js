@@ -51,7 +51,7 @@
     $('shell').classList.toggle('main-screen', onMain);
     $('shell').classList.toggle('with-world', !!worldOn && mode === 'play');
     // The recent lines under the page are for the Main screen; the Log window already holds all of them.
-    $('logBox').hidden = mode !== 'play' || onMain || !!(WG.top() && WG.top().id === 'win-log');   // (the Main screen has its own, under the map)
+    $('logBox').hidden = mode !== 'play' || onMain || WG.combatActive || !!(WG.top() && WG.top().id === 'win-log');   // (the Main screen has its own, under the map; a fight has its own log, one button from the field)
     renderRail();
     measureBar();
   };
