@@ -355,6 +355,87 @@ def _part_row(content, slot: str, mid: str | None) -> dict:
     return row
 
 
+def _category(content, person) -> tuple[str, str]:
+    """What the monster is at its stage, as the first of its categories: (id, label). The pages draw a body outline for it."""
+    line = getattr(person, "monster_line", "") or ""
+    if line not in content.monsters:
+        return "", ""
+    cats = monsters.categories_of(content, line, getattr(person, "stage", None) or None)
+    cid = cats[0] if cats else ""
+    return cid, ((content.config.get("monsters", {}).get("categories") or {}).get(cid) or {}).get("label", cid)
+
+
+def _brief(content, mid: str) -> dict:
+    spec = content.mutations[mid]
+    grants = spec.get("grants_slot")
+    return {"id": mid, "label": spec.get("label", mid), "tier": spec.get("tier", 1), "text": monsters.mutation_words(spec), "exclusive": spec.get("pool") == "exclusive",
+            "graft": bool(grants), "opens": monsters.slot_label(content, grants) if grants else None}
+
+
+def _slot_parts(content, person) -> dict:
+    """What each slot of the body could take now, as the pick screens would offer it (`monsters.part_options`: the line's pools, up to the stage's tier, owned parts left out):
+    {slot: {"grows": [parts that improve the part held there], "options": [the other parts that fit there: a part for an open slot, an exclusive part that would take the place of the
+    one held, a graft that opens a slot of its own (listed with the first slot of its kind)]}}. Each part is {"id", "label", "tier", "text", "exclusive", "graft", "opens"}."""
+    slots = monsters.slots_of(content, person)
+    out = {s: {"grows": [], "options": []} for s in slots}
+    for mid in monsters.part_options(content, person):
+        spec = content.mutations[mid]
+        where = monsters.part_slot(content, person, mid)
+        if where is None:
+            continue
+        if monsters.is_graft(where):
+            where = next((s for s in slots if monsters.slot_kind(s) == monsters.slot_kind(spec["slot"])), None)
+            if where is None:
+                continue
+        if where in out:
+            out[where]["grows" if spec.get("upgrades") else "options"].append(_brief(content, mid))
+    for parts in out.values():
+        for key in parts:
+            parts[key].sort(key=lambda r: (r["tier"], r["label"]))
+    return out
+
+
+def part_totals(content, person) -> list[str]:
+    """What a monster's parts add up to, as short facts: the passive effects summed ("+2 Strength", "+9% defence"), then each part that works on a trigger in its own words."""
+    total: dict = {}
+    triggered = []
+    for mid in getattr(person, "mutations", {}).values():
+        spec = (content.mutations or {}).get(mid) or {}
+        if spec.get("trigger", "passive") == "passive":
+            for key, amount in (spec.get("effect") or {}).items():
+                total[key] = total.get(key, 0.0) + amount
+        else:
+            triggered.append(monsters.mutation_words(spec).rstrip("."))
+    return [monsters._passive_fact(k, v).rstrip(".") for k, v in total.items()] + [t for t in triggered if t]
+
+
+def body_view(content, base, final, made: list[dict]) -> dict:
+    """The body a pick screen draws: the slots the monster will have (`final`, after the stage step and the picks), each with the part it holds before the picks (`base`) and the pick
+    that lands in it: {"slot", "label", "kind", "empty", "part" (as `_part_row`), "opened" (a slot the picks open), "pick"}. A pick is {"id", "label", "tier", "text", "kind" ("new" for an
+    open slot, "up" for an improved part, "swap" for a part taken out), "extra"}; a graft is in "grafts" instead, and opens a slot. Nothing is changed."""
+    held = base.mutations
+    had = set(monsters.slots_of(content, base))
+    picks: dict = {}
+    grafts = []
+    for row in made:
+        pick = {"id": row["id"], "label": row["label"], "tier": row["tier"], "text": row["text"], "extra": bool(row.get("extra")),
+                "kind": "up" if row.get("upgrade") else "swap" if row.get("replaces") else "new"}
+        if row.get("graft"):
+            grafts.append({**pick, "kind": "graft", "opens": monsters.slot_label(content, content.mutations[row["id"]]["grants_slot"])})
+            continue
+        before = picks.get(row.get("slot_key"))
+        if before and pick["kind"] == "up":
+            pick["kind"] = before["kind"]   # improved after it was put there in this same evolution: the slot is still what the first pick made it
+        picks[row.get("slot_key")] = pick
+    slots = []
+    for slot in monsters.slots_of(content, final):
+        slot_row = _part_row(content, slot, held.get(slot))
+        slot_row.update({"opened": slot not in had, "pick": picks.get(slot)})
+        slots.append(slot_row)
+    category, category_label = _category(content, final)
+    return {"category": category, "category_label": category_label, "slots": slots, "grafts": grafts, "tier_cap": monsters.tier_cap(content, final)}
+
+
 def mutations_view(world, content, person) -> dict:
     """The Mutations window: the body's slots (each with the part in it and what that part does), the grafts (parts that opened a slot, kept beside the body), the part count and the highest tier
     the stage may grow."""
@@ -371,8 +452,11 @@ def mutations_view(world, content, person) -> dict:
             row["label"] = f"Graft: {monsters.slot_label(content, granted).lower()}"
             row["granted"] = granted
             grafts.append(row)
-    from .gear import mutation_effects
-    return {"name": person.name, "stage_label": species_name(content, person), "slots": slots, "grafts": grafts,
+    choices = _slot_parts(content, person)
+    for row in slots:
+        row.update(choices.get(row["slot"], {"grows": [], "options": []}))
+    category, category_label = _category(content, person)
+    return {"name": person.name, "category": category, "category_label": category_label, "totals": part_totals(content, person), "stage_label": species_name(content, person), "slots": slots, "grafts": grafts,
             "grown": len([1 for s in slots if not s["empty"]]) + len(grafts) + len(strays(content, person)), "open": len([1 for s in slots if s["empty"]]),
             "tier_cap": monsters.tier_cap(content, person), "strays": strays(content, person),
             "per_evolution": int(content.config.get("monsters", {}).get("mutations_per_evolution", 1)),
@@ -456,7 +540,7 @@ def part_option(content, person, mid: str) -> dict:
     base = content.mutations.get(spec.get("upgrades") or "") or {}
     old = held.get(slot) if not graft else None
     where = f"Graft: {monsters.slot_label(content, slot[len(monsters.GRAFT):]).lower()}" if graft else monsters.slot_label(content, slot)
-    return {"id": mid, "label": spec.get("label", mid), "text": monsters.mutation_words(spec, own=True), "tier": spec.get("tier", 1), "slot": where, "slot_kind": monsters.slot_kind(spec["slot"]),
+    return {"id": mid, "label": spec.get("label", mid), "text": monsters.mutation_words(spec, own=True), "tier": spec.get("tier", 1), "slot": where, "slot_kind": monsters.slot_kind(spec["slot"]), "slot_key": slot,
             "exclusive": spec.get("pool") == "exclusive", "graft": graft, "general": spec.get("pool") == "general",
             "upgrade": base.get("label", spec.get("upgrades")) if spec.get("upgrades") else None,
             "replaces": (content.mutations.get(old) or {}).get("label", old) if old and not spec.get("upgrades") else None}
@@ -496,6 +580,8 @@ def _plan_walk(world, content, person, to: str, picks: list[str]) -> dict:
     sim, ghost = copy.deepcopy(person), _Sim(world)
     _step_into(content, sim, choice, world.cycle)
     stage_cost = round(person.biomass - sim.biomass, 6)
+    base = copy.deepcopy(sim)   # the body as the new stage has it, before a part is picked: the figure on the pick screens draws the picks over it
+    monsters.refresh_slots(content, base)
     count = int(content.config.get("monsters", {}).get("mutations_per_evolution", 1))
     cfg = extra_settings(content, person)
     made, general = [], False
@@ -504,9 +590,9 @@ def _plan_walk(world, content, person, to: str, picks: list[str]) -> dict:
         options = _options(content, sim, general)
         if not options:
             closed["reason"] = "there is nothing left to grow"
-            return {"sim": sim, "made": made, "options": [], "done": True, "extra": closed}
+            return {"sim": sim, "base": base, "made": made, "options": [], "done": True, "extra": closed}
         if index >= len(picks):
-            return {"sim": sim, "made": made, "options": options, "done": False, "extra": closed}
+            return {"sim": sim, "base": base, "made": made, "options": options, "done": False, "extra": closed}
         row = next((o for o in options if o["id"] == picks[index]), None)
         if row is None:
             raise ValueError(f"pick {index + 1} is not a part you can grow there")
@@ -550,7 +636,7 @@ def _plan_walk(world, content, person, to: str, picks: list[str]) -> dict:
         else:
             info["can_buy"] = True
         info["options"] = left if info["can_buy"] else []
-    return {"sim": sim, "made": made, "options": [], "done": True, "extra": info}
+    return {"sim": sim, "base": base, "made": made, "options": [], "done": True, "extra": info}
 
 
 def _try(world, content, person, to: str, picks: list[str]):
@@ -610,7 +696,7 @@ def evolution_plan(world, content, person, to: str, picks: list[str], want_extra
     if not want_extra:
         extra.pop("options", None)
     return {"to": {k: choice[k] for k in ("to", "line", "stage", "label", "rating", "branch", "description")}, "picks": w["made"], "step": len(w["made"]) + 1, "of": count, "options": w["options"],
-            "done": w["done"], "extra": extra, "changes": _changes(world, content, person, w["sim"], w["made"])}
+            "done": w["done"], "extra": extra, "changes": _changes(world, content, person, w["sim"], w["made"]), "body": body_view(content, w["base"], w["sim"], w["made"])}
 
 
 def evolution_refusal(world, content, person, to: str, picks: list[str]) -> str:

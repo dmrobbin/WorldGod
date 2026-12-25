@@ -167,11 +167,40 @@
 
   function marks(o) {
     return (o.extra ? WG.tag('Extra · ' + o.price + ' bio-mass', 'done') + ' ' : '') + (o.exclusive ? WG.tag('Exclusive', 'goal') + ' ' : '') + (o.graft ? WG.tag('Graft', 'done') + ' ' : '') + (o.general ? WG.tag('General', 'dim') + ' ' : '') +
-      (o.upgrade ? WG.tag('Improves ' + o.upgrade, 'dim') + ' ' : '') + (o.replaces ? WG.tag('Replaces ' + o.replaces, 'foe') + ' ' : '');
+      (o.upgrade ? WG.tag('Improves ' + o.upgrade) + ' ' : '') + (o.replaces ? WG.tag('Replaces ' + o.replaces, 'foe') + ' ' : '') +
+      (!o.upgrade && !o.replaces && !o.graft && o.slot ? WG.tag('Fills empty ' + String(o.slot).toLowerCase(), 'done') + ' ' : '');
   }
 
   function partLine(o, grouped) {
     return '<b>' + esc(o.label) + '</b> <small class="muted">' + (grouped ? '' : esc(o.slot) + ' · ') + 'tier ' + esc(o.tier) + '</small> ' + marks(o) + (o.text ? '<small class="dp-ptext">' + esc(o.text) + '</small>' : '');
+  }
+
+  // what a group of choices is for, on the body of the plan: "Now: Beak peck" (with a pick already made in that slot, the part that pick leaves), or "Empty now"
+  function nowText(o) {
+    const b = flow && flow.plan && flow.plan.body;
+    const s = b && !o.graft ? b.slots.find(x => x.slot === o.slot_key) : null;
+    if (!s) return '';
+    const cur = s.pick || s.part;
+    return cur ? 'Now: ' + cur.label : 'Empty now';
+  }
+
+  // the parts the picks would take out of the body: "You lose Beak peck from your head (its effect). Razor beak grows in its place."
+  function lostList(p) {
+    const b = p.body;
+    return b ? b.slots.filter(s => s.pick && s.pick.kind === 'swap' && s.part).map(s =>
+      'You lose ' + s.part.label + ' from your ' + s.label.toLowerCase() + (s.part.text ? ' (' + s.part.text.replace(/\.$/, '') + ')' : '') + '. ' + s.pick.label + ' grows in its place.') : [];
+  }
+  const lostBox = list => list.length ? '<div class="bf-lost" role="status">' + list.map(t => '<p>' + esc(t) + '</p>').join('') + '</div>' : '';
+
+  // the body as it will be, drawn over what it is now: the figure, a legend, and the grafts the picks add
+  function bodyCard(p) {
+    const b = p.body;
+    if (!b || !window.WG.bodyFigure) return '';
+    return '<section class="bf-plan" aria-label="Your body after evolving"><div class="bf-plan-h"><span class="lab">Your body after evolving</span>' +
+      '<span class="bf-legend"><span class="is-new">New</span><span class="is-up">Improved</span><span class="is-swap">Replaced</span></span></div>' +
+      WG.bodyFigure({category: b.category, slots: b.slots, plan: true, label: 'Your body after evolving'}) +
+      (b.grafts.length ? '<ul class="bf-grafts-plan" aria-label="Grafts">' + b.grafts.map(g => '<li class="is-new"><b>+ ' + esc(g.label) + '</b> <span class="bf-tier">T' + esc(g.tier) + '</span> <small>Graft: opens ' + esc(String(g.opens || 'a slot').toLowerCase()) + '</small></li>').join('') + '</ul>' : '') +
+      '</section>';
   }
 
   function skillLine(k) {
@@ -271,8 +300,10 @@
         '<button type="button" class="btn primary" data-dp-done="1">Done</button><button type="button" class="btn" data-dp-back="1">Back</button><button type="button" class="btn" data-dp-cancel="1">Not now</button></div>' +
         (why ? '<p class="reason">' + esc(cap1(why)) + '.</p>' : '') + '</div>';
     };
+    const lost = lostList(p);
     const costBox = {stage: x.stage_cost || 0, extras: p.picks.filter(o => o.extra).map(o => ({label: o.label, price: o.price})), left: x.have != null ? x.have : 0};
-    const optionsList = (list, extra) => groupsOf(list).map(g => '<section class="dp-slot" aria-label="' + esc(g.slot) + '"><h4 class="cmd-group-t">' + esc(g.slot) + '</h4><ul class="dp-opts">' +
+    const optionsList = (list, extra) => groupsOf(list).map(g => '<section class="dp-slot" aria-label="' + esc(g.slot) + '"><h4 class="cmd-group-t">' + esc(g.slot) +
+      (nowText(g.rows[0]) ? ' <small class="muted dp-now">' + esc(nowText(g.rows[0])) + '</small>' : '') + '</h4><ul class="dp-opts">' +
       g.rows.map(o => '<li><button type="button" class="dp-opt' + (o.exclusive ? ' is-exclusive' : '') + '" data-dp-pick="' + esc(o.id) + '" data-fkey="pick-' + esc(o.id) + '">' + partLine(o, true) + '</button></li>').join('') +
       '</ul></section>').join('') + '<div class="acts">' + (extra ? '<button type="button" class="btn" data-dp-nobuy="1">Not this one</button>' : '<button type="button" class="btn" data-dp-back="1">Back</button>') + '<button type="button" class="btn" data-dp-cancel="1">Not now</button></div>';
     const main = buying
@@ -282,10 +313,13 @@
         '. Spare bio-mass buys parts beyond the ' + esc(p.of) + ', and what you do not spend stays with you.</p></div>' + buyRow() + '</div>'
       : done
       ? '<div class="dp-summary"><div class="dp-sys"><p class="src lab">' + WG.icon('alert') + ' System</p><p>Evolving takes a day. You will sleep through it, the floors refill as usual, and you wake as ' + esc(p.to.label) + '.</p></div>' +
-        changesHtml(p.changes, null, costBox) + '<div class="acts"><button type="button" class="btn primary" data-dp-confirm="1"' + (flow.busy ? ' aria-busy="true"' : '') + '>Evolve and sleep through the day</button>' +
+        changesHtml(p.changes, null, costBox) + lostBox(lost) + '<div class="acts"><button type="button" class="btn primary" data-dp-confirm="1"' + (flow.busy ? ' aria-busy="true"' : '') + '>' +
+        (lost.length ? 'Evolve, losing ' + lost.length + ' part' + (lost.length === 1 ? '' : 's') : 'Evolve and sleep through the day') + '</button>' +
         '<button type="button" class="btn" data-dp-back="1">Back</button><button type="button" class="btn" data-dp-cancel="1">Not now</button></div></div>'
       : '<div class="dp-options">' + optionsList(p.options, false) + '</div>';
-    box.innerHTML = '<div class="window hot"><div class="in"><div class="window-body">' + head + '<div class="dp-flow-grid">' + main + side + '</div></div></div></div>';
+    const fig = bodyCard(p);
+    box.innerHTML = '<div class="window hot"><div class="in"><div class="window-body">' + head + '<div class="dp-flow-grid' + (fig ? ' has-body' : '') + '">' + main +
+      (fig ? '<div class="dp-side">' + fig + (review ? '' : lostBox(lost)) + side + '</div>' : side) + '</div></div></div></div>';
   }
 
   function drawFlow() {
