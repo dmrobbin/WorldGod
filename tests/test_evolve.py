@@ -424,3 +424,37 @@ def test_a_world_saved_with_frost_mist_loads_as_ice_mist():
     saves._adopt_depths(world, content)
     assert "frost_mist" not in mine.mutations and mine.mutations["ice_mist"]["label"] == "Ice mist"
     assert "ice_mist" in holder.mutations and "frost_mist" not in holder.mutations
+
+
+# --- the review's Stats row counts the parts, not only the stage ---------------------------------------------------------------------------------
+
+def test_the_review_stats_include_what_the_picked_parts_add(ready):
+    """A +2 CON part picked on the path shows in the stat row: the stage's own change and the parts' change are separate, and "total" is both."""
+    world, content, p = ready
+    to = "red_slime/red_slime"
+    plan = mp.evolution_plan(world, content, p, to, ["dense_nucleus"])
+    row = {r["stat"]: r for r in plan["changes"]["stats"]}["CON"]
+    assert content.mutations["dense_nucleus"]["effect"] == {"stat_CON": 2}
+    assert row["from_parts"] == 2.0 and row["total"] == pytest.approx(row["delta"] + 2.0) and row["parts_before"] == 0.0 and row["parts_after"] == 2.0
+    assert all(r["from_parts"] == 0.0 for r in plan["changes"]["stats"] if r["stat"] != "CON")   # no other stat moves because of this part
+    bare = {r["stat"]: r for r in mp.evolution_plan(world, content, p, to, [])["changes"]["stats"]}["CON"]
+    assert bare["from_parts"] == 0.0 and bare["total"] == bare["delta"]   # before the pick is made, the row has only the stage
+
+
+def test_a_part_the_monster_loses_counts_against_the_stat(ready):
+    world, content, p = ready
+    p.mutations["core"], p.mutation_order = "dense_nucleus", ["dense_nucleus"]
+    after = copy.deepcopy(p)
+    after.mutations.clear()
+    row = {r["stat"]: r for r in mp._changes(world, content, p, after, [])["stats"]}["CON"]
+    assert row["from_parts"] == -2.0 and row["total"] == -2.0 and row["delta"] == 0.0
+    assert row["parts_before"] == 2.0 and row["parts_after"] == 0.0   # the stat read before the change includes the part, so "12 -> 10" is what the page shows
+
+
+def test_the_review_page_shows_the_parts_in_the_stat_row():
+    js = (PAGE / "screen_depths.js").read_text(encoding="utf-8")
+    body = js[js.index("function statChange"):js.index("function changesHtml")]
+    assert "from_parts" in body and " from parts" in body and "stage" in body and "parts_before" in body and "parts_after" in body
+    changes = js[js.index("function changesHtml"):js.index("function flowHead")]
+    assert "x.total" in changes and "statChange" in changes   # the row lists a stat when parts alone move it
+    assert "x.delta !== 0" not in changes

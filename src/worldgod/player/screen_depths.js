@@ -215,13 +215,24 @@
     return rows;
   }
 
+  // one stat of the review: the stat now, parts the monster holds included, to the stat after. "from_parts" is what the change in parts adds or takes away; the split is shown only when a part is involved.
+  function statChange(x) {
+    const parts = x.from_parts || 0, stage = x.delta, total = Math.round((stage + parts) * 10) / 10;
+    const now = Math.round((x.before + (x.parts_before || 0)) * 10) / 10, after = Math.round((x.after + (x.parts_after || 0)) * 10) / 10;
+    let why = '';
+    if (parts && stage) why = sign(total) + ': ' + sign(stage) + ' stage, ' + sign(parts) + ' from parts';
+    else if (parts) why = sign(parts) + ' from parts';
+    else why = sign(stage);
+    return x.stat + ' ' + now + ' → ' + after + ' (' + why + ')';
+  }
+
   function changesHtml(c, wake, cost) {
-    const stats = c.stats.filter(x => x.delta !== 0);
+    const stats = c.stats.filter(x => (x.total !== undefined ? x.total : x.delta) !== 0);
     const rows = [];
     rows.push(['Stage', c.from.stage_label + ' (' + c.from.rating + ') → ' + c.to.stage_label + ' (' + c.to.rating + ')' + (c.line_changed ? ' · ' + c.to.line_label + ' line' : '')]);
     if (cost) costRows(c, cost).forEach(r => rows.push(r));
     else if (c.biomass_spent) rows.push(['Bio-mass spent', String(c.biomass_spent)]);
-    rows.push(['Stats', stats.length ? stats.map(x => x.stat + ' ' + x.before + ' → ' + x.after + ' (' + sign(x.delta) + ')').join(', ') : 'none change on this path']);
+    rows.push(['Stats', stats.length ? stats.map(statChange).join(', ') : 'none change on this path']);
     if (c.growth) rows.push(['Growth', WG.growthStrip(c.growth, c.growth_before), true]);   // html: the grade chips
     if (c.armour) rows.push(['Armour', sign(c.armour)]);
     if (wake) {

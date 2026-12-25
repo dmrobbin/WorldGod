@@ -661,7 +661,18 @@ def _changes(world, content, before, after, made: list[dict]) -> dict:
     from .monsters import armour_from_growth
     from .playerview import growth_grades
     old_stage, new_stage = _stage_of(content, before), _stage_of(content, after)
-    stats = [{"stat": s, "before": round(before.stats.get(s, 0.0), 1), "after": round(after.stats.get(s, 0.0), 1), "delta": round(after.stats.get(s, 0.0) - before.stats.get(s, 0.0), 1)} for s in STATS]
+    from .gear import mutation_effects
+    fx_before, fx_after = mutation_effects(world, before), mutation_effects(world, after)
+
+    def stat_row(s):
+        # "before"/"after"/"delta" are the stage's own stat (what levels and the new stage give); "from_parts" is what the parts the monster holds add to it, after minus before (a part
+        # lost to a replacement counts against it); "total" is both together, the change the monster will feel.
+        base = round(after.stats.get(s, 0.0) - before.stats.get(s, 0.0), 1)
+        held_before, held_after = fx_before.get(f"stat_{s}", 0.0), fx_after.get(f"stat_{s}", 0.0)   # what the parts held add to the stat, before and after
+        parts = round(held_after - held_before, 1)
+        return {"stat": s, "before": round(before.stats.get(s, 0.0), 1), "after": round(after.stats.get(s, 0.0), 1), "delta": base, "parts_before": round(held_before, 1), "parts_after": round(held_after, 1),
+                "from_parts": parts, "total": round(base + parts, 1)}
+    stats = [stat_row(s) for s in STATS]
     gained = [sid for sid in after.skills if sid not in before.skills]
     lost = [sid for sid in before.skills if sid not in after.skills]
 
