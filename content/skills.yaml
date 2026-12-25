@@ -1960,7 +1960,7 @@ bard:
     mp: 4
     label: Discord Chord
     description: Hits all enemies for psychic damage equal to 0.8× Charisma. Costs 4 mana.
-    ability: dissonance
+    ability: discord_chord
     action: discord_chord
   stage_presence:
     class: bard
@@ -1990,7 +1990,7 @@ bard:
     mp: 4
     label: Encore Chord
     description: Hits all enemies for psychic damage equal to 0.8× Charisma. Costs 4 mana.
-    ability: dissonance
+    ability: encore_chord
     action: encore_chord
   troupe:
     class: bard
@@ -2366,7 +2366,7 @@ troubadour:
     mp: 4
     label: Grand Chorus
     description: Hits all enemies for psychic damage equal to 0.8× Charisma. Costs 4 mana.
-    ability: dissonance
+    ability: grand_chorus
     action: grand_chorus
   refrain:
     class: troubadour
@@ -2406,7 +2406,7 @@ troubadour:
     mp: 4
     label: Crowd Roar
     description: Hits all enemies for psychic damage equal to 0.8× Charisma. Costs 4 mana.
-    ability: dissonance
+    ability: crowd_roar
     action: crowd_roar
   standing_ovation:
     class: troubadour
@@ -2470,7 +2470,7 @@ spymaster:
     mp: 3
     label: Spymaster Whisper
     description: Hits one enemy for psychic damage equal to 1.2× Charisma and weakens them, cutting their damage by 20% for two turns. Costs 3 mana.
-    ability: withering_word
+    ability: spymaster_whisper
     action: spymaster_whisper
   back_channels:
     class: spymaster
@@ -2510,7 +2510,7 @@ spymaster:
     mp: 3
     label: Blackmail
     description: Hits one enemy for psychic damage equal to 1.2× Charisma and weakens them, cutting their damage by 20% for two turns. Costs 3 mana.
-    ability: withering_word
+    ability: blackmail
     action: blackmail
   shadow_council:
     class: spymaster
@@ -2634,7 +2634,7 @@ court_composer:
     mp: 4
     label: Crescendo
     description: Hits all enemies for psychic damage equal to 0.8× Charisma. Costs 4 mana.
-    ability: dissonance
+    ability: crescendo
     action: crescendo
   opera:
     class: court_composer
@@ -2674,7 +2674,7 @@ court_composer:
     mp: 4
     label: Grand Finale
     description: Hits all enemies for psychic damage equal to 0.8× Charisma. Costs 4 mana.
-    ability: dissonance
+    ability: grand_finale
     action: grand_finale
   requiem:
     class: court_composer
@@ -2716,7 +2716,7 @@ lord_spymaster:
     mp: 3
     label: Whisper Death
     description: Hits one enemy for psychic damage equal to 1.2× Charisma and weakens them, cutting their damage by 20% for two turns. Costs 3 mana.
-    ability: withering_word
+    ability: whisper_death
     action: whisper_death
   network_reach:
     class: lord_spymaster
@@ -2756,7 +2756,7 @@ lord_spymaster:
     mp: 3
     label: Unmake Word
     description: Hits one enemy for psychic damage equal to 1.2× Charisma and weakens them, cutting their damage by 20% for two turns. Costs 3 mana.
-    ability: withering_word
+    ability: unmake_word
     action: unmake_word
   one_word:
     class: lord_spymaster
@@ -3541,7 +3541,7 @@ shrine_keeper:
     mp: 3
     label: Shrine Mend
     description: Restores health to one ally equal to 2× Wisdom. Costs 3 mana.
-    ability: mend
+    ability: shrine_mend
     action: shrine_mend
   lamp_oil:
     class: shrine_keeper
@@ -3571,7 +3571,7 @@ shrine_keeper:
     mp: 3
     label: Pilgrim Mend
     description: Restores health to one ally equal to 2× Wisdom. Costs 3 mana.
-    ability: mend
+    ability: pilgrim_mend
     action: pilgrim_mend
   holy_ground:
     class: shrine_keeper
@@ -3622,7 +3622,7 @@ acolyte:
     mp: 2
     label: Acolyte Poultice
     description: Restores health to one ally equal to 1.2× Wisdom. Costs 2 mana.
-    ability: poultice
+    ability: acolyte_poultice
     action: acolyte_poultice
   quiet_prayer:
     class: acolyte
@@ -3662,7 +3662,7 @@ acolyte:
     mp: 2
     label: Bandage Song
     description: Restores health to one ally equal to 1.2× Wisdom. Costs 2 mana.
-    ability: poultice
+    ability: bandage_song
     action: bandage_song
   steady_hands_acolyte:
     class: acolyte
@@ -3703,7 +3703,7 @@ preacher:
     mp: 3
     label: Preach Smite
     description: Hits one enemy for radiant damage equal to 1.3× Wisdom. Costs 3 mana.
-    ability: smite
+    ability: preach_smite
     action: preach_smite
   stirring_word:
     class: preacher
@@ -3753,7 +3753,7 @@ preacher:
     mp: 3
     label: Pulpit Judgement
     description: Hits one enemy for radiant damage equal to 1.3× Wisdom. Costs 3 mana.
-    ability: smite
+    ability: pulpit_judgement
     action: pulpit_judgement
   congregation:
     class: preacher
@@ -3784,7 +3784,7 @@ missionary:
     mp: 2
     label: Sacred Road
     description: Hits one enemy for radiant damage equal to 1× Wisdom. Costs 2 mana.
-    ability: holy_word
+    ability: sacred_road
     action: sacred_road
   convert_heart:
     class: missionary
@@ -3844,7 +3844,7 @@ missionary:
     mp: 2
     label: Remote Blessing
     description: Hits one enemy for radiant damage equal to 1× Wisdom. Costs 2 mana.
-    ability: holy_word
+    ability: remote_blessing
     action: remote_blessing
 cantor:
   chant:
@@ -4069,7 +4069,7 @@ inquisitor:
     mp: 3
     label: Purge Word
     description: Hits one enemy for radiant damage equal to 1.3× Wisdom. Costs 3 mana.
-    ability: smite
+    ability: purge_word
     action: purge_word
   inquisitors_law:
     class: inquisitor
@@ -4089,7 +4089,7 @@ inquisitor:
     mp: 3
     label: Inquisition
     description: Hits one enemy for radiant damage equal to 1.3× Wisdom. Costs 3 mana.
-    ability: smite
+    ability: inquisitors_inquiry
     action: inquisitors_inquiry
 evangelist:
   evangelists_fire:
@@ -4285,7 +4285,7 @@ grand_inquisitor:
     mp: 3
     label: Judgment
     description: Hits one enemy for radiant damage equal to 1.3× Wisdom. Costs 3 mana.
-    ability: smite
+    ability: judgment
     action: judgment
   inquisitors_fury:
     class: grand_inquisitor
@@ -4325,7 +4325,7 @@ grand_inquisitor:
     mp: 3
     label: Final Judgment
     description: Hits one enemy for radiant damage equal to 1.3× Wisdom. Costs 3 mana.
-    ability: smite
+    ability: final_judgment
     action: final_judgment
   grand_zeal_ii:
     class: grand_inquisitor
@@ -5483,7 +5483,7 @@ pikeman:
     mp: 2
     label: Pike Stab
     description: Hits one enemy for piercing damage equal to 1.3× Strength. Needs a medium weapon or a polearm. Costs 2 mana.
-    ability: pike_thrust
+    ability: pike_stab
     action: pike_stab
   steady_ranks:
     class: pikeman
@@ -5841,7 +5841,7 @@ sentinel:
     mp: 3
     label: Sentinel's Bash
     description: Hits one enemy for bludgeoning damage equal to 1× Strength and stuns them for one turn. Needs a shield. Needs a medium weapon. Costs 3 mana.
-    ability: shield_bash
+    ability: sentinels_bash
     action: sentinels_bash
   line_holder:
     class: sentinel
@@ -5891,7 +5891,7 @@ sentinel:
     mp: 3
     label: Shield Rush
     description: Hits one enemy for bludgeoning damage equal to 1× Strength and stuns them for one turn. Needs a shield. Needs a medium weapon. Costs 3 mana.
-    ability: shield_bash
+    ability: shield_rush
     action: shield_rush
   iron_guard:
     class: sentinel
@@ -6435,7 +6435,7 @@ shieldwall:
     mp: 3
     label: Shieldwall Bash
     description: Hits one enemy for bludgeoning damage equal to 1× Strength and stuns them for one turn. Needs a shield. Needs a medium weapon. Costs 3 mana.
-    ability: shield_bash
+    ability: shieldwall_bash
     action: shieldwall_bash
   bastion_walk:
     class: shieldwall
@@ -6465,7 +6465,7 @@ shieldwall:
     mp: 3
     label: Bulwark Charge
     description: Hits one enemy for bludgeoning damage equal to 1× Strength and stuns them for one turn. Needs a shield. Needs a medium weapon. Costs 3 mana.
-    ability: shield_bash
+    ability: bulwark_charge
     action: bulwark_charge
   unmoved:
     class: shieldwall

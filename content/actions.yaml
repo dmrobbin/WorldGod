@@ -1408,7 +1408,7 @@ discord_chord:
     mp: 4
   effects:
     spend_mp: 4
-    ability_hit: dissonance
+    ability_hit: discord_chord
   target: hostile_in_region
 proclamation:
   label: used proclamation on {target}
@@ -1438,7 +1438,7 @@ grand_chorus:
     mp: 4
   effects:
     spend_mp: 4
-    ability_hit: dissonance
+    ability_hit: grand_chorus
   target: hostile_in_region
 spymaster_whisper:
   label: used spymaster whisper on {target}
@@ -1453,7 +1453,7 @@ spymaster_whisper:
     mp: 3
   effects:
     spend_mp: 3
-    ability_hit: withering_word
+    ability_hit: spymaster_whisper
   target: hostile_in_region
 crescendo:
   label: used crescendo on {target}
@@ -1468,7 +1468,7 @@ crescendo:
     mp: 4
   effects:
     spend_mp: 4
-    ability_hit: dissonance
+    ability_hit: crescendo
   target: hostile_in_region
 whisper_death:
   label: used whisper death on {target}
@@ -1483,7 +1483,7 @@ whisper_death:
     mp: 3
   effects:
     spend_mp: 3
-    ability_hit: withering_word
+    ability_hit: whisper_death
   target: hostile_in_region
 sacred_word:
   label: used sacred word on {target}
@@ -1513,7 +1513,7 @@ shrine_mend:
     mp: 3
   effects:
     spend_mp: 3
-    ability_hit: mend
+    ability_hit: shrine_mend
   target: hostile_in_region
 acolyte_poultice:
   label: used acolyte poultice on {target}
@@ -1528,7 +1528,7 @@ acolyte_poultice:
     mp: 2
   effects:
     spend_mp: 2
-    ability_hit: poultice
+    ability_hit: acolyte_poultice
   target: hostile_in_region
 preach_smite:
   label: used preach smite on {target}
@@ -1543,7 +1543,7 @@ preach_smite:
     mp: 3
   effects:
     spend_mp: 3
-    ability_hit: smite
+    ability_hit: preach_smite
   target: hostile_in_region
 sacred_road:
   label: used sacred road on {target}
@@ -1558,7 +1558,7 @@ sacred_road:
     mp: 2
   effects:
     spend_mp: 2
-    ability_hit: holy_word
+    ability_hit: sacred_road
   target: hostile_in_region
 benediction_rite:
   label: used benediction rite on {target}
@@ -1588,7 +1588,7 @@ inquisitors_inquiry:
     mp: 3
   effects:
     spend_mp: 3
-    ability_hit: smite
+    ability_hit: inquisitors_inquiry
   target: hostile_in_region
 saints_mend:
   label: used saint's mend on {target}
@@ -1618,7 +1618,7 @@ judgment:
     mp: 3
   effects:
     spend_mp: 3
-    ability_hit: smite
+    ability_hit: judgment
   target: hostile_in_region
 encore_chord:
   label: used encore chord on {target}
@@ -1633,7 +1633,7 @@ encore_chord:
     mp: 4
   effects:
     spend_mp: 4
-    ability_hit: dissonance
+    ability_hit: encore_chord
   target: hostile_in_region
 vesper_light:
   label: used vesper light on {target}
@@ -1663,7 +1663,7 @@ pilgrim_mend:
     mp: 3
   effects:
     spend_mp: 3
-    ability_hit: mend
+    ability_hit: pilgrim_mend
   target: hostile_in_region
 bandage_song:
   label: used bandage song on {target}
@@ -1678,7 +1678,7 @@ bandage_song:
     mp: 2
   effects:
     spend_mp: 2
-    ability_hit: poultice
+    ability_hit: bandage_song
   target: hostile_in_region
 pulpit_judgement:
   label: used pulpit judgement on {target}
@@ -1693,7 +1693,7 @@ pulpit_judgement:
     mp: 3
   effects:
     spend_mp: 3
-    ability_hit: smite
+    ability_hit: pulpit_judgement
   target: hostile_in_region
 remote_blessing:
   label: used remote blessing on {target}
@@ -1708,7 +1708,7 @@ remote_blessing:
     mp: 2
   effects:
     spend_mp: 2
-    ability_hit: holy_word
+    ability_hit: remote_blessing
   target: hostile_in_region
 harmony_chord:
   label: used harmony chord on {target}
@@ -1738,7 +1738,7 @@ crowd_roar:
     mp: 4
   effects:
     spend_mp: 4
-    ability_hit: dissonance
+    ability_hit: crowd_roar
   target: hostile_in_region
 blackmail:
   label: used blackmail on {target}
@@ -1753,7 +1753,7 @@ blackmail:
     mp: 3
   effects:
     spend_mp: 3
-    ability_hit: withering_word
+    ability_hit: blackmail
   target: hostile_in_region
 blessed_mend:
   label: used blessed mend on {target}
@@ -1783,7 +1783,7 @@ purge_word:
     mp: 3
   effects:
     spend_mp: 3
-    ability_hit: smite
+    ability_hit: purge_word
   target: hostile_in_region
 hot_iron:
   label: used hot iron on {target}
@@ -1813,7 +1813,7 @@ grand_finale:
     mp: 4
   effects:
     spend_mp: 4
-    ability_hit: dissonance
+    ability_hit: grand_finale
   target: hostile_in_region
 unmake_word:
   label: used unmake word on {target}
@@ -1828,7 +1828,7 @@ unmake_word:
     mp: 3
   effects:
     spend_mp: 3
-    ability_hit: withering_word
+    ability_hit: unmake_word
   target: hostile_in_region
 saints_blessing:
   label: used saint's blessing on {target}
@@ -1858,7 +1858,7 @@ final_judgment:
     mp: 3
   effects:
     spend_mp: 3
-    ability_hit: smite
+    ability_hit: final_judgment
   target: hostile_in_region
 sword_strike:
   label: used sword strike on {target}
@@ -1906,7 +1906,7 @@ pike_stab:
     mp: 2
   effects:
     spend_mp: 2
-    ability_hit: pike_thrust
+    ability_hit: pike_stab
   target: hostile_in_region
 brawlers_shove:
   label: used brawler's shove on {target}
@@ -2050,7 +2050,7 @@ sentinels_bash:
     mp: 3
   effects:
     spend_mp: 3
-    ability_hit: shield_bash
+    ability_hit: sentinels_bash
   target: hostile_in_region
 shield_rush:
   label: used shield rush on {target}
@@ -2066,7 +2066,7 @@ shield_rush:
     mp: 3
   effects:
     spend_mp: 3
-    ability_hit: shield_bash
+    ability_hit: shield_rush
   target: hostile_in_region
 blademasters_strike:
   label: used blademaster's strike on {target}
@@ -2242,7 +2242,7 @@ shieldwall_bash:
     mp: 3
   effects:
     spend_mp: 3
-    ability_hit: shield_bash
+    ability_hit: shieldwall_bash
   target: hostile_in_region
 bulwark_charge:
   label: used bulwark charge on {target}
@@ -2258,7 +2258,7 @@ bulwark_charge:
     mp: 3
   effects:
     spend_mp: 3
-    ability_hit: shield_bash
+    ability_hit: bulwark_charge
   target: hostile_in_region
 warlords_cleave:
   label: used warlord's cleave on {target}
