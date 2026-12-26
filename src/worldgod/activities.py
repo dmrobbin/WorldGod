@@ -106,6 +106,10 @@ def finish(world, content, person, shift: dict, beat: int) -> None:
         from . import depths
         depths.arrive(world, content, person, shift, beat)
         return
+    if shift.get("kind") == "halls_search":  # an adventurer's search of the side passages from a rest area of the Proving Halls (halls_explore.py)
+        from . import halls_explore
+        halls_explore.finish(world, content, person, shift, beat)
+        return
     if shift.get("kind") == "hunt" and shift.get("depths") and shift.get("explore"):  # a monster's Explore from a rest area: the search, a fight a choice started, or a wait (explore.py)
         from . import explore
         explore.finish(world, content, person, shift, beat)
@@ -151,6 +155,9 @@ def finish(world, content, person, shift: dict, beat: int) -> None:
         if (getattr(person, "depths", None) or {}).get("pack"):   # a monster's pack rests with it (monster_pack.py)
             from . import monster_pack as pack
             pack.rest(world, content, person, shift.get("heal", cfg["heal"]), shift.get("mana", cfg["mana"]))
+        if shift.get("halls"):   # a rest area of the Proving Halls: the companions rest too (halls.py)
+            from . import halls
+            halls.rested(world, content, person, shift)
         world.events.append(Event(cycle=beat, kind="sleep", actor=person.id, action="rest", text=f"{person.name} " + shift.get("said", "gets up after an hour's rest.")))
         return
     if shift.get("kind") == "lesson":

@@ -57,14 +57,15 @@ def _check_town(m, places):
             assert road[0] <= cx + .5 <= road[2] or road[1] <= cy + .5 <= road[3]
 
 
-def test_the_21_place_city_has_a_slot_for_everyone_and_no_two_tiles_read_alike(newcomer):
+def test_the_22_place_city_has_a_slot_for_everyone_and_no_two_tiles_read_alike(newcomer):
     world, content, hero = newcomer
     capital = next(s for s in world.sites.values() if s.kind == travel.SETTLEMENT and s.size == "city")
-    assert len(capital.places) == 21
+    assert len(capital.places) == 22   # 21 and the Proving Halls' door (halls.ensure_entrance), made with the first player's adventurer
     locations.put(world, hero, capital.id, locations.first_place(world, capital, "square"))
     m = _map()
     _check_town(m, capital.places)
-    assert len(m["tiles"]) == 21 and m["title"] == capital.name
+    assert len(m["tiles"]) == 22 and m["title"] == capital.name
+    assert [t["kind"] for t in m["tiles"]].count("proving_halls") == 1   # the Halls' door has its own tile (and a slot: _check_town)
     inns = [t for t in m["tiles"] if t["kind"] == "inn"]
     assert len(inns) == 3 and len({t["sub"] for t in inns}) == 3 and all(t["sub"] for t in inns)   # three inns, three sub-labels
 

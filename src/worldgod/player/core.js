@@ -102,6 +102,8 @@
   };
   // A player's monster is underground until it has beaten the last warden (state.depths, depths.view); the Depths view stays up until the emergence screen has been read.
   WG.isBelow = function () { const d = WG.state && WG.state.depths; return !!(d && !d.emerged); };
+  // A player's adventurer is on a climb of the Proving Halls (state.halls.run, halls.view): the Halls' rest area is its Main screen until the climb ends.
+  WG.inHalls = function () { const h = WG.state && WG.state.halls; return !!(h && h.run); };
   WG.inDepths = function () { const d = WG.state && WG.state.depths; return !!(d && (!d.emerged || !d.told)); };
 
   // A fallen character's note (the engine's fallen_note, or the "fallen" note of the log and the journal): who fell, where, when, how, and what

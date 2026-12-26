@@ -336,8 +336,8 @@ def test_a_monster_that_is_asleep_busy_or_not_below_cannot_evolve(ready):
 
 # --- old saves ------------------------------------------------------------------------------------------------------------------------------------
 
-def test_the_save_format_is_11_and_a_format_10_world_gets_the_depths_it_lacks(tmp_path, monkeypatch):
-    assert saves.FORMAT_VERSION == 11 and 10 in saves.MIGRATIONS
+def test_the_save_format_is_12_and_a_format_10_world_gets_the_depths_it_lacks(tmp_path, monkeypatch):
+    assert saves.FORMAT_VERSION == 12 and 10 in saves.MIGRATIONS and 11 in saves.MIGRATIONS
     current = load_content(CONTENT_DIR)
     world = build_world(load_content(CONTENT_DIR), "format-ten")
     npc = next(iter(world.npcs.values()))

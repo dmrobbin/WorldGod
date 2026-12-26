@@ -272,6 +272,17 @@
         '<dt>Fell</dt><dd>' + who(s.fell) + '</dd>' +
         '<dt>Hurt</dt><dd>' + who(s.hurt) + '</dd></dl>' + awayHtml(s.away);
     }
+    if (s.halls) {   // a floor of the Proving Halls, or a fight in them: experience, the little coin it pays, and the boss's prize
+      const who = list => list && list.length ? esc(list.join(', ')) : 'Nobody';
+      const prize = (s.halls.prize || []).map(p => esc(p.label) + (p.grade ? ' <small class="muted">grade ' + esc(p.grade) + '</small>' : '')).join(', ');
+      return '<h3 class="window-head" id="runTitle">' + esc(s.title || s.dungeon) + '</h3>' +
+        '<p class="muted">' + esc(WG.pretty(s.dungeon)) + (s.halls.rank ? ' · rank ' + esc(s.halls.rank) : '') + ' · ' + esc(r.cleared || 0) + ' of ' + esc(r.seen || 0) + ' rooms cleared</p>' +
+        '<dl class="facts"><dt>Experience earned</dt><dd>' + esc(WG.trimNumber(s.xp || 0)) + bonusHtml(s) + '</dd>' +
+        (s.halls.what === 'floor' ? '<dt>Coin</dt><dd>' + esc(WG.coin(s.coin || 0)) + '</dd><dt>Prize</dt><dd>' + (prize || (ch.items || []).length ? (prize || esc(ch.items.join(', '))) : 'None') + '</dd>' : '') +
+        (s.halls.share != null && s.halls.share < 0.999 ? '<dt>This floor paid</dt><dd>' + esc(Math.round(s.halls.share * 100)) + ' percent: you have cleared it before this week</dd>' : '') +
+        '<dt>Fell</dt><dd>' + who(s.fell) + '</dd>' + (s.died && s.died.length ? '<dt>Did not come back</dt><dd>' + who(s.died) + '</dd>' : '') +
+        '<dt>Hurt</dt><dd>' + who(s.hurt) + '</dd></dl>' + (s.halls.complete ? '<p class="hint">You have cleared the Proving Halls.</p>' : '') + awayHtml(s.away);
+    }
     const names = list => list && list.length ? esc(list.join(', ')) : 'Nobody';
     const loot = (s.loot || []).length
       ? (s.loot || []).map(l => esc(l.label) + ' x' + esc(WG.trimNumber(l.amount))).join(', ') + (s.kept ? ', carried out' : ', the market takes it')

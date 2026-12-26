@@ -50,3 +50,10 @@ The floor ranks and themes by week; retreat refused inside a tier and allowed at
 
 ## 7. Decisions (Daryl, 2026-12-25)
 1. Falls: the human rules, behind `halls.fall` (my default; he did not answer). 2. A rest area between every floor with Explore, as above. 3. The prize is the main treasure; Explore adds modest items. 4. Both floors of a tier give the same chest; the item is rolled at opening.
+
+## 8. Build log (2026-12-25)
+- **Split:** `labyrinth.py` holds the shared floor build and play (`build_floor`, `instance_beats`, `busy`, `play`); `depths.py` uses it. `explore_core.py` holds the shared Explore pieces (`say`, `card`, `done`, `weighted`, `add_effect`, `take_effects`, `apply_effect`); `explore.py` delegates to it. Digests unchanged: age `8593e12ab44f1e02`, dungeon `ad61e7077c8094fc`, wild `49c7db7fee60c912`, LOD `904d5f8eb739744b`.
+- **Engine:** `halls.py` (floors, themes by week, prize, run state on `person.halls`, entrance, rest, settlement, view, goals) and `halls_explore.py` (ten results: foe, wounded, ambush, shrine, spring, cache, trap, purse, supplies, nothing). Hooks in `expedition.run` through the `lab` policy: `xp_scale`, `carry`, `no_retreat`, `fall`, and no open/skip chest question. `loot.resolve` draws a prize chest's item when it is opened.
+- **Saves:** format 12 (`_adopt_halls`): every person gets `halls = {}`; config, the `halls_*` themes and the `proving_halls` place kind are filled in.
+- **Added beyond the plan:** Explore searches are capped at `halls.explore.per_stop` (3) per rest area; the cap resets after the next floor. Companions are the player's followers who are `here`.
+- **Not verified:** floors C to A against a human party (foe levels and pace are config guesses); up to 12 prize pieces a day per person (the prize is exempt from the falloff).

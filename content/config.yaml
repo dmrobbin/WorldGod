@@ -1226,6 +1226,120 @@ depths:                    # the Depths: four floors where a player's monster be
     pack: "These are the creatures that follow you. They fight beside you in every fight below, and they sleep when you sleep. They share what you win, and they grow on their own, by the same rules as any creature of the dark. A creature that falls does not get up again, and a stronger form of you can lead more of them."
     emerge: "The last warden falls, and the stone above you opens. Air that is not stone, and a light you have not known, pour down the passage. You climb. The Depths made you; the world above is waiting for what you have become. I will be watching."
 
+halls:                      # the Proving Halls: twelve floors for a player's adventurer, two to a rank from F to A (halls.py, docs/PROVING_HALLS.md)
+  floors:                   # in order. rank: the rank of the floor's monsters and theme (a labyrinth theme of that rank, rolled each week); strength: how big the floor is (as depths.floors); foe_level: the level its
+                            # monsters are built at; pace: the floor's foes' hit points and blows as a share of what the stage has at its level. The second floor of a rank ends a tier: its gate is the only place a
+                            # run may be left (a retreat or a fall sends the adventurer back to the first floor)
+    - {rank: F, strength: 0.5, foe_level: 1, pace: 0.5}
+    - {rank: F, strength: 0.9, foe_level: 3, pace: 0.6}
+    - {rank: E, strength: 1.0, foe_level: 5, pace: 0.8}
+    - {rank: E, strength: 1.6, foe_level: 9, pace: 0.9}
+    - {rank: D, strength: 2.1, foe_level: 12, pace: 0.9}
+    - {rank: D, strength: 2.7, foe_level: 17, pace: 1.0}
+    - {rank: C, strength: 3.3, foe_level: 22, pace: 1.0}
+    - {rank: C, strength: 4.0, foe_level: 29, pace: 1.0}
+    - {rank: B, strength: 4.8, foe_level: 35, pace: 1.0}
+    - {rank: B, strength: 5.6, foe_level: 42, pace: 1.0}
+    - {rank: A, strength: 6.6, foe_level: 50, pace: 1.0}
+    - {rank: A, strength: 8.0, foe_level: 56, pace: 1.0}
+  entries_per_day: 1        # how many times one person may go in each day (0: no limit, for testing)
+  fall: wheel               # what a fall in the Halls is: "wheel" (the wheel of fate, a chance of death, as anywhere) or "safe" (the adventurer is carried out at 1 hit point, and lives)
+  reward_by_clear: [1.0, 0.8, 0.6, 0.45, 0.3, 0.2, 0.1]   # a floor pays this share of its experience and coin to a person who has cleared it this many times this week (the last number holds from then on); the boss's prize is not cut
+  week_days: 7              # the days in a week: the themes roll and the clear counts reset each week
+  coin:                     # coin a clear pays: a named, capped source of new coin ("Proving Halls", in the coin ledger as minted)
+    per_floor: {F: 1.0, E: 2.0, D: 4.0, C: 8.0, B: 14.0, A: 24.0}   # by the floor's rank, before the reward share
+    per_week: 120.0         # the most one person can be paid in a week, from every source in the Halls
+  rest:                     # a rest area between floors: an hour's rest gives what the Depths' rest area does (location.rest_hour), and takes the same time (time.durations.rest_open)
+    max_hours: 12           # the most one "rest until healed" takes
+  prize:                    # the boss's chest: it holds only its tier until it is opened, then one piece is drawn (halls.prize_item): a type and a material of the floor's tier, graded as the tier
+    find_steps_below: 1     # an Explore find is this many grades below the prize's (never above it)
+  explore:                  # Explore, from a rest area (halls_explore.py): a search that draws one result. Every result leaves the rest area as it was, or leaves something for the next floor
+    per_stop: 3             # searches from one rest area (they come back after the next floor)
+    odds: {foe: 26, wounded: 10, ambush: 10, shrine: 10, spring: 9, cache: 9, trap: 8, purse: 8, supplies: 8, nothing: 8}
+    wounded: {hp: 0.55}     # a wounded foe has this share of its hit points
+    ambush: {first: true}   # an ambush: the foe strikes first
+    shrine: {buff_chance: 0.6, buffs: [{status: haste, turns: 3, amount: 0.3, label: Quickened}, {status: shield, turns: 3, share: 0.3, label: Shielded}, {status: regenerate, turns: 5, share: 0.05, label: Mending}],
+             curses: [{status: slow, turns: 3, amount: 0.3, label: Sluggish}, {status: weaken, turns: 2, amount: 0.3, label: Drained}]}
+    spring: {heal: 0.5, mana: 0.5}   # the share of the most hit points and mana a spring mends
+    trap: {disarm: 0.6, damage: 0.25}   # the chance to disarm it, and what it takes when it goes off (a share of the most hit points: it never kills)
+    purse: {share: 0.5}     # a purse holds this share of the floor's coin
+    supplies: {potions: 1}
+    text:
+      search: "You search the rest area's side passages. Something is out there."
+      effects: "Carried into the next floor"
+      foe:
+        title: A lone foe
+        intro:
+          - "A creature of the last floor has followed you out, alone."
+          - "Something steps out of a side passage and sees you."
+        fight: {label: Fight it, hint: "A fair fight at the floor's strength. A win pays its experience."}
+        avoid: {label: Slip away, hint: "Go back to the rest area."}
+      wounded:
+        title: A wounded foe
+        intro:
+          - "A creature lies against the wall, badly hurt. It has seen you."
+          - "Something has been fighting, and losing. It is still dangerous."
+        fight: {label: Finish it, hint: "It has half its hit points. A win pays in full."}
+        avoid: {label: Leave it, hint: "Go back to the rest area."}
+      ambush:
+        title: An ambush
+        intro:
+          - "The passage was watched. The creature strikes before you can set yourself."
+          - "Something drops from the ceiling."
+        fight: {label: Fight it, hint: "It strikes first. A win pays its experience."}
+      shrine:
+        title: A shrine
+        intro:
+          - "A small shrine stands in an alcove, a candle still burning on it."
+          - "A worn altar, swept clean. Someone has left an offering."
+        pray: {label: Pray, hint: "A blessing or a curse for the next floor."}
+        leave: {label: Leave it, hint: "Go back to the rest area."}
+      spring:
+        title: A spring
+        intro:
+          - "Clear water runs out of the wall into a stone basin. You drink and wash."
+        done: "You mend a little: hit points and mana come back."
+      cache:
+        title: A cache
+        intro:
+          - "A cache of supplies is wedged behind a loose stone."
+          - "A dead adventurer's pack lies in a corner. Most of it is ruined."
+        take: {label: Take it, hint: "Whatever is in it is yours."}
+        leave: {label: Leave it, hint: "Go back to the rest area."}
+      trap:
+        title: A trapped chest
+        intro:
+          - "A small chest sits in the passage, its lock wired to something."
+        disarm: {label: Disarm it, hint: "A fair chance of opening it safely. If it goes off it hurts."}
+        leave: {label: Go round, hint: "Leave it."}
+      purse:
+        title: A purse
+        intro:
+          - "A purse lies where someone dropped it, and no one has come back for it."
+        done: "You take the coin."
+      supplies:
+        title: Supplies
+        intro:
+          - "Someone has left a healing potion on a ledge."
+        done: "You take the potion."
+      nothing:
+        title: Nothing
+        intro:
+          - "You find only dust, old bones and your own footprints."
+          - "The passages are empty."
+        done: "Nothing comes of it."
+  text:                     # the rest areas
+    rest:
+      F: "A low, dry chamber with a bench and a lamp. The next door is marked with a rough F."
+      E: "A guardroom with a stove and a barred door. The stone is scratched with tallies."
+      D: "A vaulted waiting room, warm from a deep draught. Carved names line the walls."
+      C: "A hall of pillars, one lamp lit. The air tastes of metal."
+      B: "A quiet gallery above a drop. Someone has left a bedroll."
+      A: "A great empty hall, lit from nowhere. Nothing else lives here."
+    gate: "This is a gate: the way back out is open. Beyond it the floors grow harder, and a fall or a retreat afterwards starts you again from the first floor."
+    held: "There is no way out from here: the way back is shut until the end of this rank's second floor."
+    done: "You have cleared the Proving Halls."
+
 lair:                      # the brood queen's lair: one permanent dungeon, built when the world is made
   theme: brood_lair
   region: marrow           # where it lies

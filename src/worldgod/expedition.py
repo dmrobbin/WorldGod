@@ -160,6 +160,13 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
         for m in members:
             if getattr(m, "controlled_by", "") and (getattr(m, "depths", None) or {}).get("effects"):
                 carried[m.id] = [e for e in explore.apply_effects(content, m, fighters[m.id], lab["what"]) if e.get("damage")]
+    if lab is not None and lab.get("carry"):   # what an adventurer carries from the Halls' Explore (a blessing, a curse) lands on them as the run begins (halls_explore.py)
+        from . import explore_core
+        for m in members:
+            for eff in lab["carry"].get(m.id, ()):
+                explore_core.apply_effect(fighters[m.id], eff)
+                if eff.get("damage"):
+                    carried.setdefault(m.id, []).append(eff)
     people = {m.id: m for m in members}
     opened: list[tuple[int, dict, dict]] = []  # (room, chest, what the party's roll for it came to) from the rooms this run cleared, settled when the run ends
     downed: set[str] = set()
@@ -287,6 +294,8 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
             from .combat import seated_controllers
             fighting = standing()
             where = (f"{title_case(dungeon.theme)}, the end zone" if room.kind == "boss" else title_case(dungeon.theme)) if mapped else f"{title_case(dungeon.theme)}, room {index + 1} of {len(dungeon.rooms)}"
+            if lab is not None and lab.get("room_where"):
+                where = lab["room_where"]   # a labyrinth that names its own floors (the Proving Halls) says so on the fight's screen
             live = {"log": [], "round": 0, "kind": "room", "where": where, "expects_rewards": True}  # the fight's round and turn order, for the page's timeline
             can_flee = not sealed  # any room that is not sealed, mapped or not; a player's call rolls its chance (combat.flee_chance), a computer party flees when it is losing
             result = fight(content, rng, fighting, foes, can_flee=can_flee, live=live,
@@ -324,7 +333,7 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
                     foe = max(xp_rules.foe_tier(content, stage_rating(content, f), f.level) for f in lined)
                 sharers = [key for key in fighters if key in people and fighters[key].hp > 0 and key not in downed]
                 for key in sharers if killed else ():
-                    pay = min(len(killed) * xp_rules.pay(content, people[key], foe), xp_rules.cap(content, people[key])) / len(sharers)
+                    pay = min(len(killed) * xp_rules.pay(content, people[key], foe), xp_rules.cap(content, people[key])) / len(sharers) * (lab or {}).get("xp_scale", {}).get(key, 1.0)  # (the Halls cut what a floor pays by how often it was cleared this week)
                     mult = sum(xp_rules.punch_up_mult(content, people[key], foe_level(f)) for f in killed) / len(killed)   # the average over the foes beaten
                     xp_earned[key] += pay * mult
                     xp_extra[key] += pay * (mult - 1.0)
@@ -332,7 +341,7 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
                 for f in killed:  # a kill: its experience is one pool, divided evenly among those still standing (a party earns what one fighter would)
                     sharers = [key for key in fighters if key in people and fighters[key].hp > 0 and key not in downed]
                     for key in sharers:
-                        pay = f.xp / len(sharers)   # the pool is divided first; then each one's own level against this foe's decides the bonus
+                        pay = f.xp / len(sharers) * (lab or {}).get("xp_scale", {}).get(key, 1.0)   # the pool is divided first; then each one's own level against this foe's decides the bonus
                         mult = xp_rules.punch_up_mult(content, people[key], foe_level(f))
                         xp_earned[key] += pay * mult
                         xp_extra[key] += pay * (mult - 1.0)
@@ -415,7 +424,7 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
                 entry["coin"] = paid
         chest_count = len(room.chests)
         chests_open = policy.get("chests", "open") == "open"
-        if chest_count and room_seat is not None:  # the seat decides for this room: open or skip
+        if chest_count and room_seat is not None and lab is None:  # the seat decides for this room: open or skip (a labyrinth's chest, the Halls' prize, is always opened)
             answer = room_seat.ask({"id": f"room-{index}-chests", "kind": "room", "room": index,
                                     "room_kind": "chests", "label": room.label, "question": "open or skip the chests",
                                     "options": ["open", "skip"]})
@@ -495,7 +504,7 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
                 return "cleared"
             news = list(told)
             options = maps.exits(dungeon, here, entered, sealed)
-            retreat_ok = (here == 0 or lab is not None) and not sealed  # a labyrinth's party may leave from any room that is not sealed
+            retreat_ok = (here == 0 or lab is not None) and not sealed and not (lab or {}).get("no_retreat")  # a labyrinth's party may leave from any room that is not sealed (the Halls' may not: the way out is the gate between floors)
             if not options and not retreat_ok:
                 return "retreated"  # nowhere left to go (cannot happen on a made map)
             choice = decide(here, options, retreat_ok, moves, news)
@@ -539,7 +548,11 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
         dies = rng.random() < death_chance(content, person)  # drawn for everyone, so the run's stream is the same whether or not a player is in it
         cause = f"from wounds taken in the {dungeon.theme.replace('_', ' ')} dungeon" if lab is None else lab["cause"]
         from . import fall
-        if fall.begin(world, content, person, "dungeon", cause, f"You fell in the {dungeon.theme.replace('_', ' ')} dungeon." if lab is None else lab["where"]):
+        if lab is not None and lab.get("fall") == "safe":   # the Halls' gentle setting: carried out at one hit point, and lives
+            person.hp = max(1.0, person.hp)
+            record["log"].append(f"{person.name} is carried out, barely breathing, and lives.")
+            record.setdefault("carried_out", []).append(person.name)
+        elif fall.begin(world, content, person, "dungeon", cause, f"You fell in the {dungeon.theme.replace('_', ' ')} dungeon." if lab is None else lab["where"]):
             record["log"].append(f"{person.name} is carried out, barely breathing: their fate waits on the wheel.")  # a player's character: the player chooses (fall.py)
         elif dies or (lab is not None and (getattr(person, "depths", None) or {}).get("pack_of")):   # a member of a monster's pack that goes down is lost for good (monster_pack.py)
             person.cause_of_harm = cause

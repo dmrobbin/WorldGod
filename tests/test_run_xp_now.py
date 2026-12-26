@@ -212,7 +212,7 @@ def test_the_page_shows_a_level_between_rooms_and_the_run_card_says_what_was_ear
     levelup, dungeons = (page / "screen_levelup.js").read_text(encoding="utf-8"), (page / "screen_dungeons.js").read_text(encoding="utf-8")
     assert "const betweenRooms = WG.combatView && WG.combatView.kind === 'room';" in levelup
     assert "if ((WG.combatActive || WG.skipBusy) && !betweenRooms) return true;" in levelup          # never over a fight or its recap; over a room's question, yes
-    assert dungeons.count("<dt>Experience earned</dt>") == 2 and "<dt>Experience</dt>" not in dungeons   # a run card says what the run earned, not when it was paid
+    assert dungeons.count("<dt>Experience earned</dt>") == 3 and "<dt>Experience</dt>" not in dungeons   # a run card says what the run earned, not when it was paid (the three cards: the Depths, the Proving Halls, a dungeon)
 
 
 # --- a monster's pack member who levels mid-run --------------------------------------------------------------------------------------------

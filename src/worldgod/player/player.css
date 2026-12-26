@@ -1757,3 +1757,30 @@ html[data-input="pointer"] .panel-head strong:focus { outline: none; }
 #view-combat .fx-strip .btn.sm { min-height: 36px; padding: 0 var(--s3); }   /* a little narrower, so a small fight's chips and its controls share one line at 1024 */
 @media (max-width: 760px) { #view-combat ul.fx-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 /* U4 end */
+
+/* The Proving Halls (screen_halls.js): the door card on the Main screen, and a climb's own screen */
+.hl-floors { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s2); }
+.hl-floor { display: grid; grid-template-columns: 2.2rem minmax(0, 1fr); gap: var(--s3); align-items: start; padding: var(--s2) var(--s3); border: 1px solid var(--line); border-left: 3px solid var(--line-hi); background: var(--panel-solid); }
+.hl-floor.is-gate { margin-bottom: var(--s2); }
+.hl-floor.is-cleared { border-left-color: var(--good); }
+.hl-floor.is-next { border-left-color: var(--signal); background: rgba(255, 178, 36, 0.07); }
+.hl-no { font: 700 var(--fs-title) var(--mono); color: var(--muted); text-align: right; }
+.hl-floor.is-next .hl-no { color: var(--signal); }
+.hl-body { display: grid; gap: 2px; min-width: 0; }
+.hl-body small { color: var(--muted); }
+.hl-chip.is-cleared { border-color: var(--good); color: var(--ink); }
+.hl-chip.is-next { border-color: var(--signal); color: var(--ink); box-shadow: inset 3px 0 0 var(--signal); }
+.hl-chip.is-gate { border-right-width: 3px; }
+.hl-next { display: grid; gap: 2px; margin: var(--s3) 0; }
+.hl-next small { color: var(--muted); }
+.hl-gate { margin-top: var(--s3); }
+.hl-held { margin: var(--s3) 0; }
+.hl-acts { margin-top: var(--s3); }
+.hl-items { list-style: none; margin: var(--s2) 0 0; padding: 0; display: grid; gap: var(--s1); }
+.hl-items li { padding: var(--s1) var(--s3); border: 1px solid var(--line); border-left: 3px solid var(--good); background: var(--panel-solid); }
+.hl-more { margin-top: var(--s3); }
+.hl-more summary { cursor: pointer; padding: var(--s2) 0; color: var(--muted); }
+.hl-god { margin: var(--s2) 0; }
+.hl-title { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+.hl-title .tag { align-self: center; }
+.hl-next .tag, .hl-body > .tag { justify-self: start; }

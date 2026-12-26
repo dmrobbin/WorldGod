@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import random
 
+from . import explore_core as core
 from .model import Event
 
 ORDER = ["F", "E", "D", "C", "B", "A"]   # the ratings, weakest first (a giant is a stage of the rating above the floor's)
@@ -35,8 +36,7 @@ def _text(content, rid: str) -> dict:
     return ((cfg(content).get("text") or {}).get(rid)) or {}
 
 
-def _say(variants, rng) -> str:
-    return str(rng.choice(variants)) if isinstance(variants, list) and variants else str(variants or "")
+_say = core.say
 
 
 def _rank_value(content, table, rank: str, default=0.0):
@@ -120,31 +120,15 @@ def _row(content, m: dict) -> dict:
     return {"name": m["label"], "line": wild.line_tag(wild.line_label(content, m.get("line") or ""), m["label"]), "rank": m["rating"], "level": m["level"]}
 
 
-def _a(word: str) -> str:
-    """The word with its article: "a chicken", "an ant"."""
-    return ("an " if word[:1].lower() in "aeiou" else "a ") + word
-
-
-def _status_text(s: dict) -> str:
-    return {"bleed": "bleeding", "burn": "burning", "poison": "poisoned", "slow": "slowed", "weaken": "weakened", "vulnerable": "exposed", "stun": "stunned", "haste": "quickened",
-            "shield": "shielded", "regenerate": "mending"}.get(s["status"], s["status"])
-
-
-def _put_status(c, s: dict) -> None:
-    """A status lands on a fighter at the start: `amount`, or for damage over time and a shield a `share` of its best hit points."""
-    from .combat import _apply_status
-    amount = float(s["amount"]) if "amount" in s else float(s.get("share", 0.0)) * c.max_hp
-    _apply_status(c, s["status"], int(s.get("turns", 3)), amount)
+_a, _status_text, _put_status = core.a_word, core.status_text, core.put_status   # (explore_core.py: what the adventurer's Explore shares)
 
 
 def _choice(content, rid: str, cid: str, **fill) -> dict:
-    spec = _text(content, rid).get(cid) or {}
-    return {"id": cid, "label": str(spec.get("label", cid)).format(**fill), "hint": str(spec.get("hint", "")).format(**fill)}
+    return core.choice(_text(content, rid), cid, **fill)
 
 
 def _card(content, rng, rid: str, began: int, choices: list, data: dict, **fill) -> dict:
-    t = _text(content, rid)
-    return {"id": rid, "title": str(t.get("title", rid)), "text": _say(t.get("intro"), rng).format(**fill), "choices": choices, "data": data, "beat": began}
+    return core.card(_text(content, rid), rng, rid, began, choices, data, **fill)
 
 
 def _spec(kind: str, choice: str, foes: list, narration: str, **kw) -> dict:
@@ -157,35 +141,21 @@ def _spec(kind: str, choice: str, foes: list, narration: str, **kw) -> dict:
 
 def _done(content, title: str, text: str, beat: int, xp: float = 0.0, biomass: float = 0.0, lines: list | None = None, foe: str = "") -> dict:
     """The short card of a result that needed no fight (or that ends in one): shown with Go on, like a hunt's."""
-    return {"foe": foe, "line_label": "", "rank": "", "level": 0, "outcome": "done", "title": title, "text": text, "lines": list(lines or []), "xp": round(xp, 2), "biomass": round(biomass, 2),
-            "beat": beat, "told": False}
+    return core.done(title, text, beat, xp, biomass, lines, foe)
 
 
 # --- carried effects ----------------------------------------------------------------------------------------------------------------------------
 
 def add_effect(person, eff: dict) -> None:
-    person.depths.setdefault("effects", []).append(eff)
+    core.add_effect(person.depths, eff)
 
 
 def take_effects(person, whens) -> list:
     """The effects waiting for a fight of this kind, removed from the monster: `whens` is the kinds the fight is ("fight", and "warden" for the warden's hall)."""
-    state = getattr(person, "depths", None)
-    if not state or not state.get("effects"):
-        return []
-    kept, taken = [], []
-    for e in state["effects"]:
-        (taken if e.get("when", "fight") in whens else kept).append(e)
-    state["effects"] = kept
-    return taken
+    return core.take_effects(getattr(person, "depths", None), whens)
 
 
-def apply_effect(c, eff: dict) -> None:
-    """A carried effect lands on the monster's fighter: some extra damage, and/or a status."""
-    if eff.get("damage"):
-        c.attack *= 1 + float(eff["damage"])
-        c.might *= 1 + float(eff["damage"])
-    if eff.get("status"):
-        _put_status(c, eff)
+apply_effect = core.apply_effect   # a carried effect lands on the monster's fighter: some extra damage, and/or a status
 
 
 def apply_effects(content, person, c, what: str) -> list:

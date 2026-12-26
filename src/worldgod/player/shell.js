@@ -7,7 +7,7 @@
 
   const WINDOW_VIEWS = ['win-sheet', 'win-equip', 'win-species', 'win-mutations', 'win-mpack', 'win-party', 'win-menu', 'win-tree', 'win-dungeons', 'win-settings', 'win-travel', 'win-book', 'win-place', 'win-map', 'win-lore',
     'win-journal-now', 'win-journal-heard', 'win-log', 'win-pack-carried', 'win-pack-orders', 'win-met', 'win-rest', 'win-wait', 'win-help', 'win-saves'];
-  const ALL_VIEWS = ['view-start', 'view-create', 'view-home', 'view-depths', 'view-combat'].concat(WINDOW_VIEWS);
+  const ALL_VIEWS = ['view-start', 'view-create', 'view-home', 'view-depths', 'view-halls', 'view-combat'].concat(WINDOW_VIEWS);
 
   // loading | nosession | create | play
   WG.mode = function () {
@@ -28,7 +28,7 @@
     const top = WG.top();
     let show = 'view-start';
     if (mode === 'create') show = 'view-create';
-    else if (mode === 'play') show = WG.combatActive ? 'view-combat' : (WG.inDepths() ? 'view-depths' : 'view-home');   // a monster underground has the Depths for its Main screen. A rail window does not replace it: it is a panel over it.
+    else if (mode === 'play') show = WG.combatActive ? 'view-combat' : (WG.inDepths() ? 'view-depths' : WG.inHalls() ? 'view-halls' : 'view-home');   // a monster underground has the Depths for its Main screen. A rail window does not replace it: it is a panel over it.
     const panelId = mode === 'play' && !WG.combatActive && top ? top.id : null;
     ALL_VIEWS.forEach(id => { $(id).hidden = id !== show && id !== panelId; });
     if (show !== WG.shown) { WG.shown = show; window.scrollTo(0, 0); }   // another view is another page: it starts at the top, not where the last one was scrolled to
@@ -75,7 +75,7 @@
   function drawPanel(top, panelId) {
     const p = $('panel');
     p.hidden = !panelId; $('panelScrim').hidden = !panelId;
-    ['view-home', 'view-depths'].forEach(id => { $(id).inert = !!panelId; });   // the Main screen under the panel cannot take focus or clicks
+    ['view-home', 'view-depths', 'view-halls'].forEach(id => { $(id).inert = !!panelId; });   // the Main screen under the panel cannot take focus or clicks
     if (!panelId) { WG.panelShown = null; return; }
     p.dataset.size = PANEL_SIZE[panelId] || 'mid';
     $('windowTitle').textContent = $(panelId).getAttribute('data-window');
@@ -158,6 +158,7 @@
     // Where the character is, as the Main screen's heading says it (a small line over the name). The top bar does not carry the place; a fight's own heading does.
     const scene = c && s.instance ? {lab: 'In a dungeon', name: 'Inside ' + s.instance.label + (s.instance.room ? (s.instance.map ? ' · ' + s.instance.room + ' of ' + s.instance.rooms + ' explored' : ' · room ' + s.instance.room + ' of ' + s.instance.rooms) : ' · away')}
       : c && WG.isBelow() ? {lab: 'The Depths', name: s.depths.rest.name}
+      : c && WG.inHalls() ? {lab: 'The Proving Halls', name: 'Rest area'}
       : c ? {lab: where ? region : '', name: where || region}
       : {lab: '', name: mode === 'create' ? 'New character' : (mode === 'nosession' ? 'No session' : 'Loading')};
     $('homeWhere').textContent = scene.lab; $('homeName').textContent = scene.name || 'Main';
@@ -353,7 +354,7 @@
     document.querySelectorAll('#moreSheet [data-human-only]').forEach(x => { x.hidden = kind === 'monster'; });
     items.forEach((s, i) => {
       const li = list.children[i], b = li.firstChild;
-      li.hidden = !!(s.belowHides && WG.isBelow());
+      li.hidden = !!(s.belowHides && (WG.isBelow() || WG.inHalls()));
       const current = !!(here && here.slot.id === s.id);
       if (current) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
       // A badge says something is waiting on a button: a class offered by the realm on Class, an order ready to collect on Bag.
@@ -431,7 +432,7 @@
     if (WG.mode() !== 'play' || WG.combatActive || $('rail').hidden || document.querySelector('dialog[open]')) return;
     const t = e.target;
     if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
-    const s = railItems().find(x => x.key === e.key.toLowerCase() && !(x.belowHides && WG.isBelow()));
+    const s = railItems().find(x => x.key === e.key.toLowerCase() && !(x.belowHides && (WG.isBelow() || WG.inHalls())));
     if (!s) return;
     e.preventDefault();
     closeMore(false);

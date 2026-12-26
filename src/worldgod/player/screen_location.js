@@ -241,7 +241,8 @@
   // which: "place" (the verbs of this place), "anywhere" (the pack and the road), or all of both.
   function verbList(q, which) {
     const keep = which === 'place' ? belongsHere : which === 'anywhere' ? (e => e.where === 'anywhere') : WG.inPlace;
-    const menu = ((WG.state && WG.state.menu) || []).filter(keep);
+    const atHallsDoor = !!(WG.state && WG.state.halls && WG.state.halls.entrance && WG.state.halls.entrance.here);   // the Halls' door has no one to hire you: no odd jobs row
+    const menu = ((WG.state && WG.state.menu) || []).filter(e => keep(e) && !(atHallsDoor && e.action === 'work'));
     const byKey = new Map();
     menu.slice().sort((a, b) => (a.eligible === b.eligible ? 0 : a.eligible ? -1 : 1)).forEach(e => {
       const k = e.action + '|' + (e.target == null ? '' : e.target);

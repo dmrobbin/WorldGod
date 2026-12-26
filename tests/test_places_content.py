@@ -494,7 +494,9 @@ def test_homes_follow_social_class(shipped):
 
 def test_every_place_kind_is_in_some_plan(shipped):
     planned = {kind for plan in shipped.places["plans"].values() for kind in plan}
-    assert planned == set(shipped.places["kinds"]), "a kind no plan lists would never be built unless staff asked for it"
+    outside = {kind for kind, spec in shipped.places["kinds"].items() if spec.get("outside_plan")}   # a kind that says how it is built instead (the Proving Halls' door: halls.ensure_entrance)
+    assert planned | outside == set(shipped.places["kinds"]), "a kind no plan lists would never be built unless staff asked for it"
+    assert not planned & outside, "a kind with an outside_plan is built by its own code, not by a plan"
 
 
 def test_every_name_pattern_makes_short_clean_names(shipped):

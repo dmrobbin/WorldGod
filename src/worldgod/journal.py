@@ -99,6 +99,9 @@ def goals(world, content, person, options: dict | None = None, offers: list | No
         return out  # busy: the page says what they are doing, and nothing else is theirs to do now
     if depths.is_below(person):   # a monster of the Depths: the rest area's own goals (depths.goals)
         return depths.goals(world, content, person)
+    if (getattr(person, "halls", None) or {}).get("run"):   # an adventurer in the Proving Halls: the rest area's own goals (halls.goals)
+        from . import halls
+        return halls.goals(world, content, person)
     for o in offers or []:
         if o["kind"] != "sign_on":  # a class offer or an elder's hunt waits on an answer
             out.append({"id": f"offer:{o['id']}", "text": f"Answer the offer waiting for you: {o['label']}", "step": None})

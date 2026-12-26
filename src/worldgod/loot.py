@@ -111,6 +111,9 @@ def resolve(world, content, dungeon, party, cycle: int, index: int, n: int, ches
         return result
     if chest["kind"] == "spell":
         return _resolve_spell(world, content, dungeon, party, cycle, index, n, chest, standing, room_label, result, names, player_in, seat, me)
+    if chest.get("prize") and not chest.get("item"):   # the Proving Halls' boss prize (halls.py): the chest holds only its tier until it is opened, and the piece is drawn now
+        from . import halls
+        chest["item"] = halls.prize_item(world, content, chest["rank"], random.Random(f"{world.seed}:prize:{dungeon.id}:{party.id}:{cycle}:{index}:{n}"), standing)
     item = chest["item"]
     piece = piece_of(world, item)
     label = gear.label(piece)

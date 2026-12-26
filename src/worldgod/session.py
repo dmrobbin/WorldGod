@@ -383,6 +383,9 @@ def create_character(player_id: str, spec: dict, starting_only: bool = False) ->
     _state["characters"][player_id] = person.id
     if world.sites:  # everyone not yet placed gets a place now (the same pass that places anyone the actions just made), so a new character's guild roster is not empty until the first tick
         locations.settle(world, content, acted={})
+        if not monster:   # the door of the Proving Halls is made with the first adventurer a player plays (a world with no player has none: halls.py)
+            from . import halls
+            halls.ensure_entrance(world, content, person)
     purse = content.config["economy"]["starting_coin"]  # the same start every CPU human gets, recorded in the ledger
     if person.wealth < purse and not monster:
         world.coin_minted += purse - person.wealth
@@ -547,7 +550,7 @@ def player_view(player_id: str) -> dict:
     place the page binds to: hp, mp, xp, level, rank, the six stats, attack, armour, ward, speed, resistances and coin; and the
     time, region, zone, site, place, people here, exits, sleep and wait offers, trip and sleep state."""
     from .agents import player_menu
-    from . import depths, monster_player
+    from . import depths, halls, monster_player
     world, content = current()
     if world is None:
         return {"started": False}
@@ -586,6 +589,7 @@ def player_view(player_id: str) -> dict:
         "level_up": levelup.record(world, content, person.id),   # new levels the player has not seen yet: the Level Up screen's whole content (levelup.py)
         "instance": _instance_view(world, person.id),   # inside a dungeon: {"dungeon", "label", "room", "rooms"}; the world's clock does not run for them meanwhile
         "depths": depths.view(world, content, person),   # a player's monster of the Depths: the floor, its warden, the rest area's choices (depths.py); None for anyone else
+        "halls": halls.view(world, content, person),   # a player's adventurer: the Proving Halls' floors, the door, the climb in hand and its rest area (halls.py); None for anyone else
         "clock": {"beats_per_day": schedule.day_beats(content), "minutes_per_beat": 24 * 60 / schedule.day_beats(content),
                   "custom_max_beats": (content.config.get("wait") or {}).get("custom_max_beats", 480)},   # the page's clock is worked out from these, never hard-coded
     }
@@ -598,6 +602,10 @@ def player_view(player_id: str) -> dict:
 def _instance_view(world, person_id: str) -> dict | None:
     """instance.view with the dungeon's name added ("Sunken Crypt"), for the header: while the party is inside it says so, and never shows a beat."""
     inside = instance.view(world, person_id)
+    if inside is not None and str(inside["dungeon"]).startswith("halls-"):   # a floor of the Proving Halls, or a fight in them: not a dungeon of the world
+        parts = str(inside["dungeon"]).split("-")
+        inside["label"] = "a fight in the Halls" if parts[1] == "fight" else f"floor {int(parts[2]) + 1} of the Proving Halls"
+        return inside
     if inside is not None and str(inside["dungeon"]).startswith("depths-"):   # a floor of the Depths, or a warden's hall: not a dungeon of the world
         rank = str(inside["dungeon"]).split("-")[1]
         inside["label"] = f"the {rank} warden's hall" if str(inside["dungeon"]).endswith("-warden") else f"the {rank} floor"
@@ -1083,7 +1091,7 @@ def run_view(player_id: str) -> dict:
     person_id = _state["characters"].get(player_id)
     if world is None or person_id is None:
         return {"run": None}
-    runs = [r for r in world.expeditions if str(r.get("party", "")).startswith(person_id + "-party-")]
+    runs = [r for r in world.expeditions if str(r.get("party", "")).startswith(person_id + "-party-") or str(r.get("party", "")).startswith(person_id + "-halls-")]   # (a dungeon the character led, or a floor of the Proving Halls)
     if not runs:
         return {"run": None}
     run = runs[-1]
@@ -1152,7 +1160,7 @@ def dungeon_options(player_id: str) -> dict:
         return {"dungeons": [], "companions": [], "followers": [], "party": None, "choices": DUNGEON_CHOICES}
     person = world.npcs[person_id]
     from . import depths as _depths
-    if _depths.is_below(person):   # the Depths have no notice board and no guild: the rest area's own choices are the dungeon (depths.py)
+    if _depths.is_below(person) or (getattr(person, "halls", None) or {}).get("run"):   # the Depths (and the Halls) have no notice board and no guild: the rest area's own choices are the dungeon (depths.py, halls.py)
         return {"dungeons": [], "companions": [], "followers": [], "party": None, "choices": DUNGEON_CHOICES}
     from . import ranks, party, refusals, travel, costs
     from .dungeon_choices import known_to
@@ -1323,6 +1331,39 @@ def queue_depths(player_id: str, what: str, to: str = "") -> dict:
     _state["queued"].pop(player_id, None)
     _state["enters"][player_id] = Intent(actor_id=person_id, kind="enter", timestamp=0.5, source="player", player_id=player_id, payload={"depths": what, **({"to": to} if what in ("travel", "choose") else {})})
     return {"entering": what}
+
+
+def queue_halls(player_id: str, what: str, to: str = "", companions: list | None = None, hours: str = "1", floor: int | None = None) -> dict:
+    """A player's adventurer does something in the Proving Halls on the next beat (halls.py): "start" (go in, with `companions`), "go" (on to the next floor), "rest" (`hours`: a number, or
+    "healed"), "explore", "choose" (answer what Explore found: `to` is the choice) or "leave" (at a gate). The god's view may start at `floor`, for testing."""
+    from .cycle import Intent
+    from . import halls
+    world, content = current()
+    person_id = _state["characters"].get(player_id)
+    if world is None or person_id not in world.npcs:
+        raise ValueError("this player has no character in play")
+    person = world.npcs[person_id]
+    payload = {"halls": what, **({"to": to} if what == "choose" else {}), **({"companions": list(companions or [])} if what == "start" else {}), **({"hours": str(hours)} if what == "rest" else {}),
+               **({"floor": int(floor)} if what == "start" and floor is not None else {})}
+    why = halls.can_enter(world, content, person, what, payload)
+    if why:
+        raise ValueError(why)
+    _touch(player_id)
+    _autosave(player_id, {"start": "before the Halls", "go": "before the next floor", "rest": "before you rested", "explore": "before you searched", "choose": "before you chose", "leave": "before you left the Halls"}[what])
+    _state["queued"].pop(player_id, None)
+    _state["enters"][player_id] = Intent(actor_id=person_id, kind="enter", timestamp=0.5, source="player", player_id=player_id, payload=payload)
+    return {"entering": what}
+
+
+def halls_told(player_id: str, what: str = "result") -> dict:
+    """The card of a Halls result (or of how a climb ended) has been read."""
+    from . import halls
+    world, content = current()
+    person_id = _state["characters"].get(player_id)
+    if world is None or person_id not in world.npcs:
+        raise ValueError("this player has no character in play")
+    halls.told(world, content, world.npcs[person_id], what)
+    return {"told": True}
 
 
 def depths_told(player_id: str, what: str = "emerge") -> dict:

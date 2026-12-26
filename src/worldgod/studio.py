@@ -952,6 +952,23 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(400, {"ok": False, "error": str(error)})
             return self._json(200, {"ok": True, **done})
 
+        if path == "/api/player/halls":   # {player, what: "start" | "go" | "rest" | "explore" | "choose" | "leave", to?, companions?, hours?, floor?}: a player's adventurer in the Proving Halls (halls.py)
+            from . import session
+            try:
+                done = session.queue_halls(str(body.get("player", "p1")), str(body.get("what", "")), str(body.get("to", "")), list(body.get("companions") or []), str(body.get("hours", "1")),
+                                           body.get("floor"))
+            except ValueError as error:
+                return self._json(200, {"ok": False, "error": str(error)})   # a refusal is an answer, not a failed request
+            return self._json(200, {"ok": True, **done})
+
+        if path == "/api/player/halls/told":   # {player, what?: "result" | "last"}: the card of a Halls result has been read
+            from . import session
+            try:
+                done = session.halls_told(str(body.get("player", "p1")), str(body.get("what", "result")))
+            except ValueError as error:
+                return self._json(400, {"ok": False, "error": str(error)})
+            return self._json(200, {"ok": True, **done})
+
         if path == "/api/player/depths/told":   # {player}: the emergence screen has been read
             from . import session
             try:

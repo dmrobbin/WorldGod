@@ -673,6 +673,12 @@ def _enter(intent: Intent, world: World, content, n: int) -> None:
                actor=intent.actor_id, action="enter")
         return
     payload = intent.payload or {}
+    if payload.get("halls"):  # a player's adventurer in the Proving Halls: goes in, goes on, rests, searches, answers what it found, or leaves (halls.py)
+        from . import halls
+        record = halls.enter(world, content, person, payload["halls"], n, payload)
+        if "reason" in record:
+            _event(world, n, "failed", f"{person.name} could not do that in the Proving Halls: {record['reason']}.", actor=person.id, action="enter")
+        return
     if payload.get("depths"):  # a player's monster goes down a floor of the Depths, or to its warden (depths.py): no dungeon of the world
         from . import depths
         record = depths.enter(world, content, person, payload["depths"], n, payload)

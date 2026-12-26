@@ -54,7 +54,7 @@ def send(world, content, party, members: list, dungeon, beat: int, kind: str, pa
     the world, so it is not marked occupied; depths.py); `payload` is what the exit needs (the choices, the guild, ...). `beats` is how long the run takes
     when it is not the dungeon's own (a floor part cleared is shorter).
     Raises InstanceBroken if a member is already inside a dungeon or the dungeon is occupied."""
-    if dungeon.occupied_by and kind != "depths":
+    if dungeon.occupied_by and kind not in ("depths", "halls"):
         raise InstanceBroken(f"{dungeon.id} is already occupied by {dungeon.occupied_by}")
     for person in members:
         if person.away:
@@ -67,7 +67,7 @@ def send(world, content, party, members: list, dungeon, beat: int, kind: str, pa
     for person in members:
         person.away = dungeon.id
         interrupt(person, "away")
-    if kind != "depths":
+    if kind not in ("depths", "halls"):
         dungeon.occupied_by = party.id
         dungeon.last_entered = beat  # regeneration waits until no one has entered for a while: they have
     from . import locations
@@ -175,10 +175,12 @@ def come_back(world, content, n: int) -> list:
             from .dungeon_choices import finish_run
         elif rec["kind"] == "depths":
             from .depths import finish_run
+        elif rec["kind"] == "halls":
+            from .halls import finish_run
         else:
             from .adventuring import finish_run
         record = finish_run(world, content, rec)
-        if rec["kind"] == "depths":  # a floor of the Depths is nobody else's news, and a death is resolved as the player's own run's is
+        if rec["kind"] in ("depths", "halls"):  # a floor of the Depths or the Halls is nobody else's news, and a death is resolved as the player's own run's is
             if record.get("died"):
                 from .succession import resolve_deaths
                 resolve_deaths(world, content, n)

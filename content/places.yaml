@@ -174,6 +174,13 @@ kinds:
     staff: {}
     hours: [0, 24]
 
+  proving_halls:          # the entrance of the Proving Halls (halls.py): made in the capital when the first player's adventurer is, and in no plan
+    outside_plan: "built by halls.ensure_entrance with the first player's adventurer, so a world with no player is unchanged"
+    label: Proving Halls
+    description: "A great door of old stone, scratched with tallies. Twelve floors lie behind it, each harder than the last, with a rest area between every two."
+    staff: {}
+    hours: [0, 24]
+
 homes:                    # generic homes, one kind per social class. They are never stored: a visit draws one.
   kinds:
     hovel:     {rank: 0, label: Hovel,     description: "One smoky room, a straw bed and a few tools by the door."}

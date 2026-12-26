@@ -614,3 +614,51 @@ labyrinth_themes:
     rank: C
     room_monsters: ["armed_ape/slugger_primate", "cat_line/sabre_cat", "stalker_brood/ambusher"]
     boss: {label: the Champion Slugger, line: armed_ape, stage: slugger_primate}
+
+  # The Proving Halls (docs/PROVING_HALLS.md): twelve floors for a player's adventurer, two to a rank from F to A. The F to C themes above are shared with the Depths; these are the B and A floors, which
+  # only the Halls use. Each week every floor rolls one theme of its rank (halls.py).
+  halls_b_silk:
+    label: The Silk Vaults
+    rank: B
+    room_monsters: ["spinner_brood/web_matriarch", "stalker_brood/reaper", "marrow_brood/guardian"]
+    boss: {label: the Vault Matriarch, line: spinner_brood, stage: web_matriarch}
+  halls_b_ossuary:
+    label: The Ossuary
+    rank: B
+    room_monsters: ["skeleton/skeleton_lord", "ant_soldier/ant_general", "burrower_brood/rockjaw"]
+    boss: {label: the Bone Lord, line: skeleton, stage: skeleton_lord}
+  halls_b_aviary:
+    label: The Storm Aviary
+    rank: B
+    room_monsters: ["murder_pigeon/dark_eagle", "evil_chicken/chimera", "elemental_line/storm_elemental"]
+    boss: {label: the Aviary Tyrant, line: murder_pigeon, stage: dark_eagle}
+  halls_b_wilds:
+    label: The Kong Wilds
+    rank: B
+    room_monsters: ["gorilla/great_kong", "serpent_line/great_serpent", "stalker_brood/reaper"]
+    boss: {label: the Wild King, line: gorilla, stage: great_kong}
+  halls_b_ooze:
+    label: The Gilded Ooze
+    rank: B
+    room_monsters: ["red_slime/gold_slime", "dragon/dragon", "marrow_brood/guardian"]
+    boss: {label: the Gilded Drake, line: dragon, stage: dragon}
+  halls_a_court:
+    label: The Brood Court
+    rank: A
+    room_monsters: ["marrow_brood/queens_guard", "ant_worker/queen", "marrow_brood/brood_sovereign"]
+    boss: {label: the Court Sovereign, line: marrow_brood, stage: brood_sovereign}
+  halls_a_throne:
+    label: The Kong Throne
+    rank: A
+    room_monsters: ["thunder_kong/thunder_kong", "fire_kong/fire_kong", "ice_kong/ice_kong"]
+    boss: {label: the Monkey King, line: armed_ape, stage: monkey_king}
+  halls_a_hoard:
+    label: The Dragon Hoard
+    rank: A
+    room_monsters: ["dragon/elder_dragon", "serpent_line/wyrm", "cat_line/dire_cat"]
+    boss: {label: the Hoard Wyrm, line: dragon, stage: ancient_dragon}
+  halls_a_storm:
+    label: The Storm Throne
+    rank: A
+    room_monsters: ["elemental_line/primal_elemental", "murder_pigeon/death_vulture", "cat_line/dire_cat"]
+    boss: {label: the Storm Sovereign, line: elemental_line, stage: elemental_sovereign}

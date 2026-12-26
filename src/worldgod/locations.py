@@ -62,7 +62,7 @@ def home_view(world, person_id: str) -> dict | None:
 def _below(person) -> bool:
     """A player's monster in the Depths (depths.py) stands in no place of the world: nobody sees it, finds it or meets it."""
     state = getattr(person, "depths", None)
-    return bool(state) and not state.get("emerged")
+    return (bool(state) and not state.get("emerged")) or bool((getattr(person, "halls", None) or {}).get("run"))   # (an adventurer in the Proving Halls stands nowhere either: halls.py)
 
 
 def invalidate(world) -> None:

@@ -24,9 +24,9 @@ from . import costs, locations, travel
 # what a tile says, short: the kind's own long label does not fit a cell
 SHORT = {"trainer_hall": "Trainers", "hall": "Hall", "guild_hall": "Guild", "smithy": "Smithy", "workshop": "Workshop", "inn": "Inn",
          "market": "Market", "infirmary": "Infirmary", "temple": "Temple", "barracks": "Barracks", "outskirts": "Fields", "gate": "Gate",
-         "square": "Square", "shrine": "Shrine", "mouth": "Mouth"}
+         "square": "Square", "shrine": "Shrine", "mouth": "Mouth", "proving_halls": "Halls"}
 # nearest the square first
-PRIORITY = ["guild_hall", "hall", "trainer_hall", "smithy", "market", "inn", "infirmary", "temple", "workshop", "barracks"]
+PRIORITY = ["guild_hall", "hall", "trainer_hall", "smithy", "market", "inn", "infirmary", "temple", "workshop", "barracks", "proving_halls"]
 GRIDS = [(5, 3), (5, 5), (7, 5), (7, 7)]   # the wide grid by how many places there are to seat: the smallest that fits
 LINE_MAX = {"wide": 11, "tall": 12}         # characters that fit one line of a tile at the drawing's type size
 DIRS = {"north": "n", "east": "e", "south": "s", "west": "w"}
@@ -223,6 +223,7 @@ KINDS = {  # kind -> (plan, the decor's name, how the place feels)
     "hall": ("hall", "Dais", "A long hall with a raised seat at the end."), "guild_hall": ("hall", "Notice board", "Boards of work, maps and a busy roster."),
     "trainer_hall": ("hall", "Practice floor", "Wooden swords, chalk marks and sweat."), "barracks": ("floor", "Racks", "Racks of arms and bunks in rows."),
     "shrine": ("hall", "Altar", "A small, lonely place. Someone still leaves a candle burning."), "mouth": ("hall", "The dark", "A dark opening in the ground."),
+    "proving_halls": ("hall", "The great door", "A great door of old stone, scratched with tallies."),
 }
 
 

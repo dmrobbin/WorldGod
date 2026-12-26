@@ -13,6 +13,8 @@ from . import help as help_text
 
 
 def _name(content, record: dict) -> str:
+    if record.get("halls"):   # a floor of the Proving Halls, or a fight in them (halls.py)
+        return "a fight in the Halls" if record["halls"]["what"] == "fight" else f"floor {record['halls']['number']} of the Proving Halls"
     if record.get("depths"):   # a floor of the Depths, or a warden's hall (depths.py)
         rank = record["depths"]["rank"]
         return f"the {rank} warden's hall" if record["depths"]["what"] == "warden" else f"the {rank} floor of the Depths"
@@ -70,6 +72,10 @@ def summary(world, content, person, record: dict) -> dict:
 
     title = {"cleared": f"Cleared {name}.", "retreated": f"You pulled out of {name}.", "wiped": f"The party was beaten in {name}."}.get(outcome, f"{name}: {outcome}.")
     depths = record.get("depths")
+    hall = record.get("halls")
+    if hall:   # a floor of the Proving Halls, or a fight in them
+        title = ({"cleared": f"Floor {hall['number']} is clear." + (" The gate is open: you may leave, or go on." if hall.get("gate") else " Rest, then go on."), "wiped": f"Floor {hall['number']} beat you."}
+                 if hall["what"] == "floor" else {"cleared": "You win the fight.", "wiped": "The fight beat you."}).get(outcome, f"{name}: {outcome}.")
     if depths:   # a labyrinth's run: the floor, or the warden who keeps the way down
         title = {"floor": {"cleared": f"The {depths['rank']} floor is clear for today.", "retreated": f"You went back to the rest area.", "wiped": f"The {depths['rank']} floor beat you."},
                  "warden": {"cleared": "The warden falls." + (" The way to the surface is open." if record.get("emerged") else f" The way down to the {record['opened']} floor is open." if record.get("opened") else ""),
@@ -105,6 +111,15 @@ def summary(world, content, person, record: dict) -> dict:
     if hurt or me_hurt:
         who = (["You"] if me_hurt else []) + hurt
         lines.append(f"{' and '.join([', '.join(who[:-1]), who[-1]] if len(who) > 1 else who)} {'are' if len(who) > 1 or me_hurt else 'is'} hurt. Rest or mend before the next one.")
+    if hall and hall["what"] == "floor" and outcome == "cleared":
+        if hall.get("share", 1.0) < 0.999:
+            lines.append(f"You have cleared this floor before this week: it paid {round(hall['share'] * 100)} percent of its experience and coin.")
+        if hall.get("prize"):
+            lines.append("The boss's prize: " + ", ".join(p["label"] for p in hall["prize"]) + ".")
+        if hall.get("complete"):
+            lines.append("You have cleared the Proving Halls.")
+    if hall:
+        progress = None
     if progress is not None:
         lines.append(progress["line"])
     if outcome == "cleared" and progress is not None and person.clears == 1 and not progress["promoted"]:
@@ -121,7 +136,7 @@ def summary(world, content, person, record: dict) -> dict:
         lines.insert(1, f"You were away {gone['label']}.")
     if depths:
         progress = None
-    return {"dungeon": name, "rank": record.get("dungeon_rank", ""), "outcome": outcome, "title": title, "away": gone, "biomass": round(biomass, 1), "depths": bool(depths),
+    return {"dungeon": name, "rank": record.get("dungeon_rank", ""), "outcome": outcome, "title": title, "away": gone, "biomass": round(biomass, 1), "depths": bool(depths), "halls": hall or None,
             "rooms": {"cleared": record.get("rooms_cleared", 0), "seen": len([r for r in rooms if r.get("kind") != "start"])}, "coin": round(coin, 1), "xp": round(xp, 1), "xp_bonus": round(bonus, 2), "xp_bonus_text": bonus_text,
             "loot": loot, "kept": bool(record.get("kept")), "chests": {"opened": opened, "skipped": skipped, "items": items}, "fell": fell + (["You"] if me_down else []),
             "died": died, "pack": list(record.get("pack") or []), "hurt": hurt + (["You"] if me_hurt else []), "rank_progress": progress, "lines": lines, "beat": record.get("cycle", 0)}

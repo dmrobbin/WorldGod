@@ -31,7 +31,7 @@ PROVIDER_CLASS_PATHS = {"smith_in_region": "gear.enhancement.crafters",
 ENGINE_TAGS = ("retired", "trainer", "adventurer", "noble")
 
 TOP_KEYS = ("kinds", "homes", "services", "plans", "weights", "features")
-KIND_KEYS = ("label", "description", "staff", "hours", "shift", "services", "per_staff", "names", "lodging")
+KIND_KEYS = ("label", "description", "staff", "hours", "shift", "services", "per_staff", "names", "lodging", "outside_plan")   # outside_plan: a sentence saying which code builds a kind that no plan lists (the Proving Halls' door)
 STAFF_KEYS = ("classes", "classes_from", "archetypes", "tags", "faction_role", "exclude_tags")
 NAME_KEYS = ("with_feature", "plain", "adjective", "noun")
 SERVICE_KEYS = ("label", "action", "provider_kind", "fee_to")
@@ -233,6 +233,8 @@ def _kind(content, name, spec, known: _Known, out: list[str]) -> None:
         _staff(content, where, spec["staff"], known, out)
     if "per_staff" in spec and (not _int(spec["per_staff"]) or spec["per_staff"] < 1):
         out.append(f"{where}: per_staff must be a whole number of 1 or more")
+    if "outside_plan" in spec and not (isinstance(spec["outside_plan"], str) and spec["outside_plan"].strip()):
+        out.append(f"{where}: outside_plan must say what builds the kind")
     if "lodging" in spec and not isinstance(spec["lodging"], bool):
         out.append(f"{where}: lodging must be true or false")
     offered = spec.get("services", [])

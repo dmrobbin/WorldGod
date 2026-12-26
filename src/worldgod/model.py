@@ -173,6 +173,7 @@ class NPC:
     seen: dict | None = None    # controlled people only: where they last saw each person they have met, {id: {"site", "place", "beat"}} (people book; never read by the simulation)
     wild_kind: str = ""         # the wild.yaml id of a wild creature
     depths: dict = field(default_factory=dict)  # a player's monster that began in the Depths (depths.py): {"floor": 0 to 3, "day", "cleared": [rooms], "emerged": bool, ...}; empty for everyone else, and for the world's own monsters
+    halls: dict = field(default_factory=dict)  # a player's adventurer in the Proving Halls (halls.py): {"run": the climb in hand or None, "clears", "entries", "effects", "card", "result", ...}; empty for everyone else
     last_fall: dict | None = None  # controlled people only: how their last fall was answered, {"id", "choice", "died", "roll", "chance"} (fall.py); never read by the simulation
     fall: dict | None = None    # controlled people only: a fall waiting on its player (fall.py): the world stands still until they choose; nothing can touch the character meanwhile
 

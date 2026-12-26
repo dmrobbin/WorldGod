@@ -438,5 +438,5 @@ def test_the_pack_is_saved_and_loaded_and_an_old_save_has_an_empty_one(played, t
         p.depths.pop(key, None)
     saves.save(world, "pack-old")
     old = saves.load("pack-old", content).world.npcs[p.id]
-    assert pack.members(old) == [] and pack.card(loaded, content, old)["size"] == 0 and saves.FORMAT_VERSION == 11
+    assert pack.members(old) == [] and pack.card(loaded, content, old)["size"] == 0 and saves.FORMAT_VERSION >= 11   # (was == 11: format 12 added the Proving Halls state, 2026-12-25; the pack came in 11)
     assert pack.recruit(loaded, content, old, LINE, STAGE, 3)["outcome"] == "joined"

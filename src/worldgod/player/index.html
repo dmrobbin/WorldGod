@@ -170,6 +170,9 @@
             <details class="window cool sec main-dungeons" open><summary><h3 class="window-head" id="mainDungeonsTitle">Dungeons</h3></summary>
               <div class="in"><div id="mainDungeons"></div></div>
             </details>
+            <details class="window cool sec main-halls" id="mainHallsWin" hidden open><summary><h3 class="window-head" id="mainHallsTitle">The Proving Halls</h3></summary>
+              <div class="in"><div id="mainHalls" class="window-body"></div></div>
+            </details>
             <details class="window cool sec main-far"><summary><h3 class="window-head" id="mainFarTitle">Further afield</h3></summary>
               <div class="in">
                 <button type="button" class="map-card" data-open-map="1" aria-label="Open the map">
@@ -237,6 +240,41 @@
           </div>
         </div>
         <p id="depthsMsg" class="msg" role="status" aria-live="polite"></p>
+      </section>
+
+      <!-- The Proving Halls: a player's adventurer on a climb (screen_halls.js, halls.view). Drawn from state.halls.run: the rest area between two floors, with the way on, the way out at a gate, and Explore. -->
+      <section class="view calm" id="view-halls" hidden aria-labelledby="hallsTitle">
+        <h2 class="scene" id="hallsTitle" tabindex="-1"><span class="lab" id="hallsWhereLab">The Proving Halls</span><span class="scene-name" id="hallsName">Rest area</span></h2>
+        <div class="window cool where-bar"><div class="in"><nav id="hallsWhere" class="dp-where" aria-label="Where you are"></nav></div></div>
+        <div class="main-grid">
+          <div class="main-left">
+            <section class="window cool main-status" aria-labelledby="hallsStatusTitle"><div class="in">
+              <h3 class="window-head" id="hallsStatusTitle">Status</h3>
+              <div class="window-body" id="hallsStatus"></div>
+            </div></section>
+            <section class="window cool sec" aria-labelledby="hallsLootTitle"><div class="in">
+              <h3 class="window-head" id="hallsLootTitle">Found on this climb</h3>
+              <div class="window-body" id="hallsLoot"></div>
+            </div></section>
+          </div>
+          <div class="main-centre">
+            <section class="window cool" aria-labelledby="hallsRestTitle"><div class="in">
+              <h3 class="window-head" id="hallsRestTitle">The rest area</h3>
+              <div class="window-body" id="hallsRest"></div>
+            </div></section>
+            <section class="window cool" aria-labelledby="hallsExploreTitle"><div class="in">
+              <h3 class="window-head" id="hallsExploreTitle">Explore</h3>
+              <div class="window-body" id="hallsExplore"></div>
+            </div></section>
+          </div>
+          <div class="main-side">
+            <section class="window cool" aria-labelledby="hallsFloorsTitle"><div class="in">
+              <h3 class="window-head" id="hallsFloorsTitle">The floors this week</h3>
+              <div class="window-body" id="hallsFloors"></div>
+            </div></section>
+          </div>
+        </div>
+        <p id="hallsMsg" class="msg" role="status" aria-live="polite"></p>
       </section>
 
       <!-- The panel: a rail window drops down beside the rail, over the Main screen (which stays where it was, dimmed and inert). It has its title, Back (a step out of a window opened from a window,
@@ -871,6 +909,7 @@
 <script src="/play/screen_species.js"></script>
 <script src="/play/screen_mutations.js"></script>
 <script src="/play/screen_depths.js"></script>
+<script src="/play/screen_halls.js"></script>
 <script src="/play/screen_party.js"></script>
 <script src="/play/screen_mpack.js"></script>
 <script src="/play/screen_people_met.js"></script>
