@@ -1,5 +1,9 @@
 # Class redesign: goal and roster targets
 
+> **Superseded for the combat trees (2026-12-26).** Daryl's tree sessions of 2026-12-18 replaced this roster for the
+> combat classes: see `docs/CLASS_TREES.md` (Arcanist and the elemental mages, Fighter, Rogue, Archer, Brawler, Pikeman,
+> Reaver, Sentinel, the Clerics). This document still frames the non-combat castes until their own sessions (G18).
+
 Status: **goal agreed in principle; open points marked below need the user's decision.** This document sets the target
 shape of the class roster, the family rules, and the engine work the redesign needs. It replaces the existing roster.
 

@@ -62,7 +62,7 @@ checked where the blow is resolved. Design it as one general scope field, so lat
 | Area | Fireball | Ice Nova | Chain Lightning |
 | Status | Immolate (heavy burn) | Freezing Grasp (freeze) | Static Field (shock to all) |
 | Defensive | Flame Ward (burns attackers) | Ice Armour (armour) | Storm Shield (ward, may shock) |
-| Buff | Kindle (party: +10% attack, 3 turns) | Ice Armour (party: +15% armour, 3 turns) | Haste (party: act sooner, 2 turns) |
+| Buff | Kindle (party: +10% attack, 3 turns) | Winter's Mantle (party: +15% armour, 3 turns) | Haste (party: act sooner, 2 turns) |
 | Buff | Heat Haze (self: +15% dodge, 2 turns) | Cold Clarity (self: +20% hit, spells 10% cheaper, 2 turns) | Static Charge (one ally: the first foe to strike them is shocked) |
 | Buff | Burning Blood (one ally: attacks may burn, 3 turns) | Rime Shell (one ally: next hit halved, attacker slowed) | Quickened Mind (self: the next spell takes no turn) |
 
@@ -115,15 +115,15 @@ Name clash to settle when building: Ice Mage has both Ice Armour (self defensive
   - Passives: Spellblade Spell Book (1), ★ Blade and Spell (1: +6% attack with skills and spells), ★ Spell Edge (8:
     +5% critical chance with skills), ★ Arcane Sense (15: +5% dodge), Spell Steel (22: +5% ward while holding a blade),
     Twin Cast (30: a blade skill right after a spell costs 20% less mana).
-  - Weapon skills: ★ Quick Cut (1: 90% damage, acts sooner next turn), ★ Lunge (5: 120% damage, +15% hit), Riposte (12:
+  - Weapon skills: ★ Quick Cut (1: 90% damage, acts sooner next turn), ★ Flash Lunge (5: 120% damage, +15% hit), Riposte (12:
     brace; the next melee attack is countered at 150%), Disarming Strike (18: 100%, the foe deals 20% less for 2 turns),
     Whirling Edge (25: 70% to every foe).
-  - Spells: Blade Flare, Blade of Ice, Storm Edge, Rend, Blade Flurry, Spell Sever, Piercing Thrust.
+  - Spells: Blade Flare, Blade of Ice, Storm Edge, Rending Edge, Blade Flurry, Spell Sever, Piercing Thrust.
   - Buffs: Imbue Blade (self: attacks deal fire, ice or lightning, 3 turns), Mirror Step (self: the next attack
     misses), Battle Cant (party: +10% attack with skills, 3 turns).
 - **Runeblade** (new epic, from Spellblade 25; working name, alternatives Arcane Knight and Spellsword).
   - Passives: Runeblade Spell Book (1), ★ Runed Steel (1: +12% attack with skills), ★ Elemental Edge (10: imbued attacks
-    +15% element damage), ★ Rune Ward (20: +10% ward and armour holding a blade), Spellstrike (35: a blade skill has a 20%
+    +15% element damage), ★ Rune Guard (20: +10% ward and armour holding a blade), Spellstrike (35: a blade skill has a 20%
     chance to cast your last spell free), Blade Saint (50: +20% critical damage with skills), Thousand Blades (100: every
     foe hit 3 times with the imbued element).
   - Weapon skills: Cleaving Arc (1), Pommel Break (15), Bladestorm (30), Executioner's Cut (45), Unbroken Guard (60).
@@ -148,7 +148,7 @@ Signature mechanic: **pacts**, strong self-buffs paid in HP instead of mana (Blo
   - Buffs: Blood Pact (self, 10% HP: +20% spell damage, 3 turns), Shadow Mantle (self: +15% dodge, misses weaken the
     attacker, 2 turns), Dark Gift (one ally, 5% of your HP: +15% damage, 3 turns).
 - **Voidweaver** (epic, chaos, from Warlock 25).
-  - Passives: Voidweaver Spell Book (1), ★ Voidweaver Resonance (1: +20% void damage), ★ Void Veil (10: +8% dodge),
+  - Passives: Voidweaver Spell Book (1), ★ Voidweaver Resonance (1: +20% void damage), ★ Void Step (10: +8% dodge),
     ★ Entropy (20: void spells ignore 15% of ward), Hungering Void (35: void damage heals 10% of the damage dealt),
     Unravel (50: +20% critical damage with void spells), Event Horizon (100: heavy void damage to all foes, fear, buffs
     removed).
@@ -188,12 +188,12 @@ piece stays the rule.
 - **Ward Knight** (advanced, order, magic tank, from Warder 10; shield and heavy armour).
   - Passives: ★ Warden's Oath (1: +8% armour with a shield), ★ Spellguard (8: 15% less spell damage), ★ Retribution
     Ward (15: 20% of ward-absorbed damage reflected), Bastion (22: taunted foes deal 10% less), Steadfast (30: can't be
-    stunned or knocked down).
-  - Weapon skills: Shield Bash, Bulwark Strike, Shield Rush. Spells: Ward Stance, Shield Wall Call. Buffs: Stand Firm
+    stunned or made to act later).
+  - Weapon skills: Shield Bash, Bulwark Strike, Warding Charge. Spells: Ward Stance, Shield Wall Call. Buffs: Stand Firm
     (party: +10% armour, 3 turns), Spell Wall (self: the next enemy spell is absorbed).
 - **Ward Sovereign** (epic, order, from Ward Knight 25).
-  - Passives: ★ Sovereign Ward (1: +15% ward and armour), ★ Aegis Aura (10: party takes 8% less damage), ★ Unbreakable
-    (20: +25% max HP), Judgement (35: a foe that strikes you takes +15% from your party), Last Bastion (50: below 25% HP,
+  - Passives: ★ Sovereign Bulwark (1: +15% ward and armour), ★ Aegis Aura (10: party takes 8% less damage), ★ Unbreakable
+    (20: +25% max HP), Retribution (35: a foe that strikes you takes +15% from your party), Last Bastion (50: below 25% HP,
     30% less damage), Eternal Aegis (100: the party takes no damage for 2 turns).
   - Weapon skills: Sovereign Bash, Bastion Quake. Spells: Sovereign Ward, Unbreakable Oath. Buff: Rallying Banner
     (party: +10% damage and armour, 3 turns).
@@ -211,8 +211,8 @@ Charm stays a stop (a charmed foe skips its turns; it never fights for the party
   - Buffs: Battle Hymn (party: +10% attack, 3 turns), Song of Courage (party: fear immunity, +10% ward, 3 turns),
     Quickstep Melody (party: +10% dodge, 3 turns).
 - **Illusionist** (advanced, chaos).
-  - Passives: Illusionist Spell Book (1), ★ Veil of Images (1: +8% dodge), ★ Unseen (10: targeted last while an ally
-    stands), ★ Phantasm (18: blind and fear last 1 turn longer), False Path (25: a foe that misses you is confused for
+  - Passives: Illusionist Spell Book (1), ★ Veil of Images (1: +8% dodge), ★ Unnoticed (10: targeted last while an ally
+    stands), ★ Phantasm (18: blind and fear last 1 turn longer), Misdirection (25: a foe that misses you is confused for
     1 turn).
   - Spells: Phantasm Strike, Mirror Image, Veil of Fear, False Path, Doppelganger (a decoy absorbs the next attack on an
     ally). Buffs: Vanish (self: untargetable 1 turn), Blur (party: +10% dodge, 2 turns).
@@ -222,7 +222,7 @@ Charm stays a stop (a charmed foe skips its turns; it never fights for the party
     copies), Waking Dream (100: all foes feared and blinded for 2 turns).
   - Spells: Terror (heavy psychic damage and fear), Mass Invisibility (party: the first attack on each member misses).
 - **Spellbinder** (advanced, chaos).
-  - Passives: Spellbinder Spell Book (1), ★ Binding Word (1: silence and root last 1 turn longer), ★ Iron Tongue (10:
+  - Passives: Spellbinder Spell Book (1), ★ Tightened Bonds (1: silence and root last 1 turn longer), ★ Iron Tongue (10:
     +8% recruit and persuade), ★ Silver Chains (18: rooted foes take 10% more damage), Master Binding (25: control
     spells 15% more likely to land).
   - Spells: Binding Word, Silver Chains, Barbed Chain, Hold Fast, Binding Pact. Buff: Oathbound (one ally: immune to
@@ -273,14 +273,14 @@ Dreadnought. Skill buffs use the "skills only" scope.
   (1: 180% to the target and the foe beside it), ★ Battle Commander (10: party buffs 25% stronger), Veteran's Form (20:
   +10% hit and +10% ward), ★ War Cry (35: party +15% attack and fear immunity, 3 turns), Press the Attack (50: 130%; the
   next ally to act deals +20%), Warlord's Storm (100: 150% to every foe, party +10% attack for 2 turns).
-- **Dreadnought** (epic, from Warbreaker 25): ★ Iron Colossus (1: +15% max HP, can't be knocked down), Ruin (1: 250%,
+- **Dreadnought** (epic, from Warbreaker 25): ★ Iron Colossus (1: +15% max HP, can't be made to act later), Ruin (1: 250%,
   −15% hit), ★ Armour Breaker (10: skills ignore 20% of armour), ★ Relentless (20: a missed skill refunds its mana),
   Shatter Guard (35: 150%, removes buffs and shields), Wrath (50: self, +25% damage and +10% damage taken, 3 turns),
   World Breaker (100: 400% to one foe, 100% to the others, stuns all).
 
 **Fighter tree complete.**
 
-## Martial session 2: Rogue tree (2026-12-18)
+## Martial session 2: Rogue tree (2026-12-18, approved 2026-12-26)
 
 **Skirmisher and Duelist merge into Rogue** (basic, light weapons, DEX). Advanced at Rogue 10: Shadowstalker → Shadow
 Lord, Fencing Master → Blade Virtuoso (new), Ranger (ranged, back row) → Deadeye (new).
@@ -322,7 +322,7 @@ Kept as is; no front-row rule for now.
 ranged weapon), they strike back at once at a set % of their damage, with no turn or mana cost; a counter never
 triggers another counter. Used by Riposte, Riposte Stance, Riposte Master, Riposte Perfected and Bladework.
 
-## Martial session 3: Archer tree (2026-12-18)
+## Martial session 3: Archer tree (2026-12-18, approved 2026-12-26)
 
 **Archer** (new basic, bows only, back row). Advanced at Archer 10: Sharpshooter → Marksman, Warbow → Arrowstorm.
 Archer skills that shared a name with the Ranger's are renamed (Pinning Shot → Tether Shot, Volley → Arrow Hail).
@@ -366,7 +366,7 @@ Every tree uses the template the sessions settled on:
 | **Brawler** (knuckles, claws, maces; STR) | Bruiser who fights up close | **Combo:** each hit adds a combo stack; finishers spend them for big damage | Juggernaut (unstoppable bruiser) → Titan; **Martial Artist** (new: speed, unarmed flurries) → **Grandmaster** (new) |
 | **Pikeman** (spear, pike, halberd, glaive) | Reach fighter, line holder | **Reach:** polearm skills ignore the back-row penalty, so they hit the back row at full accuracy. **Set for charge:** the first foe to act this turn takes a hit | Halberdier (heavy polearm, cleaves) → **Dragoon** (new: leaping strikes that can't be countered) |
 | **Reaver** (axes, light and medium; chaos) | Raider who grows stronger as the fight goes on | **Bloodlust:** stacks from hits and kills, raising damage. Some skills heal for damage dealt | Marauder (savage, area hits) → **Ravager** (new: kills refresh skills, low-HP frenzy) |
-| **Sentinel** (shield, heavy armour; order) | The physical tank (the Ward Knight is the magic tank) | **Block:** a shield gives a chance to stop a blow outright. Taunts and guarding allies | Shieldwall (party protection) → Bastion; **Vanguard** (new: offensive shield, charges and bashes) → **Warden of the Line** (new) |
+| **Sentinel** (shield, heavy armour; order) | The physical tank (the Ward Knight is the magic tank) | **Block:** a shield gives a chance to stop a blow outright. Taunts and guarding allies | Shieldwall (party protection) → Bastion; **Vanguard** (new: offensive shield, charges and bashes) → **Lord of the Line** (new; was Warden of the Line) |
 
 Open for Daryl: the second branches for Brawler and Sentinel (Martial Artist, Vanguard). They follow the "only where a
 clear second identity exists" rule, but each adds a class line to build.
@@ -397,7 +397,7 @@ Proposal:
 - **Resurrection:** a fallen ally returns mid-fight (Saint). It must work with the permadeath screen: a fall only
   counts once the fight ends.
 
-## Martial session 4: full drafts for the remaining combat trees (2026-12-18, for review)
+## Martial session 4: the remaining combat trees (drafted 2026-12-18, approved 2026-12-26)
 
 Daryl approved the second branches (Martial Artist, Vanguard): more class options are welcome as long as they aren't
 redundant. The **Order and Chaos Clerics are combat-caste classes**; the social priest classes stay in the noble caste
@@ -408,16 +408,16 @@ and get a later session.
 Combo: attacks marked (+1) add a combo stack (max 5); finishers spend all stacks for their bonus per stack.
 
 - **Brawler** (basic): ★ Iron Fists (1: +5% skill attack unarmed or with knuckles/claws), ★ Jab (1: 80%, +1 combo),
-  Haymaker (4: finisher, 100% +30% per stack), ★ Thick Skull (6: stun lasts 1 turn less on you), Body Blow (9: 100%,
+  Haymaker (4: finisher, 100% +30% per stack), ★ Thick Skull (6: 50% chance to shrug off a stun), Body Blow (9: 100%,
   the foe acts later, +1 combo), ★ Brawler's Grit (12: below 50% HP, +10% skill attack), Shove (15: 70%, foe's next
-  attack −20%, +1 combo), Second Wind (18: self, heal 15% of max HP once per fight).
-- **Juggernaut** (advanced, unstoppable bruiser): ★ Unstoppable Force (1: can't be stunned while you have 3+ stacks),
-  Juggernaut's Smash (1: finisher, 120% +35% per stack), ★ Iron Hide (8: +10% armour), Ground Shaker (15: 80% to every
+  attack −20%, +1 combo), Catch Your Breath (18: self, spend all combo stacks: heal 10% of max HP +10% per stack spent).
+- **Juggernaut** (advanced, unstoppable bruiser): ★ Immovable (1: can't be stunned while you have 3+ stacks),
+  Juggernaut's Smash (1: finisher, 120% +35% per stack), ★ Iron Hide (8: +3% armour per combo stack), Ground Shaker (15: 80% to every
   foe, +1 combo), ★ Momentum Body (22: each stack also gives +3% damage reduction), Bull Rush (30: 150%, knocks the foe
   to act last).
 - **Titan** (epic): ★ Titan's Frame (1: +20% max HP), Titan's Crush (1: finisher, 150% +40% per stack, stun at 5),
   ★ Earthshaker (10: area skills +1 combo per foe hit, up to 3), ★ Colossal Strength (20: finishers ignore 25% armour),
-  Seismic Slam (35: 120% to every foe, slow), Unbreakable (50: self, take 30% less damage, 2 turns), Titan's Fall (100:
+  Seismic Slam (35: 120% to every foe, slow), Stone Body (50: self, take 30% less damage, 2 turns), Titan's Fall (100:
   finisher on every foe at 200% +50% per stack).
 - **Martial Artist** (advanced, new: speed and flurries): ★ Flowing Stance (1: +8% dodge unarmed), Flurry of Blows (1:
   3 hits at 40%, +1 combo per hit), ★ Inner Focus (8: combo stacks last 1 turn
@@ -437,7 +437,7 @@ turn takes a hit before it acts.
   stance, 100% to the first foe to act), ★ Hold the Line (6: +10% armour while an ally stands beside you), Pike Stab
   (9: 100%, bleed), ★ Keep Them Back (12: foes you hit act later), Sweep (15: 70% to two foes), Shield of Spears (18:
   party, foes that attack the front row take 30% from you, 2 turns).
-- **Halberdier** (advanced, heavy polearm): ★ Halberd Mastery (1: +10% skill attack with a two-handed polearm),
+- **Halberdier** (advanced, heavy polearm): ★ Halberd Mastery (1: +10% skill attack against a foe that acted before you this turn),
   Halberd Cleave (1: 110% to the target and the foe beside it), ★ Hook and Pull (8: your hits remove a foe's guard),
   Halberd Thrust (15: 170%, pierces to the foe behind), ★ Bulwark of Steel (22: Set hits 150% and can stun), Whirling
   Polearm (30: 90% to every foe).
@@ -457,7 +457,7 @@ hit.
   heal you for 5% of the damage dealt), Taunting Roar (15: foes target you, 2 turns), War Paint (18: self, +15% attack,
   −10% armour, 3 turns).
 - **Marauder** (advanced, savage area): ★ Frenzy (1: at 5+ Bloodlust, act sooner), Marauder's Blow (1: 160%),
-  ★ Blood Spray (8: kills deal 50% to the foes beside the victim), Scorched Camp (15: 90% to every foe, burn),
+  ★ Blood Spray (8: kills deal 50% to the foes beside the victim), Savage Arc (15: 90% to every foe, bleed),
   ★ Thirst (22: Feast heals 10% instead of 5%), Reckless Swing (30: 220%, you take 20% more damage next turn).
 - **Ravager** (epic, new): ★ Endless Hunger (1: Bloodlust max 20), Ravaging Strike (1: 200%, +5% per stack), ★ Killing
   Spree (10: a kill refunds your last skill's mana), ★ Death Wish (20: below 30% HP, +25% damage and Feast doubled),
@@ -474,7 +474,7 @@ Block: while holding a shield, a chance to stop a blow outright (by shield weigh
   block chance, 2 turns).
 - **Shieldwall** (advanced, party protection): ★ Phalanx (1: allies beside you +10% armour), Shieldwall Bash (1: 120%,
   slow), ★ Cover (8: 25% chance to take a blow aimed at an ally), Bulwark Charge (15: 130%, taunt), ★ Unbowed (22: can't
-  be knocked down or feared), Shield Wall (30: party, +20% armour, 2 turns).
+  be feared or made to act later), Close Ranks (30: party, +20% armour, 2 turns).
 - **Bastion** (epic): ★ Living Fortress (1: +20% max HP, +10% block), Bastion Crush (1: 150%, stun), ★ Aegis (10: blocks
   also protect the ally beside you), ★ Last Stand (20: below 25% HP, block chance doubled), Rampart (35: party, take 20%
   less damage, 2 turns), Defiance (50: taunt every foe and take 40% less damage, 2 turns), Unbreakable Wall (100: for 3
@@ -483,7 +483,7 @@ Block: while holding a shield, a chance to stop a blow outright (by shield weigh
   140%, act first next turn), ★ Momentum Guard (8: after a shield skill, +15% block until your next turn), Shield Slam
   (15: 110%, stun 1 turn), ★ Spearhead (22: the first skill each fight deals +50%), Breakthrough (30: 120%, the foe's
   armour −25% for 3 turns).
-- **Warden of the Line** (epic, new): ★ Line Breaker (1: +15% skill attack with a shield), Ram (1: 180%, the foe acts
+- **Lord of the Line** (epic, new): ★ Line Breaker (1: +15% skill attack with a shield), Ram (1: 180%, the foe acts
   last), ★ Rally Point (10: each foe you stun gives the party +5% attack, up to 15%), ★ Iron Advance (20: block chance also
   adds to your hit chance), Shield Storm (35: 100% to every foe, slow), Vanguard's Oath (50: party, +15% attack and armour,
   2 turns), Unstoppable Advance (100: 3 shield charges at 150% each on random foes, each stunning).
@@ -500,13 +500,13 @@ are two separate basic classes, tied to the world's order and chaos scores.
 - **High Priest** (advanced, Order): ★ Radiance (1: heals +15%), Greater Heal (1: big heal on one ally), ★ Blessed Ground
   (8: allies regenerate a little each turn), Holy Ward (15: party ward), ★ Shepherd (22: an ally below 30% HP gets your
   heals at +30%), Prayer of Mending (30: spend devotion, a heal that jumps to 3 allies).
-- **Saint** (epic, Order): ★ Saint's Grace (1: heals +25%), Divine Light (1: heal all allies), ★ Miracle Worker (10:
+- **Saint** (epic, Order): ★ Blessed Hands (1: heals +25%), Divine Light (1: heal all allies), ★ Miracle Worker (10:
   devotion max 8), ★ Halo (20: party takes 10% less damage), Resurrection (35: a fallen ally returns at 30% HP, once per
   fight), Divine Intervention (50: one ally is invulnerable for 1 turn), Ascension (100: every ally fully healed and
   cleansed; fallen allies return at 50%).
 - **Chaos Cleric** (basic, damage and buffs): ★ Devotion (1), ★ Smite (1: holy damage, +1 devotion), Brand (4: holy
   burn, 3 turns), ★ Zeal (6: +10% spell damage while you have devotion), Battle Prayer (9: party, +10% attack, 3 turns),
-  ★ Wrath (12: spend devotion, holy damage to every foe +15% per stack), Penance (15: the foe takes more damage the more
+  ★ Holy Wrath (12: spend devotion, holy damage to every foe +15% per stack), Penance (15: the foe takes more damage the more
   it attacks), Mend Wounds (18: a small heal on yourself).
 - **Inquisitor** (advanced, Chaos): ★ Judgement (1: +15% damage to debuffed foes), Condemn (1: heavy holy damage,
   silence 1 turn), ★ Interrogate (8: your debuffs last 1 turn longer), Purging Flame (15: holy burn on every foe),
@@ -515,3 +515,44 @@ are two separate basic classes, tied to the world's order and chaos scores.
   below 25% HP), ★ Inquisition (10: devotion max 8), ★ Unrepentant (20: your holy burns spread when the foe falls), Pyre
   (35: holy fire on every foe, burn), Zealot's Fury (50: self, spells free for 2 turns), Final Judgement (100: every foe
   below 30% HP falls; the rest take heavy holy damage).
+
+## Session 4 review decisions (Daryl, 2026-12-26)
+
+Daryl approved Brawler, Pikeman, Reaver, Sentinel, both Clerics, and the Rogue and Archer trees, and took every
+suggestion he did not answer himself. The changes are already written into the drafts above:
+
+- **Renames for one name per skill:** Brawler's Second Wind → Catch Your Breath (now spends combo stacks); Unstoppable
+  Force → Immovable; Titan's Unbreakable → Stone Body; Shieldwall's Shield Wall skill → Close Ranks; Warden of the Line →
+  Lord of the Line; Saint's Grace (Saint) → Blessed Hands; Chaos Cleric's Wrath → Holy Wrath.
+- **Smite stays on both Clerics** as a deliberate exception to "one name per skill" (Daryl). They are two skills with
+  their own effects and moves that share a label; the name-uniqueness check lists this pair as allowed.
+- **Mechanics:** Thick Skull is a 50% chance to shrug off a stun; Iron Hide is +3% armour per combo stack; Halberd
+  Mastery is +10% skill attack against a foe that acted before you this turn; Scorched Camp → Savage Arc (bleed, not burn).
+- **Kept as drafted:** Ravaging Strike's scaling and the Chaos Cleric's +15% per stack (challenge over safety).
+- **Order and chaos scores:** flavour only for now. The Clerics do not read the world's scores.
+- **Mid-fight resurrection:** a fall counts only when the fight ends, so a player raised mid-fight never sees the fall
+  screen.
+- **Pikeman second branch (taken from the suggestion):** the Phalanx Spear line below. Draft, for Daryl's look.
+
+### Phalanx Spear (advanced, from Pikeman 10; one-handed spear and shield). Draft 2026-12-26
+
+The line holder, where the Halberdier is the two-handed reach fighter. Uses Set and Block (both built or planned).
+
+- **Phalanx Spear:** ★ Braced Spear (1: while Set, +15% block chance with a shield), Spear Wall Thrust (1: 140%, the foe
+  acts later), ★ Receive the Charge (8: a foe that hits you in melee takes a counter at 60%), Locked Shields (15: party,
+  front-row allies take 15% less damage, 2 turns), ★ Unbroken Line (22: while you stand, back-row allies take 25% less
+  melee damage), Impaling Thrust (30: 180%, root 1 turn).
+- **Phalanx Marshal** (epic, from Phalanx Spear 25): ★ Marshal's Line (1: allies beside you +10% armour and +10% block
+  chance), Driving Thrust (1: 170%, the foe acts last), ★ Hedge of Spears (10: Set strikes every foe that acts before you
+  this turn, at 80%), ★ Stand Firm (20: can't be feared or made to act later), Javelin Volley (35: 90% to
+  every foe, back row included), Unbreakable Phalanx (50: party, front-row allies counter melee blows at 60%, 2 turns),
+  Thousand Spears (100: Set for 2 turns; every foe that acts takes 200%).
+
+**All combat trees are now designed.** G13 (skill rules) and G14 (the build) can start.
+
+## G14 plan decisions (Daryl, 2026-12-26)
+
+Daryl approved the build plan in `docs/CLASS_TREES_G14.md` with every recommendation: spell books are core; a tree is
+the whole family from its basic class; "N%" is a share of a basic blow for new skills; the twelve renames above are
+written in (the second use of each name was renamed); "knocked down" is now "made to act later"; the family-spine core
+skills stay for now; content goes arcane first, and computer casters go without a heal until the Clerics land.

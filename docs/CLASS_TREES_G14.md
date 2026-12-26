@@ -1,0 +1,318 @@
+# G13 and G14: skill rules and the class tree rework (build plan)
+
+Status: **approved by Daryl 2026-12-26 with every recommendation (D1 to D7, D4 as proposed in section 5); nothing built yet.** Written 2026-12-26 by Thane. It follows `docs/GAME_PLAN.md` (rows G13 and G14),
+`docs/CLASS_TREES.md` (the design: every combat tree and the "Session 4 review decisions" are approved), `docs/IDEAS_PLAN.md`
+section 3 (the skill model) and the shape of `docs/EQUIPMENT_G11.md`. `docs/CLASS_REDESIGN_GOAL.md` is superseded for the combat
+trees and only matters for the non-combat castes, which are G18 and out of scope here.
+
+Counts marked "measured" come from loading `content/` as it stands in the working tree (read only) and reading `skills.py`,
+`skilltree.py`, `progression.py`, `spells.py`, `combat.py`, `class_choice.py` and `saves.py`. Section 8 says what I did not check.
+
+## 1. Summary
+
+G13 and G14 are one project in two layers.
+
+- **G13 (the rule):** a skill belongs to a *tree* (the basic class at its root) or is *core*. Core skills are marked skill by skill
+  in the design (the stars in CLASS_TREES). Leave a tree and its class skills stay in your book, greyed out with the reason, and
+  their passives stop. Come back and everything is as you left it, upgrades included. Today the opposite happens: a class change
+  **deletes** every non-core skill (`skills.forget_specialties`). G13 is small (about three steps) and ships first, on today's content.
+- **G14 (the content):** about **37 new combat classes** (11 arcane, 20 martial counting Phalanx's two, 6 faith), three renames
+  (Conjurer to Arcanist, Swordsman to Fighter) and one merge (Skirmisher and Duelist into Rogue), and roughly **500 new skills and
+  spells** (about 293 martial and faith skills and about 200 arcane passives and weapon skills plus about 150 spells and buffs, from
+  my count of CLASS_TREES; spells.yaml has 62 today). Combat classes go from 30 to about 66.
+
+What I found that shapes the plan:
+
+- **The content is mostly not the hard part; ten pieces of engine are.** Today the fight has no stat-buff statuses at all (the only
+  buffs in use are shield, haste, taunt, guard and regenerate), no stacks, no hidden, no jump, no "set" reaction, no guard of a single
+  ally, no "can't fall below 1 HP", no act-twice, no mid-fight resurrection. Most of the approved trees lean on at least one. The
+  engine steps go **first and with stub content**, exactly as G11 did, so each can be tested alone.
+- **G11 already built the hard half of the weapon side.** Rows and Reach, counters (`counter` status with `on`, `uses`, `crit`),
+  Block, `strike()` already knowing `source` (blow, skill, spell) and `delivery`, and ability-level `lifesteal` all exist. Scoped
+  buffs only need to read the `source` that is already there.
+- **Name collisions are real.** A scripted scan of CLASS_TREES finds about a dozen skill or spell names used twice (list in 5). The
+  one-name rule is enforced by `test_k1_move_names`, but that file has **no global label-uniqueness test over class skills and
+  spells**, so the first job of the build is to write one and have it fail on the draft.
+- **Most of the world is Swordsman.** At day 0 a fresh world has about 50 swordsmen, 45 pikemen, 40 sentinels, 33 brawlers and 7 to 10
+  conjurers (seed demo), and `world.yaml` names about 40 swordsman people. The rename is therefore wide (71 test files, 199 lines
+  name `swordsman`) but mechanical, and CPUs take the new classes through `class_choice.py` without code, as it is data-driven.
+- **Old saves need a real migration** (format 13): classes, histories, skills, known spells, picks and the carried content table all
+  change. Daryl's two caster saves (Superbian and Gandalf, both Conjurers, format 7) are the ones it must carry.
+
+Recommendation in one line: **G13 first on today's content; then the class ids are renamed once, mechanically; then the engine in
+small, separately testable steps with no content using it; then the trees in nine reviewable groups, arcane first; the save
+migration and the CPU bar come after the classes exist; Phalanx last and on its own.**
+
+## 2. Current state (measured)
+
+### 2.1 What is there today
+
+| Thing | Today |
+|---|---|
+| Combat classes | 30 with caste `combat` (12 arcane, 18 martial). 10 basic, 13 advanced, 7 epic. The other 45 classes (labour 13, noble faith 11, social 11, succession 7, brood/queen 3) are out of scope |
+| Skills | 1020 in `skills.yaml`: 622 class skills, 317 monster skills (`monster:` field), 85 with a `family` (the family spines), 55 with `role: core`. 47 carry `core_passive: true` (a codex display flag only). 42 have `upgrade_of`. Each combat class holds 6 to 12 skills; most basics have 9 with 1 or 2 actives; epic skills sit at class levels 44 to 68 |
+| Abilities | 310: 237 damage, 37 buff, 16 heal, 12 debuff, 6 summon, 2 cleanse. An active class skill needs an existing `action` in `actions.yaml` (validated; 249 skills have one) and an `ability` key that exists |
+| Spells | 62 in `spells.yaml`: conjurer 5, spellblade 7, archmage 5, warlock 6, voidweaver 4, ward_knight 4, ward_sovereign 4, illusionist 4, spellbinder 5, runesmith 5, enchanter 4, warder 9. The Conjurer's five: spark_dart, flame_bolt, ice_shard, mage_ward, mend_touch (`mend_touch` is used only in spells.yaml) |
+| Spell book | A skill with `spell_picks`; a pick chooses from the class's `spell_lines`; tier by `config.spells.tier_level`; `has_spell_book` accepts any class's book skill (D6 of G11). 12 spell book and spell focus skills exist and are `role: core` |
+| Statuses | stun, bleed, burn, poison, slow, haste, weaken, vulnerable, shield, regenerate, fear, charm, silence, blind, taunt, mark, guard, root; `counter` handled with `on`/`uses`/`crit` |
+| Passive effect keys | attack, strength, defence, crit_chance, crit_damage, dodge, ward, block, lifesteal, `<type>_bonus`, `<status>_on_hit` / `_on_struck` / `_when_struck` / `_resist`, `<type>_resist` |
+| Prerequisites | an advanced class needs exactly one basic prerequisite; an epic exactly one advanced (validated). A `hybrid` tier is validated and unused |
+| Class change | `progression.change_class` (line 336) calls `skills.forget_specialties`; the class level resets to `progression.reset_level` (1); `class_history` and `reached_level` give prerequisites; `max_level` 100 |
+
+### 2.2 Where each old combat class goes
+
+"Keep" means the id stays and its skills and spells are rewritten to the new tree; "rename" means a new id and a migration row.
+
+| Old class | New home | Notes |
+|---|---|---|
+| conjurer | **rename to Arcanist** | Keeps spark_dart, flame_bolt, ice_shard, mage_ward. **Mend Touch leaves** (healing is the Cleric's); the CPU conjurer loses its self-heal |
+| spellblade (conjurer 7) | keep, now from Arcanist 10 | Gains the Runeblade epic above it |
+| archmage (spellblade 25) | keep id, **prerequisite changes** to "any element mage at 25" | Meteor Shower moves to the Pyromancer. Old holders keep the class |
+| warlock (conjurer 8), voidweaver | keep, warlock now from Arcanist 10 | |
+| (new) fire / ice / lightning mage, pyromancer, cryosorcerer, stormcaster, elementalist | new, off the Arcanist | Elementalist needs all three mages (3-of-3 prerequisite) |
+| warder | keep (basic) | Loses healing to the Cleric; which of its 9 spells are heals I have not audited |
+| runesmith, ward_knight (warder 7) | keep, now from Warder 10 | New epic Rune Master above Runesmith |
+| ward_sovereign | keep | |
+| enchanter | keep (basic) | |
+| illusionist, spellbinder (enchanter 7) | keep, now from Enchanter 10 | New epics Phantasmist, Dominator |
+| swordsman | **rename to Fighter** | Advanced by weapon weight: Blade Dancer (new), Blademaster, Warbreaker (new); epics Sword Saint (new), Warlord of Blades, Dreadnought (new) |
+| blademaster (swordsman 8), warlord_of_blades | keep, now from Fighter 10 | |
+| skirmisher, duelist | **merge into Rogue** (new id) | Shadowstalker and Shadow Lord stay under it; fencing_master stays; new Blade Virtuoso, Ranger, Deadeye and the rest per the Rogue tree |
+| fencing_master (duelist 10), shadowstalker (skirmisher 8) | keep, now from Rogue 10 | |
+| brawler, juggernaut, titan | keep | New branch Martial Artist, Grandmaster |
+| pikeman, halberdier | keep | New Dragoon; Phalanx Spear and Marshal last |
+| reaver, marauder | keep | New Ravager |
+| sentinel, shieldwall, bastion | keep | New Vanguard, Lord of the Line |
+| (new) archer, sharpshooter, marksman, warbow, arrowstorm | new | Bows only, back row |
+| (new) order cleric, high priest, saint, chaos cleric, inquisitor, grand inquisitor | new, combat caste, faith | The old priest basics stay non-combat for G18 |
+
+So: 30 combat classes become about 66; nothing is lost except `conjurer`, `swordsman`, `skirmisher` and `duelist` as ids.
+
+### 2.3 Who holds the old classes
+
+- **Fresh worlds at day 0** (seed demo; alpha and beta not counted): swordsman 50 to 56, pikeman 44 to 47, sentinel 40, brawler 33,
+  shieldwall 15, blademaster 15, halberdier 14, conjurer 7 to 10, juggernaut 7, warlord_of_blades 5, bastion 3, and one each of
+  marauder, fencing_master, titan, shadow_lord, archmage, spellblade. **No skirmisher or duelist at day 0.** `world.yaml` names about
+  40 swordsman people and no conjurer.
+- **Daryl's saves** (sidecars read only): auto-1 Superbian, conjurer, format 7; slot-3 Gandalf, conjurer, format 7; slot-1 and auto-2
+  George, monster "Kongling", format 11; slot-2 Norton, monster "Murder Pigeon", format 11. `level-up-pending.save` and
+  `p1-character.save` were not inspected.
+- **After 100 days** the class mix has not been measured yet (see 8); T0 measures it on three seeds. `tests/balance/class_report.py` is the tool; the existing balance JSONs carry no per-class mix.
+
+### 2.4 Where the old ids are named in the code
+
+- Tests: `swordsman` 71 files and 199 lines; `conjurer` 28 files and 89 lines; `duelist` 10 files and 15 lines; `skirmisher` 4 files and 11 lines.
+- Source and content: `swordsman` in `creation.py:9`, `designer.py:73`, `explore.py:572`, `model.py:235`, `roster.py:23`
+  (`DEFAULT_CLASS`), `screen_start.js:10`, `playerview.py:126`, `config.yaml` (968 `start_class`, 991, 1373, 1403), `world.yaml`; `conjurer` in
+  `progression.py:284` (a comment) and `config.yaml:1374`; `skirmisher` only in `actions.yaml` labels. One test pins ten starting classes
+  (`test_g8_engine.py:269`, `len(options["classes"]) == 10`).
+- Balance tools `g11_baseline.py` and `g12_baseline.py` (`PARTY` names swordsman, pikeman, conjurer, warder) and a few others.
+
+## 3. The G13 rule
+
+### 3.1 The model
+
+- A skill's **tree** is the basic class at the root of its class's first prerequisite chain (`class_root`, which exists). The Arcanist
+  tree therefore includes the three mages, Spellblade, Runeblade, Warlock, Voidweaver, Archmage and the elementals (D2 below).
+- A skill is **core** when it is marked so. The marking is per skill; it replaces the present `role: core` for class skills (the
+  family spines and the spell-book skills keep it; D1). Core skills work in every tree.
+- A **class skill** works only while the person's current class is in its tree. Monster skills (the `monster:` field) are exempt.
+- Away from its tree, a class skill: stays in `person.skills`; shows in the skill book **greyed with the reason** ("Needs the Fighter
+  line"); its passive does not apply (`_active_now`); its action is locked in the fight menu with the same reason (`combatant_of_person`);
+  it does not count toward anything that reads active skills.
+- Returning to the tree wakes it. Upgrades stay because `person.skills` is kept (`upgrade_of` is read from it).
+
+### 3.2 What changes in code
+
+| Place | Change |
+|---|---|
+| `skills.forget_specialties` | Stops forgetting. Called from `progression.change_class` (336); either removed or kept as a function that returns an empty list so callers and tests keep working |
+| `skills.usable_now` (209) | Gains the tree check beside `gear` and `requires_weapon`; one reason string for the three, so every screen that already shows a locked reason shows this one |
+| `skilltree.annotate` | A "greyed: other line" state, with the tree's name |
+| `spells.castable`, `has_spell_book` | A spell of another tree is not castable unless a Spell book skill is held, which is core (D1), so the rule is "spell needs a book" and nothing else changes; any class's book still lets you cast |
+| `skills.learn` | New skills are learned in the current class's pool only, as today; a re-entered tree does not re-learn, it wakes |
+| codex / class card / skill book pages | Show the grey state and the reason; a "leaving this class greys out N skills" line on the class-change confirmation |
+
+### 3.3 What G13 does not do
+
+It does not mark any skill core in the new trees (that is G14 content: the stars). On today's content it marks the 55 `role: core` skills core and everything else class, so the
+visible change in G13 alone is "the skills I had are still there, greyed".
+
+## 4. Engine pieces (checked against the code)
+
+"Exists" means I found it in the code or in G11's work; "New" means it must be built. Every New item is built with stub content in a
+test first, and nothing uses it until a tree does.
+
+| # | Piece | Used by (CLASS_TREES) | Status | How |
+|---|---|---|---|---|
+| E1 | Scoped buffs (spells only, skills only) | every "+N% skill attack" and "+N% spell damage" | **New** (a small one) | `strike` already receives `source`; passive keys get an `applies_to` list (`blow`, `skill`, `spell`) and `delivery`. Flat today for crit, dodge, hit; they become read-through functions |
+| E2 | Stat-buff statuses | Warlord's Presence, Flowing Steel, every "party +N%" | **New** (the largest engine item) | Statuses `attack_up`, `crit_up`, `dodge_up`, `hit_up`, `armour_up`, `ward_up`, `block_up` (and the debuff mirrors) with amount and turns, read in `strike`, shown in the fight tape. Today only shield, haste, taunt, guard and regenerate act as buffs |
+| E3 | Stacks | Combo, Bloodlust, Devotion, Momentum, Storm Surge, Rising Heat, Saturation | **New** | One counter per fighter, `stacks: {name: n}`, with max, gain on hit or kill or heal, spend by finishers, decay at fight end; shown on the fighter card |
+| E4 | Hidden | Shadow Lord's Veil, Unseen, stealth openers | **New** | A status: not targetable by single-target blows until it acts; breaks on its attack; first strike bonus read by `strike` |
+| E5 | Jump | Dragoon | **New** | A fighter is untargetable 1 or 2 turns, then lands and strikes; "can't be countered" is a flag on the landing blow |
+| E6 | Set (stance) | Set for Charge, Hedge of Spears, Thousand Spears | **New** | A reaction before a foe acts: the first (or every) foe that acts this turn takes the Set blow; needs an initiative-aware hook in the turn loop |
+| E7 | Guard one ally, Cover, Aegis, redirect all | Guard Ally, Cover, Aegis, Lord of the Line | **Part** | `guard` exists (redirects every blow aimed at allies, for N turns). New: a per-ally target, a cover chance, and a "block protects the ally beside" trigger |
+| E8 | Can't fall below 1 HP (N turns) | Last Stand, Stone Body | **New** | A clamp in the damage step with turns; clears at fight end |
+| E9 | Act twice; act first, sooner, later, last | Sword Saint, Frenzy, Ram, Driving Thrust | **New** | Initiative modifiers and an extra action per turn; the turn order is rebuilt each round, which it already is for speed |
+| E10 | Mid-fight resurrection | Saint, Phoenix | **New** | `fallen` is appended at hp <= 0 today. Resurrection removes the fighter from `fallen`, restores hp and clears statuses; a fall counts only when the fight ends (Daryl, 2026-12-26), so the permadeath screen sees the end-of-fight list |
+| E11 | Lifesteal as a skill effect | Reaver, Brawler, Ravager | **Part** | Ability-level `lifesteal` is applied in `strike(..., lifesteal=spec.get("lifesteal"))` and unused in content; it is **not in the content validator**. Add the validation; the passive "skills heal for X% of damage" is lifesteal scoped by E1 |
+| E12 | Block, Reach, counters | Sentinel, Pikeman, Rogue | **Exists** (G11) | The Receive the Charge, Riposte and parry skills use the existing `counter` status and the `block` key |
+| E13 | Knocked down | Hold Fast, Thick Skull | **New wording** | The engine has no "knocked down". Map it to stun resist plus "can't be made to act later" (E9). I would reword the two descriptions rather than add a status (D5) |
+| E14 | Any-of and all-of prerequisites | Archmage (any element mage 25), Elementalist (all three mages) | **New** | Validation forbids both today (an advanced class has exactly one basic prerequisite). Add `prerequisites_any` and `prerequisites_all`; `class_choice.py` and `reclass.py` read prerequisites and must be taught both |
+| E15 | "% of a basic blow" damage basis | "Spear Wall Thrust 140%", "Ruin 250%" | **New** (small) | Today `ability_power = stat x scale x might + weapon_bonus`. Add `power: share` meaning `c.attack x share`, so a skill reads the same as its description. A fork: D3 |
+| E16 | Per-skill mana costs, spell levels, training cost | every new class | **Content, not engine** | The design does not give numbers. They are set at the first balance pass (section 7, steps T14 to T15). Today's `training_cost` for a class is of order 40 for blademaster, `default_cost` 20 |
+| E17 | Class-level 100 | every epic's signature skill | **Not verified** | `max_level` is 100 in config; whether a class reaches 100 in play was not measured |
+
+Two things already work that the trees need and I checked: `taunt` and `shield` and `root` as they are; `haste` and `slow` use the flat
+config shares. Slow (20%) in the mutation texts is the same status.
+
+## 5. The name check
+
+"One name per skill" is enforced by `test_k1_move_names` (it checks that no class skill shares an ability with another skill, per-fighter
+view labels and monster paths). **It has no global label-uniqueness test over class skills and spells**, so a duplicate such as a spell
+and a skill both called "Binding Word" would pass today.
+
+- **New test (first thing, T1):** every label across class skills, spells and abilities is unique, except a short list of declared
+  exceptions in config. The one approved exception is **Smite**, on the Order Cleric and the Chaos Cleric: two skills with their own
+  effects and moves that share a label (Daryl, 2026-12-26). The test names the pair and fails if the pair becomes a third.
+- **Duplicates the design contains today** (from a scripted scan of CLASS_TREES; the Session 4 renames are already applied):
+
+| Name | Where it is used twice | Proposed (Lindverne): the second one is renamed |
+|---|---|---|
+| Binding Word | Spellbinder passive and spell | the passive becomes **Tightened Bonds** |
+| Hold Fast | Spellbinder spell and Phalanx Marshal passive | the passive becomes **Stand Firm** |
+| Ice Armour | Ice Mage defensive spell and party buff | the party buff becomes **Winter's Mantle** |
+| Judgement | Ward Sovereign (35) and Inquisitor (1) | the Ward Sovereign's becomes **Retribution** |
+| Lunge | Spellblade and Fencing Master | the Spellblade's becomes **Flash Lunge** |
+| Rend | Spellblade spell and Reaver skill | the spell becomes **Rending Edge** |
+| Rune Ward | Runeblade passive and Warder spell | the passive becomes **Rune Guard** |
+| Shield Rush | Ward Knight and Sentinel | the Ward Knight's becomes **Warding Charge** |
+| Sovereign Ward | Ward Sovereign passive and spell | the passive becomes **Sovereign Bulwark** |
+| Void Veil | Voidweaver passive and spell | the passive becomes **Void Step** |
+| False Path | Illusionist passive and spell | the passive becomes **Misdirection** |
+| Unseen | Illusionist and Shadowstalker | the Illusionist's becomes **Unnoticed** |
+
+  Existing content also has near-duplicates (Hit And Run / Hit and Run, Blade And Spell, Warden's Oath twice, Phantasm, Riposte, Feint)
+  that the same test will list. Names for the draft are proposed above (D4). The near-duplicates in existing content follow the same rule in T1: the older id keeps the name, the newer is renamed, and the list goes to Daryl with T1's report.
+
+## 6. CPUs
+
+- `class_choice.py` is data-driven: it reads caste, tier, prerequisites and grades, weights safe against martial by caste (`taste`),
+  and names classes only in the `need` rules in config. New classes join automatically; the rename must also edit the `need` rules and
+  `config.yaml` lines 991, 1373, 1403 (the lines that name swordsman) and 1374 (conjurer).
+- `skills.pick_ability` scores `ability_power x targets`, heals when an ally is below `heal_below`, skips buffs already held. It has
+  no logic for stacks, stances, Jump or finishers: a CPU would use them as plain attacks, or not at all if the skill's `power` is zero.
+  For G14 the CPU only needs **not to waste or break** the new skills (a rule that skips a skill that needs a missing stack), not to play them well.
+- `spells.spend_picks` picks spells by kind share (damage 2 : heal 1 : buff 1 : debuff 1 : cleanse 0.5). With Mend Touch gone from the Arcanist and
+  healing moved to the Clerics, **no CPU caster heals until Clerics exist in numbers.** Check it in the bar run.
+- Two CPU consequences to measure rather than guess: (1) swordsmen and pikemen dominate day 0, so the Fighter and Pikeman trees carry
+  the economy's fights; (2) new classes the CPUs prefer by `taste` could change who dies and how fast the population grows.
+- **The bar, as for G10 and G11:** a 100-day run on 3 seeds (demo, alpha, beta) with the same tolerances as the G11 bar. Record the class
+  mix at days 0, 50 and 100, deaths by class, population, famine events, realm score and the brood numbers. The brood numbers are in
+  the bar because brood behaviour is on hold: nothing here may change it.
+
+## 7. Old saves (format 13)
+
+A save carries its own content (`world.content`), so an old save keeps working on the content it was written with, and the
+migration's job is to move it forward **only when asked** (`saves.py`: `MIGRATIONS` keys 1 to 11, `@_step(n)`; `FORMAT_VERSION` is 12).
+
+Precedent: the frost to ice step rewrote every string with a whole-string map, and Daryl chose to rename everything. The G14 step does
+the same for classes and skills:
+
+1. Rewrite `person.cls`, `class_history`, `class_log` and `legacy` through the class map (`conjurer` to `arcanist`, `swordsman` to
+   `fighter`, `skirmisher` and `duelist` to `rogue`).
+2. **History merge for Rogue:** a person who held both skirmisher and duelist keeps the higher level of each as the Rogue's, so a
+   prerequisite they met stays met.
+3. `skills`, `skill_levels`, `active_skills`: rewrite where an id was renamed; **drop an id that no longer exists**; keep the rest.
+4. `known_spells`, `focus`, `pending_picks`: rewrite; a removed spell (`mend_touch`) is **refunded as a pick**, so nothing is lost.
+5. Swap in the current `classes`, `skills`, `abilities`, `spells` and `actions` tables in the carried content, then run `learn()` so a
+   person gets the skills their level now qualifies for. Config keys the new engine needs are added.
+6. **Archmage holders** keep the class (the prerequisite change does not remove an existing class).
+7. If the call gives no current content (an old tool loading a world), the world stays on its own consistent old content and is not migrated. The marker for "migrated" is recorded so a later load can try again.
+
+Tests: a conjurer fixture at format 7 loads to an Arcanist with its spells; a person with a removed skill loses it and is not left
+with a dangling id; a person with both skirmisher and duelist history becomes a Rogue with the higher; an old fingerprint and a new
+one are told apart; a fight from a migrated person gives the same numbers as the unmigrated one on content that did not change.
+
+## 8. Build order
+
+Digests: age `8593e12ab44f1e02`, dungeon `ad61e7077c8094fc`, wild `49c7db7fee60c912`, LOD `904d5f8eb739744b`. A step that adds classes
+or actions to the content, or renames an id that appears in a sort, **moves the digests** and re-pins with a dated reason ("was ...").
+
+| Task | What | Tests | Moves digests |
+|---|---|---|---|
+| **T0 Baseline and instruments** | `before_g14.json`: a snapshot of every old combat class (skills, spells, the combatant's numbers at levels 10, 30, 60); the 100-day class mix and deaths on 3 seeds; the name-collision report; the digests | Harness smoke; the JSON stable for a fixed seed | No |
+| **T1 The name test** | The global label-uniqueness test over class skills, spells and abilities, with the Smite pair declared; it **fails on today's content for the near-duplicates** and passes once they are renamed (a small content edit) | The test names each collision; an exception outside the list fails | No |
+| **G13** | | | |
+| **T2 Tree and core model** | `skill_tree(content, sid)`, `is_core`, `class_root` use; the core marking per skill; validation | Every class skill has a tree; every core skill is marked; monster skills are exempt | No |
+| **T3 Greying and passives stop** | The tree check in `usable_now`; passives off in `_active_now`; the combat menu locks with the reason; the skill book, class card and codex show the grey state | A Fighter who becomes a Rogue keeps the skill, it is greyed with the reason, its passive does not apply, its action is locked; a return wakes it; the class change confirmation lists the count | Only if a CPU changes class in 100 days (then re-pin) |
+| **T4 Keep on change** | `forget_specialties` stops forgetting; upgrades survive; the migration of old state is not needed (nothing was kept before) | A class change keeps `person.skills` and `skill_levels`; a re-entered tree has every upgrade | Possibly (CPU class changes) |
+| **Rename** | | | |
+| **T5 Class ids, one mechanical step** | `conjurer` to `arcanist`, `swordsman` to `fighter`, `skirmisher` and `duelist` to `rogue` (merged, so a basic class is removed); `content`, `world.yaml`, `config.yaml` rules, `roster.DEFAULT_CLASS`, `creation.py`, `designer.py`, `explore.py`, `model.py`, `playerview.py`, `screen_start.js`, tests (about 100 files), the balance tools. A **temporary alias table** lets an old id resolve while the migration is built | The suite passes with only the ids changed; every combatant snapshot equals T0 apart from the id | **Possibly** (sorted order by id); re-pin if so |
+| **Engine, stub content only** | | | |
+| **T6 Scoped buffs and stat-buff statuses (E1, E2)** | The `applies_to` read-through, the seven buff statuses and their mirrors, the tape lines | Each key tested against a stub fight; a "spells only" buff does not touch a blow | No |
+| **T7 Stacks (E3)** | The counter, gain, spend, decay, max, display | Gain on a hit and on a kill; a finisher spends; decay at fight end; no draw of a die when none is held | No |
+| **T8 Hidden, guard variants, can't-fall, initiative and act-twice (E4, E7, E8, E9)** | One group because they share the turn loop | Each alone; a hidden unit is not a legal target until it acts; "act last" and "act twice" under haste; two fighters with Can't-fall finish a fight in under 30 rounds | No |
+| **T9 Jump and Set (E5, E6)** | The two turn-loop hooks | Jump is untargetable for its turns and lands; a Set strike fires on the first foe to act and not on a foe that already has; Thousand Spears (every foe) fires once per foe | No |
+| **T10 Resurrection and lifesteal validation (E10, E11)** | `fallen` handling, hp restore, the end-of-fight list; `lifesteal` in the validator | A raised fighter never sees the fall screen; one that is still down at the end falls; the lifesteal share heals | No |
+| **T11 Any-of and all-of prerequisites, percent power (E14, E15)** | `prerequisites_any`, `prerequisites_all`; `power: share`; `class_choice.py` and `reclass.py` read both | The validator accepts the three shapes; Elementalist needs all three; Archmage any of them; a share skill hits at the stated percent | No |
+| **Content, one tree per step; each is reviewed and committed alone** | | | |
+| **T12 Arcanist and the three mages** | Arcanist; Fire, Ice and Lightning Mage; Pyromancer, Cryosorcerer, Stormcaster; Elementalist; their spells and the elemental matrix; the Mend Touch removal | The Arcanist has no healing; each class has its starred core; every skill's `action`, `ability` and spell exist; names unique; each tree's class card renders | **Yes**; re-pin with reason |
+| **T13 Spellblade, Runeblade, Archmage** | The three classes; Archmage's any-of prerequisite | As T12 | **Yes** |
+| **T14 Warlock and Voidweaver** | The two classes | As T12 | **Yes** |
+| **T15 Warder family** | Warder rework (healing leaves), Runesmith, Rune Master, Ward Knight, Ward Sovereign | As T12; which Warder spells were heals is audited | **Yes** |
+| **T16 Enchanter family** | Enchanter, Illusionist, Phantasmist, Spellbinder, Dominator | As T12 | **Yes** |
+| **T17 Fighter tree** | Fighter, Blade Dancer, Blademaster, Warbreaker, Sword Saint, Warlord of Blades, Dreadnought | As T12; each epic's signature skill is level-100 gated | **Yes** |
+| **T18 Rogue tree** | Rogue (the merge), Shadowstalker, Shadow Lord, Fencing Master, Blade Virtuoso, Ranger, Deadeye and the rest of the tree | As T12; no Rogue skill sits on a removed id | **Yes** |
+| **T19 Archer and Brawler** | Archer, Sharpshooter, Marksman, Warbow, Arrowstorm; Brawler, Juggernaut, Titan, Martial Artist, Grandmaster | As T12; the Archer is back row by its bow | **Yes** |
+| **T20 Pikeman, Reaver, Sentinel** | The three and their branches, **without** Phalanx | As T12 | **Yes** |
+| **T21 Clerics** | Order Cleric, High Priest, Saint; Chaos Cleric, Inquisitor, Grand Inquisitor; the Smite pair | As T12; Smite is declared once; the Saint's resurrection works with the fall screen | **Yes** |
+| **Wiring** | | | |
+| **T22 Action stubs and the create screen** | An action for every active skill (a label and a one-line description), the class pickers (create screen, class card, codex) with the nested groups | Every active skill has an action; every class appears in the create picker where it should | **Yes** |
+| **T23 Format 13** | The migration of section 7 | The tests of section 7 | No |
+| **T24 CPUs and the bar** | The `need` rules and `taste` check; the 100-day, 3-seed bar; class mix, deaths, population, brood | The tolerances of the G11 bar; the numbers go in this document | **Final re-pin** |
+| **T25 Page pass** | Every screen that lists a class or skill, looked at at 1280 and 1024 | Page tests like `test_g11_page`; a look at each | No |
+| **T26 Phalanx Spear and Phalanx Marshal (separate; Daryl has not seen the draft)** | The line of the 2026-12-26 draft, built as T20 builds a tree, and only after Daryl has read it | As T12 | **Yes** |
+
+What can run at once: T2 to T4 are one thread; T6 to T11 can be built in parallel once T5 is in, except that E2 and E8 meet in the damage step in `combat.py`, so build E2 first. T12 to T21 each edit
+`content/classes.yaml`, `skills.yaml`, `abilities.yaml`, `spells.yaml` and `actions.yaml`, so they are **sequential** and need the working tree's uncommitted edits to be committed first.
+
+## 9. Risks
+
+| Risk | What I would do |
+|---|---|
+| About 500 new skills with no numbers in the design | Numbers (mana, scale, training cost, spell levels) are set at a first pass per tree and measured by the family table, as G11 did with weapons; I would not set them by hand 500 times. I would build a generator for the **text** from the effect data, as G11's "Needs ..." line was, so descriptions and effects cannot drift |
+| The Fighter tree drives CPU fights (50 swordsmen at day 0) | The bar in T24 measures it; the Fighter tree lands before Rogue and Archer so the largest population is retuned first |
+| The CPU does not play stacks, stances or Jump | It does not have to; it must not break them. The score treats a skill with an unmet requirement as unusable |
+| Mend Touch's removal leaves CPU casters without a heal | Measure in T24; the Cleric classes pick it up as CPU classes (they are combat caste and take the same `taste`), but whether CPUs choose a Cleric often enough was not measured |
+| A rename that touches 100 test files | One mechanical step (T5) with an alias table, the suite run before and after, and no content change in the same commit |
+| Digest re-pins hide a real regression | Each re-pin carries the reason and the old value, and the bar run is the real check, as for G10 and G11 |
+| Reclassing now keeps everything, so a skill book of 60 greyed skills is unreadable | The skill book groups by tree and collapses the others; page work in T25. Not verified how long a list gets |
+| A class can reach 100 with 150 skills on a fast run | Not measured; `max_level` is 100 and I did not check how fast it is reached |
+
+## 10. Decisions for Daryl
+
+| # | Question | Recommendation |
+|---|---|---|
+| D1 | Are the Spell book and Spell focus skills **core** or class skills? The tables in CLASS_TREES leave them unstarred, but D6 of G11 says any class's book lets you cast, and CPU casters change class | **Core**, as today. If they were class skills, an Arcanist who became a Fighter could not cast the spells in their book |
+| D2 | What is a "tree"? | The basic class at the root: the **Arcanist tree includes** the mages, Spellblade, Warlock and the epics. The alternative (per branch) makes a Fire Mage's skills grey out when they go to Ice, which is probably not what you want, and doubles the grey text |
+| D3 | "% of a basic blow" or the present stat x scale for the new skills' power | A share of the basic blow, so "140%" in the description is the number the fight uses. The old abilities keep their way until they are rewritten |
+| D4 | About a dozen name collisions in the draft (section 5) | I propose a name for each, written into CLASS_TREES, for you to veto before the content steps |
+| D5 | "Knocked down" has no meaning in the engine | Reword Hold Fast and Thick Skull to what the engine does (stun resist, "can't be made to act later"), not add a status |
+| D6 | The family-spine core skills (17 martial, 15 arcane, others) | Keep them as they are for now; re-review once the trees are in |
+| D7 | Order of the content steps after the engine | Arcane first (T12 to T16), then Fighter, Rogue, Archer, Brawler, Pikeman, Reaver, Sentinel, Clerics. I would put the Fighter before the arcane trees if the CPU bar matters more to you than the player's caster feel |
+
+## 11. What I did not verify
+
+- I built and ran nothing. Every behaviour in 3 and 4 is designed from reading the code and CLASS_TREES; the first real checks are the
+  stub tests of T6 to T11.
+- The **100-day class mix** and who dies by class. A baseline run was started and I did not read a result; T0 does it on three seeds.
+- Whether the Order Cleric and Chaos Cleric will be chosen by CPUs often enough to cover healing. Whether any of the nine Warder spells
+  are heals.
+- The numbers: mana costs, scales, spell levels, class training costs, XP. None are in the design.
+- Whether class level 100 is reachable, and so whether the epic signature skills are ever seen.
+- The balance of about 300 martial and faith skills together; the family table of G11 covers weapons, not skills.
+- Daryl's saves that I did not inspect (`level-up-pending.save`, `p1-character.save`), and old saves loading when no current content is
+  given.
+- The wording of "knocked down" and of a few trees' descriptions against what the engine does.
+- The Phalanx draft: I took it as written and have not checked it against the Pikeman tree's numbers.
