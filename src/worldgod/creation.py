@@ -277,7 +277,7 @@ def starting_classes(content) -> list[str]:
 
 def starting_cards(content) -> dict:
     """What the create screen shows for each class a player may begin as: {"default", "classes": [card]}. A card is {"id", "label", "description", "tier",
-    "family", "role" (the archetype's name), "wears": [what it wears well], "avoids": [what it cannot wear], "strengths": [its two best stats], "kit": [the
+    "family", "caste", "role" (the archetype's name), "wears": [what it wears well], "avoids": [what it cannot wear], "strengths": [its two best stats], "kit": [the
     pieces it starts in], "kit_detail": [{"label", "family", "hands", "trait"}], "abilities": [{"id", "label", "kind", "level", "description"}] (the class's own skills a level 3 character can have: a character has them from the start: no stat is needed), "default": bool}. Read from the content only; nothing is created."""
     from .names import upfirst
     cfg = content.config["new_game"]
@@ -298,7 +298,7 @@ def starting_cards(content) -> dict:
                 abilities.append({"id": skill["id"], "label": skill["label"], "kind": skill["kind"], "level": skill["level"],
                                   "description": skill["description"], "needs": weapon_line(content, skill["id"])})
         from .playerview import class_growth
-        cards.append({"id": cid, "label": info["label"], "description": info["description"], "tier": info["tier"], "family": info["family"],
+        cards.append({"id": cid, "label": info["label"], "description": info["description"], "tier": info["tier"], "family": info["family"], "caste": info["caste"],
                       "role": upfirst((spec.get("archetype") or "").replace("_", " ")), "wears": list(info["proficient"]),
                       "avoids": [c.replace("_", " ") for c in info["forbidden"]], "strengths": [stat for stat, _ in grades[:2]], "growth": class_growth(content, cid), "kit": kit, "kit_detail": kit_detail,
                       "abilities": abilities, "default": cid == cfg["start_class"], "tree": class_tree(content, cid)})

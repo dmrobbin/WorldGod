@@ -93,9 +93,9 @@
 
       <!-- Create your character -->
       <section class="view calm" id="view-create" hidden aria-labelledby="createTitle">
-        <div class="window cool"><div class="in">
+        <div class="window cool cc-window"><div class="in cc-in">
           <h2 class="window-head" id="createTitle" tabindex="-1">Create your character</h2>
-          <div class="window-body">
+          <div class="cc-top">
             <div id="fallenBox" class="stack" hidden></div>
             <p id="cIntro" class="hint" hidden></p>
             <div class="tabs" role="tablist" aria-label="What to create" id="cKinds">
@@ -103,19 +103,19 @@
               <button type="button" class="tab" role="tab" id="cKindMonster" data-kind="monster" aria-selected="false" tabindex="-1">Create a monster</button>
             </div>
             <p class="hint" id="cHint">Choose your starting class. You can learn others later.</p>
-            <div class="fields">
-              <label class="field"><span>Name</span><input id="cName" type="text" value="Adventurer" maxlength="40" autocomplete="off"></label>
+          </div>
+          <div class="cc-panes">
+            <div class="cc-pick" id="cPick">
+              <div id="cClassBox"><span class="lab cc-lab" id="cClassLab">Class</span><div id="cClasses" class="cc-tree" role="tree" aria-labelledby="cClassLab"></div></div>
+              <div id="cMonsterBox" hidden><span class="lab cc-lab" id="cMonsterLab">Species</span><div id="cMonsters" class="cc-tree" role="tree" aria-labelledby="cMonsterLab"></div></div>
             </div>
-            <fieldset class="class-picker" id="cClassBox">
-              <legend class="lab">Class</legend>
-              <div id="cClasses" class="class-list" role="radiogroup" aria-label="Class"></div>
-            </fieldset>
-            <fieldset class="class-picker" id="cMonsterBox" hidden>
-              <legend class="lab">Species</legend>
-              <div id="cMonsters" class="class-list" role="radiogroup" aria-label="Species"></div>
-            </fieldset>
-            <div class="row"><button id="cMake" type="button" class="btn primary">Create character</button></div>
-            <p id="createMsg" class="msg" role="status" aria-live="polite"></p>
+            <div class="cc-detail" id="cDetail" tabindex="0" role="region" aria-label="Details of your pick"></div>
+          </div>
+          <div class="cc-bar">
+            <label class="field cc-name"><span>Name</span><input id="cName" type="text" value="Adventurer" maxlength="40" autocomplete="off"></label>
+            <p class="cc-sum" id="cSummary" aria-live="polite"></p>
+            <button id="cMake" type="button" class="btn primary">Create character</button>
+            <p id="createMsg" class="msg cc-msg" role="status" aria-live="polite"></p>
           </div>
         </div></div>
       </section>

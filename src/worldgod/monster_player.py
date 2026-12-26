@@ -242,9 +242,10 @@ def _line_stages(content, line_id: str) -> list[tuple]:
 
 
 def cards(content) -> dict:
-    """What the create screen shows for each line a player may begin as: {"default", "monsters": [card]}. A card: {"id", "label", "description", "stage", "rating", "categories",
+    """What the create screen shows for each line a player may begin as: {"default", "monsters": [card]}. A card: {"id", "label", "line_label", "line_kind" (how a foe card names the line: "Bug line", "Marrow brood"), "description", "stage", "rating", "categories",
     "strengths" (its best stats), "slots" ([{"id", "label"}] the body it starts with), "abilities" (the stage's skills), "tree", "parts" (what it can grow, by slot), "ends" (the top stage)}."""
     from .playerview import stage_growth
+    from .wild import line_label as kind_of_line
     out = []
     for line_id in starting_lines(content):
         line = content.monsters[line_id]
@@ -254,7 +255,7 @@ def cards(content) -> dict:
         ranked = sorted(((stat, (rates[g] if isinstance(g, str) else g)) for stat, g in grades.items()), key=lambda kv: (-kv[1], kv[0]))
         body = monsters.body_slots(content, line_id, first["id"])
         tree = tree_for(content, line_id, 0)
-        out.append({"id": line_id, "label": _label(first.get("label", first["id"])), "line_label": line_label(content, line_id), "description": line.get("description", ""),
+        out.append({"id": line_id, "label": _label(first.get("label", first["id"])), "line_label": line_label(content, line_id), "line_kind": kind_of_line(content, line_id), "description": line.get("description", ""),
                     "stage": _label(first.get("label", first["id"])), "rating": first.get("rating", ""), "family": line.get("family", ""),
                     "categories": [_label(c) for c in monsters.categories_of(content, line_id, first["id"])],
                     "strengths": [stat for stat, _ in ranked[:2]], "growth": stage_growth(content, line_id, first["id"]),
