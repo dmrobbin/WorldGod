@@ -104,19 +104,19 @@ def test_two_rings_and_a_bracelet_fill_the_ring_slots_the_lesser_ring_is_replace
     assert gear.fit_slot(world, person, second) == "accessory_2"
 
 
-def test_the_equipment_window_offers_a_ring_under_the_slot_it_would_go_in(content):
+def test_the_equipment_window_offers_a_ring_under_each_slot_it_fits(content):   # (R1: the player picks the slot; it was the one slot the engine would choose)
     from worldgod import equipment
     world, person = _wearer(content)
     ring = gear.make_item(world, "capital", "ring", "gems", "E", owner="t")
     ring.stowed = True
     view = equipment.view(world, content, person)
     offered = {s["slot"]: [o["id"] for o in s["options"]] for s in view["slots"]}
-    assert offered["accessory_1"] == [ring.id] and offered["accessory_2"] == []
+    assert offered["accessory_1"] == [ring.id] and offered["accessory_2"] == [ring.id]
     ring2 = gear.make_item(world, "capital", "bone_bangle", "gems", "E", owner="t")
     ring.stowed = False
     ring2.stowed = True
     offered = {s["slot"]: [o["id"] for o in s["options"]] for s in equipment.view(world, content, person)["slots"]}
-    assert offered["accessory_2"] == [ring2.id] and offered["accessory_1"] == []   # the bangle goes in the free slot
+    assert offered["accessory_2"] == [ring2.id] and offered["accessory_1"] == [ring2.id]   # in the free slot, or in place of the ring: the page defaults to the free one
 
 
 def test_worn_traits_reach_the_fighter(content):

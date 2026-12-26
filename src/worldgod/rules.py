@@ -233,6 +233,11 @@ def requirements_met(action: dict, actor, world: World, target_id: str | None = 
                   else shop.commission_refusal(world, world.content, actor, effects["commission_gear"], world.choices))
         if reason:
             return reason
+    if effects.get("equip_piece") and (world.choices or {}).get("slot"):  # the player named the slot: it must be one this piece fits (a ring or a bracelet: either ring slot)
+        from .gear import slot_refusal
+        reason = slot_refusal(world, actor, world.gear.get(target_id), world.choices["slot"])
+        if reason:
+            return reason
     if effects.get("finish_commission"):  # a piece a customer ordered, in this maker's hands and not yet made
         from . import shop
         reason = shop.finish_refusal(world, world.content, actor, target_id)
@@ -880,7 +885,7 @@ def apply_effects(action: dict, actor, target_id: str | None, world: World, rng,
         elif key == "equip_piece":  # a player puts a stowed piece on; whatever was in that slot is put away
             from .gear import fit_slot, hands_of, label, worn
             item = world.gear[target_id]
-            item.slot = fit_slot(world, actor, item)   # a ring or a bracelet goes in a free ring slot, else it takes the place of the lesser
+            item.slot = (world.choices or {}).get("slot") or fit_slot(world, actor, item)   # the slot the player named (checked above), else a free ring slot, else the lesser ring's place
             old = worn(world, actor.id, item.slot)
             if old is not None:
                 old.stowed = True

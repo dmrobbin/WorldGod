@@ -56,12 +56,27 @@
       '<small class="reason" id="' + id + '">' + esc(reason) + '</small>';
   }
 
+  // A ring or a bracelet fits more than one slot (the engine's `fits`): the player says which it goes in. A piece with one slot needs no choice.
+  const fitsOf = p => (p && p.fits && p.fits.length ? p.fits : p ? [p.slot] : []);
+  const wornIn = slot => { const s = data && data.slots.find(x => x.slot === slot); return s ? s.worn : null; };
+  const stowedOf = c => (c && c.kind === 'piece' && data) ? data.stowed.find(x => x.id === c.id) : null;
+  // The slot a chosen piece would go in: the one the player picked, else the one free slot it fits, else (both full) none yet.
+  function targetOf(c) {
+    const p = stowedOf(c);
+    if (!p) return null;
+    const fits = fitsOf(p);
+    if (fits.length < 2) return p.slot;
+    if (c.target && fits.includes(c.target)) return c.target;
+    return fits.find(f => !wornIn(f)) || null;
+  }
   function slotOf(c) {
     if (!c || !data) return null;
     if (c.kind === 'slot') return c.slot;
-    const p = data.stowed.find(x => x.id === c.id);
-    return p ? p.slot : null;
+    const p = stowedOf(c);
+    return p ? (targetOf(c) || p.slot) : null;
   }
+  // The slot box that shows as chosen: none while the player still has to say which of two full slots the piece replaces.
+  const pressedSlot = c => (c && c.kind === 'piece' && stowedOf(c) && !targetOf(c)) ? null : slotOf(c);
 
   // ---- The paper doll: a figure in the middle, the body slots round it with a leader line to each body point, the accessories in a
   // column on the right. Every position lives in BOX, in one place. The stage is a 740 x 600 space; the figure is drawn 160 x 360 at
@@ -151,7 +166,7 @@
     const w = s.worn;
     const wanted = !w && s.wanted;
     return '<button type="button" class="eq-slot pd-box' + (w ? '' : ' eq-empty') + (wanted ? ' wanted' : '') + '" style="' + boxStyle(s.slot) +
-      '" data-slot-key="' + esc(s.slot) + '" data-fkey="es-' + esc(s.slot) + '" aria-pressed="' + (slotOf(chosen) === s.slot ? 'true' : 'false') +
+      '" data-slot-key="' + esc(s.slot) + '" data-fkey="es-' + esc(s.slot) + '" aria-pressed="' + (pressedSlot(chosen) === s.slot ? 'true' : 'false') +
       '" aria-label="' + esc(ariaSlot(s)) + '">' +
       '<span class="eq-top"><span class="lab">' + esc(labelOf(s)) + '</span>' + (wanted ? WG.tag('Wanted') : '') + '</span>' +
       (w ? '<b>' + pieceName(w) + '</b>' : '<small>Empty</small>') + '</button>';
@@ -194,7 +209,7 @@
     const on = chosen && chosen.kind === 'piece' && chosen.id === p.id;
     return '<li><button type="button" class="row-btn no-icon' + (on ? ' chosen' : '') + '" data-stowed="' + esc(p.id) + '" data-fkey="st-' + esc(p.id) +
       '" aria-pressed="' + (on ? 'true' : 'false') + '"><span class="t"><b>' + nameOf(p) + '</b><small>' +
-      esc(WG.pretty(p.slot)) + (kindOf(p) ? ' · ' + esc(kindOf(p)) : '') + ' · ' + esc(noteOf(p)) + (p.bonus ? ' · ' + bonusText(p.bonus) : '') + ' · ' + esc(p.condition_label || '') + '</small>' +
+      esc(fitsOf(p).length > 1 ? fitsOf(p).map(WG.pretty).join(' or ') : WG.pretty(p.slot)) + (kindOf(p) ? ' · ' + esc(kindOf(p)) : '') + ' · ' + esc(noteOf(p)) + (p.bonus ? ' · ' + bonusText(p.bonus) : '') + ' · ' + esc(p.condition_label || '') + '</small>' +
       (p.usable ? '' : '<small class="reason">' + esc(p.note || 'Cannot be used yet') + '</small>') +
       '</span><span class="go">Compare</span></button></li>';
   }
@@ -217,7 +232,7 @@
     if (!piece) {
       const fits = s.options.map(o => '<li class="row-plain stack"><span class="t"><b>' + nameOf(o) + '</b><small>' +
         esc(noteOf(o)) + (o.change ? ' · ' + esc(o.change.text) : '') + '</small></span><div class="row-line">' +
-        '<button type="button" class="btn sm" data-compare="' + esc(o.id) + '" data-fkey="cp-' + esc(o.id) + '">Compare</button></div></li>').join('');
+        '<button type="button" class="btn sm" data-compare="' + esc(o.id) + '" data-into="' + esc(s.slot) + '" data-fkey="cp-' + esc(o.id) + '">Compare</button></div></li>').join('');
       return '<section class="window cool compare-card" aria-labelledby="equipCmpH"><div class="in">' +
         '<h3 class="window-head" id="equipCmpH" tabindex="-1">' + esc(s.label) + '</h3><div class="window-body">' +
         '<div class="cmp-pieces one"><div><span class="lab">Worn now</span>' + now + '</div></div>' +
@@ -229,6 +244,8 @@
         '<div class="cmp-acts"><button type="button" class="btn quiet" data-keep data-fkey="close">Close</button></div>' +
         '</div></div></section>';
     }
+    const fits = fitsOf(piece);
+    if (fits.length > 1 && !targetOf(chosen)) return chooseSlotHtml(piece, fits);
     const opt = s.options.find(o => o.id === piece.id);
     const change = opt && opt.change;
     const cls = !change ? 'same' : change.amount > 0 ? 'up' : change.amount < 0 ? 'down' : 'same';
@@ -241,12 +258,39 @@
       (opt && opt.changes && opt.changes.length ? changesTable('Changes if you equip ' + piece.name, opt.changes)
         : (change ? '<p class="cmp-change"><span class="delta ' + cls + '">' + esc(change.text) + '</span></p>' : '')) +
       (opt && opt.proficiency ? '<p class="cmp-prof"><span class="lab">Proficiency</span> ' + esc(opt.proficiency.label) + '</p>' : '') +
+      (fits.length > 1 ? slotPickHtml(piece, fits, s.slot) : '') +
       (worn ? '<p class="hint">' + pieceName(worn) + ' goes into your pack, stowed.</p>' : '') +
       (opt && opt.also_takes_off ? '<p class="hint">Both hands are needed: ' + esc(opt.also_takes_off) + ' goes into your pack too.</p>' : '') +
       '<div class="cmp-acts">' +
-      act('Equip', 'btn primary', 'data-equip="' + esc(piece.id) + '"', !reason, reason, 'eq-' + piece.id) +
+      act('Equip', 'btn primary', 'data-equip="' + esc(piece.id) + '"' + (fits.length > 1 ? ' data-into="' + esc(s.slot) + '"' : ''), !reason, reason, 'eq-' + piece.id) +
       act('Keep stowed', 'btn quiet', 'data-keep', true, '', 'keep-' + piece.id) +
       '</div></div></div></section>';
+  }
+
+  const slotName = k => LABEL[k] || WG.pretty(k);
+  // Both slots a ring or a bracelet fits are full: ask which piece it replaces, as two buttons that show what is worn, and Cancel. Nothing is changed until one is chosen.
+  function chooseSlotHtml(piece, fits) {
+    const rows = fits.map(f => {
+      const w = wornIn(f);
+      return '<li><button type="button" class="row-btn no-icon" data-target="' + esc(f) + '" data-fkey="tg-' + esc(f) + '"><span class="t"><b>' + esc(slotName(f)) + ': ' +
+        (w ? nameOf(w) : 'Empty') + '</b>' + (w ? '<small>' + esc(noteOf(w)) + ' · ' + bonusText(w.bonus) + '</small>' + traitOf(w) : '') +
+        '</span><span class="go">Replace</span></button></li>';
+    }).join('');
+    return '<section class="window cool compare-card" aria-labelledby="equipCmpH"><div class="in">' +
+      '<h3 class="window-head" id="equipCmpH" tabindex="-1">Which to replace? <span class="r">' + esc(piece.name) + '</span></h3><div class="window-body">' +
+      '<div class="cmp-pieces one"><div><span class="lab">New</span><b>' + nameOf(piece) + '</b><small>' + esc(kindOf(piece)) + '</small><small>' + esc(noteOf(piece)) + '</small>' + traitOf(piece) + '</div></div>' +
+      '<p class="hint">Both ' + esc(fits.map(slotName).join(' and ')) + ' slots are full. Choose the piece ' + esc(piece.name) + ' takes the place of; it goes into your pack.</p>' +
+      '<ul class="rows" aria-label="Pieces it can replace">' + rows + '</ul>' +
+      '<div class="cmp-acts"><button type="button" class="btn quiet" data-keep data-fkey="cancel-' + esc(piece.id) + '">Cancel</button></div>' +
+      '</div></div></section>';
+  }
+  // Where the piece goes, in the compare card: one button for each slot it fits, with what is worn there; the chosen one is pressed.
+  function slotPickHtml(piece, fits, now) {
+    return '<div class="slot-pick" role="group" aria-label="Put ' + esc(piece.name) + ' in"><span class="lab">Put it in</span>' + fits.map(f => {
+      const w = wornIn(f);
+      return '<button type="button" class="btn sm' + (f === now ? '' : ' quiet') + '" data-target="' + esc(f) + '" data-fkey="tg-' + esc(f) + '" aria-pressed="' + (f === now ? 'true' : 'false') + '">' +
+        esc(slotName(f)) + ' · ' + (w ? nameOf(w) : 'Empty') + '</button>';
+    }).join('') + '</div>';
   }
 
   function draw() {
@@ -299,9 +343,9 @@
   }
 
   // Equip, Take off: the engine does it (an instant action); its words, or its refusal, are said in the window.
-  async function change(btn, action, target) {
+  async function change(btn, action, target, choices) {
     btn.setAttribute('aria-busy', 'true');
-    const r = await WG.interactNow(action, target);
+    const r = await WG.interactNow(action, target, choices);
     const msg = $('equipMsg');
     msg.textContent = r.ok ? r.text : r.error;
     msg.className = 'msg ' + (r.ok ? 'good' : 'bad');
@@ -314,9 +358,14 @@
     const b = e.target.closest('button');
     if (!b || b.getAttribute('aria-disabled') === 'true' || b.getAttribute('aria-busy') === 'true') return;
     if (b.dataset.slotKey) { chosen = {kind: 'slot', slot: b.dataset.slotKey}; draw(); focusCompare(); return; }
-    if (b.dataset.stowed) { chosen = {kind: 'piece', id: b.dataset.stowed}; draw(); focusCompare(); return; }
-    if (b.dataset.compare) { chosen = {kind: 'piece', id: b.dataset.compare}; draw(); focusCompare(); return; }
-    if (b.dataset.equip) { change(b, 'equip_piece', b.dataset.equip); return; }
+    if (b.dataset.stowed) {   // a worn slot chosen first, then a stowed ring it fits: the ring is meant for that slot
+      const p = data && data.stowed.find(x => x.id === b.dataset.stowed);
+      const into = chosen && chosen.kind === 'slot' && p && fitsOf(p).length > 1 && fitsOf(p).includes(chosen.slot) ? chosen.slot : null;
+      chosen = {kind: 'piece', id: b.dataset.stowed, target: into}; draw(); focusCompare(); return;
+    }
+    if (b.dataset.compare) { chosen = {kind: 'piece', id: b.dataset.compare, target: b.dataset.into || null}; draw(); focusCompare(); return; }
+    if (b.dataset.target) { if (chosen && chosen.kind === 'piece') { chosen.target = b.dataset.target; draw(); focusCompare(); } return; }
+    if (b.dataset.equip) { change(b, 'equip_piece', b.dataset.equip, b.dataset.into ? {slot: b.dataset.into} : undefined); return; }
     if (b.dataset.takeoff) { change(b, 'stow_piece', b.dataset.takeoff); return; }
     if (b.hasAttribute('data-keep')) { chosen = null; draw(); return; }
     if (b.dataset.step) {

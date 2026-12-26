@@ -133,6 +133,21 @@ def fit_slot(world, person, item: Gear) -> str:
     return min(order, key=lambda s: (value(world, taken[s]), order.index(s)))
 
 
+def slot_refusal(world, person, item, slot: str) -> str:
+    """Why a piece cannot be worn in the slot the player named, or ''. Only a piece that fits several slots (a ring or a bracelet: either ring slot) may be put
+    where the player says; any other slot, or a piece with just one, is refused."""
+    if item is None:
+        return "that piece is not here"
+    fits = fit_slots(world.content, item.category)
+    if slot in fits:
+        return ""
+    name = label(item)
+    where = slot.replace("_", " ")
+    if len(fits) < 2:
+        return f"{name} is worn in the {fits[0].replace('_', ' ')} slot only, not the {where}"
+    return f"{name} can be worn in {' or '.join(s.replace('_', ' ') for s in fits)}, not the {where}"
+
+
 def adopt_names(world, content) -> None:
     """Bring a carried world's gear types up to the current names and traits (docs/EQUIPMENT_FULL_LIST.md, E7). A save keeps the ids it has, so every piece still
     loads; the types it carries gain the label, trait, effect and slots the current content gives them, the new types are added, and a piece takes the

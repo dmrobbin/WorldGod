@@ -482,6 +482,11 @@ def interact(player_id: str, action_id: str, target_id, choices: dict | None = N
         raise ValueError("that takes time: choose it as an action instead")
     if not entry["eligible"]:
         raise ValueError(entry["reason"] or "that cannot be done now")
+    if action_id == "equip_piece" and (choices or {}).get("slot"):   # the slot the player named must be one the piece fits (a ring or a bracelet: either ring slot)
+        from .gear import slot_refusal
+        reason = slot_refusal(world, person, world.gear.get(target_id), choices["slot"])
+        if reason:
+            raise ValueError(reason)
     _touch(player_id)
     intent = Intent(actor_id=person_id, kind="action", action_id=action_id, target_id=target_id, timestamp=0.5, source="player",
                     player_id=player_id, payload={"choices": dict(choices or {})})

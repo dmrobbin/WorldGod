@@ -17,7 +17,7 @@ import dataclasses
 
 from . import costs, journal
 from .combat import STATS, combatant_of_person
-from .gear import category_info, family_of, fit_slot, hands_blocked, hands_of, label, proficiency, stash_items, value, wear_slots, weight_of, worn, worn_items
+from .gear import category_info, family_of, fit_slots, hands_blocked, hands_of, label, proficiency, stash_items, value, wear_slots, weight_of, worn, worn_items
 
 
 CONDITION_LABELS = {"sound": "In good order", "with the smith": "With the smith", "ready to collect": "Ready to collect"}   # gear does not wear out yet
@@ -67,7 +67,7 @@ def piece(world, content, person, item) -> dict:
             "proficiency": round(prof, 2), "bonus": bonus, "usable": prof > 0, "note": note,
             "family": family_of(content, item.category), "weight": weight_of(content, item.category), "hands": hands_of(content, item.category),
             "family_label": _family_label(content, item.category), "weight_label": _weight_label(content, item.category),
-            "trait": content.config["gear"]["categories"].get(item.category, {}).get("trait", "")}
+            "trait": content.config["gear"]["categories"].get(item.category, {}).get("trait", ""), "fits": fit_slots(content, item.category)}
 
 
 def _numbers(fighter) -> dict:
@@ -76,7 +76,7 @@ def _numbers(fighter) -> dict:
     return out
 
 
-def _fighter_if(world, person, put_on: str | None, take_off: list) -> dict:
+def _fighter_if(world, person, put_on: str | None, take_off: list, slot: str | None = None) -> dict:
     """The fighter's numbers as if this piece were put on (and these taken off), without touching the world: the gear table of a shallow copy of
     the world is changed, never the real one."""
     clone = copy.copy(world)
@@ -84,7 +84,7 @@ def _fighter_if(world, person, put_on: str | None, take_off: list) -> dict:
     for gid in take_off:
         clone.gear[gid] = dataclasses.replace(world.gear[gid], stowed=True)
     if put_on is not None:
-        clone.gear[put_on] = dataclasses.replace(world.gear[put_on], stowed=False)
+        clone.gear[put_on] = dataclasses.replace(world.gear[put_on], stowed=False, **({"slot": slot} if slot else {}))
     return _numbers(combatant_of_person(clone, person))
 
 
@@ -163,7 +163,7 @@ def view(world, content, person, fighting: bool = False) -> dict:
         options = []
         for row in stowed_rows:
             item = world.gear[row["id"]]
-            if fit_slot(world, person, item) != slot:   # a ring or a bracelet is offered where it would go: a free ring slot, else the lesser ring's
+            if slot not in fit_slots(content, item.category):   # a ring or a bracelet is offered in each ring slot it fits: the player picks which it goes in
                 continue
             row = {**row, "slot": slot}
             gone = [current["id"]] if current is not None else []
@@ -171,7 +171,7 @@ def view(world, content, person, fighting: bool = False) -> dict:
             other = worn(world, person.id, "left_hand") if (row["hands"] >= 2 and slot == "right_hand") else None   # a two-hander puts the left hand's piece away
             if other is not None:
                 gone.append(other.id)
-            opt = {**row, "change": _change(row, current), "changes": _table(now, _fighter_if(world, person, row["id"], gone), _primary(row)),
+            opt = {**row, "change": _change(row, current), "changes": _table(now, _fighter_if(world, person, row["id"], gone, slot), _primary(row)),
                    "blocked": blocked, "also_takes_off": label(other) if other is not None else ""}
             opt["proficiency"] = _proficiency(current, row)
             opt["proficiency_value"] = row["proficiency"]

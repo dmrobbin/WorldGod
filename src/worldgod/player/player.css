@@ -915,6 +915,9 @@ details.sec > summary:focus-visible { outline: 2px solid var(--accent); outline-
 .cmp-acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
 .cmp-acts .reason { width: 100%; }
 .cmp-acts .btn { min-width: 9rem; }
+.slot-pick { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+.slot-pick .lab { flex: 0 0 auto; }
+.slot-pick .btn[aria-pressed="true"] { border-color: var(--accent); background: var(--hover); box-shadow: inset 0 -3px 0 var(--accent); }
 .not-safe p { max-width: 60ch; }
 @media (max-width: 760px) {
   .eq-layout { grid-template-columns: minmax(0, 1fr); }
