@@ -98,13 +98,15 @@ def test_becoming_a_halberdier_gives_the_core_passive(content):
     assert core_of(content, "halberdier") in person.skills
 
 
-def test_the_core_passive_is_forgotten_when_leaving_the_class(content):
+def test_the_core_passive_stays_but_is_greyed_out_when_leaving_the_line(content):
+    from worldgod.skills import in_tree
     world = fresh(content)
     person = ready_for(world, content, villager(world), "halberdier")
     change_class(world, content, person, "halberdier", 1)
     change_class(world, content, person, "duelist", 2)
-    kept = content.skills[core_of(content, "halberdier")].get("role") == "core"
-    assert (core_of(content, "halberdier") in person.skills) == kept  # core is kept, specialty is forgotten
+    assert core_of(content, "halberdier") in person.skills  # G13: nothing is forgotten
+    core = content.skills[core_of(content, "halberdier")].get("role") == "core"
+    assert in_tree(content, person.cls, core_of(content, "halberdier")) == core  # a core skill works in the new line; a specialty is greyed out
 
 
 def test_the_family_skills_are_learned_as_the_person_levels(content):

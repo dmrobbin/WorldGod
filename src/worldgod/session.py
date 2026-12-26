@@ -1051,27 +1051,36 @@ CASTE_LABELS = {"noble": "Noble", "laborer": "Labor", "combat": "Combat"}
 
 
 def skill_browse(caste: str | None = None, tier: str | None = None, cls: str | None = None,
-                 skill: str | None = None) -> dict:
+                 skill: str | None = None, player_id: str | None = None) -> dict:
     """The skill book, one step at a time: the castes; then a caste's tiers; then a tier's classes; then a class's
-    skills (its family's shared spine and its own branch); then one skill's details."""
+    skills (its family's shared spine and its own branch); then one skill's details. With a player (`player_id`) whose character is in play, a skill the
+    character holds says so (`held`), and one greyed out by another line says why (`unmet`, G13)."""
     from . import skilltree
     from .content import load_content
     from pathlib import Path
     world, content = current()
     if content is None:
         content = load_content(Path(__file__).resolve().parents[2] / 'content')
+    person = world.npcs.get(_state["characters"].get(player_id)) if world is not None and player_id else None
+
+    def mark(node: dict) -> dict:
+        if person is None or node["id"] not in person.skills:
+            return node
+        from .skills import in_tree, tree_line
+        return {**node, "held": True, **({} if in_tree(content, person.cls, node["id"]) else {"unmet": tree_line(content, node["id"])})}
     if skill is not None:
         spec = content.skills.get(skill)
         if spec is None:
             raise ValueError(f"there is no skill called {skill}")
-        return {"skill": skilltree._node(content, skill, spec)}
+        return {"skill": mark(skilltree._node(content, skill, spec))}
     if cls is not None:
         if cls not in content.classes:
             raise ValueError(f"there is no class called {cls}")
         family = content.classes[cls].get("family", "")
         branch = skilltree.class_branch(content, cls)
+        branch = {**branch, "clusters": [{**c, "nodes": [mark(n) for n in c["nodes"]]} for c in branch["clusters"]]}
         return {"class": {"id": cls, "label": branch["label"], "tier": branch["tier"], "family": family,
-                          "spine": skilltree.spine(content, family), "branch": branch}}
+                          "spine": [mark(n) for n in skilltree.spine(content, family)], "branch": branch}}
     if caste is not None and tier is not None:
         classes = [{"id": cid, "label": title_case(cid), "family": c.get("family", "")}
                    for cid, c in sorted(content.classes.items())
@@ -1125,7 +1134,7 @@ def tree_view(player_id: str) -> dict:
     spine = [{**n, **skilltree._state_of(world, content, person, n, set(person.skills), {})}
              for n in skilltree.spine(content, family)]
     branch = skilltree.annotate(world, content, person, skilltree.class_branch(content, person.cls))
-    return {"tree": {"family": family, "spine": spine, "branch": branch,
+    return {"tree": {"family": family, "spine": spine, "branch": branch, "other": skilltree.other_lines(world, content, person),
                      "progress": skilltree.progress(person)}}
 
 

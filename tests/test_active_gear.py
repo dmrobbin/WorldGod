@@ -20,6 +20,7 @@ def content():
 def knight(content, seed="active-gear"):
     world = build_world(content, seed)
     person = next(iter(world.npcs.values()))
+    person.cls = "sentinel"   # G13: a skill works only in its own line
     person.skills = ["sentinels_bash"]
     person.inventory = {}
     return world, person

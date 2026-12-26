@@ -316,3 +316,62 @@ What can run at once: T2 to T4 are one thread; T6 to T11 can be built in paralle
   given.
 - The wording of "knocked down" and of a few trees' descriptions against what the engine does.
 - The Phalanx draft: I took it as written and have not checked it against the Pikeman tree's numbers.
+
+## 12. Build log
+
+### T0 Baseline (2026-12-26, done)
+
+- `tests/balance/before_g14_classes.json`: the per-class snapshot (225 rows: every class at levels 1, 10 and 30), made with `tests/balance/g11_baseline.py snapshot`. T5 (the rename) is held to it with ids mapped.
+- `tests/balance/before_g14_classmix_{demo,alpha,beta}.json`: 100 days with `tests/balance/class_report.py`, from the content as it stood at 31a3767. Day 0 to day 100, combat people: demo 244 to 290, alpha 244 to 309, beta 245 to 338; deaths 114, 109, 113; famine events 7, 36, 41; brood creatures 5 to 40, 40, 41 (brood power 83 to 856, 84 to 895, 84 to 833); book holders at day 100: 15, 14, 16. Class mix on demo: swordsman 52 to 57, pikeman 47 to 65, brawler 33 to 58, sentinel 40 flat, blademaster 15, shieldwall 15, halberdier 14 flat. **No skirmisher, duelist, reaver, warder or enchanter is among the fourteen most common classes at day 0 or day 100 on any seed** (the report lists only the top fourteen; I did not read days 1 to 99), and conjurers are among them only on alpha at day 0 (10) and beta at day 100 (8). The report counts the top 14 classes and the total deaths; it does not split deaths by class, which T24 needs: I will add that to `class_report.py` before the bar run.
+- Duplicated labels in the content at the start: 29 (before T1).
+
+### T1 The name test (2026-12-26, done)
+
+- `tests/test_k1_move_names.py`: `label_collisions` and four tests. Labels are compared as a player would tell them apart (case, "&" and punctuation do not make a different name). The declared exceptions live in `content/config.yaml` under `skills.shared_labels` with a cap and a reason: Spell Book (12) and Spell Focus (12) (the same skill on each caster class), Enhance (2) and Proclaim Heir (2) (the same move for two classes), Smite (2) (Daryl's exception for the two Clerics; no Smite exists in content yet).
+- **Renamed (the older id keeps the name; "older" is the commit that first added the id, `git log -S`).** Every skill was added in 68c86eb and every spell and `*_identity` skill in f6ccb28, so the identity skills and the spells are the newer. Where two skills were added together (the last five rows) the class-specific one is renamed and the family or core one keeps its name:
+
+| Id | Was | Now | Why |
+|---|---|---|---|
+| skill spellbinder_identity | Binding Word | Hushing Blows | the spell and the passive keep the design names |
+| skill binding_word (passive) | Binding Word | Tightened Bonds | the design's level-1 Spellbinder passive; the spell Binding Word keeps its name |
+| skill binding_pact (passive) | Binding Pact | Pledge Keeper | the spell Binding Pact keeps its name (the design has Master Binding at level 25; not mapped) |
+| skill silver_chains (passive) | Silver Chains | Silver Tongue | the spell Silver Chains keeps its name (see the clash below) |
+| skill mirror_image (passive) | Mirror Image | Unnoticed | the design's Illusionist level-10 passive; the spell Mirror Image keeps its name |
+| skill false_path (passive) | False Path | Misdirection | the design's Illusionist level-25 passive; the spell False Path keeps its name |
+| skill rune_ward (passive) | Rune Ward | Rune Guard | the spell Rune Ward keeps its name |
+| skill stone_skin (passive) | Stone Skin | Tempered Hide | the spell Stone Skin keeps its name |
+| skill warding_circle (passive) | Warding Circle | Shielding Presence | the spell Warding Circle keeps its name (see the clash below) |
+| skill sovereign_ward (passive) | Sovereign Ward | Sovereign Guard | the spell Sovereign Ward keeps its name; "Sovereign Bulwark" is already the level-44 passive |
+| skill void_veil (passive) | Void Veil | Void Step | the design's Voidweaver level-10 passive; the spell Void Veil keeps its name |
+| skill enchanters_hymn (passive) | Enchanter's Hymn | Hymnist's Voice | the spell Enchanter's Hymn keeps its name |
+| skill sweet_offer (passive) | Sweet Offer | Sweet Talk | the spell Sweet Offer keeps its name |
+| skill spellblade_identity | Blade and Spell | Spellsteel | the design's level-1 passive Blade and Spell stays on the `blade_and_spell` skill |
+| skill titan_identity | Colossus | Titanic Strength | |
+| skill duelist_identity | Feint | Rattling Blows | the Fencing Master's active Feint keeps its name |
+| skill skirmisher_identity | Hit and Run | Slip Away | |
+| skill shadow_lord_identity | Lord of Shadow | Dread Presence | |
+| skill illusionist_identity | Phantasm | Phantom Force | the design's passive Phantasm stays on the `phantasm` skill |
+| skill fencing_master_identity | Riposte | Sapping Blows | |
+| skill ward_knight_identity | Warden's Oath | Knight's Resolve | the design's passive Warden's Oath stays on `wardens_oath` |
+| skill priests_devotion | Devotion | Sacred Duty | "Devotion" belongs to the Cleric's mechanic; the core `devotion` is now "Piety" |
+| skill devotion (core, faith family) | Devotion | Piety | frees "Devotion" for the Cleric signature |
+| skill courtiers_manners | Courtly Manners | Court Manners | |
+| skill royal_kind_word | Kind Word | Royal Kindness | |
+| skill pages_quick_hands | Quick Hands | Page's Hands | |
+| skill shrine_vigil | Vigil | Shrine Vigil | |
+
+  **First pass versus now (2026-12-26 review).** The first pass renamed the twelve *spells* because the older id was the passive. The design names those as spells (Binding Word, Silver Chains, Binding Pact, Mirror Image, False Path, Rune Ward, Stone Skin, Sovereign Ward, Void Veil, Enchanter's Hymn, Sweet Offer, Warding Circle), so each spell is back to its own name and the passive was renamed instead; the design's own passive names were used where the design already renamed that passive. "Priestly Devotion" became "Sacred Duty" so no two faith labels are near-identical.
+  **Two clashes inside the design itself** (decide when T15 and T16 are built): Silver Chains is both a Spellbinder passive (level 18) and a spell; Warding Circle is a Warder passive (level 15) and a heal spell that moves to the Cleric. The spell holds the name for now; the passive is "Silver Tongue" and "Shielding Presence" until the design is settled.
+  Only labels changed; no id changed, so no save, test or action is touched. Checked by script: no label is held twice except the declared shared labels (Spell Book, Spell Focus, Enhance, Proclaim Heir, Smite).
+- **A thing to know for T21:** the Cleric's starred Devotion skill takes the name "Devotion" (the mechanic); the old core skill is "Piety".
+
+### G13 (2026-12-26, built; T2 to T4 in one pass because they share the same few functions)
+
+- **Model** (`skills.py`): `tree_root` (the basic class, cached per content), `is_core` (`role: core`, or a monster skill), `skill_line`, `in_tree(content, cls, sid)`, `line_label`, `tree_line`. A skill works in a class when it is core, or its class grows from the same basic class, or it is a family skill and the class has that family. Today's 592 class skills, 52 specialty family skills and 4 with both are all resolved; the 55 `role: core` skills and 317 monster skills are always on.
+- **Greying:** `usable_now` gains the line check (it feeds passives, `skill_actions` and the fight menu); `unmet_line` gives the reason ("Needs the Swordsman line." or, for a family skill, "Needs a martial class."); `combat.combatant_of_person` locks the move with that reason; `skill_rank.passives_of` marks a passive of another line with `unmet`.
+- **Keep:** `change_class` no longer calls `forget_specialties` (kept as a function that returns an empty list); nothing is forgotten, so upgrades and everything else wait for a return.
+- **Screens:** the Skills window lists "From other lines" (a group per line, each skill "off" with its reason); the Skill book marks a skill the character holds and says when it is off (`skill_browse(..., player_id)`, `/api/skills/browse?player=`); the class card says what the change greys out and what it wakes (`progression.skill_changes`, sent as `skills` on the preview); the fight menu greys a move of another line with the line it needs; the designer's and builder's help texts and `docs/CLASS_DESIGN_GUIDE.md` now say what core and specialty mean.
+- **Fight list (review fix):** a skill of another line is left out of the fight menu and out of the tab counts; the menu says "N skills from other lines are off. See Skills (K)." in one quiet line under the list (`seat.off_line`). A passive that is off is left out of the list too (`skill_rank.passives_of`). A skill locked for gear or weapon reasons still shows greyed with its reason.
+- **Tests:** `tests/test_g13_tree_rule.py` (16); three tests that asserted forgetting were rewritten (`test_progression`, `test_advanced_classes`, `test_arcane_family`); `test_active_gear` and `test_skill_rank` name the line the skill needs. The full suite (RUN_SLOW=1, 15 shards) passes except `test_adventuring::test_a_full_age_with_guilds_and_adventurers_keeps_every_ledger`, which fails the same way at 31a3767 (checked in a clean worktree) and is not touched here.
+- **Digests:** the age (`8593e12ab44f1e02` to `234f432e4d662ddc`) and the LOD day (`904d5f8eb739744b` to `fee48ebd5623c0a5`) moved; the scripted dungeon and the wild did not. The age moved by **text only** (T1: a priest's "draws on Devotion" is now "draws on Priestly Devotion"; the world state hash `599ece31497a2dc8` is the same before and after, and G13 does not move the age at all). The LOD day moved by T1 (`b6bd541abbc7c210` with T1 alone) and then by G13 as **new text lines only**: the militia draft sets a commoner's class directly (`rules.py`, `target.cls = MILITIA_CLASS`, not `change_class`), so a recruit now keeps their villager skills greyed out and ten lines "X lets go of Stubborn" or "of Market Sense" appear in the day; the npc power, xp, wealth, class and level of every person are identical with and without G13 (compared). CPython 3.13 and PyPy agree on the LOD value.
+- **Consequences to know:** (1) a person who advances inside a line (a Swordsman who becomes a Blademaster) now **keeps every skill of the line**, where before the specialty skills were forgotten: a real power change for players and CPUs, small until class changes are common; (2) a person who returns to a line gets all of it back **at class level 1** (the skills they held, not the ones the level would give), as "kept for a return" asks; (3) the 52 family spine skills that are specialty grey out between families (martial and arcane), which is true to the rule and shows as "Martial skills" in the other-lines list; (4) a militia recruit loses the effect of their villager passives (Stubborn, Market Sense) where before they kept it; (5) the codex pages are static and cannot grey (there is no person), so nothing changed there.

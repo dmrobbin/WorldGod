@@ -80,7 +80,7 @@ def ability_ranks(world, person) -> dict:
 
 def passives_of(world, person) -> list[dict]:
     """The person's passive skills, and a monster's body parts, as rows: {"id", "label", "text", "on" (switched on), plus the rank fields}. Highest rank first."""
-    from .skills import replaced
+    from .skills import in_tree, replaced
     from . import monsters
     content = world.content
     gone = replaced(content, person)
@@ -88,6 +88,8 @@ def passives_of(world, person) -> list[dict]:
     for sid in person.skills:
         spec = content.skills.get(sid) or {}
         if spec.get("kind") != "passive" or sid in gone:
+            continue
+        if not in_tree(content, person.cls, sid):   # a passive of another line (G13) is off: not listed here (the seat counts it, the Skills window shows it)
             continue
         rows.append({"id": sid, "label": spec.get("label") or title_case(sid), "text": spec.get("description", ""), "on": sid in person.active_skills, **skill_rank(content, sid)})
     for slot, mid in (getattr(person, "mutations", None) or {}).items():

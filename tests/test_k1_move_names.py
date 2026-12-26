@@ -200,3 +200,47 @@ def test_no_class_skill_shares_an_ability_with_another_skill(base):
             users.setdefault(sk["ability"], []).append(sid)
     shared = {a: ids for a, ids in users.items() if len(ids) > 1 and any(base.skills[i].get("class") for i in ids)}
     assert shared == {}, shared
+
+
+# G14 T1: one name per skill, across every class skill and spell (docs/CLASS_TREES_G14.md section 5)
+
+def _norm(label: str) -> str:
+    """A label as a player would tell it apart: case, '&' and punctuation do not make a different name."""
+    import re
+    return re.sub(r"[^a-z0-9]+", " ", label.lower().replace("&", " and ")).strip()
+
+
+def label_collisions(content) -> dict:
+    """Every label two or more class skills or spells share, beyond what config `skills.shared_labels` allows. Monster skills are
+    not class skills (a monster's moves are checked by the path tests above); abilities are not named to the player when a skill gives them."""
+    holders: dict = {}
+    for sid, sk in content.skills.items():
+        if not sk.get("monster"):
+            holders.setdefault(_norm(sk.get("label", sid)), []).append("skill " + sid)
+    for sid, sp in content.spells.items():
+        holders.setdefault(_norm(sp["label"]), []).append("spell " + sid)
+    allowed = {_norm(e["label"]): int(e["max"]) for e in content.config["skills"].get("shared_labels", [])}
+    return {label: ids for label, ids in holders.items() if len(ids) > allowed.get(label, 1)}
+
+
+def test_every_class_skill_and_spell_has_its_own_name(base):
+    assert label_collisions(base) == {}
+
+
+def test_a_declared_shared_label_has_a_reason_and_a_cap(base):
+    for entry in base.config["skills"]["shared_labels"]:
+        assert entry["label"] and entry["why"] and int(entry["max"]) >= 2, entry
+
+
+def test_a_new_duplicate_is_caught_even_when_only_the_case_differs(content):
+    content.skills["twin_a"] = {"class": "swordsman", "level": 1, "kind": "passive", "label": "Hit And Run"}
+    found = label_collisions(content)
+    assert list(found) == ["hit and run"] and "skill twin_a" in found["hit and run"]
+
+
+def test_the_declared_exception_is_a_cap_not_a_licence(content):
+    for i in range(3):
+        content.skills[f"smite_{i}"] = {"class": "swordsman", "level": 1, "kind": "passive", "label": "Smite"}
+    assert "smite" in label_collisions(content)
+    del content.skills["smite_2"]
+    assert "smite" not in label_collisions(content)

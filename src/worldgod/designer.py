@@ -377,7 +377,7 @@ pre{margin:0;white-space:pre-wrap;word-break:break-word;font:12.5px/1.5 ui-monos
           <input type="number" min="0" step="1" data-key="mp"></label>
         <label class="f" title="The gear that must be worn for the skill to work. Any: no condition. None: no gear needed at all. Focus: a staff or an orb. Light weapon, shield and heavy armour: the wearer must have that kind of gear on.">Gear condition <span class="hint">What must be worn for it to work</span>
           <select data-key="gear" data-options="gear"></select></label>
-        <label class="f" title="Specialty: forgotten when a person changes class. Core: kept through a class change. Family skills are core; a class's own skills are usually specialties.">Role <span class="hint">Core is kept on a class change</span>
+        <label class="f" title="Specialty: works only in its own line (the basic class and the classes that grow from it); in another line it stays in the book, greyed out, and wakes if the person returns. Core: works in every line. Family skills are core; a class's own skills are usually specialties.">Role <span class="hint">Core works in every line</span>
           <select data-key="role" data-options="roles"></select></label>
         <label class="f wide" title="The skill this one replaces once it is learned. The base skill stops applying and only this version counts. Used for II and III versions, so a person never has two of the same skill at once.">Upgrade of <span class="hint">The base skill this replaces once learned</span>
           <input data-key="upgrade_of" list="dl-skills" autocomplete="off" placeholder="firebolt"></label>

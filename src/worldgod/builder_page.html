@@ -400,7 +400,7 @@
     const skills = c.skills.length
       ? c.skills.map((sk) => `<li class="skill-row${sk.kept ? " kept" : ""}">
           <span class="lv">Lv ${esc(sk.level)}</span>
-          <div><b>${esc(sk.label)}</b> <span class="pill">${esc(title(sk.kind))}</span>${sk.choice ? `<span class="pill">Choice</span>` : ""}${sk.kept ? `<span class="pill kept">Kept on reclass</span>` : ""}
+          <div><b>${esc(sk.label)}</b> <span class="pill">${esc(title(sk.kind))}</span>${sk.choice ? `<span class="pill">Choice</span>` : ""}${sk.kept ? `<span class="pill kept">Works in every line</span>` : ""}
             <p class="muted">${esc(sk.description)}</p>
             ${sk.effects.length ? `<ul>${sk.effects.map((e) => `<li>${esc(e)}</li>`).join("")}</ul>` : ""}
           </div></li>`).join("")
@@ -561,7 +561,7 @@
       ? `<div class="skill-chips">${ids.map((id) => {
           const k = index[id] || {};
           const learned = k.learned_at !== undefined && k.learned_at !== null ? `<span class="muted"> · Lv ${k.learned_at}</span>` : "";
-          return `<button type="button" class="skill-chip${k.kept ? " kept" : ""}" data-skill="${esc(id)}" title="${k.kept ? "Kept on reclass" : "Lost on reclass"}">${esc(k.label || title(id))}${learned}${k.kept ? ` <span class="pill kept">Kept</span>` : ""}</button>`;
+          return `<button type="button" class="skill-chip${k.kept ? " kept" : ""}" data-skill="${esc(id)}" title="${k.kept ? "Works in every line" : "Greyed out in another line, kept for a return"}">${esc(k.label || title(id))}${learned}${k.kept ? ` <span class="pill kept">Core</span>` : ""}</button>`;
         }).join("")}</div>`
       : `<p class="muted">No skills yet. They come with levels and choices.</p>`;
     const sp = s.data.spells || { picks: 0, focus_picks: 0 };

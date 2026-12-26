@@ -750,6 +750,9 @@
     const longest = pop.rows.reduce((m, r) => Math.max(m, r.rank ? String(r.rank).length : 0), 2);
     $('cpList').style.setProperty('--chipn', longest);
     $('cpList').innerHTML = pop.rows.length ? pop.rows.map(popRowHtml).join('') : '<p class="cp-empty">' + esc(skills ? EMPTY[kind][popPrefs.tab] || EMPTY[kind].all : 'Nothing to use.') + '</p>';
+    const offLine = skills && waitView ? Number(waitView.off_line) || 0 : 0;   // skills of another line are off and not listed (G13): one quiet line says so
+    $('cpOff').hidden = !offLine;
+    $('cpOff').textContent = offLine ? (offLine === 1 ? '1 skill from another line is off.' : offLine + ' skills from other lines are off.') + ' See Skills (K).' : '';
     $('cpFoot').textContent = skills ? 'Click a skill to use it on ' + targetName() + ' · Up and Down move · Esc closes' : 'Click an item to use it · Esc closes';
     placePop();
     if (focused) { const again = [...$('cpList').querySelectorAll('.cp-row')].find(b => b.dataset.rid === focused); if (again) again.focus({preventScroll: true}); }

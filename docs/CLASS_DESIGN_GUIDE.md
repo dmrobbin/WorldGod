@@ -188,7 +188,7 @@ An effect is a key and a value. The value is a **share**: 0.05 means 5%. Passive
 ### Role
 
 - **Core**: kept through a class change. Family skills are core.
-- **Specialty** (the default): forgotten when the person changes class.
+- **Specialty** (the default): works only in its own line (G13). In another line it stays in the book, greyed out, its passive off and its move locked, and it wakes if the person returns.
 
 ### Structure fields
 
@@ -268,7 +268,7 @@ existing archetype (see the designer's list). A new archetype is a separate piec
 
 - **Changing class**: a person may move into a class whose prerequisites they meet, and whose trainer exists if it is
   advanced or epic. Training costs coin.
-- **Core skills are kept, specialties forgotten.** Stats keep 5% of their prior value.
+- **Every skill is kept (G13); specialties of another line are greyed out.** Stats keep 5% of their prior value.
 - **Legacy**: each reclass into a family adds one legacy level to that family, for everyone who has changed class
   into it. Legacy adds to attack and strength in fights.
 - **Death in a fight**: a fallen fighter has a 1-in-3 chance of dying if they have never reclassed. Each reclass lowers

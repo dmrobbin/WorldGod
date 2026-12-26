@@ -91,13 +91,17 @@ def test_worn_gear_is_stowed_on_a_class_change_and_can_be_put_back_on(content):
     assert worn(world, "edda", "right_hand") is not None
 
 
-def test_specialty_skills_are_forgotten_and_core_skills_kept(content):
+def test_every_skill_is_kept_on_a_class_change_and_those_of_another_line_stop_working(content):
+    """G13: nothing is forgotten. A skill of another line stays in the book, greyed out; the core skill keeps working."""
+    from worldgod.skills import in_tree, usable_now
     world = fresh(content)
     edda = world.npcs["edda"]
     edda.skills = ["fortitude", "shield_wall_drill", "sword_strike"]
     change_class(world, content, edda, "archmage", 1)
-    assert "fortitude" in edda.skills, "core skills carry over"
-    assert "shield_wall_drill" not in edda.skills and "sword_strike" not in edda.skills
+    assert {"fortitude", "shield_wall_drill", "sword_strike"} <= set(edda.skills), "every skill carries over"
+    assert in_tree(content, edda.cls, "fortitude"), "a core skill works in every line"
+    assert not in_tree(content, edda.cls, "shield_wall_drill") and not in_tree(content, edda.cls, "sword_strike")
+    assert not usable_now(world, edda, "shield_wall_drill")
 
 
 def test_a_protected_person_cannot_change_class(content):

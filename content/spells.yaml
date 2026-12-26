@@ -751,7 +751,7 @@ spells:
 
   # --- enchanter (basic and advanced) ---
   enchanters_hymn:
-    label: Enchanter's Hymn
+    label: "Enchanter's Hymn"
     description: A hymn that slowly regenerates every ally.
     line: enchanter
     tier: basic

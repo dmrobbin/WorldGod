@@ -125,7 +125,7 @@ def class_info(content, cid: str) -> dict:
         "skills": [{"id": sk.get("id") or next(k for k, v in content.skills.items() if v is sk),
                     "label": sk.get("label", ""), "level": sk.get("level", 1), "kind": sk.get("kind"),
                     "description": sk.get("description", ""), "choice": sk.get("choice"),
-                    "kept": sk.get("role") == "core",  # a core skill is kept when the character changes class
+                    "kept": sk.get("role") == "core",  # a core skill works in every line (G13); the others grey out away from their line
                     "effects": _effect_text(sk["effect"]) if sk.get("effect") else []}
                    for sk in skills],
     }

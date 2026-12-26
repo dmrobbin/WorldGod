@@ -103,12 +103,20 @@ def test_two_skills_on_one_move_are_one_row_that_carries_the_skill_learned_last(
 
 
 def test_a_skill_whose_gear_is_not_worn_comes_through_greyed_with_the_reason(content):
-    world, hero = _human(content, skills=["sword_strike", "sentinels_bash"])
+    world, hero = _human(content, cls="sentinel", skills=["sentinels_bash"])   # (G13: a skill of another line is greyed for its line first)
     rows = _wait_view(world, hero)["abilities"]
     bash = _row(rows, content.skills["sentinels_bash"]["ability"])
     assert bash["usable"] is False and bash["reason"] == "Needs a shield in your left hand." and bash["from"] == "Sentinel" and bash["targets"] == []
-    sword = _row(rows, "sword_strike")
+    world, hero = _human(content, cls="swordsman", skills=["sword_strike"])
+    sword = _row(_wait_view(world, hero)["abilities"], "sword_strike")
     assert sword["usable"] is False and sword["reason"] == "Needs a martial weapon."   # the weapon in hand is the older rule, and still the same words
+
+
+def test_a_skill_of_another_line_is_left_out_of_the_fight_list_and_counted(content):
+    world, hero = _human(content, cls="swordsman", skills=["sentinels_bash"])
+    view = _wait_view(world, hero)
+    assert content.skills["sentinels_bash"]["ability"] not in [a["id"] for a in view["abilities"]]
+    assert view["off_line"] == 1
 
 
 def test_spells_and_scrolls_have_their_own_source_and_scrolls_sort_last(content):

@@ -778,7 +778,7 @@ class Handler(BaseHTTPRequestHandler):
             def one(name):
                 return (query.get(name) or [None])[0]
             try:
-                self._json(200, session.skill_browse(one("caste"), one("tier"), one("class"), one("skill")))
+                self._json(200, session.skill_browse(one("caste"), one("tier"), one("class"), one("skill"), one("player")))
             except ValueError as error:
                 self._json(400, {"ok": False, "error": str(error)})
         elif path == "/api/player/rooms":

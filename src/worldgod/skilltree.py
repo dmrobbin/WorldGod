@@ -104,6 +104,23 @@ def _why_locked(world, content, person, sid: str) -> str:
     return "needs " + ", ".join(short) if short else "not open to your class"
 
 
+def other_lines(world, content, person) -> list[dict]:
+    """The skills a person holds that belong to another line than their class (G13): kept in the book, greyed out, each with the line it needs. Grouped by line,
+    {"line", "label", "nodes"}, the lines in name order and a line's skills in level order. Empty for someone who has never left a line."""
+    from .skills import in_tree, line_label, skill_line, tree_line
+    groups: dict[str, list[dict]] = {}
+    for sid in person.skills:
+        spec = content.skills.get(sid)
+        if spec is None or in_tree(content, person.cls, sid):
+            continue
+        line = skill_line(content, sid) or "family:" + str(spec.get("family") or "")
+        groups.setdefault(line, []).append({**_node(content, sid, spec), "status": "learned", "unmet": tree_line(content, sid),
+                                           "learned_at": person.skill_levels.get(sid)})
+    out = [{"line": line, "label": line_label(content, line) if not line.startswith("family:") else line[7:].replace("_", " ").title() + " skills",
+            "nodes": _sorted(nodes)} for line, nodes in groups.items()]
+    return sorted(out, key=lambda g: g["label"])
+
+
 def annotate(world, content, person, branch: dict) -> dict:
     """The branch with each node's state for this person, and the next node marked."""
     learned = set(person.skills)

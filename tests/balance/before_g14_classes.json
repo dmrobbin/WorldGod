@@ -1,0 +1,4566 @@
+{
+ "acolyte@1": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 7.0,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 8.0,
+  "speed": 10.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "acolyte@10": {
+  "abilities": [
+   "acolyte_poultice"
+  ],
+  "armour": 0.595,
+  "attack": 8.791825,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 50.373836,
+  "might": 1.0,
+  "mp_max": 15.391669,
+  "speed": 17.973815,
+  "ward": 14.239586,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "acolyte@30": {
+  "abilities": [
+   "acolyte_poultice",
+   "bandage_song"
+  ],
+  "armour": 0.595,
+  "attack": 12.617938,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 103.159394,
+  "might": 1.0,
+  "mp_max": 31.062848,
+  "speed": 35.097892,
+  "ward": 33.82856,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "archmage@1": {
+  "abilities": [],
+  "armour": 0.425,
+  "attack": 7.0,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.0,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 24.0,
+  "speed": 10.0,
+  "ward": 5.04,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "archmage@10": {
+  "abilities": [],
+  "armour": 0.425,
+  "attack": 15.893401,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.0,
+  "max_hp": 50.795329,
+  "might": 1.0,
+  "mp_max": 45.344162,
+  "speed": 15.479701,
+  "ward": 9.774936,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "archmage@30": {
+  "abilities": [],
+  "armour": 0.425,
+  "attack": 35.8949,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.0,
+  "max_hp": 102.407992,
+  "might": 1.0,
+  "mp_max": 93.347759,
+  "speed": 26.829828,
+  "ward": 19.789606,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "bard@1": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 9.72,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.25,
+  "dodge": 0.03,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 8.0,
+  "speed": 10.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "bard@10": {
+  "abilities": [
+   "discord_chord"
+  ],
+  "armour": 0.595,
+  "attack": 14.130506,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.25,
+  "dodge": 0.03,
+  "max_hp": 50.598675,
+  "might": 1.0,
+  "mp_max": 15.883351,
+  "speed": 17.230374,
+  "ward": 6.759443,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "bard@30": {
+  "abilities": [
+   "discord_chord",
+   "encore_chord"
+  ],
+  "armour": 0.595,
+  "attack": 24.336464,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.25,
+  "dodge": 0.03,
+  "max_hp": 102.48012,
+  "might": 1.0,
+  "mp_max": 31.091167,
+  "speed": 33.863371,
+  "ward": 10.667202,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "bastion@1": {
+  "abilities": [],
+  "armour": 1.36,
+  "attack": 10.4,
+  "attack_type": "slashing",
+  "crit_chance": 0.08,
+  "crit_damage": 1.0,
+  "dodge": 0.06,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 8.0,
+  "speed": 10.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "slashing": 3.4
+  }
+ },
+ "bastion@10": {
+  "abilities": [],
+  "armour": 1.36,
+  "attack": 14.704466,
+  "attack_type": "slashing",
+  "crit_chance": 0.08,
+  "crit_damage": 1.0,
+  "dodge": 0.06,
+  "max_hp": 73.024405,
+  "might": 1.0,
+  "mp_max": 9.322687,
+  "speed": 13.508823,
+  "ward": 6.653358,
+  "weapon_bonus": {
+   "slashing": 3.4
+  }
+ },
+ "bastion@30": {
+  "abilities": [],
+  "armour": 1.36,
+  "attack": 25.282664,
+  "attack_type": "slashing",
+  "crit_chance": 0.08,
+  "crit_damage": 1.0,
+  "dodge": 0.06,
+  "max_hp": 171.466337,
+  "might": 1.0,
+  "mp_max": 12.567244,
+  "speed": 21.571057,
+  "ward": 10.709055,
+  "weapon_bonus": {
+   "slashing": 3.4
+  }
+ },
+ "blacksmith@1": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 10.4,
+  "attack_type": "slashing",
+  "crit_chance": 0.08,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 8.0,
+  "speed": 10.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "slashing": 3.4
+  }
+ },
+ "blacksmith@10": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 14.774989,
+  "attack_type": "slashing",
+  "crit_chance": 0.08,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 58.46511,
+  "might": 1.0,
+  "mp_max": 9.426916,
+  "speed": 14.669653,
+  "ward": 6.783645,
+  "weapon_bonus": {
+   "slashing": 3.4
+  }
+ },
+ "blacksmith@30": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 25.059557,
+  "attack_type": "slashing",
+  "crit_chance": 0.08,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 129.437267,
+  "might": 1.0,
+  "mp_max": 12.663222,
+  "speed": 24.594281,
+  "ward": 10.829028,
+  "weapon_bonus": {
+   "slashing": 3.4
+  }
+ },
+ "blademaster@1": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 10.4,
+  "attack_type": "slashing",
+  "crit_chance": 0.08,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 8.0,
+  "speed": 10.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "slashing": 3.4
+  }
+ },
+ "blademaster@10": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 19.485142,
+  "attack_type": "slashing",
+  "crit_chance": 0.08,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 52.09863,
+  "might": 1.0,
+  "mp_max": 8.894011,
+  "speed": 13.88786,
+  "ward": 6.117513,
+  "weapon_bonus": {
+   "slashing": 3.4
+  }
+ },
+ "blademaster@30": {
+  "abilities": [
+   "blade_storm",
+   "blademasters_strike"
+  ],
+  "armour": 0.595,
+  "attack": 40.08182,
+  "attack_type": "slashing",
+  "crit_chance": 0.08,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 109.113291,
+  "might": 1.0,
+  "mp_max": 10.914693,
+  "speed": 23.186535,
+  "ward": 8.643367,
+  "weapon_bonus": {
+   "slashing": 3.4
+  }
+ },
+ "brawler@1": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 9.72,
+  "attack_type": "bludgeoning",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 8.0,
+  "speed": 10.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "bludgeoning": 2.72
+  }
+ },
+ "brawler@10": {
+  "abilities": [
+   "brawlers_shove"
+  ],
+  "armour": 0.595,
+  "attack": 19.07526,
+  "attack_type": "bludgeoning",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 58.888815,
+  "might": 1.0,
+  "mp_max": 8.859091,
+  "speed": 14.108725,
+  "ward": 6.073864,
+  "weapon_bonus": {
+   "bludgeoning": 2.72
+  }
+ },
+ "brawler@30": {
+  "abilities": [
+   "brawlers_crushing_shove"
+  ],
+  "armour": 0.595,
+  "attack": 36.886846,
+  "attack_type": "bludgeoning",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 128.906795,
+  "might": 1.0,
+  "mp_max": 10.946334,
+  "speed": 23.512759,
+  "ward": 8.682918,
+  "weapon_bonus": {
+   "bludgeoning": 2.72
+  }
+ },
+ "brood_guardian@1": {
+  "abilities": [],
+  "armour": 0.2975,
+  "attack": 9.38,
+  "attack_type": "slashing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 8.0,
+  "speed": 10.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "slashing": 2.38
+  }
+ },
+ "brood_guardian@10": {
+  "abilities": [],
+  "armour": 0.2975,
+  "attack": 17.645292,
+  "attack_type": "slashing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 72.253867,
+  "might": 1.0,
+  "mp_max": 8.91012,
+  "speed": 13.162843,
+  "ward": 6.13765,
+  "weapon_bonus": {
+   "slashing": 2.38
+  }
+ },
+ "brood_guardian@30": {
+  "abilities": [],
+  "armour": 0.2975,
+  "attack": 38.605683,
+  "attack_type": "slashing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 170.866775,
+  "might": 1.0,
+  "mp_max": 10.908972,
+  "speed": 20.284212,
+  "ward": 8.636215,
+  "weapon_bonus": {
+   "slashing": 2.38
+  }
+ },
+ "brood_spawn@1": {
+  "abilities": [],
+  "armour": 0.2975,
+  "attack": 9.38,
+  "attack_type": "slashing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 8.0,
+  "speed": 10.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "slashing": 2.38
+  }
+ },
+ "brood_spawn@10": {
+  "abilities": [],
+  "armour": 0.2975,
+  "attack": 13.992202,
+  "attack_type": "slashing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 58.598796,
+  "might": 1.0,
+  "mp_max": 8.940965,
+  "speed": 14.193447,
+  "ward": 6.176207,
+  "weapon_bonus": {
+   "slashing": 2.38
+  }
+ },
+ "brood_spawn@30": {
+  "abilities": [],
+  "armour": 0.2975,
+  "attack": 23.696992,
+  "attack_type": "slashing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 127.60939,
+  "might": 1.0,
+  "mp_max": 10.961388,
+  "speed": 23.580415,
+  "ward": 8.701735,
+  "weapon_bonus": {
+   "slashing": 2.38
+  }
+ },
+ "cantor@1": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 7.0,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 8.0,
+  "speed": 10.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "cantor@10": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 8.806368,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 50.68316,
+  "might": 1.0,
+  "mp_max": 14.91732,
+  "speed": 15.133595,
+  "ward": 9.422997,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "cantor@30": {
+  "abilities": [
+   "dissonance"
+  ],
+  "armour": 0.595,
+  "attack": 13.018691,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 102.465714,
+  "might": 1.0,
+  "mp_max": 31.281321,
+  "speed": 26.552034,
+  "ward": 18.968104,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "chancellor@1": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 9.72,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.25,
+  "dodge": 0.03,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 8.0,
+  "speed": 10.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "chancellor@10": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 11.576872,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.25,
+  "dodge": 0.03,
+  "max_hp": 50.374056,
+  "might": 1.0,
+  "mp_max": 15.118152,
+  "speed": 17.878247,
+  "ward": 13.89769,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "chancellor@30": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 15.387724,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.25,
+  "dodge": 0.03,
+  "max_hp": 102.285793,
+  "might": 1.0,
+  "mp_max": 30.069555,
+  "speed": 34.48698,
+  "ward": 32.586944,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "conjurer@1": {
+  "abilities": [],
+  "armour": 0.425,
+  "attack": 7.0,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.0,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 12.0,
+  "speed": 10.0,
+  "ward": 5.04,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "conjurer@10": {
+  "abilities": [
+   "flame_bolt",
+   "mend_touch"
+  ],
+  "armour": 0.425,
+  "attack": 11.493307,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.0,
+  "max_hp": 50.274926,
+  "might": 1.0,
+  "mp_max": 17.391969,
+  "speed": 14.902754,
+  "ward": 7.470525,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "conjurer@30": {
+  "abilities": [
+   "flame_bolt",
+   "mend_touch"
+  ],
+  "armour": 0.425,
+  "attack": 22.164011,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.0,
+  "max_hp": 102.67258,
+  "might": 1.0,
+  "mp_max": 30.196813,
+  "speed": 26.042599,
+  "ward": 13.147995,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "court_composer@1": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 9.72,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.25,
+  "dodge": 0.03,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 16.0,
+  "speed": 10.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "court_composer@10": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 14.144094,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.25,
+  "dodge": 0.03,
+  "max_hp": 50.193741,
+  "might": 1.0,
+  "mp_max": 30.608893,
+  "speed": 17.304458,
+  "ward": 6.851212,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "court_composer@30": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 24.559072,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.25,
+  "dodge": 0.03,
+  "max_hp": 102.439947,
+  "might": 1.0,
+  "mp_max": 61.127109,
+  "speed": 34.245291,
+  "ward": 10.784316,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "court_page@1": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 9.72,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.25,
+  "dodge": 0.03,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 8.0,
+  "speed": 10.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "court_page@10": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 14.436073,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.25,
+  "dodge": 0.03,
+  "max_hp": 50.765424,
+  "might": 1.0,
+  "mp_max": 15.383437,
+  "speed": 17.659189,
+  "ward": 6.761144,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "court_page@30": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 24.813481,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.25,
+  "dodge": 0.03,
+  "max_hp": 102.244778,
+  "might": 1.0,
+  "mp_max": 32.000523,
+  "speed": 34.601941,
+  "ward": 10.785113,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "courtier@1": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 9.72,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.25,
+  "dodge": 0.03,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 8.0,
+  "speed": 10.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "courtier@10": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 11.625861,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.25,
+  "dodge": 0.03,
+  "max_hp": 50.333508,
+  "might": 1.0,
+  "mp_max": 14.674504,
+  "speed": 15.093463,
+  "ward": 9.323586,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "courtier@30": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 15.779912,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.25,
+  "dodge": 0.03,
+  "max_hp": 102.284975,
+  "might": 1.0,
+  "mp_max": 31.171534,
+  "speed": 26.521967,
+  "ward": 19.074291,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "duelist@1": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 9.72,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.25,
+  "dodge": 0.03,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 8.0,
+  "speed": 10.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "duelist@10": {
+  "abilities": [
+   "duellists_thrust",
+   "garrote"
+  ],
+  "armour": 0.595,
+  "attack": 18.974227,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.25,
+  "dodge": 0.03,
+  "max_hp": 52.65088,
+  "might": 1.0,
+  "mp_max": 9.425153,
+  "speed": 24.024783,
+  "ward": 6.781441,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "duelist@30": {
+  "abilities": [
+   "duellists_thrust",
+   "garrote"
+  ],
+  "armour": 0.595,
+  "attack": 39.245977,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.25,
+  "dodge": 0.03,
+  "max_hp": 108.692336,
+  "might": 1.0,
+  "mp_max": 12.615855,
+  "speed": 54.798259,
+  "ward": 10.769818,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "enchanter@1": {
+  "abilities": [],
+  "armour": 0.425,
+  "attack": 7.0,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.0,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 12.0,
+  "speed": 10.0,
+  "ward": 5.04,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "enchanter@10": {
+  "abilities": [
+   "enchanters_hymn",
+   "honeyed_word"
+  ],
+  "armour": 0.425,
+  "attack": 11.522962,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.0,
+  "max_hp": 50.370558,
+  "might": 1.0,
+  "mp_max": 17.427555,
+  "speed": 13.704948,
+  "ward": 6.811997,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "enchanter@30": {
+  "abilities": [
+   "enchanters_hymn",
+   "honeyed_word"
+  ],
+  "armour": 0.425,
+  "attack": 21.483582,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.0,
+  "max_hp": 102.180639,
+  "might": 1.0,
+  "mp_max": 29.380298,
+  "speed": 22.123353,
+  "ward": 10.884556,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "estate_master@1": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 10.4,
+  "attack_type": "slashing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 8.0,
+  "speed": 10.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "slashing": 3.4
+  }
+ },
+ "estate_master@10": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 13.002366,
+  "attack_type": "slashing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 70.172003,
+  "might": 1.0,
+  "mp_max": 9.489392,
+  "speed": 13.79906,
+  "ward": 6.861739,
+  "weapon_bonus": {
+   "slashing": 3.4
+  }
+ },
+ "estate_master@30": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 18.390461,
+  "attack_type": "slashing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 172.390297,
+  "might": 1.0,
+  "mp_max": 12.752103,
+  "speed": 21.508788,
+  "ward": 10.940128,
+  "weapon_bonus": {
+   "slashing": 3.4
+  }
+ },
+ "evangelist@1": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 7.0,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 16.0,
+  "speed": 10.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "evangelist@10": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 8.80362,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 50.445806,
+  "might": 1.0,
+  "mp_max": 29.788366,
+  "speed": 15.140086,
+  "ward": 9.399828,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "evangelist@30": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 12.852735,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 102.270993,
+  "might": 1.0,
+  "mp_max": 64.034165,
+  "speed": 27.201689,
+  "ward": 19.796685,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "farmer@1": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 10.4,
+  "attack_type": "slashing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 8.0,
+  "speed": 10.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "slashing": 3.4
+  }
+ },
+ "farmer@10": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 12.98831,
+  "attack_type": "slashing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 58.850609,
+  "might": 1.0,
+  "mp_max": 9.416232,
+  "speed": 13.697436,
+  "ward": 6.77029,
+  "weapon_bonus": {
+   "slashing": 3.4
+  }
+ },
+ "farmer@30": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 18.30905,
+  "attack_type": "slashing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 128.658119,
+  "might": 1.0,
+  "mp_max": 12.648553,
+  "speed": 21.741047,
+  "ward": 10.810691,
+  "weapon_bonus": {
+   "slashing": 3.4
+  }
+ },
+ "fencing_master@1": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 9.72,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.25,
+  "dodge": 0.03,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 8.0,
+  "speed": 10.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "fencing_master@10": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 18.841873,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.25,
+  "dodge": 0.03,
+  "max_hp": 52.47771,
+  "might": 1.0,
+  "mp_max": 9.452712,
+  "speed": 23.860157,
+  "ward": 6.81589,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "fencing_master@30": {
+  "abilities": [
+   "feint"
+  ],
+  "armour": 0.595,
+  "attack": 38.249778,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.25,
+  "dodge": 0.03,
+  "max_hp": 108.998119,
+  "might": 1.0,
+  "mp_max": 12.56369,
+  "speed": 53.364456,
+  "ward": 10.704612,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "forgemaster@1": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 10.4,
+  "attack_type": "slashing",
+  "crit_chance": 0.08,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 8.0,
+  "speed": 10.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "slashing": 3.4
+  }
+ },
+ "forgemaster@10": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 19.410122,
+  "attack_type": "slashing",
+  "crit_chance": 0.08,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 57.914411,
+  "might": 1.0,
+  "mp_max": 9.457085,
+  "speed": 14.45529,
+  "ward": 6.821356,
+  "weapon_bonus": {
+   "slashing": 3.4
+  }
+ },
+ "forgemaster@30": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 39.857096,
+  "attack_type": "slashing",
+  "crit_chance": 0.08,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 128.743057,
+  "might": 1.0,
+  "mp_max": 12.410728,
+  "speed": 24.525757,
+  "ward": 10.51341,
+  "weapon_bonus": {
+   "slashing": 3.4
+  }
+ },
+ "grand_inquisitor@1": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 7.0,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 20.0,
+  "speed": 10.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "grand_inquisitor@10": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 8.654999,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 50.451902,
+  "might": 1.0,
+  "mp_max": 38.906263,
+  "speed": 15.202172,
+  "ward": 9.607505,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "grand_inquisitor@30": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 12.665616,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 102.474205,
+  "might": 1.0,
+  "mp_max": 77.915563,
+  "speed": 26.830979,
+  "ward": 19.629361,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "halberdier@1": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 10.4,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 8.0,
+  "speed": 10.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "piercing": 3.4
+  }
+ },
+ "halberdier@10": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 18.899367,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 52.598647,
+  "might": 1.0,
+  "mp_max": 8.905466,
+  "speed": 13.198633,
+  "ward": 6.131833,
+  "weapon_bonus": {
+   "piercing": 3.4
+  }
+ },
+ "halberdier@30": {
+  "abilities": [
+   "halberd_thrust"
+  ],
+  "armour": 0.595,
+  "attack": 38.555321,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 109.259126,
+  "might": 1.0,
+  "mp_max": 10.88819,
+  "speed": 20.192627,
+  "ward": 8.610237,
+  "weapon_bonus": {
+   "piercing": 3.4
+  }
+ },
+ "healer@1": {
+  "abilities": [],
+  "armour": 0.425,
+  "attack": 7.0,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.0,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 8.0,
+  "speed": 10.0,
+  "ward": 5.04,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "healer@10": {
+  "abilities": [],
+  "armour": 0.425,
+  "attack": 9.417204,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.0,
+  "max_hp": 50.757927,
+  "might": 1.0,
+  "mp_max": 11.575329,
+  "speed": 15.177303,
+  "ward": 9.509161,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "healer@30": {
+  "abilities": [],
+  "armour": 0.425,
+  "attack": 15.02532,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.0,
+  "max_hp": 102.018656,
+  "might": 1.0,
+  "mp_max": 19.733966,
+  "speed": 26.553398,
+  "ward": 19.707457,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "herald@1": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 9.72,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.25,
+  "dodge": 0.03,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 8.0,
+  "speed": 10.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "herald@10": {
+  "abilities": [
+   "withering_word"
+  ],
+  "armour": 0.595,
+  "attack": 11.636877,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.25,
+  "dodge": 0.03,
+  "max_hp": 50.153551,
+  "might": 1.0,
+  "mp_max": 15.081244,
+  "speed": 15.333885,
+  "ward": 9.417097,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "herald@30": {
+  "abilities": [
+   "withering_word"
+  ],
+  "armour": 0.595,
+  "attack": 15.557839,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.25,
+  "dodge": 0.03,
+  "max_hp": 102.223908,
+  "might": 1.0,
+  "mp_max": 30.908384,
+  "speed": 26.585805,
+  "ward": 19.491842,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "high_priest@1": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 7.0,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 16.0,
+  "speed": 10.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "high_priest@10": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 8.694337,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 50.420293,
+  "might": 1.0,
+  "mp_max": 30.650782,
+  "speed": 18.104594,
+  "ward": 14.156739,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "high_priest@30": {
+  "abilities": [
+   "benediction_rite",
+   "blessed_mend"
+  ],
+  "armour": 0.595,
+  "attack": 12.957287,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 103.150259,
+  "might": 1.0,
+  "mp_max": 61.840629,
+  "speed": 35.21802,
+  "ward": 33.650393,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "hunter@1": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 9.72,
+  "attack_type": "piercing",
+  "crit_chance": 0.15,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 8.0,
+  "speed": 11.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "hunter@10": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 14.178,
+  "attack_type": "piercing",
+  "crit_chance": 0.15,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 52.6173,
+  "might": 1.0,
+  "mp_max": 9.846776,
+  "speed": 18.626282,
+  "ward": 7.30847,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "hunter@30": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 24.133674,
+  "attack_type": "piercing",
+  "crit_chance": 0.15,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 109.490733,
+  "might": 1.0,
+  "mp_max": 14.52605,
+  "speed": 36.073682,
+  "ward": 13.157563,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "huntmaster@1": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 9.72,
+  "attack_type": "piercing",
+  "crit_chance": 0.15,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 8.0,
+  "speed": 11.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "huntmaster@10": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 18.656917,
+  "attack_type": "piercing",
+  "crit_chance": 0.15,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 52.597322,
+  "might": 1.0,
+  "mp_max": 10.004723,
+  "speed": 25.015225,
+  "ward": 7.505903,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "huntmaster@30": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 38.445014,
+  "attack_type": "piercing",
+  "crit_chance": 0.15,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 108.322881,
+  "might": 1.0,
+  "mp_max": 14.09669,
+  "speed": 55.787537,
+  "ward": 12.620863,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "illusionist@1": {
+  "abilities": [],
+  "armour": 0.425,
+  "attack": 7.0,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.0,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 16.0,
+  "speed": 10.0,
+  "ward": 5.04,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "illusionist@10": {
+  "abilities": [],
+  "armour": 0.425,
+  "attack": 11.517384,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.0,
+  "max_hp": 50.701384,
+  "might": 1.0,
+  "mp_max": 23.227815,
+  "speed": 13.860191,
+  "ward": 6.964488,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "illusionist@30": {
+  "abilities": [
+   "false_path",
+   "phantasm_strike"
+  ],
+  "armour": 0.425,
+  "attack": 21.74665,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.0,
+  "max_hp": 102.124095,
+  "might": 1.0,
+  "mp_max": 39.59464,
+  "speed": 21.450799,
+  "ward": 10.698956,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "innkeeper@1": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 10.4,
+  "attack_type": "bludgeoning",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 8.0,
+  "speed": 10.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "bludgeoning": 3.4
+  }
+ },
+ "innkeeper@10": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 12.310458,
+  "attack_type": "bludgeoning",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 52.787758,
+  "might": 1.0,
+  "mp_max": 9.978676,
+  "speed": 13.932749,
+  "ward": 7.473345,
+  "weapon_bonus": {
+   "bludgeoning": 3.4
+  }
+ },
+ "innkeeper@30": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 16.235769,
+  "attack_type": "bludgeoning",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 107.8579,
+  "might": 1.0,
+  "mp_max": 14.53957,
+  "speed": 22.999758,
+  "ward": 13.174462,
+  "weapon_bonus": {
+   "bludgeoning": 3.4
+  }
+ },
+ "inquisitor@1": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 7.0,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 16.0,
+  "speed": 10.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "inquisitor@10": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 8.822421,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 50.894291,
+  "might": 1.0,
+  "mp_max": 31.699526,
+  "speed": 15.295056,
+  "ward": 9.568329,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "inquisitor@30": {
+  "abilities": [
+   "inquisitors_inquiry",
+   "purge_word"
+  ],
+  "armour": 0.595,
+  "attack": 12.996661,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 102.323227,
+  "might": 1.0,
+  "mp_max": 60.522843,
+  "speed": 27.058374,
+  "ward": 19.720906,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "juggernaut@1": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 9.72,
+  "attack_type": "bludgeoning",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 8.0,
+  "speed": 10.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "bludgeoning": 2.72
+  }
+ },
+ "juggernaut@10": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 18.629991,
+  "attack_type": "bludgeoning",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 71.72224,
+  "might": 1.0,
+  "mp_max": 8.902372,
+  "speed": 13.418504,
+  "ward": 6.127966,
+  "weapon_bonus": {
+   "bludgeoning": 2.72
+  }
+ },
+ "juggernaut@30": {
+  "abilities": [
+   "ground_shaker",
+   "juggernauts_smash"
+  ],
+  "armour": 0.595,
+  "attack": 37.891913,
+  "attack_type": "bludgeoning",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 169.803782,
+  "might": 1.0,
+  "mp_max": 10.848599,
+  "speed": 20.398613,
+  "ward": 8.560749,
+  "weapon_bonus": {
+   "bludgeoning": 2.72
+  }
+ },
+ "king@1": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 9.72,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.25,
+  "dodge": 0.03,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 8.0,
+  "speed": 10.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "king@10": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 11.519166,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.25,
+  "dodge": 0.03,
+  "max_hp": 50.433064,
+  "might": 1.0,
+  "mp_max": 14.808891,
+  "speed": 14.957794,
+  "ward": 9.240536,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "king@30": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 15.731632,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.25,
+  "dodge": 0.03,
+  "max_hp": 102.334039,
+  "might": 1.0,
+  "mp_max": 31.437562,
+  "speed": 26.873226,
+  "ward": 19.094901,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "landed_squire@1": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 10.4,
+  "attack_type": "slashing",
+  "crit_chance": 0.08,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 8.0,
+  "speed": 10.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "slashing": 3.4
+  }
+ },
+ "landed_squire@10": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 14.967122,
+  "attack_type": "slashing",
+  "crit_chance": 0.08,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 70.575731,
+  "might": 1.0,
+  "mp_max": 9.443728,
+  "speed": 13.877043,
+  "ward": 6.879142,
+  "weapon_bonus": {
+   "slashing": 3.4
+  }
+ },
+ "landed_squire@30": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 24.67879,
+  "attack_type": "slashing",
+  "crit_chance": 0.08,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 173.430753,
+  "might": 1.0,
+  "mp_max": 12.618299,
+  "speed": 21.552422,
+  "ward": 10.750487,
+  "weapon_bonus": {
+   "slashing": 3.4
+  }
+ },
+ "lord_spymaster@1": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 9.72,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.25,
+  "dodge": 0.03,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 8.0,
+  "speed": 10.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "lord_spymaster@10": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 14.226318,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.25,
+  "dodge": 0.03,
+  "max_hp": 50.378852,
+  "might": 1.0,
+  "mp_max": 15.24498,
+  "speed": 17.39702,
+  "ward": 6.813625,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "lord_spymaster@30": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 24.324533,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.25,
+  "dodge": 0.03,
+  "max_hp": 101.960162,
+  "might": 1.0,
+  "mp_max": 31.185663,
+  "speed": 33.968379,
+  "ward": 10.870055,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "magistrate@1": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 9.72,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.25,
+  "dodge": 0.03,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 8.0,
+  "speed": 10.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "magistrate@10": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 11.589138,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.25,
+  "dodge": 0.03,
+  "max_hp": 50.21113,
+  "might": 1.0,
+  "mp_max": 15.243131,
+  "speed": 18.049142,
+  "ward": 14.053914,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "magistrate@30": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 15.463374,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.25,
+  "dodge": 0.03,
+  "max_hp": 102.848719,
+  "might": 1.0,
+  "mp_max": 31.020704,
+  "speed": 35.306252,
+  "ward": 33.77588,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "marauder@1": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 10.4,
+  "attack_type": "slashing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 8.0,
+  "speed": 10.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "slashing": 3.4
+  }
+ },
+ "marauder@10": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 19.524377,
+  "attack_type": "slashing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 52.520218,
+  "might": 1.0,
+  "mp_max": 8.858632,
+  "speed": 14.123244,
+  "ward": 6.07329,
+  "weapon_bonus": {
+   "slashing": 3.4
+  }
+ },
+ "marauder@30": {
+  "abilities": [
+   "marauders_blow",
+   "scorched_camp"
+  ],
+  "armour": 0.595,
+  "attack": 39.09336,
+  "attack_type": "slashing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 108.262699,
+  "might": 1.0,
+  "mp_max": 10.856945,
+  "speed": 23.432052,
+  "ward": 8.571181,
+  "weapon_bonus": {
+   "slashing": 3.4
+  }
+ },
+ "master_tailor@1": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 9.72,
+  "attack_type": "piercing",
+  "crit_chance": 0.15,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 8.0,
+  "speed": 11.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "master_tailor@10": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 18.886819,
+  "attack_type": "piercing",
+  "crit_chance": 0.15,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 50.461206,
+  "might": 1.0,
+  "mp_max": 10.019825,
+  "speed": 25.348415,
+  "ward": 7.524782,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "master_tailor@30": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 40.057126,
+  "attack_type": "piercing",
+  "crit_chance": 0.15,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 102.065003,
+  "might": 1.0,
+  "mp_max": 14.444697,
+  "speed": 58.305499,
+  "ward": 13.055871,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "missionary@1": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 7.0,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 8.0,
+  "speed": 10.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "missionary@10": {
+  "abilities": [
+   "sacred_road"
+  ],
+  "armour": 0.595,
+  "attack": 8.708245,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 50.80194,
+  "might": 1.0,
+  "mp_max": 15.079858,
+  "speed": 15.378443,
+  "ward": 9.563334,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "missionary@30": {
+  "abilities": [
+   "remote_blessing",
+   "sacred_road"
+  ],
+  "armour": 0.595,
+  "attack": 12.827997,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 102.671274,
+  "might": 1.0,
+  "mp_max": 30.738944,
+  "speed": 26.863282,
+  "ward": 19.441044,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "monster_queen@1": {
+  "abilities": [],
+  "armour": 0.2975,
+  "attack": 9.38,
+  "attack_type": "slashing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 8.0,
+  "speed": 10.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "slashing": 2.38
+  }
+ },
+ "monster_queen@10": {
+  "abilities": [],
+  "armour": 0.2975,
+  "attack": 18.377228,
+  "attack_type": "slashing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 58.653648,
+  "might": 1.0,
+  "mp_max": 8.977421,
+  "speed": 13.958911,
+  "ward": 6.221777,
+  "weapon_bonus": {
+   "slashing": 2.38
+  }
+ },
+ "monster_queen@30": {
+  "abilities": [],
+  "armour": 0.2975,
+  "attack": 37.886014,
+  "attack_type": "slashing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 129.879106,
+  "might": 1.0,
+  "mp_max": 11.012489,
+  "speed": 23.4929,
+  "ward": 8.765612,
+  "weapon_bonus": {
+   "slashing": 2.38
+  }
+ },
+ "physician@1": {
+  "abilities": [],
+  "armour": 0.425,
+  "attack": 7.0,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.0,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 8.0,
+  "speed": 10.0,
+  "ward": 5.04,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "physician@10": {
+  "abilities": [],
+  "armour": 0.425,
+  "attack": 9.463642,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.0,
+  "max_hp": 50.081708,
+  "might": 1.0,
+  "mp_max": 15.547162,
+  "speed": 18.010579,
+  "ward": 14.473952,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "physician@30": {
+  "abilities": [],
+  "armour": 0.425,
+  "attack": 15.208493,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.0,
+  "max_hp": 102.589321,
+  "might": 1.0,
+  "mp_max": 32.244245,
+  "speed": 36.317845,
+  "ward": 35.345306,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "pikeman@1": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 10.4,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 8.0,
+  "speed": 10.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "piercing": 3.4
+  }
+ },
+ "pikeman@10": {
+  "abilities": [
+   "pike_thrust"
+  ],
+  "armour": 0.595,
+  "attack": 14.804322,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 52.302343,
+  "might": 1.0,
+  "mp_max": 8.934036,
+  "speed": 13.146963,
+  "ward": 6.167544,
+  "weapon_bonus": {
+   "piercing": 3.4
+  }
+ },
+ "pikeman@30": {
+  "abilities": [
+   "pike_stab",
+   "pike_thrust"
+  ],
+  "armour": 0.595,
+  "attack": 25.062299,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 108.743813,
+  "might": 1.0,
+  "mp_max": 11.008296,
+  "speed": 20.410726,
+  "ward": 8.76037,
+  "weapon_bonus": {
+   "piercing": 3.4
+  }
+ },
+ "preacher@1": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 7.0,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 8.0,
+  "speed": 10.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "preacher@10": {
+  "abilities": [
+   "preach_smite"
+  ],
+  "armour": 0.595,
+  "attack": 8.740445,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 50.798029,
+  "might": 1.0,
+  "mp_max": 15.2043,
+  "speed": 15.205131,
+  "ward": 9.678777,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "preacher@30": {
+  "abilities": [
+   "preach_smite",
+   "pulpit_judgement"
+  ],
+  "armour": 0.595,
+  "attack": 12.709937,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 102.326612,
+  "might": 1.0,
+  "mp_max": 31.26724,
+  "speed": 26.650305,
+  "ward": 19.371765,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "priest@1": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 7.0,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 12.0,
+  "speed": 10.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "priest@10": {
+  "abilities": [
+   "sacred_word"
+  ],
+  "armour": 0.595,
+  "attack": 8.806519,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 50.526754,
+  "might": 1.0,
+  "mp_max": 22.559779,
+  "speed": 17.775814,
+  "ward": 13.799816,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "priest@30": {
+  "abilities": [
+   "holy_word",
+   "sacred_word"
+  ],
+  "armour": 0.595,
+  "attack": 12.613078,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 102.080508,
+  "might": 1.0,
+  "mp_max": 47.83448,
+  "speed": 36.148438,
+  "ward": 34.862066,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "prince@1": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 9.72,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.25,
+  "dodge": 0.03,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 8.0,
+  "speed": 10.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "prince@10": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 11.546296,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.25,
+  "dodge": 0.03,
+  "max_hp": 58.259392,
+  "might": 1.0,
+  "mp_max": 15.713151,
+  "speed": 13.67548,
+  "ward": 6.864444,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "prince@30": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 15.473552,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.25,
+  "dodge": 0.03,
+  "max_hp": 129.242501,
+  "might": 1.0,
+  "mp_max": 31.673388,
+  "speed": 21.53691,
+  "ward": 10.803228,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "princess@1": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 9.72,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.25,
+  "dodge": 0.03,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 8.0,
+  "speed": 10.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "princess@10": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 11.512981,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.25,
+  "dodge": 0.03,
+  "max_hp": 50.910347,
+  "might": 1.0,
+  "mp_max": 14.527326,
+  "speed": 14.942134,
+  "ward": 9.466739,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "princess@30": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 15.519795,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.25,
+  "dodge": 0.03,
+  "max_hp": 103.004644,
+  "might": 1.0,
+  "mp_max": 31.172237,
+  "speed": 26.544614,
+  "ward": 19.211511,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "queen@1": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 9.72,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.25,
+  "dodge": 0.03,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 8.0,
+  "speed": 10.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "queen@10": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 11.448701,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.25,
+  "dodge": 0.03,
+  "max_hp": 50.767719,
+  "might": 1.0,
+  "mp_max": 15.452967,
+  "speed": 15.10115,
+  "ward": 9.55653,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "queen@30": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 15.661547,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.25,
+  "dodge": 0.03,
+  "max_hp": 101.953617,
+  "might": 1.0,
+  "mp_max": 31.284962,
+  "speed": 27.220743,
+  "ward": 19.837629,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "reaver@1": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 10.4,
+  "attack_type": "slashing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 8.0,
+  "speed": 10.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "slashing": 3.4
+  }
+ },
+ "reaver@10": {
+  "abilities": [
+   "reavers_cut",
+   "reavers_sweep"
+  ],
+  "armour": 0.595,
+  "attack": 14.668447,
+  "attack_type": "slashing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 52.489198,
+  "might": 1.0,
+  "mp_max": 8.892239,
+  "speed": 16.592864,
+  "ward": 6.115298,
+  "weapon_bonus": {
+   "slashing": 3.4
+  }
+ },
+ "reaver@30": {
+  "abilities": [
+   "reavers_cut",
+   "reavers_sweep"
+  ],
+  "armour": 0.595,
+  "attack": 25.063069,
+  "attack_type": "slashing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 108.94222,
+  "might": 1.0,
+  "mp_max": 11.013028,
+  "speed": 32.408491,
+  "ward": 8.766285,
+  "weapon_bonus": {
+   "slashing": 3.4
+  }
+ },
+ "runesmith@1": {
+  "abilities": [],
+  "armour": 0.425,
+  "attack": 7.0,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.0,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 16.0,
+  "speed": 10.0,
+  "ward": 5.04,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "runesmith@10": {
+  "abilities": [],
+  "armour": 0.425,
+  "attack": 11.63998,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.0,
+  "max_hp": 50.234552,
+  "might": 1.0,
+  "mp_max": 31.024646,
+  "speed": 18.069565,
+  "ward": 14.430404,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "runesmith@30": {
+  "abilities": [
+   "carved_ward",
+   "rune_fire"
+  ],
+  "armour": 0.425,
+  "attack": 21.40499,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.0,
+  "max_hp": 102.787351,
+  "might": 1.0,
+  "mp_max": 62.133924,
+  "speed": 35.650678,
+  "ward": 33.873702,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "saint@1": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 7.0,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 20.0,
+  "speed": 10.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "saint@10": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 8.876223,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 50.362797,
+  "might": 1.0,
+  "mp_max": 37.304671,
+  "speed": 17.883025,
+  "ward": 13.652336,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "saint@30": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 12.665376,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 102.373152,
+  "might": 1.0,
+  "mp_max": 79.621645,
+  "speed": 35.961581,
+  "ward": 34.810823,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "scholar@1": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 9.72,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.25,
+  "dodge": 0.03,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 8.0,
+  "speed": 10.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "scholar@10": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 11.460269,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.25,
+  "dodge": 0.03,
+  "max_hp": 50.341506,
+  "might": 1.0,
+  "mp_max": 15.236291,
+  "speed": 17.863595,
+  "ward": 14.045363,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "scholar@30": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 15.620284,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.25,
+  "dodge": 0.03,
+  "max_hp": 101.750838,
+  "might": 1.0,
+  "mp_max": 31.039581,
+  "speed": 35.309996,
+  "ward": 33.799476,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "sentinel@1": {
+  "abilities": [],
+  "armour": 1.36,
+  "attack": 10.4,
+  "attack_type": "slashing",
+  "crit_chance": 0.08,
+  "crit_damage": 1.0,
+  "dodge": 0.06,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 8.0,
+  "speed": 10.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "slashing": 3.4
+  }
+ },
+ "sentinel@10": {
+  "abilities": [
+   "sentinels_bash"
+  ],
+  "armour": 1.36,
+  "attack": 15.012669,
+  "attack_type": "slashing",
+  "crit_chance": 0.08,
+  "crit_damage": 1.0,
+  "dodge": 0.06,
+  "max_hp": 70.441191,
+  "might": 1.0,
+  "mp_max": 9.491084,
+  "speed": 13.795242,
+  "ward": 6.863855,
+  "weapon_bonus": {
+   "slashing": 3.4
+  }
+ },
+ "sentinel@30": {
+  "abilities": [
+   "sentinels_bash",
+   "shield_rush"
+  ],
+  "armour": 1.36,
+  "attack": 25.16741,
+  "attack_type": "slashing",
+  "crit_chance": 0.08,
+  "crit_damage": 1.0,
+  "dodge": 0.06,
+  "max_hp": 172.62564,
+  "might": 1.0,
+  "mp_max": 12.737481,
+  "speed": 21.74999,
+  "ward": 10.921851,
+  "weapon_bonus": {
+   "slashing": 3.4
+  }
+ },
+ "shadow_lord@1": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 9.72,
+  "attack_type": "piercing",
+  "crit_chance": 0.15,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 8.0,
+  "speed": 11.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "shadow_lord@10": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 18.498093,
+  "attack_type": "piercing",
+  "crit_chance": 0.15,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 52.717419,
+  "might": 1.0,
+  "mp_max": 9.292126,
+  "speed": 24.258425,
+  "ward": 6.615158,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "shadow_lord@30": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 37.999351,
+  "attack_type": "piercing",
+  "crit_chance": 0.15,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 109.596994,
+  "might": 1.0,
+  "mp_max": 12.597318,
+  "speed": 54.03908,
+  "ward": 10.746648,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "shadowstalker@1": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 9.72,
+  "attack_type": "piercing",
+  "crit_chance": 0.15,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 8.0,
+  "speed": 11.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "shadowstalker@10": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 19.130609,
+  "attack_type": "piercing",
+  "crit_chance": 0.15,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 52.625612,
+  "might": 1.0,
+  "mp_max": 9.410704,
+  "speed": 25.23288,
+  "ward": 6.763379,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "shadowstalker@30": {
+  "abilities": [
+   "hidden_blade",
+   "stalkers_mark"
+  ],
+  "armour": 0.595,
+  "attack": 39.181495,
+  "attack_type": "piercing",
+  "crit_chance": 0.15,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 109.378825,
+  "might": 1.0,
+  "mp_max": 12.63886,
+  "speed": 55.725238,
+  "ward": 10.798576,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "shieldwall@1": {
+  "abilities": [],
+  "armour": 1.36,
+  "attack": 10.4,
+  "attack_type": "slashing",
+  "crit_chance": 0.08,
+  "crit_damage": 1.0,
+  "dodge": 0.06,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 8.0,
+  "speed": 10.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "slashing": 3.4
+  }
+ },
+ "shieldwall@10": {
+  "abilities": [],
+  "armour": 1.36,
+  "attack": 14.527007,
+  "attack_type": "slashing",
+  "crit_chance": 0.08,
+  "crit_damage": 1.0,
+  "dodge": 0.06,
+  "max_hp": 71.430117,
+  "might": 1.0,
+  "mp_max": 9.396376,
+  "speed": 13.503692,
+  "ward": 6.74547,
+  "weapon_bonus": {
+   "slashing": 3.4
+  }
+ },
+ "shieldwall@30": {
+  "abilities": [
+   "bulwark_charge",
+   "shieldwall_bash"
+  ],
+  "armour": 1.36,
+  "attack": 25.582673,
+  "attack_type": "slashing",
+  "crit_chance": 0.08,
+  "crit_damage": 1.0,
+  "dodge": 0.06,
+  "max_hp": 172.241778,
+  "might": 1.0,
+  "mp_max": 12.63008,
+  "speed": 21.655707,
+  "ward": 10.787601,
+  "weapon_bonus": {
+   "slashing": 3.4
+  }
+ },
+ "shrine_keeper@1": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 7.0,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 8.0,
+  "speed": 10.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "shrine_keeper@10": {
+  "abilities": [
+   "shrine_mend"
+  ],
+  "armour": 0.595,
+  "attack": 8.908677,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 58.901014,
+  "might": 1.0,
+  "mp_max": 15.129671,
+  "speed": 18.067454,
+  "ward": 13.912089,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "shrine_keeper@30": {
+  "abilities": [
+   "pilgrim_mend",
+   "shrine_mend"
+  ],
+  "armour": 0.595,
+  "attack": 12.894437,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 128.81487,
+  "might": 1.0,
+  "mp_max": 30.822692,
+  "speed": 35.095792,
+  "ward": 33.528365,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "skirmisher@1": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 9.72,
+  "attack_type": "piercing",
+  "crit_chance": 0.15,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 8.0,
+  "speed": 11.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "skirmisher@10": {
+  "abilities": [
+   "skirmishers_ambush",
+   "skirmishers_cut"
+  ],
+  "armour": 0.595,
+  "attack": 18.490422,
+  "attack_type": "piercing",
+  "crit_chance": 0.15,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 52.518558,
+  "might": 1.0,
+  "mp_max": 9.447528,
+  "speed": 24.364236,
+  "ward": 6.80941,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "skirmisher@30": {
+  "abilities": [
+   "skirmishers_ambush",
+   "skirmishers_cut"
+  ],
+  "armour": 0.595,
+  "attack": 38.447692,
+  "attack_type": "piercing",
+  "crit_chance": 0.15,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 109.038873,
+  "might": 1.0,
+  "mp_max": 12.479897,
+  "speed": 54.578692,
+  "ward": 10.599871,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "spellbinder@1": {
+  "abilities": [],
+  "armour": 0.425,
+  "attack": 7.0,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.0,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 16.0,
+  "speed": 10.0,
+  "ward": 5.04,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "spellbinder@10": {
+  "abilities": [],
+  "armour": 0.425,
+  "attack": 11.225049,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.0,
+  "max_hp": 50.438128,
+  "might": 1.0,
+  "mp_max": 22.760078,
+  "speed": 13.362755,
+  "ward": 6.856272,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "spellbinder@30": {
+  "abilities": [
+   "binding_pact",
+   "silver_chains"
+  ],
+  "armour": 0.425,
+  "attack": 21.67039,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.0,
+  "max_hp": 102.510781,
+  "might": 1.0,
+  "mp_max": 39.472624,
+  "speed": 21.675529,
+  "ward": 11.089874,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "spellblade@1": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 7.0,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 16.0,
+  "speed": 10.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "spellblade@10": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 16.147551,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 50.363251,
+  "might": 1.0,
+  "mp_max": 30.636082,
+  "speed": 13.651458,
+  "ward": 6.745908,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "spellblade@30": {
+  "abilities": [
+   "mend_touch",
+   "spellblade_flare"
+  ],
+  "armour": 0.595,
+  "attack": 37.085393,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 102.520072,
+  "might": 1.0,
+  "mp_max": 64.136628,
+  "speed": 21.539399,
+  "ward": 10.743057,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "spymaster@1": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 9.72,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.25,
+  "dodge": 0.03,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 8.0,
+  "speed": 10.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "spymaster@10": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 14.104289,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.25,
+  "dodge": 0.03,
+  "max_hp": 50.260274,
+  "might": 1.0,
+  "mp_max": 15.544707,
+  "speed": 17.23667,
+  "ward": 6.831109,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "spymaster@30": {
+  "abilities": [
+   "blackmail",
+   "spymaster_whisper"
+  ],
+  "armour": 0.595,
+  "attack": 24.373168,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.25,
+  "dodge": 0.03,
+  "max_hp": 101.659826,
+  "might": 1.0,
+  "mp_max": 31.225584,
+  "speed": 33.912741,
+  "ward": 10.663844,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "steward@1": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 9.72,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.25,
+  "dodge": 0.03,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 8.0,
+  "speed": 10.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "steward@10": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 11.545048,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.25,
+  "dodge": 0.03,
+  "max_hp": 50.264853,
+  "might": 1.0,
+  "mp_max": 14.942607,
+  "speed": 17.683009,
+  "ward": 13.678259,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "steward@30": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 15.493152,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.25,
+  "dodge": 0.03,
+  "max_hp": 103.167369,
+  "might": 1.0,
+  "mp_max": 31.762987,
+  "speed": 35.499591,
+  "ward": 34.703733,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "swordsman@1": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 10.4,
+  "attack_type": "slashing",
+  "crit_chance": 0.08,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 8.0,
+  "speed": 10.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "slashing": 3.4
+  }
+ },
+ "swordsman@10": {
+  "abilities": [
+   "sword_strike"
+  ],
+  "armour": 0.595,
+  "attack": 14.753774,
+  "attack_type": "slashing",
+  "crit_chance": 0.08,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 52.861822,
+  "might": 1.0,
+  "mp_max": 8.946993,
+  "speed": 13.959225,
+  "ward": 6.183741,
+  "weapon_bonus": {
+   "slashing": 3.4
+  }
+ },
+ "swordsman@30": {
+  "abilities": [
+   "sword_strike"
+  ],
+  "armour": 0.595,
+  "attack": 24.439393,
+  "attack_type": "slashing",
+  "crit_chance": 0.08,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 108.638913,
+  "might": 1.0,
+  "mp_max": 10.889335,
+  "speed": 23.289534,
+  "ward": 8.611669,
+  "weapon_bonus": {
+   "slashing": 3.4
+  }
+ },
+ "tailor@1": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 9.72,
+  "attack_type": "piercing",
+  "crit_chance": 0.15,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 8.0,
+  "speed": 11.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "tailor@10": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 14.271432,
+  "attack_type": "piercing",
+  "crit_chance": 0.15,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 50.657401,
+  "might": 1.0,
+  "mp_max": 10.022854,
+  "speed": 18.889145,
+  "ward": 7.528568,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "tailor@30": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 23.905087,
+  "attack_type": "piercing",
+  "crit_chance": 0.15,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 102.539681,
+  "might": 1.0,
+  "mp_max": 14.39981,
+  "speed": 35.658979,
+  "ward": 12.999762,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "tavern_lord@1": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 10.4,
+  "attack_type": "bludgeoning",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 8.0,
+  "speed": 10.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "bludgeoning": 3.4
+  }
+ },
+ "tavern_lord@10": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 12.134937,
+  "attack_type": "bludgeoning",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 52.251569,
+  "might": 1.0,
+  "mp_max": 9.962653,
+  "speed": 14.061603,
+  "ward": 7.453316,
+  "weapon_bonus": {
+   "bludgeoning": 3.4
+  }
+ },
+ "tavern_lord@30": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 16.08313,
+  "attack_type": "bludgeoning",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 108.498641,
+  "might": 1.0,
+  "mp_max": 14.65293,
+  "speed": 23.155089,
+  "ward": 13.316162,
+  "weapon_bonus": {
+   "bludgeoning": 3.4
+  }
+ },
+ "titan@1": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 9.72,
+  "attack_type": "bludgeoning",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 8.0,
+  "speed": 10.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "bludgeoning": 2.72
+  }
+ },
+ "titan@10": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 17.597016,
+  "attack_type": "bludgeoning",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 72.190512,
+  "might": 1.0,
+  "mp_max": 8.914702,
+  "speed": 13.095264,
+  "ward": 6.143377,
+  "weapon_bonus": {
+   "bludgeoning": 2.72
+  }
+ },
+ "titan@30": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 38.665766,
+  "attack_type": "bludgeoning",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 172.247206,
+  "might": 1.0,
+  "mp_max": 10.918929,
+  "speed": 20.357025,
+  "ward": 8.648662,
+  "weapon_bonus": {
+   "bludgeoning": 2.72
+  }
+ },
+ "troubadour@1": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 9.72,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.25,
+  "dodge": 0.03,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 12.0,
+  "speed": 10.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "troubadour@10": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 14.373918,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.25,
+  "dodge": 0.03,
+  "max_hp": 50.734752,
+  "might": 1.0,
+  "mp_max": 22.616799,
+  "speed": 17.574301,
+  "ward": 6.764694,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "troubadour@30": {
+  "abilities": [
+   "crowd_roar",
+   "grand_chorus"
+  ],
+  "armour": 0.595,
+  "attack": 24.050964,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.25,
+  "dodge": 0.03,
+  "max_hp": 102.178819,
+  "might": 1.0,
+  "mp_max": 47.959057,
+  "speed": 33.409255,
+  "ward": 10.576509,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "villager@1": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 9.72,
+  "attack_type": "piercing",
+  "crit_chance": 0.15,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 8.0,
+  "speed": 11.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "villager@10": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 11.571161,
+  "attack_type": "piercing",
+  "crit_chance": 0.15,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 48.44112,
+  "might": 1.0,
+  "mp_max": 8.883703,
+  "speed": 13.968509,
+  "ward": 6.104628,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "villager@30": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 15.622064,
+  "attack_type": "piercing",
+  "crit_chance": 0.15,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 95.877776,
+  "might": 1.0,
+  "mp_max": 10.882696,
+  "speed": 21.212507,
+  "ward": 8.60337,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "voidweaver@1": {
+  "abilities": [],
+  "armour": 0.425,
+  "attack": 7.0,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.0,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 20.0,
+  "speed": 10.0,
+  "ward": 5.04,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "voidweaver@10": {
+  "abilities": [],
+  "armour": 0.425,
+  "attack": 16.176649,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.0,
+  "max_hp": 50.255123,
+  "might": 1.0,
+  "mp_max": 38.353297,
+  "speed": 14.922204,
+  "ward": 9.520698,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "voidweaver@30": {
+  "abilities": [],
+  "armour": 0.425,
+  "attack": 36.128193,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.0,
+  "max_hp": 102.399204,
+  "might": 1.0,
+  "mp_max": 78.256386,
+  "speed": 26.907252,
+  "ward": 19.610315,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "ward_knight@1": {
+  "abilities": [],
+  "armour": 1.615,
+  "attack": 7.0,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 12.0,
+  "speed": 10.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "ward_knight@10": {
+  "abilities": [],
+  "armour": 1.615,
+  "attack": 8.834878,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 72.083202,
+  "might": 1.0,
+  "mp_max": 17.375135,
+  "speed": 15.085801,
+  "ward": 9.479279,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "ward_knight@30": {
+  "abilities": [
+   "bulwark_strike",
+   "warding_touch"
+  ],
+  "armour": 1.615,
+  "attack": 12.854673,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 172.133391,
+  "might": 1.0,
+  "mp_max": 28.922073,
+  "speed": 26.762013,
+  "ward": 19.101728,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "ward_sovereign@1": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 7.0,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 16.0,
+  "speed": 10.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "ward_sovereign@10": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 8.826331,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 70.278126,
+  "might": 1.0,
+  "mp_max": 22.989716,
+  "speed": 14.954994,
+  "ward": 9.368572,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "ward_sovereign@30": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 12.710012,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 170.686238,
+  "might": 1.0,
+  "mp_max": 39.464728,
+  "speed": 26.93087,
+  "ward": 19.665455,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "warder@1": {
+  "abilities": [],
+  "armour": 0.425,
+  "attack": 7.0,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.0,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 12.0,
+  "speed": 10.0,
+  "ward": 5.04,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "warder@10": {
+  "abilities": [
+   "hex_script",
+   "warding_touch"
+  ],
+  "armour": 0.425,
+  "attack": 8.749357,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.0,
+  "max_hp": 58.887762,
+  "might": 1.0,
+  "mp_max": 22.693544,
+  "speed": 17.816279,
+  "ward": 13.951287,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "warder@30": {
+  "abilities": [
+   "hex_script",
+   "warding_touch"
+  ],
+  "armour": 0.425,
+  "attack": 12.666264,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.0,
+  "max_hp": 130.172958,
+  "might": 1.0,
+  "mp_max": 46.765081,
+  "speed": 35.526513,
+  "ward": 34.010901,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "warlock@1": {
+  "abilities": [],
+  "armour": 0.425,
+  "attack": 7.0,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.0,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 16.0,
+  "speed": 10.0,
+  "ward": 5.04,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "warlock@10": {
+  "abilities": [],
+  "armour": 0.425,
+  "attack": 16.151256,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.0,
+  "max_hp": 50.236258,
+  "might": 1.0,
+  "mp_max": 30.642009,
+  "speed": 14.183604,
+  "ward": 7.512324,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "warlock@30": {
+  "abilities": [
+   "curse_pang",
+   "hollow_grip"
+  ],
+  "armour": 0.425,
+  "attack": 36.597885,
+  "attack_type": "arcane",
+  "crit_chance": 0.05,
+  "crit_damage": 1.0,
+  "dodge": 0.0,
+  "max_hp": 101.870128,
+  "might": 1.0,
+  "mp_max": 63.356616,
+  "speed": 22.655481,
+  "ward": 13.061559,
+  "weapon_bonus": {
+   "arcane": 4.25,
+   "fire": 4.25,
+   "force": 4.25,
+   "ice": 4.25,
+   "lightning": 4.25,
+   "necrotic": 4.25,
+   "psychic": 4.25,
+   "radiant": 4.25,
+   "void": 4.25
+  }
+ },
+ "warlord_of_blades@1": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 10.4,
+  "attack_type": "slashing",
+  "crit_chance": 0.08,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 8.0,
+  "speed": 10.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "slashing": 3.4
+  }
+ },
+ "warlord_of_blades@10": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 19.000695,
+  "attack_type": "slashing",
+  "crit_chance": 0.08,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 58.318562,
+  "might": 1.0,
+  "mp_max": 8.930787,
+  "speed": 14.22609,
+  "ward": 6.163484,
+  "weapon_bonus": {
+   "slashing": 3.4
+  }
+ },
+ "warlord_of_blades@30": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 38.541931,
+  "attack_type": "slashing",
+  "crit_chance": 0.08,
+  "crit_damage": 1.0,
+  "dodge": 0.03,
+  "max_hp": 129.146202,
+  "might": 1.0,
+  "mp_max": 10.781143,
+  "speed": 23.406529,
+  "ward": 8.476429,
+  "weapon_bonus": {
+   "slashing": 3.4
+  }
+ },
+ "young_noble@1": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 9.72,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.25,
+  "dodge": 0.03,
+  "max_hp": 27.0,
+  "might": 1.0,
+  "mp_max": 8.0,
+  "speed": 10.0,
+  "ward": 5.0,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "young_noble@10": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 11.491277,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.25,
+  "dodge": 0.03,
+  "max_hp": 58.295823,
+  "might": 1.0,
+  "mp_max": 15.086271,
+  "speed": 13.503922,
+  "ward": 6.70689,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ },
+ "young_noble@30": {
+  "abilities": [],
+  "armour": 0.595,
+  "attack": 15.689727,
+  "attack_type": "piercing",
+  "crit_chance": 0.05,
+  "crit_damage": 1.25,
+  "dodge": 0.03,
+  "max_hp": 128.719522,
+  "might": 1.0,
+  "mp_max": 30.952238,
+  "speed": 21.583348,
+  "ward": 10.71333,
+  "weapon_bonus": {
+   "piercing": 2.72
+  }
+ }
+}

@@ -11,7 +11,8 @@ What a change does:
     and with them the stat growth those levels gave. Levels up to it keep their growth.
   - the new class grows the person from the reset level on, so its stat increases arrive at the next level-ups.
   - worn gear is taken off into the person's stash.
-  - specialty skills are forgotten. Core skills are kept.
+  - every skill is kept (G13). A skill of another line (a different basic class) is greyed out: it stays in the book, its passive stops and its action is
+    locked with the reason, and all of it wakes if the person comes back to that line. Core skills work in every line.
   - active passives are switched off, and the mana pool is recalculated for the new class.
   - a champion's blessing is kept only if the goddess can still use the new class (see decide_blessing).
 """
@@ -207,10 +208,25 @@ def preview(world, content, person, cls_name: str) -> dict:
             "level_now": person.level, "level_after": min(person.level, content.config["progression"]["reset_level"]),
             "stats_kept": round(retained_share(content, reclass) * 100), "gear_stowed": len(worn_items(world, person.id)),
             "blessing": blessing_after(world, person, cls_name), "archetype": spec.get("archetype", person.archetype),
-            "changes": getattr(person, "reclasses", 0), "tree": class_tree(content, cls_name, person, world),
+            "changes": getattr(person, "reclasses", 0), "tree": class_tree(content, cls_name, person, world), "skills": skill_changes(content, person, cls_name),
             "growth": class_growth(content, cls_name), "growth_now": growth_grades(content, person),   # how fast each stat would grow, against how it grows now
             "trained_in": trained_lines(content, spec), "gear_line": _hands_line(content, spec, len(worn_items(world, person.id))),
             **verbs_changed(content, person, spec.get("archetype", person.archetype))}
+
+
+def skill_changes(content, person, cls_name: str) -> dict:
+    """What taking a class does to the skills a person holds (G13): {"line_now", "line_new" (the lines' names), "same_line", "greyed" [skill labels that stop working],
+    "woken" [skill labels the new line gives back]}. A class in the same line (a Swordsman becoming a Blademaster) changes nothing. Reads only."""
+    from .skills import in_tree, line_label, tree_root
+    now, new = tree_root(content, person.cls), tree_root(content, cls_name)
+
+    def labels(ids):
+        return [content.skills[s].get("label", s) for s in ids]
+    held = [s for s in person.skills if s in content.skills]
+    greyed = [s for s in held if in_tree(content, person.cls, s) and not in_tree(content, cls_name, s)]
+    woken = [s for s in held if not in_tree(content, person.cls, s) and in_tree(content, cls_name, s)]
+    return {"line_now": line_label(content, now), "line_new": line_label(content, new), "same_line": now == new,
+            "greyed": labels(greyed), "woken": labels(woken)}
 
 
 def _hands_line(content, spec: dict, stowed: int) -> str:
@@ -303,7 +319,7 @@ def change_class(world, content, person, new_cls: str, n: int) -> None:
     from .character import _cfg, derive_power, xp_to_reach
     from .gear import stow_all
     from .mana import max_mana
-    from .skills import forget_specialties, learn
+    from .skills import learn
     old_cls = person.cls
     from .commitments import interrupt
     interrupt(person, "class")  # the options they chose from are not the ones they now have
@@ -332,8 +348,7 @@ def change_class(world, content, person, new_cls: str, n: int) -> None:
     derive_power(person, cfg)
     person.power = person.base_power
     stow_all(world, person)
-    person.active_skills = []
-    forget_specialties(world, person, content)
+    person.active_skills = []   # the passives are recomputed below: a skill of the old line stays in the book but its passive stops (G13)
     keep_spells(world, person, content, spells, pre_level)
     learn(world, person, content)
     person.mp = min(person.mp, max_mana(content, person, world))

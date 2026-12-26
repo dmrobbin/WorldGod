@@ -58,10 +58,70 @@ def replaced(content, person) -> set[str]:
 
 
 def forget_specialties(world, person, content) -> list[str]:
-    """A class change keeps core skills and forgets the specialty ones. Returns what was forgotten."""
-    forgotten = [sid for sid in person.skills if skill(content, sid).get("role", "specialty") != "core"]
-    person.skills = [sid for sid in person.skills if sid not in forgotten]
-    return forgotten
+    """Kept for the callers that still name it. G13: a class change forgets nothing. A skill of another line stays in the book,
+    greyed out, and wakes when the person comes back (docs/CLASS_TREES_G14.md section 3). Always returns an empty list."""
+    return []
+
+
+# --- G13: which line a skill belongs to, and whether it works in the person's class now ------------------------------------
+
+def tree_root(content, cls: str) -> str:
+    """The line a class belongs to: its basic class (progression.class_root). Cached per content."""
+    cache = content.__dict__.setdefault("_tree_root", {})
+    if cls not in cache:
+        from .progression import class_root
+        cache[cls] = class_root(content, cls) if cls in content.classes else cls
+    return cache[cls]
+
+
+def is_core(content, sid: str) -> bool:
+    """A core skill works in every line (`role: core`). A monster's skill is not a class skill: it follows the creature's stages, so it is never greyed by a line."""
+    spec = content.skills[sid]
+    return spec.get("role") == "core" or bool(spec.get("monster"))
+
+
+def skill_line(content, sid: str) -> str | None:
+    """The line (a basic class) a class skill belongs to, or None for a skill that belongs to no line (core, a monster's, or open to a family only)."""
+    spec = content.skills[sid]
+    if is_core(content, sid) or not spec.get("class"):
+        return None
+    return tree_root(content, spec["class"])
+
+
+def in_tree(content, cls: str, sid: str) -> bool:
+    """Whether a class is in the line a skill belongs to, so the skill works for its holder now. A core skill works in every class. A class skill works in any
+    class that grows from the same basic class (a Swordsman's skill still works for a Blademaster). A family skill works in any class of that family."""
+    spec = content.skills[sid]
+    if is_core(content, sid):
+        return True
+    owner = spec.get("class")
+    if owner and tree_root(content, owner) == tree_root(content, cls):
+        return True
+    family = spec.get("family")
+    if family:
+        return family in content.classes.get(cls, {}).get("families", [])
+    return not owner   # no class and no family: open to everyone
+
+
+def off_line_skills(world, person) -> list[str]:
+    """The skills a person holds that belong to another line than their class (G13), not counting a skill an upgrade has replaced. They stay in the book and are off."""
+    content = world.content
+    gone = replaced(content, person)
+    return [sid for sid in person.skills if sid in content.skills and sid not in gone and not in_tree(content, person.cls, sid)]
+
+
+def line_label(content, root: str) -> str:
+    from .names import title_case
+    return content.classes.get(root, {}).get("label") or title_case(root.replace("_", " "))
+
+
+def tree_line(content, sid: str) -> str:
+    """Why a skill of another line is greyed out: "Needs the Swordsman line." (a family skill: "Needs a martial class.")."""
+    spec = content.skills[sid]
+    line = skill_line(content, sid)
+    if line:
+        return f"Needs the {line_label(content, line)} line."
+    return f"Needs a {str(spec.get('family') or 'matching').replace('_', ' ')} class." if spec.get("family") else ""
 
 
 def learn(world, person, content) -> list[str]:
@@ -207,9 +267,10 @@ def required_weapons(content, sid: str) -> list[str]:
 
 
 def usable_now(world, person, sid: str) -> bool:
-    """Whether the person's gear meets everything a skill asks: its `gear` condition and the weapon it requires."""
+    """Whether a skill works for the person now: they are in its line (G13), their gear meets its `gear` condition and they hold the weapon it requires."""
     spec = world.content.skills[sid]
-    return wearing(world, person, spec.get("gear", "any")) and weapon_met(world, person, required_weapons(world.content, sid))
+    return (in_tree(world.content, person.cls, sid) and wearing(world, person, spec.get("gear", "any"))
+            and weapon_met(world, person, required_weapons(world.content, sid)))
 
 
 def wearing(world, person, condition: str) -> bool:
@@ -240,7 +301,9 @@ def weapon_line(content, sid: str) -> str:
 
 
 def unmet_line(world, person, sid: str) -> str:
-    """Why the person's gear does not meet a skill now ("Needs a shield."), or '' when it does."""
+    """Why a skill does not work for the person now: the line it belongs to ("Needs the Swordsman line.") or the gear it asks for ("Needs a shield."), or '' when it works."""
+    if not in_tree(world.content, person.cls, sid):
+        return tree_line(world.content, sid)
     return "" if usable_now(world, person, sid) else weapon_line(world.content, sid)
 
 

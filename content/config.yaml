@@ -743,6 +743,12 @@ shop:                      # buying and commissioning gear at the smithy, the wo
 
 skills:
   shield_wall_bonus: 0.05   # a defender gains this much extra defence for each other defender with shield wall
+  shared_labels:            # one name per skill (tests/test_k1_move_names.py): a label that two class skills or spells may share, and how many. Anything else must be unique
+    - {label: Spell Book, max: 12, why: the same skill on each caster class (a book from any class lets you cast)}
+    - {label: Spell Focus, max: 12, why: the same skill on each caster class}
+    - {label: Enhance, max: 2, why: the same crafting move for two classes}
+    - {label: Proclaim Heir, max: 2, why: the same move for the king and the queen}
+    - {label: Smite, max: 2, why: the Order Cleric and the Chaos Cleric each have one, two skills and moves that share a label (Daryl, 2026-12-26)}
 
 settlements:              # towns and villages: people housed, and what the settlement adds to its region's defence
   city: {capacity: 15, defence: 10}

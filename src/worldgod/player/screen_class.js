@@ -9,6 +9,21 @@
   const dlg = $('classDialog');
   let current = null;   // {kind, ...}: what the dialog is asking; yes() and no() answer it
 
+  // What the change does to the skills you hold (G13, the engine's `skills`): none are lost; those of the line you leave grey out, those of the line you enter wake.
+  function skillNames(list) {
+    const shown = list.slice(0, 6).map(esc).join(', ');
+    return shown + (list.length > 6 ? ' and ' + (list.length - 6) + ' more' : '');
+  }
+  function skillsLines(k) {
+    if (!k) return '';
+    if (k.same_line) return '<p class="class-skills">You stay in the <b>' + esc(k.line_now) + '</b> line: every skill you hold carries on.</p>';
+    let out = '';
+    if (k.greyed.length) out += '<p class="class-skills lose"><b>Leaving the ' + esc(k.line_now) + ' line</b>: ' + k.greyed.length + (k.greyed.length === 1 ? ' skill stays' : ' skills stay') +
+      ' in your book but stop working (' + skillNames(k.greyed) + '). They wake if you come back.</p>';
+    if (k.woken.length) out += '<p class="class-skills"><b>Entering the ' + esc(k.line_new) + ' line</b> wakes ' + k.woken.length + (k.woken.length === 1 ? ' skill' : ' skills') +
+      ' you already hold (' + skillNames(k.woken) + ').</p>';
+    return out || '<p class="class-skills muted">Nothing you hold is greyed out or woken by this change.</p>';
+  }
   function cap(s) { s = String(s || ''); return s.charAt(0).toUpperCase() + s.slice(1); }
   // The class card: the same facts for a lesson and for an offer (the engine's preview).
   function classCard(p) {
@@ -21,6 +36,7 @@
     if (p.growth) rows.push('<p class="class-growth"><span class="lab">Growth</span> ' + WG.growthStrip(p.growth, p.growth_now) + '</p>');
     if (p.trained_in && p.trained_in.length) rows.push('<p class="muted">Trained in ' + esc(p.trained_in.join(', ')) + '.</p>');
     if (p.gear_line) rows.push('<p class="reason">' + esc(p.gear_line) + '</p>');
+    rows.push(skillsLines(p.skills));
     if (p.blessing === 'kept') rows.push('<p>Your blessing is kept.</p>');
     else if (p.blessing === 'abandoned') rows.push('<p class="reason">Your blessing is lost.</p>');
     const gained = p.verbs_gained || [], lost = p.verbs_lost || [];

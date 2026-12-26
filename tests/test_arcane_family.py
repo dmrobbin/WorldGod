@@ -144,13 +144,12 @@ def test_an_archmage_needs_to_have_reached_its_level_as_a_spellblade(content):
     assert prerequisites_met(world, p, "archmage") is None
 
 
-def test_a_core_skill_is_kept_when_a_person_changes_class(content):
+def test_a_skill_is_kept_when_a_person_changes_class(content):
     world = fresh(content)
     p = strong(world, content, "spellblade", level=30)
     assert "spellblade_spell_book" in p.skills
     change_class(world, content, p, "conjurer", 1)
-    core = content.skills["spellblade_spell_book"].get("role") == "core"
-    assert ("spellblade_spell_book" in p.skills) == core  # core skills are kept, specialties are forgotten
+    assert "spellblade_spell_book" in p.skills  # G13: every skill is kept (a core one keeps working, a specialty is greyed out)
 
 
 def test_the_archmage_has_a_core_passive_and_an_epic_skill(content):

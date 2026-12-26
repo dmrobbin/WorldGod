@@ -612,7 +612,7 @@ faith:
     kind: passive
     gear: any
     mp: 0
-    label: Devotion
+    label: Piety
     description: +10% Ward.
     effect:
       ward: 0.1
@@ -1131,7 +1131,7 @@ voidweaver:
     kind: passive
     gear: any
     mp: 0
-    label: Void Veil
+    label: Void Step
     description: +8% Dodge.
     effect:
       dodge: 0.08
@@ -1172,7 +1172,7 @@ warder:
     kind: passive
     gear: any
     mp: 0
-    label: Rune Ward
+    label: Rune Guard
     description: +5% Defence.
     effect:
       defence: 0.05
@@ -1192,7 +1192,7 @@ warder:
     kind: passive
     gear: any
     mp: 0
-    label: Stone Skin
+    label: Tempered Hide
     description: +5% Defence.
     effect:
       defence: 0.05
@@ -1202,7 +1202,7 @@ warder:
     kind: passive
     gear: any
     mp: 0
-    label: Warding Circle
+    label: Shielding Presence
     description: +6% Ward.
     effect:
       ward: 0.06
@@ -1243,7 +1243,7 @@ enchanter:
     kind: passive
     gear: any
     mp: 0
-    label: Enchanter's Hymn
+    label: "Hymnist's Voice"
     description: +4% Persuade.
     effect:
       persuade: 0.04
@@ -1273,7 +1273,7 @@ enchanter:
     kind: passive
     gear: any
     mp: 0
-    label: Sweet Offer
+    label: Sweet Talk
     description: +4% Recruit.
     effect:
       recruit: 0.04
@@ -1631,7 +1631,7 @@ illusionist:
     kind: passive
     gear: any
     mp: 0
-    label: Mirror Image
+    label: Unnoticed
     description: +5% Dodge.
     effect:
       dodge: 0.05
@@ -1651,7 +1651,7 @@ illusionist:
     kind: passive
     gear: any
     mp: 0
-    label: False Path
+    label: Misdirection
     description: +6% Dodge.
     effect:
       dodge: 0.06
@@ -1692,7 +1692,7 @@ spellbinder:
     kind: passive
     gear: any
     mp: 0
-    label: Binding Word
+    label: Tightened Bonds
     description: +5% Recruit.
     effect:
       recruit: 0.05
@@ -1723,7 +1723,7 @@ spellbinder:
     kind: passive
     gear: any
     mp: 0
-    label: Silver Chains
+    label: Silver Tongue
     description: +4% Persuade.
     effect:
       persuade: 0.04
@@ -1733,7 +1733,7 @@ spellbinder:
     kind: passive
     gear: any
     mp: 0
-    label: Binding Pact
+    label: Pledge Keeper
     description: +5% Recruit.
     effect:
       recruit: 0.05
@@ -1856,7 +1856,7 @@ ward_sovereign:
     kind: passive
     gear: any
     mp: 0
-    label: Sovereign Ward
+    label: Sovereign Guard
     description: +10% Defence.
     effect:
       defence: 0.1
@@ -2170,7 +2170,7 @@ courtier:
     kind: passive
     gear: any
     mp: 0
-    label: Courtly Manners
+    label: Court Manners
     description: +4% Persuade.
     effect:
       persuade: 0.04
@@ -3089,7 +3089,7 @@ court_page:
     kind: passive
     gear: any
     mp: 0
-    label: Quick Hands
+    label: Page's Hands
     description: +3% Defence.
     effect:
       defence: 0.03
@@ -3253,7 +3253,7 @@ princess:
     kind: passive
     gear: any
     mp: 0
-    label: Kind Word
+    label: Royal Kindness
     description: +4% Persuade.
     effect:
       persuade: 0.04
@@ -3518,7 +3518,7 @@ priest:
     kind: passive
     gear: any
     mp: 0
-    label: Devotion
+    label: Sacred Duty
     description: +4% Ward.
     effect:
       ward: 0.04
@@ -3599,7 +3599,7 @@ shrine_keeper:
     kind: passive
     gear: any
     mp: 0
-    label: Vigil
+    label: Shrine Vigil
     description: +3% Defence.
     effect:
       defence: 0.03
@@ -6825,7 +6825,7 @@ class_identity:
     kind: passive
     gear: any
     mp: 0
-    label: Feint
+    label: Rattling Blows
     description: 8% chance each blow that lands makes the target Afraid.
     effect:
       fear_on_hit: 0.08
@@ -6865,7 +6865,7 @@ class_identity:
     kind: passive
     gear: any
     mp: 0
-    label: Hit and Run
+    label: Slip Away
     description: When struck, 10% chance it gains Haste.
     effect:
       haste_when_struck: 0.1
@@ -6895,7 +6895,7 @@ class_identity:
     kind: passive
     gear: any
     mp: 0
-    label: Riposte
+    label: Sapping Blows
     description: 10% chance each blow that lands Weakens the target.
     effect:
       weaken_on_hit: 0.1
@@ -6965,7 +6965,7 @@ class_identity:
     kind: passive
     gear: any
     mp: 0
-    label: Lord of Shadow
+    label: Dread Presence
     description: 10% chance a foe that strikes it is Afraid.
     effect:
       fear_on_struck: 0.1
@@ -6975,7 +6975,7 @@ class_identity:
     kind: passive
     gear: any
     mp: 0
-    label: Colossus
+    label: Titanic Strength
     description: +8% Strength.
     effect:
       strength: 0.08
@@ -7025,7 +7025,7 @@ class_identity:
     kind: passive
     gear: any
     mp: 0
-    label: Phantasm
+    label: Phantom Force
     description: +6% Psychic Damage.
     effect:
       psychic_bonus: 0.06
@@ -7045,7 +7045,7 @@ class_identity:
     kind: passive
     gear: any
     mp: 0
-    label: Binding Word
+    label: Hushing Blows
     description: 8% chance each blow that lands Silences the target.
     effect:
       silence_on_hit: 0.08
@@ -7055,7 +7055,7 @@ class_identity:
     kind: passive
     gear: any
     mp: 0
-    label: Blade and Spell
+    label: Spellsteel
     description: +6% Arcane Damage.
     effect:
       arcane_bonus: 0.06
@@ -7065,7 +7065,7 @@ class_identity:
     kind: passive
     gear: any
     mp: 0
-    label: Warden's Oath
+    label: Knight's Resolve
     description: Shrugs off 6% of Fire damage taken.
     effect:
       fire_resist: 0.06

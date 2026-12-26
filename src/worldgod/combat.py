@@ -280,11 +280,13 @@ def combatant_of_person(world, person, side: str = "party") -> Combatant:
     defence = passive_total(world, person, "defence") + mutation_effects(world, person).get("defence", 0.0)  # a body part can harden too
     armour = armour * (1 + defence + gear_effect(world, person, "armour")) + defence * cfg["defence_base"]  # a skill protects even unarmoured
     gone = replaced(content, person)
-    from .skills import GEAR_REASONS, required_weapons, usable_now, wearing
+    from .skills import GEAR_REASONS, in_tree, required_weapons, usable_now, wearing
     abilities, locked, names, locked_names = [], {}, {}, {}
     for sid in person.skills:   # in the order the skills were learned (each is appended as it is taught)
         spec = content.skills[sid]
         if not spec.get("ability") or sid in gone:
+            continue
+        if not in_tree(content, person.cls, sid):   # a skill of another line (G13) is off: left out of the fight list (the seat says how many, seat.off_line); the Skills window lists it
             continue
         if usable_now(world, person, sid):   # a shield bash needs a shield, a skill that asks for a weapon needs it in hand
             if spec["ability"] not in abilities:   # two skills on one move are one entry (K1), in the place the first holds
@@ -1598,6 +1600,8 @@ def _seat_turn(seat, everyone: list[Combatant], cfg: dict, can_flee: bool = True
             seat.abilities = [{**v, **ranks.get(v["id"], skill_rank.UNRANKED)} for v in seat.abilities]
             seat.scrolls = [{**v, **skill_rank.spell_rank(world.content, v["id"], scroll=True)} for v in seat.scrolls]
             seat.passives = skill_rank.passives_of(world, person)
+            from .skills import off_line_skills
+            seat.off_line = len(off_line_skills(world, person))   # skills of another line: not in the list, counted in its footer
         seat.estimates = {"blow": {e.key: strike_estimate(cfg, actor, e, actor.attack, actor.attack_type, mod=row_mod(cfg, actor, e, everyone, actor.blow_delivery, actor.reach))
                                      for e in enemies if e.hp > 0}}  # what a plain blow would do, per foe
         seat.log = live["log"] if live is not None else None  # the fight's own log, which fills as the turns run (session.combat_act reads it)
