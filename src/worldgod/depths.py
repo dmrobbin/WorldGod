@@ -25,7 +25,7 @@ from __future__ import annotations
 
 import random
 
-from . import dungeon, expedition, instance, schedule
+from . import dungeon, instance, labyrinth, schedule
 from .model import Dungeon, Event, Party, Room
 from .names import title_case
 
@@ -130,14 +130,7 @@ def rest_until_refill(world, content, person, beat: int) -> dict:
 
 # --- walking between the floors already reached (L5b) ----------------------------------------------------------------------------------------------
 
-def _busy(world, person) -> str:
-    if person.fall:
-        return "your fall waits on you"
-    if person.away or person.trip is not None or person.shift:
-        return "you are busy"
-    if person.asleep_until >= 0:
-        return "you are asleep"
-    return ""
+_busy = labyrinth.busy   # (explore.py asks it too)
 
 
 def travel_refusal(world, content, person, to: str) -> str:
@@ -365,16 +358,8 @@ def floor_dungeon(world, content, rank: str, day: int) -> Dungeon:
         return made
     cfg = floor_cfg(content, rank)
     theme = theme_for(world, content, rank, day)
-    spend = dungeon.spend_for(content.config["dungeons"], float(cfg["strength"]))
-    floor = dungeon.generate(content, theme, spend, world.seed, f"depths-{rank}-{day}", foe_level=int(cfg["foe_level"]))
-    floor.treasury = 0.0
     pace = float(cfg.get("pace", 1.0))   # config depths.floors.<rank>.pace: the foes' hit points and blows as a share of what the stage has at its level (a hunt's `pace`)
-    for room in floor.rooms:
-        for foe in (room, *getattr(room, "adds", ())):
-            foe.coin, foe.hoard = 0.0, False
-            foe.hp, foe.attack = foe.hp * pace, foe.attack * pace
-        if room.kind == "treasure":
-            room.label = "an empty vault" if room.locked else "an empty chamber"
+    floor = labyrinth.build_floor(world, content, theme, float(cfg["strength"]), int(cfg["foe_level"]), pace, f"depths-{rank}-{day}")
     if len(_FLOORS) > 64:
         _FLOORS.clear()
     _FLOORS[key] = floor
@@ -553,10 +538,7 @@ def _body_change(world, content, person, to: str) -> dict:
     return {"opened": c["slots_opened"], "closed": c["slots_closed"], "moved": c["parts_moved"], "stray": c["parts_stray"]}
 
 
-def instance_beats(content, rooms: int) -> int:
-    """How long a run through `rooms` rooms takes: config dungeons.time, as a dungeon's own does."""
-    cfg = (content.config.get("dungeons") or {}).get("time") or {}
-    return max(int(cfg.get("min_beats", 6)), int(cfg.get("beats_per_room", 3)) * max(1, rooms))
+instance_beats = labyrinth.instance_beats
 
 
 # --- going down ------------------------------------------------------------------------------------------------------------------------
@@ -618,14 +600,7 @@ def finish_run(world, content, rec: dict) -> dict:
         cause, where = f"from the {warden['label']} warden of the Depths", f"You fell to the {warden['label']} warden."
     lab = {"cleared": cleared, "cause": cause, "where": where, "what": what}
     rng = _random.Random(f"{world.seed}:depths:{payload['person']}:{payload['n']}")
-    try:
-        record = expedition.run(world, content, floor, party, rng, cycle=n, policy={"labyrinth": lab, "chests": "skip", "camp": "use"})
-    finally:
-        instance.leave(world, party.id)
-        world.parties.pop(party.id, None)
-    record["away"] = {"entered": rec["entered"], "returned": n, "beats": n - rec["entered"]}
-    record["entered_by"] = payload["person"]
-    record["theme"] = floor.theme
+    record = labyrinth.play(world, content, floor, party, rng, n, rec, lab, {"chests": "skip", "camp": "use"})
     record["depths"] = {"what": what, "rank": rank}
     record["loot"] = {}   # nothing is carried out of the Depths (a monster has no pack); the foes' bio-mass and experience are the reward
     party.stash.clear()
