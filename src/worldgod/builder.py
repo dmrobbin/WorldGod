@@ -49,6 +49,7 @@ def basic_classes(content) -> list[str]:
 def gear_breakdown(world, person, item) -> dict:
     """What a piece of gear is worth, step by step: its material, category, grade, enhancement, proficiency and
     enchantment, what it adds to the basic blow, and what it adds to each skill type it shares."""
+    from . import gear
     from .gear import enchant_effects, enchant_lines, label, proficiency, value
     content = world.content
     cfg = content.config["gear"]
@@ -64,6 +65,8 @@ def gear_breakdown(world, person, item) -> dict:
         {"step": "grade", "detail": f"grade {item.quality}", "multiplier": round(1 + grade_mod, 3)},
         {"step": "enhancement", "detail": f"+{item.enhancement}", "multiplier": round(enhance_mult, 3)},
         {"step": "value", "detail": "base x category x grade x enhancement", "value": round(worth, 2)},
+        *([{"step": "worth in coin", "detail": f"value x {item.material.replace('_', ' ')} tier step", "value": round(gear.worth(world, item), 2)}]
+          if gear.tier_step(content.config, item.material) != 1.0 else []),
         {"step": "proficiency", "detail": "proficient" if prof == 1.0 else
          ("unskilled" if prof > 0 else "forbidden to this class"), "multiplier": prof},
         {"step": "effective value", "detail": "value x proficiency", "value": round(worth * prof, 2)},

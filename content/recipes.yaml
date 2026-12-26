@@ -492,3 +492,309 @@ craft_wand:
   tags: [economy, knowledge]
   smith_level: 4
   inputs: {gems: 1, lumber: 1}
+
+# --- worked from what a hunt leaves (docs/EQUIPMENT_FULL_LIST.md, E1c): the drops a hunter sells to the market reach the region's stock, and its makers work them ---
+
+craft_hide_gear:
+  help: "Tailor work. Uses 3 hide from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
+  maker: tailor
+  category: light
+  material: hide
+  label: "stitched hide gear"
+  verb: "Stitch hide gear"
+  tags: [economy, order]
+  inputs: {hide: 3}
+
+craft_feather_clothing:
+  help: "Tailor work. Uses 3 feather from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
+  maker: tailor
+  category: clothing
+  material: feather
+  label: "sewn feather clothing"
+  verb: "Sew feather clothing"
+  tags: [economy, order]
+  inputs: {feather: 3}
+
+craft_feather_bow:
+  help: "Blacksmith work. Uses 2 feather and 1 lumber from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
+  maker: blacksmith
+  category: ranged
+  material: feather
+  label: "fletched ranged weapons"
+  verb: "Fletch ranged weapons"
+  tags: [economy, order, defense]
+  inputs: {feather: 2, lumber: 1}
+
+craft_feather_earring:
+  help: "Artificer work. Uses 1 feather from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
+  maker: artificer
+  category: earring
+  material: feather
+  label: "strung feather earrings"
+  verb: "String feather earrings"
+  tags: [economy, knowledge]
+  inputs: {feather: 1}
+
+craft_chitin_armour:
+  help: "Blacksmith work, level 4 or higher. Uses 3 chitin from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
+  maker: blacksmith
+  category: medium
+  material: chitin
+  label: "riveted chitin armour"
+  verb: "Rivet chitin armour"
+  tags: [economy, order, defense]
+  smith_level: 4
+  inputs: {chitin: 3}
+
+craft_chitin_shield:
+  help: "Blacksmith work, level 4 or higher. Uses 2 chitin and 1 lumber from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
+  maker: blacksmith
+  category: medium_shield
+  material: chitin
+  label: "forged chitin shields"
+  verb: "Forge chitin shields"
+  tags: [economy, order, defense]
+  smith_level: 4
+  inputs: {chitin: 2, lumber: 1}
+
+craft_fang_blade:
+  help: "Blacksmith work, level 4 or higher. Uses 2 fang from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
+  maker: blacksmith
+  category: light_martial
+  material: fang
+  label: "fang-edged light weapons"
+  verb: "Edge light weapons with fang"
+  tags: [economy, order, defense]
+  smith_level: 4
+  inputs: {fang: 2}
+
+craft_fang_bracelet:
+  help: "Artificer work, level 4 or higher. Uses 1 fang from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
+  maker: artificer
+  category: bracelet
+  material: fang
+  label: "fang bracelets"
+  verb: "String fang bracelets"
+  tags: [economy, knowledge]
+  smith_level: 4
+  inputs: {fang: 1}
+
+craft_fang_amulet:
+  help: "Artificer work, level 4 or higher. Uses 1 fang from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
+  maker: artificer
+  category: amulet
+  material: fang
+  label: "fang amulets"
+  verb: "Carve fang amulets"
+  tags: [economy, knowledge]
+  smith_level: 4
+  inputs: {fang: 1}
+
+craft_bone_weapon:
+  help: "Blacksmith work, level 8 or higher. Uses 2 bone and 1 lumber from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
+  maker: blacksmith
+  category: medium_martial
+  material: bone
+  label: "bone weapons"
+  verb: "Carve bone weapons"
+  tags: [economy, order, defense]
+  smith_level: 8
+  inputs: {bone: 2, lumber: 1}
+
+craft_bone_focus:
+  help: "Artificer work, level 8 or higher. Uses 2 bone from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
+  maker: artificer
+  category: wand_rod
+  material: bone
+  label: "bone wands and rods"
+  verb: "Carve bone wands and rods"
+  tags: [economy, knowledge]
+  smith_level: 8
+  inputs: {bone: 2}
+
+craft_bone_bangle:
+  help: "Artificer work, level 8 or higher. Uses 1 bone from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
+  maker: artificer
+  category: bone_bangle
+  material: bone
+  label: "bone bangles"
+  verb: "Carve bone bangles"
+  tags: [economy, knowledge]
+  smith_level: 8
+  inputs: {bone: 1}
+
+craft_bone_charm:
+  help: "Artificer work, level 8 or higher. Uses 1 bone from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
+  maker: artificer
+  category: fang_charm
+  material: bone
+  label: "bone charms"
+  verb: "Carve bone charms"
+  tags: [economy, knowledge]
+  smith_level: 8
+  inputs: {bone: 1}
+
+craft_ichor_focus:
+  help: "Artificer work, level 8 or higher. Uses 2 ichor from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
+  maker: artificer
+  category: focus
+  material: ichor
+  label: "ichor-cured foci"
+  verb: "Cure foci in ichor"
+  tags: [economy, knowledge]
+  smith_level: 8
+  inputs: {ichor: 2}
+
+craft_warded_clothing:
+  help: "Tailor work, level 8 or higher. Uses 1 ichor and 2 wool from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
+  maker: tailor
+  category: clothing
+  material: ichor
+  label: "ichor-warded clothing"
+  verb: "Ward clothing with ichor"
+  tags: [economy, order]
+  smith_level: 8
+  inputs: {ichor: 1, wool: 2}
+
+craft_ember_wand:
+  help: "Artificer work, level 10 or higher. Uses 2 ember dust from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
+  maker: artificer
+  category: wand_rod
+  material: ember_dust
+  label: "ember-set wands and rods"
+  verb: "Set wands and rods with ember dust"
+  tags: [economy, knowledge]
+  smith_level: 10
+  inputs: {ember_dust: 2}
+
+craft_ember_orb:
+  help: "Artificer work, level 10 or higher. Uses 2 ember dust from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
+  maker: artificer
+  category: focus
+  material: ember_dust
+  label: "ember-set orbs and foci"
+  verb: "Set orbs and foci with ember dust"
+  tags: [economy, knowledge]
+  smith_level: 10
+  inputs: {ember_dust: 2}
+
+craft_ember_trinket:
+  help: "Artificer work, level 10 or higher. Uses 1 ember dust from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
+  maker: artificer
+  category: pendant
+  material: ember_dust
+  label: "ember-set pendants"
+  verb: "Set pendants with ember dust"
+  tags: [economy, knowledge]
+  smith_level: 10
+  inputs: {ember_dust: 1}
+
+craft_storm_fur_gear:
+  help: "Tailor work, level 12 or higher. Uses 2 storm fur from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
+  maker: tailor
+  category: light
+  material: storm_fur
+  label: "storm-fur light gear"
+  verb: "Line light gear with storm fur"
+  tags: [economy, order]
+  smith_level: 12
+  inputs: {storm_fur: 2}
+
+craft_storm_fur_armour:
+  help: "Blacksmith work, level 12 or higher. Uses 2 storm fur and 1 iron from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
+  maker: blacksmith
+  category: medium
+  material: storm_fur
+  label: "storm-fur medium armour"
+  verb: "Line medium armour with storm fur"
+  tags: [economy, order, defense]
+  smith_level: 12
+  inputs: {storm_fur: 2, iron: 1}
+
+craft_storm_fur_cape:
+  help: "Tailor work, level 12 or higher. Uses 2 storm fur from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
+  maker: tailor
+  category: cape_medium
+  material: storm_fur
+  label: "storm-fur mantles"
+  verb: "Sew storm-fur mantles"
+  tags: [economy, order]
+  smith_level: 12
+  inputs: {storm_fur: 2}
+
+craft_spirit_focus:
+  help: "Artificer work, level 12 or higher. Uses 2 spirit essence from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
+  maker: artificer
+  category: staff
+  material: spirit_essence
+  label: "spirit-bound staves"
+  verb: "Bind staves with spirit essence"
+  tags: [economy, knowledge]
+  smith_level: 12
+  inputs: {spirit_essence: 2}
+
+craft_spirit_amulet:
+  help: "Artificer work, level 12 or higher. Uses 1 spirit essence from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
+  maker: artificer
+  category: amulet
+  material: spirit_essence
+  label: "spirit amulets"
+  verb: "Bind spirit amulets"
+  tags: [economy, knowledge]
+  smith_level: 12
+  inputs: {spirit_essence: 1}
+
+craft_spirit_earring:
+  help: "Artificer work, level 12 or higher. Uses 1 spirit essence from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
+  maker: artificer
+  category: earring
+  material: spirit_essence
+  label: "spirit earrings"
+  verb: "Bind spirit earrings"
+  tags: [economy, knowledge]
+  smith_level: 12
+  inputs: {spirit_essence: 1}
+
+craft_wyrm_armour:
+  help: "Blacksmith work, level 14 or higher. Uses 3 wyrm scale from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
+  maker: blacksmith
+  category: heavy
+  material: wyrm_scale
+  label: "wyrm-scale armour"
+  verb: "Forge wyrm-scale armour"
+  tags: [economy, order, defense]
+  smith_level: 14
+  inputs: {wyrm_scale: 3}
+
+craft_wyrm_shield:
+  help: "Blacksmith work, level 14 or higher. Uses 2 wyrm scale from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
+  maker: blacksmith
+  category: heavy_shield
+  material: wyrm_scale
+  label: "wyrm-scale shields"
+  verb: "Forge wyrm-scale shields"
+  tags: [economy, order, defense]
+  smith_level: 14
+  inputs: {wyrm_scale: 2}
+
+craft_dragon_focus:
+  help: "Artificer work, level 14 or higher. Uses 1 dragon heart from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
+  maker: artificer
+  category: wand_rod
+  material: dragon_heart
+  label: "dragon-heart wands and rods"
+  verb: "Set wands and rods with a dragon heart"
+  tags: [economy, knowledge]
+  smith_level: 14
+  inputs: {dragon_heart: 1}
+
+craft_dragon_amulet:
+  help: "Artificer work, level 14 or higher. Uses 1 dragon heart from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
+  maker: artificer
+  category: amulet
+  material: dragon_heart
+  label: "dragon-heart amulets"
+  verb: "Set dragon-heart amulets"
+  tags: [economy, knowledge]
+  smith_level: 14
+  inputs: {dragon_heart: 1}

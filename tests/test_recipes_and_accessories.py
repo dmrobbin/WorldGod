@@ -31,7 +31,7 @@ def test_every_gear_category_has_a_recipe(content):
     for a in content.actions.values():
         if "forge" in a.get("effects", {}):
             kind = a["effects"]["forge"]["category"]
-            made |= set(types_of_family(content, kind)) | {kind}   # a recipe for a family makes any of its types
+            made |= set(types_of_family(content, kind)) | {kind} | set(content.gear.get("variants", {}).get(kind, []))   # a recipe for a family makes any of its types, and one for a type its variants
     missing = every_category(content) - made
     assert not missing, f"no recipe makes {sorted(missing)}"
 
@@ -87,11 +87,11 @@ def test_a_ring_adds_to_its_stat_and_leaves_the_base_stat_alone(content):
     assert effective_stat(world, ilse, "INT") == pytest.approx(base + accessory_bonus(world, ilse, "INT"))
 
 
-def test_a_bracelet_gives_charisma_a_use(content):
+def test_a_signet_ring_gives_charisma_a_use(content):
     world = fresh(content)
     from worldgod.gear import make_item
     ilse = world.npcs["ilse"]
-    make_item(world, ilse.region, "bracelet", "mythril", "B", owner=ilse.id)
+    make_item(world, ilse.region, "signet_ring", "mythril", "B", owner=ilse.id)
     assert accessory_bonus(world, ilse, "CHA") > 0
     assert accessory_bonus(world, ilse, "STR") == 0
 

@@ -49,10 +49,9 @@
     return Object.values(top).sort((p, q) => (order.indexOf(p.key) + 1 || 99) - (order.indexOf(q.key) + 1 || 99) || sortLabel(p, q)).map(g1 => ({
       key: g1.key, label: g1.label, kids: Object.values(g1.kids).sort(sortLabel).map(g2 => ({key: g2.key, label: g2.label, leaves: g2.leaves.sort(sortLabel)}))}));
   }
-  // The line's branch: its own label ("Marrow Brood", "Cat Line"). A line named for its one species ("Ant Larva", "Chick") would read as the species twice, so it says "line" ("Ant Larva line").
+  // The line's branch: its own label ("Marrow Brood", "Cat", "Ant Larva").
   function lineBranch(x) {
-    const l = String(x.line_label || x.label), a = l.toLowerCase(), b = String(x.label).toLowerCase();
-    return (a.indexOf(b) >= 0 || b.indexOf(a) >= 0) && !/ line$/i.test(l) ? l + ' line' : l;
+    return String(x.line_label || x.label);
   }
   const countOf = g => g.leaves ? g.leaves.length : g.kids.reduce((n, x) => n + countOf(x), 0);
   // the branches (as keys) that lead to a leaf

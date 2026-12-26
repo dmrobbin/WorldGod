@@ -66,6 +66,8 @@ def validate_content(c: Content) -> list[str]:
     errors.extend(places_problems(c))
     from .gear import vocabulary_problems
     errors.extend(vocabulary_problems(c))  # gear.yaml: families, weights and the legacy map (docs/EQUIPMENT_G11.md)
+    from .gear import material_problems
+    errors.extend(material_problems(c))    # the materials: tiers, what each makes, and a price for every drop (docs/EQUIPMENT_FULL_LIST.md)
     from .help import help_problems
     errors.extend(help_problems(c))  # the Help window's words (help.yaml)
     from .costs import time_problems
@@ -522,6 +524,8 @@ def parse_content(texts: dict[str, str]) -> Content:
     gear_vocabulary = read("gear.yaml") if texts.get("gear.yaml") else None
     from .gear import merge_types
     merge_types(config, gear_vocabulary)   # the types of gear.yaml join the categories of config.yaml
+    from .gear import apply_drop_prices
+    apply_drop_prices(config)              # what a hunt leaves is priced by its tier (config market.drop_price)
     actions = read("actions.yaml")
     archetypes = read("archetypes.yaml")
     for rid, action in _recipe_actions(read("recipes.yaml") or {}, config, gear_vocabulary).items():

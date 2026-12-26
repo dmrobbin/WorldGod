@@ -219,7 +219,7 @@ def starting_kit(content, cls: str) -> list[dict]:
     weapon = next((c for c in allowed if covers(content, proficient, c)), allowed[0] if allowed else None)  # a class with no weapon of its own carries a plain one, unskilled
     if weapon:
         kind = categories[weapon]["kind"]
-        material = "iron" if kind in materials["iron"] else next(m for m in sorted(materials) if kind in materials[m])
+        material = "iron" if kind in materials["iron"] else next(m for m in sorted(materials) if kind in materials[m] and not materials[m].get("drop"))
         kit.append({"category": weapon, "material": material, "grade": "E"})
     armour = "light_armour" if not covers(content, forbidden, "light_armour") else "robe"
     if armour in categories and not covers(content, forbidden, armour):
@@ -227,11 +227,17 @@ def starting_kit(content, cls: str) -> list[dict]:
     return kit
 
 
+def kit_label(content, item: dict) -> str:
+    """A starting piece in words: its material and its type, as "Wool robe" or "Iron plate cuirass" (a type with no name of its own is its category's id)."""
+    info = content.config["gear"]["categories"].get(item["category"], {})
+    return f"{item['material'].title()} {(info.get('label') or item['category'].replace('_', ' ')).lower()}"
+
+
 def _material_for(content, category: str) -> str:
     """Iron where iron makes that kind of thing (a focus is not made of iron, so a caster's staff is cut crystal)."""
     materials = content.config["gear"]["materials"]
     kind = content.config["gear"]["categories"][category]["kind"]
-    return "iron" if kind in materials["iron"] else next(m for m in sorted(materials) if kind in materials[m])
+    return "iron" if kind in materials["iron"] else next(m for m in sorted(materials) if kind in materials[m] and not materials[m].get("drop"))
 
 
 def kit_type(content, entry: str) -> str:
@@ -286,9 +292,9 @@ def starting_cards(content) -> dict:
         info = class_info(content, cid)
         spec = content.classes[cid]
         grades = sorted(info["grades"].items(), key=lambda kv: (-kv[1]["per_level"], kv[0]))
-        kit = [f"{item['material'].title()} {item['category'].replace('_', ' ')}" for item in starting_kit(content, cid)]
+        kit = [kit_label(content, item) for item in starting_kit(content, cid)]
         families = (getattr(content, "gear", None) or {}).get("families", {})
-        kit_detail = [{"label": f"{item['material'].title()} {item['category'].replace('_', ' ')}",
+        kit_detail = [{"label": kit_label(content, item),
                        "family": families.get(family_of(content, item["category"]), {}).get("label", ""),
                        "hands": hands_of(content, item["category"]), "trait": cats[item["category"]].get("trait", "")}
                       for item in starting_kit(content, cid) for cats in [content.config["gear"]["categories"]]]

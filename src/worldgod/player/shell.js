@@ -247,9 +247,23 @@
   function meterHtml(kind, short, label, now, max, extra) {
     const n = Math.max(0, Math.round(now)), m = Math.round(max);
     const said = n + ' of ' + m + (extra ? ', ' + extra : '');
+    const fill = max > 0 ? Math.max(0, Math.min(1, now / max)) : 0;   // drives the darkening ramp in player.css
     return '<div class="hm ' + kind + '" role="meter" aria-label="' + esc(label) + '" aria-valuemin="0" aria-valuemax="' + m + '" aria-valuenow="' + n + '" aria-valuetext="' + esc(said) + '" title="' + esc(label + ': ' + said) + '">' +
       '<div class="hm-top"><span class="lab">' + esc(short) + '</span><span class="num">' + n + '<small> / ' + m + '</small></span></div>' +
-      '<div class="hm-bar" aria-hidden="true">' + segs(now, max) + '</div></div>';
+      '<div class="hm-bar" style="--f:' + fill + '" aria-hidden="true">' + segs(now, max) + '</div></div>';
+  }
+  // A monster's bio-mass, against the cost of its next evolution. Past that cost it overfills: each full cost brightens the bar (ov1 to ov3).
+  function bioHtml(sp) {
+    const have = Math.max(0, Number(sp.biomass) || 0), need = Number(sp.need) > 0 ? Number(sp.need) : 0;
+    const label = 'Bio-mass', said = Math.round(have) + (need ? ' of ' + Math.round(need) : ', top stage');
+    const over = need && have > need ? Math.min(3, Math.floor(have / need)) : 0;   // the tier, 0 when not over
+    const cls = 'hm bio' + (over ? ' ov' + over : '');
+    const fill = need ? Math.min(1, have / need) : 1;
+    const bar = need ? segs(have, need) : segs(1, 1);
+    const num = Math.round(have) + (need ? '<small> / ' + Math.round(need) + '</small>' : '<small> top stage</small>');
+    return '<div class="' + cls + '" role="meter" aria-label="' + label + '" aria-valuemin="0" aria-valuemax="' + Math.round(need || have) + '" aria-valuenow="' + Math.round(have) + '" aria-valuetext="' + esc(said) + '" title="' + esc(label + ': ' + said) + '">' +
+      '<div class="hm-top"><span class="lab">Bio-mass</span><span class="num">' + num + '</span></div>' +
+      '<div class="hm-bar" style="--f:' + fill + '" aria-hidden="true">' + bar + '</div></div>';
   }
   let hudDrawn = '';
   function renderHud() {
@@ -268,9 +282,10 @@
     const monster = WG.isMonster();
     $('hudName').textContent = c.name;
     $('hudSub').textContent = WG.kindText(c) + ' · Lv ' + n.level + ' · Rank ' + n.rank + (monster ? '' : ' · ' + WG.purse(n.coin) + ' coin');
-    const html = meterHtml('hp', 'HP', 'Hit points', live.hp.now, live.hp.max) +
+    let html = meterHtml('hp', 'HP', 'Hit points', live.hp.now, live.hp.max) +
       meterHtml('mp', 'MP', 'Mana', live.mp.now, live.mp.max, n.mp.reserved ? Math.round(n.mp.reserved) + ' held back by passives' : '') +
       (n.xp.next == null ? meterHtml('xp', 'XP', 'Experience', 1, 1, 'top level') : meterHtml('xp', 'XP', 'Experience into this level', xpNow, xpSpan, Math.ceil(n.xp.to_next) + ' to level ' + (n.level + 1)));
+    if (monster) html += bioHtml(c.species || {});
     meters.hidden = false;
     if (html !== hudDrawn) { meters.innerHTML = html; hudDrawn = html; }
   }

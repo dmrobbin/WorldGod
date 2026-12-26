@@ -236,6 +236,9 @@ def _at_the_mouth(started):
             break
         _skip_through(hero, choose={"move": {"type": "site", "id": mouth}}) if hero.trip is None else _skip_through(hero)
     assert hero.site == mouth and mate.site == mouth
+    from worldgod.combat import combatant_of_person
+    for member in (hero, mate):   # the walk may meet a roadside foe (what it meets moves with any change to the world's draws), and a party that is hurt is refused at the door: these parts are about the run, so they arrive rested
+        member.hp = combatant_of_person(world, member).max_hp
     return world, content, hero, mate, dungeon
 
 

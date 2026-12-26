@@ -43,7 +43,7 @@ def test_every_family_is_made_by_a_recipe_and_every_recipe_names_a_kind_that_exi
     assert all(m in cats or m in families for m in made)
     covered = set()
     for m in made:
-        covered |= set(gear.types_of_family(content, m)) | {m}
+        covered |= set(gear.types_of_family(content, m)) | {m} | set((content.gear.get("variants") or {}).get(m, []))   # a recipe for a type may make its variants
     assert not [c for c in cats if c not in covered], "every kind of gear can be made"
 
 

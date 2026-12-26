@@ -254,29 +254,37 @@
       '<label class="class-field">Material<select id="shopMat"></select></label>' +
       '<p id="shopInfo" class="class-note" role="status"></p>';
     current = {kind: 'order', yes: async () => {
-      const mat = sh.options.find(o => o.type === $('shopType').value).materials.find(m => m.recipe === $('shopMat').value);
+      const mat = rowOf($('shopType').value, $('shopMat').value);
       if (!mat || !mat.ok) { setMsg(mat ? mat.reason : 'Choose a material.', 'bad'); return; }
       setButtons('Ordering', 'Close', true);
-      const r = await WG.interactNow(entry.action, null, {type: $('shopType').value, recipe: mat.recipe});
+      const r = await WG.interactNow(entry.action, null, {type: $('shopType').value, recipe: mat.recipe, source: mat.source});
       if (!r.ok) { setMsg(r.error || 'That could not be ordered.', 'bad'); setButtons('Place order', 'Close', false); return; }
       close();
     }};
     show('Order gear at ' + (GEAR_NOUN[sh.counter] || 'the counter'), body, 'Place order', 'Close');
     dlg.classList.add('wide');
+    // A recipe is offered once from the region's stock, and again from the customer's own bag when it holds the material: the options are keyed recipe|source.
+    const rowOf = (type, key) => {
+      const o = sh.options.find(x => x.type === type);
+      return o ? o.materials.find(m => m.recipe + '|' + m.source === key) : null;
+    };
     const fill = () => {
       const o = sh.options.find(x => x.type === $('shopType').value) || sh.options[0];
-      $('shopMat').innerHTML = o.materials.map((m, i) => '<option value="' + esc(m.recipe) + '"' + (m.ok ? '' : ' disabled') + '>' + esc(WG.pretty(m.material)) +
-        ' · ' + esc(WG.trimNumber(m.low)) + ' to ' + esc(WG.trimNumber(m.high)) + ' coin' + (m.ok ? '' : ' (' + esc(m.reason) + ')') + '</option>').join('');
-      const first = o.materials.findIndex(m => m.ok);
+      $('shopMat').innerHTML = o.materials.map(m => '<option value="' + esc(m.recipe + '|' + m.source) + '"' + (m.ok ? '' : ' disabled') + '>' + esc(WG.pretty(m.material)) +
+        ' · ' + esc(WG.trimNumber(m.low)) + ' to ' + esc(WG.trimNumber(m.high)) + ' coin — ' + esc(m.from_text) + (m.ok ? '' : ' (' + esc(m.reason) + ')') + '</option>').join('');
+      const first = Math.max(o.materials.findIndex(m => m.ok && m.source === 'bag'), o.materials.findIndex(m => m.ok));   // the bag's own material is the one to use first
       if (first >= 0) $('shopMat').selectedIndex = first;
       info();
     };
     const info = () => {
       const o = sh.options.find(x => x.type === $('shopType').value) || sh.options[0];
-      const m = o.materials.find(x => x.recipe === $('shopMat').value) || o.materials[0];
+      const m = rowOf(o.type, $('shopMat').value) || o.materials[0];
       $('shopInfo').textContent = !m ? '' : m.ok
-        ? 'About ' + WG.trimNumber(m.low) + ' to ' + WG.trimNumber(m.high) + ' coin, paid when it is done' + (sh.ready_in ? '. Ready in about ' + sh.ready_in : '') + '. Uses ' +
-          inputsWords(m.inputs) + ' from the region\'s stock. ' + sh.queued + ' of ' + sh.queue_max + ' orders are with the smith now.'
+        ? 'About ' + WG.trimNumber(m.low) + ' to ' + WG.trimNumber(m.high) + ' coin, paid when it is done' + (sh.ready_in ? '. Ready in about ' + sh.ready_in : '') + '. ' +
+          (m.source === 'bag'
+            ? 'Uses ' + inputsWords(m.supplied) + ' from your bag, handed over now' + (Object.keys(m.supplied).length < Object.keys(m.inputs).length
+                ? ', and the rest from the region\'s stock' : '') + '; ' + WG.trimNumber(m.credit) + ' coin for the material is taken off, so you pay for the work. If the order lapses, it is given back. '
+            : 'Uses ' + inputsWords(m.inputs) + ' from the region\'s stock. ') + sh.queued + ' of ' + sh.queue_max + ' orders are with the smith now.'
         : cap(m.reason) + '.';
       $('classYes').disabled = !(m && m.ok);
     };

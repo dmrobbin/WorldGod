@@ -421,27 +421,41 @@ gear:                       # equipment: each item has a slot, a category (its k
     staff:          {family: staff, hands: 2, slot: right_hand, kind: focus, scale: 1.0, delivery: ranged}   # a blow from a focus is a bolt: ranged
     orb:            {family: focus, hands: 1, slot: left_hand, kind: focus, scale: 0.8, delivery: ranged}
     shield:         {family: shield, weight: medium, hands: 1, slot: left_hand, kind: armor, scale: 0.8}
-    heavy_armour:   {family: heavy, slot: torso, kind: armor, scale: 1.0}
-    light_armour:   {family: light, slot: torso, kind: armor, scale: 0.7}
-    robe:           {family: clothing, slot: torso, kind: armor, scale: 0.5}
-    helmet:         {family: heavy, slot: head, kind: armor, scale: 0.4}
-    gauntlets:      {family: heavy, slot: arms, kind: armor, scale: 0.3}
-    belt:           {family: light, slot: waist, kind: armor, scale: 0.2}
-    greaves:        {family: heavy, slot: legs, kind: armor, scale: 0.3}
-    boots:          {family: light, slot: boots, kind: armor, scale: 0.3}
-    cloak:          {family: light, slot: cape, kind: armor, scale: 0.2}
-    ring:           {family: accessory, slot: accessory_1, kind: trinket, scale: 1.0, bonus_stat: INT, bonus_scale: 0.25}
-    bracelet:       {family: accessory, slot: accessory_2, kind: trinket, scale: 1.0, bonus_stat: CHA, bonus_scale: 0.25}
+    heavy_armour:   {family: heavy, slot: torso, kind: armor, scale: 1.0, label: Plate cuirass, effect: {block: 0.04}, trait: 4% chance to stop a physical blow}
+    light_armour:   {family: light, slot: torso, kind: armor, scale: 0.7, label: Leather jerkin, effect: {dodge: 0.03}, trait: +3% dodge}
+    robe:           {family: clothing, slot: torso, kind: armor, scale: 0.5, label: Robe, effect: {ward: 0.04}, trait: +4% ward}
+    helmet:         {family: heavy, slot: head, kind: armor, scale: 0.4, label: Great helm, effect: {stun_resist: 0.12, hit: -0.01}, trait: +12% stun resistance; -1% hit chance}
+    gauntlets:      {family: heavy, slot: arms, kind: armor, scale: 0.3, label: Gauntlets, effect: {attack: 0.03}, trait: +3% basic attack damage}
+    belt:           {family: light, slot: waist, kind: armor, scale: 0.2, label: Leather belt, effect: {speed: 0.5}, trait: +0.5 speed}
+    greaves:        {family: heavy, slot: legs, kind: armor, scale: 0.3, label: Greaves, effect: {slow_resist: 0.08}, trait: +8% slow resistance}
+    boots:          {family: light, slot: boots, kind: armor, scale: 0.3, label: Soft boots, effect: {speed: 0.5, dodge: 0.01}, trait: +0.5 speed; +1% dodge}
+    cloak:          {family: light, slot: cape, kind: armor, scale: 0.2, label: Hunter's cloak, effect: {dodge: 0.02}, trait: +2% dodge}
+    ring:           {family: accessory, slot: accessory_1, slots: [accessory_1, accessory_2], kind: trinket, scale: 1.0, bonus_stat: INT, bonus_scale: 0.25, label: Sapphire ring, effect: {ward: 0.03}, trait: +3% ward}
+    bracelet:       {family: accessory, slot: accessory_2, slots: [accessory_1, accessory_2], kind: trinket, scale: 1.0, bonus_stat: DEX, bonus_scale: 0.25, label: Leather cuff, effect: {crit_chance: 0.02}, trait: +2% crit chance}
     # new accessory slots. A category may also give a fight effect (the effect is a share, added while it is worn).
-    amulet:         {family: accessory, slot: amulet, kind: trinket, scale: 1.0, bonus_stat: WIS, bonus_scale: 0.25, effect: {crit_chance: 0.03}}
-    earring:        {family: accessory, slot: earring, kind: trinket, scale: 1.0, bonus_stat: DEX, bonus_scale: 0.25, effect: {dodge: 0.03}}
-    pendant:        {family: accessory, slot: neck, kind: trinket, scale: 1.0, bonus_stat: WIS, bonus_scale: 0.25, effect: {crit_damage: 0.05}}
-  materials:                # base value of a finished item of each kind, before its category and grade
-    iron: {weapon: 4, armor: 3, trinket: 1}
-    mythril: {weapon: 9, armor: 8, focus: 9, trinket: 6}   # rare: mined only from mountains, and only worked by skilled smiths
-    brood_parts: {weapon: 6, armor: 7}         # chitin and bone from the brood: below mythril, above iron
-    gems: {focus: 5, trinket: 4}               # cut crystal, for staves, orbs and rings
-    wool: {armor: 2}                           # cloth, for robes
+    amulet:         {family: accessory, slot: amulet, kind: trinket, scale: 1.0, bonus_stat: WIS, bonus_scale: 0.25, label: Holy symbol, effect: {lifesteal: 0.03}, trait: heals 3% of the damage dealt}
+    earring:        {family: accessory, slot: earring, kind: trinket, scale: 1.0, bonus_stat: DEX, bonus_scale: 0.25, label: Silver stud, effect: {dodge: 0.03}, trait: +3% dodge}
+    pendant:        {family: accessory, slot: neck, kind: trinket, scale: 1.0, bonus_stat: WIS, bonus_scale: 0.25, label: Pendant, effect: {crit_damage: 0.05}, trait: +5% crit damage}
+  materials:                # base value of a finished item of each kind (weapon, armor, focus, trinket), before its category and grade (docs/EQUIPMENT_FULL_LIST.md, E1b)
+    #   tier   F to A: how far up the ladder the material is (a drop's price follows it: market.drop_price)
+    #   drop   true for what a hunt leaves (wild.yaml drops): it is priced by market.drop_price, and no chest holds gear made of it
+    #   makes  what it may be worked into: a family, a type, a recipe group (gear.yaml variants: ring, amulet...) or a slot (cape). Held to by drops; the older materials list it for the record
+    wool: {tier: F, armor: 2, makes: [clothing]}                                   # cloth, for robes
+    hide: {tier: F, drop: true, armor: 3, trinket: 1, makes: [light]}
+    feather: {tier: F, drop: true, weapon: 3, armor: 2, trinket: 2, makes: [clothing, ranged, cape, earring]}
+    chitin: {tier: E, drop: true, weapon: 3, armor: 4, makes: [medium, shield]}
+    iron: {tier: E, weapon: 4, armor: 3, trinket: 1, makes: [light_martial, medium_martial, heavy_martial, polearm, offhand, medium, heavy, shield, ring]}
+    fang: {tier: E, drop: true, weapon: 4, trinket: 2, makes: [light_martial, bracelet, amulet]}
+    bone: {tier: D, drop: true, weapon: 5, armor: 4, focus: 4, trinket: 3, makes: [light_martial, medium_martial, heavy_martial, polearm, wand_rod, staff, focus, bone_bangle, fang_charm]}
+    brood_parts: {tier: D, weapon: 6, armor: 7, makes: [light_martial, medium_martial, heavy_martial, polearm, light, medium, heavy, shield]}   # chitin and bone from the brood: below mythril, above iron
+    ichor: {tier: D, drop: true, armor: 3, focus: 5, trinket: 4, makes: [wand_rod, staff, focus, clothing]}
+    ember_dust: {tier: C, drop: true, focus: 6, trinket: 5, makes: [wand_rod, staff, focus, accessory]}
+    gems: {tier: C, focus: 5, trinket: 4, makes: [wand_rod, staff, focus, accessory]}   # cut crystal, for staves, orbs and rings
+    storm_fur: {tier: B, drop: true, armor: 8, trinket: 5, makes: [light, medium, cape]}
+    spirit_essence: {tier: B, drop: true, focus: 8, trinket: 7, makes: [wand_rod, staff, focus, amulet, earring]}
+    mythril: {tier: A, weapon: 9, armor: 8, focus: 9, trinket: 6, makes: [light_martial, medium_martial, heavy_martial, polearm, ranged, offhand, wand_rod, staff, focus, clothing, light, medium, heavy, shield, accessory]}   # rare: mined only from mountains, and only worked by skilled smiths
+    wyrm_scale: {tier: A, drop: true, armor: 10, makes: [heavy, shield]}
+    dragon_heart: {tier: A, drop: true, focus: 10, trinket: 9, makes: [wand_rod, staff, focus, amulet]}
   ground_cap:               # a maker stops once this many of a kind lie unclaimed in the region
     weapon: 6
     armor: 4
@@ -690,8 +704,11 @@ market:                    # trade: prices, taxes and tolls
   min_factor: 0.4           # prices never fall below this share of base
   max_factor: 3.0           # prices never rise above this multiple of base
   base_prices: {grain: 1, fish: 1, livestock: 1.5, game: 1.2, lumber: 0.8, stone: 0.5, iron: 2, coal: 1.5,
-    wool: 1, herbs: 1, gems: 5, mythril: 15, brood_parts: 6, peat: 0.5, clay: 0.5, salt: 1, gold: 4,
-    bone: 1, ichor: 1, chitin: 1.5, feather: 1.5, fang: 2, hide: 2, ember_dust: 2}   # the last seven are what a hunt leaves (wild.yaml drops)
+    wool: 1, herbs: 1, gems: 5, mythril: 15, brood_parts: 6, peat: 0.5, clay: 0.5, salt: 1, gold: 4}   # what a hunt leaves (the materials with `drop` in gear.materials) is priced by drop_price below
+  drop_price:               # a drop sells for its best base value in gear.materials x its tier's step x the factor (gear.apply_drop_prices); the treasury that buys it pays from its own coin
+    factor: 0.3             # the brake: lowered first if the treasuries sag (docs/EQUIPMENT_FULL_LIST.md)
+    tier_step: {F: 1, E: 1.5, D: 2.5, C: 4, B: 6, A: 10}
+    work_margin: 1.25       # a piece made of a drop is worth at least the drop it takes at its market price times this (gear.worth), so it is never worth less than its material
 
 shop:                      # buying and commissioning gear at the smithy, the workshop and the market (docs/EQUIPMENT_G11.md, section 10; shop.py)
   stock_markup: 1.25        # a made piece for sale costs its value (gear.value) times this; the coin goes to the smith who made it or minds the counter

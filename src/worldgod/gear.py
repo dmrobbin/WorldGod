@@ -13,6 +13,7 @@ fell until someone takes it up or a smith buys it. Gear does not wear out.
 """
 from __future__ import annotations
 
+import copy
 import random
 
 from .model import GEAR_EPOCH, Gear
@@ -80,7 +81,7 @@ def trait_totals(world, person) -> dict:
     return total
 
 
-TYPE_FIELDS = ("family", "slot", "kind", "hands", "scale", "delivery", "effect", "names", "trait", "weight", "bonus_stat", "bonus_scale")
+TYPE_FIELDS = ("family", "slot", "kind", "hands", "scale", "delivery", "effect", "names", "trait", "weight", "bonus_stat", "bonus_scale", "label", "slots")
 MAGIC_TYPES = ["fire", "ice", "lightning", "arcane", "void", "force", "radiant", "necrotic", "psychic"]   # what a focus adds its value to
 PHYSICAL_TYPES = ["slashing", "piercing", "bludgeoning"]
 
@@ -110,6 +111,119 @@ def merge_types(config: dict, gear: dict | None) -> None:
             cfg["ability_types"][tid] = list(MAGIC_TYPES)
         elif t.get("damage"):
             cfg["ability_types"][tid] = [t["damage"]]
+
+
+def fit_slots(content, category: str) -> list[str]:
+    """The slots a piece of this category may be worn in: its `slots` (a ring or a bracelet fits either ring slot), else its one slot."""
+    info = content.config["gear"]["categories"].get(category, {})
+    return list(info.get("slots") or [info.get("slot")])
+
+
+def fit_slot(world, person, item: Gear) -> str:
+    """The slot this piece goes in when the person puts it on. A piece with one slot goes in it. A piece that fits several goes in the first that is free
+    (its own slot first), and when none is free it takes the place of the lesser of the pieces worn there."""
+    slots = fit_slots(world.content, item.category)
+    if len(slots) < 2:
+        return item.slot
+    order = [item.slot] + [s for s in slots if s != item.slot] if item.slot in slots else slots
+    taken = {s: worn(world, person.id, s) for s in order}
+    for s in order:
+        if taken[s] is None or taken[s].id == item.id:
+            return s
+    return min(order, key=lambda s: (value(world, taken[s]), order.index(s)))
+
+
+def adopt_names(world, content) -> None:
+    """Bring a carried world's gear types up to the current names and traits (docs/EQUIPMENT_FULL_LIST.md, E7). A save keeps the ids it has, so every piece still
+    loads; the types it carries gain the label, trait, effect and slots the current content gives them, the new types are added, and a piece takes the
+    type's name. Idempotent: a world that already has them is not touched."""
+    cur = (getattr(content, "gear", None) or {}) if content is not None else {}
+    mine = world.content.config["gear"]["categories"]
+    theirs = ((content.config.get("gear") or {}).get("categories") or {}) if content is not None else {}   # content without a gear section has nothing to adopt
+    changed = set()
+    for cid, info in theirs.items():
+        if not info.get("label") or cid not in mine or mine[cid].get("label") == info["label"]:
+            continue
+        for key in ("label", "names", "trait", "effect", "slots", "bonus_stat"):
+            if key in info:
+                mine[cid][key] = list(info[key]) if isinstance(info[key], list) else dict(info[key]) if isinstance(info[key], dict) else info[key]
+            else:
+                mine[cid].pop(key, None)
+        changed.add(cid)
+    for cid, info in theirs.items():   # the types the content has added since
+        if info.get("label") and cid not in mine:
+            mine[cid] = copy.deepcopy(info)
+    if cur.get("variants") and getattr(world.content, "gear", None) is not None:
+        world.content.gear["variants"] = copy.deepcopy(cur["variants"])
+    for item in world.gear.values():
+        if item.category in changed:
+            item.name = mine[item.category]["label"]
+
+
+VALUE_KINDS = ("weapon", "armor", "focus", "trinket")
+TIERS = "FEDCBA"
+
+
+def apply_drop_prices(config: dict) -> None:
+    """Price every drop (a material with `drop: true`): its best base value x its tier's step x the market's drop factor (config market.drop_price). The
+    price is written into market.base_prices, so the market, the guild and the board see it as any other material's."""
+    spec = (config.get("market") or {}).get("drop_price")
+    if not spec:
+        return
+    prices = config["market"]["base_prices"]
+    for mid, m in config["gear"]["materials"].items():
+        if m.get("drop"):
+            best = max([m.get(k, 0) for k in VALUE_KINDS] or [0])
+            prices[mid] = round(best * spec["tier_step"].get(m.get("tier"), 0) * spec["factor"], 2)
+
+
+def can_make(content, material: str, category: str) -> bool:
+    """Whether a material may be worked into this type: its `makes` names the type, its family, a recipe group (a type's variants) or its slot."""
+    m = content.config["gear"]["materials"].get(material, {})
+    info = content.config["gear"]["categories"].get(category, {})
+    groups = (getattr(content, "gear", None) or {}).get("variants") or {}
+    return any(e == category or e == info.get("family") or e == info.get("slot") or category in groups.get(e, ()) for e in m.get("makes") or ())
+
+
+def material_problems(content) -> list[str]:
+    """What is wrong with the materials of gear.materials, as readable lines: every one has a tier and numbers, every `makes` names something real, and every
+    drop makes something and has a price."""
+    cfg = content.config["gear"]
+    cats = cfg["categories"]
+    families = (getattr(content, "gear", None) or {}).get("families") or {}
+    groups = (getattr(content, "gear", None) or {}).get("variants") or {}
+    slots = set(cfg["slots"])
+    prices = content.config["market"]["base_prices"]
+    errors = []
+    for mid, m in cfg["materials"].items():
+        if m.get("tier") not in tuple(TIERS):
+            errors.append(f"gear material {mid}: needs a tier, one of {', '.join(TIERS)}")
+        values = {k: m[k] for k in VALUE_KINDS if k in m}
+        if not values or any(not isinstance(v, (int, float)) or v <= 0 for v in values.values()):
+            errors.append(f"gear material {mid}: needs a base value above zero for each kind it makes")
+        for e in m.get("makes") or []:
+            if e not in cats and e not in families and e not in groups and e not in slots:
+                errors.append(f"gear material {mid}: makes {e!r}, which is not a type, a family, a recipe group or a slot")
+        if m.get("drop"):
+            if not any(can_make(content, mid, c) and cats[c]["kind"] in values for c in cats):
+                errors.append(f"gear material {mid}: a drop must make something (its kinds and its `makes` meet no type)")
+            if not prices.get(mid, 0) > 0:
+                errors.append(f"gear material {mid}: a drop needs a price above zero (market.drop_price)")
+    from .shop import types_of
+    used = set()
+    for aid, action in content.actions.items():   # a recipe that works a drop may make only what the drop makes, in a kind it has a value for
+        forge = action.get("effects", {}).get("forge")
+        m = cfg["materials"].get((forge or {}).get("material"))
+        if not forge or not m or not m.get("drop"):
+            continue
+        used.add(forge["material"])
+        for t in types_of(content, forge["category"]):
+            if t not in cats or not can_make(content, forge["material"], t) or cats[t]["kind"] not in m:
+                errors.append(f"recipe {aid}: makes {t!r} of {forge['material']}, which that material does not make")
+    for mid, m in cfg["materials"].items():
+        if m.get("drop") and mid not in used:
+            errors.append(f"gear material {mid}: a drop that no recipe works")
+    return errors
 
 
 def types_of_family(content, family: str) -> list[str]:
@@ -312,6 +426,34 @@ def value(world, item: Gear) -> float:
     return base * cfg["categories"][item.category]["scale"] * (1 + cfg["quality_modifier"][item.quality]) * enhanced
 
 
+def tier_step(config: dict, material: str) -> float:
+    """What a material's tier multiplies a piece's coin worth by: the step of its tier (config market.drop_price) for a drop, 1 for every other material."""
+    m = config["gear"]["materials"].get(material, {})
+    if not m.get("drop"):
+        return 1.0
+    return float(((config.get("market") or {}).get("drop_price") or {}).get("tier_step", {}).get(m.get("tier"), 1.0))
+
+
+def worth(world, item: Gear) -> float:
+    """What a piece is worth in coin: its value, stepped up by the tier of its material when that is a monster drop (a wyrm-scale cuirass is dear, a hide jerkin
+    cheap), but never less than the drop it takes at market price times market.drop_price.work_margin (a helmet from three wyrm scales is not worth less than
+    three scales). Shops, orders and sales price by this. Combat reads `value`, which is not stepped: the materials' base values are already set against each other
+    for power (docs/EQUIPMENT_FULL_LIST.md), and a tier step on power would put a wyrm-scale cuirass twelve times above mythril."""
+    stepped = value(world, item) * tier_step(world.content.config, item.material)
+    return max(stepped, material_cost(world.content, item) * float(((world.content.config.get("market") or {}).get("drop_price") or {}).get("work_margin", 1.0)))
+
+
+def material_cost(content, item: Gear) -> float:
+    """What the drop a piece is made of costs at the market: the smallest amount any recipe takes to make this type of it, times the drop's base price. Zero for
+    a piece not made of a drop (its material is not bought as a drop) or one no recipe makes."""
+    if not content.config["gear"]["materials"].get(item.material, {}).get("drop"):
+        return 0.0
+    from . import shop
+    taken = [float(q) for r in shop.recipes(content).values() if r["material"] == item.material and item.category in shop.types_of(content, r["category"])
+             for m, q in r["inputs"].items() if m == item.material]
+    return min(taken) * content.config["market"]["base_prices"].get(item.material, 0.0) if taken else 0.0
+
+
 def label(item: Gear) -> str:
     """The item's name: its enchantment, its material and kind, and its enhancement, as in 'Venomous Iron martial weapon +2'."""
     if item.name:  # a recipe's name for it: "Dagger", not "Iron light weapon"
@@ -355,6 +497,8 @@ def _key_text(key: str, v: float) -> str:
         if key == f"{t}_resist":
             return f"shrugs off {v:.0%} of {t} damage taken"
     for s in STATUSES:
+        if key == f"{s}_resist":
+            return f"{v:.0%} chance to shrug off {s} when it lands"
         if key == f"{s}_on_hit":
             return f"{v:.0%} chance each blow that lands gives the target {s} for 2 turns"
         if key == f"{s}_on_struck":
@@ -515,6 +659,7 @@ def make_item(world, region_id: str, category: str, material: str, quality: str,
               name: str = "") -> Gear:
     category = resolve_category(category)
     info = category_info(world.content, category)
+    name = name or info.get("label", "")   # a type with a name of its own (a sabaton, a signet ring) is called by it
     world.next_gear += 1
     item = Gear(id=f"gear-{world.next_gear}", kind=info["kind"], category=category, slot=info["slot"],
                 material=material, quality=quality, region=region_id, owner=owner, made_cycle=world.cycle, name=name)
@@ -535,7 +680,11 @@ def forge(world, smith, category: str, material: str, rng, names: list | None = 
     families = (getattr(world.content, "gear", None) or {}).get("families") or {}
     if category in families and category not in world.content.config["gear"]["categories"]:   # a recipe for a family makes one of its types (drawn from the item's id, not the shared stream)
         category = random.Random(f"{world.seed}:type:{world.next_gear + 1}").choice(types_of_family(world.content, category))
-    own = world.content.config["gear"]["categories"][category].get("names")
+    variants = ((getattr(world.content, "gear", None) or {}).get("variants") or {}).get(category)
+    if variants:   # a recipe for a type may make one of its variants (a recipe for rings: a signet ring, a band of iron, a sapphire ring)
+        category = random.Random(f"{world.seed}:variant:{world.next_gear + 1}").choice(list(variants))
+    info = world.content.config["gear"]["categories"][category]
+    own = info.get("names") or ([info["label"]] if info.get("label") else None)
     names = own or names   # a type with names of its own (a buckler, a cap) uses them; a recipe's names serve the plain categories
     name = ""
     if names:
@@ -780,7 +929,7 @@ def sell(world, region_id: str, kind: str) -> float:
     if not options:
         return 0.0
     worst = min(options, key=lambda g: (value(world, g), g.id))
-    price = value(world, worst)
+    price = worth(world, worst)
     del world.gear[worst.id]
     return price
 
@@ -790,4 +939,4 @@ def count(world, kind: str) -> int:
 
 
 def describe(world, item: Gear) -> str:
-    return f"{item.quality}-grade {item.material} {item.category} (worth {value(world, item):.1f})"
+    return f"{item.quality}-grade {item.material} {item.category} (worth {worth(world, item):.1f})"

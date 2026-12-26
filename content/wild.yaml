@@ -130,6 +130,7 @@ wild:
     description: An old guard of the marsh, found only far from any road, that does not tire and does not fall easily.
     drops:
       bone: 1
+      spirit_essence: 1
   wyrm:
     label: Wyrm
     line: serpent_line
@@ -139,6 +140,7 @@ wild:
     description: A serpent grown past all measure, that has outlived every hunter who sought it. Its roll crushes and stuns.
     drops:
       fang: 1
+      wyrm_scale: 1
   dire_cat:
     label: Dire cat
     line: cat_line
@@ -265,6 +267,7 @@ wild:
     description: A Kong that has taken in a storm, and fights with thunder in its fists.
     drops:
       ember_dust: 1
+      storm_fur: 1
   fire_kong:
     label: Fire Kong
     line: fire_kong
@@ -274,6 +277,7 @@ wild:
     description: A Kong that has taken in a fire, and leaves a trail of scorched earth.
     drops:
       ember_dust: 1
+      storm_fur: 1
   ice_kong:
     label: Ice Kong
     line: ice_kong
@@ -283,6 +287,7 @@ wild:
     description: A Kong that has taken in the cold of the high peaks, and fights in a shell of ice.
     drops:
       ember_dust: 1
+      storm_fur: 1
   monkey_king:
     label: Monkey King
     line: armed_ape
@@ -310,6 +315,7 @@ wild:
     description: A full-grown dragon of the far hills, whose roar sends a party running.
     drops:
       ember_dust: 1
+      wyrm_scale: 1
   elder_dragon:
     label: Elder dragon
     line: dragon
@@ -319,6 +325,8 @@ wild:
     description: An elder dragon, grown past the reach of any hunter. Its breath burns a whole party.
     drops:
       ember_dust: 1
+      wyrm_scale: 1
+      dragon_heart: 1
   ancient_dragon:
     label: Ancient dragon
     line: dragon
@@ -328,3 +336,4 @@ wild:
     description: The oldest dragon, woken from a sleep of ages. Nothing in the far wilds is older.
     drops:
       ember_dust: 1
+      wyrm_scale: 1

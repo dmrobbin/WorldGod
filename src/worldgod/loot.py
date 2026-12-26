@@ -49,7 +49,7 @@ def piece_of(world, item: dict) -> Gear:
     """A chest's item as a piece of gear that belongs to no one yet (for its value and for who can use it)."""
     info = gear.category_info(world.content, item["category"])
     return Gear(id="loot", kind=info["kind"], category=item["category"], slot=info["slot"], material=item["material"],
-                quality=item["grade"], region="", owner=None, enhancement=item.get("enhancement", 0))
+                quality=item["grade"], region="", owner=None, enhancement=item.get("enhancement", 0), name=info.get("label", ""))
 
 
 def fit_of(world, person, piece: Gear) -> str:
@@ -122,7 +122,7 @@ def resolve(world, content, dungeon, party, cycle: int, index: int, n: int, ches
         worn = gear.worn(world, me.id, piece.slot)
         prompt = {"id": f"{party.id}-{index}-loot-{n}-claim", "kind": "room", "room": index, "room_kind": "loot", "stage": "claim", "label": room_label,
                   "question": "claim " + label, "options": [NEED, GREED, PASS], "default": PASS,
-                  "item": {"label": label, "category": item["category"].replace("_", " "), "grade": item["grade"], "value": round(chest["value"], 1),
+                  "item": {"label": label, "category": (gear.category_info(world.content, item["category"]).get("label") or item["category"].replace("_", " ")).lower(), "grade": item["grade"], "value": round(chest["value"], 1),
                            "epic": bool(chest.get("epic")), "slot": piece.slot.replace("_", " "), "wearing": gear.label(worn) if worn is not None else "",
                            "fit": fits[me.id]},
                   "members": [{"id": p.id, "name": p.name, "you": p.id == me.id} for p in standing]}

@@ -15,6 +15,7 @@ dungeon's safe room (camp_gain). Wars run many of these fights in a bracket (see
 from __future__ import annotations
 
 import random
+import zlib
 import time
 from dataclasses import dataclass, field
 
@@ -75,6 +76,8 @@ class Combatant:
     fire_resist: float = 0.0         # share of fire damage it shrugs off (insulating blubber)
     cold_resist: float = 0.0         # share of ice damage it shrugs off (insulating blubber)
     blind_resist: float = 0.0        # share of the blind penalty it shrugs off (compound eyes)
+    status_resist: dict = field(default_factory=dict)  # status -> chance it shrugs off that status when it lands (gear: <status>_resist: stun, bleed, slow and the like)
+    resist_rolls: int = 0            # how many times a resisted status has been rolled for it (the pseudo-roll's salt)
     mutations: list = field(default_factory=list)  # its body-part mutations: the triggers it carries
     triggered: set = field(default_factory=set)     # once-per-battle triggers that have fired
     mp: float = 0.0          # mana now
@@ -325,7 +328,8 @@ def combatant_of_person(world, person, side: str = "party") -> Combatant:
         stats={s: effective_stat(world, person, s) for s in STATS},
         might=might,
         boost={t: passive_total(world, person, t) + fx(world, person, f"{t}_bonus") for t in DAMAGE_TYPES},
-        resist={t: fx(world, person, f"{t}_resist") for t in DAMAGE_TYPES},
+        resist={t: fx(world, person, f"{t}_resist") if t not in ("poison", "fire") else passive_total(world, person, f"{t}_resist") for t in DAMAGE_TYPES},   # poison and fire: worn gear counts once, by the fields below, so only the skills' share is here
+        status_resist={s: fx(world, person, f"{s}_resist") for s in STATUSES if s not in ("poison", "blind") and fx(world, person, f"{s}_resist") > 0},
         lifesteal=fx(world, person, "lifesteal"),
         on_hit={s: fx(world, person, f"{s}_on_hit") for s in STATUSES if fx(world, person, f"{s}_on_hit") > 0},
         on_struck={s: fx(world, person, f"{s}_on_struck") for s in STATUSES if fx(world, person, f"{s}_on_struck") > 0},
@@ -509,6 +513,11 @@ COUNTER_PARAMS = ("on", "uses", "crit")  # the optional parameters of the `count
 def _apply_status(target: Combatant, status: str, turns: int, amount: float, **params) -> None:
     """A status lands. Landing it again refreshes its turns. Burn and poison stack their damage; the others keep the larger amount.
     `params` are the extra fields a status may carry (a counter's `on`, `uses` and `crit`); a fresh landing starts them afresh."""
+    share = target.status_resist.get(status, 0.0)
+    if share > 0:   # a worn piece may shrug the status off. The roll is drawn from the fight's own numbers (it takes nothing from the shared stream)
+        target.resist_rolls += 1
+        if (zlib.crc32(f"{target.key}:{status}:{target.resist_rolls}:{target.hp:.3f}".encode()) % 10000) / 10000 < share:
+            return
     current = target.status.get(status, {"turns": 0, "amount": 0.0})
     if status in STACKING:
         amount = current["amount"] + amount

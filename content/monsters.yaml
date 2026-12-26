@@ -2644,7 +2644,7 @@ lines:
         gear: any
         description: "+8% defence."
   dragon:
-    label: Dragon line
+    label: Dragon
     family: dragon
     categories: [dragon]   # what it is (config monsters.categories): the first sets how its stats grow
     description: A young dragon of the far hills, that grows into a dragon, an elder, and in time an ancient.
@@ -3278,7 +3278,7 @@ lines:
         gear: any
         description: "+5% attack."
   serpent_line:
-    label: Serpent line
+    label: Serpent
     rebirth: true
     family: serpent
     categories: [beast]   # what it is (config monsters.categories): the first sets how its stats grow
@@ -3462,7 +3462,7 @@ lines:
         gear: any
         description: "+8% defence."
   cat_line:
-    label: Cat line
+    label: Cat
     rebirth: true
     family: cat
     categories: [beast]   # what it is (config monsters.categories): the first sets how its stats grow
@@ -3645,7 +3645,7 @@ lines:
         gear: any
         description: "+5% attack."
   elemental_line:
-    label: Elemental line
+    label: Elemental
     rebirth: true
     family: elemental
     categories: [elemental]   # what it is (config monsters.categories): the first sets how its stats grow

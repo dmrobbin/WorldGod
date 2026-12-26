@@ -45,7 +45,7 @@
     const share = Math.round(f.percent * 10) / 10;
     return '<p class="lab fl-sys">System</p>' +
       '<h2 id="fallTitle" class="fl-title" tabindex="-1">You have fallen</h2>' +
-      '<p class="fl-who"><b>' + esc(f.name) + '</b> · ' + esc(f['class']) + ' · Level ' + esc(f.level) + '</p>' +
+      '<p class="fl-who"><b>' + esc(f.name) + '</b>' + (f.line ? ' · ' + esc(f.line) : '') + ' · ' + esc(f['class']) + ' · Level ' + esc(f.level) + '</p>' +
       '<p id="fallWhere" class="fl-where">' + esc(f.where) + '</p>' +
       (f.pack ? '<p class="fl-pack">' + esc(f.pack) + '</p>' : '') +
       '<div class="fl-stage">' + wheel(f) +
@@ -95,7 +95,7 @@
     const title = $('fallTitle');
     if (title) { title.textContent = died ? 'Your legend ends' : 'Your legend goes on'; title.classList.toggle('lived', !died); title.classList.toggle('ended', died); }
     say(died
-      ? (fade ? name + ' fades into history.' : 'The wheel stopped at ' + stop + '%, inside the end. ' + name + ' fades into history.')
+      ? name + ' fades into history.'
       : 'The wheel stopped at ' + stop + '%, outside the end. ' + name + ' lives, at one hit point.', died ? 'bad' : 'good');
     acts.innerHTML = '<button type="button" class="btn ' + (died ? 'quiet' : 'primary') + ' fl-next" id="flNext">' + 'Go on' + '</button>';
     const next = $('flNext');

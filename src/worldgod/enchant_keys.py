@@ -8,6 +8,7 @@ An enchantment's effect is a mapping of key to amount (config.yaml, gear.enchant
   <status>_on_hit       a blow it lands gives the target the status, with this chance
   <status>_on_struck    a blow that strikes the wearer gives the attacker the status, with this chance
   <status>_when_struck  a blow that strikes the wearer gives the wearer the status, with this chance
+  <status>_resist       the chance the wearer shrugs off the status when it lands (not for poison, which is a damage type, nor blind)
   attack, armour, ward, dodge, crit_chance, crit_damage   the share added to each
   stat_<STR|DEX|CON|INT|WIS|CHA>                          a flat amount added to the stat
   poison_on_hit, poison_retaliation, poison_resist, fire_resist, cold_resist, blind_resist   the older keys
@@ -34,7 +35,7 @@ def known_key(key: str) -> bool:
         if key in (f"{t}_bonus", f"{t}_resist"):
             return True
     for s in STATUS:
-        if key in (f"{s}_on_hit", f"{s}_on_struck", f"{s}_when_struck"):
+        if key in (f"{s}_on_hit", f"{s}_on_struck", f"{s}_when_struck", f"{s}_resist"):
             return True
     return False
 

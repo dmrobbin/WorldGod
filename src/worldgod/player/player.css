@@ -25,6 +25,7 @@
   --hp: var(--danger);
   --mp: var(--accent);
   --xp: var(--signal);
+  --bio: var(--good);           /* a monster's bio-mass: the header's second bar for monsters */
   --track: rgba(157, 176, 202, 0.18);
   --lock: #ff9aa2;              /* the reason a control is unavailable */
   --hover: rgba(90, 169, 255, 0.11);
@@ -210,6 +211,9 @@ input[type="checkbox"] { width: 20px; height: 20px; margin: 0; accent-color: var
 .seg > span { position: absolute; inset: 0 auto 0 0; width: var(--v, 0%); background: repeating-linear-gradient(90deg, var(--c) 0 7px, transparent 7px 10px); }
 .seg.hp { --c: var(--hp); } .seg.mp { --c: var(--mp); } .seg.xp { --c: var(--xp); } .seg.foe { --c: var(--danger); }
 .seg.thin { height: 8px; }
+/* Hit points, mana and XP darken as they empty: the fill mixes toward the background, floor 35%. Browsers without color-mix keep the flat fill above. */
+.seg:is(.hp, .mp, .xp) > span { background: repeating-linear-gradient(90deg, var(--c) 0 7px, transparent 7px 10px); background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--c) calc(35% + var(--v, 0%) * 0.65), var(--bg)) 0 7px, transparent 7px 10px); }
+.seg:is(.hp, .mp, .xp) > span::after { content: ""; position: absolute; top: 0; bottom: 0; right: 0; width: 5%; background: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.45)); }
 
 /* Alert and toast: the System speaking. Amber frame, a source line, short text. */
 .alert .in { position: relative; padding: var(--s3) var(--s4) var(--s4); }
@@ -294,7 +298,13 @@ li.shut .scroll { border: 0; border-top: 1px solid var(--line); max-height: 18re
 .hud-id .lab { overflow-wrap: anywhere; }
 .hud-meters { display: flex; gap: var(--s5); flex: 1 1 0; min-width: 0; }
 .hm { flex: 1 1 0; min-width: 0; display: grid; gap: 4px; }
-.hm.hp { --c: var(--hp); } .hm.mp { --c: var(--mp); } .hm.xp { --c: var(--xp); }
+.hm.hp { --c: var(--hp); } .hm.mp { --c: var(--mp); } .hm.xp { --c: var(--xp); } .hm.bio { --c: var(--bio); }
+/* Bio-mass is the smaller meter: a narrow column with a shorter bar. Each full maximum it overfills brightens it (ov1 to ov3). */
+.hm.bio { flex: 0 0 9.5rem; }
+.hm.bio .hm-bar { height: 6px; }
+.hm.bio.ov1 { --c: color-mix(in srgb, var(--bio) 80%, #fff); }
+.hm.bio.ov2 { --c: color-mix(in srgb, var(--bio) 60%, #fff); }
+.hm.bio.ov3 { --c: color-mix(in srgb, var(--bio) 40%, #fff); }
 .hm-top { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s2); }
 .hm-top .lab { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); }
 .hm-top .lab::before { content: ""; width: 8px; height: 8px; background: var(--c); flex: none; }
@@ -302,7 +312,9 @@ li.shut .scroll { border: 0; border-top: 1px solid var(--line); max-height: 18re
 .hm-top .num small { color: var(--muted); font-weight: 500; font-size: var(--fs-label); }
 .hm-bar { display: flex; gap: 2px; height: 8px; }
 .hm-bar i { flex: 1 1 0; background: var(--track); }
-.hm-bar i.on { background: var(--c); }
+.hm-bar i.on { background: var(--c); background: color-mix(in srgb, var(--c) calc(35% + var(--f, 1) * 65%), var(--bg)); }
+/* The last lit cell is the tip: darker again, as the seg meter's tip is. */
+.hm-bar i.on:is(:has(+ i:not(.on)), :last-child) { background: var(--c); background: color-mix(in srgb, var(--c) calc((35% + var(--f, 1) * 65%) * 0.55), var(--bg)); }
 .hud-clock { display: flex; align-items: center; justify-content: flex-end; gap: var(--s3); text-align: right; flex: none; }
 .clock b { display: block; font: 700 var(--fs-title) var(--mono); }
 .clock .lab { display: block; }
@@ -1106,7 +1118,7 @@ li[aria-selected="true"] > .ct-row { border-color: var(--line-hi); border-left-c
 .lv-who b { color: var(--ink); }
 .lv-range { font: 700 1.5rem/1.2 var(--mono); letter-spacing: .04em; }
 .level-scroll > h3.lab { margin-top: var(--s2); }
-.lv-list, .lv-new, .lv-skills { border: 1px solid var(--line); background: var(--panel-solid); }
+.lv-list, .lv-skills { border: 1px solid var(--line); background: var(--panel-solid); }
 .lv-row { display: grid; grid-template-columns: 3.2em minmax(0, 1fr) auto; gap: var(--s2); align-items: baseline; padding: 6px var(--s3); border-bottom: 1px solid var(--line); }
 .lv-row:last-child { border-bottom: 0; }
 .lv-k { font: 700 var(--fs-label)/1.4 var(--mono); letter-spacing: var(--track-label); color: var(--accent); }
@@ -1118,18 +1130,14 @@ li[aria-selected="true"] > .ct-row { border-color: var(--line-hi); border-left-c
 .lv-row.quiet, .lv-row.same { opacity: .62; }   /* what barely moved, or did not, is dimmed: the eye goes to what grew */
 .lv-row.quiet .lv-d { color: var(--muted); }
 .lv-row.same .lv-d { color: var(--muted); }
-.lv-new { border-color: var(--good); }
-.lv-new li { padding: var(--s2) var(--s3); display: grid; gap: 2px; border-bottom: 1px solid var(--line); background: rgba(127, 224, 168, 0.07); }
-.lv-new li:last-child { border-bottom: 0; }
-.lv-new-t { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
-.lv-new-t b { color: var(--good); }
-.lv-new p { margin: 0; overflow-wrap: anywhere; }
 .lv-skills li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s2); padding: 6px var(--s3); border-bottom: 1px solid var(--line); }
 .lv-skills li small { flex: 0 0 100%; }
 .lv-skills li:last-child { border-bottom: 0; }
 .lv-skills li small { color: var(--muted); font-size: var(--fs-small); overflow-wrap: anywhere; }
 .lv-skills li.is-new { background: rgba(127, 224, 168, 0.07); }
 .lv-skills li.is-new b { color: var(--good); }
+.lv-skills li.is-new { border-left: 3px solid var(--good); }
+.lv-skills li small.lv-sk-full { color: var(--ink); }
 @media (prefers-reduced-motion: no-preference) {
   .level-dialog[open] .window { animation: lv-in .28s ease-out; }
   @keyframes lv-in { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }

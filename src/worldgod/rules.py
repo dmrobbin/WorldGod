@@ -878,8 +878,9 @@ def apply_effects(action: dict, actor, target_id: str | None, world: World, rng,
         elif key == "equip":
             result["equipped"] = [g.id for g in equip(world, actor)]
         elif key == "equip_piece":  # a player puts a stowed piece on; whatever was in that slot is put away
-            from .gear import hands_of, label, worn
+            from .gear import fit_slot, hands_of, label, worn
             item = world.gear[target_id]
+            item.slot = fit_slot(world, actor, item)   # a ring or a bracelet goes in a free ring slot, else it takes the place of the lesser
             old = worn(world, actor.id, item.slot)
             if old is not None:
                 old.stowed = True

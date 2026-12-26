@@ -237,7 +237,7 @@ def numbers(world, content, person) -> dict:
         "combat": {"attack": round(fighter.attack, 1), "armour": round(fighter.armour, 1), "ward": round(fighter.ward, 1),
                    "speed": round(fighter.speed, 1), "might": round(fighter.might, 2), "dodge": round(fighter.dodge, 3),
                    "crit_chance": round(fighter.crit_chance, 3), "crit_damage": round(fighter.crit_damage, 2),
-                   "resist": {t: round(v, 3) for t, v in sorted(fighter.resist.items()) if v}},
+                   "resist": {t: round(v, 3) for t, v in sorted({**fighter.resist, "poison": fighter.resist.get("poison", 0.0) + fighter.poison_resist, "fire": fighter.resist.get("fire", 0.0) + fighter.fire_resist}.items()) if v}},
     }
 
 

@@ -229,7 +229,7 @@
   function changesHtml(c, wake, cost) {
     const stats = c.stats.filter(x => (x.total !== undefined ? x.total : x.delta) !== 0);
     const rows = [];
-    rows.push(['Stage', c.from.stage_label + ' (' + c.from.rating + ') → ' + c.to.stage_label + ' (' + c.to.rating + ')' + (c.line_changed ? ' · ' + c.to.line_label + ' line' : '')]);
+    rows.push(['Stage', c.from.stage_label + ' (' + c.from.rating + ') → ' + c.to.stage_label + ' (' + c.to.rating + ')' + (c.line_changed ? ' · ' + c.to.line_label : '')]);
     if (cost) costRows(c, cost).forEach(r => rows.push(r));
     else if (c.biomass_spent) rows.push(['Bio-mass spent', String(c.biomass_spent)]);
     rows.push(['Stats', stats.length ? stats.map(statChange).join(', ') : 'none change on this path']);

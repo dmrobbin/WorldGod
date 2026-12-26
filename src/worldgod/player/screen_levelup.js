@@ -26,7 +26,6 @@
   function kindTag(k) { return '<span class="tag dim">' + (k === 'active' ? 'Active' : 'Passive') + '</span>'; }
 
   function html(r) {
-    const fresh = r.skills.filter(s => s.new), rest = r.skills.filter(s => !s.new);
     const range = 'Level ' + r.level_from + ARROW + r.level_to;   // for several levels at once too: the total change
     return '<div class="lv-head">' +
       '<p class="lab lv-sys">System</p>' +
@@ -37,13 +36,12 @@
     '</div>' +
     '<h3 class="lab">Vitals</h3><ul class="lv-list" aria-label="Hit points and mana">' + vitalRow('HP', r.hp) + vitalRow('MP', r.mp) + '</ul>' +
     '<h3 class="lab">Stats</h3><ul class="lv-list" aria-label="Stats">' + r.stats.map(statRow).join('') + '</ul>' +
-    (fresh.length ? '<h3 class="lab lv-new-h">New ' + (fresh.length === 1 ? 'skill' : 'skills') + '</h3><ul class="lv-new" aria-label="New skills">' +
-      fresh.map(s => '<li><p class="lv-new-t"><span class="tag done">New</span> <b>' + esc(s.label) + '</b> ' + kindTag(s.kind) + '</p>' +
-        (s.description ? '<p>' + esc(s.description) + '</p>' : '') + '</li>').join('') + '</ul>' : '') +
     '<h3 class="lab">All skills <span class="muted">(' + r.skills.length + ')</span></h3>' +
     (r.skills.length ? '<ul class="lv-skills" aria-label="All skills">' +
-      r.skills.map(s => '<li class="' + (s.new ? 'is-new' : '') + '"><b>' + esc(s.label) + '</b>' + (s.new ? ' <span class="tag done">New</span>' : '') +
-        (!s.new && s.description ? '<small>' + esc(s.description) + '</small>' : '') + '</li>').join('') + '</ul>' : '<p class="muted">No skills yet.</p>');
+      r.skills.map(s => s.new
+        ? '<li class="is-new"><b>' + esc(s.label) + '</b> <span class="tag done">New</span> ' + kindTag(s.kind) +
+          (s.description ? '<small class="lv-sk-full">' + esc(s.description) + '</small>' : '') + '</li>'
+        : '<li><b>' + esc(s.label) + '</b>' + (s.description ? '<small>' + esc(s.description) + '</small>' : '') + '</li>').join('') + '</ul>' : '<p class="muted">No skills yet.</p>');
   }
 
   // Whether something else has the player's attention: a fight or a room question (and its recap), a card, a skip under way.

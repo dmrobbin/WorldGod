@@ -131,24 +131,54 @@ types:
   crystal: {family: focus, slot: left_hand, kind: focus, hands: 1, scale: 0.8, delivery: ranged, stat: [INT], damage: arcane, effect: {crit_chance: 0.05}, trait: +5% crit chance}
   lantern: {family: focus, slot: left_hand, kind: focus, hands: 1, scale: 0.8, delivery: ranged, stat: [WIS], damage: radiant, effect: {hit: 0.03, ward: 0.03}, trait: +3% to hit and +3% ward}
 
-  # --- armour: seven slots by four weights. The nine cells that were categories keep their old ids (robe, light_armour, heavy_armour, helmet, gauntlets, greaves, belt, boots, cloak) ----
-  head_clothing: {family: clothing, slot: head, kind: armor, hands: 1, scale: 0.2, names: [cap, hood, hat, headband, circlet, "wizard's hat"], trait: clothing head armour}
-  head_light: {family: light, slot: head, kind: armor, hands: 1, scale: 0.28, names: [leather cap, padded coif], trait: light head armour}
-  head_medium: {family: medium, slot: head, kind: armor, hands: 1, scale: 0.34, names: [chain coif, kettle hat, open helm], trait: medium head armour}
-  torso_medium: {family: medium, slot: torso, kind: armor, hands: 1, scale: 0.85, names: [chain shirt, scale mail, brigandine, breastplate], trait: medium torso armour}
-  arms_clothing: {family: clothing, slot: arms, kind: armor, hands: 1, scale: 0.15, names: [gloves, wraps, cloth bracers], trait: clothing arms armour}
-  arms_light: {family: light, slot: arms, kind: armor, hands: 1, scale: 0.21, names: [leather gloves, leather vambraces], trait: light arms armour}
-  arms_medium: {family: medium, slot: arms, kind: armor, hands: 1, scale: 0.255, names: [chain gauntlets, splinted vambraces], trait: medium arms armour}
-  waist_clothing: {family: clothing, slot: waist, kind: armor, hands: 1, scale: 0.1, names: [sash, rope belt, cloth girdle], trait: clothing waist armour}
-  waist_medium: {family: medium, slot: waist, kind: armor, hands: 1, scale: 0.17, names: [studded belt, war belt], trait: medium waist armour}
-  waist_heavy: {family: heavy, slot: waist, kind: armor, hands: 1, scale: 0.2, names: [plate tassets, faulds], trait: heavy waist armour}
-  legs_clothing: {family: clothing, slot: legs, kind: armor, hands: 1, scale: 0.15, names: [trousers, breeches, skirt, leggings], trait: clothing legs armour}
-  legs_light: {family: light, slot: legs, kind: armor, hands: 1, scale: 0.21, names: [leather leggings, padded trousers], trait: light legs armour}
-  legs_medium: {family: medium, slot: legs, kind: armor, hands: 1, scale: 0.255, names: [chain chausses, scale leggings], trait: medium legs armour}
-  boots_clothing: {family: clothing, slot: boots, kind: armor, hands: 1, scale: 0.15, names: [shoes, sandals, slippers], trait: clothing boots armour}
-  boots_medium: {family: medium, slot: boots, kind: armor, hands: 1, scale: 0.255, names: [reinforced boots, chain boots], trait: medium boots armour}
-  boots_heavy: {family: heavy, slot: boots, kind: armor, hands: 1, scale: 0.3, names: [sabatons, plate boots], trait: heavy boots armour}
-  cape_clothing: {family: clothing, slot: cape, kind: armor, hands: 1, scale: 0.1, names: [cloak, shawl, scarf, mantle], trait: clothing cape armour}
-  cape_medium: {family: medium, slot: cape, kind: armor, hands: 1, scale: 0.17, names: [fur mantle, lined cloak], trait: medium cape armour}
-  cape_heavy: {family: heavy, slot: cape, kind: armor, hands: 1, scale: 0.2, names: [war cloak, tabard], trait: heavy cape armour}
+  # --- armour: seven slots by four weights (docs/EQUIPMENT_FULL_LIST.md, E1a). The cells that were categories keep their ids and are in config.yaml (robe, light_armour,
+  # heavy_armour, helmet, gauntlets, greaves, belt, boots, cloak); each type has a `label` (the piece's name) and one trait. The torso has two types a weight. ----
+  tunic: {family: clothing, slot: torso, kind: armor, hands: 1, scale: 0.5, label: Tunic, effect: {fire_resist: 0.05, ice_resist: 0.05}, trait: +5% fire and ice resistance}
+  studded_leather: {family: light, slot: torso, kind: armor, hands: 1, scale: 0.7, label: Studded leather, effect: {crit_chance: 0.02, dodge: 0.02}, trait: +2% crit chance; +2% dodge}
+  torso_medium: {family: medium, slot: torso, kind: armor, hands: 1, scale: 0.85, label: Chain shirt, effect: {slashing_resist: 0.06}, trait: +6% slashing resistance}
+  brigandine: {family: medium, slot: torso, kind: armor, hands: 1, scale: 0.85, label: Brigandine, effect: {armour: 0.03, poison_resist: 0.05}, trait: +3% armour; +5% poison resistance}
+  banded_mail: {family: heavy, slot: torso, kind: armor, hands: 1, scale: 1.0, label: Banded mail, effect: {stun_resist: 0.10}, trait: +10% stun resistance}
+  head_clothing: {family: clothing, slot: head, kind: armor, hands: 1, scale: 0.2, label: Hood, effect: {blind_resist: 0.10}, trait: +10% blind resistance}
+  head_light: {family: light, slot: head, kind: armor, hands: 1, scale: 0.28, label: Leather cap, effect: {hit: 0.02}, trait: +2% hit chance}
+  head_medium: {family: medium, slot: head, kind: armor, hands: 1, scale: 0.34, label: Chain coif, effect: {bludgeoning_resist: 0.04}, trait: +4% bludgeoning resistance}
+  arms_clothing: {family: clothing, slot: arms, kind: armor, hands: 1, scale: 0.15, label: Wraps, effect: {ward: 0.02}, trait: +2% ward}
+  arms_light: {family: light, slot: arms, kind: armor, hands: 1, scale: 0.21, label: Bracers, effect: {crit_chance: 0.02}, trait: +2% crit chance}
+  arms_medium: {family: medium, slot: arms, kind: armor, hands: 1, scale: 0.255, label: Mail sleeves, effect: {slashing_resist: 0.03}, trait: +3% slashing resistance}
+  waist_clothing: {family: clothing, slot: waist, kind: armor, hands: 1, scale: 0.1, label: Sash, effect: {dodge: 0.01}, trait: +1% dodge}
+  waist_medium: {family: medium, slot: waist, kind: armor, hands: 1, scale: 0.17, label: War belt, effect: {bleed_resist: 0.05}, trait: +5% bleed resistance}
+  waist_heavy: {family: heavy, slot: waist, kind: armor, hands: 1, scale: 0.2, label: Plate fauld, effect: {armour: 0.02}, trait: +2% armour}
+  legs_clothing: {family: clothing, slot: legs, kind: armor, hands: 1, scale: 0.15, label: Trousers, effect: {fire_resist: 0.03, ice_resist: 0.03}, trait: +3% fire and ice resistance}
+  legs_light: {family: light, slot: legs, kind: armor, hands: 1, scale: 0.21, label: Leather leggings, effect: {dodge: 0.02}, trait: +2% dodge}
+  legs_medium: {family: medium, slot: legs, kind: armor, hands: 1, scale: 0.255, label: Chain chausses, effect: {piercing_resist: 0.04}, trait: +4% piercing resistance}
+  boots_clothing: {family: clothing, slot: boots, kind: armor, hands: 1, scale: 0.15, label: Sandals, effect: {speed: 0.5}, trait: +0.5 speed}
+  boots_medium: {family: medium, slot: boots, kind: armor, hands: 1, scale: 0.255, label: Riding boots, effect: {slow_resist: 0.06}, trait: +6% slow resistance}
+  boots_heavy: {family: heavy, slot: boots, kind: armor, hands: 1, scale: 0.3, label: Sabatons, effect: {armour: 0.02}, trait: +2% armour}
+  cape_clothing: {family: clothing, slot: cape, kind: armor, hands: 1, scale: 0.1, label: Cloak, effect: {ward: 0.02}, trait: +2% ward}
+  cape_medium: {family: medium, slot: cape, kind: armor, hands: 1, scale: 0.17, label: Fur mantle, effect: {ice_resist: 0.06}, trait: +6% ice resistance}
+  cape_heavy: {family: heavy, slot: cape, kind: armor, hands: 1, scale: 0.2, label: Chain mantle, effect: {piercing_resist: 0.03}, trait: +3% piercing resistance}
+
+  # --- accessories: three types a slot, each a bonus stat (a quarter of its scale) and one trait. A ring and a bracelet fit either ring slot ----
+  signet_ring: {family: accessory, slot: accessory_1, slots: [accessory_1, accessory_2], kind: trinket, scale: 1.0, bonus_stat: CHA, bonus_scale: 0.25, label: Signet ring, effect: {fear_resist: 0.10}, trait: +10% fear resistance}
+  band_of_iron: {family: accessory, slot: accessory_1, slots: [accessory_1, accessory_2], kind: trinket, scale: 1.0, bonus_stat: CON, bonus_scale: 0.25, label: Band of iron, effect: {armour: 0.02}, trait: +2% armour}
+  bone_bangle: {family: accessory, slot: accessory_2, slots: [accessory_1, accessory_2], kind: trinket, scale: 1.0, bonus_stat: STR, bonus_scale: 0.25, label: Bone bangle, effect: {attack: 0.03}, trait: +3% basic attack damage}
+  jade_bracelet: {family: accessory, slot: accessory_2, slots: [accessory_1, accessory_2], kind: trinket, scale: 1.0, bonus_stat: WIS, bonus_scale: 0.25, label: Jade bracelet, effect: {poison_resist: 0.05}, trait: +5% poison resistance}
+  ward_stone: {family: accessory, slot: amulet, kind: trinket, scale: 1.0, bonus_stat: INT, bonus_scale: 0.25, label: Ward stone, effect: {ward: 0.04}, trait: +4% ward}
+  fang_charm: {family: accessory, slot: amulet, kind: trinket, scale: 1.0, bonus_stat: STR, bonus_scale: 0.25, label: Fang charm, effect: {crit_damage: 0.03}, trait: +3% crit damage}
+  hoop_of_focus: {family: accessory, slot: earring, kind: trinket, scale: 1.0, bonus_stat: INT, bonus_scale: 0.25, label: Hoop of focus, effect: {hit: 0.02}, trait: +2% hit chance}
+  feather_drop: {family: accessory, slot: earring, kind: trinket, scale: 1.0, bonus_stat: DEX, bonus_scale: 0.25, label: Feather drop, effect: {speed: 0.5}, trait: +0.5 speed}
+  torc: {family: accessory, slot: neck, kind: trinket, scale: 1.0, bonus_stat: CON, bonus_scale: 0.25, label: Torc, effect: {stun_resist: 0.10}, trait: +10% stun resistance}
+  choker_of_thorns: {family: accessory, slot: neck, kind: trinket, scale: 1.0, bonus_stat: CHA, bonus_scale: 0.25, label: Choker of thorns, effect: {bleed_on_struck: 0.10}, trait: "10% chance when struck to make the attacker bleed (1 damage, 2 turns)"}
+
+# What a recipe for one type may make instead: the recipe's own type is one of the choices. A smith who is asked for rings cuts a signet ring, a band of iron or a sapphire ring.
+variants:
+  robe: [robe, tunic]
+  light_armour: [light_armour, studded_leather]
+  torso_medium: [torso_medium, brigandine]
+  heavy_armour: [heavy_armour, banded_mail]
+  ring: [ring, signet_ring, band_of_iron]
+  bracelet: [bracelet, bone_bangle, jade_bracelet]
+  amulet: [amulet, ward_stone, fang_charm]
+  earring: [earring, hoop_of_focus, feather_drop]
+  pendant: [pendant, torc, choker_of_thorns]
+
 

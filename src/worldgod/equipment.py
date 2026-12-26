@@ -17,7 +17,7 @@ import dataclasses
 
 from . import costs, journal
 from .combat import STATS, combatant_of_person
-from .gear import category_info, family_of, hands_blocked, hands_of, label, proficiency, stash_items, value, wear_slots, weight_of, worn, worn_items
+from .gear import category_info, family_of, fit_slot, hands_blocked, hands_of, label, proficiency, stash_items, value, wear_slots, weight_of, worn, worn_items
 
 
 CONDITION_LABELS = {"sound": "In good order", "with the smith": "With the smith", "ready to collect": "Ready to collect"}   # gear does not wear out yet
@@ -162,10 +162,11 @@ def view(world, content, person, fighting: bool = False) -> dict:
                                                    **_timing(world, content, person, "stow_piece", current["id"])}
         options = []
         for row in stowed_rows:
-            if row["slot"] != slot:
-                continue
-            gone = [current["id"]] if current is not None else []
             item = world.gear[row["id"]]
+            if fit_slot(world, person, item) != slot:   # a ring or a bracelet is offered where it would go: a free ring slot, else the lesser ring's
+                continue
+            row = {**row, "slot": slot}
+            gone = [current["id"]] if current is not None else []
             blocked = hands_blocked(world, person, item)
             other = worn(world, person.id, "left_hand") if (row["hands"] >= 2 and slot == "right_hand") else None   # a two-hander puts the left hand's piece away
             if other is not None:

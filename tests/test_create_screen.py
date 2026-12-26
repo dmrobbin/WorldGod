@@ -83,12 +83,12 @@ def test_the_panes_scroll_inside_a_window_that_fits_the_page_and_the_bar_is_not_
 def test_a_species_card_names_its_line_as_a_foe_card_does_and_the_page_uses_it():
     from worldgod import wild
     by = {m["id"]: m for m in monster_player.cards(CONTENT)["monsters"]}
-    assert by["ant_larva"]["line_kind"] == "Bug line" and by["chick"]["line_kind"] == "Bird line" and by["blue_slime"]["line_kind"] == "Slime line"   # a line named for its species says what kind it is
+    assert by["ant_larva"]["line_kind"] == "Bug" and by["chick"]["line_kind"] == "Bird" and by["blue_slime"]["line_kind"] == "Slime"   # a line named for its species says what kind it is
     assert by["marrow_brood"]["line_kind"] == "Marrow brood" and by["cat_line"]["line_kind"] == wild.line_label(CONTENT, "cat_line")
     assert all(m["line_kind"] == wild.line_label(CONTENT, m["id"]) for m in by.values())
     js = _src("screen_start.js")
     assert js.count("x.line_kind || x.line_label") == 1 and "m.line_kind || m.line_label" in js   # the summary and the detail's subtitle
-    assert "function lineBranch" in js and "l + ' line'" in js   # the line's branch says "Ant Larva line" when its label is only its species' name
+    assert "function lineBranch" in js and "' line'" not in js   # the line's branch says "Ant Larva line" when its label is only its species' name
 
 
 def test_the_class_tree_wraps_its_show_button_under_the_text_in_a_narrow_pane():

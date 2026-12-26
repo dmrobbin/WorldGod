@@ -233,7 +233,7 @@ def test_the_rank_a_stages_are_far_entries_that_wait_for_the_stages_level(world,
     for kind in A_STAGES:
         rep = {"kind": kind, "name": "x", "label": "x", "level": 50, "pace": 1.0, "surprise": False, **{k: wild._member(content, kind, content.wild[kind]["stage"], 50, "")[k] for k in ("line", "stage", "rating")}}
         assert wild.kill_xp(content, high, rep) > wild.kill_xp(content, high, {**rep, "rating": "B"})  # the existing formulas: A pays more than B
-        assert wild.drops_of(content, rep) == {next(iter(content.wild[kind]["drops"])): content.config["wild"]["hunt"]["drops_by_rating"]["A"]}
+        assert wild.drops_of(content, rep) == {item: content.config["wild"]["hunt"]["drops_by_rating"]["A"] for item in content.wild[kind]["drops"]}
 
 
 def test_at_the_top_of_a_line_a_grown_line_sends_an_elder_since_there_is_no_next_stage(world, content):

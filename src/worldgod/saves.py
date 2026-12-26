@@ -286,6 +286,9 @@ def load(name: str, content=None) -> Loaded:
     world = payload["world"]
     if found < FORMAT_VERSION:
         migrate(world, found, content)
+    if content is not None:
+        from .gear import adopt_names   # a world saved before the armour and accessory names takes them (E7); one that has them is not touched
+        adopt_names(world, content)
     world.place_index = None
     return Loaded(world=world, same_build=payload.get("build") == build_fingerprint(), migrated_from=found)
 

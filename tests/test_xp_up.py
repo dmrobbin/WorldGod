@@ -269,14 +269,14 @@ def test_the_hunt_result_the_page_reads_carries_the_note():
 # --- the line beside a foe's name ---------------------------------------------------------------------------------------------------------
 
 def test_the_line_is_shown_unless_the_name_already_says_it():
-    assert wild.line_tag("Serpent line", "Hatchling") == "Serpent line"
+    assert wild.line_tag("Serpent", "Hatchling") == "Serpent"
     assert wild.line_tag("Marrow brood", "Larva") == "Marrow brood"
     assert wild.line_tag("Giant worm", "Bully worm") == "Giant worm"
     assert wild.line_tag("Blue slime", "Blue slime") == ""          # the stage is the line's own name
     assert wild.line_tag("Zombie", "Zombie hunk") == ""             # the name holds the line's
     assert wild.line_tag("Undead spirit", "Spirit") == ""           # the line's name holds the stage's
     assert wild.line_tag("Skeleton", "Skeleton knight B") == ""      # a letter for a pair changes nothing
-    assert wild.line_tag("", "Hatchling") == "" and wild.line_tag("Serpent line", "") == ""
+    assert wild.line_tag("", "Hatchling") == "" and wild.line_tag("Serpent", "") == ""
 
 
 def _lineup(content, line, stage, name):
@@ -290,19 +290,21 @@ def _lineup(content, line, stage, name):
 def test_a_line_creature_carries_its_line_in_the_fight_state_the_page_reads(base):
     from worldgod import knowledge
     foe, first, events = _lineup(base, "serpent_line", "serpent_hatchling", "Hatchling")
-    assert foe.line == "Serpent line"
+    assert foe.line == "Serpent"
     row = next(f for f in first["fighters"] if f["key"] == "f1")
-    assert row["line"] == "Serpent line" and "line" not in next(f for f in first["fighters"] if f["key"] == "me")   # your own side has none
+    assert row["line"] == "Serpent" and "line" not in next(f for f in first["fighters"] if f["key"] == "me")   # your own side has none
     shown = knowledge.combat_events_for_player(base, events, "me")
     srow = next(f for f in next(e for e in shown if e["type"] == "lineup")["fighters"] if f["key"] == "f1")
-    assert srow["line"] == "Serpent line"                      # it reaches the page in the state it reads
+    assert srow["line"] == "Serpent"                      # it reaches the page in the state it reads
 
 
 def test_the_line_is_left_out_of_the_fight_state_when_redundant(base):
-    foe, first, _ = _lineup(base, "serpent_line", "serpent_hatchling", "Serpent line hatchling")   # a name that holds the line's label does not repeat it
-    assert foe.line == "Serpent line" and "line" not in next(f for f in first["fighters"] if f["key"] == "f1")
-    foe, first, _ = _lineup(base, "blue_slime", "blue_slime", "Blue slime")                           # a line named for its creature is shown by its family instead
-    assert foe.line == "Slime line" and next(f for f in first["fighters"] if f["key"] == "f1")["line"] == "Slime line"
+    foe, first, _ = _lineup(base, "serpent_line", "serpent_hatchling", "Serpent hatchling")   # a name that holds the line's label does not repeat it
+    assert foe.line == "Serpent" and "line" not in next(f for f in first["fighters"] if f["key"] == "f1")
+    foe, first, _ = _lineup(base, "blue_slime", "blue_slime", "Blue slime")                           # a line named for its creature is shown by its family ("Slime"), which "Blue slime" already holds
+    assert foe.line == "Slime" and "line" not in next(f for f in first["fighters"] if f["key"] == "f1")
+    foe, first, _ = _lineup(base, "ant_larva", "ant_larva", "Hatchling")                             # (the family's name is not in this one's name, so it is shown)
+    assert foe.line == "Bug" and next(f for f in first["fighters"] if f["key"] == "f1")["line"] == "Bug"
 
 
 def test_a_creature_that_is_not_of_a_line_has_none(base):
@@ -319,22 +321,22 @@ def test_a_roadside_foe_and_the_outro_carry_the_line(base):
     rep = wild._member(base, kind, st["id"], 2, "")
     rep.update({"pace": 1.0, "band": "near", "warning": "", "adds": [], "surprise": False})
     foes = wild.foes_of_rep(base, rep, "rep-x")
-    assert foes[0].line == "Serpent line"
+    assert foes[0].line == "Serpent"
     me = combat.Combatant(key="me", name="Me", side="party", hp=500.0, max_hp=500.0, attack=60.0, armour=5.0, speed=9.0)
     live = {"log": [], "round": 0}
     combat.fight(base, random.Random(1), [me], foes, can_flee=False, live=live)
     o = combat.outro_of(base, live["events"], "me", live)
     fin = next(row for row in o["fighters"] if row["key"] == "me")["finished"]
-    assert fin and all(x["line"] == "Serpent line" for x in fin)
+    assert fin and all(x["line"] == "Serpent" for x in fin)
 
 
 def test_the_depths_say_the_line_on_the_warden_and_the_hunt_result():
     world, content, p = _depths_world(foe_level=1, level=3)
     w = session.player_view(PLAYER)["depths"]["warden"]
-    assert w["label"] == "Ant Larva" and w["line_label"] == "Bug line"       # the name is the line's own, so the family says what kind it is
+    assert w["label"] == "Ant Larva" and w["line_label"] == "Bug"       # the name is the line's own, so the family says what kind it is
     content.config["depths"]["floors"]["F"]["warden"] = "serpent_line/serpent_hatchling"
     depths._FLOORS.clear()
-    assert session.player_view(PLAYER)["depths"]["warden"]["line_label"] == "Serpent line"
+    assert session.player_view(PLAYER)["depths"]["warden"]["line_label"] == "Serpent"
     seen = {}
     for _ in range(25):                                                    # a hunt's foe is any stage of the floor's rank: its line shows when its name does not say it
         from worldgod import healing

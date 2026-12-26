@@ -96,20 +96,23 @@ def types_of(content, category: str) -> list[str]:
     families = (getattr(content, "gear", None) or {}).get("families") or {}
     if category in families and category not in content.config["gear"]["categories"]:
         return gear.types_of_family(content, category)
-    return [gear.resolve_category(category)]
+    variants = ((getattr(content, "gear", None) or {}).get("variants") or {}).get(category)   # a recipe for a type may make its variants (gear.forge)
+    return list(variants) if variants else [gear.resolve_category(category)]
 
 
 def piece_name(content, type_id: str, recipe_names=()) -> str:
     """What a piece ordered or sold plain by its type is called: the first of the names the type carries, else the recipe's, else the type's id in
     words (a chain shirt, a wand, a longsword). One name per type, so what the list promises is what is made."""
-    names = content.config["gear"]["categories"].get(type_id, {}).get("names") or list(recipe_names)
+    info = content.config["gear"]["categories"].get(type_id, {})
+    names = info.get("names") or ([info["label"]] if info.get("label") else None) or list(recipe_names)   # a type's own name (its label) is what it is called
     return names[0] if names else type_id.replace("_", " ")
 
 
 def made_name(content, type_id: str, recipe_names=()) -> str:
     """The name a piece made by its type carries on it (Gear.name): the same first name, or none for a type with no names, which the game labels by
     its material and its type ("Iron longsword")."""
-    return piece_name(content, type_id, recipe_names) if (content.config["gear"]["categories"].get(type_id, {}).get("names") or recipe_names) else ""
+    info = content.config["gear"]["categories"].get(type_id, {})
+    return piece_name(content, type_id, recipe_names) if (info.get("names") or info.get("label") or recipe_names) else ""
 
 
 def type_label(content, type_id: str, recipe_names=()) -> str:
@@ -154,11 +157,11 @@ def counter_refusal(world, content, person, counter: str) -> str:
 def stock(world, content, counter: str, region_id: str) -> list[Gear]:
     """The unclaimed pieces on the ground in the region that are listed at this counter, cheapest first."""
     found = [g for g in world.gear.values() if g.owner is None and g.custody is None and g.region == region_id and g.listed == counter]
-    return sorted(found, key=lambda g: (gear.value(world, g), g.id))
+    return sorted(found, key=lambda g: (gear.worth(world, g), g.id))
 
 
 def smith_price(world, content, item: Gear) -> float:
-    return round(gear.value(world, item) * cfg(content)["stock_markup"], 2)
+    return round(gear.worth(world, item) * cfg(content)["stock_markup"], 2)
 
 
 def tax_of(content, counter: str, base: float) -> float:
@@ -216,7 +219,7 @@ def basic_offers(world, content, counter: str, region_id: str, keeper_) -> list[
         if rec is None or rec["maker"] not in makers or row["type"] not in content.config["gear"]["categories"]:
             continue
         piece = _item_of(world, row["type"], rec["material"], cfg(content)["basic_grade"])
-        price = round(gear.value(world, piece) * cfg(content)["basic_markup"], 2)
+        price = round(gear.worth(world, piece) * cfg(content)["basic_markup"], 2)
         reason = ""
         if keeper_ is None:
             reason = "no one is here to serve you"
@@ -312,8 +315,27 @@ def _pay(world, src, dst, amount: float, reason: str) -> float:
 
 # --- commissions ----------------------------------------------------------------------------------------------------------------------------
 
-def commission_options(world, content, counter: str, region_id: str, keeper_) -> list[dict]:
-    """What a counter takes orders for: [{type, label, family, materials: [{material, recipe, level, inputs, ok, reason, low, high, best}]}], by family."""
+def _num(x: float) -> str:
+    r = round(x, 1)
+    return f"{r:g}"
+
+
+def bag_supply(content, person, rec: dict) -> dict:
+    """What a customer's own bag supplies of a recipe's inputs: each input the bag holds in full, as {material: quantity}. Empty for no customer."""
+    have = (getattr(person, "inventory", None) or {}) if person is not None else {}
+    return {m: q for m, q in rec["inputs"].items() if have.get(m, 0.0) + 1e-9 >= q}
+
+
+def credit_for(content, supplied: dict) -> float:
+    """The coin the customer's own material is worth, taken off an order: each unit at the material's base price (market.base_prices)."""
+    prices = content.config["market"]["base_prices"]
+    return round(sum(prices.get(m, 0.0) * q for m, q in supplied.items()), 2)
+
+
+def commission_options(world, content, counter: str, region_id: str, keeper_, person=None) -> list[dict]:
+    """What a counter takes orders for: [{type, label, family, materials: [{material, recipe, source, from_text, credit, level, inputs, ok, reason, low, high, best}]}],
+    by family. With a customer, a recipe whose main material their bag holds in full is also offered `from your bag` (listed first, for the work only:
+    the material's worth is taken off); the same recipe is offered `from the region`, the stock the makers draw on. Without one, only the region's."""
     if counter == "market":
         return []
     makers = cfg(content)["counters"].get(counter, [])
@@ -328,21 +350,32 @@ def commission_options(world, content, counter: str, region_id: str, keeper_) ->
         for type_id in types_of(content, rec["category"]):
             if type_id not in content.config["gear"]["categories"]:
                 continue
-            reason = ""
-            if keeper_ is None:
-                reason = "no one is here to serve you"
-            elif keeper_.level < rec["level"]:
-                reason = f"needs a smith of level {rec['level']}"
-            else:
-                short = [m for m, q in sorted(rec["inputs"].items()) if stock_.get(m, 0.0) + 1e-9 < q]
-                if short:
-                    reason = "the region is out of " + " and ".join(m.replace("_", " ") for m in short)
-            low = round(gear.value(world, _item_of(world, type_id, rec["material"], worst)) * markup, 2)
-            high = round(gear.value(world, _item_of(world, type_id, rec["material"], best)) * markup, 2)
+            low = round(gear.worth(world, _item_of(world, type_id, rec["material"], worst)) * markup, 2)
+            high = round(gear.worth(world, _item_of(world, type_id, rec["material"], best)) * markup, 2)
             entry = by_type.setdefault(type_id, {"type": type_id, "label": type_label(content, type_id, rec["names"]), "family": gear.family_of(content, type_id),
                                                  "kind": content.config["gear"]["categories"][type_id]["kind"], "materials": []})
-            entry["materials"].append({"material": rec["material"], "recipe": rid, "level": rec["level"], "inputs": rec["inputs"], "ok": not reason,
-                                       "reason": reason, "low": low, "high": high, "best": best})
+            main = rec["material"]
+            bag = bag_supply(content, person, rec)
+            held = float((getattr(person, "inventory", None) or {}).get(main, 0.0)) if person is not None else 0.0
+            in_stock = stock_.get(main, 0.0)
+            for source in (["bag"] if main in bag else []) + ["region"]:
+                supplied = bag if source == "bag" else {}
+                reason = ""
+                if keeper_ is None:
+                    reason = "no one is here to serve you"
+                elif keeper_.level < rec["level"]:
+                    reason = f"needs a smith of level {rec['level']}"
+                else:
+                    short = [m for m, q in sorted(rec["inputs"].items()) if m not in supplied and stock_.get(m, 0.0) + 1e-9 < q]
+                    if short:
+                        reason = "the region is out of " + " and ".join(m.replace("_", " ") for m in short)
+                        if source == "region" and person is not None and 0 < held < rec["inputs"].get(main, 0) and main in short:
+                            reason += f", and you carry {_num(held)} of the {rec['inputs'][main]} it takes"
+                credit = credit_for(content, supplied)
+                from_text = (f"from your bag (you have {_num(held)})" if source == "bag" else f"from the region ({_num(in_stock)} in stock)")
+                entry["materials"].append({"material": main, "recipe": rid, "source": source, "from_text": from_text, "credit": credit, "level": rec["level"],
+                                           "inputs": rec["inputs"], "supplied": supplied, "ok": not reason, "reason": reason, "low": round(max(0.0, low - credit), 2),
+                                           "high": round(max(0.0, high - credit), 2), "best": best})
     order = {kind: n for n, kind in enumerate(("weapon", "armor", "focus", "trinket"))}
     return sorted(by_type.values(), key=lambda e: (order.get(e["kind"], 9), e["family"], e["type"]))
 
@@ -364,10 +397,11 @@ def commission_refusal(world, content, person, counter: str, choices: dict) -> s
     choices = choices or {}
     if "recipe" not in choices:
         return ""
-    entry = next((o for o in commission_options(world, content, counter, person.region, keeper_) if o["type"] == choices.get("type")), None)
-    row = next((m for m in (entry or {}).get("materials", []) if m["recipe"] == choices["recipe"]), None)
+    entry = next((o for o in commission_options(world, content, counter, person.region, keeper_, person) if o["type"] == choices.get("type")), None)
+    source = choices.get("source", "region")   # an order that names no source is made from the region's stock, as every order was (a computer's included)
+    row = next((m for m in (entry or {}).get("materials", []) if m["recipe"] == choices["recipe"] and m["source"] == source), None)
     if row is None:
-        return "that is not made here"
+        return "you do not carry enough of it to supply it yourself" if source == "bag" else "that is not made here"
     if not row["ok"]:
         return row["reason"]
     if _coin(world, person) + 1e-9 < row["high"]:
@@ -388,6 +422,13 @@ def commission(world, content, person, counter: str, choices: dict) -> str:
     item.ready = False
     item.job = "make"
     item.wish = {"recipe": choices["recipe"]}
+    if choices.get("source") == "bag":   # the customer hands over their own material now: it leaves their bag, and its worth comes off the price when the piece is made
+        supplied = bag_supply(content, person, rec)
+        for m, q in supplied.items():
+            person.inventory[m] = person.inventory.get(m, 0.0) - q
+            if person.inventory[m] <= 1e-9:
+                del person.inventory[m]
+        item.wish.update(bag=supplied, credit=credit_for(content, supplied))
     ready = costs.ready_in(world, content, keeper_, item, world.cycle)
     return f", an order for {gear.label(item)} with {keeper_.name}" + (f", ready in about {costs.duration_label(ready, content)}" if ready else "")
 
@@ -408,7 +449,9 @@ def finish(world, content, smith, item_id, rng) -> str:
     rec = recipes(content).get((item.wish or {}).get("recipe", ""))
     region = world.regions[smith.region]
     words = gear.label(item)
-    if owner is None or rec is None or any(region.stock.get(m, 0.0) + 1e-9 < q for m, q in rec["inputs"].items()):
+    bag = (item.wish or {}).get("bag") or {}
+    if owner is None or rec is None or any(region.stock.get(m, 0.0) + 1e-9 < q for m, q in rec["inputs"].items() if m not in bag):
+        _refund(world, item)
         del world.gear[item.id]
         return f", but the order for {words} lapsed: the material is gone"
     from .skills import passive_total
@@ -418,12 +461,14 @@ def finish(world, content, smith, item_id, rng) -> str:
     if craft and rng.random() < craft and quality != cap:
         quality = gear.GRADES[min(gear.GRADES.index(quality) + 1, gear.GRADES.index(cap))]
     item.quality = quality
-    price = round(gear.value(world, item) * cfg(content)["commission_markup"], 2)
+    price = round(max(0.0, round(gear.worth(world, item) * cfg(content)["commission_markup"], 2) - float((item.wish or {}).get("credit", 0.0))), 2)
     if _coin(world, owner) + 1e-9 < price:
+        _refund(world, item)
         del world.gear[item.id]
         return f", but the order for {words} lapsed: {owner.name}'s purse was short"
     for material, qty in rec["inputs"].items():
-        region.stock[material] = region.stock.get(material, 0.0) - qty
+        if material not in bag:   # what the customer handed over was taken at the order
+            region.stock[material] = region.stock.get(material, 0.0) - qty
     paid = transfer(world, person_account(world, owner), person_account(world, smith), price, f"{owner.name} pays for {gear.label(item)}")
     item.maker = smith.id
     item.made_cycle = world.cycle
@@ -433,9 +478,19 @@ def finish(world, content, smith, item_id, rng) -> str:
     return f", and {gear.label(item)} (grade {item.quality}) is ready for {owner.name} at {_c(paid)} coin"
 
 
+def _refund(world, item: Gear) -> None:
+    """A lapsed order gives back the material its customer handed over."""
+    bag = (item.wish or {}).get("bag")
+    owner = world.npcs.get(item.owner or "") if bag else None
+    if owner is not None:
+        for m, q in bag.items():
+            owner.inventory[m] = owner.inventory.get(m, 0.0) + q
+
+
 def lapse_unfinished(world, smith_id: str) -> None:
     """A maker has died: the orders they had not made lapse (a piece made of nothing is not handed over). Orders already made and paid are the owner's."""
     for item in [g for g in world.gear.values() if g.custody == smith_id and g.job == "make" and not g.ready]:
+        _refund(world, item)
         del world.gear[item.id]
 
 
@@ -452,7 +507,7 @@ def view(world, content, person, counter: str, mode: str) -> dict:
     if keeper_ is not None:
         out["keeper"] = {"id": keeper_.id, "name": keeper_.name, "level": keeper_.level, "best_grade": gear.quality_cap(content, keeper_.level)}
     if mode == "commission":
-        out["options"] = commission_options(world, content, counter, person.region, keeper_)
+        out["options"] = commission_options(world, content, counter, person.region, keeper_, person)
         out["queued"], out["queue_max"] = (queued(world, keeper_) if keeper_ is not None else 0), cfg(content)["queue_max"]
         ready = costs.ready_in(world, content, keeper_, None, world.cycle, cfg(content)["commission_turnaround"]) if keeper_ is not None else None
         out["ready_in"] = costs.duration_label(ready, content) if ready else ""
