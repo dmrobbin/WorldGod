@@ -90,6 +90,22 @@ def class_need_text(required: str, level: int, have: int) -> str:
     return f"{class_label(required)} level {level} (you have {have})"
 
 
+def class_needs(spec: dict) -> tuple[dict, str]:
+    """The class levels a class asks for, and how: ({class: level}, "all" | "any"). Three shapes (G14 E14): `prerequisites.classes` (what every class asked for until now:
+    one class for an advanced or epic class, two or more for a hybrid; all of them are needed), `prerequisites_all` (all of the listed classes: the Elementalist needs
+    all three mages) and `prerequisites_any` (one of them will do: the Archmage needs any element mage at 25). Every reader of "which classes lead to this one" asks here."""
+    if spec.get("prerequisites_any"):   # (a value that is not a mapping is the validator's to refuse, not this function's to fail on)
+        return (dict(spec["prerequisites_any"]) if isinstance(spec["prerequisites_any"], dict) else {}), "any"
+    if spec.get("prerequisites_all"):
+        return (dict(spec["prerequisites_all"]) if isinstance(spec["prerequisites_all"], dict) else {}), "all"
+    return dict((spec.get("prerequisites") or {}).get("classes") or {}), "all"
+
+
+def _need_options(person, needs: dict) -> str:
+    """The levels an any-of class asks for, as a refusal says them: "Fire Mage level 25 (you have 3), Ice Mage level 25 (you have 0)"."""
+    return ", ".join(class_need_text(required, level, reached_level(person, required)) for required, level in needs.items())
+
+
 def prerequisites_met(world, person, cls_name: str) -> str | None:
     """None if the person may take this class; otherwise the reason they may not. An advanced class asks for a level reached in one basic class and an epic
     class for a level reached in one advanced class (content.validate_content holds each to that); there is no separate character level to reach."""
@@ -106,7 +122,12 @@ def prerequisites_met(world, person, cls_name: str) -> str | None:
     for category, count in spec.get("kills", {}).items():
         if person.kills.get(category, 0) < count:
             return f"needs {count} kill{'s' if count != 1 else ''} with a {category.replace('_', ' ')}"
-    for required, level in spec.get("classes", {}).items():  # an advanced class needs a level reached in another class
+    needs, mode = class_needs(content.classes[cls_name])
+    if mode == "any":   # one of the listed classes, at its level, will do
+        if needs and not any(reached_level(person, required) >= level for required, level in needs.items()):
+            return "needs one of: " + _need_options(person, needs)
+        return None
+    for required, level in needs.items():  # an advanced class needs a level reached in another class (a hybrid or an all-of class, in each of them)
         have = reached_level(person, required)
         if have < level:
             return "needs " + class_need_text(required, level, have)
@@ -131,7 +152,13 @@ def prerequisite_gaps(world, person, cls_name: str) -> list:
         have = person.kills.get(category, 0)
         if have < count:
             out.append({"what": "kills", "need": count, "have": have, "label": f"{count} kill{'s' if count != 1 else ''} with a {category.replace('_', ' ')} needed; you have {have}"})
-    for required, level in req.get("classes", {}).items():
+    needs, mode = class_needs(spec)
+    if mode == "any":
+        if needs and not any(reached_level(person, required) >= level for required, level in needs.items()):
+            out.append({"what": "class_any", "options": [{"class": required, "need": level, "have": reached_level(person, required)} for required, level in needs.items()],
+                        "label": "Needs one of: " + _need_options(person, needs)})
+        return out
+    for required, level in needs.items():
         have = reached_level(person, required)
         if have < level:
             out.append({"what": "class", "class": required, "need": level, "have": have, "label": "Needs " + class_need_text(required, level, have)})
@@ -151,8 +178,8 @@ def blessing_after(world, person, new_cls: str) -> str:
 def class_children(content, cls_name: str) -> list[str]:
     """The classes that name this one as their prerequisite class: the advanced classes a basic class unlocks, the epic classes an advanced one unlocks. Royal
     (special) classes are granted by proclamation and are no one's branch. Ordered by the level they ask for, then by name."""
-    kids = [cid for cid, spec in content.classes.items() if not spec.get("special") and cls_name in ((spec.get("prerequisites") or {}).get("classes") or {})]
-    return sorted(kids, key=lambda cid: (content.classes[cid]["prerequisites"]["classes"][cls_name], class_label(cid)))
+    kids = [cid for cid, spec in content.classes.items() if not spec.get("special") and cls_name in class_needs(spec)[0]]
+    return sorted(kids, key=lambda cid: (class_needs(content.classes[cid])[0][cls_name], class_label(cid)))
 
 
 def class_root(content, cls_name: str) -> str:
@@ -161,7 +188,7 @@ def class_root(content, cls_name: str) -> str:
     cls_name = canonical_class(cls_name, content)
     while cls_name not in seen:
         seen.add(cls_name)
-        parents = list(((content.classes[cls_name].get("prerequisites") or {}).get("classes") or {}))
+        parents = list(class_needs(content.classes[cls_name])[0])
         if not parents:
             break
         cls_name = parents[0]
@@ -184,9 +211,10 @@ def class_tree(content, cls_name: str, person=None, world=None) -> dict:
     def node(cid: str, seen: frozenset) -> dict:
         spec = content.classes[cid]
         pre = spec.get("prerequisites") or {}
+        needs, mode = class_needs(spec)
         out = {"id": cid, "label": class_label(cid), "tier": spec.get("tier", "basic"), "description": spec.get("description", ""),
-               "needs": [{"class": c, "level": lv, "text": f"{class_label(c)} {lv}"} for c, lv in (pre.get("classes") or {}).items()],
-               "requires": _prereq_text(content, pre) if pre else [], "growth": class_growth(content, cid)}
+               "needs": [{"class": c, "level": lv, "text": f"{class_label(c)} {lv}"} for c, lv in needs.items()], "needs_mode": mode,
+               "requires": _prereq_text(content, pre, spec) if (pre or needs) else [], "growth": class_growth(content, cid)}
         if person is not None and world is not None:
             gaps = prerequisite_gaps(world, person, cid)
             out.update(current=(person.cls == cid), qualifies=(person.cls != cid and not gaps), gaps=[g["label"] for g in gaps])

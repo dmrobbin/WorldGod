@@ -21,7 +21,7 @@
     silence: ['Silenced', 'bad'], blind: ['Blinded', 'bad'], fear: ['Afraid', 'bad'], root: ['Rooted', 'bad'], charm: ['Charmed', 'bad'], vulnerable: ['Vulnerable', 'bad'], mark: ['Marked', 'bad'],
     haste: ['Hasted', 'good'], shield: ['Shielded', 'good'], regenerate: ['Regenerating', 'good'], guard: ['Guarding', 'good'], taunt: ['Taunting', 'good'],
     attack_up: ['Attack up', 'good'], crit_up: ['Crit up', 'good'], dodge_up: ['Dodge up', 'good'], hit_up: ['Hit up', 'good'], armour_up: ['Armour up', 'good'], ward_up: ['Ward up', 'good'], block_up: ['Block up', 'good'],
-    attack_down: ['Attack down', 'bad'], hidden: ['Hidden', 'good'], last_stand: ['Last stand', 'good'], act_twice: ['Acts twice', 'good'], act_first: ['Acts first', 'good'], act_last: ['Acts last', 'bad'], act_sooner: ['Acts sooner', 'good'], act_later: ['Acts later', 'bad'], crit_down: ['Crit down', 'bad'], dodge_down: ['Dodge down', 'bad'], hit_down: ['Hit down', 'bad'], armour_down: ['Armour down', 'bad'], ward_down: ['Ward down', 'bad'], block_down: ['Block down', 'bad']};
+    attack_down: ['Attack down', 'bad'], rise: ['Will rise', 'good'], airborne: ['In the air', 'good'], set: ['Set', 'good'], hidden: ['Hidden', 'good'], last_stand: ['Last stand', 'good'], act_twice: ['Acts twice', 'good'], act_first: ['Acts first', 'good'], act_last: ['Acts last', 'bad'], act_sooner: ['Acts sooner', 'good'], act_later: ['Acts later', 'bad'], crit_down: ['Crit down', 'bad'], dodge_down: ['Dodge down', 'bad'], hit_down: ['Hit down', 'bad'], armour_down: ['Armour down', 'bad'], ward_down: ['Ward down', 'bad'], block_down: ['Block down', 'bad']};
   const stName = s => (STATUS[s] || [String(s).charAt(0).toUpperCase() + String(s).slice(1), 'bad'])[0];
   const stKind = s => (STATUS[s] || [0, 'bad'])[1];
   // a stat status says how much and what it covers ("20% more, spells only"): the chip's hover and the card's line. Other statuses have nothing to add.
@@ -31,6 +31,8 @@
   const SCOPE_WORDS = {blow: 'basic blows', skill: 'skills', spell: 'spells', melee: 'melee', ranged: 'ranged'};
   const stDetail = s => {
     if (s.status === 'guard') return (s.for ? 'covers ' + dn(s.for) : 'covers every ally') + (s.chance && s.chance < 1 ? ', ' + Math.round(s.chance * 100) + '% of the time' : '');
+    if (s.status === 'set') return s.every ? 'strikes every foe that acts' : 'strikes the first foe to act';
+    if (s.status === 'airborne') return 'out of reach; lands in ' + s.turns + (s.turns === 1 ? ' turn' : ' turns');
     if (s.amount === undefined || !STAT_WORDS.test(s.status)) return '';
     const share = /^(attack|armour|ward)_/.test(s.status), n = Math.round(s.amount * 100);
     return (s.status.endsWith('_up') ? '+' : '-') + n + (share ? '%' : ' points') + (((s.applies_to || []).length || (s.delivery || []).length) ? ', ' + (s.applies_to || []).concat(s.delivery || []).map(k => SCOPE_WORDS[k] || k).join(' and ') + ' only' : '');
@@ -249,6 +251,7 @@
     else if (t.result === 'heal') p.push(t.healed ? 'healed <b class="n">' + whole(t.healed) + '</b>' : 'no effect');
     (t.statuses || []).forEach(s => p.push(stName(s.status).toLowerCase() + ' for ' + s.turns + ' turns'));
     if (t.fell) p.push('<b>falls</b>');
+    if (t.revived) p.push('<b>rises</b>');
     return p;
   }
   function verbLine(e) {
@@ -256,6 +259,9 @@
     if (e.action === 'blow') return a + ' strikes ';
     if (e.action === 'ability') return a + ' uses ' + e.label + ' on ';
     if (e.action === 'brace') return a + ' braces';
+    if (e.action === 'airborne') return a + ' is in the air';
+    if (e.reaction === 'set') return a + "'s " + e.label + ' catches ';   // a Set strike, made before a foe acts
+    if (e.landing) return a + ' comes down with ' + e.label + ' on ';
     if (e.action === 'stunned') return a + ' is stunned and loses the turn';
     if (e.action === 'afraid') return a + ' is afraid and braces';
     if (e.action === 'potion') return a + ' drinks a healing potion';
@@ -487,6 +493,7 @@
         if (f.side === 'foes') { f.fraction = t.fraction; f.condition = t.condition; if (t.condition === 'down') f.down = true; }
         else { f.hp = t.hp_after; if (t.hp_after <= 0) f.down = true; }
         f.status = t.status_after || [];
+        if (t.revived) f.down = false;   // raised: on its feet again
         if (t.stacks_after) f.stacks = t.stacks_after;
       });
       const a = F[e.actor], aa = e.actor_after;
@@ -508,6 +515,7 @@
         else if (t.healed) floatOn(t.key, '+' + whole(t.healed), 'heal');
         (t.statuses || []).forEach(s => floatOn(t.key, stName(s.status) + ' ' + s.turns, 'status'));
         if (t.fell) floatOn(t.key, ally ? 'Falls' : 'Down', 'fall');
+        if (t.revived) floatOn(t.key, 'Rises', 'heal');
         if (t.amount) hitFlash(t.key, t.result === 'crit', t.fell);
       });
     } else if (e.type === 'tick') {

@@ -340,15 +340,23 @@ def validate_content(c: Content) -> list[str]:
         tier = cls.get("tier", "basic")
         if tier not in ("basic", "advanced", "epic", "hybrid"):
             errors.append(f"class {cid}: tier must be basic, advanced, epic or hybrid")
-        if tier != "basic" and not cls.get("special") and not cls.get("prerequisites", {}).get("classes"):  # special classes need only the proclamation
-            errors.append(f"class {cid}: a {tier} class needs a level reached in another class as a prerequisite")
+        from .progression import class_needs
+        needs, mode = class_needs(cls)
         pre = cls.get("prerequisites") or {}
+        ways = [name for name, value in (("prerequisites.classes", pre.get("classes")), ("prerequisites_any", cls.get("prerequisites_any")), ("prerequisites_all", cls.get("prerequisites_all"))) if value]
+        if len(ways) > 1:   # three shapes (G14 E14): one class, all of several, or any one of several; a class uses one
+            errors.append(f"class {cid}: asks for classes in more than one way ({', '.join(ways)}); use one")
+        for key in ("prerequisites_any", "prerequisites_all"):
+            if key in cls and (not isinstance(cls[key], dict) or len(cls[key]) < 2):
+                errors.append(f"class {cid}: {key} names two or more classes with a level each (one class is a plain prerequisite)")
+        if tier != "basic" and not cls.get("special") and not needs:  # special classes need only the proclamation
+            errors.append(f"class {cid}: a {tier} class needs a level reached in another class as a prerequisite")
         if "level" in pre:  # a class is gated by a level in the class below it, never by a separate character level (Daryl, 2026-12-11)
             errors.append(f"class {cid}: prerequisites.level is not used; ask for a level in the class below it (prerequisites.classes)")
         if tier in ("advanced", "epic") and not cls.get("special"):  # an advanced class builds on one basic class, an epic class on one advanced class
             below = "basic" if tier == "advanced" else "advanced"
-            needs = pre.get("classes") or {}
-            if len(needs) != 1:
+            several = "prerequisites_any" in cls or "prerequisites_all" in cls   # one of or all of several classes of the tier below (the Archmage, the Elementalist)
+            if not several and len(needs) != 1:
                 errors.append(f"class {cid}: an {tier} class needs a level in exactly one {below} class, not {len(needs)}")
             for required, level in needs.items():
                 other = c.classes.get(required)
@@ -358,7 +366,7 @@ def validate_content(c: Content) -> list[str]:
                     errors.append(f"class {cid}: the level needed in {required} must be a whole number, 1 or more")
         if "stats" in (cls.get("prerequisites") or {}):  # advanced and epic classes need a level reached in another class, never a stat (Daryl, 2026-12-05)
             errors.append(f"class {cid}: no stat may be required, only levels")
-        if tier == "hybrid" and len(cls.get("prerequisites", {}).get("classes", {})) < 2:
+        if tier == "hybrid" and len(needs) < 2:
             errors.append(f"class {cid}: a hybrid class needs levels in at least two other classes")
         if "caste" in cls and cls["caste"] not in ("laborer", "noble", "combat"):
             errors.append(f"class {cid}: caste must be 'laborer', 'noble' or 'combat'")
@@ -391,7 +399,12 @@ def validate_content(c: Content) -> list[str]:
                 errors.append(f"ability {aid}: a summon names a wild kind that does not exist: {call.get('kind')}")
         if ab.get("kind") == "damage" and ab.get("type") not in types:
             errors.append(f"ability {aid}: unknown damage type {ab.get('type')}")
-        if ab.get("stat") not in ("STR", "DEX", "CON", "INT", "WIS", "CHA"):
+        if "power" in ab:   # a share of the user's basic blow (G14 E15): no stat and no scale
+            if ab.get("kind") != "damage" or isinstance(ab["power"], bool) or not isinstance(ab["power"], (int, float)) or ab["power"] <= 0:
+                errors.append(f"ability {aid}: power is a share of a basic blow above 0, on a damage ability")
+            if "scale" in ab:
+                errors.append(f"ability {aid}: an ability has a power (a share of a basic blow) or a stat and a scale, not both")
+        elif ab.get("stat") not in ("STR", "DEX", "CON", "INT", "WIS", "CHA"):
             errors.append(f"ability {aid}: unknown stat {ab.get('stat')}")
         if ab.get("target") not in ("one_enemy", "all_enemies", "one_ally", "all_allies", "self"):
             errors.append(f"ability {aid}: unknown target {ab.get('target')}")
@@ -410,6 +423,41 @@ def validate_content(c: Content) -> list[str]:
             if (not isinstance(spend, dict) or spend.get("stack") not in stack_names or not isinstance(spend.get("per_stack"), (int, float)) or spend["per_stack"] <= 0
                     or not (spend.get("count", "all") == "all" or (isinstance(spend.get("count"), int) and spend["count"] >= 1))):
                 errors.append(f"ability {aid}: stack_spend needs a stack some passive makes, a per_stack above 0 and a count of all or 1 or more")
+        if "lifesteal" in ab:   # a share of the damage it lands that the user takes back (G14 E11); the engine has always read it, nothing checked it
+            share = ab["lifesteal"]
+            if ab.get("kind") != "damage" or isinstance(share, bool) or not isinstance(share, (int, float)) or not 0 < share <= 1:
+                errors.append(f"ability {aid}: lifesteal is a share above 0 and at most 1, on a damage ability")
+        if "revive" in ab:   # raises a fallen ally mid-fight (G14 E10)
+            raise_spec = ab["revive"]
+            if (not isinstance(raise_spec, dict) or isinstance(raise_spec.get("share"), bool) or not isinstance(raise_spec.get("share"), (int, float))
+                    or not 0 < raise_spec["share"] <= 1 or ("once" in raise_spec and not isinstance(raise_spec["once"], bool))):
+                errors.append(f"ability {aid}: revive needs a share of hit points above 0 and at most 1 (and once true or false)")
+            if ab.get("kind") != "heal" or ab.get("target") not in ("one_ally", "all_allies"):
+                errors.append(f"ability {aid}: a revive is a heal aimed at one ally or all allies")
+        if "jump" in ab:   # a leap (G14 E5): out of reach for `turns` of its own turns, then the ability's blow lands
+            jump = ab["jump"]
+            if not isinstance(jump, dict) or jump.get("turns") not in (1, 2) or isinstance(jump.get("turns"), bool):
+                errors.append(f"ability {aid}: jump needs turns of 1 or 2")
+            else:
+                if ab.get("kind") != "damage" or ab.get("target") not in ("one_enemy", "all_enemies"):
+                    errors.append(f"ability {aid}: a jump is a damage ability aimed at one enemy or all enemies")
+                if "no_counter" in jump and not isinstance(jump["no_counter"], bool):
+                    errors.append(f"ability {aid}: jump no_counter is true or false")
+                if "rest" in jump and not (isinstance(jump["rest"], (int, float)) and not isinstance(jump["rest"], bool) and 0 < jump["rest"] <= 1 and ab.get("target") == "one_enemy"):
+                    errors.append(f"ability {aid}: jump rest is a share above 0 and at most 1 of the landing, for an ability aimed at one enemy")
+                if "set" in ab:
+                    errors.append(f"ability {aid}: an ability is a jump or a set, not both")
+        if "set" in ab:   # a stance (G14 E6): nothing is struck now; the holder strikes the foe about to act with this ability's blow
+            stance = ab["set"]
+            if not isinstance(stance, dict) or not isinstance(stance.get("turns"), int) or isinstance(stance.get("turns"), bool) or stance["turns"] < 1:
+                errors.append(f"ability {aid}: set needs turns of 1 or more")
+            else:
+                if ab.get("kind") != "damage" or ab.get("target") != "self":
+                    errors.append(f"ability {aid}: a set is a damage ability whose target is self (the stance), its blow is struck later")
+                if "every" in stance and not isinstance(stance["every"], bool):
+                    errors.append(f"ability {aid}: set every is true or false")
+                if "stack_spend" in ab:
+                    errors.append(f"ability {aid}: a set cannot spend stacks")
         for eff in split_effects(ab.get("effects"))[1]:   # a stat-buff status (G14 E2) needs an amount above nothing, and may be scoped
             if isinstance(eff, dict) and eff.get("status") == "guard":   # a guard may cover one ally (`of: target`, on an ability aimed at one ally) and may step in only part of the time (`chance`)
                 if "chance" in eff and not (isinstance(eff["chance"], (int, float)) and 0 < eff["chance"] <= 1):
@@ -418,6 +466,8 @@ def validate_content(c: Content) -> list[str]:
                     errors.append(f"ability {aid}: a guard `of: target` belongs to an ability aimed at one ally")
             if isinstance(eff, dict) and eff.get("status") in TURN_STATUSES and int(eff.get("turns", 0)) < 1:
                 errors.append(f"ability {aid}: {eff['status']} needs turns of 1 or more")
+            if isinstance(eff, dict) and eff.get("status") == "rise" and not (isinstance(eff.get("amount"), (int, float)) and 0 < eff["amount"] <= 1):
+                errors.append(f"ability {aid}: rise needs an amount above 0 and at most 1 (the share of its hit points it rises with)")
             if isinstance(eff, dict) and eff.get("status") in STAT_OF:
                 if not isinstance(eff.get("amount"), (int, float)) or eff["amount"] <= 0 or int(eff.get("turns", 0)) < 1:
                     errors.append(f"ability {aid}: {eff['status']} needs an amount above 0 and turns of 1 or more")
@@ -437,8 +487,9 @@ def validate_content(c: Content) -> list[str]:
         if not g.get("domain"):
             errors.append(f"god {gid}: needs a domain")
 
+    from .progression import class_needs
     for cid, cls in c.classes.items():
-        for required in (cls.get("prerequisites") or {}).get("classes", {}):
+        for required in class_needs(cls)[0]:
             if required not in c.classes:
                 errors.append(f"class {cid}: prerequisite class does not exist: {required}")
     # class references in config and in the world's people must name classes that exist
@@ -555,7 +606,8 @@ def _families(classes: dict, skills: dict) -> None:
     for cid, cls in classes.items():
         named = cls.get("family")
         names = [named] if isinstance(named, str) else list(named or [])
-        for required in (cls.get("prerequisites") or {}).get("classes", {}):
+        from .progression import class_needs
+        for required in class_needs(cls)[0]:
             fam = classes.get(required, {}).get("family")
             if isinstance(fam, list):
                 fam = fam[0] if fam else None

@@ -116,12 +116,18 @@ def _grade_text(config: dict, grade: str) -> str:
     return f"{grade}" + (f" (about {rate:g} a level)" if rate is not None else "")
 
 
-def _prereq_text(content, spec: dict) -> list[str]:
+def _prereq_text(content, spec: dict, cls: dict | None = None) -> list[str]:
+    """The words for a class's prerequisites (`spec` is its `prerequisites`; `cls` is the class itself, which may ask for one-of or all-of classes: G14 E14)."""
     lines = []
-    if not spec:
+    from .progression import class_needs
+    needs, mode = class_needs(cls) if cls is not None else (dict(spec.get("classes", {})), "all")
+    if not spec and not needs:
         return ["No requirements beyond being a person of the right class."]
-    for required, level in spec.get("classes", {}).items():  # the only level a class asks for: one reached in the class below it
-        lines.append(f"Reach level {level} as a {required.replace('_', ' ')}.")
+    if mode == "any":
+        lines.append("Reach " + " or ".join(f"level {level} as a {required.replace('_', ' ')}" for required, level in needs.items()) + ".")
+    else:
+        for required, level in needs.items():  # a level reached in the class below it (in each of them, for a class that asks for several)
+            lines.append(f"Reach level {level} as a {required.replace('_', ' ')}.")
     for category in spec.get("equipped", []):
         lines.append(f"Hold a {category.replace('_', ' ')} in your right hand.")
     for category, count in spec.get("kills", {}).items():
@@ -284,7 +290,7 @@ def _class_page(content, cls_id: str, people: dict[str, int]) -> str:
                        for s in ids)
         return f"<table><thead><tr><th>Skill</th><th>Level</th><th>Kind</th></tr></thead><tbody>{rows}</tbody></table>"
 
-    prereq = "".join(f"<li>{e(line)}</li>" for line in _prereq_text(content, cls.get("prerequisites", {})))
+    prereq = "".join(f"<li>{e(line)}</li>" for line in _prereq_text(content, cls.get("prerequisites", {}), cls))
     from .gear import trained_lines
     proficient = ", ".join(e(p) for p in trained_lines(content, cls)) or "none"
     tree = ""
@@ -557,9 +563,15 @@ def _unlock_tree(content, cls_id: str, prefix: str = "", link: bool = True) -> s
     cls = content.classes[cls_id]
     pre = cls.get("prerequisites") or {}
     nodes = []
-    for required, level in pre.get("classes", {}).items():
-        nodes.append(f"<li><span class='node node-class'>Reach level {e(level)} as a "
-                     f"<a href='{prefix}classes/{e(required)}.html'>{e(_cname(required))}</a></span></li>")
+    from .progression import class_needs
+    needs, mode = class_needs(cls)
+    if mode == "any" and needs:
+        links = " or ".join(f"level {e(level)} as a <a href='{prefix}classes/{e(required)}.html'>{e(_cname(required))}</a>" for required, level in needs.items())
+        nodes.append(f"<li><span class='node node-class'>Reach {links}</span></li>")
+    else:
+        for required, level in needs.items():
+            nodes.append(f"<li><span class='node node-class'>Reach level {e(level)} as a "
+                         f"<a href='{prefix}classes/{e(required)}.html'>{e(_cname(required))}</a></span></li>")
     for category in pre.get("equipped", []):
         nodes.append(f"<li><span class='node node-gear'>Hold a {e(category.replace('_', ' '))} in hand</span></li>")
     for category, count in pre.get("kills", {}).items():
@@ -570,7 +582,7 @@ def _unlock_tree(content, cls_id: str, prefix: str = "", link: bool = True) -> s
     name = _cname(cls_id)
     title = f"<a href='{prefix}classes/{e(cls_id)}.html'>{e(name)}</a>" if link else e(name)
     body = "".join(nodes) or "<li><span class='node'>No requirements beyond the class itself.</span></li>"
-    attrs = _attrs(name=name.lower(), tier=tier, tier_order=TIER_ORDER.get(tier, 0), level=max((pre.get("classes") or {}).values(), default=None),
+    attrs = _attrs(name=name.lower(), tier=tier, tier_order=TIER_ORDER.get(tier, 0), level=max(needs.values(), default=None),
                    caste=cls.get("caste") or "", family=cls.get("family") or "")
     return (f"<div class='tree-card' data-item data-tree{attrs}>"
             f"<div class='tree-root'>{title}<span class='pill'>{e(tier)}</span></div>"

@@ -47,8 +47,9 @@ def ability(content, ct, spec: dict, ability_id: str) -> dict:
     out = {
         "id": ability_id, "label": spec.get("label", ability_id), "kind": kind, "type": dtype,
         "target": spec.get("target"), "mp": spec.get("mp"), "stat": stat, "scale": scale,
-        "formula": f"{stat or 'no stat'} {value:.1f} × scale {scale:g} × might {ct.might:.2f} × (1 + type bonus {boost:.2f}) "
-                   f"× focus {focus:.2f}" + (f" + weapon {weapon:.2f}" if weapon else ""),
+        "formula": (f"basic blow {ct.attack:.1f} × {float(spec['power']):g}" if "power" in spec else
+                    f"{stat or 'no stat'} {value:.1f} × scale {scale:g} × might {ct.might:.2f} × (1 + type bonus {boost:.2f}) "
+                    f"× focus {focus:.2f}" + (f" + weapon {weapon:.2f}" if weapon else "")),
         "parts": {"stat": stat, "stat_value": round(value, 2), "scale": scale, "might": round(ct.might, 3),
                   "type_bonus": round(boost, 3), "focus": round(focus, 3), "weapon_bonus": round(weapon, 2)},
         "damage": round(total, 2) if kind in ("damage", "heal") else None,

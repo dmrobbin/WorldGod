@@ -111,7 +111,8 @@ def class_info(content, cid: str) -> dict:
     grades = spec.get("grades", {})
     skills = sorted((sk for sk in content.skills.values() if sk.get("class") == cid),
                     key=lambda sk: (sk.get("level", 1), sk.get("label", "")))
-    parents = list((spec.get("prerequisites") or {}).get("classes", []))
+    from .progression import class_needs
+    parents = list(class_needs(spec)[0])
     return {
         "id": cid, "label": title_case(cid), "description": spec.get("description", ""),
         "tier": spec.get("tier", "basic"), "family": spec.get("family"), "caste": spec.get("caste"),
@@ -120,7 +121,7 @@ def class_info(content, cid: str) -> dict:
         "wear": list(spec.get("wear", [])), "proficient": trained_lines(content, spec),
         "forbidden": list(spec.get("forbidden", [])),
         "parents": parents,
-        "prerequisites": _prereq_text(content, spec.get("prerequisites") or {}),
+        "prerequisites": _prereq_text(content, spec.get("prerequisites") or {}, spec),
         "grades": {stat: {"grade": grades.get(stat, "F"), "per_level": rates.get(grades.get(stat, "F"), 0.0)}
                    for stat in ("STR", "DEX", "CON", "INT", "WIS", "CHA")},
         "skills": [{"id": sk.get("id") or next(k for k, v in content.skills.items() if v is sk),
