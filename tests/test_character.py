@@ -53,7 +53,7 @@ def test_kings_start_at_level_thirty_with_the_stats_of_thirty_levels(content):
 def test_stats_never_decrease_when_levelling(content):
     from standins import stand_in
     world = fresh(content)
-    sable = stand_in(world, content, "sable", "duelist", "crown", "capital", level=10)
+    sable = stand_in(world, content, "sable", "rogue", "crown", "capital", level=10)
     before = dict(sable.stats)
     sable.xp = xp_to_reach(40, content.config["character"])
     advance(sable, content, world)
@@ -70,8 +70,8 @@ def test_growth_follows_the_class_grade(content):
     slow.stats = {s: 10.0 for s in STATS}
     import random
     for _ in range(50):
-        grow(fast, content.classes["duelist"], random.Random(0), cfg)
-        grow(slow, content.classes["duelist"], random.Random(0), cfg)
+        grow(fast, content.classes["rogue"], random.Random(0), cfg)
+        grow(slow, content.classes["rogue"], random.Random(0), cfg)
     assert fast.stats["DEX"] > fast.stats["STR"], "thieves are A grade in DEX and E in STR"
 
 
@@ -156,7 +156,7 @@ def test_only_survivors_earn_their_experience(content):
     one_stage_per_beat(content)  # deaths and experience run on the action tick; this test needs them on the next beat
     from standins import stand_in
     world = fresh(content)
-    person = stand_in(world, content, "sable", "duelist", "crown", "capital", level=10)
+    person = stand_in(world, content, "sable", "rogue", "crown", "capital", level=10)
     xp_before = person.xp
     person.power = 0           # she falls at the end of this cycle
     world.pending_xp.append((person.id, 50.0, "", 1.0))

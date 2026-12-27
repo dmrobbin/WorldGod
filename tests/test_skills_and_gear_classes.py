@@ -38,7 +38,7 @@ def fresh(content, seed="skills-test"):
     oriel.faction = "crown"  # a Crown mage, so brood creatures are its enemies
     oriel.stats["INT"] = 60.0  # a caster's pool is far larger than a martial class's
     make_item(world, "capital", "staff", "gems", "D", owner="oriel")
-    add_test_person(world, content, "sable", "duelist")  # a duelist
+    add_test_person(world, content, "sable", "rogue")  # a duelist
     add_test_person(world, content, "kell", "villager")  # an ordinary enemy to aim at
     return world
 

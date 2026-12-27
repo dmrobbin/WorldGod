@@ -58,11 +58,11 @@ def test_the_create_card_lists_each_piece_of_the_kit_with_its_kind():
 
 def test_the_class_card_says_what_empty_hands_mean():
     world, person = _made()
-    card = progression.preview(world, CONTENT, person, "duelist")
+    card = progression.preview(world, CONTENT, person, "rogue")
     assert card["trained_in"] and "Your hands will be empty" in card["gear_line"]
     for g in list(gear.worn_items(world, person.id)):
         g.stowed = True
-    assert progression.preview(world, CONTENT, person, "duelist")["gear_line"] == ""   # nothing worn, nothing put away
+    assert progression.preview(world, CONTENT, person, "rogue")["gear_line"] == ""   # nothing worn, nothing put away
 
 
 def test_a_book_row_in_the_pack_has_a_read_step_and_a_sell_step_and_a_scroll_none_to_refuse():

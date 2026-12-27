@@ -9,7 +9,7 @@ from collections import Counter
 
 # (caste, family): {tier: number of classes}
 TARGETS: dict[tuple[str, str], dict[str, int]] = {
-    ("combat", "martial"): {"basic": 7, "advanced": 7, "epic": 4},
+    ("combat", "martial"): {"basic": 6, "advanced": 7, "epic": 4},
     ("combat", "arcane"): {"basic": 3, "advanced": 6, "epic": 3},
     ("noble", "social"): {"basic": 5, "advanced": 3, "epic": 3},
     ("noble", "succession"): {"basic": 3, "advanced": 2, "epic": 2},
@@ -30,7 +30,7 @@ ROYAL_HEIRS: dict[str, str] = {"prince": "king", "princess": "queen"}
 # TEMPORARY (G14 T5): the class ids that were renamed, old to new. `canonical_class` lets an old id given from outside (an API call, a script,
 # an old tool) find its class. Content and saves carry their own ids, so nothing inside the engine looks at this. Remove it once nothing outside
 # names an old id (the migration step of docs/CLASS_TREES_G14.md section 7 moves the saves).
-CLASS_ALIASES: dict[str, str] = {"conjurer": "arcanist", "swordsman": "fighter", "skirmisher": "rogue"}
+CLASS_ALIASES: dict[str, str] = {"conjurer": "arcanist", "swordsman": "fighter", "skirmisher": "rogue", "duelist": "rogue"}   # the Duelist merged into the Rogue (T5b)
 
 
 def canonical_class(cid, content=None):
@@ -41,7 +41,7 @@ def canonical_class(cid, content=None):
     return CLASS_ALIASES.get(cid, cid)
 
 
-SKILL_ALIASES: dict[str, str] = {"swordsman_identity": "fighter_identity", "conjurer_identity": "arcanist_identity", "skirmisher_identity": "rogue_identity"}  # the three skills whose ids carry the class id
+SKILL_ALIASES: dict[str, str] = {"swordsman_identity": "fighter_identity", "conjurer_identity": "arcanist_identity", "skirmisher_identity": "rogue_identity", "duelist_identity": "rogue_identity"}  # the three skills whose ids carry the class id
 
 
 def alias_person(person, content) -> None:
@@ -53,11 +53,21 @@ def alias_person(person, content) -> None:
     def sid(s):
         return s if s in content.skills else SKILL_ALIASES.get(s, s)
     person.cls = cid(person.cls)
-    person.class_history = {cid(c): n for c, n in (person.class_history or {}).items()}
+    history: dict[str, int] = {}
+    for c, n in (person.class_history or {}).items():   # two old classes that became one keep the higher level (a prerequisite once met stays met)
+        history[cid(c)] = max(n, history.get(cid(c), 0))
+    person.class_history = history
     person.class_log = [(cid(c), n) for c, n in (person.class_log or [])]
-    person.skills = [sid(s) for s in person.skills]
-    person.active_skills = [sid(s) for s in person.active_skills]
-    person.skill_levels = {sid(s): n for s, n in (person.skill_levels or {}).items()}
+    skills: list[str] = []
+    for s in person.skills:   # a skill two old ids became is held once
+        if sid(s) not in skills:
+            skills.append(sid(s))
+    person.skills = skills
+    person.active_skills = list(dict.fromkeys(sid(s) for s in person.active_skills))
+    levels: dict[str, int] = {}
+    for s, n in (person.skill_levels or {}).items():
+        levels[sid(s)] = min(n, levels.get(sid(s), n))
+    person.skill_levels = levels
 
 
 MONARCH = "king"  # the fallback monarch class when no heir is alive and a Succession member takes the throne

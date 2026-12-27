@@ -94,7 +94,7 @@ def test_a_class_that_names_a_bad_armour_weight_or_shield_weight_is_a_content_er
 
 def test_a_new_adventurer_carries_the_kit_of_their_class(content):
     world = build_world(content, "recruits")
-    for cls, expected in (("arcanist", "wand"), ("fighter", "longsword"), ("duelist", "rapier")):
+    for cls, expected in (("arcanist", "wand"), ("fighter", "longsword"), ("rogue", "dagger")):
         assert recruitment.adventurer_kit(content, cls)[0][0] == expected
     held = {}
     for person in world.npcs.values():

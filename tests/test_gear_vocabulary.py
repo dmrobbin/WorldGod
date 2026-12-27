@@ -88,11 +88,11 @@ def test_a_class_on_the_old_lists_keeps_its_old_rules(content):
 
 
 def test_the_starting_kit_follows_the_first_weapon_and_the_armour_weight(content):
-    kits = {cls: [e["category"] for e in creation.starting_kit(content, cls)] for cls in ("fighter", "arcanist", "sentinel", "duelist")}
+    kits = {cls: [e["category"] for e in creation.starting_kit(content, cls)] for cls in ("fighter", "arcanist", "sentinel", "rogue")}
     assert kits["fighter"] == ["longsword", "light_armour"]
     assert kits["arcanist"] == ["wand", "robe"]
     assert kits["sentinel"] == ["longsword", "light_armour", "light_shield"]
-    assert kits["duelist"][0] == "rapier"
+    assert kits["rogue"][0] == "dagger"   # the Rogue lists light_martial first (T5b: the Duelist merged into it and its rapier is in the list, not first)
     c = copy.deepcopy(content)
     c.classes["arcanist"]["weapons"] = ["staff"]
     assert [e["category"] for e in creation.starting_kit(c, "arcanist")][0] == "staff"

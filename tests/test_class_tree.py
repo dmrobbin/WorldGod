@@ -147,7 +147,7 @@ def test_the_current_class_is_marked_and_a_met_gate_is_marked_ready(content):
 
 def test_the_cards_and_the_preview_carry_the_tree(content):
     cards = creation.starting_cards(content)["classes"]
-    assert len(cards) >= 10
+    assert len(cards) >= 9   # ten until the Duelist merged into the Rogue (G14 T5b)
     for card in cards:
         assert card["tree"] == class_tree(content, card["id"]) and card["tree"]["root"]["id"] == card["id"]
     world, person = a_person(content)

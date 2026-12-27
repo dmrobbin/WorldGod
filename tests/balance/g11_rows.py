@@ -22,7 +22,7 @@ PARTIES = {
     "mixed (fighter, pikeman, arcanist, warder)": ["fighter", "pikeman", "arcanist", "warder"],
     "casters (arcanist, enchanter, warder, priest)": ["arcanist", "enchanter", "warder", "priest"],
     "melee (fighter, brawler, pikeman, sentinel)": ["fighter", "brawler", "pikeman", "sentinel"],
-    "ranged (archer-kit duelist x2, arcanist, fighter)": ["duelist", "duelist", "arcanist", "fighter"],
+    "ranged (archer-kit duelist x2, arcanist, fighter)": ["rogue", "rogue", "arcanist", "fighter"],
 }
 FOES = ["fighter", "brawler", "marauder"]   # melee foes, so the rows have something to protect from
 

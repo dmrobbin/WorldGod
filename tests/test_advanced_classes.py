@@ -103,7 +103,7 @@ def test_the_core_passive_stays_but_is_greyed_out_when_leaving_the_line(content)
     world = fresh(content)
     person = ready_for(world, content, villager(world), "halberdier")
     change_class(world, content, person, "halberdier", 1)
-    change_class(world, content, person, "duelist", 2)
+    change_class(world, content, person, "rogue", 2)
     assert core_of(content, "halberdier") in person.skills  # G13: nothing is forgotten
     core = content.skills[core_of(content, "halberdier")].get("role") == "core"
     assert in_tree(content, person.cls, core_of(content, "halberdier")) == core  # a core skill works in the new line; a specialty is greyed out

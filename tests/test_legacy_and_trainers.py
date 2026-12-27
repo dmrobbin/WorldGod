@@ -149,7 +149,7 @@ def test_a_full_age_with_retirees_and_legacy_keeps_every_ledger(content):
 # --- validation ------------------------------------------------------------------------
 
 def test_an_unknown_tier_is_reported(content):
-    content.classes["duelist"]["tier"] = "legendary"
+    content.classes["rogue"]["tier"] = "legendary"
     assert any("tier must be" in e for e in validate_content(content))
 
 

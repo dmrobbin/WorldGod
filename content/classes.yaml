@@ -144,25 +144,10 @@ rogue:
   grades: {STR: C, DEX: A, CON: C, INT: D, WIS: D, CHA: D}
   jobs: [raid, hide]
   wear: [right_hand, torso]
-  weapons: [light_martial, ranged, offhand]
+  weapons: [light_martial, ranged, offhand, rapier, short_sword, dagger, war_fan]   # G14 T5b: the union of the skirmisher's list and the duelist's
   armour: light
-  shields: []
+  shields: [light]   # the duelist's
   weapon_default: [light_martial, ranged, offhand]
-
-duelist:
-  description: ""
-  side: chaos
-  caste: combat
-  tier: basic
-  family: martial
-  archetype: thief
-  grades: {STR: D, DEX: A, CON: C, INT: D, WIS: D, CHA: C}
-  jobs: [crime, hide]
-  wear: [right_hand, torso]
-  weapons: [rapier, short_sword, dagger, war_fan, offhand]
-  armour: light
-  shields: [light]
-  weapon_default: [light_martial, offhand]
 
 reaver:
   description: ""
@@ -263,8 +248,8 @@ shadowstalker:
   shields: []
   weapon_default: [light_martial, ranged, offhand]
   training_cost: 40
-  prerequisites:            # a rogue who has learned the quick cut
-    classes: {rogue: 8}
+  prerequisites:            # a rogue (advanced at Rogue 10, the approved Rogue tree)
+    classes: {rogue: 10}
 
 fencing_master:
   description: ""
@@ -280,8 +265,8 @@ fencing_master:
   shields: [light]
   weapon_default: [light_martial, offhand]
   training_cost: 40
-  prerequisites:            # a duelist who has learned to answer every attack
-    classes: {duelist: 10}
+  prerequisites:            # a rogue (advanced at Rogue 10, the approved Rogue tree)
+    classes: {rogue: 10}
 
 marauder:
   description: ""

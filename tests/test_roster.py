@@ -11,7 +11,7 @@ CONTENT_DIR = Path(__file__).resolve().parents[1] / "content"
 
 
 def test_the_targets_add_up_to_the_goal_docs_total():
-    assert roster.total() == 72
+    assert roster.total() == 71   # 72 until the Duelist merged into the Rogue (G14 T5b); 72 again when the Archer arrives (T18)
 
 
 @pytest.fixture

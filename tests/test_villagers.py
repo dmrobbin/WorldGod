@@ -40,7 +40,7 @@ def test_a_villager_who_is_the_target_of_an_action_learns_a_little(content):
     v = a_villager(world)
     v.protected, v.wealth = False, 5.0
     from standins import stand_in
-    thief = stand_in(world, content, "sable", "duelist", region=v.region)
+    thief = stand_in(world, content, "sable", "rogue", region=v.region)
     thief.power = 10.0
     _apply_action(Intent(actor_id=thief.id, kind="action", action_id="steal", target_id=v.id),
                   world, content, random.Random(0), 1)

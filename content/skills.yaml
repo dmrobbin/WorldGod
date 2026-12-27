@@ -5660,9 +5660,8 @@ rogue:
     description: +4% Dodge.
     effect:
       dodge: 0.04
-duelist:
   duellists_poise:
-    class: duelist
+    class: rogue
     level: 1
     kind: passive
     gear: any
@@ -5672,7 +5671,7 @@ duelist:
     effect:
       crit_chance: 0.03
   duellists_thrust:
-    class: duelist
+    class: rogue
     level: 3
     kind: active
     gear: any
@@ -5681,8 +5680,9 @@ duelist:
     description: Hits one enemy for piercing damage equal to 0.9× Dexterity and bleeds them for two turns. Needs a light weapon or an off-hand weapon. Costs 2 mana.
     ability: duellists_thrust
     action: duellists_thrust
+    requires_weapon: [light_martial, offhand]   # the Duelist's default, kept when the class merged into the Rogue (T5b)
   riposte:
-    class: duelist
+    class: rogue
     level: 6
     kind: passive
     gear: any
@@ -5692,7 +5692,7 @@ duelist:
     effect:
       dodge: 0.05
   stranglehold:
-    class: duelist
+    class: rogue
     level: 9
     kind: active
     gear: any
@@ -5701,8 +5701,9 @@ duelist:
     description: Hits one enemy for bludgeoning damage equal to 1.2× Dexterity and stuns them for one turn. Needs a light weapon or an off-hand weapon. Costs 3 mana.
     ability: garrote
     action: stranglehold
+    requires_weapon: [light_martial, offhand]   # the Duelist's default, kept when the class merged into the Rogue (T5b)
   measure:
-    class: duelist
+    class: rogue
     level: 12
     kind: passive
     gear: any
@@ -5712,7 +5713,7 @@ duelist:
     effect:
       crit_damage: 0.08
   fleet_step:
-    class: duelist
+    class: rogue
     level: 15
     kind: passive
     gear: any
@@ -5722,7 +5723,7 @@ duelist:
     effect:
       dodge: 0.04
   counter_thrust:
-    class: duelist
+    class: rogue
     level: 18
     kind: passive
     gear: any
@@ -5732,7 +5733,7 @@ duelist:
     effect:
       crit_chance: 0.04
   flourish:
-    class: duelist
+    class: rogue
     level: 20
     kind: passive
     gear: any
@@ -6819,16 +6820,6 @@ class_identity:
     description: +6% Bludgeoning Damage.
     effect:
       bludgeoning_bonus: 0.06
-  duelist_identity:
-    class: duelist
-    level: 1
-    kind: passive
-    gear: any
-    mp: 0
-    label: Rattling Blows
-    description: 8% chance each blow that lands makes the target Afraid.
-    effect:
-      fear_on_hit: 0.08
   pikeman_identity:
     class: pikeman
     level: 1
