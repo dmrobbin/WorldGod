@@ -408,10 +408,10 @@ def test_a_place_that_reads_the_config_list_cannot_drift_from_it(shipped):
 
 def test_drift_is_caught_when_a_place_copies_the_classes_into_its_own_list(shipped):
     def copy_the_smiths(p):
-        p["kinds"]["smithy"]["staff"] = {"classes": ["blacksmith", "forgemaster", "runesmith"]}
+        p["kinds"]["smithy"]["staff"] = {"classes": ["blacksmith", "forgemaster", "runesmith", "rune_master"]}
 
     def copy_the_enchanters(p):
-        p["kinds"]["workshop"]["staff"] = {"classes": ["enchanter", "forgemaster", "master_tailor"], "archetypes": ["tailor", "artificer"]}
+        p["kinds"]["workshop"]["staff"] = {"classes": ["enchanter", "forgemaster", "master_tailor", "runesmith", "rune_master"], "archetypes": ["tailor", "artificer"]}
 
     def lose_a_crafter(c):
         c["gear"]["enhancement"]["crafters"].remove("runesmith")

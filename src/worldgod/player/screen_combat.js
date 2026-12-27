@@ -24,7 +24,9 @@
     attack_down: ['Attack down', 'bad'], rise: ['Will rise', 'good'], airborne: ['In the air', 'good'], set: ['Set', 'good'], hidden: ['Hidden', 'good'], last_stand: ['Last stand', 'good'], act_twice: ['Acts twice', 'good'], act_first: ['Acts first', 'good'], act_last: ['Acts last', 'bad'], act_sooner: ['Acts sooner', 'good'], act_later: ['Acts later', 'bad'], crit_down: ['Crit down', 'bad'], dodge_down: ['Dodge down', 'bad'], hit_down: ['Hit down', 'bad'], armour_down: ['Armour down', 'bad'], ward_down: ['Ward down', 'bad'], block_down: ['Block down', 'bad'],
     freeze: ['Frozen', 'bad'], shock: ['Shocked', 'bad'], thrift_up: ['Spells cheaper', 'good'], thrift_down: ['Spells dearer', 'bad'], resist_up: ['Resist up', 'good'], resist_down: ['Resist down', 'bad'], spell_free: ['Next spell free', 'good'], spell_dear: ['Next spell dearer', 'bad'],
     spell_swift: ['Next spell instant', 'good'], infuse: ['Infused', 'good'], evasive: ['Evasive', 'good'], next_hit_less: ['Next hit softened', 'good'], thorns: ['Aura', 'good'],
-    burn_on_hit: ['Blows burn', 'good'], shock_on_hit: ['Blows shock', 'good'], burn_on_struck: ['Burns attackers', 'good'], shock_on_struck: ['Shocks attackers', 'good'], slow_on_struck: ['Slows attackers', 'good'], storm: ['Storm', 'good']};
+    burn_on_hit: ['Blows burn', 'good'], shock_on_hit: ['Blows shock', 'good'], burn_on_struck: ['Burns attackers', 'good'], shock_on_struck: ['Shocks attackers', 'good'], slow_on_struck: ['Slows attackers', 'good'], storm: ['Storm', 'good'],
+    spell_wall: ['Spell wall', 'good'], invulnerable: ['Invulnerable', 'good'], burden: ['Blows shared', 'good'], counter: ['Counter', 'good'],
+    discord: ['Confused', 'bad'], puppet: ['Controlled', 'bad'], decoy: ['Decoy', 'good'], immune: ['Immune', 'good']};
   const stName = s => (STATUS[s] || [String(s).charAt(0).toUpperCase() + String(s).slice(1), 'bad'])[0];
   const stKind = s => (STATUS[s] || [0, 'bad'])[1];
   // a stat status says how much and what it covers ("20% more, spells only"): the chip's hover and the card's line. Other statuses have nothing to add.
@@ -278,6 +280,7 @@
     if (e.landing) return a + ' comes down with ' + e.label + ' on ';
     if (e.action === 'stunned') return a + ' is stunned and loses the turn';
     if (e.action === 'afraid') return a + ' is afraid and braces';
+    if (e.action === 'charmed') return a + ' is charmed and loses the turn';
     if (e.action === 'potion') return a + ' drinks a healing potion';
     if (e.action === 'retreat_failed') return a + ' is rooted and cannot retreat';
     if (e.action === 'flee_failed') return a + ' tries to break away, but ' + (e.label ? dn(e.id) : 'a foe') + ' cuts off the retreat';
@@ -499,7 +502,7 @@
       const f = F[e.actor]; if (f) f.intent = e;
       refreshAll();
     } else if (e.type === 'turn') {
-      const lost = F[e.actor] && F[e.actor].intent && (e.action === 'stunned' || e.action === 'afraid');   // what it meant to do comes to nothing
+      const lost = F[e.actor] && F[e.actor].intent && (e.action === 'stunned' || e.action === 'afraid' || e.action === 'charmed');   // what it meant to do comes to nothing
       if (F[e.actor]) F[e.actor].intent = null;
       activeKey = e.actor; acted.add(e.actor);
       e.targets.forEach(t => {

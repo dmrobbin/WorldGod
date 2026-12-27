@@ -12,7 +12,7 @@ from .roster import DEFAULT_CLASS
 
 DRIVES = {"order", "wealth", "power", "knowledge", "territory", "security"}
 TARGET_KINDS = {"npc_in_region", "adjacent_enemy_region", "human_in_region", "hostile_in_region", "rival_temple",
-                "commoner_in_region", "class_to_take", "adjacent_region", "noble_in_region", "gear_in_region", "smith_in_region", "gear_in_custody", "enchanter_in_region", "healer_in_region", "ready_gear", "stowed_gear", "worn_gear", "employer_here", "talker_here", "readable_in_pack", "sellable_in_pack", "companion_here", "follower_here", "hunt_band"}
+                "commoner_in_region", "class_to_take", "adjacent_region", "noble_in_region", "gear_in_region", "smith_in_region", "gear_in_custody", "own_gear", "enchanter_in_region", "healer_in_region", "ready_gear", "stowed_gear", "worn_gear", "employer_here", "talker_here", "readable_in_pack", "sellable_in_pack", "companion_here", "follower_here", "hunt_band"}
 TAGS = {"order", "chaos", "raid", "recruit", "defense", "rule", "wealth", "economy", "knowledge", "hide", "crime",
         "hunt", "preserve", "faith"}
 REQUIREMENT_KEYS = {"wealth_min", "stock", "faction_power_min", "target_wealth_min",
@@ -45,7 +45,7 @@ def _known_effect(key: str) -> bool:
     return key in SIMPLE_EFFECTS or key in ("build_temple", "temple_damage", "recruit_commoner",
                                              "region_consume", "region_produce", "hatch", "lay_low",
                                              "forge", "brew", "equip", "sell_gear", "spend_mp", "change_class", "improve",
-                                             "earn", "levy", "loot", "trade_buy", "trade_sell", "travel", "ability_hit", "treasury_pay", "proclaim_heir", "enhance", "enchant", "buy_essence", "buy_gear", "commission_gear", "finish_commission", "hand_over_gear", "collect_gear", "work", "hear_rumours", "buy_potion", "ask_about", "buy_lore", "read_lore", "equip_piece", "stow_piece", "lesson", "treat_wounds", "drink_potion", "rest", "rest_open", "sell_goods", "pray", "ask_along", "part_ways", "sign_on", "guild_rest", "buy_camp_kit", "hunt") \
+                                             "earn", "levy", "loot", "trade_buy", "trade_sell", "travel", "ability_hit", "treasury_pay", "proclaim_heir", "enhance", "enchant", "buy_essence", "buy_gear", "commission_gear", "finish_commission", "hand_over_gear", "collect_gear", "masterwork", "work", "hear_rumours", "buy_potion", "ask_about", "buy_lore", "read_lore", "equip_piece", "stow_piece", "lesson", "treat_wounds", "drink_potion", "rest", "rest_open", "sell_goods", "pray", "ask_along", "part_ways", "sign_on", "guild_rest", "buy_camp_kit", "hunt") \
         or key.startswith(("target_stock_", "stock_"))
 
 
@@ -205,7 +205,7 @@ def validate_content(c: Content) -> list[str]:
             errors.append(f"skill {sid}: active skill needs an existing action")
         if "requires" in sk:  # a skill is learned by class and level only (Daryl, 2026-12-05); another skill first is requires_skills
             errors.append(f"skill {sid}: no stat may be required (class and level decide, and requires_skills for another skill first)")
-        if sk.get("gear", "any") not in ("any", "shield", "heavy_armour", "focus", "light_weapon"):
+        if sk.get("gear", "any") not in ("any", "shield", "heavy_armour", "focus", "light_weapon", "blade"):
             errors.append(f"skill {sid}: unknown gear condition {sk.get('gear')!r}")
         if "applies_to" in sk or "delivery" in sk or "per_stack" in sk or "types" in sk or "foe_has" in sk:   # a scoped passive (G14 E1): counts only for a blow of that kind; per_stack: once for each stack held (E3); types and foe_has (T12): one damage type, a foe that holds a status
             from .combat import DAMAGE_TYPES, DELIVERIES, ELEMENT_STATUSES, SCOPABLE, SOURCES, STATUSES
@@ -483,12 +483,39 @@ def validate_content(c: Content) -> list[str]:
             errors.append(f"ability {aid}: chain is a share above 0 and at most 1 of the blow every other foe takes, on a damage ability aimed at one enemy")
         if "sure" in ab and not isinstance(ab["sure"], bool):
             errors.append(f"ability {aid}: sure is true or false")
+        if "resistless" in ab and (not isinstance(ab["resistless"], bool) or ab.get("kind") != "damage"):
+            errors.append(f"ability {aid}: resistless is true or false, on a damage ability")
+        if "hits" in ab and (not isinstance(ab["hits"], int) or isinstance(ab["hits"], bool) or ab["hits"] < 2 or ab.get("kind") != "damage" or ab.get("elements") or ab.get("jump") or ab.get("set")):
+            errors.append(f"ability {aid}: hits is a whole number of 2 or more, on a plain damage ability")
+        if "hit" in ab and (isinstance(ab["hit"], bool) or not isinstance(ab["hit"], (int, float)) or not -1 <= ab["hit"] <= 1 or ab.get("kind") != "damage"):
+            errors.append(f"ability {aid}: hit is a share between -1 and 1 added to the chance to hit, on a damage ability")
+        if "hp_cost" in ab and (isinstance(ab["hp_cost"], bool) or not isinstance(ab["hp_cost"], (int, float)) or not 0 < ab["hp_cost"] < 1):
+            errors.append(f"ability {aid}: hp_cost is a share of the caster's best hit points, above 0 and below 1 (a pact)")
+        if "per_debuff" in ab and (isinstance(ab["per_debuff"], bool) or not isinstance(ab["per_debuff"], (int, float)) or ab["per_debuff"] <= 0 or ab.get("kind") != "damage"):
+            errors.append(f"ability {aid}: per_debuff is a share above 0 more damage for each debuff on the target, on a damage ability")
+        if "per_enchant" in ab and (isinstance(ab["per_enchant"], bool) or not isinstance(ab["per_enchant"], (int, float)) or ab["per_enchant"] <= 0 or ab.get("kind") != "damage"):
+            errors.append(f"ability {aid}: per_enchant is a share above 0 more damage for each enchantment on the target's gear, on a damage ability")
+        if "siphon" in ab and (isinstance(ab["siphon"], bool) or not isinstance(ab["siphon"], (int, float)) or not 0 < ab["siphon"] <= 1 or ab.get("kind") != "damage" or ab.get("target") != "one_enemy"):
+            errors.append(f"ability {aid}: siphon is a share above 0 and at most 1 of the damage dealt that goes to an ally, on a damage ability aimed at one enemy")
+        if "strip" in ab:   # statuses torn off every foe the blow hits
+            from .combat import STATUSES, STAT_STATUSES, TURN_STATUSES
+            known = set(STATUSES) | set(STAT_STATUSES) | set(TURN_STATUSES)
+            if not isinstance(ab["strip"], list) or not ab["strip"] or any(s not in known for s in ab["strip"]) or ab.get("kind") != "damage":
+                errors.append(f"ability {aid}: strip is a list of the statuses a damage ability tears off the foes it hits")
+        if "execute" in ab:   # a foe below a share of its hit points takes more (Executioner's Cut)
+            ex = ab["execute"]
+            if (not isinstance(ex, dict) or any(isinstance(ex.get(k), bool) or not isinstance(ex.get(k), (int, float)) or ex.get(k) <= 0 for k in ("below", "bonus"))
+                    or ex["below"] > 1 or ab.get("kind") != "damage"):
+                errors.append(f"ability {aid}: execute needs below (a share above 0 and at most 1) and bonus above 0, on a damage ability")
         if "storm" in ab:   # strikes that come back: one at random on the caster's next turns
             storm = ab["storm"]
             if (not isinstance(storm, dict) or not isinstance(storm.get("turns"), int) or isinstance(storm.get("turns"), bool) or storm["turns"] < 2
                     or ab.get("kind") != "damage" or ab.get("target") != "all_enemies" or ("random" in storm and not isinstance(storm["random"], bool))
                     or ("share" in storm and (isinstance(storm["share"], bool) or not isinstance(storm["share"], (int, float)) or storm["share"] <= 0))):
                 errors.append(f"ability {aid}: storm needs turns of 2 or more and a share above 0, on a damage ability aimed at all enemies")
+        if "only_below" in ab and (isinstance(ab["only_below"], bool) or not isinstance(ab["only_below"], (int, float)) or not 0 < ab["only_below"] <= 1
+                                   or ab.get("target") not in ("one_enemy", "all_enemies")):
+            errors.append(f"ability {aid}: only_below is a share of hit points above 0 and at most 1, on an ability aimed at enemies (Absolute Command)")
         if "restore_mp" in ab and (isinstance(ab["restore_mp"], bool) or not isinstance(ab["restore_mp"], (int, float)) or not 0 < ab["restore_mp"] <= 1 or ab.get("target") != "self"):
             errors.append(f"ability {aid}: restore_mp is a share of the best mana above 0 and at most 1, on an ability aimed at self")
         for eff in ab.get("self_effects") or ():   # statuses the user gets besides what the ability does
@@ -499,6 +526,24 @@ def validate_content(c: Content) -> list[str]:
                 errors.append(f"ability {aid}: infuse takes fire, ice, lightning, weakest or last as its type")
             if isinstance(eff, dict) and eff.get("max_hp_share") is not None and (isinstance(eff["max_hp_share"], bool) or not isinstance(eff["max_hp_share"], (int, float)) or eff["max_hp_share"] <= 0):
                 errors.append(f"ability {aid}: max_hp_share is a share of the target's best hit points above 0")
+            if isinstance(eff, dict) and eff.get("caster_hp_share") is not None and (isinstance(eff["caster_hp_share"], bool) or not isinstance(eff["caster_hp_share"], (int, float)) or eff["caster_hp_share"] <= 0
+                                                                                      or eff.get("status") != "shield"):
+                errors.append(f"ability {aid}: caster_hp_share is a share of the caster's best hit points above 0, on a shield")
+            if isinstance(eff, dict) and "by" in eff and (eff["by"] != "caster" or eff.get("status") != "burden"):
+                errors.append(f"ability {aid}: `by: caster` belongs to a burden (Shared Burden)")
+            if isinstance(eff, dict) and eff.get("status") == "immune":   # an immunity names the statuses that do not land (Song of Courage, Oathbound, Iron Will)
+                from .combat import STATUSES, STAT_STATUSES, TURN_STATUSES
+                known = set(STATUSES) | set(STAT_STATUSES) | set(TURN_STATUSES) | {"freeze", "shock"}
+                if not isinstance(eff.get("to"), list) or not eff["to"] or any(s not in known for s in eff["to"]):
+                    errors.append(f"ability {aid}: an immunity needs `to`, a list of the statuses it keeps off")
+            elif isinstance(eff, dict) and "to" in eff:
+                errors.append(f"ability {aid}: `to` belongs to an immunity")
+            if isinstance(eff, dict) and "once" in eff and (not isinstance(eff["once"], bool) or eff.get("status") != "evasive"):
+                errors.append(f"ability {aid}: `once` (true or false) belongs to evasive (Mass Invisibility)")
+            if isinstance(eff, dict) and "copies" in eff and (not isinstance(eff["copies"], bool) or eff.get("status") != "decoy"):
+                errors.append(f"ability {aid}: `copies` (true or false) belongs to a decoy (Mirror Image)")
+            if isinstance(eff, dict) and "uses" in eff and (isinstance(eff["uses"], bool) or not isinstance(eff["uses"], int) or eff["uses"] < 1):
+                errors.append(f"ability {aid}: uses is a whole number from 1")
             if isinstance(eff, dict) and eff.get("status") == "guard":   # a guard may cover one ally (`of: target`, on an ability aimed at one ally) and may step in only part of the time (`chance`)
                 if "chance" in eff and not (isinstance(eff["chance"], (int, float)) and 0 < eff["chance"] <= 1):
                     errors.append(f"ability {aid}: a guard's chance is above 0 and at most 1")

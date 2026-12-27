@@ -22,7 +22,11 @@ def max_mana(content, person, world=None) -> float:
     cls = class_of(content, person)
     stat = cls.get("mana_stat", "WIS")
     value = effective_stat(world, person, stat) if world is not None else person.stats.get(stat, 10)
-    return (cfg["base"] + cfg["per_point"] * value) * cls.get("mana_multiplier", 1)
+    pool = (cfg["base"] + cfg["per_point"] * value) * cls.get("mana_multiplier", 1)
+    if world is not None:   # Mana Sea (G14 T13): a share more, from the passives that raise the pool
+        from .skills import arcane_effects
+        pool *= 1 + arcane_effects(world, person).get("mana_bonus", 0)
+    return pool
 
 
 def reserved(world, person) -> float:

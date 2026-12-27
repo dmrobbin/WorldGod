@@ -494,7 +494,7 @@ gear:                       # equipment: each item has a slot, a category (its k
     A: 28
   quality_spread: [0.6, 0.25, 0.15]  # chance a made item lands at the smith's cap, one grade below, or two below
   enchantment:              # permanent brood enchantments: one per piece, bought by commission, named on the item
-    enchanters: [enchanter, forgemaster, master_tailor]  # the classes that can imbue a brood enchantment (the one switch: add or take away a class here)
+    enchanters: [enchanter, forgemaster, master_tailor, runesmith, rune_master]  # the classes that can imbue a brood enchantment (the one switch: add or take away a class here)
     seeded: {class: master_tailor, level: 30, per_workshop: 1}   # the world is made with this many of this class at each workshop (retirees.seed_services); remove to make none
     success:                # chance an enchantment takes, by its rarity
       common: 0.85
@@ -595,7 +595,7 @@ gear:                       # equipment: each item has a slot, a category (its k
     chance: [0.95, 0.85, 0.6, 0.4, 0.3, 0.2, 0.12, 0.07, 0.03]  # chance an attempt succeeds, for the attempt from +0, +1, ... +8
     cost: [100, 200, 400, 800, 1600, 3200, 6400, 12800, 25600]  # coin each attempt costs, from +0 up; lost on failure too
     turnaround_beats: 30    # a crafter does a player's commissioned piece this many beats after taking it in (three in-game hours), at the next action tick
-    crafters: [blacksmith, forgemaster, runesmith]  # the classes that can work gold into a piece; the crafter's skills change the odds and the cost
+    crafters: [blacksmith, forgemaster, runesmith, rune_master]  # the classes that can work gold into a piece; the crafter's skills change the odds and the cost
 
 mana:                       # the resource skills are paid from
   base: 4                   # every person's pool starts here...

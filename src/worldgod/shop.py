@@ -180,6 +180,13 @@ def floor_problem(world, content, item: Gear) -> str:
     return ""
 
 
+def haggled(world, person, amount: float) -> float:
+    """What a buyer with the Haggler skill pays for a price (`haggle_buy`: 5% less); the price as it was for everyone else."""
+    from .skills import passive_total
+    share = passive_total(world, person, "haggle_buy")
+    return round(amount * (1.0 - share), 2) if share else amount
+
+
 def piece_refusal(world, content, person, counter: str, item_id) -> str:
     """Why this listed piece cannot be bought now, or empty."""
     item = world.gear.get(item_id)
@@ -188,7 +195,8 @@ def piece_refusal(world, content, person, counter: str, item_id) -> str:
     reason = floor_problem(world, content, item)
     if reason:
         return reason
-    if _coin(world, person) + 1e-9 < smith_price(world, content, item) + tax_of(content, counter, smith_price(world, content, item)):
+    cost = haggled(world, person, smith_price(world, content, item))
+    if _coin(world, person) + 1e-9 < cost + tax_of(content, counter, cost):
         return "cannot afford it"
     return ""
 
@@ -241,7 +249,7 @@ def basic_refusal(world, content, person, counter: str, type_id) -> str:
         return "that is not sold here"
     if not offer["ok"]:
         return offer["reason"]
-    if _coin(world, person) + 1e-9 < offer["price"]:
+    if _coin(world, person) + 1e-9 < haggled(world, person, offer["price"]):
         return "cannot afford it"
     return ""
 
@@ -275,7 +283,7 @@ def buy(world, content, person, counter: str, choices: dict) -> str:
     region = world.regions[person.region]
     if "piece" in choices:
         item = world.gear[choices["piece"]]
-        base = smith_price(world, content, item)
+        base = haggled(world, person, smith_price(world, content, item))
         tax = tax_of(content, counter, base)
         words = gear.label(item)
         maker = world.npcs.get(item.maker) if item.maker else None
@@ -302,7 +310,7 @@ def buy(world, content, person, counter: str, choices: dict) -> str:
     item = gear.make_item(world, person.region, offer["type"], offer["material"], cfg(content)["basic_grade"], owner=person.id, name=name)
     item.stowed = True
     item.maker = keeper_.id
-    paid = _pay(world, buyer, person_account(world, keeper_), offer["price"], f"{person.name} buys {gear.label(item)}")
+    paid = _pay(world, buyer, person_account(world, keeper_), haggled(world, person, offer["price"]), f"{person.name} buys {gear.label(item)}")
     return f", {gear.label(item)} for {_c(paid)} coin"
 
 
@@ -461,7 +469,7 @@ def finish(world, content, smith, item_id, rng) -> str:
     if craft and rng.random() < craft and quality != cap:
         quality = gear.GRADES[min(gear.GRADES.index(quality) + 1, gear.GRADES.index(cap))]
     item.quality = quality
-    price = round(max(0.0, round(gear.worth(world, item) * cfg(content)["commission_markup"], 2) - float((item.wish or {}).get("credit", 0.0))), 2)
+    price = haggled(world, owner, round(max(0.0, round(gear.worth(world, item) * cfg(content)["commission_markup"], 2) - float((item.wish or {}).get("credit", 0.0))), 2))
     if _coin(world, owner) + 1e-9 < price:
         _refund(world, item)
         del world.gear[item.id]
@@ -513,7 +521,7 @@ def view(world, content, person, counter: str, mode: str) -> dict:
         out["ready_in"] = costs.duration_label(ready, content) if ready else ""
         return out
     for item in stock(world, content, counter, person.region):
-        base = smith_price(world, content, item)
+        base = haggled(world, person, smith_price(world, content, item))
         row = equipment.piece(world, content, person, item)
         row.update({"price": base + tax_of(content, counter, base), "tax": tax_of(content, counter, base), "reason": piece_refusal(world, content, person, counter, item.id)})
         out["stock"].append(row)
@@ -522,8 +530,8 @@ def view(world, content, person, counter: str, mode: str) -> dict:
         piece = _item_of(world, offer["type"], offer["material"], cfg(content)["basic_grade"])
         piece.name = ""
         row = equipment.piece(world, content, person, piece)
-        row.update({"basic": offer["type"], "name": type_label(content, offer["type"], recipes(content)[offer["recipe"]]["names"]), "price": offer["price"], "ok": offer["ok"], "inputs": offer["inputs"],
-                    "reason": offer["reason"] or ("cannot afford it" if _coin(world, person) + 1e-9 < offer["price"] else "")})
+        row.update({"basic": offer["type"], "name": type_label(content, offer["type"], recipes(content)[offer["recipe"]]["names"]), "price": haggled(world, person, offer["price"]), "ok": offer["ok"], "inputs": offer["inputs"],
+                    "reason": offer["reason"] or ("cannot afford it" if _coin(world, person) + 1e-9 < haggled(world, person, offer["price"]) else "")})
         out["basic"].append(row)
     return out
 

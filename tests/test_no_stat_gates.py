@@ -98,8 +98,14 @@ def test_every_advanced_and_epic_class_needs_only_levels_never_a_stat(content):
         if spec.get("special") or spec.get("tier", "basic") == "basic":
             continue
         req = {"classes": class_needs(spec)[0]}   # (G14 T12: the Elementalist asks for three classes, all of them: the all-of shape)
+        mode = class_needs(spec)[1]               # (G14 T13: the Archmage asks for one of three: the any-of shape, tested in tests/test_g14_t13_classes.py)
         person.level = max(list(req.get("classes", {}).values()) + [1])
         person.class_history = dict(req.get("classes", {}))
+        if mode == "any":
+            person.class_history = dict(list(req["classes"].items())[:1])
+            assert prerequisites_met(world, person, cid) is None, cid
+            assert not any(row["what"] == "stat" for row in prerequisite_gaps(world, person, cid)), cid
+            continue
         assert prerequisites_met(world, person, cid) is None, cid
         assert not any(row["what"] == "stat" for row in prerequisite_gaps(world, person, cid)), cid
         # one level short of the class it asks for: refused for that, in words, and still no stat

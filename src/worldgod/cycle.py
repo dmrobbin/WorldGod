@@ -572,6 +572,8 @@ def _apply_action(intent: Intent, world: World, content, rng, n: int) -> bool:
             text += f": {result[key]}"
     if result.get("shift_until"):
         text += f", a shift until {result['shift_until']} for {coins(result['wage'])} coin"
+    if result.get("masterwork"):
+        text += f", and {result['masterwork']} is now a grade finer"
     if result.get("enhanced"):
         text += f", and it is now {result['enhanced']}"
     if result.get("enchanted"):

@@ -3186,3 +3186,277 @@ abilities:
       - ice
       - lightning
       share: 0.4
+  quick_cut:
+    description: Hits one enemy for slashing damage equal to 90% of your basic blow. You act sooner next turn. Needs a light weapon or a medium weapon. Costs 2 mana.
+    label: Quick Cut
+    kind: damage
+    type: slashing
+    power: 0.9
+    target: one_enemy
+    mp: 2
+    effects: []
+    self_effects:
+    - status: act_sooner
+      turns: 2
+      amount: 10
+  flash_lunge:
+    description: Hits one enemy for piercing damage equal to 120% of your basic blow, with +15% hit chance. Needs a light weapon or a medium weapon. Costs 3 mana.
+    label: Flash Lunge
+    kind: damage
+    type: piercing
+    power: 1.2
+    target: one_enemy
+    mp: 3
+    effects: []
+    hit: 0.15
+  blade_riposte:
+    description: For 2 turns, the next melee blow aimed at you is answered with a counter for 150% of your basic blow. Needs a light weapon or a medium weapon. Costs 3 mana.
+    label: Blade Riposte
+    kind: buff
+    type: none
+    stat: STR
+    scale: 1.0
+    target: self
+    mp: 3
+    effects:
+    - status: counter
+      turns: 2
+      amount: 1.5
+      uses: 1
+      'on': both
+  disarming_strike:
+    description: Hits one enemy for slashing damage equal to 100% of your basic blow. The target deals 20% less damage for 2 turns. Needs a light weapon or a medium weapon. Costs 3 mana.
+    label: Disarming Strike
+    kind: damage
+    type: slashing
+    power: 1.0
+    target: one_enemy
+    mp: 3
+    effects:
+    - status: weaken
+      turns: 2
+      amount: 0.2
+  whirling_edge:
+    description: Hits all enemies for slashing damage equal to 70% of your basic blow. Needs a light weapon or a medium weapon. Costs 5 mana.
+    label: Whirling Edge
+    kind: damage
+    type: slashing
+    power: 0.7
+    target: all_enemies
+    mp: 5
+    effects: []
+  cleaving_arc:
+    description: Hits one enemy for slashing damage equal to 110% of your basic blow, and every other enemy for 50% of that. Needs a light weapon or a medium weapon. Costs 3 mana.
+    label: Cleaving Arc
+    kind: damage
+    type: slashing
+    power: 1.1
+    target: one_enemy
+    mp: 3
+    effects: []
+    chain: 0.5
+  pommel_break:
+    description: Hits one enemy for bludgeoning damage equal to 90% of your basic blow. The target is stunned and loses their next turn. Needs a light weapon or a medium weapon. Costs 4 mana.
+    label: Pommel Break
+    kind: damage
+    type: bludgeoning
+    power: 0.9
+    target: one_enemy
+    mp: 4
+    effects:
+    - status: stun
+      turns: 1
+  bladestorm:
+    description: Hits all enemies twice for slashing damage equal to 60% of your basic blow each time. Needs a light weapon or a medium weapon. Costs 7 mana.
+    label: Bladestorm
+    kind: damage
+    type: slashing
+    power: 0.6
+    target: all_enemies
+    mp: 7
+    effects: []
+    hits: 2
+  executioners_cut:
+    description: Hits one enemy for slashing damage equal to 150% of your basic blow, and 100% more against an enemy below 30% of its hit points. Needs a light weapon or a medium weapon. Costs 6 mana.
+    label: Executioner's Cut
+    kind: damage
+    type: slashing
+    power: 1.5
+    target: one_enemy
+    mp: 6
+    effects: []
+    execute:
+      below: 0.3
+      bonus: 1.0
+  unbroken_guard:
+    description: Gives you +30% armour and +30% ward for 3 turns. Needs a light weapon or a medium weapon. Costs 6 mana.
+    label: Unbroken Guard
+    kind: buff
+    type: none
+    stat: STR
+    scale: 1.0
+    target: self
+    mp: 6
+    effects:
+    - status: armour_up
+      turns: 3
+      amount: 0.3
+    - status: ward_up
+      turns: 3
+      amount: 0.3
+  thousand_blades:
+    description: Hits all enemies 3 times for slashing damage equal to 80% of your basic blow each time. An imbued blade deals its element instead. Needs a light weapon or a medium weapon. Costs 25 mana.
+    label: Thousand Blades
+    kind: damage
+    type: slashing
+    power: 0.8
+    target: all_enemies
+    mp: 25
+    effects: []
+    hits: 3
+  unmaking:
+    description: Hits one enemy for arcane damage based on 9x Intelligence. Ignores resistance. Costs 30 mana.
+    label: Unmaking
+    kind: damage
+    type: arcane
+    stat: INT
+    scale: 9.0
+    target: one_enemy
+    mp: 30
+    effects: []
+    spell: true
+    resistless: true
+  event_horizon:
+    description: Hits all enemies for void damage based on 7x Intelligence. Each enemy hit is afraid for 2 turns and loses its shield, haste, regenerate, guard and every attack, armour, ward, dodge, hit, crit, block and resist bonus. Costs 35 mana.
+    label: Event Horizon
+    kind: damage
+    type: void
+    stat: INT
+    scale: 7.0
+    target: all_enemies
+    mp: 35
+    effects:
+    - status: fear
+      turns: 2
+      amount: 1
+    spell: true
+    strip:
+    - shield
+    - haste
+    - regenerate
+    - guard
+    - attack_up
+    - armour_up
+    - ward_up
+    - dodge_up
+    - hit_up
+    - crit_up
+    - block_up
+    - resist_up
+  warding_bash:
+    description: Hits one enemy for bludgeoning damage equal to 100% of your basic blow. The target is stunned for 1 turn. Needs a shield. Needs a medium weapon. Costs 3 mana.
+    label: Warding Bash
+    kind: damage
+    type: bludgeoning
+    power: 1.0
+    target: one_enemy
+    mp: 3
+    effects:
+    - status: stun
+      turns: 1
+  bulwark_strike:
+    description: Hits one enemy for force damage equal to 120% of your basic blow. You gain +20% armour for 2 turns. Needs a shield. Costs 4 mana.
+    label: Bulwark Strike
+    kind: damage
+    type: force
+    power: 1.2
+    target: one_enemy
+    mp: 4
+    effects: []
+    self_effects:
+    - status: armour_up
+      turns: 2
+      amount: 0.2
+  warding_charge:
+    description: Hits one enemy for bludgeoning damage equal to 90% of your basic blow. Enemies must attack you for 2 turns. Needs a shield. Needs a medium weapon. Costs 3 mana.
+    label: Warding Charge
+    kind: damage
+    type: bludgeoning
+    power: 0.9
+    target: one_enemy
+    mp: 3
+    effects: []
+    self_effects:
+    - status: taunt
+      turns: 2
+      amount: 1
+  sovereign_bash:
+    description: Hits one enemy for bludgeoning damage equal to 150% of your basic blow. The target is stunned for 1 turn. Needs a shield. Needs a medium weapon. Costs 6 mana.
+    label: Sovereign Bash
+    kind: damage
+    type: bludgeoning
+    power: 1.5
+    target: one_enemy
+    mp: 6
+    effects:
+    - status: stun
+      turns: 1
+  bastion_quake:
+    description: 'Hits all enemies for force damage equal to 100% of your basic blow. Each enemy hit is slowed for 2 turns: -30% speed. Needs a shield. Costs 8 mana.'
+    label: Bastion Quake
+    kind: damage
+    type: force
+    power: 1.0
+    target: all_enemies
+    mp: 8
+    effects:
+    - status: slow
+      turns: 2
+      amount: 0.3
+  eternal_aegis:
+    description: All allies take no damage for 2 turns. Costs 40 mana.
+    label: Eternal Aegis
+    kind: buff
+    type: none
+    stat: WIS
+    scale: 1.0
+    target: all_allies
+    mp: 40
+    effects:
+    - status: invulnerable
+      turns: 3
+    spell: true
+  waking_dream:
+    description: All enemies are frightened and blinded for 2 turns. Costs 40 mana.
+    label: Waking Dream
+    kind: debuff
+    type: psychic
+    stat: CHA
+    scale: 1.0
+    target: all_enemies
+    mp: 40
+    effects:
+    - status: fear
+      turns: 2
+      amount: 1
+    - status: blind
+      turns: 2
+      amount: 0.3
+    spell: true
+    sure: true
+  absolute_command:
+    description: Charms every enemy below 50% of its hit points for 2 turns. Costs 40 mana.
+    label: Absolute Command
+    kind: debuff
+    type: psychic
+    stat: CHA
+    scale: 1.0
+    target: all_enemies
+    mp: 40
+    effects:
+    - status: charm
+      turns: 2
+      amount: 1
+    spell: true
+    sure: true
+    only_below: 0.5

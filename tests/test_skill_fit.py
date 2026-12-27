@@ -13,7 +13,9 @@ from worldgod.content import build_world, load_content
 CONTENT_DIR = Path(__file__).resolve().parents[1] / "content"
 KNOWN_EFFECTS = {"strength", "attack", "defence", "per_ally", "rally", "craft", "recruit", "persuade", "ward",
                  "dodge", "crit_chance", "crit_damage", "yield", "provision",
-                 "brew_yield", "tax_yield", "muster_strength", "enchant_success", "enhance_chance", "enhance_cost"} | set(DAMAGE_TYPES) | set(SCOPABLE) | set(ELEMENT_KEYS)   # (the scopable keys of G14 T6 and the element keys of T12)
+                 "brew_yield", "tax_yield", "muster_strength", "enchant_success", "enhance_chance", "enhance_cost",
+                 "enhance_fail_less", "essence_thrift", "enchant_strength", "worked_value", "enhance_double", "enchant_wearer", "living_enchant", "enhance_refund",
+                 "haggle_buy", "haggle_sell", "recruit_terms"} | set(DAMAGE_TYPES) | set(SCOPABLE) | set(ELEMENT_KEYS)   # (the scopable keys of G14 T6, the element keys of T12 and the crafting keys of T15, read by gear.py and rules.py; the price keys of T16, read by shop.py, counter.py and rules.py)
 
 
 @pytest.fixture

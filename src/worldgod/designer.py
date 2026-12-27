@@ -176,8 +176,8 @@ def _data(content) -> dict:
     for sid, s in content.skills.items():
         skills[sid] = {"label": s.get("label", sid), "class": s.get("class") or "", "family": s.get("family") or "",
                        "kind": s.get("kind", ""), "level": s.get("level"), "ability": s.get("ability") or ""}
-    abilities = {aid: {"label": a.get("label", aid), "kind": a["kind"], "type": a.get("type", ""), "stat": a["stat"],
-                       "target": a["target"], "scale": a["scale"], "mp": a.get("mp", 0)}
+    abilities = {aid: {"label": a.get("label", aid), "kind": a["kind"], "type": a.get("type", ""), "stat": a.get("stat", ""),
+                       "target": a["target"], "scale": a.get("scale"), "mp": a.get("mp", 0)}
                  for aid, a in content.abilities.items()}
     return {
         "stats": STATS, "grades": GRADES, "castes": CASTES, "tiers": TIERS, "sides": SIDES, "gear": GEAR,
@@ -985,7 +985,7 @@ function updateVisibility() {
   const preview = panel.querySelector("[data-ability-preview]");
   if (ability && preview) {
     const a = D.abilities[ability.value] || drafts().abilities[ability.value];
-    preview.textContent = a ? (a.label + ": " + a.kind + (a.type ? " (" + a.type + ")" : "") + ", " + a.stat + " x" + a.scale + ", " + a.target + ", " + a.mp + " mana.") : (ability.value ? "Not found yet." : "");
+    preview.textContent = a ? (a.label + ": " + a.kind + (a.type ? " (" + a.type + ")" : "") + ", " + (a.stat ? a.stat + " x" + a.scale + ", " : "") + a.target + ", " + a.mp + " mana.") : (ability.value ? "Not found yet." : "");
   }
   const effectKeys = panel.querySelectorAll('[data-rep="effect"] select[data-col="key"]');
   const helpBox = panel.querySelector("[data-effect-help]");

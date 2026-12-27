@@ -481,6 +481,18 @@ def requirements_met(action: dict, actor, world: World, target_id: str | None = 
         reason = prerequisites_met(world, actor, target_id)
         if reason is not None:
             return reason
+    elif kind == "own_gear":   # Masterwork: one piece of the actor's own, once a week, if it can still be raised
+        item = world.gear.get(target_id)
+        if item is None or item.owner != actor.id:
+            return "that is not yours"
+        if item.custody or item.ready:
+            return "it is with the crafter"
+        from .gear import GRADES
+        if item.quality == GRADES[-1]:
+            return "it cannot be made finer"
+        week = world.content.config["time"]["clocks"]["weekly_every"]
+        if world.cycle - actor.masterwork < week:
+            return "the next Masterwork waits for the week to pass"
     elif kind in ("stowed_gear", "worn_gear"):
         item = world.gear.get(target_id)
         if item is None or item.owner != actor.id:
@@ -733,7 +745,10 @@ def apply_effects(action: dict, actor, target_id: str | None, world: World, rng,
             item = world.gear[target_id]
             payer = world.npcs.get(item.owner, actor) if item.owner else actor
             grade = world.choices.get("essence") or carried_essence(world, payer)  # a player's choice, else the best carried
-            payer.inventory[f"brood_essence_{grade}"] -= 1.0
+            from .skills import passive_total as _pt
+            thrift = _pt(world, actor, "essence_thrift")   # Essence Thrift: the enchantment sometimes uses no essence
+            if not (thrift and rng.random() < thrift):
+                payer.inventory[f"brood_essence_{grade}"] -= 1.0
             options = enchant_options_for(world.content, item)
             option = world.choices.get("option")  # a player's choice, checked in requirements; a computer picks at random
             if option is None:
@@ -746,6 +761,8 @@ def apply_effects(action: dict, actor, target_id: str | None, world: World, rng,
                 item.enchantment = option
                 item.enchant_tier = grade
                 item.enchant_name = world.content.config["gear"]["enchantment"]["options"][option]["label"]
+                item.enchant_boost = _pt(world, actor, "enchant_strength")
+                item.worked = max(item.worked, _pt(world, actor, "worked_value"))
                 result["enchanted"] = label(item)
             else:
                 result["enchant_failed"] = label(item)
@@ -775,6 +792,13 @@ def apply_effects(action: dict, actor, target_id: str | None, world: World, rng,
                 burn(world, person_account(world, actor), price, f"{who} buys brood essence")
             actor.inventory[f"brood_essence_{grade}"] = actor.inventory.get(f"brood_essence_{grade}", 0.0) + 1.0
             result["bought_essence"] = grade
+        elif key == "masterwork":  # a Rune Master raises one of their own pieces by a grade, once a week
+            from .gear import GRADES, label
+            item = world.gear[target_id]
+            before = label(item)
+            item.quality = GRADES[GRADES.index(item.quality) + 1]
+            actor.masterwork = world.cycle
+            result["masterwork"] = before
         elif key == "enhance":  # gold works a piece of gear up by one; the owner pays, win or lose, and the gear goes back
             from .gear import enhance_chance, enhance_cost, label
             from .money import burn, person_account
@@ -784,11 +808,19 @@ def apply_effects(action: dict, actor, target_id: str | None, world: World, rng,
             from .money import spend
             spend(world, person_account(world, payer), cost, f"{who} enhances {label(item)}", actor.region, dst=person_account(world, actor))  # the smith is paid
             chance = enhance_chance(world.content, item.enhancement, world, actor)  # the smith's skills raise the chance
+            from .skills import passive_total as _pt
             if rng.random() < chance:
-                item.enhancement += 1
+                step = 1
+                double = _pt(world, actor, "enhance_double")   # Greater Enhance: sometimes two levels at once
+                if double and rng.random() < double:
+                    step = 2
+                item.enhancement = min(item.enhancement + step, world.content.config["gear"]["enhancement"]["max"])
+                item.worked = max(item.worked, _pt(world, actor, "worked_value"))
                 result["enhanced"] = label(item)
             else:
                 result["enhance_failed"] = label(item)
+                if _pt(world, actor, "enhance_refund") and payer is not actor:   # Flawless Work: a failed enhance costs the owner nothing
+                    spend(world, person_account(world, actor), cost, f"{who} returns the coin for {label(item)}", actor.region, dst=person_account(world, payer))
             _return_gear(world, item)  # back to its owner, or kept for them to collect
         elif key == "target_power":
             world.drained_this_cycle.add(target.id)
@@ -822,6 +854,9 @@ def apply_effects(action: dict, actor, target_id: str | None, world: World, rng,
             from .charisma import recruit_chance
             if rng.random() < recruit_chance(world, actor):
                 pay = action.get("effects", {}).get("treasury_pay", 0)
+                from .skills import passive_total
+                if pay > 0 and isinstance(actor, NPC) and passive_total(world, actor, "recruit_terms"):   # Commanding Presence: the recruit joins on better terms
+                    pay = pay * (1.0 - passive_total(world, actor, "recruit_terms"))
                 if pay > 0 and isinstance(actor, NPC) and actor.faction in world.factions:
                     from .money import spend
                     spend(world, ("treasury", actor.faction), pay, label, actor.region, dst=("person", target.id))  # the realm pays the recruit that joins

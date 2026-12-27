@@ -159,6 +159,7 @@ class NPC:
     shift: dict | None = None   # a shift of odd jobs in progress (controlled people only): employer, place, wage, until (work.py)
     met: list | None = None     # controlled people only: ids of people they have shared a place with, in order met
     known_sites: list | None = None  # controlled people only: ids of sites they have stood in, in order (the seam W3 builds on)
+    masterwork: int = -100000   # the beat of the last Masterwork this person worked (a Rune Master's weekly raise of a piece's grade: G14 T15)
     commit: dict | None = None  # a CPU person's commitment (commitments.py): {"action", "target", "until"}: what they chose, and the beat it holds to
     decide_offset: int = -1     # the beat of the action window a CPU person acts on (commitments.offset), worked out from the seed and their id the first time it is asked
     prayed_day: int = -1          # controlled people only: the last day a prayer earned them experience (activities.py)
@@ -540,6 +541,8 @@ class Gear:
     enchantment: str = ""       # the brood buff imbued into it, permanently, or empty
     enchant_tier: str = ""      # the grade of brood essence the buff was made from
     enchant_name: str = ""      # the buff's name, as shown on the gear
+    enchant_boost: float = 0.0  # the share stronger the enchantment is, from the Deep Enchant of the one who made it (G14 T15)
+    worked: float = 0.0         # the share its worth is raised by the Master's Mark of the one who worked it (G14 T15)
     name: str = ""              # what the recipe called it (a dagger, a carapace shield), or empty for the category
     maker: str = ""             # the smith who made it, for the price a sale pays (shop.py); empty for gear nobody made (a chest's, a starting kit's)
     listed: str = ""            # where a piece lying on the ground is offered: "smithy", "workshop" or "market" (shop.py), or empty: not for sale

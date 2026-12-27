@@ -454,7 +454,7 @@ def worth(world, item: Gear) -> float:
     cheap), but never less than the drop it takes at market price times market.drop_price.work_margin (a helmet from three wyrm scales is not worth less than
     three scales). Shops, orders and sales price by this. Combat reads `value`, which is not stepped: the materials' base values are already set against each other
     for power (docs/EQUIPMENT_FULL_LIST.md), and a tier step on power would put a wyrm-scale cuirass twelve times above mythril."""
-    stepped = value(world, item) * tier_step(world.content.config, item.material)
+    stepped = value(world, item) * tier_step(world.content.config, item.material) * (1 + item.worked)   # (a piece worked by a Master's Mark is worth more)
     return max(stepped, material_cost(world.content, item) * float(((world.content.config.get("market") or {}).get("drop_price") or {}).get("work_margin", 1.0)))
 
 
@@ -539,6 +539,14 @@ def enchant_effects(world, item: Gear) -> dict:
         return {}
     cfg = world.content.config["gear"]["enchantment"]
     scale = cfg["tier_strength"].get(item.enchant_tier, 1.0)
+    if item.enchant_boost:   # Deep Enchant: made stronger by its maker
+        scale *= 1 + item.enchant_boost
+    wearer = world.npcs.get(item.owner) if item.owner and not item.stowed else None
+    if wearer is not None and wearer.skills:   # Empowered Enchantments and Living Enchant: stronger on the gear its wearer has on
+        from .skills import passive_total
+        more = passive_total(world, wearer, "enchant_wearer") + passive_total(world, wearer, "living_enchant") * wearer.level
+        if more:
+            scale *= 1 + more
     return {key: amount * scale for key, amount in cfg["options"][item.enchantment]["effect"].items()}
 
 
@@ -654,7 +662,9 @@ def enhance_chance(content, enhancement: int, world=None, smith=None) -> float:
     if world is None or smith is None:
         return base
     from .skills import passive_total
-    return min(1.0, base + passive_total(world, smith, "enhance_chance"))
+    chance = min(1.0, base + passive_total(world, smith, "enhance_chance"))
+    fewer = passive_total(world, smith, "enhance_fail_less")   # Steady Chisel: the attempt fails that share less often
+    return 1 - (1 - chance) * (1 - fewer) if fewer else chance
 
 
 def quality_cap(content, level: int) -> str:

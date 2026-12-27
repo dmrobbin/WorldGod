@@ -17,6 +17,17 @@ def spells_of(line: str, tier: str | None = None) -> list[str]:
     return sorted(s for s, v in CONTENT.spells.items() if v["line"] == line and (tier is None or v["tier"] == tier))
 
 
+def tier_rule_content(*, advanced: str, level_free: bool = False):
+    """A copy of the content in which one spell is of the advanced tier (and, with `level_free`, has no fixed level, so the tier's level rule reads it): the rebuilt trees fix every
+    spell at level 1, and no basic class has an advanced spell any more (G14 T16), so the tier rules are read on a spell made so."""
+    import copy
+    content = copy.deepcopy(CONTENT)
+    content.spells[advanced]["tier"] = "advanced"
+    if level_free:
+        content.spells[advanced].pop("level", None)
+    return content
+
+
 def make(cls: str, level: int):
     """A person of the class at the level, made by the creation screen."""
     world, person, _ = build(CONTENT, {"name": "Test", "classes": [cls], "level": level})
@@ -55,10 +66,11 @@ def test_a_class_cannot_learn_from_a_list_it_does_not_draw_on():
 
 
 def test_a_basic_class_cannot_learn_an_advanced_spell_even_from_its_own_list():
-    world, person = make("warder", 30)  # warder is basic; its list has advanced spells
+    content = tier_rule_content(advanced="honeyed_word")   # the enchanter is basic; its list now holds one advanced spell
+    world, person, _ = build(content, {"name": "Test", "classes": ["enchanter"], "level": 30})
     person.spell_picks = 1
     with pytest.raises(ValueError, match="cannot learn"):
-        pick_spell(world, person, CONTENT, spells_of("warder", "advanced")[0])
+        pick_spell(world, person, content, "honeyed_word")
 
 
 def test_a_spell_cannot_be_learned_twice():
@@ -108,20 +120,23 @@ def test_a_focused_spell_hits_harder():
 
 
 def test_a_known_spell_is_cast_only_at_the_level_its_tier_needs():
-    world, person = make("spellblade", 1)
-    person.skills.append("spellblade_spell_book")  # casting needs the Spell book skill (a level 1 spellblade has not got it yet)
+    content = tier_rule_content(advanced="blur", level_free=True)   # (the rebuilt trees fix their spells at level 1, so the tier rule is read on a spell with no level of its own)
+    world, person, _ = build(content, {"name": "Test", "classes": ["illusionist"], "level": 1})
+    person.known_spells, person.focus, person.spell_picks, person.focus_picks = [], {}, 0, 0
+    person.skills.append("illusionist_spell_book")  # casting needs the Spell book skill (a level 1 illusionist has not got it yet)
     person.spell_picks = 1
-    pick_spell(world, person, CONTENT, "spark_dart")  # an arcanist spell: spellblades draw on it too
-    advanced = spells_of("spellblade", "advanced")[0]
+    basic = "battle_hymn"
+    pick_spell(world, person, content, basic)
+    advanced = "blur"
     person.spell_picks = 1
-    pick_spell(world, person, CONTENT, advanced)
-    basic_level = CONTENT.config["spells"]["tier_level"]["basic"]
-    advanced_level = CONTENT.config["spells"]["tier_level"]["advanced"]
-    assert "spark_dart" in castable(CONTENT, person)
-    assert advanced not in castable(CONTENT, person)
+    pick_spell(world, person, content, advanced)
+    basic_level = content.config["spells"]["tier_level"]["basic"]
+    advanced_level = content.config["spells"]["tier_level"]["advanced"]
+    assert basic in castable(content, person)
+    assert advanced not in castable(content, person)
     assert advanced not in combatant_of_person(world, person).abilities
     person.level = advanced_level
-    assert advanced in castable(CONTENT, person)
+    assert advanced in castable(content, person)
     assert basic_level < advanced_level
 
 
@@ -158,22 +173,23 @@ def test_a_class_change_keeps_the_share_of_spells_the_level_allows():
     person.spell_picks = len(conjurer_spells)
     for sid in conjurer_spells:
         pick_spell(world, person, CONTENT, sid)
-    change_class(world, CONTENT, person, "spellblade", 0)
-    assert len(person.known_spells) == int(len(conjurer_spells) * 40 / 100)  # level 40 before the change keeps 40 per cent
-    assert set(person.known_spells) <= set(conjurer_spells)
+    change_class(world, CONTENT, person, "enchanter", 0)   # (every rebuilt tree teaches two spells of its own at level 1, on top of what is kept)
+    kept = [s for s in person.known_spells if s in conjurer_spells]
+    assert len(kept) == int(len(conjurer_spells) * 40 / 100)  # level 40 before the change keeps 40 per cent
+    assert set(person.known_spells) - set(kept) <= set(spells_of("enchanter")) and len(person.known_spells) == len(kept) + 2
 
 
 def test_a_spell_carries_across_lines_but_cannot_be_learned_from_another_line():
     world, person = make("arcanist", 100)  # level 100 keeps every spell
     person.spell_picks = 1
     pick_spell(world, person, CONTENT, "spark_dart")
-    change_class(world, CONTENT, person, "warlock", 0)
+    change_class(world, CONTENT, person, "runesmith", 0)
     assert "spark_dart" in person.known_spells  # carried over
     assert "spark_dart" in castable(CONTENT, person)  # and still castable by the warlock
     other = next(s for s, v in CONTENT.spells.items() if v["line"] == "arcanist" and s != "spark_dart")
     person.spell_picks = 1
     with pytest.raises(ValueError, match="cannot learn"):
-        pick_spell(world, person, CONTENT, other)  # but a warlock cannot learn a new arcanist spell
+        pick_spell(world, person, CONTENT, other)  # but a runesmith cannot learn a new arcanist spell
 
 
 def test_focus_carries_with_the_spell_it_is_on():
@@ -181,7 +197,7 @@ def test_focus_carries_with_the_spell_it_is_on():
     person.spell_picks = 1
     pick_spell(world, person, CONTENT, "spark_dart")
     person.focus = {"spark_dart": 2}
-    change_class(world, CONTENT, person, "warlock", 0)
+    change_class(world, CONTENT, person, "runesmith", 0)
     assert person.focus == {"spark_dart": 2}
 
 
@@ -189,7 +205,7 @@ def test_the_spell_book_and_focus_carry_over_a_class_change():
     """The spell book and spell focus are core skills: a reclass keeps them, as warlock needs the arcanist's book."""
     world, person = make("arcanist", 40)
     assert "conjurer_spell_book" in person.skills
-    change_class(world, CONTENT, person, "warlock", 0)
+    change_class(world, CONTENT, person, "runesmith", 0)
     assert "conjurer_spell_book" in person.skills
     assert "conjurer_spell_focus" in person.skills
     assert "conjurer_spell_book" in person.skills

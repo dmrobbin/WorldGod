@@ -81,9 +81,13 @@ def upgrade_pair(content, kind):
 
 
 def choice_slot(content):
-    """The spellblade's real choice at level 27: two passives, and a choice of one of them closes the other."""
-    slot = "spellblade_27"
-    options = [(s, "spellblade") for s, v in content.skills.items() if v.get("choice") == slot]
+    """A real choice in the content: two passives, and a choice of one of them closes the other (G14 T13: the Spellblade's went with its rebuild; the Troubadour's is the one that is left)."""
+    slots = {}
+    for s, v in content.skills.items():
+        if v.get("choice"):
+            slots.setdefault(v["choice"], []).append((s, v["class"]))
+    slot = sorted(slots)[0]
+    options = slots[slot]
     assert len(options) == 2
     return slot, options
 
@@ -134,14 +138,18 @@ def test_the_archmage_is_an_epic_noble(content):
     assert content.classes["archmage"]["caste"] == "combat"
 
 
-def test_an_archmage_needs_to_have_reached_its_level_as_a_spellblade(content):
-    need = content.classes["archmage"]["prerequisites"]["classes"]["spellblade"]
+def test_an_archmage_needs_to_have_reached_its_level_as_any_element_mage(content):
+    need = content.classes["archmage"]["prerequisites_any"]   # (G14 T13: any one of the three element mages at 25)
+    assert set(need) == {"fire_mage", "ice_mage", "lightning_mage"} and set(need.values()) == {25}
     world = fresh(content)
-    p = strong(world, content, "arcanist", level=max(30, need + 5))  # now an arcanist, so the spellblade level must come from history
-    p.class_history = {"spellblade": need - 1}
-    assert prerequisites_met(world, p, "archmage") is not None  # one level short
-    p.class_history = {"spellblade": need}
-    assert prerequisites_met(world, p, "archmage") is None
+    p = strong(world, content, "arcanist", level=40)  # now an arcanist, so the mage level must come from history
+    for mage in need:
+        p.class_history = {mage: 24}
+        assert prerequisites_met(world, p, "archmage") is not None  # one level short
+        p.class_history = {mage: 25}
+        assert prerequisites_met(world, p, "archmage") is None
+    p.class_history = {"fire_mage": 20, "ice_mage": 20, "lightning_mage": 20}
+    assert prerequisites_met(world, p, "archmage") is not None  # the levels of the three do not add up
 
 
 def test_a_skill_is_kept_when_a_person_changes_class(content):
@@ -153,8 +161,8 @@ def test_a_skill_is_kept_when_a_person_changes_class(content):
 
 
 def test_the_archmage_has_a_core_passive_and_an_epic_skill(content):
-    core = [s for s, v in content.skills.items() if v.get("class") == "archmage" and v.get("core_passive")]
-    epic = [s for s, v in content.skills.items() if v.get("class") == "archmage" and v.get("level") == 40]
+    core = [s for s, v in content.skills.items() if v.get("class") == "archmage" and v.get("role") == "core" and v.get("kind") == "passive" and v.get("level") == 1]
+    epic = [s for s, v in content.skills.items() if v.get("class") == "archmage" and v.get("level") == 100 and v.get("kind") == "active"]   # (T13: Unmaking)
     assert core and epic
 
 
@@ -226,13 +234,15 @@ def test_a_choice_before_level_twenty_is_reported(content):
 def test_an_element_passive_boosts_only_its_element(content):
     from worldgod.combat import DAMAGE_TYPES, combatant_of_person
     el, sid = next((k, s) for s, v in content.skills.items() if v.get("kind") == "passive" and v.get("class")
-                   for k in (v.get("effect") or {}) if k in DAMAGE_TYPES)
+                   for k in (v.get("effect") or {}) if k in DAMAGE_TYPES or k.removesuffix("_bonus") in DAMAGE_TYPES)   # (G14 T14: the rebuilt trees write `void_bonus`)
+    el = el.removesuffix("_bonus") if el not in DAMAGE_TYPES else el
     world = fresh(content)
     p = strong(world, content, content.skills[sid]["class"])
     p.skills = [sid]
     p.active_skills = [sid]  # a passive counts only while switched on
     boost = combatant_of_person(world, p).boost
-    assert boost[el] == pytest.approx(content.skills[sid]["effect"][el])
+    effect = content.skills[sid]["effect"]
+    assert boost[el] == pytest.approx(effect.get(el, effect.get(el + "_bonus")))
     other = next(t for t in DAMAGE_TYPES if t != el)
     assert boost[other] == 0.0
 

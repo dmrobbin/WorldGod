@@ -5179,3 +5179,348 @@ prismatic_ray:
     spend_mp: 35
     ability_hit: prismatic_ray
   target: hostile_in_region
+quick_cut:
+  label: used quick cut on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: quick_cut
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: quick_cut
+  target: hostile_in_region
+flash_lunge:
+  label: used flash lunge on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: flash_lunge
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: flash_lunge
+  target: hostile_in_region
+blade_riposte:
+  label: used blade riposte on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: blade_riposte
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: blade_riposte
+  target: hostile_in_region
+disarming_strike:
+  label: used disarming strike on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: disarming_strike
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: disarming_strike
+  target: hostile_in_region
+whirling_edge:
+  label: used whirling edge on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: whirling_edge
+    mp: 5
+  effects:
+    spend_mp: 5
+    ability_hit: whirling_edge
+  target: hostile_in_region
+cleaving_arc:
+  label: used cleaving arc on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: cleaving_arc
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: cleaving_arc
+  target: hostile_in_region
+pommel_break:
+  label: used pommel break on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: pommel_break
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: pommel_break
+  target: hostile_in_region
+bladestorm:
+  label: used bladestorm on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: bladestorm
+    mp: 7
+  effects:
+    spend_mp: 7
+    ability_hit: bladestorm
+  target: hostile_in_region
+executioners_cut:
+  label: used executioner's cut on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: executioners_cut
+    mp: 6
+  effects:
+    spend_mp: 6
+    ability_hit: executioners_cut
+  target: hostile_in_region
+unbroken_guard:
+  label: used unbroken guard on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: unbroken_guard
+    mp: 6
+  effects:
+    spend_mp: 6
+    ability_hit: unbroken_guard
+  target: hostile_in_region
+thousand_blades:
+  label: used thousand blades on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: thousand_blades
+    mp: 25
+  effects:
+    spend_mp: 25
+    ability_hit: thousand_blades
+  target: hostile_in_region
+unmaking:
+  label: used unmaking on {target}
+  tags:
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: unmaking
+    mp: 30
+  effects:
+    spend_mp: 30
+    ability_hit: unmaking
+  target: hostile_in_region
+event_horizon:
+  label: used event horizon on {target}
+  tags:
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: event_horizon
+    mp: 35
+  effects:
+    spend_mp: 35
+    ability_hit: event_horizon
+  target: hostile_in_region
+warding_bash:
+  label: used warding bash on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: warding_bash
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: warding_bash
+  target: hostile_in_region
+bulwark_strike:
+  label: used bulwark strike on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: bulwark_strike
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: bulwark_strike
+  target: hostile_in_region
+warding_charge:
+  label: used warding charge on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: warding_charge
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: warding_charge
+  target: hostile_in_region
+sovereign_bash:
+  label: used sovereign bash on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: sovereign_bash
+    mp: 6
+  effects:
+    spend_mp: 6
+    ability_hit: sovereign_bash
+  target: hostile_in_region
+bastion_quake:
+  label: used bastion quake on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: bastion_quake
+    mp: 8
+  effects:
+    spend_mp: 8
+    ability_hit: bastion_quake
+  target: hostile_in_region
+eternal_aegis:
+  label: used eternal aegis on {target}
+  tags:
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: eternal_aegis
+    mp: 40
+  effects:
+    spend_mp: 40
+    ability_hit: eternal_aegis
+  target: hostile_in_region
+masterwork:                   # a Rune Master raises one piece of their own gear by a grade, once a week (rules.py `masterwork`, G14 T15)
+  group: craft
+  verb: "Masterwork {target}"
+  help: "Raise one piece of your own gear, worn or put away, by one grade (up to A). It can be done once a week."
+  time: {kind: instant}
+  label: raised {target} by a grade
+  tags:
+  - economy
+  target: own_gear
+  gains:
+    wealth: 0.0
+  risk: 0.0
+  effects:
+    masterwork: true
+waking_dream:
+  label: used waking dream on {target}
+  tags:
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: waking_dream
+    mp: 40
+  effects:
+    spend_mp: 40
+    ability_hit: waking_dream
+  target: hostile_in_region
+absolute_command:
+  label: used absolute command on {target}
+  tags:
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: absolute_command
+    mp: 40
+  effects:
+    spend_mp: 40
+    ability_hit: absolute_command
+  target: hostile_in_region

@@ -34,7 +34,8 @@
     })(tree.root);
     keepOpen(tree.target);
 
-    const needText = n => n.needs.length ? n.needs.map(x => x.text).join(', ') : (n.tier === 'basic' ? W.start : n.requires.join(' '));
+    const joinNeeds = (parts, word) => parts.length < 2 ? parts.join('') : parts.slice(0, -1).join(', ') + ' ' + word + ' ' + parts[parts.length - 1];   // "Fire Mage 25, Ice Mage 25 or Lightning Mage 25" (one of them is enough) or "... and ..." (all of them are needed)
+    const needText = n => n.needs.length ? joinNeeds(n.needs.map(x => x.text), n.needs_mode === 'any' ? 'or' : 'and') : (n.tier === 'basic' ? W.start : n.requires.join(' '));
     const label = n => n.label + ', ' + tierOf(n).toLowerCase() + (n.needs.length ? ', needs ' + needText(n) : '') + (n.current ? ', ' + W.current : n.qualifies ? ', you qualify now' : '');
     const kidsWord = n => { const e = opt.tiers ? 0 : n.children.filter(k => k.tier === 'epic').length; return e ? e + ' epic' : n.children.length + ' more'; };   // a monster's tree has no epic classes: it says "more"
 

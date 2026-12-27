@@ -45,6 +45,8 @@ def _pool_for(content, cls: str) -> list[str]:
 def learnable(content, person, sid: str, world=None) -> bool:
     """A skill is learned by being the right class at the right level. No stat is needed (Daryl, 2026-12-05). A skill that names
     another skill first (requires_skills, a skill tree) waits for it. `world` is kept for callers that pass it."""
+    if sid not in content.skills:   # an id the content no longer defines (an old save's pending pick) is not learnable
+        return False
     spec = skill(content, sid)
     if not available_to(content, person, sid) or person.level < spec["level"]:
         return False
@@ -286,11 +288,14 @@ def wearing(world, person, condition: str) -> bool:
     if condition == "light_weapon":  # a dagger or short blade in hand
         item = worn(world, person.id, "right_hand")
         return item is not None and (item.category == "light_weapon" or gear_family(world.content, item.category) == "light_martial")
+    if condition == "blade":  # a light or medium weapon in the right hand: the "blade" of the Spellblade and the Runeblade (G14 T13; there is no blade category, the two martial families are the nearest)
+        item = worn(world, person.id, "right_hand")
+        return item is not None and (item.category == "light_weapon" or gear_family(world.content, item.category) in ("light_martial", "medium_martial"))
     return True
 
 
-GEAR_REASONS = {"shield": "Needs a shield in your left hand.", "heavy_armour": "Needs heavy armour on your torso.", "focus": "Needs a focus in hand.", "light_weapon": "Needs a light weapon in your right hand."}   # a skill greyed in a fight: what the gear it asks for is
-GEAR_NEEDS = {"shield": "Needs a shield.", "heavy_armour": "Needs heavy armour.", "focus": "Needs a focus in hand.", "light_weapon": "Needs a light weapon."}
+GEAR_REASONS = {"shield": "Needs a shield in your left hand.", "heavy_armour": "Needs heavy armour on your torso.", "focus": "Needs a focus in hand.", "light_weapon": "Needs a light weapon in your right hand.", "blade": "Needs a light or medium weapon in your right hand."}   # a skill greyed in a fight: what the gear it asks for is
+GEAR_NEEDS = {"shield": "Needs a shield.", "heavy_armour": "Needs heavy armour.", "focus": "Needs a focus in hand.", "light_weapon": "Needs a light weapon.", "blade": "Needs a light weapon or a medium weapon."}
 
 
 def weapon_line(content, sid: str) -> str:

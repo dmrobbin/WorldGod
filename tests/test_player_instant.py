@@ -99,9 +99,9 @@ def test_a_pick_answered_on_the_page_is_learnt_at_once_and_its_passive_is_on(her
 def test_a_refused_pick_stays_pending_and_is_a_failed_row(hero):
     world, content, person = hero
     person.pending_picks = [{"id": "slot:test", "kind": "skill", "label": "Choose a skill",
-                             "options": [{"id": "arcane_brand", "label": "x"}]}]   # a level 27 skill of another class
+                             "options": [{"id": "white_heat", "label": "x"}]}]   # a level 20 skill of another class
     events = apply_instant(world, content, Intent(actor_id=person.id, kind="pick", source="player", player_id="p1",
-                           payload={"choices": {"pick": {"id": "slot:test", "choice": "arcane_brand"}}}), 1)
+                           payload={"choices": {"pick": {"id": "slot:test", "choice": "white_heat"}}}), 1)
     assert [e.kind for e in events] == ["failed"]
     assert person.pending_picks
 
@@ -125,3 +125,10 @@ def test_a_cpu_persons_passives_keep_the_action_ticks_pace(hero):
     other.active_skills = []
     cycle.refresh_passives(world, content, other)
     assert other.active_skills == []                   # refresh_passives is the player's path only
+
+
+def test_a_skill_id_the_content_no_longer_defines_is_not_learnable(hero):
+    # an old save's pending pick may name a skill that has since been removed: it is refused, not a crash
+    from worldgod import skills
+    world, content, person = hero
+    assert skills.learnable(content, person, "a_skill_that_was_removed") is False

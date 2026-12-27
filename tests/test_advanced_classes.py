@@ -14,7 +14,7 @@ from worldgod.skills import learn
 from worldgod.charisma import recruit_chance
 
 CONTENT_DIR = Path(__file__).resolve().parents[1] / "content"
-ADVANCED = ("halberdier", "spellblade", "blacksmith")
+ADVANCED = ("halberdier", "blacksmith")   # (G14 T13: the Spellblade is rebuilt and has no identity passive; tests/test_g14_t13_classes.py holds its design)
 
 
 @pytest.fixture
@@ -156,4 +156,5 @@ def test_a_spellblade_with_the_edge_hits_harder_in_a_dungeon(content):
     spell.active_skills = []
     plain = combatant_of_person(world, spell).attack
     spell.active_skills = ["blade_and_spell"]
-    assert combatant_of_person(world, spell).attack > plain
+    scoped = combatant_of_person(world, spell).scoped   # (G14 T13: +6% attack with skills and spells, a scoped passive, not a flat one)
+    assert any(s["key"] == "attack" and s["amount"] == pytest.approx(0.06) and set(s["applies_to"]) == {"skill", "spell"} for s in scoped)

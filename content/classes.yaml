@@ -50,14 +50,14 @@ arcanist:
   mana_multiplier: 1.5
 
 warlock:
-  spell_lines: [warlock]   # the spell lists it may learn from (spells.yaml `line`)
+  spell_lines: [arcanist, warlock]   # the spell lists it may learn from (spells.yaml `line`)
   description: ""
   side: chaos
-  caste: combat
   tier: advanced
+  caste: combat
   family: arcane
   archetype: wizard
-  grades: {STR: D, DEX: D, CON: D, INT: A, WIS: C, CHA: C}
+  grades: {CHA: C, CON: D, DEX: D, INT: A, STR: D, WIS: C}
   jobs: [knowledge, crime]
   wear: [right_hand, torso]
   weapons: [wand_rod, staff, focus]
@@ -66,18 +66,17 @@ warlock:
   mana_stat: INT
   mana_multiplier: 2
   training_cost: 40
-  prerequisites:            # an arcanist who has learned Flame Surge (combat caste)
-    classes: {arcanist: 8}
-
+  prerequisites:
+    classes: {arcanist: 10}
 voidweaver:
-  spell_lines: [warlock, voidweaver]   # the spell lists it may learn from (spells.yaml `line`)
+  spell_lines: [arcanist, warlock, voidweaver]   # the spell lists it may learn from (spells.yaml `line`)
   description: ""
   side: chaos
-  caste: combat
   tier: epic
+  caste: combat
   family: arcane
   archetype: wizard
-  grades: {STR: E, DEX: D, CON: D, INT: A, WIS: B, CHA: C}
+  grades: {CHA: C, CON: D, DEX: D, INT: A, STR: E, WIS: B}
   jobs: [knowledge]
   wear: [right_hand, torso]
   weapons: [wand_rod, staff, focus]
@@ -88,7 +87,6 @@ voidweaver:
   training_cost: 100
   prerequisites:
     classes: {warlock: 25}
-
 fighter:
   description: ""
   side: order
@@ -616,20 +614,10 @@ spellblade:
   caste: combat
   family: arcane
   archetype: wizard
-  grades:
-    STR: B
-    DEX: D
-    CON: D
-    INT: A
-    WIS: D
-    CHA: D
-  jobs:
-  - hunt
-  - knowledge
-  wear:
-  - right_hand
-  - torso
-  weapons: [wand_rod, staff, focus, light_martial, medium_martial]
+  grades: {CHA: D, CON: D, DEX: D, INT: A, STR: B, WIS: D}
+  jobs: [hunt, knowledge]
+  wear: [right_hand, left_hand, torso]
+  weapons: [light_martial, medium_martial, wand_rod, staff, focus]   # a blade first: it is the starting weapon (the first of the list), the focus is for the off hand
   armour: medium
   shields: []
   weapon_default: [light_martial, medium_martial]
@@ -637,9 +625,9 @@ spellblade:
   mana_multiplier: 2
   training_cost: 40
   prerequisites:
-    classes: {arcanist: 7}
+    classes: {arcanist: 10}
 runesmith:
-  spell_lines: [runesmith]   # the spell lists it may learn from (spells.yaml `line`)
+  spell_lines: [warder, runesmith]   # the spell lists it may learn from (spells.yaml `line`)
   description: ""
   tier: advanced
   caste: combat
@@ -662,7 +650,25 @@ runesmith:
   mana_multiplier: 2
   training_cost: 40
   prerequisites:
-    classes: {warder: 7}
+    classes: {warder: 10}
+rune_master:
+  spell_lines: [warder, runesmith, rune_master]   # the spell lists it may learn from (spells.yaml `line`)
+  description: ""
+  tier: epic
+  caste: combat
+  family: arcane
+  archetype: artificer
+  grades: {CHA: D, CON: D, DEX: D, INT: B, STR: D, WIS: A}
+  jobs: [knowledge]
+  wear: [right_hand, torso]
+  weapons: [wand_rod, staff, focus]
+  armour: clothing
+  shields: []
+  mana_stat: WIS
+  mana_multiplier: 2.5
+  training_cost: 100
+  prerequisites:
+    classes: {runesmith: 25}
 ward_knight:
   spell_lines: [warder, ward_knight]   # the spell lists it may learn from (spells.yaml `line`)
   description: ""
@@ -693,7 +699,7 @@ ward_knight:
   mana_multiplier: 1.5
   training_cost: 40
   prerequisites:
-    classes: {warder: 7}
+    classes: {warder: 10}
 illusionist:
   spell_lines: [illusionist, enchanter]   # the spell lists it may learn from (spells.yaml `line`)
   description: ""
@@ -720,9 +726,9 @@ illusionist:
   mana_multiplier: 2
   training_cost: 40
   prerequisites:
-    classes: {enchanter: 7}
+    classes: {enchanter: 10}
 spellbinder:
-  spell_lines: [illusionist, spellbinder]   # the spell lists it may learn from (spells.yaml `line`)
+  spell_lines: [enchanter, spellbinder]   # the spell lists it may learn from (spells.yaml `line`)
   description: ""
   side: chaos
   tier: advanced
@@ -746,33 +752,64 @@ spellbinder:
   mana_multiplier: 2
   training_cost: 40
   prerequisites:
-    classes: {enchanter: 7}
-archmage:
-  side: order
-  spell_lines: [arcanist, spellblade, archmage]   # the spell lists it may learn from (spells.yaml `line`)
+    classes: {enchanter: 10}
+phantasmist:
+  spell_lines: [enchanter, illusionist, phantasmist]   # the spell lists it may learn from (spells.yaml `line`)
   description: ""
+  side: chaos
   tier: epic
   caste: combat
   family: arcane
   archetype: wizard
-  grades:
-    STR: D
-    DEX: D
-    CON: D
-    INT: A
-    WIS: B
-    CHA: C
-  jobs:
-  - knowledge
-  wear: *id001
+  grades: {CHA: A, CON: D, DEX: D, INT: B, STR: D, WIS: D}
+  jobs: [knowledge, hide]
+  wear: [right_hand, torso]
+  weapons: [wand_rod, staff, focus]
+  armour: clothing
+  shields: []
+  mana_stat: INT
+  mana_multiplier: 2.5
+  training_cost: 100
+  prerequisites:
+    classes: {illusionist: 25}
+dominator:
+  spell_lines: [enchanter, spellbinder, dominator]   # the spell lists it may learn from (spells.yaml `line`)
+  description: ""
+  side: chaos
+  tier: epic
+  caste: combat
+  family: arcane
+  archetype: wizard
+  grades: {CHA: A, CON: D, DEX: D, INT: B, STR: D, WIS: D}
+  jobs: [knowledge]
+  wear: [right_hand, torso]
+  weapons: [wand_rod, staff, focus]
+  armour: clothing
+  shields: []
+  mana_stat: INT
+  mana_multiplier: 2.5
+  training_cost: 100
+  prerequisites:
+    classes: {spellbinder: 25}
+archmage:
+  spell_lines: [arcanist, archmage]   # the spell lists it may learn from (spells.yaml `line`)
+  description: ""
+  side: order
+  tier: epic
+  caste: combat
+  family: arcane
+  archetype: wizard
+  grades: {CHA: C, CON: D, DEX: D, INT: A, STR: D, WIS: B}
+  jobs: [knowledge]
+  wear: [right_hand, torso]
   weapons: [wand_rod, staff, focus]
   armour: clothing
   shields: []
   mana_stat: INT
   mana_multiplier: 3
   training_cost: 100
-  prerequisites:
-    classes: {spellblade: 25}
+  prerequisites: {}
+  prerequisites_any: {fire_mage: 25, ice_mage: 25, lightning_mage: 25}
 ward_sovereign:
   spell_lines: [warder, ward_knight, ward_sovereign]   # the spell lists it may learn from (spells.yaml `line`)
   description: ""
@@ -1602,3 +1639,22 @@ elementalist:
   training_cost: 100
   prerequisites: {}
   prerequisites_all: {fire_mage: 25, ice_mage: 25, lightning_mage: 25}
+runeblade:
+  spell_lines: [arcanist, spellblade, runeblade]   # the spell lists it may learn from (spells.yaml `line`)
+  description: ""
+  tier: epic
+  caste: combat
+  family: arcane
+  archetype: wizard
+  grades: {CHA: D, CON: C, DEX: D, INT: A, STR: B, WIS: C}
+  jobs: [hunt, knowledge]
+  wear: [right_hand, left_hand, torso]
+  weapons: [light_martial, medium_martial, wand_rod, staff, focus]   # a blade first: it is the starting weapon (the first of the list), the focus is for the off hand
+  armour: medium
+  shields: []
+  weapon_default: [light_martial, medium_martial]
+  mana_stat: INT
+  mana_multiplier: 2.5
+  training_cost: 100
+  prerequisites:
+    classes: {spellblade: 25}

@@ -145,19 +145,19 @@ def test_fire_and_poison_resistance_from_gear_are_taken_once(content):
 
 
 def test_fire_resistance_from_a_skill_and_from_gear_each_count_once(content):
-    # the ward knight's identity (6% fire) comes from a passive; a tunic's 5% from the gear: both are taken, neither twice
+    # the pyromancer's Fireproof (25% fire) comes from a passive; a tunic's 5% from the gear: both are taken, neither twice
     from worldgod.creation import build
-    world, person, _ = build(content, {"name": "T", "classes": ["ward_knight"], "level": 1})
+    world, person, _ = build(content, {"name": "T", "classes": ["pyromancer"], "level": 10})
     for g in [g for g in world.gear.values() if g.owner == person.id]:
         del world.gear[g.id]
     skill_only = combat.combatant_of_person(world, person)
-    assert skill_only.resist.get("fire") == pytest.approx(0.06) and skill_only.fire_resist == 0.0
+    assert skill_only.resist.get("fire") == pytest.approx(0.25) and skill_only.fire_resist == 0.0
     gear.make_item(world, person.region, "tunic", "iron", "E", owner=person.id).stowed = False
     both = combat.combatant_of_person(world, person)
-    assert both.fire_resist == pytest.approx(0.05) and both.resist.get("fire") == pytest.approx(0.06)
+    assert both.fire_resist == pytest.approx(0.05) and both.resist.get("fire") == pytest.approx(0.25)
     foe = Combatant(key="a", name="a", side="foes", hp=9, max_hp=9, attack=1, armour=0, speed=1)
     both.ward = 0.0
-    assert combat._after_defence(both, 100.0, "fire") == pytest.approx(combat._after_defence(foe, 100.0, "fire") * 0.94 * 0.95)
+    assert combat._after_defence(both, 100.0, "fire") == pytest.approx(combat._after_defence(foe, 100.0, "fire") * 0.75 * 0.95)
 
 
 def _plain(key, side, **extra):

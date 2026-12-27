@@ -54,9 +54,11 @@ def _payer(world, region_id: str, where: str):
 def _unit(world, content, person, item: str, where: str) -> float:
     """What one unit fetches the seller: the region's price, less the board's tax at the market, at the guild's share at the guild."""
     unit = spellbooks.sale_price(content, item) if spellbooks.parse(content, item) is not None else price(world, person.region, item)
+    from .skills import passive_total
+    more = 1.0 + passive_total(world, person, "haggle_sell")   # Haggler: what the seller sells fetches more
     if where == "guild":
-        return unit * content.config["guild"]["sell_share"]
-    return unit * (1.0 - board(content)["tax"])
+        return unit * content.config["guild"]["sell_share"] * more
+    return unit * (1.0 - board(content)["tax"]) * more
 
 
 def quote(world, content, person, item: str, where: str) -> tuple[float, float]:

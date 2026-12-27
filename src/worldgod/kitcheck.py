@@ -30,6 +30,8 @@ def _gives(content, categories: list[str], condition: str) -> bool:
         return any(cats[c]["kind"] == "focus" for c in categories if c in cats)
     if condition == "light_weapon":
         return any(c == "light_weapon" or cats[c].get("family") == "light_martial" for c in categories if c in cats)
+    if condition == "blade":
+        return any(c == "light_weapon" or cats[c].get("family") in ("light_martial", "medium_martial") for c in categories if c in cats)
     return True
 
 

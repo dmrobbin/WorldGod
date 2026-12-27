@@ -1080,180 +1080,192 @@ villager:
       persuade: 0.03
     class: villager
 warlock:
-  warlock_pact:
-    class: warlock
-    level: 1
-    kind: passive
-    gear: any
-    mp: 8
-    label: Warlock's Pact
-    description: +6% Critical Chance. 8 mana toggle.
-    effect:
-      crit_chance: 0.06
-    core_passive: true
-  corrupting_presence:
-    class: warlock
-    level: 12
-    kind: passive
-    gear: any
-    mp: 0
-    label: Corrupting Presence
-    description: +5% Dodge.
-    effect:
-      dodge: 0.05
-  dark_insight:
-    class: warlock
-    level: 32
-    kind: passive
-    gear: any
-    mp: 0
-    label: Dark Insight
-    description: +5% Void Damage.
-    effect:
-      void: 0.05
-  hex_luck:
-    class: warlock
-    level: 40
-    kind: passive
-    gear: any
-    mp: 0
-    label: Hex Luck
-    description: +8% Critical Damage.
-    effect:
-      crit_damage: 0.08
   warlock_spell_book:
     class: warlock
     role: core
-    level: 20
-    kind: passive
-    gear: any
-    mp: 0
-    label: Spell Book
-    description: Learn two spells from the warlock line. Each later book upgrade adds one more.
-    spell_picks: 2
-  warlock_spell_focus:
-    class: warlock
-    role: core
-    level: 24
-    kind: passive
-    gear: any
-    mp: 0
-    label: Spell Focus
-    description: Raises the power of one learned spell by 15%, up to three foci.
-    focus_picks: 1
-voidweaver:
-  voidweaver_resonance:
-    class: voidweaver
-    level: 2
-    kind: passive
-    gear: any
-    mp: 12
-    label: Voidweaver's Resonance
-    description: +12% Void Damage. 12 mana toggle.
-    effect:
-      void: 0.12
-    core_passive: true
-  void_veil:
-    class: voidweaver
-    level: 68
-    kind: passive
-    gear: any
-    mp: 0
-    label: Void Step
-    description: +8% Dodge.
-    effect:
-      dodge: 0.08
-  voidweaver_spell_book:
-    class: voidweaver
-    role: core
-    level: 44
-    kind: passive
-    gear: any
-    mp: 0
-    label: Spell Book
-    description: Learn two spells from the voidweaver line. Each later book upgrade adds one more.
-    spell_picks: 2
-  voidweaver_spell_focus:
-    class: voidweaver
-    role: core
-    level: 48
-    kind: passive
-    gear: any
-    mp: 0
-    label: Spell Focus
-    description: Raises the power of one learned spell by 15%, up to three foci.
-    focus_picks: 1
-warder:
-  warders_vigil:
-    class: warder
     level: 1
     kind: passive
     gear: any
     mp: 0
-    label: Warder's Vigil
-    description: +5% Ward.
-    effect:
-      ward: 0.05
-  rune_ward:
-    class: warder
-    level: 6
+    label: Warlock Spell Book
+    description: Learn two Warlock spells.
+    spell_picks: 2
+  dark_pact:
+    class: warlock
+    role: core
+    level: 1
     kind: passive
     gear: any
     mp: 0
-    label: Glyph Ward
-    description: +5% Defence.
+    label: Dark Pact
+    description: +10% void and necrotic damage.
     effect:
-      defence: 0.05
-  wardens_patience:
-    class: warder
-    level: 10
+      void_bonus: 0.1
+      necrotic_bonus: 0.1
+  lingering_curse:
+    class: warlock
+    role: core
+    level: 8
     kind: passive
     gear: any
     mp: 0
-    label: Warden's Patience
-    description: +4% Ward.
+    label: Lingering Curse
+    description: Weaken, vulnerable, slow, blind, root, fear, silence, charm, mark, poison, bleed and burn you inflict last 1 turn longer.
     effect:
-      ward: 0.04
-  stone_skin:
-    class: warder
+      debuff_longer: 1
+  corrupting_presence:
+    class: warlock
+    role: core
     level: 15
     kind: passive
     gear: any
     mp: 0
-    label: Tempered Hide
-    description: +5% Defence.
+    label: Corrupting Presence
+    description: +5% dodge.
     effect:
-      defence: 0.05
-  warding_circle:
-    class: warder
-    level: 18
+      dodge: 0.05
+  hex_luck:
+    class: warlock
+    level: 22
     kind: passive
     gear: any
     mp: 0
-    label: Shielding Presence
-    description: +6% Ward.
+    label: Hex Luck
+    description: +8% critical damage against enemies that carry a debuff.
     effect:
-      ward: 0.06
-  arcane_steadiness:
-    class: warder
+      crit_damage: 0.08
+    foe_has: [stun, bleed, burn, poison, slow, weaken, vulnerable, fear, charm, silence, blind, mark, root, freeze, shock]
+  feast_of_misery:
+    class: warlock
+    level: 30
+    kind: passive
+    gear: any
+    mp: 0
+    label: Feast of Misery
+    description: Your spells do 5% more damage for each debuff on the target.
+    effect:
+      misery: 0.05
+voidweaver:
+  voidweaver_spell_book:
+    class: voidweaver
+    role: core
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Voidweaver Spell Book
+    description: Learn two Voidweaver spells.
+    spell_picks: 2
+  voidweaver_resonance:
+    class: voidweaver
+    role: core
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Voidweaver Resonance
+    description: +20% void damage.
+    effect:
+      void_bonus: 0.2
+  void_step:
+    class: voidweaver
+    role: core
+    level: 10
+    kind: passive
+    gear: any
+    mp: 0
+    label: Void Step
+    description: +8% dodge.
+    effect:
+      dodge: 0.08
+  entropy:
+    class: voidweaver
+    role: core
     level: 20
     kind: passive
     gear: any
     mp: 0
-    label: Arcane Steadiness
-    description: +4% Dodge.
+    label: Entropy
+    description: Your void spells ignore 15% of the target's ward.
     effect:
-      dodge: 0.04
-  warder_spell_book:
-    class: warder
-    role: core
-    level: 3
+      ward_pierce: 0.15
+  hungering_void:
+    class: voidweaver
+    level: 35
     kind: passive
     gear: any
     mp: 0
-    label: Spell Book
-    description: Learn two spells from the warder line. Each later book upgrade adds one more.
+    label: Hungering Void
+    description: Void damage you deal heals you for 10% of the damage dealt.
+    effect:
+      lifesteal: 0.1
+    types: [void]
+  unravel:
+    class: voidweaver
+    level: 50
+    kind: passive
+    gear: any
+    mp: 0
+    label: Unravel
+    description: +20% critical damage with void spells.
+    effect:
+      crit_damage: 0.2
+    applies_to: [spell]
+    types: [void]
+  event_horizon:
+    class: voidweaver
+    level: 100
+    kind: active
+    gear: any
+    mp: 35
+    label: Event Horizon
+    description: Hits all enemies for void damage based on 7x Intelligence. Each enemy hit is afraid for 2 turns and loses its shield, haste, regenerate, guard and every attack, armour, ward, dodge, hit, crit, block and resist bonus. Costs 35 mana.
+    ability: event_horizon
+    action: event_horizon
+warder:
+  warder_spell_book:
+    class: warder
+    role: core
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Warder Spell Book
+    description: Learn two Warder spells.
     spell_picks: 2
+  warders_vigil:
+    class: warder
+    role: core
+    level: 2
+    kind: passive
+    gear: any
+    mp: 0
+    label: Warder's Vigil
+    description: +5% ward.
+    effect:
+      ward: 0.05
+  steady_wards:
+    class: warder
+    role: core
+    level: 5
+    kind: passive
+    gear: any
+    mp: 0
+    label: Steady Wards
+    description: The shields you give absorb 15% more.
+    effect:
+      shield_bonus: 0.15
+  interpose:
+    class: warder
+    role: core
+    level: 9
+    kind: passive
+    gear: any
+    mp: 0
+    label: Interpose
+    description: Once each fight, you take a blow that would fell an ally.
+    effect:
+      interpose: 1
   warder_spell_focus:
     class: warder
     role: core
@@ -1262,79 +1274,64 @@ warder:
     gear: any
     mp: 0
     label: Spell Focus
-    description: Raises the power of one learned spell by 15%, up to three foci.
+    description: +15% power to one learned spell, up to three.
     focus_picks: 1
-enchanter:
-  enchanters_hymn:
-    class: enchanter
-    level: 1
-    kind: passive
-    gear: any
-    mp: 0
-    label: "Hymnist's Voice"
-    description: +4% Persuade.
-    effect:
-      persuade: 0.04
-  charm_script:
-    class: enchanter
-    level: 6
-    kind: passive
-    gear: any
-    mp: 0
-    label: Charm Script
-    description: +3% Recruit.
-    effect:
-      recruit: 0.03
-  honeyed_tongue:
-    class: enchanter
-    level: 10
-    kind: passive
-    gear: any
-    mp: 0
-    label: Honeyed Tongue
-    description: +4% Persuade.
-    effect:
-      persuade: 0.04
-  sweet_offer:
-    class: enchanter
+  shielding_presence:
+    class: warder
     level: 15
     kind: passive
     gear: any
     mp: 0
-    label: Sweet Talk
-    description: +4% Recruit.
+    label: Shielding Presence
+    description: The other allies in your row take 5% less damage.
     effect:
-      recruit: 0.04
-  charm_bond:
-    class: enchanter
-    level: 18
-    kind: passive
-    gear: any
-    mp: 0
-    label: Charm Bond
-    description: +5% Persuade.
-    effect:
-      persuade: 0.05
-  glamour:
-    class: enchanter
-    level: 20
-    kind: passive
-    gear: any
-    mp: 0
-    label: Glamour
-    description: +4% Dodge.
-    effect:
-      dodge: 0.04
+      circle: 0.05
+enchanter:
   enchanter_spell_book:
     class: enchanter
     role: core
-    level: 3
+    level: 1
     kind: passive
     gear: any
     mp: 0
-    label: Spell Book
-    description: Learn two spells from the enchanter line. Each later book upgrade adds one more.
+    label: Enchanter Spell Book
+    description: Learn two Enchanter spells.
     spell_picks: 2
+  silver_voice:
+    class: enchanter
+    role: core
+    level: 2
+    kind: passive
+    gear: any
+    mp: 0
+    label: Silver Voice
+    description: +5% persuade and +5% recruit.
+    effect:
+      persuade: 0.05
+      recruit: 0.05
+  lingering_song:
+    class: enchanter
+    role: core
+    level: 5
+    kind: passive
+    gear: any
+    mp: 0
+    label: Lingering Song
+    description: The buffs you give last 1 turn longer.
+    effect:
+      buff_longer: 1
+  haggler:
+    class: enchanter
+    role: core
+    level: 9
+    kind: passive
+    gear: any
+    mp: 0
+    label: Haggler
+    description: You buy for 5% less and sell for 5% more.
+    effect:
+      haggle_buy: 0.05
+      haggle_sell: 0.05
   enchanter_spell_focus:
     class: enchanter
     role: core
@@ -1343,622 +1340,778 @@ enchanter:
     gear: any
     mp: 0
     label: Spell Focus
-    description: Raises the power of one learned spell by 15%, up to three foci.
+    description: +15% power to one learned spell, up to three.
     focus_picks: 1
+  encore:
+    class: enchanter
+    level: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Encore
+    description: A spell that buffs all your allies has a 15% chance to cost no mana.
+    effect:
+      encore: 0.15
 spellblade:
-  blade_and_spell:
+  spellblade_spell_book:
     class: spellblade
+    role: core
     level: 1
     kind: passive
     gear: any
     mp: 0
-    label: Blade And Spell
-    description: +6% Attack.
+    label: Spellblade Spell Book
+    description: Learn two Spellblade spells.
+    spell_picks: 2
+  blade_and_spell:
+    class: spellblade
+    role: core
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Blade and Spell
+    description: +6% attack with skills and spells.
     effect:
       attack: 0.06
-    core_passive: true
+    applies_to: [skill, spell]
   spell_edge:
     class: spellblade
-    level: 13
+    role: core
+    level: 8
     kind: passive
     gear: any
     mp: 0
     label: Spell Edge
-    description: +5% Critical Chance.
+    description: +5% critical chance with skills.
     effect:
       crit_chance: 0.05
+    applies_to: [skill]
   arcane_sense:
     class: spellblade
-    level: 10
+    role: core
+    level: 15
     kind: passive
     gear: any
     mp: 0
     label: Arcane Sense
-    description: +4% Dodge.
+    description: +5% dodge.
     effect:
-      dodge: 0.04
-  blade_ward:
+      dodge: 0.05
+  spell_steel:
     class: spellblade
-    level: 16
+    level: 22
     kind: passive
-    gear: any
+    gear: blade
     mp: 0
-    label: Blade Ward
-    description: +5% Ward.
+    label: Spell Steel
+    description: +5% ward. Needs a light weapon or a medium weapon.
     effect:
       ward: 0.05
-  twin_strike:
-    class: spellblade
-    level: 23
-    kind: passive
-    gear: any
-    mp: 0
-    label: Twin Strike
-    description: +6% Critical Damage.
-    effect:
-      crit_damage: 0.06
-  spell_steel:
+  twin_cast:
     class: spellblade
     level: 30
     kind: passive
     gear: any
     mp: 0
-    label: Spell Steel
-    description: +5% Dodge.
+    label: Twin Cast
+    description: A blade skill used right after a spell costs 20% less mana.
     effect:
-      dodge: 0.05
-  storm_brand:
-    class: spellblade
-    level: 27
-    kind: passive
-    gear: any
-    mp: 0
-    label: Storm Brand
-    description: +6% Lightning Damage.
-    effect:
-      lightning: 0.06
-    choice: spellblade_27
-  arcane_brand:
-    class: spellblade
-    level: 27
-    kind: passive
-    gear: any
-    mp: 0
-    label: Arcane Brand
-    description: +6% Arcane Spell Power.
-    effect:
-      arcane: 0.06
-    choice: spellblade_27
-  spellblade_spell_book:
+      twin_cast: 0.2
+  quick_cut:
     class: spellblade
     role: core
-    level: 20
-    kind: passive
+    level: 1
+    kind: active
     gear: any
-    mp: 0
-    label: Spell Book
-    description: Learn two spells from the spellblade line. Each later book upgrade adds one more.
-    spell_picks: 2
-  spellblade_spell_focus:
+    mp: 2
+    label: Quick Cut
+    description: Hits one enemy for slashing damage equal to 90% of your basic blow. You act sooner next turn. Needs a light weapon or a medium weapon. Costs 2 mana.
+    ability: quick_cut
+    action: quick_cut
+  flash_lunge:
     class: spellblade
     role: core
-    level: 27
-    kind: passive
+    level: 5
+    kind: active
     gear: any
-    mp: 0
-    label: Spell Focus
-    description: Raises the power of one learned spell by 15%, up to three foci.
-    focus_picks: 1
+    mp: 3
+    label: Flash Lunge
+    description: Hits one enemy for piercing damage equal to 120% of your basic blow, with +15% hit chance. Needs a light weapon or a medium weapon. Costs 3 mana.
+    ability: flash_lunge
+    action: flash_lunge
+  blade_riposte:
+    class: spellblade
+    level: 12
+    kind: active
+    gear: any
+    mp: 3
+    label: Blade Riposte
+    description: For 2 turns, the next melee blow aimed at you is answered with a counter for 150% of your basic blow. Needs a light weapon or a medium weapon. Costs 3 mana.
+    ability: blade_riposte
+    action: blade_riposte
+    requires_weapon: [light_martial, medium_martial]
+  disarming_strike:
+    class: spellblade
+    level: 18
+    kind: active
+    gear: any
+    mp: 3
+    label: Disarming Strike
+    description: Hits one enemy for slashing damage equal to 100% of your basic blow. The target deals 20% less damage for 2 turns. Needs a light weapon or a medium weapon. Costs 3 mana.
+    ability: disarming_strike
+    action: disarming_strike
+  whirling_edge:
+    class: spellblade
+    level: 25
+    kind: active
+    gear: any
+    mp: 5
+    label: Whirling Edge
+    description: Hits all enemies for slashing damage equal to 70% of your basic blow. Needs a light weapon or a medium weapon. Costs 5 mana.
+    ability: whirling_edge
+    action: whirling_edge
 runesmith:
-  enchant_runesmith:
+  runesmith_spell_book:
     class: runesmith
-    level: 6
-    kind: active
-    gear: any
-    mp: 0
-    label: Enchant
-    description: "Imbues a piece of gear with a brood buff, drawn from brood essence. One enchantment per piece, for good."
-    action: enchant
-  enhance_runesmith:
-    class: runesmith
-    level: 4
-    kind: active
-    gear: any
-    mp: 0
-    label: Enhance
-    description: "Works gold into a piece of gear, raising its enhancement by one. Each attempt costs coin and can fail, losing the coin."
-    action: enhance
-  runecraft:
-    class: runesmith
+    role: core
     level: 1
     kind: passive
     gear: any
     mp: 0
-    label: Runecraft
-    description: +8% Ward.
-    effect:
-      ward: 0.08
-    core_passive: true
-  rune_resolve:
+    label: Runesmith Spell Book
+    description: Learn two Runesmith spells.
+    spell_picks: 2
+  enhance_runesmith:
     class: runesmith
-    level: 13
-    kind: passive
+    role: core
+    level: 1
+    kind: active
     gear: any
     mp: 0
-    label: Rune Resolve
-    description: +4% Defence.
-    effect:
-      defence: 0.04
-  rune_patience:
+    label: Enhance
+    description: Works gold into a piece of gear, raising its enhancement by one. Each attempt costs coin and can fail, losing the coin.
+    action: enhance
+  enchant_runesmith:
     class: runesmith
+    role: core
+    level: 4
+    kind: active
+    gear: any
+    mp: 0
+    label: Enchant
+    description: Imbues a piece of gear with a brood buff, drawn from brood essence. One enchantment per piece, for good.
+    action: enchant
+  steady_chisel:
+    class: runesmith
+    role: core
     level: 10
     kind: passive
     gear: any
     mp: 0
-    label: Rune Patience
-    description: +4% Ward.
+    label: Steady Chisel
+    description: The enhance attempts you work fail 15% less often.
     effect:
-      ward: 0.04
-  carved_wards:
+      enhance_fail_less: 0.15
+  essence_thrift:
     class: runesmith
-    level: 16
+    level: 18
     kind: passive
     gear: any
     mp: 0
-    label: Carved Wards
-    description: +4% Defence.
+    label: Essence Thrift
+    description: Each enchantment you work has a 25% chance to use no essence.
     effect:
-      defence: 0.04
-  rune_surge:
+      essence_thrift: 0.25
+  deep_enchant:
     class: runesmith
-    level: 23
+    level: 25
     kind: passive
     gear: any
     mp: 0
-    label: Rune Surge
-    description: +5% Ward.
+    label: Deep Enchant
+    description: The enchantments you make are 20% stronger.
     effect:
-      ward: 0.05
-  master_rune:
+      enchant_strength: 0.2
+  masters_mark:
     class: runesmith
     level: 30
     kind: passive
     gear: any
     mp: 0
-    label: Master Rune
-    description: +6% Ward.
+    label: Master's Mark
+    description: Gear you have worked sells for 20% more.
     effect:
-      ward: 0.06
-  runesmith_spell_book:
-    class: runesmith
+      worked_value: 0.2
+rune_master:
+  rune_master_spell_book:
+    class: rune_master
+    role: core
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Rune Master Spell Book
+    description: Learn two Rune Master spells.
+    spell_picks: 2
+  greater_enhance:
+    class: rune_master
+    role: core
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Greater Enhance
+    description: A successful enhance you work has a 25% chance to add two levels.
+    effect:
+      enhance_double: 0.25
+  empowered_enchantments:
+    class: rune_master
+    role: core
+    level: 10
+    kind: passive
+    gear: any
+    mp: 0
+    label: Empowered Enchantments
+    description: The enchantments on the gear you wear are 25% stronger.
+    effect:
+      enchant_wearer: 0.25
+  flawless_work:
+    class: rune_master
     role: core
     level: 20
     kind: passive
     gear: any
     mp: 0
-    label: Spell Book
-    description: Learn two spells from the runesmith line. Each later book upgrade adds one more.
-    spell_picks: 2
-  runesmith_spell_focus:
-    class: runesmith
-    role: core
-    level: 27
+    label: Flawless Work
+    description: The coin of an enhance you work that fails is returned to its owner.
+    effect:
+      enhance_refund: 1
+  living_enchant:
+    class: rune_master
+    level: 35
     kind: passive
     gear: any
     mp: 0
-    label: Spell Focus
-    description: Raises the power of one learned spell by 15%, up to three foci.
-    focus_picks: 1
+    label: Living Enchant
+    description: The enchantments on the gear you wear grow 0.5% stronger for each of your levels.
+    effect:
+      living_enchant: 0.005
+  masterwork:
+    class: rune_master
+    level: 100
+    kind: active
+    gear: any
+    mp: 0
+    label: Masterwork
+    description: Once a week, raises one piece of your own gear by one grade.
+    action: masterwork
 ward_knight:
+  ward_knight_spell_book:
+    class: ward_knight
+    role: core
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Ward Knight Spell Book
+    description: Learn two Ward Knight spells.
+    spell_picks: 2
   wardens_oath:
     class: ward_knight
+    role: core
     level: 1
     kind: passive
     gear: shield
     mp: 0
     label: Warden's Oath
-    description: +8% Defence. Needs a shield.
+    description: +8% armour. Needs a shield.
     effect:
-      defence: 0.08
-    core_passive: true
-  ward_bulwark:
+      armour: 0.08
+  warding_bash:
     class: ward_knight
-    level: 13
+    level: 1
+    kind: active
+    gear: shield
+    mp: 3
+    label: Warding Bash
+    description: Hits one enemy for bludgeoning damage equal to 100% of your basic blow. The target is stunned for 1 turn. Needs a shield. Needs a medium weapon. Costs 3 mana.
+    ability: warding_bash
+    action: warding_bash
+  spellguard:
+    class: ward_knight
+    role: core
+    level: 8
     kind: passive
     gear: any
     mp: 0
-    label: Ward Bulwark
-    description: +5% Ward.
+    label: Spellguard
+    description: You take 15% less damage from spells.
     effect:
-      ward: 0.05
-  shield_of_faith:
+      resist: 0.15
+    applies_to: [spell]
+  bulwark_strike:
     class: ward_knight
-    level: 16
+    level: 10
+    kind: active
+    gear: shield
+    mp: 4
+    label: Bulwark Strike
+    description: Hits one enemy for force damage equal to 120% of your basic blow. You gain +20% armour for 2 turns. Needs a shield. Costs 4 mana.
+    ability: bulwark_strike
+    action: bulwark_strike
+  retribution_ward:
+    class: ward_knight
+    role: core
+    level: 15
     kind: passive
     gear: any
     mp: 0
-    label: Shield Of Faith
-    description: +5% Defence.
+    label: Retribution Ward
+    description: 20% of the damage your ward takes off a spell is sent back at its caster.
     effect:
-      defence: 0.05
-  ward_rampart:
+      ward_reflect: 0.2
+  warding_charge:
     class: ward_knight
-    level: 23
+    level: 18
+    kind: active
+    gear: shield
+    mp: 3
+    label: Warding Charge
+    description: Hits one enemy for bludgeoning damage equal to 90% of your basic blow. Enemies must attack you for 2 turns. Needs a shield. Needs a medium weapon. Costs 3 mana.
+    ability: warding_charge
+    action: warding_charge
+  bastion:
+    class: ward_knight
+    level: 22
     kind: passive
     gear: any
     mp: 0
-    label: Ward Rampart
-    description: +5% Ward.
+    label: Bastion
+    description: While you hold a taunt, enemies deal 10% less damage.
     effect:
-      ward: 0.05
-  bastion_oath:
-    class: ward_knight
-    level: 27
-    kind: passive
-    gear: any
-    mp: 0
-    label: Bastion Oath
-    description: +5% Defence.
-    effect:
-      defence: 0.05
+      bastion: 0.1
   steadfast:
     class: ward_knight
-    level: 33
-    kind: passive
-    gear: any
-    mp: 0
-    label: Steadfast
-    description: +5% Dodge.
-    effect:
-      dodge: 0.05
-  ward_knight_spell_book:
-    class: ward_knight
-    role: core
-    level: 20
-    kind: passive
-    gear: any
-    mp: 0
-    label: Spell Book
-    description: Learn two spells from the ward knight line. Each later book upgrade adds one more.
-    spell_picks: 2
-  ward_knight_spell_focus:
-    class: ward_knight
-    role: core
     level: 30
     kind: passive
     gear: any
     mp: 0
-    label: Spell Focus
-    description: Raises the power of one learned spell by 15%, up to three foci.
-    focus_picks: 1
+    label: Steadfast
+    description: You cannot be stunned or made to act later.
+    effect:
+      steadfast: 1
 illusionist:
-  veil_of_images:
+  illusionist_spell_book:
     class: illusionist
+    role: core
     level: 1
     kind: passive
     gear: any
     mp: 0
-    label: Veil Of Images
-    description: +5% Defence.
-    effect:
-      defence: 0.05
-    core_passive: true
-  phantasm:
+    label: Illusionist Spell Book
+    description: Learn two Illusionist spells.
+    spell_picks: 2
+  veil_of_images:
     class: illusionist
-    level: 13
+    role: core
+    level: 1
     kind: passive
     gear: any
     mp: 0
-    label: Phantasm
-    description: +5% Persuade.
+    label: Veil of Images
+    description: +8% dodge.
     effect:
-      persuade: 0.05
+      dodge: 0.08
   mirror_image:
     class: illusionist
+    role: core
     level: 10
     kind: passive
     gear: any
     mp: 0
     label: Unnoticed
-    description: +5% Dodge.
+    description: Foes choose you last while another ally stands.
     effect:
-      dodge: 0.05
-  shimmer:
+      unnoticed: 1
+  phantasm:
     class: illusionist
-    level: 16
+    role: core
+    level: 18
     kind: passive
     gear: any
     mp: 0
-    label: Shimmer
-    description: +4% Persuade.
+    label: Phantasm
+    description: The blindness and fear you inflict last 1 turn longer.
     effect:
-      persuade: 0.04
+      blind_longer: 1
+      fear_longer: 1
   false_path:
     class: illusionist
-    level: 23
+    level: 25
     kind: passive
     gear: any
     mp: 0
     label: Misdirection
-    description: +6% Dodge.
+    description: A foe that misses you is confused for 1 turn.
     effect:
-      dodge: 0.06
-  grand_illusion:
-    class: illusionist
-    level: 30
-    kind: passive
-    gear: any
-    mp: 0
-    label: Grand Illusion
-    description: +5% Persuade.
-    effect:
-      persuade: 0.05
-  illusionist_spell_book:
-    class: illusionist
-    role: core
-    level: 20
-    kind: passive
-    gear: any
-    mp: 0
-    label: Spell Book
-    description: Learn two spells from the illusionist line. Each later book upgrade adds one more.
-    spell_picks: 2
-  illusionist_spell_focus:
-    class: illusionist
-    role: core
-    level: 27
-    kind: passive
-    gear: any
-    mp: 0
-    label: Spell Focus
-    description: Raises the power of one learned spell by 15%, up to three foci.
-    focus_picks: 1
+      confuse_on_miss: 1
 spellbinder:
+  spellbinder_spell_book:
+    class: spellbinder
+    role: core
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Spellbinder Spell Book
+    description: Learn two Spellbinder spells.
+    spell_picks: 2
   binding_word:
     class: spellbinder
+    role: core
     level: 1
     kind: passive
     gear: any
     mp: 0
     label: Tightened Bonds
-    description: +5% Recruit.
+    description: The silence and roots you inflict last 1 turn longer.
     effect:
-      recruit: 0.05
-    core_passive: true
+      silence_longer: 1
+      root_longer: 1
   iron_tongue:
     class: spellbinder
-    level: 13
-    kind: passive
-    gear: any
-    mp: 0
-    label: Iron Tongue
-    description: +5% Persuade.
-    effect:
-      persuade: 0.05
-  binding_oath:
-    class: spellbinder
+    role: core
     level: 10
     kind: passive
     gear: any
     mp: 0
-    label: Binding Oath
-    description: +4% Recruit.
+    label: Iron Tongue
+    description: +8% persuade and +8% recruit.
     effect:
-      recruit: 0.04
+      persuade: 0.08
+      recruit: 0.08
   silver_chains:
     class: spellbinder
-    level: 16
+    role: core
+    level: 18
     kind: passive
     gear: any
     mp: 0
-    label: Silver Tongue
-    description: +4% Persuade.
+    label: Rending Chains
+    description: Rooted foes take 10% more damage.
     effect:
-      persuade: 0.04
-  binding_pact:
-    class: spellbinder
-    level: 23
-    kind: passive
-    gear: any
-    mp: 0
-    label: Pledge Keeper
-    description: +5% Recruit.
-    effect:
-      recruit: 0.05
+      root_exposed: 0.1
   master_binding:
     class: spellbinder
-    level: 30
+    level: 25
     kind: passive
     gear: any
     mp: 0
     label: Master Binding
-    description: +5% Persuade.
+    description: Your control spells are 15% more likely to land.
     effect:
-      persuade: 0.05
-  spellbinder_spell_book:
-    class: spellbinder
+      control_land: 0.15
+phantasmist:
+  phantasmist_spell_book:
+    class: phantasmist
+    role: core
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Phantasmist Spell Book
+    description: Learn two Phantasmist spells.
+    spell_picks: 2
+  master_of_illusion:
+    class: phantasmist
+    role: core
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Master of Illusion
+    description: +15% dodge.
+    effect:
+      dodge: 0.15
+  nightmare:
+    class: phantasmist
+    role: core
+    level: 10
+    kind: passive
+    gear: any
+    mp: 0
+    label: Nightmare
+    description: Frightened foes take 15% more damage.
+    effect:
+      fear_exposed: 0.15
+  shifting_shadows:
+    class: phantasmist
     role: core
     level: 20
     kind: passive
     gear: any
     mp: 0
-    label: Spell Book
-    description: Learn two spells from the spellbinder line. Each later book upgrade adds one more.
-    spell_picks: 2
-  spellbinder_spell_focus:
-    class: spellbinder
-    role: core
-    level: 27
+    label: Shifting Shadows
+    description: A blow that misses you or an ally has a 20% chance to blind its attacker.
+    effect:
+      miss_blind: 0.2
+  hall_of_mirrors:
+    class: phantasmist
+    level: 35
     kind: passive
     gear: any
     mp: 0
-    label: Spell Focus
-    description: Raises the power of one learned spell by 15%, up to three foci.
-    focus_picks: 1
+    label: Hall of Mirrors
+    description: Mirror Image makes two copies.
+    effect:
+      mirror_copies: 1
+  waking_dream:
+    class: phantasmist
+    level: 100
+    kind: active
+    gear: any
+    mp: 40
+    label: Waking Dream
+    description: All enemies are frightened and blinded for 2 turns. Costs 40 mana.
+    ability: waking_dream
+    action: waking_dream
+dominator:
+  dominator_spell_book:
+    class: dominator
+    role: core
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Dominator Spell Book
+    description: Learn two Dominator spells.
+    spell_picks: 2
+  domination:
+    class: dominator
+    role: core
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Domination
+    description: The charm you inflict lasts 1 turn longer.
+    effect:
+      charm_longer: 1
+  will_breaker:
+    class: dominator
+    role: core
+    level: 10
+    kind: passive
+    gear: any
+    mp: 0
+    label: Will Breaker
+    description: Foes held by stun, freeze, charm, fear, root, silence or blindness take 15% more damage.
+    effect:
+      control_exposed: 0.15
+  commanding_presence:
+    class: dominator
+    role: core
+    level: 20
+    kind: passive
+    gear: any
+    mp: 0
+    label: Commanding Presence
+    description: +10% persuade and +10% recruit. Recruits ask 10% less pay of the realm.
+    effect:
+      persuade: 0.1
+      recruit: 0.1
+      recruit_terms: 0.1
+  shackled_mind:
+    class: dominator
+    level: 35
+    kind: passive
+    gear: any
+    mp: 0
+    label: Shackled Mind
+    description: A charmed foe you hurt has a 50% chance to stay charmed.
+    effect:
+      charm_hold: 0.5
+  absolute_command:
+    class: dominator
+    level: 100
+    kind: active
+    gear: any
+    mp: 40
+    label: Absolute Command
+    description: Charms every enemy below 50% of its hit points for 2 turns. Costs 40 mana.
+    ability: absolute_command
+    action: absolute_command
 archmage:
+  archmage_spell_book:
+    class: archmage
+    role: core
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Archmage Spell Book
+    description: Learn two spells from the Arcanist and Archmage lists.
+    spell_picks: 2
   arcane_mastery:
     class: archmage
-    level: 2
+    role: core
+    level: 1
     kind: passive
     gear: any
     mp: 0
     label: Arcane Mastery
-    description: +10% Arcane Spell Power.
+    description: +20% arcane damage.
     effect:
-      arcane: 0.1
-    core_passive: true
-  spell_storm:
-    class: archmage
-    level: 52
-    kind: passive
-    gear: any
-    mp: 0
-    label: Spell Storm
-    description: +8% Lightning Damage.
-    effect:
-      lightning: 0.08
+      arcane_bonus: 0.2
   mana_sea:
     class: archmage
-    level: 40
+    role: core
+    level: 10
     kind: passive
     gear: any
     mp: 0
     label: Mana Sea
-    description: +6% Critical Chance.
+    description: +25% maximum mana.
     effect:
-      crit_chance: 0.06
+      mana_bonus: 0.25
   runic_mastery:
     class: archmage
-    level: 48
+    role: core
+    level: 20
     kind: passive
     gear: any
     mp: 0
     label: Runic Mastery
-    description: +6% Ward.
+    description: +10% ward.
     effect:
-      ward: 0.06
+      ward: 0.1
   spell_weaving:
     class: archmage
-    level: 56
+    level: 35
     kind: passive
     gear: any
     mp: 0
     label: Spell Weaving
-    description: +5% Arcane Spell Power.
+    description: Every third spell you cast in a fight costs no mana.
     effect:
-      arcane: 0.05
+      weaving: 3
   ascendant:
     class: archmage
-    level: 68
+    level: 50
     kind: passive
     gear: any
     mp: 0
     label: Ascendant
-    description: +10% Critical Damage.
+    description: +15% critical damage with spells.
     effect:
-      crit_damage: 0.1
-  archmage_spell_book:
+      crit_damage: 0.15
+    applies_to: [spell]
+  unmaking:
     class: archmage
-    role: core
-    level: 60
-    kind: passive
+    level: 100
+    kind: active
     gear: any
-    mp: 0
-    label: Spell Book
-    description: Learn two spells from the archmage line. Each later book upgrade adds one more.
-    spell_picks: 2
-  archmage_spell_focus:
-    class: archmage
-    role: core
-    level: 64
-    kind: passive
-    gear: any
-    mp: 0
-    label: Spell Focus
-    description: Raises the power of one learned spell by 15%, up to three foci.
-    focus_picks: 1
+    mp: 30
+    label: Unmaking
+    description: Hits one enemy for arcane damage based on 9x Intelligence. Ignores resistance. Costs 30 mana.
+    ability: unmaking
+    action: unmaking
 ward_sovereign:
-  sovereign_ward:
+  ward_sovereign_spell_book:
     class: ward_sovereign
-    level: 2
+    role: core
+    level: 1
     kind: passive
     gear: any
     mp: 0
-    label: Sovereign Guard
-    description: +10% Defence.
-    effect:
-      defence: 0.1
-    core_passive: true
-  ward_mastery:
-    class: ward_sovereign
-    level: 52
-    kind: passive
-    gear: any
-    mp: 0
-    label: Ward Mastery
-    description: +8% Ward.
-    effect:
-      ward: 0.08
+    label: Ward Sovereign Spell Book
+    description: Learn two Ward Sovereign spells.
+    spell_picks: 2
   sovereign_bulwark:
     class: ward_sovereign
-    level: 44
+    role: core
+    level: 1
     kind: passive
     gear: any
     mp: 0
     label: Sovereign Bulwark
-    description: +6% Defence.
+    description: +15% ward and +15% armour.
     effect:
-      defence: 0.06
-  warding_law:
+      ward: 0.15
+      armour: 0.15
+  sovereign_bash:
     class: ward_sovereign
-    level: 48
-    kind: passive
-    gear: any
-    mp: 0
-    label: Warding Law
-    description: +6% Ward.
-    effect:
-      ward: 0.06
-  steadfast_realm:
-    class: ward_sovereign
-    level: 56
-    kind: passive
-    gear: any
-    mp: 0
-    label: Steadfast Realm
-    description: +5% Dodge.
-    effect:
-      dodge: 0.05
-  ward_eternal:
-    class: ward_sovereign
-    level: 68
-    kind: passive
-    gear: any
-    mp: 0
-    label: Ward Eternal
-    description: +6% Ward.
-    effect:
-      ward: 0.06
-  ward_sovereign_spell_book:
+    level: 1
+    kind: active
+    gear: shield
+    mp: 6
+    label: Sovereign Bash
+    description: Hits one enemy for bludgeoning damage equal to 150% of your basic blow. The target is stunned for 1 turn. Needs a shield. Needs a medium weapon. Costs 6 mana.
+    ability: sovereign_bash
+    action: sovereign_bash
+  aegis_aura:
     class: ward_sovereign
     role: core
-    level: 60
+    level: 10
     kind: passive
     gear: any
     mp: 0
-    label: Spell Book
-    description: Learn two spells from the ward sovereign line. Each later book upgrade adds one more.
-    spell_picks: 2
-  ward_sovereign_spell_focus:
+    label: Aegis Aura
+    description: Your whole party takes 8% less damage.
+    effect:
+      aegis_aura: 0.08
+  unbreakable_frame:
     class: ward_sovereign
     role: core
-    level: 64
+    level: 20
     kind: passive
     gear: any
     mp: 0
-    label: Spell Focus
-    description: Raises the power of one learned spell by 15%, up to three foci.
-    focus_picks: 1
+    label: Unbreakable Frame
+    description: +25% maximum hit points.
+    effect:
+      max_hp: 0.25
+  bastion_quake:
+    class: ward_sovereign
+    level: 28
+    kind: active
+    gear: shield
+    mp: 8
+    label: Bastion Quake
+    description: 'Hits all enemies for force damage equal to 100% of your basic blow. Each enemy hit is slowed for 2 turns: -30% speed. Needs a shield. Costs 8 mana.'
+    ability: bastion_quake
+    action: bastion_quake
+  retribution:
+    class: ward_sovereign
+    level: 35
+    kind: passive
+    gear: any
+    mp: 0
+    label: Retribution
+    description: A foe that strikes you takes 15% more damage for 2 turns.
+    effect:
+      retribution: 0.15
+  last_bastion:
+    class: ward_sovereign
+    level: 50
+    kind: passive
+    gear: any
+    mp: 0
+    label: Last Bastion
+    description: Below 25% of your hit points, you take 30% less damage.
+    effect:
+      last_bastion: 0.3
+  eternal_aegis:
+    class: ward_sovereign
+    level: 100
+    kind: active
+    gear: any
+    mp: 40
+    label: Eternal Aegis
+    description: All allies take no damage for 2 turns. Costs 40 mana.
+    ability: eternal_aegis
+    action: eternal_aegis
 bard:
   ballad:
     class: bard
@@ -7008,117 +7161,6 @@ class_identity:
     description: 6% chance each blow that lands Stuns the target.
     effect:
       stun_on_hit: 0.06
-  enchanter_identity:
-    class: enchanter
-    level: 1
-    kind: passive
-    gear: any
-    mp: 0
-    label: Warm Voice
-    description: When struck, 10% chance it Regenerates over a few turns.
-    effect:
-      regenerate_when_struck: 0.1
-  warder_identity:
-    class: warder
-    level: 1
-    kind: passive
-    gear: any
-    mp: 0
-    label: Wardstone
-    description: Shrugs off 6% of Radiant damage taken.
-    effect:
-      radiant_resist: 0.06
-  illusionist_identity:
-    class: illusionist
-    level: 1
-    kind: passive
-    gear: any
-    mp: 0
-    label: Phantom Force
-    description: +6% Psychic Damage.
-    effect:
-      psychic_bonus: 0.06
-  runesmith_identity:
-    class: runesmith
-    level: 1
-    kind: passive
-    gear: any
-    mp: 0
-    label: Runed Edge
-    description: +6% Force Damage.
-    effect:
-      force_bonus: 0.06
-  spellbinder_identity:
-    class: spellbinder
-    level: 1
-    kind: passive
-    gear: any
-    mp: 0
-    label: Hushing Blows
-    description: 8% chance each blow that lands Silences the target.
-    effect:
-      silence_on_hit: 0.08
-  spellblade_identity:
-    class: spellblade
-    level: 1
-    kind: passive
-    gear: any
-    mp: 0
-    label: Spellsteel
-    description: +6% Arcane Damage.
-    effect:
-      arcane_bonus: 0.06
-  ward_knight_identity:
-    class: ward_knight
-    level: 1
-    kind: passive
-    gear: any
-    mp: 0
-    label: Knight's Resolve
-    description: Shrugs off 6% of Fire damage taken.
-    effect:
-      fire_resist: 0.06
-  warlock_identity:
-    class: warlock
-    level: 1
-    kind: passive
-    gear: any
-    mp: 0
-    label: Pact
-    description: +6% Necrotic Damage.
-    effect:
-      necrotic_bonus: 0.06
-  archmage_identity:
-    class: archmage
-    level: 1
-    kind: passive
-    gear: any
-    mp: 0
-    label: Ice Mastery
-    description: +8% Ice Damage.
-    effect:
-      ice_bonus: 0.08
-  voidweaver_identity:
-    class: voidweaver
-    level: 1
-    kind: passive
-    gear: any
-    mp: 0
-    label: Silence Ward
-    description: 10% chance a foe that strikes it is Silenced.
-    effect:
-      silence_on_struck: 0.1
-  ward_sovereign_identity:
-    class: ward_sovereign
-    level: 1
-    kind: passive
-    gear: any
-    mp: 0
-    label: Sovereign Aegis
-    description: +8% Radiant Damage.
-    effect:
-      radiant_bonus: 0.08
-
 noncombat_jobs:
   tailors_stitch:
     class: tailor
@@ -7170,16 +7212,6 @@ noncombat_jobs:
     description: +6% Enhance Chance.
     effect:
       enhance_chance: 0.06
-  enchant_focus:
-    class: runesmith
-    level: 14
-    kind: passive
-    gear: any
-    mp: 0
-    label: Enchanting Focus
-    description: +6% Enchant Success.
-    effect:
-      enchant_success: 0.06
   royal_treasury:
     class: king
     level: 44
@@ -7241,52 +7273,6 @@ noncombat_jobs:
     effect:
       defence: 0.04
 
-# Voidweaver's remaining skills (levels 52 to 64): the epic line's middle of the climb, added so it is as complete as the others.
-voidweaver_completion:
-  voidweaver_mantle:
-    class: voidweaver
-    level: 52
-    kind: passive
-    gear: any
-    mp: 0
-    label: Dark Mantle
-    description: Shrugs off 10% of Void damage taken.
-    family: arcane
-    effect:
-      void_resist: 0.1
-  voidweaver_sanctum:
-    class: voidweaver
-    level: 56
-    kind: passive
-    gear: any
-    mp: 0
-    label: Silent Sanctum
-    description: A blow that strikes it has an 8% chance to Weaken the attacker.
-    family: arcane
-    effect:
-      weaken_on_struck: 0.08
-  voidweaver_gravity:
-    class: voidweaver
-    level: 60
-    kind: passive
-    gear: any
-    mp: 0
-    label: Gravity Well
-    description: 6% chance each blow that lands Stuns the target.
-    family: arcane
-    effect:
-      stun_on_hit: 0.06
-  voidweaver_horizon:
-    class: voidweaver
-    level: 64
-    kind: passive
-    gear: any
-    mp: 0
-    label: Event Horizon
-    description: +10% Void Damage.
-    family: arcane
-    effect:
-      void_bonus: 0.1
 fire_mage:
   fire_mage_spell_book:
     class: fire_mage
@@ -7825,3 +7811,131 @@ elementalist:
     description: Hits one enemy with fire, ice and lightning damage based on 6x Intelligence in all. The target burns, is frozen and is shocked. Costs 35 mana.
     ability: prismatic_ray
     action: prismatic_ray
+runeblade:
+  runeblade_spell_book:
+    class: runeblade
+    role: core
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Runeblade Spell Book
+    description: Learn two spells from the Arcanist, Spellblade and Runeblade lists.
+    spell_picks: 2
+  runed_steel:
+    class: runeblade
+    role: core
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Runed Steel
+    description: +12% attack with skills.
+    effect:
+      attack: 0.12
+    applies_to: [skill]
+  elemental_edge:
+    class: runeblade
+    role: core
+    level: 10
+    kind: passive
+    gear: any
+    mp: 0
+    label: Elemental Edge
+    description: Imbued blows and skills deal 15% more damage.
+    effect:
+      imbue_bonus: 0.15
+  rune_guard:
+    class: runeblade
+    role: core
+    level: 20
+    kind: passive
+    gear: blade
+    mp: 0
+    label: Rune Guard
+    description: +10% ward and +10% armour. Needs a light weapon or a medium weapon.
+    effect:
+      ward: 0.1
+      armour: 0.1
+  spellstrike:
+    class: runeblade
+    level: 35
+    kind: passive
+    gear: any
+    mp: 0
+    label: Spellstrike
+    description: A blade skill has a 20% chance to cast your last spell again at no mana cost.
+    effect:
+      spellstrike: 0.2
+  blade_saint:
+    class: runeblade
+    level: 50
+    kind: passive
+    gear: any
+    mp: 0
+    label: Blade Saint
+    description: +20% critical damage with skills.
+    effect:
+      crit_damage: 0.2
+    applies_to: [skill]
+  cleaving_arc:
+    class: runeblade
+    level: 1
+    kind: active
+    gear: any
+    mp: 3
+    label: Cleaving Arc
+    description: Hits one enemy for slashing damage equal to 110% of your basic blow, and every other enemy for 50% of that. Needs a light weapon or a medium weapon. Costs 3 mana.
+    ability: cleaving_arc
+    action: cleaving_arc
+  pommel_break:
+    class: runeblade
+    level: 15
+    kind: active
+    gear: any
+    mp: 4
+    label: Pommel Break
+    description: Hits one enemy for bludgeoning damage equal to 90% of your basic blow. The target is stunned and loses their next turn. Needs a light weapon or a medium weapon. Costs 4 mana.
+    ability: pommel_break
+    action: pommel_break
+  bladestorm:
+    class: runeblade
+    level: 30
+    kind: active
+    gear: any
+    mp: 7
+    label: Bladestorm
+    description: Hits all enemies twice for slashing damage equal to 60% of your basic blow each time. Needs a light weapon or a medium weapon. Costs 7 mana.
+    ability: bladestorm
+    action: bladestorm
+  executioners_cut:
+    class: runeblade
+    level: 45
+    kind: active
+    gear: any
+    mp: 6
+    label: Executioner's Cut
+    description: Hits one enemy for slashing damage equal to 150% of your basic blow, and 100% more against an enemy below 30% of its hit points. Needs a light weapon or a medium weapon. Costs 6 mana.
+    ability: executioners_cut
+    action: executioners_cut
+  unbroken_guard:
+    class: runeblade
+    level: 60
+    kind: active
+    gear: any
+    mp: 6
+    label: Unbroken Guard
+    description: Gives you +30% armour and +30% ward for 3 turns. Needs a light weapon or a medium weapon. Costs 6 mana.
+    ability: unbroken_guard
+    action: unbroken_guard
+    requires_weapon: [light_martial, medium_martial]
+  thousand_blades:
+    class: runeblade
+    level: 100
+    kind: active
+    gear: any
+    mp: 25
+    label: Thousand Blades
+    description: Hits all enemies 3 times for slashing damage equal to 80% of your basic blow each time. An imbued blade deals its element instead. Needs a light weapon or a medium weapon. Costs 25 mana.
+    ability: thousand_blades
+    action: thousand_blades

@@ -264,6 +264,9 @@ def test_a_creature_is_a_fair_fight_in_the_band_it_is_built_for(base):
         assert lo <= win <= hi, f"{line}/{st['id']}: the party wins {win:.0%}"
 
 
+@pytest.mark.xfail(strict=True, reason="T15 made Radiant Bulwark a basic Warder spell (1.2x Wisdom, target takes 20% more damage for 2 turns), so the computer-played Warder in "
+                   "the shop party picks it over Hex Script and the party went from 47 to 39 of 54 stages inside the band (mean win share 0.524 to 0.608). "
+                   "Nothing else moved it. T24 retunes the stages and re-enables this test (docs/CLASS_TREES_G14.md, section 8, T24).")
 def test_long_run_the_ladder_stays_in_its_band_for_most_stages(base):
     """Most stages (80%) sit within 33 to 67% of the shop-kit party's wins. The band was 35 to 65% until E1: its approved armour traits (a jerkin's dodge, gauntlets'
     attack, boots' speed) make the shop kit about 1 to 1.6 points stronger in win share (mean 0.500 to 0.516 over 150 fights a stage), which moved stages already

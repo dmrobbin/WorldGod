@@ -109,6 +109,10 @@ def _candidate_targets(action: dict, npc, world: World) -> list[str | None]:
         if not getattr(npc, "controlled_by", ""):
             return []
         return sorted(g.id for g in by_owner(world).get(npc.id, ()) if not g.custody and not g.ready and g.stowed == (kind == "stowed_gear"))
+    if kind == "own_gear":  # every piece of the player's own, worn or put away (the Rune Master's Masterwork)
+        if not getattr(npc, "controlled_by", ""):
+            return []
+        return sorted(g.id for g in by_owner(world).get(npc.id, ()) if not g.custody and not g.ready)
     if kind == "gear_in_custody":  # gear this smith is holding for enhancement
         return sorted(g.id for g in world.gear.values() if g.custody == npc.id and not g.ready)  # finished work waits for its owner
     if kind == "ready_gear":  # a piece of mine the crafter has finished and is keeping for me
