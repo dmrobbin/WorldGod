@@ -150,13 +150,26 @@ def _effect_text(effect: dict) -> list[str]:
         "dodge": "adds {v:.0%} chance to avoid a blow that would have landed",
         "crit_chance": "adds {v:.0%} chance that each blow they land is a critical hit",
         "crit_damage": "adds {v:.0%} to the damage of a critical hit",
+        "hit": "adds {v:.0%} to the chance to hit",
+        "thrift": "takes {v:.0%} off the mana a spell costs",
+        "burn_longer": "makes the burns they inflict last {v:g} turn longer",
+        "freeze_longer": "makes the freezes they inflict last {v:g} turn longer",
+        "shock_stun": "adds {v:.0%} to the chance a shock they inflict costs its holder the turn",
+        "freeze_slowed": "gives their ice damage a {v:.0%} chance to freeze a slowed enemy",
+        "burn_spread": "spreads the burn of an enemy that falls burning to the others",
+        "convergence": "adds {v:.0%} to the damage an enemy takes once fire, ice and lightning have all struck it within 3 turns",
+        "cycle_cost": "takes {v:.0%} off a spell whose element differs from the last spell's",
         "yield": "raises what the land around them yields by {v:.0%} (their work is more productive)",
         "provision": "covers {v:.0%} of their food need from their region's own stock, for free, while it lasts",
     }
     out = []
     for key, value in effect.items():
+        kind, _, suffix = key.rpartition("_")
         if key in DAMAGE_TYPES:
             template = f"adds {{v:.0%}} to the damage of their {key} abilities"
+        elif kind in DAMAGE_TYPES and suffix in ("bonus", "resist", "pierce"):   # fire_bonus, fire_resist, fire_pierce
+            template = {"bonus": f"adds {{v:.0%}} to the damage of their {kind} abilities", "resist": f"shrugs off {{v:.0%}} of the {kind} damage they take",
+                        "pierce": f"has their {kind} spells ignore {{v:.0%}} of the enemy's {kind} resistance"}[suffix]
         else:
             template = words.get(key, f"{key} by {{v}}")
         out.append(template.format(v=value))

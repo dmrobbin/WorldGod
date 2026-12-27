@@ -26,6 +26,7 @@ def test_a_new_character_is_level_one_and_survives_a_day():
     assert creation.START_LEVEL == 1 and hero.level == 1
     assert hero.power == content.config["succession"]["death_power"], "level 1 stands exactly on the threshold"
     assert not doomed(content, hero)
+    hero.pending_picks = []   # the Arcanist's level 1 Spell Book offers two spells (G14 T12); a prompt would stop the days from running
     session.set_mode("world")
     session.advance(260)  # a day and a bit: the daily resolve_deaths has run
     assert hero.id in world.npcs and hero.id not in world.dead

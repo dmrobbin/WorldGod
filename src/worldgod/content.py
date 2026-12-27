@@ -207,11 +207,11 @@ def validate_content(c: Content) -> list[str]:
             errors.append(f"skill {sid}: no stat may be required (class and level decide, and requires_skills for another skill first)")
         if sk.get("gear", "any") not in ("any", "shield", "heavy_armour", "focus", "light_weapon"):
             errors.append(f"skill {sid}: unknown gear condition {sk.get('gear')!r}")
-        if "applies_to" in sk or "delivery" in sk or "per_stack" in sk:   # a scoped passive (G14 E1): counts only for a blow of that kind; per_stack: once for each stack held (E3)
-            from .combat import DELIVERIES, SCOPABLE, SOURCES
+        if "applies_to" in sk or "delivery" in sk or "per_stack" in sk or "types" in sk or "foe_has" in sk:   # a scoped passive (G14 E1): counts only for a blow of that kind; per_stack: once for each stack held (E3); types and foe_has (T12): one damage type, a foe that holds a status
+            from .combat import DAMAGE_TYPES, DELIVERIES, ELEMENT_STATUSES, SCOPABLE, SOURCES, STATUSES
             if sk.get("kind") != "passive":
-                errors.append(f"skill {sid}: applies_to, delivery and per_stack belong to a passive")
-            for field_name, allowed in (("applies_to", SOURCES), ("delivery", DELIVERIES)):
+                errors.append(f"skill {sid}: applies_to, delivery, types, foe_has and per_stack belong to a passive")
+            for field_name, allowed in (("applies_to", SOURCES), ("delivery", DELIVERIES), ("types", DAMAGE_TYPES), ("foe_has", STATUSES + ELEMENT_STATUSES)):
                 values = sk.get(field_name, [])
                 if not isinstance(values, list) or any(v not in allowed for v in values):
                     errors.append(f"skill {sid}: {field_name} must be a list from {', '.join(allowed)}")
@@ -228,6 +228,12 @@ def validate_content(c: Content) -> list[str]:
                 errors.append(f"skill {sid}: stack needs a name and a max of 1 or more")
             elif any(not isinstance(rule.get(e, 0), int) or rule.get(e, 0) < 0 for e in ("hit", "kill", "heal")):
                 errors.append(f"skill {sid}: a stack's hit, kill and heal are whole numbers, 0 or more")
+            else:   # a stack built only by a blow of one source or damage type (Storm Surge)
+                from .combat import DAMAGE_TYPES, SOURCES
+                for field_name, allowed in (("applies_to", SOURCES), ("types", DAMAGE_TYPES)):
+                    values = rule.get(field_name, [])
+                    if not isinstance(values, list) or any(v not in allowed for v in values):
+                        errors.append(f"skill {sid}: a stack's {field_name} must be a list from {', '.join(allowed)}")
 
     for name, cls in c.classes.items():
         for stat in ("STR", "DEX", "CON", "INT", "WIS", "CHA"):
@@ -458,7 +464,41 @@ def validate_content(c: Content) -> list[str]:
                     errors.append(f"ability {aid}: set every is true or false")
                 if "stack_spend" in ab:
                     errors.append(f"ability {aid}: a set cannot spend stacks")
+        if "elements" in ab:   # a damage ability of several elements (G14 T12): `types` from the damage types, a `share` of the power for each, `pick: one` to strike with one at random
+            el = ab["elements"]
+            from .combat import ELEMENTS
+            if (not isinstance(el, dict) or not isinstance(el.get("types"), list) or len(el["types"]) < 2 or any(t not in ELEMENTS for t in el["types"])
+                    or (("share" in el) and (isinstance(el["share"], bool) or not isinstance(el["share"], (int, float)) or not 0 < el["share"] <= 1))
+                    or el.get("pick", "all") not in ("all", "one")):
+                errors.append(f"ability {aid}: elements needs two or more of fire, ice and lightning as types, a share above 0 and at most 1, and pick all or one")
+            if ab.get("kind") != "damage" or ab.get("target") not in ("one_enemy", "all_enemies"):
+                errors.append(f"ability {aid}: elements belongs to a damage ability aimed at one enemy or all enemies")
+        if "consume" in ab:   # a blow that uses up a status on its target (Combust: a burn; Shatter Point: a freeze)
+            use_up = ab["consume"]
+            if (not isinstance(use_up, dict) or not isinstance(use_up.get("status"), str) or ab.get("kind") != "damage"
+                    or any(isinstance(use_up.get(k, 0), bool) or not isinstance(use_up.get(k, 0), (int, float)) or use_up.get(k, 0) < 0 for k in ("damage", "bonus"))
+                    or not (use_up.get("damage") or use_up.get("bonus"))):
+                errors.append(f"ability {aid}: consume names a status and a damage share or a bonus above 0, on a damage ability")
+        if "chain" in ab and (isinstance(ab["chain"], bool) or not isinstance(ab["chain"], (int, float)) or not 0 < ab["chain"] <= 1 or ab.get("kind") != "damage" or ab.get("target") != "one_enemy"):
+            errors.append(f"ability {aid}: chain is a share above 0 and at most 1 of the blow every other foe takes, on a damage ability aimed at one enemy")
+        if "sure" in ab and not isinstance(ab["sure"], bool):
+            errors.append(f"ability {aid}: sure is true or false")
+        if "storm" in ab:   # strikes that come back: one at random on the caster's next turns
+            storm = ab["storm"]
+            if (not isinstance(storm, dict) or not isinstance(storm.get("turns"), int) or isinstance(storm.get("turns"), bool) or storm["turns"] < 2
+                    or ab.get("kind") != "damage" or ab.get("target") != "all_enemies" or ("random" in storm and not isinstance(storm["random"], bool))
+                    or ("share" in storm and (isinstance(storm["share"], bool) or not isinstance(storm["share"], (int, float)) or storm["share"] <= 0))):
+                errors.append(f"ability {aid}: storm needs turns of 2 or more and a share above 0, on a damage ability aimed at all enemies")
+        if "restore_mp" in ab and (isinstance(ab["restore_mp"], bool) or not isinstance(ab["restore_mp"], (int, float)) or not 0 < ab["restore_mp"] <= 1 or ab.get("target") != "self"):
+            errors.append(f"ability {aid}: restore_mp is a share of the best mana above 0 and at most 1, on an ability aimed at self")
+        for eff in ab.get("self_effects") or ():   # statuses the user gets besides what the ability does
+            if not isinstance(eff, dict) or not isinstance(eff.get("status"), str) or int(eff.get("turns", 0) or 0) < 1:
+                errors.append(f"ability {aid}: a self effect needs a status and turns of 1 or more")
         for eff in split_effects(ab.get("effects"))[1]:   # a stat-buff status (G14 E2) needs an amount above nothing, and may be scoped
+            if isinstance(eff, dict) and eff.get("status") == "infuse" and eff.get("type", "fire") not in ("fire", "ice", "lightning", "weakest", "last"):
+                errors.append(f"ability {aid}: infuse takes fire, ice, lightning, weakest or last as its type")
+            if isinstance(eff, dict) and eff.get("max_hp_share") is not None and (isinstance(eff["max_hp_share"], bool) or not isinstance(eff["max_hp_share"], (int, float)) or eff["max_hp_share"] <= 0):
+                errors.append(f"ability {aid}: max_hp_share is a share of the target's best hit points above 0")
             if isinstance(eff, dict) and eff.get("status") == "guard":   # a guard may cover one ally (`of: target`, on an ability aimed at one ally) and may step in only part of the time (`chance`)
                 if "chance" in eff and not (isinstance(eff["chance"], (int, float)) and 0 < eff["chance"] <= 1):
                     errors.append(f"ability {aid}: a guard's chance is above 0 and at most 1")
@@ -471,10 +511,14 @@ def validate_content(c: Content) -> list[str]:
             if isinstance(eff, dict) and eff.get("status") in STAT_OF:
                 if not isinstance(eff.get("amount"), (int, float)) or eff["amount"] <= 0 or int(eff.get("turns", 0)) < 1:
                     errors.append(f"ability {aid}: {eff['status']} needs an amount above 0 and turns of 1 or more")
-                for field_name, allowed in (("applies_to", SOURCES), ("delivery", DELIVERIES)):
+                from .combat import DAMAGE_TYPES
+                for field_name, allowed in (("applies_to", SOURCES), ("delivery", DELIVERIES), ("types", DAMAGE_TYPES)):
                     values = eff.get(field_name, [])
                     if not isinstance(values, list) or any(v not in allowed for v in values):
                         errors.append(f"ability {aid}: {eff['status']} {field_name} must be a list from {', '.join(allowed)}")
+                if "grow" in eff and (isinstance(eff["grow"], bool) or not isinstance(eff["grow"], (int, float)) or eff["grow"] <= 0
+                                      or isinstance(eff.get("cap"), bool) or not isinstance(eff.get("cap"), (int, float)) or eff["cap"] < eff["amount"]):
+                    errors.append(f"ability {aid}: grow is the amount a buff rises each turn, above 0, and needs a cap that is at least its amount")
     for gid, info in ((c.config.get("gear") or {}).get("categories") or {}).items():
         if info.get("delivery") not in (None, "melee", "ranged"):
             errors.append(f"gear category {gid}: delivery must be melee or ranged, not {info.get('delivery')}")

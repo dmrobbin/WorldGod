@@ -38,7 +38,9 @@ def usable_by(content, cls: str, spell_id: str) -> bool:
 
 
 def level_needed(content, spell_id: str) -> int:
-    return int(content.config["spells"]["tier_level"][content.spells[spell_id]["tier"]])
+    """The level a spell can be cast at: its own `level` where the spell names one (the element trees' spells, which their level 1 Spell Book teaches), else its tier's."""
+    spell = content.spells[spell_id]
+    return int(spell["level"]) if "level" in spell else int(content.config["spells"]["tier_level"][spell["tier"]])
 
 
 def has_spell_book(content, person) -> bool:
@@ -156,6 +158,8 @@ def spell_problems(content) -> list[str]:
             errors.append(f"{where}: a damage spell needs a damage type, not {s.get('type')}")
         if s.get("kind") != "damage" and not isinstance(s.get("effects", []), (list, dict)):
             errors.append(f"{where}: effects must be a list or a mapping")
-        if isinstance(s.get("effects"), dict) and s.get("kind") != "cleanse":
-            errors.append(f"{where}: only a cleanse spell writes effects as a mapping")
+        if isinstance(s.get("effects"), dict) and s.get("kind") not in ("cleanse", "heal"):
+            errors.append(f"{where}: only a cleanse or heal spell writes effects as a mapping")
+        if "level" in s and (isinstance(s["level"], bool) or not isinstance(s["level"], int) or not 1 <= s["level"] <= 100):
+            errors.append(f"{where}: level is a whole number from 1 to 100")
     return errors

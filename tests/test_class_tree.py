@@ -8,7 +8,7 @@ import pytest
 
 from worldgod import creation
 from worldgod.content import build_world, load_content
-from worldgod.progression import class_children, class_label, class_root, class_tree, prerequisite_gaps, prerequisites_met, preview
+from worldgod.progression import class_children, class_label, class_needs, class_root, class_tree, prerequisite_gaps, prerequisites_met, preview
 
 CONTENT_DIR = Path(__file__).resolve().parents[1] / "content"
 
@@ -44,12 +44,12 @@ def test_every_basic_class_roots_its_own_tree_and_lists_exactly_what_names_it(co
         tree = class_tree(content, cid)
         root = tree["root"]
         assert root["id"] == cid and tree["target"] == cid and class_root(content, cid) == cid
-        named = sorted(k for k, s in content.classes.items() if not s.get("special") and cid in ((s.get("prerequisites") or {}).get("classes") or {}))
+        named = sorted(k for k, s in content.classes.items() if not s.get("special") and cid in class_needs(s)[0])
         assert sorted(c["id"] for c in root["children"]) == named, cid
         assert tree["advanced"] == len(named)
         for adv in root["children"]:
             assert content.classes[adv["id"]]["tier"] == "advanced"
-            epics = sorted(k for k, s in content.classes.items() if not s.get("special") and adv["id"] in ((s.get("prerequisites") or {}).get("classes") or {}))
+            epics = sorted(k for k, s in content.classes.items() if not s.get("special") and adv["id"] in class_needs(s)[0])
             assert sorted(c["id"] for c in adv["children"]) == epics, adv["id"]
             for epic in adv["children"]:
                 assert content.classes[epic["id"]]["tier"] == "epic" and epic["children"] == []
@@ -59,7 +59,7 @@ def test_every_basic_class_roots_its_own_tree_and_lists_exactly_what_names_it(co
 def test_each_link_says_what_it_needs_from_the_content_prerequisites(content):
     for cid in basics(content):
         for node in walk(class_tree(content, cid)["root"]):
-            wanted = (content.classes[node["id"]].get("prerequisites") or {}).get("classes") or {}
+            wanted = class_needs(content.classes[node["id"]])[0]
             assert {n["class"]: n["level"] for n in node["needs"]} == wanted
             assert [n["text"] for n in node["needs"]] == [f"{class_label(c)} {lv}" for c, lv in wanted.items()]
             assert node["label"] == class_label(node["id"]) and node["description"] == content.classes[node["id"]].get("description", "")
@@ -98,7 +98,7 @@ def test_every_advanced_and_epic_class_is_in_exactly_one_tree_and_no_royal_class
     seen = {}
     for cid in basics(content):
         for node in walk(class_tree(content, cid)["root"]):
-            assert node["id"] not in seen, f"{node['id']} is in the {seen.get(node['id'])} and {cid} trees"
+            assert seen.get(node["id"], cid) == cid, f"{node['id']} is in the {seen.get(node['id'])} and {cid} trees"   # (the Elementalist hangs under each of its three mages, all in the one tree)
             seen[node["id"]] = cid
     gated = {cid for cid, s in content.classes.items() if s.get("tier") in ("advanced", "epic") and not s.get("special")}
     assert gated <= set(seen)

@@ -28,11 +28,11 @@ def caster(content, cls: str, level: int, seed="cpu-spells", controlled_by=""):
     return world, person
 
 
-def test_a_cpu_conjurer_learns_a_damage_spell_and_a_heal_and_focuses_the_damage(content):
+def test_a_cpu_arcanist_learns_a_damage_spell_and_a_buff_and_focuses_the_damage(content):
     world, person = caster(content, "arcanist", 10)
     learn(world, person, content)
     kinds = sorted(content.spells[s]["kind"] for s in person.known_spells)
-    assert kinds == ["damage", "heal"] and person.spell_picks == 0 and person.focus_picks == 0
+    assert kinds == ["buff", "damage"] and person.spell_picks == 0 and person.focus_picks == 0   # G14 T12: the Arcanist has no heal (was ["damage", "heal"]); the second pick is the buff its lists offer
     damage = next(s for s in person.known_spells if content.spells[s]["kind"] == "damage")
     assert person.focus == {damage: 1}
     assert spells.castable(content, person) == person.known_spells  # it can cast both, and its fighter has them as abilities

@@ -3080,3 +3080,109 @@ abilities:
     - status: stun
       turns: 1
     type: bludgeoning
+  sunfall:
+    description: Hits all enemies for fire damage based on 5x Intelligence. Each enemy hit burns for 6 damage a turn for 4 turns. Costs 25 mana.
+    label: Sunfall
+    kind: damage
+    stat: INT
+    scale: 5.0
+    target: all_enemies
+    mp: 25
+    effects:
+    - status: burn
+      turns: 4
+      amount: 6
+    type: fire
+    spell: true
+  absolute_zero:
+    description: Hits all enemies for ice damage based on 4x Intelligence. Each enemy hit is frozen for 1 turn. Costs 25 mana.
+    label: Absolute Zero
+    kind: damage
+    stat: INT
+    scale: 4.0
+    target: all_enemies
+    mp: 25
+    effects:
+    - status: freeze
+      turns: 1
+    type: ice
+    spell: true
+  heavens_wrath:
+    description: Hits one enemy for lightning damage based on 6x Intelligence, and every other enemy for half of that. Costs 25 mana.
+    label: Heaven's Wrath
+    kind: damage
+    stat: INT
+    scale: 6.0
+    target: one_enemy
+    mp: 25
+    effects: []
+    type: lightning
+    spell: true
+    chain: 0.5
+  phoenix:
+    description: Hits all enemies for fire damage based on 6x Intelligence. If you fall this fight, you rise once at half your hit points. Costs 30 mana.
+    label: Phoenix
+    kind: damage
+    stat: INT
+    scale: 6.0
+    target: all_enemies
+    mp: 30
+    effects: []
+    type: fire
+    spell: true
+    self_effects:
+    - status: rise
+      turns: 50
+      amount: 0.5
+  eternal_winter:
+    description: Freezes all enemies for 2 turns. Cannot miss. Costs 30 mana.
+    label: Eternal Winter
+    kind: debuff
+    stat: INT
+    scale: 1.0
+    target: all_enemies
+    mp: 30
+    effects:
+    - status: freeze
+      turns: 2
+    type: ice
+    spell: true
+    sure: true
+  storm_lord:
+    description: Strikes a random enemy for lightning damage based on 3.5x Intelligence, and again at the start of each of your next 2 turns. Costs 30 mana.
+    label: Storm Lord
+    kind: damage
+    stat: INT
+    scale: 3.5
+    target: all_enemies
+    mp: 30
+    effects: []
+    type: lightning
+    spell: true
+    storm:
+      turns: 3
+      random: true
+  prismatic_ray:
+    description: Hits one enemy with fire, ice and lightning damage based on 6x Intelligence in all. The target burns, is frozen and is shocked. Costs 35 mana.
+    label: Prismatic Ray
+    kind: damage
+    stat: INT
+    scale: 6.0
+    target: one_enemy
+    mp: 35
+    effects:
+    - status: burn
+      turns: 3
+      amount: 4
+    - status: freeze
+      turns: 1
+    - status: shock
+      turns: 2
+    type: fire
+    spell: true
+    elements:
+      types:
+      - fire
+      - ice
+      - lightning
+      share: 0.4

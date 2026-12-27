@@ -8,7 +8,7 @@ import pytest
 
 from worldgod import adventuring, creation, skills
 from worldgod.content import build_world, load_content, validate_content
-from worldgod.progression import prerequisite_gaps, prerequisites_met
+from worldgod.progression import class_needs, prerequisite_gaps, prerequisites_met
 
 CONTENT_DIR = Path(__file__).resolve().parents[1] / "content"
 STATS = ("STR", "DEX", "CON", "INT", "WIS", "CHA")
@@ -97,7 +97,7 @@ def test_every_advanced_and_epic_class_needs_only_levels_never_a_stat(content):
     for cid, spec in sorted(content.classes.items()):
         if spec.get("special") or spec.get("tier", "basic") == "basic":
             continue
-        req = spec["prerequisites"]
+        req = {"classes": class_needs(spec)[0]}   # (G14 T12: the Elementalist asks for three classes, all of them: the all-of shape)
         person.level = max(list(req.get("classes", {}).values()) + [1])
         person.class_history = dict(req.get("classes", {}))
         assert prerequisites_met(world, person, cid) is None, cid

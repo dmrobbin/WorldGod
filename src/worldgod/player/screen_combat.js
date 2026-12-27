@@ -21,21 +21,32 @@
     silence: ['Silenced', 'bad'], blind: ['Blinded', 'bad'], fear: ['Afraid', 'bad'], root: ['Rooted', 'bad'], charm: ['Charmed', 'bad'], vulnerable: ['Vulnerable', 'bad'], mark: ['Marked', 'bad'],
     haste: ['Hasted', 'good'], shield: ['Shielded', 'good'], regenerate: ['Regenerating', 'good'], guard: ['Guarding', 'good'], taunt: ['Taunting', 'good'],
     attack_up: ['Attack up', 'good'], crit_up: ['Crit up', 'good'], dodge_up: ['Dodge up', 'good'], hit_up: ['Hit up', 'good'], armour_up: ['Armour up', 'good'], ward_up: ['Ward up', 'good'], block_up: ['Block up', 'good'],
-    attack_down: ['Attack down', 'bad'], rise: ['Will rise', 'good'], airborne: ['In the air', 'good'], set: ['Set', 'good'], hidden: ['Hidden', 'good'], last_stand: ['Last stand', 'good'], act_twice: ['Acts twice', 'good'], act_first: ['Acts first', 'good'], act_last: ['Acts last', 'bad'], act_sooner: ['Acts sooner', 'good'], act_later: ['Acts later', 'bad'], crit_down: ['Crit down', 'bad'], dodge_down: ['Dodge down', 'bad'], hit_down: ['Hit down', 'bad'], armour_down: ['Armour down', 'bad'], ward_down: ['Ward down', 'bad'], block_down: ['Block down', 'bad']};
+    attack_down: ['Attack down', 'bad'], rise: ['Will rise', 'good'], airborne: ['In the air', 'good'], set: ['Set', 'good'], hidden: ['Hidden', 'good'], last_stand: ['Last stand', 'good'], act_twice: ['Acts twice', 'good'], act_first: ['Acts first', 'good'], act_last: ['Acts last', 'bad'], act_sooner: ['Acts sooner', 'good'], act_later: ['Acts later', 'bad'], crit_down: ['Crit down', 'bad'], dodge_down: ['Dodge down', 'bad'], hit_down: ['Hit down', 'bad'], armour_down: ['Armour down', 'bad'], ward_down: ['Ward down', 'bad'], block_down: ['Block down', 'bad'],
+    freeze: ['Frozen', 'bad'], shock: ['Shocked', 'bad'], thrift_up: ['Spells cheaper', 'good'], thrift_down: ['Spells dearer', 'bad'], resist_up: ['Resist up', 'good'], resist_down: ['Resist down', 'bad'], spell_free: ['Next spell free', 'good'], spell_dear: ['Next spell dearer', 'bad'],
+    spell_swift: ['Next spell instant', 'good'], infuse: ['Infused', 'good'], evasive: ['Evasive', 'good'], next_hit_less: ['Next hit softened', 'good'], thorns: ['Aura', 'good'],
+    burn_on_hit: ['Blows burn', 'good'], shock_on_hit: ['Blows shock', 'good'], burn_on_struck: ['Burns attackers', 'good'], shock_on_struck: ['Shocks attackers', 'good'], slow_on_struck: ['Slows attackers', 'good'], storm: ['Storm', 'good']};
   const stName = s => (STATUS[s] || [String(s).charAt(0).toUpperCase() + String(s).slice(1), 'bad'])[0];
   const stKind = s => (STATUS[s] || [0, 'bad'])[1];
   // a stat status says how much and what it covers ("20% more, spells only"): the chip's hover and the card's line. Other statuses have nothing to add.
   // a fighter's stacks (Combo 2/5, Bloodlust 7/10): the server sends a list of {name, n, max} for a fighter that can build any, and nothing for the rest
   const stName2 = s => s.name.charAt(0).toUpperCase() + s.name.slice(1).replace(/_/g, ' ');
-  const STAT_WORDS = /^(attack|crit|dodge|hit|armour|ward|block)_(up|down)$/;
+  const STAT_WORDS = /^(attack|crit|dodge|hit|armour|ward|block|thrift|resist)_(up|down)$/;
   const SCOPE_WORDS = {blow: 'basic blows', skill: 'skills', spell: 'spells', melee: 'melee', ranged: 'ranged'};
   const stDetail = s => {
     if (s.status === 'guard') return (s.for ? 'covers ' + dn(s.for) : 'covers every ally') + (s.chance && s.chance < 1 ? ', ' + Math.round(s.chance * 100) + '% of the time' : '');
     if (s.status === 'set') return s.every ? 'strikes every foe that acts' : 'strikes the first foe to act';
     if (s.status === 'airborne') return 'out of reach; lands in ' + s.turns + (s.turns === 1 ? ' turn' : ' turns');
+    const pc = Math.round((s.amount || 0) * 100);
+    if (s.status === 'infuse') return 'blows and skills deal ' + (s.type === 'weakest' ? 'the element the foe resists least' : s.type) + ' damage, +' + pc + '%';
+    if (s.status === 'spell_dear') return 'the next spell costs ' + pc + '% more mana';
+    if (s.status === 'next_hit_less') return 'the next blow taken does ' + pc + '% less';
+    if (s.status === 'thorns') return 'a melee attacker takes ' + (s.type || 'fire') + ' damage';
+    if (s.status === 'shock') return pc + '% a turn to lose the turn';
+    if (/_on_(hit|struck)$/.test(s.status)) return pc >= 100 ? 'always' : pc + '% of the time';
     if (s.amount === undefined || !STAT_WORDS.test(s.status)) return '';
-    const share = /^(attack|armour|ward)_/.test(s.status), n = Math.round(s.amount * 100);
-    return (s.status.endsWith('_up') ? '+' : '-') + n + (share ? '%' : ' points') + (((s.applies_to || []).length || (s.delivery || []).length) ? ', ' + (s.applies_to || []).concat(s.delivery || []).map(k => SCOPE_WORDS[k] || k).join(' and ') + ' only' : '');
+    const share = /^(attack|armour|ward|thrift|resist)_/.test(s.status), n = Math.round(s.amount * 100);
+    const scope = (s.applies_to || []).concat(s.delivery || []).map(k => SCOPE_WORDS[k] || k).concat((s.types || []).map(t => t + ' damage'));
+    return (s.status.endsWith('_up') ? '+' : '-') + n + (share ? '%' : ' points') + (scope.length ? ', ' + scope.join(' and ') + ' only' : '');
   };
   const UNIT = {slow: 2400, normal: 1500, fast: 750};       // how long a plain action stays on screen, by the speed setting
   const SKULL = '<svg class="skull" viewBox="0 0 16 16" role="img" aria-label="Level: far beyond you" focusable="false"><path d="M3 7 L5 2 H11 L13 7 V10 L11 11 V14 H5 V11 L3 10 Z"/><path d="M5.5 7 H7 V9 H5.5 Z M9 7 H10.5 V9 H9 Z M8 10 V11 M7 12 V14 M9 12 V14"/></svg>';
@@ -260,6 +271,9 @@
     if (e.action === 'ability') return a + ' uses ' + e.label + ' on ';
     if (e.action === 'brace') return a + ' braces';
     if (e.action === 'airborne') return a + ' is in the air';
+    if (e.action === 'frozen') return a + ' is frozen solid and loses the turn';
+    if (e.action === 'shocked') return a + ' is shocked and loses the turn';
+    if (e.reaction === 'storm') return a + "'s " + e.label + ' strikes ';   // a storm cast earlier, at the start of the caster's turn
     if (e.reaction === 'set') return a + "'s " + e.label + ' catches ';   // a Set strike, made before a foe acts
     if (e.landing) return a + ' comes down with ' + e.label + ' on ';
     if (e.action === 'stunned') return a + ' is stunned and loses the turn';

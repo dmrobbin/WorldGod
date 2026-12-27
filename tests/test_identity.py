@@ -10,11 +10,20 @@ from worldgod.enchant_keys import known_key
 from worldgod.skills import update_passives
 
 CONTENT = load_content(Path(__file__).resolve().parents[1] / "content")
-COMBAT = sorted(c for c, v in CONTENT.classes.items() if v.get("caste") == "combat" and not v.get("special"))
+# G14 T12: a class rebuilt on the approved class trees (docs/CLASS_TREES.md) has a starred core (`role: core`) in place of the old identity passive, so the old rule
+# below holds for the classes not yet rebuilt; the rebuilt ones are checked to hold no identity skill (the Arcanist's Spark Mind went with T12).
+REBUILT = {"arcanist", "fire_mage", "ice_mage", "lightning_mage", "pyromancer", "cryosorcerer", "stormcaster", "elementalist"}   # (a later task adds the classes it rebuilds)
+COMBAT = sorted(c for c, v in CONTENT.classes.items() if v.get("caste") == "combat" and not v.get("special") and c not in REBUILT)
 
 
 def identity_of(cls):
     return CONTENT.skills[f"{cls}_identity"]
+
+
+def test_a_class_rebuilt_on_the_class_trees_has_a_core_and_no_identity_skill():
+    for cls in REBUILT:
+        assert f"{cls}_identity" not in CONTENT.skills, cls
+        assert any(s.get("class") == cls and s.get("role") == "core" for s in CONTENT.skills.values()), cls
 
 
 def test_every_combat_class_has_one_identity_from_level_one():

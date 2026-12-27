@@ -80,11 +80,11 @@ def test_a_buff_and_its_mirror_net_out_and_an_expired_one_counts_for_nothing():
 
 
 def test_every_stat_status_has_a_mirror_and_reads_one_stat():
-    assert len(STAT_OF) == 14
+    assert len(STAT_OF) == 18   # (14 until T12 added thrift and resist)
     for up in combat.STAT_BUFFS:
         key, sign = STAT_OF[up]
         assert sign == 1 and STAT_OF[up.replace("_up", "_down")] == (key, -1)
-    assert {STAT_OF[s][0] for s in combat.STAT_BUFFS} == {"attack", "crit_chance", "dodge", "hit", "armour", "ward", "block"}
+    assert {STAT_OF[s][0] for s in combat.STAT_BUFFS} == {"attack", "crit_chance", "dodge", "hit", "armour", "ward", "block", "thrift", "resist"}
 
 
 # --- each key, in a fight ------------------------------------------------------------------------------------------------------------------

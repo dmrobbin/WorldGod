@@ -29,7 +29,7 @@ def offer_class(world, content, person, cls: str, by_id: str, beat: int) -> bool
     person.offers.append({"id": oid, "kind": "class", "cls": cls, "from": by_id, "beat": beat})
     by = world.npcs.get(by_id)
     world.events.append(Event(cycle=beat, kind="class", actor=person.id,
-                              text=f"{by.name if by else 'The realm'} offers to name {person.name} a {cls.replace('_', ' ')}: accept or decline."))
+                              text=f"{by.name if by else 'The realm'} offers to name {person.name} a {class_label(cls)}: accept or decline."))
     return True
 
 
@@ -92,7 +92,7 @@ def view(world, content, person) -> list:
         if o["kind"] != "class" or o["cls"] not in content.classes:
             continue
         by = world.npcs.get(o["from"])
-        label = o["cls"].replace("_", " ")
+        label = class_label(o["cls"])
         out.append({"id": o["id"], "kind": "class", "cls": o["cls"], "label": class_label(o["cls"]), "from": {"id": o["from"], "name": by.name if by else ""},
                     "text": f"{by.name if by else 'The realm'} offers to name you {label}. Nothing changes until you answer.",
                     "preview": preview(world, content, person, o["cls"])})
@@ -144,5 +144,5 @@ def apply(world, content, person_id: str, offer_id: str, accept: bool) -> list:
     if accept:
         change_class(world, content, person, offer["cls"], n)
     else:
-        world.events.append(Event(cycle=n, kind="class", actor=person.id, text=f"{person.name} declines to be named {offer['cls'].replace('_', ' ')}."))
+        world.events.append(Event(cycle=n, kind="class", actor=person.id, text=f"{person.name} declines to be named {class_label(offer['cls'])}."))
     return world.events[start:]

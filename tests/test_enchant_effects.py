@@ -116,7 +116,7 @@ def STATUS_NAMES():
 def test_every_status_and_damage_type_used_in_content_is_registered():
     """A status or damage type used by an ability, spell or action must be in the shared lists, so the engine and the
     enchantments know it."""
-    from worldgod.combat import DAMAGE_TYPES, STATUSES
+    from worldgod.combat import DAMAGE_TYPES, ELEMENT_STATUSES, STANCES, STAT_STATUSES, STATUSES, TURN_STATUSES
     used_status, used_type = set(), set()
     for spec in list(CONTENT.abilities.values()):
         if spec.get("type") and spec.get("kind") == "damage":
@@ -130,5 +130,7 @@ def test_every_status_and_damage_type_used_in_content_is_registered():
     for action in CONTENT.actions.values():
         for eff in action.get("effects", {}).get("status", []) or []:
             used_status.add(eff["status"])
-    assert used_status <= set(STATUSES), sorted(used_status - set(STATUSES))
+    # the stat-buff, turn and element statuses of G14 are kept out of STATUSES on purpose (it makes the enchantment keys): they are known to the engine all the same
+    known = set(STATUSES) | set(STAT_STATUSES) | set(TURN_STATUSES) | set(ELEMENT_STATUSES) | set(STANCES)
+    assert used_status <= known, sorted(used_status - known)
     assert used_type <= set(DAMAGE_TYPES), sorted(used_type - set(DAMAGE_TYPES))

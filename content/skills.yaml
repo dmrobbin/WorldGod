@@ -13,46 +13,40 @@
 
 # core skills belong to a family: every class in that family can learn them, and they survive a class change
 arcanist:
-  conjurers_training:
+  conjurer_spell_book:
     class: arcanist
+    role: core
     level: 1
     kind: passive
     gear: any
     mp: 0
-    label: Conjurer's Training
-    description: +3% Critical Chance.
-    effect:
-      crit_chance: 0.03
-  elemental_guard:
+    label: Arcanist Spell Book
+    description: Learn two Arcanist spells.
+    spell_picks: 2
+  conjurers_training:
     class: arcanist
-    level: 9
-    kind: passive
-    gear: any
-    mp: 0
-    label: Elemental Guard
-    description: +5% Ward.
-    effect:
-      ward: 0.05
-  spell_precision:
-    class: arcanist
-    level: 15
-    kind: passive
-    gear: any
-    mp: 0
-    label: Spell Precision
-    description: +10% Critical Damage.
-    effect:
-      crit_damage: 0.1
-  conjurer_spell_book:
-    class: arcanist
-    role: core
     level: 2
     kind: passive
     gear: any
     mp: 0
-    label: Spell Book
-    description: Learn two spells from the arcanist line. Each later book upgrade adds one more.
-    spell_picks: 2
+    label: Arcanist's Training
+    description: +3% critical chance with spells.
+    effect:
+      crit_chance: 0.03
+    applies_to: [spell]
+  elemental_attunement:
+    class: arcanist
+    role: core
+    level: 5
+    kind: passive
+    gear: any
+    mp: 0
+    label: Elemental Attunement
+    description: +5% fire, ice and lightning damage.
+    effect:
+      fire_bonus: 0.05
+      ice_bonus: 0.05
+      lightning_bonus: 0.05
   conjurer_spell_focus:
     class: arcanist
     role: core
@@ -61,8 +55,42 @@ arcanist:
     gear: any
     mp: 0
     label: Spell Focus
-    description: Raises the power of one learned spell by 15%, up to three foci.
+    description: +15% power to one learned spell, up to three.
     focus_picks: 1
+  elemental_guard:
+    class: arcanist
+    role: core
+    level: 9
+    kind: passive
+    gear: any
+    mp: 0
+    label: Elemental Guard
+    description: +5% ward.
+    effect:
+      ward: 0.05
+  mana_flow:
+    class: arcanist
+    role: core
+    level: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Mana Flow
+    description: Spells cost 10% less mana.
+    effect:
+      thrift: 0.1
+    applies_to: [spell]
+  spell_precision:
+    class: arcanist
+    level: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Spell Precision
+    description: +10% critical damage with spells.
+    effect:
+      crit_damage: 0.1
+    applies_to: [spell]
 core:
   fortitude:
     family: martial
@@ -6980,16 +7008,6 @@ class_identity:
     description: 6% chance each blow that lands Stuns the target.
     effect:
       stun_on_hit: 0.06
-  arcanist_identity:
-    class: arcanist
-    level: 1
-    kind: passive
-    gear: any
-    mp: 0
-    label: Spark Mind
-    description: +6% Lightning Damage.
-    effect:
-      lightning_bonus: 0.06
   enchanter_identity:
     class: enchanter
     level: 1
@@ -7269,3 +7287,541 @@ voidweaver_completion:
     family: arcane
     effect:
       void_bonus: 0.1
+fire_mage:
+  fire_mage_spell_book:
+    class: fire_mage
+    role: core
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Fire Mage Spell Book
+    description: Learn two Fire Mage spells.
+    spell_picks: 2
+  kindled_soul:
+    class: fire_mage
+    role: core
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Kindled Soul
+    description: +10% fire damage.
+    effect:
+      fire_bonus: 0.1
+  fuel_the_flame:
+    class: fire_mage
+    role: core
+    level: 8
+    kind: passive
+    gear: any
+    mp: 0
+    label: Fuel the Flame
+    description: Fire spells cost 15% less mana.
+    effect:
+      thrift: 0.15
+    applies_to: [spell]
+    types: [fire]
+  true_flame:
+    class: fire_mage
+    role: core
+    level: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: True Flame
+    description: +10% hit chance with fire spells.
+    effect:
+      hit: 0.1
+    applies_to: [spell]
+    types: [fire]
+  spreading_fire:
+    class: fire_mage
+    level: 22
+    kind: passive
+    gear: any
+    mp: 0
+    label: Spreading Fire
+    description: Burns you inflict last 1 turn longer.
+    effect:
+      burn_longer: 1
+  inferno:
+    class: fire_mage
+    level: 30
+    kind: passive
+    gear: any
+    mp: 0
+    label: Inferno
+    description: +15% critical damage with fire spells.
+    effect:
+      crit_damage: 0.15
+    applies_to: [spell]
+    types: [fire]
+  sunfall:
+    class: fire_mage
+    level: 100
+    kind: active
+    gear: any
+    mp: 25
+    label: Sunfall
+    description: Hits all enemies for fire damage based on 5x Intelligence. Each enemy hit burns for 6 damage a turn for 4 turns. Costs 25 mana.
+    ability: sunfall
+    action: sunfall
+ice_mage:
+  ice_mage_spell_book:
+    class: ice_mage
+    role: core
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Ice Mage Spell Book
+    description: Learn two Ice Mage spells.
+    spell_picks: 2
+  winters_heart:
+    class: ice_mage
+    role: core
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Winter's Heart
+    description: +10% ice damage.
+    effect:
+      ice_bonus: 0.1
+  still_mind:
+    class: ice_mage
+    role: core
+    level: 8
+    kind: passive
+    gear: any
+    mp: 0
+    label: Still Mind
+    description: Ice spells cost 15% less mana.
+    effect:
+      thrift: 0.15
+    applies_to: [spell]
+    types: [ice]
+  cold_aim:
+    class: ice_mage
+    role: core
+    level: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Cold Aim
+    description: +10% hit chance with ice spells.
+    effect:
+      hit: 0.1
+    applies_to: [spell]
+    types: [ice]
+  deep_chill:
+    class: ice_mage
+    level: 22
+    kind: passive
+    gear: any
+    mp: 0
+    label: Deep Chill
+    description: Ice damage against a slowed enemy has a 25% chance to freeze it for 1 turn.
+    effect:
+      freeze_slowed: 0.25
+  shatter:
+    class: ice_mage
+    level: 30
+    kind: passive
+    gear: any
+    mp: 0
+    label: Shatter
+    description: +15% critical damage against slowed or frozen enemies.
+    effect:
+      crit_damage: 0.15
+    foe_has: [slow, freeze]
+  absolute_zero:
+    class: ice_mage
+    level: 100
+    kind: active
+    gear: any
+    mp: 25
+    label: Absolute Zero
+    description: Hits all enemies for ice damage based on 4x Intelligence. Each enemy hit is frozen for 1 turn. Costs 25 mana.
+    ability: absolute_zero
+    action: absolute_zero
+lightning_mage:
+  lightning_mage_spell_book:
+    class: lightning_mage
+    role: core
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Lightning Mage Spell Book
+    description: Learn two Lightning Mage spells.
+    spell_picks: 2
+  live_current:
+    class: lightning_mage
+    role: core
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Live Current
+    description: +10% lightning damage.
+    effect:
+      lightning_bonus: 0.1
+  conduit:
+    class: lightning_mage
+    role: core
+    level: 8
+    kind: passive
+    gear: any
+    mp: 0
+    label: Conduit
+    description: Lightning spells cost 15% less mana.
+    effect:
+      thrift: 0.15
+    applies_to: [spell]
+    types: [lightning]
+  arc_sight:
+    class: lightning_mage
+    role: core
+    level: 15
+    kind: passive
+    gear: any
+    mp: 0
+    label: Arc Sight
+    description: +10% hit chance with lightning spells.
+    effect:
+      hit: 0.1
+    applies_to: [spell]
+    types: [lightning]
+  overcharge:
+    class: lightning_mage
+    level: 22
+    kind: passive
+    gear: any
+    mp: 0
+    label: Overcharge
+    description: Shocks you inflict stun 10% more often.
+    effect:
+      shock_stun: 0.1
+  thunderclap:
+    class: lightning_mage
+    level: 30
+    kind: passive
+    gear: any
+    mp: 0
+    label: Thunderclap
+    description: +5% critical chance with lightning spells.
+    effect:
+      crit_chance: 0.05
+    applies_to: [spell]
+    types: [lightning]
+  heavens_wrath:
+    class: lightning_mage
+    level: 100
+    kind: active
+    gear: any
+    mp: 25
+    label: Heaven's Wrath
+    description: Hits one enemy for lightning damage based on 6x Intelligence, and every other enemy for half of that. Costs 25 mana.
+    ability: heavens_wrath
+    action: heavens_wrath
+pyromancer:
+  pyromancer_spell_book:
+    class: pyromancer
+    role: core
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Pyromancer Spell Book
+    description: Learn two Pyromancer spells.
+    spell_picks: 2
+  living_flame:
+    class: pyromancer
+    role: core
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Living Flame
+    description: +20% fire damage.
+    effect:
+      fire_bonus: 0.2
+  fireproof:
+    class: pyromancer
+    role: core
+    level: 10
+    kind: passive
+    gear: any
+    mp: 0
+    label: Fireproof
+    description: 25% less fire damage taken.
+    effect:
+      fire_resist: 0.25
+  white_heat:
+    class: pyromancer
+    role: core
+    level: 20
+    kind: passive
+    gear: any
+    mp: 0
+    label: White Heat
+    description: Fire spells ignore 15% of fire resistance.
+    effect:
+      fire_pierce: 0.15
+  wildfire:
+    class: pyromancer
+    level: 35
+    kind: passive
+    gear: any
+    mp: 0
+    label: Wildfire
+    description: When an enemy falls while burning, its burn spreads to all other enemies.
+    effect:
+      burn_spread: 1
+  phoenix_spark:
+    class: pyromancer
+    level: 50
+    kind: passive
+    gear: any
+    mp: 0
+    label: Phoenix Spark
+    description: +10% critical chance with fire spells.
+    effect:
+      crit_chance: 0.1
+    applies_to: [spell]
+    types: [fire]
+  phoenix:
+    class: pyromancer
+    level: 100
+    kind: active
+    gear: any
+    mp: 30
+    label: Phoenix
+    description: Hits all enemies for fire damage based on 6x Intelligence. If you fall this fight, you rise once at half your hit points. Costs 30 mana.
+    ability: phoenix
+    action: phoenix
+cryosorcerer:
+  cryosorcerer_spell_book:
+    class: cryosorcerer
+    role: core
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Cryosorcerer Spell Book
+    description: Learn two Cryosorcerer spells.
+    spell_picks: 2
+  heart_of_ice:
+    class: cryosorcerer
+    role: core
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Heart of Ice
+    description: +20% ice damage.
+    effect:
+      ice_bonus: 0.2
+  iceproof:
+    class: cryosorcerer
+    role: core
+    level: 10
+    kind: passive
+    gear: any
+    mp: 0
+    label: Iceproof
+    description: 25% less ice damage taken.
+    effect:
+      ice_resist: 0.25
+  bitter_cold:
+    class: cryosorcerer
+    role: core
+    level: 20
+    kind: passive
+    gear: any
+    mp: 0
+    label: Bitter Cold
+    description: Ice spells ignore 15% of ice resistance.
+    effect:
+      ice_pierce: 0.15
+  permafrost:
+    class: cryosorcerer
+    level: 35
+    kind: passive
+    gear: any
+    mp: 0
+    label: Permafrost
+    description: Freezes you inflict last 1 turn longer.
+    effect:
+      freeze_longer: 1
+  glacial_edge:
+    class: cryosorcerer
+    level: 50
+    kind: passive
+    gear: any
+    mp: 0
+    label: Glacial Edge
+    description: +25% critical damage against frozen enemies.
+    effect:
+      crit_damage: 0.25
+    foe_has: [freeze]
+  eternal_winter:
+    class: cryosorcerer
+    level: 100
+    kind: active
+    gear: any
+    mp: 30
+    label: Eternal Winter
+    description: Freezes all enemies for 2 turns. Cannot miss. Costs 30 mana.
+    ability: eternal_winter
+    action: eternal_winter
+stormcaster:
+  stormcaster_spell_book:
+    class: stormcaster
+    role: core
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Stormcaster Spell Book
+    description: Learn two Stormcaster spells.
+    spell_picks: 2
+  storm_born:
+    class: stormcaster
+    role: core
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Storm Born
+    description: +20% lightning damage.
+    effect:
+      lightning_bonus: 0.2
+  grounded:
+    class: stormcaster
+    role: core
+    level: 10
+    kind: passive
+    gear: any
+    mp: 0
+    label: Grounded
+    description: 25% less lightning damage taken.
+    effect:
+      lightning_resist: 0.25
+  overload:
+    class: stormcaster
+    role: core
+    level: 20
+    kind: passive
+    gear: any
+    mp: 0
+    label: Overload
+    description: Lightning spells ignore 15% of lightning resistance.
+    effect:
+      lightning_pierce: 0.15
+  storm_surge:
+    class: stormcaster
+    level: 35
+    kind: passive
+    gear: any
+    mp: 0
+    label: Storm Surge
+    description: Each lightning spell you land adds 5% to the damage of your lightning spells, up to 25%.
+    effect:
+      attack: 0.05
+    applies_to: [spell]
+    types: [lightning]
+    per_stack: surge
+    stack: {applies_to: [spell], hit: 1, max: 5, name: surge, types: [lightning]}
+  thunderhead:
+    class: stormcaster
+    level: 50
+    kind: passive
+    gear: any
+    mp: 0
+    label: Thunderhead
+    description: +20% critical damage with lightning spells.
+    effect:
+      crit_damage: 0.2
+    applies_to: [spell]
+    types: [lightning]
+  storm_lord:
+    class: stormcaster
+    level: 100
+    kind: active
+    gear: any
+    mp: 30
+    label: Storm Lord
+    description: Strikes a random enemy for lightning damage based on 3.5x Intelligence, and again at the start of each of your next 2 turns. Costs 30 mana.
+    ability: storm_lord
+    action: storm_lord
+elementalist:
+  elementalist_spell_book:
+    class: elementalist
+    role: core
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Elementalist Spell Book
+    description: Learn two spells from the Arcanist, Fire Mage, Ice Mage, Lightning Mage and Elementalist lists.
+    spell_picks: 2
+  trinity:
+    class: elementalist
+    role: core
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Trinity
+    description: +10% fire, ice and lightning damage.
+    effect:
+      fire_bonus: 0.1
+      ice_bonus: 0.1
+      lightning_bonus: 0.1
+  elemental_cycle:
+    class: elementalist
+    role: core
+    level: 10
+    kind: passive
+    gear: any
+    mp: 0
+    label: Elemental Cycle
+    description: A spell of a different element from your last spell costs 20% less mana.
+    effect:
+      cycle_cost: 0.2
+  balance:
+    class: elementalist
+    role: core
+    level: 20
+    kind: passive
+    gear: any
+    mp: 0
+    label: Balance
+    description: +10% hit chance with fire, ice and lightning spells.
+    effect:
+      hit: 0.1
+    applies_to: [spell]
+    types: [fire, ice, lightning]
+  convergence:
+    class: elementalist
+    level: 35
+    kind: passive
+    gear: any
+    mp: 0
+    label: Convergence
+    description: An enemy hit by fire, ice and lightning within 3 turns takes 20% more damage from you.
+    effect:
+      convergence: 0.2
+  prismatic_ray:
+    class: elementalist
+    level: 100
+    kind: active
+    gear: any
+    mp: 35
+    label: Prismatic Ray
+    description: Hits one enemy with fire, ice and lightning damage based on 6x Intelligence in all. The target burns, is frozen and is shocked. Costs 35 mana.
+    ability: prismatic_ray
+    action: prismatic_ray

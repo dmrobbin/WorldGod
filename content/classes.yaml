@@ -1476,3 +1476,129 @@ grand_inquisitor:
   training_cost: 100
   prerequisites:
     classes: {inquisitor: 25}
+fire_mage:
+  spell_lines: [arcanist, fire_mage]   # the spell lists it may learn from (spells.yaml `line`)
+  description: ""
+  tier: advanced
+  caste: combat
+  family: arcane
+  archetype: wizard
+  grades: {CHA: D, CON: D, DEX: D, INT: A, STR: D, WIS: C}
+  jobs: [knowledge]
+  wear: [right_hand, torso]
+  weapons: [wand_rod, staff, focus]
+  armour: clothing
+  shields: []
+  mana_stat: INT
+  mana_multiplier: 2
+  training_cost: 40
+  prerequisites:
+    classes: {arcanist: 10}
+ice_mage:
+  spell_lines: [arcanist, ice_mage]   # the spell lists it may learn from (spells.yaml `line`)
+  description: ""
+  tier: advanced
+  caste: combat
+  family: arcane
+  archetype: wizard
+  grades: {CHA: D, CON: D, DEX: D, INT: A, STR: D, WIS: C}
+  jobs: [knowledge]
+  wear: [right_hand, torso]
+  weapons: [wand_rod, staff, focus]
+  armour: clothing
+  shields: []
+  mana_stat: INT
+  mana_multiplier: 2
+  training_cost: 40
+  prerequisites:
+    classes: {arcanist: 10}
+lightning_mage:
+  spell_lines: [arcanist, lightning_mage]   # the spell lists it may learn from (spells.yaml `line`)
+  description: ""
+  tier: advanced
+  caste: combat
+  family: arcane
+  archetype: wizard
+  grades: {CHA: D, CON: D, DEX: D, INT: A, STR: D, WIS: C}
+  jobs: [knowledge]
+  wear: [right_hand, torso]
+  weapons: [wand_rod, staff, focus]
+  armour: clothing
+  shields: []
+  mana_stat: INT
+  mana_multiplier: 2
+  training_cost: 40
+  prerequisites:
+    classes: {arcanist: 10}
+pyromancer:
+  spell_lines: [arcanist, fire_mage, pyromancer]   # the spell lists it may learn from (spells.yaml `line`)
+  description: ""
+  tier: epic
+  caste: combat
+  family: arcane
+  archetype: wizard
+  grades: {CHA: C, CON: D, DEX: D, INT: A, STR: D, WIS: B}
+  jobs: [knowledge]
+  wear: [right_hand, torso]
+  weapons: [wand_rod, staff, focus]
+  armour: clothing
+  shields: []
+  mana_stat: INT
+  mana_multiplier: 3
+  training_cost: 100
+  prerequisites:
+    classes: {fire_mage: 25}
+cryosorcerer:
+  spell_lines: [arcanist, ice_mage, cryosorcerer]   # the spell lists it may learn from (spells.yaml `line`)
+  description: ""
+  tier: epic
+  caste: combat
+  family: arcane
+  archetype: wizard
+  grades: {CHA: C, CON: D, DEX: D, INT: A, STR: D, WIS: B}
+  jobs: [knowledge]
+  wear: [right_hand, torso]
+  weapons: [wand_rod, staff, focus]
+  armour: clothing
+  shields: []
+  mana_stat: INT
+  mana_multiplier: 3
+  training_cost: 100
+  prerequisites:
+    classes: {ice_mage: 25}
+stormcaster:
+  spell_lines: [arcanist, lightning_mage, stormcaster]   # the spell lists it may learn from (spells.yaml `line`)
+  description: ""
+  tier: epic
+  caste: combat
+  family: arcane
+  archetype: wizard
+  grades: {CHA: C, CON: D, DEX: D, INT: A, STR: D, WIS: B}
+  jobs: [knowledge]
+  wear: [right_hand, torso]
+  weapons: [wand_rod, staff, focus]
+  armour: clothing
+  shields: []
+  mana_stat: INT
+  mana_multiplier: 3
+  training_cost: 100
+  prerequisites:
+    classes: {lightning_mage: 25}
+elementalist:
+  spell_lines: [arcanist, fire_mage, ice_mage, lightning_mage, elementalist]   # the spell lists it may learn from (spells.yaml `line`)
+  description: ""
+  tier: epic
+  caste: combat
+  family: arcane
+  archetype: wizard
+  grades: {CHA: C, CON: D, DEX: D, INT: A, STR: D, WIS: B}
+  jobs: [knowledge]
+  wear: [right_hand, torso]
+  weapons: [wand_rod, staff, focus]
+  armour: clothing
+  shields: []
+  mana_stat: INT
+  mana_multiplier: 3
+  training_cost: 100
+  prerequisites: {}
+  prerequisites_all: {fire_mage: 25, ice_mage: 25, lightning_mage: 25}

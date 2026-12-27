@@ -935,6 +935,7 @@ combat:                    # fights between people and monsters, one turn at a t
   haste_share: 0.3         # haste raises speed by this share
   slow_share: 0.3          # slow lowers speed by this share
   vulnerable_share: 0.25   # vulnerable adds this share to damage taken
+  shock_stun: 0.25         # a shock (Static Field, Charged Air) costs its holder its turn with this chance each turn (G14 T12); a caster's `shock_stun` passive adds to it
   mark_share: 0.5          # the next blow against a marked fighter does this much more
   heal_below: 0.6          # the CPU mends an ally below this share of their hit points
   brace_below: 0.35        # a party fighter below this share may brace instead of attacking

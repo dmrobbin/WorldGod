@@ -291,12 +291,13 @@ def test_a_lesson_holds_the_character_pays_the_guild_then_changes_their_class(to
     cls = pick["target"]
     before, was, purse = hero.wealth, hero.cls, world.guilds["guild-capital"].purse
     from worldgod import rules, work
+    from worldgod.names import title_case
     import random
     result = rules.apply_effects(content.actions["learn_class"], hero, cls, world, random.Random(1))
     assert result["lesson"] == cls and hero.shift["kind"] == "lesson" and hero.cls == was
     assert hero.wealth == before - pick["cost"]["coin"] and world.guilds["guild-capital"].purse == purse + pick["cost"]["coin"]  # the fee goes to the guild
     view = work.view(world, content, hero)
-    assert view["kind"] == "lesson" and cls.replace("_", " ") in view["label"]
+    assert view["kind"] == "lesson" and title_case(cls) in view["label"]   # (a class is named by its label, G14 T12)
     world.cycle = hero.shift["until"] - 1
     work.finish_shifts(world, content, world.cycle)
     assert hero.cls == was and hero.shift is not None  # not over yet
@@ -402,6 +403,9 @@ def test_a_class_change_at_full_health_does_not_stop_the_skip_as_hurt_but_a_real
     from worldgod import healing
     cls = next(e["target"] for e in _lessons(world, content, hero) if e["eligible"] and e["target"] != "fighter")
     full_before = healing.wounds(world, hero)
+    for other in heroes.values():   # the Arcanist of the town holds a level 1 Spell Book now (G14 T12): its two spell picks are a prompt that stops every skip until they are made
+        other.spell_picks = other.focus_picks = 0
+        other.pending_picks = []
     stops = []
     for _ in range(40):  # the lesson is run to its end, whatever else stops it on the way
         out = session.skip("sw2", choose={"action": "learn_class", "target": cls}) if hero.shift is None else session.skip("sw2")

@@ -23,7 +23,8 @@ def start_lesson(world, content, person, cls: str) -> dict:
     """The fee goes to the guild desk now (reclass.py); the class is taken when the lesson ends. No master is involved: `employer` stays empty."""
     from . import reclass
     cost = reclass.pay(world, content, person, cls, "training")
-    label = f"Learning {cls.replace('_', ' ')} at the guild desk"
+    from .names import title_case
+    label = f"Learning {title_case(cls)} at the guild desk"
     out = begin(world, content, person, "lesson", costs.beats_of(content, "learn_class"), label, "", cls=cls, paid=cost)
     return {"lesson_until": out["until"], "lesson": cls}
 

@@ -237,7 +237,7 @@ def preview(world, content, person, cls_name: str) -> dict:
     cls_name = canonical_class(cls_name, content)
     spec = content.classes[cls_name]
     reclass = getattr(person, "reclasses", 0) + 1
-    return {"cls": cls_name, "label": cls_name.replace("_", " "), "description": spec.get("description", ""),
+    return {"cls": cls_name, "label": class_label(cls_name), "description": spec.get("description", ""),
             "level_now": person.level, "level_after": min(person.level, content.config["progression"]["reset_level"]),
             "stats_kept": round(retained_share(content, reclass) * 100), "gear_stowed": len(worn_items(world, person.id)),
             "blessing": blessing_after(world, person, cls_name), "archetype": spec.get("archetype", person.archetype),

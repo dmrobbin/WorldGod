@@ -358,7 +358,7 @@ def passive_total(world, person, key: str) -> float:
 def _is_scoped(spec: dict) -> bool:
     """A passive that names `applies_to` (blow, skill, spell) or `delivery` (melee, ranged) counts only for a blow of that kind (G14 E1): its effects are not in the
     flat totals but in `scoped_effects`, which the fight reads blow by blow. A passive with `per_stack` (the name of a stack) counts once for each stack held (G14 E3)."""
-    return bool(spec.get("applies_to") or spec.get("delivery") or spec.get("per_stack"))
+    return bool(spec.get("applies_to") or spec.get("delivery") or spec.get("per_stack") or spec.get("types") or spec.get("foe_has"))
 
 
 def _passive_sum(world, person, key: str) -> float:
@@ -387,6 +387,7 @@ def _scoped_sum(world, person) -> list[dict]:
         for key, amount in spec.get("effect", {}).items():
             if key in SCOPABLE and amount:
                 out.append({"key": key, "amount": amount, "applies_to": tuple(spec.get("applies_to") or ()), "delivery": tuple(spec.get("delivery") or ()),
+                            **({"types": tuple(spec["types"])} if spec.get("types") else {}), **({"foe_has": tuple(spec["foe_has"])} if spec.get("foe_has") else {}),
                             **({"stack": spec["per_stack"]} if spec.get("per_stack") else {})})
     return out
 
@@ -410,7 +411,30 @@ def _stack_sum(world, person) -> dict:
         got["max"] = max(got["max"], int(rule.get("max", 0)))
         for event in ("hit", "kill", "heal"):
             got[event] += int(rule.get(event, 0))
+        for limit in ("applies_to", "types"):   # a stack built only by a blow of one source or damage type (Storm Surge: lightning spells)
+            if rule.get(limit):
+                got[limit] = tuple(rule[limit])
     return rules
+
+
+def arcane_effects(world, person) -> dict:
+    """The flat passive keys of the element trees (G14 T12: `combat.ELEMENT_KEYS`), summed over the person's switched-on passives: {key: total}, only for the keys they hold. One
+    pass, memoised, so a fighter is built with one lookup for all of them."""
+    return world.memo(("arcane", person.id), lambda: _arcane_sum(world, person))
+
+
+def _arcane_sum(world, person) -> dict:
+    from .combat import ELEMENT_KEYS
+    gone = replaced(world.content, person)
+    out: dict = {}
+    for sid in person.active_skills:
+        spec = skill(world.content, sid)
+        if spec["kind"] != "passive" or sid in gone:
+            continue
+        for key, amount in spec.get("effect", {}).items():
+            if key in ELEMENT_KEYS and amount:
+                out[key] = out.get(key, 0.0) + amount
+    return out
 
 
 def skill_actions(person, content, world=None) -> list[str]:

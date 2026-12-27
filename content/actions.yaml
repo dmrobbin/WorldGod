@@ -5074,3 +5074,108 @@ tyrant_talons:
     spend_mp: 6
     ability_hit: tyrant_talons
   target: hostile_in_region
+sunfall:
+  label: used sunfall on {target}
+  tags:
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: sunfall
+    mp: 25
+  effects:
+    spend_mp: 25
+    ability_hit: sunfall
+  target: hostile_in_region
+absolute_zero:
+  label: used absolute zero on {target}
+  tags:
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: absolute_zero
+    mp: 25
+  effects:
+    spend_mp: 25
+    ability_hit: absolute_zero
+  target: hostile_in_region
+heavens_wrath:
+  label: used heavens wrath on {target}
+  tags:
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: heavens_wrath
+    mp: 25
+  effects:
+    spend_mp: 25
+    ability_hit: heavens_wrath
+  target: hostile_in_region
+phoenix:
+  label: used phoenix on {target}
+  tags:
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: phoenix
+    mp: 30
+  effects:
+    spend_mp: 30
+    ability_hit: phoenix
+  target: hostile_in_region
+eternal_winter:
+  label: used eternal winter on {target}
+  tags:
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: eternal_winter
+    mp: 30
+  effects:
+    spend_mp: 30
+    ability_hit: eternal_winter
+  target: hostile_in_region
+storm_lord:
+  label: used storm lord on {target}
+  tags:
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: storm_lord
+    mp: 30
+  effects:
+    spend_mp: 30
+    ability_hit: storm_lord
+  target: hostile_in_region
+prismatic_ray:
+  label: used prismatic ray on {target}
+  tags:
+  - knowledge
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: prismatic_ray
+    mp: 35
+  effects:
+    spend_mp: 35
+    ability_hit: prismatic_ray
+  target: hostile_in_region

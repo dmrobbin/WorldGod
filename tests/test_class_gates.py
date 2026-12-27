@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from worldgod.content import build_world, load_content, validate_content
-from worldgod.progression import prerequisite_gaps, prerequisites_met
+from worldgod.progression import class_needs, prerequisite_gaps, prerequisites_met
 
 CONTENT_DIR = Path(__file__).resolve().parents[1] / "content"
 
@@ -25,11 +25,14 @@ def gated(content):
 def test_every_advanced_class_needs_one_basic_class_and_every_epic_one_advanced_class(content):
     checked = 0
     for cid, spec in gated(content):
-        needs = spec["prerequisites"]["classes"]
-        assert len(needs) == 1, f"{cid} must name exactly one class, it names {sorted(needs)}"
-        (required, level), = needs.items()
-        assert content.classes[required]["tier"] == ("basic" if spec["tier"] == "advanced" else "advanced"), f"{cid} builds on {required}"
-        assert isinstance(level, int) and level >= 1
+        needs, mode = class_needs(spec)
+        if "prerequisites_all" in spec or "prerequisites_any" in spec:   # G14 E14: an epic class that asks for several advanced classes (the Elementalist's three mages)
+            assert spec["tier"] == "epic" and len(needs) >= 2, cid
+        else:
+            assert len(needs) == 1, f"{cid} must name exactly one class, it names {sorted(needs)}"
+        for required, level in needs.items():
+            assert content.classes[required]["tier"] == ("basic" if spec["tier"] == "advanced" else "advanced"), f"{cid} builds on {required}"
+            assert isinstance(level, int) and level >= 1
         checked += 1
     assert checked >= 40  # advanced and epic classes alike
 
@@ -48,9 +51,9 @@ def test_an_epic_class_asks_for_more_than_the_advanced_class_it_builds_on_asked_
     for cid, spec in gated(content):
         if spec["tier"] != "epic":
             continue
-        (below, level), = spec["prerequisites"]["classes"].items()
-        (_, below_level), = content.classes[below]["prerequisites"]["classes"].items()
-        assert level > below_level, (cid, below)
+        for below, level in class_needs(spec)[0].items():
+            (_, below_level), = class_needs(content.classes[below])[0].items()
+            assert level > below_level, (cid, below)
 
 
 def test_the_shipped_content_validates(content):

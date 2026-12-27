@@ -92,6 +92,15 @@ class Combatant:
     stack_rules: dict = field(default_factory=dict)  # the stacks it can build (G14 E3): name -> {"max": n, "hit": n, "kill": n, "heal": n}, the gain for a landed blow, a kill and a heal (from its passives)
     ally_block: float = 0.0   # the share of its own block chance it also gives each ally it stands beside against a physical blow (passive `block_ally`; G14 E7)
     stacks: dict = field(default_factory=dict)       # (in a fight) name -> how many it holds now. Cleared when the fight ends: nothing is carried out of a fight
+    longer: dict = field(default_factory=dict)       # status -> turns more that the statuses it inflicts last (G14 T12: Spreading Fire, Permafrost; passive `burn_longer`, `freeze_longer`)
+    shock_stun: float = 0.0                          # added to the stun chance of a shock it inflicts (passive `shock_stun`: Overcharge)
+    freeze_slowed: float = 0.0                       # the chance an ice blow at a slowed foe freezes it (passive `freeze_slowed`: Deep Chill)
+    burn_spread: bool = False                        # a foe that falls to it while burning sets the others burning (passive `burn_spread`: Wildfire)
+    convergence: float = 0.0                         # the share more a foe takes once fire, ice and lightning have all struck it within 3 rounds (passive `convergence`)
+    cycle_cost: float = 0.0                          # the share a spell costs less when its element is not the last spell's (passive `cycle_cost`: Elemental Cycle)
+    pierce: dict = field(default_factory=dict)       # damage type -> the share of the target's resistance to it that its blows ignore (passive `<type>_pierce`)
+    last_type: str = ""                              # (in a fight) the element of the last spell it cast
+    seen: dict = field(default_factory=dict)         # (in a fight) foe key -> {element: the round it last struck that foe with it}, for `convergence`
     spent: set = field(default_factory=set)          # (in a fight) the once-a-fight abilities it has used (G14 E10: a revive with `once`). Cleared when the fight ends
     level: int = 0           # the fighter's level (0 when the source has none, as a dungeon's monsters); shown in the line-up, never used by the rules
     boss: bool = False       # a dungeon's boss: its next move is telegraphed (docs/COMBAT_FEEL.md, step 5)
@@ -263,7 +272,7 @@ def combatant_of_person(world, person, side: str = "party") -> Combatant:
     included), speed from their stats, a ward from their wisdom, and mana, potions and abilities."""
     from .legacy import bonus as legacy_bonus
     from .mana import max_mana, reserved
-    from .skills import passive_total, replaced, scoped_effects, stack_rules
+    from .skills import arcane_effects, passive_total, replaced, scoped_effects, stack_rules
     from .gear import mutation_effects
     content = world.content
     cfg = _cfg(content)
@@ -324,6 +333,7 @@ def combatant_of_person(world, person, side: str = "party") -> Combatant:
     mp_max = max(0.0, max_mana(content, person, world) - reserved(world, person))
     traits = trait_totals(world, person)   # what the gear's types add beyond the older keys: hit, pierce, first strike, double strike, cleave, guard and block
     phases = [{"id": sid, **content.skills[sid]["phase"]} for sid in person.skills if content.skills.get(sid, {}).get("phase") and sid not in gone]   # a monster's phases
+    arcane = arcane_effects(world, person)   # the flat keys of the element trees: empty for anyone who holds none of those passives
     return Combatant(
         key=person.id, name=person.name, side=side, hp=hp, max_hp=max_hp, attack=attack, armour=armour,
         speed=speed_of(world, person),
@@ -351,6 +361,10 @@ def combatant_of_person(world, person, side: str = "party") -> Combatant:
         weapon_bonus=_weapon_bonus(world, person),
         scoped=scoped_effects(world, person),
         stack_rules=stack_rules(world, person),
+        longer={s: int(arcane[f"{s}_longer"]) for s in ("burn", "freeze") if arcane.get(f"{s}_longer")},
+        shock_stun=arcane.get("shock_stun", 0.0), freeze_slowed=arcane.get("freeze_slowed", 0.0), burn_spread=bool(arcane.get("burn_spread")),
+        convergence=arcane.get("convergence", 0.0), cycle_cost=arcane.get("cycle_cost", 0.0),
+        pierce={t: arcane[f"{t}_pierce"] for t in DAMAGE_TYPES if arcane.get(f"{t}_pierce")},
         ally_block=passive_total(world, person, "block_ally"),
         poison_on_hit=gear_effect(world, person, "poison_on_hit"),
         poison_retaliation=gear_effect(world, person, "poison_retaliation"),
@@ -527,11 +541,26 @@ STATUSES = ("stun", "bleed", "burn", "poison", "slow", "haste", "weaken", "vulne
 STAT_OF = {"attack_up": ("attack", 1), "attack_down": ("attack", -1), "crit_up": ("crit_chance", 1), "crit_down": ("crit_chance", -1),
            "dodge_up": ("dodge", 1), "dodge_down": ("dodge", -1), "hit_up": ("hit", 1), "hit_down": ("hit", -1),
            "armour_up": ("armour", 1), "armour_down": ("armour", -1), "ward_up": ("ward", 1), "ward_down": ("ward", -1),
-           "block_up": ("block", 1), "block_down": ("block", -1)}
+           "block_up": ("block", 1), "block_down": ("block", -1),
+           "thrift_up": ("thrift", 1), "thrift_down": ("thrift", -1),   # thrift (G14 T12): the share less mana the holder's spells cost (up), or more (down)
+           "resist_up": ("resist", 1), "resist_down": ("resist", -1)}   # resist: the share of damage it shrugs off (scoped by `types`: "10% resistance to fire"); the damage-type resistances of gear and skills (`<type>_resist`) are separate and multiply with it
 STAT_BUFFS = tuple(s for s in STAT_OF if s.endswith("_up"))
 STAT_STATUSES = tuple(STAT_OF)
-SCOPABLE = ("attack", "crit_chance", "crit_damage", "hit", "dodge", "block", "armour", "ward", "lifesteal")  # the passive keys a skill may scope with `applies_to` / `delivery`
-SCOPE_PARAMS = ("applies_to", "delivery")
+SCOPABLE = ("attack", "crit_chance", "crit_damage", "hit", "dodge", "block", "armour", "ward", "lifesteal", "thrift", "resist")  # the passive keys a skill may scope with `applies_to` / `delivery` / `types` / `foe_has`
+SCOPE_PARAMS = ("applies_to", "delivery", "types", "foe_has")   # types: only a blow of one of these damage types; foe_has: only against a foe that holds one of these statuses (G14 T12)
+ELEMENTS = ("fire", "ice", "lightning")
+# The element statuses (G14 T12), kept out of STATUSES for the reason the stat statuses are. freeze: the holder loses its turns, like a stun, and a foe frozen takes more from
+# the blows that ask for it (`foe_has`); shock: each turn the holder may lose its action, with the chance its `amount` gives (config combat.shock_stun, and what a caster's
+# `shock_stun` adds).
+ELEMENT_STATUSES = ("freeze", "shock")
+# What a status the holder was given does when it strikes (ON_HIT: its blow may give the status, with the chance `amount`) or is struck (ON_STRUCK: the one who struck it
+# gets the status; `uses` ends it after that many times).
+ON_HIT = {"burn_on_hit": "burn", "shock_on_hit": "shock"}
+ON_STRUCK = {"burn_on_struck": "burn", "shock_on_struck": "shock", "slow_on_struck": "slow"}
+# The passive keys of the element trees that are not scopable (read into the Combatant by `skills.arcane_effects`).
+SHOWN_AMOUNT = ("infuse", "spell_dear", "next_hit_less", "thorns", "shock", *ON_HIT, *ON_STRUCK)   # the statuses whose tape entry carries their amount (and `type`, `uses`)
+ELEMENT_KEYS = ("burn_longer", "freeze_longer", "shock_stun", "freeze_slowed", "burn_spread", "convergence", "cycle_cost", *(f"{t}_pierce" for t in DAMAGE_TYPES))
+EXTRA_PARAMS = ("uses", "type", "grow", "cap", "burst")   # the optional fields of the arcane statuses (infuse: its element; grow and cap: a buff that rises each turn; burst: a shield that strikes when it breaks)
 SOURCES = ("blow", "skill", "spell")
 DELIVERIES = ("melee", "ranged")
 # The turn-loop statuses (G14 T8), kept out of STATUSES for the reason the stat statuses are (it makes the enchantment keys). hidden: not a legal target of a
@@ -540,12 +569,18 @@ DELIVERIES = ("melee", "ranged")
 # over time, no second count-down); act_first / act_last: acts before everyone / after everyone (the next round on, from when it is gained); act_sooner / act_later:
 # `amount` speed points more / fewer for the turn order only; rise (G14 E10, Phoenix): if the holder would fall, it does not: it rises once at `amount` of its best hit points
 # (a share, 0 to 1) with its statuses cleared, and the status is gone.
-TURN_STATUSES = ("hidden", "last_stand", "act_twice", "act_first", "act_last", "act_sooner", "act_later", "rise")
+# G14 T12: spell_free (the next spell costs no mana and cannot miss), spell_dear (the next spell costs `amount` more), spell_swift (the next spell takes no turn: its caster acts
+# again at once); infuse (its blows and skills, not its spells, deal the element in `type` and `amount` more: fire, ice, lightning, or `weakest`: the one the foe resists least);
+# evasive (the first blow aimed at the holder each round misses); next_hit_less (the next blow it takes does `amount` less); thorns (a melee blow at the holder costs the
+# attacker `amount` times the holder's basic blow, in the element `type`, default fire); and the ON_HIT and ON_STRUCK statuses.
+TURN_STATUSES = ("hidden", "last_stand", "act_twice", "act_first", "act_last", "act_sooner", "act_later", "rise",
+                 "spell_free", "spell_dear", "spell_swift", "infuse", "evasive", "next_hit_less", "thorns", *ON_HIT, *ON_STRUCK)
 # The two stances (G14 T9), also kept out of STATUSES. They are made by an ability's `jump` and `set` keys, not by an effect, and they count down on their own rules, not
 # at the end of the holder's turn. airborne: out of the fight and out of reach (no foe may pick it, an area blow misses it, no guard of its own steps in) until it lands on
 # its own turn; `turns` is the holder's own turns left before it lands. set: the holder strikes the foe about to act (`every`: each foe, once a round; else the first, once);
 # `turns` is the holder's turns it stands for, counted when the holder's turn begins.
-STANCES = ("airborne", "set")
+# storm (G14 T12) is the third: a caster whose spell keeps striking (Ball Lightning, Storm Lord) holds it for the strikes still to come, one at the start of each of its turns.
+STANCES = ("airborne", "set", "storm")
 SELF_STATUSES = ("haste", "shield", "regenerate", *STAT_BUFFS, *TURN_STATUSES)  # a body part that gives one of these gives it to its holder, even when the trigger is a blow taken (not to whoever struck)
 STACKING = ("burn", "poison")  # damage over time that builds up: each new application adds to the damage per turn
 
@@ -583,8 +618,11 @@ def status_key(status: str, params: dict | None = None) -> str:
     """The key a status is held under in `Combatant.status`: its name, and for a scoped stat status also its scope ("attack_up@spell", "crit_up@skill,spell/melee"),
     so two scopes of one stat are two records that hold at once. A status with no scope (every other status) is held under its name, as it always was."""
     params = params or {}
-    if status in STAT_OF and (params.get("applies_to") or params.get("delivery")):
-        return f"{status}@{','.join(sorted(params.get('applies_to') or ()))}/{','.join(sorted(params.get('delivery') or ()))}"
+    if status in STAT_OF and (params.get("applies_to") or params.get("delivery") or params.get("types") or params.get("foe_has")):
+        key = f"{status}@{','.join(sorted(params.get('applies_to') or ()))}/{','.join(sorted(params.get('delivery') or ()))}"
+        if params.get("types") or params.get("foe_has"):   # a buff for one damage type, or against a foe that holds a status, is a record of its own (G14 T12)
+            key += f"/{','.join(sorted(params.get('types') or ()))}/{','.join(sorted(params.get('foe_has') or ()))}"
+        return key
     if status == "guard" and params.get("for"):   # a guard of one ally (Guard Ally) is its own record, beside a guard of everyone
         return f"guard@{params['for']}"
     return status
@@ -632,31 +670,38 @@ def _params(eff: dict) -> dict:
     """The extra fields of a status effect as written in content: a counter's `on`, `uses` and `crit`, and a stat status's `applies_to` and `delivery`."""
     if eff.get("status") == "counter":
         return {k: eff[k] for k in COUNTER_PARAMS if k in eff}
-    if eff.get("status") in STAT_OF:
-        return {k: list(eff[k]) for k in SCOPE_PARAMS if eff.get(k)}
+    if eff.get("status") in STAT_OF:   # (a buff that rises each turn says `grow` and the `cap` it stops at)
+        return {**{k: list(eff[k]) for k in SCOPE_PARAMS if eff.get(k)}, **{k: eff[k] for k in ("grow", "cap") if k in eff}}
     if eff.get("status") == "guard":   # who a guard covers (`for`: an ally's key; none is every ally) and how often it steps in (`chance`, 0 to 1; none is always)
         return {k: eff[k] for k in GUARD_PARAMS if k in eff and k != "of"}
-    return {}
+    return {k: eff[k] for k in EXTRA_PARAMS if k in eff}
 
 
-def _in_scope(scope: dict, source: str | None, delivery: str | None) -> bool:
-    """Whether a scope (a scoped passive or a stat status: `applies_to` and `delivery`, each empty or missing for any) covers a blow of this source and delivery."""
+def _in_scope(scope: dict, source: str | None, delivery: str | None, dtype: str | None = None, foe: Combatant | None = None) -> bool:
+    """Whether a scope (a scoped passive or a stat status: `applies_to`, `delivery`, `types` and `foe_has`, each empty or missing for any) covers a blow of this source, delivery
+    and damage type, struck at (or by) this foe. `foe_has` asks that the foe hold one of the statuses; a read that names no foe is not covered by a scope that asks for one."""
     kinds, ways = scope.get("applies_to"), scope.get("delivery")
-    return not ((kinds and source not in kinds) or (ways and delivery not in ways))
+    if (kinds and source not in kinds) or (ways and delivery not in ways):
+        return False
+    kinds = scope.get("types")
+    if kinds and dtype not in kinds:
+        return False
+    kinds = scope.get("foe_has")
+    return not kinds or (foe is not None and any(_has(foe, s) for s in kinds))
 
 
-def stat_mod(c: Combatant, key: str, source: str | None = "blow", delivery: str | None = None) -> float:
+def stat_mod(c: Combatant, key: str, source: str | None = "blow", delivery: str | None = None, dtype: str | None = None, foe: Combatant | None = None) -> float:
     """What the scoped passives and the stat statuses add to one stat (G14 E1 and E2) for a blow of this `source` (blow, skill, spell) and `delivery` (melee, ranged):
     the sum of the scoped passives that cover it, plus each buff and minus each mirror in force that covers it. Zero when the fighter holds none, and then the
     stat is read exactly as it always was. For an attacker the blow is its own; for a defender it is the blow it takes."""
     total = 0.0
     for entry in c.scoped:
-        if entry["key"] == key and _in_scope(entry, source, delivery):
+        if entry["key"] == key and _in_scope(entry, source, delivery, dtype, foe):
             total += entry["amount"] * c.stacks.get(entry["stack"], 0) if "stack" in entry else entry["amount"]
     if c.status:
         for held, record in c.status.items():   # every record of the stat's statuses, in each scope it is held in
             info = STAT_OF.get(held.partition("@")[0])
-            if info is not None and info[0] == key and record["turns"] > 0 and _in_scope(record, source, delivery):
+            if info is not None and info[0] == key and record["turns"] > 0 and _in_scope(record, source, delivery, dtype, foe):
                 total += info[1] * record.get("amount", 0.0)
     return total
 
@@ -671,6 +716,11 @@ def _stat_entry(status: str, record: dict) -> dict:
                 entry[k] = record[k]
     if status == "set":
         entry["every"] = bool(record.get("every"))
+    if status in SHOWN_AMOUNT:   # the arcane statuses say how much (the page's hover): a chance, a share, or the element
+        entry["amount"] = round(record.get("amount", 0.0), 3)
+        for k in ("type", "uses"):
+            if k in record:
+                entry[k] = record[k]
     if status in STAT_OF:
         entry["amount"] = round(record.get("amount", 0.0), 3)
         for k in SCOPE_PARAMS:
@@ -682,11 +732,11 @@ def _stat_entry(status: str, record: dict) -> dict:
 def stat_status_words(status: str, amount: float, scope: dict | None = None) -> str:
     """A stat status in words for the log: "attack up 20% (spells only)"."""
     key, sign = STAT_OF[status]
-    shown = f"{amount * 100:.0f}%" if key in ("attack", "armour", "ward") else f"{amount * 100:.0f} points"
+    shown = f"{amount * 100:.0f}%" if key in ("attack", "armour", "ward", "thrift", "resist") else f"{amount * 100:.0f} points"
     kinds = [{"blow": "basic blows", "skill": "skills", "spell": "spells"}[k] for k in (scope or {}).get("applies_to", [])]
-    ways = list((scope or {}).get("delivery", []))
+    ways = list((scope or {}).get("delivery", [])) + [f"{t} damage" for t in (scope or {}).get("types", [])]
     limit = " and ".join(kinds + ways)
-    name = {"crit_chance": "critical chance", "hit": "chance to hit"}.get(key, key)
+    name = {"crit_chance": "critical chance", "hit": "chance to hit", "thrift": "spell cost", "resist": "resistance"}.get(key, key)
     return f"{name} {'up' if sign > 0 else 'down'} {shown}" + (f" ({limit} only)" if limit else "")
 
 
@@ -698,10 +748,13 @@ def gain_stacks(c: Combatant, name: str, n: int) -> None:
         c.stacks[name] = min(int(rule["max"]), c.stacks.get(name, 0) + n)
 
 
-def gain_for(c: Combatant, event: str) -> None:
-    """Every stack the fighter builds on this event ("hit": one of its blows, skills or spells landed; "kill": a foe fell to it; "heal": it mended an ally)."""
+def gain_for(c: Combatant, event: str, source: str | None = None, dtype: str | None = None) -> None:
+    """Every stack the fighter builds on this event ("hit": one of its blows, skills or spells landed; "kill": a foe fell to it; "heal": it mended an ally). A rule that names
+    `applies_to` or `types` (Storm Surge: lightning spells) builds only from a blow of that source and damage type."""
     for name, rule in c.stack_rules.items():
         if rule.get(event, 0) > 0:
+            if event == "hit" and ((rule.get("applies_to") and source not in rule["applies_to"]) or (rule.get("types") and dtype not in rule["types"])):
+                continue
             gain_stacks(c, name, int(rule[event]))
 
 
@@ -735,9 +788,10 @@ def spend_stacks(c: Combatant, spec: dict) -> float:
     return float(spec["stack_spend"]["per_stack"]) * spent
 
 
-def _after_defence(target: Combatant, raw: float, dtype: str, pierce: float = 0.0, source: str = "blow", delivery: str | None = None) -> float:
+def _after_defence(target: Combatant, raw: float, dtype: str, pierce: float = 0.0, source: str = "blow", delivery: str | None = None, ignore: float = 0.0) -> float:
     """What a blow of `raw` strength does to a target once armour (or ward) and resistances have had their say, before guards, shields and statuses.
-    `pierce` is the share of the target's armour a physical blow ignores. `source` and `delivery` say what kind of blow it is, for a scoped armour or ward."""
+    `pierce` is the share of the target's armour a physical blow ignores; `ignore` the share of the target's resistance to this damage type that the blow ignores (G14 T12: a spell, with the caster's `<type>_pierce`).
+    `source` and `delivery` say what kind of blow it is, for a scoped armour or ward."""
     if dtype in PHYSICAL:
         armour = target.armour
         mod = stat_mod(target, "armour", source, delivery)
@@ -750,14 +804,38 @@ def _after_defence(target: Combatant, raw: float, dtype: str, pierce: float = 0.
         if mod:
             ward = max(0.0, ward * (1 + mod))
         damage = max(1.0, raw - ward)
-    damage *= max(0.0, 1 - target.resist.get(dtype, 0.0))  # gear that shrugs off a damage type
+    keep = 1 - ignore   # what is left of a resistance after a blow that ignores part of it
+    if target.status or target.scoped:   # a resistance that is a buff or a scoped passive (Elemental Harmony: 10% resistance to the three elements)
+        shrug = stat_mod(target, "resist", source, delivery, dtype)
+        if shrug:
+            damage *= max(0.0, 1 - shrug)
+    damage *= max(0.0, 1 - target.resist.get(dtype, 0.0) * keep)  # gear that shrugs off a damage type
     if dtype == "poison":
         damage *= max(0.0, 1 - target.poison_resist)  # venom coated gear shrugs off part of a poison blow
     if dtype == "fire":
-        damage *= max(0.0, 1 - target.fire_resist)
+        damage *= max(0.0, 1 - target.fire_resist * keep)
     if dtype == "ice":
-        damage *= max(0.0, 1 - target.cold_resist)
+        damage *= max(0.0, 1 - target.cold_resist * keep)
     return damage
+
+
+def spell_cost(c: Combatant, spec: dict) -> float:
+    """The mana a fighter pays for an ability now (G14 T12). A spell costs its `mp`, less what its passives and statuses take off for its element (`thrift` scoped by
+    `types`: 0.1 is a tenth less), less the share Elemental Cycle takes off a spell of another element than the last, more what Mana Tap adds (`spell_dear`), and nothing at all under
+    `spell_free`. Anything that is not a spell costs its `mp`, and a fighter that holds none of these pays exactly the `mp`."""
+    mp = spec["mp"]
+    if not spec.get("spell") or not (c.scoped or c.status or c.cycle_cost):
+        return mp
+    dtype = spec.get("type")
+    mod = -stat_mod(c, "thrift", "spell", None, dtype)
+    if c.cycle_cost and c.last_type and dtype in ELEMENTS and dtype != c.last_type:
+        mod -= c.cycle_cost
+    if c.status:
+        if _has(c, "spell_free"):
+            return 0.0
+        if _has(c, "spell_dear"):
+            mod += _amount(c, "spell_dear", 0.0)
+    return round(mp * max(0.0, 1 + mod), 2) if mod else mp
 
 
 def strike_estimate(cfg: dict, attacker: Combatant, target: Combatant, base: float, dtype: str, braced: bool | None = None, mod: float = 0.0,
@@ -768,19 +846,20 @@ def strike_estimate(cfg: dict, attacker: Combatant, target: Combatant, base: flo
     `braced` (True or False) overrides whether the target is bracing, to ask both ways. `mod` is the change to the chance to hit from the rows (row_mod).
     `source` and `delivery` say what kind of blow it is (a basic blow's delivery is the attacker's), for the scoped buffs."""
     delivery = delivery or attacker.blow_delivery
-    hit = _hit_chance(cfg, attacker, target, mod, source, delivery)
+    dtype, base = _infused(attacker, target, dtype, base, source)
+    hit = _hit_chance(cfg, attacker, target, mod, source, delivery, dtype)
     dodge = _dodge_of(target, source, delivery)
     if dodge > 0 and not _has(target, "root"):
         hit *= 1 - dodge
     scale = max(0.0, 1 - _amount(attacker, "weaken", 0.0))
-    power = stat_mod(attacker, "attack", source, delivery)   # a scoped passive or attack_up / attack_down
+    power = stat_mod(attacker, "attack", source, delivery, dtype, target)   # a scoped passive or attack_up / attack_down
     if power:
         scale *= max(0.0, 1 + power)
     if attacker.status and _has(attacker, "hidden"):
         scale *= 1 + _amount(attacker, "hidden", 0.0)   # the opener from hiding
 
     def after(raw: float) -> float:
-        damage = _after_defence(target, raw * scale, dtype, attacker.armour_pierce, source, delivery)
+        damage = _after_defence(target, raw * scale, dtype, attacker.armour_pierce, source, delivery, attacker.pierce.get(dtype, 0.0) if attacker.pierce and source == "spell" else 0.0)
         if _has(target, "vulnerable"):
             damage *= 1 + _amount(target, "vulnerable", cfg["vulnerable_share"])
         if _has(target, "mark"):
@@ -790,7 +869,7 @@ def strike_estimate(cfg: dict, attacker: Combatant, target: Combatant, base: flo
         return damage
 
     low, high = after(base * (1 - cfg["variance"])), after(base * (1 + cfg["variance"]))
-    return {"hit": int(round(hit * 100)), "lo": max(1, int(round(low))), "hi": max(1, int(round(high))), "crit": int(round(_crit_of(attacker, source, delivery) * 100))}
+    return {"hit": int(round(hit * 100)), "lo": max(1, int(round(low))), "hi": max(1, int(round(high))), "crit": int(round(_crit_of(attacker, source, delivery, dtype, target) * 100))}
 
 
 def _dodge_of(target: Combatant, source: str, delivery: str | None) -> float:
@@ -804,9 +883,21 @@ def _block_of(target: Combatant, source: str, delivery: str | None) -> float:
     return max(0.0, target.block + mod) if mod else target.block
 
 
-def _crit_of(attacker: Combatant, source: str, delivery: str | None) -> float:
+def _infused(attacker: Combatant, target: Combatant, dtype: str, base: float, source: str) -> tuple:
+    """A fighter that holds `infuse` strikes with the element the status names, for `amount` more, with its blows and skills (not its spells): (damage type, base power).
+    `weakest` is the element (fire, ice or lightning) the target resists least. Anyone else's blow comes back as it was."""
+    if not attacker.status or source == "spell" or not _has(attacker, "infuse"):
+        return dtype, base
+    record = attacker.status["infuse"]
+    kind = record.get("type", "fire")
+    if kind == "weakest":
+        kind = min(ELEMENTS, key=lambda e: (target.resist.get(e, 0.0) + (target.fire_resist if e == "fire" else target.cold_resist if e == "ice" else 0.0), ELEMENTS.index(e)))
+    return kind, base * (1 + record.get("amount", 0.0))
+
+
+def _crit_of(attacker: Combatant, source: str, delivery: str | None, dtype: str | None = None, foe: Combatant | None = None) -> float:
     """The chance a blow of this kind is a critical."""
-    mod = stat_mod(attacker, "crit_chance", source, delivery)
+    mod = stat_mod(attacker, "crit_chance", source, delivery, dtype, foe)
     return max(0.0, attacker.crit_chance + mod) if mod else attacker.crit_chance
 
 
@@ -837,12 +928,12 @@ def flee_chance(cfg: dict, actor: Combatant, enemies: list[Combatant]) -> float:
     return max(float(k["min"]), min(float(k["max"]), chance))
 
 
-def _hit_chance(cfg: dict, attacker: Combatant, target: Combatant, mod: float = 0.0, source: str = "blow", delivery: str | None = None) -> float:
+def _hit_chance(cfg: dict, attacker: Combatant, target: Combatant, mod: float = 0.0, source: str = "blow", delivery: str | None = None, dtype: str | None = None) -> float:
     chance = cfg["hit_base"] + cfg["hit_per_speed"] * (_speed(attacker, cfg) - _speed(target, cfg))
     if _has(attacker, "blind"):
         chance -= cfg["blind_penalty"] * (1 - attacker.blind_resist)
     chance += attacker.hit_bonus  # a weapon that finds its mark (gear trait `hit`)
-    scoped = stat_mod(attacker, "hit", source, delivery or attacker.blow_delivery)  # scoped passives and hit_up / hit_down
+    scoped = stat_mod(attacker, "hit", source, delivery or attacker.blow_delivery, dtype, target)  # scoped passives and hit_up / hit_down
     if scoped:
         chance += scoped
     chance += mod  # the rows (row_mod): a back-row target is harder to hit while the front row stands
@@ -1099,6 +1190,8 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
 
     revealed: set = set()   # fighters that have attacked from hiding this action: their `hidden` ends when the action does
     bonus_now: set = set()  # fighters on the second action of an act-twice round: the same turn, so nothing counts down again
+    swift_pending: set = set()   # fighters whose last spell took no turn (spell_swift): they act again as the action ends
+    queue: list = []             # the turns still to run this round, as (fighter, is the second action) pairs
     took_turn: set = set()  # fighters that have taken their first action this round (a second one comes only after that)
     struck: dict = {}  # the last blow's target once a guard has stepped in, and who it was aimed at (read by the tape)
 
@@ -1116,6 +1209,25 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
         if by is not None and by.ignore_guard:
             return pool
         return [e for e in pool if _has(e, "taunt")] or pool
+
+    def effect_numbers(attacker: Combatant, eff: dict) -> tuple:
+        """The turns and amount an effect lands with when `attacker` inflicts it: its own, and what the attacker's passives add (burns and freezes that last longer, a shock
+        that stuns more often). An attacker with none of them gives the numbers as written."""
+        turns, amount = int(eff["turns"]), float(eff.get("amount", 0.0))
+        if attacker.longer:
+            turns += attacker.longer.get(eff["status"], 0)
+        if eff["status"] == "shock":
+            amount = (amount or float(cfg.get("shock_stun", 0.25))) + attacker.shock_stun
+        return turns, amount
+
+    def inflict(attacker: Combatant, target: Combatant, status: str, turns: int, amount: float | None) -> None:
+        """A status an attacker's blessing or ward gives (on a hit, or to whoever struck): a burn is a quarter of the attacker's own blow a turn, a shock stuns by the config share
+        (and what the attacker's passives add), a slow is the usual 20%, a freeze has no amount. The attacker's longer statuses count."""
+        if amount is None:
+            amount = {"burn": max(1.0, 0.25 * attacker.attack), "shock": float(cfg.get("shock_stun", 0.25)), "slow": 0.2}.get(status, 0.0)
+        eff = {"status": status, "turns": turns, "amount": amount}
+        turns, amount = effect_numbers(attacker, eff)
+        _apply_status(target, status, turns, amount)
 
     def take_hit(target: Combatant, amount: float, attacker: Combatant | None = None, redirect: bool = True) -> float:
         """Damage lands. A guard on the same side takes it instead. Vulnerable and mark add to it. A shield absorbs
@@ -1139,12 +1251,17 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
         if _has(target, "mark"):
             amount *= 1 + _amount(target, "mark", cfg["mark_share"])
             target.status.pop("mark", None)
+        if target.status and _has(target, "next_hit_less"):   # Rime Shell: the next blow taken does less
+            amount *= max(0.0, 1 - _amount(target, "next_hit_less", 0.0))
+            target.status.pop("next_hit_less", None)
         if _has(target, "shield"):
             left = _amount(target, "shield", 0.0)
             absorbed = min(amount, left)
             amount -= absorbed
             if left - absorbed <= 0:
-                target.status.pop("shield", None)
+                broken = target.status.pop("shield", None)
+                if broken is not None and broken.get("burst"):   # Prismatic Shield: broken, it strikes every foe with all three elements
+                    shield_burst(target, float(broken["burst"]))
             else:
                 target.status["shield"]["amount"] = left - absorbed
         if target.defending:
@@ -1167,6 +1284,14 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
                 for material, qty in target.loot.items():
                     loot[material] = loot.get(material, 0.0) + qty
         return amount
+
+    def shield_burst(holder: Combatant, power: float) -> None:
+        """A shield that was made to burst (`burst`: the strength it had) breaks: every foe of its holder takes a third of that strength as fire, as ice and as lightning."""
+        log.append(f"{holder.name}'s shield breaks in a burst of fire, ice and lightning.")
+        for foe in sorted(_alive(foes if holder.side == "party" else party), key=lambda f: f.key):
+            for kind in ELEMENTS:
+                if foe.hp > 0:
+                    take_hit(foe, _after_defence(foe, power / len(ELEMENTS), kind), holder, redirect=False)
 
     def fire_phases(c: Combatant) -> None:
         """A monster's phase: the first time its hit points are at or under `below` of its best, it gains the phase's status and ability and says so. Once a fight."""
@@ -1289,19 +1414,28 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
         log.append(f"{holder.name} strikes back at {attacker.name} for {landed:.1f}" + (" (a critical blow)." if crit else "."))
 
     def strike(attacker: Combatant, target: Combatant, base: float, dtype: str, label: str, effects: list, delivery: str | None = None, source: str = "blow",
-               reach: bool = False, lifesteal: float = 0.0, stack_gain: dict | None = None, no_counter: bool = False) -> None:
-        """One blow of an attack or an ability at a target. `no_counter`: no counter answers it (a Jump's landing). It may miss. If it lands, it applies its effects. `delivery` ("melee" or "ranged"; a basic blow's is
+               reach: bool = False, lifesteal: float = 0.0, stack_gain: dict | None = None, no_counter: bool = False, sure: bool = False) -> None:
+        """One blow of an attack or an ability at a target. `no_counter`: no counter answers it (a Jump's landing). `sure`: it cannot miss or be dodged (Arcane Focus, Eternal
+        Winter, the second and third element of a Tri-Bolt). It may miss. If it lands, it applies its effects. `delivery` ("melee" or "ranged"; a basic blow's is
         the weapon's) and `source` ("blow", "skill" or "spell") say what kind of blow it is, for the rules that ask (rows, counters, block, scoped buffs)."""
         delivery = delivery or attacker.blow_delivery
         struck["delivery"], struck["source"] = delivery, source
+        dtype, base = _infused(attacker, target, dtype, base, source)   # an infused fighter's blows and skills (not its spells) strike with the element
         if attacker.status and _has(attacker, "hidden"):
             revealed.add(attacker.key)   # it attacked: its cover ends with this action (and every blow of the action has the opener's bonus)
-        if rng.random() > _hit_chance(cfg, attacker, target, row_mod(cfg, attacker, target, fighters, delivery, reach or attacker.reach), source, delivery):
+        if target.status and _has(target, "evasive"):   # Lightning Reflexes: the first blow aimed at the holder each round misses
+            record = target.status["evasive"]
+            if record.get("round") != rounds:
+                record["round"] = rounds
+                log.append(f"{attacker.name}'s {label} cannot catch {target.name}.")
+                tape.hit(target, "miss")
+                return
+        if not sure and rng.random() > _hit_chance(cfg, attacker, target, row_mod(cfg, attacker, target, fighters, delivery, reach or attacker.reach), source, delivery, dtype):
             log.append(f"{attacker.name}'s {label} misses {target.name}.")
             tape.hit(target, "miss")
             return
         dodge = _dodge_of(target, source, delivery)
-        if dodge > 0 and not _has(target, "root") and rng.random() < dodge:  # a dodge draws only when the target can dodge
+        if dodge > 0 and not sure and not _has(target, "root") and rng.random() < dodge:  # a dodge draws only when the target can dodge
             log.append(f"{target.name} dodges {attacker.name}'s {label}.")
             tape.hit(target, "dodge")
             if not no_counter:
@@ -1321,17 +1455,23 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
         crit = False
         raw = base * (1 + cfg["variance"] * (2 * rng.random() - 1))
         raw *= max(0.0, 1 - _amount(attacker, "weaken", 0.0))
-        power = stat_mod(attacker, "attack", source, delivery)   # a scoped passive or attack_up / attack_down
+        power = stat_mod(attacker, "attack", source, delivery, dtype, target)   # a scoped passive or attack_up / attack_down
         if power:
             raw *= max(0.0, 1 + power)
         if attacker.key in revealed:
             raw *= 1 + _amount(attacker, "hidden", 0.0)   # the opener from hiding
-        chance = _crit_of(attacker, source, delivery)
+        if attacker.convergence:   # Convergence: a foe struck by fire, ice and lightning within three rounds takes more from this fighter
+            if dtype in ELEMENTS:
+                attacker.seen.setdefault(target.key, {})[dtype] = rounds
+            seen = attacker.seen.get(target.key)
+            if seen and all(rounds - seen.get(e, -9) <= 2 for e in ELEMENTS):
+                raw *= 1 + attacker.convergence
+        chance = _crit_of(attacker, source, delivery, dtype, target)
         if chance > 0 and rng.random() < chance:  # a crit draws only when one is possible
-            raw *= 1 + attacker.crit_damage + stat_mod(attacker, "crit_damage", source, delivery)
+            raw *= 1 + attacker.crit_damage + stat_mod(attacker, "crit_damage", source, delivery, dtype, target)
             crit = True
             log.append(f"{attacker.name}'s {label} is a critical blow.")
-        damage = _after_defence(target, raw, dtype, attacker.armour_pierce, source, delivery)
+        damage = _after_defence(target, raw, dtype, attacker.armour_pierce, source, delivery, attacker.pierce.get(dtype, 0.0) if attacker.pierce and source == "spell" else 0.0)
         landed = take_hit(target, damage, attacker)
         tape.hit(struck["to"], "crit" if crit else "hit", landed, struck["aimed"] if struck["to"] is not struck["aimed"] else None)
         log.append(f"{attacker.name}'s {label} hits {target.name} for {landed:.1f} ({dtype}).")
@@ -1361,15 +1501,49 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
             _apply_status(target, "weaken", 1, 0.5)
             log.append(f"{target.name} is disarmed by {attacker.name}'s {label}.")
         fire_mutation_triggers(attacker, target, landed, rng)
-        gain_for(attacker, "hit")   # stacks: a landed blow builds them, and so does a skill that is marked to (`stack_gain`)
+        if attacker.status:   # a blessing on the attacker: its blows may burn or shock (Burning Blood, Charged Air)
+            for held, status in ON_HIT.items():
+                record = attacker.status.get(held)
+                if record is not None and record["turns"] > 0 and rng.random() < record["amount"]:
+                    inflict(attacker, target, status, 2, None)
+                    log.append(f"{target.name} is {status} from {attacker.name}'s {label}.")
+        victim = struck["to"]   # whoever the blow landed on (a guard may have taken it)
+        if victim.status:   # a ward on the one struck: the attacker gets the status (Flame Ward, Static Charge, Rime Shell)
+            for held, status in ON_STRUCK.items():
+                record = victim.status.get(held)
+                if record is not None and record["turns"] > 0 and (record["amount"] >= 1.0 or rng.random() < record["amount"]):
+                    inflict(victim, attacker, status, 2, None)
+                    log.append(f"{attacker.name} is {status} from {victim.name}'s ward.")
+                    if "uses" in record:
+                        record["uses"] -= 1
+                        if record["uses"] <= 0:
+                            victim.status.pop(held, None)
+            if delivery == "melee" and attacker.hp > 0 and _has(victim, "thorns"):   # Fire Aura: the one who strikes in melee is burned by the aura
+                record = victim.status["thorns"]
+                kind = record.get("type", "fire")
+                aimed, took = struck.get("aimed"), struck.get("to")
+                hurt = take_hit(attacker, _after_defence(attacker, victim.attack * record["amount"], kind), victim, redirect=False)
+                struck["aimed"], struck["to"] = aimed, took
+                log.append(f"{attacker.name} takes {hurt:.1f} ({kind}) from {victim.name}'s aura.")
+        gain_for(attacker, "hit", source, dtype)   # stacks: a landed blow builds them, and so does a skill that is marked to (`stack_gain`)
         for name, n in (stack_gain or {}).items():
             gain_stacks(attacker, name, int(n))
+        slowed = bool(target.status) and _has(target, "slow")   # held before this blow's own effects (Deep Chill asks for a foe already slowed)
         for eff in effects:
-            _apply_status(target, eff["status"], int(eff["turns"]), float(eff.get("amount", 0.0)), **_params(eff))
+            turns, amount = effect_numbers(attacker, eff)
+            _apply_status(target, eff["status"], turns, amount, **_params(eff))
             if eff["status"] in STAT_OF:
-                log.append(f"{target.name}: {stat_status_words(eff['status'], float(eff.get('amount', 0.0)), eff)} for {eff['turns']} turns.")
+                log.append(f"{target.name}: {stat_status_words(eff['status'], amount, eff)} for {turns} turns.")
             else:
-                log.append(f"{target.name} is {eff['status']} for {eff['turns']} turns.")
+                log.append(f"{target.name} is {eff['status']} for {turns} turns.")
+        if attacker.freeze_slowed and dtype == "ice" and slowed and rng.random() < attacker.freeze_slowed:   # Deep Chill: ice on a slowed foe may freeze it
+            inflict(attacker, target, "freeze", 1, None)
+            log.append(f"{target.name} is frozen by {attacker.name}'s {label}.")
+        if attacker.burn_spread and struck["to"].hp <= 0 and _has(struck["to"], "burn"):   # Wildfire: a burning foe that falls sets the others burning
+            record = struck["to"].status["burn"]
+            for other in _alive(party if struck["to"].side == "party" else foes):
+                _apply_status(other, "burn", record["turns"], record["amount"])
+            log.append(f"The fire of {struck['to'].name} spreads.")
         if not no_counter:
             counter(attacker, struck["to"], "hit", delivery)  # last: the blow has done all it does before the answer comes
         return landed
@@ -1389,7 +1563,11 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
                 strike(actor, others[0], actor.attack * actor.cleave, actor.attack_type, "cleaving blow", [])
 
     def tick(c: Combatant) -> None:
-        """At the start of a fighter's turn: damage over time, then regeneration."""
+        """At the start of a fighter's turn: a buff that rises each turn (Rising Heat) rises, then damage over time, then regeneration."""
+        if c.status:
+            for held, record in c.status.items():
+                if record["turns"] > 0 and "grow" in record:
+                    record["amount"] = min(float(record.get("cap", 9.0)), record["amount"] + float(record["grow"]))
         for status in ("bleed", "burn", "poison"):
             if _has(c, status) and c.hp > 0:
                 dmg = _amount(c, status, 1.0)
@@ -1414,6 +1592,10 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
         if c.key in revealed:   # it attacked from hiding: seen now
             revealed.discard(c.key)
             clear_status(c, "hidden")
+        if c.key in swift_pending:   # a spell that took no turn (Quickened Mind): the same fighter acts again, as the second action of a turn
+            swift_pending.discard(c.key)
+            if c.hp > 0:
+                queue.insert(0, (c, True))
         if c.key in bonus_now:   # the second action of an act-twice round is the same turn: nothing counts down twice
             bonus_now.discard(c.key)
             tape.seal()
@@ -1439,7 +1621,7 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
         options = []
         for ability_id in c.abilities:
             spec = content.abilities[ability_id]
-            if c.mp < spec["mp"] or _has(c, "silence") or (spec.get("set") and _has(c, "set")):   # (a stance already held is not taken again)
+            if c.mp < spell_cost(c, spec) or _has(c, "silence") or (spec.get("set") and _has(c, "set")):   # (a stance already held is not taken again)
                 continue
             if spec["kind"] == "summon":   # worth its creatures' blows while it may still call (it is not asked to call again while two are standing)
                 if can_summon(c):   # a summon with a `scale` is worth that much (a queen who calls first); one without is worth its creatures' blows
@@ -1493,13 +1675,59 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
             return []
         return [target]
 
+    def self_effects(c: Combatant, spec: dict) -> None:
+        """The statuses an ability gives its own user besides what it does (`self_effects`: Phoenix gives `rise`)."""
+        for eff in spec.get("self_effects") or ():
+            _apply_status(c, eff["status"], int(eff["turns"]), float(eff.get("amount", 0.0)), **_params(eff))
+            log.append(f"{c.name} gains {eff['status']} for {eff['turns']} turns.")
+
+    def volley(c: Combatant, t: Combatant, base: float, spec: dict, label: str, quiet: bool, sure: bool) -> None:
+        """A damage ability of several elements (`elements: {types, share, pick}`; the effects are listed in the same order as the types). `pick: one` strikes with one of them at
+        random (Elemental Storm); otherwise every element strikes in turn at `share` of the power, and only the first can miss (Tri-Bolt, Prismatic Ray)."""
+        el, effects = spec["elements"], spec.get("effects", [])
+        kinds = [rng.randrange(len(el["types"]))] if el.get("pick") == "one" else list(range(len(el["types"])))
+        landed = None
+        for n, i in enumerate(kinds):
+            landed = strike(c, t, base * float(el.get("share", 1.0 / len(el["types"]))), el["types"][i], label, [effects[i]] if i < len(effects) else [],
+                            ability_delivery(spec), ability_source(spec), bool(spec.get("reach")), float(spec.get("lifesteal", 0.0)), spec.get("stack_gain"), quiet, sure or n > 0)
+            if landed is None or t.hp <= 0 or c.hp <= 0:   # a miss spoils the rest; a foe that has fallen takes no more
+                break
+
+    def fire_storm(c: Combatant, enemies) -> None:
+        """A caster's storm (Ball Lightning, Storm Lord) strikes a foe at random as its turn begins, until its strikes are spent."""
+        record = c.status["storm"]
+        spec = content.abilities[record["ability"]]
+        record["turns"] -= 1
+        if record["turns"] <= 0:
+            c.status.pop("storm")
+        pool = sorted((e for e in _alive(enemies) if not _has(e, "airborne")), key=lambda e: e.key)
+        if not pool:
+            return
+        label = move_label(c, record["ability"], spec)
+        tape.begin(c, "ability", record["ability"], label, reaction="storm")
+        log.append(f"{c.name}'s {label} strikes again.")
+        strike(c, rng.choice(pool), ability_power(c, spec) * float(spec["storm"].get("share", 1.0)), spec["type"], label, spec.get("effects", []), ability_delivery(spec), ability_source(spec),
+               bool(spec.get("reach")), 0.0, None, True)
+        tape.settle()
+        tape.seal()
+
     def use(c: Combatant, ability_id: str, target: Combatant, allies, enemies, free: bool = False, land: bool = False) -> None:
         """One ability. `land`: the second half of a Jump, the landing (the cost was paid and the use counted when it took off)."""
         spec = content.abilities[ability_id]
         label = spec.get("label", ability_id) if free else move_label(c, ability_id, spec)   # a scroll keeps the spell's name
         tape.begin(c, "ability", ability_id, ("Scroll of " if free else "") + label, **({"landing": True} if land else {}))   # free: read from a scroll
+        sure = bool(spec.get("sure"))   # a blow that cannot miss or be dodged
         if not free and not land:   # a scroll costs no mana
-            c.mp -= spec["mp"]
+            c.mp -= spell_cost(c, spec)
+        if spec.get("spell") and not land:
+            if c.status:   # the statuses that wait for the next spell (Arcane Focus, Mana Tap, Quickened Mind) end with it
+                sure = sure or _has(c, "spell_free")
+                if _has(c, "spell_swift"):
+                    swift_pending.add(c.key)
+                for held in ("spell_free", "spell_dear", "spell_swift"):
+                    c.status.pop(held, None)
+            if spec.get("type") in ELEMENTS:
+                c.last_type = spec["type"]
         if not land:
             abilities_used[c.key] = abilities_used.get(c.key, 0) + 1
         power = ability_power(c, spec)
@@ -1526,10 +1754,14 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
             if revive and ability_id in c.spent:
                 log.append(f"{c.name} has no more of {label} this fight.")
                 return
+            cleansed = split_effects(spec.get("effects"))[0]   # Cauterise: a heal that also clears the statuses it names
             for t in reach if not (revive and spec["target"] == "one_ally") else ():   # (a raise aimed at one ally is the whole of it)
                 tape.hit(t, "heal")
                 t.hp = min(t.max_hp, t.hp + power)
                 log.append(f"{c.name} mends {t.name} for {power:.1f}.")
+                for status in cleansed:
+                    if clear_status(t, status):
+                        log.append(f"{label} clears {status} from {t.name}.")
             if revive:   # a fallen ally returns: the one it was aimed at, or every one for an ability that reaches all allies
                 down = [target] if spec["target"] == "one_ally" else [a for a in allies if a.hp <= 0]
                 raised = [t for t in down if raise_up(t, float(revive["share"]))]
@@ -1548,20 +1780,43 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
         if kind == "damage":
             jump = spec.get("jump") or {}
             quiet = bool(jump.get("no_counter"))   # the landing of an upgraded Jump cannot be answered
+            if (spec.get("storm") or {}).get("random") and not land:   # Ball Lightning, Storm Lord: the bolt finds one foe at random
+                pool = sorted((e for e in _alive(enemies) if not _has(e, "airborne")), key=lambda e: e.key)
+                reach = [rng.choice(pool)] if pool else []
+            consume = spec.get("consume")
             for t in reach:
-                strike(c, t, power, spec["type"], label, spec.get("effects", []), ability_delivery(spec), ability_source(spec), bool(spec.get("reach")), float(spec.get("lifesteal", 0.0)), spec.get("stack_gain"), quiet)
+                base = power
+                spent_status = None
+                if consume and _has(t, consume["status"]):   # Combust: the burn's remaining damage goes into the blow; Shatter Point: a frozen foe takes more. Either ends the status
+                    held = t.status[consume["status"]]
+                    base = (base + held.get("amount", 0.0) * held["turns"] * float(consume.get("damage", 0.0))) * (1 + float(consume.get("bonus", 0.0)))
+                    spent_status = consume["status"]
+                if spec.get("elements"):
+                    volley(c, t, base, spec, label, quiet, sure)
+                else:
+                    strike(c, t, base, spec["type"], label, spec.get("effects", []), ability_delivery(spec), ability_source(spec), bool(spec.get("reach")), float(spec.get("lifesteal", 0.0)), spec.get("stack_gain"), quiet, sure)
+                if spent_status:
+                    clear_status(t, spent_status)
                 if c.hp <= 0:   # a counter can fell the one who struck
                     break
+            if spec.get("chain") and spec["target"] == "one_enemy" and c.hp > 0:   # Heaven's Wrath: the bolt chains on to every other foe for a share
+                for t in sorted((e for e in _alive(enemies) if e not in reach and not _has(e, "airborne")), key=lambda e: e.key):
+                    strike(c, t, power * float(spec["chain"]), spec["type"], label, spec.get("effects", []), ability_delivery(spec), ability_source(spec), bool(spec.get("reach")), 0.0, None, quiet, sure)
+                    if c.hp <= 0:
+                        break
+            if spec.get("storm") and not land and int(spec["storm"]["turns"]) > 1:   # the strikes still to come, one at the start of each of the caster's turns
+                c.status["storm"] = {"turns": int(spec["storm"]["turns"]) - 1, "amount": 0.0, "ability": ability_id}
             if land and jump.get("rest") and spec["target"] == "one_enemy" and c.hp > 0:   # the rest of the foes take a share of the landing (Dragonfall)
                 for t in sorted((e for e in _alive(enemies) if e not in reach and not _has(e, "airborne")), key=lambda e: e.key):
                     strike(c, t, power * float(jump["rest"]), spec["type"], label, spec.get("effects", []), ability_delivery(spec), ability_source(spec), bool(spec.get("reach")), 0.0, None, quiet)
                     if c.hp <= 0:
                         break
+            self_effects(c, spec)
             return
         # buff, debuff and cleanse do no damage. A cleanse removes its statuses first, then its own statuses land.
         cleanse, applied = split_effects(spec.get("effects", []))
         for t in reach:
-            if kind == "debuff" and rng.random() > _hit_chance(cfg, c, t, row_mod(cfg, c, t, fighters, ability_delivery(spec), bool(spec.get("reach")) or c.reach), ability_source(spec), ability_delivery(spec)):
+            if kind == "debuff" and not sure and rng.random() > _hit_chance(cfg, c, t, row_mod(cfg, c, t, fighters, ability_delivery(spec), bool(spec.get("reach")) or c.reach), ability_source(spec), ability_delivery(spec), spec.get("type")):
                 log.append(f"{c.name}'s {label} misses {t.name}.")
                 tape.hit(t, "miss")
                 continue
@@ -1575,11 +1830,23 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
                         _apply_status(c, eff["status"], int(eff["turns"]), float(eff.get("amount", 0.0)), **{**_params(eff), "for": t.key})
                         log.append(f"{label}: {c.name} guards {t.name} for {eff['turns']} turns.")
                     continue
-                _apply_status(t, eff["status"], int(eff["turns"]), float(eff.get("amount", 0.0)), **_params(eff))
+                turns, amount = effect_numbers(c, eff) if t.side != c.side else (int(eff["turns"]), float(eff.get("amount", 0.0)))
+                if "max_hp_share" in eff:   # a shield worth a share of the target's best hit points (Prismatic Shield)
+                    amount = float(eff["max_hp_share"]) * t.max_hp
+                params = _params(eff)
+                if params.get("type") == "last":   # Elemental Weapon: the element of the last spell cast
+                    params["type"] = c.last_type or "fire"
+                if eff.get("burst"):
+                    params["burst"] = amount
+                _apply_status(t, eff["status"], turns, amount, **params)
                 if eff["status"] in STAT_OF:
-                    log.append(f"{label} leaves {t.name} with {stat_status_words(eff['status'], float(eff.get('amount', 0.0)), eff)} for {eff['turns']} turns.")
+                    log.append(f"{label} leaves {t.name} with {stat_status_words(eff['status'], amount, eff)} for {turns} turns.")
                 else:
-                    log.append(f"{label} leaves {t.name} {eff['status']} for {eff['turns']} turns.")
+                    log.append(f"{label} leaves {t.name} {eff['status']} for {turns} turns.")
+        if spec.get("restore_mp"):   # Mana Tap
+            c.mp = min(c.mp_max, c.mp + float(spec["restore_mp"]) * c.mp_max)
+            log.append(f"{c.name} draws mana back.")
+        self_effects(c, spec)
 
     # --- a foe's intent ------------------------------------------------------------------------------------------------------------
     # A foe chooses its next action when its last turn ends (and before the first round), not on the turn itself, and carries that choice out when its
@@ -1607,7 +1874,7 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
         if plan["kind"] == "blow":
             return target in taunted(enemies, c)
         spec = content.abilities[plan["id"]]
-        if c.mp < spec["mp"] or _has(c, "silence"):
+        if c.mp < spell_cost(c, spec) or _has(c, "silence"):
             return False
         if spec["kind"] == "heal":
             return target in _alive(allies) and target.hp < cfg["heal_below"] * target.max_hp
@@ -1673,10 +1940,13 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
             log.append(f"{c.name} is still in the air.")
         else:
             c.status.pop("airborne")
-            spec = content.abilities[record["ability"]]
+            spec = content.abilities[record["ability"]] if record.get("ability") else {"target": "self"}   # (Frozen Time has no blow to land with)
             pool = taunted(enemies, c) if spec["target"] == "one_enemy" else _alive(enemies)
-            aimed = next((e for e in pool if e.key == record["target"]), None) or (min(pool, key=lambda e: (e.hp, e.key)) if pool else None)
-            if aimed is None:
+            aimed = next((e for e in pool if e.key == record.get("target")), None) or (min(pool, key=lambda e: (e.hp, e.key)) if pool else None)
+            if not record.get("ability"):
+                tape.begin(c, "airborne")
+                log.append(f"{c.name} steps back into time.")
+            elif aimed is None:
                 tape.begin(c, "airborne")
                 log.append(f"{c.name} lands, and no one is there.")
             else:
@@ -1726,7 +1996,9 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
             turns.append((first, False))
             if first.status and _has(first, "act_twice"):
                 turns.append((first, True))   # holds `act_twice` as the round begins: a second action straight after the first
-        for actor, bonus in turns:
+        queue[:] = turns
+        while queue:
+            actor, bonus = queue.pop(0)
             if actor.hp <= 0 or not _alive(party) or not _alive(foes):
                 continue
             if bonus:
@@ -1748,9 +2020,22 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
                 if actor.status["set"]["turns"] <= 0:
                     actor.status.pop("set")
                     log.append(f"{actor.name}'s stand ends.")
+            if not bonus and actor.status and _has(actor, "storm"):   # a storm cast earlier strikes as this turn begins
+                fire_storm(actor, enemies)
+                if not _alive(foes):
+                    continue
             if not bonus and not _has(actor, "stun") and not _has(actor, "fear") and not _has(actor, "airborne") and any(e.status and "set" in e.status for e in enemies):
                 fire_sets(actor, enemies)   # a reaction before this fighter acts
                 if actor.hp <= 0:
+                    continue
+            if actor.status and (_has(actor, "freeze") or _has(actor, "shock")):   # frozen: no turn; shocked: no turn with the chance the shock carries
+                cause = "freeze" if _has(actor, "freeze") else ("shock" if rng.random() < _amount(actor, "shock", 0.0) else "")
+                if cause:
+                    tape.begin(actor, "frozen" if cause == "freeze" else "shocked")
+                    log.append(f"{actor.name} is {'frozen solid' if cause == 'freeze' else 'shocked'} and loses the turn.")
+                    plans.pop(actor.key, None)
+                    end_turn(actor)
+                    replan(actor)
                     continue
             if _has(actor, "stun"):
                 tape.begin(actor, "stunned")
@@ -1801,7 +2086,7 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
                     if legal and aimed_at not in legal:
                         action = (*action[:-1], legal[0])
             if action is not None:
-                if action[0] == "ability" and actor.mp >= content.abilities[action[1]]["mp"]:
+                if action[0] == "ability" and actor.mp >= spell_cost(actor, content.abilities[action[1]]):
                     use(actor, action[1], action[2], allies, enemies)
                 elif action[0] == "scroll" and actor.scrolls.get(action[1], 0) > 0 and action[1] in content.spells and not _has(actor, "silence"):
                     actor.scrolls[action[1]] -= 1
@@ -1891,6 +2176,8 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
     for f in fighters:   # stacks and stances last as long as the fight: nobody carries one out of it
         f.stacks.clear()
         f.spent.clear()
+        f.seen.clear()
+        f.last_type = ""
         for stance in STANCES:
             f.status.pop(stance, None)
     if summoned_keys:   # a summoned creature is gone when the fight is: nothing outside it knows its key
@@ -2030,8 +2317,7 @@ def ability_views(abilities: dict, actor, allies, enemies, cfg: dict | None = No
     views = []
     for ability_id in (actor.abilities if ids is None else ids):   # `ids` and `free` are for the scrolls: the spells named, at no mana
         spec = abilities[ability_id]
-        if free:
-            spec = {**spec, "mp": 0}
+        spec = {**spec, "mp": 0} if free else {**spec, "mp": spell_cost(actor, spec)} if spec.get("spell") and (actor.scoped or actor.status or actor.cycle_cost) else spec   # the mana it costs this fighter now
         if spec["target"] in ("one_enemy", "all_enemies"):
             targets = [f.key for f in _alive(enemies) if not _has(f, "airborne")]   # a foe in the air is out of reach
             if spec["target"] == "one_enemy" and any(_has(f, "hidden") for f in _alive(enemies)):   # a hidden foe is no legal target of a single-target blow

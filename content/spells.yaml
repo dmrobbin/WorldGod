@@ -2,8 +2,8 @@
 #   id:          unique across the catalogue
 #   label:       name shown to the player
 #   description: one line of what it does (matches its effects)
-#   line:        the upgrade path: arcanist, spellblade, archmage, warlock, voidweaver, ward_knight, ward_sovereign,
-#                illusionist, spellbinder, runesmith, enchanter, warder
+#   line:        the upgrade path: arcanist, fire_mage, ice_mage, lightning_mage, pyromancer, cryosorcerer, stormcaster, elementalist, spellblade, archmage,
+#                warlock, voidweaver, ward_knight, ward_sovereign, illusionist, spellbinder, runesmith, enchanter, warder
 #   tier:        basic, advanced or epic (the flashiest and most powerful are advanced or epic)
 #   kind:        damage, heal, buff, debuff or cleanse (cleanse is new: it removes the named statuses from the target)
 #   type:        a damage type for damage spells (slashing, piercing, bludgeoning, fire, ice, lightning, poison, arcane,
@@ -11,19 +11,21 @@
 #   stat:        STR, DEX, CON, INT, WIS or CHA
 #   scale:       the base is the stat times this
 #   target:      one_enemy, all_enemies, one_ally, all_allies or self
+#   level:       the level it can be cast at, where it is not its tier's (config spells.tier_level): the element trees' spells are level 1, so their level 1 Spell Book can teach them
 #   mp:          mana spent each time it is used
 #   effects:     statuses it applies when it lands (status, turns, amount where the status needs one). Cleanse spells
 #                list the statuses they remove as `cleanse: [status, ...]`
 #
 # Statuses used: stun, bleed, burn, poison, slow, haste, weaken, vulnerable, shield, regenerate, fear, charm, silence,
-#                blind, taunt, mark, guard, root.
+#                blind, taunt, mark, guard, root; and (combat.py) freeze, shock, the stat buffs (attack_up ...), thrift_up, resist_up, spell_free, spell_dear, spell_swift,
+#                infuse, evasive, next_hit_less, thorns, burn_on_hit, shock_on_hit, burn_on_struck, shock_on_struck, slow_on_struck, act_later, airborne.
 
 spells:
 
   # --- arcanist (basic) ---
   spark_dart:
     label: Spark Dart
-    description: A dart of lightning that hits one enemy.
+    description: Hits one enemy for lightning damage based on 1x Intelligence. Costs 2 mana.
     line: arcanist
     tier: basic
     kind: damage
@@ -35,7 +37,7 @@ spells:
     effects: []
   flame_bolt:
     label: Flame Bolt
-    description: A bolt of fire that hits one enemy and leaves it burning.
+    description: Hits one enemy for fire damage based on 1.1x Intelligence. The target burns for 2 damage a turn for 2 turns. Repeat burns add up. Costs 3 mana.
     line: arcanist
     tier: basic
     kind: damage
@@ -50,7 +52,7 @@ spells:
       amount: 2
   ice_shard:
     label: Ice Shard
-    description: A shard of ice that hits one enemy and slows it.
+    description: Hits one enemy for ice damage based on 1x Intelligence. The target is slowed by 20% for 2 turns. Costs 3 mana.
     line: arcanist
     tier: basic
     kind: damage
@@ -65,7 +67,7 @@ spells:
       amount: 0.2
   mage_ward:
     label: Mage Ward
-    description: A thin shield of force around the caster.
+    description: Gives you a shield that absorbs 4 damage for 3 turns. Costs 3 mana.
     line: arcanist
     tier: basic
     kind: buff
@@ -78,18 +80,52 @@ spells:
     - status: shield
       turns: 3
       amount: 4
-  mend_touch:
-    label: Mend Touch
-    description: Restores hit points to one ally.
+  arcane_focus:
+    label: Arcane Focus
+    description: Your next spell costs no mana and cannot miss. Lasts until you cast a spell, up to 2 turns. Costs 4 mana.
     line: arcanist
     tier: basic
-    kind: heal
+    kind: buff
     type: none
-    stat: WIS
-    scale: 1.0
+    stat: INT
+    scale: 0.3
+    target: self
+    mp: 4
+    effects:
+    - status: spell_free
+      turns: 2
+  elemental_weapon:
+    label: Elemental Weapon
+    description: The target's blows and skills deal the element of your last spell (fire if you have cast none) and 15% more damage for 3 turns. Costs 5 mana.
+    line: arcanist
+    tier: basic
+    kind: buff
+    type: none
+    stat: INT
+    scale: 0.3
     target: one_ally
-    mp: 3
-    effects: []
+    mp: 5
+    effects:
+    - status: infuse
+      turns: 3
+      amount: 0.15
+      type: last
+  mana_tap:
+    label: Mana Tap
+    description: Restores 10% of your maximum mana. Your next spell costs 50% more mana, for up to 2 turns. Costs no mana.
+    line: arcanist
+    tier: basic
+    kind: buff
+    type: none
+    stat: INT
+    scale: 0.3
+    target: self
+    mp: 0
+    effects:
+    - status: spell_dear
+      turns: 2
+      amount: 0.5
+    restore_mp: 0.1
 
   # --- spellblade (advanced) ---
   spellblade_flare:
@@ -197,8 +233,9 @@ spells:
   meteor_shower:
     label: Meteor Shower
     description: Meteors of fire fall on all enemies and set them burning.
-    line: archmage
+    line: pyromancer
     tier: epic
+    level: 1
     kind: damage
     type: fire
     stat: INT
@@ -212,8 +249,9 @@ spells:
   glacial_nova:
     label: Glacial Nova
     description: A burst of ice that slows all enemies.
-    line: archmage
+    line: cryosorcerer
     tier: epic
+    level: 1
     kind: damage
     type: ice
     stat: INT
@@ -934,3 +972,734 @@ spells:
     mp: 6
     effects:
       cleanse: [weaken, vulnerable]
+
+  # --- the three mages (advanced) ---
+  flame_lance:
+    label: Flame Lance
+    description: Hits one enemy for fire damage based on 1.7x Intelligence. Costs 5 mana.
+    line: fire_mage
+    tier: advanced
+    level: 1
+    kind: damage
+    type: fire
+    stat: INT
+    scale: 1.7
+    target: one_enemy
+    mp: 5
+    effects: []
+  fireball:
+    label: Fireball
+    description: Hits all enemies for fire damage based on 1x Intelligence. Costs 7 mana.
+    line: fire_mage
+    tier: advanced
+    level: 1
+    kind: damage
+    type: fire
+    stat: INT
+    scale: 1.0
+    target: all_enemies
+    mp: 7
+    effects: []
+  immolate:
+    label: Immolate
+    description: Hits one enemy for fire damage based on 0.8x Intelligence. The target burns for 5 damage a turn for 4 turns. Repeat burns add up. Costs 6 mana.
+    line: fire_mage
+    tier: advanced
+    level: 1
+    kind: damage
+    type: fire
+    stat: INT
+    scale: 0.8
+    target: one_enemy
+    mp: 6
+    effects:
+    - status: burn
+      turns: 4
+      amount: 5
+  flame_ward:
+    label: Flame Ward
+    description: For 3 turns, every enemy that strikes you is set burning for a quarter of your basic blow a turn for 2 turns. Costs 5 mana.
+    line: fire_mage
+    tier: advanced
+    level: 1
+    kind: buff
+    type: none
+    stat: INT
+    scale: 0.3
+    target: self
+    mp: 5
+    effects:
+    - status: burn_on_struck
+      turns: 3
+      amount: 1.0
+  kindle:
+    label: Kindle
+    description: Gives all allies +10% attack for 3 turns. Costs 6 mana.
+    line: fire_mage
+    tier: advanced
+    level: 1
+    kind: buff
+    type: none
+    stat: INT
+    scale: 0.3
+    target: all_allies
+    mp: 6
+    effects:
+    - status: attack_up
+      turns: 3
+      amount: 0.1
+  heat_haze:
+    label: Heat Haze
+    description: Gives you +15% dodge for 2 turns. Costs 4 mana.
+    line: fire_mage
+    tier: advanced
+    level: 1
+    kind: buff
+    type: none
+    stat: INT
+    scale: 0.3
+    target: self
+    mp: 4
+    effects:
+    - status: dodge_up
+      turns: 2
+      amount: 0.15
+  burning_blood:
+    label: Burning Blood
+    description: For 3 turns, the target's blows have a 30% chance to set the enemy burning for a quarter of their basic blow a turn for 2 turns. Costs 5 mana.
+    line: fire_mage
+    tier: advanced
+    level: 1
+    kind: buff
+    type: none
+    stat: INT
+    scale: 0.3
+    target: one_ally
+    mp: 5
+    effects:
+    - status: burn_on_hit
+      turns: 3
+      amount: 0.3
+  ice_spear:
+    label: Ice Spear
+    description: Hits one enemy for ice damage based on 1.7x Intelligence. Costs 5 mana.
+    line: ice_mage
+    tier: advanced
+    level: 1
+    kind: damage
+    type: ice
+    stat: INT
+    scale: 1.7
+    target: one_enemy
+    mp: 5
+    effects: []
+  ice_nova:
+    label: Ice Nova
+    description: Hits all enemies for ice damage based on 1x Intelligence. Costs 7 mana.
+    line: ice_mage
+    tier: advanced
+    level: 1
+    kind: damage
+    type: ice
+    stat: INT
+    scale: 1.0
+    target: all_enemies
+    mp: 7
+    effects: []
+  freezing_grasp:
+    label: Freezing Grasp
+    description: Hits one enemy for ice damage based on 0.7x Intelligence. The target is frozen for 1 turn and loses it. Costs 7 mana.
+    line: ice_mage
+    tier: advanced
+    level: 1
+    kind: damage
+    type: ice
+    stat: INT
+    scale: 0.7
+    target: one_enemy
+    mp: 7
+    effects:
+    - status: freeze
+      turns: 1
+  ice_armour:
+    label: Ice Armour
+    description: Gives you +25% armour for 4 turns. Costs 5 mana.
+    line: ice_mage
+    tier: advanced
+    level: 1
+    kind: buff
+    type: none
+    stat: INT
+    scale: 0.3
+    target: self
+    mp: 5
+    effects:
+    - status: armour_up
+      turns: 4
+      amount: 0.25
+  winters_mantle:
+    label: Winter's Mantle
+    description: Gives all allies +15% armour for 3 turns. Costs 6 mana.
+    line: ice_mage
+    tier: advanced
+    level: 1
+    kind: buff
+    type: none
+    stat: INT
+    scale: 0.3
+    target: all_allies
+    mp: 6
+    effects:
+    - status: armour_up
+      turns: 3
+      amount: 0.15
+  cold_clarity:
+    label: Cold Clarity
+    description: Gives you +20% hit chance with spells and spells that cost 10% less mana for 2 turns. Costs 4 mana.
+    line: ice_mage
+    tier: advanced
+    level: 1
+    kind: buff
+    type: none
+    stat: INT
+    scale: 0.3
+    target: self
+    mp: 4
+    effects:
+    - status: hit_up
+      turns: 2
+      amount: 0.2
+      applies_to:
+      - spell
+    - status: thrift_up
+      turns: 2
+      amount: 0.1
+  rime_shell:
+    label: Rime Shell
+    description: The next blow the target takes does 50% less damage, and the enemy that strikes first is slowed by 20% for 2 turns. Lasts 3 turns. Costs 5 mana.
+    line: ice_mage
+    tier: advanced
+    level: 1
+    kind: buff
+    type: none
+    stat: INT
+    scale: 0.3
+    target: one_ally
+    mp: 5
+    effects:
+    - status: next_hit_less
+      turns: 3
+      amount: 0.5
+    - status: slow_on_struck
+      turns: 3
+      amount: 1.0
+      uses: 1
+  lightning_lance:
+    label: Lightning Lance
+    description: Hits one enemy for lightning damage based on 1.7x Intelligence. Costs 5 mana.
+    line: lightning_mage
+    tier: advanced
+    level: 1
+    kind: damage
+    type: lightning
+    stat: INT
+    scale: 1.7
+    target: one_enemy
+    mp: 5
+    effects: []
+  chain_lightning:
+    label: Chain Lightning
+    description: Hits all enemies for lightning damage based on 1.1x Intelligence. Costs 7 mana.
+    line: lightning_mage
+    tier: advanced
+    level: 1
+    kind: damage
+    type: lightning
+    stat: INT
+    scale: 1.1
+    target: all_enemies
+    mp: 7
+    effects: []
+  static_field:
+    label: Static Field
+    description: 'Hits all enemies for lightning damage based on 0.5x Intelligence. Each enemy hit is shocked for 2 turns: a 25% chance each turn to lose the turn. Costs 7 mana.'
+    line: lightning_mage
+    tier: advanced
+    level: 1
+    kind: damage
+    type: lightning
+    stat: INT
+    scale: 0.5
+    target: all_enemies
+    mp: 7
+    effects:
+    - status: shock
+      turns: 2
+  storm_shield:
+    label: Storm Shield
+    description: Gives you +25% ward for 4 turns. Each enemy that strikes you has a 30% chance to be shocked for 2 turns. Costs 6 mana.
+    line: lightning_mage
+    tier: advanced
+    level: 1
+    kind: buff
+    type: none
+    stat: INT
+    scale: 0.3
+    target: self
+    mp: 6
+    effects:
+    - status: ward_up
+      turns: 4
+      amount: 0.25
+    - status: shock_on_struck
+      turns: 4
+      amount: 0.3
+  haste:
+    label: Haste
+    description: 'Hastes all allies for 2 turns: +30% speed. Costs 6 mana.'
+    line: lightning_mage
+    tier: advanced
+    level: 1
+    kind: buff
+    type: none
+    stat: INT
+    scale: 0.3
+    target: all_allies
+    mp: 6
+    effects:
+    - status: haste
+      turns: 2
+  static_charge:
+    label: Static Charge
+    description: The first enemy to strike the target in the next 3 turns is shocked for 2 turns. Costs 5 mana.
+    line: lightning_mage
+    tier: advanced
+    level: 1
+    kind: buff
+    type: none
+    stat: INT
+    scale: 0.3
+    target: one_ally
+    mp: 5
+    effects:
+    - status: shock_on_struck
+      turns: 3
+      amount: 1.0
+      uses: 1
+  quickened_mind:
+    label: Quickened Mind
+    description: 'Your next spell takes no turn: you act again at once. Lasts until you cast a spell, up to 2 turns. Costs 6 mana.'
+    line: lightning_mage
+    tier: advanced
+    level: 1
+    kind: buff
+    type: none
+    stat: INT
+    scale: 0.3
+    target: self
+    mp: 6
+    effects:
+    - status: spell_swift
+      turns: 2
+  # --- the three epic mages ---
+  flame_pillar:
+    label: Flame Pillar
+    description: Hits one enemy for fire damage based on 2.6x Intelligence. The target burns for 4 damage a turn for 3 turns. Repeat burns add up. Costs 10 mana.
+    line: pyromancer
+    tier: epic
+    level: 1
+    kind: damage
+    type: fire
+    stat: INT
+    scale: 2.6
+    target: one_enemy
+    mp: 10
+    effects:
+    - status: burn
+      turns: 3
+      amount: 4
+  firestorm:
+    label: Firestorm
+    description: Hits all enemies for fire damage based on 1.8x Intelligence. Each enemy hit burns for 3 damage a turn for 2 turns. Repeat burns add up. Costs 12 mana.
+    line: pyromancer
+    tier: epic
+    level: 1
+    kind: damage
+    type: fire
+    stat: INT
+    scale: 1.8
+    target: all_enemies
+    mp: 12
+    effects:
+    - status: burn
+      turns: 2
+      amount: 3
+  combust:
+    label: Combust
+    description: Hits one enemy for fire damage based on 1x Intelligence, plus all the damage its burn had left to deal. The burn ends. Costs 8 mana.
+    line: pyromancer
+    tier: epic
+    level: 1
+    kind: damage
+    type: fire
+    stat: INT
+    scale: 1.0
+    target: one_enemy
+    mp: 8
+    effects: []
+    consume:
+      status: burn
+      damage: 1.0
+  fire_aura:
+    label: Fire Aura
+    description: For 3 turns, an enemy that strikes any ally in melee takes fire damage equal to half the ally's basic blow. Costs 8 mana.
+    line: pyromancer
+    tier: epic
+    level: 1
+    kind: buff
+    type: none
+    stat: INT
+    scale: 0.3
+    target: all_allies
+    mp: 8
+    effects:
+    - status: thorns
+      turns: 3
+      amount: 0.5
+      type: fire
+  rising_heat:
+    label: Rising Heat
+    description: Gives you +5% spell damage, rising by 5% at the start of each of your turns, up to +25%, for the rest of the fight. Costs 6 mana.
+    line: pyromancer
+    tier: epic
+    level: 1
+    kind: buff
+    type: none
+    stat: INT
+    scale: 0.3
+    target: self
+    mp: 6
+    effects:
+    - status: attack_up
+      turns: 99
+      amount: 0.05
+      applies_to:
+      - spell
+      grow: 0.05
+      cap: 0.25
+  cauterise:
+    label: Cauterise
+    description: Heals all allies for 0.6x Wisdom and clears bleed and poison from them. Costs 8 mana.
+    line: pyromancer
+    tier: epic
+    level: 1
+    kind: heal
+    type: none
+    stat: WIS
+    scale: 0.6
+    target: all_allies
+    mp: 8
+    effects:
+      cleanse:
+      - bleed
+      - poison
+  glacier:
+    label: Glacier
+    description: Hits one enemy for ice damage based on 2.6x Intelligence. Costs 10 mana.
+    line: cryosorcerer
+    tier: epic
+    level: 1
+    kind: damage
+    type: ice
+    stat: INT
+    scale: 2.6
+    target: one_enemy
+    mp: 10
+    effects: []
+  blizzard:
+    label: Blizzard
+    description: Hits all enemies for ice damage based on 1.8x Intelligence. Each enemy hit is slowed by 30% for 3 turns. Costs 12 mana.
+    line: cryosorcerer
+    tier: epic
+    level: 1
+    kind: damage
+    type: ice
+    stat: INT
+    scale: 1.8
+    target: all_enemies
+    mp: 12
+    effects:
+    - status: slow
+      turns: 3
+      amount: 0.3
+  shatter_point:
+    label: Shatter Point
+    description: Hits one enemy for ice damage based on 1.2x Intelligence, and 150% more if the target is frozen. The freeze ends. Costs 8 mana.
+    line: cryosorcerer
+    tier: epic
+    level: 1
+    kind: damage
+    type: ice
+    stat: INT
+    scale: 1.2
+    target: one_enemy
+    mp: 8
+    effects: []
+    consume:
+      status: freeze
+      bonus: 1.5
+  glacial_wall:
+    label: Glacial Wall
+    description: 'Gives all allies +25% ward and +25% armour for 2 turns, and they act later: -4 speed for the turn order. Costs 8 mana.'
+    line: cryosorcerer
+    tier: epic
+    level: 1
+    kind: buff
+    type: none
+    stat: INT
+    scale: 0.3
+    target: all_allies
+    mp: 8
+    effects:
+    - status: ward_up
+      turns: 2
+      amount: 0.25
+    - status: armour_up
+      turns: 2
+      amount: 0.25
+    - status: act_later
+      turns: 2
+      amount: 4
+  frozen_time:
+    label: Frozen Time
+    description: You cannot be hit or act for 1 turn. Costs 10 mana.
+    line: cryosorcerer
+    tier: epic
+    level: 1
+    kind: buff
+    type: none
+    stat: INT
+    scale: 0.3
+    target: self
+    mp: 10
+    effects:
+    - status: airborne
+      turns: 1
+  winters_embrace:
+    label: Winter's Embrace
+    description: All allies regenerate 5 hit points a turn for 3 turns. Costs 8 mana.
+    line: cryosorcerer
+    tier: epic
+    level: 1
+    kind: buff
+    type: none
+    stat: INT
+    scale: 0.3
+    target: all_allies
+    mp: 8
+    effects:
+    - status: regenerate
+      turns: 3
+      amount: 5
+  thunderbolt:
+    label: Thunderbolt
+    description: Hits one enemy for lightning damage based on 2.6x Intelligence. Costs 10 mana.
+    line: stormcaster
+    tier: epic
+    level: 1
+    kind: damage
+    type: lightning
+    stat: INT
+    scale: 2.6
+    target: one_enemy
+    mp: 10
+    effects: []
+  tempest:
+    label: Tempest
+    description: 'Hits all enemies for lightning damage based on 1.8x Intelligence. Each enemy hit is shocked for 2 turns: a 25% chance each turn to lose the turn. Costs 12 mana.'
+    line: stormcaster
+    tier: epic
+    level: 1
+    kind: damage
+    type: lightning
+    stat: INT
+    scale: 1.8
+    target: all_enemies
+    mp: 12
+    effects:
+    - status: shock
+      turns: 2
+  ball_lightning:
+    label: Ball Lightning
+    description: Hits a random enemy for lightning damage based on 1.2x Intelligence, and again at the start of each of your next 2 turns. Costs 10 mana.
+    line: stormcaster
+    tier: epic
+    level: 1
+    kind: damage
+    type: lightning
+    stat: INT
+    scale: 1.2
+    target: all_enemies
+    mp: 10
+    effects: []
+    storm:
+      turns: 3
+      random: true
+  storm_speed:
+    label: Storm Speed
+    description: Hastes all allies (+30% speed) and gives them +10% dodge for 3 turns. Costs 8 mana.
+    line: stormcaster
+    tier: epic
+    level: 1
+    kind: buff
+    type: none
+    stat: INT
+    scale: 0.3
+    target: all_allies
+    mp: 8
+    effects:
+    - status: haste
+      turns: 3
+    - status: dodge_up
+      turns: 3
+      amount: 0.1
+  lightning_reflexes:
+    label: Lightning Reflexes
+    description: For 2 turns, the first blow aimed at you each round misses. Costs 6 mana.
+    line: stormcaster
+    tier: epic
+    level: 1
+    kind: buff
+    type: none
+    stat: INT
+    scale: 0.3
+    target: self
+    mp: 6
+    effects:
+    - status: evasive
+      turns: 2
+  charged_air:
+    label: Charged Air
+    description: For 3 turns, the blows of all allies have a 30% chance to shock the enemy for 2 turns. Costs 8 mana.
+    line: stormcaster
+    tier: epic
+    level: 1
+    kind: buff
+    type: none
+    stat: INT
+    scale: 0.3
+    target: all_allies
+    mp: 8
+    effects:
+    - status: shock_on_hit
+      turns: 3
+      amount: 0.3
+  # --- the Elementalist (epic) ---
+  tri_bolt:
+    label: Tri-Bolt
+    description: Hits one enemy with fire, then ice, then lightning damage, each for 40% of 2.8x Intelligence. Only the fire can miss. Costs 11 mana.
+    line: elementalist
+    tier: epic
+    level: 1
+    kind: damage
+    type: fire
+    stat: INT
+    scale: 2.8
+    target: one_enemy
+    mp: 11
+    effects: []
+    elements:
+      types:
+      - fire
+      - ice
+      - lightning
+      share: 0.4
+  elemental_storm:
+    label: Elemental Storm
+    description: 'Hits all enemies for 2x Intelligence, each with a random element of fire, ice or lightning, and gives it that element''s status: burn, slow or shock. Costs 14 mana.'
+    line: elementalist
+    tier: epic
+    level: 1
+    kind: damage
+    type: fire
+    stat: INT
+    scale: 2.0
+    target: all_enemies
+    mp: 14
+    effects:
+    - status: burn
+      turns: 3
+      amount: 3
+    - status: slow
+      turns: 3
+      amount: 0.3
+    - status: shock
+      turns: 2
+    elements:
+      types:
+      - fire
+      - ice
+      - lightning
+      pick: one
+      share: 1.0
+  elemental_harmony:
+    label: Elemental Harmony
+    description: Gives all allies +10% fire, ice and lightning damage and 10% resistance to fire, ice and lightning damage for 3 turns. Costs 10 mana.
+    line: elementalist
+    tier: epic
+    level: 1
+    kind: buff
+    type: none
+    stat: INT
+    scale: 0.3
+    target: all_allies
+    mp: 10
+    effects:
+    - status: attack_up
+      turns: 3
+      amount: 0.1
+      types:
+      - fire
+      - ice
+      - lightning
+    - status: resist_up
+      turns: 3
+      amount: 0.1
+      types:
+      - fire
+      - ice
+      - lightning
+  attune:
+    label: Attune
+    description: For 3 turns, the target's blows and skills deal 10% more damage of whichever of fire, ice and lightning the enemy resists least. Costs 6 mana.
+    line: elementalist
+    tier: epic
+    level: 1
+    kind: buff
+    type: none
+    stat: INT
+    scale: 0.3
+    target: one_ally
+    mp: 6
+    effects:
+    - status: infuse
+      turns: 3
+      amount: 0.1
+      type: weakest
+  prismatic_shield:
+    label: Prismatic Shield
+    description: Gives you a shield that absorbs 20% of your maximum hit points for 5 turns. When it breaks, it deals its full strength to all enemies, split equally between fire, ice and lightning damage. Costs 10 mana.
+    line: elementalist
+    tier: epic
+    level: 1
+    kind: buff
+    type: none
+    stat: INT
+    scale: 0.3
+    target: self
+    mp: 10
+    effects:
+    - status: shield
+      turns: 5
+      max_hp_share: 0.2
+      burst: true

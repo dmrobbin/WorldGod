@@ -27,6 +27,7 @@ from .brood import queen_spawns
 from .mana import regenerate
 from .adventuring import adventure, fund_guilds
 from .recruitment import regulate
+from .names import title_case
 from .roster import CROWN_GUARD_CLASS
 from .dungeon_ops import expire_due, regenerate as regenerate_dungeons
 from .gods import god_acts, spread_rumours
@@ -332,7 +333,7 @@ def _grant_xp(world, content, n: int, only: set | None = None) -> None:
         known = set(getattr(person, "skills", []))
         for level in advance(person, content, world):
             who = "A hidden presence" if getattr(person, "hidden", False) else person.name
-            cls = person.cls.replace("_", " ")
+            cls = title_case(person.cls)
             _event(world, n, "level", f"{who} reached level {level} as a {cls}.", actor=pid)
         for sid in getattr(person, "skills", []):
             if sid not in known:
@@ -491,7 +492,7 @@ def _describe(action: dict, actor, world: World, target_id: str | None) -> str:
     elif target_id in ((world.content.config.get("knowledge") or {}).get("items") or {}):  # something read from the pack (lore.py)
         target_name = f"the {world.content.config['knowledge']['items'][target_id]['label'].lower()}"
     elif target_id in world.content.classes:  # a class taken up at the guild desk (reclass.py)
-        target_name = target_id.replace("_", " ")
+        target_name = title_case(target_id)
     # Player crimes are public news, so the thief stays anonymous. Hidden people stay unseen.
     if action.get("crime") and isinstance(actor, Player):
         actor_name = "A masked thief"

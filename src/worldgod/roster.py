@@ -10,7 +10,7 @@ from collections import Counter
 # (caste, family): {tier: number of classes}
 TARGETS: dict[tuple[str, str], dict[str, int]] = {
     ("combat", "martial"): {"basic": 6, "advanced": 7, "epic": 4},
-    ("combat", "arcane"): {"basic": 3, "advanced": 6, "epic": 3},
+    ("combat", "arcane"): {"basic": 3, "advanced": 9, "epic": 7},   # G14 T12 (2026-12-27): was advanced 6, epic 3; the Fire, Ice and Lightning Mage are three more advanced classes, the Pyromancer, Cryosorcerer, Stormcaster and Elementalist four more epic ones (T13 to T16 move it again)
     ("noble", "social"): {"basic": 5, "advanced": 3, "epic": 3},
     ("noble", "succession"): {"basic": 3, "advanced": 2, "epic": 2},
     ("noble", "faith"): {"basic": 6, "advanced": 3, "epic": 2},
@@ -41,17 +41,18 @@ def canonical_class(cid, content=None):
     return CLASS_ALIASES.get(cid, cid)
 
 
-SKILL_ALIASES: dict[str, str] = {"swordsman_identity": "fighter_identity", "conjurer_identity": "arcanist_identity", "skirmisher_identity": "rogue_identity", "duelist_identity": "rogue_identity"}  # the three skills whose ids carry the class id
+SKILL_ALIASES: dict[str, str] = {"swordsman_identity": "fighter_identity", "skirmisher_identity": "rogue_identity", "duelist_identity": "rogue_identity"}  # the skills whose ids carried a class id; `conjurer_identity` (Spark Mind) is gone from the content (G14 T12), so it is not mapped: alias_person drops it
 
 
 def alias_person(person, content) -> None:
     """Rewrite what a person holds from the old class and skill ids to the current ones (the temporary alias tables; the save migration of docs/CLASS_TREES_G14.md
-    section 7 will do this for a whole world). An id the content defines is left alone."""
+    section 7 will do this for a whole world). An id the content defines is left alone; a skill id the content no longer defines (and no alias maps) is dropped, so an old
+    save does not carry a dead id (G14 T12: Spark Mind)."""
     def cid(c):
         return canonical_class(c, content)
 
     def sid(s):
-        return s if s in content.skills else SKILL_ALIASES.get(s, s)
+        return s if s in content.skills else SKILL_ALIASES.get(s)   # None: the content has no such skill any more
     person.cls = cid(person.cls)
     history: dict[str, int] = {}
     for c, n in (person.class_history or {}).items():   # two old classes that became one keep the higher level (a prerequisite once met stays met)
@@ -60,13 +61,14 @@ def alias_person(person, content) -> None:
     person.class_log = [(cid(c), n) for c, n in (person.class_log or [])]
     skills: list[str] = []
     for s in person.skills:   # a skill two old ids became is held once
-        if sid(s) not in skills:
+        if sid(s) and sid(s) not in skills:
             skills.append(sid(s))
     person.skills = skills
-    person.active_skills = list(dict.fromkeys(sid(s) for s in person.active_skills))
+    person.active_skills = list(dict.fromkeys(sid(s) for s in person.active_skills if sid(s)))
     levels: dict[str, int] = {}
     for s, n in (person.skill_levels or {}).items():
-        levels[sid(s)] = min(n, levels.get(sid(s), n))
+        if sid(s):
+            levels[sid(s)] = min(n, levels.get(sid(s), n))
     person.skill_levels = levels
 
 

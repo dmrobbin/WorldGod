@@ -10,6 +10,7 @@ from .model import NPC, World, clamp
 from .locations import here_ok, scope_for, temple_in_site
 from .schedule import shielded
 from .relations import get_relation
+from .names import title_case
 from .progression import prerequisites_met, training_cost  # progression imports only model, so this cannot loop
 
 # Effect keys handled directly. Prefixed keys (target_stock_*, stock_*) are handled too.
@@ -526,7 +527,7 @@ def apply_effects(action: dict, actor, target_id: str | None, world: World, rng,
     region = world.regions[actor.region]
     target = world.npcs.get(target_id)
     who = _who(world, actor)
-    named = target.name if target else (target_id.replace("_", " ") if target_id in world.content.classes else "a region")  # (a class at the guild desk is named by its words)
+    named = target.name if target else (title_case(target_id) if target_id in world.content.classes else "a region")  # (a class at the guild desk is named by its words)
     label = f"{who}: {action['label'].replace('{target}', named)}"
     subject = actor.faction if isinstance(actor, NPC) and actor.faction else ""
 
