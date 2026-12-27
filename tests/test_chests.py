@@ -31,8 +31,8 @@ def party_in(world, content, size=2, level=20):
     members = []
     for k in range(size):
         p = NPC(id=f"chest-hero-{k}", name=f"Hero {k + 1}", faction="crown", region="capital", archetype="guard",
-                protected=False, cls="swordsman")
-        initialise(p, content.classes["swordsman"], world, content, level)
+                protected=False, cls="fighter")
+        initialise(p, content.classes["fighter"], world, content, level)
         p.rank = "A"
         world.npcs[p.id] = p
         members.append(p)

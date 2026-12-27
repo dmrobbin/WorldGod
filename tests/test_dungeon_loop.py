@@ -23,7 +23,7 @@ def started(monkeypatch):
     session.start(CONTENT_DIR, "dungeon-loop-parts", "none")
     session._state["characters"].clear()
     world, content = session.current()
-    classes = [c["id"] for c in creation.options(content)["classes"] if content.classes[c["id"]].get("caste") == "combat"]
+    classes = ["blademaster"]  # the first combat class by id before the T5 rename ("arcanist" now sorts first, a caster with spell picks waiting)
     session.create_character(PLAYER, {"name": "Tess", "classes": [classes[0]]})
     hero = world.npcs[session._state["characters"][PLAYER]]
     hero.guild_card = "signed-on"  # these parts are about the dungeon: the guild sign-on (counter.py) has its own tests (test_services_rest.py)
@@ -51,7 +51,7 @@ def guilded(monkeypatch):
     session.start(CONTENT_DIR, "dungeon-loop-parts", "none")
     session._state["characters"].clear()
     world, content = session.current()
-    classes = [c["id"] for c in creation.options(content)["classes"] if content.classes[c["id"]].get("caste") == "combat"]
+    classes = ["blademaster"]  # the first combat class by id before the T5 rename ("arcanist" now sorts first, a caster with spell picks waiting)
     session.create_character(PLAYER, {"name": "Tess", "classes": [classes[0]]})
     hero = world.npcs[session._state["characters"][PLAYER]]
     hero.guild_card = "signed-on"  # these parts are about the dungeon: the guild sign-on (counter.py) has its own tests (test_services_rest.py)
@@ -546,7 +546,7 @@ def _travel(hero, to: dict, arrived, limit=60):
     for _ in range(limit):
         if arrived():
             return answer
-        assert answer["stopped_because"] in ("met", "done", "elapsed", "hurt", "attacked", "dungeon"), answer
+        assert answer["stopped_because"] in ("met", "done", "elapsed", "hurt", "attacked", "dungeon", "party"), answer   # "party": a follower caught up (who is sent for depends on the roster order)
         answer = _skip_through(hero) if hero.trip is not None else _skip_through(hero, choose={"move": to})
     raise AssertionError(f"never arrived: {answer}")
 
@@ -558,7 +558,7 @@ def test_dungeon_loop():
     for _ in range(AGE_DAYS * 240):  # let the world run before the player arrives
         run_cycle(world, content, [])
 
-    classes = [c["id"] for c in creation.options(content)["classes"] if content.classes[c["id"]].get("caste") == "combat"]
+    classes = ["blademaster"]  # the first combat class by id before the T5 rename ("arcanist" now sorts first, a caster with spell picks waiting)
     made = session.create_character(PLAYER, {"name": "Tess", "classes": [classes[0]]})
     hero = world.npcs[made["id"]]
     hero.guild_card = "signed-on"  # (see the fixtures above)
@@ -676,7 +676,7 @@ def recruiting(monkeypatch):
     session.start(CONTENT_DIR, "roster-flow", "none")
     session._state["characters"].clear()
     world, content = session.current()
-    classes = [c["id"] for c in creation.options(content)["classes"] if content.classes[c["id"]].get("caste") == "combat"]
+    classes = ["blademaster"]  # the first combat class by id before the T5 rename ("arcanist" now sorts first, a caster with spell picks waiting)
     session.create_character(PLAYER, {"name": "Tess", "classes": [classes[0]]})
     hero = world.npcs[session._state["characters"][PLAYER]]
     hero.guild_card = "signed-on"  # these parts are about the dungeon: the guild sign-on (counter.py) has its own tests (test_services_rest.py)

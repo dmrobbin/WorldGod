@@ -114,16 +114,16 @@ def test_a_cpu_takes_up_a_class_at_the_guild_desk_with_no_master_anywhere(world,
     action = content.actions["train_with"]
     from worldgod import agents
     options = agents._candidate_targets(action, client, world)
-    assert "swordsman" in options and "villager" not in options
+    assert "fighter" in options and "villager" not in options
     assert all(requirements_met(action, client, world, cls) is None for cls in options)
     before = client.wealth
     guild = world.guilds["guild-capital"]
     held = guild.purse
-    assert _apply_action(Intent(actor_id=client.id, kind="action", action_id="train_with", target_id="swordsman", timestamp=0.0, source="npc"), world, content, random.Random(1), 1)
-    assert client.cls == "swordsman" and client.wealth < before
+    assert _apply_action(Intent(actor_id=client.id, kind="action", action_id="train_with", target_id="fighter", timestamp=0.0, source="npc"), world, content, random.Random(1), 1)
+    assert client.cls == "fighter" and client.wealth < before
     from worldgod.progression import training_cost
     if world.regions[client.region].id == "capital":
-        assert guild.purse == held + training_cost(content, "swordsman")  # the fee lands at the desk
+        assert guild.purse == held + training_cost(content, "fighter")  # the fee lands at the desk
     from worldgod.reclass import desk_place
     desk = desk_place(world, content, world.sites[home_site])
     assert desk and client.place == desk  # it went to its own settlement's desk to do it

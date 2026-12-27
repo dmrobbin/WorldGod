@@ -17,7 +17,7 @@ def _src(name):
     return (PAGE / name).read_text(encoding="utf-8")
 
 
-def _made(cls="swordsman", level=10):
+def _made(cls="fighter", level=10):
     world, person, _ = build(CONTENT, {"name": "Test", "classes": [cls], "level": level, "gear": creation.starting_kit(CONTENT, cls)})
     return world, person
 
@@ -74,7 +74,7 @@ def test_a_book_row_in_the_pack_has_a_read_step_and_a_sell_step_and_a_scroll_non
 
 
 def test_a_spell_the_caster_cannot_cast_is_listed_greyed_and_marked_a_spell():
-    world, person = _made("conjurer", 30)
+    world, person = _made("arcanist", 30)
     person.known_spells.append("spark_dart")
     person.skills = [s for s in person.skills if not CONTENT.skills[s].get("spell_picks")]
     me = combatant_of_person(world, person)

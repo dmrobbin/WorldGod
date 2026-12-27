@@ -49,21 +49,21 @@ def _person(content, world, cls):
 
 
 def test_a_class_is_trained_by_family_type_and_weight(content):
-    swordsman = content.classes["swordsman"]
-    assert swordsman["weapons"] == ["medium_martial", "light_martial", "heavy_martial"] and swordsman["armour"] == "heavy"
+    fighter = content.classes["fighter"]
+    assert fighter["weapons"] == ["medium_martial", "light_martial", "heavy_martial"] and fighter["armour"] == "heavy"
     for trained in ("martial_weapon", "longsword", "light_weapon", "dagger", "greatsword", "heavy_armour", "light_armour", "robe", "helmet", "head_medium", "ring"):
-        assert gear.trained(content, swordsman, trained), trained
+        assert gear.trained(content, fighter, trained), trained
     for untrained in ("halberd", "shortbow", "staff", "wand", "orb", "shield", "light_shield"):
-        assert not gear.trained(content, swordsman, untrained), untrained
-    conjurer = content.classes["conjurer"]   # a caster: foci, and clothing only
-    assert gear.trained(content, conjurer, "wand") and gear.trained(content, conjurer, "robe") and not gear.trained(content, conjurer, "light_armour")
+        assert not gear.trained(content, fighter, untrained), untrained
+    arcanist = content.classes["arcanist"]   # a caster: foci, and clothing only
+    assert gear.trained(content, arcanist, "wand") and gear.trained(content, arcanist, "robe") and not gear.trained(content, arcanist, "light_armour")
     sentinel = content.classes["sentinel"]
     assert gear.trained(content, sentinel, "light_shield") and gear.trained(content, sentinel, "heavy_shield") and gear.trained(content, sentinel, "shield")
 
 
 def test_nothing_is_forbidden_to_a_class_with_weapons_and_untrained_gear_counts_for_less(content):
     world = build_world(content, "vocab")
-    person = _person(content, world, "conjurer")
+    person = _person(content, world, "arcanist")
     cfg = content.config["gear"]
     for category in cfg["categories"]:
         assert not gear.forbidden(content, person, category), category
@@ -77,25 +77,25 @@ def test_nothing_is_forbidden_to_a_class_with_weapons_and_untrained_gear_counts_
 
 def test_a_class_on_the_old_lists_keeps_its_old_rules(content):
     c = copy.deepcopy(content)
-    spec = {k: v for k, v in c.classes["swordsman"].items() if k not in ("weapons", "armour", "shields", "weapon_default")}
+    spec = {k: v for k, v in c.classes["fighter"].items() if k not in ("weapons", "armour", "shields", "weapon_default")}
     spec.update(proficient=["medium_martial", "light"], forbidden=["heavy"])   # a class from an old save, by family
-    c.classes["swordsman"] = spec
+    c.classes["fighter"] = spec
     world = build_world(c, "vocab")
-    person = _person(c, world, "swordsman")
+    person = _person(c, world, "fighter")
     assert gear.forbidden(c, person, "heavy_armour") and gear.forbidden(c, person, "helmet") and not gear.forbidden(c, person, "light_armour")
     assert gear.trained(c, spec, "martial_weapon") and gear.trained(c, spec, "light_armour") and not gear.trained(c, spec, "light_weapon")
     assert gear.proficiency(c, person, gear.make_item(world, "capital", "heavy_armour", "iron", "E", owner="p")) == 0.0
 
 
 def test_the_starting_kit_follows_the_first_weapon_and_the_armour_weight(content):
-    kits = {cls: [e["category"] for e in creation.starting_kit(content, cls)] for cls in ("swordsman", "conjurer", "sentinel", "duelist")}
-    assert kits["swordsman"] == ["longsword", "light_armour"]
-    assert kits["conjurer"] == ["wand", "robe"]
+    kits = {cls: [e["category"] for e in creation.starting_kit(content, cls)] for cls in ("fighter", "arcanist", "sentinel", "duelist")}
+    assert kits["fighter"] == ["longsword", "light_armour"]
+    assert kits["arcanist"] == ["wand", "robe"]
     assert kits["sentinel"] == ["longsword", "light_armour", "light_shield"]
     assert kits["duelist"][0] == "rapier"
     c = copy.deepcopy(content)
-    c.classes["conjurer"]["weapons"] = ["staff"]
-    assert [e["category"] for e in creation.starting_kit(c, "conjurer")][0] == "staff"
+    c.classes["arcanist"]["weapons"] = ["staff"]
+    assert [e["category"] for e in creation.starting_kit(c, "arcanist")][0] == "staff"
 
 
 @pytest.mark.parametrize("edit, message", [

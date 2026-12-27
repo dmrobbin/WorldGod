@@ -26,7 +26,7 @@ def world(content):
     return build_world(content, "wildfights")
 
 
-def _hero(world, content, level=3, cls="swordsman", pid="p1-character-x", player="p1"):
+def _hero(world, content, level=3, cls="fighter", pid="p1-character-x", player="p1"):
     person, _ = creation.make_into(world, content, {"name": "Tess", "classes": [cls], "level": level}, pid, "capital", player_id=player)
     return person
 
@@ -287,7 +287,7 @@ def gate():
     world, content = session.current()
     session.set_mode("world")
     session.advance(110)
-    session.create_character(PLAYER, {"name": "Tess", "classes": ["swordsman"], "level": 3})
+    session.create_character(PLAYER, {"name": "Tess", "classes": ["fighter"], "level": 3})
     session.set_mode("adventure")
     hero = world.npcs[session._state["characters"][PLAYER]]
     yield world, content, hero
@@ -524,7 +524,7 @@ def test_a_loss_leaves_nothing_in_the_pack_and_the_line_that_won_grows(world, co
 
 def test_a_wild_fight_writes_the_bestiary_and_a_second_and_third_teach_speed_and_what_it_wears(world, content):
     from worldgod import lore
-    hero = _hero(world, content, level=25)   # G12 T6: the adder poisons now, a level 15 swordsman alone could lose
+    hero = _hero(world, content, level=25)   # G12 T6: the adder poisons now, a level 15 fighter alone could lose
     for n in range(3):
         _settled_fight = __import__("worldgod.encounters", fromlist=["settle"]).settle
         _settled_fight(world, content, hero, {"kind": "adder", "name": "Adder", "label": "Adder", "rating": "D", "level": 6, "pace": 1.0, "surprise": False,
@@ -601,7 +601,7 @@ def test_a_line_growing_bold_is_talked_of_only_where_a_player_is_in_the_world(co
 def test_a_companion_standing_here_fights_beside_the_character_the_foe_is_met_at_the_partys_top_level_and_both_earn_experience(world, content, xp_paid):
     from worldgod import encounters, party
     hero = _hero(world, content, level=2)
-    mate = _hero(world, content, level=9, cls="skirmisher", pid="mate-x", player="")
+    mate = _hero(world, content, level=9, cls="rogue", pid="mate-x", player="")
     mate.controlled_by = ""
     gate_place = next(p for p in world.sites[CAPITAL].places if world.places[p].kind == "gate")
     for person in (hero, mate):
@@ -621,7 +621,7 @@ def test_a_companion_standing_here_fights_beside_the_character_the_foe_is_met_at
 def _party_at_the_gate(world, content, hero_level=3, mate_level=3):
     from worldgod import party
     hero = _hero(world, content, level=hero_level)
-    mate = _hero(world, content, level=mate_level, cls="skirmisher", pid="mate-x", player="")
+    mate = _hero(world, content, level=mate_level, cls="rogue", pid="mate-x", player="")
     mate.controlled_by = ""
     gate_place = next(p for p in world.sites[CAPITAL].places if world.places[p].kind == "gate")
     for person in (hero, mate):

@@ -23,8 +23,8 @@ def world(content):
 
 
 def _hero(world, content, smith, pid="p1-character-x"):
-    hero, _ = creation.make_into(world, content, {"name": "Tess", "classes": ["swordsman"], "level": 5,
-                                                  "gear": creation.starting_kit(content, "swordsman")}, pid, "ashford", player_id="p1")
+    hero, _ = creation.make_into(world, content, {"name": "Tess", "classes": ["fighter"], "level": 5,
+                                                  "gear": creation.starting_kit(content, "fighter")}, pid, "ashford", player_id="p1")
     locations.put(world, hero, smith.home, smith.workplace)
     return hero
 

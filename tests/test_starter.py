@@ -15,7 +15,7 @@ def newcomer():
     session._state["characters"].clear()
     world, content = session.current()
     assert not [d for d in world.dungeons.values() if d.rank == "F"]  # the world makes none of its own at the start
-    cls = next(c["id"] for c in creation.options(content)["classes"] if content.classes[c["id"]].get("caste") == "combat")
+    cls = "blademaster"
     session.create_character(PLAYER, {"name": "Tess", "classes": [cls]})
     hero = world.npcs[session._state["characters"][PLAYER]]
     locations.settle(world, content)

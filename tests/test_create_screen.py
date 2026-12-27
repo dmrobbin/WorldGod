@@ -27,7 +27,7 @@ def test_every_offered_class_is_one_card_under_its_caste_and_family():
     for c in cards:
         tree.setdefault(c["caste"], {}).setdefault(c["family"], []).append(c["id"])
     assert sum(len(v) for fam in tree.values() for v in fam.values()) == len(cards)
-    assert set(tree["combat"]) == {"martial", "arcane"} and "swordsman" in tree["combat"]["martial"] and "warder" in tree["combat"]["arcane"]
+    assert set(tree["combat"]) == {"martial", "arcane"} and "fighter" in tree["combat"]["martial"] and "warder" in tree["combat"]["arcane"]
 
 
 def test_every_offered_species_is_one_card_under_its_family_and_line():

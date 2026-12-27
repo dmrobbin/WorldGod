@@ -18,7 +18,7 @@ def _start(coin=300.0):
     session._state["characters"].clear()
     world, content = session.current()
     world.cycle = 90
-    made = session.create_character("p1", {"name": "Tess", "classes": ["swordsman"]})
+    made = session.create_character("p1", {"name": "Tess", "classes": ["fighter"]})
     hero = world.npcs[made["id"]]
     smith = next(n for n in sorted(world.npcs.values(), key=lambda n: n.id)
                  if n.workplace and world.places[n.workplace].kind == "smithy" and not n.controlled_by and n.home)

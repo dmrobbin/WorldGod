@@ -12,8 +12,8 @@ def _two():
     session._state["characters"].clear()
     world, content = session.current()
     world.cycle = 90
-    a = world.npcs[session.create_character("p1", {"name": "Ada", "classes": ["swordsman"]})["id"]]
-    b = world.npcs[session.create_character("p2", {"name": "Bryn", "classes": ["swordsman"]})["id"]]
+    a = world.npcs[session.create_character("p1", {"name": "Ada", "classes": ["fighter"]})["id"]]
+    b = world.npcs[session.create_character("p2", {"name": "Bryn", "classes": ["fighter"]})["id"]]
     smith = next(n for n in sorted(world.npcs.values(), key=lambda n: n.id)
                  if n.workplace and world.places[n.workplace].kind == "smithy" and not n.controlled_by and n.home)
     town = next(s for s in sorted(world.sites.values(), key=lambda s: s.id) if s.kind == "settlement" and s.size == "town"

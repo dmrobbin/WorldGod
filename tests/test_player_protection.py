@@ -24,8 +24,8 @@ def world(content):
 
 
 def _hero(world, content, wealth=50.0):
-    hero, _ = creation.make_into(world, content, {"name": "Tess", "classes": ["swordsman"], "level": 5,
-                                                  "gear": creation.starting_kit(content, "swordsman")}, "p1-character-x", "capital", player_id="p1")
+    hero, _ = creation.make_into(world, content, {"name": "Tess", "classes": ["fighter"], "level": 5,
+                                                  "gear": creation.starting_kit(content, "fighter")}, "p1-character-x", "capital", player_id="p1")
     world.coin_minted += wealth - hero.wealth
     hero.wealth = wealth
     hero.inventory["supplies"] = 5.0
@@ -34,7 +34,7 @@ def _hero(world, content, wealth=50.0):
 
 def _thief(world):
     return next(n for n in sorted(world.npcs.values(), key=lambda n: n.id)
-                if not n.controlled_by and n.region == "capital" and n.faction == "crown" and n.cls == "swordsman")
+                if not n.controlled_by and n.region == "capital" and n.faction == "crown" and n.cls == "fighter")
 
 
 def test_a_thief_is_never_offered_a_player_to_rob(world, content):

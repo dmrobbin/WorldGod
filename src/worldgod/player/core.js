@@ -81,7 +81,7 @@
 
   // A player's monster has a species where a human has a class, and mutations where a human has equipment (docs/LABYRINTHS.md).
   WG.isMonster = function () { const c = WG.state && WG.state.character; return !!(c && c.kind === 'monster'); };
-  WG.kindText = function (c) { return c && c.species ? c.species.stage_label : WG.pretty(c ? c.cls : ''); };   // "Drone" for a monster, "Swordsman" for a human
+  WG.kindText = function (c) { return c && c.species ? c.species.stage_label : WG.pretty(c ? c.cls : ''); };   // "Drone" for a monster, "Fighter" for a human
   WG.kindWord = function () { return WG.isMonster() ? 'Species' : 'Class'; };
   // A stat's growth grade (F to A: how fast it grows a level, playerview.growth_grades) as a small chip; the exact rate is in the tooltip and the spoken label.
   WG.growthTag = function (s) {

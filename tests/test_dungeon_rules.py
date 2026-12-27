@@ -163,7 +163,7 @@ def test_the_boss_in_a_run_carries_its_marks_into_the_line_up(content):
 
 def test_party_is_fresh_needs_full_hit_points_and_full_mana(content):
     world = build_world(content, "fresh")
-    hero, _ = make_into(world, content, {"name": "Ren", "classes": ["conjurer"], "level": 10}, "pc-ren", "capital", player_id="player-1")
+    hero, _ = make_into(world, content, {"name": "Ren", "classes": ["arcanist"], "level": 10}, "pc-ren", "capital", player_id="player-1")
     from worldgod.combat import combatant_of_person
     f = combatant_of_person(world, hero)
     people = {hero.id: hero}

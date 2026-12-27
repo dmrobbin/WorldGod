@@ -13,7 +13,7 @@ def _fresh(seed="starter"):
     session.start(CONTENT_DIR, seed, "none")
     session._state["characters"].clear()
     world, content = session.current()
-    cls = next(c["id"] for c in creation.options(content)["classes"] if content.classes[c["id"]].get("caste") == "combat")
+    cls = "blademaster"
     session.create_character(PLAYER, {"name": "Tess", "classes": [cls]})
     hero = world.npcs[session._state["characters"][PLAYER]]
     locations.settle(world, content)

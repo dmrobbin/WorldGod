@@ -21,6 +21,7 @@ from __future__ import annotations
 import random
 
 from .model import Event
+from .roster import canonical_class
 
 
 # --- class history ----------------------------------------------------------------
@@ -85,7 +86,7 @@ def class_label(cls_name: str) -> str:
 
 
 def class_need_text(required: str, level: int, have: int) -> str:
-    """What a missing class level reads as, in a refusal and on the "learn a class" screen: "Swordsman level 10 (you have 6)"."""
+    """What a missing class level reads as, in a refusal and on the "learn a class" screen: "Fighter level 10 (you have 6)"."""
     return f"{class_label(required)} level {level} (you have {have})"
 
 
@@ -93,6 +94,7 @@ def prerequisites_met(world, person, cls_name: str) -> str | None:
     """None if the person may take this class; otherwise the reason they may not. An advanced class asks for a level reached in one basic class and an epic
     class for a level reached in one advanced class (content.validate_content holds each to that); there is no separate character level to reach."""
     content = world.content
+    cls_name = canonical_class(cls_name, content)
     if content.classes[cls_name].get("special"):
         return "a royal class is granted by proclamation, not taught"  # special classes have no prerequisites, only the proclamation
     spec = content.classes[cls_name].get("prerequisites", {})
@@ -156,6 +158,7 @@ def class_children(content, cls_name: str) -> list[str]:
 def class_root(content, cls_name: str) -> str:
     """The basic class a class grows from: itself if it is basic, else the one it needs, and so on up (a class with no prerequisite class is its own root)."""
     seen = set()
+    cls_name = canonical_class(cls_name, content)
     while cls_name not in seen:
         seen.add(cls_name)
         parents = list(((content.classes[cls_name].get("prerequisites") or {}).get("classes") or {}))
@@ -168,7 +171,7 @@ def class_root(content, cls_name: str) -> str:
 def class_tree(content, cls_name: str, person=None, world=None) -> dict:
     """The tree a class grows in, for the class screens: its basic class, the advanced classes that basic class unlocks, and the epic classes each of those unlocks.
     {"root": node, "target": cls_name, "advanced": n (how many advanced classes the root unlocks), "nodes": n (all of them)}. A node is {"id", "label", "tier",
-    "description", "needs": [{"class", "level", "text": "Swordsman 8"}] (the class level it asks for), "requires": [what else it asks, in words, and the class
+    "description", "needs": [{"class", "level", "text": "Fighter 8"}] (the class level it asks for), "requires": [what else it asks, in words, and the class
     level as the codex writes it], "children": [node]}. Given a person (and their world) each node also says "current" (the class they are in now), "qualifies"
     (they may take it now: prerequisites_met says so) and "gaps" (what they lack, as prerequisite_gaps words it). Nothing here is a second copy of a gate: the
     needs are the content's prerequisites, and who qualifies is prerequisites_met itself. Every class is shown to everyone (the codex and the class screens hide
@@ -176,6 +179,7 @@ def class_tree(content, cls_name: str, person=None, world=None) -> dict:
     from .codex import _prereq_text
 
     from .playerview import class_growth
+    cls_name = canonical_class(cls_name, content)
 
     def node(cid: str, seen: frozenset) -> dict:
         spec = content.classes[cid]
@@ -202,6 +206,7 @@ def preview(world, content, person, cls_name: str) -> dict:
     (the work they would be given), "changes" (classes changed so far)}. Reads only."""
     from .gear import trained_lines, worn_items
     from .playerview import class_growth, growth_grades
+    cls_name = canonical_class(cls_name, content)
     spec = content.classes[cls_name]
     reclass = getattr(person, "reclasses", 0) + 1
     return {"cls": cls_name, "label": cls_name.replace("_", " "), "description": spec.get("description", ""),
@@ -216,7 +221,7 @@ def preview(world, content, person, cls_name: str) -> dict:
 
 def skill_changes(content, person, cls_name: str) -> dict:
     """What taking a class does to the skills a person holds (G13): {"line_now", "line_new" (the lines' names), "same_line", "greyed" [skill labels that stop working],
-    "woken" [skill labels the new line gives back]}. A class in the same line (a Swordsman becoming a Blademaster) changes nothing. Reads only."""
+    "woken" [skill labels the new line gives back]}. A class in the same line (a Fighter becoming a Blademaster) changes nothing. Reads only."""
     from .skills import in_tree, line_label, tree_root
     now, new = tree_root(content, person.cls), tree_root(content, cls_name)
 
@@ -297,7 +302,7 @@ def spells_kept(level: int, known: int) -> int:
 
 def keep_spells(world, person, content, spells: list[str], pre_level: int) -> list[str]:
     """Keep the share of spells the level allows, out of every spell known. Spells carry across lines: a warlock
-    keeps a conjurer's spell, but cannot learn new ones from the conjurer's list. The rest are forgotten. A player picks
+    keeps an arcanist's spell, but cannot learn new ones from the arcanist's list. The rest are forgotten. A player picks
     them through world.settings["spell_chooser"], called as chooser(world, person, spells, count) and returning the ids
     kept; a computer keeps a random set."""
     from .spells import keep
@@ -320,6 +325,7 @@ def change_class(world, content, person, new_cls: str, n: int) -> None:
     from .gear import stow_all
     from .mana import max_mana
     from .skills import learn
+    new_cls = canonical_class(new_cls, content)
     old_cls = person.cls
     from .commitments import interrupt
     interrupt(person, "class")  # the options they chose from are not the ones they now have

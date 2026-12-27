@@ -56,7 +56,7 @@ def test_prices_follow_the_spells_tier():
 
 
 def test_casting_needs_the_spell_book_skill_and_the_page_is_told_why():
-    world, person = make("conjurer", 30)
+    world, person = make("arcanist", 30)
     person.spell_picks = 1
     from worldgod.spells import pick_spell
     pick_spell(world, person, CONTENT, "spark_dart")
@@ -70,7 +70,7 @@ def test_casting_needs_the_spell_book_skill_and_the_page_is_told_why():
 
 
 def test_a_book_teaches_any_class_and_is_used_up():
-    world, person = make("swordsman", 5)  # no spell book skill at all
+    world, person = make("fighter", 5)  # no spell book skill at all
     assert "spark_dart" not in person.known_spells
     person.inventory["book_spark_dart"] = 1
     assert "book_spark_dart" in lore.carried(CONTENT, person)
@@ -83,7 +83,7 @@ def test_a_book_teaches_any_class_and_is_used_up():
 
 
 def test_a_book_of_a_known_spell_is_refused_and_a_scroll_is_not_read():
-    world, person = make("conjurer", 30)
+    world, person = make("arcanist", 30)
     person.known_spells.append("spark_dart")
     person.inventory.update({"book_spark_dart": 1, "scroll_spark_dart": 2})
     assert "already know" in lore.read_refusal(world, CONTENT, person, "book_spark_dart")
@@ -93,7 +93,7 @@ def test_a_book_of_a_known_spell_is_refused_and_a_scroll_is_not_read():
 
 
 def test_the_pack_lists_books_and_scrolls_with_what_the_market_pays():
-    world, person = make("swordsman", 5)
+    world, person = make("fighter", 5)
     person.inventory.update({"book_spark_dart": 1, "scroll_spark_dart": 3})
     rows = {r["id"]: r for r in pack.rows(world, CONTENT, person)}
     assert rows["book_spark_dart"]["group"] == rows["scroll_spark_dart"]["group"] == "readables"
@@ -146,7 +146,7 @@ def test_a_scroll_the_seat_names_without_having_it_does_nothing():
 
 
 def test_the_market_buys_books_and_scrolls_whole_at_a_share_of_their_price():
-    world, person = make("swordsman", 5)
+    world, person = make("fighter", 5)
     person.inventory.update({"book_spark_dart": 1, "scroll_spark_dart": 3})
     assert {"book_spark_dart", "scroll_spark_dart"} <= set(counter.sellable(world, CONTENT, person))
     stock = dict(world.regions[person.region].stock)
@@ -197,7 +197,7 @@ def _party(world, people):
 
 
 def test_a_player_rolls_for_a_spell_chest_and_wins_it_into_the_pack():
-    world, person = make("swordsman", 5)
+    world, person = make("fighter", 5)
     person.controlled_by = "player-1"
     ally = next(n for n in world.npcs.values() if n.cls == "villager" and n.id != person.id)
     party, dungeon, standing = _party(world, [person, ally])
@@ -212,7 +212,7 @@ def test_a_player_rolls_for_a_spell_chest_and_wins_it_into_the_pack():
 
 
 def test_a_book_the_player_already_knows_is_greeded_and_a_computer_party_leaves_it():
-    world, person = make("conjurer", 30)
+    world, person = make("arcanist", 30)
     person.controlled_by = "player-1"
     person.known_spells.append("spark_dart")
     party, dungeon, standing = _party(world, [person])

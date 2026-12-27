@@ -24,7 +24,7 @@ def world(content):
 
 
 def _hero(world, content, place, pid="p1-character-x", player="p1"):
-    hero, _ = creation.make_into(world, content, {"name": "Tess", "classes": ["swordsman"], "level": 5}, pid, "capital", player_id=player)
+    hero, _ = creation.make_into(world, content, {"name": "Tess", "classes": ["fighter"], "level": 5}, pid, "capital", player_id=player)
     locations.put(world, hero, world.places[place].site, place)
     return hero
 
@@ -51,7 +51,7 @@ def test_the_scopes_mean_what_they_say(world, content):
 def test_a_kind_that_is_not_listed_is_the_regions_rule_and_the_cpus_list_holds_only_site_kinds(world, content):
     listed = content.config["location"]["rules"]["cpu"]  # G10 switches the CPU's kinds on one at a time, always at the site (docs/CPUS_G10.md)
     assert set(listed.values()) <= {"site"}
-    cpu = next(n for n in world.npcs.values() if n.cls == "swordsman" and not n.controlled_by)
+    cpu = next(n for n in world.npcs.values() if n.cls == "fighter" and not n.controlled_by)
     for kind in ("smith_in_region", "npc_in_region", "venue", "something_new"):
         assert locations.scope_for(world, cpu, kind) == listed.get(kind, "region")
     assert locations.scope_for(world, cpu, "something_new") == "region"

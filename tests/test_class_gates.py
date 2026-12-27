@@ -75,7 +75,7 @@ def test_an_advanced_class_built_on_the_wrong_tier_is_reported(content):
 
 
 def test_an_epic_class_built_on_a_basic_class_is_reported(content):
-    content.classes["warlord_of_blades"]["prerequisites"]["classes"] = {"swordsman": 20}
+    content.classes["warlord_of_blades"]["prerequisites"]["classes"] = {"fighter": 20}
     assert any("warlord_of_blades" in e and "builds on a advanced class" in e for e in validate_content(content))
 
 
@@ -96,19 +96,19 @@ def a_person(content, seed="class-gates"):
 def test_a_high_character_level_does_not_open_an_advanced_class(content):
     world, person = a_person(content)
     person.cls, person.level = "villager", 60
-    need = content.classes["blademaster"]["prerequisites"]["classes"]["swordsman"]
-    assert prerequisites_met(world, person, "blademaster") == f"needs Swordsman level {need} (you have 0)"
+    need = content.classes["blademaster"]["prerequisites"]["classes"]["fighter"]
+    assert prerequisites_met(world, person, "blademaster") == f"needs Fighter level {need} (you have 0)"
 
 
 def test_the_class_level_is_the_whole_gate_for_an_advanced_class(content):
     world, person = a_person(content)
-    need = content.classes["blademaster"]["prerequisites"]["classes"]["swordsman"]
-    person.cls, person.level = "villager", 1  # a level-1 villager who once reached the level as a swordsman
-    person.class_history = {"swordsman": need - 1}
-    assert prerequisites_met(world, person, "blademaster") == f"needs Swordsman level {need} (you have {need - 1})"
-    person.class_history = {"swordsman": need}
+    need = content.classes["blademaster"]["prerequisites"]["classes"]["fighter"]
+    person.cls, person.level = "villager", 1  # a level-1 villager who once reached the level as a fighter
+    person.class_history = {"fighter": need - 1}
+    assert prerequisites_met(world, person, "blademaster") == f"needs Fighter level {need} (you have {need - 1})"
+    person.class_history = {"fighter": need}
     assert prerequisites_met(world, person, "blademaster") is None
-    person.cls, person.level = "swordsman", need  # or the class they are in now, at that level
+    person.cls, person.level = "fighter", need  # or the class they are in now, at that level
     person.class_history = {}
     assert prerequisites_met(world, person, "blademaster") is None
 
@@ -119,7 +119,7 @@ def test_an_epic_class_needs_the_advanced_class_not_the_basic_one(content):
     (below, level), = spec.items()
     assert below == "blademaster"
     person.cls, person.level = "villager", 80
-    person.class_history = {"swordsman": 80}
+    person.class_history = {"fighter": 80}
     assert prerequisites_met(world, person, "warlord_of_blades") == f"needs Blademaster level {level} (you have 0)"
     person.class_history = {"blademaster": level}
     assert prerequisites_met(world, person, "warlord_of_blades") is None
@@ -127,10 +127,10 @@ def test_an_epic_class_needs_the_advanced_class_not_the_basic_one(content):
 
 def test_the_refusal_rows_name_the_class_and_the_levels(content):
     world, person = a_person(content)
-    person.cls, person.level = "swordsman", 3
-    need = content.classes["blademaster"]["prerequisites"]["classes"]["swordsman"]
+    person.cls, person.level = "fighter", 3
+    need = content.classes["blademaster"]["prerequisites"]["classes"]["fighter"]
     rows = prerequisite_gaps(world, person, "blademaster")
-    assert rows == [{"what": "class", "class": "swordsman", "need": need, "have": 3, "label": f"Needs Swordsman level {need} (you have 3)"}]
+    assert rows == [{"what": "class", "class": "fighter", "need": need, "have": 3, "label": f"Needs Fighter level {need} (you have 3)"}]
     assert not any(row["what"] == "level" for row in rows)  # there is no character-level row any more
     person.level = need
     assert prerequisite_gaps(world, person, "blademaster") == []

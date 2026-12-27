@@ -7,7 +7,7 @@
   const WG = window.WG;
   const $ = WG.$, esc = WG.esc;
   let cards = [];            // the class cards, as the engine gave them
-  let defaultId = 'swordsman';
+  let defaultId = 'fighter';
   let untrained = '';        // the one line for what a class is not trained in
   let intro = '';            // the welcome line of a new game (empty until it is written)
   let monsters = [];         // the monster cards (monster_player.cards): the lines a player may begin as, each from its first stage

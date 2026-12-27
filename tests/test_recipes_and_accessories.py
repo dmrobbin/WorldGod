@@ -99,7 +99,7 @@ def test_a_signet_ring_gives_charisma_a_use(content):
 def test_an_accessory_raises_the_mana_pool(content):
     world = fresh(content)
     ilse = world.npcs["ilse"]
-    ilse.cls = "conjurer"  # a caster, whose mana comes from INT
+    ilse.cls = "arcanist"  # a caster, whose mana comes from INT
     before = max_mana(content, ilse, world)
     from worldgod.gear import make_item
     make_item(world, ilse.region, "ring", "mythril", "A", owner=ilse.id)

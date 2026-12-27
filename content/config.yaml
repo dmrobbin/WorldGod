@@ -971,7 +971,7 @@ new_game:                  # a game started from the play page (session.new_game
   scenario: none           # no scripted scenario: the plain world
   mode: adventure          # the world waits for the player
   start_tier: basic        # the classes the create screen offers (the advanced ones are reached by training)
-  start_class: swordsman   # the one chosen when the screen opens
+  start_class: fighter   # the one chosen when the screen opens
   shops_open_hour: 8     # the hour the town's shops open: the "Wait until" step the goal line offers at night
 
 guild:                     # the adventurers' guild of each city: enlists, rests and buys the loot adventurers carry
@@ -994,7 +994,7 @@ guild:                     # the adventurers' guild of each city: enlists, rests
   rested_share: 0.6        # an adventurer goes out again only once their hit points are above this share
   xp_per_room: 2           # experience each adventurer gains for each room a party clears
   xp_per_boss: 6           # experience for the boss (now unused: monsters give experience, see dungeons.yaml)
-  training: [brawler, swordsman, halberdier, spellblade, herald]  # classes the guild trains into, in order of preference
+  training: [brawler, fighter, halberdier, spellblade, herald]  # classes the guild trains into, in order of preference
 
 ranks:                     # dungeon and adventurer ranks, from F (rookie) to A (the strongest)
   letters: [F, E, D, C, B, A]
@@ -1376,8 +1376,8 @@ adventurers:              # adventurers who enter the realm to fill the gaps, an
   loyal_factions: [crown]   # the major factions an adventurer may be loyal to (only the Crown remains)
   classes:                # the basic martial, arcane and faith classes new adventurers start in, and how often
     pikeman: 3
-    swordsman: 3
-    conjurer: 2
+    fighter: 3
+    arcanist: 2
     priest: 1
   noble_chance: 0.1       # share of new adventurers who are nobles, with a purse from the realm
   noble_class: young_noble
@@ -1406,7 +1406,7 @@ retirees:                 # one retired adventurer per class family, level 50, p
   regional:               # the trainers' hall of every other town and city has masters too (retirees.seed_services): each is the class they are, and teaches nothing now (a class is taken up at the guild desk, reclass.py)
     per_hall: 2
     level: 30
-    classes: [swordsman, brawler, halberdier, herald, spellblade]
+    classes: [fighter, brawler, halberdier, herald, spellblade]
 
 
 knowledge:                # what a character is told in words, for the numbers the simulation holds (knowledge.py, docs/KNOWLEDGE_G6.md). Views only.

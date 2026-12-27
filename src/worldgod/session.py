@@ -360,6 +360,9 @@ def create_character(player_id: str, spec: dict, starting_only: bool = False) ->
     world, content = current()
     if world is None:
         raise ValueError("start a session first")
+    if spec.get("classes"):
+        from .roster import canonical_class
+        spec = {**spec, "classes": [canonical_class(c, content) for c in spec["classes"]]}   # an old class id still finds its class (the T5 alias table)
     monster = str(spec.get("monster") or "")   # a monster's spec names the line it begins as (monster_player.starting_lines) and no class
     if monster:
         spec = {**spec, "line": monster}
@@ -1074,6 +1077,8 @@ def skill_browse(caste: str | None = None, tier: str | None = None, cls: str | N
             raise ValueError(f"there is no skill called {skill}")
         return {"skill": mark(skilltree._node(content, skill, spec))}
     if cls is not None:
+        from .roster import canonical_class
+        cls = canonical_class(cls, content)
         if cls not in content.classes:
             raise ValueError(f"there is no class called {cls}")
         family = content.classes[cls].get("family", "")

@@ -2,7 +2,7 @@
 #   id:          unique across the catalogue
 #   label:       name shown to the player
 #   description: one line of what it does (matches its effects)
-#   line:        the upgrade path: conjurer, spellblade, archmage, warlock, voidweaver, ward_knight, ward_sovereign,
+#   line:        the upgrade path: arcanist, spellblade, archmage, warlock, voidweaver, ward_knight, ward_sovereign,
 #                illusionist, spellbinder, runesmith, enchanter, warder
 #   tier:        basic, advanced or epic (the flashiest and most powerful are advanced or epic)
 #   kind:        damage, heal, buff, debuff or cleanse (cleanse is new: it removes the named statuses from the target)
@@ -20,11 +20,11 @@
 
 spells:
 
-  # --- conjurer (basic) ---
+  # --- arcanist (basic) ---
   spark_dart:
     label: Spark Dart
     description: A dart of lightning that hits one enemy.
-    line: conjurer
+    line: arcanist
     tier: basic
     kind: damage
     type: lightning
@@ -36,7 +36,7 @@ spells:
   flame_bolt:
     label: Flame Bolt
     description: A bolt of fire that hits one enemy and leaves it burning.
-    line: conjurer
+    line: arcanist
     tier: basic
     kind: damage
     type: fire
@@ -51,7 +51,7 @@ spells:
   ice_shard:
     label: Ice Shard
     description: A shard of ice that hits one enemy and slows it.
-    line: conjurer
+    line: arcanist
     tier: basic
     kind: damage
     type: ice
@@ -66,7 +66,7 @@ spells:
   mage_ward:
     label: Mage Ward
     description: A thin shield of force around the caster.
-    line: conjurer
+    line: arcanist
     tier: basic
     kind: buff
     type: none
@@ -81,7 +81,7 @@ spells:
   mend_touch:
     label: Mend Touch
     description: Restores hit points to one ally.
-    line: conjurer
+    line: arcanist
     tier: basic
     kind: heal
     type: none

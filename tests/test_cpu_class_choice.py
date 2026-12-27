@@ -68,7 +68,7 @@ def test_a_person_must_gain_the_levels_before_another_class(world, content):
 def test_a_class_change_resets_the_time_in_class(world, content):
     from worldgod.progression import change_class
     person = person_of(world, content, level=10)
-    change_class(world, content, person, "swordsman", 777)
+    change_class(world, content, person, "fighter", 777)
     assert person.class_since == 777
 
 
@@ -157,11 +157,11 @@ def test_a_bold_person_takes_martial_classes(world, content):
 
 def test_the_next_step_of_their_line_outweighs_a_stranger(world, content):
     open_the_door(content)
-    person = person_of(world, content, cls="swordsman", level=30)
+    person = person_of(world, content, cls="fighter", level=30)
     steps = set(reclass.next_steps(world, content, person))
     assert steps
     step = sorted(steps)[0]
-    other = next(c for c in sorted(content.classes) if c not in steps and c != "swordsman" and content.classes[c].get("caste") == "noble")
+    other = next(c for c in sorted(content.classes) if c not in steps and c != "fighter" and content.classes[c].get("caste") == "noble")
     assert class_choice.weight(world, content, person, step, steps) > class_choice.weight(world, content, person, other, steps)
 
 
@@ -181,7 +181,7 @@ def test_a_food_shortage_lifts_the_trades_that_feed_the_realm(world, content):
 def test_too_few_fighters_lifts_the_martial_basics(world, content):
     cfg = content.config["class_choice"]
     cfg["need"]["fighters"]["below"] = 1e9
-    assert class_choice.need_of(world, content, "swordsman") == cfg["need"]["fighters"]["bonus"]
+    assert class_choice.need_of(world, content, "fighter") == cfg["need"]["fighters"]["bonus"]
     advanced = next(c for c, s in content.classes.items() if s.get("caste") == "combat" and s.get("tier") != "basic")
     assert class_choice.need_of(world, content, advanced) == 1.0
 

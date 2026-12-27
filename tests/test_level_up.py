@@ -17,7 +17,7 @@ def hero():
     session.start(CONTENT_DIR, "level-up", "none")
     session._state["characters"].clear()
     session._state["queued"].clear()
-    made = session.create_character("p1", {"name": "Tess", "classes": ["swordsman"]})
+    made = session.create_character("p1", {"name": "Tess", "classes": ["fighter"]})
     world, content = session.current()
     yield world, content, world.npcs[made["id"]]
     session._state["characters"].clear()
@@ -55,12 +55,12 @@ def test_one_level_gives_the_before_and_after_the_server_worked_out(hero):
     rec = session.player_view("p1")["level_up"]
     assert rec is not None
     assert (rec["level_from"], rec["level_to"], rec["levels"]) == (old_level, old_level + 1, 1)
-    assert rec["class"] == "swordsman" and rec["class_label"] == "Swordsman"
+    assert rec["class"] == "fighter" and rec["class_label"] == "Fighter"
     assert [s["id"] for s in rec["stats"]] == ["STR", "DEX", "CON", "INT", "WIS", "CHA"]
     for s in rec["stats"]:
         assert s["from"] == round(old_stats[s["id"]], 1) and s["to"] == round(person.stats[s["id"]], 1)
         assert s["change"] == round(s["to"] - s["from"], 1) and s["changed"] == (abs(s["change"]) >= levelup.SMALL)
-    assert any(s["changed"] for s in rec["stats"]), "a swordsman grows in some stat each level"
+    assert any(s["changed"] for s in rec["stats"]), "a fighter grows in some stat each level"
     assert rec["hp"]["from"] == old_hp
     assert rec["hp"]["to"] == round(combatant_of_person(world, person).max_hp, 1) and rec["hp"]["changed"]
     assert rec["mp"]["to"] >= rec["mp"]["from"]
@@ -79,7 +79,7 @@ def test_each_stat_says_whether_it_is_notable_by_its_growth(hero):
     _pay(world, person, _to_next(world, content, person))
     rec = session.player_view("p1")["level_up"]
     assert all(s["notable"] == (s["change"] >= levelup.NOTABLE_PER_LEVEL - 1e-9) for s in rec["stats"])
-    grades = content.classes["swordsman"]["grades"]
+    grades = content.classes["fighter"]["grades"]
     str_row = next(s for s in rec["stats"] if s["id"] == "STR")
     assert grades["STR"] == "B" and str_row["notable"] and str_row["change"] >= 0.8
 
@@ -121,7 +121,7 @@ def test_the_record_waits_until_it_is_read_then_the_next_level_starts_a_new_one(
 
 def test_new_skills_are_flagged_with_their_descriptions_and_the_list_is_whole(hero):
     world, content, person = hero
-    # swordsman skills by level: swordsmans_drill 1, sword_strike 3, parry 6
+    # fighter skills by level: swordsmans_drill 1, sword_strike 3, parry 6
     person.level = 5
     person.xp = xp_to_reach(5, content.config["character"])
     from worldgod.skills import learn

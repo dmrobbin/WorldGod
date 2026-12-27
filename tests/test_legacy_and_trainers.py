@@ -49,7 +49,7 @@ def test_reclasses_in_two_families_make_two_level_one_legacies(content):
     world = fresh(content)
     person = a_villager(world)
     change_class(world, content, person, "sentinel", 1)      # martial
-    change_class(world, content, person, "conjurer", 2)   # arcane
+    change_class(world, content, person, "arcanist", 2)   # arcane
     assert person.legacy == {"martial": 1, "arcane": 1}
 
 
@@ -77,7 +77,7 @@ def test_legacy_is_for_the_family_a_person_is_in_now(content):
     change_class(world, content, person, "sentinel", 1)   # martial
     person.legacy = {"martial": 2, "arcane": 5}
     assert legacy.bonus(world, person) == pytest.approx(2 * content.config["legacy"]["per_level"])
-    change_class(world, content, person, "conjurer", 2)  # now arcane: the reclass adds one to its 5
+    change_class(world, content, person, "arcanist", 2)  # now arcane: the reclass adds one to its 5
     assert legacy.bonus(world, person) == pytest.approx(6 * content.config["legacy"]["per_level"])
 
 
@@ -85,7 +85,7 @@ def test_legacy_is_kept_when_changing_class(content):
     world = fresh(content)
     person = a_villager(world)
     change_class(world, content, person, "sentinel", 1)
-    change_class(world, content, person, "conjurer", 2)
+    change_class(world, content, person, "arcanist", 2)
     assert person.legacy["martial"] == 1
 
 
@@ -161,5 +161,5 @@ def test_an_advanced_class_without_a_class_prerequisite_is_reported(content):
 
 def test_a_hybrid_class_needs_two_classes(content):
     content.classes["bard"]["tier"] = "hybrid"
-    content.classes["bard"]["prerequisites"] = {"classes": {"skirmisher": 3}}
+    content.classes["bard"]["prerequisites"] = {"classes": {"rogue": 3}}
     assert any("hybrid" in e for e in validate_content(content))

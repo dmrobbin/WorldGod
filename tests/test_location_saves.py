@@ -33,6 +33,13 @@ def save_dir(tmp_path, monkeypatch):
     return tmp_path
 
 
+def _alias_classes(world, content):
+    from worldgod.roster import alias_person
+    world.content = content   # and it takes the current tables, as the migration will (docs/CLASS_TREES_G14.md section 7, step 5)
+    for person in world.npcs.values():
+        alias_person(person, content)
+
+
 @pytest.fixture
 def v1(save_dir):
     with gzip.open(FIXTURE, "rb") as src, open(save_dir / "old.save", "wb") as dst:
@@ -64,6 +71,7 @@ def test_a_format_1_save_loads_and_is_migrated(v1):
 
 def test_a_migrated_world_runs_on_and_passes_its_checks(v1, content):
     world = saves.load(v1, content).world
+    _alias_classes(world, content)   # the fixture's people hold the class ids of the day it was written (G14 T5: the alias table stands in for the class migration)
     for _ in range(14):  # past an action tick (beat 24)
         run_cycle(world, content)
     assert world.cycle == 27

@@ -6,7 +6,7 @@ reports how each class change carried the character's stats over. Nothing here p
 The spec (what the screen posts):
   {
     "name": "Your name",
-    "classes": ["swordsman", "warder"],   # the class sequence: the first is the starting class, each next one is a class
+    "classes": ["fighter", "warder"],   # the class sequence: the first is the starting class, each next one is a class
                                            # change (reclass); the last is the class the character ends in
     "level": 25,                           # the level reached in the final class (climbed by experience after each change)
     "skills": ["skill_id", ...],           # skills to learn beyond the ones the level and stats already earn
@@ -25,6 +25,7 @@ from .names import title_case
 from .character import advance, initialise, xp_to_reach
 from .gear import covers, family_of, hands_of, trained, trained_lines, enchant_lines, enchant_options_for, make_item  # noqa: F401
 from .model import NPC
+from .roster import canonical_class
 from .progression import change_class, class_tree, prerequisites_met, retained_share
 from .skills import learn, learnable, update_passives, weapon_line
 
@@ -331,7 +332,7 @@ def make_into(world, content, spec: dict, person_id: str, region: str, faction: 
     """Add the character the spec describes to a world that already exists, in a region, under a person id. A player's
     character carries their player_id and is controlled by them (NPC.controlled_by). Returns (person, report). Raises
     ValueError on a bad spec, a taken id or an unknown region."""
-    classes = list(spec.get("classes") or [])
+    classes = [canonical_class(c, content) for c in (spec.get("classes") or [])]
     if not classes or any(c not in content.classes for c in classes):
         raise ValueError("the class sequence must name real classes")
     if len(classes) - 1 > MAX_RECLASSES:

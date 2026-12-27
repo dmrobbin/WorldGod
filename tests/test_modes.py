@@ -85,7 +85,7 @@ def test_the_routes_switch_the_mode_refuse_the_clock_and_make_adventure_the_defa
     try:
         assert call("GET", "/api/session/state")[1]["mode"] == "world"
         assert call("POST", "/api/session/advance", {"cycles": 1})[0] == 200
-        status, made = call("POST", "/api/player/create", {"player": "p1", "spec": {"name": "Tess", "classes": ["swordsman"]}})
+        status, made = call("POST", "/api/player/create", {"player": "p1", "spec": {"name": "Tess", "classes": ["fighter"]}})
         assert status == 200 and made["mode"] == "adventure"  # made on /play: the world now waits for them
         status, refused = call("POST", "/api/session/advance", {"cycles": 1})
         assert status == 400 and refused["mode"] == "adventure" and refused["refused"] == "world_waits" and "waits for you" in refused["error"]

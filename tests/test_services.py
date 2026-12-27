@@ -148,8 +148,8 @@ def _at_the_desk(world, hero, signed=True):
 
 
 def _swordsman(world, pid="sw"):
-    """A fresh swordsman of their own (the module's heroes are shared, so a test that needs a class does not change theirs)."""
-    session.create_character(pid, {"name": "Sword" + pid, "classes": ["swordsman"]})
+    """A fresh fighter of their own (the module's heroes are shared, so a test that needs a class does not change theirs)."""
+    session.create_character(pid, {"name": "Sword" + pid, "classes": ["fighter"]})
     return world.npcs[session._state["characters"][pid]]
 
 
@@ -203,17 +203,17 @@ def test_a_class_they_do_not_qualify_for_shows_what_is_missing_and_only_the_next
 
 
 def test_the_player_view_sends_a_class_they_cannot_take_yet_as_a_shut_row_with_its_reason(town):
-    """What the page binds to (session.player_view's menu): a level 1 swordsman's Learn Blademaster is not eligible, says what is missing, and is a next step.
+    """What the page binds to (session.player_view's menu): a level 1 fighter's Learn Blademaster is not eligible, says what is missing, and is a next step.
     The page draws any entry with eligible false as the Not yet row with that reason (screen_location verbRow), never as an open Review row."""
     world, content, heroes = town
     hero = _swordsman(world, "sw-view")
     hero.wealth = 500.0
     _at_the_desk(world, hero)
-    assert hero.level == 1 and content.classes["blademaster"]["prerequisites"]["classes"]["swordsman"] > 1
+    assert hero.level == 1 and content.classes["blademaster"]["prerequisites"]["classes"]["fighter"] > 1
     menu = session.player_view("sw-view")["menu"]
     row = next(e for e in menu if e["action"] == "learn_class" and e["target"] == "blademaster")
     assert row["eligible"] is False and row["verb"] == "Learn Blademaster"
-    assert row["reason"] and "Swordsman level" in row["reason"] and "you have 1" in row["reason"]
+    assert row["reason"] and "Fighter level" in row["reason"] and "you have 1" in row["reason"]
     assert [m["what"] for m in row["missing"]] == ["class"] and row["class"]["next"] and row["class"]["tier"] == "advanced"
     assert "preview" not in row  # the card a lesson opens is for a class they can take
     js = (Path(__file__).resolve().parents[1] / "src" / "worldgod" / "player" / "screen_location.js").read_text(encoding="utf-8")
@@ -260,7 +260,7 @@ def test_a_character_who_is_not_signed_on_gets_no_class_and_is_told_to_sign_on(t
         assert menu[0]["reason"] == "sign on at the guild first"
         assert [m["what"] for m in menu[0]["missing"]] == ["guild"] and menu[0]["next_step"]["action"] == "sign_on_guild"
         from worldgod import rules
-        assert rules.requirements_met(content.actions["learn_class"], hero, world, "swordsman") == "sign on at the guild first"
+        assert rules.requirements_met(content.actions["learn_class"], hero, world, "fighter") == "sign on at the guild first"
     finally:
         hero.guild_card = was
 
@@ -309,7 +309,7 @@ def test_a_lesson_that_comes_to_nothing_gives_the_fee_back_from_the_guild(town):
     world, content, heroes = town
     hero = heroes[next(iter(heroes))]
     hero.wealth = 500.0
-    hero.cls, hero.level = "swordsman", 12
+    hero.cls, hero.level = "fighter", 12
     _at_the_desk(world, hero)
     cls = next(e["target"] for e in _lessons(world, content, hero) if e["eligible"])
     from worldgod import rules, work
@@ -400,7 +400,7 @@ def test_a_class_change_at_full_health_does_not_stop_the_skip_as_hurt_but_a_real
     _at_the_desk(world, hero)
     hero.hp = -1.0  # unhurt
     from worldgod import healing
-    cls = next(e["target"] for e in _lessons(world, content, hero) if e["eligible"] and e["target"] != "swordsman")
+    cls = next(e["target"] for e in _lessons(world, content, hero) if e["eligible"] and e["target"] != "fighter")
     full_before = healing.wounds(world, hero)
     stops = []
     for _ in range(40):  # the lesson is run to its end, whatever else stops it on the way

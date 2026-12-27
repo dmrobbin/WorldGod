@@ -17,13 +17,13 @@ def test_a_level_100_person_keeps_every_usable_spell_and_a_level_50_keeps_half()
     content = load_content(Path(__file__).resolve().parents[1] / "content")
     world = build_world(content, "spell-keep")
     person = next(n for n in world.npcs.values() if n.cls == "villager")
-    person.cls = "conjurer"  # the conjurer's list
+    person.cls = "arcanist"  # the arcanist's list
     person.skills = []
-    conjurer = sorted(s for s, v in content.spells.items() if v["line"] == "conjurer")
+    arcanist = sorted(s for s, v in content.spells.items() if v["line"] == "arcanist")
     world.settings["spell_chooser"] = lambda w, p, spells, count: spells[:count]
-    kept = keep_spells(world, person, content, conjurer, 100)
-    assert kept == conjurer
-    assert person.known_spells == conjurer
-    half = keep_spells(world, person, content, conjurer, 50)
-    assert len(half) == len(conjurer) // 2
+    kept = keep_spells(world, person, content, arcanist, 100)
+    assert kept == arcanist
+    assert person.known_spells == arcanist
+    half = keep_spells(world, person, content, arcanist, 50)
+    assert len(half) == len(arcanist) // 2
     assert person.known_spells == half

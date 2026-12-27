@@ -164,7 +164,7 @@ def test_a_blow_to_a_person_stops_what_they_were_doing(world, content):
 def test_going_into_a_dungeon_or_changing_class_stops_it(world, content):
     from worldgod.progression import change_class
     npc = _committed(world, content, next(p for p in sorted(world.npcs.values(), key=lambda p: p.id) if p.cls == "villager"))
-    change_class(world, content, npc, "swordsman", 1)
+    change_class(world, content, npc, "fighter", 1)
     assert npc.commit is None and commitments.STATS["interrupt:class"] == 1
 
 

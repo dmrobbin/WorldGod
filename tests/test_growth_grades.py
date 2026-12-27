@@ -22,9 +22,9 @@ def world(content):
 
 
 def test_a_human_shows_their_class_letters(content, world):
-    person = next(n for n in world.npcs.values() if n.cls == "swordsman")
+    person = next(n for n in world.npcs.values() if n.cls == "fighter")
     shown = playerview.growth_grades(content, person)
-    assert {s: g["grade"] for s, g in shown.items()} == content.classes["swordsman"]["grades"]
+    assert {s: g["grade"] for s, g in shown.items()} == content.classes["fighter"]["grades"]
     rates = content.config["character"]["grade_rate"]
     assert all(g["rate"] == round(rates[g["grade"]], 2) for g in shown.values())
 
@@ -63,11 +63,11 @@ def test_every_picker_and_card_carries_the_grades(content, world):
     cards = creation.starting_cards(content)
     assert all(ok(c["growth"]) for c in cards["classes"]) and all(ok(m["growth"]) for m in cards["monsters"]["monsters"])
     assert all(c["growth"] == playerview.class_growth(content, c["id"]) for c in cards["classes"])
-    tree = progression.class_tree(content, "swordsman")
+    tree = progression.class_tree(content, "fighter")
     assert ok(tree["root"]["growth"]) and all(ok(k["growth"]) for k in tree["root"]["children"])
     monster_tree = cards["monsters"]["monsters"][0]["tree"]["root"]
     assert ok(monster_tree["growth"]) and all(ok(k["growth"]) for k in monster_tree["children"])
-    person = next(n for n in world.npcs.values() if n.cls == "swordsman")
+    person = next(n for n in world.npcs.values() if n.cls == "fighter")
     shown = progression.preview(world, content, person, "blademaster")
     assert shown["growth"] == playerview.class_growth(content, "blademaster") and shown["growth_now"] == playerview.growth_grades(content, person)
     chick, _ = mp.make_monster(world, content, {"line": "chick", "name": "Peep"}, "p1-character-gg3", "capital", "p1")

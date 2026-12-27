@@ -63,7 +63,7 @@ def test_knowledge_requirement_blocks_transmutation(content):
     from standins import stand_in
     world = build_world(content, "lore")
     action = content.actions["transmute_knowledge"]
-    apprentice = stand_in(world, content, "apprentice", "conjurer", "crown", "capital", level=5)
+    apprentice = stand_in(world, content, "apprentice", "arcanist", "crown", "capital", level=5)
     assert requirements_met(action, apprentice, world) == "not learned enough"
 
 

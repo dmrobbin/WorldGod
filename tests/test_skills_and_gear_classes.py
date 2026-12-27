@@ -34,7 +34,7 @@ def add_test_person(world, content, pid, cls):
 
 def fresh(content, seed="skills-test"):
     world = build_world(content, seed)
-    oriel = add_test_person(world, content, "oriel", "conjurer")  # a mage, with a staff in hand
+    oriel = add_test_person(world, content, "oriel", "arcanist")  # a mage, with a staff in hand
     oriel.faction = "crown"  # a Crown mage, so brood creatures are its enemies
     oriel.stats["INT"] = 60.0  # a caster's pool is far larger than a martial class's
     make_item(world, "capital", "staff", "gems", "D", owner="oriel")
@@ -144,7 +144,7 @@ def test_a_passive_that_cannot_be_afforded_stays_off(content):
 def test_using_an_active_skill_spends_its_mana(content):
     world = fresh(content)
     oriel = world.npcs["oriel"]
-    oriel.skills.append("discord_chord")  # the bolt is the conjurer's; Oriel is given it here to test the action
+    oriel.skills.append("discord_chord")  # the bolt is the arcanist's; Oriel is given it here to test the action
     oriel.mp = 10
     target = world.npcs["kell"]
     target.faction = "brood"  # an enemy of the crown
@@ -162,7 +162,7 @@ def test_using_an_active_skill_spends_its_mana(content):
 def test_an_active_skill_needs_the_mana_and_the_skill(content):
     world = fresh(content)
     oriel = world.npcs["oriel"]
-    oriel.skills.append("discord_chord")  # the bolt is the conjurer's; Oriel is given it here to test the action
+    oriel.skills.append("discord_chord")  # the bolt is the arcanist's; Oriel is given it here to test the action
     oriel.mp = 0
     assert requirements_met(content.actions["discord_chord"], oriel, world, "kell") == "not enough mana"
     world.npcs["edda"].mp = 99

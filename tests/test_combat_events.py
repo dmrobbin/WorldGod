@@ -243,7 +243,7 @@ def gate():
     world, content = session.current()
     session.set_mode("world")
     session.advance(110)
-    session.create_character(PLAYER, {"name": "Tess", "classes": ["swordsman"], "level": 3})
+    session.create_character(PLAYER, {"name": "Tess", "classes": ["fighter"], "level": 3})
     session.set_mode("adventure")
     hero = world.npcs[session._state["characters"][PLAYER]]
     yield world, content, hero

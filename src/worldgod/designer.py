@@ -70,9 +70,9 @@ EXAMPLES = {
             "grades": {"STR": "B", "DEX": "D", "CON": "B", "INT": "E", "WIS": "D", "CHA": "D"},
             "wear": ["right_hand", "left_hand", "torso", "head"],
             "proficient": ["martial_weapon", "shield", "heavy_armour", "helmet"],
-            "prereq": {"classes": {"swordsman": 8}},
+            "prereq": {"classes": {"fighter": 8}},
             "learns": [{"level": 8, "skill": "oath_strike"}],
-            "notes": "Example advanced class. Needs to have reached level 8 as a swordsman.",
+            "notes": "Example advanced class. Needs to have reached level 8 as a fighter.",
         },
         "swordsmaster": {
             "tier": "epic", "caste": "combat", "family": "martial", "side": "order", "mana_stat": "WIS",

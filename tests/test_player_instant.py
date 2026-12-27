@@ -21,7 +21,7 @@ def hero():
     session.start(CONTENT_DIR, "player-instant", "none")
     session._state["characters"].clear()
     session._state["queued"].clear()
-    made = session.create_character("p1", {"name": "Tess", "classes": ["swordsman"]})
+    made = session.create_character("p1", {"name": "Tess", "classes": ["fighter"]})
     world, content = session.current()
     yield world, content, world.npcs[made["id"]]
     session._state["characters"].clear()

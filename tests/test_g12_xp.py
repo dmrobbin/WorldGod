@@ -22,7 +22,7 @@ def content(base):
     return copy.deepcopy(base)
 
 
-def person(world, content, cls="swordsman", level=30, history=None):
+def person(world, content, cls="fighter", level=30, history=None):
     p = NPC(id=f"x-{cls}-{level}", name="x", faction=None, region="capital", archetype="villager", protected=False, cls=cls, order_affinity=50.0)
     initialise(p, content.classes[cls], world, content, start_level=level)
     if history is not None:
@@ -37,34 +37,34 @@ def test_the_switches_ship_off(base):
 
 def test_total_level_is_the_peak_in_every_class_plus_where_you_stand(content):
     world = build_world(content, "xp")
-    p = person(world, content, "sentinel", 5, {"swordsman": 30, "sentinel": 20})
+    p = person(world, content, "sentinel", 5, {"fighter": 30, "sentinel": 20})
     assert total_level(p) == 50 and p.level == 5            # the class peak counts, not the level they are at now
-    p.class_history = {"swordsman": 30}
+    p.class_history = {"fighter": 30}
     assert total_level(p) == 35                              # a class not yet in the history counts at the present level
     p.class_history = {}
     assert total_level(p) == p.level
-    q = person(world, content, "swordsman", 30)
+    q = person(world, content, "fighter", 30)
     assert total_level(q) >= 30
 
 
 def test_the_divider_is_one_when_off_and_one_plus_total_over_per_when_on(content):
     world = build_world(content, "xp")
-    p = person(world, content, "sentinel", 5, {"swordsman": 50, "sentinel": 50})
+    p = person(world, content, "sentinel", 5, {"fighter": 50, "sentinel": 50})
     assert xp_rules.divider(content, p) == 1.0
     content.config["xp"]["total_level_divider"]["enabled"] = True
     assert xp_rules.divider(content, p) == pytest.approx(1.5)
     p.class_history = {"a": 100, "b": 100, "c": 100}
-    p.cls = "swordsman"
+    p.cls = "fighter"
     assert xp_rules.divider(content, p) == pytest.approx(1 + total_level(p) / 200)
 
 
 def test_the_divider_slows_the_experience_a_person_is_paid(content):
     from worldgod.cycle import _grant_xp
     world = build_world(content, "xp")
-    a, b = person(world, content, "swordsman", 10, {"swordsman": 10, "sentinel": 190}), person(world, content, "pikeman", 10)
+    a, b = person(world, content, "fighter", 10, {"fighter": 10, "sentinel": 190}), person(world, content, "pikeman", 10)
     b.class_history = dict(a.class_history, **{})
-    b.cls = "swordsman"
-    a.cls = "swordsman"
+    b.cls = "fighter"
+    a.cls = "fighter"
     for who in (a, b):
         who.xp = 0.0
     content.config["xp"]["total_level_divider"]["enabled"] = True
@@ -88,7 +88,7 @@ def test_tiers_by_level_and_foe_tier(content):
 
 def test_a_whole_level_only_from_a_tier_above(content):
     world = build_world(content, "xp")
-    p = person(world, content, "swordsman", 30)             # total level 30: tier C (3)
+    p = person(world, content, "fighter", 30)             # total level 30: tier C (3)
     cost = xp_cost(p.level, content.config["character"])
     pay = lambda tier: xp_rules.pay(content, p, tier)       # noqa: E731
     assert pay(4) == pytest.approx(cost) and pay(5) == pytest.approx(cost)       # B and A are above C
@@ -105,7 +105,7 @@ def rep_of(content, kind):
 
 def test_a_hunt_pays_as_it_did_with_the_rule_off_and_by_tier_with_it_on(content):
     world = build_world(content, "xp")
-    p = person(world, content, "swordsman", 12)
+    p = person(world, content, "fighter", 12)
     far = next(k for k, v in content.wild.items() if v["rating"] == "A")
     rep = rep_of(content, far)
     old = wild.kill_xp(content, p, rep)
@@ -119,7 +119,7 @@ def test_a_hunt_pays_as_it_did_with_the_rule_off_and_by_tier_with_it_on(content)
 
 def test_a_fight_pays_at_most_a_level(content):
     world = build_world(content, "xp")
-    p = person(world, content, "swordsman", 12)
+    p = person(world, content, "fighter", 12)
     far = next(k for k, v in content.wild.items() if v["rating"] == "A")
     members = [rep_of(content, far)] * 3
     plain = wild.fight_xp(content, p, members, 1.0)

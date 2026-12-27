@@ -23,8 +23,8 @@ def world(content):
 
 def _hero(world, content, coin=50.0):
     smith = world.npcs["brannoc"]
-    hero, _ = creation.make_into(world, content, {"name": "Tess", "classes": ["swordsman"], "level": 5,
-                                                  "gear": creation.starting_kit(content, "swordsman")}, "p1-character-x", "ashford", player_id="p1")
+    hero, _ = creation.make_into(world, content, {"name": "Tess", "classes": ["fighter"], "level": 5,
+                                                  "gear": creation.starting_kit(content, "fighter")}, "p1-character-x", "ashford", player_id="p1")
     locations.put(world, hero, smith.home, smith.workplace)
     world.coin_minted += coin - hero.wealth
     hero.wealth = coin

@@ -33,7 +33,7 @@ def ledgers_hold(world):
 def _hero(world, content, kind="smithy", wealth=2000.0, hour=9, region="ashford"):
     """A player's character standing at the first place of this kind in the region's chief settlement."""
     world.cycle = hour * 10
-    hero, _ = creation.make_into(world, content, {"name": "Tess", "classes": ["swordsman"], "level": 5, "gear": GEAR}, "p1-character-x", region, player_id="p1")
+    hero, _ = creation.make_into(world, content, {"name": "Tess", "classes": ["fighter"], "level": 5, "gear": GEAR}, "p1-character-x", region, player_id="p1")
     world.coin_minted += wealth - hero.wealth
     hero.wealth = wealth
     smith = next(n for n in sorted(world.npcs.values(), key=lambda n: n.id) if n.region == region and n.archetype == "blacksmith" and n.workplace)

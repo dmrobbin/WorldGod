@@ -23,8 +23,8 @@ def base():
 
 def _swordsman_with(content, kit, skill_ids):
     world = build_world(content, "needs")
-    person = NPC(id="n", name="n", faction=None, region="capital", archetype="villager", protected=False, cls="swordsman", order_affinity=50.0)
-    initialise(person, content.classes["swordsman"], world, content, start_level=10)
+    person = NPC(id="n", name="n", faction=None, region="capital", archetype="villager", protected=False, cls="fighter", order_affinity=50.0)
+    initialise(person, content.classes["fighter"], world, content, start_level=10)
     world.npcs["n"] = person
     for category in kit:
         kind = content.config["gear"]["categories"][category]["kind"]
@@ -36,7 +36,7 @@ def _swordsman_with(content, kit, skill_ids):
 
 
 def _physical_skill(content):
-    return next(sid for sid, s in content.skills.items() if s.get("class") == "swordsman" and s.get("ability")
+    return next(sid for sid, s in content.skills.items() if s.get("class") == "fighter" and s.get("ability")
                 and content.abilities[s["ability"]]["kind"] == "damage" and content.abilities[s["ability"]]["type"] in combat.PHYSICAL)
 
 
@@ -61,11 +61,11 @@ def test_the_needs_line_is_written_from_the_tag(base):
 
 def test_a_class_default_goes_only_to_physical_damage_skills(base):
     c = copy.deepcopy(base)
-    c.classes["swordsman"]["weapon_default"] = ["medium_martial"]
+    c.classes["fighter"]["weapon_default"] = ["medium_martial"]
     physical = _physical_skill(c)
     assert skills.required_weapons(c, physical) == ["medium_martial"]
     for sid, s in c.skills.items():
-        if s.get("class") != "swordsman" or sid == physical:
+        if s.get("class") != "fighter" or sid == physical:
             continue
         ability = c.abilities.get(s.get("ability"))
         if s["kind"] == "passive" or (ability and ability["kind"] != "damage"):
@@ -133,8 +133,8 @@ def test_a_tag_that_names_nothing_or_cannot_be_met_is_a_content_error(base):
     sid = _physical_skill(c)
     c.skills[sid]["requires_weapon"] = ["warhammer_of_doom"]
     assert any("requires_weapon names 'warhammer_of_doom'" in e for e in gear.vocabulary_problems(c))
-    c.skills[sid]["requires_weapon"] = ["polearm"]       # a swordsman is not proficient in any polearm
-    assert any(sid in e and "no weapon the class swordsman is proficient in" in e for e in gear.vocabulary_problems(c))
+    c.skills[sid]["requires_weapon"] = ["polearm"]       # a fighter is not proficient in any polearm
+    assert any(sid in e and "no weapon the class fighter is proficient in" in e for e in gear.vocabulary_problems(c))
     c.skills[sid]["requires_weapon"] = ["medium_martial"]
     assert not any(sid in e for e in gear.vocabulary_problems(c))
 

@@ -70,8 +70,8 @@ def test_a_recipe_for_a_type_may_make_its_variants(content):
     for base, options in variants.items():
         assert base in options and all(o in cats for o in options)
     world = build_world(content, "variants")
-    smith = NPC(id="s", name="s", faction=None, region="capital", archetype="villager", protected=False, cls="swordsman", order_affinity=50.0)
-    initialise(smith, content.classes["swordsman"], world, content, start_level=5)
+    smith = NPC(id="s", name="s", faction=None, region="capital", archetype="villager", protected=False, cls="fighter", order_affinity=50.0)
+    initialise(smith, content.classes["fighter"], world, content, start_level=5)
     made = [gear.forge(world, smith, "ring", "gems", random.Random(1)) for _ in range(40)]
     assert {g.category for g in made} == {"ring", "signet_ring", "band_of_iron"}
     assert {gear.label(g) for g in made} == {"Sapphire ring", "Signet ring", "Band of iron"}
@@ -79,8 +79,8 @@ def test_a_recipe_for_a_type_may_make_its_variants(content):
 
 def _wearer(content):
     world = build_world(content, "rings")
-    person = NPC(id="t", name="t", faction=None, region="capital", archetype="villager", protected=False, cls="swordsman", order_affinity=50.0)
-    initialise(person, content.classes["swordsman"], world, content, start_level=5)
+    person = NPC(id="t", name="t", faction=None, region="capital", archetype="villager", protected=False, cls="fighter", order_affinity=50.0)
+    initialise(person, content.classes["fighter"], world, content, start_level=5)
     world.npcs["t"] = person
     return world, person
 

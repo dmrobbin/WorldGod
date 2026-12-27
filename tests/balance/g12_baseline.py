@@ -15,8 +15,8 @@ and the experience and coin they pay. Not part of the everyday suite; the number
         what the three kits give a class at levels 30 and 50 (attack, armour, speed, dodge)
 
 The kits ("geared" in the G12 plan): `starter` is the G11 starting kit; `shop` is the same pieces at grade C in iron with a helmet, gauntlets, greaves and
-boots (what a smithy commission gives); `end` is grade A mythril in the same pieces (the best a level 50 character can have). The party is a swordsman, a
-pikeman, a conjurer and a warder, and the foes are always three of a stage. A fight is the CPU's (no player choices).
+boots (what a smithy commission gives); `end` is grade A mythril in the same pieces (the best a level 50 character can have). The party is a fighter, a
+pikeman, an arcanist and a warder, and the foes are always three of a stage. A fight is the CPU's (no player choices).
 """
 import argparse
 import copy
@@ -33,7 +33,7 @@ from g11_baseline import fighter  # noqa: E402
 from worldgod import combat, creation  # noqa: E402
 from worldgod.content import build_world, load_content  # noqa: E402
 
-PARTY = ["swordsman", "pikeman", "conjurer", "warder"]
+PARTY = ["fighter", "pikeman", "arcanist", "warder"]
 KITS = ("starter", "shop", "end")
 EXTRA_PIECES = ["helmet", "gauntlets", "greaves", "boots"]
 LEVELS = (10, 30, 50)
@@ -221,7 +221,7 @@ def xp(content, out) -> None:
 
 
 def kits(content, out) -> None:
-    for cls in ("swordsman", "sentinel", "conjurer"):
+    for cls in ("fighter", "sentinel", "arcanist"):
         for lv in (30, 50):
             for k in KITS:
                 world = build_world(content, "g12k")

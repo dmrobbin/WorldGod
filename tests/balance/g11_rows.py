@@ -19,12 +19,12 @@ from worldgod import combat  # noqa: E402
 from worldgod.content import build_world, load_content  # noqa: E402
 
 PARTIES = {
-    "mixed (swordsman, pikeman, conjurer, warder)": ["swordsman", "pikeman", "conjurer", "warder"],
-    "casters (conjurer, enchanter, warder, priest)": ["conjurer", "enchanter", "warder", "priest"],
-    "melee (swordsman, brawler, pikeman, sentinel)": ["swordsman", "brawler", "pikeman", "sentinel"],
-    "ranged (archer-kit duelist x2, conjurer, swordsman)": ["duelist", "duelist", "conjurer", "swordsman"],
+    "mixed (fighter, pikeman, arcanist, warder)": ["fighter", "pikeman", "arcanist", "warder"],
+    "casters (arcanist, enchanter, warder, priest)": ["arcanist", "enchanter", "warder", "priest"],
+    "melee (fighter, brawler, pikeman, sentinel)": ["fighter", "brawler", "pikeman", "sentinel"],
+    "ranged (archer-kit duelist x2, arcanist, fighter)": ["duelist", "duelist", "arcanist", "fighter"],
 }
-FOES = ["swordsman", "brawler", "marauder"]   # melee foes, so the rows have something to protect from
+FOES = ["fighter", "brawler", "marauder"]   # melee foes, so the rows have something to protect from
 
 
 def make(content, classes, level):

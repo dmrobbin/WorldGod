@@ -90,7 +90,7 @@ def test_a_commission_for_a_fallen_smith_is_lost(content):
 def test_a_hidden_leaders_death_is_still_hidden_in_the_news(content):
     from standins import stand_in
     world = fresh(content)
-    leader = stand_in(world, content, "sevrin", "conjurer", faction="brood", region="marrow")
+    leader = stand_in(world, content, "sevrin", "arcanist", faction="brood", region="marrow")
     leader.name, leader.hidden = "Lord Sevrin", True
     kill(world, "sevrin")
     resolve_deaths(world, content, 1)

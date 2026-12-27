@@ -20,7 +20,7 @@ def content():
 
 def _hero(content, seed="fall-a", player="p1", reclasses=0):
     world = build_world(content, seed)
-    person, _ = creation.make_into(world, content, {"name": "Tess", "classes": ["swordsman"], "level": 3}, "p1-character-x", "capital", player_id=player)
+    person, _ = creation.make_into(world, content, {"name": "Tess", "classes": ["fighter"], "level": 3}, "p1-character-x", "capital", player_id=player)
     person.reclasses = reclasses
     return world, person
 
@@ -152,7 +152,7 @@ def played():
     session.start(CONTENT_DIR, "fall-session", "none")
     session._state["characters"].clear()
     session._state["queued"].clear()
-    made = session.create_character("p1", {"name": "Tess", "classes": ["swordsman"]})
+    made = session.create_character("p1", {"name": "Tess", "classes": ["fighter"]})
     world, content = session.current()
     yield world, content, world.npcs[made["id"]]
     session._state["characters"].clear()

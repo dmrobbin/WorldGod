@@ -42,7 +42,7 @@ def newcomer():
     session.start(CONTENT_DIR, "knowledge", "none")
     session._state["characters"].clear()
     world, content = session.current()
-    cls = next(c["id"] for c in creation.options(content)["classes"] if content.classes[c["id"]].get("caste") == "combat")
+    cls = "blademaster"
     session.create_character(PLAYER, {"name": "Tess", "classes": [cls]})
     hero = world.npcs[session._state["characters"][PLAYER]]
     locations.settle(world, content)
@@ -398,7 +398,7 @@ def test_a_new_characters_roster_is_not_empty_before_the_first_tick():
     session.start(CONTENT_DIR, "knowledge-roster", "none")
     session._state["characters"].clear()
     world, content = session.current()
-    cls = next(c["id"] for c in creation.options(content)["classes"] if content.classes[c["id"]].get("caste") == "combat")
+    cls = "blademaster"
     session.create_character(PLAYER, {"name": "Tess", "classes": [cls]})
     assert world.cycle == 0 and all(n.zone for n in world.npcs.values() if "wild" not in n.tags or n.zone)
     hero = world.npcs[session._state["characters"][PLAYER]]

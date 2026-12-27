@@ -15,7 +15,7 @@ def at_the_board(monkeypatch):
     session.start(CONTENT_DIR, "instant-events", "none")
     session._state["characters"].clear()
     world, content = session.current()
-    cls = next(c["id"] for c in creation.options(content)["classes"] if content.classes[c["id"]].get("caste") == "combat")
+    cls = "blademaster"
     session.create_character(PLAYER, {"name": "Tess", "classes": [cls]})
     hero = world.npcs[session._state["characters"][PLAYER]]
     locations.settle(world, content)

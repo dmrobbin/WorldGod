@@ -26,7 +26,7 @@ def world(content):
 
 
 def _client(world, content, smith, wealth=2000.0, pid="p1-character-x"):
-    hero, _ = creation.make_into(world, content, {"name": "Tess", "classes": ["swordsman"], "level": 5, "gear": GEAR}, pid, "ashford", player_id="p1")
+    hero, _ = creation.make_into(world, content, {"name": "Tess", "classes": ["fighter"], "level": 5, "gear": GEAR}, pid, "ashford", player_id="p1")
     world.coin_minted += wealth - hero.wealth
     hero.wealth = wealth
     locations.put(world, hero, smith.home, smith.workplace)
@@ -90,7 +90,7 @@ def test_a_piece_that_is_not_yours_or_not_ready_cannot_be_collected(world, conte
 
 def test_a_cpu_clients_piece_goes_straight_back_as_it_always_did(world, content):
     smith = world.npcs["brannoc"]
-    client = next(n for n in world.npcs.values() if n.cls == "swordsman" and not n.controlled_by)
+    client = next(n for n in world.npcs.values() if n.cls == "fighter" and not n.controlled_by)
     from worldgod.gear import make_item
     piece = make_item(world, client.region, "martial_weapon", "iron", "E", owner=client.id)
     piece.custody = smith.id

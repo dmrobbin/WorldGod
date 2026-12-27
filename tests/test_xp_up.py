@@ -31,8 +31,8 @@ def content(base):
 
 
 def person(world, content, level, player=True, name=None):
-    p = NPC(id=name or f"xp-{level}-{'p' if player else 'c'}", name="x", faction=None, region="capital", archetype="villager", protected=False, cls="swordsman", order_affinity=50.0)
-    initialise(p, content.classes["swordsman"], world, content, start_level=level)
+    p = NPC(id=name or f"xp-{level}-{'p' if player else 'c'}", name="x", faction=None, region="capital", archetype="villager", protected=False, cls="fighter", order_affinity=50.0)
+    initialise(p, content.classes["fighter"], world, content, start_level=level)
     if player:
         p.controlled_by = "somebody"
     world.npcs[p.id] = p

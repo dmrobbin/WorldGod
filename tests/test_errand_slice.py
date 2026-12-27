@@ -31,7 +31,7 @@ def test_a_new_character_earns_an_enhance_by_odd_jobs_then_commissions_waits_and
     world, content = session.current()
     for _ in range(AGE_DAYS * 240):  # let the world run before the player arrives
         _beat(world, content)
-    made = session.create_character("p1", {"name": "Tess", "classes": ["swordsman"]})
+    made = session.create_character("p1", {"name": "Tess", "classes": ["fighter"]})
     hero = world.npcs[made["id"]]
     assert {g.category for g in world.gear.values() if g.owner == hero.id} == {"longsword", "light_armour"}  # the starting kit
     piece = next(g for g in world.gear.values() if g.owner == hero.id and g.category == "longsword")

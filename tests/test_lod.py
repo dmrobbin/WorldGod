@@ -28,7 +28,7 @@ def _world(content, seed="lod", **settings):
 
 def _hero(world, content, site_id, pid="p1-character-x", player="p1"):
     region = world.zones[world.sites[site_id].zone].region
-    hero, _ = creation.make_into(world, content, {"name": "Tess", "classes": ["swordsman"], "level": 5}, pid, region, player_id=player)
+    hero, _ = creation.make_into(world, content, {"name": "Tess", "classes": ["fighter"], "level": 5}, pid, region, player_id=player)
     locations.put(world, hero, site_id, world.sites[site_id].places[0])
     return hero
 

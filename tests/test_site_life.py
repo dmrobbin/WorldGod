@@ -57,7 +57,7 @@ def test_when_a_dungeon_ends_its_site_goes_and_people_at_the_mouth_are_in_open_c
     sid = f"dungeon:{dungeon.id}"
     mouth = world.sites[sid].places[0]
     cpu = next(n for n in sorted(world.npcs.values(), key=lambda n: n.id) if n.cls == "villager" and n.region == world.zones[dungeon.zone].region)
-    hero, _ = creation.make_into(world, content, {"name": "Tess", "classes": ["swordsman"], "level": 3}, "p1-character-x", "capital", player_id="p1")
+    hero, _ = creation.make_into(world, content, {"name": "Tess", "classes": ["fighter"], "level": 3}, "p1-character-x", "capital", player_id="p1")
     for person in (cpu, hero):
         locations.put(world, person, sid, mouth)
     assert position_problems(world) == []

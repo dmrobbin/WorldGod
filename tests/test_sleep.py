@@ -29,7 +29,7 @@ def inn_with_keeper(world):
 
 
 def hero_at(world, content, place, pid="p1-character-x", player="p1", wealth=20.0):
-    person, _ = creation.make_into(world, content, {"name": "Tess", "classes": ["swordsman"], "level": 3}, pid, "capital", player_id=player)
+    person, _ = creation.make_into(world, content, {"name": "Tess", "classes": ["fighter"], "level": 3}, pid, "capital", player_id=player)
     locations.put(world, person, world.places[place].site, place)
     world.coin_minted += wealth - person.wealth  # the purse is endowed, as session.create_character does, so the ledger balances
     person.wealth = wealth

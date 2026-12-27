@@ -232,7 +232,7 @@ class Player:
     wealth: float = 0.0
     knowledge: float = 0.0
     inventory: dict[str, float] = field(default_factory=dict)
-    cls: str = "swordsman"  # the default class (roster.DEFAULT_CLASS)
+    cls: str = "fighter"  # the default class (roster.DEFAULT_CLASS)
     level: int = 1
     xp: float = 0.0
     stats: dict[str, float] = field(default_factory=dict)

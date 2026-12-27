@@ -150,7 +150,7 @@ def test_the_session_refuses_a_monster_that_is_not_a_starting_line_and_a_class_l
     session._state["characters"].clear()
     with pytest.raises(ValueError, match="begins as one of"):
         session.create_character(PLAYER, {"monster": "skeleton"}, starting_only=True)
-    session.create_character(PLAYER, {"name": "Tess", "classes": ["swordsman"]}, starting_only=True)
+    session.create_character(PLAYER, {"name": "Tess", "classes": ["fighter"]}, starting_only=True)
     world, content = session.current()
     human = world.npcs[session._state["characters"][PLAYER]]
     assert human.wealth > 0 and not mp.is_monster(human)
@@ -161,7 +161,7 @@ def test_the_session_refuses_a_monster_that_is_not_a_starting_line_and_a_class_l
 def test_a_human_character_has_no_species_and_cannot_open_the_monster_windows():
     session.start(CONTENT_DIR, "monster-human", "none")
     session._state["characters"].clear()
-    session.create_character(PLAYER, {"name": "Tess", "classes": ["swordsman"]}, starting_only=True)
+    session.create_character(PLAYER, {"name": "Tess", "classes": ["fighter"]}, starting_only=True)
     assert session.player_view(PLAYER)["numbers"]["species"] is None
     for name in ("species", "mutations"):
         with pytest.raises(ValueError, match="only a monster"):
@@ -270,7 +270,7 @@ def test_a_monsters_menu_holds_only_what_a_monster_can_do(played):
 def test_a_humans_menu_is_still_the_whole_list():
     session.start(CONTENT_DIR, "monster-human-menu", "none")
     session._state["characters"].clear()
-    session.create_character(PLAYER, {"name": "Tess", "classes": ["swordsman"]}, starting_only=True)
+    session.create_character(PLAYER, {"name": "Tess", "classes": ["fighter"]}, starting_only=True)
     world, content = session.current()
     from worldgod.agents import player_menu
     from worldgod.monster_player import allowed_actions

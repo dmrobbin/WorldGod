@@ -16,7 +16,7 @@ def town():
     world, content = session.current()
     session.set_mode("world")
     session.advance(110)
-    session.create_character("p1", {"name": "Hero", "classes": ["swordsman"]})
+    session.create_character("p1", {"name": "Hero", "classes": ["fighter"]})
     hero = world.npcs[session._state["characters"]["p1"]]
     yield world, content, hero
     session._state["characters"].clear()

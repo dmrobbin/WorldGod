@@ -37,7 +37,7 @@ def _no_seats_left_behind(content):
 
 
 def _hero(world, content, level=5, pid="p1-character-x", player="p1"):
-    person, _ = creation.make_into(world, content, {"name": "Tess", "classes": ["swordsman"], "level": level, "gear": GEAR}, pid, "capital", player_id=player)
+    person, _ = creation.make_into(world, content, {"name": "Tess", "classes": ["fighter"], "level": level, "gear": GEAR}, pid, "capital", player_id=player)
     return person
 
 
@@ -97,7 +97,7 @@ def hard(monkeypatch, content):
 
 
 def test_a_creature_roaming_the_zone_is_always_met_but_it_is_a_representative_that_is_fought_and_the_creature_stays(world, content, xp_paid, monkeypatch):
-    # The draw is pinned to a level 3 spirit: the test is about what a meeting does, and which kind the wild table drew came to decide whether a level 5 swordsman won
+    # The draw is pinned to a level 3 spirit: the test is about what a meeting does, and which kind the wild table drew came to decide whether a level 5 fighter won
     # (T8b added armed apes and gorillas to the near band, and the draw for this seed moved to one the hero lost to).
     monkeypatch.setattr(wild, "representative", lambda world, content, person, band, rng, level=None: {**wild._member(content, "spirit", "spirit", 3, "Spirit"), "band": band, "warning": "", "adds": []})
     hero = _hero(world, content)
@@ -165,7 +165,7 @@ def test_a_seated_player_makes_their_own_turns(world, content):
     for _ in range(60):
         seat.act({"kind": "blow", "target": f"rep-{hero.id}-{world.cycle}"})
     encounters.meet(world, content, hero, zone, came, 5)
-    # the fight read the player's choices. Whether the lone swordsman wins is a coin toss that the creature the road draws decides (T8a: the wild table has more kinds, so the draw for this seed is another creature, and he lost)
+    # the fight read the player's choices. Whether the lone fighter wins is a coin toss that the creature the road draws decides (T8a: the wild table has more kinds, so the draw for this seed is another creature, and he lost)
     assert seat.actions.qsize() < 60 and any("brings down" in e.text or "is beaten by" in e.text for e in world.events)
 
 

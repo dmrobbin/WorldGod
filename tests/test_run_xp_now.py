@@ -41,9 +41,9 @@ def party(content, seed, seated, level=8):
     region = next(n for n in world.npcs.values() if n.cls == "villager").region
     members = []
     for k in range(2):
-        person = NPC(id=f"hero-{k}", name=f"Hero {k + 1}", faction="crown", region=region, archetype="guard", protected=False, cls="swordsman",
+        person = NPC(id=f"hero-{k}", name=f"Hero {k + 1}", faction="crown", region=region, archetype="guard", protected=False, cls="fighter",
                      controlled_by=PLAYER if (k == 0 and seated) else "")
-        initialise(person, content.classes["swordsman"], world, content, level)
+        initialise(person, content.classes["fighter"], world, content, level)
         person.rank = "F"
         world.npcs[person.id] = person
         members.append(person)
@@ -182,7 +182,7 @@ def test_a_level_can_be_marked_read_while_a_run_holds_the_request_lock(content):
     from worldgod import cycle, session
     session.start(CONTENT_DIR, "x1-ack", "none")
     session._state["characters"].clear()
-    made = session.create_character("p1", {"name": "Tess", "classes": ["swordsman"]})
+    made = session.create_character("p1", {"name": "Tess", "classes": ["fighter"]})
     world, content = session.current()
     person = world.npcs[made["id"]]
     world.pending_xp.append((person.id, xp_to_reach(person.level + 1, content.config["character"]) - person.xp, "", 1.0))

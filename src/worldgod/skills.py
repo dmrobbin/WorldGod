@@ -90,7 +90,7 @@ def skill_line(content, sid: str) -> str | None:
 
 def in_tree(content, cls: str, sid: str) -> bool:
     """Whether a class is in the line a skill belongs to, so the skill works for its holder now. A core skill works in every class. A class skill works in any
-    class that grows from the same basic class (a Swordsman's skill still works for a Blademaster). A family skill works in any class of that family."""
+    class that grows from the same basic class (a Fighter's skill still works for a Blademaster). A family skill works in any class of that family."""
     spec = content.skills[sid]
     if is_core(content, sid):
         return True
@@ -116,7 +116,7 @@ def line_label(content, root: str) -> str:
 
 
 def tree_line(content, sid: str) -> str:
-    """Why a skill of another line is greyed out: "Needs the Swordsman line." (a family skill: "Needs a martial class.")."""
+    """Why a skill of another line is greyed out: "Needs the Fighter line." (a family skill: "Needs a martial class.")."""
     spec = content.skills[sid]
     line = skill_line(content, sid)
     if line:
@@ -301,7 +301,7 @@ def weapon_line(content, sid: str) -> str:
 
 
 def unmet_line(world, person, sid: str) -> str:
-    """Why a skill does not work for the person now: the line it belongs to ("Needs the Swordsman line.") or the gear it asks for ("Needs a shield."), or '' when it works."""
+    """Why a skill does not work for the person now: the line it belongs to ("Needs the Fighter line.") or the gear it asks for ("Needs a shield."), or '' when it works."""
     if not in_tree(world.content, person.cls, sid):
         return tree_line(world.content, sid)
     return "" if usable_now(world, person, sid) else weapon_line(world.content, sid)

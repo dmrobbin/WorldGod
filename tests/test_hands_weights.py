@@ -25,7 +25,7 @@ def two_handed(base):
     return c
 
 
-def setup(content, cls="conjurer"):
+def setup(content, cls="arcanist"):
     world = build_world(content, "hands")
     person = NPC(id="h", name="h", faction=None, region="capital", archetype="villager", protected=False, cls=cls, order_affinity=50.0)
     initialise(person, content.classes[cls], world, content, start_level=5)
@@ -112,14 +112,14 @@ def test_with_every_weight_penalty_zero_nothing_moves(base):
     zeroed = copy.deepcopy(base)
     for weight in zeroed.gear["weights"].values():
         weight["dodge"] = weight["speed"] = 0.0
-    world, person = setup(zeroed, "swordsman")
+    world, person = setup(zeroed, "fighter")
     give(world, "heavy_armour", stowed=False)
     give(world, "helmet", stowed=False)
     assert gear.weight_penalty(world, person) == (0.0, 0.0)
     plain = combat.combatant_of_person(world, person)
     fresh = copy.deepcopy(zeroed)
     del fresh.gear
-    world2, person2 = setup(fresh, "swordsman")
+    world2, person2 = setup(fresh, "fighter")
     give(world2, "heavy_armour", stowed=False)
     give(world2, "helmet", stowed=False)
     other = combat.combatant_of_person(world2, person2)
@@ -129,7 +129,7 @@ def test_with_every_weight_penalty_zero_nothing_moves(base):
 def test_a_weight_charges_dodge_and_speed_by_slot_share(base):
     c = copy.deepcopy(base)
     c.gear["weights"]["heavy"].update(dodge=-0.10, speed=-2.0)
-    world, person = setup(c, "swordsman")
+    world, person = setup(c, "fighter")
     free = combat.combatant_of_person(world, person)
     give(world, "heavy_armour", stowed=False)          # torso: 0.4 of the weight
     one = combat.combatant_of_person(world, person)
@@ -144,8 +144,8 @@ def test_a_weight_charges_dodge_and_speed_by_slot_share(base):
 def test_the_penalty_is_paid_whether_or_not_the_wearer_is_proficient(base):
     c = copy.deepcopy(base)
     c.gear["weights"]["heavy"].update(dodge=-0.10, speed=-2.0)
-    c.classes["conjurer"]["forbidden"] = []
-    c.classes["conjurer"]["proficient"] = ["staff"]
+    c.classes["arcanist"]["forbidden"] = []
+    c.classes["arcanist"]["proficient"] = ["staff"]
     world, person = setup(c)
     give(world, "heavy_armour", stowed=False)
     assert gear.proficiency(c, person, gear.worn(world, "h", "torso")) < 1

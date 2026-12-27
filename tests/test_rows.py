@@ -101,17 +101,17 @@ def test_a_fight_with_rows_on_hits_the_back_row_less(content):
 
 def test_the_row_comes_from_the_weapon_in_hand(content):
     world = build_world(content, "rows")
-    person = NPC(id="r", name="r", faction=None, region="capital", archetype="villager", protected=False, cls="conjurer", order_affinity=50.0)
-    initialise(person, content.classes["conjurer"], world, content, start_level=5)
+    person = NPC(id="r", name="r", faction=None, region="capital", archetype="villager", protected=False, cls="arcanist", order_affinity=50.0)
+    initialise(person, content.classes["arcanist"], world, content, start_level=5)
     world.npcs["r"] = person
     assert combat.row_of(world, person) == "front"                      # empty hands
     gear.make_item(world, "capital", "staff", "gems", "E", owner="r")
     assert combat.row_of(world, person) == "back" and combatant_of_person(world, person).row == "back"
-    swordsman = NPC(id="s", name="s", faction=None, region="capital", archetype="villager", protected=False, cls="swordsman", order_affinity=50.0)
-    initialise(swordsman, content.classes["swordsman"], world, content, start_level=5)
-    world.npcs["s"] = swordsman
+    fighter = NPC(id="s", name="s", faction=None, region="capital", archetype="villager", protected=False, cls="fighter", order_affinity=50.0)
+    initialise(fighter, content.classes["fighter"], world, content, start_level=5)
+    world.npcs["s"] = fighter
     gear.make_item(world, "capital", "martial_weapon", "iron", "E", owner="s")
-    assert combat.row_of(world, swordsman) == "front"
+    assert combat.row_of(world, fighter) == "front"
 
 
 def test_a_monster_room_may_stand_back_and_a_save_without_the_field_reads_front():

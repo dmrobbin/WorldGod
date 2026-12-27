@@ -122,7 +122,7 @@ def fighters(content, level=10):
     world = build_world(content, "ph")
     from worldgod.model import NPC
     people = []
-    for i, cls in enumerate(("swordsman", "pikeman")):
+    for i, cls in enumerate(("fighter", "pikeman")):
         p = NPC(id=f"h{i}", name=f"hero{i}", faction=None, region="capital", archetype="villager", protected=False, cls=cls, order_affinity=50.0)
         initialise(p, content.classes[cls], world, content, start_level=level)
         world.npcs[p.id] = p

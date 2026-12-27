@@ -107,12 +107,12 @@ def test_every_skill_is_kept_on_a_class_change_and_those_of_another_line_stop_wo
 def test_a_protected_person_cannot_change_class(content):
     world = fresh(content)
     king = world.npcs["aldren"]
-    assert requirements_met(content.actions["train_with"], king, world, "swordsman") == "the protected cannot change class"
+    assert requirements_met(content.actions["train_with"], king, world, "fighter") == "the protected cannot change class"
 
 
 def test_no_trainer_is_needed_and_the_cost_is_paid_at_the_guild_desk(content):
     world = fresh(content)
-    sable = stand_in(world, content, "sable", "skirmisher")
+    sable = stand_in(world, content, "sable", "rogue")
     make_shadowstalker_ready(world, sable)
     sable.protected = False
     sable.wealth = 100
@@ -134,13 +134,13 @@ def test_a_cpu_person_takes_up_a_class_it_qualifies_for_at_the_desk_by_the_ordin
     from worldgod import agents
     content.config["class_choice"]["enabled"] = False  # the old rule: every class it can pay for is on offer, the day it can pay (the settled, weighted pick is tests/test_cpu_class_choice.py)
     world = fresh(content)
-    sable = stand_in(world, content, "sable", "skirmisher")
+    sable = stand_in(world, content, "sable", "rogue")
     make_shadowstalker_ready(world, sable)
     sable.protected = False
     sable.wealth = 100
     sable.archetype = "guard"  # an archetype whose actions include train_with
     options = agents._candidate_targets(content.actions["train_with"], sable, world)
-    assert "shadowstalker" in options and "skirmisher" not in options  # a class it qualifies for, never its own
+    assert "shadowstalker" in options and "rogue" not in options  # a class it qualifies for, never its own
     assert "blademaster" not in options and "archmage" not in options  # nor one it does not qualify for or cannot pay for
     sable.wealth = 0
     assert agents._candidate_targets(content.actions["train_with"], sable, world) == []
@@ -154,7 +154,7 @@ def test_a_cpu_person_takes_up_a_class_it_qualifies_for_at_the_desk_by_the_ordin
 
 def test_a_trainee_who_cannot_afford_the_training_is_refused(content):
     world = fresh(content)
-    sable = stand_in(world, content, "sable", "skirmisher")
+    sable = stand_in(world, content, "sable", "rogue")
     make_shadowstalker_ready(world, sable)
     sable.protected = False
     sable.wealth = 0
@@ -163,13 +163,13 @@ def test_a_trainee_who_cannot_afford_the_training_is_refused(content):
 
 def test_the_shadowstalker_needs_a_level_8_skirmisher_and_no_stat(content):
     world = fresh(content)
-    sable = stand_in(world, content, "sable", "skirmisher")
+    sable = stand_in(world, content, "sable", "rogue")
     make_shadowstalker_ready(world, sable)
     assert prerequisites_met(world, sable, "shadowstalker") is None
     sable.cls = "villager"
-    sable.class_history = {"skirmisher": 7}
-    assert prerequisites_met(world, sable, "shadowstalker") == "needs Skirmisher level 8 (you have 7)"
-    sable.class_history = {"skirmisher": 8}
+    sable.class_history = {"rogue": 7}
+    assert prerequisites_met(world, sable, "shadowstalker") == "needs Rogue level 8 (you have 7)"
+    sable.class_history = {"rogue": 8}
     sable.stats["DEX"] = 1  # no stat is asked for: the class level is the whole gate (Daryl, 2026-12-05)
     assert prerequisites_met(world, sable, "shadowstalker") is None
     assert not any(row["what"] == "stat" for row in prerequisite_gaps(world, sable, "shadowstalker"))
@@ -231,7 +231,7 @@ def test_a_noble_basic_class_costs_a_flat_price_from_the_config_and_no_other_cla
     assert flat == 100
     noble_basic = [c for c, s in content.classes.items() if s.get("caste") == "noble" and s.get("tier", "basic") == "basic" and not s.get("prerequisites") and not s.get("special")]
     assert len(noble_basic) >= 10 and all(training_cost(content, c) == flat for c in noble_basic)
-    assert training_cost(content, "swordsman") == content.classes["swordsman"].get("training_cost", content.config["progression"]["default_cost"])
+    assert training_cost(content, "fighter") == content.classes["fighter"].get("training_cost", content.config["progression"]["default_cost"])
     assert training_cost(content, "shadowstalker") == content.classes["shadowstalker"]["training_cost"]
     others = [c for c, s in content.classes.items() if c not in noble_basic and not s.get("special")]
     assert any(training_cost(content, c) != flat for c in others)

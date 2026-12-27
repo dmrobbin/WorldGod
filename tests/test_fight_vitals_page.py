@@ -1,6 +1,6 @@
 """While a fight plays back, the Status card and the character panel show HP and MP as of the event on screen (the server writes them to the person only
 when the fight ends), and the fighter's own card says its MP in numbers. The suite has no browser, so these check the wiring in the page's files; the
-behaviour was checked in a real fight (a conjurer casting each turn) at 1280 and 375."""
+behaviour was checked in a real fight (an arcanist casting each turn) at 1280 and 375."""
 from pathlib import Path
 
 PAGE = Path(__file__).resolve().parent.parent / "src" / "worldgod" / "player"

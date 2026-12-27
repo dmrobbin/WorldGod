@@ -22,7 +22,7 @@ def tour():
     world, content = session.current()
     session.set_mode("world")
     session.advance(110)
-    session.create_character("p1", {"name": "Tess", "classes": ["swordsman"]})
+    session.create_character("p1", {"name": "Tess", "classes": ["fighter"]})
     session.set_mode("adventure")  # the world waits for her: time passes only when she acts
     hero = world.npcs[session._state["characters"]["p1"]]
     hero.wealth = 20000.0

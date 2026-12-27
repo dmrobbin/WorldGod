@@ -24,7 +24,7 @@ def world(content):
 
 
 def hero_in(world, content, site=CAPITAL, kind="square", player="p1", pid="p1-character-x"):
-    person, _ = creation.make_into(world, content, {"name": "Tess", "classes": ["swordsman"], "level": 3}, pid, "capital", player_id=player)
+    person, _ = creation.make_into(world, content, {"name": "Tess", "classes": ["fighter"], "level": 3}, pid, "capital", player_id=player)
     place = locations.first_place(world, world.sites[site], kind)
     locations.put(world, person, site, place)
     return person

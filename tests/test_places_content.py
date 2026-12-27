@@ -486,7 +486,7 @@ def test_homes_follow_social_class(shipped):
     assert _home_kind(shipped, "steward") == "townhouse"
     assert _home_kind(shipped, "forgemaster") == "townhouse"
     assert _home_kind(shipped, "blacksmith") == "cottage"
-    assert _home_kind(shipped, "swordsman") == "cottage"
+    assert _home_kind(shipped, "fighter") == "cottage"
     assert _home_kind(shipped, "villager") == "hovel"
     assert _home_kind(shipped, "monster_queen") == "hovel"   # no caste: the last rule, which is also the brood's (they live nowhere)
     assert {_home_kind(shipped, cls) for cls in shipped.classes} == set(shipped.places["homes"]["kinds"])   # every kind is used

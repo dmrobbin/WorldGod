@@ -413,7 +413,7 @@ def test_a_human_has_no_pack(played):
     world, content, p = played
     session._state["characters"].clear()
     session.start(CONTENT_DIR, "pack-human", "none")
-    session.create_character(PLAYER, {"name": "Aldric", "classes": ["swordsman"]}, starting_only=True)
+    session.create_character(PLAYER, {"name": "Aldric", "classes": ["fighter"]}, starting_only=True)
     with pytest.raises(ValueError, match="only a monster"):
         session.monster_pack_view(PLAYER, {})
     assert session.player_view(PLAYER).get("depths") is None

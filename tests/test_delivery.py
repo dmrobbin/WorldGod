@@ -43,11 +43,11 @@ def _fighter(content, cls, kit):
 
 
 def test_a_basic_blow_follows_the_weapon_in_hand(content):
-    assert _fighter(content, "swordsman", ["martial_weapon"]).blow_delivery == "melee"
+    assert _fighter(content, "fighter", ["martial_weapon"]).blow_delivery == "melee"
     assert _fighter(content, "duelist", ["light_weapon"]).blow_delivery == "melee"
-    assert _fighter(content, "conjurer", ["staff"]).blow_delivery == "ranged"
-    assert _fighter(content, "swordsman", []).blow_delivery == "melee"          # a bare hand
-    assert _fighter(content, "conjurer", ["orb"]).blow_delivery == "melee"      # an orb is the left hand: the right is empty
+    assert _fighter(content, "arcanist", ["staff"]).blow_delivery == "ranged"
+    assert _fighter(content, "fighter", []).blow_delivery == "melee"          # a bare hand
+    assert _fighter(content, "arcanist", ["orb"]).blow_delivery == "melee"      # an orb is the left hand: the right is empty
     from worldgod.combat import combatant_of_monster
     from worldgod.model import Room
     assert combatant_of_monster(Room(kind="encounter", hp=10, attack=2, armour=0, speed=3), "m", "m").blow_delivery == "melee"

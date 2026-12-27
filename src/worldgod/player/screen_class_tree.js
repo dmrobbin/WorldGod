@@ -1,4 +1,4 @@
-/* The class tree: a basic class, the advanced classes it unlocks, the epic classes each of those unlocks, with what each link needs ("Swordsman 8").
+/* The class tree: a basic class, the advanced classes it unlocks, the epic classes each of those unlocks, with what each link needs ("Fighter 8").
    The tree itself is built on the server (progression.class_tree, sent as `tree` on a creation card and on a lesson's or an offer's preview); this file only draws it and
    answers the keyboard. It is an ARIA tree: Up and Down move between the nodes in view, Right opens a branch or goes in, Left closes it or goes out, Home and End go to
    the ends, and Enter or Space selects a node and shows its details below. A long tree (more than eight classes) keeps its epic classes folded under each advanced class,

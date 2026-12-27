@@ -128,7 +128,7 @@ def test_a_skill_that_needs_a_weapon_in_hand_follows_the_same_rule(content):
 
 def test_a_swordsmans_sword_strike_is_named_sword_strike_in_the_seat_view_and_the_log(content):
     world = build_world(content, "k1-sword")
-    hero, _ = creation.make_into(world, content, {"name": "Tess", "classes": ["swordsman"], "level": 5, "gear": GEAR}, "p1-character-x", "capital", player_id=PLAYER)
+    hero, _ = creation.make_into(world, content, {"name": "Tess", "classes": ["fighter"], "level": 5, "gear": GEAR}, "p1-character-x", "capital", player_id=PLAYER)
     assert "sword_strike" in hero.skills
     c = combatant_of_person(world, hero)
     assert c.ability_names["sword_strike"] == "Sword Strike"
@@ -233,14 +233,14 @@ def test_a_declared_shared_label_has_a_reason_and_a_cap(base):
 
 
 def test_a_new_duplicate_is_caught_even_when_only_the_case_differs(content):
-    content.skills["twin_a"] = {"class": "swordsman", "level": 1, "kind": "passive", "label": "Hit And Run"}
+    content.skills["twin_a"] = {"class": "fighter", "level": 1, "kind": "passive", "label": "Hit And Run"}
     found = label_collisions(content)
     assert list(found) == ["hit and run"] and "skill twin_a" in found["hit and run"]
 
 
 def test_the_declared_exception_is_a_cap_not_a_licence(content):
     for i in range(3):
-        content.skills[f"smite_{i}"] = {"class": "swordsman", "level": 1, "kind": "passive", "label": "Smite"}
+        content.skills[f"smite_{i}"] = {"class": "fighter", "level": 1, "kind": "passive", "label": "Smite"}
     assert "smite" in label_collisions(content)
     del content.skills["smite_2"]
     assert "smite" not in label_collisions(content)

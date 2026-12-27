@@ -21,7 +21,7 @@ def test_a_new_character_is_level_one_and_survives_a_day():
     session.start(CONTENT_DIR, "level-one", "none")
     session._state["characters"].clear()
     world, content = session.current()
-    made = session.create_character("p1", {"name": "Tess", "classes": ["conjurer"]})
+    made = session.create_character("p1", {"name": "Tess", "classes": ["arcanist"]})
     hero = world.npcs[made["id"]]
     assert creation.START_LEVEL == 1 and hero.level == 1
     assert hero.power == content.config["succession"]["death_power"], "level 1 stands exactly on the threshold"

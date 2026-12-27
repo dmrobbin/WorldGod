@@ -47,8 +47,8 @@ def ready_party(content, seed):
     members = []
     for k in range(2):  # a party is adventurers of the combat caste, as in the chest tests
         person = NPC(id=f"hero-{k}", name=f"Hero {k + 1}", faction="crown", region=region, archetype="guard",
-                     protected=False, cls="swordsman", controlled_by="player-1" if k == 0 else "")
-        initialise(person, content.classes["swordsman"], world, content, 20)
+                     protected=False, cls="fighter", controlled_by="player-1" if k == 0 else "")
+        initialise(person, content.classes["fighter"], world, content, 20)
         person.rank = dungeon.rank
         world.npcs[person.id] = person
         members.append(person)

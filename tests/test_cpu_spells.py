@@ -29,7 +29,7 @@ def caster(content, cls: str, level: int, seed="cpu-spells", controlled_by=""):
 
 
 def test_a_cpu_conjurer_learns_a_damage_spell_and_a_heal_and_focuses_the_damage(content):
-    world, person = caster(content, "conjurer", 10)
+    world, person = caster(content, "arcanist", 10)
     learn(world, person, content)
     kinds = sorted(content.spells[s]["kind"] for s in person.known_spells)
     assert kinds == ["damage", "heal"] and person.spell_picks == 0 and person.focus_picks == 0
@@ -40,10 +40,10 @@ def test_a_cpu_conjurer_learns_a_damage_spell_and_a_heal_and_focuses_the_damage(
 
 
 def test_it_takes_the_strongest_damage_spell_its_class_may_learn_and_can_cast(content):
-    world, person = caster(content, "conjurer", 10)
+    world, person = caster(content, "arcanist", 10)
     learn(world, person, content)
     damage = [s for s in person.known_spells if content.spells[s]["kind"] == "damage"][0]
-    usable = [s for s in content.spells if spells.usable_by(content, "conjurer", s) and content.spells[s]["kind"] == "damage"
+    usable = [s for s in content.spells if spells.usable_by(content, "arcanist", s) and content.spells[s]["kind"] == "damage"
               and person.level >= spells.level_needed(content, s)]
     assert content.abilities[damage]["scale"] == max(content.abilities[s]["scale"] for s in usable)
 
@@ -58,27 +58,27 @@ def test_a_pick_with_nothing_castable_waits_for_the_level(content):
     world, person = caster(content, "warlock", 20)
     learn(world, person, content)
     assert person.spell_picks == 0 and len(person.known_spells) == 2  # an advanced class at its book's level: advanced spells need level 20
-    world, person = caster(content, "conjurer", 10)
+    world, person = caster(content, "arcanist", 10)
     person.spell_picks = 1
-    person.known_spells = [s for s in content.spells if spells.usable_by(content, "conjurer", s)]  # nothing left to learn
+    person.known_spells = [s for s in content.spells if spells.usable_by(content, "arcanist", s)]  # nothing left to learn
     spells.spend_picks(world, person, content)
     assert person.spell_picks == 1  # kept, not lost
 
 
 def test_spending_is_deterministic_and_never_exceeds_the_focus_cap(content):
-    world, person = caster(content, "conjurer", 10)
+    world, person = caster(content, "arcanist", 10)
     learn(world, person, content)
     person.focus_picks = 10
     spells.spend_picks(world, person, content)
     cap = content.config["spells"]["max_focus"]
     assert person.focus == {s: cap for s in person.known_spells} and person.focus_picks == 10 - (2 * cap - 1)  # both spells at the cap, the rest kept
-    world2, other = caster(content, "conjurer", 10)
+    world2, other = caster(content, "arcanist", 10)
     learn(world2, other, content)
     assert other.known_spells == person.known_spells
 
 
 def test_a_players_character_is_not_given_its_picks(content):
-    world, person = caster(content, "conjurer", 10, controlled_by="p1")
+    world, person = caster(content, "arcanist", 10, controlled_by="p1")
     learn(world, person, content)
     assert person.known_spells == [] and person.spell_picks == 0  # offered as pending picks instead
     assert any(p["kind"] == "spell" for p in person.pending_picks)

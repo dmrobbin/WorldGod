@@ -12,9 +12,9 @@
 #   action:   active only: the action this skill makes available.
 
 # core skills belong to a family: every class in that family can learn them, and they survive a class change
-conjurer:
+arcanist:
   conjurers_training:
-    class: conjurer
+    class: arcanist
     level: 1
     kind: passive
     gear: any
@@ -24,7 +24,7 @@ conjurer:
     effect:
       crit_chance: 0.03
   elemental_guard:
-    class: conjurer
+    class: arcanist
     level: 9
     kind: passive
     gear: any
@@ -34,7 +34,7 @@ conjurer:
     effect:
       ward: 0.05
   spell_precision:
-    class: conjurer
+    class: arcanist
     level: 15
     kind: passive
     gear: any
@@ -44,17 +44,17 @@ conjurer:
     effect:
       crit_damage: 0.1
   conjurer_spell_book:
-    class: conjurer
+    class: arcanist
     role: core
     level: 2
     kind: passive
     gear: any
     mp: 0
     label: Spell Book
-    description: Learn two spells from the conjurer line. Each later book upgrade adds one more.
+    description: Learn two spells from the arcanist line. Each later book upgrade adds one more.
     spell_picks: 2
   conjurer_spell_focus:
-    class: conjurer
+    class: arcanist
     role: core
     level: 6
     kind: passive
@@ -5333,9 +5333,9 @@ master_tailor:
     description: +8% Yield.
     effect:
       yield: 0.08
-swordsman:
+fighter:
   swordsmans_drill:
-    class: swordsman
+    class: fighter
     level: 1
     kind: passive
     gear: any
@@ -5345,7 +5345,7 @@ swordsman:
     effect:
       crit_chance: 0.03
   sword_strike:
-    class: swordsman
+    class: fighter
     level: 3
     kind: active
     gear: any
@@ -5355,7 +5355,7 @@ swordsman:
     ability: sword_strike
     action: sword_strike
   parry:
-    class: swordsman
+    class: fighter
     level: 6
     kind: passive
     gear: any
@@ -5365,7 +5365,7 @@ swordsman:
     effect:
       dodge: 0.05
   parrying_drill:
-    class: swordsman
+    class: fighter
     level: 9
     kind: passive
     gear: any
@@ -5375,7 +5375,7 @@ swordsman:
     effect:
       dodge: 0.03
   cut_and_thrust:
-    class: swordsman
+    class: fighter
     level: 12
     kind: passive
     gear: any
@@ -5385,7 +5385,7 @@ swordsman:
     effect:
       crit_damage: 0.1
   blade_rhythm:
-    class: swordsman
+    class: fighter
     level: 15
     kind: passive
     gear: any
@@ -5395,7 +5395,7 @@ swordsman:
     effect:
       strength: 0.04
   sword_guard:
-    class: swordsman
+    class: fighter
     level: 18
     kind: passive
     gear: any
@@ -5405,7 +5405,7 @@ swordsman:
     effect:
       defence: 0.04
   edge_of_steel:
-    class: swordsman
+    class: fighter
     level: 20
     kind: passive
     gear: any
@@ -5579,9 +5579,9 @@ brawler:
     description: +10% Critical Damage.
     effect:
       crit_damage: 0.1
-skirmisher:
+rogue:
   skirmish_footwork:
-    class: skirmisher
+    class: rogue
     level: 1
     kind: passive
     gear: any
@@ -5591,7 +5591,7 @@ skirmisher:
     effect:
       dodge: 0.05
   skirmishers_cut:
-    class: skirmisher
+    class: rogue
     level: 3
     kind: active
     gear: any
@@ -5601,7 +5601,7 @@ skirmisher:
     ability: skirmishers_cut
     action: skirmishers_cut
   hit_and_run:
-    class: skirmisher
+    class: rogue
     level: 6
     kind: passive
     gear: any
@@ -5611,7 +5611,7 @@ skirmisher:
     effect:
       dodge: 0.04
   skirmishers_ambush:
-    class: skirmisher
+    class: rogue
     level: 9
     kind: active
     gear: any
@@ -5621,7 +5621,7 @@ skirmisher:
     ability: skirmishers_ambush
     action: skirmishers_ambush
   darting_step:
-    class: skirmisher
+    class: rogue
     level: 12
     kind: passive
     gear: any
@@ -5631,7 +5631,7 @@ skirmisher:
     effect:
       dodge: 0.03
   scout:
-    class: skirmisher
+    class: rogue
     level: 15
     kind: passive
     gear: any
@@ -5641,7 +5641,7 @@ skirmisher:
     effect:
       crit_chance: 0.03
   ambush_eye:
-    class: skirmisher
+    class: rogue
     level: 18
     kind: passive
     gear: any
@@ -5651,7 +5651,7 @@ skirmisher:
     effect:
       crit_damage: 0.1
   light_feet:
-    class: skirmisher
+    class: rogue
     level: 20
     kind: passive
     gear: any
@@ -6859,8 +6859,8 @@ class_identity:
     description: When struck, 15% chance it gains Taunt and draws the next attacks to itself.
     effect:
       taunt_when_struck: 0.15
-  skirmisher_identity:
-    class: skirmisher
+  rogue_identity:
+    class: rogue
     level: 1
     kind: passive
     gear: any
@@ -6869,8 +6869,8 @@ class_identity:
     description: When struck, 10% chance it gains Haste.
     effect:
       haste_when_struck: 0.1
-  swordsman_identity:
-    class: swordsman
+  fighter_identity:
+    class: fighter
     level: 1
     kind: passive
     gear: any
@@ -6989,8 +6989,8 @@ class_identity:
     description: 6% chance each blow that lands Stuns the target.
     effect:
       stun_on_hit: 0.06
-  conjurer_identity:
-    class: conjurer
+  arcanist_identity:
+    class: arcanist
     level: 1
     kind: passive
     gear: any

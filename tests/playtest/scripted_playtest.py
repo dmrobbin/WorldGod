@@ -103,8 +103,8 @@ def run_to_dungeon(seed: str, max_beats: int, log_path=None) -> dict:
     session.start(CONTENT_DIR, seed, "none")
     content = load_content(CONTENT_DIR)
     # only combat-caste people may enter dungeons, so the dungeon run takes the first combat class on the menu
-    classes = [c for c in creation.options(content)["classes"] if content.classes[c["id"]].get("caste") == "combat"]
-    session.create_character(PLAYER, {**CHARACTER, "classes": [classes[0]["id"]]})
+    # the first combat class by id before the G14 T5 rename ("arcanist" now sorts first); the digest is of this hero
+    session.create_character(PLAYER, {**CHARACTER, "classes": ["blademaster"]})
     world = session.current()[0]
     person = session._state["characters"][PLAYER]
     seat = session._seat_of(PLAYER)  # the seat where this player's combat turns wait

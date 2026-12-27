@@ -1005,7 +1005,7 @@ npcs:
     wealth: 0
     faction: crown
   capital-capital-member-48:
-    class: swordsman
+    class: fighter
     level: 5
     faith: order
     order_affinity: 50
@@ -1049,7 +1049,7 @@ npcs:
     wealth: 0
     faction: crown
   capital-capital-member-52:
-    class: swordsman
+    class: fighter
     level: 5
     faith: order
     order_affinity: 50
@@ -1093,7 +1093,7 @@ npcs:
     wealth: 0
     faction: crown
   capital-capital-member-56:
-    class: swordsman
+    class: fighter
     level: 5
     faith: order
     order_affinity: 50
@@ -1137,7 +1137,7 @@ npcs:
     wealth: 0
     faction: crown
   capital-capital-member-60:
-    class: swordsman
+    class: fighter
     level: 5
     faith: order
     order_affinity: 50
@@ -1181,7 +1181,7 @@ npcs:
     wealth: 0
     faction: crown
   capital-capital-member-64:
-    class: swordsman
+    class: fighter
     level: 5
     faith: order
     order_affinity: 50
@@ -1225,7 +1225,7 @@ npcs:
     wealth: 0
     faction: crown
   capital-capital-member-68:
-    class: swordsman
+    class: fighter
     level: 5
     faith: order
     order_affinity: 50
@@ -1269,7 +1269,7 @@ npcs:
     wealth: 0
     faction: crown
   capital-capital-member-72:
-    class: swordsman
+    class: fighter
     level: 5
     faith: order
     order_affinity: 50
@@ -1313,7 +1313,7 @@ npcs:
     wealth: 0
     faction: crown
   capital-capital-member-76:
-    class: swordsman
+    class: fighter
     level: 5
     faith: order
     order_affinity: 50
@@ -1357,7 +1357,7 @@ npcs:
     wealth: 0
     faction: crown
   capital-capital-member-80:
-    class: swordsman
+    class: fighter
     level: 5
     faith: order
     order_affinity: 50
@@ -1401,7 +1401,7 @@ npcs:
     wealth: 0
     faction: crown
   capital-capital-member-84:
-    class: swordsman
+    class: fighter
     level: 5
     faith: order
     order_affinity: 50
@@ -1445,7 +1445,7 @@ npcs:
     wealth: 0
     faction: crown
   capital-capital-member-88:
-    class: swordsman
+    class: fighter
     level: 5
     faith: order
     order_affinity: 50
@@ -1489,7 +1489,7 @@ npcs:
     wealth: 0
     faction: crown
   capital-capital-member-92:
-    class: swordsman
+    class: fighter
     level: 5
     faith: order
     order_affinity: 50
@@ -2060,7 +2060,7 @@ npcs:
     wealth: 0
     faction: crown
   capital-millbrook-member-10:
-    class: swordsman
+    class: fighter
     level: 5
     faith: order
     order_affinity: 50
@@ -2118,7 +2118,7 @@ npcs:
     tags:
     - retired
   capital-millbrook-member-15:
-    class: swordsman
+    class: fighter
     level: 3
     faith: order
     order_affinity: 50
@@ -2384,7 +2384,7 @@ npcs:
     wealth: 0
     faction: crown
   ashford-ashford-member-24:
-    class: swordsman
+    class: fighter
     level: 5
     faith: order
     order_affinity: 50
@@ -2428,7 +2428,7 @@ npcs:
     wealth: 0
     faction: crown
   ashford-ashford-member-28:
-    class: swordsman
+    class: fighter
     level: 5
     faith: order
     order_affinity: 50
@@ -2472,7 +2472,7 @@ npcs:
     wealth: 0
     faction: crown
   ashford-ashford-member-32:
-    class: swordsman
+    class: fighter
     level: 5
     faith: order
     order_affinity: 50
@@ -2516,7 +2516,7 @@ npcs:
     wealth: 0
     faction: crown
   ashford-ashford-member-36:
-    class: swordsman
+    class: fighter
     level: 5
     faith: order
     order_affinity: 50
@@ -2560,7 +2560,7 @@ npcs:
     wealth: 0
     faction: crown
   ashford-ashford-member-40:
-    class: swordsman
+    class: fighter
     level: 5
     faith: order
     order_affinity: 50
@@ -2744,7 +2744,7 @@ npcs:
     wealth: 0
     faction: crown
   ashford-stonebridge-member-10:
-    class: swordsman
+    class: fighter
     level: 5
     faith: order
     order_affinity: 50
@@ -2802,7 +2802,7 @@ npcs:
     tags:
     - retired
   ashford-stonebridge-member-15:
-    class: swordsman
+    class: fighter
     level: 3
     faith: order
     order_affinity: 50
@@ -3068,7 +3068,7 @@ npcs:
     wealth: 0
     faction: crown
   thornpass-thornpass-member-24:
-    class: swordsman
+    class: fighter
     level: 5
     faith: order
     order_affinity: 50
@@ -3112,7 +3112,7 @@ npcs:
     wealth: 0
     faction: crown
   thornpass-thornpass-member-28:
-    class: swordsman
+    class: fighter
     level: 5
     faith: order
     order_affinity: 50
@@ -3156,7 +3156,7 @@ npcs:
     wealth: 0
     faction: crown
   thornpass-thornpass-member-32:
-    class: swordsman
+    class: fighter
     level: 5
     faith: order
     order_affinity: 50
@@ -3200,7 +3200,7 @@ npcs:
     wealth: 0
     faction: crown
   thornpass-thornpass-member-36:
-    class: swordsman
+    class: fighter
     level: 5
     faith: order
     order_affinity: 50
@@ -3244,7 +3244,7 @@ npcs:
     wealth: 0
     faction: crown
   thornpass-thornpass-member-40:
-    class: swordsman
+    class: fighter
     level: 5
     faith: order
     order_affinity: 50
@@ -3428,7 +3428,7 @@ npcs:
     wealth: 0
     faction: crown
   thornpass-briar-ford-member-10:
-    class: swordsman
+    class: fighter
     level: 5
     faith: order
     order_affinity: 50
@@ -3486,7 +3486,7 @@ npcs:
     tags:
     - retired
   thornpass-briar-ford-member-15:
-    class: swordsman
+    class: fighter
     level: 3
     faith: order
     order_affinity: 50
@@ -3752,7 +3752,7 @@ npcs:
     wealth: 0
     faction: crown
   lowmere-lowmere-member-24:
-    class: swordsman
+    class: fighter
     level: 5
     faith: order
     order_affinity: 50
@@ -3796,7 +3796,7 @@ npcs:
     wealth: 0
     faction: crown
   lowmere-lowmere-member-28:
-    class: swordsman
+    class: fighter
     level: 5
     faith: order
     order_affinity: 50
@@ -3840,7 +3840,7 @@ npcs:
     wealth: 0
     faction: crown
   lowmere-lowmere-member-32:
-    class: swordsman
+    class: fighter
     level: 5
     faith: order
     order_affinity: 50
@@ -3884,7 +3884,7 @@ npcs:
     wealth: 0
     faction: crown
   lowmere-lowmere-member-36:
-    class: swordsman
+    class: fighter
     level: 5
     faith: order
     order_affinity: 50
@@ -3928,7 +3928,7 @@ npcs:
     wealth: 0
     faction: crown
   lowmere-lowmere-member-40:
-    class: swordsman
+    class: fighter
     level: 5
     faith: order
     order_affinity: 50
@@ -4112,7 +4112,7 @@ npcs:
     wealth: 0
     faction: crown
   lowmere-reedsend-member-10:
-    class: swordsman
+    class: fighter
     level: 5
     faith: order
     order_affinity: 50
@@ -4170,7 +4170,7 @@ npcs:
     tags:
     - retired
   lowmere-reedsend-member-15:
-    class: swordsman
+    class: fighter
     level: 3
     faith: order
     order_affinity: 50
@@ -4282,7 +4282,7 @@ npcs:
     wealth: 0
     faction: crown
   lowmere-fenwick-member-10:
-    class: swordsman
+    class: fighter
     level: 5
     faith: order
     order_affinity: 50
@@ -4340,7 +4340,7 @@ npcs:
     tags:
     - retired
   lowmere-fenwick-member-15:
-    class: swordsman
+    class: fighter
     level: 3
     faith: order
     order_affinity: 50
@@ -4353,14 +4353,14 @@ npcs:
     - adventurer
 players:
   pa:
-    class: swordsman
+    class: fighter
     level: 3
     name: Player A
     region: ashford
     inventory:
       ore: 1
   pb:
-    class: swordsman
+    class: fighter
     level: 3
     name: Player B
     region: ashford

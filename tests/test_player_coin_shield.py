@@ -19,7 +19,7 @@ def content():
 
 
 def _hero(world, content, wealth=50.0, region="capital", pid="p1-character-x", player="p1"):
-    person, _ = creation.make_into(world, content, {"name": "Tess", "classes": ["swordsman"], "level": 3}, pid, region, player_id=player)
+    person, _ = creation.make_into(world, content, {"name": "Tess", "classes": ["fighter"], "level": 3}, pid, region, player_id=player)
     world.coin_minted += wealth - person.wealth  # endowed as session.create_character does: the ledger still balances
     person.wealth = wealth
     return person

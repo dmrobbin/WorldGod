@@ -15,7 +15,7 @@ from worldgod.progression import change_class, prerequisites_met
 from worldgod.skills import learn, replaced, skill_actions
 
 CONTENT_DIR = Path(__file__).resolve().parents[1] / "content"
-ARCANE_CLASSES = ("conjurer", "conjurer", "spellbinder", "warlock", "spellblade", "archmage")
+ARCANE_CLASSES = ("arcanist", "arcanist", "spellbinder", "warlock", "spellblade", "archmage")
 
 
 @pytest.fixture
@@ -55,7 +55,7 @@ def test_an_arcane_class_learns_about_two_thirds_from_the_family(content, cls):
 def test_the_family_skills_are_the_same_for_every_arcane_class(content):
     world = fresh(content)
     shared_sets = []
-    for cls in ("conjurer", "conjurer", "spellbinder"):
+    for cls in ("arcanist", "arcanist", "spellbinder"):
         p = strong(world, content, cls, level=70 if cls == "archmage" else 40)  # archmage's last skill is at 68
         shared_sets.append({s for s in p.skills if content.skills[s].get("family") == "arcane"
                             and not content.skills[s].get("class")})
@@ -137,7 +137,7 @@ def test_the_archmage_is_an_epic_noble(content):
 def test_an_archmage_needs_to_have_reached_its_level_as_a_spellblade(content):
     need = content.classes["archmage"]["prerequisites"]["classes"]["spellblade"]
     world = fresh(content)
-    p = strong(world, content, "conjurer", level=max(30, need + 5))  # now a conjurer, so the spellblade level must come from history
+    p = strong(world, content, "arcanist", level=max(30, need + 5))  # now an arcanist, so the spellblade level must come from history
     p.class_history = {"spellblade": need - 1}
     assert prerequisites_met(world, p, "archmage") is not None  # one level short
     p.class_history = {"spellblade": need}
@@ -148,7 +148,7 @@ def test_a_skill_is_kept_when_a_person_changes_class(content):
     world = fresh(content)
     p = strong(world, content, "spellblade", level=30)
     assert "spellblade_spell_book" in p.skills
-    change_class(world, content, p, "conjurer", 1)
+    change_class(world, content, p, "arcanist", 1)
     assert "spellblade_spell_book" in p.skills  # G13: every skill is kept (a core one keeps working, a specialty is greyed out)
 
 
@@ -161,13 +161,13 @@ def test_the_archmage_has_a_core_passive_and_an_epic_skill(content):
 # --- the firebolt gate and the warlock ----------------------------------------------------------
 
 def test_a_warlock_needs_to_have_reached_its_level_as_a_conjurer(content):
-    need = content.classes["warlock"]["prerequisites"]["classes"]["conjurer"]
+    need = content.classes["warlock"]["prerequisites"]["classes"]["arcanist"]
     world = fresh(content)
-    p = strong(world, content, "conjurer", level=20)
+    p = strong(world, content, "arcanist", level=20)
     p.cls = "warlock"
-    p.class_history = {"conjurer": need - 1}
-    assert prerequisites_met(world, p, "warlock") is not None  # one level short as a conjurer
-    p.class_history = {"conjurer": need}
+    p.class_history = {"arcanist": need - 1}
+    assert prerequisites_met(world, p, "warlock") is not None  # one level short as an arcanist
+    p.class_history = {"arcanist": need}
     assert prerequisites_met(world, p, "warlock") is None
 
 
@@ -239,7 +239,7 @@ def test_an_element_passive_boosts_only_its_element(content):
 
 def test_an_upgraded_skill_replaces_the_base_skill(content):
     world = fresh(content)
-    p = strong(world, content, "conjurer", level=10)
+    p = strong(world, content, "arcanist", level=10)
     p.skills = ["attunement", "attunement_ii"]
     assert "attunement" in replaced(content, p)  # the base no longer applies once its upgrade is learned
 

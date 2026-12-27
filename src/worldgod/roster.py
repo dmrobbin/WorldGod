@@ -20,13 +20,46 @@ TARGETS: dict[tuple[str, str], dict[str, int]] = {
 
 # The classes the engine falls back on or creates by itself. Changing the roster means changing these, not hunting
 # for class names through the code.
-DEFAULT_CLASS = "swordsman"       # a person with no class named (the player and the untagged)
+DEFAULT_CLASS = "fighter"       # a person with no class named (the player and the untagged)
 RAIDER_CLASS = "reaver"           # bandit raiders who strike a region
 MILITIA_CLASS = "pikeman"         # militia the realm raises
 CROWN_GUARD_CLASS = "sentinel"    # the crown's own guards
 
 # Royal succession (goal doc section 4). An heir of this class takes the monarch class when the monarch dies.
 ROYAL_HEIRS: dict[str, str] = {"prince": "king", "princess": "queen"}
+# TEMPORARY (G14 T5): the class ids that were renamed, old to new. `canonical_class` lets an old id given from outside (an API call, a script,
+# an old tool) find its class. Content and saves carry their own ids, so nothing inside the engine looks at this. Remove it once nothing outside
+# names an old id (the migration step of docs/CLASS_TREES_G14.md section 7 moves the saves).
+CLASS_ALIASES: dict[str, str] = {"conjurer": "arcanist", "swordsman": "fighter", "skirmisher": "rogue"}
+
+
+def canonical_class(cid, content=None):
+    """The current id of a class named by an old id (the temporary alias table); any other id comes back unchanged. Given the content, an id that content
+    itself defines is left alone: a world carries its own content (an old save keeps the ids it was written with), and the alias is only for an id the content lacks."""
+    if not isinstance(cid, str) or (content is not None and cid in content.classes):
+        return cid
+    return CLASS_ALIASES.get(cid, cid)
+
+
+SKILL_ALIASES: dict[str, str] = {"swordsman_identity": "fighter_identity", "conjurer_identity": "arcanist_identity", "skirmisher_identity": "rogue_identity"}  # the three skills whose ids carry the class id
+
+
+def alias_person(person, content) -> None:
+    """Rewrite what a person holds from the old class and skill ids to the current ones (the temporary alias tables; the save migration of docs/CLASS_TREES_G14.md
+    section 7 will do this for a whole world). An id the content defines is left alone."""
+    def cid(c):
+        return canonical_class(c, content)
+
+    def sid(s):
+        return s if s in content.skills else SKILL_ALIASES.get(s, s)
+    person.cls = cid(person.cls)
+    person.class_history = {cid(c): n for c, n in (person.class_history or {}).items()}
+    person.class_log = [(cid(c), n) for c, n in (person.class_log or [])]
+    person.skills = [sid(s) for s in person.skills]
+    person.active_skills = [sid(s) for s in person.active_skills]
+    person.skill_levels = {sid(s): n for s, n in (person.skill_levels or {}).items()}
+
+
 MONARCH = "king"  # the fallback monarch class when no heir is alive and a Succession member takes the throne
 SUCCESSION_FAMILY = "succession"
 

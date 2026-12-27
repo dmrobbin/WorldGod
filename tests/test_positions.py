@@ -166,7 +166,7 @@ def test_wild_creatures_are_left_alone_and_a_person_on_a_trip_too(world, content
 
 
 def test_a_players_character_is_placed_at_once_and_then_left_alone(world, content):
-    hero, _ = creation.make_into(world, content, {"name": "Tess", "classes": ["swordsman"], "level": 3}, "p1-character-x", "capital", player_id="p1")
+    hero, _ = creation.make_into(world, content, {"name": "Tess", "classes": ["fighter"], "level": 3}, "p1-character-x", "capital", player_id="p1")
     assert kind_of(world, hero) == "square" and hero.site == "settlement:capital-capital" and hero.zone == world.sites[hero.site].zone
     spot = (hero.zone, hero.site, hero.place)
     at_hour(world, content, 23)  # night: everyone else goes home, the player's character stays where they are
@@ -174,7 +174,7 @@ def test_a_players_character_is_placed_at_once_and_then_left_alone(world, conten
 
 
 def test_a_held_character_never_placed_goes_to_the_inn(world, content):
-    hero, _ = creation.make_into(world, content, {"name": "Tess", "classes": ["swordsman"], "level": 3}, "p1-character-y", "capital", player_id="p1")
+    hero, _ = creation.make_into(world, content, {"name": "Tess", "classes": ["fighter"], "level": 3}, "p1-character-y", "capital", player_id="p1")
     hero.zone = hero.site = hero.place = ""
     hero.held = True
     at_hour(world, content, 12)
@@ -238,7 +238,7 @@ def test_a_home_is_drawn_on_demand_and_never_stored(world, content):
 def test_a_controlled_person_meets_the_people_they_stand_with(world, content):
     at_hour(world, content, 12)
     smith = one(world, id="brannoc")
-    hero, _ = creation.make_into(world, content, {"name": "Tess", "classes": ["swordsman"], "level": 3}, "p1-character-z", "ashford", player_id="p1")
+    hero, _ = creation.make_into(world, content, {"name": "Tess", "classes": ["fighter"], "level": 3}, "p1-character-z", "ashford", player_id="p1")
     assert hero.met is None or "brannoc" not in hero.met  # nobody is at the arrival square
     locations.put(world, hero, smith.site, smith.workplace)
     locations.note_met(world)
@@ -288,6 +288,10 @@ def test_a_migrated_save_places_its_players_on_the_first_action_tick(content, tm
     w = saves.load("old", content).world
     hero = w.npcs["p1-character-0"]
     assert hero.zone == "" and hero.site == ""
+    from worldgod.roster import alias_person
+    w.content = content   # and it takes the current tables, as the migration will (docs/CLASS_TREES_G14.md section 7, step 5)
+    for person in w.npcs.values():   # the fixture's people hold the class ids of the day it was written (G14 T5: the alias table stands in for the class migration)
+        alias_person(person, content)
     for _ in range(12):  # beat 13 to 24: the action tick is beat 24
         run_cycle(w, content)
     assert w.cycle == 25 and kind_of(w, hero) == "square"

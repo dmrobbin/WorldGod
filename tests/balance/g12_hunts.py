@@ -37,7 +37,7 @@ def main() -> None:
     ap.add_argument("--levels", nargs="*", type=int, default=[1, 12, 22, 35])
     ap.add_argument("--fights", type=int, default=20)
     ap.add_argument("--kit", default="shop")
-    ap.add_argument("--solo", action="store_true", help="the swordsman alone instead of the party of four")
+    ap.add_argument("--solo", action="store_true", help="the fighter alone instead of the party of four")
     ap.add_argument("--content", default=str(ROOT / "content"), help="another content directory (the T5 content, to compare)")
     ap.add_argument("--out")
     args = ap.parse_args()
@@ -45,7 +45,7 @@ def main() -> None:
     lines = []
     for level in args.levels:
         pty = party(content, level, args.kit)[:1] if args.solo else party(content, level, args.kit)
-        lines.append(f"\nlevel {level}: bands on offer {wild.bands_for(content, level)}  ({"the swordsman alone" if args.solo else "party of four"}, {args.kit} kit, {args.fights} fights per cell)")
+        lines.append(f"\nlevel {level}: bands on offer {wild.bands_for(content, level)}  ({"the fighter alone" if args.solo else "party of four"}, {args.kit} kit, {args.fights} fights per cell)")
         for band in wild.bands_for(content, level):
             used, kinds = wild.ready_kinds(content, band, level)
             if used != band:

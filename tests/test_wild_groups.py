@@ -25,7 +25,7 @@ def world(content):
 
 
 def hero(world, content, level, pid="p1-hero"):
-    person, _ = creation.make_into(world, content, {"name": "Tess", "classes": ["swordsman"], "level": level, "gear": GEAR}, pid, "capital", player_id="p1")
+    person, _ = creation.make_into(world, content, {"name": "Tess", "classes": ["fighter"], "level": level, "gear": GEAR}, pid, "capital", player_id="p1")
     return person
 
 

@@ -569,7 +569,7 @@ def _r_scouts(world, content, person, card, cid, rng, rank, n):
     from . import depths
     level = max(1, int(person.level * float((c.get("scouts") or {}).get("level_share", 1.0))))
     stand_in = _foe(content, rank, rng, level=level)
-    return "fight", _spec("scouts", cid, [], card["text"], human={"cls": rng.choice(["swordsman", "pikeman"]), "level": level, "seed": rng.randrange(10 ** 6)}, stand_in=stand_in,
+    return "fight", _spec("scouts", cid, [], card["text"], human={"cls": rng.choice(["fighter", "pikeman"]), "level": level, "seed": rng.randrange(10 ** 6)}, stand_in=stand_in,
                            bio_flat=float((c.get("scouts") or {}).get("biomass", 8.0)), title=card["title"])
 
 

@@ -132,8 +132,8 @@ def _guild_world(content, seed):
     guild = next(iter(world.guilds.values()))
     dungeon.known = [guild.region]
     for k in range(3):
-        person = NPC(id=f"adv-{k}", name=f"Adventurer {k + 1}", faction=None, region=guild.region, archetype="guard", protected=False, cls="swordsman")
-        initialise(person, content.classes["swordsman"], world, content, 20)
+        person = NPC(id=f"adv-{k}", name=f"Adventurer {k + 1}", faction=None, region=guild.region, archetype="guard", protected=False, cls="fighter")
+        initialise(person, content.classes["fighter"], world, content, 20)
         person.rank = dungeon.rank
         person.tags.append("adventurer")
         world.npcs[person.id] = person

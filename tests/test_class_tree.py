@@ -66,9 +66,9 @@ def test_each_link_says_what_it_needs_from_the_content_prerequisites(content):
 
 
 def test_the_swordsman_example_reads_as_the_brief_says(content):
-    root = class_tree(content, "swordsman")["root"]
+    root = class_tree(content, "fighter")["root"]
     blade = next(n for n in root["children"] if n["id"] == "blademaster")
-    assert blade["needs"][0]["text"] == f"Swordsman {content.classes['blademaster']['prerequisites']['classes']['swordsman']}"
+    assert blade["needs"][0]["text"] == f"Fighter {content.classes['blademaster']['prerequisites']['classes']['fighter']}"
     assert [c["id"] for c in blade["children"]] == ["warlord_of_blades"]
     assert blade["children"][0]["needs"][0]["text"].startswith("Blademaster ")
 
@@ -88,7 +88,7 @@ def test_a_class_with_many_branches_lists_them_all(content):
 
 
 def test_an_advanced_or_epic_class_shows_the_tree_it_grows_in(content):
-    for target, root in (("blademaster", "swordsman"), ("warlord_of_blades", "swordsman")):
+    for target, root in (("blademaster", "fighter"), ("warlord_of_blades", "fighter")):
         tree = class_tree(content, target)
         assert tree["root"]["id"] == root and tree["target"] == target
         assert target in {n["id"] for n in walk(tree["root"])}
@@ -118,14 +118,14 @@ def test_the_tree_is_plain_json(content):
 
 
 def test_without_a_person_nodes_carry_no_player_flags(content):
-    node = class_tree(content, "swordsman")["root"]
+    node = class_tree(content, "fighter")["root"]
     assert not any(k in node for k in ("current", "qualifies", "gaps"))
 
 
 def test_the_flags_agree_with_the_gate_itself(content):
     world, person = a_person(content)
-    need = content.classes["blademaster"]["prerequisites"]["classes"]["swordsman"]
-    for cls, level, history in (("villager", 1, {}), ("swordsman", need - 1, {}), ("swordsman", need, {}), ("villager", 1, {"swordsman": need})):
+    need = content.classes["blademaster"]["prerequisites"]["classes"]["fighter"]
+    for cls, level, history in (("villager", 1, {}), ("fighter", need - 1, {}), ("fighter", need, {}), ("villager", 1, {"fighter": need})):
         person.cls, person.level, person.class_history = cls, level, dict(history)
         for cid in basics(content):
             for node in walk(class_tree(content, cid, person, world)["root"]):
@@ -137,10 +137,10 @@ def test_the_flags_agree_with_the_gate_itself(content):
 
 def test_the_current_class_is_marked_and_a_met_gate_is_marked_ready(content):
     world, person = a_person(content)
-    need = content.classes["blademaster"]["prerequisites"]["classes"]["swordsman"]
-    person.cls, person.level = "swordsman", need
+    need = content.classes["blademaster"]["prerequisites"]["classes"]["fighter"]
+    person.cls, person.level = "fighter", need
     nodes = {n["id"]: n for n in walk(class_tree(content, "blademaster", person, world)["root"])}
-    assert nodes["swordsman"]["current"] and not nodes["swordsman"]["qualifies"]
+    assert nodes["fighter"]["current"] and not nodes["fighter"]["qualifies"]
     assert nodes["blademaster"]["qualifies"] and nodes["blademaster"]["gaps"] == []
     assert not nodes["warlord_of_blades"]["qualifies"] and nodes["warlord_of_blades"]["gaps"]
 
@@ -153,7 +153,7 @@ def test_the_cards_and_the_preview_carry_the_tree(content):
     world, person = a_person(content)
     pv = preview(world, content, person, "blademaster")
     assert pv["tree"] == class_tree(content, "blademaster", person, world)
-    assert pv["tree"]["root"]["id"] == class_root(content, "blademaster") == "swordsman"
+    assert pv["tree"]["root"]["id"] == class_root(content, "blademaster") == "fighter"
 
 
 # --- names (title_case): small words stay lower case ------------------------------------------------------------------
@@ -164,7 +164,7 @@ def test_title_case_keeps_small_words_lower_and_apostrophes_whole():
     assert title_case("queen's guard") == "Queen's Guard"
     assert title_case("of the road") == "Of the Road"      # the first word is always a capital
     assert title_case("half-elf scout") == "Half-Elf Scout"
-    assert title_case("swordsman") == "Swordsman" and title_case("") == ""
+    assert title_case("fighter") == "Fighter" and title_case("") == ""
 
 
 def test_every_class_label_the_pages_show_is_title_cased_the_same_way(content):
@@ -175,5 +175,5 @@ def test_every_class_label_the_pages_show_is_title_cased_the_same_way(content):
         assert class_label(cid) == title_case(cid) == _cname(cid)
     cards = {c["id"]: c["label"] for c in creation.starting_cards(content)["classes"]}
     assert all(label == class_label(cid) for cid, label in cards.items())
-    assert class_tree(content, "swordsman")["root"]["children"][0]["label"] == class_label(class_tree(content, "swordsman")["root"]["children"][0]["id"])
+    assert class_tree(content, "fighter")["root"]["children"][0]["label"] == class_label(class_tree(content, "fighter")["root"]["children"][0]["id"])
     assert not [cid for cid in content.classes if " Of " in class_label(cid) or " The " in class_label(cid) or " And " in class_label(cid)]

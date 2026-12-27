@@ -27,11 +27,11 @@ def content():
 
 
 def test_the_three_kits_are_graded_and_a_robe_wearer_takes_no_plate(g12, content):
-    starter, shop, end = (g12.kit_for(content, "swordsman", k) for k in g12.KITS)
+    starter, shop, end = (g12.kit_for(content, "fighter", k) for k in g12.KITS)
     assert {e["grade"] for e in starter} == {"E"}
     assert {e["grade"] for e in shop} == {"C"} and {e["grade"] for e in end} == {"A"}
     assert len(shop) == len(starter) + 4 and {e["material"] for e in end if e["category"] in g12.EXTRA_PIECES} == {"mythril"}
-    robe = g12.kit_for(content, "conjurer", "shop")
+    robe = g12.kit_for(content, "arcanist", "shop")
     assert all(e["category"] not in g12.EXTRA_PIECES for e in robe)
 
 
@@ -39,9 +39,9 @@ def test_a_better_kit_is_a_stronger_fighter(g12, content):
     world = g12.build_world(content, "g12-test")
     armour = {}
     for kit in g12.KITS:
-        _, c = g12.fighter(world, content, "swordsman", 30, kit=g12.kit_for(content, "swordsman", kit))
+        _, c = g12.fighter(world, content, "fighter", 30, kit=g12.kit_for(content, "fighter", kit))
         armour[kit] = c.armour
-        world.npcs.pop("snap-swordsman-30", None)
+        world.npcs.pop("snap-fighter-30", None)
     assert armour["starter"] < armour["shop"] < armour["end"]
 
 

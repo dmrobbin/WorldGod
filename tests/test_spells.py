@@ -33,7 +33,7 @@ def test_spells_are_cast_like_abilities():
 
 
 def test_a_pick_teaches_a_spell_from_the_classes_lists():
-    world, person = make("conjurer", 30)
+    world, person = make("arcanist", 30)
     person.spell_picks = 2
     pick_spell(world, person, CONTENT, "spark_dart")
     assert person.known_spells == ["spark_dart"]
@@ -41,14 +41,14 @@ def test_a_pick_teaches_a_spell_from_the_classes_lists():
 
 
 def test_a_pick_needs_a_pick_to_spend():
-    world, person = make("conjurer", 30)
+    world, person = make("arcanist", 30)
     person.spell_picks = 0  # the spell book skill itself grants picks on the way up, so spend them all first
     with pytest.raises(ValueError, match="no spell book picks"):
         pick_spell(world, person, CONTENT, "spark_dart")
 
 
 def test_a_class_cannot_learn_from_a_list_it_does_not_draw_on():
-    world, person = make("conjurer", 30)
+    world, person = make("arcanist", 30)
     person.spell_picks = 1
     with pytest.raises(ValueError, match="cannot learn"):
         pick_spell(world, person, CONTENT, spells_of("warlock")[0])
@@ -62,7 +62,7 @@ def test_a_basic_class_cannot_learn_an_advanced_spell_even_from_its_own_list():
 
 
 def test_a_spell_cannot_be_learned_twice():
-    world, person = make("conjurer", 30)
+    world, person = make("arcanist", 30)
     person.spell_picks = 2
     pick_spell(world, person, CONTENT, "spark_dart")
     with pytest.raises(ValueError, match="already known"):
@@ -70,14 +70,14 @@ def test_a_spell_cannot_be_learned_twice():
 
 
 def test_focus_needs_a_known_spell_and_a_pick():
-    world, person = make("conjurer", 30)
+    world, person = make("arcanist", 30)
     person.focus_picks = 1
     with pytest.raises(ValueError, match="only a known spell"):
         focus_spell(world, person, CONTENT, "spark_dart")
 
 
 def test_focus_makes_a_known_spell_stronger_up_to_the_cap():
-    world, person = make("conjurer", 30)
+    world, person = make("arcanist", 30)
     person.spell_picks = 1
     pick_spell(world, person, CONTENT, "spark_dart")
     cap = CONTENT.config["spells"]["max_focus"]
@@ -96,7 +96,7 @@ def test_each_focus_tier_adds_a_share_of_power():
 
 
 def test_a_focused_spell_hits_harder():
-    world, person = make("conjurer", 30)
+    world, person = make("arcanist", 30)
     person.spell_picks = 1
     pick_spell(world, person, CONTENT, "spark_dart")
     base = combatant_of_person(world, person)
@@ -111,7 +111,7 @@ def test_a_known_spell_is_cast_only_at_the_level_its_tier_needs():
     world, person = make("spellblade", 1)
     person.skills.append("spellblade_spell_book")  # casting needs the Spell book skill (a level 1 spellblade has not got it yet)
     person.spell_picks = 1
-    pick_spell(world, person, CONTENT, "spark_dart")  # a conjurer spell: spellblades draw on it too
+    pick_spell(world, person, CONTENT, "spark_dart")  # an arcanist spell: spellblades draw on it too
     advanced = spells_of("spellblade", "advanced")[0]
     person.spell_picks = 1
     pick_spell(world, person, CONTENT, advanced)
@@ -148,13 +148,13 @@ def test_cleanse_removes_its_statuses_from_an_ally_in_a_fight():
 
 
 def test_a_spell_is_not_an_ability_of_someone_who_does_not_know_it():
-    world, person = make("conjurer", 30)
+    world, person = make("arcanist", 30)
     assert "spark_dart" not in combatant_of_person(world, person).abilities
 
 
 def test_a_class_change_keeps_the_share_of_spells_the_level_allows():
-    world, person = make("conjurer", 40)
-    conjurer_spells = spells_of("conjurer")
+    world, person = make("arcanist", 40)
+    conjurer_spells = spells_of("arcanist")
     person.spell_picks = len(conjurer_spells)
     for sid in conjurer_spells:
         pick_spell(world, person, CONTENT, sid)
@@ -164,20 +164,20 @@ def test_a_class_change_keeps_the_share_of_spells_the_level_allows():
 
 
 def test_a_spell_carries_across_lines_but_cannot_be_learned_from_another_line():
-    world, person = make("conjurer", 100)  # level 100 keeps every spell
+    world, person = make("arcanist", 100)  # level 100 keeps every spell
     person.spell_picks = 1
     pick_spell(world, person, CONTENT, "spark_dart")
     change_class(world, CONTENT, person, "warlock", 0)
     assert "spark_dart" in person.known_spells  # carried over
     assert "spark_dart" in castable(CONTENT, person)  # and still castable by the warlock
-    other = next(s for s, v in CONTENT.spells.items() if v["line"] == "conjurer" and s != "spark_dart")
+    other = next(s for s, v in CONTENT.spells.items() if v["line"] == "arcanist" and s != "spark_dart")
     person.spell_picks = 1
     with pytest.raises(ValueError, match="cannot learn"):
-        pick_spell(world, person, CONTENT, other)  # but a warlock cannot learn a new conjurer spell
+        pick_spell(world, person, CONTENT, other)  # but a warlock cannot learn a new arcanist spell
 
 
 def test_focus_carries_with_the_spell_it_is_on():
-    world, person = make("conjurer", 100)
+    world, person = make("arcanist", 100)
     person.spell_picks = 1
     pick_spell(world, person, CONTENT, "spark_dart")
     person.focus = {"spark_dart": 2}
@@ -186,8 +186,8 @@ def test_focus_carries_with_the_spell_it_is_on():
 
 
 def test_the_spell_book_and_focus_carry_over_a_class_change():
-    """The spell book and spell focus are core skills: a reclass keeps them, as warlock needs the conjurer's book."""
-    world, person = make("conjurer", 40)
+    """The spell book and spell focus are core skills: a reclass keeps them, as warlock needs the arcanist's book."""
+    world, person = make("arcanist", 40)
     assert "conjurer_spell_book" in person.skills
     change_class(world, CONTENT, person, "warlock", 0)
     assert "conjurer_spell_book" in person.skills

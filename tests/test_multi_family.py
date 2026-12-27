@@ -16,7 +16,7 @@ def content():
 
 
 def test_a_class_with_two_families_gets_the_core_skills_of_both(content):
-    content.classes["test_spellsword"] = copy.deepcopy(content.classes["conjurer"])
+    content.classes["test_spellsword"] = copy.deepcopy(content.classes["arcanist"])
     content.classes["test_spellsword"]["family"] = ["arcane", "martial"]
     content.classes["test_spellsword"].pop("prerequisites", None)
     _families_again(content)
@@ -28,10 +28,10 @@ def test_a_class_with_two_families_gets_the_core_skills_of_both(content):
 
 
 def test_a_required_class_passes_its_family_to_the_new_class(content):
-    # a swordsman is martial; a class that requires a level in swordsman joins the martial family
-    content.classes["test_heir"] = copy.deepcopy(content.classes["conjurer"])
+    # a fighter is martial; a class that requires a level in fighter joins the martial family
+    content.classes["test_heir"] = copy.deepcopy(content.classes["arcanist"])
     content.classes["test_heir"]["family"] = "arcane"
-    content.classes["test_heir"]["prerequisites"] = {"classes": {"swordsman": 1}}
+    content.classes["test_heir"]["prerequisites"] = {"classes": {"fighter": 1}}
     _families_again(content)
     assert set(content.classes["test_heir"]["families"]) == {"arcane", "martial"}
     world = build_world(content, "inherit")

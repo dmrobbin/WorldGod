@@ -213,7 +213,7 @@ def gate():
     world, content = session.current()
     session.set_mode("world")
     session.advance(110)
-    session.create_character(PLAYER, {"name": "Tess", "classes": ["swordsman"], "level": 3})
+    session.create_character(PLAYER, {"name": "Tess", "classes": ["fighter"], "level": 3})
     session.set_mode("adventure")
     hero = world.npcs[session._state["characters"][PLAYER]]
     yield world, content, hero
@@ -297,7 +297,7 @@ def test_the_line_up_names_each_ones_rank_and_hides_the_rank_of_a_foe_far_beyond
 
 def test_a_real_lineup_carries_the_ranks_of_both_sides(content):
     world = build_world(content, "ranks-lineup")
-    person, _ = creation.make_into(world, content, {"name": "Tess", "classes": ["swordsman"], "level": 3}, "p1-hero", "capital", player_id="p1")
+    person, _ = creation.make_into(world, content, {"name": "Tess", "classes": ["fighter"], "level": 3}, "p1-hero", "capital", player_id="p1")
     person.rank = "E"
     own = combat.combatant_of_person(world, person)
     assert own.rank == "E"

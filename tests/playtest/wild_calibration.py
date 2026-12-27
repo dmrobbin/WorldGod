@@ -15,7 +15,7 @@ from worldgod.content import build_world, load_content
 from worldgod.wild import combatant_of_wild, min_level
 
 ROOT = Path(__file__).resolve().parents[2]
-CLASSES = ("swordsman", "skirmisher", "conjurer", "priest")
+CLASSES = ("fighter", "rogue", "arcanist", "priest")
 LEVELS = (1, 3, 5, 8, 11)
 
 

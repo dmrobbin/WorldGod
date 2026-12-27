@@ -33,9 +33,9 @@ brood_guardian:
   grades: {STR: A, DEX: D, CON: A, INT: E, WIS: E, CHA: F}
   jobs: [raid, chaos]
 
-conjurer:
+arcanist:
   tier: basic
-  spell_lines: [conjurer]   # the spell lists it may learn from (spells.yaml `line`)
+  spell_lines: [arcanist]   # the spell lists it may learn from (spells.yaml `line`)
   description: ""
   caste: combat
   family: arcane
@@ -66,8 +66,8 @@ warlock:
   mana_stat: INT
   mana_multiplier: 2
   training_cost: 40
-  prerequisites:            # a conjurer who has learned Flame Surge (combat caste)
-    classes: {conjurer: 8}
+  prerequisites:            # an arcanist who has learned Flame Surge (combat caste)
+    classes: {arcanist: 8}
 
 voidweaver:
   spell_lines: [warlock, voidweaver]   # the spell lists it may learn from (spells.yaml `line`)
@@ -89,7 +89,7 @@ voidweaver:
   prerequisites:
     classes: {warlock: 25}
 
-swordsman:
+fighter:
   description: ""
   side: order
   caste: combat
@@ -134,7 +134,7 @@ brawler:
   shields: []
   weapon_default: [light_martial, medium_martial, heavy_martial]
 
-skirmisher:
+rogue:
   description: ""
   side: chaos
   caste: combat
@@ -209,8 +209,8 @@ blademaster:
   shields: []
   weapon_default: [medium_martial, light_martial, heavy_martial]
   training_cost: 40
-  prerequisites:            # a swordsman who has learned the drill of the blade
-    classes: {swordsman: 8}
+  prerequisites:            # a fighter who has learned the drill of the blade
+    classes: {fighter: 8}
 
 halberdier:
   description: ""
@@ -263,8 +263,8 @@ shadowstalker:
   shields: []
   weapon_default: [light_martial, ranged, offhand]
   training_cost: 40
-  prerequisites:            # a skirmisher who has learned the quick cut
-    classes: {skirmisher: 8}
+  prerequisites:            # a rogue who has learned the quick cut
+    classes: {rogue: 8}
 
 fencing_master:
   description: ""
@@ -625,7 +625,7 @@ enchanter:
   mana_stat: INT
   mana_multiplier: 1.5
 spellblade:
-  spell_lines: [conjurer, spellblade]   # the spell lists it may learn from (spells.yaml `line`)
+  spell_lines: [arcanist, spellblade]   # the spell lists it may learn from (spells.yaml `line`)
   description: ""
   tier: advanced
   caste: combat
@@ -652,7 +652,7 @@ spellblade:
   mana_multiplier: 2
   training_cost: 40
   prerequisites:
-    classes: {conjurer: 7}
+    classes: {arcanist: 7}
 runesmith:
   spell_lines: [runesmith]   # the spell lists it may learn from (spells.yaml `line`)
   description: ""
@@ -764,7 +764,7 @@ spellbinder:
     classes: {enchanter: 7}
 archmage:
   side: order
-  spell_lines: [conjurer, spellblade, archmage]   # the spell lists it may learn from (spells.yaml `line`)
+  spell_lines: [arcanist, spellblade, archmage]   # the spell lists it may learn from (spells.yaml `line`)
   description: ""
   tier: epic
   caste: combat

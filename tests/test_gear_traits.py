@@ -94,7 +94,7 @@ def test_disarm_weakens_the_target_for_a_turn(content):
     assert any("is disarmed by me" in l for l in res.log)
 
 
-def _wearer(content, category, cls="swordsman"):
+def _wearer(content, category, cls="fighter"):
     world = build_world(content, "traits")
     person = NPC(id="t", name="t", faction=None, region="capital", archetype="villager", protected=False, cls=cls, order_affinity=50.0)
     initialise(person, content.classes[cls], world, content, start_level=5)

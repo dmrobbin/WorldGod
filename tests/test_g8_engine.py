@@ -21,7 +21,7 @@ def content():
     return load_content(CONTENT_DIR)
 
 
-def _new(cls="swordsman", name="Tess"):
+def _new(cls="fighter", name="Tess"):
     session.new_game(CONTENT_DIR)
     session._state["characters"].clear()
     session.create_character(PLAYER, {"name": name, "classes": [cls]}, starting_only=True)
@@ -33,9 +33,9 @@ def _new(cls="swordsman", name="Tess"):
 def test_a_new_player_chooses_among_the_ten_basic_classes_and_swordsman_is_the_default(content):
     cards = creation.starting_cards(content)
     ids = [c["id"] for c in cards["classes"]]
-    assert len(ids) == 10 and cards["default"] == "swordsman"
+    assert len(ids) == 10 and cards["default"] == "fighter"
     assert all(content.classes[i].get("tier", "basic") == "basic" and content.classes[i].get("caste") == "combat" for i in ids)
-    assert [c["id"] for c in cards["classes"] if c["default"]] == ["swordsman"]
+    assert [c["id"] for c in cards["classes"] if c["default"]] == ["fighter"]
 
 
 def test_every_card_says_what_the_class_is_and_what_it_starts_with(content):
@@ -60,7 +60,7 @@ def test_a_new_game_uses_the_default_seed_scenario_none_and_adventure_mode(conte
     settings = content.config["new_game"]
     assert (answer["seed"], answer["scenario"], answer["mode"]) == (settings["seed"], "none", "adventure")
     assert answer["cycle"] == 0 and answer["time"]["clock"] == "00:00"  # a game begins at midnight
-    assert answer["classes"]["default"] == "swordsman" and "intro" in answer
+    assert answer["classes"]["default"] == "fighter" and "intro" in answer
     assert session.mode() == "adventure"
     assert session.new_game(CONTENT_DIR, "otherworld")["seed"] == "otherworld"
 
@@ -264,12 +264,12 @@ def test_the_routes_start_a_game_offer_the_cards_refuse_an_advanced_class_and_li
     server, call = _serve()
     try:
         status, game = call("POST", "/api/session/newgame", {})
-        assert status == 200 and game["ok"] and game["scenario"] == "none" and game["mode"] == "adventure" and game["classes"]["default"] == "swordsman"
+        assert status == 200 and game["ok"] and game["scenario"] == "none" and game["mode"] == "adventure" and game["classes"]["default"] == "fighter"
         status, options = call("GET", "/api/player/options")
-        assert status == 200 and options["default"] == "swordsman" and len(options["classes"]) == 10
+        assert status == 200 and options["default"] == "fighter" and len(options["classes"]) == 10
         status, refused = call("POST", "/api/player/create", {"player": "p1", "spec": {"name": "Tess", "classes": [advanced]}})
         assert status == 400 and not refused["ok"] and "begins as" in refused["error"]
-        status, made = call("POST", "/api/player/create", {"player": "p1", "spec": {"name": "Tess", "classes": ["swordsman"]}})
+        status, made = call("POST", "/api/player/create", {"player": "p1", "spec": {"name": "Tess", "classes": ["fighter"]}})
         assert status == 200 and made["ok"] and made["mode"] == "adventure" and made["character"]["first_hour"] == [t for t in (helptext.first_hour_line(content, k) for k in ("begin", "midnight")) if t]
         status, helpview = call("GET", "/api/player/help")
         assert status == 200 and len(helpview["commands"]) > 70 and {"id", "verb", "help"} <= set(helpview["commands"][0])
