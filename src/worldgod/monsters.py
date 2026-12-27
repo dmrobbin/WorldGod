@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import random
 
-from .combat import DAMAGE_TYPES, SELF_STATUSES, STATUSES
+from .combat import DAMAGE_TYPES, SELF_STATUSES, STAT_STATUSES, STATUSES, TURN_STATUSES
 from .enchant_keys import known_key
 from .model import Event
 from .names import title_case
@@ -797,7 +797,7 @@ def problems(lines: dict, content) -> list[str]:
                         out.append(f"{where}: skill {sid} phase needs `below`, a share of its hit points between 0 and 1")
                     if not (phase.get("status") or phase.get("ability")):
                         out.append(f"{where}: skill {sid} phase must give a status or an ability")
-                    if phase.get("status") and phase["status"] not in STATUSES:
+                    if phase.get("status") and phase["status"] not in STATUSES and phase["status"] not in STAT_STATUSES and phase["status"] not in TURN_STATUSES:
                         out.append(f"{where}: skill {sid} phase names an unknown status {phase['status']}")
                     if phase.get("ability") and phase["ability"] not in content.abilities:
                         out.append(f"{where}: skill {sid} phase names an ability that does not exist: {phase['ability']}")

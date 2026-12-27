@@ -532,9 +532,9 @@ suggestion he did not answer himself. The changes are already written into the d
 - **Order and chaos scores:** flavour only for now. The Clerics do not read the world's scores.
 - **Mid-fight resurrection:** a fall counts only when the fight ends, so a player raised mid-fight never sees the fall
   screen.
-- **Pikeman second branch (taken from the suggestion):** the Phalanx Spear line below. Draft, for Daryl's look.
+- **Pikeman second branch (taken from the suggestion):** the Phalanx Spear line below. Approved by Daryl 2026-12-26.
 
-### Phalanx Spear (advanced, from Pikeman 10; one-handed spear and shield). Draft 2026-12-26
+### Phalanx Spear (advanced, from Pikeman 10; one-handed spear and shield). Approved 2026-12-26
 
 The line holder, where the Halberdier is the two-handed reach fighter. Uses Set and Block (both built or planned).
 

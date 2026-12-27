@@ -1172,7 +1172,7 @@ warder:
     kind: passive
     gear: any
     mp: 0
-    label: Rune Guard
+    label: Glyph Ward
     description: +5% Defence.
     effect:
       defence: 0.05

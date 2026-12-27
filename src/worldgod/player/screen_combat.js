@@ -19,9 +19,22 @@
   };
   const STATUS = {slow: ['Slowed', 'bad'], poison: ['Poisoned', 'bad'], weaken: ['Weakened', 'bad'], bleed: ['Bleeding', 'bad'], burn: ['Burning', 'bad'], stun: ['Stunned', 'bad'],
     silence: ['Silenced', 'bad'], blind: ['Blinded', 'bad'], fear: ['Afraid', 'bad'], root: ['Rooted', 'bad'], charm: ['Charmed', 'bad'], vulnerable: ['Vulnerable', 'bad'], mark: ['Marked', 'bad'],
-    haste: ['Hasted', 'good'], shield: ['Shielded', 'good'], regenerate: ['Regenerating', 'good'], guard: ['Guarding', 'good'], taunt: ['Taunting', 'good']};
+    haste: ['Hasted', 'good'], shield: ['Shielded', 'good'], regenerate: ['Regenerating', 'good'], guard: ['Guarding', 'good'], taunt: ['Taunting', 'good'],
+    attack_up: ['Attack up', 'good'], crit_up: ['Crit up', 'good'], dodge_up: ['Dodge up', 'good'], hit_up: ['Hit up', 'good'], armour_up: ['Armour up', 'good'], ward_up: ['Ward up', 'good'], block_up: ['Block up', 'good'],
+    attack_down: ['Attack down', 'bad'], hidden: ['Hidden', 'good'], last_stand: ['Last stand', 'good'], act_twice: ['Acts twice', 'good'], act_first: ['Acts first', 'good'], act_last: ['Acts last', 'bad'], act_sooner: ['Acts sooner', 'good'], act_later: ['Acts later', 'bad'], crit_down: ['Crit down', 'bad'], dodge_down: ['Dodge down', 'bad'], hit_down: ['Hit down', 'bad'], armour_down: ['Armour down', 'bad'], ward_down: ['Ward down', 'bad'], block_down: ['Block down', 'bad']};
   const stName = s => (STATUS[s] || [String(s).charAt(0).toUpperCase() + String(s).slice(1), 'bad'])[0];
   const stKind = s => (STATUS[s] || [0, 'bad'])[1];
+  // a stat status says how much and what it covers ("20% more, spells only"): the chip's hover and the card's line. Other statuses have nothing to add.
+  // a fighter's stacks (Combo 2/5, Bloodlust 7/10): the server sends a list of {name, n, max} for a fighter that can build any, and nothing for the rest
+  const stName2 = s => s.name.charAt(0).toUpperCase() + s.name.slice(1).replace(/_/g, ' ');
+  const STAT_WORDS = /^(attack|crit|dodge|hit|armour|ward|block)_(up|down)$/;
+  const SCOPE_WORDS = {blow: 'basic blows', skill: 'skills', spell: 'spells', melee: 'melee', ranged: 'ranged'};
+  const stDetail = s => {
+    if (s.status === 'guard') return (s.for ? 'covers ' + dn(s.for) : 'covers every ally') + (s.chance && s.chance < 1 ? ', ' + Math.round(s.chance * 100) + '% of the time' : '');
+    if (s.amount === undefined || !STAT_WORDS.test(s.status)) return '';
+    const share = /^(attack|armour|ward)_/.test(s.status), n = Math.round(s.amount * 100);
+    return (s.status.endsWith('_up') ? '+' : '-') + n + (share ? '%' : ' points') + (((s.applies_to || []).length || (s.delivery || []).length) ? ', ' + (s.applies_to || []).concat(s.delivery || []).map(k => SCOPE_WORDS[k] || k).join(' and ') + ' only' : '');
+  };
   const UNIT = {slow: 2400, normal: 1500, fast: 750};       // how long a plain action stays on screen, by the speed setting
   const SKULL = '<svg class="skull" viewBox="0 0 16 16" role="img" aria-label="Level: far beyond you" focusable="false"><path d="M3 7 L5 2 H11 L13 7 V10 L11 11 V14 H5 V11 L3 10 Z"/><path d="M5.5 7 H7 V9 H5.5 Z M9 7 H10.5 V9 H9 Z M8 10 V11 M7 12 V14 M9 12 V14"/></svg>';
   const rmMedia = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -278,6 +291,9 @@
   // ---- Boxes -----------------------------------------------------------------------------------------------------------
   // A card is a button (the foes' are the target picker). A foe's: name and a Target tag, "line · Lv N" in small caps, a 20-segment condition bar, a state line (the condition and its statuses) and, last,
   // what it means to do next. A fighter on your side: name and a tag (Acting, or what it is and its level), then "HP / MP · row or status" as words.
+  // the chips on a fighter's card: its stacks (Combo 2/5) and each status it holds, one chip for each record, so two scopes of one stat read as two ("Attack up +20%, spells only")
+  const chipsHtml = (f, stat) => (f.stacks || []).map(s => '<span class="fx-st good" aria-label="' + esc(stName2(s)) + ', ' + s.n + ' of ' + s.max + '">' + esc(stName2(s)) + ' <b>' + s.n + '/' + s.max + '</b></span>').join('') +
+    stat.map(s => '<span class="fx-st ' + stKind(s.status) + '" title="' + esc(stDetail(s)) + '" aria-label="' + esc(stName(s.status) + (stDetail(s) ? ' ' + stDetail(s) : '')) + ', ' + s.turns + ' turns left">' + esc(stName(s.status)) + (stDetail(s) ? ' ' + esc(stDetail(s)) : '') + ' <b>' + s.turns + '</b></span>').join('');
   function buildBox(f) {
     const foe = f.side === 'foes';
     const li = document.createElement('li');
@@ -287,7 +303,7 @@
       '<span class="float-layer" aria-hidden="true"></span>' +
       (foe ? '<span class="foe-lore" hidden></span><span class="foe-marks" hidden></span><span class="seg c20 foe" role="meter" aria-valuemin="0" aria-valuemax="100"><span></span></span>' +
         '<span class="fx-state"><span class="state num"></span><span class="fx-chips"></span></span><span class="fx-next"></span>'
-        : '<span class="pstate num"></span>') + '</button>';
+        : '<span class="pstate num"></span><span class="fx-chips"></span>') + '</button>';
     return li;
   }
   // what a fighter on your side is, small, beside the name: the species or class for you, the monster line for a creature (the line-up does not say more), and the level
@@ -315,14 +331,15 @@
       const lit = f.down ? 0 : Math.max(1, Math.round(pct / 5));
       seg.firstElementChild.style.setProperty('--v', lit * 5 + '%');
       seg.setAttribute('aria-valuenow', pct); seg.setAttribute('aria-label', dn(f.key) + ' condition'); seg.setAttribute('aria-valuetext', f.condition);
-      li.querySelector('.fx-chips').innerHTML = stat.map(s => '<span class="fx-st ' + stKind(s.status) + '" aria-label="' + esc(stName(s.status)) + ', ' + s.turns + ' turns left">' + esc(stName(s.status)) + ' <b>' + s.turns + '</b></span>').join('');
+      li.querySelector('.fx-chips').innerHTML = chipsHtml(f, stat);
       li.querySelector('.fx-next').innerHTML = f.intent && !f.down ? '<span class="fx-intent" aria-label="Next: ' + esc(intentShort(f.intent)) + '"><i>Next</i> ' + esc(f.intent.action === 'blow' ? 'Blow' : f.intent.label) +
         (f.intent.targets.length ? ' <span class="to">&rarr; ' + esc(listNames(f.intent.targets)) + '</span>' : '') + '</span>' : '';
     } else {
       const acting = activeKey === f.key;
       li.querySelector('.tags').innerHTML = (acting ? WG.tag('Acting', 'now') : WG.tag(sideKind(f), 'dim')) + (aimers.length ? WG.tag('Aimed at', 'foe') : '') + (f.down ? WG.tag('Down', 'dim') : '');
       const back = Object.values(F).some(x => x.side === 'party' && x.row === 'back');
-      const tail = stat.length ? stat.map(s => stName(s.status).toLowerCase() + ' ' + s.turns).join(', ') : (f.down ? 'down' : back ? (f.row === 'back' ? 'back row' : 'front row') : '');
+      const tail = f.down ? 'down' : back ? (f.row === 'back' ? 'back row' : 'front row') : '';
+      li.querySelector('.fx-chips').innerHTML = chipsHtml(f, stat);
       li.querySelector('.pstate').textContent = Math.max(0, Math.round(f.hp)) + ' / ' + Math.round(f.max_hp) + ' HP' + (f.mp_max ? ' · ' + Math.round(f.mp) + ' / ' + Math.round(f.mp_max) + ' MP' : '') + (tail ? ' · ' + tail : '');
     }
     ub.setAttribute('aria-label', dn(f.key) + (mine(f.key) ? ' (you)' : '') + (f.row === 'back' ? ', back row' : '') + ', ' + (foe ? f.condition : Math.round(f.hp) + ' of ' + Math.round(f.max_hp) + ' hit points' + (f.mp_max ? ', ' + Math.round(f.mp) + ' of ' + Math.round(f.mp_max) + ' mana' : '')) +
@@ -470,11 +487,13 @@
         if (f.side === 'foes') { f.fraction = t.fraction; f.condition = t.condition; if (t.condition === 'down') f.down = true; }
         else { f.hp = t.hp_after; if (t.hp_after <= 0) f.down = true; }
         f.status = t.status_after || [];
+        if (t.stacks_after) f.stacks = t.stacks_after;
       });
       const a = F[e.actor], aa = e.actor_after;
       if (a && aa) {
         if (a.side === 'party') { a.hp = aa.hp; a.mp = aa.mp; } else { a.condition = aa.condition; a.fraction = aa.fraction; }
         if (e.targets.every(t => t.key !== e.actor)) a.status = aa.status || [];   // the actor's own statuses count down
+        if (aa.stacks) a.stacks = aa.stacks;
       }
       refreshAll(); renderStrip();
       const crit = e.targets.some(t => t.result === 'crit'), fell = e.targets.some(t => t.fell);
@@ -963,7 +982,8 @@
       h += '<p class="m">' + (f.far_above ? SKULL + ' ' : '') + esc(lvText(f)) + (lvText(f) ? ' · ' : '') + (foe ? esc(f.condition) : Math.round(f.hp) + ' / ' + Math.round(f.max_hp) + ' hit points') + '</p>';
       if (foe) { if (f.look) h += '<p>' + esc(look(f)) + '</p>'; if ((f.marks || []).length) h += '<div class="k">Mutations</div><p>' + f.marks.map(m => '<b>' + esc(m.label) + '</b>' + (m.exclusive ? ' (Exclusive)' : '') + (m.slot ? ' (' + esc(m.slot.toLowerCase()) + ')' : '') + (m.text ? ': ' + esc(m.text) : '')).join('<br>') + '</p>'; if (f.intent && !f.down) h += '<div class="k">Next move</div><p>' + esc(intentText(f.intent)) + '</p>' + (f.intent.estimates || []).map(r => '<p class="m">' + esc(dn(r.key)) + ': about ' + range(r.lo, r.hi) + ', braced about ' + range(r.braced_lo, r.braced_hi) + '.</p>').join(''); }
       else { h += '<p>' + Math.round(f.mp) + ' / ' + Math.round(f.mp_max) + ' mana</p>'; const inc = incoming(f.key); if (inc.length) h += '<div class="k">Aimed at</div><p>' + inc.map(esc).join('<br>') + '</p>'; }
-      if ((f.status || []).length) h += '<p>' + f.status.map(x => esc(stName(x.status)) + ': ' + x.turns + ' turn' + (x.turns === 1 ? '' : 's') + ' left').join('<br>') + '</p>';
+      if ((f.stacks || []).length) h += '<p>' + f.stacks.map(s => esc(stName2(s)) + ': ' + s.n + ' of ' + s.max).join('<br>') + '</p>';
+      if ((f.status || []).length) h += '<p>' + f.status.map(x => esc(stName(x.status)) + (stDetail(x) ? ' ' + esc(stDetail(x)) : '') + ': ' + x.turns + ' turn' + (x.turns === 1 ? '' : 's') + ' left').join('<br>') + '</p>';
       else h += '<p class="m">No status effects.</p>';
       return h;
     }

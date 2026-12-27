@@ -355,11 +355,62 @@ def passive_total(world, person, key: str) -> float:
     return world.memo(("passive", person.id, key), lambda: _passive_sum(world, person, key))
 
 
+def _is_scoped(spec: dict) -> bool:
+    """A passive that names `applies_to` (blow, skill, spell) or `delivery` (melee, ranged) counts only for a blow of that kind (G14 E1): its effects are not in the
+    flat totals but in `scoped_effects`, which the fight reads blow by blow. A passive with `per_stack` (the name of a stack) counts once for each stack held (G14 E3)."""
+    return bool(spec.get("applies_to") or spec.get("delivery") or spec.get("per_stack"))
+
+
 def _passive_sum(world, person, key: str) -> float:
+    from .combat import SCOPABLE
     gone = replaced(world.content, person)
+    flat = key not in SCOPABLE   # a scoped passive's scopable keys are read by the blow (scoped_effects), not here
     return sum(skill(world.content, sid).get("effect", {}).get(key, 0.0)
                for sid in person.active_skills
-               if skill(world.content, sid)["kind"] == "passive" and sid not in gone)
+               if skill(world.content, sid)["kind"] == "passive" and sid not in gone and (flat or not _is_scoped(skill(world.content, sid))))
+
+
+def scoped_effects(world, person) -> list[dict]:
+    """The scoped bonuses a person's switched-on passives give, one entry per scopable key: {"key", "amount", "applies_to", "delivery"} (the last two are
+    tuples, empty for any). The fight reads them through `combat.stat_mod`. Empty when no passive is scoped, which is every passive of the content today."""
+    return world.memo(("scoped", person.id), lambda: _scoped_sum(world, person))
+
+
+def _scoped_sum(world, person) -> list[dict]:
+    from .combat import SCOPABLE
+    gone = replaced(world.content, person)
+    out = []
+    for sid in person.active_skills:
+        spec = skill(world.content, sid)
+        if spec["kind"] != "passive" or sid in gone or not _is_scoped(spec):
+            continue
+        for key, amount in spec.get("effect", {}).items():
+            if key in SCOPABLE and amount:
+                out.append({"key": key, "amount": amount, "applies_to": tuple(spec.get("applies_to") or ()), "delivery": tuple(spec.get("delivery") or ()),
+                            **({"stack": spec["per_stack"]} if spec.get("per_stack") else {})})
+    return out
+
+
+def stack_rules(world, person) -> dict:
+    """The stacks a person's switched-on passives let them build (G14 E3): name -> {"max", "hit", "kill", "heal"}. A passive says `stack: {name, max, hit, kill, heal}`
+    (the gain for a landed blow, a kill and a heal; each 0 when left out). Two passives for one name add their gains and the larger `max` holds, so a later passive can
+    raise the limit. Empty for everyone today."""
+    return world.memo(("stacks", person.id), lambda: _stack_sum(world, person))
+
+
+def _stack_sum(world, person) -> dict:
+    gone = replaced(world.content, person)
+    rules: dict = {}
+    for sid in person.active_skills:
+        spec = skill(world.content, sid)
+        if spec["kind"] != "passive" or sid in gone or not spec.get("stack"):
+            continue
+        rule = spec["stack"]
+        got = rules.setdefault(rule["name"], {"max": 0, "hit": 0, "kill": 0, "heal": 0})
+        got["max"] = max(got["max"], int(rule.get("max", 0)))
+        for event in ("hit", "kill", "heal"):
+            got[event] += int(rule.get(event, 0))
+    return rules
 
 
 def skill_actions(person, content, world=None) -> list[str]:

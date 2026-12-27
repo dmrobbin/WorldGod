@@ -88,6 +88,10 @@ class Combatant:
     focus: dict = field(default_factory=dict)      # spell id -> power multiplier from its focus
     scrolls: dict = field(default_factory=dict)    # spell id -> scrolls carried (each is cast once at no mana from the Items group; a computer never reads one)
     status: dict = field(default_factory=dict)     # status name -> {"turns": n, "amount": x}
+    scoped: list = field(default_factory=list)     # scoped passive bonuses (G14 E1): [{"key", "amount", "applies_to", "delivery"}], read by `stat_mod` for the blow being struck or taken. An entry with a "stack" counts once for each stack held
+    stack_rules: dict = field(default_factory=dict)  # the stacks it can build (G14 E3): name -> {"max": n, "hit": n, "kill": n, "heal": n}, the gain for a landed blow, a kill and a heal (from its passives)
+    ally_block: float = 0.0   # the share of its own block chance it also gives each ally it stands beside against a physical blow (passive `block_ally`; G14 E7)
+    stacks: dict = field(default_factory=dict)       # (in a fight) name -> how many it holds now. Cleared when the fight ends: nothing is carried out of a fight
     level: int = 0           # the fighter's level (0 when the source has none, as a dungeon's monsters); shown in the line-up, never used by the rules
     boss: bool = False       # a dungeon's boss: its next move is telegraphed (docs/COMBAT_FEEL.md, step 5)
     marks: list = field(default_factory=list)  # a boss's mutations, in words, for the VS screen and the hover: [{"id", "label", "text"}, and "slot" (its label), "exclusive": True where they apply] (the rules never read it)
@@ -97,6 +101,11 @@ class Combatant:
     summons_made: int = 0    # how many it has called this fight
     line: str = ""           # the label of the monster line it belongs to ("Serpent line"), for the page to show beside its name (wild.line_label); "" for anyone else
     kind: str = ""           # what a person is, for the page to show beside their name on your side: a human's class ("Pikeman"), a player's or pack monster's species ("Chick"); "" for anyone else
+
+
+def _stacks_field(f) -> dict:
+    """{"stacks": [{"name", "n", "max"}]} for a fighter that can build stacks (G14 E3), else nothing: the page shows them on the fighter's card."""
+    return {"stacks": stacks_view(f)} if f.stack_rules else {}
 
 
 def _kind_field(f) -> dict:
@@ -253,7 +262,7 @@ def combatant_of_person(world, person, side: str = "party") -> Combatant:
     included), speed from their stats, a ward from their wisdom, and mana, potions and abilities."""
     from .legacy import bonus as legacy_bonus
     from .mana import max_mana, reserved
-    from .skills import passive_total, replaced
+    from .skills import passive_total, replaced, scoped_effects, stack_rules
     from .gear import mutation_effects
     content = world.content
     cfg = _cfg(content)
@@ -339,6 +348,9 @@ def combatant_of_person(world, person, side: str = "party") -> Combatant:
         dodge=passive_total(world, person, "dodge") + gear_effect(world, person, "dodge") + weight_penalty(world, person)[0],
         crit_chance=cfg["crit_base_chance"] + passive_total(world, person, "crit_chance") + gear_effect(world, person, "crit_chance"),
         weapon_bonus=_weapon_bonus(world, person),
+        scoped=scoped_effects(world, person),
+        stack_rules=stack_rules(world, person),
+        ally_block=passive_total(world, person, "block_ally"),
         poison_on_hit=gear_effect(world, person, "poison_on_hit"),
         poison_retaliation=gear_effect(world, person, "poison_retaliation"),
         poison_resist=gear_effect(world, person, "poison_resist"),
@@ -505,10 +517,31 @@ def _amount(c: Combatant, status: str, default: float) -> float:
 # status added here gets its enchantment keys automatically. root: the fighter cannot retreat and cannot dodge.
 STATUSES = ("stun", "bleed", "burn", "poison", "slow", "haste", "weaken", "vulnerable", "shield", "regenerate",
             "fear", "charm", "silence", "blind", "taunt", "mark", "guard", "root")
-SELF_STATUSES = ("haste", "shield", "regenerate")  # a body part that gives one of these gives it to its holder, even when the trigger is a blow taken (not to whoever struck)
+# The stat-buff statuses (G14 E2): a buff and its mirror for seven stats. They are kept apart from STATUSES on purpose: STATUSES also makes the enchantment keys
+# (`<status>_resist`, `_on_hit`, ...), and "a chance to be made stronger on a hit" is not a thing gear says. `amount` is a share for attack, armour and ward
+# (0.2 is 20% more or less) and points of chance for crit, dodge, hit and block (0.1 is ten more points). A buff may carry `applies_to` (blow, skill, spell) and
+# `delivery` (melee, ranged): it then counts only for a blow of that kind (for a defence, only against one).
+STAT_OF = {"attack_up": ("attack", 1), "attack_down": ("attack", -1), "crit_up": ("crit_chance", 1), "crit_down": ("crit_chance", -1),
+           "dodge_up": ("dodge", 1), "dodge_down": ("dodge", -1), "hit_up": ("hit", 1), "hit_down": ("hit", -1),
+           "armour_up": ("armour", 1), "armour_down": ("armour", -1), "ward_up": ("ward", 1), "ward_down": ("ward", -1),
+           "block_up": ("block", 1), "block_down": ("block", -1)}
+STAT_BUFFS = tuple(s for s in STAT_OF if s.endswith("_up"))
+STAT_STATUSES = tuple(STAT_OF)
+SCOPABLE = ("attack", "crit_chance", "crit_damage", "hit", "dodge", "block", "armour", "ward")  # the passive keys a skill may scope with `applies_to` / `delivery`
+SCOPE_PARAMS = ("applies_to", "delivery")
+SOURCES = ("blow", "skill", "spell")
+DELIVERIES = ("melee", "ranged")
+# The turn-loop statuses (G14 T8), kept out of STATUSES for the reason the stat statuses are (it makes the enchantment keys). hidden: not a legal target of a
+# single-target blow until it attacks (the blow it opens with does `amount` more; any attack from hiding ends it; an area blow still reaches it); last_stand: hit points
+# cannot fall below 1 while it lasts; act_twice: acts twice in each round it is held at the round's start (the second action is the same turn: no second tick of damage
+# over time, no second count-down); act_first / act_last: acts before everyone / after everyone (the next round on, from when it is gained); act_sooner / act_later:
+# `amount` speed points more / fewer for the turn order only.
+TURN_STATUSES = ("hidden", "last_stand", "act_twice", "act_first", "act_last", "act_sooner", "act_later")
+SELF_STATUSES = ("haste", "shield", "regenerate", *STAT_BUFFS, *TURN_STATUSES)  # a body part that gives one of these gives it to its holder, even when the trigger is a blow taken (not to whoever struck)
 STACKING = ("burn", "poison")  # damage over time that builds up: each new application adds to the damage per turn
 
 
+GUARD_PARAMS = ("for", "chance", "of")   # `of: target` in an ability's effect makes the caster the guard of whoever it targets (Guard Ally)
 COUNTER_PARAMS = ("on", "uses", "crit")  # the optional parameters of the `counter` status (docs/EQUIPMENT_G11.md, 3.8)
 
 
@@ -520,26 +553,192 @@ def _apply_status(target: Combatant, status: str, turns: int, amount: float, **p
         target.resist_rolls += 1
         if (zlib.crc32(f"{target.key}:{status}:{target.resist_rolls}:{target.hp:.3f}".encode()) % 10000) / 10000 < share:
             return
-    current = target.status.get(status, {"turns": 0, "amount": 0.0})
+    if status in STAT_OF:   # one record for each status and scope: in the same scope the stronger landing replaces and a weaker one only refreshes the turns
+        key = status_key(status, params)
+        current = target.status.get(key, {"turns": 0, "amount": 0.0})
+        if current["turns"] > 0 and amount < current["amount"]:
+            target.status[key] = {**current, "turns": max(current["turns"], turns)}
+        else:
+            target.status[key] = {"turns": max(current["turns"], turns), "amount": amount, **params}
+        return
+    key = status_key(status, params)
+    current = target.status.get(key, {"turns": 0, "amount": 0.0})
     if status in STACKING:
         amount = current["amount"] + amount
     else:
         amount = max(current["amount"], amount)
-    target.status[status] = {"turns": max(current["turns"], turns), "amount": amount, **params}
+    target.status[key] = {"turns": max(current["turns"], turns), "amount": amount, **params}
+
+
+def status_key(status: str, params: dict | None = None) -> str:
+    """The key a status is held under in `Combatant.status`: its name, and for a scoped stat status also its scope ("attack_up@spell", "crit_up@skill,spell/melee"),
+    so two scopes of one stat are two records that hold at once. A status with no scope (every other status) is held under its name, as it always was."""
+    params = params or {}
+    if status in STAT_OF and (params.get("applies_to") or params.get("delivery")):
+        return f"{status}@{','.join(sorted(params.get('applies_to') or ()))}/{','.join(sorted(params.get('delivery') or ()))}"
+    if status == "guard" and params.get("for"):   # a guard of one ally (Guard Ally) is its own record, beside a guard of everyone
+        return f"guard@{params['for']}"
+    return status
+
+
+def status_name(key: str) -> str:
+    """The status a held-under key stands for ("attack_up@spell/" is attack_up)."""
+    return key.partition("@")[0]
+
+
+def holds_status(c: Combatant, eff: dict) -> bool:
+    """Whether a fighter already holds the status an effect gives, in that effect's own scope."""
+    return c.status.get(status_key(eff["status"], _params(eff)), {}).get("turns", 0) > 0
+
+
+def guard_record(guard: Combatant, ally: Combatant) -> dict | None:
+    """The record by which `guard` covers `ally`, or None: a guard of that ally in particular (Guard Ally) first, else a guard of everyone."""
+    for key in (f"guard@{ally.key}", "guard"):
+        record = guard.status.get(key)
+        if record is not None and record["turns"] > 0:
+            return record
+    return None
+
+
+def is_guard(c: Combatant) -> bool:
+    """Whether a fighter guards anyone at all (a guard is not itself guarded)."""
+    return any(record["turns"] > 0 and status_name(key) == "guard" for key, record in c.status.items())
+
+
+def _keep_one(c: Combatant, before: float) -> None:
+    """Last Stand: while the fighter holds `last_stand`, a blow or a tick that would take it below 1 hit point leaves it at 1 (it never rises, and one already below stays)."""
+    if c.hp < 1.0 and _has(c, "last_stand"):
+        c.hp = min(before, 1.0)
+
+
+def clear_status(c: Combatant, status: str) -> bool:
+    """A cleanse: the status goes, in every scope it is held in. Whether it was held."""
+    keys = [k for k in c.status if status_name(k) == status]
+    for k in keys:
+        c.status.pop(k)
+    return bool(keys)
 
 
 def _params(eff: dict) -> dict:
-    """The extra fields of a status effect as written in content (only a counter has any)."""
-    return {k: eff[k] for k in COUNTER_PARAMS if k in eff} if eff.get("status") == "counter" else {}
+    """The extra fields of a status effect as written in content: a counter's `on`, `uses` and `crit`, and a stat status's `applies_to` and `delivery`."""
+    if eff.get("status") == "counter":
+        return {k: eff[k] for k in COUNTER_PARAMS if k in eff}
+    if eff.get("status") in STAT_OF:
+        return {k: list(eff[k]) for k in SCOPE_PARAMS if eff.get(k)}
+    if eff.get("status") == "guard":   # who a guard covers (`for`: an ally's key; none is every ally) and how often it steps in (`chance`, 0 to 1; none is always)
+        return {k: eff[k] for k in GUARD_PARAMS if k in eff and k != "of"}
+    return {}
 
 
-def _after_defence(target: Combatant, raw: float, dtype: str, pierce: float = 0.0) -> float:
+def _in_scope(scope: dict, source: str | None, delivery: str | None) -> bool:
+    """Whether a scope (a scoped passive or a stat status: `applies_to` and `delivery`, each empty or missing for any) covers a blow of this source and delivery."""
+    kinds, ways = scope.get("applies_to"), scope.get("delivery")
+    return not ((kinds and source not in kinds) or (ways and delivery not in ways))
+
+
+def stat_mod(c: Combatant, key: str, source: str | None = "blow", delivery: str | None = None) -> float:
+    """What the scoped passives and the stat statuses add to one stat (G14 E1 and E2) for a blow of this `source` (blow, skill, spell) and `delivery` (melee, ranged):
+    the sum of the scoped passives that cover it, plus each buff and minus each mirror in force that covers it. Zero when the fighter holds none, and then the
+    stat is read exactly as it always was. For an attacker the blow is its own; for a defender it is the blow it takes."""
+    total = 0.0
+    for entry in c.scoped:
+        if entry["key"] == key and _in_scope(entry, source, delivery):
+            total += entry["amount"] * c.stacks.get(entry["stack"], 0) if "stack" in entry else entry["amount"]
+    if c.status:
+        for held, record in c.status.items():   # every record of the stat's statuses, in each scope it is held in
+            info = STAT_OF.get(held.partition("@")[0])
+            if info is not None and info[0] == key and record["turns"] > 0 and _in_scope(record, source, delivery):
+                total += info[1] * record.get("amount", 0.0)
+    return total
+
+
+def _stat_entry(status: str, record: dict) -> dict:
+    """One status as the tape writes it: its name and turns, and for a stat status its amount and scope."""
+    status = status_name(status)
+    entry = {"status": status, "turns": record["turns"]}
+    if status == "guard":
+        for k in ("for", "chance"):
+            if k in record:
+                entry[k] = record[k]
+    if status in STAT_OF:
+        entry["amount"] = round(record.get("amount", 0.0), 3)
+        for k in SCOPE_PARAMS:
+            if record.get(k):
+                entry[k] = list(record[k])
+    return entry
+
+
+def stat_status_words(status: str, amount: float, scope: dict | None = None) -> str:
+    """A stat status in words for the log: "attack up 20% (spells only)"."""
+    key, sign = STAT_OF[status]
+    shown = f"{amount * 100:.0f}%" if key in ("attack", "armour", "ward") else f"{amount * 100:.0f} points"
+    kinds = [{"blow": "basic blows", "skill": "skills", "spell": "spells"}[k] for k in (scope or {}).get("applies_to", [])]
+    ways = list((scope or {}).get("delivery", []))
+    limit = " and ".join(kinds + ways)
+    name = {"crit_chance": "critical chance", "hit": "chance to hit"}.get(key, key)
+    return f"{name} {'up' if sign > 0 else 'down'} {shown}" + (f" ({limit} only)" if limit else "")
+
+
+def gain_stacks(c: Combatant, name: str, n: int) -> None:
+    """A fighter gains `n` of a stack (G14 E3), up to the most its passives allow. A stack it has no rule for is not built: a skill that gives one works only
+    for someone whose tree has the passive that makes it. Nothing here draws a random number."""
+    rule = c.stack_rules.get(name)
+    if rule is not None and n > 0:
+        c.stacks[name] = min(int(rule["max"]), c.stacks.get(name, 0) + n)
+
+
+def gain_for(c: Combatant, event: str) -> None:
+    """Every stack the fighter builds on this event ("hit": one of its blows, skills or spells landed; "kill": a foe fell to it; "heal": it mended an ally)."""
+    for name, rule in c.stack_rules.items():
+        if rule.get(event, 0) > 0:
+            gain_stacks(c, name, int(rule[event]))
+
+
+def stacks_view(c: Combatant) -> list:
+    """The stacks a fighter can build, for the fighter card and the tape: [{"name", "n", "max"}], in name order. Empty for one that builds none."""
+    return [{"name": name, "n": c.stacks.get(name, 0), "max": int(rule["max"])} for name, rule in sorted(c.stack_rules.items())]
+
+
+def _spending(c: Combatant, spec: dict) -> int:
+    """How many stacks a finisher (an ability with `stack_spend`: {"stack", "per_stack", "count": "all" or a number}) would spend now."""
+    spend = spec.get("stack_spend")
+    if not spend:
+        return 0
+    held = c.stacks.get(spend["stack"], 0)
+    return held if spend.get("count", "all") == "all" else min(held, int(spend["count"]))
+
+
+def spend_share(c: Combatant, spec: dict) -> float:
+    """What a finisher would add to its power if it were used now: `per_stack` for each stack it would spend, so 0.35 and 4 held is 1.4. Changes nothing (the
+    player's estimate and a foe's forecast read it)."""
+    spent = _spending(c, spec)
+    return float(spec["stack_spend"]["per_stack"]) * spent if spent else 0.0
+
+
+def spend_stacks(c: Combatant, spec: dict) -> float:
+    """A finisher spends its stacks and returns the share it adds to its power (`spend_share`). One that holds none spends none and adds nothing."""
+    spent = _spending(c, spec)
+    if not spent:
+        return 0.0
+    c.stacks[spec["stack_spend"]["stack"]] -= spent
+    return float(spec["stack_spend"]["per_stack"]) * spent
+
+
+def _after_defence(target: Combatant, raw: float, dtype: str, pierce: float = 0.0, source: str = "blow", delivery: str | None = None) -> float:
     """What a blow of `raw` strength does to a target once armour (or ward) and resistances have had their say, before guards, shields and statuses.
-    `pierce` is the share of the target's armour a physical blow ignores."""
+    `pierce` is the share of the target's armour a physical blow ignores. `source` and `delivery` say what kind of blow it is, for a scoped armour or ward."""
     if dtype in PHYSICAL:
-        damage = max(1.0, raw - (target.armour * (1 - pierce) if pierce else target.armour))
+        armour = target.armour
+        mod = stat_mod(target, "armour", source, delivery)
+        if mod:
+            armour = max(0.0, armour * (1 + mod))
+        damage = max(1.0, raw - (armour * (1 - pierce) if pierce else armour))
     else:
-        damage = max(1.0, raw - target.ward)
+        ward = target.ward
+        mod = stat_mod(target, "ward", source, delivery)
+        if mod:
+            ward = max(0.0, ward * (1 + mod))
+        damage = max(1.0, raw - ward)
     damage *= max(0.0, 1 - target.resist.get(dtype, 0.0))  # gear that shrugs off a damage type
     if dtype == "poison":
         damage *= max(0.0, 1 - target.poison_resist)  # venom coated gear shrugs off part of a poison blow
@@ -550,18 +749,27 @@ def _after_defence(target: Combatant, raw: float, dtype: str, pierce: float = 0.
     return damage
 
 
-def strike_estimate(cfg: dict, attacker: Combatant, target: Combatant, base: float, dtype: str, braced: bool | None = None, mod: float = 0.0) -> dict:
+def strike_estimate(cfg: dict, attacker: Combatant, target: Combatant, base: float, dtype: str, braced: bool | None = None, mod: float = 0.0,
+                    source: str = "blow", delivery: str | None = None) -> dict:
     """What one blow is likely to do, for the player's turn (docs/COMBAT_FEEL.md): the chance to land it in percent (speed and dodge both count), the
     least and most it does when it lands (the blow's own spread, then armour, resistances, and the target's vulnerable, mark or bracing), and the
     chance of a critical. It draws no random number and changes nothing. A guard that may step in and a shield that may soak are not counted.
-    `braced` (True or False) overrides whether the target is bracing, to ask both ways. `mod` is the change to the chance to hit from the rows (row_mod)."""
-    hit = _hit_chance(cfg, attacker, target, mod)
-    if target.dodge > 0 and not _has(target, "root"):
-        hit *= 1 - target.dodge
-    weaken = max(0.0, 1 - _amount(attacker, "weaken", 0.0))
+    `braced` (True or False) overrides whether the target is bracing, to ask both ways. `mod` is the change to the chance to hit from the rows (row_mod).
+    `source` and `delivery` say what kind of blow it is (a basic blow's delivery is the attacker's), for the scoped buffs."""
+    delivery = delivery or attacker.blow_delivery
+    hit = _hit_chance(cfg, attacker, target, mod, source, delivery)
+    dodge = _dodge_of(target, source, delivery)
+    if dodge > 0 and not _has(target, "root"):
+        hit *= 1 - dodge
+    scale = max(0.0, 1 - _amount(attacker, "weaken", 0.0))
+    power = stat_mod(attacker, "attack", source, delivery)   # a scoped passive or attack_up / attack_down
+    if power:
+        scale *= max(0.0, 1 + power)
+    if attacker.status and _has(attacker, "hidden"):
+        scale *= 1 + _amount(attacker, "hidden", 0.0)   # the opener from hiding
 
     def after(raw: float) -> float:
-        damage = _after_defence(target, raw * weaken, dtype, attacker.armour_pierce)
+        damage = _after_defence(target, raw * scale, dtype, attacker.armour_pierce, source, delivery)
         if _has(target, "vulnerable"):
             damage *= 1 + _amount(target, "vulnerable", cfg["vulnerable_share"])
         if _has(target, "mark"):
@@ -571,12 +779,33 @@ def strike_estimate(cfg: dict, attacker: Combatant, target: Combatant, base: flo
         return damage
 
     low, high = after(base * (1 - cfg["variance"])), after(base * (1 + cfg["variance"]))
-    return {"hit": int(round(hit * 100)), "lo": max(1, int(round(low))), "hi": max(1, int(round(high))), "crit": int(round(attacker.crit_chance * 100))}
+    return {"hit": int(round(hit * 100)), "lo": max(1, int(round(low))), "hi": max(1, int(round(high))), "crit": int(round(_crit_of(attacker, source, delivery) * 100))}
+
+
+def _dodge_of(target: Combatant, source: str, delivery: str | None) -> float:
+    """The chance a target dodges a blow of this kind: its own, and what scoped passives and stat statuses add or take (never below nothing)."""
+    mod = stat_mod(target, "dodge", source, delivery)
+    return max(0.0, target.dodge + mod) if mod else target.dodge
+
+
+def _block_of(target: Combatant, source: str, delivery: str | None) -> float:
+    mod = stat_mod(target, "block", source, delivery)
+    return max(0.0, target.block + mod) if mod else target.block
+
+
+def _crit_of(attacker: Combatant, source: str, delivery: str | None) -> float:
+    """The chance a blow of this kind is a critical."""
+    mod = stat_mod(attacker, "crit_chance", source, delivery)
+    return max(0.0, attacker.crit_chance + mod) if mod else attacker.crit_chance
 
 
 def _rank(c: Combatant, cfg: dict) -> tuple:
-    """Where a fighter stands in the turn order: those with an opening strike (gear trait `first_strike`, round 1 only) first, then the fastest, then by key."""
-    return (not c.opening, -_speed(c, cfg), c.key)
+    """Where a fighter stands in the turn order: those with an opening strike (gear trait `first_strike`, round 1 only) or `act_first` first, those with `act_last` last,
+    and in between the fastest (`act_sooner` and `act_later` shift the speed for this alone), then by key."""
+    if not c.status:
+        return (not c.opening, -_speed(c, cfg), c.key)
+    tier = 0 if c.opening or _has(c, "act_first") else 2 if _has(c, "act_last") else 1   # act first / last: before / after everyone (opening and act_first share the first tier)
+    return (tier, -(_speed(c, cfg) + _amount(c, "act_sooner", 0.0) - _amount(c, "act_later", 0.0)), c.key)
 
 
 def _speed(c: Combatant, cfg: dict) -> float:
@@ -597,11 +826,14 @@ def flee_chance(cfg: dict, actor: Combatant, enemies: list[Combatant]) -> float:
     return max(float(k["min"]), min(float(k["max"]), chance))
 
 
-def _hit_chance(cfg: dict, attacker: Combatant, target: Combatant, mod: float = 0.0) -> float:
+def _hit_chance(cfg: dict, attacker: Combatant, target: Combatant, mod: float = 0.0, source: str = "blow", delivery: str | None = None) -> float:
     chance = cfg["hit_base"] + cfg["hit_per_speed"] * (_speed(attacker, cfg) - _speed(target, cfg))
     if _has(attacker, "blind"):
         chance -= cfg["blind_penalty"] * (1 - attacker.blind_resist)
     chance += attacker.hit_bonus  # a weapon that finds its mark (gear trait `hit`)
+    scoped = stat_mod(attacker, "hit", source, delivery or attacker.blow_delivery)  # scoped passives and hit_up / hit_down
+    if scoped:
+        chance += scoped
     chance += mod  # the rows (row_mod): a back-row target is harder to hit while the front row stands
     return max(cfg["hit_min"], min(cfg["hit_max"], chance))
 
@@ -672,7 +904,7 @@ class _Tape:
 
     @staticmethod
     def _status(f) -> list:
-        return [{"status": s, "turns": v["turns"]} for s, v in f.status.items() if v["turns"] > 0]
+        return [_stat_entry(s, v) for s, v in f.status.items() if v["turns"] > 0]
 
     def lineup(self, cfg: dict) -> None:
         if self.events is None:
@@ -681,7 +913,7 @@ class _Tape:
         self._add({**{k: (list(v) if isinstance(v, (list, tuple)) else v) for k, v in self.about.items()}, "type": "lineup", "fighters": [
             {"key": f.key, "name": f.name, "side": f.side, "level": f.level, "rank": f.rank, "hp": round(f.hp, 1), "max_hp": round(f.max_hp, 1),
              "mp": round(f.mp, 1), "mp_max": round(f.mp_max, 1), "order": i + 1, "power": round(f.max_hp * max(f.attack, 0.1), 2),
-             "status": self._status(f), **({"marks": [dict(m) for m in f.marks]} if f.marks else {}), **_line_field(f), **_kind_field(f),
+             "status": self._status(f), **({"marks": [dict(m) for m in f.marks]} if f.marks else {}), **_line_field(f), **_kind_field(f), **_stacks_field(f),
              **({"row": "back"} if f.row == "back" else {})} for i, f in enumerate(order)]})
 
     def summoned(self, caller, made: list) -> None:
@@ -695,7 +927,7 @@ class _Tape:
             return
         self._add({"type": "summon", "actor": caller.key, "name": caller.name, "side": caller.side, "fighters": [
             {"key": f.key, "name": f.name, "side": f.side, "level": f.level, "rank": f.rank, "hp": round(f.hp, 1), "max_hp": round(f.max_hp, 1),
-             "mp": round(f.mp, 1), "mp_max": round(f.mp_max, 1), "status": self._status(f), **_line_field(f), **_kind_field(f), **({"row": "back"} if f.row == "back" else {})} for f in made]})
+             "mp": round(f.mp, 1), "mp_max": round(f.mp_max, 1), "status": self._status(f), **_line_field(f), **_kind_field(f), **_stacks_field(f), **({"row": "back"} if f.row == "back" else {})} for f in made]})
 
     def round_start(self, n: int, cfg: dict) -> None:
         if self.events is None:
@@ -763,7 +995,7 @@ class _Tape:
             return
         for key, f in self.fighters.items():
             before = cur["status"][key]
-            gained = [{"status": s, "turns": v["turns"]} for s, v in f.status.items() if v["turns"] > before.get(s, 0)]
+            gained = [_stat_entry(s, v) for s, v in f.status.items() if v["turns"] > before.get(s, 0)]
             healed = f.hp - cur["hp"][key]
             fell = key in self.fallen[cur["fallen"]:]
             if not (gained or healed > 1e-9 or fell or key in cur["targets"]):
@@ -790,13 +1022,15 @@ class _Tape:
         for t in cur["targets"].values():
             f = self.fighters[t["key"]]
             t["hp_after"], t["max_hp"], t["status_after"] = round(f.hp, 1), round(f.max_hp, 1), self._status(f)
+            if f.stack_rules:
+                t["stacks_after"] = stacks_view(f)
             if t["result"] in ("hit", "crit"):
                 self.dealt[actor.side] += t.get("amount", 0.0)
             targets.append(t)
         self._add({"type": "turn", "actor": actor.key, "name": actor.name, "side": actor.side, "action": cur["action"], "id": cur["id"],
                    "label": cur["label"], "targets": targets, "mp_after": round(actor.mp, 1),
                    "actor_after": {"hp": round(actor.hp, 1), "max_hp": round(actor.max_hp, 1), "mp": round(actor.mp, 1),
-                                   "mp_max": round(actor.mp_max, 1), "status": self._status(actor)}})
+                                   "mp_max": round(actor.mp_max, 1), "status": self._status(actor), **_stacks_field(actor)}})
 
     def intent(self, c, plan: dict, label: str, why: str, targets: list, estimates: list) -> None:
         if self.events is None:
@@ -845,6 +1079,9 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
         """A player is on their feet in this fight: the retreat is theirs to call, and the computer members of the party follow. (One who is down cannot call it.)"""
         return any(f.key in controllers and f.hp > 0 for f in party)
 
+    revealed: set = set()   # fighters that have attacked from hiding this action: their `hidden` ends when the action does
+    bonus_now: set = set()  # fighters on the second action of an act-twice round: the same turn, so nothing counts down again
+    took_turn: set = set()  # fighters that have taken their first action this round (a second one comes only after that)
     struck: dict = {}  # the last blow's target once a guard has stepped in, and who it was aimed at (read by the tape)
 
     def sides(c: Combatant):
@@ -854,20 +1091,29 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
 
     def taunted(enemies: list[Combatant], by: Combatant | None = None) -> list[Combatant]:
         """The enemies a fighter may attack: if any of them taunts, only the taunters (a blow that ignores guards may pick anyone)."""
+        pool = _alive(enemies)
+        if any(e.status for e in pool):   # a hidden fighter is no legal target of a single-target blow (unless nothing else stands)
+            pool = [e for e in pool if not _has(e, "hidden")] or pool
         if by is not None and by.ignore_guard:
-            return _alive(enemies)
-        return [e for e in _alive(enemies) if _has(e, "taunt")] or _alive(enemies)
+            return pool
+        return [e for e in pool if _has(e, "taunt")] or pool
 
     def take_hit(target: Combatant, amount: float, attacker: Combatant | None = None, redirect: bool = True) -> float:
         """Damage lands. A guard on the same side takes it instead. Vulnerable and mark add to it. A shield absorbs
         first, then the rest lands on hit points. A bracing fighter takes less. A counter (`redirect` False) is not taken by a guard."""
         allies = party if target.side == "party" else foes
-        guards = [a for a in _alive(allies) if a is not target and _has(a, "guard")] if redirect and not (attacker is not None and attacker.ignore_guard) else []
+        guards = [a for a in _alive(allies) if a is not target and guard_record(a, target) is not None] if redirect and not (attacker is not None and attacker.ignore_guard) else []
         aimed = target
-        if guards and not _has(target, "guard"):
-            guard = guards[0]
-            log.append(f"{guard.name} takes the blow aimed at {target.name}.")
-            target = guard
+        if guards and not is_guard(target):
+            guard = None
+            for candidate in guards:   # the first guard that covers this ally and steps in (a `chance` below 1 is rolled; a guard with none draws nothing)
+                chance = guard_record(candidate, target).get("chance", 1.0)
+                if chance >= 1.0 or rng.random() < chance:
+                    guard = candidate
+                    break
+            if guard is not None:
+                log.append(f"{guard.name} takes the blow aimed at {target.name}.")
+                target = guard
         struck["to"], struck["aimed"] = target, aimed
         if _has(target, "vulnerable"):
             amount *= 1 + _amount(target, "vulnerable", cfg["vulnerable_share"])
@@ -884,7 +1130,10 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
                 target.status["shield"]["amount"] = left - absorbed
         if target.defending:
             amount *= cfg["defend_share"]
+        before = target.hp
         target.hp = _floor_hp(cfg, max(0.0, target.hp - amount))
+        if target.status:
+            _keep_one(target, before)
         if target.hp > 0 and target.phases:
             fire_phases(target)
         if target.hp <= 0 and target.key not in fallen:
@@ -892,6 +1141,7 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
             fallen.append(target.key)
             if attacker is not None:
                 killers[target.key] = attacker.key
+                gain_for(attacker, "kill")
             if target.side == "foes":
                 for material, qty in target.loot.items():
                     loot[material] = loot.get(material, 0.0) + qty
@@ -975,42 +1225,62 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
             record["used"] = record.get("used", 0) + 1
         counted[holder.key] = rounds
         raw = holder.attack * share * (1 + cfg["variance"] * (2 * rng.random() - 1))
-        crit = may_crit and holder.crit_chance > 0 and rng.random() < holder.crit_chance
+        power = stat_mod(holder, "attack", "blow", "melee")
+        if power:
+            raw *= max(0.0, 1 + power)
+        chance = _crit_of(holder, "blow", "melee")
+        crit = may_crit and chance > 0 and rng.random() < chance
         if crit:
-            raw *= 1 + holder.crit_damage
+            raw *= 1 + holder.crit_damage + stat_mod(holder, "crit_damage", "blow", "melee")
         aimed, took = struck.get("aimed"), struck.get("to")
-        landed = take_hit(attacker, _after_defence(attacker, raw, holder.attack_type), holder, redirect=False)
+        landed = take_hit(attacker, _after_defence(attacker, raw, holder.attack_type, 0.0, "blow", "melee"), holder, redirect=False)
         struck["aimed"], struck["to"] = aimed, took
         tape.counter(holder, attacker, landed)
         log.append(f"{holder.name} strikes back at {attacker.name} for {landed:.1f}" + (" (a critical blow)." if crit else "."))
 
     def strike(attacker: Combatant, target: Combatant, base: float, dtype: str, label: str, effects: list, delivery: str | None = None, source: str = "blow",
-               reach: bool = False, lifesteal: float = 0.0) -> None:
+               reach: bool = False, lifesteal: float = 0.0, stack_gain: dict | None = None) -> None:
         """One blow of an attack or an ability at a target. It may miss. If it lands, it applies its effects. `delivery` ("melee" or "ranged"; a basic blow's is
         the weapon's) and `source` ("blow", "skill" or "spell") say what kind of blow it is, for the rules that ask (rows, counters, block, scoped buffs)."""
         delivery = delivery or attacker.blow_delivery
         struck["delivery"], struck["source"] = delivery, source
-        if rng.random() > _hit_chance(cfg, attacker, target, row_mod(cfg, attacker, target, fighters, delivery, reach or attacker.reach)):
+        if attacker.status and _has(attacker, "hidden"):
+            revealed.add(attacker.key)   # it attacked: its cover ends with this action (and every blow of the action has the opener's bonus)
+        if rng.random() > _hit_chance(cfg, attacker, target, row_mod(cfg, attacker, target, fighters, delivery, reach or attacker.reach), source, delivery):
             log.append(f"{attacker.name}'s {label} misses {target.name}.")
             tape.hit(target, "miss")
             return
-        if target.dodge > 0 and not _has(target, "root") and rng.random() < target.dodge:  # a dodge draws only when the target can dodge
+        dodge = _dodge_of(target, source, delivery)
+        if dodge > 0 and not _has(target, "root") and rng.random() < dodge:  # a dodge draws only when the target can dodge
             log.append(f"{target.name} dodges {attacker.name}'s {label}.")
             tape.hit(target, "dodge")
             counter(attacker, target, "dodge", delivery)
             return
-        if target.block > 0 and dtype in PHYSICAL and source != "spell" and not attacker.ignore_block and rng.random() < target.block:  # a block draws only when the target can block
+        block = _block_of(target, source, delivery)
+        if block > 0 and dtype in PHYSICAL and source != "spell" and not attacker.ignore_block and rng.random() < block:  # a block draws only when the target can block
             log.append(f"{target.name} blocks {attacker.name}'s {label}.")
             tape.hit(target, "block")
             return
+        if dtype in PHYSICAL and source != "spell" and not attacker.ignore_block:   # an ally's shield covers this one too (passive `block_ally`): a die only when an ally has one
+            for cover in sorted((a for a in _alive(party if target.side == "party" else foes) if a is not target and a.ally_block > 0 and a.block > 0), key=lambda a: a.key):
+                if rng.random() < _block_of(cover, source, delivery) * cover.ally_block:
+                    log.append(f"{cover.name}'s shield stops {attacker.name}'s {label} aimed at {target.name}.")
+                    tape.hit(target, "block")
+                    return
         crit = False
         raw = base * (1 + cfg["variance"] * (2 * rng.random() - 1))
         raw *= max(0.0, 1 - _amount(attacker, "weaken", 0.0))
-        if attacker.crit_chance > 0 and rng.random() < attacker.crit_chance:  # a crit draws only when one is possible
-            raw *= 1 + attacker.crit_damage
+        power = stat_mod(attacker, "attack", source, delivery)   # a scoped passive or attack_up / attack_down
+        if power:
+            raw *= max(0.0, 1 + power)
+        if attacker.key in revealed:
+            raw *= 1 + _amount(attacker, "hidden", 0.0)   # the opener from hiding
+        chance = _crit_of(attacker, source, delivery)
+        if chance > 0 and rng.random() < chance:  # a crit draws only when one is possible
+            raw *= 1 + attacker.crit_damage + stat_mod(attacker, "crit_damage", source, delivery)
             crit = True
             log.append(f"{attacker.name}'s {label} is a critical blow.")
-        damage = _after_defence(target, raw, dtype, attacker.armour_pierce)
+        damage = _after_defence(target, raw, dtype, attacker.armour_pierce, source, delivery)
         landed = take_hit(target, damage, attacker)
         tape.hit(struck["to"], "crit" if crit else "hit", landed, struck["aimed"] if struck["to"] is not struck["aimed"] else None)
         log.append(f"{attacker.name}'s {label} hits {target.name} for {landed:.1f} ({dtype}).")
@@ -1040,9 +1310,15 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
             _apply_status(target, "weaken", 1, 0.5)
             log.append(f"{target.name} is disarmed by {attacker.name}'s {label}.")
         fire_mutation_triggers(attacker, target, landed, rng)
+        gain_for(attacker, "hit")   # stacks: a landed blow builds them, and so does a skill that is marked to (`stack_gain`)
+        for name, n in (stack_gain or {}).items():
+            gain_stacks(attacker, name, int(n))
         for eff in effects:
             _apply_status(target, eff["status"], int(eff["turns"]), float(eff.get("amount", 0.0)), **_params(eff))
-            log.append(f"{target.name} is {eff['status']} for {eff['turns']} turns.")
+            if eff["status"] in STAT_OF:
+                log.append(f"{target.name}: {stat_status_words(eff['status'], float(eff.get('amount', 0.0)), eff)} for {eff['turns']} turns.")
+            else:
+                log.append(f"{target.name} is {eff['status']} for {eff['turns']} turns.")
         counter(attacker, struck["to"], "hit", delivery)  # last: the blow has done all it does before the answer comes
         return landed
 
@@ -1065,7 +1341,9 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
         for status in ("bleed", "burn", "poison"):
             if _has(c, status) and c.hp > 0:
                 dmg = _amount(c, status, 1.0)
+                before = c.hp
                 c.hp = _floor_hp(cfg, max(0.0, c.hp - dmg))
+                _keep_one(c, before)
                 log.append(f"{c.name} takes {dmg:.1f} from {status}.")
                 if c.hp <= 0 and c.key not in fallen:
                     log.append(f"{c.name} falls.")
@@ -1079,6 +1357,13 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
 
     def end_turn(c: Combatant) -> None:
         tape.settle()  # what the action left, before the statuses count down
+        if c.key in revealed:   # it attacked from hiding: seen now
+            revealed.discard(c.key)
+            clear_status(c, "hidden")
+        if c.key in bonus_now:   # the second action of an act-twice round is the same turn: nothing counts down twice
+            bonus_now.discard(c.key)
+            tape.seal()
+            return
         for status in list(c.status):
             c.status[status]["turns"] -= 1
             if c.status[status]["turns"] <= 0:
@@ -1119,8 +1404,10 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
             cleanse, applied = split_effects(spec.get("effects", []))
             if spec["kind"] == "cleanse":  # only someone carrying one of the statuses it removes
                 pool = [t for t in pool if any(_has(t, s) for s in cleanse)]
-            elif spec["kind"] in ("buff", "debuff"):  # not on someone who already has all it gives
-                pool = [t for t in pool if not all(_has(t, e["status"]) for e in applied)]
+            elif spec["kind"] in ("buff", "debuff"):  # not on someone who already has all it gives (a guard of an ally is never of oneself)
+                if any(e.get("of") == "target" for e in applied):
+                    pool = [t for t in pool if t is not c]
+                pool = [t for t in pool if not all((guard_record(c, t) is not None) if e.get("of") == "target" else holds_status(t, e) for e in applied)]
             if pool:
                 # the score is what the ability is worth: its power, times the number of foes or allies it reaches
                 # (an all-enemies ability hits every one of them, so it outscores a single-target one of equal power)
@@ -1156,32 +1443,47 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
             summon(c, spec)
             return
         reach = group_of(c, spec["target"], target, allies, enemies)
+        spent = spend_stacks(c, spec)   # a finisher spends its stacks first and hits harder for each
+        if spent:
+            power *= 1 + spent
+            log.append(f"{c.name} spends its {spec['stack_spend']['stack']} stacks for {spent * 100:.0f}% more.")
         if kind == "heal":
             for t in reach:
                 tape.hit(t, "heal")
                 t.hp = min(t.max_hp, t.hp + power)
                 log.append(f"{c.name} mends {t.name} for {power:.1f}.")
+            gain_for(c, "heal")
+            for name, n in (spec.get("stack_gain") or {}).items():
+                gain_stacks(c, name, int(n))
             return
         if kind == "damage":
             for t in reach:
-                strike(c, t, power, spec["type"], label, spec.get("effects", []), ability_delivery(spec), ability_source(spec), bool(spec.get("reach")), float(spec.get("lifesteal", 0.0)))
+                strike(c, t, power, spec["type"], label, spec.get("effects", []), ability_delivery(spec), ability_source(spec), bool(spec.get("reach")), float(spec.get("lifesteal", 0.0)), spec.get("stack_gain"))
                 if c.hp <= 0:   # a counter can fell the one who struck
                     break
             return
         # buff, debuff and cleanse do no damage. A cleanse removes its statuses first, then its own statuses land.
         cleanse, applied = split_effects(spec.get("effects", []))
         for t in reach:
-            if kind == "debuff" and rng.random() > _hit_chance(cfg, c, t, row_mod(cfg, c, t, fighters, ability_delivery(spec), bool(spec.get("reach")) or c.reach)):
+            if kind == "debuff" and rng.random() > _hit_chance(cfg, c, t, row_mod(cfg, c, t, fighters, ability_delivery(spec), bool(spec.get("reach")) or c.reach), ability_source(spec), ability_delivery(spec)):
                 log.append(f"{c.name}'s {label} misses {t.name}.")
                 tape.hit(t, "miss")
                 continue
             tape.hit(t, "status")
             for status in cleanse:
-                if t.status.pop(status, None) is not None:
+                if clear_status(t, status):
                     log.append(f"{label} clears {status} from {t.name}.")
             for eff in applied:
+                if eff.get("of") == "target":   # Guard Ally: the caster takes the blows aimed at the one it targeted
+                    if t is not c:
+                        _apply_status(c, eff["status"], int(eff["turns"]), float(eff.get("amount", 0.0)), **{**_params(eff), "for": t.key})
+                        log.append(f"{label}: {c.name} guards {t.name} for {eff['turns']} turns.")
+                    continue
                 _apply_status(t, eff["status"], int(eff["turns"]), float(eff.get("amount", 0.0)), **_params(eff))
-                log.append(f"{label} leaves {t.name} {eff['status']} for {eff['turns']} turns.")
+                if eff["status"] in STAT_OF:
+                    log.append(f"{label} leaves {t.name} with {stat_status_words(eff['status'], float(eff.get('amount', 0.0)), eff)} for {eff['turns']} turns.")
+                else:
+                    log.append(f"{label} leaves {t.name} {eff['status']} for {eff['turns']} turns.")
 
     # --- a foe's intent ------------------------------------------------------------------------------------------------------------
     # A foe chooses its next action when its last turn ends (and before the first round), not on the turn itself, and carries that choice out when its
@@ -1245,20 +1547,21 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
             return
         if plan["kind"] == "ability":
             spec = content.abilities[plan["id"]]
-            label, dtype, base = move_label(c, plan["id"], spec), spec.get("type"), ability_power(c, spec)
+            label, dtype, base = move_label(c, plan["id"], spec), spec.get("type"), ability_power(c, spec) * (1 + spend_share(c, spec))
             reach = group_of(c, spec["target"], plan["target"], allies, enemies)
             hurts = spec["kind"] == "damage"
-            how, reaches = ability_delivery(spec), bool(spec.get("reach")) or c.reach
+            how, reaches, src = ability_delivery(spec), bool(spec.get("reach")) or c.reach, ability_source(spec)
         else:
             label, dtype, base, reach, hurts = "blow", c.attack_type, c.attack, [plan["target"]], True
-            how, reaches = c.blow_delivery, c.reach
+            how, reaches, src = c.blow_delivery, c.reach, "blow"
         rows = []
         if hurts:
             for t in reach:
                 if t.side == c.side:
                     continue
                 mod = row_mod(cfg, c, t, fighters, how, reaches)
-                one, braced = strike_estimate(cfg, c, t, base, dtype, braced=False, mod=mod), strike_estimate(cfg, c, t, base, dtype, braced=True, mod=mod)
+                one, braced = (strike_estimate(cfg, c, t, base, dtype, braced=False, mod=mod, source=src, delivery=how),
+                               strike_estimate(cfg, c, t, base, dtype, braced=True, mod=mod, source=src, delivery=how))
                 rows.append({"key": t.key, "hit": one["hit"], "lo": one["lo"], "hi": one["hi"], "braced_lo": braced["lo"], "braced_hi": braced["hi"]})
         tape.intent(c, plan, label, why, reach, rows)
 
@@ -1270,15 +1573,28 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
         if live is not None:
             live["round"] = rounds
         tape.round_start(rounds, cfg)
-        for actor in sorted(_alive(fighters), key=lambda f: _rank(f, cfg)):
+        took_turn.clear()
+        turns = []
+        for first in sorted(_alive(fighters), key=lambda f: _rank(f, cfg)):
+            turns.append((first, False))
+            if first.status and _has(first, "act_twice"):
+                turns.append((first, True))   # holds `act_twice` as the round begins: a second action straight after the first
+        for actor, bonus in turns:
             if actor.hp <= 0 or not _alive(party) or not _alive(foes):
                 continue
+            if bonus:
+                if actor.key not in took_turn:   # the first action never came (it was stunned or afraid): no second one
+                    continue
+                bonus_now.add(actor.key)
             if live is not None:
                 _publish_order(live, fighters, cfg, actor.key)  # the whole fight's order, for the page's timeline
-            tick(actor)
+            if not bonus:
+                tick(actor)
             if actor.hp <= 0:
+                bonus_now.discard(actor.key)
                 continue
-            actor.defending = False
+            if not bonus:
+                actor.defending = False
             allies, enemies = sides(actor)
             if _has(actor, "stun"):
                 tape.begin(actor, "stunned")
@@ -1295,6 +1611,7 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
                 end_turn(actor)
                 replan(actor)
                 continue
+            took_turn.add(actor.key)
             if actor.side == "party" and actor.key not in controllers:  # a controlled fighter chooses their own potion and retreat
                 hurt = [a for a in _alive(allies) if a.hp < cfg["potion_below"] * a.max_hp]
                 if actor.potions > 0 and hurt:
@@ -1314,6 +1631,13 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
                     break
             # a controller is asked once; None hands the turn to the CPU
             action = controllers[actor.key](actor, allies, enemies) if actor.key in controllers else None
+            if action is not None and action[0] in ("blow", "ability", "scroll") and len(action) > 1 and _alive(enemies):   # a single-target blow at a hidden foe goes to one that can be seen
+                aimed_at = action[-1]
+                single = action[0] == "blow" or content.abilities.get(action[1], {}).get("target") == "one_enemy"
+                if single and aimed_at in enemies and _has(aimed_at, "hidden") and not actor.ignore_guard:
+                    legal = sorted(taunted(enemies, actor), key=lambda f: (f.hp, f.key))
+                    if legal and aimed_at not in legal:
+                        action = (*action[:-1], legal[0])
             if action is not None:
                 if action[0] == "ability" and actor.mp >= content.abilities[action[1]]["mp"]:
                     use(actor, action[1], action[2], allies, enemies)
@@ -1402,6 +1726,8 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
     else:
         winner = "draw"
     tape.end(winner, rounds, loot)
+    for f in fighters:   # stacks last as long as the fight: nobody carries one out of it
+        f.stacks.clear()
     if summoned_keys:   # a summoned creature is gone when the fight is: nothing outside it knows its key
         fighters = [f for f in fighters if f.key not in summoned_keys]
         fallen[:] = [k for k in fallen if k not in summoned_keys]
@@ -1541,6 +1867,8 @@ def ability_views(abilities: dict, actor, allies, enemies, cfg: dict | None = No
             spec = {**spec, "mp": 0}
         if spec["target"] in ("one_enemy", "all_enemies"):
             targets = [f.key for f in _alive(enemies)]
+            if spec["target"] == "one_enemy" and any(_has(f, "hidden") for f in _alive(enemies)):   # a hidden foe is no legal target of a single-target blow
+                targets = [f.key for f in _alive(enemies) if not _has(f, "hidden")] or targets
         elif spec["target"] in ("one_ally", "all_allies"):
             targets = [f.key for f in _alive(allies)]
         else:  # self-only
@@ -1557,15 +1885,15 @@ def ability_views(abilities: dict, actor, allies, enemies, cfg: dict | None = No
                 view["reason"] = "Silenced: you cannot use abilities now." if _has(actor, "silence") else                     f"Needs {spec['mp']:g} mana. You have {max(0.0, actor.mp):.0f}."
             pool = {c.key: c for c in (enemies if spec["target"] in ("one_enemy", "all_enemies") else allies) if c.hp > 0}
             if spec["kind"] == "damage":
-                power = ability_power(actor, spec)
+                power = ability_power(actor, spec) * (1 + spend_share(actor, spec))   # a finisher's estimate counts the stacks it would spend
                 how, reaches = ability_delivery(spec), bool(spec.get("reach")) or actor.reach
-                view["estimate"] = {key: strike_estimate(cfg, actor, c, power, spec["type"], mod=row_mod(cfg, actor, c, list(allies) + list(enemies), how, reaches))
+                view["estimate"] = {key: strike_estimate(cfg, actor, c, power, spec["type"], mod=row_mod(cfg, actor, c, list(allies) + list(enemies), how, reaches), source=ability_source(spec), delivery=how)
                                     for key, c in pool.items() if key in targets}
             elif spec["kind"] == "debuff":
-                view["estimate"] = {key: {"hit": int(round(_hit_chance(cfg, actor, c, row_mod(cfg, actor, c, list(allies) + list(enemies), ability_delivery(spec), bool(spec.get("reach")) or actor.reach)) * 100))}
+                view["estimate"] = {key: {"hit": int(round(_hit_chance(cfg, actor, c, row_mod(cfg, actor, c, list(allies) + list(enemies), ability_delivery(spec), bool(spec.get("reach")) or actor.reach), ability_source(spec), ability_delivery(spec)) * 100))}
                                     for key, c in pool.items() if key in targets}
             elif spec["kind"] == "heal":
-                view["heal"] = int(round(ability_power(actor, spec)))
+                view["heal"] = int(round(ability_power(actor, spec) * (1 + spend_share(actor, spec))))
         views.append(view)
     for ability_id, reason in (actor.locked.items() if ids is None else ()):  # a skill the weapon in hand cannot use: in the list, greyed, with the reason
         spec = abilities[ability_id]
@@ -1602,10 +1930,11 @@ def _seat_turn(seat, everyone: list[Combatant], cfg: dict, can_flee: bool = True
             seat.passives = skill_rank.passives_of(world, person)
             from .skills import off_line_skills
             seat.off_line = len(off_line_skills(world, person))   # skills of another line: not in the list, counted in its footer
-        seat.estimates = {"blow": {e.key: strike_estimate(cfg, actor, e, actor.attack, actor.attack_type, mod=row_mod(cfg, actor, e, everyone, actor.blow_delivery, actor.reach))
+        seat.estimates = {"blow": {e.key: strike_estimate(cfg, actor, e, actor.attack, actor.attack_type, delivery=actor.blow_delivery, mod=row_mod(cfg, actor, e, everyone, actor.blow_delivery, actor.reach))
                                      for e in enemies if e.hp > 0}}  # what a plain blow would do, per foe
         seat.log = live["log"] if live is not None else None  # the fight's own log, which fills as the turns run (session.combat_act reads it)
-        return seat.choose(actor, {c.key: c for c in everyone}, enemies)
+        seen = [e for e in enemies if not (e.hp > 0 and _has(e, "hidden"))] or enemies   # a hidden foe is not offered as a target; the list is otherwise as it was (fallen foes stay in it)
+        return seat.choose(actor, {c.key: c for c in everyone}, seen)
     return controller
 
 

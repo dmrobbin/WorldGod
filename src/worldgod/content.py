@@ -190,6 +190,7 @@ def validate_content(c: Content) -> list[str]:
             if key not in REQUIREMENT_KEYS:
                 errors.append(f"action {aid}: unknown requirement {key!r}")
 
+    stack_names = {sk["stack"].get("name") for sk in c.skills.values() if isinstance(sk.get("stack"), dict)}   # the stacks some passive makes (G14 E3)
     for sid, sk in c.skills.items():
         if "class" not in sk and "family" not in sk and "monster" not in sk:  # a monster skill belongs to a line
             errors.append(f"skill {sid}: needs a class, a family or a monster line")
@@ -206,6 +207,27 @@ def validate_content(c: Content) -> list[str]:
             errors.append(f"skill {sid}: no stat may be required (class and level decide, and requires_skills for another skill first)")
         if sk.get("gear", "any") not in ("any", "shield", "heavy_armour", "focus", "light_weapon"):
             errors.append(f"skill {sid}: unknown gear condition {sk.get('gear')!r}")
+        if "applies_to" in sk or "delivery" in sk or "per_stack" in sk:   # a scoped passive (G14 E1): counts only for a blow of that kind; per_stack: once for each stack held (E3)
+            from .combat import DELIVERIES, SCOPABLE, SOURCES
+            if sk.get("kind") != "passive":
+                errors.append(f"skill {sid}: applies_to, delivery and per_stack belong to a passive")
+            for field_name, allowed in (("applies_to", SOURCES), ("delivery", DELIVERIES)):
+                values = sk.get(field_name, [])
+                if not isinstance(values, list) or any(v not in allowed for v in values):
+                    errors.append(f"skill {sid}: {field_name} must be a list from {', '.join(allowed)}")
+            loose = [k for k in sk.get("effect", {}) if k not in SCOPABLE]
+            if loose:
+                errors.append(f"skill {sid}: a scoped passive may only scope {', '.join(SCOPABLE)}, not {', '.join(loose)}")
+            if "per_stack" in sk and sk["per_stack"] not in stack_names:
+                errors.append(f"skill {sid}: per_stack names a stack that no passive makes: {sk['per_stack']!r}")
+        if "stack" in sk:   # a stack this passive lets its holder build (G14 E3)
+            rule = sk["stack"]
+            if sk.get("kind") != "passive":
+                errors.append(f"skill {sid}: a stack belongs to a passive")
+            if not isinstance(rule, dict) or not isinstance(rule.get("name"), str) or not isinstance(rule.get("max"), int) or rule["max"] < 1:
+                errors.append(f"skill {sid}: stack needs a name and a max of 1 or more")
+            elif any(not isinstance(rule.get(e, 0), int) or rule.get(e, 0) < 0 for e in ("hit", "kill", "heal")):
+                errors.append(f"skill {sid}: a stack's hit, kill and heal are whole numbers, 0 or more")
 
     for name, cls in c.classes.items():
         for stat in ("STR", "DEX", "CON", "INT", "WIS", "CHA"):
@@ -375,6 +397,34 @@ def validate_content(c: Content) -> list[str]:
             errors.append(f"ability {aid}: unknown target {ab.get('target')}")
         if ab.get("delivery") not in (None, "melee", "ranged"):
             errors.append(f"ability {aid}: delivery must be melee or ranged, not {ab.get('delivery')}")
+        from .combat import DELIVERIES, SOURCES, STAT_OF, TURN_STATUSES
+        from .spells import split_effects
+        if "stack_gain" in ab:   # stacks a skill builds when it lands, or when a heal is cast (G14 E3)
+            gain = ab["stack_gain"]
+            if not isinstance(gain, dict) or any(n not in stack_names or not isinstance(v, int) or v < 1 for n, v in gain.items()):
+                errors.append(f"ability {aid}: stack_gain is {{stack name: whole number from 1}}, and each name must be a stack some passive makes")
+        if "stack_spend" in ab:   # a finisher: spends stacks for more power
+            spend = ab["stack_spend"]
+            if ab.get("kind") not in ("damage", "heal"):
+                errors.append(f"ability {aid}: only a damage or heal ability can spend stacks")
+            if (not isinstance(spend, dict) or spend.get("stack") not in stack_names or not isinstance(spend.get("per_stack"), (int, float)) or spend["per_stack"] <= 0
+                    or not (spend.get("count", "all") == "all" or (isinstance(spend.get("count"), int) and spend["count"] >= 1))):
+                errors.append(f"ability {aid}: stack_spend needs a stack some passive makes, a per_stack above 0 and a count of all or 1 or more")
+        for eff in split_effects(ab.get("effects"))[1]:   # a stat-buff status (G14 E2) needs an amount above nothing, and may be scoped
+            if isinstance(eff, dict) and eff.get("status") == "guard":   # a guard may cover one ally (`of: target`, on an ability aimed at one ally) and may step in only part of the time (`chance`)
+                if "chance" in eff and not (isinstance(eff["chance"], (int, float)) and 0 < eff["chance"] <= 1):
+                    errors.append(f"ability {aid}: a guard's chance is above 0 and at most 1")
+                if eff.get("of", "target") != "target" or ("of" in eff and ab.get("target") != "one_ally"):
+                    errors.append(f"ability {aid}: a guard `of: target` belongs to an ability aimed at one ally")
+            if isinstance(eff, dict) and eff.get("status") in TURN_STATUSES and int(eff.get("turns", 0)) < 1:
+                errors.append(f"ability {aid}: {eff['status']} needs turns of 1 or more")
+            if isinstance(eff, dict) and eff.get("status") in STAT_OF:
+                if not isinstance(eff.get("amount"), (int, float)) or eff["amount"] <= 0 or int(eff.get("turns", 0)) < 1:
+                    errors.append(f"ability {aid}: {eff['status']} needs an amount above 0 and turns of 1 or more")
+                for field_name, allowed in (("applies_to", SOURCES), ("delivery", DELIVERIES)):
+                    values = eff.get(field_name, [])
+                    if not isinstance(values, list) or any(v not in allowed for v in values):
+                        errors.append(f"ability {aid}: {eff['status']} {field_name} must be a list from {', '.join(allowed)}")
     for gid, info in ((c.config.get("gear") or {}).get("categories") or {}).items():
         if info.get("delivery") not in (None, "melee", "ranged"):
             errors.append(f"gear category {gid}: delivery must be melee or ranged, not {info.get('delivery')}")

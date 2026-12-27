@@ -1750,6 +1750,7 @@ html[data-input="pointer"] .panel-head strong:focus { outline: none; }
 #view-combat .fx-next:empty { display: none; }
 #view-combat .fx-next .fx-intent { align-self: flex-start; }
 #view-combat .fx-cards .unit .pstate { font-size: var(--fs-small); color: var(--muted); }
+#view-combat .fx-cards .unit .pstate + .fx-chips:not(:empty) { margin-top: var(--s1); }   /* your side's stacks and statuses, under the HP line */
 .fx-last { display: flex; align-items: center; gap: var(--s3); min-height: 3.5rem; padding: var(--s2) var(--s4); border: 1px solid var(--line); background: var(--panel-solid); clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px)); }
 .fx-last > .lab { font: 600 var(--fs-label) var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--muted); }
 .fx-last-text { flex: 1; min-width: 0; overflow-wrap: anywhere; color: var(--muted); }
