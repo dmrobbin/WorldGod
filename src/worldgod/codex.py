@@ -138,7 +138,7 @@ def _prereq_text(content, spec: dict, cls: dict | None = None) -> list[str]:
 def _effect_text(effect: dict) -> list[str]:
     """Each effect key in plain words. Multipliers are shares added to the strength, attack or defence in battle."""
     words = {
-        "strength": "adds {v:.0%} to strength in every battle, whatever the role",
+        "strength": "adds {v:.0%} power to their blows, skills and spells in every battle",
         "attack": "adds {v:.0%} to attack when the fighter attacks",
         "defence": "adds {v:.0%} to defence when the fighter defends",
         "rally": "lifts their side by {v:.0%} for each point of charisma above 15, when they lead",
@@ -245,6 +245,9 @@ def _effect_text(effect: dict) -> list[str]:
         "frenzy": "makes them act sooner while they hold {v:g} Bloodlust or more",
         "beside_armour": "gives the allies in their row +{v:.0%} armour",
         "no_fear": "keeps them from being made afraid",
+        "beside_block": "gives the allies in their row +{v:.0%} block chance",
+        "back_cover": "makes their allies in the back row take {v:.0%} less damage from melee blows",
+        "set_every": "makes a Set of theirs strike every foe that acts before them, at {v:.0%} of the blow",
         "heal_power": "makes their heals {v:.0%} stronger",
         "heal_ward": "leaves a ward of {v:.0%} of the healing on each ally they heal",
         "ally_regen": "mends their allies for {v:.0%} of their hit points at the start of each of their turns",

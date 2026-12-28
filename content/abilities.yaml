@@ -5017,3 +5017,89 @@ abilities:
     mp: 30
     effects: []
     slay: 0.3
+  spear_wall_thrust:
+    description: Hits one enemy for piercing damage equal to 140% of your basic blow. The target acts later for 1 turn. Needs a spear. Costs 4 mana.
+    label: Spear Wall Thrust
+    kind: damage
+    type: piercing
+    power: 1.4
+    target: one_enemy
+    mp: 4
+    effects:
+    - status: act_later
+      turns: 1
+      amount: 10
+  locked_shields:
+    description: For 2 turns, all allies in the front row take 15% less damage. Costs 7 mana.
+    label: Locked Shields
+    kind: buff
+    type: none
+    stat: CON
+    scale: 0.3
+    target: all_allies
+    ally_row: front
+    mp: 7
+    effects:
+    - status: resist_up
+      turns: 2
+      amount: 0.15
+  impaling_thrust:
+    description: Hits one enemy for piercing damage equal to 180% of your basic blow. The target is rooted for 1 turn. Needs a spear. Costs 8 mana.
+    label: Impaling Thrust
+    kind: damage
+    type: piercing
+    power: 1.8
+    target: one_enemy
+    mp: 8
+    effects:
+    - status: root
+      turns: 1
+  driving_thrust:
+    description: Hits one enemy for piercing damage equal to 170% of your basic blow. The target acts last for 1 turn. Needs a spear. Costs 6 mana.
+    label: Driving Thrust
+    kind: damage
+    type: piercing
+    power: 1.7
+    target: one_enemy
+    mp: 6
+    effects:
+    - status: act_last
+      turns: 1
+      amount: 0.0
+  javelin_volley:
+    description: Hits all enemies, back row included, for piercing damage equal to 90% of your basic blow. Needs a spear. Costs 10 mana.
+    label: Javelin Volley
+    kind: damage
+    type: piercing
+    power: 0.9
+    target: all_enemies
+    mp: 10
+    effects: []
+    reach: true
+  unbreakable_phalanx:
+    description: For 2 turns, all allies in the front row strike back at 60% of your basic blow when a melee blow lands on them. Costs 12 mana.
+    label: Unbreakable Phalanx
+    kind: buff
+    type: none
+    stat: CON
+    scale: 0.3
+    target: all_allies
+    ally_row: front
+    mp: 12
+    effects:
+    - status: counter
+      turns: 2
+      amount: 0.6
+      'on': hit
+  thousand_spears:
+    description: You take a stand for 2 turns. Every enemy that acts is struck for piercing damage equal to 200% of your basic blow before it acts. Needs a spear. Costs 30 mana.
+    label: Thousand Spears
+    kind: damage
+    type: piercing
+    power: 2.0
+    target: self
+    mp: 30
+    effects: []
+    set:
+      turns: 2
+      every: true

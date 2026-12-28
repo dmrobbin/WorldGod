@@ -113,7 +113,7 @@ core:
     effect:
       strength: 0.05
     label: Attunement
-    description: +5% Strength.
+    description: +5% power with blows, skills and spells.
   evasion:
     family: martial
     level: 5
@@ -179,7 +179,7 @@ core:
     effect:
       strength: 0.05
     label: Focused Mind
-    description: +5% Strength.
+    description: +5% power with blows, skills and spells.
   keen_insight:
     family: arcane
     role: core
@@ -234,14 +234,14 @@ core:
     effect:
       strength: 0.05
     label: Sway
-    description: +5% Strength.
+    description: +5% power with blows, skills and spells.
   mana_well:
     level: 11
     kind: passive
     gear: any
     mp: 0
     label: Mana Well
-    description: +6% Strength.
+    description: +6% power with blows, skills and spells.
     family: arcane
     role: core
     effect:
@@ -274,7 +274,7 @@ core:
     gear: any
     mp: 0
     label: Steady Casting
-    description: +7% Strength.
+    description: +7% power with blows, skills and spells.
     family: arcane
     effect:
       strength: 0.07
@@ -304,7 +304,7 @@ core:
     gear: any
     mp: 0
     label: Attunement II
-    description: +8% Strength. Replaces Attunement.
+    description: +8% power with blows, skills and spells. Replaces Attunement.
     family: arcane
     effect:
       strength: 0.08
@@ -330,7 +330,7 @@ core:
     gear: any
     mp: 0
     label: Steady Casting II
-    description: +11% Strength. Replaces Steady Casting.
+    description: +11% power with blows, skills and spells. Replaces Steady Casting.
     family: arcane
     effect:
       strength: 0.11
@@ -527,7 +527,7 @@ core:
     gear: any
     mp: 0
     label: Presence
-    description: +6% Strength.
+    description: +6% power with blows, skills and spells.
     effect:
       strength: 0.06
     family: social
@@ -568,7 +568,7 @@ core:
     gear: any
     mp: 0
     label: Commanding Voice
-    description: +5% Strength.
+    description: +5% power with blows, skills and spells.
     effect:
       strength: 0.05
     family: social
@@ -614,7 +614,7 @@ core:
     gear: any
     mp: 0
     label: Sway II
-    description: +8% Strength. Replaces Sway.
+    description: +8% power with blows, skills and spells. Replaces Sway.
     effect:
       strength: 0.08
     family: social
@@ -663,7 +663,7 @@ faith:
     gear: any
     mp: 0
     label: Hymn of Steadiness
-    description: +6% Strength.
+    description: +6% power with blows, skills and spells.
     effect:
       strength: 0.06
     family: faith
@@ -2120,7 +2120,7 @@ bard:
     gear: any
     mp: 0
     label: Ballad
-    description: +4% Strength.
+    description: +4% power with blows, skills and spells.
     effect:
       strength: 0.04
   crowd_gift:
@@ -2160,7 +2160,7 @@ bard:
     gear: any
     mp: 0
     label: Rallying Refrain
-    description: +5% Strength.
+    description: +5% power with blows, skills and spells.
     effect:
       strength: 0.05
   encore_chord:
@@ -2423,7 +2423,7 @@ scholar:
     gear: any
     mp: 0
     label: Deep Study
-    description: +4% Strength.
+    description: +4% power with blows, skills and spells.
     effect:
       strength: 0.04
   archive_recall:
@@ -2504,7 +2504,7 @@ steward:
     gear: any
     mp: 0
     label: Estate Order
-    description: +4% Strength.
+    description: +4% power with blows, skills and spells.
     effect:
       strength: 0.04
   quartermaster:
@@ -2536,7 +2536,7 @@ troubadour:
     gear: any
     mp: 0
     label: Verse
-    description: +5% Strength.
+    description: +5% power with blows, skills and spells.
     effect:
       strength: 0.05
   grand_chorus:
@@ -2556,7 +2556,7 @@ troubadour:
     gear: any
     mp: 0
     label: Refrain
-    description: +4% Strength.
+    description: +4% power with blows, skills and spells.
     effect:
       strength: 0.04
   solo:
@@ -2617,7 +2617,7 @@ troubadour:
     gear: any
     mp: 0
     label: Ballad of War
-    description: +6% Strength.
+    description: +6% power with blows, skills and spells.
     effect:
       strength: 0.06
     choice: troubadour_27
@@ -2732,7 +2732,7 @@ magistrate:
     gear: any
     mp: 0
     label: Authority
-    description: +5% Strength.
+    description: +5% power with blows, skills and spells.
     effect:
       strength: 0.05
   sentence:
@@ -2782,7 +2782,7 @@ magistrate:
     gear: any
     mp: 0
     label: Statute
-    description: +5% Strength.
+    description: +5% power with blows, skills and spells.
     effect:
       strength: 0.05
 court_composer:
@@ -2804,7 +2804,7 @@ court_composer:
     gear: any
     mp: 0
     label: Symphony
-    description: +6% Strength.
+    description: +6% power with blows, skills and spells.
     effect:
       strength: 0.06
   crescendo:
@@ -2978,7 +2978,7 @@ chancellor:
     gear: any
     mp: 0
     label: State Council
-    description: +6% Strength.
+    description: +6% power with blows, skills and spells.
     effect:
       strength: 0.06
   treasury_law:
@@ -3008,7 +3008,7 @@ chancellor:
     gear: any
     mp: 0
     label: Statecraft
-    description: +5% Strength.
+    description: +5% power with blows, skills and spells.
     effect:
       strength: 0.05
   grand_accord:
@@ -3079,7 +3079,7 @@ young_noble:
     gear: any
     mp: 0
     label: Hunting Party
-    description: +3% Strength.
+    description: +3% power with blows, skills and spells.
     effect:
       strength: 0.03
   duelling_etiquette:
@@ -3140,7 +3140,7 @@ landed_squire:
     gear: any
     mp: 0
     label: Manor Grit
-    description: +4% Strength.
+    description: +4% power with blows, skills and spells.
     effect:
       strength: 0.04
   yeoman_ties:
@@ -3211,7 +3211,7 @@ court_page:
     gear: any
     mp: 0
     label: Errand Run
-    description: +3% Strength.
+    description: +3% power with blows, skills and spells.
     effect:
       strength: 0.03
   pageboy_grace:
@@ -3231,7 +3231,7 @@ court_page:
     gear: any
     mp: 0
     label: Message Run
-    description: +3% Strength.
+    description: +3% power with blows, skills and spells.
     effect:
       strength: 0.03
   polite_listening:
@@ -3343,7 +3343,7 @@ prince:
     gear: any
     mp: 0
     label: Command
-    description: +4% Strength.
+    description: +4% power with blows, skills and spells.
     effect:
       strength: 0.04
   heir_of_the_realm:
@@ -3517,7 +3517,7 @@ king:
     gear: any
     mp: 0
     label: Throne Strength
-    description: +6% Strength.
+    description: +6% power with blows, skills and spells.
     effect:
       strength: 0.06
   kingship_eternal:
@@ -3609,7 +3609,7 @@ queen:
     gear: any
     mp: 0
     label: Court Strength
-    description: +6% Strength.
+    description: +6% power with blows, skills and spells.
     effect:
       strength: 0.06
   queens_legacy:
@@ -3660,7 +3660,7 @@ priest:
     gear: any
     mp: 0
     label: Litany
-    description: +4% Strength.
+    description: +4% power with blows, skills and spells.
     effect:
       strength: 0.04
   fasting:
@@ -3862,7 +3862,7 @@ acolyte:
     gear: any
     mp: 0
     label: Lamp Bearer
-    description: +3% Strength.
+    description: +3% power with blows, skills and spells.
     effect:
       strength: 0.03
 preacher:
@@ -3913,7 +3913,7 @@ preacher:
     gear: any
     mp: 0
     label: Hymn Of Zeal
-    description: +3% Strength.
+    description: +3% power with blows, skills and spells.
     effect:
       strength: 0.03
   fervour:
@@ -4045,7 +4045,7 @@ cantor:
     gear: any
     mp: 0
     label: Hymn Strength
-    description: +4% Strength.
+    description: +4% power with blows, skills and spells.
     effect:
       strength: 0.04
   choir_ward:
@@ -4075,7 +4075,7 @@ cantor:
     gear: any
     mp: 0
     label: Chorale
-    description: +4% Strength.
+    description: +4% power with blows, skills and spells.
     effect:
       strength: 0.04
   lullaby:
@@ -4184,7 +4184,7 @@ order_cleric:
     action: mending_prayer
   order_smite:
     class: order_cleric
-    level: 15
+    level: 1
     kind: active
     gear: any
     mp: 4
@@ -8272,6 +8272,147 @@ lord_of_the_line:
     ability: unstoppable_advance
     action: unstoppable_advance
     requires_weapon: []
+phalanx_spear:
+  braced_spear:
+    class: phalanx_spear
+    role: core
+    level: 1
+    kind: passive
+    gear: shield
+    mp: 0
+    label: Braced Spear
+    description: +15% block chance while you are Set. Needs a shield.
+    effect:
+      block: 0.15
+    self_has: [set]
+  spear_wall_thrust:
+    class: phalanx_spear
+    level: 1
+    kind: active
+    gear: any
+    mp: 4
+    label: Spear Wall Thrust
+    description: Hits one enemy for piercing damage equal to 140% of your basic blow. The target acts later for 1 turn. Needs a spear. Costs 4 mana.
+    ability: spear_wall_thrust
+    action: spear_wall_thrust
+  receive_the_charge:
+    class: phalanx_spear
+    role: core
+    level: 8
+    kind: passive
+    gear: any
+    mp: 0
+    label: Receive the Charge
+    description: You strike back at 60% of your basic blow when the first melee blow each turn lands on you.
+    effect:
+      counter_hit: 0.6
+  locked_shields:
+    class: phalanx_spear
+    level: 15
+    kind: active
+    gear: any
+    mp: 7
+    label: Locked Shields
+    description: For 2 turns, all allies in the front row take 15% less damage. Costs 7 mana.
+    ability: locked_shields
+    action: locked_shields
+  unbroken_line:
+    class: phalanx_spear
+    role: core
+    level: 22
+    kind: passive
+    gear: any
+    mp: 0
+    label: Unbroken Line
+    description: All allies in the back row take 25% less damage from melee blows while you stand.
+    effect:
+      back_cover: 0.25
+  impaling_thrust:
+    class: phalanx_spear
+    level: 30
+    kind: active
+    gear: any
+    mp: 8
+    label: Impaling Thrust
+    description: Hits one enemy for piercing damage equal to 180% of your basic blow. The target is rooted for 1 turn. Needs a spear. Costs 8 mana.
+    ability: impaling_thrust
+    action: impaling_thrust
+phalanx_marshal:
+  marshals_line:
+    class: phalanx_marshal
+    role: core
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Marshal's Line
+    description: All allies in your row have +10% armour and +10% block chance.
+    effect:
+      beside_armour: 0.1
+      beside_block: 0.1
+  driving_thrust:
+    class: phalanx_marshal
+    level: 1
+    kind: active
+    gear: any
+    mp: 6
+    label: Driving Thrust
+    description: Hits one enemy for piercing damage equal to 170% of your basic blow. The target acts last for 1 turn. Needs a spear. Costs 6 mana.
+    ability: driving_thrust
+    action: driving_thrust
+  hedge_of_spears:
+    class: phalanx_marshal
+    role: core
+    level: 10
+    kind: passive
+    gear: any
+    mp: 0
+    label: Hedge of Spears
+    description: Your Set strikes every enemy that acts before you, each for 80% of the blow.
+    effect:
+      set_every: 0.8
+  unshaken:
+    class: phalanx_marshal
+    role: core
+    level: 20
+    kind: passive
+    gear: any
+    mp: 0
+    label: Unshaken
+    description: You cannot be made afraid or made to act later.
+    effect:
+      no_fear: 1
+      no_delay: 1
+  javelin_volley:
+    class: phalanx_marshal
+    level: 35
+    kind: active
+    gear: any
+    mp: 10
+    label: Javelin Volley
+    description: Hits all enemies, back row included, for piercing damage equal to 90% of your basic blow. Needs a spear. Costs 10 mana.
+    ability: javelin_volley
+    action: javelin_volley
+  unbreakable_phalanx:
+    class: phalanx_marshal
+    level: 50
+    kind: active
+    gear: any
+    mp: 12
+    label: Unbreakable Phalanx
+    description: For 2 turns, all allies in the front row strike back at 60% of your basic blow when a melee blow lands on them. Costs 12 mana.
+    ability: unbreakable_phalanx
+    action: unbreakable_phalanx
+  thousand_spears:
+    class: phalanx_marshal
+    level: 100
+    kind: active
+    gear: any
+    mp: 30
+    label: Thousand Spears
+    description: You take a stand for 2 turns. Every enemy that acts is struck for piercing damage equal to 200% of your basic blow before it acts. Needs a spear. Costs 30 mana.
+    ability: thousand_spears
+    action: thousand_spears
 class_identity:
 noncombat_jobs:
   tailors_stitch:

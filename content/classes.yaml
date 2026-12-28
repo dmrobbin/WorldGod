@@ -694,6 +694,42 @@ lord_of_the_line:
   prerequisites:
     classes: {vanguard: 25}
 
+phalanx_spear:
+  description: ""
+  side: order
+  tier: advanced
+  caste: combat
+  family: martial
+  archetype: guard
+  grades: {CHA: C, CON: A, DEX: D, INT: E, STR: B, WIS: D}
+  jobs: [defense, order]
+  wear: [right_hand, torso, left_hand]
+  weapons: [spear, medium_martial]
+  armour: heavy
+  shields: [light, medium, heavy]
+  weapon_default: [spear]
+  training_cost: 40
+  prerequisites:
+    classes: {pikeman: 10}
+
+phalanx_marshal:
+  description: ""
+  side: order
+  tier: epic
+  caste: combat
+  family: martial
+  archetype: guard
+  grades: {CHA: B, CON: A, DEX: D, INT: E, STR: B, WIS: D}
+  jobs: [defense, order]
+  wear: [right_hand, torso, left_hand]
+  weapons: [spear, medium_martial]
+  armour: heavy
+  shields: [light, medium, heavy]
+  weapon_default: [spear]
+  training_cost: 100
+  prerequisites:
+    classes: {phalanx_spear: 25}
+
 farmer:
   tier: advanced
   caste: laborer

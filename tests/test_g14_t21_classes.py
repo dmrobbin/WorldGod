@@ -18,7 +18,7 @@ from test_k1_move_names import label_collisions
 CONTENT = load_content(Path(__file__).resolve().parents[1] / "content")
 
 DESIGN = {   # class -> {skill label: (class level, core)}
-    "order_cleric": {"Order Cleric Spell Book": (1, True), "Devotion": (1, True), "Healing Light": (1, True), "Purify": (4, False), "Faithful Shield": (6, True), "Blessing": (9, False), "Mending Prayer": (12, True), "Smite": (15, False),
+    "order_cleric": {"Order Cleric Spell Book": (1, True), "Devotion": (1, True), "Healing Light": (1, True), "Purify": (4, False), "Faithful Shield": (6, True), "Blessing": (9, False), "Mending Prayer": (12, True), "Smite": (1, False),
                      "Sanctuary of Light": (18, False)},
     "high_priest": {"Radiance": (1, True), "Greater Heal": (1, False), "Blessed Ground": (8, True), "Holy Ward": (15, False), "Shepherd": (22, True), "Prayer of Mending": (30, False)},
     "saint": {"Blessed Hands": (1, True), "Divine Light": (1, False), "Miracle Worker": (10, True), "Halo": (20, True), "Resurrection": (35, False), "Divine Intervention": (50, False),

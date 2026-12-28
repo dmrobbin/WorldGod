@@ -3,6 +3,8 @@
 and death counts of the first weeks, and the computer parties that went into dungeons.
 
   python tests/balance/class_report.py --seed demo [--days 100] [--out file.json]
+
+Since G14 T24 the report also splits the deaths: `fallen` (the "has fallen" events), `deaths_by_class`, `deaths_by_cause` and `deaths_by_caste`.
 """
 import argparse
 import json
@@ -59,6 +61,12 @@ def run(seed: str, days: int, keep: float | None = None, old_choice: bool = Fals
     deaths = [e for e in world.events if e.kind == "death"]
     out["famine_events"] = len(famine)
     out["deaths"] = len(deaths)
+    fallen = [world.dead[e.actor] for e in deaths if e.actor in world.dead and "has fallen" in e.text]
+    out["fallen"] = len(fallen)   # the "has fallen" events (`deaths` also counts a settlement's governor changing)
+    out["deaths_by_class"] = dict(Counter(("brood:" + n.cls if n.faction == "brood" else n.cls) for n in fallen).most_common())
+    out["deaths_by_cause"] = dict(Counter(("starved" if "starved" in e.text else "the wild" if world.dead[e.actor].faction == "brood" else "fighting") for e in deaths
+                                          if e.actor in world.dead and "has fallen" in e.text))
+    out["deaths_by_caste"] = dict(Counter(content.classes.get(n.cls, {}).get("caste") or ("brood" if n.faction == "brood" else "none") for n in fallen))
     out["starved_by_day"] = dict(Counter(e.cycle // day_beats(content) + 1 for e in deaths if "starved" in e.text))
     exp = [e for e in world.events if e.kind == "expedition"]
     out["expeditions"] = len(exp)

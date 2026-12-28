@@ -29,19 +29,20 @@
   function classCard(p) {
     const rows = [];
     rows.push('<p><b>' + esc(cap(p.label)) + '</b>' + (p.description ? ' <span class="muted">' + esc(p.description) + '</span>' : '') + '</p>');
-    rows.push('<p class="class-level">Back to <b>level ' + esc(p.level_after) + '</b>' +
-      (p.level_now > p.level_after ? ', from level ' + esc(p.level_now) + '. Your level resets.' : '. You are already at this level or below.') + '</p>');
+    rows.push('<p class="class-level">' + (p.level_now > p.level_after
+      ? 'Your level resets to <b>level ' + esc(p.level_after) + '</b>, from level ' + esc(p.level_now) + '.'
+      : 'You stay at <b>level ' + esc(p.level_now) + '</b>.') + '</p>');
     rows.push('<p>You keep ' + esc(p.stats_kept) + ' percent of your stats.' +
       (p.gear_stowed ? ' ' + esc(p.gear_stowed) + ' worn piece' + (p.gear_stowed === 1 ? ' is' : 's are') + ' put away.' : '') + '</p>');
     if (p.growth) rows.push('<p class="class-growth"><span class="lab">Growth</span> ' + WG.growthStrip(p.growth, p.growth_now) + '</p>');
     if (p.trained_in && p.trained_in.length) rows.push('<p class="muted">Trained in ' + esc(p.trained_in.join(', ')) + '.</p>');
-    if (p.gear_line) rows.push('<p class="reason">' + esc(p.gear_line) + '</p>');
+    if (p.gear_line) rows.push('<p class="class-warn">' + esc(p.gear_line) + '</p>');
     rows.push(skillsLines(p.skills));
     if (p.blessing === 'kept') rows.push('<p>Your blessing is kept.</p>');
-    else if (p.blessing === 'abandoned') rows.push('<p class="reason">Your blessing is lost.</p>');
+    else if (p.blessing === 'abandoned') rows.push('<p class="class-warn">Your blessing is lost.</p>');
     const gained = p.verbs_gained || [], lost = p.verbs_lost || [];
     if (gained.length) rows.push('<p class="class-verbs"><b>You gain</b> ' + gained.map(v => esc(v.label || v.action)).join(', ') + '.</p>');
-    if (lost.length) rows.push('<p class="class-verbs reason"><b>You lose</b> ' + lost.map(v => esc(v.label || v.action)).join(', ') + '.</p>');
+    if (lost.length) rows.push('<p class="class-verbs class-warn"><b>You lose</b> ' + lost.map(v => esc(v.label || v.action)).join(', ') + '.</p>');
     if (!gained.length && !lost.length && p.archetype) rows.push('<p>Your choices change to those of ' + esc(WG.pretty(p.archetype)) + '.</p>');
     if (p.tree) rows.push('<div class="class-tree" id="classTree"></div>');   // drawn by treeOf() once the card is on the page
     return '<div class="class-card">' + rows.join('') + '</div>';

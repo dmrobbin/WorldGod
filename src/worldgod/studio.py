@@ -785,6 +785,10 @@ class Handler(BaseHTTPRequestHandler):
             from . import session
             query = parse_qs(urlparse(self.path).query)
             self._json(200, session.run_view((query.get("player") or ["p1"])[0]))
+        elif path == "/api/player/class":
+            from . import session
+            query = parse_qs(urlparse(self.path).query)
+            self._json(200, session.class_view((query.get("player") or ["p1"])[0]))
         elif path == "/api/player/tree":
             from . import session
             query = parse_qs(urlparse(self.path).query)

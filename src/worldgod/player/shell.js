@@ -5,7 +5,7 @@
   const WG = window.WG;
   const $ = WG.$, esc = WG.esc;
 
-  const WINDOW_VIEWS = ['win-sheet', 'win-equip', 'win-species', 'win-mutations', 'win-mpack', 'win-party', 'win-menu', 'win-tree', 'win-dungeons', 'win-settings', 'win-travel', 'win-book', 'win-place', 'win-map', 'win-lore',
+  const WINDOW_VIEWS = ['win-sheet', 'win-equip', 'win-class', 'win-species', 'win-mutations', 'win-mpack', 'win-party', 'win-menu', 'win-tree', 'win-dungeons', 'win-settings', 'win-travel', 'win-book', 'win-place', 'win-map', 'win-lore',
     'win-journal-now', 'win-journal-heard', 'win-log', 'win-pack-carried', 'win-pack-orders', 'win-met', 'win-rest', 'win-wait', 'win-help', 'win-saves'];
   const ALL_VIEWS = ['view-start', 'view-create', 'view-home', 'view-depths', 'view-halls', 'view-combat'].concat(WINDOW_VIEWS);
 
@@ -62,7 +62,7 @@
   const PANEL_SIZE = {'win-sheet': 'narrow', 'win-menu': 'narrow', 'win-settings': 'narrow', 'win-rest': 'narrow', 'win-wait': 'narrow', 'win-help': 'narrow', 'win-saves': 'narrow',
     'win-journal-now': 'narrow', 'win-journal-heard': 'narrow', 'win-log': 'narrow', 'win-pack-carried': 'narrow', 'win-pack-orders': 'narrow', 'win-party': 'narrow', 'win-met': 'narrow', 'win-mpack': 'narrow',
     'win-book': 'mid', 'win-place': 'mid', 'win-lore': 'mid',
-    'win-equip': 'wide', 'win-mutations': 'wide', 'win-tree': 'wide', 'win-species': 'wide', 'win-map': 'wide', 'win-dungeons': 'wide', 'win-travel': 'wide'};
+    'win-equip': 'wide', 'win-mutations': 'wide', 'win-tree': 'wide', 'win-class': 'wide', 'win-species': 'wide', 'win-map': 'wide', 'win-dungeons': 'wide', 'win-travel': 'wide'};
   const PANEL_W = {narrow: 520, mid: 700};
   function placePanel() {
     const p = $('panel'); if (p.hidden) return;
@@ -306,7 +306,7 @@
   const CHARACTER = {id: 'character', label: 'Character', key: 'c', icon: 'user', tabs: [{label: 'Character', win: 'win-sheet'}]};
   const HUMAN_RAIL = [
     CHARACTER,
-    {id: 'class', label: 'Class', key: 'v', icon: 'tree', badge: 'offers', tabs: [{label: 'Class', win: 'win-tree'}]},
+    {id: 'class', label: 'Class', key: 'v', icon: 'tree', badge: 'offers', tabs: [{label: 'Class', win: 'win-class'}]},
     {id: 'skills', label: 'Skills', key: 'k', icon: 'bolt', tabs: [{label: 'Skills', win: 'win-tree'}, {label: 'Skill book', win: 'win-book'}]},
     {id: 'equipment', label: 'Equipment', key: 'e', icon: 'shield', tabs: [{label: 'Equipment', win: 'win-equip'}]},
     {id: 'party', label: 'Party', key: 'p', icon: 'users', tabs: [{label: 'Party', win: 'win-party'}, {label: 'People met', win: 'win-met'}]},
@@ -524,11 +524,24 @@
     const box = $('prompts');
     announcePrompts(prompts);
     if (!prompts.length) { box.innerHTML = ''; return; }
+    // Several picks of one kind waiting at once (a book that gives two spells) are numbered, so they do not read as the same question twice.
+    const same = {};
+    prompts.forEach(p => { same[p.label] = (same[p.label] || 0) + 1; });
+    const seen = {};
     box.innerHTML = '<div class="alert window hot"><div class="in"><p class="src lab">' + WG.icon('alert') + 'System</p><h3>Choose</h3>' +
       '<p class="hint">Time waits until you answer.</p>' +
-      prompts.map(p => '<div><p class="prompt-q">' + esc(p.label) + '</p><div class="acts">' +
-        p.options.map(o => '<button type="button" class="btn sys fill" data-prompt="' + esc(p.id) + '" data-option="' + esc(o) + '">' + esc(o) + '</button>').join('') +
-        '</div></div>').join('') + '</div></div>';
+      prompts.map(p => {
+        seen[p.label] = (seen[p.label] || 0) + 1;
+        const q = esc(p.label) + (same[p.label] > 1 ? ' <span class="muted">(' + seen[p.label] + ' of ' + same[p.label] + ')</span>' : '');
+        if (p.choices) {   // a pick: each option is its name and what it does
+          return '<div><p class="prompt-q">' + q + '</p><div class="prompt-choices">' + p.choices.map(c =>
+            '<button type="button" class="prompt-choice" data-prompt="' + esc(p.id) + '" data-option="' + esc(c.id) + '"><b>' + esc(c.label) + '</b>' +
+            (c.note ? '<span>' + esc(c.note) + '</span>' : '') + '</button>').join('') + '</div></div>';
+        }
+        return '<div><p class="prompt-q">' + q + '</p><div class="acts">' +
+          p.options.map(o => '<button type="button" class="btn sys fill" data-prompt="' + esc(p.id) + '" data-option="' + esc(o) + '">' + esc(o) + '</button>').join('') +
+          '</div></div>';
+      }).join('') + '</div></div>';
   }
   $('prompts').addEventListener('click', async e => {
     const b = e.target.closest('button[data-prompt]');

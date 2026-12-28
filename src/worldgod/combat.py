@@ -643,6 +643,7 @@ ELEMENT_KEYS = ("echo", "unstoppable", "skill_pierce", "refund_miss", "buff_powe
                 "ranged_armour_pierce", "area_cost", "patient_aim", "focus_shot", "finisher_pierce", "earthshaker", "immovable", "third_free",   # G14 T19: the Archer and Brawler trees
                 "keep_back", "strip_guard", "set_power", "set_stun", "aerial", "blood_spray", "kill_refund", "feast_double", "block_heal", "cover_chance", "block_low", "rally_stun",   # G14 T20: the Pikeman, Reaver and Sentinel trees
                 "block_to_hit", "skill_block", "frenzy", "beside_armour", "no_fear",
+                "beside_block", "back_cover", "set_every",   # G14 T26: the Phalanx Spear and Phalanx Marshal
                 "heal_power", "heal_ward", "ally_regen", "shepherd", "halo",   # G14 T21: the Cleric trees
                 "buff_longer", "blind_longer", "fear_longer", "silence_longer", "root_longer", "charm_longer", "encore", "unnoticed", "confuse_on_miss", "miss_blind", "fear_exposed", "root_exposed",
                 "control_exposed", "mirror_copies", "charm_hold", "control_land",   # G14 T16: the Enchanter family
@@ -849,6 +850,8 @@ def stat_mod(c: Combatant, key: str, source: str | None = "blow", delivery: str 
     for entry in c.aura_scoped:   # an ally's aura (Warlord's Presence), for as long as the ally stands
         if entry["key"] == key and entry["src"].hp > 0 and _in_scope(entry, source, delivery, dtype, foe):
             if entry.get("beside") and entry["src"].row != c.row:   # Phalanx: only the allies in the holder's row
+                continue
+            if entry.get("back") and c.row != "back":   # Unbroken Line: only the allies in the back row
                 continue
             total += entry["amount"]
     if c.status:
@@ -1400,6 +1403,12 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
     for fighter in fighters:   # Phalanx: the allies beside the holder (in its row) have more armour while it stands
         fighter.aura_scoped += [{"key": "armour", "amount": source.ak["beside_armour"], "applies_to": (), "delivery": (), "src": source, "beside": True}
                                 for source in fighters if source.ak.get("beside_armour") and source.side == fighter.side and source is not fighter]
+    for fighter in fighters:   # Marshal's Line: the allies beside the holder (in its row) also block more often while it stands
+        fighter.aura_scoped += [{"key": "block", "amount": source.ak["beside_block"], "applies_to": (), "delivery": (), "src": source, "beside": True}
+                                for source in fighters if source.ak.get("beside_block") and source.side == fighter.side and source is not fighter]
+    for fighter in fighters:   # Unbroken Line: the holder's allies in the back row take less damage from melee blows while it stands
+        fighter.aura_scoped += [{"key": "resist", "amount": source.ak["back_cover"], "applies_to": (), "delivery": ("melee",), "src": source, "back": True}
+                                for source in fighters if source.ak.get("back_cover") and source.side == fighter.side and source is not fighter]
     for fighter in fighters:   # Halo: every ally of the holder, itself too, takes less damage while it stands
         fighter.aura_scoped += [{"key": "resist", "amount": source.ak["halo"], "applies_to": (), "delivery": (), "src": source}
                                 for source in fighters if source.ak.get("halo") and source.side == fighter.side]
@@ -2108,7 +2117,7 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
             if spec["target"] in ("one_enemy", "all_enemies"):
                 pool = taunted(enemies, c)
             elif spec["target"] in ("one_ally", "all_allies"):
-                pool = _alive(allies)
+                pool = [a for a in _alive(allies) if not spec.get("ally_row") or a.row == spec["ally_row"]]   # (`ally_row`: only the allies in that row: Locked Shields)
             else:  # self
                 pool = [c]
             cleanse, applied = split_effects(spec.get("effects", []))
@@ -2130,14 +2139,14 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
         _, ability_id, target = max(options, key=lambda o: (o[0], o[1]))
         return ability_id, target
 
-    def group_of(c: Combatant, target_kind: str, target: Combatant, allies, enemies) -> list[Combatant]:
-        """Who an ability reaches: the one it was aimed at, or everyone on that side that is still standing."""
+    def group_of(c: Combatant, target_kind: str, target: Combatant, allies, enemies, row: str | None = None) -> list[Combatant]:
+        """Who an ability reaches: the one it was aimed at, or everyone on that side that is still standing (`row`: of the allies, only those in that row)."""
         if target_kind == "self":
             return [c]
         if target_kind == "all_enemies":
             return [e for e in _alive(enemies) if not _has(e, "airborne") and not duel_blocked(c, e)]   # (one in the air is out of reach; nor is one in a duel with another)
         if target_kind == "all_allies":
-            return _alive(allies)
+            return [a for a in _alive(allies) if not row or a.row == row]
         if target_kind == "one_enemy" and _has(target, "airborne"):
             return []
         return [target]
@@ -2287,15 +2296,18 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
             summon(c, spec)
             return
         if spec.get("set") and not land:   # a stance: nothing is struck now, the holder strikes the foe about to act
-            c.status["set"] = {"turns": int(spec["set"]["turns"]), "amount": 0.0, "ability": ability_id, "every": bool(spec["set"].get("every")),
+            every, share = bool(spec["set"].get("every")), 1.0
+            if not every and c.ak.get("set_every"):   # Hedge of Spears: a Set that would strike one foe strikes every foe that acts before the holder, each blow at a share of its power
+                every, share = True, float(c.ak["set_every"])
+            c.status["set"] = {"turns": int(spec["set"]["turns"]), "amount": 0.0, "ability": ability_id, "every": every, "share": share,
                                "round": rounds, "acted": sorted(took_turn), "hit": {}}   # (a foe that has already acted this round is not struck by it)
-            log.append(f"{c.name} takes a stand with {label}" + (" against every foe." if spec["set"].get("every") else "."))
+            log.append(f"{c.name} takes a stand with {label}" + (" against every foe." if every else "."))
             return
         if spec.get("jump") and not land:   # leaves the fight, out of reach, and lands on its own turn (`land_turn`)
             c.status["airborne"] = {"turns": int(spec["jump"]["turns"]), "amount": 0.0, "ability": ability_id, "target": target.key}
             log.append(f"{c.name} leaps out of reach.")
             return
-        reach = group_of(c, spec["target"], target, allies, enemies)
+        reach = group_of(c, spec["target"], target, allies, enemies, spec.get("ally_row"))
         if spec.get("only_below"):   # Absolute Command: only the foes below a share of their hit points
             reach = [t for t in reach if t.hp < float(spec["only_below"]) * t.max_hp]
             if not reach:
@@ -2591,7 +2603,7 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
         if plan["kind"] == "ability":
             spec = content.abilities[plan["id"]]
             label, dtype, base = move_label(c, plan["id"], spec), spec.get("type"), ability_power(c, spec) * (1 + spend_share(c, spec))
-            reach = group_of(c, spec["target"], plan["target"], allies, enemies)
+            reach = group_of(c, spec["target"], plan["target"], allies, enemies, spec.get("ally_row"))
             hurts = spec["kind"] == "damage"
             how, reaches, src = ability_delivery(spec), bool(spec.get("reach")) or c.reach, ability_source(spec)
         else:
@@ -2653,7 +2665,7 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
             label = move_label(holder, record["ability"], spec)
             tape.begin(holder, "ability", record["ability"], label, reaction="set")
             log.append(f"{holder.name}'s {label} catches {actor.name} before it acts.")
-            strike(holder, actor, ability_power(holder, spec) * (1 + holder.ak.get("set_power", 0.0)), spec["type"], label, spec.get("effects", []), ability_delivery(spec), ability_source(spec), bool(spec.get("reach")),
+            strike(holder, actor, ability_power(holder, spec) * (1 + holder.ak.get("set_power", 0.0)) * record.get("share", 1.0), spec["type"], label, spec.get("effects", []), ability_delivery(spec), ability_source(spec), bool(spec.get("reach")),
                    float(spec.get("lifesteal", 0.0)), spec.get("stack_gain"))
             if holder.ak.get("set_stun") and actor.hp > 0 and rng.random() < holder.ak["set_stun"]:   # Bulwark of Steel: the Set blow can stun the foe it catches
                 _apply_status(actor, "stun", 1, 1.0)

@@ -298,6 +298,18 @@ def _sync_pick_prompts() -> None:
             options = [o["id"] if isinstance(o, dict) else str(o) for o in pick["options"]]
             ask(player_id, pick["id"], pick["label"], options)
             _state["prompts"][player_id][-1]["kind"] = "pick"
+            _state["prompts"][player_id][-1]["choices"] = _pick_choices(pick, _state["content"])
+
+
+def _pick_choices(pick: dict, content) -> list[dict]:
+    """What the page shows for each option of a pick: its name and what it does (a spell's or a skill's description), so a choice is made on more than an id."""
+    table = content.spells if pick["kind"] == "spell" else content.skills
+    out = []
+    for o in pick["options"]:
+        oid = o["id"] if isinstance(o, dict) else str(o)
+        spec = table.get(oid) or {}
+        out.append({"id": oid, "label": (o.get("label") if isinstance(o, dict) else None) or spec.get("label") or oid, "note": spec.get("description", "")})
+    return out
 
 
 def _falls_waiting() -> list[dict]:
@@ -1141,6 +1153,44 @@ def tree_view(player_id: str) -> dict:
     branch = skilltree.annotate(world, content, person, skilltree.class_branch(content, person.cls))
     return {"tree": {"family": family, "spine": spine, "branch": branch, "other": skilltree.other_lines(world, content, person),
                      "progress": skilltree.progress(person)}}
+
+
+def class_view(player_id: str) -> dict:
+    """The Class window's data for a player's adventurer: the class and the level reached in it, how it grows, what it is trained in, the classes it leads to with what
+    each still needs, and the whole tree with the character's place in it. A monster has the Species window instead."""
+    from . import monster_player, progression
+    world, content = current()
+    person_id = _state["characters"].get(player_id)
+    if world is None or person_id not in world.npcs:
+        return {"error": "There is no character in play."}
+    person = world.npcs[person_id]
+    if monster_player.is_monster(person):
+        return {"error": "A monster has a species, not a class."}
+    spec = content.classes[person.cls]
+    card = progression.preview(world, content, person, person.cls)
+    steps = []
+    for cid in progression.class_children(content, person.cls):
+        child = content.classes[cid]
+        gaps = progression.prerequisite_gaps(world, person, cid)
+        needs, _ = progression.class_needs(child)
+        steps.append({"id": cid, "label": progression.class_label(cid), "tier": child.get("tier", "basic"), "description": child.get("description", ""), "ready": not gaps,
+                      "needs": [{"text": f"{progression.class_label(c)} {lv}", "met": progression.reached_level(person, c) >= lv, "have": progression.reached_level(person, c)} for c, lv in needs.items()]
+                               + [{"text": g["label"], "met": False} for g in gaps if g["what"] not in ("class", "class_any")],
+                      "growth": card["tree"]["root"] and _find_growth(card["tree"]["root"], cid)})
+    return {"cls": person.cls, "label": progression.class_label(person.cls), "tier": spec.get("tier", "basic"), "family": spec.get("family", ""), "description": spec.get("description", ""),
+            "level": person.level, "class_level": progression.reached_level(person, person.cls), "changes": card["changes"], "growth": card["growth"], "trained_in": card["trained_in"],
+            "steps": steps, "tree": card["tree"]}
+
+
+def _find_growth(node: dict, cid: str):
+    """The growth grades the class tree carries for a class id (None if it is not in the tree)."""
+    if node["id"] == cid:
+        return node.get("growth")
+    for kid in node["children"]:
+        found = _find_growth(kid, cid)
+        if found:
+            return found
+    return None
 
 
 DUNGEON_CHOICES = {"chests": ["open", "skip"], "camp": ["use", "skip"], "loot": ["carry", "sell"]}

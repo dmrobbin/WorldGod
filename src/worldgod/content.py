@@ -208,8 +208,8 @@ def validate_content(c: Content) -> list[str]:
         if sk.get("gear", "any") not in ("any", "shield", "heavy_armour", "focus", "light_weapon", "blade", "medium_weapon", "two_handed", "martial_weapon", "polearm"):
             errors.append(f"skill {sid}: unknown gear condition {sk.get('gear')!r}")
         if "self_has" in sk or "aimed_at_me" in sk:   # (G14 T18) a scoped passive that counts only while the holder holds a status (Twilight: hidden), or against a foe whose last blow was aimed at the holder (Measure)
-            from .combat import STATUSES, TURN_STATUSES
-            if sk.get("kind") != "passive" or not isinstance(sk.get("self_has", []), list) or any(v not in set(STATUSES) | set(TURN_STATUSES) for v in sk.get("self_has", [])) or not isinstance(sk.get("aimed_at_me", True), bool):
+            from .combat import STANCES, STATUSES, TURN_STATUSES
+            if sk.get("kind") != "passive" or not isinstance(sk.get("self_has", []), list) or any(v not in set(STATUSES) | set(TURN_STATUSES) | set(STANCES) for v in sk.get("self_has", [])) or not isinstance(sk.get("aimed_at_me", True), bool):
                 errors.append(f"skill {sid}: self_has is a list of statuses and aimed_at_me is true or false, on a passive")
         if "weapon" in sk or "area" in sk or "ally_front" in sk or "self_hp_below" in sk:   # (G14 T19) a scoped passive that counts only with a weapon in hand (or none: `unarmed`), for area skills, while an ally stands in the front row, or while the holder is below a share of its hit points
             if (sk.get("kind") != "passive" or not isinstance(sk.get("weapon", []), list) or any(not isinstance(v, str) for v in sk.get("weapon", [])) or not isinstance(sk.get("area", True), bool)
@@ -551,6 +551,8 @@ def validate_content(c: Content) -> list[str]:
             errors.append(f"ability {aid}: heal_share is a share of the caster's best hit points above 0 and at most 1, on a heal aimed at self")
         if "beside" in ab and (isinstance(ab["beside"], bool) or not isinstance(ab["beside"], int) or ab["beside"] < 1 or ab.get("kind") != "damage" or ab.get("target") != "one_enemy"):
             errors.append(f"ability {aid}: beside is the number of other foes (1 or more) that take the blow too, on a damage ability aimed at one enemy")
+        if "ally_row" in ab and (ab["ally_row"] not in ("front", "back") or ab.get("target") != "all_allies"):   # (G14 T26) only the allies in one row take it (Locked Shields, Unbreakable Phalanx)
+            errors.append(f"ability {aid}: ally_row is front or back, on an ability aimed at all allies")
         if "scatter" in ab and (not isinstance(ab["scatter"], bool) or ab.get("kind") != "damage" or ab.get("target") != "all_enemies" or not isinstance(ab.get("hits"), int)
                                 or ab.get("elements") or ab.get("jump") or ab.get("set")):
             errors.append(f"ability {aid}: scatter is true or false, on a damage ability aimed at all enemies that strikes several times (hits): each blow finds a foe at random")

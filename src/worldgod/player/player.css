@@ -237,6 +237,11 @@ input[type="checkbox"] { width: 20px; height: 20px; margin: 0; accent-color: var
 @media (max-width: 1000px) { .god-drawer { bottom: calc(var(--touch) + var(--s4) + var(--s2)); } }
 .god-drawer pre { margin: 0; padding: var(--s2) var(--s3); max-height: 40vh; overflow: auto; white-space: pre-wrap; border-top: 1px solid var(--line); }
 .prompt-q { font-weight: 700; margin-top: var(--s2); }
+.prompt-choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: var(--s2); margin-top: var(--s2); }
+.prompt-choice { display: grid; gap: var(--s1); align-content: start; text-align: left; padding: var(--s2) var(--s3); background: var(--panel-solid); border: 1px solid var(--signal); color: var(--ink); cursor: pointer; font: inherit; }
+.prompt-choice b { color: var(--signal); }
+.prompt-choice span { color: var(--muted); font-size: .85em; line-height: 1.35; }
+.prompt-choice:hover, .prompt-choice:focus-visible { background: rgba(255, 178, 36, 0.14); outline: none; }
 
 /* Confirm in place: the button turns into its own question, so nothing is lost by a stray click. */
 .confirm { display: inline-grid; gap: var(--s2); padding: var(--s3); border: 1px dashed var(--danger); }
@@ -293,7 +298,7 @@ li.shut .scroll { border: 0; border-top: 1px solid var(--line); max-height: 18re
 .hud-win { min-width: 0; }
 .goal-win { min-width: 0; }
 .hud { display: flex; align-items: center; gap: var(--s5); padding: var(--s2) var(--s4); min-height: 60px; }
-.hud-id { display: flex; flex-direction: column; gap: 2px; flex: 0 1 19rem; min-width: 11rem; }
+.hud-id { display: flex; flex-direction: column; gap: 2px; flex: 0 1 23rem; min-width: 11rem; }
 .hud-id h1 { font: 800 1.25rem/1.15 var(--sans); letter-spacing: .02em; overflow-wrap: anywhere; }
 .hud-id .lab { overflow-wrap: anywhere; }
 .hud-meters { display: flex; gap: var(--s5); flex: 1 1 0; min-width: 0; }
@@ -828,6 +833,7 @@ details.sec > summary:focus-visible { outline: 2px solid var(--accent); outline-
 .class-verbs { margin: 0; }
 .class-skills { margin: 0; }
 .class-skills.lose { color: var(--lock); }
+.class-warn { margin: 0; color: var(--lock); }
 .map-card .t { display: grid; gap: 2px; }
 .map-card small { color: var(--muted); }
 @media (max-width: 760px) {

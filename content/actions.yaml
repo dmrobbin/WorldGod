@@ -7848,3 +7848,122 @@ final_judgement:
     spend_mp: 30
     ability_hit: final_judgement
   target: hostile_in_region
+spear_wall_thrust:
+  label: used spear wall thrust on {target}
+  description: "Hits one enemy for piercing damage equal to 140% of your basic blow. The target acts later for 1 turn. Needs a spear. Costs 4 mana."
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: spear_wall_thrust
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: spear_wall_thrust
+  target: hostile_in_region
+locked_shields:
+  label: used locked shields on {target}
+  description: "For 2 turns, all allies in the front row take 15% less damage. Costs 7 mana."
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: locked_shields
+    mp: 7
+  effects:
+    spend_mp: 7
+    ability_hit: locked_shields
+  target: hostile_in_region
+impaling_thrust:
+  label: used impaling thrust on {target}
+  description: "Hits one enemy for piercing damage equal to 180% of your basic blow. The target is rooted for 1 turn. Needs a spear. Costs 8 mana."
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: impaling_thrust
+    mp: 8
+  effects:
+    spend_mp: 8
+    ability_hit: impaling_thrust
+  target: hostile_in_region
+driving_thrust:
+  label: used driving thrust on {target}
+  description: "Hits one enemy for piercing damage equal to 170% of your basic blow. The target acts last for 1 turn. Needs a spear. Costs 6 mana."
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: driving_thrust
+    mp: 6
+  effects:
+    spend_mp: 6
+    ability_hit: driving_thrust
+  target: hostile_in_region
+javelin_volley:
+  label: used javelin volley on {target}
+  description: "Hits all enemies, back row included, for piercing damage equal to 90% of your basic blow. Needs a spear. Costs 10 mana."
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: javelin_volley
+    mp: 10
+  effects:
+    spend_mp: 10
+    ability_hit: javelin_volley
+  target: hostile_in_region
+unbreakable_phalanx:
+  label: used unbreakable phalanx on {target}
+  description: "For 2 turns, all allies in the front row strike back at 60% of your basic blow when a melee blow lands on them. Costs 12 mana."
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: unbreakable_phalanx
+    mp: 12
+  effects:
+    spend_mp: 12
+    ability_hit: unbreakable_phalanx
+  target: hostile_in_region
+thousand_spears:
+  label: used thousand spears on {target}
+  description: "You take a stand for 2 turns. Every enemy that acts is struck for piercing damage equal to 200% of your basic blow before it acts. Needs a spear. Costs 30 mana."
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: thousand_spears
+    mp: 30
+  effects:
+    spend_mp: 30
+    ability_hit: thousand_spears
+  target: hostile_in_region
