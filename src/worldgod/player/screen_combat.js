@@ -326,12 +326,31 @@
       '<span class="float-layer" aria-hidden="true"></span>' +
       (foe ? '<span class="foe-lore" hidden></span><span class="foe-marks" hidden></span><span class="seg c20 foe" role="meter" aria-valuemin="0" aria-valuemax="100"><span></span></span>' +
         '<span class="fx-state"><span class="state num"></span><span class="fx-chips"></span></span><span class="fx-next"></span>'
-        : '<span class="pstate num"></span><span class="fx-chips"></span>') + '</button>';
+        : '<span class="sub"><small class="ln"></small><span class="lv"></span></span><span class="pstate num"></span>' +
+          '<span class="vit"><span class="seg c20 hp" role="meter" aria-valuemin="0" aria-valuemax="100"><span></span></span><span class="seg c20 mp" role="meter" aria-valuemin="0" aria-valuemax="100"><span></span></span></span>' +
+          '<span class="calc" role="group" aria-label="Numbers now"></span><span class="fx-chips"></span>') + '</button>';
     return li;
   }
   // what a fighter on your side is, small, beside the name: the species or class for you, the monster line for a creature (the line-up does not say more), and the level
   const whatIs = f => f.kind || (mine(f.key) ? WG.kindText(WG.state.character) : (f.line || ''));
   const sideKind = f => { const k = whatIs(f); return k + (f.level ? (k ? ' · ' : '') + 'Lv ' + f.level : ''); };
+  // the figures an ally fights with, as the engine reads them now (the tape's `calc`: buffs and debuffs in): [label, key, name, unit]. One is lit when it is not what the line-up said.
+  const CALC = [['Atk', 'attack', 'Attack', ''], ['Def', 'armour', 'Armour', ''], ['Ward', 'ward', 'Ward', ''], ['Dodge', 'dodge', 'Dodge', '%'], ['Crit', 'crit', 'Critical chance', '%'],
+    ['Speed', 'speed', 'Speed', ''], ['Hit', 'hit', 'Chance to hit', '%']];
+  const num1 = v => String(Math.round(v * 10) / 10);
+  function calcHtml(f) {
+    const c = f.calc; if (!c) return '';
+    const b = f.calc0 || c;
+    return CALC.map(x => {
+      const v = c[x[1]], d = v == null || b[x[1]] == null ? 0 : Math.round((v - b[x[1]]) * 10) / 10;
+      return '<span class="cs' + (d > 0 ? ' up' : d < 0 ? ' down' : '') + '" title="' + esc(x[2]) + '"><i>' + x[0] + '</i><b class="num">' + (v == null ? '-' : num1(v) + x[3]) + '</b>' +
+        (d ? '<span class="vh">, ' + (d > 0 ? 'up' : 'down') + ' from ' + num1(b[x[1]]) + x[3] + '</span>' : '') + '</span>';
+    }).join('');
+  }
+  function segOf(seg, lit, pct, label) {
+    seg.firstElementChild.style.setProperty('--v', lit * 5 + '%');
+    seg.setAttribute('aria-valuenow', pct); seg.setAttribute('aria-label', label);
+  }
   function updateBox(f) {
     const li = document.querySelector('#view-combat .unit[data-key="' + f.key + '"]'); if (!li) return;
     const foe = f.side === 'foes';
@@ -359,13 +378,21 @@
         (f.intent.targets.length ? ' <span class="to">&rarr; ' + esc(listNames(f.intent.targets)) + '</span>' : '') + '</span>' : '';
     } else {
       const acting = activeKey === f.key;
-      li.querySelector('.tags').innerHTML = (acting ? WG.tag('Acting', 'now') : WG.tag(sideKind(f), 'dim')) + (aimers.length ? WG.tag('Aimed at', 'foe') : '') + (f.down ? WG.tag('Down', 'dim') : '');
+      li.querySelector('.tags').innerHTML = (acting ? WG.tag('Acting', 'now') : '') + (aimers.length ? WG.tag('Aimed at', 'foe') : '') + (f.down ? WG.tag('Down', 'dim') : '');
+      // what it is, small, under the name: a person's class or a creature's stage (and its line), then the level and rank
+      const kd = whatIs(f), ln = li.querySelector('.sub .ln');
+      ln.textContent = kd + (f.line && f.line !== kd ? (kd ? ' \u00b7 ' : '') + f.line : ''); ln.hidden = !ln.textContent;
+      li.querySelector('.sub .lv').textContent = (f.level ? 'Lv ' + f.level : '') + (f.rank ? (f.level ? ' \u00b7 ' : '') + 'Rank ' + f.rank : '');
+      const hpPct = f.max_hp > 0 ? Math.round(Math.max(0, f.hp) / f.max_hp * 100) : 0, mpPct = f.mp_max > 0 ? Math.round(Math.max(0, f.mp) / f.mp_max * 100) : 0;
+      segOf(li.querySelector('.seg.hp'), f.down ? 0 : Math.max(1, Math.round(hpPct / 5)), hpPct, dn(f.key) + ' hit points');
+      const mpSeg = li.querySelector('.seg.mp'); mpSeg.hidden = !f.mp_max; if (f.mp_max) segOf(mpSeg, Math.round(mpPct / 5), mpPct, dn(f.key) + ' mana');
+      li.querySelector('.calc').innerHTML = calcHtml(f);
       const back = Object.values(F).some(x => x.side === 'party' && x.row === 'back');
       const tail = f.down ? 'down' : back ? (f.row === 'back' ? 'back row' : 'front row') : '';
       li.querySelector('.fx-chips').innerHTML = chipsHtml(f, stat);
       li.querySelector('.pstate').textContent = Math.max(0, Math.round(f.hp)) + ' / ' + Math.round(f.max_hp) + ' HP' + (f.mp_max ? ' · ' + Math.round(f.mp) + ' / ' + Math.round(f.mp_max) + ' MP' : '') + (tail ? ' · ' + tail : '');
     }
-    ub.setAttribute('aria-label', dn(f.key) + (mine(f.key) ? ' (you)' : '') + (f.row === 'back' ? ', back row' : '') + ', ' + (foe ? f.condition : Math.round(f.hp) + ' of ' + Math.round(f.max_hp) + ' hit points' + (f.mp_max ? ', ' + Math.round(f.mp) + ' of ' + Math.round(f.mp_max) + ' mana' : '')) +
+    ub.setAttribute('aria-label', dn(f.key) + (mine(f.key) ? ' (you)' : '') + (f.row === 'back' ? ', back row' : '') + (foe ? '' : ', ' + sideKind(f)) + ', ' + (foe ? f.condition : Math.round(f.hp) + ' of ' + Math.round(f.max_hp) + ' hit points' + (f.mp_max ? ', ' + Math.round(f.mp) + ' of ' + Math.round(f.mp_max) + ' mana' : '')) +
       (stat.length ? ', ' + stat.map(s => stName(s.status) + ' ' + s.turns + ' turns').join(', ') : '') +
       (f.intent && !f.down ? '. Next: ' + intentShort(f.intent) : '') + (aimers.length ? '. Aimed at by ' + aimers.map(a => dn(a.key)).join(' and ') : '') + (can && !picked ? '. Choose as target' : ''));
   }
@@ -469,9 +496,10 @@
     return u * (strong ? 1.6 : 1);
   }
   function apply(e, instant) {
+    if (e.calc && e.type !== 'lineup') Object.keys(e.calc).forEach(k => { if (F[k]) F[k].calc = e.calc[k]; });   // an ally's numbers changed (a buff, a debuff, a foe that fell)
     if (e.type === 'lineup') {
       info = {kind: e.kind, where: e.where, scene: e.scene || []};
-      F = {}; e.fighters.forEach(f => { F[f.key] = Object.assign({down: false, intent: null}, f, {status: f.status || []}); });
+      F = {}; e.fighters.forEach(f => { F[f.key] = Object.assign({down: false, intent: null}, f, {status: f.status || [], calc0: f.calc}); });
       orderKeys = e.fighters.map(f => f.key); activeKey = null; acted = new Set();
       $('foeList').innerHTML = ''; $('sideList').innerHTML = '';
       ['foes', 'party'].forEach(side => {   // two rows a side when anyone stands in the back: the front row first, each with its label (docs/EQUIPMENT_G11.md, 3.5)

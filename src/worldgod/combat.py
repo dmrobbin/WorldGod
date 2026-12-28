@@ -952,21 +952,39 @@ def spend_stacks(c: Combatant, spec: dict) -> float:
     return float(spec["stack_spend"]["per_stack"]) * spent
 
 
+def _armour_of(target: Combatant, source: str = "blow", delivery: str | None = None) -> float:
+    """The armour a blow of this kind meets: its own, and what scoped passives and stat statuses add or take."""
+    armour = target.armour
+    mod = stat_mod(target, "armour", source, delivery)
+    return max(0.0, armour * (1 + mod)) if mod else armour
+
+
+def _ward_of(target: Combatant, source: str = "blow", delivery: str | None = None) -> float:
+    ward = target.ward
+    mod = stat_mod(target, "ward", source, delivery)
+    return max(0.0, ward * (1 + mod)) if mod else ward
+
+
+def _attack_scale(attacker: Combatant, source: str, delivery: str | None, dtype: str | None = None, foe: Combatant | None = None) -> float:
+    """What the attacker's statuses and scoped passives make of its power: weakened, attack up or down, the opener from hiding."""
+    scale = max(0.0, 1 - _amount(attacker, "weaken", 0.0))
+    power = stat_mod(attacker, "attack", source, delivery, dtype, foe)   # a scoped passive or attack_up / attack_down
+    if power:
+        scale *= max(0.0, 1 + power)
+    if attacker.status and _has(attacker, "hidden"):
+        scale *= 1 + _amount(attacker, "hidden", 0.0)   # the opener from hiding
+    return scale
+
+
 def _after_defence(target: Combatant, raw: float, dtype: str, pierce: float = 0.0, source: str = "blow", delivery: str | None = None, ignore: float = 0.0, ward_ignore: float = 0.0) -> float:
     """What a blow of `raw` strength does to a target once armour (or ward) and resistances have had their say, before guards, shields and statuses.
     `pierce` is the share of the target's armour a physical blow ignores; `ignore` the share of the target's resistance to this damage type that the blow ignores (G14 T12: a spell, with the caster's `<type>_pierce`).
     `source` and `delivery` say what kind of blow it is, for a scoped armour or ward."""
     if dtype in PHYSICAL:
-        armour = target.armour
-        mod = stat_mod(target, "armour", source, delivery)
-        if mod:
-            armour = max(0.0, armour * (1 + mod))
+        armour = _armour_of(target, source, delivery)
         damage = max(1.0, raw - (armour * max(0.0, 1 - pierce) if pierce else armour))
     else:
-        ward = target.ward
-        mod = stat_mod(target, "ward", source, delivery)
-        if mod:
-            ward = max(0.0, ward * (1 + mod))
+        ward = _ward_of(target, source, delivery)
         damage = max(1.0, raw - ward * max(0.0, 1 - ward_ignore) if ward_ignore else raw - ward)
     keep = 1 - ignore   # what is left of a resistance after a blow that ignores part of it
     if target.status or target.scoped or target.aura_scoped:   # a resistance that is a buff, a scoped passive (Elemental Harmony: 10% resistance to the three elements) or an ally's aura (Halo)
@@ -1051,12 +1069,7 @@ def strike_estimate(cfg: dict, attacker: Combatant, target: Combatant, base: flo
     dodge = _dodge_of(target, source, delivery)
     if dodge > 0 and not _has(target, "root"):
         hit *= 1 - dodge
-    scale = max(0.0, 1 - _amount(attacker, "weaken", 0.0))
-    power = stat_mod(attacker, "attack", source, delivery, dtype, target)   # a scoped passive or attack_up / attack_down
-    if power:
-        scale *= max(0.0, 1 + power)
-    if attacker.status and _has(attacker, "hidden"):
-        scale *= 1 + _amount(attacker, "hidden", 0.0)   # the opener from hiding
+    scale = _attack_scale(attacker, source, delivery, dtype, target)
 
     def after(raw: float) -> float:
         damage = _after_defence(target, raw * scale, dtype, attacker.armour_pierce + (attacker.skill_pierce if source == "skill" else 0.0), source, delivery, attacker.pierce.get(dtype, 0.0) if attacker.pierce and source == "spell" else 0.0,
@@ -1074,6 +1087,18 @@ def strike_estimate(cfg: dict, attacker: Combatant, target: Combatant, base: flo
 
     low, high = after(base * (1 - cfg["variance"])), after(base * (1 + cfg["variance"]))
     return {"hit": int(round(hit * 100)), "lo": max(1, int(round(low))), "hi": max(1, int(round(high))), "crit": int(round(_crit_of(attacker, source, delivery, dtype, target) * 100))}
+
+
+def calc_view(cfg: dict, c: Combatant, foes: list) -> dict:
+    """The numbers on an ally's card in the fight (T30), as they stand now, buffs and debuffs in: the basic attack's power, armour, ward, dodge, critical chance,
+    speed, and the chance to hit a foe that stands (the mean over them, as the player's own estimate reads it). Each is read by the same functions the fight and the
+    estimate use; none is a new formula."""
+    delivery = c.blow_delivery
+    hits = [strike_estimate(cfg, c, f, c.attack, c.attack_type)["hit"] for f in foes if f.hp > 0]
+    return {"attack": round(c.attack * _attack_scale(c, "blow", delivery, c.attack_type), 1), "armour": round(_armour_of(c, "blow", None), 1),
+            "ward": round(_ward_of(c, "blow", None), 1), "dodge": int(round(_dodge_of(c, "blow", None) * 100)),
+            "crit": int(round(_crit_of(c, "blow", delivery, c.attack_type) * 100)), "speed": round(_speed(c, cfg), 1),
+            "hit": int(round(sum(hits) / len(hits))) if hits else None}
 
 
 def _dodge_of(target: Combatant, source: str, delivery: str | None) -> float:
@@ -1210,8 +1235,27 @@ class _Tape:
         self.cur = None
         self.round = 0
         self.dealt = {"party": 0.0, "foes": 0.0}
+        self.cfg = None          # (set at the line-up) the combat config, for the cards' numbers
+        self.calc_seen: dict = {}   # each ally's last written numbers: an event carries only those that changed
+
+    def _calc(self, f) -> dict:
+        return calc_view(self.cfg, f, [x for x in self.fighters.values() if x.side != f.side and x.hp > 0])
+
+    def _calc_delta(self) -> dict:
+        """The numbers on the cards of the allies whose numbers are not what the last event said (a buff, a debuff, a foe that fell)."""
+        out = {}
+        for k, f in self.fighters.items():
+            if f.side == "party":
+                now = self._calc(f)
+                if self.calc_seen.get(k) != now:
+                    out[k] = self.calc_seen[k] = now
+        return out
 
     def _add(self, event: dict) -> None:
+        if self.cfg is not None and event.get("type") in ("turn", "tick", "summon", "round_end"):
+            delta = self._calc_delta()
+            if delta:
+                event["calc"] = delta
         event["seq"] = len(self.events)
         event["round"] = self.round
         self.events.append(event)  # complete before it is added: a reader on another thread never sees half of one
@@ -1224,11 +1268,15 @@ class _Tape:
         if self.events is None:
             return
         order = sorted((f for f in self.fighters.values() if f.hp > 0), key=lambda f: _rank(f, cfg))
+        self.cfg = cfg
+        for f in order:
+            if f.side == "party":
+                self.calc_seen[f.key] = self._calc(f)
         self._add({**{k: (list(v) if isinstance(v, (list, tuple)) else v) for k, v in self.about.items()}, "type": "lineup", "fighters": [
             {"key": f.key, "name": f.name, "side": f.side, "level": f.level, "rank": f.rank, "hp": round(f.hp, 1), "max_hp": round(f.max_hp, 1),
              "mp": round(f.mp, 1), "mp_max": round(f.mp_max, 1), "order": i + 1, "power": round(f.max_hp * max(f.attack, 0.1), 2),
              "status": self._status(f), **({"marks": [dict(m) for m in f.marks]} if f.marks else {}), **_line_field(f), **_kind_field(f), **_stacks_field(f),
-             **({"row": "back"} if f.row == "back" else {})} for i, f in enumerate(order)]})
+             **({"row": "back"} if f.row == "back" else {}), **({"calc": self.calc_seen[f.key]} if f.side == "party" else {})} for i, f in enumerate(order)]})
 
     def summoned(self, caller, made: list) -> None:
         """Creatures called into the fight: {type summon, actor, fighters: [the same record a lineup gives]}. (The page draws them from this: T12.)"""

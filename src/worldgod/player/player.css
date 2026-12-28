@@ -1765,7 +1765,18 @@ html[data-input="pointer"] .panel-head strong:focus { outline: none; }
 #view-combat .fx-next:empty { display: none; }
 #view-combat .fx-next .fx-intent { align-self: flex-start; }
 #view-combat .fx-cards .unit .pstate { font-size: var(--fs-small); color: var(--muted); }
-#view-combat .fx-cards .unit .pstate + .fx-chips:not(:empty) { margin-top: var(--s1); }   /* your side's stacks and statuses, under the HP line */
+#view-combat .fx-cards .unit .pstate + .fx-chips:not(:empty) { margin-top: var(--s1); }
+/* T30: an ally's card says what it is (class or stage, level, rank), its hit points and mana as figures and bars, and the numbers it fights with now */
+#view-combat ul#sideList { grid-template-columns: repeat(auto-fill, minmax(16.5rem, 1fr)); }
+#view-combat .fx-cards .unit .vit { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--s2); }
+#view-combat .fx-cards .unit .vit .seg[hidden] { display: none; }
+#view-combat .fx-cards .unit .calc { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px var(--s2); padding-top: var(--s1); border-top: 1px solid var(--line); }
+#view-combat .fx-cards .unit .calc:empty { display: none; }
+#view-combat .fx-cards .unit .cs { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+#view-combat .fx-cards .unit .cs i { font: 600 .625rem/1.2 var(--mono); font-style: normal; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+#view-combat .fx-cards .unit .cs b { font: 600 var(--fs-small)/1.3 var(--mono); color: var(--ink); }
+#view-combat .fx-cards .unit .cs.up b { color: var(--good); } #view-combat .fx-cards .unit .cs.down b { color: var(--danger); }
+#view-combat .fx-cards .unit .cs.up b::after { content: " \25B2"; font-size: .6em; } #view-combat .fx-cards .unit .cs.down b::after { content: " \25BC"; font-size: .6em; }   /* your side's stacks and statuses, under the HP line */
 .fx-last { display: flex; align-items: center; gap: var(--s3); min-height: 3.5rem; padding: var(--s2) var(--s4); border: 1px solid var(--line); background: var(--panel-solid); clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px)); }
 .fx-last > .lab { font: 600 var(--fs-label) var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--muted); }
 .fx-last-text { flex: 1; min-width: 0; overflow-wrap: anywhere; color: var(--muted); }
