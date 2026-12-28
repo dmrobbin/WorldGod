@@ -1138,7 +1138,7 @@ def _run_summary(world, record: dict, person_id: str) -> dict | None:
 def tree_view(player_id: str) -> dict:
     """The skill screen's data for a player's character: the family's spine, the character's class branch, and what
     the character has learned. Empty if the player has no character in play."""
-    from . import skilltree
+    from . import skilltree, spells as spells_mod
     world, content = current()
     person_id = _state["characters"].get(player_id)
     if world is None or person_id not in world.npcs:
@@ -1152,7 +1152,8 @@ def tree_view(player_id: str) -> dict:
              for n in skilltree.spine(content, family)]
     branch = skilltree.annotate(world, content, person, skilltree.class_branch(content, person.cls))
     return {"tree": {"family": family, "spine": spine, "branch": branch, "other": skilltree.other_lines(world, content, person),
-                     "progress": skilltree.progress(person)}}
+                     "progress": skilltree.progress(person), "spells": skilltree.spell_book(world, content, person),
+                     "has_spell_book": spells_mod.has_spell_book(content, person)}}
 
 
 def class_view(player_id: str) -> dict:

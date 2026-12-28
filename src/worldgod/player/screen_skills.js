@@ -33,14 +33,32 @@
       : nodeHtml(r.nodes[0])).join('');
     return '<details class="cluster"' + (cluster.open ? ' open' : '') + '><summary>' + esc(cluster.label) + '</summary>' + body + '</details>';
   }
+  // The spells the character knows, in the rows of the skill list: the level each is cast at, its name and whether it can be cast now (and why not), its line and mana, and what it does.
+  // A character with no Spell book skill, no spells and no picks has no section.
+  function spellNodeHtml(s) {
+    const tag = s.castable ? WG.tag('Castable', 'done') : WG.tag('Cannot cast', 'dim');
+    const note = !s.castable ? '<span class="needs unmet">' + esc(s.reason) + '</span>'
+      : s.other_line ? '<span class="needs">Kept from another line. Still castable.</span>' : '';
+    return '<div class="node ' + (s.castable ? 'learned' : 'locked unmet') + '"><span class="mk" aria-hidden="true">' + (s.castable ? '✓' : ' ') + '</span>' +
+      '<span class="lv">' + esc(s.level) + '</span><span class="nm">' + esc(s.label) + ' ' + tag +
+      '<span class="meta">spell · ' + esc(s.line_label) + ' · ' + esc(s.mp) + ' MP</span>' +
+      (s.description ? '<span class="desc">' + esc(s.description) + '</span>' : '') + note + '</span></div>';
+  }
+  function spellsHtml(t) {
+    const spells = t.spells || [], picks = t.progress.spell_picks || 0;
+    if (!spells.length && !picks && !t.has_spell_book) return '';
+    const waiting = picks ? '<div class="window-body"><p><strong>' + picks + (picks === 1 ? ' spell pick' : ' spell picks') + ' waiting.</strong> Choose ' + (picks === 1 ? 'it' : 'them') + ' from the prompt on the Main screen.</p></div>' : '';
+    const none = spells.length ? '' : '<div class="window-body"><p class="hint">You know no spells yet. A spell book from your Bag (I) teaches one when read' + (t.has_spell_book ? '' : '; casting needs a Spell book skill') + '.</p></div>';
+    return '<h3 class="cmd-group-t">Spells · ' + spells.length + ' known</h3>' + waiting + none + spells.map(spellNodeHtml).join('');
+  }
   async function loadTree() {
     let j;
     try { j = await WG.get('/api/player/tree?player=' + WG.PLAYER); } catch (error) { return; }
     if (!j.tree) { $('tree').innerHTML = '<div class="window-body">' + WG.empty('No skills to show', 'Create a character to see its skill tree.') + '</div>'; return; }
     const t = j.tree, p = t.progress;
     $('treeHint').textContent = WG.isMonster() ? 'The skills of each stage you have been through, and of the one ahead. A skill is learned at its level; those of the next stage come when you evolve.' : 'Levels are grouped in tens for now. A group opens once its first skill is learned.';
-    $('tree').innerHTML = '<div class="window-body"><p><strong>' + esc(t.branch.label) + '</strong> · learned ' + p.skills.length + ' skills' +
-      (p.spell_picks ? ' · ' + p.spell_picks + ' spell pick(s) to spend' : '') + '</p></div>' +
+    $('tree').innerHTML = '<div class="window-body"><p><strong>' + esc(t.branch.label) + '</strong> · learned ' + p.skills.length + ' skills</p></div>' +
+      spellsHtml(t) +
       (t.spine.length ? '<h3 class="cmd-group-t">Shared ' + esc(t.family) + ' skills</h3>' + t.spine.map(nodeHtml).join('') : '') +
       '<h3 class="cmd-group-t">' + esc(t.branch.label) + '</h3>' + t.branch.clusters.map(clusterHtml).join('') + otherHtml(t.other);
   }

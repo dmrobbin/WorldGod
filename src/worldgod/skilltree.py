@@ -142,3 +142,22 @@ def annotate(world, content, person, branch: dict) -> dict:
         opened = any(n["status"] == "learned" for n in nodes)
         clusters.append({**cluster, "open": opened or any(n["status"] == "available" for n in nodes), "nodes": nodes})
     return {**branch, "clusters": clusters}
+
+
+def spell_book(world, content, person) -> list[dict]:
+    """The spells the person knows, for the Skills window's Spells section: [{"id", "label", "line" (the spell list it belongs to), "line_label", "tier", "level" (the level it is cast at),
+    "mp", "description" (the fact line, ending "Costs N mana."), "castable", "reason" (why not, in words: no Spell book skill, or a level not yet reached), "other_line" (not on a list
+    this class draws on: kept from another line, and cast all the same)}]. Sorted by line (the lists of the person's class first, in its order, then the rest by name), then level."""
+    from .spells import level_needed, uncastable
+    why = uncastable(content, person)
+    lists = list(content.classes.get(person.cls, {}).get("spell_lines", []))
+    out = []
+    for spell_id in person.known_spells:
+        spec = content.spells.get(spell_id)
+        if spec is None:
+            continue
+        line = spec.get("line", "")
+        out.append({"id": spell_id, "label": spec["label"], "line": line, "line_label": title_case(line), "tier": spec.get("tier", "basic"), "level": level_needed(content, spell_id),
+                    "mp": spec.get("mp", 0), "description": spec.get("description", ""), "castable": spell_id not in why, "reason": why.get(spell_id, ""), "other_line": line not in lists})
+    out.sort(key=lambda s: (lists.index(s["line"]) if s["line"] in lists else len(lists), s["line_label"], s["level"], s["label"]))
+    return out
