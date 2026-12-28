@@ -1860,22 +1860,6 @@ final_judgment:
     spend_mp: 3
     ability_hit: final_judgment
   target: hostile_in_region
-sword_strike:
-  label: used sword strike on {target}
-  tags:
-  - hunt
-  - raid
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: sword_strike
-    mp: 3
-  effects:
-    spend_mp: 3
-    ability_hit: sword_strike
-  target: hostile_in_region
 pike_thrust:
   label: used pike thrust on {target}
   tags:
@@ -1907,102 +1891,6 @@ pike_stab:
   effects:
     spend_mp: 2
     ability_hit: pike_stab
-  target: hostile_in_region
-brawlers_shove:
-  label: used brawler's shove on {target}
-  tags:
-  - hunt
-  - raid
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: brawlers_shove
-    mp: 2
-  effects:
-    spend_mp: 2
-    ability_hit: brawlers_shove
-  target: hostile_in_region
-brawlers_crushing_shove:
-  label: used brawler's crushing shove on {target}
-  tags:
-  - hunt
-  - raid
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: brawlers_crushing_shove
-    mp: 4
-  effects:
-    spend_mp: 4
-    ability_hit: brawlers_crushing_shove
-  target: hostile_in_region
-skirmishers_cut:
-  label: used skirmisher's cut on {target}
-  tags:
-  - hunt
-  - raid
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: skirmishers_cut
-    mp: 2
-  effects:
-    spend_mp: 2
-    ability_hit: skirmishers_cut
-  target: hostile_in_region
-skirmishers_ambush:
-  label: used skirmisher's ambush on {target}
-  tags:
-  - hunt
-  - raid
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: skirmishers_ambush
-    mp: 3
-  effects:
-    spend_mp: 3
-    ability_hit: skirmishers_ambush
-  target: hostile_in_region
-duellists_thrust:
-  label: used duellist's thrust on {target}
-  tags:
-  - hunt
-  - raid
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: duellists_thrust
-    mp: 2
-  effects:
-    spend_mp: 2
-    ability_hit: duellists_thrust
-  target: hostile_in_region
-stranglehold:
-  label: used stranglehold on {target}
-  tags:
-  - hunt
-  - raid
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: stranglehold
-    mp: 3
-  effects:
-    spend_mp: 3
-    ability_hit: garrote
   target: hostile_in_region
 reavers_cut:
   label: used reaver's cut on {target}
@@ -2068,38 +1956,6 @@ shield_rush:
     spend_mp: 3
     ability_hit: shield_rush
   target: hostile_in_region
-blademasters_strike:
-  label: used blademaster's strike on {target}
-  tags:
-  - hunt
-  - raid
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: blademasters_strike
-    mp: 4
-  effects:
-    spend_mp: 4
-    ability_hit: blademasters_strike
-  target: hostile_in_region
-blade_storm:
-  label: used blade storm on {target}
-  tags:
-  - hunt
-  - raid
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: blade_storm
-    mp: 3
-  effects:
-    spend_mp: 3
-    ability_hit: blade_storm
-  target: hostile_in_region
 halberd_thrust:
   label: used halberd thrust on {target}
   tags:
@@ -2115,86 +1971,6 @@ halberd_thrust:
   effects:
     spend_mp: 2
     ability_hit: halberd_thrust
-  target: hostile_in_region
-juggernauts_smash:
-  label: used juggernaut's smash on {target}
-  tags:
-  - hunt
-  - raid
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: juggernauts_smash
-    mp: 3
-  effects:
-    spend_mp: 3
-    ability_hit: juggernauts_smash
-  target: hostile_in_region
-ground_shaker:
-  label: used ground shaker on {target}
-  tags:
-  - hunt
-  - raid
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: ground_shaker
-    mp: 2
-  effects:
-    spend_mp: 2
-    ability_hit: ground_shaker
-  target: hostile_in_region
-stalkers_mark:
-  label: used stalker's mark on {target}
-  tags:
-  - hunt
-  - raid
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: stalkers_mark
-    mp: 6
-  effects:
-    spend_mp: 6
-    ability_hit: stalkers_mark
-  target: hostile_in_region
-hidden_blade:
-  label: used hidden blade on {target}
-  tags:
-  - hunt
-  - raid
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: hidden_blade
-    mp: 2
-  effects:
-    spend_mp: 2
-    ability_hit: hidden_blade
-  target: hostile_in_region
-feint:
-  label: used feint on {target}
-  tags:
-  - hunt
-  - raid
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: feint
-    mp: 2
-  effects:
-    spend_mp: 2
-    ability_hit: feint
   target: hostile_in_region
 marauders_blow:
   label: used marauder's blow on {target}
@@ -2259,86 +2035,6 @@ bulwark_charge:
   effects:
     spend_mp: 3
     ability_hit: bulwark_charge
-  target: hostile_in_region
-warlords_cleave:
-  label: used warlord's cleave on {target}
-  tags:
-  - hunt
-  - raid
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: warlords_cleave
-    mp: 4
-  effects:
-    spend_mp: 4
-    ability_hit: warlords_cleave
-  target: hostile_in_region
-warlords_storm:
-  label: used warlord's storm on {target}
-  tags:
-  - hunt
-  - raid
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: warlords_storm
-    mp: 2
-  effects:
-    spend_mp: 2
-    ability_hit: warlords_storm
-  target: hostile_in_region
-titans_fall:
-  label: used titan's fall on {target}
-  tags:
-  - hunt
-  - raid
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: titans_fall
-    mp: 4
-  effects:
-    spend_mp: 4
-    ability_hit: titans_fall
-  target: hostile_in_region
-titans_crush:
-  label: used titan's crush on {target}
-  tags:
-  - hunt
-  - raid
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: titans_crush
-    mp: 3
-  effects:
-    spend_mp: 3
-    ability_hit: titans_crush
-  target: hostile_in_region
-death_mark:
-  label: used death mark on {target}
-  tags:
-  - hunt
-  - raid
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: death_mark
-    mp: 6
-  effects:
-    spend_mp: 6
-    ability_hit: death_mark
   target: hostile_in_region
 bastion_crush:
   label: used bastion crush on {target}
@@ -2855,7 +2551,7 @@ mound_shove:
     mp: 2
   effects:
     spend_mp: 2
-    ability_hit: shove
+    ability_hit: brute_shove
   target: hostile_in_region
 cave_in:
   label: used cave-in on {target}
@@ -2989,7 +2685,7 @@ zombie_drag:
     mp: 2
   effects:
     spend_mp: 2
-    ability_hit: shove
+    ability_hit: brute_shove
   target: hostile_in_region
 rot_cloud:
   label: used rot cloud on {target}
@@ -3181,7 +2877,7 @@ bully_shove:
     mp: 2
   effects:
     spend_mp: 2
-    ability_hit: shove
+    ability_hit: brute_shove
   target: hostile_in_region
 spring:
   label: used spring on {target}
@@ -3475,7 +3171,7 @@ scout_bite:
     mp: 3
   effects:
     spend_mp: 3
-    ability_hit: ambush
+    ability_hit: scout_bite
   target: hostile_in_region
 scout_lunge:
   label: used scout lunge on {target}
@@ -4637,9 +4333,9 @@ armed_shove:
     mp: 2
   effects:
     spend_mp: 2
-    ability_hit: shove
+    ability_hit: brute_shove
   target: hostile_in_region
-called_shot:
+armed_called_shot:
   label: used called shot on {target}
   tags:
   - hunt
@@ -4648,11 +4344,11 @@ called_shot:
     knowledge: 0.3
   risk: 0.3
   requires:
-    skill: called_shot
+    skill: armed_called_shot
     mp: 4
   effects:
     spend_mp: 4
-    ability_hit: called_shot
+    ability_hit: armed_called_shot
   target: hostile_in_region
 slugger_haymaker:
   label: used haymaker on {target}
@@ -4667,7 +4363,7 @@ slugger_haymaker:
     mp: 4
   effects:
     spend_mp: 4
-    ability_hit: haymaker
+    ability_hit: slugger_haymaker
   target: hostile_in_region
 staff_whirl:
   label: used staff whirl on {target}
@@ -5523,4 +5219,1444 @@ absolute_command:
   effects:
     spend_mp: 40
     ability_hit: absolute_command
+  target: hostile_in_region
+sword_strike:
+  label: used sword strike on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: sword_strike
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: sword_strike
+  target: hostile_in_region
+guard_break:
+  label: used guard break on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: guard_break
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: guard_break
+  target: hostile_in_region
+rallying_cry:
+  label: used rallying cry on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: rallying_cry
+    mp: 5
+  effects:
+    spend_mp: 5
+    ability_hit: rallying_cry
+  target: hostile_in_region
+cleave:
+  label: used cleave on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: cleave
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: cleave
+  target: hostile_in_region
+second_wind:
+  label: used second wind on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: second_wind
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: second_wind
+  target: hostile_in_region
+twin_cuts:
+  label: used twin cuts on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: twin_cuts
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: twin_cuts
+  target: hostile_in_region
+dancing_blades:
+  label: used dancing blades on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: dancing_blades
+    mp: 5
+  effects:
+    spend_mp: 5
+    ability_hit: dancing_blades
+  target: hostile_in_region
+blade_waltz:
+  label: used blade waltz on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: blade_waltz
+    mp: 5
+  effects:
+    spend_mp: 5
+    ability_hit: blade_waltz
+  target: hostile_in_region
+blademasters_strike:
+  label: used blademaster's strike on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: blademasters_strike
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: blademasters_strike
+  target: hostile_in_region
+riposte_stance:
+  label: used riposte stance on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: riposte_stance
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: riposte_stance
+  target: hostile_in_region
+blade_storm:
+  label: used blade storm on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: blade_storm
+    mp: 6
+  effects:
+    spend_mp: 6
+    ability_hit: blade_storm
+  target: hostile_in_region
+crushing_blow:
+  label: used crushing blow on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: crushing_blow
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: crushing_blow
+  target: hostile_in_region
+sunder:
+  label: used sunder on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: sunder
+    mp: 5
+  effects:
+    spend_mp: 5
+    ability_hit: sunder
+  target: hostile_in_region
+earthsplitter:
+  label: used earthsplitter on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: earthsplitter
+    mp: 7
+  effects:
+    spend_mp: 7
+    ability_hit: earthsplitter
+  target: hostile_in_region
+flash_step:
+  label: used flash step on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: flash_step
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: flash_step
+  target: hostile_in_region
+petal_storm:
+  label: used petal storm on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: petal_storm
+    mp: 8
+  effects:
+    spend_mp: 8
+    ability_hit: petal_storm
+  target: hostile_in_region
+blade_harmony:
+  label: used blade harmony on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: blade_harmony
+    mp: 10
+  effects:
+    spend_mp: 10
+    ability_hit: blade_harmony
+  target: hostile_in_region
+thousand_cuts:
+  label: used thousand cuts on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: thousand_cuts
+    mp: 30
+  effects:
+    spend_mp: 30
+    ability_hit: thousand_cuts
+  target: hostile_in_region
+warlords_cleave:
+  label: used warlord's cleave on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: warlords_cleave
+    mp: 5
+  effects:
+    spend_mp: 5
+    ability_hit: warlords_cleave
+  target: hostile_in_region
+war_cry:
+  label: used war cry on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: war_cry
+    mp: 8
+  effects:
+    spend_mp: 8
+    ability_hit: war_cry
+  target: hostile_in_region
+press_the_attack:
+  label: used press the attack on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: press_the_attack
+    mp: 6
+  effects:
+    spend_mp: 6
+    ability_hit: press_the_attack
+  target: hostile_in_region
+warlords_storm:
+  label: used warlord's storm on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: warlords_storm
+    mp: 30
+  effects:
+    spend_mp: 30
+    ability_hit: warlords_storm
+  target: hostile_in_region
+ruin:
+  label: used ruin on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: ruin
+    mp: 5
+  effects:
+    spend_mp: 5
+    ability_hit: ruin
+  target: hostile_in_region
+shatter_guard:
+  label: used shatter guard on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: shatter_guard
+    mp: 8
+  effects:
+    spend_mp: 8
+    ability_hit: shatter_guard
+  target: hostile_in_region
+wrath:
+  label: used wrath on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: wrath
+    mp: 6
+  effects:
+    spend_mp: 6
+    ability_hit: wrath
+  target: hostile_in_region
+world_breaker:
+  label: used world breaker on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: world_breaker
+    mp: 30
+  effects:
+    spend_mp: 30
+    ability_hit: world_breaker
+  target: hostile_in_region
+quick_stab:
+  label: used quick stab on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: quick_stab
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: quick_stab
+  target: hostile_in_region
+dirty_trick:
+  label: used dirty trick on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: dirty_trick
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: dirty_trick
+  target: hostile_in_region
+ambush:
+  label: used ambush on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: ambush
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: ambush
+  target: hostile_in_region
+envenom:
+  label: used envenom on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: envenom
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: envenom
+  target: hostile_in_region
+stranglehold:
+  label: used stranglehold on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: stranglehold
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: stranglehold
+  target: hostile_in_region
+fade:
+  label: used fade on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: fade
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: fade
+  target: hostile_in_region
+stalkers_mark:
+  label: used stalker's mark on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: stalkers_mark
+    mp: 5
+  effects:
+    spend_mp: 5
+    ability_hit: stalkers_mark
+  target: hostile_in_region
+hidden_blade:
+  label: used hidden blade on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: hidden_blade
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: hidden_blade
+  target: hostile_in_region
+lunge:
+  label: used lunge on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: lunge
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: lunge
+  target: hostile_in_region
+feint:
+  label: used feint on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: feint
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: feint
+  target: hostile_in_region
+flurry_of_thrusts:
+  label: used flurry of thrusts on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: flurry_of_thrusts
+    mp: 6
+  effects:
+    spend_mp: 6
+    ability_hit: flurry_of_thrusts
+  target: hostile_in_region
+aimed_shot:
+  label: used aimed shot on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: aimed_shot
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: aimed_shot
+  target: hostile_in_region
+pinning_shot:
+  label: used pinning shot on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: pinning_shot
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: pinning_shot
+  target: hostile_in_region
+volley:
+  label: used volley on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: volley
+    mp: 6
+  effects:
+    spend_mp: 6
+    ability_hit: volley
+  target: hostile_in_region
+shadow_strike:
+  label: used shadow strike on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: shadow_strike
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: shadow_strike
+  target: hostile_in_region
+smoke_veil:
+  label: used smoke veil on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: smoke_veil
+    mp: 8
+  effects:
+    spend_mp: 8
+    ability_hit: smoke_veil
+  target: hostile_in_region
+shadow_dance:
+  label: used shadow dance on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: shadow_dance
+    mp: 8
+  effects:
+    spend_mp: 8
+    ability_hit: shadow_dance
+  target: hostile_in_region
+death_mark:
+  label: used death mark on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: death_mark
+    mp: 30
+  effects:
+    spend_mp: 30
+    ability_hit: death_mark
+  target: hostile_in_region
+perfect_thrust:
+  label: used perfect thrust on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: perfect_thrust
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: perfect_thrust
+  target: hostile_in_region
+disarm:
+  label: used disarm on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: disarm
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: disarm
+  target: hostile_in_region
+bladework:
+  label: used bladework on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: bladework
+    mp: 5
+  effects:
+    spend_mp: 5
+    ability_hit: bladework
+  target: hostile_in_region
+perfect_duel:
+  label: used perfect duel on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: perfect_duel
+    mp: 30
+  effects:
+    spend_mp: 30
+    ability_hit: perfect_duel
+  target: hostile_in_region
+piercing_arrow:
+  label: used piercing arrow on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: piercing_arrow
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: piercing_arrow
+  target: hostile_in_region
+rain_of_arrows:
+  label: used rain of arrows on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: rain_of_arrows
+    mp: 7
+  effects:
+    spend_mp: 7
+    ability_hit: rain_of_arrows
+  target: hostile_in_region
+steady_breath:
+  label: used steady breath on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: steady_breath
+    mp: 6
+  effects:
+    spend_mp: 6
+    ability_hit: steady_breath
+  target: hostile_in_region
+one_shot:
+  label: used one shot on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: one_shot
+    mp: 30
+  effects:
+    spend_mp: 30
+    ability_hit: one_shot
+  target: hostile_in_region
+power_shot:
+  label: used power shot on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: power_shot
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: power_shot
+  target: hostile_in_region
+crippling_shot:
+  label: used crippling shot on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: crippling_shot
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: crippling_shot
+  target: hostile_in_region
+double_shot:
+  label: used double shot on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: double_shot
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: double_shot
+  target: hostile_in_region
+tether_shot:
+  label: used tether shot on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: tether_shot
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: tether_shot
+  target: hostile_in_region
+covering_fire:
+  label: used covering fire on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: covering_fire
+    mp: 5
+  effects:
+    spend_mp: 5
+    ability_hit: covering_fire
+  target: hostile_in_region
+called_shot:
+  label: used called shot on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: called_shot
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: called_shot
+  target: hostile_in_region
+headshot:
+  label: used headshot on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: headshot
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: headshot
+  target: hostile_in_region
+hawks_gaze:
+  label: used hawk's gaze on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: hawks_gaze
+    mp: 5
+  effects:
+    spend_mp: 5
+    ability_hit: hawks_gaze
+  target: hostile_in_region
+arrow_hail:
+  label: used arrow hail on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: arrow_hail
+    mp: 5
+  effects:
+    spend_mp: 5
+    ability_hit: arrow_hail
+  target: hostile_in_region
+fire_arrows:
+  label: used fire arrows on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: fire_arrows
+    mp: 6
+  effects:
+    spend_mp: 6
+    ability_hit: fire_arrows
+  target: hostile_in_region
+suppressing_fire:
+  label: used suppressing fire on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: suppressing_fire
+    mp: 7
+  effects:
+    spend_mp: 7
+    ability_hit: suppressing_fire
+  target: hostile_in_region
+kill_shot:
+  label: used kill shot on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: kill_shot
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: kill_shot
+  target: hostile_in_region
+marked_for_death:
+  label: used marked for death on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: marked_for_death
+    mp: 6
+  effects:
+    spend_mp: 6
+    ability_hit: marked_for_death
+  target: hostile_in_region
+bullseye:
+  label: used bullseye on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: bullseye
+    mp: 6
+  effects:
+    spend_mp: 6
+    ability_hit: bullseye
+  target: hostile_in_region
+perfect_shot:
+  label: used perfect shot on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: perfect_shot
+    mp: 30
+  effects:
+    spend_mp: 30
+    ability_hit: perfect_shot
+  target: hostile_in_region
+storm_of_arrows:
+  label: used storm of arrows on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: storm_of_arrows
+    mp: 6
+  effects:
+    spend_mp: 6
+    ability_hit: storm_of_arrows
+  target: hostile_in_region
+burning_rain:
+  label: used burning rain on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: burning_rain
+    mp: 8
+  effects:
+    spend_mp: 8
+    ability_hit: burning_rain
+  target: hostile_in_region
+hail_of_steel:
+  label: used hail of steel on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: hail_of_steel
+    mp: 8
+  effects:
+    spend_mp: 8
+    ability_hit: hail_of_steel
+  target: hostile_in_region
+blot_out_the_sun:
+  label: used blot out the sun on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: blot_out_the_sun
+    mp: 30
+  effects:
+    spend_mp: 30
+    ability_hit: blot_out_the_sun
+  target: hostile_in_region
+jab:
+  label: used jab on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: jab
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: jab
+  target: hostile_in_region
+haymaker:
+  label: used haymaker on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: haymaker
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: haymaker
+  target: hostile_in_region
+body_blow:
+  label: used body blow on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: body_blow
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: body_blow
+  target: hostile_in_region
+shove:
+  label: used shove on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: shove
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: shove
+  target: hostile_in_region
+catch_your_breath:
+  label: used catch your breath on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: catch_your_breath
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: catch_your_breath
+  target: hostile_in_region
+juggernauts_smash:
+  label: used juggernaut's smash on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: juggernauts_smash
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: juggernauts_smash
+  target: hostile_in_region
+ground_shaker:
+  label: used ground shaker on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: ground_shaker
+    mp: 5
+  effects:
+    spend_mp: 5
+    ability_hit: ground_shaker
+  target: hostile_in_region
+bull_rush:
+  label: used bull rush on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: bull_rush
+    mp: 5
+  effects:
+    spend_mp: 5
+    ability_hit: bull_rush
+  target: hostile_in_region
+titans_crush:
+  label: used titan's crush on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: titans_crush
+    mp: 5
+  effects:
+    spend_mp: 5
+    ability_hit: titans_crush
+  target: hostile_in_region
+seismic_slam:
+  label: used seismic slam on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: seismic_slam
+    mp: 8
+  effects:
+    spend_mp: 8
+    ability_hit: seismic_slam
+  target: hostile_in_region
+stone_body:
+  label: used stone body on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: stone_body
+    mp: 6
+  effects:
+    spend_mp: 6
+    ability_hit: stone_body
+  target: hostile_in_region
+titans_fall:
+  label: used titan's fall on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: titans_fall
+    mp: 30
+  effects:
+    spend_mp: 30
+    ability_hit: titans_fall
+  target: hostile_in_region
+flurry_of_blows:
+  label: used flurry of blows on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: flurry_of_blows
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: flurry_of_blows
+  target: hostile_in_region
+pressure_point:
+  label: used pressure point on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: pressure_point
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: pressure_point
+  target: hostile_in_region
+hundred_fists:
+  label: used hundred fists on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: hundred_fists
+    mp: 7
+  effects:
+    spend_mp: 7
+    ability_hit: hundred_fists
+  target: hostile_in_region
+palm_strike:
+  label: used palm strike on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: palm_strike
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: palm_strike
+  target: hostile_in_region
+stunning_fist:
+  label: used stunning fist on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: stunning_fist
+    mp: 5
+  effects:
+    spend_mp: 5
+    ability_hit: stunning_fist
+  target: hostile_in_region
+ki_surge:
+  label: used ki surge on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: ki_surge
+    mp: 6
+  effects:
+    spend_mp: 6
+    ability_hit: ki_surge
+  target: hostile_in_region
+thousand_palms:
+  label: used thousand palms on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: thousand_palms
+    mp: 30
+  effects:
+    spend_mp: 30
+    ability_hit: thousand_palms
   target: hostile_in_region

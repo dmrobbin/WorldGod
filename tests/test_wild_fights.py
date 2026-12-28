@@ -26,8 +26,11 @@ def world(content):
     return build_world(content, "wildfights")
 
 
-def _hero(world, content, level=3, cls="fighter", pid="p1-character-x", player="p1"):
-    person, _ = creation.make_into(world, content, {"name": "Tess", "classes": [cls], "level": level}, pid, "capital", player_id=player)
+def _hero(world, content, level=3, cls="fighter", pid="p1-character-x", player="p1", gear=None):
+    spec = {"name": "Tess", "classes": [cls], "level": level}
+    if gear:
+        spec["gear"] = gear
+    person, _ = creation.make_into(world, content, spec, pid, "capital", player_id=player)
     return person
 
 
@@ -524,8 +527,10 @@ def test_a_loss_leaves_nothing_in_the_pack_and_the_line_that_won_grows(world, co
 
 def test_a_wild_fight_writes_the_bestiary_and_a_second_and_third_teach_speed_and_what_it_wears(world, content):
     from worldgod import lore
-    hero = _hero(world, content, level=25)   # G12 T6: the adder poisons now, a level 15 fighter alone could lose
+    # G12 T6: the adder poisons now, a level 15 fighter alone could lose. (T17: the hero holds a sword; unarmed, the Fighter's weapon skills are locked and its mana goes on Rallying Cry)
+    hero = _hero(world, content, level=25, gear=[{"category": "martial_weapon", "material": "iron", "grade": "E"}])
     for n in range(3):
+        hero.hp = -1.0   # (whole again before each fight: what is tested is the record, not whether the poison of three adders in a row wears the hero down)
         _settled_fight = __import__("worldgod.encounters", fromlist=["settle"]).settle
         _settled_fight(world, content, hero, {"kind": "adder", "name": "Adder", "label": "Adder", "rating": "D", "level": 6, "pace": 1.0, "surprise": False,
                                               "band": "mid", "warning": ""}, random.Random(f"b{n}"), "{name} meets a {foe}.")
@@ -600,8 +605,9 @@ def test_a_line_growing_bold_is_talked_of_only_where_a_player_is_in_the_world(co
 
 def test_a_companion_standing_here_fights_beside_the_character_the_foe_is_met_at_the_partys_top_level_and_both_earn_experience(world, content, xp_paid):
     from worldgod import encounters, party
-    hero = _hero(world, content, level=2)
-    mate = _hero(world, content, level=9, cls="rogue", pid="mate-x", player="")
+    # (G14 T18: the Rogue's and the Fighter's skills need a weapon; both hold a sword, as the adder at the party's top level is a hard fight for two unarmed)
+    hero = _hero(world, content, level=2, gear=[{"category": "martial_weapon", "material": "iron", "grade": "E"}])
+    mate = _hero(world, content, level=9, cls="rogue", pid="mate-x", player="", gear=[{"category": "martial_weapon", "material": "iron", "grade": "E"}])
     mate.controlled_by = ""
     gate_place = next(p for p in world.sites[CAPITAL].places if world.places[p].kind == "gate")
     for person in (hero, mate):

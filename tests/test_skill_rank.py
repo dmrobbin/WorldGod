@@ -78,10 +78,10 @@ def test_a_human_with_two_classes_sorts_advanced_before_basic_and_higher_levels_
     view = _wait_view(world, hero)
     tier = {"basic": 1, "advanced": 2, "epic": 3}
     strike = _row(view["abilities"], "blademasters_strike")
-    assert strike["source"] == "class" and strike["from"] == "Blademaster" and strike["rank"] == "Advanced" and strike["learned_level"] == 20
-    assert strike["rank_order"] == tier[content.classes["blademaster"]["tier"]] * 1000 + 20
+    assert strike["source"] == "class" and strike["from"] == "Blademaster" and strike["rank"] == "Advanced" and strike["learned_level"] == 1
+    assert strike["rank_order"] == tier[content.classes["blademaster"]["tier"]] * 1000 + 1
     basic = _row(view["abilities"], "sword_strike")
-    assert basic["from"] == "Fighter" and basic["rank"] == "Basic" and basic["learned_level"] == 3 and basic["rank_order"] == 1 * 1000 + 3
+    assert basic["from"] == "Fighter" and basic["rank"] == "Basic" and basic["learned_level"] == 1 and basic["rank_order"] == 1 * 1000 + 1
     ordered = sorted(view["abilities"], key=lambda r: -r["rank_order"])
     assert [r["id"] for r in ordered].index("blademasters_strike") < [r["id"] for r in ordered].index("sword_strike")   # an advanced class's skill before a basic one's
     assert all(set(r) >= {"source", "from", "rank", "rank_order", "learned_level"} for r in view["abilities"])
@@ -90,15 +90,15 @@ def test_a_human_with_two_classes_sorts_advanced_before_basic_and_higher_levels_
 def test_within_one_class_the_higher_level_comes_first(content):
     world, hero = _human(content, skills=["blademasters_strike", "blade_storm"])
     rows = {r["id"]: r for r in _wait_view(world, hero)["abilities"]}
-    assert rows["blade_storm"]["learned_level"] == 27 and rows["blademasters_strike"]["learned_level"] == 20
+    assert rows["blade_storm"]["learned_level"] == 30 and rows["blademasters_strike"]["learned_level"] == 1
     assert rows["blade_storm"]["rank_order"] > rows["blademasters_strike"]["rank_order"]
 
 
 def test_two_skills_on_one_move_are_one_row_that_carries_the_skill_learned_last(content):
     content.skills["sword_strike"]["ability"] = content.skills["blade_storm"]["ability"] = "power_strike"   # class skills have a move each now (F4); put two on one to test the merge
-    world, hero = _human(content, skills=["sword_strike", "blade_storm"])   # both give power_strike: the fighter's at 3, the blademaster's at 27
+    world, hero = _human(content, skills=["sword_strike", "blade_storm"])   # both give power_strike: the fighter's at 1, the blademaster's at 30
     rows = [r for r in _wait_view(world, hero)["abilities"] if r["id"] == "power_strike"]
-    assert len(rows) == 1 and rows[0]["from"] == "Blademaster" and rows[0]["learned_level"] == 27 and rows[0]["rank"] == "Advanced"
+    assert len(rows) == 1 and rows[0]["from"] == "Blademaster" and rows[0]["learned_level"] == 30 and rows[0]["rank"] == "Advanced"
     assert rows[0]["label"] == "Blade Storm"   # named as before (K1)
 
 
@@ -133,13 +133,13 @@ def test_spells_and_scrolls_have_their_own_source_and_scrolls_sort_last(content)
 
 
 def test_passives_are_listed_apart_with_their_source_and_rank(content):
-    world, hero = _human(content, skills=["sword_strike", "swordsmans_drill", "blademasters_strike"])
+    world, hero = _human(content, skills=["sword_strike", "fighters_drill", "blademasters_strike"])
     view = _wait_view(world, hero)
     ids = [p["id"] for p in view["passives"]]
-    assert "swordsmans_drill" in ids and "sword_strike" not in ids and "blademasters_strike" not in ids   # an active is not a passive
-    drill = next(p for p in view["passives"] if p["id"] == "swordsmans_drill")
+    assert "fighters_drill" in ids and "sword_strike" not in ids and "blademasters_strike" not in ids   # an active is not a passive
+    drill = next(p for p in view["passives"] if p["id"] == "fighters_drill")
     assert drill["source"] == "class" and drill["from"] == "Fighter" and drill["rank"] == "Basic" and drill["on"] is True
-    assert drill["text"] == content.skills["swordsmans_drill"]["description"] and drill["label"] == content.skills["swordsmans_drill"]["label"]
+    assert drill["text"] == content.skills["fighters_drill"]["description"] and drill["label"] == content.skills["fighters_drill"]["label"]
     assert [p["rank_order"] for p in view["passives"]] == sorted((p["rank_order"] for p in view["passives"]), reverse=True)
 
 

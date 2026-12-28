@@ -784,7 +784,7 @@ lines:
         label: Mound Shove
         kind: active
         action: mound_shove
-        ability: shove
+        ability: brute_shove
         mp: 2
         gear: any
         description: Hits one enemy for bludgeoning damage based on 0.8x Strength. The target is stunned and loses their next turn. Costs 2 mana.
@@ -976,7 +976,7 @@ lines:
         label: Zombie Drag
         kind: active
         action: zombie_drag
-        ability: shove
+        ability: brute_shove
         mp: 2
         gear: any
         description: Hits one enemy for bludgeoning damage based on 0.8x Strength. The target is stunned and loses their next turn. Costs 2 mana.
@@ -1247,7 +1247,7 @@ lines:
         label: Bully Shove
         kind: active
         action: bully_shove
-        ability: shove
+        ability: brute_shove
         mp: 2
         gear: any
         description: Hits one enemy for bludgeoning damage based on 0.8x Strength. The target is stunned and loses their next turn. Costs 2 mana.
@@ -1691,7 +1691,7 @@ lines:
         label: Scout Bite
         kind: active
         action: scout_bite
-        ability: ambush
+        ability: scout_bite
         mp: 3
         gear: any
         description: Hits one enemy for piercing damage based on 1.4x Dexterity. The target bleeds for 3 damage a turn for 2 turns. Costs 3 mana.
@@ -2172,7 +2172,7 @@ lines:
         label: Shove
         kind: active
         action: armed_shove
-        ability: shove
+        ability: brute_shove
         mp: 2
         gear: any
         description: "Hits one enemy for bludgeoning damage based on 0.8x Strength. The target is stunned and loses their next turn. Costs 2 mana."
@@ -2201,12 +2201,12 @@ lines:
         STR: 1
         CON: 1
       skills:
-      - id: called_shot
+      - id: armed_called_shot
         label: Called Shot
         kind: active
         signature: true
-        action: called_shot
-        ability: called_shot
+        action: armed_called_shot
+        ability: armed_called_shot
         mp: 4
         gear: any
         description: "Hits one enemy for bludgeoning damage based on 1.4x Strength. The target is marked: the next hit within 2 turns deals 35% more damage. Costs 4 mana."
@@ -2214,7 +2214,7 @@ lines:
         label: Haymaker
         kind: active
         action: slugger_haymaker
-        ability: haymaker
+        ability: slugger_haymaker
         mp: 4
         upgrade_of: armed_shove
         gear: any
@@ -2252,7 +2252,7 @@ lines:
           STR: 30
           DEX: 28
         skills:
-        - called_shot
+        - armed_called_shot
         age: 8
       essence: 90
       growth:

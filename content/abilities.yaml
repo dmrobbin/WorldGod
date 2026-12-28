@@ -114,7 +114,7 @@ abilities:
     mp: 2
     effects: []
     type: piercing
-  shove:
+  brute_shove:
     description: "Hits one enemy for bludgeoning damage based on 0.8x Strength. The target is stunned and loses their next turn. Costs 2 mana."
     label: Shove
     kind: damage
@@ -136,18 +136,6 @@ abilities:
     mp: 4
     effects:
     - status: stun
-      turns: 2
-    type: bludgeoning
-  dirty_trick:
-    description: "Hits one enemy for bludgeoning damage based on 0.9x Dexterity. The target is blinded for 2 turns and misses more often. Costs 2 mana."
-    label: Dirty Trick
-    kind: damage
-    stat: DEX
-    scale: 0.9
-    target: one_enemy
-    mp: 2
-    effects:
-    - status: blind
       turns: 2
     type: bludgeoning
   dissonance:
@@ -184,19 +172,6 @@ abilities:
     - status: blind
       turns: 2
     type: force
-  ambush:
-    description: "Hits one enemy for piercing damage based on 1.4x Dexterity. The target bleeds for 3 damage a turn for 2 turns. Costs 3 mana."
-    label: Ambush
-    kind: damage
-    stat: DEX
-    scale: 1.4
-    target: one_enemy
-    mp: 3
-    effects:
-    - status: bleed
-      turns: 2
-      amount: 3
-    type: piercing
   terrify:
     description: "Hits one enemy for psychic damage based on 0.6x Charisma. The target cowers and loses their next turn, but takes less damage while cowering. Costs 3 mana."
     label: Terrify
@@ -382,18 +357,6 @@ abilities:
     target: one_enemy
     mp: 4
     effects: []
-    type: bludgeoning
-  garrote:
-    description: "Hits one enemy for bludgeoning damage based on 1.2x Dexterity. The target is stunned and loses their next turn. Costs 3 mana."
-    label: Garrote
-    kind: damage
-    stat: DEX
-    scale: 1.2
-    target: one_enemy
-    mp: 3
-    effects:
-    - status: stun
-      turns: 1
     type: bludgeoning
   mark_for_death:
     description: "Hits one enemy for piercing damage based on 2.8x Dexterity. The next hit on the target within 2 turns deals 60% more damage. Costs 6 mana."
@@ -1998,7 +1961,7 @@ abilities:
     - status: slow
       turns: 2
       amount: 0.3
-  called_shot:
+  armed_called_shot:
     description: "Hits one enemy for bludgeoning damage based on 1.4x Strength. The target is marked: the next hit within 2 turns deals 35% more damage. Costs 4 mana."
     label: Called Shot
     kind: damage
@@ -2011,7 +1974,7 @@ abilities:
     - status: mark
       turns: 2
       amount: 0.35
-  haymaker:
+  slugger_haymaker:
     description: "Hits one enemy for bludgeoning damage based on 1.5x Strength. The target is stunned for 1 turn. Costs 4 mana."
     label: Haymaker
     kind: damage
@@ -2779,19 +2742,6 @@ abilities:
     mp: 4
     effects: []
     type: psychic
-  skirmishers_ambush:
-    description: "Hits one enemy for piercing damage based on 1.4x Dexterity. The target bleeds for 3 damage a turn for 2 turns. Costs 3 mana."
-    label: Skirmisher's Ambush
-    kind: damage
-    stat: DEX
-    scale: 1.4
-    target: one_enemy
-    mp: 3
-    effects:
-    - status: bleed
-      turns: 2
-      amount: 3
-    type: piercing
   benediction_rite:
     description: "Restores health to one ally equal to 2.4x Wisdom. Costs 5 mana."
     label: Benediction Rite
@@ -2810,96 +2760,6 @@ abilities:
     target: one_ally
     mp: 5
     effects: []
-  brawlers_crushing_shove:
-    description: "Hits one enemy for bludgeoning damage based on 1.2x Strength. The target is stunned and loses their next 2 turns. Costs 4 mana."
-    label: Brawler's Crushing Shove
-    kind: damage
-    stat: STR
-    scale: 1.2
-    target: one_enemy
-    mp: 4
-    effects:
-    - status: stun
-      turns: 2
-    type: bludgeoning
-  titans_fall:
-    description: "Hits one enemy for bludgeoning damage based on 1.2x Strength. The target is stunned and loses their next 2 turns. Costs 4 mana."
-    label: Titan's Fall
-    kind: damage
-    stat: STR
-    scale: 1.2
-    target: one_enemy
-    mp: 4
-    effects:
-    - status: stun
-      turns: 2
-    type: bludgeoning
-  juggernauts_smash:
-    description: "Hits one enemy for bludgeoning damage based on 1.4x Strength. Costs 3 mana."
-    label: Juggernaut's Smash
-    kind: damage
-    stat: STR
-    scale: 1.4
-    target: one_enemy
-    mp: 3
-    effects: []
-    type: bludgeoning
-  titans_crush:
-    description: "Hits one enemy for bludgeoning damage based on 1.4x Strength. Costs 3 mana."
-    label: Titan's Crush
-    kind: damage
-    stat: STR
-    scale: 1.4
-    target: one_enemy
-    mp: 3
-    effects: []
-    type: bludgeoning
-  stalkers_mark:
-    description: "Hits one enemy for piercing damage based on 2.8x Dexterity. The next hit on the target within 2 turns deals 60% more damage. Costs 6 mana."
-    label: Stalker's Mark
-    kind: damage
-    stat: DEX
-    scale: 2.8
-    target: one_enemy
-    mp: 6
-    effects:
-    - status: mark
-      turns: 2
-      amount: 0.6
-    type: piercing
-  death_mark:
-    description: "Hits one enemy for piercing damage based on 2.8x Dexterity. The next hit on the target within 2 turns deals 60% more damage. Costs 6 mana."
-    label: Death Mark
-    kind: damage
-    stat: DEX
-    scale: 2.8
-    target: one_enemy
-    mp: 6
-    effects:
-    - status: mark
-      turns: 2
-      amount: 0.6
-    type: piercing
-  blademasters_strike:
-    description: "Hits one enemy for bludgeoning damage based on 1.6x Strength. Costs 4 mana."
-    label: Blademaster's Strike
-    kind: damage
-    stat: STR
-    scale: 1.6
-    target: one_enemy
-    mp: 4
-    effects: []
-    type: bludgeoning
-  warlords_cleave:
-    description: "Hits one enemy for bludgeoning damage based on 1.6x Strength. Costs 4 mana."
-    label: Warlord's Cleave
-    kind: damage
-    stat: STR
-    scale: 1.6
-    target: one_enemy
-    mp: 4
-    effects: []
-    type: bludgeoning
   sacred_word:
     description: "Restores health to one ally equal to 2x Wisdom. Costs 3 mana."
     label: Sacred Word
@@ -2928,16 +2788,6 @@ abilities:
     mp: 2
     effects: []
     type: piercing
-  sword_strike:
-    description: "Hits one enemy for bludgeoning damage based on 1.6x Strength. Costs 3 mana."
-    label: Sword Strike
-    kind: damage
-    type: bludgeoning
-    stat: STR
-    scale: 1.6
-    target: one_enemy
-    mp: 3
-    effects: []
   marauders_blow:
     description: "Hits one enemy for bludgeoning damage based on 1.6x Strength. Costs 3 mana."
     label: Marauder's Blow
@@ -2948,68 +2798,6 @@ abilities:
     target: one_enemy
     mp: 3
     effects: []
-  blade_storm:
-    description: "Hits one enemy for bludgeoning damage based on 1.6x Strength. Costs 3 mana."
-    label: Blade Storm
-    kind: damage
-    type: bludgeoning
-    stat: STR
-    scale: 1.6
-    target: one_enemy
-    mp: 3
-    effects: []
-  duellists_thrust:
-    description: "Hits one enemy for piercing damage based on 0.9x Dexterity. The target bleeds for 2 damage a turn for 2 turns. Costs 2 mana."
-    label: Duellist's Thrust
-    kind: damage
-    type: piercing
-    stat: DEX
-    scale: 0.9
-    target: one_enemy
-    mp: 2
-    effects:
-    - status: bleed
-      turns: 2
-      amount: 2
-  skirmishers_cut:
-    description: "Hits one enemy for piercing damage based on 0.9x Dexterity. The target bleeds for 2 damage a turn for 2 turns. Costs 2 mana."
-    label: Skirmisher's Cut
-    kind: damage
-    type: piercing
-    stat: DEX
-    scale: 0.9
-    target: one_enemy
-    mp: 2
-    effects:
-    - status: bleed
-      turns: 2
-      amount: 2
-  hidden_blade:
-    description: "Hits one enemy for piercing damage based on 0.9x Dexterity. The target bleeds for 2 damage a turn for 2 turns. Costs 2 mana."
-    label: Hidden Blade
-    kind: damage
-    type: piercing
-    stat: DEX
-    scale: 0.9
-    target: one_enemy
-    mp: 2
-    effects:
-    - status: bleed
-      turns: 2
-      amount: 2
-  feint:
-    description: "Hits one enemy for piercing damage based on 0.9x Dexterity. The target bleeds for 2 damage a turn for 2 turns. Costs 2 mana."
-    label: Feint
-    kind: damage
-    type: piercing
-    stat: DEX
-    scale: 0.9
-    target: one_enemy
-    mp: 2
-    effects:
-    - status: bleed
-      turns: 2
-      amount: 2
   reavers_cut:
     description: "Hits one enemy for slashing damage based on 1x Strength. The target bleeds for 2 damage a turn for 2 turns. Costs 2 mana."
     label: Reaver's Cut
@@ -3046,40 +2834,6 @@ abilities:
     mp: 2
     effects: []
     type: slashing
-  warlords_storm:
-    description: "Hits all enemies for slashing damage based on 1x Strength. Costs 2 mana."
-    label: Warlord's Storm
-    kind: damage
-    stat: STR
-    scale: 1.0
-    target: all_enemies
-    mp: 2
-    effects: []
-    type: slashing
-  brawlers_shove:
-    description: "Hits one enemy for bludgeoning damage based on 0.8x Strength. The target is stunned and loses their next turn. Costs 2 mana."
-    label: Brawler's Shove
-    kind: damage
-    stat: STR
-    scale: 0.8
-    target: one_enemy
-    mp: 2
-    effects:
-    - status: stun
-      turns: 1
-    type: bludgeoning
-  ground_shaker:
-    description: "Hits one enemy for bludgeoning damage based on 0.8x Strength. The target is stunned and loses their next turn. Costs 2 mana."
-    label: Ground Shaker
-    kind: damage
-    stat: STR
-    scale: 0.8
-    target: one_enemy
-    mp: 2
-    effects:
-    - status: stun
-      turns: 1
-    type: bludgeoning
   sunfall:
     description: Hits all enemies for fire damage based on 5x Intelligence. Each enemy hit burns for 6 damage a turn for 4 turns. Costs 25 mana.
     label: Sunfall
@@ -3460,3 +3214,1162 @@ abilities:
     spell: true
     sure: true
     only_below: 0.5
+  sword_strike:
+    description: Hits one enemy for slashing damage equal to 150% of your basic blow. Needs a martial weapon. Costs 3 mana.
+    label: Sword Strike
+    kind: damage
+    type: slashing
+    power: 1.5
+    target: one_enemy
+    mp: 3
+    effects: []
+  guard_break:
+    description: Hits one enemy for slashing damage equal to 100% of your basic blow. The target's armour is 15% lower for 2 turns. Needs a martial weapon. Costs 3 mana.
+    label: Guard Break
+    kind: damage
+    type: slashing
+    power: 1.0
+    target: one_enemy
+    mp: 3
+    effects:
+    - status: armour_down
+      turns: 2
+      amount: 0.15
+  rallying_cry:
+    description: Gives all allies +10% attack with skills for 3 turns. Costs 5 mana.
+    label: Rallying Cry
+    kind: buff
+    type: none
+    stat: STR
+    scale: 0.3
+    target: all_allies
+    mp: 5
+    effects:
+    - status: attack_up
+      turns: 3
+      amount: 0.1
+      applies_to:
+      - skill
+  cleave:
+    description: Hits one enemy and the enemy beside it for slashing damage equal to 80% of your basic blow each. Needs a martial weapon. Costs 4 mana.
+    label: Cleave
+    kind: damage
+    type: slashing
+    power: 0.8
+    target: one_enemy
+    mp: 4
+    effects: []
+    beside: 1
+  second_wind:
+    description: Heals you for 15% of your maximum hit points, once a fight. Costs 4 mana.
+    label: Second Wind
+    kind: heal
+    type: none
+    stat: CON
+    scale: 1.0
+    target: self
+    mp: 4
+    effects: []
+    heal_share: 0.15
+    once: true
+  twin_cuts:
+    description: Hits one enemy twice for slashing damage equal to 70% of your basic blow each time. Needs a light weapon. Costs 3 mana.
+    label: Twin Cuts
+    kind: damage
+    type: slashing
+    power: 0.7
+    target: one_enemy
+    mp: 3
+    effects: []
+    hits: 2
+  dancing_blades:
+    description: Hits enemies at random 3 times for slashing damage equal to 50% of your basic blow each time. Needs a light weapon. Costs 5 mana.
+    label: Dancing Blades
+    kind: damage
+    type: slashing
+    power: 0.5
+    target: all_enemies
+    mp: 5
+    effects: []
+    hits: 3
+    scatter: true
+  blade_waltz:
+    description: Gives you +10% dodge and makes you act sooner for 3 turns. Costs 5 mana.
+    label: Blade Waltz
+    kind: buff
+    type: none
+    stat: STR
+    scale: 0.3
+    target: self
+    mp: 5
+    effects:
+    - status: dodge_up
+      turns: 3
+      amount: 0.1
+    - status: act_sooner
+      turns: 3
+      amount: 10
+  blademasters_strike:
+    description: Hits one enemy for slashing damage equal to 170% of your basic blow. Needs a medium weapon. Costs 4 mana.
+    label: Blademaster's Strike
+    kind: damage
+    type: slashing
+    power: 1.7
+    target: one_enemy
+    mp: 4
+    effects: []
+  riposte_stance:
+    description: For 2 turns, the next melee blow aimed at you is answered with a counter for 120% of your basic blow. Needs a medium weapon. Costs 3 mana.
+    label: Riposte Stance
+    kind: buff
+    type: none
+    stat: STR
+    scale: 0.3
+    target: self
+    mp: 3
+    effects:
+    - status: counter
+      turns: 2
+      amount: 1.2
+      uses: 1
+      'on': both
+  blade_storm:
+    description: Hits all enemies for slashing damage equal to 100% of your basic blow. Needs a medium weapon. Costs 6 mana.
+    label: Blade Storm
+    kind: damage
+    type: slashing
+    power: 1.0
+    target: all_enemies
+    mp: 6
+    effects: []
+  crushing_blow:
+    description: Hits one enemy for bludgeoning damage equal to 200% of your basic blow, with -15% hit chance. Needs a heavy weapon. Costs 4 mana.
+    label: Crushing Blow
+    kind: damage
+    type: bludgeoning
+    power: 2.0
+    target: one_enemy
+    mp: 4
+    effects: []
+    hit: -0.15
+  sunder:
+    description: Hits one enemy for slashing damage equal to 130% of your basic blow. The target's armour is 25% lower for 3 turns. Needs a heavy weapon. Costs 5 mana.
+    label: Sunder
+    kind: damage
+    type: slashing
+    power: 1.3
+    target: one_enemy
+    mp: 5
+    effects:
+    - status: armour_down
+      turns: 3
+      amount: 0.25
+  earthsplitter:
+    description: Hits all enemies for bludgeoning damage equal to 120% of your basic blow. Each enemy hit has a 25% chance to be stunned for 1 turn. Needs a heavy weapon. Costs 7 mana.
+    label: Earthsplitter
+    kind: damage
+    type: bludgeoning
+    power: 1.2
+    target: all_enemies
+    mp: 7
+    effects:
+    - status: stun
+      turns: 1
+      chance: 0.25
+  flash_step:
+    description: Hits one enemy for slashing damage equal to 150% of your basic blow. You act first next turn. Needs a light weapon. Costs 4 mana.
+    label: Flash Step
+    kind: damage
+    type: slashing
+    power: 1.5
+    target: one_enemy
+    mp: 4
+    effects: []
+    self_effects:
+    - status: act_first
+      turns: 2
+  petal_storm:
+    description: Hits enemies at random 5 times for slashing damage equal to 40% of your basic blow each time. Needs a light weapon. Costs 8 mana.
+    label: Petal Storm
+    kind: damage
+    type: slashing
+    power: 0.4
+    target: all_enemies
+    mp: 8
+    effects: []
+    hits: 5
+    scatter: true
+  blade_harmony:
+    description: Your skills cost no mana for 3 turns. Costs 10 mana.
+    label: Blade Harmony
+    kind: buff
+    type: none
+    stat: STR
+    scale: 0.3
+    target: self
+    mp: 10
+    effects:
+    - status: skills_free
+      turns: 3
+  thousand_cuts:
+    description: Hits one enemy 10 times for slashing damage equal to 50% of your basic blow each time. Needs a light weapon. Costs 30 mana.
+    label: Thousand Cuts
+    kind: damage
+    type: slashing
+    power: 0.5
+    target: one_enemy
+    mp: 30
+    effects: []
+    hits: 10
+  warlords_cleave:
+    description: Hits one enemy and the enemy beside it for slashing damage equal to 180% of your basic blow each. Needs a medium weapon. Costs 5 mana.
+    label: Warlord's Cleave
+    kind: damage
+    type: slashing
+    power: 1.8
+    target: one_enemy
+    mp: 5
+    effects: []
+    beside: 1
+  war_cry:
+    description: Gives all allies +15% attack with skills and immunity to fear for 3 turns. Costs 8 mana.
+    label: War Cry
+    kind: buff
+    type: none
+    stat: STR
+    scale: 0.3
+    target: all_allies
+    mp: 8
+    effects:
+    - status: attack_up
+      turns: 3
+      amount: 0.15
+      applies_to:
+      - skill
+    - status: immune
+      turns: 3
+      to:
+      - fear
+  press_the_attack:
+    description: Hits one enemy for slashing damage equal to 130% of your basic blow. The next ally to act deals 20% more damage. Needs a medium weapon. Costs 6 mana.
+    label: Press the Attack
+    kind: damage
+    type: slashing
+    power: 1.3
+    target: one_enemy
+    mp: 6
+    effects: []
+    relay: 0.2
+  warlords_storm:
+    description: Hits all enemies for slashing damage equal to 150% of your basic blow. All allies get +10% attack with skills for 2 turns. Needs a medium weapon. Costs 30 mana.
+    label: Warlord's Storm
+    kind: damage
+    type: slashing
+    power: 1.5
+    target: all_enemies
+    mp: 30
+    effects: []
+    ally_effects:
+    - status: attack_up
+      turns: 2
+      amount: 0.1
+      applies_to:
+      - skill
+  ruin:
+    description: Hits one enemy for bludgeoning damage equal to 250% of your basic blow, with -15% hit chance. Needs a heavy weapon. Costs 5 mana.
+    label: Ruin
+    kind: damage
+    type: bludgeoning
+    power: 2.5
+    target: one_enemy
+    mp: 5
+    effects: []
+    hit: -0.15
+  shatter_guard:
+    description: Hits one enemy for bludgeoning damage equal to 150% of your basic blow, after removing its shield, haste, regenerate, guard and every attack, armour, ward, dodge, hit, crit, block and resist bonus. Needs a heavy weapon. Costs 8 mana.
+    label: Shatter Guard
+    kind: damage
+    type: bludgeoning
+    power: 1.5
+    target: one_enemy
+    mp: 8
+    effects: []
+    strip:
+    - shield
+    - haste
+    - regenerate
+    - guard
+    - attack_up
+    - armour_up
+    - ward_up
+    - dodge_up
+    - hit_up
+    - crit_up
+    - block_up
+    - resist_up
+  wrath:
+    description: Gives you +25% damage and makes you take 10% more damage for 3 turns. Costs 6 mana.
+    label: Wrath
+    kind: buff
+    type: none
+    stat: STR
+    scale: 0.3
+    target: self
+    mp: 6
+    effects:
+    - status: attack_up
+      turns: 3
+      amount: 0.25
+    - status: vulnerable
+      turns: 3
+      amount: 0.1
+  world_breaker:
+    description: Hits one enemy for bludgeoning damage equal to 400% of your basic blow, and every other enemy for 100%. Each enemy hit is stunned for 1 turn. Needs a heavy weapon. Costs 30 mana.
+    label: World Breaker
+    kind: damage
+    type: bludgeoning
+    power: 4.0
+    target: one_enemy
+    mp: 30
+    effects:
+    - status: stun
+      turns: 1
+    chain: 0.25
+  quick_stab:
+    description: Hits one enemy for piercing damage equal to 100% of your basic blow. The target bleeds for 2 damage a turn for 2 turns. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 2 mana.
+    label: Quick Stab
+    kind: damage
+    type: piercing
+    power: 1.0
+    target: one_enemy
+    mp: 2
+    effects:
+    - status: bleed
+      turns: 2
+      amount: 2
+  dirty_trick:
+    description: Hits one enemy for piercing damage equal to 60% of your basic blow. The target is blinded for 1 turn. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 2 mana.
+    label: Dirty Trick
+    kind: damage
+    type: piercing
+    power: 0.6
+    target: one_enemy
+    mp: 2
+    effects:
+    - status: blind
+      turns: 1
+  ambush:
+    description: Hits one enemy for piercing damage equal to 150% of your basic blow. It is always a critical blow. Only on your first turn or while you are hidden. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 3 mana.
+    label: Ambush
+    kind: damage
+    type: piercing
+    power: 1.5
+    target: one_enemy
+    mp: 3
+    effects: []
+    opener: true
+    crit_sure: true
+  scout_bite:
+    description: "Hits one enemy for piercing damage based on 1.4x Dexterity. The target bleeds for 3 damage a turn for 2 turns. Costs 3 mana."
+    label: Scout Bite
+    kind: damage
+    stat: DEX
+    scale: 1.4
+    target: one_enemy
+    mp: 3
+    effects:
+    - status: bleed
+      turns: 2
+      amount: 3
+    type: piercing
+  envenom:
+    description: For 3 turns, your skills also poison the enemies they hit. Costs 3 mana.
+    label: Envenom
+    kind: buff
+    type: none
+    stat: DEX
+    scale: 0.3
+    target: self
+    mp: 3
+    effects:
+    - status: envenom
+      turns: 3
+  stranglehold:
+    description: Hits one enemy for slashing damage equal to 120% of your basic blow. The target is stunned for 1 turn. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 4 mana.
+    label: Stranglehold
+    kind: damage
+    type: slashing
+    power: 1.2
+    target: one_enemy
+    mp: 4
+    effects:
+    - status: stun
+      turns: 1
+  fade:
+    description: For 1 turn, or until you attack, no single-target blow can be aimed at you. Costs 2 mana.
+    label: Fade
+    kind: buff
+    type: none
+    stat: DEX
+    scale: 0.3
+    target: self
+    mp: 2
+    effects:
+    - status: hidden
+      turns: 2
+  stalkers_mark:
+    description: Hits one enemy for piercing damage equal to 200% of your basic blow. The next blow anyone in your party lands on the target does 20% more damage. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 5 mana.
+    label: Stalker's Mark
+    kind: damage
+    type: piercing
+    power: 2.0
+    target: one_enemy
+    mp: 5
+    effects:
+    - status: mark
+      turns: 3
+      amount: 0.2
+  hidden_blade:
+    description: Hits one enemy for piercing damage equal to 120% of your basic blow. The target bleeds for 3 damage a turn for 2 turns. You are hidden again for 1 turn, or until you attack. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 4 mana.
+    label: Hidden Blade
+    kind: damage
+    type: piercing
+    power: 1.2
+    target: one_enemy
+    mp: 4
+    effects:
+    - status: bleed
+      turns: 2
+      amount: 3
+    self_effects:
+    - status: hidden
+      turns: 2
+  lunge:
+    description: Hits one enemy for piercing damage equal to 140% of your basic blow. +15% hit chance. Needs a light weapon or an off-hand weapon. Costs 3 mana.
+    label: Lunge
+    kind: damage
+    type: piercing
+    power: 1.4
+    target: one_enemy
+    mp: 3
+    effects: []
+    hit: 0.15
+  feint:
+    description: Hits one enemy for piercing damage equal to 90% of your basic blow. Your next skill cannot miss and is a critical blow. Needs a light weapon or an off-hand weapon. Costs 3 mana.
+    label: Feint
+    kind: damage
+    type: piercing
+    power: 0.9
+    target: one_enemy
+    mp: 3
+    effects: []
+    self_effects:
+    - status: feint
+      turns: 3
+  flurry_of_thrusts:
+    description: Hits one enemy 4 times for piercing damage equal to 45% of your basic blow each time. Needs a light weapon or an off-hand weapon. Costs 6 mana.
+    label: Flurry of Thrusts
+    kind: damage
+    type: piercing
+    power: 0.45
+    target: one_enemy
+    mp: 6
+    effects: []
+    hits: 4
+  aimed_shot:
+    description: Hits one enemy for piercing damage equal to 160% of your basic blow. You act a little later for 2 turns. Needs a ranged weapon. Costs 3 mana.
+    label: Aimed Shot
+    kind: damage
+    type: piercing
+    power: 1.6
+    target: one_enemy
+    mp: 3
+    effects: []
+    delivery: ranged
+    self_effects:
+    - status: act_later
+      turns: 2
+      amount: 10
+  pinning_shot:
+    description: Hits one enemy for piercing damage equal to 100% of your basic blow. The target is rooted for 2 turns. Needs a ranged weapon. Costs 4 mana.
+    label: Pinning Shot
+    kind: damage
+    type: piercing
+    power: 1.0
+    target: one_enemy
+    mp: 4
+    effects:
+    - status: root
+      turns: 2
+      amount: 1
+    delivery: ranged
+  volley:
+    description: Hits all enemies for piercing damage equal to 70% of your basic blow. Needs a ranged weapon. Costs 6 mana.
+    label: Volley
+    kind: damage
+    type: piercing
+    power: 0.7
+    target: all_enemies
+    mp: 6
+    effects: []
+    delivery: ranged
+  shadow_strike:
+    description: Hits one enemy for piercing damage equal to 180% of your basic blow. If you are hidden, the target bleeds for 3 damage a turn for 2 turns. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 4 mana.
+    label: Shadow Strike
+    kind: damage
+    type: piercing
+    power: 1.8
+    target: one_enemy
+    mp: 4
+    effects:
+    - status: bleed
+      turns: 2
+      amount: 3
+      if_hidden: true
+  smoke_veil:
+    description: For 1 turn, or until they attack, no single-target blow can be aimed at your allies. Costs 8 mana.
+    label: Smoke Veil
+    kind: buff
+    type: none
+    stat: DEX
+    scale: 0.3
+    target: all_allies
+    mp: 8
+    effects:
+    - status: hidden
+      turns: 2
+  shadow_dance:
+    description: Hits enemies at random 3 times for piercing damage equal to 80% of your basic blow each time. Each blow counts as struck from hiding. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 8 mana.
+    label: Shadow Dance
+    kind: damage
+    type: piercing
+    power: 0.8
+    target: all_enemies
+    mp: 8
+    effects: []
+    hits: 3
+    scatter: true
+    from_hiding: true
+  death_mark:
+    description: Hits one enemy for piercing damage equal to 300% of your basic blow. An enemy below 25% of its hit points is killed instead. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 30 mana.
+    label: Death Mark
+    kind: damage
+    type: piercing
+    power: 3.0
+    target: one_enemy
+    mp: 30
+    effects: []
+    slay: 0.25
+  perfect_thrust:
+    description: Hits one enemy for piercing damage equal to 170% of your basic blow. It cannot be dodged, blocked or countered. Needs a light weapon or an off-hand weapon. Costs 4 mana.
+    label: Perfect Thrust
+    kind: damage
+    type: piercing
+    power: 1.7
+    target: one_enemy
+    mp: 4
+    effects: []
+    sure: true
+    unstoppable: true
+  disarm:
+    description: Hits one enemy for piercing damage equal to 100% of your basic blow. The target deals 30% less damage for 2 turns. Needs a light weapon or an off-hand weapon. Costs 4 mana.
+    label: Disarm
+    kind: damage
+    type: piercing
+    power: 1.0
+    target: one_enemy
+    mp: 4
+    effects:
+    - status: weaken
+      turns: 2
+      amount: 0.3
+  bladework:
+    description: For 2 turns, you counter every melee blow aimed at you for 100% of your basic blow. Costs 5 mana.
+    label: Bladework
+    kind: buff
+    type: none
+    stat: DEX
+    scale: 0.3
+    target: self
+    mp: 5
+    effects:
+    - status: counter
+      turns: 2
+      amount: 1.0
+      'on': both
+  perfect_duel:
+    description: For 3 turns, you and one enemy can strike only each other, and no one else can strike either. The enemy takes 50% more damage. The duel ends early if either falls. Costs 30 mana.
+    label: Perfect Duel
+    kind: debuff
+    type: none
+    stat: DEX
+    scale: 1.0
+    target: one_enemy
+    mp: 30
+    effects:
+    - status: vulnerable
+      turns: 3
+      amount: 0.5
+    sure: true
+    duel:
+      turns: 3
+  piercing_arrow:
+    description: Hits one enemy for piercing damage equal to 150% of your basic blow. It ignores the target's armour and also hits the enemy beside it. Needs a ranged weapon. Costs 4 mana.
+    label: Piercing Arrow
+    kind: damage
+    type: piercing
+    power: 1.5
+    target: one_enemy
+    mp: 4
+    effects: []
+    delivery: ranged
+    pierce: 1.0
+    beside: 1
+  rain_of_arrows:
+    description: Hits all enemies for piercing damage equal to 90% of your basic blow. Each is slowed for 2 turns. Needs a ranged weapon. Costs 7 mana.
+    label: Rain of Arrows
+    kind: damage
+    type: piercing
+    power: 0.9
+    target: all_enemies
+    mp: 7
+    effects:
+    - status: slow
+      turns: 2
+      amount: 0.3
+    delivery: ranged
+  steady_breath:
+    description: For 3 turns, every ranged skill you use is a critical blow. Costs 6 mana.
+    label: Steady Breath
+    kind: buff
+    type: none
+    stat: DEX
+    scale: 0.3
+    target: self
+    mp: 6
+    effects:
+    - status: crit_sure
+      turns: 3
+  one_shot:
+    description: Hits one enemy for piercing damage equal to 500% of your basic blow. It cannot miss. Needs a ranged weapon. Costs 30 mana.
+    label: One Shot
+    kind: damage
+    type: piercing
+    power: 5.0
+    target: one_enemy
+    mp: 30
+    effects: []
+    delivery: ranged
+    sure: true
+  power_shot:
+    description: Hits one enemy for piercing damage equal to 150% of your basic blow. Needs a shortbow or a longbow. Costs 3 mana.
+    label: Power Shot
+    kind: damage
+    type: piercing
+    power: 1.5
+    target: one_enemy
+    mp: 3
+    effects: []
+    delivery: ranged
+  crippling_shot:
+    description: Hits one enemy for piercing damage equal to 90% of your basic blow. The target is slowed for 2 turns. Needs a shortbow or a longbow. Costs 3 mana.
+    label: Crippling Shot
+    kind: damage
+    type: piercing
+    power: 0.9
+    target: one_enemy
+    mp: 3
+    effects:
+    - status: slow
+      turns: 2
+      amount: 0.3
+    delivery: ranged
+  double_shot:
+    description: Hits one enemy 2 times for piercing damage equal to 70% of your basic blow each time. Needs a shortbow or a longbow. Costs 4 mana.
+    label: Double Shot
+    kind: damage
+    type: piercing
+    power: 0.7
+    target: one_enemy
+    mp: 4
+    effects: []
+    hits: 2
+    delivery: ranged
+  tether_shot:
+    description: Hits one enemy for piercing damage equal to 80% of your basic blow. The target is rooted for 2 turns. Needs a shortbow or a longbow. Costs 4 mana.
+    label: Tether Shot
+    kind: damage
+    type: piercing
+    power: 0.8
+    target: one_enemy
+    mp: 4
+    effects:
+    - status: root
+      turns: 2
+      amount: 1
+    delivery: ranged
+  covering_fire:
+    description: For 2 turns, an enemy that attacks an ally in the front row is shot by you for 40% of your basic blow. Costs 5 mana.
+    label: Covering Fire
+    kind: buff
+    type: none
+    stat: DEX
+    scale: 0.3
+    target: self
+    mp: 5
+    effects:
+    - status: cover
+      turns: 2
+      amount: 0.4
+  called_shot:
+    description: Hits one enemy for piercing damage equal to 180% of your basic blow. It cannot be dodged. Needs a shortbow or a longbow. Costs 4 mana.
+    label: Called Shot
+    kind: damage
+    type: piercing
+    power: 1.8
+    target: one_enemy
+    mp: 4
+    effects: []
+    delivery: ranged
+    sure: true
+  headshot:
+    description: Hits one enemy for piercing damage equal to 140% of your basic blow. On a critical blow, the target is stunned for 1 turn. Needs a shortbow or a longbow. Costs 4 mana.
+    label: Headshot
+    kind: damage
+    type: piercing
+    power: 1.4
+    target: one_enemy
+    mp: 4
+    effects:
+    - status: stun
+      turns: 1
+      if_crit: true
+    delivery: ranged
+  hawks_gaze:
+    description: For 3 turns, +20% hit and +10% critical chance. Costs 5 mana.
+    label: Hawk's Gaze
+    kind: buff
+    type: none
+    stat: DEX
+    scale: 0.3
+    target: self
+    mp: 5
+    effects:
+    - status: hit_up
+      turns: 3
+      amount: 0.2
+    - status: crit_up
+      turns: 3
+      amount: 0.1
+  arrow_hail:
+    description: Hits all enemies for piercing damage equal to 70% of your basic blow. Needs a longbow. Costs 5 mana.
+    label: Arrow Hail
+    kind: damage
+    type: piercing
+    power: 0.7
+    target: all_enemies
+    mp: 5
+    effects: []
+    delivery: ranged
+    stack_gain:
+      saturation: 1
+    stack_cast: true
+  fire_arrows:
+    description: Hits all enemies for fire damage equal to 80% of your basic blow. Each is burned for 2 turns. Needs a longbow. Costs 6 mana.
+    label: Fire Arrows
+    kind: damage
+    type: fire
+    power: 0.8
+    target: all_enemies
+    mp: 6
+    effects:
+    - status: burn
+      turns: 2
+      amount: 2.0
+    delivery: ranged
+    stack_gain:
+      saturation: 1
+    stack_cast: true
+  suppressing_fire:
+    description: Hits all enemies for piercing damage equal to 60% of your basic blow. Each acts later for 1 turn. Needs a longbow. Costs 7 mana.
+    label: Suppressing Fire
+    kind: damage
+    type: piercing
+    power: 0.6
+    target: all_enemies
+    mp: 7
+    effects:
+    - status: act_later
+      turns: 1
+      amount: 10
+    delivery: ranged
+    stack_gain:
+      saturation: 1
+    stack_cast: true
+  kill_shot:
+    description: Hits one enemy for piercing damage equal to 200% of your basic blow. 300% against an enemy below 30% of its hit points. Needs a shortbow or a longbow. Costs 4 mana.
+    label: Kill Shot
+    kind: damage
+    type: piercing
+    power: 2.0
+    target: one_enemy
+    mp: 4
+    effects: []
+    delivery: ranged
+    execute:
+      below: 0.3
+      bonus: 0.5
+  marked_for_death:
+    description: For 3 turns, one enemy takes 20% more damage from everyone. It cannot miss. Costs 6 mana.
+    label: Marked for Death
+    kind: debuff
+    type: none
+    stat: DEX
+    scale: 1.0
+    target: one_enemy
+    mp: 6
+    effects:
+    - status: vulnerable
+      turns: 3
+      amount: 0.2
+    sure: true
+  bullseye:
+    description: For 2 turns, your ranged skills cannot miss and do 25% more damage. Costs 6 mana.
+    label: Bullseye
+    kind: buff
+    type: none
+    stat: DEX
+    scale: 0.3
+    target: self
+    mp: 6
+    effects:
+    - status: attack_up
+      turns: 2
+      amount: 0.25
+      applies_to:
+      - skill
+      delivery:
+      - ranged
+    - status: bullseye
+      turns: 2
+  perfect_shot:
+    description: Hits one enemy for piercing damage equal to 600% of your basic blow. It is always a critical blow. Needs a shortbow or a longbow. Costs 30 mana.
+    label: Perfect Shot
+    kind: damage
+    type: piercing
+    power: 6.0
+    target: one_enemy
+    mp: 30
+    effects: []
+    delivery: ranged
+    crit_sure: true
+  storm_of_arrows:
+    description: Hits all enemies for piercing damage equal to 100% of your basic blow. Needs a longbow. Costs 6 mana.
+    label: Storm of Arrows
+    kind: damage
+    type: piercing
+    power: 1.0
+    target: all_enemies
+    mp: 6
+    effects: []
+    delivery: ranged
+    stack_gain:
+      saturation: 1
+    stack_cast: true
+  burning_rain:
+    description: Hits all enemies for fire damage equal to 90% of your basic blow. Each is burned for 2 turns and slowed for 2 turns. Needs a longbow. Costs 8 mana.
+    label: Burning Rain
+    kind: damage
+    type: fire
+    power: 0.9
+    target: all_enemies
+    mp: 8
+    effects:
+    - status: burn
+      turns: 2
+      amount: 2.0
+    - status: slow
+      turns: 2
+      amount: 0.3
+    delivery: ranged
+    stack_gain:
+      saturation: 1
+    stack_cast: true
+  hail_of_steel:
+    description: For 2 turns, each of your skills that hits one enemy also hits every other enemy for 40% of its power. Costs 8 mana.
+    label: Hail of Steel
+    kind: buff
+    type: none
+    stat: DEX
+    scale: 0.3
+    target: self
+    mp: 8
+    effects:
+    - status: hail
+      turns: 2
+      amount: 0.4
+  blot_out_the_sun:
+    description: Hits all enemies for piercing damage equal to 80% of your basic blow. It cannot be dodged. It strikes every enemy again at the start of each of your next 2 turns. Needs a longbow. Costs 30 mana.
+    label: Blot Out the Sun
+    kind: damage
+    type: piercing
+    power: 0.8
+    target: all_enemies
+    mp: 30
+    effects: []
+    delivery: ranged
+    sure: true
+    storm:
+      turns: 3
+      all: true
+    stack_gain:
+      saturation: 1
+    stack_cast: true
+  jab:
+    description: Hits one enemy for bludgeoning damage equal to 80% of your basic blow. +1 Combo. Costs 2 mana.
+    label: Jab
+    kind: damage
+    type: bludgeoning
+    power: 0.8
+    target: one_enemy
+    mp: 2
+    effects: []
+    stack_gain:
+      combo: 1
+  haymaker:
+    description: Hits one enemy for bludgeoning damage equal to 100% of your basic blow. Spends all Combo, and does 30% more for each Combo spent. Costs 3 mana.
+    label: Haymaker
+    kind: damage
+    type: bludgeoning
+    power: 1.0
+    target: one_enemy
+    mp: 3
+    effects: []
+    stack_spend:
+      stack: combo
+      per_stack: 0.3
+      count: all
+  body_blow:
+    description: Hits one enemy for bludgeoning damage equal to 100% of your basic blow. The target acts later for 2 turns. +1 Combo. Costs 3 mana.
+    label: Body Blow
+    kind: damage
+    type: bludgeoning
+    power: 1.0
+    target: one_enemy
+    mp: 3
+    effects:
+    - status: act_later
+      turns: 2
+      amount: 10
+    stack_gain:
+      combo: 1
+  shove:
+    description: Hits one enemy for bludgeoning damage equal to 70% of your basic blow. The target deals 20% less damage for 1 turn. +1 Combo. Costs 3 mana.
+    label: Shove
+    kind: damage
+    type: bludgeoning
+    power: 0.7
+    target: one_enemy
+    mp: 3
+    effects:
+    - status: weaken
+      turns: 1
+      amount: 0.2
+    stack_gain:
+      combo: 1
+  catch_your_breath:
+    description: Spends all Combo. Heals you for 10% of your maximum hit points, and 10% more for each Combo spent. Costs 4 mana.
+    label: Catch Your Breath
+    kind: heal
+    type: none
+    stat: CON
+    scale: 1.0
+    target: self
+    mp: 4
+    effects: []
+    heal_share: 0.1
+    stack_spend:
+      stack: combo
+      per_stack: 1.0
+      count: all
+  juggernauts_smash:
+    description: Hits one enemy for bludgeoning damage equal to 120% of your basic blow. Spends all Combo, and does 35% more for each Combo spent. Costs 4 mana.
+    label: Juggernaut's Smash
+    kind: damage
+    type: bludgeoning
+    power: 1.2
+    target: one_enemy
+    mp: 4
+    effects: []
+    stack_spend:
+      stack: combo
+      per_stack: 0.35
+      count: all
+  ground_shaker:
+    description: Hits all enemies for bludgeoning damage equal to 80% of your basic blow. +1 Combo. Costs 5 mana.
+    label: Ground Shaker
+    kind: damage
+    type: bludgeoning
+    power: 0.8
+    target: all_enemies
+    mp: 5
+    effects: []
+    stack_gain:
+      combo: 1
+    stack_cast: true
+  bull_rush:
+    description: Hits one enemy for bludgeoning damage equal to 150% of your basic blow. The target acts last for 1 turn. Costs 5 mana.
+    label: Bull Rush
+    kind: damage
+    type: bludgeoning
+    power: 1.5
+    target: one_enemy
+    mp: 5
+    effects:
+    - status: act_last
+      turns: 1
+      amount: 0.0
+  titans_crush:
+    description: Hits one enemy for bludgeoning damage equal to 150% of your basic blow. Spends all Combo, and does 40% more for each Combo spent. If it spent 5 Combo, the target is stunned for 1 turn. Costs 5 mana.
+    label: Titan's Crush
+    kind: damage
+    type: bludgeoning
+    power: 1.5
+    target: one_enemy
+    mp: 5
+    effects:
+    - status: stun
+      turns: 1
+      if_spent: 5
+    stack_spend:
+      stack: combo
+      per_stack: 0.4
+      count: all
+  seismic_slam:
+    description: Hits all enemies for bludgeoning damage equal to 120% of your basic blow. Each is slowed for 2 turns. Costs 8 mana.
+    label: Seismic Slam
+    kind: damage
+    type: bludgeoning
+    power: 1.2
+    target: all_enemies
+    mp: 8
+    effects:
+    - status: slow
+      turns: 2
+      amount: 0.3
+  stone_body:
+    description: For 2 turns, you take 30% less damage. Costs 6 mana.
+    label: Stone Body
+    kind: buff
+    type: none
+    stat: STR
+    scale: 0.3
+    target: self
+    mp: 6
+    effects:
+    - status: resist_up
+      turns: 2
+      amount: 0.3
+  titans_fall:
+    description: Hits all enemies for bludgeoning damage equal to 200% of your basic blow. Spends all Combo, and does 50% more for each Combo spent. Costs 30 mana.
+    label: Titan's Fall
+    kind: damage
+    type: bludgeoning
+    power: 2.0
+    target: all_enemies
+    mp: 30
+    effects: []
+    stack_spend:
+      stack: combo
+      per_stack: 0.5
+      count: all
+  flurry_of_blows:
+    description: Hits one enemy 3 times for bludgeoning damage equal to 40% of your basic blow each time. +1 Combo for each blow that lands. Costs 3 mana.
+    label: Flurry of Blows
+    kind: damage
+    type: bludgeoning
+    power: 0.4
+    target: one_enemy
+    mp: 3
+    effects: []
+    hits: 3
+    stack_gain:
+      combo: 1
+  pressure_point:
+    description: Hits one enemy for bludgeoning damage equal to 90% of your basic blow. The target is silenced for 1 turn. +1 Combo. Costs 3 mana.
+    label: Pressure Point
+    kind: damage
+    type: bludgeoning
+    power: 0.9
+    target: one_enemy
+    mp: 3
+    effects:
+    - status: silence
+      turns: 1
+    stack_gain:
+      combo: 1
+  hundred_fists:
+    description: Hits one enemy 6 times for bludgeoning damage equal to 30% of your basic blow each time. Spends all Combo, and each blow does 5% more for each Combo spent. Costs 7 mana.
+    label: Hundred Fists
+    kind: damage
+    type: bludgeoning
+    power: 0.3
+    target: one_enemy
+    mp: 7
+    effects: []
+    hits: 6
+    stack_spend:
+      stack: combo
+      per_stack: 0.166667
+      count: all
+  palm_strike:
+    description: Hits one enemy for bludgeoning damage equal to 150% of your basic blow. It ignores the target's armour. Spends all Combo, and does 30% more for each Combo spent. Costs 4 mana.
+    label: Palm Strike
+    kind: damage
+    type: bludgeoning
+    power: 1.5
+    target: one_enemy
+    mp: 4
+    effects: []
+    pierce: 1.0
+    stack_spend:
+      stack: combo
+      per_stack: 0.3
+      count: all
+  stunning_fist:
+    description: Hits one enemy for bludgeoning damage equal to 100% of your basic blow. The target is stunned for 1 turn. Costs 5 mana.
+    label: Stunning Fist
+    kind: damage
+    type: bludgeoning
+    power: 1.0
+    target: one_enemy
+    mp: 5
+    effects:
+    - status: stun
+      turns: 1
+  ki_surge:
+    description: You act twice on your next turn. Costs 6 mana.
+    label: Ki Surge
+    kind: buff
+    type: none
+    stat: DEX
+    scale: 0.3
+    target: self
+    mp: 6
+    effects:
+    - status: act_twice
+      turns: 2
+  thousand_palms:
+    description: Hits one enemy 10 times for bludgeoning damage equal to 40% of your basic blow each time. Spends all Combo, and each blow does 10% more for each Combo spent. Costs 30 mana.
+    label: Thousand Palms
+    kind: damage
+    type: bludgeoning
+    power: 0.4
+    target: one_enemy
+    mp: 30
+    effects: []
+    hits: 10
+    stack_spend:
+      stack: combo
+      per_stack: 0.25
+      count: all

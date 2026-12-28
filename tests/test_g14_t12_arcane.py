@@ -158,13 +158,15 @@ def test_an_old_save_does_not_carry_a_skill_id_the_content_dropped():
     person = NPC(id="p", name="P", faction=None, region="capital", archetype="villager", protected=False, cls="conjurer", order_affinity=50.0)
     person.class_history = {"conjurer": 8}
     person.class_log = [("conjurer", 1)]
-    person.skills = ["conjurer_identity", "conjurer_spell_book", "swordsman_identity"]
-    person.active_skills = ["conjurer_identity", "conjurer_spell_book", "swordsman_identity"]
-    person.skill_levels = {"conjurer_identity": 1, "conjurer_spell_book": 1, "swordsman_identity": 1}
+    person.skills = ["conjurer_identity", "conjurer_spell_book", "swordsman_identity", "skirmisher_identity", "swordsmans_drill"]
+    person.active_skills = ["conjurer_identity", "conjurer_spell_book", "swordsman_identity", "skirmisher_identity", "swordsmans_drill"]
+    person.skill_levels = {"conjurer_identity": 1, "conjurer_spell_book": 1, "swordsman_identity": 1, "skirmisher_identity": 1, "swordsmans_drill": 1}
     alias_person(person, CONTENT)
     assert person.cls == "arcanist" and person.class_history == {"arcanist": 8}
-    assert person.skills == ["conjurer_spell_book", "fighter_identity"] and person.active_skills == ["conjurer_spell_book", "fighter_identity"]
-    assert person.skill_levels == {"conjurer_spell_book": 1, "fighter_identity": 1}
+    assert "swordsman_identity" not in SKILL_ALIASES and "fighter_identity" not in CONTENT.skills            # the Fighter's identity went with T17, as the Arcanist's did with T12
+    assert "skirmisher_identity" not in SKILL_ALIASES and "rogue_identity" not in CONTENT.skills             # and the Rogue's with T18
+    assert person.skills == ["conjurer_spell_book", "fighters_drill"] and person.active_skills == ["conjurer_spell_book", "fighters_drill"]
+    assert person.skill_levels == {"conjurer_spell_book": 1, "fighters_drill": 1}
 
 
 def test_a_class_is_named_by_its_label_in_the_lesson_card_and_the_busy_line():

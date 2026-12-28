@@ -83,7 +83,7 @@ def test_levelling_up_teaches_a_skill_once(content):
     sable.level = 10
     sable.stats["DEX"] = 20
     first = learn(world, sable, content)
-    assert "duellists_poise" in first
+    assert "footwork" in first
     assert learn(world, sable, content) == []
 
 
@@ -125,9 +125,9 @@ def test_a_reserved_passive_takes_its_mana_off_the_pool_until_switched_off(conte
 def test_a_free_passive_reserves_nothing(content):
     world = fresh(content)
     sable = world.npcs["sable"]  # a duellist
-    sable.skills.append("duellists_poise")  # a passive with no mana cost
+    sable.skills.append("footwork")  # a passive with no mana cost
     update_passives(world, content, 1)
-    assert "duellists_poise" in sable.active_skills
+    assert "footwork" in sable.active_skills
     assert reserved(world, sable) == 0
 
 

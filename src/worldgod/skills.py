@@ -288,14 +288,25 @@ def wearing(world, person, condition: str) -> bool:
     if condition == "light_weapon":  # a dagger or short blade in hand
         item = worn(world, person.id, "right_hand")
         return item is not None and (item.category == "light_weapon" or gear_family(world.content, item.category) == "light_martial")
+    if condition == "medium_weapon":   # a medium weapon in the right hand (the Blademaster's)
+        item = worn(world, person.id, "right_hand")
+        return item is not None and gear_family(world.content, item.category) == "medium_martial"
+    if condition == "two_handed":   # a weapon that takes both hands (the Warbreaker's Heavy Hands)
+        from .gear import worn_two_hander
+        return worn_two_hander(world, person.id) is not None
+    if condition == "martial_weapon":   # any martial weapon in the right hand (the Fighter's Weapon Versatility)
+        item = worn(world, person.id, "right_hand")
+        return item is not None and (item.category == "light_weapon" or gear_family(world.content, item.category) in ("light_martial", "medium_martial", "heavy_martial"))
     if condition == "blade":  # a light or medium weapon in the right hand: the "blade" of the Spellblade and the Runeblade (G14 T13; there is no blade category, the two martial families are the nearest)
         item = worn(world, person.id, "right_hand")
         return item is not None and (item.category == "light_weapon" or gear_family(world.content, item.category) in ("light_martial", "medium_martial"))
     return True
 
 
-GEAR_REASONS = {"shield": "Needs a shield in your left hand.", "heavy_armour": "Needs heavy armour on your torso.", "focus": "Needs a focus in hand.", "light_weapon": "Needs a light weapon in your right hand.", "blade": "Needs a light or medium weapon in your right hand."}   # a skill greyed in a fight: what the gear it asks for is
-GEAR_NEEDS = {"shield": "Needs a shield.", "heavy_armour": "Needs heavy armour.", "focus": "Needs a focus in hand.", "light_weapon": "Needs a light weapon.", "blade": "Needs a light weapon or a medium weapon."}
+GEAR_REASONS = {"shield": "Needs a shield in your left hand.", "heavy_armour": "Needs heavy armour on your torso.", "focus": "Needs a focus in hand.", "light_weapon": "Needs a light weapon in your right hand.", "blade": "Needs a light or medium weapon in your right hand.",
+               "medium_weapon": "Needs a medium weapon in your right hand.", "two_handed": "Needs a two-handed weapon in your right hand.", "martial_weapon": "Needs a martial weapon in your right hand."}   # a skill greyed in a fight: what the gear it asks for is
+GEAR_NEEDS = {"shield": "Needs a shield.", "heavy_armour": "Needs heavy armour.", "focus": "Needs a focus in hand.", "light_weapon": "Needs a light weapon.", "blade": "Needs a light weapon or a medium weapon.",
+              "medium_weapon": "Needs a medium weapon.", "two_handed": "Needs a two-handed weapon.", "martial_weapon": "Needs a martial weapon."}
 
 
 def weapon_line(content, sid: str) -> str:
@@ -363,7 +374,8 @@ def passive_total(world, person, key: str) -> float:
 def _is_scoped(spec: dict) -> bool:
     """A passive that names `applies_to` (blow, skill, spell) or `delivery` (melee, ranged) counts only for a blow of that kind (G14 E1): its effects are not in the
     flat totals but in `scoped_effects`, which the fight reads blow by blow. A passive with `per_stack` (the name of a stack) counts once for each stack held (G14 E3)."""
-    return bool(spec.get("applies_to") or spec.get("delivery") or spec.get("per_stack") or spec.get("types") or spec.get("foe_has"))
+    return bool(spec.get("applies_to") or spec.get("delivery") or spec.get("per_stack") or spec.get("types") or spec.get("foe_has") or spec.get("self_has") or spec.get("aimed_at_me")
+                or spec.get("weapon") or spec.get("area") or spec.get("ally_front") or spec.get("self_hp_below"))
 
 
 def _passive_sum(world, person, key: str) -> float:
@@ -387,12 +399,20 @@ def _scoped_sum(world, person) -> list[dict]:
     out = []
     for sid in person.active_skills:
         spec = skill(world.content, sid)
+        if spec["kind"] == "passive" and sid not in gone and spec.get("stack_bonus"):   # Untouchable: a bonus for each stack held, scoped on its own (the passive's own effect stays flat)
+            bonus = spec["stack_bonus"]
+            for key, amount in bonus["effect"].items():
+                out.append({"key": key, "amount": amount, "applies_to": tuple(bonus.get("applies_to") or ()), "delivery": (), "stack": spec["stack"]["name"]})
         if spec["kind"] != "passive" or sid in gone or not _is_scoped(spec):
+            continue
+        if spec.get("weapon") and not weapon_met(world, person, spec["weapon"]):   # Iron Fists: only with bare hands, knuckles or claws (the weapon in the main hand is read when the fighter is built)
             continue
         for key, amount in spec.get("effect", {}).items():
             if key in SCOPABLE and amount:
                 out.append({"key": key, "amount": amount, "applies_to": tuple(spec.get("applies_to") or ()), "delivery": tuple(spec.get("delivery") or ()),
                             **({"types": tuple(spec["types"])} if spec.get("types") else {}), **({"foe_has": tuple(spec["foe_has"])} if spec.get("foe_has") else {}),
+                            **({"self_has": tuple(spec["self_has"])} if spec.get("self_has") else {}), **({"aimed_at_me": True} if spec.get("aimed_at_me") else {}),
+                            **({"area": True} if spec.get("area") else {}), **({"ally_front": True} if spec.get("ally_front") else {}), **({"hp_below": spec["self_hp_below"]} if spec.get("self_hp_below") else {}),
                             **({"stack": spec["per_stack"]} if spec.get("per_stack") else {})})
     return out
 
@@ -414,8 +434,14 @@ def _stack_sum(world, person) -> dict:
         rule = spec["stack"]
         got = rules.setdefault(rule["name"], {"max": 0, "hit": 0, "kill": 0, "heal": 0})
         got["max"] = max(got["max"], int(rule.get("max", 0)))
-        for event in ("hit", "kill", "heal"):
-            got[event] += int(rule.get(event, 0))
+        for event in ("hit", "kill", "heal", "skill", "dodge"):   # (skill: a skill was used, Momentum; dodge: it dodged a blow, Untouchable)
+            if event in rule or event in got:
+                got[event] = got.get(event, 0) + int(rule.get(event, 0))
+        if rule.get("fade") or "hold" in rule:   # a stack that goes when the holder's turn passes with none built (Combo); `hold` is the idle turns it survives (Inner Focus)
+            got["fade"] = got.get("fade", False) or bool(rule.get("fade"))
+            got["hold"] = got.get("hold", 0) + int(rule.get("hold", 0))
+        if rule.get("clear"):   # the stack goes back to nothing when the fighter makes a plain blow ("blow") or uses a skill ("skill")
+            got["clear"] = rule["clear"]
         for limit in ("applies_to", "types"):   # a stack built only by a blow of one source or damage type (Storm Surge: lightning spells)
             if rule.get(limit):
                 got[limit] = tuple(rule[limit])

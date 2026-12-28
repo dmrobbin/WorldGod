@@ -657,8 +657,8 @@ def test_the_ally_offer_follows_a_survivor_and_a_full_pack_is_refused(played, mo
 def test_the_scouts_are_met_on_c_and_hiding_gives_lore_while_ambushing_fights_a_human_of_the_monsters_level(played, monkeypatch, spy):
     world, content, p = played
     easy_foes(content)
-    td.strong(p, 12)
-    content.config["depths"]["explore"]["scouts"]["level_share"] = 0.1   # a scout of level 1: the human builder is what is tested, not the balance
+    td.strong(p, 30)   # (30, not 12: a level 1 Fighter has Sword Strike since T17 and can beat a level 12 monster of the first stage)
+    content.config["depths"]["explore"]["scouts"]["level_share"] = 0.03   # a scout of level 1: the human builder is what is tested, not the balance
     p.depths.update(floor=3, deepest=3, wardens=["F", "E", "D"], day=depths.today(world, content), cleared=[], floor_cleared=False)
     depths.refill(world, content, p)
     search(monkeypatch, "scouts")

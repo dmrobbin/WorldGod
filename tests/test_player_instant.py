@@ -81,7 +81,7 @@ def _drop_passive(person, sid):
 
 def test_a_pick_answered_on_the_page_is_learnt_at_once_and_its_passive_is_on(hero):
     world, content, person = hero
-    sid = "swordsmans_drill"
+    sid = "fighters_drill"
     assert content.skills[sid]["kind"] == "passive"
     _drop_passive(person, sid)
     person.pending_picks = [{"id": "slot:test", "kind": "skill", "label": "Choose a skill",
@@ -108,13 +108,13 @@ def test_a_refused_pick_stays_pending_and_is_a_failed_row(hero):
 
 def test_a_players_passives_follow_their_gear_and_class_at_once(hero):
     world, content, person = hero
-    assert person.active_skills == [] or "swordsmans_drill" in person.active_skills
+    assert person.active_skills == [] or "fighters_drill" in person.active_skills
     person.active_skills = []
     cycle.refresh_passives(world, content, person)
-    assert "swordsmans_drill" in person.active_skills
+    assert "fighters_drill" in person.active_skills
     from worldgod.progression import change_class
     change_class(world, content, person, "brawler", world.cycle)   # a change of class takes the old class's passives off, the new ones come on
-    assert "swordsmans_drill" not in person.active_skills
+    assert "fighters_drill" in person.active_skills   # a core skill of the Fighter works in every line (every passive of the Fighter is core since T17)
     assert any(content.skills[s]["kind"] == "passive" and content.skills[s].get("class") == "brawler" for s in person.active_skills)
 
 

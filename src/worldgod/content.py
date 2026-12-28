@@ -205,9 +205,18 @@ def validate_content(c: Content) -> list[str]:
             errors.append(f"skill {sid}: active skill needs an existing action")
         if "requires" in sk:  # a skill is learned by class and level only (Daryl, 2026-12-05); another skill first is requires_skills
             errors.append(f"skill {sid}: no stat may be required (class and level decide, and requires_skills for another skill first)")
-        if sk.get("gear", "any") not in ("any", "shield", "heavy_armour", "focus", "light_weapon", "blade"):
+        if sk.get("gear", "any") not in ("any", "shield", "heavy_armour", "focus", "light_weapon", "blade", "medium_weapon", "two_handed", "martial_weapon"):
             errors.append(f"skill {sid}: unknown gear condition {sk.get('gear')!r}")
-        if "applies_to" in sk or "delivery" in sk or "per_stack" in sk or "types" in sk or "foe_has" in sk:   # a scoped passive (G14 E1): counts only for a blow of that kind; per_stack: once for each stack held (E3); types and foe_has (T12): one damage type, a foe that holds a status
+        if "self_has" in sk or "aimed_at_me" in sk:   # (G14 T18) a scoped passive that counts only while the holder holds a status (Twilight: hidden), or against a foe whose last blow was aimed at the holder (Measure)
+            from .combat import STATUSES, TURN_STATUSES
+            if sk.get("kind") != "passive" or not isinstance(sk.get("self_has", []), list) or any(v not in set(STATUSES) | set(TURN_STATUSES) for v in sk.get("self_has", [])) or not isinstance(sk.get("aimed_at_me", True), bool):
+                errors.append(f"skill {sid}: self_has is a list of statuses and aimed_at_me is true or false, on a passive")
+        if "weapon" in sk or "area" in sk or "ally_front" in sk or "self_hp_below" in sk:   # (G14 T19) a scoped passive that counts only with a weapon in hand (or none: `unarmed`), for area skills, while an ally stands in the front row, or while the holder is below a share of its hit points
+            if (sk.get("kind") != "passive" or not isinstance(sk.get("weapon", []), list) or any(not isinstance(v, str) for v in sk.get("weapon", [])) or not isinstance(sk.get("area", True), bool)
+                    or not isinstance(sk.get("ally_front", True), bool)
+                    or ("self_hp_below" in sk and (isinstance(sk["self_hp_below"], bool) or not isinstance(sk["self_hp_below"], (int, float)) or not 0 < sk["self_hp_below"] < 1))):
+                errors.append(f"skill {sid}: weapon is a list of weapon tags, area and ally_front are true or false, self_hp_below is a share of hit points above 0 and below 1, on a passive")
+        if "applies_to" in sk or "delivery" in sk or "per_stack" in sk or "types" in sk or "foe_has" in sk or "self_has" in sk or "aimed_at_me" in sk or "weapon" in sk or "area" in sk or "ally_front" in sk or "self_hp_below" in sk:   # a scoped passive (G14 E1): counts only for a blow of that kind; per_stack: once for each stack held (E3); types and foe_has (T12): one damage type, a foe that holds a status
             from .combat import DAMAGE_TYPES, DELIVERIES, ELEMENT_STATUSES, SCOPABLE, SOURCES, STATUSES
             if sk.get("kind") != "passive":
                 errors.append(f"skill {sid}: applies_to, delivery, types, foe_has and per_stack belong to a passive")
@@ -215,19 +224,29 @@ def validate_content(c: Content) -> list[str]:
                 values = sk.get(field_name, [])
                 if not isinstance(values, list) or any(v not in allowed for v in values):
                     errors.append(f"skill {sid}: {field_name} must be a list from {', '.join(allowed)}")
-            loose = [k for k in sk.get("effect", {}) if k not in SCOPABLE]
+            loose = [k for k in sk.get("effect", {}) if k not in SCOPABLE and k != "speed"]   # (speed: Heavy Hands' price, a flat key that rides beside the scoped attack)
             if loose:
                 errors.append(f"skill {sid}: a scoped passive may only scope {', '.join(SCOPABLE)}, not {', '.join(loose)}")
             if "per_stack" in sk and sk["per_stack"] not in stack_names:
                 errors.append(f"skill {sid}: per_stack names a stack that no passive makes: {sk['per_stack']!r}")
+        if "stack_bonus" in sk:   # a bonus for each stack the passive's own rule builds, with a scope of its own (G14 T17: Untouchable)
+            bonus = sk["stack_bonus"]
+            from .combat import SCOPABLE, SOURCES
+            if (sk.get("kind") != "passive" or "stack" not in sk or not isinstance(bonus, dict) or not isinstance(bonus.get("effect"), dict) or not bonus["effect"]
+                    or any(k not in SCOPABLE for k in bonus["effect"]) or any(v not in SOURCES for v in (bonus.get("applies_to") or []))):
+                errors.append(f"skill {sid}: stack_bonus is {{effect: {{scopable key: amount}}, applies_to: [sources]}} on a passive that makes a stack")
         if "stack" in sk:   # a stack this passive lets its holder build (G14 E3)
             rule = sk["stack"]
             if sk.get("kind") != "passive":
                 errors.append(f"skill {sid}: a stack belongs to a passive")
             if not isinstance(rule, dict) or not isinstance(rule.get("name"), str) or not isinstance(rule.get("max"), int) or rule["max"] < 1:
                 errors.append(f"skill {sid}: stack needs a name and a max of 1 or more")
-            elif any(not isinstance(rule.get(e, 0), int) or rule.get(e, 0) < 0 for e in ("hit", "kill", "heal")):
-                errors.append(f"skill {sid}: a stack's hit, kill and heal are whole numbers, 0 or more")
+            elif any(not isinstance(rule.get(e, 0), int) or rule.get(e, 0) < 0 for e in ("hit", "kill", "heal", "skill", "dodge")):
+                errors.append(f"skill {sid}: a stack's hit, kill, heal, skill and dodge are whole numbers, 0 or more")
+            elif not isinstance(rule.get("fade", False), bool) or not isinstance(rule.get("hold", 0), int) or isinstance(rule.get("hold", 0), bool) or rule.get("hold", 0) < 0:
+                errors.append(f"skill {sid}: a stack's fade is true or false and its hold is a whole number of turns, 0 or more")
+            elif rule.get("clear", "blow") not in ("blow", "skill"):
+                errors.append(f"skill {sid}: a stack's clear is blow or skill")
             else:   # a stack built only by a blow of one source or damage type (Storm Surge)
                 from .combat import DAMAGE_TYPES, SOURCES
                 for field_name, allowed in (("applies_to", SOURCES), ("types", DAMAGE_TYPES)):
@@ -511,11 +530,44 @@ def validate_content(c: Content) -> list[str]:
             storm = ab["storm"]
             if (not isinstance(storm, dict) or not isinstance(storm.get("turns"), int) or isinstance(storm.get("turns"), bool) or storm["turns"] < 2
                     or ab.get("kind") != "damage" or ab.get("target") != "all_enemies" or ("random" in storm and not isinstance(storm["random"], bool))
+                    or ("all" in storm and not isinstance(storm["all"], bool))
                     or ("share" in storm and (isinstance(storm["share"], bool) or not isinstance(storm["share"], (int, float)) or storm["share"] <= 0))):
                 errors.append(f"ability {aid}: storm needs turns of 2 or more and a share above 0, on a damage ability aimed at all enemies")
         if "only_below" in ab and (isinstance(ab["only_below"], bool) or not isinstance(ab["only_below"], (int, float)) or not 0 < ab["only_below"] <= 1
                                    or ab.get("target") not in ("one_enemy", "all_enemies")):
             errors.append(f"ability {aid}: only_below is a share of hit points above 0 and at most 1, on an ability aimed at enemies (Absolute Command)")
+        if "once" in ab and (not isinstance(ab["once"], bool) or ab.get("kind") != "heal"):   # Second Wind: a heal that works once a fight
+            errors.append(f"ability {aid}: once is true or false, on a heal ability")
+        if "heal_share" in ab and (isinstance(ab["heal_share"], bool) or not isinstance(ab["heal_share"], (int, float)) or not 0 < ab["heal_share"] <= 1 or ab.get("kind") != "heal" or ab.get("target") != "self"):
+            errors.append(f"ability {aid}: heal_share is a share of the caster's best hit points above 0 and at most 1, on a heal aimed at self")
+        if "beside" in ab and (isinstance(ab["beside"], bool) or not isinstance(ab["beside"], int) or ab["beside"] < 1 or ab.get("kind") != "damage" or ab.get("target") != "one_enemy"):
+            errors.append(f"ability {aid}: beside is the number of other foes (1 or more) that take the blow too, on a damage ability aimed at one enemy")
+        if "scatter" in ab and (not isinstance(ab["scatter"], bool) or ab.get("kind") != "damage" or ab.get("target") != "all_enemies" or not isinstance(ab.get("hits"), int)
+                                or ab.get("elements") or ab.get("jump") or ab.get("set")):
+            errors.append(f"ability {aid}: scatter is true or false, on a damage ability aimed at all enemies that strikes several times (hits): each blow finds a foe at random")
+        if "relay" in ab and (isinstance(ab["relay"], bool) or not isinstance(ab["relay"], (int, float)) or ab["relay"] <= 0 or ab.get("kind") != "damage"):
+            errors.append(f"ability {aid}: relay is the share more damage the next ally to act deals, above 0, on a damage ability")
+        for eff in ab.get("ally_effects") or ():   # statuses every ally gets besides what the ability does (Warlord's Storm)
+            if not isinstance(eff, dict) or not isinstance(eff.get("status"), str) or int(eff.get("turns", 0) or 0) < 1 or ab.get("kind") != "damage":
+                errors.append(f"ability {aid}: an ally effect needs a status and turns of 1 or more, on a damage ability")
+        for flag in ("opener", "crit_sure", "from_hiding", "unstoppable"):   # (G14 T18) opener: only on the first turn or from hiding; crit_sure: its blows are critical; from_hiding: it counts as struck from hiding; unstoppable: no block or counter answers it
+            if flag in ab and (not isinstance(ab[flag], bool) or ab.get("kind") != "damage"):
+                errors.append(f"ability {aid}: {flag} is true or false, on a damage ability")
+        if "pierce" in ab and (isinstance(ab["pierce"], bool) or not isinstance(ab["pierce"], (int, float)) or not 0 < ab["pierce"] <= 1 or ab.get("kind") != "damage"):
+            errors.append(f"ability {aid}: pierce is the share of the target's armour the blow ignores, above 0 and at most 1, on a damage ability")
+        if "slay" in ab and (isinstance(ab["slay"], bool) or not isinstance(ab["slay"], (int, float)) or not 0 < ab["slay"] < 1 or ab.get("kind") != "damage"):
+            errors.append(f"ability {aid}: slay is a share of hit points above 0 and below 1 under which the foe is killed outright, on a damage ability")
+        if "duel" in ab and (not isinstance(ab["duel"], dict) or not isinstance(ab["duel"].get("turns"), int) or ab["duel"]["turns"] < 1 or ab.get("kind") != "debuff" or ab.get("target") != "one_enemy"):
+            errors.append(f"ability {aid}: duel needs turns of 1 or more, on a debuff aimed at one enemy")
+        for eff in (ab.get("effects") if isinstance(ab.get("effects"), list) else ()):
+            if isinstance(eff, dict) and "if_hidden" in eff and (not isinstance(eff["if_hidden"], bool) or ab.get("kind") != "damage"):
+                errors.append(f"ability {aid}: if_hidden is true or false, on an effect of a damage ability")
+            if isinstance(eff, dict) and "if_crit" in eff and (not isinstance(eff["if_crit"], bool) or ab.get("kind") != "damage"):
+                errors.append(f"ability {aid}: if_crit is true or false, on an effect of a damage ability")
+            if isinstance(eff, dict) and "if_spent" in eff and (isinstance(eff["if_spent"], bool) or not isinstance(eff["if_spent"], int) or eff["if_spent"] < 1 or ab.get("kind") != "damage" or "stack_spend" not in ab):
+                errors.append(f"ability {aid}: if_spent is a whole number of stacks from 1, on an effect of a finisher")
+        if "stack_cast" in ab and (not isinstance(ab["stack_cast"], bool) or "stack_gain" not in ab or ab.get("kind") != "damage"):
+            errors.append(f"ability {aid}: stack_cast is true or false, on a damage ability that has a stack_gain (the stacks are built once for the whole cast)")
         if "restore_mp" in ab and (isinstance(ab["restore_mp"], bool) or not isinstance(ab["restore_mp"], (int, float)) or not 0 < ab["restore_mp"] <= 1 or ab.get("target") != "self"):
             errors.append(f"ability {aid}: restore_mp is a share of the best mana above 0 and at most 1, on an ability aimed at self")
         for eff in ab.get("self_effects") or ():   # statuses the user gets besides what the ability does
@@ -542,6 +594,8 @@ def validate_content(c: Content) -> list[str]:
                 errors.append(f"ability {aid}: `once` (true or false) belongs to evasive (Mass Invisibility)")
             if isinstance(eff, dict) and "copies" in eff and (not isinstance(eff["copies"], bool) or eff.get("status") != "decoy"):
                 errors.append(f"ability {aid}: `copies` (true or false) belongs to a decoy (Mirror Image)")
+            if isinstance(eff, dict) and "chance" in eff and eff.get("status") != "guard" and (isinstance(eff["chance"], bool) or not isinstance(eff["chance"], (int, float)) or not 0 < eff["chance"] <= 1 or ab.get("kind") != "damage"):
+                errors.append(f"ability {aid}: an effect's chance is above 0 and at most 1, on a damage ability (Earthsplitter's stun)")
             if isinstance(eff, dict) and "uses" in eff and (isinstance(eff["uses"], bool) or not isinstance(eff["uses"], int) or eff["uses"] < 1):
                 errors.append(f"ability {aid}: uses is a whole number from 1")
             if isinstance(eff, dict) and eff.get("status") == "guard":   # a guard may cover one ally (`of: target`, on an ability aimed at one ally) and may step in only part of the time (`chance`)

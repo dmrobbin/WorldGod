@@ -66,6 +66,16 @@ def hands_of(content, category: str) -> int:
 TRAIT_KEYS = ("hit", "speed", "armour_pierce", "first_strike", "double_strike", "cleave", "ignore_guard", "ignore_block", "disarm_on_hit", "offhand_share")
 
 
+def lore_factor(world, person, item) -> float:
+    """What a weapon's own trait is worth to its holder: 1 and a share more for a passive `weapon_lore` (the Blademaster's Weapon Lore: the trait 50% stronger). Only the piece in the right
+    hand, and only the trait of its type, not what an enchantment adds. Exactly 1.0 for everyone who holds none."""
+    if item.slot != "right_hand" or item.kind != "weapon":
+        return 1.0
+    from .skills import passive_total
+    share = passive_total(world, person, "weapon_lore")
+    return 1.0 + share if share else 1.0
+
+
 def trait_totals(world, person) -> dict:
     """The traits (TRAIT_KEYS) of everything the person wears, summed: from each piece's type and its enchantment. Empty for gear with none."""
     cats = world.content.config["gear"]["categories"]
@@ -74,10 +84,11 @@ def trait_totals(world, person) -> dict:
         sources = [cats[item.category].get("effect") or {}]
         if item.enchantment:
             sources.append(enchant_effects(world, item))
-        for source in sources:
+        lore = lore_factor(world, person, item)
+        for n, source in enumerate(sources):
             for key in TRAIT_KEYS:
                 if key in source:
-                    total[key] = total.get(key, 0.0) + source[key]
+                    total[key] = total.get(key, 0.0) + (source[key] * lore if n == 0 and lore != 1.0 else source[key])
     return total
 
 

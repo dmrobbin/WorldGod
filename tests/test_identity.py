@@ -12,7 +12,7 @@ from worldgod.skills import update_passives
 CONTENT = load_content(Path(__file__).resolve().parents[1] / "content")
 # G14 T12: a class rebuilt on the approved class trees (docs/CLASS_TREES.md) has a starred core (`role: core`) in place of the old identity passive, so the old rule
 # below holds for the classes not yet rebuilt; the rebuilt ones are checked to hold no identity skill (the Arcanist's Spark Mind went with T12).
-REBUILT = {"arcanist", "fire_mage", "ice_mage", "lightning_mage", "pyromancer", "cryosorcerer", "stormcaster", "elementalist", "spellblade", "runeblade", "archmage", "warlock", "voidweaver", "warder", "runesmith", "rune_master", "ward_knight", "ward_sovereign", "enchanter", "illusionist", "phantasmist", "spellbinder", "dominator"}   # (a later task adds the classes it rebuilds)
+REBUILT = {"arcanist", "fire_mage", "ice_mage", "lightning_mage", "pyromancer", "cryosorcerer", "stormcaster", "elementalist", "spellblade", "runeblade", "archmage", "warlock", "voidweaver", "warder", "runesmith", "rune_master", "ward_knight", "ward_sovereign", "enchanter", "illusionist", "phantasmist", "spellbinder", "dominator", "fighter", "blade_dancer", "blademaster", "warbreaker", "sword_saint", "warlord_of_blades", "dreadnought", "rogue", "shadowstalker", "fencing_master", "ranger", "shadow_lord", "blade_virtuoso", "deadeye", "archer", "sharpshooter", "warbow", "marksman", "arrowstorm", "brawler", "juggernaut", "titan", "martial_artist", "grandmaster"}   # (a later task adds the classes it rebuilds)
 COMBAT = sorted(c for c, v in CONTENT.classes.items() if v.get("caste") == "combat" and not v.get("special") and c not in REBUILT)
 
 

@@ -9,7 +9,7 @@ from collections import Counter
 
 # (caste, family): {tier: number of classes}
 TARGETS: dict[tuple[str, str], dict[str, int]] = {
-    ("combat", "martial"): {"basic": 6, "advanced": 7, "epic": 4},
+    ("combat", "martial"): {"basic": 7, "advanced": 13, "epic": 11},   # G14 T19 (2026-12-27): basic 6 to 7 for the Archer, advanced 10 to 13 for the Sharpshooter, the Warbow and the Martial Artist, epic 8 to 11 for the Marksman, the Arrowstorm and the Grandmaster (T20 and T21 move it again); G14 T18 (2026-12-27): advanced 9 to 10 for the Ranger, epic 6 to 8 for the Blade Virtuoso and the Deadeye (T19 to T21 move it again); G14 T17 (2026-12-27): was advanced 7, epic 4; the Blade Dancer and the Warbreaker are two more advanced classes, the Sword Saint and the Dreadnought two more epic ones (T18 to T21 move it again)
     ("combat", "arcane"): {"basic": 3, "advanced": 9, "epic": 11},   # G14 T12 (2026-12-27): was advanced 6, epic 3; the Fire, Ice and Lightning Mage are three more advanced classes, the Pyromancer, Cryosorcerer, Stormcaster and Elementalist four more epic ones ; G14 T13 (2026-12-27): epic 7 to 8 for the Runeblade, a new epic class (T14 to T16 move it again); G14 T15 (2026-12-27): epic 8 to 9 for the Rune Master; G14 T16 (2026-12-27): epic 9 to 11 for the Phantasmist and the Dominator
     ("noble", "social"): {"basic": 5, "advanced": 3, "epic": 3},
     ("noble", "succession"): {"basic": 3, "advanced": 2, "epic": 2},
@@ -41,7 +41,7 @@ def canonical_class(cid, content=None):
     return CLASS_ALIASES.get(cid, cid)
 
 
-SKILL_ALIASES: dict[str, str] = {"swordsman_identity": "fighter_identity", "skirmisher_identity": "rogue_identity", "duelist_identity": "rogue_identity"}  # the skills whose ids carried a class id; `conjurer_identity` (Spark Mind) is gone from the content (G14 T12), so it is not mapped: alias_person drops it
+SKILL_ALIASES: dict[str, str] = {"swordsmans_drill": "fighters_drill"}  # the skills whose ids carried a class id; `conjurer_identity` (Spark Mind) is gone from the content (G14 T12), so it is not mapped: alias_person drops it
 
 
 def alias_person(person, content) -> None:

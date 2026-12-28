@@ -4366,16 +4366,6 @@ saint:
     effect:
       ward: 0.1
     core_passive: true
-  saints_grace:
-    class: saint
-    level: 52
-    kind: passive
-    gear: any
-    mp: 0
-    label: Saint's Grace
-    description: +6% Strength.
-    effect:
-      strength: 0.06
   saints_mend:
     class: saint
     level: 64
@@ -5515,86 +5505,92 @@ master_tailor:
     effect:
       yield: 0.08
 fighter:
-  swordsmans_drill:
+  fighters_drill:
     class: fighter
+    role: core
     level: 1
     kind: passive
     gear: any
     mp: 0
-    label: Swordsman's Drill
-    description: +3% Critical Chance.
+    label: Fighter's Drill
+    description: +5% attack with skills.
     effect:
-      crit_chance: 0.03
+      attack: 0.05
+    applies_to: [skill]
   sword_strike:
     class: fighter
-    level: 3
+    role: core
+    level: 1
     kind: active
     gear: any
     mp: 3
     label: Sword Strike
-    description: Hits one enemy for bludgeoning damage equal to 1.6× Strength. Needs a martial weapon. Costs 3 mana.
+    description: Hits one enemy for slashing damage equal to 150% of your basic blow. Needs a martial weapon. Costs 3 mana.
     ability: sword_strike
     action: sword_strike
+  guard_break:
+    class: fighter
+    level: 4
+    kind: active
+    gear: any
+    mp: 3
+    label: Guard Break
+    description: Hits one enemy for slashing damage equal to 100% of your basic blow. The target's armour is 15% lower for 2 turns. Needs a martial weapon. Costs 3 mana.
+    ability: guard_break
+    action: guard_break
   parry:
     class: fighter
+    role: core
     level: 6
     kind: passive
     gear: any
     mp: 0
     label: Parry
-    description: +5% Dodge.
+    description: +5% dodge against melee blows.
     effect:
       dodge: 0.05
-  parrying_drill:
+    delivery: [melee]
+  rallying_cry:
     class: fighter
     level: 9
-    kind: passive
+    kind: active
     gear: any
-    mp: 0
-    label: Parrying Drill
-    description: +3% Dodge.
-    effect:
-      dodge: 0.03
-  cut_and_thrust:
+    mp: 5
+    label: Rallying Cry
+    description: Gives all allies +10% attack with skills for 3 turns. Costs 5 mana.
+    ability: rallying_cry
+    action: rallying_cry
+  weapon_versatility:
     class: fighter
+    role: core
     level: 12
     kind: passive
-    gear: any
+    gear: martial_weapon
     mp: 0
-    label: Cut And Thrust
-    description: +10% Critical Damage.
+    label: Weapon Versatility
+    description: +5% hit. Needs a martial weapon.
     effect:
-      crit_damage: 0.1
-  blade_rhythm:
+      hit: 0.05
+  cleave:
     class: fighter
     level: 15
-    kind: passive
+    kind: active
     gear: any
-    mp: 0
-    label: Blade Rhythm
-    description: +4% Strength.
-    effect:
-      strength: 0.04
-  sword_guard:
+    mp: 4
+    label: Cleave
+    description: Hits one enemy and the enemy beside it for slashing damage equal to 80% of your basic blow each. Needs a martial weapon. Costs 4 mana.
+    ability: cleave
+    action: cleave
+  second_wind:
     class: fighter
     level: 18
-    kind: passive
+    kind: active
     gear: any
-    mp: 0
-    label: Sword Guard
-    description: +4% Defence.
-    effect:
-      defence: 0.04
-  edge_of_steel:
-    class: fighter
-    level: 20
-    kind: passive
-    gear: any
-    mp: 0
-    label: Edge Of Steel
-    description: +5% Critical Chance.
-    effect:
-      crit_chance: 0.05
+    mp: 4
+    label: Second Wind
+    description: Heals you for 15% of your maximum hit points, once a fight. Costs 4 mana.
+    ability: second_wind
+    action: second_wind
 pikeman:
   phalanx_drill:
     class: pikeman
@@ -5677,252 +5673,182 @@ pikeman:
     effect:
       defence: 0.04
 brawler:
-  street_fighting:
+  iron_fists:
     class: brawler
+    role: core
     level: 1
     kind: passive
     gear: any
     mp: 0
-    label: Street Fighting
-    description: +3% Critical Chance.
+    label: Iron Fists
+    description: +5% attack with skills while your hands are empty or hold knuckles or claws. Your Combo skills build Combo, up to 5. Combo is lost at the end of a turn on which you built none.
     effect:
-      crit_chance: 0.03
-  brawlers_shove:
+      attack: 0.05
+    applies_to: [skill]
+    stack: {fade: true, max: 5, name: combo}
+    weapon: [unarmed, knuckles, claws]
+  jab:
     class: brawler
-    level: 3
+    role: core
+    level: 1
     kind: active
     gear: any
     mp: 2
-    label: Brawler's Shove
-    description: Hits one enemy for bludgeoning damage equal to 0.8× Strength and stuns them for one turn. Needs a martial weapon. Costs 2 mana.
-    ability: brawlers_shove
-    action: brawlers_shove
-  clinch:
+    label: Jab
+    description: Hits one enemy for bludgeoning damage equal to 80% of your basic blow. +1 Combo. Costs 2 mana.
+    ability: jab
+    action: jab
+  haymaker:
     class: brawler
+    level: 4
+    kind: active
+    gear: any
+    mp: 3
+    label: Haymaker
+    description: Hits one enemy for bludgeoning damage equal to 100% of your basic blow. Spends all Combo, and does 30% more for each Combo spent. Costs 3 mana.
+    ability: haymaker
+    action: haymaker
+  thick_skull:
+    class: brawler
+    role: core
     level: 6
     kind: passive
     gear: any
     mp: 0
-    label: Clinch
-    description: +4% Strength.
+    label: Thick Skull
+    description: 50% chance to shrug off a stun.
     effect:
-      strength: 0.04
-  bruiser:
+      stun_resist: 0.5
+  body_blow:
     class: brawler
     level: 9
-    kind: passive
+    kind: active
     gear: any
-    mp: 0
-    label: Bruiser
-    description: +8% Critical Damage.
-    effect:
-      crit_damage: 0.08
-  iron_knuckles:
+    mp: 3
+    label: Body Blow
+    description: Hits one enemy for bludgeoning damage equal to 100% of your basic blow. The target acts later for 2 turns. +1 Combo. Costs 3 mana.
+    ability: body_blow
+    action: body_blow
+  brawlers_grit:
     class: brawler
+    role: core
     level: 12
     kind: passive
     gear: any
     mp: 0
-    label: Iron Knuckles
-    description: +3% Critical Chance.
+    label: Brawler's Grit
+    description: +10% attack with skills while you are below 50% of your hit points.
     effect:
-      crit_chance: 0.03
-  brawlers_crushing_shove:
+      attack: 0.1
+    applies_to: [skill]
+    self_hp_below: 0.5
+  shove:
     class: brawler
     level: 15
+    kind: active
+    gear: any
+    mp: 3
+    label: Shove
+    description: Hits one enemy for bludgeoning damage equal to 70% of your basic blow. The target deals 20% less damage for 1 turn. +1 Combo. Costs 3 mana.
+    ability: shove
+    action: shove
+  catch_your_breath:
+    class: brawler
+    level: 18
     kind: active
     gear: any
     mp: 4
-    label: Brawler's Crushing Shove
-    description: Hits one enemy for bludgeoning damage equal to 1.2× Strength and stuns them for two turns. Replaces Shove. Needs a martial weapon. Costs 4 mana.
-    ability: brawlers_crushing_shove
-    action: brawlers_crushing_shove
-    upgrade_of: brawlers_shove
-    requires_skills:
-    - brawlers_shove
-  back_alley:
-    class: brawler
-    level: 18
-    kind: passive
-    gear: any
-    mp: 0
-    label: Back Alley
-    description: +4% Dodge.
-    effect:
-      dodge: 0.04
-  bloodied:
-    class: brawler
-    level: 20
-    kind: passive
-    gear: any
-    mp: 0
-    label: Bloodied
-    description: +10% Critical Damage.
-    effect:
-      crit_damage: 0.1
+    label: Catch Your Breath
+    description: Spends all Combo. Heals you for 10% of your maximum hit points, and 10% more for each Combo spent. Costs 4 mana.
+    ability: catch_your_breath
+    action: catch_your_breath
 rogue:
-  skirmish_footwork:
+  footwork:
     class: rogue
+    role: core
     level: 1
     kind: passive
     gear: any
     mp: 0
-    label: Skirmish Footwork
-    description: +5% Dodge.
+    label: Footwork
+    description: +6% dodge.
     effect:
-      dodge: 0.05
-  skirmishers_cut:
+      dodge: 0.06
+  quick_stab:
     class: rogue
-    level: 3
+    role: core
+    level: 1
     kind: active
     gear: any
     mp: 2
-    label: Skirmisher's Cut
-    description: Hits one enemy for piercing damage equal to 0.9× Dexterity and bleeds them for two turns. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 2 mana.
-    ability: skirmishers_cut
-    action: skirmishers_cut
+    label: Quick Stab
+    description: Hits one enemy for piercing damage equal to 100% of your basic blow. The target bleeds for 2 damage a turn for 2 turns. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 2 mana.
+    ability: quick_stab
+    action: quick_stab
+  dirty_trick:
+    class: rogue
+    level: 4
+    kind: active
+    gear: any
+    mp: 2
+    label: Dirty Trick
+    description: Hits one enemy for piercing damage equal to 60% of your basic blow. The target is blinded for 1 turn. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 2 mana.
+    ability: dirty_trick
+    action: dirty_trick
+  opportunist:
+    class: rogue
+    role: core
+    level: 7
+    kind: passive
+    gear: any
+    mp: 0
+    label: Opportunist
+    description: +15% attack with skills against enemies that are bleeding, blinded or stunned.
+    effect:
+      attack: 0.15
+    applies_to: [skill]
+    foe_has: [bleed, blind, stun]
+  ambush:
+    class: rogue
+    level: 9
+    kind: active
+    gear: any
+    mp: 3
+    label: Ambush
+    description: Hits one enemy for piercing damage equal to 150% of your basic blow. It is always a critical blow. Only on your first turn or while you are hidden. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 3 mana.
+    ability: ambush
+    action: ambush
+  envenom:
+    class: rogue
+    role: core
+    level: 12
+    kind: active
+    gear: any
+    mp: 3
+    label: Envenom
+    description: For 3 turns, your skills also poison the enemies they hit. Costs 3 mana.
+    ability: envenom
+    action: envenom
   hit_and_run:
     class: rogue
-    level: 6
-    kind: passive
-    gear: any
-    mp: 0
-    label: Hit And Run
-    description: +4% Dodge.
-    effect:
-      dodge: 0.04
-  skirmishers_ambush:
-    class: rogue
-    level: 9
-    kind: active
-    gear: any
-    mp: 3
-    label: Skirmisher's Ambush
-    description: Hits one enemy for piercing damage equal to 1.4× Dexterity and bleeds them for two turns. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 3 mana.
-    ability: skirmishers_ambush
-    action: skirmishers_ambush
-  darting_step:
-    class: rogue
-    level: 12
-    kind: passive
-    gear: any
-    mp: 0
-    label: Darting Step
-    description: +3% Dodge.
-    effect:
-      dodge: 0.03
-  scout:
-    class: rogue
     level: 15
     kind: passive
     gear: any
     mp: 0
-    label: Scout
-    description: +3% Critical Chance.
+    label: Hit and Run
+    description: After you use a skill, +10% dodge until your next turn.
     effect:
-      crit_chance: 0.03
-  ambush_eye:
-    class: rogue
-    level: 18
-    kind: passive
-    gear: any
-    mp: 0
-    label: Ambush Eye
-    description: +10% Critical Damage.
-    effect:
-      crit_damage: 0.1
-  light_feet:
-    class: rogue
-    level: 20
-    kind: passive
-    gear: any
-    mp: 0
-    label: Light Feet
-    description: +4% Dodge.
-    effect:
-      dodge: 0.04
-  duellists_poise:
-    class: rogue
-    level: 1
-    kind: passive
-    gear: any
-    mp: 0
-    label: Duellist's Poise
-    description: +3% Critical Chance.
-    effect:
-      crit_chance: 0.03
-  duellists_thrust:
-    class: rogue
-    level: 3
-    kind: active
-    gear: any
-    mp: 2
-    label: Duellist's Thrust
-    description: Hits one enemy for piercing damage equal to 0.9× Dexterity and bleeds them for two turns. Needs a light weapon or an off-hand weapon. Costs 2 mana.
-    ability: duellists_thrust
-    action: duellists_thrust
-    requires_weapon: [light_martial, offhand]   # the Duelist's default, kept when the class merged into the Rogue (T5b)
-  riposte:
-    class: rogue
-    level: 6
-    kind: passive
-    gear: any
-    mp: 0
-    label: Riposte
-    description: +5% Dodge.
-    effect:
-      dodge: 0.05
+      skill_dodge: 0.1
   stranglehold:
     class: rogue
-    level: 9
+    level: 18
     kind: active
     gear: any
-    mp: 3
+    mp: 4
     label: Stranglehold
-    description: Hits one enemy for bludgeoning damage equal to 1.2× Dexterity and stuns them for one turn. Needs a light weapon or an off-hand weapon. Costs 3 mana.
-    ability: garrote
+    description: Hits one enemy for slashing damage equal to 120% of your basic blow. The target is stunned for 1 turn. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 4 mana.
+    ability: stranglehold
     action: stranglehold
-    requires_weapon: [light_martial, offhand]   # the Duelist's default, kept when the class merged into the Rogue (T5b)
-  measure:
-    class: rogue
-    level: 12
-    kind: passive
-    gear: any
-    mp: 0
-    label: Measure
-    description: +8% Critical Damage.
-    effect:
-      crit_damage: 0.08
-  fleet_step:
-    class: rogue
-    level: 15
-    kind: passive
-    gear: any
-    mp: 0
-    label: Fleet Step
-    description: +4% Dodge.
-    effect:
-      dodge: 0.04
-  counter_thrust:
-    class: rogue
-    level: 18
-    kind: passive
-    gear: any
-    mp: 0
-    label: Counter Thrust
-    description: +4% Critical Chance.
-    effect:
-      crit_chance: 0.04
-  flourish:
-    class: rogue
-    level: 20
-    kind: passive
-    gear: any
-    mp: 0
-    label: Flourish
-    description: +10% Critical Damage.
-    effect:
-      crit_damage: 0.1
 reaver:
   reavers_rush:
     class: reaver
@@ -5944,16 +5870,6 @@ reaver:
     description: Hits one enemy for slashing damage equal to 1× Strength and bleeds them for two turns. Needs a martial weapon or a ranged weapon. Costs 2 mana.
     ability: reavers_cut
     action: reavers_cut
-  war_cry:
-    class: reaver
-    level: 6
-    kind: passive
-    gear: any
-    mp: 0
-    label: War Cry
-    description: +3% Strength.
-    effect:
-      strength: 0.03
   reavers_sweep:
     class: reaver
     level: 8
@@ -6055,16 +5971,6 @@ sentinel:
     description: +4% Defence.
     effect:
       defence: 0.04
-  steady_breath:
-    class: sentinel
-    level: 15
-    kind: passive
-    gear: any
-    mp: 0
-    label: Steady Breath
-    description: +3% Dodge.
-    effect:
-      dodge: 0.03
   shield_rush:
     class: sentinel
     level: 18
@@ -6088,85 +5994,69 @@ sentinel:
 blademaster:
   blade_mastery:
     class: blademaster
+    role: core
     level: 1
     kind: passive
-    gear: any
+    gear: medium_weapon
     mp: 0
     label: Blade Mastery
-    description: +6% Critical Chance.
+    description: +8% attack with skills. Needs a medium weapon.
     effect:
-      crit_chance: 0.06
-    core_passive: true
-  swift_cut:
-    class: blademaster
-    level: 10
-    kind: passive
-    gear: any
-    mp: 0
-    label: Swift Cut
-    description: +5% Critical Damage.
-    effect:
-      crit_damage: 0.05
-  blades_edge:
-    class: blademaster
-    level: 14
-    kind: passive
-    gear: any
-    mp: 0
-    label: Blade's Edge
-    description: +6% Strength.
-    effect:
-      strength: 0.06
-  parry_riposte:
-    class: blademaster
-    level: 17
-    kind: passive
-    gear: any
-    mp: 0
-    label: Parry Riposte
-    description: +5% Dodge.
-    effect:
-      dodge: 0.05
+      attack: 0.08
+    applies_to: [skill]
   blademasters_strike:
     class: blademaster
-    level: 20
+    level: 1
     kind: active
     gear: any
     mp: 4
     label: Blademaster's Strike
-    description: Hits one enemy for bludgeoning damage equal to 1.6× Strength. Needs a martial weapon. Costs 4 mana.
+    description: Hits one enemy for slashing damage equal to 170% of your basic blow. Needs a medium weapon. Costs 4 mana.
     ability: blademasters_strike
     action: blademasters_strike
-  steel_discipline:
+  perfect_form:
     class: blademaster
-    level: 23
+    role: core
+    level: 8
     kind: passive
     gear: any
     mp: 0
-    label: Steel Discipline
-    description: +5% Strength.
+    label: Perfect Form
+    description: +8% hit.
     effect:
-      strength: 0.05
-  blade_storm:
+      hit: 0.08
+  riposte_stance:
     class: blademaster
-    level: 27
+    level: 15
     kind: active
     gear: any
     mp: 3
-    label: Blade Storm
-    description: Hits one enemy for bludgeoning damage equal to 1.6× Strength. Needs a martial weapon. Costs 3 mana.
-    ability: blade_storm
-    action: blade_storm
-  unbroken_edge:
+    label: Riposte Stance
+    description: For 2 turns, the next melee blow aimed at you is answered with a counter for 120% of your basic blow. Needs a medium weapon. Costs 3 mana.
+    ability: riposte_stance
+    action: riposte_stance
+    requires_weapon: [medium_martial]
+  weapon_lore:
+    class: blademaster
+    role: core
+    level: 22
+    kind: passive
+    gear: medium_weapon
+    mp: 0
+    label: Weapon Lore
+    description: The trait of your weapon is 50% stronger. Needs a medium weapon.
+    effect:
+      weapon_lore: 0.5
+  blade_storm:
     class: blademaster
     level: 30
-    kind: passive
+    kind: active
     gear: any
-    mp: 0
-    label: Unbroken Edge
-    description: +8% Critical Damage.
-    effect:
-      crit_damage: 0.08
+    mp: 6
+    label: Blade Storm
+    description: Hits all enemies for slashing damage equal to 100% of your basic blow. Needs a medium weapon. Costs 6 mana.
+    ability: blade_storm
+    action: blade_storm
 halberdier:
   halberd_stance:
     class: halberdier
@@ -6250,251 +6140,204 @@ halberdier:
     effect:
       strength: 0.05
 juggernaut:
-  unbroken:
+  immovable:
     class: juggernaut
+    role: core
     level: 1
     kind: passive
     gear: any
     mp: 0
-    label: Unbroken
-    description: +6% Defence.
+    label: Immovable
+    description: You cannot be stunned while you hold 3 Combo or more.
     effect:
-      defence: 0.06
-    core_passive: true
-  juggernauts_momentum:
-    class: juggernaut
-    level: 16
-    kind: passive
-    gear: any
-    mp: 0
-    label: Juggernaut's Momentum
-    description: +6% Critical Damage.
-    effect:
-      crit_damage: 0.06
-  crushing_weight:
-    class: juggernaut
-    level: 18
-    kind: passive
-    gear: any
-    mp: 0
-    label: Crushing Weight
-    description: +5% Strength.
-    effect:
-      strength: 0.05
+      immovable: 3
   juggernauts_smash:
     class: juggernaut
-    level: 20
+    level: 1
     kind: active
     gear: any
-    mp: 3
+    mp: 4
     label: Juggernaut's Smash
-    description: Hits one enemy for bludgeoning damage equal to 1.4× Strength. Needs a martial weapon. Costs 3 mana.
+    description: Hits one enemy for bludgeoning damage equal to 120% of your basic blow. Spends all Combo, and does 35% more for each Combo spent. Costs 4 mana.
     ability: juggernauts_smash
     action: juggernauts_smash
-  hide_of_iron:
+  iron_hide:
     class: juggernaut
+    role: core
+    level: 8
+    kind: passive
+    gear: any
+    mp: 0
+    label: Iron Hide
+    description: +3% armour for each Combo you hold.
+    effect:
+      armour: 0.03
+    per_stack: combo
+  ground_shaker:
+    class: juggernaut
+    level: 15
+    kind: active
+    gear: any
+    mp: 5
+    label: Ground Shaker
+    description: Hits all enemies for bludgeoning damage equal to 80% of your basic blow. +1 Combo. Costs 5 mana.
+    ability: ground_shaker
+    action: ground_shaker
+  momentum_body:
+    class: juggernaut
+    role: core
     level: 22
     kind: passive
     gear: any
     mp: 0
-    label: Hide Of Iron
-    description: +5% Defence.
+    label: Momentum Body
+    description: You take 3% less damage for each Combo you hold.
     effect:
-      defence: 0.05
-  ground_shaker:
+      resist: 0.03
+    per_stack: combo
+  bull_rush:
     class: juggernaut
-    level: 25
+    level: 30
     kind: active
     gear: any
-    mp: 2
-    label: Ground Shaker
-    description: Hits one enemy for bludgeoning damage equal to 0.8× Strength and stuns them for one turn. Needs a martial weapon. Costs 2 mana.
-    ability: ground_shaker
-    action: ground_shaker
-  rampage:
-    class: juggernaut
-    level: 28
-    kind: passive
-    gear: any
-    mp: 0
-    label: Rampage
-    description: +5% Critical Chance.
-    effect:
-      crit_chance: 0.05
-  stonewall:
-    class: juggernaut
-    level: 31
-    kind: passive
-    gear: any
-    mp: 0
-    label: Stonewall
-    description: +5% Defence.
-    effect:
-      defence: 0.05
+    mp: 5
+    label: Bull Rush
+    description: Hits one enemy for bludgeoning damage equal to 150% of your basic blow. The target acts last for 1 turn. Costs 5 mana.
+    ability: bull_rush
+    action: bull_rush
 shadowstalker:
   shadow_stalk:
     class: shadowstalker
+    role: core
     level: 1
     kind: passive
     gear: any
     mp: 0
     label: Shadow Stalk
-    description: +5% Critical Chance.
+    description: +8% critical chance with skills.
     effect:
-      crit_chance: 0.05
-    core_passive: true
-  shadow_step:
+      crit_chance: 0.08
+    applies_to: [skill]
+  fade:
     class: shadowstalker
-    level: 10
-    kind: passive
+    level: 1
+    kind: active
     gear: any
-    mp: 0
-    label: Shadow Step
-    description: +4% Dodge.
-    effect:
-      dodge: 0.04
+    mp: 2
+    label: Fade
+    description: For 1 turn, or until you attack, no single-target blow can be aimed at you. Costs 2 mana.
+    ability: fade
+    action: fade
   unseen:
     class: shadowstalker
-    level: 14
+    role: core
+    level: 8
     kind: passive
     gear: any
     mp: 0
     label: Unseen
-    description: +6% Dodge.
+    description: +8% dodge.
     effect:
-      dodge: 0.06
+      dodge: 0.08
+  stalkers_mark:
+    class: shadowstalker
+    level: 15
+    kind: active
+    gear: any
+    mp: 5
+    label: Stalker's Mark
+    description: Hits one enemy for piercing damage equal to 200% of your basic blow. The next blow anyone in your party lands on the target does 20% more damage. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 5 mana.
+    ability: stalkers_mark
+    action: stalkers_mark
   twilight:
     class: shadowstalker
-    level: 17
+    role: core
+    level: 22
     kind: passive
     gear: any
     mp: 0
     label: Twilight
-    description: +8% Critical Damage.
+    description: +20% critical damage with skills while you are hidden.
     effect:
-      crit_damage: 0.08
-  stalkers_mark:
-    class: shadowstalker
-    level: 20
-    kind: active
-    gear: any
-    mp: 6
-    label: Stalker's Mark
-    description: Hits one enemy for piercing damage equal to 2.8× Dexterity and marks them, so the next hit on them deals 60% more damage for two turns. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 6 mana.
-    ability: stalkers_mark
-    action: stalkers_mark
+      crit_damage: 0.2
+    applies_to: [skill]
+    self_has: [hidden]
   hidden_blade:
     class: shadowstalker
-    level: 23
+    level: 30
     kind: active
     gear: any
-    mp: 2
+    mp: 4
     label: Hidden Blade
-    description: Hits one enemy for piercing damage equal to 0.9× Dexterity and bleeds them for two turns. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 2 mana.
+    description: Hits one enemy for piercing damage equal to 120% of your basic blow. The target bleeds for 3 damage a turn for 2 turns. You are hidden again for 1 turn, or until you attack. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 4 mana.
     ability: hidden_blade
     action: hidden_blade
-  cloak_of_dusk:
-    class: shadowstalker
-    level: 27
-    kind: passive
-    gear: any
-    mp: 0
-    label: Cloak Of Dusk
-    description: +6% Dodge.
-    effect:
-      dodge: 0.06
-  night_work:
-    class: shadowstalker
-    level: 30
-    kind: passive
-    gear: any
-    mp: 0
-    label: Night Work
-    description: +5% Critical Chance.
-    effect:
-      crit_chance: 0.05
 fencing_master:
-  fencing:
+  en_garde:
     class: fencing_master
+    role: core
     level: 1
     kind: passive
     gear: any
     mp: 0
-    label: Fencing
-    description: +5% Critical Chance.
-    effect:
-      crit_chance: 0.05
-    core_passive: true
-  measured_stance:
-    class: fencing_master
-    level: 14
-    kind: passive
-    gear: any
-    mp: 0
-    label: Measured Stance
-    description: +5% Dodge.
-    effect:
-      dodge: 0.05
-  en_garde:
-    class: fencing_master
-    level: 17
-    kind: passive
-    gear: any
-    mp: 0
     label: En Garde
-    description: +4% Critical Chance.
+    description: +8% dodge against melee blows.
     effect:
-      crit_chance: 0.04
+      dodge: 0.08
+    delivery: [melee]
+  lunge:
+    class: fencing_master
+    level: 1
+    kind: active
+    gear: any
+    mp: 3
+    label: Lunge
+    description: Hits one enemy for piercing damage equal to 140% of your basic blow. +15% hit chance. Needs a light weapon or an off-hand weapon. Costs 3 mana.
+    ability: lunge
+    action: lunge
   riposte_master:
     class: fencing_master
-    level: 20
+    role: core
+    level: 8
     kind: passive
     gear: any
     mp: 0
     label: Riposte Master
-    description: +6% Critical Damage.
+    description: When you dodge a melee blow, you strike back at once for 80% of your basic blow.
     effect:
-      crit_damage: 0.06
-  flow:
-    class: fencing_master
-    level: 23
-    kind: passive
-    gear: any
-    mp: 0
-    label: Flow
-    description: +6% Dodge.
-    effect:
-      dodge: 0.06
+      counter_dodge: 0.8
   feint:
     class: fencing_master
-    level: 27
+    level: 15
     kind: active
     gear: any
-    mp: 2
+    mp: 3
     label: Feint
-    description: Hits one enemy for piercing damage equal to 0.9× Dexterity and bleeds them for two turns. Needs a light weapon or an off-hand weapon. Costs 2 mana.
+    description: Hits one enemy for piercing damage equal to 90% of your basic blow. Your next skill cannot miss and is a critical blow. Needs a light weapon or an off-hand weapon. Costs 3 mana.
     ability: feint
     action: feint
-  master_measure:
+  measure:
     class: fencing_master
-    level: 30
+    role: core
+    level: 22
     kind: passive
     gear: any
     mp: 0
-    label: Master Measure
-    description: +10% Critical Damage.
+    label: Measure
+    description: +10% critical damage against enemies whose last blow was aimed at you.
     effect:
       crit_damage: 0.1
-  perfect_form:
+    aimed_at_me: true
+  flurry_of_thrusts:
     class: fencing_master
-    level: 33
-    kind: passive
+    level: 30
+    kind: active
     gear: any
-    mp: 0
-    label: Perfect Form
-    description: +5% Dodge.
-    effect:
-      dodge: 0.05
+    mp: 6
+    label: Flurry of Thrusts
+    description: Hits one enemy 4 times for piercing damage equal to 45% of your basic blow each time. Needs a light weapon or an off-hand weapon. Costs 6 mana.
+    ability: flurry_of_thrusts
+    action: flurry_of_thrusts
 marauder:
   marauders_fury:
     class: marauder
@@ -6660,251 +6503,1254 @@ shieldwall:
     effect:
       defence: 0.06
 warlord_of_blades:
-  masters_edge:
+  warlords_presence:
     class: warlord_of_blades
-    level: 2
+    role: core
+    level: 1
     kind: passive
     gear: any
     mp: 0
-    label: Master's Edge
-    description: +8% Critical Chance.
+    label: Warlord's Presence
+    description: All allies have +5% attack with skills while you stand.
     effect:
-      crit_chance: 0.08
-    core_passive: true
-  command_of_the_blade:
-    class: warlord_of_blades
-    level: 44
-    kind: passive
-    gear: any
-    mp: 0
-    label: Command Of The Blade
-    description: +8% Strength.
-    effect:
-      strength: 0.08
-  blade_lord:
-    class: warlord_of_blades
-    level: 48
-    kind: passive
-    gear: any
-    mp: 0
-    label: Blade Lord
-    description: +10% Critical Damage.
-    effect:
-      crit_damage: 0.1
-  unending_strength:
-    class: warlord_of_blades
-    level: 52
-    kind: passive
-    gear: any
-    mp: 0
-    label: Unending Strength
-    description: +6% Strength.
-    effect:
-      strength: 0.06
-  iron_march:
-    class: warlord_of_blades
-    level: 56
-    kind: passive
-    gear: any
-    mp: 0
-    label: Iron March
-    description: +5% Dodge.
-    effect:
-      dodge: 0.05
+      rally_attack: 0.05
   warlords_cleave:
     class: warlord_of_blades
-    level: 60
+    level: 1
     kind: active
     gear: any
-    mp: 4
+    mp: 5
     label: Warlord's Cleave
-    description: Hits one enemy for bludgeoning damage equal to 1.6× Strength. Needs a martial weapon. Costs 4 mana.
+    description: Hits one enemy and the enemy beside it for slashing damage equal to 180% of your basic blow each. Needs a medium weapon. Costs 5 mana.
     ability: warlords_cleave
     action: warlords_cleave
+  battle_commander:
+    class: warlord_of_blades
+    role: core
+    level: 10
+    kind: passive
+    gear: any
+    mp: 0
+    label: Battle Commander
+    description: The attack, dodge and other stat buffs you give allies are 25% stronger.
+    effect:
+      buff_power: 0.25
+  veterans_form:
+    class: warlord_of_blades
+    level: 20
+    kind: passive
+    gear: any
+    mp: 0
+    label: Veteran's Form
+    description: +10% hit and +10% ward.
+    effect:
+      hit: 0.1
+      ward: 0.1
+  war_cry:
+    class: warlord_of_blades
+    role: core
+    level: 35
+    kind: active
+    gear: any
+    mp: 8
+    label: War Cry
+    description: Gives all allies +15% attack with skills and immunity to fear for 3 turns. Costs 8 mana.
+    ability: war_cry
+    action: war_cry
+  press_the_attack:
+    class: warlord_of_blades
+    level: 50
+    kind: active
+    gear: any
+    mp: 6
+    label: Press the Attack
+    description: Hits one enemy for slashing damage equal to 130% of your basic blow. The next ally to act deals 20% more damage. Needs a medium weapon. Costs 6 mana.
+    ability: press_the_attack
+    action: press_the_attack
   warlords_storm:
     class: warlord_of_blades
-    level: 64
+    level: 100
     kind: active
     gear: any
-    mp: 2
+    mp: 30
     label: Warlord's Storm
-    description: Hits all enemies for slashing damage equal to 1× Strength. Needs a martial weapon. Costs 2 mana.
+    description: Hits all enemies for slashing damage equal to 150% of your basic blow. All allies get +10% attack with skills for 2 turns. Needs a medium weapon. Costs 30 mana.
     ability: warlords_storm
     action: warlords_storm
-  legend_of_steel:
-    class: warlord_of_blades
-    level: 68
+blade_dancer:
+  flowing_steel:
+    class: blade_dancer
+    role: core
+    level: 1
     kind: passive
-    gear: any
+    gear: light_weapon
     mp: 0
-    label: Legend Of Steel
-    description: +15% Critical Damage.
+    label: Flowing Steel
+    description: +8% critical chance with skills. Needs a light weapon.
     effect:
-      crit_damage: 0.15
-titan:
-  titans_bulk:
-    class: titan
-    level: 2
-    kind: passive
-    gear: any
-    mp: 0
-    label: Titan's Bulk
-    description: +10% Defence.
-    effect:
-      defence: 0.1
-    core_passive: true
-  mountain_frame:
-    class: titan
-    level: 44
-    kind: passive
-    gear: any
-    mp: 0
-    label: Mountain Frame
-    description: +6% Defence.
-    effect:
-      defence: 0.06
-  earthshaking:
-    class: titan
-    level: 48
-    kind: passive
-    gear: any
-    mp: 0
-    label: Earthshaking
-    description: +8% Critical Damage.
-    effect:
-      crit_damage: 0.08
-  tireless:
-    class: titan
-    level: 52
-    kind: passive
-    gear: any
-    mp: 0
-    label: Tireless
-    description: +5% Strength.
-    effect:
-      strength: 0.05
-  titans_fall:
-    class: titan
-    level: 56
-    kind: active
-    gear: any
-    mp: 4
-    label: Titan's Fall
-    description: Hits one enemy for bludgeoning damage equal to 1.2× Strength and stuns them for two turns. Needs a martial weapon. Costs 4 mana.
-    ability: titans_fall
-    action: titans_fall
-  colossus:
-    class: titan
-    level: 60
-    kind: passive
-    gear: any
-    mp: 0
-    label: Colossus
-    description: +6% Defence.
-    effect:
-      defence: 0.06
-  titans_crush:
-    class: titan
-    level: 64
+      crit_chance: 0.08
+    applies_to: [skill]
+  twin_cuts:
+    class: blade_dancer
+    level: 1
     kind: active
     gear: any
     mp: 3
-    label: Titan's Crush
-    description: Hits one enemy for bludgeoning damage equal to 1.4× Strength. Needs a martial weapon. Costs 3 mana.
-    ability: titans_crush
-    action: titans_crush
-  titan_might:
-    class: titan
-    level: 68
+    label: Twin Cuts
+    description: Hits one enemy twice for slashing damage equal to 70% of your basic blow each time. Needs a light weapon. Costs 3 mana.
+    ability: twin_cuts
+    action: twin_cuts
+  light_feet:
+    class: blade_dancer
+    role: core
+    level: 8
     kind: passive
     gear: any
     mp: 0
-    label: Titan Might
-    description: +8% Strength.
+    label: Light Feet
+    description: +8% dodge.
     effect:
-      strength: 0.08
+      dodge: 0.08
+  dancing_blades:
+    class: blade_dancer
+    level: 15
+    kind: active
+    gear: any
+    mp: 5
+    label: Dancing Blades
+    description: Hits enemies at random 3 times for slashing damage equal to 50% of your basic blow each time. Needs a light weapon. Costs 5 mana.
+    ability: dancing_blades
+    action: dancing_blades
+  momentum:
+    class: blade_dancer
+    role: core
+    level: 22
+    kind: passive
+    gear: any
+    mp: 0
+    label: Momentum
+    description: Each skill used in a row gives +5% attack with skills, up to 25%. A plain blow ends the run.
+    effect:
+      attack: 0.05
+    applies_to: [skill]
+    per_stack: momentum
+    stack: {clear: blow, max: 5, name: momentum, skill: 1}
+  blade_waltz:
+    class: blade_dancer
+    level: 30
+    kind: active
+    gear: any
+    mp: 5
+    label: Blade Waltz
+    description: Gives you +10% dodge and makes you act sooner for 3 turns. Costs 5 mana.
+    ability: blade_waltz
+    action: blade_waltz
+warbreaker:
+  heavy_hands:
+    class: warbreaker
+    role: core
+    level: 1
+    kind: passive
+    gear: two_handed
+    mp: 0
+    label: Heavy Hands
+    description: +12% attack with skills and -1 speed. Needs a two-handed weapon.
+    effect:
+      attack: 0.12
+      speed: -1.0
+    applies_to: [skill]
+  crushing_blow:
+    class: warbreaker
+    level: 1
+    kind: active
+    gear: any
+    mp: 4
+    label: Crushing Blow
+    description: Hits one enemy for bludgeoning damage equal to 200% of your basic blow, with -15% hit chance. Needs a heavy weapon. Costs 4 mana.
+    ability: crushing_blow
+    action: crushing_blow
+  unstoppable:
+    class: warbreaker
+    role: core
+    level: 8
+    kind: passive
+    gear: any
+    mp: 0
+    label: Unstoppable
+    description: Your skills ignore a shield's block and cannot be countered.
+    effect:
+      unstoppable: 1
+  sunder:
+    class: warbreaker
+    level: 15
+    kind: active
+    gear: any
+    mp: 5
+    label: Sunder
+    description: Hits one enemy for slashing damage equal to 130% of your basic blow. The target's armour is 25% lower for 3 turns. Needs a heavy weapon. Costs 5 mana.
+    ability: sunder
+    action: sunder
+  brute_force:
+    class: warbreaker
+    role: core
+    level: 22
+    kind: passive
+    gear: any
+    mp: 0
+    label: Brute Force
+    description: +15% critical damage with skills.
+    effect:
+      crit_damage: 0.15
+    applies_to: [skill]
+  earthsplitter:
+    class: warbreaker
+    level: 30
+    kind: active
+    gear: any
+    mp: 7
+    label: Earthsplitter
+    description: Hits all enemies for bludgeoning damage equal to 120% of your basic blow. Each enemy hit has a 25% chance to be stunned for 1 turn. Needs a heavy weapon. Costs 7 mana.
+    ability: earthsplitter
+    action: earthsplitter
+sword_saint:
+  saints_grace:
+    class: sword_saint
+    role: core
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Saint's Grace
+    description: A single-target skill strikes once more, for 40% of its power.
+    effect:
+      echo: 0.4
+  flash_step:
+    class: sword_saint
+    level: 1
+    kind: active
+    gear: any
+    mp: 4
+    label: Flash Step
+    description: Hits one enemy for slashing damage equal to 150% of your basic blow. You act first next turn. Needs a light weapon. Costs 4 mana.
+    ability: flash_step
+    action: flash_step
+  untouchable:
+    class: sword_saint
+    role: core
+    level: 10
+    kind: passive
+    gear: any
+    mp: 0
+    label: Untouchable
+    description: +12% dodge. Each blow you dodge gives your next skill +10% attack, up to 50%.
+    effect:
+      dodge: 0.12
+    stack: {clear: skill, dodge: 1, max: 5, name: untouchable}
+    stack_bonus: {applies_to: [skill], effect: {attack: 0.1}}
+  keen_edge:
+    class: sword_saint
+    role: core
+    level: 20
+    kind: passive
+    gear: any
+    mp: 0
+    label: Keen Edge
+    description: +10% critical chance with skills.
+    effect:
+      crit_chance: 0.1
+    applies_to: [skill]
+  petal_storm:
+    class: sword_saint
+    level: 35
+    kind: active
+    gear: any
+    mp: 8
+    label: Petal Storm
+    description: Hits enemies at random 5 times for slashing damage equal to 40% of your basic blow each time. Needs a light weapon. Costs 8 mana.
+    ability: petal_storm
+    action: petal_storm
+  blade_harmony:
+    class: sword_saint
+    level: 50
+    kind: active
+    gear: any
+    mp: 10
+    label: Blade Harmony
+    description: Your skills cost no mana for 3 turns. Costs 10 mana.
+    ability: blade_harmony
+    action: blade_harmony
+  thousand_cuts:
+    class: sword_saint
+    level: 100
+    kind: active
+    gear: any
+    mp: 30
+    label: Thousand Cuts
+    description: Hits one enemy 10 times for slashing damage equal to 50% of your basic blow each time. Needs a light weapon. Costs 30 mana.
+    ability: thousand_cuts
+    action: thousand_cuts
+dreadnought:
+  iron_colossus:
+    class: dreadnought
+    role: core
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Iron Colossus
+    description: +15% maximum hit points. You cannot be made to act later.
+    effect:
+      max_hp: 0.15
+      no_delay: 1
+  ruin:
+    class: dreadnought
+    level: 1
+    kind: active
+    gear: any
+    mp: 5
+    label: Ruin
+    description: Hits one enemy for bludgeoning damage equal to 250% of your basic blow, with -15% hit chance. Needs a heavy weapon. Costs 5 mana.
+    ability: ruin
+    action: ruin
+  armour_breaker:
+    class: dreadnought
+    role: core
+    level: 10
+    kind: passive
+    gear: any
+    mp: 0
+    label: Armour Breaker
+    description: Your skills ignore 20% of the enemy's armour.
+    effect:
+      skill_pierce: 0.2
+  relentless:
+    class: dreadnought
+    role: core
+    level: 20
+    kind: passive
+    gear: any
+    mp: 0
+    label: Relentless
+    description: A skill that lands on no one gives its mana back.
+    effect:
+      refund_miss: 1
+  shatter_guard:
+    class: dreadnought
+    level: 35
+    kind: active
+    gear: any
+    mp: 8
+    label: Shatter Guard
+    description: Hits one enemy for bludgeoning damage equal to 150% of your basic blow, after removing its shield, haste, regenerate, guard and every attack, armour, ward, dodge, hit, crit, block and resist bonus. Needs a heavy weapon. Costs 8 mana.
+    ability: shatter_guard
+    action: shatter_guard
+  wrath:
+    class: dreadnought
+    level: 50
+    kind: active
+    gear: any
+    mp: 6
+    label: Wrath
+    description: Gives you +25% damage and makes you take 10% more damage for 3 turns. Costs 6 mana.
+    ability: wrath
+    action: wrath
+  world_breaker:
+    class: dreadnought
+    level: 100
+    kind: active
+    gear: any
+    mp: 30
+    label: World Breaker
+    description: Hits one enemy for bludgeoning damage equal to 400% of your basic blow, and every other enemy for 100%. Each enemy hit is stunned for 1 turn. Needs a heavy weapon. Costs 30 mana.
+    ability: world_breaker
+    action: world_breaker
+titan:
+  titans_frame:
+    class: titan
+    role: core
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Titan's Frame
+    description: +20% maximum hit points.
+    effect:
+      max_hp: 0.2
+  titans_crush:
+    class: titan
+    level: 1
+    kind: active
+    gear: any
+    mp: 5
+    label: Titan's Crush
+    description: Hits one enemy for bludgeoning damage equal to 150% of your basic blow. Spends all Combo, and does 40% more for each Combo spent. If it spent 5 Combo, the target is stunned for 1 turn. Costs 5 mana.
+    ability: titans_crush
+    action: titans_crush
+  earthshaker:
+    class: titan
+    role: core
+    level: 10
+    kind: passive
+    gear: any
+    mp: 0
+    label: Earthshaker
+    description: Your skills that hit all enemies build one Combo for each enemy they land on, up to 3.
+    effect:
+      earthshaker: 3
+  colossal_strength:
+    class: titan
+    role: core
+    level: 20
+    kind: passive
+    gear: any
+    mp: 0
+    label: Colossal Strength
+    description: Your finishers ignore 25% of the enemy's armour.
+    effect:
+      finisher_pierce: 0.25
+  seismic_slam:
+    class: titan
+    level: 35
+    kind: active
+    gear: any
+    mp: 8
+    label: Seismic Slam
+    description: Hits all enemies for bludgeoning damage equal to 120% of your basic blow. Each is slowed for 2 turns. Costs 8 mana.
+    ability: seismic_slam
+    action: seismic_slam
+  stone_body:
+    class: titan
+    level: 50
+    kind: active
+    gear: any
+    mp: 6
+    label: Stone Body
+    description: For 2 turns, you take 30% less damage. Costs 6 mana.
+    ability: stone_body
+    action: stone_body
+  titans_fall:
+    class: titan
+    level: 100
+    kind: active
+    gear: any
+    mp: 30
+    label: Titan's Fall
+    description: Hits all enemies for bludgeoning damage equal to 200% of your basic blow. Spends all Combo, and does 50% more for each Combo spent. Costs 30 mana.
+    ability: titans_fall
+    action: titans_fall
+archer:
+  archers_eye:
+    class: archer
+    role: core
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Archer's Eye
+    description: +5% hit with ranged blows.
+    effect:
+      hit: 0.05
+    delivery: [ranged]
+  power_shot:
+    class: archer
+    role: core
+    level: 1
+    kind: active
+    gear: any
+    mp: 3
+    label: Power Shot
+    description: Hits one enemy for piercing damage equal to 150% of your basic blow. Needs a shortbow or a longbow. Costs 3 mana.
+    ability: power_shot
+    action: power_shot
+  crippling_shot:
+    class: archer
+    level: 4
+    kind: active
+    gear: any
+    mp: 3
+    label: Crippling Shot
+    description: Hits one enemy for piercing damage equal to 90% of your basic blow. The target is slowed for 2 turns. Needs a shortbow or a longbow. Costs 3 mana.
+    ability: crippling_shot
+    action: crippling_shot
+  keep_distance:
+    class: archer
+    role: core
+    level: 7
+    kind: passive
+    gear: any
+    mp: 0
+    label: Keep Distance
+    description: You take 10% less damage from melee blows while an ally stands in the front row.
+    effect:
+      resist: 0.1
+    delivery: [melee]
+    ally_front: true
+  double_shot:
+    class: archer
+    level: 9
+    kind: active
+    gear: any
+    mp: 4
+    label: Double Shot
+    description: Hits one enemy 2 times for piercing damage equal to 70% of your basic blow each time. Needs a shortbow or a longbow. Costs 4 mana.
+    ability: double_shot
+    action: double_shot
+  quick_draw:
+    class: archer
+    role: core
+    level: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Quick Draw
+    description: +5% critical chance with ranged skills.
+    effect:
+      crit_chance: 0.05
+    applies_to: [skill]
+    delivery: [ranged]
+  tether_shot:
+    class: archer
+    level: 15
+    kind: active
+    gear: any
+    mp: 4
+    label: Tether Shot
+    description: Hits one enemy for piercing damage equal to 80% of your basic blow. The target is rooted for 2 turns. Needs a shortbow or a longbow. Costs 4 mana.
+    ability: tether_shot
+    action: tether_shot
+  covering_fire:
+    class: archer
+    level: 18
+    kind: active
+    gear: any
+    mp: 5
+    label: Covering Fire
+    description: For 2 turns, an enemy that attacks an ally in the front row is shot by you for 40% of your basic blow. Costs 5 mana.
+    ability: covering_fire
+    action: covering_fire
+sharpshooter:
+  dead_aim:
+    class: sharpshooter
+    role: core
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Dead Aim
+    description: +10% critical damage with ranged skills.
+    effect:
+      crit_damage: 0.1
+    applies_to: [skill]
+    delivery: [ranged]
+  called_shot:
+    class: sharpshooter
+    level: 1
+    kind: active
+    gear: any
+    mp: 4
+    label: Called Shot
+    description: Hits one enemy for piercing damage equal to 180% of your basic blow. It cannot be dodged. Needs a shortbow or a longbow. Costs 4 mana.
+    ability: called_shot
+    action: called_shot
+  weak_spot:
+    class: sharpshooter
+    role: core
+    level: 8
+    kind: passive
+    gear: any
+    mp: 0
+    label: Weak Spot
+    description: Your ranged skills ignore 10% of the enemy's armour.
+    effect:
+      ranged_armour_pierce: 0.1
+  headshot:
+    class: sharpshooter
+    level: 15
+    kind: active
+    gear: any
+    mp: 4
+    label: Headshot
+    description: Hits one enemy for piercing damage equal to 140% of your basic blow. On a critical blow, the target is stunned for 1 turn. Needs a shortbow or a longbow. Costs 4 mana.
+    ability: headshot
+    action: headshot
+  focus:
+    class: sharpshooter
+    role: core
+    level: 22
+    kind: passive
+    gear: any
+    mp: 0
+    label: Focus
+    description: Each blow in a row you land on the same enemy adds 10% to your next ranged skill on it, up to 30%.
+    effect:
+      focus_shot: 0.1
+  hawks_gaze:
+    class: sharpshooter
+    level: 30
+    kind: active
+    gear: any
+    mp: 5
+    label: Hawk's Gaze
+    description: For 3 turns, +20% hit and +10% critical chance. Costs 5 mana.
+    ability: hawks_gaze
+    action: hawks_gaze
+warbow:
+  heavy_draw:
+    class: warbow
+    role: core
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Heavy Draw
+    description: +10% attack with ranged skills.
+    effect:
+      attack: 0.1
+    applies_to: [skill]
+    delivery: [ranged]
+  arrow_hail:
+    class: warbow
+    level: 1
+    kind: active
+    gear: any
+    mp: 5
+    label: Arrow Hail
+    description: Hits all enemies for piercing damage equal to 70% of your basic blow. Needs a longbow. Costs 5 mana.
+    ability: arrow_hail
+    action: arrow_hail
+  broad_arrows:
+    class: warbow
+    role: core
+    level: 8
+    kind: passive
+    gear: any
+    mp: 0
+    label: Broad Arrows
+    description: +10% attack with skills that hit all enemies.
+    effect:
+      attack: 0.1
+    applies_to: [skill]
+    area: true
+  fire_arrows:
+    class: warbow
+    level: 15
+    kind: active
+    gear: any
+    mp: 6
+    label: Fire Arrows
+    description: Hits all enemies for fire damage equal to 80% of your basic blow. Each is burned for 2 turns. Needs a longbow. Costs 6 mana.
+    ability: fire_arrows
+    action: fire_arrows
+  barrage:
+    class: warbow
+    role: core
+    level: 22
+    kind: passive
+    gear: any
+    mp: 0
+    label: Barrage
+    description: Your skills that hit all enemies cost 20% less mana.
+    effect:
+      area_cost: 0.2
+  suppressing_fire:
+    class: warbow
+    level: 30
+    kind: active
+    gear: any
+    mp: 7
+    label: Suppressing Fire
+    description: Hits all enemies for piercing damage equal to 60% of your basic blow. Each acts later for 1 turn. Needs a longbow. Costs 7 mana.
+    ability: suppressing_fire
+    action: suppressing_fire
+marksman:
+  marksmans_calm:
+    class: marksman
+    role: core
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Marksman's Calm
+    description: +10% critical chance with ranged skills.
+    effect:
+      crit_chance: 0.1
+    applies_to: [skill]
+    delivery: [ranged]
+  kill_shot:
+    class: marksman
+    level: 1
+    kind: active
+    gear: any
+    mp: 4
+    label: Kill Shot
+    description: Hits one enemy for piercing damage equal to 200% of your basic blow. 300% against an enemy below 30% of its hit points. Needs a shortbow or a longbow. Costs 4 mana.
+    ability: kill_shot
+    action: kill_shot
+  patient_aim:
+    class: marksman
+    role: core
+    level: 10
+    kind: passive
+    gear: any
+    mp: 0
+    label: Patient Aim
+    description: If you made no attack on your last turn, your next ranged skill is a critical blow.
+    effect:
+      patient_aim: 1
+  armour_seeker:
+    class: marksman
+    role: core
+    level: 20
+    kind: passive
+    gear: any
+    mp: 0
+    label: Armour Seeker
+    description: Your ranged skills ignore 25% of the enemy's armour.
+    effect:
+      ranged_armour_pierce: 0.25
+  marked_for_death:
+    class: marksman
+    level: 35
+    kind: active
+    gear: any
+    mp: 6
+    label: Marked for Death
+    description: For 3 turns, one enemy takes 20% more damage from everyone. It cannot miss. Costs 6 mana.
+    ability: marked_for_death
+    action: marked_for_death
+  bullseye:
+    class: marksman
+    level: 50
+    kind: active
+    gear: any
+    mp: 6
+    label: Bullseye
+    description: For 2 turns, your ranged skills cannot miss and do 25% more damage. Costs 6 mana.
+    ability: bullseye
+    action: bullseye
+  perfect_shot:
+    class: marksman
+    level: 100
+    kind: active
+    gear: any
+    mp: 30
+    label: Perfect Shot
+    description: Hits one enemy for piercing damage equal to 600% of your basic blow. It is always a critical blow. Needs a shortbow or a longbow. Costs 30 mana.
+    ability: perfect_shot
+    action: perfect_shot
+arrowstorm:
+  endless_quiver:
+    class: arrowstorm
+    role: core
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Endless Quiver
+    description: Your skills that hit all enemies cost 25% less mana.
+    effect:
+      area_cost: 0.25
+  storm_of_arrows:
+    class: arrowstorm
+    level: 1
+    kind: active
+    gear: any
+    mp: 6
+    label: Storm of Arrows
+    description: Hits all enemies for piercing damage equal to 100% of your basic blow. Needs a longbow. Costs 6 mana.
+    ability: storm_of_arrows
+    action: storm_of_arrows
+  saturation:
+    class: arrowstorm
+    role: core
+    level: 10
+    kind: passive
+    gear: any
+    mp: 0
+    label: Saturation
+    description: Each of your skills that hits all enemies adds 10% attack to your next one, up to 30%.
+    effect:
+      attack: 0.1
+    applies_to: [skill]
+    per_stack: saturation
+    stack: {max: 3, name: saturation}
+    area: true
+  wide_spread:
+    class: arrowstorm
+    role: core
+    level: 20
+    kind: passive
+    gear: any
+    mp: 0
+    label: Wide Spread
+    description: +15% attack with skills that hit all enemies.
+    effect:
+      attack: 0.15
+    applies_to: [skill]
+    area: true
+  burning_rain:
+    class: arrowstorm
+    level: 35
+    kind: active
+    gear: any
+    mp: 8
+    label: Burning Rain
+    description: Hits all enemies for fire damage equal to 90% of your basic blow. Each is burned for 2 turns and slowed for 2 turns. Needs a longbow. Costs 8 mana.
+    ability: burning_rain
+    action: burning_rain
+  hail_of_steel:
+    class: arrowstorm
+    level: 50
+    kind: active
+    gear: any
+    mp: 8
+    label: Hail of Steel
+    description: For 2 turns, each of your skills that hits one enemy also hits every other enemy for 40% of its power. Costs 8 mana.
+    ability: hail_of_steel
+    action: hail_of_steel
+  blot_out_the_sun:
+    class: arrowstorm
+    level: 100
+    kind: active
+    gear: any
+    mp: 30
+    label: Blot Out the Sun
+    description: Hits all enemies for piercing damage equal to 80% of your basic blow. It cannot be dodged. It strikes every enemy again at the start of each of your next 2 turns. Needs a longbow. Costs 30 mana.
+    ability: blot_out_the_sun
+    action: blot_out_the_sun
+martial_artist:
+  flowing_stance:
+    class: martial_artist
+    role: core
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Flowing Stance
+    description: +8% dodge while your hands are empty.
+    effect:
+      dodge: 0.08
+    weapon: [unarmed]
+  flurry_of_blows:
+    class: martial_artist
+    level: 1
+    kind: active
+    gear: any
+    mp: 3
+    label: Flurry of Blows
+    description: Hits one enemy 3 times for bludgeoning damage equal to 40% of your basic blow each time. +1 Combo for each blow that lands. Costs 3 mana.
+    ability: flurry_of_blows
+    action: flurry_of_blows
+  inner_focus:
+    class: martial_artist
+    role: core
+    level: 8
+    kind: passive
+    gear: any
+    mp: 0
+    label: Inner Focus
+    description: Combo is not lost until a second turn passes with none built.
+    stack: {hold: 1, max: 5, name: combo}
+  pressure_point:
+    class: martial_artist
+    level: 15
+    kind: active
+    gear: any
+    mp: 3
+    label: Pressure Point
+    description: Hits one enemy for bludgeoning damage equal to 90% of your basic blow. The target is silenced for 1 turn. +1 Combo. Costs 3 mana.
+    ability: pressure_point
+    action: pressure_point
+  counter_stance:
+    class: martial_artist
+    role: core
+    level: 22
+    kind: passive
+    gear: any
+    mp: 0
+    label: Counter Stance
+    description: You strike back at 70% of your basic blow when the first melee blow each turn lands on you or is dodged.
+    effect:
+      counter_hit: 0.7
+      counter_dodge: 0.7
+  hundred_fists:
+    class: martial_artist
+    level: 30
+    kind: active
+    gear: any
+    mp: 7
+    label: Hundred Fists
+    description: Hits one enemy 6 times for bludgeoning damage equal to 30% of your basic blow each time. Spends all Combo, and each blow does 5% more for each Combo spent. Costs 7 mana.
+    ability: hundred_fists
+    action: hundred_fists
+grandmaster:
+  perfect_balance:
+    class: grandmaster
+    role: core
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Perfect Balance
+    description: +12% dodge and +10% hit.
+    effect:
+      dodge: 0.12
+      hit: 0.1
+  palm_strike:
+    class: grandmaster
+    level: 1
+    kind: active
+    gear: any
+    mp: 4
+    label: Palm Strike
+    description: Hits one enemy for bludgeoning damage equal to 150% of your basic blow. It ignores the target's armour. Spends all Combo, and does 30% more for each Combo spent. Costs 4 mana.
+    ability: palm_strike
+    action: palm_strike
+  way_of_the_fist:
+    class: grandmaster
+    role: core
+    level: 10
+    kind: passive
+    gear: any
+    mp: 0
+    label: Way of the Fist
+    description: Every third skill you use costs no mana and builds one more Combo.
+    effect:
+      third_free: 1
+  still_water:
+    class: grandmaster
+    role: core
+    level: 20
+    kind: passive
+    gear: any
+    mp: 0
+    label: Still Water
+    description: You gain one Combo each time you dodge a blow.
+    stack: {dodge: 1, max: 5, name: combo}
+  stunning_fist:
+    class: grandmaster
+    level: 35
+    kind: active
+    gear: any
+    mp: 5
+    label: Stunning Fist
+    description: Hits one enemy for bludgeoning damage equal to 100% of your basic blow. The target is stunned for 1 turn. Costs 5 mana.
+    ability: stunning_fist
+    action: stunning_fist
+  ki_surge:
+    class: grandmaster
+    level: 50
+    kind: active
+    gear: any
+    mp: 6
+    label: Ki Surge
+    description: You act twice on your next turn. Costs 6 mana.
+    ability: ki_surge
+    action: ki_surge
+  thousand_palms:
+    class: grandmaster
+    level: 100
+    kind: active
+    gear: any
+    mp: 30
+    label: Thousand Palms
+    description: Hits one enemy 10 times for bludgeoning damage equal to 40% of your basic blow each time. Spends all Combo, and each blow does 10% more for each Combo spent. Costs 30 mana.
+    ability: thousand_palms
+    action: thousand_palms
 shadow_lord:
   shadow_lords_veil:
     class: shadow_lord
-    level: 2
+    role: core
+    level: 1
     kind: passive
     gear: any
     mp: 0
     label: Shadow Lord's Veil
-    description: +8% Dodge.
+    description: +10% dodge. You begin every fight hidden.
     effect:
-      dodge: 0.08
-    core_passive: true
-  unseen_hand:
+      dodge: 0.1
+      start_hidden: 1
+  shadow_strike:
     class: shadow_lord
-    level: 44
-    kind: passive
-    gear: any
-    mp: 0
-    label: Unseen Hand
-    description: +6% Critical Chance.
-    effect:
-      crit_chance: 0.06
-  lord_of_shadow:
-    class: shadow_lord
-    level: 48
-    kind: passive
-    gear: any
-    mp: 0
-    label: Lord Of Shadow
-    description: +6% Dodge.
-    effect:
-      dodge: 0.06
-  death_in_the_dark:
-    class: shadow_lord
-    level: 52
-    kind: passive
-    gear: any
-    mp: 0
-    label: Death In The Dark
-    description: +10% Critical Damage.
-    effect:
-      crit_damage: 0.1
-  dark_patience:
-    class: shadow_lord
-    level: 56
-    kind: passive
-    gear: any
-    mp: 0
-    label: Dark Patience
-    description: +5% Critical Chance.
-    effect:
-      crit_chance: 0.05
-  death_mark:
-    class: shadow_lord
-    level: 60
+    level: 1
     kind: active
     gear: any
-    mp: 6
-    label: Death Mark
-    description: Hits one enemy for piercing damage equal to 2.8× Dexterity and marks them, so the next hit on them deals 60% more damage for two turns. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 6 mana.
-    ability: death_mark
-    action: death_mark
-  nightfall:
+    mp: 4
+    label: Shadow Strike
+    description: Hits one enemy for piercing damage equal to 180% of your basic blow. If you are hidden, the target bleeds for 3 damage a turn for 2 turns. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 4 mana.
+    ability: shadow_strike
+    action: shadow_strike
+  death_in_the_dark:
     class: shadow_lord
-    level: 64
+    role: core
+    level: 10
     kind: passive
     gear: any
     mp: 0
-    label: Nightfall
-    description: +6% Strength.
+    label: Death in the Dark
+    description: +25% critical damage with skills while you are hidden.
     effect:
-      strength: 0.06
+      crit_damage: 0.25
+    applies_to: [skill]
+    self_has: [hidden]
   vanishing_lord:
     class: shadow_lord
-    level: 68
+    role: core
+    level: 20
     kind: passive
     gear: any
     mp: 0
     label: Vanishing Lord
-    description: +8% Dodge.
+    description: When your skill fells an enemy, you are hidden again for 1 turn, or until you attack.
     effect:
-      dodge: 0.08
+      kill_hide: 1
+  smoke_veil:
+    class: shadow_lord
+    level: 35
+    kind: active
+    gear: any
+    mp: 8
+    label: Smoke Veil
+    description: For 1 turn, or until they attack, no single-target blow can be aimed at your allies. Costs 8 mana.
+    ability: smoke_veil
+    action: smoke_veil
+  shadow_dance:
+    class: shadow_lord
+    level: 50
+    kind: active
+    gear: any
+    mp: 8
+    label: Shadow Dance
+    description: Hits enemies at random 3 times for piercing damage equal to 80% of your basic blow each time. Each blow counts as struck from hiding. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 8 mana.
+    ability: shadow_dance
+    action: shadow_dance
+  death_mark:
+    class: shadow_lord
+    level: 100
+    kind: active
+    gear: any
+    mp: 30
+    label: Death Mark
+    description: Hits one enemy for piercing damage equal to 300% of your basic blow. An enemy below 25% of its hit points is killed instead. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 30 mana.
+    ability: death_mark
+    action: death_mark
+ranger:
+  steady_aim:
+    class: ranger
+    role: core
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Steady Aim
+    description: +8% hit with ranged blows.
+    effect:
+      hit: 0.08
+    delivery: [ranged]
+  aimed_shot:
+    class: ranger
+    level: 1
+    kind: active
+    gear: any
+    mp: 3
+    label: Aimed Shot
+    description: Hits one enemy for piercing damage equal to 160% of your basic blow. You act a little later for 2 turns. Needs a ranged weapon. Costs 3 mana.
+    ability: aimed_shot
+    action: aimed_shot
+  hunters_mark:
+    class: ranger
+    role: core
+    level: 8
+    kind: passive
+    gear: any
+    mp: 0
+    label: Hunter's Mark
+    description: Your skills do 10% more damage to the enemy you last hit.
+    effect:
+      focus_last: 0.1
+  pinning_shot:
+    class: ranger
+    level: 15
+    kind: active
+    gear: any
+    mp: 4
+    label: Pinning Shot
+    description: Hits one enemy for piercing damage equal to 100% of your basic blow. The target is rooted for 2 turns. Needs a ranged weapon. Costs 4 mana.
+    ability: pinning_shot
+    action: pinning_shot
+  skirmish_shot:
+    class: ranger
+    role: core
+    level: 22
+    kind: passive
+    gear: any
+    mp: 0
+    label: Skirmish Shot
+    description: A ranged skill used right after a melee skill costs no mana.
+    effect:
+      chain_free: 1
+  volley:
+    class: ranger
+    level: 30
+    kind: active
+    gear: any
+    mp: 6
+    label: Volley
+    description: Hits all enemies for piercing damage equal to 70% of your basic blow. Needs a ranged weapon. Costs 6 mana.
+    ability: volley
+    action: volley
+blade_virtuoso:
+  virtuosos_poise:
+    class: blade_virtuoso
+    role: core
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Virtuoso's Poise
+    description: +10% dodge against melee blows and +10% hit with melee blows.
+    effect:
+      dodge: 0.1
+      hit: 0.1
+    delivery: [melee]
+  perfect_thrust:
+    class: blade_virtuoso
+    level: 1
+    kind: active
+    gear: any
+    mp: 4
+    label: Perfect Thrust
+    description: Hits one enemy for piercing damage equal to 170% of your basic blow. It cannot be dodged, blocked or countered. Needs a light weapon or an off-hand weapon. Costs 4 mana.
+    ability: perfect_thrust
+    action: perfect_thrust
+  riposte_perfected:
+    class: blade_virtuoso
+    role: core
+    level: 10
+    kind: passive
+    gear: any
+    mp: 0
+    label: Riposte Perfected
+    description: Your counters deal at least 120% of your basic blow and can be critical blows.
+    effect:
+      counter_floor: 1.2
+  read_the_blade:
+    class: blade_virtuoso
+    role: core
+    level: 20
+    kind: passive
+    gear: any
+    mp: 0
+    label: Read the Blade
+    description: After an enemy attacks you, your next skill on it does 20% more damage.
+    effect:
+      read_blade: 0.2
+  disarm:
+    class: blade_virtuoso
+    level: 35
+    kind: active
+    gear: any
+    mp: 4
+    label: Disarm
+    description: Hits one enemy for piercing damage equal to 100% of your basic blow. The target deals 30% less damage for 2 turns. Needs a light weapon or an off-hand weapon. Costs 4 mana.
+    ability: disarm
+    action: disarm
+  bladework:
+    class: blade_virtuoso
+    level: 50
+    kind: active
+    gear: any
+    mp: 5
+    label: Bladework
+    description: For 2 turns, you counter every melee blow aimed at you for 100% of your basic blow. Costs 5 mana.
+    ability: bladework
+    action: bladework
+  perfect_duel:
+    class: blade_virtuoso
+    level: 100
+    kind: active
+    gear: any
+    mp: 30
+    label: Perfect Duel
+    description: For 3 turns, you and one enemy can strike only each other, and no one else can strike either. The enemy takes 50% more damage. The duel ends early if either falls. Costs 30 mana.
+    ability: perfect_duel
+    action: perfect_duel
+deadeye:
+  eagle_eye:
+    class: deadeye
+    role: core
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Eagle Eye
+    description: +10% critical chance with ranged skills.
+    effect:
+      crit_chance: 0.1
+    applies_to: [skill]
+    delivery: [ranged]
+  piercing_arrow:
+    class: deadeye
+    level: 1
+    kind: active
+    gear: any
+    mp: 4
+    label: Piercing Arrow
+    description: Hits one enemy for piercing damage equal to 150% of your basic blow. It ignores the target's armour and also hits the enemy beside it. Needs a ranged weapon. Costs 4 mana.
+    ability: piercing_arrow
+    action: piercing_arrow
+  patient_hunter:
+    class: deadeye
+    role: core
+    level: 10
+    kind: passive
+    gear: any
+    mp: 0
+    label: Patient Hunter
+    description: If you made no attack on your last turn, your next ranged skill does 30% more damage.
+    effect:
+      patient_hunter: 0.3
+  long_shot:
+    class: deadeye
+    role: core
+    level: 20
+    kind: passive
+    gear: any
+    mp: 0
+    label: Long Shot
+    description: Your ranged skills ignore 15% of the enemy's armour and ward.
+    effect:
+      ranged_pierce: 0.15
+  rain_of_arrows:
+    class: deadeye
+    level: 35
+    kind: active
+    gear: any
+    mp: 7
+    label: Rain of Arrows
+    description: Hits all enemies for piercing damage equal to 90% of your basic blow. Each is slowed for 2 turns. Needs a ranged weapon. Costs 7 mana.
+    ability: rain_of_arrows
+    action: rain_of_arrows
+  steady_breath:
+    class: deadeye
+    level: 50
+    kind: active
+    gear: any
+    mp: 6
+    label: Steady Breath
+    description: For 3 turns, every ranged skill you use is a critical blow. Costs 6 mana.
+    ability: steady_breath
+    action: steady_breath
+  one_shot:
+    class: deadeye
+    level: 100
+    kind: active
+    gear: any
+    mp: 30
+    label: One Shot
+    description: Hits one enemy for piercing damage equal to 500% of your basic blow. It cannot miss. Needs a ranged weapon. Costs 30 mana.
+    ability: one_shot
+    action: one_shot
 bastion:
   bastions_core:
     class: bastion
@@ -6991,16 +7837,6 @@ bastion:
 # Class identity passives: one per combat class, switched on from level 1. A class's identity is its own,
 # so it is a specialty: a class change takes it away, and the new class's identity comes with it.
 class_identity:
-  brawler_identity:
-    class: brawler
-    level: 1
-    kind: passive
-    gear: any
-    mp: 0
-    label: Haymaker
-    description: +6% Bludgeoning Damage.
-    effect:
-      bludgeoning_bonus: 0.06
   pikeman_identity:
     class: pikeman
     level: 1
@@ -7031,46 +7867,6 @@ class_identity:
     description: When struck, 15% chance it gains Taunt and draws the next attacks to itself.
     effect:
       taunt_when_struck: 0.15
-  rogue_identity:
-    class: rogue
-    level: 1
-    kind: passive
-    gear: any
-    mp: 0
-    label: Slip Away
-    description: When struck, 10% chance it gains Haste.
-    effect:
-      haste_when_struck: 0.1
-  fighter_identity:
-    class: fighter
-    level: 1
-    kind: passive
-    gear: any
-    mp: 0
-    label: Marked
-    description: 10% chance each blow that lands Marks the target, so it takes more damage from the next blow.
-    effect:
-      mark_on_hit: 0.1
-  blademaster_identity:
-    class: blademaster
-    level: 1
-    kind: passive
-    gear: any
-    mp: 0
-    label: Cutting Edge
-    description: +8% Slashing Damage.
-    effect:
-      slashing_bonus: 0.08
-  fencing_master_identity:
-    class: fencing_master
-    level: 1
-    kind: passive
-    gear: any
-    mp: 0
-    label: Sapping Blows
-    description: 10% chance each blow that lands Weakens the target.
-    effect:
-      weaken_on_hit: 0.1
   halberdier_identity:
     class: halberdier
     level: 1
@@ -7081,16 +7877,6 @@ class_identity:
     description: +8% Piercing Damage.
     effect:
       piercing_bonus: 0.08
-  juggernaut_identity:
-    class: juggernaut
-    level: 1
-    kind: passive
-    gear: any
-    mp: 0
-    label: Unstoppable
-    description: When struck, 10% chance it gains Guard.
-    effect:
-      guard_when_struck: 0.1
   marauder_identity:
     class: marauder
     level: 1
@@ -7101,16 +7887,6 @@ class_identity:
     description: Heals 5% of the damage it deals.
     effect:
       lifesteal: 0.05
-  shadowstalker_identity:
-    class: shadowstalker
-    level: 1
-    kind: passive
-    gear: any
-    mp: 0
-    label: Ambush
-    description: 10% chance each blow that lands Blinds the target.
-    effect:
-      blind_on_hit: 0.1
   shieldwall_identity:
     class: shieldwall
     level: 1
@@ -7127,40 +7903,10 @@ class_identity:
     kind: passive
     gear: any
     mp: 0
-    label: Immovable
+    label: Unmoving
     description: 10% chance a foe that strikes it is Slowed.
     effect:
       slow_on_struck: 0.1
-  shadow_lord_identity:
-    class: shadow_lord
-    level: 1
-    kind: passive
-    gear: any
-    mp: 0
-    label: Dread Presence
-    description: 10% chance a foe that strikes it is Afraid.
-    effect:
-      fear_on_struck: 0.1
-  titan_identity:
-    class: titan
-    level: 1
-    kind: passive
-    gear: any
-    mp: 0
-    label: Titanic Strength
-    description: +8% Strength.
-    effect:
-      strength: 0.08
-  warlord_of_blades_identity:
-    class: warlord_of_blades
-    level: 1
-    kind: passive
-    gear: any
-    mp: 0
-    label: Commanding Strike
-    description: 6% chance each blow that lands Stuns the target.
-    effect:
-      stun_on_hit: 0.06
 noncombat_jobs:
   tailors_stitch:
     class: tailor

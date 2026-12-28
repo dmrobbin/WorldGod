@@ -56,9 +56,9 @@ def test_the_line_of_a_class_is_its_basic_class(base):
 
 
 def test_a_class_skill_works_in_its_line_and_not_outside_it(base):
-    assert in_tree(base, "fighter", "sword_strike") and in_tree(base, "blademaster", "sword_strike")
-    assert not in_tree(base, "arcanist", "sword_strike")
-    assert tree_line(base, "sword_strike") == "Needs the Fighter line."
+    assert in_tree(base, "fighter", "guard_break") and in_tree(base, "blademaster", "guard_break")   # (Sword Strike is a core skill of the Fighter since T17)
+    assert not in_tree(base, "arcanist", "guard_break")
+    assert tree_line(base, "guard_break") == "Needs the Fighter line."
 
 
 def test_a_core_skill_and_a_monsters_skill_work_in_every_line(base):
@@ -87,13 +87,13 @@ def test_nothing_is_forgotten_on_a_class_change(content):
 
 
 def test_a_skill_of_the_line_left_is_greyed_out_and_its_passive_stops(content):
-    world, p = hero(content)
-    passive = next(s for s in p.skills if content.skills[s]["kind"] == "passive" and not is_core(content, s) and content.skills[s].get("class") == "fighter")
+    world, p = hero(content, cls="bard")   # (every passive of the Fighter is core since T17, and of the Brawler since T19)
+    passive = next(s for s in p.skills if content.skills[s]["kind"] == "passive" and not is_core(content, s) and content.skills[s].get("class") == "bard")
     assert passive in p.active_skills
     change_class(world, content, p, "arcanist", 1)
     update_passives(world, content, 1, only=p)
     assert passive in p.skills and passive not in p.active_skills
-    assert not usable_now(world, p, passive) and unmet_line(world, p, passive) == "Needs the Fighter line."
+    assert not usable_now(world, p, passive) and unmet_line(world, p, passive) == "Needs the Bard line."
 
 
 def test_the_fight_menu_leaves_out_a_skill_of_another_line_and_counts_it(content):
@@ -122,13 +122,13 @@ def test_a_skill_of_another_line_gives_no_action(content):
 
 
 def test_coming_back_wakes_the_skill_with_its_upgrade(content):
-    world, p = hero(content)
+    world, p = hero(content, cls="bard")
     held = set(p.skills)
     change_class(world, content, p, "arcanist", 1)
-    change_class(world, content, p, "fighter", 2)
+    change_class(world, content, p, "bard", 2)
     update_passives(world, content, 2, only=p)
     assert held <= set(p.skills)
-    passive = next(s for s in held if content.skills[s]["kind"] == "passive" and content.skills[s].get("class") == "fighter" and not is_core(content, s)
+    passive = next(s for s in held if content.skills[s]["kind"] == "passive" and content.skills[s].get("class") == "bard" and not is_core(content, s)
                    and usable_now(world, p, s))
     assert passive in p.active_skills
 
@@ -177,26 +177,27 @@ def test_a_passive_of_another_line_is_not_in_the_fight_list(content):
 
 def test_the_skill_book_says_which_skills_the_character_holds_and_which_are_off(content, monkeypatch):
     from worldgod import session
-    world, p = hero(content)
+    world, p = hero(content, cls="brawler")   # (the Fighter's own skills are core or work in every martial line)
     change_class(world, content, p, "arcanist", 1)
     monkeypatch.setattr(session, "current", lambda: (world, content))
     monkeypatch.setitem(session._state["characters"], "p1", p.id)
-    book = session.skill_browse(cls="fighter", player_id="p1")["class"]
-    held = [n for c in book["branch"]["clusters"] for n in c["nodes"] if n.get("held")]
-    assert held and all(n["unmet"] == "Needs the Fighter line." for n in held)
+    book = session.skill_browse(cls="brawler", player_id="p1")["class"]
+    held = [n for c in book["branch"]["clusters"] for n in c["nodes"] if n.get("held") and n.get("unmet")]
+    assert held and all(n["unmet"] == "Needs the Brawler line." for n in held)
     one = session.skill_browse(skill=held[0]["id"], player_id="p1")["skill"]
-    assert one["held"] is True and one["unmet"] == "Needs the Fighter line."
+    assert one["held"] is True and one["unmet"] == "Needs the Brawler line."
     assert "held" not in session.skill_browse(skill=held[0]["id"])["skill"]   # without a player the book is the same catalogue as before
 
 
 def test_an_upgrade_is_kept_for_a_return(content):
     from worldgod.skills import replaced
-    sid = next(s for s, v in content.skills.items() if v.get("upgrade_of") and v.get("class") == "brawler" and not is_core(content, s))
+    sid = "battle_rhythm_ii"   # (no skill of a line has an upgrade since T19; a family skill's upgrade is kept for a return to the family in the same way)
     base = content.skills[sid]["upgrade_of"]
-    world, p = hero(content, cls="brawler")
+    assert not is_core(content, sid) and not is_core(content, base)
+    world, p = hero(content, cls="fighter")
     p.skills = [x for x in p.skills if x not in (sid, base)] + [base, sid]
     change_class(world, content, p, "arcanist", 1)
     assert base in p.skills and sid in p.skills and base in replaced(content, p)
     assert not usable_now(world, p, sid)
-    change_class(world, content, p, "brawler", 2)
+    change_class(world, content, p, "fighter", 2)
     assert base in p.skills and sid in p.skills and in_tree(content, p.cls, sid) and base in replaced(content, p)

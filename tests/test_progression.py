@@ -27,10 +27,10 @@ def fresh(content, seed="progression-test"):
 
 
 def make_shadowstalker_ready(world, sable):
-    """Sable meets every shadowstalker prerequisite: Rogue level 10 (she is level 12), and Skirmisher's Cut."""
+    """Sable meets every shadowstalker prerequisite: Rogue level 10 (she is level 12), and Quick Stab."""
     sable.stats["DEX"] = 20
     sable.level = 12
-    sable.skills = ["skirmishers_cut"]
+    sable.skills = ["quick_stab"]
 
 
 def test_replaying_growth_reproduces_a_persons_stats_exactly(content):
@@ -96,11 +96,11 @@ def test_every_skill_is_kept_on_a_class_change_and_those_of_another_line_stop_wo
     from worldgod.skills import in_tree, usable_now
     world = fresh(content)
     edda = world.npcs["edda"]
-    edda.skills = ["fortitude", "shield_wall_drill", "sword_strike"]
+    edda.skills = ["fortitude", "shield_wall_drill", "guard_break"]
     change_class(world, content, edda, "archmage", 1)
-    assert {"fortitude", "shield_wall_drill", "sword_strike"} <= set(edda.skills), "every skill carries over"
+    assert {"fortitude", "shield_wall_drill", "guard_break"} <= set(edda.skills), "every skill carries over"
     assert in_tree(content, edda.cls, "fortitude"), "a core skill works in every line"
-    assert not in_tree(content, edda.cls, "shield_wall_drill") and not in_tree(content, edda.cls, "sword_strike")
+    assert not in_tree(content, edda.cls, "shield_wall_drill") and not in_tree(content, edda.cls, "guard_break")
     assert not usable_now(world, edda, "shield_wall_drill")
 
 

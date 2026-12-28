@@ -104,12 +104,17 @@ def test_an_upgrade_replaces_its_base_passive(content):
 
 
 def test_an_upgraded_active_gives_only_its_upgrades_action(content):
-    up, base, cls = upgrade_pair(content, "active")
+    """The rebuilt trees (G14) have no active upgrade left, so the test builds a stub one: a second active of the same class, marked as the upgrade of the first."""
+    import copy
+    content = copy.deepcopy(content)
+    cls = "fighter"
+    base, other = [sid for sid, s in content.skills.items() if s.get("class") == cls and s.get("kind") == "active" and s.get("action")][:2]
+    content.skills[other]["upgrade_of"] = base
     world = fresh(content)
     p = strong(world, content, cls)
-    p.skills = [base, up]
+    p.skills = [base, other]
     actions = skill_actions(p, content)
-    assert content.skills[up]["action"] in actions and content.skills[base]["action"] not in actions
+    assert content.skills[other]["action"] in actions and content.skills[base]["action"] not in actions
 
 
 def test_an_upgrade_cannot_be_learned_without_its_base(content):

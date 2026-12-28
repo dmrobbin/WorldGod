@@ -121,7 +121,7 @@ def test_the_record_waits_until_it_is_read_then_the_next_level_starts_a_new_one(
 
 def test_new_skills_are_flagged_with_their_descriptions_and_the_list_is_whole(hero):
     world, content, person = hero
-    # fighter skills by level: swordsmans_drill 1, sword_strike 3, parry 6
+    # fighter skills by level: fighters_drill 1, sword_strike 3, parry 6
     person.level = 5
     person.xp = xp_to_reach(5, content.config["character"])
     from worldgod.skills import learn
@@ -136,7 +136,7 @@ def test_new_skills_are_flagged_with_their_descriptions_and_the_list_is_whole(he
     assert set(by_id) == set(person.skills), "every skill they know is listed"
     assert by_id["parry"]["new"] and by_id["parry"]["description"] == content.skills["parry"]["description"]
     assert by_id["parry"]["label"] == content.skills["parry"]["label"]
-    assert not by_id["swordsmans_drill"]["new"]
+    assert not by_id["fighters_drill"]["new"]
     flags = [s["new"] for s in rec["skills"]]
     assert flags == sorted(flags, reverse=True), "the new ones come first"
 

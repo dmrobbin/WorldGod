@@ -120,17 +120,17 @@ pikeman:
 brawler:
   description: ""
   side: chaos
-  caste: combat
   tier: basic
+  caste: combat
   family: martial
   archetype: enforcer
-  grades: {STR: A, DEX: C, CON: B, INT: E, WIS: E, CHA: E}
+  grades: {CHA: E, CON: B, DEX: C, INT: E, STR: A, WIS: E}
   jobs: [chaos, raid]
   wear: [right_hand, torso]
   weapons: [knuckles, claws, mace, flail, maul]
   armour: heavy
   shields: []
-  weapon_default: [light_martial, medium_martial, heavy_martial]
+  weapon_default: []
 
 rogue:
   description: ""
@@ -184,16 +184,16 @@ blademaster:
   caste: combat
   family: martial
   archetype: enforcer
-  grades: {STR: A, DEX: C, CON: C, INT: E, WIS: E, CHA: D}
+  grades: {CHA: D, CON: C, DEX: C, INT: E, STR: A, WIS: E}
   jobs: [order, defense]
   wear: [right_hand, torso]
   weapons: [medium_martial, light_martial, heavy_martial]
   armour: heavy
   shields: []
-  weapon_default: [medium_martial, light_martial, heavy_martial]
+  weapon_default: [medium_martial]
   training_cost: 40
-  prerequisites:            # a fighter who has learned the drill of the blade
-    classes: {fighter: 8}
+  prerequisites:
+    classes: {fighter: 10}
 
 halberdier:
   description: ""
@@ -220,16 +220,16 @@ juggernaut:
   caste: combat
   family: martial
   archetype: enforcer
-  grades: {STR: A, DEX: D, CON: A, INT: E, WIS: E, CHA: E}
+  grades: {CHA: E, CON: A, DEX: D, INT: E, STR: A, WIS: E}
   jobs: [chaos, raid]
   wear: [right_hand, torso]
   weapons: [knuckles, claws, mace, flail, maul]
   armour: heavy
   shields: []
-  weapon_default: [light_martial, medium_martial, heavy_martial]
+  weapon_default: []
   training_cost: 40
-  prerequisites:            # a brawler who has learned the shove
-    classes: {brawler: 12}
+  prerequisites:
+    classes: {brawler: 10}
 
 shadowstalker:
   description: ""
@@ -304,20 +304,93 @@ shieldwall:
 
 warlord_of_blades:
   description: ""
+  side: order
   tier: epic
   caste: combat
   family: martial
   archetype: enforcer
-  grades: {STR: A, DEX: C, CON: B, INT: E, WIS: E, CHA: D}
+  grades: {CHA: D, CON: B, DEX: C, INT: E, STR: A, WIS: E}
   jobs: [order, raid]
   wear: [right_hand, torso]
   weapons: [medium_martial, light_martial, heavy_martial]
   armour: heavy
   shields: []
-  weapon_default: [medium_martial, light_martial, heavy_martial]
+  weapon_default: [medium_martial]
   training_cost: 100
-  prerequisites:            # a blademaster who has learned the blademaster's strike
+  prerequisites:
     classes: {blademaster: 25}
+
+blade_dancer:
+  description: ""
+  side: order
+  tier: advanced
+  caste: combat
+  family: martial
+  archetype: enforcer
+  grades: {CHA: D, CON: C, DEX: A, INT: E, STR: C, WIS: E}
+  jobs: [order, defense]
+  wear: [right_hand, torso]
+  weapons: [light_martial, medium_martial]
+  armour: heavy
+  shields: []
+  weapon_default: [light_martial]
+  training_cost: 40
+  prerequisites:
+    classes: {fighter: 10}
+
+warbreaker:
+  description: ""
+  side: chaos
+  tier: advanced
+  caste: combat
+  family: martial
+  archetype: enforcer
+  grades: {CHA: E, CON: B, DEX: D, INT: E, STR: A, WIS: E}
+  jobs: [chaos, raid]
+  wear: [right_hand, torso]
+  weapons: [heavy_martial, medium_martial]
+  armour: heavy
+  shields: []
+  weapon_default: [heavy_martial]
+  training_cost: 40
+  prerequisites:
+    classes: {fighter: 10}
+
+sword_saint:
+  description: ""
+  side: order
+  tier: epic
+  caste: combat
+  family: martial
+  archetype: enforcer
+  grades: {CHA: D, CON: C, DEX: A, INT: E, STR: B, WIS: E}
+  jobs: [order, raid]
+  wear: [right_hand, torso]
+  weapons: [light_martial, medium_martial]
+  armour: heavy
+  shields: []
+  weapon_default: [light_martial]
+  training_cost: 100
+  prerequisites:
+    classes: {blade_dancer: 25}
+
+dreadnought:
+  description: ""
+  side: chaos
+  tier: epic
+  caste: combat
+  family: martial
+  archetype: enforcer
+  grades: {CHA: E, CON: A, DEX: D, INT: E, STR: A, WIS: E}
+  jobs: [chaos, raid]
+  wear: [right_hand, torso]
+  weapons: [heavy_martial, medium_martial]
+  armour: heavy
+  shields: []
+  weapon_default: [heavy_martial]
+  training_cost: 100
+  prerequisites:
+    classes: {warbreaker: 25}
 
 titan:
   description: ""
@@ -326,16 +399,139 @@ titan:
   caste: combat
   family: martial
   archetype: enforcer
-  grades: {STR: A, DEX: D, CON: A, INT: E, WIS: E, CHA: E}
+  grades: {CHA: E, CON: A, DEX: D, INT: E, STR: A, WIS: E}
   jobs: [chaos, raid]
   wear: [right_hand, torso]
   weapons: [knuckles, claws, mace, flail, maul]
   armour: heavy
   shields: []
-  weapon_default: [light_martial, medium_martial, heavy_martial]
+  weapon_default: []
   training_cost: 100
-  prerequisites:            # a juggernaut who has learned the smash
+  prerequisites:
     classes: {juggernaut: 25}
+
+archer:
+  description: ""
+  side: order
+  tier: basic
+  caste: combat
+  family: martial
+  archetype: guard
+  grades: {CHA: E, CON: C, DEX: A, INT: D, STR: D, WIS: C}
+  jobs: [defense, order]
+  wear: [right_hand, torso]
+  weapons: [shortbow, longbow]
+  armour: light
+  shields: []
+  weapon_default: [shortbow, longbow]
+
+sharpshooter:
+  description: ""
+  side: order
+  tier: advanced
+  caste: combat
+  family: martial
+  archetype: guard
+  grades: {CHA: E, CON: C, DEX: A, INT: D, STR: E, WIS: B}
+  jobs: [defense, order]
+  wear: [right_hand, torso]
+  weapons: [shortbow, longbow]
+  armour: light
+  shields: []
+  weapon_default: [shortbow, longbow]
+  training_cost: 40
+  prerequisites:
+    classes: {archer: 10}
+
+warbow:
+  description: ""
+  side: chaos
+  tier: advanced
+  caste: combat
+  family: martial
+  archetype: bandit
+  grades: {CHA: E, CON: B, DEX: A, INT: E, STR: B, WIS: D}
+  jobs: [raid, hide]
+  wear: [right_hand, torso]
+  weapons: [longbow]
+  armour: medium
+  shields: []
+  weapon_default: [longbow]
+  training_cost: 40
+  prerequisites:
+    classes: {archer: 10}
+
+marksman:
+  description: ""
+  side: order
+  tier: epic
+  caste: combat
+  family: martial
+  archetype: guard
+  grades: {CHA: E, CON: C, DEX: A, INT: D, STR: E, WIS: A}
+  jobs: [defense, order]
+  wear: [right_hand, torso]
+  weapons: [shortbow, longbow]
+  armour: light
+  shields: []
+  weapon_default: [shortbow, longbow]
+  training_cost: 100
+  prerequisites:
+    classes: {sharpshooter: 25}
+
+arrowstorm:
+  description: ""
+  side: chaos
+  tier: epic
+  caste: combat
+  family: martial
+  archetype: bandit
+  grades: {CHA: E, CON: B, DEX: A, INT: E, STR: A, WIS: D}
+  jobs: [raid, hide]
+  wear: [right_hand, torso]
+  weapons: [longbow]
+  armour: medium
+  shields: []
+  weapon_default: [longbow]
+  training_cost: 100
+  prerequisites:
+    classes: {warbow: 25}
+
+martial_artist:
+  description: ""
+  side: order
+  tier: advanced
+  caste: combat
+  family: martial
+  archetype: enforcer
+  grades: {CHA: E, CON: B, DEX: A, INT: E, STR: B, WIS: C}
+  jobs: [order, defense]
+  wear: [right_hand, torso]
+  weapons: [knuckles, claws]
+  armour: light
+  shields: []
+  weapon_default: []
+  training_cost: 40
+  prerequisites:
+    classes: {brawler: 10}
+
+grandmaster:
+  description: ""
+  side: order
+  tier: epic
+  caste: combat
+  family: martial
+  archetype: enforcer
+  grades: {CHA: D, CON: B, DEX: A, INT: E, STR: B, WIS: A}
+  jobs: [order, defense]
+  wear: [right_hand, torso]
+  weapons: [knuckles, claws]
+  armour: light
+  shields: []
+  weapon_default: []
+  training_cost: 100
+  prerequisites:
+    classes: {martial_artist: 25}
 
 shadow_lord:
   description: ""
@@ -354,6 +550,59 @@ shadow_lord:
   training_cost: 100
   prerequisites:            # a shadowstalker who has learned the stalker's mark
     classes: {shadowstalker: 25}
+
+ranger:
+  description: ""
+  side: chaos
+  tier: advanced
+  caste: combat
+  family: martial
+  archetype: bandit
+  grades: {CHA: E, CON: C, DEX: A, INT: D, STR: D, WIS: C}
+  jobs: [raid, hide]
+  wear: [right_hand, torso]
+  weapons: [ranged]
+  armour: light
+  shields: []
+  weapon_default: [ranged]
+  training_cost: 40
+  prerequisites:
+    classes: {rogue: 10}
+
+blade_virtuoso:
+  description: ""
+  tier: epic
+  caste: combat
+  family: martial
+  archetype: thief
+  grades: {CHA: B, CON: C, DEX: A, INT: D, STR: D, WIS: D}
+  jobs: [crime, hide]
+  wear: [right_hand, torso]
+  weapons: [rapier, short_sword, dagger, war_fan, offhand]
+  armour: light
+  shields: [light]
+  weapon_default: [light_martial, offhand]
+  training_cost: 100
+  prerequisites:
+    classes: {fencing_master: 25}
+
+deadeye:
+  description: ""
+  side: chaos
+  tier: epic
+  caste: combat
+  family: martial
+  archetype: bandit
+  grades: {CHA: E, CON: C, DEX: A, INT: D, STR: D, WIS: B}
+  jobs: [raid, hide]
+  wear: [right_hand, torso]
+  weapons: [ranged]
+  armour: light
+  shields: []
+  weapon_default: [ranged]
+  training_cost: 100
+  prerequisites:
+    classes: {ranger: 25}
 
 bastion:
   description: ""
