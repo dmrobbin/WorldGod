@@ -467,7 +467,7 @@ def test_a_climb_survives_a_save_and_a_format_11_save_loads(hero_world, tmp_path
     world.content.places["kinds"].pop("proving_halls")
     saves.migrate(world, 11, load_content(CONTENT_DIR))
     assert hero.halls == {} and len(world.content.config["halls"]["floors"]) == 12 and halls.themes_of(world.content, "A") and "proving_halls" in world.content.places["kinds"]
-    assert saves.FORMAT_VERSION == 12 and 11 in saves.MIGRATIONS
+    assert saves.FORMAT_VERSION >= 12 and 11 in saves.MIGRATIONS
 
 
 # --- the page ----------------------------------------------------------------------------------------------------------------------------------

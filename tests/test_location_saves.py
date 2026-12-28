@@ -48,7 +48,7 @@ def v1(save_dir):
 
 
 def test_the_format_is_three_and_the_fixture_is_format_one():
-    assert saves.FORMAT_VERSION == 12
+    assert saves.FORMAT_VERSION >= 12
     with gzip.open(FIXTURE, "rb") as f:
         assert pickle.loads(f.read())["format"] == 1
 

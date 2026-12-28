@@ -167,7 +167,7 @@ def test_a_record_from_before_walking_back_loads_on_its_deepest_floor(played, tm
     saves.save(world, "eleven")
     loaded = saves.load("eleven", load_content(CONTENT_DIR)).world
     q = loaded.npcs[p.id]
-    assert saves.FORMAT_VERSION == 12 and "deepest" not in q.depths and depths.deepest_of(q.depths) == 2
+    assert saves.FORMAT_VERSION >= 12 and "deepest" not in q.depths and depths.deepest_of(q.depths) == 2
     walk("F")
     assert p.depths["floor"] == 0 and depths.deepest_of(p.depths) == 2
 

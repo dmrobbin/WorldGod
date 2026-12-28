@@ -24,7 +24,7 @@ from .model import World
 
 ROOT = Path(__file__).resolve().parents[2]
 SAVES_DIR = ROOT / "saves"
-FORMAT_VERSION = 12   # 12: the Proving Halls (the carried content gets config halls, the B and A labyrinth themes and the Halls' door as a kind of place; every person has a `halls` record, empty unless an adventurer went in); 11: the Depths and Evolve (the carried content gets config depths, the labyrinth themes and the player-monster section; every person has a `depths` record, empty unless a monster began below); 10: the shop (the carried content gets the shop's numbers and its actions, so a counter can sell and take orders); 9: gear families and types (the carried content gets gear.yaml and its types, so a recipe for a family can be made); 8: frost is ice (every id and word of the element, in the world and in the content it carries); 7: the weekly clock and CPU commitments (the larder, the hunger record, the once-a-window caps); 6: wild creatures are named for the monster line stages they are (wild.yaml ids and labels; the great worm is gone); 5: the character's kept log and where they last saw each person (story, seen); 4: the wild record (how far each wild line has grown); 2: the location model (sites, places, features, graves, the new fields on people); 3: what a character knows (known zones, bestiary, news heard)
+FORMAT_VERSION = 13   # 13: the class trees (G14: the carried content gets the new classes, skills, spells, abilities, actions and monster lines, and every person is moved to them; docs/CLASS_TREES_G14.md section 7); 12: the Proving Halls (the carried content gets config halls, the B and A labyrinth themes and the Halls' door as a kind of place; every person has a `halls` record, empty unless an adventurer went in); 11: the Depths and Evolve (the carried content gets config depths, the labyrinth themes and the player-monster section; every person has a `depths` record, empty unless a monster began below); 10: the shop (the carried content gets the shop's numbers and its actions, so a counter can sell and take orders); 9: gear families and types (the carried content gets gear.yaml and its types, so a recipe for a family can be made); 8: frost is ice (every id and word of the element, in the world and in the content it carries); 7: the weekly clock and CPU commitments (the larder, the hunger record, the once-a-window caps); 6: wild creatures are named for the monster line stages they are (wild.yaml ids and labels; the great worm is gone); 5: the character's kept log and where they last saw each person (story, seen); 4: the wild record (how far each wild line has grown); 2: the location model (sites, places, features, graves, the new fields on people); 3: what a character knows (known zones, bestiary, news heard)
 OLDEST_FORMAT = 1
 
 # Config sections a format 2 world reads. A migration copies one into an old world's settings only if the content it was
@@ -108,7 +108,7 @@ def save(world: World, name: str, *, trim: bool = False, compress: bool = False)
 # MIGRATIONS[n] is the list of steps that bring a world from format n to n + 1, run in order. A step is
 # step(world, content) -> None, where content is the current content or None. Later tasks add steps to the end of a list.
 
-MIGRATIONS: dict[int, list] = {1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 7: [], 8: [], 9: [], 10: [], 11: []}
+MIGRATIONS: dict[int, list] = {1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 7: [], 8: [], 9: [], 10: [], 11: [], 12: []}
 
 
 def _step(from_format: int):
@@ -286,6 +286,9 @@ def load(name: str, content=None) -> Loaded:
     world = payload["world"]
     if found < FORMAT_VERSION:
         migrate(world, found, content)
+    if content is not None and getattr(world, "g14_pending", False):   # a format 13 step that had no content to take the trees from tries again now
+        from .g14_save import adopt
+        adopt(world, content)
     if content is not None:
         from .gear import adopt_names   # a world saved before the armour and accessory names takes them (E7); one that has them is not touched
         adopt_names(world, content)
@@ -485,3 +488,14 @@ def _adopt_halls(world: World, content) -> None:
     if "proving_halls" in kinds and isinstance(getattr(mine, "places", None), dict):
         mine.places.setdefault("kinds", {})
         mine.places["kinds"].setdefault("proving_halls", copy.deepcopy(kinds["proving_halls"]))
+
+
+# --- format 13: the class trees (G14) ---------------------------------------------------------------------------------------------------------------------
+
+@_step(12)
+def _adopt_class_trees(world: World, content) -> None:
+    """The class trees of G14 (docs/CLASS_TREES_G14.md, section 7): the carried content takes the current classes, skills, abilities, spells, actions and monster lines, every
+    person's class, skills and spells are moved to the new ids (a removed spell is refunded as a pick), and each living person learns what their class and level now give. A world
+    with no current content to take them from stays on its own consistent old content and is marked `g14_pending`; a later load that has the content runs this then."""
+    from .g14_save import adopt
+    adopt(world, content)
