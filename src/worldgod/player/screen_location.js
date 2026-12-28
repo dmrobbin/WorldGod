@@ -10,7 +10,7 @@
 
   const CAP = 8;
   // The rows that open a card first: a lesson (the class), signing on at the guild (the preview), a commission (its picker).
-  const CARDED = ['learn_class', 'sign_on_guild', 'commission_enchant', 'commission_enhance', 'hunt_wild', 'buy_gear', 'buy_gear_workshop', 'buy_gear_market', 'commission_gear', 'commission_gear_workshop'];                       // a long list shows this many, and a button shows the rest
+  const CARDED = ['reclass', 'learn_class', 'sign_on_guild', 'commission_enchant', 'commission_enhance', 'hunt_wild', 'buy_gear', 'buy_gear_workshop', 'buy_gear_market', 'commission_gear', 'commission_gear_workshop'];                       // a long list shows this many, and a button shows the rest
   const showAll = {places: false};
   let query = '';                      // the search, typed in the box above the view
   let nextSteps = [];                  // the next-step buttons drawn last time; data-next is an index into this
@@ -196,7 +196,7 @@
   // The menu's help line, shown under the verb when the engine gives one (no line when it does not). A class on the guild desk's list says what the class
   // is instead (its own description): the desk says what a lesson does once, in the list's intro.
   function helpLine(e) {
-    const text = isDeskClass(e) ? (e.class && e.class.description) || '' : e.help;
+    const text = e.help;
     return text ? '<small class="muted help">' + esc(text) + '</small>' : '';
   }
   // The cost and time a row shows under its verb ("from 12 coin · 40 min"); the station on the map says the same.
@@ -215,7 +215,7 @@
       let how = instant ? 'Do it now' : 'Choose';
       if (e.intent && e.intent.kind === 'sleep') { attr = ' data-sleep-at="' + esc(e.intent.at) + '"'; how = 'Go to bed'; }
       else if (e.intent && e.intent.kind === 'log_off') { attr = ' data-log-off="1"'; how = 'Do it now'; }
-      else if (CARDED.indexOf(e.action) >= 0) { cardPicks.push(e); attr = ' data-card="' + (cardPicks.length - 1) + '"'; how = e.shop ? 'Browse' : 'Review'; }
+      else if (CARDED.indexOf(e.action) >= 0) { cardPicks.push(e); attr = ' data-card="' + (cardPicks.length - 1) + '"'; how = e.shop ? 'Browse' : e.action === 'reclass' ? 'Open' : 'Review'; }
       else if (e.action === 'sell_at_market' || e.action === 'sell_at_guild') { how = 'Sell'; }
       return '<li><button type="button" class="row-btn no-icon" data-fkey="' + esc(key) + '"' + attr + ' data-target="' + esc(e.target || '') + '">' +
         '<span class="t"><b>' + esc(verbName(e)) + '</b><small>' + esc(bits) + '</small>' + helpLine(e) + '</span>' +
@@ -237,6 +237,21 @@
       step + '</li>';
   }
   // The menu can list the same action for the same person more than once (one entry per service); one row shows it, an eligible one first.
+  // The guild desk: the menu has a row for every class on its list (learn_class), or one row saying why the desk is shut. All of them become one "Reclass" row, in the place of the first,
+  // that opens the Reclass window (screen_reclass.js). It is open when the desk is (a class row exists); else it is the desk's own refusal, with its reason and its next step.
+  function deskRow(list) {
+    const desk = list.filter(e => e.action === 'learn_class');
+    if (!desk.length) return list;
+    const classes = desk.filter(e => e.target != null), open = classes.filter(e => e.eligible).length;
+    const base = classes.find(e => e.eligible) || classes[0] || desk[0];
+    const row = Object.assign({}, base, {action: 'reclass', label: 'Reclass', verb: 'Reclass', target: null, class: undefined, preview: undefined, time: undefined, cost: undefined,
+      eligible: classes.length > 0,
+      help: classes.length ? (open ? open + (open === 1 ? ' class is' : ' classes are') + ' open to you. Every other class is listed too, with what it needs.' : 'No class is open to you yet. See what each one needs.') : base.help});
+    if (!classes.length) { row.reason = base.reason; row.missing = base.missing; row.next_step = base.next_step; }
+    const out = [];
+    list.forEach(e => { if (e.action !== 'learn_class') out.push(e); else if (e === desk[0]) out.push(row); });
+    return out;
+  }
   // When several people offer the same action (two healers selling potions), each row names its person.
   // which: "place" (the verbs of this place), "anywhere" (the pack and the road), or all of both.
   function verbList(q, which) {
@@ -254,46 +269,17 @@
     const unique = [];
     all.forEach(e => { if (e.action !== 'hunt_wild') unique.push(e); else if (e === all.find(x => x.action === 'hunt_wild')) unique.push.apply(unique, hunts); });
     const people = {};
+    const desk = deskRow(unique);   // the guild desk's classes are one row, "Reclass", which opens the list
     unique.forEach(e => { people[e.action] = (people[e.action] || 0) + 1; });
-    return unique.map(e => (people[e.action] > 1 && e.target && e.action !== 'hunt_wild' && e.action !== 'learn_class' ? Object.assign({}, e, {provider: WG.personName(e.target)}) : e))
+    return desk.map(e => (people[e.action] > 1 && e.target && e.action !== 'hunt_wild' && e.action !== 'learn_class' ? Object.assign({}, e, {provider: WG.personName(e.target)}) : e))
       .filter(e => !q || (verbName(e) + ' ' + (e.label || '')).toLowerCase().indexOf(q) >= 0);
-  }
-  // The guild desk's classes (learn_class with a class as its target): a long list, so it is folded into two groups, the next steps from the classes the
-  // character has been in (open, with what each still asks for) and every other class they qualify for (folded, by tier). The desk says once what a lesson
-  // is; each row says what its class is.
-  const TIER = {basic: 0, advanced: 1, epic: 2}, TIER_NAME = {basic: 'Basic', advanced: 'Advanced', epic: 'Epic'};
-  const isDeskClass = e => e.action === 'learn_class' && e.target != null;
-  function deskHtml(rows) {
-    const order = (a, b) => (a.eligible === b.eligible ? 0 : a.eligible ? -1 : 1) ||
-      ((TIER[a.class && a.class.tier] || 0) - (TIER[b.class && b.class.tier] || 0)) || String(verbName(a)).localeCompare(String(verbName(b)));
-    const byTierName = (a, b) => ((TIER[a.class && a.class.tier] || 0) - (TIER[b.class && b.class.tier] || 0)) ||
-      (a.eligible === b.eligible ? 0 : a.eligible ? -1 : 1) || String(verbName(a)).localeCompare(String(verbName(b)));
-    const next = rows.filter(e => e.class && e.class.next).sort(order);
-    const rest = rows.filter(e => !(e.class && e.class.next)).sort(byTierName);
-    const tierOf = e => (e.class && e.class.tier) || 'basic';
-    const byTier = list => {   // a small header over each tier's rows (in the order basic, advanced, epic), the rows alphabetical within it
-      let html = '', seen = '';
-      list.forEach(e => {
-        if (tierOf(e) !== seen) {
-          seen = tierOf(e);
-          html += '<li class="tier-head">' + esc(TIER_NAME[seen] || seen) + ' · ' + list.filter(x => tierOf(x) === seen).length + '</li>';
-        }
-        html += verbRow(e);
-      });
-      return html;
-    };
-    const group = (title, list, open, tiers) => list.length ?
-      '<details class="cluster"' + (open ? ' open' : '') + '><summary>' + esc(title) + ' · ' + list.length + '</summary><ul class="rows">' + (tiers ? byTier(list) : list.map(verbRow).join('')) + '</ul></details>' : '';
-    const intro = rows[0] && rows[0].help ? '<p class="hint desk-intro">' + esc(rows[0].help) + '</p>' : '';
-    return intro + group('Next steps in your line', next, true, false) + group('Other classes you qualify for', rest, !next.length, true);
   }
   function verbsHtml(q, which) {
     const list = verbList(q, which);
     if (!list.length) return which === 'anywhere' ? '' : '<p class="hint">Nothing to do here' + (q ? ' that matches' : '') + ' right now.</p>';
     // eligible rows first; the hunts stay one block in their band order (near, mid, far), a refused one among them rather than after them
     const top = e => e.eligible || e.action === 'hunt_wild';
-    const desk = list.filter(isDeskClass), other = list.filter(e => !isDeskClass(e));
-    return '<ul class="rows">' + other.filter(top).map(verbRow).join('') + other.filter(e => !top(e)).map(verbRow).join('') + '</ul>' + (desk.length ? deskHtml(desk) : '');
+    return '<ul class="rows">' + list.filter(top).map(verbRow).join('') + list.filter(e => !top(e)).map(verbRow).join('') + '</ul>';
   }
 
   // ---- People -------------------------------------------------------------------------------------------------------
@@ -562,7 +548,7 @@
     const logoff = t.closest('button[data-log-off]');
     if (logoff && logoff.getAttribute('aria-disabled') !== 'true') { WG.logOff(); return; }
     const card = t.closest('button[data-card]');
-    if (card && card.getAttribute('aria-disabled') !== 'true') { WG.openCard(cardPicks[Number(card.dataset.card)]); return; }
+    if (card && card.getAttribute('aria-disabled') !== 'true') { WG.openCard(cardPicks[Number(card.dataset.card)], card); return; }
     const next = t.closest('button[data-next]');
     if (next) { runNext(next.dataset.next); return; }
     const q = t.closest('button[data-quick]');

@@ -1163,7 +1163,7 @@ recruit_commoner:
 learn_class:                  # a player's lesson at their settlement's guild desk: half a day, then the class (activities.py, reclass.py). No master is needed: any class they qualify for. The CPU changes class with train_with
   group: service
   verb: "Learn {class}"
-  help: "Spend time and coin at the guild desk to take up a class you qualify for. You keep your level and change what you can do."
+  help: "Spend time and coin at the guild desk to take up a class you qualify for."
   label: began lessons in {target}
   player_venue: desk          # any settlement's guild desk (reclass.desk_kinds): the guild hall, the trainers' hall or the town hall
   tags:

@@ -601,7 +601,16 @@ details.cluster > summary::before { content: "+"; display: inline-block; width: 
 details.cluster[open] > summary::before { content: "-"; }
 details.cluster > summary:hover { background: var(--hover); }
 .desk-intro { margin: var(--s3) var(--s4); }
-.rows > li.tier-head { padding: var(--s2) var(--s4); font: 700 var(--fs-label) var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--muted); border-top: 1px solid var(--line); list-style: none; }
+/* The Reclass window (screen_reclass.js): a count and a filter above two groups of rows; a class not yet open is hatched, as a shut row is, with what it needs in the lock colour. */
+.rc-count { margin: 0 0 var(--s2); color: var(--muted); font-size: var(--fs-small); }
+.rc-count b { color: var(--ink); }
+.rc-filter { display: grid; gap: var(--s1); margin-top: var(--s3); }
+.rc-filter input { width: 100%; }
+.rc-group[data-tone="open"] { color: var(--good); }
+.rc-none { margin: var(--s2) var(--s4); }
+.rc-dim { background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.025) 0 6px, transparent 6px 12px); }
+.rc-dim .t b { color: var(--muted); }
+.rc-why { color: var(--lock); font-size: var(--fs-small); overflow-wrap: anywhere; }
 .node { display: grid; grid-template-columns: 1.4em 3.2em minmax(0, 1fr); gap: 0 var(--s2); padding: 8px var(--s4); border-top: 1px solid var(--line); align-items: baseline; }
 .node .mk { font-family: var(--mono); color: var(--accent); }
 .node.learned .mk { color: var(--good); }

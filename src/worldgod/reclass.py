@@ -130,3 +130,39 @@ def blurb(content, cls_id: str, limit: int = BLURB_LIMIT) -> str:
     if first and len(first) + 1 <= limit:
         return first + "."
     return text[:limit - 1].rsplit(" ", 1)[0].rstrip(" ,;:-") + "\u2026"
+
+
+def desk_rows(world, content, person) -> list[dict]:
+    """The Reclass menu a player's character opens at the desk: every ordinary class (a royal class is granted, and the brood's have no caste) they can take now, of any caste, and every other
+    class of their own caste they cannot take yet; the ones they can take now first and the rest after, each group alphabetical. A row is {"id", "label", "tier", "family", "price" (coin; 0 is free), "eligible", "reason" (what is missing,
+    in words, for one that is not), "current" (their own class: it cannot be taken again), "description"}. The rules are the desk's own (rules.requirements_met), so a row is open exactly
+    when the desk's menu row for that class is. Reads only."""
+    from .progression import class_label, prerequisite_gaps
+    from .rules import requirements_met
+    caste = (content.classes.get(person.cls) or {}).get("caste", "")
+    action = next((a for a in content.actions.values() if a.get("target") == "class_to_take" and a.get("effects", {}).get("lesson")), None)
+    rows = []
+    for cid in sorted(content.classes):
+        spec = content.classes[cid]
+        if not learnable(content, cid):
+            continue
+        price = round(float(fee(content, cid)), 2)
+        current = cid == person.cls
+        reason = "" if action is None else (requirements_met(action, person, world, cid) or "")
+        eligible = not current and not reason
+        if spec.get("caste") != caste and not eligible:   # the "Not yet" list is the character's own caste; a class of another that the desk would teach them now (a noble basic class is open to anyone who can pay) is still listed
+            continue
+        if reason:
+            gaps = [g["label"] for g in prerequisite_gaps(world, person, cid)]
+            if gaps:
+                reason = ". ".join(gaps)
+                if person.wealth < price:
+                    reason += f". Costs {price:g} coin (you have {person.wealth:.0f})"
+            elif person.wealth < price:
+                reason = f"Costs {price:g} coin (you have {person.wealth:.0f})"
+            else:
+                reason = reason[:1].upper() + reason[1:]
+        rows.append({"id": cid, "label": class_label(cid), "tier": spec.get("tier", "basic"), "family": spec.get("family", ""), "price": price, "eligible": eligible,
+                     "reason": "" if eligible or current else reason, "current": current, "description": blurb(content, cid)})
+    rows.sort(key=lambda r: (not r["eligible"], r["current"], r["label"].lower()))
+    return rows

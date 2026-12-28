@@ -2293,3 +2293,24 @@ def mutations_view(player_id: str, params: dict) -> dict:
 
 MENU_VIEWS["species"] = species_view
 MENU_VIEWS["mutations"] = mutations_view
+
+
+def reclass_view(player_id: str, cls: str = "") -> dict:
+    """The Reclass menu of the guild desk (reclass.desk_rows): {"rows", "open" (how many can be taken now), "purse"}. With `cls`, also that class's card ({"preview"}) for a row that
+    cannot be taken now, which the page shows read-only. Reads only; a monster has no desk."""
+    from . import monster_player, progression, reclass
+    world, content = current()
+    person_id = _state["characters"].get(player_id)
+    if world is None or person_id not in world.npcs:
+        return {"error": "There is no character in play."}
+    person = world.npcs[person_id]
+    if monster_player.is_monster(person):
+        return {"error": "A monster has no guild desk."}
+    rows = reclass.desk_rows(world, content, person)
+    out = {"rows": rows, "open": sum(1 for r in rows if r["eligible"]), "purse": round(person.wealth, 1), "caste": (content.classes.get(person.cls) or {}).get("caste", ""),
+           "intro": next((a.get("help", "") for a in content.actions.values() if a.get("target") == "class_to_take" and a.get("effects", {}).get("lesson")), "")}
+    if cls:
+        if cls not in {r["id"] for r in rows}:
+            return {"error": "That class is not on the desk's list."}
+        out["preview"] = progression.preview(world, content, person, cls)
+    return out

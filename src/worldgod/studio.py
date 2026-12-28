@@ -789,6 +789,10 @@ class Handler(BaseHTTPRequestHandler):
             from . import session
             query = parse_qs(urlparse(self.path).query)
             self._json(200, session.class_view((query.get("player") or ["p1"])[0]))
+        elif path == "/api/player/reclass":   # the guild desk's Reclass menu: every class of the caste, the open ones first (?player=p1&class=<id> adds that class's card)
+            from . import session
+            query = parse_qs(urlparse(self.path).query)
+            self._json(200, session.reclass_view((query.get("player") or ["p1"])[0], (query.get("class") or [""])[0]))
         elif path == "/api/player/tree":
             from . import session
             query = parse_qs(urlparse(self.path).query)

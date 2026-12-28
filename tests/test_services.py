@@ -231,7 +231,9 @@ def test_the_desk_rows_say_what_the_class_is_and_the_help_line_is_said_once(town
     assert all(len(e["class"]["description"]) <= 110 for e in entries)
     assert all(e["help"] for e in entries)  # the one sentence the page says once, above the list
     js = (Path(__file__).resolve().parents[1] / "src" / "worldgod" / "player" / "screen_location.js").read_text(encoding="utf-8")
-    assert "desk-intro" in js and "isDeskClass(e) ? (e.class && e.class.description)" in js and "tier-head" in js
+    assert "function deskRow" in js and "action: 'reclass'" in js   # T27: the rows are one "Reclass" row; the list, with its intro and each class's line, is the Reclass window
+    reclass = (Path(__file__).resolve().parents[1] / "src" / "worldgod" / "player" / "screen_reclass.js").read_text(encoding="utf-8")
+    assert "desk-intro" in reclass and "r.description" in reclass
 
 
 def test_a_class_description_is_cut_at_a_sentence_or_a_word(town):

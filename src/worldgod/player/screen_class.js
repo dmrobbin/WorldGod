@@ -86,11 +86,19 @@
     if (!entry || !entry.preview) return;
     const p = entry.preview;
     const mins = entry.time && entry.time.beats != null ? WG.minutesText(entry.time.beats) : '';
-    current = {kind: 'learn', yes: () => { close(); return WG.actTimed('learn_class', entry.target == null ? null : entry.target, 'Learning'); }};
+    current = {kind: 'learn', yes: () => { close(); if (WG.top() && WG.top().id === 'win-reclass') WG.closeAll(false); return WG.actTimed('learn_class', entry.target == null ? null : entry.target, 'Learning'); }};
     show('Learn ' + p.label + ' at the guild desk',
       classCard(p) + '<p class="class-note">Lessons take ' + esc(mins || 'a while') + '. Nothing changes until the lessons are over; ' +
       'you can still choose not to go ahead.</p>',
       'Start the lessons', 'Keep my class');
+    treeOf(p);
+  };
+
+  // A class that is not open yet, read-only: the same card, what is missing, and one answer (back to the list). Nothing can be started from it.
+  WG.reviewClassInfo = function (p, reason) {
+    current = {kind: 'info', yes: null};
+    show(cap(p.label) + ' (not yet)', '<p class="class-warn">' + esc(reason || 'Not open to you yet.') + '</p>' + classCard(p), 'Back', 'Back');
+    $('classYes').hidden = true;
     treeOf(p);
   };
 
@@ -310,10 +318,11 @@
     fill();
   }
   // The one entry point the place rows use: the card for the row's action.
-  WG.openCard = function (entry) {
+  WG.openCard = function (entry, opener) {
     if (!entry) return;
     if (entry.shop) return WG.openShop(entry);
-    if (entry.action === 'learn_class') WG.reviewLearn(entry);
+    if (entry.action === 'reclass') WG.openReclass(opener && document.body.contains(opener) ? opener : undefined);
+    else if (entry.action === 'learn_class') WG.reviewLearn(entry);
     else if (entry.action === 'sign_on_guild') WG.reviewSignOn(entry);
     else if (entry.action === 'commission_enchant' || entry.action === 'commission_enhance') WG.openPicker(entry);
     else if (entry.action === 'hunt_wild') WG.reviewHunt(entry);
