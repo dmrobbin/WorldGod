@@ -42,7 +42,7 @@ terms:
     see: [level]
   - id: hit_points
     label: Hit points
-    text: "Your health. In a fight, a blow takes some; at nothing you fall, and a fallen character may die. Rest at an inn or the guild, be treated at an infirmary, or drink a healing potion ({potion_heal} hit points) to mend."
+    text: "Your health. In a fight, an attack takes some; at nothing you fall, and a fallen character may die. Rest at an inn or the guild, be treated at an infirmary, or drink a healing potion ({potion_heal} hit points) to mend."
     see: [rest, healing_potion, condition]
   - id: mana
     label: Mana
@@ -98,19 +98,19 @@ terms:
     see: [skill, mana]
   - id: attack
     label: Attack
-    text: "How hard your blows land. It comes from your weapon, scaled by how well your class uses it, and your stats."
+    text: "How hard your attacks land. It comes from your weapon, scaled by how well your class uses it, and your stats."
     see: [proficiency, armour]
   - id: armour
     label: Armour
-    text: "It cuts the damage of physical blows: slashing, piercing and crushing."
+    text: "It cuts the damage of physical attacks: slashing, piercing and crushing."
     see: [ward]
   - id: ward
     label: Ward
-    text: "It cuts the damage of fire, ice, lightning, poison, arcane and spirit blows. It comes from your Wisdom and from some passives."
+    text: "It cuts the damage of fire, ice, lightning, poison, arcane and spirit attacks. It comes from your Wisdom and from some passives."
     see: [armour]
   - id: speed
     label: Speed
-    text: "Who acts first in a fight, and who lands blows. It is mostly Dexterity, with some Wisdom."
+    text: "Who acts first in a fight, and who lands attacks. It is mostly Dexterity, with some Wisdom."
     see: [stats]
   - id: stats
     label: Stats
@@ -214,11 +214,11 @@ terms:
     see: [attack, skill]
   - id: dodge
     label: "Dodge"
-    text: "Your chance to slip a blow completely and take no damage. Passives and gear raise your Dodge."
+    text: "Your chance to slip an attack completely and take no damage. Passives and gear raise your Dodge."
     see: [speed]
   - id: critical_chance
     label: "Critical chance"
-    text: "Your chance for a blow to strike true and hit far harder than usual."
+    text: "Your chance for an attack to strike true and hit far harder than usual."
     see: [attack]
   - id: resistances
     label: "Resistances"

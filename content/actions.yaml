@@ -1909,7 +1909,7 @@ venom_spit:
   target: hostile_in_region
 brood_bulwark:
   label: used bulwark on {target}
-  description: "Grants the caster a guard that takes the blows aimed at allies for 3 turns and a shield that absorbs 10 damage for 3 turns. Costs 5 mana."
+  description: "Grants the caster a guard that takes the attacks aimed at allies for 3 turns and a shield that absorbs 10 damage for 3 turns. Costs 5 mana."
   tags:
   - hunt
   gains:
@@ -2525,7 +2525,7 @@ bone_strike:
   target: hostile_in_region
 knights_oath:
   label: used knight's oath on {target}
-  description: "Grants the caster a guard that takes the blows aimed at allies for 3 turns. Costs 3 mana."
+  description: "Grants the caster a guard that takes the attacks aimed at allies for 3 turns. Costs 3 mana."
   tags:
   - hunt
   gains:
@@ -4780,7 +4780,7 @@ prismatic_ray:
   target: hostile_in_region
 quick_cut:
   label: used quick cut on {target}
-  description: "Hits one enemy for slashing damage equal to 90% of your basic blow. You act sooner next turn. Needs a light weapon or a medium weapon. Costs 2 mana."
+  description: "Hits one enemy for slashing damage equal to 90% of your basic attack. You act sooner next turn. Needs a light weapon or a medium weapon. Costs 2 mana."
   tags:
   - hunt
   - raid
@@ -4797,7 +4797,7 @@ quick_cut:
   target: hostile_in_region
 flash_lunge:
   label: used flash lunge on {target}
-  description: "Hits one enemy for piercing damage equal to 120% of your basic blow, with +15% hit chance. Needs a light weapon or a medium weapon. Costs 3 mana."
+  description: "Hits one enemy for piercing damage equal to 120% of your basic attack, with +15% hit chance. Needs a light weapon or a medium weapon. Costs 3 mana."
   tags:
   - hunt
   - raid
@@ -4814,7 +4814,7 @@ flash_lunge:
   target: hostile_in_region
 blade_riposte:
   label: used blade riposte on {target}
-  description: "For 2 turns, the next melee blow aimed at you is answered with a counter for 150% of your basic blow. Needs a light weapon or a medium weapon. Costs 3 mana."
+  description: "For 2 turns, the next melee attack aimed at you is answered with a counter for 150% of your basic attack. Needs a light weapon or a medium weapon. Costs 3 mana."
   tags:
   - hunt
   - raid
@@ -4831,7 +4831,7 @@ blade_riposte:
   target: hostile_in_region
 disarming_strike:
   label: used disarming strike on {target}
-  description: "Hits one enemy for slashing damage equal to 100% of your basic blow. The target deals 20% less damage for 2 turns. Needs a light weapon or a medium weapon. Costs 3 mana."
+  description: "Hits one enemy for slashing damage equal to 100% of your basic attack. The target deals 20% less damage for 2 turns. Needs a light weapon or a medium weapon. Costs 3 mana."
   tags:
   - hunt
   - raid
@@ -4848,7 +4848,7 @@ disarming_strike:
   target: hostile_in_region
 whirling_edge:
   label: used whirling edge on {target}
-  description: "Hits all enemies for slashing damage equal to 70% of your basic blow. Needs a light weapon or a medium weapon. Costs 5 mana."
+  description: "Hits all enemies for slashing damage equal to 70% of your basic attack. Needs a light weapon or a medium weapon. Costs 5 mana."
   tags:
   - hunt
   - raid
@@ -4865,7 +4865,7 @@ whirling_edge:
   target: hostile_in_region
 cleaving_arc:
   label: used cleaving arc on {target}
-  description: "Hits one enemy for slashing damage equal to 110% of your basic blow, and every other enemy for 50% of that. Needs a light weapon or a medium weapon. Costs 3 mana."
+  description: "Hits one enemy for slashing damage equal to 110% of your basic attack, and every other enemy for 50% of that. Needs a light weapon or a medium weapon. Costs 3 mana."
   tags:
   - hunt
   - raid
@@ -4882,7 +4882,7 @@ cleaving_arc:
   target: hostile_in_region
 pommel_break:
   label: used pommel break on {target}
-  description: "Hits one enemy for bludgeoning damage equal to 90% of your basic blow. The target is stunned and loses their next turn. Needs a light weapon or a medium weapon. Costs 4 mana."
+  description: "Hits one enemy for bludgeoning damage equal to 90% of your basic attack. The target is stunned and loses their next turn. Needs a light weapon or a medium weapon. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -4899,7 +4899,7 @@ pommel_break:
   target: hostile_in_region
 bladestorm:
   label: used bladestorm on {target}
-  description: "Hits all enemies twice for slashing damage equal to 60% of your basic blow each time. Needs a light weapon or a medium weapon. Costs 7 mana."
+  description: "Hits all enemies twice for slashing damage equal to 60% of your basic attack each time. Needs a light weapon or a medium weapon. Costs 7 mana."
   tags:
   - hunt
   - raid
@@ -4916,7 +4916,7 @@ bladestorm:
   target: hostile_in_region
 executioners_cut:
   label: used executioner's cut on {target}
-  description: "Hits one enemy for slashing damage equal to 150% of your basic blow, and 100% more against an enemy below 30% of its hit points. Needs a light weapon or a medium weapon. Costs 6 mana."
+  description: "Hits one enemy for slashing damage equal to 150% of your basic attack, and 100% more against an enemy below 30% of its hit points. Needs a light weapon or a medium weapon. Costs 6 mana."
   tags:
   - hunt
   - raid
@@ -4950,7 +4950,7 @@ unbroken_guard:
   target: hostile_in_region
 thousand_blades:
   label: used thousand blades on {target}
-  description: "Hits all enemies 3 times for slashing damage equal to 80% of your basic blow each time. An imbued blade deals its element instead. Needs a light weapon or a medium weapon. Costs 25 mana."
+  description: "Hits all enemies 3 times for slashing damage equal to 80% of your basic attack each time. An imbued blade deals its element instead. Needs a light weapon or a medium weapon. Costs 25 mana."
   tags:
   - hunt
   - raid
@@ -4999,7 +4999,7 @@ event_horizon:
   target: hostile_in_region
 warding_bash:
   label: used warding bash on {target}
-  description: "Hits one enemy for bludgeoning damage equal to 100% of your basic blow. The target is stunned for 1 turn. Needs a shield. Needs a medium weapon. Costs 3 mana."
+  description: "Hits one enemy for bludgeoning damage equal to 100% of your basic attack. The target is stunned for 1 turn. Needs a shield. Needs a medium weapon. Costs 3 mana."
   tags:
   - hunt
   - raid
@@ -5016,7 +5016,7 @@ warding_bash:
   target: hostile_in_region
 bulwark_strike:
   label: used bulwark strike on {target}
-  description: "Hits one enemy for force damage equal to 120% of your basic blow. You gain +20% armour for 2 turns. Needs a shield. Costs 4 mana."
+  description: "Hits one enemy for force damage equal to 120% of your basic attack. You gain +20% armour for 2 turns. Needs a shield. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -5033,7 +5033,7 @@ bulwark_strike:
   target: hostile_in_region
 warding_charge:
   label: used warding charge on {target}
-  description: "Hits one enemy for bludgeoning damage equal to 90% of your basic blow. Enemies must attack you for 2 turns. Needs a shield. Needs a medium weapon. Costs 3 mana."
+  description: "Hits one enemy for bludgeoning damage equal to 90% of your basic attack. Enemies must attack you for 2 turns. Needs a shield. Needs a medium weapon. Costs 3 mana."
   tags:
   - hunt
   - raid
@@ -5050,7 +5050,7 @@ warding_charge:
   target: hostile_in_region
 sovereign_bash:
   label: used sovereign bash on {target}
-  description: "Hits one enemy for bludgeoning damage equal to 150% of your basic blow. The target is stunned for 1 turn. Needs a shield. Needs a medium weapon. Costs 6 mana."
+  description: "Hits one enemy for bludgeoning damage equal to 150% of your basic attack. The target is stunned for 1 turn. Needs a shield. Needs a medium weapon. Costs 6 mana."
   tags:
   - hunt
   - raid
@@ -5067,7 +5067,7 @@ sovereign_bash:
   target: hostile_in_region
 bastion_quake:
   label: used bastion quake on {target}
-  description: "Hits all enemies for force damage equal to 100% of your basic blow. Each enemy hit is slowed for 2 turns: -30% speed. Needs a shield. Costs 8 mana."
+  description: "Hits all enemies for force damage equal to 100% of your basic attack. Each enemy hit is slowed for 2 turns: -30% speed. Needs a shield. Costs 8 mana."
   tags:
   - hunt
   - raid
@@ -5147,7 +5147,7 @@ absolute_command:
   target: hostile_in_region
 sword_strike:
   label: used sword strike on {target}
-  description: "Hits one enemy for slashing damage equal to 150% of your basic blow. Needs a martial weapon. Costs 3 mana."
+  description: "Hits one enemy for slashing damage equal to 150% of your basic attack. Needs a martial weapon. Costs 3 mana."
   tags:
   - hunt
   - raid
@@ -5164,7 +5164,7 @@ sword_strike:
   target: hostile_in_region
 guard_break:
   label: used guard break on {target}
-  description: "Hits one enemy for slashing damage equal to 100% of your basic blow. The target's armour is 15% lower for 2 turns. Needs a martial weapon. Costs 3 mana."
+  description: "Hits one enemy for slashing damage equal to 100% of your basic attack. The target's armour is 15% lower for 2 turns. Needs a martial weapon. Costs 3 mana."
   tags:
   - hunt
   - raid
@@ -5198,7 +5198,7 @@ rallying_cry:
   target: hostile_in_region
 cleave:
   label: used cleave on {target}
-  description: "Hits one enemy and the enemy beside it for slashing damage equal to 80% of your basic blow each. Needs a martial weapon. Costs 4 mana."
+  description: "Hits one enemy and the enemy beside it for slashing damage equal to 80% of your basic attack each. Needs a martial weapon. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -5232,7 +5232,7 @@ second_wind:
   target: hostile_in_region
 twin_cuts:
   label: used twin cuts on {target}
-  description: "Hits one enemy twice for slashing damage equal to 70% of your basic blow each time. Needs a light weapon. Costs 3 mana."
+  description: "Hits one enemy twice for slashing damage equal to 70% of your basic attack each time. Needs a light weapon. Costs 3 mana."
   tags:
   - hunt
   - raid
@@ -5249,7 +5249,7 @@ twin_cuts:
   target: hostile_in_region
 dancing_blades:
   label: used dancing blades on {target}
-  description: "Hits enemies at random 3 times for slashing damage equal to 50% of your basic blow each time. Needs a light weapon. Costs 5 mana."
+  description: "Hits enemies at random 3 times for slashing damage equal to 50% of your basic attack each time. Needs a light weapon. Costs 5 mana."
   tags:
   - hunt
   - raid
@@ -5283,7 +5283,7 @@ blade_waltz:
   target: hostile_in_region
 blademasters_strike:
   label: used blademaster's strike on {target}
-  description: "Hits one enemy for slashing damage equal to 170% of your basic blow. Needs a medium weapon. Costs 4 mana."
+  description: "Hits one enemy for slashing damage equal to 170% of your basic attack. Needs a medium weapon. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -5300,7 +5300,7 @@ blademasters_strike:
   target: hostile_in_region
 riposte_stance:
   label: used riposte stance on {target}
-  description: "For 2 turns, the next melee blow aimed at you is answered with a counter for 120% of your basic blow. Needs a medium weapon. Costs 3 mana."
+  description: "For 2 turns, the next melee attack aimed at you is answered with a counter for 120% of your basic attack. Needs a medium weapon. Costs 3 mana."
   tags:
   - hunt
   - raid
@@ -5317,7 +5317,7 @@ riposte_stance:
   target: hostile_in_region
 blade_storm:
   label: used blade storm on {target}
-  description: "Hits all enemies for slashing damage equal to 100% of your basic blow. Needs a medium weapon. Costs 6 mana."
+  description: "Hits all enemies for slashing damage equal to 100% of your basic attack. Needs a medium weapon. Costs 6 mana."
   tags:
   - hunt
   - raid
@@ -5334,7 +5334,7 @@ blade_storm:
   target: hostile_in_region
 crushing_blow:
   label: used crushing blow on {target}
-  description: "Hits one enemy for bludgeoning damage equal to 200% of your basic blow, with -15% hit chance. Needs a heavy weapon. Costs 4 mana."
+  description: "Hits one enemy for bludgeoning damage equal to 200% of your basic attack, with -15% hit chance. Needs a heavy weapon. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -5351,7 +5351,7 @@ crushing_blow:
   target: hostile_in_region
 sunder:
   label: used sunder on {target}
-  description: "Hits one enemy for slashing damage equal to 130% of your basic blow. The target's armour is 25% lower for 3 turns. Needs a heavy weapon. Costs 5 mana."
+  description: "Hits one enemy for slashing damage equal to 130% of your basic attack. The target's armour is 25% lower for 3 turns. Needs a heavy weapon. Costs 5 mana."
   tags:
   - hunt
   - raid
@@ -5368,7 +5368,7 @@ sunder:
   target: hostile_in_region
 earthsplitter:
   label: used earthsplitter on {target}
-  description: "Hits all enemies for bludgeoning damage equal to 120% of your basic blow. Each enemy hit has a 25% chance to be stunned for 1 turn. Needs a heavy weapon. Costs 7 mana."
+  description: "Hits all enemies for bludgeoning damage equal to 120% of your basic attack. Each enemy hit has a 25% chance to be stunned for 1 turn. Needs a heavy weapon. Costs 7 mana."
   tags:
   - hunt
   - raid
@@ -5385,7 +5385,7 @@ earthsplitter:
   target: hostile_in_region
 flash_step:
   label: used flash step on {target}
-  description: "Hits one enemy for slashing damage equal to 150% of your basic blow. You act first next turn. Needs a light weapon. Costs 4 mana."
+  description: "Hits one enemy for slashing damage equal to 150% of your basic attack. You act first next turn. Needs a light weapon. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -5402,7 +5402,7 @@ flash_step:
   target: hostile_in_region
 petal_storm:
   label: used petal storm on {target}
-  description: "Hits enemies at random 5 times for slashing damage equal to 40% of your basic blow each time. Needs a light weapon. Costs 8 mana."
+  description: "Hits enemies at random 5 times for slashing damage equal to 40% of your basic attack each time. Needs a light weapon. Costs 8 mana."
   tags:
   - hunt
   - raid
@@ -5436,7 +5436,7 @@ blade_harmony:
   target: hostile_in_region
 thousand_cuts:
   label: used thousand cuts on {target}
-  description: "Hits one enemy 10 times for slashing damage equal to 50% of your basic blow each time. Needs a light weapon. Costs 30 mana."
+  description: "Hits one enemy 10 times for slashing damage equal to 50% of your basic attack each time. Needs a light weapon. Costs 30 mana."
   tags:
   - hunt
   - raid
@@ -5453,7 +5453,7 @@ thousand_cuts:
   target: hostile_in_region
 warlords_cleave:
   label: used warlord's cleave on {target}
-  description: "Hits one enemy and the enemy beside it for slashing damage equal to 180% of your basic blow each. Needs a medium weapon. Costs 5 mana."
+  description: "Hits one enemy and the enemy beside it for slashing damage equal to 180% of your basic attack each. Needs a medium weapon. Costs 5 mana."
   tags:
   - hunt
   - raid
@@ -5487,7 +5487,7 @@ war_cry:
   target: hostile_in_region
 press_the_attack:
   label: used press the attack on {target}
-  description: "Hits one enemy for slashing damage equal to 130% of your basic blow. The next ally to act deals 20% more damage. Needs a medium weapon. Costs 6 mana."
+  description: "Hits one enemy for slashing damage equal to 130% of your basic attack. The next ally to act deals 20% more damage. Needs a medium weapon. Costs 6 mana."
   tags:
   - hunt
   - raid
@@ -5504,7 +5504,7 @@ press_the_attack:
   target: hostile_in_region
 warlords_storm:
   label: used warlord's storm on {target}
-  description: "Hits all enemies for slashing damage equal to 150% of your basic blow. All allies get +10% attack with skills for 2 turns. Needs a medium weapon. Costs 30 mana."
+  description: "Hits all enemies for slashing damage equal to 150% of your basic attack. All allies get +10% attack with skills for 2 turns. Needs a medium weapon. Costs 30 mana."
   tags:
   - hunt
   - raid
@@ -5521,7 +5521,7 @@ warlords_storm:
   target: hostile_in_region
 ruin:
   label: used ruin on {target}
-  description: "Hits one enemy for bludgeoning damage equal to 250% of your basic blow, with -15% hit chance. Needs a heavy weapon. Costs 5 mana."
+  description: "Hits one enemy for bludgeoning damage equal to 250% of your basic attack, with -15% hit chance. Needs a heavy weapon. Costs 5 mana."
   tags:
   - hunt
   - raid
@@ -5538,7 +5538,7 @@ ruin:
   target: hostile_in_region
 shatter_guard:
   label: used shatter guard on {target}
-  description: "Hits one enemy for bludgeoning damage equal to 150% of your basic blow, after removing its shield, haste, regenerate, guard and every attack, armour, ward, dodge, hit, crit, block and resist bonus. Needs a heavy weapon. Costs 8 mana."
+  description: "Hits one enemy for bludgeoning damage equal to 150% of your basic attack, after removing its shield, haste, regenerate, guard and every attack, armour, ward, dodge, hit, crit, block and resist bonus. Needs a heavy weapon. Costs 8 mana."
   tags:
   - hunt
   - raid
@@ -5572,7 +5572,7 @@ wrath:
   target: hostile_in_region
 world_breaker:
   label: used world breaker on {target}
-  description: "Hits one enemy for bludgeoning damage equal to 400% of your basic blow, and every other enemy for 100%. Each enemy hit is stunned for 1 turn. Needs a heavy weapon. Costs 30 mana."
+  description: "Hits one enemy for bludgeoning damage equal to 400% of your basic attack, and every other enemy for 100%. Each enemy hit is stunned for 1 turn. Needs a heavy weapon. Costs 30 mana."
   tags:
   - hunt
   - raid
@@ -5589,7 +5589,7 @@ world_breaker:
   target: hostile_in_region
 quick_stab:
   label: used quick stab on {target}
-  description: "Hits one enemy for piercing damage equal to 100% of your basic blow. The target bleeds for 2 damage a turn for 2 turns. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 2 mana."
+  description: "Hits one enemy for piercing damage equal to 100% of your basic attack. The target bleeds for 2 damage a turn for 2 turns. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 2 mana."
   tags:
   - hunt
   - raid
@@ -5606,7 +5606,7 @@ quick_stab:
   target: hostile_in_region
 dirty_trick:
   label: used dirty trick on {target}
-  description: "Hits one enemy for piercing damage equal to 60% of your basic blow. The target is blinded for 1 turn. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 2 mana."
+  description: "Hits one enemy for piercing damage equal to 60% of your basic attack. The target is blinded for 1 turn. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 2 mana."
   tags:
   - hunt
   - raid
@@ -5623,7 +5623,7 @@ dirty_trick:
   target: hostile_in_region
 ambush:
   label: used ambush on {target}
-  description: "Hits one enemy for piercing damage equal to 150% of your basic blow. It is always a critical blow. Only on your first turn or while you are hidden. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 3 mana."
+  description: "Hits one enemy for piercing damage equal to 150% of your basic attack. It is always a critical attack. Only on your first turn or while you are hidden. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 3 mana."
   tags:
   - hunt
   - raid
@@ -5657,7 +5657,7 @@ envenom:
   target: hostile_in_region
 stranglehold:
   label: used stranglehold on {target}
-  description: "Hits one enemy for slashing damage equal to 120% of your basic blow. The target is stunned for 1 turn. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 4 mana."
+  description: "Hits one enemy for slashing damage equal to 120% of your basic attack. The target is stunned for 1 turn. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -5674,7 +5674,7 @@ stranglehold:
   target: hostile_in_region
 fade:
   label: used fade on {target}
-  description: "For 1 turn, or until you attack, no single-target blow can be aimed at you. Costs 2 mana."
+  description: "For 1 turn, or until you attack, no single-target attack can be aimed at you. Costs 2 mana."
   tags:
   - hunt
   - raid
@@ -5691,7 +5691,7 @@ fade:
   target: hostile_in_region
 stalkers_mark:
   label: used stalker's mark on {target}
-  description: "Hits one enemy for piercing damage equal to 200% of your basic blow. The next blow anyone in your party lands on the target does 20% more damage. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 5 mana."
+  description: "Hits one enemy for piercing damage equal to 200% of your basic attack. The next attack anyone in your party lands on the target does 20% more damage. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 5 mana."
   tags:
   - hunt
   - raid
@@ -5708,7 +5708,7 @@ stalkers_mark:
   target: hostile_in_region
 hidden_blade:
   label: used hidden blade on {target}
-  description: "Hits one enemy for piercing damage equal to 120% of your basic blow. The target bleeds for 3 damage a turn for 2 turns. You are hidden again for 1 turn, or until you attack. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 4 mana."
+  description: "Hits one enemy for piercing damage equal to 120% of your basic attack. The target bleeds for 3 damage a turn for 2 turns. You are hidden again for 1 turn, or until you attack. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -5725,7 +5725,7 @@ hidden_blade:
   target: hostile_in_region
 lunge:
   label: used lunge on {target}
-  description: "Hits one enemy for piercing damage equal to 140% of your basic blow. +15% hit chance. Needs a light weapon or an off-hand weapon. Costs 3 mana."
+  description: "Hits one enemy for piercing damage equal to 140% of your basic attack. +15% hit chance. Needs a light weapon or an off-hand weapon. Costs 3 mana."
   tags:
   - hunt
   - raid
@@ -5742,7 +5742,7 @@ lunge:
   target: hostile_in_region
 feint:
   label: used feint on {target}
-  description: "Hits one enemy for piercing damage equal to 90% of your basic blow. Your next skill cannot miss and is a critical blow. Needs a light weapon or an off-hand weapon. Costs 3 mana."
+  description: "Hits one enemy for piercing damage equal to 90% of your basic attack. Your next skill cannot miss and is a critical attack. Needs a light weapon or an off-hand weapon. Costs 3 mana."
   tags:
   - hunt
   - raid
@@ -5759,7 +5759,7 @@ feint:
   target: hostile_in_region
 flurry_of_thrusts:
   label: used flurry of thrusts on {target}
-  description: "Hits one enemy 4 times for piercing damage equal to 45% of your basic blow each time. Needs a light weapon or an off-hand weapon. Costs 6 mana."
+  description: "Hits one enemy 4 times for piercing damage equal to 45% of your basic attack each time. Needs a light weapon or an off-hand weapon. Costs 6 mana."
   tags:
   - hunt
   - raid
@@ -5776,7 +5776,7 @@ flurry_of_thrusts:
   target: hostile_in_region
 aimed_shot:
   label: used aimed shot on {target}
-  description: "Hits one enemy for piercing damage equal to 160% of your basic blow. You act a little later for 2 turns. Needs a ranged weapon. Costs 3 mana."
+  description: "Hits one enemy for piercing damage equal to 160% of your basic attack. You act a little later for 2 turns. Needs a ranged weapon. Costs 3 mana."
   tags:
   - hunt
   - raid
@@ -5793,7 +5793,7 @@ aimed_shot:
   target: hostile_in_region
 pinning_shot:
   label: used pinning shot on {target}
-  description: "Hits one enemy for piercing damage equal to 100% of your basic blow. The target is rooted for 2 turns. Needs a ranged weapon. Costs 4 mana."
+  description: "Hits one enemy for piercing damage equal to 100% of your basic attack. The target is rooted for 2 turns. Needs a ranged weapon. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -5810,7 +5810,7 @@ pinning_shot:
   target: hostile_in_region
 volley:
   label: used volley on {target}
-  description: "Hits all enemies for piercing damage equal to 70% of your basic blow. Needs a ranged weapon. Costs 6 mana."
+  description: "Hits all enemies for piercing damage equal to 70% of your basic attack. Needs a ranged weapon. Costs 6 mana."
   tags:
   - hunt
   - raid
@@ -5827,7 +5827,7 @@ volley:
   target: hostile_in_region
 shadow_strike:
   label: used shadow strike on {target}
-  description: "Hits one enemy for piercing damage equal to 180% of your basic blow. If you are hidden, the target bleeds for 3 damage a turn for 2 turns. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 4 mana."
+  description: "Hits one enemy for piercing damage equal to 180% of your basic attack. If you are hidden, the target bleeds for 3 damage a turn for 2 turns. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -5844,7 +5844,7 @@ shadow_strike:
   target: hostile_in_region
 smoke_veil:
   label: used smoke veil on {target}
-  description: "For 1 turn, or until they attack, no single-target blow can be aimed at your allies. Costs 8 mana."
+  description: "For 1 turn, or until they attack, no single-target attack can be aimed at your allies. Costs 8 mana."
   tags:
   - hunt
   - raid
@@ -5861,7 +5861,7 @@ smoke_veil:
   target: hostile_in_region
 shadow_dance:
   label: used shadow dance on {target}
-  description: "Hits enemies at random 3 times for piercing damage equal to 80% of your basic blow each time. Each blow counts as struck from hiding. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 8 mana."
+  description: "Hits enemies at random 3 times for piercing damage equal to 80% of your basic attack each time. Each attack counts as struck from hiding. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 8 mana."
   tags:
   - hunt
   - raid
@@ -5878,7 +5878,7 @@ shadow_dance:
   target: hostile_in_region
 death_mark:
   label: used death mark on {target}
-  description: "Hits one enemy for piercing damage equal to 300% of your basic blow. An enemy below 25% of its hit points is killed instead. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 30 mana."
+  description: "Hits one enemy for piercing damage equal to 300% of your basic attack. An enemy below 25% of its hit points is killed instead. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 30 mana."
   tags:
   - hunt
   - raid
@@ -5895,7 +5895,7 @@ death_mark:
   target: hostile_in_region
 perfect_thrust:
   label: used perfect thrust on {target}
-  description: "Hits one enemy for piercing damage equal to 170% of your basic blow. It cannot be dodged, blocked or countered. Needs a light weapon or an off-hand weapon. Costs 4 mana."
+  description: "Hits one enemy for piercing damage equal to 170% of your basic attack. It cannot be dodged, blocked or countered. Needs a light weapon or an off-hand weapon. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -5912,7 +5912,7 @@ perfect_thrust:
   target: hostile_in_region
 disarm:
   label: used disarm on {target}
-  description: "Hits one enemy for piercing damage equal to 100% of your basic blow. The target deals 30% less damage for 2 turns. Needs a light weapon or an off-hand weapon. Costs 4 mana."
+  description: "Hits one enemy for piercing damage equal to 100% of your basic attack. The target deals 30% less damage for 2 turns. Needs a light weapon or an off-hand weapon. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -5929,7 +5929,7 @@ disarm:
   target: hostile_in_region
 bladework:
   label: used bladework on {target}
-  description: "For 2 turns, you counter every melee blow aimed at you for 100% of your basic blow. Costs 5 mana."
+  description: "For 2 turns, you counter every melee attack aimed at you for 100% of your basic attack. Costs 5 mana."
   tags:
   - hunt
   - raid
@@ -5963,7 +5963,7 @@ perfect_duel:
   target: hostile_in_region
 piercing_arrow:
   label: used piercing arrow on {target}
-  description: "Hits one enemy for piercing damage equal to 150% of your basic blow. It ignores the target's armour and also hits the enemy beside it. Needs a ranged weapon. Costs 4 mana."
+  description: "Hits one enemy for piercing damage equal to 150% of your basic attack. It ignores the target's armour and also hits the enemy beside it. Needs a ranged weapon. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -5980,7 +5980,7 @@ piercing_arrow:
   target: hostile_in_region
 rain_of_arrows:
   label: used rain of arrows on {target}
-  description: "Hits all enemies for piercing damage equal to 90% of your basic blow. Each is slowed for 2 turns. Needs a ranged weapon. Costs 7 mana."
+  description: "Hits all enemies for piercing damage equal to 90% of your basic attack. Each is slowed for 2 turns. Needs a ranged weapon. Costs 7 mana."
   tags:
   - hunt
   - raid
@@ -5997,7 +5997,7 @@ rain_of_arrows:
   target: hostile_in_region
 steady_breath:
   label: used steady breath on {target}
-  description: "For 3 turns, every ranged skill you use is a critical blow. Costs 6 mana."
+  description: "For 3 turns, every ranged skill you use is a critical attack. Costs 6 mana."
   tags:
   - hunt
   - raid
@@ -6014,7 +6014,7 @@ steady_breath:
   target: hostile_in_region
 one_shot:
   label: used one shot on {target}
-  description: "Hits one enemy for piercing damage equal to 500% of your basic blow. It cannot miss. Needs a ranged weapon. Costs 30 mana."
+  description: "Hits one enemy for piercing damage equal to 500% of your basic attack. It cannot miss. Needs a ranged weapon. Costs 30 mana."
   tags:
   - hunt
   - raid
@@ -6031,7 +6031,7 @@ one_shot:
   target: hostile_in_region
 power_shot:
   label: used power shot on {target}
-  description: "Hits one enemy for piercing damage equal to 150% of your basic blow. Needs a shortbow or a longbow. Costs 3 mana."
+  description: "Hits one enemy for piercing damage equal to 150% of your basic attack. Needs a shortbow or a longbow. Costs 3 mana."
   tags:
   - hunt
   - raid
@@ -6048,7 +6048,7 @@ power_shot:
   target: hostile_in_region
 crippling_shot:
   label: used crippling shot on {target}
-  description: "Hits one enemy for piercing damage equal to 90% of your basic blow. The target is slowed for 2 turns. Needs a shortbow or a longbow. Costs 3 mana."
+  description: "Hits one enemy for piercing damage equal to 90% of your basic attack. The target is slowed for 2 turns. Needs a shortbow or a longbow. Costs 3 mana."
   tags:
   - hunt
   - raid
@@ -6065,7 +6065,7 @@ crippling_shot:
   target: hostile_in_region
 double_shot:
   label: used double shot on {target}
-  description: "Hits one enemy 2 times for piercing damage equal to 70% of your basic blow each time. Needs a shortbow or a longbow. Costs 4 mana."
+  description: "Hits one enemy 2 times for piercing damage equal to 70% of your basic attack each time. Needs a shortbow or a longbow. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -6082,7 +6082,7 @@ double_shot:
   target: hostile_in_region
 tether_shot:
   label: used tether shot on {target}
-  description: "Hits one enemy for piercing damage equal to 80% of your basic blow. The target is rooted for 2 turns. Needs a shortbow or a longbow. Costs 4 mana."
+  description: "Hits one enemy for piercing damage equal to 80% of your basic attack. The target is rooted for 2 turns. Needs a shortbow or a longbow. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -6099,7 +6099,7 @@ tether_shot:
   target: hostile_in_region
 covering_fire:
   label: used covering fire on {target}
-  description: "For 2 turns, an enemy that attacks an ally in the front row is shot by you for 40% of your basic blow. Costs 5 mana."
+  description: "For 2 turns, an enemy that attacks an ally in the front row is shot by you for 40% of your basic attack. Costs 5 mana."
   tags:
   - hunt
   - raid
@@ -6116,7 +6116,7 @@ covering_fire:
   target: hostile_in_region
 called_shot:
   label: used called shot on {target}
-  description: "Hits one enemy for piercing damage equal to 180% of your basic blow. It cannot be dodged. Needs a shortbow or a longbow. Costs 4 mana."
+  description: "Hits one enemy for piercing damage equal to 180% of your basic attack. It cannot be dodged. Needs a shortbow or a longbow. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -6133,7 +6133,7 @@ called_shot:
   target: hostile_in_region
 headshot:
   label: used headshot on {target}
-  description: "Hits one enemy for piercing damage equal to 140% of your basic blow. On a critical blow, the target is stunned for 1 turn. Needs a shortbow or a longbow. Costs 4 mana."
+  description: "Hits one enemy for piercing damage equal to 140% of your basic attack. On a critical attack, the target is stunned for 1 turn. Needs a shortbow or a longbow. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -6167,7 +6167,7 @@ hawks_gaze:
   target: hostile_in_region
 arrow_hail:
   label: used arrow hail on {target}
-  description: "Hits all enemies for piercing damage equal to 70% of your basic blow. Needs a longbow. Costs 5 mana."
+  description: "Hits all enemies for piercing damage equal to 70% of your basic attack. Needs a longbow. Costs 5 mana."
   tags:
   - hunt
   - raid
@@ -6184,7 +6184,7 @@ arrow_hail:
   target: hostile_in_region
 fire_arrows:
   label: used fire arrows on {target}
-  description: "Hits all enemies for fire damage equal to 80% of your basic blow. Each is burned for 2 turns. Needs a longbow. Costs 6 mana."
+  description: "Hits all enemies for fire damage equal to 80% of your basic attack. Each is burned for 2 turns. Needs a longbow. Costs 6 mana."
   tags:
   - hunt
   - raid
@@ -6201,7 +6201,7 @@ fire_arrows:
   target: hostile_in_region
 suppressing_fire:
   label: used suppressing fire on {target}
-  description: "Hits all enemies for piercing damage equal to 60% of your basic blow. Each acts later for 1 turn. Needs a longbow. Costs 7 mana."
+  description: "Hits all enemies for piercing damage equal to 60% of your basic attack. Each acts later for 1 turn. Needs a longbow. Costs 7 mana."
   tags:
   - hunt
   - raid
@@ -6218,7 +6218,7 @@ suppressing_fire:
   target: hostile_in_region
 kill_shot:
   label: used kill shot on {target}
-  description: "Hits one enemy for piercing damage equal to 200% of your basic blow. 300% against an enemy below 30% of its hit points. Needs a shortbow or a longbow. Costs 4 mana."
+  description: "Hits one enemy for piercing damage equal to 200% of your basic attack. 300% against an enemy below 30% of its hit points. Needs a shortbow or a longbow. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -6269,7 +6269,7 @@ bullseye:
   target: hostile_in_region
 perfect_shot:
   label: used perfect shot on {target}
-  description: "Hits one enemy for piercing damage equal to 600% of your basic blow. It is always a critical blow. Needs a shortbow or a longbow. Costs 30 mana."
+  description: "Hits one enemy for piercing damage equal to 600% of your basic attack. It is always a critical attack. Needs a shortbow or a longbow. Costs 30 mana."
   tags:
   - hunt
   - raid
@@ -6286,7 +6286,7 @@ perfect_shot:
   target: hostile_in_region
 storm_of_arrows:
   label: used storm of arrows on {target}
-  description: "Hits all enemies for piercing damage equal to 100% of your basic blow. Needs a longbow. Costs 6 mana."
+  description: "Hits all enemies for piercing damage equal to 100% of your basic attack. Needs a longbow. Costs 6 mana."
   tags:
   - hunt
   - raid
@@ -6303,7 +6303,7 @@ storm_of_arrows:
   target: hostile_in_region
 burning_rain:
   label: used burning rain on {target}
-  description: "Hits all enemies for fire damage equal to 90% of your basic blow. Each is burned for 2 turns and slowed for 2 turns. Needs a longbow. Costs 8 mana."
+  description: "Hits all enemies for fire damage equal to 90% of your basic attack. Each is burned for 2 turns and slowed for 2 turns. Needs a longbow. Costs 8 mana."
   tags:
   - hunt
   - raid
@@ -6337,7 +6337,7 @@ hail_of_steel:
   target: hostile_in_region
 blot_out_the_sun:
   label: used blot out the sun on {target}
-  description: "Hits all enemies for piercing damage equal to 80% of your basic blow. It cannot be dodged. It strikes every enemy again at the start of each of your next 2 turns. Needs a longbow. Costs 30 mana."
+  description: "Hits all enemies for piercing damage equal to 80% of your basic attack. It cannot be dodged. It strikes every enemy again at the start of each of your next 2 turns. Needs a longbow. Costs 30 mana."
   tags:
   - hunt
   - raid
@@ -6354,7 +6354,7 @@ blot_out_the_sun:
   target: hostile_in_region
 jab:
   label: used jab on {target}
-  description: "Hits one enemy for bludgeoning damage equal to 80% of your basic blow. +1 Combo. Costs 2 mana."
+  description: "Hits one enemy for bludgeoning damage equal to 80% of your basic attack. +1 Combo. Costs 2 mana."
   tags:
   - hunt
   - raid
@@ -6371,7 +6371,7 @@ jab:
   target: hostile_in_region
 haymaker:
   label: used haymaker on {target}
-  description: "Hits one enemy for bludgeoning damage equal to 100% of your basic blow. Spends all Combo, and does 30% more for each Combo spent. Costs 3 mana."
+  description: "Hits one enemy for bludgeoning damage equal to 100% of your basic attack. Spends all Combo, and does 30% more for each Combo spent. Costs 3 mana."
   tags:
   - hunt
   - raid
@@ -6388,7 +6388,7 @@ haymaker:
   target: hostile_in_region
 body_blow:
   label: used body blow on {target}
-  description: "Hits one enemy for bludgeoning damage equal to 100% of your basic blow. The target acts later for 2 turns. +1 Combo. Costs 3 mana."
+  description: "Hits one enemy for bludgeoning damage equal to 100% of your basic attack. The target acts later for 2 turns. +1 Combo. Costs 3 mana."
   tags:
   - hunt
   - raid
@@ -6405,7 +6405,7 @@ body_blow:
   target: hostile_in_region
 shove:
   label: used shove on {target}
-  description: "Hits one enemy for bludgeoning damage equal to 70% of your basic blow. The target deals 20% less damage for 1 turn. +1 Combo. Costs 3 mana."
+  description: "Hits one enemy for bludgeoning damage equal to 70% of your basic attack. The target deals 20% less damage for 1 turn. +1 Combo. Costs 3 mana."
   tags:
   - hunt
   - raid
@@ -6439,7 +6439,7 @@ catch_your_breath:
   target: hostile_in_region
 juggernauts_smash:
   label: used juggernaut's smash on {target}
-  description: "Hits one enemy for bludgeoning damage equal to 120% of your basic blow. Spends all Combo, and does 35% more for each Combo spent. Costs 4 mana."
+  description: "Hits one enemy for bludgeoning damage equal to 120% of your basic attack. Spends all Combo, and does 35% more for each Combo spent. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -6456,7 +6456,7 @@ juggernauts_smash:
   target: hostile_in_region
 ground_shaker:
   label: used ground shaker on {target}
-  description: "Hits all enemies for bludgeoning damage equal to 80% of your basic blow. +1 Combo. Costs 5 mana."
+  description: "Hits all enemies for bludgeoning damage equal to 80% of your basic attack. +1 Combo. Costs 5 mana."
   tags:
   - hunt
   - raid
@@ -6473,7 +6473,7 @@ ground_shaker:
   target: hostile_in_region
 bull_rush:
   label: used bull rush on {target}
-  description: "Hits one enemy for bludgeoning damage equal to 150% of your basic blow. The target acts last for 1 turn. Costs 5 mana."
+  description: "Hits one enemy for bludgeoning damage equal to 150% of your basic attack. The target acts last for 1 turn. Costs 5 mana."
   tags:
   - hunt
   - raid
@@ -6490,7 +6490,7 @@ bull_rush:
   target: hostile_in_region
 titans_crush:
   label: used titan's crush on {target}
-  description: "Hits one enemy for bludgeoning damage equal to 150% of your basic blow. Spends all Combo, and does 40% more for each Combo spent. If it spent 5 Combo, the target is stunned for 1 turn. Costs 5 mana."
+  description: "Hits one enemy for bludgeoning damage equal to 150% of your basic attack. Spends all Combo, and does 40% more for each Combo spent. If it spent 5 Combo, the target is stunned for 1 turn. Costs 5 mana."
   tags:
   - hunt
   - raid
@@ -6507,7 +6507,7 @@ titans_crush:
   target: hostile_in_region
 seismic_slam:
   label: used seismic slam on {target}
-  description: "Hits all enemies for bludgeoning damage equal to 120% of your basic blow. Each is slowed for 2 turns. Costs 8 mana."
+  description: "Hits all enemies for bludgeoning damage equal to 120% of your basic attack. Each is slowed for 2 turns. Costs 8 mana."
   tags:
   - hunt
   - raid
@@ -6541,7 +6541,7 @@ stone_body:
   target: hostile_in_region
 titans_fall:
   label: used titan's fall on {target}
-  description: "Hits all enemies for bludgeoning damage equal to 200% of your basic blow. Spends all Combo, and does 50% more for each Combo spent. Costs 30 mana."
+  description: "Hits all enemies for bludgeoning damage equal to 200% of your basic attack. Spends all Combo, and does 50% more for each Combo spent. Costs 30 mana."
   tags:
   - hunt
   - raid
@@ -6558,7 +6558,7 @@ titans_fall:
   target: hostile_in_region
 flurry_of_blows:
   label: used flurry of blows on {target}
-  description: "Hits one enemy 3 times for bludgeoning damage equal to 40% of your basic blow each time. +1 Combo for each blow that lands. Costs 3 mana."
+  description: "Hits one enemy 3 times for bludgeoning damage equal to 40% of your basic attack each time. +1 Combo for each attack that lands. Costs 3 mana."
   tags:
   - hunt
   - raid
@@ -6575,7 +6575,7 @@ flurry_of_blows:
   target: hostile_in_region
 pressure_point:
   label: used pressure point on {target}
-  description: "Hits one enemy for bludgeoning damage equal to 90% of your basic blow. The target is silenced for 1 turn. +1 Combo. Costs 3 mana."
+  description: "Hits one enemy for bludgeoning damage equal to 90% of your basic attack. The target is silenced for 1 turn. +1 Combo. Costs 3 mana."
   tags:
   - hunt
   - raid
@@ -6592,7 +6592,7 @@ pressure_point:
   target: hostile_in_region
 hundred_fists:
   label: used hundred fists on {target}
-  description: "Hits one enemy 6 times for bludgeoning damage equal to 30% of your basic blow each time. Spends all Combo, and each blow does 5% more for each Combo spent. Costs 7 mana."
+  description: "Hits one enemy 6 times for bludgeoning damage equal to 30% of your basic attack each time. Spends all Combo, and each attack does 5% more for each Combo spent. Costs 7 mana."
   tags:
   - hunt
   - raid
@@ -6609,7 +6609,7 @@ hundred_fists:
   target: hostile_in_region
 palm_strike:
   label: used palm strike on {target}
-  description: "Hits one enemy for bludgeoning damage equal to 150% of your basic blow. It ignores the target's armour. Spends all Combo, and does 30% more for each Combo spent. Costs 4 mana."
+  description: "Hits one enemy for bludgeoning damage equal to 150% of your basic attack. It ignores the target's armour. Spends all Combo, and does 30% more for each Combo spent. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -6626,7 +6626,7 @@ palm_strike:
   target: hostile_in_region
 stunning_fist:
   label: used stunning fist on {target}
-  description: "Hits one enemy for bludgeoning damage equal to 100% of your basic blow. The target is stunned for 1 turn. Costs 5 mana."
+  description: "Hits one enemy for bludgeoning damage equal to 100% of your basic attack. The target is stunned for 1 turn. Costs 5 mana."
   tags:
   - hunt
   - raid
@@ -6660,7 +6660,7 @@ ki_surge:
   target: hostile_in_region
 thousand_palms:
   label: used thousand palms on {target}
-  description: "Hits one enemy 10 times for bludgeoning damage equal to 40% of your basic blow each time. Spends all Combo, and each blow does 10% more for each Combo spent. Costs 30 mana."
+  description: "Hits one enemy 10 times for bludgeoning damage equal to 40% of your basic attack each time. Spends all Combo, and each attack does 10% more for each Combo spent. Costs 30 mana."
   tags:
   - hunt
   - raid
@@ -6677,7 +6677,7 @@ thousand_palms:
   target: hostile_in_region
 pike_thrust:
   label: used pike thrust on {target}
-  description: "Hits one enemy for piercing damage equal to 140% of your basic blow. Needs a medium weapon or a polearm. Costs 3 mana."
+  description: "Hits one enemy for piercing damage equal to 140% of your basic attack. Needs a medium weapon or a polearm. Costs 3 mana."
   tags:
   - hunt
   - raid
@@ -6694,7 +6694,7 @@ pike_thrust:
   target: hostile_in_region
 set_for_charge:
   label: used set for charge on {target}
-  description: "You take a stand for 1 turn. The first enemy to act is struck for piercing damage equal to 100% of your basic blow before it acts. Needs a medium weapon or a polearm. Costs 3 mana."
+  description: "You take a stand for 1 turn. The first enemy to act is struck for piercing damage equal to 100% of your basic attack before it acts. Needs a medium weapon or a polearm. Costs 3 mana."
   tags:
   - hunt
   - raid
@@ -6711,7 +6711,7 @@ set_for_charge:
   target: hostile_in_region
 pike_stab:
   label: used pike stab on {target}
-  description: "Hits one enemy for piercing damage equal to 100% of your basic blow. The target bleeds for 3 damage a turn for 3 turns. Needs a medium weapon or a polearm. Costs 3 mana."
+  description: "Hits one enemy for piercing damage equal to 100% of your basic attack. The target bleeds for 3 damage a turn for 3 turns. Needs a medium weapon or a polearm. Costs 3 mana."
   tags:
   - hunt
   - raid
@@ -6728,7 +6728,7 @@ pike_stab:
   target: hostile_in_region
 sweep:
   label: used sweep on {target}
-  description: "Hits one enemy for slashing damage equal to 70% of your basic blow. The enemy beside it is hit for the same. Needs a medium weapon or a polearm. Costs 4 mana."
+  description: "Hits one enemy for slashing damage equal to 70% of your basic attack. The enemy beside it is hit for the same. Needs a medium weapon or a polearm. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -6745,7 +6745,7 @@ sweep:
   target: hostile_in_region
 shield_of_spears:
   label: used shield of spears on {target}
-  description: "For 2 turns, an enemy that attacks an ally in the front row is struck by you for 30% of your basic blow. Costs 5 mana."
+  description: "For 2 turns, an enemy that attacks an ally in the front row is struck by you for 30% of your basic attack. Costs 5 mana."
   tags:
   - hunt
   - raid
@@ -6762,7 +6762,7 @@ shield_of_spears:
   target: hostile_in_region
 halberd_cleave:
   label: used halberd cleave on {target}
-  description: "Hits one enemy for slashing damage equal to 110% of your basic blow. The enemy beside it is hit for the same. Needs a medium weapon or a polearm. Costs 4 mana."
+  description: "Hits one enemy for slashing damage equal to 110% of your basic attack. The enemy beside it is hit for the same. Needs a medium weapon or a polearm. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -6779,7 +6779,7 @@ halberd_cleave:
   target: hostile_in_region
 halberd_thrust:
   label: used halberd thrust on {target}
-  description: "Hits one enemy for piercing damage equal to 170% of your basic blow. The enemy behind it is hit for the same. Needs a medium weapon or a polearm. Costs 5 mana."
+  description: "Hits one enemy for piercing damage equal to 170% of your basic attack. The enemy behind it is hit for the same. Needs a medium weapon or a polearm. Costs 5 mana."
   tags:
   - hunt
   - raid
@@ -6796,7 +6796,7 @@ halberd_thrust:
   target: hostile_in_region
 whirling_polearm:
   label: used whirling polearm on {target}
-  description: "Hits all enemies for slashing damage equal to 90% of your basic blow. Needs a medium weapon or a polearm. Costs 6 mana."
+  description: "Hits all enemies for slashing damage equal to 90% of your basic attack. Needs a medium weapon or a polearm. Costs 6 mana."
   tags:
   - hunt
   - raid
@@ -6813,7 +6813,7 @@ whirling_polearm:
   target: hostile_in_region
 jump:
   label: used jump on {target}
-  description: "You leap out of reach for 1 turn, then land on one enemy for piercing damage equal to 250% of your basic blow. Needs a polearm or a spear. Costs 4 mana."
+  description: "You leap out of reach for 1 turn, then land on one enemy for piercing damage equal to 250% of your basic attack. Needs a polearm or a spear. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -6830,7 +6830,7 @@ jump:
   target: hostile_in_region
 lance_charge:
   label: used lance charge on {target}
-  description: "Hits one enemy for piercing damage equal to 180% of your basic blow. You act first next turn. Needs a polearm or a spear. Costs 5 mana."
+  description: "Hits one enemy for piercing damage equal to 180% of your basic attack. You act first next turn. Needs a polearm or a spear. Costs 5 mana."
   tags:
   - hunt
   - raid
@@ -6847,7 +6847,7 @@ lance_charge:
   target: hostile_in_region
 dragon_dive:
   label: used dragon dive on {target}
-  description: "You leap out of reach for 1 turn, then land on all enemies for piercing damage equal to 150% of your basic blow each. Needs a polearm or a spear. Costs 8 mana."
+  description: "You leap out of reach for 1 turn, then land on all enemies for piercing damage equal to 150% of your basic attack each. Needs a polearm or a spear. Costs 8 mana."
   tags:
   - hunt
   - raid
@@ -6864,7 +6864,7 @@ dragon_dive:
   target: hostile_in_region
 dragonfall:
   label: used dragonfall on {target}
-  description: "You leap out of reach for 2 turns, then land on one enemy for piercing damage equal to 500% of your basic blow, and on every other enemy for 150%. Needs a polearm or a spear. Costs 30 mana."
+  description: "You leap out of reach for 2 turns, then land on one enemy for piercing damage equal to 500% of your basic attack, and on every other enemy for 150%. Needs a polearm or a spear. Costs 30 mana."
   tags:
   - hunt
   - raid
@@ -6881,7 +6881,7 @@ dragonfall:
   target: hostile_in_region
 reavers_cut:
   label: used reaver's cut on {target}
-  description: "Hits one enemy for slashing damage equal to 130% of your basic blow. The target bleeds for 3 damage a turn for 3 turns. Needs a martial weapon or a ranged weapon. Costs 3 mana."
+  description: "Hits one enemy for slashing damage equal to 130% of your basic attack. The target bleeds for 3 damage a turn for 3 turns. Needs a martial weapon or a ranged weapon. Costs 3 mana."
   tags:
   - hunt
   - raid
@@ -6898,7 +6898,7 @@ reavers_cut:
   target: hostile_in_region
 reavers_sweep:
   label: used reaver's sweep on {target}
-  description: "Hits one enemy for slashing damage equal to 80% of your basic blow. The enemy beside it is hit for the same. Needs a martial weapon or a ranged weapon. Costs 4 mana."
+  description: "Hits one enemy for slashing damage equal to 80% of your basic attack. The enemy beside it is hit for the same. Needs a martial weapon or a ranged weapon. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -6915,7 +6915,7 @@ reavers_sweep:
   target: hostile_in_region
 rend:
   label: used rend on {target}
-  description: "Hits one enemy for slashing damage equal to 90% of your basic blow. The target bleeds for 6 damage a turn for 4 turns. Needs a martial weapon or a ranged weapon. Costs 4 mana."
+  description: "Hits one enemy for slashing damage equal to 90% of your basic attack. The target bleeds for 6 damage a turn for 4 turns. Needs a martial weapon or a ranged weapon. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -6966,7 +6966,7 @@ war_paint:
   target: hostile_in_region
 marauders_blow:
   label: used marauder's blow on {target}
-  description: "Hits one enemy for slashing damage equal to 160% of your basic blow. Needs a martial weapon or a ranged weapon. Costs 4 mana."
+  description: "Hits one enemy for slashing damage equal to 160% of your basic attack. Needs a martial weapon or a ranged weapon. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -6983,7 +6983,7 @@ marauders_blow:
   target: hostile_in_region
 savage_arc:
   label: used savage arc on {target}
-  description: "Hits all enemies for slashing damage equal to 90% of your basic blow. Each bleeds for 3 damage a turn for 3 turns. Needs a martial weapon or a ranged weapon. Costs 6 mana."
+  description: "Hits all enemies for slashing damage equal to 90% of your basic attack. Each bleeds for 3 damage a turn for 3 turns. Needs a martial weapon or a ranged weapon. Costs 6 mana."
   tags:
   - hunt
   - raid
@@ -7000,7 +7000,7 @@ savage_arc:
   target: hostile_in_region
 reckless_swing:
   label: used reckless swing on {target}
-  description: "Hits one enemy for slashing damage equal to 220% of your basic blow. You take 20% more damage for 1 turn. Needs a martial weapon or a ranged weapon. Costs 5 mana."
+  description: "Hits one enemy for slashing damage equal to 220% of your basic attack. You take 20% more damage for 1 turn. Needs a martial weapon or a ranged weapon. Costs 5 mana."
   tags:
   - hunt
   - raid
@@ -7017,7 +7017,7 @@ reckless_swing:
   target: hostile_in_region
 ravaging_strike:
   label: used ravaging strike on {target}
-  description: "Hits one enemy for slashing damage equal to 200% of your basic blow. 5% more for each Bloodlust you hold. Needs a martial weapon or a ranged weapon. Costs 5 mana."
+  description: "Hits one enemy for slashing damage equal to 200% of your basic attack. 5% more for each Bloodlust you hold. Needs a martial weapon or a ranged weapon. Costs 5 mana."
   tags:
   - hunt
   - raid
@@ -7034,7 +7034,7 @@ ravaging_strike:
   target: hostile_in_region
 carnage:
   label: used carnage on {target}
-  description: "Hits all enemies for slashing damage equal to 120% of your basic blow. +1 Bloodlust for each enemy it hits. Needs a martial weapon or a ranged weapon. Costs 8 mana."
+  description: "Hits all enemies for slashing damage equal to 120% of your basic attack. +1 Bloodlust for each enemy it hits. Needs a martial weapon or a ranged weapon. Costs 8 mana."
   tags:
   - hunt
   - raid
@@ -7068,7 +7068,7 @@ blood_rage:
   target: hostile_in_region
 red_harvest:
   label: used red harvest on {target}
-  description: "Hits all enemies for slashing damage equal to 150% of your basic blow. You heal for 25% of the damage dealt. Needs a martial weapon or a ranged weapon. Costs 30 mana."
+  description: "Hits all enemies for slashing damage equal to 150% of your basic attack. You heal for 25% of the damage dealt. Needs a martial weapon or a ranged weapon. Costs 30 mana."
   tags:
   - hunt
   - raid
@@ -7085,7 +7085,7 @@ red_harvest:
   target: hostile_in_region
 sentinels_bash:
   label: used sentinel's bash on {target}
-  description: "Hits one enemy for bludgeoning damage equal to 100% of your basic blow. On a critical blow, the target is stunned for 1 turn. Needs a shield. Costs 3 mana."
+  description: "Hits one enemy for bludgeoning damage equal to 100% of your basic attack. On a critical attack, the target is stunned for 1 turn. Needs a shield. Costs 3 mana."
   tags:
   - hunt
   - raid
@@ -7102,7 +7102,7 @@ sentinels_bash:
   target: hostile_in_region
 shield_rush:
   label: used shield rush on {target}
-  description: "Hits one enemy for bludgeoning damage equal to 90% of your basic blow. Every enemy targets you for 2 turns. Needs a shield. Costs 3 mana."
+  description: "Hits one enemy for bludgeoning damage equal to 90% of your basic attack. Every enemy targets you for 2 turns. Needs a shield. Costs 3 mana."
   tags:
   - hunt
   - raid
@@ -7119,7 +7119,7 @@ shield_rush:
   target: hostile_in_region
 guard_ally:
   label: used guard ally on {target}
-  description: "For 2 turns, you take the blows aimed at one ally. Costs 4 mana."
+  description: "For 2 turns, you take the attacks aimed at one ally. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -7170,7 +7170,7 @@ steady:
   target: hostile_in_region
 shieldwall_bash:
   label: used shieldwall bash on {target}
-  description: "Hits one enemy for bludgeoning damage equal to 120% of your basic blow. The target is slowed for 2 turns. Needs a shield. Costs 4 mana."
+  description: "Hits one enemy for bludgeoning damage equal to 120% of your basic attack. The target is slowed for 2 turns. Needs a shield. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -7187,7 +7187,7 @@ shieldwall_bash:
   target: hostile_in_region
 bulwark_charge:
   label: used bulwark charge on {target}
-  description: "Hits one enemy for bludgeoning damage equal to 130% of your basic blow. Every enemy targets you for 2 turns. Needs a shield. Costs 5 mana."
+  description: "Hits one enemy for bludgeoning damage equal to 130% of your basic attack. Every enemy targets you for 2 turns. Needs a shield. Costs 5 mana."
   tags:
   - hunt
   - raid
@@ -7221,7 +7221,7 @@ close_ranks:
   target: hostile_in_region
 bastion_crush:
   label: used bastion crush on {target}
-  description: "Hits one enemy for bludgeoning damage equal to 150% of your basic blow. The target is stunned for 1 turn. Needs a shield. Costs 5 mana."
+  description: "Hits one enemy for bludgeoning damage equal to 150% of your basic attack. The target is stunned for 1 turn. Needs a shield. Costs 5 mana."
   tags:
   - hunt
   - raid
@@ -7272,7 +7272,7 @@ defiance:
   target: hostile_in_region
 unbreakable_wall:
   label: used unbreakable wall on {target}
-  description: "For 3 turns, you take every blow aimed at an ally, and your block chance is doubled. Needs a shield. Costs 30 mana."
+  description: "For 3 turns, you take every attack aimed at an ally, and your block chance is doubled. Needs a shield. Costs 30 mana."
   tags:
   - hunt
   - raid
@@ -7289,7 +7289,7 @@ unbreakable_wall:
   target: hostile_in_region
 shield_charge:
   label: used shield charge on {target}
-  description: "Hits one enemy for bludgeoning damage equal to 140% of your basic blow. You act first next turn. Needs a shield. Costs 4 mana."
+  description: "Hits one enemy for bludgeoning damage equal to 140% of your basic attack. You act first next turn. Needs a shield. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -7306,7 +7306,7 @@ shield_charge:
   target: hostile_in_region
 shield_slam:
   label: used shield slam on {target}
-  description: "Hits one enemy for bludgeoning damage equal to 110% of your basic blow. The target is stunned for 1 turn. Needs a shield. Costs 4 mana."
+  description: "Hits one enemy for bludgeoning damage equal to 110% of your basic attack. The target is stunned for 1 turn. Needs a shield. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -7323,7 +7323,7 @@ shield_slam:
   target: hostile_in_region
 breakthrough:
   label: used breakthrough on {target}
-  description: "Hits one enemy for bludgeoning damage equal to 120% of your basic blow. The target's armour is 25% lower for 3 turns. Needs a shield. Costs 5 mana."
+  description: "Hits one enemy for bludgeoning damage equal to 120% of your basic attack. The target's armour is 25% lower for 3 turns. Needs a shield. Costs 5 mana."
   tags:
   - hunt
   - raid
@@ -7340,7 +7340,7 @@ breakthrough:
   target: hostile_in_region
 ram:
   label: used ram on {target}
-  description: "Hits one enemy for bludgeoning damage equal to 180% of your basic blow. The target acts last for 1 turn. Needs a shield. Costs 5 mana."
+  description: "Hits one enemy for bludgeoning damage equal to 180% of your basic attack. The target acts last for 1 turn. Needs a shield. Costs 5 mana."
   tags:
   - hunt
   - raid
@@ -7357,7 +7357,7 @@ ram:
   target: hostile_in_region
 shield_storm:
   label: used shield storm on {target}
-  description: "Hits all enemies for bludgeoning damage equal to 100% of your basic blow. Each is slowed for 2 turns. Needs a shield. Costs 8 mana."
+  description: "Hits all enemies for bludgeoning damage equal to 100% of your basic attack. Each is slowed for 2 turns. Needs a shield. Costs 8 mana."
   tags:
   - hunt
   - raid
@@ -7391,7 +7391,7 @@ vanguards_oath:
   target: hostile_in_region
 unstoppable_advance:
   label: used unstoppable advance on {target}
-  description: "Hits enemies at random 3 times for bludgeoning damage equal to 150% of your basic blow each time. Each blow stuns its target for 1 turn. Needs a shield. Costs 30 mana."
+  description: "Hits enemies at random 3 times for bludgeoning damage equal to 150% of your basic attack each time. Each attack stuns its target for 1 turn. Needs a shield. Costs 30 mana."
   tags:
   - hunt
   - raid
@@ -7697,7 +7697,7 @@ holy_wrath:
   target: hostile_in_region
 penance:
   label: used penance on {target}
-  description: "Hits one enemy for radiant damage based on 0.8x Wisdom. For 3 turns, the target takes 10% more damage for each blow it strikes. Costs 4 mana."
+  description: "Hits one enemy for radiant damage based on 0.8x Wisdom. For 3 turns, the target takes 10% more damage for each attack it strikes. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -7850,7 +7850,7 @@ final_judgement:
   target: hostile_in_region
 spear_wall_thrust:
   label: used spear wall thrust on {target}
-  description: "Hits one enemy for piercing damage equal to 140% of your basic blow. The target acts later for 1 turn. Needs a spear. Costs 4 mana."
+  description: "Hits one enemy for piercing damage equal to 140% of your basic attack. The target acts later for 1 turn. Needs a spear. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -7884,7 +7884,7 @@ locked_shields:
   target: hostile_in_region
 impaling_thrust:
   label: used impaling thrust on {target}
-  description: "Hits one enemy for piercing damage equal to 180% of your basic blow. The target is rooted for 1 turn. Needs a spear. Costs 8 mana."
+  description: "Hits one enemy for piercing damage equal to 180% of your basic attack. The target is rooted for 1 turn. Needs a spear. Costs 8 mana."
   tags:
   - hunt
   - raid
@@ -7901,7 +7901,7 @@ impaling_thrust:
   target: hostile_in_region
 driving_thrust:
   label: used driving thrust on {target}
-  description: "Hits one enemy for piercing damage equal to 170% of your basic blow. The target acts last for 1 turn. Needs a spear. Costs 6 mana."
+  description: "Hits one enemy for piercing damage equal to 170% of your basic attack. The target acts last for 1 turn. Needs a spear. Costs 6 mana."
   tags:
   - hunt
   - raid
@@ -7918,7 +7918,7 @@ driving_thrust:
   target: hostile_in_region
 javelin_volley:
   label: used javelin volley on {target}
-  description: "Hits all enemies, back row included, for piercing damage equal to 90% of your basic blow. Needs a spear. Costs 10 mana."
+  description: "Hits all enemies, back row included, for piercing damage equal to 90% of your basic attack. Needs a spear. Costs 10 mana."
   tags:
   - hunt
   - raid
@@ -7935,7 +7935,7 @@ javelin_volley:
   target: hostile_in_region
 unbreakable_phalanx:
   label: used unbreakable phalanx on {target}
-  description: "For 2 turns, all allies in the front row strike back at 60% of your basic blow when a melee blow lands on them. Costs 12 mana."
+  description: "For 2 turns, all allies in the front row strike back at 60% of your basic attack when a melee attack lands on them. Costs 12 mana."
   tags:
   - hunt
   - raid
@@ -7952,7 +7952,7 @@ unbreakable_phalanx:
   target: hostile_in_region
 thousand_spears:
   label: used thousand spears on {target}
-  description: "You take a stand for 2 turns. Every enemy that acts is struck for piercing damage equal to 200% of your basic blow before it acts. Needs a spear. Costs 30 mana."
+  description: "You take a stand for 2 turns. Every enemy that acts is struck for piercing damage equal to 200% of your basic attack before it acts. Needs a spear. Costs 30 mana."
   tags:
   - hunt
   - raid

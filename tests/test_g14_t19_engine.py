@@ -153,7 +153,7 @@ def test_a_ranged_skill_after_a_quiet_turn_is_a_critical_blow_for_patient_aim(co
     spec = {"t_bow": ab("Test Bow", delivery="ranged", power=1.0),
             "t_wait": {"label": "Test Wait", "kind": "buff", "type": "none", "stat": "STR", "scale": 100.0, "target": "self", "mp": 0, "effects": [{"status": "dodge_up", "turns": 9, "amount": 0.1}]}}
     res, live = go(content, [me(["t_wait", "t_bow"], ak={"patient_aim": 1}, crit_damage=0.5, stats={"STR": 10.0})], [idle()], spec, rounds=3)
-    assert lost(res, "foe") == pytest.approx(30.0 + 20.0) and sum(1 for line in live["log"] if "critical blow" in line) == 1
+    assert lost(res, "foe") == pytest.approx(30.0 + 20.0) and sum(1 for line in live["log"] if "critical attack" in line) == 1
     res, _ = go(content, [me(["t_wait", "t_bow"], crit_damage=0.5, stats={"STR": 10.0})], [idle()], spec, rounds=3)
     assert lost(res, "foe") == pytest.approx(40.0)
 
@@ -297,7 +297,7 @@ def test_a_covering_archer_shoots_a_foe_that_strikes_a_front_row_ally(content):
     archer = me([], attack=20.0, row="back", status={"cover": {"turns": 99, "amount": 0.5}})
     foe = f("foe", "foes", hp=100000.0, attack=5.0, speed=3.0)
     res, live = go(content, [tank, archer], [foe], rounds=6)
-    on_tank = sum(1 for line in live["log"] if "foe's blow hits tank" in line)
+    on_tank = sum(1 for line in live["log"] if "foe's attack hits tank" in line)
     covers = [line for line in live["log"] if "covers tank" in line]
     assert on_tank > 0 and len(covers) == on_tank
     assert any("me's covering shot hits foe for 10.0" in line for line in live["log"])

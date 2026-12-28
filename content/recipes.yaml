@@ -51,7 +51,7 @@ craft_light_weapon:
   inputs: {iron: 1, coal: 1}
 
 craft_armor:
-  help: "Who is going to stop all those blows? Forge iron armour and the answer is you. A sturdy coat sends someone home alive.\nBlacksmith work. Uses 1 iron and 2 wool from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
+  help: "Who is going to stop all those attacks? Forge iron armour and the answer is you. A sturdy coat sends someone home alive.\nBlacksmith work. Uses 1 iron and 2 wool from your region's stock and earns you coin. The finished piece waits in the region for a new owner."
   maker: blacksmith
   category: heavy_armour
   material: iron

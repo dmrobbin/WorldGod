@@ -889,7 +889,7 @@ def stat_status_words(status: str, amount: float, scope: dict | None = None) -> 
     """A stat status in words for the log: "attack up 20% (spells only)"."""
     key, sign = STAT_OF[status]
     shown = f"{amount * 100:.0f}%" if key in ("attack", "armour", "ward", "thrift", "resist") else f"{amount * 100:.0f} points"
-    kinds = [{"blow": "basic blows", "skill": "skills", "spell": "spells"}[k] for k in (scope or {}).get("applies_to", [])]
+    kinds = [{"blow": "basic attacks", "skill": "skills", "spell": "spells"}[k] for k in (scope or {}).get("applies_to", [])]
     ways = list((scope or {}).get("delivery", [])) + [f"{t} damage" for t in (scope or {}).get("types", [])]
     limit = " and ".join(kinds + ways)
     name = {"crit_chance": "critical chance", "hit": "chance to hit", "thrift": "spell cost", "resist": "resistance"}.get(key, key)
@@ -1502,7 +1502,7 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
                     guard = candidate
                     break
             if guard is not None:
-                log.append(f"{guard.name} takes the blow aimed at {target.name}.")
+                log.append(f"{guard.name} takes the attack aimed at {target.name}.")
                 target = guard
         if redirect and target is aimed and amount > 0 and not (attacker is not None and attacker.ignore_guard):   # Interpose: once a fight, an ally takes the blow that would fell this one
             mates = sorted((a for a in _alive(allies) if a is not target and a.interpose and "interpose" not in a.triggered and not _has(a, "airborne")), key=lambda a: a.key)
@@ -1512,7 +1512,7 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
                     est -= _amount(target, "shield", 0.0)
                 if est >= target.hp:
                     mates[0].triggered.add("interpose")
-                    log.append(f"{mates[0].name} steps in front of {target.name} and takes the killing blow.")
+                    log.append(f"{mates[0].name} steps in front of {target.name} and takes the fatal attack.")
                     target = mates[0]
         struck["to"], struck["aimed"] = target, aimed
         if target.status and _has(target, "invulnerable"):   # Eternal Aegis: nothing harms the holder while it lasts
@@ -1549,7 +1549,7 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
                 aimed_to, took_to = struck.get("aimed"), struck.get("to")
                 borne = take_hit(bearer, half, attacker, redirect=False)
                 struck["aimed"], struck["to"] = aimed_to, took_to
-                log.append(f"{bearer.name} bears {borne:.1f} of the blow aimed at {target.name}.")
+                log.append(f"{bearer.name} bears {borne:.1f} of the attack aimed at {target.name}.")
         if _has(target, "shield"):
             left = _amount(target, "shield", 0.0)
             absorbed = min(amount, left)
@@ -1577,7 +1577,7 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
                     held = (zlib.crc32(f"{target.key}:charm:{target.resist_rolls}:{target.hp:.3f}".encode()) % 10000) / 10000 < attacker.charm_hold
                 if not held:
                     clear_status(target, "charm")
-                    log.append(f"The blow breaks the charm on {target.name}.")
+                    log.append(f"The attack breaks the charm on {target.name}.")
         if target.hp > 0 and target.phases:
             fire_phases(target)
         if target.hp <= 0 and target.key not in fallen and target.status and _has(target, "rise"):
@@ -1727,7 +1727,7 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
         landed = take_hit(attacker, _after_defence(attacker, raw, holder.attack_type, 0.0, "blow", "melee"), holder, redirect=False)
         struck["aimed"], struck["to"] = aimed, took
         tape.counter(holder, attacker, landed)
-        log.append(f"{holder.name} strikes back at {attacker.name} for {landed:.1f}" + (" (a critical blow)." if crit else "."))
+        log.append(f"{holder.name} strikes back at {attacker.name} for {landed:.1f}" + (" (a critical attack)." if crit else "."))
 
     def missed(attacker: Combatant, target: Combatant) -> None:
         """A blow that missed or was dodged: a holder of Shadow Mantle (`weaken_on_miss`) leaves the attacker weakened."""
@@ -1854,7 +1854,7 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
         if attacker.act.get("crit") or (chance > 0 and rng.random() < chance):  # a crit draws only when one is possible (Ambush, Feint and Steady Breath need none)
             raw *= 1 + attacker.crit_damage + stat_mod(attacker, "crit_damage", source, delivery, dtype, target)
             crit = True
-            log.append(f"{attacker.name}'s {label} is a critical blow.")
+            log.append(f"{attacker.name}'s {label} is a critical attack.")
         ranged_skill = source == "skill" and delivery == "ranged"
         damage = _after_defence(target, raw, dtype, attacker.armour_pierce + (attacker.skill_pierce if source == "skill" else 0.0) + attacker.act.get("pierce", 0.0) + (attacker.ranged_pierce + attacker.ak.get("ranged_armour_pierce", 0.0) if ranged_skill else 0.0), source, delivery, 1.0 if resistless else attacker.pierce.get(dtype, 0.0) if attacker.pierce and source == "spell" else 0.0,   # Unmaking ignores every resistance
                                (attacker.ward_pierce if attacker.ward_pierce and dtype == "void" and source == "spell" else 0.0) + (attacker.ranged_pierce if ranged_skill else 0.0))   # Entropy: a void spell ignores part of the ward; Long Shot: a ranged skill ignores part of it
@@ -2005,16 +2005,16 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
         if actor.stack_rules:
             clear_for(actor, "blow")   # (Momentum: a plain blow breaks the run of skills)
         if actor.double_strike:
-            landed = strike(actor, target, actor.attack * actor.double_strike, actor.attack_type, "blow", [])
+            landed = strike(actor, target, actor.attack * actor.double_strike, actor.attack_type, "attack", [])
             if actor.hp > 0 and target.hp > 0:
-                landed = strike(actor, target, actor.attack * actor.double_strike, actor.attack_type, "second blow", []) or landed
+                landed = strike(actor, target, actor.attack * actor.double_strike, actor.attack_type, "second attack", []) or landed
         else:
-            landed = strike(actor, target, actor.attack, actor.attack_type, "blow", [])
+            landed = strike(actor, target, actor.attack, actor.attack_type, "attack", [])
         actor.after_spell = False
         if actor.cleave and landed and actor.hp > 0:
             others = sorted((e for e in _alive(sides(actor)[1]) if e is not target), key=lambda f: f.key)
             if others:
-                strike(actor, others[0], actor.attack * actor.cleave, actor.attack_type, "cleaving blow", [])
+                strike(actor, others[0], actor.attack * actor.cleave, actor.attack_type, "cleaving attack", [])
 
     def tick(c: Combatant) -> None:
         """At the start of a fighter's turn: a buff that rises each turn (Rising Heat) rises, then damage over time, then regeneration."""
@@ -2607,7 +2607,7 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
             hurts = spec["kind"] == "damage"
             how, reaches, src = ability_delivery(spec), bool(spec.get("reach")) or c.reach, ability_source(spec)
         else:
-            label, dtype, base, reach, hurts = "blow", c.attack_type, c.attack, [plan["target"]], True
+            label, dtype, base, reach, hurts = "attack", c.attack_type, c.attack, [plan["target"]], True
             how, reaches, src = c.blow_delivery, c.reach, "blow"
         rows = []
         if hurts:
@@ -2754,7 +2754,7 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
                 if pool:
                     victim = pool[0] if mode == "puppet" else rng.choice(pool)
                     plans.pop(actor.key, None)
-                    tape.begin(actor, "blow", "blow", "blow")
+                    tape.begin(actor, "blow", "blow", "attack")
                     log.append(f"{actor.name}, " + ("pulled by strings," if mode == "puppet" else "confused,") + f" strikes {'itself' if victim is actor else victim.name}.")
                     blow(actor, victim)
                     end_turn(actor)
@@ -2818,7 +2818,7 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
                     log.append(f"{actor.name} reads a scroll of {content.spells[action[1]]['label']}.")
                     use(actor, action[1], action[2], allies, enemies, free=True)
                 elif action[0] == "blow" and taunted(enemies, actor) and not _has(action[1], "airborne"):
-                    tape.begin(actor, "blow", "blow", "blow")
+                    tape.begin(actor, "blow", "blow", "attack")
                     blow(actor, action[1])
                 elif action[0] == "brace":
                     tape.begin(actor, "brace")
@@ -2856,7 +2856,7 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
                 elif plan["kind"] == "ability":
                     use(actor, plan["id"], plan["target"], allies, enemies)
                 else:
-                    tape.begin(actor, "blow", "blow", "blow")
+                    tape.begin(actor, "blow", "blow", "attack")
                     blow(actor, plan["target"])
                 end_turn(actor)
                 replan(actor)
@@ -2876,7 +2876,7 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
                 pool = sorted(taunted(enemies, actor), key=lambda f: f.key)
                 target = min(pool, key=lambda f: (f.hp, f.key)) if actor.side == "foes" and rng.random() < 0.5 \
                     else rng.choice(pool)
-                tape.begin(actor, "blow", "blow", "blow")
+                tape.begin(actor, "blow", "blow", "attack")
                 blow(actor, target)
             end_turn(actor)
             if live is not None and live.get("pace") and controllers and actor.key not in controllers:

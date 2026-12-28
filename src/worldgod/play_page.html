@@ -82,7 +82,7 @@
 
     <section aria-labelledby="actions-title" style="margin-top:16px">
       <h2 id="actions-title">Your options</h2>
-      <p class="muted" id="target-note">Choose an ability or a blow, then pick its target.</p>
+      <p class="muted" id="target-note">Choose an ability or an attack, then pick its target.</p>
       <div class="actions">
         <button id="blow" type="button">Attack</button>
         <button id="brace" type="button">Brace</button>
@@ -300,7 +300,7 @@
     $("target-note").textContent = state.data && state.data.over
       ? "The fight is over. Start a new run to play again."
       : myTurn
-        ? (state.pending ? "Pick a target, or go back." : "Choose an ability or a blow, then pick its target.")
+        ? (state.pending ? "Pick a target, or go back." : "Choose an ability or an attack, then pick its target.")
         : "Wait for your turn.";
   }
 
@@ -386,7 +386,7 @@
   }
 
   function startBlow() {
-    openMenu({ kind: "blow", ability: null, target: "one_enemy", mode: "enemy" }, "your blow");
+    openMenu({ kind: "blow", ability: null, target: "one_enemy", mode: "enemy" }, "your attack");
   }
 
   document.addEventListener("click", (e) => {

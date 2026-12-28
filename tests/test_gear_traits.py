@@ -50,7 +50,7 @@ def test_armour_pierce_ignores_a_share_of_armour(content):
 def test_first_strike_acts_first_in_round_one_only(content):
     slow = f("slow", "party", speed=1.0, first_strike=True)
     res = run(content, [slow], [f("quick", "foes", speed=9.0)], rounds=2)
-    blows = [l for l in res.log if "blow" in l]
+    blows = [l for l in res.log if "attack" in l]
     assert blows[0].startswith("slow") and blows[1].startswith("quick")
     assert blows[2].startswith("quick")                      # round 2: speed rules again
 
@@ -59,13 +59,13 @@ def test_double_strike_strikes_twice_at_a_share_each(content):
     me = f("me", "party", attack=10.0, double_strike=0.55, speed=9.0)
     res = run(content, [me], [f("x", "foes", hp=900.0, speed=1.0, attack=0.1)], rounds=1, seed=3)
     mine = [l for l in res.log if l.startswith("me's")]
-    assert len(mine) == 2 and "second blow" in mine[1]
+    assert len(mine) == 2 and "second attack" in mine[1]
 
 
 def test_cleave_strikes_a_second_foe(content):
     me = f("me", "party", attack=10.0, cleave=0.4, speed=9.0)
     res = run(content, [me], [f("a", "foes", speed=1.0, attack=0.1), f("b", "foes", speed=1.0, attack=0.1)], rounds=3, seed=2)
-    assert any("cleaving blow" in l for l in res.log)
+    assert any("cleaving attack" in l for l in res.log)
     plain = run(content, [f("me", "party", attack=10.0, speed=9.0)], [f("a", "foes", speed=1.0, attack=0.1), f("b", "foes", speed=1.0, attack=0.1)], rounds=3, seed=2)
     assert not any("cleaving" in l for l in plain.log)
 

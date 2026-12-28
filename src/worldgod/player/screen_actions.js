@@ -52,7 +52,7 @@
   WG.screens.actions = {
     onState: function (state) {
       // what happens in a place is listed in that place (screen_location); this window keeps what you can do anywhere
-      entries = (state.menu || []).filter(e => !(WG.inPlace && WG.inPlace(e)));
+      entries = (state.menu || []).filter(e => !e.unlisted && !(WG.inPlace && WG.inPlace(e)));   // (put on and take off are the Equipment screen's: the menu marks them unlisted)
       render();
       // say the chosen action the way its row reads, not by its id
       const picked = state.queued && entries.find(e => sameAsQueued(e));

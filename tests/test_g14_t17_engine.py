@@ -197,7 +197,7 @@ def test_the_next_ally_to_act_deals_more_after_a_relay(content):
     mate = f("mate", "party", attack=20.0, speed=5.0)
     res, live = go(content, [caller, mate], [idle()], spec, rounds=2)
     # round 1: the caller hits for 20 and calls the relay, the mate hits for 30 (the bonus); round 2: the mate hits for 20 (the bonus was used up)
-    mate_blows = [line for line in live["log"] if line.startswith("mate's blow hits")]
+    mate_blows = [line for line in live["log"] if line.startswith("mate's attack hits")]
     assert [round(float(line.split("for ")[1].split(" ")[0])) for line in mate_blows] == [30, 20]
 
 

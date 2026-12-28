@@ -257,7 +257,8 @@
   function verbList(q, which) {
     const keep = which === 'place' ? belongsHere : which === 'anywhere' ? (e => e.where === 'anywhere') : WG.inPlace;
     const atHallsDoor = !!(WG.state && WG.state.halls && WG.state.halls.entrance && WG.state.halls.entrance.here);   // the Halls' door has no one to hire you: no odd jobs row
-    const menu = ((WG.state && WG.state.menu) || []).filter(e => keep(e) && !(atHallsDoor && e.action === 'work'));
+    // the menu marks what the Equipment screen does (put on, take off) `unlisted`: the engine keeps the rows, the lists do not show them
+    const menu = ((WG.state && WG.state.menu) || []).filter(e => keep(e) && !e.unlisted && !(atHallsDoor && e.action === 'work'));
     const byKey = new Map();
     menu.slice().sort((a, b) => (a.eligible === b.eligible ? 0 : a.eligible ? -1 : 1)).forEach(e => {
       const k = e.action + '|' + (e.target == null ? '' : e.target);

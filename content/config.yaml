@@ -47,6 +47,7 @@ wait:                   # what "Wait" offers a player (playerview._waits), besid
 
 menu:                   # what a player's menu shows (agents.player_menu, docs/SERVICES_G4.md)
   adventure_hides: [realm, crime, scholar, fight, npc]   # action groups (actions.yaml `group`) a player does not see in adventure mode: the realm's levers, crime, research, and skill fights. World mode keeps them
+  unlisted: [equip_piece, stow_piece]   # actions the Equipment screen (E) does for the player: the menu still has them (the CPU and that screen use them) but marks them `unlisted`, and the page's action lists skip them
   one_row_kinds: [healer_in_region]   # a service the staff of a place all give alike is one row, not one for each person (the first who can take the coin)
   maker_places: {blacksmith: smithy, tailor: workshop, artificer: workshop, healer: infirmary, innkeeper: inn}   # where a player does a maker's craft (a recipe's `maker`)
 
@@ -227,7 +228,7 @@ character:
     A: 2.0
 
 xp:                        # experience rules that follow the ladder (docs/MONSTERS_G12.md 3.8 and 3.10; xp_rules.py). Both switches are off until the 100-day check
-  global_multiplier: 1.3   # every experience gain is multiplied by this (1.0 = as before); applied once where experience is paid (cycle._grant_xp)
+  global_multiplier: 3.0   # every experience gain is multiplied by this (1.0 = as before); applied once where experience is paid (cycle._grant_xp)
   total_level_divider:     # experience earned is divided by 1 + total level / per (total level: the peak level in every class a person has been in)
     enabled: false
     per: 200
@@ -421,7 +422,7 @@ gear:                       # equipment: each item has a slot, a category (its k
     staff:          {family: staff, hands: 2, slot: right_hand, kind: focus, scale: 1.0, delivery: ranged}   # a blow from a focus is a bolt: ranged
     orb:            {family: focus, hands: 1, slot: left_hand, kind: focus, scale: 0.8, delivery: ranged}
     shield:         {family: shield, weight: medium, hands: 1, slot: left_hand, kind: armor, scale: 0.8}
-    heavy_armour:   {family: heavy, slot: torso, kind: armor, scale: 1.0, label: Plate cuirass, effect: {block: 0.04}, trait: 4% chance to stop a physical blow}
+    heavy_armour:   {family: heavy, slot: torso, kind: armor, scale: 1.0, label: Plate cuirass, effect: {block: 0.04}, trait: 4% chance to stop a physical attack}
     light_armour:   {family: light, slot: torso, kind: armor, scale: 0.7, label: Leather jerkin, effect: {dodge: 0.03}, trait: +3% dodge}
     robe:           {family: clothing, slot: torso, kind: armor, scale: 0.5, label: Robe, effect: {ward: 0.04}, trait: +4% ward}
     helmet:         {family: heavy, slot: head, kind: armor, scale: 0.4, label: Great helm, effect: {stun_resist: 0.12, hit: -0.01}, trait: +12% stun resistance; -1% hit chance}
@@ -532,10 +533,10 @@ gear:                       # equipment: each item has a slot, a category (its k
       radiant: {label: Radiant, kinds: [weapon], rarity: rare, description: "Adds to the power of every radiant ability the wearer uses. Strength scales with the essence tier.", effect: {radiant_bonus: 0.2}}
       grave_touched: {label: Grave-touched, kinds: [weapon], rarity: rare, description: "Adds to the power of every necrotic ability the wearer uses. Strength scales with the essence tier.", effect: {necrotic_bonus: 0.2}}
       dreaming: {label: Dreaming, kinds: [weapon], rarity: rare, description: "Adds to the power of every psychic ability the wearer uses. Strength scales with the essence tier.", effect: {psychic_bonus: 0.2}}
-      venomous: {label: Venomous, kinds: [weapon], rarity: rare, description: "Blows that land have a chance to poison the target for two turns. Strength scales with the essence tier.", effect: {poison_on_hit: 0.1}}
-      stunning: {label: Stunning, kinds: [weapon], rarity: rare, description: "Blows that land have a chance to stun the target for a turn. Strength scales with the essence tier.", effect: {stun_on_hit: 0.1}}
-      bloodletting: {label: Bloodletting, kinds: [weapon], rarity: uncommon, description: "Blows that land have a chance to make the target bleed for two turns. Strength scales with the essence tier.", effect: {bleed_on_hit: 0.2}}
-      scorching: {label: Scorching, kinds: [weapon], rarity: uncommon, description: "Blows that land have a chance to set the target burning for two turns. Strength scales with the essence tier.", effect: {burn_on_hit: 0.2}}
+      venomous: {label: Venomous, kinds: [weapon], rarity: rare, description: "Attacks that land have a chance to poison the target for two turns. Strength scales with the essence tier.", effect: {poison_on_hit: 0.1}}
+      stunning: {label: Stunning, kinds: [weapon], rarity: rare, description: "Attacks that land have a chance to stun the target for a turn. Strength scales with the essence tier.", effect: {stun_on_hit: 0.1}}
+      bloodletting: {label: Bloodletting, kinds: [weapon], rarity: uncommon, description: "Attacks that land have a chance to make the target bleed for two turns. Strength scales with the essence tier.", effect: {bleed_on_hit: 0.2}}
+      scorching: {label: Scorching, kinds: [weapon], rarity: uncommon, description: "Attacks that land have a chance to set the target burning for two turns. Strength scales with the essence tier.", effect: {burn_on_hit: 0.2}}
       hobbling: {label: Hobbling, kinds: [weapon], rarity: uncommon, description: "Blows that land have a chance to slow the target for two turns. Strength scales with the essence tier.", effect: {slow_on_hit: 0.2}}
       enfeebling: {label: Enfeebling, kinds: [weapon], rarity: uncommon, description: "Blows that land have a chance to weaken the target for two turns. Strength scales with the essence tier.", effect: {weaken_on_hit: 0.2}}
       exposing: {label: Exposing, kinds: [weapon], rarity: rare, description: "Blows that land have a chance to leave the target vulnerable for two turns. Strength scales with the essence tier.", effect: {vulnerable_on_hit: 0.2}}
@@ -1103,7 +1104,7 @@ depths:                    # the Depths: four floors where a player's monster be
       titans:
         title: Giants at war
         intro:
-          - "Two creatures far beyond your power engage in battle in the large chamber. Their blows cause the very cavern walls to quake. You manage to find a safe place to observe them from, watching how the titans utilize their skills with their mutations. You'll need to grow much stronger than you are now to survive."
+          - "Two creatures far beyond your power engage in battle in the large chamber. Their attacks cause the very cavern walls to quake. You manage to find a safe place to observe them from, watching how the titans utilize their skills with their mutations. You'll need to grow much stronger than you are now to survive."
           - "Something enormous has been challenged by something worse. You keep very still, and you learn."
         done: ""
       den:
@@ -1448,8 +1449,8 @@ knowledge:                # what a character is told in words, for the numbers t
     quick: "strikes first"
     steady: "keeps a steady pace"
     slow: "is slow to strike"
-    armoured: "wears a hide your blows must get through"
-    bare: "wears nothing to turn a blow"
+    armoured: "wears a hide your attacks must get through"
+    bare: "wears nothing to turn an attack"
   items:                  # things a character buys and reads (lore.py); the pack holds one of each, used up when read. Venue is where it is sold
     traveller_map:
       label: "Traveller's map"

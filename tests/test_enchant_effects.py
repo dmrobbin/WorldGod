@@ -76,12 +76,12 @@ def test_on_hit_gives_the_target_its_status():
 
 
 def test_on_struck_gives_the_attacker_its_status():
-    log = first_blow(fighter("a", "party", hp=500, max_hp=500), fighter("w", "foes", on_struck={"fear": 1.0}), hit="A's blow hits W")
+    log = first_blow(fighter("a", "party", hp=500, max_hp=500), fighter("w", "foes", on_struck={"fear": 1.0}), hit="A's attack hits W")
     assert any("A is fear from W's gear." in line for line in log)
 
 
 def test_when_struck_gives_the_wearer_its_status():
-    log = first_blow(fighter("a", "party", hp=500, max_hp=500), fighter("w", "foes", when_struck={"shield": 1.0}), hit="A's blow hits W")
+    log = first_blow(fighter("a", "party", hp=500, max_hp=500), fighter("w", "foes", when_struck={"shield": 1.0}), hit="A's attack hits W")
     assert any("W gains shield from its gear." in line for line in log)
 
 

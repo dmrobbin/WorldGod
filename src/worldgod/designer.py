@@ -42,9 +42,9 @@ EFFECTS = [
     ("recruit", "Recruit", "Adds to the chance a commoner joins them."),
     ("persuade", "Persuade", "Adds to the chance a persuasion works."),
     ("ward", "Ward", "Adds to the ward against magic."),
-    ("dodge", "Dodge", "Chance to avoid a blow that would have landed."),
-    ("crit_chance", "Critical chance", "Adds to the chance each blow is critical. The base is 5%."),
-    ("crit_damage", "Critical damage", "Adds to the extra damage of a critical blow. The base is 50%."),
+    ("dodge", "Dodge", "Chance to avoid an attack that would have landed."),
+    ("crit_chance", "Critical chance", "Adds to the chance each attack is critical. The base is 5%."),
+    ("crit_damage", "Critical damage", "Adds to the extra damage of a critical attack. The base is 50%."),
     ("yield", "Yield", "Raises what the land around them produces, up to the cap for the region."),
     ("provision", "Provision", "Covers this share of their food from their region's own stock, for free."),
 ] + [(t, t.title(), f"Adds to the damage of their {t} abilities.") for t in DAMAGE_TYPES]
@@ -88,13 +88,13 @@ EXAMPLES = {
     "skills": {
         "shield_stance": {
             "label": "Shield Stance", "kind": "passive", "class": "fighter", "level": 3, "effect": {"defence": 0.05},
-            "gear": "shield", "description": "Holding a shield steady, the fighter takes less from each blow.",
+            "gear": "shield", "description": "Holding a shield steady, the fighter takes less from each attack.",
             "notes": "Example skill for the fighter. A passive: works while a shield is worn.",
         },
         "oath_strike": {
             "label": "Oath Strike", "kind": "active", "class": "knight", "level": 8, "ability": "oath_strike",
             "action": "oath_strike", "mp": 3, "gear": "any",
-            "description": "A heavy blow that makes the target turn on the knight. Costs 3 mana.",
+            "description": "A heavy attack that makes the target turn on the knight. Costs 3 mana.",
             "notes": "Example active skill. Its ability is the new one below, so edit both together.",
         },
         "sword_mastery": {
@@ -110,7 +110,7 @@ EXAMPLES = {
         "chitin_skin": {
             "label": "Chitin Skin", "kind": "passive", "monster": "brood", "stage": "broodling",
             "effect": {"defence": 0.05}, "gear": "any",
-            "description": "Pale chitin hardens over the broodling's body and turns a blow.",
+            "description": "Pale chitin hardens over the broodling's body and turns an attack.",
             "notes": "Example monster passive, taught at the broodling stage.",
         },
         "spit_venom": {
@@ -121,7 +121,7 @@ EXAMPLES = {
         "carapace": {
             "label": "Carapace", "kind": "passive", "monster": "brood", "stage": "highbrood",
             "effect": {"defence": 0.1}, "gear": "any",
-            "description": "A thick carapace covers the highbrood and turns most blows.",
+            "description": "A thick carapace covers the highbrood and turns most attacks.",
             "notes": "Example monster passive, taught at the highbrood stage.",
         },
         "brood_roar": {
@@ -309,7 +309,7 @@ pre{margin:0;white-space:pre-wrap;word-break:break-word;font:12.5px/1.5 ui-monos
       <h2 style="margin-top:16px">Growth</h2>
       <p class="help" title="A grade sets how fast each stat grows every level. A is the fastest and F the slowest. The rate for each grade is set in config.yaml under character.grade_rate.">Each stat grows every level at its grade's rate: A is fastest, F slowest. The rates are in config.yaml.</p>
       <div class="grid" data-group="grades" style="margin-top:8px">
-        <label class="f" title="Strength: the power of blows and abilities that scale with it.">STR <span class="hint">Strength</span><select data-key="grades.STR" data-options="grades"></select></label>
+        <label class="f" title="Strength: the power of attacks and abilities that scale with it.">STR <span class="hint">Strength</span><select data-key="grades.STR" data-options="grades"></select></label>
         <label class="f" title="Dexterity: speed, to-hit, and ranged physical damage.">DEX <span class="hint">Dexterity</span><select data-key="grades.DEX" data-options="grades"></select></label>
         <label class="f" title="Constitution: sets hit points.">CON <span class="hint">Constitution, sets hit points</span><select data-key="grades.CON" data-options="grades"></select></label>
         <label class="f" title="Intelligence: arcane and void damage, and the mana pool for casters.">INT <span class="hint">Intelligence</span><select data-key="grades.INT" data-options="grades"></select></label>

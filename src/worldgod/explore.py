@@ -557,7 +557,7 @@ def _r_marks(world, content, person, card, cid, rng, rank, n):
     skills = [str(boss.ability_names.get(a) or content.abilities[a].get("label", a)) for a in boss.abilities if a in content.abilities]   # by the skill's name, as the fight shows it (K1)
     add_effect(person, {"id": "study", "when": "warden", "damage": float(k.get("study_damage", 0.10)), "label": "Warden studied",
                         "text": f"Your next fight with the {warden['label']} warden hits {round(float(k.get('study_damage', 0.10)) * 100)}% harder."})
-    lines = [f"The {warden['label']} warden uses: " + (", ".join(skills) if skills else "its blows alone") + "."]
+    lines = [f"The {warden['label']} warden uses: " + (", ".join(skills) if skills else "its attacks alone") + "."]
     return "done", _done(content, card["title"], str(t.get("studied", "")), n, lines=lines)
 
 

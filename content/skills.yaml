@@ -113,7 +113,7 @@ core:
     effect:
       strength: 0.05
     label: Attunement
-    description: +5% power with blows, skills and spells.
+    description: +5% power with attacks, skills and spells.
   evasion:
     family: martial
     level: 5
@@ -179,7 +179,7 @@ core:
     effect:
       strength: 0.05
     label: Focused Mind
-    description: +5% power with blows, skills and spells.
+    description: +5% power with attacks, skills and spells.
   keen_insight:
     family: arcane
     role: core
@@ -234,14 +234,14 @@ core:
     effect:
       strength: 0.05
     label: Sway
-    description: +5% power with blows, skills and spells.
+    description: +5% power with attacks, skills and spells.
   mana_well:
     level: 11
     kind: passive
     gear: any
     mp: 0
     label: Mana Well
-    description: +6% power with blows, skills and spells.
+    description: +6% power with attacks, skills and spells.
     family: arcane
     role: core
     effect:
@@ -274,7 +274,7 @@ core:
     gear: any
     mp: 0
     label: Steady Casting
-    description: +7% power with blows, skills and spells.
+    description: +7% power with attacks, skills and spells.
     family: arcane
     effect:
       strength: 0.07
@@ -304,7 +304,7 @@ core:
     gear: any
     mp: 0
     label: Attunement II
-    description: +8% power with blows, skills and spells. Replaces Attunement.
+    description: +8% power with attacks, skills and spells. Replaces Attunement.
     family: arcane
     effect:
       strength: 0.08
@@ -330,7 +330,7 @@ core:
     gear: any
     mp: 0
     label: Steady Casting II
-    description: +11% power with blows, skills and spells. Replaces Steady Casting.
+    description: +11% power with attacks, skills and spells. Replaces Steady Casting.
     family: arcane
     effect:
       strength: 0.11
@@ -527,7 +527,7 @@ core:
     gear: any
     mp: 0
     label: Presence
-    description: +6% power with blows, skills and spells.
+    description: +6% power with attacks, skills and spells.
     effect:
       strength: 0.06
     family: social
@@ -568,7 +568,7 @@ core:
     gear: any
     mp: 0
     label: Commanding Voice
-    description: +5% power with blows, skills and spells.
+    description: +5% power with attacks, skills and spells.
     effect:
       strength: 0.05
     family: social
@@ -614,7 +614,7 @@ core:
     gear: any
     mp: 0
     label: Sway II
-    description: +8% power with blows, skills and spells. Replaces Sway.
+    description: +8% power with attacks, skills and spells. Replaces Sway.
     effect:
       strength: 0.08
     family: social
@@ -663,7 +663,7 @@ faith:
     gear: any
     mp: 0
     label: Hymn of Steadiness
-    description: +6% power with blows, skills and spells.
+    description: +6% power with attacks, skills and spells.
     effect:
       strength: 0.06
     family: faith
@@ -1263,7 +1263,7 @@ warder:
     gear: any
     mp: 0
     label: Interpose
-    description: Once each fight, you take a blow that would fell an ally.
+    description: Once each fight, you take an attack that would fell an ally.
     effect:
       interpose: 1
   warder_spell_focus:
@@ -1426,7 +1426,7 @@ spellblade:
     gear: any
     mp: 2
     label: Quick Cut
-    description: Hits one enemy for slashing damage equal to 90% of your basic blow. You act sooner next turn. Needs a light weapon or a medium weapon. Costs 2 mana.
+    description: Hits one enemy for slashing damage equal to 90% of your basic attack. You act sooner next turn. Needs a light weapon or a medium weapon. Costs 2 mana.
     ability: quick_cut
     action: quick_cut
   flash_lunge:
@@ -1437,7 +1437,7 @@ spellblade:
     gear: any
     mp: 3
     label: Flash Lunge
-    description: Hits one enemy for piercing damage equal to 120% of your basic blow, with +15% hit chance. Needs a light weapon or a medium weapon. Costs 3 mana.
+    description: Hits one enemy for piercing damage equal to 120% of your basic attack, with +15% hit chance. Needs a light weapon or a medium weapon. Costs 3 mana.
     ability: flash_lunge
     action: flash_lunge
   blade_riposte:
@@ -1447,7 +1447,7 @@ spellblade:
     gear: any
     mp: 3
     label: Blade Riposte
-    description: For 2 turns, the next melee blow aimed at you is answered with a counter for 150% of your basic blow. Needs a light weapon or a medium weapon. Costs 3 mana.
+    description: For 2 turns, the next melee attack aimed at you is answered with a counter for 150% of your basic attack. Needs a light weapon or a medium weapon. Costs 3 mana.
     ability: blade_riposte
     action: blade_riposte
     requires_weapon: [light_martial, medium_martial]
@@ -1458,7 +1458,7 @@ spellblade:
     gear: any
     mp: 3
     label: Disarming Strike
-    description: Hits one enemy for slashing damage equal to 100% of your basic blow. The target deals 20% less damage for 2 turns. Needs a light weapon or a medium weapon. Costs 3 mana.
+    description: Hits one enemy for slashing damage equal to 100% of your basic attack. The target deals 20% less damage for 2 turns. Needs a light weapon or a medium weapon. Costs 3 mana.
     ability: disarming_strike
     action: disarming_strike
   whirling_edge:
@@ -1468,7 +1468,7 @@ spellblade:
     gear: any
     mp: 5
     label: Whirling Edge
-    description: Hits all enemies for slashing damage equal to 70% of your basic blow. Needs a light weapon or a medium weapon. Costs 5 mana.
+    description: Hits all enemies for slashing damage equal to 70% of your basic attack. Needs a light weapon or a medium weapon. Costs 5 mana.
     ability: whirling_edge
     action: whirling_edge
 runesmith:
@@ -1635,7 +1635,7 @@ ward_knight:
     gear: shield
     mp: 3
     label: Warding Bash
-    description: Hits one enemy for bludgeoning damage equal to 100% of your basic blow. The target is stunned for 1 turn. Needs a shield. Needs a medium weapon. Costs 3 mana.
+    description: Hits one enemy for bludgeoning damage equal to 100% of your basic attack. The target is stunned for 1 turn. Needs a shield. Needs a medium weapon. Costs 3 mana.
     ability: warding_bash
     action: warding_bash
   spellguard:
@@ -1657,7 +1657,7 @@ ward_knight:
     gear: shield
     mp: 4
     label: Bulwark Strike
-    description: Hits one enemy for force damage equal to 120% of your basic blow. You gain +20% armour for 2 turns. Needs a shield. Costs 4 mana.
+    description: Hits one enemy for force damage equal to 120% of your basic attack. You gain +20% armour for 2 turns. Needs a shield. Costs 4 mana.
     ability: bulwark_strike
     action: bulwark_strike
   retribution_ward:
@@ -1678,7 +1678,7 @@ ward_knight:
     gear: shield
     mp: 3
     label: Warding Charge
-    description: Hits one enemy for bludgeoning damage equal to 90% of your basic blow. Enemies must attack you for 2 turns. Needs a shield. Needs a medium weapon. Costs 3 mana.
+    description: Hits one enemy for bludgeoning damage equal to 90% of your basic attack. Enemies must attack you for 2 turns. Needs a shield. Needs a medium weapon. Costs 3 mana.
     ability: warding_charge
     action: warding_charge
   bastion:
@@ -1853,7 +1853,7 @@ phantasmist:
     gear: any
     mp: 0
     label: Shifting Shadows
-    description: A blow that misses you or an ally has a 20% chance to blind its attacker.
+    description: An attack that misses you or an ally has a 20% chance to blind its attacker.
     effect:
       miss_blind: 0.2
   hall_of_mirrors:
@@ -2047,7 +2047,7 @@ ward_sovereign:
     gear: shield
     mp: 6
     label: Sovereign Bash
-    description: Hits one enemy for bludgeoning damage equal to 150% of your basic blow. The target is stunned for 1 turn. Needs a shield. Needs a medium weapon. Costs 6 mana.
+    description: Hits one enemy for bludgeoning damage equal to 150% of your basic attack. The target is stunned for 1 turn. Needs a shield. Needs a medium weapon. Costs 6 mana.
     ability: sovereign_bash
     action: sovereign_bash
   aegis_aura:
@@ -2079,7 +2079,7 @@ ward_sovereign:
     gear: shield
     mp: 8
     label: Bastion Quake
-    description: 'Hits all enemies for force damage equal to 100% of your basic blow. Each enemy hit is slowed for 2 turns: -30% speed. Needs a shield. Costs 8 mana.'
+    description: 'Hits all enemies for force damage equal to 100% of your basic attack. Each enemy hit is slowed for 2 turns: -30% speed. Needs a shield. Costs 8 mana.'
     ability: bastion_quake
     action: bastion_quake
   retribution:
@@ -2120,7 +2120,7 @@ bard:
     gear: any
     mp: 0
     label: Ballad
-    description: +4% power with blows, skills and spells.
+    description: +4% power with attacks, skills and spells.
     effect:
       strength: 0.04
   crowd_gift:
@@ -2160,7 +2160,7 @@ bard:
     gear: any
     mp: 0
     label: Rallying Refrain
-    description: +5% power with blows, skills and spells.
+    description: +5% power with attacks, skills and spells.
     effect:
       strength: 0.05
   encore_chord:
@@ -2423,7 +2423,7 @@ scholar:
     gear: any
     mp: 0
     label: Deep Study
-    description: +4% power with blows, skills and spells.
+    description: +4% power with attacks, skills and spells.
     effect:
       strength: 0.04
   archive_recall:
@@ -2504,7 +2504,7 @@ steward:
     gear: any
     mp: 0
     label: Estate Order
-    description: +4% power with blows, skills and spells.
+    description: +4% power with attacks, skills and spells.
     effect:
       strength: 0.04
   quartermaster:
@@ -2536,7 +2536,7 @@ troubadour:
     gear: any
     mp: 0
     label: Verse
-    description: +5% power with blows, skills and spells.
+    description: +5% power with attacks, skills and spells.
     effect:
       strength: 0.05
   grand_chorus:
@@ -2556,7 +2556,7 @@ troubadour:
     gear: any
     mp: 0
     label: Refrain
-    description: +4% power with blows, skills and spells.
+    description: +4% power with attacks, skills and spells.
     effect:
       strength: 0.04
   solo:
@@ -2617,7 +2617,7 @@ troubadour:
     gear: any
     mp: 0
     label: Ballad of War
-    description: +6% power with blows, skills and spells.
+    description: +6% power with attacks, skills and spells.
     effect:
       strength: 0.06
     choice: troubadour_27
@@ -2732,7 +2732,7 @@ magistrate:
     gear: any
     mp: 0
     label: Authority
-    description: +5% power with blows, skills and spells.
+    description: +5% power with attacks, skills and spells.
     effect:
       strength: 0.05
   sentence:
@@ -2782,7 +2782,7 @@ magistrate:
     gear: any
     mp: 0
     label: Statute
-    description: +5% power with blows, skills and spells.
+    description: +5% power with attacks, skills and spells.
     effect:
       strength: 0.05
 court_composer:
@@ -2804,7 +2804,7 @@ court_composer:
     gear: any
     mp: 0
     label: Symphony
-    description: +6% power with blows, skills and spells.
+    description: +6% power with attacks, skills and spells.
     effect:
       strength: 0.06
   crescendo:
@@ -2978,7 +2978,7 @@ chancellor:
     gear: any
     mp: 0
     label: State Council
-    description: +6% power with blows, skills and spells.
+    description: +6% power with attacks, skills and spells.
     effect:
       strength: 0.06
   treasury_law:
@@ -3008,7 +3008,7 @@ chancellor:
     gear: any
     mp: 0
     label: Statecraft
-    description: +5% power with blows, skills and spells.
+    description: +5% power with attacks, skills and spells.
     effect:
       strength: 0.05
   grand_accord:
@@ -3079,7 +3079,7 @@ young_noble:
     gear: any
     mp: 0
     label: Hunting Party
-    description: +3% power with blows, skills and spells.
+    description: +3% power with attacks, skills and spells.
     effect:
       strength: 0.03
   duelling_etiquette:
@@ -3140,7 +3140,7 @@ landed_squire:
     gear: any
     mp: 0
     label: Manor Grit
-    description: +4% power with blows, skills and spells.
+    description: +4% power with attacks, skills and spells.
     effect:
       strength: 0.04
   yeoman_ties:
@@ -3211,7 +3211,7 @@ court_page:
     gear: any
     mp: 0
     label: Errand Run
-    description: +3% power with blows, skills and spells.
+    description: +3% power with attacks, skills and spells.
     effect:
       strength: 0.03
   pageboy_grace:
@@ -3231,7 +3231,7 @@ court_page:
     gear: any
     mp: 0
     label: Message Run
-    description: +3% power with blows, skills and spells.
+    description: +3% power with attacks, skills and spells.
     effect:
       strength: 0.03
   polite_listening:
@@ -3343,7 +3343,7 @@ prince:
     gear: any
     mp: 0
     label: Command
-    description: +4% power with blows, skills and spells.
+    description: +4% power with attacks, skills and spells.
     effect:
       strength: 0.04
   heir_of_the_realm:
@@ -3517,7 +3517,7 @@ king:
     gear: any
     mp: 0
     label: Throne Strength
-    description: +6% power with blows, skills and spells.
+    description: +6% power with attacks, skills and spells.
     effect:
       strength: 0.06
   kingship_eternal:
@@ -3609,7 +3609,7 @@ queen:
     gear: any
     mp: 0
     label: Court Strength
-    description: +6% power with blows, skills and spells.
+    description: +6% power with attacks, skills and spells.
     effect:
       strength: 0.06
   queens_legacy:
@@ -3660,7 +3660,7 @@ priest:
     gear: any
     mp: 0
     label: Litany
-    description: +4% power with blows, skills and spells.
+    description: +4% power with attacks, skills and spells.
     effect:
       strength: 0.04
   fasting:
@@ -3862,7 +3862,7 @@ acolyte:
     gear: any
     mp: 0
     label: Lamp Bearer
-    description: +3% power with blows, skills and spells.
+    description: +3% power with attacks, skills and spells.
     effect:
       strength: 0.03
 preacher:
@@ -3913,7 +3913,7 @@ preacher:
     gear: any
     mp: 0
     label: Hymn Of Zeal
-    description: +3% power with blows, skills and spells.
+    description: +3% power with attacks, skills and spells.
     effect:
       strength: 0.03
   fervour:
@@ -4045,7 +4045,7 @@ cantor:
     gear: any
     mp: 0
     label: Hymn Strength
-    description: +4% power with blows, skills and spells.
+    description: +4% power with attacks, skills and spells.
     effect:
       strength: 0.04
   choir_ward:
@@ -4075,7 +4075,7 @@ cantor:
     gear: any
     mp: 0
     label: Chorale
-    description: +4% power with blows, skills and spells.
+    description: +4% power with attacks, skills and spells.
     effect:
       strength: 0.04
   lullaby:
@@ -4285,7 +4285,7 @@ chaos_cleric:
     gear: any
     mp: 4
     label: Penance
-    description: Hits one enemy for radiant damage based on 0.8x Wisdom. For 3 turns, the target takes 10% more damage for each blow it strikes. Costs 4 mana.
+    description: Hits one enemy for radiant damage based on 0.8x Wisdom. For 3 turns, the target takes 10% more damage for each attack it strikes. Costs 4 mana.
     ability: penance
     action: penance
   mend_wounds:
@@ -5672,7 +5672,7 @@ fighter:
     gear: any
     mp: 3
     label: Sword Strike
-    description: Hits one enemy for slashing damage equal to 150% of your basic blow. Needs a martial weapon. Costs 3 mana.
+    description: Hits one enemy for slashing damage equal to 150% of your basic attack. Needs a martial weapon. Costs 3 mana.
     ability: sword_strike
     action: sword_strike
   guard_break:
@@ -5682,7 +5682,7 @@ fighter:
     gear: any
     mp: 3
     label: Guard Break
-    description: Hits one enemy for slashing damage equal to 100% of your basic blow. The target's armour is 15% lower for 2 turns. Needs a martial weapon. Costs 3 mana.
+    description: Hits one enemy for slashing damage equal to 100% of your basic attack. The target's armour is 15% lower for 2 turns. Needs a martial weapon. Costs 3 mana.
     ability: guard_break
     action: guard_break
   parry:
@@ -5693,7 +5693,7 @@ fighter:
     gear: any
     mp: 0
     label: Parry
-    description: +5% dodge against melee blows.
+    description: +5% dodge against melee attacks.
     effect:
       dodge: 0.05
     delivery: [melee]
@@ -5725,7 +5725,7 @@ fighter:
     gear: any
     mp: 4
     label: Cleave
-    description: Hits one enemy and the enemy beside it for slashing damage equal to 80% of your basic blow each. Needs a martial weapon. Costs 4 mana.
+    description: Hits one enemy and the enemy beside it for slashing damage equal to 80% of your basic attack each. Needs a martial weapon. Costs 4 mana.
     ability: cleave
     action: cleave
   second_wind:
@@ -5747,7 +5747,7 @@ pikeman:
     gear: polearm
     mp: 0
     label: Long Arm
-    description: Your blows ignore the penalty for striking an enemy in the back row. Needs a polearm or a spear.
+    description: Your attacks ignore the penalty for striking an enemy in the back row. Needs a polearm or a spear.
     effect:
       reach: 1
   pike_thrust:
@@ -5758,7 +5758,7 @@ pikeman:
     gear: any
     mp: 3
     label: Pike Thrust
-    description: Hits one enemy for piercing damage equal to 140% of your basic blow. Needs a medium weapon or a polearm. Costs 3 mana.
+    description: Hits one enemy for piercing damage equal to 140% of your basic attack. Needs a medium weapon or a polearm. Costs 3 mana.
     ability: pike_thrust
     action: pike_thrust
   set_for_charge:
@@ -5768,7 +5768,7 @@ pikeman:
     gear: any
     mp: 3
     label: Set for Charge
-    description: You take a stand for 1 turn. The first enemy to act is struck for piercing damage equal to 100% of your basic blow before it acts. Needs a medium weapon or a polearm. Costs 3 mana.
+    description: You take a stand for 1 turn. The first enemy to act is struck for piercing damage equal to 100% of your basic attack before it acts. Needs a medium weapon or a polearm. Costs 3 mana.
     ability: set_for_charge
     action: set_for_charge
   hold_the_line:
@@ -5790,7 +5790,7 @@ pikeman:
     gear: any
     mp: 3
     label: Pike Stab
-    description: Hits one enemy for piercing damage equal to 100% of your basic blow. The target bleeds for 3 damage a turn for 3 turns. Needs a medium weapon or a polearm. Costs 3 mana.
+    description: Hits one enemy for piercing damage equal to 100% of your basic attack. The target bleeds for 3 damage a turn for 3 turns. Needs a medium weapon or a polearm. Costs 3 mana.
     ability: pike_stab
     action: pike_stab
   keep_them_back:
@@ -5811,7 +5811,7 @@ pikeman:
     gear: any
     mp: 4
     label: Sweep
-    description: Hits one enemy for slashing damage equal to 70% of your basic blow. The enemy beside it is hit for the same. Needs a medium weapon or a polearm. Costs 4 mana.
+    description: Hits one enemy for slashing damage equal to 70% of your basic attack. The enemy beside it is hit for the same. Needs a medium weapon or a polearm. Costs 4 mana.
     ability: sweep
     action: sweep
   shield_of_spears:
@@ -5821,7 +5821,7 @@ pikeman:
     gear: any
     mp: 5
     label: Shield of Spears
-    description: For 2 turns, an enemy that attacks an ally in the front row is struck by you for 30% of your basic blow. Costs 5 mana.
+    description: For 2 turns, an enemy that attacks an ally in the front row is struck by you for 30% of your basic attack. Costs 5 mana.
     ability: shield_of_spears
     action: shield_of_spears
 brawler:
@@ -5847,7 +5847,7 @@ brawler:
     gear: any
     mp: 2
     label: Jab
-    description: Hits one enemy for bludgeoning damage equal to 80% of your basic blow. +1 Combo. Costs 2 mana.
+    description: Hits one enemy for bludgeoning damage equal to 80% of your basic attack. +1 Combo. Costs 2 mana.
     ability: jab
     action: jab
   haymaker:
@@ -5857,7 +5857,7 @@ brawler:
     gear: any
     mp: 3
     label: Haymaker
-    description: Hits one enemy for bludgeoning damage equal to 100% of your basic blow. Spends all Combo, and does 30% more for each Combo spent. Costs 3 mana.
+    description: Hits one enemy for bludgeoning damage equal to 100% of your basic attack. Spends all Combo, and does 30% more for each Combo spent. Costs 3 mana.
     ability: haymaker
     action: haymaker
   thick_skull:
@@ -5878,7 +5878,7 @@ brawler:
     gear: any
     mp: 3
     label: Body Blow
-    description: Hits one enemy for bludgeoning damage equal to 100% of your basic blow. The target acts later for 2 turns. +1 Combo. Costs 3 mana.
+    description: Hits one enemy for bludgeoning damage equal to 100% of your basic attack. The target acts later for 2 turns. +1 Combo. Costs 3 mana.
     ability: body_blow
     action: body_blow
   brawlers_grit:
@@ -5901,7 +5901,7 @@ brawler:
     gear: any
     mp: 3
     label: Shove
-    description: Hits one enemy for bludgeoning damage equal to 70% of your basic blow. The target deals 20% less damage for 1 turn. +1 Combo. Costs 3 mana.
+    description: Hits one enemy for bludgeoning damage equal to 70% of your basic attack. The target deals 20% less damage for 1 turn. +1 Combo. Costs 3 mana.
     ability: shove
     action: shove
   catch_your_breath:
@@ -5934,7 +5934,7 @@ rogue:
     gear: any
     mp: 2
     label: Quick Stab
-    description: Hits one enemy for piercing damage equal to 100% of your basic blow. The target bleeds for 2 damage a turn for 2 turns. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 2 mana.
+    description: Hits one enemy for piercing damage equal to 100% of your basic attack. The target bleeds for 2 damage a turn for 2 turns. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 2 mana.
     ability: quick_stab
     action: quick_stab
   dirty_trick:
@@ -5944,7 +5944,7 @@ rogue:
     gear: any
     mp: 2
     label: Dirty Trick
-    description: Hits one enemy for piercing damage equal to 60% of your basic blow. The target is blinded for 1 turn. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 2 mana.
+    description: Hits one enemy for piercing damage equal to 60% of your basic attack. The target is blinded for 1 turn. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 2 mana.
     ability: dirty_trick
     action: dirty_trick
   opportunist:
@@ -5967,7 +5967,7 @@ rogue:
     gear: any
     mp: 3
     label: Ambush
-    description: Hits one enemy for piercing damage equal to 150% of your basic blow. It is always a critical blow. Only on your first turn or while you are hidden. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 3 mana.
+    description: Hits one enemy for piercing damage equal to 150% of your basic attack. It is always a critical attack. Only on your first turn or while you are hidden. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 3 mana.
     ability: ambush
     action: ambush
   envenom:
@@ -5998,7 +5998,7 @@ rogue:
     gear: any
     mp: 4
     label: Stranglehold
-    description: Hits one enemy for slashing damage equal to 120% of your basic blow. The target is stunned for 1 turn. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 4 mana.
+    description: Hits one enemy for slashing damage equal to 120% of your basic attack. The target is stunned for 1 turn. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 4 mana.
     ability: stranglehold
     action: stranglehold
 reaver:
@@ -6010,7 +6010,7 @@ reaver:
     gear: any
     mp: 0
     label: Blood Hunger
-    description: Each blow you land builds 1 Bloodlust, and each enemy you fell builds 3, up to 10. Each Bloodlust adds 2% to your attack. You lose 1 Bloodlust at the end of each turn on which you built none.
+    description: Each attack you land builds 1 Bloodlust, and each enemy you fell builds 3, up to 10. Each Bloodlust adds 2% to your attack. You lose 1 Bloodlust at the end of each turn on which you built none.
     effect:
       attack: 0.02
     per_stack: bloodlust
@@ -6023,7 +6023,7 @@ reaver:
     gear: any
     mp: 3
     label: Reaver's Cut
-    description: Hits one enemy for slashing damage equal to 130% of your basic blow. The target bleeds for 3 damage a turn for 3 turns. Needs a martial weapon or a ranged weapon. Costs 3 mana.
+    description: Hits one enemy for slashing damage equal to 130% of your basic attack. The target bleeds for 3 damage a turn for 3 turns. Needs a martial weapon or a ranged weapon. Costs 3 mana.
     ability: reavers_cut
     action: reavers_cut
   reavers_sweep:
@@ -6033,7 +6033,7 @@ reaver:
     gear: any
     mp: 4
     label: Reaver's Sweep
-    description: Hits one enemy for slashing damage equal to 80% of your basic blow. The enemy beside it is hit for the same. Needs a martial weapon or a ranged weapon. Costs 4 mana.
+    description: Hits one enemy for slashing damage equal to 80% of your basic attack. The enemy beside it is hit for the same. Needs a martial weapon or a ranged weapon. Costs 4 mana.
     ability: reavers_sweep
     action: reavers_sweep
   savage:
@@ -6056,7 +6056,7 @@ reaver:
     gear: any
     mp: 4
     label: Rend
-    description: Hits one enemy for slashing damage equal to 90% of your basic blow. The target bleeds for 6 damage a turn for 4 turns. Needs a martial weapon or a ranged weapon. Costs 4 mana.
+    description: Hits one enemy for slashing damage equal to 90% of your basic attack. The target bleeds for 6 damage a turn for 4 turns. Needs a martial weapon or a ranged weapon. Costs 4 mana.
     ability: rend
     action: rend
   feast:
@@ -6111,7 +6111,7 @@ sentinel:
     gear: shield
     mp: 3
     label: Sentinel's Bash
-    description: Hits one enemy for bludgeoning damage equal to 100% of your basic blow. On a critical blow, the target is stunned for 1 turn. Needs a shield. Costs 3 mana.
+    description: Hits one enemy for bludgeoning damage equal to 100% of your basic attack. On a critical attack, the target is stunned for 1 turn. Needs a shield. Costs 3 mana.
     ability: sentinels_bash
     action: sentinels_bash
     requires_weapon: []
@@ -6122,7 +6122,7 @@ sentinel:
     gear: shield
     mp: 3
     label: Shield Rush
-    description: Hits one enemy for bludgeoning damage equal to 90% of your basic blow. Every enemy targets you for 2 turns. Needs a shield. Costs 3 mana.
+    description: Hits one enemy for bludgeoning damage equal to 90% of your basic attack. Every enemy targets you for 2 turns. Needs a shield. Costs 3 mana.
     ability: shield_rush
     action: shield_rush
     requires_weapon: []
@@ -6144,7 +6144,7 @@ sentinel:
     gear: any
     mp: 4
     label: Guard Ally
-    description: For 2 turns, you take the blows aimed at one ally. Costs 4 mana.
+    description: For 2 turns, you take the attacks aimed at one ally. Costs 4 mana.
     ability: guard_ally
     action: guard_ally
   iron_wall:
@@ -6155,7 +6155,7 @@ sentinel:
     gear: any
     mp: 0
     label: Iron Wall
-    description: Each blow you block heals you for 5% of your maximum hit points.
+    description: Each attack you block heals you for 5% of your maximum hit points.
     effect:
       block_heal: 0.05
   provoke:
@@ -6199,7 +6199,7 @@ blademaster:
     gear: any
     mp: 4
     label: Blademaster's Strike
-    description: Hits one enemy for slashing damage equal to 170% of your basic blow. Needs a medium weapon. Costs 4 mana.
+    description: Hits one enemy for slashing damage equal to 170% of your basic attack. Needs a medium weapon. Costs 4 mana.
     ability: blademasters_strike
     action: blademasters_strike
   perfect_form:
@@ -6220,7 +6220,7 @@ blademaster:
     gear: any
     mp: 3
     label: Riposte Stance
-    description: For 2 turns, the next melee blow aimed at you is answered with a counter for 120% of your basic blow. Needs a medium weapon. Costs 3 mana.
+    description: For 2 turns, the next melee attack aimed at you is answered with a counter for 120% of your basic attack. Needs a medium weapon. Costs 3 mana.
     ability: riposte_stance
     action: riposte_stance
     requires_weapon: [medium_martial]
@@ -6242,7 +6242,7 @@ blademaster:
     gear: any
     mp: 6
     label: Blade Storm
-    description: Hits all enemies for slashing damage equal to 100% of your basic blow. Needs a medium weapon. Costs 6 mana.
+    description: Hits all enemies for slashing damage equal to 100% of your basic attack. Needs a medium weapon. Costs 6 mana.
     ability: blade_storm
     action: blade_storm
 halberdier:
@@ -6266,7 +6266,7 @@ halberdier:
     gear: any
     mp: 4
     label: Halberd Cleave
-    description: Hits one enemy for slashing damage equal to 110% of your basic blow. The enemy beside it is hit for the same. Needs a medium weapon or a polearm. Costs 4 mana.
+    description: Hits one enemy for slashing damage equal to 110% of your basic attack. The enemy beside it is hit for the same. Needs a medium weapon or a polearm. Costs 4 mana.
     ability: halberd_cleave
     action: halberd_cleave
   hook_and_pull:
@@ -6287,7 +6287,7 @@ halberdier:
     gear: any
     mp: 5
     label: Halberd Thrust
-    description: Hits one enemy for piercing damage equal to 170% of your basic blow. The enemy behind it is hit for the same. Needs a medium weapon or a polearm. Costs 5 mana.
+    description: Hits one enemy for piercing damage equal to 170% of your basic attack. The enemy behind it is hit for the same. Needs a medium weapon or a polearm. Costs 5 mana.
     ability: halberd_thrust
     action: halberd_thrust
   bulwark_of_steel:
@@ -6298,7 +6298,7 @@ halberdier:
     gear: any
     mp: 0
     label: Bulwark of Steel
-    description: Your Set blows do 50% more damage and have a 25% chance to stun the enemy for 1 turn.
+    description: Your Set attacks do 50% more damage and have a 25% chance to stun the enemy for 1 turn.
     effect:
       set_power: 0.5
       set_stun: 0.25
@@ -6309,7 +6309,7 @@ halberdier:
     gear: any
     mp: 6
     label: Whirling Polearm
-    description: Hits all enemies for slashing damage equal to 90% of your basic blow. Needs a medium weapon or a polearm. Costs 6 mana.
+    description: Hits all enemies for slashing damage equal to 90% of your basic attack. Needs a medium weapon or a polearm. Costs 6 mana.
     ability: whirling_polearm
     action: whirling_polearm
 juggernaut:
@@ -6331,7 +6331,7 @@ juggernaut:
     gear: any
     mp: 4
     label: Juggernaut's Smash
-    description: Hits one enemy for bludgeoning damage equal to 120% of your basic blow. Spends all Combo, and does 35% more for each Combo spent. Costs 4 mana.
+    description: Hits one enemy for bludgeoning damage equal to 120% of your basic attack. Spends all Combo, and does 35% more for each Combo spent. Costs 4 mana.
     ability: juggernauts_smash
     action: juggernauts_smash
   iron_hide:
@@ -6353,7 +6353,7 @@ juggernaut:
     gear: any
     mp: 5
     label: Ground Shaker
-    description: Hits all enemies for bludgeoning damage equal to 80% of your basic blow. +1 Combo. Costs 5 mana.
+    description: Hits all enemies for bludgeoning damage equal to 80% of your basic attack. +1 Combo. Costs 5 mana.
     ability: ground_shaker
     action: ground_shaker
   momentum_body:
@@ -6375,7 +6375,7 @@ juggernaut:
     gear: any
     mp: 5
     label: Bull Rush
-    description: Hits one enemy for bludgeoning damage equal to 150% of your basic blow. The target acts last for 1 turn. Costs 5 mana.
+    description: Hits one enemy for bludgeoning damage equal to 150% of your basic attack. The target acts last for 1 turn. Costs 5 mana.
     ability: bull_rush
     action: bull_rush
 shadowstalker:
@@ -6398,7 +6398,7 @@ shadowstalker:
     gear: any
     mp: 2
     label: Fade
-    description: For 1 turn, or until you attack, no single-target blow can be aimed at you. Costs 2 mana.
+    description: For 1 turn, or until you attack, no single-target attack can be aimed at you. Costs 2 mana.
     ability: fade
     action: fade
   unseen:
@@ -6419,7 +6419,7 @@ shadowstalker:
     gear: any
     mp: 5
     label: Stalker's Mark
-    description: Hits one enemy for piercing damage equal to 200% of your basic blow. The next blow anyone in your party lands on the target does 20% more damage. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 5 mana.
+    description: Hits one enemy for piercing damage equal to 200% of your basic attack. The next attack anyone in your party lands on the target does 20% more damage. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 5 mana.
     ability: stalkers_mark
     action: stalkers_mark
   twilight:
@@ -6442,7 +6442,7 @@ shadowstalker:
     gear: any
     mp: 4
     label: Hidden Blade
-    description: Hits one enemy for piercing damage equal to 120% of your basic blow. The target bleeds for 3 damage a turn for 2 turns. You are hidden again for 1 turn, or until you attack. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 4 mana.
+    description: Hits one enemy for piercing damage equal to 120% of your basic attack. The target bleeds for 3 damage a turn for 2 turns. You are hidden again for 1 turn, or until you attack. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 4 mana.
     ability: hidden_blade
     action: hidden_blade
 fencing_master:
@@ -6454,7 +6454,7 @@ fencing_master:
     gear: any
     mp: 0
     label: En Garde
-    description: +8% dodge against melee blows.
+    description: +8% dodge against melee attacks.
     effect:
       dodge: 0.08
     delivery: [melee]
@@ -6465,7 +6465,7 @@ fencing_master:
     gear: any
     mp: 3
     label: Lunge
-    description: Hits one enemy for piercing damage equal to 140% of your basic blow. +15% hit chance. Needs a light weapon or an off-hand weapon. Costs 3 mana.
+    description: Hits one enemy for piercing damage equal to 140% of your basic attack. +15% hit chance. Needs a light weapon or an off-hand weapon. Costs 3 mana.
     ability: lunge
     action: lunge
   riposte_master:
@@ -6476,7 +6476,7 @@ fencing_master:
     gear: any
     mp: 0
     label: Riposte Master
-    description: When you dodge a melee blow, you strike back at once for 80% of your basic blow.
+    description: When you dodge a melee attack, you strike back at once for 80% of your basic attack.
     effect:
       counter_dodge: 0.8
   feint:
@@ -6486,7 +6486,7 @@ fencing_master:
     gear: any
     mp: 3
     label: Feint
-    description: Hits one enemy for piercing damage equal to 90% of your basic blow. Your next skill cannot miss and is a critical blow. Needs a light weapon or an off-hand weapon. Costs 3 mana.
+    description: Hits one enemy for piercing damage equal to 90% of your basic attack. Your next skill cannot miss and is a critical attack. Needs a light weapon or an off-hand weapon. Costs 3 mana.
     ability: feint
     action: feint
   measure:
@@ -6497,7 +6497,7 @@ fencing_master:
     gear: any
     mp: 0
     label: Measure
-    description: +10% critical damage against enemies whose last blow was aimed at you.
+    description: +10% critical damage against enemies whose last attack was aimed at you.
     effect:
       crit_damage: 0.1
     aimed_at_me: true
@@ -6508,7 +6508,7 @@ fencing_master:
     gear: any
     mp: 6
     label: Flurry of Thrusts
-    description: Hits one enemy 4 times for piercing damage equal to 45% of your basic blow each time. Needs a light weapon or an off-hand weapon. Costs 6 mana.
+    description: Hits one enemy 4 times for piercing damage equal to 45% of your basic attack each time. Needs a light weapon or an off-hand weapon. Costs 6 mana.
     ability: flurry_of_thrusts
     action: flurry_of_thrusts
 marauder:
@@ -6530,7 +6530,7 @@ marauder:
     gear: any
     mp: 4
     label: Marauder's Blow
-    description: Hits one enemy for slashing damage equal to 160% of your basic blow. Needs a martial weapon or a ranged weapon. Costs 4 mana.
+    description: Hits one enemy for slashing damage equal to 160% of your basic attack. Needs a martial weapon or a ranged weapon. Costs 4 mana.
     ability: marauders_blow
     action: marauders_blow
   blood_spray:
@@ -6541,7 +6541,7 @@ marauder:
     gear: any
     mp: 0
     label: Blood Spray
-    description: When you fell an enemy, the other enemies in its row take 50% of the damage of that blow.
+    description: When you fell an enemy, the other enemies in its row take 50% of the damage of that attack.
     effect:
       blood_spray: 0.5
   savage_arc:
@@ -6551,7 +6551,7 @@ marauder:
     gear: any
     mp: 6
     label: Savage Arc
-    description: Hits all enemies for slashing damage equal to 90% of your basic blow. Each bleeds for 3 damage a turn for 3 turns. Needs a martial weapon or a ranged weapon. Costs 6 mana.
+    description: Hits all enemies for slashing damage equal to 90% of your basic attack. Each bleeds for 3 damage a turn for 3 turns. Needs a martial weapon or a ranged weapon. Costs 6 mana.
     ability: savage_arc
     action: savage_arc
   thirst:
@@ -6573,7 +6573,7 @@ marauder:
     gear: any
     mp: 5
     label: Reckless Swing
-    description: Hits one enemy for slashing damage equal to 220% of your basic blow. You take 20% more damage for 1 turn. Needs a martial weapon or a ranged weapon. Costs 5 mana.
+    description: Hits one enemy for slashing damage equal to 220% of your basic attack. You take 20% more damage for 1 turn. Needs a martial weapon or a ranged weapon. Costs 5 mana.
     ability: reckless_swing
     action: reckless_swing
 shieldwall:
@@ -6595,7 +6595,7 @@ shieldwall:
     gear: shield
     mp: 4
     label: Shieldwall Bash
-    description: Hits one enemy for bludgeoning damage equal to 120% of your basic blow. The target is slowed for 2 turns. Needs a shield. Costs 4 mana.
+    description: Hits one enemy for bludgeoning damage equal to 120% of your basic attack. The target is slowed for 2 turns. Needs a shield. Costs 4 mana.
     ability: shieldwall_bash
     action: shieldwall_bash
     requires_weapon: []
@@ -6607,7 +6607,7 @@ shieldwall:
     gear: any
     mp: 0
     label: Cover
-    description: 25% chance to take a blow aimed at an ally.
+    description: 25% chance to take an attack aimed at an ally.
     effect:
       cover_chance: 0.25
   bulwark_charge:
@@ -6617,7 +6617,7 @@ shieldwall:
     gear: shield
     mp: 5
     label: Bulwark Charge
-    description: Hits one enemy for bludgeoning damage equal to 130% of your basic blow. Every enemy targets you for 2 turns. Needs a shield. Costs 5 mana.
+    description: Hits one enemy for bludgeoning damage equal to 130% of your basic attack. Every enemy targets you for 2 turns. Needs a shield. Costs 5 mana.
     ability: bulwark_charge
     action: bulwark_charge
     requires_weapon: []
@@ -6662,7 +6662,7 @@ warlord_of_blades:
     gear: any
     mp: 5
     label: Warlord's Cleave
-    description: Hits one enemy and the enemy beside it for slashing damage equal to 180% of your basic blow each. Needs a medium weapon. Costs 5 mana.
+    description: Hits one enemy and the enemy beside it for slashing damage equal to 180% of your basic attack each. Needs a medium weapon. Costs 5 mana.
     ability: warlords_cleave
     action: warlords_cleave
   battle_commander:
@@ -6705,7 +6705,7 @@ warlord_of_blades:
     gear: any
     mp: 6
     label: Press the Attack
-    description: Hits one enemy for slashing damage equal to 130% of your basic blow. The next ally to act deals 20% more damage. Needs a medium weapon. Costs 6 mana.
+    description: Hits one enemy for slashing damage equal to 130% of your basic attack. The next ally to act deals 20% more damage. Needs a medium weapon. Costs 6 mana.
     ability: press_the_attack
     action: press_the_attack
   warlords_storm:
@@ -6715,7 +6715,7 @@ warlord_of_blades:
     gear: any
     mp: 30
     label: Warlord's Storm
-    description: Hits all enemies for slashing damage equal to 150% of your basic blow. All allies get +10% attack with skills for 2 turns. Needs a medium weapon. Costs 30 mana.
+    description: Hits all enemies for slashing damage equal to 150% of your basic attack. All allies get +10% attack with skills for 2 turns. Needs a medium weapon. Costs 30 mana.
     ability: warlords_storm
     action: warlords_storm
 blade_dancer:
@@ -6738,7 +6738,7 @@ blade_dancer:
     gear: any
     mp: 3
     label: Twin Cuts
-    description: Hits one enemy twice for slashing damage equal to 70% of your basic blow each time. Needs a light weapon. Costs 3 mana.
+    description: Hits one enemy twice for slashing damage equal to 70% of your basic attack each time. Needs a light weapon. Costs 3 mana.
     ability: twin_cuts
     action: twin_cuts
   light_feet:
@@ -6759,7 +6759,7 @@ blade_dancer:
     gear: any
     mp: 5
     label: Dancing Blades
-    description: Hits enemies at random 3 times for slashing damage equal to 50% of your basic blow each time. Needs a light weapon. Costs 5 mana.
+    description: Hits enemies at random 3 times for slashing damage equal to 50% of your basic attack each time. Needs a light weapon. Costs 5 mana.
     ability: dancing_blades
     action: dancing_blades
   momentum:
@@ -6770,7 +6770,7 @@ blade_dancer:
     gear: any
     mp: 0
     label: Momentum
-    description: Each skill used in a row gives +5% attack with skills, up to 25%. A plain blow ends the run.
+    description: Each skill used in a row gives +5% attack with skills, up to 25%. A plain attack ends the run.
     effect:
       attack: 0.05
     applies_to: [skill]
@@ -6807,7 +6807,7 @@ warbreaker:
     gear: any
     mp: 4
     label: Crushing Blow
-    description: Hits one enemy for bludgeoning damage equal to 200% of your basic blow, with -15% hit chance. Needs a heavy weapon. Costs 4 mana.
+    description: Hits one enemy for bludgeoning damage equal to 200% of your basic attack, with -15% hit chance. Needs a heavy weapon. Costs 4 mana.
     ability: crushing_blow
     action: crushing_blow
   unstoppable:
@@ -6828,7 +6828,7 @@ warbreaker:
     gear: any
     mp: 5
     label: Sunder
-    description: Hits one enemy for slashing damage equal to 130% of your basic blow. The target's armour is 25% lower for 3 turns. Needs a heavy weapon. Costs 5 mana.
+    description: Hits one enemy for slashing damage equal to 130% of your basic attack. The target's armour is 25% lower for 3 turns. Needs a heavy weapon. Costs 5 mana.
     ability: sunder
     action: sunder
   brute_force:
@@ -6850,7 +6850,7 @@ warbreaker:
     gear: any
     mp: 7
     label: Earthsplitter
-    description: Hits all enemies for bludgeoning damage equal to 120% of your basic blow. Each enemy hit has a 25% chance to be stunned for 1 turn. Needs a heavy weapon. Costs 7 mana.
+    description: Hits all enemies for bludgeoning damage equal to 120% of your basic attack. Each enemy hit has a 25% chance to be stunned for 1 turn. Needs a heavy weapon. Costs 7 mana.
     ability: earthsplitter
     action: earthsplitter
 sword_saint:
@@ -6872,7 +6872,7 @@ sword_saint:
     gear: any
     mp: 4
     label: Flash Step
-    description: Hits one enemy for slashing damage equal to 150% of your basic blow. You act first next turn. Needs a light weapon. Costs 4 mana.
+    description: Hits one enemy for slashing damage equal to 150% of your basic attack. You act first next turn. Needs a light weapon. Costs 4 mana.
     ability: flash_step
     action: flash_step
   untouchable:
@@ -6883,7 +6883,7 @@ sword_saint:
     gear: any
     mp: 0
     label: Untouchable
-    description: +12% dodge. Each blow you dodge gives your next skill +10% attack, up to 50%.
+    description: +12% dodge. Each attack you dodge gives your next skill +10% attack, up to 50%.
     effect:
       dodge: 0.12
     stack: {clear: skill, dodge: 1, max: 5, name: untouchable}
@@ -6907,7 +6907,7 @@ sword_saint:
     gear: any
     mp: 8
     label: Petal Storm
-    description: Hits enemies at random 5 times for slashing damage equal to 40% of your basic blow each time. Needs a light weapon. Costs 8 mana.
+    description: Hits enemies at random 5 times for slashing damage equal to 40% of your basic attack each time. Needs a light weapon. Costs 8 mana.
     ability: petal_storm
     action: petal_storm
   blade_harmony:
@@ -6927,7 +6927,7 @@ sword_saint:
     gear: any
     mp: 30
     label: Thousand Cuts
-    description: Hits one enemy 10 times for slashing damage equal to 50% of your basic blow each time. Needs a light weapon. Costs 30 mana.
+    description: Hits one enemy 10 times for slashing damage equal to 50% of your basic attack each time. Needs a light weapon. Costs 30 mana.
     ability: thousand_cuts
     action: thousand_cuts
 dreadnought:
@@ -6950,7 +6950,7 @@ dreadnought:
     gear: any
     mp: 5
     label: Ruin
-    description: Hits one enemy for bludgeoning damage equal to 250% of your basic blow, with -15% hit chance. Needs a heavy weapon. Costs 5 mana.
+    description: Hits one enemy for bludgeoning damage equal to 250% of your basic attack, with -15% hit chance. Needs a heavy weapon. Costs 5 mana.
     ability: ruin
     action: ruin
   armour_breaker:
@@ -6982,7 +6982,7 @@ dreadnought:
     gear: any
     mp: 8
     label: Shatter Guard
-    description: Hits one enemy for bludgeoning damage equal to 150% of your basic blow, after removing its shield, haste, regenerate, guard and every attack, armour, ward, dodge, hit, crit, block and resist bonus. Needs a heavy weapon. Costs 8 mana.
+    description: Hits one enemy for bludgeoning damage equal to 150% of your basic attack, after removing its shield, haste, regenerate, guard and every attack, armour, ward, dodge, hit, crit, block and resist bonus. Needs a heavy weapon. Costs 8 mana.
     ability: shatter_guard
     action: shatter_guard
   wrath:
@@ -7002,7 +7002,7 @@ dreadnought:
     gear: any
     mp: 30
     label: World Breaker
-    description: Hits one enemy for bludgeoning damage equal to 400% of your basic blow, and every other enemy for 100%. Each enemy hit is stunned for 1 turn. Needs a heavy weapon. Costs 30 mana.
+    description: Hits one enemy for bludgeoning damage equal to 400% of your basic attack, and every other enemy for 100%. Each enemy hit is stunned for 1 turn. Needs a heavy weapon. Costs 30 mana.
     ability: world_breaker
     action: world_breaker
 titan:
@@ -7024,7 +7024,7 @@ titan:
     gear: any
     mp: 5
     label: Titan's Crush
-    description: Hits one enemy for bludgeoning damage equal to 150% of your basic blow. Spends all Combo, and does 40% more for each Combo spent. If it spent 5 Combo, the target is stunned for 1 turn. Costs 5 mana.
+    description: Hits one enemy for bludgeoning damage equal to 150% of your basic attack. Spends all Combo, and does 40% more for each Combo spent. If it spent 5 Combo, the target is stunned for 1 turn. Costs 5 mana.
     ability: titans_crush
     action: titans_crush
   earthshaker:
@@ -7056,7 +7056,7 @@ titan:
     gear: any
     mp: 8
     label: Seismic Slam
-    description: Hits all enemies for bludgeoning damage equal to 120% of your basic blow. Each is slowed for 2 turns. Costs 8 mana.
+    description: Hits all enemies for bludgeoning damage equal to 120% of your basic attack. Each is slowed for 2 turns. Costs 8 mana.
     ability: seismic_slam
     action: seismic_slam
   stone_body:
@@ -7076,7 +7076,7 @@ titan:
     gear: any
     mp: 30
     label: Titan's Fall
-    description: Hits all enemies for bludgeoning damage equal to 200% of your basic blow. Spends all Combo, and does 50% more for each Combo spent. Costs 30 mana.
+    description: Hits all enemies for bludgeoning damage equal to 200% of your basic attack. Spends all Combo, and does 50% more for each Combo spent. Costs 30 mana.
     ability: titans_fall
     action: titans_fall
 archer:
@@ -7088,7 +7088,7 @@ archer:
     gear: any
     mp: 0
     label: Archer's Eye
-    description: +5% hit with ranged blows.
+    description: +5% hit with ranged attacks.
     effect:
       hit: 0.05
     delivery: [ranged]
@@ -7100,7 +7100,7 @@ archer:
     gear: any
     mp: 3
     label: Power Shot
-    description: Hits one enemy for piercing damage equal to 150% of your basic blow. Needs a shortbow or a longbow. Costs 3 mana.
+    description: Hits one enemy for piercing damage equal to 150% of your basic attack. Needs a shortbow or a longbow. Costs 3 mana.
     ability: power_shot
     action: power_shot
   crippling_shot:
@@ -7110,7 +7110,7 @@ archer:
     gear: any
     mp: 3
     label: Crippling Shot
-    description: Hits one enemy for piercing damage equal to 90% of your basic blow. The target is slowed for 2 turns. Needs a shortbow or a longbow. Costs 3 mana.
+    description: Hits one enemy for piercing damage equal to 90% of your basic attack. The target is slowed for 2 turns. Needs a shortbow or a longbow. Costs 3 mana.
     ability: crippling_shot
     action: crippling_shot
   keep_distance:
@@ -7121,7 +7121,7 @@ archer:
     gear: any
     mp: 0
     label: Keep Distance
-    description: You take 10% less damage from melee blows while an ally stands in the front row.
+    description: You take 10% less damage from melee attacks while an ally stands in the front row.
     effect:
       resist: 0.1
     delivery: [melee]
@@ -7133,7 +7133,7 @@ archer:
     gear: any
     mp: 4
     label: Double Shot
-    description: Hits one enemy 2 times for piercing damage equal to 70% of your basic blow each time. Needs a shortbow or a longbow. Costs 4 mana.
+    description: Hits one enemy 2 times for piercing damage equal to 70% of your basic attack each time. Needs a shortbow or a longbow. Costs 4 mana.
     ability: double_shot
     action: double_shot
   quick_draw:
@@ -7156,7 +7156,7 @@ archer:
     gear: any
     mp: 4
     label: Tether Shot
-    description: Hits one enemy for piercing damage equal to 80% of your basic blow. The target is rooted for 2 turns. Needs a shortbow or a longbow. Costs 4 mana.
+    description: Hits one enemy for piercing damage equal to 80% of your basic attack. The target is rooted for 2 turns. Needs a shortbow or a longbow. Costs 4 mana.
     ability: tether_shot
     action: tether_shot
   covering_fire:
@@ -7166,7 +7166,7 @@ archer:
     gear: any
     mp: 5
     label: Covering Fire
-    description: For 2 turns, an enemy that attacks an ally in the front row is shot by you for 40% of your basic blow. Costs 5 mana.
+    description: For 2 turns, an enemy that attacks an ally in the front row is shot by you for 40% of your basic attack. Costs 5 mana.
     ability: covering_fire
     action: covering_fire
 sharpshooter:
@@ -7190,7 +7190,7 @@ sharpshooter:
     gear: any
     mp: 4
     label: Called Shot
-    description: Hits one enemy for piercing damage equal to 180% of your basic blow. It cannot be dodged. Needs a shortbow or a longbow. Costs 4 mana.
+    description: Hits one enemy for piercing damage equal to 180% of your basic attack. It cannot be dodged. Needs a shortbow or a longbow. Costs 4 mana.
     ability: called_shot
     action: called_shot
   weak_spot:
@@ -7211,7 +7211,7 @@ sharpshooter:
     gear: any
     mp: 4
     label: Headshot
-    description: Hits one enemy for piercing damage equal to 140% of your basic blow. On a critical blow, the target is stunned for 1 turn. Needs a shortbow or a longbow. Costs 4 mana.
+    description: Hits one enemy for piercing damage equal to 140% of your basic attack. On a critical attack, the target is stunned for 1 turn. Needs a shortbow or a longbow. Costs 4 mana.
     ability: headshot
     action: headshot
   focus:
@@ -7222,7 +7222,7 @@ sharpshooter:
     gear: any
     mp: 0
     label: Focus
-    description: Each blow in a row you land on the same enemy adds 10% to your next ranged skill on it, up to 30%.
+    description: Each attack in a row you land on the same enemy adds 10% to your next ranged skill on it, up to 30%.
     effect:
       focus_shot: 0.1
   hawks_gaze:
@@ -7256,7 +7256,7 @@ warbow:
     gear: any
     mp: 5
     label: Arrow Hail
-    description: Hits all enemies for piercing damage equal to 70% of your basic blow. Needs a longbow. Costs 5 mana.
+    description: Hits all enemies for piercing damage equal to 70% of your basic attack. Needs a longbow. Costs 5 mana.
     ability: arrow_hail
     action: arrow_hail
   broad_arrows:
@@ -7279,7 +7279,7 @@ warbow:
     gear: any
     mp: 6
     label: Fire Arrows
-    description: Hits all enemies for fire damage equal to 80% of your basic blow. Each is burned for 2 turns. Needs a longbow. Costs 6 mana.
+    description: Hits all enemies for fire damage equal to 80% of your basic attack. Each is burned for 2 turns. Needs a longbow. Costs 6 mana.
     ability: fire_arrows
     action: fire_arrows
   barrage:
@@ -7300,7 +7300,7 @@ warbow:
     gear: any
     mp: 7
     label: Suppressing Fire
-    description: Hits all enemies for piercing damage equal to 60% of your basic blow. Each acts later for 1 turn. Needs a longbow. Costs 7 mana.
+    description: Hits all enemies for piercing damage equal to 60% of your basic attack. Each acts later for 1 turn. Needs a longbow. Costs 7 mana.
     ability: suppressing_fire
     action: suppressing_fire
 marksman:
@@ -7324,7 +7324,7 @@ marksman:
     gear: any
     mp: 4
     label: Kill Shot
-    description: Hits one enemy for piercing damage equal to 200% of your basic blow. 300% against an enemy below 30% of its hit points. Needs a shortbow or a longbow. Costs 4 mana.
+    description: Hits one enemy for piercing damage equal to 200% of your basic attack. 300% against an enemy below 30% of its hit points. Needs a shortbow or a longbow. Costs 4 mana.
     ability: kill_shot
     action: kill_shot
   patient_aim:
@@ -7335,7 +7335,7 @@ marksman:
     gear: any
     mp: 0
     label: Patient Aim
-    description: If you made no attack on your last turn, your next ranged skill is a critical blow.
+    description: If you made no attack on your last turn, your next ranged skill is a critical attack.
     effect:
       patient_aim: 1
   armour_seeker:
@@ -7376,7 +7376,7 @@ marksman:
     gear: any
     mp: 30
     label: Perfect Shot
-    description: Hits one enemy for piercing damage equal to 600% of your basic blow. It is always a critical blow. Needs a shortbow or a longbow. Costs 30 mana.
+    description: Hits one enemy for piercing damage equal to 600% of your basic attack. It is always a critical attack. Needs a shortbow or a longbow. Costs 30 mana.
     ability: perfect_shot
     action: perfect_shot
 arrowstorm:
@@ -7398,7 +7398,7 @@ arrowstorm:
     gear: any
     mp: 6
     label: Storm of Arrows
-    description: Hits all enemies for piercing damage equal to 100% of your basic blow. Needs a longbow. Costs 6 mana.
+    description: Hits all enemies for piercing damage equal to 100% of your basic attack. Needs a longbow. Costs 6 mana.
     ability: storm_of_arrows
     action: storm_of_arrows
   saturation:
@@ -7436,7 +7436,7 @@ arrowstorm:
     gear: any
     mp: 8
     label: Burning Rain
-    description: Hits all enemies for fire damage equal to 90% of your basic blow. Each is burned for 2 turns and slowed for 2 turns. Needs a longbow. Costs 8 mana.
+    description: Hits all enemies for fire damage equal to 90% of your basic attack. Each is burned for 2 turns and slowed for 2 turns. Needs a longbow. Costs 8 mana.
     ability: burning_rain
     action: burning_rain
   hail_of_steel:
@@ -7456,7 +7456,7 @@ arrowstorm:
     gear: any
     mp: 30
     label: Blot Out the Sun
-    description: Hits all enemies for piercing damage equal to 80% of your basic blow. It cannot be dodged. It strikes every enemy again at the start of each of your next 2 turns. Needs a longbow. Costs 30 mana.
+    description: Hits all enemies for piercing damage equal to 80% of your basic attack. It cannot be dodged. It strikes every enemy again at the start of each of your next 2 turns. Needs a longbow. Costs 30 mana.
     ability: blot_out_the_sun
     action: blot_out_the_sun
 martial_artist:
@@ -7479,7 +7479,7 @@ martial_artist:
     gear: any
     mp: 3
     label: Flurry of Blows
-    description: Hits one enemy 3 times for bludgeoning damage equal to 40% of your basic blow each time. +1 Combo for each blow that lands. Costs 3 mana.
+    description: Hits one enemy 3 times for bludgeoning damage equal to 40% of your basic attack each time. +1 Combo for each attack that lands. Costs 3 mana.
     ability: flurry_of_blows
     action: flurry_of_blows
   inner_focus:
@@ -7499,7 +7499,7 @@ martial_artist:
     gear: any
     mp: 3
     label: Pressure Point
-    description: Hits one enemy for bludgeoning damage equal to 90% of your basic blow. The target is silenced for 1 turn. +1 Combo. Costs 3 mana.
+    description: Hits one enemy for bludgeoning damage equal to 90% of your basic attack. The target is silenced for 1 turn. +1 Combo. Costs 3 mana.
     ability: pressure_point
     action: pressure_point
   counter_stance:
@@ -7510,7 +7510,7 @@ martial_artist:
     gear: any
     mp: 0
     label: Counter Stance
-    description: You strike back at 70% of your basic blow when the first melee blow each turn lands on you or is dodged.
+    description: You strike back at 70% of your basic attack when the first melee attack each turn lands on you or is dodged.
     effect:
       counter_hit: 0.7
       counter_dodge: 0.7
@@ -7521,7 +7521,7 @@ martial_artist:
     gear: any
     mp: 7
     label: Hundred Fists
-    description: Hits one enemy 6 times for bludgeoning damage equal to 30% of your basic blow each time. Spends all Combo, and each blow does 5% more for each Combo spent. Costs 7 mana.
+    description: Hits one enemy 6 times for bludgeoning damage equal to 30% of your basic attack each time. Spends all Combo, and each attack does 5% more for each Combo spent. Costs 7 mana.
     ability: hundred_fists
     action: hundred_fists
 grandmaster:
@@ -7544,7 +7544,7 @@ grandmaster:
     gear: any
     mp: 4
     label: Palm Strike
-    description: Hits one enemy for bludgeoning damage equal to 150% of your basic blow. It ignores the target's armour. Spends all Combo, and does 30% more for each Combo spent. Costs 4 mana.
+    description: Hits one enemy for bludgeoning damage equal to 150% of your basic attack. It ignores the target's armour. Spends all Combo, and does 30% more for each Combo spent. Costs 4 mana.
     ability: palm_strike
     action: palm_strike
   way_of_the_fist:
@@ -7566,7 +7566,7 @@ grandmaster:
     gear: any
     mp: 0
     label: Still Water
-    description: You gain one Combo each time you dodge a blow.
+    description: You gain one Combo each time you dodge an attack.
     stack: {dodge: 1, max: 5, name: combo}
   stunning_fist:
     class: grandmaster
@@ -7575,7 +7575,7 @@ grandmaster:
     gear: any
     mp: 5
     label: Stunning Fist
-    description: Hits one enemy for bludgeoning damage equal to 100% of your basic blow. The target is stunned for 1 turn. Costs 5 mana.
+    description: Hits one enemy for bludgeoning damage equal to 100% of your basic attack. The target is stunned for 1 turn. Costs 5 mana.
     ability: stunning_fist
     action: stunning_fist
   ki_surge:
@@ -7595,7 +7595,7 @@ grandmaster:
     gear: any
     mp: 30
     label: Thousand Palms
-    description: Hits one enemy 10 times for bludgeoning damage equal to 40% of your basic blow each time. Spends all Combo, and each blow does 10% more for each Combo spent. Costs 30 mana.
+    description: Hits one enemy 10 times for bludgeoning damage equal to 40% of your basic attack each time. Spends all Combo, and each attack does 10% more for each Combo spent. Costs 30 mana.
     ability: thousand_palms
     action: thousand_palms
 shadow_lord:
@@ -7618,7 +7618,7 @@ shadow_lord:
     gear: any
     mp: 4
     label: Shadow Strike
-    description: Hits one enemy for piercing damage equal to 180% of your basic blow. If you are hidden, the target bleeds for 3 damage a turn for 2 turns. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 4 mana.
+    description: Hits one enemy for piercing damage equal to 180% of your basic attack. If you are hidden, the target bleeds for 3 damage a turn for 2 turns. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 4 mana.
     ability: shadow_strike
     action: shadow_strike
   death_in_the_dark:
@@ -7652,7 +7652,7 @@ shadow_lord:
     gear: any
     mp: 8
     label: Smoke Veil
-    description: For 1 turn, or until they attack, no single-target blow can be aimed at your allies. Costs 8 mana.
+    description: For 1 turn, or until they attack, no single-target attack can be aimed at your allies. Costs 8 mana.
     ability: smoke_veil
     action: smoke_veil
   shadow_dance:
@@ -7662,7 +7662,7 @@ shadow_lord:
     gear: any
     mp: 8
     label: Shadow Dance
-    description: Hits enemies at random 3 times for piercing damage equal to 80% of your basic blow each time. Each blow counts as struck from hiding. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 8 mana.
+    description: Hits enemies at random 3 times for piercing damage equal to 80% of your basic attack each time. Each attack counts as struck from hiding. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 8 mana.
     ability: shadow_dance
     action: shadow_dance
   death_mark:
@@ -7672,7 +7672,7 @@ shadow_lord:
     gear: any
     mp: 30
     label: Death Mark
-    description: Hits one enemy for piercing damage equal to 300% of your basic blow. An enemy below 25% of its hit points is killed instead. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 30 mana.
+    description: Hits one enemy for piercing damage equal to 300% of your basic attack. An enemy below 25% of its hit points is killed instead. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 30 mana.
     ability: death_mark
     action: death_mark
 ranger:
@@ -7684,7 +7684,7 @@ ranger:
     gear: any
     mp: 0
     label: Steady Aim
-    description: +8% hit with ranged blows.
+    description: +8% hit with ranged attacks.
     effect:
       hit: 0.08
     delivery: [ranged]
@@ -7695,7 +7695,7 @@ ranger:
     gear: any
     mp: 3
     label: Aimed Shot
-    description: Hits one enemy for piercing damage equal to 160% of your basic blow. You act a little later for 2 turns. Needs a ranged weapon. Costs 3 mana.
+    description: Hits one enemy for piercing damage equal to 160% of your basic attack. You act a little later for 2 turns. Needs a ranged weapon. Costs 3 mana.
     ability: aimed_shot
     action: aimed_shot
   hunters_mark:
@@ -7716,7 +7716,7 @@ ranger:
     gear: any
     mp: 4
     label: Pinning Shot
-    description: Hits one enemy for piercing damage equal to 100% of your basic blow. The target is rooted for 2 turns. Needs a ranged weapon. Costs 4 mana.
+    description: Hits one enemy for piercing damage equal to 100% of your basic attack. The target is rooted for 2 turns. Needs a ranged weapon. Costs 4 mana.
     ability: pinning_shot
     action: pinning_shot
   skirmish_shot:
@@ -7737,7 +7737,7 @@ ranger:
     gear: any
     mp: 6
     label: Volley
-    description: Hits all enemies for piercing damage equal to 70% of your basic blow. Needs a ranged weapon. Costs 6 mana.
+    description: Hits all enemies for piercing damage equal to 70% of your basic attack. Needs a ranged weapon. Costs 6 mana.
     ability: volley
     action: volley
 blade_virtuoso:
@@ -7749,7 +7749,7 @@ blade_virtuoso:
     gear: any
     mp: 0
     label: Virtuoso's Poise
-    description: +10% dodge against melee blows and +10% hit with melee blows.
+    description: +10% dodge against melee attacks and +10% hit with melee attacks.
     effect:
       dodge: 0.1
       hit: 0.1
@@ -7761,7 +7761,7 @@ blade_virtuoso:
     gear: any
     mp: 4
     label: Perfect Thrust
-    description: Hits one enemy for piercing damage equal to 170% of your basic blow. It cannot be dodged, blocked or countered. Needs a light weapon or an off-hand weapon. Costs 4 mana.
+    description: Hits one enemy for piercing damage equal to 170% of your basic attack. It cannot be dodged, blocked or countered. Needs a light weapon or an off-hand weapon. Costs 4 mana.
     ability: perfect_thrust
     action: perfect_thrust
   riposte_perfected:
@@ -7772,7 +7772,7 @@ blade_virtuoso:
     gear: any
     mp: 0
     label: Riposte Perfected
-    description: Your counters deal at least 120% of your basic blow and can be critical blows.
+    description: Your counters deal at least 120% of your basic attack and can be critical attacks.
     effect:
       counter_floor: 1.2
   read_the_blade:
@@ -7793,7 +7793,7 @@ blade_virtuoso:
     gear: any
     mp: 4
     label: Disarm
-    description: Hits one enemy for piercing damage equal to 100% of your basic blow. The target deals 30% less damage for 2 turns. Needs a light weapon or an off-hand weapon. Costs 4 mana.
+    description: Hits one enemy for piercing damage equal to 100% of your basic attack. The target deals 30% less damage for 2 turns. Needs a light weapon or an off-hand weapon. Costs 4 mana.
     ability: disarm
     action: disarm
   bladework:
@@ -7803,7 +7803,7 @@ blade_virtuoso:
     gear: any
     mp: 5
     label: Bladework
-    description: For 2 turns, you counter every melee blow aimed at you for 100% of your basic blow. Costs 5 mana.
+    description: For 2 turns, you counter every melee attack aimed at you for 100% of your basic attack. Costs 5 mana.
     ability: bladework
     action: bladework
   perfect_duel:
@@ -7837,7 +7837,7 @@ deadeye:
     gear: any
     mp: 4
     label: Piercing Arrow
-    description: Hits one enemy for piercing damage equal to 150% of your basic blow. It ignores the target's armour and also hits the enemy beside it. Needs a ranged weapon. Costs 4 mana.
+    description: Hits one enemy for piercing damage equal to 150% of your basic attack. It ignores the target's armour and also hits the enemy beside it. Needs a ranged weapon. Costs 4 mana.
     ability: piercing_arrow
     action: piercing_arrow
   patient_hunter:
@@ -7869,7 +7869,7 @@ deadeye:
     gear: any
     mp: 7
     label: Rain of Arrows
-    description: Hits all enemies for piercing damage equal to 90% of your basic blow. Each is slowed for 2 turns. Needs a ranged weapon. Costs 7 mana.
+    description: Hits all enemies for piercing damage equal to 90% of your basic attack. Each is slowed for 2 turns. Needs a ranged weapon. Costs 7 mana.
     ability: rain_of_arrows
     action: rain_of_arrows
   steady_breath:
@@ -7879,7 +7879,7 @@ deadeye:
     gear: any
     mp: 6
     label: Steady Breath
-    description: For 3 turns, every ranged skill you use is a critical blow. Costs 6 mana.
+    description: For 3 turns, every ranged skill you use is a critical attack. Costs 6 mana.
     ability: steady_breath
     action: steady_breath
   one_shot:
@@ -7889,7 +7889,7 @@ deadeye:
     gear: any
     mp: 30
     label: One Shot
-    description: Hits one enemy for piercing damage equal to 500% of your basic blow. It cannot miss. Needs a ranged weapon. Costs 30 mana.
+    description: Hits one enemy for piercing damage equal to 500% of your basic attack. It cannot miss. Needs a ranged weapon. Costs 30 mana.
     ability: one_shot
     action: one_shot
 bastion:
@@ -7912,7 +7912,7 @@ bastion:
     gear: shield
     mp: 5
     label: Bastion Crush
-    description: Hits one enemy for bludgeoning damage equal to 150% of your basic blow. The target is stunned for 1 turn. Needs a shield. Costs 5 mana.
+    description: Hits one enemy for bludgeoning damage equal to 150% of your basic attack. The target is stunned for 1 turn. Needs a shield. Costs 5 mana.
     ability: bastion_crush
     action: bastion_crush
     requires_weapon: []
@@ -7924,7 +7924,7 @@ bastion:
     gear: any
     mp: 0
     label: Aegis
-    description: Your blocks also stop blows aimed at the ally beside you.
+    description: Your blocks also stop attacks aimed at the ally beside you.
     effect:
       block_ally: 1.0
   last_stand:
@@ -7965,7 +7965,7 @@ bastion:
     gear: shield
     mp: 30
     label: Unbreakable Wall
-    description: For 3 turns, you take every blow aimed at an ally, and your block chance is doubled. Needs a shield. Costs 30 mana.
+    description: For 3 turns, you take every attack aimed at an ally, and your block chance is doubled. Needs a shield. Costs 30 mana.
     ability: unbreakable_wall
     action: unbreakable_wall
     requires_weapon: []
@@ -7989,7 +7989,7 @@ dragoon:
     gear: polearm
     mp: 4
     label: Jump
-    description: You leap out of reach for 1 turn, then land on one enemy for piercing damage equal to 250% of your basic blow. Needs a polearm or a spear. Costs 4 mana.
+    description: You leap out of reach for 1 turn, then land on one enemy for piercing damage equal to 250% of your basic attack. Needs a polearm or a spear. Costs 4 mana.
     ability: jump
     action: jump
     requires_weapon: []
@@ -8023,7 +8023,7 @@ dragoon:
     gear: polearm
     mp: 5
     label: Lance Charge
-    description: Hits one enemy for piercing damage equal to 180% of your basic blow. You act first next turn. Needs a polearm or a spear. Costs 5 mana.
+    description: Hits one enemy for piercing damage equal to 180% of your basic attack. You act first next turn. Needs a polearm or a spear. Costs 5 mana.
     ability: lance_charge
     action: lance_charge
     requires_weapon: []
@@ -8034,7 +8034,7 @@ dragoon:
     gear: polearm
     mp: 8
     label: Dragon Dive
-    description: You leap out of reach for 1 turn, then land on all enemies for piercing damage equal to 150% of your basic blow each. Needs a polearm or a spear. Costs 8 mana.
+    description: You leap out of reach for 1 turn, then land on all enemies for piercing damage equal to 150% of your basic attack each. Needs a polearm or a spear. Costs 8 mana.
     ability: dragon_dive
     action: dragon_dive
     requires_weapon: []
@@ -8045,7 +8045,7 @@ dragoon:
     gear: polearm
     mp: 30
     label: Dragonfall
-    description: You leap out of reach for 2 turns, then land on one enemy for piercing damage equal to 500% of your basic blow, and on every other enemy for 150%. Needs a polearm or a spear. Costs 30 mana.
+    description: You leap out of reach for 2 turns, then land on one enemy for piercing damage equal to 500% of your basic attack, and on every other enemy for 150%. Needs a polearm or a spear. Costs 30 mana.
     ability: dragonfall
     action: dragonfall
     requires_weapon: []
@@ -8067,7 +8067,7 @@ ravager:
     gear: any
     mp: 5
     label: Ravaging Strike
-    description: Hits one enemy for slashing damage equal to 200% of your basic blow. 5% more for each Bloodlust you hold. Needs a martial weapon or a ranged weapon. Costs 5 mana.
+    description: Hits one enemy for slashing damage equal to 200% of your basic attack. 5% more for each Bloodlust you hold. Needs a martial weapon or a ranged weapon. Costs 5 mana.
     ability: ravaging_strike
     action: ravaging_strike
   killing_spree:
@@ -8101,7 +8101,7 @@ ravager:
     gear: any
     mp: 8
     label: Carnage
-    description: Hits all enemies for slashing damage equal to 120% of your basic blow. +1 Bloodlust for each enemy it hits. Needs a martial weapon or a ranged weapon. Costs 8 mana.
+    description: Hits all enemies for slashing damage equal to 120% of your basic attack. +1 Bloodlust for each enemy it hits. Needs a martial weapon or a ranged weapon. Costs 8 mana.
     ability: carnage
     action: carnage
   blood_rage:
@@ -8121,7 +8121,7 @@ ravager:
     gear: any
     mp: 30
     label: Red Harvest
-    description: Hits all enemies for slashing damage equal to 150% of your basic blow. You heal for 25% of the damage dealt. Needs a martial weapon or a ranged weapon. Costs 30 mana.
+    description: Hits all enemies for slashing damage equal to 150% of your basic attack. You heal for 25% of the damage dealt. Needs a martial weapon or a ranged weapon. Costs 30 mana.
     ability: red_harvest
     action: red_harvest
 vanguard:
@@ -8144,7 +8144,7 @@ vanguard:
     gear: shield
     mp: 4
     label: Shield Charge
-    description: Hits one enemy for bludgeoning damage equal to 140% of your basic blow. You act first next turn. Needs a shield. Costs 4 mana.
+    description: Hits one enemy for bludgeoning damage equal to 140% of your basic attack. You act first next turn. Needs a shield. Costs 4 mana.
     ability: shield_charge
     action: shield_charge
     requires_weapon: []
@@ -8166,7 +8166,7 @@ vanguard:
     gear: shield
     mp: 4
     label: Shield Slam
-    description: Hits one enemy for bludgeoning damage equal to 110% of your basic blow. The target is stunned for 1 turn. Needs a shield. Costs 4 mana.
+    description: Hits one enemy for bludgeoning damage equal to 110% of your basic attack. The target is stunned for 1 turn. Needs a shield. Costs 4 mana.
     ability: shield_slam
     action: shield_slam
     requires_weapon: []
@@ -8190,7 +8190,7 @@ vanguard:
     gear: shield
     mp: 5
     label: Breakthrough
-    description: Hits one enemy for bludgeoning damage equal to 120% of your basic blow. The target's armour is 25% lower for 3 turns. Needs a shield. Costs 5 mana.
+    description: Hits one enemy for bludgeoning damage equal to 120% of your basic attack. The target's armour is 25% lower for 3 turns. Needs a shield. Costs 5 mana.
     ability: breakthrough
     action: breakthrough
     requires_weapon: []
@@ -8214,7 +8214,7 @@ lord_of_the_line:
     gear: shield
     mp: 5
     label: Ram
-    description: Hits one enemy for bludgeoning damage equal to 180% of your basic blow. The target acts last for 1 turn. Needs a shield. Costs 5 mana.
+    description: Hits one enemy for bludgeoning damage equal to 180% of your basic attack. The target acts last for 1 turn. Needs a shield. Costs 5 mana.
     ability: ram
     action: ram
     requires_weapon: []
@@ -8247,7 +8247,7 @@ lord_of_the_line:
     gear: shield
     mp: 8
     label: Shield Storm
-    description: Hits all enemies for bludgeoning damage equal to 100% of your basic blow. Each is slowed for 2 turns. Needs a shield. Costs 8 mana.
+    description: Hits all enemies for bludgeoning damage equal to 100% of your basic attack. Each is slowed for 2 turns. Needs a shield. Costs 8 mana.
     ability: shield_storm
     action: shield_storm
     requires_weapon: []
@@ -8268,7 +8268,7 @@ lord_of_the_line:
     gear: shield
     mp: 30
     label: Unstoppable Advance
-    description: Hits enemies at random 3 times for bludgeoning damage equal to 150% of your basic blow each time. Each blow stuns its target for 1 turn. Needs a shield. Costs 30 mana.
+    description: Hits enemies at random 3 times for bludgeoning damage equal to 150% of your basic attack each time. Each attack stuns its target for 1 turn. Needs a shield. Costs 30 mana.
     ability: unstoppable_advance
     action: unstoppable_advance
     requires_weapon: []
@@ -8292,7 +8292,7 @@ phalanx_spear:
     gear: any
     mp: 4
     label: Spear Wall Thrust
-    description: Hits one enemy for piercing damage equal to 140% of your basic blow. The target acts later for 1 turn. Needs a spear. Costs 4 mana.
+    description: Hits one enemy for piercing damage equal to 140% of your basic attack. The target acts later for 1 turn. Needs a spear. Costs 4 mana.
     ability: spear_wall_thrust
     action: spear_wall_thrust
   receive_the_charge:
@@ -8303,7 +8303,7 @@ phalanx_spear:
     gear: any
     mp: 0
     label: Receive the Charge
-    description: You strike back at 60% of your basic blow when the first melee blow each turn lands on you.
+    description: You strike back at 60% of your basic attack when the first melee attack each turn lands on you.
     effect:
       counter_hit: 0.6
   locked_shields:
@@ -8324,7 +8324,7 @@ phalanx_spear:
     gear: any
     mp: 0
     label: Unbroken Line
-    description: All allies in the back row take 25% less damage from melee blows while you stand.
+    description: All allies in the back row take 25% less damage from melee attacks while you stand.
     effect:
       back_cover: 0.25
   impaling_thrust:
@@ -8334,7 +8334,7 @@ phalanx_spear:
     gear: any
     mp: 8
     label: Impaling Thrust
-    description: Hits one enemy for piercing damage equal to 180% of your basic blow. The target is rooted for 1 turn. Needs a spear. Costs 8 mana.
+    description: Hits one enemy for piercing damage equal to 180% of your basic attack. The target is rooted for 1 turn. Needs a spear. Costs 8 mana.
     ability: impaling_thrust
     action: impaling_thrust
 phalanx_marshal:
@@ -8357,7 +8357,7 @@ phalanx_marshal:
     gear: any
     mp: 6
     label: Driving Thrust
-    description: Hits one enemy for piercing damage equal to 170% of your basic blow. The target acts last for 1 turn. Needs a spear. Costs 6 mana.
+    description: Hits one enemy for piercing damage equal to 170% of your basic attack. The target acts last for 1 turn. Needs a spear. Costs 6 mana.
     ability: driving_thrust
     action: driving_thrust
   hedge_of_spears:
@@ -8368,7 +8368,7 @@ phalanx_marshal:
     gear: any
     mp: 0
     label: Hedge of Spears
-    description: Your Set strikes every enemy that acts before you, each for 80% of the blow.
+    description: Your Set strikes every enemy that acts before you, each for 80% of the attack.
     effect:
       set_every: 0.8
   unshaken:
@@ -8390,7 +8390,7 @@ phalanx_marshal:
     gear: any
     mp: 10
     label: Javelin Volley
-    description: Hits all enemies, back row included, for piercing damage equal to 90% of your basic blow. Needs a spear. Costs 10 mana.
+    description: Hits all enemies, back row included, for piercing damage equal to 90% of your basic attack. Needs a spear. Costs 10 mana.
     ability: javelin_volley
     action: javelin_volley
   unbreakable_phalanx:
@@ -8400,7 +8400,7 @@ phalanx_marshal:
     gear: any
     mp: 12
     label: Unbreakable Phalanx
-    description: For 2 turns, all allies in the front row strike back at 60% of your basic blow when a melee blow lands on them. Costs 12 mana.
+    description: For 2 turns, all allies in the front row strike back at 60% of your basic attack when a melee attack lands on them. Costs 12 mana.
     ability: unbreakable_phalanx
     action: unbreakable_phalanx
   thousand_spears:
@@ -8410,7 +8410,7 @@ phalanx_marshal:
     gear: any
     mp: 30
     label: Thousand Spears
-    description: You take a stand for 2 turns. Every enemy that acts is struck for piercing damage equal to 200% of your basic blow before it acts. Needs a spear. Costs 30 mana.
+    description: You take a stand for 2 turns. Every enemy that acts is struck for piercing damage equal to 200% of your basic attack before it acts. Needs a spear. Costs 30 mana.
     ability: thousand_spears
     action: thousand_spears
 class_identity:
@@ -9095,7 +9095,7 @@ runeblade:
     gear: any
     mp: 0
     label: Elemental Edge
-    description: Imbued blows and skills deal 15% more damage.
+    description: Imbued attacks and skills deal 15% more damage.
     effect:
       imbue_bonus: 0.15
   rune_guard:
@@ -9138,7 +9138,7 @@ runeblade:
     gear: any
     mp: 3
     label: Cleaving Arc
-    description: Hits one enemy for slashing damage equal to 110% of your basic blow, and every other enemy for 50% of that. Needs a light weapon or a medium weapon. Costs 3 mana.
+    description: Hits one enemy for slashing damage equal to 110% of your basic attack, and every other enemy for 50% of that. Needs a light weapon or a medium weapon. Costs 3 mana.
     ability: cleaving_arc
     action: cleaving_arc
   pommel_break:
@@ -9148,7 +9148,7 @@ runeblade:
     gear: any
     mp: 4
     label: Pommel Break
-    description: Hits one enemy for bludgeoning damage equal to 90% of your basic blow. The target is stunned and loses their next turn. Needs a light weapon or a medium weapon. Costs 4 mana.
+    description: Hits one enemy for bludgeoning damage equal to 90% of your basic attack. The target is stunned and loses their next turn. Needs a light weapon or a medium weapon. Costs 4 mana.
     ability: pommel_break
     action: pommel_break
   bladestorm:
@@ -9158,7 +9158,7 @@ runeblade:
     gear: any
     mp: 7
     label: Bladestorm
-    description: Hits all enemies twice for slashing damage equal to 60% of your basic blow each time. Needs a light weapon or a medium weapon. Costs 7 mana.
+    description: Hits all enemies twice for slashing damage equal to 60% of your basic attack each time. Needs a light weapon or a medium weapon. Costs 7 mana.
     ability: bladestorm
     action: bladestorm
   executioners_cut:
@@ -9168,7 +9168,7 @@ runeblade:
     gear: any
     mp: 6
     label: Executioner's Cut
-    description: Hits one enemy for slashing damage equal to 150% of your basic blow, and 100% more against an enemy below 30% of its hit points. Needs a light weapon or a medium weapon. Costs 6 mana.
+    description: Hits one enemy for slashing damage equal to 150% of your basic attack, and 100% more against an enemy below 30% of its hit points. Needs a light weapon or a medium weapon. Costs 6 mana.
     ability: executioners_cut
     action: executioners_cut
   unbroken_guard:
@@ -9189,6 +9189,6 @@ runeblade:
     gear: any
     mp: 25
     label: Thousand Blades
-    description: Hits all enemies 3 times for slashing damage equal to 80% of your basic blow each time. An imbued blade deals its element instead. Needs a light weapon or a medium weapon. Costs 25 mana.
+    description: Hits all enemies 3 times for slashing damage equal to 80% of your basic attack each time. An imbued blade deals its element instead. Needs a light weapon or a medium weapon. Costs 25 mana.
     ability: thousand_blades
     action: thousand_blades

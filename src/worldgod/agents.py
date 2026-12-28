@@ -219,6 +219,7 @@ def player_menu(world: World, content, person, adventure: bool = False) -> list[
     filtered: `available_actions`, which the autopilot and the CPU score, is not."""
     from . import costs
     hidden = set((content.config.get("menu") or {}).get("adventure_hides") or []) if adventure else set()
+    unlisted = set((content.config.get("menu") or {}).get("unlisted") or [])   # the page's lists skip these (the Equipment screen does them): they stay on the menu
     from .monster_player import allowed_actions
     only = allowed_actions(content, person)   # a player's monster has a short menu of its own; a human has all of them
     entries = []
@@ -257,6 +258,8 @@ def player_menu(world: World, content, person, adventure: bool = False) -> list[
     for entry in entries:
         entry.update(for_entry(world, content, person, entry, memo))  # time, cost, and for a refusal what is missing and the next step
         entry["where"], entry["group"] = costs.where_of(content, entry["action"]), costs.group_of(content, entry["action"])
+        if entry["action"] in unlisted:
+            entry["unlisted"] = True
         if content.actions[entry["action"]].get("target") == "class_to_take":  # the desk is the guild hall, the trainers' hall or the town hall: the kind where this player stands, or where theirs is
             from .reclass import desk_gap
             entry["where"] = desk_gap(world, content, person) or (world.places[person.place].kind if person.place in world.places else entry["where"])

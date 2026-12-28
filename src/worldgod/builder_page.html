@@ -533,7 +533,7 @@
       <ul class="detail-list">
         <li><b>Armour ${num(m.armour)}:</b> takes one point off each physical hit</li>
         <li><b>Ward ${num(m.ward)}:</b> takes one point off each magic hit</li>
-        <li><b>Dodge:</b> ${pct(m.dodge)} chance to avoid a blow that would land</li>
+        <li><b>Dodge:</b> ${pct(m.dodge)} chance to avoid an attack that would land</li>
         <li><b>Resists:</b> ${list(resists)}</li>
         <li><b>On a foe you hit:</b> ${list(onHit)}</li>
         <li><b>When you are struck:</b> the attacker gets ${list(onStruck)}; you get ${list(whenStruck)}</li>
@@ -654,7 +654,7 @@
     return `<p><b>${esc(it.label)}</b> · value ${num(it.value)} → effective ${num(it.effective_value)}</p>
       <ol class="breakdown-steps">${steps}</ol>
       <ul class="lines" style="list-style:none;padding:0;margin:8px 0 0 0">
-        <li><b>Basic blow:</b> ${esc(bb.stat || "–")}${bb.versatile ? " (or DEX, whichever is higher)" : ""} +${num(bb.blow_adds)}</li>${types}${ench}
+        <li><b>Basic attack:</b> ${esc(bb.stat || "–")}${bb.versatile ? " (or DEX, whichever is higher)" : ""} +${num(bb.blow_adds)}</li>${types}${ench}
       </ul>`;
   }
 
@@ -728,7 +728,7 @@
     const blow = bd.basic_blow || {};
     const types = Object.entries(bd.skill_types || {}).map(([t, a]) => `${esc(t)} +${num(a)}`).join(", ");
     return `<b>${num(bd.effective_value)}</b> effective (value ${num(bd.value)})
-      <div class="muted">Blow ${esc(blow.stat || "–")} +${num(blow.blow_adds)}${types ? " · " + types : ""}</div>`;
+      <div class="muted">Attack ${esc(blow.stat || "–")} +${num(blow.blow_adds)}${types ? " · " + types : ""}</div>`;
   }
 
   async function previewCard(card) {

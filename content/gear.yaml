@@ -74,7 +74,7 @@ types:
   dagger: {family: light_martial, slot: right_hand, kind: weapon, hands: 1, scale: 0.8, stat: [STR, DEX], damage: piercing, effect: {crit_chance: 0.1, speed: 1.0}, trait: +10% crit chance; quick (+1 speed)}
   rapier: {family: light_martial, slot: right_hand, kind: weapon, hands: 1, scale: 0.8, stat: [STR, DEX], damage: piercing, effect: {crit_damage: 0.25}, trait: +25% crit damage}
   short_sword: {family: light_martial, slot: right_hand, kind: weapon, hands: 1, scale: 0.8, stat: [STR, DEX], damage: slashing, effect: {hit: 0.05}, trait: +5% to hit}
-  knuckles: {family: light_martial, slot: right_hand, kind: weapon, hands: 1, scale: 0.8, stat: [STR, DEX], damage: bludgeoning, effect: {double_strike: 0.6}, trait: "strikes twice per blow, 60% each"}
+  knuckles: {family: light_martial, slot: right_hand, kind: weapon, hands: 1, scale: 0.8, stat: [STR, DEX], damage: bludgeoning, effect: {double_strike: 0.6}, trait: "strikes twice per attack, 60% each"}
   claws: {family: light_martial, slot: right_hand, kind: weapon, hands: 1, scale: 0.8, stat: [STR, DEX], damage: slashing, effect: {bleed_on_hit: 0.15}, trait: 15% chance to cause bleed}
   whip: {family: light_martial, slot: right_hand, kind: weapon, hands: 1, scale: 0.8, stat: [STR, DEX], damage: slashing, effect: {ignore_guard: 1}, trait: reaches past a guard and a taunt}
   war_fan: {family: light_martial, slot: right_hand, kind: weapon, hands: 1, scale: 0.8, stat: [STR, DEX], damage: slashing, effect: {dodge: 0.05}, trait: +5% dodge}
@@ -90,7 +90,7 @@ types:
 
   # --- heavy martial: two hands, STR -----------------------------------------------------------------------
   greatsword: {family: heavy_martial, slot: right_hand, kind: weapon, hands: 2, scale: 1.2, stat: [STR], damage: slashing, effect: {crit_chance: 0.05}, trait: high damage; +5% crit chance}
-  greataxe: {family: heavy_martial, slot: right_hand, kind: weapon, hands: 2, scale: 1.3, stat: [STR], damage: slashing, effect: {cleave: 0.4}, trait: "cleave: 40% of the blow to a second foe"}
+  greataxe: {family: heavy_martial, slot: right_hand, kind: weapon, hands: 2, scale: 1.3, stat: [STR], damage: slashing, effect: {cleave: 0.4}, trait: "cleave: 40% of the attack to a second foe"}
   maul: {family: heavy_martial, slot: right_hand, kind: weapon, hands: 2, scale: 1.3, stat: [STR], damage: bludgeoning, effect: {stun_on_hit: 0.1}, trait: 10% chance to stun}
   war_scythe: {family: heavy_martial, slot: right_hand, kind: weapon, hands: 2, scale: 1.3, stat: [STR], damage: slashing, effect: {fear_on_hit: 0.1}, trait: 10% chance to cause fear}
 
@@ -109,19 +109,19 @@ types:
   blowgun: {family: ranged, slot: right_hand, kind: weapon, hands: 1, scale: 0.6, delivery: ranged, stat: [DEX], damage: piercing, effect: {poison_on_hit: 0.2}, trait: 20% chance to poison}
 
   # --- off-hand weapons: left hand, STR or DEX (they add a trait, not a blow, except the hatchet) ----------
-  parrying_dagger: {family: offhand, slot: left_hand, kind: weapon, hands: 1, scale: 0.5, stat: [STR, DEX], damage: piercing, effect: {dodge: 0.05, counter_dodge: 0.5}, trait: +5% dodge; strikes back at a blow it makes you dodge}
-  main_gauche: {family: offhand, slot: left_hand, kind: weapon, hands: 1, scale: 0.5, stat: [STR, DEX], damage: piercing, effect: {block: 0.1}, trait: +10% to stop a blow}
-  offhand_hatchet: {family: offhand, slot: left_hand, kind: weapon, hands: 1, scale: 0.6, stat: [STR, DEX], damage: slashing, effect: {offhand_share: 0.3}, trait: adds 30% of its value to your blow}
+  parrying_dagger: {family: offhand, slot: left_hand, kind: weapon, hands: 1, scale: 0.5, stat: [STR, DEX], damage: piercing, effect: {dodge: 0.05, counter_dodge: 0.5}, trait: +5% dodge; strikes back at an attack it makes you dodge}
+  main_gauche: {family: offhand, slot: left_hand, kind: weapon, hands: 1, scale: 0.5, stat: [STR, DEX], damage: piercing, effect: {block: 0.1}, trait: +10% to stop an attack}
+  offhand_hatchet: {family: offhand, slot: left_hand, kind: weapon, hands: 1, scale: 0.6, stat: [STR, DEX], damage: slashing, effect: {offhand_share: 0.3}, trait: adds 30% of its value to your attack}
   sai: {family: offhand, slot: left_hand, kind: weapon, hands: 1, scale: 0.5, stat: [STR, DEX], damage: piercing, effect: {disarm_on_hit: 0.15}, trait: "15% chance to disarm: the foe hits softer for a turn"}
 
   # --- shields: left hand ----------------------------------------------------------------------------------
-  light_shield: {family: shield, slot: left_hand, kind: armor, hands: 1, scale: 0.6, effect: {dodge: 0.03, block: 0.05}, weight: light, names: [buckler, targe], trait: +3% dodge; 5% chance to stop a physical blow}
-  medium_shield: {family: shield, slot: left_hand, kind: armor, hands: 1, scale: 0.8, effect: {block: 0.1}, weight: medium, names: [round shield, heater shield, kite shield], trait: 10% chance to stop a physical blow}
-  heavy_shield: {family: shield, slot: left_hand, kind: armor, hands: 1, scale: 1.0, effect: {block: 0.15, speed: -0.5}, weight: heavy, names: [tower shield, pavise], trait: 15% chance to stop a physical blow; heavy (-0.5 speed)}
+  light_shield: {family: shield, slot: left_hand, kind: armor, hands: 1, scale: 0.6, effect: {dodge: 0.03, block: 0.05}, weight: light, names: [buckler, targe], trait: +3% dodge; 5% chance to stop a physical attack}
+  medium_shield: {family: shield, slot: left_hand, kind: armor, hands: 1, scale: 0.8, effect: {block: 0.1}, weight: medium, names: [round shield, heater shield, kite shield], trait: 10% chance to stop a physical attack}
+  heavy_shield: {family: shield, slot: left_hand, kind: armor, hands: 1, scale: 1.0, effect: {block: 0.15, speed: -0.5}, weight: heavy, names: [tower shield, pavise], trait: 15% chance to stop a physical attack; heavy (-0.5 speed)}
 
   # --- casters' foci. A focus adds its value to the spells of every magical type; the one-handed leave a hand for an off-hand focus ----
   wand: {family: wand_rod, slot: right_hand, kind: focus, hands: 1, scale: 1.0, delivery: ranged, stat: [INT], damage: arcane, names: [wand, rod, scepter], trait: +spell power}
-  ritual_knife: {family: wand_rod, slot: right_hand, kind: focus, hands: 1, scale: 0.9, delivery: ranged, stat: [INT], damage: necrotic, trait: +spell power; its basic blow is necrotic}
+  ritual_knife: {family: wand_rod, slot: right_hand, kind: focus, hands: 1, scale: 0.9, delivery: ranged, stat: [INT], damage: necrotic, trait: +spell power; its basic attack is necrotic}
   quarterstaff: {family: staff, slot: right_hand, kind: focus, hands: 2, scale: 1.0, delivery: melee, stat: [STR, INT], damage: bludgeoning, ability_types: magic+bludgeoning, trait: +spell power; strikes as bludgeoning in melee}
   greatstaff: {family: staff, slot: right_hand, kind: focus, hands: 2, scale: 1.25, delivery: ranged, stat: [INT], damage: arcane, trait: big spell power}
   crook: {family: staff, slot: right_hand, kind: focus, hands: 2, scale: 1.0, delivery: ranged, stat: [WIS], damage: arcane, trait: +spell power; scales with wisdom}

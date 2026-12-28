@@ -206,7 +206,7 @@ lines:
         ability: brood_bulwark
         mp: 5
         gear: any
-        description: Grants the caster a guard that takes the blows aimed at allies for 3 turns and a shield that absorbs 10 damage for 3 turns. Costs 5 mana.
+        description: Grants the caster a guard that takes the attacks aimed at allies for 3 turns and a shield that absorbs 10 damage for 3 turns. Costs 5 mana.
       - id: shell_burst
         label: Shell Burst
         kind: active
@@ -1108,7 +1108,7 @@ lines:
         ability: knights_oath
         mp: 3
         gear: any
-        description: Grants the caster a guard that takes the blows aimed at allies for 3 turns. Costs 3 mana.
+        description: Grants the caster a guard that takes the attacks aimed at allies for 3 turns. Costs 3 mana.
       - id: oath_blade
         label: Oath Blade
         kind: active

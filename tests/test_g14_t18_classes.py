@@ -211,7 +211,7 @@ def test_ambush_is_a_critical_blow_on_the_first_turn_only():
     attack = c.attack
     res, live = duel(c, "ambush", rounds=3)
     taken = 100000.0 - res.hp["dummy"]
-    assert any("critical blow" in line for line in live["log"])
+    assert any("critical attack" in line for line in live["log"])
     assert taken == pytest.approx(attack * 1.5 * 1.5 + 2 * attack, rel=0.2)    # a critical Ambush, then two plain blows (the second and third turns are not openings)
 
 

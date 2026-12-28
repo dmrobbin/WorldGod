@@ -47,7 +47,7 @@ def ability(content, ct, spec: dict, ability_id: str) -> dict:
     out = {
         "id": ability_id, "label": spec.get("label", ability_id), "kind": kind, "type": dtype,
         "target": spec.get("target"), "mp": spec.get("mp"), "stat": stat, "scale": scale,
-        "formula": (f"basic blow {ct.attack:.1f} × {float(spec['power']):g}" if "power" in spec else
+        "formula": (f"basic attack {ct.attack:.1f} × {float(spec['power']):g}" if "power" in spec else
                     f"{stat or 'no stat'} {value:.1f} × scale {scale:g} × might {ct.might:.2f} × (1 + type bonus {boost:.2f}) "
                     f"× focus {focus:.2f}" + (f" + weapon {weapon:.2f}" if weapon else "")),
         "parts": {"stat": stat, "stat_value": round(value, 2), "scale": scale, "might": round(ct.might, 3),
@@ -58,7 +58,7 @@ def ability(content, ct, spec: dict, ability_id: str) -> dict:
     if kind == "damage":
         reduction = "armour" if dtype in PHYSICAL else "ward"
         out["mitigated_by"] = (f"the target's {reduction}: each point takes one point off the number. "
-                               f"Blows also miss sometimes; the chance to hit is {hit_chance_text(content, ct)}.")
+                               f"Attacks also miss sometimes; the chance to hit is {hit_chance_text(content, ct)}.")
     # statuses: a damaging ability applies its effects when it hits; buffs, debuffs and cleanses act directly
     cleanse, applied = _split_effects(spec.get("effects", []))
     hit = _hit_chance(content, ct)
@@ -109,12 +109,12 @@ def stats(content, person, ct) -> list[dict]:
     level = person.level
     rows = []
     rows.append({"stat": "STR", "name": STAT_NAMES["STR"], "value": round(ct.stats.get("STR", 0.0), 1),
-                 "drives": [f"basic blow attack: {cfg['attack_per_str']:g} per point (the weapon's stat is what counts for the blow)",
+                 "drives": [f"basic attack: {cfg['attack_per_str']:g} per point (the weapon's stat is what counts)",
                             "every ability that scales on STR (its power grows with this letter)",
                             f"might: strength adds to every ability's power ({ct.might:.2f} now)"]})
     rows.append({"stat": "DEX", "name": STAT_NAMES["DEX"], "value": round(ct.stats.get("DEX", 0.0), 1),
                  "drives": [f"abilities that scale on DEX",
-                            f"speed (the largest share, {cfg_speed(content, 'DEX')}): who acts first, and a faster fighter's blows land more often"]})
+                            f"speed (the largest share, {cfg_speed(content, 'DEX')}): who acts first, and a faster fighter's attacks land more often"]})
     rows.append({"stat": "CON", "name": STAT_NAMES["CON"], "value": round(ct.stats.get("CON", 0.0), 1),
                  "drives": [f"hit points: {cfg['hp_per_con']:g} per point, on top of the base {cfg['base_hp']:g} and "
                             f"{cfg['hp_per_level']:g} per level ({ct.max_hp:.1f} now)"]})

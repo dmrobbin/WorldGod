@@ -498,11 +498,11 @@ def enchant_kind(item: Gear) -> str:
 
 # the numbers an enchantment's effect means in play, in plain words (the durations are fixed in combat.py)
 ENCHANT_TEXT = {
-    "poison_on_hit": "{v:.0%} chance each blow that lands poisons the target: the poison lasts 3 turns, 1 damage a turn",
-    "poison_retaliation": "{v:.0%} chance a blow that strikes the wearer poisons the attacker: the poison lasts 3 turns, 1 damage a turn",
+    "poison_on_hit": "{v:.0%} chance each attack that lands poisons the target: the poison lasts 3 turns, 1 damage a turn",
+    "poison_retaliation": "{v:.0%} chance an attack that strikes the wearer poisons the attacker: the poison lasts 3 turns, 1 damage a turn",
     "poison_resist": "shrugs off {v:.0%} of poison damage taken",
-    "attack": "adds {v:.0%} to attack for every blow and ability",
-    "armour": "adds {v:.0%} to armour, so physical blows land for less",
+    "attack": "adds {v:.0%} to attack for every basic attack and ability",
+    "armour": "adds {v:.0%} to armour, so physical attacks land for less",
 }
 
 
@@ -526,11 +526,11 @@ def _key_text(key: str, v: float) -> str:
         if key == f"{s}_resist":
             return f"{v:.0%} chance to shrug off {s} when it lands"
         if key == f"{s}_on_hit":
-            return f"{v:.0%} chance each blow that lands gives the target {s} for 2 turns"
+            return f"{v:.0%} chance each attack that lands gives the target {s} for 2 turns"
         if key == f"{s}_on_struck":
-            return f"{v:.0%} chance a blow that strikes the wearer gives the attacker {s} for 2 turns"
+            return f"{v:.0%} chance an attack that strikes the wearer gives the attacker {s} for 2 turns"
         if key == f"{s}_when_struck":
-            return f"{v:.0%} chance a blow that strikes the wearer gives the wearer {s} for 2 turns"
+            return f"{v:.0%} chance an attack that strikes the wearer gives the wearer {s} for 2 turns"
     return f"{key} {v:.0%}"
 
 

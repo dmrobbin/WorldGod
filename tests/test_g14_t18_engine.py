@@ -58,7 +58,7 @@ def lost(res, key, start=100000.0):
 
 
 def crits(live):
-    return sum(1 for line in live["log"] if "critical blow" in line)
+    return sum(1 for line in live["log"] if "critical attack" in line)
 
 
 # --- the opener, forced crits --------------------------------------------------------------------------------------------------------------------------

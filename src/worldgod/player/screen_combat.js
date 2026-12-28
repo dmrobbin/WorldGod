@@ -24,8 +24,8 @@
     attack_down: ['Attack down', 'bad'], rise: ['Will rise', 'good'], airborne: ['In the air', 'good'], set: ['Set', 'good'], hidden: ['Hidden', 'good'], last_stand: ['Last stand', 'good'], act_twice: ['Acts twice', 'good'], act_first: ['Acts first', 'good'], act_last: ['Acts last', 'bad'], act_sooner: ['Acts sooner', 'good'], skills_free: ['Skills cost no mana', 'good'], envenom: ['Skills poison', 'good'], feint: ['Next skill cannot miss and crits', 'good'], crit_sure: ['Ranged skills crit', 'good'], cover: ['Covering the front row', 'good'], hail: ['Skills hit every foe', 'good'], bullseye: ['Ranged skills cannot miss', 'good'], penance: ['Penance', 'bad'], spears: ['Spearing the front row', 'good'], block_double: ['Block chance doubled', 'good'], duel: ['In a duel', 'good'], act_later: ['Acts later', 'bad'], crit_down: ['Crit down', 'bad'], dodge_down: ['Dodge down', 'bad'], hit_down: ['Hit down', 'bad'], armour_down: ['Armour down', 'bad'], ward_down: ['Ward down', 'bad'], block_down: ['Block down', 'bad'],
     freeze: ['Frozen', 'bad'], shock: ['Shocked', 'bad'], thrift_up: ['Spells cheaper', 'good'], thrift_down: ['Spells dearer', 'bad'], resist_up: ['Resist up', 'good'], resist_down: ['Resist down', 'bad'], spell_free: ['Next spell free', 'good'], spell_dear: ['Next spell dearer', 'bad'],
     spell_swift: ['Next spell instant', 'good'], infuse: ['Infused', 'good'], evasive: ['Evasive', 'good'], next_hit_less: ['Next hit softened', 'good'], thorns: ['Aura', 'good'],
-    burn_on_hit: ['Blows burn', 'good'], shock_on_hit: ['Blows shock', 'good'], burn_on_struck: ['Burns attackers', 'good'], shock_on_struck: ['Shocks attackers', 'good'], slow_on_struck: ['Slows attackers', 'good'], storm: ['Storm', 'good'],
-    spell_wall: ['Spell wall', 'good'], invulnerable: ['Invulnerable', 'good'], burden: ['Blows shared', 'good'], counter: ['Counter', 'good'],
+    burn_on_hit: ['Attacks burn', 'good'], shock_on_hit: ['Attacks shock', 'good'], burn_on_struck: ['Burns attackers', 'good'], shock_on_struck: ['Shocks attackers', 'good'], slow_on_struck: ['Slows attackers', 'good'], storm: ['Storm', 'good'],
+    spell_wall: ['Spell wall', 'good'], invulnerable: ['Invulnerable', 'good'], burden: ['Attacks shared', 'good'], counter: ['Counter', 'good'],
     discord: ['Confused', 'bad'], puppet: ['Controlled', 'bad'], decoy: ['Decoy', 'good'], immune: ['Immune', 'good']};
   const stName = s => (STATUS[s] || [String(s).charAt(0).toUpperCase() + String(s).slice(1), 'bad'])[0];
   const stKind = s => (STATUS[s] || [0, 'bad'])[1];
@@ -33,15 +33,15 @@
   // a fighter's stacks (Combo 2/5, Bloodlust 7/10): the server sends a list of {name, n, max} for a fighter that can build any, and nothing for the rest
   const stName2 = s => s.name.charAt(0).toUpperCase() + s.name.slice(1).replace(/_/g, ' ');
   const STAT_WORDS = /^(attack|crit|dodge|hit|armour|ward|block|thrift|resist)_(up|down)$/;
-  const SCOPE_WORDS = {blow: 'basic blows', skill: 'skills', spell: 'spells', melee: 'melee', ranged: 'ranged'};
+  const SCOPE_WORDS = {blow: 'basic attacks', skill: 'skills', spell: 'spells', melee: 'melee', ranged: 'ranged'};
   const stDetail = s => {
     if (s.status === 'guard') return (s.for ? 'covers ' + dn(s.for) : 'covers every ally') + (s.chance && s.chance < 1 ? ', ' + Math.round(s.chance * 100) + '% of the time' : '');
     if (s.status === 'set') return s.every ? 'strikes every foe that acts' : 'strikes the first foe to act';
     if (s.status === 'airborne') return 'out of reach; lands in ' + s.turns + (s.turns === 1 ? ' turn' : ' turns');
     const pc = Math.round((s.amount || 0) * 100);
-    if (s.status === 'infuse') return 'blows and skills deal ' + (s.type === 'weakest' ? 'the element the foe resists least' : s.type) + ' damage, +' + pc + '%';
+    if (s.status === 'infuse') return 'attacks and skills deal ' + (s.type === 'weakest' ? 'the element the foe resists least' : s.type) + ' damage, +' + pc + '%';
     if (s.status === 'spell_dear') return 'the next spell costs ' + pc + '% more mana';
-    if (s.status === 'next_hit_less') return 'the next blow taken does ' + pc + '% less';
+    if (s.status === 'next_hit_less') return 'the next attack taken does ' + pc + '% less';
     if (s.status === 'thorns') return 'a melee attacker takes ' + (s.type || 'fire') + ' damage';
     if (s.status === 'shock') return pc + '% a turn to lose the turn';
     if (/_on_(hit|struck)$/.test(s.status)) return pc >= 100 ? 'always' : pc + '% of the time';
@@ -301,13 +301,13 @@
     if (e.action === 'blow') return who + ' rears back to strike ' + at + '.';
     return who + (at ? ' gathers ' + e.label + ' against ' + at : ' prepares ' + e.label) + '.';
   }
-  const intentShort = e => (e.action === 'blow' ? 'a blow' : e.label) + (e.targets.length ? ' at ' + listNames(e.targets) : '');
+  const intentShort = e => (e.action === 'blow' ? 'an attack' : e.label) + (e.targets.length ? ' at ' + listNames(e.targets) : '');
   const aimedAt = key => Object.values(F).filter(f => f.side === 'foes' && !f.down && f.intent && f.intent.targets.indexOf(key) >= 0);
   // for the fighter, what each foe aiming at them would do, as plain words: "Brood Mother's blow: about 9 to 15, braced about 5 to 7"
   function incoming(key) {
     return aimedAt(key).map(f => {
       const r = (f.intent.estimates || []).find(x => x.key === key);
-      return dn(f.key) + "'s " + (f.intent.action === 'blow' ? 'blow' : f.intent.label) + (r ? ': about ' + range(r.lo, r.hi) + ', braced about ' + range(r.braced_lo, r.braced_hi) : '');
+      return dn(f.key) + "'s " + (f.intent.action === 'blow' ? 'attack' : f.intent.label) + (r ? ': about ' + range(r.lo, r.hi) + ', braced about ' + range(r.braced_lo, r.braced_hi) : '');
     });
   }
 
@@ -355,7 +355,7 @@
       seg.firstElementChild.style.setProperty('--v', lit * 5 + '%');
       seg.setAttribute('aria-valuenow', pct); seg.setAttribute('aria-label', dn(f.key) + ' condition'); seg.setAttribute('aria-valuetext', f.condition);
       li.querySelector('.fx-chips').innerHTML = chipsHtml(f, stat);
-      li.querySelector('.fx-next').innerHTML = f.intent && !f.down ? '<span class="fx-intent" aria-label="Next: ' + esc(intentShort(f.intent)) + '"><i>Next</i> ' + esc(f.intent.action === 'blow' ? 'Blow' : f.intent.label) +
+      li.querySelector('.fx-next').innerHTML = f.intent && !f.down ? '<span class="fx-intent" aria-label="Next: ' + esc(intentShort(f.intent)) + '"><i>Next</i> ' + esc(f.intent.action === 'blow' ? 'Attack' : f.intent.label) +
         (f.intent.targets.length ? ' <span class="to">&rarr; ' + esc(listNames(f.intent.targets)) + '</span>' : '') + '</span>' : '';
     } else {
       const acting = activeKey === f.key;
@@ -420,7 +420,7 @@
     $('combatLog').appendChild(sec); logRound = sec;
   }
   function addLog(html, cls) {
-    if (!logRound) newRound(0, 'Before the first blow');
+    if (!logRound) newRound(0, 'Before the first attack');
     const li = document.createElement('li'); li.className = cls || ''; li.innerHTML = html;
     logRound.querySelector('ol').appendChild(li);
     $('combatLog').scrollTop = $('combatLog').scrollHeight;
@@ -1018,7 +1018,7 @@
     const tail = '<p class="m">An estimate. The real hit and damage are rolled when you act.</p>';
     if (kind === 'blow') {
       const e = (est.blow || {})[target];
-      return '<div class="h">Strike</div><p class="m">Costs nothing</p><p>A plain blow with what you hold.</p>' + (e ? against(false) + '<p>' + esc(estText(e)) + '</p>' + (e.crit ? '<p class="m">About ' + e.crit + '% of blows that land are critical.</p>' : '') + tail : '');
+      return '<div class="h">Strike</div><p class="m">Costs nothing</p><p>A basic attack with what you hold.</p>' + (e ? against(false) + '<p>' + esc(estText(e)) + '</p>' + (e.crit ? '<p class="m">About ' + e.crit + '% of attacks that land are critical.</p>' : '') + tail : '');
     }
     if (kind === 'abil') {
       const a = (waitView.abilities || [])[+arg]; if (!a) return null;
@@ -1026,7 +1026,7 @@
       if (!a.usable) return h + '<p class="bad">Unavailable: ' + esc(a.reason || 'cannot use it now') + '</p>';
       if (a.estimate) {
         const e = a.area ? a.estimate[Object.keys(a.estimate)[0]] : a.estimate[target];
-        if (e) h += against(a.area) + '<p>' + esc(estText(e, a.area)) + '</p>' + (e.crit && e.lo != null ? '<p class="m">About ' + e.crit + '% of blows that land are critical.</p>' : '') + tail;
+        if (e) h += against(a.area) + '<p>' + esc(estText(e, a.area)) + '</p>' + (e.crit && e.lo != null ? '<p class="m">About ' + e.crit + '% of attacks that land are critical.</p>' : '') + tail;
       } else if (a.heal != null) h += '<p>Heals about ' + a.heal + '.</p>' + tail;
       return h;
     }
@@ -1043,7 +1043,7 @@
     }
     if (kind === 'brace') {
       const inc = incoming(waitView.actor);
-      return '<div class="h">Brace</div><p>Guard until your next turn: a blow or ability that lands on you does half the damage (a shield still soaks first).</p>' +
+      return '<div class="h">Brace</div><p>Guard until your next turn: an attack or ability that lands on you does half the damage (a shield still soaks first).</p>' +
         (inc.length ? '<div class="k">Coming at you</div><p>' + inc.map(esc).join('<br>') + '</p><p class="m">Estimates: the real damage is rolled when it lands.</p>' : '<p class="m">No foe has said what it will do to you.</p>');
     }
     if (kind === 'potion') return '<div class="h">Healing potion</div><p>Heal yourself or an ally who is hurt.</p>' + (potionCount() != null ? '<p class="m">' + potionCount() + ' left.</p>' : '');

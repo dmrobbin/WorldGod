@@ -96,7 +96,7 @@ spells:
       turns: 2
   elemental_weapon:
     label: Elemental Weapon
-    description: The target's blows and skills deal the element of your last spell (fire if you have cast none) and 15% more damage for 3 turns. Costs 5 mana.
+    description: The target's attacks and skills deal the element of your last spell (fire if you have cast none) and 15% more damage for 3 turns. Costs 5 mana.
     line: arcanist
     tier: basic
     kind: buff
@@ -236,7 +236,7 @@ spells:
     effects: []
   imbue_blade:
     label: Imbue Blade
-    description: For 3 turns, your blows and skills deal fire, ice or lightning damage, whichever the enemy resists least, and 10% more damage. Costs 5 mana.
+    description: For 3 turns, your attacks and skills deal fire, ice or lightning damage, whichever the enemy resists least, and 10% more damage. Costs 5 mana.
     line: spellblade
     tier: advanced
     level: 1
@@ -253,7 +253,7 @@ spells:
       type: weakest
   mirror_step:
     label: Mirror Step
-    description: For 2 turns, the first blow aimed at you each round misses. Costs 4 mana.
+    description: For 2 turns, the first attack aimed at you each round misses. Costs 4 mana.
     line: spellblade
     tier: advanced
     level: 1
@@ -610,7 +610,7 @@ spells:
       amount: 1
   mark_of_fate:
     label: Mark of Fate
-    description: 'Marks the target for 3 turns: the next blow it takes does 30% more damage. Costs 4 mana.'
+    description: 'Marks the target for 3 turns: the next attack it takes does 30% more damage. Costs 4 mana.'
     line: warlock
     tier: advanced
     level: 1
@@ -645,7 +645,7 @@ spells:
     hp_cost: 0.1
   shadow_mantle:
     label: Shadow Mantle
-    description: For 2 turns, you gain +15% dodge, and an enemy whose blow misses you or is dodged is weakened by 15% for 2 turns. Costs 5 mana.
+    description: For 2 turns, you gain +15% dodge, and an enemy whose attack misses you or is dodged is weakened by 15% for 2 turns. Costs 5 mana.
     line: warlock
     tier: advanced
     level: 1
@@ -827,7 +827,7 @@ spells:
   # --- ward knight (advanced) ---
   ward_stance:
     label: Ward Stance
-    description: For 2 turns, you take the blows aimed at your allies. Costs 2 mana.
+    description: For 2 turns, you take the attacks aimed at your allies. Costs 2 mana.
     line: ward_knight
     tier: advanced
     level: 1
@@ -960,7 +960,7 @@ spells:
       amount: 0.3
   mirror_image:
     label: Mirror Image
-    description: A copy takes the next blow aimed at you, for up to 3 turns. Costs 3 mana.
+    description: A copy takes the next attack aimed at you, for up to 3 turns. Costs 3 mana.
     line: illusionist
     tier: advanced
     level: 1
@@ -1011,7 +1011,7 @@ spells:
       turns: 2
   doppelganger:
     label: Doppelganger
-    description: A decoy takes the next blow aimed at one ally, for up to 3 turns. Costs 5 mana.
+    description: A decoy takes the next attack aimed at one ally, for up to 3 turns. Costs 5 mana.
     line: illusionist
     tier: advanced
     level: 1
@@ -1027,7 +1027,7 @@ spells:
       uses: 1
   vanish:
     label: Vanish
-    description: For 1 turn, or until you attack, no single-target blow can be aimed at you. Costs 4 mana.
+    description: For 1 turn, or until you attack, no single-target attack can be aimed at you. Costs 4 mana.
     line: illusionist
     tier: advanced
     level: 1
@@ -1076,7 +1076,7 @@ spells:
       amount: 1
   mass_invisibility:
     label: Mass Invisibility
-    description: For 3 turns, the first blow aimed at each ally misses. Costs 9 mana.
+    description: For 3 turns, the first attack aimed at each ally misses. Costs 9 mana.
     line: phantasmist
     tier: epic
     level: 1
@@ -1158,7 +1158,7 @@ spells:
       amount: 1
   binding_pact:
     label: Binding Pact
-    description: For 2 turns, you take the blows aimed at your allies. Costs 4 mana.
+    description: For 2 turns, you take the attacks aimed at your allies. Costs 4 mana.
     line: spellbinder
     tier: advanced
     level: 1
@@ -1211,7 +1211,7 @@ spells:
       amount: 1
   puppet_strings:
     label: Puppet Strings
-    description: The next action of one enemy is a basic blow at itself. Costs 6 mana.
+    description: The next action of one enemy is a basic attack at itself. Costs 6 mana.
     line: dominator
     tier: epic
     level: 1
@@ -1312,7 +1312,7 @@ spells:
       turns: 3
   glyph_of_warding:
     label: Glyph of Warding
-    description: For 3 turns, the next blow each ally takes is absorbed. Costs 8 mana.
+    description: For 3 turns, the next attack each ally takes is absorbed. Costs 8 mana.
     line: runesmith
     tier: advanced
     level: 1
@@ -1378,7 +1378,7 @@ spells:
       amount: 2
   honeyed_word:
     label: Honeyed Word
-    description: 'Weakens one enemy for 2 turns: its blows do 15% less damage. Costs 4 mana.'
+    description: 'Weakens one enemy for 2 turns: its attacks do 15% less damage. Costs 4 mana.'
     line: enchanter
     tier: basic
     level: 1
@@ -1394,7 +1394,7 @@ spells:
       amount: 0.15
   sweet_offer:
     label: Sweet Offer
-    description: 'Charms one enemy for 2 turns: it loses its turns, and a blow that hurts it ends the charm. Costs 4 mana.'
+    description: 'Charms one enemy for 2 turns: it loses its turns, and an attack that hurts it ends the charm. Costs 4 mana.'
     line: enchanter
     tier: basic
     level: 1
@@ -1427,7 +1427,7 @@ spells:
       - burn
   discord:
     label: Discord
-    description: The next action of one enemy is a basic blow at a fighter picked at random, its own side included. Costs 4 mana.
+    description: The next action of one enemy is a basic attack at a fighter picked at random, its own side included. Costs 4 mana.
     line: enchanter
     tier: basic
     level: 1
@@ -1716,7 +1716,7 @@ spells:
       amount: 5
   flame_ward:
     label: Flame Ward
-    description: For 3 turns, every enemy that strikes you is set burning for a quarter of your basic blow a turn for 2 turns. Costs 5 mana.
+    description: For 3 turns, every enemy that strikes you is set burning for a quarter of your basic attack a turn for 2 turns. Costs 5 mana.
     line: fire_mage
     tier: advanced
     level: 1
@@ -1764,7 +1764,7 @@ spells:
       amount: 0.15
   burning_blood:
     label: Burning Blood
-    description: For 3 turns, the target's blows have a 30% chance to set the enemy burning for a quarter of their basic blow a turn for 2 turns. Costs 5 mana.
+    description: For 3 turns, the target's attacks have a 30% chance to set the enemy burning for a quarter of their basic attack a turn for 2 turns. Costs 5 mana.
     line: fire_mage
     tier: advanced
     level: 1
@@ -1874,7 +1874,7 @@ spells:
       amount: 0.1
   rime_shell:
     label: Rime Shell
-    description: The next blow the target takes does 50% less damage, and the enemy that strikes first is slowed by 20% for 2 turns. Lasts 3 turns. Costs 5 mana.
+    description: The next attack the target takes does 50% less damage, and the enemy that strikes first is slowed by 20% for 2 turns. Lasts 3 turns. Costs 5 mana.
     line: ice_mage
     tier: advanced
     level: 1
@@ -2050,7 +2050,7 @@ spells:
       damage: 1.0
   fire_aura:
     label: Fire Aura
-    description: For 3 turns, an enemy that strikes any ally in melee takes fire damage equal to half the ally's basic blow. Costs 8 mana.
+    description: For 3 turns, an enemy that strikes any ally in melee takes fire damage equal to half the ally's basic attack. Costs 8 mana.
     line: pyromancer
     tier: epic
     level: 1
@@ -2263,7 +2263,7 @@ spells:
       amount: 0.1
   lightning_reflexes:
     label: Lightning Reflexes
-    description: For 2 turns, the first blow aimed at you each round misses. Costs 6 mana.
+    description: For 2 turns, the first attack aimed at you each round misses. Costs 6 mana.
     line: stormcaster
     tier: epic
     level: 1
@@ -2278,7 +2278,7 @@ spells:
       turns: 2
   charged_air:
     label: Charged Air
-    description: For 3 turns, the blows of all allies have a 30% chance to shock the enemy for 2 turns. Costs 8 mana.
+    description: For 3 turns, the attacks of all allies have a 30% chance to shock the enemy for 2 turns. Costs 8 mana.
     line: stormcaster
     tier: epic
     level: 1
@@ -2369,7 +2369,7 @@ spells:
       - lightning
   attune:
     label: Attune
-    description: For 3 turns, the target's blows and skills deal 10% more damage of whichever of fire, ice and lightning the enemy resists least. Costs 6 mana.
+    description: For 3 turns, the target's attacks and skills deal 10% more damage of whichever of fire, ice and lightning the enemy resists least. Costs 6 mana.
     line: elementalist
     tier: epic
     level: 1
