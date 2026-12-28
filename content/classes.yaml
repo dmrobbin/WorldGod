@@ -211,7 +211,7 @@ halberdier:
   weapon_default: [medium_martial, polearm]
   training_cost: 40
   prerequisites:            # a pikeman who has learned to hold the line
-    classes: {pikeman: 8}
+    classes: {pikeman: 10}
 
 juggernaut:
   description: ""
@@ -282,7 +282,7 @@ marauder:
   weapon_default: [light_martial, medium_martial, heavy_martial, ranged]
   training_cost: 40
   prerequisites:            # a reaver who has learned the sweep
-    classes: {reaver: 12}
+    classes: {reaver: 10}
 
 shieldwall:
   description: ""
@@ -300,7 +300,7 @@ shieldwall:
   weapon_default: [medium_martial]
   training_cost: 40
   prerequisites:            # a sentinel who has learned to hold the line with others
-    classes: {sentinel: 12}
+    classes: {sentinel: 10}
 
 warlord_of_blades:
   description: ""
@@ -621,6 +621,78 @@ bastion:
   training_cost: 100
   prerequisites:            # a shieldwall who has learned the shield bash
     classes: {shieldwall: 25}
+
+dragoon:
+  description: ""
+  side: order
+  tier: epic
+  caste: combat
+  family: martial
+  archetype: guard
+  grades: {CHA: D, CON: B, DEX: B, INT: E, STR: A, WIS: E}
+  jobs: [defense, order]
+  wear: [right_hand, torso]
+  weapons: [spear, pike, halberd, glaive]
+  armour: heavy
+  shields: []
+  weapon_default: [polearm, spear]
+  training_cost: 100
+  prerequisites:
+    classes: {halberdier: 25}
+
+ravager:
+  description: ""
+  side: chaos
+  tier: epic
+  caste: combat
+  family: martial
+  archetype: bandit
+  grades: {CHA: D, CON: B, DEX: C, INT: E, STR: A, WIS: E}
+  jobs: [raid, economy]
+  wear: [right_hand, torso]
+  weapons: [hand_axe, light_martial, medium_martial, greataxe, throwing_knives]
+  armour: medium
+  shields: []
+  weapon_default: [light_martial, medium_martial, heavy_martial, ranged]
+  training_cost: 100
+  prerequisites:
+    classes: {marauder: 25}
+
+vanguard:
+  description: ""
+  side: order
+  tier: advanced
+  caste: combat
+  family: martial
+  archetype: guard
+  grades: {CHA: C, CON: A, DEX: D, INT: E, STR: A, WIS: D}
+  jobs: [defense, order]
+  wear: [right_hand, torso, left_hand]
+  weapons: [medium_martial]
+  armour: heavy
+  shields: [light, medium, heavy]
+  weapon_default: [medium_martial]
+  training_cost: 40
+  prerequisites:
+    classes: {sentinel: 10}
+
+lord_of_the_line:
+  description: ""
+  side: order
+  tier: epic
+  caste: combat
+  family: martial
+  archetype: guard
+  grades: {CHA: C, CON: A, DEX: D, INT: E, STR: A, WIS: D}
+  jobs: [defense, order]
+  wear: [right_hand, torso, left_hand]
+  weapons: [medium_martial]
+  armour: heavy
+  shields: [light, medium, heavy]
+  weapon_default: [medium_martial]
+  training_cost: 100
+  prerequisites:
+    classes: {vanguard: 25}
 
 farmer:
   tier: advanced

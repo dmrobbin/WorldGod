@@ -54,13 +54,13 @@ def drop_worn(world, person_id):
 def test_a_skill_needs_its_class_and_its_level_and_no_stat(content):
     world = fresh(content)
     edda = world.npcs["edda"]  # a sentinel
-    spec = content.skills["shield_wall_drill"]
+    spec = content.skills["stalwart"]
     assert "requires" not in spec  # no skill asks for a stat (Daryl, 2026-12-05)
     edda.stats.update({stat: 1.0 for stat in edda.stats})  # the weakest person there is
     edda.level = spec["level"] - 1
-    assert not learnable(content, edda, "shield_wall_drill")
+    assert not learnable(content, edda, "stalwart")
     edda.level = spec["level"]
-    assert learnable(content, edda, "shield_wall_drill")
+    assert learnable(content, edda, "stalwart")
 
 
 def test_no_skill_and_no_class_in_the_content_asks_for_a_stat(content):
@@ -73,7 +73,7 @@ def test_a_skill_is_never_offered_to_another_class(content):
     sable = world.npcs["sable"]
     sable.stats.update({"STR": 99, "CON": 99})
     sable.level = 20
-    assert "shield_wall_drill" not in learn(world, sable, content)
+    assert "stalwart" not in learn(world, sable, content)
 
 
 def test_levelling_up_teaches_a_skill_once(content):
@@ -256,16 +256,16 @@ def test_a_switched_on_passive_adds_to_strength(content):
     assert strength(world, oriel) > before
 
 
-def test_a_line_holder_adds_for_each_other_defender_who_has_it(content):
+def test_a_shield_discipline_adds_for_each_other_defender_who_has_it(content):
     world = fresh(content)
     side = []
     for pid in ("edda", "osric"):
         person = world.npcs[pid]
-        person.skills.append("line_holder")
-        person.active_skills.append("line_holder")
+        person.skills.append("shield_discipline")
+        person.active_skills.append("shield_discipline")
         side.append(person)
     edda, osric = side
-    per_ally = content.skills["line_holder"]["effect"]["per_ally"]
+    per_ally = content.skills["shield_discipline"]["effect"]["per_ally"]
     alone = strength(world, edda, "defence", [edda])
     together = strength(world, edda, "defence", side)
     # with one other shield-wall defender beside her, her strength rises by per_ally times her power

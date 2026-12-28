@@ -5592,86 +5592,91 @@ fighter:
     ability: second_wind
     action: second_wind
 pikeman:
-  phalanx_drill:
+  long_arm:
     class: pikeman
+    role: core
     level: 1
     kind: passive
-    gear: any
+    gear: polearm
     mp: 0
-    label: Phalanx Drill
-    description: +4% Defence.
+    label: Long Arm
+    description: Your blows ignore the penalty for striking an enemy in the back row. Needs a polearm or a spear.
     effect:
-      defence: 0.04
+      reach: 1
   pike_thrust:
     class: pikeman
-    level: 3
+    role: core
+    level: 1
     kind: active
     gear: any
-    mp: 2
+    mp: 3
     label: Pike Thrust
-    description: Hits one enemy for piercing damage equal to 1.3× Strength. Needs a medium weapon or a polearm. Costs 2 mana.
+    description: Hits one enemy for piercing damage equal to 140% of your basic blow. Needs a medium weapon or a polearm. Costs 3 mana.
     ability: pike_thrust
     action: pike_thrust
+  set_for_charge:
+    class: pikeman
+    level: 4
+    kind: active
+    gear: any
+    mp: 3
+    label: Set for Charge
+    description: You take a stand for 1 turn. The first enemy to act is struck for piercing damage equal to 100% of your basic blow before it acts. Needs a medium weapon or a polearm. Costs 3 mana.
+    ability: set_for_charge
+    action: set_for_charge
   hold_the_line:
     class: pikeman
+    role: core
     level: 6
     kind: passive
     gear: any
     mp: 0
-    label: Hold The Line
-    description: +4% Defence for each other ally with this skill who is also defending.
+    label: Hold the Line
+    description: +10% armour while an ally stands in your row.
     effect:
-      per_ally: 0.04
-  long_reach:
+      armour: 0.1
+    ally_beside: true
+  pike_stab:
     class: pikeman
     level: 9
-    kind: passive
+    kind: active
     gear: any
-    mp: 0
-    label: Long Reach
-    description: +3% Strength.
-    effect:
-      strength: 0.03
-  shieldline:
+    mp: 3
+    label: Pike Stab
+    description: Hits one enemy for piercing damage equal to 100% of your basic blow. The target bleeds for 3 damage a turn for 3 turns. Needs a medium weapon or a polearm. Costs 3 mana.
+    ability: pike_stab
+    action: pike_stab
+  keep_them_back:
     class: pikeman
+    role: core
     level: 12
     kind: passive
     gear: any
     mp: 0
-    label: Shieldline
-    description: +4% Defence.
+    label: Keep Them Back
+    description: An enemy you hit acts later for 1 turn.
     effect:
-      defence: 0.04
-  pike_wall:
+      keep_back: 10
+  sweep:
     class: pikeman
     level: 15
-    kind: passive
+    kind: active
     gear: any
-    mp: 0
-    label: Pike Wall
-    description: +4% Defence for each other ally with this skill who is also defending.
-    effect:
-      per_ally: 0.04
-  pike_stab:
+    mp: 4
+    label: Sweep
+    description: Hits one enemy for slashing damage equal to 70% of your basic blow. The enemy beside it is hit for the same. Needs a medium weapon or a polearm. Costs 4 mana.
+    ability: sweep
+    action: sweep
+  shield_of_spears:
     class: pikeman
     level: 18
     kind: active
     gear: any
-    mp: 2
-    label: Pike Stab
-    description: Hits one enemy for piercing damage equal to 1.63× Strength. Needs a medium weapon or a polearm. Costs 2 mana.
-    ability: pike_stab
-    action: pike_stab
-  steady_ranks:
-    class: pikeman
-    level: 20
-    kind: passive
-    gear: any
-    mp: 0
-    label: Steady Ranks
-    description: +4% Defence.
-    effect:
-      defence: 0.04
+    mp: 5
+    label: Shield of Spears
+    description: For 2 turns, an enemy that attacks an ally in the front row is struck by you for 30% of your basic blow. Costs 5 mana.
+    ability: shield_of_spears
+    action: shield_of_spears
 brawler:
   iron_fists:
     class: brawler
@@ -5850,147 +5855,183 @@ rogue:
     ability: stranglehold
     action: stranglehold
 reaver:
-  reavers_rush:
+  blood_hunger:
     class: reaver
+    role: core
     level: 1
     kind: passive
     gear: any
     mp: 0
-    label: Reaver's Rush
-    description: +6% Critical Damage.
+    label: Blood Hunger
+    description: Each blow you land builds 1 Bloodlust, and each enemy you fell builds 3, up to 10. Each Bloodlust adds 2% to your attack. You lose 1 Bloodlust at the end of each turn on which you built none.
     effect:
-      crit_damage: 0.06
+      attack: 0.02
+    per_stack: bloodlust
+    stack: {fade_step: 1, hit: 1, kill: 3, max: 10, name: bloodlust}
   reavers_cut:
     class: reaver
-    level: 3
+    role: core
+    level: 1
     kind: active
     gear: any
-    mp: 2
+    mp: 3
     label: Reaver's Cut
-    description: Hits one enemy for slashing damage equal to 1× Strength and bleeds them for two turns. Needs a martial weapon or a ranged weapon. Costs 2 mana.
+    description: Hits one enemy for slashing damage equal to 130% of your basic blow. The target bleeds for 3 damage a turn for 3 turns. Needs a martial weapon or a ranged weapon. Costs 3 mana.
     ability: reavers_cut
     action: reavers_cut
   reavers_sweep:
     class: reaver
-    level: 8
+    level: 4
     kind: active
     gear: any
-    mp: 2
+    mp: 4
     label: Reaver's Sweep
-    description: Hits all enemies for slashing damage equal to 1× Strength. Needs a martial weapon or a ranged weapon. Costs 2 mana.
+    description: Hits one enemy for slashing damage equal to 80% of your basic blow. The enemy beside it is hit for the same. Needs a martial weapon or a ranged weapon. Costs 4 mana.
     ability: reavers_sweep
     action: reavers_sweep
-  plunder_eye:
+  savage:
     class: reaver
-    level: 11
+    role: core
+    level: 6
     kind: passive
     gear: any
     mp: 0
-    label: Plunder Eye
-    description: +4% Critical Chance.
+    label: Savage
+    description: +10% critical chance with skills against bleeding enemies.
     effect:
-      crit_chance: 0.04
-  raiders_footwork:
+      crit_chance: 0.1
+    applies_to: [skill]
+    foe_has: [bleed]
+  rend:
     class: reaver
-    level: 14
-    kind: passive
-    gear: any
-    mp: 0
-    label: Raider's Footwork
-    description: +4% Dodge.
-    effect:
-      dodge: 0.04
-  hard_bargain:
-    class: reaver
-    level: 17
-    kind: passive
-    gear: any
-    mp: 0
-    label: Hard Bargain
-    description: +4% Strength.
-    effect:
-      strength: 0.04
-  gore:
-    class: reaver
-    level: 20
-    kind: passive
-    gear: any
-    mp: 0
-    label: Gore
-    description: +10% Critical Damage.
-    effect:
-      crit_damage: 0.1
-sentinel:
-  sentinels_stance:
-    class: sentinel
-    level: 1
-    kind: passive
-    gear: shield
-    mp: 0
-    label: Sentinel's Stance
-    description: +6% Defence. Needs a shield.
-    effect:
-      defence: 0.06
-  sentinels_bash:
-    class: sentinel
-    level: 3
+    level: 9
     kind: active
-    gear: shield
-    mp: 3
-    label: Sentinel's Bash
-    description: Hits one enemy for bludgeoning damage equal to 1× Strength and stuns them for one turn. Needs a shield. Needs a medium weapon. Costs 3 mana.
-    ability: sentinels_bash
-    action: sentinels_bash
-  line_holder:
-    class: sentinel
-    level: 8
-    kind: passive
     gear: any
-    mp: 0
-    label: Line Holder
-    description: +4% Defence for each other ally with this skill who is also defending.
-    effect:
-      per_ally: 0.04
-  shield_wall_drill:
-    class: sentinel
-    level: 10
-    kind: passive
-    gear: any
-    mp: 0
-    label: Shield Wall Drill
-    description: +4% Defence.
-    effect:
-      defence: 0.04
-  rooted:
-    class: sentinel
+    mp: 4
+    label: Rend
+    description: Hits one enemy for slashing damage equal to 90% of your basic blow. The target bleeds for 6 damage a turn for 4 turns. Needs a martial weapon or a ranged weapon. Costs 4 mana.
+    ability: rend
+    action: rend
+  feast:
+    class: reaver
+    role: core
     level: 12
     kind: passive
     gear: any
     mp: 0
-    label: Rooted
-    description: +4% Defence.
+    label: Feast
+    description: Your skills heal you for 5% of the damage they deal.
     effect:
-      defence: 0.04
+      lifesteal: 0.05
+    applies_to: [skill]
+  taunting_roar:
+    class: reaver
+    level: 15
+    kind: active
+    gear: any
+    mp: 4
+    label: Taunting Roar
+    description: Every enemy targets you for 2 turns. Costs 4 mana.
+    ability: taunting_roar
+    action: taunting_roar
+  war_paint:
+    class: reaver
+    level: 18
+    kind: active
+    gear: any
+    mp: 4
+    label: War Paint
+    description: For 3 turns, +15% attack and -10% armour. Costs 4 mana.
+    ability: war_paint
+    action: war_paint
+sentinel:
+  shield_training:
+    class: sentinel
+    role: core
+    level: 1
+    kind: passive
+    gear: shield
+    mp: 0
+    label: Shield Training
+    description: +10% block chance. Needs a shield.
+    effect:
+      block: 0.1
+  sentinels_bash:
+    class: sentinel
+    role: core
+    level: 1
+    kind: active
+    gear: shield
+    mp: 3
+    label: Sentinel's Bash
+    description: Hits one enemy for bludgeoning damage equal to 100% of your basic blow. On a critical blow, the target is stunned for 1 turn. Needs a shield. Costs 3 mana.
+    ability: sentinels_bash
+    action: sentinels_bash
+    requires_weapon: []
   shield_rush:
     class: sentinel
-    level: 18
+    level: 4
     kind: active
     gear: shield
     mp: 3
     label: Shield Rush
-    description: Hits one enemy for bludgeoning damage equal to 1.25× Strength and stuns them for one turn. Needs a shield. Needs a medium weapon. Costs 3 mana.
+    description: Hits one enemy for bludgeoning damage equal to 90% of your basic blow. Every enemy targets you for 2 turns. Needs a shield. Costs 3 mana.
     ability: shield_rush
     action: shield_rush
-  iron_guard:
+    requires_weapon: []
+  stalwart:
     class: sentinel
-    level: 20
+    role: core
+    level: 6
     kind: passive
     gear: any
     mp: 0
-    label: Iron Guard
-    description: +5% Defence.
+    label: Stalwart
+    description: +10% armour.
     effect:
-      defence: 0.05
+      armour: 0.1
+  guard_ally:
+    class: sentinel
+    level: 9
+    kind: active
+    gear: any
+    mp: 4
+    label: Guard Ally
+    description: For 2 turns, you take the blows aimed at one ally. Costs 4 mana.
+    ability: guard_ally
+    action: guard_ally
+  iron_wall:
+    class: sentinel
+    role: core
+    level: 12
+    kind: passive
+    gear: any
+    mp: 0
+    label: Iron Wall
+    description: Each blow you block heals you for 5% of your maximum hit points.
+    effect:
+      block_heal: 0.05
+  provoke:
+    class: sentinel
+    level: 15
+    kind: active
+    gear: any
+    mp: 3
+    label: Provoke
+    description: Every enemy targets you for 1 turn. Costs 3 mana.
+    ability: provoke
+    action: provoke
+  steady:
+    class: sentinel
+    level: 18
+    kind: active
+    gear: shield
+    mp: 4
+    label: Steady
+    description: For 2 turns, +25% block chance. Needs a shield. Costs 4 mana.
+    ability: steady
+    action: steady
+    requires_weapon: []
 blademaster:
   blade_mastery:
     class: blademaster
@@ -6058,87 +6099,72 @@ blademaster:
     ability: blade_storm
     action: blade_storm
 halberdier:
-  halberd_stance:
+  halberd_mastery:
     class: halberdier
+    role: core
     level: 1
     kind: passive
     gear: any
     mp: 0
-    label: Halberd Stance
-    description: +6% Defence for each other ally with this skill who is also defending.
+    label: Halberd Mastery
+    description: +10% attack with skills against an enemy that has already acted this turn.
     effect:
-      per_ally: 0.06
-    core_passive: true
-  halberd_hook:
+      attack: 0.1
+    applies_to: [skill]
+    foe_acted: true
+  halberd_cleave:
     class: halberdier
-    level: 10
-    kind: passive
-    gear: any
-    mp: 0
-    label: Halberd Hook
-    description: +4% Dodge.
-    effect:
-      dodge: 0.04
-  polearm_drill:
-    class: halberdier
-    level: 14
-    kind: passive
-    gear: any
-    mp: 0
-    label: Polearm Drill
-    description: +5% Critical Damage.
-    effect:
-      crit_damage: 0.05
-  hold_ground:
-    class: halberdier
-    level: 17
-    kind: passive
-    gear: any
-    mp: 0
-    label: Hold Ground
-    description: +5% Defence for each other ally with this skill who is also defending.
-    effect:
-      per_ally: 0.05
-  reach_guard:
-    class: halberdier
-    level: 23
-    kind: passive
-    gear: any
-    mp: 0
-    label: Reach Guard
-    description: +5% Defence.
-    effect:
-      defence: 0.05
-  halberd_thrust:
-    class: halberdier
-    level: 27
+    level: 1
     kind: active
     gear: any
-    mp: 2
+    mp: 4
+    label: Halberd Cleave
+    description: Hits one enemy for slashing damage equal to 110% of your basic blow. The enemy beside it is hit for the same. Needs a medium weapon or a polearm. Costs 4 mana.
+    ability: halberd_cleave
+    action: halberd_cleave
+  hook_and_pull:
+    class: halberdier
+    role: core
+    level: 8
+    kind: passive
+    gear: any
+    mp: 0
+    label: Hook and Pull
+    description: Your hits pull the shield and the guard from the enemy they hit.
+    effect:
+      strip_guard: 1
+  halberd_thrust:
+    class: halberdier
+    level: 15
+    kind: active
+    gear: any
+    mp: 5
     label: Halberd Thrust
-    description: Hits one enemy for piercing damage equal to 1.3× Strength. Needs a medium weapon or a polearm. Costs 2 mana.
+    description: Hits one enemy for piercing damage equal to 170% of your basic blow. The enemy behind it is hit for the same. Needs a medium weapon or a polearm. Costs 5 mana.
     ability: halberd_thrust
     action: halberd_thrust
-  line_breaker:
+  bulwark_of_steel:
+    class: halberdier
+    role: core
+    level: 22
+    kind: passive
+    gear: any
+    mp: 0
+    label: Bulwark of Steel
+    description: Your Set blows do 50% more damage and have a 25% chance to stun the enemy for 1 turn.
+    effect:
+      set_power: 0.5
+      set_stun: 0.25
+  whirling_polearm:
     class: halberdier
     level: 30
-    kind: passive
+    kind: active
     gear: any
-    mp: 0
-    label: Line Breaker
-    description: +5% Critical Chance.
-    effect:
-      crit_chance: 0.05
-  halberd_reach:
-    class: halberdier
-    level: 33
-    kind: passive
-    gear: any
-    mp: 0
-    label: Halberd Reach
-    description: +5% Strength.
-    effect:
-      strength: 0.05
+    mp: 6
+    label: Whirling Polearm
+    description: Hits all enemies for slashing damage equal to 90% of your basic blow. Needs a medium weapon or a polearm. Costs 6 mana.
+    ability: whirling_polearm
+    action: whirling_polearm
 juggernaut:
   immovable:
     class: juggernaut
@@ -6339,169 +6365,137 @@ fencing_master:
     ability: flurry_of_thrusts
     action: flurry_of_thrusts
 marauder:
-  marauders_fury:
+  frenzy:
     class: marauder
+    role: core
     level: 1
     kind: passive
     gear: any
     mp: 0
-    label: Marauder's Fury
-    description: +8% Critical Damage.
+    label: Frenzy
+    description: You act sooner while you hold 5 Bloodlust or more.
     effect:
-      crit_damage: 0.08
-    core_passive: true
-  looter:
-    class: marauder
-    level: 16
-    kind: passive
-    gear: any
-    mp: 0
-    label: Looter
-    description: +4% Strength.
-    effect:
-      strength: 0.04
+      frenzy: 5
   marauders_blow:
     class: marauder
-    level: 20
+    level: 1
     kind: active
     gear: any
-    mp: 3
+    mp: 4
     label: Marauder's Blow
-    description: Hits one enemy for bludgeoning damage equal to 1.6× Strength. Needs a martial weapon or a ranged weapon. Costs 3 mana.
+    description: Hits one enemy for slashing damage equal to 160% of your basic blow. Needs a martial weapon or a ranged weapon. Costs 4 mana.
     ability: marauders_blow
     action: marauders_blow
-  spoils:
+  blood_spray:
     class: marauder
-    level: 19
+    role: core
+    level: 8
     kind: passive
     gear: any
     mp: 0
-    label: Spoils
-    description: +5% Strength.
+    label: Blood Spray
+    description: When you fell an enemy, the other enemies in its row take 50% of the damage of that blow.
     effect:
-      strength: 0.05
-  savage_blows:
+      blood_spray: 0.5
+  savage_arc:
     class: marauder
+    level: 15
+    kind: active
+    gear: any
+    mp: 6
+    label: Savage Arc
+    description: Hits all enemies for slashing damage equal to 90% of your basic blow. Each bleeds for 3 damage a turn for 3 turns. Needs a martial weapon or a ranged weapon. Costs 6 mana.
+    ability: savage_arc
+    action: savage_arc
+  thirst:
+    class: marauder
+    role: core
     level: 22
     kind: passive
     gear: any
     mp: 0
-    label: Savage Blows
-    description: +5% Critical Chance.
+    label: Thirst
+    description: Your skills heal you for another 5% of the damage they deal.
     effect:
-      crit_chance: 0.05
-  raid_leader:
+      lifesteal: 0.05
+    applies_to: [skill]
+  reckless_swing:
     class: marauder
-    level: 25
-    kind: passive
-    gear: any
-    mp: 0
-    label: Raid Leader
-    description: +5% Strength.
-    effect:
-      strength: 0.05
-  scorched_camp:
-    class: marauder
-    level: 28
+    level: 30
     kind: active
     gear: any
-    mp: 2
-    label: Scorched Camp
-    description: Hits one enemy for slashing damage equal to 1× Strength and bleeds them for two turns. Needs a martial weapon or a ranged weapon. Costs 2 mana.
-    ability: scorched_camp
-    action: scorched_camp
-  bloodlust:
-    class: marauder
-    level: 31
-    kind: passive
-    gear: any
-    mp: 0
-    label: Bloodlust
-    description: +10% Critical Damage.
-    effect:
-      crit_damage: 0.1
+    mp: 5
+    label: Reckless Swing
+    description: Hits one enemy for slashing damage equal to 220% of your basic blow. You take 20% more damage for 1 turn. Needs a martial weapon or a ranged weapon. Costs 5 mana.
+    ability: reckless_swing
+    action: reckless_swing
 shieldwall:
-  shieldwall_stance:
+  phalanx:
     class: shieldwall
+    role: core
     level: 1
     kind: passive
-    gear: shield
-    mp: 0
-    label: Shieldwall Stance
-    description: +6% Defence. Needs a shield.
-    effect:
-      defence: 0.06
-    core_passive: true
-  iron_wall:
-    class: shieldwall
-    level: 16
-    kind: passive
     gear: any
     mp: 0
-    label: Iron Wall
-    description: +5% Defence.
+    label: Phalanx
+    description: Allies in your row have +10% armour.
     effect:
-      defence: 0.05
-  shield_brothers:
-    class: shieldwall
-    level: 18
-    kind: passive
-    gear: any
-    mp: 0
-    label: Shield Brothers
-    description: +5% Defence for each other ally with this skill who is also defending.
-    effect:
-      per_ally: 0.05
+      beside_armour: 0.1
   shieldwall_bash:
     class: shieldwall
-    level: 20
+    level: 1
     kind: active
     gear: shield
-    mp: 3
+    mp: 4
     label: Shieldwall Bash
-    description: Hits one enemy for bludgeoning damage equal to 1× Strength and stuns them for one turn. Needs a shield. Needs a medium weapon. Costs 3 mana.
+    description: Hits one enemy for bludgeoning damage equal to 120% of your basic blow. The target is slowed for 2 turns. Needs a shield. Costs 4 mana.
     ability: shieldwall_bash
     action: shieldwall_bash
-  bastion_walk:
+    requires_weapon: []
+  cover:
     class: shieldwall
+    role: core
+    level: 8
+    kind: passive
+    gear: any
+    mp: 0
+    label: Cover
+    description: 25% chance to take a blow aimed at an ally.
+    effect:
+      cover_chance: 0.25
+  bulwark_charge:
+    class: shieldwall
+    level: 15
+    kind: active
+    gear: shield
+    mp: 5
+    label: Bulwark Charge
+    description: Hits one enemy for bludgeoning damage equal to 130% of your basic blow. Every enemy targets you for 2 turns. Needs a shield. Costs 5 mana.
+    ability: bulwark_charge
+    action: bulwark_charge
+    requires_weapon: []
+  unbowed:
+    class: shieldwall
+    role: core
     level: 22
     kind: passive
     gear: any
     mp: 0
-    label: Bastion Walk
-    description: +5% Defence.
+    label: Unbowed
+    description: You cannot be made afraid or made to act later.
     effect:
-      defence: 0.05
-  locked_shields:
+      no_fear: 1
+      no_delay: 1
+  close_ranks:
     class: shieldwall
-    level: 25
-    kind: passive
-    gear: shield
-    mp: 0
-    label: Locked Shields
-    description: +5% Defence. Needs a shield.
-    effect:
-      defence: 0.05
-  bulwark_charge:
-    class: shieldwall
-    level: 28
+    level: 30
     kind: active
-    gear: shield
-    mp: 3
-    label: Bulwark Charge
-    description: Hits one enemy for bludgeoning damage equal to 1.25× Strength and stuns them for one turn. Needs a shield. Needs a medium weapon. Costs 3 mana.
-    ability: bulwark_charge
-    action: bulwark_charge
-  unmoved:
-    class: shieldwall
-    level: 31
-    kind: passive
     gear: any
-    mp: 0
-    label: Unmoved
-    description: +6% Defence.
-    effect:
-      defence: 0.06
+    mp: 7
+    label: Close Ranks
+    description: For 2 turns, all allies have +20% armour. Costs 7 mana.
+    ability: close_ranks
+    action: close_ranks
 warlord_of_blades:
   warlords_presence:
     class: warlord_of_blades
@@ -7752,161 +7746,386 @@ deadeye:
     ability: one_shot
     action: one_shot
 bastion:
-  bastions_core:
+  living_fortress:
     class: bastion
-    level: 2
-    kind: passive
-    gear: shield
-    mp: 0
-    label: Bastion's Core
-    description: +10% Defence. Needs a shield.
-    effect:
-      defence: 0.1
-    core_passive: true
-  stone_heart:
-    class: bastion
-    level: 44
+    role: core
+    level: 1
     kind: passive
     gear: any
     mp: 0
-    label: Stone Heart
-    description: +6% Defence.
+    label: Living Fortress
+    description: +20% maximum hit points and +10% block chance.
     effect:
-      defence: 0.06
-  fortress_wall:
-    class: bastion
-    level: 48
-    kind: passive
-    gear: any
-    mp: 0
-    label: Fortress Wall
-    description: +6% Defence.
-    effect:
-      defence: 0.06
-  rallied_shields:
-    class: bastion
-    level: 52
-    kind: passive
-    gear: any
-    mp: 0
-    label: Rallied Shields
-    description: +5% Defence for each other ally with this skill who is also defending.
-    effect:
-      per_ally: 0.05
-  unbreakable:
-    class: bastion
-    level: 56
-    kind: passive
-    gear: any
-    mp: 0
-    label: Unbreakable
-    description: +6% Defence.
-    effect:
-      defence: 0.06
+      max_hp: 0.2
+      block: 0.1
   bastion_crush:
     class: bastion
-    level: 60
+    level: 1
     kind: active
     gear: shield
-    mp: 3
+    mp: 5
     label: Bastion Crush
-    description: Hits one enemy for bludgeoning damage equal to 1× Strength and stuns them for one turn. Needs a shield. Needs a medium weapon. Costs 3 mana.
-    ability: shield_bash
+    description: Hits one enemy for bludgeoning damage equal to 150% of your basic blow. The target is stunned for 1 turn. Needs a shield. Costs 5 mana.
+    ability: bastion_crush
     action: bastion_crush
-  garrison:
+    requires_weapon: []
+  aegis:
     class: bastion
-    level: 64
+    role: core
+    level: 10
     kind: passive
     gear: any
     mp: 0
-    label: Garrison
-    description: +6% Defence for each other ally with this skill who is also defending.
+    label: Aegis
+    description: Your blocks also stop blows aimed at the ally beside you.
     effect:
-      per_ally: 0.06
-  unbroken_line:
+      block_ally: 1.0
+  last_stand:
     class: bastion
-    level: 68
+    role: core
+    level: 20
     kind: passive
     gear: any
     mp: 0
-    label: Unbroken Line
-    description: +6% Defence.
+    label: Last Stand
+    description: While you are below 25% of your hit points, your block chance is doubled.
     effect:
-      defence: 0.06
-
-# Class identity passives: one per combat class, switched on from level 1. A class's identity is its own,
-# so it is a specialty: a class change takes it away, and the new class's identity comes with it.
+      block_low: 0.25
+  rampart:
+    class: bastion
+    level: 35
+    kind: active
+    gear: any
+    mp: 8
+    label: Rampart
+    description: For 2 turns, all allies take 20% less damage. Costs 8 mana.
+    ability: rampart
+    action: rampart
+  defiance:
+    class: bastion
+    level: 50
+    kind: active
+    gear: any
+    mp: 8
+    label: Defiance
+    description: For 2 turns, every enemy targets you and you take 40% less damage. Costs 8 mana.
+    ability: defiance
+    action: defiance
+  unbreakable_wall:
+    class: bastion
+    level: 100
+    kind: active
+    gear: shield
+    mp: 30
+    label: Unbreakable Wall
+    description: For 3 turns, you take every blow aimed at an ally, and your block chance is doubled. Needs a shield. Costs 30 mana.
+    ability: unbreakable_wall
+    action: unbreakable_wall
+    requires_weapon: []
+dragoon:
+  sky_lancer:
+    class: dragoon
+    role: core
+    level: 1
+    kind: passive
+    gear: polearm
+    mp: 0
+    label: Sky Lancer
+    description: +12% attack with skills. Needs a polearm or a spear.
+    effect:
+      attack: 0.12
+    applies_to: [skill]
+  jump:
+    class: dragoon
+    level: 1
+    kind: active
+    gear: polearm
+    mp: 4
+    label: Jump
+    description: You leap out of reach for 1 turn, then land on one enemy for piercing damage equal to 250% of your basic blow. Needs a polearm or a spear. Costs 4 mana.
+    ability: jump
+    action: jump
+    requires_weapon: []
+  dragons_reach:
+    class: dragoon
+    role: core
+    level: 10
+    kind: passive
+    gear: any
+    mp: 0
+    label: Dragon's Reach
+    description: +15% hit against enemies in the back row.
+    effect:
+      hit: 0.15
+    vs_row: back
+  aerial_mastery:
+    class: dragoon
+    role: core
+    level: 20
+    kind: passive
+    gear: any
+    mp: 0
+    label: Aerial Mastery
+    description: The landing of your Jump skills ignores 20% of the enemy's armour, and no counter answers it.
+    effect:
+      aerial: 0.2
+  lance_charge:
+    class: dragoon
+    level: 35
+    kind: active
+    gear: polearm
+    mp: 5
+    label: Lance Charge
+    description: Hits one enemy for piercing damage equal to 180% of your basic blow. You act first next turn. Needs a polearm or a spear. Costs 5 mana.
+    ability: lance_charge
+    action: lance_charge
+    requires_weapon: []
+  dragon_dive:
+    class: dragoon
+    level: 50
+    kind: active
+    gear: polearm
+    mp: 8
+    label: Dragon Dive
+    description: You leap out of reach for 1 turn, then land on all enemies for piercing damage equal to 150% of your basic blow each. Needs a polearm or a spear. Costs 8 mana.
+    ability: dragon_dive
+    action: dragon_dive
+    requires_weapon: []
+  dragonfall:
+    class: dragoon
+    level: 100
+    kind: active
+    gear: polearm
+    mp: 30
+    label: Dragonfall
+    description: You leap out of reach for 2 turns, then land on one enemy for piercing damage equal to 500% of your basic blow, and on every other enemy for 150%. Needs a polearm or a spear. Costs 30 mana.
+    ability: dragonfall
+    action: dragonfall
+    requires_weapon: []
+ravager:
+  endless_hunger:
+    class: ravager
+    role: core
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Endless Hunger
+    description: Bloodlust goes up to 20.
+    stack: {max: 20, name: bloodlust}
+  ravaging_strike:
+    class: ravager
+    level: 1
+    kind: active
+    gear: any
+    mp: 5
+    label: Ravaging Strike
+    description: Hits one enemy for slashing damage equal to 200% of your basic blow. 5% more for each Bloodlust you hold. Needs a martial weapon or a ranged weapon. Costs 5 mana.
+    ability: ravaging_strike
+    action: ravaging_strike
+  killing_spree:
+    class: ravager
+    role: core
+    level: 10
+    kind: passive
+    gear: any
+    mp: 0
+    label: Killing Spree
+    description: A skill that fells an enemy gives back the mana it cost.
+    effect:
+      kill_refund: 1
+  death_wish:
+    class: ravager
+    role: core
+    level: 20
+    kind: passive
+    gear: any
+    mp: 0
+    label: Death Wish
+    description: While you are below 30% of your hit points, +25% attack and your skills heal you twice as much.
+    effect:
+      attack: 0.25
+      feast_double: 0.3
+    self_hp_below: 0.3
+  carnage:
+    class: ravager
+    level: 35
+    kind: active
+    gear: any
+    mp: 8
+    label: Carnage
+    description: Hits all enemies for slashing damage equal to 120% of your basic blow. +1 Bloodlust for each enemy it hits. Needs a martial weapon or a ranged weapon. Costs 8 mana.
+    ability: carnage
+    action: carnage
+  blood_rage:
+    class: ravager
+    level: 50
+    kind: active
+    gear: any
+    mp: 6
+    label: Blood Rage
+    description: For 2 turns, your hit points cannot fall below 1. Costs 6 mana.
+    ability: blood_rage
+    action: blood_rage
+  red_harvest:
+    class: ravager
+    level: 100
+    kind: active
+    gear: any
+    mp: 30
+    label: Red Harvest
+    description: Hits all enemies for slashing damage equal to 150% of your basic blow. You heal for 25% of the damage dealt. Needs a martial weapon or a ranged weapon. Costs 30 mana.
+    ability: red_harvest
+    action: red_harvest
+vanguard:
+  shield_fighter:
+    class: vanguard
+    role: core
+    level: 1
+    kind: passive
+    gear: shield
+    mp: 0
+    label: Shield Fighter
+    description: +15% attack with skills. Needs a shield.
+    effect:
+      attack: 0.15
+    applies_to: [skill]
+  shield_charge:
+    class: vanguard
+    level: 1
+    kind: active
+    gear: shield
+    mp: 4
+    label: Shield Charge
+    description: Hits one enemy for bludgeoning damage equal to 140% of your basic blow. You act first next turn. Needs a shield. Costs 4 mana.
+    ability: shield_charge
+    action: shield_charge
+    requires_weapon: []
+  momentum_guard:
+    class: vanguard
+    role: core
+    level: 8
+    kind: passive
+    gear: shield
+    mp: 0
+    label: Momentum Guard
+    description: After you use a skill, +15% block chance until your next turn. Needs a shield.
+    effect:
+      skill_block: 0.15
+  shield_slam:
+    class: vanguard
+    level: 15
+    kind: active
+    gear: shield
+    mp: 4
+    label: Shield Slam
+    description: Hits one enemy for bludgeoning damage equal to 110% of your basic blow. The target is stunned for 1 turn. Needs a shield. Costs 4 mana.
+    ability: shield_slam
+    action: shield_slam
+    requires_weapon: []
+  spearhead:
+    class: vanguard
+    role: core
+    level: 22
+    kind: passive
+    gear: any
+    mp: 0
+    label: Spearhead
+    description: +50% attack with the first skill you use in a fight.
+    effect:
+      attack: 0.5
+    applies_to: [skill]
+    first_skill: true
+  breakthrough:
+    class: vanguard
+    level: 30
+    kind: active
+    gear: shield
+    mp: 5
+    label: Breakthrough
+    description: Hits one enemy for bludgeoning damage equal to 120% of your basic blow. The target's armour is 25% lower for 3 turns. Needs a shield. Costs 5 mana.
+    ability: breakthrough
+    action: breakthrough
+    requires_weapon: []
+lord_of_the_line:
+  line_breaker:
+    class: lord_of_the_line
+    role: core
+    level: 1
+    kind: passive
+    gear: shield
+    mp: 0
+    label: Line Breaker
+    description: +15% attack with skills. Needs a shield.
+    effect:
+      attack: 0.15
+    applies_to: [skill]
+  ram:
+    class: lord_of_the_line
+    level: 1
+    kind: active
+    gear: shield
+    mp: 5
+    label: Ram
+    description: Hits one enemy for bludgeoning damage equal to 180% of your basic blow. The target acts last for 1 turn. Needs a shield. Costs 5 mana.
+    ability: ram
+    action: ram
+    requires_weapon: []
+  rally_point:
+    class: lord_of_the_line
+    role: core
+    level: 10
+    kind: passive
+    gear: any
+    mp: 0
+    label: Rally Point
+    description: Each enemy you stun gives all allies +5% attack for 3 turns, up to 15%.
+    effect:
+      rally_stun: 0.05
+  iron_advance:
+    class: lord_of_the_line
+    role: core
+    level: 20
+    kind: passive
+    gear: shield
+    mp: 0
+    label: Iron Advance
+    description: Your block chance is added to your chance to hit. Needs a shield.
+    effect:
+      block_to_hit: 1
+  shield_storm:
+    class: lord_of_the_line
+    level: 35
+    kind: active
+    gear: shield
+    mp: 8
+    label: Shield Storm
+    description: Hits all enemies for bludgeoning damage equal to 100% of your basic blow. Each is slowed for 2 turns. Needs a shield. Costs 8 mana.
+    ability: shield_storm
+    action: shield_storm
+    requires_weapon: []
+  vanguards_oath:
+    class: lord_of_the_line
+    level: 50
+    kind: active
+    gear: any
+    mp: 9
+    label: Vanguard's Oath
+    description: For 2 turns, all allies have +15% attack and +15% armour. Costs 9 mana.
+    ability: vanguards_oath
+    action: vanguards_oath
+  unstoppable_advance:
+    class: lord_of_the_line
+    level: 100
+    kind: active
+    gear: shield
+    mp: 30
+    label: Unstoppable Advance
+    description: Hits enemies at random 3 times for bludgeoning damage equal to 150% of your basic blow each time. Each blow stuns its target for 1 turn. Needs a shield. Costs 30 mana.
+    ability: unstoppable_advance
+    action: unstoppable_advance
+    requires_weapon: []
 class_identity:
-  pikeman_identity:
-    class: pikeman
-    level: 1
-    kind: passive
-    gear: any
-    mp: 0
-    label: Planted
-    description: 10% chance a foe that strikes it is Rooted.
-    effect:
-      root_on_struck: 0.1
-  reaver_identity:
-    class: reaver
-    level: 1
-    kind: passive
-    gear: any
-    mp: 0
-    label: Rend
-    description: 12% chance each blow that lands makes the target Bleed.
-    effect:
-      bleed_on_hit: 0.12
-  sentinel_identity:
-    class: sentinel
-    level: 1
-    kind: passive
-    gear: any
-    mp: 0
-    label: Watch
-    description: When struck, 15% chance it gains Taunt and draws the next attacks to itself.
-    effect:
-      taunt_when_struck: 0.15
-  halberdier_identity:
-    class: halberdier
-    level: 1
-    kind: passive
-    gear: any
-    mp: 0
-    label: Reach
-    description: +8% Piercing Damage.
-    effect:
-      piercing_bonus: 0.08
-  marauder_identity:
-    class: marauder
-    level: 1
-    kind: passive
-    gear: any
-    mp: 0
-    label: Plunder
-    description: Heals 5% of the damage it deals.
-    effect:
-      lifesteal: 0.05
-  shieldwall_identity:
-    class: shieldwall
-    level: 1
-    kind: passive
-    gear: any
-    mp: 0
-    label: Shield Wall
-    description: When struck, 12% chance it gains a Shield.
-    effect:
-      shield_when_struck: 0.12
-  bastion_identity:
-    class: bastion
-    level: 1
-    kind: passive
-    gear: any
-    mp: 0
-    label: Unmoving
-    description: 10% chance a foe that strikes it is Slowed.
-    effect:
-      slow_on_struck: 0.1
 noncombat_jobs:
   tailors_stitch:
     class: tailor

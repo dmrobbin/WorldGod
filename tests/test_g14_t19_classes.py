@@ -155,7 +155,7 @@ def test_no_old_filler_is_left_and_the_old_names_went_to_the_tree():
     for ability in ("brawlers_shove", "brawlers_crushing_shove"):
         assert ability not in CONTENT.abilities and ability not in CONTENT.actions
     assert CONTENT.skills["immovable"]["class"] == "juggernaut"
-    assert CONTENT.skills["bastion_identity"]["label"] == "Unmoving"
+    assert "bastion_identity" not in CONTENT.skills                                         # the Bastion was rebuilt at T20
 
 
 def test_the_monsters_that_shared_a_name_with_the_tree_keep_their_moves_under_their_own():

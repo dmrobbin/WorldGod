@@ -113,9 +113,9 @@ def test_a_skill_whose_gear_is_not_worn_comes_through_greyed_with_the_reason(con
 
 
 def test_a_skill_of_another_line_is_left_out_of_the_fight_list_and_counted(content):
-    world, hero = _human(content, cls="fighter", skills=["sentinels_bash"])
+    world, hero = _human(content, cls="fighter", skills=["shield_rush"])   # (not the Sentinel's Bash: a starred core skill works in every line)
     view = _wait_view(world, hero)
-    assert content.skills["sentinels_bash"]["ability"] not in [a["id"] for a in view["abilities"]]
+    assert content.skills["shield_rush"]["ability"] not in [a["id"] for a in view["abilities"]]
     assert view["off_line"] == 1
 
 

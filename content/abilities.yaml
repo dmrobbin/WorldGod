@@ -104,16 +104,6 @@ abilities:
     target: one_ally
     mp: 3
     effects: []
-  pike_thrust:
-    description: "Hits one enemy for piercing damage based on 1.3x Strength. Costs 2 mana."
-    label: Pike Thrust
-    kind: damage
-    stat: STR
-    scale: 1.3
-    target: one_enemy
-    mp: 2
-    effects: []
-    type: piercing
   brute_shove:
     description: "Hits one enemy for bludgeoning damage based on 0.8x Strength. The target is stunned and loses their next turn. Costs 2 mana."
     label: Shove
@@ -311,18 +301,6 @@ abilities:
     target: one_ally
     mp: 5
     effects: []
-  shield_bash:
-    description: "Hits one enemy for bludgeoning damage based on 1x Strength. The target is stunned and loses their next turn. Costs 3 mana."
-    label: Shield Bash
-    kind: damage
-    stat: STR
-    scale: 1.0
-    target: one_enemy
-    mp: 3
-    effects:
-    - status: stun
-      turns: 1
-    type: bludgeoning
   grand_challenge:
     description: "Hits one enemy for bludgeoning damage based on 0.8x Strength. For 3 turns, your side's single-target attacks can only be aimed at the target. Costs 4 mana."
     label: Grand Challenge
@@ -2600,16 +2578,6 @@ abilities:
     mp: 2
     effects: []
     type: radiant
-  pike_stab:
-    description: "Hits one enemy for piercing damage based on 1.63x Strength. Costs 2 mana."
-    label: Pike Stab
-    kind: damage
-    stat: STR
-    scale: 1.63
-    target: one_enemy
-    mp: 2
-    effects: []
-    type: piercing
   preach_smite:
     description: "Hits one enemy for radiant damage based on 1.3x Wisdom. Costs 3 mana."
     label: Preach Smite
@@ -2630,54 +2598,6 @@ abilities:
     mp: 3
     effects: []
     type: radiant
-  sentinels_bash:
-    description: "Hits one enemy for bludgeoning damage based on 1x Strength. The target is stunned and loses their next turn. Costs 3 mana."
-    label: Sentinel's Bash
-    kind: damage
-    stat: STR
-    scale: 1.0
-    target: one_enemy
-    mp: 3
-    effects:
-    - status: stun
-      turns: 1
-    type: bludgeoning
-  shield_rush:
-    description: "Hits one enemy for bludgeoning damage based on 1.25x Strength. The target is stunned and loses their next turn. Costs 3 mana."
-    label: Shield Rush
-    kind: damage
-    stat: STR
-    scale: 1.25
-    target: one_enemy
-    mp: 3
-    effects:
-    - status: stun
-      turns: 1
-    type: bludgeoning
-  shieldwall_bash:
-    description: "Hits one enemy for bludgeoning damage based on 1x Strength. The target is stunned and loses their next turn. Costs 3 mana."
-    label: Shieldwall Bash
-    kind: damage
-    stat: STR
-    scale: 1.0
-    target: one_enemy
-    mp: 3
-    effects:
-    - status: stun
-      turns: 1
-    type: bludgeoning
-  bulwark_charge:
-    description: "Hits one enemy for bludgeoning damage based on 1.25x Strength. The target is stunned and loses their next turn. Costs 3 mana."
-    label: Bulwark Charge
-    kind: damage
-    stat: STR
-    scale: 1.25
-    target: one_enemy
-    mp: 3
-    effects:
-    - status: stun
-      turns: 1
-    type: bludgeoning
   shrine_mend:
     description: "Restores health to one ally equal to 2x Wisdom. Costs 3 mana."
     label: Shrine Mend
@@ -2778,62 +2698,6 @@ abilities:
     target: one_ally
     mp: 3
     effects: []
-  halberd_thrust:
-    description: "Hits one enemy for piercing damage based on 1.3x Strength. Costs 2 mana."
-    label: Halberd Thrust
-    kind: damage
-    stat: STR
-    scale: 1.3
-    target: one_enemy
-    mp: 2
-    effects: []
-    type: piercing
-  marauders_blow:
-    description: "Hits one enemy for bludgeoning damage based on 1.6x Strength. Costs 3 mana."
-    label: Marauder's Blow
-    kind: damage
-    type: bludgeoning
-    stat: STR
-    scale: 1.6
-    target: one_enemy
-    mp: 3
-    effects: []
-  reavers_cut:
-    description: "Hits one enemy for slashing damage based on 1x Strength. The target bleeds for 2 damage a turn for 2 turns. Costs 2 mana."
-    label: Reaver's Cut
-    kind: damage
-    stat: STR
-    scale: 1.0
-    target: one_enemy
-    mp: 2
-    effects:
-    - status: bleed
-      turns: 2
-      amount: 2
-    type: slashing
-  scorched_camp:
-    description: "Hits one enemy for slashing damage based on 1x Strength. The target bleeds for 2 damage a turn for 2 turns. Costs 2 mana."
-    label: Scorched Camp
-    kind: damage
-    stat: STR
-    scale: 1.0
-    target: one_enemy
-    mp: 2
-    effects:
-    - status: bleed
-      turns: 2
-      amount: 2
-    type: slashing
-  reavers_sweep:
-    description: "Hits all enemies for slashing damage based on 1x Strength. Costs 2 mana."
-    label: Reaver's Sweep
-    kind: damage
-    stat: STR
-    scale: 1.0
-    target: all_enemies
-    mp: 2
-    effects: []
-    type: slashing
   sunfall:
     description: Hits all enemies for fire damage based on 5x Intelligence. Each enemy hit burns for 6 damage a turn for 4 turns. Costs 25 mana.
     label: Sunfall
@@ -4373,3 +4237,515 @@ abilities:
       stack: combo
       per_stack: 0.25
       count: all
+  pike_thrust:
+    description: Hits one enemy for piercing damage equal to 140% of your basic blow. Needs a medium weapon or a polearm. Costs 3 mana.
+    label: Pike Thrust
+    kind: damage
+    type: piercing
+    power: 1.4
+    target: one_enemy
+    mp: 3
+    effects: []
+  set_for_charge:
+    description: You take a stand for 1 turn. The first enemy to act is struck for piercing damage equal to 100% of your basic blow before it acts. Needs a medium weapon or a polearm. Costs 3 mana.
+    label: Set for Charge
+    kind: damage
+    type: piercing
+    power: 1.0
+    target: self
+    mp: 3
+    effects: []
+    set:
+      turns: 1
+  pike_stab:
+    description: Hits one enemy for piercing damage equal to 100% of your basic blow. The target bleeds for 3 damage a turn for 3 turns. Needs a medium weapon or a polearm. Costs 3 mana.
+    label: Pike Stab
+    kind: damage
+    type: piercing
+    power: 1.0
+    target: one_enemy
+    mp: 3
+    effects:
+    - status: bleed
+      turns: 3
+      amount: 3
+  sweep:
+    description: Hits one enemy for slashing damage equal to 70% of your basic blow. The enemy beside it is hit for the same. Needs a medium weapon or a polearm. Costs 4 mana.
+    label: Sweep
+    kind: damage
+    type: slashing
+    power: 0.7
+    target: one_enemy
+    mp: 4
+    effects: []
+    beside: 1
+  shield_of_spears:
+    description: For 2 turns, an enemy that attacks an ally in the front row is struck by you for 30% of your basic blow. Costs 5 mana.
+    label: Shield of Spears
+    kind: buff
+    type: none
+    stat: STR
+    scale: 0.3
+    target: self
+    mp: 5
+    effects:
+    - status: spears
+      turns: 2
+      amount: 0.3
+  halberd_cleave:
+    description: Hits one enemy for slashing damage equal to 110% of your basic blow. The enemy beside it is hit for the same. Needs a medium weapon or a polearm. Costs 4 mana.
+    label: Halberd Cleave
+    kind: damage
+    type: slashing
+    power: 1.1
+    target: one_enemy
+    mp: 4
+    effects: []
+    beside: 1
+  halberd_thrust:
+    description: Hits one enemy for piercing damage equal to 170% of your basic blow. The enemy behind it is hit for the same. Needs a medium weapon or a polearm. Costs 5 mana.
+    label: Halberd Thrust
+    kind: damage
+    type: piercing
+    power: 1.7
+    target: one_enemy
+    mp: 5
+    effects: []
+    beside: 1
+  whirling_polearm:
+    description: Hits all enemies for slashing damage equal to 90% of your basic blow. Needs a medium weapon or a polearm. Costs 6 mana.
+    label: Whirling Polearm
+    kind: damage
+    type: slashing
+    power: 0.9
+    target: all_enemies
+    mp: 6
+    effects: []
+  jump:
+    description: You leap out of reach for 1 turn, then land on one enemy for piercing damage equal to 250% of your basic blow. Needs a polearm or a spear. Costs 4 mana.
+    label: Jump
+    kind: damage
+    type: piercing
+    power: 2.5
+    target: one_enemy
+    mp: 4
+    effects: []
+    jump:
+      turns: 1
+  lance_charge:
+    description: Hits one enemy for piercing damage equal to 180% of your basic blow. You act first next turn. Needs a polearm or a spear. Costs 5 mana.
+    label: Lance Charge
+    kind: damage
+    type: piercing
+    power: 1.8
+    target: one_enemy
+    mp: 5
+    effects: []
+    self_effects:
+    - status: act_first
+      turns: 2
+  dragon_dive:
+    description: You leap out of reach for 1 turn, then land on all enemies for piercing damage equal to 150% of your basic blow each. Needs a polearm or a spear. Costs 8 mana.
+    label: Dragon Dive
+    kind: damage
+    type: piercing
+    power: 1.5
+    target: all_enemies
+    mp: 8
+    effects: []
+    jump:
+      turns: 1
+  dragonfall:
+    description: You leap out of reach for 2 turns, then land on one enemy for piercing damage equal to 500% of your basic blow, and on every other enemy for 150%. Needs a polearm or a spear. Costs 30 mana.
+    label: Dragonfall
+    kind: damage
+    type: piercing
+    power: 5.0
+    target: one_enemy
+    mp: 30
+    effects: []
+    jump:
+      turns: 2
+      rest: 0.3
+  reavers_cut:
+    description: Hits one enemy for slashing damage equal to 130% of your basic blow. The target bleeds for 3 damage a turn for 3 turns. Needs a martial weapon or a ranged weapon. Costs 3 mana.
+    label: Reaver's Cut
+    kind: damage
+    type: slashing
+    power: 1.3
+    target: one_enemy
+    mp: 3
+    effects:
+    - status: bleed
+      turns: 3
+      amount: 3
+  reavers_sweep:
+    description: Hits one enemy for slashing damage equal to 80% of your basic blow. The enemy beside it is hit for the same. Needs a martial weapon or a ranged weapon. Costs 4 mana.
+    label: Reaver's Sweep
+    kind: damage
+    type: slashing
+    power: 0.8
+    target: one_enemy
+    mp: 4
+    effects: []
+    beside: 1
+  rend:
+    description: Hits one enemy for slashing damage equal to 90% of your basic blow. The target bleeds for 6 damage a turn for 4 turns. Needs a martial weapon or a ranged weapon. Costs 4 mana.
+    label: Rend
+    kind: damage
+    type: slashing
+    power: 0.9
+    target: one_enemy
+    mp: 4
+    effects:
+    - status: bleed
+      turns: 4
+      amount: 6
+  taunting_roar:
+    description: Every enemy targets you for 2 turns. Costs 4 mana.
+    label: Taunting Roar
+    kind: buff
+    type: none
+    stat: CON
+    scale: 0.3
+    target: self
+    mp: 4
+    effects:
+    - status: taunt
+      turns: 2
+  war_paint:
+    description: For 3 turns, +15% attack and -10% armour. Costs 4 mana.
+    label: War Paint
+    kind: buff
+    type: none
+    stat: STR
+    scale: 0.3
+    target: self
+    mp: 4
+    effects:
+    - status: attack_up
+      turns: 3
+      amount: 0.15
+    - status: armour_down
+      turns: 3
+      amount: 0.1
+  marauders_blow:
+    description: Hits one enemy for slashing damage equal to 160% of your basic blow. Needs a martial weapon or a ranged weapon. Costs 4 mana.
+    label: Marauder's Blow
+    kind: damage
+    type: slashing
+    power: 1.6
+    target: one_enemy
+    mp: 4
+    effects: []
+  savage_arc:
+    description: Hits all enemies for slashing damage equal to 90% of your basic blow. Each bleeds for 3 damage a turn for 3 turns. Needs a martial weapon or a ranged weapon. Costs 6 mana.
+    label: Savage Arc
+    kind: damage
+    type: slashing
+    power: 0.9
+    target: all_enemies
+    mp: 6
+    effects:
+    - status: bleed
+      turns: 3
+      amount: 3
+  reckless_swing:
+    description: Hits one enemy for slashing damage equal to 220% of your basic blow. You take 20% more damage for 1 turn. Needs a martial weapon or a ranged weapon. Costs 5 mana.
+    label: Reckless Swing
+    kind: damage
+    type: slashing
+    power: 2.2
+    target: one_enemy
+    mp: 5
+    effects: []
+    self_effects:
+    - status: vulnerable
+      turns: 2
+      amount: 0.2
+  ravaging_strike:
+    description: Hits one enemy for slashing damage equal to 200% of your basic blow. 5% more for each Bloodlust you hold. Needs a martial weapon or a ranged weapon. Costs 5 mana.
+    label: Ravaging Strike
+    kind: damage
+    type: slashing
+    power: 2.0
+    target: one_enemy
+    mp: 5
+    effects: []
+    stack_power:
+      stack: bloodlust
+      per_stack: 0.05
+  carnage:
+    description: Hits all enemies for slashing damage equal to 120% of your basic blow. +1 Bloodlust for each enemy it hits. Needs a martial weapon or a ranged weapon. Costs 8 mana.
+    label: Carnage
+    kind: damage
+    type: slashing
+    power: 1.2
+    target: all_enemies
+    mp: 8
+    effects: []
+    stack_gain:
+      bloodlust: 1
+  blood_rage:
+    description: For 2 turns, your hit points cannot fall below 1. Costs 6 mana.
+    label: Blood Rage
+    kind: buff
+    type: none
+    stat: CON
+    scale: 0.3
+    target: self
+    mp: 6
+    effects:
+    - status: last_stand
+      turns: 2
+  red_harvest:
+    description: Hits all enemies for slashing damage equal to 150% of your basic blow. You heal for 25% of the damage dealt. Needs a martial weapon or a ranged weapon. Costs 30 mana.
+    label: Red Harvest
+    kind: damage
+    type: slashing
+    power: 1.5
+    target: all_enemies
+    mp: 30
+    effects: []
+    lifesteal: 0.25
+  sentinels_bash:
+    description: Hits one enemy for bludgeoning damage equal to 100% of your basic blow. On a critical blow, the target is stunned for 1 turn. Needs a shield. Costs 3 mana.
+    label: Sentinel's Bash
+    kind: damage
+    type: bludgeoning
+    power: 1.0
+    target: one_enemy
+    mp: 3
+    effects:
+    - status: stun
+      turns: 1
+      if_crit: true
+  shield_rush:
+    description: Hits one enemy for bludgeoning damage equal to 90% of your basic blow. Every enemy targets you for 2 turns. Needs a shield. Costs 3 mana.
+    label: Shield Rush
+    kind: damage
+    type: bludgeoning
+    power: 0.9
+    target: one_enemy
+    mp: 3
+    effects: []
+    self_effects:
+    - status: taunt
+      turns: 2
+  guard_ally:
+    description: For 2 turns, you take the blows aimed at one ally. Costs 4 mana.
+    label: Guard Ally
+    kind: buff
+    type: none
+    stat: CON
+    scale: 0.3
+    target: one_ally
+    mp: 4
+    effects:
+    - status: guard
+      turns: 2
+      of: target
+  provoke:
+    description: Every enemy targets you for 1 turn. Costs 3 mana.
+    label: Provoke
+    kind: buff
+    type: none
+    stat: CON
+    scale: 0.3
+    target: self
+    mp: 3
+    effects:
+    - status: taunt
+      turns: 1
+  steady:
+    description: For 2 turns, +25% block chance. Needs a shield. Costs 4 mana.
+    label: Steady
+    kind: buff
+    type: none
+    stat: CON
+    scale: 0.3
+    target: self
+    mp: 4
+    effects:
+    - status: block_up
+      turns: 2
+      amount: 0.25
+  shieldwall_bash:
+    description: Hits one enemy for bludgeoning damage equal to 120% of your basic blow. The target is slowed for 2 turns. Needs a shield. Costs 4 mana.
+    label: Shieldwall Bash
+    kind: damage
+    type: bludgeoning
+    power: 1.2
+    target: one_enemy
+    mp: 4
+    effects:
+    - status: slow
+      turns: 2
+      amount: 0.3
+  bulwark_charge:
+    description: Hits one enemy for bludgeoning damage equal to 130% of your basic blow. Every enemy targets you for 2 turns. Needs a shield. Costs 5 mana.
+    label: Bulwark Charge
+    kind: damage
+    type: bludgeoning
+    power: 1.3
+    target: one_enemy
+    mp: 5
+    effects: []
+    self_effects:
+    - status: taunt
+      turns: 2
+  close_ranks:
+    description: For 2 turns, all allies have +20% armour. Costs 7 mana.
+    label: Close Ranks
+    kind: buff
+    type: none
+    stat: CON
+    scale: 0.3
+    target: all_allies
+    mp: 7
+    effects:
+    - status: armour_up
+      turns: 2
+      amount: 0.2
+  bastion_crush:
+    description: Hits one enemy for bludgeoning damage equal to 150% of your basic blow. The target is stunned for 1 turn. Needs a shield. Costs 5 mana.
+    label: Bastion Crush
+    kind: damage
+    type: bludgeoning
+    power: 1.5
+    target: one_enemy
+    mp: 5
+    effects:
+    - status: stun
+      turns: 1
+  rampart:
+    description: For 2 turns, all allies take 20% less damage. Costs 8 mana.
+    label: Rampart
+    kind: buff
+    type: none
+    stat: CON
+    scale: 0.3
+    target: all_allies
+    mp: 8
+    effects:
+    - status: resist_up
+      turns: 2
+      amount: 0.2
+  defiance:
+    description: For 2 turns, every enemy targets you and you take 40% less damage. Costs 8 mana.
+    label: Defiance
+    kind: buff
+    type: none
+    stat: CON
+    scale: 0.3
+    target: self
+    mp: 8
+    effects:
+    - status: taunt
+      turns: 2
+    - status: resist_up
+      turns: 2
+      amount: 0.4
+  unbreakable_wall:
+    description: For 3 turns, you take every blow aimed at an ally, and your block chance is doubled. Needs a shield. Costs 30 mana.
+    label: Unbreakable Wall
+    kind: buff
+    type: none
+    stat: CON
+    scale: 0.3
+    target: self
+    mp: 30
+    effects:
+    - status: guard
+      turns: 3
+      amount: 1
+    - status: block_double
+      turns: 3
+  shield_charge:
+    description: Hits one enemy for bludgeoning damage equal to 140% of your basic blow. You act first next turn. Needs a shield. Costs 4 mana.
+    label: Shield Charge
+    kind: damage
+    type: bludgeoning
+    power: 1.4
+    target: one_enemy
+    mp: 4
+    effects: []
+    self_effects:
+    - status: act_first
+      turns: 2
+  shield_slam:
+    description: Hits one enemy for bludgeoning damage equal to 110% of your basic blow. The target is stunned for 1 turn. Needs a shield. Costs 4 mana.
+    label: Shield Slam
+    kind: damage
+    type: bludgeoning
+    power: 1.1
+    target: one_enemy
+    mp: 4
+    effects:
+    - status: stun
+      turns: 1
+  breakthrough:
+    description: Hits one enemy for bludgeoning damage equal to 120% of your basic blow. The target's armour is 25% lower for 3 turns. Needs a shield. Costs 5 mana.
+    label: Breakthrough
+    kind: damage
+    type: bludgeoning
+    power: 1.2
+    target: one_enemy
+    mp: 5
+    effects:
+    - status: armour_down
+      turns: 3
+      amount: 0.25
+  ram:
+    description: Hits one enemy for bludgeoning damage equal to 180% of your basic blow. The target acts last for 1 turn. Needs a shield. Costs 5 mana.
+    label: Ram
+    kind: damage
+    type: bludgeoning
+    power: 1.8
+    target: one_enemy
+    mp: 5
+    effects:
+    - status: act_last
+      turns: 1
+      amount: 0.0
+  shield_storm:
+    description: Hits all enemies for bludgeoning damage equal to 100% of your basic blow. Each is slowed for 2 turns. Needs a shield. Costs 8 mana.
+    label: Shield Storm
+    kind: damage
+    type: bludgeoning
+    power: 1.0
+    target: all_enemies
+    mp: 8
+    effects:
+    - status: slow
+      turns: 2
+      amount: 0.3
+  vanguards_oath:
+    description: For 2 turns, all allies have +15% attack and +15% armour. Costs 9 mana.
+    label: Vanguard's Oath
+    kind: buff
+    type: none
+    stat: CON
+    scale: 0.3
+    target: all_allies
+    mp: 9
+    effects:
+    - status: attack_up
+      turns: 2
+      amount: 0.15
+    - status: armour_up
+      turns: 2
+      amount: 0.15
+  unstoppable_advance:
+    description: Hits enemies at random 3 times for bludgeoning damage equal to 150% of your basic blow each time. Each blow stuns its target for 1 turn. Needs a shield. Costs 30 mana.
+    label: Unstoppable Advance
+    kind: damage
+    type: bludgeoning
+    power: 1.5
+    target: all_enemies
+    mp: 30
+    effects:
+    - status: stun
+      turns: 1
+    hits: 3
+    scatter: true

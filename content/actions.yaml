@@ -1860,198 +1860,6 @@ final_judgment:
     spend_mp: 3
     ability_hit: final_judgment
   target: hostile_in_region
-pike_thrust:
-  label: used pike thrust on {target}
-  tags:
-  - hunt
-  - raid
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: pike_thrust
-    mp: 2
-  effects:
-    spend_mp: 2
-    ability_hit: pike_thrust
-  target: hostile_in_region
-pike_stab:
-  label: used pike stab on {target}
-  tags:
-  - hunt
-  - raid
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: pike_stab
-    mp: 2
-  effects:
-    spend_mp: 2
-    ability_hit: pike_stab
-  target: hostile_in_region
-reavers_cut:
-  label: used reaver's cut on {target}
-  tags:
-  - hunt
-  - raid
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: reavers_cut
-    mp: 2
-  effects:
-    spend_mp: 2
-    ability_hit: reavers_cut
-  target: hostile_in_region
-reavers_sweep:
-  label: used reaver's sweep on {target}
-  tags:
-  - hunt
-  - raid
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: reavers_sweep
-    mp: 2
-  effects:
-    spend_mp: 2
-    ability_hit: reavers_sweep
-  target: hostile_in_region
-sentinels_bash:
-  label: used sentinel's bash on {target}
-  tags:
-  - hunt
-  - raid
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: sentinels_bash
-    mp: 3
-  effects:
-    spend_mp: 3
-    ability_hit: sentinels_bash
-  target: hostile_in_region
-shield_rush:
-  label: used shield rush on {target}
-  tags:
-  - hunt
-  - raid
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: shield_rush
-    mp: 3
-  effects:
-    spend_mp: 3
-    ability_hit: shield_rush
-  target: hostile_in_region
-halberd_thrust:
-  label: used halberd thrust on {target}
-  tags:
-  - hunt
-  - raid
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: halberd_thrust
-    mp: 2
-  effects:
-    spend_mp: 2
-    ability_hit: halberd_thrust
-  target: hostile_in_region
-marauders_blow:
-  label: used marauder's blow on {target}
-  tags:
-  - hunt
-  - raid
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: marauders_blow
-    mp: 3
-  effects:
-    spend_mp: 3
-    ability_hit: marauders_blow
-  target: hostile_in_region
-scorched_camp:
-  label: used scorched camp on {target}
-  tags:
-  - hunt
-  - raid
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: scorched_camp
-    mp: 2
-  effects:
-    spend_mp: 2
-    ability_hit: scorched_camp
-  target: hostile_in_region
-shieldwall_bash:
-  label: used shieldwall bash on {target}
-  tags:
-  - hunt
-  - raid
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: shieldwall_bash
-    mp: 3
-  effects:
-    spend_mp: 3
-    ability_hit: shieldwall_bash
-  target: hostile_in_region
-bulwark_charge:
-  label: used bulwark charge on {target}
-  tags:
-  - hunt
-  - raid
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: bulwark_charge
-    mp: 3
-  effects:
-    spend_mp: 3
-    ability_hit: bulwark_charge
-  target: hostile_in_region
-bastion_crush:
-  label: used bastion crush on {target}
-  tags:
-  - hunt
-  - raid
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: bastion_crush
-    mp: 3
-  effects:
-    spend_mp: 3
-    ability_hit: shield_bash
-  target: hostile_in_region
 brood_gnaw:
   label: used brood gnaw on {target}
   tags:
@@ -6659,4 +6467,692 @@ thousand_palms:
   effects:
     spend_mp: 30
     ability_hit: thousand_palms
+  target: hostile_in_region
+pike_thrust:
+  label: used pike thrust on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: pike_thrust
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: pike_thrust
+  target: hostile_in_region
+set_for_charge:
+  label: used set for charge on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: set_for_charge
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: set_for_charge
+  target: hostile_in_region
+pike_stab:
+  label: used pike stab on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: pike_stab
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: pike_stab
+  target: hostile_in_region
+sweep:
+  label: used sweep on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: sweep
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: sweep
+  target: hostile_in_region
+shield_of_spears:
+  label: used shield of spears on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: shield_of_spears
+    mp: 5
+  effects:
+    spend_mp: 5
+    ability_hit: shield_of_spears
+  target: hostile_in_region
+halberd_cleave:
+  label: used halberd cleave on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: halberd_cleave
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: halberd_cleave
+  target: hostile_in_region
+halberd_thrust:
+  label: used halberd thrust on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: halberd_thrust
+    mp: 5
+  effects:
+    spend_mp: 5
+    ability_hit: halberd_thrust
+  target: hostile_in_region
+whirling_polearm:
+  label: used whirling polearm on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: whirling_polearm
+    mp: 6
+  effects:
+    spend_mp: 6
+    ability_hit: whirling_polearm
+  target: hostile_in_region
+jump:
+  label: used jump on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: jump
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: jump
+  target: hostile_in_region
+lance_charge:
+  label: used lance charge on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: lance_charge
+    mp: 5
+  effects:
+    spend_mp: 5
+    ability_hit: lance_charge
+  target: hostile_in_region
+dragon_dive:
+  label: used dragon dive on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: dragon_dive
+    mp: 8
+  effects:
+    spend_mp: 8
+    ability_hit: dragon_dive
+  target: hostile_in_region
+dragonfall:
+  label: used dragonfall on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: dragonfall
+    mp: 30
+  effects:
+    spend_mp: 30
+    ability_hit: dragonfall
+  target: hostile_in_region
+reavers_cut:
+  label: used reaver's cut on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: reavers_cut
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: reavers_cut
+  target: hostile_in_region
+reavers_sweep:
+  label: used reaver's sweep on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: reavers_sweep
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: reavers_sweep
+  target: hostile_in_region
+rend:
+  label: used rend on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: rend
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: rend
+  target: hostile_in_region
+taunting_roar:
+  label: used taunting roar on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: taunting_roar
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: taunting_roar
+  target: hostile_in_region
+war_paint:
+  label: used war paint on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: war_paint
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: war_paint
+  target: hostile_in_region
+marauders_blow:
+  label: used marauder's blow on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: marauders_blow
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: marauders_blow
+  target: hostile_in_region
+savage_arc:
+  label: used savage arc on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: savage_arc
+    mp: 6
+  effects:
+    spend_mp: 6
+    ability_hit: savage_arc
+  target: hostile_in_region
+reckless_swing:
+  label: used reckless swing on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: reckless_swing
+    mp: 5
+  effects:
+    spend_mp: 5
+    ability_hit: reckless_swing
+  target: hostile_in_region
+ravaging_strike:
+  label: used ravaging strike on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: ravaging_strike
+    mp: 5
+  effects:
+    spend_mp: 5
+    ability_hit: ravaging_strike
+  target: hostile_in_region
+carnage:
+  label: used carnage on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: carnage
+    mp: 8
+  effects:
+    spend_mp: 8
+    ability_hit: carnage
+  target: hostile_in_region
+blood_rage:
+  label: used blood rage on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: blood_rage
+    mp: 6
+  effects:
+    spend_mp: 6
+    ability_hit: blood_rage
+  target: hostile_in_region
+red_harvest:
+  label: used red harvest on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: red_harvest
+    mp: 30
+  effects:
+    spend_mp: 30
+    ability_hit: red_harvest
+  target: hostile_in_region
+sentinels_bash:
+  label: used sentinel's bash on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: sentinels_bash
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: sentinels_bash
+  target: hostile_in_region
+shield_rush:
+  label: used shield rush on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: shield_rush
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: shield_rush
+  target: hostile_in_region
+guard_ally:
+  label: used guard ally on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: guard_ally
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: guard_ally
+  target: hostile_in_region
+provoke:
+  label: used provoke on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: provoke
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: provoke
+  target: hostile_in_region
+steady:
+  label: used steady on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: steady
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: steady
+  target: hostile_in_region
+shieldwall_bash:
+  label: used shieldwall bash on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: shieldwall_bash
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: shieldwall_bash
+  target: hostile_in_region
+bulwark_charge:
+  label: used bulwark charge on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: bulwark_charge
+    mp: 5
+  effects:
+    spend_mp: 5
+    ability_hit: bulwark_charge
+  target: hostile_in_region
+close_ranks:
+  label: used close ranks on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: close_ranks
+    mp: 7
+  effects:
+    spend_mp: 7
+    ability_hit: close_ranks
+  target: hostile_in_region
+bastion_crush:
+  label: used bastion crush on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: bastion_crush
+    mp: 5
+  effects:
+    spend_mp: 5
+    ability_hit: bastion_crush
+  target: hostile_in_region
+rampart:
+  label: used rampart on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: rampart
+    mp: 8
+  effects:
+    spend_mp: 8
+    ability_hit: rampart
+  target: hostile_in_region
+defiance:
+  label: used defiance on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: defiance
+    mp: 8
+  effects:
+    spend_mp: 8
+    ability_hit: defiance
+  target: hostile_in_region
+unbreakable_wall:
+  label: used unbreakable wall on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: unbreakable_wall
+    mp: 30
+  effects:
+    spend_mp: 30
+    ability_hit: unbreakable_wall
+  target: hostile_in_region
+shield_charge:
+  label: used shield charge on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: shield_charge
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: shield_charge
+  target: hostile_in_region
+shield_slam:
+  label: used shield slam on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: shield_slam
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: shield_slam
+  target: hostile_in_region
+breakthrough:
+  label: used breakthrough on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: breakthrough
+    mp: 5
+  effects:
+    spend_mp: 5
+    ability_hit: breakthrough
+  target: hostile_in_region
+ram:
+  label: used ram on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: ram
+    mp: 5
+  effects:
+    spend_mp: 5
+    ability_hit: ram
+  target: hostile_in_region
+shield_storm:
+  label: used shield storm on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: shield_storm
+    mp: 8
+  effects:
+    spend_mp: 8
+    ability_hit: shield_storm
+  target: hostile_in_region
+vanguards_oath:
+  label: used vanguard's oath on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: vanguards_oath
+    mp: 9
+  effects:
+    spend_mp: 9
+    ability_hit: vanguards_oath
+  target: hostile_in_region
+unstoppable_advance:
+  label: used unstoppable advance on {target}
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: unstoppable_advance
+    mp: 30
+  effects:
+    spend_mp: 30
+    ability_hit: unstoppable_advance
   target: hostile_in_region

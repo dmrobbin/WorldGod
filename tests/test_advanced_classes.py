@@ -46,8 +46,12 @@ def ready_for(world, content, person, cls):
 # --- the split and the core passives ---------------------------------------------------
 
 def core_of(content, cls):
-    """The class's core passive, read from the content (the one learned at level 1)."""
-    return next(s for s, v in content.skills.items() if v.get("class") == cls and v.get("core_passive"))
+    """The class's core passive, read from the content (the one learned at level 1: the old `core_passive` flag, or the G14 starred level-1 passive)."""
+    return next(s for s, v in content.skills.items() if v.get("class") == cls and _is_core_passive(v))
+
+
+def _is_core_passive(v):
+    return bool(v.get("core_passive")) or (v.get("role") == "core" and v.get("kind") == "passive" and v.get("level") == 1)
 
 
 def required_class_level(content, cls):
@@ -66,7 +70,7 @@ def test_an_advanced_class_learns_about_two_thirds_from_its_family_and_one_third
 @pytest.mark.parametrize("cls", ADVANCED)
 def test_every_advanced_class_has_one_core_passive_of_its_own(content, cls):
     passives = [k for k, s in content.skills.items()
-                if s.get("class") == cls and s.get("core_passive")]
+                if s.get("class") == cls and _is_core_passive(s)]   # (G14 T20: the Halberdier's three starred passives are at levels 1, 8 and 22; one is there from the start)
     assert len(passives) == 1
     assert content.skills[passives[0]]["kind"] == "passive"
     assert content.skills[passives[0]]["level"] == 1  # it is there from the start
@@ -135,18 +139,16 @@ def test_a_smith_with_masters_hand_makes_better_gear_more_often(content):
     assert sum(grades.index(q) for q in skilled) > sum(grades.index(q) for q in plain)
 
 
-def test_a_halberdier_with_its_stance_is_stronger_beside_an_ally(content):
-    from worldgod.battle import strength
+def test_a_halberdier_with_halberd_mastery_carries_its_scoped_attack(content):
+    # (G14 T20: the old per-ally stance is gone; Halberd Mastery is +10% attack with skills against a foe that has acted.)
     world = fresh(content)
     knight = ready_for(world, content, villager(world), "halberdier")
     change_class(world, content, knight, "halberdier", 1)
-    ally = ready_for(world, content, villager(world), "halberdier")
-    change_class(world, content, ally, "halberdier", 1)
-    for person in (knight, ally):
-        person.active_skills = [core_of(content, "halberdier")]
-    alone = strength(world, knight, "defence", [knight])
-    together = strength(world, knight, "defence", [knight, ally])
-    assert together > alone  # the stance is per_ally: each ally beside it adds to its defence
+    knight.active_skills = []
+    assert not combatant_of_person(world, knight).scoped
+    knight.active_skills = [core_of(content, "halberdier")]
+    scoped = combatant_of_person(world, knight).scoped
+    assert any(s["key"] == "attack" and s["amount"] == pytest.approx(0.1) and set(s["applies_to"]) == {"skill"} for s in scoped)
 
 
 def test_a_spellblade_with_the_edge_hits_harder_in_a_dungeon(content):
