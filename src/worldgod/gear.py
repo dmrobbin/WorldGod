@@ -651,6 +651,32 @@ def essence_price(content, grade: str) -> float:
     return content.config["gear"]["enchantment"]["essence_price"][grade]
 
 
+def essence_refusal(world, actor) -> str:
+    """Why the market will not sell this person a brood essence now ('' if it will): it holds none, or the best grade it holds costs more than they carry."""
+    stock_grades = [g for g in "FEDCBA" if world.regions[actor.region].stock.get(f"brood_essence_{g}", 0.0) >= 1.0]
+    if not stock_grades:
+        return "the market has no brood essence"
+    from .rules import coin_of
+    if coin_of(world, actor) < essence_price(world.content, enchant_essence_region(world, actor.region)):
+        return "cannot afford the essence"
+    return ""
+
+
+def buy_essence(world, actor, who: str) -> str:
+    """The market sells one brood essence of the best grade it holds: the buyer pays the realm (or the coin is burned where there is none), and carries it away. Returns the grade."""
+    from .money import burn, person_account, transfer, treasury_of
+    grade = enchant_essence_region(world, actor.region)
+    world.regions[actor.region].stock[f"brood_essence_{grade}"] -= 1.0
+    price = essence_price(world.content, grade)
+    dst = treasury_of(world, actor.region)
+    if dst is not None:
+        transfer(world, person_account(world, actor), dst, price, f"{who} buys brood essence")
+    else:
+        burn(world, person_account(world, actor), price, f"{who} buys brood essence")
+    actor.inventory[f"brood_essence_{grade}"] = actor.inventory.get(f"brood_essence_{grade}", 0.0) + 1.0
+    return grade
+
+
 def enhance_cap(content) -> int:
     """The highest enhancement a piece of gear can reach."""
     return content.config["gear"]["enhancement"]["max"]

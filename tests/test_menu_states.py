@@ -28,7 +28,10 @@ def _snapshot(world, hero):
 
 
 def test_the_registry_holds_every_window_the_plan_names():
-    assert set(session.MENU_VIEWS) == {"journal", "log", "pack", "equipment", "party", "people", "rest", "help", "saves", "species", "mutations", "pack_members"}
+    assert set(session.MENU_VIEWS) == {"journal", "log", "pack", "equipment", "party", "people", "rest", "help", "saves", "species", "mutations", "pack_members", "trade"}
+
+
+WINDOW_PARAMS = {"trade": {"action": "trade_market"}}   # a window that is about one thing (a counter) is asked about that thing; without it, trade_view refuses (a bad action is the page's mistake, not an empty window)
 
 
 MONSTER_ONLY = ("species", "mutations", "pack_members")   # a human character has none of these: a monster's Species, Mutations and Pack (docs/LABYRINTHS.md)
@@ -57,8 +60,9 @@ def test_every_window_reads_and_changes_nothing(hero_world, name):
     hero.story = [{"beat": 1, "kind": "battle", "group": "fights", "text": "Tess hit a goblin"}]
     hero.inventory = {"iron": 2.0}
     before = _snapshot(world, hero)
-    first = session.menu_view(name, PLAYER, {})
-    second = session.menu_view(name, PLAYER, {})
+    params = WINDOW_PARAMS.get(name, {})
+    first = session.menu_view(name, PLAYER, params)
+    second = session.menu_view(name, PLAYER, params)
     assert _snapshot(world, hero) == before
     assert json.dumps(first, default=str, sort_keys=True) == json.dumps(second, default=str, sort_keys=True)   # and it is stable between reads
 

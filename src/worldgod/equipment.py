@@ -184,6 +184,29 @@ def view(world, content, person, fighting: bool = False) -> dict:
             "empty": {"stowed": "Nothing put away. Take a piece off and it waits here.", "away": "Nothing is with a smith or an enchanter."}}
 
 
+def compare_for_sale(world, content, person, item) -> dict:
+    """What buying this piece (on a counter, or one that would be made to order) would change on the person, were they to put it on: for each slot it fits, what is worn there now
+    and the numbers that move. Reads only: the piece is tried on a copy of the gear table."""
+    row = piece(world, content, person, item)
+    base = copy.copy(world)
+    base.gear = dict(world.gear)
+    base.gear[item.id] = dataclasses.replace(item, owner=person.id, stowed=True, custody=None, ready=False)
+    wearing = {g.slot: g for g in worn_items(world, person.id) if not (g.custody or g.ready)}
+    now = _numbers(combatant_of_person(world, person))
+    slots = []
+    for slot in fit_slots(content, item.category):
+        current = wearing.get(slot)
+        gone = [current.id] if current is not None else []
+        other = worn(world, person.id, "left_hand") if (row["hands"] >= 2 and slot == "right_hand") else None
+        if other is not None:
+            gone.append(other.id)
+        slots.append({"slot": slot, "label": slot.replace("_", " ").capitalize(), "worn": label(current) if current is not None else "", "also_takes_off": label(other) if other is not None else "",
+                      "change": _change(row, piece(world, content, person, current) if current is not None else None),
+                      "changes": _table(now, _fighter_if(base, person, item.id, gone, slot), _primary(row))})
+    return {"name": row["name"], "kind": row["family_label"] or (row["weight_label"] + " armour" if row["weight_label"] else ""), "material": row["material"], "grade": row["grade"],
+            "bonus": row["bonus"], "trait": row["trait"], "hands": row["hands"], "note": row["note"], "usable": row["usable"], "proficiency": _proficiency(None, row), "slots": slots}
+
+
 def _timing(world, content, person, action_id: str, target: str) -> dict:
     info = costs.describe(world, content, person, action_id, target)
     return {"time": info["time"], "cost": info["cost"]}

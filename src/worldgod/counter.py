@@ -105,10 +105,14 @@ def sale_words(world, content, person, item: str, where: str) -> tuple[str, str,
     return "some", f"{amount(units)} of {amount(have)}", True
 
 
-def sell(world, content, person, item: str, where: str) -> str:
-    """Sell all of an item the payer can afford. Returns what the log says: ", 7 iron for 12.3 coin", or when the payer's purse runs out
-    ", 0.3 of 2 gems for 4.0 coin (the guild could pay for no more)"."""
+def sell(world, content, person, item: str, where: str, units: float | None = None) -> str:
+    """Sell all of an item the payer can afford (or, with `units`, that many of it, at the same price for each: the Trade window's quantity). Returns what the log says: ", 7 iron for
+    12.3 coin", or when the payer's purse runs out ", 0.3 of 2 gems for 4.0 coin (the guild could pay for no more)"."""
+    chosen = units
     units, coin = quote(world, content, person, item, where)
+    if chosen is not None:
+        units = min(units, float(chosen))
+        coin = units * _unit(world, content, person, item, where)
     have = float((person.inventory or {}).get(item, 0.0))
     payer = _payer(world, person.region, where)
     paid = transfer(world, payer, person_account(world, person), coin, f"{person.name} sells {item}")
@@ -118,7 +122,7 @@ def sell(world, content, person, item: str, where: str) -> str:
     if spellbooks.parse(content, item) is None:   # a book or a scroll goes to no one's stock: the market has no price for it to move
         stock = world.regions[person.region].stock
         stock[item] = stock.get(item, 0.0) + units
-    if have - units > 1e-6:
+    if have - units > 1e-6 and chosen is None:
         who = "the guild" if where == "guild" else "the region's treasury"
         return f", {amount(units)} of {amount(have)} {item.replace('_', ' ')} for {coins(paid)} coin ({who} could pay for no more)"
     return f", {amount(units)} {item.replace('_', ' ')} for {coins(paid)} coin"

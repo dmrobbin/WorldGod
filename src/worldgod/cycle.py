@@ -548,7 +548,7 @@ def _apply_action(intent: Intent, world: World, content, rng, n: int) -> bool:
         text += result["bought_potion"]
     if result.get("heard"):
         text += f": {result['heard']}"
-    for key in ("sold", "signed_on", "bought_kit", "bought_gear", "commissioned_gear", "finished_gear"):  # the counters (counter.py, shop.py)
+    for key in ("sold", "signed_on", "bought_kit", "bought_gear", "commissioned_gear", "finished_gear", "traded"):  # the counters (counter.py, shop.py, trade.py)
         if result.get(key):
             text += result[key]
     if result.get("hunt_until"):

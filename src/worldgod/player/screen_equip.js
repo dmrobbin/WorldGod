@@ -204,6 +204,7 @@
     WG.open('win-equip', opener);
   };
   WG.paperDoll = {ORDER: ORDER, BODY: BODY, ACCESSORY: ACCESSORY, LABEL: LABEL, BOX: BOX, mainCard: mainCard, ariaSlot: ariaSlot};
+  WG.equipText = {changesTable: changesTable, bonusText: bonusText};   // the Trade window shows a piece's change on the character with the same table
 
   function stowedRow(p) {
     const on = chosen && chosen.kind === 'piece' && chosen.id === p.id;

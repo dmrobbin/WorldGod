@@ -321,6 +321,14 @@
         </div></div>
       </section>
 
+      <!-- Trade: one window for a counter's buying and selling (trade.py, session.trade_view) -->
+      <section class="view" id="win-trade" data-window="Trade" hidden aria-labelledby="tradeTitle">
+        <div class="window cool"><div class="in">
+          <h2 class="window-head" id="tradeTitle" tabindex="-1">Trade</h2>
+          <div id="trade"><div class="window-body"><p class="hint">Loading...</p></div></div>
+        </div></div>
+      </section>
+
       <!-- Species: a monster's class window (monster_player.species_view) -->
       <section class="view" id="win-species" data-window="Species" hidden aria-labelledby="speciesTitle">
         <div class="window cool"><div class="in">
@@ -926,6 +934,7 @@
 <script src="/play/screen_species.js"></script>
 <script src="/play/screen_yourclass.js"></script>
 <script src="/play/screen_reclass.js"></script>
+<script src="/play/screen_trade.js"></script>
 <script src="/play/screen_mutations.js"></script>
 <script src="/play/screen_depths.js"></script>
 <script src="/play/screen_halls.js"></script>

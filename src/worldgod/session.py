@@ -500,6 +500,11 @@ def interact(player_id: str, action_id: str, target_id, choices: dict | None = N
         raise ValueError("that takes time: choose it as an action instead")
     if not entry["eligible"]:
         raise ValueError(entry["reason"] or "that cannot be done now")
+    if (content.actions[action_id].get("effects") or {}).get("trade"):   # a basket at a counter's Trade window: all of it can be done, or none of it is (trade.py)
+        from . import trade
+        reason = trade.refusal(world, content, person, action_id, target_id, (choices or {}).get("basket"))
+        if reason:
+            raise ValueError(reason)
     if action_id == "equip_piece" and (choices or {}).get("slot"):   # the slot the player named must be one the piece fits (a ring or a bracelet: either ring slot)
         from .gear import slot_refusal
         reason = slot_refusal(world, person, world.gear.get(target_id), choices["slot"])
@@ -2293,6 +2298,22 @@ def mutations_view(player_id: str, params: dict) -> dict:
 
 MENU_VIEWS["species"] = species_view
 MENU_VIEWS["mutations"] = mutations_view
+
+
+def trade_view(player_id: str, params: dict) -> dict:
+    """The Trade window of a counter (trade.view): what it sells, what it buys of the pack, the purse. params: action (the counter's `trade_*` action), target (the healer), and with
+    `detail` a line's key, what that line would be or change (trade.detail). Reads only."""
+    from . import trade
+    world, content, person = _viewer(player_id)
+    action_id, target_id = str(params.get("action") or ""), params.get("target") or None
+    if action_id not in trade.vendor_specs(content):
+        raise ValueError("that is not a counter that trades")
+    if params.get("detail"):
+        return trade.detail(world, content, person, action_id, target_id, str(params["detail"]))
+    return trade.view(world, content, person, action_id, target_id)
+
+
+MENU_VIEWS["trade"] = trade_view
 
 
 def reclass_view(player_id: str, cls: str = "") -> dict:

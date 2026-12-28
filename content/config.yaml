@@ -51,6 +51,21 @@ menu:                   # what a player's menu shows (agents.player_menu, docs/S
   one_row_kinds: [healer_in_region]   # a service the staff of a place all give alike is one row, not one for each person (the first who can take the coin)
   maker_places: {blacksmith: smithy, tailor: workshop, artificer: workshop, healer: infirmary, innkeeper: inn}   # where a player does a maker's craft (a recipe's `maker`)
 
+trade:                  # the Trade window of a counter (trade.py): one `trade_*` action each, and the per-item actions its lines run (the menu marks those unlisted)
+  max_line: 20          # the most of one thing a basket holds
+  vendors:
+    trade_market:   {label: the market,     buy: [buy_gear_market, buy_essence, buy_map], sell: sell_at_market}
+    trade_smithy:   {label: the smithy,     buy: [buy_gear]}
+    trade_workshop: {label: the workshop,   buy: [buy_gear_workshop]}
+    trade_guild:    {label: the guild hall, buy: [buy_camp_kit, buy_field_guide], sell: sell_at_guild}
+    trade_healer:   {label: the infirmary,  buy: [buy_potion]}
+  notes:                # what a line is for, shown beside it (facts only)
+    camp_kit: "A party uses it to rest in a safe room of a dungeon."
+    healing_potion: "Drink it from your Pack when hurt, or in a fight."
+    traveller_map: "Read it from your Pack to see the next country over."
+    field_guide: "Read it from your Pack to write up the foes you have heard of."
+    essence: "An enchanter binds it into a piece of gear for a lasting bonus."
+
 location:               # the location model: where people are, and how far apart things are (docs/LOCATION_MODEL.md; places.yaml)
   enabled: true         # false puts the whole model to sleep: no sites, no placing, no checks
   strict: true          # the invariants flag anyone who is placed wrongly

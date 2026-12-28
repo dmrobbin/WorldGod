@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from test_sign_on_flow import PLAYER, _fresh
-from worldgod import agents, gear, session
+from worldgod import agents, gear, session, trade
 
 PLAYER_DIR = Path(__file__).resolve().parents[1] / "src" / "worldgod" / "player"
 EQUIP_ACTIONS = ("equip_piece", "stow_piece")
@@ -36,7 +36,8 @@ def test_the_menu_marks_every_equip_row_unlisted_and_nothing_else(hero_world):
     assert {e["action"] for e in rows} == set(EQUIP_ACTIONS), "the hero wears a piece and carries a spare, so both kinds of row exist"
     assert any(e["action"] == "equip_piece" and e["target"] == spare.id for e in rows)
     assert all(e.get("unlisted") is True for e in rows)
-    assert not [e for e in menu if e["action"] not in EQUIP_ACTIONS and e.get("unlisted")]
+    # (T31: the per-item buy and sell rows are unlisted too, behind each counter's Trade row)
+    assert not [e for e in menu if e["action"] not in EQUIP_ACTIONS and e.get("unlisted") and e["action"] not in trade.line_actions(content)]
 
 
 def test_every_gear_slot_kind_is_covered_by_the_two_actions(hero_world):
@@ -44,7 +45,7 @@ def test_every_gear_slot_kind_is_covered_by_the_two_actions(hero_world):
     world, content, hero = hero_world
     wearing = [a for a, spec in content.actions.items() if (spec.get("effects") or {}).get("equip_piece") or (spec.get("effects") or {}).get("stow_piece")]
     assert sorted(wearing) == sorted(EQUIP_ACTIONS)
-    assert set(content.config["menu"]["unlisted"]) == set(EQUIP_ACTIONS)
+    assert set(content.config["menu"]["unlisted"]) == set(EQUIP_ACTIONS)    # (the trade lines are unlisted by trade.line_actions, not this list)
 
 
 def test_the_lists_skip_what_the_menu_marks_unlisted():
@@ -60,7 +61,7 @@ def test_the_engine_and_the_cpu_still_have_the_actions(hero_world):
     _spare(world, hero)
     available = agents.available_actions(hero, world, content)
     assert all(a in available for a in EQUIP_ACTIONS)
-    assert all(e["action"] in EQUIP_ACTIONS or not e.get("unlisted") for e in agents.player_menu(world, content, hero))
+    assert all(e["action"] in EQUIP_ACTIONS or e["action"] in trade.line_actions(content) or not e.get("unlisted") for e in agents.player_menu(world, content, hero))
 
 
 def test_the_equipment_screen_still_puts_a_piece_on_and_takes_it_off(hero_world):

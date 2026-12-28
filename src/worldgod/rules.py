@@ -129,12 +129,19 @@ def requirements_met(action: dict, actor, world: World, target_id: str | None = 
         if world.factions[actor.faction].treasury < req["payroll_cover"] * bill:
             return "the realm cannot pay the wages of another man"
     if effects.get("buy_essence"):  # the market sells essence the region holds, for the price of its grade
-        from .gear import enchant_essence_region, essence_price
-        stock_grades = [g for g in "FEDCBA" if world.regions[actor.region].stock.get(f"brood_essence_{g}", 0.0) >= 1.0]
-        if not stock_grades:
-            return "the market has no brood essence"
-        if coin_of(world, actor) < essence_price(world.content, enchant_essence_region(world, actor.region)):
-            return "cannot afford the essence"
+        from .gear import essence_refusal
+        reason = essence_refusal(world, actor)
+        if reason:
+            return reason
+    if effects.get("trade"):  # a counter's Trade window (trade.py): the counter must be open to them, and a basket, when one is named, a basket this counter deals in
+        from . import trade
+        healer = world.npcs.get(target_id)
+        if healer is not None and scope_for(world, actor, "healer_in_region") != "region" and not here_ok(world, actor, healer, "healer_in_region"):
+            return "they are not here"
+        reason = trade.refusal(world, world.content, actor, effects["trade"], target_id, (world.choices or {}).get("basket"), deep=False) if (world.choices or {}).get("basket") is not None \
+            else trade.gate(world, world.content, actor, effects["trade"], target_id)
+        if reason:
+            return reason
     if effects.get("work"):  # odd jobs: the place hires, is open, the shift fits the day, and the employer can pay
         from .work import refusal
         employer = world.npcs.get(target_id)
@@ -780,18 +787,11 @@ def apply_effects(action: dict, actor, target_id: str | None, world: World, rng,
             from . import potions
             result["bought_potion"] = potions.buy(world, world.content, actor, world.npcs[target_id])
         elif key == "buy_essence":  # a market sells brood essence: the buyer pays the realm, and carries it away
-            from .gear import essence_price, enchant_essence_region
-            from .money import person_account, transfer, treasury_of, burn
-            grade = enchant_essence_region(world, actor.region)
-            world.regions[actor.region].stock[f"brood_essence_{grade}"] -= 1.0
-            price = essence_price(world.content, grade)
-            dst = treasury_of(world, actor.region)
-            if dst is not None:
-                transfer(world, person_account(world, actor), dst, price, f"{who} buys brood essence")
-            else:
-                burn(world, person_account(world, actor), price, f"{who} buys brood essence")
-            actor.inventory[f"brood_essence_{grade}"] = actor.inventory.get(f"brood_essence_{grade}", 0.0) + 1.0
-            result["bought_essence"] = grade
+            from .gear import buy_essence
+            result["bought_essence"] = buy_essence(world, actor, who)
+        elif key == "trade":  # a basket at a counter's Trade window: each line is done as its own per-item action would (trade.py)
+            from . import trade
+            result["traded"] = trade.apply(world, world.content, actor, value, target_id, (world.choices or {}).get("basket"))
         elif key == "masterwork":  # a Rune Master raises one of their own pieces by a grade, once a week
             from .gear import GRADES, label
             item = world.gear[target_id]

@@ -766,6 +766,77 @@ buy_gear_market:
   risk: 0.0
   effects:
     buy_gear: market
+trade_market:                 # one window for everything bought or sold at the market board (trade.py): the per-item buys and sells above are what each line of a basket does
+  group: service
+  verb: "Trade"
+  help: "Buy gear, brood essence and a traveller's map. Sell materials, spell books and scrolls."
+  time: {kind: instant}
+  label: traded at the market
+  venue: market
+  tags:
+  - economy
+  gains:
+    wealth: 0.0
+  risk: 0.0
+  effects:
+    trade: trade_market
+trade_smithy:
+  group: service
+  verb: "Trade"
+  help: "Buy weapons, shields and heavier armour, made or plain."
+  time: {kind: instant}
+  label: traded at the smithy
+  venue: smithy
+  tags:
+  - economy
+  gains:
+    wealth: 0.0
+  risk: 0.0
+  effects:
+    trade: trade_smithy
+trade_workshop:
+  group: service
+  verb: "Trade"
+  help: "Buy clothing, light armour, foci and charms, made or plain."
+  time: {kind: instant}
+  label: traded at the workshop
+  venue: workshop
+  tags:
+  - economy
+  gains:
+    wealth: 0.0
+  risk: 0.0
+  effects:
+    trade: trade_workshop
+trade_guild:
+  group: service
+  verb: "Trade"
+  help: "Buy a camp kit and a field guide. Sell materials, spell books and scrolls."
+  time: {kind: instant}
+  label: traded at the guild hall
+  player_venue: guild_hall
+  tags:
+  - economy
+  gains:
+    wealth: 0.0
+  risk: 0.0
+  effects:
+    trade: trade_guild
+trade_healer:
+  group: service
+  verb: "Trade with {target}"
+  help: "Buy healing potions."
+  time: {kind: instant}
+  label: traded with {target}
+  venue: infirmary
+  tags:
+  - economy
+  target: healer_in_region
+  gains:
+    wealth: 0.0
+  risk: 0.0
+  effects:
+    trade: trade_healer
 commission_gear:
   group: service
   verb: "Order gear at the smithy"
