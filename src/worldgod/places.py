@@ -38,7 +38,7 @@ SERVICE_KEYS = ("label", "action", "provider_kind", "fee_to")
 FEE_TO = ("keeper",)
 HOME_KEYS = ("kinds", "by_class", "rich_base_wealth")
 HOME_KIND_KEYS = ("rank", "label", "description")
-BY_CLASS_KEYS = ("caste", "tier", "kind")
+BY_CLASS_KEYS = ("caste", "family", "tier", "kind")
 FEATURES_KEYS = ("reach", "link_gap", "kinds", "syllables", "avoid", "settlement_names")
 FEATURE_KIND_KEYS = ("terrain", "min", "titles")
 SYLLABLE_KEYS = ("onset", "nucleus", "coda", "ending")
@@ -79,6 +79,7 @@ class _Known:
         self.archetypes = set(content.archetypes or {})
         self.castes = {c.get("caste") for c in (content.classes or {}).values() if c.get("caste")}
         self.tiers = {c.get("tier", "basic") for c in (content.classes or {}).values()}
+        self.families = {c.get("family") for c in (content.classes or {}).values() if c.get("family")}
         self.terrains = set((content.config or {}).get("terrain") or {})
         self.settlement_kinds = set((content.config or {}).get("settlements") or {})
         self.roles = set(((content.config or {}).get("factions") or {}).get("roles") or {})
@@ -460,6 +461,8 @@ def _homes(places: dict, known: _Known, out: list[str]) -> None:
                 out.append(f"{where}: names a home kind that does not exist: {rule.get('kind')}")
             if "caste" in rule and rule["caste"] not in known.castes:
                 out.append(f"{where}: names a caste that does not exist in classes.yaml: {rule['caste']}")
+            if "family" in rule and rule["family"] not in known.families:
+                out.append(f"{where}: names a family that does not exist in classes.yaml: {rule['family']}")
             if "tier" in rule:
                 if not _strings(rule["tier"]) or not rule["tier"]:
                     out.append(f"{where}: tier must be a non-empty list")
@@ -468,7 +471,7 @@ def _homes(places: dict, known: _Known, out: list[str]) -> None:
                         if tier not in known.tiers:
                             out.append(f"{where}: names a tier that does not exist in classes.yaml: {tier}")
         last = rules[-1] if isinstance(rules[-1], dict) else {}
-        if "caste" in last or "tier" in last:
+        if "caste" in last or "family" in last or "tier" in last:
             out.append("places.yaml homes: the last by_class rule must have no condition, so everyone gets a home kind")
     if "rich_base_wealth" in homes and (not _number(homes["rich_base_wealth"]) or homes["rich_base_wealth"] < 0):
         out.append("places.yaml homes: rich_base_wealth must be a number of 0 or more")

@@ -99,6 +99,8 @@ def home_kind_of(person, content) -> str:
     for rule in homes["by_class"]:
         if rule.get("caste") not in (None, caste):
             continue
+        if rule.get("family") not in (None, cls.get("family")):
+            continue
         if rule.get("tier") is not None and tier not in rule["tier"]:
             continue
         chosen = rule["kind"]

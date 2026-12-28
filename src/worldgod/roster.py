@@ -13,7 +13,8 @@ TARGETS: dict[tuple[str, str], dict[str, int]] = {
     ("combat", "arcane"): {"basic": 3, "advanced": 9, "epic": 11},   # G14 T12 (2026-12-27): was advanced 6, epic 3; the Fire, Ice and Lightning Mage are three more advanced classes, the Pyromancer, Cryosorcerer, Stormcaster and Elementalist four more epic ones ; G14 T13 (2026-12-27): epic 7 to 8 for the Runeblade, a new epic class (T14 to T16 move it again); G14 T15 (2026-12-27): epic 8 to 9 for the Rune Master; G14 T16 (2026-12-27): epic 9 to 11 for the Phantasmist and the Dominator
     ("noble", "social"): {"basic": 5, "advanced": 3, "epic": 3},
     ("noble", "succession"): {"basic": 3, "advanced": 2, "epic": 2},
-    ("noble", "faith"): {"basic": 6, "advanced": 3, "epic": 2},
+    ("noble", "faith"): {"basic": 6, "advanced": 1, "epic": 0},   # G14 T21 (2026-12-27): the High Priest, Inquisitor, Saint and Grand Inquisitor became the combat Clerics (advanced 3 to 1, epic 2 to 0); the old priest basics and the Evangelist stay
+    ("combat", "faith"): {"basic": 2, "advanced": 2, "epic": 2},   # G14 T21: the Order Cleric, High Priest, Saint; the Chaos Cleric, Inquisitor, Grand Inquisitor
     ("laborer", "labor"): {"basic": 1, "advanced": 6, "epic": 6},
 }
 

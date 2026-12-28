@@ -264,7 +264,8 @@ def test_a_creature_is_a_fair_fight_in_the_band_it_is_built_for(base):
         assert lo <= win <= hi, f"{line}/{st['id']}: the party wins {win:.0%}"
 
 
-@pytest.mark.xfail(strict=True, reason="T20 gave the Pikeman its tree: Pike Thrust is 140% of the basic blow and Pike Stab 100% (it was 1.3 and 1.63 x Strength), so the computer-played Pikeman in the shop "
+@pytest.mark.xfail(strict=True, reason="T21c: a computer-played healer now mends (it weighed a heal at 2 x scale against a damage ability's full power and never did), so the shop party's Warder heals and the party went from 43 to 29 of 54 stages inside the band (mean win share 0.480 to 0.631): the stages are too easy, not too hard. "
+                   "Before that, T20 gave the Pikeman its tree: Pike Thrust is 140% of the basic blow and Pike Stab 100% (it was 1.3 and 1.63 x Strength), so the computer-played Pikeman in the shop "
                    "party hits less hard and the party went from 46 to 43 of 54 stages inside the band (mean win share 0.533 to 0.480; the stages that fell out are the Brood Sovereign, the "
                    "Tunneler, the Skeleton Knight, the Juvenile Queen, the Queen, the Chimera and the Elemental Sovereign). Nothing else moved it. T24 retunes the stages and re-enables this "
                    "test (docs/CLASS_TREES_G14.md, section 8, T24).")

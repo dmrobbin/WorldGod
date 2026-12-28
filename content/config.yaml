@@ -748,6 +748,7 @@ skills:
     - {label: Spell Focus, max: 12, why: the same skill on each caster class}
     - {label: Enhance, max: 2, why: the same crafting move for two classes}
     - {label: Proclaim Heir, max: 2, why: the same move for the king and the queen}
+    - {label: Devotion, max: 2, why: the Order Cleric and the Chaos Cleric each build Devotion, two skills that share a label (the Cleric design, Martial session 4)}
     - {label: Smite, max: 2, why: the Order Cleric and the Chaos Cleric each have one, two skills and moves that share a label (Daryl, 2026-12-26)}
 
 settlements:              # towns and villages: people housed, and what the settlement adds to its region's defence

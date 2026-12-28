@@ -550,6 +550,8 @@ def ability_power(c: Combatant, spec: dict) -> float:
     if "power" in spec:   # a share of the fighter's own basic blow (G14 E15): "Spear Wall Thrust 140%" is 1.4, and it hits for 140% of what a plain blow would
         return c.attack * float(spec["power"])
     power = (c.stats.get(spec["stat"], 0.0) or 0.0) * spec["scale"] * c.might
+    if spec.get("kind") == "heal" and c.ak.get("heal_power"):   # Radiance, Blessed Hands: the holder's heals are stronger
+        power *= 1 + c.ak["heal_power"]
     power = power * (1 + c.boost.get(spec.get("type"), 0.0)) * c.focus.get(spec.get("id"), 1.0)  # a spell's focus
     return power + c.weapon_bonus.get(spec.get("type"), 0.0)  # the weapon in hand adds to a skill of a type it shares
 
@@ -641,6 +643,7 @@ ELEMENT_KEYS = ("echo", "unstoppable", "skill_pierce", "refund_miss", "buff_powe
                 "ranged_armour_pierce", "area_cost", "patient_aim", "focus_shot", "finisher_pierce", "earthshaker", "immovable", "third_free",   # G14 T19: the Archer and Brawler trees
                 "keep_back", "strip_guard", "set_power", "set_stun", "aerial", "blood_spray", "kill_refund", "feast_double", "block_heal", "cover_chance", "block_low", "rally_stun",   # G14 T20: the Pikeman, Reaver and Sentinel trees
                 "block_to_hit", "skill_block", "frenzy", "beside_armour", "no_fear",
+                "heal_power", "heal_ward", "ally_regen", "shepherd", "halo",   # G14 T21: the Cleric trees
                 "buff_longer", "blind_longer", "fear_longer", "silence_longer", "root_longer", "charm_longer", "encore", "unnoticed", "confuse_on_miss", "miss_blind", "fear_exposed", "root_exposed",
                 "control_exposed", "mirror_copies", "charm_hold", "control_land",   # G14 T16: the Enchanter family
                 "shield_bonus", "interpose", "circle", "aegis_aura", "ward_reflect", "bastion", "retribution", "last_bastion", "steadfast", "max_hp",   # G14 T15: the Warder family
@@ -659,7 +662,7 @@ DELIVERIES = ("melee", "ranged")
 # evasive (the first blow aimed at the holder each round misses); next_hit_less (the next blow it takes does `amount` less); thorns (a melee blow at the holder costs the
 # attacker `amount` times the holder's basic blow, in the element `type`, default fire); and the ON_HIT and ON_STRUCK statuses.
 TURN_STATUSES = ("discord", "puppet", "decoy", "immune", "counter", "burden", "spell_wall", "invulnerable", "hidden", "last_stand", "act_twice", "act_first", "act_last", "act_sooner", "act_later", "rise",
-                 "spell_free", "spell_dear", "spell_swift", "infuse", "evasive", "next_hit_less", "thorns", "spells_free", "weaken_on_miss", "skills_free", "envenom", "feint", "crit_sure", "duel", "cover", "hail", "bullseye", "spears", "block_double", *ON_HIT, *ON_STRUCK)
+                 "spell_free", "spell_dear", "spell_swift", "infuse", "evasive", "next_hit_less", "thorns", "spells_free", "weaken_on_miss", "skills_free", "envenom", "feint", "crit_sure", "duel", "cover", "hail", "bullseye", "penance", "spears", "block_double", *ON_HIT, *ON_STRUCK)
 # G14 T18: envenom (its skills poison what they land on), feint (its next skill cannot miss and is a critical blow; one use), crit_sure (its ranged skills are critical blows),
 # duel (it and the foe named in `partner` can strike no one else, and no one else can strike either).
 # G14 T14: spells_free (every spell costs no mana while it lasts: Abyssal Pact), weaken_on_miss (a blow that misses the holder, or is dodged, leaves its attacker weakened by `amount`
@@ -838,6 +841,10 @@ def stat_mod(c: Combatant, key: str, source: str | None = "blow", delivery: str 
                 continue
             if entry.get("first_skill") and not c.act.get("first"):   # the first skill of the fight (Spearhead)
                 continue
+            if entry.get("foe_hp_below") and (foe is None or foe.hp >= entry["foe_hp_below"] * foe.max_hp):   # against a foe below a share of its hit points (Sentence)
+                continue
+            if entry.get("with_stack") and not c.stacks.get(entry["with_stack"]):   # while the holder holds any of a stack (Zeal: Devotion)
+                continue
             total += entry["amount"] * c.stacks.get(entry["stack"], 0) if "stack" in entry else entry["amount"]
     for entry in c.aura_scoped:   # an ally's aura (Warlord's Presence), for as long as the ally stands
         if entry["key"] == key and entry["src"].hp > 0 and _in_scope(entry, source, delivery, dtype, foe):
@@ -959,7 +966,7 @@ def _after_defence(target: Combatant, raw: float, dtype: str, pierce: float = 0.
             ward = max(0.0, ward * (1 + mod))
         damage = max(1.0, raw - ward * max(0.0, 1 - ward_ignore) if ward_ignore else raw - ward)
     keep = 1 - ignore   # what is left of a resistance after a blow that ignores part of it
-    if target.status or target.scoped:   # a resistance that is a buff or a scoped passive (Elemental Harmony: 10% resistance to the three elements)
+    if target.status or target.scoped or target.aura_scoped:   # a resistance that is a buff, a scoped passive (Elemental Harmony: 10% resistance to the three elements) or an ally's aura (Halo)
         shrug = stat_mod(target, "resist", source, delivery, dtype)
         if shrug:
             damage *= max(0.0, 1 - shrug)
@@ -976,6 +983,17 @@ def _after_defence(target: Combatant, raw: float, dtype: str, pierce: float = 0.
 def hp_short(c: "Combatant", spec: dict) -> bool:
     """Whether an ability that is paid for in hit points (`hp_cost`, a share of the caster's best: a pact) is more than the caster can pay and stay standing."""
     return bool(spec.get("hp_cost")) and c.hp <= float(spec["hp_cost"]) * c.max_hp
+
+
+def heal_score(c: "Combatant", spec: dict, allies: list, patient: "Combatant", below: float) -> float:
+    """What a computer-played heal is worth, on the scale a damage ability is scored on (the damage it would do): the hit points it would really restore, and for
+    an all-allies heal the total over everyone it reaches (each only up to what they are missing), times how hurt the most hurt ally is: 1 just under the share
+    `below` where the CPU begins to mend, up to 3 for an ally at death's door. A full party is never a target (the caller offers a heal only when someone is below `below`)."""
+    gift = ability_power(c, spec)
+    reached = allies if spec["target"] == "all_allies" else [patient]
+    restored = sum(min(gift, max(0.0, a.max_hp - a.hp)) for a in reached)
+    share = max(0.0, patient.hp) / max(patient.max_hp, 1.0)
+    return restored * (1.0 + 2.0 * max(0.0, min(1.0, (below - share) / below)))
 
 
 def opener_ok(c: "Combatant", spec: dict) -> bool:
@@ -1042,6 +1060,9 @@ def strike_estimate(cfg: dict, attacker: Combatant, target: Combatant, base: flo
                            attacker.ward_pierce if attacker.ward_pierce and dtype == "void" and source == "spell" else 0.0)
         if _has(target, "vulnerable"):
             damage *= 1 + _amount(target, "vulnerable", cfg["vulnerable_share"])
+        if _has(target, "penance"):   # Penance: the more the holder has attacked since, the more it takes
+            record = target.status["penance"]
+            damage *= 1 + record["amount"] * record.get("n", 0)
         if _has(target, "mark"):
             damage *= 1 + _amount(target, "mark", cfg["mark_share"])
         if target.defending if braced is None else braced:  # `braced` asks "and if the target braced (or did not)?"
@@ -1379,6 +1400,9 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
     for fighter in fighters:   # Phalanx: the allies beside the holder (in its row) have more armour while it stands
         fighter.aura_scoped += [{"key": "armour", "amount": source.ak["beside_armour"], "applies_to": (), "delivery": (), "src": source, "beside": True}
                                 for source in fighters if source.ak.get("beside_armour") and source.side == fighter.side and source is not fighter]
+    for fighter in fighters:   # Halo: every ally of the holder, itself too, takes less damage while it stands
+        fighter.aura_scoped += [{"key": "resist", "amount": source.ak["halo"], "applies_to": (), "delivery": (), "src": source}
+                                for source in fighters if source.ak.get("halo") and source.side == fighter.side]
     for fighter in fighters:   # the Shadow Lord's Veil: the fight begins with the holder hidden, until it acts
         if fighter.start_hidden:
             _apply_status(fighter, "hidden", 1, 0.0)
@@ -1486,6 +1510,8 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
             amount = 0.0
         if _has(target, "vulnerable"):
             amount *= 1 + _amount(target, "vulnerable", cfg["vulnerable_share"])
+        if target.status and _has(target, "penance"):   # Penance: the more the holder has struck since, the more it takes
+            amount *= 1 + target.status["penance"]["amount"] * target.status["penance"].get("n", 0)
         if _has(target, "mark"):
             amount *= 1 + _amount(target, "mark", cfg["mark_share"])
             target.status.pop("mark", None)
@@ -1719,6 +1745,8 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
         the weapon's) and `source` ("blow", "skill" or "spell") say what kind of blow it is, for the rules that ask (rows, counters, block, scoped buffs)."""
         delivery = delivery or attacker.blow_delivery
         struck["delivery"], struck["source"] = delivery, source
+        if attacker.status and attacker.side != target.side and _has(attacker, "penance"):   # Penance: each blow it strikes marks it for more
+            attacker.status["penance"]["n"] = attacker.status["penance"].get("n", 0) + 1
         if (attacker.status or target.status) and duel_blocked(attacker, target):   # Perfect Duel: the pair strikes only each other
             log.append(f"{attacker.name}'s {label} cannot reach {target.name}.")
             return None
@@ -2003,6 +2031,13 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
             c.hp = min(c.max_hp, c.hp + _amount(c, "regenerate", 1.0))
             if c.hp > was:
                 tape.tick(c, "regenerate", c.hp - was, heal=True)
+        if c.hp > 0 and c.team:   # Blessed Ground: the holder's allies, itself too, mend a little at the start of each of their turns
+            share = sum(s.ak["ally_regen"] for s in c.team if s.hp > 0 and s.ak.get("ally_regen"))
+            if share and c.hp < c.max_hp:
+                was = c.hp
+                c.hp = min(c.max_hp, c.hp + share * c.max_hp)
+                log.append(f"{c.name} mends {c.hp - was:.1f} from the blessed ground.")
+                tape.tick(c, "regenerate", c.hp - was, heal=True)
 
     def end_turn(c: Combatant) -> None:
         tape.settle()  # what the action left, before the statuses count down
@@ -2068,7 +2103,7 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
                 hurt = [a for a in _alive(allies) if a.hp < cfg["heal_below"] * a.max_hp]
                 if hurt:
                     patient = min(hurt, key=lambda a: (a.hp / a.max_hp, a.key))
-                    options.append((2.0 * spec["scale"], ability_id, patient))
+                    options.append((heal_score(c, spec, _alive(allies), patient, cfg["heal_below"]), ability_id, patient))
                 continue
             if spec["target"] in ("one_enemy", "all_enemies"):
                 pool = taunted(enemies, c)
@@ -2280,10 +2315,22 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
                 log.append(f"{c.name} has no more of {label} this fight.")
                 return
             cleansed = split_effects(spec.get("effects"))[0]   # Cauterise: a heal that also clears the statuses it names
+            if spec.get("heal_jump") and not revive:   # Prayer of Mending: the heal jumps on to the most hurt of the other allies
+                others = sorted((a for a in _alive(allies) if a not in reach), key=lambda a: (a.hp / a.max_hp, a.key))[:int(spec["heal_jump"])]
+                reach = list(reach) + others
             for t in reach if not (revive and spec["target"] == "one_ally") else ():   # (a raise aimed at one ally is the whole of it)
                 tape.hit(t, "heal")
-                t.hp = min(t.max_hp, t.hp + power)
-                log.append(f"{c.name} mends {t.name} for {power:.1f}.")
+                gift = power
+                if c.ak.get("shepherd") and t.hp < 0.3 * t.max_hp:   # Shepherd: an ally below 30% of its hit points gets more
+                    gift *= 1 + c.ak["shepherd"]
+                if spec.get("heal_full"):   # Ascension: every ally is made whole
+                    gift = t.max_hp
+                was = t.hp
+                t.hp = min(t.max_hp, t.hp + gift)
+                log.append(f"{c.name} mends {t.name} for {(t.hp - was) if spec.get('heal_full') else gift:.1f}.")
+                if c.ak.get("heal_ward") and t.hp > was:   # Faithful Shield: a heal leaves a small ward on the one healed
+                    _apply_status(t, "shield", 3, (t.hp - was) * c.ak["heal_ward"])
+                    log.append(f"{t.name} is warded by {c.name}'s faith.")
                 for status in cleansed:
                     if clear_status(t, status):
                         log.append(f"{label} clears {status} from {t.name}.")

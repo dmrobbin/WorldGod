@@ -378,7 +378,7 @@ def _is_scoped(spec: dict) -> bool:
     """A passive that names `applies_to` (blow, skill, spell) or `delivery` (melee, ranged) counts only for a blow of that kind (G14 E1): its effects are not in the
     flat totals but in `scoped_effects`, which the fight reads blow by blow. A passive with `per_stack` (the name of a stack) counts once for each stack held (G14 E3)."""
     return bool(spec.get("applies_to") or spec.get("delivery") or spec.get("per_stack") or spec.get("types") or spec.get("foe_has") or spec.get("self_has") or spec.get("aimed_at_me")
-                or spec.get("weapon") or spec.get("area") or spec.get("ally_front") or spec.get("self_hp_below") or spec.get("ally_beside") or spec.get("foe_acted") or spec.get("vs_row") or spec.get("first_skill"))
+                or spec.get("weapon") or spec.get("area") or spec.get("ally_front") or spec.get("self_hp_below") or spec.get("ally_beside") or spec.get("foe_acted") or spec.get("vs_row") or spec.get("first_skill") or spec.get("foe_hp_below") or spec.get("with_stack"))
 
 
 def _passive_sum(world, person, key: str) -> float:
@@ -417,7 +417,8 @@ def _scoped_sum(world, person) -> list[dict]:
                             **({"self_has": tuple(spec["self_has"])} if spec.get("self_has") else {}), **({"aimed_at_me": True} if spec.get("aimed_at_me") else {}),
                             **({"area": True} if spec.get("area") else {}), **({"ally_front": True} if spec.get("ally_front") else {}), **({"hp_below": spec["self_hp_below"]} if spec.get("self_hp_below") else {}),
                             **({"ally_beside": True} if spec.get("ally_beside") else {}), **({"foe_acted": True} if spec.get("foe_acted") else {}), **({"vs_row": spec["vs_row"]} if spec.get("vs_row") else {}),
-                            **({"first_skill": True} if spec.get("first_skill") else {}),
+                            **({"first_skill": True} if spec.get("first_skill") else {}), **({"foe_hp_below": spec["foe_hp_below"]} if spec.get("foe_hp_below") else {}),
+                            **({"with_stack": spec["with_stack"]} if spec.get("with_stack") else {}),
                             **({"stack": spec["per_stack"]} if spec.get("per_stack") else {})})
     return out
 

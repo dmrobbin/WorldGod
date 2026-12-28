@@ -635,6 +635,7 @@ proclaim_heir:
   group: realm
   verb: "Proclaim {target} heir to the throne"
   label: proclaimed {target} heir to the throne
+  description: "Names a noble of the realm as its heir: they take up their royal line at once, as prince or princess."
   venue: hall
   tags:
   - order
@@ -650,6 +651,7 @@ enhance:
   group: craft
   verb: "Enhance {target}"
   label: enhanced {target}
+  description: "Works gold into a piece of gear, raising its enhancement by one. Each attempt costs coin and can fail, losing the coin."
   tags:
   - economy
   - order
@@ -695,6 +697,7 @@ enchant:
   group: craft
   verb: "Enchant {target}"
   label: enchanted {target}
+  description: "Imbues a piece of gear with a brood buff, drawn from brood essence. One enchantment per piece, for good."
   tags:
   - economy
   - order
@@ -1397,6 +1400,7 @@ travel_trade:
     travel: true
 discord_chord:
   label: used discord chord on {target}
+  description: "Hits all enemies for psychic damage equal to 0.8× Charisma. Costs 4 mana."
   tags:
   - knowledge
   gains:
@@ -1412,6 +1416,7 @@ discord_chord:
   target: hostile_in_region
 proclamation:
   label: used proclamation on {target}
+  description: "Hits one enemy for psychic damage equal to 1.2× Charisma and weakens them, cutting their damage by 20% for two turns. Costs 3 mana."
   tags:
   - knowledge
   gains:
@@ -1427,6 +1432,7 @@ proclamation:
   target: hostile_in_region
 grand_chorus:
   label: used grand chorus on {target}
+  description: "Hits all enemies for psychic damage equal to 0.8× Charisma. Costs 4 mana."
   tags:
   - knowledge
   gains:
@@ -1442,6 +1448,7 @@ grand_chorus:
   target: hostile_in_region
 spymaster_whisper:
   label: used spymaster whisper on {target}
+  description: "Hits one enemy for psychic damage equal to 1.2× Charisma and weakens them, cutting their damage by 20% for two turns. Costs 3 mana."
   tags:
   - knowledge
   gains:
@@ -1457,6 +1464,7 @@ spymaster_whisper:
   target: hostile_in_region
 crescendo:
   label: used crescendo on {target}
+  description: "Hits all enemies for psychic damage equal to 1× Charisma. Costs 4 mana."
   tags:
   - knowledge
   gains:
@@ -1472,6 +1480,7 @@ crescendo:
   target: hostile_in_region
 whisper_death:
   label: used whisper death on {target}
+  description: "Hits one enemy for psychic damage equal to 1.5× Charisma and weakens them, cutting their damage by 20% for two turns. Costs 3 mana."
   tags:
   - knowledge
   gains:
@@ -1487,6 +1496,7 @@ whisper_death:
   target: hostile_in_region
 sacred_word:
   label: used sacred word on {target}
+  description: "Restores health to one ally equal to 2× Wisdom. Costs 3 mana."
   tags:
   - knowledge
   gains:
@@ -1502,6 +1512,7 @@ sacred_word:
   target: hostile_in_region
 shrine_mend:
   label: used shrine mend on {target}
+  description: "Restores health to one ally equal to 2× Wisdom. Costs 3 mana."
   tags:
   - knowledge
   gains:
@@ -1517,6 +1528,7 @@ shrine_mend:
   target: hostile_in_region
 acolyte_poultice:
   label: used acolyte poultice on {target}
+  description: "Restores health to one ally equal to 1.2× Wisdom. Costs 2 mana."
   tags:
   - knowledge
   gains:
@@ -1532,6 +1544,7 @@ acolyte_poultice:
   target: hostile_in_region
 preach_smite:
   label: used preach smite on {target}
+  description: "Hits one enemy for radiant damage equal to 1.3× Wisdom. Costs 3 mana."
   tags:
   - knowledge
   gains:
@@ -1547,6 +1560,7 @@ preach_smite:
   target: hostile_in_region
 sacred_road:
   label: used sacred road on {target}
+  description: "Hits one enemy for radiant damage equal to 1× Wisdom. Costs 2 mana."
   tags:
   - knowledge
   gains:
@@ -1560,68 +1574,9 @@ sacred_road:
     spend_mp: 2
     ability_hit: sacred_road
   target: hostile_in_region
-benediction_rite:
-  label: used benediction rite on {target}
-  tags:
-  - knowledge
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: benediction_rite
-    mp: 5
-  effects:
-    spend_mp: 5
-    ability_hit: benediction_rite
-  target: hostile_in_region
-inquisitors_inquiry:
-  label: used inquisition on {target}
-  tags:
-  - knowledge
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: inquisitors_inquiry
-    mp: 3
-  effects:
-    spend_mp: 3
-    ability_hit: inquisitors_inquiry
-  target: hostile_in_region
-saints_mend:
-  label: used saint's mend on {target}
-  tags:
-  - knowledge
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: saints_mend
-    mp: 5
-  effects:
-    spend_mp: 5
-    ability_hit: mend_greater
-  target: hostile_in_region
-judgment:
-  label: used judgment on {target}
-  tags:
-  - knowledge
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: judgment
-    mp: 3
-  effects:
-    spend_mp: 3
-    ability_hit: judgment
-  target: hostile_in_region
 encore_chord:
   label: used encore chord on {target}
+  description: "Hits all enemies for psychic damage equal to 1× Charisma. Costs 4 mana."
   tags:
   - knowledge
   gains:
@@ -1637,6 +1592,7 @@ encore_chord:
   target: hostile_in_region
 vesper_light:
   label: used vesper light on {target}
+  description: "Hits one enemy for radiant damage equal to 1× Wisdom. Costs 2 mana."
   tags:
   - knowledge
   gains:
@@ -1652,6 +1608,7 @@ vesper_light:
   target: hostile_in_region
 pilgrim_mend:
   label: used pilgrim mend on {target}
+  description: "Restores health to one ally equal to 2.5× Wisdom. Costs 3 mana."
   tags:
   - knowledge
   gains:
@@ -1667,6 +1624,7 @@ pilgrim_mend:
   target: hostile_in_region
 bandage_song:
   label: used bandage song on {target}
+  description: "Restores health to one ally equal to 1.5× Wisdom. Costs 2 mana."
   tags:
   - knowledge
   gains:
@@ -1682,6 +1640,7 @@ bandage_song:
   target: hostile_in_region
 pulpit_judgement:
   label: used pulpit judgement on {target}
+  description: "Hits one enemy for radiant damage equal to 1.63× Wisdom. Costs 3 mana."
   tags:
   - knowledge
   gains:
@@ -1697,6 +1656,7 @@ pulpit_judgement:
   target: hostile_in_region
 remote_blessing:
   label: used remote blessing on {target}
+  description: "Hits one enemy for radiant damage equal to 1.25× Wisdom. Costs 2 mana."
   tags:
   - knowledge
   gains:
@@ -1712,6 +1672,7 @@ remote_blessing:
   target: hostile_in_region
 harmony_chord:
   label: used harmony chord on {target}
+  description: "Hits all enemies for psychic damage equal to 0.8× Charisma. Costs 4 mana."
   tags:
   - knowledge
   gains:
@@ -1727,6 +1688,7 @@ harmony_chord:
   target: hostile_in_region
 crowd_roar:
   label: used crowd roar on {target}
+  description: "Hits all enemies for psychic damage equal to 1× Charisma. Costs 4 mana."
   tags:
   - knowledge
   gains:
@@ -1742,6 +1704,7 @@ crowd_roar:
   target: hostile_in_region
 blackmail:
   label: used blackmail on {target}
+  description: "Hits one enemy for psychic damage equal to 1.5× Charisma and weakens them, cutting their damage by 20% for two turns. Costs 3 mana."
   tags:
   - knowledge
   gains:
@@ -1754,36 +1717,6 @@ blackmail:
   effects:
     spend_mp: 3
     ability_hit: blackmail
-  target: hostile_in_region
-blessed_mend:
-  label: used blessed mend on {target}
-  tags:
-  - knowledge
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: blessed_mend
-    mp: 3
-  effects:
-    spend_mp: 3
-    ability_hit: blessed_mend
-  target: hostile_in_region
-purge_word:
-  label: used purge word on {target}
-  tags:
-  - knowledge
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: purge_word
-    mp: 3
-  effects:
-    spend_mp: 3
-    ability_hit: purge_word
   target: hostile_in_region
 hot_iron:
   label: used hot iron on {target}
@@ -1802,6 +1735,7 @@ hot_iron:
   target: hostile_in_region
 grand_finale:
   label: used grand finale on {target}
+  description: "Hits all enemies for psychic damage equal to 0.8× Charisma. Costs 4 mana."
   tags:
   - knowledge
   gains:
@@ -1817,6 +1751,7 @@ grand_finale:
   target: hostile_in_region
 unmake_word:
   label: used unmake word on {target}
+  description: "Hits one enemy for psychic damage equal to 1.2× Charisma and weakens them, cutting their damage by 20% for two turns. Costs 3 mana."
   tags:
   - knowledge
   gains:
@@ -1830,38 +1765,9 @@ unmake_word:
     spend_mp: 3
     ability_hit: unmake_word
   target: hostile_in_region
-saints_blessing:
-  label: used saint's blessing on {target}
-  tags:
-  - knowledge
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: saints_blessing
-    mp: 5
-  effects:
-    spend_mp: 5
-    ability_hit: saints_blessing
-  target: hostile_in_region
-final_judgment:
-  label: used final judgment on {target}
-  tags:
-  - knowledge
-  gains:
-    power: 0.6
-    knowledge: 0.3
-  risk: 0.3
-  requires:
-    skill: final_judgment
-    mp: 3
-  effects:
-    spend_mp: 3
-    ability_hit: final_judgment
-  target: hostile_in_region
 brood_gnaw:
   label: used brood gnaw on {target}
+  description: "Hits one enemy for piercing damage based on 0.8x Strength. The target bleeds for 2 damage a turn for 2 turns. Costs 2 mana."
   tags:
   - hunt
   gains:
@@ -1877,6 +1783,7 @@ brood_gnaw:
   target: hostile_in_region
 brood_bite:
   label: used brood bite on {target}
+  description: "Hits one enemy for piercing damage based on 0.9x Dexterity. The target bleeds for 2 damage a turn for 2 turns. Costs 2 mana."
   tags:
   - hunt
   gains:
@@ -1892,6 +1799,7 @@ brood_bite:
   target: hostile_in_region
 drone_harden:
   label: used harden on {target}
+  description: "Grants the caster a shield that absorbs 6 damage for 3 turns. Costs 2 mana."
   tags:
   - hunt
   gains:
@@ -1906,6 +1814,7 @@ drone_harden:
   target: hostile_in_region
 lash:
   label: used lash on {target}
+  description: "Hits one enemy for slashing damage based on 1x Strength. The target bleeds for 2 damage a turn for 2 turns. Costs 2 mana."
   tags:
   - hunt
   gains:
@@ -1921,6 +1830,7 @@ lash:
   target: hostile_in_region
 brood_challenge:
   label: used brood challenge on {target}
+  description: "Grants the caster a taunt that makes enemies attack this fighter for 2 turns. Costs 3 mana."
   tags:
   - hunt
   gains:
@@ -1935,6 +1845,7 @@ brood_challenge:
   target: hostile_in_region
 brood_rend:
   label: used brood rend on {target}
+  description: "Hits one enemy for slashing damage based on 1.2x Strength. The target bleeds for 2 damage a turn for 3 turns. Costs 3 mana."
   tags:
   - hunt
   gains:
@@ -1950,6 +1861,7 @@ brood_rend:
   target: hostile_in_region
 brood_crush:
   label: used brood crush on {target}
+  description: "Hits one enemy for bludgeoning damage based on 1.6x Strength. Costs 3 mana."
   tags:
   - hunt
   gains:
@@ -1965,6 +1877,7 @@ brood_crush:
   target: hostile_in_region
 brood_acid_spray:
   label: used acid spray on {target}
+  description: "Hits all enemies for poison damage based on 0.8x Constitution. Each target takes 1.5 poison damage a turn for 2 turns. Repeat doses add up. Costs 8 mana."
   tags:
   - hunt
   gains:
@@ -1980,6 +1893,7 @@ brood_acid_spray:
   target: hostile_in_region
 venom_spit:
   label: used venom spit on {target}
+  description: "Hits one enemy for poison damage based on 1.3x Constitution. The target takes 2 poison damage a turn for 3 turns. Repeat doses add up. Costs 4 mana."
   tags:
   - hunt
   gains:
@@ -1995,6 +1909,7 @@ venom_spit:
   target: hostile_in_region
 brood_bulwark:
   label: used bulwark on {target}
+  description: "Grants the caster a guard that takes the blows aimed at allies for 3 turns and a shield that absorbs 10 damage for 3 turns. Costs 5 mana."
   tags:
   - hunt
   gains:
@@ -2009,6 +1924,7 @@ brood_bulwark:
   target: hostile_in_region
 shell_burst:
   label: used shell burst on {target}
+  description: "Hits all enemies for force damage based on 0.7x Constitution. Costs 6 mana."
   tags:
   - hunt
   gains:
@@ -2024,6 +1940,7 @@ shell_burst:
   target: hostile_in_region
 brood_slam:
   label: used brood slam on {target}
+  description: "Hits one enemy for bludgeoning damage based on 1.2x Strength. The target is stunned for 2 turns. Costs 4 mana."
   tags:
   - hunt
   gains:
@@ -2039,6 +1956,7 @@ brood_slam:
   target: hostile_in_region
 swarm_sweep:
   label: used swarm sweep on {target}
+  description: "Hits all enemies for slashing damage based on 1x Strength. Costs 5 mana."
   tags:
   - hunt
   gains:
@@ -2054,6 +1972,7 @@ swarm_sweep:
   target: hostile_in_region
 call_the_brood:
   label: used call the brood on {target}
+  description: "Calls up to 2 creatures of drones to the caster's side, at 50% of the caster's level; at most 2 at once. Costs 6 mana."
   tags:
   - hunt
   gains:
@@ -2068,6 +1987,7 @@ call_the_brood:
   target: hostile_in_region
 sovereign_cry:
   label: used sovereign's cry on {target}
+  description: "Hits all enemies for force damage based on 0.9x Strength. Each target is afraid for 2 turns. Costs 8 mana."
   tags:
   - hunt
   gains:
@@ -2083,6 +2003,7 @@ sovereign_cry:
   target: hostile_in_region
 sovereigns_court:
   label: used sovereign's court on {target}
+  description: "Calls up to 2 creatures of warriors to the caster's side, at 60% of the caster's level; at most 2 at once. Costs 10 mana."
   tags:
   - hunt
   gains:
@@ -2097,6 +2018,7 @@ sovereigns_court:
   target: hostile_in_region
 spit_web:
   label: used spit web on {target}
+  description: "Hits one enemy for force damage based on 0.9x Dexterity. The target is rooted for 1 turn. Costs 3 mana."
   tags:
   - hunt
   gains:
@@ -2112,6 +2034,7 @@ spit_web:
   target: hostile_in_region
 silk_snare:
   label: used silk snare on {target}
+  description: "Hits all enemies for force damage based on 0.5x Dexterity. Each target is slowed by 30% for 2 turns. Costs 6 mana."
   tags:
   - hunt
   gains:
@@ -2127,6 +2050,7 @@ silk_snare:
   target: hostile_in_region
 web_bind:
   label: used web bind on {target}
+  description: "Hits one enemy for necrotic damage based on 0.8x Wisdom. The target deals 25% less damage for 2 turns. Costs 3 mana."
   tags:
   - hunt
   gains:
@@ -2142,6 +2066,7 @@ web_bind:
   target: hostile_in_region
 silencing_thread:
   label: used silencing thread on {target}
+  description: "Hits one enemy with a psychic hex. The target is silenced for 2 turns. Costs 4 mana."
   tags:
   - hunt
   gains:
@@ -2156,6 +2081,7 @@ silencing_thread:
   target: hostile_in_region
 weaver_venom:
   label: used weaver venom on {target}
+  description: "Hits one enemy for poison damage based on 1.4x Dexterity. The target takes 2 poison damage a turn for 3 turns. Repeat doses add up. Costs 5 mana."
   tags:
   - hunt
   gains:
@@ -2171,6 +2097,7 @@ weaver_venom:
   target: hostile_in_region
 matriarch_cage:
   label: used cage of silk on {target}
+  description: "Hits all enemies for force damage based on 1x Dexterity. Each target is rooted for 1 turn. Costs 10 mana."
   tags:
   - hunt
   gains:
@@ -2186,6 +2113,7 @@ matriarch_cage:
   target: hostile_in_region
 hatch_spiderlings:
   label: used hatch spiderlings on {target}
+  description: "Calls up to 2 creatures of web drones to the caster's side, at 50% of the caster's level; at most 2 at once. Costs 6 mana."
   tags:
   - hunt
   gains:
@@ -2200,6 +2128,7 @@ hatch_spiderlings:
   target: hostile_in_region
 ichor_spray:
   label: used ichor spray on {target}
+  description: "Hits one enemy for force damage based on 0.7x Dexterity. The target is blinded for 2 turns. Costs 3 mana."
   tags:
   - hunt
   gains:
@@ -2215,6 +2144,7 @@ ichor_spray:
   target: hostile_in_region
 quick_bite:
   label: used quick bite on {target}
+  description: "Hits one enemy for piercing damage based on 0.9x Dexterity. The target is slowed by 20% for 2 turns. Costs 2 mana."
   tags:
   - hunt
   gains:
@@ -2230,6 +2160,7 @@ quick_bite:
   target: hostile_in_region
 lurk_strike:
   label: used lurk strike on {target}
+  description: "Hits one enemy for piercing damage based on 1.4x Dexterity. The target is marked: the next hit within 2 turns deals 40% more damage. Costs 4 mana."
   tags:
   - hunt
   gains:
@@ -2245,6 +2176,7 @@ lurk_strike:
   target: hostile_in_region
 predators_rush:
   label: used predator's rush on {target}
+  description: "Grants the caster 40% more speed for 3 turns. Costs 5 mana."
   tags:
   - hunt
   gains:
@@ -2259,6 +2191,7 @@ predators_rush:
   target: hostile_in_region
 ambush_kill:
   label: used ambush kill on {target}
+  description: "Hits one enemy for piercing damage based on 2x Dexterity. The target is marked: the next hit within 1 turn deals 50% more damage. Costs 4 mana."
   tags:
   - hunt
   gains:
@@ -2274,6 +2207,7 @@ ambush_kill:
   target: hostile_in_region
 reaper_harvest:
   label: used harvest on {target}
+  description: "Hits all enemies for piercing damage based on 1x Dexterity. Each target is marked: the next hit within 2 turns deals 35% more damage. Costs 8 mana."
   tags:
   - hunt
   gains:
@@ -2289,6 +2223,7 @@ reaper_harvest:
   target: hostile_in_region
 reaper_mark:
   label: used reaper mark on {target}
+  description: "Hits one enemy for piercing damage based on 2.8x Dexterity. The target is marked: the next hit within 2 turns deals 60% more damage. Costs 6 mana."
   tags:
   - hunt
   gains:
@@ -2304,6 +2239,7 @@ reaper_mark:
   target: hostile_in_region
 grub_burrow:
   label: used burrow on {target}
+  description: "Grants the caster a shield that absorbs 4 damage for 3 turns. Costs 2 mana."
   tags:
   - hunt
   gains:
@@ -2318,6 +2254,7 @@ grub_burrow:
   target: hostile_in_region
 dig_bite:
   label: used dig bite on {target}
+  description: "Hits one enemy for bludgeoning damage based on 1x Strength. Costs 2 mana."
   tags:
   - hunt
   gains:
@@ -2333,6 +2270,7 @@ dig_bite:
   target: hostile_in_region
 mound_quake:
   label: used mound quake on {target}
+  description: "Hits all enemies for bludgeoning damage based on 0.8x Strength. Each target is slowed by 30% for 2 turns. Costs 5 mana."
   tags:
   - hunt
   gains:
@@ -2348,6 +2286,7 @@ mound_quake:
   target: hostile_in_region
 mound_shove:
   label: used mound shove on {target}
+  description: "Hits one enemy for bludgeoning damage based on 0.8x Strength. The target is stunned and loses their next turn. Costs 2 mana."
   tags:
   - hunt
   gains:
@@ -2363,6 +2302,7 @@ mound_shove:
   target: hostile_in_region
 cave_in:
   label: used cave-in on {target}
+  description: "Hits all enemies for bludgeoning damage based on 0.8x Strength. Each target is blinded for 2 turns. Costs 6 mana."
   tags:
   - hunt
   gains:
@@ -2378,6 +2318,7 @@ cave_in:
   target: hostile_in_region
 tunnel_rush:
   label: used tunnel rush on {target}
+  description: "Hits one enemy for bludgeoning damage based on 1.2x Strength. The target is stunned for 2 turns. Costs 4 mana."
   tags:
   - hunt
   gains:
@@ -2393,6 +2334,7 @@ tunnel_rush:
   target: hostile_in_region
 stone_challenge:
   label: used stone challenge on {target}
+  description: "Grants the caster a taunt that makes enemies attack this fighter for 3 turns and a shield that absorbs 10 damage for 3 turns. Costs 6 mana."
   tags:
   - hunt
   gains:
@@ -2407,6 +2349,7 @@ stone_challenge:
   target: hostile_in_region
 grinding_jaws:
   label: used grinding jaws on {target}
+  description: "Hits one enemy for slashing damage based on 1.3x Strength. The target bleeds for 2 damage a turn for 3 turns. Costs 4 mana."
   tags:
   - hunt
   gains:
@@ -2422,6 +2365,7 @@ grinding_jaws:
   target: hostile_in_region
 rockjaw_crush:
   label: used rockjaw crush on {target}
+  description: "Hits one enemy for bludgeoning damage based on 1.6x Strength. The target is stunned for 2 turns. Costs 5 mana."
   tags:
   - hunt
   gains:
@@ -2437,6 +2381,7 @@ rockjaw_crush:
   target: hostile_in_region
 spirit_wail:
   label: used spirit wail on {target}
+  description: "Hits one enemy for psychic damage based on 1.35x Wisdom. The target is afraid for 1 turn. Costs 3 mana."
   tags:
   - hunt
   gains:
@@ -2452,6 +2397,7 @@ spirit_wail:
   target: hostile_in_region
 chill_touch:
   label: used chill touch on {target}
+  description: "Hits one enemy for necrotic damage based on 0.8x Wisdom. The target deals 25% less damage for 2 turns. Costs 3 mana."
   tags:
   - hunt
   gains:
@@ -2467,6 +2413,7 @@ chill_touch:
   target: hostile_in_region
 rotting_grasp:
   label: used rotting grasp on {target}
+  description: "Hits one enemy for bludgeoning damage based on 1x Strength. The target is slowed by 30% for 2 turns. Costs 2 mana."
   tags:
   - hunt
   gains:
@@ -2482,6 +2429,7 @@ rotting_grasp:
   target: hostile_in_region
 zombie_drag:
   label: used zombie drag on {target}
+  description: "Hits one enemy for bludgeoning damage based on 0.8x Strength. The target is stunned and loses their next turn. Costs 2 mana."
   tags:
   - hunt
   gains:
@@ -2497,6 +2445,7 @@ zombie_drag:
   target: hostile_in_region
 rot_cloud:
   label: used rot cloud on {target}
+  description: "Hits all enemies for poison damage based on 0.5x Constitution. Each target takes 1 poison damage a turn for 2 turns. Repeat doses add up. Costs 5 mana."
   tags:
   - hunt
   gains:
@@ -2512,6 +2461,7 @@ rot_cloud:
   target: hostile_in_region
 hunk_slam:
   label: used hunk slam on {target}
+  description: "Hits one enemy for bludgeoning damage based on 1.3x Strength. The target is stunned for 1 turn. Costs 3 mana."
   tags:
   - hunt
   gains:
@@ -2527,6 +2477,7 @@ hunk_slam:
   target: hostile_in_region
 zombie_hunk_stomp:
   label: used zombie hunk stomp on {target}
+  description: "Hits one enemy for bludgeoning damage based on 1.6x Strength. Costs 3 mana."
   tags:
   - hunt
   gains:
@@ -2542,6 +2493,7 @@ zombie_hunk_stomp:
   target: hostile_in_region
 bone_rattle:
   label: used bone rattle on {target}
+  description: "Hits one enemy for force damage based on 0.7x Strength. The target is afraid for 1 turn. Costs 2 mana."
   tags:
   - hunt
   gains:
@@ -2557,6 +2509,7 @@ bone_rattle:
   target: hostile_in_region
 bone_strike:
   label: used bone strike on {target}
+  description: "Hits one enemy for bludgeoning damage based on 1x Strength. Costs 2 mana."
   tags:
   - hunt
   gains:
@@ -2572,6 +2525,7 @@ bone_strike:
   target: hostile_in_region
 knights_oath:
   label: used knight's oath on {target}
+  description: "Grants the caster a guard that takes the blows aimed at allies for 3 turns. Costs 3 mana."
   tags:
   - hunt
   gains:
@@ -2586,6 +2540,7 @@ knights_oath:
   target: hostile_in_region
 oath_blade:
   label: used oath blade on {target}
+  description: "Hits one enemy for bludgeoning damage based on 1.6x Strength. Costs 3 mana."
   tags:
   - hunt
   gains:
@@ -2601,6 +2556,7 @@ oath_blade:
   target: hostile_in_region
 lords_command:
   label: used lord's command on {target}
+  description: "Grants all allies 30% more speed for 2 turns. Costs 7 mana."
   tags:
   - hunt
   gains:
@@ -2615,6 +2571,7 @@ lords_command:
   target: hostile_in_region
 bone_crush:
   label: used bone crush on {target}
+  description: "Hits one enemy for bludgeoning damage based on 1.2x Strength. The target is stunned for 2 turns. Costs 4 mana."
   tags:
   - hunt
   gains:
@@ -2630,6 +2587,7 @@ bone_crush:
   target: hostile_in_region
 dirt_spray:
   label: used dirt spray on {target}
+  description: "Hits one enemy for bludgeoning damage based on 0.7x Strength. The target is blinded for 2 turns. Costs 2 mana."
   tags:
   - hunt
   gains:
@@ -2645,6 +2603,7 @@ dirt_spray:
   target: hostile_in_region
 burrow_bite:
   label: used burrow bite on {target}
+  description: "Hits one enemy for slashing damage based on 1x Strength. The target bleeds for 2 damage a turn for 2 turns. Costs 2 mana."
   tags:
   - hunt
   gains:
@@ -2660,6 +2619,7 @@ burrow_bite:
   target: hostile_in_region
 bully_taunt:
   label: used bully on {target}
+  description: "Grants the caster a taunt that makes enemies attack this fighter for 2 turns. Costs 3 mana."
   tags:
   - hunt
   gains:
@@ -2674,6 +2634,7 @@ bully_taunt:
   target: hostile_in_region
 bully_shove:
   label: used bully shove on {target}
+  description: "Hits one enemy for bludgeoning damage based on 0.8x Strength. The target is stunned and loses their next turn. Costs 2 mana."
   tags:
   - hunt
   gains:
@@ -2689,6 +2650,7 @@ bully_shove:
   target: hostile_in_region
 spring:
   label: used spring on {target}
+  description: "Grants the caster 30% more speed for 2 turns. Costs 2 mana."
   tags:
   - hunt
   gains:
@@ -2703,6 +2665,7 @@ spring:
   target: hostile_in_region
 hop_kick:
   label: used hop kick on {target}
+  description: "Hits one enemy for piercing damage based on 1.2x Dexterity. Costs 2 mana."
   tags:
   - hunt
   gains:
@@ -2718,6 +2681,7 @@ hop_kick:
   target: hostile_in_region
 devil_screech:
   label: used devil screech on {target}
+  description: "Hits all enemies for psychic damage based on 0.8x Dexterity. Each target is afraid for 1 turn. Costs 6 mana."
   tags:
   - hunt
   gains:
@@ -2733,6 +2697,7 @@ devil_screech:
   target: hostile_in_region
 devil_kick:
   label: used devil kick on {target}
+  description: "Hits one enemy for bludgeoning damage based on 1.6x Strength. Costs 3 mana."
   tags:
   - hunt
   gains:
@@ -2748,6 +2713,7 @@ devil_kick:
   target: hostile_in_region
 hop_slam:
   label: used hop slam on {target}
+  description: "Hits one enemy for bludgeoning damage based on 1.6x Strength. The target is stunned and loses their next turn. Costs 4 mana."
   tags:
   - hunt
   gains:
@@ -2763,6 +2729,7 @@ hop_slam:
   target: hostile_in_region
 sticky_secretion:
   label: used sticky secretion on {target}
+  description: "Hits one enemy for bludgeoning damage based on 0.7x Dexterity. The target is slowed by 30% for 2 turns. Costs 2 mana."
   tags:
   - hunt
   gains:
@@ -2778,6 +2745,7 @@ sticky_secretion:
   target: hostile_in_region
 larval_nip:
   label: used larval nip on {target}
+  description: "Hits one enemy for piercing damage based on 0.9x Dexterity. The target bleeds for 2 damage a turn for 2 turns. Costs 2 mana."
   tags:
   - hunt
   gains:
@@ -2793,6 +2761,7 @@ larval_nip:
   target: hostile_in_region
 worker_rally:
   label: used worker rally on {target}
+  description: "Grants all allies a shield that absorbs 3 damage for 2 turns. Costs 3 mana."
   tags:
   - hunt
   gains:
@@ -2807,6 +2776,7 @@ worker_rally:
   target: hostile_in_region
 worker_bite:
   label: used worker bite on {target}
+  description: "Hits one enemy for piercing damage based on 1x Strength. The target bleeds for 1 damage a turn for 3 turns. Costs 2 mana."
   tags:
   - hunt
   gains:
@@ -2822,6 +2792,7 @@ worker_bite:
   target: hostile_in_region
 royal_pheromone:
   label: used royal pheromone on {target}
+  description: "Grants all allies 25% more speed for 2 turns. Costs 5 mana."
   tags:
   - hunt
   gains:
@@ -2836,6 +2807,7 @@ royal_pheromone:
   target: hostile_in_region
 queen_bite:
   label: used queen bite on {target}
+  description: "Hits one enemy for piercing damage based on 1.4x Strength. The target bleeds for 3 damage a turn for 2 turns. Costs 3 mana."
   tags:
   - hunt
   gains:
@@ -2851,6 +2823,7 @@ queen_bite:
   target: hostile_in_region
 swarm_call:
   label: used call the colony on {target}
+  description: "Calls up to 2 creatures of worker ants to the caster's side, at 60% of the caster's level; at most 2 at once. Costs 6 mana."
   tags:
   - hunt
   gains:
@@ -2865,6 +2838,7 @@ swarm_call:
   target: hostile_in_region
 colony_sweep:
   label: used colony sweep on {target}
+  description: "Hits all enemies for slashing damage based on 1x Strength. Costs 5 mana."
   tags:
   - hunt
   gains:
@@ -2880,6 +2854,7 @@ colony_sweep:
   target: hostile_in_region
 mandible_clamp:
   label: used mandible clamp on {target}
+  description: "Hits one enemy for piercing damage based on 1x Strength. The target is rooted for 1 turn. Costs 3 mana."
   tags:
   - hunt
   gains:
@@ -2895,6 +2870,7 @@ mandible_clamp:
   target: hostile_in_region
 soldier_jaw:
   label: used soldier jaw on {target}
+  description: "Hits one enemy for bludgeoning damage based on 1.6x Strength. Costs 3 mana."
   tags:
   - hunt
   gains:
@@ -2910,6 +2886,7 @@ soldier_jaw:
   target: hostile_in_region
 general_rally:
   label: used general's rally on {target}
+  description: "Grants all allies a shield that absorbs 6 damage for 3 turns and 25% more speed for 2 turns. Costs 6 mana."
   tags:
   - hunt
   gains:
@@ -2924,6 +2901,7 @@ general_rally:
   target: hostile_in_region
 general_sweep:
   label: used general sweep on {target}
+  description: "Hits all enemies for slashing damage based on 0.9x Strength. Costs 5 mana."
   tags:
   - hunt
   gains:
@@ -2939,6 +2917,7 @@ general_sweep:
   target: hostile_in_region
 soldier_general:
   label: used soldier general on {target}
+  description: "Hits one enemy for bludgeoning damage based on 1.2x Strength. The target is stunned for 2 turns. Costs 4 mana."
   tags:
   - hunt
   gains:
@@ -2954,6 +2933,7 @@ soldier_general:
   target: hostile_in_region
 scout_signal:
   label: used mark the prey on {target}
+  description: "Hits one enemy with a none hex. The target is marked: the next hit within 3 turns deals 35% more damage. Costs 3 mana."
   tags:
   - hunt
   gains:
@@ -2968,6 +2948,7 @@ scout_signal:
   target: hostile_in_region
 scout_bite:
   label: used scout bite on {target}
+  description: "Hits one enemy for piercing damage based on 1.4x Dexterity. The target bleeds for 3 damage a turn for 2 turns. Costs 3 mana."
   tags:
   - hunt
   gains:
@@ -2983,6 +2964,7 @@ scout_bite:
   target: hostile_in_region
 scout_lunge:
   label: used scout lunge on {target}
+  description: "Hits one enemy for piercing damage based on 1.2x Dexterity. Costs 2 mana."
   tags:
   - hunt
   gains:
@@ -2998,6 +2980,7 @@ scout_lunge:
   target: hostile_in_region
 chicken_squawk:
   label: used squawk on {target}
+  description: "Hits one enemy for psychic damage based on 0.7x Dexterity. The target is afraid for 1 turn. Costs 2 mana."
   tags:
   - hunt
   gains:
@@ -3013,6 +2996,7 @@ chicken_squawk:
   target: hostile_in_region
 evil_peck:
   label: used evil peck on {target}
+  description: "Hits one enemy for piercing damage based on 0.9x Dexterity. The target bleeds for 2 damage a turn for 2 turns. Costs 2 mana."
   tags:
   - hunt
   gains:
@@ -3028,6 +3012,7 @@ evil_peck:
   target: hostile_in_region
 petrify_glare:
   label: used petrifying gaze on {target}
+  description: "Hits one enemy with a psychic hex. The target is rooted for 2 turns. Costs 5 mana."
   tags:
   - hunt
   gains:
@@ -3042,6 +3027,7 @@ petrify_glare:
   target: hostile_in_region
 cockatrice_peck:
   label: used cockatrice peck on {target}
+  description: "Hits one enemy for piercing damage based on 1.2x Dexterity. The target bleeds for 2 damage a turn for 2 turns. Costs 3 mana."
   tags:
   - hunt
   gains:
@@ -3057,6 +3043,7 @@ cockatrice_peck:
   target: hostile_in_region
 stone_gaze:
   label: used stoning gaze on {target}
+  description: "Hits all enemies with a psychic hex. Each target is rooted for 1 turn. Costs 9 mana."
   tags:
   - hunt
   gains:
@@ -3071,6 +3058,7 @@ stone_gaze:
   target: hostile_in_region
 venom_gaze:
   label: used basilisk bite on {target}
+  description: "Hits one enemy for piercing damage based on 1.3x Strength. The target takes 2 poison damage a turn for 3 turns. Repeat doses add up. Costs 4 mana."
   tags:
   - hunt
   gains:
@@ -3086,6 +3074,7 @@ venom_gaze:
   target: hostile_in_region
 chimera_breath:
   label: used chimera breath on {target}
+  description: "Hits all enemies for fire damage based on 0.7x Strength. Each target burns for 1.5 damage a turn for 2 turns. Repeat burns add up. Costs 9 mana."
   tags:
   - hunt
   gains:
@@ -3101,6 +3090,7 @@ chimera_breath:
   target: hostile_in_region
 chimera_roar:
   label: used chimera roar on {target}
+  description: "Hits all enemies for force damage based on 0.7x Strength. Each target is afraid for 1 turn. Costs 6 mana."
   tags:
   - hunt
   gains:
@@ -3116,6 +3106,7 @@ chimera_roar:
   target: hostile_in_region
 chicken_talon:
   label: used chicken talon on {target}
+  description: "Hits one enemy for slashing damage based on 1.4x Strength. The target bleeds for 3 damage a turn for 2 turns. Costs 4 mana."
   tags:
   - hunt
   gains:
@@ -3131,6 +3122,7 @@ chicken_talon:
   target: hostile_in_region
 slime_splash:
   label: used splash on {target}
+  description: "Hits one enemy for bludgeoning damage based on 0.7x Constitution. The target is blinded for 2 turns. Costs 2 mana."
   tags:
   - hunt
   gains:
@@ -3146,6 +3138,7 @@ slime_splash:
   target: hostile_in_region
 blue_ooze:
   label: used blue ooze on {target}
+  description: "Hits one enemy for piercing damage based on 0.9x Dexterity. The target bleeds for 2 damage a turn for 2 turns. Costs 2 mana."
   tags:
   - hunt
   gains:
@@ -3161,6 +3154,7 @@ blue_ooze:
   target: hostile_in_region
 ember_splash:
   label: used ember splash on {target}
+  description: "Hits one enemy for fire damage based on 0.9x Constitution. The target burns for 1 damage a turn for 2 turns. Repeat burns add up. Costs 3 mana."
   tags:
   - hunt
   gains:
@@ -3176,6 +3170,7 @@ ember_splash:
   target: hostile_in_region
 slime_burn:
   label: used slime burn on {target}
+  description: "Hits one enemy for fire damage based on 1x Intelligence. The target burns for 1 damage a turn for 2 turns. Repeat burns add up. Costs 3 mana."
   tags:
   - hunt
   gains:
@@ -3191,6 +3186,7 @@ slime_burn:
   target: hostile_in_region
 gilded_burst:
   label: used gilded burst on {target}
+  description: "Hits all enemies for fire damage based on 0.7x Constitution. Each target burns for 2 damage a turn for 3 turns. Repeat burns add up. Costs 8 mana."
   tags:
   - hunt
   gains:
@@ -3206,6 +3202,7 @@ gilded_burst:
   target: hostile_in_region
 red_blaze:
   label: used molten lash on {target}
+  description: "Hits one enemy for fire damage based on 1.5x Constitution. The target burns for 2 damage a turn for 2 turns. Repeat burns add up. Costs 4 mana."
   tags:
   - hunt
   gains:
@@ -3221,6 +3218,7 @@ red_blaze:
   target: hostile_in_region
 corrosive_drip:
   label: used corrosive drip on {target}
+  description: "Hits one enemy for poison damage based on 0.9x Constitution. The target takes 1 poison damage a turn for 2 turns. Repeat doses add up. Costs 2 mana."
   tags:
   - hunt
   gains:
@@ -3236,6 +3234,7 @@ corrosive_drip:
   target: hostile_in_region
 slime_sting:
   label: used slime sting on {target}
+  description: "Hits one enemy for piercing damage based on 0.8x Dexterity. The target takes 1 poison damage a turn for 3 turns. Repeat doses add up. Costs 2 mana."
   tags:
   - hunt
   gains:
@@ -3251,6 +3250,7 @@ slime_sting:
   target: hostile_in_region
 mirror_shine:
   label: used mirror shine on {target}
+  description: "Hits all enemies for ice damage based on 0.9x Constitution. Each target is slowed by 30% for 2 turns. Costs 8 mana."
   tags:
   - hunt
   gains:
@@ -3266,6 +3266,7 @@ mirror_shine:
   target: hostile_in_region
 green_ice:
   label: used silver chill on {target}
+  description: "Hits one enemy for ice damage based on 1.5x Constitution. The target is slowed by 30% for 2 turns. Costs 4 mana."
   tags:
   - hunt
   gains:
@@ -3281,6 +3282,7 @@ green_ice:
   target: hostile_in_region
 adhesive_bind:
   label: used adhesive bind on {target}
+  description: "Hits one enemy for bludgeoning damage based on 0.8x Constitution. The target is rooted for 1 turn. Costs 3 mana."
   tags:
   - hunt
   gains:
@@ -3296,6 +3298,7 @@ adhesive_bind:
   target: hostile_in_region
 yellow_sting:
   label: used yellow sting on {target}
+  description: "Hits one enemy for bludgeoning damage based on 1.6x Strength. Costs 3 mana."
   tags:
   - hunt
   gains:
@@ -3311,6 +3314,7 @@ yellow_sting:
   target: hostile_in_region
 smothering_engulf:
   label: used smothering engulf on {target}
+  description: "Hits one enemy for bludgeoning damage based on 1.3x Constitution. The target is silenced for 2 turns. Costs 5 mana."
   tags:
   - hunt
   gains:
@@ -3326,6 +3330,7 @@ smothering_engulf:
   target: hostile_in_region
 black_crush:
   label: used black crush on {target}
+  description: "Hits one enemy for bludgeoning damage based on 1.2x Constitution. Costs 3 mana."
   tags:
   - hunt
   gains:
@@ -3341,6 +3346,7 @@ black_crush:
   target: hostile_in_region
 pale_veil:
   label: used pale veil on {target}
+  description: "Grants all allies a shield that absorbs 6 damage for 3 turns. Costs 6 mana."
   tags:
   - hunt
   gains:
@@ -3355,6 +3361,7 @@ pale_veil:
   target: hostile_in_region
 pale_touch:
   label: used pale touch on {target}
+  description: "Hits one enemy for radiant damage based on 1.3x Constitution. Costs 3 mana."
   tags:
   - hunt
   gains:
@@ -3370,6 +3377,7 @@ pale_touch:
   target: hostile_in_region
 pale_mend:
   label: used pale mend on {target}
+  description: "Restores hit points to one ally, 2x Wisdom. Costs 3 mana."
   tags:
   - hunt
   gains:
@@ -3385,6 +3393,7 @@ pale_mend:
   target: hostile_in_region
 venom_nip:
   label: used venom nip on {target}
+  description: "Hits one enemy for piercing damage based on 0.7x Dexterity. The target takes 1 poison damage a turn for 2 turns. Repeat doses add up. Costs 2 mana."
   tags:
   - hunt
   gains:
@@ -3400,6 +3409,7 @@ venom_nip:
   target: hostile_in_region
 adder_venom:
   label: used adder venom on {target}
+  description: "Hits one enemy for piercing damage based on 1.2x Dexterity. The target takes 2 poison damage a turn for 3 turns. Repeat doses add up. Costs 3 mana."
   tags:
   - hunt
   gains:
@@ -3415,6 +3425,7 @@ adder_venom:
   target: hostile_in_region
 adder_lunge:
   label: used adder lunge on {target}
+  description: "Hits one enemy for piercing damage based on 1.3x Dexterity. The target bleeds for 2 damage a turn for 2 turns. Costs 3 mana."
   tags:
   - hunt
   gains:
@@ -3430,6 +3441,7 @@ adder_lunge:
   target: hostile_in_region
 serpent_venom_fang:
   label: used venom fang on {target}
+  description: "Hits one enemy for piercing damage based on 1x Dexterity. The target takes 1 poison damage a turn for 2 turns. Repeat doses add up. Costs 2 mana."
   tags:
   - hunt
   gains:
@@ -3445,6 +3457,7 @@ serpent_venom_fang:
   target: hostile_in_region
 crushing_coils:
   label: used crushing coils on {target}
+  description: "Hits one enemy for bludgeoning damage based on 1.2x Strength. The target is rooted for 2 turns. Costs 5 mana."
   tags:
   - hunt
   gains:
@@ -3460,6 +3473,7 @@ crushing_coils:
   target: hostile_in_region
 serpent_constrict:
   label: used constrict on {target}
+  description: "Hits one enemy for bludgeoning damage based on 1.1x Strength. The target is slowed by 30% for 2 turns. Costs 3 mana."
   tags:
   - hunt
   gains:
@@ -3475,6 +3489,7 @@ serpent_constrict:
   target: hostile_in_region
 wyrm_breath:
   label: used wyrm breath on {target}
+  description: "Hits all enemies for poison damage based on 1.6x Constitution. Each target takes 3 poison damage a turn for 3 turns. Repeat doses add up. Costs 12 mana."
   tags:
   - hunt
   gains:
@@ -3490,6 +3505,7 @@ wyrm_breath:
   target: hostile_in_region
 serpent_death_roll:
   label: used death roll on {target}
+  description: "Hits one enemy for bludgeoning damage based on 1.8x Strength. The target is stunned and loses their next turn. Costs 4 mana."
   tags:
   - hunt
   gains:
@@ -3505,6 +3521,7 @@ serpent_death_roll:
   target: hostile_in_region
 kitten_dash:
   label: used kitten dash on {target}
+  description: "Grants the caster 30% more speed for 2 turns. Costs 1 mana."
   tags:
   - hunt
   gains:
@@ -3519,6 +3536,7 @@ kitten_dash:
   target: hostile_in_region
 kitten_claw:
   label: used kitten claw on {target}
+  description: "Hits one enemy for slashing damage based on 0.9x Dexterity. Costs 1 mana."
   tags:
   - hunt
   gains:
@@ -3534,6 +3552,7 @@ kitten_claw:
   target: hostile_in_region
 rending_rake:
   label: used rending rake on {target}
+  description: "Hits one enemy for slashing damage based on 1.3x Dexterity. The target bleeds for 2 damage a turn for 3 turns. Costs 3 mana."
   tags:
   - hunt
   gains:
@@ -3549,6 +3568,7 @@ rending_rake:
   target: hostile_in_region
 cat_pounce:
   label: used pounce on {target}
+  description: "Hits one enemy for piercing damage based on 1.2x Dexterity. Costs 2 mana."
   tags:
   - hunt
   gains:
@@ -3564,6 +3584,7 @@ cat_pounce:
   target: hostile_in_region
 sabre_roar:
   label: used sabre roar on {target}
+  description: "Hits all enemies for force damage based on 0.8x Strength. Each target is afraid for 1 turn. Costs 6 mana."
   tags:
   - hunt
   gains:
@@ -3579,6 +3600,7 @@ sabre_roar:
   target: hostile_in_region
 sabre_pounce:
   label: used sabre pounce on {target}
+  description: "Hits one enemy for piercing damage based on 1.5x Dexterity. The target is marked: the next hit within 2 turns deals 30% more damage. Costs 4 mana."
   tags:
   - hunt
   gains:
@@ -3594,6 +3616,7 @@ sabre_pounce:
   target: hostile_in_region
 cat_rake:
   label: used rake on {target}
+  description: "Hits one enemy for slashing damage based on 1x Dexterity. The target bleeds for 2 damage a turn for 2 turns. Costs 2 mana."
   tags:
   - hunt
   gains:
@@ -3609,6 +3632,7 @@ cat_rake:
   target: hostile_in_region
 dire_frenzy:
   label: used dire frenzy on {target}
+  description: "Grants the caster 40% more speed for 3 turns and 4 hit points back each turn for 3 turns. Costs 6 mana."
   tags:
   - hunt
   gains:
@@ -3623,6 +3647,7 @@ dire_frenzy:
   target: hostile_in_region
 cat_savage_leap:
   label: used savage leap on {target}
+  description: "Hits one enemy for bludgeoning damage based on 1.6x Strength. The target is stunned and loses their next turn. Costs 4 mana."
   tags:
   - hunt
   gains:
@@ -3638,6 +3663,7 @@ cat_savage_leap:
   target: hostile_in_region
 elem_ice_touch:
   label: used ice touch on {target}
+  description: "Hits one enemy for ice damage based on 1.1x Intelligence. The target is slowed by 30% for 2 turns. Costs 1 mana."
   tags:
   - hunt
   gains:
@@ -3653,6 +3679,7 @@ elem_ice_touch:
   target: hostile_in_region
 elem_fire_touch:
   label: used fire touch on {target}
+  description: "Hits one enemy for fire damage based on 1.1x Intelligence. The target burns for 1 damage a turn for 2 turns. Repeat burns add up. Costs 1 mana."
   tags:
   - hunt
   gains:
@@ -3668,6 +3695,7 @@ elem_fire_touch:
   target: hostile_in_region
 elem_lightning_touch:
   label: used lightning touch on {target}
+  description: "Hits one enemy for lightning damage based on 1.1x Intelligence. The target is stunned and loses their next turn. Costs 1 mana."
   tags:
   - hunt
   gains:
@@ -3683,6 +3711,7 @@ elem_lightning_touch:
   target: hostile_in_region
 wisp_burst:
   label: used wisp burst on {target}
+  description: "Hits all enemies for fire damage based on 0.9x Intelligence. Each target burns for 1 damage a turn for 2 turns. Repeat burns add up. Costs 4 mana."
   tags:
   - hunt
   gains:
@@ -3698,6 +3727,7 @@ wisp_burst:
   target: hostile_in_region
 elem_fire_bolt:
   label: used fire bolt on {target}
+  description: "Hits one enemy for fire damage based on 1.25x Intelligence. The target burns for 1 damage a turn for 2 turns. Repeat burns add up. Costs 2 mana."
   tags:
   - hunt
   gains:
@@ -3713,6 +3743,7 @@ elem_fire_bolt:
   target: hostile_in_region
 elem_ice_bolt:
   label: used ice bolt on {target}
+  description: "Hits one enemy for ice damage based on 1.25x Intelligence. The target is slowed by 30% for 2 turns. Costs 2 mana."
   tags:
   - hunt
   gains:
@@ -3728,6 +3759,7 @@ elem_ice_bolt:
   target: hostile_in_region
 elem_lightning_bolt:
   label: used lightning bolt on {target}
+  description: "Hits one enemy for lightning damage based on 1.25x Intelligence. The target is stunned and loses their next turn. Costs 2 mana."
   tags:
   - hunt
   gains:
@@ -3743,6 +3775,7 @@ elem_lightning_bolt:
   target: hostile_in_region
 blinding_flash:
   label: used blinding flash on {target}
+  description: "Hits all enemies for lightning damage based on 1x Intelligence. Each target is blinded for 2 turns. Costs 8 mana."
   tags:
   - hunt
   gains:
@@ -3758,6 +3791,7 @@ blinding_flash:
   target: hostile_in_region
 elem_fire_strike:
   label: used fire strike on {target}
+  description: "Hits one enemy for fire damage based on 1.5x Intelligence. The target burns for 1 damage a turn for 2 turns. Repeat burns add up. Costs 3 mana."
   tags:
   - hunt
   gains:
@@ -3773,6 +3807,7 @@ elem_fire_strike:
   target: hostile_in_region
 elem_ice_strike:
   label: used ice strike on {target}
+  description: "Hits one enemy for ice damage based on 1.5x Intelligence. The target is slowed by 30% for 2 turns. Costs 3 mana."
   tags:
   - hunt
   gains:
@@ -3788,6 +3823,7 @@ elem_ice_strike:
   target: hostile_in_region
 elem_lightning_strike:
   label: used lightning strike on {target}
+  description: "Hits one enemy for lightning damage based on 1.5x Intelligence. The target is stunned and loses their next turn. Costs 3 mana."
   tags:
   - hunt
   gains:
@@ -3803,6 +3839,7 @@ elem_lightning_strike:
   target: hostile_in_region
 primal_ward:
   label: used primal ward on {target}
+  description: "Grants the caster a shield that absorbs 14 damage for 4 turns and 4 hit points back each turn for 4 turns. Costs 8 mana."
   tags:
   - hunt
   gains:
@@ -3817,6 +3854,7 @@ primal_ward:
   target: hostile_in_region
 elem_fire_burst:
   label: used fire burst on {target}
+  description: "Hits all enemies for fire damage based on 1.8x Intelligence. Each target burns for 1 damage a turn for 2 turns. Repeat burns add up. Costs 4 mana."
   tags:
   - hunt
   gains:
@@ -3832,6 +3870,7 @@ elem_fire_burst:
   target: hostile_in_region
 elem_ice_burst:
   label: used ice burst on {target}
+  description: "Hits all enemies for ice damage based on 1.8x Intelligence. Each target is slowed by 30% for 2 turns. Costs 4 mana."
   tags:
   - hunt
   gains:
@@ -3847,6 +3886,7 @@ elem_ice_burst:
   target: hostile_in_region
 elem_lightning_burst:
   label: used lightning burst on {target}
+  description: "Hits all enemies for lightning damage based on 1.8x Intelligence. Each target is stunned and loses their next turn. Costs 4 mana."
   tags:
   - hunt
   gains:
@@ -3862,6 +3902,7 @@ elem_lightning_burst:
   target: hostile_in_region
 sovereign_storm:
   label: used sovereign storm on {target}
+  description: "Hits all enemies for lightning damage based on 1.4x Intelligence. Each target is stunned for 1 turn. Costs 14 mana."
   tags:
   - hunt
   gains:
@@ -3877,6 +3918,7 @@ sovereign_storm:
   target: hostile_in_region
 call_the_elements:
   label: used call the elements on {target}
+  description: "Calls up to 2 creatures of wisps to the caster's side, at 60% of the caster's level; at most 2 at once. Costs 8 mana."
   tags:
   - hunt
   gains:
@@ -3891,6 +3933,7 @@ call_the_elements:
   target: hostile_in_region
 elem_tempest:
   label: used tempest on {target}
+  description: "Hits one enemy for lightning damage based on 1.8x Intelligence. The target is stunned and loses their next turn. Costs 5 mana."
   tags:
   - hunt
   gains:
@@ -3906,6 +3949,7 @@ elem_tempest:
   target: hostile_in_region
 chick_fluff:
   label: used fluff up on {target}
+  description: "Grants the caster a shield that absorbs 4 damage for 3 turns. Costs 2 mana."
   tags:
   - hunt
   gains:
@@ -3920,6 +3964,7 @@ chick_fluff:
   target: hostile_in_region
 chick_peck:
   label: used chick peck on {target}
+  description: "Hits one enemy for piercing damage based on 1.1x Dexterity. Costs 2 mana."
   tags:
   - hunt
   gains:
@@ -3935,6 +3980,7 @@ chick_peck:
   target: hostile_in_region
 grub_squirm:
   label: used squirm on {target}
+  description: "Hits one enemy for bludgeoning damage based on 0.6x Dexterity. The target is rooted for 1 turn. Costs 2 mana."
   tags:
   - hunt
   gains:
@@ -3950,6 +3996,7 @@ grub_squirm:
   target: hostile_in_region
 grub_chew:
   label: used grub chew on {target}
+  description: "Hits one enemy for slashing damage based on 1.2x Strength. Costs 2 mana."
   tags:
   - hunt
   gains:
@@ -3965,6 +4012,7 @@ grub_chew:
   target: hostile_in_region
 pigeon_mob:
   label: used mobbing flurry on {target}
+  description: "Hits all enemies for piercing damage based on 0.6x Dexterity. Each target bleeds for 1 damage a turn for 2 turns. Costs 6 mana."
   tags:
   - hunt
   gains:
@@ -3980,6 +4028,7 @@ pigeon_mob:
   target: hostile_in_region
 murder_peck:
   label: used murderous peck on {target}
+  description: "Hits one enemy for piercing damage based on 1.1x Dexterity. The target is marked: the next hit within 2 turns deals 20% more damage. Costs 3 mana."
   tags:
   - hunt
   gains:
@@ -3995,6 +4044,7 @@ murder_peck:
   target: hostile_in_region
 pigeon_jab:
   label: used pigeon jab on {target}
+  description: "Hits one enemy for piercing damage based on 1.2x Dexterity. Costs 3 mana."
   tags:
   - hunt
   gains:
@@ -4010,6 +4060,7 @@ pigeon_jab:
   target: hostile_in_region
 raptor_dive:
   label: used raptor dive on {target}
+  description: "Hits one enemy for piercing damage based on 1.7x Dexterity, ignoring the back-row penalty. The target bleeds for 3 damage a turn for 2 turns. Costs 7 mana."
   tags:
   - hunt
   gains:
@@ -4025,6 +4076,7 @@ raptor_dive:
   target: hostile_in_region
 eagle_rend:
   label: used rending talons on {target}
+  description: "Hits one enemy for piercing damage based on 1.3x Dexterity. The target bleeds for 2 damage a turn for 3 turns. Costs 4 mana."
   tags:
   - hunt
   gains:
@@ -4040,6 +4092,7 @@ eagle_rend:
   target: hostile_in_region
 eagle_buffet:
   label: used wing buffet on {target}
+  description: "Hits one enemy for bludgeoning damage based on 0.9x Dexterity. The target is slowed by 30% for 2 turns. Costs 4 mana."
   tags:
   - hunt
   gains:
@@ -4055,6 +4108,7 @@ eagle_buffet:
   target: hostile_in_region
 vulture_shriek:
   label: used death shriek on {target}
+  description: "Hits all enemies for force damage based on 0.8x Dexterity. Each target is afraid for 2 turns. Costs 9 mana."
   tags:
   - hunt
   gains:
@@ -4070,6 +4124,7 @@ vulture_shriek:
   target: hostile_in_region
 vulture_dive:
   label: used carrion dive on {target}
+  description: "Hits one enemy for piercing damage based on 2x Dexterity, ignoring the back-row penalty. The target takes 2 poison damage a turn for 3 turns. Repeat doses add up. Costs 6 mana."
   tags:
   - hunt
   gains:
@@ -4085,6 +4140,7 @@ vulture_dive:
   target: hostile_in_region
 monkey_fling:
   label: used fling dung on {target}
+  description: "Hits one enemy for bludgeoning damage based on 0.7x Dexterity. The target is blinded for 2 turns. Costs 2 mana."
   tags:
   - hunt
   gains:
@@ -4100,6 +4156,7 @@ monkey_fling:
   target: hostile_in_region
 monkey_scratch:
   label: used monkey scratch on {target}
+  description: "Hits one enemy for slashing damage based on 1x Strength. The target bleeds for 2 damage a turn for 2 turns. Costs 2 mana."
   tags:
   - hunt
   gains:
@@ -4115,6 +4172,7 @@ monkey_scratch:
   target: hostile_in_region
 club_smash:
   label: used club smash on {target}
+  description: "Hits one enemy for bludgeoning damage based on 1.1x Strength. The target is slowed by 30% for 2 turns. Costs 3 mana."
   tags:
   - hunt
   gains:
@@ -4130,6 +4188,7 @@ club_smash:
   target: hostile_in_region
 armed_shove:
   label: used shove on {target}
+  description: "Hits one enemy for bludgeoning damage based on 0.8x Strength. The target is stunned and loses their next turn. Costs 2 mana."
   tags:
   - hunt
   gains:
@@ -4145,6 +4204,7 @@ armed_shove:
   target: hostile_in_region
 armed_called_shot:
   label: used called shot on {target}
+  description: "Hits one enemy for bludgeoning damage based on 1.4x Strength. The target is marked: the next hit within 2 turns deals 35% more damage. Costs 4 mana."
   tags:
   - hunt
   gains:
@@ -4160,6 +4220,7 @@ armed_called_shot:
   target: hostile_in_region
 slugger_haymaker:
   label: used haymaker on {target}
+  description: "Hits one enemy for bludgeoning damage based on 1.5x Strength. The target is stunned for 1 turn. Costs 4 mana."
   tags:
   - hunt
   gains:
@@ -4175,6 +4236,7 @@ slugger_haymaker:
   target: hostile_in_region
 staff_whirl:
   label: used staff whirl on {target}
+  description: "Hits all enemies for bludgeoning damage based on 1.1x Strength. Costs 8 mana."
   tags:
   - hunt
   gains:
@@ -4190,6 +4252,7 @@ staff_whirl:
   target: hostile_in_region
 hair_clones:
   label: used hair clones on {target}
+  description: "Calls up to 2 creatures of armed apes to the caster's side, at 60% of the caster's level; at most 2 at once. Costs 10 mana."
   tags:
   - hunt
   gains:
@@ -4205,6 +4268,7 @@ hair_clones:
   target: hostile_in_region
 cloud_leap:
   label: used cloud leap on {target}
+  description: "Grants the caster 40% more speed for 3 turns. Costs 5 mana."
   tags:
   - hunt
   gains:
@@ -4220,6 +4284,7 @@ cloud_leap:
   target: hostile_in_region
 chest_beat:
   label: used chest beat on {target}
+  description: "Grants the caster a taunt that makes enemies attack this fighter for 2 turns. Costs 3 mana."
   tags:
   - hunt
   gains:
@@ -4235,6 +4300,7 @@ chest_beat:
   target: hostile_in_region
 gorilla_pound:
   label: used knuckle pound on {target}
+  description: "Hits one enemy for bludgeoning damage based on 1.2x Strength. Costs 2 mana."
   tags:
   - hunt
   gains:
@@ -4250,6 +4316,7 @@ gorilla_pound:
   target: hostile_in_region
 tremor_stomp:
   label: used tremor stomp on {target}
+  description: "Hits all enemies for bludgeoning damage based on 0.5x Strength. Each target is slowed by 30% for 2 turns. Costs 6 mana."
   tags:
   - hunt
   gains:
@@ -4265,6 +4332,7 @@ tremor_stomp:
   target: hostile_in_region
 kongling_smash:
   label: used kongling smash on {target}
+  description: "Hits one enemy for bludgeoning damage based on 1.4x Strength. Costs 3 mana."
   tags:
   - hunt
   gains:
@@ -4280,6 +4348,7 @@ kongling_smash:
   target: hostile_in_region
 kong_slam:
   label: used kong slam on {target}
+  description: "Hits all enemies for bludgeoning damage based on 0.9x Strength. Costs 8 mana."
   tags:
   - hunt
   gains:
@@ -4295,6 +4364,7 @@ kong_slam:
   target: hostile_in_region
 kong_challenge:
   label: used kong's challenge on {target}
+  description: "Grants the caster a taunt that makes enemies attack this fighter for 3 turns and a shield that absorbs 10 damage for 3 turns. Costs 6 mana."
   tags:
   - hunt
   gains:
@@ -4310,6 +4380,7 @@ kong_challenge:
   target: hostile_in_region
 kong_rampage:
   label: used rampage on {target}
+  description: "Hits one enemy for bludgeoning damage based on 1.8x Strength. The target is stunned for 1 turn. Costs 5 mana."
   tags:
   - hunt
   gains:
@@ -4325,6 +4396,7 @@ kong_rampage:
   target: hostile_in_region
 thunder_clap:
   label: used thunder clap on {target}
+  description: "Hits all enemies for lightning damage based on 1.2x Strength. Each target is stunned for 1 turn. Costs 12 mana."
   tags:
   - hunt
   gains:
@@ -4340,6 +4412,7 @@ thunder_clap:
   target: hostile_in_region
 static_fist:
   label: used static fist on {target}
+  description: "Hits one enemy for lightning damage based on 1.6x Strength. Costs 5 mana."
   tags:
   - hunt
   gains:
@@ -4355,6 +4428,7 @@ static_fist:
   target: hostile_in_region
 magma_slam:
   label: used magma slam on {target}
+  description: "Hits all enemies for fire damage based on 1.1x Strength. Each target burns for 2 damage a turn for 3 turns. Repeat burns add up. Costs 12 mana."
   tags:
   - hunt
   gains:
@@ -4370,6 +4444,7 @@ magma_slam:
   target: hostile_in_region
 cinder_fist:
   label: used cinder fist on {target}
+  description: "Hits one enemy for fire damage based on 1.6x Strength. The target burns for 1 damage a turn for 2 turns. Repeat burns add up. Costs 5 mana."
   tags:
   - hunt
   gains:
@@ -4385,6 +4460,7 @@ cinder_fist:
   target: hostile_in_region
 frozen_pound:
   label: used frozen pound on {target}
+  description: "Hits all enemies for ice damage based on 1x Strength. Each target is slowed by 30% for 3 turns. Costs 12 mana."
   tags:
   - hunt
   gains:
@@ -4400,6 +4476,7 @@ frozen_pound:
   target: hostile_in_region
 rime_fist:
   label: used rime fist on {target}
+  description: "Hits one enemy for ice damage based on 1.6x Strength. The target is slowed by 30% for 2 turns. Costs 5 mana."
   tags:
   - hunt
   gains:
@@ -4415,6 +4492,7 @@ rime_fist:
   target: hostile_in_region
 cinder_breath:
   label: used cinder breath on {target}
+  description: "Hits all enemies for fire damage based on 0.8x Constitution. Each target burns for 1 damage a turn for 2 turns. Repeat burns add up. Costs 6 mana."
   tags:
   - hunt
   gains:
@@ -4430,6 +4508,7 @@ cinder_breath:
   target: hostile_in_region
 baby_claws:
   label: used claw swipe on {target}
+  description: "Hits one enemy for slashing damage based on 1.2x Strength. Costs 2 mana."
   tags:
   - hunt
   gains:
@@ -4445,6 +4524,7 @@ baby_claws:
   target: hostile_in_region
 dragon_roar:
   label: used dragon roar on {target}
+  description: "Hits all enemies for force damage based on 0.7x Strength. Each target is afraid for 2 turns. Costs 9 mana."
   tags:
   - hunt
   gains:
@@ -4460,6 +4540,7 @@ dragon_roar:
   target: hostile_in_region
 searing_breath:
   label: used searing breath on {target}
+  description: "Hits all enemies for fire damage based on 1.2x Constitution. Each target burns for 2 damage a turn for 3 turns. Repeat burns add up. Costs 9 mana."
   tags:
   - hunt
   gains:
@@ -4475,6 +4556,7 @@ searing_breath:
   target: hostile_in_region
 dragon_claws:
   label: used dragon claws on {target}
+  description: "Hits one enemy for slashing damage based on 1.6x Strength. The target bleeds for 3 damage a turn for 2 turns. Costs 4 mana."
   tags:
   - hunt
   gains:
@@ -4490,6 +4572,7 @@ dragon_claws:
   target: hostile_in_region
 dragon_inferno:
   label: used inferno on {target}
+  description: "Hits all enemies for fire damage based on 1.7x Constitution. Each target burns for 3 damage a turn for 3 turns. Repeat burns add up. Costs 14 mana."
   tags:
   - hunt
   gains:
@@ -4505,6 +4588,7 @@ dragon_inferno:
   target: hostile_in_region
 wing_gale:
   label: used wing gale on {target}
+  description: "Hits all enemies for force damage based on 0.9x Strength. Each target is slowed by 30% for 2 turns. Costs 7 mana."
   tags:
   - hunt
   gains:
@@ -4520,6 +4604,7 @@ wing_gale:
   target: hostile_in_region
 crushing_claws:
   label: used crushing claws on {target}
+  description: "Hits one enemy for slashing damage based on 2x Strength. The target is stunned for 1 turn. Costs 5 mana."
   tags:
   - hunt
   gains:
@@ -4535,6 +4620,7 @@ crushing_claws:
   target: hostile_in_region
 cataclysm_breath:
   label: used cataclysm breath on {target}
+  description: "Hits all enemies for fire damage based on 2.2x Constitution. Each target burns for 4 damage a turn for 3 turns. Repeat burns add up. Costs 18 mana."
   tags:
   - hunt
   gains:
@@ -4550,6 +4636,7 @@ cataclysm_breath:
   target: hostile_in_region
 dread_roar:
   label: used dread roar on {target}
+  description: "Hits all enemies for force damage based on 1x Strength. Each target is afraid for 3 turns. Costs 12 mana."
   tags:
   - hunt
   gains:
@@ -4565,6 +4652,7 @@ dread_roar:
   target: hostile_in_region
 tyrant_talons:
   label: used tyrant talons on {target}
+  description: "Hits one enemy for slashing damage based on 2.4x Strength. The target bleeds for 4 damage a turn for 3 turns. Costs 6 mana."
   tags:
   - hunt
   gains:
@@ -4580,6 +4668,7 @@ tyrant_talons:
   target: hostile_in_region
 sunfall:
   label: used sunfall on {target}
+  description: "Hits all enemies for fire damage based on 5x Intelligence. Each enemy hit burns for 6 damage a turn for 4 turns. Costs 25 mana."
   tags:
   - knowledge
   gains:
@@ -4595,6 +4684,7 @@ sunfall:
   target: hostile_in_region
 absolute_zero:
   label: used absolute zero on {target}
+  description: "Hits all enemies for ice damage based on 4x Intelligence. Each enemy hit is frozen for 1 turn. Costs 25 mana."
   tags:
   - knowledge
   gains:
@@ -4610,6 +4700,7 @@ absolute_zero:
   target: hostile_in_region
 heavens_wrath:
   label: used heavens wrath on {target}
+  description: "Hits one enemy for lightning damage based on 6x Intelligence, and every other enemy for half of that. Costs 25 mana."
   tags:
   - knowledge
   gains:
@@ -4625,6 +4716,7 @@ heavens_wrath:
   target: hostile_in_region
 phoenix:
   label: used phoenix on {target}
+  description: "Hits all enemies for fire damage based on 6x Intelligence. If you fall this fight, you rise once at half your hit points. Costs 30 mana."
   tags:
   - knowledge
   gains:
@@ -4640,6 +4732,7 @@ phoenix:
   target: hostile_in_region
 eternal_winter:
   label: used eternal winter on {target}
+  description: "Freezes all enemies for 2 turns. Cannot miss. Costs 30 mana."
   tags:
   - knowledge
   gains:
@@ -4655,6 +4748,7 @@ eternal_winter:
   target: hostile_in_region
 storm_lord:
   label: used storm lord on {target}
+  description: "Strikes a random enemy for lightning damage based on 3.5x Intelligence, and again at the start of each of your next 2 turns. Costs 30 mana."
   tags:
   - knowledge
   gains:
@@ -4670,6 +4764,7 @@ storm_lord:
   target: hostile_in_region
 prismatic_ray:
   label: used prismatic ray on {target}
+  description: "Hits one enemy with fire, ice and lightning damage based on 6x Intelligence in all. The target burns, is frozen and is shocked. Costs 35 mana."
   tags:
   - knowledge
   gains:
@@ -4685,6 +4780,7 @@ prismatic_ray:
   target: hostile_in_region
 quick_cut:
   label: used quick cut on {target}
+  description: "Hits one enemy for slashing damage equal to 90% of your basic blow. You act sooner next turn. Needs a light weapon or a medium weapon. Costs 2 mana."
   tags:
   - hunt
   - raid
@@ -4701,6 +4797,7 @@ quick_cut:
   target: hostile_in_region
 flash_lunge:
   label: used flash lunge on {target}
+  description: "Hits one enemy for piercing damage equal to 120% of your basic blow, with +15% hit chance. Needs a light weapon or a medium weapon. Costs 3 mana."
   tags:
   - hunt
   - raid
@@ -4717,6 +4814,7 @@ flash_lunge:
   target: hostile_in_region
 blade_riposte:
   label: used blade riposte on {target}
+  description: "For 2 turns, the next melee blow aimed at you is answered with a counter for 150% of your basic blow. Needs a light weapon or a medium weapon. Costs 3 mana."
   tags:
   - hunt
   - raid
@@ -4733,6 +4831,7 @@ blade_riposte:
   target: hostile_in_region
 disarming_strike:
   label: used disarming strike on {target}
+  description: "Hits one enemy for slashing damage equal to 100% of your basic blow. The target deals 20% less damage for 2 turns. Needs a light weapon or a medium weapon. Costs 3 mana."
   tags:
   - hunt
   - raid
@@ -4749,6 +4848,7 @@ disarming_strike:
   target: hostile_in_region
 whirling_edge:
   label: used whirling edge on {target}
+  description: "Hits all enemies for slashing damage equal to 70% of your basic blow. Needs a light weapon or a medium weapon. Costs 5 mana."
   tags:
   - hunt
   - raid
@@ -4765,6 +4865,7 @@ whirling_edge:
   target: hostile_in_region
 cleaving_arc:
   label: used cleaving arc on {target}
+  description: "Hits one enemy for slashing damage equal to 110% of your basic blow, and every other enemy for 50% of that. Needs a light weapon or a medium weapon. Costs 3 mana."
   tags:
   - hunt
   - raid
@@ -4781,6 +4882,7 @@ cleaving_arc:
   target: hostile_in_region
 pommel_break:
   label: used pommel break on {target}
+  description: "Hits one enemy for bludgeoning damage equal to 90% of your basic blow. The target is stunned and loses their next turn. Needs a light weapon or a medium weapon. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -4797,6 +4899,7 @@ pommel_break:
   target: hostile_in_region
 bladestorm:
   label: used bladestorm on {target}
+  description: "Hits all enemies twice for slashing damage equal to 60% of your basic blow each time. Needs a light weapon or a medium weapon. Costs 7 mana."
   tags:
   - hunt
   - raid
@@ -4813,6 +4916,7 @@ bladestorm:
   target: hostile_in_region
 executioners_cut:
   label: used executioner's cut on {target}
+  description: "Hits one enemy for slashing damage equal to 150% of your basic blow, and 100% more against an enemy below 30% of its hit points. Needs a light weapon or a medium weapon. Costs 6 mana."
   tags:
   - hunt
   - raid
@@ -4829,6 +4933,7 @@ executioners_cut:
   target: hostile_in_region
 unbroken_guard:
   label: used unbroken guard on {target}
+  description: "Gives you +30% armour and +30% ward for 3 turns. Needs a light weapon or a medium weapon. Costs 6 mana."
   tags:
   - hunt
   - raid
@@ -4845,6 +4950,7 @@ unbroken_guard:
   target: hostile_in_region
 thousand_blades:
   label: used thousand blades on {target}
+  description: "Hits all enemies 3 times for slashing damage equal to 80% of your basic blow each time. An imbued blade deals its element instead. Needs a light weapon or a medium weapon. Costs 25 mana."
   tags:
   - hunt
   - raid
@@ -4861,6 +4967,7 @@ thousand_blades:
   target: hostile_in_region
 unmaking:
   label: used unmaking on {target}
+  description: "Hits one enemy for arcane damage based on 9x Intelligence. Ignores resistance. Costs 30 mana."
   tags:
   - knowledge
   gains:
@@ -4876,6 +4983,7 @@ unmaking:
   target: hostile_in_region
 event_horizon:
   label: used event horizon on {target}
+  description: "Hits all enemies for void damage based on 7x Intelligence. Each enemy hit is afraid for 2 turns and loses its shield, haste, regenerate, guard and every attack, armour, ward, dodge, hit, crit, block and resist bonus. Costs 35 mana."
   tags:
   - knowledge
   gains:
@@ -4891,6 +4999,7 @@ event_horizon:
   target: hostile_in_region
 warding_bash:
   label: used warding bash on {target}
+  description: "Hits one enemy for bludgeoning damage equal to 100% of your basic blow. The target is stunned for 1 turn. Needs a shield. Needs a medium weapon. Costs 3 mana."
   tags:
   - hunt
   - raid
@@ -4907,6 +5016,7 @@ warding_bash:
   target: hostile_in_region
 bulwark_strike:
   label: used bulwark strike on {target}
+  description: "Hits one enemy for force damage equal to 120% of your basic blow. You gain +20% armour for 2 turns. Needs a shield. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -4923,6 +5033,7 @@ bulwark_strike:
   target: hostile_in_region
 warding_charge:
   label: used warding charge on {target}
+  description: "Hits one enemy for bludgeoning damage equal to 90% of your basic blow. Enemies must attack you for 2 turns. Needs a shield. Needs a medium weapon. Costs 3 mana."
   tags:
   - hunt
   - raid
@@ -4939,6 +5050,7 @@ warding_charge:
   target: hostile_in_region
 sovereign_bash:
   label: used sovereign bash on {target}
+  description: "Hits one enemy for bludgeoning damage equal to 150% of your basic blow. The target is stunned for 1 turn. Needs a shield. Needs a medium weapon. Costs 6 mana."
   tags:
   - hunt
   - raid
@@ -4955,6 +5067,7 @@ sovereign_bash:
   target: hostile_in_region
 bastion_quake:
   label: used bastion quake on {target}
+  description: "Hits all enemies for force damage equal to 100% of your basic blow. Each enemy hit is slowed for 2 turns: -30% speed. Needs a shield. Costs 8 mana."
   tags:
   - hunt
   - raid
@@ -4971,6 +5084,7 @@ bastion_quake:
   target: hostile_in_region
 eternal_aegis:
   label: used eternal aegis on {target}
+  description: "All allies take no damage for 2 turns. Costs 40 mana."
   tags:
   - knowledge
   gains:
@@ -4990,6 +5104,7 @@ masterwork:                   # a Rune Master raises one piece of their own gear
   help: "Raise one piece of your own gear, worn or put away, by one grade (up to A). It can be done once a week."
   time: {kind: instant}
   label: raised {target} by a grade
+  description: "Once a week, raises one piece of your own gear by one grade."
   tags:
   - economy
   target: own_gear
@@ -5000,6 +5115,7 @@ masterwork:                   # a Rune Master raises one piece of their own gear
     masterwork: true
 waking_dream:
   label: used waking dream on {target}
+  description: "All enemies are frightened and blinded for 2 turns. Costs 40 mana."
   tags:
   - knowledge
   gains:
@@ -5015,6 +5131,7 @@ waking_dream:
   target: hostile_in_region
 absolute_command:
   label: used absolute command on {target}
+  description: "Charms every enemy below 50% of its hit points for 2 turns. Costs 40 mana."
   tags:
   - knowledge
   gains:
@@ -5030,6 +5147,7 @@ absolute_command:
   target: hostile_in_region
 sword_strike:
   label: used sword strike on {target}
+  description: "Hits one enemy for slashing damage equal to 150% of your basic blow. Needs a martial weapon. Costs 3 mana."
   tags:
   - hunt
   - raid
@@ -5046,6 +5164,7 @@ sword_strike:
   target: hostile_in_region
 guard_break:
   label: used guard break on {target}
+  description: "Hits one enemy for slashing damage equal to 100% of your basic blow. The target's armour is 15% lower for 2 turns. Needs a martial weapon. Costs 3 mana."
   tags:
   - hunt
   - raid
@@ -5062,6 +5181,7 @@ guard_break:
   target: hostile_in_region
 rallying_cry:
   label: used rallying cry on {target}
+  description: "Gives all allies +10% attack with skills for 3 turns. Costs 5 mana."
   tags:
   - hunt
   - raid
@@ -5078,6 +5198,7 @@ rallying_cry:
   target: hostile_in_region
 cleave:
   label: used cleave on {target}
+  description: "Hits one enemy and the enemy beside it for slashing damage equal to 80% of your basic blow each. Needs a martial weapon. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -5094,6 +5215,7 @@ cleave:
   target: hostile_in_region
 second_wind:
   label: used second wind on {target}
+  description: "Heals you for 15% of your maximum hit points, once a fight. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -5110,6 +5232,7 @@ second_wind:
   target: hostile_in_region
 twin_cuts:
   label: used twin cuts on {target}
+  description: "Hits one enemy twice for slashing damage equal to 70% of your basic blow each time. Needs a light weapon. Costs 3 mana."
   tags:
   - hunt
   - raid
@@ -5126,6 +5249,7 @@ twin_cuts:
   target: hostile_in_region
 dancing_blades:
   label: used dancing blades on {target}
+  description: "Hits enemies at random 3 times for slashing damage equal to 50% of your basic blow each time. Needs a light weapon. Costs 5 mana."
   tags:
   - hunt
   - raid
@@ -5142,6 +5266,7 @@ dancing_blades:
   target: hostile_in_region
 blade_waltz:
   label: used blade waltz on {target}
+  description: "Gives you +10% dodge and makes you act sooner for 3 turns. Costs 5 mana."
   tags:
   - hunt
   - raid
@@ -5158,6 +5283,7 @@ blade_waltz:
   target: hostile_in_region
 blademasters_strike:
   label: used blademaster's strike on {target}
+  description: "Hits one enemy for slashing damage equal to 170% of your basic blow. Needs a medium weapon. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -5174,6 +5300,7 @@ blademasters_strike:
   target: hostile_in_region
 riposte_stance:
   label: used riposte stance on {target}
+  description: "For 2 turns, the next melee blow aimed at you is answered with a counter for 120% of your basic blow. Needs a medium weapon. Costs 3 mana."
   tags:
   - hunt
   - raid
@@ -5190,6 +5317,7 @@ riposte_stance:
   target: hostile_in_region
 blade_storm:
   label: used blade storm on {target}
+  description: "Hits all enemies for slashing damage equal to 100% of your basic blow. Needs a medium weapon. Costs 6 mana."
   tags:
   - hunt
   - raid
@@ -5206,6 +5334,7 @@ blade_storm:
   target: hostile_in_region
 crushing_blow:
   label: used crushing blow on {target}
+  description: "Hits one enemy for bludgeoning damage equal to 200% of your basic blow, with -15% hit chance. Needs a heavy weapon. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -5222,6 +5351,7 @@ crushing_blow:
   target: hostile_in_region
 sunder:
   label: used sunder on {target}
+  description: "Hits one enemy for slashing damage equal to 130% of your basic blow. The target's armour is 25% lower for 3 turns. Needs a heavy weapon. Costs 5 mana."
   tags:
   - hunt
   - raid
@@ -5238,6 +5368,7 @@ sunder:
   target: hostile_in_region
 earthsplitter:
   label: used earthsplitter on {target}
+  description: "Hits all enemies for bludgeoning damage equal to 120% of your basic blow. Each enemy hit has a 25% chance to be stunned for 1 turn. Needs a heavy weapon. Costs 7 mana."
   tags:
   - hunt
   - raid
@@ -5254,6 +5385,7 @@ earthsplitter:
   target: hostile_in_region
 flash_step:
   label: used flash step on {target}
+  description: "Hits one enemy for slashing damage equal to 150% of your basic blow. You act first next turn. Needs a light weapon. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -5270,6 +5402,7 @@ flash_step:
   target: hostile_in_region
 petal_storm:
   label: used petal storm on {target}
+  description: "Hits enemies at random 5 times for slashing damage equal to 40% of your basic blow each time. Needs a light weapon. Costs 8 mana."
   tags:
   - hunt
   - raid
@@ -5286,6 +5419,7 @@ petal_storm:
   target: hostile_in_region
 blade_harmony:
   label: used blade harmony on {target}
+  description: "Your skills cost no mana for 3 turns. Costs 10 mana."
   tags:
   - hunt
   - raid
@@ -5302,6 +5436,7 @@ blade_harmony:
   target: hostile_in_region
 thousand_cuts:
   label: used thousand cuts on {target}
+  description: "Hits one enemy 10 times for slashing damage equal to 50% of your basic blow each time. Needs a light weapon. Costs 30 mana."
   tags:
   - hunt
   - raid
@@ -5318,6 +5453,7 @@ thousand_cuts:
   target: hostile_in_region
 warlords_cleave:
   label: used warlord's cleave on {target}
+  description: "Hits one enemy and the enemy beside it for slashing damage equal to 180% of your basic blow each. Needs a medium weapon. Costs 5 mana."
   tags:
   - hunt
   - raid
@@ -5334,6 +5470,7 @@ warlords_cleave:
   target: hostile_in_region
 war_cry:
   label: used war cry on {target}
+  description: "Gives all allies +15% attack with skills and immunity to fear for 3 turns. Costs 8 mana."
   tags:
   - hunt
   - raid
@@ -5350,6 +5487,7 @@ war_cry:
   target: hostile_in_region
 press_the_attack:
   label: used press the attack on {target}
+  description: "Hits one enemy for slashing damage equal to 130% of your basic blow. The next ally to act deals 20% more damage. Needs a medium weapon. Costs 6 mana."
   tags:
   - hunt
   - raid
@@ -5366,6 +5504,7 @@ press_the_attack:
   target: hostile_in_region
 warlords_storm:
   label: used warlord's storm on {target}
+  description: "Hits all enemies for slashing damage equal to 150% of your basic blow. All allies get +10% attack with skills for 2 turns. Needs a medium weapon. Costs 30 mana."
   tags:
   - hunt
   - raid
@@ -5382,6 +5521,7 @@ warlords_storm:
   target: hostile_in_region
 ruin:
   label: used ruin on {target}
+  description: "Hits one enemy for bludgeoning damage equal to 250% of your basic blow, with -15% hit chance. Needs a heavy weapon. Costs 5 mana."
   tags:
   - hunt
   - raid
@@ -5398,6 +5538,7 @@ ruin:
   target: hostile_in_region
 shatter_guard:
   label: used shatter guard on {target}
+  description: "Hits one enemy for bludgeoning damage equal to 150% of your basic blow, after removing its shield, haste, regenerate, guard and every attack, armour, ward, dodge, hit, crit, block and resist bonus. Needs a heavy weapon. Costs 8 mana."
   tags:
   - hunt
   - raid
@@ -5414,6 +5555,7 @@ shatter_guard:
   target: hostile_in_region
 wrath:
   label: used wrath on {target}
+  description: "Gives you +25% damage and makes you take 10% more damage for 3 turns. Costs 6 mana."
   tags:
   - hunt
   - raid
@@ -5430,6 +5572,7 @@ wrath:
   target: hostile_in_region
 world_breaker:
   label: used world breaker on {target}
+  description: "Hits one enemy for bludgeoning damage equal to 400% of your basic blow, and every other enemy for 100%. Each enemy hit is stunned for 1 turn. Needs a heavy weapon. Costs 30 mana."
   tags:
   - hunt
   - raid
@@ -5446,6 +5589,7 @@ world_breaker:
   target: hostile_in_region
 quick_stab:
   label: used quick stab on {target}
+  description: "Hits one enemy for piercing damage equal to 100% of your basic blow. The target bleeds for 2 damage a turn for 2 turns. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 2 mana."
   tags:
   - hunt
   - raid
@@ -5462,6 +5606,7 @@ quick_stab:
   target: hostile_in_region
 dirty_trick:
   label: used dirty trick on {target}
+  description: "Hits one enemy for piercing damage equal to 60% of your basic blow. The target is blinded for 1 turn. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 2 mana."
   tags:
   - hunt
   - raid
@@ -5478,6 +5623,7 @@ dirty_trick:
   target: hostile_in_region
 ambush:
   label: used ambush on {target}
+  description: "Hits one enemy for piercing damage equal to 150% of your basic blow. It is always a critical blow. Only on your first turn or while you are hidden. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 3 mana."
   tags:
   - hunt
   - raid
@@ -5494,6 +5640,7 @@ ambush:
   target: hostile_in_region
 envenom:
   label: used envenom on {target}
+  description: "For 3 turns, your skills also poison the enemies they hit. Costs 3 mana."
   tags:
   - hunt
   - raid
@@ -5510,6 +5657,7 @@ envenom:
   target: hostile_in_region
 stranglehold:
   label: used stranglehold on {target}
+  description: "Hits one enemy for slashing damage equal to 120% of your basic blow. The target is stunned for 1 turn. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -5526,6 +5674,7 @@ stranglehold:
   target: hostile_in_region
 fade:
   label: used fade on {target}
+  description: "For 1 turn, or until you attack, no single-target blow can be aimed at you. Costs 2 mana."
   tags:
   - hunt
   - raid
@@ -5542,6 +5691,7 @@ fade:
   target: hostile_in_region
 stalkers_mark:
   label: used stalker's mark on {target}
+  description: "Hits one enemy for piercing damage equal to 200% of your basic blow. The next blow anyone in your party lands on the target does 20% more damage. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 5 mana."
   tags:
   - hunt
   - raid
@@ -5558,6 +5708,7 @@ stalkers_mark:
   target: hostile_in_region
 hidden_blade:
   label: used hidden blade on {target}
+  description: "Hits one enemy for piercing damage equal to 120% of your basic blow. The target bleeds for 3 damage a turn for 2 turns. You are hidden again for 1 turn, or until you attack. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -5574,6 +5725,7 @@ hidden_blade:
   target: hostile_in_region
 lunge:
   label: used lunge on {target}
+  description: "Hits one enemy for piercing damage equal to 140% of your basic blow. +15% hit chance. Needs a light weapon or an off-hand weapon. Costs 3 mana."
   tags:
   - hunt
   - raid
@@ -5590,6 +5742,7 @@ lunge:
   target: hostile_in_region
 feint:
   label: used feint on {target}
+  description: "Hits one enemy for piercing damage equal to 90% of your basic blow. Your next skill cannot miss and is a critical blow. Needs a light weapon or an off-hand weapon. Costs 3 mana."
   tags:
   - hunt
   - raid
@@ -5606,6 +5759,7 @@ feint:
   target: hostile_in_region
 flurry_of_thrusts:
   label: used flurry of thrusts on {target}
+  description: "Hits one enemy 4 times for piercing damage equal to 45% of your basic blow each time. Needs a light weapon or an off-hand weapon. Costs 6 mana."
   tags:
   - hunt
   - raid
@@ -5622,6 +5776,7 @@ flurry_of_thrusts:
   target: hostile_in_region
 aimed_shot:
   label: used aimed shot on {target}
+  description: "Hits one enemy for piercing damage equal to 160% of your basic blow. You act a little later for 2 turns. Needs a ranged weapon. Costs 3 mana."
   tags:
   - hunt
   - raid
@@ -5638,6 +5793,7 @@ aimed_shot:
   target: hostile_in_region
 pinning_shot:
   label: used pinning shot on {target}
+  description: "Hits one enemy for piercing damage equal to 100% of your basic blow. The target is rooted for 2 turns. Needs a ranged weapon. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -5654,6 +5810,7 @@ pinning_shot:
   target: hostile_in_region
 volley:
   label: used volley on {target}
+  description: "Hits all enemies for piercing damage equal to 70% of your basic blow. Needs a ranged weapon. Costs 6 mana."
   tags:
   - hunt
   - raid
@@ -5670,6 +5827,7 @@ volley:
   target: hostile_in_region
 shadow_strike:
   label: used shadow strike on {target}
+  description: "Hits one enemy for piercing damage equal to 180% of your basic blow. If you are hidden, the target bleeds for 3 damage a turn for 2 turns. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -5686,6 +5844,7 @@ shadow_strike:
   target: hostile_in_region
 smoke_veil:
   label: used smoke veil on {target}
+  description: "For 1 turn, or until they attack, no single-target blow can be aimed at your allies. Costs 8 mana."
   tags:
   - hunt
   - raid
@@ -5702,6 +5861,7 @@ smoke_veil:
   target: hostile_in_region
 shadow_dance:
   label: used shadow dance on {target}
+  description: "Hits enemies at random 3 times for piercing damage equal to 80% of your basic blow each time. Each blow counts as struck from hiding. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 8 mana."
   tags:
   - hunt
   - raid
@@ -5718,6 +5878,7 @@ shadow_dance:
   target: hostile_in_region
 death_mark:
   label: used death mark on {target}
+  description: "Hits one enemy for piercing damage equal to 300% of your basic blow. An enemy below 25% of its hit points is killed instead. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 30 mana."
   tags:
   - hunt
   - raid
@@ -5734,6 +5895,7 @@ death_mark:
   target: hostile_in_region
 perfect_thrust:
   label: used perfect thrust on {target}
+  description: "Hits one enemy for piercing damage equal to 170% of your basic blow. It cannot be dodged, blocked or countered. Needs a light weapon or an off-hand weapon. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -5750,6 +5912,7 @@ perfect_thrust:
   target: hostile_in_region
 disarm:
   label: used disarm on {target}
+  description: "Hits one enemy for piercing damage equal to 100% of your basic blow. The target deals 30% less damage for 2 turns. Needs a light weapon or an off-hand weapon. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -5766,6 +5929,7 @@ disarm:
   target: hostile_in_region
 bladework:
   label: used bladework on {target}
+  description: "For 2 turns, you counter every melee blow aimed at you for 100% of your basic blow. Costs 5 mana."
   tags:
   - hunt
   - raid
@@ -5782,6 +5946,7 @@ bladework:
   target: hostile_in_region
 perfect_duel:
   label: used perfect duel on {target}
+  description: "For 3 turns, you and one enemy can strike only each other, and no one else can strike either. The enemy takes 50% more damage. The duel ends early if either falls. Costs 30 mana."
   tags:
   - hunt
   - raid
@@ -5798,6 +5963,7 @@ perfect_duel:
   target: hostile_in_region
 piercing_arrow:
   label: used piercing arrow on {target}
+  description: "Hits one enemy for piercing damage equal to 150% of your basic blow. It ignores the target's armour and also hits the enemy beside it. Needs a ranged weapon. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -5814,6 +5980,7 @@ piercing_arrow:
   target: hostile_in_region
 rain_of_arrows:
   label: used rain of arrows on {target}
+  description: "Hits all enemies for piercing damage equal to 90% of your basic blow. Each is slowed for 2 turns. Needs a ranged weapon. Costs 7 mana."
   tags:
   - hunt
   - raid
@@ -5830,6 +5997,7 @@ rain_of_arrows:
   target: hostile_in_region
 steady_breath:
   label: used steady breath on {target}
+  description: "For 3 turns, every ranged skill you use is a critical blow. Costs 6 mana."
   tags:
   - hunt
   - raid
@@ -5846,6 +6014,7 @@ steady_breath:
   target: hostile_in_region
 one_shot:
   label: used one shot on {target}
+  description: "Hits one enemy for piercing damage equal to 500% of your basic blow. It cannot miss. Needs a ranged weapon. Costs 30 mana."
   tags:
   - hunt
   - raid
@@ -5862,6 +6031,7 @@ one_shot:
   target: hostile_in_region
 power_shot:
   label: used power shot on {target}
+  description: "Hits one enemy for piercing damage equal to 150% of your basic blow. Needs a shortbow or a longbow. Costs 3 mana."
   tags:
   - hunt
   - raid
@@ -5878,6 +6048,7 @@ power_shot:
   target: hostile_in_region
 crippling_shot:
   label: used crippling shot on {target}
+  description: "Hits one enemy for piercing damage equal to 90% of your basic blow. The target is slowed for 2 turns. Needs a shortbow or a longbow. Costs 3 mana."
   tags:
   - hunt
   - raid
@@ -5894,6 +6065,7 @@ crippling_shot:
   target: hostile_in_region
 double_shot:
   label: used double shot on {target}
+  description: "Hits one enemy 2 times for piercing damage equal to 70% of your basic blow each time. Needs a shortbow or a longbow. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -5910,6 +6082,7 @@ double_shot:
   target: hostile_in_region
 tether_shot:
   label: used tether shot on {target}
+  description: "Hits one enemy for piercing damage equal to 80% of your basic blow. The target is rooted for 2 turns. Needs a shortbow or a longbow. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -5926,6 +6099,7 @@ tether_shot:
   target: hostile_in_region
 covering_fire:
   label: used covering fire on {target}
+  description: "For 2 turns, an enemy that attacks an ally in the front row is shot by you for 40% of your basic blow. Costs 5 mana."
   tags:
   - hunt
   - raid
@@ -5942,6 +6116,7 @@ covering_fire:
   target: hostile_in_region
 called_shot:
   label: used called shot on {target}
+  description: "Hits one enemy for piercing damage equal to 180% of your basic blow. It cannot be dodged. Needs a shortbow or a longbow. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -5958,6 +6133,7 @@ called_shot:
   target: hostile_in_region
 headshot:
   label: used headshot on {target}
+  description: "Hits one enemy for piercing damage equal to 140% of your basic blow. On a critical blow, the target is stunned for 1 turn. Needs a shortbow or a longbow. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -5974,6 +6150,7 @@ headshot:
   target: hostile_in_region
 hawks_gaze:
   label: used hawk's gaze on {target}
+  description: "For 3 turns, +20% hit and +10% critical chance. Costs 5 mana."
   tags:
   - hunt
   - raid
@@ -5990,6 +6167,7 @@ hawks_gaze:
   target: hostile_in_region
 arrow_hail:
   label: used arrow hail on {target}
+  description: "Hits all enemies for piercing damage equal to 70% of your basic blow. Needs a longbow. Costs 5 mana."
   tags:
   - hunt
   - raid
@@ -6006,6 +6184,7 @@ arrow_hail:
   target: hostile_in_region
 fire_arrows:
   label: used fire arrows on {target}
+  description: "Hits all enemies for fire damage equal to 80% of your basic blow. Each is burned for 2 turns. Needs a longbow. Costs 6 mana."
   tags:
   - hunt
   - raid
@@ -6022,6 +6201,7 @@ fire_arrows:
   target: hostile_in_region
 suppressing_fire:
   label: used suppressing fire on {target}
+  description: "Hits all enemies for piercing damage equal to 60% of your basic blow. Each acts later for 1 turn. Needs a longbow. Costs 7 mana."
   tags:
   - hunt
   - raid
@@ -6038,6 +6218,7 @@ suppressing_fire:
   target: hostile_in_region
 kill_shot:
   label: used kill shot on {target}
+  description: "Hits one enemy for piercing damage equal to 200% of your basic blow. 300% against an enemy below 30% of its hit points. Needs a shortbow or a longbow. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -6054,6 +6235,7 @@ kill_shot:
   target: hostile_in_region
 marked_for_death:
   label: used marked for death on {target}
+  description: "For 3 turns, one enemy takes 20% more damage from everyone. It cannot miss. Costs 6 mana."
   tags:
   - hunt
   - raid
@@ -6070,6 +6252,7 @@ marked_for_death:
   target: hostile_in_region
 bullseye:
   label: used bullseye on {target}
+  description: "For 2 turns, your ranged skills cannot miss and do 25% more damage. Costs 6 mana."
   tags:
   - hunt
   - raid
@@ -6086,6 +6269,7 @@ bullseye:
   target: hostile_in_region
 perfect_shot:
   label: used perfect shot on {target}
+  description: "Hits one enemy for piercing damage equal to 600% of your basic blow. It is always a critical blow. Needs a shortbow or a longbow. Costs 30 mana."
   tags:
   - hunt
   - raid
@@ -6102,6 +6286,7 @@ perfect_shot:
   target: hostile_in_region
 storm_of_arrows:
   label: used storm of arrows on {target}
+  description: "Hits all enemies for piercing damage equal to 100% of your basic blow. Needs a longbow. Costs 6 mana."
   tags:
   - hunt
   - raid
@@ -6118,6 +6303,7 @@ storm_of_arrows:
   target: hostile_in_region
 burning_rain:
   label: used burning rain on {target}
+  description: "Hits all enemies for fire damage equal to 90% of your basic blow. Each is burned for 2 turns and slowed for 2 turns. Needs a longbow. Costs 8 mana."
   tags:
   - hunt
   - raid
@@ -6134,6 +6320,7 @@ burning_rain:
   target: hostile_in_region
 hail_of_steel:
   label: used hail of steel on {target}
+  description: "For 2 turns, each of your skills that hits one enemy also hits every other enemy for 40% of its power. Costs 8 mana."
   tags:
   - hunt
   - raid
@@ -6150,6 +6337,7 @@ hail_of_steel:
   target: hostile_in_region
 blot_out_the_sun:
   label: used blot out the sun on {target}
+  description: "Hits all enemies for piercing damage equal to 80% of your basic blow. It cannot be dodged. It strikes every enemy again at the start of each of your next 2 turns. Needs a longbow. Costs 30 mana."
   tags:
   - hunt
   - raid
@@ -6166,6 +6354,7 @@ blot_out_the_sun:
   target: hostile_in_region
 jab:
   label: used jab on {target}
+  description: "Hits one enemy for bludgeoning damage equal to 80% of your basic blow. +1 Combo. Costs 2 mana."
   tags:
   - hunt
   - raid
@@ -6182,6 +6371,7 @@ jab:
   target: hostile_in_region
 haymaker:
   label: used haymaker on {target}
+  description: "Hits one enemy for bludgeoning damage equal to 100% of your basic blow. Spends all Combo, and does 30% more for each Combo spent. Costs 3 mana."
   tags:
   - hunt
   - raid
@@ -6198,6 +6388,7 @@ haymaker:
   target: hostile_in_region
 body_blow:
   label: used body blow on {target}
+  description: "Hits one enemy for bludgeoning damage equal to 100% of your basic blow. The target acts later for 2 turns. +1 Combo. Costs 3 mana."
   tags:
   - hunt
   - raid
@@ -6214,6 +6405,7 @@ body_blow:
   target: hostile_in_region
 shove:
   label: used shove on {target}
+  description: "Hits one enemy for bludgeoning damage equal to 70% of your basic blow. The target deals 20% less damage for 1 turn. +1 Combo. Costs 3 mana."
   tags:
   - hunt
   - raid
@@ -6230,6 +6422,7 @@ shove:
   target: hostile_in_region
 catch_your_breath:
   label: used catch your breath on {target}
+  description: "Spends all Combo. Heals you for 10% of your maximum hit points, and 10% more for each Combo spent. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -6246,6 +6439,7 @@ catch_your_breath:
   target: hostile_in_region
 juggernauts_smash:
   label: used juggernaut's smash on {target}
+  description: "Hits one enemy for bludgeoning damage equal to 120% of your basic blow. Spends all Combo, and does 35% more for each Combo spent. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -6262,6 +6456,7 @@ juggernauts_smash:
   target: hostile_in_region
 ground_shaker:
   label: used ground shaker on {target}
+  description: "Hits all enemies for bludgeoning damage equal to 80% of your basic blow. +1 Combo. Costs 5 mana."
   tags:
   - hunt
   - raid
@@ -6278,6 +6473,7 @@ ground_shaker:
   target: hostile_in_region
 bull_rush:
   label: used bull rush on {target}
+  description: "Hits one enemy for bludgeoning damage equal to 150% of your basic blow. The target acts last for 1 turn. Costs 5 mana."
   tags:
   - hunt
   - raid
@@ -6294,6 +6490,7 @@ bull_rush:
   target: hostile_in_region
 titans_crush:
   label: used titan's crush on {target}
+  description: "Hits one enemy for bludgeoning damage equal to 150% of your basic blow. Spends all Combo, and does 40% more for each Combo spent. If it spent 5 Combo, the target is stunned for 1 turn. Costs 5 mana."
   tags:
   - hunt
   - raid
@@ -6310,6 +6507,7 @@ titans_crush:
   target: hostile_in_region
 seismic_slam:
   label: used seismic slam on {target}
+  description: "Hits all enemies for bludgeoning damage equal to 120% of your basic blow. Each is slowed for 2 turns. Costs 8 mana."
   tags:
   - hunt
   - raid
@@ -6326,6 +6524,7 @@ seismic_slam:
   target: hostile_in_region
 stone_body:
   label: used stone body on {target}
+  description: "For 2 turns, you take 30% less damage. Costs 6 mana."
   tags:
   - hunt
   - raid
@@ -6342,6 +6541,7 @@ stone_body:
   target: hostile_in_region
 titans_fall:
   label: used titan's fall on {target}
+  description: "Hits all enemies for bludgeoning damage equal to 200% of your basic blow. Spends all Combo, and does 50% more for each Combo spent. Costs 30 mana."
   tags:
   - hunt
   - raid
@@ -6358,6 +6558,7 @@ titans_fall:
   target: hostile_in_region
 flurry_of_blows:
   label: used flurry of blows on {target}
+  description: "Hits one enemy 3 times for bludgeoning damage equal to 40% of your basic blow each time. +1 Combo for each blow that lands. Costs 3 mana."
   tags:
   - hunt
   - raid
@@ -6374,6 +6575,7 @@ flurry_of_blows:
   target: hostile_in_region
 pressure_point:
   label: used pressure point on {target}
+  description: "Hits one enemy for bludgeoning damage equal to 90% of your basic blow. The target is silenced for 1 turn. +1 Combo. Costs 3 mana."
   tags:
   - hunt
   - raid
@@ -6390,6 +6592,7 @@ pressure_point:
   target: hostile_in_region
 hundred_fists:
   label: used hundred fists on {target}
+  description: "Hits one enemy 6 times for bludgeoning damage equal to 30% of your basic blow each time. Spends all Combo, and each blow does 5% more for each Combo spent. Costs 7 mana."
   tags:
   - hunt
   - raid
@@ -6406,6 +6609,7 @@ hundred_fists:
   target: hostile_in_region
 palm_strike:
   label: used palm strike on {target}
+  description: "Hits one enemy for bludgeoning damage equal to 150% of your basic blow. It ignores the target's armour. Spends all Combo, and does 30% more for each Combo spent. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -6422,6 +6626,7 @@ palm_strike:
   target: hostile_in_region
 stunning_fist:
   label: used stunning fist on {target}
+  description: "Hits one enemy for bludgeoning damage equal to 100% of your basic blow. The target is stunned for 1 turn. Costs 5 mana."
   tags:
   - hunt
   - raid
@@ -6438,6 +6643,7 @@ stunning_fist:
   target: hostile_in_region
 ki_surge:
   label: used ki surge on {target}
+  description: "You act twice on your next turn. Costs 6 mana."
   tags:
   - hunt
   - raid
@@ -6454,6 +6660,7 @@ ki_surge:
   target: hostile_in_region
 thousand_palms:
   label: used thousand palms on {target}
+  description: "Hits one enemy 10 times for bludgeoning damage equal to 40% of your basic blow each time. Spends all Combo, and each blow does 10% more for each Combo spent. Costs 30 mana."
   tags:
   - hunt
   - raid
@@ -6470,6 +6677,7 @@ thousand_palms:
   target: hostile_in_region
 pike_thrust:
   label: used pike thrust on {target}
+  description: "Hits one enemy for piercing damage equal to 140% of your basic blow. Needs a medium weapon or a polearm. Costs 3 mana."
   tags:
   - hunt
   - raid
@@ -6486,6 +6694,7 @@ pike_thrust:
   target: hostile_in_region
 set_for_charge:
   label: used set for charge on {target}
+  description: "You take a stand for 1 turn. The first enemy to act is struck for piercing damage equal to 100% of your basic blow before it acts. Needs a medium weapon or a polearm. Costs 3 mana."
   tags:
   - hunt
   - raid
@@ -6502,6 +6711,7 @@ set_for_charge:
   target: hostile_in_region
 pike_stab:
   label: used pike stab on {target}
+  description: "Hits one enemy for piercing damage equal to 100% of your basic blow. The target bleeds for 3 damage a turn for 3 turns. Needs a medium weapon or a polearm. Costs 3 mana."
   tags:
   - hunt
   - raid
@@ -6518,6 +6728,7 @@ pike_stab:
   target: hostile_in_region
 sweep:
   label: used sweep on {target}
+  description: "Hits one enemy for slashing damage equal to 70% of your basic blow. The enemy beside it is hit for the same. Needs a medium weapon or a polearm. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -6534,6 +6745,7 @@ sweep:
   target: hostile_in_region
 shield_of_spears:
   label: used shield of spears on {target}
+  description: "For 2 turns, an enemy that attacks an ally in the front row is struck by you for 30% of your basic blow. Costs 5 mana."
   tags:
   - hunt
   - raid
@@ -6550,6 +6762,7 @@ shield_of_spears:
   target: hostile_in_region
 halberd_cleave:
   label: used halberd cleave on {target}
+  description: "Hits one enemy for slashing damage equal to 110% of your basic blow. The enemy beside it is hit for the same. Needs a medium weapon or a polearm. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -6566,6 +6779,7 @@ halberd_cleave:
   target: hostile_in_region
 halberd_thrust:
   label: used halberd thrust on {target}
+  description: "Hits one enemy for piercing damage equal to 170% of your basic blow. The enemy behind it is hit for the same. Needs a medium weapon or a polearm. Costs 5 mana."
   tags:
   - hunt
   - raid
@@ -6582,6 +6796,7 @@ halberd_thrust:
   target: hostile_in_region
 whirling_polearm:
   label: used whirling polearm on {target}
+  description: "Hits all enemies for slashing damage equal to 90% of your basic blow. Needs a medium weapon or a polearm. Costs 6 mana."
   tags:
   - hunt
   - raid
@@ -6598,6 +6813,7 @@ whirling_polearm:
   target: hostile_in_region
 jump:
   label: used jump on {target}
+  description: "You leap out of reach for 1 turn, then land on one enemy for piercing damage equal to 250% of your basic blow. Needs a polearm or a spear. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -6614,6 +6830,7 @@ jump:
   target: hostile_in_region
 lance_charge:
   label: used lance charge on {target}
+  description: "Hits one enemy for piercing damage equal to 180% of your basic blow. You act first next turn. Needs a polearm or a spear. Costs 5 mana."
   tags:
   - hunt
   - raid
@@ -6630,6 +6847,7 @@ lance_charge:
   target: hostile_in_region
 dragon_dive:
   label: used dragon dive on {target}
+  description: "You leap out of reach for 1 turn, then land on all enemies for piercing damage equal to 150% of your basic blow each. Needs a polearm or a spear. Costs 8 mana."
   tags:
   - hunt
   - raid
@@ -6646,6 +6864,7 @@ dragon_dive:
   target: hostile_in_region
 dragonfall:
   label: used dragonfall on {target}
+  description: "You leap out of reach for 2 turns, then land on one enemy for piercing damage equal to 500% of your basic blow, and on every other enemy for 150%. Needs a polearm or a spear. Costs 30 mana."
   tags:
   - hunt
   - raid
@@ -6662,6 +6881,7 @@ dragonfall:
   target: hostile_in_region
 reavers_cut:
   label: used reaver's cut on {target}
+  description: "Hits one enemy for slashing damage equal to 130% of your basic blow. The target bleeds for 3 damage a turn for 3 turns. Needs a martial weapon or a ranged weapon. Costs 3 mana."
   tags:
   - hunt
   - raid
@@ -6678,6 +6898,7 @@ reavers_cut:
   target: hostile_in_region
 reavers_sweep:
   label: used reaver's sweep on {target}
+  description: "Hits one enemy for slashing damage equal to 80% of your basic blow. The enemy beside it is hit for the same. Needs a martial weapon or a ranged weapon. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -6694,6 +6915,7 @@ reavers_sweep:
   target: hostile_in_region
 rend:
   label: used rend on {target}
+  description: "Hits one enemy for slashing damage equal to 90% of your basic blow. The target bleeds for 6 damage a turn for 4 turns. Needs a martial weapon or a ranged weapon. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -6710,6 +6932,7 @@ rend:
   target: hostile_in_region
 taunting_roar:
   label: used taunting roar on {target}
+  description: "Every enemy targets you for 2 turns. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -6726,6 +6949,7 @@ taunting_roar:
   target: hostile_in_region
 war_paint:
   label: used war paint on {target}
+  description: "For 3 turns, +15% attack and -10% armour. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -6742,6 +6966,7 @@ war_paint:
   target: hostile_in_region
 marauders_blow:
   label: used marauder's blow on {target}
+  description: "Hits one enemy for slashing damage equal to 160% of your basic blow. Needs a martial weapon or a ranged weapon. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -6758,6 +6983,7 @@ marauders_blow:
   target: hostile_in_region
 savage_arc:
   label: used savage arc on {target}
+  description: "Hits all enemies for slashing damage equal to 90% of your basic blow. Each bleeds for 3 damage a turn for 3 turns. Needs a martial weapon or a ranged weapon. Costs 6 mana."
   tags:
   - hunt
   - raid
@@ -6774,6 +7000,7 @@ savage_arc:
   target: hostile_in_region
 reckless_swing:
   label: used reckless swing on {target}
+  description: "Hits one enemy for slashing damage equal to 220% of your basic blow. You take 20% more damage for 1 turn. Needs a martial weapon or a ranged weapon. Costs 5 mana."
   tags:
   - hunt
   - raid
@@ -6790,6 +7017,7 @@ reckless_swing:
   target: hostile_in_region
 ravaging_strike:
   label: used ravaging strike on {target}
+  description: "Hits one enemy for slashing damage equal to 200% of your basic blow. 5% more for each Bloodlust you hold. Needs a martial weapon or a ranged weapon. Costs 5 mana."
   tags:
   - hunt
   - raid
@@ -6806,6 +7034,7 @@ ravaging_strike:
   target: hostile_in_region
 carnage:
   label: used carnage on {target}
+  description: "Hits all enemies for slashing damage equal to 120% of your basic blow. +1 Bloodlust for each enemy it hits. Needs a martial weapon or a ranged weapon. Costs 8 mana."
   tags:
   - hunt
   - raid
@@ -6822,6 +7051,7 @@ carnage:
   target: hostile_in_region
 blood_rage:
   label: used blood rage on {target}
+  description: "For 2 turns, your hit points cannot fall below 1. Costs 6 mana."
   tags:
   - hunt
   - raid
@@ -6838,6 +7068,7 @@ blood_rage:
   target: hostile_in_region
 red_harvest:
   label: used red harvest on {target}
+  description: "Hits all enemies for slashing damage equal to 150% of your basic blow. You heal for 25% of the damage dealt. Needs a martial weapon or a ranged weapon. Costs 30 mana."
   tags:
   - hunt
   - raid
@@ -6854,6 +7085,7 @@ red_harvest:
   target: hostile_in_region
 sentinels_bash:
   label: used sentinel's bash on {target}
+  description: "Hits one enemy for bludgeoning damage equal to 100% of your basic blow. On a critical blow, the target is stunned for 1 turn. Needs a shield. Costs 3 mana."
   tags:
   - hunt
   - raid
@@ -6870,6 +7102,7 @@ sentinels_bash:
   target: hostile_in_region
 shield_rush:
   label: used shield rush on {target}
+  description: "Hits one enemy for bludgeoning damage equal to 90% of your basic blow. Every enemy targets you for 2 turns. Needs a shield. Costs 3 mana."
   tags:
   - hunt
   - raid
@@ -6886,6 +7119,7 @@ shield_rush:
   target: hostile_in_region
 guard_ally:
   label: used guard ally on {target}
+  description: "For 2 turns, you take the blows aimed at one ally. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -6902,6 +7136,7 @@ guard_ally:
   target: hostile_in_region
 provoke:
   label: used provoke on {target}
+  description: "Every enemy targets you for 1 turn. Costs 3 mana."
   tags:
   - hunt
   - raid
@@ -6918,6 +7153,7 @@ provoke:
   target: hostile_in_region
 steady:
   label: used steady on {target}
+  description: "For 2 turns, +25% block chance. Needs a shield. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -6934,6 +7170,7 @@ steady:
   target: hostile_in_region
 shieldwall_bash:
   label: used shieldwall bash on {target}
+  description: "Hits one enemy for bludgeoning damage equal to 120% of your basic blow. The target is slowed for 2 turns. Needs a shield. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -6950,6 +7187,7 @@ shieldwall_bash:
   target: hostile_in_region
 bulwark_charge:
   label: used bulwark charge on {target}
+  description: "Hits one enemy for bludgeoning damage equal to 130% of your basic blow. Every enemy targets you for 2 turns. Needs a shield. Costs 5 mana."
   tags:
   - hunt
   - raid
@@ -6966,6 +7204,7 @@ bulwark_charge:
   target: hostile_in_region
 close_ranks:
   label: used close ranks on {target}
+  description: "For 2 turns, all allies have +20% armour. Costs 7 mana."
   tags:
   - hunt
   - raid
@@ -6982,6 +7221,7 @@ close_ranks:
   target: hostile_in_region
 bastion_crush:
   label: used bastion crush on {target}
+  description: "Hits one enemy for bludgeoning damage equal to 150% of your basic blow. The target is stunned for 1 turn. Needs a shield. Costs 5 mana."
   tags:
   - hunt
   - raid
@@ -6998,6 +7238,7 @@ bastion_crush:
   target: hostile_in_region
 rampart:
   label: used rampart on {target}
+  description: "For 2 turns, all allies take 20% less damage. Costs 8 mana."
   tags:
   - hunt
   - raid
@@ -7014,6 +7255,7 @@ rampart:
   target: hostile_in_region
 defiance:
   label: used defiance on {target}
+  description: "For 2 turns, every enemy targets you and you take 40% less damage. Costs 8 mana."
   tags:
   - hunt
   - raid
@@ -7030,6 +7272,7 @@ defiance:
   target: hostile_in_region
 unbreakable_wall:
   label: used unbreakable wall on {target}
+  description: "For 3 turns, you take every blow aimed at an ally, and your block chance is doubled. Needs a shield. Costs 30 mana."
   tags:
   - hunt
   - raid
@@ -7046,6 +7289,7 @@ unbreakable_wall:
   target: hostile_in_region
 shield_charge:
   label: used shield charge on {target}
+  description: "Hits one enemy for bludgeoning damage equal to 140% of your basic blow. You act first next turn. Needs a shield. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -7062,6 +7306,7 @@ shield_charge:
   target: hostile_in_region
 shield_slam:
   label: used shield slam on {target}
+  description: "Hits one enemy for bludgeoning damage equal to 110% of your basic blow. The target is stunned for 1 turn. Needs a shield. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -7078,6 +7323,7 @@ shield_slam:
   target: hostile_in_region
 breakthrough:
   label: used breakthrough on {target}
+  description: "Hits one enemy for bludgeoning damage equal to 120% of your basic blow. The target's armour is 25% lower for 3 turns. Needs a shield. Costs 5 mana."
   tags:
   - hunt
   - raid
@@ -7094,6 +7340,7 @@ breakthrough:
   target: hostile_in_region
 ram:
   label: used ram on {target}
+  description: "Hits one enemy for bludgeoning damage equal to 180% of your basic blow. The target acts last for 1 turn. Needs a shield. Costs 5 mana."
   tags:
   - hunt
   - raid
@@ -7110,6 +7357,7 @@ ram:
   target: hostile_in_region
 shield_storm:
   label: used shield storm on {target}
+  description: "Hits all enemies for bludgeoning damage equal to 100% of your basic blow. Each is slowed for 2 turns. Needs a shield. Costs 8 mana."
   tags:
   - hunt
   - raid
@@ -7126,6 +7374,7 @@ shield_storm:
   target: hostile_in_region
 vanguards_oath:
   label: used vanguard's oath on {target}
+  description: "For 2 turns, all allies have +15% attack and +15% armour. Costs 9 mana."
   tags:
   - hunt
   - raid
@@ -7142,6 +7391,7 @@ vanguards_oath:
   target: hostile_in_region
 unstoppable_advance:
   label: used unstoppable advance on {target}
+  description: "Hits enemies at random 3 times for bludgeoning damage equal to 150% of your basic blow each time. Each blow stuns its target for 1 turn. Needs a shield. Costs 30 mana."
   tags:
   - hunt
   - raid
@@ -7155,4 +7405,446 @@ unstoppable_advance:
   effects:
     spend_mp: 30
     ability_hit: unstoppable_advance
+  target: hostile_in_region
+healing_light:
+  label: used healing light on {target}
+  description: "Restores health to one ally equal to 2x Wisdom. Costs 3 mana."
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: healing_light
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: healing_light
+  target: hostile_in_region
+purify:
+  label: used purify on {target}
+  description: "Removes weaken, vulnerable, slow, blind, root, fear, silence, charm, mark, poison, bleed and burn from one ally. Costs 5 mana."
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: purify
+    mp: 5
+  effects:
+    spend_mp: 5
+    ability_hit: purify
+  target: hostile_in_region
+blessing:
+  label: used blessing on {target}
+  description: "For 3 turns, all allies have +10% armour. Costs 5 mana."
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: blessing
+    mp: 5
+  effects:
+    spend_mp: 5
+    ability_hit: blessing
+  target: hostile_in_region
+mending_prayer:
+  label: used mending prayer on {target}
+  description: "Restores health to all allies equal to 1x Wisdom. Spends all your Devotion, and heals 10% more for each. Costs 6 mana."
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: mending_prayer
+    mp: 6
+  effects:
+    spend_mp: 6
+    ability_hit: mending_prayer
+  target: hostile_in_region
+order_smite:
+  label: used smite on {target}
+  description: "Hits one enemy for radiant damage based on 1.3x Wisdom. Costs 4 mana."
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: order_smite
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: order_smite
+  target: hostile_in_region
+sanctuary_of_light:
+  label: used sanctuary of light on {target}
+  description: "For 1 turn, one ally's hit points cannot fall below 1. Costs 5 mana."
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: sanctuary_of_light
+    mp: 5
+  effects:
+    spend_mp: 5
+    ability_hit: sanctuary_of_light
+  target: hostile_in_region
+greater_heal:
+  label: used greater heal on {target}
+  description: "Restores health to one ally equal to 3x Wisdom. Costs 5 mana."
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: greater_heal
+    mp: 5
+  effects:
+    spend_mp: 5
+    ability_hit: greater_heal
+  target: hostile_in_region
+holy_ward:
+  label: used holy ward on {target}
+  description: "For 3 turns, all allies have +15% ward. Costs 6 mana."
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: holy_ward
+    mp: 6
+  effects:
+    spend_mp: 6
+    ability_hit: holy_ward
+  target: hostile_in_region
+prayer_of_mending:
+  label: used prayer of mending on {target}
+  description: "Restores health to one ally equal to 2x Wisdom, and to the 2 other allies in most need. Spends all your Devotion, and heals 10% more for each. Costs 7 mana."
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: prayer_of_mending
+    mp: 7
+  effects:
+    spend_mp: 7
+    ability_hit: prayer_of_mending
+  target: hostile_in_region
+divine_light:
+  label: used divine light on {target}
+  description: "Restores health to all allies equal to 1.5x Wisdom. Costs 8 mana."
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: divine_light
+    mp: 8
+  effects:
+    spend_mp: 8
+    ability_hit: divine_light
+  target: hostile_in_region
+resurrection:
+  label: used resurrection on {target}
+  description: "Raises one fallen ally at 30% of its hit points. Once a fight. Costs 15 mana."
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: resurrection
+    mp: 15
+  effects:
+    spend_mp: 15
+    ability_hit: resurrection
+  target: hostile_in_region
+divine_intervention:
+  label: used divine intervention on {target}
+  description: "For 1 turn, one ally takes no damage. Costs 12 mana."
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: divine_intervention
+    mp: 12
+  effects:
+    spend_mp: 12
+    ability_hit: divine_intervention
+  target: hostile_in_region
+ascension:
+  label: used ascension on {target}
+  description: "Restores all allies to full health and removes weaken, vulnerable, slow, blind, root, fear, silence, charm, mark, poison, bleed and burn from them. Raises every fallen ally at 50% of its hit points. Costs 30 mana."
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: ascension
+    mp: 30
+  effects:
+    spend_mp: 30
+    ability_hit: ascension
+  target: hostile_in_region
+chaos_smite:
+  label: used smite on {target}
+  description: "Hits one enemy for radiant damage based on 1.3x Wisdom. Builds 1 Devotion. Costs 3 mana."
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: chaos_smite
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: chaos_smite
+  target: hostile_in_region
+brand:
+  label: used brand on {target}
+  description: "Hits one enemy for radiant damage based on 0.6x Wisdom. The target burns for 3 damage a turn for 3 turns. Costs 4 mana."
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: brand
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: brand
+  target: hostile_in_region
+battle_prayer:
+  label: used battle prayer on {target}
+  description: "For 3 turns, all allies have +10% attack. Costs 5 mana."
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: battle_prayer
+    mp: 5
+  effects:
+    spend_mp: 5
+    ability_hit: battle_prayer
+  target: hostile_in_region
+holy_wrath:
+  label: used holy wrath on {target}
+  description: "Hits all enemies for radiant damage based on 0.8x Wisdom. Spends all your Devotion, and hits 15% harder for each. Costs 7 mana."
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: holy_wrath
+    mp: 7
+  effects:
+    spend_mp: 7
+    ability_hit: holy_wrath
+  target: hostile_in_region
+penance:
+  label: used penance on {target}
+  description: "Hits one enemy for radiant damage based on 0.8x Wisdom. For 3 turns, the target takes 10% more damage for each blow it strikes. Costs 4 mana."
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: penance
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: penance
+  target: hostile_in_region
+mend_wounds:
+  label: used mend wounds on {target}
+  description: "Restores your health equal to 1.2x Wisdom. Costs 4 mana."
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: mend_wounds
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: mend_wounds
+  target: hostile_in_region
+condemn:
+  label: used condemn on {target}
+  description: "Hits one enemy for radiant damage based on 2.2x Wisdom. The target is silenced for 1 turn. Costs 5 mana."
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: condemn
+    mp: 5
+  effects:
+    spend_mp: 5
+    ability_hit: condemn
+  target: hostile_in_region
+purging_flame:
+  label: used purging flame on {target}
+  description: "Hits all enemies for radiant damage based on 0.7x Wisdom. Each burns for 4 damage a turn for 3 turns. Costs 7 mana."
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: purging_flame
+    mp: 7
+  effects:
+    spend_mp: 7
+    ability_hit: purging_flame
+  target: hostile_in_region
+verdict:
+  label: used verdict on {target}
+  description: "Hits one enemy for radiant damage based on 2.5x Wisdom. Spends all your Devotion, and hits 20% harder for each. Costs 8 mana."
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: verdict
+    mp: 8
+  effects:
+    spend_mp: 8
+    ability_hit: verdict
+  target: hostile_in_region
+execute:
+  label: used execute on {target}
+  description: "Hits one enemy for radiant damage based on 2x Wisdom, and double that if it is below 25% of its hit points. Costs 6 mana."
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: execute
+    mp: 6
+  effects:
+    spend_mp: 6
+    ability_hit: execute
+  target: hostile_in_region
+pyre:
+  label: used pyre on {target}
+  description: "Hits all enemies for radiant damage based on 1.2x Wisdom. Each burns for 6 damage a turn for 4 turns. Costs 10 mana."
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: pyre
+    mp: 10
+  effects:
+    spend_mp: 10
+    ability_hit: pyre
+  target: hostile_in_region
+zealots_fury:
+  label: used zealot's fury on {target}
+  description: "For 2 turns, your skills cost no mana. Costs 6 mana."
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: zealots_fury
+    mp: 6
+  effects:
+    spend_mp: 6
+    ability_hit: zealots_fury
+  target: hostile_in_region
+final_judgement:
+  label: used final judgement on {target}
+  description: "Hits all enemies for radiant damage based on 3x Wisdom. An enemy below 30% of its hit points falls. Costs 30 mana."
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: final_judgement
+    mp: 30
+  effects:
+    spend_mp: 30
+    ability_hit: final_judgement
   target: hostile_in_region

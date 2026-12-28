@@ -30,10 +30,10 @@ def _new(cls="fighter", name="Tess"):
 
 # --- starting classes, cards and a new game -------------------------------------------------------------------------------------------------
 
-def test_a_new_player_chooses_among_the_ten_basic_classes_and_fighter_is_the_default(content):   # ten until the Duelist merged into the Rogue (G14 T5b), ten again with the Archer (G14 T19)
+def test_a_new_player_chooses_among_the_twelve_basic_classes_and_fighter_is_the_default(content):   # ten until the Duelist merged into the Rogue (G14 T5b), ten again with the Archer (G14 T19), twelve with the two Clerics (G14 T21)
     cards = creation.starting_cards(content)
     ids = [c["id"] for c in cards["classes"]]
-    assert len(ids) == 10 and cards["default"] == "fighter"
+    assert len(ids) == 12 and cards["default"] == "fighter"
     assert all(content.classes[i].get("tier", "basic") == "basic" and content.classes[i].get("caste") == "combat" for i in ids)
     assert [c["id"] for c in cards["classes"] if c["default"]] == ["fighter"]
 
@@ -266,7 +266,7 @@ def test_the_routes_start_a_game_offer_the_cards_refuse_an_advanced_class_and_li
         status, game = call("POST", "/api/session/newgame", {})
         assert status == 200 and game["ok"] and game["scenario"] == "none" and game["mode"] == "adventure" and game["classes"]["default"] == "fighter"
         status, options = call("GET", "/api/player/options")
-        assert status == 200 and options["default"] == "fighter" and len(options["classes"]) == 10
+        assert status == 200 and options["default"] == "fighter" and len(options["classes"]) == 12
         status, refused = call("POST", "/api/player/create", {"player": "p1", "spec": {"name": "Tess", "classes": [advanced]}})
         assert status == 400 and not refused["ok"] and "begins as" in refused["error"]
         status, made = call("POST", "/api/player/create", {"player": "p1", "spec": {"name": "Tess", "classes": ["fighter"]}})

@@ -3,7 +3,7 @@
 #   label:       name shown to the player
 #   description: one line of what it does (matches its effects)
 #   line:        the upgrade path: arcanist, fire_mage, ice_mage, lightning_mage, pyromancer, cryosorcerer, stormcaster, elementalist, spellblade, archmage,
-#                warlock, voidweaver, ward_knight, ward_sovereign, illusionist, spellbinder, runesmith, enchanter, warder
+#                warlock, voidweaver, ward_knight, ward_sovereign, illusionist, spellbinder, runesmith, enchanter, warder, cleric
 #   tier:        basic, advanced or epic (the flashiest and most powerful are advanced or epic)
 #   kind:        damage, heal, buff, debuff or cleanse (cleanse is new: it removes the named statuses from the target)
 #   type:        a damage type for damage spells (slashing, piercing, bludgeoning, fire, ice, lightning, poison, arcane,
@@ -2401,3 +2401,31 @@ spells:
       turns: 5
       max_hp_share: 0.2
       burst: true
+
+  # --- cleric (basic; the Order Cleric's and the Chaos Cleric's Spell Books teach them, the whole faith tree may cast them) ---
+  warding_circle:
+    label: Warding Circle
+    description: Restores health to all allies equal to 0.7x Wisdom. Costs 8 mana.
+    line: cleric
+    tier: basic
+    level: 1
+    kind: heal
+    type: none
+    stat: WIS
+    scale: 0.7
+    target: all_allies
+    mp: 8
+    effects: []
+  aegis_of_faith:
+    label: Aegis of Faith
+    description: Hits all enemies for radiant damage based on 1.6x Wisdom. Costs 12 mana.
+    line: cleric
+    tier: basic
+    level: 1
+    kind: damage
+    type: radiant
+    stat: WIS
+    scale: 1.6
+    target: all_enemies
+    mp: 12
+    effects: []

@@ -1710,55 +1710,84 @@ cantor:
   shields: []
   mana_stat: CHA
   mana_multiplier: 1.0
-high_priest:
+order_cleric:
+  description: ""
   side: order
-  tier: advanced
-  caste: noble
+  tier: basic
+  caste: combat
   family: faith
-  archetype: noble
-  grades:
-    STR: D
-    DEX: D
-    CON: D
-    INT: D
-    WIS: A
-    CHA: B
-  jobs:
-  - faith
-  wear: *id006
+  archetype: healer
+  grades: {CHA: B, CON: C, DEX: D, INT: D, STR: D, WIS: A}
+  jobs: [faith]
+  wear: [right_hand, torso, left_hand]
   weapons: [staff, wand_rod, holy_symbol, censer, mace]
   armour: light
-  shields: []
+  shields: [light]
+  weapon_default: []
   mana_stat: WIS
-  mana_multiplier: 2
-  training_cost: 40
-  prerequisites:
-    classes: {priest: 7}
-inquisitor:
-  side: order
-  tier: advanced
-  caste: noble
+  mana_multiplier: 1.5
+  spell_lines: [cleric]   # the spell lists it may learn from (spells.yaml `line`)
+  spell_prefer: heal   # the kind of spell a computer-played one picks first when the lists tie (Order heals, Chaos burns)
+chaos_cleric:
+  description: ""
+  side: chaos
+  tier: basic
+  caste: combat
   family: faith
-  archetype: noble
-  grades:
-    STR: D
-    DEX: D
-    CON: D
-    INT: D
-    WIS: B
-    CHA: A
-  jobs:
-  - faith
-  - crime
-  wear: *id006
+  archetype: enforcer
+  grades: {CHA: C, CON: C, DEX: D, INT: D, STR: D, WIS: A}
+  jobs: [faith]
+  wear: [right_hand, torso, left_hand]
   weapons: [staff, wand_rod, holy_symbol, censer, mace]
   armour: medium
   shields: [light]
-  mana_stat: CHA
+  weapon_default: []
+  mana_stat: WIS
+  mana_multiplier: 1.5
+  spell_lines: [cleric]   # the spell lists it may learn from (spells.yaml `line`)
+  spell_prefer: damage   # the kind of spell a computer-played one picks first when the lists tie (Order heals, Chaos burns)
+high_priest:
+  description: ""
+  side: order
+  tier: advanced
+  caste: combat
+  family: faith
+  archetype: healer
+  grades: {CHA: B, CON: C, DEX: D, INT: D, STR: D, WIS: A}
+  jobs: [faith]
+  wear: [right_hand, torso, left_hand]
+  weapons: [staff, wand_rod, holy_symbol, censer, mace]
+  armour: light
+  shields: [light]
+  weapon_default: []
+  mana_stat: WIS
   mana_multiplier: 2
+  spell_lines: [cleric]   # the spell lists it may learn from (spells.yaml `line`)
+  spell_prefer: heal   # the kind of spell a computer-played one picks first when the lists tie (Order heals, Chaos burns)
   training_cost: 40
   prerequisites:
-    classes: {preacher: 7}
+    classes: {order_cleric: 10}
+inquisitor:
+  description: ""
+  side: chaos
+  tier: advanced
+  caste: combat
+  family: faith
+  archetype: enforcer
+  grades: {CHA: B, CON: C, DEX: D, INT: D, STR: D, WIS: A}
+  jobs: [faith, crime]
+  wear: [right_hand, torso, left_hand]
+  weapons: [staff, wand_rod, holy_symbol, censer, mace]
+  armour: medium
+  shields: [light]
+  weapon_default: []
+  mana_stat: WIS
+  mana_multiplier: 2
+  spell_lines: [cleric]   # the spell lists it may learn from (spells.yaml `line`)
+  spell_prefer: damage   # the kind of spell a computer-played one picks first when the lists tie (Order heals, Chaos burns)
+  training_cost: 40
+  prerequisites:
+    classes: {chaos_cleric: 10}
 evangelist:
   tier: advanced
   caste: noble
@@ -1787,50 +1816,41 @@ saint:
   description: ""
   side: order
   tier: epic
-  caste: noble
+  caste: combat
   family: faith
-  archetype: noble
-  grades:
-    STR: D
-    DEX: D
-    CON: D
-    INT: D
-    WIS: A
-    CHA: B
-  jobs:
-  - faith
-  wear: *id006
+  archetype: healer
+  grades: {CHA: B, CON: B, DEX: D, INT: D, STR: D, WIS: A}
+  jobs: [faith]
+  wear: [right_hand, torso, left_hand]
   weapons: [staff, wand_rod, holy_symbol, censer, mace]
   armour: light
-  shields: []
+  shields: [light]
+  weapon_default: []
   mana_stat: WIS
   mana_multiplier: 2.5
+  spell_lines: [cleric]   # the spell lists it may learn from (spells.yaml `line`)
+  spell_prefer: heal   # the kind of spell a computer-played one picks first when the lists tie (Order heals, Chaos burns)
   training_cost: 100
   prerequisites:
     classes: {high_priest: 25}
 grand_inquisitor:
   description: ""
-  side: order
+  side: chaos
   tier: epic
-  caste: noble
+  caste: combat
   family: faith
-  archetype: noble
-  grades:
-    STR: D
-    DEX: D
-    CON: D
-    INT: D
-    WIS: B
-    CHA: A
-  jobs:
-  - faith
-  - crime
-  wear: *id006
+  archetype: enforcer
+  grades: {CHA: A, CON: B, DEX: D, INT: D, STR: D, WIS: A}
+  jobs: [faith, crime]
+  wear: [right_hand, torso, left_hand]
   weapons: [staff, wand_rod, holy_symbol, censer, mace]
   armour: medium
   shields: [light]
-  mana_stat: CHA
+  weapon_default: []
+  mana_stat: WIS
   mana_multiplier: 2.5
+  spell_lines: [cleric]   # the spell lists it may learn from (spells.yaml `line`)
+  spell_prefer: damage   # the kind of spell a computer-played one picks first when the lists tie (Order heals, Chaos burns)
   training_cost: 100
   prerequisites:
     classes: {inquisitor: 25}

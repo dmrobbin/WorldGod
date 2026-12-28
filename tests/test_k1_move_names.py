@@ -239,6 +239,8 @@ def test_a_new_duplicate_is_caught_even_when_only_the_case_differs(content):
 
 
 def test_the_declared_exception_is_a_cap_not_a_licence(content):
+    for sid in [s for s, v in content.skills.items() if str(v.get("label", "")).lower() == "smite"]:   # the two Clerics' Smites already use the cap (G14 T21)
+        del content.skills[sid]
     for i in range(3):
         content.skills[f"smite_{i}"] = {"class": "fighter", "level": 1, "kind": "passive", "label": "Smite"}
     assert "smite" in label_collisions(content)

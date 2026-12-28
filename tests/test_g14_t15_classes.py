@@ -104,8 +104,10 @@ def test_the_names_are_unique():
 def test_the_warder_keeps_one_small_heal_and_the_two_spells_that_move_to_the_cleric_are_gone():
     heals = {v["label"] for v in CONTENT.spells.values() if v["line"] in DESIGN and v["kind"] == "heal"}
     assert heals == {"Warding Touch"}
-    for gone in ("warding_circle", "aegis_of_faith", "rune_lash", "abyssal_mend"):
+    for gone in ("rune_lash", "abyssal_mend"):
         assert gone not in CONTENT.spells
+    for moved in ("warding_circle", "aegis_of_faith"):   # (G14 T21b: they moved to the Cleric's spell line)
+        assert CONTENT.spells[moved]["line"] == "cleric"
 
 
 def test_the_classes_open_where_the_design_says():

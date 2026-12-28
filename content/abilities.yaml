@@ -292,15 +292,6 @@ abilities:
     target: one_ally
     mp: 5
     effects: []
-  mend_greater:
-    description: "Restores health to one ally equal to 3x Wisdom. Costs 5 mana."
-    label: Mend Greater
-    kind: heal
-    stat: WIS
-    scale: 3.0
-    target: one_ally
-    mp: 5
-    effects: []
   grand_challenge:
     description: "Hits one enemy for bludgeoning damage based on 0.8x Strength. For 3 turns, your side's single-target attacks can only be aimed at the target. Costs 4 mana."
     label: Grand Challenge
@@ -2492,46 +2483,6 @@ abilities:
     mp: 4
     effects: []
     type: psychic
-  final_judgment:
-    description: "Hits one enemy for radiant damage based on 1.3x Wisdom. Costs 3 mana."
-    label: Final Judgment
-    kind: damage
-    stat: WIS
-    scale: 1.3
-    target: one_enemy
-    mp: 3
-    effects: []
-    type: radiant
-  judgment:
-    description: "Hits one enemy for radiant damage based on 1.63x Wisdom. Costs 3 mana."
-    label: Judgment
-    kind: damage
-    stat: WIS
-    scale: 1.63
-    target: one_enemy
-    mp: 3
-    effects: []
-    type: radiant
-  inquisitors_inquiry:
-    description: "Hits one enemy for radiant damage based on 1.3x Wisdom. Costs 3 mana."
-    label: Inquisition
-    kind: damage
-    stat: WIS
-    scale: 1.3
-    target: one_enemy
-    mp: 3
-    effects: []
-    type: radiant
-  purge_word:
-    description: "Hits one enemy for radiant damage based on 1.63x Wisdom. Costs 3 mana."
-    label: Purge Word
-    kind: damage
-    stat: WIS
-    scale: 1.63
-    target: one_enemy
-    mp: 3
-    effects: []
-    type: radiant
   unmake_word:
     description: "Hits one enemy for psychic damage based on 1.2x Charisma. The target deals 20% less damage for 2 turns. Costs 3 mana."
     label: Unmake Word
@@ -2662,36 +2613,9 @@ abilities:
     mp: 4
     effects: []
     type: psychic
-  benediction_rite:
-    description: "Restores health to one ally equal to 2.4x Wisdom. Costs 5 mana."
-    label: Benediction Rite
-    kind: heal
-    stat: WIS
-    scale: 2.4
-    target: one_ally
-    mp: 5
-    effects: []
-  saints_blessing:
-    description: "Restores health to one ally equal to 2.4x Wisdom. Costs 5 mana."
-    label: Saint's Blessing
-    kind: heal
-    stat: WIS
-    scale: 2.4
-    target: one_ally
-    mp: 5
-    effects: []
   sacred_word:
     description: "Restores health to one ally equal to 2x Wisdom. Costs 3 mana."
     label: Sacred Word
-    kind: heal
-    stat: WIS
-    scale: 2.0
-    target: one_ally
-    mp: 3
-    effects: []
-  blessed_mend:
-    description: "Restores health to one ally equal to 2x Wisdom. Costs 3 mana."
-    label: Blessed Mend
     kind: heal
     stat: WIS
     scale: 2.0
@@ -4749,3 +4673,347 @@ abilities:
       turns: 1
     hits: 3
     scatter: true
+  healing_light:
+    description: Restores health to one ally equal to 2x Wisdom. Costs 3 mana.
+    label: Healing Light
+    kind: heal
+    type: none
+    stat: WIS
+    scale: 2.0
+    target: one_ally
+    mp: 3
+    effects: []
+  purify:
+    description: Removes weaken, vulnerable, slow, blind, root, fear, silence, charm, mark, poison, bleed and burn from one ally. Costs 5 mana.
+    label: Purify
+    kind: cleanse
+    type: none
+    stat: WIS
+    scale: 1.0
+    target: one_ally
+    mp: 5
+    effects:
+      cleanse:
+      - weaken
+      - vulnerable
+      - slow
+      - blind
+      - root
+      - fear
+      - silence
+      - charm
+      - mark
+      - poison
+      - bleed
+      - burn
+  blessing:
+    description: For 3 turns, all allies have +10% armour. Costs 5 mana.
+    label: Blessing
+    kind: buff
+    type: none
+    stat: WIS
+    scale: 0.3
+    target: all_allies
+    mp: 5
+    effects:
+    - status: armour_up
+      turns: 3
+      amount: 0.1
+  mending_prayer:
+    description: Restores health to all allies equal to 1x Wisdom. Spends all your Devotion, and heals 10% more for each. Costs 6 mana.
+    label: Mending Prayer
+    kind: heal
+    type: none
+    stat: WIS
+    scale: 1.0
+    target: all_allies
+    mp: 6
+    effects: []
+    stack_spend:
+      stack: devotion
+      per_stack: 0.1
+      count: all
+  order_smite:
+    description: Hits one enemy for radiant damage based on 1.3x Wisdom. Costs 4 mana.
+    label: Smite
+    kind: damage
+    type: radiant
+    stat: WIS
+    scale: 1.3
+    target: one_enemy
+    mp: 4
+    effects: []
+  sanctuary_of_light:
+    description: For 1 turn, one ally's hit points cannot fall below 1. Costs 5 mana.
+    label: Sanctuary of Light
+    kind: buff
+    type: none
+    stat: WIS
+    scale: 0.3
+    target: one_ally
+    mp: 5
+    effects:
+    - status: last_stand
+      turns: 1
+  greater_heal:
+    description: Restores health to one ally equal to 3x Wisdom. Costs 5 mana.
+    label: Greater Heal
+    kind: heal
+    type: none
+    stat: WIS
+    scale: 3.0
+    target: one_ally
+    mp: 5
+    effects: []
+  holy_ward:
+    description: For 3 turns, all allies have +15% ward. Costs 6 mana.
+    label: Holy Ward
+    kind: buff
+    type: none
+    stat: WIS
+    scale: 0.3
+    target: all_allies
+    mp: 6
+    effects:
+    - status: ward_up
+      turns: 3
+      amount: 0.15
+  prayer_of_mending:
+    description: Restores health to one ally equal to 2x Wisdom, and to the 2 other allies in most need. Spends all your Devotion, and heals 10% more for each. Costs 7 mana.
+    label: Prayer of Mending
+    kind: heal
+    type: none
+    stat: WIS
+    scale: 2.0
+    target: one_ally
+    mp: 7
+    effects: []
+    heal_jump: 2
+    stack_spend:
+      stack: devotion
+      per_stack: 0.1
+      count: all
+  divine_light:
+    description: Restores health to all allies equal to 1.5x Wisdom. Costs 8 mana.
+    label: Divine Light
+    kind: heal
+    type: none
+    stat: WIS
+    scale: 1.5
+    target: all_allies
+    mp: 8
+    effects: []
+  resurrection:
+    description: Raises one fallen ally at 30% of its hit points. Once a fight. Costs 15 mana.
+    label: Resurrection
+    kind: heal
+    type: none
+    stat: WIS
+    scale: 1.0
+    target: one_ally
+    mp: 15
+    effects: []
+    revive:
+      share: 0.3
+      once: true
+  divine_intervention:
+    description: For 1 turn, one ally takes no damage. Costs 12 mana.
+    label: Divine Intervention
+    kind: buff
+    type: none
+    stat: WIS
+    scale: 0.3
+    target: one_ally
+    mp: 12
+    effects:
+    - status: invulnerable
+      turns: 1
+  ascension:
+    description: Restores all allies to full health and removes weaken, vulnerable, slow, blind, root, fear, silence, charm, mark, poison, bleed and burn from them. Raises every fallen ally at 50% of its hit points. Costs 30 mana.
+    label: Ascension
+    kind: heal
+    type: none
+    stat: WIS
+    scale: 1.0
+    target: all_allies
+    mp: 30
+    effects:
+      cleanse:
+      - weaken
+      - vulnerable
+      - slow
+      - blind
+      - root
+      - fear
+      - silence
+      - charm
+      - mark
+      - poison
+      - bleed
+      - burn
+    heal_full: true
+    revive:
+      share: 0.5
+  chaos_smite:
+    description: Hits one enemy for radiant damage based on 1.3x Wisdom. Builds 1 Devotion. Costs 3 mana.
+    label: Smite
+    kind: damage
+    type: radiant
+    stat: WIS
+    scale: 1.3
+    target: one_enemy
+    mp: 3
+    effects: []
+    stack_gain:
+      devotion: 1
+  brand:
+    description: Hits one enemy for radiant damage based on 0.6x Wisdom. The target burns for 3 damage a turn for 3 turns. Costs 4 mana.
+    label: Brand
+    kind: damage
+    type: radiant
+    stat: WIS
+    scale: 0.6
+    target: one_enemy
+    mp: 4
+    effects:
+    - status: burn
+      turns: 3
+      amount: 3
+  battle_prayer:
+    description: For 3 turns, all allies have +10% attack. Costs 5 mana.
+    label: Battle Prayer
+    kind: buff
+    type: none
+    stat: WIS
+    scale: 0.3
+    target: all_allies
+    mp: 5
+    effects:
+    - status: attack_up
+      turns: 3
+      amount: 0.1
+  holy_wrath:
+    description: Hits all enemies for radiant damage based on 0.8x Wisdom. Spends all your Devotion, and hits 15% harder for each. Costs 7 mana.
+    label: Holy Wrath
+    kind: damage
+    type: radiant
+    stat: WIS
+    scale: 0.8
+    target: all_enemies
+    mp: 7
+    effects: []
+    stack_spend:
+      stack: devotion
+      per_stack: 0.15
+      count: all
+  penance:
+    description: Hits one enemy for radiant damage based on 0.8x Wisdom. For 3 turns, the target takes 10% more damage for each blow it strikes. Costs 4 mana.
+    label: Penance
+    kind: damage
+    type: radiant
+    stat: WIS
+    scale: 0.8
+    target: one_enemy
+    mp: 4
+    effects:
+    - status: penance
+      turns: 3
+      amount: 0.1
+  mend_wounds:
+    description: Restores your health equal to 1.2x Wisdom. Costs 4 mana.
+    label: Mend Wounds
+    kind: heal
+    type: none
+    stat: WIS
+    scale: 1.2
+    target: self
+    mp: 4
+    effects: []
+  condemn:
+    description: Hits one enemy for radiant damage based on 2.2x Wisdom. The target is silenced for 1 turn. Costs 5 mana.
+    label: Condemn
+    kind: damage
+    type: radiant
+    stat: WIS
+    scale: 2.2
+    target: one_enemy
+    mp: 5
+    effects:
+    - status: silence
+      turns: 1
+  purging_flame:
+    description: Hits all enemies for radiant damage based on 0.7x Wisdom. Each burns for 4 damage a turn for 3 turns. Costs 7 mana.
+    label: Purging Flame
+    kind: damage
+    type: radiant
+    stat: WIS
+    scale: 0.7
+    target: all_enemies
+    mp: 7
+    effects:
+    - status: burn
+      turns: 3
+      amount: 4
+  verdict:
+    description: Hits one enemy for radiant damage based on 2.5x Wisdom. Spends all your Devotion, and hits 20% harder for each. Costs 8 mana.
+    label: Verdict
+    kind: damage
+    type: radiant
+    stat: WIS
+    scale: 2.5
+    target: one_enemy
+    mp: 8
+    effects: []
+    stack_spend:
+      stack: devotion
+      per_stack: 0.2
+      count: all
+  execute:
+    description: Hits one enemy for radiant damage based on 2x Wisdom, and double that if it is below 25% of its hit points. Costs 6 mana.
+    label: Execute
+    kind: damage
+    type: radiant
+    stat: WIS
+    scale: 2.0
+    target: one_enemy
+    mp: 6
+    effects: []
+    execute:
+      below: 0.25
+      bonus: 1.0
+  pyre:
+    description: Hits all enemies for radiant damage based on 1.2x Wisdom. Each burns for 6 damage a turn for 4 turns. Costs 10 mana.
+    label: Pyre
+    kind: damage
+    type: radiant
+    stat: WIS
+    scale: 1.2
+    target: all_enemies
+    mp: 10
+    effects:
+    - status: burn
+      turns: 4
+      amount: 6
+  zealots_fury:
+    description: For 2 turns, your skills cost no mana. Costs 6 mana.
+    label: Zealot's Fury
+    kind: buff
+    type: none
+    stat: WIS
+    scale: 0.3
+    target: self
+    mp: 6
+    effects:
+    - status: skills_free
+      turns: 2
+  final_judgement:
+    description: Hits all enemies for radiant damage based on 3x Wisdom. An enemy below 30% of its hit points falls. Costs 30 mana.
+    label: Final Judgement
+    kind: damage
+    type: radiant
+    stat: WIS
+    scale: 3.0
+    target: all_enemies
+    mp: 30
+    effects: []
+    slay: 0.3

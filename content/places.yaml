@@ -192,6 +192,8 @@ homes:                    # generic homes, one kind per social class. They are n
     - {caste: noble,                     kind: townhouse}
     - {caste: laborer, tier: [epic],     kind: townhouse}
     - {caste: laborer, tier: [advanced], kind: cottage}   # farmers, smiths, innkeepers, healers
+    - {caste: combat, family: faith, tier: [epic],     kind: manor}      # the Saint and the Grand Inquisitor were noble priests of rank (G14 T21 made them combat classes): they keep their manor
+    - {caste: combat, family: faith, tier: [advanced], kind: townhouse}  # and the High Priest and the Inquisitor their townhouse
     - {caste: combat,                    kind: cottage}
     - {kind: hovel}                                        # villagers, and anyone else
   rich_base_wealth: 50    # a person whose base wealth is at least this lives one kind up (a manor stays a manor)

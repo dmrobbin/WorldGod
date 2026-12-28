@@ -220,7 +220,11 @@ def validate_content(c: Content) -> list[str]:
             if (sk.get("kind") != "passive" or not isinstance(sk.get("ally_beside", True), bool) or not isinstance(sk.get("foe_acted", True), bool) or not isinstance(sk.get("first_skill", True), bool)
                     or sk.get("vs_row", "front") not in ("front", "back")):
                 errors.append(f"skill {sid}: ally_beside, foe_acted and first_skill are true or false and vs_row is front or back, on a passive")
-        if "applies_to" in sk or "delivery" in sk or "per_stack" in sk or "types" in sk or "foe_has" in sk or "self_has" in sk or "aimed_at_me" in sk or "weapon" in sk or "area" in sk or "ally_front" in sk or "self_hp_below" in sk or "ally_beside" in sk or "foe_acted" in sk or "vs_row" in sk or "first_skill" in sk:   # a scoped passive (G14 E1): counts only for a blow of that kind; per_stack: once for each stack held (E3); types and foe_has (T12): one damage type, a foe that holds a status
+        if "foe_hp_below" in sk or "with_stack" in sk:   # (G14 T21) a scoped passive that counts only against a foe below a share of its hit points (Sentence), or while the holder holds a stack (Zeal)
+            if (sk.get("kind") != "passive" or ("foe_hp_below" in sk and (isinstance(sk["foe_hp_below"], bool) or not isinstance(sk["foe_hp_below"], (int, float)) or not 0 < sk["foe_hp_below"] <= 1))
+                    or ("with_stack" in sk and sk["with_stack"] not in stack_names)):
+                errors.append(f"skill {sid}: foe_hp_below is a share above 0 and at most 1, and with_stack names a stack some passive makes, on a passive")
+        if "applies_to" in sk or "delivery" in sk or "per_stack" in sk or "types" in sk or "foe_has" in sk or "self_has" in sk or "aimed_at_me" in sk or "weapon" in sk or "area" in sk or "ally_front" in sk or "self_hp_below" in sk or "ally_beside" in sk or "foe_acted" in sk or "vs_row" in sk or "first_skill" in sk or "foe_hp_below" in sk or "with_stack" in sk:   # a scoped passive (G14 E1): counts only for a blow of that kind; per_stack: once for each stack held (E3); types and foe_has (T12): one damage type, a foe that holds a status
             from .combat import DAMAGE_TYPES, DELIVERIES, ELEMENT_STATUSES, SCOPABLE, SOURCES, STATUSES
             if sk.get("kind") != "passive":
                 errors.append(f"skill {sid}: applies_to, delivery, types, foe_has and per_stack belong to a passive")
@@ -574,6 +578,10 @@ def validate_content(c: Content) -> list[str]:
         if "stack_power" in ab and (not isinstance(ab["stack_power"], dict) or not isinstance(ab["stack_power"].get("stack"), str) or not isinstance(ab["stack_power"].get("per_stack"), (int, float)) or ab["stack_power"]["per_stack"] <= 0
                                     or ab.get("kind") != "damage"):
             errors.append(f"ability {aid}: stack_power names a stack and a per_stack above 0, on a damage ability (it hits harder for each stack held and spends none)")
+        if "heal_jump" in ab and (isinstance(ab["heal_jump"], bool) or not isinstance(ab["heal_jump"], int) or ab["heal_jump"] < 1 or ab.get("kind") != "heal" or ab.get("target") != "one_ally"):
+            errors.append(f"ability {aid}: heal_jump is a whole number of allies from 1, on a heal aimed at one ally (it jumps on to the most hurt of the others)")
+        if "heal_full" in ab and (not isinstance(ab["heal_full"], bool) or ab.get("kind") != "heal" or ab.get("target") != "all_allies"):
+            errors.append(f"ability {aid}: heal_full is true or false, on a heal aimed at all allies (every one is made whole)")
         if "stack_cast" in ab and (not isinstance(ab["stack_cast"], bool) or "stack_gain" not in ab or ab.get("kind") != "damage"):
             errors.append(f"ability {aid}: stack_cast is true or false, on a damage ability that has a stack_gain (the stacks are built once for the whole cast)")
         if "restore_mp" in ab and (isinstance(ab["restore_mp"], bool) or not isinstance(ab["restore_mp"], (int, float)) or not 0 < ab["restore_mp"] <= 1 or ab.get("target") != "self"):

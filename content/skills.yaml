@@ -4108,170 +4108,324 @@ cantor:
     description: Hits all enemies for psychic damage equal to 0.8× Charisma. Costs 4 mana.
     ability: dissonance
     action: harmony_chord
-high_priest:
-  divine_office:
-    class: high_priest
+order_cleric:
+  order_cleric_spell_book:
+    class: order_cleric
+    role: core
     level: 1
     kind: passive
     gear: any
     mp: 0
-    label: Divine Office
-    description: +6% Ward.
-    effect:
-      ward: 0.06
-    core_passive: true
-  hallowed:
-    class: high_priest
-    level: 13
+    label: Order Cleric Spell Book
+    description: Learn one Cleric spell.
+    spell_picks: 1
+  order_devotion:
+    class: order_cleric
+    role: core
+    level: 1
     kind: passive
     gear: any
     mp: 0
-    label: Hallowed
-    description: +4% Strength.
-    effect:
-      strength: 0.04
-  benediction_rite:
-    class: high_priest
-    level: 20
+    label: Devotion
+    description: Each heal you cast builds 1 Devotion, up to 5. Prayers spend it for a stronger effect.
+    stack: {heal: 1, hit: 0, kill: 0, max: 5, name: devotion}
+  healing_light:
+    class: order_cleric
+    role: core
+    level: 1
+    kind: active
+    gear: any
+    mp: 3
+    label: Healing Light
+    description: Restores health to one ally equal to 2x Wisdom. Costs 3 mana.
+    ability: healing_light
+    action: healing_light
+  purify:
+    class: order_cleric
+    level: 4
     kind: active
     gear: any
     mp: 5
-    label: Benediction Rite
-    description: Restores health to one ally equal to 2.4× Wisdom. Costs 5 mana.
-    ability: benediction_rite
-    action: benediction_rite
-  consecrated_hands:
-    class: high_priest
-    level: 10
+    label: Purify
+    description: Removes weaken, vulnerable, slow, blind, root, fear, silence, charm, mark, poison, bleed and burn from one ally. Costs 5 mana.
+    ability: purify
+    action: purify
+  faithful_shield:
+    class: order_cleric
+    role: core
+    level: 6
     kind: passive
     gear: any
     mp: 0
-    label: Consecrated Hands
-    description: +4% Ward.
+    label: Faithful Shield
+    description: Your heals leave a ward on the ally healed, equal to 20% of the healing, for 3 turns.
     effect:
-      ward: 0.04
-  liturgy:
-    class: high_priest
-    level: 16
-    kind: passive
-    gear: any
-    mp: 0
-    label: Liturgy
-    description: +4% Strength.
-    effect:
-      strength: 0.04
-  holy_sanctum:
-    class: high_priest
-    level: 23
-    kind: passive
-    gear: any
-    mp: 0
-    label: Holy Sanctum
-    description: +5% Ward.
-    effect:
-      ward: 0.05
-  blessed_mend:
-    class: high_priest
-    level: 27
+      heal_ward: 0.2
+  blessing:
+    class: order_cleric
+    level: 9
     kind: active
     gear: any
-    mp: 3
-    label: Blessed Mend
-    description: Restores health to one ally equal to 2× Wisdom. Costs 3 mana.
-    ability: blessed_mend
-    action: blessed_mend
-  high_office:
-    class: high_priest
-    level: 30
-    kind: passive
+    mp: 5
+    label: Blessing
+    description: For 3 turns, all allies have +10% armour. Costs 5 mana.
+    ability: blessing
+    action: blessing
+  mending_prayer:
+    class: order_cleric
+    role: core
+    level: 12
+    kind: active
     gear: any
-    mp: 0
-    label: High Office
-    description: +6% Ward.
-    effect:
-      ward: 0.06
-inquisitor:
-  inquisitors_zeal:
-    class: inquisitor
+    mp: 6
+    label: Mending Prayer
+    description: Restores health to all allies equal to 1x Wisdom. Spends all your Devotion, and heals 10% more for each. Costs 6 mana.
+    ability: mending_prayer
+    action: mending_prayer
+  order_smite:
+    class: order_cleric
+    level: 15
+    kind: active
+    gear: any
+    mp: 4
+    label: Smite
+    description: Hits one enemy for radiant damage based on 1.3x Wisdom. Costs 4 mana.
+    ability: order_smite
+    action: order_smite
+  sanctuary_of_light:
+    class: order_cleric
+    level: 18
+    kind: active
+    gear: any
+    mp: 5
+    label: Sanctuary of Light
+    description: For 1 turn, one ally's hit points cannot fall below 1. Costs 5 mana.
+    ability: sanctuary_of_light
+    action: sanctuary_of_light
+chaos_cleric:
+  chaos_cleric_spell_book:
+    class: chaos_cleric
+    role: core
     level: 1
     kind: passive
     gear: any
     mp: 0
-    label: Inquisitor's Zeal
-    description: +5% Persuade.
-    effect:
-      persuade: 0.05
-    core_passive: true
-  interrogation:
-    class: inquisitor
-    level: 13
+    label: Chaos Cleric Spell Book
+    description: Learn one Cleric spell.
+    spell_picks: 1
+  chaos_devotion:
+    class: chaos_cleric
+    role: core
+    level: 1
     kind: passive
     gear: any
     mp: 0
-    label: Interrogation
-    description: +4% Persuade.
-    effect:
-      persuade: 0.04
-  zeal_watch:
-    class: inquisitor
-    level: 10
-    kind: passive
-    gear: any
-    mp: 0
-    label: Zeal Watch
-    description: +4% Persuade.
-    effect:
-      persuade: 0.04
-  dread_question:
-    class: inquisitor
-    level: 16
-    kind: passive
-    gear: any
-    mp: 0
-    label: Dread Question
-    description: +4% Persuade.
-    effect:
-      persuade: 0.04
-  hunt_heresy:
-    class: inquisitor
-    level: 23
-    kind: passive
-    gear: any
-    mp: 0
-    label: Hunt Heresy
-    description: +4% Strength.
-    effect:
-      strength: 0.04
-  purge_word:
-    class: inquisitor
-    level: 27
+    label: Devotion
+    description: Smite builds 1 Devotion, up to 5. Prayers spend it for a stronger effect.
+    stack: {heal: 0, hit: 0, kill: 0, max: 5, name: devotion}
+  chaos_smite:
+    class: chaos_cleric
+    role: core
+    level: 1
     kind: active
     gear: any
     mp: 3
-    label: Purge Word
-    description: Hits one enemy for radiant damage equal to 1.63× Wisdom. Costs 3 mana.
-    ability: purge_word
-    action: purge_word
-  inquisitors_law:
+    label: Smite
+    description: Hits one enemy for radiant damage based on 1.3x Wisdom. Builds 1 Devotion. Costs 3 mana.
+    ability: chaos_smite
+    action: chaos_smite
+  brand:
+    class: chaos_cleric
+    level: 4
+    kind: active
+    gear: any
+    mp: 4
+    label: Brand
+    description: Hits one enemy for radiant damage based on 0.6x Wisdom. The target burns for 3 damage a turn for 3 turns. Costs 4 mana.
+    ability: brand
+    action: brand
+  zeal:
+    class: chaos_cleric
+    role: core
+    level: 6
+    kind: passive
+    gear: any
+    mp: 0
+    label: Zeal
+    description: +10% attack with skills while you hold Devotion.
+    effect:
+      attack: 0.1
+    applies_to: [skill]
+    with_stack: devotion
+  battle_prayer:
+    class: chaos_cleric
+    level: 9
+    kind: active
+    gear: any
+    mp: 5
+    label: Battle Prayer
+    description: For 3 turns, all allies have +10% attack. Costs 5 mana.
+    ability: battle_prayer
+    action: battle_prayer
+  holy_wrath:
+    class: chaos_cleric
+    role: core
+    level: 12
+    kind: active
+    gear: any
+    mp: 7
+    label: Holy Wrath
+    description: Hits all enemies for radiant damage based on 0.8x Wisdom. Spends all your Devotion, and hits 15% harder for each. Costs 7 mana.
+    ability: holy_wrath
+    action: holy_wrath
+  penance:
+    class: chaos_cleric
+    level: 15
+    kind: active
+    gear: any
+    mp: 4
+    label: Penance
+    description: Hits one enemy for radiant damage based on 0.8x Wisdom. For 3 turns, the target takes 10% more damage for each blow it strikes. Costs 4 mana.
+    ability: penance
+    action: penance
+  mend_wounds:
+    class: chaos_cleric
+    level: 18
+    kind: active
+    gear: any
+    mp: 4
+    label: Mend Wounds
+    description: Restores your health equal to 1.2x Wisdom. Costs 4 mana.
+    ability: mend_wounds
+    action: mend_wounds
+high_priest:
+  radiance:
+    class: high_priest
+    role: core
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Radiance
+    description: Your heals restore 15% more.
+    effect:
+      heal_power: 0.15
+  greater_heal:
+    class: high_priest
+    level: 1
+    kind: active
+    gear: any
+    mp: 5
+    label: Greater Heal
+    description: Restores health to one ally equal to 3x Wisdom. Costs 5 mana.
+    ability: greater_heal
+    action: greater_heal
+  blessed_ground:
+    class: high_priest
+    role: core
+    level: 8
+    kind: passive
+    gear: any
+    mp: 0
+    label: Blessed Ground
+    description: Your allies, you too, restore 3% of their maximum hit points at the start of each of their turns.
+    effect:
+      ally_regen: 0.03
+  holy_ward:
+    class: high_priest
+    level: 15
+    kind: active
+    gear: any
+    mp: 6
+    label: Holy Ward
+    description: For 3 turns, all allies have +15% ward. Costs 6 mana.
+    ability: holy_ward
+    action: holy_ward
+  shepherd:
+    class: high_priest
+    role: core
+    level: 22
+    kind: passive
+    gear: any
+    mp: 0
+    label: Shepherd
+    description: Your heals restore 30% more to an ally below 30% of its hit points.
+    effect:
+      shepherd: 0.3
+  prayer_of_mending:
+    class: high_priest
+    level: 30
+    kind: active
+    gear: any
+    mp: 7
+    label: Prayer of Mending
+    description: Restores health to one ally equal to 2x Wisdom, and to the 2 other allies in most need. Spends all your Devotion, and heals 10% more for each. Costs 7 mana.
+    ability: prayer_of_mending
+    action: prayer_of_mending
+inquisitor:
+  judgement:
+    class: inquisitor
+    role: core
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Judgement
+    description: +15% attack against an enemy that holds a debuff.
+    effect:
+      attack: 0.15
+    foe_has: [weaken, vulnerable, slow, blind, root, fear, silence, charm, mark, poison, bleed, burn, stun]
+  condemn:
+    class: inquisitor
+    level: 1
+    kind: active
+    gear: any
+    mp: 5
+    label: Condemn
+    description: Hits one enemy for radiant damage based on 2.2x Wisdom. The target is silenced for 1 turn. Costs 5 mana.
+    ability: condemn
+    action: condemn
+  interrogate:
+    class: inquisitor
+    role: core
+    level: 8
+    kind: passive
+    gear: any
+    mp: 0
+    label: Interrogate
+    description: Weaken, vulnerable, slow, blind, root, fear, silence, charm, mark, poison, bleed and burn you inflict last 1 turn longer.
+    effect:
+      debuff_longer: 1
+  purging_flame:
+    class: inquisitor
+    level: 15
+    kind: active
+    gear: any
+    mp: 7
+    label: Purging Flame
+    description: Hits all enemies for radiant damage based on 0.7x Wisdom. Each burns for 4 damage a turn for 3 turns. Costs 7 mana.
+    ability: purging_flame
+    action: purging_flame
+  fervour:
+    class: inquisitor
+    role: core
+    level: 22
+    kind: passive
+    gear: any
+    mp: 0
+    label: Fervour
+    description: Each enemy you fell builds 2 Devotion.
+    stack: {heal: 0, hit: 0, kill: 2, max: 5, name: devotion}
+  verdict:
     class: inquisitor
     level: 30
-    kind: passive
-    gear: any
-    mp: 0
-    label: Inquisitor's Law
-    description: +5% Persuade.
-    effect:
-      persuade: 0.05
-  inquisitors_inquiry:
-    class: inquisitor
-    level: 20
     kind: active
     gear: any
-    mp: 3
-    label: Inquisition
-    description: Hits one enemy for radiant damage equal to 1.3× Wisdom. Costs 3 mana.
-    ability: inquisitors_inquiry
-    action: inquisitors_inquiry
+    mp: 8
+    label: Verdict
+    description: Hits one enemy for radiant damage based on 2.5x Wisdom. Spends all your Devotion, and hits 20% harder for each. Costs 8 mana.
+    ability: verdict
+    action: verdict
 evangelist:
   evangelists_fire:
     class: evangelist
@@ -4355,159 +4509,152 @@ evangelist:
     effect:
       recruit: 0.05
 saint:
-  sainthood:
+  blessed_hands:
     class: saint
-    level: 40
+    role: core
+    level: 1
     kind: passive
     gear: any
     mp: 0
-    label: Sainthood
-    description: +10% Ward.
+    label: Blessed Hands
+    description: Your heals restore 25% more.
     effect:
-      ward: 0.1
-    core_passive: true
-  saints_mend:
+      heal_power: 0.25
+  divine_light:
     class: saint
-    level: 64
+    level: 1
     kind: active
     gear: any
-    mp: 5
-    label: Saint's Mend
-    description: Restores health to one ally equal to 3× Wisdom. Costs 5 mana.
-    ability: mend_greater
-    action: saints_mend
-  miracle_of_hands:
+    mp: 8
+    label: Divine Light
+    description: Restores health to all allies equal to 1.5x Wisdom. Costs 8 mana.
+    ability: divine_light
+    action: divine_light
+  miracle_worker:
     class: saint
-    level: 44
+    role: core
+    level: 10
     kind: passive
     gear: any
     mp: 0
-    label: Miracle Of Hands
-    description: +6% Ward.
-    effect:
-      ward: 0.06
-  blessed_ground:
+    label: Miracle Worker
+    description: Devotion goes up to 8.
+    stack: {heal: 0, hit: 0, kill: 0, max: 8, name: devotion}
+  halo:
     class: saint
-    level: 48
+    role: core
+    level: 20
     kind: passive
     gear: any
     mp: 0
-    label: Blessed Ground
-    description: +6% Ward.
+    label: Halo
+    description: Your allies, you too, take 10% less damage.
     effect:
-      ward: 0.06
-  holy_patience:
+      halo: 0.1
+  resurrection:
     class: saint
-    level: 56
-    kind: passive
-    gear: any
-    mp: 0
-    label: Holy Patience
-    description: +5% Defence.
-    effect:
-      defence: 0.05
-  saints_blessing:
-    class: saint
-    level: 60
+    level: 35
     kind: active
     gear: any
-    mp: 5
-    label: Saint's Blessing
-    description: Restores health to one ally equal to 2.4× Wisdom. Costs 5 mana.
-    ability: saints_blessing
-    action: saints_blessing
-  eternal_light:
+    mp: 15
+    label: Resurrection
+    description: Raises one fallen ally at 30% of its hit points. Once a fight. Costs 15 mana.
+    ability: resurrection
+    action: resurrection
+  divine_intervention:
     class: saint
-    level: 68
-    kind: passive
+    level: 50
+    kind: active
     gear: any
-    mp: 0
-    label: Eternal Light
-    description: +6% Ward.
-    effect:
-      ward: 0.06
+    mp: 12
+    label: Divine Intervention
+    description: For 1 turn, one ally takes no damage. Costs 12 mana.
+    ability: divine_intervention
+    action: divine_intervention
+  ascension:
+    class: saint
+    level: 100
+    kind: active
+    gear: any
+    mp: 30
+    label: Ascension
+    description: Restores all allies to full health and removes weaken, vulnerable, slow, blind, root, fear, silence, charm, mark, poison, bleed and burn from them. Raises every fallen ally at 50% of its hit points. Costs 30 mana.
+    ability: ascension
+    action: ascension
 grand_inquisitor:
-  grand_zeal:
+  sentence:
     class: grand_inquisitor
-    level: 40
+    role: core
+    level: 1
     kind: passive
     gear: any
     mp: 0
-    label: Grand Zeal
-    description: +8% Persuade.
+    label: Sentence
+    description: +25% attack against an enemy below 50% of its hit points.
     effect:
-      persuade: 0.08
-    core_passive: true
-  purge:
+      attack: 0.25
+    foe_hp_below: 0.5
+  execute:
     class: grand_inquisitor
-    level: 52
-    kind: passive
-    gear: any
-    mp: 0
-    label: Purge
-    description: +6% Defence.
-    effect:
-      defence: 0.06
-  judgment:
-    class: grand_inquisitor
-    level: 64
+    level: 1
     kind: active
     gear: any
-    mp: 3
-    label: Judgment
-    description: Hits one enemy for radiant damage equal to 1.63× Wisdom. Costs 3 mana.
-    ability: judgment
-    action: judgment
-  inquisitors_fury:
+    mp: 6
+    label: Execute
+    description: Hits one enemy for radiant damage based on 2x Wisdom, and double that if it is below 25% of its hit points. Costs 6 mana.
+    ability: execute
+    action: execute
+  inquisition:
     class: grand_inquisitor
-    level: 44
+    role: core
+    level: 10
     kind: passive
     gear: any
     mp: 0
-    label: Inquisitor's Fury
-    description: +6% Persuade.
-    effect:
-      persuade: 0.06
-  unyielding_law:
+    label: Inquisition
+    description: Devotion goes up to 8.
+    stack: {heal: 0, hit: 0, kill: 0, max: 8, name: devotion}
+  unrepentant:
     class: grand_inquisitor
-    level: 48
+    role: core
+    level: 20
     kind: passive
     gear: any
     mp: 0
-    label: Unyielding Law
-    description: +6% Defence.
+    label: Unrepentant
+    description: When an enemy falls while burning, its burn spreads to all other enemies.
     effect:
-      defence: 0.06
-  hunt_eternal:
+      burn_spread: 1
+  pyre:
     class: grand_inquisitor
-    level: 56
-    kind: passive
-    gear: any
-    mp: 0
-    label: Hunt Eternal
-    description: +5% Strength.
-    effect:
-      strength: 0.05
-  final_judgment:
-    class: grand_inquisitor
-    level: 60
+    level: 35
     kind: active
     gear: any
-    mp: 3
-    label: Final Judgment
-    description: Hits one enemy for radiant damage equal to 1.3× Wisdom. Costs 3 mana.
-    ability: final_judgment
-    action: final_judgment
-  grand_zeal_ii:
+    mp: 10
+    label: Pyre
+    description: Hits all enemies for radiant damage based on 1.2x Wisdom. Each burns for 6 damage a turn for 4 turns. Costs 10 mana.
+    ability: pyre
+    action: pyre
+  zealots_fury:
     class: grand_inquisitor
-    level: 68
-    kind: passive
+    level: 50
+    kind: active
     gear: any
-    mp: 0
-    label: Grand Zeal Ii
-    description: +6% Persuade.
-    effect:
-      persuade: 0.06
+    mp: 6
+    label: Zealot's Fury
+    description: For 2 turns, your skills cost no mana. Costs 6 mana.
+    ability: zealots_fury
+    action: zealots_fury
+  final_judgement:
+    class: grand_inquisitor
+    level: 100
+    kind: active
+    gear: any
+    mp: 30
+    label: Final Judgement
+    description: Hits all enemies for radiant damage based on 3x Wisdom. An enemy below 30% of its hit points falls. Costs 30 mana.
+    ability: final_judgement
+    action: final_judgement
 farmer:
   tilled_soil:
     class: farmer

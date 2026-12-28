@@ -120,7 +120,8 @@ def spend_picks(world, person, content) -> None:
         if not options:
             break
         have = {kind: sum(1 for s in person.known_spells if s in content.spells and content.spells[s]["kind"] == kind) for kind in KINDS}
-        best = min(options, key=lambda sid: (have[content.spells[sid]["kind"]] / KIND_SHARE[content.spells[sid]["kind"]],
+        prefer = (content.classes.get(person.cls) or {}).get("spell_prefer")   # a class may name the kind its computer-played people pick first (the Order Cleric's heal)
+        best = min(options, key=lambda sid: (have[content.spells[sid]["kind"]] / KIND_SHARE[content.spells[sid]["kind"]], content.spells[sid]["kind"] != prefer,
                                              KIND_ORDER[content.spells[sid]["kind"]], -float(abilities[sid].get("scale", 0.0)), sid))
         person.known_spells.append(best)
         person.spell_picks -= 1
