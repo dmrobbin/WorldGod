@@ -210,3 +210,13 @@ def compare_for_sale(world, content, person, item) -> dict:
 def _timing(world, content, person, action_id: str, target: str) -> dict:
     info = costs.describe(world, content, person, action_id, target)
     return {"time": info["time"], "cost": info["cost"]}
+
+
+def loss_if_sold(world, content, person, item) -> dict:
+    """What parting with this piece would take from the person: for a worn piece the numbers that fall (as the Equipment screen's "taking off" table), for one in the pack nothing.
+    Reads only."""
+    row = piece(world, content, person, item)
+    worn_now = not item.stowed
+    changes = _table(_numbers(combatant_of_person(world, person)), _fighter_if(world, person, None, [item.id]), _primary(row)) if worn_now else []
+    return {"name": row["name"], "kind": row["family_label"] or (row["weight_label"] + " armour" if row["weight_label"] else ""), "material": row["material"], "grade": row["grade"],
+            "bonus": row["bonus"], "trait": row["trait"], "hands": row["hands"], "worn": worn_now, "slot": item.slot, "slot_label": item.slot.replace("_", " ").capitalize(), "changes": changes}

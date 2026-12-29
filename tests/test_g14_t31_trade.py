@@ -120,7 +120,7 @@ def test_the_view_lists_what_the_counter_sells_and_only_what_it_buys():
     hero.inventory.update({"healing_potion": 2, "wolf_pelt": 3})
     view = trade.view(world, content, hero, "trade_market")
     assert not view["refusal"] and view["coin"] == pytest.approx(hero.wealth)
-    assert [line["item"] for line in view["sell"]] == counter.sellable(world, content, hero)
+    assert [line["item"] for line in view["sell"] if not line.get("gear")] == counter.sellable(world, content, hero)     # (the gear it buys is T34's lines)
     assert "healing_potion" not in {line["item"] for line in view["sell"]}, "what the vendor will not buy is hidden"
     assert view["sell_note"].count("Nothing else you carry is bought here") == 1
     iron = next(line for line in view["sell"] if line["item"] == "iron")

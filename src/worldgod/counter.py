@@ -205,3 +205,51 @@ def buy_camp_kit(world, content, person) -> str:
     paid = transfer(world, person_account(world, person), ("guild", guild.id), camp_kit_price(content), f"{person.name} buys a camp kit")
     person.inventory[item] = person.inventory.get(item, 0) + 1
     return f", for {coins(paid)} coin"
+
+
+# --- gear sold to a counter (G14 T34) -------------------------------------------------------------------------------------------------------------
+
+def gear_unit(world, content, person, item) -> float:
+    """What a counter pays for a piece of gear: its worth less the board's tax, as the board pays for a material (and a Haggler sells for more). The counter resells the piece at its
+    shop price (shop.smith_price: worth times shop.stock_markup), so the difference is the counter's."""
+    from . import gear
+    from .skills import passive_total
+    return round(gear.worth(world, item) * (1.0 - board(content)["tax"]) * (1.0 + passive_total(world, person, "haggle_sell")), 2)
+
+
+def gear_to_sell(world, content, person) -> list:
+    """The pieces a character could put on a counter: what they wear and what is in the pack, but not a piece with a crafter (an order, a piece waiting to be collected)."""
+    from . import gear
+    mine = [g for g in gear.by_owner(world).get(person.id, ()) if not (g.custody or g.ready or g.job)]
+    return sorted(mine, key=lambda g: (g.stowed, g.slot, g.id))   # what is worn first
+
+
+def gear_sale_refusal(world, content, person, item_id, kinds, who: str = "the counter", words: str = "") -> str:
+    """Why this piece cannot be sold at this counter now ('' if it can). `kinds` is what the counter buys (a gear kind each); `who` and `words` name the counter and those kinds."""
+    item = world.gear.get(item_id)
+    if item is None or item.owner != person.id or item.custody or item.ready or item.job:
+        return "you do not have that piece to sell"
+    if item.kind not in kinds:
+        return f"{who} buys only {words or ', '.join(kinds)}"
+    payer = _payer(world, person.region, "market")
+    if payer is None:
+        return "no one here pays for goods"
+    if _balance(world, payer) + 1e-9 < gear_unit(world, content, person, item):
+        return "the region's treasury cannot pay for it just now"
+    return ""
+
+
+def sell_gear(world, content, person, item_id, counter: str) -> str:
+    """Sell a piece: it is taken off if worn, the region's treasury (or its chief settlement's purse) pays, and it lies on the counter's shelf for its shop price. No coin is made.
+    Returns what the log says: ", Iron longsword for 4.75 coin"."""
+    from . import gear
+    item = world.gear[item_id]
+    coin = gear_unit(world, content, person, item)
+    words = gear.label(item)
+    paid = transfer(world, _payer(world, person.region, "market"), person_account(world, person), coin, f"{person.name} sells {words}")
+    item.stowed = False
+    item.owner = None
+    item.region = person.region
+    item.listed = counter
+    item.slot = gear.category_info(content, item.category)["slot"]
+    return f", {words} for {coins(paid)} coin"

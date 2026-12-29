@@ -59,6 +59,7 @@
 
   // ---- drawing -------------------------------------------------------------------------------------------------------------------------
   function bits(l, kind) {
+    if (kind === 'sell' && l.gear) return [l.kind, l.material ? WG.pretty(l.material) : '', l.grade ? 'grade ' + l.grade : '', l.hands >= 2 ? 'Two-handed' : '', l.worn ? 'worn' : 'in your pack'].filter(Boolean);
     if (kind === 'sell') return [l.kind, 'you carry ' + amount(l.have)];
     return [l.kind, l.material ? WG.pretty(l.material) : '', l.grade ? 'grade ' + l.grade : '', l.hands >= 2 ? 'Two-handed' : ''].filter(Boolean);
   }
@@ -71,9 +72,9 @@
     const n = qty[kind][l.key] || 0;
     if (l.reason || l.max <= EPS) return '';
     const label = esc(l.name);
-    if (kind === 'buy' && l.max === 1) {
+    if ((kind === 'buy' || l.gear) && l.max === 1) {
       return '<button type="button" class="btn sm tw-toggle' + (n ? ' on' : '') + '" data-toggle="' + esc(l.key) + '" data-fkey="tg-' + esc(l.key) + '" aria-pressed="' + (n ? 'true' : 'false') + '" aria-label="' +
-        (n ? 'Take ' + label + ' out of the basket' : 'Put ' + label + ' in the basket') + '">' + (n ? 'In basket' : 'Add') + '</button>';
+        (n ? 'Take ' + label + ' out of the basket' : 'Put ' + label + ' in the basket') + '">' + (n ? 'In basket' : kind === 'sell' ? 'Sell' : 'Add') + '</button>';
     }
     return '<span class="tw-step" role="group" aria-label="Quantity of ' + label + '">' +
       '<button type="button" class="btn sm" data-dec="' + esc(l.key) + '" data-fkey="dc-' + esc(l.key) + '" aria-label="One fewer ' + label + '"' + (n ? '' : ' disabled') + '>\u2212</button>' +
@@ -85,12 +86,12 @@
   function rowHtml(kind, l) {
     const n = qty[kind][l.key] || 0, off = !!l.reason || l.max <= EPS;
     const price = kind === 'sell' ? l.unit : l.price;
-    const stock = kind === 'sell' ? (l.partial ? 'takes ' + amount(l.max) : 'takes all') : (l.max === 1 ? '' : 'up to ' + amount(l.max));
+    const stock = kind === 'sell' ? (l.gear ? '' : l.partial ? 'takes ' + amount(l.max) : 'takes all') : (l.max === 1 ? '' : 'up to ' + amount(l.max));
     return '<li class="tw-row' + (off ? ' off' : '') + (n ? ' in' : '') + '" data-key="' + esc(l.key) + '">' +
       '<button type="button" class="tw-name" data-pick="' + esc(l.key) + '" data-kind="' + kind + '" data-fkey="nm-' + esc(l.key) + '" aria-describedby="trDetail">' +
       '<b>' + esc(l.name) + '</b><small>' + esc(bits(l, kind).join(' \u00b7 ')) + (kind === 'buy' && l.bonus ? ' \u00b7 ' + esc(bonusText(l.bonus)) : '') + '</small>' +
       (l.reason ? '<small class="reason">' + esc(l.reason.charAt(0).toUpperCase() + l.reason.slice(1)) + '</small>' : '') + '</button>' +
-      '<span class="tw-price"><span class="pr"><b>' + esc(money(price)) + '</b> <span class="muted">coin' + (kind === 'sell' ? ' each' : '') + '</span></span>' +
+      '<span class="tw-price"><span class="pr"><b>' + esc(money(price)) + '</b> <span class="muted">coin' + (kind === 'sell' && !l.gear ? ' each' : '') + '</span></span>' +
       (l.tax ? '<small class="muted">' + esc(money(l.tax)) + ' of it tax</small>' : '') + (stock && !off ? '<small class="muted">' + esc(stock) + '</small>' : '') + '</span>' +
       (stepper(kind, l) || '<span></span>') + '</li>';
   }
@@ -100,12 +101,17 @@
       return '<p class="hint tw-empty">' + (tab === 'buy' ? 'Nothing is for sale here just now.'
         : data.sell_note ? 'You carry nothing this counter buys.' : 'This counter does not buy anything from you.') + '</p>';
     }
-    const ok = rows.filter(l => !l.reason && l.max > EPS), shut = rows.filter(l => l.reason || l.max <= EPS);
-    return '<ul class="tw-list" role="list">' + ok.concat(shut).map(l => rowHtml(tab, l)).join('') + '</ul>';
+    const group = list => list.filter(l => !l.reason && l.max > EPS).concat(list.filter(l => l.reason || l.max <= EPS));
+    if (tab === 'sell' && rows.some(l => l.gear) && rows.some(l => !l.gear)) {   // a counter that buys goods and gear keeps them apart
+      const head = t => '<li class="tw-sechead" role="presentation">' + t + '</li>';
+      return '<ul class="tw-list" role="list">' + head('Materials, books and scrolls') + group(rows.filter(l => !l.gear)).map(l => rowHtml(tab, l)).join('') +
+        head('Gear: worn and in your pack') + group(rows.filter(l => l.gear)).map(l => rowHtml(tab, l)).join('') + '</ul>';
+    }
+    return '<ul class="tw-list" role="list">' + group(rows).map(l => rowHtml(tab, l)).join('') + '</ul>';
   }
   function basketHtml() {
     const b = basket(), short = b.after < -0.005;
-    const rows = b.sell.map(r => '<li><span class="k">Sell</span><span class="n">' + esc(amount(r.n) + ' ' + r.line.name) + '</span><span class="c up">+' + esc(money(r.coin)) + '</span></li>')
+    const rows = b.sell.map(r => '<li><span class="k">Sell</span><span class="n">' + esc((r.line.gear ? '' : amount(r.n) + ' ') + r.line.name) + '</span><span class="c up">+' + esc(money(r.coin)) + '</span></li>')
       .concat(b.buy.map(r => '<li><span class="k">Buy</span><span class="n">' + esc((r.n === 1 ? '' : amount(r.n) + ' ') + r.line.name) + '</span><span class="c">\u2212' + esc(money(r.coin)) + '</span></li>')).join('');
     const label = b.count ? summary(b) : 'Nothing in the basket yet';
     return '<h3 class="cmd-group-t">Basket</h3><div class="tw-basket-in">' +
@@ -128,7 +134,17 @@
         '<p class="hint">Point at a line, or move to it, to see what it is' + (tab === 'buy' ? ' and what it would change on you' : '') + '.</p></div>';
     }
     let body = '';
-    if (kind === 'sell') {
+    if (kind === 'sell' && l.gear) {
+      const d = details[key], s = d && d.sale;
+      body = '<p class="muted">' + esc(bits(l, 'sell').join(' \u00b7 ') + (l.bonus ? ' \u00b7 ' + bonusText(l.bonus) : '')) + '</p>' + (l.trait ? '<p class="trait"><span class="lab">Trait</span> ' + esc(l.trait) + '</p>' : '') +
+        (l.reason ? '<p class="reason">' + esc(l.reason.charAt(0).toUpperCase() + l.reason.slice(1)) + '.</p>' : '<p>Pays ' + esc(money(l.unit)) + ' coin.</p>');
+      if (d === undefined) body += '<p class="hint">Reading what it would take from you...</p>';
+      else if (d === null) body += '<p class="hint">What it would take from you could not be read.</p>';
+      else if (s.worn) {
+        const table = WG.equipText && WG.equipText.changesTable;
+        body += '<p class="cmp-prof"><span class="lab">Worn</span> ' + esc(s.slot_label) + '. Selling it takes it off first.</p>' + (table && s.changes.length ? table('What selling ' + s.name + ' takes from you', s.changes) : '');
+      } else if (!l.reason) body += '<p class="muted">In your pack. Selling it changes nothing you wear.</p>';
+    } else if (kind === 'sell') {
       body = '<p class="muted">' + esc(l.kind) + '. You carry ' + esc(amount(l.have)) + '.</p><p>Pays ' + esc(money(l.unit)) + ' coin each' + (l.partial ? ', and takes only ' + esc(amount(l.max)) + ' of it now' : '') + '.</p>';
     } else {
       body = '<p class="muted">' + esc(bits(l, 'buy').join(' \u00b7 ') + (l.bonus ? ' \u00b7 ' + bonusText(l.bonus) : '')) + '</p>' +
@@ -209,7 +225,7 @@
     if (!data) return;
     shown = key;
     const l = lineOf(kind, key);
-    if (l && kind === 'buy' && l.gear && details[key] === undefined) fetchDetail(key);
+    if (l && l.gear && details[key] === undefined) fetchDetail(key);
     const box = $('trDetail');
     if (box) box.innerHTML = detailHtml();
   }

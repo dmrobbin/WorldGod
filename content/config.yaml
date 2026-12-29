@@ -54,8 +54,8 @@ menu:                   # what a player's menu shows (agents.player_menu, docs/S
 trade:                  # the Trade window of a counter (trade.py): one `trade_*` action each, and the per-item actions its lines run (the menu marks those unlisted)
   max_line: 20          # the most of one thing a basket holds
   vendors:
-    trade_market:   {label: the market,     buy: [buy_gear_market, buy_essence, buy_map], sell: sell_at_market}
-    trade_smithy:   {label: the smithy,     buy: [buy_gear]}
+    trade_market:   {label: the market,     buy: [buy_gear_market, buy_essence, buy_map], sell: sell_at_market, sell_gear: [weapon, armor, focus, trinket]}
+    trade_smithy:   {label: the smithy,     buy: [buy_gear], sell_gear: [weapon, armor]}   # sell_gear: the kinds of gear it buys of a player, at the board's rate, onto its own shelf
     trade_workshop: {label: the workshop,   buy: [buy_gear_workshop]}
     trade_guild:    {label: the guild hall, buy: [buy_camp_kit, buy_field_guide], sell: sell_at_guild}
     trade_healer:   {label: the infirmary,  buy: [buy_potion]}

@@ -19,7 +19,7 @@ from . import counter, economy, equipment, gear, lore, potions, shop, spellbooks
 from .money import coins
 from .rules import coin_of
 
-DEFAULTS = {"max_line": 20, "notes": {}}
+DEFAULTS = {"max_line": 20, "notes": {}, "gear_words": {"weapon": "weapons", "armor": "armour", "focus": "foci", "trinket": "rings and charms"}}
 
 
 class Refused(Exception):
@@ -51,6 +51,23 @@ def vendor_of_line(content) -> dict:
         for a in [*(spec.get("buy") or []), *([spec["sell"]] if spec.get("sell") else [])]:
             out.setdefault(a, vendor)
     return out
+
+
+def _sell_kinds(spec: dict) -> list:
+    """The kinds of gear (weapon, armor, focus, trinket) this counter buys of a player, or none."""
+    return list(spec.get("sell_gear") or [])
+
+
+def _kind_words(content, kinds) -> str:
+    """"weapons and armour": what the counter buys, as the refusal names it."""
+    words = [cfg(content)["gear_words"].get(k, k) for k in kinds]
+    return words[0] if len(words) == 1 else ", ".join(words[:-1]) + " and " + words[-1]
+
+
+def _gear_counter(content, spec: dict) -> str:
+    """The shelf a piece sold here goes on: the counter whose stock this vendor's buy action sells ("smithy", "market")."""
+    counters = _counters(content, spec)
+    return counters[0] if counters else ""
 
 
 def _fx(content, action_id: str) -> dict:
@@ -179,6 +196,19 @@ def _sell_lines(world, content, person, spec: dict) -> list:
     return out
 
 
+def _gear_sell_lines(world, content, person, spec: dict) -> list:
+    """Each piece the character wears or carries, with the price this counter pays, or the reason it will not buy it (a smithy takes no ring)."""
+    kinds = _sell_kinds(spec)
+    out = []
+    for item in counter.gear_to_sell(world, content, person):
+        row = equipment.piece(world, content, person, item)
+        reason = counter.gear_sale_refusal(world, content, person, item.id, kinds, spec["label"], _kind_words(content, kinds))
+        out.append({"key": f"piece:{item.id}", "item": f"piece:{item.id}", "name": row["name"], "kind": row["family_label"] or (row["weight_label"] + " armour").strip(), "gear": True,
+                    "worn": bool(row["worn"]), "slot": item.slot, "have": 1.0, "unit": counter.gear_unit(world, content, person, item), "max": 0 if reason else 1, "whole": True,
+                    "reason": reason, "partial": False, "grade": row["grade"], "material": row["material"], "bonus": row["bonus"], "trait": row["trait"], "hands": row["hands"]})
+    return out
+
+
 def view(world, content, person, action_id: str, target_id=None) -> dict:
     """The Trade window's whole content: {"vendor", "where", "coin", "refusal", "buy": [lines], "sell": [lines], "sell_note", "time"}. Reads only."""
     spec = vendor_specs(content).get(action_id)
@@ -206,13 +236,23 @@ def view(world, content, person, action_id: str, target_id=None) -> dict:
         else:
             out["buy"] += _supply_lines(world, content, person, a, notes)
     where = _sells_to(content, spec)
+    kinds = _sell_kinds(spec)
+    board = counter.board(content)["tax"]
     if where:
         out["sell"] = _sell_lines(world, content, person, spec)
-        board = counter.board(content)["tax"]
         share = content.config["guild"]["sell_share"]
-        out["sell_note"] = (f"The market buys materials, spell books and scrolls at the region's price, less {round(board * 100)} percent tax. Nothing else you carry is bought here."
+        out["sell_note"] = (f"The market buys materials, spell books and scrolls at the region's price, less {round(board * 100)} percent tax."
                             if where == "market" else
-                            f"The guild buys materials, spell books and scrolls at {round(share * 100)} percent of the region's price, from its own purse. Nothing else you carry is bought here.")
+                            f"The guild buys materials, spell books and scrolls at {round(share * 100)} percent of the region's price, from its own purse.")
+    if kinds:
+        out["sell"] += _gear_sell_lines(world, content, person, spec)
+        everything = set(kinds) >= set(cfg(content)["gear_words"])
+        sentence = "It also buys" if out["sell_note"] else f"{spec['label'].capitalize()} buys"
+        out["sell_note"] = ((out["sell_note"] + " " if out["sell_note"] else "") +
+                            f"{sentence} {'any gear' if everything else _kind_words(content, kinds)}, worn or in your pack, at {round((1 - board) * 100)} percent of "
+                            f"{'its' if everything else 'their'} worth and puts {'it' if everything else 'them'} on its shelf. A worn piece comes off first.")
+    if out["sell_note"]:
+        out["sell_note"] += " Nothing else you carry is bought here."
     return out
 
 
@@ -222,6 +262,9 @@ def detail(world, content, person, action_id: str, target_id, key: str) -> dict:
     if spec is None:
         raise ValueError("there is nothing to trade here")
     kind, _, ident = key.partition(":")
+    mine = world.gear.get(ident) if kind == "piece" else None
+    if mine is not None and mine.owner == person.id and _sell_kinds(spec):   # a piece of the character's own, on the Sell tab: what parting with it costs them
+        return {"key": key, "sale": {**equipment.loss_if_sold(world, content, person, mine), "pays": counter.gear_unit(world, content, person, mine)}}
     if kind in ("piece", "basic"):
         where = next((_fx(content, a)["buy_gear"] for a in spec.get("buy") or [] if _fx(content, a).get("buy_gear")), None)
         if where is None:
@@ -266,6 +309,9 @@ def _ops(world, content, person, spec: dict, basket) -> list:
     where, taken = _sells_to(content, spec), set()
     for row in sells:
         item = row.get("item") if isinstance(row, dict) else None
+        if isinstance(item, str) and item.startswith("piece:"):
+            ops.append(_gear_op(world, content, person, spec, item, row, taken))
+            continue
         if not where or item not in counter.sellable(world, content, person):
             raise Refused(f"{_plain(str(item))} is not something you can sell here")
         if item in taken:
@@ -290,6 +336,21 @@ def _ops(world, content, person, spec: dict, basket) -> list:
     if not ops:
         raise Refused("nothing is in the basket")
     return ops
+
+
+def _gear_op(world, content, person, spec: dict, key: str, row: dict, taken: set) -> dict:
+    """A piece of the character's own, sold to this counter: one, whole. Whether the counter will take it is the dry run's to say."""
+    item = world.gear.get(key.partition(":")[2])
+    if not _sell_kinds(spec) or item is None or item.owner != person.id:
+        raise Refused("that is not a piece you can sell here")
+    name = gear.label(item)
+    if key in taken:
+        raise Refused(f"{name} is in the basket twice")
+    taken.add(key)
+    if _number(row.get("qty"), True) != 1:
+        raise Refused(f"{name}: a piece is sold one at a time")
+    return {"kind": "sell", "gear": True, "key": key, "item": key, "qty": 1.0, "counter": _gear_counter(content, spec), "who": spec["label"], "kinds": _sell_kinds(spec),
+            "name": name, "words": name}
 
 
 def _buy_op(world, content, spec: dict, key):
@@ -332,6 +393,14 @@ def _step(world, content, person, spec: dict, op: dict, target_id, mutate: bool)
     before = _paid(world, person)
     name = op["name"]
     fx = _fx(content, op["action"]) if op["kind"] == "buy" else {}
+    if op.get("gear"):
+        piece_id = op["item"].partition(":")[2]
+        reason = counter.gear_sale_refusal(world, content, person, piece_id, op["kinds"], op["who"], _kind_words(content, op["kinds"]))
+        if reason:
+            raise Refused(f"{name}: {reason}")
+        if mutate:
+            counter.sell_gear(world, content, person, piece_id, op["counter"])
+        return before - _paid(world, person)
     if op["kind"] == "sell":
         reason = counter.sell_refusal(world, content, person, op["item"], op["where"])
         units = counter.quote(world, content, person, op["item"], op["where"])[0]
@@ -393,7 +462,7 @@ def _words(done: list) -> str:
     bought, sold = [], []
     for op, moved in done:
         if op["kind"] == "sell":
-            sold.append(f"{counter.amount(op['qty'])} {op['words']} for {_c(-moved)} coin")
+            sold.append(f"{op['words'] if op.get('gear') else counter.amount(op['qty']) + ' ' + op['words']} for {_c(-moved)} coin")
         else:
             bought.append(f"{op['name'] if op['qty'] == 1 else str(int(op['qty'])) + ' ' + op['name']} for {_c(moved)} coin")
     parts = []
@@ -478,6 +547,11 @@ def problems(content) -> list:
             continue
         if _fx(content, action_id).get("trade") != action_id:
             out.append(f"action {action_id}: needs the effect `trade: {action_id}`")
+        for kind in _sell_kinds(spec):
+            if kind not in cfg(content)["gear_words"]:
+                out.append(f"config trade.vendors.{action_id}: sell_gear {kind!r} is not a kind of gear")
+        if _sell_kinds(spec) and not _counters(content, spec):
+            out.append(f"config trade.vendors.{action_id}: sell_gear needs a buy action of a gear counter, whose shelf the piece goes on")
         for a in [*(spec.get("buy") or []), *([spec["sell"]] if spec.get("sell") else [])]:
             if a not in content.actions:
                 out.append(f"config trade.vendors.{action_id}: {a!r} is not an action")
