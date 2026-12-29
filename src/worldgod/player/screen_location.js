@@ -215,7 +215,7 @@
       let how = instant ? 'Do it now' : 'Choose';
       if (e.intent && e.intent.kind === 'sleep') { attr = ' data-sleep-at="' + esc(e.intent.at) + '"'; how = 'Go to bed'; }
       else if (e.intent && e.intent.kind === 'log_off') { attr = ' data-log-off="1"'; how = 'Do it now'; }
-      else if (CARDED.indexOf(e.action) >= 0) { cardPicks.push(e); attr = ' data-card="' + (cardPicks.length - 1) + '"'; how = e.shop ? 'Browse' : e.action === 'reclass' || e.action === 'recruit' || e.action.indexOf('trade_') === 0 ? 'Open' : 'Review'; }
+      else if (CARDED.indexOf(e.action) >= 0) { cardPicks.push(e); attr = ' data-card="' + (cardPicks.length - 1) + '"'; how = e.shop ? 'Browse' : e.action === 'reclass' || e.action === 'recruit' || e.window || e.action.indexOf('trade_') === 0 ? 'Open' : 'Review'; }
       else if (e.action === 'sell_at_market' || e.action === 'sell_at_guild') { how = 'Sell'; }
       return '<li><button type="button" class="row-btn no-icon" data-fkey="' + esc(key) + '"' + attr + ' data-target="' + esc(e.target || '') + '">' +
         '<span class="t"><b>' + esc(verbName(e)) + '</b><small>' + esc(bits) + '</small>' + helpLine(e) + '</span>' +

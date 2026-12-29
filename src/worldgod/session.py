@@ -508,6 +508,11 @@ def interact(player_id: str, action_id: str, target_id, choices: dict | None = N
         reason = trade.refusal(world, content, person, action_id, target_id, (choices or {}).get("basket"))
         if reason:
             raise ValueError(reason)
+    if action_id in ("commission_enhance", "commission_enchant") and (choices or {}).get("piece"):   # a piece named at a crafter's window: it must be one the service can work on, with the engine's own requirements (craft.py)
+        from . import craft
+        reason = craft.refusal(world, content, person, action_id, target_id, choices)
+        if reason:
+            raise ValueError(reason)
     if action_id == "equip_piece" and (choices or {}).get("slot"):   # the slot the player named must be one the piece fits (a ring or a bracelet: either ring slot)
         from .gear import slot_refusal
         reason = slot_refusal(world, person, world.gear.get(target_id), choices["slot"])
@@ -2331,6 +2336,22 @@ def recruit_view(player_id: str, params: dict) -> dict:
 
 
 MENU_VIEWS["recruit"] = recruit_view
+
+
+def craft_view(player_id: str, params: dict) -> dict:
+    """The Enhance or Enchant window of a crafter (craft.view): the pieces the service can work on, and with `detail` a piece's id, what leaving it would cost, how likely it is to work
+    and what it would become (craft.detail; `option` and `essence` choose an enchantment, `crafter` another of the people who offer it). params: action, target. Reads only."""
+    from . import craft
+    world, content, person = _viewer(player_id)
+    action_id, target_id = str(params.get("action") or ""), params.get("target") or None
+    if action_id not in craft.SERVICES:
+        raise ValueError("that is not something a crafter does")
+    if params.get("detail"):
+        return craft.detail(world, content, person, action_id, params.get("crafter") or target_id, str(params["detail"]), str(params.get("option") or ""), str(params.get("essence") or ""))
+    return craft.view(world, content, person, action_id, target_id)
+
+
+MENU_VIEWS["craft"] = craft_view
 
 
 def reclass_view(player_id: str, cls: str = "") -> dict:

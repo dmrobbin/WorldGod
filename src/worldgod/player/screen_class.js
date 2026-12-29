@@ -326,7 +326,7 @@
     else if (entry.action === 'recruit') WG.openRecruit(entry, opener && document.body.contains(opener) ? opener : undefined);
     else if (entry.action === 'learn_class') WG.reviewLearn(entry);
     else if (entry.action === 'sign_on_guild') WG.reviewSignOn(entry);
-    else if (entry.action === 'commission_enchant' || entry.action === 'commission_enhance') WG.openPicker(entry);
+    else if (entry.action === 'commission_enchant' || entry.action === 'commission_enhance') WG.openCraft(entry, opener && document.body.contains(opener) ? opener : undefined);
     else if (entry.action === 'hunt_wild') WG.reviewHunt(entry);
   };
 

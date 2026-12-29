@@ -298,6 +298,16 @@ def player_menu(world: World, content, person, adventure: bool = False) -> list[
         if entry["target"] is not None:  # the name the page shows for the target: it never shows the id
             from .costs import target_name
             entry["target_name"] = target_name(world, entry["target"]) or ""
+    from . import craft
+    window: dict = {}   # a service a crafter gives (improve, enchant) is one row for the place, which opens its window (craft.py): the crafters are chosen there. The others stay on the menu, unlisted
+    for entry in entries:
+        if entry["action"] in craft.SERVICES and entry["target"] is not None:
+            entry["window"] = craft.service_of(entry["action"])
+            if entry["action"] not in window or (entry["eligible"] and not window[entry["action"]]["eligible"]):
+                window[entry["action"]] = entry
+    for entry in entries:
+        if entry.get("window") and window[entry["action"]] is not entry:
+            entry["unlisted"] = True
     return sorted(entries, key=lambda e: (not e["eligible"], e["label"], str(e["target"])))
 
 

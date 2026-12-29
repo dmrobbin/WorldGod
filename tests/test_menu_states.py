@@ -28,10 +28,10 @@ def _snapshot(world, hero):
 
 
 def test_the_registry_holds_every_window_the_plan_names():
-    assert set(session.MENU_VIEWS) == {"journal", "log", "pack", "equipment", "party", "people", "rest", "help", "saves", "species", "mutations", "pack_members", "trade", "recruit"}
+    assert set(session.MENU_VIEWS) == {"journal", "log", "pack", "equipment", "party", "people", "rest", "help", "saves", "species", "mutations", "pack_members", "trade", "recruit", "craft"}
 
 
-WINDOW_PARAMS = {"trade": {"action": "trade_market"}}   # a window that is about one thing (a counter) is asked about that thing; without it, trade_view refuses (a bad action is the page's mistake, not an empty window)
+WINDOW_PARAMS = {"trade": {"action": "trade_market"}, "craft": {"action": "commission_enhance"}}   # a window that is about one thing (a counter) is asked about that thing; without it, trade_view refuses (a bad action is the page's mistake, not an empty window)
 
 
 MONSTER_ONLY = ("species", "mutations", "pack_members")   # a human character has none of these: a monster's Species, Mutations and Pack (docs/LABYRINTHS.md)
