@@ -513,6 +513,11 @@ def interact(player_id: str, action_id: str, target_id, choices: dict | None = N
         reason = quests.refusal(world, content, person, content.actions[action_id]["effects"]["quest"], str((choices or {}).get("quest") or ""))
         if reason:
             raise ValueError(reason)
+    if (content.actions[action_id].get("effects") or {}).get("system_quest"):   # an answer to a System quest: the System's own rules say whether it can be given (quests.py)
+        from . import quests
+        reason = quests.system_refusal(world, content, person, content.actions[action_id]["effects"]["system_quest"], str((choices or {}).get("quest") or ""))
+        if reason:
+            raise ValueError(reason)
     if action_id in ("commission_enhance", "commission_enchant") and (choices or {}).get("piece"):   # a piece named at a crafter's window: it must be one the service can work on, with the engine's own requirements (craft.py)
         from . import craft
         reason = craft.refusal(world, content, person, action_id, target_id, choices)
@@ -583,7 +588,7 @@ def player_view(player_id: str) -> dict:
     place the page binds to: hp, mp, xp, level, rank, the six stats, attack, armour, ward, speed, resistances and coin; and the
     time, region, zone, site, place, people here, exits, sleep and wait offers, trip and sleep state."""
     from .agents import player_menu
-    from . import depths, halls, monster_player
+    from . import depths, halls, monster_player, quests
     world, content = current()
     if world is None:
         return {"started": False}
@@ -619,6 +624,7 @@ def player_view(player_id: str) -> dict:
         "last_cycle": _last_cycle_for(person.id),
         "entering": (_state["enters"].get(player_id).payload if _state["enters"].get(player_id) else None),
         "fall": fall.view(world, content, person),   # a fall waiting on the player's choice: the fall screen's whole content (fall.py); the world is still until they answer
+        "system_quest": quests.notice(world, content, person),   # the System quest waiting for an answer (an offer, or a mandatory one to acknowledge), with how many wait behind it; None when none (quests.py)
         "level_up": levelup.record(world, content, person.id),   # new levels the player has not seen yet: the Level Up screen's whole content (levelup.py)
         "instance": _instance_view(world, person.id),   # inside a dungeon: {"dungeon", "label", "room", "rooms"}; the world's clock does not run for them meanwhile
         "depths": depths.view(world, content, person),   # a player's monster of the Depths: the floor, its warden, the rest area's choices (depths.py); None for anyone else

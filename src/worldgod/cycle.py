@@ -233,8 +233,8 @@ def run_cycle(world: World, content, player_intents=(), progress=None) -> list[E
     finish_shifts(world, content, n)  # every beat: a shift that has run its time is paid
     wake_due(world, content, n)  # every beat: those whose night is over wake rested (docs/LOCATION_MODEL.md, 6.6)
     advance_trips(world, content, n)  # every beat: the legs of a player's trip that fall due (docs/LOCATION_MODEL.md, 7.2)
-    if world.adv_quests:   # a quest a player took: a place reached, a deadline passed, a character gone (quests.py; empty in a world no player has taken one in)
-        from . import quests
+    from . import quests
+    if world.adv_quests or quests.system_templates(content):   # a quest a player took: a place reached, a deadline passed, a character gone; and the System's offers (quests.py; neither exists in a world no player is in)
         quests.sweep(world, content, n)
     if due.action or npc_intents:  # a few actions send a person somewhere: the second pass, for those who acted this beat
         from .locations import settle
@@ -539,7 +539,8 @@ def _apply_action(intent: Intent, world: World, content, rng, n: int) -> bool:
     result = apply_effects(action, actor, intent.target_id, world, rng, scale)
     amount, faith, gid = xp_breakdown(world, content, actor, action)
     queue_xp(world, content, actor.id, amount * scale, gid, faith)
-    text = _describe(action, actor, world, intent.target_id)
+    system_answer = bool((action.get("effects") or {}).get("system_quest"))   # an answer to a System quest says its own sentence, whole (quests.system_apply), or nothing
+    text = result.get("system_quest") or "" if system_answer else _describe(action, actor, world, intent.target_id)
     cfg = content.config["relations"]
     if result["contest"] == "won":
         text += f". {contested_region.name} changed hands"
@@ -585,8 +586,9 @@ def _apply_action(intent: Intent, world: World, content, rng, n: int) -> bool:
         text += f", but the enchantment on {result['enchant_failed']} did not take and the coin is lost"
     if result.get("enhance_failed"):
         text += f", but the attempt on {result['enhance_failed']} failed and the coin is lost"
-    _event(world, n, "crime" if action.get("crime") else "action", text if text.endswith(".") else text + ".",  # (a rumour already ends its sentence)
-           actor=actor.id, action=intent.action_id)
+    if text:
+        _event(world, n, "crime" if action.get("crime") else "action", text if text.endswith(".") else text + ".",  # (a rumour already ends its sentence)
+               actor=actor.id, action=intent.action_id)
 
     if result["contest"] and isinstance(actor, NPC) and actor.faction and prior_owner:
         won = result["contest"] == "won"

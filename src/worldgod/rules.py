@@ -149,6 +149,13 @@ def requirements_met(action: dict, actor, world: World, target_id: str | None = 
             reason = quests.refusal(world, world.content, actor, effects["quest"], (world.choices or {}).get("quest"))
         if reason:
             return reason
+    if effects.get("system_quest"):  # an answer to a System quest (quests.py, T38): a player's character, and the one named quest, when there is one
+        from . import quests
+        reason = quests.system_gate(world, world.content, actor, effects["system_quest"])
+        if not reason and (world.choices or {}).get("quest"):
+            reason = quests.system_refusal(world, world.content, actor, effects["system_quest"], (world.choices or {}).get("quest"))
+        if reason:
+            return reason
     if effects.get("work"):  # odd jobs: the place hires, is open, the shift fits the day, and the employer can pay
         from .work import refusal
         employer = world.npcs.get(target_id)
@@ -804,6 +811,9 @@ def apply_effects(action: dict, actor, target_id: str | None, world: World, rng,
         elif key == "quest":  # the guild board's quests: take one, give one up, turn one in (quests.py)
             from . import quests
             result["quest"] = quests.apply(world, world.content, actor, value, (world.choices or {}).get("quest") or "")
+        elif key == "system_quest":  # accept, decline or give up a System quest (quests.py)
+            from . import quests
+            result["system_quest"] = quests.system_apply(world, world.content, actor, value, (world.choices or {}).get("quest") or "")
         elif key == "trade":  # a basket at a counter's Trade window: each line is done as its own per-item action would (trade.py)
             from . import trade
             result["traded"] = trade.apply(world, world.content, actor, value, target_id, (world.choices or {}).get("basket"))

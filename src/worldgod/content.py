@@ -39,6 +39,7 @@ class Content:
     places: dict | None = None                     # places.yaml: place kinds, homes, features and names (docs/LOCATION_MODEL.md); None if the file is absent
     gear: dict | None = None                       # gear.yaml: the item families, the armour weights and the legacy map (docs/EQUIPMENT_G11.md); None if the file is absent
     quests: dict | None = None                     # quests.yaml: the jobs the guild board posts for players (quests.py); None if the file is absent
+    system_quests: dict | None = None              # quests.yaml `system:`: the quests the System gives straight to a player's character (quests.py, T38); None or empty when there are none
     help: dict | None = None                       # help.yaml: the Help window's glossary, keys and guides, and a line for each group of actions (help.py); None if absent
 
 
@@ -46,7 +47,7 @@ def _known_effect(key: str) -> bool:
     return key in SIMPLE_EFFECTS or key in ("build_temple", "temple_damage", "recruit_commoner",
                                              "region_consume", "region_produce", "hatch", "lay_low",
                                              "forge", "brew", "equip", "sell_gear", "spend_mp", "change_class", "improve",
-                                             "earn", "levy", "loot", "trade_buy", "trade_sell", "travel", "ability_hit", "treasury_pay", "proclaim_heir", "enhance", "enchant", "trade", "recruit", "buy_essence", "buy_gear", "commission_gear", "finish_commission", "hand_over_gear", "quest", "collect_gear", "masterwork", "work", "hear_rumours", "buy_potion", "ask_about", "buy_lore", "read_lore", "equip_piece", "stow_piece", "lesson", "treat_wounds", "drink_potion", "rest", "rest_open", "sell_goods", "pray", "ask_along", "part_ways", "sign_on", "guild_rest", "buy_camp_kit", "hunt") \
+                                             "earn", "levy", "loot", "trade_buy", "trade_sell", "travel", "ability_hit", "treasury_pay", "proclaim_heir", "enhance", "enchant", "trade", "recruit", "buy_essence", "buy_gear", "commission_gear", "finish_commission", "hand_over_gear", "quest", "system_quest", "collect_gear", "masterwork", "work", "hear_rumours", "buy_potion", "ask_about", "buy_lore", "read_lore", "equip_piece", "stow_piece", "lesson", "treat_wounds", "drink_potion", "rest", "rest_open", "sell_goods", "pray", "ask_along", "part_ways", "sign_on", "guild_rest", "buy_camp_kit", "hunt") \
         or key.startswith(("target_stock_", "stock_"))
 
 
@@ -828,6 +829,7 @@ def parse_content(texts: dict[str, str]) -> Content:
         places=read("places.yaml") if texts.get("places.yaml") else None,
         help=read("help.yaml") if texts.get("help.yaml") else None,
         quests=(read("quests.yaml") or {}).get("quests") if texts.get("quests.yaml") else None,
+        system_quests=((read("quests.yaml") or {}).get("system") or None) if texts.get("quests.yaml") else None,
         gear=gear_vocabulary,
     )
     _families(content.classes, content.skills)

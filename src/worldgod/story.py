@@ -20,7 +20,7 @@ GROUPS = {      # the chips the Log offers: the kinds of event each holds
     "travel": {"move", "travel", "sleep", "enter"},
     "people": {"party", "recruit", "guild", "pick", "defection", "crime", "quest"},
     "money": {"deliver", "collect", "commission", "levy", "famine", "stipend"},
-    "system": {"level", "class", "rank", "skill", "offer", "goddess", "balance", "number"},
+    "system": {"level", "class", "rank", "skill", "offer", "goddess", "balance", "number", "system_quest"},
 }
 ACTION_GROUPS = {   # a plain "action" line is sorted by the group its action belongs to (actions.yaml)
     "work": "money", "craft": "money", "service": "money", "pack": "money", "scholar": "system",
@@ -32,6 +32,7 @@ ACTION_IDS = {      # and some actions belong elsewhere than their group says
     "ask_along": "people", "part_ways": "people", "sign_on_guild": "people", "ask_about": "people", "ask_rumours": "people",
     "read_notice_board": "people", "train_with": "system", "learn_class": "system", "pray": "system", "read_lore": "system",
     "hunt_wild": "fights", "rest_at_inn": "travel", "rest_at_guild": "travel", "treat_wounds": "travel", "drink_potion": "system",
+    "system_quest_accept": "system", "system_quest_decline": "system", "system_quest_abandon": "system", "system_quest_seen": "system",
 }
 
 

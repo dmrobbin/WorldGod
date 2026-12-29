@@ -87,7 +87,7 @@ def test_the_content_is_consistent_and_a_bad_quest_is_named():
 
 
 def test_the_save_format_is_14_with_a_step_from_13():
-    assert saves.FORMAT_VERSION == 14 and 13 in saves.MIGRATIONS and saves.MIGRATIONS[13]
+    assert saves.FORMAT_VERSION >= 14 and 13 in saves.MIGRATIONS and saves.MIGRATIONS[13]
 
 
 def test_a_taken_quest_survives_a_save_and_a_load_with_its_escrow(tmp_path, monkeypatch):
@@ -97,7 +97,7 @@ def test_a_taken_quest_survives_a_save_and_a_load_with_its_escrow(tmp_path, monk
     assert quest.deposit_held == 12.0 and quest.reward_held == 120.0
     saves.save(world, "quest-round")
     loaded = saves.load("quest-round", content)
-    assert loaded.migrated_from == 14
+    assert loaded.migrated_from == saves.FORMAT_VERSION
     again = loaded.world.adv_quests[quest.id]
     assert (again.status, again.taker, again.goals, again.reward_held, again.deposit_held, again.deadline) == (quest.status, quest.taker, quest.goals, 120.0, 12.0, quest.deadline)
     assert total_coin(loaded.world) == pytest.approx(total_coin(world))

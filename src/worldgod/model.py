@@ -568,8 +568,8 @@ class Quest:
     reward: dict = field(default_factory=dict)
     fail: dict = field(default_factory=dict)
     penalty: dict = field(default_factory=dict)
-    status: str = "offered"
-    taker: str = ""            # the character who took it
+    status: str = "offered"    # offered, active, done, failed, abandoned, or declined (a System offer the player turned down)
+    taker: str = ""            # the character who took it (for a System quest, the one it was given to, from the beat it is offered)
     posted: int = 0            # the beat the offer was posted (the start of its board period)
     accepted: int = -1
     deadline: int = -1         # the beat it fails if it is not turned in (accepted + deadline_beats), or -1
@@ -577,6 +577,8 @@ class Quest:
     reward_held: float = 0.0   # coin held in escrow for the reward (paid out on turning in, back to the payer on failing)
     deposit_held: float = 0.0  # coin the taker put down (back to them on turning in, to the payer on failing)
     note: str = ""             # why it failed or was given up, in words
+    source: str = "guild"      # "guild" (posted on a guild board) or "system" (given by the System straight to a player: quests.py, G14 T38). Plain defaults only: an older save's quest reads them as class attributes
+    seen: bool = True          # a System quest assigned with no choice (`mandatory`) is shown to the player until they acknowledge it; a guild quest is always seen
 
 
 @dataclass

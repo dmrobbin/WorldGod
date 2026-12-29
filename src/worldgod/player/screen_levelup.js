@@ -48,8 +48,8 @@
   function blocked() {
     const betweenRooms = WG.combatView && WG.combatView.kind === 'room';   // a room's question is up: no fight is playing and no recap is open
     if ((WG.combatActive || WG.skipBusy) && !betweenRooms) return true;   // (a run is a skip under way, and waits for the player at each question)
-    if (WG.pendingRunCard || (WG.state && WG.state.fall)) return true;   // a fall waiting on its answer comes first (screen_fall.js)
-    return ['runDialog', 'classDialog', 'loadDialog', 'fallDialog'].some(id => { const d = $(id); return d && d.open; });
+    if (WG.pendingRunCard || (WG.state && (WG.state.fall || WG.state.system_quest))) return true;   // a fall waiting on its answer comes first (screen_fall.js); so does a System notice (a quest that ended, an offer)
+    return ['runDialog', 'classDialog', 'loadDialog', 'fallDialog', 'sysQuestDialog'].some(id => { const d = $(id); return d && d.open; });
   }
   WG.tryLevelUp = function () {
     const r = WG.state && WG.state.level_up;

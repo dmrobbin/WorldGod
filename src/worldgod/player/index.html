@@ -578,7 +578,7 @@
         <div class="window cool"><div class="in">
           <h2 class="window-head" id="win-journal-quests-h" tabindex="-1">Quests</h2>
           <div class="window-body">
-            <p class="hint">The jobs you took from the guild board, with how far along each is, and the last few that ended. Quests are taken and turned in at the guild hall.</p>
+            <p class="hint">Your quests, with how far along each is, and the last few that ended. The System gives its quests to you; guild quests are taken and turned in at the guild hall.</p>
             <div id="journalQuests" aria-live="polite"><p class="hint">Loading...</p></div>
           </div>
         </div></div>
@@ -922,6 +922,13 @@
     <div class="level-foot"><button type="button" class="btn primary" id="levelContinue">Continue</button></div>
   </div></div>
 </dialog>
+<!-- The System quest notice (screen_systemquest.js): an offer to Accept or Decline, or a quest the System assigned, read from the server's record (state.system_quest); shown only when no fight, card or level-up has the player's attention. -->
+<dialog id="sysQuestDialog" class="class-dialog level-dialog" aria-labelledby="sysQuestTitle">
+  <div class="window hot"><div class="in level-in">
+    <div class="level-scroll" id="sysQuestBody" tabindex="0" role="region" aria-label="System quest"></div>
+    <div class="level-foot" id="sysQuestFoot"></div>
+  </div></div>
+</dialog>
 <!-- Quick search (screen_search.js): "/" or Ctrl+K. Places, actions and known routes; Enter goes or does it. -->
 <dialog id="searchDialog" class="class-dialog search-dialog" aria-labelledby="searchTitle">
   <div class="window cool"><div class="in">
@@ -992,6 +999,7 @@
 <script src="/play/screen_loot.js"></script>
 <script src="/play/screen_combat.js"></script>
 <script src="/play/screen_levelup.js"></script>
+<script src="/play/screen_systemquest.js"></script>
 <script src="/play/screen_fall.js"></script>
 <script src="/play/screen_search.js"></script>
 <script src="/play/main.js"></script>

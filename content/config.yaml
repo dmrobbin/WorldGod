@@ -1486,4 +1486,5 @@ quests:                   # the adventurers' guild board's jobs for players (que
   slots: 3                # how many quests the board of a guild shows a player of one rank at a time
   refresh_beats: 480      # the board's notices change this often (two days of 240 beats): a notice nobody took is taken down and others are posted, drawn from a stream of the board's own
   rank_window: 1          # a notice is shown to players of its rank and this many ranks above it
+  max_active: 3           # how many guild quests a character carries at once (the System's quests do not count)
   warn_deposit: "Giving up a quest with a deposit forfeits the deposit."

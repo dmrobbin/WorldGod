@@ -1225,6 +1225,59 @@ quest_turn_in:
   risk: 0.0
   effects:
     quest: turn_in
+# The System's quests (quests.py, content/quests.yaml `system:`): the System's notice sends these, from anywhere. They are unlisted: the lists do not show them.
+system_quest_accept:
+  group: service
+  verb: "Accept a System quest"
+  help: "Accept the quest the System offers you, or acknowledge one it has given you."
+  time: {kind: instant}
+  label: accepted a System quest
+  tags:
+  - knowledge
+  gains:
+    wealth: 0.0
+  risk: 0.0
+  effects:
+    system_quest: accept
+system_quest_decline:
+  group: service
+  verb: "Decline a System quest"
+  help: "Decline a quest the System offers you. It is free, and the offer does not come again."
+  time: {kind: instant}
+  label: declined a System quest
+  tags:
+  - knowledge
+  gains:
+    wealth: 0.0
+  risk: 0.0
+  effects:
+    system_quest: decline
+system_quest_abandon:
+  group: service
+  verb: "Give up a System quest"
+  help: "Give up a System quest you accepted. A fine, where the quest names one, is taken from your purse. A quest the System gave you with no choice cannot be given up."
+  time: {kind: instant}
+  label: gave up a System quest
+  tags:
+  - knowledge
+  gains:
+    wealth: 0.0
+  risk: 0.0
+  effects:
+    system_quest: abandon
+system_quest_seen:
+  group: service
+  verb: "Read the System's notice"
+  help: "Read a notice the System has sent: a quest it assigned you, or one you completed or failed. Nothing else changes."
+  time: {kind: instant}
+  label: read a System notice
+  tags:
+  - knowledge
+  gains:
+    wealth: 0.0
+  risk: 0.0
+  effects:
+    system_quest: seen
 ask_about:                    # a player's way to learn of a place from someone who lives here (lore.py): they name the nearest one you have not heard of
   group: service
   verb: "Ask {target} about the land"

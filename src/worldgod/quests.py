@@ -14,6 +14,13 @@ whole escrow goes to the taker; lost, it goes back to the payer, and a fine is p
 The reward is paid when the quest is turned in at the board, not when its goals are met: a delivery is only handed over there, the guild checks the work there, and one place to be paid keeps
 a player from losing a reward to a stray beat. The escrow means the guild can always pay what it posted.
 
+System quests (T38). The System gives a quest straight to a player's character, with no board: content/quests.yaml `system:`. It has the same core (name, text, goals, reward, optional
+fail and penalty) and the same goal kinds and hooks, and a trigger (`when`, a list of named checks that must all hold: CHECKS). When the trigger first holds, `sweep` (once a beat, players only,
+no world RNG) offers it: stored in `World.adv_quests` with status "offered" (so a reload keeps it, and several wait in a queue) and the player Accepts or Declines (Declining is free and the offer is gone for good),
+or, `mandatory`, it is assigned at once as an active quest with nothing to decline or give up, and shown until the player acknowledges it. There is no turn-in: when every goal is met it completes on the spot and
+pays. The reward is a table of kinds (REWARDS: coin, xp, item; one function each to add another). System coin is minted (`money.mint`, recorded as "system quest reward"), and a fine is burned from the purse
+(`money.burn`, at most what they carry): the System has no purse, so nothing is escrowed. A System quest does not count toward `max_active`, and a world with no player never reaches any of it.
+
 Progress is a small hook for each kind of goal (a kill in a hunt or a labyrinth fight, a dungeon cleared, arriving at a place); `sweep` runs once a beat while any quest is taken (reach goals,
 deadlines, a character who has fallen). A delivery is counted from what the character carries when the board is read and taken when the quest is turned in.
 """
@@ -26,7 +33,9 @@ from .model import Event, Quest
 
 KINDS = ("kill", "clear", "deliver", "reach")
 OPS = ("accept", "abandon", "turn_in")
-UNLISTED = frozenset({"quest_accept", "quest_abandon", "quest_turn_in"})   # the menu marks these `unlisted`: the lists show the one Quest board row, and the window sends them
+SYSTEM_OPS = ("accept", "decline", "abandon", "seen")
+SYSTEM_ACTIONS = ("system_quest_accept", "system_quest_decline", "system_quest_abandon", "system_quest_seen")
+UNLISTED = frozenset({"quest_accept", "quest_abandon", "quest_turn_in", *SYSTEM_ACTIONS})   # the menu marks these `unlisted`: the lists show the one Quest board row, and the windows send them
 PAYERS = ("guild", "region")
 CONDITIONS = ("wiped",)
 RECENT = 5   # how many closed quests the window keeps showing
@@ -42,54 +51,81 @@ def templates(content) -> dict:
 
 # --- the content check -----------------------------------------------------------------------------------------------------------------------------
 
+def _goal_problems(content, who: str, goals) -> list[str]:
+    """What is wrong with the goals of one quest (a guild quest or a System quest: the kinds are the same)."""
+    out = []
+    letters = ranks.letters(content)
+    markets = content.config.get("market", {}).get("base_prices", {})
+    categories = content.config.get("gear", {}).get("categories", {})
+    place_kinds = (content.places or {}).get("kinds", {})
+    if not goals or not isinstance(goals, list):
+        return [f"{who}: needs at least one goal"]
+    for goal in goals:
+        kind = goal.get("kind")
+        if kind not in KINDS:
+            out.append(f"{who}: goal kind {kind!r} is not one of {', '.join(KINDS)}")
+            continue
+        if not isinstance(goal.get("need"), int) or goal["need"] < 1:
+            out.append(f"{who}: a {kind} goal needs a whole number `need` of at least 1")
+        if kind == "kill" and goal.get("line") not in content.monsters:
+            out.append(f"{who}: kill goal names the line {goal.get('line')!r}, which is not a monster line")
+        if kind == "clear" and goal.get("rank") not in letters:
+            out.append(f"{who}: clear goal names the rank {goal.get('rank')!r}")
+        if kind == "deliver" and not (goal.get("item") in markets) ^ (goal.get("gear") in categories):
+            out.append(f"{who}: a deliver goal names one material the market trades in (item) or one category of gear (gear)")
+        if kind == "reach":
+            # with the location model dormant (no places.yaml, or switched off) there are no kinds of place to check against, as places_problems checks nothing then
+            named = bool(goal.get("place_kind")) if not placebuild.enabled(content) else goal.get("place_kind") in place_kinds
+            if not ((goal.get("region") == "away") ^ named):
+                out.append(f"{who}: a reach goal names `region: away` or a `place_kind` that exists")
+    return out
+
+
+def _fail_problems(who: str, fail) -> list[str]:
+    out = []
+    fail = fail or {}
+    for key in fail:
+        if key not in ("deadline_beats", "condition"):
+            out.append(f"{who}: fail has no {key!r}")
+    if "deadline_beats" in fail and (not isinstance(fail["deadline_beats"], int) or fail["deadline_beats"] < 1):
+        out.append(f"{who}: deadline_beats must be a whole number of beats")
+    if "condition" in fail and fail["condition"] not in CONDITIONS:
+        out.append(f"{who}: the failure condition {fail['condition']!r} must be one of {', '.join(CONDITIONS)}")
+    return out
+
+
+def _words_problems(who: str, spec: dict) -> list[str]:
+    if "blow" in f"{spec.get('name', '')} {spec.get('text', '')}".lower().replace("blows", "blow"):
+        return [f"{who}: says \"blow\": the words are attack and hit"]
+    return []
+
+
 def problems(content) -> list[str]:
-    """What is wrong with content/quests.yaml and config quests, as readable lines. Content with no quests.yaml asks nothing."""
+    """What is wrong with content/quests.yaml (the guild board's `quests:` and the System's `system:`) and config quests, as readable lines. Content with no quests.yaml asks nothing;
+    a `system:` section may be empty."""
     quests = getattr(content, "quests", None)
-    if quests is None:
+    system = getattr(content, "system_quests", None)
+    if quests is None and not system:
         return []
     out = []
     letters = ranks.letters(content)
     conf = cfg(content)
-    for key in ("slots", "refresh_beats", "rank_window"):
+    for key in ("slots", "refresh_beats", "rank_window", "max_active"):
         if not isinstance(conf.get(key), int) or conf[key] < (0 if key == "rank_window" else 1):
             out.append(f"config quests.{key}: needs a whole number")
-    for aid in ("quest_board", "quest_accept", "quest_abandon", "quest_turn_in"):
-        if aid not in content.actions:
+    for aid in ("quest_board", "quest_accept", "quest_abandon", "quest_turn_in", *SYSTEM_ACTIONS):
+        if aid not in content.actions and (aid not in SYSTEM_ACTIONS or system):
             out.append(f"quests: the action {aid} is missing")
     markets = content.config.get("market", {}).get("base_prices", {})
-    categories = content.config.get("gear", {}).get("categories", {})
-    place_kinds = (content.places or {}).get("kinds", {})
-    for qid, spec in sorted(quests.items()):
+    for qid, spec in sorted((quests or {}).items()):
         who = f"quest {qid}"
         if spec.get("rank") not in letters:
             out.append(f"{who}: rank {spec.get('rank')!r} is not a rank")
         for key in ("name", "text"):
             if not isinstance(spec.get(key), str) or not spec[key].strip():
                 out.append(f"{who}: needs a {key}")
-        if "blow" in f"{spec.get('name', '')} {spec.get('text', '')}".lower().replace("blows", "blow"):
-            out.append(f"{who}: says \"blow\": the words are attack and hit")
-        goals = spec.get("goals")
-        if not goals or not isinstance(goals, list):
-            out.append(f"{who}: needs at least one goal")
-            goals = []
-        for goal in goals:
-            kind = goal.get("kind")
-            if kind not in KINDS:
-                out.append(f"{who}: goal kind {kind!r} is not one of {', '.join(KINDS)}")
-                continue
-            if not isinstance(goal.get("need"), int) or goal["need"] < 1:
-                out.append(f"{who}: a {kind} goal needs a whole number `need` of at least 1")
-            if kind == "kill" and goal.get("line") not in content.monsters:
-                out.append(f"{who}: kill goal names the line {goal.get('line')!r}, which is not a monster line")
-            if kind == "clear" and goal.get("rank") not in letters:
-                out.append(f"{who}: clear goal names the rank {goal.get('rank')!r}")
-            if kind == "deliver" and not (goal.get("item") in markets) ^ (goal.get("gear") in categories):
-                out.append(f"{who}: a deliver goal names one material the market trades in (item) or one category of gear (gear)")
-            if kind == "reach":
-                # with the location model dormant (no places.yaml, or switched off) there are no kinds of place to check against, as places_problems checks nothing then
-                named = bool(goal.get("place_kind")) if not placebuild.enabled(content) else goal.get("place_kind") in place_kinds
-                if not ((goal.get("region") == "away") ^ named):
-                    out.append(f"{who}: a reach goal names `region: away` or a `place_kind` that exists")
+        out.extend(_words_problems(who, spec))
+        out.extend(_goal_problems(content, who, spec.get("goals")))
         reward = spec.get("reward") or {}
         if not isinstance(reward.get("coin"), (int, float)) or reward["coin"] < 0:
             out.append(f"{who}: the reward needs a coin sum (0 or more)")
@@ -98,18 +134,12 @@ def problems(content) -> list[str]:
         for item in (reward.get("item") or {}):
             if item not in markets:
                 out.append(f"{who}: the reward item {item!r} is not a material")
-        fail = spec.get("fail") or {}
-        for key in fail:
-            if key not in ("deadline_beats", "condition"):
-                out.append(f"{who}: fail has no {key!r}")
-        if "deadline_beats" in fail and (not isinstance(fail["deadline_beats"], int) or fail["deadline_beats"] < 1):
-            out.append(f"{who}: deadline_beats must be a whole number of beats")
-        if "condition" in fail and fail["condition"] not in CONDITIONS:
-            out.append(f"{who}: the failure condition {fail['condition']!r} must be one of {', '.join(CONDITIONS)}")
+        out.extend(_fail_problems(who, spec.get("fail")))
         penalty = spec.get("penalty") or {}
         for key in penalty:
             if key not in ("deposit", "coin"):
                 out.append(f"{who}: penalty has no {key!r}")
+    out.extend(system_problems(content, system or {}))
     return out
 
 
@@ -160,7 +190,7 @@ def span(beats: int, content) -> str:
 
 def _make(world, content, guild, tid: str, offer_id: str, posted: int) -> Quest:
     spec = templates(content)[tid]
-    goals = [{"kind": g["kind"], "params": {k: v for k, v in g.items() if k not in ("kind", "need")}, "need": int(g["need"]), "have": 0} for g in spec["goals"]]
+    goals = _goals_of(spec)
     reward = {"coin": float(spec["reward"].get("coin", 0)), "payer": spec["reward"].get("payer", "guild")}
     for key in ("xp", "item"):
         if spec["reward"].get(key):
@@ -209,9 +239,9 @@ def _can_pay(world, quest: Quest) -> bool:
     return _balance(world, _payer(world, quest.region, quest.reward["payer"])) + 1e-9 >= quest.reward["coin"]
 
 
-def mine(world, person, *statuses) -> list[Quest]:
-    """The quests this character took, oldest first, with one of the given statuses (any, when none are given)."""
-    found = [q for q in world.adv_quests.values() if q.taker == person.id and (not statuses or q.status in statuses)]
+def mine(world, person, *statuses, source: str | None = "guild") -> list[Quest]:
+    """The quests this character took, oldest first, with one of the given statuses (any, when none are given). Guild quests by default; `source="system"` or `None` (both) for the others."""
+    found = [q for q in world.adv_quests.values() if q.taker == person.id and (source is None or q.source == source) and (not statuses or q.status in statuses)]
     return sorted(found, key=lambda q: (q.accepted, q.id))
 
 
@@ -276,32 +306,36 @@ def goals_met(world, content, person, quest: Quest) -> bool:
 # --- rows for the window ---------------------------------------------------------------------------------------------------------------------------
 
 def _reward_words(content, reward: dict) -> list[str]:
-    from .money import coins
+    """What a reward is made of, in words, in the order of the table of kinds (REWARDS)."""
     out = []
-    if reward.get("coin"):
-        out.append(f"{coins(reward['coin'])} coin")
-    if reward.get("xp"):
-        out.append(f"{round(reward['xp'])} experience")
-    for item, n in sorted((reward.get("item") or {}).items()):
-        out.append(f"{n} {_plain(item)}")
+    for kind, entry in REWARDS.items():
+        if reward.get(kind):
+            out.extend(entry["words"](reward[kind]))
     return out
 
 
 def _payer_label(world, content, quest: Quest) -> str:
+    if quest.source == "system":
+        return "the System"
     return "the guild" if quest.reward["payer"] == "guild" else "the realm's treasury"
+
+
+def _spec(content, quest: Quest) -> dict:
+    return (system_templates(content) if quest.source == "system" else templates(content)).get(quest.template) or {}
 
 
 def row(world, content, person, quest: Quest) -> dict:
     """One quest as the page shows it: {"id", "name", "text", "status", "goals", "reward", "deadline", "deposit", "fine", "condition", "ready", "why_not", ...}. Reads only."""
     from .money import coins
-    spec = templates(content).get(quest.template) or {}
+    spec = _spec(content, quest)
     goals = []
     for g in quest.goals:
         have = have_of(world, content, person, quest, g)
         goals.append({"kind": g["kind"], "text": goal_text(world, content, g), "need": g["need"], "have": have, "done": have >= g["need"]})
     deposit, fine = float(quest.penalty.get("deposit", 0.0)), float(quest.penalty.get("coin", 0.0))
     out = {"id": quest.id, "name": quest.name, "text": spec.get("text", ""), "status": quest.status, "rank": spec.get("rank", ""), "goals": goals,
-           "reward": {"coin": quest.reward["coin"], "xp": quest.reward.get("xp", 0.0), "items": dict(quest.reward.get("item") or {}), "words": _reward_words(content, quest.reward),
+           "source": quest.source, "mandatory": bool(spec.get("mandatory")), "seen": quest.seen,
+           "reward": {"coin": quest.reward.get("coin", 0.0), "xp": quest.reward.get("xp", 0.0), "items": dict(quest.reward.get("item") or {}), "words": _reward_words(content, quest.reward),
                       "payer": _payer_label(world, content, quest)},
            "deposit": deposit, "fine": fine, "condition": quest.fail.get("condition", ""),
            "condition_text": "Fails if your party is wiped out in a dungeon." if quest.fail.get("condition") == "wiped" else "",
@@ -318,6 +352,8 @@ def row(world, content, person, quest: Quest) -> dict:
 def _penalty_text(quest: Quest) -> str:
     from .money import coins
     bits = []
+    if quest.source == "system":
+        return f"Failing costs a fine of {coins(quest.penalty['coin'])} coin, at most what you carry." if quest.penalty.get("coin") else ""
     if quest.penalty.get("deposit"):
         bits.append(f"you put down a deposit of {coins(quest.penalty['deposit'])} coin, which you get back when you turn it in and lose if you fail or give up")
     if quest.penalty.get("coin"):
@@ -366,7 +402,7 @@ def refusal(world, content, person, op: str, quest_id: str) -> str:
         quest = next((q for q in offers(world, content, person) if q.id == quest_id), None)
         if quest is None:
             return "that quest is not on the board"
-        if len(mine(world, person, "active")) >= cfg(content).get("max_active", 3):
+        if len(mine(world, person, "active")) >= cfg(content).get("max_active", 3):   # (guild quests only: a System quest does not count)
             return f"you already carry {cfg(content).get('max_active', 3)} quests"
         if any(q.template == quest.template for q in mine(world, person, "active")):
             return "you already have that quest"
@@ -376,7 +412,7 @@ def refusal(world, content, person, op: str, quest_id: str) -> str:
         if person.wealth + 1e-9 < deposit:
             return f"the deposit is {coins(deposit)} coin and you carry {coins(person.wealth)}"
         return ""
-    if stored is None or stored.taker != person.id or stored.status != "active":
+    if stored is None or stored.taker != person.id or stored.status != "active" or stored.source != "guild":
         return "that is not one of your active quests"
     if op == "turn_in":
         if person.region != stored.region:
@@ -387,8 +423,10 @@ def refusal(world, content, person, op: str, quest_id: str) -> str:
     return ""
 
 
-def _event(world, person, text: str) -> None:
-    world.events.append(Event(cycle=world.cycle, kind="quest", text=text, actor=person.id if person is not None else None))
+def _event(world, person, text: str, quest: Quest | None = None) -> None:
+    """A story line for the character: "quest" for a guild quest (the people group), "system_quest" for a System quest (the system group)."""
+    kind = "system_quest" if quest is not None and quest.source == "system" else "quest"
+    world.events.append(Event(cycle=world.cycle, kind=kind, text=text, actor=person.id if person is not None else None))
 
 
 def _hold(world, account, quest: Quest, amount: float, reason: str) -> None:
@@ -481,6 +519,8 @@ def _take(world, content, person, quest: Quest, goal: dict) -> None:
 def _close(world, content, person, quest: Quest, status: str, why: str) -> str:
     """A quest ends badly (failed, or given up): the reward goes back to the payer, the deposit is lost to it, and a fine is paid to it from the taker's purse (what they have, at most)."""
     from .money import coins, person_account, transfer
+    if quest.source == "system":
+        return _close_system(world, content, person, quest, status, why)
     payer = _payer(world, quest.region, quest.reward["payer"])
     reward, deposit = quest.reward_held, quest.deposit_held
     _release(world, quest, payer, reward, deposit, f"{quest.name} {status}")
@@ -510,11 +550,14 @@ def _progress(world, content, person, quest: Quest, goal: dict, add: int) -> Non
         return
     text = goal_text(world, content, goal)
     if goal["have"] >= goal["need"]:
-        _event(world, person, f"{quest.name}: done ({_low(text)}).")
+        _event(world, person, f"{quest.name}: done ({_low(text)}).", quest)
     else:
-        _event(world, person, f"{quest.name}: {goal['have']} of {goal['need']} ({_low(text)}).")
+        _event(world, person, f"{quest.name}: {goal['have']} of {goal['need']} ({_low(text)}).", quest)
     if goal["have"] >= goal["need"] and all(have_of(world, content, person, quest, g) >= g["need"] for g in quest.goals):
-        _event(world, person, f"{quest.name} is ready to turn in at the guild board in {_region_name(world, quest.region)}.")
+        if quest.source == "system":
+            _complete_system(world, content, person, quest)   # no turn-in: the System pays on the spot
+        else:
+            _event(world, person, f"{quest.name} is ready to turn in at the guild board in {_region_name(world, quest.region)}.")
 
 
 def _region_name(world, region_id: str) -> str:
@@ -562,7 +605,10 @@ def _reached(world, content, person, goal: dict, quest: Quest) -> bool:
 
 
 def sweep(world, content, beat: int) -> None:
-    """Once a beat while any quest is taken: reach goals, deadlines, and a character who is gone. No randomness; reads and writes only the quest store, the escrow and the payer."""
+    """Once a beat while any quest is taken or the System has quests to give: the System's offers, reach goals, a System quest whose goals are met, deadlines, and a character who is gone.
+    No randomness; reads and writes only the quest store, the escrow and the payer (and, for a System quest, the character's purse and pack)."""
+    if system_templates(content):
+        system_offers(world, content, beat)
     for quest in sorted((q for q in world.adv_quests.values() if q.status == "active"), key=lambda q: q.id):
         person = world.npcs.get(quest.taker)
         if person is None:
@@ -571,6 +617,11 @@ def sweep(world, content, beat: int) -> None:
         for goal in quest.goals:
             if goal["kind"] == "reach" and goal["have"] < goal["need"] and _reached(world, content, person, goal, quest):
                 _progress(world, content, person, quest, goal, 1)
+        if quest.status != "active":
+            continue
+        if quest.source == "system" and goals_met(world, content, person, quest):
+            _complete_system(world, content, person, quest)   # (a delivery is counted from the pack: it is met when the pack holds it)
+            continue
         if quest.deadline >= 0 and beat >= quest.deadline:
             _fail(world, content, person, quest, "the time ran out")
 
@@ -578,7 +629,7 @@ def sweep(world, content, beat: int) -> None:
 def _fail(world, content, person, quest: Quest, why: str) -> None:
     detail = _close(world, content, person, quest, "failed", why)
     if person is not None:
-        _event(world, person, f"Quest failed: {quest.name}, because {why}{detail}.")
+        _event(world, person, f"{'System quest' if quest.source == 'system' else 'Quest'} failed: {quest.name}, because {why}{detail}.", quest)
 
 
 # --- the journal and the goal line ---------------------------------------------------------------------------------------------------------------------
@@ -587,7 +638,10 @@ def journal_rows(world, content, person) -> list[dict]:
     """The Journal's Quests section: the active quests with their progress, then the last few that ended."""
     if not world.adv_quests:
         return []
-    return [row(world, content, person, q) for q in mine(world, person, "active")] + [row(world, content, person, q) for q in list(reversed(mine(world, person, "done", "failed", "abandoned")))[:RECENT]]
+    active = mine(world, person, "active", source=None)
+    active.sort(key=lambda q: (q.source != "system", q.accepted, q.id))   # the System's first, then the guild's: the page keeps them apart
+    ended = list(reversed(mine(world, person, "done", "failed", "abandoned", source=None)))[:RECENT]   # (a declined offer is not shown: it never began)
+    return [row(world, content, person, q) for q in active] + [row(world, content, person, q) for q in ended]
 
 
 def goal_lines(world, content, person) -> list[dict]:
@@ -596,8 +650,11 @@ def goal_lines(world, content, person) -> list[dict]:
     if not world.adv_quests:
         return []
     out = []
-    for quest in sorted(mine(world, person, "active"), key=lambda q: (not goals_met(world, content, person, q), q.deadline if q.deadline >= 0 else 1 << 30, q.id)):
+    for quest in sorted(mine(world, person, "active", source=None), key=lambda q: (q.source != "system" and not goals_met(world, content, person, q), q.deadline if q.deadline >= 0 else 1 << 30, q.id)):
         done = goals_met(world, content, person, quest)
+        tag = "System" if quest.source == "system" else ""
+        if done and quest.source == "system":
+            continue   # it completes on the next beat
         if done:
             where = world.places.get(person.place)
             if where is not None and where.kind == "guild_hall" and person.region == quest.region:
@@ -614,5 +671,398 @@ def goal_lines(world, content, person) -> list[dict]:
             step = None
         elif todo["kind"] == "reach" and todo["params"].get("place_kind"):
             step = refusals.step_to(world, content, person, {todo["params"]["place_kind"]}, f"Go to a {todo['params']['place_kind'].replace('_', ' ')}")
-        out.append({"id": f"quest:{quest.id}", "text": text, "step": step})
+        out.append({"id": f"quest:{quest.id}", "text": text, "step": step, **({"tag": tag} if tag else {})})   # (a System quest's line carries its tag)
     return out
+
+
+# --- System quests (T38) ------------------------------------------------------------------------------------------------------------------------------
+
+def system_templates(content) -> dict:
+    return getattr(content, "system_quests", None) or {}
+
+
+def _count_check(minimum: int = 1):
+    def check(content, arg) -> str:
+        return "" if isinstance(arg, int) and not isinstance(arg, bool) and arg >= minimum else f"needs a whole number, {minimum} or more, not {arg!r}"
+    return check
+
+
+def _rank_check(content, arg) -> str:
+    return "" if arg in ranks.letters(content) else f"{arg!r} is not a rank"
+
+
+def _class_check(content, arg) -> str:
+    return "" if arg in content.classes else f"{arg!r} is not a class"
+
+
+def _flag_check(content, arg) -> str:
+    return "" if isinstance(arg, bool) else f"needs true or false, not {arg!r}"
+
+
+def _done_check(content, arg) -> str:
+    return "" if arg in system_templates(content) else f"{arg!r} is not a System quest"
+
+
+def _c_level(world, content, person, arg) -> bool:
+    return person.level >= arg
+
+
+def _c_rank(world, content, person, arg) -> bool:
+    return ranks.index(content, person.rank) >= ranks.index(content, arg)
+
+
+def _c_class(world, content, person, arg) -> bool:
+    return person.cls == arg
+
+
+def _c_signed_on(world, content, person, arg) -> bool:
+    return counter.signed_on(person) == bool(arg)
+
+
+def _c_day(world, content, person, arg) -> bool:
+    return world.cycle // _beats_per_day(content) + 1 >= arg   # the page counts days from 1
+
+
+def _c_quest_done(world, content, person, arg) -> bool:
+    return any(q.source == "system" and q.taker == person.id and q.template == arg and q.status == "done" for q in world.adv_quests.values())
+
+
+def _c_cleared(world, content, person, arg) -> bool:
+    # `clears` is the count toward the next rank and starts again at each promotion, so the total is the ranks climbed times what each costs, and the clears since
+    return ranks.index(content, person.rank) * content.config["ranks"]["clears_to_promote"] + person.clears >= arg
+
+
+# A trigger kind is one function (world, content, person, argument -> bool) and one validation (content, argument -> "" or what is wrong): add it here and it can be written in `when`.
+CHECKS = {
+    "level_at_least": (_c_level, _count_check(1)),
+    "rank_at_least": (_c_rank, _rank_check),
+    "class_is": (_c_class, _class_check),
+    "signed_on": (_c_signed_on, _flag_check),
+    "day_at_least": (_c_day, _count_check(1)),
+    "quest_done": (_c_quest_done, _done_check),
+    "dungeons_cleared_at_least": (_c_cleared, _count_check(1)),
+}
+
+
+def _w_coin(value) -> list[str]:
+    from .money import coins
+    return [f"{coins(value)} coin"]
+
+
+def _w_xp(value) -> list[str]:
+    return [f"{round(value)} experience"]
+
+
+def _w_item(value) -> list[str]:
+    return [f"{n} {_plain(item)}" for item, n in sorted(value.items())]
+
+
+def _p_coin(world, content, person, quest: Quest, value) -> None:
+    """System coin is minted: the System has no purse. It is in the ledger as "system quest reward" and in `world.coin_minted`, so the books still balance."""
+    from .money import mint, person_account
+    mint(world, person_account(world, person), float(value), f"system quest reward: {quest.name}")
+
+
+def _p_xp(world, content, person, quest: Quest, value) -> None:
+    from .cycle import queue_xp
+    queue_xp(world, content, person.id, float(value))
+
+
+def _p_item(world, content, person, quest: Quest, value) -> None:
+    for item, n in sorted(value.items()):
+        person.inventory[item] = person.inventory.get(item, 0.0) + n   # (materials are not ledgered)
+
+
+def _v_coin(content, value) -> str:
+    return "" if isinstance(value, (int, float)) and not isinstance(value, bool) and value > 0 else "needs a coin sum above 0"
+
+
+def _v_xp(content, value) -> str:
+    return "" if isinstance(value, (int, float)) and not isinstance(value, bool) and value > 0 else "needs an experience sum above 0"
+
+
+def _v_item(content, value) -> str:
+    markets = content.config.get("market", {}).get("base_prices", {})
+    if not isinstance(value, dict) or not value:
+        return "needs {material: how many}"
+    bad = [i for i, n in value.items() if i not in markets or not isinstance(n, int) or n < 1]
+    return f"{', '.join(map(str, bad))} must be materials with a whole number" if bad else ""
+
+
+# The kinds of reward, in the order they are told. A new kind (a skill, stat points, a title) is one entry: its words, how it is paid, and its validation.
+REWARDS = {
+    "coin": {"words": _w_coin, "pay": _p_coin, "check": _v_coin},
+    "xp": {"words": _w_xp, "pay": _p_xp, "check": _v_xp},
+    "item": {"words": _w_item, "pay": _p_item, "check": _v_item},
+}
+SYSTEM_KEYS = ("name", "text", "when", "goals", "reward", "fail", "penalty", "mandatory", "repeat_beats", "monster")
+
+
+def system_problems(content, system: dict) -> list[str]:
+    """What is wrong with the `system:` quests of content/quests.yaml. An empty section asks nothing."""
+    out = []
+    for qid, spec in sorted(system.items()):
+        who = f"system quest {qid}"
+        if not isinstance(qid, str) or not qid or ":" in qid:
+            out.append(f"{who}: the id must be a word without a colon")
+        if not isinstance(spec, dict):
+            out.append(f"{who}: must be a mapping")
+            continue
+        for key in spec:
+            if key not in SYSTEM_KEYS:
+                out.append(f"{who}: has no {key!r} (it can have {', '.join(SYSTEM_KEYS)})")
+        for key in ("name", "text"):
+            if not isinstance(spec.get(key), str) or not spec[key].strip():
+                out.append(f"{who}: needs a {key}")
+        out.extend(_words_problems(who, spec))
+        when = spec.get("when")
+        if not isinstance(when, list) or not when:
+            out.append(f"{who}: needs `when`, a list of triggers that must all hold ({', '.join(CHECKS)})")
+            when = []
+        for cond in when:
+            if not isinstance(cond, dict) or len(cond) != 1:
+                out.append(f"{who}: each trigger is one name and its value, like `- level_at_least: 5`")
+                continue
+            (name, arg), = cond.items()
+            if name not in CHECKS:
+                out.append(f"{who}: the trigger {name!r} must be one of {', '.join(CHECKS)}")
+                continue
+            if name == "quest_done" and arg == qid:
+                out.append(f"{who}: a quest cannot wait on itself")
+            why = CHECKS[name][1](content, arg)
+            if why:
+                out.append(f"{who}: trigger {name} {why}")
+        out.extend(_goal_problems(content, who, spec.get("goals")))
+        reward = spec.get("reward")
+        if not isinstance(reward, dict) or not reward:
+            out.append(f"{who}: needs a reward ({', '.join(REWARDS)})")
+            reward = {}
+        for kind, value in reward.items():
+            if kind not in REWARDS:
+                out.append(f"{who}: the reward kind {kind!r} must be one of {', '.join(REWARDS)}")
+                continue
+            why = REWARDS[kind]["check"](content, value)
+            if why:
+                out.append(f"{who}: reward {kind} {why}")
+        out.extend(_fail_problems(who, spec.get("fail")))
+        penalty = spec.get("penalty") or {}
+        if not isinstance(penalty, dict):
+            out.append(f"{who}: penalty must be a mapping")
+            penalty = {}
+        for key, value in penalty.items():
+            if key == "deposit":
+                out.append(f"{who}: a System quest takes no deposit (the System has no purse to hold it): use a coin fine")
+            elif key != "coin":
+                out.append(f"{who}: penalty has no {key!r}")
+            elif not isinstance(value, (int, float)) or isinstance(value, bool) or value <= 0:
+                out.append(f"{who}: the penalty coin needs a sum above 0")
+        for key in ("mandatory", "monster"):
+            if key in spec and not isinstance(spec[key], bool):
+                out.append(f"{who}: {key} needs true or false")
+        if "repeat_beats" in spec and (not isinstance(spec["repeat_beats"], int) or isinstance(spec["repeat_beats"], bool) or spec["repeat_beats"] < 1):
+            out.append(f"{who}: repeat_beats must be a whole number of beats")
+    return out
+
+
+def _goals_of(spec: dict) -> list[dict]:
+    return [{"kind": g["kind"], "params": {k: v for k, v in g.items() if k not in ("kind", "need")}, "need": int(g["need"]), "have": 0} for g in spec["goals"]]
+
+
+def _make_system(world, content, person, tid: str, n: int, beat: int) -> Quest:
+    spec = system_templates(content)[tid]
+    reward = {kind: (dict(value) if isinstance(value, dict) else float(value) if isinstance(value, (int, float)) else value) for kind, value in spec["reward"].items()}
+    penalty = {"coin": float(spec["penalty"]["coin"])} if (spec.get("penalty") or {}).get("coin") else {}
+    return Quest(id=f"system:{tid}:{person.id}:{n}", name=spec["name"], template=tid, giver="system", region=person.region, goals=_goals_of(spec), reward=reward,
+                 fail=dict(spec.get("fail") or {}), penalty=penalty, status="offered", taker=person.id, posted=beat, source="system")
+
+
+def _activate(world, content, person, quest: Quest, beat: int) -> None:
+    quest.status, quest.accepted, quest.region = "active", beat, person.region   # (a reach goal "away" is measured from where it began)
+    if quest.fail.get("deadline_beats"):
+        quest.deadline = beat + int(quest.fail["deadline_beats"])
+
+
+def _system_due(world, content, person, tid: str, spec: dict, beat: int) -> int | None:
+    """The number of this quest's next record for this character (0 the first time), or None when the System does not give it now: it is already theirs or waiting, they turned it down,
+    it was given once and does not repeat (or not yet), it is for a monster and they are not, or a trigger does not hold."""
+    from . import monster_player
+    if monster_player.is_monster(person) and not spec.get("monster"):
+        return None
+    history = [q for q in world.adv_quests.values() if q.source == "system" and q.taker == person.id and q.template == tid]
+    if any(q.status in ("offered", "active", "declined") for q in history):
+        return None
+    if history and (not spec.get("repeat_beats") or beat < max(q.closed for q in history) + int(spec["repeat_beats"])):
+        return None
+    for cond in spec["when"]:
+        (name, arg), = cond.items()
+        if not CHECKS[name][0](world, content, person, arg):
+            return None
+    return len(history)
+
+
+def offer_for(world, content, person, beat: int | None = None) -> int:
+    """Give a player's character the System quests whose triggers hold now: an offer, or (mandatory) an assigned quest. Returns how many. Players only; no randomness."""
+    if not getattr(person, "controlled_by", "") or person.id not in world.npcs:
+        return 0
+    beat = world.cycle if beat is None else beat
+    given = 0
+    for tid, spec in sorted(system_templates(content).items()):
+        n = _system_due(world, content, person, tid, spec, beat)
+        if n is None:
+            continue
+        quest = _make_system(world, content, person, tid, n, beat)
+        world.adv_quests[quest.id] = quest
+        given += 1
+        goals = "; ".join(_low(goal_text(world, content, g)) for g in quest.goals)
+        if spec.get("mandatory"):
+            _activate(world, content, person, quest, beat)
+            quest.seen = False
+            _event(world, person, f"The System gave {person.name} a quest: {quest.name}, {goals}.", quest)
+        else:
+            _event(world, person, f"The System offered {person.name} a quest: {quest.name}, {goals}.", quest)
+    return given
+
+
+def system_offers(world, content, beat: int) -> None:
+    for person in sorted((p for p in world.npcs.values() if p.controlled_by), key=lambda p: p.id):
+        offer_for(world, content, person, beat)
+
+
+def _handed_over(content, quest: Quest) -> list[str]:
+    """What a System quest took from the pack when it completed ("5 iron", "1 dagger"), for the completion notice."""
+    from .gear import category_info
+    out = []
+    for g in quest.goals:
+        if g["kind"] != "deliver":
+            continue
+        p = g["params"]
+        out.append(f"{g['need']} {_plain(p['item'])}" if "item" in p else f"{g['need']} {_plain(category_info(content, p['gear']).get('label') or p['gear']).lower()}")
+    return out
+
+
+def _unread(q: Quest) -> bool:
+    """A System quest the player has not yet been shown: an offer waiting for an answer, a quest assigned with no choice, or one that ended (done, failed) that they have not read."""
+    return q.status == "offered" or (q.status in ("active", "done", "failed") and not q.seen)
+
+
+def notice(world, content, person) -> dict | None:
+    """The System notice the page shows the player now, or None: the oldest of what waits, in the order it happened (an offer, a quest assigned with no choice, a quest completed, a quest failed),
+    with how many wait behind it. A completed or failed one carries what it paid or cost. Reads only."""
+    if not world.adv_quests or not getattr(person, "controlled_by", ""):
+        return None
+    waiting = [q for q in mine(world, person, source="system") if _unread(q)]
+    if not waiting:
+        return None
+    waiting.sort(key=lambda q: (q.closed if q.status in ("done", "failed") else q.accepted if q.status == "active" else q.posted, q.id))
+    first = waiting[0]
+    out = row(world, content, person, first)
+    out["waiting"] = len(waiting)
+    out["kind"] = {"offered": "offer", "active": "assigned", "done": "complete", "failed": "failed"}[first.status]
+    out["limit_text"] = f"{out['limit']} to do it, from the moment you accept." if out["limit"] and out["kind"] == "offer" else (f"{out['limit']} to do it." if out["limit"] else "")
+    if out["kind"] == "complete":
+        out["handed"] = _handed_over(content, first)
+    if out["kind"] == "failed":
+        out["why"] = first.note[:1].upper() + first.note[1:] if first.note else ""
+        out["fine_paid"] = float(first.penalty.get("paid", 0.0))
+    return out
+
+
+def system_gate(world, content, person, op: str = "") -> str:
+    """Why this person is given no System quests ("" when they are): only a player's own character. With `op`, also whether there is any quest for that answer at all: the menu's rows for the
+    System's answers are eligible only while one waits (an offer to accept or decline, a quest to give up), so a character's menu, and what a computer-run one would weigh, does not carry them
+    for nothing."""
+    if not getattr(person, "controlled_by", ""):
+        return "only a player's character is given System quests"
+    if op:
+        wanted = {"accept": lambda q: q.status == "offered" or (q.status == "active" and not q.seen), "decline": lambda q: q.status == "offered",
+                  "abandon": lambda q: q.status == "active", "seen": lambda q: q.status in ("active", "done", "failed") and not q.seen}[op]
+        if not any(q.source == "system" and q.taker == person.id and wanted(q) for q in world.adv_quests.values()):
+            return "no System quest is waiting for that"
+    return ""
+
+
+def system_refusal(world, content, person, op: str, quest_id: str) -> str:
+    """Why this answer to a System quest cannot be given now ("" when it can). The page, `session.interact` and the engine's requirements say the same words."""
+    if op not in SYSTEM_OPS:
+        return "that is not something the System does"
+    why = system_gate(world, content, person)
+    if why:
+        return why
+    stored = world.adv_quests.get(quest_id)
+    if stored is None or stored.source != "system" or stored.taker != person.id:
+        return "that is not a System quest of yours"
+    mandatory = bool(_spec(content, stored).get("mandatory"))
+    if op == "accept":
+        if stored.status == "offered" or (stored.status == "active" and not stored.seen):
+            return ""
+        return "there is nothing there to accept"
+    if op == "decline":
+        if stored.status != "offered":
+            return "that is not an offer waiting for you"
+        return "the System does not let you decline that" if mandatory else ""
+    if op == "seen":
+        return "" if stored.status in ("active", "done", "failed") and not stored.seen else "there is nothing there to acknowledge"
+    if stored.status != "active":
+        return "that is not one of your active quests"
+    return "the System does not let you give that up" if mandatory else ""
+
+
+def system_apply(world, content, person, op: str, quest_id: str) -> str:
+    """Answer a System quest (the engine's `system_quest` effect). Returns the sentence the log says, whole (the System is not tied to a place, so the action's own "in <place>" words are not used),
+    or "" for an acknowledgement, which says nothing: the quest's own lines told the story already. The caller has already refused what cannot be done."""
+    if system_refusal(world, content, person, op, quest_id):
+        return ""
+    quest = world.adv_quests[quest_id]
+    if op == "seen" or (op == "accept" and quest.status != "offered"):   # a notice read (a quest assigned, completed or failed); `accept` on an assigned quest reads it too
+        quest.seen = True
+        return ""
+    if op == "accept":
+        _activate(world, content, person, quest, world.cycle)
+        extra = f", {span(quest.fail['deadline_beats'], content)} to do it" if quest.fail.get("deadline_beats") else ""
+        return f"{person.name} accepted a System quest: {quest.name}, {'; '.join(_low(goal_text(world, content, g)) for g in quest.goals)}{extra}."
+    if op == "decline":
+        quest.status, quest.closed, quest.note = "declined", world.cycle, "you turned it down"
+        return f"{person.name} declined a System quest: {quest.name}."
+    return f"{person.name} gave up a System quest: {quest.name}" + _close(world, content, person, quest, "abandoned", "you gave it up") + "."
+
+
+def _consume(world, content, person, quest: Quest, goal: dict) -> None:
+    """A System quest takes what it asked for. A material leaves the pack (materials are not ledgered, so they simply go); a piece of gear is removed from the world, not shelved
+    anywhere: the System has no guild or market to hand it to."""
+    p = goal["params"]
+    if "item" in p:
+        person.inventory[p["item"]] = person.inventory.get(p["item"], 0.0) - goal["need"]
+        if person.inventory[p["item"]] < 1e-9:
+            person.inventory.pop(p["item"], None)
+        return
+    for piece in _gear_pieces(world, person, p["gear"])[:goal["need"]]:
+        del world.gear[piece.id]
+
+
+def _complete_system(world, content, person, quest: Quest) -> None:
+    """Every goal is met: the quest ends and the reward is paid on the spot."""
+    for g in quest.goals:
+        if g["kind"] == "deliver":
+            _consume(world, content, person, quest, g)
+        g["have"] = g["need"]
+    quest.status, quest.closed, quest.seen = "done", world.cycle, False   # (not seen: the completion window waits for the player)
+    words = []
+    for kind, entry in REWARDS.items():
+        if quest.reward.get(kind):
+            entry["pay"](world, content, person, quest, quest.reward[kind])
+            words.extend(entry["words"](quest.reward[kind]))
+    _event(world, person, f"System quest complete: {quest.name}. Reward: {', '.join(words) or 'none'}.", quest)
+
+
+def _close_system(world, content, person, quest: Quest, status: str, why: str) -> str:
+    """A System quest ends badly (failed, or given up): a fine is taken from the character's purse, at most what they carry, and it leaves the economy (no one is owed it)."""
+    from .money import burn, coins, person_account
+    fine = 0.0
+    if quest.penalty.get("coin") and person is not None:
+        fine = burn(world, person_account(world, person), float(quest.penalty["coin"]), f"system quest fine: {quest.name}")
+    quest.status, quest.closed, quest.note = status, world.cycle, why
+    if fine:
+        quest.penalty["paid"] = fine   # (what was taken, for the failure window)
+    if status == "failed" and person is not None:
+        quest.seen = False   # the failure window waits for the player; a quest they gave up makes none (they chose it), nor does one whose character is gone
+    return f", a fine of {coins(fine)} coin is paid" if fine else ""

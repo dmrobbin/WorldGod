@@ -1297,6 +1297,12 @@ li[aria-selected="true"] > .ct-row { border-color: var(--line-hi); border-left-c
 .lv-who b { color: var(--ink); }
 .lv-range { font: 700 1.5rem/1.2 var(--mono); letter-spacing: .04em; }
 .level-scroll > h3.lab { margin-top: var(--s2); }
+.sq-btns { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); }
+.sq-line { margin: 0; font-size: var(--fs-small); }
+.sq-got { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: 1.0625rem; }
+.sq-got li::before { content: "+ "; color: var(--signal); font-family: var(--mono); font-weight: 800; }
+.jq-group { margin: var(--s3) 0 var(--s1); }
+.jq-group:first-child { margin-top: 0; }
 .lv-list, .lv-skills { border: 1px solid var(--line); background: var(--panel-solid); }
 .lv-row { display: grid; grid-template-columns: 3.2em minmax(0, 1fr) auto; gap: var(--s2); align-items: baseline; padding: 6px var(--s3); border-bottom: 1px solid var(--line); }
 .lv-row:last-child { border-bottom: 0; }

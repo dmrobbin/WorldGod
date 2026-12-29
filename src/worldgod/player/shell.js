@@ -190,7 +190,7 @@
       else if (loc && loc.trip) WG.setGoal('Now', 'On the road, about ' + WG.minutesText(loc.trip.beats_left) + ' to go. Carry on, or cancel the trip');
       else if (loc && loc.shift) WG.setGoal('Now', WG.busyText(loc));
       else if (s.queued) WG.setGoal('Next', (WG.worldMode() ? 'Advance a beat: ' : '') + queuedLabel() + ' is chosen');
-      else if (s.goal) { WG.setGoal('Next', s.goal.text); goalStep = s.goal.step || null; }
+      else if (s.goal) { WG.setGoal(s.goal.tag === 'System' ? 'System' : 'Next', s.goal.text); goalStep = s.goal.step || null; }
       else WG.setGoal('Next', 'Choose what to do next');
     } else WG.setGoal('Next', 'Loading the game...');
     // An action, walk or wait the goal names is one button. A note (info) is only text: the player goes and does it.

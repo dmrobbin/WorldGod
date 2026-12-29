@@ -10,6 +10,33 @@
 #   reward     {coin, payer (guild: the guild's purse, region: the realm's treasury), xp?, item?: {material: n}}; the coin is set aside when the quest is taken
 #   fail       {deadline_beats?: beats from taking it (240 a day), condition?: wiped (the party is wiped out in a dungeon)}
 #   penalty    {deposit?: coin put down when taken: back on turning in, lost on failing or giving up, coin?: a fine paid to the payer on failing}
+#
+# HOW TO WRITE A SYSTEM QUEST. The `system:` section at the end of this file holds the quests the System gives straight to a player's character: no board, no guild, no sign-on. They are
+# written as the guild's are (name, text, goals, reward, fail), with these differences. The section may be empty; an id is a word with no colon.
+#
+#   when          required: a list of triggers that must ALL hold before the System gives it, each one name and its value:
+#                   level_at_least: N          rank_at_least: F..A        class_is: a class id       signed_on: true|false
+#                   day_at_least: N (day 1 is the first)                  quest_done: a system quest id (this one must be done first)
+#                   dungeons_cleared_at_least: N (counted from the rank climbed and the clears since)
+#                 (a new kind of trigger is one function and one check in quests.CHECKS)
+#   goals         as above: kill, clear, deliver, reach. A delivery is counted from the pack and taken when the goals are all met
+#   reward        {coin?, xp?, item?: {material: n}}, at least one. The coin is MINTED by the System (it is not paid from a purse); a new kind of reward is one entry in quests.REWARDS
+#   fail          {deadline_beats?, condition?: wiped}, as above; the clock starts when it is accepted (or at once when mandatory)
+#   penalty       {coin?: a fine}: taken from the purse on failing or giving up, at most what the character carries. No deposit: a System quest holds nothing back
+#   mandatory     true: it is assigned with no Decline and no Give up, and the player acknowledges the notice. false (the default): the player Accepts or Declines (free; it never comes again)
+#   repeat_beats  after it ends (done, failed or given up) the System gives it again once this many beats have passed and `when` still holds. Without it, a character gets it once ever
+#   monster       true: a player's monster form may be given it too. false (the default): only adventurers
+# There is no turn-in: when every goal is met the quest ends and pays at once. A System quest does not count toward config quests.max_active, and is shown with a System tag in the Journal
+# and the goal list; the guild board's window shows guild quests only. Example (not shipped):
+#   system:
+#     first_blood:
+#       name: First Blood
+#       text: "Kill three blue slimes."
+#       when: [{level_at_least: 2}, {signed_on: true}]
+#       goals: [{kind: kill, line: blue_slime, need: 3}]
+#       reward: {coin: 30, xp: 20}
+#       fail: {deadline_beats: 480}
+#       penalty: {coin: 10}
 quests:
   slime_cull:
     rank: F
@@ -74,3 +101,6 @@ quests:
     reward: {coin: 220, xp: 110, payer: region, item: {iron: 3}}
     fail: {deadline_beats: 1200}
     penalty: {deposit: 25}
+
+# The System's quests (quests.py; see HOW TO WRITE A SYSTEM QUEST above). None yet.
+system: {}
