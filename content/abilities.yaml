@@ -5103,3 +5103,40 @@ abilities:
     set:
       turns: 2
       every: true
+  sacred_strike_order:
+    description: Hits one enemy for radiant damage equal to 150% of your basic attack. Costs 4 mana.
+    label: Sacred Strike
+    kind: damage
+    type: radiant
+    power: 1.5
+    target: one_enemy
+    mp: 4
+    effects: []
+  sacred_strike_chaos:
+    description: Hits one enemy for void damage equal to 150% of your basic attack. Costs 4 mana.
+    label: Sacred Strike
+    kind: damage
+    type: void
+    power: 1.5
+    target: one_enemy
+    mp: 4
+    effects: []
+  halvetias_mercy:
+    description: Restores health to all allies equal to 2x Wisdom. Costs 12 mana.
+    label: Halvetia's Mercy
+    kind: heal
+    type: none
+    stat: WIS
+    scale: 2.0
+    target: all_allies
+    mp: 12
+    effects: []
+  nyxaras_ruin:
+    description: Hits all enemies for void damage equal to 120% of your basic attack. Costs 12 mana.
+    label: Nyxara's Ruin
+    kind: damage
+    type: void
+    power: 1.2
+    target: all_enemies
+    mp: 12
+    effects: []

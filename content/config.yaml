@@ -472,6 +472,7 @@ gear:                       # equipment: each item has a slot, a category (its k
     mythril: {tier: A, weapon: 9, armor: 8, focus: 9, trinket: 6, makes: [light_martial, medium_martial, heavy_martial, polearm, ranged, offhand, wand_rod, staff, focus, clothing, light, medium, heavy, shield, accessory]}   # rare: mined only from mountains, and only worked by skilled smiths
     wyrm_scale: {tier: A, drop: true, armor: 10, makes: [heavy, shield]}
     dragon_heart: {tier: A, drop: true, focus: 10, trinket: 9, makes: [wand_rod, staff, focus, amulet]}
+    angelic: {tier: A, relic: true, weapon: 10, makes: [light_martial, medium_martial, heavy_martial, polearm, ranged, offhand]}   # a goddess's own work: only the relics of gear.yaml are made of it (relic: no smith, chest or prize gives it); later it drops from the angel line
   ground_cap:               # a maker stops once this many of a kind lie unclaimed in the region
     weapon: 6
     armor: 4
@@ -766,6 +767,7 @@ skills:
     - {label: Proclaim Heir, max: 2, why: the same move for the king and the queen}
     - {label: Devotion, max: 2, why: the Order Cleric and the Chaos Cleric each build Devotion, two skills that share a label (the Cleric design, Martial session 4)}
     - {label: Smite, max: 2, why: the Order Cleric and the Chaos Cleric each have one, two skills and moves that share a label (Daryl, 2026-12-26)}
+    - {label: Sacred Strike, max: 2, why: "the Sacred Armsman's core strike, one for each oath: radiant for Order, void for Chaos (a character learns the one of their oath)"}
 
 settlements:              # towns and villages: people housed, and what the settlement adds to its region's defence
   city: {capacity: 15, defence: 10}

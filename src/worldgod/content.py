@@ -76,6 +76,8 @@ def validate_content(c: Content) -> list[str]:
     errors.extend(vocabulary_problems(c))  # gear.yaml: families, weights and the legacy map (docs/EQUIPMENT_G11.md)
     from .gear import material_problems
     errors.extend(material_problems(c))    # the materials: tiers, what each makes, and a price for every drop (docs/EQUIPMENT_FULL_LIST.md)
+    from .gear import relic_problems
+    errors.extend(relic_problems(c))       # the blessed weapons (gear.yaml relics)
     from .help import help_problems
     errors.extend(help_problems(c))  # the Help window's words (help.yaml)
     from .costs import time_problems
@@ -213,7 +215,7 @@ def validate_content(c: Content) -> list[str]:
             errors.append(f"skill {sid}: active skill needs an existing action")
         if "requires" in sk:  # a skill is learned by class and level only (Daryl, 2026-12-05); another skill first is requires_skills
             errors.append(f"skill {sid}: no stat may be required (class and level decide, and requires_skills for another skill first)")
-        if sk.get("gear", "any") not in ("any", "shield", "heavy_armour", "focus", "light_weapon", "blade", "medium_weapon", "two_handed", "martial_weapon", "polearm"):
+        if sk.get("gear", "any") not in ("any", "shield", "heavy_armour", "focus", "light_weapon", "blade", "medium_weapon", "two_handed", "martial_weapon", "polearm", "relic"):
             errors.append(f"skill {sid}: unknown gear condition {sk.get('gear')!r}")
         if "self_has" in sk or "aimed_at_me" in sk:   # (G14 T18) a scoped passive that counts only while the holder holds a status (Twilight: hidden), or against a foe whose last blow was aimed at the holder (Measure)
             from .combat import STANCES, STATUSES, TURN_STATUSES

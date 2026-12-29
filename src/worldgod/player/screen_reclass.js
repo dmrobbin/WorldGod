@@ -10,8 +10,9 @@
   let data = null, seq = 0, query = '';
 
   const priceText = r => (r.price > 0 ? WG.trimNumber(r.price) + ' coin' : 'Free');
-  const factsOf = r => [TIER[r.tier] || r.tier, WG.pretty(r.family), r.current ? '' : priceText(r)].filter(Boolean).join(' · ');
-  const matches = r => !query || (r.label + ' ' + (TIER[r.tier] || r.tier) + ' ' + r.family).toLowerCase().indexOf(query) >= 0;
+  const familyText = r => (r.families && r.families.length ? r.families : [r.family]).filter(Boolean).map(WG.pretty).join(' and ');   // a class of two families (the Sacred Armsman) names both
+  const factsOf = r => [TIER[r.tier] || r.tier, familyText(r), r.current ? '' : priceText(r)].filter(Boolean).join(' · ');
+  const matches = r => !query || (r.label + ' ' + (TIER[r.tier] || r.tier) + ' ' + familyText(r)).toLowerCase().indexOf(query) >= 0;
 
   function rowHtml(r) {
     const open = r.eligible;

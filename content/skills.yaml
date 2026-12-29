@@ -9192,3 +9192,113 @@ runeblade:
     description: Hits all enemies 3 times for slashing damage equal to 80% of your basic attack each time. An imbued blade deals its element instead. Needs a light weapon or a medium weapon. Costs 25 mana.
     ability: thousand_blades
     action: thousand_blades
+sacred_armsman:
+  whims_of_the_goddess:
+    class: sacred_armsman
+    role: core
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Whims of the Goddess
+    description: Your goddess keeps count of what you do. Acts of her side raise her favour, acts of the other side lower it twice as much, and her favour drifts back toward nothing a day at a time. Your Class screen shows it.
+  her_chosen_foe:
+    class: sacred_armsman
+    role: core
+    level: 1
+    kind: passive
+    gear: relic
+    mp: 0
+    label: Her Chosen Foe
+    description: +10% attack against an enemy of the side opposed to your oath. Needs a blessed weapon.
+    effect:
+      attack: 0.1
+    her_foes: true
+  sacred_strike_order:
+    class: sacred_armsman
+    role: core
+    sworn: order
+    level: 1
+    kind: active
+    gear: any
+    mp: 4
+    label: Sacred Strike
+    description: Hits one enemy for radiant damage equal to 150% of your basic attack. Costs 4 mana.
+    ability: sacred_strike_order
+    action: sacred_strike_order
+  sacred_strike_chaos:
+    class: sacred_armsman
+    role: core
+    sworn: chaos
+    level: 1
+    kind: active
+    gear: any
+    mp: 4
+    label: Sacred Strike
+    description: Hits one enemy for void damage equal to 150% of your basic attack. Costs 4 mana.
+    ability: sacred_strike_chaos
+    action: sacred_strike_chaos
+  sacred_spell_book:
+    class: sacred_armsman
+    choice: first_vow
+    level: 20
+    kind: passive
+    gear: any
+    mp: 0
+    label: Sacred Spell Book
+    description: Learn two Cleric spells.
+    spell_picks: 2
+  blessed_guard:
+    class: sacred_armsman
+    choice: first_vow
+    level: 20
+    kind: passive
+    gear: relic
+    mp: 0
+    label: Blessed Guard
+    description: +10% armour. Needs a blessed weapon.
+    effect:
+      armour: 0.1
+  halvetias_mercy:
+    class: sacred_armsman
+    sworn: order
+    level: 10
+    kind: active
+    gear: any
+    mp: 12
+    label: Halvetia's Mercy
+    description: Restores health to all allies equal to 2x Wisdom. Costs 12 mana.
+    ability: halvetias_mercy
+    action: halvetias_mercy
+  nyxaras_ruin:
+    class: sacred_armsman
+    sworn: chaos
+    level: 10
+    kind: active
+    gear: any
+    mp: 12
+    label: Nyxara's Ruin
+    description: Hits all enemies for void damage equal to 120% of your basic attack. Costs 12 mana.
+    ability: nyxaras_ruin
+    action: nyxaras_ruin
+  sacred_focus:
+    class: sacred_armsman
+    choice: second_vow
+    level: 30
+    kind: passive
+    gear: any
+    mp: 0
+    label: Sacred Focus
+    description: +15% power to one learned spell.
+    focus_picks: 1
+  blessed_ward:
+    class: sacred_armsman
+    choice: second_vow
+    level: 30
+    kind: passive
+    gear: relic
+    mp: 0
+    label: Blessed Ward
+    description: +10% ward. Needs a blessed weapon.
+    effect:
+      ward: 0.1

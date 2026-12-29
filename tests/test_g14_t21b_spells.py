@@ -33,7 +33,7 @@ def test_the_spell_takes_the_name_the_warder_passive_gave_up():
 
 def test_only_the_faith_tree_draws_on_the_cleric_line():
     drawing = sorted(cid for cid, spec in CONTENT.classes.items() if "cleric" in spec.get("spell_lines", []))
-    assert drawing == sorted(FAITH)
+    assert drawing == sorted(FAITH + ("sacred_armsman",))   # and the Sacred Armsman, whose Sacred Spell Book teaches the Cleric spells (Daryl, 2026-12-29)
     for cid in FAITH:
         assert CONTENT.classes[cid]["spell_lines"] == ["cleric"]
 

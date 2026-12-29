@@ -169,6 +169,29 @@ types:
   torc: {family: accessory, slot: neck, kind: trinket, scale: 1.0, bonus_stat: CON, bonus_scale: 0.25, label: Torc, effect: {stun_resist: 0.10}, trait: +10% stun resistance}
   choker_of_thorns: {family: accessory, slot: neck, kind: trinket, scale: 1.0, bonus_stat: CHA, bonus_scale: 0.25, label: Choker of thorns, effect: {bleed_on_struck: 0.10}, trait: "10% chance when struck to make the attacker bleed (1 damage, 2 turns)"}
 
+# Blessed weapons: one-of-a-kind pieces a goddess made, for the Holy Champion System quest (gear.py, relics). A relic is a piece of its `type` in every rule (training, value, a skill's
+# "Needs ..."), with its own name, its own `effect` and `trait` in place of the type's, and the damage types it adds its value to (`ability_types`). Its `material` must be one
+# marked `relic` in config.yaml; it is always grade A. `goddess` is the id of the goddess who blessed it; `edict` is her charge to the bearer, shown on the piece.
+relics:
+  lumenveil:
+    name: Lumenveil
+    type: war_fan
+    material: angelic
+    goddess: order
+    ability_types: [slashing, radiant]
+    effect: {dodge: 0.08, ward: 0.05, counter_dodge: 0.5}
+    trait: +8% dodge; +5% ward; strikes back at an attack it makes you dodge
+    edict: "Raise this veil before the weak, my champion. Turn aside every blade lifted against the light, and let no hand that strikes the innocent go unanswered."
+  riftbrand:
+    name: Riftbrand
+    type: longsword
+    material: angelic
+    goddess: chaos
+    ability_types: [slashing, void]
+    effect: {crit_chance: 0.08, crit_damage: 0.2, fear_on_hit: 0.1}
+    trait: +8% crit chance; +20% crit damage; 10% chance to cause fear
+    edict: "My chosen champion! Cut every chain, break every law, and let the age of Chaos rise from the ruin you leave behind!"
+
 # What a recipe for one type may make instead: the recipe's own type is one of the choices. A smith who is asked for rings cuts a signet ring, a band of iron or a sapphire ring.
 variants:
   robe: [robe, tunic]

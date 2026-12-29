@@ -778,6 +778,50 @@ def monster_pack_action(player_id: str, do: str, member: str, name: str = "") ->
     return {"pack": pack.view(world, content, person), "events": rows if knowledge.god() else knowledge.players_story(rows, person), "beat": world.cycle, "seq": seq}
 
 
+def admin_relics() -> list[dict]:
+    """Admin (read-only): every blessed weapon of the content (gear.yaml relics) for the World mode panel's list: {id, name, type, goddess, in_world}, by name. `in_world` is whether a piece
+    of it already exists (there is only one of each, so giving it again is refused). ValueError when no world is running."""
+    from . import quests
+    from .gear import relics
+    world, content = current()
+    if world is None:
+        raise ValueError("no world is running")
+    made = {getattr(g, "relic", "") for g in world.gear.values()}
+    categories = world.content.config["gear"]["categories"]
+    rows = []
+    for rid, spec in relics(world.content).items():
+        kind = spec.get("type", "")
+        rows.append({"id": rid, "name": spec.get("name") or rid, "type": (categories.get(kind) or {}).get("label") or kind.replace("_", " ").capitalize(),
+                     "goddess": quests._goddess_name(world, spec.get("goddess", "")), "in_world": rid in made})
+    return sorted(rows, key=lambda r: r["name"])
+
+
+def admin_give_relic(player_id: str, relic: str) -> dict:
+    """Admin: put a blessed weapon (gear.yaml relics) in the character's pack, for testing before the angel line drops it. It happens now, between two beats, and is
+    logged with the counter transactions so a replay does the same at the same beat. Returns {"item": its id, "events", "beat", "seq"}; ValueError if it cannot (an
+    unknown relic, or one already in the world: there is only one of each)."""
+    from . import inputlog
+    from .cycle import Intent, apply_instant
+    from .gear import relics
+    world, content, person = _viewer(player_id)
+    have = relics(world.content)
+    if relic not in have:
+        raise ValueError(f"no relic called {relic!r} (there are: {', '.join(sorted(have)) or 'none'})")
+    held = next((g for g in world.gear.values() if getattr(g, "relic", "") == relic), None)
+    if held is not None:
+        raise ValueError(f"{have[relic]['name']} is already in the world")
+    intent = Intent(actor_id=person.id, kind="relic", timestamp=0.5, source="player", player_id=player_id, payload={"relic": relic})
+    with _held():
+        seq = inputlog.record_instant(world, intent)
+        made = apply_instant(world, world.content, intent, seq)
+        rows = _event_rows(world, made)
+        if _state["history"]:
+            _state["history"][-1]["events"].extend(rows)
+        _keep_story(world, rows)
+    item = next(g for g in world.gear.values() if getattr(g, "relic", "") == relic)
+    return {"item": item.id, "events": rows, "beat": world.cycle, "seq": seq}
+
+
 def people_view(player_id: str, params: dict) -> dict:
     """The People book (people.py): everyone met, with where they were last seen. params: q, where (here|party|elsewhere), limit."""
     from . import people
@@ -1202,9 +1246,16 @@ def class_view(player_id: str) -> dict:
                       "needs": [{"text": f"{progression.class_label(c)} {lv}", "met": progression.reached_level(person, c) >= lv, "have": progression.reached_level(person, c)} for c, lv in needs.items()]
                                + [{"text": g["label"], "met": False} for g in gaps if g["what"] not in ("class", "class_any")],
                       "growth": card["tree"]["root"] and _find_growth(card["tree"]["root"], cid)})
-    return {"cls": person.cls, "label": progression.class_label(person.cls), "tier": spec.get("tier", "basic"), "family": spec.get("family", ""), "description": spec.get("description", ""),
+    return {"cls": person.cls, "label": progression.class_label(person.cls), "tier": spec.get("tier", "basic"), "family": spec.get("family", ""), "families": list(spec.get("families") or []), "description": spec.get("description", ""),
             "level": person.level, "class_level": progression.reached_level(person, person.cls), "changes": card["changes"], "growth": card["growth"], "trained_in": card["trained_in"],
-            "steps": steps, "tree": card["tree"]}
+            "steps": steps, "tree": card["tree"], "oath": _oath(world, content, person)}
+
+
+def _oath(world, content, person) -> dict | None:
+    """The Sacred Rite's oath for the Class window: {"goddess", "side", "favour", "cap", "word"} (sacred.oath_view), or None for someone who has sworn none."""
+    from .sacred import oath_view
+    with reading():
+        return oath_view(world, content, person)
 
 
 def _find_growth(node: dict, cid: str):

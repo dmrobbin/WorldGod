@@ -137,6 +137,11 @@ class NPC:
     clears: int = 0                                          # dungeons cleared at their current rank, toward the next
     legacy: dict = field(default_factory=dict)               # reclasses into each class family: family -> count
     reclasses: int = 0                                       # how many times this person has changed class
+    sworn: str = ""                # the side a character swore to at the Sacred Rite (sacred.py): "order", "chaos", or "" for none
+    sworn_to: str = ""             # the goddess they swore to (an id of world.goddesses), or ""
+    favour: float = 0.0            # her favour, -20..20 (sacred.py): her side's acts raise it, the other side's lower it, and it drifts back toward 0 a day at a time
+    favour_day: int = 0            # the day the favour was last brought up to date (its drift is worked out from here)
+    unlocked_classes: tuple = ()   # special classes a quest opened to this person (sacred.swear: the Sacred Armsman); a tuple, so a save from before reads the class default
     class_since: int = 0                                     # the beat they took up their current class (0 from the start)
     monster_line: str = ""                                   # the monster line it belongs to, if any
     stage: str = ""                                          # its stage on that line
@@ -546,6 +551,7 @@ class Gear:
     name: str = ""              # what the recipe called it (a dagger, a carapace shield), or empty for the category
     maker: str = ""             # the smith who made it, for the price a sale pays (shop.py); empty for gear nobody made (a chest's, a starting kit's)
     listed: str = ""            # where a piece lying on the ground is offered: "smithy", "workshop" or "market" (shop.py), or empty: not for sale
+    relic: str = ""             # the id of the blessed weapon it is (gear.yaml `relics`): its effect, trait and damage types are the relic's, not its type's; empty for ordinary gear
 
     def __setattr__(self, name, value):
         if name == "owner":   # who holds a piece is what gear.by_owner is made from; the count tells it to look again, whoever changed the owner

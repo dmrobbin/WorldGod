@@ -92,7 +92,7 @@ def prize_pool(content, rank: str) -> list:
     gcfg = content.config["gear"]
     out = []
     for material, bases in gcfg["materials"].items():
-        if bases.get("tier") != rank:
+        if bases.get("tier") != rank or bases.get("relic"):   # a goddess's material is only her relics'
             continue
         for category, spec in gcfg["categories"].items():
             if bases.get(spec["kind"], 0) > 0 and gear.can_make(content, material, category) and spec["slot"] in gcfg["slots"]:

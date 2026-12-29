@@ -112,6 +112,9 @@ def prerequisites_met(world, person, cls_name: str) -> str | None:
     content = world.content
     cls_name = canonical_class(cls_name, content)
     if content.classes[cls_name].get("special"):
+        if content.classes[cls_name].get("unlocked_by"):   # a class a quest opens (the Sacred Armsman): open to whoever the quest opened it to
+            from .sacred import unlocked
+            return None if cls_name in unlocked(person) else "opened only by a quest"
         return "a royal class is granted by proclamation, not taught"  # special classes have no prerequisites, only the proclamation
     spec = content.classes[cls_name].get("prerequisites", {})
     from .gear import worn
@@ -140,6 +143,9 @@ def prerequisite_gaps(world, person, cls_name: str) -> list:
     content = world.content
     spec = content.classes[cls_name]
     if spec.get("special"):
+        if spec.get("unlocked_by"):
+            from .sacred import unlocked
+            return [] if cls_name in unlocked(person) else [{"what": "special", "label": "Opened only by a quest"}]
         return [{"what": "special", "label": "A royal class is granted by proclamation, not taught"}]
     req = spec.get("prerequisites", {})
     from .gear import worn

@@ -221,7 +221,7 @@ def starting_kit(content, cls: str) -> list[dict]:
     weapon = next((c for c in allowed if covers(content, proficient, c)), allowed[0] if allowed else None)  # a class with no weapon of its own carries a plain one, unskilled
     if weapon:
         kind = categories[weapon]["kind"]
-        material = "iron" if kind in materials["iron"] else next(m for m in sorted(materials) if kind in materials[m] and not materials[m].get("drop"))
+        material = "iron" if kind in materials["iron"] else next(m for m in sorted(materials) if kind in materials[m] and not materials[m].get("drop") and not materials[m].get("relic"))
         kit.append({"category": weapon, "material": material, "grade": "E"})
     armour = "light_armour" if not covers(content, forbidden, "light_armour") else "robe"
     if armour in categories and not covers(content, forbidden, armour):
@@ -239,7 +239,7 @@ def _material_for(content, category: str) -> str:
     """Iron where iron makes that kind of thing (a focus is not made of iron, so a caster's staff is cut crystal)."""
     materials = content.config["gear"]["materials"]
     kind = content.config["gear"]["categories"][category]["kind"]
-    return "iron" if kind in materials["iron"] else next(m for m in sorted(materials) if kind in materials[m] and not materials[m].get("drop"))
+    return "iron" if kind in materials["iron"] else next(m for m in sorted(materials) if kind in materials[m] and not materials[m].get("drop") and not materials[m].get("relic"))
 
 
 def kit_type(content, entry: str) -> str:

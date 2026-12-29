@@ -2035,3 +2035,22 @@ runeblade:
   training_cost: 100
   prerequisites:
     classes: {spellblade: 25}
+sacred_armsman:
+  description: "A champion sworn to a goddess at her temple, who fights with the weapon she blessed. Opened by the Holy Champion quest."
+  special: true   # never trained from another class: a quest opens it to one character (unlocked_by), who then takes it at the guild desk as any reclass
+  unlocked_by: holy_champion
+  spell_lines: [cleric]   # the Sacred Spell Book teaches the Cleric spells (Daryl, 2026-12-29)
+  tier: advanced
+  caste: combat
+  family: [martial, faith]   # both families: the skills of each are open to it (Daryl, 2026-12-29); the first is the one the roster and legacy count
+  archetype: enforcer
+  grades: {STR: A, DEX: A, CON: A, INT: A, WIS: A, CHA: A}
+  jobs: [hunt, defense]
+  wear: [right_hand, torso]
+  weapons: [medium_martial, light_martial, heavy_martial, polearm, ranged]   # a blessed weapon of any kind (gear.yaml relics)
+  armour: medium
+  shields: [light, medium]
+  weapon_default: [medium_martial]
+  mana_stat: WIS
+  mana_multiplier: 1.0
+  training_cost: 40

@@ -39,6 +39,7 @@ class Combatant:
     attack: float            # a basic blow's damage before the roll (the weapon and the stat already counted)
     armour: float
     speed: float
+    alignment: str = ""      # "order", "chaos" or "": the side the fighter stands on for the goddesses (a class's side, a monster line's), read by a scoped `foe_side` (Her Chosen Foe)
     potions: int = 0
     loot: dict = field(default_factory=dict)  # materials dropped when a foe falls
     defending: bool = False
@@ -295,12 +296,21 @@ def weapon_stat_value(world, person) -> tuple[float, str]:
     return best, gear["weapon_damage"].get(item.category, "bludgeoning")
 
 
+def alignment_of(content, person) -> str:
+    """The side a fighter stands on for the goddesses: a monster's line's `side` (monsters.yaml), else its class's `side`; "" for a beast or a class of neither."""
+    line = getattr(person, "monster_line", "")
+    if line:
+        side = (getattr(content, "monsters", None) or {}).get(line, {}).get("side", "")
+    else:
+        side = content.classes.get(getattr(person, "cls", ""), {}).get("side", "")
+    return side if side in ("order", "chaos") else ""
+
+
 def gear_effect(world, person, key: str) -> float:
     """The fight effect a fighter's worn gear adds: each worn item's category may name one (a share), and so may
     the enchantment it carries."""
-    from .gear import enchant_effects, lore_factor, mutation_effects, worn_items
-    cats = world.content.config["gear"]["categories"]
-    return sum(cats[g.category].get("effect", {}).get(key, 0.0) * lore_factor(world, person, g) + enchant_effects(world, g).get(key, 0.0)
+    from .gear import enchant_effects, lore_factor, mutation_effects, type_effect, worn_items
+    return sum(type_effect(world.content, g).get(key, 0.0) * lore_factor(world, person, g) + enchant_effects(world, g).get(key, 0.0)
                for g in worn_items(world, person.id)) + mutation_effects(world, person).get(key, 0.0)
 
 
@@ -308,15 +318,14 @@ def _weapon_bonus(world, person) -> dict:
     """What the weapon and focus a person holds add to each damage type. A weapon's value counts toward every type it
     shares with a skill: a flaming sword is slashing and fire, a versatile light weapon is every non-magical type, and
     a staff or orb is every magical type."""
-    from .gear import value, worn_items, proficiency
+    from .gear import value, worn_items, proficiency, type_ability_types
     cfg = world.content.config
-    types_of = cfg["gear"]["ability_types"]
     bonus: dict = {}
     for item in worn_items(world, person.id):
         if item.kind not in ("weapon", "focus"):
             continue
         share = cfg["combat"]["weapon_scale"] * value(world, item) * proficiency(world.content, person, item)
-        for dtype in types_of.get(item.category, []):
+        for dtype in type_ability_types(world.content, item):   # a relic's own (a blessed blade is slashing and radiant), else its type's
             bonus[dtype] = bonus.get(dtype, 0.0) + share
     return bonus
 
@@ -396,7 +405,7 @@ def combatant_of_person(world, person, side: str = "party") -> Combatant:
     arcane = arcane_effects(world, person)   # the flat keys of the element trees: empty for anyone who holds none of those passives
     return Combatant(
         key=person.id, name=person.name, side=side, hp=hp, max_hp=max_hp, attack=attack, armour=armour,
-        speed=speed_of(world, person),
+        speed=speed_of(world, person), alignment=alignment_of(content, person),
         potions=int(person.inventory.get(cfg["potion_item"], 0)),
         attack_type=attack_type,
         blow_delivery=blow_delivery_of(world, person),
@@ -451,8 +460,8 @@ def combatant_of_person(world, person, side: str = "party") -> Combatant:
         mutations=[content.mutations[m] for m in person.mutations.values() if m in content.mutations
                    and content.mutations[m].get("trigger", "passive") != "passive"],
         crit_damage=cfg["crit_base_damage"] + passive_total(world, person, "crit_damage") + gear_effect(world, person, "crit_damage"),
-        ward=cfg["ward_base"] + cfg["ward_per_wis"] * effective_stat(world, person, "WIS")
-            + passive_total(world, person, "ward") + gear_effect(world, person, "ward"),  # faith, warding skills and gear add to it
+        ward=(cfg["ward_base"] + cfg["ward_per_wis"] * effective_stat(world, person, "WIS"))
+            * (1 + passive_total(world, person, "ward") + gear_effect(world, person, "ward")),  # faith, warding skills, gear, enchantments and body parts each add a share ("+5% ward"), as their words say
         mp=min(person.mp, mp_max) if person.mp >= 0 else mp_max,
         mp_max=mp_max,
         abilities=abilities,
@@ -851,6 +860,8 @@ def stat_mod(c: Combatant, key: str, source: str | None = "blow", delivery: str 
             if entry.get("foe_hp_below") and (foe is None or foe.hp >= entry["foe_hp_below"] * foe.max_hp):   # against a foe below a share of its hit points (Sentence)
                 continue
             if entry.get("with_stack") and not c.stacks.get(entry["with_stack"]):   # while the holder holds any of a stack (Zeal: Devotion)
+                continue
+            if entry.get("foe_side") and (foe is None or foe.alignment != entry["foe_side"]):   # against a foe of that side (Her Chosen Foe: the side opposed to the holder's oath)
                 continue
             total += entry["amount"] * c.stacks.get(entry["stack"], 0) if "stack" in entry else entry["amount"]
     for entry in c.aura_scoped:   # an ally's aura (Warlord's Presence), for as long as the ally stands

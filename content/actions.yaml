@@ -8160,3 +8160,71 @@ thousand_spears:
     spend_mp: 30
     ability_hit: thousand_spears
   target: hostile_in_region
+sacred_strike_order:
+  label: used sacred strike on {target}
+  description: "Hits one enemy for radiant damage equal to 150% of your basic attack. Costs 4 mana."
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: sacred_strike_order
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: sacred_strike_order
+  target: hostile_in_region
+sacred_strike_chaos:
+  label: used sacred strike on {target}
+  description: "Hits one enemy for void damage equal to 150% of your basic attack. Costs 4 mana."
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: sacred_strike_chaos
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: sacred_strike_chaos
+  target: hostile_in_region
+halvetias_mercy:
+  label: used Halvetia's mercy on {target}
+  description: "Restores health to all allies equal to 2x Wisdom. Costs 12 mana."
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: halvetias_mercy
+    mp: 12
+  effects:
+    spend_mp: 12
+    ability_hit: halvetias_mercy
+  target: hostile_in_region
+nyxaras_ruin:
+  label: used Nyxara's ruin on {target}
+  description: "Hits all enemies for void damage equal to 120% of your basic attack. Costs 12 mana."
+  tags:
+  - hunt
+  - raid
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: nyxaras_ruin
+    mp: 12
+  effects:
+    spend_mp: 12
+    ability_hit: nyxaras_ruin
+  target: hostile_in_region

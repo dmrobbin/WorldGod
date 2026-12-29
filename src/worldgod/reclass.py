@@ -13,10 +13,16 @@ from .money import purse_of, treasury_of
 from .progression import class_children, prerequisites_met, training_cost
 
 
-def learnable(content, cls_id: str) -> bool:
-    """A class a character can take: an ordinary one of a caste (a royal class is granted by proclamation, and the brood's classes have no caste)."""
+def learnable(content, cls_id: str, person=None) -> bool:
+    """A class a character can take: an ordinary one of a caste (a royal class is granted by proclamation, and the brood's classes have no caste). A special
+    class a quest opens (`unlocked_by`, the Sacred Armsman) is taken here too, but only by the person it was opened to (sacred.unlock)."""
     spec = content.classes.get(cls_id)
-    return spec is not None and not spec.get("special") and bool(spec.get("caste"))
+    if spec is None or not spec.get("caste"):
+        return False
+    if spec.get("special"):
+        from .sacred import unlocked
+        return bool(spec.get("unlocked_by")) and person is not None and cls_id in unlocked(person)
+    return True
 
 
 def next_steps(world, content, person) -> list[str]:
@@ -75,7 +81,7 @@ def options(world, content, person) -> list[str]:
         if desk_refusal(world, content, person):
             return []
         taking = [cid for cid in sorted(content.classes)
-                  if cid != person.cls and learnable(content, cid) and prerequisites_met(world, person, cid) is None]
+                  if cid != person.cls and learnable(content, cid, person) and prerequisites_met(world, person, cid) is None]
         return taking + [cid for cid in next_steps(world, content, person) if cid not in taking]
     taught = world.memo(("learnable",), lambda: sorted(cid for cid in content.classes if learnable(content, cid)))
     purse = person.wealth
@@ -144,7 +150,7 @@ def desk_rows(world, content, person) -> list[dict]:
     rows = []
     for cid in sorted(content.classes):
         spec = content.classes[cid]
-        if not learnable(content, cid):
+        if not learnable(content, cid, person):   # (a class a quest opens is listed only for the one it was opened to)
             continue
         price = round(float(fee(content, cid)), 2)
         current = cid == person.cls
@@ -162,7 +168,7 @@ def desk_rows(world, content, person) -> list[dict]:
                 reason = f"Costs {price:g} coin (you have {person.wealth:.0f})"
             else:
                 reason = reason[:1].upper() + reason[1:]
-        rows.append({"id": cid, "label": class_label(cid), "tier": spec.get("tier", "basic"), "family": spec.get("family", ""), "price": price, "eligible": eligible,
+        rows.append({"id": cid, "label": class_label(cid), "tier": spec.get("tier", "basic"), "family": spec.get("family", ""), "families": list(spec.get("families") or []), "price": price, "eligible": eligible,
                      "reason": "" if eligible or current else reason, "current": current, "description": blurb(content, cid)})
     rows.sort(key=lambda r: (not r["eligible"], r["current"], r["label"].lower()))
     return rows

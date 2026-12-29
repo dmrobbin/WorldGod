@@ -332,8 +332,11 @@ def load(name: str, content=None) -> Loaded:
         from .g14_save import adopt
         adopt(world, content)
     if content is not None:
-        from .gear import adopt_names   # a world saved before the armour and accessory names takes them (E7); one that has them is not touched
+        from .gear import adopt_names, adopt_relics   # a world saved before the armour and accessory names takes them (E7); one that has them is not touched
         adopt_names(world, content)
+        adopt_relics(world, content)   # and the blessed weapons, the same way
+        from .sacred import adopt as adopt_sacred
+        adopt_sacred(world, content)   # and the Sacred Armsman, the class the Holy Champion quest opens
     world.place_index = None
     return Loaded(world=world, same_build=payload.get("build") == build_fingerprint(), migrated_from=found)
 

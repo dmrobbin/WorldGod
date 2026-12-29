@@ -496,7 +496,7 @@ def requirements_met(action: dict, actor, world: World, target_id: str | None = 
                 return reason
         if target_id is None:
             return "there is no class to take up"
-        if not reclass.learnable(world.content, target_id):
+        if not reclass.learnable(world.content, target_id, actor):
             return "no such class is taken up here"
         if actor.protected:
             return "the protected cannot change class"

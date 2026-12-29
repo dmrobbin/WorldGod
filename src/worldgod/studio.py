@@ -761,6 +761,12 @@ class Handler(BaseHTTPRequestHandler):
             from . import session
             query = parse_qs(urlparse(self.path).query)
             self._json(200, session.player_view((query.get("player") or ["p1"])[0]))
+        elif path == "/api/admin/relics":   # the blessed weapons of the content, for World mode's Admin list (read-only; the giving is POST /api/admin/relic)
+            from . import session
+            try:
+                self._json(200, {"ok": True, "relics": session.admin_relics()})
+            except ValueError as error:
+                self._json(200, {"ok": False, "error": str(error)})
         elif path == "/api/player/options":
             from . import creation
             from .content import load_content
@@ -998,6 +1004,14 @@ class Handler(BaseHTTPRequestHandler):
             from . import session
             try:
                 done = session.answer_fall(str(body.get("player", "p1")), str(body.get("choice", "")))
+            except ValueError as error:
+                return self._json(200, {"ok": False, "error": str(error)})
+            return self._json(200, {"ok": True, **done})
+
+        if path == "/api/admin/relic":   # {player, relic}: admin: put a blessed weapon (gear.yaml relics: lumenveil, riftbrand) in the character's pack
+            from . import session
+            try:
+                done = session.admin_give_relic(str(body.get("player", "p1")), str(body.get("relic", "")))
             except ValueError as error:
                 return self._json(200, {"ok": False, "error": str(error)})
             return self._json(200, {"ok": True, **done})

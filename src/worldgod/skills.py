@@ -50,6 +50,8 @@ def learnable(content, person, sid: str, world=None) -> bool:
     spec = skill(content, sid)
     if not available_to(content, person, sid) or person.level < spec["level"]:
         return False
+    if spec.get("sworn") and getattr(person, "sworn", "") != spec["sworn"]:   # a skill of one oath (the Sacred Armsman's: Order's or Chaos's), for whoever swore it (sacred.py)
+        return False
     return all(prereq in person.skills for prereq in spec.get("requires_skills", []))  # skill trees: some skills need another skill first
 
 
@@ -303,12 +305,15 @@ def wearing(world, person, condition: str) -> bool:
     if condition == "blade":  # a light or medium weapon in the right hand: the "blade" of the Spellblade and the Runeblade (G14 T13; there is no blade category, the two martial families are the nearest)
         item = worn(world, person.id, "right_hand")
         return item is not None and (item.category == "light_weapon" or gear_family(world.content, item.category) in ("light_martial", "medium_martial"))
+    if condition == "relic":   # a blessed weapon in the right hand (gear.yaml relics: the Sacred Armsman's)
+        item = worn(world, person.id, "right_hand")
+        return item is not None and bool(getattr(item, "relic", ""))
     return True
 
 
-GEAR_REASONS = {"polearm": "Needs a polearm or a spear in your right hand.", "shield": "Needs a shield in your left hand.", "heavy_armour": "Needs heavy armour on your torso.", "focus": "Needs a focus in hand.", "light_weapon": "Needs a light weapon in your right hand.", "blade": "Needs a light or medium weapon in your right hand.",
+GEAR_REASONS = {"relic": "Needs a blessed weapon in your right hand.","polearm": "Needs a polearm or a spear in your right hand.", "shield": "Needs a shield in your left hand.", "heavy_armour": "Needs heavy armour on your torso.", "focus": "Needs a focus in hand.", "light_weapon": "Needs a light weapon in your right hand.", "blade": "Needs a light or medium weapon in your right hand.",
                "medium_weapon": "Needs a medium weapon in your right hand.", "two_handed": "Needs a two-handed weapon in your right hand.", "martial_weapon": "Needs a martial weapon in your right hand."}   # a skill greyed in a fight: what the gear it asks for is
-GEAR_NEEDS = {"polearm": "Needs a polearm or a spear.", "shield": "Needs a shield.", "heavy_armour": "Needs heavy armour.", "focus": "Needs a focus in hand.", "light_weapon": "Needs a light weapon.", "blade": "Needs a light weapon or a medium weapon.",
+GEAR_NEEDS = {"relic": "Needs a blessed weapon.", "polearm": "Needs a polearm or a spear.", "shield": "Needs a shield.", "heavy_armour": "Needs heavy armour.", "focus": "Needs a focus in hand.", "light_weapon": "Needs a light weapon.", "blade": "Needs a light weapon or a medium weapon.",
               "medium_weapon": "Needs a medium weapon.", "two_handed": "Needs a two-handed weapon.", "martial_weapon": "Needs a martial weapon."}
 
 
@@ -378,7 +383,7 @@ def _is_scoped(spec: dict) -> bool:
     """A passive that names `applies_to` (blow, skill, spell) or `delivery` (melee, ranged) counts only for a blow of that kind (G14 E1): its effects are not in the
     flat totals but in `scoped_effects`, which the fight reads blow by blow. A passive with `per_stack` (the name of a stack) counts once for each stack held (G14 E3)."""
     return bool(spec.get("applies_to") or spec.get("delivery") or spec.get("per_stack") or spec.get("types") or spec.get("foe_has") or spec.get("self_has") or spec.get("aimed_at_me")
-                or spec.get("weapon") or spec.get("area") or spec.get("ally_front") or spec.get("self_hp_below") or spec.get("ally_beside") or spec.get("foe_acted") or spec.get("vs_row") or spec.get("first_skill") or spec.get("foe_hp_below") or spec.get("with_stack"))
+                or spec.get("weapon") or spec.get("area") or spec.get("ally_front") or spec.get("self_hp_below") or spec.get("ally_beside") or spec.get("foe_acted") or spec.get("vs_row") or spec.get("first_skill") or spec.get("foe_hp_below") or spec.get("with_stack") or spec.get("her_foes"))
 
 
 def _passive_sum(world, person, key: str) -> float:
@@ -410,6 +415,12 @@ def _scoped_sum(world, person) -> list[dict]:
             continue
         if spec.get("weapon") and not weapon_met(world, person, spec["weapon"]):   # Iron Fists: only with bare hands, knuckles or claws (the weapon in the main hand is read when the fighter is built)
             continue
+        foe_side = ""
+        if spec.get("her_foes"):   # Her Chosen Foe: against the side opposed to the holder's oath (sacred.py); nothing for someone who has sworn none
+            oath = getattr(person, "sworn", "")
+            if oath not in ("order", "chaos"):
+                continue
+            foe_side = "chaos" if oath == "order" else "order"
         for key, amount in spec.get("effect", {}).items():
             if key in SCOPABLE and amount:
                 out.append({"key": key, "amount": amount, "applies_to": tuple(spec.get("applies_to") or ()), "delivery": tuple(spec.get("delivery") or ()),
@@ -418,7 +429,7 @@ def _scoped_sum(world, person) -> list[dict]:
                             **({"area": True} if spec.get("area") else {}), **({"ally_front": True} if spec.get("ally_front") else {}), **({"hp_below": spec["self_hp_below"]} if spec.get("self_hp_below") else {}),
                             **({"ally_beside": True} if spec.get("ally_beside") else {}), **({"foe_acted": True} if spec.get("foe_acted") else {}), **({"vs_row": spec["vs_row"]} if spec.get("vs_row") else {}),
                             **({"first_skill": True} if spec.get("first_skill") else {}), **({"foe_hp_below": spec["foe_hp_below"]} if spec.get("foe_hp_below") else {}),
-                            **({"with_stack": spec["with_stack"]} if spec.get("with_stack") else {}),
+                            **({"with_stack": spec["with_stack"]} if spec.get("with_stack") else {}), **({"foe_side": foe_side} if foe_side else {}),
                             **({"stack": spec["per_stack"]} if spec.get("per_stack") else {})})
     return out
 

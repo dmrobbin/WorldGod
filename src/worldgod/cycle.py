@@ -539,6 +539,9 @@ def _apply_action(intent: Intent, world: World, content, rng, n: int) -> bool:
     result = apply_effects(action, actor, intent.target_id, world, rng, scale)
     amount, faith, gid = xp_breakdown(world, content, actor, action)
     queue_xp(world, content, actor.id, amount * scale, gid, faith)
+    if getattr(actor, "sworn", ""):   # a character sworn at the Sacred Rite: her side's acts raise her favour, the other's lower it (sacred.py; only players swear)
+        from .sacred import count_act
+        count_act(world, content, actor, action, scale)
     system_answer = bool((action.get("effects") or {}).get("system_quest"))   # an answer to a System quest says its own sentence, whole (quests.system_apply), or nothing
     text = result.get("system_quest") or "" if system_answer else _describe(action, actor, world, intent.target_id)
     cfg = content.config["relations"]
@@ -637,6 +640,9 @@ def apply_instant(world: World, content, intent: Intent, seq: int) -> list[Event
     if intent.kind == "pack":  # a player lets a member of their monster's pack go, or renames one (monster_pack.py): no action, no randomness
         from . import monster_pack as pack
         return pack.apply(world, content, intent.actor_id, dict(intent.payload or {}))
+    if intent.kind == "relic":  # an admin puts a blessed weapon in a character's pack (gear.give_relic): no action, no randomness
+        from .gear import give_relic
+        return give_relic(world, content, intent.actor_id, str((intent.payload or {}).get("relic", "")))
     if intent.kind == "fall":  # a player answers their fallen character's screen: spin the wheel, or fade into history (fall.py)
         from . import fall
         return fall.apply(world, content, intent.actor_id, (intent.payload or {}).get("fall", ""), (intent.payload or {}).get("choice", ""))

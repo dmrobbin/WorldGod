@@ -17,7 +17,7 @@ import dataclasses
 
 from . import costs, journal
 from .combat import STATS, combatant_of_person
-from .gear import category_info, family_of, fit_slots, hands_blocked, hands_of, label, proficiency, stash_items, value, wear_slots, weight_of, worn, worn_items
+from .gear import category_info, family_of, fit_slots, hands_blocked, hands_of, label, proficiency, relic_spec, stash_items, type_trait, value, wear_slots, weight_of, worn, worn_items
 
 
 CONDITION_LABELS = {"sound": "In good order", "with the smith": "With the smith", "ready to collect": "Ready to collect"}   # gear does not wear out yet
@@ -67,7 +67,16 @@ def piece(world, content, person, item) -> dict:
             "proficiency": round(prof, 2), "bonus": bonus, "usable": prof > 0, "note": note,
             "family": family_of(content, item.category), "weight": weight_of(content, item.category), "hands": hands_of(content, item.category),
             "family_label": _family_label(content, item.category), "weight_label": _weight_label(content, item.category),
-            "trait": content.config["gear"]["categories"].get(item.category, {}).get("trait", ""), "fits": fit_slots(content, item.category)}
+            "trait": type_trait(content, item), "fits": fit_slots(content, item.category), **_relic_lines(world, content, item)}
+
+
+def _relic_lines(world, content, item) -> dict:
+    """What a blessed weapon adds to its card: {"relic": {"goddess", "edict"}}, the goddess by her name in the world; nothing for ordinary gear."""
+    spec = relic_spec(content, item)
+    if not spec:
+        return {}
+    goddess = getattr(world.goddesses.get(spec.get("goddess", "")), "name", "") if world is not None else ""
+    return {"relic": {"goddess": goddess or spec.get("goddess", ""), "edict": spec.get("edict", "")}}
 
 
 def _numbers(fighter) -> dict:

@@ -76,12 +76,125 @@ def lore_factor(world, person, item) -> float:
     return 1.0 + share if share else 1.0
 
 
+# --- relics: the blessed weapons (gear.yaml `relics`) ---------------------------------------------------------------------------------------
+# A relic is a piece of its type in every rule; only its effect, its trait and the damage types it adds its value to are its own. These four read a piece's
+# own numbers whichever it is, so every reader of a type's effect asks them rather than the category.
+
+def relics(content) -> dict:
+    """The blessed weapons of the content (gear.yaml `relics`), by id; empty for content with none."""
+    return (getattr(content, "gear", None) or {}).get("relics") or {}
+
+
+def relic_spec(content, item) -> dict:
+    """The relic entry a piece is, or {} for ordinary gear (and for a piece from a save made before relics, which reads the class default)."""
+    rid = getattr(item, "relic", "")
+    return relics(content).get(rid, {}) if rid else {}
+
+
+def type_effect(content, item) -> dict:
+    """What the piece itself does while worn: a relic's own effect, else its type's (gear.yaml `effect`). Not its enchantment."""
+    spec = relic_spec(content, item)
+    if spec:
+        return spec.get("effect") or {}
+    return content.config["gear"]["categories"][item.category].get("effect") or {}
+
+
+def type_trait(content, item) -> str:
+    """The line a player reads for what the piece does: a relic's own trait, else its type's."""
+    spec = relic_spec(content, item)
+    if spec:
+        return spec.get("trait", "")
+    return content.config["gear"]["categories"].get(item.category, {}).get("trait", "")
+
+
+def type_ability_types(content, item) -> list:
+    """The damage types the piece adds its value to: a relic's own, else its type's (config gear.ability_types)."""
+    spec = relic_spec(content, item)
+    if spec and spec.get("ability_types"):
+        return list(spec["ability_types"])
+    return list(content.config["gear"]["ability_types"].get(item.category, []))
+
+
+def relic_material(config: dict, material: str) -> bool:
+    """Whether a material is a goddess's own (config `relic: true`): only relics are made of it, so no smith, chest, prize or starting kit uses it."""
+    return bool(config["gear"]["materials"].get(material, {}).get("relic"))
+
+
+def relic_problems(content) -> list[str]:
+    """What is wrong with gear.yaml `relics`, as readable lines: each names a weapon type, a relic material, a goddess, damage types and the lines a player reads."""
+    from .combat import DAMAGE_TYPES
+    cats = content.config["gear"]["categories"]
+    goddesses = (getattr(content, "world", None) or {}).get("goddesses") or {}
+    errors = []
+    for rid, r in relics(content).items():
+        where = f"gear.yaml relic {rid}"
+        if not r.get("name"):
+            errors.append(f"{where}: needs a name")
+        t = r.get("type")
+        if t not in cats or cats[t].get("kind") != "weapon":
+            errors.append(f"{where}: type {t!r} is not a type of weapon")
+        if not relic_material(content.config, r.get("material", "")):
+            errors.append(f"{where}: material {r.get('material')!r} is not a material marked relic in config.yaml")
+        elif t in cats and not can_make(content, r["material"], t):
+            errors.append(f"{where}: {r['material']} does not make a {t}")
+        if goddesses and r.get("goddess") not in goddesses:
+            errors.append(f"{where}: goddess {r.get('goddess')!r} is not a goddess of the world")
+        bad = [d for d in r.get("ability_types") or [] if d not in DAMAGE_TYPES]
+        if bad:
+            errors.append(f"{where}: ability_types names {bad}, which are not damage types")
+        if not isinstance(r.get("effect"), dict) or not r.get("trait") or not r.get("edict"):
+            errors.append(f"{where}: needs an effect, a trait and an edict")
+    return errors
+
+
+def make_relic(world, relic_id: str, region_id: str, owner: str | None = None) -> Gear:
+    """Bring a relic into the world: a grade A piece of its type and material, called by its name. There is only ever one of each; ValueError if it is unknown or
+    already in the world (a relic that is lost to a fall lies on the ground and is still in the world)."""
+    spec = relics(world.content).get(relic_id)
+    if spec is None:
+        raise ValueError(f"no relic called {relic_id!r}")
+    held = next((g for g in world.gear.values() if getattr(g, "relic", "") == relic_id), None)
+    if held is not None:
+        raise ValueError(f"{spec['name']} is already in the world ({'held by ' + held.owner if held.owner else 'lying in ' + held.region})")
+    item = make_item(world, region_id, spec["type"], spec["material"], "A", owner=owner, name=spec["name"])
+    item.relic = relic_id
+    return item
+
+
+def give_relic(world, content, person_id: str, relic_id: str) -> list:
+    """An admin's instant (cycle.apply_instant, kind "relic"): the relic appears in the person's pack, where they stand. Returns the events it made; ValueError if it
+    cannot (no such person, no such relic, or it is already in the world)."""
+    from .model import Event
+    person = world.npcs.get(person_id)
+    if person is None:
+        raise ValueError(f"no one called {person_id!r}")
+    item = make_relic(world, relic_id, person.region, owner=person.id)
+    item.stowed = True   # in the pack: the player chooses to take it up
+    event = Event(cycle=world.cycle, kind="relic", text=f"{person.name} finds {item.name} in their pack.", actor=person.id)
+    world.events.append(event)
+    return [event]
+
+
+def adopt_relics(world, content) -> None:
+    """A world carries its own content: give it the relics and the relic materials of the current content (a world saved before them has none). Idempotent; what
+    the carried content already has is not touched."""
+    if content is None or getattr(world.content, "gear", None) is None:
+        return
+    mine = world.content.config["gear"]["materials"]
+    for mid, m in content.config["gear"]["materials"].items():
+        if m.get("relic") and mid not in mine:
+            mine[mid] = copy.deepcopy(m)
+    have = world.content.gear.setdefault("relics", {})
+    for rid, r in relics(content).items():
+        if rid not in have:
+            have[rid] = copy.deepcopy(r)
+
+
 def trait_totals(world, person) -> dict:
-    """The traits (TRAIT_KEYS) of everything the person wears, summed: from each piece's type and its enchantment. Empty for gear with none."""
-    cats = world.content.config["gear"]["categories"]
+    """The traits (TRAIT_KEYS) of everything the person wears, summed: from each piece's type (a relic's own) and its enchantment. Empty for gear with none."""
     total: dict = {}
     for item in worn_items(world, person.id):
-        sources = [cats[item.category].get("effect") or {}]
+        sources = [type_effect(world.content, item)]
         if item.enchantment:
             sources.append(enchant_effects(world, item))
         lore = lore_factor(world, person, item)

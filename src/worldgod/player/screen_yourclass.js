@@ -18,17 +18,30 @@
       (s.growth ? '<p class="muted"><span class="lab">Growth</span> ' + WG.growthStrip(s.growth) + '</p>' : '') + '</li>';
   }
 
+  // The oath sworn at the Sacred Rite (sacred.oath_view), or nothing: who it is to, and her favour as a word and a number on its scale.
+  function oathHtml(o) {
+    if (!o) return '';
+    const n = Number(o.favour) || 0;
+    const signed = (n > 0 ? '+' : '') + n.toFixed(0);
+    return '<div class="window-body"><h3 class="cmd-group-t">Oath</h3><dl class="facts" aria-label="Oath">' +
+      '<dt>Sworn to</dt><dd>' + esc(o.goddess) + ' <span class="muted">(' + esc(WG.pretty(o.side)) + ')</span></dd>' +
+      '<dt>Her favour</dt><dd>' + esc(o.word) + ', ' + esc(signed) + ' <span class="muted">of ' + esc(o.cap) + ' either way</span></dd></dl>' +
+      '<p class="muted">Acts of her side raise her favour; acts of the other side lower it twice as much. It drifts back toward nothing a day at a time.</p></div>';
+  }
+
   function draw() {
     const box = $('yourClass');
     if (!data) { box.innerHTML = '<div class="window-body"><p class="hint">Loading...</p></div>'; return; }
     const d = data;
-    const facts = [['Tier', TIER[d.tier] || d.tier], ['Family', WG.pretty(d.family)], ['Level in this class', String(d.class_level)],
+    const families = (d.families && d.families.length ? d.families : [d.family]).filter(Boolean).map(WG.pretty).join(' and ');
+    const facts = [['Tier', TIER[d.tier] || d.tier], [d.families && d.families.length > 1 ? 'Families' : 'Family', families], ['Level in this class', String(d.class_level)],
                    ['Trained in', (d.trained_in || []).join(', ')]].filter(f => f[1] !== '' && f[1] != null);
     box.innerHTML =
       '<div class="window-body"><p><strong>' + esc(d.label) + '</strong>, level ' + esc(d.level) + '.</p>' +
       (d.description ? '<p class="muted">' + esc(d.description) + '</p>' : '') +
       (d.growth ? '<p><span class="lab">Growth</span> ' + WG.growthStrip(d.growth) + '</p>' : '') +
       '<dl class="facts" aria-label="Class">' + facts.map(f => '<dt>' + esc(f[0]) + '</dt><dd>' + esc(f[1]) + '</dd>').join('') + '</dl></div>' +
+      oathHtml(d.oath) +
       '<div class="window-body"><h3 class="cmd-group-t">Where this class leads</h3>' +
       (d.steps.length ? '<ul class="sp-choices">' + d.steps.map(stepHtml).join('') + '</ul>' + (d.steps.some(s => s.ready) ? '<p class="msg good" role="status">A class is open to you. Learn it at the guild hall or a trainer.</p>' : '')
         : '<p class="hint">Nothing further. This is the last class of its line.</p>') + '</div>' +

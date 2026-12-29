@@ -39,7 +39,7 @@ def item_ladder(content) -> list[dict]:
     for category, spec in cfg["categories"].items():
         kind = spec["kind"]
         for material, bases in cfg["materials"].items():
-            if bases.get(kind, 0) <= 0 or bases.get("drop"):   # what a hunt leaves is worked by smiths, and no chest holds it
+            if bases.get(kind, 0) <= 0 or bases.get("drop") or bases.get("relic"):   # what a hunt leaves is worked by smiths, and no chest holds it; a goddess's material is only her relics'
                 continue
             for grade in cfg["quality_modifier"]:
                 for enhancement in range(cfg["enhancement"]["max"] + 1):

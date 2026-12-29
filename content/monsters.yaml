@@ -5,11 +5,13 @@
 #   essence:   the monster's pool (its mana) at this stage
 #   growth:    stats added once, when the stage is reached (on evolving into it)
 #   start_stats: (a line's first stage) stats a creature is born with on top of its level's, once, when put on the line (not again on rebirth)
+#   side:      (line) order or chaos: the side its creatures stand on, for the goddesses' champions (a Sacred Armsman's Her Chosen Foe); none for a beast
 #   slots:     (line) the body slots of the line's creatures, when they are not their categories' (G12 T7); parts they grow go in these
 #   skills:    skills the stage teaches. passive: effect. active: ability (from abilities.yaml) and mp.
 # Designed in the designer page (python simulate.py designer), then merged here.
 lines:
   marrow_brood:
+    side: chaos   # whose foe it is: a Sacred Armsman sworn to Order strikes it harder (Her Chosen Foe; Daryl, 2026-12-29)
     label: Marrow brood
     rebirth: true
     family: brood
@@ -357,6 +359,7 @@ lines:
         gear: any
         description: "+10% defence."
   spinner_brood:
+    side: chaos   # whose foe it is: a Sacred Armsman sworn to Order strikes it harder (Her Chosen Foe; Daryl, 2026-12-29)
     label: Spinner brood
     family: brood
     categories: [monstrosity]   # what it is (config monsters.categories): the first sets how its stats grow
@@ -537,6 +540,7 @@ lines:
         gear: any
         description: "+6% ward."
   stalker_brood:
+    side: chaos   # whose foe it is: a Sacred Armsman sworn to Order strikes it harder (Her Chosen Foe; Daryl, 2026-12-29)
     label: Stalker brood
     family: brood
     categories: [monstrosity]   # what it is (config monsters.categories): the first sets how its stats grow
@@ -719,6 +723,7 @@ lines:
         gear: any
         description: "+8% defence."
   burrower_brood:
+    side: chaos   # whose foe it is: a Sacred Armsman sworn to Order strikes it harder (Her Chosen Foe; Daryl, 2026-12-29)
     label: Burrower brood
     family: brood
     categories: [monstrosity]   # what it is (config monsters.categories): the first sets how its stats grow
@@ -898,6 +903,7 @@ lines:
         gear: any
         description: "+10% defence."
   undead_spirit:
+    side: chaos   # whose foe it is: a Sacred Armsman sworn to Order strikes it harder (Her Chosen Foe; Daryl, 2026-12-29)
     label: Undead spirit
     family: undead
     categories: [undead, aberration]   # what it is (config monsters.categories): the first sets how its stats grow
@@ -952,6 +958,7 @@ lines:
         gear: any
         description: "+5% attack."
   zombie:
+    side: chaos   # whose foe it is: a Sacred Armsman sworn to Order strikes it harder (Her Chosen Foe; Daryl, 2026-12-29)
     label: Zombie
     family: undead
     categories: [undead]   # what it is (config monsters.categories): the first sets how its stats grow
@@ -1049,6 +1056,7 @@ lines:
         gear: any
         description: "+13% defence."
   skeleton:
+    side: chaos   # whose foe it is: a Sacred Armsman sworn to Order strikes it harder (Her Chosen Foe; Daryl, 2026-12-29)
     label: Skeleton
     family: undead
     categories: [undead]   # what it is (config monsters.categories): the first sets how its stats grow
@@ -2644,6 +2652,7 @@ lines:
         gear: any
         description: "+8% defence."
   dragon:
+    side: chaos   # whose foe it is: a Sacred Armsman sworn to Order strikes it harder (Her Chosen Foe; Daryl, 2026-12-29)
     label: Dragon
     family: dragon
     categories: [dragon]   # what it is (config monsters.categories): the first sets how its stats grow
