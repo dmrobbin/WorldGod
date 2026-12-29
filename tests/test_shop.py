@@ -26,6 +26,12 @@ def world(content):
     return build_world(content, "demo")
 
 
+def empty_realm_of(world, material):
+    """The whole realm out of a material (T32: a counter's makers draw on every region's stock, so one region's shelf at 0 is not out)."""
+    for region in world.regions.values():
+        region.stock[material] = 0.0
+
+
 def ledgers_hold(world):
     assert total_coin(world) == pytest.approx(world.coin_minted - world.coin_burned)
 
@@ -258,8 +264,8 @@ def test_a_basic_piece_needs_the_material_and_the_makers_skill(world, content):
     keeper = _keeper(world, hero)
     keeper.level = 10
     assert entry()["heavy_armour"]["reason"] == "no one here is skilled enough to make it"   # the recipe wants level 12
-    world.regions["ashford"].stock["iron"] = 0.0
-    assert entry()["dagger"]["reason"] == "the smith is out of iron"
+    empty_realm_of(world, "iron")
+    assert entry()["dagger"]["reason"] == "the realm is out of iron"
     _do(world, content, hero, "buy_gear", {"basic": "dagger"})
     assert not [g for g in world.gear.values() if g.owner == hero.id and g.category == "dagger"]
 
@@ -323,7 +329,7 @@ def test_an_order_lapses_at_no_cost_if_the_purse_or_the_material_is_gone(world, 
             world.coin_burned += hero.wealth
             hero.wealth = 0.0
         else:
-            world.regions["ashford"].stock["iron"] = 0.0
+            empty_realm_of(world, "iron")
         world.cycle = item.commissioned + 30
         run_cycle(world, content, _tick(world, content, world.cycle))
         assert item.id not in world.gear   # the promise is gone: nothing is handed over
@@ -368,11 +374,12 @@ def test_a_smith_takes_only_so_many_orders(world, content):
 
 def test_the_order_list_names_the_materials_a_recipe_makes_and_what_the_smith_lacks(world, content):
     hero = _hero(world, content)
+    empty_realm_of(world, "mythril")   # (another region may hold some: the makers draw on the whole realm)
     options = {o["type"]: o for o in shop.view(world, content, hero, "smithy", "commission")["options"]}
     sword = {m["material"]: m for m in options["longsword"]["materials"]}
     assert sword["iron"]["ok"] and sword["iron"]["low"] <= sword["iron"]["high"]
     keeper = _keeper(world, hero)
-    assert not sword["mythril"]["ok"] and sword["mythril"]["reason"] in ("needs a smith of level 14", "the region is out of mythril")
+    assert not sword["mythril"]["ok"] and sword["mythril"]["reason"] in ("needs a smith of level 14", "the realm is out of mythril")
     keeper.level = 3
     assert shop.view(world, content, hero, "smithy", "commission")["options"][0]["materials"][0]["reason"]
     assert "dagger" in options and "robe" not in options   # a robe is the workshop's

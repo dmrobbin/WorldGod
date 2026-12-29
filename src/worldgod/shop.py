@@ -13,11 +13,11 @@ workshop only), or order a piece of a chosen type and material (a commission, sm
     region, whether they are listed at the smithy, the workshop or the market, so the computers can always equip. A purchase frees room under
     the makers' `ground_gear_below` cap, so the makers make more.
   - **Basic (D14).** `shop.basic` lists a type and the recipe it follows. The piece is made when it is bought, at grade `shop.basic_grade`,
-    from the region's stock by the recipe's inputs, if the keeper's level reaches the recipe's. It costs its value times `shop.basic_markup`.
+    from the realm's stock by the recipe's inputs (the counter's own region first, then the others: economy.take_pooled, as a computer crafter's recipe takes), if the keeper's level reaches the recipe's. It costs its value times `shop.basic_markup`.
   - **Commission (D14 to D17).** The piece is made at once as the player's, in the keeper's custody and not ready (job "make"); after
     `shop.commission_turnaround` beats `work.crafter_intents` has the keeper finish it: the grade is rolled as the forge rolls it, the recipe's
-    inputs leave the region's stock, the owner pays its value times `shop.commission_markup` to the keeper, and the piece waits to be collected.
-    If the purse or the material has gone, the order lapses and costs nothing.
+    inputs leave the realm's stock the same way, the owner pays its value times `shop.commission_markup` to the keeper, and the piece waits to be collected.
+    If the purse, or the material in the whole realm, has gone, the order lapses and costs nothing.
 Coin only changes hands here: none is made or burned, apart from a market's tax in a region whose treasury cannot be found (it is burned).
 Nothing here draws from a shared random stream.
 """
@@ -25,7 +25,7 @@ from __future__ import annotations
 
 import random
 
-from . import costs, gear, travel
+from . import costs, economy, gear, travel
 from .model import Gear
 from .money import burn, person_account, purse_of, transfer, treasury_of
 
@@ -52,6 +52,25 @@ def cfg(content) -> dict:
 
 def enabled(content) -> bool:
     return "shop" in content.config
+
+
+def short_of(world, inputs: dict, supplied: dict | None = None) -> list[str]:
+    """The inputs the realm cannot cover, sorted by name: what a counter's makers draw on is the whole realm's stock (economy.pooled), as a computer crafter's recipe does.
+    An input the customer's own bag supplies is not counted."""
+    supplied = supplied or {}
+    return [m for m, q in sorted(inputs.items()) if m not in supplied and economy.pooled(world, m) + 1e-9 < q]
+
+
+def take_inputs(world, inputs: dict, region_id: str, skip: dict | None = None) -> None:
+    """Take a recipe's inputs from the realm's stock, the counter's own region first and then the others in the order take_pooled keeps. `skip` names what the customer supplied."""
+    skip = skip or {}
+    for material, qty in inputs.items():
+        if material not in skip:
+            economy.take_pooled(world, material, qty, prefer=region_id)
+
+
+def _out_of(materials: list[str]) -> str:
+    return "the realm is out of " + " and ".join(m.replace("_", " ") for m in materials)
 
 
 # --- the makers and their recipes ----------------------------------------------------------------------------------------------------------
@@ -220,7 +239,6 @@ def basic_offers(world, content, counter: str, region_id: str, keeper_) -> list[
         return []
     makers = cfg(content)["counters"].get(counter, [])
     table = recipes(content)
-    stock_ = world.regions[region_id].stock
     out = []
     for row in cfg(content)["basic"]:
         rec = table.get(row["recipe"])
@@ -234,9 +252,9 @@ def basic_offers(world, content, counter: str, region_id: str, keeper_) -> list[
         elif keeper_.level < rec["level"]:
             reason = "no one here is skilled enough to make it"
         else:
-            short = [m for m, q in sorted(rec["inputs"].items()) if stock_.get(m, 0.0) + 1e-9 < q]
+            short = short_of(world, rec["inputs"])
             if short:
-                reason = "the smith is out of " + " and ".join(m.replace("_", " ") for m in short)
+                reason = _out_of(short)
         out.append({"type": row["type"], "recipe": row["recipe"], "material": rec["material"], "inputs": rec["inputs"], "level": rec["level"],
                     "price": price, "ok": not reason, "reason": reason})
     return out
@@ -280,7 +298,6 @@ def buy(world, content, person, counter: str, choices: dict) -> str:
     """Make the purchase the choices name (a listed piece, or a basic type). Returns the words the log adds: ", Iron longsword for 5 coin"."""
     choices = choices or {}
     buyer = person_account(world, person)
-    region = world.regions[person.region]
     if "piece" in choices:
         item = world.gear[choices["piece"]]
         base = haggled(world, person, smith_price(world, content, item))
@@ -304,8 +321,7 @@ def buy(world, content, person, counter: str, choices: dict) -> str:
     offer = next(o for o in basic_offers(world, content, counter, person.region, keeper(world, content, counter, person.region, person.place))
                  if o["type"] == choices["basic"])
     keeper_ = keeper(world, content, counter, person.region, person.place)
-    for material, qty in offer["inputs"].items():
-        region.stock[material] = region.stock.get(material, 0.0) - qty
+    take_inputs(world, offer["inputs"], person.region)
     name = made_name(content, offer["type"], recipes(content)[offer["recipe"]]["names"])
     item = gear.make_item(world, person.region, offer["type"], offer["material"], cfg(content)["basic_grade"], owner=person.id, name=name)
     item.stowed = True
@@ -343,11 +359,10 @@ def credit_for(content, supplied: dict) -> float:
 def commission_options(world, content, counter: str, region_id: str, keeper_, person=None) -> list[dict]:
     """What a counter takes orders for: [{type, label, family, materials: [{material, recipe, source, from_text, credit, level, inputs, ok, reason, low, high, best}]}],
     by family. With a customer, a recipe whose main material their bag holds in full is also offered `from your bag` (listed first, for the work only:
-    the material's worth is taken off); the same recipe is offered `from the region`, the stock the makers draw on. Without one, only the region's."""
+    the material's worth is taken off); the same recipe is offered `from the region` (source "region": the realm's stock, which the makers draw on). Without one, only that."""
     if counter == "market":
         return []
     makers = cfg(content)["counters"].get(counter, [])
-    stock_ = world.regions[region_id].stock
     best = gear.quality_cap(content, keeper_.level) if keeper_ is not None else "F"
     worst = gear.GRADES[max(0, gear.GRADES.index(best) - 2)]
     markup = cfg(content)["commission_markup"]
@@ -365,7 +380,7 @@ def commission_options(world, content, counter: str, region_id: str, keeper_, pe
             main = rec["material"]
             bag = bag_supply(content, person, rec)
             held = float((getattr(person, "inventory", None) or {}).get(main, 0.0)) if person is not None else 0.0
-            in_stock = stock_.get(main, 0.0)
+            in_stock = economy.pooled(world, main)
             for source in (["bag"] if main in bag else []) + ["region"]:
                 supplied = bag if source == "bag" else {}
                 reason = ""
@@ -374,13 +389,13 @@ def commission_options(world, content, counter: str, region_id: str, keeper_, pe
                 elif keeper_.level < rec["level"]:
                     reason = f"needs a smith of level {rec['level']}"
                 else:
-                    short = [m for m, q in sorted(rec["inputs"].items()) if m not in supplied and stock_.get(m, 0.0) + 1e-9 < q]
+                    short = short_of(world, rec["inputs"], supplied)
                     if short:
-                        reason = "the region is out of " + " and ".join(m.replace("_", " ") for m in short)
+                        reason = _out_of(short)
                         if source == "region" and person is not None and 0 < held < rec["inputs"].get(main, 0) and main in short:
                             reason += f", and you carry {_num(held)} of the {rec['inputs'][main]} it takes"
                 credit = credit_for(content, supplied)
-                from_text = (f"from your bag (you have {_num(held)})" if source == "bag" else f"from the region ({_num(in_stock)} in stock)")
+                from_text = (f"from your bag (you have {_num(held)})" if source == "bag" else f"from the realm's stock ({_num(in_stock)} held)")
                 entry["materials"].append({"material": main, "recipe": rid, "source": source, "from_text": from_text, "credit": credit, "level": rec["level"],
                                            "inputs": rec["inputs"], "supplied": supplied, "ok": not reason, "reason": reason, "low": round(max(0.0, low - credit), 2),
                                            "high": round(max(0.0, high - credit), 2), "best": best})
@@ -406,7 +421,7 @@ def commission_refusal(world, content, person, counter: str, choices: dict) -> s
     if "recipe" not in choices:
         return ""
     entry = next((o for o in commission_options(world, content, counter, person.region, keeper_, person) if o["type"] == choices.get("type")), None)
-    source = choices.get("source", "region")   # an order that names no source is made from the region's stock, as every order was (a computer's included)
+    source = choices.get("source", "region")   # an order that names no source is made from the realm's stock, as every order was (a computer's included)
     row = next((m for m in (entry or {}).get("materials", []) if m["recipe"] == choices["recipe"] and m["source"] == source), None)
     if row is None:
         return "you do not carry enough of it to supply it yourself" if source == "bag" else "that is not made here"
@@ -449,16 +464,15 @@ def finish_refusal(world, content, smith, item_id) -> str:
 
 
 def finish(world, content, smith, item_id, rng) -> str:
-    """The keeper makes an ordered piece: the grade is rolled as the forge rolls it, the inputs leave the region's stock, the owner pays the keeper
+    """The keeper makes an ordered piece: the grade is rolled as the forge rolls it, the inputs leave the realm's stock, the owner pays the keeper
     and the piece waits to be collected. If the owner or the material has gone the order lapses and costs nothing. Returns the words the log adds."""
     from .rules import _return_gear
     item = world.gear[item_id]
     owner = world.npcs.get(item.owner or "")
     rec = recipes(content).get((item.wish or {}).get("recipe", ""))
-    region = world.regions[smith.region]
     words = gear.label(item)
     bag = (item.wish or {}).get("bag") or {}
-    if owner is None or rec is None or any(region.stock.get(m, 0.0) + 1e-9 < q for m, q in rec["inputs"].items() if m not in bag):
+    if owner is None or rec is None or short_of(world, rec["inputs"], bag):
         _refund(world, item)
         del world.gear[item.id]
         return f", but the order for {words} lapsed: the material is gone"
@@ -474,9 +488,7 @@ def finish(world, content, smith, item_id, rng) -> str:
         _refund(world, item)
         del world.gear[item.id]
         return f", but the order for {words} lapsed: {owner.name}'s purse was short"
-    for material, qty in rec["inputs"].items():
-        if material not in bag:   # what the customer handed over was taken at the order
-            region.stock[material] = region.stock.get(material, 0.0) - qty
+    take_inputs(world, rec["inputs"], smith.region, bag)   # what the customer handed over was taken at the order
     paid = transfer(world, person_account(world, owner), person_account(world, smith), price, f"{owner.name} pays for {gear.label(item)}")
     item.maker = smith.id
     item.made_cycle = world.cycle

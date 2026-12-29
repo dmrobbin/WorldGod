@@ -97,7 +97,7 @@ def test_a_customer_who_carries_the_material_is_offered_the_order_from_the_bag_f
     rows = [m for m in entry["materials"] if m["material"] == "wyrm_scale"]
     assert [r["source"] for r in rows] == ["bag", "region"] and all(r["ok"] for r in rows)
     bag, region = rows
-    assert bag["from_text"] == "from your bag (you have 4)" and region["from_text"] == "from the region (9 in stock)"
+    assert bag["from_text"] == "from your bag (you have 4)" and region["from_text"] == "from the realm's stock (9 held)"
     credit = 3 * content.config["market"]["base_prices"]["wyrm_scale"]
     assert bag["credit"] == pytest.approx(credit)
     assert bag["low"] == pytest.approx(max(0.0, region["low"] - credit), abs=0.01) and bag["high"] == pytest.approx(region["high"] - credit, abs=0.01)

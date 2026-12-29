@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import copy
 
-from . import counter, equipment, gear, lore, potions, shop, spellbooks, travel
+from . import counter, economy, equipment, gear, lore, potions, shop, spellbooks, travel
 from .money import coins
 from .rules import coin_of
 
@@ -131,8 +131,7 @@ def _gear_lines(world, content, person, action_id: str, where: str) -> list:
                          hands=row["hands"], gear=True))
     for row in view["basic"]:
         reason = _no_coin_reason(row["reason"])
-        stock = world.regions[person.region].stock
-        made = min((int((stock.get(m, 0.0) + 1e-9) // q) for m, q in row["inputs"].items() if q > 0), default=1)
+        made = min((int((economy.pooled(world, m) + 1e-9) // q) for m, q in row["inputs"].items() if q > 0), default=1)   # what the makers draw on is the whole realm's stock (T32)
         out.append(_line(f"basic:{row['basic']}", action_id, row["name"], row.get("family_label") or ((row.get("weight_label") or "") + " armour").strip(), row["price"],
                          0 if reason else _cap(content, made), reason=reason, grade=row["grade"], material=row["material"], bonus=row["bonus"], trait=row["trait"], note=row["note"],
                          hands=row["hands"], gear=True, made=True, inputs=row["inputs"]))

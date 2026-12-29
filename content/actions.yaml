@@ -866,7 +866,7 @@ commission_gear_workshop:
   effects:
     commission_gear: workshop
 finish_commission:
-  help: "A piece a customer has ordered. Make it from the region's stock; the customer pays when it is done."
+  help: "A piece a customer has ordered. Make it from the realm's stock; the customer pays when it is done."
   group: craft
   verb: "Make {target}"
   label: finishes {target} to order

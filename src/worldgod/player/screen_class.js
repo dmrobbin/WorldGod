@@ -215,7 +215,7 @@
     return '<li class="shop-row' + (off ? ' off' : '') + '"><span class="shop-t"><b>' + esc(p.name) + '</b><small>' + esc(bits.join(' · ')) + '</small>' +
       (p.trait ? '<small class="trait"><span class="lab">Trait</span> ' + esc(p.trait) + '</small>' : '') +
       (p.note ? '<small class="muted">' + esc(p.note) + '</small>' : '') +
-      (p.inputs ? '<small class="muted">Made from ' + esc(inputsWords(p.inputs)) + ' of the region\'s stock.</small>' : '') +
+      (p.inputs ? '<small class="muted">Made from ' + esc(inputsWords(p.inputs)) + ' of the realm\'s stock.</small>' : '') +
       (p.reason ? '<small class="reason">' + esc(p.reason) + '</small>' : '') + '</span>' +
       '<span class="shop-price"><b>' + esc(coinWords(p.price)) + '</b>' + (p.tax ? '<small class="muted">' + esc(WG.trimNumber(p.tax)) + ' of it tax</small>' : '') + '</span>' +
       '<button type="button" class="btn sm" ' + key + (off ? ' disabled' : '') + ' aria-label="Buy ' + esc(p.name) + ' for ' + esc(coinWords(p.price)) + '">Buy</button></li>';
@@ -274,7 +274,7 @@
       byFamily[f].map(o => opt(o.type, o.label, false)).join('') + '</optgroup>').join('');   // (the engine's order: weapons, armour, foci, charms)
     const body = shopHead(sh) +
       '<p class="class-note">An order is made by the smith after a short wait and paid for when it is done, at the grade it comes out. It costs more than the same piece off the shelf. ' +
-      'If your purse or the region\'s material has run out by then, the order lapses and costs nothing.</p>' +
+      'If your purse or the realm\'s material has run out by then, the order lapses and costs nothing.</p>' +
       '<label class="class-field">Type<select id="shopType">' + types + '</select></label>' +
       '<label class="class-field">Material<select id="shopMat"></select></label>' +
       '<p id="shopInfo" class="class-note" role="status"></p>';
@@ -288,7 +288,7 @@
     }};
     show('Order gear at ' + (GEAR_NOUN[sh.counter] || 'the counter'), body, 'Place order', 'Close');
     dlg.classList.add('wide');
-    // A recipe is offered once from the region's stock, and again from the customer's own bag when it holds the material: the options are keyed recipe|source.
+    // A recipe is offered once from the realm's stock, and again from the customer's own bag when it holds the material: the options are keyed recipe|source.
     const rowOf = (type, key) => {
       const o = sh.options.find(x => x.type === type);
       return o ? o.materials.find(m => m.recipe + '|' + m.source === key) : null;
@@ -308,8 +308,8 @@
         ? 'About ' + WG.trimNumber(m.low) + ' to ' + WG.trimNumber(m.high) + ' coin, paid when it is done' + (sh.ready_in ? '. Ready in about ' + sh.ready_in : '') + '. ' +
           (m.source === 'bag'
             ? 'Uses ' + inputsWords(m.supplied) + ' from your bag, handed over now' + (Object.keys(m.supplied).length < Object.keys(m.inputs).length
-                ? ', and the rest from the region\'s stock' : '') + '; ' + WG.trimNumber(m.credit) + ' coin for the material is taken off, so you pay for the work. If the order lapses, it is given back. '
-            : 'Uses ' + inputsWords(m.inputs) + ' from the region\'s stock. ') + sh.queued + ' of ' + sh.queue_max + ' orders are with the smith now.'
+                ? ', and the rest from the realm\'s stock' : '') + '; ' + WG.trimNumber(m.credit) + ' coin for the material is taken off, so you pay for the work. If the order lapses, it is given back. '
+            : 'Uses ' + inputsWords(m.inputs) + ' from the realm\'s stock. ') + sh.queued + ' of ' + sh.queue_max + ' orders are with the smith now.'
         : cap(m.reason) + '.';
       $('classYes').disabled = !(m && m.ok);
     };
