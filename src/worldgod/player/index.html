@@ -87,6 +87,10 @@
               <button type="button" class="btn primary" id="newGame">Start a new game</button>
               <button type="button" class="btn" id="startRetry">Check again</button>
             </div>
+            <section id="startSaves" class="start-saves" aria-labelledby="startSavesTitle" hidden>
+              <h3 class="lab" id="startSavesTitle">Load a saved game</h3>
+              <div id="startSavesList" class="saves-grid"></div>
+            </section>
           </div>
         </div></div>
       </section>
@@ -318,6 +322,14 @@
         <div class="window cool"><div class="in">
           <h2 class="window-head" id="reclassTitle" tabindex="-1">Reclass</h2>
           <div id="reclass"><div class="window-body"><p class="hint">Loading...</p></div></div>
+        </div></div>
+      </section>
+
+      <!-- Recruit: everyone who could be asked along from here, in one list (recruit.py, session.recruit_view) -->
+      <section class="view" id="win-recruit" data-window="Recruit" hidden aria-labelledby="recruitTitle">
+        <div class="window cool"><div class="in">
+          <h2 class="window-head" id="recruitTitle" tabindex="-1">Recruit</h2>
+          <div id="recruit"><div class="window-body"><p class="hint">Loading...</p></div></div>
         </div></div>
       </section>
 
@@ -935,6 +947,7 @@
 <script src="/play/screen_yourclass.js"></script>
 <script src="/play/screen_reclass.js"></script>
 <script src="/play/screen_trade.js"></script>
+<script src="/play/screen_recruit.js"></script>
 <script src="/play/screen_mutations.js"></script>
 <script src="/play/screen_depths.js"></script>
 <script src="/play/screen_halls.js"></script>

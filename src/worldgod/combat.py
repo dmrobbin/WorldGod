@@ -461,10 +461,16 @@ def combatant_of_person(world, person, side: str = "party") -> Combatant:
         scrolls=scrolls_of(content, person),
         focus=focus,
         level=int(person.level),
-        rank=getattr(person, "rank", "") or "",
+        rank=_display_rank(content, person),
         marks=part_marks(content, person) if getattr(person, "mutations", None) else [],   # a monster's body parts, in words, for the VS screen (G12 T7)
         kind=_kind_of(content, person),
     )
+
+
+def _display_rank(content, person) -> str:
+    """The rank the page shows for a person: a monster's rating, else the adventurer rank (monster_player.display_rank)."""
+    from .monster_player import display_rank
+    return display_rank(content, person)
 
 
 def _kind_of(content, person) -> str:

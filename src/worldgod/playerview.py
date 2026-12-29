@@ -216,7 +216,7 @@ def grade_rows(content, grades: dict) -> dict:
 
 
 def numbers(world, content, person) -> dict:
-    from . import journal
+    from . import journal, monster_player
     fighter = combatant_of_person(world, person)
     cfg = content.config["character"]
     top = person.level >= cfg["max_level"]
@@ -225,7 +225,7 @@ def numbers(world, content, person) -> dict:
     held = reserved(world, person)
     growth = growth_grades(content, person)
     return {
-        "level": person.level, "class": person.cls, "rank": person.rank, "species": species_of(content, person), "power": round(person.power, 1),
+        "level": person.level, "class": person.cls, "rank": monster_player.display_rank(content, person), "species": species_of(content, person), "power": round(person.power, 1),
         "coin": round(person.wealth, 1), "consumables": consumables(content, person), "pack": pack(world, content, person),
         "rank_next": journal.rank_next(world, content, person), "conditions": journal.conditions(world, content, person),
         "hp": {"now": round(fighter.hp, 1), "max": round(fighter.max_hp, 1)},

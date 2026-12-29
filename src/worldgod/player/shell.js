@@ -5,7 +5,7 @@
   const WG = window.WG;
   const $ = WG.$, esc = WG.esc;
 
-  const WINDOW_VIEWS = ['win-sheet', 'win-equip', 'win-class', 'win-reclass', 'win-trade', 'win-species', 'win-mutations', 'win-mpack', 'win-party', 'win-menu', 'win-tree', 'win-dungeons', 'win-settings', 'win-travel', 'win-book', 'win-place', 'win-map', 'win-lore',
+  const WINDOW_VIEWS = ['win-sheet', 'win-equip', 'win-class', 'win-reclass', 'win-trade', 'win-recruit', 'win-species', 'win-mutations', 'win-mpack', 'win-party', 'win-menu', 'win-tree', 'win-dungeons', 'win-settings', 'win-travel', 'win-book', 'win-place', 'win-map', 'win-lore',
     'win-journal-now', 'win-journal-heard', 'win-log', 'win-pack-carried', 'win-pack-orders', 'win-met', 'win-rest', 'win-wait', 'win-help', 'win-saves'];
   const ALL_VIEWS = ['view-start', 'view-create', 'view-home', 'view-depths', 'view-halls', 'view-combat'].concat(WINDOW_VIEWS);
 
@@ -62,7 +62,7 @@
   const PANEL_SIZE = {'win-sheet': 'narrow', 'win-menu': 'narrow', 'win-settings': 'narrow', 'win-rest': 'narrow', 'win-wait': 'narrow', 'win-help': 'narrow', 'win-saves': 'narrow',
     'win-journal-now': 'narrow', 'win-journal-heard': 'narrow', 'win-log': 'narrow', 'win-pack-carried': 'narrow', 'win-pack-orders': 'narrow', 'win-party': 'narrow', 'win-met': 'narrow', 'win-mpack': 'narrow',
     'win-book': 'mid', 'win-place': 'mid', 'win-lore': 'mid', 'win-reclass': 'mid',
-    'win-equip': 'wide', 'win-trade': 'wide', 'win-mutations': 'wide', 'win-tree': 'wide', 'win-class': 'wide', 'win-species': 'wide', 'win-map': 'wide', 'win-dungeons': 'wide', 'win-travel': 'wide'};
+    'win-equip': 'wide', 'win-trade': 'wide', 'win-recruit': 'wide', 'win-mutations': 'wide', 'win-tree': 'wide', 'win-class': 'wide', 'win-species': 'wide', 'win-map': 'wide', 'win-dungeons': 'wide', 'win-travel': 'wide'};
   const PANEL_W = {narrow: 520, mid: 700};
   function placePanel() {
     const p = $('panel'); if (p.hidden) return;

@@ -243,7 +243,7 @@ character:
     A: 2.0
 
 xp:                        # experience rules that follow the ladder (docs/MONSTERS_G12.md 3.8 and 3.10; xp_rules.py). Both switches are off until the 100-day check
-  global_multiplier: 3.0   # every experience gain is multiplied by this (1.0 = as before); applied once where experience is paid (cycle._grant_xp)
+  global_multiplier: 2.6   # every experience gain is multiplied by this (1.0 = as before); applied once where experience is paid (cycle._grant_xp)
   total_level_divider:     # experience earned is divided by 1 + total level / per (total level: the peak level in every class a person has been in)
     enabled: false
     per: 200
@@ -961,7 +961,7 @@ combat:                    # fights between people and monsters, one turn at a t
     WIS: 0.3
   crit_base_chance: 0.05   # chance any landed blow is critical, before passives add to it
   crit_base_damage: 1.0    # extra damage share on a critical blow (1.0 doubles the damage)
-  hit_base: 0.75           # chance to hit, before speed is compared
+  hit_base: 0.85           # chance to hit, before speed is compared
   hit_per_speed: 0.02      # chance to hit rises (and falls) this much per point of speed above (below) the target's
   hit_min: 0.4
   hit_max: 0.95

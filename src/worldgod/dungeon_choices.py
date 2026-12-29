@@ -67,16 +67,15 @@ def enter_dungeon(world, content, person, dungeon_id, companion_ids, choices: di
 
     guild_cfg = content.config["guild"]
     dungeon_cfg = content.config["dungeons"]
-    if not guild_cfg["min_party"] <= len(members) <= dungeon_cfg["max_party"]:
-        return _refused(f"a party needs {guild_cfg['min_party']} to {dungeon_cfg['max_party']} members")
+    if len(members) > dungeon_cfg["max_party"]:  # too few only warns (see warnings below)
+        return _refused(f"a party takes at most {dungeon_cfg['max_party']} members")
     for member in members:
         fighter = combatant_of_person(world, member)
         if fighter.hp / fighter.max_hp < guild_cfg["rested_share"]:
             return _refused(f"{member.name} is not rested enough to go in")
 
-    from . import ranks
-    if ranks.index(content, dungeon.rank) > ranks.index(content, ranks.party_rank(content, members)):  # a refusal now, not after the hours it would take
-        return _refused(f"a party of rank {ranks.party_rank(content, members)} may not enter a rank {dungeon.rank} dungeon")
+    from . import ranks, refusals
+    warnings = refusals.entry_warnings(content, dungeon.rank, ranks.party_rank(content, members), len(members))  # DANGER lines: they go in anyway
     try:
         party = expedition.form_party(world, content, [m.id for m in members], party_id=f"{person.id}-party-{n}")
     except ValueError as error:  # a member who cannot fight (not of the combat caste) is a refusal, not a crash
@@ -84,7 +83,7 @@ def enter_dungeon(world, content, person, dungeon_id, companion_ids, choices: di
     instance.send(world, content, party, members, dungeon, n, "player", {"person": person.id, "n": n, "choices": dict(choices or {})})
     from . import reservations
     reservations.release(world, person.id)  # they have gone in: the claim is spent (the dungeon is theirs while they are inside)
-    return {"outcome": "away", "dungeon": dungeon.id, "party": party.id, "members": [m.id for m in members], "return_at": n + instance.duration(content, dungeon)}
+    return {"outcome": "away", "dungeon": dungeon.id, "party": party.id, "members": [m.id for m in members], "warnings": warnings, "return_at": n + instance.duration(content, dungeon)}
 
 
 def finish_run(world, content, rec: dict) -> dict:

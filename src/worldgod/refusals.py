@@ -205,7 +205,7 @@ def explain(world, content, person, action_id: str, target_id, reason: str, memo
         else:
             place = _nearest(world, content, person, provider_place_kinds(content, kind))
             step = _go(world, content, person, place, "Find one") if place is not None else {"kind": "info", "label": reason}
-    elif target_id is None and kind == "companion_here":
+    elif target_id is None and (kind == "companion_here" or action.get("effects", {}).get("recruit")):   # (the Recruit row says what the per-person rows said)
         missing.append({"what": "here", "label": reason})
         here = world.places.get(person.place)
         if here is not None and here.kind in ("guild_hall", "inn"):
@@ -367,6 +367,19 @@ def enter_refusal(world, content, person, dungeon, why: str) -> tuple[list, dict
     if "rank" in why:
         return [{"what": "rank", "need": dungeon.rank, "label": upfirst(why)}], {"kind": "info", "label": f"Train until you reach rank {dungeon.rank}"}
     return [{"what": "other", "label": why}], None
+
+
+def entry_warnings(content, dungeon_rank: str, party_rank: str, size: int) -> list[str]:
+    """The DANGER lines a dungeon entry carries. They never stop the party going in: a rank above theirs, or a party under the guild's
+    minimum, is a risk they take on, not a refusal (a party over the maximum is still refused, in the callers)."""
+    from . import ranks
+    out = []
+    if ranks.index(content, dungeon_rank) > ranks.index(content, party_rank):
+        out.append(f"DANGER!// This dungeon is rank {dungeon_rank} and you are rank {party_rank}. Enter at your own risk")
+    minimum = content.config["guild"]["min_party"]
+    if size < minimum:
+        out.append("DANGER!// Entering the dungeon alone." if size == 1 else f"DANGER!// Entering with {size} members, below the guild's minimum of {minimum}.")
+    return out
 
 
 def party_refusal(world, content, person, have: int) -> tuple[list, dict | None]:

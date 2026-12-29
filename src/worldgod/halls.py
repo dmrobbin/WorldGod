@@ -273,7 +273,7 @@ def can_enter(world, content, person, what: str, payload: dict | None = None) ->
         return ""
     if what == "rest":
         from . import sleeping
-        return sleeping.open_rest_refusal(world, content, person)
+        return sleeping.open_rest_refusal(world, content, person, allow_rested=True)
     if what == "explore":
         return halls_explore.refusal(world, content, person)
     if what == "leave":

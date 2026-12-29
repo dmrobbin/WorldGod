@@ -22,7 +22,7 @@ from __future__ import annotations
 
 import math
 
-from . import locations
+from . import locations, monster_player
 from .model import Event
 
 
@@ -62,7 +62,7 @@ def view(world, leader_id: str, content=None) -> list:
         here = left == 0 and leader is not None and other.place == leader.place and other.site == leader.site
         label = "here" if here else (f"on the way, about {costs.duration_label(left, content)}" if content is not None and left else "not here")
         hp, most = wounds(world, other)
-        rows.append({"id": fid, "name": other.name, "cls": other.cls, "rank": other.rank, "level": other.level, "here": here, "coming": left > 0,
+        rows.append({"id": fid, "name": other.name, "cls": other.cls, "rank": monster_player.display_rank(content, other), "level": other.level, "here": here, "coming": left > 0,
                      "arrives_in": left, "label": label,
                      "condition": {"hp": round(hp, 1), "max": round(most, 1), "label": "Badly hurt" if most > 0 and hp < most * 0.6 else "Wounded" if most > 0 and hp < most - 1e-6 else "Unhurt"}})
     return rows
@@ -107,6 +107,8 @@ def problem(world, content, leader, companion_ids: list) -> str:
             return f"there is no companion called {cid}"
         if other.controlled_by or other.hidden or "wild" in other.tags:
             return f"{other.name} cannot join a party"
+        if "retired" in other.tags:   # the retired masters and guards (T33): they teach and keep watch, they do not go adventuring
+            return f"{other.name} has retired"
         if content.classes.get(other.cls, {}).get("caste") != "combat":
             return f"{other.name} is not a fighter"
         if other.away:

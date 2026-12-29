@@ -2,7 +2,7 @@
 
 Rules:
   - Only a party of people of the combat caste, from the same region, can go. Its rank is the lowest rank among its
-    members (ranks.py). It may not enter a dungeon ranked above it.
+    members (ranks.py). A dungeon ranked above it is entered with a DANGER warning, not refused.
   - A dungeon is a map (maps.py): the party starts in the start room and chooses the next room from the doors of the one it is in. Members vote
     (with a player in the party only the players vote, and the computer members' favourites are only suggestions); the most votes wins and a tie is a
     coin flip. The way out is the start room: walk back to it and retreat (a castle's sealed rooms shut behind the party, so there is none from
@@ -140,9 +140,9 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
         return _finish(world, record)
     party_rank = ranks.party_rank(content, members)
     record["party_rank"] = party_rank
-    if not members or (lab is None and ranks.index(content, dungeon.rank) > ranks.index(content, party_rank)):
+    if not members:  # rank and party size are warnings (refusals.entry_warnings), not a refusal
         record["outcome"] = "refused"
-        record["log"].append(f"a party of rank {party_rank} may not enter a rank {dungeon.rank} dungeon")
+        record["log"].append("a party needs at least one member")
         return _finish(world, record)
 
     from .chests import come_due

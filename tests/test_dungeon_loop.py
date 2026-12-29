@@ -174,15 +174,22 @@ def test_skip_names_why_a_trip_ended_short(started):
     assert answer["stopped_because"] == "done" and "could not go on" in answer["detail"] and hero.trip is None
 
 
-def test_a_rank_above_the_characters_is_written_with_capitals(started):
+def test_a_rank_above_the_characters_is_a_warning_not_a_block(started, monkeypatch):
     world, content, hero, dungeon = started
     from worldgod import ranks
+    # The walk is not the test: strangers are a level 1 spirit, as in the mouth test above
+    monkeypatch.setattr(wild, "representative", lambda world, content, person, band, rng, level=None: {**wild._member(content, "spirit", "spirit", 1, "Spirit"), "band": band, "warning": "", "adds": []})
     letters = ranks.letters(content)
     dungeon.rank = letters[-1]
     assert hero.rank != letters[-1]
+    mouth = f"dungeon:{dungeon.id}"
+    for _ in range(40):  # the rank is a warning, so the only thing in the way is the walk to the mouth
+        _skip_through(hero, choose={"move": {"type": "site", "id": mouth}}) if hero.trip is None and hero.site != mouth else _skip_through(hero)
+        if hero.site == mouth:
+            break
     option = next(d for d in session.dungeon_options(PLAYER)["dungeons"] if d["id"] == dungeon.id)
-    assert option["why_not"] == f"rank {letters[-1]} is above your rank {hero.rank}"
-    assert option["missing"][0]["label"] == f"Rank {letters[-1]} is above your rank {hero.rank}"  # the first letter only: the rank letters stay as they are
+    assert option["can_enter"] is True, option["why_not"]
+    assert f"DANGER!// This dungeon is rank {letters[-1]} and you are rank {hero.rank}. Enter at your own risk" in option["warnings"]
     assert option["name"].endswith(f"rank {letters[-1]}") and option["name"][0].isupper()
 
 
@@ -280,8 +287,8 @@ def test_a_companion_who_joins_follows_the_trip_and_is_at_the_mouth(started):
     assert [c["follows"] for c in options["companions"] if c["id"] == mate.id] == [True] and options["followers"][0]["here"]
     queued = session.queue_enter(PLAYER, dungeon.id, None, {})  # no companions named: the party goes in
     assert queued["companions"] == [mate.id]
-    with pytest.raises(ValueError, match="at least|party needs"):
-        session.queue_enter(PLAYER, dungeon.id, [], {})  # naming nobody is "alone", which is below the minimum party
+    alone = session.queue_enter(PLAYER, dungeon.id, [], {})  # naming nobody is "alone": it goes in with a warning, not a refusal
+    assert alone["companions"] == [] and alone["warnings"] == ["DANGER!// Entering the dungeon alone."]
 
 
 def test_who_may_join_and_leaving(started):
@@ -395,7 +402,7 @@ def _at_the_mouth(world, hero, dungeon):
     return mouth
 
 
-def test_a_party_that_is_too_small_is_refused_with_where_to_find_companions(started):
+def test_a_party_that_is_too_small_goes_in_with_a_warning_and_where_to_find_companions(started):
     world, content, hero, dungeon = started
     need, most = content.config["guild"]["min_party"], content.config["dungeons"]["max_party"]
     option = next(d for d in session.dungeon_options(PLAYER)["dungeons"] if d["id"] == dungeon.id)
@@ -405,9 +412,8 @@ def test_a_party_that_is_too_small_is_refused_with_where_to_find_companions(star
     hall = next(p for p in world.sites[hero.site].places if world.places[p].kind == "guild_hall")
     assert option["party"]["next_step"]["to"] == {"type": "place", "id": hall} and "guild hall" in option["party"]["next_step"]["label"]
     _at_the_mouth(world, hero, dungeon)
-    with pytest.raises(session.EnterRefused, match="party needs") as refused:
-        session.queue_enter(PLAYER, dungeon.id, [], {})
-    assert refused.value.missing[0]["what"] == "party" and refused.value.next_step["label"].startswith("Find companions")
+    queued = session.queue_enter(PLAYER, dungeon.id, [], {})  # alone is a warning now, so the party is not refused
+    assert queued["warnings"] == ["DANGER!// Entering the dungeon alone."]
 
 
 def test_enter_refuses_a_companion_who_is_not_at_the_mouth_and_says_what_to_do(started):

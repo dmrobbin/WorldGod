@@ -277,6 +277,15 @@
     await WG.refresh();
   });
 
+  // The saved games to load only show before a session starts. screen_saves.js
+  // fills the list; hiding it stops that list from refreshing.
+  function showLoad(on) {
+    $('startSaves').hidden = !on;
+    if (!WG.saves) return;
+    if (on) WG.saves.startList($('startSavesList'));
+    else WG.saves.startHide();
+  }
+
   WG.screens.start = {
     // the page could not reach the game at all
     fail: function (message) {
@@ -284,6 +293,7 @@
       $('sessionMsg').textContent = message;
       $('sessionMsg').className = 'msg bad';
       $('startActions').hidden = false;
+      showLoad(false);
       WG.layoutState();
       $('hudSub').textContent = 'No answer';
       WG.setGoal('Next', 'Check that the studio is running, then check again');
@@ -293,11 +303,13 @@
         $('sessionMsg').textContent = 'No session yet. Start a new game, or start one in the studio.';
         $('sessionMsg').className = 'msg';
         $('startActions').hidden = false;
+        showLoad(true);
         return;
       }
       $('sessionMsg').textContent = typeof state.cycle === 'number' ? WG.clockOf(state.cycle) + '.' : 'A session is running.';
       $('sessionMsg').className = 'msg';
       $('startActions').hidden = true;
+      showLoad(false);
       if (!state.character) {
         const fallen = state.fallen_note && state.fallen_note.name ? state.fallen_note : null;
         $('fallenBox').hidden = !fallen;

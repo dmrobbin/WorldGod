@@ -142,7 +142,7 @@
       '<p class="hint">The rest area is safe. An hour here gives back a quarter of your hit points and mana. A night gives back everything, and the floors refill when the day turns, at 00:00.</p>' +
       '<div class="acts">' +
       row('Rest an hour', 'data-dp-rest="1"', !!(rest && rest.eligible), rest && !rest.eligible ? rest.reason : '') +
-      row(bed ? bed.verb : 'Sleep here', 'data-dp-sleep="1"', !!(bed && bed.eligible), bed && !bed.eligible ? bed.reason : '') +
+      row('Sleep', 'data-dp-sleep="1"', !!(bed && bed.eligible), bed && !bed.eligible ? bed.reason : '') +
       row(rf.label, 'data-dp-refill="1"', rf.eligible, rf.reason) + '</div>';
   }
 

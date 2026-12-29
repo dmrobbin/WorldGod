@@ -318,6 +318,17 @@ def _rng(n=1):
     return random.Random(n)
 
 
+def test_the_halls_rest_is_offered_even_when_the_adventurer_is_already_rested(hero_world):
+    from worldgod.healing import wounds
+    from worldgod.mana import pool
+    world, content, hero = hero_world
+    go("start")
+    hp, most = wounds(world, hero)
+    hero.hp = most
+    hero.mp = pool(world, hero)
+    assert halls.can_enter(world, content, hero, "rest") == ""
+
+
 def test_explore_from_a_rest_area_searches_for_time_and_leaves_a_card_or_a_result(hero_world):
     world, content, hero = hero_world
     go("start")

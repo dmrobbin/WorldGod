@@ -160,6 +160,10 @@ def requirements_met(action: dict, actor, world: World, target_id: str | None = 
         reason = party.problem(world, world.content, actor, party.members(world, actor.id) + [target_id])
         if reason:
             return reason
+    if effects.get("recruit"):  # the Recruit window (recruit.py): where a fighter can be asked along
+        from . import party
+        if not party.asking_place(world, world.content, actor):
+            return "fighters are asked at the guild hall or an inn"
     if effects.get("part_ways"):
         from . import party
         if target_id not in party.members(world, actor.id):

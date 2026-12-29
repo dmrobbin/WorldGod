@@ -70,9 +70,9 @@ def open_share(content) -> float:
     return float((_cfg(content).get("rest_open") or {}).get("share", 0.5))
 
 
-def open_rest_refusal(world, content, person) -> str:
+def open_rest_refusal(world, content, person, allow_rested=False) -> str:
     """"" if a controlled person can sit down and rest where they stand, else why not: only a player's character rests by choice, they must be
-    free, and there must be something to recover (hit points or mana short of full)."""
+    free, and there must be something to recover (hit points or mana short of full). A rest area that always offers its rest (the Proving Halls) passes allow_rested."""
     from .healing import wounds
     from .mana import pool
     if not person.controlled_by:
@@ -82,7 +82,7 @@ def open_rest_refusal(world, content, person) -> str:
     if person.shift or person.trip is not None or person.asleep_until >= world.cycle:
         return "you are busy"
     hp, most = wounds(world, person)
-    if hp >= most - 1e-6 and person.mp >= pool(world, person) - 1e-6:
+    if not allow_rested and hp >= most - 1e-6 and person.mp >= pool(world, person) - 1e-6 and not depths_below(person):   # a monster in the Depths may rest in its rest area even when already rested
         return "you are already rested"
     return ""
 

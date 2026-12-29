@@ -61,10 +61,12 @@ def test_an_unknown_dungeon_is_refused_with_a_reason(content):
     assert "no dungeon" in record["reason"]
 
 
-def test_a_party_below_the_minimum_is_refused(content):
+def test_a_party_below_the_minimum_goes_in_with_a_warning(content):
+    from worldgod.dungeon_choices import enter_dungeon as send_in
     world, dungeon, person, _ = ready_party(content, "alone")
-    record = enter_dungeon(world, content, person, dungeon.id, [], {}, 1)
-    assert "a party needs" in record["reason"]
+    away = send_in(world, content, person, dungeon.id, [], {}, 1)
+    assert "reason" not in away
+    assert away["warnings"] == ["DANGER!// Entering the dungeon alone."]
 
 
 def test_entering_with_a_companion_runs_the_dungeon(content):
@@ -108,19 +110,20 @@ def test_a_fight_in_the_run_waits_on_the_controlled_persons_seat(content):
     assert set(seat.asked) <= {person.id}  # only the controlled person's turns wait on the seat
 
 
-def test_a_rank_refusal_gives_its_reason_to_the_failed_event(content):
-    world, dungeon, person, companion = ready_party(content, "rank-refusal")
+def test_a_dungeon_above_the_party_rank_is_entered_with_a_warning(content):
+    world, dungeon, person, companion = ready_party(content, "rank-warning")
     for member in (person, companion):
-        member.rank = "F"  # too low a rank for the dungeon, which is set to the top rank
+        member.rank = "F"
     from worldgod import ranks
-    dungeon.rank = ranks.letters(content)[-1]  # the highest rank: the F party may not enter
-    record = enter_dungeon(world, content, person, dungeon.id, [companion.id], {}, 1)
-    assert "may not enter" in record["reason"]
-    intent = Intent(actor_id=person.id, kind="enter", source="player", player_id="player-1", timestamp=0.4,
-                    payload={"dungeon": dungeon.id, "companions": [companion.id], "choices": {}})
-    run_cycle(world, content, [intent])
-    failed = [e for e in world.events if e.kind == "failed" and e.actor == person.id]
-    assert failed and "may not enter" in failed[-1].text
+    top = ranks.letters(content)[-1]
+    dungeon.rank = top  # the highest rank: the F party is under it, and only a warning
+    from worldgod.dungeon_choices import enter_dungeon as send_in
+    from instance_helpers import come_out
+    away = send_in(world, content, person, dungeon.id, [companion.id], {}, 1)
+    assert "reason" not in away
+    assert away["warnings"] == [f"DANGER!// This dungeon is rank {top} and you are rank F. Enter at your own risk"]
+    come_out(world, content, away)
+    assert not [e for e in world.events if e.kind == "failed" and e.actor == person.id]
 
 
 def test_a_companion_who_cannot_fight_is_refused_not_a_crash(content):

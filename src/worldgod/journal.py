@@ -12,14 +12,16 @@ page runs it the way it runs any other next step. A character always has at leas
 """
 from __future__ import annotations
 
-from . import costs, counter, depths, monster_player, ranks, refusals, travel
+from . import costs, counter, depths, monster_player, monsters, ranks, refusals, travel
 from .healing import wounds
 
 HURT_BELOW = 0.6   # the share of hit points under which mending is the next sensible thing
 
 
 def rank_next(world, content, person) -> dict | None:
-    """What it takes to reach the next rank, in words: {"rank", "needs": [str]}; None at the top."""
+    """What it takes to reach the next rank, in words: {"rank", "needs": [str]}; None at the top. A monster's rank comes from evolving, so its next rank is its next stage's rating."""
+    if monster_player.is_monster(person):
+        return _monster_next(world, content, person)
     order = ranks.letters(content)
     i = order.index(person.rank) if person.rank in order else 0
     if i + 1 >= len(order):
@@ -28,6 +30,18 @@ def rank_next(world, content, person) -> dict | None:
     left = max(0, need - person.clears)
     plural = "dungeon" if left == 1 else "dungeons"
     return {"rank": order[i + 1], "needs": [f"Clear {left} more rank {person.rank} {plural}" if left else f"Clear one more rank {person.rank} dungeon"]}
+
+
+def _monster_next(world, content, person) -> dict | None:
+    """The next evolution's rating and what stands in its way: the bio-mass, the level floor, and the other requirements (monsters.unmet)."""
+    nxt = monsters.next_stage(content, person)
+    if nxt is None:
+        return None
+    needs = [x for x in monsters.unmet(content, person, nxt, world.cycle) if not x.startswith("level ")]
+    floor = monster_player.level_floor(content, nxt)
+    if person.level < floor:
+        needs.insert(0, f"level {floor} (has {person.level})")
+    return {"rank": nxt.get("rating") or person.rank, "needs": needs or ["nothing: it can evolve now"]}
 
 
 def conditions(world, content, person) -> list:

@@ -176,7 +176,7 @@
     const small = (x.where ? x.where : '') + ' · you are at its mouth' + (x.inside ? ' · about ' + x.inside.label + ' inside' : '') + (x.taken ? ' · taken by another party' : '');
     const out = leaveStep(loc), why = loc && loc.shift ? WG.shiftReason(loc) : '';
     const time = out ? (out.go.time ? out.go.time.label : WG.minutesText(out.go.beats)) : '';
-    return '<div class="dg-here"><p class="t"><b>' + esc(WG.pretty(x.theme)) + '</b><small>' + esc(small) + '</small>' + (x.can_enter ? '' : '<small class="reason">' + esc(x.why_not) + '</small>') + '</p>' +
+    return '<div class="dg-here"><p class="t"><b>' + esc(WG.pretty(x.theme)) + '</b><small>' + esc(small) + '</small>' + (x.can_enter ? (x.warnings && x.warnings.length ? '<small class="reason warn">' + x.warnings.map(esc).join('<br>') + '</small>' : '') : '<small class="reason">' + esc(x.why_not) + '</small>') + '</p>' +
       '<div class="acts">' +
       '<button type="button" class="btn primary" data-fkey="md-' + esc(x.id) + '" data-dungeon="' + esc(x.id) + '">' + esc(x.can_enter ? 'Enter' : dungeonVerb(x.next_step)) + '</button>' +
       '<button type="button" class="btn" data-fkey="md-party" data-open-party="1">Party</button>' +
@@ -204,7 +204,7 @@
         const small = (x.where ? x.where : '') + (at ? ' · you are at its mouth' : x.time ? ' · ' + x.time.label + ' away' : '') + (x.inside ? ' · about ' + x.inside.label + ' inside' : '') + (x.taken ? ' · taken by another party' : '');
         const verb = x.can_enter ? 'Enter' : dungeonVerb(x.next_step);
         return '<li><button type="button" class="row-btn no-icon" data-fkey="md-' + esc(x.id) + '" data-dungeon="' + esc(x.id) + '"><span class="t"><b>' + esc(WG.pretty(x.theme)) + '</b><small>' + esc(small) + '</small>' +
-          (x.can_enter ? '' : '<small class="reason">' + esc(x.why_not) + '</small>') + '</span><span class="go"><span class="txt">' + esc(verb) + '</span>' + WG.icon('next') + '</span></button>' +
+          (x.can_enter ? (x.warnings && x.warnings.length ? '<small class="reason warn">' + x.warnings.map(esc).join('<br>') + '</small>' : '') : '<small class="reason">' + esc(x.why_not) + '</small>') + '</span><span class="go"><span class="txt">' + esc(verb) + '</span>' + WG.icon('next') + '</span></button>' +
           (!x.can_enter && x.next_step && x.next_step.kind !== 'info' ? '<div class="acts"><button type="button" class="btn sm" data-dstep="' + esc(JSON.stringify(x.next_step)) + '">' + esc(x.next_step.label) + '</button></div>' : '') + '</li>';
       }).join('') + '</ul>' + (WG.partyWaitStep && WG.partyWaitStep() ? '<div class="acts"><button type="button" class="btn primary" data-dstep="' + esc(JSON.stringify(WG.partyWaitStep())) + '">' + esc(WG.partyWaitStep().label) + '</button></div>' : '') + '<p class="hint">Enter opens the party screen: choose who goes with you, send for them, then go in.</p>';
     });

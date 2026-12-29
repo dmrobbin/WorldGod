@@ -131,6 +131,26 @@ def test_autosaves_rotate_at_bedtime_and_a_failure_never_stops_the_choice(hero_w
     assert problem and "did not work" in problem
 
 
+def test_the_saves_list_and_a_load_work_with_no_session_running(tmp_path, monkeypatch):
+    """The start screen shows Load before any world exists: the list, and a load, need no character and no world."""
+    monkeypatch.setattr(saves, "SAVES_DIR", tmp_path)
+    monkeypatch.setattr(session, "AUTOSAVE", False)
+    world, content, hero = _fresh()
+    session.save_slot(PLAYER, "slot-1")
+    session._state["world"] = None
+    session._state["characters"].clear()
+    try:
+        view = session.menu_view("saves", PLAYER, {})
+        assert view["slots"][0]["ok"] and not view["slots"][0]["empty"] and view["auto"][0]["empty"]
+        assert view["can_load"] and view["why_not_load"] == ""
+        done = session.load_slot(PLAYER, "slot-1", confirm=True)
+        assert done["loaded"] and session.current()[0] is not None and done["has_character"]
+    finally:
+        session._state["characters"].clear()
+        session._state["world"] = None
+        session._state.pop("autosave", None)
+
+
 def test_with_two_players_only_the_host_may_save_or_load(hero_world):
     world, content, hero = hero_world
     from worldgod.seat import Seat

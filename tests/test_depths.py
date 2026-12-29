@@ -349,6 +349,22 @@ def test_leaving_the_floor_midway_keeps_the_rooms_cleared_and_coming_back_resume
     assert len(world.expeditions[-1]["rooms"]) <= len(floor.rooms)
 
 
+def test_a_monster_below_may_rest_in_the_rest_area_even_when_already_rested(played):
+    world, content, p = played
+    from worldgod import sleeping
+    from worldgod.healing import wounds
+    hp, most = wounds(world, p)
+    assert hp >= most - 1e-6   # a new monster starts whole
+    assert sleeping.open_rest_refusal(world, content, p) == ""
+
+
+def test_a_character_above_ground_is_still_refused_a_rest_when_already_rested(played, monkeypatch):
+    world, content, p = played
+    from worldgod import sleeping
+    monkeypatch.setattr(sleeping, "depths_below", lambda person: False)
+    assert sleeping.open_rest_refusal(world, content, p) == "you are already rested"
+
+
 def test_the_rest_area_sleeps_for_free_and_the_next_day_refills_the_floor(played):
     world, content, p = played
     p.depths["cleared"] = [1]

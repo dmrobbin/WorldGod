@@ -893,6 +893,19 @@ ask_along:                    # a player asks a fighter at the guild hall or an 
   risk: 0.0
   effects:
     ask_along: true
+recruit:                      # the Recruit window (recruit.py): everyone who could be asked along from here, in one list; the window's Ask button sends ask_along
+  group: service
+  verb: "Recruit"
+  help: "See everyone you could ask along from here: their level, class, rank and gear. Asking costs nothing and takes no time."
+  time: {kind: instant}
+  label: looked over who could come along
+  tags:
+  - recruit
+  gains:
+    wealth: 0.0
+  risk: 0.0
+  effects:
+    recruit: true
 part_ways:                    # a player sends a companion on their way
   group: service
   verb: "Part ways with {target}"

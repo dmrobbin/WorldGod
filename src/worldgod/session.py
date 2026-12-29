@@ -494,6 +494,9 @@ def interact(player_id: str, action_id: str, target_id, choices: dict | None = N
     if _fighting(player_id):  # the beat that is waiting on them holds the world: say so now rather than after a long wait
         raise ValueError("you are in the middle of a fight or a dungeon run: answer it first")
     entry = next((e for e in player_menu(world, content, person, adventure=_state["mode"] == "adventure") if e["action"] == action_id and e["target"] == target_id), None)
+    if entry is None and action_id == "ask_along":   # the Recruit window asks anyone it lists, not only the few the menu lists by closeness (recruit.menu_entry)
+        from . import recruit
+        entry = recruit.menu_entry(world, content, person, target_id)
     if entry is None:
         raise ValueError("that is not on the menu")
     if entry["time"]["kind"] != "instant":
@@ -1235,14 +1238,11 @@ def dungeon_options(player_id: str) -> dict:
     from . import ranks, party, refusals, travel, costs
     from .dungeon_choices import known_to
     own_rank = ranks.party_rank(content, [person])
-    allowed = ranks.index(content, own_rank)
     from .locations import scope_for, zone_names
 
     from . import counter
 
     def why_not(d) -> str:
-        if ranks.index(content, d.rank) > allowed:
-            return f"rank {d.rank} is above your rank {own_rank}"
         if counter.sign_on_cfg(content)["required"] and not counter.signed_on(person):  # before the mouth: nobody is sent to a door they cannot open
             return "sign on at the guild hall first"
         mouth = world.sites.get(f"dungeon:{d.id}")
@@ -1255,6 +1255,7 @@ def dungeon_options(player_id: str) -> dict:
     together = {o.id for o in world.npcs.values() if o.id in follows and (o.site, o.place) == (person.site, person.place)}
     size = {"min": content.config["guild"]["min_party"], "max": content.config["dungeons"]["max_party"]}
     have = 1 + len(together)
+    party_now = ranks.party_rank(content, [person] + [world.npcs[i] for i in together])  # the rank the party goes in at (the lowest member)
     dungeons = []
     for d in world.dungeons.values():
         if d.status != "open" or not known_to(person, d):
@@ -1275,7 +1276,7 @@ def dungeon_options(player_id: str) -> dict:
                          "where": names.get(d.zone, d.zone), "feel": knowledge.difficulty(content, d, own_rank), "rank": d.rank,
                          "here": site is not None and person.site == site.id,
                          "inside": {"beats": instance.duration(content, d), "label": costs.duration_label(instance.duration(content, d), content)},  # how long a run takes (the world goes on that long without them)
-                         "can_enter": not why, "why_not": why, "taken": bool(d.occupied_by),   # a party is inside it now: the board shows it as taken
+                         "can_enter": not why, "why_not": why, "warnings": refusals.entry_warnings(content, d.rank, party_now, have), "taken": bool(d.occupied_by),   # a party is inside it now: the board shows it as taken
                          "missing": missing, "next_step": step,
                          "time": {"kind": "timed", "beats": beats, "label": costs.duration_label(beats, content)} if beats else None})
         if knowledge.god():
@@ -1288,6 +1289,7 @@ def dungeon_options(player_id: str) -> dict:
     here_rule = scope_for(world, person, "companion") == "place"
     known_people = knowledge.known_people(world, content, person)
     from .playerview import growth_grades
+    from . import monster_player
     companions = [{"id": o.id, "name": o.name, "cls": o.cls, "growth": growth_grades(content, o), "follows": o.id in follows,
                    "here": party.arrives_in(world, o.id) == 0 and ((o.site, o.place) == (person.site, person.place) if here_rule else True),
                    "coming": party.arrives_in(world, o.id) > 0, "arrives_in": party.arrives_in(world, o.id), **party.fit(content, person, o)}
@@ -1298,7 +1300,7 @@ def dungeon_options(player_id: str) -> dict:
     reach: dict = {}
     for entry in companions:
         other = world.npcs[entry["id"]]
-        entry["rank"] = ranks.party_rank(content, [other])  # the guild's roster: a name, a class and a rank, and nothing more
+        entry["rank"] = monster_player.display_rank(content, other) if other.monster_line else ranks.party_rank(content, [other])  # the guild's roster: a name, a class and a rank, and nothing more
         if other.away:  # inside a dungeon: neither here nor coming, and not to be named
             entry["here"], entry["coming"], entry["away"] = False, False, True
             entry["label"] = instance.away_note(world, other)
@@ -1367,10 +1369,13 @@ def queue_enter(player_id: str, dungeon_id: str, companion_ids: list | None, cho
         said = [row["label"] for row in missing]
         raise EnterRefused("; ".join(said) if said else "a companion is not here", missing, step, alternative)
     size = 1 + len(companion_ids)
-    if not options["party"]["min"] <= size <= options["party"]["max"]:
+    if size > options["party"]["max"]:  # too many is a refusal; too few only warns
         from . import refusals
         missing, step = refusals.party_refusal(world, content, world.npcs[person_id], size)
-        raise EnterRefused(f"a party needs {options['party']['min']} to {options['party']['max']} members", missing, step)
+        raise EnterRefused(f"a party takes at most {options['party']['max']} members", missing, step)
+    from . import ranks, refusals
+    members = [world.npcs[person_id]] + [world.npcs[cid] for cid in companion_ids]
+    warnings = refusals.entry_warnings(content, chosen["rank"], ranks.party_rank(content, members), size)
     for key, value in (choices or {}).items():
         if key not in DUNGEON_CHOICES or value not in DUNGEON_CHOICES[key]:
             raise ValueError(f"{key}={value!r} is not a choice for the run")
@@ -1378,7 +1383,7 @@ def queue_enter(player_id: str, dungeon_id: str, companion_ids: list | None, cho
     _state["enters"][player_id] = Intent(
         actor_id=person_id, kind="enter", timestamp=0.5, source="player", player_id=player_id,
         payload={"dungeon": dungeon_id, "companions": list(companion_ids), "choices": dict(choices or {})})
-    return {"entering": dungeon_id, "companions": list(companion_ids), "choices": dict(choices or {})}
+    return {"entering": dungeon_id, "companions": list(companion_ids), "choices": dict(choices or {}), "warnings": warnings}
 
 
 @_unless_fallen
@@ -2314,6 +2319,18 @@ def trade_view(player_id: str, params: dict) -> dict:
 
 
 MENU_VIEWS["trade"] = trade_view
+
+
+def recruit_view(player_id: str, params: dict) -> dict:
+    """The Recruit window (recruit.view): everyone the character could ask along from where they stand, with their class, rank, level, gear and numbers, and the party's size and limit. Reads only."""
+    from . import monster_player, recruit
+    world, content, person = _viewer(player_id)
+    if monster_player.is_monster(person):
+        raise ValueError("a monster has no one to recruit")
+    return recruit.view(world, content, person)
+
+
+MENU_VIEWS["recruit"] = recruit_view
 
 
 def reclass_view(player_id: str, cls: str = "") -> dict:

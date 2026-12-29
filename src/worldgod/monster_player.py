@@ -295,6 +295,14 @@ def evolve_cost(content, person) -> float | None:
     return min(costs) if costs else None
 
 
+def display_rank(content, person) -> str:
+    """The rank a page shows for a character: a monster's rating (its stage's letter, "B" for a dark eagle) where a human shows the adventurer rank,
+    else the person's own adventurer rank. Only the page reads this; the rank that sets a fight's bonus or a dungeon's door stays `person.rank`."""
+    if content is None or not is_monster(person):
+        return getattr(person, "rank", "") or ""
+    return _stage_of(content, person).get("rating") or getattr(person, "rank", "") or ""
+
+
 def summary(content, person) -> dict:
     """The short form for the state: {"kind": "monster", "biomass", "need" (the bio-mass the next evolution costs, or None), "line", "line_label", "stage", "stage_label", "rating"}."""
     stage = _stage_of(content, person)

@@ -19,12 +19,13 @@
     const list = [].concat(c.problems || [], c.problem ? [c.problem] : [], c.warnings || [], c.same_build === false ? ['Saved by another version of the game. It may not load.'] : []);
     return list.filter(Boolean);
   }
-  function card(c, auto) {
+  // noSave: the start screen lists saves to load only; there is no session yet to save.
+  function card(c, auto, noSave) {
     const title = esc(c.label || c.slot) + (auto ? ' <span class="muted">· automatic</span>' : '');
     if (c.empty) {
       return '<section class="window cool save-card" aria-labelledby="sv-' + esc(c.slot) + '"><div class="in">' +
         '<h3 class="window-head" id="sv-' + esc(c.slot) + '">' + title + '</h3><div class="window-body">' +
-        '<p class="hint">Empty.</p>' + (!auto ? saveButton(c) : '') + '</div></div></section>';
+        '<p class="hint">Empty.</p>' + (!auto && !noSave ? saveButton(c) : '') + '</div></div></section>';
     }
     const who = c.character ? [c.character.name, WG.pretty(c.character.cls || ''), c.character.level ? 'level ' + c.character.level : '', c.character.rank ? 'rank ' + c.character.rank : ''].filter(Boolean).join(', ') : '';
     const problems = problemsOf(c);
@@ -40,7 +41,7 @@
       (c.reason ? '<p class="hint">' + esc(c.reason) + '</p>' : '') +
       (problems.length ? '<ul class="rows">' + problems.map(p => '<li class="row-plain"><span class="t"><small class="reason">' + esc(p) + '</small></span></li>').join('') + '</ul>' : '') +
       '<div class="cmp-acts">' +
-      (auto ? '' : saveButton(c)) +
+      ((auto || noSave) ? '' : saveButton(c)) +
       (loadable
         ? '<button type="button" class="btn" data-load="' + esc(c.slot) + '" data-fkey="ld-' + esc(c.slot) + '">Load</button>'
         : '<button type="button" class="btn" data-load="' + esc(c.slot) + '" data-fkey="ld-' + esc(c.slot) + '" aria-disabled="true" aria-describedby="why-' + esc(c.slot) + '">Load</button>' +
@@ -77,13 +78,32 @@
     });
   }
 
+  // The start screen's list, when it is showing (see WG.saves below).
+  let startBox = null;
+
   async function load() {
     const n = ++seq;
+    if (startBox && !data) startBox.innerHTML = '<p class="hint">Looking for saved games...</p>';
     const j = await WG.getRetry('/api/player/saves?player=' + WG.PLAYER);
     if (n !== seq) return;
-    if (!j || !j.ok) { failure = (j && j.error) || 'Try again in a moment.'; draw(); return; }
-    data = j; failure = null;
+    if (!j || !j.ok) { failure = (j && j.error) || 'Try again in a moment.'; }
+    else { data = j; failure = null; }
     draw();
+    if (startBox) drawStart();
+  }
+
+  function drawStart() {
+    WG.keepFocus(startBox, () => {
+      if (failure && !data) {
+        startBox.innerHTML = WG.empty('Saves could not be read', failure) + '<p><button type="button" class="btn sm" data-start-retry>Try again</button></p>';
+        return;
+      }
+      if (!data) return;
+      const manual = (data.slots || []).filter(c => !c.empty).map(c => card(c, false, true));
+      const auto = (data.auto || []).filter(c => !c.empty).map(c => card(c, true, true));
+      startBox.innerHTML = manual.concat(auto).join('') ||
+        WG.empty('No saved games yet', 'Save during play from the Save and load window. Automatic saves are listed here too.');
+    });
   }
 
   async function save(slot) {
@@ -120,6 +140,11 @@
     WG.toast('Save loaded', 'The world is back at ' + ((r.card && r.card.when) || 'that save') + '.');
   }
 
+  $('startSavesList').addEventListener('click', e => {
+    if (e.target.closest('button[data-start-retry]')) { load(); return; }
+    const l = e.target.closest('button[data-load]');
+    if (l && l.getAttribute('aria-disabled') !== 'true') askLoad(l.dataset.load);
+  });
   $('savesSlots').addEventListener('click', onClick);
   $('savesAuto').addEventListener('click', onClick);
   function onClick(e) {
@@ -144,4 +169,9 @@
 
   WG.windowHooks['win-saves'] = {open: function () { $('savesMsg').textContent = ''; load(); }};
   WG.screens.saves = {onState: function () { if (WG.top() && WG.top().id === 'win-saves') return load(); }};
+  // The start screen shows the loadable saves next to "Start a new game". Loading from it uses the same dialog and finish path.
+  WG.saves = {
+    startList: function (box) { startBox = box; return load(); },
+    startHide: function () { startBox = null; },
+  };
 })();

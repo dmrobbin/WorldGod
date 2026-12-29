@@ -26,6 +26,10 @@
     return c.here ? 'here' : c.coming ? 'on the way, about ' + WG.minutesText(c.arrives_in) : 'not here';
   }
 
+  // The DANGER lines for an enterable dungeon: a warning, not a block. One line each.
+  function warningLines(x) {
+    return x.warnings && x.warnings.length ? '<small class="reason warn">' + x.warnings.map(esc).join('<br>') + '</small>' : '';
+  }
   function drawDungeons() {
     const d = data;
     const firstOk = d.dungeons.findIndex(x => x.can_enter);
@@ -37,7 +41,7 @@
         (d.next_step ? '<div class="acts">' + stepButton(d.next_step, 'btn primary', 'discover') + '</div>' : '');
     } else {
       $('dungeonList').innerHTML = d.dungeons.map(x => {
-        const blocked = x.can_enter ? '' : '<small class="reason">' + esc(x.why_not) + (x.next_step ? ' ' + esc(stepText(x.next_step)) + '.' : '') + '</small>';
+        const blocked = x.can_enter ? warningLines(x) : '<small class="reason">' + esc(x.why_not) + (x.next_step ? ' ' + esc(stepText(x.next_step)) + '.' : '') + '</small>';
         return '<label class="choice"><input type="radio" name="dungeon" data-fkey="d:' + esc(x.id) + '" value="' + esc(x.id) + '"' + (x.id === chosenDungeon ? ' checked' : '') + (x.can_enter ? '' : ' aria-disabled="true"') + '>' +
           '<span class="t"><b>' + esc(WG.pretty(x.theme)) + '</b><small>rank ' + esc(x.rank) + ' · ' + esc(x.feel) + (x.where ? ' · ' + esc(x.where) : '') +
           (x.time ? ' · ' + esc(x.time.label) + ' away' : '') + (x.inside ? ' · about ' + esc(x.inside.label) + ' inside' : '') + (x.taken ? ' · taken by another party' : '') + '</small>' + blocked + '</span></label>';
@@ -90,7 +94,8 @@
     // the party counts the companions the page has chosen too; one who is not standing here is asked for when Enter is pressed
     const p = c && c.party;
     const size = chosenCompanions.size + 1;
-    const partyOk = !p || p.ok || (size >= p.min && size <= p.max);
+    // too few members only warns (x.warnings); too many is a refusal
+    const partyOk = !p || p.ok || size <= p.max;
     const ready = open && partyOk;
     const away = Array.from(chosenCompanions).map(id => data.companions.find(x => x.id === id)).filter(x => x && !x.here);
     const b = $('enterBtn');
@@ -102,6 +107,7 @@
     else if (!c) text = 'Choose a dungeon.';
     else if (!open) text = c.why_not + (c.next_step ? '. ' + stepText(c.next_step) + '.' : '.');
     else if (!partyOk) text = p.label + (p.next_step ? '. ' + stepText(p.next_step) + '.' : '.');
+    else if (!away.length && c.warnings && c.warnings.length) { text = c.warnings.join('\n'); kind = 'reason'; }
     else if (away.length) {
       text = away.map(x => x.name + (x.coming ? ' is on the way, about ' + WG.minutesText(x.arrives_in) : ' is not here')).join('; ') + '. Entering offers to wait for them or to send for them.';
       kind = 'hint';

@@ -323,6 +323,7 @@
     if (entry.shop) return WG.openShop(entry);
     if (entry.action === 'reclass') WG.openReclass(opener && document.body.contains(opener) ? opener : undefined);
     else if (entry.action.indexOf('trade_') === 0) WG.openTrade(entry, opener && document.body.contains(opener) ? opener : undefined);
+    else if (entry.action === 'recruit') WG.openRecruit(entry, opener && document.body.contains(opener) ? opener : undefined);
     else if (entry.action === 'learn_class') WG.reviewLearn(entry);
     else if (entry.action === 'sign_on_guild') WG.reviewSignOn(entry);
     else if (entry.action === 'commission_enchant' || entry.action === 'commission_enhance') WG.openPicker(entry);
