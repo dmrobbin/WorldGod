@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from worldgod import dungeon_ops, expedition
+from worldgod import dungeon_ops, expedition, ranks, refusals
 from worldgod.character import initialise
 from worldgod.content import build_world, load_content
 from worldgod.cycle import run_cycle
@@ -156,16 +156,16 @@ def test_a_party_has_a_size_limit(content):
         expedition.form_party(world, content, ["x"] * (content.config["dungeons"]["max_party"] + 1))
 
 
-def test_a_party_below_the_rank_is_refused_and_nothing_changes(content):
+def test_a_party_below_the_rank_and_the_minimum_goes_in_with_danger_warnings(content):
+    """Commit 33a960c: a rank above the party's, or a party under the guild's minimum, only warns (refusals.entry_warnings); the party goes in and the fight is real."""
     world = fresh(content)
     dungeon = dungeon_ops.create(world, content, "dungeon_god", "undead", 30, "s", created=0)
-    ids = combat_party(world, content, 2, level=1)
+    ids = combat_party(world, content, 1, level=1)
     party = expedition.form_party(world, content, ids)
-    before = {i: world.npcs[i].hp for i in ids}
+    warnings = refusals.entry_warnings(content, dungeon.rank, ranks.party_rank(content, [world.npcs[i] for i in ids]), len(ids))
+    assert any("This dungeon is rank" in w for w in warnings) and any("below the guild's minimum" in w or "alone" in w for w in warnings), warnings
     record = expedition.run(world, content, dungeon, party, random.Random(1), cycle=1)
-    assert record["outcome"] == "refused"
-    assert dungeon.status == "open"
-    assert {i: world.npcs[i].hp for i in ids} == before
+    assert record["outcome"] != "refused" and record["log"], "the party went in"
 
 
 def test_a_strong_party_clears_a_dungeon_and_is_paid(content):

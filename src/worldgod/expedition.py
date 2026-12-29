@@ -25,11 +25,15 @@ Rules:
 """
 from __future__ import annotations
 
+import logging
 import random
 
 from . import dungeon_ops, instance, maps, power, ranks, spellbooks, xp_rules
 from .names import title_case
 from .dungeon import foe_names, foes_of, has_hoard, has_trap, stage_rating
+
+# The run trace: one INFO line for each room entered, fight, move and exit, so a run's path can be read back in a console. Not player-facing (that is record["log"]).
+trace = logging.getLogger("worldgod.trace")
 from .wild import line_label, line_tag
 from .combat import Combatant, camp_gain, combatant_of_monster, combatant_of_person, fight
 from .model import Event, Party
@@ -251,6 +255,8 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
             return "wiped"
         entered.add(index)
         record["path"].append(index)
+        trace.info("%s | party %s | enter room %d (%s, %s)%s", dungeon.id, party.id, index, room.kind, getattr(room, "label", room.kind),
+                   " [already cleared today]" if lab is not None and index in lab["cleared"] else "")
         told.clear()
         instance.note_room(world, party.id, len(entered) if mapped else index + 1, len(dungeon.rooms), explored=mapped)  # the page's "room 3 of 5" while the party is in (a CPU party has no instance)
         if lab is not None and index in lab["cleared"]:  # cleared earlier today: nothing is left in it
@@ -298,9 +304,11 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
                 where = lab["room_where"]   # a labyrinth that names its own floors (the Proving Halls) says so on the fight's screen
             live = {"log": [], "round": 0, "kind": "room", "where": where, "expects_rewards": True}  # the fight's round and turn order, for the page's timeline
             can_flee = not sealed  # any room that is not sealed, mapped or not; a player's call rolls its chance (combat.flee_chance), a computer party flees when it is losing
+            trace.info("%s | party %s | room %d fight: %s, against %d party members", dungeon.id, party.id, index, _names_text(names), len(fighting))
             result = fight(content, rng, fighting, foes, can_flee=can_flee, live=live,
                            controllers=seated_controllers(world, fighting, foes, can_flee=can_flee, live=live))  # a controlled member waits for their turn
             record["log"].extend(result.log)
+            trace.info("%s | party %s | room %d fight over: winner %s after %s rounds", dungeon.id, party.id, index, result.winner, result.rounds)
             entry["fight"] = {"foe": _names_text(names), "foes": names, "winner": result.winner, "rounds": result.rounds}
             from . import lore
             for label in dict.fromkeys(f.label for f in group):  # a controlled member now knows each kind of foe a little better (once for each kind)
@@ -442,6 +450,7 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
         if lab is not None and room.kind not in ("start", "camp"):
             lab["cleared"].add(index)  # a labyrinth's room stays cleared until the day turns
         snap(entry)  # the party's hit points once the room is done
+        trace.info("%s | party %s | leave room %d: outcome %s", dungeon.id, party.id, index, entry["outcome"] or "cleared")
         return None
 
     def decide(here: int, options: list, retreat_ok: bool, moves: int, news: list) -> str:
@@ -450,6 +459,7 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
         settled by a coin flip (a seeded draw: the same run goes the same way)."""
         choices = maps.preference(dungeon, here, options, entered, sealed, 1.0, map_cfg, False) + (["retreat"] if retreat_ok else [])  # the likeliest way first, the boss's door and the way out last
         if len(choices) == 1:
+            trace.info("%s | party %s | from room %d: only one way on (%s), no vote", dungeon.id, party.id, here, choices[0])
             return choices[0]
         cap_hit = moves >= int(map_cfg.get("step_cap", 4)) * len(dungeon.rooms)
         voters = [key for key in fighters if key in people and key in {c.key for c in standing()}]
@@ -476,6 +486,7 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
         else:
             votes = {key: favourite(key) for key in voters}
         choice, flipped = maps.tally(votes, vote_rng)
+        trace.info("%s | party %s | from room %d: votes %s -> %s%s", dungeon.id, party.id, here, votes, choice, " (coin flip)" if flipped else "")
         record.setdefault("moves", []).append({"from": here, "to": choice, "votes": {people[k].name: v for k, v in votes.items()}, "coin": flipped})
         if flipped:
             record["log"].append("The party is split on which way to go; a coin flip settles it.")
@@ -542,6 +553,7 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
         back = dungeon_ops.collapse(world, dungeon, f"{dungeon.id} is cleared")
         record["log"].append(f"{dungeon.id} is cleared. {back:.1f} power returns to its god.")
     record["outcome"] = outcome
+    trace.info("%s | party %s | run over: outcome %s, rooms %s", dungeon.id, party.id, outcome, record["path"])
 
     for key in list(downed):  # a downed fighter may not survive the trip out
         person = people[key]

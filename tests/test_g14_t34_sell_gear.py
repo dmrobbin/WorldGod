@@ -256,11 +256,43 @@ def test_the_smithy_sells_nothing_but_its_gear_so_a_material_is_not_taken_there(
     assert trade.refusal(world, content, hero, "trade_smithy", None, {"sell": [{"item": "iron", "qty": 1}]}), "a material is not something the smithy buys"
 
 
-def test_the_guild_and_the_workshop_buy_no_gear():
-    for kind, action in (("guild_hall", "trade_guild"), ("workshop", "trade_workshop"), ("infirmary", "trade_healer")):
+def test_the_guild_and_the_infirmary_buy_no_gear():
+    for kind, action in (("guild_hall", "trade_guild"), ("infirmary", "trade_healer")):
         world, content, hero = _stage(kind)
         _spare(world, hero)
         assert not [l for l in trade.view(world, content, hero, action).get("sell", []) if l.get("gear")], action
+
+
+# --- the workshop (T36): armour, foci, rings and charms -------------------------------------------------------------------------------------------
+
+def test_the_workshop_lists_armour_foci_and_charms_worn_and_in_the_pack_and_greys_a_weapon():
+    world, content, hero = _stage("workshop")
+    tunic, wand, ring, dagger = (_spare(world, hero, c, "iron")[0] for c in ("tunic", "wand", "signet_ring", "dagger"))
+    lines = _lines(world, content, hero, "trade_workshop")
+    for piece in (tunic, wand, ring):
+        assert lines[f"piece:{piece.id}"]["max"] == 1 and lines[f"piece:{piece.id}"]["reason"] == "", piece.category
+    assert lines[f"piece:{dagger.id}"]["max"] == 0
+    assert lines[f"piece:{dagger.id}"]["reason"] == "the workshop buys only armour, foci and rings and charms"
+    worn = [g for g in gear.worn_items(world, hero.id) if g.kind in ("armor", "focus", "trinket")]
+    assert worn and all(lines[f"piece:{g.id}"]["worn"] and lines[f"piece:{g.id}"]["max"] == 1 for g in worn)
+    note = trade.view(world, content, hero, "trade_workshop")["sell_note"]
+    assert note.startswith("The workshop buys armour, foci and rings and charms") and "95 percent" in note
+
+
+def test_a_sale_at_the_workshop_pays_from_the_treasury_and_puts_the_piece_on_the_workshop_shelf():
+    world, content, hero = _stage("workshop")
+    tunic = _spare(world, hero, "tunic", "iron")[0]
+    unit = counter.gear_unit(world, content, hero, tunic)
+    assert unit == pytest.approx(round(gear.worth(world, tunic) * 0.95, 2))
+    coin_before, payer_before, ledger = coin_of(world, hero), _payer_balance(world, hero), total_coin(world)
+    text = _sell("trade_workshop", {"sell": [{"item": f"piece:{tunic.id}", "qty": 1}]})
+    assert coin_of(world, hero) == pytest.approx(coin_before + unit)
+    assert _payer_balance(world, hero) == pytest.approx(payer_before - unit)
+    assert total_coin(world) == pytest.approx(ledger)
+    assert tunic.owner is None and tunic.listed == "workshop" and tunic in shop.stock(world, content, "workshop", hero.region)
+    assert "sold" in text and gear.label(tunic) in text
+    err = _refused("trade_workshop", {"sell": [{"item": f"piece:{_spare(world, hero, 'dagger', 'iron')[0].id}", "qty": 1}]}, "buys only armour")
+    assert err.endswith("the workshop buys only armour, foci and rings and charms"), err
 
 
 # --- the engine's own rules ----------------------------------------------------------------------------------------------------------------------

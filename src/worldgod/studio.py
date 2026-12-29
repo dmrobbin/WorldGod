@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import html
 import json
+import logging
 import re
 import threading
 import time
@@ -1177,6 +1178,13 @@ def main(argv: list[str] | None = None) -> None:
         knowledge.set_god(True)
     from . import session
     session.AUTOSAVE = True   # the studio is live play: the game saves before a dungeon and at bedtime
+    # The run trace (expedition.trace) prints to this console: each room, fight, move and exit of a dungeon or Halls floor.
+    trace_log = logging.getLogger("worldgod.trace")
+    trace_log.setLevel(logging.INFO)
+    if not trace_log.handlers:
+        handler = logging.StreamHandler()
+        handler.setFormatter(logging.Formatter("%(asctime)s TRACE %(message)s", "%H:%M:%S"))
+        trace_log.addHandler(handler)
 
     server = StudioServer(("127.0.0.1", args.port), Handler)
     url = f"http://127.0.0.1:{args.port}/"

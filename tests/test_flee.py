@@ -469,5 +469,6 @@ def test_when_the_player_is_down_the_computer_members_may_call_it(content):
         world.settings["seats"] = {"player-1": Scripted(lambda s, a, c, e: ("brace",))}
         hero, mate, foes = losing_party(person.id, True)
         hero.hp = 0.0
+        mate.speed = 20   # at combat.hit_base 0.85 the bog hits a speed-5 mate 0.77 of the time and kills it (1 hp) before it can flee in too many fights (29 of 60); a speed-20 mate is hit 0.47 of the time (39 of 60 flee), what this test proves is only that the members may call it
         flights += fight(content, random.Random(n), [hero, mate], foes, can_flee=True, controllers=seated_controllers(world, [hero, mate], foes)).winner == "fled"
     assert flights > 30

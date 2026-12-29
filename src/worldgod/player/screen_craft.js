@@ -58,14 +58,16 @@
       (table && c.changes.length ? table('What it changes on you', c.changes) : '') + '</div>';
   }
   function optionsHtml() {
-    const rows = det.options.map(o => '<li><label class="cw-opt' + (o.id === det.option ? ' on' : '') + '"><input type="radio" name="cwOpt" value="' + esc(o.id) + '"' + (o.id === det.option ? ' checked' : '') +
-      ' data-fkey="op-' + esc(o.id) + '"><span class="cw-opt-t"><b>' + esc(o.label) + '</b><small class="muted">' + esc(o.rarity) + ' \u00b7 ' + esc(Math.round(o.chance * 100)) + '% \u00b7 ' + esc(money(o.cost)) + ' coin</small></span></label></li>').join('');
-    return '<p class="lab">Enchantment</p><ul class="cw-opts" role="radiogroup" aria-label="Enchantment">' + rows + '</ul>';
+    const opt1 = o => '<option value="' + esc(o.id) + '"' + (o.id === det.option ? ' selected' : '') + '>' + esc(o.label + ' \u00b7 ' + Math.round(o.chance * 100) + '% \u00b7 ' + money(o.cost) + ' coin') + '</option>';
+    const rarities = [];
+    det.options.forEach(o => { if (!rarities.includes(o.rarity)) rarities.push(o.rarity); });   // the rarity is the group, so each line stays short: name, chance, coin
+    const rows = rarities.map(r => '<optgroup label="' + esc(cap(r)) + '">' + det.options.filter(o => o.rarity === r).map(opt1).join('') + '</optgroup>').join('');
+    return '<label class="cw-field"><span class="lab">Enchantment</span><select class="cw-select" id="cwOpt" name="cwOpt" data-fkey="cw-opt">' + rows + '</select></label>';
   }
   function essenceHtml() {
     if (!det.has_essence) return '<p class="reason">You carry no brood essence. The market sells it.</p>';
-    return '<p class="lab">Essence</p><div class="cw-ess" role="radiogroup" aria-label="Essence">' + det.grades.map(g => '<label class="cw-es' + (g.grade === det.grade ? ' on' : '') + '"><input type="radio" name="cwEss" value="' + esc(g.grade) +
-      '"' + (g.grade === det.grade ? ' checked' : '') + ' data-fkey="es-' + esc(g.grade) + '"><span>Grade ' + esc(g.grade) + '<small class="muted"> ' + esc(g.count) + ' carried \u00b7 ' + esc(g.strength) + 'x strength</small></span></label>').join('') + '</div>';
+    return '<div class="cw-field cw-essf"><span class="lab">Essence grade</span><div class="cw-ess" role="radiogroup" aria-label="Essence">' + det.grades.map(g => '<label class="cw-es' + (g.grade === det.grade ? ' on' : '') + '" title="' + esc(g.count + ' carried, ' + g.strength + 'x strength') +
+      '"><input type="radio" name="cwEss" value="' + esc(g.grade) + '"' + (g.grade === det.grade ? ' checked' : '') + ' data-fkey="es-' + esc(g.grade) + '" aria-label="Grade ' + esc(g.grade) + ', ' + esc(g.count) + ' carried, ' + esc(g.strength) + 'x strength"><span>' + esc(g.grade) + '<small class="muted"> x' + esc(g.count) + ' \u00b7 ' + esc(g.strength) + 'x</small></span></label>').join('') + '</div></div>';
   }
   function detailHtml() {
     const p = sel && pieceOf(sel);
@@ -73,20 +75,22 @@
     if (det === undefined) return '<h3 class="cmd-group-t">Details</h3><div class="tw-detail-in"><p><b>' + esc(p.name) + '</b></p><p class="hint">Reading the terms...</p></div>';
     if (det === null) return '<h3 class="cmd-group-t">Details</h3><div class="tw-detail-in"><p><b>' + esc(p.name) + '</b></p><p class="hint">The terms could not be read.</p></div>';
     const enhance = det.service === 'enhance';
-    let body = '<p><b>' + esc(p.name) + '</b></p><p class="muted">' + esc(bits(p).join(' \u00b7 ')) + '</p>';
+    let body = '<p><b>' + esc(p.name) + '</b></p><p class="muted cw-bits" title="' + esc(bits(p).join(' \u00b7 ')) + '">' + esc(bits(p).join(' \u00b7 ')) + '</p>';
     if (det.reason) return '<h3 class="cmd-group-t">Details</h3><div class="tw-detail-in">' + body + '<p class="reason">' + esc(cap(det.reason)) + '.</p></div>';
-    body += enhance ? '<p class="cw-big">+' + det.from + ' \u2192 +' + det.to + '</p>' : essenceHtml() + optionsHtml() +
-      '<p class="lab">What it adds</p><ul class="cw-lines" aria-label="What it adds">' + det.lines.map(l => '<li>' + esc(cap(l)) + '</li>').join('') + '</ul>';
+    // What you choose, then what it costs and what you end with (cost, chance and the new stats come before the small print, so they are in view without scrolling), then Confirm.
+    body += enhance ? '<p class="cw-big">+' + det.from + ' \u2192 +' + det.to + '</p>' : '<div class="cw-picks">' + essenceHtml() + optionsHtml() + '</div>' +
+      '<ul class="cw-lines" aria-label="What it adds">' + det.lines.map(l => '<li>' + esc(cap(l)) + '</li>').join('') + '</ul>';
+    const cost = det.cost, essence = cost.essence ? ' + grade ' + cost.essence.grade + ' essence' : '';
+    body += '<dl class="cw-terms"><dt>Cost</dt><dd>' + esc(money(cost.coin)) + ' coin' + esc(essence) + '</dd><dt>Chance</dt><dd><b>' + esc(Math.round(det.chance * 100)) + '%</b>' +
+      (det.double ? '<small class="muted"> (' + esc(Math.round(det.double * 100)) + '% for two levels)</small>' : '') + '</dd></dl>';
     body += compareHtml(det.compare);
-    const cost = det.cost, essence = cost.essence ? ' and one grade ' + cost.essence.grade + ' essence' : '';
-    body += '<dl class="cw-terms"><dt>Cost</dt><dd>' + esc(money(cost.coin)) + ' coin' + esc(essence) + '</dd><dt>Chance it works</dt><dd><b>' + esc(Math.round(det.chance * 100)) + '%</b>' +
-      (det.double ? '<small class="muted"> (' + esc(Math.round(det.double * 100)) + '% for two levels)</small>' : '') + '</dd><dt>If it fails</dt><dd>' + esc(det.failure) + '</dd><dt>Time</dt><dd>' +
+    body += '<dl class="cw-terms cw-more"><dt>If it fails</dt><dd>' + esc(det.failure) + '</dd><dt>Time</dt><dd>' +
       esc(det.time.ready_label ? 'Ready in about ' + det.time.ready_label + ' (' + det.time.label + ' of work, while the ' + (enhance ? 'smithy' : 'workshop') + ' is open)' : det.time.beats > 0 ? det.time.label + ' of work, while the ' + (enhance ? 'smithy' : 'workshop') + ' is open' : 'none') + '</dd><dt>Paid</dt><dd>When the work is done, not now. The piece waits with ' +
       esc(det.crafter.name) + ' until you collect it.</dd></dl>';
     if (det.short > 0) body += '<p class="tw-short" role="alert">You are short by ' + esc(money(det.short)) + ' coin.</p>';
     else if (det.refusal) body += '<p class="tw-short" role="alert">' + esc(cap(det.refusal)) + '.</p>';
     body += '<div class="tw-acts cw-confirm"><button type="button" class="btn primary" id="cwConfirm" data-fkey="cw-confirm"' + (det.refusal || busy ? ' disabled' : '') + '>' +
-      esc((enhance ? 'Leave it to be improved' : 'Leave it to be enchanted') + ' \u00b7 ' + money(cost.coin) + ' coin when done') + '</button></div>';
+      esc(enhance ? 'Leave it to be improved' : 'Leave it to be enchanted') + '</button></div>';
     return '<h3 class="cmd-group-t">Terms</h3><div class="tw-detail-in">' + body + '</div>';
   }
   function draw() {
@@ -105,8 +109,6 @@
     const scroller = $('craft').closest('.panel-body'), top = scroller ? scroller.scrollTop : 0;
     WG.keepFocus($('craft'), draw);
     if (scroller && top) scroller.scrollTop = top;
-    const list = document.querySelector('#craft .cw-opts'), on = list && list.querySelector('.cw-opt.on');   // the chosen enchantment stays in view of a long list
-    if (on) list.scrollTop = Math.max(0, on.offsetTop - 8);
   }
 
   // ---- reading -------------------------------------------------------------------------------------------------------------------------
@@ -170,7 +172,7 @@
     if (t.id === 'cwConfirm') confirm();
   });
   box.addEventListener('change', e => {
-    const r = e.target.closest('input[type=radio]');
+    const r = e.target.closest('input[type=radio], select');
     if (!r) return;
     if (r.name === 'cwOpt') opt = r.value; else if (r.name === 'cwEss') ess = r.value; else return;
     note = {text: '', kind: ''};

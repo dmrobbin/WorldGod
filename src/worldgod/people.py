@@ -6,7 +6,7 @@ ways are the menu's own actions (ask_along, part_ways); a row carries the step f
 """
 from __future__ import annotations
 
-from . import journal, knowledge, party, refusals, schedule
+from . import journal, knowledge, monster_player, party, refusals, schedule
 from .healing import wounds
 
 PAGE = 60
@@ -30,6 +30,7 @@ def _act(world, content, person, action_id: str, target: str, label: str) -> dic
 def party_view(world, content, person) -> dict:
     """{"members": [...], "size", "min", "max", "room", "asking": {"here", "where", "candidates": [...]}, "empty"}. A candidate is someone
     the character could ask along from where they stand; each has the ask step. A member has the part-ways step."""
+    from .recruit import STATS
     cfg = content.config["dungeons"]
     members = party.view(world, person.id, content)
     for row in members:
@@ -39,13 +40,14 @@ def party_view(world, content, person) -> dict:
     candidates = []
     for cid in party.candidates(world, content, person):
         other = world.npcs[cid]
-        candidates.append({"id": cid, "name": other.name, "cls": other.cls, "rank": other.rank, "level": other.level,
+        candidates.append({"id": cid, "name": other.name, "cls": other.cls, "rank": monster_player.display_rank(content, other), "level": other.level,
                            "here": other.place == person.place and other.site == person.site,
                            **party.fit(content, person, other), "condition": _condition(world, other),
                            "step": _act(world, content, person, "ask_along", cid, f"Ask {other.name} to come along")})
     kinds = (content.config.get("companions") or {}).get("places", ["guild_hall", "inn"])
     where = " or ".join(content.places["kinds"][k]["label"].lower() for k in kinds if k in content.places["kinds"])
-    return {"members": members, "size": size, "min": content.config["guild"]["min_party"], "max": cfg["max_party"], "room": max(0, cfg["max_party"] - size),
+    stats = [{"key": key, "label": label, "unit": unit} for key, label, _scale, unit in STATS]
+    return {"members": members, "stats": stats, "size": size, "min": content.config["guild"]["min_party"], "max": cfg["max_party"], "room": max(0, cfg["max_party"] - size),
             "asking": {"here": asking, "where": where, "candidates": candidates,
                        "next_step": None if asking else refusals.step_to(world, content, person, set(kinds), "Find companions")},
             "empty": {"members": "You go alone. A dungeon takes at least " + str(content.config["guild"]["min_party"]) + ", so ask someone along at the " + where + ".",

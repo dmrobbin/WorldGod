@@ -298,10 +298,11 @@ def requirements_met(action: dict, actor, world: World, target_id: str | None = 
         if scope_for(world, actor, "enchanter_in_region") != "region" and not here_ok(world, actor, enchanter, "enchanter_in_region"):
             return "they are not here"  # the person may have left the place since the choice was made
         item = commission_enchant_item(world, actor)
+        you = bool(getattr(actor, "controlled_by", ""))   # a player reads these as "you"; a computer's reason stays in the third person
         if item is None:
-            return "they have no gear to be enchanted"
+            return "you have no gear to be enchanted" if you else "they have no gear to be enchanted"
         if carried_essence(world, actor) is None:
-            return "they carry no brood essence to imbue it with"
+            return "you carry no brood essence to imbue it with" if you else "they carry no brood essence to imbue it with"
         if "option" in world.choices and world.choices["option"] not in enchant_options_for(world.content, item):
             return "that enchantment does not suit this piece"
         if "essence" in world.choices and actor.inventory.get(f"brood_essence_{world.choices['essence']}", 0.0) < 1.0:
@@ -318,7 +319,7 @@ def requirements_met(action: dict, actor, world: World, target_id: str | None = 
             return "they are not here"  # the person may have left the place since the choice was made
         item = commission_item(world, actor)
         if item is None:
-            return "they have no gear to be enhanced"
+            return "you have no gear to be enhanced" if getattr(actor, "controlled_by", "") else "they have no gear to be enhanced"
         if coin_of(world, actor) < enhance_cost(world.content, item.enhancement, world, smith):
             return "cannot afford the attempt"
     if actor.knowledge < req.get("knowledge_min", 0):

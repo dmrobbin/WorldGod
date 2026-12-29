@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from worldgod import adventuring, dungeon_ops, expedition, ranks
+from worldgod import adventuring, dungeon_ops, expedition, ranks, refusals
 from worldgod.character import initialise
 from worldgod.content import build_world, load_content
 from worldgod.cycle import run_cycle
@@ -180,12 +180,16 @@ def test_the_brood_lair_holds_queen_maw_and_no_coin(content):
     assert lair.treasury == 0
 
 
-def test_a_rookie_party_is_refused_the_brood_lair(content):
+def test_a_rookie_party_enters_the_brood_lair_with_a_danger_warning(content):
+    """A dungeon above the party's rank is no longer refused (commit 33a960c): the entry carries a DANGER line (refusals.entry_warnings) and the party goes in."""
     world = fresh(content)
     ids = combat_people(world, content, 3, level=10, rank="F")
     party = expedition.form_party(world, content, ids)
-    record = expedition.run(world, content, world.dungeons["lair-brood"], party, random.Random(4), cycle=1)
-    assert record["outcome"] == "refused"
+    lair = world.dungeons["lair-brood"]
+    warnings = refusals.entry_warnings(content, lair.rank, ranks.party_rank(content, [world.npcs[i] for i in ids]), len(ids))
+    assert any(w.startswith("DANGER!//") and f"rank {lair.rank}" in w and "rank F" in w for w in warnings), warnings
+    record = expedition.run(world, content, lair, party, random.Random(4), cycle=1)
+    assert record["outcome"] != "refused" and record["party_rank"] == "F"
 
 
 def test_the_god_never_makes_the_lair_theme(content):
@@ -199,12 +203,16 @@ def test_the_god_never_makes_the_lair_theme(content):
 
 # --- parties and ranks ------------------------------------------------------------------
 
-def test_a_party_may_not_enter_a_dungeon_above_its_rank(content):
+def test_a_party_may_enter_a_dungeon_above_its_rank_and_is_warned(content):
+    """Commit 33a960c: a rank above the party's is a warning, not a refusal. A party over the maximum is still refused (see test_expeditions)."""
     world = fresh(content)
     dungeon = dungeon_ops.create(world, content, "dungeon_god", "undead", 30, "above", created=0)  # rank E
     ids = combat_people(world, content, 2, level=5, rank="F")
     party = expedition.form_party(world, content, ids)
-    assert expedition.run(world, content, dungeon, party, random.Random(5), cycle=1)["outcome"] == "refused"
+    warnings = refusals.entry_warnings(content, dungeon.rank, "F", len(ids))
+    assert any(w.startswith("DANGER!//") and "rank E" in w and "rank F" in w for w in warnings), warnings
+    assert refusals.entry_warnings(content, "F", "F", content.config["guild"]["min_party"]) == [], "no warning when the party is at the dungeon's rank and the guild's minimum"
+    assert expedition.run(world, content, dungeon, party, random.Random(5), cycle=1)["outcome"] != "refused"
 
 
 def test_a_clear_promotes_survivors_who_share_the_dungeons_rank(content):

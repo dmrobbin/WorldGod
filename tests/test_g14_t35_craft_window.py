@@ -225,6 +225,26 @@ def test_without_essence_the_window_says_so_and_the_engine_refuses():
     assert _snapshot(world, hero) == before
 
 
+def test_the_engine_refuses_a_player_in_the_second_person_and_a_computer_in_the_third():
+    """T36: a player reads the refusal ("you carry no brood essence..."); a computer's reason, which reaches the decision logs, keeps "they"."""
+    from worldgod.rules import requirements_met
+    world, content, hero, enchanter = _enchanter_stage()
+    hero.inventory = {}
+    action = content.actions["commission_enchant"]
+    assert hero.controlled_by
+    assert requirements_met(action, hero, world, enchanter.id) == "you carry no brood essence to imbue it with"
+    for piece in list(gear.by_owner(world).get(hero.id, ())):
+        piece.owner = None
+    assert requirements_met(action, hero, world, enchanter.id) == "you have no gear to be enchanted"
+    world2, content2, hero2 = _stage("smithy")
+    for piece in list(gear.by_owner(world2).get(hero2.id, ())):
+        piece.owner = None
+    smith = next(n for n in world2.npcs.values() if n.archetype == "blacksmith" and n.workplace == hero2.place)
+    assert requirements_met(content2.actions["commission_enhance"], hero2, world2, smith.id) == "you have no gear to be enhanced"
+    cpu = next(n for n in world.npcs.values() if not n.controlled_by and n.id != enchanter.id)
+    assert requirements_met(action, cpu, world, enchanter.id).startswith("they ")
+
+
 def test_an_enchanted_piece_and_one_nothing_suits_are_greyed():
     world, content, hero, enchanter = _enchanter_stage()
     done, _ = _spare(world, hero, "longsword", n=2)
@@ -253,5 +273,5 @@ def test_the_page_wiring_and_the_windows_classes_exist():
     js = (PLAYER_DIR / "screen_craft.js").read_text(encoding="utf-8")
     assert 'id="win-craft"' in html and "screen_craft.js" in html and shell.count("win-craft") == 2
     assert "WG.openCraft(entry" in (PLAYER_DIR / "screen_class.js").read_text(encoding="utf-8")
-    for cls in ("cw-row", "cw-name", "cw-terms", "cw-compare", "cw-opts"):
+    for cls in ("cw-row", "cw-name", "cw-terms", "cw-compare", "cw-picks", "cw-select"):
         assert f".{cls}" in css and cls in js

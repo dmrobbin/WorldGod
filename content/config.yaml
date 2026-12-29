@@ -56,7 +56,7 @@ trade:                  # the Trade window of a counter (trade.py): one `trade_*
   vendors:
     trade_market:   {label: the market,     buy: [buy_gear_market, buy_essence, buy_map], sell: sell_at_market, sell_gear: [weapon, armor, focus, trinket]}
     trade_smithy:   {label: the smithy,     buy: [buy_gear], sell_gear: [weapon, armor]}   # sell_gear: the kinds of gear it buys of a player, at the board's rate, onto its own shelf
-    trade_workshop: {label: the workshop,   buy: [buy_gear_workshop]}
+    trade_workshop: {label: the workshop,   buy: [buy_gear_workshop], sell_gear: [armor, focus, trinket]}   # the tailors and artificers take what they make: light armour, foci, rings and charms
     trade_guild:    {label: the guild hall, buy: [buy_camp_kit, buy_field_guide], sell: sell_at_guild}
     trade_healer:   {label: the infirmary,  buy: [buy_potion]}
   notes:                # what a line is for, shown beside it (facts only)
@@ -552,17 +552,17 @@ gear:                       # equipment: each item has a slot, a category (its k
       stunning: {label: Stunning, kinds: [weapon], rarity: rare, description: "Attacks that land have a chance to stun the target for a turn. Strength scales with the essence tier.", effect: {stun_on_hit: 0.1}}
       bloodletting: {label: Bloodletting, kinds: [weapon], rarity: uncommon, description: "Attacks that land have a chance to make the target bleed for two turns. Strength scales with the essence tier.", effect: {bleed_on_hit: 0.2}}
       scorching: {label: Scorching, kinds: [weapon], rarity: uncommon, description: "Attacks that land have a chance to set the target burning for two turns. Strength scales with the essence tier.", effect: {burn_on_hit: 0.2}}
-      hobbling: {label: Hobbling, kinds: [weapon], rarity: uncommon, description: "Blows that land have a chance to slow the target for two turns. Strength scales with the essence tier.", effect: {slow_on_hit: 0.2}}
-      enfeebling: {label: Enfeebling, kinds: [weapon], rarity: uncommon, description: "Blows that land have a chance to weaken the target for two turns. Strength scales with the essence tier.", effect: {weaken_on_hit: 0.2}}
-      exposing: {label: Exposing, kinds: [weapon], rarity: rare, description: "Blows that land have a chance to leave the target vulnerable for two turns. Strength scales with the essence tier.", effect: {vulnerable_on_hit: 0.2}}
-      terrifying: {label: Terrifying, kinds: [weapon], rarity: rare, description: "Blows that land have a chance to fill the target with fear for two turns. Strength scales with the essence tier.", effect: {fear_on_hit: 0.15}}
-      silencing: {label: Silencing, kinds: [weapon], rarity: rare, description: "Blows that land have a chance to silence the target for two turns. Strength scales with the essence tier.", effect: {silence_on_hit: 0.15}}
-      blinding: {label: Blinding, kinds: [weapon], rarity: uncommon, description: "Blows that land have a chance to blind the target for two turns. Strength scales with the essence tier.", effect: {blind_on_hit: 0.2}}
-      marking: {label: Marking, kinds: [weapon], rarity: rare, description: "Blows that land have a chance to mark the target, so the next blow lands harder. Strength scales with the essence tier.", effect: {mark_on_hit: 0.2}}
-      hardened: {label: Hardened, kinds: [weapon], rarity: common, description: "Adds to attack for every blow and ability the wearer makes. Strength scales with the essence tier.", effect: {attack: 0.1}}
-      vampiric: {label: Vampiric, kinds: [weapon], rarity: rare, description: "Heals the wearer for part of the damage each blow does. Strength scales with the essence tier.", effect: {lifesteal: 0.1}}
-      deadly: {label: Deadly, kinds: [weapon], rarity: uncommon, description: "Adds to the chance of a critical blow. Strength scales with the essence tier.", effect: {crit_chance: 0.05}}
-      brutal: {label: Brutal, kinds: [weapon], rarity: uncommon, description: "Adds to the damage of a critical blow. Strength scales with the essence tier.", effect: {crit_damage: 0.1}}
+      hobbling: {label: Hobbling, kinds: [weapon], rarity: uncommon, description: "Attacks that land have a chance to slow the target for two turns. Strength scales with the essence tier.", effect: {slow_on_hit: 0.2}}
+      enfeebling: {label: Enfeebling, kinds: [weapon], rarity: uncommon, description: "Attacks that land have a chance to weaken the target for two turns. Strength scales with the essence tier.", effect: {weaken_on_hit: 0.2}}
+      exposing: {label: Exposing, kinds: [weapon], rarity: rare, description: "Attacks that land have a chance to leave the target vulnerable for two turns. Strength scales with the essence tier.", effect: {vulnerable_on_hit: 0.2}}
+      terrifying: {label: Terrifying, kinds: [weapon], rarity: rare, description: "Attacks that land have a chance to fill the target with fear for two turns. Strength scales with the essence tier.", effect: {fear_on_hit: 0.15}}
+      silencing: {label: Silencing, kinds: [weapon], rarity: rare, description: "Attacks that land have a chance to silence the target for two turns. Strength scales with the essence tier.", effect: {silence_on_hit: 0.15}}
+      blinding: {label: Blinding, kinds: [weapon], rarity: uncommon, description: "Attacks that land have a chance to blind the target for two turns. Strength scales with the essence tier.", effect: {blind_on_hit: 0.2}}
+      marking: {label: Marking, kinds: [weapon], rarity: rare, description: "Attacks that land have a chance to mark the target, so the next attack lands harder. Strength scales with the essence tier.", effect: {mark_on_hit: 0.2}}
+      hardened: {label: Hardened, kinds: [weapon], rarity: common, description: "Adds to attack for every attack and ability the wearer makes. Strength scales with the essence tier.", effect: {attack: 0.1}}
+      vampiric: {label: Vampiric, kinds: [weapon], rarity: rare, description: "Heals the wearer for part of the damage each attack does. Strength scales with the essence tier.", effect: {lifesteal: 0.1}}
+      deadly: {label: Deadly, kinds: [weapon], rarity: uncommon, description: "Adds to the chance of a critical attack. Strength scales with the essence tier.", effect: {crit_chance: 0.05}}
+      brutal: {label: Brutal, kinds: [weapon], rarity: uncommon, description: "Adds to the damage of a critical attack. Strength scales with the essence tier.", effect: {crit_damage: 0.1}}
       scaled: {label: Scaled, kinds: [armor], rarity: common, description: "Shrugs off part of any slashing damage taken. Strength scales with the essence tier.", effect: {slashing_resist: 0.15}}
       riveted: {label: Riveted, kinds: [armor], rarity: common, description: "Shrugs off part of any piercing damage taken. Strength scales with the essence tier.", effect: {piercing_resist: 0.15}}
       padded: {label: Padded, kinds: [armor], rarity: common, description: "Shrugs off part of any bludgeoning damage taken. Strength scales with the essence tier.", effect: {bludgeoning_resist: 0.15}}
@@ -593,16 +593,16 @@ gear:                       # equipment: each item has a slot, a category (its k
       bulwark: {label: Bulwark, kinds: [armor], rarity: uncommon, description: "When the wearer is struck, the wearer may gain a shield for two turns. Strength scales with the essence tier.", effect: {shield_when_struck: 0.2}}
       restoring: {label: Restoring, kinds: [armor], rarity: rare, description: "When the wearer is struck, the wearer may regenerate for two turns. Strength scales with the essence tier.", effect: {regenerate_when_struck: 0.2}}
       guarding: {label: Guarding, kinds: [armor], rarity: uncommon, description: "When the wearer is struck, the wearer may stand guard for two turns. Strength scales with the essence tier.", effect: {guard_when_struck: 0.2}}
-      chitinous: {label: Chitinous, kinds: [armor], rarity: common, description: "Adds to armour, so physical blows land for less. Strength scales with the essence tier.", effect: {armour: 0.1}}
-      warded: {label: Warded, kinds: [armor], rarity: uncommon, description: "Adds to ward, so magical blows land for less. Strength scales with the essence tier.", effect: {ward: 0.1}}
-      nimble: {label: Nimble, kinds: [armor], rarity: uncommon, description: "Adds to dodge, so more blows miss the wearer. Strength scales with the essence tier.", effect: {dodge: 0.05}}
+      chitinous: {label: Chitinous, kinds: [armor], rarity: common, description: "Adds to armour, so physical attacks land for less. Strength scales with the essence tier.", effect: {armour: 0.1}}
+      warded: {label: Warded, kinds: [armor], rarity: uncommon, description: "Adds to ward, so magical attacks land for less. Strength scales with the essence tier.", effect: {ward: 0.1}}
+      nimble: {label: Nimble, kinds: [armor], rarity: uncommon, description: "Adds to dodge, so more attacks miss the wearer. Strength scales with the essence tier.", effect: {dodge: 0.05}}
       strong: {label: Strong, kinds: [other], rarity: common, description: "Adds one to strength. Strength scales with the essence tier.", effect: {stat_STR: 1}}
       agile: {label: Agile, kinds: [other], rarity: common, description: "Adds one to dexterity. Strength scales with the essence tier.", effect: {stat_DEX: 1}}
       hardy: {label: Hardy, kinds: [other], rarity: common, description: "Adds one to constitution. Strength scales with the essence tier.", effect: {stat_CON: 1}}
       learned: {label: Learned, kinds: [other], rarity: common, description: "Adds one to intelligence. Strength scales with the essence tier.", effect: {stat_INT: 1}}
       wise: {label: Wise, kinds: [other], rarity: common, description: "Adds one to wisdom. Strength scales with the essence tier.", effect: {stat_WIS: 1}}
       charming: {label: Charming, kinds: [other], rarity: common, description: "Adds one to charisma. Strength scales with the essence tier.", effect: {stat_CHA: 1}}
-      rooting: {label: Rooting, kinds: [weapon], rarity: rare, description: "Blows that land have a chance to root the target in place for a turn. Strength scales with the essence tier.", effect: {root_on_hit: 0.1}}
+      rooting: {label: Rooting, kinds: [weapon], rarity: rare, description: "Attacks that land have a chance to root the target in place for a turn. Strength scales with the essence tier.", effect: {root_on_hit: 0.1}}
       entangling: {label: Entangling, kinds: [armor], rarity: rare, description: "When the wearer is struck, the attacker may be rooted in place for a turn. Strength scales with the essence tier.", effect: {root_on_struck: 0.15}}
       anchoring: {label: Anchoring, kinds: [armor], rarity: uncommon, description: "When the wearer is struck, the wearer may be rooted in place for a turn, so it cannot retreat. Strength scales with the essence tier.", effect: {root_when_struck: 0.2}}
   enhancement:              # gold-funded upgrades: +1 to +9 on a piece of gear

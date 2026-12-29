@@ -120,7 +120,7 @@ def test_a_refusal_with_no_remedy_still_says_what_is_wrong(world, content):
     for gear in [g for g in world.gear.values() if g.owner == hero.id]:
         gear.owner = None  # nothing to hand over
     entry = _entry(world, content, hero, "commission_enhance", smith.id)
-    assert not entry["eligible"] and entry["missing"] == [{"what": "other", "label": "they have no gear to be enhanced"}]
+    assert not entry["eligible"] and entry["missing"] == [{"what": "other", "label": "you have no gear to be enhanced"}]
     assert entry["next_step"] is None
 
 

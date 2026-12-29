@@ -690,14 +690,19 @@ details.cluster > summary:hover { background: var(--hover); }
 .cw-terms { display: grid; grid-template-columns: auto 1fr; gap: 2px var(--s3); margin: 0; }
 .cw-terms dt { color: var(--muted); }
 .cw-terms dd { margin: 0; overflow-wrap: anywhere; }
-.cw-opts { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; max-height: 14rem; overflow-y: auto; }
-.cw-opt, .cw-es { display: flex; gap: var(--s2); align-items: baseline; padding: var(--s1) var(--s2); border: 1px solid transparent; cursor: pointer; }
-.cw-opt.on, .cw-es.on { border-color: var(--accent); background: var(--hover); }
-.cw-opt-t { display: grid; }
-.cw-ess { display: grid; gap: 2px; }
+.cw-picks { display: grid; gap: var(--s2); }
+.cw-field { display: grid; gap: 2px; min-width: 0; }
+.cw-field .lab { margin: 0; }
+.cw-select { width: 100%; min-height: 36px; min-width: 0; padding: 0 var(--s2); background: var(--panel-solid); color: var(--ink); border: 1px solid var(--line); font: inherit; }
+.cw-select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.cw-es { display: flex; gap: var(--s2); align-items: baseline; padding: var(--s1) var(--s2); border: 1px solid var(--line); cursor: pointer; }
+.cw-es.on { border-color: var(--accent); background: var(--hover); }
+.cw-ess { display: flex; flex-wrap: wrap; gap: var(--s1); }
+.cw-bits { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#craft .tw-detail-in p.cw-bits { overflow-wrap: normal; }
+.cw-terms.cw-more { padding-top: var(--s2); border-top: 1px solid var(--line); font-size: var(--fs-small); }
 .cw-lines { margin: 0; padding-left: var(--s4); }
 .cw-confirm { position: sticky; bottom: 0; padding-top: var(--s2); background: var(--panel-solid); }
-.cw-opts { position: relative; }
 #cwConfirm { height: auto; padding-block: var(--s2); white-space: normal; text-align: center; }
 /* The Recruit window (screen_recruit.js): the people who could be asked along on the left (name, level, class, rank, gear, numbers), the party and the pointed-at person on the right. */
 #recruit .rq-top { display: grid; gap: var(--s2); padding: var(--s3) var(--s4) 0; }

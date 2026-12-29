@@ -14,15 +14,43 @@
     const hp = typeof c.hp === 'number' && typeof c.max === 'number' ? Math.round(c.hp) + ' / ' + Math.round(c.max) + ' hit points' : '';
     return [c.label, hp].filter(Boolean).join(' · ');
   }
-  function memberRow(m) {
+  // A ten-cell bar, the same one the recruit window draws (screen_recruit.js).
+  function bar(now, most) {
+    const full = most > 0 ? Math.max(0, Math.min(10, Math.round(now / most * 10))) : 0;
+    let cells = '';
+    for (let i = 0; i < 10; i++) cells += i < full ? '<i class="on"></i>' : '<i></i>';
+    return '<span class="rq-bar" aria-hidden="true">' + cells + '</span>';
+  }
+  function factsOf(m) {
+    return 'Level ' + m.level + ' \u00b7 ' + m.cls_label + ' \u00b7 Rank ' + m.rank + (m.label ? ' \u00b7 ' + m.label : '');
+  }
+  function gearLine(m) {
+    return m.slots && m.slots.length
+      ? m.slots.map(s => s.name + ' ' + s.grade).join(' \u00b7 ')
+      : 'Nothing worn';
+  }
+  function statLine(m, stats) {
+    return stats.map(s => s.label + ' ' + WG.trimNumber(m.stats[s.key]) + s.unit).join(' \u00b7 ');
+  }
+  function memberRow(m, stats) {
     const step = m.step;
     const button = step
       ? '<button type="button" class="btn sm" data-action="' + esc(step.action || 'part_ways') + '" data-target="' + esc(m.id) +
         '" data-fkey="pm-' + esc(m.id) + '" title="' + esc(step.label || '') + '" aria-label="' + esc((step.label || 'Part ways') + ' ' + m.name) + '">Part ways</button>'
       : '';
+    const hp = m.condition && typeof m.condition === 'object' ? m.condition : null;
+    const hpLine = hp
+      ? '<div class="rq-vit"><span class="k">HP</span>' + bar(hp.hp, hp.max) +
+        '<span class="n">' + Math.round(hp.hp) + ' / ' + Math.round(hp.max) + '</span></div>'
+      : '';
+    const mpLine = m.max_mp > 0
+      ? '<div class="rq-vit"><span class="k">MP</span>' + bar(m.mp, m.max_mp) +
+        '<span class="n">' + Math.round(m.mp) + ' / ' + Math.round(m.max_mp) + '</span></div>'
+      : '';
     return '<li class="row-plain stack"><span class="t"><b>' + esc(m.name) + '</b>' +
-      (m.label ? '<small>' + esc(m.label) + '</small>' : '') +
-      (conditionText(m.condition) ? '<small>' + esc(conditionText(m.condition)) + '</small>' : '') + '</span>' +
+      '<span class="rq-facts">' + esc(factsOf(m)) + '</span>' + hpLine + mpLine +
+      '<span class="rq-gear">' + esc(gearLine(m)) + '</span>' +
+      (stats.length ? '<span class="rq-stats">' + esc(statLine(m, stats)) + '</span>' : '') + '</span>' +
       (button ? '<div class="row-line">' + button + '</div>' : '') + '</li>';
   }
   function candidateRow(c) {
@@ -47,7 +75,7 @@
       (j.room > 0 ? '. Room for ' + j.room + ' more.' : '.');
     WG.keepFocus($('win-party'), () => {
       $('partyMembers').innerHTML = j.members && j.members.length
-        ? '<ul class="rows">' + j.members.map(memberRow).join('') + '</ul>'
+        ? '<ul class="rows">' + j.members.map(m => memberRow(m, j.stats || [])).join('') + '</ul>'
         : WG.empty('You go alone', (j.empty && j.empty.members) || 'A dungeon takes at least ' + min + '.');
       const a = j.asking || {};
       let html = '';

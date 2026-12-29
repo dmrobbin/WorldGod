@@ -75,11 +75,20 @@ def test_the_size_of_the_penalty_is_the_configs(content):
 
 
 def test_a_fight_with_rows_off_is_the_same_fight_whatever_the_rows(content):
-    def run(row):
+    """The content has rows on (see the first test), so this switches them off on a copy, as its name says. (It used to run on the content as it is: with rows on a back-row fighter
+    is harder to hit, and the two fights happened to come out alike on its one seed at combat.hit_base 0.75, and differ at 0.85. Nothing leaks: the only thing a row changes in a
+    fight is `row_mod`, which is zero with rows off, and many seeds are checked.)"""
+    off = copy.deepcopy(content)
+    off.config["combat"]["rows"]["enabled"] = False
+
+    def run(row, seed):
         party = [f("a", "party"), f("b", "party", row)]
         foes = [f("x", "foes"), f("y", "foes")]
-        return fight(content, random.Random(5), party, foes)
-    assert run("front") == run("back")
+        return fight(off, random.Random(seed), party, foes)
+    for seed in range(25):
+        assert run("front", seed) == run("back", seed), seed
+    on = copy.deepcopy(content)   # and the control: with rows on, the back row does change fights
+    assert any(fight(on, random.Random(s), [f("a", "party"), f("b", "party", "back")], [f("x", "foes"), f("y", "foes")]) != fight(on, random.Random(s), [f("a", "party"), f("b", "party")], [f("x", "foes"), f("y", "foes")]) for s in range(25))
 
 
 def test_a_fight_with_rows_on_hits_the_back_row_less(content):

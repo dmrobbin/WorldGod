@@ -53,7 +53,10 @@ def view(world, leader_id: str, content=None) -> list:
     """[{id, name, cls, here, coming, arrives_in, label}] for the page: who is in the party, whether they stand with the leader now and,
     if not, that they are on the way and in how many beats. `label` is "here" or "on the way, about 18 min" (the clock needs `content`)."""
     from . import costs
+    from .combat import combatant_of_person
     from .healing import wounds
+    from .mana import pool
+    from .recruit import STATS, _slots   # recruit imports this module, so the import waits until the call
     leader = world.npcs.get(leader_id)
     rows = []
     for fid in members(world, leader_id):
@@ -62,9 +65,14 @@ def view(world, leader_id: str, content=None) -> list:
         here = left == 0 and leader is not None and other.place == leader.place and other.site == leader.site
         label = "here" if here else (f"on the way, about {costs.duration_label(left, content)}" if content is not None and left else "not here")
         hp, most = wounds(world, other)
-        rows.append({"id": fid, "name": other.name, "cls": other.cls, "rank": monster_player.display_rank(content, other), "level": other.level, "here": here, "coming": left > 0,
+        fighter = combatant_of_person(world, other)
+        rows.append({"id": fid, "name": other.name, "cls": other.cls, "cls_label": other.cls.replace("_", " ").capitalize(),
+                     "rank": monster_player.display_rank(content, other), "level": other.level, "here": here, "coming": left > 0,
                      "arrives_in": left, "label": label,
-                     "condition": {"hp": round(hp, 1), "max": round(most, 1), "label": "Badly hurt" if most > 0 and hp < most * 0.6 else "Wounded" if most > 0 and hp < most - 1e-6 else "Unhurt"}})
+                     "condition": {"hp": round(hp, 1), "max": round(most, 1), "label": "Badly hurt" if most > 0 and hp < most * 0.6 else "Wounded" if most > 0 and hp < most - 1e-6 else "Unhurt"},
+                     "mp": round(fighter.mp, 1), "max_mp": round(pool(world, other), 1),
+                     "slots": _slots(world, content, other) if content is not None else [],
+                     "stats": {key: round(getattr(fighter, key) * scale, 1 if key != "dodge" else 0) for key, _l, scale, _u in STATS}})
     return rows
 
 
