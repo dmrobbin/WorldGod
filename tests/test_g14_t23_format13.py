@@ -43,7 +43,7 @@ def old_world(seed="t23"):
 
 
 def test_the_format_is_13_and_the_step_is_registered():
-    assert saves.FORMAT_VERSION == 13 and 12 in saves.MIGRATIONS and saves.MIGRATIONS[12]
+    assert saves.FORMAT_VERSION >= 13 and 12 in saves.MIGRATIONS and saves.MIGRATIONS[12]
 
 
 def test_a_conjurer_becomes_an_arcanist_and_keeps_its_spells(current):

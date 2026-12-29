@@ -554,6 +554,32 @@ class Gear:
 
 
 @dataclass
+class Quest:
+    """A job a player took from an adventurers' guild board (quests.py, docs/CLASS_TREES_G14.md T37). It lives in `World.adv_quests` (the world-mode commission in `World.quests` is a different thing).
+    `goals` are {"kind": "kill"|"clear"|"deliver"|"reach", "params": {...}, "need": n, "have": n}. `reward` is {"coin", "payer" ("guild" or "region"), "item"?, "xp"?}; `fail` is
+    {"deadline_beats"?, "condition"?}; `penalty` is {"deposit"?, "coin"?}. `status`: offered, active, done, failed or abandoned. The coin of the reward and the deposit is held in the
+    quest's own escrow account from the beat it is accepted until it is turned in or lost, so the books always balance and the guild can always pay what it posted."""
+    id: str
+    name: str
+    template: str              # the id in content/quests.yaml
+    giver: str                 # the guild that posted it
+    region: str                # the region of that guild
+    goals: list = field(default_factory=list)
+    reward: dict = field(default_factory=dict)
+    fail: dict = field(default_factory=dict)
+    penalty: dict = field(default_factory=dict)
+    status: str = "offered"
+    taker: str = ""            # the character who took it
+    posted: int = 0            # the beat the offer was posted (the start of its board period)
+    accepted: int = -1
+    deadline: int = -1         # the beat it fails if it is not turned in (accepted + deadline_beats), or -1
+    closed: int = -1           # the beat it was turned in, failed or given up
+    reward_held: float = 0.0   # coin held in escrow for the reward (paid out on turning in, back to the payer on failing)
+    deposit_held: float = 0.0  # coin the taker put down (back to them on turning in, to the payer on failing)
+    note: str = ""             # why it failed or was given up, in words
+
+
+@dataclass
 class World:
     seed: str
     factions: dict[str, Faction]
@@ -633,6 +659,7 @@ class World:
     power_burned: float = 0.0    # power that has left the world
     coin_minted: float = 0.0   # all coin the world started with (the only coin ever created)
     coin_burned: float = 0.0   # coin spent on the realm's costs, which left the economy
+    adv_quests: dict = field(default_factory=dict)   # quest id -> Quest: the jobs players have taken from a guild board (quests.py). Empty unless a player took one; a different store from `quests` (the world-mode commission)
     wild_record: dict = field(default_factory=dict)  # region id -> wild kind id -> how far that line has grown there ({"strength", "day", "won", "lost"}); written only
                                                      # by hunts and fights with a player and by the hunters' kills it watches, so a world with no player leaves it empty (wild.py)
 

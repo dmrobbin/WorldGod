@@ -508,6 +508,11 @@ def interact(player_id: str, action_id: str, target_id, choices: dict | None = N
         reason = trade.refusal(world, content, person, action_id, target_id, (choices or {}).get("basket"))
         if reason:
             raise ValueError(reason)
+    if (content.actions[action_id].get("effects") or {}).get("quest") in ("accept", "abandon", "turn_in"):   # a quest named at the Quest board window: the board's own rules say whether it can be done (quests.py)
+        from . import quests
+        reason = quests.refusal(world, content, person, content.actions[action_id]["effects"]["quest"], str((choices or {}).get("quest") or ""))
+        if reason:
+            raise ValueError(reason)
     if action_id in ("commission_enhance", "commission_enchant") and (choices or {}).get("piece"):   # a piece named at a crafter's window: it must be one the service can work on, with the engine's own requirements (craft.py)
         from . import craft
         reason = craft.refusal(world, content, person, action_id, target_id, choices)
@@ -2352,6 +2357,18 @@ def craft_view(player_id: str, params: dict) -> dict:
 
 
 MENU_VIEWS["craft"] = craft_view
+
+
+def quests_view(player_id: str, params: dict) -> dict:
+    """The Quest board window (quests.view): the quests the guild posts for the character's rank, the ones they have taken with their progress, and the last few that ended. Reads only."""
+    from . import monster_player, quests
+    world, content, person = _viewer(player_id)
+    if monster_player.is_monster(person):
+        raise ValueError("a monster takes no jobs from the guild")
+    return quests.view(world, content, person)
+
+
+MENU_VIEWS["quests"] = quests_view
 
 
 def reclass_view(player_id: str, cls: str = "") -> dict:

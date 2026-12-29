@@ -126,6 +126,8 @@ def goals(world, content, person, options: dict | None = None, offers: list | No
         if order["state"] == "ready to collect":
             out.append({"id": f"collect:{order['id']}", "text": f"Collect your {order['name']}" + (f" at the {order['where']}" if order["where"] else ""),
                         "step": order["step"] or {"kind": "action", "action": "collect_gear", "target": None, "label": "Collect it"}})
+    from . import quests
+    out.extend(quests.goal_lines(world, content, person))   # the jobs taken from the guild board: the next step of each (a ready one says to turn it in)
     dungeons = (options or {}).get("dungeons") or []
     if monster_player.is_monster(person):   # a monster has no guild to sign on with, no board and no smith: its goals are its own (the labyrinth's, docs/LABYRINTHS.md)
         pass
@@ -288,6 +290,10 @@ def view(world, content, person, options: dict | None = None, offers: list | Non
     out = {"goal": goal, "goals": all_goals, "heard": heard(world, content, person, options), "orders": orders(world, content, person),
            "empty": {"heard": "Nothing yet. Read the notice board at the guild hall, or listen at an inn.",
                      "orders": "No orders. A smith or an enchanter takes commissions at their shop."}}
+    from . import quests
+    rows = quests.journal_rows(world, content, person)
+    if rows:
+        out["quests"] = rows
     held = [d for d in ((options or {}).get("dungeons") or []) if d["id"] in reservations.held(world)]
     if held:
         out["held"] = {"id": held[0]["id"], "name": held[0]["name"]}

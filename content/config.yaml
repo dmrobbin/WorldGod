@@ -1481,3 +1481,9 @@ knowledge:                # what a character is told in words, for the numbers t
     inn_lines: 2          # most lines an inn tells at once
     board_lines: 1        # most lines the guild's board adds
     remember: 60          # how many lines a character remembers hearing (so none is told twice)
+
+quests:                   # the adventurers' guild board's jobs for players (quests.py, content/quests.yaml). A separate thing from world.quests, the world-mode commission
+  slots: 3                # how many quests the board of a guild shows a player of one rank at a time
+  refresh_beats: 480      # the board's notices change this often (two days of 240 beats): a notice nobody took is taken down and others are posted, drawn from a stream of the board's own
+  rank_window: 1          # a notice is shown to players of its rank and this many ranks above it
+  warn_deposit: "Giving up a quest with a deposit forfeits the deposit."

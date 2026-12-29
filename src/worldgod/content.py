@@ -38,6 +38,7 @@ class Content:
     spells: dict = field(default_factory=dict)     # spells for the arcane lines, by id (spell book and spell focus pick them)
     places: dict | None = None                     # places.yaml: place kinds, homes, features and names (docs/LOCATION_MODEL.md); None if the file is absent
     gear: dict | None = None                       # gear.yaml: the item families, the armour weights and the legacy map (docs/EQUIPMENT_G11.md); None if the file is absent
+    quests: dict | None = None                     # quests.yaml: the jobs the guild board posts for players (quests.py); None if the file is absent
     help: dict | None = None                       # help.yaml: the Help window's glossary, keys and guides, and a line for each group of actions (help.py); None if absent
 
 
@@ -45,7 +46,7 @@ def _known_effect(key: str) -> bool:
     return key in SIMPLE_EFFECTS or key in ("build_temple", "temple_damage", "recruit_commoner",
                                              "region_consume", "region_produce", "hatch", "lay_low",
                                              "forge", "brew", "equip", "sell_gear", "spend_mp", "change_class", "improve",
-                                             "earn", "levy", "loot", "trade_buy", "trade_sell", "travel", "ability_hit", "treasury_pay", "proclaim_heir", "enhance", "enchant", "trade", "recruit", "buy_essence", "buy_gear", "commission_gear", "finish_commission", "hand_over_gear", "collect_gear", "masterwork", "work", "hear_rumours", "buy_potion", "ask_about", "buy_lore", "read_lore", "equip_piece", "stow_piece", "lesson", "treat_wounds", "drink_potion", "rest", "rest_open", "sell_goods", "pray", "ask_along", "part_ways", "sign_on", "guild_rest", "buy_camp_kit", "hunt") \
+                                             "earn", "levy", "loot", "trade_buy", "trade_sell", "travel", "ability_hit", "treasury_pay", "proclaim_heir", "enhance", "enchant", "trade", "recruit", "buy_essence", "buy_gear", "commission_gear", "finish_commission", "hand_over_gear", "quest", "collect_gear", "masterwork", "work", "hear_rumours", "buy_potion", "ask_about", "buy_lore", "read_lore", "equip_piece", "stow_piece", "lesson", "treat_wounds", "drink_potion", "rest", "rest_open", "sell_goods", "pray", "ask_along", "part_ways", "sign_on", "guild_rest", "buy_camp_kit", "hunt") \
         or key.startswith(("target_stock_", "stock_"))
 
 
@@ -64,6 +65,8 @@ def validate_content(c: Content) -> list[str]:
     errors.extend(trade_problems(c))
     from .recruit import problems as recruit_problems
     errors.extend(recruit_problems(c))
+    from .quests import problems as quest_problems
+    errors.extend(quest_problems(c))
     from .enchant_keys import enchant_problems
     errors.extend(enchant_problems(c))
     from .places import places_problems
@@ -679,7 +682,7 @@ def validate_content(c: Content) -> list[str]:
 
 FILES = ("config.yaml", "actions.yaml", "archetypes.yaml", "world.yaml", "classes.yaml", "skills.yaml",
          "recipes.yaml", "dungeons.yaml", "abilities.yaml", "monsters.yaml", "mutations.yaml", "wild.yaml", "spells.yaml")
-OPTIONAL_FILES = ("places.yaml", "help.yaml", "gear.yaml")  # read when the folder has them: without one, the model that file drives is dormant
+OPTIONAL_FILES = ("places.yaml", "help.yaml", "gear.yaml", "quests.yaml")  # read when the folder has them: without one, the model that file drives is dormant
 
 
 def _maker_place(config: dict, maker) -> dict:
@@ -824,6 +827,7 @@ def parse_content(texts: dict[str, str]) -> Content:
         spells=(read("spells.yaml") or {}).get("spells", {}) or {},
         places=read("places.yaml") if texts.get("places.yaml") else None,
         help=read("help.yaml") if texts.get("help.yaml") else None,
+        quests=(read("quests.yaml") or {}).get("quests") if texts.get("quests.yaml") else None,
         gear=gear_vocabulary,
     )
     _families(content.classes, content.skills)

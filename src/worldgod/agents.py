@@ -202,7 +202,7 @@ def available_actions(npc, world: World, content) -> list[str]:
     if getattr(npc, "controlled_by", ""):  # a player can use every service a place offers, whatever their class (docs/LOCATION_MODEL.md, 5)
         services = (getattr(content, "places", None) or {}).get("services", {})
         extras = list(dict.fromkeys([*(s["action"] for s in services.values() if s.get("action")),  # (once each: a service's action is not listed again below)
-                                     "collect_gear", "equip_piece", "stow_piece", "trade_market", "trade_smithy", "trade_workshop", "trade_guild", "trade_healer", "recruit", "work", "ask_rumours", "read_notice_board", "ask_about", "buy_map", "buy_field_guide", "read_lore", "learn_class", "drink_potion", "rest_at_inn", "rest_open", "sell_at_market", "sell_at_guild", "sign_on_guild", "rest_at_guild", "buy_camp_kit", "buy_essence", "buy_gear", "buy_gear_workshop", "buy_gear_market", "commission_gear", "commission_gear_workshop", "pray", "hunt_wild", "ask_along", "part_ways"]))
+                                     "collect_gear", "equip_piece", "stow_piece", "trade_market", "trade_smithy", "trade_workshop", "trade_guild", "trade_healer", "recruit", "work", "ask_rumours", "read_notice_board", "ask_about", "buy_map", "buy_field_guide", "read_lore", "learn_class", "drink_potion", "rest_at_inn", "rest_open", "sell_at_market", "sell_at_guild", "sign_on_guild", "rest_at_guild", "buy_camp_kit", "buy_essence", "buy_gear", "buy_gear_workshop", "buy_gear_market", "commission_gear", "commission_gear_workshop", "pray", "hunt_wild", "ask_along", "part_ways", "quest_board", "quest_accept", "quest_abandon", "quest_turn_in"]))
         available += [a for a in extras if a in content.actions and a not in available]
     from .skills import skill_actions
     available += [a for a in skill_actions(npc, content, world) if a not in available]
@@ -221,7 +221,8 @@ def player_menu(world: World, content, person, adventure: bool = False) -> list[
     hidden = set((content.config.get("menu") or {}).get("adventure_hides") or []) if adventure else set()
     from . import trade
     from . import recruit
-    unlisted = set((content.config.get("menu") or {}).get("unlisted") or []) | trade.line_actions(content) | recruit.UNLISTED   # the page's lists skip these (the Equipment screen and the Trade window do them): they stay on the menu
+    from . import quests
+    unlisted = set((content.config.get("menu") or {}).get("unlisted") or []) | trade.line_actions(content) | recruit.UNLISTED | quests.UNLISTED   # the page's lists skip these (the Equipment screen and the Trade window do them): they stay on the menu
     line_of = trade.vendor_of_line(content)
     from .monster_player import allowed_actions
     only = allowed_actions(content, person)   # a player's monster has a short menu of its own; a human has all of them

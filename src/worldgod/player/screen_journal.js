@@ -55,7 +55,27 @@
         : WG.empty('Nothing heard yet', (j.empty && j.empty.heard) || 'Read the notice board at the guild hall, or listen at an inn.');
     });
   }
-  WG.journalSubs.push(drawNow, drawHeard);
+  // The Quests tab: the jobs taken from the guild board with their progress, and the last few that ended (quests.journal_rows). Taking and turning in are done at the guild hall's Quest board.
+  function questRow(q) {
+    const ended = q.status !== 'active';
+    const word = {done: 'Done', failed: 'Failed', abandoned: 'Given up'}[q.status] || '';
+    const goals = q.goals.map(g => '<li class="' + (g.done ? 'done' : '') + '"><span class="qb-tick" aria-hidden="true">' + (g.done ? '\u2713' : '') + '</span><span>' + esc(g.text) + '</span><b class="n">' + esc(Math.min(g.have, g.need)) + ' / ' + esc(g.need) + '</b></li>').join('');
+    const left = !ended && q.time_left ? esc(q.time_left.label) + ' left' : !ended ? 'No time limit' : esc(q.note ? q.note.charAt(0).toUpperCase() + q.note.slice(1) : '');
+    return '<li class="row-plain stack"><span class="t"><span class="row-head"><b>' + esc(q.name) + '</b> ' + (ended ? WG.tag(word, q.status === 'done' ? 'done' : q.status === 'failed' ? 'foe' : 'dim') : q.ready ? WG.tag('Ready to turn in', 'goal') : '') + '</span>' +
+      '<ul class="qb-goals">' + goals + '</ul><small class="muted">' + esc(q.reward.words.join(' \u00b7 ')) + ' \u00b7 ' + left + (q.deposit && !ended ? ' \u00b7 deposit ' + esc(WG.trimNumber(q.deposit)) + ' coin' : '') + '</small></span></li>';
+  }
+  function drawQuests() {
+    const box = $('journalQuests');
+    WG.keepFocus(box, () => {
+      if (WG.journalError) { box.innerHTML = errorHtml(); return; }
+      const j = WG.journal;
+      if (!j) { box.innerHTML = '<p class="hint">Loading...</p>'; return; }
+      box.innerHTML = j.quests && j.quests.length
+        ? '<ul class="rows scroll">' + j.quests.map(questRow).join('') + '</ul>'
+        : WG.empty('No quests yet', 'Read the quest board at the adventurers\' guild hall.');
+    });
+  }
+  WG.journalSubs.push(drawNow, drawHeard, drawQuests);
 
   // One read for the whole page. A failed read is tried again once (WG.getRetry), then shown with a Try again button.
   WG.loadJournal = async function () {
@@ -79,9 +99,11 @@
   }
   $('journalNow').addEventListener('click', takeStep);
   $('journalHeard').addEventListener('click', takeStep);
+  $('journalQuests').addEventListener('click', takeStep);
 
   WG.windowHooks['win-journal-now'] = {open: function () { WG.loadJournal(); }};
   WG.windowHooks['win-journal-heard'] = {open: function () { WG.loadJournal(); }};
+  WG.windowHooks['win-journal-quests'] = {open: function () { WG.loadJournal(); }};
   // Refreshed with the rest of the page: a goal done or a rumour heard shows at once while a Journal window is open.
   WG.screens.journal = {onState: async function () {
     if (!WG.state || WG.mode() !== 'play') { WG.journal = null; WG.journalError = null; WG.journalSubs.forEach(fn => fn()); return; }

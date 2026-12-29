@@ -1169,6 +1169,62 @@ read_notice_board:            # the adventurers' guild lists the dungeons it kno
   risk: 0.0
   effects:
     hear_rumours: board
+quest_board:                  # the guild's quest board window (quests.py): the jobs posted for the character's rank, the ones taken, the progress made. The window's buttons send the three actions below
+  group: service
+  verb: "Quest board"
+  help: "Read the guild's quest board: jobs posted for your rank, each with its goals, reward and any time limit or deposit. Taking one costs nothing but a deposit, where one is asked."
+  time: {kind: instant}
+  label: read the quest board
+  venue: guild_hall
+  tags:
+  - knowledge
+  gains:
+    wealth: 0.0
+  risk: 0.0
+  effects:
+    quest: board
+quest_accept:
+  group: service
+  verb: "Take a quest"
+  help: "Take a job from the quest board. The reward is set aside by the guild when you take it, and a deposit, where one is asked, by you."
+  time: {kind: instant}
+  label: took a quest from the board
+  venue: guild_hall
+  tags:
+  - knowledge
+  gains:
+    wealth: 0.0
+  risk: 0.0
+  effects:
+    quest: accept
+quest_abandon:
+  group: service
+  verb: "Give up a quest"
+  help: "Give up a quest you have taken. A deposit is lost; the reward goes back to the guild."
+  time: {kind: instant}
+  label: gave up a quest
+  venue: guild_hall
+  tags:
+  - knowledge
+  gains:
+    wealth: 0.0
+  risk: 0.0
+  effects:
+    quest: abandon
+quest_turn_in:
+  group: service
+  verb: "Turn in a quest"
+  help: "Hand in a finished quest at the board: its reward is paid, and your deposit comes back. A delivery is taken from your pack now."
+  time: {kind: instant}
+  label: turned in a quest
+  venue: guild_hall
+  tags:
+  - knowledge
+  gains:
+    wealth: 0.0
+  risk: 0.0
+  effects:
+    quest: turn_in
 ask_about:                    # a player's way to learn of a place from someone who lives here (lore.py): they name the nearest one you have not heard of
   group: service
   verb: "Ask {target} about the land"

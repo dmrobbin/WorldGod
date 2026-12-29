@@ -5,8 +5,8 @@
   const WG = window.WG;
   const $ = WG.$, esc = WG.esc;
 
-  const WINDOW_VIEWS = ['win-sheet', 'win-equip', 'win-class', 'win-reclass', 'win-trade', 'win-craft', 'win-recruit', 'win-species', 'win-mutations', 'win-mpack', 'win-party', 'win-menu', 'win-tree', 'win-dungeons', 'win-settings', 'win-travel', 'win-book', 'win-place', 'win-map', 'win-lore',
-    'win-journal-now', 'win-journal-heard', 'win-log', 'win-pack-carried', 'win-pack-orders', 'win-met', 'win-rest', 'win-wait', 'win-help', 'win-saves'];
+  const WINDOW_VIEWS = ['win-sheet', 'win-equip', 'win-class', 'win-reclass', 'win-trade', 'win-craft', 'win-recruit', 'win-quests', 'win-species', 'win-mutations', 'win-mpack', 'win-party', 'win-menu', 'win-tree', 'win-dungeons', 'win-settings', 'win-travel', 'win-book', 'win-place', 'win-map', 'win-lore',
+    'win-journal-now', 'win-journal-heard', 'win-journal-quests', 'win-log', 'win-pack-carried', 'win-pack-orders', 'win-met', 'win-rest', 'win-wait', 'win-help', 'win-saves'];
   const ALL_VIEWS = ['view-start', 'view-create', 'view-home', 'view-depths', 'view-halls', 'view-combat'].concat(WINDOW_VIEWS);
 
   // loading | nosession | create | play
@@ -60,9 +60,9 @@
   // The Main screen stays drawn under it (not scrolled, not redrawn), inert and dimmed by the scrim; the top bar, the goal line and the rail stay in reach.
   // Width by window: a list-like window is narrow; the big ones (a figure, a tree, a map, the dungeons, travel) take the area right of the rail, less a strip of dimmed Main to click on.
   const PANEL_SIZE = {'win-sheet': 'narrow', 'win-menu': 'narrow', 'win-settings': 'narrow', 'win-rest': 'narrow', 'win-wait': 'narrow', 'win-help': 'narrow', 'win-saves': 'narrow',
-    'win-journal-now': 'narrow', 'win-journal-heard': 'narrow', 'win-log': 'narrow', 'win-pack-carried': 'narrow', 'win-pack-orders': 'narrow', 'win-party': 'narrow', 'win-met': 'narrow', 'win-mpack': 'narrow',
+    'win-journal-now': 'narrow', 'win-journal-heard': 'narrow', 'win-journal-quests': 'narrow', 'win-log': 'narrow', 'win-pack-carried': 'narrow', 'win-pack-orders': 'narrow', 'win-party': 'narrow', 'win-met': 'narrow', 'win-mpack': 'narrow',
     'win-book': 'mid', 'win-place': 'mid', 'win-lore': 'mid', 'win-reclass': 'mid',
-    'win-equip': 'wide', 'win-trade': 'wide', 'win-craft': 'wide', 'win-recruit': 'wide', 'win-mutations': 'wide', 'win-tree': 'wide', 'win-class': 'wide', 'win-species': 'wide', 'win-map': 'wide', 'win-dungeons': 'wide', 'win-travel': 'wide'};
+    'win-equip': 'wide', 'win-trade': 'wide', 'win-craft': 'wide', 'win-recruit': 'wide', 'win-quests': 'wide', 'win-mutations': 'wide', 'win-tree': 'wide', 'win-class': 'wide', 'win-species': 'wide', 'win-map': 'wide', 'win-dungeons': 'wide', 'win-travel': 'wide'};
   const PANEL_W = {narrow: 520, mid: 700};
   function placePanel() {
     const p = $('panel'); if (p.hidden) return;
@@ -299,6 +299,7 @@
   const JOURNAL = {id: 'journal', label: 'Journal', key: 'j', icon: 'book', tabs: [
     {label: 'Now', win: 'win-journal-now'},
     {label: 'Heard', win: 'win-journal-heard'},
+    {label: 'Quests', win: 'win-journal-quests'},
     {label: 'Foes and Reading', win: 'win-lore'},
     {label: 'Dungeons', win: 'win-dungeons'},
     {label: 'Log', win: 'win-log'}]};

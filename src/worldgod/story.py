@@ -18,7 +18,7 @@ PAGE = 60       # lines a read returns at most
 GROUPS = {      # the chips the Log offers: the kinds of event each holds
     "fights": {"battle", "encounter", "dungeon", "expedition", "boss", "trap", "monster", "wild", "camp", "treasure", "raid", "brood", "death"},
     "travel": {"move", "travel", "sleep", "enter"},
-    "people": {"party", "recruit", "guild", "pick", "defection", "crime"},
+    "people": {"party", "recruit", "guild", "pick", "defection", "crime", "quest"},
     "money": {"deliver", "collect", "commission", "levy", "famine", "stipend"},
     "system": {"level", "class", "rank", "skill", "offer", "goddess", "balance", "number"},
 }

@@ -233,6 +233,9 @@ def run_cycle(world: World, content, player_intents=(), progress=None) -> list[E
     finish_shifts(world, content, n)  # every beat: a shift that has run its time is paid
     wake_due(world, content, n)  # every beat: those whose night is over wake rested (docs/LOCATION_MODEL.md, 6.6)
     advance_trips(world, content, n)  # every beat: the legs of a player's trip that fall due (docs/LOCATION_MODEL.md, 7.2)
+    if world.adv_quests:   # a quest a player took: a place reached, a deadline passed, a character gone (quests.py; empty in a world no player has taken one in)
+        from . import quests
+        quests.sweep(world, content, n)
     if due.action or npc_intents:  # a few actions send a person somewhere: the second pass, for those who acted this beat
         from .locations import settle
         settle(world, content, {i.actor_id: (i.action_id, i.target_id) for i in npc_intents if i.kind == "action"})
@@ -548,7 +551,7 @@ def _apply_action(intent: Intent, world: World, content, rng, n: int) -> bool:
         text += result["bought_potion"]
     if result.get("heard"):
         text += f": {result['heard']}"
-    for key in ("sold", "signed_on", "bought_kit", "bought_gear", "commissioned_gear", "finished_gear", "traded"):  # the counters (counter.py, shop.py, trade.py)
+    for key in ("sold", "signed_on", "bought_kit", "bought_gear", "commissioned_gear", "finished_gear", "traded", "quest"):  # the counters (counter.py, shop.py, trade.py)
         if result.get(key):
             text += result[key]
     if result.get("hunt_until"):

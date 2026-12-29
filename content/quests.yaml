@@ -1,0 +1,76 @@
+# The jobs the adventurers' guild board posts for players (quests.py). Each is a name, goals and a reward; some have a time limit, a failure condition, and a penalty.
+#
+#   rank       the rank it is for (F to A): shown to players of that rank and, config quests.rank_window, one above
+#   name       what the board calls it            text   one line of what is wanted, in facts
+#   goals      one or more, each {kind, need, ...}; a quest is done when every goal is
+#                kill     {line: a monster line id}                    that many of the line, in hunts and in labyrinth fights
+#                clear    {rank: F}                                    that many dungeons of that rank or higher, cleared
+#                deliver  {item: a material} or {gear: a category}     handed to the board when the quest is turned in (a piece comes from the pack, not from what is worn)
+#                reach    {region: away} or {place_kind: temple}       arriving at a place: any region but the guild's own (away), or a place of a kind
+#   reward     {coin, payer (guild: the guild's purse, region: the realm's treasury), xp?, item?: {material: n}}; the coin is set aside when the quest is taken
+#   fail       {deadline_beats?: beats from taking it (240 a day), condition?: wiped (the party is wiped out in a dungeon)}
+#   penalty    {deposit?: coin put down when taken: back on turning in, lost on failing or giving up, coin?: a fine paid to the payer on failing}
+quests:
+  slime_cull:
+    rank: F
+    name: Slime Cull
+    text: "Blue slimes are fouling the wells outside the gate. Kill five."
+    goals: [{kind: kill, line: blue_slime, need: 5}]
+    reward: {coin: 40, xp: 25, payer: guild}
+
+  first_floor:
+    rank: F
+    name: Clear the Lowest Hole
+    text: "The guild wants one rank F dungeon cleared. Two days to do it."
+    goals: [{kind: clear, rank: F, need: 1}]
+    reward: {coin: 120, xp: 40, payer: region}
+    fail: {deadline_beats: 480}
+    penalty: {deposit: 12}
+
+  iron_for_the_forge:
+    rank: F
+    name: Iron for the Forge
+    text: "The smithy is short of iron. Hand in five."
+    goals: [{kind: deliver, item: iron, need: 5}]
+    reward: {coin: 30, payer: guild}
+
+  guild_dagger:
+    rank: F
+    name: A Dagger for the Rack
+    text: "The guild rack wants one dagger, in your pack, not on your belt."
+    goals: [{kind: deliver, gear: dagger, need: 1}]
+    reward: {coin: 45, xp: 15, payer: guild}
+
+  temple_errand:
+    rank: F
+    name: A Word at the Temple
+    text: "Carry the guild's greeting to a temple."
+    goals: [{kind: reach, place_kind: temple, need: 1}]
+    reward: {coin: 20, payer: guild}
+
+  next_region:
+    rank: F
+    name: Courier to the Next Region
+    text: "Take the guild's sealed letter to another region. Three days to get there."
+    goals: [{kind: reach, region: away, need: 1}]
+    reward: {coin: 80, xp: 20, payer: region}
+    fail: {deadline_beats: 720}
+    penalty: {deposit: 8}
+
+  red_tide:
+    rank: E
+    name: Red Tide
+    text: "Red slimes are crossing the roads. Kill six. If your party is wiped out in a dungeon before then, the job is lost and you pay a fine."
+    goals: [{kind: kill, line: red_slime, need: 6}]
+    reward: {coin: 150, xp: 70, payer: region}
+    fail: {condition: wiped}
+    penalty: {coin: 15}
+
+  supply_run:
+    rank: E
+    name: Supply Run
+    text: "Kill three green slimes, clear one rank F or higher dungeon, and hand in four hides."
+    goals: [{kind: kill, line: green_slime, need: 3}, {kind: clear, rank: F, need: 1}, {kind: deliver, item: hide, need: 4}]
+    reward: {coin: 220, xp: 110, payer: region, item: {iron: 3}}
+    fail: {deadline_beats: 1200}
+    penalty: {deposit: 25}

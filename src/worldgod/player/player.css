@@ -21,6 +21,7 @@
   --signal-ink: #1c1100;
   --danger: #ff7d86;            /* hit points, foes, destructive actions */
   --danger-ink: #1d0509;
+  --warn: #c79cff;              /* entry warnings: a violet that is neither amber, blue nor the foe red */
   --good: #7fe0a8;              /* a thing that worked */
   --hp: var(--danger);
   --mp: var(--accent);
@@ -129,7 +130,7 @@ h1:focus-visible, h2:focus-visible, main:focus-visible { outline-offset: 4px; }
 .reason { color: var(--lock); font-size: var(--fs-small); }
 .reason::before { content: "Unavailable: "; font: 700 0.6875rem var(--mono); letter-spacing: .06em; text-transform: uppercase; }
 /* Entry warnings: the text carries its own DANGER!// label, so no "Unavailable:" prefix and a danger colour. */
-.reason.warn { color: var(--danger); }
+.reason.warn { color: var(--warn); white-space: pre-line; }
 .reason.warn::before { content: none; }
 
 /* List row: indexed, scannable, one pattern for every list. Put .indexed on the list to number the rows. */
@@ -615,7 +616,7 @@ details.cluster > summary:hover { background: var(--hover); }
 .rc-dim .t b { color: var(--muted); }
 .rc-why { color: var(--lock); font-size: var(--fs-small); overflow-wrap: anywhere; }
 /* The Trade window (screen_trade.js): a counter's lines on the left (Buy and Sell tabs), what the pointed-at line is and the basket on the right. */
-#trade .tw-top, #craft .tw-top { display: grid; gap: var(--s2); padding: var(--s3) var(--s4) 0; }
+#trade .tw-top, #craft .tw-top, #quests .tw-top { display: grid; gap: var(--s2); padding: var(--s3) var(--s4) 0; }
 .tw-purse { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s2); margin: 0; font-weight: 700; }
 .tw-purse span { color: var(--muted); font-weight: 400; }
 .tw-purse .who { min-width: 0; }
@@ -703,7 +704,25 @@ details.cluster > summary:hover { background: var(--hover); }
 .cw-terms.cw-more { padding-top: var(--s2); border-top: 1px solid var(--line); font-size: var(--fs-small); }
 .cw-lines { margin: 0; padding-left: var(--s4); }
 .cw-confirm { position: sticky; bottom: 0; padding-top: var(--s2); background: var(--panel-solid); }
-#cwConfirm { height: auto; padding-block: var(--s2); white-space: normal; text-align: center; }
+/* The Quest board window (screen_quests.js) and the Journal's Quests tab: the list and the side pane are the craft window's (cw-), a quest's goals and the give-up question are these */
+.qb-goals { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.qb-goals li { display: grid; grid-template-columns: 1.2em minmax(0, 1fr) auto; gap: var(--s2); align-items: baseline; }
+.qb-goals li.done { color: var(--muted); }
+.qb-goals .n { font-variant-numeric: tabular-nums; font-weight: 600; }
+.qb-tick { color: var(--good); font-weight: 800; }
+.qb-done { color: var(--good); }
+.qb-failed { color: var(--danger); }
+.qb-abandoned { color: var(--muted); }
+.qb-ended-h { margin: var(--s3) 0 var(--s1); }
+.qb-terms dd small { margin-left: var(--s1); }
+.qb-pen { font-size: var(--fs-small); }
+.qb-give { display: grid; gap: var(--s2); justify-items: start; }
+.qb-give .btn { justify-self: start; }
+.qb-warn { color: var(--lock); }
+.qb-confirm { display: grid; gap: var(--s2); padding: var(--s2) var(--s3); border: 1px solid var(--danger); background: rgba(255, 125, 134, 0.06); }
+.qb-confirm p { margin: 0; }
+.qb-btns { display: flex; flex-wrap: wrap; gap: var(--s2); }
+#cwConfirm, #qbAccept, #qbTurnIn { height: auto; padding-block: var(--s2); white-space: normal; text-align: center; }
 /* The Recruit window (screen_recruit.js): the people who could be asked along on the left (name, level, class, rank, gear, numbers), the party and the pointed-at person on the right. */
 #recruit .rq-top { display: grid; gap: var(--s2); padding: var(--s3) var(--s4) 0; }
 .rq-top p { margin: 0; }
@@ -1139,6 +1158,7 @@ details.sec > summary:focus-visible { outline: 2px solid var(--accent); outline-
   --accent-ink: #ffffff;
   --danger: #b3262e;
   --danger-ink: #ffffff;
+  --warn: #6d2fb8;
   --good: #14703d;
   --lock: #b3262e;
   --track: rgba(74, 91, 116, 0.2);
@@ -1150,7 +1170,7 @@ details.sec > summary:focus-visible { outline: 2px solid var(--accent); outline-
     color-scheme: light;
     --bg: #eef2f8; --grid: rgba(31, 90, 160, 0.06); --panel: rgba(255, 255, 255, 0.94); --panel-solid: #ffffff;
     --line: #b5c3d8; --line-hi: #1f6fd1; --ink: #101826; --muted: #4a5b74; --accent: #1f6fd1; --accent-ink: #ffffff;
-    --danger: #b3262e; --danger-ink: #ffffff; --good: #14703d; --lock: #b3262e; --track: rgba(74, 91, 116, 0.2);
+    --danger: #b3262e; --danger-ink: #ffffff; --warn: #6d2fb8; --good: #14703d; --lock: #b3262e; --track: rgba(74, 91, 116, 0.2);
     --hover: rgba(31, 111, 209, 0.09); --hover-signal: rgba(180, 107, 0, 0.09);
   }
 }

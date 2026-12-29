@@ -72,7 +72,8 @@ def total_coin(world) -> float:
                  + list(world.scattered.values()) + list(world.players.values()))
     return (people + sum(f.treasury for f in world.factions.values())
             + sum(s.purse for s in world.settlements.values()) + sum(g.purse for g in world.guilds.values())
-            + sum(world.larder.values()))
+            + sum(world.larder.values())
+            + sum(q.reward_held + q.deposit_held for q in getattr(world, "adv_quests", {}).values()))   # coin a quest holds in escrow (quests.py)
 
 
 def treasury_of(world, region_id: str):

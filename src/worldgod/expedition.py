@@ -328,6 +328,10 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
                     settle(key)
             xp_before, extra_before = dict(xp_earned), dict(xp_extra)
             killed = [f for f, foe_key in zip(group, foe_keys) if foe_key in result.fallen]
+            if world.adv_quests and killed:   # a quest to kill a monster line (quests.py): the players still standing count each creature of a line that fell
+                from . import quests
+                for key in [k for k in fighters if k in people and fighters[k].hp > 0 and k not in downed]:
+                    quests.on_kills(world, content, people[key], [getattr(f, "line", "") or "" for f in killed])
             if lab is not None:
                 record.setdefault("kills", []).extend(stage_rating(content, f) or dungeon.rank for f in killed)
                 record.setdefault("kill_levels", []).extend(foe_level(f) for f in killed)   # alongside `kills`: the bio-mass bonus is the punch-up rule's, by level
@@ -555,6 +559,10 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
     record["outcome"] = outcome
     trace.info("%s | party %s | run over: outcome %s, rooms %s", dungeon.id, party.id, outcome, record["path"])
 
+    if world.adv_quests and outcome == "wiped":   # a quest that fails when the party is wiped out (quests.py)
+        from . import quests
+        for person in members:
+            quests.on_wiped(world, content, person)
     for key in list(downed):  # a downed fighter may not survive the trip out
         person = people[key]
         dies = rng.random() < death_chance(content, person)  # drawn for everyone, so the run's stream is the same whether or not a player is in it
@@ -578,6 +586,9 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
         if xp_earned[person.id] > 0 and room_seat is None:
             world.pending_xp.append((person.id, xp_earned[person.id], "", 1.0))
             record["xp"] += xp_earned[person.id]
+        if world.adv_quests and outcome == "cleared" and lab is None:   # a quest to clear a dungeon of a rank (quests.py)
+            from . import quests
+            quests.on_clear(world, content, person, dungeon.rank)
         if outcome == "cleared" and person.rank == dungeon.rank and lab is None:
             person.clears += 1
             if ranks.promote_if_due(content, person):

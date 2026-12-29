@@ -142,6 +142,13 @@ def requirements_met(action: dict, actor, world: World, target_id: str | None = 
             else trade.gate(world, world.content, actor, effects["trade"], target_id)
         if reason:
             return reason
+    if effects.get("quest"):  # the guild board's quests (quests.py): a player's character, at a guild hall, and the one named quest, when there is one, a thing the board does
+        from . import quests
+        reason = quests.gate(world, world.content, actor)
+        if not reason and (world.choices or {}).get("quest"):
+            reason = quests.refusal(world, world.content, actor, effects["quest"], (world.choices or {}).get("quest"))
+        if reason:
+            return reason
     if effects.get("work"):  # odd jobs: the place hires, is open, the shift fits the day, and the employer can pay
         from .work import refusal
         employer = world.npcs.get(target_id)
@@ -794,6 +801,9 @@ def apply_effects(action: dict, actor, target_id: str | None, world: World, rng,
         elif key == "buy_essence":  # a market sells brood essence: the buyer pays the realm, and carries it away
             from .gear import buy_essence
             result["bought_essence"] = buy_essence(world, actor, who)
+        elif key == "quest":  # the guild board's quests: take one, give one up, turn one in (quests.py)
+            from . import quests
+            result["quest"] = quests.apply(world, world.content, actor, value, (world.choices or {}).get("quest") or "")
         elif key == "trade":  # a basket at a counter's Trade window: each line is done as its own per-item action would (trade.py)
             from . import trade
             result["traded"] = trade.apply(world, world.content, actor, value, target_id, (world.choices or {}).get("basket"))

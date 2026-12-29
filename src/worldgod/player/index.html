@@ -325,6 +325,14 @@
         </div></div>
       </section>
 
+      <!-- Quest board: the jobs the guild posts for the character's rank, and the ones taken (quests.py, session.quests_view) -->
+      <section class="view" id="win-quests" data-window="Quest board" hidden aria-labelledby="questsTitle">
+        <div class="window cool"><div class="in">
+          <h2 class="window-head" id="questsTitle" tabindex="-1">Quest board</h2>
+          <div id="quests"><div class="window-body"><p class="hint">Loading...</p></div></div>
+        </div></div>
+      </section>
+
       <!-- Recruit: everyone who could be asked along from here, in one list (recruit.py, session.recruit_view) -->
       <section class="view" id="win-recruit" data-window="Recruit" hidden aria-labelledby="recruitTitle">
         <div class="window cool"><div class="in">
@@ -562,6 +570,16 @@
           <div class="window-body">
             <p class="hint">News from elsewhere, and the dungeons you have heard of. Newest first.</p>
             <div id="journalHeard" aria-live="polite"><p class="hint">Loading...</p></div>
+          </div>
+        </div></div>
+      </section>
+
+      <section class="view" id="win-journal-quests" data-window="Quests" hidden aria-labelledby="win-journal-quests-h">
+        <div class="window cool"><div class="in">
+          <h2 class="window-head" id="win-journal-quests-h" tabindex="-1">Quests</h2>
+          <div class="window-body">
+            <p class="hint">The jobs you took from the guild board, with how far along each is, and the last few that ended. Quests are taken and turned in at the guild hall.</p>
+            <div id="journalQuests" aria-live="polite"><p class="hint">Loading...</p></div>
           </div>
         </div></div>
       </section>
@@ -957,6 +975,7 @@
 <script src="/play/screen_trade.js"></script>
 <script src="/play/screen_craft.js"></script>
 <script src="/play/screen_recruit.js"></script>
+<script src="/play/screen_quests.js"></script>
 <script src="/play/screen_mutations.js"></script>
 <script src="/play/screen_depths.js"></script>
 <script src="/play/screen_halls.js"></script>
