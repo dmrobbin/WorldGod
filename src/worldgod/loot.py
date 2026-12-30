@@ -4,6 +4,8 @@ When a party opens a chest the whole party is in on it:
 
   gold   is split evenly in whole coins among the members who are standing. What does not divide (the remainder, and any
          fraction of a coin) goes to the opener, who is the party's player if it has one, else its first member standing.
+  supplies (a count of potions, a camp kit or a brood essence) are rolled for like an item and go into the winner's pack; a computer member Greeds them, but a party of computer
+         members only Needs healing potions.
   items  are rolled for, MMO style. Each standing member says Need, Greed or Pass. Everyone who did not pass rolls a d100; any Need
          beats any Greed, and within the winning kind the highest roll wins. A tie is rolled again among the tied. If everyone
          passes the item is left behind: the chest goes back to its room and the dungeon keeps it (it is not given to the opener).
@@ -64,6 +66,11 @@ def fit_of(world, person, piece: Gear) -> str:
     return "upgrade" if mine > now + 1e-9 else "usable"
 
 
+def supplies_choice(potion: bool, player_in_party: bool) -> str:
+    """A computer member's say on a supplies chest: Greed, except that a party of computer members only Needs healing potions."""
+    return NEED if potion and not player_in_party else GREED
+
+
 def cpu_choice(fit: str, player_in_party: bool) -> str:
     if player_in_party:
         return GREED if fit == "upgrade" else PASS  # a computer member never needs while a player is in the party
@@ -109,6 +116,8 @@ def resolve(world, content, dungeon, party, cycle: int, index: int, n: int, ches
         if seat is not None:
             _tell(seat, party, index, n, "result", result, room_label)
         return result
+    if chest["kind"] == "supplies":
+        return _resolve_supplies(world, content, dungeon, party, cycle, index, n, chest, standing, room_label, result, names, player_in, seat, me)
     if chest["kind"] == "spell":
         return _resolve_spell(world, content, dungeon, party, cycle, index, n, chest, standing, room_label, result, names, player_in, seat, me)
     if chest.get("prize") and not chest.get("item"):   # the Proving Halls' boss prize (halls.py): the chest holds only its tier until it is opened, and the piece is drawn now
@@ -137,6 +146,37 @@ def resolve(world, content, dungeon, party, cycle: int, index: int, n: int, ches
     result.update(kind="item", label=label, category=item["category"], material=item["material"], grade=item["grade"], enhancement=item.get("enhancement", 0),
                   value=round(chest["value"], 1), winner=winner, winner_name=names.get(winner, ""), left_behind=winner is None,
                   need_won=bool(winner and choices[winner] == NEED),
+                  rolls=[{"id": p.id, "name": p.name, "choice": choices[p.id], "fit": fits[p.id], "roll": rows[p.id]["roll"] if p.id in rows else None,
+                          "again": rows[p.id].get("again", []) if p.id in rows else [], "won": p.id == winner} for p in standing])
+    if seat is not None:
+        _tell(seat, party, index, n, "result", result, room_label)
+    return result
+
+
+def _resolve_supplies(world, content, dungeon, party, cycle, index, n, chest, standing, room_label, result, names, player_in, seat, me) -> dict:
+    """A supplies chest (potions, a camp kit, a brood essence: chests.py) is rolled for like a piece of gear. The winner is given the count in their pack. A computer member
+    Greeds it, except that a party of computer members only Needs healing potions; a player says Need, Greed or Pass in the pop-up."""
+    from . import chests
+    supply = chest["supply"]
+    label = chests.supply_label(supply)
+    potion = supply["item"] == content.config["combat"]["potion_item"]
+    choices, fits = {}, {}
+    for person in standing:
+        fits[person.id] = "supplies"
+        choices[person.id] = supplies_choice(potion, player_in)
+    if seat is not None and me is not None and me.id in choices:
+        prompt = {"id": f"{party.id}-{index}-loot-{n}-claim", "kind": "room", "room": index, "room_kind": "loot", "stage": "claim", "label": room_label,
+                  "question": "claim " + label, "options": [NEED, GREED, PASS], "default": PASS,
+                  "item": {"label": label, "category": "supplies", "grade": supply.get("grade", ""), "value": round(chest["value"], 1), "epic": False, "slot": "", "wearing": "",
+                           "fit": "supplies", "blurb": chests.supply_blurb(content, supply), "count": supply["count"]},
+                  "members": [{"id": p.id, "name": p.name, "you": p.id == me.id} for p in standing]}
+        answer = seat.ask(prompt)
+        choices[me.id] = answer.get("choice") if answer.get("choice") in (NEED, GREED, PASS) else PASS
+    rng = random.Random(f"{world.seed}:loot:{dungeon.id}:{party.id}:{cycle}:{index}:{n}")
+    rolls, winner = roll_for(rng, choices, [p.id for p in standing])
+    rows = {r["id"]: r for r in rolls}
+    result.update(kind="supplies", label=label, item_id=supply["item"], count=int(supply["count"]), category="supplies", material="", grade=supply.get("grade", ""), enhancement=0,
+                  value=round(chest["value"], 1), winner=winner, winner_name=names.get(winner, ""), left_behind=winner is None, need_won=bool(winner and choices[winner] == NEED),
                   rolls=[{"id": p.id, "name": p.name, "choice": choices[p.id], "fit": fits[p.id], "roll": rows[p.id]["roll"] if p.id in rows else None,
                           "again": rows[p.id].get("again", []) if p.id in rows else [], "won": p.id == winner} for p in standing])
     if seat is not None:
@@ -187,7 +227,7 @@ def _tell(seat, party, index: int, n: int, stage: str, result: dict, room_label:
 
 def award(world, content, dungeon, chest: dict, result: dict) -> Gear | None:
     """Give a won item to its winner as a piece of gear (stowed: it is theirs to put on). Returns the piece. A won spell book or scroll goes into the
-    winner's pack instead (spellbooks.give) and no piece comes back."""
+    winner's pack instead (spellbooks.give), and so do won supplies (their count of the item); no piece comes back."""
     if result.get("kind") == "spell" and result.get("winner"):
         from . import spellbooks
         winner = world.npcs.get(result["winner"])
@@ -195,6 +235,13 @@ def award(world, content, dungeon, chest: dict, result: dict) -> Gear | None:
             if winner.inventory is None:
                 winner.inventory = {}
             spellbooks.give(winner, result["item_id"])
+        return None
+    if result.get("kind") == "supplies" and result.get("winner"):   # a won supplies chest goes into the winner's pack, as buying it would
+        winner = world.npcs.get(result["winner"])
+        if winner is not None:
+            if winner.inventory is None:
+                winner.inventory = {}
+            winner.inventory[result["item_id"]] = winner.inventory.get(result["item_id"], 0.0) + float(result["count"])
         return None
     if result.get("kind") != "item" or not result.get("winner"):
         return None

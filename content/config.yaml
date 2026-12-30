@@ -832,6 +832,23 @@ dungeons:                  # generated labyrinths of monsters and treasure, each
       B: 0.16
       A: 0.20
     epic_gold_chance: 0.1  # chance an epic chest is filled with gold of the same value instead of an item
+    types:                 # what an ordinary chest holds, drawn evenly (by these weights) from the types that can still fill it (chests.py roll; docs/CHEST_DESIGN.md decision 4)
+      weapon: 1            # a piece of a weapon type the rank can make (halls.prize_pool), the type drawn evenly, then a material that makes it
+      armour: 1
+      focus: 1             # a caster's focus: a staff, an orb, a tome
+      trinket: 1
+      gold: 1              # a random share of what is left for the rooms still to fill
+      supplies: 1          # healing potions, a camp kit or a brood essence of the rank's grade (priced at what the market asks)
+    enhancement_cap:       # a gear chest's enhancement is drawn evenly from 0 to this, by dungeon rank (lowered if the piece would not fit what is left)
+      F: 2
+      E: 3
+      D: 4
+      C: 5
+      B: 6
+      A: 7
+    allow_drops: true      # whether a chest's gear may be made of what a hunt leaves (hide, feather, fang...): the Halls' prize pool counts it, and a rank has no other gear without it
+    gold_share: [0.5, 1.5] # a gold chest holds this range times what is left divided by the rooms still to fill, at least 1 coin
+    potion_max: 3          # most healing potions in one supplies chest
     spells:                # spell books and scrolls in a dungeon (spellbooks.py): chests of their own, rolled from a stream of their own so the other chests do not move
       chance: 0.2          # chance a dungeon has one spell chest among its rooms (not the start room)
       boss_chance: 0.35    # chance the boss's room holds one more

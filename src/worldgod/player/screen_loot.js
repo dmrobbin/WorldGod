@@ -18,8 +18,9 @@
     $('lootTitle').textContent = it.epic ? 'Epic chest' : 'A chest';
     $('lootBody').innerHTML =
       '<p class="loot-where muted">' + esc(p.label) + '</p>' +
-      '<div class="loot-item"><b>' + esc(it.label) + '</b><span class="muted">' + esc(it.grade) + ' grade · ' + esc(it.category) + ' · ' + esc(it.slot) + ' · worth about ' + esc(coin(it.value)) + ' coin</span>' +
-      '<span class="loot-fit ' + esc(it.fit) + '">' + esc(FIT[it.fit] || '') + (it.wearing ? ' You wear ' + esc(it.wearing) + '.' : it.fit === 'forbidden' ? '' : ' Nothing is worn there.') + '</span></div>' +
+      '<div class="loot-item"><b>' + esc(it.label) + '</b><span class="muted">' + [it.grade && it.fit !== 'supplies' ? it.grade + ' grade' : '', it.category, it.slot, 'worth about ' + coin(it.value) + ' coin'].filter(Boolean).map(esc).join(' · ') + '</span>' +
+      (it.fit === 'supplies' ? '<span class="loot-fit">' + esc(it.blurb || '') + '</span>' :
+        '<span class="loot-fit ' + esc(it.fit) + '">' + esc(FIT[it.fit] || '') + (it.wearing ? ' You wear ' + esc(it.wearing) + '.' : it.fit === 'forbidden' || !it.slot ? '' : ' Nothing is worn there.') + '</span>') + '</div>' +
       '<p class="hint">Everyone who does not pass rolls. Any Need beats any Greed; the highest roll wins. In the party: ' + names(p.members || []) + '.</p>';
     $('lootActs').innerHTML =
       '<button type="button" class="btn primary" data-loot="need" title="You want to use it">Need</button>' +
@@ -45,7 +46,7 @@
         (r.opener_share !== r.share ? '<p class="hint">What does not divide goes to the one who opened the chest.</p>' : '');
     } else {
       const w = (r.rolls || []).find(x => x.won);
-      html += '<div class="loot-item"><b>' + esc(r.label) + '</b><span class="muted">' + esc(r.grade) + ' grade · worth about ' + esc(coin(r.value)) + ' coin</span></div>' +
+      html += '<div class="loot-item"><b>' + esc(r.label) + '</b><span class="muted">' + [r.grade && r.kind !== 'supplies' ? r.grade + ' grade' : '', r.kind === 'supplies' ? 'supplies' : '', 'worth about ' + coin(r.value) + ' coin'].filter(Boolean).map(esc).join(' · ') + '</span></div>' +
         '<ul class="loot-rows" aria-label="Rolls">' + (r.rolls || []).map(x => rollRow(x, you)).join('') + '</ul>' +
         '<p class="loot-line">' + (w ? '<b>' + esc(w.name) + '</b> wins it' + (r.need_won ? ' on Need' : ' on Greed') + ' with a roll of <b class="num">' + esc(w.roll) + '</b>.' : 'Everyone passed. It is left behind, and the dungeon keeps it.') + '</p>';
     }

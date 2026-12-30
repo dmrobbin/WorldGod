@@ -72,9 +72,12 @@ def test_the_four_new_drops_are_on_the_wild_entries_where_their_stages_live(cont
             assert content.config["market"]["base_prices"][item] > 0, (wid, item)
 
 
-def test_a_chest_never_holds_gear_made_of_a_drop(content):
+def test_an_epic_chest_is_never_made_of_a_drop(content):
+    """An epic piece is the top of its kind from a material that is not a drop (a plain chest's gear may be: config dungeons.chests.allow_drops, as the Halls' prize pool counts them)."""
+    import random
     drops = {m for m, v in content.config["gear"]["materials"].items() if v.get("drop")}
-    assert not {e["material"] for e in chests.item_ladder(content)} & drops
+    made = {chests.epic_piece(content, kind, "A", random.Random(i), 1e9)["item"]["material"] for kind in chests.GEAR_TYPES for i in range(60)}
+    assert made and not made & drops
 
 
 def test_a_market_buys_a_drop_from_the_treasury_and_mints_no_coin():

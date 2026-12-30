@@ -198,3 +198,55 @@ def test_a_chest_with_no_one_standing_to_open_it_has_a_line():
     for kind in ("gold", "item"):
         result = {"room": 2, "chest": 0, "epic": False, "members": [], "opener": None, "left_behind": True, "kind": kind}
         assert loot.line(result) == "A chest is left behind: no one is standing to open it."
+
+
+# ---- supplies chests (T41): potions, a camp kit, a brood essence ---------------------------------------------------------------------------
+
+POTIONS = {"kind": "supplies", "value": 24.0, "epic": False, "supply": {"item": "healing_potion", "label": "Healing potion", "count": 3, "grade": ""}}
+ESSENCE = {"kind": "supplies", "value": 50.0, "epic": False, "supply": {"item": "brood_essence_F", "label": "Brood essence (F)", "count": 1, "grade": "F"}}
+
+
+def test_a_computer_member_greeds_supplies_and_a_computer_party_only_needs_healing_potions():
+    assert loot.supplies_choice(True, True) == "greed" and loot.supplies_choice(False, True) == "greed"
+    assert loot.supplies_choice(True, False) == "need" and loot.supplies_choice(False, False) == "greed"
+
+
+def test_supplies_are_named_plainly():
+    from worldgod import chests
+    assert chests.supply_label(POTIONS["supply"]) == "3 Healing potions"
+    assert chests.supply_label({**POTIONS["supply"], "count": 1}) == "Healing potion"
+    assert chests.supply_label({"item": "camp_kit", "label": "Camp kit", "count": 1}) == "Camp kit"
+    assert chests.supply_label(ESSENCE["supply"]) == "Brood essence (F)"
+
+
+def test_a_player_is_asked_to_claim_supplies_and_the_winner_gets_the_count_in_their_pack(content):
+    record, seat, world, dungeon, hero, mate = chest_run(content, "loot-supplies", claim="need", with_chests=[POTIONS])
+    if record["outcome"] != "cleared":
+        pytest.skip("the run did not reach its chest")
+    prompts = [p for p in seat.asked if p["room_kind"] == "loot"]
+    assert [p["stage"] for p in prompts] == ["claim", "result"]
+    item = prompts[0]["item"]
+    assert item["label"] == "3 Healing potions" and item["category"] == "supplies" and item["fit"] == "supplies" and item["value"] == 24.0 and item["blurb"]
+    shown = prompts[1]["result"]
+    assert shown["kind"] == "supplies" and shown["label"] == "3 Healing potions" and shown["count"] == 3 and shown["winner"] == hero.id   # the player Needed, the computer member Greeded
+    assert record["won"][0]["label"] == "3 Healing potions" and record["won"][0]["id"] == "healing_potion"
+    assert hero.inventory.get("healing_potion", 0) >= 3 and "sold" not in record
+
+
+def test_supplies_a_player_passes_on_go_to_the_computer_member_or_stay_in_the_dungeon(content):
+    record, seat, world, dungeon, hero, mate = chest_run(content, "loot-supplies-pass", claim="pass", with_chests=[ESSENCE])
+    if record["outcome"] != "cleared":
+        pytest.skip("the run did not reach its chest")
+    result = record["chest_loot"][0]
+    assert result["kind"] == "supplies" and result["label"] == "Brood essence (F)"
+    assert result["winner"] == mate.id and mate.inventory.get("brood_essence_F", 0) >= 1   # the computer member Greeds supplies, so it is theirs
+
+
+def test_a_computer_party_needs_healing_potions_and_the_chest_costs_the_dungeon_nothing_more(content):
+    record, seat, world, dungeon, hero, mate = chest_run(content, "loot-supplies-cpu", seated=False, with_chests=[POTIONS])
+    if record["outcome"] != "cleared":
+        pytest.skip("the run did not reach its chest")
+    result = record["chest_loot"][0]
+    assert result["kind"] == "supplies" and result["winner"] in (hero.id, mate.id) and result["need_won"]
+    from worldgod.money import total_coin
+    assert total_coin(world) == pytest.approx(world.coin_minted - world.coin_burned) and "sold" not in record   # supplies pay no coin: like an item, their value stays with the dungeon

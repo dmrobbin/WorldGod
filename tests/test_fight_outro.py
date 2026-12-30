@@ -201,7 +201,7 @@ def test_a_wiped_party_pays_nothing_and_a_boss_room_pays_gold_to_each(content):
     world, members, record, captured = run_and_capture(content, [Room(label="lich", xp=10.0, loot={}, coin=8.0, **weak)], 20)
     events, rewards = captured[-1]
     o = outro_of(content, events, members[0].id, {"events": events, "rewards": rewards, "expects_rewards": True})
-    assert record["coin"] > 0 and o["coin"] == pytest.approx(record["coin"] / len(members), abs=0.01)
+    assert record["coin"] > 0 and o["coin"] == pytest.approx(8.0 / len(members), abs=0.01)   # the boss room's own coin: gold chests (T41) pay into the run's total through their own loot window, not the fight's outro
 
 
 # --- through the page's own door ----------------------------------------------------------------------------------------------------------

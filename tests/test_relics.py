@@ -109,7 +109,9 @@ def test_the_equipment_card_shows_the_relics_trait_goddess_and_edict():
 
 def test_no_chest_prize_or_kit_is_made_of_angelic():
     content = load_content(CONTENT_DIR)
-    assert not any(e["material"] == "angelic" for e in chests.item_ladder(content))
+    assert not any(m == "angelic" for rank in "FEDCBA" for cats in chests.gear_pool(content, rank).values() for ms in cats.values() for m in ms)
+    import random
+    assert not any((chests.epic_piece(content, kind, "A", random.Random(i), 1e9) or {"item": {"material": ""}})["item"]["material"] == "angelic" for kind in chests.GEAR_TYPES for i in range(40))
     assert not any(m == "angelic" for _c, m in halls.prize_pool(content, "A"))
 
 
