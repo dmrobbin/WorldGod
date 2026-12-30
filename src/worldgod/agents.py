@@ -199,6 +199,9 @@ def available_actions(npc, world: World, content) -> list[str]:
     if faction and world.cycle < faction.dormant_cycles:  # a dormant faction holds its own actions back for now
         available = [a for a in available if a not in faction.actions]
     available += [a for a in champion_actions(world, npc) if a not in available]
+    from . import quests
+    if getattr(npc, "controlled_by", "") and quests.rite_wanted(world, npc):   # the Sacred Rite is on a player's menu only while a System quest asks it of them (quests.py, T39)
+        available.append("sacred_rite")
     if getattr(npc, "controlled_by", ""):  # a player can use every service a place offers, whatever their class (docs/LOCATION_MODEL.md, 5)
         services = (getattr(content, "places", None) or {}).get("services", {})
         extras = list(dict.fromkeys([*(s["action"] for s in services.values() if s.get("action")),  # (once each: a service's action is not listed again below)

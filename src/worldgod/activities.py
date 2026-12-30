@@ -44,6 +44,12 @@ def start_prayer(world, content, person) -> dict:
     return {"pray_until": out["until"]}
 
 
+def start_rite(world, content, person) -> dict:
+    """The Sacred Rite (quests.rite_refusal has said it can be done here): an hour of it. What it does, it does when the hour is up (finish)."""
+    out = begin(world, content, person, "sacred_rite", costs.time_of(content, content.actions["sacred_rite"], "sacred_rite")["beats"], "Performing the Sacred Rite", "", at=person.place)   # (its own `time:` in actions.yaml)
+    return {"rite_until": out["until"]}
+
+
 def known_bands(world, content, person) -> set:
     """The bands of wild land a character has stood in or beside: where they know there is something to hunt (the near ground is always known)."""
     from .wild import band_for_steps, steps_from_settlement
@@ -139,6 +145,12 @@ def finish(world, content, person, shift: dict, beat: int) -> None:
             person.prayed_count = taken + 1
         world.events.append(Event(cycle=beat, kind="action", actor=person.id,
                                   text=f"{person.name} rises from prayer" + (", feeling the lamps' warmth." if gift else ".")))
+        return
+    if shift.get("kind") == "sacred_rite":  # the hour is up: the quest that asked for it is told (it pays what it pays, quests.on_perform)
+        from . import quests
+        place = world.places.get(shift.get("at") or person.place)
+        world.events.append(Event(cycle=beat, kind="action", actor=person.id, text=f"{person.name} finishes the Sacred Rite" + (f" at {place.name}." if place is not None else ".")))
+        quests.on_perform(world, content, person, "sacred_rite")
         return
     if shift.get("kind") == "treat":  # the wounds are closed
         from .healing import heal

@@ -32,7 +32,7 @@ ACTION_IDS = {      # and some actions belong elsewhere than their group says
     "ask_along": "people", "part_ways": "people", "sign_on_guild": "people", "ask_about": "people", "ask_rumours": "people",
     "read_notice_board": "people", "train_with": "system", "learn_class": "system", "pray": "system", "read_lore": "system",
     "hunt_wild": "fights", "rest_at_inn": "travel", "rest_at_guild": "travel", "treat_wounds": "travel", "drink_potion": "system",
-    "system_quest_accept": "system", "system_quest_decline": "system", "system_quest_abandon": "system", "system_quest_seen": "system",
+    "system_quest_accept": "system", "system_quest_decline": "system", "system_quest_abandon": "system", "system_quest_seen": "system", "sacred_rite": "system",
 }
 
 

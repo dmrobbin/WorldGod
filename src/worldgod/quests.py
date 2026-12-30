@@ -32,12 +32,15 @@ from . import costs, counter, placebuild, ranks
 from .model import Event, Quest
 
 KINDS = ("kill", "clear", "deliver", "reach")
+SYSTEM_KINDS = (*KINDS, "perform")   # a goal of doing an action somewhere: only a System quest has one (T39)
+PERFORM_AT = ("temple_of_bound_goddess",)   # where a perform goal is done: one entry for each kind of place (see `_perform_here`)
 OPS = ("accept", "abandon", "turn_in")
 SYSTEM_OPS = ("accept", "decline", "abandon", "seen")
 SYSTEM_ACTIONS = ("system_quest_accept", "system_quest_decline", "system_quest_abandon", "system_quest_seen")
 UNLISTED = frozenset({"quest_accept", "quest_abandon", "quest_turn_in", *SYSTEM_ACTIONS})   # the menu marks these `unlisted`: the lists show the one Quest board row, and the windows send them
 PAYERS = ("guild", "region")
 CONDITIONS = ("wiped",)
+SYSTEM_CONDITIONS = (*CONDITIONS, "lost_relic")   # a System quest bound to a relic also fails when the character no longer owns it
 RECENT = 5   # how many closed quests the window keeps showing
 
 
@@ -51,8 +54,8 @@ def templates(content) -> dict:
 
 # --- the content check -----------------------------------------------------------------------------------------------------------------------------
 
-def _goal_problems(content, who: str, goals) -> list[str]:
-    """What is wrong with the goals of one quest (a guild quest or a System quest: the kinds are the same)."""
+def _goal_problems(content, who: str, goals, system: bool = False, bound: bool = False) -> list[str]:
+    """What is wrong with the goals of one quest (a guild quest or a System quest: the kinds are the same, and a System quest may also have a `perform` goal, which needs it to be bound)."""
     out = []
     letters = ranks.letters(content)
     markets = content.config.get("market", {}).get("base_prices", {})
@@ -62,9 +65,16 @@ def _goal_problems(content, who: str, goals) -> list[str]:
         return [f"{who}: needs at least one goal"]
     for goal in goals:
         kind = goal.get("kind")
-        if kind not in KINDS:
-            out.append(f"{who}: goal kind {kind!r} is not one of {', '.join(KINDS)}")
+        if kind not in (SYSTEM_KINDS if system else KINDS):
+            out.append(f"{who}: goal kind {kind!r} is not one of {', '.join(SYSTEM_KINDS if system else KINDS)}")
             continue
+        if kind == "perform":
+            if goal.get("action") not in content.actions:
+                out.append(f"{who}: a perform goal names an action that exists, not {goal.get('action')!r}")
+            if goal.get("at") not in PERFORM_AT:
+                out.append(f"{who}: a perform goal's `at` must be one of {', '.join(PERFORM_AT)}")
+            elif not bound:
+                out.append(f"{who}: `at: {goal['at']}` needs a trigger that binds the quest to a goddess (holds_relic)")
         if not isinstance(goal.get("need"), int) or goal["need"] < 1:
             out.append(f"{who}: a {kind} goal needs a whole number `need` of at least 1")
         if kind == "kill" and goal.get("line") not in content.monsters:
@@ -81,16 +91,19 @@ def _goal_problems(content, who: str, goals) -> list[str]:
     return out
 
 
-def _fail_problems(who: str, fail) -> list[str]:
+def _fail_problems(who: str, fail, system: bool = False, bound: bool = False) -> list[str]:
     out = []
     fail = fail or {}
+    conditions = SYSTEM_CONDITIONS if system else CONDITIONS
     for key in fail:
         if key not in ("deadline_beats", "condition"):
             out.append(f"{who}: fail has no {key!r}")
     if "deadline_beats" in fail and (not isinstance(fail["deadline_beats"], int) or fail["deadline_beats"] < 1):
         out.append(f"{who}: deadline_beats must be a whole number of beats")
-    if "condition" in fail and fail["condition"] not in CONDITIONS:
-        out.append(f"{who}: the failure condition {fail['condition']!r} must be one of {', '.join(CONDITIONS)}")
+    if "condition" in fail and fail["condition"] not in conditions:
+        out.append(f"{who}: the failure condition {fail['condition']!r} must be one of {', '.join(conditions)}")
+    elif fail.get("condition") == "lost_relic" and not bound:
+        out.append(f"{who}: the failure condition lost_relic needs a trigger that binds the quest to a relic (holds_relic)")
     return out
 
 
@@ -270,11 +283,21 @@ def goal_text(world, content, goal: dict) -> str:
             return f"Hand in {need} {_plain(p['item'])}"
         from .gear import category_info
         return f"Hand in {need} {_plain(category_info(content, p['gear']).get('label') or p['gear']).lower()}"
+    if goal["kind"] == "perform":
+        verb = (content.actions.get(p["action"]) or {}).get("verb") or _plain(p["action"]).capitalize()
+        goddess = _goddess_name(world, p.get("goddess", ""))
+        return f"{verb} at a temple of {goddess}" if goddess else f"{verb} at a temple"
     if p.get("region") == "away":
         return "Reach another region"
     kinds = (content.places or {}).get("kinds", {})
     label = str((kinds.get(p.get("place_kind")) or {}).get("label") or _plain(p.get("place_kind", "place"))).lower()
     return f"Reach {'an' if label[:1] in 'aeiou' else 'a'} {label}"
+
+
+def _goddess_name(world, goddess_id: str) -> str:
+    """A goddess as the quest calls her: her name without her title ("Halvetia", not "Halvetia, Goddess of Order"), or "" when there is none."""
+    goddess = world.goddesses.get(goddess_id) if goddess_id else None
+    return goddess.name.split(",")[0].strip() if goddess is not None else (goddess_id or "").title()
 
 
 def _gear_pieces(world, person, category: str) -> list:
@@ -305,12 +328,12 @@ def goals_met(world, content, person, quest: Quest) -> bool:
 
 # --- rows for the window ---------------------------------------------------------------------------------------------------------------------------
 
-def _reward_words(content, reward: dict) -> list[str]:
-    """What a reward is made of, in words, in the order of the table of kinds (REWARDS)."""
+def _reward_words(content, reward: dict, quest: Quest | None = None) -> list[str]:
+    """What a reward is made of, in words, in the order of the table of kinds (REWARDS). `quest` is the one it is the reward of, for a kind that names what the quest was bound to."""
     out = []
     for kind, entry in REWARDS.items():
         if reward.get(kind):
-            out.extend(entry["words"](reward[kind]))
+            out.extend(entry["words"](reward[kind], quest))
     return out
 
 
@@ -333,12 +356,12 @@ def row(world, content, person, quest: Quest) -> dict:
         have = have_of(world, content, person, quest, g)
         goals.append({"kind": g["kind"], "text": goal_text(world, content, g), "need": g["need"], "have": have, "done": have >= g["need"]})
     deposit, fine = float(quest.penalty.get("deposit", 0.0)), float(quest.penalty.get("coin", 0.0))
-    out = {"id": quest.id, "name": quest.name, "text": spec.get("text", ""), "status": quest.status, "rank": spec.get("rank", ""), "goals": goals,
+    out = {"id": quest.id, "name": quest.name, "text": (getattr(quest, "bound", None) or {}).get("text") or spec.get("text", ""), "status": quest.status, "rank": spec.get("rank", ""), "goals": goals,
            "source": quest.source, "mandatory": bool(spec.get("mandatory")), "seen": quest.seen,
-           "reward": {"coin": quest.reward.get("coin", 0.0), "xp": quest.reward.get("xp", 0.0), "items": dict(quest.reward.get("item") or {}), "words": _reward_words(content, quest.reward),
+           "reward": {"coin": quest.reward.get("coin", 0.0), "xp": quest.reward.get("xp", 0.0), "items": dict(quest.reward.get("item") or {}), "words": _reward_words(content, quest.reward, quest),
                       "payer": _payer_label(world, content, quest)},
            "deposit": deposit, "fine": fine, "condition": quest.fail.get("condition", ""),
-           "condition_text": "Fails if your party is wiped out in a dungeon." if quest.fail.get("condition") == "wiped" else "",
+           "condition_text": _condition_text(quest),
            "limit": span(quest.fail["deadline_beats"], content) if quest.fail.get("deadline_beats") else "",
            "penalty_text": _penalty_text(quest), "note": quest.note}
     if quest.status == "active":
@@ -347,6 +370,15 @@ def row(world, content, person, quest: Quest) -> dict:
         out["ready"] = all(g["done"] for g in goals)
         out["held"] = {"reward": round(quest.reward_held, 2), "deposit": round(quest.deposit_held, 2)}
     return out
+
+
+def _condition_text(quest: Quest) -> str:
+    condition = quest.fail.get("condition")
+    if condition == "wiped":
+        return "Fails if your party is wiped out in a dungeon."
+    if condition == "lost_relic":
+        return f"Fails if you no longer hold {(getattr(quest, 'bound', None) or {}).get('item') or 'the weapon'}."
+    return ""
 
 
 def _penalty_text(quest: Quest) -> str:
@@ -596,6 +628,50 @@ def on_wiped(world, content, person) -> None:
             _fail(world, content, person, quest, "your party was wiped out")
 
 
+def _perform_goals(world, person, action_id: str) -> list:
+    """[(quest, goal)] of the character's active quests that still want this action done."""
+    return [(q, g) for q in _active(world, person.id) for g in q.goals if g["kind"] == "perform" and g["params"].get("action") == action_id and g["have"] < g["need"]]
+
+
+def _temples_here(world, person) -> list:
+    return [t for t in world.temples.values() if t.place and t.place == person.place]
+
+
+def _perform_here(world, person, goal: dict) -> bool:
+    """Whether the character stands where a perform goal is done (PERFORM_AT: a temple of the goddess the quest is bound to)."""
+    return any(t.goddess == goal["params"].get("goddess") for t in _temples_here(world, person))
+
+
+def rite_wanted(world, person) -> bool:
+    """Whether the character has a System quest that wants the Sacred Rite performed: the action is on a player's menu only then (agents.available_actions), so no one else ever weighs it."""
+    return bool(getattr(person, "controlled_by", "")) and bool(world.adv_quests) and bool(_perform_goals(world, person, "sacred_rite"))
+
+
+def rite_refusal(world, content, person) -> str:
+    """Why the Sacred Rite cannot be performed now ("" when it can): a player's character, with a quest that asks for it, standing at a temple of the goddess the quest is bound to."""
+    if not getattr(person, "controlled_by", ""):
+        return "only a player's character can perform the Sacred Rite"
+    if person.shift or person.trip is not None or person.asleep_until >= world.cycle:
+        return "you are busy"
+    wanted = _perform_goals(world, person, "sacred_rite")
+    if not wanted:
+        return "you have no Sacred Rite to perform"
+    if any(_perform_here(world, person, g) for _, g in wanted):
+        return ""
+    here = _temples_here(world, person)
+    names = " or ".join(dict.fromkeys(_goddess_name(world, g["params"].get("goddess", "")) for _, g in wanted))
+    return f"this temple is not {names}'s: the rite is performed at a temple of {names}" if here else f"the rite is performed at a temple of {names}"
+
+
+def on_perform(world, content, person, action_id: str) -> None:
+    """A player's character finished doing an action some quest wants done (the Sacred Rite): the goals of that action, at the kind of place they name, are met."""
+    if not world.adv_quests or not getattr(person, "controlled_by", ""):
+        return
+    for quest, goal in _perform_goals(world, person, action_id):
+        if quest.status == "active" and _perform_here(world, person, goal) and not _relic_lost(world, person, quest):
+            _progress(world, content, person, quest, goal, 1)
+
+
 def _reached(world, content, person, goal: dict, quest: Quest) -> bool:
     p = goal["params"]
     if p.get("region") == "away":
@@ -619,11 +695,44 @@ def sweep(world, content, beat: int) -> None:
                 _progress(world, content, person, quest, goal, 1)
         if quest.status != "active":
             continue
+        if _relic_lost(world, person, quest):
+            _fail(world, content, person, quest, f"you no longer hold {quest.bound['item']}")
+            continue
         if quest.source == "system" and goals_met(world, content, person, quest):
             _complete_system(world, content, person, quest)   # (a delivery is counted from the pack: it is met when the pack holds it)
             continue
         if quest.deadline >= 0 and beat >= quest.deadline:
             _fail(world, content, person, quest, "the time ran out")
+
+
+def _relic_lost(world, person, quest: Quest) -> bool:
+    """Whether a quest that fails when the relic it is bound to is gone has lost it: the piece is not the character's any more (sold, dropped on a fall, taken, destroyed). A piece held by a crafter
+    for work is still theirs (its owner does not change), so handing it in is not a loss."""
+    if quest.status != "active" or quest.fail.get("condition") != "lost_relic" or not getattr(quest, "bound", None):
+        return False
+    piece = world.gear.get(quest.bound["piece"])
+    return piece is None or piece.owner != person.id
+
+
+def after_action(world, content, person) -> list:
+    """Called after a player's instant action (a sale at a counter, ...): a quest that fails the moment a relic leaves the character is failed now, not at the next beat, so the window is
+    there when they look. Returns the events it made. Players only; reads and writes only the quest store (and, for a fine, the purse)."""
+    if not world.adv_quests or not getattr(person, "controlled_by", ""):
+        return []
+    start = len(world.events)
+    for quest in _active(world, person.id):
+        if _relic_lost(world, person, quest):
+            _fail(world, content, person, quest, f"you no longer hold {quest.bound['item']}")
+    return world.events[start:]
+
+
+def sale_warning(world, content, person, item) -> str:
+    """What selling this piece would cost the character in a System quest ("Selling Lumenveil fails Holy Champion"), or "" when nothing depends on it. Reads only."""
+    if not world.adv_quests or not getattr(person, "controlled_by", ""):
+        return ""
+    names = [q.name for q in _active(world, person.id) if q.fail.get("condition") == "lost_relic" and getattr(q, "bound", None) and q.bound.get("piece") == item.id]
+    from .gear import label
+    return f"Selling {label(item)} fails {' and '.join(names)}" if names else ""
 
 
 def _fail(world, content, person, quest: Quest, why: str) -> None:
@@ -642,6 +751,39 @@ def journal_rows(world, content, person) -> list[dict]:
     active.sort(key=lambda q: (q.source != "system", q.accepted, q.id))   # the System's first, then the guild's: the page keeps them apart
     ended = list(reversed(mine(world, person, "done", "failed", "abandoned", source=None)))[:RECENT]   # (a declined offer is not shown: it never began)
     return [row(world, content, person, q) for q in active] + [row(world, content, person, q) for q in ended]
+
+
+def _rite_step(world, content, person, goal: dict) -> dict | None:
+    """The next step toward a perform goal: do it here when the character stands at a temple of the goddess, else walk (or travel) to the nearest temple of hers. None when there is none to reach."""
+    from . import refusals, travel
+    action = goal["params"]["action"]
+    verb = (content.actions.get(action) or {}).get("verb") or "Perform it"
+    if not rite_refusal(world, content, person):
+        info = costs.describe(world, content, person, action, None)
+        return {"kind": "action", "action": action, "target": None, "time": info["time"], "cost": info["cost"], "label": verb}
+    best = None
+    for t in sorted(world.temples.values(), key=lambda t: t.id):
+        place = world.places.get(t.place)
+        if t.goddess != goal["params"].get("goddess") or place is None or place.id == person.place:
+            continue
+        if place.site == person.site:
+            key, legs = (0, 0, place.id), None
+        else:
+            legs, _ = travel.plan(world, content, person, {"type": "place", "id": place.id})
+            if not legs:
+                continue
+            key = (1, sum(leg[2] for leg in legs), place.id)
+        if best is None or key < best[0]:
+            best = (key, place, legs)
+    if best is None:
+        return None
+    _, place, legs = best
+    if legs is None:
+        return refusals._go(world, content, person, place, verb)
+    beats = sum(leg[2] for leg in legs)
+    label = costs.duration_label(beats, content)
+    return {"kind": "move", "label": f"{verb} at {place.name} in {world.sites[place.site].name} ({label})", "to": {"type": "place", "id": place.id}, "beats": beats,
+            "open": travel.is_open(world, content, place.id), "time": {"kind": "timed", "beats": beats, "label": label}}
 
 
 def goal_lines(world, content, person) -> list[dict]:
@@ -669,6 +811,8 @@ def goal_lines(world, content, person) -> list[dict]:
         step = None
         if todo["kind"] == "deliver":
             step = None
+        elif todo["kind"] == "perform":
+            step = _rite_step(world, content, person, todo)
         elif todo["kind"] == "reach" and todo["params"].get("place_kind"):
             step = refusals.step_to(world, content, person, {todo["params"]["place_kind"]}, f"Go to a {todo['params']['place_kind'].replace('_', ' ')}")
         out.append({"id": f"quest:{quest.id}", "text": text, "step": step, **({"tag": tag} if tag else {})})   # (a System quest's line carries its tag)
@@ -732,6 +876,61 @@ def _c_cleared(world, content, person, arg) -> bool:
     return ranks.index(content, person.rank) * content.config["ranks"]["clears_to_promote"] + person.clears >= arg
 
 
+def _relic_check(content, arg) -> str:
+    from .gear import relics
+    return "" if arg is True or arg in relics(content) else f"needs true (any relic) or the id of a relic ({', '.join(sorted(relics(content))) or 'there are none'}), not {arg!r}"
+
+
+def _owned_relics(world, person, arg) -> list:
+    """The blessed weapons the character owns (worn, in the pack, or with a crafter), the named one or any (`arg` True), by relic id."""
+    from .gear import by_owner
+    return sorted((g for g in by_owner(world).get(person.id, ()) if getattr(g, "relic", "") and (arg is True or g.relic == arg)), key=lambda g: g.relic)
+
+
+def _c_unsworn(world, content, person, arg) -> bool:
+    return bool(getattr(person, "sworn", "")) != bool(arg)   # (true: no oath sworn yet)
+
+
+def _c_holds_relic(world, content, person, arg) -> bool:
+    return bool(_owned_relics(world, person, arg))
+
+
+def _bind_relics(world, content, person, arg) -> list[dict]:
+    """What this trigger binds a quest to: one binding for each relic the character owns that it names, whose goddess stands for a side (she can be sworn to: sacred.side_of). The quest is
+    given for each, apart (T39)."""
+    from .gear import relic_spec
+    from .sacred import side_of
+    return [{"relic": g.relic, "piece": g.id} for g in _owned_relics(world, person, arg) if side_of(world, relic_spec(content, g).get("goddess", ""))]
+
+
+def _nearest_temple(world, content, person, goddess_id: str) -> str:
+    """The name of the nearest temple of this goddess to where the character stands now ("The Quiet Chapel of Geandon in Capital"): by the beats of the road, then by id. A lone shrine is called by its own name."""
+    from . import travel
+    best = None
+    for tid, t in sorted(world.temples.items()):
+        if t.goddess != goddess_id:
+            continue
+        place = world.places.get(t.place)
+        site = world.sites.get(place.site) if place is not None else None
+        beats = travel.travel_beats(world, content, person.zone, site.zone) if site is not None and person.zone and person.zone in world.zones and site.zone in world.zones else 0
+        name = (place.name if place.name == site.name else f"{place.name} in {site.name}") if site is not None else tid.replace("_", " ").title()
+        if best is None or beats < best[0]:
+            best = (beats, name)
+    return best[1] if best else f"a temple of {_goddess_name(world, goddess_id)}"
+
+
+def _fill_relic(world, content, person, binding: dict) -> dict:
+    """The words a relic binding carries (what the text's {item}, {goddess} and {temple} are), stored with the quest so the text never changes."""
+    from .gear import relic_spec
+    piece = world.gear[binding["piece"]]
+    spec = relic_spec(content, piece)
+    goddess = spec.get("goddess", "")
+    from . import sacred
+    from .progression import class_label
+    unlocks = class_label(sacred.CLASS_ID) if sacred.CLASS_ID in content.classes else ""   # the class the oath opens (sacred.swear unlocks sacred.CLASS_ID), named for the reward's words
+    return {**binding, "goddess": goddess, "goddess_name": _goddess_name(world, goddess), "class_name": unlocks, "item": spec.get("name") or piece.name, "temple": _nearest_temple(world, content, person, goddess)}
+
+
 # A trigger kind is one function (world, content, person, argument -> bool) and one validation (content, argument -> "" or what is wrong): add it here and it can be written in `when`.
 CHECKS = {
     "level_at_least": (_c_level, _count_check(1)),
@@ -741,19 +940,25 @@ CHECKS = {
     "day_at_least": (_c_day, _count_check(1)),
     "quest_done": (_c_quest_done, _done_check),
     "dungeons_cleared_at_least": (_c_cleared, _count_check(1)),
+    "holds_relic": (_c_holds_relic, _relic_check),
+    "unsworn": (_c_unsworn, _flag_check),
 }
+# A trigger that names a thing the quest is about also BINDS it (T39): the System gives the quest once for each such thing, apart from the others, and the quest records which one it came for
+# (Quest.bound), with the words that name it. One function (world, content, person, argument -> [binding]) and one to fill in the words. At most one binding trigger in a quest.
+BINDERS = {"holds_relic": (_bind_relics, _fill_relic)}
+BOUND_WORDS = ("item", "goddess", "temple")   # what a bound quest's text may name, in {braces}
 
 
-def _w_coin(value) -> list[str]:
+def _w_coin(value, quest=None) -> list[str]:
     from .money import coins
     return [f"{coins(value)} coin"]
 
 
-def _w_xp(value) -> list[str]:
+def _w_xp(value, quest=None) -> list[str]:
     return [f"{round(value)} experience"]
 
 
-def _w_item(value) -> list[str]:
+def _w_item(value, quest=None) -> list[str]:
     return [f"{n} {_plain(item)}" for item, n in sorted(value.items())]
 
 
@@ -771,6 +976,29 @@ def _p_xp(world, content, person, quest: Quest, value) -> None:
 def _p_item(world, content, person, quest: Quest, value) -> None:
     for item, n in sorted(value.items()):
         person.inventory[item] = person.inventory.get(item, 0.0) + n   # (materials are not ledgered)
+
+
+def _w_swear(value, quest=None) -> list[str]:
+    bound = getattr(quest, "bound", None) or {}
+    name, cls = bound.get("goddess_name"), bound.get("class_name")
+    return [f"Sworn to {name}" if name else "Sworn to the goddess"] + ([f"{cls} opens in Reclass"] if cls else [])
+
+
+def _p_swear(world, content, person, quest: Quest, value) -> None:
+    """The character swears themselves to the goddess the quest is bound to (sacred.swear: it does it and returns what the completion window shows). One oath only: a character who is already
+    sworn (a second quest that was waiting when the first was done) is not sworn again, and is told so; swearing anew is for later."""
+    from . import sacred
+    if getattr(person, "sworn", ""):
+        goddess = world.goddesses.get(getattr(person, "sworn_to", ""))
+        line = f"You are already sworn{' to ' + goddess.name if goddess is not None else ''}."
+    else:
+        line = sacred.swear(world, content, person, quest.bound["goddess"])
+    if line:
+        quest.reward.setdefault("lines", []).append(line)
+
+
+def _v_swear(content, value) -> str:
+    return "" if value is True else "needs true"
 
 
 def _v_coin(content, value) -> str:
@@ -794,8 +1022,38 @@ REWARDS = {
     "coin": {"words": _w_coin, "pay": _p_coin, "check": _v_coin},
     "xp": {"words": _w_xp, "pay": _p_xp, "check": _v_xp},
     "item": {"words": _w_item, "pay": _p_item, "check": _v_item},
+    "swear": {"words": _w_swear, "pay": _p_swear, "check": _v_swear},   # the quest's goddess (a bound quest only): the character swears themselves to her
 }
 SYSTEM_KEYS = ("name", "text", "when", "goals", "reward", "fail", "penalty", "mandatory", "repeat_beats", "monster")
+
+
+def _text_problems(who: str, spec: dict, bound: bool) -> list[str]:
+    """The words {item}, {goddess} and {temple} may be written in a bound quest's text (they are filled in when it is offered); nothing else may be in braces, and an unbound quest has none."""
+    import string
+    text = spec.get("text")
+    if not isinstance(text, str):
+        return []
+    try:
+        names = [name for _, name, _, _ in string.Formatter().parse(text) if name is not None]
+    except ValueError:
+        return [f"{who}: the text has a stray brace"]
+    out = [f"{who}: the text names {{{n}}}, which is not one of {', '.join('{' + w + '}' for w in BOUND_WORDS)}" for n in dict.fromkeys(names) if n not in BOUND_WORDS]
+    if names and not bound:
+        out.append(f"{who}: the text names {{{names[0]}}}, but nothing binds this quest to a relic (holds_relic)")
+    return out
+
+
+def _swear_problems(content, who: str, when: list) -> list[str]:
+    """A quest that ends in an oath: every relic its trigger can bind it to belongs to a goddess of the world who stands for a side (sacred.swear refuses any other)."""
+    from .gear import relics
+    goddesses = (getattr(content, "world", None) or {}).get("goddesses") or {}
+    arg = next((c["holds_relic"] for c in when if isinstance(c, dict) and "holds_relic" in c), True)
+    out = []
+    for rid, r in sorted(relics(content).items()):
+        if arg is True or arg == rid:
+            if (goddesses.get(r.get("goddess")) or {}).get("alignment") not in ("order", "chaos", "discord"):
+                out.append(f"{who}: the reward swear: the relic {rid} belongs to {r.get('goddess')!r}, who is not a goddess that can be sworn to")
+    return out
 
 
 def system_problems(content, system: dict) -> list[str]:
@@ -819,6 +1077,10 @@ def system_problems(content, system: dict) -> list[str]:
         if not isinstance(when, list) or not when:
             out.append(f"{who}: needs `when`, a list of triggers that must all hold ({', '.join(CHECKS)})")
             when = []
+        bound = sum(1 for c in when if isinstance(c, dict) and len(c) == 1 and next(iter(c)) in BINDERS)
+        if bound > 1:
+            out.append(f"{who}: at most one trigger can bind it ({', '.join(BINDERS)})")
+        out.extend(_text_problems(who, spec, bool(bound)))
         for cond in when:
             if not isinstance(cond, dict) or len(cond) != 1:
                 out.append(f"{who}: each trigger is one name and its value, like `- level_at_least: 5`")
@@ -832,7 +1094,7 @@ def system_problems(content, system: dict) -> list[str]:
             why = CHECKS[name][1](content, arg)
             if why:
                 out.append(f"{who}: trigger {name} {why}")
-        out.extend(_goal_problems(content, who, spec.get("goals")))
+        out.extend(_goal_problems(content, who, spec.get("goals"), system=True, bound=bool(bound)))
         reward = spec.get("reward")
         if not isinstance(reward, dict) or not reward:
             out.append(f"{who}: needs a reward ({', '.join(REWARDS)})")
@@ -844,7 +1106,11 @@ def system_problems(content, system: dict) -> list[str]:
             why = REWARDS[kind]["check"](content, value)
             if why:
                 out.append(f"{who}: reward {kind} {why}")
-        out.extend(_fail_problems(who, spec.get("fail")))
+            elif kind == "swear" and not bound:
+                out.append(f"{who}: the reward swear needs a trigger that binds the quest to a goddess (holds_relic)")
+            elif kind == "swear":
+                out.extend(_swear_problems(content, who, when))
+        out.extend(_fail_problems(who, spec.get("fail"), system=True, bound=bool(bound)))
         penalty = spec.get("penalty") or {}
         if not isinstance(penalty, dict):
             out.append(f"{who}: penalty must be a mapping")
@@ -868,12 +1134,19 @@ def _goals_of(spec: dict) -> list[dict]:
     return [{"kind": g["kind"], "params": {k: v for k, v in g.items() if k not in ("kind", "need")}, "need": int(g["need"]), "have": 0} for g in spec["goals"]]
 
 
-def _make_system(world, content, person, tid: str, n: int, beat: int) -> Quest:
+def _make_system(world, content, person, tid: str, n: int, beat: int, binding: dict | None = None) -> Quest:
     spec = system_templates(content)[tid]
-    reward = {kind: (dict(value) if isinstance(value, dict) else float(value) if isinstance(value, (int, float)) else value) for kind, value in spec["reward"].items()}
+    reward = {kind: (dict(value) if isinstance(value, dict) else float(value) if isinstance(value, (int, float)) and not isinstance(value, bool) else value) for kind, value in spec["reward"].items()}
     penalty = {"coin": float(spec["penalty"]["coin"])} if (spec.get("penalty") or {}).get("coin") else {}
-    return Quest(id=f"system:{tid}:{person.id}:{n}", name=spec["name"], template=tid, giver="system", region=person.region, goals=_goals_of(spec), reward=reward,
-                 fail=dict(spec.get("fail") or {}), penalty=penalty, status="offered", taker=person.id, posted=beat, source="system")
+    goals = _goals_of(spec)
+    if binding is not None:   # what it was triggered by, and the words for it, fixed now: the text and the goals never change after
+        binding = dict(binding)
+        binding["text"] = spec["text"].format_map({w: binding[w] if w != "goddess" else binding["goddess_name"] for w in BOUND_WORDS})
+        for g in goals:
+            if g["kind"] == "perform" and g["params"].get("at") == "temple_of_bound_goddess":
+                g["params"]["goddess"] = binding["goddess"]
+    return Quest(id=f"system:{tid}:{person.id}:{n}", name=spec["name"], template=tid, giver="system", region=person.region, goals=goals, reward=reward,
+                 fail=dict(spec.get("fail") or {}), penalty=penalty, status="offered", taker=person.id, posted=beat, source="system", bound=binding)
 
 
 def _activate(world, content, person, quest: Quest, beat: int) -> None:
@@ -882,22 +1155,41 @@ def _activate(world, content, person, quest: Quest, beat: int) -> None:
         quest.deadline = beat + int(quest.fail["deadline_beats"])
 
 
-def _system_due(world, content, person, tid: str, spec: dict, beat: int) -> int | None:
+def _binder(spec: dict):
+    """The (trigger, argument) of a quest's binding trigger, or None when nothing binds it."""
+    for cond in spec["when"]:
+        (name, arg), = cond.items()
+        if name in BINDERS:
+            return name, arg
+    return None
+
+
+def _bindings(world, content, person, spec: dict) -> list:
+    """The things this quest could be given for now: [None] for a quest that binds nothing (once), or one binding for each thing its binding trigger finds (none: not given)."""
+    found = _binder(spec)
+    if found is None:
+        return [None]
+    name, arg = found
+    return [BINDERS[name][1](world, content, person, b) for b in BINDERS[name][0](world, content, person, arg)]
+
+
+def _system_due(world, content, person, tid: str, spec: dict, beat: int, binding: dict | None = None) -> int | None:
     """The number of this quest's next record for this character (0 the first time), or None when the System does not give it now: it is already theirs or waiting, they turned it down,
     it was given once and does not repeat (or not yet), it is for a monster and they are not, or a trigger does not hold."""
     from . import monster_player
     if monster_player.is_monster(person) and not spec.get("monster"):
         return None
-    history = [q for q in world.adv_quests.values() if q.source == "system" and q.taker == person.id and q.template == tid]
+    every = [q for q in world.adv_quests.values() if q.source == "system" and q.taker == person.id and q.template == tid]
+    history = every if binding is None else [q for q in every if (getattr(q, "bound", None) or {}).get("relic") == binding["relic"]]   # (a bound quest is its own for each relic)
     if any(q.status in ("offered", "active", "declined") for q in history):
         return None
     if history and (not spec.get("repeat_beats") or beat < max(q.closed for q in history) + int(spec["repeat_beats"])):
         return None
     for cond in spec["when"]:
         (name, arg), = cond.items()
-        if not CHECKS[name][0](world, content, person, arg):
+        if name not in BINDERS and not CHECKS[name][0](world, content, person, arg):   # (a binding trigger holds when there is a binding)
             return None
-    return len(history)
+    return len(every)
 
 
 def offer_for(world, content, person, beat: int | None = None) -> int:
@@ -907,19 +1199,20 @@ def offer_for(world, content, person, beat: int | None = None) -> int:
     beat = world.cycle if beat is None else beat
     given = 0
     for tid, spec in sorted(system_templates(content).items()):
-        n = _system_due(world, content, person, tid, spec, beat)
-        if n is None:
-            continue
-        quest = _make_system(world, content, person, tid, n, beat)
-        world.adv_quests[quest.id] = quest
-        given += 1
-        goals = "; ".join(_low(goal_text(world, content, g)) for g in quest.goals)
-        if spec.get("mandatory"):
-            _activate(world, content, person, quest, beat)
-            quest.seen = False
-            _event(world, person, f"The System gave {person.name} a quest: {quest.name}, {goals}.", quest)
-        else:
-            _event(world, person, f"The System offered {person.name} a quest: {quest.name}, {goals}.", quest)
+        for binding in _bindings(world, content, person, spec):   # (one for a quest that binds nothing; one for each relic held, for a quest bound to one)
+            n = _system_due(world, content, person, tid, spec, beat, binding)
+            if n is None:
+                continue
+            quest = _make_system(world, content, person, tid, n, beat, binding)
+            world.adv_quests[quest.id] = quest
+            given += 1
+            goals = "; ".join(_low(goal_text(world, content, g)) for g in quest.goals)
+            if spec.get("mandatory"):
+                _activate(world, content, person, quest, beat)
+                quest.seen = False
+                _event(world, person, f"The System gave {person.name} a quest: {quest.name}, {goals}.", quest)
+            else:
+                _event(world, person, f"The System offered {person.name} a quest: {quest.name}, {goals}.", quest)
     return given
 
 
@@ -961,6 +1254,7 @@ def notice(world, content, person) -> dict | None:
     out["limit_text"] = f"{out['limit']} to do it, from the moment you accept." if out["limit"] and out["kind"] == "offer" else (f"{out['limit']} to do it." if out["limit"] else "")
     if out["kind"] == "complete":
         out["handed"] = _handed_over(content, first)
+        out["lines"] = list(first.reward.get("lines") or [])   # what a reward said when it was paid (the Sacred Rite: what the goddess does)
     if out["kind"] == "failed":
         out["why"] = first.note[:1].upper() + first.note[1:] if first.note else ""
         out["fine_paid"] = float(first.penalty.get("paid", 0.0))
@@ -1050,8 +1344,9 @@ def _complete_system(world, content, person, quest: Quest) -> None:
     for kind, entry in REWARDS.items():
         if quest.reward.get(kind):
             entry["pay"](world, content, person, quest, quest.reward[kind])
-            words.extend(entry["words"](quest.reward[kind]))
-    _event(world, person, f"System quest complete: {quest.name}. Reward: {', '.join(words) or 'none'}.", quest)
+            words.extend(entry["words"](quest.reward[kind], quest))
+    told = " ".join(quest.reward.get("lines") or [])
+    _event(world, person, f"System quest complete: {quest.name}. Reward: {', '.join(words) or 'none'}.{' ' + told if told else ''}", quest)
 
 
 def _close_system(world, content, person, quest: Quest, status: str, why: str) -> str:

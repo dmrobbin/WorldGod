@@ -81,10 +81,11 @@ def venue_gap(action: dict, actor, world: World) -> str | None:
     venue = (action.get("player_venue") if getattr(actor, "controlled_by", "") else None) or action.get("venue")  # (`player_venue`: a place only a player's character is held to)
     if venue and getattr(actor, "controlled_by", "") and scope_for(world, actor, "venue") == "place":  # a player does it where it is done
         kinds = (getattr(world.content, "places", None) or {}).get("kinds", {})
-        if venue in kinds:
+        venues = venue if isinstance(venue, list) else [venue]   # (`player_venue` may name several kinds of place: the Sacred Rite is done at a temple or a lone shrine)
+        if venues[0] in kinds:
             where = world.places.get(actor.place)
-            if where is None or where.kind != venue:
-                return venue
+            if where is None or where.kind not in venues:
+                return venues[0]
     return None
 
 
@@ -185,6 +186,11 @@ def requirements_met(action: dict, actor, world: World, target_id: str | None = 
     if effects.get("hunt"):  # a hunt beyond the gate, in a band of the wild (activities.py)
         from .activities import hunt_refusal
         reason = hunt_refusal(world, world.content, actor, target_id)
+        if reason:
+            return reason
+    if effects.get("sacred_rite"):  # the Sacred Rite (quests.py, T39): a player's character with a System quest that asks for it, at a temple of the goddess it names
+        from . import quests
+        reason = quests.rite_refusal(world, world.content, actor)
         if reason:
             return reason
     if effects.get("pray"):
@@ -713,6 +719,9 @@ def apply_effects(action: dict, actor, target_id: str | None, world: World, rng,
         elif key == "hunt":
             from .activities import start_hunt
             result.update(start_hunt(world, world.content, actor, target_id))
+        elif key == "sacred_rite":
+            from .activities import start_rite
+            result.update(start_rite(world, world.content, actor))
         elif key == "pray":
             from .activities import start_prayer
             result.update(start_prayer(world, world.content, actor))

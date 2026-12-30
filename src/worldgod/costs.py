@@ -214,6 +214,8 @@ def where_of(content, action_id: str) -> str:
     action = content.actions[action_id]
     kinds = (getattr(content, "places", None) or {}).get("kinds", {})
     venue = action.get("player_venue") or action.get("venue")
+    if isinstance(venue, list):   # a player's venue may be any of several kinds of place (the Sacred Rite: a temple or a lone shrine): the first is the one the page files it under
+        venue = venue[0]
     if venue == "desk":  # the guild desk (reclass.py): the page places the row by the player's own settlement (agents.player_menu); this is the best kind
         from .reclass import DESKS
         return next((k for k in DESKS if k in kinds), "here")

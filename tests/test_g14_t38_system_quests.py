@@ -54,13 +54,15 @@ def _told(world, hero, kind="system_quest"):
 
 # --- the shipped content, the content check --------------------------------------------------------------------------------------------------------------
 
-def test_the_shipped_content_has_no_system_quest_and_an_empty_section_is_fine():
+def test_the_shipped_content_has_only_the_holy_champion_quest_and_an_empty_section_is_fine():
     content = load_content(CONTENT_DIR)
-    assert not content.system_quests and quests.problems(content) == []
+    assert set(content.system_quests) == {"holy_champion"} and quests.problems(content) == []   # (T39: it is given only to a character who holds a blessed weapon)
     world, content, hero = _plain_world(level=9)
     before = (list(world.events), dict(world.adv_quests))
     quests.sweep(world, content, world.cycle)
     assert world.adv_quests == {} and (list(world.events), dict(world.adv_quests)) == before
+    content.system_quests = {}
+    assert quests.problems(content) == []
 
 
 def test_problems_catches_a_bad_trigger_a_deposit_and_an_unknown_reward_kind():
@@ -94,6 +96,7 @@ def test_the_system_actions_are_required_only_when_there_are_system_quests():
     content = load_content(CONTENT_DIR)
     for aid in quests.SYSTEM_ACTIONS:
         content.actions.pop(aid)
+    content.system_quests = {}   # (the shipped content has the Holy Champion quest since T39)
     assert quests.problems(content) == []
     content.system_quests = {"ok": _spec()}
     assert len([p for p in quests.problems(content) if "is missing" in p]) == 4
@@ -286,7 +289,7 @@ def test_the_coin_is_minted_through_the_ledger_with_a_system_reason():
 
 def test_a_reward_kind_is_a_table_entry_and_each_one_tells_and_pays_itself(monkeypatch):
     paid = []
-    monkeypatch.setitem(quests.REWARDS, "title", {"words": lambda v: [f"the title {v}"], "pay": lambda world, content, person, quest, v: paid.append(v), "check": lambda content, v: ""})
+    monkeypatch.setitem(quests.REWARDS, "title", {"words": lambda v, quest=None: [f"the title {v}"], "pay": lambda world, content, person, quest, v: paid.append(v), "check": lambda content, v: ""})
     world, content, hero = _world({"t": _spec(reward={"title": "Slayer", "coin": 5})})
     assert quests.problems(content) == []
     _accept(world, content, hero, "t")

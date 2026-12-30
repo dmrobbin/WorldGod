@@ -534,6 +534,8 @@ def interact(player_id: str, action_id: str, target_id, choices: dict | None = N
     with _held():
         seq = inputlog.record_instant(world, intent)
         made = apply_instant(world, content, intent, seq)
+        from . import quests
+        made = list(made) + quests.after_action(world, content, person)   # a quest that fails the moment a relic is sold fails now, so its window is there when they look (quests.py, T39)
         rows = _event_rows(world, made)
         if _state["history"]:  # the log the page shows for the last beat gains what the counter did
             _state["history"][-1]["events"].extend(rows)

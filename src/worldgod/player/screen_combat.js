@@ -65,7 +65,7 @@
   let playTimer = null, paused = false, decision = false, finished = false, skipping = false, seenFirst = false;
   let target = null, pendingAbility = null, logRound = null, endEvent = null, startCycle = -1, decisionKey = '', logOpen = false;   // logOpen: the full fight log is expanded under the Last line
   let ME = null;
-  let pop = null, popPrefs = {tab: 'all', sort: 'rank'};   // the Skills or Items list that is open (screen: the command bar), and the tab and sort the player last chose
+  let pop = null, popPrefs = {tab: 'usable', sort: 'rank'};   // the Skills or Items list that is open (screen: the command bar), and the page and sort the player last chose
   let outroData = null, outroTries = 0;         // the server's conclusion for the fight on screen (`outro`), and how often the page has waited for it
 
   const hasCharacter = () => !!(WG.state && WG.state.character);
@@ -138,7 +138,7 @@
     clearTimeout(playTimer); playTimer = null;
     queue = []; history = []; F = {}; orderKeys = []; acted = new Set(); activeKey = null; round = 0; info = {};
     paused = false; decision = false; finished = false; skipping = false; target = null; pendingAbility = null; logRound = null; endEvent = null; decisionKey = ''; outroData = null;
-    fightNo = no; cursor = -1; closePop(false); popPrefs = {tab: 'all', sort: 'rank'}; logOpen = false;
+    fightNo = no; cursor = -1; closePop(false); popPrefs = {tab: 'usable', sort: 'rank'}; logOpen = false;
     $('foeList').innerHTML = ''; $('sideList').innerHTML = ''; $('combatOrder').innerHTML = ''; $('combatLog').innerHTML = ''; setLast('', ''); drawLogOpen();
     $('combatError').textContent = ''; $('combatCommands').innerHTML = ''; $('combatMsg').textContent = '';
     $('cmdHead').textContent = 'Command'; $('combatRound').textContent = 'Line-up';
@@ -750,17 +750,12 @@
   });
 
   // ---- Skills and Items: a list above the bar -----------------------------------------------------------------------------
-  // Skills: every move the fighter has, split by where it comes from (a monster: its species, its mutations, scrolls; an adventurer: its class, its spells, scrolls) and sorted;
-  // each row says what it would do to the current target. What cannot be used now stays in the list with the engine's reason. What is always on sits at the bottom.
+  // Skills: every move the fighter has, on three pages (Usable now, Can't use now, Passive) and, inside a page, under a heading for where it comes from (an adventurer: each class it was learned
+  // in, the current class first, then Spells, then Scrolls; a monster: its species, each mutation source, then Scrolls), sorted within each heading; each row says what it would do to the
+  // current target. What cannot be used now keeps the engine's reason, on its own page. What is always on is on the Passive page.
   // Items: a potion for each fighter it could help, and the scrolls carried. Nothing here has rules of its own: the server sends the source, the rank and the reasons.
-  const TABS = {
-    monster: [['all', 'All'], ['species', 'Species'], ['mutation', 'Mutations'], ['scroll', 'Scrolls']],
-    human: [['all', 'All'], ['class', 'Class'], ['spell', 'Spells'], ['scroll', 'Scrolls']],
-  };
-  const EMPTY = {
-    monster: {all: 'You know no skills yet.', species: 'Your species gives no skills.', mutation: 'No part you have grown gives a skill yet.', scroll: 'You carry no scrolls. A scroll you pick up shows here and casts once.'},
-    human: {all: 'You know no skills yet.', class: 'Your class gives no skills yet.', spell: 'You know no spells. A class with a Spell book skill can learn them.', scroll: 'You carry no scrolls.'},
-  };
+  const PAGES = [['usable', 'Usable'], ['cant', "Can't use now"], ['passive', 'Passive']];
+  const onPage = (r, id) => id === 'passive' ? r.passive : id === 'cant' ? r.active && r.off : r.active && !r.off;
   const HIGH_RANK = /^(E|D|C|B|A|Advanced|Epic)$/;
   const kindOf = a => a.heal != null ? 'Heal' : a.estimate ? (Object.values(a.estimate).some(x => x && x.lo != null) ? 'Damage' : 'Debuff') : (a.targets || []).length ? 'Support' : '';
   function activeRow(a, i, scroll) {
@@ -790,18 +785,31 @@
   }
   const byRank = (x, y) => y.order - x.order || x.label.localeCompare(y.label);
   const SORTS = {rank: byRank, mana: (x, y) => x.mp - y.mp || byRank(x, y), name: (x, y) => x.label.localeCompare(y.label)};
-  const tabsOf = () => TABS[WG.isMonster() ? 'monster' : 'human'];
-  function popRows() {
-    if (pop.mode === 'items') return itemRows();
-    const all = skillRows(), want = r => popPrefs.tab === 'all' || r.src === popPrefs.tab, f = SORTS[popPrefs.sort] || byRank;
-    const mine = all.filter(want);
-    return mine.filter(r => r.active).sort(f).concat(mine.filter(r => r.passive).sort(f));
+  // The heading a row sits under: its class (an adventurer) or species / mutation source (a monster), Spells, Scrolls; no source known is Other. `first` is the order the headings come in.
+  function groupOf(r) {
+    if (r.src === 'scroll') return {id: 'scroll', label: 'Scrolls', first: 3};
+    if (r.src === 'spell') return {id: 'spell', label: 'Spells', first: 2};
+    if (!r.from) return {id: 'other', label: 'Other', first: 4};
+    const mine = WG.state && WG.state.character && WG.state.character.cls;   // (the server names a class as its title-cased id)
+    return {id: r.src + ':' + r.from, label: r.from, first: r.src === 'mutation' ? 1 : 0, current: r.src === 'class' && !!mine && r.from.toLowerCase().replace(/ /g, '_') === mine};
   }
-  function popRowHtml(r, n) {
+  // The page's rows under their headings, in order: [{label, rows}], and the same rows in one list (what a click's data-n points at).
+  function popGroups(rows, f) {
+    const by = new Map();
+    rows.forEach(r => { const g = groupOf(r); if (!by.has(g.id)) by.set(g.id, Object.assign({rows: [], best: 0}, g)); const x = by.get(g.id); x.rows.push(r); x.best = Math.max(x.best, r.order || 0); });
+    return [...by.values()].sort((a, b) => a.first - b.first || (b.current ? 1 : 0) - (a.current ? 1 : 0) || b.best - a.best || a.label.localeCompare(b.label)).map(g => ({label: g.label, rows: g.rows.sort(f)}));
+  }
+  function popRows() {
+    if (pop.mode === 'items') { pop.groups = null; return itemRows(); }
+    const f = SORTS[popPrefs.sort] || byRank;
+    pop.groups = popGroups(skillRows().filter(r => onPage(r, popPrefs.tab)), f);
+    return pop.groups.reduce((all, g) => all.concat(g.rows), []);
+  }
+  function popRowHtml(r, n, heading) {   // `heading` is the group the row sits under: its source is not said again beside the name
     const chip = r.rank === undefined ? '<span class="cp-rank ico">' + WG.icon(r.icon) + '</span>' :
       '<span class="cp-rank' + (HIGH_RANK.test(r.rank) ? ' hi' : '') + '"' + (r.rank ? ' aria-label="Rank ' + esc(r.rank) + '"' : '') + '>' + esc(r.rank) + '</span>';
     return '<button type="button" class="cp-row' + (r.off ? ' off' : '') + (r.passive ? ' passive' : '') + '" data-n="' + n + '" data-rid="' + esc(r.rid) + '"' + (r.off ? ' aria-disabled="true"' : '') + '>' + chip +
-      '<span class="cp-main"><span><b>' + esc(r.label) + '</b>' + (r.from ? ' <span class="lab">' + esc(r.from) + '</span>' : '') + '</span><small>' + esc(r.text) + '</small></span>' +
+      '<span class="cp-main"><span><b>' + esc(r.label) + '</b>' + (r.from && r.from !== heading ? ' <span class="lab">' + esc(r.from) + '</span>' : '') + '</span><small>' + esc(r.text) + '</small></span>' +
       '<span class="cp-side"><span class="cp-est' + (r.why ? ' bad' : '') + '">' + esc(r.why || r.est) + '</span>' + (r.cost ? '<span class="cp-cost">' + esc(r.cost) + '</span>' : '') + '</span></button>';
   }
   function renderPop() {
@@ -812,22 +820,30 @@
     $('cpTitle').textContent = skills ? 'Skills · on ' + targetName() : 'Items';
     $('cpSortWrap').hidden = !skills; $('cpTabs').hidden = !skills;
     $('cpSort').value = popPrefs.sort;
+    const all = skills ? skillRows() : [], count = id => all.filter(r => onPage(r, id)).length;
     if (skills) {
-      const all = skillRows();
-      $('cpTabs').innerHTML = tabsOf().map(([id, label]) => {
-        const n = all.filter(r => r.active && !r.off && (id === 'all' || r.src === id)).length;
-        return '<button type="button" class="cp-tab" data-tab="' + id + '" aria-pressed="' + (popPrefs.tab === id) + '">' + label + ' ' + n + '</button>';
+      $('cpTabs').innerHTML = PAGES.map(([id, label]) => {
+        const on = popPrefs.tab === id;
+        return '<button type="button" class="cp-tab" role="tab" data-tab="' + id + '" aria-selected="' + on + '" tabindex="' + (on ? 0 : -1) + '">' + label + ' ' + count(id) + '</button>';
       }).join('');
     }
     const longest = pop.rows.reduce((m, r) => Math.max(m, r.rank ? String(r.rank).length : 0), 2);
     $('cpList').style.setProperty('--chipn', longest);
-    $('cpList').innerHTML = pop.rows.length ? pop.rows.map(popRowHtml).join('') : '<p class="cp-empty">' + esc(skills ? EMPTY[kind][popPrefs.tab] || EMPTY[kind].all : 'Nothing to use.') + '</p>';
+    let n = 0;
+    $('cpList').innerHTML = pop.rows.length ? (pop.groups ? pop.groups.map(g => '<h4 class="cmd-group-t cp-group">' + esc(g.label) + '</h4>' + g.rows.map(r => popRowHtml(r, n++, g.label)).join('')).join('') : pop.rows.map((r, i) => popRowHtml(r, i)).join(''))
+      : '<p class="cp-empty">' + esc(skills ? emptyLine(all, count, kind) : 'Nothing to use.') + '</p>';
     const offLine = skills && waitView ? Number(waitView.off_line) || 0 : 0;   // skills of another line are off and not listed (G13): one quiet line says so
     $('cpOff').hidden = !offLine;
     $('cpOff').textContent = offLine ? (offLine === 1 ? '1 skill from another line is off.' : offLine + ' skills from other lines are off.') + ' See Skills (K).' : '';
-    $('cpFoot').textContent = skills ? 'Click a skill to use it on ' + targetName() + ' · Up and Down move · Esc closes' : 'Click an item to use it · Esc closes';
+    $('cpFoot').textContent = !skills ? 'Click an item to use it · Esc closes' : popPrefs.tab === 'cant' ? "These can't be used right now; each says why · Esc closes" : popPrefs.tab === 'passive' ? 'Always on; nothing to click · Esc closes'
+      : 'Click a skill to use it on ' + targetName() + ' · Up and Down move · Esc closes';
     placePop();
     if (focused) { const again = [...$('cpList').querySelectorAll('.cp-row')].find(b => b.dataset.rid === focused); if (again) again.focus({preventScroll: true}); }
+  }
+  function emptyLine(all, count, kind) {
+    if (popPrefs.tab === 'usable') return !all.length ? 'You know no skills yet.' : count('cant') ? "Nothing you can use right now. See Can't use now (" + count('cant') + ').' : 'Nothing you can use right now.';
+    if (popPrefs.tab === 'cant') return 'Nothing is off right now.';
+    return kind === 'monster' ? 'No passive skills, and no part you have grown gives one.' : 'You have no passive skills yet.';
   }
   // Above the bar, level with the button that opened it; if there is no room above, the roomier side (the list scrolls inside).
   function placePop() {
@@ -847,7 +863,8 @@
     if (!decision || acting || pendingAbility || !waitView || waitView.kind !== 'turn') return;
     if (pop && pop.opener) pop.opener.setAttribute('aria-expanded', 'false');
     const opener = document.querySelector('#combatCommands [data-cmd="' + mode + '"]');
-    pop = {mode: mode, opener: opener, rows: []};
+    pop = {mode: mode, opener: opener, rows: [], groups: null};
+    if (mode === 'skills') { const own = skillRows(); if (!own.some(r => onPage(r, popPrefs.tab))) popPrefs.tab = 'usable'; }   // the page last used is empty now: open on Usable
     if (opener) opener.setAttribute('aria-expanded', 'true');
     WG.fxTip.close();
     $('cmdPop').hidden = false; renderPop();
@@ -868,6 +885,14 @@
     popPrefs.tab = b.dataset.tab; renderPop();
     const again = $('cpTabs').querySelector('[data-tab="' + popPrefs.tab + '"]'); if (again) again.focus({preventScroll: true});
   });
+  $('cpTabs').addEventListener('keydown', e => {   // a tablist: Left and Right (and Home, End) move between the pages and open the one they land on
+    const ids = PAGES.map(p => p[0]), at = ids.indexOf(popPrefs.tab);
+    const to = e.key === 'ArrowRight' ? (at + 1) % ids.length : e.key === 'ArrowLeft' ? (at + ids.length - 1) % ids.length : e.key === 'Home' ? 0 : e.key === 'End' ? ids.length - 1 : -1;
+    if (to < 0) return;
+    e.preventDefault(); e.stopPropagation();
+    popPrefs.tab = ids[to]; renderPop();
+    const again = $('cpTabs').querySelector('[data-tab="' + popPrefs.tab + '"]'); if (again) again.focus({preventScroll: true});
+  });
   $('cpList').addEventListener('click', e => {
     const b = e.target.closest('.cp-row'); if (!b || !pop || b.getAttribute('aria-disabled') === 'true' || acting) return;
     const r = pop.rows[Number(b.dataset.n)]; if (!r) return;
@@ -878,7 +903,7 @@
   $('cmdPop').addEventListener('keydown', e => {
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closePop(true); return; }
     if (e.key === 'Tab') {   // Tab out of either end of the list puts it away and puts focus back on the button that opened it (the list is at the end of the page, so focus would otherwise wander off)
-      const f = [...$('cmdPop').querySelectorAll('select, button')].filter(x => x.offsetParent !== null);
+      const f = [...$('cmdPop').querySelectorAll('select, button')].filter(x => x.offsetParent !== null && x.tabIndex >= 0);
       if (f.length && ((!e.shiftKey && document.activeElement === f[f.length - 1]) || (e.shiftKey && document.activeElement === f[0]))) { e.preventDefault(); closePop(true); }
       return;
     }

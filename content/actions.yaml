@@ -1278,6 +1278,20 @@ system_quest_seen:
   risk: 0.0
   effects:
     system_quest: seen
+sacred_rite:                  # a player's Sacred Rite at a temple of the goddess a System quest names (quests.py, T39): an hour on the knees. Only a player with such a quest has it on their menu
+  group: service
+  verb: "Perform the Sacred Rite"
+  help: "Perform the Sacred Rite at a temple of the goddess whose blessed weapon you carry. It takes an hour, and a System quest asks it of you."
+  label: performed the Sacred Rite
+  player_venue: [temple, shrine]
+  time: {kind: timed, beats: 10}
+  tags:
+  - faith
+  gains:
+    wealth: 0.0
+  risk: 0.0
+  effects:
+    sacred_rite: true
 ask_about:                    # a player's way to learn of a place from someone who lives here (lore.py): they name the nearest one you have not heard of
   group: service
   verb: "Ask {target} about the land"

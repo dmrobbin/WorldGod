@@ -69,7 +69,8 @@
     const goals = q.goals.map(g => '<li class="' + (g.done ? 'done' : '') + '"><span class="qb-tick" aria-hidden="true">' + (g.done ? '\u2713' : '') + '</span><span>' + esc(g.text) + '</span><b class="n">' + esc(Math.min(g.have, g.need)) + ' / ' + esc(g.need) + '</b></li>').join('');
     const left = !ended && q.time_left ? esc(q.time_left.label) + ' left' : !ended ? 'No time limit' : esc(q.note ? q.note.charAt(0).toUpperCase() + q.note.slice(1) : '');
     return '<li class="row-plain stack"><span class="t"><span class="row-head">' + (q.source === 'system' ? WG.tag('System', 'sys') + ' ' : '') + '<b>' + esc(q.name) + '</b> ' + (ended ? WG.tag(word, q.status === 'done' ? 'done' : q.status === 'failed' ? 'foe' : 'dim') + (q.source === 'system' && !q.seen ? ' ' + WG.tag('Not read yet', 'sys') : '') : q.ready ? WG.tag('Ready to turn in', 'goal') : '') + '</span>' +
-      '<ul class="qb-goals">' + goals + '</ul><small class="muted">' + esc(q.reward.words.join(' \u00b7 ')) + (left ? ' \u00b7 ' + left : '') + (q.deposit && !ended ? ' \u00b7 deposit ' + esc(WG.trimNumber(q.deposit)) + ' coin' : '') + (q.fine && !ended ? ' \u00b7 fine ' + esc(WG.trimNumber(q.fine)) + ' coin' : '') + '</small>' + giveUp(q) + '</span></li>';
+      (q.source === 'system' && !ended && q.text ? '<small class="muted jq-text">' + esc(q.text) + '</small>' : '') +
+      '<ul class="qb-goals">' + goals + '</ul><small class="muted">' + esc(q.reward.words.join(' \u00b7 ')) + (left ? ' \u00b7 ' + left : '') + (q.source === 'system' && !ended && q.condition_text ? ' \u00b7 ' + esc(q.condition_text.replace(/\.$/, '')) : '') + (q.deposit && !ended ? ' \u00b7 deposit ' + esc(WG.trimNumber(q.deposit)) + ' coin' : '') + (q.fine && !ended ? ' \u00b7 fine ' + esc(WG.trimNumber(q.fine)) + ' coin' : '') + '</small>' + giveUp(q) + '</span></li>';
   }
   function drawQuests() {
     const box = $('journalQuests');

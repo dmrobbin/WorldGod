@@ -585,6 +585,7 @@ class Quest:
     note: str = ""             # why it failed or was given up, in words
     source: str = "guild"      # "guild" (posted on a guild board) or "system" (given by the System straight to a player: quests.py, G14 T38). Plain defaults only: an older save's quest reads them as class attributes
     seen: bool = True          # a System quest assigned with no choice (`mandatory`) is shown to the player until they acknowledge it; a guild quest is always seen
+    bound: dict | None = None  # a System quest whose trigger names a thing (a relic the character holds: quests.BINDERS) records it when it is offered, and the words that name it: {"relic", "piece", "goddess", "goddess_name", "item", "temple", "text"}. None for any other quest (a plain default: an older save's quest reads it as the class's)
 
 
 @dataclass

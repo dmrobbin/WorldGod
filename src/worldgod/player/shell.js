@@ -42,6 +42,7 @@
     // World mode (designers) shows the panel again. Both need a character. The switch itself is in Settings.
     const worldOn = WG.worldMode();
     $('timeBox').hidden = mode !== 'play' || !worldOn;
+    adminSync(mode === 'play' && worldOn);
     if ((mode !== 'play' || !worldOn) && $('auto').checked) { $('auto').checked = false; $('auto').dispatchEvent(new Event('change')); }
     $('worldMode').checked = worldOn;
     // The Actions window is for World mode (the designers' view): adventure mode keeps it out of More.
@@ -593,6 +594,42 @@
     const j = await WG.post('/api/session/mode', {mode: want});
     if (!j.ok) { $('worldMode').checked = !$('worldMode').checked; WG.toast('Mode not changed', j.error, 'err'); return; }
     WG.toast('World mode ' + (want === 'world' ? 'on' : 'off'), want === 'world' ? 'The world panel is back: time passes when you ask it to.' : 'The world waits for the player again.');
+    await WG.refresh();
+  });
+  // ---- Admin (World mode only): put a blessed weapon in the character's pack, to try the quest that follows it ------------------------------------------
+  // The list is the content's relics (GET /api/admin/relics), read once the panel is shown; the giving is POST /api/admin/relic, which says why when it cannot.
+  // The Holy Champion offer follows at the next beat (the System's sweep gives it): the panel says so, and "Advance a beat" is right above.
+  let adminRelics = null, adminLoading = false;
+  function adminSync(shown) {
+    const box = $('adminBox');
+    const name = WG.state && WG.state.character && WG.state.character.name;
+    box.hidden = !shown || !name;   // (hidden outright in adventure mode, and with no character to give to)
+    if (box.hidden) return;
+    $('adminGive').textContent = 'Give to ' + name;
+    if (adminRelics || adminLoading) return;
+    adminLoading = true;
+    WG.get('/api/admin/relics').then(j => {
+      adminLoading = false;
+      if (!j.ok) { $('adminMsg').textContent = j.error; $('adminMsg').className = 'msg bad'; return; }
+      adminRelics = j.relics;
+      const keep = $('adminRelic').value;
+      $('adminRelic').innerHTML = adminRelics.map(r => '<option value="' + esc(r.id) + '">' + esc(r.name + ' \u2014 ' + r.type + ', ' + r.goddess) + '</option>').join('');
+      if (keep) $('adminRelic').value = keep;
+      $('adminGive').disabled = !adminRelics.length;
+      if (!adminRelics.length) { $('adminMsg').textContent = 'This content has no blessed weapons.'; $('adminMsg').className = 'msg'; }
+    }).catch(() => { adminLoading = false; });
+  }
+  $('adminGive').addEventListener('click', async () => {
+    const id = $('adminRelic').value, relic = (adminRelics || []).find(r => r.id === id);
+    if (!relic) return;
+    $('adminGive').disabled = true;
+    const j = await WG.post('/api/admin/relic', {player: WG.PLAYER, relic: id});
+    $('adminGive').disabled = false;
+    if (!j.ok) { $('adminMsg').textContent = j.error; $('adminMsg').className = 'msg bad'; WG.toast('Not given', j.error, 'err'); return; }
+    $('adminMsg').textContent = relic.name + ' is in the pack. The Holy Champion offer comes at the next beat.';
+    $('adminMsg').className = 'msg good';
+    WG.toast(relic.name + ' put in your pack', 'The Holy Champion offer comes at the next beat: advance one.');
+    adminRelics = null;   // (the list says which are in the world: read it again)
     await WG.refresh();
   });
   let autoTimer = null;

@@ -24,7 +24,7 @@ from .model import World
 
 ROOT = Path(__file__).resolve().parents[2]
 SAVES_DIR = ROOT / "saves"
-FORMAT_VERSION = 15   # 15: System quests (T38: the carried content gets config quests max_active, the System quest actions and the System quests of the current content; a quest has a `source` and `seen`, read as class defaults from an older save); 14: the guild board's quests (T37: the world has an empty `adv_quests` store, and the carried content gets config quests and the quest list); 13: the class trees (G14: the carried content gets the new classes, skills, spells, abilities, actions and monster lines, and every person is moved to them; docs/CLASS_TREES_G14.md section 7); 12: the Proving Halls (the carried content gets config halls, the B and A labyrinth themes and the Halls' door as a kind of place; every person has a `halls` record, empty unless an adventurer went in); 11: the Depths and Evolve (the carried content gets config depths, the labyrinth themes and the player-monster section; every person has a `depths` record, empty unless a monster began below); 10: the shop (the carried content gets the shop's numbers and its actions, so a counter can sell and take orders); 9: gear families and types (the carried content gets gear.yaml and its types, so a recipe for a family can be made); 8: frost is ice (every id and word of the element, in the world and in the content it carries); 7: the weekly clock and CPU commitments (the larder, the hunger record, the once-a-window caps); 6: wild creatures are named for the monster line stages they are (wild.yaml ids and labels; the great worm is gone); 5: the character's kept log and where they last saw each person (story, seen); 4: the wild record (how far each wild line has grown); 2: the location model (sites, places, features, graves, the new fields on people); 3: what a character knows (known zones, bestiary, news heard)
+FORMAT_VERSION = 16   # 16: the Holy Champion quest (T39: the carried content gets the Sacred Rite action and any System quest of the current content it lacks; a quest may carry `bound`, read as None from an older save); 15: System quests (T38: the carried content gets config quests max_active, the System quest actions and the System quests of the current content; a quest has a `source` and `seen`, read as class defaults from an older save); 14: the guild board's quests (T37: the world has an empty `adv_quests` store, and the carried content gets config quests and the quest list); 13: the class trees (G14: the carried content gets the new classes, skills, spells, abilities, actions and monster lines, and every person is moved to them; docs/CLASS_TREES_G14.md section 7); 12: the Proving Halls (the carried content gets config halls, the B and A labyrinth themes and the Halls' door as a kind of place; every person has a `halls` record, empty unless an adventurer went in); 11: the Depths and Evolve (the carried content gets config depths, the labyrinth themes and the player-monster section; every person has a `depths` record, empty unless a monster began below); 10: the shop (the carried content gets the shop's numbers and its actions, so a counter can sell and take orders); 9: gear families and types (the carried content gets gear.yaml and its types, so a recipe for a family can be made); 8: frost is ice (every id and word of the element, in the world and in the content it carries); 7: the weekly clock and CPU commitments (the larder, the hunger record, the once-a-window caps); 6: wild creatures are named for the monster line stages they are (wild.yaml ids and labels; the great worm is gone); 5: the character's kept log and where they last saw each person (story, seen); 4: the wild record (how far each wild line has grown); 2: the location model (sites, places, features, graves, the new fields on people); 3: what a character knows (known zones, bestiary, news heard)
 OLDEST_FORMAT = 1
 
 # Config sections a format 2 world reads. A migration copies one into an old world's settings only if the content it was
@@ -108,7 +108,7 @@ def save(world: World, name: str, *, trim: bool = False, compress: bool = False)
 # MIGRATIONS[n] is the list of steps that bring a world from format n to n + 1, run in order. A step is
 # step(world, content) -> None, where content is the current content or None. Later tasks add steps to the end of a list.
 
-MIGRATIONS: dict[int, list] = {1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 7: [], 8: [], 9: [], 10: [], 11: [], 12: [], 13: [], 14: []}
+MIGRATIONS: dict[int, list] = {1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 7: [], 8: [], 9: [], 10: [], 11: [], 12: [], 13: [], 14: [], 15: []}
 
 
 def _step(from_format: int):
@@ -297,6 +297,24 @@ def _adopt_system_quests(world: World, content) -> None:
     for aid in ("system_quest_accept", "system_quest_decline", "system_quest_abandon", "system_quest_seen"):
         if aid in getattr(content, "actions", {}) and aid not in mine.actions:
             mine.actions[aid] = copy.deepcopy(content.actions[aid])
+
+
+# --- format 16: the Holy Champion quest (T39) ---------------------------------------------------------------------------------------------------------------------
+
+@_step(15)
+def _adopt_holy_champion(world: World, content) -> None:
+    """The Sacred Rite (quests.py): the carried content gets the action and every System quest of the current content it does not have yet (by id; its own are not touched). A quest taken before is
+    not bound to anything (`bound` reads as None). A world with no current content keeps to what it has."""
+    if content is None:
+        return
+    mine = world.content
+    if "sacred_rite" in getattr(content, "actions", {}) and "sacred_rite" not in mine.actions:
+        mine.actions["sacred_rite"] = copy.deepcopy(content.actions["sacred_rite"])
+    if getattr(content, "system_quests", None):
+        if getattr(mine, "system_quests", None) is None:
+            mine.system_quests = {}
+        for qid, spec in content.system_quests.items():
+            mine.system_quests.setdefault(qid, copy.deepcopy(spec))
 
 
 def migrate(world: World, from_format: int, content=None) -> World:

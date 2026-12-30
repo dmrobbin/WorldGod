@@ -32,7 +32,8 @@
       '<p class="lv-who"><b>' + esc(q.name) + '</b>' + esc(q.waiting > 1 ? ' \u00b7 ' + (q.waiting - 1) + ' more waiting' : '') + '</p>' +
     '</div>' +
     '<h3 class="lab">Goals</h3>' + goalsHtml(q) +
-    (done ? '<h3 class="lab">Rewards received</h3>' + got + (q.handed && q.handed.length ? '<p class="muted sq-line">Handed over: ' + esc(q.handed.join(', ')) + '</p>' : '')
+    (done ? '<h3 class="lab">Rewards received</h3>' + got + (q.handed && q.handed.length ? '<p class="muted sq-line">Handed over: ' + esc(q.handed.join(', ')) + '</p>' : '') +
+            (q.lines && q.lines.length ? q.lines.map(l => '<p class="sq-said">' + esc(l) + '</p>').join('') : '')
           : '<h3 class="lab">What happened</h3><p><b>' + esc(q.why || 'It ended.') + '.</b></p>' +
             (q.fine_paid ? '<p class="qb-warn sq-line">A fine of ' + esc(money(q.fine_paid)) + ' coin was taken from your purse.</p>' : '<p class="muted sq-line">No fine was taken.</p>')) +
     (note ? '<p class="tw-short" role="alert">' + esc(note) + '</p>' : '');
@@ -49,7 +50,7 @@
     '</div>' +
     (q.text ? '<p>' + esc(q.text) + '</p>' : '') +
     '<h3 class="lab">Goals</h3>' + goalsHtml(q) +
-    '<h3 class="lab">Reward</h3><p><b>' + esc(q.reward.words.length ? q.reward.words.join(' \u00b7 ') : 'None') + '</b></p>' +
+    '<h3 class="lab">Reward</h3>' + (q.reward.words.length ? '<ul class="sq-got" aria-label="Reward">' + q.reward.words.map(w => '<li><b>' + esc(w) + '</b></li>').join('') + '</ul>' : '<p><b>None</b></p>') +
     (q.limit_text ? '<p class="muted sq-line">' + esc(q.limit_text) + '</p>' : '') +
     (q.condition_text ? '<p class="muted sq-line">' + esc(q.condition_text) + '</p>' : '') +
     (q.penalty_text ? '<p class="qb-warn sq-line">' + esc(q.penalty_text) + '</p>' : '') +

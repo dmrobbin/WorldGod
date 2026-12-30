@@ -564,6 +564,8 @@ def _apply_action(intent: Intent, world: World, content, rng, n: int) -> bool:
             text += f". {result['hunt_warning']}"
     if result.get("pray_until"):
         text += f", until {result['pray_until']}"
+    if result.get("rite_until"):
+        text += f", until {result['rite_until']}"
     if result.get("rest_until"):
         text += f", until {result['rest_until']}"
     if result.get("treat_until"):

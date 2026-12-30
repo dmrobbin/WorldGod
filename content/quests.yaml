@@ -18,10 +18,18 @@
 #                   level_at_least: N          rank_at_least: F..A        class_is: a class id       signed_on: true|false
 #                   day_at_least: N (day 1 is the first)                  quest_done: a system quest id (this one must be done first)
 #                   dungeons_cleared_at_least: N (counted from the rank climbed and the clears since)
+#                   holds_relic: true|a relic id (the character owns a blessed weapon, worn, in the pack or with a crafter)   unsworn: true (no oath sworn yet)
+#                 holds_relic also BINDS the quest: it is given once for each relic held (apart from the others, once ever for each relic), and the quest records the piece, the relic and its
+#                 goddess when it is offered. The text may then say {item} (the weapon's name), {goddess} (her name) and {temple} (the nearest temple of hers, by name): they are filled in when
+#                 it is offered and kept, so the words never change. A quest that is not bound has no braces in its text. At most one trigger can bind
 #                 (a new kind of trigger is one function and one check in quests.CHECKS)
-#   goals         as above: kill, clear, deliver, reach. A delivery is counted from the pack and taken when the goals are all met
-#   reward        {coin?, xp?, item?: {material: n}}, at least one. The coin is MINTED by the System (it is not paid from a purse); a new kind of reward is one entry in quests.REWARDS
-#   fail          {deadline_beats?, condition?: wiped}, as above; the clock starts when it is accepted (or at once when mandatory)
+#   goals         as above: kill, clear, deliver, reach. A delivery is counted from the pack and taken when the goals are all met. A System quest may also have
+#                   perform  {action: an action id, at: temple_of_bound_goddess}   done when the character finishes that action at a temple of the goddess the quest is bound to
+#                 (the Sacred Rite, `sacred_rite`, is the action: it is on a player's menu only while a quest asks it of them, and is done at a temple or a lone shrine of hers)
+#   reward        {coin?, xp?, item?: {material: n}, swear?: true}, at least one. The coin is MINTED by the System (it is not paid from a purse); `swear` makes the character swear themselves to
+#                 the goddess the quest is bound to (sacred.swear) and shows what it says on the completion window; a new kind of reward is one entry in quests.REWARDS
+#   fail          {deadline_beats?, condition?: wiped | lost_relic}, as above; the clock starts when it is accepted (or at once when mandatory). lost_relic (a bound quest): the character no longer
+#                 owns the piece it was bound to (sold, dropped on a fall, taken, destroyed; a piece held by a crafter for work is still theirs). It is failed at once, with the reason "you no longer hold <item>"
 #   penalty       {coin?: a fine}: taken from the purse on failing or giving up, at most what the character carries. No deposit: a System quest holds nothing back
 #   mandatory     true: it is assigned with no Decline and no Give up, and the player acknowledges the notice. false (the default): the player Accepts or Declines (free; it never comes again)
 #   repeat_beats  after it ends (done, failed or given up) the System gives it again once this many beats have passed and `when` still holds. Without it, a character gets it once ever
@@ -102,5 +110,12 @@ quests:
     fail: {deadline_beats: 1200}
     penalty: {deposit: 25}
 
-# The System's quests (quests.py; see HOW TO WRITE A SYSTEM QUEST above). None yet.
-system: {}
+# The System's quests (quests.py; see HOW TO WRITE A SYSTEM QUEST above).
+system:
+  holy_champion:        # a blessed weapon is the first step to the Sacred Armsman (sacred.py): swear at a temple of the goddess who made it
+    name: Holy Champion
+    text: "You have acquired {item}, a weapon blessed by {goddess}. To unlock its true power, travel to a temple of {goddess} and swear yourself to her."
+    when: [{holds_relic: true}, {unsworn: true}]
+    goals: [{kind: perform, action: sacred_rite, at: temple_of_bound_goddess, need: 1}]
+    reward: {swear: true}
+    fail: {condition: lost_relic}

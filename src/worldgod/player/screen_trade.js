@@ -16,6 +16,7 @@
   let qty = {buy: {}, sell: {}};   // quantity by line key, in the basket
   let note = {text: '', kind: ''}; // what the last Confirm said
   let seq = 0, busy = false;
+  let asking = false;      // the Sell button was pressed with a piece in the basket that a System quest depends on: the basket asks once more before it sells it
   let shown = null;        // the key of the line whose details are on the right
   const details = {};      // details already fetched, by key
   let hoverTimer = 0;
@@ -32,7 +33,8 @@
     const sell = lines('sell').filter(l => (qty.sell[l.key] || 0) > EPS).map(l => ({line: l, n: qty.sell[l.key], coin: qty.sell[l.key] * l.unit}));
     const buy = lines('buy').filter(l => (qty.buy[l.key] || 0) > EPS).map(l => ({line: l, n: qty.buy[l.key], coin: qty.buy[l.key] * l.price}));
     const got = sell.reduce((s, r) => s + r.coin, 0), paid = buy.reduce((s, r) => s + r.coin, 0);
-    return {sell: sell, buy: buy, got: got, paid: paid, after: data.coin + got - paid, count: sell.length + buy.length};
+    const warn = [...new Set(sell.map(r => r.line.quest_warning).filter(Boolean))];   // "Selling Lumenveil fails Holy Champion": what the engine says a sale would cost (quests.sale_warning)
+    return {sell: sell, buy: buy, got: got, paid: paid, after: data.coin + got - paid, count: sell.length + buy.length, warn: warn};
   }
   function summary(b) {
     const buyN = b.buy.reduce((s, r) => s + r.n, 0), sellN = b.sell.reduce((s, r) => s + r.n, 0);
@@ -90,7 +92,7 @@
     return '<li class="tw-row' + (off ? ' off' : '') + (n ? ' in' : '') + '" data-key="' + esc(l.key) + '">' +
       '<button type="button" class="tw-name" data-pick="' + esc(l.key) + '" data-kind="' + kind + '" data-fkey="nm-' + esc(l.key) + '" aria-describedby="trDetail">' +
       '<b>' + esc(l.name) + '</b><small>' + esc(bits(l, kind).join(' \u00b7 ')) + (kind === 'buy' && l.bonus ? ' \u00b7 ' + esc(bonusText(l.bonus)) : '') + '</small>' +
-      (l.reason ? '<small class="reason">' + esc(l.reason.charAt(0).toUpperCase() + l.reason.slice(1)) + '</small>' : '') + '</button>' +
+      (l.reason ? '<small class="reason">' + esc(l.reason.charAt(0).toUpperCase() + l.reason.slice(1)) + '</small>' : l.quest_warning ? '<small class="tw-quest">' + esc(l.quest_warning) + '</small>' : '') + '</button>' +
       '<span class="tw-price"><span class="pr"><b>' + esc(money(price)) + '</b> <span class="muted">coin' + (kind === 'sell' && !l.gear ? ' each' : '') + '</span></span>' +
       (l.tax ? '<small class="muted">' + esc(money(l.tax)) + ' of it tax</small>' : '') + (stock && !off ? '<small class="muted">' + esc(stock) + '</small>' : '') + '</span>' +
       (stepper(kind, l) || '<span></span>') + '</li>';
@@ -119,8 +121,9 @@
       '<dl class="tw-sum"><dt>In hand</dt><dd>' + esc(money(data.coin)) + '</dd>' +
       (b.count ? '<dt>' + (b.paid - b.got > 0.005 ? 'You pay' : b.paid - b.got < -0.005 ? 'You receive' : 'Net') + '</dt><dd>' + esc(money(Math.abs(b.paid - b.got))) + '</dd><dt>After</dt><dd class="' + (short ? 'down' : '') + '">' + esc(money(b.after)) + '</dd>' : '') + '</dl>' +
       (short ? '<p class="tw-short" id="trShort" role="alert">You are short by ' + esc(coinWords(-b.after)) + '. Sell something or take a line out.</p>' : '') +
-      '<div class="tw-acts"><button type="button" class="btn primary" id="trConfirm" data-fkey="tw-confirm"' + (b.count && !short && !busy ? '' : ' disabled') + (short ? ' aria-describedby="trShort"' : '') + '>' + esc(label) + '</button>' +
-      '<button type="button" class="btn quiet sm" id="trClear" data-fkey="tw-clear"' + (b.count ? '' : ' disabled') + '>Clear the basket</button></div>' +
+      (b.warn.length ? '<div class="tw-ask" id="trAsk" role="alert">' + b.warn.map(w => '<p><b>' + esc(w) + '.</b></p>').join('') + (asking ? '<p>Sell it anyway?</p><div class="tw-acts"><button type="button" class="btn" id="trKeep" data-fkey="tw-keep">Keep it</button><button type="button" class="btn primary" id="trSellAnyway" data-fkey="tw-anyway">Sell anyway</button></div>' : '') + '</div>' : '') +
+      (asking && b.warn.length ? '' : '<div class="tw-acts"><button type="button" class="btn primary" id="trConfirm" data-fkey="tw-confirm"' + (b.count && !short && !busy ? '' : ' disabled') + (short ? ' aria-describedby="trShort"' : '') + '>' + esc(label) + '</button>' +
+      '<button type="button" class="btn quiet sm" id="trClear" data-fkey="tw-clear"' + (b.count ? '' : ' disabled') + '>Clear the basket</button></div>') +
       '<p class="tw-time muted">' + esc(data.time && data.time.beats > 0 ? 'Takes ' + (data.time.label || data.time.beats + ' beats') + '.' : 'Takes no time. What you sell is settled first, so it can pay for what you buy.') + '</p>' +
       '</div>';
   }
@@ -175,6 +178,7 @@
   }
   function draw() {
     const box = $('trade');
+    if (data && !basket().warn.length) asking = false;
     if (failure) { box.innerHTML = '<div class="window-body">' + WG.empty('This counter could not be read', failure) + '<p><button type="button" class="btn sm" data-retry>Try again</button></p></div>'; return; }
     if (!data) { box.innerHTML = '<div class="window-body"><p class="hint">Loading...</p></div>'; return; }
     if (data.refusal) {
@@ -235,6 +239,7 @@
     if (busy || !data) return;
     const b = basket();
     if (!b.count || b.after < -0.005) return;
+    asking = false;
     busy = true;
     const sent = {sell: b.sell.map(r => ({item: r.line.item, qty: r.n})), buy: b.buy.map(r => ({key: r.line.key, qty: r.n}))};
     redraw();
@@ -271,7 +276,16 @@
       return;
     }
     if (t.id === 'trClear') { qty = {buy: {}, sell: {}}; note = {text: '', kind: ''}; redraw(); const c = document.querySelector('#trade .tw-name'); if (c) c.focus({preventScroll: true}); return; }
-    if (t.id === 'trConfirm') confirm();
+    if (t.id === 'trConfirm') {
+      if (basket().warn.length && !asking) { asking = true; redraw(); const a = $('trKeep'); if (a) a.focus({preventScroll: true}); return; }   // a sale that fails a quest asks once more
+      confirm();
+    }
+    if (t.id === 'trSellAnyway') { asking = false; confirm(); }
+    if (t.id === 'trKeep') {   // the pieces a quest depends on come out of the basket
+      lines('sell').filter(l => l.quest_warning).forEach(l => setQty('sell', l.key, 0));
+      asking = false; redraw();
+      const c = document.querySelector('#trade .tw-name'); if (c) c.focus({preventScroll: true});
+    }
   });
   box.addEventListener('change', e => {
     const input = e.target.closest('input[data-qty]');

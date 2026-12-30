@@ -64,8 +64,16 @@ def test_the_skills_list_is_grouped_sorted_and_keeps_what_cannot_be_used():
     js = _src("screen_combat.js")
     for part in ("rank_order", "Rank ' + esc(r.rank)", "a.source", "v.passives", "'Always on'", "r.why", "closePop(true)", "aria-haspopup=\"dialog\"", "mana:", "name:"):
         assert part in js, part
-    for tab in ("'Species'", "'Mutations'", "'Class'", "'Spells'", "'Scrolls'"):
-        assert tab in js, tab
+    # T40: three pages (Usable now, Can't use now, Passive) in place of the source tabs, and under each page a heading for where a row comes from
+    for part in ("['usable', 'Usable']", "['cant', \"Can't use now\"]", "['passive', 'Passive']", "label: 'Spells'", "label: 'Scrolls'", "label: 'Other'", "class=\"cmd-group-t cp-group\"", "role=\"tab\""):
+        assert part in js, part
+    for gone in ("'Species'", "'Mutations'", "[['all', 'All']"):
+        assert gone not in js, gone
+    assert 'role="tablist"' in _src("index.html") and 'aria-selected="true"' in _src("player.css")
+    # a row does not repeat its source beside the name when it sits under that heading, and the footer fits the page
+    assert "r.from && r.from !== heading" in js and "popRowHtml(r, n++, g.label)" in js
+    assert "These can't be used right now; each says why \u00b7 Esc closes" in js.replace("\u00b7", "\u00b7") or "These can't be used right now; each says why · Esc closes" in js
+    assert "Always on; nothing to click · Esc closes" in js and "Click a skill to use it on ' + targetName() + ' · Up and Down move · Esc closes" in js
 
 
 def test_damage_and_healing_are_whole_numbers():

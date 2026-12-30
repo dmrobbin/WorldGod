@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import copy
 
-from . import counter, economy, equipment, gear, lore, potions, shop, spellbooks, travel
+from . import counter, economy, equipment, gear, lore, potions, quests, shop, spellbooks, travel
 from .money import coins
 from .rules import coin_of
 
@@ -205,7 +205,8 @@ def _gear_sell_lines(world, content, person, spec: dict) -> list:
         reason = counter.gear_sale_refusal(world, content, person, item.id, kinds, spec["label"], _kind_words(content, kinds))
         out.append({"key": f"piece:{item.id}", "item": f"piece:{item.id}", "name": row["name"], "kind": row["family_label"] or (row["weight_label"] + " armour").strip(), "gear": True,
                     "worn": bool(row["worn"]), "slot": item.slot, "have": 1.0, "unit": counter.gear_unit(world, content, person, item), "max": 0 if reason else 1, "whole": True,
-                    "reason": reason, "partial": False, "grade": row["grade"], "material": row["material"], "bonus": row["bonus"], "trait": row["trait"], "hands": row["hands"]})
+                    "reason": reason, "partial": False, "grade": row["grade"], "material": row["material"], "bonus": row["bonus"], "trait": row["trait"], "hands": row["hands"],
+                    "quest_warning": quests.sale_warning(world, content, person, item)})   # a System quest that fails if this piece is sold says so (the page asks before it sells)
     return out
 
 

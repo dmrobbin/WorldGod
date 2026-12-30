@@ -85,7 +85,7 @@ def test_a_spell_the_caster_cannot_cast_is_listed_greyed_and_marked_a_spell():
 
 def test_the_fight_screen_lists_spells_and_scrolls_in_the_skills_list_and_has_two_rows():
     js = _src("screen_combat.js")
-    for part in ("['spell', 'Spells']", "'Scroll of ' + a.label", "kind: 'scroll'", "(v.scrolls || [])", "row-label", "f.row === 'back'", "has-rows"):
+    for part in ("label: 'Spells'", "'Scroll of ' + a.label", "kind: 'scroll'", "(v.scrolls || [])", "row-label", "f.row === 'back'", "has-rows"):
         assert part in js, part
     css = _src("player.css")
     assert ".cmd-pop {" in css and "ul.fx-cards.has-rows" in css

@@ -854,6 +854,12 @@
           <label class="check"><input id="cadence" type="number" min="1" max="600" value="5" style="width:5.5em" aria-label="Seconds between beats"> seconds</label>
         </div>
         <p id="cycleMsg" class="msg" role="status" aria-live="polite"></p>
+        <div id="adminBox" class="admin-box" hidden>
+          <h3 class="lab">Admin</h3>
+          <label class="field"><span>Blessed weapon</span><select id="adminRelic"></select></label>
+          <button id="adminGive" type="button" class="btn sm">Give</button>
+          <p id="adminMsg" class="msg" role="status" aria-live="polite"></p>
+        </div>
       </div>
     </div></section>
   </div>
@@ -951,7 +957,7 @@
     </label>
     <button type="button" class="cp-x" id="cpClose" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button>
   </div>
-  <div class="cp-tabs" id="cpTabs" role="group" aria-label="Source"></div>
+  <div class="cp-tabs" id="cpTabs" role="tablist" aria-label="Skills page"></div>
   <div class="cp-list" id="cpList"></div>
   <p class="cp-off" id="cpOff" hidden></p>
   <p class="cp-foot" id="cpFoot"></p>
