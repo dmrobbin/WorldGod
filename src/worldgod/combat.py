@@ -439,7 +439,7 @@ def combatant_of_person(world, person, side: str = "party") -> Combatant:
         status_resist={**{s: fx(world, person, f"{s}_resist") for s in STATUSES if s not in ("poison", "blind") and fx(world, person, f"{s}_resist") > 0},
                        **({"stun": 1.0, "act_later": 1.0} if arcane_effects(world, person).get("steadfast") else {"act_later": 1.0} if arcane_effects(world, person).get("no_delay") else {}), **({"fear": 1.0} if arcane_effects(world, person).get("no_fear") else {})},   # Steadfast: it cannot be stunned or made to act later (the Dreadnought's Iron Colossus: only the latter)
         lifesteal=fx(world, person, "lifesteal"),
-        on_hit={s: fx(world, person, f"{s}_on_hit") for s in STATUSES if fx(world, person, f"{s}_on_hit") > 0},
+        on_hit={s: fx(world, person, f"{s}_on_hit") for s in STATUSES if s != "poison" and fx(world, person, f"{s}_on_hit") > 0},   # poison: its own venom roll below, so it is rolled once
         on_struck={s: fx(world, person, f"{s}_on_struck") for s in STATUSES if fx(world, person, f"{s}_on_struck") > 0},
         when_struck={s: fx(world, person, f"{s}_when_struck") for s in STATUSES if fx(world, person, f"{s}_when_struck") > 0},
         dodge=passive_total(world, person, "dodge") + gear_effect(world, person, "dodge") + weight_penalty(world, person)[0],
@@ -466,7 +466,7 @@ def combatant_of_person(world, person, side: str = "party") -> Combatant:
         twin_cast=arcane.get("twin_cast", 0.0), imbue_bonus=arcane.get("imbue_bonus", 0.0), spellstrike=arcane.get("spellstrike", 0.0), weaving=int(arcane.get("weaving", 0)),
         pierce={t: arcane[f"{t}_pierce"] for t in DAMAGE_TYPES if arcane.get(f"{t}_pierce")},
         ally_block=passive_total(world, person, "block_ally"),
-        poison_on_hit=gear_effect(world, person, "poison_on_hit"),
+        poison_on_hit=fx(world, person, "poison_on_hit"),   # worn gear and switched-on passives, once (not also in on_hit above)
         poison_retaliation=gear_effect(world, person, "poison_retaliation"),
         poison_resist=gear_effect(world, person, "poison_resist"),
         fire_resist=gear_effect(world, person, "fire_resist"),

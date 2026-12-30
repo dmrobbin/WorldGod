@@ -149,3 +149,16 @@ def test_a_venomous_weapon_poisons_on_hit_in_combat(content):
     item.slot = "right_hand"
     combat = combatant_of_person(world, client)
     assert combat.poison_on_hit > 0
+
+
+def test_gear_poison_is_rolled_once_by_the_venom_roll_not_also_as_a_generic_on_hit(content):
+    """A blowgun's "20% chance to poison" is 20%: its poison_on_hit goes to the fighter's venom roll only, not also to the on_hit statuses (which would roll it again)."""
+    world, enchanter, client, item = setup(content)
+    for g in list(world.gear.values()):
+        if g.owner == client.id and g.slot == "right_hand":
+            g.stowed = True
+    blowgun = make_item(world, client.region, "blowgun", "iron", "D", owner=client.id)
+    blowgun.stowed = False
+    combat = combatant_of_person(world, client)
+    assert combat.poison_on_hit == pytest.approx(0.2)
+    assert "poison" not in combat.on_hit
