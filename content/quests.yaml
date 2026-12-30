@@ -115,7 +115,7 @@ quests:
 system:
   holy_champion:        # a blessed weapon is the first step to the Sacred Armsman (sacred.py): swear at a temple of the goddess who made it
     name: Holy Champion
-    text: "You have acquired {item}, a weapon blessed by {goddess}. To unlock its true power, travel to a temple of {goddess} and perform the Sacred Rite. The rite opens her trial: two fights, a rest, and her warden. Pass it and you swear yourself to her. If she casts you out, you may try again a day later."
+    text: "You have acquired {item}, a weapon blessed by {goddess}. To unlock its true power, travel to a temple of {goddess} and perform the Sacred Rite."
     when: [{holds_relic: true}, {unsworn: true}]
     goals: [{kind: perform, action: sacred_rite, at: temple_of_bound_goddess, need: 1}, {kind: trial, need: 1}]
     reward: {swear: true}

@@ -1109,6 +1109,8 @@ details.sec > summary:focus-visible { outline: 2px solid var(--accent); outline-
 /* Rows of text that stack: a title, then its notes (the journal, the pack, the orders, the conditions). */
 .row-plain.stack > .t { display: grid; gap: 2px; min-width: 0; }
 .row-plain.stack > .t > small:not(.reason) { color: var(--muted); font-size: var(--fs-small); overflow-wrap: anywhere; }
+/* Party member rows: a long name or facts line is cut to one line; the title tooltip shows the rest. */
+.party-member .pm-name, .party-member .pm-trunc { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .row-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); min-width: 0; }
 .row-head b { overflow-wrap: anywhere; }
 /* The Now / New / Change table on the compare card (Equipment). */
@@ -1921,11 +1923,13 @@ html[data-input="pointer"] .panel-head strong:focus { outline: none; }
 #view-combat .fx-cards .unit-btn { gap: var(--s1); padding: var(--s3) var(--s4); }
 #view-combat .fx-cards .unit.can-target:hover { background: rgba(255, 125, 134, 0.1); }
 #view-combat .fx-cards .unit .top { align-items: center; flex-wrap: nowrap; gap: var(--s2); }
-#view-combat .fx-cards .unit .top b { font-size: var(--fs-title); min-width: 0; }
-#view-combat .fx-cards .unit .tags { margin-left: auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--s1); }
+#view-combat .fx-cards .unit .top b { font-size: var(--fs-title); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#view-combat .fx-cards .unit .tags { margin-left: auto; display: flex; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; gap: var(--s1); }
 #view-combat .fx-cards .unit.side-foes .tag.foe { background: var(--danger); border-color: var(--danger); color: var(--danger-ink); font-weight: 800; }
-#view-combat .fx-cards .unit .sub { display: flex; flex-wrap: wrap; gap: 0 var(--s1); font: 600 var(--fs-label) var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-#view-combat .fx-cards .unit .sub .ln, #view-combat .fx-cards .unit .sub .lv { font: inherit; letter-spacing: inherit; }
+#view-combat .fx-cards .unit .sub { display: flex; flex-wrap: nowrap; min-width: 0; gap: 0 var(--s1); font: 600 var(--fs-label) var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+#view-combat .fx-cards .unit .sub .ln, #view-combat .fx-cards .unit .sub .lv { font: inherit; letter-spacing: inherit; white-space: nowrap; }
+#view-combat .fx-cards .unit .sub .ln { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#view-combat .fx-cards .unit .sub .lv { flex-shrink: 0; }
 #view-combat .fx-cards .unit .sub .ln:not([hidden])::after { content: " ·"; }
 #view-combat .fx-cards .unit .float-layer { position: absolute; right: 10px; top: 34px; left: auto; min-height: 0; justify-content: flex-end; z-index: 3; }
 #view-combat .seg.c20 { height: 8px; clip-path: none; background: repeating-linear-gradient(90deg, var(--track) 0 calc(5% - 2px), transparent calc(5% - 2px) 5%); }
@@ -1935,7 +1939,7 @@ html[data-input="pointer"] .panel-head strong:focus { outline: none; }
 #view-combat .fx-next { display: flex; }
 #view-combat .fx-next:empty { display: none; }
 #view-combat .fx-next .fx-intent { align-self: flex-start; }
-#view-combat .fx-cards .unit .pstate { font-size: var(--fs-small); color: var(--muted); }
+#view-combat .fx-cards .unit .pstate { font-size: var(--fs-small); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #view-combat .fx-cards .unit .pstate + .fx-chips:not(:empty) { margin-top: var(--s1); }
 /* T30: an ally's card says what it is (class or stage, level, rank), its hit points and mana as figures and bars, and the numbers it fights with now */
 #view-combat ul#sideList { grid-template-columns: repeat(auto-fill, minmax(16.5rem, 1fr)); }
@@ -1973,6 +1977,8 @@ html[data-input="pointer"] .panel-head strong:focus { outline: none; }
 .hl-chip.is-cleared { border-color: var(--good); color: var(--ink); }
 .hl-chip.is-next { border-color: var(--signal); color: var(--ink); box-shadow: inset 3px 0 0 var(--signal); }
 .hl-chip.is-gate { border-right-width: 3px; }
+.hl-banner { margin: 0 0 var(--s3); padding: var(--s2) var(--s3); border: 1px solid var(--line); border-left: 3px solid var(--good); background: var(--panel-solid); }
+.hl-banner p { margin: 2px 0 0; }
 .hl-next { display: grid; gap: 2px; margin: var(--s3) 0; }
 .hl-next small { color: var(--muted); }
 .hl-gate { margin-top: var(--s3); }

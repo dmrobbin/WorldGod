@@ -56,7 +56,7 @@ def party_view(world, content, person) -> dict:
 
 def _row(world, content, person, other, seen: dict | None) -> dict:
     follows = other.id in party.members(world, person.id)
-    row = {"id": other.id, "name": other.name, "role": other.cls.replace("_", " "), "rank": other.rank, "level": other.level,
+    row = {"id": other.id, "name": other.name, "role": other.cls.replace("_", " "), "rank": monster_player.display_rank(content, other), "level": other.level,
            "here": other.place == person.place and other.site == person.site,
            "in_party": follows, "look": knowledge.look(content, person.power, other.power), "condition": _condition(world, other),
            "last_seen": None, "step": None}
@@ -90,7 +90,7 @@ def people_view(world, content, person, q: str = "", where: str = "", limit: int
             rows.append(_row(world, content, person, other, seen.get(oid)))
         elif oid in world.dead:
             gone = world.dead[oid]
-            rows.append({"id": oid, "name": gone.name, "role": gone.cls.replace("_", " "), "rank": gone.rank, "level": gone.level, "here": False,
+            rows.append({"id": oid, "name": gone.name, "role": gone.cls.replace("_", " "), "rank": monster_player.display_rank(content, gone), "level": gone.level, "here": False,
                          "in_party": False, "look": "", "condition": None, "last_seen": None, "step": None, "fallen": True})
     total = len(rows)
     needle = q.strip().lower()

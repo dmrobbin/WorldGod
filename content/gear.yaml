@@ -180,8 +180,125 @@ relics:
     goddess: order
     ability_types: [slashing, radiant]
     effect: {dodge: 0.08, ward: 0.05, counter_dodge: 0.5}
-    trait: +8% dodge; +5% ward; strikes back at an attack it makes you dodge
+    trait: +8% dodge; +5% ward; strikes back at an attack you dodge, for half a basic attack
     edict: "Raise this veil before the weak, my champion. Turn aside every blade lifted against the light, and let no hand that strikes the innocent go unanswered."
+  dawnthread:
+    name: Dawnthread
+    type: rapier
+    material: angelic
+    goddess: order
+    ability_types: [piercing, radiant]
+    effect: {crit_damage: 0.4, hit: 0.05}
+    trait: "+40% crit damage; +5% to hit"
+    edict: "One true thrust is mercy enough, my champion. Find the single flaw in a wicked plan and end it there, before any innocent bleeds for it."
+  truemark:
+    name: Truemark
+    type: short_sword
+    material: angelic
+    goddess: order
+    ability_types: [slashing, radiant]
+    effect: {hit: 0.1, crit_chance: 0.04}
+    trait: "+10% to hit; +4% crit chance"
+    edict: "Look twice before you strike, my champion. Let every cut land where the guilt is certain, and never where it is only suspected."
+  tollbright:
+    name: Tollbright
+    type: mace
+    material: angelic
+    goddess: order
+    ability_types: [bludgeoning, radiant]
+    effect: {armour_pierce: 0.4, stun_on_hit: 0.08}
+    trait: "ignores 40% of armour; 8% chance to stun"
+    edict: "Break the armour of the tyrant, my champion, never the back of the beaten. Let each stroke ring like a bell that tells the town its walls still hold."
+  steadreach:
+    name: Steadreach
+    type: spear
+    material: angelic
+    goddess: order
+    ability_types: [piercing, radiant]
+    effect: {first_strike: 1, hit: 0.06, counter_hit: 0.1}
+    trait: "strikes first in round 1; +6% to hit; foes that strike you take a 10% counter"
+    edict: "Hold your ground and hold your line, my champion. Strike first against what comes for the weak, and never against what has turned away."
+  fleetgrace:
+    name: Fleetgrace
+    type: sabre
+    material: angelic
+    goddess: order
+    ability_types: [slashing, radiant]
+    effect: {speed: 2.0, dodge: 0.05}
+    trait: "+2 speed; +5% dodge"
+    edict: "Be swift to the place where the helpless call, my champion, and slow to anger when you arrive. Speed that does not protect is only haste."
+  sunrampart:
+    name: Sunrampart
+    type: greatsword
+    material: angelic
+    goddess: order
+    ability_types: [slashing, radiant]
+    effect: {crit_chance: 0.08, armour: 0.05}
+    trait: "+8% crit chance; +5% armour"
+    edict: "Stand where the wall would have stood, my champion. Let the whole host break against you before a single hearth is touched."
+  lawfall:
+    name: Lawfall
+    type: maul
+    material: angelic
+    goddess: order
+    ability_types: [bludgeoning, radiant]
+    effect: {stun_on_hit: 0.15, armour: 0.05}
+    trait: "15% chance to stun; +5% armour"
+    edict: "Bring the weight of the law down on those who live beyond it, my champion. Do it as a judge does, once and with reasons, and never in rage."
+  marchlight:
+    name: Marchlight
+    type: halberd
+    material: angelic
+    goddess: order
+    ability_types: [slashing, radiant]
+    effect: {hit: 0.08, first_strike: 1, ward: 0.05}
+    trait: "+8% to hit; strikes first in round 1; +5% ward"
+    edict: "Walk at the front of those who follow you, my champion. Let your reach cover their backs, and let the first stroke of every battle be yours."
+  holdline:
+    name: Holdline
+    type: pike
+    material: angelic
+    goddess: order
+    ability_types: [piercing, radiant]
+    effect: {counter_hit: 0.3, block: 0.06}
+    trait: "foes that strike you take a 30% counter; +6% to stop an attack"
+    edict: "Let none pass while you stand, my champion. Receive every charge upon this point, and answer each attack against your own with the same measure."
+  larkwatch:
+    name: Larkwatch
+    type: shortbow
+    material: angelic
+    goddess: order
+    ability_types: [piercing, radiant]
+    effect: {speed: 1.5, dodge: 0.05}
+    trait: "+1.5 speed; +5% dodge"
+    edict: "Watch from the height and call the danger early, my champion. Loose swiftly for the one beneath your guard, and spare the one who yields."
+  farwatch:
+    name: Farwatch
+    type: longbow
+    material: angelic
+    goddess: order
+    ability_types: [piercing, radiant]
+    effect: {crit_chance: 0.08, hit: 0.05}
+    trait: "+8% crit chance; +5% to hit"
+    edict: "See what is coming long before it comes, my champion. Take your time to aim, for a mercy delivered wrongly is no mercy at all."
+  lockstep:
+    name: Lockstep
+    type: crossbow
+    material: angelic
+    goddess: order
+    ability_types: [piercing, radiant]
+    effect: {armour_pierce: 0.45, hit: 0.05}
+    trait: "ignores 45% of armour; +5% to hit"
+    edict: "Move with the ranks, my champion, and loose only at the word of your conscience. One steady bolt through a captain's armour saves a hundred lives below."
+  gleamflight:
+    name: Gleamflight
+    type: javelins
+    material: angelic
+    goddess: order
+    ability_types: [piercing, radiant]
+    effect: {first_strike: 1, crit_chance: 0.08}
+    trait: "strikes first in round 1; +8% crit chance"
+    edict: "Open the fight so that the rest need not, my champion. Throw true and early, so that the weak may reach the gate."
   riftbrand:
     name: Riftbrand
     type: longsword
@@ -191,6 +308,123 @@ relics:
     effect: {crit_chance: 0.08, crit_damage: 0.2, fear_on_hit: 0.1}
     trait: +8% crit chance; +20% crit damage; 10% chance to cause fear
     edict: "My chosen champion! Cut every chain, break every law, and let the age of Chaos rise from the ruin you leave behind!"
+  gloamtooth:
+    name: Gloamtooth
+    type: dagger
+    material: angelic
+    goddess: chaos
+    ability_types: [piercing, void]
+    effect: {crit_chance: 0.12, speed: 1.5, bleed_on_hit: 0.1}
+    trait: "+12% crit chance; +1.5 speed; 10% chance to cause bleed"
+    edict: "Be the knife in the dark, my champion! Let no throne be so well guarded that a whisper of steel cannot reach it!"
+  tattergrasp:
+    name: Tattergrasp
+    type: claws
+    material: angelic
+    goddess: chaos
+    ability_types: [slashing, void]
+    effect: {bleed_on_hit: 0.3, lifesteal: 0.06}
+    trait: "30% chance to cause bleed; heals you for 6% of the damage dealt"
+    edict: "Tear it all down, my chosen! Rip every banner, every contract and every proud wall into rags, and laugh as you wade through the pieces!"
+  griefcoil:
+    name: Griefcoil
+    type: whip
+    material: angelic
+    goddess: chaos
+    ability_types: [slashing, void]
+    effect: {ignore_guard: 1, bleed_on_hit: 0.15, crit_damage: 0.2}
+    trait: "reaches past a guard and a taunt; 15% chance to cause bleed; +20% crit damage"
+    edict: "Crack this coil over every chained and cowering thing, my champion, and teach the guarded that no guard is ever enough! Let the old orders flinch at the sound!"
+  rageknot:
+    name: Rageknot
+    type: knuckles
+    material: angelic
+    goddess: chaos
+    ability_types: [bludgeoning, void]
+    effect: {double_strike: 0.75, stun_on_hit: 0.08}
+    trait: "strikes twice per attack, 75% each; 8% chance to stun"
+    edict: "No blade, no rules, only you and the beating of your own heart, my champion! Fight with both fists and be wild about it!"
+  wildhew:
+    name: Wildhew
+    type: hand_axe
+    material: angelic
+    goddess: chaos
+    ability_types: [slashing, void]
+    effect: {bleed_on_hit: 0.2, attack: 0.06}
+    trait: "20% chance to cause bleed; +6% basic attack damage"
+    edict: "Hew the old growth, my chosen! Let the forest of their laws come down, and the sun fall on ground that was never planted!"
+  wrackchain:
+    name: Wrackchain
+    type: flail
+    material: angelic
+    goddess: chaos
+    ability_types: [bludgeoning, void]
+    effect: {ignore_block: 1, stun_on_hit: 0.1, crit_chance: 0.04}
+    trait: "ignores a shield's block; 10% chance to stun; +4% crit chance"
+    edict: "Swing and let the chain sing, my champion! No shield, no wall and no oath can hold what will not hold still!"
+  shardhook:
+    name: Shardhook
+    type: war_pick
+    material: angelic
+    goddess: chaos
+    ability_types: [piercing, void]
+    effect: {crit_damage: 0.3, armour_pierce: 0.2}
+    trait: "+30% crit damage; ignores 20% of armour"
+    edict: "Find the crack in every wall, my champion, and drive it deeper! What was built to last has only been waiting for you!"
+  stormreave:
+    name: Stormreave
+    type: greataxe
+    material: angelic
+    goddess: chaos
+    ability_types: [slashing, void]
+    effect: {cleave: 0.6, crit_chance: 0.05}
+    trait: "cleave: 60% of the attack to a second foe; +5% crit chance"
+    edict: "Ride the storm into the ranks, my champion! Cut down the front line and the one behind it, and let the whole formation burn!"
+  hollowreap:
+    name: Hollowreap
+    type: war_scythe
+    material: angelic
+    goddess: chaos
+    ability_types: [slashing, void]
+    effect: {fear_on_hit: 0.2, cleave: 0.3}
+    trait: "20% chance to cause fear; cleave: 30% of the attack to a second foe"
+    edict: "Reap them all, my champion, the proud and the pious alike! Let the harvest of their fear fill the granaries of Chaos!"
+  windrend:
+    name: Windrend
+    type: glaive
+    material: angelic
+    goddess: chaos
+    ability_types: [slashing, void]
+    effect: {cleave: 0.5, speed: 1.5}
+    trait: "cleave: 50% to a second foe; +1.5 speed"
+    edict: "Spin, my chosen, and let the whole field feel the turn! Wherever you walk, let a ring of ruin open around you!"
+  wrathloop:
+    name: Wrathloop
+    type: sling
+    material: angelic
+    goddess: chaos
+    ability_types: [bludgeoning, void]
+    effect: {stun_on_hit: 0.15, crit_chance: 0.05}
+    trait: "15% chance to stun; +5% crit chance"
+    edict: "Even a pebble can crack a crown, my champion! Hurl the small stone with the great spite, and watch the mighty stumble!"
+  thornflurry:
+    name: Thornflurry
+    type: throwing_knives
+    material: angelic
+    goddess: chaos
+    ability_types: [piercing, void]
+    effect: {crit_chance: 0.15, crit_damage: 0.15}
+    trait: "+15% crit chance; +15% crit damage"
+    edict: "Throw them everywhere, my champion, and let the very sky bleed! Where the knives fall, there is no safe ground!"
+  gallwhisper:
+    name: Gallwhisper
+    type: blowgun
+    material: angelic
+    goddess: chaos
+    ability_types: [piercing, void]
+    effect: {poison_on_hit: 0.3, hit: 0.05}
+    trait: "30% chance to poison; +5% to hit"
+    edict: "A breath, a dart, a sleeper's last mistake, my champion! Let the quiet ones fall first, and let the loud ones wonder why!"
 
 # What a recipe for one type may make instead: the recipe's own type is one of the choices. A smith who is asked for rings cuts a signet ring, a band of iron or a sapphire ring.
 variants:

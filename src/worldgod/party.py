@@ -40,6 +40,15 @@ def members(world, leader_id: str) -> list:
     return [fid for fid in _table(world).get(leader_id, []) if fid in world.npcs]
 
 
+def in_player_party(world, person_id: str) -> bool:
+    """True when this person follows a leader who is a player's character (a leader with `controlled_by` set)."""
+    for leader_id, ids in _table(world).items():
+        if person_id in ids:
+            leader = world.npcs.get(leader_id)
+            return leader is not None and bool(getattr(leader, "controlled_by", ""))
+    return False
+
+
 def _gathering(world) -> dict:
     return world.settings.get("gathering") or {}
 

@@ -24,7 +24,9 @@
   const noteOf = p => [WG.pretty(p.material), 'grade ' + p.grade].join(' · ');
   // What kind of piece it is, for the compare card and the stowed list: its family ("Medium martial weapons"), the weight of armour, and two hands where it takes both.
   const kindOf = p => [p.family_label || (p.weight_label ? p.weight_label + ' armour' : ''), p.hands >= 2 ? 'Two-handed' : ''].filter(Boolean).join(' · ');
-  const traitOf = p => p.trait ? '<small class="trait"><span class="lab">Trait</span> ' + esc(p.trait) + '</small>' : '';
+  // A blessed weapon also carries its goddess's edict, her charge to the bearer (equipment.py _relic_lines).
+  const edictOf = p => p.relic && p.relic.edict ? '<small class="trait edict"><span class="lab">' + esc(String(p.relic.goddess || '').split(',')[0]) + '</span> ' + esc(p.relic.edict) + '</small>' : '';
+  const traitOf = p => (p.trait ? '<small class="trait"><span class="lab">Trait</span> ' + esc(p.trait) + '</small>' : '') + edictOf(p);
 
   // The Now / New / Change table of the mockup. The engine's rows come primary stat first; a unit of % means percentage points, so the
   // change reads in points. Green is a rise that is better, red a fall that is worse; the words sit in hidden text for screen readers.

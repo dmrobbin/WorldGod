@@ -324,9 +324,9 @@
     const li = document.createElement('li');
     li.className = 'unit side-' + f.side + ' enter'; li.dataset.key = f.key;
     li.innerHTML = '<button type="button" class="unit-btn" data-key="' + esc(f.key) + '" data-pop="unit:' + esc(f.key) + '"><span class="top"><b></b><span class="tags"></span></span>' +
-      (foe ? '<span class="sub"><small class="ln"></small><span class="lv"></span></span>' : '') +
+      (foe ? '<span class="sub"><small class="ln"></small><span class="lv"></span></span><span class="seg c20 foe" role="meter" aria-valuemin="0" aria-valuemax="100"><span></span></span>' : '') +
       '<span class="float-layer" aria-hidden="true"></span>' +
-      (foe ? '<span class="foe-lore" hidden></span><span class="foe-marks" hidden></span><span class="seg c20 foe" role="meter" aria-valuemin="0" aria-valuemax="100"><span></span></span>' +
+      (foe ? '<span class="foe-lore" hidden></span><span class="foe-marks" hidden></span>' +
         '<span class="fx-state"><span class="state num"></span><span class="fx-chips"></span></span><span class="fx-next"></span>'
         : '<span class="sub"><small class="ln"></small><span class="lv"></span></span><span class="pstate num"></span>' +
           '<span class="vit"><span class="seg c20 hp" role="meter" aria-valuemin="0" aria-valuemax="100"><span></span></span><span class="seg c20 mp" role="meter" aria-valuemin="0" aria-valuemax="100"><span></span></span></span>' +

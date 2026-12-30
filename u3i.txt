@@ -1,0 +1,10 @@
+.....F                                                                   [100%]
+================================== FAILURES ===================================
+__________ test_from_a_relic_to_the_sacred_armsman_at_the_guild_desk __________
+tests\test_g14_t39_holy_champion.py:524: in test_from_a_relic_to_the_sacred_armsman_at_the_guild_desk
+    assert "sacred_armsman" in rows and rows["sacred_armsman"]["eligible"], rows.get("sacred_armsman")
+E   AssertionError: {'id': 'sacred_armsman', 'label': 'Sacred Armsman', 'tier': 'advanced', 'family': 'martial', ...}
+E   assert ('sacred_armsman' in {'arcanist': {'id': 'arcanist', 'label': 'Arcanist', 'tier': 'basic', 'family': 'arcane', ...}, 'archer': {'id': 'arch...rcane', ...}, 'arrowstorm': {'id': 'arrowstorm', 'label': 'Arrowstorm', 'tier': 'epic', 'family': 'martial', ...}, ...} and False)
+=========================== short test summary info ===========================
+FAILED tests/test_g14_t39_holy_champion.py::test_from_a_relic_to_the_sacred_armsman_at_the_guild_desk
+1 failed, 5 passed, 27 deselected in 44.34s

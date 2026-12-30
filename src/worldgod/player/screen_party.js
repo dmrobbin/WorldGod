@@ -47,8 +47,10 @@
       ? '<div class="rq-vit"><span class="k">MP</span>' + bar(m.mp, m.max_mp) +
         '<span class="n">' + Math.round(m.mp) + ' / ' + Math.round(m.max_mp) + '</span></div>'
       : '';
-    return '<li class="row-plain stack"><span class="t"><b>' + esc(m.name) + '</b>' +
-      '<span class="rq-facts">' + esc(factsOf(m)) + '</span>' + hpLine + mpLine +
+    // Long names and facts are cut with an ellipsis; the full text stays in the title tooltip.
+    const facts = factsOf(m);
+    return '<li class="row-plain stack party-member"><span class="t"><b class="pm-name" title="' + esc(m.name) + '">' + esc(m.name) + '</b>' +
+      '<span class="rq-facts pm-trunc" title="' + esc(facts) + '">' + esc(facts) + '</span>' + hpLine + mpLine +
       '<span class="rq-gear">' + esc(gearLine(m)) + '</span>' +
       (stats.length ? '<span class="rq-stats">' + esc(statLine(m, stats)) + '</span>' : '') + '</span>' +
       (button ? '<div class="row-line">' + button + '</div>' : '') + '</li>';

@@ -122,10 +122,11 @@ def relic_material(config: dict, material: str) -> bool:
 
 def relic_problems(content) -> list[str]:
     """What is wrong with gear.yaml `relics`, as readable lines: each names a weapon type, a relic material, a goddess, damage types and the lines a player reads."""
-    from .combat import DAMAGE_TYPES
+    from .combat import DAMAGE_TYPES, gear_effect_keys
     cats = content.config["gear"]["categories"]
     goddesses = (getattr(content, "world", None) or {}).get("goddesses") or {}
     errors = []
+    read = gear_effect_keys()
     for rid, r in relics(content).items():
         where = f"gear.yaml relic {rid}"
         if not r.get("name"):
@@ -144,6 +145,9 @@ def relic_problems(content) -> list[str]:
             errors.append(f"{where}: ability_types names {bad}, which are not damage types")
         if not isinstance(r.get("effect"), dict) or not r.get("trait") or not r.get("edict"):
             errors.append(f"{where}: needs an effect, a trait and an edict")
+        bad = sorted(k for k in (r.get("effect") or {}) if k not in read) if isinstance(r.get("effect"), dict) else []
+        if bad:
+            errors.append(f"{where}: effect names {bad}, which no fight reads")
     return errors
 
 

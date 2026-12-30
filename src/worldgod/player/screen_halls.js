@@ -103,6 +103,11 @@
   function drawRest(h, r) {
     const nextFloor = r.floor, cleared = r.cleared;
     const can = r.can, why = r.why;
+    // the floor just cleared is announced here; a change of rank is named as its own line
+    const banner = (cleared && !r.done)
+      ? '<div class="hl-banner" role="status"><p class="src lab">' + WG.icon('alert') + ' Floor ' + esc(cleared.number) + ' cleared</p>' +
+        (cleared.rank !== nextFloor.rank ? '<p><b>Rank ' + esc(nextFloor.rank) + ' begins</b> on floor ' + esc(nextFloor.number) + '.</p>' : '') + '</div>'
+      : '';
     const nextText = r.done ? '' : '<p class="hl-next"><span class="lab">Next</span> <b>Floor ' + esc(nextFloor.number) + ': ' + esc(nextFloor.label) + '</b> <span class="tag dim">rank ' + esc(nextFloor.rank) + '</span>' +
       '<small>Foes at level ' + esc(nextFloor.level) + ' · the boss is ' + esc(nextFloor.boss) + ' · pays ' + esc(share(nextFloor.share)) + '</small></p>';
     const gate = r.gate
@@ -111,7 +116,7 @@
         ((r.earned.items || []).length ? '<dt>Found so far</dt><dd><ul class="hl-items">' + items(r.earned.items) + '</ul></dd>' : '') + '</dl>' +
         '<div class="acts">' + button('Go on to floor ' + nextFloor.number, 'data-hl-go="go"', !can.go, why.go, true) + button('Leave the Halls', 'data-hl-go="leave"', !can.leave, why.leave, false) + '</div></div>'
       : '<p class="hint hl-held">' + esc(h.text.held) + '</p>';
-    $('hallsRest').innerHTML = '<p>' + esc(r.rest_text) + '</p>' + nextText + gate +
+    $('hallsRest').innerHTML = banner + '<p>' + esc(r.rest_text) + '</p>' + nextText + gate +
       '<div class="acts hl-acts">' + (r.gate ? '' : button('Go on to floor ' + nextFloor.number, 'data-hl-go="go"', !can.go, why.go, true)) +
       button('Rest an hour', 'data-hl-rest="1"', !can.rest, why.rest, false) + button('Rest until healed', 'data-hl-rest="healed"', !can.rest, why.rest, false) + '</div>' +
       (!can.rest && why.rest ? '<p class="reason">' + esc(cap1(stop(why.rest))) + '</p>' : '') +

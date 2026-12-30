@@ -344,7 +344,7 @@ def species_view(world, content, person) -> dict:
     rates = content.config["character"]["grade_rate"]
     ranked = sorted(((s, (rates[g] if isinstance(g, str) else g)) for s, g in grades.items()), key=lambda kv: (-kv[1], kv[0]))
     return {"name": person.name, "line": person.monster_line, "line_label": line_label(content, person.monster_line), "stage": person.stage, "stage_label": species_name(content, person),
-            "rating": stage.get("rating", ""), "description": stage.get("description", "") or line.get("description", ""), "level": person.level, "rank": person.rank,
+            "rating": stage.get("rating", ""), "description": stage.get("description", "") or line.get("description", ""), "level": person.level, "rank": display_rank(content, person),
             "categories": [_label(c) for c in monsters.categories_of(content, person.monster_line, person.stage)],
             "strengths": [s for s, _ in ranked[:2]], "growth": {k: round(v, 2) for k, v in stage.get("growth", {}).items()},
             "biomass": round(person.biomass, 1), "evolutions": getattr(person, "evolutions", 0), "rebirths": getattr(person, "rebirths", 0),

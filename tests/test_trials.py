@@ -265,12 +265,17 @@ def test_a_busy_character_is_not_sent_in_and_the_rite_is_not_counted(played):
     hero.fall = None
 
 
-def test_the_goal_names_the_trial_and_the_quest_text_says_the_rite_opens_it(played):
+def test_the_goal_names_the_trial_and_the_quest_text_gives_only_the_hook(played):
     world, content, hero = played
     piece, quest = _accepted(world, content, hero)
     texts = [quests.goal_text(world, content, g) for g in quest.goals]
     assert texts == ["Perform the Sacred Rite at a temple of Halvetia", "Pass Halvetia's trial"]
-    assert "The rite opens her trial" in quest.bound["text"] and "casts you out" in quest.bound["text"]
+    # the text is the hook and the first step: how the trial plays out (its fights, rest, retreat and retries) is left to be experienced
+    for explained in ("two fights", "a rest", "casts you out", "cast you out", "try again", "retry"):
+        assert explained not in quest.bound["text"]
+    assert "Sacred Rite" in quest.bound["text"]
+    for line in (content.actions["sacred_rite"]["help"], *(content.config["trials"]["text"][k] for k in ("first", "second", "rest", "warden", "rest_do", "fight", "enter", "won", "lost", "name"))):
+        assert "two fights" not in line and "retry" not in line.lower() and "try again" not in line   # the rite's help and the room titles do not explain the trial ahead of time
 
 
 # --- saves -------------------------------------------------------------------------------------------------------------------------------------------

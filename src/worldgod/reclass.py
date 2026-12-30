@@ -74,6 +74,17 @@ def desk_refusal(world, content, person) -> str:
     return ""
 
 
+def class_line(world, content, person) -> set | None:
+    """The classes a CPU companion in a player's party may take: its own line only (the advanced classes of its basic class, the epic of its advanced),
+    never a hybrid, so the line stops at epic. None for everyone else: a player's character, and a CPU person outside a party, choose as before."""
+    if getattr(person, "controlled_by", ""):
+        return None
+    from . import party
+    if not party.in_player_party(world, person.id):
+        return None
+    return {cid for cid in class_children(content, person.cls) if content.classes[cid].get("tier") != "hybrid"}
+
+
 def options(world, content, person) -> list[str]:
     """The classes the desk lists for this person: for a player every class they qualify for and then the next steps they do not qualify for yet
     (nothing at all until they are signed on at a guild here); for a CPU person every class it qualifies for and can pay for."""
@@ -84,6 +95,9 @@ def options(world, content, person) -> list[str]:
                   if cid != person.cls and learnable(content, cid, person) and prerequisites_met(world, person, cid) is None]
         return taking + [cid for cid in next_steps(world, content, person) if cid not in taking]
     taught = world.memo(("learnable",), lambda: sorted(cid for cid in content.classes if learnable(content, cid)))
+    line = class_line(world, content, person)
+    if line is not None:  # a companion in a player's party reclasses only within its own line
+        taught = [cid for cid in taught if cid in line]
     purse = person.wealth
     if class_choice.enabled(content):  # a computer-played person settles first, thinks of a change only now and then, keeps coin in hand, and picks by taste (class_choice.py)
         if person.protected or not class_choice.settled(world, content, person) or not class_choice.considers(world, content, person):

@@ -613,7 +613,11 @@
       if (!j.ok) { $('adminMsg').textContent = j.error; $('adminMsg').className = 'msg bad'; return; }
       adminRelics = j.relics;
       const keep = $('adminRelic').value;
-      $('adminRelic').innerHTML = adminRelics.map(r => '<option value="' + esc(r.id) + '">' + esc(r.name + ' \u2014 ' + r.type + ', ' + r.goddess) + '</option>').join('');
+      // one group for each goddess, labelled with her name (the groups, and the weapons in each, are in name order)
+      const byGoddess = {};
+      adminRelics.forEach(r => { (byGoddess[r.goddess] = byGoddess[r.goddess] || []).push(r); });
+      $('adminRelic').innerHTML = Object.keys(byGoddess).sort().map(g => '<optgroup label="' + esc(g) + '">'
+        + byGoddess[g].map(r => '<option value="' + esc(r.id) + '">' + esc(r.name + ' \u2014 ' + r.type) + '</option>').join('') + '</optgroup>').join('');
       if (keep) $('adminRelic').value = keep;
       $('adminGive').disabled = !adminRelics.length;
       if (!adminRelics.length) { $('adminMsg').textContent = 'This content has no blessed weapons.'; $('adminMsg').className = 'msg'; }

@@ -186,7 +186,11 @@ def train(world, content, guild, members: list, n: int) -> list:
     for person in members:
         if not person.power > 0 or person.cls in listed or person.controlled_by:
             continue  # a player's class changes only by their own choice (the "learn a class" service), never by the guild's rules; already trained: a trained fighter does not pay again, nor lose their level again
+        from .reclass import class_line
+        line = class_line(world, content, person)  # a companion in a player's party trains only within its own class line
         for cls in listed:
+            if line is not None and cls not in line:
+                continue
             if prerequisites_met(world, person, cls) is not None:
                 continue
             cost = _cfg(content)["training_fee"]

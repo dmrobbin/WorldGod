@@ -1,0 +1,27 @@
+..................................F.................F................... [ 51%]
+...................................................................      [100%]
+================================== FAILURES ===================================
+___ test_the_system_actions_are_required_only_when_there_are_system_quests ____
+tests\test_g14_t38_system_quests.py:99: in test_the_system_actions_are_required_only_when_there_are_system_quests
+    assert quests.problems(content) == []
+E   AssertionError: assert ['quests: the...n is missing'] == []
+E     
+E     Left contains 4 more items, first extra item: 'quests: the action system_quest_accept is missing'
+E     Use -v to get more diff
+___ test_a_reward_kind_is_a_table_entry_and_each_one_tells_and_pays_itself ____
+tests\test_g14_t38_system_quests.py:295: in test_a_reward_kind_is_a_table_entry_and_each_one_tells_and_pays_itself
+    quests.on_kills(world, content, hero, ["blue_slime"] * 2)
+           ^^^^^^^^
+src\worldgod\quests.py:609: in on_kills
+    _progress(world, content, person, quest, goal, n)
+src\worldgod\quests.py:590: in _progress
+    _complete_system(world, content, person, quest)   # no turn-in: the System pays on the spot
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\worldgod\quests.py:1343: in _complete_system
+    words.extend(entry["words"](quest.reward[kind], quest))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: test_a_reward_kind_is_a_table_entry_and_each_one_tells_and_pays_itself.<locals>.<lambda>() takes 1 positional argument but 2 were given
+=========================== short test summary info ===========================
+FAILED tests/test_g14_t38_system_quests.py::test_the_system_actions_are_required_only_when_there_are_system_quests
+FAILED tests/test_g14_t38_system_quests.py::test_a_reward_kind_is_a_table_entry_and_each_one_tells_and_pays_itself
+2 failed, 137 passed in 702.48s (0:11:42)

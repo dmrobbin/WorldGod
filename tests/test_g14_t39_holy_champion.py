@@ -14,7 +14,12 @@ from worldgod.content import load_content
 
 PLAYER_DIR = Path(__file__).resolve().parents[1] / "src" / "worldgod" / "player"
 CONTENT_DIR = Path(__file__).resolve().parents[1] / "content"
-TEXT = "You have acquired Lumenveil, a weapon blessed by Halvetia. To unlock its true power, travel to a temple of Halvetia and perform the Sacred Rite. The rite opens her trial: two fights, a rest, and her warden. Pass it and you swear yourself to her. If she casts you out, you may try again a day later."
+
+def _words(content, relic="lumenveil", goddess="Halvetia", temple=""):
+    """The offer's text as the content's template reads, filled with the relic's name, the goddess and the temple (so a test does not pin the wording, which is content)."""
+    text = content.system_quests["holy_champion"]["text"]
+    return text.replace("{item}", gear.relics(content)[relic]["name"]).replace("{goddess}", goddess).replace("{temple}", temple)
+
 
 
 def _give(world, content, hero, relic="lumenveil"):
@@ -123,10 +128,34 @@ def test_a_relic_given_by_the_admin_starts_the_quest_for_that_relic(played, reli
     assert note["kind"] == "offer" and note["name"] == "Holy Champion" and not note["mandatory"] and note["limit"] == ""
     quest = world.adv_quests[note["id"]]
     assert quest.bound["relic"] == relic and quest.bound["piece"] == out["item"] and quest.bound["goddess"] == goddess and quest.bound["goddess_name"] == name
-    assert note["text"] == f"You have acquired {gear.relics(content)[relic]['name']}, a weapon blessed by {name}. To unlock its true power, travel to a temple of {name} and perform the Sacred Rite. The rite opens her trial: two fights, a rest, and her warden. Pass it and you swear yourself to her. If she casts you out, you may try again a day later."
+    assert note["text"] == _words(content, relic, name, quest.bound["temple"]) and gear.relics(content)[relic]["name"] in note["text"] and name in note["text"]
     assert note["goals"][0]["text"] == f"Perform the Sacred Rite at a temple of {name}" and note["reward"]["words"] == [f"Sworn to {name}", "Sacred Armsman opens in Reclass"]
     assert note["condition_text"] == f"Fails if you no longer hold {gear.relics(content)[relic]['name']}." and note["penalty_text"] == ""
     assert run["started"]
+
+
+def test_every_relic_binds_the_quest_to_its_own_goddess_and_the_rite_is_hers_alone():
+    """T43: all of the blessed weapons, one after another: given, the offer names the goddess who blessed it, and the rite is refused at a temple of the other goddess and heard at a temple of hers."""
+    world, content, hero = _plain_world()
+    relics = gear.relics(content)
+    assert len(relics) == 28
+    temples = {side: next(t for t in sorted(world.temples.values(), key=lambda t: t.id) if t.goddess == side and t.place) for side in ("order", "chaos")}
+    for rid, spec in sorted(relics.items()):
+        world.adv_quests.clear()
+        for item in [g for g in world.gear.values() if getattr(g, "relic", "")]:
+            del world.gear[item.id]
+        piece, quest = _offered(world, content, hero, rid)
+        goddess = quests._goddess_name(world, spec["goddess"])
+        other = "chaos" if spec["goddess"] == "order" else "order"
+        assert goddess == world.goddesses[spec["goddess"]].name.split(",")[0]
+        assert quest.bound["relic"] == rid and quest.bound["goddess"] == spec["goddess"] and quest.bound["goddess_name"] == goddess, rid
+        assert spec["name"] in quest.bound["text"] and goddess in quest.bound["text"] and quests._goddess_name(world, other) not in quest.bound["text"], rid
+        quests.system_apply(world, content, hero, "accept", quest.id)
+        _at_temple(world, content, hero, temples[other].id)
+        assert quests.rite_refusal(world, content, hero) == f"this temple is not {goddess}'s: the rite is performed at a temple of {goddess}", rid
+        _at_temple(world, content, hero, temples[spec["goddess"]].id)
+        assert quests.rite_refusal(world, content, hero) == "", rid
+    assert sum(1 for r in relics.values() if r["goddess"] == "order") == sum(1 for r in relics.values() if r["goddess"] == "chaos") == 14
 
 
 def test_the_reward_names_the_class_the_oath_unlocks_from_the_content(played):
@@ -202,12 +231,14 @@ def test_the_text_is_filled_from_the_binding_and_never_changes(tmp_path, monkeyp
     monkeypatch.setattr(saves, "SAVES_DIR", tmp_path)
     world, content, hero = _plain_world()
     piece, quest = _offered(world, content, hero)
-    assert quest.bound["text"] == TEXT and quest.bound["item"] == "Lumenveil" and quest.bound["temple"] == "The Quiet Chapel of Geandon in Capital"
+    text = _words(content, "lumenveil", "Halvetia", quest.bound["temple"])   # (what the template filled with the bound words says, read before the content moves on)
+    assert quest.bound["text"] == text and quest.bound["item"] == "Lumenveil" and quest.bound["temple"] == "The Quiet Chapel of Geandon in Capital"
+    assert "{" not in text and "Lumenveil" in text and "Halvetia" in text, "every word of the template was filled"
     before = quests.notice(world, content, hero)
-    assert before["text"] == TEXT
+    assert before["text"] == text
     content.gear["relics"]["lumenveil"]["name"] = "Something Else"   # (content moves on; the quest does not)
     content.system_quests["holy_champion"]["text"] = "A different text for {item}."
-    assert quests.notice(world, content, hero)["text"] == TEXT
+    assert quests.notice(world, content, hero)["text"] == text
     saves.save(world, "t39-round")
     loaded = saves.load("t39-round", None)
     hero2 = loaded.world.npcs[hero.id]
@@ -519,7 +550,7 @@ def test_from_a_relic_to_the_sacred_armsman_at_the_guild_desk(played):
     out = session.admin_give_relic(PLAYER, "lumenveil")
     quests.sweep(world, content, world.cycle + 1)
     note = session.player_view(PLAYER)["system_quest"]
-    assert note["kind"] == "offer" and note["name"] == "Holy Champion" and note["text"] == TEXT
+    assert note["kind"] == "offer" and note["name"] == "Holy Champion" and note["text"] == _words(content, "lumenveil", "Halvetia", world.adv_quests[note["id"]].bound["temple"])
     session.interact(PLAYER, "system_quest_accept", None, {"quest": note["id"]})
     quest = world.adv_quests[note["id"]]
     assert quest.status == "active" and quest.bound["piece"] == out["item"]
@@ -585,7 +616,7 @@ def test_the_admin_list_names_every_relic_and_the_route_gives_it_and_the_offer_f
         listed = call("GET", "/api/admin/relics")
         assert listed["ok"]
         rows = {r["id"]: r for r in listed["relics"]}
-        assert set(rows) == set(gear.relics(content)) == {"lumenveil", "riftbrand"}
+        assert set(rows) == set(gear.relics(content)) and len(rows) == 28
         assert (rows["riftbrand"]["name"], rows["riftbrand"]["type"], rows["riftbrand"]["goddess"]) == ("Riftbrand", "Longsword", "Nyxara") and not rows["riftbrand"]["in_world"]
         assert [r["name"] for r in listed["relics"]] == sorted(r["name"] for r in listed["relics"])
         done = call("POST", "/api/admin/relic", {"player": PLAYER, "relic": "riftbrand"})
@@ -610,4 +641,5 @@ def test_the_admin_panel_is_in_the_world_panel_and_only_there():
     box = page[page.index('id="timeBox"'):page.index('id="moreSheet"')]
     assert 'id="adminBox"' in box and 'id="adminRelic"' in box and 'id="adminGive"' in box, "it sits in the World mode panel (timeBox), which adventure mode hides"
     assert "adminSync(mode === 'play' && worldOn)" in shell and "box.hidden = !shown || !name" in shell
-    assert "/api/admin/relics" in shell and "/api/admin/relic'" in shell and "r.name + ' \\u2014 ' + r.type + ', ' + r.goddess" in shell
+    assert "/api/admin/relics" in shell and "/api/admin/relic'" in shell and "r.name + ' \\u2014 ' + r.type" in shell
+    assert "'<optgroup label=\"' + esc(g) + '\">'" in shell and "byGoddess[r.goddess]" in shell, "one group for each goddess, labelled with her name"

@@ -306,6 +306,22 @@ def alignment_of(content, person) -> str:
     return side if side in ("order", "chaos") else ""
 
 
+# The keys a piece of gear's `effect` can carry and a fight reads: the literal keys combatant_of_person asks of gear_effect and fx (below, in it), the families it builds
+# from the damage types and statuses (`<type>_bonus`, `<type>_resist`, `<status>_resist`, `_on_hit`, `_on_struck`, `_when_struck`), and gear.TRAIT_KEYS (trait_totals).
+# gear.relic_problems checks a relic's effect against it; a test runs every shipped type's effect through it, so a reader added above and not here is caught.
+GEAR_EFFECT_KEYS = ("attack", "armour", "dodge", "crit_chance", "crit_damage", "ward", "block", "lifesteal", "counter_hit", "counter_dodge",
+                    "poison_on_hit", "poison_retaliation", "poison_resist", "fire_resist", "cold_resist", "blind_resist")
+
+
+def gear_effect_keys() -> set:
+    """Every key of a gear `effect` that some fight reads (see GEAR_EFFECT_KEYS)."""
+    from .gear import TRAIT_KEYS
+    keys = set(GEAR_EFFECT_KEYS) | set(TRAIT_KEYS)
+    keys |= {f"{t}_{what}" for t in DAMAGE_TYPES for what in ("bonus", "resist")}
+    keys |= {f"{s}_{what}" for s in STATUSES for what in ("resist", "on_hit", "on_struck", "when_struck")}
+    return keys
+
+
 def gear_effect(world, person, key: str) -> float:
     """The fight effect a fighter's worn gear adds: each worn item's category may name one (a share), and so may
     the enchantment it carries."""

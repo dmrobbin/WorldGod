@@ -24,8 +24,48 @@ def _wield(world, hero, item):
 def test_the_shipped_relics_are_valid_and_made_of_angelic():
     content = load_content(CONTENT_DIR)
     assert gear.relic_problems(content) == []
-    assert set(gear.relics(content)) == {"lumenveil", "riftbrand"}
+    assert {"lumenveil", "riftbrand"} <= set(gear.relics(content))
     assert all(r["material"] == "angelic" for r in gear.relics(content).values())
+
+
+# The types a goddess blesses: every weapon type angelic can make, but the off-hand family (a blessed weapon is held in the right hand: no off-hand relics, Daryl 2026-12-30) and the two
+# generic original categories (martial_weapon and light_weapon: a plain sword and a plain light weapon, which every real type of their families is more than).
+GENERIC = ("martial_weapon", "light_weapon")
+
+
+def _blessable(content):
+    cats = content.config["gear"]["categories"]
+    return sorted(c for c, info in cats.items() if info.get("kind") == "weapon" and info.get("slot") == "right_hand" and info.get("family") != "offhand"
+                  and c not in GENERIC and gear.can_make(content, "angelic", c))
+
+
+def test_every_blessable_type_has_exactly_one_relic_and_the_goddesses_have_fourteen_each():
+    content = load_content(CONTENT_DIR)
+    relics = gear.relics(content)
+    types = [r["type"] for r in relics.values()]
+    assert sorted(types) == _blessable(content) and len(types) == len(set(types)) == 28, "one relic for each type, none shared"
+    assert not any(content.config["gear"]["categories"][t]["family"] == "offhand" or t in GENERIC for t in types)
+    sides = {g: [rid for rid, r in relics.items() if r["goddess"] == g] for g in ("order", "chaos")}
+    assert set(sum(sides.values(), [])) == set(relics) and len(sides["order"]) == len(sides["chaos"]) == 14
+    names = [r["name"] for r in relics.values()]
+    assert len(names) == len(set(names)), "every blessed weapon has its own name"
+    families = {}
+    for r in relics.values():   # either oath has a weapon for every kind of build
+        families.setdefault(content.config["gear"]["categories"][r["type"]]["family"], set()).add(r["goddess"])
+    assert set(families) == {"light_martial", "medium_martial", "heavy_martial", "polearm", "ranged"} and all(who == {"order", "chaos"} for who in families.values())
+
+
+def test_every_relic_is_written_in_the_house_style():
+    """A trait is a fact line and an edict is her charge to the bearer: neither says "blow" (it is "attack"); each relic adds her element to its type's own damage."""
+    import re
+    content = load_content(CONTENT_DIR)
+    element = {"order": "radiant", "chaos": "void"}
+    for rid, r in gear.relics(content).items():
+        assert not re.search(r"\bblows?\b", r["trait"] + " " + r["edict"], re.I), rid
+        assert not re.search(r"\bits?\b", r["trait"], re.I), rid   # (a trait never says "it" of the weapon)
+        assert element[r["goddess"]] in r["ability_types"] and len(r["ability_types"]) == 2, rid
+        assert content.config["gear"]["weapon_damage"][r["type"]] in r["ability_types"], rid
+        assert 1 <= len(re.findall(r"[.!?](?:\s|$)", r["edict"])) <= 2, f"{rid}: an edict is one or two sentences"
 
 
 def test_the_check_names_what_is_wrong_with_a_relic():
@@ -34,6 +74,25 @@ def test_the_check_names_what_is_wrong_with_a_relic():
     lines = " ".join(gear.relic_problems(content))
     for words in ("not a type of weapon", "not a material marked relic", "not a goddess", "not damage types", "needs an effect, a trait and an edict"):
         assert words in lines
+
+
+def test_the_check_names_an_effect_key_no_fight_reads():
+    content = load_content(CONTENT_DIR)
+    content.gear["relics"]["lumenveil"]["effect"] = {"dodge": 0.08, "crit_chanse": 0.1, "mana": 5}
+    lines = gear.relic_problems(content)
+    assert lines == ["gear.yaml relic lumenveil: effect names ['crit_chanse', 'mana'], which no fight reads"]
+
+
+def test_every_effect_key_of_every_shipped_type_and_relic_is_one_a_fight_reads():
+    """The guard that the allowed set (combat.gear_effect_keys) is not missing a reader: the types already work in play, so a key rejected here is one the set lacks."""
+    from worldgod.combat import gear_effect_keys
+    content = load_content(CONTENT_DIR)
+    read = gear_effect_keys()
+    for cid, info in content.config["gear"]["categories"].items():
+        assert set(info.get("effect") or {}) <= read, f"{cid}: {sorted(set(info.get('effect') or {}) - read)}"
+    for rid, r in gear.relics(content).items():
+        assert set(r["effect"]) <= read, rid
+    assert gear.relic_problems(content) == []
 
 
 # --- one of each, in the pack -----------------------------------------------------------------------------------------------------------------------------
@@ -99,7 +158,7 @@ def test_the_equipment_card_shows_the_relics_trait_goddess_and_edict():
     gear.give_relic(world, content, hero.id, "lumenveil")
     item = next(g for g in world.gear.values() if g.relic == "lumenveil")
     card = equipment.piece(world, content, hero, item)
-    assert card["name"] == "Lumenveil" and card["trait"].startswith("+8% dodge")
+    assert card["name"] == "Lumenveil" and card["trait"] == "+8% dodge; +5% ward; strikes back at an attack you dodge, for half a basic attack"
     assert card["relic"]["goddess"] == world.goddesses["order"].name and card["relic"]["edict"].startswith("Raise this veil")
     plain = gear.make_item(world, hero.region, "war_fan", "iron", "C")
     assert "relic" not in equipment.piece(world, content, hero, plain)
@@ -124,5 +183,5 @@ def test_a_world_from_before_relics_adopts_them():
     world.content.config["gear"]["materials"].pop("angelic", None)
     gear.adopt_relics(world, content)
     gear.adopt_relics(world, content)   # idempotent
-    assert set(gear.relics(world.content)) == {"lumenveil", "riftbrand"} and gear.relic_material(world.content.config, "angelic")
+    assert set(gear.relics(world.content)) == set(gear.relics(content)) and gear.relic_material(world.content.config, "angelic")
     gear.give_relic(world, world.content, hero.id, "lumenveil")
