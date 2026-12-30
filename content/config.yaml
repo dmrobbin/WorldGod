@@ -410,7 +410,7 @@ monsters:                  # monsters evolve along a line (content/monsters.yaml
     elemental: {label: Elemental, slots: [core, aura, limbs], scale: 1.3, grades: {STR: E, DEX: C, CON: D, INT: A, WIS: D, CHA: F}, description: "Forces given shape: they hit with spells, not with fists."}
     dragon: {label: Dragon, slots: [head, body, wings, claws, tail], scale: 1.1, grades: {STR: A, DEX: C, CON: B, INT: D, WIS: D, CHA: D}, description: "The great scaled things of the far wilds: strong in every way."}
     aberration: {label: Aberration, slots: [eyes, body, tendrils], grades: {STR: D, DEX: C, CON: C, INT: B, WIS: B, CHA: D}, description: "Things that should not be: cunning, and wrong."}
-    divine: {label: Divine, slots: [head, body, wings], grades: {STR: C, DEX: C, CON: C, INT: D, WIS: A, CHA: A}, description: "Servants of the goddesses. No line is one yet (goddess dungeons come with G16)."}
+    divine: {label: Divine, slots: [head, body, wings], scale: 1.0, grades: {STR: C, DEX: C, CON: B, INT: D, WIS: C, CHA: C}, description: "Servants of the goddesses: the two hosts, met in a goddess's trial."}
 
 brood:
   hatch_food: 2           # food (or meat) a new brood creature costs to hatch
@@ -1268,6 +1268,53 @@ depths:                    # the Depths: four floors where a player's monster be
     pack_empty: "No one follows you yet. Creatures that choose you will fight at your side, and what you win down here you will share with them."
     pack: "These are the creatures that follow you. They fight beside you in every fight below, and they sleep when you sleep. They share what you win, and they grow on their own, by the same rules as any creature of the dark. A creature that falls does not get up again, and a stronger form of you can lead more of them."
     emerge: "The last warden falls, and the stone above you opens. Air that is not stone, and a light you have not known, pour down the passage. You climb. The Depths made you; the world above is waiting for what you have become. I will be watching."
+
+trials:                     # a goddess's trial (trials.py, docs/TRIALS.md): a short solo run the Sacred Rite opens, and "Whims of the Goddess" will use later
+  hosts: {order: order_host, chaos: chaos_host}   # the monster line of each side's host (monsters.yaml `trial_only` lines). A goddess's warden is her own side's host; the two fights are the other side's
+  goddess:                  # the trial the Sacred Rite opens
+    legs: [fight, fight, rest, warden]   # the rooms in order: two fights, her rest area (full hit points and mana), the warden (a sealed room)
+    foe_level: stage        # the two foes are met at their own stage's level (the one the stage is tuned at), not the character's: a lower stage built far above its level is not a weaker foe (docs/TRIALS.md section 7). The warden is built at the character's level
+    foe_pace: 1.0           # a foe's attack as a share of the stage's own, and its hit points (with `foe_hp`); a stage may say its own in `foe_tuning`. The stages are tuned for a party of four, the trial is solo
+    foe_hp: 0.9
+    warden_pace: 0.5        # the same for the warden, and `warden_tuning` by stage (a fit: tests/balance/trial_sim.py; a stage not named takes these)
+    warden_hp: 0.9
+    foe_tuning:
+      order_host_f: {pace: 0.85, hp: 0.9}
+      chaos_host_f: {pace: 0.85, hp: 0.9}
+      chaos_host_d: {pace: 0.8, hp: 0.9}
+      order_host_c: {pace: 0.8, hp: 0.9}
+      chaos_host_c: {pace: 0.8, hp: 0.9}
+      order_host_b: {pace: 0.4, hp: 0.9}
+      chaos_host_b: {pace: 0.4, hp: 0.9}
+    warden_tuning:
+      order_host_f: {pace: 1.0, hp: 0.9}
+      order_host_e: {pace: 0.49, hp: 0.9}
+      order_host_d: {pace: 0.46, hp: 0.9}
+      order_host_c: {pace: 0.4, hp: 1.7}
+      order_host_b: {pace: 0.46, hp: 0.9}
+      order_host_a: {pace: 0.5, hp: 0.9}
+      chaos_host_f: {pace: 1.0, hp: 0.9}
+      chaos_host_e: {pace: 0.48, hp: 0.9}
+      chaos_host_d: {pace: 0.55, hp: 0.9}
+      chaos_host_c: {pace: 0.5, hp: 0.9}
+      chaos_host_b: {pace: 0.55, hp: 0.9}
+      chaos_host_a: {pace: 0.5, hp: 0.9}
+    retry_days: 1           # a loss casts the character out for this many days (24 in-game hours each) before the rite is heard again
+  text:                     # the words of the trial (all of them here, so a rename touches content only)
+    first: "Her trial: the first test"
+    second: "Her trial: the second test"
+    rest: "Her rest"
+    warden: "Her warden"
+    warden_wait: "Her warden, {name}, waits within. The door seals behind you once you go in; there is no retreat."
+    rested: "Her sanctuary mends your wounds and your mana. The warden waits beyond it."
+    rest_do: "Rest in her sanctuary"
+    retreat: "Ends the trial: she casts you out. You may return at {when}."
+    fight: "Fight"
+    enter: "Enter the warden's hall"
+    cast_out: "She has cast you out. She will hear the rite again at {when}."
+    won: "You have passed her trial"
+    lost: "She has cast you out of her trial"
+    name: "Her trial"
 
 halls:                      # the Proving Halls: twelve floors for a player's adventurer, two to a rank from F to A (halls.py, docs/PROVING_HALLS.md)
   floors:                   # in order. rank: the rank of the floor's monsters and theme (a labyrinth theme of that rank, rolled each week); strength: how big the floor is (as depths.floors); foe_level: the level its

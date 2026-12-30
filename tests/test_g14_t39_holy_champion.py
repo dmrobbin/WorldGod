@@ -1,5 +1,5 @@
 """G14 T39: the first real System quest, Holy Champion (content/quests.yaml `system:`, quests.py). A character who owns a blessed weapon (gear.yaml `relics`) is offered it: travel to a temple of the
-goddess who made the weapon and perform the Sacred Rite, and swear (sacred.swear), which opens the Sacred Armsman. The framework pieces it brought: the `holds_relic` and `unsworn` triggers, the binding
+goddess who made the weapon and perform the Sacred Rite, which opens her trial (T42); passing it swears them (sacred.swear), which opens the Sacred Armsman. The framework pieces it brought: the `holds_relic` and `unsworn` triggers, the binding
 of a quest to the thing that triggered it (and the words filled in from it), the `perform` goal, the `lost_relic` failure, the `swear` reward, and the Sacred Rite action."""
 import copy
 from pathlib import Path
@@ -14,7 +14,7 @@ from worldgod.content import load_content
 
 PLAYER_DIR = Path(__file__).resolve().parents[1] / "src" / "worldgod" / "player"
 CONTENT_DIR = Path(__file__).resolve().parents[1] / "content"
-TEXT = "You have acquired Lumenveil, a weapon blessed by Halvetia. To unlock its true power, travel to a temple of Halvetia and swear yourself to her."
+TEXT = "You have acquired Lumenveil, a weapon blessed by Halvetia. To unlock its true power, travel to a temple of Halvetia and perform the Sacred Rite. The rite opens her trial: two fights, a rest, and her warden. Pass it and you swear yourself to her. If she casts you out, you may try again a day later."
 
 
 def _give(world, content, hero, relic="lumenveil"):
@@ -46,6 +46,13 @@ def _entry(hero, action="sacred_rite"):
     return [e for e in agents.player_menu(world, content, hero) if e["action"] == action]
 
 
+@pytest.fixture(autouse=True)
+def _the_trial_is_passed(monkeypatch):
+    """These tests are about the quest and the rite: the goddess's trial (trials.py, test_trials.py) is passed at once, as the rite opens it."""
+    from worldgod import trials
+    monkeypatch.setattr(trials, "begin", lambda world, content, person, purpose, goddess_id, n, **extra: quests.on_trial(world, content, person, purpose, goddess_id, True, n))
+
+
 @pytest.fixture
 def played():
     """A player's character in the session (the page's own calls reach it), at the capital."""
@@ -63,7 +70,7 @@ def test_the_shipped_quest_is_valid_and_is_the_only_system_quest():
     spec = content.system_quests["holy_champion"]
     assert spec["name"] == "Holy Champion" and spec["reward"] == {"swear": True} and spec["fail"] == {"condition": "lost_relic"} and not spec.get("mandatory") and "deadline_beats" not in spec["fail"]
     assert {"holds_relic": True} in spec["when"] and {"unsworn": True} in spec["when"]
-    assert spec["goals"] == [{"kind": "perform", "action": "sacred_rite", "at": "temple_of_bound_goddess", "need": 1}]
+    assert spec["goals"] == [{"kind": "perform", "action": "sacred_rite", "at": "temple_of_bound_goddess", "need": 1}, {"kind": "trial", "need": 1}]
     assert "sacred_rite" in content.actions and content.actions["sacred_rite"]["player_venue"] == ["temple", "shrine"]
 
 
@@ -116,7 +123,7 @@ def test_a_relic_given_by_the_admin_starts_the_quest_for_that_relic(played, reli
     assert note["kind"] == "offer" and note["name"] == "Holy Champion" and not note["mandatory"] and note["limit"] == ""
     quest = world.adv_quests[note["id"]]
     assert quest.bound["relic"] == relic and quest.bound["piece"] == out["item"] and quest.bound["goddess"] == goddess and quest.bound["goddess_name"] == name
-    assert note["text"] == f"You have acquired {gear.relics(content)[relic]['name']}, a weapon blessed by {name}. To unlock its true power, travel to a temple of {name} and swear yourself to her."
+    assert note["text"] == f"You have acquired {gear.relics(content)[relic]['name']}, a weapon blessed by {name}. To unlock its true power, travel to a temple of {name} and perform the Sacred Rite. The rite opens her trial: two fights, a rest, and her warden. Pass it and you swear yourself to her. If she casts you out, you may try again a day later."
     assert note["goals"][0]["text"] == f"Perform the Sacred Rite at a temple of {name}" and note["reward"]["words"] == [f"Sworn to {name}", "Sacred Armsman opens in Reclass"]
     assert note["condition_text"] == f"Fails if you no longer hold {gear.relics(content)[relic]['name']}." and note["penalty_text"] == ""
     assert run["started"]
@@ -229,7 +236,7 @@ def test_accepting_makes_it_active_with_no_clock_and_declining_is_final():
     world.cycle = 40
     log = quests.system_apply(world, content, hero, "accept", quest.id)
     assert (quest.status, quest.deadline, quest.accepted) == ("active", -1, 40)
-    assert log == "Tess accepted a System quest: Holy Champion, perform the Sacred Rite at a temple of Halvetia."
+    assert log == "Tess accepted a System quest: Holy Champion, perform the Sacred Rite at a temple of Halvetia; pass Halvetia's trial."
     for beat in range(41, 60):
         quests.sweep(world, content, beat)
     assert quest.status == "active", "no deadline: it waits for as long as the weapon is theirs"
@@ -304,7 +311,7 @@ def test_performing_the_rite_takes_an_hour_and_completes_the_quest_and_swears(pl
         if hero.shift is None:
             break
         session.skip(PLAYER)
-    assert quest.status == "done" and quest.goals[0]["have"] == 1
+    assert quest.status == "done" and [g["have"] for g in quest.goals] == [1, 1]
     assert (hero.sworn, hero.sworn_to, hero.faith) == ("order", "order", "order") and "sacred_armsman" in sacred.unlocked(hero)
     texts = [e.text for e in world.events if e.actor == hero.id]
     assert any(t.startswith("Tess finishes the Sacred Rite at ") for t in texts) and any(t.startswith("System quest complete: Holy Champion. Reward: Sworn to Halvetia, Sacred Armsman opens in Reclass.") for t in texts)

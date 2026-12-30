@@ -39,8 +39,19 @@
     (note ? '<p class="tw-short" role="alert">' + esc(note) + '</p>' : '');
   }
 
+  function castOutHtml(q) {   // a goddess cast the character out of her trial (quests.notice kind cast_out): what happened and when she will hear the rite again
+    return '<div class="lv-head">' +
+      '<p class="lab lv-sys">System</p>' +
+      '<h2 id="sysQuestTitle" class="lv-title" tabindex="-1">Cast out</h2>' +
+      '<p class="lv-who"><b>' + esc(q.name) + '</b>' + esc(q.waiting > 1 ? ' \u00b7 ' + (q.waiting - 1) + ' more waiting' : '') + '</p>' +
+    '</div>' +
+    '<h3 class="lab">What happened</h3><p><b>' + esc(q.cast_out || 'She has cast you out.') + '</b></p>' +
+    (note ? '<p class="tw-short" role="alert">' + esc(note) + '</p>' : '');
+  }
+
   function html(q) {
     if (q.kind === 'complete' || q.kind === 'failed') return endedHtml(q);
+    if (q.kind === 'cast_out') return castOutHtml(q);
     const assigned = q.kind === 'assigned';
     const waiting = q.waiting > 1 ? ' \u00b7 ' + (q.waiting - 1) + ' more waiting' : '';
     return '<div class="lv-head">' +
@@ -59,7 +70,7 @@
   }
 
   function footHtml(q) {
-    if (q.kind === 'complete' || q.kind === 'failed') return '<button type="button" class="btn primary" id="sysQuestOk" data-fkey="sq-continue">Continue</button>';
+    if (q.kind === 'complete' || q.kind === 'failed' || q.kind === 'cast_out') return '<button type="button" class="btn primary" id="sysQuestOk" data-fkey="sq-continue">Continue</button>';
     if (q.kind === 'assigned') return '<button type="button" class="btn primary" id="sysQuestOk" data-fkey="sq-ack">Acknowledge</button>';
     return '<div class="sq-btns"><button type="button" class="btn" id="sysQuestNo" data-fkey="sq-decline">Decline</button>' +
       '<button type="button" class="btn primary" id="sysQuestYes" data-fkey="sq-accept">Accept</button></div>';

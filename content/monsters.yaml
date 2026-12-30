@@ -3931,3 +3931,536 @@ lines:
           lightning: 0.1
         gear: any
         description: "+10% fire damage, +10% ice damage, +10% lightning damage."
+  order_host:
+    side: order   # whose foe it is (Her Chosen Foe, favour); trial_only: met only in a goddess's trial (trials.py), never in the wild, a dungeon or a player's start
+    trial_only: true
+    label: Order host   # a placeholder name: Daryl names the hosts (T42); every word of the host is in this file
+    family: host
+    categories: [divine]
+    description: "The host that serves the goddess of order: armoured, ranked and radiant. The host hits with radiant damage and wards and mends itself. The host is met only in a goddess's trial."
+    stages:
+    - id: order_host_f
+      label: Order host 1
+      rating: F
+      cost: 0
+      essence: 11
+      skills:
+      - id: ord1_bolt
+        label: Order Host Bolt
+        kind: active
+        action: ord1_bolt
+        ability: ord1_bolt
+        mp: 2
+        gear: any
+        description: Hits one enemy for radiant damage based on 1x Wisdom. Costs 2 mana.
+      - id: ord1_ward
+        label: Order Host Ward
+        kind: active
+        signature: true
+        action: ord1_ward
+        ability: ord1_ward
+        mp: 2
+        gear: any
+        description: Grants the caster a shield that absorbs 6 damage for 3 turns. Costs 2 mana.
+      - id: ord1_plate
+        label: Order Host Plate
+        kind: passive
+        effect:
+          defence: 0.05
+        gear: any
+        description: "+5% defence."
+    - id: order_host_e
+      label: Order host 2
+      rating: E
+      scale: 4   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
+      cost: 1
+      requires:
+        level: 5
+        stats:
+          WIS: 4
+        age: 2
+      essence: 14
+      growth:
+        WIS: 1
+      skills:
+      - id: ord2_lance
+        label: Order Host Lance
+        kind: active
+        signature: true
+        action: ord2_lance
+        ability: ord2_lance
+        mp: 3
+        gear: any
+        description: Hits one enemy for radiant damage based on 1.3x Wisdom. The target burns for 2 damage a turn for 2 turns. Costs 3 mana.
+      - id: ord2_mend
+        label: Order Host Mending
+        kind: active
+        action: ord2_mend
+        ability: ord2_mend
+        mp: 4
+        gear: any
+        description: Restores your health equal to 1.2x Wisdom. Costs 4 mana.
+      - id: ord2_plate
+        label: Order Host Plate
+        kind: passive
+        effect:
+          defence: 0.06
+        gear: any
+        description: "+6% defence."
+    - id: order_host_d
+      label: Order host 3
+      rating: D
+      scale: 2.915   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
+      cost: 8
+      requires:
+        level: 12
+        stats:
+          WIS: 8
+        age: 3
+      essence: 22
+      growth:
+        WIS: 1
+        CON: 1
+      skills:
+      - id: ord3_judge
+        label: Order Host Judgement
+        kind: active
+        action: ord3_judge
+        ability: ord3_judge
+        mp: 4
+        gear: any
+        description: Hits one enemy for radiant damage based on 1.3x Wisdom. Costs 4 mana.
+      - id: ord3_veil
+        label: Order Host Veil
+        kind: active
+        signature: true
+        action: ord3_veil
+        ability: ord3_veil
+        mp: 6
+        gear: any
+        description: Grants all allies a shield that absorbs 6 damage for 3 turns. Costs 6 mana.
+      - id: ord3_plate
+        label: Order Host Plate
+        kind: passive
+        effect:
+          defence: 0.1
+          ward: 0.06
+        gear: any
+        description: "+10% defence, +6% ward."
+    - id: order_host_c
+      label: Order host 4
+      rating: C
+      scale: 2.145   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
+      cost: 14
+      requires:
+        level: 22
+        stats:
+          WIS: 12
+        age: 3
+      essence: 30
+      growth:
+        WIS: 1
+        CON: 1
+      skills:
+      - id: ord4_flame
+        label: Order Host Flame
+        kind: active
+        signature: true
+        action: ord4_flame
+        ability: ord4_flame
+        mp: 7
+        gear: any
+        description: Hits all enemies for radiant damage based on 0.7x Wisdom. Each burns for 4 damage a turn for 3 turns. Costs 7 mana.
+      - id: ord4_mend
+        label: Order Host Mending
+        kind: active
+        action: ord4_mend
+        ability: ord4_mend
+        mp: 4
+        gear: any
+        description: Restores your health equal to 1.2x Wisdom. Costs 4 mana.
+      - id: ord4_plate
+        label: Order Host Plate
+        kind: passive
+        effect:
+          defence: 0.1
+          dodge: 0.05
+        gear: any
+        description: "+10% defence, +5% dodge."
+    - id: order_host_b
+      label: Order host 5
+      rating: B
+      scale: 1.795   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
+      cost: 24
+      requires:
+        level: 35
+        stats:
+          WIS: 16
+        age: 4
+      essence: 48
+      growth:
+        WIS: 2
+        CON: 2
+      skills:
+      - id: ord5_verdict
+        label: Order Host Verdict
+        kind: active
+        action: ord5_verdict
+        ability: ord5_verdict
+        mp: 6
+        gear: any
+        description: Hits one enemy for radiant damage based on 2x Wisdom, and double that against an enemy under a quarter of full hit points. Costs 6 mana.
+      - id: ord5_condemn
+        label: Order Host Condemnation
+        kind: active
+        signature: true
+        action: ord5_condemn
+        ability: ord5_condemn
+        mp: 5
+        gear: any
+        description: Hits one enemy for radiant damage based on 2.2x Wisdom. The target is silenced for 1 turn. Costs 5 mana.
+      - id: ord5_plate
+        label: Order Host Plate
+        kind: passive
+        effect:
+          defence: 0.12
+          ward: 0.08
+        gear: any
+        description: "+12% defence, +8% ward."
+      - id: ord5_phase
+        label: Order Host Rising
+        kind: passive
+        effect: {}
+        phase:
+          below: 0.35
+          status: regenerate
+          turns: 4
+          amount: 8
+          text: "kneels in light, and its wounds begin to close"
+        gear: any
+        description: "The first time hit points fall to 35%, this fighter gains 8 hit points back each turn for 4 turns. Once a fight."
+    - id: order_host_a
+      label: Order host 6
+      rating: A
+      scale: 1.518   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
+      cost: 40
+      requires:
+        level: 50
+        stats:
+          WIS: 22
+        age: 6
+      essence: 70
+      growth:
+        WIS: 2
+        CON: 2
+      skills:
+      - id: ord6_pyre
+        label: Order Host Pyre
+        kind: active
+        signature: true
+        action: ord6_pyre
+        ability: ord6_pyre
+        mp: 10
+        gear: any
+        description: Hits all enemies for radiant damage based on 1.2x Wisdom. Each burns for 6 damage a turn for 4 turns. Costs 10 mana.
+      - id: ord6_verdict
+        label: Order Host Verdict
+        kind: active
+        action: ord6_verdict
+        ability: ord6_verdict
+        mp: 6
+        gear: any
+        description: Hits one enemy for radiant damage based on 2x Wisdom, and double that against an enemy under a quarter of full hit points. Costs 6 mana.
+      - id: ord6_mend
+        label: Order Host Mending
+        kind: active
+        action: ord6_mend
+        ability: ord6_mend
+        mp: 4
+        gear: any
+        description: Restores your health equal to 1.2x Wisdom. Costs 4 mana.
+      - id: ord6_plate
+        label: Order Host Plate
+        kind: passive
+        effect:
+          defence: 0.15
+          ward: 0.1
+        gear: any
+        description: "+15% defence, +10% ward."
+      - id: ord6_phase
+        label: Order Host Rising
+        kind: passive
+        effect: {}
+        phase:
+          below: 0.4
+          status: regenerate
+          turns: 5
+          amount: 12
+          text: "kneels in light, and its wounds begin to close"
+        gear: any
+        description: "The first time hit points fall to 40%, this fighter gains 12 hit points back each turn for 5 turns. Once a fight."
+  chaos_host:
+    side: chaos   # whose foe it is (Her Chosen Foe, favour); trial_only: met only in a goddess's trial (trials.py), never in the wild, a dungeon or a player's start
+    trial_only: true
+    label: Chaos host   # a placeholder name: Daryl names the hosts (T42); every word of the host is in this file
+    family: host
+    categories: [divine]
+    description: "The host that serves the goddess of chaos: broken-winged and shifting. The host hits with psychic, necrotic and void damage and slips away from attacks. The host is met only in a goddess's trial."
+    stages:
+    - id: chaos_host_f
+      label: Chaos host 1
+      rating: F
+      cost: 0
+      essence: 11
+      skills:
+      - id: cha1_wail
+        label: Chaos Host Wail
+        kind: active
+        signature: true
+        action: cha1_wail
+        ability: cha1_wail
+        mp: 3
+        gear: any
+        description: Hits one enemy for psychic damage based on 1.35x Wisdom. The target is afraid for 1 turn. Costs 3 mana.
+      - id: cha1_blink
+        label: Chaos Host Blink
+        kind: active
+        action: cha1_blink
+        ability: cha1_blink
+        mp: 2
+        gear: any
+        description: Grants the caster 30% more speed for 2 turns. Costs 2 mana.
+      - id: cha1_shroud
+        label: Chaos Host Shroud
+        kind: passive
+        effect:
+          dodge: 0.08
+        gear: any
+        description: "+8% dodge."
+    - id: chaos_host_e
+      label: Chaos host 2
+      rating: E
+      scale: 3.617   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
+      cost: 1
+      requires:
+        level: 5
+        stats:
+          WIS: 4
+        age: 2
+      essence: 14
+      growth:
+        WIS: 1
+      skills:
+      - id: cha2_curse
+        label: Chaos Host Curse
+        kind: active
+        action: cha2_curse
+        ability: cha2_curse
+        mp: 3
+        gear: any
+        description: Hits one enemy for necrotic damage based on 0.8x Wisdom. The target deals 25% less damage for 2 turns. Costs 3 mana.
+      - id: cha2_blink
+        label: Chaos Host Blink
+        kind: active
+        signature: true
+        action: cha2_blink
+        ability: cha2_blink
+        mp: 2
+        gear: any
+        description: Grants the caster 30% more speed for 2 turns. Costs 2 mana.
+      - id: cha2_shroud
+        label: Chaos Host Shroud
+        kind: passive
+        effect:
+          dodge: 0.08
+        gear: any
+        description: "+8% dodge."
+    - id: chaos_host_d
+      label: Chaos host 3
+      rating: D
+      scale: 2.05   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
+      cost: 8
+      requires:
+        level: 12
+        stats:
+          WIS: 8
+        age: 3
+      essence: 22
+      growth:
+        WIS: 1
+        CON: 1
+      skills:
+      - id: cha3_malison
+        label: Chaos Host Malison
+        kind: active
+        signature: true
+        action: cha3_malison
+        ability: cha3_malison
+        mp: 5
+        gear: any
+        description: Hits one enemy for necrotic damage based on 1.4x Wisdom. The target deals 25% less damage for 3 turns. The target takes 20% more damage for 2 turns. The target is slowed by 20% for 2 turns. Costs 5 mana.
+      - id: cha3_whisper
+        label: Chaos Host Whisper
+        kind: active
+        action: cha3_whisper
+        ability: cha3_whisper
+        mp: 3
+        gear: any
+        description: Hits one enemy for psychic damage based on 1.2x Charisma. The target deals 20% less damage for 2 turns. Costs 3 mana.
+      - id: cha3_shroud
+        label: Chaos Host Shroud
+        kind: passive
+        effect:
+          dodge: 0.12
+        gear: any
+        description: "+12% dodge."
+    - id: chaos_host_c
+      label: Chaos host 4
+      rating: C
+      scale: 1.72   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
+      cost: 14
+      requires:
+        level: 22
+        stats:
+          WIS: 12
+        age: 3
+      essence: 30
+      growth:
+        WIS: 1
+        CON: 1
+      skills:
+      - id: cha4_bolt
+        label: Chaos Host Bolt
+        kind: active
+        action: cha4_bolt
+        ability: cha4_bolt
+        mp: 3
+        gear: any
+        description: Hits one enemy for void damage based on 1.3x Wisdom. Costs 3 mana.
+      - id: cha4_screech
+        label: Chaos Host Screech
+        kind: active
+        signature: true
+        action: cha4_screech
+        ability: cha4_screech
+        mp: 6
+        gear: any
+        description: Hits all enemies for psychic damage based on 0.8x Dexterity. Each target is afraid for 1 turn. Costs 6 mana.
+      - id: cha4_shroud
+        label: Chaos Host Shroud
+        kind: passive
+        effect:
+          dodge: 0.12
+          attack: 0.05
+        gear: any
+        description: "+12% dodge, +5% attack."
+    - id: chaos_host_b
+      label: Chaos host 5
+      rating: B
+      scale: 1.208   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
+      cost: 24
+      requires:
+        level: 35
+        stats:
+          WIS: 16
+        age: 4
+      essence: 48
+      growth:
+        WIS: 2
+        CON: 2
+      skills:
+      - id: cha5_lash
+        label: Chaos Host Lash
+        kind: active
+        signature: true
+        action: cha5_lash
+        ability: cha5_lash
+        mp: 5
+        gear: any
+        description: Hits one enemy for void damage based on 1.9x Wisdom. The target is slowed by 30% for 2 turns. Costs 5 mana.
+      - id: cha5_deathword
+        label: Chaos Host Death Word
+        kind: active
+        action: cha5_deathword
+        ability: cha5_deathword
+        mp: 3
+        gear: any
+        description: Hits one enemy for psychic damage based on 1.5x Charisma. The target deals 20% less damage for 2 turns. Costs 3 mana.
+      - id: cha5_shroud
+        label: Chaos Host Shroud
+        kind: passive
+        effect:
+          dodge: 0.15
+        gear: any
+        description: "+15% dodge."
+      - id: cha5_phase
+        label: Chaos Host Splitting
+        kind: passive
+        effect: {}
+        phase:
+          below: 0.35
+          status: haste
+          turns: 4
+          amount: 0.3
+          text: "splits at the seams, and quickens"
+        gear: any
+        description: "The first time hit points fall to 35%, this fighter gains 30% more speed for 4 turns. Once a fight."
+    - id: chaos_host_a
+      label: Chaos host 6
+      rating: A
+      scale: 0.83   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
+      cost: 40
+      requires:
+        level: 50
+        stats:
+          WIS: 22
+        age: 6
+      essence: 70
+      growth:
+        WIS: 2
+        CON: 2
+      skills:
+      - id: cha6_rift
+        label: Chaos Host Rift
+        kind: active
+        signature: true
+        action: cha6_rift
+        ability: cha6_rift
+        mp: 10
+        gear: any
+        description: Hits all enemies for void damage based on 0.9x Wisdom. Each target is slowed by 30% for 2 turns. Costs 10 mana.
+      - id: cha6_lash
+        label: Chaos Host Lash
+        kind: active
+        action: cha6_lash
+        ability: cha6_lash
+        mp: 5
+        gear: any
+        description: Hits one enemy for void damage based on 1.9x Wisdom. The target is slowed by 30% for 2 turns. Costs 5 mana.
+      - id: cha6_malison
+        label: Chaos Host Malison
+        kind: active
+        action: cha6_malison
+        ability: cha6_malison
+        mp: 5
+        gear: any
+        description: Hits one enemy for necrotic damage based on 1.4x Wisdom. The target deals 25% less damage for 3 turns. The target takes 20% more damage for 2 turns. Costs 5 mana.
+      - id: cha6_shroud
+        label: Chaos Host Shroud
+        kind: passive
+        effect:
+          dodge: 0.18
+        gear: any
+        description: "+18% dodge."
+      - id: cha6_phase
+        label: Chaos Host Splitting
+        kind: passive
+        effect: {}
+        phase:
+          below: 0.4
+          status: regenerate
+          turns: 5
+          amount: 12
+          text: "splits at the seams, and its wounds close"
+        gear: any
+        description: "The first time hit points fall to 40%, this fighter gains 12 hit points back each turn for 5 turns. Once a fight."

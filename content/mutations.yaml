@@ -2715,3 +2715,56 @@ mutations:
       armour_flat: 1.0
     trigger: passive
     adjective: Deep-chested
+  # ---- Exclusive parts of the trial hosts (T42): placeholders, named by Daryl later
+  order_host_halo:
+    label: Order host halo
+    family: host
+    pool: exclusive
+    exclusive: 'order_host/order_host_a'
+    slot: head
+    tier: 3
+    upgrades: ''
+    effect:
+      stat_WIS: 3
+      defence: 0.04
+    trigger: passive
+    adjective: Haloed
+  order_host_wings:
+    label: Order host wings
+    family: host
+    pool: exclusive
+    exclusive: 'order_host/order_host_a'
+    slot: wings
+    tier: 3
+    upgrades: ''
+    effect:
+      armour_flat: 1.5
+      dodge: 0.03
+    trigger: passive
+    adjective: Winged in order
+  chaos_host_crown:
+    label: Chaos host crown
+    family: host
+    pool: exclusive
+    exclusive: 'chaos_host/chaos_host_a'
+    slot: head
+    tier: 3
+    upgrades: ''
+    effect:
+      stat_WIS: 3
+      crit_chance: 0.04
+    trigger: passive
+    adjective: Crowned in ruin
+  chaos_host_wings:
+    label: Chaos host wings
+    family: host
+    pool: exclusive
+    exclusive: 'chaos_host/chaos_host_a'
+    slot: wings
+    tier: 3
+    upgrades: ''
+    effect:
+      dodge: 0.06
+      armour_flat: 1.0
+    trigger: passive
+    adjective: Broken-winged

@@ -25,11 +25,11 @@ def _label(text: str) -> str:
 
 
 def starting_lines(content) -> list[str]:
-    """The lines a player may begin as: those whose first stage is rated F (the level 1 base stages), in a fixed order (config new_game.monster_start if it names them)."""
+    """The lines a player may begin as: those whose first stage is rated F (the level 1 base stages) and are not `trial_only`, in a fixed order (config new_game.monster_start if it names them)."""
     named = (content.config.get("new_game") or {}).get("monster_lines")
     if named:
         return [lid for lid in named if lid in content.monsters]
-    return [lid for lid in sorted(content.monsters) if content.monsters[lid]["stages"][0].get("rating") == "F"]
+    return [lid for lid in sorted(content.monsters) if content.monsters[lid]["stages"][0].get("rating") == "F" and not content.monsters[lid].get("trial_only")]   # (not the goddesses' hosts: trials.py)
 
 
 def line_label(content, line_id: str) -> str:

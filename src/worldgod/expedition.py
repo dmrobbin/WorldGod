@@ -280,11 +280,13 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
         if room.kind in ("encounter", "boss") and standing():
             group = foes_of(room)  # the room's own monster first, then the foes that stand with it
             names = foe_names([f.label for f in group])
-            if room_seat is not None and not sealed and not mapped:  # a dungeon with no map: the party may retreat here, so the seat decides: fight or retreat
+            prompt = dict(((lab or {}).get("prompts") or {}).get(index) or {})   # a labyrinth may word a room's question (a goddess's trial: trials.py): a title, a note, the words of each answer, and a sealed room still asks (one answer)
+            if room_seat is not None and not mapped and (not sealed or prompt.pop("sealed", False)):  # a dungeon with no map: the party may retreat here, so the seat decides: fight or retreat
+                prompt.pop("sealed", None)
                 answer = room_seat.ask({"id": f"room-{index}", "kind": "room", "room": index, "room_kind": room.kind,
-                                        "label": _names_text(names), "foes": names, "question": "fight or retreat",
+                                        "label": _names_text(names), "foes": names, "question": "fight or retreat" if not sealed else "enter the sealed room",
                                         "lines": [line_tag(line_label(content, getattr(f, "line", "")), n) for f, n in zip(group, names)],   # the line of each foe the name does not already say (wild.line_tag)
-                                        "options": ["fight", "retreat"]})
+                                        "options": ["fight", "retreat"] if not sealed else ["fight"], **prompt})
                 if answer.get("choice") == "retreat":
                     entry["outcome"] = "retreated"
                     record["log"].append(f"The party retreats from the {room.label} without a fight.")
@@ -301,7 +303,7 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
             fighting = standing()
             where = (f"{title_case(dungeon.theme)}, the end zone" if room.kind == "boss" else title_case(dungeon.theme)) if mapped else f"{title_case(dungeon.theme)}, room {index + 1} of {len(dungeon.rooms)}"
             if lab is not None and lab.get("room_where"):
-                where = lab["room_where"]   # a labyrinth that names its own floors (the Proving Halls) says so on the fight's screen
+                where = (lab.get("room_wheres") or {}).get(index) or lab["room_where"]   # a labyrinth that names its own floors (the Proving Halls) says so on the fight's screen (a trial, each room)
             live = {"log": [], "round": 0, "kind": "room", "where": where, "expects_rewards": True}  # the fight's round and turn order, for the page's timeline
             can_flee = not sealed  # any room that is not sealed, mapped or not; a player's call rolls its chance (combat.flee_chance), a computer party flees when it is losing
             trace.info("%s | party %s | room %d fight: %s, against %d party members", dungeon.id, party.id, index, _names_text(names), len(fighting))
@@ -402,10 +404,11 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
                 entry["outcome"] = "fresh"
                 record["log"].append("The party reaches a safe room. Everyone is fresh, so there is nothing to rest from.")
             else:
-                if room_seat is not None and lab is None:  # the seat decides for this room: use or skip the camp kit (a labyrinth's safe room asks nothing)
+                prompt = ((lab or {}).get("prompts") or {}).get(index)
+                if room_seat is not None and (lab is None or prompt):  # the seat decides for this room: use or skip the camp kit (a labyrinth's safe room asks nothing, unless it words its own question: a goddess's trial says "her rest")
                     answer = room_seat.ask({"id": f"room-{index}-camp", "kind": "room", "room": index, "room_kind": "camp",
-                                            "label": room.label, "question": "use or skip the camp kit",
-                                            "options": ["use", "skip"]})
+                                            "label": room.label, "question": "use or skip the camp kit" if lab is None else "rest",
+                                            "options": ["use", "skip"] if lab is None else ["use"], **(prompt or {})})
                     use_kit = answer.get("choice") != "skip"
                 used = rest_in_safe_room(world, combat_cfg, here, people, use_kit=use_kit)
                 if lab is not None:  # a labyrinth's safe room needs no kit: a monster has no pack, so the room itself mends it

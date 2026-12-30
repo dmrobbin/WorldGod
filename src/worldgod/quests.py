@@ -32,7 +32,7 @@ from . import costs, counter, placebuild, ranks
 from .model import Event, Quest
 
 KINDS = ("kill", "clear", "deliver", "reach")
-SYSTEM_KINDS = (*KINDS, "perform")   # a goal of doing an action somewhere: only a System quest has one (T39)
+SYSTEM_KINDS = (*KINDS, "perform", "trial")   # a goal of doing an action somewhere (T39), or of passing a goddess's trial (T42): only a System quest has either
 PERFORM_AT = ("temple_of_bound_goddess",)   # where a perform goal is done: one entry for each kind of place (see `_perform_here`)
 OPS = ("accept", "abandon", "turn_in")
 SYSTEM_OPS = ("accept", "decline", "abandon", "seen")
@@ -75,6 +75,8 @@ def _goal_problems(content, who: str, goals, system: bool = False, bound: bool =
                 out.append(f"{who}: a perform goal's `at` must be one of {', '.join(PERFORM_AT)}")
             elif not bound:
                 out.append(f"{who}: `at: {goal['at']}` needs a trigger that binds the quest to a goddess (holds_relic)")
+        if kind == "trial" and not bound:
+            out.append(f"{who}: a trial goal needs a trigger that binds the quest to a goddess (holds_relic)")
         if not isinstance(goal.get("need"), int) or goal["need"] < 1:
             out.append(f"{who}: a {kind} goal needs a whole number `need` of at least 1")
         if kind == "kill" and goal.get("line") not in content.monsters:
@@ -283,6 +285,9 @@ def goal_text(world, content, goal: dict) -> str:
             return f"Hand in {need} {_plain(p['item'])}"
         from .gear import category_info
         return f"Hand in {need} {_plain(category_info(content, p['gear']).get('label') or p['gear']).lower()}"
+    if goal["kind"] == "trial":
+        goddess = _goddess_name(world, p.get("goddess", ""))
+        return f"Pass {goddess}'s trial" if goddess else "Pass her trial"
     if goal["kind"] == "perform":
         verb = (content.actions.get(p["action"]) or {}).get("verb") or _plain(p["action"]).capitalize()
         goddess = _goddess_name(world, p.get("goddess", ""))
@@ -656,6 +661,9 @@ def rite_refusal(world, content, person) -> str:
     wanted = _perform_goals(world, person, "sacred_rite")
     if not wanted:
         return "you have no Sacred Rite to perform"
+    wait = cast_out_wait(world, content, person)
+    if wait:
+        return wait
     if any(_perform_here(world, person, g) for _, g in wanted):
         return ""
     here = _temples_here(world, person)
@@ -663,13 +671,55 @@ def rite_refusal(world, content, person) -> str:
     return f"this temple is not {names}'s: the rite is performed at a temple of {names}" if here else f"the rite is performed at a temple of {names}"
 
 
+def cast_out_wait(world, content, person) -> str:
+    """Why the rite is not heard yet ("" when it is): a goddess cast the character out of her trial and they may try again at the time she named (`bound["retry_beat"]`). Reads only."""
+    from . import schedule
+    for quest in _active(world, person.id):
+        retry = int((quest.bound or {}).get("retry_beat", -1))
+        if retry > world.cycle and any(g["kind"] == "perform" and g["params"].get("action") == "sacred_rite" and g["have"] < g["need"] for g in quest.goals):
+            words = (content.config.get("trials") or {}).get("text") or {}
+            return words.get("cast_out", "she has cast you out; she will hear the rite again at {when}").format(when=schedule.calendar_at(retry, content).label)
+    return ""
+
+
 def on_perform(world, content, person, action_id: str) -> None:
-    """A player's character finished doing an action some quest wants done (the Sacred Rite): the goals of that action, at the kind of place they name, are met."""
+    """A player's character finished doing an action some quest wants done (the Sacred Rite): the goals of that action, at the kind of place they name, are met. The Sacred Rite then opens the
+    goddess's trial, when the quest has one still to pass (trials.py): winning it meets the trial goal (on_trial)."""
     if not world.adv_quests or not getattr(person, "controlled_by", ""):
         return
     for quest, goal in _perform_goals(world, person, action_id):
         if quest.status == "active" and _perform_here(world, person, goal) and not _relic_lost(world, person, quest):
+            opens = action_id == "sacred_rite" and any(g["kind"] == "trial" and g["have"] < g["need"] for g in quest.goals)
+            if opens:
+                from . import trials
+                if trials.refusal(world, content, person):   # something holds them (a fall waiting): the rite is not counted, and is done again
+                    continue
             _progress(world, content, person, quest, goal, 1)
+            if opens and quest.status == "active":
+                trials.begin(world, content, person, "sacred_rite", goal["params"]["goddess"], world.cycle, quest=quest.id)
+                return
+
+
+def on_trial(world, content, person, purpose: str, goddess_id: str, passed: bool, beat: int) -> None:
+    """A goddess's trial is over (trials.finish_run). Passing it meets the quest's trial goal (and the quest ends, paying its oath). Anything else casts the character out: the rite goal is undone,
+    the quest waits for the day she names (`bound["retry_beat"]`), and the System tells them so (a notice, as a quest's end is told)."""
+    if not world.adv_quests or not getattr(person, "controlled_by", ""):
+        return
+    for quest in _active(world, person.id):
+        goal = next((g for g in quest.goals if g["kind"] == "trial" and g["have"] < g["need"] and g["params"].get("goddess") == goddess_id), None)
+        if goal is None or _relic_lost(world, person, quest):
+            continue
+        if passed:
+            _progress(world, content, person, quest, goal, 1)
+            return
+        from . import trials
+        for g in quest.goals:
+            if g["kind"] == "perform" and g["params"].get("action") == "sacred_rite":
+                g["have"] = 0
+        quest.bound = {**(quest.bound or {}), "retry_beat": trials.retry_beat(world, content, beat), "cast_out_beat": beat}
+        quest.seen = False   # the notice: she cast you out
+        _event(world, person, f"{quest.name}: {_goddess_name(world, goddess_id)} casts you out of her trial.", quest)
+        return
 
 
 def _reached(world, content, person, goal: dict, quest: Quest) -> bool:
@@ -807,12 +857,13 @@ def goal_lines(world, content, person) -> list[dict]:
             out.append({"id": f"quest:{quest.id}", "text": f"Turn in {quest.name} at the guild board", "step": step})
             continue
         todo = next(g for g in quest.goals if have_of(world, content, person, quest, g) < g["need"])
-        text = f"{quest.name}: {_low(goal_text(world, content, todo))} ({have_of(world, content, person, quest, todo)} of {todo['need']})"
+        wait = cast_out_wait(world, content, person) if todo["kind"] == "perform" else ""   # a goddess cast them out: the journal says when she will hear the rite again
+        text = f"{quest.name}: {_low(goal_text(world, content, todo))} ({have_of(world, content, person, quest, todo)} of {todo['need']})" + (f". {wait}" if wait else "")
         step = None
         if todo["kind"] == "deliver":
             step = None
         elif todo["kind"] == "perform":
-            step = _rite_step(world, content, person, todo)
+            step = None if wait else _rite_step(world, content, person, todo)
         elif todo["kind"] == "reach" and todo["params"].get("place_kind"):
             step = refusals.step_to(world, content, person, {todo["params"]["place_kind"]}, f"Go to a {todo['params']['place_kind'].replace('_', ' ')}")
         out.append({"id": f"quest:{quest.id}", "text": text, "step": step, **({"tag": tag} if tag else {})})   # (a System quest's line carries its tag)
@@ -1143,7 +1194,7 @@ def _make_system(world, content, person, tid: str, n: int, beat: int, binding: d
         binding = dict(binding)
         binding["text"] = spec["text"].format_map({w: binding[w] if w != "goddess" else binding["goddess_name"] for w in BOUND_WORDS})
         for g in goals:
-            if g["kind"] == "perform" and g["params"].get("at") == "temple_of_bound_goddess":
+            if (g["kind"] == "perform" and g["params"].get("at") == "temple_of_bound_goddess") or g["kind"] == "trial":
                 g["params"]["goddess"] = binding["goddess"]
     return Quest(id=f"system:{tid}:{person.id}:{n}", name=spec["name"], template=tid, giver="system", region=person.region, goals=goals, reward=reward,
                  fail=dict(spec.get("fail") or {}), penalty=penalty, status="offered", taker=person.id, posted=beat, source="system", bound=binding)
@@ -1251,6 +1302,13 @@ def notice(world, content, person) -> dict | None:
     out = row(world, content, person, first)
     out["waiting"] = len(waiting)
     out["kind"] = {"offered": "offer", "active": "assigned", "done": "complete", "failed": "failed"}[first.status]
+    if out["kind"] == "assigned" and (first.bound or {}).get("cast_out_beat") is not None:   # a goddess cast the character out of her trial (on_trial)
+        from . import schedule
+        words = (content.config.get("trials") or {}).get("text") or {}
+        out["kind"] = "cast_out"
+        out["when"] = schedule.calendar_at(int(first.bound["retry_beat"]), content).label
+        out["goddess"] = _goddess_name(world, first.bound.get("goddess", ""))
+        out["cast_out"] = words.get("cast_out", "").format(when=out["when"])
     out["limit_text"] = f"{out['limit']} to do it, from the moment you accept." if out["limit"] and out["kind"] == "offer" else (f"{out['limit']} to do it." if out["limit"] else "")
     if out["kind"] == "complete":
         out["handed"] = _handed_over(content, first)

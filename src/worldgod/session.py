@@ -647,6 +647,9 @@ def _instance_view(world, person_id: str) -> dict | None:
         parts = str(inside["dungeon"]).split("-")
         inside["label"] = "a fight in the Halls" if parts[1] == "fight" else f"floor {int(parts[2]) + 1} of the Proving Halls"
         return inside
+    if inside is not None and str(inside["dungeon"]).startswith("trial-"):   # a goddess's trial (trials.py): not a dungeon of the world
+        inside["label"] = "her trial"
+        return inside
     if inside is not None and str(inside["dungeon"]).startswith("depths-"):   # a floor of the Depths, or a warden's hall: not a dungeon of the world
         rank = str(inside["dungeon"]).split("-")[1]
         inside["label"] = f"the {rank} warden's hall" if str(inside["dungeon"]).endswith("-warden") else f"the {rank} floor"

@@ -13,6 +13,8 @@ from . import help as help_text
 
 
 def _name(content, record: dict) -> str:
+    if record.get("trial"):   # a goddess's trial (trials.py): the words are content's
+        return ((content.config.get("trials") or {}).get("text") or {}).get("name", "Her trial")
     if record.get("halls"):   # a floor of the Proving Halls, or a fight in them (halls.py)
         return "a fight in the Halls" if record["halls"]["what"] == "fight" else f"floor {record['halls']['number']} of the Proving Halls"
     if record.get("depths"):   # a floor of the Depths, or a warden's hall (depths.py)
@@ -76,6 +78,10 @@ def summary(world, content, person, record: dict) -> dict:
     if hall:   # a floor of the Proving Halls, or a fight in them
         title = ({"cleared": f"Floor {hall['number']} is clear." + (" The gate is open: you may leave, or go on." if hall.get("gate") else " Rest, then go on."), "wiped": f"Floor {hall['number']} beat you."}
                  if hall["what"] == "floor" else {"cleared": "You win the fight.", "wiped": "The fight beat you."}).get(outcome, f"{name}: {outcome}.")
+    trial = record.get("trial")
+    if trial:   # a goddess's trial pays nothing and sends no one down: the card says how it went, and how long they were away
+        words = (content.config.get("trials") or {}).get("text") or {}
+        title = words.get("won", "You have passed her trial") if trial.get("passed") else words.get("lost", "She has cast you out of her trial")
     if depths:   # a labyrinth's run: the floor, or the warden who keeps the way down
         title = {"floor": {"cleared": f"The {depths['rank']} floor is clear for today.", "retreated": f"You went back to the rest area.", "wiped": f"The {depths['rank']} floor beat you."},
                  "warden": {"cleared": "The warden falls." + (" The way to the surface is open." if record.get("emerged") else f" The way down to the {record['opened']} floor is open." if record.get("opened") else ""),
@@ -136,7 +142,7 @@ def summary(world, content, person, record: dict) -> dict:
         lines.insert(1, f"You were away {gone['label']}.")
     if depths:
         progress = None
-    return {"dungeon": name, "rank": record.get("dungeon_rank", ""), "outcome": outcome, "title": title, "away": gone, "biomass": round(biomass, 1), "depths": bool(depths), "halls": hall or None,
+    return {"dungeon": name, "rank": record.get("dungeon_rank", ""), "outcome": outcome, "title": title, "away": gone, "biomass": round(biomass, 1), "depths": bool(depths), "halls": hall or None, "trial": bool(trial),
             "rooms": {"cleared": record.get("rooms_cleared", 0), "seen": len([r for r in rooms if r.get("kind") != "start"])}, "coin": round(coin, 1), "xp": round(xp, 1), "xp_bonus": round(bonus, 2), "xp_bonus_text": bonus_text,
             "loot": loot, "kept": bool(record.get("kept")), "chests": {"opened": opened, "skipped": skipped, "items": items}, "fell": fell + (["You"] if me_down else []),
             "died": died, "pack": list(record.get("pack") or []), "hurt": hurt + (["You"] if me_hurt else []), "rank_progress": progress, "lines": lines, "beat": record.get("cycle", 0)}

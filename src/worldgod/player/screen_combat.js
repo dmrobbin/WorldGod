@@ -211,12 +211,14 @@
     $('fxGrid').classList.toggle('mapped', p.room_kind === 'move');
     lastRoomKind = p.room_kind; movedOn = false;
     if (p.room_kind === 'move') { drawMove(p); return; }
-    $('cmdHead').textContent = 'Dungeon';
+    $('cmdHead').textContent = p.title || 'Dungeon';   // a trial words its rooms (trials.py): "Her trial: the first test", "Her warden"
     const foeText = (p.foes || []).length && (p.lines || []).some(Boolean) ? p.foes.map((n, i) => n + (p.lines[i] ? ' (' + p.lines[i] + ')' : '')).reduce((a, n, i, all) => a + (i === 0 ? '' : i === all.length - 1 ? ' and ' : ', ') + n, '') : p.label;   // each foe with its monster line
-    $('combatMsg').textContent = foeText + ': ' + p.question.charAt(0).toUpperCase() + p.question.slice(1) + '?';
+    $('combatMsg').textContent = p.message || (p.note ? p.note + ' ' : '') + foeText + ': ' + p.question.charAt(0).toUpperCase() + p.question.slice(1) + '?';   // a run may say the whole line itself (a trial's rest)
     WG.keepFocus($('combatCommands'), () => {
-      $('combatCommands').innerHTML = '<div class="indexed"><ul class="rows">' + p.options.map(o =>
-        row(o === 'retreat' ? 'exit' : 'sword', table[o] || o, '', '', 'data-room="' + esc(o) + '"', '', 'room-' + o)).join('') + '</ul></div>';
+      $('combatCommands').innerHTML = '<div class="indexed"><ul class="rows">' + p.options.map(o => {
+        const words = (p.option_text || {})[o];   // [label, detail] where the run words an answer (a trial's retreat says what it costs)
+        return row(o === 'retreat' ? 'exit' : 'sword', words ? words[0] : table[o] || o, words ? words[1] : '', '', 'data-room="' + esc(o) + '"', '', 'room-' + o);
+      }).join('') + '</ul></div>';
     });
     $('cmdHead').focus({preventScroll: true});
   }

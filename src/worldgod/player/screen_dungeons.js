@@ -269,6 +269,10 @@
   // The result of a run the character led: a dialog with what it paid, who fell or was hurt, and the next rank. No hit points, no power.
   function runCardHtml(s) {
     const r = s.rooms || {}, ch = s.chests || {};
+    if (s.trial) {   // a goddess's trial pays nothing: how it went, and the time away
+      return '<h3 class="window-head" id="runTitle">' + esc(s.title) + '</h3>' +
+        '<p class="muted">' + esc(s.dungeon) + ' · ' + esc(r.cleared || 0) + ' of ' + esc(r.seen || 0) + ' rooms cleared</p>' + awayHtml(s.away);
+    }
     if (s.depths) {   // a floor of the Depths: nothing is carried out and no coin is paid; experience and bio-mass are the reward
       const who = list => list && list.length ? esc(list.join(', ')) : 'Nobody';
       return '<h3 class="window-head" id="runTitle">' + esc(s.title || s.dungeon) + '</h3>' +

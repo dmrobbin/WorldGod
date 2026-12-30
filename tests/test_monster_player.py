@@ -46,8 +46,9 @@ def test_a_player_may_begin_as_any_line_whose_first_stage_is_rated_f(content):
     assert set(mp.starting_lines(content)) == LINES
     for lid in mp.starting_lines(content):
         assert content.monsters[lid]["stages"][0]["rating"] == "F"
-    others = set(content.monsters) - LINES
+    others = {l for l in set(content.monsters) - LINES if not content.monsters[l].get("trial_only")}   # (the goddesses' hosts begin at F too, and are never a start: trials.py)
     assert others and all(content.monsters[l]["stages"][0].get("rating") != "F" for l in others)
+    assert all(content.monsters[l]["stages"][0]["rating"] == "F" and l not in mp.starting_lines(content) for l in set(content.monsters) - LINES - others)
 
 
 def test_each_card_says_what_the_creation_screen_shows(content):

@@ -1281,7 +1281,7 @@ system_quest_seen:
 sacred_rite:                  # a player's Sacred Rite at a temple of the goddess a System quest names (quests.py, T39): an hour on the knees. Only a player with such a quest has it on their menu
   group: service
   verb: "Perform the Sacred Rite"
-  help: "Perform the Sacred Rite at a temple of the goddess whose blessed weapon you carry. It takes an hour, and a System quest asks it of you."
+  help: "Perform the Sacred Rite at a temple of the goddess whose blessed weapon you carry. It takes an hour, and a System quest asks it of you. The rite opens her trial: two fights, a rest, and her warden."
   label: performed the Sacred Rite
   player_venue: [temple, shrine]
   time: {kind: timed, beats: 10}
@@ -8241,4 +8241,420 @@ nyxaras_ruin:
   effects:
     spend_mp: 12
     ability_hit: nyxaras_ruin
+  target: hostile_in_region
+ord1_bolt:
+  label: used order host bolt on {target}
+  description: Hits one enemy for radiant damage based on 1x Wisdom. Costs 2 mana.
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: ord1_bolt
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: ord1_bolt
+  target: hostile_in_region
+ord1_ward:
+  label: used order host ward on {target}
+  description: Grants the caster a shield that absorbs 6 damage for 3 turns. Costs 2 mana.
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: ord1_ward
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: ord1_ward
+  target: hostile_in_region
+ord2_lance:
+  label: used order host lance on {target}
+  description: Hits one enemy for radiant damage based on 1.3x Wisdom. The target burns for 2 damage a turn for 2 turns. Costs 3 mana.
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: ord2_lance
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: ord2_lance
+  target: hostile_in_region
+ord2_mend:
+  label: used order host mending on {target}
+  description: Restores your health equal to 1.2x Wisdom. Costs 4 mana.
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: ord2_mend
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: ord2_mend
+  target: hostile_in_region
+ord3_judge:
+  label: used order host judgement on {target}
+  description: Hits one enemy for radiant damage based on 1.3x Wisdom. Costs 4 mana.
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: ord3_judge
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: ord3_judge
+  target: hostile_in_region
+ord3_veil:
+  label: used order host veil on {target}
+  description: Grants all allies a shield that absorbs 6 damage for 3 turns. Costs 6 mana.
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: ord3_veil
+    mp: 6
+  effects:
+    spend_mp: 6
+    ability_hit: ord3_veil
+  target: hostile_in_region
+ord4_flame:
+  label: used order host flame on {target}
+  description: Hits all enemies for radiant damage based on 0.7x Wisdom. Each burns for 4 damage a turn for 3 turns. Costs 7 mana.
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: ord4_flame
+    mp: 7
+  effects:
+    spend_mp: 7
+    ability_hit: ord4_flame
+  target: hostile_in_region
+ord4_mend:
+  label: used order host mending on {target}
+  description: Restores your health equal to 1.2x Wisdom. Costs 4 mana.
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: ord4_mend
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: ord4_mend
+  target: hostile_in_region
+ord5_verdict:
+  label: used order host verdict on {target}
+  description: Hits one enemy for radiant damage based on 2x Wisdom, and double that against an enemy under a quarter of full hit points. Costs 6 mana.
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: ord5_verdict
+    mp: 6
+  effects:
+    spend_mp: 6
+    ability_hit: ord5_verdict
+  target: hostile_in_region
+ord5_condemn:
+  label: used order host condemnation on {target}
+  description: Hits one enemy for radiant damage based on 2.2x Wisdom. The target is silenced for 1 turn. Costs 5 mana.
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: ord5_condemn
+    mp: 5
+  effects:
+    spend_mp: 5
+    ability_hit: ord5_condemn
+  target: hostile_in_region
+ord6_pyre:
+  label: used order host pyre on {target}
+  description: Hits all enemies for radiant damage based on 1.2x Wisdom. Each burns for 6 damage a turn for 4 turns. Costs 10 mana.
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: ord6_pyre
+    mp: 10
+  effects:
+    spend_mp: 10
+    ability_hit: ord6_pyre
+  target: hostile_in_region
+ord6_verdict:
+  label: used order host verdict on {target}
+  description: Hits one enemy for radiant damage based on 2x Wisdom, and double that against an enemy under a quarter of full hit points. Costs 6 mana.
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: ord6_verdict
+    mp: 6
+  effects:
+    spend_mp: 6
+    ability_hit: ord6_verdict
+  target: hostile_in_region
+ord6_mend:
+  label: used order host mending on {target}
+  description: Restores your health equal to 1.2x Wisdom. Costs 4 mana.
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: ord6_mend
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: ord6_mend
+  target: hostile_in_region
+cha1_wail:
+  label: used chaos host wail on {target}
+  description: Hits one enemy for psychic damage based on 1.35x Wisdom. The target is afraid for 1 turn. Costs 3 mana.
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: cha1_wail
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: cha1_wail
+  target: hostile_in_region
+cha1_blink:
+  label: used chaos host blink on {target}
+  description: Grants the caster 30% more speed for 2 turns. Costs 2 mana.
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: cha1_blink
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: cha1_blink
+  target: hostile_in_region
+cha2_curse:
+  label: used chaos host curse on {target}
+  description: Hits one enemy for necrotic damage based on 0.8x Wisdom. The target deals 25% less damage for 2 turns. Costs 3 mana.
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: cha2_curse
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: cha2_curse
+  target: hostile_in_region
+cha2_blink:
+  label: used chaos host blink on {target}
+  description: Grants the caster 30% more speed for 2 turns. Costs 2 mana.
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: cha2_blink
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: cha2_blink
+  target: hostile_in_region
+cha3_malison:
+  label: used chaos host malison on {target}
+  description: Hits one enemy for necrotic damage based on 1.4x Wisdom. The target deals 25% less damage for 3 turns. The target takes 20% more damage for 2 turns. The target is slowed by 20% for 2 turns. Costs 5 mana.
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: cha3_malison
+    mp: 5
+  effects:
+    spend_mp: 5
+    ability_hit: cha3_malison
+  target: hostile_in_region
+cha3_whisper:
+  label: used chaos host whisper on {target}
+  description: Hits one enemy for psychic damage based on 1.2x Charisma. The target deals 20% less damage for 2 turns. Costs 3 mana.
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: cha3_whisper
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: cha3_whisper
+  target: hostile_in_region
+cha4_bolt:
+  label: used chaos host bolt on {target}
+  description: Hits one enemy for void damage based on 1.3x Wisdom. Costs 3 mana.
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: cha4_bolt
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: cha4_bolt
+  target: hostile_in_region
+cha4_screech:
+  label: used chaos host screech on {target}
+  description: Hits all enemies for psychic damage based on 0.8x Dexterity. Each target is afraid for 1 turn. Costs 6 mana.
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: cha4_screech
+    mp: 6
+  effects:
+    spend_mp: 6
+    ability_hit: cha4_screech
+  target: hostile_in_region
+cha5_lash:
+  label: used chaos host lash on {target}
+  description: Hits one enemy for void damage based on 1.9x Wisdom. The target is slowed by 30% for 2 turns. Costs 5 mana.
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: cha5_lash
+    mp: 5
+  effects:
+    spend_mp: 5
+    ability_hit: cha5_lash
+  target: hostile_in_region
+cha5_deathword:
+  label: used chaos host death word on {target}
+  description: Hits one enemy for psychic damage based on 1.5x Charisma. The target deals 20% less damage for 2 turns. Costs 3 mana.
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: cha5_deathword
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: cha5_deathword
+  target: hostile_in_region
+cha6_rift:
+  label: used chaos host rift on {target}
+  description: Hits all enemies for void damage based on 0.9x Wisdom. Each target is slowed by 30% for 2 turns. Costs 10 mana.
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: cha6_rift
+    mp: 10
+  effects:
+    spend_mp: 10
+    ability_hit: cha6_rift
+  target: hostile_in_region
+cha6_lash:
+  label: used chaos host lash on {target}
+  description: Hits one enemy for void damage based on 1.9x Wisdom. The target is slowed by 30% for 2 turns. Costs 5 mana.
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: cha6_lash
+    mp: 5
+  effects:
+    spend_mp: 5
+    ability_hit: cha6_lash
+  target: hostile_in_region
+cha6_malison:
+  label: used chaos host malison on {target}
+  description: Hits one enemy for necrotic damage based on 1.4x Wisdom. The target deals 25% less damage for 3 turns. The target takes 20% more damage for 2 turns. Costs 5 mana.
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: cha6_malison
+    mp: 5
+  effects:
+    spend_mp: 5
+    ability_hit: cha6_malison
   target: hostile_in_region

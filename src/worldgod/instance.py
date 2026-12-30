@@ -51,10 +51,10 @@ def _held_of(person) -> dict:
 def send(world, content, party, members: list, dungeon, beat: int, kind: str, payload: dict | None = None, beats: int | None = None) -> dict:
     """The party goes in at `beat`. They are away until `beat` plus the run's duration, and the dungeon is occupied. `kind` is "player" (the
     run is played through a seat), "guild" (the computer's party) or "depths" (a player's monster on a floor of the Depths: the floor is not in
-    the world, so it is not marked occupied; depths.py); `payload` is what the exit needs (the choices, the guild, ...). `beats` is how long the run takes
+    the world, so it is not marked occupied; depths.py), "halls" (the same, for the Proving Halls) or "trial" (a goddess's trial, trials.py); `payload` is what the exit needs (the choices, the guild, ...). `beats` is how long the run takes
     when it is not the dungeon's own (a floor part cleared is shorter).
     Raises InstanceBroken if a member is already inside a dungeon or the dungeon is occupied."""
-    if dungeon.occupied_by and kind not in ("depths", "halls"):
+    if dungeon.occupied_by and kind not in ("depths", "halls", "trial"):
         raise InstanceBroken(f"{dungeon.id} is already occupied by {dungeon.occupied_by}")
     for person in members:
         if person.away:
@@ -67,7 +67,7 @@ def send(world, content, party, members: list, dungeon, beat: int, kind: str, pa
     for person in members:
         person.away = dungeon.id
         interrupt(person, "away")
-    if kind not in ("depths", "halls"):
+    if kind not in ("depths", "halls", "trial"):
         dungeon.occupied_by = party.id
         dungeon.last_entered = beat  # regeneration waits until no one has entered for a while: they have
     from . import locations
@@ -177,10 +177,12 @@ def come_back(world, content, n: int) -> list:
             from .depths import finish_run
         elif rec["kind"] == "halls":
             from .halls import finish_run
+        elif rec["kind"] == "trial":
+            from .trials import finish_run
         else:
             from .adventuring import finish_run
         record = finish_run(world, content, rec)
-        if rec["kind"] in ("depths", "halls"):  # a floor of the Depths or the Halls is nobody else's news, and a death is resolved as the player's own run's is
+        if rec["kind"] in ("depths", "halls", "trial"):  # a floor of the Depths or the Halls is nobody else's news, and a death is resolved as the player's own run's is
             if record.get("died"):
                 from .succession import resolve_deaths
                 resolve_deaths(world, content, n)
