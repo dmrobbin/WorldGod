@@ -68,7 +68,7 @@ def test_people_states_empty_search_filters_and_bad_input(hero_world):
 def test_the_party_window_for_a_loner_then_a_companion(hero_world):
     world, content, hero = hero_world
     alone = session.menu_view("party", PLAYER, {})
-    assert alone["members"] == [] and alone["size"] == 1 and alone["room"] == content.config["dungeons"]["max_party"] - 1
+    assert alone["members"] == [] and alone["size"] == 1 and alone["room"] == content.config["party"]["base_size"] - 1
     assert "go alone" in alone["empty"]["members"] and alone["asking"]["here"] is False and alone["asking"]["next_step"]["kind"] == "move"
     _fighters_at_hall(world, content, hero)
     session.interact(PLAYER, "sign_on_guild", None)

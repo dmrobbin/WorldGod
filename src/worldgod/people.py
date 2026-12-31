@@ -31,7 +31,7 @@ def party_view(world, content, person) -> dict:
     """{"members": [...], "size", "min", "max", "room", "asking": {"here", "where", "candidates": [...]}, "empty"}. A candidate is someone
     the character could ask along from where they stand; each has the ask step. A member has the part-ways step."""
     from .recruit import STATS
-    cfg = content.config["dungeons"]
+    now = party.standing(world, content, person)
     members = party.view(world, person.id, content)
     for row in members:
         row["step"] = _act(world, content, person, "part_ways", row["id"], f"Part ways with {row['name']}")
@@ -47,11 +47,12 @@ def party_view(world, content, person) -> dict:
     kinds = (content.config.get("companions") or {}).get("places", ["guild_hall", "inn"])
     where = " or ".join(content.places["kinds"][k]["label"].lower() for k in kinds if k in content.places["kinds"])
     stats = [{"key": key, "label": label, "unit": unit} for key, label, _scale, unit in STATS]
-    return {"members": members, "stats": stats, "size": size, "min": content.config["guild"]["min_party"], "max": cfg["max_party"], "room": max(0, cfg["max_party"] - size),
+    return {"members": members, "stats": stats, "size": size, "min": content.config["guild"]["min_party"], "max": now["limit"], "room": max(0, now["limit"] - size),
+            "leadership": now["leadership"], "base": now["base"], "full": now["full"], "over": now["over"], "why": now["why"],
             "asking": {"here": asking, "where": where, "candidates": candidates,
                        "next_step": None if asking else refusals.step_to(world, content, person, set(kinds), "Find companions")},
             "empty": {"members": "You go alone. A dungeon takes at least " + str(content.config["guild"]["min_party"]) + ", so ask someone along at the " + where + ".",
-                      "candidates": "No one here is free to come along." if asking else f"Companions are asked at the {where}."}}
+                      "candidates": now["why"] if asking and now["full"] else "No one here is free to come along." if asking else f"Companions are asked at the {where}."}}
 
 
 def _row(world, content, person, other, seen: dict | None) -> dict:

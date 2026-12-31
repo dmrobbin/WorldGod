@@ -383,9 +383,10 @@ def entry_warnings(content, dungeon_rank: str, party_rank: str, size: int) -> li
 
 
 def party_refusal(world, content, person, have: int) -> tuple[list, dict | None]:
-    """(missing, next_step) for a dungeon entry with too few in the party: a party of min to max goes in (guild.min_party, dungeons.max_party),
+    """(missing, next_step) for a dungeon entry with too few in the party: a party of min to the leader's limit goes in (guild.min_party, party.limit),
     `have` counts the character and whoever stands with them. The step walks to the guild hall of this settlement, where adventurers gather."""
-    need, most = content.config["guild"]["min_party"], content.config["dungeons"]["max_party"]
+    from . import party
+    need, most = content.config["guild"]["min_party"], party.limit(world, content, person)
     missing = [{"what": "party", "need": need, "max": most, "have": have, "label": f"A dungeon needs a party of {need} to {most}: you have {have}"}]
     here = world.places.get(person.place)
     if here is not None and here.kind == "guild_hall":

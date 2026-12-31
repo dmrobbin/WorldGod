@@ -253,7 +253,7 @@ Determinism: every random draw uses `random.Random(f"{seed}:...")` keyed by cycl
 - `battle.py` is unchanged: it still resolves faction wars for a whole region at once.
 
 ### Parties and expeditions (`expedition.py`)
-- A party is 1 to 6 combat-caste people from one region. Its rank is the lowest rank among its members.
+- A party is 1 to its leader's limit of combat-caste people from one region: `party.base_size` (4) plus the leader's leadership (`leadership.py`), never above `party.max_size` (10). Its rank is the lowest rank among its members. Above 4, the foes of a room are tougher (`party_scaling.py`, docs/LEADERSHIP.md).
   It may not enter a dungeon ranked above it.
 - Rooms are taken in order. A trap hurts everyone standing. A safe room lets those with a kit recover. The boss
   ends the run if the party wins.

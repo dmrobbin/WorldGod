@@ -1089,3 +1089,11 @@ Full design: docs/TRIALS.md. Daryl's decisions: the Sacred Rite opens a goddess'
 - **Code:** `content._families` keeps the named list as `own_families` (`family` and `families` as before); `legacy.own_families`, `legacy.levels` and `legacy.bonus`; `progression.change_class`. Content from before the field reads its one `family`.
 - **Where the player reads legacy:** only the codex glossary ("Legacy", codex.py), now: "Each reclass into a class adds one legacy level to each family the class names. Legacy adds to attack and strength in combat: the levels in the families of the person's class, added up. It is kept when they change class." No page of the game shows a person's legacy levels, or what a reclass adds, today.
 - **Tests:** `tests/test_legacy_and_trainers.py` (own families, a two-family reclass adds to both, the bonus is the sum, an inherited family does not count, old content). The determinism pins did not move.
+
+### T45: leadership, phase 1 (2026-12-30, built; spec and numbers in docs/LEADERSHIP.md)
+
+- **Rule (Daryl):** a party's limit is `party.base_size` (4) plus its leader's leadership, never above `party.max_size` (10), the leader counted. Leadership is a whole number from passive skills and gear (`effect: {leadership: n}`), never from level; only the leader invites; a party over its limit keeps its people and takes no one new. Nothing noble is built yet (phase 3 shifts the noble ladder by one: former noble +1 up to King and Queen +6).
+- **Foes:** a party of 2 to 4 meets the rooms as they are; above 4 each foe has (size / 4) ** 1.75 times the hit points and gives (size / 4) times the experience and loot (`party_scaling.py`; seated parties and party hunts; a computer party only if `dungeons.party_scaling.cpu`). Extra-foes mode is kept and switchable; the bar check found it cannot hold the line.
+- **Guild groups:** `party.cpu_group_size` 6, `cpu_follows_limit` false: no digest moved (bar check of cap 6 against 4 in docs/LEADERSHIP.md, section 4).
+- **Code:** `leadership.py`, `party.limit/size/standing/problem`, `party_scaling.py`, readers of the old `dungeons.max_party` moved (see docs/LEADERSHIP.md, section 9), format 18, compact combat cards above six a side.
+- **Tests:** `tests/test_leadership.py`.

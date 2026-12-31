@@ -153,7 +153,7 @@ def test_a_party_must_form_in_one_region(content):
 def test_a_party_has_a_size_limit(content):
     world = fresh(content)
     with pytest.raises(ValueError):
-        expedition.form_party(world, content, ["x"] * (content.config["dungeons"]["max_party"] + 1))
+        expedition.form_party(world, content, ["x"] * (content.config["party"]["max_size"] + 1))
 
 
 def test_a_party_below_the_rank_and_the_minimum_goes_in_with_danger_warnings(content):

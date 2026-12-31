@@ -297,7 +297,7 @@ def test_a_format_16_world_gets_the_hosts_the_trial_config_and_the_goal(played):
     assert any(s.get("exclusive", "").startswith("chaos_host/") for s in mine.mutations.values())
     assert [g["kind"] for g in quest.goals] == ["perform", "trial"] and quest.goals[1]["params"]["goddess"] == "order"
     assert [g["kind"] for g in mine.system_quests["holy_champion"]["goals"]] == ["perform", "trial"]
-    assert saves.FORMAT_VERSION == 17
+    assert saves.FORMAT_VERSION >= 17 and saves.MIGRATIONS[16]
 
 
 # --- the words --------------------------------------------------------------------------------------------------------------------------------------

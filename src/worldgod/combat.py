@@ -310,7 +310,7 @@ def alignment_of(content, person) -> str:
 # from the damage types and statuses (`<type>_bonus`, `<type>_resist`, `<status>_resist`, `_on_hit`, `_on_struck`, `_when_struck`), and gear.TRAIT_KEYS (trait_totals).
 # gear.relic_problems checks a relic's effect against it; a test runs every shipped type's effect through it, so a reader added above and not here is caught.
 GEAR_EFFECT_KEYS = ("attack", "armour", "dodge", "crit_chance", "crit_damage", "ward", "block", "lifesteal", "counter_hit", "counter_dodge",
-                    "poison_on_hit", "poison_retaliation", "poison_resist", "fire_resist", "cold_resist", "blind_resist")
+                    "poison_on_hit", "poison_retaliation", "poison_resist", "fire_resist", "cold_resist", "blind_resist", "leadership")   # (leadership: the party limit, leadership.py)
 
 
 def gear_effect_keys() -> set:

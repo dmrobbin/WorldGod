@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import random
 
-from . import locations, spellbooks, wild
+from . import locations, party_scaling, spellbooks, wild
 from .model import Event
 from .wild import band_for_steps, steps_from_settlement, wild_in_zone
 
@@ -65,12 +65,16 @@ def settle(world, content, person, rep: dict, rng, intro: str, underground: bool
     from .combat import combatant_of_person, fight, seated_controllers
     own = combatant_of_person(world, person)
     arena = arena or {}
-    foes = arena["foes"] if "foes" in arena else wild.foes_of_rep(content, rep, f"rep-{person.id}-{world.cycle}")  # the creature the hunt drew and the others of its group, if any
     if underground:   # the monster's own pack fights beside it, wherever it hunts (monster_pack.py)
         from . import monster_pack as pack
         mates = [m for m in pack.members(person) if m.power > 0]
     else:
         mates = [world.npcs[c] for c in wild.companions_here(world, person)]  # the companions who stand here fight beside them, played by the CPU
+    if "foes" not in arena:   # the creature the hunt drew and the others of its group, if any; a party above the reference size meets more (party_scaling.py)
+        rep = party_scaling.scaled_rep(content, rep, 1 + len(mates))
+        foes = wild.foes_of_rep(content, rep, f"rep-{person.id}-{world.cycle}")
+    else:
+        foes = arena["foes"]
     party = [own] + [combatant_of_person(world, m) for m in mates] + list(arena.get("allies") or [])
     if arena.get("setup"):
         arena["setup"](own, party, foes)

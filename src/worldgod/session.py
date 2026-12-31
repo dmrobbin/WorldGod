@@ -1325,7 +1325,7 @@ def dungeon_options(player_id: str) -> dict:
     names = zone_names(world) if world.sites else {}
     follows = set(party.members(world, person.id))
     together = {o.id for o in world.npcs.values() if o.id in follows and (o.site, o.place) == (person.site, person.place)}
-    size = {"min": content.config["guild"]["min_party"], "max": content.config["dungeons"]["max_party"]}
+    size = {"min": content.config["guild"]["min_party"], "max": party.limit(world, content, person)}
     have = 1 + len(together)
     party_now = ranks.party_rank(content, [person] + [world.npcs[i] for i in together])  # the rank the party goes in at (the lowest member)
     dungeons = []

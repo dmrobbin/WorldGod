@@ -67,8 +67,9 @@ def enter_dungeon(world, content, person, dungeon_id, companion_ids, choices: di
 
     guild_cfg = content.config["guild"]
     dungeon_cfg = content.config["dungeons"]
-    if len(members) > dungeon_cfg["max_party"]:  # too few only warns (see warnings below)
-        return _refused(f"a party takes at most {dungeon_cfg['max_party']} members")
+    from . import party as party_rules
+    if len(members) > party_rules.limit(world, content, person):  # too few only warns (see warnings below); the limit is the leader's own
+        return _refused(f"a party takes at most {party_rules.limit(world, content, person)} members led by {person.name}")
     for member in members:
         fighter = combatant_of_person(world, member)
         if fighter.hp / fighter.max_hp < guild_cfg["rested_share"]:

@@ -78,6 +78,8 @@ def validate_content(c: Content) -> list[str]:
     errors.extend(material_problems(c))    # the materials: tiers, what each makes, and a price for every drop (docs/EQUIPMENT_FULL_LIST.md)
     from .gear import relic_problems
     errors.extend(relic_problems(c))       # the blessed weapons (gear.yaml relics)
+    from .leadership import content_problems as leadership_problems
+    errors.extend(leadership_problems(c))  # config party sizes, the scaling block, and every `leadership` effect (docs/LEADERSHIP.md)
     from .help import help_problems
     errors.extend(help_problems(c))  # the Help window's words (help.yaml)
     from .costs import time_problems

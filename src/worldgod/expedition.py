@@ -28,7 +28,7 @@ from __future__ import annotations
 import logging
 import random
 
-from . import dungeon_ops, instance, maps, power, ranks, spellbooks, xp_rules
+from . import dungeon_ops, instance, maps, party_scaling, power, ranks, spellbooks, xp_rules
 from .names import title_case
 from .dungeon import foe_names, foes_of, has_hoard, has_trap, stage_rating
 
@@ -95,8 +95,9 @@ def form_party(world, content, member_ids: list[str], party_id: str | None = Non
     cfg = content.config["dungeons"]
     if not member_ids:
         raise ValueError("a party needs at least one member")
-    if len(member_ids) > cfg["max_party"]:
-        raise ValueError(f"a party holds at most {cfg['max_party']} people")
+    most = content.config["party"]["max_size"]
+    if len(member_ids) > most:
+        raise ValueError(f"a party holds at most {most} people")
     members = []
     for pid in member_ids:
         person = _living_person(world, pid)
@@ -279,6 +280,8 @@ def run(world, content, dungeon, party: Party, rng, cycle: int, policy: dict | N
             entry["damage"] = room.damage
         if room.kind in ("encounter", "boss") and standing():
             group = foes_of(room)  # the room's own monster first, then the foes that stand with it
+            if room_seat is not None or party_scaling.settings(content).get("cpu"):   # a party above the reference size meets more (a computer party only when the config says so)
+                group = party_scaling.scaled_group(content, group, len(members))
             names = foe_names([f.label for f in group])
             prompt = dict(((lab or {}).get("prompts") or {}).get(index) or {})   # a labyrinth may word a room's question (a goddess's trial: trials.py): a title, a note, the words of each answer, and a sealed room still asks (one answer)
             if room_seat is not None and not mapped and (not sealed or prompt.pop("sealed", False)):  # a dungeon with no map: the party may retreat here, so the seat decides: fight or retreat

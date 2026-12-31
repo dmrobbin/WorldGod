@@ -40,7 +40,8 @@ def hear(world, content, person, mode: str) -> str:
     if not found:
         return ("no dungeon is posted" if mode == "board" else "no one has news of a dungeon.") + roads
     own = ranks.index(content, ranks.party_rank(content, [person]))
-    need, most = content.config["guild"]["min_party"], content.config["dungeons"]["max_party"]
+    from . import party
+    need, most = content.config["guild"]["min_party"], party.limit(world, content, person)
     told, claimed = [], False
     for _, _, d, site in found:
         if person.known_sites is None:

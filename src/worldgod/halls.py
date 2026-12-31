@@ -307,8 +307,9 @@ def _party_refusal(world, content, person, companion_ids: list) -> str:
             return f"{other.name} is another player's adventurer"
         if (getattr(other, "halls", None) or {}).get("run"):
             return f"{other.name} is already in the Halls"
-    if len(seen) > int(content.config["dungeons"]["max_party"]):
-        return f"a party is at most {content.config['dungeons']['max_party']}"
+    from . import party as party_rules
+    if len(seen) > party_rules.limit(world, content, person):
+        return f"a party led by {person.name} is at most {party_rules.limit(world, content, person)}"
     return ""
 
 

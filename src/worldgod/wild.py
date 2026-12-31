@@ -427,7 +427,7 @@ def foes_of_rep(content, rep: dict, key: str, side: str = "foes") -> list:
     out = []
     for n, (m, name) in enumerate(zip(members, names)):
         foe = _fighter(content, m, key if n == 0 else f"{key}-{n + 1}", name, side)
-        foe.hp = foe.max_hp = foe.hp * share["hp"]
+        foe.hp = foe.max_hp = foe.hp * share["hp"] * rep.get("hp_mult", 1.0)   # (hp_mult: a larger party meets a tougher creature, party_scaling.py)
         foe.attack *= share["attack"]
         foe.might *= share["attack"]  # its abilities hit as much weaker as its blow
         out.append(foe)
@@ -436,7 +436,7 @@ def foes_of_rep(content, rep: dict, key: str, side: str = "foes") -> list:
 
 def reward_share(content, rep: dict) -> float:
     """The share of a lone creature's experience and drops each member of the group gives."""
-    return group_share(content, rep)["reward"]
+    return group_share(content, rep)["reward"] * rep.get("reward_mult", 1.0)
 
 
 def group_name(rep: dict) -> str:

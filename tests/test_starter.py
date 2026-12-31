@@ -43,7 +43,7 @@ def test_reading_the_board_posts_a_rank_f_dungeon_a_few_hours_away_and_holds_it(
     world, content, hero = newcomer
     posted = next(r["text"] for r in session.interact(PLAYER, "read_notice_board", None)["events"] if "notice board" in r["text"])
     [dungeon] = _open_f(world)
-    assert dungeon.known == [] and "rank F, a party of 2 to 6" in posted and f"dungeon:{dungeon.id}" in hero.known_sites
+    assert dungeon.known == [] and "rank F, a party of 2 to 4" in posted and f"dungeon:{dungeon.id}" in hero.known_sites
     legs, _ = travel.plan(world, content, hero, {"type": "site", "id": f"dungeon:{dungeon.id}"})
     assert sum(leg[2] for leg in legs) <= content.config["dungeons"]["starter"]["max_beats"]
     assert reservations.held(world) == {dungeon.id}

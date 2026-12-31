@@ -135,7 +135,6 @@ def _choose_party(world, content, guild) -> tuple[list, object] | None:
 
     The highest rank with enough fit people and a dungeon of that rank goes first. None if no one can go."""
     cfg = _cfg(content)
-    dcfg = content.config["dungeons"]
     people = roster(world, guild)
     fit = _fit(world, guild, content, people)
     from . import party, reservations
@@ -149,8 +148,17 @@ def _choose_party(world, content, guild) -> tuple[list, object] | None:
         dungeons = sorted((d for d in open_here if d.rank == rank), key=lambda d: d.id)
         if len(group) < cfg["min_party"] or not dungeons:
             continue
-        return group[:dcfg["max_party"]], dungeons[0]
+        return group[:_group_size(world, content, group)], dungeons[0]
     return None
+
+
+def _group_size(world, content, group: list) -> int:
+    """How many of a group of fit adventurers the guild sends: `party.cpu_group_size`, or (`party.cpu_follows_limit`) the limit their strongest member's leadership gives."""
+    cfg = content.config["party"]
+    if not cfg.get("cpu_follows_limit"):
+        return int(cfg["cpu_group_size"])
+    from .leadership import leadership
+    return min(cfg["base_size"] + max((leadership(world, content, p) for p in group), default=0), cfg["max_size"])
 
 
 def sell_loot(world, content, guild, members: list, n: int) -> float:

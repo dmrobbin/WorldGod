@@ -44,6 +44,7 @@
   function partyHtml() {
     const pt = data.party;
     return '<h3 class="cmd-group-t">Your party</h3><div class="rq-side-in"><p class="rq-size"><b>' + pt.size + '</b> of ' + pt.max + (pt.room <= 0 ? ' \u00b7 full' : ' \u00b7 room for ' + pt.room) + '</p>' +
+      '<p class="muted rq-limit">Limit ' + pt.max + ': ' + pt.base + ' + leadership ' + pt.leadership + '.' + (pt.why ? ' <span class="rq-why">' + esc(pt.why) + '</span>' : '') + '</p>' +
       '<p class="muted">You' + (pt.members.length ? ' and ' + esc(pt.members.map(m => m.name).join(', ')) : ' alone') + '. A dungeon takes at least ' + pt.min + '.</p>' +
       '<p class="muted">Asking costs ' + (data.terms.fee > 0 ? money(data.terms.fee) + ' coin' : 'nothing') + (data.terms.beats > 0 ? ' and takes some time' : ' and takes no time') +
       '. They go where you go until you part ways.</p></div>';

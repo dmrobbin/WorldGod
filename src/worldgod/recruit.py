@@ -43,7 +43,7 @@ def eligible(world, content, leader) -> list:
         other = world.npcs.get(oid)
         if other is None or oid in follows or oid == leader.id or other.controlled_by:
             continue
-        if party.problem(world, content, leader, [oid]):
+        if party.problem(world, content, leader, [oid], room=False):
             continue
         out.append(other)
     out.sort(key=lambda o: (-o.level, o.name.casefold(), o.id))
@@ -85,16 +85,17 @@ def _row(world, content, leader, other, room: bool) -> dict:
 
 def view(world, content, person) -> dict:
     """The window's whole content: {"ok", "refusal", "where", "party": {"size", "max", "room", "min", "members"}, "people": [rows], "terms", "empty"}."""
-    cfg = content.config["dungeons"]
     members = party.members(world, person.id)
-    size = 1 + len(members)
-    room = size < cfg["max_party"]
+    now = party.standing(world, content, person)
+    size, most = now["size"], now["limit"]
+    room = not now["full"]
     refusal = gate(world, content, person)
     people = [_row(world, content, person, other, room) for other in eligible(world, content, person)]
     where = places_label(content)
     fee = float((content.config.get("companions") or {}).get("fee", 0) or 0)
     return {"ok": True, "refusal": refusal, "where": where,
-            "party": {"size": size, "max": cfg["max_party"], "room": max(0, cfg["max_party"] - size), "min": content.config["guild"]["min_party"],
+            "party": {"size": size, "max": most, "room": max(0, most - size), "min": content.config["guild"]["min_party"], "leadership": now["leadership"], "base": now["base"],
+                      "full": now["full"], "over": now["over"], "why": now["why"],
                       "members": [{"id": m, "name": world.npcs[m].name} for m in members]},
             "people": people, "stats": [{"key": k, "label": lab, "unit": unit} for k, lab, _s, unit in STATS],
             "terms": {"fee": fee, "beats": 0},   # asking is `ask_along`: its cost and its time, which are none

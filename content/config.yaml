@@ -817,6 +817,12 @@ relations:
   theft: -4             # change when an NPC robs an NPC of another faction
   decay: 0.05           # how fast every relation drifts back toward neutral each day (compounded over the week at the weekly tick)
 
+party:                     # the size of a party (party.py): a leader's limit is the base size plus their leadership (leadership.py), and never more than the largest
+  base_size: 4             #   the limit of a leader with no leadership, the leader counted
+  max_size: 10             #   the most any party can hold, whatever the leadership
+  cpu_follows_limit: false #   the guild's own adventuring parties: true cuts a group to the limit its strongest member's leadership gives, false to `cpu_group_size`
+  cpu_group_size: 6        #   how many of a group of fit adventurers the guild sends together, when `cpu_follows_limit` is false
+
 dungeons:                  # generated labyrinths of monsters and treasure, each built around a boss
   reference_spend: 30      # a god spending this much makes a dungeon of standard strength (1.0)
   strength_exponent: 0.7   # strength = (spend / reference_spend) ^ this: more power, stronger, with diminishing returns
@@ -856,7 +862,6 @@ dungeons:                  # generated labyrinths of monsters and treasure, each
       tier_by_rank: {F: basic, E: basic, D: basic, C: advanced, B: advanced, A: epic}   # the tier of the spell, by the dungeon's rank
   death_chance: 0.3333     # a downed party member dies with this chance when the run ends, if they have never reclassed
   death_reclass_offset: 4  # after reclassing, the chance is 1 / (this + reclasses): 1/5 after one, 1/6 after two
-  max_party: 6             # most people in one party
   gather_max_beats: 60     # a companion further than this from the player (about 6 hours) is not asked to come: find someone nearer
   base_rooms: 3            # rooms in a standard dungeon, before the boss room
   rooms_per_strength: 2    # extra rooms for each point of strength above 1.0
@@ -902,6 +907,15 @@ dungeons:                  # generated labyrinths of monsters and treasure, each
       "3": {hp: 0.75, attack: 0.70, reward: 1.0}
       "4": {hp: 0.65, attack: 0.60, reward: 1.0}
       "5": {hp: 0.60, attack: 0.55, reward: 1.0}
+  party_scaling:           # a party larger than `reference_size` meets more (party_scaling.py), applied as the foes of a room are built into fighters; a party of 2 to reference_size meets the room as it is
+    enabled: true
+    reference_size: 4
+    mode: hp               #   hp: every foe has (size / reference) ** hp_exponent times the hit points; foes: each member above the reference adds `extra_per_member` foes cloned from the room (a boss's retinue grows, a lone boss grows in hit points). A bar check of per-room fights at ranks F to B (docs/LEADERSHIP.md) found hp at 1.75 keeps a party of 6 to 10 as safe as a party of 4 is; extra foes, weaker each as the room's foe_scale makes them, do not
+    hp_exponent: 1.75      #   (hp) hit points grow as (size / reference) to this power: 2.0 times at 6, 3.4 at 8, 5.2 at 10
+    reward_exponent: 1.0   #   (hp) experience and loot grow as (size / reference) to this power: 1 pays each member what a member of a party of 4 earns
+    extra_per_member: 1.0  #   (foes) extra foes for each member above the reference (rounded to a whole number of foes for the party)
+    boss_hp_per_member: 0.2   #   (foes) the share a lone boss, or an elder creature, gains in hit points and reward for each member above the reference
+    cpu: false             #   the guild's own parties meet it too (they send groups of `party.cpu_group_size`)
   expires_after: 2400      # beats before an uncleared dungeon collapses and returns its power to the god (2400 beats is 10 days)
   safe_room_before_boss: true  # the middle room before the boss is always a safe room where a camp kit works
   player_reserve_beats: 480   # a dungeon a player hears of or sets out for is theirs this long: the guilds' parties leave it alone (reservations.py)

@@ -201,6 +201,7 @@ def _effect_text(effect: dict) -> list[str]:
         "mirror_copies": "makes a Mirror Image make {v:g} more copy",
         "charm_hold": "gives a charmed foe they hurt a {v:.0%} chance to stay charmed",
         "control_land": "makes their control spells {v:.0%} more likely to land",
+        "leadership": "lets a party they lead hold {v:g} more",
         "echo": "has a single-target skill strike once more, for {v:.0%} of its power",
         "unstoppable": "has their skills ignore a shield's block and go uncountered",
         "skill_pierce": "has their skills ignore {v:.0%} of the enemy's armour",

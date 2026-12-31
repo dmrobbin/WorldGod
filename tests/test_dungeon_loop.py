@@ -219,7 +219,7 @@ def test_the_notice_board_lists_the_dungeons_with_rank_and_party_and_makes_them_
     assert entry["eligible"] and entry["verb"] == "Read the notice board" and entry["time"]["kind"] == "instant"
     done = session.interact(PLAYER, "read_notice_board", None)
     text = next(row["text"] for row in done["events"] if "notice board" in row["text"])
-    assert f"rank {dungeon.rank}, a party of 2 to 6" in text and "away" in text
+    assert f"rank {dungeon.rank}, a party of 2 to {content.config['party']['base_size']}" in text and "away" in text
     assert f"dungeon:{dungeon.id}" in hero.known_sites
     options = session.dungeon_options(PLAYER)
     assert dungeon.id in {d["id"] for d in options["dungeons"]} and "missing" not in options  # (the brood's lair is posted too: rank A)
@@ -404,7 +404,7 @@ def _at_the_mouth(world, hero, dungeon):
 
 def test_a_party_that_is_too_small_goes_in_with_a_warning_and_where_to_find_companions(started):
     world, content, hero, dungeon = started
-    need, most = content.config["guild"]["min_party"], content.config["dungeons"]["max_party"]
+    need, most = content.config["guild"]["min_party"], content.config["party"]["base_size"]   # a leader with no leadership
     option = next(d for d in session.dungeon_options(PLAYER)["dungeons"] if d["id"] == dungeon.id)
     assert (option["party"]["min"], option["party"]["max"], option["party"]["have"], option["party"]["ok"]) == (need, most, 1, False)
     assert option["party"]["label"] == f"A party of {need} to {most} goes in (you have 1)"
@@ -603,7 +603,7 @@ def test_dungeon_loop():
     (held,) = reservations.held(world)  # the board holds the nearest dungeon of their rank for them (a rank F newcomer always has one: starter.py)
     dungeon = world.dungeons[held]
     mouth = f"dungeon:{dungeon.id}"
-    assert dungeon.rank == "F" and f"rank {dungeon.rank}, a party of 2 to 6" in posted
+    assert dungeon.rank == "F" and f"rank {dungeon.rank}, a party of 2 to {content.config['party']['base_size']}" in posted
     near = travel.plan(world, content, hero, {"type": "site", "id": mouth})[0]
     assert sum(leg[2] for leg in near) <= 60  # a few hours' walk at most
     assert dungeon.id in {d["id"] for d in session.dungeon_options(PLAYER)["dungeons"]}

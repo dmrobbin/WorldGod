@@ -319,6 +319,7 @@
   // the chips on a fighter's card: its stacks (Combo 2/5) and each status it holds, one chip for each record, so two scopes of one stat read as two ("Attack up +20%, spells only")
   const chipsHtml = (f, stat) => (f.stacks || []).map(s => '<span class="fx-st good" aria-label="' + esc(stName2(s)) + ', ' + s.n + ' of ' + s.max + '">' + esc(stName2(s)) + ' <b>' + s.n + '/' + s.max + '</b></span>').join('') +
     stat.map(s => '<span class="fx-st ' + stKind(s.status) + '" title="' + esc(stDetail(s)) + '" aria-label="' + esc(stName(s.status) + (stDetail(s) ? ' ' + stDetail(s) : '')) + ', ' + s.turns + ' turns left">' + esc(stName(s.status)) + (stDetail(s) ? ' ' + esc(stDetail(s)) : '') + ' <b>' + s.turns + '</b></span>').join('');
+  const COMPACT_ABOVE = 6;
   function buildBox(f) {
     const foe = f.side === 'foes';
     const li = document.createElement('li');
@@ -508,6 +509,7 @@
         const list = $(side === 'foes' ? 'foeList' : 'sideList'), mine = e.fighters.filter(f => f.side === side);
         const back = mine.filter(f => f.row === 'back'), front = mine.filter(f => f.row !== 'back');
         list.classList.toggle('has-rows', back.length > 0);
+        list.classList.toggle('compact', mine.length > COMPACT_ABOVE);   // a side of more than six is drawn small, so a party of ten and its foes stay on the page
         const label = t => { const li = document.createElement('li'); li.className = 'row-label'; li.textContent = t; return li; };
         if (back.length) list.appendChild(label('Front row' + (front.length ? '' : ' (empty)')));
         front.forEach(f => list.appendChild(buildBox(f)));
@@ -1061,7 +1063,8 @@
       let h = '<div class="h">' + esc(dn(f.key)) + (f.line ? ' <small class="tip-line">' + esc(f.line) + '</small>' : '') + (mine(f.key) ? ' <span class="tag">You</span>' : '') + (f.down ? ' <span class="tag dim">Down</span>' : '') + '</div>';
       h += '<p class="m">' + (f.far_above ? SKULL + ' ' : '') + esc(lvText(f)) + (lvText(f) ? ' · ' : '') + (foe ? esc(f.condition) : Math.round(f.hp) + ' / ' + Math.round(f.max_hp) + ' hit points') + '</p>';
       if (foe) { if (f.look) h += '<p>' + esc(look(f)) + '</p>'; if ((f.marks || []).length) h += '<div class="k">Mutations</div><p>' + f.marks.map(m => '<b>' + esc(m.label) + '</b>' + (m.exclusive ? ' (Exclusive)' : '') + (m.slot ? ' (' + esc(m.slot.toLowerCase()) + ')' : '') + (m.text ? ': ' + esc(m.text) : '')).join('<br>') + '</p>'; if (f.intent && !f.down) h += '<div class="k">Next move</div><p>' + esc(intentText(f.intent)) + '</p>' + (f.intent.estimates || []).map(r => '<p class="m">' + esc(dn(r.key)) + ': about ' + range(r.lo, r.hi) + ', braced about ' + range(r.braced_lo, r.braced_hi) + '.</p>').join(''); }
-      else { h += '<p>' + Math.round(f.mp) + ' / ' + Math.round(f.mp_max) + ' mana</p>'; const inc = incoming(f.key); if (inc.length) h += '<div class="k">Aimed at</div><p>' + inc.map(esc).join('<br>') + '</p>'; }
+      else { h += '<p>' + Math.round(f.mp) + ' / ' + Math.round(f.mp_max) + ' mana</p>';
+        if (f.calc) h += '<p>' + CALC.filter(x => f.calc[x[1]] != null).map(x => esc(x[2]) + ' ' + num1(f.calc[x[1]]) + x[3]).join(' \u00b7 ') + '</p>'; const inc = incoming(f.key); if (inc.length) h += '<div class="k">Aimed at</div><p>' + inc.map(esc).join('<br>') + '</p>'; }
       if ((f.stacks || []).length) h += '<p>' + f.stacks.map(s => esc(stName2(s)) + ': ' + s.n + ' of ' + s.max).join('<br>') + '</p>';
       if ((f.status || []).length) h += '<p>' + f.status.map(x => esc(stName(x.status)) + (stDetail(x) ? ' ' + esc(stDetail(x)) : '') + ': ' + x.turns + ' turn' + (x.turns === 1 ? '' : 's') + ' left').join('<br>') + '</p>';
       else h += '<p class="m">No status effects.</p>';

@@ -1962,6 +1962,15 @@ html[data-input="pointer"] .panel-head strong:focus { outline: none; }
 #fxLogBtn.on { border-color: var(--line-hi); background: var(--hover); color: var(--accent); }
 #view-combat .fx-strip .btn.sm { min-height: 36px; padding: 0 var(--s3); }   /* a little narrower, so a small fight's chips and its controls share one line at 1024 */
 @media (max-width: 760px) { #view-combat ul.fx-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* T45: a side of more than six fighters is drawn small. The figures an ally fights with and a foe's lore stay one tap away in the card's pop-up. */
+#view-combat ul.fx-cards.compact { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s2); }
+#view-combat ul#sideList.compact { grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); }
+#view-combat .fx-cards.compact .unit-btn { gap: 2px; padding: var(--s2) var(--s3); }
+#view-combat .fx-cards.compact .unit .top b { font-size: var(--fs-body, 1rem); }
+#view-combat .fx-cards.compact .unit .calc, #view-combat .fx-cards.compact .unit .foe-lore, #view-combat .fx-cards.compact .unit .foe-marks { display: none; }
+#view-combat .fx-cards.compact .unit .float-layer { top: 28px; }
+#view-combat .fx-cards.compact .unit .pstate { font-size: .6875rem; letter-spacing: 0; }
+#view-combat .fx-cards.compact .unit .tags .tag { padding: 0 4px; font-size: .5625rem; }
 /* U4 end */
 
 /* The Proving Halls (screen_halls.js): the door card on the Main screen, and a climb's own screen */

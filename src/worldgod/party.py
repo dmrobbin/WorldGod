@@ -1,6 +1,7 @@
 """A player's party: the companions who go where the player goes (docs/LOCATION_MODEL.md, section 13: "Do companions travel?").
 
-A party is a leader (a player's character) and up to max_party - 1 followers (CPU adventurers standing in the same place when they join).
+A party is a leader (a player's character) and up to `limit` - 1 followers (CPU adventurers standing in the same place when they join). The limit is the leader's: `party.base_size` plus their leadership
+(leadership.py), never more than `party.max_size`. Only the leader invites; a party over its limit keeps its people and takes no one new.
 It is kept in `world.settings["parties"]`, {leader person id: [follower ids]}, and nothing else knows about it but three places:
 
   - travel.advance_trips calls `follow` at the end of every beat, so a follower stands wherever the leader does: on the road in the same
@@ -47,6 +48,34 @@ def in_player_party(world, person_id: str) -> bool:
             leader = world.npcs.get(leader_id)
             return leader is not None and bool(getattr(leader, "controlled_by", ""))
     return False
+
+
+def limit(world, content, leader) -> int:
+    """The most people a party of this leader holds, the leader counted: `party.base_size` plus their leadership, and never more than `party.max_size`."""
+    from .leadership import leadership
+    cfg = content.config["party"]
+    return min(cfg["base_size"] + leadership(world, content, leader), cfg["max_size"])
+
+
+def _full_text(content, most: int) -> str:
+    return "The party is full. " + ("It is the largest a party can be." if most >= content.config["party"]["max_size"] else "A leader with more leadership can lead more people.")
+
+
+def size(world, leader_id: str) -> int:
+    """The people in a leader's party now: the leader and the followers who are still in the world."""
+    return 1 + len(members(world, leader_id))
+
+
+def standing(world, content, leader) -> dict:
+    """{size, limit, base, leadership, full, over, why} for the party screens: how many of how many, the leadership behind the limit, and why no one more can join ("" if someone can)."""
+    from .leadership import leadership
+    held, most, lead = size(world, leader.id), limit(world, content, leader), leadership(world, content, leader)
+    why = ""
+    if held > most:
+        why = f"The party is over its limit of {most} ({held} now) and takes no one new until it is under."
+    elif held == most:
+        why = _full_text(content, most)
+    return {"size": held, "limit": most, "base": content.config["party"]["base_size"], "leadership": lead, "full": held >= most, "over": held > most, "why": why}
 
 
 def _gathering(world) -> dict:
@@ -103,8 +132,8 @@ def walk_beats(world, content, leader, other) -> tuple[int | None, str]:
     return sum(leg[2] for leg in legs), ""
 
 
-def problem(world, content, leader, companion_ids: list) -> str:
-    """Why this party cannot be made ("" if it can): who may follow, and how many."""
+def problem(world, content, leader, companion_ids: list, room: bool = True) -> str:
+    """Why this party cannot be made ("" if it can): who may follow, and how many. `room=False` leaves the party's size out (the Recruit list asks who could be taken if there were room)."""
     from .playerchar import untouchable
     if not leader.controlled_by:
         return "only a player's character leads a party"
@@ -114,10 +143,16 @@ def problem(world, content, leader, companion_ids: list) -> str:
         return "they are busy"
     if len(set(companion_ids)) != len(companion_ids):
         return "someone is named twice"
-    if 1 + len(companion_ids) > content.config["dungeons"]["max_party"]:
-        return f"a party has at most {content.config['dungeons']['max_party']} members"
-    taken = {fid: lid for lid, ids in _table(world).items() if lid != leader.id for fid in ids}
+    if leader.id in followers(world):
+        return "someone who follows another cannot lead a party"
+    most = limit(world, content, leader)
     already = set(_table(world).get(leader.id, []))
+    if room and set(companion_ids) - already:   # someone new: a party over its limit keeps its people and takes no one new, and no party takes more than its limit
+        if size(world, leader.id) > most:
+            return f"the party is over its limit of {most} and takes no one new until it is under"
+        if 1 + len(companion_ids) > most:
+            return _full_text(content, most)
+    taken = {fid: lid for lid, ids in _table(world).items() if lid != leader.id for fid in ids}
     for cid in companion_ids:
         other = world.npcs.get(cid)
         if other is None or other.id == leader.id:
@@ -155,7 +190,7 @@ def apply(world, content, leader_id: str, companion_ids: list) -> list:
     start = len(world.events)
     why = problem(world, content, leader, list(companion_ids))
     if why:
-        world.events.append(Event(cycle=world.cycle, kind="failed", text=f"{leader.name} could not form a party: {why}.", actor=leader_id, action="party"))
+        world.events.append(Event(cycle=world.cycle, kind="failed", text=f"{leader.name} could not form a party: {why.rstrip('.')}.", actor=leader_id, action="party"))
         return world.events[start:]
     table = world.settings.setdefault("parties", {})
     if companion_ids:

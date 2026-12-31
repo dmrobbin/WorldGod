@@ -1,7 +1,7 @@
 # What the Help window says (help.py, docs/MENUS_G7.md M7). Words only: nothing here changes how the game plays.
 #
 # terms:   the glossary, in the order the window lists it (most useful first). Written in the System's voice: short, plain, second person.
-#          A {name} in a text is filled in from the game's own numbers when it is read (clears_to_promote, min_party, max_party, enhance_cap,
+#          A {name} in a text is filled in from the game's own numbers when it is read (clears_to_promote, min_party, base_party, max_party, enhance_cap,
 #          potion_heal, max_level), so a text never states a number the config has changed.
 # groups:  a line for every action of a group that has no `help:` of its own (the craft verbs come from recipes.yaml, not actions.yaml).
 # intents: the verbs that are not actions (sleep, stop playing).
@@ -70,11 +70,11 @@ terms:
     see: [dungeon, guild]
   - id: dungeon
     label: Dungeon
-    text: "A place of rooms with foes, traps and chests. A party of {min_party} to {max_party} goes in together, and the run ends cleared, failed or left. Its rank tells how hard it is for someone of your rank. A run takes time, shown on its row, and no one else can go in while you are inside. The world goes on without you, and when you come out you are told how long you were gone and what happened meanwhile."
+    text: "A place of rooms with foes, traps and chests. A party of {min_party} to {base_party} goes in together, and a leader with leadership takes more, up to {max_party}. The run ends cleared, failed or left. Its rank tells how hard it is for someone of your rank. A run takes time, shown on its row, and no one else can go in while you are inside. The world goes on without you, and when you come out you are told how long you were gone and what happened meanwhile."
     see: [party, rank, camp_kit]
   - id: party
     label: Party
-    text: "You and the companions who follow you: {min_party} to {max_party} for a dungeon. Ask a fighter along at the guild hall or an inn. They go where you go until you part ways."
+    text: "You and the companions who follow you: {min_party} to {base_party} for a dungeon, and more with leadership, up to {max_party}. Ask a fighter along at the guild hall or an inn. They go where you go until you part ways."
     see: [companion, dungeon]
   - id: companion
     label: Companion

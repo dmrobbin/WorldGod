@@ -73,8 +73,8 @@
 
   function draw(j) {
     const size = j.size, min = j.min, max = j.max;
-    $('partyCount').textContent = 'Party of ' + size + ' (a dungeon takes ' + min + ' to ' + max + ')' +
-      (j.room > 0 ? '. Room for ' + j.room + ' more.' : '.');
+    $('partyCount').textContent = 'Party \u00b7 ' + size + ' of ' + max + (j.over ? ' \u00b7 over its limit' : j.full ? ' \u00b7 full' : ' \u00b7 room for ' + j.room + ' more');
+    $('partyWhy').textContent = 'Limit ' + max + ': ' + j.base + ' + leadership ' + j.leadership + '.' + (j.why ? ' ' + j.why : '');
     WG.keepFocus($('win-party'), () => {
       $('partyMembers').innerHTML = j.members && j.members.length
         ? '<ul class="rows">' + j.members.map(m => memberRow(m, j.stats || [])).join('') + '</ul>'
@@ -95,7 +95,7 @@
   function drawError(message) {
     $('partyMembers').innerHTML = errorHtml(message);
     $('partyAsk').innerHTML = '';
-    $('partyCount').textContent = '';
+    $('partyCount').textContent = ''; $('partyWhy').textContent = '';
   }
 
   async function load() {

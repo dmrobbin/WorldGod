@@ -148,7 +148,7 @@ def test_asking_through_the_window_is_ask_along_and_the_person_leaves_the_list(h
     after = _view()
     assert pick["id"] not in {p["id"] for p in after["people"]} and len(after["people"]) == len(before["people"]) - 1
     assert after["party"]["size"] == 2 and after["party"]["room"] == before["party"]["room"] - 1 and after["party"]["members"] == [{"id": pick["id"], "name": pick["name"]}]
-    assert after["party"]["max"] == content.config["dungeons"]["max_party"] and after["party"]["min"] == content.config["guild"]["min_party"]
+    assert after["party"]["max"] == content.config["party"]["base_size"] and after["party"]["min"] == content.config["guild"]["min_party"]
     session.interact(PLAYER, "part_ways", pick["id"])                     # parting ways is as it was
     assert party.members(world, hero.id) == []
 
@@ -156,13 +156,13 @@ def test_asking_through_the_window_is_ask_along_and_the_person_leaves_the_list(h
 def test_a_full_party_lists_the_same_people_each_refused_for_that_one_reason(hero_world):
     world, content, hero = hero_world
     _at_hall(world, content, hero)
-    most = content.config["dungeons"]["max_party"]
+    most = content.config["party"]["base_size"]
     for _ in range(most - 1):
         session.interact(PLAYER, "ask_along", _view()["people"][0]["id"])
     full = _view()
     assert full["party"]["size"] == most and full["party"]["room"] == 0
-    assert full["people"] and all(p["ask"]["ok"] is False and p["ask"]["reason"] == f"a party has at most {most} members" for p in full["people"])
-    with pytest.raises(ValueError, match=f"a party has at most {most} members"):
+    assert full["people"] and all(p["ask"]["ok"] is False and p["ask"]["reason"] == "The party is full. A leader with more leadership can lead more people." for p in full["people"])
+    with pytest.raises(ValueError, match="The party is full"):
         session.interact(PLAYER, "ask_along", full["people"][0]["id"])
     assert len(party.members(world, hero.id)) == most - 1                 # nothing changed
 
