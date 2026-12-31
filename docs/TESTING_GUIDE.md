@@ -50,7 +50,7 @@ Status: for the product owner's hands-on test. Nothing here is committed yet.
 ## Known gaps
 
 - A new character can wait up to three days for a new dungeon to appear, because the dungeon god acts only on the strategic
-  clock (every 720 beats). It makes five on each tick (T48), so there are usually several open.
+  clock (every 720 beats). It makes five on each tick (T48), of every rank from F to A (T48b), so there are usually several open; the scripted dungeon run holds the draw to rank F (`tests/playtest/scripted_playtest.py`).
 - The scripted dungeon run takes about 35 to 55 seconds on PyPy, depending on load, and its digest is recorded in `docs/PLAYABLE_PLAN.md`.
 - The page's combat window has been checked in headless Edge against a stubbed server (room questions, turns, potions,
   abilities, retreat and refused choices). A full run in a browser against a live session is still to be done. Please report

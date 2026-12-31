@@ -951,7 +951,10 @@ dungeons:                  # generated labyrinths of monsters and treasure, each
   builds_per_tick: 5       # how many dungeons the god makes on each of those ticks (T48): one was a dungeon every three days, which left a new fighter with no dungeon of their
                            # rank 98% of the time. Each is placed after the one before it, so each takes a zone of its own. What he can afford sets the real number: see the god's
                            # power and income in world.yaml (gods:)
-  max_open: 10             # most open dungeons the god keeps at once (above builds_per_tick, so it does not hold the tick back)
+  max_open: 20             # most open dungeons the god keeps at once (T48b: was 10, which held the tick back: with every rank built, about 17 stand open at once; a due rank is built past it)
+  rank_weights: {F: 35, E: 25, D: 17, C: 11, B: 7, A: 5}   # the rank of each dungeon the god builds is drawn by these weights (T48b): the lower ranks are the more common (gods.py)
+  rank_every_days: 15      # no rank goes longer than this without a dungeon: one not built for this long is built ahead of the draw (world.rank_built holds the beat each was last built).
+                           # It must fit: the ticks in this many days times builds_per_tick has to reach the number of ranks (content check)
   max_reach: 3             # a dungeon lies within this many zones of a settlement: close enough to be reached
   max_share: 0.5           # most of the god's power one dungeon may take
   min_spend: 5             # the smallest dungeon worth making (a rank F dungeon needs about 6)

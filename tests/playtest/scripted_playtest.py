@@ -102,6 +102,9 @@ def run_to_dungeon(seed: str, max_beats: int, log_path=None) -> dict:
     log = _Log(log_path)
     session.start(CONTENT_DIR, seed, "none")
     content = load_content(CONTENT_DIR)
+    # the dungeon god draws a rank by weight (T48b); this run is of a rank F rookie in a rank F dungeon, so the draw is held to rank F (the spread has its own tests: tests/test_dungeon_ranks.py)
+    letters = session.current()[1].config["ranks"]["letters"]
+    session.current()[1].config["dungeons"]["rank_weights"] = {r: (1 if r == letters[0] else 0) for r in letters}
     # only combat-caste people may enter dungeons, so the dungeon run takes the first combat class on the menu
     # the first combat class by id before the G14 T5 rename ("arcanist" now sorts first); the digest is of this hero
     session.create_character(PLAYER, {**CHARACTER, "classes": ["blademaster"]})

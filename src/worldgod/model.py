@@ -669,6 +669,7 @@ class World:
     coin_minted: float = 0.0   # all coin the world started with (the only coin ever created)
     coin_burned: float = 0.0   # coin spent on the realm's costs, which left the economy
     adv_quests: dict = field(default_factory=dict)   # quest id -> Quest: the jobs players have taken from a guild board (quests.py). Empty unless a player took one; a different store from `quests` (the world-mode commission)
+    rank_built: dict = field(default_factory=dict)   # rank letter -> the beat the dungeon god last built a dungeon of that rank (gods.py, T48b): the 15-day guarantee reads it. Empty until the god first acts
     wild_record: dict = field(default_factory=dict)  # region id -> wild kind id -> how far that line has grown there ({"strength", "day", "won", "lost"}); written only
                                                      # by hunts and fights with a player and by the hunters' kills it watches, so a world with no player leaves it empty (wild.py)
 

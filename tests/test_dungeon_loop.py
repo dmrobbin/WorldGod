@@ -30,6 +30,7 @@ def started(monkeypatch):
     locations.settle(world, content)  # everyone is where the clock puts them (a world that has not run a beat has no one placed)
     hero.met = sorted(o.id for o in world.npcs.values() if o.id != hero.id)  # these parts are about walking and gathering: they have met everyone (who they know is in test_knowledge.py)
     content.config["dungeons"]["builds_per_tick"] = 1  # these parts are about one dungeon (the god makes five a tick: tests/test_dungeon_supply.py)
+    content.config["dungeons"]["rank_weights"] = {r: (1 if r == "F" else 0) for r in content.config["ranks"]["letters"]}  # ...and a rank F one (the god draws a rank by weight: tests/test_dungeon_ranks.py)
     dungeon = gods.god_acts(world, content, content.config["dungeons"]["build_interval"])[0]
     dungeon.known = sorted({hero.region, world.zones[dungeon.zone].region})  # word has reached the capital, and the region it lies in knows it
     yield world, content, hero, dungeon
@@ -59,6 +60,7 @@ def guilded(monkeypatch):
     locations.settle(world, content)
     hero.met = sorted(o.id for o in world.npcs.values() if o.id != hero.id)  # as above
     content.config["dungeons"]["builds_per_tick"] = 1  # these parts are about one dungeon (the god makes five a tick: tests/test_dungeon_supply.py)
+    content.config["dungeons"]["rank_weights"] = {r: (1 if r == "F" else 0) for r in content.config["ranks"]["letters"]}  # ...and a rank F one (the god draws a rank by weight: tests/test_dungeon_ranks.py)
     dungeon = gods.god_acts(world, content, content.config["dungeons"]["build_interval"])[0]
     dungeon.known = ["capital", world.zones[dungeon.zone].region]
     yield world, content, hero, dungeon
@@ -590,10 +592,10 @@ def test_dungeon_loop():
 
     # hearing of a dungeon with no help: the game says where, the board says what and how many
     # (the brood lair's rumour spreads from region to region as the days pass, and how long the smith keeps the character waiting depends on how the world has gone: the test is
-    # about a newcomer who has heard of none, so the capital has not heard of the lair yet)
-    lair = world.dungeons.get("lair-brood")
-    if lair is not None and hero.region in lair.known:
-        lair.known.remove(hero.region)
+    # about a newcomer who has heard of none, so the capital has not heard of any yet)
+    for heard in world.dungeons.values():   # (the lair, and any dungeon the god has made on the days that have gone by: word of them spreads too)
+        if hero.region in heard.known:
+            heard.known.remove(hero.region)
     assert session.dungeon_options(PLAYER)["dungeons"] == [] and not [s for s in playerview.location(world, content, hero, world.cycle)["exits"]["sites"] if s["id"].startswith("dungeon:")]
     step = session.dungeon_options(PLAYER)["next_step"]
     assert step["kind"] == "move" and "guild hall" in step["label"]

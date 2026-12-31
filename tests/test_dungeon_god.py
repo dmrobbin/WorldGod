@@ -46,12 +46,14 @@ def test_a_dungeon_is_placed_within_reach_of_a_settlement_and_not_on_one(content
         assert zone.dungeon == dungeon.id
 
 
-def test_the_dungeons_rank_is_the_rank_of_the_people_who_can_reach_them(content):
+def test_the_dungeons_rank_comes_from_the_weights_not_from_the_people_who_can_reach_them(content):
+    """T48b: everyone in this age is a rookie, yet the god's dungeons are not all rank F (tests/test_dungeon_ranks.py has the spread)."""
     world = fresh(content)
+    content.config["dungeons"]["builds_per_tick"] = 40
+    content.config["dungeons"]["max_open"] = 40
+    content.config["dungeons"]["rank_weights"] = {r: (1 if r in ("F", "C") else 0) for r in content.config["ranks"]["letters"]}
     made = god_acts(world, content, content.config["dungeons"]["build_interval"])
-    assert made
-    for dungeon in made:  # everyone in this age is a rookie, so the dungeons the god makes are rank F
-        assert dungeon.rank == "F"
+    assert {d.rank for d in made} == {"F", "C"}
 
 
 def test_a_god_with_no_one_to_clear_its_dungeons_makes_none(content):

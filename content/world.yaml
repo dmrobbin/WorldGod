@@ -4381,9 +4381,11 @@ gods:
   dungeon_god:
     name: Oruun, God of Dungeons
     domain: dungeons
-    power: 200             # (T48: was 100) enough for the first two ticks of five dungeons before the income comes round
-    income: 40             # power gained on each strategic tick (every three days; was 10). Five dungeons a tick (dungeons.builds_per_tick) cost about 35 net of what the
-                           # cleared ones give back; at 10 the god ran dry after 70 dungeons in 100 days, at 30 it sat at the edge, at 50 it piled up 690 unspent
+    power: 4000            # (T48b: was 100, then 200) a dungeon of rank A costs 503 and the god may put at most half his power in one (dungeons.max_share), so he needs 1006 free to
+                           # build one; the power held in the open dungeons (reserves) is 1000 to 4800 at once, so the pool has to hold both
+    income: 300            # power gained on each strategic tick (every three days; was 10, then 40, then 200). Five dungeons of every rank a tick (dungeons.builds_per_tick, rank_weights) burn about
+                           # 240 net of what the cleared and collapsed ones give back, more as the players clear higher ranks; with 20 open at once (dungeons.max_open) at 200 the free power fell to 300 in
+                           # 100 days (too little for an A: 1006), at 150 it fell to 526 with 10 open
 temples:
 - id: capital_shrine
   region: capital

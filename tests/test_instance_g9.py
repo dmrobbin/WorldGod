@@ -309,6 +309,7 @@ def test_while_one_player_is_away_the_other_carries_on_and_the_run_lands_in_the_
     from test_two_seats import _two, _walk
     from worldgod import gods
     world, content, a, b, smith, square, inn = _two()
+    content.config["dungeons"]["rank_weights"] = {r: (1 if r == "F" else 0) for r in content.config["ranks"]["letters"]}   # a rank F dungeon (the god draws a rank by weight)
     dungeon = gods.god_acts(world, content, content.config["dungeons"]["build_interval"])[0]
     dungeon.known = sorted({a.region, world.zones[dungeon.zone].region})
     party_ = expedition.form_party(world, content, [a.id], party_id="p1-party-test")

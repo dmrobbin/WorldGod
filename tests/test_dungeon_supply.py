@@ -42,7 +42,8 @@ def test_max_open_stops_a_tick_short(content):
     world = build_world(content, "supply")
     made = god_acts(world, content, _tick(content))
     assert len(made) == 3
-    assert god_acts(world, content, _tick(content) + 720) == []   # three are still open
+    later = god_acts(world, content, _tick(content) + 720)   # three are still open: only a rank that has fallen due is built past the cap (T48b: the 15-day guarantee comes before `max_open`)
+    assert [d.rank for d in later] == ["E"]
 
 
 def test_max_open_does_not_hold_back_a_tick_by_default(content):

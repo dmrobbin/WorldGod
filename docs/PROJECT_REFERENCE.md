@@ -207,9 +207,9 @@ Determinism: every random draw uses `random.Random(f"{seed}:...")` keyed by cycl
   The dungeon god (`dungeon_god` in `world.yaml`) is the only one so far.
 - Power has its own ledger: `total power == power_minted - power_burned`, checked every cycle. Power committed to a
   dungeon sits in `power_reserves` until the dungeon ends.
-- On each strategic tick (every 720 beats; `dungeons.build_interval` 5 divides it) the dungeon god makes up to `dungeons.builds_per_tick` (5) dungeons, while fewer than `dungeons.max_open` (10) are open (T48; it was one, with 3 open). Each picks
-  the zone nearest a settlement that a combat-caste person could reach (within 3 zones), spends power so that the
-  dungeon's rank is about 0.8 times the median level of those people (`clear_margin`), capped at half its power.
+- On each strategic tick (every 720 beats; `dungeons.build_interval` 5 divides it) the dungeon god makes up to `dungeons.builds_per_tick` (5) dungeons, while fewer than `dungeons.max_open` (20) are open (T48; it was one, with 3 open; T48b raised the cap from 10). Each has a rank drawn from
+  `dungeons.rank_weights` (F 35 down to A 5), and a rank not built for `dungeons.rank_every_days` (15) days is built first (T48b; `world.rank_built`). It goes in a free zone within 3 zones of a settlement that a
+  combat-caste person could reach: the lowest rank takes the nearest zones, the highest the farthest. The spend is the middle of the rank's band (`gods.rank_spend`), never capped to a lower rank.
 - Word of an open dungeon spreads one region per cycle to neighbouring regions (`dungeon.known`).
 
 ### Dungeons (`dungeon.py`, `dungeon_ops.py`, `ranks.py`)
@@ -403,7 +403,7 @@ Determinism: every random draw uses `random.Random(f"{seed}:...")` keyed by cycl
    adventurers to villagers then means almost no adventurers are needed. This is the top balance problem.
 0h. **Names repeat.** Adventurers draw names from a short list, so two people can share a name.
 0i. **Enlisted villagers keep the name "Villager".**
-0f. **The dungeon god's power piled up** (about 470 after 40 cycles) when it made at most three open dungeons. With five a tick (T48) it has 200 power to begin with and gains 40 a tick, which pays for them without piling up (docs/DESIGN_DUNGEONS.md, "Dungeon supply").
+0f. **The dungeon god's power piled up** (about 470 after 40 cycles) when it made at most three open dungeons. With five a tick (T48) and every rank from F to A (T48b) it has 4000 power to begin with and gains 200 a tick, which pays for them without piling up (docs/DESIGN_DUNGEONS.md, "Dungeon supply").
 0g. **Camp kits are rare.** They are made by artificers, and only safe rooms use them.
 1. **Famine is too frequent (partly addressed).** Specialists no longer starve: the food subsidy above takes their hunger
    from about 77% to 0% of cycles. Famine events fell by about 20% (about 225 to 175 per 100 cycles). The rest comes from
