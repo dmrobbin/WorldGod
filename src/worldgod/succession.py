@@ -38,6 +38,8 @@ def _die(world, content, npc, n: int) -> None:
         scatter(world, content, npc)
     del world.npcs[npc.id]
     world.dead[npc.id] = npc
+    from .locations import invalidate
+    invalidate(world)   # the place and site indexes name the living: the next reader (note_met) must not meet the dead
     world.death_cycle[npc.id] = n
     from .gear import drop_all
     from .shop import lapse_unfinished
