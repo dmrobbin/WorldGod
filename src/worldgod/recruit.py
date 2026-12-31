@@ -76,6 +76,7 @@ def _row(world, content, leader, other, room: bool) -> dict:
         walk = costs.duration_label(beats, content) if beats is not None else ""
     ask = {"ok": room, "reason": "" if room else party.problem(world, content, leader, party.members(world, leader.id) + [other.id])}
     return {"id": other.id, "name": other.name, "level": other.level, "cls": other.cls, "cls_label": other.cls.replace("_", " ").capitalize(),
+            "caste": party.caste_of(content, other), "caste_label": party.caste_label(content, other),
             "rank": monster_player.display_rank(content, other), "here": here, "walk": walk, "fit_label": party.fit(content, leader, other)["fit_label"],
             "slots": _slots(world, content, other),
             "stats": {key: round(getattr(fighter, key) * scale, 1 if key != "dodge" else 0) for key, _l, scale, _u in STATS},
@@ -94,6 +95,7 @@ def view(world, content, person) -> dict:
     where = places_label(content)
     fee = float((content.config.get("companions") or {}).get("fee", 0) or 0)
     return {"ok": True, "refusal": refusal, "where": where,
+            "castes": [{"id": c, "label": party.CASTE_LABELS.get(c, c.title()) + "s"} for c in party.companion_castes(content)],
             "party": {"size": size, "max": most, "room": max(0, most - size), "min": content.config["guild"]["min_party"], "leadership": now["leadership"], "base": now["base"],
                       "full": now["full"], "over": now["over"], "why": now["why"],
                       "members": [{"id": m, "name": world.npcs[m].name} for m in members]},

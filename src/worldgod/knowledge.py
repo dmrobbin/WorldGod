@@ -159,12 +159,13 @@ def players_story(rows: list, person) -> list:
 def known_people(world, content, person) -> set:
     """The ids of the people a character could name as a companion: those they have met, those already with them, whoever stands where they stand,
     and everyone on the guild's
-    roster while they stand in a guild hall (the roster says a name, a class and a rank, and nothing more)."""
+    roster (its fighters) while they stand in a guild hall (the roster says a name, a class and a rank, and nothing more)."""
     from . import party
     known = set(person.met or []) | set(party.members(world, person.id))
     if person.place:  # whoever stands with them: they can be spoken to, and asked
         known |= {o.id for o in world.npcs.values() if o.place == person.place and o.site == person.site and not o.hidden and not o.away}
     place = world.places.get(person.place) if person.place else None
     if place is not None and place.kind == "guild_hall":
-        known |= {o.id for o in world.npcs.values() if o.region == person.region and o.zone in world.zones and not o.away}  # the placed: a newcomer is on the roster at the next action tick
+        known |= {o.id for o in world.npcs.values() if o.region == person.region and o.zone in world.zones and not o.away   # the placed: a newcomer is on the roster at the next action tick
+                  and content.classes.get(o.cls, {}).get("caste") == "combat"}   # the guild's roster lists fighters: a worker or a noble is asked once met or standing here
     return known

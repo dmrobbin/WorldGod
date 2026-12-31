@@ -22,7 +22,7 @@
     return '<span class="rq-bar" aria-hidden="true">' + cells + '</span>';
   }
   function factsOf(m) {
-    return 'Level ' + m.level + ' \u00b7 ' + m.cls_label + ' \u00b7 Rank ' + m.rank + (m.label ? ' \u00b7 ' + m.label : '');
+    return (m.caste_label ? m.caste_label + ' \u00b7 ' : '') + 'Level ' + m.level + ' \u00b7 ' + m.cls_label + ' \u00b7 Rank ' + m.rank + (m.label ? ' \u00b7 ' + m.label : '');
   }
   function gearLine(m) {
     return m.slots && m.slots.length
@@ -61,7 +61,7 @@
       ? '<button type="button" class="btn sm primary" data-action="' + esc(step.action || 'ask_along') + '" data-target="' + esc(c.id) +
         '" data-fkey="pc-' + esc(c.id) + '" title="' + esc(step.label || '') + '" aria-label="' + esc('Ask along ' + c.name) + '">Ask along</button>'
       : '';
-    return '<li class="row-plain stack"><span class="t"><b>' + esc(c.name) + '</b>' +
+    return '<li class="row-plain stack"><span class="t"><b>' + esc(c.name) + '</b>' + (c.caste_label ? '<small>' + esc(c.caste_label + ' \u00b7 ' + (c.cls || '').replace(/_/g, ' ')) + '</small>' : '') +
       (c.look ? '<small>' + esc(c.look) + '</small>' : '') + WG.fitLine(c) +
       (conditionText(c.condition) ? '<small>' + esc(conditionText(c.condition)) + '</small>' : '') + '</span>' +
       (button ? '<div class="row-line">' + button + '</div>' : '') + '</li>';

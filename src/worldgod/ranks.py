@@ -43,8 +43,11 @@ def mid_strength(content, rank: str) -> float:
 
 
 def party_rank(content, members) -> str:
-    """The lowest rank in the party. A party with no one in it has the lowest rank."""
-    ranks = [getattr(m, "rank", "F") for m in members] or [letters(content)[0]]
+    """The lowest rank in the party, among its fighters: a labourer or a noble in it does not set the rank (they hold none that counts), unless no one in it fights, and then the first member's (the
+    leader's) is the party's. A party with no one in it has the lowest rank."""
+    members = list(members)
+    fighters = [m for m in members if content.classes.get(getattr(m, "cls", ""), {}).get("caste") not in ("laborer", "noble")]
+    ranks = [getattr(m, "rank", "F") for m in (fighters or members[:1])] or [letters(content)[0]]
     return min(ranks, key=lambda r: index(content, r))
 
 

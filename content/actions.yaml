@@ -879,10 +879,10 @@ finish_commission:
   risk: 0.0
   effects:
     finish_commission: true
-ask_along:                    # a player asks a fighter at the guild hall or an inn to come along: they join the party, free for now (party.py)
+ask_along:                    # a player asks a fighter, a labourer or a noble at the guild hall or an inn to come along: they join the party, free for now (party.py)
   group: service
   verb: "Ask {target} to come along"
-  help: "Ask a fighter to join your party. If they are not here they walk to you, and from then on they go where you go until you part ways."
+  help: "Ask someone to join your party. If they are not here they walk to you, and from then on they go where you go until you part ways."
   time: {kind: instant}
   label: asked {target} to come along
   tags:

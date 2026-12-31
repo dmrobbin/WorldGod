@@ -276,11 +276,12 @@ def _kit_by_line(content, cls: str) -> list[dict]:
 
 
 def starting_classes(content) -> list[str]:
-    """The classes a new player may begin as (config new_game.start_tier): the combat-caste classes of that tier, by name. A class of a higher tier
+    """The classes a new player may begin as (config new_game.start_tier and start_castes): the classes of that tier in each of those castes, by name. A class of a higher tier
     is reached by training."""
     tier = content.config["new_game"]["start_tier"]
+    castes = content.config["new_game"].get("start_castes") or ["combat"]
     return sorted(cid for cid, spec in content.classes.items()
-                  if spec.get("caste") == "combat" and spec.get("tier", "basic") == tier and not spec.get("special"))
+                  if spec.get("caste") in castes and spec.get("tier", "basic") == tier and not spec.get("special"))
 
 
 def starting_cards(content) -> dict:

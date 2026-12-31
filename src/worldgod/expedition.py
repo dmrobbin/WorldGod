@@ -105,8 +105,8 @@ def form_party(world, content, member_ids: list[str], party_id: str | None = Non
             raise ValueError(f"{pid} is not living")
         if person.id in world.npcs and not is_human(world, person):
             raise ValueError(f"{person.name} is not a person")
-        if "adventurer" not in person.tags and content.classes[person.cls].get("caste") != "combat":
-            raise ValueError(f"{person.name} is a {person.cls}, not an adventurer or of the combat caste")
+        if "adventurer" not in person.tags and content.classes[person.cls].get("caste") not in (content.config.get("companions") or {}).get("castes", ["combat"]):
+            raise ValueError(f"{person.name} is a {person.cls}, not an adventurer or of a caste that goes into dungeons (companions.castes)")
         members.append(person)
     regions = {p.region for p in members}
     if len(regions) > 1:

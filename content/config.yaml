@@ -954,6 +954,7 @@ companions:                # asking someone to come along (party.py, docs/SERVIC
   places: [guild_hall, inn]
   menu_max: 8
   fee: 0
+  castes: [combat, laborer, noble]   # who can be asked along: a worker or a noble is free to ask, like a fighter, once the leader has met them (the guild hall's roster lists fighters only)
 prayer:                    # a player's prayer at a temple (activities.py): a small gift of experience, once a day (docs/SERVICES_G4.md, decision 3; blessings come later)
   xp: 3                    # experience it gives
   per_day: 1               # prayers that count each day
@@ -1022,6 +1023,7 @@ new_game:                  # a game started from the play page (session.new_game
   scenario: none           # no scripted scenario: the plain world
   mode: adventure          # the world waits for the player
   start_tier: basic        # the classes the create screen offers (the advanced ones are reached by training)
+  start_castes: [combat, laborer, noble]   # the castes it offers them from: every basic class of each (a worker or a noble begins as one, and can be asked along like a fighter)
   start_class: fighter   # the one chosen when the screen opens
   shops_open_hour: 8     # the hour the town's shops open: the "Wait until" step the goal line offers at night
 

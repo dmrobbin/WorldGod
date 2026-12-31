@@ -8,7 +8,7 @@
   const $ = WG.$, esc = WG.esc;
   const FILTER_FROM = 6;   // a filter box above the list once it has this many people
 
-  let data = null, failure = null, query = '', shown = null, seq = 0, busy = false;
+  let data = null, failure = null, query = '', caste = '', shown = null, seq = 0, busy = false;
   let note = {text: '', kind: ''};
   let hoverTimer = 0;
 
@@ -19,9 +19,9 @@
   };
   const gearLine = p => p.slots.length ? p.slots.map(s => s.name + ' ' + s.grade).join(' \u00b7 ') : 'Nothing worn';
   const statLine = p => data.stats.map(s => s.label + ' ' + money(p.stats[s.key]) + s.unit).join(' \u00b7 ');
-  const factsOf = p => 'Level ' + p.level + ' \u00b7 ' + p.cls_label + ' \u00b7 Rank ' + p.rank;
+  const factsOf = p => (p.caste_label ? p.caste_label + ' \u00b7 ' : '') + 'Level ' + p.level + ' \u00b7 ' + p.cls_label + ' \u00b7 Rank ' + p.rank;
   const where = p => (p.here ? 'Here' : p.walk ? 'Comes in about ' + p.walk : 'Not here');
-  const matches = p => !query || (p.name + ' ' + p.cls_label + ' ' + p.rank + ' ' + p.slots.map(s => s.name).join(' ')).toLowerCase().indexOf(query) >= 0;
+  const matches = p => (!caste || p.caste === caste) && (!query || (p.name + ' ' + p.caste_label + ' ' + p.cls_label + ' ' + p.rank + ' ' + p.slots.map(s => s.name).join(' ')).toLowerCase().indexOf(query) >= 0);
   const personOf = id => (data ? data.people : []).find(p => p.id === id);
   const full = () => data && data.party.room <= 0;
 
@@ -66,7 +66,11 @@
     const n = data.people.length;
     const count = n ? '<p class="rq-count"><b>' + n + '</b> ' + (n === 1 ? 'person' : 'people') + ' you could ask here' + (full() ? ' \u00b7 your party is full, so every ask is refused until someone parts ways' : '') + '</p>' : '';
     const many = n >= FILTER_FROM;
-    return refused + count +
+    const present = (data.castes || []).filter(c => data.people.some(p => p.caste === c.id));
+    const chips = present.length > 1 ? '<div class="rq-castes" role="group" aria-label="Show">' + [{id: '', label: 'Everyone'}].concat(present).map(c =>
+      '<button type="button" class="btn sm' + (caste === c.id ? ' on' : '') + '" data-caste="' + esc(c.id) + '" aria-pressed="' + (caste === c.id) + '">' + esc(c.label) + ' <b>' +
+      (c.id ? data.people.filter(p => p.caste === c.id).length : n) + '</b></button>').join('') + '</div>' : '';
+    return refused + count + chips +
       (many ? '<label class="rq-filter"><span class="lab">Filter people</span><input type="search" id="rqQ" data-fkey="rq-q" autocomplete="off" placeholder="A name, a class, a rank or a piece of gear" value="' + esc(query) + '"></label>' : '') +
       (note.text ? '<p class="rq-note ' + note.kind + '" role="' + (note.kind === 'bad' ? 'alert' : 'status') + '">' + esc(note.text) + '</p>' : '');
   }
@@ -127,6 +131,7 @@
     if (!t) return;
     if (t.dataset.retry !== undefined) { failure = null; data = null; draw(); load(); return; }
     if (t.dataset.ask) { ask(t.dataset.ask); return; }
+    if (t.dataset.caste !== undefined) { caste = t.dataset.caste; redraw(); return; }
     if (t.dataset.pick) show(t.dataset.pick);
   });
   box.addEventListener('input', e => { if (e.target.id === 'rqQ') { query = e.target.value.trim().toLowerCase(); redrawList(); } });
@@ -157,7 +162,7 @@
   // The Recruit row opens the window. Escape and Back close it, as for any window, and focus goes back to the row.
   WG.openRecruit = function (entry, opener) { WG.open('win-recruit', opener); };
   WG.windowHooks['win-recruit'] = {open: function () {
-    data = null; failure = null; query = ''; shown = null; busy = false; note = {text: '', kind: ''};
+    data = null; failure = null; query = ''; caste = ''; shown = null; busy = false; note = {text: '', kind: ''};
     draw();
     return load();
   }};

@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from test_sign_on_flow import PLAYER, _fresh, _halls
-from worldgod import agents, locations, party, recruit, session
+from worldgod import agents, knowledge, locations, party, recruit, session
 from worldgod.rules import requirements_met
 
 PLAYER_DIR = Path(__file__).resolve().parents[1] / "src" / "worldgod" / "player"
@@ -88,8 +88,9 @@ def test_the_list_is_everyone_ask_along_would_take_sorted_by_level_then_name(her
     nearest = sorted((world.npcs[i] for i in ids), key=lambda o: party.closeness_key(hero, o))[:content.config["companions"]["menu_max"]]
     assert [o.id for o in nearest] == party.candidates(world, content, hero)
     not_listed = [n for n in world.npcs.values() if n.id not in ids and not n.controlled_by and n.id != hero.id][:25]
-    for other in not_listed:           # whoever is not listed, ask_along does not take (a non-fighter, someone away, someone who follows another)
-        assert requirements_met(content.actions["ask_along"], hero, world, other.id) is not None or other.id in party.members(world, hero.id)
+    known = knowledge.known_people(world, content, hero)
+    for other in not_listed:           # whoever is not listed, ask_along does not take, or the player does not know them (a stranger of another caste, someone away, someone who follows another)
+        assert requirements_met(content.actions["ask_along"], hero, world, other.id) is not None or other.id in party.members(world, hero.id) or other.id not in known
 
 
 def test_a_row_shows_name_level_class_rank_gear_and_numbers(hero_world):

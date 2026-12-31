@@ -127,11 +127,14 @@ def test_treasure_that_is_never_paid_out_is_never_minted(content):
 
 # --- parties ----------------------------------------------------------------------
 
-def test_only_combat_caste_people_form_a_party(content):
+def test_only_people_of_a_listed_caste_form_a_party(content, monkeypatch):
     world = fresh(content)
-    villager = next(n for n in world.npcs.values() if n.cls == "villager")
-    with pytest.raises(ValueError, match="combat caste"):
+    villager = next(n for n in world.npcs.values() if n.cls == "villager" and "adventurer" not in n.tags)
+    monkeypatch.setitem(content.config["companions"], "castes", ["combat"])
+    with pytest.raises(ValueError, match="companions.castes"):
         expedition.form_party(world, content, [villager.id])
+    monkeypatch.setitem(content.config["companions"], "castes", ["combat", "laborer", "noble"])   # the shipped list
+    assert expedition.form_party(world, content, [villager.id]).members == [villager.id]
 
 
 def test_a_party_must_form_in_one_region(content):

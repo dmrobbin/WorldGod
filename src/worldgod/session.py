@@ -1367,7 +1367,7 @@ def dungeon_options(player_id: str) -> dict:
                    "coming": party.arrives_in(world, o.id) > 0, "arrives_in": party.arrives_in(world, o.id), **party.fit(content, person, o)}
                   for o in sorted(world.npcs.values(), key=lambda p: (p.id not in follows, party.closeness_key(person, p)))
                   if o.region == person.region and o.id != person.id and not o.hidden and o.id in known_people and o.zone in world.zones
-                  and content.classes.get(o.cls, {}).get("caste") == "combat"]
+                  and content.classes.get(o.cls, {}).get("caste") in party.companion_castes(content)]
     at_hall = world.places[person.place].kind == "guild_hall" if person.place in world.places else False
     reach: dict = {}
     for entry in companions:

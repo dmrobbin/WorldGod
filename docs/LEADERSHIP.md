@@ -106,3 +106,15 @@ Config only (`party:` block replacing `dungeons.max_party`); a save carries its 
 - Saves: format 18 (`saves._adopt_leadership`: config `party`, `dungeons.party_scaling`, the dungeon and party Help texts).
 - `leadership` is an accepted gear-effect key (`combat.GEAR_EFFECT_KEYS`), has codex wording ("lets a party they lead hold N more") and a content check (a whole number of 1 or more on a passive, a gear category or an enchantment option).
 - Tests: `tests/test_leadership.py` and the updated size tests.
+
+## 10. Phase 2: every caste is a companion and a starting class (T46, 2026-12-30)
+
+Daryl's answers: companions are free like fighters; the create screen offers every basic class; the guild-hall roster lists fighters only; the worker pipeline moves forward (phase 4 part, T47).
+
+- **Config:** `new_game.start_castes: [combat, laborer, noble]` (which castes' basic classes the create screen offers: 12 combat, 1 labourer, 14 noble, 27 in all, the faith nobles included) and `companions.castes: [combat, laborer, noble]` (which castes may be asked along, enter a dungeon in a party, and be formed into one). `party.problem` and `expedition.form_party` read the list instead of "is not a fighter".
+- **Asking:** free, no fee and no willingness roll, for every listed caste. A labourer or noble follows as a CPU member with their own skills and gear; the death chance reads their class changes, not their caste.
+- **Party rank** (`ranks.party_rank`) counts fighters only; a party of non-combat people only uses its leader's rank. A non-combat leader may enter a dungeon with the people they bring.
+- **Roster:** `knowledge.known_people` lists fighters at the guild hall (the hall roster); a labourer or noble is listed once met, or standing with the player. The Recruit list gives every row a caste label and shows filter chips (Everyone, Fighters, Laborers, Nobles with counts) when more than one caste is present; the party window labels each member.
+- **Create screen:** grouped caste, then family, then class (Combat open by default). The hint says the other castes exist. The villager has no skills yet (the labour rework gives them); its card shows no skills box.
+- **Saves:** format 19 (`saves._adopt_castes` copies both config keys; `combat`-only fallback).
+- **Tests:** `tests/test_castes.py` (11), and the starter-count tests updated to 27.

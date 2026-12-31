@@ -78,6 +78,23 @@ def standing(world, content, leader) -> dict:
     return {"size": held, "limit": most, "base": content.config["party"]["base_size"], "leadership": lead, "full": held >= most, "over": held > most, "why": why}
 
 
+def companion_castes(content) -> list:
+    """The castes a leader may ask along (config companions.castes)."""
+    return list((content.config.get("companions") or {}).get("castes") or ["combat"])
+
+
+CASTE_LABELS = {"combat": "Fighter", "laborer": "Labourer", "noble": "Noble"}
+
+
+def caste_of(content, person) -> str:
+    return content.classes.get(getattr(person, "cls", ""), {}).get("caste") or ""
+
+
+def caste_label(content, person) -> str:
+    """What the lists call a person's caste: Fighter, Labourer or Noble."""
+    return CASTE_LABELS.get(caste_of(content, person), "")
+
+
 def _gathering(world) -> dict:
     return world.settings.get("gathering") or {}
 
@@ -104,7 +121,7 @@ def view(world, leader_id: str, content=None) -> list:
         label = "here" if here else (f"on the way, about {costs.duration_label(left, content)}" if content is not None and left else "not here")
         hp, most = wounds(world, other)
         fighter = combatant_of_person(world, other)
-        rows.append({"id": fid, "name": other.name, "cls": other.cls, "cls_label": other.cls.replace("_", " ").capitalize(),
+        rows.append({"id": fid, "name": other.name, "cls": other.cls, "cls_label": other.cls.replace("_", " ").capitalize(), "caste": caste_of(content, other), "caste_label": caste_label(content, other),
                      "rank": monster_player.display_rank(content, other), "level": other.level, "here": here, "coming": left > 0,
                      "arrives_in": left, "label": label,
                      "condition": {"hp": round(hp, 1), "max": round(most, 1), "label": "Badly hurt" if most > 0 and hp < most * 0.6 else "Wounded" if most > 0 and hp < most - 1e-6 else "Unhurt"},
@@ -161,8 +178,8 @@ def problem(world, content, leader, companion_ids: list, room: bool = True) -> s
             return f"{other.name} cannot join a party"
         if "retired" in other.tags:   # the retired masters and guards (T33): they teach and keep watch, they do not go adventuring
             return f"{other.name} has retired"
-        if content.classes.get(other.cls, {}).get("caste") != "combat":
-            return f"{other.name} is not a fighter"
+        if content.classes.get(other.cls, {}).get("caste") not in companion_castes(content):
+            return f"{other.name} cannot be asked along"
         if other.away:
             from .instance import away_note
             return f"{other.name} is {away_note(world, other)}"

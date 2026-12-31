@@ -74,7 +74,7 @@ terms:
     see: [party, rank, camp_kit]
   - id: party
     label: Party
-    text: "You and the companions who follow you: {min_party} to {base_party} for a dungeon, and more with leadership, up to {max_party}. Ask a fighter along at the guild hall or an inn. They go where you go until you part ways."
+    text: "You and the companions who follow you: {min_party} to {base_party} for a dungeon, and more with leadership, up to {max_party}. Ask someone along at the guild hall or an inn: a fighter, a labourer or a noble. They go where you go until you part ways."
     see: [companion, dungeon]
   - id: companion
     label: Companion

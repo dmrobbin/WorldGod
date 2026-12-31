@@ -126,12 +126,22 @@ def test_a_dungeon_above_the_party_rank_is_entered_with_a_warning(content):
     assert not [e for e in world.events if e.kind == "failed" and e.actor == person.id]
 
 
-def test_a_companion_who_cannot_fight_is_refused_not_a_crash(content):
+def test_a_companion_of_a_caste_that_does_not_go_in_is_refused_not_a_crash(content, monkeypatch):
+    monkeypatch.setitem(content.config["companions"], "castes", ["combat"])   # the list of castes that may go into dungeons (T46)
     world, dungeon, person, _ = ready_party(content, "not-combat")
     villager = next(n for n in world.npcs.values() if n.cls == "villager" and n.region == person.region)
     villager.rank = dungeon.rank
     record = enter_dungeon(world, content, person, dungeon.id, [villager.id], {}, 1)  # must not raise
     assert "reason" in record and record["reason"]
+
+
+def test_a_labourer_companion_is_accepted_under_the_shipped_castes(content):
+    assert "laborer" in content.config["companions"]["castes"]
+    world, dungeon, person, _ = ready_party(content, "labourer-in")
+    villager = next(n for n in world.npcs.values() if n.cls == "villager" and n.region == person.region)
+    villager.rank = dungeon.rank
+    record = enter_dungeon(world, content, person, dungeon.id, [villager.id], {}, 1)
+    assert "reason" not in record
 
 
 def test_a_controlled_survivor_goes_through_the_guilds_training(content, monkeypatch):

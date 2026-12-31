@@ -30,17 +30,19 @@ def _new(cls="fighter", name="Tess"):
 
 # --- starting classes, cards and a new game -------------------------------------------------------------------------------------------------
 
-def test_a_new_player_chooses_among_the_twelve_basic_classes_and_fighter_is_the_default(content):   # ten until the Duelist merged into the Rogue (G14 T5b), ten again with the Archer (G14 T19), twelve with the two Clerics (G14 T21)
+def test_a_new_player_chooses_among_every_basic_class_and_fighter_is_the_default(content):   # ten until the Duelist merged into the Rogue (G14 T5b), ten again with the Archer (G14 T19), twelve with the two Clerics (G14 T21)
     cards = creation.starting_cards(content)
     ids = [c["id"] for c in cards["classes"]]
-    assert len(ids) == 12 and cards["default"] == "fighter"
-    assert all(content.classes[i].get("tier", "basic") == "basic" and content.classes[i].get("caste") == "combat" for i in ids)
+    assert len(ids) == 27 and cards["default"] == "fighter"   # twelve combat, one laborer, fourteen noble (T46)
+    assert all(content.classes[i].get("tier", "basic") == "basic" and content.classes[i].get("caste") in ("combat", "laborer", "noble") for i in ids)
+    assert sum(1 for i in ids if content.classes[i].get("caste") == "combat") == 12
     assert [c["id"] for c in cards["classes"] if c["default"]] == ["fighter"]
 
 
 def test_every_card_says_what_the_class_is_and_what_it_starts_with(content):
     for card in creation.starting_cards(content)["classes"]:
-        assert card["label"] and card["role"] and card["abilities"], card["id"]
+        assert card["label"] and card["role"], card["id"]
+        assert card["abilities"] or card["caste"] == "laborer", card["id"]   # the villager has no skill yet (the labour rework gives it some)
         for ability in card["abilities"]:
             assert {"id", "label", "kind", "description"} <= set(ability) and "sure" not in ability  # no stat gates a skill: every one is theirs from the start
         assert card["kit"], card["id"]  # the basic kit it is dressed in
@@ -266,7 +268,7 @@ def test_the_routes_start_a_game_offer_the_cards_refuse_an_advanced_class_and_li
         status, game = call("POST", "/api/session/newgame", {})
         assert status == 200 and game["ok"] and game["scenario"] == "none" and game["mode"] == "adventure" and game["classes"]["default"] == "fighter"
         status, options = call("GET", "/api/player/options")
-        assert status == 200 and options["default"] == "fighter" and len(options["classes"]) == 12
+        assert status == 200 and options["default"] == "fighter" and len(options["classes"]) == 27
         status, refused = call("POST", "/api/player/create", {"player": "p1", "spec": {"name": "Tess", "classes": [advanced]}})
         assert status == 400 and not refused["ok"] and "begins as" in refused["error"]
         status, made = call("POST", "/api/player/create", {"player": "p1", "spec": {"name": "Tess", "classes": ["fighter"]}})

@@ -1097,3 +1097,9 @@ Full design: docs/TRIALS.md. Daryl's decisions: the Sacred Rite opens a goddess'
 - **Guild groups:** `party.cpu_group_size` 6, `cpu_follows_limit` false: no digest moved (bar check of cap 6 against 4 in docs/LEADERSHIP.md, section 4).
 - **Code:** `leadership.py`, `party.limit/size/standing/problem`, `party_scaling.py`, readers of the old `dungeons.max_party` moved (see docs/LEADERSHIP.md, section 9), format 18, compact combat cards above six a side.
 - **Tests:** `tests/test_leadership.py`.
+
+### T46: every caste in the party and on the create screen (2026-12-30, built; docs/LEADERSHIP.md, section 10)
+
+- **Rule (Daryl):** a labourer or noble can be asked along free, like a fighter; the create screen offers every basic class of every caste (12 combat, 1 labourer, 14 noble); the guild hall lists fighters only, other castes show once met or in standing; a party's rank counts its fighters only (its leader's rank if it has none); a non-combat leader may enter a dungeon.
+- **Config and code:** `companions.castes`, `new_game.start_castes`; `party.companion_castes/caste_label`, `creation.starting_classes`, `ranks.party_rank`, `knowledge.known_people`, `recruit` caste chips, party-window labels; format 19.
+- **Tests:** `tests/test_castes.py`. The determinism pins did not move.

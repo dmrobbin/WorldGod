@@ -48,12 +48,13 @@ def test_every_class_is_in_the_create_picker_tree_once_under_its_caste_family_an
         assert found == [(spec["caste"], spec.get("family") or spec["caste"], spec.get("tier", "basic"))], cid
 
 
-def test_every_basic_combat_class_is_a_starting_card_in_its_family():
+def test_every_basic_class_is_a_starting_card_in_its_family():
     cards = creation.starting_cards(CONTENT)["classes"]
     by_id = {c["id"]: c for c in cards}
     assert sorted(by_id) == creation.starting_classes(CONTENT)
-    basics = sorted(k for k, v in CONTENT.classes.items() if v.get("caste") == "combat" and v.get("tier", "basic") == "basic" and not v.get("special"))
+    castes = CONTENT.config["new_game"]["start_castes"]   # T46: every basic class of every caste that may start a game
+    basics = sorted(k for k, v in CONTENT.classes.items() if v.get("caste") in castes and v.get("tier", "basic") == "basic" and not v.get("special"))
     assert sorted(by_id) == basics
     for cid, card in by_id.items():
-        assert (card["caste"], card["family"]) == ("combat", CONTENT.classes[cid]["family"])
+        assert (card["caste"], card["family"]) == (CONTENT.classes[cid]["caste"], CONTENT.classes[cid].get("family") or CONTENT.classes[cid]["caste"])
     assert {"order_cleric", "chaos_cleric", "archer", "fighter", "warder"} <= set(by_id)

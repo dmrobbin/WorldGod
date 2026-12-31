@@ -36,10 +36,12 @@
   const sortLabel = (a, b) => String(a.label).localeCompare(String(b.label));
 
   // the leaves of a tab in their branches: [{key, label, kids: [{key, label, kids: [leaf rows]}]}]
+  // the game's player text is British: the caste id stays `laborer`, the words say Labourer
+  const casteText = c => c === 'laborer' ? 'Labourer' : WG.pretty(c || 'other');
   function groups(k) {
     const top = {};
     ofKind(k).forEach(x => {
-      const a = k === 'monster' ? {key: x.family || 'other', label: WG.pretty(x.family || 'other')} : {key: x.caste || 'other', label: WG.pretty(x.caste || 'other')};
+      const a = k === 'monster' ? {key: x.family || 'other', label: WG.pretty(x.family || 'other')} : {key: x.caste || 'other', label: casteText(x.caste)};
       const b = k === 'monster' ? {key: x.id, label: lineBranch(x)} : {key: x.family || 'other', label: WG.pretty(x.family || 'other')};
       const g1 = top[a.key] = top[a.key] || {key: a.key, label: a.label, kids: {}};
       const g2 = g1.kids[b.key] = g1.kids[b.key] || {key: a.key + '/' + b.key, label: b.label, leaves: []};
@@ -110,7 +112,7 @@
     else if ((c.kit || []).length) facts.push('<dt>Starting kit</dt><dd>' + esc(c.kit.join(', ')) + '</dd>');
     if ((c.wears || []).length) facts.push('<dt>Trained in</dt><dd>' + esc(c.wears.join(', ')) + (untrained ? '<br><small class="muted">' + esc(untrained) + '</small>' : '') + '</dd>');
     const abilities = c.abilities || [];
-    return '<div class="cc-dh"><h3>' + esc(c.label || c.id) + '</h3><span class="lab">' + esc(WG.pretty(c.caste || '') + ' / ' + WG.pretty(c.family || '')) + (c.role ? ' · ' + esc(c.role) : '') + '</span></div>' +
+    return '<div class="cc-dh"><h3>' + esc(c.label || c.id) + '</h3><span class="lab">' + esc(casteText(c.caste) + ' / ' + WG.pretty(c.family || '')) + (c.role ? ' · ' + esc(c.role) : '') + '</span></div>' +
       (c.description ? '<p class="cc-desc">' + esc(c.description) + '</p>' : '') +
       (facts.length ? '<dl class="facts cc-facts">' + facts.join('') + '</dl>' : '') +
       (abilities.length ? '<span class="lab cc-lab">Abilities</span><ul class="cc-abilities">' + abilities.map(abilityHtml).join('') + '</ul>' : '') +
@@ -144,7 +146,7 @@
     if (el && x.tree && WG.classTree) WG.classTree.mount(el, x.tree, kind === 'monster' ?
       {title: 'What ' + x.label + ' can become', detailOnSelect: true, words: MONSTER_WORDS, tiers: MONSTER_TIERS} : {title: 'Where ' + (x.label || x.id) + ' leads', detailOnSelect: true});
     box.scrollTop = 0;
-    $('cSummary').textContent = kind === 'monster' ? [x.label, x.line_kind || x.line_label, x.rating].filter(Boolean).join(' · ') : [x.label, WG.pretty(x.caste || '') + ' / ' + WG.pretty(x.family || '')].join(' · ');
+    $('cSummary').textContent = kind === 'monster' ? [x.label, x.line_kind || x.line_label, x.rating].filter(Boolean).join(' · ') : [x.label, casteText(x.caste) + ' / ' + WG.pretty(x.family || '')].join(' · ');
   }
   function pick(k, id) {
     if (!byId(k, id)) return;
@@ -203,7 +205,7 @@
     $('cKinds').querySelectorAll('[role=tab]').forEach(b => { const on = b.dataset.kind === k; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
     $('cClassBox').hidden = k !== 'human';
     $('cMonsterBox').hidden = k !== 'monster';
-    $('cHint').textContent = k === 'monster' ? 'Choose what you begin as. You start at the bottom of the Depths, and grow by fighting and evolving.' : 'Choose your starting class. You can learn others later.';
+    $('cHint').textContent = k === 'monster' ? 'Choose what you begin as. You start at the bottom of the Depths, and grow by fighting and evolving.' : 'Choose your starting class: combat, labourer or noble. You can learn others later.';
     $('cMake').textContent = k === 'monster' ? 'Create monster' : 'Create character';
     const name = $('cName');
     if (k === 'monster' && name.value === 'Adventurer') name.value = '';

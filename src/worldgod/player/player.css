@@ -732,6 +732,8 @@ details.cluster > summary:hover { background: var(--hover); }
 .rq-note.good { color: var(--good); border-color: var(--good); }
 .rq-note.bad { color: var(--danger); border-color: var(--danger); }
 .rq-filter { display: grid; gap: var(--s1); max-width: 30rem; }
+.rq-castes { display: flex; flex-wrap: wrap; gap: var(--s2); margin: var(--s2) 0; }
+.rq-castes .btn.on { border-color: var(--line-hi); background: var(--hover); color: var(--accent); }
 .rq-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(16rem, 21rem); gap: var(--s4); padding: var(--s3) var(--s4) var(--s4); align-items: start; }
 .rq-main { min-width: 0; }
 .rq-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); }

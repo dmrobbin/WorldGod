@@ -40,7 +40,7 @@ def party_view(world, content, person) -> dict:
     candidates = []
     for cid in party.candidates(world, content, person):
         other = world.npcs[cid]
-        candidates.append({"id": cid, "name": other.name, "cls": other.cls, "rank": monster_player.display_rank(content, other), "level": other.level,
+        candidates.append({"id": cid, "name": other.name, "cls": other.cls, "caste_label": party.caste_label(content, other), "rank": monster_player.display_rank(content, other), "level": other.level,
                            "here": other.place == person.place and other.site == person.site,
                            **party.fit(content, person, other), "condition": _condition(world, other),
                            "step": _act(world, content, person, "ask_along", cid, f"Ask {other.name} to come along")})
