@@ -616,7 +616,7 @@ details.cluster > summary:hover { background: var(--hover); }
 .rc-dim .t b { color: var(--muted); }
 .rc-why { color: var(--lock); font-size: var(--fs-small); overflow-wrap: anywhere; }
 /* The Trade window (screen_trade.js): a counter's lines on the left (Buy and Sell tabs), what the pointed-at line is and the basket on the right. */
-#trade .tw-top, #craft .tw-top, #quests .tw-top { display: grid; gap: var(--s2); padding: var(--s3) var(--s4) 0; }
+#trade .tw-top, #craft .tw-top, #make .tw-top, #quests .tw-top { display: grid; gap: var(--s2); padding: var(--s3) var(--s4) 0; }
 .tw-purse { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s2); margin: 0; font-weight: 700; }
 .tw-purse span { color: var(--muted); font-weight: 400; }
 .tw-purse .who { min-width: 0; }
@@ -703,6 +703,20 @@ details.cluster > summary:hover { background: var(--hover); }
 #craft .tw-detail-in p.cw-bits { overflow-wrap: normal; }
 .cw-terms.cw-more { padding-top: var(--s2); border-top: 1px solid var(--line); font-size: var(--fs-small); }
 .cw-lines { margin: 0; padding-left: var(--s4); }
+.mk-kind { margin: var(--s3) 0 var(--s1); }
+.mk-kind:first-child { margin-top: 0; }
+.mk-inputs { width: 100%; border-collapse: collapse; font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
+.mk-inputs th, .mk-inputs td { padding: 2px var(--s2); text-align: left; border-bottom: 1px solid var(--line); font-weight: 400; }
+.mk-inputs thead th { color: var(--muted); font: 600 var(--fs-label) var(--mono); letter-spacing: var(--track-label); text-transform: uppercase; }
+.mk-inputs tbody th { color: var(--ink); }
+.mk-inputs td.buy { color: var(--ink); font-weight: 700; }
+.mk-pieces { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.mk-pieces li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--s3); align-items: baseline; }
+.mk-pieces li small { grid-column: 1; }
+.mk-pieces .mk-nums { grid-column: 2; grid-row: 1; text-align: right; font-variant-numeric: tabular-nums; }
+.mk-pieces li small.reason { grid-column: 1 / -1; }
+#make .cw-right { white-space: normal; max-width: 13rem; }
+.mk-odd { display: inline-block; margin-right: var(--s2); font-variant-numeric: tabular-nums; }
 .cw-confirm { position: sticky; bottom: 0; padding-top: var(--s2); background: var(--panel-solid); }
 /* The Quest board window (screen_quests.js) and the Journal's Quests tab: the list and the side pane are the craft window's (cw-), a quest's goals and the give-up question are these */
 .qb-goals { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }

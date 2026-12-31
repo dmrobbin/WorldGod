@@ -205,7 +205,7 @@ def available_actions(npc, world: World, content) -> list[str]:
     if getattr(npc, "controlled_by", ""):  # a player can use every service a place offers, whatever their class (docs/LOCATION_MODEL.md, 5)
         services = (getattr(content, "places", None) or {}).get("services", {})
         extras = list(dict.fromkeys([*(s["action"] for s in services.values() if s.get("action")),  # (once each: a service's action is not listed again below)
-                                     "collect_gear", "equip_piece", "stow_piece", "trade_market", "trade_smithy", "trade_workshop", "trade_guild", "trade_healer", "recruit", "work", "ask_rumours", "read_notice_board", "ask_about", "buy_map", "buy_field_guide", "read_lore", "learn_class", "drink_potion", "rest_at_inn", "rest_open", "sell_at_market", "sell_at_guild", "sign_on_guild", "rest_at_guild", "buy_camp_kit", "buy_essence", "buy_gear", "buy_gear_workshop", "buy_gear_market", "commission_gear", "commission_gear_workshop", "pray", "hunt_wild", "ask_along", "part_ways", "quest_board", "quest_accept", "quest_abandon", "quest_turn_in", "system_quest_accept", "system_quest_decline", "system_quest_abandon", "system_quest_seen"]))
+                                     "collect_gear", "equip_piece", "stow_piece", "trade_market", "trade_smithy", "trade_workshop", "trade_guild", "trade_healer", "recruit", "work", "workbench", "farm_fields", "mine_ore", "hunt_game", "fish_river", "ask_rumours", "read_notice_board", "ask_about", "buy_map", "buy_field_guide", "read_lore", "learn_class", "drink_potion", "rest_at_inn", "rest_open", "sell_at_market", "sell_at_guild", "sign_on_guild", "rest_at_guild", "buy_camp_kit", "buy_essence", "buy_gear", "buy_gear_workshop", "buy_gear_market", "commission_gear", "commission_gear_workshop", "pray", "hunt_wild", "ask_along", "part_ways", "quest_board", "quest_accept", "quest_abandon", "quest_turn_in", "system_quest_accept", "system_quest_decline", "system_quest_abandon", "system_quest_seen"]))
         available += [a for a in extras if a in content.actions and a not in available]
     from .skills import skill_actions
     available += [a for a in skill_actions(npc, content, world) if a not in available]
@@ -224,7 +224,7 @@ def player_menu(world: World, content, person, adventure: bool = False) -> list[
     hidden = set((content.config.get("menu") or {}).get("adventure_hides") or []) if adventure else set()
     from . import trade
     from . import recruit
-    from . import quests
+    from . import quests, making
     unlisted = set((content.config.get("menu") or {}).get("unlisted") or []) | trade.line_actions(content) | recruit.UNLISTED | quests.UNLISTED   # the page's lists skip these (the Equipment screen and the Trade window do them): they stay on the menu
     line_of = trade.vendor_of_line(content)
     from .monster_player import allowed_actions
@@ -265,7 +265,7 @@ def player_menu(world: World, content, person, adventure: bool = False) -> list[
     for entry in entries:
         entry.update(for_entry(world, content, person, entry, memo))  # time, cost, and for a refusal what is missing and the next step
         entry["where"], entry["group"] = costs.where_of(content, entry["action"]), costs.group_of(content, entry["action"])
-        if entry["action"] in unlisted:
+        if entry["action"] in unlisted or making.is_recipe(content.actions[entry["action"]]):   # a recipe is made in the Make window (making.py): the menu keeps it, the lists skip it
             entry["unlisted"] = True
         if entry["action"] in line_of:  # a buy or a sell done in a Trade window: the window's action, for a button that would send the player there
             entry["trade"] = line_of[entry["action"]]

@@ -77,7 +77,20 @@ def time_of(content, action: dict, action_id: str = "") -> dict:
         beats = int(beats)
     else:
         beats = beats_of(content, action_id)
+    effects = action.get("effects") or {}
+    if "beats" not in spec and "beats_from" not in spec and action_id not in durations(content) and ("forge" in effects or "brew" in effects):   # a player's piece or brew takes the bench's time
+        beats = int((content.config.get("make") or {}).get("beats", beats))
+    if "beats" not in spec and "beats_from" not in spec and action_id not in durations(content) and "gather" in effects:   # a player's shift of gathering (work.shift_beats; not time.durations, which a computer person's commitment reads)
+        beats = int((content.config.get("work") or {}).get("shift_beats", beats))
     return {"kind": "timed", "beats": beats, "label": duration_label(beats, content)}
+
+
+def hold_beats(content, action: dict, action_id: str) -> int:
+    """How long a player is held while they gather or make (T47): the action's time, for the actions that put something in their pack or stash. 0 for any other action, which takes one beat."""
+    effects = action.get("effects") or {}
+    if "gather" not in effects and "forge" not in effects and "brew" not in effects:
+        return 0
+    return time_of(content, action, action_id)["beats"]
 
 
 def _label(coin: float, earns: float, ready: int | None, content, paid: str = "now") -> str:

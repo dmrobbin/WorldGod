@@ -51,6 +51,20 @@ menu:                   # what a player's menu shows (agents.player_menu, docs/S
   one_row_kinds: [healer_in_region]   # a service the staff of a place all give alike is one row, not one for each person (the first who can take the coin)
   maker_places: {blacksmith: smithy, tailor: workshop, artificer: workshop, healer: infirmary, innkeeper: inn}   # where a player does a maker's craft (a recipe's `maker`)
 
+make:                   # a player at the bench (making.py, T47)
+  beats: 20             # a piece or a brew takes this long: two hours, for a recipe with no time of its own in time.durations
+
+work:                   # a player's work puts materials in their own pack (gathering.py, T47): the haul is on top of what the region gets, and a computer worker is unchanged
+  shift_beats: 20       # how long a player's gathering shift holds them: two hours (costs.time_of; not in time.durations, which also sets how long a computer person commits to an action)
+  yield_cap: 1.0        # the most the worker's own yield skills add to a haul (1.0 doubles it)
+  trade: {farm_fields: farmer, mine_ore: blacksmith, hunt_game: hunter, fish_river: hunter}   # the archetype whose class finds rare things in each kind of work (a farmer farms, a smith knows ore, a hunter hunts and fishes)
+  generalist: {class: villager, share: 0.25}   # the villager finds the same things, but by this share of the trade's chance
+  finds:                # a rare find, each shift: {item, qty, chance} the matching trade's chance, rolled once for each
+    farm_fields: [{item: herbs, qty: 2, chance: 0.12}]
+    mine_ore: [{item: gems, qty: 1, chance: 0.06}, {item: mythril, qty: 1, chance: 0.02}]
+    hunt_game: [{item: wool, qty: 2, chance: 0.10}]
+    fish_river: [{item: salt, qty: 2, chance: 0.12}]
+
 trade:                  # the Trade window of a counter (trade.py): one `trade_*` action each, and the per-item actions its lines run (the menu marks those unlisted)
   max_line: 20          # the most of one thing a basket holds
   vendors:

@@ -2421,6 +2421,19 @@ def craft_view(player_id: str, params: dict) -> dict:
 MENU_VIEWS["craft"] = craft_view
 
 
+def make_view(player_id: str, params: dict) -> dict:
+    """The Make window (making.view): the recipes the character's class works, with what each needs from the pack and the market. With `detail` a recipe's id, that recipe in full (making.detail).
+    Reads only."""
+    from . import making
+    world, content, person = _viewer(player_id)
+    if params.get("detail"):
+        return making.detail(world, content, person, str(params["detail"]))
+    return making.view(world, content, person)
+
+
+MENU_VIEWS["make"] = make_view
+
+
 def quests_view(player_id: str, params: dict) -> dict:
     """The Quest board window (quests.view): the quests the guild posts for the character's rank, the ones they have taken with their progress, and the last few that ended. Reads only."""
     from . import monster_player, quests

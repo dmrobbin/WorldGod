@@ -109,6 +109,16 @@ def start_hunt(world, content, person, band) -> dict:
 
 def finish(world, content, person, shift: dict, beat: int) -> None:
     """A held character's time is up (work.finish_shifts calls this for every kind that is not odd jobs)."""
+    if shift.get("kind") == "labour":   # a gathering shift or a piece at the bench is over: it is done now, as the action itself (cycle._apply_action, resumed)
+        from .cycle import Intent, _Stream, _apply_action
+        intent = Intent(actor_id=person.id, kind="action", action_id=shift["action"], target_id=shift.get("target"), timestamp=0.5, source="player", player_id=person.controlled_by,
+                        payload={"resume": True})
+        world.choices = {"resumed": True, "made_from": shift.get("made_from")}   # (a piece's materials were taken when the work began)
+        try:
+            _apply_action(intent, world, content, _Stream(world, beat, f"{person.id}:{shift['action']}"), beat)
+        finally:
+            world.choices = {}
+        return
     if shift.get("kind") == "depths_walk":  # a monster of the Depths has walked to another floor's rest area it had reached (depths.py)
         from . import depths
         depths.arrive(world, content, person, shift, beat)

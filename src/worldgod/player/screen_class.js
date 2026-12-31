@@ -324,6 +324,7 @@
     if (entry.action === 'reclass') WG.openReclass(opener && document.body.contains(opener) ? opener : undefined);
     else if (entry.action.indexOf('trade_') === 0) WG.openTrade(entry, opener && document.body.contains(opener) ? opener : undefined);
     else if (entry.action === 'recruit') WG.openRecruit(entry, opener && document.body.contains(opener) ? opener : undefined);
+    else if (entry.action === 'workbench') WG.openMake(entry, opener && document.body.contains(opener) ? opener : undefined);
     else if (entry.action === 'quest_board') WG.openQuests(entry, opener && document.body.contains(opener) ? opener : undefined);
     else if (entry.action === 'learn_class') WG.reviewLearn(entry);
     else if (entry.action === 'sign_on_guild') WG.reviewSignOn(entry);

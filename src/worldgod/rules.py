@@ -89,6 +89,17 @@ def venue_gap(action: dict, actor, world: World) -> str | None:
     return None
 
 
+def gathers(action: dict, actor) -> bool:
+    """A player's gathering shift (effects.gather, gathering.py): what they gather goes in their own pack, so the realm's stock and its customers' coin neither stop it nor pay for it."""
+    return bool((action.get("effects") or {}).get("gather")) and bool(getattr(actor, "controlled_by", ""))
+
+
+def is_make(action: dict, actor) -> bool:
+    """A player working a recipe (making.py): its inputs come from their pack and the market, its piece goes to their stash, and no customer pays for it."""
+    effects = action.get("effects") or {}
+    return bool(getattr(actor, "controlled_by", "")) and ("forge" in effects or "brew" in effects)
+
+
 def requirements_met(action: dict, actor, world: World, target_id: str | None = None) -> str | None:
     """Return None if the action may run now, otherwise the reason it can't."""
     req = action.get("requires", {})
@@ -179,6 +190,11 @@ def requirements_met(action: dict, actor, world: World, target_id: str | None = 
         from . import party
         if not party.asking_place(world, world.content, actor):
             return "fighters are asked at the guild hall or an inn"
+    if effects.get("make_window"):   # the Make window (making.py): a character whose class works a craft done at this kind of place
+        from . import making
+        reason = making.window_refusal(world, world.content, actor)
+        if reason:
+            return reason
     if effects.get("part_ways"):
         from . import party
         if target_id not in party.members(world, actor.id):
@@ -359,9 +375,15 @@ def requirements_met(action: dict, actor, world: World, target_id: str | None = 
         from .economy import food_available
         if food_available(world) < req["food_min"]:
             return "there is not enough food to hatch"
-    for item, need in req.get("region", {}).items():
-        if pooled(world, item) < need:
-            return f"the realm has no {item} to spare"
+    if is_make(action, actor):   # a player's making draws on their pack first and buys the rest, or is refused whole (making.py); work already begun has its materials
+        from . import making
+        reason = "" if (world.choices or {}).get("resumed") else making.refusal(world, world.content, actor, action)
+        if reason:
+            return reason
+    else:
+        for item, need in req.get("region", {}).items():
+            if pooled(world, item) < need:
+                return f"the realm has no {item} to spare"
     # Gear is carried by the person: a guard patrols only with a weapon and armour in hand.
     if req.get("equipped") and not fully_equipped(world, actor):
         return "the guard is unequipped: needs everything their class wears"
@@ -380,9 +402,9 @@ def requirements_met(action: dict, actor, world: World, target_id: str | None = 
         if pooled(world, item) < floor:
             return f"the realm has no spare {item}"
     for item, limit in req.get("realm_below", {}).items():  # work only when the realm is short of what it makes
-        if pooled(world, item) >= limit:
+        if pooled(world, item) >= limit and not gathers(action, actor):   # (a player who gathers fills their own pack: the realm's fill does not stop them)
             return f"the realm has enough {item} already"
-    if "earn" in effects and customers_coin(world, actor.region, actor.id) < effects["earn"]:
+    if "earn" in effects and not gathers(action, actor) and not is_make(action, actor) and customers_coin(world, actor.region, actor.id) < effects["earn"]:
         from .treasury import subsidy_owner
         if subsidy_owner(world, world.content, actor, "work") is None:  # a realm may still pay a specialist in need
             return "no one here has the coin to pay for that"
@@ -416,7 +438,7 @@ def requirements_met(action: dict, actor, world: World, target_id: str | None = 
     for kind, need in req.get("ground_gear", {}).items():
         if len(on_ground(world, actor.region, kind)) < need:
             return f"not enough {kind}s lying about here"
-    for kind, cap in req.get("ground_gear_below", {}).items():  # no forging into a glut
+    for kind, cap in ({} if is_make(action, actor) else req.get("ground_gear_below", {})).items():  # no forging into a glut (a player's piece goes to their stash, not the ground)
         if len(on_ground(world, actor.region, kind)) >= cap:
             return f"enough {kind}s are already lying about here"
     if req.get("faction_need"):
@@ -628,6 +650,8 @@ def apply_effects(action: dict, actor, target_id: str | None, world: World, rng,
             result["taken"]["gold"] = taken
             from .commitments import interrupt
             interrupt(target, "attacked")  # robbed
+        elif key == "earn" and (gathers(action, actor) or is_make(action, actor)):
+            pass   # a player who gathers is paid in what they gather, and one who makes in what they make
         elif key == "earn":  # work and trade: the people of the region pay for what the actor does
             from .charisma import trade_factor
             from .money import customers_coin, pay_from_locals, person_account
@@ -716,6 +740,8 @@ def apply_effects(action: dict, actor, target_id: str | None, world: World, rng,
         elif key == "part_ways":
             from . import party
             party.apply(world, world.content, actor.id, [m for m in party.members(world, actor.id) if m != target_id])
+        elif key == "make_window":
+            pass   # a window to read (making.view); the pieces are made by the recipes' own actions
         elif key == "hunt":
             from .activities import start_hunt
             result.update(start_hunt(world, world.content, actor, target_id))
@@ -877,13 +903,22 @@ def apply_effects(action: dict, actor, target_id: str | None, world: World, rng,
         elif key.startswith("stock_"):
             item = key[len("stock_"):]
             actor.inventory[item] = max(0.0, actor.inventory.get(item, 0.0) + value)
+        elif key == "region_consume" and is_make(action, actor):
+            from . import making
+            result["made_from"] = (world.choices or {}).get("made_from") or making.take(world, world.content, actor, action, label)   # (taken at the start of the shift, when it ran as one)
         elif key == "region_consume":
             from .economy import take_pooled
             for item, amount in value.items():
                 take_pooled(world, item, amount, prefer=actor.region)
         elif key == "region_produce":
-            for item, amount in value.items():
+            from .economy import pooled
+            full = gathers(action, actor) and any(pooled(world, item) >= limit for item, limit in ((action.get("requires") or {}).get("realm_below") or {}).items())
+            for item, amount in ({} if full else value).items():   # (a player's shift adds the region's share only while the realm is short of it, as a computer worker's would)
                 region.stock[item] = region.stock.get(item, 0.0) + amount
+        elif key == "gather":
+            if getattr(actor, "controlled_by", ""):
+                from .gathering import gather
+                result["gathered"] = gather(world, world.content, actor, action, value, rng)
         elif key == "recruit_commoner":
             from .charisma import recruit_chance
             if rng.random() < recruit_chance(world, actor):
@@ -924,8 +959,9 @@ def apply_effects(action: dict, actor, target_id: str | None, world: World, rng,
             from .skills import passive_total  # a healer's or brewer's skill makes more from the same brew
             qty = value["qty"] * (1 + passive_total(world, actor, "brew_yield"))
             actor.inventory[item] = actor.inventory.get(item, 0.0) + qty
+            result["brewed"] = (item, qty)
         elif key == "forge":
-            made = forge(world, actor, value["category"], value["material"], rng, value.get("names"))
+            made = forge(world, actor, value["category"], value["material"], rng, value.get("names"), to=actor if is_make(action, actor) else None)
             result["forged"] = made.id
         elif key == "spend_mp":
             actor.mp = max(0.0, actor.mp - value)

@@ -531,6 +531,19 @@ def _apply_action(intent: Intent, world: World, content, rng, n: int) -> bool:
                    actor=actor.id, action=intent.action_id)
         return False
 
+    if intent.source == "player" and getattr(actor, "controlled_by", "") and not (intent.payload or {}).get("resume"):   # a gathering shift or a piece at the bench holds a player for its time, and is done when it ends
+        from . import costs
+        hold = costs.hold_beats(content, action, intent.action_id)
+        if hold > 1:
+            from .activities import begin
+            from .rules import is_make
+            taken = {}
+            if is_make(action, actor):   # the materials are taken, and the shortfall paid for, as the work begins: the price on the card is the price paid (making.py)
+                from . import making
+                taken = {"made_from": making.take(world, content, actor, action, f"{actor.name}: {action['label']}")}
+            began = begin(world, content, actor, "labour", hold, action.get("verb") or action["label"], "", action=intent.action_id, target=intent.target_id, **taken)
+            _event(world, n, "action", f"{actor.name}: {action.get('verb') or action['label']}, until {began['until']}.", actor=actor.id, action=intent.action_id)
+            return True
     contested_region = world.regions.get(intent.target_id)
     prior_owner = contested_region.owner if contested_region else None
     if intent.source == "npc":
@@ -581,6 +594,12 @@ def _apply_action(intent: Intent, world: World, content, rng, n: int) -> bool:
             text += f": {result[key]}"
     if result.get("shift_until"):
         text += f", a shift until {result['shift_until']} for {coins(result['wage'])} coin"
+    if result.get("made_from"):   # a player's making: what it took from the pack and the market, and where the piece is (making.py)
+        from .making import card as made_card
+        text += made_card(world, actor, result)
+    if result.get("gathered"):
+        from .gathering import text as gathered_text
+        text += gathered_text(result["gathered"])
     if result.get("masterwork"):
         text += f", and {result['masterwork']} is now a grade finer"
     if result.get("enhanced"):

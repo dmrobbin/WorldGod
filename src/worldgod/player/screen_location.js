@@ -10,7 +10,7 @@
 
   const CAP = 8;
   // The rows that open a card first: a lesson (the class), signing on at the guild (the preview), a commission (its picker).
-  const CARDED = ['reclass', 'learn_class', 'sign_on_guild', 'commission_enchant', 'commission_enhance', 'hunt_wild', 'buy_gear', 'buy_gear_workshop', 'buy_gear_market', 'commission_gear', 'commission_gear_workshop', 'trade_market', 'trade_smithy', 'trade_workshop', 'trade_guild', 'trade_healer', 'recruit', 'quest_board'];                       // a long list shows this many, and a button shows the rest
+  const CARDED = ['reclass', 'learn_class', 'sign_on_guild', 'commission_enchant', 'commission_enhance', 'hunt_wild', 'buy_gear', 'buy_gear_workshop', 'buy_gear_market', 'commission_gear', 'commission_gear_workshop', 'trade_market', 'trade_smithy', 'trade_workshop', 'trade_guild', 'trade_healer', 'recruit', 'quest_board', 'workbench'];                       // a long list shows this many, and a button shows the rest
   const showAll = {places: false};
   let query = '';                      // the search, typed in the box above the view
   let nextSteps = [];                  // the next-step buttons drawn last time; data-next is an index into this
@@ -215,7 +215,7 @@
       let how = instant ? 'Do it now' : 'Choose';
       if (e.intent && e.intent.kind === 'sleep') { attr = ' data-sleep-at="' + esc(e.intent.at) + '"'; how = 'Go to bed'; }
       else if (e.intent && e.intent.kind === 'log_off') { attr = ' data-log-off="1"'; how = 'Do it now'; }
-      else if (CARDED.indexOf(e.action) >= 0) { cardPicks.push(e); attr = ' data-card="' + (cardPicks.length - 1) + '"'; how = e.shop ? 'Browse' : e.action === 'reclass' || e.action === 'recruit' || e.action === 'quest_board' || e.window || e.action.indexOf('trade_') === 0 ? 'Open' : 'Review'; }
+      else if (CARDED.indexOf(e.action) >= 0) { cardPicks.push(e); attr = ' data-card="' + (cardPicks.length - 1) + '"'; how = e.shop ? 'Browse' : e.action === 'reclass' || e.action === 'recruit' || e.action === 'quest_board' || e.action === 'workbench' || e.window || e.action.indexOf('trade_') === 0 ? 'Open' : 'Review'; }
       else if (e.action === 'sell_at_market' || e.action === 'sell_at_guild') { how = 'Sell'; }
       return '<li><button type="button" class="row-btn no-icon" data-fkey="' + esc(key) + '"' + attr + ' data-target="' + esc(e.target || '') + '">' +
         '<span class="t"><b>' + esc(verbName(e)) + '</b><small>' + esc(bits) + '</small>' + helpLine(e) + '</span>' +

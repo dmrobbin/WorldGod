@@ -906,6 +906,20 @@ recruit:                      # the Recruit window (recruit.py): everyone who co
   risk: 0.0
   effects:
     recruit: true
+workbench:                    # the Make window (making.py): the recipes a player's class works, with what each needs from the pack and the market, and what it would make
+  group: craft
+  verb: "Make things"
+  help: "Work a craft at the bench: choose what to make and see what it needs, what the missing materials would cost, how long it takes and what it could turn out as."
+  time: {kind: instant}
+  player_venue: [smithy, workshop, infirmary, inn]
+  label: looked over the bench
+  tags:
+  - economy
+  gains:
+    wealth: 0.0
+  risk: 0.0
+  effects:
+    make_window: true
 part_ways:                    # a player sends a companion on their way
   group: service
   verb: "Part ways with {target}"
@@ -1417,7 +1431,8 @@ farm_fields:
   effects:
     region_produce:
       grain: 0.6
-    earn: 1
+    gather: {grain: 2}      # a player's own haul, in their pack (gathering.py); the region's share above is the same
+    earn: 1                 # a computer worker's pay; a player who gathers is paid in what they gather
 mine_ore:
   group: work
   verb: "Dig ore from the hills"
@@ -1439,6 +1454,7 @@ mine_ore:
     region_produce:
       iron: 0.3
       coal: 0.2
+    gather: {iron: 1, coal: 1}
     earn: 1
 hunt_game:
   group: work
@@ -1462,6 +1478,7 @@ hunt_game:
     region_produce:
       game: 0.8
       lumber: 0.2
+    gather: {game: 2, lumber: 1}
     earn: 1
 fish_river:
   group: work
@@ -1482,6 +1499,7 @@ fish_river:
   effects:
     region_produce:
       fish: 0.8
+    gather: {fish: 2}
     earn: 1
 peddle_goods:
   group: work

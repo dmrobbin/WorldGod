@@ -26,7 +26,8 @@
   const kindOf = p => [p.family_label || (p.weight_label ? p.weight_label + ' armour' : ''), p.hands >= 2 ? 'Two-handed' : ''].filter(Boolean).join(' · ');
   // A blessed weapon also carries its goddess's edict, her charge to the bearer (equipment.py _relic_lines).
   const edictOf = p => p.relic && p.relic.edict ? '<small class="trait edict"><span class="lab">' + esc(String(p.relic.goddess || '').split(',')[0]) + '</span> ' + esc(p.relic.edict) + '</small>' : '';
-  const traitOf = p => (p.trait ? '<small class="trait"><span class="lab">Trait</span> ' + esc(p.trait) + '</small>' : '') + edictOf(p);
+  const madeOf = p => p.made_by ? '<small class="trait"><span class="lab">Made by</span> ' + esc(p.made_by) + '</small>' : '';
+  const traitOf = p => (p.trait ? '<small class="trait"><span class="lab">Trait</span> ' + esc(p.trait) + '</small>' : '') + madeOf(p) + edictOf(p);
 
   // The Now / New / Change table of the mockup. The engine's rows come primary stat first; a unit of % means percentage points, so the
   // change reads in points. Green is a rise that is better, red a fall that is worse; the words sit in hidden text for screen readers.
@@ -213,7 +214,7 @@
     return '<li><button type="button" class="row-btn no-icon' + (on ? ' chosen' : '') + '" data-stowed="' + esc(p.id) + '" data-fkey="st-' + esc(p.id) +
       '" aria-pressed="' + (on ? 'true' : 'false') + '"><span class="t"><b>' + nameOf(p) + '</b><small>' +
       esc(fitsOf(p).length > 1 ? fitsOf(p).map(WG.pretty).join(' or ') : WG.pretty(p.slot)) + (kindOf(p) ? ' · ' + esc(kindOf(p)) : '') + ' · ' + esc(noteOf(p)) + (p.bonus ? ' · ' + bonusText(p.bonus) : '') + ' · ' + esc(p.condition_label || '') + '</small>' +
-      (p.usable ? '' : '<small class="reason">' + esc(p.note || 'Cannot be used yet') + '</small>') +
+      (p.usable ? '' : '<small class="reason">' + esc(p.note || 'Cannot be used yet') + '</small>') + madeOf(p) +
       '</span><span class="go">Compare</span></button></li>';
   }
   function awayRow(o) {

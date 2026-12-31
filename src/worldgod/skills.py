@@ -379,6 +379,19 @@ def passive_total(world, person, key: str) -> float:
     return world.memo(("passive", person.id, key), lambda: _passive_sum(world, person, key))
 
 
+def passive_sources(world, person, key: str) -> list:
+    """Which of the person's switched-on passives give a flat effect, and how much each: [(skill label, amount)], biggest first. `passive_total` is their sum; this is for a card
+    that says where a bonus came from."""
+    gone = replaced(world.content, person)
+    out = []
+    for sid in person.active_skills:
+        spec = skill(world.content, sid)
+        amount = spec.get("effect", {}).get(key, 0.0)
+        if amount and spec["kind"] == "passive" and sid not in gone and not _is_scoped(spec):
+            out.append((spec["label"], amount))
+    return sorted(out, key=lambda row: (-row[1], row[0]))
+
+
 def _is_scoped(spec: dict) -> bool:
     """A passive that names `applies_to` (blow, skill, spell) or `delivery` (melee, ranged) counts only for a blow of that kind (G14 E1): its effects are not in the
     flat totals but in `scoped_effects`, which the fight reads blow by blow. A passive with `per_stack` (the name of a stack) counts once for each stack held (G14 E3)."""

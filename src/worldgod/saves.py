@@ -24,7 +24,7 @@ from .model import World
 
 ROOT = Path(__file__).resolve().parents[2]
 SAVES_DIR = ROOT / "saves"
-FORMAT_VERSION = 19   # 19: workers and nobles as companions (T46: the carried content gets config `companions.castes` and `new_game.start_castes`); 18: leadership (T45: the carried content gets config `party` (the base and largest party size, the guild's group size) and `dungeons.party_scaling`, and the Help texts of the dungeon and the party; `dungeons.max_party` is no longer read); 17: the goddess's trial (T42: the carried content gets the two hosts, their skills, abilities, actions and parts, config trials and the divine scale, and the Holy Champion quest with its trial goal; a Holy Champion quest already taken gets the goal); 16: the Holy Champion quest (T39: the carried content gets the Sacred Rite action and any System quest of the current content it lacks; a quest may carry `bound`, read as None from an older save); 15: System quests (T38: the carried content gets config quests max_active, the System quest actions and the System quests of the current content; a quest has a `source` and `seen`, read as class defaults from an older save); 14: the guild board's quests (T37: the world has an empty `adv_quests` store, and the carried content gets config quests and the quest list); 13: the class trees (G14: the carried content gets the new classes, skills, spells, abilities, actions and monster lines, and every person is moved to them; docs/CLASS_TREES_G14.md section 7); 12: the Proving Halls (the carried content gets config halls, the B and A labyrinth themes and the Halls' door as a kind of place; every person has a `halls` record, empty unless an adventurer went in); 11: the Depths and Evolve (the carried content gets config depths, the labyrinth themes and the player-monster section; every person has a `depths` record, empty unless a monster began below); 10: the shop (the carried content gets the shop's numbers and its actions, so a counter can sell and take orders); 9: gear families and types (the carried content gets gear.yaml and its types, so a recipe for a family can be made); 8: frost is ice (every id and word of the element, in the world and in the content it carries); 7: the weekly clock and CPU commitments (the larder, the hunger record, the once-a-window caps); 6: wild creatures are named for the monster line stages they are (wild.yaml ids and labels; the great worm is gone); 5: the character's kept log and where they last saw each person (story, seen); 4: the wild record (how far each wild line has grown); 2: the location model (sites, places, features, graves, the new fields on people); 3: what a character knows (known zones, bestiary, news heard)
+FORMAT_VERSION = 20   # 20: the worker pipeline (T47: the carried content gets config `work` and `make`, the `gather` effect of the four gathering actions and the workbench action); 19: workers and nobles as companions (T46: the carried content gets config `companions.castes` and `new_game.start_castes`); 18: leadership (T45: the carried content gets config `party` (the base and largest party size, the guild's group size) and `dungeons.party_scaling`, and the Help texts of the dungeon and the party; `dungeons.max_party` is no longer read); 17: the goddess's trial (T42: the carried content gets the two hosts, their skills, abilities, actions and parts, config trials and the divine scale, and the Holy Champion quest with its trial goal; a Holy Champion quest already taken gets the goal); 16: the Holy Champion quest (T39: the carried content gets the Sacred Rite action and any System quest of the current content it lacks; a quest may carry `bound`, read as None from an older save); 15: System quests (T38: the carried content gets config quests max_active, the System quest actions and the System quests of the current content; a quest has a `source` and `seen`, read as class defaults from an older save); 14: the guild board's quests (T37: the world has an empty `adv_quests` store, and the carried content gets config quests and the quest list); 13: the class trees (G14: the carried content gets the new classes, skills, spells, abilities, actions and monster lines, and every person is moved to them; docs/CLASS_TREES_G14.md section 7); 12: the Proving Halls (the carried content gets config halls, the B and A labyrinth themes and the Halls' door as a kind of place; every person has a `halls` record, empty unless an adventurer went in); 11: the Depths and Evolve (the carried content gets config depths, the labyrinth themes and the player-monster section; every person has a `depths` record, empty unless a monster began below); 10: the shop (the carried content gets the shop's numbers and its actions, so a counter can sell and take orders); 9: gear families and types (the carried content gets gear.yaml and its types, so a recipe for a family can be made); 8: frost is ice (every id and word of the element, in the world and in the content it carries); 7: the weekly clock and CPU commitments (the larder, the hunger record, the once-a-window caps); 6: wild creatures are named for the monster line stages they are (wild.yaml ids and labels; the great worm is gone); 5: the character's kept log and where they last saw each person (story, seen); 4: the wild record (how far each wild line has grown); 2: the location model (sites, places, features, graves, the new fields on people); 3: what a character knows (known zones, bestiary, news heard)
 OLDEST_FORMAT = 1
 
 # Config sections a format 2 world reads. A migration copies one into an old world's settings only if the content it was
@@ -108,7 +108,7 @@ def save(world: World, name: str, *, trim: bool = False, compress: bool = False)
 # MIGRATIONS[n] is the list of steps that bring a world from format n to n + 1, run in order. A step is
 # step(world, content) -> None, where content is the current content or None. Later tasks add steps to the end of a list.
 
-MIGRATIONS: dict[int, list] = {1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 7: [], 8: [], 9: [], 10: [], 11: [], 12: [], 13: [], 14: [], 15: [], 16: [], 17: [], 18: []}
+MIGRATIONS: dict[int, list] = {1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 7: [], 8: [], 9: [], 10: [], 11: [], 12: [], 13: [], 14: [], 15: [], 16: [], 17: [], 18: [], 19: []}
 
 
 def _step(from_format: int):
@@ -405,6 +405,32 @@ def _adopt_castes(world: World, content) -> None:
     now_ask = ((getattr(content, "actions", None) or {}).get("ask_along")) if content is not None else None
     if isinstance(mine_ask, dict) and isinstance(now_ask, dict) and now_ask.get("help"):
         mine_ask["help"] = now_ask["help"]
+
+
+# --- format 20: the worker pipeline (T47) ---------------------------------------------------------------------------------------------------------------------------
+
+@_step(19)
+def _adopt_workers(world: World, content) -> None:
+    """A player's gathering and making (gathering.py, making.py): the carried content gets config `work` and `make`, the `gather` effect of the four
+    gathering actions and the workbench action, as the current content has them. With no current content the amounts are the shipped ones."""
+    mine = world.content
+    cfg = getattr(mine, "config", None)
+    if not isinstance(cfg, dict):
+        return
+    now = (getattr(content, "config", None) or {}) if content is not None else {}
+    for block in ("work", "make"):   # `work`, not `gathering`: world.settings is the config, and party.py keeps its live `gathering` (who is still walking) there
+        if isinstance(now.get(block), dict):
+            cfg.setdefault(block, {})
+            _fill_missing(cfg[block], now[block])
+    theirs = getattr(content, "actions", None) or {}
+    actions = getattr(mine, "actions", None)
+    if isinstance(actions, dict):
+        for key in ("farm_fields", "mine_ore", "hunt_game", "fish_river"):
+            gather = ((theirs.get(key) or {}).get("effects") or {}).get("gather")
+            if gather and key in actions and "gather" not in (actions[key].get("effects") or {}):
+                actions[key].setdefault("effects", {})["gather"] = copy.deepcopy(gather)
+        if "workbench" in theirs and "workbench" not in actions:
+            actions["workbench"] = copy.deepcopy(theirs["workbench"])
 
 
 def migrate(world: World, from_format: int, content=None) -> World:

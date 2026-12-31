@@ -804,7 +804,7 @@ def _lod(lod, content, out: list[str]) -> None:
             if spec is None:
                 out.append(f"config.yaml lod.lumpable: {action_id!r} is not an action")
                 continue
-            extra = sorted(set(spec.get("effects") or {}) - set(LUMP_EFFECTS))
+            extra = sorted(set(spec.get("effects") or {}) - set(LUMP_EFFECTS) - {"gather"})   # (`gather` is only a player's, and a lump is a computer person's)
             if spec.get("target") or extra or (spec.get("time") or {}).get("kind") == "instant":
                 out.append(f"config.yaml lod.lumpable: {action_id!r} cannot be lumped: only an action with no target, no instant time and effects from "
                            f"{', '.join(LUMP_EFFECTS)} is the same amount again for each repeat" + (f" (it also has {', '.join(extra)})" if extra else ""))

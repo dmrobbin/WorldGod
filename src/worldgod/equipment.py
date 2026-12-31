@@ -67,7 +67,13 @@ def piece(world, content, person, item) -> dict:
             "proficiency": round(prof, 2), "bonus": bonus, "usable": prof > 0, "note": note,
             "family": family_of(content, item.category), "weight": weight_of(content, item.category), "hands": hands_of(content, item.category),
             "family_label": _family_label(content, item.category), "weight_label": _weight_label(content, item.category),
-            "trait": type_trait(content, item), "fits": fit_slots(content, item.category), **_relic_lines(world, content, item)}
+            "trait": type_trait(content, item), "fits": fit_slots(content, item.category), **_relic_lines(world, content, item), **_made_by(world, item)}
+
+
+def _made_by(world, item) -> dict:
+    """The maker's mark on a piece: {"made_by": name} for a piece someone made (a player's own work carries their name), nothing for gear nobody made (a chest's, a starting kit's)."""
+    maker = world.npcs.get(item.maker) if world is not None and getattr(item, "maker", "") else None
+    return {"made_by": maker.name} if maker is not None else {}
 
 
 def _relic_lines(world, content, item) -> dict:

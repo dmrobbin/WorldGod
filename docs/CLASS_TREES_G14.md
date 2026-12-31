@@ -1103,3 +1103,12 @@ Full design: docs/TRIALS.md. Daryl's decisions: the Sacred Rite opens a goddess'
 - **Rule (Daryl):** a labourer or noble can be asked along free, like a fighter; the create screen offers every basic class of every caste (12 combat, 1 labourer, 14 noble); the guild hall lists fighters only, other castes show once met or in standing; a party's rank counts its fighters only (its leader's rank if it has none); a non-combat leader may enter a dungeon.
 - **Config and code:** `companions.castes`, `new_game.start_castes`; `party.companion_castes/caste_label`, `creation.starting_classes`, `ranks.party_rank`, `knowledge.known_people`, `recruit` caste chips, party-window labels; format 19.
 - **Tests:** `tests/test_castes.py`. The determinism pins did not move.
+
+### T47: the worker pipeline, gathering and making for a player (2026-12-30, built; docs/LABOUR_PIPELINE.md)
+
+- **Rule (Daryl):** a player's work puts materials in their own pack, on top of the region's share; rare finds are higher for the matching trade (a small flat chance for a villager); the 1 coin is dropped for players only (a computer worker keeps it); a piece a player makes carries "Made by <name>" and no price premium; a make is refused whole, never partial.
+- **Gathering:** `gathering.py`, `effects.gather` on farm_fields, mine_ore, hunt_game and fish_river, `gathering:` in config; a shift holds the player 20 beats (`cycle._apply_action` begins a `labour` shift, `activities.finish` resumes it).
+- **Making:** `making.py`, the `workbench` action and the Make window (`screen_make.js`, `session.make_view`), materials from the pack first and the rest bought at the region's price at the start of the work, `gear.forge(to=)` puts the piece in the player's stash, `equipment.piece` carries `made_by`.
+- **Code:** `rules.gathers/is_make`, `skills.passive_sources`, `costs.hold_beats`, format 20.
+- **Tests:** `tests/test_workers.py`.
+- **Pins:** the first build moved the dungeon and LOD-day digests: the four gathering shift lengths were in `time.durations`, which `commitments.duration` also reads for a computer person. They are now `gathering.shift_beats` (`costs.time_of`), and all four digests hold (age 8e239cfd, dungeon bba6ff23, wild 49c7db7f, LOD 25ea7505).

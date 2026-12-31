@@ -846,7 +846,7 @@ def make_item(world, region_id: str, category: str, material: str, quality: str,
     return item
 
 
-def forge(world, smith, category: str, material: str, rng, names: list | None = None) -> Gear:
+def forge(world, smith, category: str, material: str, rng, names: list | None = None, to=None) -> Gear:
     """Make an item in the smith's region, lying on the ground until someone takes it up. A recipe with names gives the
     item one of them, chosen from the item's id so the same item always gets the same name."""
     from .skills import passive_total
@@ -871,6 +871,10 @@ def forge(world, smith, category: str, material: str, rng, names: list | None = 
     item = make_item(world, smith.region, category, material, quality, name=name)
     from .shop import listing  # the maker's name stays with the piece and it is offered at the maker's counter or the market (shop.py)
     item.maker = smith.id
+    if to is not None:   # a player's own piece: in their stash, theirs, with their name on it (making.py); it is not offered at a counter
+        item.owner = to.id
+        item.stowed = True
+        return item
     item.listed = listing(world, item, smith)
     return item
 
