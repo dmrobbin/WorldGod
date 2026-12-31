@@ -269,8 +269,8 @@ existing archetype (see the designer's list). A new archetype is a separate piec
 - **Changing class**: a person may move into a class whose prerequisites they meet, and whose trainer exists if it is
   advanced or epic. Training costs coin.
 - **Every skill is kept (G13); specialties of another line are greyed out.** Stats keep 5% of their prior value.
-- **Legacy**: each reclass into a family adds one legacy level to that family, for everyone who has changed class
-  into it. Legacy adds to attack and strength in fights.
+- **Legacy**: each reclass into a class adds one legacy level to each family the class names (the Sacred Armsman names two), for everyone who has changed class
+  into it; the bonus is the sum over the families of the person's class. Legacy adds to attack and strength in fights.
 - **Death in a fight**: a fallen fighter has a 1-in-3 chance of dying if they have never reclassed. Each reclass lowers
   the chance (1-in-5 after one, 1-in-6 after two, and so on).
 - **Note**: `progression.reset_level` (5) is in the config but nothing reads it, so the game does not yet enforce a

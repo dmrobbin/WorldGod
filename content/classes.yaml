@@ -2042,7 +2042,7 @@ sacred_armsman:
   spell_lines: [cleric]   # the Sacred Spell Book teaches the Cleric spells (Daryl, 2026-12-29)
   tier: advanced
   caste: combat
-  family: [martial, faith]   # both families: the skills of each are open to it (Daryl, 2026-12-29); the first is the one the roster and legacy count
+  family: [martial, faith]   # both families: the skills of each are open to it (Daryl, 2026-12-29); the first is the one the roster counts; a reclass into it adds a legacy level to each, and its legacy is the sum of both
   archetype: enforcer
   grades: {STR: A, DEX: A, CON: A, INT: A, WIS: A, CHA: A}
   jobs: [hunt, defense]

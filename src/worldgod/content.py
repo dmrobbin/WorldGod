@@ -773,10 +773,12 @@ _UniqueKeyLoader.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG,
 
 def _families(classes: dict, skills: dict) -> None:
     """Every class gets 'families': the families it names, plus the family of each class it requires (a required class
-    passes its family down). 'family' is kept as the main one, for the code that reads one family."""
+    passes its family down). 'family' is kept as the main one, for the code that reads one family. 'own_families' is the list the class names itself, before the inherited
+    ones: the families a reclass into it adds legacy to, and whose legacy it counts (legacy.py)."""
     for cid, cls in classes.items():
         named = cls.get("family")
         names = [named] if isinstance(named, str) else list(named or [])
+        cls["own_families"] = list(names)
         from .progression import class_needs
         for required in class_needs(cls)[0]:
             fam = classes.get(required, {}).get("family")

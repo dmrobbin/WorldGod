@@ -535,7 +535,7 @@ TERMS = [
     ("Archetype", "The drives (what a person wants) and the actions they may take. Classes with no archetype do no work yet."),
     ("Rank (F to A)", "Adventurers and dungeons are graded F (rookie) to A (strongest). See the dungeon ranks in the reference."),
     ("Tier", "Basic: anyone who meets the generic requirements. Advanced: needs a skill from a specific class, and a trainer of its family. Epic and hybrid: the top tiers, which need skills from advanced classes."),
-    ("Legacy", "Each reclass into a class family adds one legacy level to that family. Legacy adds to attack and strength in combat for people in that family. It is kept when they change class."),
+    ("Legacy", "Each reclass into a class adds one legacy level to each family the class names. Legacy adds to attack and strength in combat: the levels in the families of the person's class, added up. It is kept when they change class."),
     ("Retained stats", "On changing class, a person keeps 5% of the stats they had before, on top of the stats their new level gives."),
     ("Retiree", "A retired adventurer at level 50, one per class family. Protected, housed and fed by the guild, and the trainer of advanced classes in their family."),
 ]

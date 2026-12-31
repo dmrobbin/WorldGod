@@ -299,8 +299,9 @@ Determinism: every random draw uses `random.Random(f"{seed}:...")` keyed by cycl
   a skill, and hybrids name at least two. The assassin is advanced (it needs the thief's Shadowstep).
 - Reclassing: 5% of the stats a person had before the change are kept, on top of the replay of their new class
   history (`progression.retained_stats`).
-- Legacy: each reclass into a class of a family adds one legacy level to that family. A person's bonus is their legacy
-  in the family they are in now, times `legacy.per_level` (10%). It adds to attack in combat and to strength in battle.
+- Legacy: each reclass into a class adds one legacy level to each family the class names itself (classes.yaml `family`; the Sacred Armsman names two, a
+  family only inherited from a required class does not count). A person's bonus is their legacy levels in the families of the class they are in now, added up,
+  times `legacy.per_level` (10%). It adds to attack in combat and to strength in battle.
   Two reclasses in one family give legacy 2. One reclass in each of two families gives two level-1 bonuses. Legacy is
   kept on later changes of class.
 - Retirees: one per family, at level 50, in the first city, protected. They pay no rent, tax or food, so the guild

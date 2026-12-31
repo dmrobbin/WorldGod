@@ -380,8 +380,8 @@ def change_class(world, content, person, new_cls: str, n: int) -> None:
     keep = retained_share(content, person.reclasses)
     for stat in person.stats:  # a share of what they were is kept, so reclassing is never a total loss
         person.stats[stat] += keep * before.get(stat, 0.0)
-    family = content.classes[new_cls].get("family")
-    if family:  # every reclass into a family is a level of its legacy
+    from .legacy import own_families
+    for family in own_families(content.classes[new_cls]):  # every reclass is a level of legacy in each family the class names itself (a class of two families adds to both)
         person.legacy[family] = person.legacy.get(family, 0) + 1
     cfg = _cfg(content)
     person.xp = xp_to_reach(person.level, cfg)

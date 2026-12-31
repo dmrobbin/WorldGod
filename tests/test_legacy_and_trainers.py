@@ -163,3 +163,59 @@ def test_a_hybrid_class_needs_two_classes(content):
     content.classes["bard"]["tier"] = "hybrid"
     content.classes["bard"]["prerequisites"] = {"classes": {"rogue": 3}}
     assert any("hybrid" in e for e in validate_content(content))
+
+
+# --- a class that names two families (the Sacred Armsman: martial and faith) -------------------------------------------------------------------------------
+
+def test_a_class_names_its_own_families_apart_from_the_ones_it_inherits():
+    from worldgod.content import _families
+    classes = {"mage": {"family": "arcane"}, "knight": {"family": "martial"},
+               "paladin": {"family": "martial", "prerequisites": {"classes": {"mage": 5}}},      # inherits arcane from the class it requires
+               "armsman": {"family": ["martial", "faith"]}}
+    _families(classes, {})
+    assert classes["paladin"]["own_families"] == ["martial"] and classes["paladin"]["families"] == ["martial", "arcane"] and classes["paladin"]["family"] == "martial"
+    assert classes["armsman"]["own_families"] == ["martial", "faith"] and classes["armsman"]["family"] == "martial"
+    assert classes["knight"]["own_families"] == ["martial"]
+
+
+def test_a_reclass_into_a_class_of_two_families_adds_a_level_to_each(content):
+    world = fresh(content)
+    person = a_villager(world)
+    assert content.classes["sacred_armsman"]["own_families"] == ["martial", "faith"]
+    change_class(world, content, person, "sacred_armsman", 1)
+    assert person.legacy == {"martial": 1, "faith": 1}
+    change_class(world, content, person, "sentinel", 2)      # a one-family class adds to that family only
+    assert person.legacy == {"martial": 2, "faith": 1}
+
+
+def test_the_bonus_is_the_sum_over_the_classes_own_families(content):
+    world = fresh(content)
+    person = a_villager(world)
+    per = content.config["legacy"]["per_level"]
+    person.cls = "sacred_armsman"
+    person.legacy = {"martial": 3, "faith": 2, "arcane": 4}      # (arcane is not one of its families)
+    assert legacy.levels(world, person) == 5 and legacy.bonus(world, person) == pytest.approx(5 * per)
+    person.cls = "sentinel"                                      # a single-family class counts its one family, as it always did
+    assert legacy.levels(world, person) == 3 and legacy.bonus(world, person) == pytest.approx(3 * per)
+    person.cls = "villager"
+    assert legacy.bonus(world, person) == pytest.approx(person.legacy.get(content.classes["villager"]["family"], 0) * per)
+
+
+def test_a_family_a_class_only_inherits_does_not_count(content):
+    world = fresh(content)
+    person = a_villager(world)
+    person.cls = "sentinel"
+    content.classes["sentinel"]["families"] = ["martial", "arcane"]   # (inherited from a class it requires: not its own)
+    person.legacy = {"martial": 2, "arcane": 5}
+    assert legacy.levels(world, person) == 2
+    change_class(world, content, person, "sentinel", 1)
+    assert person.legacy == {"martial": 3, "arcane": 5}
+
+
+def test_a_class_from_content_made_before_the_field_reads_its_one_family(content):
+    world = fresh(content)
+    person = a_villager(world)
+    person.cls = "sentinel"
+    content.classes["sentinel"].pop("own_families")
+    person.legacy = {"martial": 2, "faith": 9}
+    assert legacy.levels(world, person) == 2
