@@ -29,6 +29,7 @@ def started(monkeypatch):
     hero.guild_card = "signed-on"  # these parts are about the dungeon: the guild sign-on (counter.py) has its own tests (test_services_rest.py)
     locations.settle(world, content)  # everyone is where the clock puts them (a world that has not run a beat has no one placed)
     hero.met = sorted(o.id for o in world.npcs.values() if o.id != hero.id)  # these parts are about walking and gathering: they have met everyone (who they know is in test_knowledge.py)
+    content.config["dungeons"]["builds_per_tick"] = 1  # these parts are about one dungeon (the god makes five a tick: tests/test_dungeon_supply.py)
     dungeon = gods.god_acts(world, content, content.config["dungeons"]["build_interval"])[0]
     dungeon.known = sorted({hero.region, world.zones[dungeon.zone].region})  # word has reached the capital, and the region it lies in knows it
     yield world, content, hero, dungeon
@@ -57,6 +58,7 @@ def guilded(monkeypatch):
     hero.guild_card = "signed-on"  # these parts are about the dungeon: the guild sign-on (counter.py) has its own tests (test_services_rest.py)
     locations.settle(world, content)
     hero.met = sorted(o.id for o in world.npcs.values() if o.id != hero.id)  # as above
+    content.config["dungeons"]["builds_per_tick"] = 1  # these parts are about one dungeon (the god makes five a tick: tests/test_dungeon_supply.py)
     dungeon = gods.god_acts(world, content, content.config["dungeons"]["build_interval"])[0]
     dungeon.known = ["capital", world.zones[dungeon.zone].region]
     yield world, content, hero, dungeon

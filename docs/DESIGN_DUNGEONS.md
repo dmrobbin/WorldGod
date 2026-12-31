@@ -355,3 +355,13 @@ Each milestone ends with the full test suite passing and the report run for 100 
 
 Open decisions for the owner: rank by clears rather than level; the rank gate scale (`level_per_strength`, now 4);
 whether camp kit should work outside camp rooms; whether monsters should have a caste of their own.
+
+## Dungeon supply (T48, 2026-12-31)
+
+- **Rule (Daryl):** the dungeon god makes five dungeons on each strategic tick (`dungeons.builds_per_tick`, every 720 beats, three days), and the game is meant to be multiplayer, so no dungeon is held back for a player.
+- **Why:** the god acted once on each strategic tick and made at most one dungeon, so 33 in 100 days; `max_open` and `build_interval` did not bind (`build_interval` only has to divide 720). A dungeon-only F/E fighter found a free dungeon 0.9% of the time and ran 21 in 100 days. Every dungeon was rank F: its rank is the median rank of the combat people who can reach it, and everyone starts at F.
+- **Code:** `gods.god_acts` loops `builds_per_tick` times; each build is placed after the one before it (so it takes a zone of its own), the first of a tick keeps the stream and the seed it had, the others add `:k`. It stops at `max_open`, at no site, or at a spend below `min_spend`.
+- **Power:** a dungeon costs the god about 11 power at rank F and gives back what a clear does not pay out (about 7 net). Five a tick is about 35 net, so the dungeon god (`world.yaml`, `gods:`) starts with 200 power (was 100) and gains 40 a tick (was 10). At 10 the god ran dry after about 70 dungeons in 100 days; at 30 it sat at the edge (5 power at the lowest); at 50 it ended with 690 unspent.
+- **Bar (starter seed, 100 days, a dungeon-only fighter who enters 40 beats after a dungeon appears):** see the table in the T48 report in `docs/CLASS_TREES_G14.md`.
+- **Save format 21:** the carried content gets `builds_per_tick` and a `max_open` at least the current one, and the god's income and power are raised to the world file's (never lowered; the power added counts as minted).
+- **Open:** dungeon rank still follows the median of the people who can reach it, so a player above the median rank finds dungeons of lower rank only. A dungeon of the player's own rank was not built (a rule keyed on the player's rank is needed; the top reachable rank gave 1 in 73).

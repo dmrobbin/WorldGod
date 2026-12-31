@@ -84,28 +84,30 @@ def god_acts(world, content, n: int) -> list:
     for god in sorted(world.gods.values(), key=lambda g: g.id):
         if god.domain != "dungeons" or n % cfg["build_interval"] != 0:
             continue
-        open_count = sum(1 for d in world.dungeons.values() if d.god == god.id and d.status == "open")
-        if open_count >= cfg["max_open"]:
-            continue
-        rng = random.Random(f"{world.seed}:god:{god.id}:{n}")
-        zone, rank = _site(world, content, god, rng)
-        if zone is None:
-            continue
-        spend = _spend_for(content, god, rank)
-        if spend < cfg["min_spend"]:
-            continue
-        themes = sorted(k for k, v in content.dungeons["themes"].items() if not v.get("lair"))
-        theme = themes[rng.randrange(len(themes))]
-        dungeon = dungeon_ops.create(world, content, god.id, theme, spend, f"{world.seed}:{n}", created=n)
-        dungeon.zone = zone.id
-        dungeon.known = [zone.region]
-        zone.dungeon = dungeon.id
-        sitelife.open_dungeon_site(world, dungeon)  # it is a place people can walk to (docs/LOCATION_MODEL.md, 6.4)
-        made.append(dungeon)
-        world.events.append(Event(
-            cycle=n, kind="dungeon",
-            text=f"{god.name} makes a {content.dungeons['themes'][theme]['label']} at "
-                 f"{world.regions[zone.region].name} (rank {dungeon.rank}, spend {spend:.1f})."))
+        for k in range(max(1, int(cfg.get("builds_per_tick", 1)))):   # up to `builds_per_tick` dungeons on a tick, each placed after the one before it (it takes its zone)
+            open_count = sum(1 for d in world.dungeons.values() if d.god == god.id and d.status == "open")
+            if open_count >= cfg["max_open"]:
+                break
+            tag = "" if k == 0 else f":{k}"   # (the first of a tick keeps the stream and the seed it always had)
+            rng = random.Random(f"{world.seed}:god:{god.id}:{n}{tag}")
+            zone, rank = _site(world, content, god, rng)
+            if zone is None:
+                break
+            spend = _spend_for(content, god, rank)
+            if spend < cfg["min_spend"]:
+                break
+            themes = sorted(k_ for k_, v in content.dungeons["themes"].items() if not v.get("lair"))
+            theme = themes[rng.randrange(len(themes))]
+            dungeon = dungeon_ops.create(world, content, god.id, theme, spend, f"{world.seed}:{n}{tag}", created=n)
+            dungeon.zone = zone.id
+            dungeon.known = [zone.region]
+            zone.dungeon = dungeon.id
+            sitelife.open_dungeon_site(world, dungeon)  # it is a place people can walk to (docs/LOCATION_MODEL.md, 6.4)
+            made.append(dungeon)
+            world.events.append(Event(
+                cycle=n, kind="dungeon",
+                text=f"{god.name} makes a {content.dungeons['themes'][theme]['label']} at "
+                     f"{world.regions[zone.region].name} (rank {dungeon.rank}, spend {spend:.1f})."))
     return made
 
 

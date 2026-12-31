@@ -945,10 +945,13 @@ dungeons:                  # generated labyrinths of monsters and treasure, each
     hurt_below: 0.6        #   a computer voter below this share of its hit points wants the rooms with a warm light or a glint first
     retreat_below: 0.35    #   below this share it wants to go back to the start and leave
     step_cap: 4            #   a computer party that has taken this many steps for each room in the dungeon heads for the way out
-  build_interval: 5        # the dungeon god looks at making a dungeon on a strategic tick (every 720 beats) whose beat number is a multiple of this. 5 divides 720, so
+  build_interval: 5        # the dungeon god looks at making dungeons on a strategic tick (every 720 beats, three days) whose beat number is a multiple of this. 5 divides 720, so
                            # that is every strategic tick: this is NOT "every 5 beats" (the god acts on the strategic clock only). A larger number that does not
                            # divide 720 would make it skip some of those ticks
-  max_open: 3              # most open dungeons the god keeps at once
+  builds_per_tick: 5       # how many dungeons the god makes on each of those ticks (T48): one was a dungeon every three days, which left a new fighter with no dungeon of their
+                           # rank 98% of the time. Each is placed after the one before it, so each takes a zone of its own. What he can afford sets the real number: see the god's
+                           # power and income in world.yaml (gods:)
+  max_open: 10             # most open dungeons the god keeps at once (above builds_per_tick, so it does not hold the tick back)
   max_reach: 3             # a dungeon lies within this many zones of a settlement: close enough to be reached
   max_share: 0.5           # most of the god's power one dungeon may take
   min_spend: 5             # the smallest dungeon worth making (a rank F dungeon needs about 6)

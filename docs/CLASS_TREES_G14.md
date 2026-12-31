@@ -1112,3 +1112,17 @@ Full design: docs/TRIALS.md. Daryl's decisions: the Sacred Rite opens a goddess'
 - **Code:** `rules.gathers/is_make`, `skills.passive_sources`, `costs.hold_beats`, format 20.
 - **Tests:** `tests/test_workers.py`.
 - **Pins:** the first build moved the dungeon and LOD-day digests: the four gathering shift lengths were in `time.durations`, which `commitments.duration` also reads for a computer person. They are now `gathering.shift_beats` (`costs.time_of`), and all four digests hold (age 8e239cfd, dungeon bba6ff23, wild 49c7db7f, LOD 25ea7505).
+
+### T48: dungeon supply, five dungeons a tick (2026-12-31, built; docs/DESIGN_DUNGEONS.md, "Dungeon supply")
+
+- **Rule (Daryl):** the dungeon god makes 5 dungeons on each strategic tick, with the income to pay for them; no dungeon is held back for a player (the game is for many players).
+- **Finding:** the god acted once on each strategic tick and made at most one dungeon (33 in 100 days), so `max_open` and `build_interval` never bound. A dungeon-only F/E fighter found a free dungeon 0.9% of the time and ran 21 in 100 days.
+- **Config:** `dungeons.builds_per_tick` 5, `dungeons.max_open` 10, the dungeon god's power 200 and income 40 (`world.yaml`; were 100 and 10). Save format 21 (`saves._adopt_dungeon_supply`). Code: `gods.god_acts` loops; the first build of a tick keeps its old stream and seed.
+- **Bar (starter seed, 100 days, dungeon-only fighter entering 40 beats after a dungeon appears):**
+  baseline 33 dungeons, 21 runs, 1096 XP (L13), free dungeon 0.9% of the time, 12 CPU clears, 20 CPU adventurers at E, god 99 min / 186 end;
+  income 10, power 100: 69 dungeons, 49 runs, god dry (5 min, 7.5 end);
+  income 30, power 200: 159 dungeons, 132 runs, 6292 XP, free 28%, god 5 min / 18 end;
+  income 50, power 300: 166 dungeons, 140 runs, 6809 XP (L33), free 30.5%, 24 CPU clears, 52 CPU at E, god 294 min / 687 end;
+  **shipped (income 40, power 200): 166 dungeons, 140 runs, 6809 XP (L33; L17 at day 30), free dungeon 30.5% of the time, 24 CPU clears, 52 CPU adventurers at E (27 at F), god 184 min / 257 end.** Total CPU XP is the same as the baseline (117k against 123k); the CPU adventurers' own coin fell from about 150 to 49 (not explained yet).
+- **Pins:** age, wild and LOD hold. The dungeon pin moved, bba6ff233a199da8 to 02a8b19009d7e841; the scripted run still enters at beat 792 and clears at 805.
+- **Tests:** `tests/test_dungeon_supply.py`; `tests/test_dungeon_loop.py` fixtures set `builds_per_tick` 1 (they want one dungeon).

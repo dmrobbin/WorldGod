@@ -4381,8 +4381,9 @@ gods:
   dungeon_god:
     name: Oruun, God of Dungeons
     domain: dungeons
-    power: 100
-    income: 10
+    power: 200             # (T48: was 100) enough for the first two ticks of five dungeons before the income comes round
+    income: 40             # power gained on each strategic tick (every three days; was 10). Five dungeons a tick (dungeons.builds_per_tick) cost about 35 net of what the
+                           # cleared ones give back; at 10 the god ran dry after 70 dungeons in 100 days, at 30 it sat at the edge, at 50 it piled up 690 unspent
 temples:
 - id: capital_shrine
   region: capital
