@@ -3653,6 +3653,499 @@ lines:
           attack: 0.05
         gear: any
         description: "+5% attack."
+  dark_wolf:
+    label: Dark wolf
+    family: wolf
+    categories: [beast]   # what it is (config monsters.categories): the first sets how its stats grow
+    description: Wolves of the dark woods that hunt in packs. A grown dark wolf either bulks up into a warrior or turns to the dark in its blood and becomes a shadow.
+    stages:
+    - id: dark_wolf_cub
+      label: Dark wolf cub
+      rating: F
+      cost: 0
+      essence: 7
+      skills:
+      - id: cub_snap
+        label: Cub Snap
+        kind: active
+        signature: true
+        action: cub_snap
+        ability: cub_snap
+        mp: 1
+        gear: any
+        description: "Hits one enemy for piercing damage based on 0.9x Strength. The target bleeds for 1 damage a turn for 2 turns. Costs 1 mana."
+      - id: cub_scrabble
+        label: Cub Scrabble
+        kind: active
+        action: cub_scrabble
+        ability: cub_scrabble
+        mp: 1
+        gear: any
+        description: "Hits one enemy for slashing damage based on 0.8x Strength. Costs 1 mana."
+      - id: cub_fur
+        label: Thick Fur
+        kind: passive
+        effect:
+          defence: 0.05
+        gear: any
+        description: "+5% defence."
+    - id: dark_wolf_pup
+      label: Dark wolf pup
+      rating: E
+      cost: 1
+      requires:
+        level: 5
+        stats:
+          STR: 5
+        age: 2
+      essence: 12
+      growth:
+        STR: 1
+      skills:
+      - id: pup_hamstring
+        label: Hamstring
+        kind: active
+        signature: true
+        action: pup_hamstring
+        ability: pup_hamstring
+        mp: 2
+        gear: any
+        description: "Hits one enemy for piercing damage based on 1.1x Strength. The target is slowed by 30% for 2 turns. Costs 2 mana."
+      - id: pup_bite
+        label: Pup Bite
+        kind: active
+        action: pup_bite
+        ability: pup_bite
+        mp: 2
+        upgrade_of: cub_scrabble
+        gear: any
+        description: "Hits one enemy for slashing damage based on 1.1x Strength. Costs 2 mana."
+      - id: pup_pack_instinct
+        label: Pack Instinct
+        kind: passive
+        effect:
+          strength: 0.05
+        gear: any
+        description: "+5% strength."
+    - id: dark_wolf
+      label: Dark wolf
+      rating: D
+      scale: 1.402   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
+      cost: 8
+      requires:
+        level: 12
+        stats:
+          STR: 8
+        skills:
+        - pup_hamstring
+        age: 3
+      essence: 22
+      branches:
+      - dark_wolf_warrior/wolf_warrior
+      - dark_wolf_shadow/shadow_wolf
+      growth:
+        STR: 1
+        CON: 1
+      skills:
+      - id: shadow_fang
+        label: Shadow Fang
+        kind: active
+        signature: true
+        action: shadow_fang
+        ability: shadow_fang
+        mp: 4
+        gear: any
+        description: "Hits one enemy for necrotic damage based on 1.3x Strength. The target is blinded for 2 turns. Costs 4 mana."
+      - id: wolf_jaws
+        label: Wolf Jaws
+        kind: active
+        action: wolf_jaws
+        ability: wolf_jaws
+        mp: 3
+        upgrade_of: pup_bite
+        gear: any
+        description: "Hits one enemy for slashing damage based on 1.3x Strength. Costs 3 mana."
+      - id: pack_howl
+        label: Pack Howl
+        kind: active
+        action: pack_howl
+        ability: pack_howl
+        mp: 4
+        gear: any
+        description: "Grants all allies 20% more speed for 2 turns. Costs 4 mana."
+      - id: wolf_pelt
+        label: Wolf Pelt
+        kind: passive
+        effect:
+          defence: 0.07
+        gear: any
+        description: "+7% defence."
+      - id: grey_hunter
+        label: Grey Hunter
+        kind: passive
+        level: 16
+        effect:
+          strength: 0.06
+        gear: any
+        description: "+6% strength."
+  dark_wolf_warrior:
+    label: Wolf warrior
+    family: wolf
+    categories: [beast]   # what it is (config monsters.categories): the first sets how its stats grow
+    description: Dark wolves that bulked up to fight at the front of the pack, and grow into its chieftains and kings.
+    stages:
+    - id: wolf_warrior
+      label: Wolf warrior
+      rating: C
+      scale: 0.957   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
+      cost: 14
+      requires:
+        level: 22   # the C rung of the ladder: the wild table reads it for when a character is ready to meet one
+      essence: 30
+      growth:
+        STR: 1
+        CON: 1
+      skills:
+      - id: rending_maul
+        label: Rending Maul
+        kind: active
+        signature: true
+        action: rending_maul
+        ability: rending_maul
+        mp: 4
+        gear: any
+        description: "Hits one enemy for slashing damage based on 1.4x Strength. The target bleeds for 2 damage a turn for 3 turns. Costs 4 mana."
+      - id: warrior_bite
+        label: Warrior Bite
+        kind: active
+        action: warrior_bite
+        ability: warrior_bite
+        mp: 2
+        gear: any
+        description: "Hits one enemy for piercing damage based on 1.2x Strength. Costs 2 mana."
+      - id: bristle
+        label: Bristle
+        kind: active
+        action: bristle
+        ability: bristle
+        mp: 4
+        gear: any
+        description: "Grants the caster a taunt that makes enemies attack this fighter for 2 turns and a shield that absorbs 8 damage for 2 turns. Costs 4 mana."
+      - id: iron_pelt
+        label: Iron Pelt
+        kind: passive
+        effect:
+          defence: 0.08
+        gear: any
+        description: "+8% defence."
+      - id: warrior_bulk
+        label: "Warrior's Bulk"
+        kind: passive
+        level: 28
+        effect:
+          strength: 0.06
+        gear: any
+        description: "+6% strength."
+    - id: wolf_chieftain
+      label: Wolf chieftain
+      rating: B
+      scale: 0.814   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
+      cost: 20
+      requires:
+        level: 35
+        stats:
+          STR: 14
+          CON: 12
+        skills:
+        - rending_maul
+        age: 4
+      essence: 44
+      growth:
+        STR: 1
+        CON: 1
+      skills:
+      - id: pack_call
+        label: Call the Pack
+        kind: active
+        signature: true
+        action: pack_call
+        ability: pack_call
+        mp: 8
+        gear: any
+        description: "Calls up to 2 creatures of dark wolves to the caster's side, at 40% of the caster's level; at most 2 at once. Costs 8 mana."
+      - id: chieftains_howl
+        label: "Chieftain's Howl"
+        kind: active
+        action: chieftains_howl
+        ability: chieftains_howl
+        mp: 6
+        upgrade_of: pack_howl
+        gear: any
+        description: "Grants all allies a shield that absorbs 6 damage for 3 turns and 25% more speed for 2 turns. Costs 6 mana."
+      - id: crushing_jaws
+        label: Crushing Jaws
+        kind: active
+        level: 42
+        action: crushing_jaws
+        ability: crushing_jaws
+        mp: 5
+        gear: any
+        description: "Hits one enemy for piercing damage based on 1.7x Strength. The target is stunned for 1 turn. Costs 5 mana."
+      - id: chieftains_pelt
+        label: "Chieftain's Pelt"
+        kind: passive
+        effect:
+          defence: 0.1
+        gear: any
+        description: "+10% defence."
+      - id: chieftains_might
+        label: "Chieftain's Might"
+        kind: passive
+        effect:
+          strength: 0.06
+        gear: any
+        description: "+6% strength."
+    - id: wolf_king
+      label: Wolf king
+      rating: A
+      scale: 0.851   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
+      cost: 40
+      requires:
+        level: 50
+        stats:
+          STR: 18
+          CON: 15
+        skills:
+        - pack_call
+        age: 6
+      essence: 60
+      growth:
+        STR: 2
+        CON: 2
+      skills:
+      - id: kings_howl
+        label: "King's Howl"
+        kind: active
+        signature: true
+        action: kings_howl
+        ability: kings_howl
+        mp: 10
+        gear: any
+        description: "Hits all enemies for force damage based on 0.9x Strength. Each target is afraid for 1 turn. Costs 10 mana."
+      - id: warband_call
+        label: Call the Warband
+        kind: active
+        action: warband_call
+        ability: warband_call
+        mp: 12
+        upgrade_of: pack_call
+        gear: any
+        description: "Calls up to 2 creatures of wolf warriors to the caster's side, at 50% of the caster's level; at most 2 at once. Costs 12 mana."
+      - id: kings_command
+        label: "King's Command"
+        kind: active
+        action: kings_command
+        ability: kings_command
+        mp: 8
+        upgrade_of: chieftains_howl
+        gear: any
+        description: "Grants all allies a shield that absorbs 10 damage for 3 turns and 30% more speed for 3 turns. Costs 8 mana."
+      - id: alphas_fury
+        label: "Alpha's Fury"
+        kind: passive
+        effect: {}
+        phase:
+          below: 0.5
+          status: haste
+          turns: 6
+          amount: 0.4
+          text: "throws back its head, and the whole pack answers"
+        gear: any
+        description: "The first time hit points fall to 50%, this fighter gains 40% more speed for 6 turns. Once a fight."
+      - id: kings_might
+        label: "King's Might"
+        kind: passive
+        effect:
+          strength: 0.1
+        gear: any
+        description: "+10% strength."
+  dark_wolf_shadow:
+    label: Shadow wolf
+    family: wolf
+    categories: [elemental, beast]   # a full caster: grows as an elemental (INT A) from its first stage, and is still a beast for its parts, resistances and hunters
+    slots: [head, torso, forelimbs, hindlimbs, tail]   # a wolf's body, not an elemental's
+    description: Dark wolves that turned to the dark in their blood, and hunt from the back of the pack with spells of shadow and rot.
+    stages:
+    - id: shadow_wolf
+      label: Shadow wolf
+      rating: C
+      scale: 1.284   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
+      cost: 14
+      requires:
+        level: 22   # the C rung of the ladder: the wild table reads it for when a character is ready to meet one
+      essence: 32
+      row: back   # the G11 rule: every damaging active is a spell or ranged, or the stage breathes (monsters.stage_row)
+      growth:
+        INT: 1
+      skills:
+      - id: dusk_bolt
+        label: Dusk Bolt
+        kind: active
+        signature: true
+        action: dusk_bolt
+        ability: dusk_bolt
+        mp: 4
+        gear: any
+        description: "Hits one enemy for necrotic damage based on 1.3x Intelligence. The target is blinded for 2 turns. Costs 4 mana."
+      - id: void_snap
+        label: Void Snap
+        kind: active
+        action: void_snap
+        ability: void_snap
+        mp: 2
+        gear: any
+        description: "Hits one enemy for void damage based on 1x Intelligence. The target is slowed by 30% for 2 turns. Costs 2 mana."
+      - id: shade_step
+        label: Shade Step
+        kind: active
+        action: shade_step
+        ability: shade_step
+        mp: 3
+        gear: any
+        description: "Grants the caster 30% more speed for 2 turns. Costs 3 mana."
+      - id: shadow_pelt
+        label: Shadow Pelt
+        kind: passive
+        effect:
+          ward: 0.06
+        gear: any
+        description: "+6% ward."
+      - id: dark_blood
+        label: Dark Blood
+        kind: passive
+        level: 28
+        effect:
+          necrotic: 0.08
+        gear: any
+        description: "+8% necrotic damage."
+    - id: night_paw
+      label: Night paw
+      rating: B
+      scale: 0.876   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
+      cost: 20
+      requires:
+        level: 35
+        stats:
+          INT: 12
+        skills:
+        - dusk_bolt
+        age: 4
+      essence: 46
+      row: back   # the G11 rule: every damaging active is a spell or ranged, or the stage breathes (monsters.stage_row)
+      growth:
+        INT: 1
+      skills:
+      - id: moonless_night
+        label: Moonless Night
+        kind: active
+        signature: true
+        action: moonless_night
+        ability: moonless_night
+        mp: 8
+        gear: any
+        description: "Hits all enemies for necrotic damage based on 0.9x Intelligence. Each target is afraid for 1 turn. Costs 8 mana."
+      - id: shadow_mark
+        label: Shadow Mark
+        kind: active
+        action: shadow_mark
+        ability: shadow_mark
+        mp: 4
+        gear: any
+        description: "Hits one enemy for void damage based on 1.5x Intelligence. The target is marked: the next hit within 2 turns deals 30% more damage. Costs 4 mana."
+      - id: gloom_snap
+        label: Gloom Snap
+        kind: active
+        action: gloom_snap
+        ability: gloom_snap
+        mp: 3
+        upgrade_of: void_snap
+        gear: any
+        description: "Hits one enemy for void damage based on 1.4x Intelligence. The target is slowed by 30% for 2 turns. Costs 3 mana."
+      - id: night_pelt
+        label: Night Pelt
+        kind: passive
+        effect:
+          ward: 0.08
+        gear: any
+        description: "+8% ward."
+      - id: night_sight
+        label: Night Sight
+        kind: passive
+        level: 42
+        effect:
+          dodge: 0.06
+        gear: any
+        description: "+6% dodge."
+    - id: umbral_wolf
+      label: Umbral wolf
+      rating: A
+      scale: 0.745   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
+      cost: 40
+      requires:
+        level: 50
+        stats:
+          INT: 16
+        skills:
+        - moonless_night
+        age: 6
+      essence: 66
+      row: back   # the G11 rule: every damaging active is a spell or ranged, or the stage breathes (monsters.stage_row)
+      growth:
+        INT: 2
+      skills:
+      - id: umbral_eclipse
+        label: Umbral Eclipse
+        kind: active
+        signature: true
+        action: umbral_eclipse
+        ability: umbral_eclipse
+        mp: 12
+        gear: any
+        description: "Hits all enemies for void damage based on 1.2x Intelligence. Each target is blinded for 2 turns. Costs 12 mana."
+      - id: devouring_dark
+        label: Devouring Dark
+        kind: active
+        action: devouring_dark
+        ability: devouring_dark
+        mp: 6
+        gear: any
+        description: "Hits one enemy for necrotic damage based on 1.9x Intelligence. The target deals 25% less damage for 2 turns. Costs 6 mana."
+      - id: umbral_veil
+        label: Umbral Veil
+        kind: passive
+        effect: {}
+        phase:
+          below: 0.5
+          status: shield
+          turns: 4
+          amount: 16
+          text: "sinks into the dark, and the dark closes over the wounds"
+        gear: any
+        description: "The first time hit points fall to 50%, this fighter gains a shield that absorbs 16 damage for 4 turns. Once a fight."
+      - id: umbral_attunement
+        label: Umbral Attunement
+        kind: passive
+        effect:
+          void: 0.12
+        gear: any
+        description: "+12% void damage."
+      - id: umbral_pelt
+        label: Umbral Pelt
+        kind: passive
+        effect:
+          ward: 0.1
+        gear: any
+        description: "+10% ward."
   elemental_line:
     label: Elemental
     rebirth: true

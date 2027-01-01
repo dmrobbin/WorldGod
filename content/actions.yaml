@@ -8676,3 +8676,383 @@ cha6_malison:
     spend_mp: 5
     ability_hit: cha6_malison
   target: hostile_in_region
+# --- the dark wolves (monsters.yaml dark_wolf, dark_wolf_warrior, dark_wolf_shadow) ---
+cub_snap:
+  label: used cub snap on {target}
+  description: "Hits one enemy for piercing damage based on 0.9x Strength. The target bleeds for 1 damage a turn for 2 turns. Costs 1 mana."
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: cub_snap
+    mp: 1
+  effects:
+    spend_mp: 1
+    ability_hit: cub_snap
+  target: hostile_in_region
+cub_scrabble:
+  label: used cub scrabble on {target}
+  description: "Hits one enemy for slashing damage based on 0.8x Strength. Costs 1 mana."
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: cub_scrabble
+    mp: 1
+  effects:
+    spend_mp: 1
+    ability_hit: cub_scrabble
+  target: hostile_in_region
+pup_hamstring:
+  label: used hamstring on {target}
+  description: "Hits one enemy for piercing damage based on 1.1x Strength. The target is slowed by 30% for 2 turns. Costs 2 mana."
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: pup_hamstring
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: pup_hamstring
+  target: hostile_in_region
+pup_bite:
+  label: used pup bite on {target}
+  description: "Hits one enemy for slashing damage based on 1.1x Strength. Costs 2 mana."
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: pup_bite
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: pup_bite
+  target: hostile_in_region
+shadow_fang:
+  label: used shadow fang on {target}
+  description: "Hits one enemy for necrotic damage based on 1.3x Strength. The target is blinded for 2 turns. Costs 4 mana."
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: shadow_fang
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: shadow_fang
+  target: hostile_in_region
+wolf_jaws:
+  label: used wolf jaws on {target}
+  description: "Hits one enemy for slashing damage based on 1.3x Strength. Costs 3 mana."
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: wolf_jaws
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: wolf_jaws
+  target: hostile_in_region
+pack_howl:
+  label: used pack howl on {target}
+  description: "Grants all allies 20% more speed for 2 turns. Costs 4 mana."
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: pack_howl
+    mp: 4
+  effects:
+    spend_mp: 4
+  target: hostile_in_region
+rending_maul:
+  label: used rending maul on {target}
+  description: "Hits one enemy for slashing damage based on 1.4x Strength. The target bleeds for 2 damage a turn for 3 turns. Costs 4 mana."
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: rending_maul
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: rending_maul
+  target: hostile_in_region
+warrior_bite:
+  label: used warrior bite on {target}
+  description: "Hits one enemy for piercing damage based on 1.2x Strength. Costs 2 mana."
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: warrior_bite
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: warrior_bite
+  target: hostile_in_region
+bristle:
+  label: used bristle on {target}
+  description: "Grants the caster a taunt that makes enemies attack this fighter for 2 turns and a shield that absorbs 8 damage for 2 turns. Costs 4 mana."
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: bristle
+    mp: 4
+  effects:
+    spend_mp: 4
+  target: hostile_in_region
+pack_call:
+  label: used call the pack on {target}
+  description: "Calls up to 2 creatures of dark wolves to the caster's side, at 40% of the caster's level; at most 2 at once. Costs 8 mana."
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: pack_call
+    mp: 8
+  effects:
+    spend_mp: 8
+    ability_hit: pack_call
+  target: hostile_in_region
+chieftains_howl:
+  label: used chieftain's howl on {target}
+  description: "Grants all allies a shield that absorbs 6 damage for 3 turns and 25% more speed for 2 turns. Costs 6 mana."
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: chieftains_howl
+    mp: 6
+  effects:
+    spend_mp: 6
+  target: hostile_in_region
+crushing_jaws:
+  label: used crushing jaws on {target}
+  description: "Hits one enemy for piercing damage based on 1.7x Strength. The target is stunned for 1 turn. Costs 5 mana."
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: crushing_jaws
+    mp: 5
+  effects:
+    spend_mp: 5
+    ability_hit: crushing_jaws
+  target: hostile_in_region
+kings_howl:
+  label: used king's howl on {target}
+  description: "Hits all enemies for force damage based on 0.9x Strength. Each target is afraid for 1 turn. Costs 10 mana."
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: kings_howl
+    mp: 10
+  effects:
+    spend_mp: 10
+    ability_hit: kings_howl
+  target: hostile_in_region
+warband_call:
+  label: used call the warband on {target}
+  description: "Calls up to 2 creatures of wolf warriors to the caster's side, at 50% of the caster's level; at most 2 at once. Costs 12 mana."
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: warband_call
+    mp: 12
+  effects:
+    spend_mp: 12
+    ability_hit: warband_call
+  target: hostile_in_region
+kings_command:
+  label: used king's command on {target}
+  description: "Grants all allies a shield that absorbs 10 damage for 3 turns and 30% more speed for 3 turns. Costs 8 mana."
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: kings_command
+    mp: 8
+  effects:
+    spend_mp: 8
+  target: hostile_in_region
+dusk_bolt:
+  label: used dusk bolt on {target}
+  description: "Hits one enemy for necrotic damage based on 1.3x Intelligence. The target is blinded for 2 turns. Costs 4 mana."
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: dusk_bolt
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: dusk_bolt
+  target: hostile_in_region
+void_snap:
+  label: used void snap on {target}
+  description: "Hits one enemy for void damage based on 1x Intelligence. The target is slowed by 30% for 2 turns. Costs 2 mana."
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: void_snap
+    mp: 2
+  effects:
+    spend_mp: 2
+    ability_hit: void_snap
+  target: hostile_in_region
+shade_step:
+  label: used shade step on {target}
+  description: "Grants the caster 30% more speed for 2 turns. Costs 3 mana."
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: shade_step
+    mp: 3
+  effects:
+    spend_mp: 3
+  target: hostile_in_region
+moonless_night:
+  label: used moonless night on {target}
+  description: "Hits all enemies for necrotic damage based on 0.9x Intelligence. Each target is afraid for 1 turn. Costs 8 mana."
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: moonless_night
+    mp: 8
+  effects:
+    spend_mp: 8
+    ability_hit: moonless_night
+  target: hostile_in_region
+shadow_mark:
+  label: used shadow mark on {target}
+  description: "Hits one enemy for void damage based on 1.5x Intelligence. The target is marked: the next hit within 2 turns deals 30% more damage. Costs 4 mana."
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: shadow_mark
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: shadow_mark
+  target: hostile_in_region
+gloom_snap:
+  label: used gloom snap on {target}
+  description: "Hits one enemy for void damage based on 1.4x Intelligence. The target is slowed by 30% for 2 turns. Costs 3 mana."
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: gloom_snap
+    mp: 3
+  effects:
+    spend_mp: 3
+    ability_hit: gloom_snap
+  target: hostile_in_region
+umbral_eclipse:
+  label: used umbral eclipse on {target}
+  description: "Hits all enemies for void damage based on 1.2x Intelligence. Each target is blinded for 2 turns. Costs 12 mana."
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: umbral_eclipse
+    mp: 12
+  effects:
+    spend_mp: 12
+    ability_hit: umbral_eclipse
+  target: hostile_in_region
+devouring_dark:
+  label: used devouring dark on {target}
+  description: "Hits one enemy for necrotic damage based on 1.9x Intelligence. The target deals 25% less damage for 2 turns. Costs 6 mana."
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: devouring_dark
+    mp: 6
+  effects:
+    spend_mp: 6
+    ability_hit: devouring_dark
+  target: hostile_in_region

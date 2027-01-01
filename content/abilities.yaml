@@ -1716,6 +1716,320 @@ abilities:
     - status: regenerate
       turns: 3
       amount: 4
+  # --- the dark wolves (monsters.yaml dark_wolf, dark_wolf_warrior, dark_wolf_shadow) ---
+  cub_snap:
+    description: "Hits one enemy for piercing damage based on 0.9x Strength. The target bleeds for 1 damage a turn for 2 turns. Costs 1 mana."
+    label: Cub Snap
+    kind: damage
+    type: piercing
+    stat: STR
+    scale: 0.9
+    target: one_enemy
+    mp: 1
+    effects:
+    - status: bleed
+      turns: 2
+      amount: 1
+  cub_scrabble:
+    description: "Hits one enemy for slashing damage based on 0.8x Strength. Costs 1 mana."
+    label: Cub Scrabble
+    kind: damage
+    type: slashing
+    stat: STR
+    scale: 0.8
+    target: one_enemy
+    mp: 1
+  pup_hamstring:
+    description: "Hits one enemy for piercing damage based on 1.1x Strength. The target is slowed by 30% for 2 turns. Costs 2 mana."
+    label: Hamstring
+    kind: damage
+    type: piercing
+    stat: STR
+    scale: 1.1
+    target: one_enemy
+    mp: 2
+    effects:
+    - status: slow
+      turns: 2
+      amount: 0.3
+  pup_bite:
+    description: "Hits one enemy for slashing damage based on 1.1x Strength. Costs 2 mana."
+    label: Pup Bite
+    kind: damage
+    type: slashing
+    stat: STR
+    scale: 1.1
+    target: one_enemy
+    mp: 2
+  shadow_fang:
+    description: "Hits one enemy for necrotic damage based on 1.3x Strength. The target is blinded for 2 turns. Costs 4 mana."
+    label: Shadow Fang
+    kind: damage
+    type: necrotic
+    stat: STR
+    scale: 1.3
+    target: one_enemy
+    mp: 4
+    delivery: melee   # a bite: dark in the blood, not a spell
+    effects:
+    - status: blind
+      turns: 2
+      amount: 1
+  wolf_jaws:
+    description: "Hits one enemy for slashing damage based on 1.3x Strength. Costs 3 mana."
+    label: Wolf Jaws
+    kind: damage
+    type: slashing
+    stat: STR
+    scale: 1.3
+    target: one_enemy
+    mp: 3
+  pack_howl:
+    description: "Grants all allies 20% more speed for 2 turns. Costs 4 mana."
+    label: Pack Howl
+    kind: buff
+    type: none
+    stat: CON
+    scale: 1.5
+    target: all_allies
+    mp: 4
+    effects:
+    - status: haste
+      turns: 2
+      amount: 0.2
+  rending_maul:
+    description: "Hits one enemy for slashing damage based on 1.4x Strength. The target bleeds for 2 damage a turn for 3 turns. Costs 4 mana."
+    label: Rending Maul
+    kind: damage
+    type: slashing
+    stat: STR
+    scale: 1.4
+    target: one_enemy
+    mp: 4
+    effects:
+    - status: bleed
+      turns: 3
+      amount: 2
+  warrior_bite:
+    description: "Hits one enemy for piercing damage based on 1.2x Strength. Costs 2 mana."
+    label: Warrior Bite
+    kind: damage
+    type: piercing
+    stat: STR
+    scale: 1.2
+    target: one_enemy
+    mp: 2
+  bristle:
+    description: "Grants the caster a taunt that makes enemies attack this fighter for 2 turns and a shield that absorbs 8 damage for 2 turns. Costs 4 mana."
+    label: Bristle
+    kind: buff
+    type: none
+    stat: CON
+    scale: 1.8
+    target: self
+    mp: 4
+    effects:
+    - status: taunt
+      turns: 2
+      amount: 1
+    - status: shield
+      turns: 2
+      amount: 8
+  pack_call:
+    description: "Calls up to 2 creatures of dark wolves to the caster's side, at 40% of the caster's level; at most 2 at once. Costs 8 mana."
+    label: Call the Pack
+    kind: summon
+    type: none
+    stat: STR
+    scale: 6.0
+    target: self
+    mp: 8
+    delivery: melee
+    summon:
+      line: dark_wolf
+      stage: dark_wolf
+      count: 2
+      level_share: 0.4
+    effects: []
+  chieftains_howl:
+    description: "Grants all allies a shield that absorbs 6 damage for 3 turns and 25% more speed for 2 turns. Costs 6 mana."
+    label: "Chieftain's Howl"
+    kind: buff
+    type: none
+    stat: CON
+    scale: 2.0
+    target: all_allies
+    mp: 6
+    effects:
+    - status: shield
+      turns: 3
+      amount: 6
+    - status: haste
+      turns: 2
+      amount: 0.25
+  crushing_jaws:
+    description: "Hits one enemy for piercing damage based on 1.7x Strength. The target is stunned for 1 turn. Costs 5 mana."
+    label: Crushing Jaws
+    kind: damage
+    type: piercing
+    stat: STR
+    scale: 1.7
+    target: one_enemy
+    mp: 5
+    effects:
+    - status: stun
+      turns: 1
+      amount: 1
+  kings_howl:
+    description: "Hits all enemies for force damage based on 0.9x Strength. Each target is afraid for 1 turn. Costs 10 mana."
+    label: "King's Howl"
+    kind: damage
+    type: force
+    stat: STR
+    scale: 0.9
+    target: all_enemies
+    mp: 10
+    delivery: melee
+    effects:
+    - status: fear
+      turns: 1
+      amount: 1
+  warband_call:
+    description: "Calls up to 2 creatures of wolf warriors to the caster's side, at 50% of the caster's level; at most 2 at once. Costs 12 mana."
+    label: Call the Warband
+    kind: summon
+    type: none
+    stat: STR
+    scale: 6.0
+    target: self
+    mp: 12
+    delivery: melee
+    summon:
+      line: dark_wolf_warrior
+      stage: wolf_warrior
+      count: 2
+      level_share: 0.5
+    effects: []
+  kings_command:
+    description: "Grants all allies a shield that absorbs 10 damage for 3 turns and 30% more speed for 3 turns. Costs 8 mana."
+    label: "King's Command"
+    kind: buff
+    type: none
+    stat: CON
+    scale: 2.2
+    target: all_allies
+    mp: 8
+    effects:
+    - status: shield
+      turns: 3
+      amount: 10
+    - status: haste
+      turns: 3
+      amount: 0.3
+  dusk_bolt:
+    description: "Hits one enemy for necrotic damage based on 1.3x Intelligence. The target is blinded for 2 turns. Costs 4 mana."
+    label: Dusk Bolt
+    kind: damage
+    type: necrotic
+    stat: INT
+    scale: 1.3
+    target: one_enemy
+    mp: 4
+    effects:
+    - status: blind
+      turns: 2
+      amount: 1
+  void_snap:
+    description: "Hits one enemy for void damage based on 1x Intelligence. The target is slowed by 30% for 2 turns. Costs 2 mana."
+    label: Void Snap
+    kind: damage
+    type: void
+    stat: INT
+    scale: 1.0
+    target: one_enemy
+    mp: 2
+    effects:
+    - status: slow
+      turns: 2
+      amount: 0.3
+  shade_step:
+    description: "Grants the caster 30% more speed for 2 turns. Costs 3 mana."
+    label: Shade Step
+    kind: buff
+    type: none
+    stat: DEX
+    scale: 1.4
+    target: self
+    mp: 3
+    effects:
+    - status: haste
+      turns: 2
+      amount: 0.3
+  moonless_night:
+    description: "Hits all enemies for necrotic damage based on 0.9x Intelligence. Each target is afraid for 1 turn. Costs 8 mana."
+    label: Moonless Night
+    kind: damage
+    type: necrotic
+    stat: INT
+    scale: 0.9
+    target: all_enemies
+    mp: 8
+    effects:
+    - status: fear
+      turns: 1
+      amount: 1
+  shadow_mark:
+    description: "Hits one enemy for void damage based on 1.5x Intelligence. The target is marked: the next hit within 2 turns deals 30% more damage. Costs 4 mana."
+    label: Shadow Mark
+    kind: damage
+    type: void
+    stat: INT
+    scale: 1.5
+    target: one_enemy
+    mp: 4
+    effects:
+    - status: mark
+      turns: 2
+      amount: 0.3
+  gloom_snap:
+    description: "Hits one enemy for void damage based on 1.4x Intelligence. The target is slowed by 30% for 2 turns. Costs 3 mana."
+    label: Gloom Snap
+    kind: damage
+    type: void
+    stat: INT
+    scale: 1.4
+    target: one_enemy
+    mp: 3
+    effects:
+    - status: slow
+      turns: 2
+      amount: 0.3
+  umbral_eclipse:
+    description: "Hits all enemies for void damage based on 1.2x Intelligence. Each target is blinded for 2 turns. Costs 12 mana."
+    label: Umbral Eclipse
+    kind: damage
+    type: void
+    stat: INT
+    scale: 1.2
+    target: all_enemies
+    mp: 12
+    effects:
+    - status: blind
+      turns: 2
+      amount: 1
+  devouring_dark:
+    description: "Hits one enemy for necrotic damage based on 1.9x Intelligence. The target deals 25% less damage for 2 turns. Costs 6 mana."
+    label: Devouring Dark
+    kind: damage
+    type: necrotic
+    stat: INT
+    scale: 1.9
+    target: one_enemy
+    mp: 6
+    effects:
+    - status: weaken
+      turns: 2
+      amount: 0.25
   wisp_burst:
     description: "Hits all enemies for fire damage based on 0.9x Intelligence. Each target burns for 1 damage a turn for 2 turns. Repeat burns add up. Costs 4 mana."
     label: Wisp Burst

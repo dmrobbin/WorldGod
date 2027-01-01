@@ -1298,6 +1298,68 @@ All four are inside 35 to 65% in the shop kit.
 
 **Tests** (in `tests/test_g12_t8.py`): the dragon line's stages, levels and costs and that it has no starter; the Adder's branch and the whole serpent line kept; each stage's skills, a unique signature, the Ancient's two exclusive parts; the wild entries, their levels and the nest floor; a Hatchling played up to the Ancient; an Adder offered both ways; a wild creature of each stage built. Changed: `tests/test_g12_ladder.py` (the Ancient is a mythic at level 100, and a far A kind is met from level 50 or its mythic level), the determinism pin, and the Great Kong's two exclusive parts (Titan fists and Kong's chest, found after T8b was committed: T7 asks one or two exclusive parts on every line's top stage, and the Great Kong is the gorilla line's).
 
+### 18.4 T8d: the dark wolves (asked 2026-12-30, built 2026-12-31, uncommitted)
+
+**Shape.** One new starter (the Dark wolf cub, F, Beast, family wolf) whose adult branches in two, as the Monkey does: a STR warrior line whose top stages lead the pack, and an INT shadow line of full casters. Nothing old changed except three Depths themes, which gained a wolf room each.
+
+| Line | Stage | Rating | Level | Cost | Gate (beyond level and cost) | Scale |
+|---|---|---|---|---|---|---|
+| `dark_wolf` | Dark wolf cub | F | 1 | 0 | none (a start; a starter in "Create a monster") | |
+| `dark_wolf` | Dark wolf pup | E | 5 | 1 | STR above 5, 2 beats | |
+| `dark_wolf` | Dark wolf | D | 12 | 8 | STR above 8, the skill Hamstring, 3 beats | 1.402 |
+| `dark_wolf_warrior` | Wolf warrior | C | 22 | 14 | none (a branch from the Dark wolf) | 0.957 |
+| `dark_wolf_warrior` | Wolf chieftain | B | 35 | 20 | STR above 14, CON above 12, the skill Rending Maul, 4 beats | 0.814 |
+| `dark_wolf_warrior` | Wolf king | A | 50 | 40 | STR above 18, CON above 15, the skill Call the Pack, 6 beats | 0.851 |
+| `dark_wolf_shadow` | Shadow wolf | C | 22 | 14 | none (a branch from the Dark wolf) | 1.284 |
+| `dark_wolf_shadow` | Night paw | B | 35 | 20 | INT above 12, the skill Dusk Bolt, 4 beats | 0.876 |
+| `dark_wolf_shadow` | Umbral wolf | A | 50 | 40 | INT above 16, the skill Moonless Night, 6 beats | 0.745 |
+
+**The casters' INT.** A beast's INT grade is F, so the shadow line is `categories: [elemental, beast]`, as the Great serpent turns into a dragon: it grows as an elemental (INT A) and stays a beast for its parts, resistances and hunters. The line names its own `slots` (the beast's head, torso, forelimbs, hindlimbs and tail), so a shadow wolf keeps a wolf's body. Every damaging active of the shadow line is INT and void or necrotic, so the G11 rule stands the whole line in the back row. The adult's Shadow Fang is necrotic but `delivery: melee` (a bite), so the base line stays in front.
+
+**Skills.**
+
+| Stage | Skills |
+|---|---|
+| Dark wolf cub | **Cub Snap** (signature, piercing 0.9x STR, bleed 1 for 2 turns, 1 mana); Cub Scrabble (slashing 0.8x STR); Thick Fur (+5% defence) |
+| Dark wolf pup | **Hamstring** (signature, piercing 1.1x STR, slow 30% for 2 turns, 2 mana); Pup Bite (replaces Cub Scrabble: 1.1x STR); Pack Instinct (+5% strength) |
+| Dark wolf | **Shadow Fang** (signature, necrotic 1.3x STR, melee, blind 2 turns, 4 mana); Wolf Jaws (replaces Pup Bite: 1.3x STR); Pack Howl (all allies +20% speed for 2 turns); Wolf Pelt (+7% defence); Grey Hunter (level 16, +6% strength) |
+| Wolf warrior | **Rending Maul** (signature, slashing 1.4x STR, bleed 2 for 3 turns, 4 mana); Warrior Bite (piercing 1.2x STR); Bristle (taunt 2 turns and a shield of 8 for 2 turns); Iron Pelt (+8% defence); Warrior's Bulk (level 28, +6% strength) |
+| Wolf chieftain | **Call the Pack** (signature, summons up to 2 dark wolves at 40% of the chieftain's level, 8 mana); Chieftain's Howl (replaces Pack Howl: all allies a shield of 6 for 3 turns and +25% speed for 2 turns); Crushing Jaws (level 42, piercing 1.7x STR, stun 1 turn); Chieftain's Pelt (+10% defence); Chieftain's Might (+6% strength) |
+| Wolf king | **King's Howl** (signature, all enemies, force 0.9x STR, fear 1 turn, 10 mana); Call the Warband (replaces Call the Pack: up to 2 wolf warriors at 50%); King's Command (replaces Chieftain's Howl: all allies a shield of 10 for 3 turns and +30% speed for 3 turns); Alpha's Fury (once, at 50%: +40% speed for 6 turns); King's Might (+10% strength) |
+| Shadow wolf | **Dusk Bolt** (signature, necrotic 1.3x INT, blind 2 turns, 4 mana); Void Snap (void 1x INT, slow 30% for 2 turns); Shade Step (+30% speed for 2 turns); Shadow Pelt (+6% ward); Dark Blood (level 28, +8% necrotic damage) |
+| Night paw | **Moonless Night** (signature, all enemies, necrotic 0.9x INT, fear 1 turn, 8 mana); Shadow Mark (void 1.5x INT, marks: the next hit within 2 turns deals 30% more); Gloom Snap (replaces Void Snap: 1.4x INT, slow); Night Pelt (+8% ward); Night Sight (level 42, +6% dodge) |
+| Umbral wolf | **Umbral Eclipse** (signature, all enemies, void 1.2x INT, blind 2 turns, 12 mana); Devouring Dark (necrotic 1.9x INT, weaken 25% for 2 turns); Umbral Veil (once, at 50%: shield of 16 for 4 turns); Umbral Attunement (+12% void damage); Umbral Pelt (+10% ward) |
+
+The pack call was 50% of the caster's level at first: the chieftain then tuned to a scale of 0.33 (its own body nearly nothing, the summons doing the work; the other summoners sit near 0.47 to 0.49), so its wolves come at 40%. The king's warband is wolf warriors at 50%.
+
+**Parts.** The beast pool's own parts serve the wolves (the `beast` family is every beast line's), so no wolf category parts were added. **Exclusive** (top stages, as T7's rule asks): Dusk fangs and Dark hackles (the Dark wolf, tier 2: the base line's top stage, since it branches), Alpha mane and King's fangs (Wolf king), Umbral eyes and Night shroud (Umbral wolf).
+
+**Wild entries and drops** (existing materials only): the cub and the pup (near), the Dark wolf, Wolf warrior and Shadow wolf (mid), the chieftain, Night paw, Wolf king and Umbral wolf (far). Hide for all; the chieftain and king add a fang, the Night paw and the Umbral wolf a spirit essence.
+
+**Depths and Halls.** The cub joins The Den (F), the pup The Troop (E), the Dark wolf The Stalking Ground (D). New: The Wolf Run (Depths C: wolf warrior, shadow wolf, sabre cat; boss the Pack Warrior), The Moonless Pack (Halls B: chieftain, night paw, reaper; boss the Pack Chieftain) and The Black Den (Halls A: wolf king, umbral wolf, dire cat; boss the Wolf King). The world's own god-made dungeon themes are left alone: those use flat-number monsters, and a new one would move every seeded world's dungeon draw.
+
+**Not built: rebirth.** The plan had `rebirth: true` on the base line, but a rebirth returns a monster to the first stage of the line it is on: on `dark_wolf` the adult (that line's top stage) could prestige before it branches, and on a branch a reborn Wolf king would go back to Wolf warrior, not to a cub. The ape family, which branches the same way, has none, so the wolves have none either (`tests/test_dark_wolves.py` holds that). Returning a branch to its starter line would need an engine change.
+
+**Ladder** (`g12_baseline.py ladder`, 60 fights a cell, three foes at the ladder level; starter / shop / end kit, win share and members standing):
+
+| Stage | Starter | Shop | End |
+|---|---|---|---|
+| Dark wolf cub (F) | 83% | 100% | 100% |
+| Dark wolf pup (E) | 33% | 62% | 100% |
+| Dark wolf (D) | 18% | 55% | 88% |
+| Wolf warrior (C) | 48% | 55% | 85% |
+| Wolf chieftain (B) | 33% | 50% | 67% |
+| Wolf king (A) | 38% | 43% | 58% |
+| Shadow wolf (C) | 45% | 48% | 65% |
+| Night paw (B) | 53% | 52% | 55% |
+| Umbral wolf (A) | 47% | 48% | 52% |
+
+The wolves are tuned to 50% in the shop kit, as T6 set every stage; the older stages have drifted easier since (the T21c healer: the sabre cat is 65%, the dire cat 78%, the great kong 57% in the same table), so a wolf is a harder fight than its neighbours until T24 retunes the rest. The F and E stages carry no scale, as no F or E stage does; the pup is the hardest E stage (62% against the gorilla's 100%). The shadows are a near-even fight whatever the kit (the end kit only moves the umbral wolf from 48 to 52%), and they leave the party barely standing (0.5 to 0.6 of four) even when it wins: area fear and blind, from the back row.
+
+**Digests.** The age and the scripted dungeon digests held (`8e239cfdfbe030fd`, `02a8b19009d7e841`; the run still clears and enters at beat 792). The wild digest `49c7db7fee60c912` to `90b58d6341efb656` and the LOD digest `25ea7505e99d9ff8` to `372a093f4d3b2f0d` move with the wolves: with only the wolf content taken out of a copy of the content, all three of age, wild and LOD return to their old values. CPython only; PyPy not compared.
+
+**Tests** (`tests/test_dark_wolves.py`, 8): the three lines and the branch; the cub as a starter and no rebirth; the shadows grow as casters (INT A against the warriors' F) and keep a wolf's body; warriors in front and shadows behind, every umbral damaging hit on INT; the pack calls name real stages and the king's replace the chieftain's; every wolf in the wild in its band; the Depths and Halls themes and their ranks; the exclusive parts. Changed with them: `tests/test_monster_player.py` (its list of starter lines gains `dark_wolf`) and the two determinism pins.
+
 ## 19. S1: the Adder is easier to reach (asked 2026-12-24)
 
 Daryl: "make the serpent D stage slightly easier to reach, lower its level requirement by a few levels, and increase the base stats of the F stage to help them get there." The serpent line has no E stage (a gap Daryl set aside in T8), so a Hatchling fights the E floor as a Hatchling and most died there.

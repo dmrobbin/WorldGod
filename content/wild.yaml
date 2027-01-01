@@ -150,6 +150,91 @@ wild:
     description: A great cat grown fast and huge in the wild grass, that now takes down what a pack of hunters would flee.
     drops:
       hide: 1
+  dark_wolf_cub:
+    label: Dark wolf cub
+    line: dark_wolf
+    stage: dark_wolf_cub
+    rating: F
+    band: near
+    description: A dark wolf cub strayed from its den, that snaps at anything that comes close.
+    drops:
+      hide: 1
+  dark_wolf_pup:
+    label: Dark wolf pup
+    line: dark_wolf
+    stage: dark_wolf_pup
+    rating: E
+    band: near
+    description: A half-grown dark wolf that goes for the legs and keeps biting.
+    drops:
+      hide: 1
+  dark_wolf:
+    label: Dark wolf
+    line: dark_wolf
+    stage: dark_wolf
+    rating: D
+    band: mid
+    description: A grown dark wolf of the deep woods. The dark in its bite leaves its prey half blind.
+    drops:
+      hide: 1
+  wolf_warrior:
+    label: Wolf warrior
+    line: dark_wolf_warrior
+    stage: wolf_warrior
+    rating: C
+    band: mid
+    description: A dark wolf grown heavy with muscle, that stands at the front of the pack and dares you to pass.
+    drops:
+      hide: 1
+  shadow_wolf:
+    label: Shadow wolf
+    line: dark_wolf_shadow
+    stage: shadow_wolf
+    rating: C
+    band: mid
+    description: A thin dark wolf that keeps to the back of the pack and spits bolts of shadow.
+    drops:
+      hide: 1
+  wolf_chieftain:
+    label: Wolf chieftain
+    line: dark_wolf_warrior
+    stage: wolf_chieftain
+    rating: B
+    band: far
+    description: The leader of a dark wolf pack. When it howls, the pack comes.
+    drops:
+      hide: 1
+      fang: 1
+  night_paw:
+    label: Night paw
+    line: dark_wolf_shadow
+    stage: night_paw
+    rating: B
+    band: far
+    description: A shadow wolf that brings a moonless dark down on its prey, and marks the ones it means to finish.
+    drops:
+      hide: 1
+      spirit_essence: 1
+  wolf_king:
+    label: Wolf king
+    line: dark_wolf_warrior
+    stage: wolf_king
+    rating: A
+    band: far
+    description: The great wolf of the far woods, with a warband of wolves at its call and a howl that empties the bravest heart.
+    drops:
+      hide: 1
+      fang: 1
+  umbral_wolf:
+    label: Umbral wolf
+    line: dark_wolf_shadow
+    stage: umbral_wolf
+    rating: A
+    band: far
+    description: A wolf made more of night than of flesh, that puts out the light for everyone it hunts.
+    drops:
+      hide: 1
+      spirit_essence: 1
   primal_elemental:
     label: Primal elemental
     line: elemental_line

@@ -2536,6 +2536,85 @@ mutations:
       dodge: 0.12
     trigger: passive
     adjective: Shadow-coated
+  dusk_fangs:
+    label: Dusk fangs
+    family: wolf
+    pool: exclusive
+    exclusive: 'dark_wolf/dark_wolf'
+    slot: head
+    tier: 2
+    upgrades: ''
+    effect: {}
+    trigger: on_hit_landed
+    status: bleed
+    turns: 2
+    amount: 2
+    chance: 0.3
+    adjective: Dusk-fanged
+  dark_hackles:
+    label: Dark hackles
+    family: wolf
+    pool: exclusive
+    exclusive: 'dark_wolf/dark_wolf'
+    slot: torso
+    tier: 2
+    upgrades: ''
+    effect:
+      defence: 0.06
+    trigger: passive
+    adjective: Dark-hackled
+  alpha_mane:
+    label: Alpha mane
+    family: wolf
+    pool: exclusive
+    exclusive: 'dark_wolf_warrior/wolf_king'
+    slot: torso
+    tier: 3
+    upgrades: ''
+    effect:
+      defence: 0.1
+      attack: 0.05
+    trigger: passive
+    adjective: Great-maned
+  kings_fangs:
+    label: "King's fangs"
+    family: wolf
+    pool: exclusive
+    exclusive: 'dark_wolf_warrior/wolf_king'
+    slot: head
+    tier: 3
+    upgrades: ''
+    effect: {}
+    trigger: on_hit_landed
+    status: bleed
+    turns: 2
+    amount: 3
+    chance: 0.4
+    adjective: Iron-fanged
+  umbral_eyes:
+    label: Umbral eyes
+    family: wolf
+    pool: exclusive
+    exclusive: 'dark_wolf_shadow/umbral_wolf'
+    slot: head
+    tier: 3
+    upgrades: ''
+    effect:
+      crit_chance: 0.1
+    trigger: passive
+    adjective: Black-eyed
+  night_shroud:
+    label: Night shroud
+    family: wolf
+    pool: exclusive
+    exclusive: 'dark_wolf_shadow/umbral_wolf'
+    slot: torso
+    tier: 3
+    upgrades: ''
+    effect:
+      dodge: 0.12
+    trigger: passive
+    adjective: Night-shrouded
   sovereigns_heart:
     label: Sovereign's heart
     family: elemental

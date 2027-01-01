@@ -502,7 +502,7 @@ labyrinth_themes:
   depths_f_den:
     label: The Den
     rank: F
-    room_monsters: ["cat_line/kitten", "serpent_line/serpent_hatchling"]
+    room_monsters: ["cat_line/kitten", "serpent_line/serpent_hatchling", "dark_wolf/dark_wolf_cub"]
     boss: {label: the Alpha Kitten, line: cat_line, stage: kitten}
   depths_f_flicker:
     label: The Flicker
@@ -547,7 +547,7 @@ labyrinth_themes:
   depths_e_troop:
     label: The Troop
     rank: E
-    room_monsters: ["armed_ape/armed_ape", "gorilla/gorilla", "ant_soldier/soldier_ant"]
+    room_monsters: ["armed_ape/armed_ape", "gorilla/gorilla", "ant_soldier/soldier_ant", "dark_wolf/dark_wolf_pup"]
     boss: {label: the Troop Leader, line: gorilla, stage: gorilla}
   depths_d_hive:
     label: The Hive Galleries
@@ -557,7 +557,7 @@ labyrinth_themes:
   depths_d_stalk:
     label: The Stalking Ground
     rank: D
-    room_monsters: ["cat_line/stalking_cat", "stalker_brood/lurker", "serpent_line/adder"]
+    room_monsters: ["cat_line/stalking_cat", "stalker_brood/lurker", "serpent_line/adder", "dark_wolf/dark_wolf"]
     boss: {label: the Stalking Terror, line: cat_line, stage: stalking_cat}
   depths_d_crypt:
     label: The Hollow Crypt
@@ -614,6 +614,11 @@ labyrinth_themes:
     rank: C
     room_monsters: ["armed_ape/slugger_primate", "cat_line/sabre_cat", "stalker_brood/ambusher"]
     boss: {label: the Champion Slugger, line: armed_ape, stage: slugger_primate}
+  depths_c_wolfrun:
+    label: The Wolf Run
+    rank: C
+    room_monsters: ["dark_wolf_warrior/wolf_warrior", "dark_wolf_shadow/shadow_wolf", "cat_line/sabre_cat"]
+    boss: {label: the Pack Warrior, line: dark_wolf_warrior, stage: wolf_warrior}
 
   # The Proving Halls (docs/PROVING_HALLS.md): twelve floors for a player's adventurer, two to a rank from F to A. The F to C themes above are shared with the Depths; these are the B and A floors, which
   # only the Halls use. Each week every floor rolls one theme of its rank (halls.py).
@@ -642,6 +647,11 @@ labyrinth_themes:
     rank: B
     room_monsters: ["red_slime/gold_slime", "dragon/dragon", "marrow_brood/guardian"]
     boss: {label: the Gilded Drake, line: dragon, stage: dragon}
+  halls_b_pack:
+    label: The Moonless Pack
+    rank: B
+    room_monsters: ["dark_wolf_warrior/wolf_chieftain", "dark_wolf_shadow/night_paw", "stalker_brood/reaper"]
+    boss: {label: the Pack Chieftain, line: dark_wolf_warrior, stage: wolf_chieftain}
   halls_a_court:
     label: The Brood Court
     rank: A
@@ -662,3 +672,8 @@ labyrinth_themes:
     rank: A
     room_monsters: ["elemental_line/primal_elemental", "murder_pigeon/death_vulture", "cat_line/dire_cat"]
     boss: {label: the Storm Sovereign, line: elemental_line, stage: elemental_sovereign}
+  halls_a_den:
+    label: The Black Den
+    rank: A
+    room_monsters: ["dark_wolf_warrior/wolf_king", "dark_wolf_shadow/umbral_wolf", "cat_line/dire_cat"]
+    boss: {label: the Wolf King, line: dark_wolf_warrior, stage: wolf_king}
