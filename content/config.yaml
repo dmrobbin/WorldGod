@@ -65,6 +65,18 @@ work:                   # a player's work puts materials in their own pack (gath
     hunt_game: [{item: wool, qty: 2, chance: 0.10}]
     fish_river: [{item: salt, qty: 2, chance: 0.12}]
 
+first_steps:            # a new character's first goal when they are not a fighter (journal.py, T50): the actions of their trade in order, and the first one they can take, or walk to, leads. A fighter's is the guild
+  laborer:              #   by the class's archetype (a farmer, a blacksmith...), else `default`: a villager works where the land is good, a craft works its bench
+    default: [{action: farm_fields}, {action: fish_river}, {action: hunt_game}, {action: mine_ore}, {action: work, text: Take odd jobs}]
+    farmer: [{action: farm_fields}, {action: fish_river}, {action: work, text: Take odd jobs}]
+    hunter: [{action: hunt_game}, {action: fish_river}, {action: work, text: Take odd jobs}]
+    blacksmith: [{action: workbench, at: smithy, text: Make things at the smithy}, {action: mine_ore}, {action: work, text: Take odd jobs}]
+    tailor: [{action: workbench, at: workshop, text: Make things at the workshop}, {action: work, text: Take odd jobs}]
+    healer: [{action: workbench, at: infirmary, text: Make things at the infirmary}, {action: work, text: Take odd jobs}]
+    innkeeper: [{action: work, at: inn, text: Take odd jobs at the inn}, {action: farm_fields}]   # the innkeeper has no recipe yet (making.recipes_of is empty for the class), so the inn's own work leads
+  noble:                #   a noble has no trade of their own in the game yet: by the class's family, else the guild (they lead a party like anyone)
+    faith: [{action: pray}]
+
 trade:                  # the Trade window of a counter (trade.py): one `trade_*` action each, and the per-item actions its lines run (the menu marks those unlisted)
   max_line: 20          # the most of one thing a basket holds
   vendors:

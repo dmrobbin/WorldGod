@@ -54,5 +54,10 @@ The haul was above a fighter's, so the base haul is halved (fish 2, grain 2, gam
 
 ## 6. Follow-ups
 
-- **T50 (note, no work yet):** a villager's Next banner says "Sign on with the adventurers' guild". Non-combat starters need their own first steps (work, trade, craft).
+- **T50 (2026-12-31): first steps for non-fighters** (`journal.goals`, config `first_steps`). The Next banner no longer says "Sign on with the adventurers' guild" to a worker.
+  - **Labourer:** the first action of their trade that they can take, or walk to: the villager farm, fish, hunt or mine (whichever the place allows: the capital has the fields, the river and the woods); the farmer the fields, the hunter the woods then the river; the blacksmith, tailor and healer the bench at their own place (smithy, workshop, infirmary; the row's `at`), the innkeeper odd jobs at the inn (the class has no recipe yet). A shut place becomes "Wait until 07:00" as elsewhere. Then the goals are: head back to town (in the open), sell what you carry, and the trade again. No dungeon, potion or hunt goal.
+  - **Noble:** a noble has no trade of their own in the game yet (no action reads a noble class). What they can do is what anyone can: lead a party into a dungeon (T45, T46), gather, pray, ask rumours. So the nobles of the faith family (priest, shrine keeper, acolyte, preacher, missionary, cantor, evangelist) start with "Pray at the temple" until the day's gift is taken, and then go on to the guild; the other nobles keep the guild's sign-on, which is the way to lead a party. Nothing was invented for them.
+  - **Create screen:** only the basic classes are offered (`new_game.start_tier`), so the villager is the one labourer, and the farmer, hunter, blacksmith, tailor, healer and innkeeper are reached later by class change (the tests make them directly).
+  - **Help:** the start line (`help.yaml` first_hour `begin`) no longer names the guild hall, which the banner does by class.
+  - **Save format 23:** `saves._adopt_first_steps` gives the carried content config `first_steps` and the new start line. Tests: `tests/test_first_steps.py`.
 - Dungeon supply for rank F and E players (T48) and the place_index KeyError on a dead hatchling (`locations.note_met`, T49) are separate items.

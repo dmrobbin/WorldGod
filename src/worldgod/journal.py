@@ -131,10 +131,14 @@ def goals(world, content, person, options: dict | None = None, offers: list | No
     dungeons = (options or {}).get("dungeons") or []
     if monster_player.is_monster(person):   # a monster has no guild to sign on with, no board and no smith: its goals are its own (the labyrinth's, docs/LABYRINTHS.md)
         pass
+    elif party_caste(content, person) == "laborer":   # a worker's first steps are their trade's (T50); the guild is theirs to find
+        out.extend(_worker_goals(world, content, person))
     elif counter.sign_on_cfg(content)["required"] and not counter.signed_on(person):
+        out.extend(_caste_goals(world, content, person))
         missing, step = refusals.enter_refusal(world, content, person, _any_dungeon(world), "sign on at the guild hall first")
         out.append({"id": "sign_on", "text": "Sign on with the adventurers' guild", "step": step})
     else:
+        out.extend(_caste_goals(world, content, person))
         out.extend(_dungeon_goals(world, content, person, options or {}, dungeons))
     for order in (orders(world, content, person) if not monster_player.is_monster(person) else ()):
         if order["state"] != "ready to collect":
@@ -143,6 +147,75 @@ def goals(world, content, person, options: dict | None = None, offers: list | No
     if not out:
         out.append(_idle(world, content, person))
     return out
+
+
+def party_caste(content, person) -> str:
+    return content.classes.get(getattr(person, "cls", ""), {}).get("caste") or ""
+
+
+def first_step_rows(content, person) -> list:
+    """The actions config `first_steps` lists for this character: by the archetype of a labourer's class or the family of a noble's, else the caste's default. [] for a fighter."""
+    from . import gathering
+    caste = party_caste(content, person)
+    rows = ((content.config.get("first_steps") or {}).get(caste)) or {}
+    spec = content.classes.get(person.cls, {})
+    key = gathering.trade_of(content, person) if caste == "laborer" else spec.get("family")
+    return list(rows.get(key) or rows.get("default") or [])
+
+
+def first_step_problems(content) -> list[str]:
+    """Content check: config `first_steps` names a caste, a key (an archetype or a family, or `default`) and rows that are `{action: an action id, text?: str, at?: a kind of place}`."""
+    out: list[str] = []
+    kinds = (content.places or {}).get("kinds") or {}   # a content with no places (the model dormant) has no kinds to check `at` against
+    for caste, by_key in ((content.config.get("first_steps") or {}).items()):
+        if caste not in ("laborer", "noble"):
+            out.append(f"config first_steps.{caste}: a fighter's first step is the guild's, so only laborer and noble are listed")
+            continue
+        for key, rows in (by_key or {}).items():
+            for row in rows or []:
+                if not isinstance(row, dict) or row.get("action") not in content.actions:
+                    out.append(f"config first_steps.{caste}.{key}: {row!r} is not {{action: an action id}}")
+                elif row.get("at") is not None and kinds and row["at"] not in kinds:
+                    out.append(f"config first_steps.{caste}.{key}: {row['at']!r} is not a kind of place")
+    return out
+
+
+def _prayed_today(world, content, person) -> bool:
+    from . import schedule
+    return person.prayed_day == world.cycle // schedule.day_beats(content) and getattr(person, "prayed_count", 0) >= content.config["prayer"]["per_day"]
+
+
+def _trade_goal(world, content, person) -> dict | None:
+    """The first of the character's first-step actions that has a step: the action itself where it can be taken, else the menu's walk to the place. Its text is the row's `text`, else the action's verb."""
+    for row in first_step_rows(content, person):
+        if row["action"] == "pray" and _prayed_today(world, content, person):   # the day's gift is taken: prayer is no longer the next thing to do
+            continue
+        text = row.get("text") or content.actions[row["action"]]["verb"]
+        here = world.places.get(person.place)
+        if row.get("at") and (here is None or here.kind != row["at"]):   # a craft's bench is at its own kind of place (the menu's own walk would go to the first of the four)
+            step = refusals.step_to(world, content, person, {row["at"]}, text)
+            if step is not None:
+                return {"id": f"trade:{row['action']}", "text": text, "step": step}   # (a shut place stays a walk that is shut: the page reads "Wait until 07:00" on it and marks the place as the goal on the map)
+            continue
+        step = _menu_step(world, content, person, row["action"])
+        if step is not None:
+            return {"id": f"trade:{row['action']}", "text": text, "step": step}
+    return None
+
+
+def _caste_goals(world, content, person) -> list:
+    """A noble's first step when their family has one (a faith noble prays at the temple); nothing for a fighter, and for a noble of a family with none (the guild's path is the same as a fighter's)."""
+    if party_caste(content, person) != "noble":
+        return []
+    goal = _trade_goal(world, content, person)
+    return [goal] if goal else []
+
+
+def _worker_goals(world, content, person) -> list:
+    """A labourer's goals: leave the wild for town if they are in it, sell what they carry (a worker's haul is the point of the work), and work at their trade. No dungeon, potion or hunt."""
+    town = [g for g in _town_goals(world, content, person) if g["id"] in ("return", "sell")]   # (in the open country the way back is the only goal that _town_goals gives)
+    trade = _trade_goal(world, content, person)
+    return town + ([trade] if trade else [])
 
 
 def _timed(beats: int, content) -> dict:

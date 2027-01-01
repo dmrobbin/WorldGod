@@ -80,6 +80,8 @@ def validate_content(c: Content) -> list[str]:
     errors.extend(relic_problems(c))       # the blessed weapons (gear.yaml relics)
     from .leadership import content_problems as leadership_problems
     errors.extend(leadership_problems(c))  # config party sizes, the scaling block, and every `leadership` effect (docs/LEADERSHIP.md)
+    from .journal import first_step_problems
+    errors.extend(first_step_problems(c))   # a non-fighter's first goal (journal.py, T50)
     from .gods import supply_problems
     errors.extend(supply_problems(c))      # the dungeon god's rank weights and the 15-day guarantee (docs/DESIGN_DUNGEONS.md, "Dungeon supply")
     from .help import help_problems

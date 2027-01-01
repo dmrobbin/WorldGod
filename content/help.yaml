@@ -281,7 +281,7 @@ howto:
 
 first_hour:
   - {id: welcome, where: "the start screen, above the Start a new game button", text: "Looking for a life worth telling? The guild is hiring, the dungeons are waiting, and your story has no ending yet."}
-  - {id: begin, where: "the log, once, when the character is made: where and with what they start", text: "Your story starts in town, with a little coin to your name. The guild hall is a fine first stop."}
+  - {id: begin, where: "the log, once, when the character is made: where and with what they start", text: "Your story starts in town, with a little coin to your name."}   # (T50: no first stop is named here: the Next banner names it, by what the character is)
   - {id: midnight, where: "the log, once, when the character is made: it is midnight and the shops open at 08:00", text: "The city sleeps. You have just awakened. The shops open in the morning, so rest or wait until then."}
   - {id: signed_on, where: "the log, once, after signing on at the guild hall", text: "Your name is on the guild's books. Read the notice board and pick your first dungeon."}
   - {id: companion_on_way, where: "the log, once, after the first companion is asked to come along", text: "Someone has agreed to fight beside you. The Party window shows how long your new companion will take to arrive."}
