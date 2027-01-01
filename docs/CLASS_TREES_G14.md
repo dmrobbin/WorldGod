@@ -1165,3 +1165,11 @@ Full design: docs/TRIALS.md. Daryl's decisions: the Sacred Rite opens a goddess'
 - **Pins:** age and LOD hold; dungeon `02a8b19009d7e841` to `3199d8f14a4453f8` (roost boss built from a stage), wild `90b58d6341efb656` to `f476ec1b9533e599` (two wild entries); each proved by putting back only that change.
 - **Tests:** `tests/test_bird_serpent.py` (33).
 - **T54b:** the Medusa's body is a stage `slots` list: head, torso, forelimbs, forelimbs_2 (Arms), hindlimbs, hindlimbs_2 (Legs), tail. The second pairs draw the forelimb and hindlimb parts (a numbered slot is of the same kind); no hands. Front row unchanged. Format 24 carries the labels.
+
+### T55: the late parts (2027-01-01, built; docs/LATE_PARTS_DRAFT.md, docs/MONSTERS_G12.md section 22)
+
+- **What:** a tier-3 improvement of every tier-2 category part a B or A stage draws (64), elemental aura chains (6), six general tier-3 parts, and two special parts for each of the 13 B and A stages that had none (26). The elemental line has a second core (`core_2`), the serpent line a second body segment (`body_2`, "Coils").
+- **Save:** format 25 (`_adopt_late_parts`): the carried content takes the missing parts, the two lines' slots and the label; held parts are unchanged.
+- **Ladder:** Brood sovereign re-scaled 0.542 to 0.56; no other stage left its 25 to 85% band because of the parts.
+- **Pins:** age, dungeon and LOD hold; wild unchanged by T55.
+- **Tests:** `tests/test_late_parts.py` (14).

@@ -99,4 +99,5 @@ def test_the_two_apex_wolves_have_parts_of_their_own(content):
     for pid, part in content.mutations.items():
         if part.get("pool") == "exclusive" and part.get("family") == "wolf":
             own.setdefault(part["exclusive"], []).append(part["slot"])
-    assert own == {"dark_wolf/dark_wolf": ["head", "torso"], "dark_wolf_warrior/wolf_king": ["torso", "head"], "dark_wolf_shadow/umbral_wolf": ["head", "torso"]}
+    assert own == {"dark_wolf/dark_wolf": ["head", "torso"], "dark_wolf_warrior/wolf_king": ["torso", "head"], "dark_wolf_shadow/umbral_wolf": ["head", "torso"],
+                   "dark_wolf_warrior/wolf_chieftain": ["torso", "tail"], "dark_wolf_shadow/night_paw": ["torso", "head"]}   # (T55: every B and A stage has specials)

@@ -2952,3 +2952,1379 @@ mutations:
       armour_flat: 1.0
     trigger: passive
     adjective: Broken-winged
+  # --- category tier-3 improvements (T55 part 1) ---
+  apex_mind:
+    label: Apex mind
+    family: brood
+    pool: category
+    category: monstrosity
+    slot: head
+    tier: 3
+    upgrades: overmind
+    effect:
+      stat_INT: 4
+      stat_WIS: 4
+    trigger: passive
+    adjective: Apex-minded
+  adamant_skull:
+    label: Adamant skull
+    family: brood
+    pool: category
+    category: monstrosity
+    slot: head
+    tier: 3
+    upgrades: iron_skull
+    effect:
+      armour_flat: 1.1
+      blind_resist: 0.2
+    trigger: passive
+    adjective: Adamant-skulled
+  swarm_eyes:
+    label: Swarm eyes
+    family: brood
+    pool: category
+    category: monstrosity
+    slot: head
+    tier: 3
+    upgrades: hive_eyes
+    effect:
+      dodge: 0.09
+      crit_chance: 0.04
+    trigger: passive
+    adjective: Swarm-eyed
+  barbed_carapace:
+    label: Barbed carapace
+    family: brood
+    pool: category
+    category: monstrosity
+    slot: torso
+    tier: 3
+    upgrades: spined_chitin
+    effect:
+      armour_flat: 1.2
+    trigger: on_hit_taken
+    status: poison
+    turns: 2
+    amount: 1
+    chance: 0.25
+    adjective: Barb-shelled
+  glacier_blubber:
+    label: Glacier blubber
+    family: brood
+    pool: category
+    category: monstrosity
+    slot: torso
+    tier: 3
+    upgrades: thick_blubber
+    effect:
+      fire_resist: 0.3
+      cold_resist: 0.3
+      stat_CON: 4
+    trigger: passive
+    adjective: Glacial
+  surging_regeneration:
+    label: Surging regeneration
+    family: brood
+    pool: category
+    category: monstrosity
+    slot: torso
+    tier: 3
+    upgrades: swift_regeneration
+    effect: {}
+    trigger: half_health
+    status: regenerate
+    turns: 3
+    amount: 7
+    adjective: Surging
+  corded_muscle:
+    label: Corded muscle
+    family: brood
+    pool: category
+    category: monstrosity
+    slot: arms
+    tier: 3
+    upgrades: thick_muscle
+    effect:
+      stat_STR: 4
+    trigger: passive
+    adjective: Corded
+  fortress_joints:
+    label: Fortress joints
+    family: brood
+    pool: category
+    category: monstrosity
+    slot: arms
+    tier: 3
+    upgrades: reinforced_joints
+    effect:
+      defence: 0.11
+      dodge: 0.04
+    trigger: passive
+    adjective: Fortress-jointed
+  pressure_fluid:
+    label: Pressure fluid
+    family: brood
+    pool: category
+    category: monstrosity
+    slot: legs
+    tier: 3
+    upgrades: hydraulic_fluid
+    effect:
+      stat_DEX: 4
+    trigger: battle_start
+    status: haste
+    turns: 2
+    amount: 0.3
+    adjective: Pressurised
+  hair_trigger_reflex:
+    label: Hair-trigger reflex
+    family: brood
+    pool: category
+    category: monstrosity
+    slot: legs
+    tier: 3
+    upgrades: coiled_reflex
+    effect:
+      dodge: 0.08
+    trigger: passive
+    adjective: Hair-trigger
+  lethal_barbs:
+    label: Lethal barbs
+    family: brood
+    pool: category
+    category: monstrosity
+    slot: right_hand
+    tier: 3
+    upgrades: toxic_barbs
+    effect:
+      poison_on_hit: 0.2
+    trigger: on_hit_landed
+    status: poison
+    turns: 2
+    amount: 1
+    chance: 0.35
+    adjective: Lethal
+  cleaving_claws:
+    label: Cleaving claws
+    family: brood
+    pool: category
+    category: monstrosity
+    slot: right_hand
+    tier: 3
+    upgrades: razor_claws
+    effect:
+      crit_damage: 0.16
+    trigger: passive
+    adjective: Cleaving
+  harpoon_spines:
+    label: Harpoon spines
+    family: brood
+    pool: category
+    category: monstrosity
+    slot: left_hand
+    tier: 3
+    upgrades: barbed_spines
+    effect: {}
+    trigger: on_hit_taken
+    status: slow
+    turns: 3
+    amount: 0.5
+    chance: 0.45
+    adjective: Harpooning
+  basalt_hide:
+    label: Basalt hide
+    family: beast
+    pool: category
+    category: beast
+    slot: torso
+    tier: 3
+    upgrades: hardened_hide
+    effect:
+      defence: 0.11
+      armour_flat: 0.8
+    trigger: passive
+    adjective: Basalt-skinned
+  siege_forelimbs:
+    label: Siege forelimbs
+    family: beast
+    pool: category
+    category: beast
+    slot: forelimbs
+    tier: 3
+    upgrades: crushing_forelimbs
+    effect:
+      stat_STR: 4
+      stat_CON: 2
+    trigger: passive
+    adjective: Siege-armed
+  thundering_haunches:
+    label: Thundering haunches
+    family: beast
+    pool: category
+    category: beast
+    slot: hindlimbs
+    tier: 3
+    upgrades: driving_haunches
+    effect:
+      stat_DEX: 4
+      dodge: 0.04
+    trigger: passive
+    adjective: Thundering
+  scourge_tail:
+    label: Scourge tail
+    family: beast
+    pool: category
+    category: beast
+    slot: tail
+    tier: 3
+    upgrades: barbed_tail
+    effect: {}
+    trigger: on_hit_landed
+    status: bleed
+    turns: 2
+    amount: 2
+    chance: 0.35
+    adjective: Scourged
+  butcher_fangs:
+    label: Butcher fangs
+    family: beast
+    pool: category
+    category: beast
+    slot: head
+    tier: 3
+    upgrades: rending_fangs
+    effect: {}
+    trigger: on_hit_landed
+    status: bleed
+    turns: 2
+    amount: 2
+    chance: 0.4
+    adjective: Butchering
+  ripper_claws:
+    label: Ripper claws
+    family: cat
+    pool: category
+    category: beast
+    slot: forelimbs
+    tier: 3
+    upgrades: gashing_claws
+    effect: {}
+    trigger: on_hit_landed
+    status: bleed
+    turns: 2
+    amount: 2
+    chance: 0.5
+    adjective: Ripping
+  ghost_paws:
+    label: Ghost paws
+    family: cat
+    pool: category
+    category: beast
+    slot: hindlimbs
+    tier: 3
+    upgrades: silent_paws
+    effect:
+      dodge: 0.2
+    trigger: passive
+    adjective: Ghostly
+  predator_eyes:
+    label: Predator eyes
+    family: cat
+    pool: category
+    category: beast
+    slot: head
+    tier: 3
+    upgrades: hawk_eyes
+    effect:
+      crit_chance: 0.11
+      crit_damage: 0.1
+    trigger: passive
+    adjective: Stalking
+  killing_pounce:
+    label: Killing pounce
+    family: cat
+    pool: category
+    category: beast
+    slot: torso
+    tier: 3
+    upgrades: coiled_pounce
+    effect:
+      attack: 0.1
+    trigger: battle_start
+    status: haste
+    turns: 3
+    amount: 0.3
+    adjective: Pouncing
+  stormglide_wings:
+    label: Stormglide wings
+    family: bird
+    pool: category
+    category: beast
+    slot: forelimbs
+    tier: 3
+    upgrades: gliding_wings
+    effect:
+      dodge: 0.11
+    trigger: passive
+    adjective: Stormwinged
+  shearing_beak:
+    label: Shearing beak
+    family: bird
+    pool: category
+    category: beast
+    slot: head
+    tier: 3
+    upgrades: hooked_beak
+    effect:
+      crit_chance: 0.04
+    trigger: on_hit_landed
+    status: bleed
+    turns: 2
+    amount: 2
+    chance: 0.4
+    adjective: Shearing
+  gutting_talons:
+    label: Gutting talons
+    family: bird
+    pool: category
+    category: beast
+    slot: hindlimbs
+    tier: 3
+    upgrades: raking_talons
+    effect:
+      attack: 0.11
+    trigger: passive
+    adjective: Gutting
+  armoured_keel:
+    label: Armoured keel
+    family: bird
+    pool: category
+    category: beast
+    slot: torso
+    tier: 3
+    upgrades: heavy_keel
+    effect:
+      stat_CON: 4
+      stat_STR: 2
+    trigger: passive
+    adjective: Keel-armoured
+  plumed_train:
+    label: Plumed train
+    family: bird
+    pool: category
+    category: beast
+    slot: tail
+    tier: 3
+    upgrades: fanned_tail
+    effect:
+      dodge: 0.1
+    trigger: passive
+    adjective: Plumed
+  bonesplitter_jaw:
+    label: Bonesplitter jaw
+    family: ape
+    pool: category
+    category: beast
+    slot: head
+    tier: 3
+    upgrades: crushing_jaw
+    effect:
+      attack: 0.11
+    trigger: passive
+    adjective: Bonesplitting
+  bastion_chest:
+    label: Bastion chest
+    family: ape
+    pool: category
+    category: beast
+    slot: torso
+    tier: 3
+    upgrades: iron_chest
+    effect:
+      stat_CON: 4
+      armour_flat: 1.0
+    trigger: passive
+    adjective: Bastion-chested
+  colossus_arms:
+    label: Colossus arms
+    family: ape
+    pool: category
+    category: beast
+    slot: forelimbs
+    tier: 3
+    upgrades: mighty_arms
+    effect:
+      stat_STR: 4
+      attack: 0.08
+    trigger: passive
+    adjective: Colossal
+  catapult_legs:
+    label: Catapult legs
+    family: ape
+    pool: category
+    category: beast
+    slot: hindlimbs
+    tier: 3
+    upgrades: coiled_legs
+    effect:
+      stat_DEX: 4
+      dodge: 0.08
+    trigger: passive
+    adjective: Leaping
+  vise_tail:
+    label: Vise tail
+    family: ape
+    pool: category
+    category: beast
+    slot: tail
+    tier: 3
+    upgrades: gripping_tail
+    effect:
+      dodge: 0.08
+      stat_DEX: 2
+    trigger: passive
+    adjective: Vise-tailed
+  cobra_fangs:
+    label: Cobra fangs
+    family: serpent
+    pool: category
+    category: beast
+    slot: head
+    tier: 3
+    upgrades: viper_fangs
+    effect: {}
+    trigger: on_hit_landed
+    status: poison
+    turns: 2
+    amount: 1
+    chance: 0.45
+    adjective: Cobra-fanged
+  vice_coil:
+    label: Vice coil
+    family: serpent
+    pool: category
+    category: beast
+    slot: body
+    tier: 3
+    upgrades: constricting_coil
+    effect:
+      defence: 0.2
+    trigger: passive
+    adjective: Vice-coiled
+  shadow_slither:
+    label: Shadow slither
+    family: serpent
+    pool: category
+    category: beast
+    slot: tail
+    tier: 3
+    upgrades: serpent_dash
+    effect:
+      dodge: 0.2
+    trigger: passive
+    adjective: Slithering
+  pincer_mandibles:
+    label: Pincer mandibles
+    family: bug
+    pool: category
+    category: beast
+    slot: head
+    tier: 3
+    upgrades: crushing_mandibles
+    effect:
+      attack: 0.06
+    trigger: on_hit_landed
+    status: bleed
+    turns: 2
+    amount: 2
+    chance: 0.4
+    adjective: Pincered
+  vaulting_legs:
+    label: Vaulting legs
+    family: bug
+    pool: category
+    category: beast
+    slot: hindlimbs
+    tier: 3
+    upgrades: jumping_legs
+    effect:
+      dodge: 0.11
+    trigger: passive
+    adjective: Vaulting
+  lance_stinger:
+    label: Lance stinger
+    family: bug
+    pool: category
+    category: beast
+    slot: tail
+    tier: 3
+    upgrades: venom_stinger
+    effect:
+      poison_on_hit: 0.2
+    trigger: passive
+    adjective: Lanced
+  marble_plating:
+    label: Marble plating
+    family: undead
+    pool: category
+    category: undead
+    slot: torso
+    tier: 3
+    upgrades: ossified_plating
+    effect:
+      armour_flat: 1.1
+    trigger: passive
+    adjective: Marbled
+  grave_freeze:
+    label: Grave freeze
+    family: undead
+    pool: category
+    category: undead
+    slot: arms
+    tier: 3
+    upgrades: deep_freeze
+    effect: {}
+    trigger: on_hit_landed
+    status: slow
+    turns: 4
+    amount: 0.5
+    chance: 0.25
+    adjective: Grave-cold
+  deathless_flesh:
+    label: Deathless flesh
+    family: undead
+    pool: category
+    category: undead
+    slot: head
+    tier: 3
+    upgrades: undying_flesh
+    effect: {}
+    trigger: half_health
+    status: regenerate
+    turns: 4
+    amount: 7
+    adjective: Deathless
+  tomb_cold:
+    label: Tomb cold
+    family: undead
+    pool: category
+    category: undead
+    slot: aura
+    tier: 3
+    upgrades: deathly_cold
+    effect: {}
+    trigger: on_hit_taken
+    status: slow
+    turns: 3
+    amount: 0.4
+    chance: 0.4
+    adjective: Tomb-cold
+  relentless_legs:
+    label: Relentless legs
+    family: undead
+    pool: category
+    category: undead
+    slot: legs
+    tier: 3
+    upgrades: tireless_legs
+    effect:
+      stat_CON: 4
+      dodge: 0.04
+    trigger: passive
+    adjective: Relentless
+  terror_gaze:
+    label: Terror gaze
+    family: undead
+    pool: category
+    category: undead
+    slot: head
+    tier: 3
+    upgrades: dread_gaze
+    effect: {}
+    trigger: first_hit_landed
+    status: weaken
+    turns: 2
+    amount: 0.35
+    chance: 0.5
+    adjective: Terrifying
+  trembling_gel:
+    label: Trembling gel
+    family: slime
+    pool: category
+    category: ooze
+    slot: core
+    tier: 3
+    upgrades: quivering_gel
+    effect:
+      defence: 0.09
+      dodge: 0.04
+    trigger: passive
+    adjective: Trembling
+  clinging_pseudopod:
+    label: Clinging pseudopod
+    family: slime
+    pool: category
+    category: ooze
+    slot: pseudopod
+    tier: 3
+    upgrades: adhesive_pseudopod
+    effect: {}
+    trigger: on_hit_landed
+    status: weaken
+    turns: 2
+    amount: 0.2
+    chance: 0.35
+    adjective: Clinging
+  vitriolic_secretion:
+    label: Vitriolic secretion
+    family: slime
+    pool: category
+    category: ooze
+    slot: membrane
+    tier: 3
+    upgrades: acidic_secretion
+    effect: {}
+    trigger: on_hit_landed
+    status: poison
+    turns: 4
+    amount: 1
+    chance: 0.4
+    adjective: Vitriolic
+  rebound_membrane:
+    label: Rebound membrane
+    family: ooze
+    pool: category
+    category: ooze
+    slot: membrane
+    tier: 3
+    upgrades: rubbery_membrane
+    effect:
+      dodge: 0.1
+    trigger: passive
+    adjective: Rebounding
+  leaden_nucleus:
+    label: Leaden nucleus
+    family: ooze
+    pool: category
+    category: ooze
+    slot: core
+    tier: 3
+    upgrades: heavy_nucleus
+    effect:
+      stat_CON: 4
+      armour_flat: 1.0
+    trigger: passive
+    adjective: Leaden
+  battering_pseudopod:
+    label: Battering pseudopod
+    family: ooze
+    pool: category
+    category: ooze
+    slot: pseudopod
+    tier: 3
+    upgrades: crushing_pseudopod
+    effect:
+      attack: 0.1
+    trigger: passive
+    adjective: Battering
+  sun_core:
+    label: Sun core
+    family: elemental
+    pool: category
+    category: elemental
+    slot: core
+    tier: 3
+    upgrades: inferno_core
+    effect:
+      fire_resist: 0.5
+    trigger: passive
+    adjective: Sunlit
+  permafrost_core:
+    label: Permafrost core
+    family: elemental
+    pool: category
+    category: elemental
+    slot: core
+    tier: 3
+    upgrades: glacial_core
+    effect:
+      cold_resist: 0.5
+    trigger: passive
+    adjective: Permafrost
+  tempest_heart:
+    label: Tempest heart
+    family: elemental
+    pool: category
+    category: elemental
+    slot: core
+    tier: 3
+    upgrades: storm_heart
+    effect:
+      dodge: 0.15
+      crit_chance: 0.06
+    trigger: passive
+    adjective: Tempestuous
+  searing_fist:
+    label: Searing fist
+    family: elemental
+    pool: category
+    category: elemental
+    slot: limbs
+    tier: 3
+    upgrades: blazing_fist
+    effect:
+      attack: 0.1
+    trigger: on_hit_landed
+    status: burn
+    turns: 2
+    amount: 1
+    chance: 0.4
+    adjective: Searing
+  avalanche_fist:
+    label: Avalanche fist
+    family: elemental
+    pool: category
+    category: elemental
+    slot: limbs
+    tier: 3
+    upgrades: glacial_fist
+    effect: {}
+    trigger: on_hit_landed
+    status: slow
+    turns: 2
+    amount: 0.3
+    chance: 0.4
+    adjective: Avalanching
+  thunderclap_fist:
+    label: Thunderclap fist
+    family: elemental
+    pool: category
+    category: elemental
+    slot: limbs
+    tier: 3
+    upgrades: thunder_fist
+    effect: {}
+    trigger: on_hit_landed
+    status: stagger
+    turns: 1
+    amount: 1
+    chance: 0.25
+    adjective: Thunderclapping
+  tyrant_horns:
+    label: Tyrant horns
+    family: dragon
+    pool: category
+    category: dragon
+    slot: head
+    tier: 3
+    upgrades: crowned_horns
+    effect:
+      armour_flat: 1.4
+      crit_damage: 0.1
+    trigger: passive
+    adjective: Tyrant-horned
+  inferno_maw:
+    label: Inferno maw
+    family: dragon
+    pool: category
+    category: dragon
+    slot: head
+    tier: 3
+    upgrades: furnace_maw
+    effect: {}
+    trigger: on_hit_landed
+    status: burn
+    turns: 4
+    amount: 1
+    chance: 0.4
+    adjective: Infernal
+  obsidian_scales:
+    label: Obsidian scales
+    family: dragon
+    pool: category
+    category: dragon
+    slot: body
+    tier: 3
+    upgrades: adamant_scales
+    effect:
+      defence: 0.14
+      armour_flat: 1.0
+    trigger: passive
+    adjective: Obsidian
+  cloudrender_wings:
+    label: Cloudrender wings
+    family: dragon
+    pool: category
+    category: dragon
+    slot: wings
+    tier: 3
+    upgrades: great_wings
+    effect:
+      dodge: 0.14
+    trigger: passive
+    adjective: Cloudrending
+  sundering_talons:
+    label: Sundering talons
+    family: dragon
+    pool: category
+    category: dragon
+    slot: claws
+    tier: 3
+    upgrades: ripping_talons
+    effect: {}
+    trigger: on_hit_landed
+    status: bleed
+    turns: 2
+    amount: 4
+    chance: 0.45
+    adjective: Sundering
+  wrecking_tail:
+    label: Wrecking tail
+    family: dragon
+    pool: category
+    category: dragon
+    slot: tail
+    tier: 3
+    upgrades: mace_tail
+    effect: {}
+    trigger: on_hit_taken
+    status: weaken
+    turns: 2
+    amount: 0.3
+    chance: 0.4
+    adjective: Wrecking
+  hurricane_wings:
+    label: Hurricane wings
+    family: abomination
+    pool: category
+    category: abomination
+    slot: wings
+    tier: 3
+    upgrades: storm_wings
+    effect:
+      dodge: 0.11
+    trigger: passive
+    adjective: Hurricane-winged
+  rending_midlimbs:
+    label: Rending midlimbs
+    family: abomination
+    pool: category
+    category: abomination
+    slot: midlimbs
+    tier: 3
+    upgrades: clawed_midlimbs
+    effect:
+      attack: 0.11
+    trigger: passive
+    adjective: Rending
+  # --- elemental aura chains (T55 part 1b) ---
+  scorching_haze:
+    label: Scorching haze
+    family: elemental
+    pool: category
+    category: elemental
+    slot: aura
+    tier: 2
+    upgrades: heat_shimmer
+    effect: {}
+    trigger: on_hit_taken
+    status: burn
+    turns: 3
+    amount: 1
+    chance: 0.3
+    adjective: Scorching
+  furnace_haze:
+    label: Furnace haze
+    family: elemental
+    pool: category
+    category: elemental
+    slot: aura
+    tier: 3
+    upgrades: scorching_haze
+    effect: {}
+    trigger: on_hit_taken
+    status: burn
+    turns: 4
+    amount: 1
+    chance: 0.4
+    adjective: Furnace-hot
+  freezing_mist:
+    label: Freezing mist
+    family: elemental
+    pool: category
+    category: elemental
+    slot: aura
+    tier: 2
+    upgrades: ice_mist
+    effect: {}
+    trigger: on_hit_taken
+    status: slow
+    turns: 3
+    amount: 0.4
+    chance: 0.3
+    adjective: Freezing
+  whiteout_mist:
+    label: Whiteout mist
+    family: elemental
+    pool: category
+    category: elemental
+    slot: aura
+    tier: 3
+    upgrades: freezing_mist
+    effect: {}
+    trigger: on_hit_taken
+    status: slow
+    turns: 4
+    amount: 0.4
+    chance: 0.4
+    adjective: Whiteout
+  charged_field:
+    label: Charged field
+    family: elemental
+    pool: category
+    category: elemental
+    slot: aura
+    tier: 2
+    upgrades: static_field
+    effect: {}
+    trigger: on_hit_taken
+    status: stagger
+    turns: 1
+    amount: 1
+    chance: 0.16
+    adjective: Charged
+  storm_field:
+    label: Storm field
+    family: elemental
+    pool: category
+    category: elemental
+    slot: aura
+    tier: 3
+    upgrades: charged_field
+    effect: {}
+    trigger: on_hit_taken
+    status: stagger
+    turns: 1
+    amount: 1
+    chance: 0.2
+    adjective: Storm-charged
+  # --- general tier-3 improvements (T55 part 1c) ---
+  rabid:
+    label: Rabid
+    family: general
+    pool: general
+    slot: trait
+    tier: 3
+    upgrades: savage
+    effect:
+      attack: 0.1
+      crit_damage: 0.1
+    trigger: passive
+    adjective: Rabid
+  brilliant:
+    label: Brilliant
+    family: general
+    pool: general
+    slot: trait
+    tier: 3
+    upgrades: cunning
+    effect:
+      stat_INT: 4
+      stat_WIS: 3
+      crit_chance: 0.04
+    trigger: passive
+    adjective: Brilliant
+  indomitable:
+    label: Indomitable
+    family: general
+    pool: general
+    slot: trait
+    tier: 3
+    upgrades: resilient
+    effect:
+      stat_CON: 4
+      armour_flat: 1.2
+    trigger: passive
+    adjective: Indomitable
+  lightning:
+    label: Lightning
+    family: general
+    pool: general
+    slot: trait
+    tier: 3
+    upgrades: fleet
+    effect:
+      dodge: 0.1
+      stat_DEX: 2
+    trigger: passive
+    adjective: Lightning-quick
+  merciless:
+    label: Merciless
+    family: general
+    pool: general
+    slot: trait
+    tier: 3
+    upgrades: predatory
+    effect:
+      crit_chance: 0.08
+      crit_damage: 0.12
+    trigger: passive
+    adjective: Merciless
+  immovable:
+    label: Immovable
+    family: general
+    pool: general
+    slot: trait
+    tier: 3
+    upgrades: unyielding
+    effect:
+      defence: 0.1
+      stat_CON: 2
+    trigger: passive
+    adjective: Immovable
+  # --- special parts of the 13 stages that had none (T55 part 2) ---
+  bulwark_shell:
+    label: Bulwark shell
+    family: brood
+    pool: exclusive
+    exclusive: 'marrow_brood/guardian'
+    slot: torso
+    tier: 3
+    upgrades: ''
+    effect:
+      armour_flat: 1.4
+      defence: 0.06
+    trigger: passive
+    adjective: Bulwarked
+  tower_arm:
+    label: Tower arm
+    family: brood
+    pool: exclusive
+    exclusive: 'marrow_brood/guardian'
+    slot: arms
+    tier: 3
+    upgrades: ''
+    effect:
+      stat_STR: 2
+      stat_CON: 2
+    trigger: passive
+    adjective: Tower-armed
+  royal_carapace:
+    label: Royal carapace
+    family: brood
+    pool: exclusive
+    exclusive: 'marrow_brood/queens_guard'
+    slot: torso
+    tier: 3
+    upgrades: ''
+    effect:
+      defence: 0.1
+      armour_flat: 1.2
+    trigger: passive
+    adjective: Royal-shelled
+  honour_guard_claws:
+    label: Honour-guard claws
+    family: brood
+    pool: exclusive
+    exclusive: 'marrow_brood/queens_guard'
+    slot: right_hand
+    tier: 3
+    upgrades: ''
+    effect:
+      crit_damage: 0.12
+      crit_chance: 0.04
+    trigger: passive
+    adjective: Honour-clawed
+  pillar_legs:
+    label: Pillar legs
+    family: bird
+    pool: exclusive
+    exclusive: 'evil_chicken/gorgon'
+    slot: hindlimbs
+    tier: 3
+    upgrades: ''
+    effect:
+      stat_STR: 3
+      armour_flat: 1.0
+    trigger: passive
+    adjective: Pillar-legged
+  bell_skull:
+    label: Bell skull
+    family: bird
+    pool: exclusive
+    exclusive: 'evil_chicken/gorgon'
+    slot: head
+    tier: 3
+    upgrades: ''
+    effect: {}
+    trigger: on_hit_landed
+    status: stagger
+    turns: 1
+    amount: 1
+    chance: 0.2
+    adjective: Bell-skulled
+  eagles_eye:
+    label: "Eagle's eye"
+    family: bird
+    pool: exclusive
+    exclusive: 'murder_pigeon/dark_eagle'
+    slot: head
+    tier: 3
+    upgrades: ''
+    effect:
+      crit_chance: 0.08
+    trigger: passive
+    adjective: Eagle-eyed
+  stoop_wings:
+    label: Stoop wings
+    family: bird
+    pool: exclusive
+    exclusive: 'murder_pigeon/dark_eagle'
+    slot: forelimbs
+    tier: 3
+    upgrades: ''
+    effect:
+      dodge: 0.08
+      attack: 0.04
+    trigger: passive
+    adjective: Stooping
+  ember_crest:
+    label: Ember crest
+    family: dragon
+    pool: exclusive
+    exclusive: 'dragon/dragon'
+    slot: head
+    tier: 3
+    upgrades: ''
+    effect: {}
+    trigger: on_hit_landed
+    status: burn
+    turns: 2
+    amount: 2
+    chance: 0.3
+    adjective: Ember-crested
+  emberscale_plate:
+    label: Emberscale plate
+    family: dragon
+    pool: exclusive
+    exclusive: 'dragon/dragon'
+    slot: body
+    tier: 3
+    upgrades: ''
+    effect:
+      defence: 0.08
+      fire_resist: 0.3
+    trigger: passive
+    adjective: Emberscaled
+  greathorn_crown:
+    label: Greathorn crown
+    family: dragon
+    pool: exclusive
+    exclusive: 'dragon/elder_dragon'
+    slot: head
+    tier: 3
+    upgrades: ''
+    effect:
+      armour_flat: 1.4
+      attack: 0.06
+    trigger: passive
+    adjective: Greathorned
+  gilded_scales:
+    label: Gilded scales
+    family: dragon
+    pool: exclusive
+    exclusive: 'dragon/elder_dragon'
+    slot: body
+    tier: 3
+    upgrades: ''
+    effect:
+      defence: 0.1
+      armour_flat: 1.2
+    trigger: passive
+    adjective: Gilded
+  hollow_fangs:
+    label: Hollow fangs
+    family: serpent
+    pool: exclusive
+    exclusive: 'serpent_line/great_serpent'
+    slot: head
+    tier: 3
+    upgrades: ''
+    effect: {}
+    trigger: on_hit_landed
+    status: poison
+    turns: 3
+    amount: 1
+    chance: 0.3
+    adjective: Hollow-fanged
+  banded_coils:
+    label: Banded coils
+    family: serpent
+    pool: exclusive
+    exclusive: 'serpent_line/great_serpent'
+    slot: body
+    tier: 3
+    upgrades: ''
+    effect:
+      defence: 0.08
+      stat_CON: 2
+    trigger: passive
+    adjective: Banded
+  chieftains_mane:
+    label: "Chieftain's mane"
+    family: wolf
+    pool: exclusive
+    exclusive: 'dark_wolf_warrior/wolf_chieftain'
+    slot: torso
+    tier: 3
+    upgrades: ''
+    effect:
+      defence: 0.06
+      attack: 0.03
+    trigger: passive
+    adjective: Maned
+  war_banner_tail:
+    label: War-banner tail
+    family: wolf
+    pool: exclusive
+    exclusive: 'dark_wolf_warrior/wolf_chieftain'
+    slot: tail
+    tier: 3
+    upgrades: ''
+    effect:
+      attack: 0.05
+      stat_STR: 2
+    trigger: passive
+    adjective: Banner-tailed
+  gloom_coat:
+    label: Gloom coat
+    family: wolf
+    pool: exclusive
+    exclusive: 'dark_wolf_shadow/night_paw'
+    slot: torso
+    tier: 3
+    upgrades: ''
+    effect:
+      dodge: 0.08
+      stat_INT: 1
+    trigger: passive
+    adjective: Gloom-coated
+  dusk_eyes:
+    label: Dusk eyes
+    family: wolf
+    pool: exclusive
+    exclusive: 'dark_wolf_shadow/night_paw'
+    slot: head
+    tier: 3
+    upgrades: ''
+    effect:
+      crit_chance: 0.06
+      stat_INT: 2
+    trigger: passive
+    adjective: Dusk-eyed
+  gale_veil:
+    label: Gale veil
+    family: elemental
+    pool: exclusive
+    exclusive: 'elemental_line/storm_elemental'
+    slot: aura
+    tier: 3
+    upgrades: ''
+    effect:
+      dodge: 0.08
+    trigger: passive
+    adjective: Gale-veiled
+  thunderhead_core:
+    label: Thunderhead core
+    family: elemental
+    pool: exclusive
+    exclusive: 'elemental_line/storm_elemental'
+    slot: core
+    tier: 3
+    upgrades: ''
+    effect:
+      crit_chance: 0.05
+      stat_DEX: 2
+    trigger: passive
+    adjective: Thunderhead-cored
+  primal_heart:
+    label: Primal heart
+    family: elemental
+    pool: exclusive
+    exclusive: 'elemental_line/primal_elemental'
+    slot: core
+    tier: 3
+    upgrades: ''
+    effect:
+      fire_resist: 0.3
+      cold_resist: 0.3
+      stat_INT: 2
+    trigger: passive
+    adjective: Primal-hearted
+  rending_mantle:
+    label: Rending mantle
+    family: elemental
+    pool: exclusive
+    exclusive: 'elemental_line/primal_elemental'
+    slot: aura
+    tier: 3
+    upgrades: ''
+    effect: {}
+    trigger: on_hit_taken
+    status: weaken
+    turns: 2
+    amount: 0.2
+    chance: 0.3
+    adjective: Mantled
+  bright_diadem:
+    label: Bright diadem
+    family: host
+    pool: exclusive
+    exclusive: 'order_host/order_host_b'
+    slot: head
+    tier: 3
+    upgrades: ''
+    effect:
+      stat_WIS: 2
+      defence: 0.03
+    trigger: passive
+    adjective: Diademed
+  ordered_plumage:
+    label: Ordered plumage
+    family: host
+    pool: exclusive
+    exclusive: 'order_host/order_host_b'
+    slot: wings
+    tier: 3
+    upgrades: ''
+    effect:
+      armour_flat: 1.0
+      dodge: 0.02
+    trigger: passive
+    adjective: Ordered
+  fractured_diadem:
+    label: Fractured diadem
+    family: host
+    pool: exclusive
+    exclusive: 'chaos_host/chaos_host_b'
+    slot: head
+    tier: 3
+    upgrades: ''
+    effect:
+      stat_WIS: 2
+      crit_chance: 0.03
+    trigger: passive
+    adjective: Broken-crowned
+  ragged_plumage:
+    label: Ragged plumage
+    family: host
+    pool: exclusive
+    exclusive: 'chaos_host/chaos_host_b'
+    slot: wings
+    tier: 3
+    upgrades: ''
+    effect:
+      dodge: 0.05
+      armour_flat: 0.5
+    trigger: passive
+    adjective: Ragged

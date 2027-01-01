@@ -408,6 +408,7 @@ monsters:                  # monsters evolve along a line (content/monsters.yaml
     midlimbs: Midlimbs
     hindlimbs: Hindlimbs
     hindlimbs_2: Legs
+    body_2: Coils              # the serpent's second body segment (T55); core_2 reads "Second core" by the numbered-slot rule
     tail: Tail
     aura: Aura
     core: Core

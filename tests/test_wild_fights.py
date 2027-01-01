@@ -506,7 +506,7 @@ def test_a_win_leaves_the_materials_in_the_pack_where_the_counters_will_buy_them
 def test_a_strong_representative_may_leave_brood_essence_of_its_grade_and_a_weak_one_never_does(world, content):
     cfg = copy.deepcopy(content)
     cfg.config["wild"]["hunt"]["essence_chance"] = 1.0
-    hero, _ = _settled(world, cfg, kind="great_serpent", name="Great serpent", label="Great serpent", rating="B", level=1, pace=0.1)   # 0.3 until S1: the Hatchling's start stats make a level 1 serpent of any stage stronger (a level 15 CPU hero fled at 0.3 and 0.2)
+    hero, _ = _settled(world, cfg, kind="great_serpent", name="Great serpent", label="Great serpent", rating="B", level=5, pace=0.1)   # 0.3 until S1: the Hatchling's start stats make a level 1 serpent of any stage stronger (a level 15 CPU hero fled at 0.3 and 0.2). The hero's level is the `level` argument (1 until T55): a level 1 hero's hits sat on the edge of the serpent's armour (2.7 before T55, 3.3 with the serpent's second body segment, which the wild specimen fills with a hide) and it fled; at level 2 and up it wins at 0.1 and 0.2
     assert hero.inventory.get("brood_essence_B") == 1.0 and hero.inventory.get("fang") == 12
     low, _ = _settled(build_world(cfg, "w2"), cfg)
     assert not any(k.startswith("brood_essence") for k in low.inventory)

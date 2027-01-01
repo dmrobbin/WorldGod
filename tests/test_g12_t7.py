@@ -73,8 +73,9 @@ def test_every_part_has_a_pool_and_the_fields_a_page_reads():
 
 def test_the_pools_are_the_size_the_design_asks_for():
     by_pool = {p: [m for m, s in CONTENT.mutations.items() if s["pool"] == p] for p in POOLS}
-    assert len(by_pool["general"]) == 12
-    assert {CONTENT.mutations[m]["tier"] for m in by_pool["general"]} <= {1, 2}
+    assert len(by_pool["general"]) == 18   # twelve, and a tier-3 improvement of six of them (T55)
+    assert {CONTENT.mutations[m]["tier"] for m in by_pool["general"]} <= {1, 2, 3}
+    assert {CONTENT.mutations[m]["tier"] for m in by_pool["general"] if CONTENT.mutations[m]["tier"] == 3 and not CONTENT.mutations[m].get("upgrades")} == set()
     cats = {}
     for m in by_pool["category"]:
         cats.setdefault(CONTENT.mutations[m]["category"], []).append(m)
@@ -178,14 +179,14 @@ def categories_for(line, stage):
 
 
 def test_a_line_may_name_its_own_slots_in_place_of_its_categories():
-    assert CONTENT.monsters["serpent_line"]["slots"] == ["head", "body", "tail"]
+    assert CONTENT.monsters["serpent_line"]["slots"] == ["head", "body", "body_2", "tail"]   # a second body segment, "Coils" (T55)
     assert categories_for("serpent_line", "wyrm") == ["dragon", "beast"]
-    assert body_slots(CONTENT, "serpent_line", "wyrm") == ["head", "body", "tail", "trait"]
+    assert body_slots(CONTENT, "serpent_line", "wyrm") == ["head", "body", "body_2", "tail", "trait"]
 
 
 def test_a_creatures_slots_come_from_its_line_and_its_parts():
     _, m = creature("serpent_line", "wyrm")
-    assert slots_of(CONTENT, m) == ["head", "body", "tail", "trait"]
+    assert slots_of(CONTENT, m) == ["head", "body", "body_2", "tail", "trait"]
     _, m = creature("marrow_brood", "brood_sovereign")
     assert slots_of(CONTENT, m)[:6] == list(MUTATION_SLOTS) and slots_of(CONTENT, m)[-1] == "trait"
 

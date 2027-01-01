@@ -59,7 +59,8 @@ def _evolve(world, content, person, ref):
         plan = mp.evolution_plan(world, content, person, to, picks)
         if plan["done"]:
             break
-        picks.append(plan["options"][0]["id"])
+        # the first ordinary part: a stage's special part is fixed in its slot, and a later special of the same slot could not then be grown (T55)
+        picks.append(next((o for o in plan["options"] if not content.mutations[o["id"]].get("exclusive")), plan["options"][0])["id"])
     mp.evolve_now(world, content, person, to, picks, world.cycle)
     return person
 

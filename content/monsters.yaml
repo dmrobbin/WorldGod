@@ -299,7 +299,7 @@ lines:
     - id: brood_sovereign
       label: Brood sovereign
       rating: A
-      scale: 0.542   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
+      scale: 0.56    # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
       cost: 80
       requires:
         level: 60
@@ -3563,7 +3563,7 @@ lines:
     rebirth: true
     family: serpent
     categories: [beast]   # what it is (config monsters.categories): the first sets how its stats grow
-    slots: [head, body, tail]   # its body (G12 T7): a line may name its own slots; otherwise its categories' (config monsters.categories.<id>.slots) are used
+    slots: [head, body, body_2, tail]   # its body (G12 T7; T55: a second body segment, "Coils"): a line may name its own slots; otherwise its categories' (config monsters.categories.<id>.slots) are used
     description: Serpents that start in the grass and grow long enough to hunt the roads.
     stages:
     - id: serpent_hatchling
@@ -4424,6 +4424,7 @@ lines:
     rebirth: true
     family: elemental
     categories: [elemental]   # what it is (config monsters.categories): the first sets how its stats grow
+    slots: [core, core_2, aura, limbs]   # T55: a second core ("Second core") on every stage of the line; the rest are the elemental category's
     description: Elementals that gather from the land. Each one takes a random element when it forms.
     stages:
     - id: spark
