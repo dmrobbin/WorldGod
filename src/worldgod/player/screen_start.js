@@ -131,7 +131,7 @@
     if ((m.slots || []).length) facts.push('<dt>Body</dt><dd>' + esc(m.slots.map(s => s.label).join(', ')) + '</dd>');
     if ((m.ends || []).length) facts.push('<dt>It can become</dt><dd>' + esc(m.ends.join(', ')) + '</dd>');
     const abilities = m.abilities || [];
-    return '<div class="cc-dh"><h3>' + esc(m.label) + '</h3><span class="lab">' + esc(m.line_kind || m.line_label) + ' · rank ' + esc(m.rating) + '</span></div>' +
+    return '<div class="cc-dh' + (m.art ? ' has-art' : '') + '">' + WG.art(m.art, 128) + '<div><h3>' + esc(m.label) + '</h3><span class="lab">' + esc(m.line_kind || m.line_label) + ' · rank ' + esc(m.rating) + '</span></div></div>' +
       (m.description ? '<p class="cc-desc">' + esc(m.description) + '</p>' : '') +
       (facts.length ? '<dl class="facts cc-facts">' + facts.join('') + '</dl>' : '') +
       (abilities.length ? '<span class="lab cc-lab">Skills</span><ul class="cc-abilities">' + abilities.map(abilityHtml).join('') + '</ul>' : '') +

@@ -35,7 +35,7 @@ def test_a_name_with_part_adjectives_still_reads_and_the_line_is_still_shown():
 
 
 def test_every_lines_first_stage_in_a_fight_says_what_line_it_is():
-    """A creature whose own name is its line's label ("Ant larva", "Chick", "Spirit") is shown by its family ("Bug"), so no first stage stands alone
+    """A creature whose own name is its line's label ("Ant larva", "Mean chick", "Spirit") is shown by its family ("Bug"), so no first stage stands alone
     in a fight: the fighter sent to the page carries a `line`."""
     from worldgod.combat import _line_field
     for line_id, line in CONTENT.monsters.items():

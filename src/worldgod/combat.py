@@ -19,6 +19,7 @@ import zlib
 import time
 from dataclasses import dataclass, field
 
+from .art import art_of
 from .gear import effective_stat, needs_line, proficiency, trait_totals, value, weight_penalty, worn, worn_items
 from .spells import split_effects
 
@@ -169,8 +170,13 @@ class Combatant:
     summoned_by: str = ""    # the key of the fighter that called this one into the fight ("" for anyone who was there at the start): a summoned fighter cannot summon
     summons_made: int = 0    # how many it has called this fight
     line: str = ""           # the label of the monster line it belongs to ("Serpent line"), for the page to show beside its name (wild.line_label); "" for anyone else
-    kind: str = ""           # what a person is, for the page to show beside their name on your side: a human's class ("Pikeman"), a player's or pack monster's species ("Chick"); "" for anyone else
+    kind: str = ""           # what a person is, for the page to show beside their name on your side: a human's class ("Pikeman"), a player's or pack monster's species ("Mean Chick"); "" for anyone else
+    art: str = ""            # the address of its stage's image (art.monster_art), for the page; "" when none is drawn. The rules never read it
 
+
+def _art_field(f) -> dict:
+    """{"art": "/art/monsters/chick/chick.png"} for a fighter whose stage has an image, else nothing."""
+    return {"art": f.art} if f.art else {}
 
 def _stacks_field(f) -> dict:
     """{"stacks": [{"name", "n", "max"}]} for a fighter that can build stacks (G14 E3), else nothing: the page shows them on the fighter's card."""
@@ -489,6 +495,7 @@ def combatant_of_person(world, person, side: str = "party") -> Combatant:
         rank=_display_rank(content, person),
         marks=part_marks(content, person) if getattr(person, "mutations", None) else [],   # a monster's body parts, in words, for the VS screen (G12 T7)
         kind=_kind_of(content, person),
+        art=art_of(person),
     )
 
 
@@ -499,7 +506,7 @@ def _display_rank(content, person) -> str:
 
 
 def _kind_of(content, person) -> str:
-    """A person's class as the page writes it ("Pikeman"), or a monster's species ("Chick")."""
+    """A person's class as the page writes it ("Pikeman"), or a monster's species ("Mean Chick")."""
     from .monster_player import is_monster, species_name
     if is_monster(person):
         return species_name(content, person)
@@ -1337,7 +1344,7 @@ class _Tape:
         self._add({**{k: (list(v) if isinstance(v, (list, tuple)) else v) for k, v in self.about.items()}, "type": "lineup", "rules": {"stagger_damage": float(cfg.get("stagger_damage", 0.25)), "fear_damage": float(cfg.get("fear_damage", 0.15)), "petrify_taken": float(cfg.get("petrify_taken", 0.30))}, "fighters": [
             {"key": f.key, "name": f.name, "side": f.side, "level": f.level, "rank": f.rank, "hp": round(f.hp, 1), "max_hp": round(f.max_hp, 1),
              "mp": round(f.mp, 1), "mp_max": round(f.mp_max, 1), "order": i + 1, "power": round(f.max_hp * max(f.attack, 0.1), 2),
-             "status": self._status(f), **({"marks": [dict(m) for m in f.marks]} if f.marks else {}), **_line_field(f), **_kind_field(f), **_stacks_field(f),
+             "status": self._status(f), **({"marks": [dict(m) for m in f.marks]} if f.marks else {}), **_line_field(f), **_kind_field(f), **_art_field(f), **_stacks_field(f),
              **({"row": "back"} if f.row == "back" else {}), **({"calc": self.calc_seen[f.key]} if f.side == "party" else {})} for i, f in enumerate(order)]})
 
     def summoned(self, caller, made: list) -> None:
@@ -1351,7 +1358,7 @@ class _Tape:
             return
         self._add({"type": "summon", "actor": caller.key, "name": caller.name, "side": caller.side, "fighters": [
             {"key": f.key, "name": f.name, "side": f.side, "level": f.level, "rank": f.rank, "hp": round(f.hp, 1), "max_hp": round(f.max_hp, 1),
-             "mp": round(f.mp, 1), "mp_max": round(f.mp_max, 1), "status": self._status(f), **_line_field(f), **_kind_field(f), **_stacks_field(f), **({"row": "back"} if f.row == "back" else {})} for f in made]})
+             "mp": round(f.mp, 1), "mp_max": round(f.mp_max, 1), "status": self._status(f), **_line_field(f), **_kind_field(f), **_art_field(f), **_stacks_field(f), **({"row": "back"} if f.row == "back" else {})} for f in made]})
 
     def round_start(self, n: int, cfg: dict) -> None:
         if self.events is None:

@@ -757,6 +757,13 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(200, target.read_bytes(), PLAYER_TYPES[target.suffix])
             else:
                 self._send(404, b"Not found", "text/plain")
+        elif path.startswith("/art/"):   # a monster's picture (art.py): only a .png under art/monsters/<line>/
+            from .art import ART_TYPES, art_file
+            target = art_file(path[len("/art/"):])
+            if target is None:
+                self._send(404, b"Not found", "text/plain")
+            else:
+                self._send(200, target.read_bytes(), ART_TYPES[target.suffix])
         elif path == "/api/player/state":
             from . import session
             query = parse_qs(urlparse(self.path).query)

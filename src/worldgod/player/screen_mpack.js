@@ -30,7 +30,7 @@
           '<div class="acts"><button type="submit" class="btn primary">Save name</button><button type="button" class="btn" data-mp-cancel="1">Cancel</button></div></form>'
         : '<div class="acts"><button type="button" class="btn sm" data-mp-ask="rename" data-mp-id="' + esc(m.id) + '">Rename</button>' +
           '<button type="button" class="btn sm" data-mp-ask="release" data-mp-id="' + esc(m.id) + '">Let go</button></div>';
-    return '<li class="mp-member' + (m.hurt ? ' is-hurt' : '') + '"><div class="mp-head"><span><b class="mp-name">' + esc(m.name) + '</b> <span class="muted">' + esc(m.stage_label) + ' · level ' + esc(m.level) + '</span></span>' +
+    return '<li class="mp-member' + (m.hurt ? ' is-hurt' : '') + (m.art ? ' has-art' : '') + '">' + WG.art(m.art, 64) + '<div class="mp-head"><span><b class="mp-name">' + esc(m.name) + '</b> <span class="muted">' + esc(m.stage_label) + ' · level ' + esc(m.level) + '</span></span>' +
       '<span class="mp-tags">' + WG.tag('Rank ' + m.rating) + (m.line_label && m.line_label !== m.stage_label ? WG.tag(m.line_label) : '') + (m.hurt ? WG.tag('Hurt', 'foe') : '') + '</span></div>' +
       WG.meter('HP', 'Hit points', 'hp', m.hp, m.max_hp, 'heart') + WG.meter('MP', 'Mana', 'mp', m.mp, m.max_mp, 'drop') +
       '<p class="mp-facts"><span>Experience <b class="num">' + esc(m.xp) + '</b></span><span>Bio-mass <b class="num">' + esc(m.biomass) + '</b></span><span>Stands <b>' + esc(m.row === 'back' ? 'in the back' : 'in the front') +

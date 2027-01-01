@@ -2179,13 +2179,13 @@ lines:
         gear: any
         description: "The first time hit points fall to 50%, this fighter gains 8 hit points back each turn for 4 turns. Once a fight."
   chick:
-    label: Chick
+    label: Mean chick
     family: bird
     categories: [beast]   # what it is (config monsters.categories): the first sets how its stats grow
-    description: A chick that grows into an evil chicken.
+    description: A mean chick that grows into an evil chicken.
     stages:
     - id: chick
-      label: Chick
+      label: Mean chick
       rating: F
       cost: 0
       essence: 8

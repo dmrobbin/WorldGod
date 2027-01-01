@@ -21,6 +21,7 @@ from __future__ import annotations
 import random
 
 from . import monsters
+from .art import art_of
 from .model import Event, NPC
 
 DEFAULT_SIZE = {"F": 1, "E": 1, "D": 2, "C": 2, "B": 3, "A": 4}   # the pack's room, by the rating of the player's stage (config depths.pack.size says the same; the code's own is for a save that has none)
@@ -334,7 +335,7 @@ def _row(world, content, m, full: bool) -> dict:
     hp, most = wounds(world, m)
     stage = monsters.current_stage(content, m) or {}
     row = {"id": m.id, "name": m.name, "line": m.monster_line, "line_label": monster_player.line_label(content, m.monster_line), "stage": m.stage,
-           "stage_label": monster_player.species_name(content, m), "rating": stage.get("rating", ""), "level": m.level,
+           "stage_label": monster_player.species_name(content, m), "rating": stage.get("rating", ""), "level": m.level, "art": art_of(m),
            "hp": round(hp), "max_hp": round(most), "mp": round(m.mp if m.mp >= 0 else pool(world, m)), "max_mp": round(pool(world, m)), "hurt": hp < most - 1e-6}
     if full:
         sp = monster_player.species_view(world, content, m)

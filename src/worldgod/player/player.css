@@ -2021,3 +2021,25 @@ html[data-input="pointer"] .panel-head strong:focus { outline: none; }
 .admin-box select { width: 100%; }
 .cp-group { margin: var(--s2) 0 0; }
 .cp-group:first-child { margin-top: 0; }
+
+/* Monster art (WG.art): 64 x 64 pixel art at a whole multiple, in a thin frame. A card with a picture ("has-art") keeps it at its top-left and its text beside it */
+.mon-art { display: block; flex: none; box-sizing: content-box; image-rendering: pixelated; background: rgba(255, 255, 255, .03); border: 1px solid var(--line); }
+.side-foes .mon-art, .vs-box.side-foes .mon-art { border-color: #6b3a42; }
+.cc-dh > div, .sp-top > div { display: grid; gap: 2px; min-width: 0; }
+.cc-dh.has-art { display: flex; align-items: center; gap: var(--s3); }
+.sp-top.has-art { display: flex; align-items: flex-start; gap: var(--s4); }
+.sp-top p { margin-top: 0; }
+.vs-box.has-art, .sp-choice.has-art, .mp-member.has-art { position: relative; }
+.vs-box.has-art { padding-left: calc(var(--s3) * 2 + 66px); min-height: calc(66px + var(--s2) * 2); }
+.vs-box.has-art > .mon-art { position: absolute; left: var(--s3); top: var(--s2); }
+.sp-choice.has-art { padding-left: calc(var(--s3) * 2 + 66px); min-height: calc(66px + var(--s3) * 2); }
+.sp-choice.has-art > .mon-art { position: absolute; left: var(--s3); top: var(--s3); }
+.mp-member.has-art { padding-left: calc(var(--s4) + var(--s3) + 66px); min-height: calc(66px + var(--s3) * 2); }
+.mp-member.has-art > .mon-art { position: absolute; left: var(--s4); top: var(--s3); }
+#view-combat .unit.has-art .unit-btn { padding-left: calc(var(--s4) + var(--s3) + 66px); min-height: calc(66px + var(--s3) * 2); }
+#view-combat .unit.has-art .mon-art { position: absolute; left: var(--s4); top: var(--s3); }
+#view-combat .unit.down .mon-art { filter: grayscale(1); }
+#view-combat .fx-cards.compact .unit.has-art .unit-btn { padding-left: calc(var(--s3) * 2 + 34px); min-height: 0; }
+#view-combat .fx-cards.compact .unit.has-art .mon-art { width: 32px; height: 32px; left: var(--s3); top: var(--s2); image-rendering: auto; }
+#view-combat .fx-cards .unit.has-art .sub { flex-wrap: wrap; }   /* the picture takes width: the species and level go onto two lines rather than cut */
+#view-combat .fx-cards .unit.has-art .sub .ln { white-space: normal; }

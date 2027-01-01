@@ -165,6 +165,8 @@
     return Object.assign({}, n, {hp: {now: v.hp, max: v.max}, mp: Object.assign({}, n.mp, {now: typeof v.mp === 'number' ? v.mp : n.mp.now})});
   };
   WG.tag = (text, kind) => '<span class="tag' + (kind ? ' ' + kind : '') + '">' + esc(text) + '</span>';
+  // a monster's picture (the server's `art` address, "" when none is drawn): 64 x 64 pixel art, shown at a whole multiple so it stays crisp. The name is always beside it, so it is decorative
+  WG.art = (url, size, cls) => url ? '<img class="mon-art' + (cls ? ' ' + cls : '') + '" src="' + esc(url) + '" width="' + (size || 64) + '" height="' + (size || 64) + '" alt="" decoding="async">' : '';
   WG.empty = (title, hint) => '<div class="empty"><b>' + esc(title) + '</b>' + (hint ? '<span>' + esc(hint) + '</span>' : '') + '</div>';
 
   // Redraw a list without losing the keyboard's place: the focused control inside `box` is found again by its data-fkey.

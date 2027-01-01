@@ -147,7 +147,7 @@ def test_a_monster_with_two_stages_ranks_by_the_rating_of_the_stage_that_taught_
     world, hen = _monster(content, "chick", [("evil_chicken", "evil_chicken")])
     rows = {r["label"]: r for r in _wait_view(world, hen)["abilities"]}
     chick, evil = rows["Chick Peck"], rows["Evil Peck"]
-    assert chick["source"] == "species" and chick["from"] == "Chick" and chick["rank"] == "F" and chick["rank_order"] // 1000 == 1
+    assert chick["source"] == "species" and chick["from"] == "Mean Chick" and chick["rank"] == "F" and chick["rank_order"] // 1000 == 1
     assert evil["source"] == "species" and evil["from"] == "Evil Chicken" and evil["rank"] == "E" and evil["rank_order"] // 1000 == 2
     assert evil["rank_order"] > chick["rank_order"] and evil["learned_level"] is not None
 

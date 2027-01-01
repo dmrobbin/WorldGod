@@ -264,12 +264,12 @@ wild:
     drops:
       ember_dust: 1
   chick:
-    label: Chick
+    label: Mean chick
     line: chick
     stage: chick
     rating: F
     band: near
-    description: A hungry chick that has strayed from the yard.
+    description: A mean chick that has strayed from the yard.
     drops:
       feather: 1
   grub:

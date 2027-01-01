@@ -270,6 +270,31 @@ Most of the pieces exist, but they were built for CPU people working the economy
   - a labourer companion can join
 - A 100-day bar check on labour levelling pace and the market prices of gathered and crafted goods.
 
+## Monster names: no plain animals
+
+Every monster whose name is just an ordinary animal gets a monster's name, the way the Chick became the Mean chick (2026-12-31).
+
+- **Change the label only, and keep the id.** Saves, dungeon rooms, the wild table and the determinism pins all go by the id.
+- **Image files stay named by the stage id** (`art/monsters/<line>/<stage>.png`), so a rename doesn't break the art.
+
+**Names to change (new names are still to be picked):**
+- Grub
+- Monkey
+- Gorilla
+- the serpent line's Adder and Hatchling
+- the cat line's Kitten
+
+**To decide:** whether names that are an animal plus a word count:
+- Ant larva, Worker ant, Soldier ant, Scout ant
+- Giant worm, Giant grasshopper
+- Stalking cat, Great serpent
+
+**Each rename needs:**
+- the line label and stage label in `content/monsters.yaml`
+- the wild entry's label in `content/wild.yaml`
+- any dungeon boss or room text that names it
+- a test sweep for pinned names: cards and species names are title-cased ("Mean Chick")
+
 ## Dungeon traps: trapped chests (later)
 
 Trapped chests were considered for the treasure chest feature and deferred. A trapped chest would cost hit points to open, and a skilled party member could disarm it. Revisit once treasure chests are in and the trap rooms have been balanced.

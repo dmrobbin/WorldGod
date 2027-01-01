@@ -9,6 +9,7 @@ make_monster builds the character, cards says what the creation screen shows, sp
 from __future__ import annotations
 
 from . import monsters
+from .art import art_of, monster_art
 from .model import Event
 from .names import title_case, upfirst
 
@@ -259,7 +260,7 @@ def cards(content) -> dict:
         body = monsters.body_slots(content, line_id, first["id"])
         tree = tree_for(content, line_id, 0)
         out.append({"id": line_id, "label": _label(first.get("label", first["id"])), "line_label": line_label(content, line_id), "line_kind": kind_of_line(content, line_id), "description": line.get("description", ""),
-                    "stage": _label(first.get("label", first["id"])), "rating": first.get("rating", ""), "family": line.get("family", ""),
+                    "stage": _label(first.get("label", first["id"])), "rating": first.get("rating", ""), "family": line.get("family", ""), "art": monster_art(line_id, first["id"]),
                     "categories": [_label(c) for c in monsters.categories_of(content, line_id, first["id"])],
                     "strengths": [stat for stat, _ in ranked[:2]], "growth": stage_growth(content, line_id, first["id"]),
                     "slots": [{"id": s, "label": monsters.slot_label(content, s)} for s in body],
@@ -311,7 +312,7 @@ def summary(content, person) -> dict:
     stage = _stage_of(content, person)
     need = evolve_cost(content, person)
     return {"kind": "monster", "biomass": round(person.biomass, 1), "need": need, "line": person.monster_line, "line_label": line_label(content, person.monster_line), "stage": person.stage,
-            "stage_label": species_name(content, person), "rating": stage.get("rating", "")}
+            "stage_label": species_name(content, person), "rating": stage.get("rating", ""), "art": art_of(person)}
 
 
 def _choices(world, content, person) -> list[dict]:
@@ -327,7 +328,7 @@ def _choices(world, content, person) -> list[dict]:
     for line_id, sid in refs:
         entry = content.monsters[line_id]["stages"][monsters.stage_index(content.monsters[line_id], sid)]
         gaps = missing(content, person, entry, cycle)
-        out.append({"to": f"{line_id}/{sid}", "line": line_id, "stage": sid, "label": _label(entry.get("label", sid)), "rating": entry.get("rating", ""),
+        out.append({"to": f"{line_id}/{sid}", "line": line_id, "stage": sid, "label": _label(entry.get("label", sid)), "rating": entry.get("rating", ""), "art": monster_art(line_id, sid),
                     "branch": line_id != person.monster_line, "description": entry.get("description", ""),
                     "needs": needs_of(content, person, entry, cycle), "ready": not gaps, "missing": gaps,
                     "growth": {k: round(v, 2) for k, v in entry.get("growth", {}).items()}, "grants": skill_rows(content, entry)})
@@ -346,7 +347,7 @@ def species_view(world, content, person) -> dict:
     grades = monsters.person_growth_class(content, person).get("grades") or {}
     rates = content.config["character"]["grade_rate"]
     ranked = sorted(((s, (rates[g] if isinstance(g, str) else g)) for s, g in grades.items()), key=lambda kv: (-kv[1], kv[0]))
-    return {"name": person.name, "line": person.monster_line, "line_label": line_label(content, person.monster_line), "stage": person.stage, "stage_label": species_name(content, person),
+    return {"name": person.name, "line": person.monster_line, "line_label": line_label(content, person.monster_line), "stage": person.stage, "stage_label": species_name(content, person), "art": art_of(person),
             "rating": stage.get("rating", ""), "description": stage.get("description", "") or line.get("description", ""), "level": person.level, "rank": display_rank(content, person),
             "categories": [_label(c) for c in monsters.categories_of(content, person.monster_line, person.stage)],
             "strengths": [s for s, _ in ranked[:2]], "growth": {k: round(v, 2) for k, v in stage.get("growth", {}).items()},

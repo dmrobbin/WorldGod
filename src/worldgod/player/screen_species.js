@@ -22,7 +22,7 @@
 
   function choiceHtml(c) {
     const growth = Object.keys(c.growth || {}).map(k => k + ' +' + c.growth[k]).join(', ');
-    return '<li class="sp-choice' + (c.ready ? ' is-ready' : '') + '"><div class="sp-head"><b>' + esc(c.label) + '</b> <small class="muted">rank ' + esc(c.rating) +
+    return '<li class="sp-choice' + (c.ready ? ' is-ready' : '') + (c.art ? ' has-art' : '') + '">' + WG.art(c.art, 64) + '<div class="sp-head"><b>' + esc(c.label) + '</b> <small class="muted">rank ' + esc(c.rating) +
       (c.branch ? ' · a branch into another line' : '') + '</small> ' + (c.ready ? WG.tag('Ready', 'done') : WG.tag('Not ready', 'dim')) + '</div>' +
       (c.description ? '<p class="muted">' + esc(c.description) + '</p>' : '') +
       '<ul class="sp-needs" aria-label="What ' + esc(c.label) + ' needs">' + c.needs.map(need).join('') + '</ul>' +
@@ -42,8 +42,8 @@
       ['Bio-mass', String(d.biomass)], ['Evolutions so far', String(d.evolutions) + (d.rebirths ? ' · reborn ' + d.rebirths + 'x' : '')], ['Time at this stage', d.time_here]]
       .filter(f => f[1] !== '' && f[1] != null);
     box.innerHTML =
-      '<div class="window-body"><p><strong>' + esc(d.name) + '</strong>, ' + esc(d.stage_label) + ', level ' + esc(d.level) + '.</p>' +
-      (d.description ? '<p class="muted">' + esc(d.description) + '</p>' : '') +
+      '<div class="window-body"><div class="sp-top' + (d.art ? ' has-art' : '') + '">' + WG.art(d.art, 128) + '<div><p><strong>' + esc(d.name) + '</strong>, ' + esc(d.stage_label) + ', level ' + esc(d.level) + '.</p>' +
+      (d.description ? '<p class="muted">' + esc(d.description) + '</p>' : '') + '</div></div>' +
       '<dl class="facts" aria-label="Species">' + facts.map(f => '<dt>' + esc(f[0]) + '</dt><dd class="num">' + esc(f[1]) + '</dd>').join('') + '</dl></div>' +
       '<div class="window-body"><h3 class="cmd-group-t">Skills of this stage</h3>' +
       ((d.skills || []).length ? '<ul class="cc-abilities">' + d.skills.map(skillHtml).join('') + '</ul>' : '<p class="hint">This stage gives no skills of its own.</p>') + '</div>' +

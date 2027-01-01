@@ -66,10 +66,10 @@ def on_e(world, content, p):
 def test_the_floor_bar_shows_reached_floors_as_walkable_and_the_rest_as_locked(played):
     world, content, p = played
     v = view()
-    assert [f["state"] for f in v["floors"]] == ["here", "locked", "locked", "locked"] and v["deepest"] == 1
+    assert [f["state"] for f in v["floors"]] == ["here"] + ["locked"] * 5 and v["deepest"] == 1
     on_e(world, content, p)
     v = view()
-    assert [f["state"] for f in v["floors"]] == ["reached", "here", "locked", "locked"] and v["deepest"] == 2
+    assert [f["state"] for f in v["floors"]] == ["reached", "here"] + ["locked"] * 4 and v["deepest"] == 2
     f = v["floors"][0]
     assert f["eligible"] and f["beaten"] and f["walk"] == "30 min" and f["label"] == "Walk to the F rest area (30 min)"
     assert not v["floors"][2]["eligible"] and v["floors"][2]["reason"] == "you have not reached the D floor"
@@ -162,7 +162,7 @@ def test_a_record_from_before_walking_back_loads_on_its_deepest_floor(played, tm
     p.depths.pop("stash", None)
     assert depths.deepest_of(p.depths) == 2
     v = view()
-    assert v["rank"] == "D" and [f["state"] for f in v["floors"]] == ["reached", "reached", "here", "locked"] and v["floors"][0]["eligible"]
+    assert v["rank"] == "D" and [f["state"] for f in v["floors"]] == ["reached", "reached", "here"] + ["locked"] * 3 and v["floors"][0]["eligible"]
     monkeypatch.setattr(saves, "SAVES_DIR", tmp_path)
     saves.save(world, "eleven")
     loaded = saves.load("eleven", load_content(CONTENT_DIR)).world
@@ -176,8 +176,8 @@ def test_a_record_from_before_walking_back_loads_on_its_deepest_floor(played, tm
 
 def test_a_hunt_finds_one_foe_of_the_floors_rank_and_foe_level_at_its_own_pace(played):
     world, content, p = played
-    for rank, level, pace in (("F", 1, 0.4), ("E", 5, 0.8), ("D", 12, 0.8), ("C", 22, 0.8)):
-        p.depths["floor"] = "FEDC".index(rank)
+    for rank, level, pace in (("F", 1, 0.4), ("E", 5, 0.8), ("D", 12, 0.8), ("C", 22, 0.8), ("B", 35, 0.8), ("A", 50, 0.8)):
+        p.depths["floor"] = "FEDCBA".index(rank)
         assert depths.hunt_preview(world, content, p)["foes"] == 1
         seen = set()
         for beat in range(40):
@@ -188,7 +188,7 @@ def test_a_hunt_finds_one_foe_of_the_floors_rank_and_foe_level_at_its_own_pace(p
             seen.add(rep["stage"])
         assert len(seen) > 1   # the floor's themes give a choice of foes
     f = depths.hunt_preview(world, content, p)
-    assert f["rank"] == "C" and f["level"] == 22 and f["search"] == "2 h" and "break off" in f["flee"]
+    assert f["rank"] == "A" and f["level"] == 50 and f["search"] == "2 h" and "break off" in f["flee"]
 
 
 def test_the_hunt_card_says_what_a_hunt_is_before_it_is_chosen(played):

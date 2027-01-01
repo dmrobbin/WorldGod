@@ -1105,7 +1105,7 @@ ranks:                     # dungeon and adventurer ranks, from F (rookie) to A 
     A: 6.6
   clears_to_promote: 3     # an adventurer clears dungeons of their own rank this many times to move up one rank
 
-depths:                    # the Depths: four floors where a player's monster begins (depths.py, docs/LABYRINTHS.md)
+depths:                    # the Depths: six floors, F to A, where a player's monster begins (depths.py, docs/LABYRINTHS.md)
   floors:                  # by rank, in order. strength: how big the floor is (rooms and fights follow it, as for any dungeon: dungeons.base_rooms, rooms_per_strength); foe_level: the level its monsters are
                            # built at (the rank's rung on the ladder, monsters.player.rank_levels); warden: the stage that guards the way down (empty: the strongest stage of the rank by hit points times blow,
                            # or name one, "line/stage") and the level it is met at (one below the next rank's rung: the most a stage of the rank can be). pace: the floor's foes' hit points and blows as a share
@@ -1114,22 +1114,26 @@ depths:                    # the Depths: four floors where a player's monster be
     E: {strength: 1.5, foe_level: 5, pace: 1.0, warden_level: 11, warden: ""}
     D: {strength: 2.7, foe_level: 12, pace: 1.0, warden_level: 21, warden: ""}
     C: {strength: 4.0, foe_level: 22, pace: 1.0, warden_level: 34, warden: ""}
-  biomass_per_kill: {F: 0.5, E: 1.0, D: 2.0, C: 3.0}   # bio-mass a monster takes from each foe it beats on a floor, by the foe's rating (nothing underground feeds it)
+    B: {strength: 5.5, foe_level: 35, pace: 1.0, warden_level: 49, warden: ""}
+    A: {strength: 7.0, foe_level: 50, pace: 1.0, warden_level: 60, warden: ""}   # the last floor: no rung above A, so its warden is met ten levels up; beating it is the way out
+  biomass_per_kill: {F: 0.5, E: 1.0, D: 2.0, C: 3.0, B: 4.5, A: 6.0}   # bio-mass a monster takes from each foe it beats on a floor, by the foe's rating (nothing underground feeds it)
   walk_minutes: 30          # a walk between two rest areas, for each floor between them (a monster may go back to any floor it has reached)
   hunt:                     # a hunt from a rest area: one foe of the floor's rank at its foe level, less than a floor (no groups, no traps, no ramp)
-    pace: {F: 0.4, E: 0.8, D: 0.8, C: 0.8}   # the foe's hit points and blows as a share of what its stage has at its level, by floor (the floors' own pace is F 0.4, E/D/C 1.0)
+    pace: {F: 0.4, E: 0.8, D: 0.8, C: 0.8, B: 0.8, A: 0.8}   # the foe's hit points and blows as a share of what its stage has at its level, by floor (the floors' own pace is F 0.4, E to A 1.0)
   explore:                  # Explore, from a rest area (explore.py, docs/LABYRINTHS.md E2): a search that draws one result by the floor's odds. Some results are a choice, some a fight, some neither
     odds:                   # the weight of each result on each floor (a result with no weight, or one the rules keep out, is never drawn: the warden's marks once that floor's warden is beaten, the scouts off the C floor)
       F: {hunt: 30, wounded_giant: 5, baby: 8, titans: 5, den: 6, rival: 6, stalked: 6, ambushed: 6, clutch: 4, husk: 7, carcass: 6, swarm: 4, two_fighting: 4, marks: 4, scouts: 0, pool: 5, nothing: 8}
       E: {hunt: 28, wounded_giant: 5, baby: 7, titans: 5, den: 6, rival: 7, stalked: 6, ambushed: 7, clutch: 4, husk: 6, carcass: 6, swarm: 5, two_fighting: 4, marks: 4, scouts: 0, pool: 5, nothing: 7}
       D: {hunt: 26, wounded_giant: 6, baby: 6, titans: 5, den: 6, rival: 8, stalked: 7, ambushed: 8, clutch: 5, husk: 6, carcass: 6, swarm: 5, two_fighting: 4, marks: 4, scouts: 0, pool: 5, nothing: 6}
       C: {hunt: 24, wounded_giant: 6, baby: 5, titans: 5, den: 6, rival: 8, stalked: 7, ambushed: 8, clutch: 5, husk: 5, carcass: 6, swarm: 5, two_fighting: 4, marks: 4, scouts: 4, pool: 5, nothing: 5}
-    biomass_above: {B: 4.5, A: 6.0}   # what a giant of a rating above the floors' pays when it falls (the floors' own table stops at C)
+      B: {hunt: 24, wounded_giant: 6, baby: 5, titans: 5, den: 6, rival: 8, stalked: 7, ambushed: 8, clutch: 5, husk: 5, carcass: 6, swarm: 5, two_fighting: 4, marks: 4, scouts: 0, pool: 5, nothing: 5}
+      A: {hunt: 24, wounded_giant: 6, baby: 5, titans: 5, den: 6, rival: 8, stalked: 7, ambushed: 8, clutch: 5, husk: 5, carcass: 6, swarm: 5, two_fighting: 4, marks: 4, scouts: 0, pool: 5, nothing: 5}   # the A floor has no rating above it: its giants and titans are A stages, met above the floor's level
+    biomass_above: {B: 4.5, A: 6.0}   # what a giant of a rating above the floors' pays when it falls (on the A floor the giant is an A stage, so this is its table)
     scouts_on: [C]          # the floors the surface scouts may come down to
     fight_beats: 1          # a choice that ends in a fight starts it one beat later, as a hunt's search ends in one
     giant:                  # a wounded giant: a stage of the next rating up, hurt, with one status
-      level: {F: 3, E: 9, D: 17, C: 28}   # the level it is met at, by floor (between this floor's rung and the next rank's)
-      pace: {F: 0.5, E: 0.8, D: 0.8, C: 0.8}   # its hit points and blows as a share of what its stage has at that level (the floor's hunt pace, and a little less)
+      level: {F: 3, E: 9, D: 17, C: 28, B: 44, A: 62}   # the level it is met at, by floor (between this floor's rung and the next rank's)
+      pace: {F: 0.5, E: 0.8, D: 0.8, C: 0.8, B: 0.8, A: 0.8}   # its hit points and blows as a share of what its stage has at that level (the floor's hunt pace, and a little less)
       hp: 0.5               # the share of its hit points it has left
       allies: 4             # the creatures of the floor already at it that the player may join (they are in the fight, and the prize is shared with them)
       statuses:             # the one it suffers, drawn from these (turns, and for damage over time the share of its best hit points each turn takes)
@@ -1139,9 +1143,9 @@ depths:                    # the Depths: four floors where a player's monster be
         - {status: slow, turns: 6, amount: 0.3}
         - {status: weaken, turns: 5, amount: 0.3}
         - {status: vulnerable, turns: 6, amount: 0.25}
-    baby: {eat: {F: 1.0, E: 2.0, D: 4.0, C: 6.0}}   # the bio-mass a baby gives when it is eaten, by floor
+    baby: {eat: {F: 1.0, E: 2.0, D: 4.0, C: 6.0, B: 9.0, A: 12.0}}   # the bio-mass a baby gives when it is eaten, by floor
     titans: {share: 0.6}    # the experience of watching a clash: this share of what the stronger creature of the two would pay, at its level
-    den: {count: 3, sleep_turns: 2, extra_biomass: 0.5, food: {F: 1.5, E: 3.0, D: 6.0, C: 9.0}}   # sleeping foes (asleep, their turns lost, for the first turns), the share added to each one's bio-mass when the attack wins, and the free bio-mass of their hoard
+    den: {count: 3, sleep_turns: 2, extra_biomass: 0.5, food: {F: 1.5, E: 3.0, D: 6.0, C: 9.0, B: 13.5, A: 18.0}}   # sleeping foes (asleep, their turns lost, for the first turns), the share added to each one's bio-mass when the attack wins, and the free bio-mass of their hoard
     rival: {ambush_hp: 0.8}  # a rival met by ambush starts at this share of its hit points
     stalked: {lure_hp: 0.55} # the stalker that fought another monster first: its hit points when it reaches the player
     ambushed:               # what an ambush does to the monster at the start: one of these (a status, or hit points)
@@ -1149,10 +1153,10 @@ depths:                    # the Depths: four floors where a player's monster be
       - {status: slow, turns: 3, amount: 0.3}
       - {status: bleed, turns: 4, share: 0.05}
       - {hp: 0.7}
-    clutch: {dex_base: 0.35, dex_per_point: 0.03, dex_floor: 0.15, dex_cap: 0.9, dex_from: 8, egg_days: 2, smash: {F: 1.0, E: 2.0, D: 4.0, C: 6.0}}   # sneaking an egg is a roll: the base chance plus this much for each point of Dexterity over `dex_from` (kept between the floor and the cap); the days until the egg hatches; the bio-mass of a smashed egg
-    husk: {consume: {F: 0.75, E: 1.5, D: 3.0, C: 4.5}, poison_chance: 0.25, poison: {status: poison, turns: 3, share: 0.04}}   # bio-mass of a shed husk, the chance it leaves lingering poison, and the poison
-    carcass: {feed: {F: 1.0, E: 2.0, D: 4.0, C: 6.0}}
-    swarm: {count: [6, 8], levels_below: 4, pace_mult: {F: 0.3, E: 0.5, D: 0.5, C: 0.5}, biomass_share: 0.25}   # how many (all of one kind), how far below the floor's level they are (never below 1), their hit points and blows as a share of a lone foe's of that floor (a level 1 body cannot be 4 levels below: the F floor's are smaller still), and the share of a floor foe's bio-mass each gives
+    clutch: {dex_base: 0.35, dex_per_point: 0.03, dex_floor: 0.15, dex_cap: 0.9, dex_from: 8, egg_days: 2, smash: {F: 1.0, E: 2.0, D: 4.0, C: 6.0, B: 9.0, A: 12.0}}   # sneaking an egg is a roll: the base chance plus this much for each point of Dexterity over `dex_from` (kept between the floor and the cap); the days until the egg hatches; the bio-mass of a smashed egg
+    husk: {consume: {F: 0.75, E: 1.5, D: 3.0, C: 4.5, B: 6.75, A: 9.0}, poison_chance: 0.25, poison: {status: poison, turns: 3, share: 0.04}}   # bio-mass of a shed husk, the chance it leaves lingering poison, and the poison
+    carcass: {feed: {F: 1.0, E: 2.0, D: 4.0, C: 6.0, B: 9.0, A: 12.0}}
+    swarm: {count: [6, 8], levels_below: 4, pace_mult: {F: 0.3, E: 0.5, D: 0.5, C: 0.5, B: 0.5, A: 0.5}, biomass_share: 0.25}   # how many (all of one kind), how far below the floor's level they are (never below 1), their hit points and blows as a share of a lone foe's of that floor (a level 1 body cannot be 4 levels below: the F floor's are smaller still), and the share of a floor foe's bio-mass each gives
     two_fighting: {hp: 0.7}  # both of the creatures that were at each other start at this share of their hit points
     marks: {mark_over: [2, 3], study_damage: 0.10}   # how many foes a marked-over place draws, and the damage a studied warden's weakness adds in the next warden fight
     scouts: {biomass: 8.0, level_share: 1.0}   # the bio-mass of a human scout beaten from ambush, and its level as a share of the monster's own (1.0: a fight at the monster's own level)
@@ -1319,6 +1323,8 @@ depths:                    # the Depths: four floors where a player's monster be
       E: "A ledge above the tunnels, dry and quiet. The dark below smells of ant, slime and old bone."
       D: "A shelf of cold rock, scratched by claws that were not yours. The creatures below are stronger and they hunt in groups."
       C: "A vaulted alcove where the stone is warm from something deep below. You are close to the surface now, and everything between you and it is dangerous."
+      B: "A wide chamber where roots hang through cracks in the ceiling. Somewhere above, the surface. Down here, creatures that have never needed to hide from anything."
+      A: "A hall of black stone, still and cold, with a thin grey light falling from a shaft far above. This is the last floor. Whatever keeps it has been waiting a long time."
     evolve: "You are ready to change. I will not choose for you: pick the path, then each part your body will grow, and I will hold you through the whole of the day. What you take down here, you carry up with you."
     hunt: "I will find you one creature of this floor, alone and away from its kin. It will fight you fairly: nothing stands with it, and there are no traps. What it teaches you and feeds you, you keep. If the fight goes badly you may break off on your turn and come back here; nothing is lost."
     evolved: "You emerge from your slumber changed. You are no longer the creature that you were before."

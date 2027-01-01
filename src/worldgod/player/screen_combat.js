@@ -189,7 +189,7 @@
     $('fxOpenT').textContent = wild ? (e.where ? 'Something found you in ' + e.where : 'Something on the road') : e.where ? 'Fight in ' + e.where : 'Fight';
     $('fxScene').innerHTML = wild ? e.scene.map(t => '<p class="scene">' + esc(t) + '</p>').join('') : '';
     const named = f => { const same = e.fighters.filter(x => x.name === f.name && x.side === f.side); return same.length > 1 ? f.name + ' ' + String.fromCharCode(65 + same.indexOf(f)) : f.name; };
-    const box = f => '<li class="vs-box side-' + f.side + '"><span class="vs-name">' + esc(named(f)) + (f.key === ME ? ' <span class="tag">You</span>' : '') + '</span>' + (f.line ? '<span class="vs-line">' + esc(f.line) + '</span>' : '') +
+    const box = f => '<li class="vs-box side-' + f.side + (f.art ? ' has-art' : '') + '">' + WG.art(f.art, 64) + '<span class="vs-name">' + esc(named(f)) + (f.key === ME ? ' <span class="tag">You</span>' : '') + '</span>' + (f.line ? '<span class="vs-line">' + esc(f.line) + '</span>' : '') +
       '<span class="vs-meta">' + (f.rank ? '<span>Rank ' + esc(f.rank) + '</span>' : '') + (lvHtml(f) ? '<span>' + lvHtml(f) + '</span>' : '') + (f.far_above ? '<span>Far beyond you</span>' : '') + (f.row === 'back' ? '<span>Back row</span>' : '') + '</span>' +
       (f.side === 'foes' && f.look ? '<span class="vs-look">' + esc(look(f)) + '</span>' : '') +
       ((f.marks || []).length ? '<ul class="vs-marks" aria-label="Mutations">' + f.marks.map(m => '<li><b>' + esc(m.label) + '</b>' + (m.exclusive ? ' <em class="vs-excl">Exclusive</em>' : '') + (m.text ? ' <span>' + esc(m.text) + '</span>' : '') + '</li>').join('') + '</ul>' : '') + '</li>';
@@ -332,8 +332,8 @@
   function buildBox(f) {
     const foe = f.side === 'foes';
     const li = document.createElement('li');
-    li.className = 'unit side-' + f.side + ' enter'; li.dataset.key = f.key;
-    li.innerHTML = '<button type="button" class="unit-btn" data-key="' + esc(f.key) + '" data-pop="unit:' + esc(f.key) + '"><span class="top"><b></b><span class="tags"></span></span>' +
+    li.className = 'unit side-' + f.side + (f.art ? ' has-art' : '') + ' enter'; li.dataset.key = f.key;
+    li.innerHTML = '<button type="button" class="unit-btn" data-key="' + esc(f.key) + '" data-pop="unit:' + esc(f.key) + '">' + WG.art(f.art, 64) + '<span class="top"><b></b><span class="tags"></span></span>' +
       (foe ? '<span class="sub"><small class="ln"></small><span class="lv"></span></span><span class="seg c20 foe" role="meter" aria-valuemin="0" aria-valuemax="100"><span></span></span>' : '') +
       '<span class="float-layer" aria-hidden="true"></span>' +
       (foe ? '<span class="foe-lore" hidden></span><span class="foe-marks" hidden></span>' +
@@ -515,15 +515,15 @@
       F = {}; e.fighters.forEach(f => { F[f.key] = Object.assign({down: false, intent: null}, f, {status: f.status || [], calc0: f.calc}); });
       orderKeys = e.fighters.map(f => f.key); activeKey = null; acted = new Set();
       $('foeList').innerHTML = ''; $('sideList').innerHTML = '';
-      ['foes', 'party'].forEach(side => {   // two rows a side when anyone stands in the back: the front row first, each with its label (docs/EQUIPMENT_G11.md, 3.5)
+      ['foes', 'party'].forEach(side => {   // two rows a side when anyone stands in the back, each with its label (docs/EQUIPMENT_G11.md, 3.5). The front rows face each other across the middle: the foes' back row is on top, your back row at the bottom
         const list = $(side === 'foes' ? 'foeList' : 'sideList'), mine = e.fighters.filter(f => f.side === side);
         const back = mine.filter(f => f.row === 'back'), front = mine.filter(f => f.row !== 'back');
         list.classList.toggle('has-rows', back.length > 0);
         list.classList.toggle('compact', mine.length > COMPACT_ABOVE);   // a side of more than six is drawn small, so a party of ten and its foes stay on the page
         const label = t => { const li = document.createElement('li'); li.className = 'row-label'; li.textContent = t; return li; };
-        if (back.length) list.appendChild(label('Front row' + (front.length ? '' : ' (empty)')));
-        front.forEach(f => list.appendChild(buildBox(f)));
-        if (back.length) { list.appendChild(label('Back row')); back.forEach(f => list.appendChild(buildBox(f))); }
+        const frontRow = () => { if (back.length) list.appendChild(label('Front row' + (front.length ? '' : ' (empty)'))); front.forEach(f => list.appendChild(buildBox(f))); };
+        const backRow = () => { if (back.length) { list.appendChild(label('Back row')); back.forEach(f => list.appendChild(buildBox(f))); } };
+        if (side === 'foes') { backRow(); frontRow(); } else { frontRow(); backRow(); }
       });
       $('fxTitle').textContent = e.where ? 'Fight in ' + e.where : e.kind === 'wild' ? 'Fight on the road' : 'Fight';
       refreshAll(); renderStrip();

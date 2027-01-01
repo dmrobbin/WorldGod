@@ -16,7 +16,7 @@ from worldgod.content import validate_content   # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 CONTENT_DIR = ROOT / "content"
 PLAYER = "p1"
-RANKS = ["F", "E", "D", "C"]
+RANKS = ["F", "E", "D", "C", "B", "A"]
 
 
 @pytest.fixture

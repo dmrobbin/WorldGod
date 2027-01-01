@@ -49,17 +49,17 @@ def test_the_fall_screen_names_a_monster_by_its_species(content):
 
 
 def test_a_person_in_a_fight_carries_what_they_are_so_your_side_can_name_them(content):
-    """Bram reads "Pikeman", a chick reads "Chick": the fighter has a `kind`, and the lineup event sends it (U4)."""
+    """Bram reads "Pikeman", a chick reads "Mean Chick": the fighter has a `kind`, and the lineup event sends it (U4)."""
     import random
     from types import SimpleNamespace
     from worldgod.combat import combatant_of_monster, combatant_of_person, fight
     world, chick = _chick(content, "kind-fight")
     human = next(p for p in world.npcs.values() if getattr(p, "cls", "") == "pikeman" and not getattr(p, "monster_line", ""))
     mine, theirs = combatant_of_person(world, chick, "party"), combatant_of_person(world, human, "party")
-    assert mine.kind == mp.species_name(content, chick) == "Chick" and theirs.kind == "Pikeman"
+    assert mine.kind == mp.species_name(content, chick) == "Mean Chick" and theirs.kind == "Pikeman"
     live = {"log": [], "round": 0}
     foe = combatant_of_monster(SimpleNamespace(hp=8.0, attack=1.0, armour=0.0, speed=1.0, loot={}), "m0", "Spider")
     fight(content, random.Random(1), [mine, theirs], [foe], live=live)
     row = {f["key"]: f for f in live["events"][0]["fighters"]}
-    assert row[mine.key]["kind"] == "Chick" and row[theirs.key]["kind"] == "Pikeman"
+    assert row[mine.key]["kind"] == "Mean Chick" and row[theirs.key]["kind"] == "Pikeman"
     assert "kind" not in row["m0"]   # a wild creature or a room monster has none

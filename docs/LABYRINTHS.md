@@ -18,7 +18,7 @@ controlled by its player like any character.
 
 ### 1.2 The Depths
 
-- **Four floors: F, E, D and C.** Each floor holds a repeatable dungeon of that rank filled with the line monsters of that rank, **no chests**. The theme is rolled per day. Rooms
+- **Six floors: F, E, D, C, B and A** (four until 2026-12-31: see the log). Each floor holds a repeatable dungeon of that rank filled with the line monsters of that rank, **no chests**. The theme is rolled per day. Rooms
   cleared stay cleared until the next day, then the whole floor refills (a new layout). The player may leave mid-run to the floor's rest area at any time.
 - **A rest area on each floor** (a small placeholder place): go into the floor's dungeon, rest, evolve (when ready), challenge the warden.
 - **The warden** is the strongest stage of the floor's rank (a config list per rank, defaulting to the strongest by power), at the top level of the rank, with its exclusive parts. The rest
@@ -616,3 +616,5 @@ See `docs/MONSTERS_G12.md` section 17 for the rules, prices and code. In the Dep
 - **2026-12-24, S1 built (uncommitted, after T8c `3e73ebb`).** The Adder is easier to reach (docs/MONSTERS_G12.md section 19): a stage may ask a level below its rating's rung (the Adder asks 9, was 12), and a line's first stage may carry `start_stats` (the serpent Hatchling is born with DEX +2, CON +2, STR +1); the serpent stages' scales were re-fitted for the stronger foes.
 
 - **2026-12-29, G14 T42.** A goddess's trial (docs/TRIALS.md) is a one-floor labyrinth run: start, two fights, a camp (her rest), a sealed warden, played through `expedition.run` with `lab["prompts"]` (per-room title, note and option words) and `lab["room_wheres"]`, as instance kind `"trial"`.
+
+- **2026-12-31, B and A floors.** The Depths climb on past C: beating the C warden opens the B floor, and the monster emerges only after the A warden. The floors are `config depths.floors` B (foe level 35, warden at 49) and A (foe level 50, warden at 60; nothing sits above A, so its warden is met ten levels up), and every per-rank table under `depths` carries B and A on the same curve (bio-mass per kill 4.5 and 6.0, as `biomass_above` already paid). The floors' themes are the B and A labyrinth themes the Proving Halls already had, so there is no new monster content. Today the wardens are the Skeleton Lord (B) and the Abomination (A). Explore on B and A is as on C, with no surface scouts; on the A floor a giant or titan is an A stage, because there is no rating above. The emerge text is the last floor's. First-pass numbers, not balanced: done so that the later monster forms can be reached and tested in play.

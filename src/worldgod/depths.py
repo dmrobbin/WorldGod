@@ -463,7 +463,7 @@ def view(world, content, person) -> dict | None:
     order = ranks(content)
     if state.get("emerged"):
         return {"emerged": True, "told": bool(state.get("told")), "floors": [{"rank": r, "state": "beaten"} for r in order],
-                "text": _text(content, "C", "emerge"), "title": "You come out into the light"}
+                "text": _text(content, order[-1], "emerge"), "title": "You come out into the light"}
     refill(world, content, person)
     rank = rank_of(content, person)
     cfg = floor_cfg(content, rank)
@@ -525,7 +525,7 @@ def view(world, content, person) -> dict | None:
                    "report": state["report"] if state.get("report") and not state.get("report_told") and person.asleep_until < 0 else None,
                    "text": (f"You are ready to evolve into {', '.join(c['label'] for c in ready)}." if ready else
                             (f"To evolve: {'; '.join(species['choices'][0]['missing'])}." if species["choices"] and species["choices"][0]["missing"] else
-                             ("You are at the end of your line." if species["top"] else "Nothing to evolve into yet."))),
+                             ("Have you reached the pinnacle of your existance?" if species["top"] else "Nothing to evolve into yet."))),
                    "to": [c["to"] for c in ready]},
     }
 

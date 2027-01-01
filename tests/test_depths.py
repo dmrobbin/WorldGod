@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PAGE = ROOT / "src" / "worldgod" / "player"
 CONTENT_DIR = ROOT / "content"
 PLAYER = "p1"
-RANKS = ["F", "E", "D", "C"]
+RANKS = ["F", "E", "D", "C", "B", "A"]
 
 
 @pytest.fixture
@@ -135,7 +135,7 @@ def test_a_bad_depths_config_is_refused(content):
 
 
 def test_biomass_is_taken_per_foe_by_rank_as_the_flag_resolved(content):
-    assert content.config["depths"]["biomass_per_kill"] == {"F": 0.5, "E": 1.0, "D": 2.0, "C": 3.0}
+    assert content.config["depths"]["biomass_per_kill"] == {"F": 0.5, "E": 1.0, "D": 2.0, "C": 3.0, "B": 4.5, "A": 6.0}
 
 
 # --- the floors -------------------------------------------------------------------------------------------------------------------------------
@@ -193,7 +193,7 @@ def test_each_warden_is_the_strongest_stage_of_its_rank_at_the_top_level_of_the_
         best = max(depths._power(content, lid, i, w["level"]) for lid, line in content.monsters.items() for i, st in enumerate(line["stages"]) if st.get("rating") == rank)
         assert depths._power(content, w["line"], [s["id"] for s in content.monsters[w["line"]]["stages"]].index(w["stage"]), w["level"]) == best
         seen.add((w["line"], w["stage"]))
-    assert len(seen) == 4
+    assert len(seen) == len(RANKS)
 
 
 def test_a_warden_may_be_named_in_the_config(content):
@@ -407,15 +407,26 @@ def test_beating_a_warden_opens_the_next_floors_rest_area(played):
     assert p.depths["wardens"] == ["F"] and p.depths["floor"] == 1 and not p.depths["emerged"]
     v = session.player_view(PLAYER)["depths"]
     assert v["rank"] == "E" and v["rest"]["name"] == "The E rest area"
-    assert [f["state"] for f in v["floors"]] == ["reached", "here", "locked", "locked"] and [f["beaten"] for f in v["floors"]] == [True, False, False, False]
+    assert [f["state"] for f in v["floors"]] == ["reached", "here"] + ["locked"] * 4 and [f["beaten"] for f in v["floors"]] == [True] + [False] * 5
     assert p.depths["cleared"] == [] and not p.depths["floor_cleared"]
 
 
-def test_beating_the_c_warden_comes_out_to_the_surface_and_saves_once(played, monkeypatch):
+def test_beating_the_c_warden_goes_on_up_to_the_b_floor(played):
     world, content, p = played
     easy(content)
     p.depths.update(floor=3, wardens=["F", "E", "D"])
     strong(p, 40)
+    go("warden")
+    assert p.depths["wardens"] == ["F", "E", "D", "C"] and p.depths["floor"] == 4 and not p.depths["emerged"] and depths.is_below(p)
+    v = session.player_view(PLAYER)["depths"]
+    assert v["rank"] == "B" and v["rest"]["name"] == "The B rest area" and v["warden"]["leads_to"] == "The A floor"
+
+
+def test_beating_the_a_warden_comes_out_to_the_surface_and_saves_once(played, monkeypatch):
+    world, content, p = played
+    easy(content)
+    p.depths.update(floor=5, wardens=["F", "E", "D", "C", "B"])
+    strong(p, 60)
     saves = []
     real = session._autosave
     monkeypatch.setattr(session, "_autosave", lambda pid, why: (saves.append(why), real(pid, why))[1])

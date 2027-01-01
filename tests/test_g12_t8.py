@@ -60,7 +60,7 @@ def _evolve(world, content, person, ref):
         if plan["done"]:
             break
         # the first ordinary part: a stage's special part is fixed in its slot, and a later special of the same slot could not then be grown (T55)
-        picks.append(next((o for o in plan["options"] if not content.mutations[o["id"]].get("exclusive")), plan["options"][0])["id"])
+        picks.append(next(o for o in plan["options"] if not content.mutations[o["id"]].get("exclusive"))["id"])
     mp.evolve_now(world, content, person, to, picks, world.cycle)
     return person
 
@@ -166,7 +166,7 @@ def test_the_chick_and_the_grub_are_starters_and_the_later_stages_are_not(base):
     assert "chick" in starters and "grub" in starters
     assert "murder_pigeon" not in starters and "evil_chicken" not in starters
     cards = {c["id"]: c for c in mp.cards(base)["monsters"]}
-    assert cards["chick"]["stage"] == "Chick" and cards["chick"]["rating"] == "F" and "Beast" in cards["chick"]["categories"]
+    assert cards["chick"]["stage"] == "Mean Chick" and cards["chick"]["rating"] == "F" and "Beast" in cards["chick"]["categories"]
     assert cards["grub"]["stage"] == "Grub"
     ends = cards["chick"]["ends"]
     assert "Medusa (A)" in ends and "Abomination (A)" in ends and "Death Vulture (A)" in ends and "Basilisk (C)" not in ends
