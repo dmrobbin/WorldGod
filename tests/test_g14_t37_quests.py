@@ -587,5 +587,5 @@ def test_the_player_text_of_the_quests_says_attack_never_blow():
     words = " ".join(f"{s['name']} {s['text']}" for s in content.quests.values()) + " ".join(a.get("help", "") + a.get("verb", "") for k, a in content.actions.items() if k.startswith("quest_"))
     assert "blow" not in words.lower()
     assert 6 <= len(content.quests) <= 16 and {g["kind"] for s in content.quests.values() for g in s["goals"]} == {"kill", "clear", "deliver", "reach", "elite"}   # (elite: test_elite_hunt.py)
-    assert {s["rank"] for s in content.quests.values()} == {"F", "E"}
+    assert {s["rank"] for s in content.quests.values()} == {"F", "E", "D", "C", "B"}   # (D to B: the elite hunts)
     assert any(s.get("fail", {}).get("deadline_beats") and s.get("penalty", {}).get("deposit") for s in content.quests.values())
