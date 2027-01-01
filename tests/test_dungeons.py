@@ -131,6 +131,9 @@ def test_every_theme_monster_drops_something_priced_and_sits_in_the_band_of_the_
             assert m["loot"] and set(m["loot"]) <= set(prices), (mid, m["loot"])
             assert 8 <= m["hp"] <= 30 and 3 <= m["attack"] <= 8 and 0 <= m["armour"] <= 3 and 2 <= m["speed"] <= 9 and 5 <= m["xp"] <= 12, mid
         boss = theme["boss"]
+        if boss.get("line"):   # a boss built from a line's stage (T54: the cockatrice roost's Chimera): its stats, xp and loot are the stage's, at the dungeon's rank
+            assert any(st["id"] == boss["stage"] for st in content.monsters[boss["line"]]["stages"])
+            continue
         assert set(boss["loot"]) <= set(prices) and boss["loot"]
         assert 54 <= boss["hp"] <= 80 and 8 <= boss["attack"] <= 12 and 1 <= boss["armour"] <= 6 and 3 <= boss["speed"] <= 10 and 60 <= boss["xp"] <= 85, boss["label"]
 
@@ -139,4 +142,7 @@ def test_every_theme_makes_a_dungeon_with_its_own_boss_and_mutations(content):
     for tid, theme in _god_themes(content).items():
         d = generate(content, tid, 30.0, f"themes:{tid}", f"dungeon_{tid}", god="dungeon_god", created=0)
         assert d.rooms[-1].kind == "boss" and d.rooms[-1].label == theme["boss"]["label"] and d.theme == tid
+        if theme["boss"].get("line"):   # a stage-built boss has its stage's parts and draws no mutations
+            assert (d.rooms[-1].line, d.rooms[-1].stage) == (theme["boss"]["line"], theme["boss"]["stage"]) and d.rooms[-1].hp > 0
+            continue
         assert len(d.rooms[-1].mutations) >= 2

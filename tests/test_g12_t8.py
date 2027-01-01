@@ -79,7 +79,8 @@ def test_the_chick_leads_to_the_evil_chicken_and_the_evil_chicken_has_a_second_b
     assert base.monsters["chick"]["stages"][0]["branches"] == ["evil_chicken/evil_chicken"]
     chicken = base.monsters["evil_chicken"]["stages"][0]
     assert chicken["branches"] == ["murder_pigeon/murder_pigeon"], "the cockatrice stays the next stage; the pigeon is the branch"
-    assert [st["id"] for st in base.monsters["evil_chicken"]["stages"]] == ["evil_chicken", "cockatrice", "basilisk", "chimera"], "no old stage is lost"
+    assert [st["id"] for st in base.monsters["evil_chicken"]["stages"]] == ["evil_chicken", "cockatrice", "basilisk", "gorgon", "medusa"], "no old stage is lost but the Chimera, which moved to the manticore line (T54)"
+    assert [st["id"] for st in base.monsters["manticore"]["stages"]] == ["manticore", "chimera", "abomination"]
     assert chicken["cost"] == 1, "a stage a monster evolves into costs at least 1 bio-mass (B1)"
 
 
@@ -167,7 +168,7 @@ def test_the_chick_and_the_grub_are_starters_and_the_later_stages_are_not(base):
     assert cards["chick"]["stage"] == "Chick" and cards["chick"]["rating"] == "F" and "Beast" in cards["chick"]["categories"]
     assert cards["grub"]["stage"] == "Grub"
     ends = cards["chick"]["ends"]
-    assert "Chimera (B)" in ends and "Death Vulture (A)" in ends and "Basilisk (C)" not in ends
+    assert "Medusa (A)" in ends and "Abomination (A)" in ends and "Death Vulture (A)" in ends and "Basilisk (C)" not in ends
     assert {"Devil Hopper (C)", "Bully Worm (D)"} <= set(cards["grub"]["ends"])
     assert [a["label"] for a in cards["chick"]["abilities"]][0] in ("Fluff Up", "Chick Peck")
 
@@ -443,7 +444,7 @@ def test_the_dragon_line_is_four_stages_on_the_ladder_and_the_ancient_is_mythic(
 def test_the_adder_branches_into_the_baby_dragon_and_keeps_the_great_serpent(base):
     serpent = base.monsters["serpent_line"]["stages"]
     adder = next(s for s in serpent if s["id"] == "adder")
-    assert adder["branches"] == ["dragon/baby_dragon"]
+    assert adder["branches"] == ["dragon/baby_dragon", "evil_chicken/basilisk"]   # the second road into the Basilisk (T54)
     assert [s["id"] for s in serpent] == ["serpent_hatchling", "adder", "great_serpent", "wyrm"], "nothing of the serpent line is lost"
     assert RANK_ORDER.index(base.monsters["dragon"]["stages"][0]["rating"]) > RANK_ORDER.index(adder["rating"]), "a branch only goes up in rank"
 

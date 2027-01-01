@@ -22,7 +22,7 @@ STATS = ("STR", "DEX", "CON", "INT", "WIS", "CHA")
 KINDS = ("passive", "active")
 # The effect keys the engine reads (see skills.passive_total and combat.combatant_of_person).
 EFFECT_KEYS = {"strength", "attack", "defence", "per_ally", "rally", "craft", "recruit", "persuade", "ward",
-               "dodge", "crit_chance", "crit_damage", "yield", "provision"} | set(DAMAGE_TYPES)
+               "dodge", "crit_chance", "crit_damage", "yield", "provision", "max_hp"} | set(DAMAGE_TYPES)
 
 
 def derived_row(content, stage: dict, before: str = "front") -> str:
@@ -83,6 +83,17 @@ def categories_of(content, line_id: str, stage_id: str | None = None) -> list[st
     return found
 
 
+def families_of(content, line_id: str | None, stage_id: str | None = None) -> list[str]:
+    """The families a creature of this line is at this stage (`family` of the line, or the `families` of the latest stage up to this one that names any): the mutation pools it draws from
+    (T54: the Basilisk, the Gorgon and the Medusa are a bird and a serpent). The first is its main one. Empty for a line with no family."""
+    line = content.monsters.get(line_id or "") or {}
+    found = [line["family"]] if line.get("family") else []
+    if stage_id is not None:
+        for stage in line.get("stages", [])[:stage_index(line, stage_id) + 1]:
+            found = list(stage.get("families") or found)
+    return found
+
+
 def growth_class(content, cls: dict, line_id: str | None, stage_id: str | None = None) -> dict:
     """A class record whose stat grades are those of the monster's first category (config monsters.categories[...].grades), so the monster grows as what it
     is rather than on one shape for every line. With no line, or a category with no grades, the class as it was."""
@@ -117,13 +128,28 @@ def next_stage(content, person) -> dict | None:
     return line["stages"][i + 1] if 0 <= i < len(line["stages"]) - 1 else None
 
 
-def unmet(content, person, stage: dict, cycle: int) -> list[str]:
-    """What still stands between this monster and the stage. Empty means it can evolve now."""
-    req = stage.get("requires", {})
+def requirement_blocks(stage: dict) -> list[dict]:
+    """The ways into a stage, each as one requirement block (level, age, stats, skills). A stage with `requires_any` (T54: the Basilisk is reached from the Cockatrice or from the
+    Adder, the Abomination from the Gorgon or from the Chimera) is open to a monster that meets `requires` (what every road asks) and any one block of `requires_any`; each block
+    here is `requires` with that block's own stats and skills added to it. A stage without it has one block, its `requires`."""
+    base = stage.get("requires") or {}
+    any_of = stage.get("requires_any") or []
+    if not any_of:
+        return [dict(base)]
     out = []
-    cost = stage.get("cost", 0)
-    if person.biomass + 1e-9 < cost:
-        out.append(f"{cost:g} bio-mass (has {person.biomass:.1f})")
+    for block in any_of:
+        merged = {k: v for k, v in base.items() if k not in ("stats", "skills")}
+        for key in ("level", "age"):
+            if key in block:
+                merged[key] = max(merged.get(key, 0), block[key])
+        merged["stats"] = {**(base.get("stats") or {}), **(block.get("stats") or {})}
+        merged["skills"] = list(base.get("skills") or []) + [s for s in (block.get("skills") or []) if s not in (base.get("skills") or [])]
+        out.append(merged)
+    return out
+
+
+def _gaps(content, person, req: dict, cycle: int) -> list[str]:
+    out = []
     if "level" in req and person.level < req["level"]:
         out.append(f"level {req['level']}")
     for stat, minimum in req.get("stats", {}).items():
@@ -137,6 +163,39 @@ def unmet(content, person, stage: dict, cycle: int) -> list[str]:
         if waited < req["age"]:
             out.append(f"{req['age'] - waited} more cycles at this stage")
     return out
+
+
+def road_words(content, block: dict) -> str:
+    """One road of a stage's `requires_any` in words, for a page: "WIS above 11 and the skill Petrifying Gaze"."""
+    parts = [f"{stat} above {minimum:g}" for stat, minimum in (block.get("stats") or {}).items()]
+    parts += [f"the skill {content.skills[sid]['label'] if sid in content.skills else sid}" for sid in block.get("skills") or []]
+    return " and ".join(parts) or "nothing more"
+
+
+def roads_of(content, stage: dict) -> list[str]:
+    """The roads into a stage (`requires_any`) as words, one each; empty for a stage with one road."""
+    return [road_words(content, b) for b in stage.get("requires_any") or []]
+
+
+def road_met(person, block: dict) -> bool:
+    """Whether a monster has the stats and skills a road asks (its level and age are the stage's, not the road's)."""
+    return all(person.stats.get(stat, 0.0) > minimum for stat, minimum in (block.get("stats") or {}).items()) and all(sid in person.skills for sid in block.get("skills") or [])
+
+
+def requirement_for(content, person, stage: dict, cycle: int = 0) -> dict:
+    """The block of a stage's requirements a monster is nearest to meeting (the only one for most stages): the one with the fewest gaps, the earlier one on a tie."""
+    blocks = requirement_blocks(stage)
+    return min(blocks, key=lambda b: len(_gaps(content, person, b, cycle))) if len(blocks) > 1 else blocks[0]
+
+
+def unmet(content, person, stage: dict, cycle: int) -> list[str]:
+    """What still stands between this monster and the stage. Empty means it can evolve now. A stage with several roads (`requires_any`) lists the gaps of the road the monster is
+    nearest to."""
+    out = []
+    cost = stage.get("cost", 0)
+    if person.biomass + 1e-9 < cost:
+        out.append(f"{cost:g} bio-mass (has {person.biomass:.1f})")
+    return out + _gaps(content, person, requirement_for(content, person, stage, cycle), cycle)
 
 
 def teach_stage(person, stage: dict) -> None:
@@ -273,6 +332,8 @@ def slot_kind(slot: str) -> str:
 def slot_label(content, slot: str) -> str:
     """What a slot is called on a page: config monsters.slot_labels for its kind, with "Second", "Third" and so on before a numbered one (head_2 reads "Second head")."""
     labels = content.config.get("monsters", {}).get("slot_labels") or {}
+    if slot in labels:   # a numbered slot with a name of its own (T54b: the Medusa's forelimbs_2 reads "Arms")
+        return labels[slot]
     kind = slot_kind(slot)
     name = labels.get(kind, kind.replace("_", " ").capitalize())
     if kind == slot or is_graft(slot):
@@ -293,10 +354,12 @@ def category_slots(content, categories: list[str]) -> list[str]:
 
 
 def body_slots(content, line_id: str | None, stage_id: str | None = None) -> list[str]:
-    """The slots of a creature of a line before any part grants more: the line's own `slots`, else the union of its categories' at that stage, else the old six;
-    then the universal slots every body has (config monsters.universal_slots, where a general part goes)."""
+    """The slots of a creature of a line before any part grants more: the stage's own `slots` (T54b: the Medusa's body), else the line's own `slots`, else the union of its categories'
+    at that stage, else the old six; then the universal slots every body has (config monsters.universal_slots, where a general part goes). A numbered slot (forelimbs_2) is of
+    the kind of the one without the number, so it draws from the same parts."""
     line = content.monsters.get(line_id or "") or {}
-    base = list(line.get("slots") or ()) or (category_slots(content, categories_of(content, line_id, stage_id)) if line_id in content.monsters else []) or list(MUTATION_SLOTS)
+    own = next((list(s["slots"]) for s in line.get("stages", []) if s.get("id") == stage_id and s.get("slots")), None) if stage_id else None
+    base = own or list(line.get("slots") or ()) or (category_slots(content, categories_of(content, line_id, stage_id)) if line_id in content.monsters else []) or list(MUTATION_SLOTS)
     for slot in content.config.get("monsters", {}).get("universal_slots") or ():
         if slot not in base:
             base.append(slot)
@@ -362,17 +425,16 @@ def part_in_pool(content, person, spec: dict) -> bool:
     """Whether a creature's stage may grow this part by its pool: a general part, a category part of one of the stage's categories (and, when it names a family, of the line's
     family or of its own category's), or an exclusive part of exactly this stage. A part with no pool (an older one) is the line family's, as before."""
     line_id = getattr(person, "monster_line", "") or ""
-    line = content.monsters.get(line_id, {})
-    family = line.get("family")
+    families = families_of(content, line_id, getattr(person, "stage", None) or None) if line_id in content.monsters else []
     pool = spec.get("pool")
     if pool == "general":
         return True
     if pool == "category":
         cats = categories_of(content, line_id, getattr(person, "stage", None) or None) if line_id in content.monsters else []
-        return spec.get("category") in cats and spec.get("family") in (None, family, spec.get("category"))
+        return spec.get("category") in cats and spec.get("family") in (None, *families, spec.get("category"))
     if pool == "exclusive":
         return spec.get("exclusive") == f"{line_id}/{getattr(person, 'stage', '')}"
-    return family is None or spec.get("family", family) == family
+    return not families or spec.get("family", families[0]) in families
 
 
 def part_slot(content, person, mid: str) -> str | None:
@@ -446,7 +508,7 @@ def _pool_slots(content, spec: dict) -> set:
     kinds = {slot_kind(s) for s in mcfg.get("universal_slots") or ()} if spec.get("pool") == "general" else set()
     if spec.get("pool") == "category":
         kinds |= {slot_kind(s) for s in category_slots(content, [spec.get("category")])}
-        kinds |= {slot_kind(s) for ln in content.monsters.values() if ln.get("family") == spec.get("family") for s in ln.get("slots") or ()}
+        kinds |= {slot_kind(s) for ln in content.monsters.values() if spec.get("family") in {ln.get("family"), *(f for st in ln.get("stages", []) for f in st.get("families") or ())} for s in ln.get("slots") or ()}
     if spec.get("pool") == "exclusive":
         line_id, _, stage_id = str(spec.get("exclusive", "")).partition("/")
         if line_id in content.monsters:
@@ -469,6 +531,9 @@ def mutation_problems(content) -> list[str]:
     for lid, line in content.monsters.items():
         if "slots" in line and not (isinstance(line["slots"], list) and line["slots"]):
             out.append(f"monster line {lid}: slots must be a list")
+        for stage in line.get("stages") or []:
+            if "slots" in stage and not (isinstance(stage["slots"], list) and stage["slots"] and all(isinstance(s, str) for s in stage["slots"])):
+                out.append(f"monster line {lid}, stage {stage.get('id')}: slots must be a list of slot ids")
     for mid, spec in mutations.items():
         where = f"mutation {mid}"
         pool = spec.get("pool")
@@ -771,14 +836,20 @@ def problems(lines: dict, content) -> list[str]:
                 out.append(f"{where}: row must be front or back")
             if sum(1 for s in stage.get("skills", []) if s.get("signature")) > 1:
                 out.append(f"{where}: at most one skill may be the stage's signature")
-            for stat in list(req.get("stats", {})) + list(stage.get("growth", {})):
+            any_of = stage.get("requires_any")
+            if any_of is not None and not (isinstance(any_of, list) and len(any_of) >= 2 and all(isinstance(b, dict) and set(b) <= {"level", "age", "stats", "skills"} for b in any_of)):
+                out.append(f"{where}: requires_any must be a list of two or more blocks, each with only level, age, stats and skills")
+            if "families" in stage and not (isinstance(stage["families"], list) and stage["families"] and all(isinstance(f, str) for f in stage["families"])):
+                out.append(f"{where}: families must be a list of family names")
+            blocks = requirement_blocks(stage) if isinstance(any_of or [], list) and all(isinstance(b, dict) for b in (any_of or [])) else [req]
+            for stat in [s for b in blocks for s in b.get("stats", {})] + list(stage.get("growth", {})):
                 if stat not in STATS:
                     out.append(f"{where}: unknown stat {stat}")
             for ref in stage.get("branches", []):
                 target, _, sid = ref.partition("/")
                 if target not in lines or sid not in {s.get("id") for s in lines[target].get("stages", [])}:
                     out.append(f"{where}: branch {ref} names a stage that does not exist")
-            for sid in req.get("skills", []):
+            for sid in dict.fromkeys(s for b in blocks for s in b.get("skills", [])):
                 if sid not in content.skills and sid not in {s["id"] for st in stages for s in st.get("skills", [])}:
                     out.append(f"{where}: needs a skill that does not exist: {sid}")
             for skill in stage.get("skills", []):

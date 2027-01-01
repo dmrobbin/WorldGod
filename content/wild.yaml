@@ -94,6 +94,15 @@ wild:
     description: A bird of the hills whose glare leaves the foe weakened.
     drops:
       feather: 1
+  manticore:
+    label: Manticore
+    line: manticore
+    stage: manticore
+    rating: C
+    band: mid
+    description: A four-legged bird of the hills and badlands, with wings and a barbed tail that flicks poison and cinders.
+    drops:
+      feather: 1
   sabre_cat:
     label: Sabre cat
     line: cat_line
@@ -111,6 +120,16 @@ wild:
     band: far
     description: A serpent long enough to wrap a cart. Seen only far from the roads.
     drops:
+      fang: 1
+  gorgon:
+    label: Gorgon
+    line: evil_chicken
+    stage: gorgon
+    rating: B
+    band: far
+    description: A six-legged bird too heavy to fly, found only far from the roads. It stamps its prey flat.
+    drops:
+      feather: 1
       fang: 1
   storm_elemental:
     label: Storm elemental

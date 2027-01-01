@@ -858,6 +858,12 @@ def _reqs_text(req: dict) -> str:
     return "; ".join(parts) or "nothing beyond its bio-mass"
 
 
+def _roads_of(content, stage: dict) -> list[str]:
+    """The roads into a stage with more than one (`requires_any`), in words."""
+    from .monsters import roads_of
+    return roads_of(content, stage)
+
+
 def _monster_skill_html(content, sid: str, prefix: str) -> str:
     s = content.skills[sid]
     kind = s.get("kind", "")
@@ -895,11 +901,11 @@ def _line_body_html(content, line_id: str) -> str:
         for c in categories_of(content, line_id, st["id"]):
             if c not in cats:
                 cats.append(c)
-    family = line.get("family")
+    families = list(dict.fromkeys([line["family"]] * bool(line.get("family")) + [f for st in line.get("stages", []) for f in st.get("families") or ()]))
     general = [m for m, s in content.mutations.items() if s.get("pool") == "general"]
     granted = {slot_kind(s["grants_slot"]) for s in content.mutations.values() if s.get("grants_slot")}
     fits = {slot_kind(s) for s in slots} | granted   # a part with no slot on this body is not listed
-    mine = [m for m, s in content.mutations.items() if s.get("pool") == "category" and s.get("category") in cats and s.get("family") in (None, family, s.get("category"))
+    mine = [m for m, s in content.mutations.items() if s.get("pool") == "category" and s.get("category") in cats and s.get("family") in (None, *families, s.get("category"))
             and slot_kind(s["slot"]) in fits]
     own = [m for m, s in content.mutations.items() if s.get("pool") == "exclusive" and str(s.get("exclusive", "")).startswith(line_id + "/")]
     def block(title, ids):
@@ -925,8 +931,8 @@ def _monster_line_page(content, line_id: str) -> str:
             f"<section><h2>{i}. {e(st.get('label', st['id']))} <span class='pill'>rating {e(rating)}</span></h2>"
             f"<dl><dt>Bio-mass cost</dt><dd>{e(st.get('cost', 0))}</dd>"
             f"<dt>Essence</dt><dd>{e(st.get('essence', 0))}</dd>"
-            f"<dt>Needs to evolve in</dt><dd>{e(_reqs_text(st.get('requires', {})))}</dd>"
-            f"<dt>Skills known first</dt><dd>{e(', '.join(st.get('requires', {}).get('skills', [])) or 'none')}</dd>"
+            f"<dt>Needs to evolve in</dt><dd>{e(_reqs_text(st.get('requires', {})))}{e('; either ' + ', or '.join(_roads_of(content, st))) if st.get('requires_any') else ''}</dd>"
+            f"<dt>Skills known first</dt><dd>{e(', '.join(dict.fromkeys([*st.get('requires', {}).get('skills', []), *(s for b in st.get('requires_any') or [] for s in b.get('skills', []))])) or 'none')}</dd>"
             f"<dt>Growth once reached</dt><dd>{e(growth)}</dd></dl>"
             f"{branch_html}<p class='muted'>Skills learned here:</p><ul>{skill_list}</ul></section>")
     body = (f"<section><p>{e(line.get('description', ''))}</p>"

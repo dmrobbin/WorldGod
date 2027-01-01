@@ -3268,7 +3268,7 @@ cockatrice_peck:
   target: hostile_in_region
 stone_gaze:
   label: used stoning gaze on {target}
-  description: "Hits all enemies with a psychic hex. Each target is rooted for 1 turn. Costs 9 mana."
+  description: "Hits one enemy with a psychic hex. The target is petrified for 1 turn. Costs 7 mana."
   tags:
   - hunt
   gains:
@@ -3277,9 +3277,9 @@ stone_gaze:
   risk: 0.3
   requires:
     skill: stone_gaze
-    mp: 9
+    mp: 7
   effects:
-    spend_mp: 9
+    spend_mp: 7
   target: hostile_in_region
 venom_gaze:
   label: used basilisk bite on {target}
@@ -9055,4 +9055,241 @@ devouring_dark:
   effects:
     spend_mp: 6
     ability_hit: devouring_dark
+  target: hostile_in_region
+barbed_tail:
+  label: used barbed tail on {target}
+  description: "Hits one enemy for piercing damage based on 1.4x Dexterity. The target takes 3 poison damage a turn for 3 turns. Repeat doses add up. Costs 4 mana."
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: barbed_tail
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: barbed_tail
+  target: hostile_in_region
+cinder_spit:
+  label: used cinder spit on {target}
+  description: "Hits one enemy for fire damage based on 1.2x Strength. The target burns for 2 damage a turn for 2 turns. Repeat burns add up. Costs 4 mana."
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: cinder_spit
+    mp: 4
+  effects:
+    spend_mp: 4
+    ability_hit: cinder_spit
+  target: hostile_in_region
+tail_lash:
+  label: used tail lash on {target}
+  description: "Hits all enemies for piercing damage based on 0.6x Dexterity. Each target takes 1 poison damage a turn for 2 turns. Repeat doses add up. Costs 7 mana."
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: tail_lash
+    mp: 7
+  effects:
+    spend_mp: 7
+    ability_hit: tail_lash
+  target: hostile_in_region
+stone_shod_stomp:
+  label: used stone-shod stomp on {target}
+  description: "Hits one enemy for bludgeoning damage based on 1.5x Strength. The target is rooted for 2 turns. Costs 5 mana."
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: stone_shod_stomp
+    mp: 5
+  effects:
+    spend_mp: 5
+    ability_hit: stone_shod_stomp
+  target: hostile_in_region
+trample:
+  label: used trample on {target}
+  description: "Hits all enemies for bludgeoning damage based on 0.8x Strength. Each target is staggered for 1 turn. Costs 8 mana."
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: trample
+    mp: 8
+  effects:
+    spend_mp: 8
+    ability_hit: trample
+  target: hostile_in_region
+crushing_beak:
+  label: used crushing beak on {target}
+  description: "Hits one enemy for piercing damage based on 1.7x Strength. The target's armour is 20% lower for 2 turns. Costs 5 mana."
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: crushing_beak
+    mp: 5
+  effects:
+    spend_mp: 5
+    ability_hit: crushing_beak
+  target: hostile_in_region
+gaze_of_stone:
+  label: used gaze of stone on {target}
+  description: "Hits two enemies with a psychic hex. Each target is petrified for 2 turns. Costs 10 mana."
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: gaze_of_stone
+    mp: 10
+  effects:
+    spend_mp: 10
+  target: hostile_in_region
+serpent_hair:
+  label: used serpent hair on {target}
+  description: "Hits all enemies for poison damage based on 0.9x Dexterity. Each target takes 3 poison damage a turn for 3 turns. Repeat doses add up. Costs 10 mana."
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: serpent_hair
+    mp: 10
+  effects:
+    spend_mp: 10
+    ability_hit: serpent_hair
+  target: hostile_in_region
+venom_kiss:
+  label: used venom kiss on {target}
+  description: "Hits one enemy for piercing damage based on 2x Dexterity. The target takes 4 poison damage a turn for 3 turns. Repeat doses add up. Costs 6 mana."
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: venom_kiss
+    mp: 6
+  effects:
+    spend_mp: 6
+    ability_hit: venom_kiss
+  target: hostile_in_region
+petrifying_glance:
+  label: used petrifying glance on {target}
+  description: "Hits three enemies with a psychic hex. Each target is petrified for 1 turn. Costs 12 mana."
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: petrifying_glance
+    mp: 12
+  effects:
+    spend_mp: 12
+  target: hostile_in_region
+medusas_regard:
+  label: used medusa's regard on {target}
+  description: "Hits all enemies with a psychic hex. Each target is petrified for 1 turn. Costs 18 mana."
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: medusas_regard
+    mp: 18
+  effects:
+    spend_mp: 18
+  target: hostile_in_region
+fivefold_breath:
+  label: used fivefold breath on {target}
+  description: "Hits all enemies for fire damage based on 1x Strength. Each target burns for 3 damage a turn for 2 turns and takes 2 poison damage a turn for 2 turns. Repeat burns and doses add up. Costs 12 mana."
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: fivefold_breath
+    mp: 12
+  effects:
+    spend_mp: 12
+    ability_hit: fivefold_breath
+  target: hostile_in_region
+dreadful_chorus:
+  label: used dreadful chorus on {target}
+  description: "Hits all enemies for force damage based on 0.8x Strength. Each target is afraid for 2 turns. Costs 9 mana."
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: dreadful_chorus
+    mp: 9
+  effects:
+    spend_mp: 9
+    ability_hit: dreadful_chorus
+  target: hostile_in_region
+wingstorm:
+  label: used wingstorm on {target}
+  description: "Hits all enemies for bludgeoning damage based on 0.8x Dexterity. Each target is staggered for 1 turn. Costs 8 mana."
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: wingstorm
+    mp: 8
+  effects:
+    spend_mp: 8
+    ability_hit: wingstorm
+  target: hostile_in_region
+many_maws:
+  label: used many maws on {target}
+  description: "Hits one enemy for piercing damage based on 2.2x Strength. The target bleeds for 4 damage a turn for 3 turns. Costs 6 mana."
+  tags:
+  - hunt
+  gains:
+    power: 0.6
+    knowledge: 0.3
+  risk: 0.3
+  requires:
+    skill: many_maws
+    mp: 6
+  effects:
+    spend_mp: 6
+    ability_hit: many_maws
   target: hostile_in_region

@@ -13,7 +13,7 @@ from worldgod.content import _flatten_skills, load_content
 from worldgod.combat import ability_delivery
 
 ROOT = Path(__file__).resolve().parents[1]
-SIGNATURE_STATUSES = {"burn", "fear", "slow", "root", "blind", "silence", "charm", "mark", "taunt", "guard", "bleed", "poison", "haste", "shield", "regenerate"}
+SIGNATURE_STATUSES = {"burn", "fear", "slow", "root", "blind", "silence", "charm", "mark", "taunt", "guard", "bleed", "poison", "haste", "shield", "regenerate", "petrify", "stagger"}
 
 
 @pytest.fixture(scope="module")
@@ -145,7 +145,7 @@ def test_a_spitter_is_back_and_a_guardian_is_front_and_breath_stands_back(base):
         stage = next(s for s in base.monsters[line]["stages"] if s["id"] == sid)
         return monsters.stage_row(base, base.monsters[line], stage)
     assert row("marrow_brood", "spitter") == "back" and row("marrow_brood", "guardian") == "front"
-    assert row("evil_chicken", "chimera") == "back" and row("serpent_line", "wyrm") == "back"   # breath
+    assert row("manticore", "chimera") == "back" and row("serpent_line", "wyrm") == "back"   # breath
     assert row("elemental_line", "wisp") == "back" and row("spinner_brood", "web_matriarch") == "back"
     assert row("burrower_brood", "rockjaw") == "front" and row("marrow_brood", "queens_guard") == "front"
 
@@ -240,8 +240,12 @@ def test_a_summon_naming_a_missing_stage_is_a_content_problem(content):
 def test_growth_stays_small_and_the_stages_keep_their_gates(base):
     for lid, i, st in stages(base):
         assert all(1 <= v <= 4 for v in (st.get("growth") or {}).values())
-        for sid in (st.get("requires") or {}).get("skills", []):
-            assert sid in {sk["id"] for sk in base.monsters[lid]["stages"][i - 1]["skills"]}, f"{lid}/{st['id']} needs {sid}"
+        before = [base.monsters[lid]["stages"][i - 1]] if i else []   # the stage before it on its line, and any stage of another line that branches into it (T54: a road into a stage)
+        before += [s for other in base.monsters.values() for s in other["stages"] if f"{lid}/{st['id']}" in (s.get("branches") or [])]
+        known = {sk["id"] for s in before for sk in s["skills"]}
+        for block in monsters.requirement_blocks(st):
+            for sid in block.get("skills", []):
+                assert sid in known, f"{lid}/{st['id']} needs {sid}"
 
 
 def test_the_four_big_slimes_have_a_hitting_skill_that_uses_their_weight(base):

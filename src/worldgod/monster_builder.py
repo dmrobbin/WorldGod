@@ -13,7 +13,7 @@ from .character import advance, initialise, xp_to_reach
 from .combat import combatant_of_person
 from .content import build_world
 from .model import NPC
-from .monsters import (_grow_one_mutation, is_graft, mark_of, part_options, part_slot, slot_label, slots_of, branch, branch_entry, can_rebirth, evolve, line_of,
+from .monsters import (road_met, roads_of, _grow_one_mutation, is_graft, mark_of, part_options, part_slot, slot_label, slots_of, branch, branch_entry, can_rebirth, evolve, line_of,
                        next_stage, refresh_name, rebirth, stage_index, start_line, unmet)
 from .codex import _effect_text
 from .skills import learn, update_passives
@@ -106,6 +106,9 @@ class MonsterBuilder:
             needs.append({"text": f"{stat} above {minimum}"})
         for sid in req.get("skills", []):
             needs.append({"text": f"The skill {content.skills[sid]['label'] if sid in content.skills else sid}"})
+        roads = roads_of(content, stage)
+        if roads:
+            needs.append({"text": "Either " + ", or ".join(roads)})
         skills = []
         for sk in stage.get("skills", []):
             spec = content.skills.get(sk["id"], {})
@@ -133,6 +136,9 @@ class MonsterBuilder:
             needs.append(f"{stat} {minimum}+")
         for sid in req.get("skills", []):
             needs.append(f"Skill: {content.skills[sid]['label'] if sid in content.skills else sid}")
+        roads = roads_of(content, stage)
+        if roads:
+            needs.append("Either " + ", or ".join(roads))
         node = {"line": line_id, "stage": stage["id"], "label": _label(stage.get("label", stage["id"])),
                 "rating": stage.get("rating"), "needs": needs, "top": index == len(line["stages"]) - 1,
                 "key": f"{line_id}/{stage['id']}", "info": MonsterBuilder._stage_info(content, line_id, index),
@@ -179,6 +185,9 @@ class MonsterBuilder:
         for sid in req.get("skills", []):
             label = self.content.skills[sid]["label"] if sid in self.content.skills else sid
             needs.append({"text": f"The skill {label}", "met": sid in m.skills})
+        roads = roads_of(self.content, entry)
+        if roads:
+            needs.append({"text": "Either " + ", or ".join(roads), "met": any(road_met(m, b) for b in entry["requires_any"])})
         grants = []
         for sk in entry.get("skills", []):
             spec = self.content.skills.get(sk["id"], {})

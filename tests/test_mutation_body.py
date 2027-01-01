@@ -50,7 +50,7 @@ def test_each_slot_of_the_view_lists_what_it_could_grow_by_the_engines_own_rules
 
 
 def test_a_full_slot_offers_an_exclusive_part_as_a_replacement(make):
-    world, content, p = make("evil_chicken", "chimera", CHICKEN)
+    world, content, p = make("manticore", "chimera", CHICKEN)
     head = next(s for s in mp.mutations_view(world, content, p)["slots"] if s["slot"] == "head")
     horns = next(r for r in head["options"] if r["id"] == "goat_horns")
     assert horns["exclusive"] and head["part"]["id"] == "hooked_beak"   # the part held there is what it would replace
@@ -66,8 +66,8 @@ def test_the_totals_add_up_the_passive_parts_and_word_the_triggered_ones(make):
 
 
 def test_the_plan_body_marks_each_pick_new_improved_or_replaced_and_changes_nothing(make):
-    world, content, p = make("evil_chicken", "basilisk", CHICKEN)
-    to = "evil_chicken/chimera"
+    world, content, p = make("manticore", "manticore", CHICKEN)
+    to = "manticore/chimera"
     before = dict(p.mutations)
     empty = mp.evolution_plan(world, content, p, to, [])["body"]
     assert empty["category"] == "beast" and all(s["pick"] is None for s in empty["slots"]) and empty["grafts"] == []
@@ -85,8 +85,8 @@ def test_the_plan_body_marks_each_pick_new_improved_or_replaced_and_changes_noth
 
 
 def test_a_part_improved_in_the_same_evolution_keeps_the_mark_of_the_pick_before_it(make):
-    world, content, p = make("evil_chicken", "basilisk", CHICKEN)
-    plan = mp.evolution_plan(world, content, p, "evil_chicken/chimera", ["strong_haunches", "driving_haunches"])
+    world, content, p = make("manticore", "manticore", CHICKEN)
+    plan = mp.evolution_plan(world, content, p, "manticore/chimera", ["strong_haunches", "driving_haunches"])
     pick = next(s for s in plan["body"]["slots"] if s["slot"] == "hindlimbs")["pick"]
     assert pick["id"] == "driving_haunches" and pick["kind"] == "new"   # an empty slot that ends up with the better part is still a new part
 
@@ -103,14 +103,14 @@ def test_a_graft_pick_is_listed_apart_and_opens_a_slot_on_the_body(make):
 
 
 def test_the_plan_body_and_the_window_say_what_the_plate_shows(make):
-    world, content, p = make("evil_chicken", "basilisk", CHICKEN)
+    world, content, p = make("manticore", "manticore", CHICKEN)
     v = mp.mutations_view(world, content, p)
-    assert v["rating"] == "C" and v["stage_label"] == "Basilisk" and v["category_label"] == "Beast" and v["totals"]
-    body = mp.evolution_plan(world, content, p, "evil_chicken/chimera", ["goat_horns"])["body"]
+    assert v["rating"] == "C" and v["stage_label"] == "Manticore" and v["category_label"] == "Beast" and v["totals"]
+    body = mp.evolution_plan(world, content, p, "manticore/chimera", ["goat_horns"])["body"]
     assert body["rating"] == "B" and body["name"] == "Chimera" and body["category_label"] == "Beast"   # the stage the monster becomes, not the one it is
-    assert body["totals"] == mp.part_totals(content, mp._plan_walk(world, content, p, "evil_chicken/chimera", ["goat_horns"])["sim"], False)
+    assert body["totals"] == mp.part_totals(content, mp._plan_walk(world, content, p, "manticore/chimera", ["goat_horns"])["sim"], False)
     assert not any(t.startswith(("On hit", "When struck", "At the start")) for t in body["totals"])
-    assert mp.evolution_plan(world, content, p, "evil_chicken/chimera", [])["body"]["totals"] != body["totals"]   # the picks change what the parts add up to
+    assert mp.evolution_plan(world, content, p, "manticore/chimera", [])["body"]["totals"] != body["totals"]   # the picks change what the parts add up to
 
 
 def test_the_window_and_the_evolve_screens_draw_the_one_frame_with_no_creature_drawn():

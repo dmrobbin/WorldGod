@@ -1358,17 +1358,17 @@ abilities:
       turns: 2
       amount: 2
   stone_gaze:
-    description: "Hits all enemies with a psychic hex. Each target is rooted for 1 turn. Costs 9 mana."
+    description: "Hits one enemy with a psychic hex. The target is petrified for 1 turn. Costs 7 mana."
     label: Stoning Gaze
     kind: debuff
     type: psychic
     stat: WIS
     scale: 1.5
-    target: all_enemies
-    mp: 9
+    target: one_enemy
+    mp: 7
     delivery: ranged
     effects:
-    - status: root
+    - status: petrify
       turns: 1
       amount: 1
   basilisk_bite:
@@ -5821,3 +5821,211 @@ abilities:
     - status: vulnerable
       turns: 2
       amount: 0.2
+  barbed_tail:
+    description: "Hits one enemy for piercing damage based on 1.4x Dexterity. The target takes 3 poison damage a turn for 3 turns. Repeat doses add up. Costs 4 mana."
+    label: Barbed Tail
+    kind: damage
+    type: piercing
+    stat: DEX
+    scale: 1.4
+    target: one_enemy
+    mp: 4
+    effects:
+    - status: poison
+      turns: 3
+      amount: 3
+  cinder_spit:
+    description: "Hits one enemy for fire damage based on 1.2x Strength. The target burns for 2 damage a turn for 2 turns. Repeat burns add up. Costs 4 mana."
+    label: Cinder Spit
+    kind: damage
+    type: fire
+    stat: STR
+    scale: 1.2
+    target: one_enemy
+    mp: 4
+    delivery: ranged
+    effects:
+    - status: burn
+      turns: 2
+      amount: 2
+  tail_lash:
+    description: "Hits all enemies for piercing damage based on 0.6x Dexterity. Each target takes 1 poison damage a turn for 2 turns. Repeat doses add up. Costs 7 mana."
+    label: Tail Lash
+    kind: damage
+    type: piercing
+    stat: DEX
+    scale: 0.6
+    target: all_enemies
+    mp: 7
+    effects:
+    - status: poison
+      turns: 2
+      amount: 1
+  stone_shod_stomp:
+    description: "Hits one enemy for bludgeoning damage based on 1.5x Strength. The target is rooted for 2 turns. Costs 5 mana."
+    label: Stone-Shod Stomp
+    kind: damage
+    type: bludgeoning
+    stat: STR
+    scale: 1.5
+    target: one_enemy
+    mp: 5
+    effects:
+    - status: root
+      turns: 2
+      amount: 1
+  trample:
+    description: "Hits all enemies for bludgeoning damage based on 0.8x Strength. Each target is staggered for 1 turn. Costs 8 mana."
+    label: Trample
+    kind: damage
+    type: bludgeoning
+    stat: STR
+    scale: 0.8
+    target: all_enemies
+    mp: 8
+    effects:
+    - status: stagger
+      turns: 1
+      amount: 1
+  crushing_beak:
+    description: "Hits one enemy for piercing damage based on 1.7x Strength. The target's armour is 20% lower for 2 turns. Costs 5 mana."
+    label: Crushing Beak
+    kind: damage
+    type: piercing
+    stat: STR
+    scale: 1.7
+    target: one_enemy
+    mp: 5
+    effects:
+    - status: armour_down
+      turns: 2
+      amount: 0.2
+  gaze_of_stone:
+    description: "Hits two enemies with a psychic hex. Each target is petrified for 2 turns. Costs 10 mana."
+    label: Gaze of Stone
+    kind: debuff
+    type: psychic
+    stat: WIS
+    scale: 1.5
+    target: all_enemies
+    mp: 10
+    targets: 2
+    delivery: ranged
+    effects:
+    - status: petrify
+      turns: 2
+      amount: 1
+  serpent_hair:
+    description: "Hits all enemies for poison damage based on 0.9x Dexterity. Each target takes 3 poison damage a turn for 3 turns. Repeat doses add up. Costs 10 mana."
+    label: Serpent Hair
+    kind: damage
+    type: poison
+    stat: DEX
+    scale: 0.9
+    target: all_enemies
+    mp: 10
+    delivery: ranged
+    effects:
+    - status: poison
+      turns: 3
+      amount: 3
+  venom_kiss:
+    description: "Hits one enemy for piercing damage based on 2x Dexterity. The target takes 4 poison damage a turn for 3 turns. Repeat doses add up. Costs 6 mana."
+    label: Venom Kiss
+    kind: damage
+    type: piercing
+    stat: DEX
+    scale: 2
+    target: one_enemy
+    mp: 6
+    effects:
+    - status: poison
+      turns: 3
+      amount: 4
+  petrifying_glance:
+    description: "Hits three enemies with a psychic hex. Each target is petrified for 1 turn. Costs 12 mana."
+    label: Petrifying Glance
+    kind: debuff
+    type: psychic
+    stat: WIS
+    scale: 1.5
+    target: all_enemies
+    mp: 12
+    targets: 3
+    delivery: ranged
+    effects:
+    - status: petrify
+      turns: 1
+      amount: 1
+  medusas_regard:
+    description: "Hits all enemies with a psychic hex. Each target is petrified for 1 turn. Costs 18 mana."
+    label: "Medusa's Regard"
+    kind: debuff
+    type: psychic
+    stat: WIS
+    scale: 1.5
+    target: all_enemies
+    mp: 18
+    delivery: ranged
+    effects:
+    - status: petrify
+      turns: 1
+      amount: 1
+  fivefold_breath:
+    description: "Hits all enemies for fire damage based on 1x Strength. Each target burns for 3 damage a turn for 2 turns and takes 2 poison damage a turn for 2 turns. Repeat burns and doses add up. Costs 12 mana."
+    label: Fivefold Breath
+    kind: damage
+    type: fire
+    stat: STR
+    scale: 1
+    target: all_enemies
+    mp: 12
+    delivery: ranged
+    breath: true
+    effects:
+    - status: burn
+      turns: 2
+      amount: 3
+    - status: poison
+      turns: 2
+      amount: 2
+  dreadful_chorus:
+    description: "Hits all enemies for force damage based on 0.8x Strength. Each target is afraid for 2 turns. Costs 9 mana."
+    label: Dreadful Chorus
+    kind: damage
+    type: force
+    stat: STR
+    scale: 0.8
+    target: all_enemies
+    mp: 9
+    delivery: melee
+    effects:
+    - status: fear
+      turns: 2
+      amount: 1
+  wingstorm:
+    description: "Hits all enemies for bludgeoning damage based on 0.8x Dexterity. Each target is staggered for 1 turn. Costs 8 mana."
+    label: Wingstorm
+    kind: damage
+    type: bludgeoning
+    stat: DEX
+    scale: 0.8
+    target: all_enemies
+    mp: 8
+    effects:
+    - status: stagger
+      turns: 1
+      amount: 1
+  many_maws:
+    description: "Hits one enemy for piercing damage based on 2.2x Strength. The target bleeds for 4 damage a turn for 3 turns. Costs 6 mana."
+    label: Many Maws
+    kind: damage
+    type: piercing
+    stat: STR
+    scale: 2.2
+    target: one_enemy
+    mp: 6
+    effects:
+    - status: bleed
+      turns: 3
+      amount: 4

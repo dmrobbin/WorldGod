@@ -2430,7 +2430,7 @@ mutations:
     label: Serpent tail
     family: bird
     pool: exclusive
-    exclusive: 'evil_chicken/chimera'
+    exclusive: 'manticore/chimera'
     slot: tail
     tier: 3
     upgrades: ''
@@ -2445,7 +2445,7 @@ mutations:
     label: Goat horns
     family: bird
     pool: exclusive
-    exclusive: 'evil_chicken/chimera'
+    exclusive: 'manticore/chimera'
     slot: head
     tier: 3
     upgrades: ''
@@ -2454,6 +2454,111 @@ mutations:
       attack: 0.04
     trigger: passive
     adjective: Horned
+  snake_hair:
+    label: Snake hair
+    family: serpent
+    pool: exclusive
+    exclusive: 'evil_chicken/medusa'
+    slot: head
+    tier: 3
+    upgrades: ''
+    effect: {}
+    trigger: on_hit_landed
+    status: poison
+    turns: 3
+    amount: 2
+    chance: 0.4
+    adjective: Snake-haired
+  stone_skin:
+    label: Stone skin
+    family: bird
+    pool: exclusive
+    exclusive: 'evil_chicken/medusa'
+    slot: torso
+    tier: 3
+    upgrades: ''
+    effect:
+      defence: 0.1
+      armour_flat: 1.0
+    trigger: passive
+    adjective: Stone-skinned
+  fivefold_maw:
+    label: Fivefold maw
+    family: bird
+    pool: exclusive
+    exclusive: 'manticore/abomination'
+    slot: head
+    tier: 3
+    upgrades: ''
+    effect:
+      attack: 0.05
+    trigger: on_hit_landed
+    status: bleed
+    turns: 2
+    amount: 3
+    chance: 0.3
+    adjective: Many-mawed
+  vast_wingspan:
+    label: Vast wingspan
+    family: abomination
+    pool: exclusive
+    exclusive: 'manticore/abomination'
+    slot: wings
+    tier: 3
+    upgrades: ''
+    effect:
+      dodge: 0.06
+      stat_DEX: 2
+    trigger: passive
+    adjective: Vast-winged
+  mantle_wings:
+    label: Mantle wings
+    family: abomination
+    pool: category
+    category: abomination
+    slot: wings
+    tier: 1
+    upgrades: ''
+    effect:
+      dodge: 0.05
+    trigger: passive
+    adjective: Mantled
+  storm_wings:
+    label: Storm wings
+    family: abomination
+    pool: category
+    category: abomination
+    slot: wings
+    tier: 2
+    upgrades: mantle_wings
+    effect:
+      dodge: 0.08
+    trigger: passive
+    adjective: Storm-winged
+  spare_limbs:
+    label: Spare limbs
+    family: abomination
+    pool: category
+    category: abomination
+    slot: midlimbs
+    tier: 1
+    upgrades: ''
+    effect:
+      attack: 0.05
+    trigger: passive
+    adjective: Many-limbed
+  clawed_midlimbs:
+    label: Clawed midlimbs
+    family: abomination
+    pool: category
+    category: abomination
+    slot: midlimbs
+    tier: 2
+    upgrades: spare_limbs
+    effect:
+      attack: 0.08
+    trigger: passive
+    adjective: Raking
   molten_core:
     label: Molten core
     family: slime

@@ -143,6 +143,9 @@ def needs_of(content, person, stage: dict, cycle: int) -> list[dict]:
     for sid in req.get("skills", []):
         label = content.skills[sid]["label"] if sid in content.skills else sid
         out.append({"text": f"The skill {label}", "met": person is not None and sid in person.skills})
+    roads = monsters.roads_of(content, stage)   # a stage with two roads in (T54): one line names them, and it is met when a monster has what either asks
+    if roads:
+        out.append({"text": "Either " + ", or ".join(roads), "met": person is not None and any(monsters.road_met(person, b) for b in stage["requires_any"])})
     if "age" in req:
         waited = (cycle - person.stage_cycle) if person is not None else 0
         out.append({"text": f"{time_text(content, req['age'])} at this stage" + (f" ({time_text(content, max(0, waited))} so far)" if person is not None else ""), "met": person is not None and waited >= req["age"]})

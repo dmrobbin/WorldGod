@@ -404,7 +404,10 @@ monsters:                  # monsters evolve along a line (content/monsters.yaml
     left_hand: Left claw
     right_hand: Right claw
     forelimbs: Forelimbs
+    forelimbs_2: Arms          # a numbered slot named on its own (monsters.slot_label): the Medusa's second pair of forelimbs
+    midlimbs: Midlimbs
     hindlimbs: Hindlimbs
+    hindlimbs_2: Legs
     tail: Tail
     aura: Aura
     core: Core
@@ -437,6 +440,7 @@ monsters:                  # monsters evolve along a line (content/monsters.yaml
     dragon: {label: Dragon, slots: [head, body, wings, claws, tail], scale: 1.1, grades: {STR: A, DEX: C, CON: B, INT: D, WIS: D, CHA: D}, description: "The great scaled things of the far wilds: strong in every way."}
     aberration: {label: Aberration, slots: [eyes, body, tendrils], grades: {STR: D, DEX: C, CON: C, INT: B, WIS: B, CHA: D}, description: "Things that should not be: cunning, and wrong."}
     divine: {label: Divine, slots: [head, body, wings], scale: 1.0, grades: {STR: C, DEX: C, CON: B, INT: D, WIS: C, CHA: C}, description: "Servants of the goddesses: the two hosts, met in a goddess's trial."}
+    abomination: {label: Abomination, slots: [head, head_2, head_3, torso, wings, wings_2, forelimbs, midlimbs, hindlimbs, tail], scale: 1.0, grades: {STR: A, DEX: C, CON: A, INT: E, WIS: D, CHA: F}, description: "Many-headed, many-winged, many-limbed: a body with room for a great many parts."}
 
 brood:
   hatch_food: 2           # food (or meat) a new brood creature costs to hatch

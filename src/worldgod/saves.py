@@ -24,7 +24,7 @@ from .model import World
 
 ROOT = Path(__file__).resolve().parents[2]
 SAVES_DIR = ROOT / "saves"
-FORMAT_VERSION = 23   # 23: first steps for non-fighters (T50: the carried content gets config `first_steps`, which a labourer's and a faith noble's first goal reads, and the start line of the Help no longer names the guild hall); 22: the rank spread (T48b: the world has `rank_built`, the beat each rank of dungeon was last made, read from the dungeons it holds; the carried content gets config `dungeons.rank_weights` and `rank_every_days`, and the dungeon god's income and power are raised to the current world file's again); 21: the dungeon supply (T48: the carried content gets config `dungeons.builds_per_tick` and a `max_open` that does not hold it back, and the dungeon god's income and power are raised to the current world file's, the power added counted as minted); 20: the worker pipeline (T47: the carried content gets config `work` and `make`, the `gather` effect of the four gathering actions and the workbench action); 19: workers and nobles as companions (T46: the carried content gets config `companions.castes` and `new_game.start_castes`); 18: leadership (T45: the carried content gets config `party` (the base and largest party size, the guild's group size) and `dungeons.party_scaling`, and the Help texts of the dungeon and the party; `dungeons.max_party` is no longer read); 17: the goddess's trial (T42: the carried content gets the two hosts, their skills, abilities, actions and parts, config trials and the divine scale, and the Holy Champion quest with its trial goal; a Holy Champion quest already taken gets the goal); 16: the Holy Champion quest (T39: the carried content gets the Sacred Rite action and any System quest of the current content it lacks; a quest may carry `bound`, read as None from an older save); 15: System quests (T38: the carried content gets config quests max_active, the System quest actions and the System quests of the current content; a quest has a `source` and `seen`, read as class defaults from an older save); 14: the guild board's quests (T37: the world has an empty `adv_quests` store, and the carried content gets config quests and the quest list); 13: the class trees (G14: the carried content gets the new classes, skills, spells, abilities, actions and monster lines, and every person is moved to them; docs/CLASS_TREES_G14.md section 7); 12: the Proving Halls (the carried content gets config halls, the B and A labyrinth themes and the Halls' door as a kind of place; every person has a `halls` record, empty unless an adventurer went in); 11: the Depths and Evolve (the carried content gets config depths, the labyrinth themes and the player-monster section; every person has a `depths` record, empty unless a monster began below); 10: the shop (the carried content gets the shop's numbers and its actions, so a counter can sell and take orders); 9: gear families and types (the carried content gets gear.yaml and its types, so a recipe for a family can be made); 8: frost is ice (every id and word of the element, in the world and in the content it carries); 7: the weekly clock and CPU commitments (the larder, the hunger record, the once-a-window caps); 6: wild creatures are named for the monster line stages they are (wild.yaml ids and labels; the great worm is gone); 5: the character's kept log and where they last saw each person (story, seen); 4: the wild record (how far each wild line has grown); 2: the location model (sites, places, features, graves, the new fields on people); 3: what a character knows (known zones, bestiary, news heard)
+FORMAT_VERSION = 24   # 24: the bird and serpent lines (T54: the Chimera moves from the evil chicken line to the new manticore line, the Gorgon and the Medusa join the evil chicken line, and the carried content gets the two lines, their skills, abilities, actions and parts, the Abomination's category, the wild entries and the labyrinth themes; a Chimera player or pack monster is moved to the manticore line); 23: first steps for non-fighters (T50: the carried content gets config `first_steps`, which a labourer's and a faith noble's first goal reads, and the start line of the Help no longer names the guild hall); 22: the rank spread (T48b: the world has `rank_built`, the beat each rank of dungeon was last made, read from the dungeons it holds; the carried content gets config `dungeons.rank_weights` and `rank_every_days`, and the dungeon god's income and power are raised to the current world file's again); 21: the dungeon supply (T48: the carried content gets config `dungeons.builds_per_tick` and a `max_open` that does not hold it back, and the dungeon god's income and power are raised to the current world file's, the power added counted as minted); 20: the worker pipeline (T47: the carried content gets config `work` and `make`, the `gather` effect of the four gathering actions and the workbench action); 19: workers and nobles as companions (T46: the carried content gets config `companions.castes` and `new_game.start_castes`); 18: leadership (T45: the carried content gets config `party` (the base and largest party size, the guild's group size) and `dungeons.party_scaling`, and the Help texts of the dungeon and the party; `dungeons.max_party` is no longer read); 17: the goddess's trial (T42: the carried content gets the two hosts, their skills, abilities, actions and parts, config trials and the divine scale, and the Holy Champion quest with its trial goal; a Holy Champion quest already taken gets the goal); 16: the Holy Champion quest (T39: the carried content gets the Sacred Rite action and any System quest of the current content it lacks; a quest may carry `bound`, read as None from an older save); 15: System quests (T38: the carried content gets config quests max_active, the System quest actions and the System quests of the current content; a quest has a `source` and `seen`, read as class defaults from an older save); 14: the guild board's quests (T37: the world has an empty `adv_quests` store, and the carried content gets config quests and the quest list); 13: the class trees (G14: the carried content gets the new classes, skills, spells, abilities, actions and monster lines, and every person is moved to them; docs/CLASS_TREES_G14.md section 7); 12: the Proving Halls (the carried content gets config halls, the B and A labyrinth themes and the Halls' door as a kind of place; every person has a `halls` record, empty unless an adventurer went in); 11: the Depths and Evolve (the carried content gets config depths, the labyrinth themes and the player-monster section; every person has a `depths` record, empty unless a monster began below); 10: the shop (the carried content gets the shop's numbers and its actions, so a counter can sell and take orders); 9: gear families and types (the carried content gets gear.yaml and its types, so a recipe for a family can be made); 8: frost is ice (every id and word of the element, in the world and in the content it carries); 7: the weekly clock and CPU commitments (the larder, the hunger record, the once-a-window caps); 6: wild creatures are named for the monster line stages they are (wild.yaml ids and labels; the great worm is gone); 5: the character's kept log and where they last saw each person (story, seen); 4: the wild record (how far each wild line has grown); 2: the location model (sites, places, features, graves, the new fields on people); 3: what a character knows (known zones, bestiary, news heard)
 OLDEST_FORMAT = 1
 
 # Config sections a format 2 world reads. A migration copies one into an old world's settings only if the content it was
@@ -108,7 +108,7 @@ def save(world: World, name: str, *, trim: bool = False, compress: bool = False)
 # MIGRATIONS[n] is the list of steps that bring a world from format n to n + 1, run in order. A step is
 # step(world, content) -> None, where content is the current content or None. Later tasks add steps to the end of a list.
 
-MIGRATIONS: dict[int, list] = {1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 7: [], 8: [], 9: [], 10: [], 11: [], 12: [], 13: [], 14: [], 15: [], 16: [], 17: [], 18: [], 19: [], 20: [], 21: [], 22: []}
+MIGRATIONS: dict[int, list] = {1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 7: [], 8: [], 9: [], 10: [], 11: [], 12: [], 13: [], 14: [], 15: [], 16: [], 17: [], 18: [], 19: [], 20: [], 21: [], 22: [], 23: []}
 
 
 def _step(from_format: int):
@@ -491,6 +491,68 @@ def _adopt_first_steps(world: World, content) -> None:
     for row in (((getattr(getattr(world, "content", None), "help", None) or {}).get("first_hour")) or []):
         if row.get("id") == "begin" and "fine first stop" in row.get("text", "") and "begin" in new:
             row["text"] = new["begin"]["text"]
+
+
+# --- format 24: the bird and serpent lines (T54) ------------------------------------------------------------------------------------------------------------------------
+
+@_step(23)
+def _adopt_bird_serpent(world: World, content) -> None:
+    """The Chimera is a stage of the new manticore line (docs/BIRD_SERPENT_DRAFT.md): every person on the evil chicken line's Chimera stage, and every room that holds one, moves to it. The carried content
+    takes the evil chicken and manticore lines as they are now, the skills, abilities and actions they use (the Basilisk's Stoning Gaze is a single-target petrify now), the parts of their two families,
+    the abomination category and the midlimbs label, the Manticore and Gorgon wild entries, the cockatrice roost's Chimera boss and the labyrinth themes that hold the new lines' monsters. A world
+    with no current content keeps to what it has (it has no Chimera line to move to)."""
+    mine = getattr(world, "content", None)
+    if content is None or mine is None or not isinstance(getattr(mine, "monsters", None), dict) or not isinstance(getattr(content, "monsters", None), dict):
+        return
+    from .monsters import merge_into_skills
+    lines = {lid: copy.deepcopy(content.monsters[lid]) for lid in ("evil_chicken", "manticore") if lid in content.monsters}
+    for lid, line in lines.items():
+        mine.monsters[lid] = line
+    merge_into_skills(lines, mine.skills)
+    for table in ("abilities", "actions"):
+        have, now = getattr(mine, table, None), getattr(content, table, None)
+        if isinstance(have, dict) and isinstance(now, dict):
+            for line in lines.values():
+                for stage in line["stages"]:
+                    for sk in stage["skills"]:
+                        key = sk.get("ability" if table == "abilities" else "action")
+                        if key and key in now:
+                            have[key] = copy.deepcopy(now[key])
+    if isinstance(getattr(mine, "mutations", None), dict) and isinstance(getattr(content, "mutations", None), dict):
+        fams = {line.get("family") for line in lines.values()} | {"serpent", "abomination"}
+        for mid, spec in content.mutations.items():
+            if spec.get("family") in fams or spec.get("category") == "abomination" or str(spec.get("exclusive", "")).partition("/")[0] in lines:
+                mine.mutations[mid] = copy.deepcopy(spec)
+    cfg, now = getattr(mine, "config", None), (getattr(content, "config", None) or {})
+    mcats = ((now.get("monsters") or {}).get("categories") or {})
+    if isinstance(cfg, dict) and isinstance(cfg.get("monsters"), dict):
+        if "abomination" in mcats:
+            cfg["monsters"].setdefault("categories", {})["abomination"] = copy.deepcopy(mcats["abomination"])
+        labels = (now.get("monsters") or {}).get("slot_labels") or {}
+        for slot in ("midlimbs", "forelimbs_2", "hindlimbs_2"):   # the Abomination's midlimbs; the Medusa's second pairs of fore and hind limbs, named Arms and Legs (T54b)
+            if slot in labels:
+                cfg["monsters"].setdefault("slot_labels", {}).setdefault(slot, labels[slot])
+    wild = getattr(mine, "wild", None)
+    if isinstance(wild, dict) and isinstance(getattr(content, "wild", None), dict):
+        for key in ("manticore", "gorgon"):
+            if key in content.wild:
+                wild.setdefault(key, copy.deepcopy(content.wild[key]))
+    data, new = getattr(mine, "dungeons", None), (getattr(content, "dungeons", None) or {})
+    if isinstance(data, dict):
+        if isinstance(data.get("themes"), dict) and "cockatrice_roost" in (new.get("themes") or {}):
+            data["themes"]["cockatrice_roost"] = copy.deepcopy(new["themes"]["cockatrice_roost"])
+        if isinstance(data.get("labyrinth_themes"), dict):
+            for tid in ("manticore_den", "gorgon_hold", "the_hatchery", "halls_b_aviary"):
+                if tid in (new.get("labyrinth_themes") or {}):
+                    data["labyrinth_themes"][tid] = copy.deepcopy(new["labyrinth_themes"][tid])
+    for person in list(world.npcs.values()) + list(world.dead.values()) + list(world.scattered.values()):
+        if getattr(person, "monster_line", "") == "evil_chicken" and getattr(person, "stage", "") == "chimera":
+            person.monster_line = "manticore"
+    for dungeon in (getattr(world, "dungeons", None) or {}).values():
+        for room in getattr(dungeon, "rooms", ()):
+            for foe in (room, *getattr(room, "adds", ())):
+                if getattr(foe, "line", "") == "evil_chicken" and getattr(foe, "stage", "") == "chimera":
+                    foe.line = "manticore"
 
 
 def migrate(world: World, from_format: int, content=None) -> World:

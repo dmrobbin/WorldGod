@@ -89,8 +89,11 @@ def test_every_boss_has_two_or_three_mutations_from_distinct_slots_in_its_famili
     want = content.config["dungeons"]["boss_mutations"]
     seen = set()
     for theme, rank, d in layouts(content, per=15):
-        ids = d.rooms[-1].mutations
-        fams = set(content.dungeons["themes"][theme]["boss"]["mutation_families"])
+        if content.dungeons["themes"][theme]["boss"].get("line"):   # a boss built from a line's stage (T54) has its stage's parts and draws none
+            assert d.rooms[-1].mutations == []
+            continue
+        ids = d.rooms[-1].mutations
+        fams = set(content.dungeons["themes"][theme]["boss"]["mutation_families"])
         assert want["count"][0] <= len(ids) <= want["count"][1], (theme, ids)
         slots = [content.mutations[m]["slot"] for m in ids]
         assert len(set(slots)) == len(slots)

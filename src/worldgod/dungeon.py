@@ -328,7 +328,10 @@ def generate(content, theme_id: str, spend: float, seed: str, dungeon_id: str,
     boss = theme["boss"]
     boss_scale = strength * cfg["boss_scale"]
     if boss.get("line"):  # a labyrinth's boss: a line monster at a level, with the body parts of its stages (no mutations are drawn for it)
-        lead = _line_room(content, boss, "boss", foe_level)
+        at = foe_level
+        if at is None and theme_id in data["themes"]:   # a world dungeon's boss built from a stage (T54): at the ladder level of the dungeon's rank, so it is as strong as the dungeon is
+            at = int(content.config["monsters"]["ladder"].get(rank, 1))
+        lead = _line_room(content, boss, "boss", at)
         lead.label, lead.locked = boss.get("label") or lead.label, is_castle(content, rank)
         rooms.append(lead)
     else:

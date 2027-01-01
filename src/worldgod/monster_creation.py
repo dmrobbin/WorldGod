@@ -33,7 +33,8 @@ def _climb(content, world, creature, to_index: int, specimen: bool = False) -> N
             break
         creature.biomass = 1e9  # creation pays no bio-mass: it is what the line would have grown to
         creature.stage_cycle = -10 ** 6
-        req = nxt.get("requires", {})
+        from .monsters import requirement_for
+        req = requirement_for(content, creature, nxt, world.cycle)   # a stage with two roads in: the one this creature is nearest to (the skills it has grown)
         creature.xp = max(creature.xp, xp_to_reach(req.get("level", 1), content.config["character"]))
         advance(creature, content, world)
         for stat, minimum in req.get("stats", {}).items():

@@ -1783,6 +1783,8 @@ lines:
         - chicken_squawk
         age: 3
       essence: 22
+      branches:
+      - manticore/manticore
       growth:
         WIS: 1
         CHA: 1
@@ -1815,16 +1817,23 @@ lines:
     - id: basilisk
       label: Basilisk
       rating: C
-      scale: 1.305   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
+      scale: 0.95   # stat growth of this stage against its category (T5, T6, T54: refitted for the single-target petrify; puts it at an even fight on the ladder)
       cost: 15
+      families: [bird, serpent]   # from this stage on it is a bird and a serpent: the parts of both families, and the themes of both
       requires:
         level: 22
         stats:
-          WIS: 11
           CON: 9
+        age: 3
+      requires_any:   # two roads in: from the Cockatrice, or from the Adder (each asks what it asks of the stage before it)
+      - stats:
+          WIS: 11
         skills:
         - petrify_glare
-        age: 3
+      - stats:
+          DEX: 11
+        skills:
+        - adder_venom
       essence: 30
       growth:
         CON: 1
@@ -1835,9 +1844,9 @@ lines:
         signature: true
         action: stone_gaze
         ability: stone_gaze
-        mp: 9
+        mp: 7
         gear: any
-        description: Hits all enemies with a psychic hex. Each target is rooted for 1 turn. Costs 9 mana.
+        description: Hits one enemy with a psychic hex. The target is petrified for 1 turn. Costs 7 mana.
       - id: venom_gaze
         label: Basilisk Bite
         kind: active
@@ -1853,18 +1862,203 @@ lines:
           defence: 0.06
         gear: any
         description: "+6% defence."
+    - id: gorgon
+      label: Gorgon
+      rating: B
+      scale: 0.8   # stat growth of this stage against its category (T5, T6, T54: puts it at an even fight on the ladder)
+      cost: 25
+      requires:
+        level: 35
+        stats:
+          STR: 14
+          CON: 12
+        skills:
+        - stone_gaze
+        age: 4
+      essence: 44
+      branches:
+      - manticore/abomination
+      growth:
+        STR: 2
+        CON: 1
+      skills:
+      - id: stone_shod_stomp
+        label: Stone-Shod Stomp
+        kind: active
+        action: stone_shod_stomp
+        ability: stone_shod_stomp
+        mp: 5
+        gear: any
+        description: Hits one enemy for bludgeoning damage based on 1.5x Strength. The target is rooted for 2 turns. Costs 5 mana.
+      - id: trample
+        label: Trample
+        kind: active
+        signature: true
+        action: trample
+        ability: trample
+        mp: 8
+        gear: any
+        description: Hits all enemies for bludgeoning damage based on 0.8x Strength. Each target is staggered for 1 turn. Costs 8 mana.
+      - id: crushing_beak
+        label: Crushing Beak
+        kind: active
+        action: crushing_beak
+        ability: crushing_beak
+        mp: 5
+        gear: any
+        description: "Hits one enemy for piercing damage based on 1.7x Strength. The target's armour is 20% lower for 2 turns. Costs 5 mana."
+      - id: six_legged_stance
+        label: Six-Legged Stance
+        kind: passive
+        effect:
+          defence: 0.08
+        gear: any
+        description: "+8% defence."
+      - id: great_bulk
+        label: Great Bulk
+        kind: passive
+        effect:
+          strength: 0.06
+        gear: any
+        description: "+6% strength."
+    - id: medusa
+      categories: [monstrosity, beast]   # from this stage on she grows as a monstrosity (its grades), with a beast's parts
+      slots: [head, torso, forelimbs, forelimbs_2, hindlimbs, hindlimbs_2, tail]   # T54b: her arms and legs are a second pair of fore and hind limbs, drawn from the same parts (no hands)
+      label: Medusa
+      rating: A
+      scale: 0.69   # stat growth of this stage against its category (T5, T6, T54: puts it at an even fight on the ladder)
+      cost: 40
+      requires:
+        level: 50
+        stats:
+          DEX: 16
+          WIS: 14
+        skills:
+        - trample
+        age: 6
+      essence: 60
+      growth:
+        DEX: 1
+        WIS: 2
+      skills:
+      - id: gaze_of_stone
+        label: Gaze of Stone
+        kind: active
+        signature: true
+        action: gaze_of_stone
+        ability: gaze_of_stone
+        mp: 10
+        gear: any
+        description: Hits two enemies with a psychic hex. Each target is petrified for 2 turns. Costs 10 mana.
+      - id: serpent_hair
+        label: Serpent Hair
+        kind: active
+        action: serpent_hair
+        ability: serpent_hair
+        mp: 10
+        gear: any
+        description: Hits all enemies for poison damage based on 0.9x Dexterity. Each target takes 3 poison damage a turn for 3 turns. Repeat doses add up. Costs 10 mana.
+      - id: venom_kiss
+        label: Venom Kiss
+        kind: active
+        action: venom_kiss
+        ability: venom_kiss
+        mp: 6
+        gear: any
+        description: Hits one enemy for piercing damage based on 2x Dexterity. The target takes 4 poison damage a turn for 3 turns. Repeat doses add up. Costs 6 mana.
+      - id: petrifying_glance
+        label: Petrifying Glance
+        kind: active
+        action: petrifying_glance
+        ability: petrifying_glance
+        mp: 12
+        gear: any
+        description: Hits three enemies with a psychic hex. Each target is petrified for 1 turn. Costs 12 mana.
+      - id: medusas_regard
+        label: "Medusa's Regard"
+        kind: active
+        level: 100
+        action: medusas_regard
+        ability: medusas_regard
+        mp: 18
+        gear: any
+        description: Hits all enemies with a psychic hex. Each target is petrified for 1 turn. Costs 18 mana.
+      - id: deceptive_grace
+        label: Deceptive Grace
+        kind: passive
+        effect:
+          dodge: 0.08
+          crit_chance: 0.06
+        gear: any
+        description: "+8% dodge, +6% crit chance."
+  manticore:
+    label: Manticore
+    family: bird
+    categories: [beast]   # what it is (config monsters.categories): the first sets how its stats grow
+    description: A four-legged, chicken-headed creature of the hills, with a barbed tail. It is reached from the Cockatrice, and it ends in the Abomination.
+    stages:
+    - id: manticore
+      label: Manticore
+      rating: C
+      scale: 1.1   # stat growth of this stage against its category (T5, T6, T54: puts it at an even fight on the ladder)
+      cost: 15
+      requires:
+        level: 22
+        stats:
+          STR: 10
+          DEX: 11
+        skills:
+        - cockatrice_peck
+        age: 3
+      essence: 30
+      growth:
+        STR: 1
+        DEX: 1
+      skills:
+      - id: barbed_tail
+        label: Barbed Tail
+        kind: active
+        signature: true
+        action: barbed_tail
+        ability: barbed_tail
+        mp: 4
+        gear: any
+        description: Hits one enemy for piercing damage based on 1.4x Dexterity. The target takes 3 poison damage a turn for 3 turns. Repeat doses add up. Costs 4 mana.
+      - id: cinder_spit
+        label: Cinder Spit
+        kind: active
+        action: cinder_spit
+        ability: cinder_spit
+        mp: 4
+        gear: any
+        description: Hits one enemy for fire damage based on 1.2x Strength. The target burns for 2 damage a turn for 2 turns. Repeat burns add up. Costs 4 mana.
+      - id: tail_lash
+        label: Tail Lash
+        kind: active
+        action: tail_lash
+        ability: tail_lash
+        mp: 7
+        gear: any
+        description: Hits all enemies for piercing damage based on 0.6x Dexterity. Each target takes 1 poison damage a turn for 2 turns. Repeat doses add up. Costs 7 mana.
+      - id: barbed_hide
+        label: Barbed Hide
+        kind: passive
+        effect:
+          defence: 0.06
+        gear: any
+        description: "+6% defence."
     - id: chimera
       label: Chimera
       rating: B
-      scale: 0.893   # stat growth of this stage against its category (T5, T6: puts it at an even fight on the ladder)
+      scale: 1.08   # stat growth of this stage against its category (T5, T6, T54: refitted on the manticore line; puts it at an even fight on the ladder)
       cost: 25
       requires:
         level: 35
         stats:
           STR: 12
-          WIS: 13
+          DEX: 12
         skills:
-        - stone_gaze
+        - barbed_tail
         age: 4
       essence: 44
       row: back   # the G11 rule: every damaging active is a spell or ranged, or the stage breathes (monsters.stage_row)
@@ -1906,6 +2100,84 @@ lines:
           strength: 0.06
         gear: any
         description: "+6% strength."
+    - id: abomination
+      categories: [abomination, beast]   # from this stage on it has the body of an abomination: ten slots
+      label: Abomination
+      rating: A
+      scale: 0.88   # stat growth of this stage against its category (T5, T6, T54: puts it at the strongest even fight of the A stages)
+      cost: 40
+      requires:
+        level: 50
+        age: 6
+      requires_any:   # two roads in: from the Gorgon (through the Basilisk's line), or from the Chimera
+      - stats:
+          STR: 17
+          CON: 16
+        skills:
+        - trample
+      - stats:
+          STR: 16
+          WIS: 14
+        skills:
+        - chimera_breath
+      essence: 60
+      row: back   # the G11 rule: every damaging active is a spell or ranged, or the stage breathes (monsters.stage_row)
+      growth:
+        STR: 2
+        CON: 2
+      skills:
+      - id: fivefold_breath
+        label: Fivefold Breath
+        kind: active
+        signature: true
+        action: fivefold_breath
+        ability: fivefold_breath
+        mp: 12
+        gear: any
+        description: Hits all enemies for fire damage based on 1x Strength. Each target burns for 3 damage a turn for 2 turns and takes 2 poison damage a turn for 2 turns. Repeat burns and doses add up. Costs 12 mana.
+      - id: dreadful_chorus
+        label: Dreadful Chorus
+        kind: active
+        action: dreadful_chorus
+        ability: dreadful_chorus
+        mp: 9
+        gear: any
+        description: Hits all enemies for force damage based on 0.8x Strength. Each target is afraid for 2 turns. Costs 9 mana.
+      - id: wingstorm
+        label: Wingstorm
+        kind: active
+        action: wingstorm
+        ability: wingstorm
+        mp: 8
+        gear: any
+        description: Hits all enemies for bludgeoning damage based on 0.8x Dexterity. Each target is staggered for 1 turn. Costs 8 mana.
+      - id: many_maws
+        label: Many Maws
+        kind: active
+        action: many_maws
+        ability: many_maws
+        mp: 6
+        gear: any
+        description: Hits one enemy for piercing damage based on 2.2x Strength. The target bleeds for 4 damage a turn for 3 turns. Costs 6 mana.
+      - id: many_bodies
+        label: Many Bodies
+        kind: passive
+        effect:
+          max_hp: 0.1
+        gear: any
+        description: "+10% maximum hit points."
+      - id: abomination_hunger
+        label: Endless Hunger
+        kind: passive
+        effect: {}
+        phase:
+          below: 0.5
+          status: regenerate
+          turns: 4
+          amount: 8
+          text: "feeds on what it has torn, and its wounds begin to close"
+        gear: any
+        description: "The first time hit points fall to 50%, this fighter gains 8 hit points back each turn for 4 turns. Once a fight."
   chick:
     label: Chick
     family: bird
@@ -3331,6 +3603,7 @@ lines:
       essence: 22
       branches:
       - dragon/baby_dragon
+      - evil_chicken/basilisk
       growth:
         CON: 1
       skills:

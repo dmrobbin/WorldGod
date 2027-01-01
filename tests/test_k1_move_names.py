@@ -79,7 +79,7 @@ def test_an_evil_chicken_has_no_duplicate_entries_and_each_move_has_its_own_name
 
 
 def test_a_monster_that_replaces_a_skill_with_its_upgrade_names_the_upgrade(content):
-    world, boss = _monster(content, "chick", [("evil_chicken", "evil_chicken"), ("evil_chicken", "cockatrice"), ("evil_chicken", "basilisk"), ("evil_chicken", "chimera")])
+    world, boss = _monster(content, "chick", [("evil_chicken", "evil_chicken"), ("evil_chicken", "cockatrice"), ("manticore", "manticore"), ("manticore", "chimera")])
     c, views = _views(content, world, boss)
     labels = [v["label"] for v in views]
     assert "Chicken Talon" in labels and "Evil Peck" not in labels

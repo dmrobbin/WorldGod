@@ -316,6 +316,12 @@ def validate_content(c: Content) -> list[str]:
                 errors.append(f"dungeon theme {tid}: unknown monster {mid}")
         if "boss" not in theme:
             errors.append(f"dungeon theme {tid}: needs a boss")
+        elif theme["boss"].get("line"):   # a boss built from a line's stage (T54: the cockatrice roost's Chimera): it has its stage's parts and draws none
+            try:
+                from .dungeon import line_entry
+                line_entry(c, theme["boss"])
+            except (KeyError, ValueError) as err:
+                errors.append(f"dungeon theme {tid}: the boss {theme['boss']!r} is not a line monster ({err})")
         else:  # a boss grows mutations (config dungeons.boss_mutations): its families must hold enough different body slots to draw them from
             want = (c.config.get("dungeons", {}).get("boss_mutations") or {})
             fams = theme["boss"].get("mutation_families") or []

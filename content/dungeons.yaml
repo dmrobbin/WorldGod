@@ -423,15 +423,7 @@ themes:
   cockatrice_roost:                 # the evil chicken line: quick birds, and worse
     label: cockatrice roost
     room_monsters: [evil_chicken, cockatrice, basilisk]
-    boss:
-      label: Chimera
-      hp: 60
-      attack: 10
-      armour: 3
-      speed: 6
-      loot: {feather: 3, gems: 1}
-      xp: 80
-      mutation_families: [bird]
+    boss: {label: Chimera, line: manticore, stage: chimera}   # built from the Chimera stage (T54), at the ladder level of the dungeon's rank: it keeps its stage's parts and draws no mutations
   marrow_hive:                 # the marrow brood line: the brood's own hive, a lesser thing than Maw's lair
     label: marrow hive
     room_monsters: [marrow_drone, marrow_warrior, marrow_spitter]
@@ -614,6 +606,11 @@ labyrinth_themes:
     rank: C
     room_monsters: ["armed_ape/slugger_primate", "cat_line/sabre_cat", "stalker_brood/ambusher"]
     boss: {label: the Champion Slugger, line: armed_ape, stage: slugger_primate}
+  manticore_den:
+    label: The Manticore Den
+    rank: C
+    room_monsters: ["manticore/manticore", "evil_chicken/cockatrice", "evil_chicken/basilisk"]
+    boss: {label: the Den Mother, line: manticore, stage: manticore}
   depths_c_wolfrun:
     label: The Wolf Run
     rank: C
@@ -635,8 +632,13 @@ labyrinth_themes:
   halls_b_aviary:
     label: The Storm Aviary
     rank: B
-    room_monsters: ["murder_pigeon/dark_eagle", "evil_chicken/chimera", "elemental_line/storm_elemental"]
+    room_monsters: ["murder_pigeon/dark_eagle", "manticore/chimera", "elemental_line/storm_elemental"]
     boss: {label: the Aviary Tyrant, line: murder_pigeon, stage: dark_eagle}
+  gorgon_hold:
+    label: The Gorgon Hold
+    rank: B
+    room_monsters: ["evil_chicken/gorgon", "manticore/manticore", "evil_chicken/basilisk"]
+    boss: {label: the Stone Queen, line: evil_chicken, stage: medusa}
   halls_b_wilds:
     label: The Kong Wilds
     rank: B
@@ -662,6 +664,11 @@ labyrinth_themes:
     rank: A
     room_monsters: ["thunder_kong/thunder_kong", "fire_kong/fire_kong", "ice_kong/ice_kong"]
     boss: {label: the Monkey King, line: armed_ape, stage: monkey_king}
+  the_hatchery:
+    label: The Hatchery
+    rank: A
+    room_monsters: ["manticore/chimera", "evil_chicken/gorgon", "evil_chicken/basilisk"]
+    boss: {label: the Hatchery's Mother, line: manticore, stage: abomination}
   halls_a_hoard:
     label: The Dragon Hoard
     rank: A
