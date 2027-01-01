@@ -1602,3 +1602,7 @@ quests:                   # the adventurers' guild board's jobs for players (que
   rank_window: 1          # a notice is shown to players of its rank and this many ranks above it
   max_active: 3           # how many guild quests a character carries at once (the System's quests do not count)
   warn_deposit: "Giving up a quest with a deposit forfeits the deposit."
+  elite:                  # a board quest to defeat an elite monster (goal kind elite, quests.mark_elite): the next stage of a kind's line at the party's level, or, for a line's top stage, the same stage this much higher
+    title: Elite          # what it is called: "Elite wolf warrior"
+    over: 3
+    warning: These are the tracks the guild spoke of, and they are fresh.

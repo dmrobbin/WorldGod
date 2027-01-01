@@ -2054,3 +2054,21 @@ sacred_armsman:
   mana_stat: WIS
   mana_multiplier: 1.0
   training_cost: 40
+elemental_avatar:
+  description: "Channels fire, ice and lightning at once, in the body of a mage the elements have chosen. Opened by the Elemental Avatar quest."
+  special: true   # never trained from another class: a quest opens it to one character (unlocked_by), who then takes it at the guild desk as any reclass
+  unlocked_by: elemental_avatar
+  spell_lines: [arcanist, fire_mage, ice_mage, lightning_mage, pyromancer, cryosorcerer, stormcaster, elementalist, elemental_avatar]   # the element lines, and the Elemental Avatar's own
+  tier: epic
+  caste: combat
+  family: arcane
+  archetype: wizard
+  grades: {CHA: C, CON: C, DEX: D, INT: A, STR: D, WIS: A}
+  jobs: [knowledge]
+  wear: [right_hand, torso]
+  weapons: [wand_rod, staff, focus]
+  armour: clothing
+  shields: []
+  mana_stat: INT
+  mana_multiplier: 3
+  training_cost: 100

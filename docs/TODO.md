@@ -21,80 +21,29 @@ Queen Maw (world.yaml, class monster_queen, level 30, role leader of the brood) 
 - Give her mutations or an equivalent body, so she can take the new upgrades and armour.
 - Check her armour against the per-evolution armour and the flat armour mutations once those apply to her.
 
-## New monster family: Dark wolves
+## New monster family: Dark wolves (built 2026-12-31, uncommitted)
 
-Dark wolves are beasts whose damage is driven by STR, with decent constitution. As they mature, each one either bulks up into a warrior or develops its natural dark magic into a shadow. The strongest warriors grow into leaders. The shadows grow into full casters. The family is found in the wild and in dungeons, and players can choose it as a starting line. The work is content only, following the ape family's shape: the Monkey's last stage branches into two other lines.
+Built as planned, with two changes: the pack call summons at 40% of the chieftain's level (at 50% the chieftain's own body tuned to almost nothing), and the wolves have no rebirth (a rebirth returns to the first stage of the line a creature is on, so it would send a wolf king back to a wolf warrior). The build record, ladder and digests are in [MONSTERS_G12.md, section 18.4](MONSTERS_G12.md).
 
-### Lines and stages
+- Still to do: the full test suite run, and Daryl's look at the stage names (the table used working names).
 
-| Line | Stage | Rating | Ladder level |
-|---|---|---|---|
-| `dark_wolf` | Dark wolf cub | F | 1 |
-| | Dark wolf pup | E | 5 |
-| | Dark wolf (adult; branches to the two lines below) | D | 12 |
-| `dark_wolf_warrior` | Wolf warrior | C | 22 |
-| | Wolf chieftain | B | 35 |
-| | Wolf king | A | 50 |
-| `dark_wolf_shadow` | Shadow wolf | C | 22 |
-| | Night paw | B | 35 |
-| | Umbral wolf | A | 50 |
+## Elite hunts and the Elemental Avatar (built 2026-12-31, uncommitted)
 
-- `family: wolf` on all three lines.
-- No `side`, because beasts stand on neither side.
-- The adult stage lists `branches: [dark_wolf_warrior/wolf_warrior, dark_wolf_shadow/shadow_wolf]`.
-- The first stage of each branch asks no level of its own. `rank_levels` sets it at C, which is 22.
-- The cub's `cost` is 0. Every other stage costs bio-mass, and the costs follow the cat and ape lines.
+From the ideas file. Tests: `tests/test_elite_hunt.py`, `tests/test_elemental_avatar.py`.
 
-### Stats
-- **`dark_wolf` and `dark_wolf_warrior`:** `categories: [beast]`. Beast growth (STR B, DEX B, CON C) already fits "STR-based, decent constitution". Stage growth leans on STR and CON.
-- **`dark_wolf_shadow`:** the shadows are full casters, so they need much better INT scaling than a beast's INT F. Do this the way the serpent line turns into a dragon from Great serpent onward: give the shadow line `categories: [elemental, beast]`. The first category sets stat growth, so the shadows grow as elementals (INT A). `beast` stays second, for mutation pools, resistances and who hunts them well.
-  - Set the line's `slots` to the beast's slots (head, torso, forelimbs, hindlimbs, tail), so the shadows keep a wolf's body rather than an elemental's.
-  - Stage growth leans on INT, with a little DEX.
-  - If elemental's STR E and CON D make the shadows too frail at C (the balance tests will show this), add a new `shadow` category in `config.monsters.categories` instead. Its grades would be roughly STR D, DEX B, CON C, INT A, WIS C, CHA F.
+**Elite hunts** (guild board quests, ranks E, D, C and B; one week each):
+- **The monster.** New goal kind `elite`. The monster is picked when the quest is taken: the next stage of a kind from the goal's band, built at the party's level. A line's top stage is built 3 levels higher instead (config `quests.elite`).
+- **Meeting it.** A hunt in that band, in the guild's region, finds the elite. It is shown first, like an elder, so the player can turn back.
+- **Failing.** Failing or giving up raises every wild line of the region by the `wild` penalty (0.5, or 0.75 at C and B). This uses the wild record, so the danger is shared by everyone hunting there.
+- **Not built yet.** No real creature is placed in the world: the elite exists only for the quest-taker's hunts.
 
-### Skills
-Each stage gets 2–6 skills. Each stage has exactly one signature active, chosen from the list of verbs. Mix actives and passives, with passives at 5% or more unless they are triggers. Each active needs its ability in `abilities.yaml` and its action in `actions.yaml`, at the same mana cost. Descriptions follow the house style: fact lines only, "attack" not "blow", and never "it". Reuse existing abilities where they fit, such as `pounce`, `rake` and `raid_cut`.
-- **Cub to adult:** bites and pounces driven by STR, a howl, and one small taste of dark at the adult stage to set up the split.
-- **Warrior branch (leadership):**
-  - Warrior: heavy STR hits, a taunt or guard.
-  - Chieftain: a buff on all allies, like General's Rally or Rallying Cry, and a summon that calls pack wolves (adult `dark_wolf` at a share of the caster's level, as Hair Clones calls armed apes).
-  - King: a stronger pack call, a command buff on all allies, and a phase passive that fires once a fight when hit points drop low.
-- **Shadow branch (casters):**
-  - Spells driven by INT that deal `void` or `necrotic` damage.
-  - Dark status effects: blind, fear, slow and marked.
-  - One area spell from Night paw onward.
-  - Umbral wolf: a signature dark spell that hits all enemies, plus a phase passive.
-
-### Where they are found
-- **The wild (`wild.yaml`):** one entry per stage, with a label, description, drops (hide) and band. Cub and pup are near, adult and the C stages are mid, and B and A are far.
-- **The Depths (`dungeons.yaml`):**
-  - Add `dark_wolf/dark_wolf_cub` to the F Den, alongside the kitten.
-  - Add the pup to an E theme.
-  - Add the adult to the D Stalking Ground.
-  - Add a new C theme, "The Wolf Run", with warrior and shadow in the rooms and a boss from one of them.
-- **The Proving Halls:**
-  - A new B floor theme with the chieftain and night paw, plus a B creature from another line.
-  - A new A floor theme with the king and umbral wolf, plus an A creature from another line, and the wolf king as boss.
-- **Players:** the cub's stage is rated F, so `monster_player.starting_lines` lists the family as a starting line automatically. Set `rebirth: true` on `dark_wolf` so a top-stage wolf can be reborn as its next rebirth.
-- **Mutations (`mutations.yaml`):** 1–2 exclusive parts each for the wolf king and the umbral wolf, as Dire Cat and Great Kong have.
-
-### Balance and checks
-- Tune each stage's `scale` until it is an even fight at its ladder level. These tests must pass:
-  - `test_g12_t6.py`, including "a creature is a fair fight in the band it is built for"
-  - `test_g12_ladder.py`
-  - `test_monster_pack.py`
-  - the Depths and Halls tests
-- Add `tests/test_dark_wolves.py`. It checks that:
-  - the three lines and the adult's branches exist
-  - the cub is a starting line
-  - the shadows' INT growth beats the warriors'
-  - the warriors' STR growth beats the shadows'
-  - the chieftain and king summons name a real stage
-  - every dungeon and wild entry resolves
-- Run the full suite, then a 100-day bar check to see how often wolves are met and how often they kill.
-
-### Open point
-- Stage ids and labels: the table uses working names. Confirm the final ones.
+**Elemental Avatar** (special arcane epic class):
+- **Unlock.** The System quest needs every Fire Mage, Ice Mage and Lightning Mage spell known (new trigger `knows_spells`). Its goal is to kill three elementals. Its reward is `unlock: elemental_avatar` (new, generic reward kind) plus 2000 xp.
+- **Skills.** Elemental Tide gives back 8% of the mana pool every other turn (new combat key `mana_tide`). Avatar Attunement gives +15% fire, ice and lightning resistance.
+- **Spells.** Three wards (35% resistance to one element), three host buffs (+25% damage of one element), Sunfall, Glacial Tomb and Heaven's Lance.
+- **Final Genesis** (level 100): needs full mana and spends all of it (new spell key `mp_all`).
+- **Old saves.** On load they adopt the class, its spells, and the new board and System quests (`sacred.adopt`).
+- **Still to do.** Balance: neither the elite fights nor the Avatar have been put through the bar or the ladder. Daryl to look at the names and numbers.
 
 ## Leadership: a party limit set by the leader
 
@@ -225,6 +174,101 @@ Today the noble skill lists are near-copies of one another: +3–8% to Persuade,
   - party experience applies only to followers of the leader
   - "while you stand" buffs end when the noble falls
 - A 100-day bar check with a party led by a noble against one led by a non-noble.
+
+## Labour rework: workers worth being and worth bringing
+
+The labour classes are villager, then farmer, healer, hunter, innkeeper, blacksmith and tailor, then their epics. Labourers lean even less on fighting than nobles do. Their reward is in gathering, crafting and keeping a party going.
+
+### Where they stand (2026-12-30)
+- **The skills:** 104 skills. All are flat passives of +2–15%, except the blacksmith's Enhance. Each effect does little for the person who has it:
+  - `yield` (about 40 skills) is added up across **everyone in the region** and capped (`map.yield_cap`), to raise the land's output. It doesn't change what the person gathers.
+  - `provision` covers a share of the weekly food.
+  - `craft` is an unseen chance to raise a forged item's quality by one grade.
+  - `recruit` and `persuade` are generic and overlap with the nobles.
+- **The work actions** (`farm_fields`, `mine_ore`, `hunt_game`, `fish_river`, `brew_ale`) give the region a fixed amount and pay 1 coin. A worker's class doesn't change what they produce.
+- **Compared with combat classes:** a combat class has actives, a signature, "Replaces" upgrades and gear conditions, and its reward shows up in every fight. A labour class's reward is mostly a regional number nobody sees.
+
+### Identities
+- **Villager, the generalist:** small bonuses to *every* kind of work. It's the way into every trade.
+- **Farmer → Estate master, the provider:** the most food and the best harvests, and feeds a party on long runs. The estate master's capstone raises the whole region's land, which keeps today's `yield` meaning as the epic reward.
+- **Hunter → Huntmaster, the tracker:** picks its quarry on a hunt, and gets the most materials from every kill, wild and dungeon (skinning). It finds trophy parts. It's the only labour class with any lean towards fighting, through bows and spears.
+- **Healer → Physician, the life-saver:** heals the party after fights, and makes a fall less likely to kill. It brews more and stronger potions. It's the reason to bring a non-fighter into a dungeon.
+- **Blacksmith → Forgemaster, the master crafter:**
+  - a quality floor and a masterwork chance
+  - a maker's mark: the item carries the crafter's name and sells for more
+  - signature recipes only the epic knows
+  - repairs gear at camp, and *Temper* gives a weapon a bonus for its next few fights
+- **Tailor → Master tailor, the armour crafter:** the same mastery for cloth and leather. It patches armour at camp and makes fine cloth that sells high.
+- **Innkeeper → Tavern lord, the host:** rest bonuses, a camp meal that gives a buff for the next fight, rumours (dungeon and quest leads), and cheaper hiring.
+
+### Design rules
+1. **Personal, visible work.** A labourer's own skills scale *their own* work: more of the material, more coin, and an outcome line that names the skill ("+30% grain, from Tilled Soil"). A specialist is clearly better at its trade, though anyone can work any job.
+2. **Rare finds.** Specialists sometimes find what others can't, such as mythril in a vein, a prime pelt, trophy parts or a rare herb. These feed crafting and the market.
+3. **One signature work action per class,** usable now and then:
+   - Farmer: *Bring in the Harvest*
+   - Hunter: *Track the Quarry*
+   - Blacksmith: *Temper*
+   - Tailor: *Reinforce*
+   - Innkeeper: *Stand a Round*
+   - Healer: *Tend Wounds*
+4. **Crafting mastery, not hidden odds:** quality floors, a masterwork chance, the maker's mark and signature recipes, all shown before the work starts.
+5. **Camp roles in a party.** A party slot is costly once Leadership limits parties to 3–5, so a labourer has to earn one. Nobles lead the party and labourers keep it going.
+6. **Fewer, bigger skills:** about five meaningful skills per class with "Replaces" upgrades, in place of eight +3% copies. The house style for descriptions applies.
+
+### What players need to take on these roles
+Most of the pieces exist, but they were built for CPU people working the economy. What a player needs:
+
+1. **Becoming a labourer.**
+   - The create screen offers only basic **combat** classes (`creation.starting_classes`). A player reaches villager at a guild desk (`learn_class`), and the advanced trades need villager levels 6–21.
+   - Proposed: offer villager on the create screen too, as a "start as a worker" option.
+   - The class screen should show each trade's identity and what it unlocks.
+2. **Levelling pace.** Work actions earn some experience (`queue_xp`), but nobody has compared a labourer's pace with a fighter's.
+   - Measure it in a 100-day bar check.
+   - Then have successful work, crafting and rare finds pay experience, so a worker who never fights still levels at a fair pace.
+3. **Gathering into the Pack.** A player's work (`farm_fields`, `mine_ore`, `hunt_game`, `fish_river`) today adds to the **region's stock** and pays 1 coin.
+   - For a player, the worker's share of the work goes into **their Pack** as materials, scaled by their own skills, with rare finds. The region still gets its part.
+   - The outcome card shows what was gathered and which skills added to it.
+   - The Pack and selling materials already exist (`sell_at_market`, `sell_at_guild`).
+4. **Crafting from the Pack.** Recipes already become player actions at the maker's place (`menu.maker_places`: smithy, workshop, infirmary, inn) when the class's archetype matches. The gaps are:
+   - inputs come from the **region's stock**, not the player's Pack
+   - a forged piece **lies on the region's ground** (`gear.forge`), not in the player's stash. Potions already go to the Pack.
+   - the player has no window to choose a recipe and material and see the quality before crafting
+
+   Proposed:
+   - draw inputs from the Pack first, then buy what is missing from the region at market price
+   - put the made piece in the player's stash
+   - add a **Make** window, styled like the T35 Enhance and Enchant windows, showing the recipe, material, inputs on hand, quality range, masterwork chance, time and coin
+   - show the maker's mark on the piece
+5. **Signature work actions.** These are new actions with a cooldown. Praying once a day is the existing pattern. Each shows when it's ready again.
+6. **Camp roles.** Dungeon camping exists (a camp kit and a rest in a safe room). Add camp effects from labourers in the party, whether the player or a companion:
+   - Healer: resting heals more, and fewer deaths from a fall
+   - Blacksmith: repairs gear condition
+   - Tailor: patches armour
+   - Innkeeper: the camp meal buff
+   - Farmer: feeds the party on long runs
+   - Hunter: skinning after every kill
+
+   The camp card names who did what.
+7. **Labourer companions.** [party.py:129](../src/worldgod/party.py) refuses anyone who isn't combat caste ("is not a fighter"), so a player can't bring a CPU healer or smith along today.
+   - Allow labourer companions, perhaps with a fee or a willingness check, since workers are less keen on dungeons. That makes camp roles useful to a player who is a fighter.
+   - Nobles are refused by the same check, so the noble rework needs this too, for CPU nobles as followers.
+8. **Healer for the party.** The infirmary's *Treat wounds* is an NPC service. A player healer instead gets *Tend Wounds* on their own party, outside fights and at camp.
+9. **The innkeeper's rumours and rest.** Rumours exist (`rumours.py`). The innkeeper's skills add leads and better rests for its party. I haven't checked whether a player can run an inn of their own; leave that until later.
+10. **UI (desktop):**
+    - The work menu shows the expected gathering with the player's own bonuses.
+    - The new Make window.
+    - Outcome cards for work and camp.
+    - Cooldown labels on signature actions.
+
+### Checks
+- Tests:
+  - a player's work puts materials in their Pack, scaled by their skills
+  - crafting draws from the Pack, and the piece lands in the stash
+  - the maker's mark shows
+  - signature cooldowns hold
+  - camp roles apply only with that labourer in the party
+  - a labourer companion can join
+- A 100-day bar check on labour levelling pace and the market prices of gathered and crafted goods.
 
 ## Dungeon traps: trapped chests (later)
 

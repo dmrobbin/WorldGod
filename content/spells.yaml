@@ -2,7 +2,7 @@
 #   id:          unique across the catalogue
 #   label:       name shown to the player
 #   description: one line of what it does (matches its effects)
-#   line:        the upgrade path: arcanist, fire_mage, ice_mage, lightning_mage, pyromancer, cryosorcerer, stormcaster, elementalist, spellblade, archmage,
+#   line:        the upgrade path: arcanist, fire_mage, ice_mage, lightning_mage, pyromancer, cryosorcerer, stormcaster, elementalist, elemental_avatar, spellblade, archmage,
 #                warlock, voidweaver, ward_knight, ward_sovereign, illusionist, spellbinder, runesmith, enchanter, warder, cleric
 #   tier:        basic, advanced or epic (the flashiest and most powerful are advanced or epic)
 #   kind:        damage, heal, buff, debuff or cleanse (cleanse is new: it removes the named statuses from the target)
@@ -2401,6 +2401,181 @@ spells:
       turns: 5
       max_hp_share: 0.2
       burst: true
+  # --- the Elemental Avatar (epic, special: the Elemental Avatar quest opens the class, its Spell Book teaches these) ---
+  flameward:
+    label: Flameward
+    description: Gives all allies 35% resistance to fire damage for 3 turns. Costs 9 mana.
+    line: elemental_avatar
+    tier: epic
+    level: 1
+    kind: buff
+    type: none
+    stat: INT
+    scale: 0.3
+    target: all_allies
+    mp: 9
+    effects:
+    - status: resist_up
+      turns: 3
+      amount: 0.35
+      types:
+      - fire
+  frostward:
+    label: Frostward
+    description: Gives all allies 35% resistance to ice damage for 3 turns. Costs 9 mana.
+    line: elemental_avatar
+    tier: epic
+    level: 1
+    kind: buff
+    type: none
+    stat: INT
+    scale: 0.3
+    target: all_allies
+    mp: 9
+    effects:
+    - status: resist_up
+      turns: 3
+      amount: 0.35
+      types:
+      - ice
+  stormward:
+    label: Stormward
+    description: Gives all allies 35% resistance to lightning damage for 3 turns. Costs 9 mana.
+    line: elemental_avatar
+    tier: epic
+    level: 1
+    kind: buff
+    type: none
+    stat: INT
+    scale: 0.3
+    target: all_allies
+    mp: 9
+    effects:
+    - status: resist_up
+      turns: 3
+      amount: 0.35
+      types:
+      - lightning
+  kindle_the_host:
+    label: Kindle the Host
+    description: Gives all allies +25% fire damage for 3 turns. Costs 12 mana.
+    line: elemental_avatar
+    tier: epic
+    level: 10
+    kind: buff
+    type: none
+    stat: INT
+    scale: 0.3
+    target: all_allies
+    mp: 12
+    effects:
+    - status: attack_up
+      turns: 3
+      amount: 0.25
+      types:
+      - fire
+  winters_court:
+    label: Winter's Court
+    description: Gives all allies +25% ice damage for 3 turns. Costs 12 mana.
+    line: elemental_avatar
+    tier: epic
+    level: 10
+    kind: buff
+    type: none
+    stat: INT
+    scale: 0.3
+    target: all_allies
+    mp: 12
+    effects:
+    - status: attack_up
+      turns: 3
+      amount: 0.25
+      types:
+      - ice
+  thunder_chorus:
+    label: Thunder Chorus
+    description: Gives all allies +25% lightning damage for 3 turns. Costs 12 mana.
+    line: elemental_avatar
+    tier: epic
+    level: 10
+    kind: buff
+    type: none
+    stat: INT
+    scale: 0.3
+    target: all_allies
+    mp: 12
+    effects:
+    - status: attack_up
+      turns: 3
+      amount: 0.25
+      types:
+      - lightning
+  avatar_sunfall:
+    label: Avatar Sunfall
+    description: Hits one enemy for fire damage based on 3.4x Intelligence. The target burns for 5 damage a turn for 3 turns. Repeat burns add up. Costs 16 mana.
+    line: elemental_avatar
+    tier: epic
+    level: 30
+    kind: damage
+    type: fire
+    stat: INT
+    scale: 3.4
+    target: one_enemy
+    mp: 16
+    effects:
+    - status: burn
+      turns: 3
+      amount: 5
+  glacial_tomb:
+    label: Glacial Tomb
+    description: Hits one enemy for ice damage based on 3.2x Intelligence. The target is frozen for 1 turn. Costs 18 mana.
+    line: elemental_avatar
+    tier: epic
+    level: 40
+    kind: damage
+    type: ice
+    stat: INT
+    scale: 3.2
+    target: one_enemy
+    mp: 18
+    effects:
+    - status: freeze
+      turns: 1
+  heavens_lance:
+    label: Heaven's Lance
+    description: Hits one enemy for lightning damage based on 3.6x Intelligence. The target is shocked for 2 turns. Costs 18 mana.
+    line: elemental_avatar
+    tier: epic
+    level: 50
+    kind: damage
+    type: lightning
+    stat: INT
+    scale: 3.6
+    target: one_enemy
+    mp: 18
+    effects:
+    - status: shock
+      turns: 2
+  final_genesis:
+    label: Final Genesis
+    description: Hits all enemies with fire, ice and lightning damage based on 12x Intelligence in all. Needs full mana. Costs all your mana.
+    line: elemental_avatar
+    tier: epic
+    level: 100
+    kind: damage
+    type: fire
+    stat: INT
+    scale: 12.0
+    target: all_enemies
+    mp: 0
+    mp_all: true
+    effects: []
+    elements:
+      types:
+      - fire
+      - ice
+      - lightning
+      share: 0.3333
 
   # --- cleric (basic; the Order Cleric's and the Chaos Cleric's Spell Books teach them, the whole faith tree may cast them) ---
   warding_circle:

@@ -155,6 +155,8 @@ def settle(world, content, person, rep: dict, rng, intro: str, underground: bool
         if world.adv_quests and not underground:   # a quest to kill a monster line (quests.py): each creature of the group that fell counts for the player who brought it down
             from . import quests
             quests.on_kills(world, content, person, [str(m.get("line") or "") for m in members])
+            if rep.get("elite"):   # the elite a guild quest asked for (quests.elite_rep)
+                quests.on_elite(world, content, person, rep["elite"])
         # The levels the page lists are the ones reached: a player's share is paid at once (the level is already taken), a companion's waits (the level is worked out from what waits).
         # Working them out from the experience again after it was paid listed a level the character had not reached, or none for one they had.
         from . import xp_rules

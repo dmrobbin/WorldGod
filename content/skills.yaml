@@ -9302,3 +9302,38 @@ sacred_armsman:
     description: +10% ward. Needs a blessed weapon.
     effect:
       ward: 0.1
+elemental_avatar:
+  elemental_avatar_spell_book:
+    class: elemental_avatar
+    role: core
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Elemental Avatar Spell Book
+    description: Learn two spells from the Arcanist, Fire Mage, Ice Mage, Lightning Mage, Pyromancer, Cryosorcerer, Stormcaster, Elementalist and Elemental Avatar lists.
+    spell_picks: 2
+  elemental_tide:
+    class: elemental_avatar
+    role: core
+    level: 1
+    kind: passive
+    gear: any
+    mp: 0
+    label: Elemental Tide
+    description: Every other turn, restore 8% of your mana.
+    effect:
+      mana_tide: 0.08
+  avatar_attunement:
+    class: elemental_avatar
+    role: core
+    level: 20
+    kind: passive
+    gear: any
+    mp: 0
+    label: Avatar Attunement
+    description: +15% fire, ice and lightning resistance.
+    effect:
+      fire_resist: 0.15
+      ice_resist: 0.15
+      lightning_resist: 0.15

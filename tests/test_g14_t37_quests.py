@@ -437,7 +437,7 @@ def test_a_character_of_rank_e_sees_rank_e_and_f_notices_and_never_a_higher_one(
     seen = {content.quests[q.template]["rank"] for q in quests.offers(world, content, hero)}
     assert seen == {"E", "F"}
     hero.rank = "D"
-    assert {content.quests[q.template]["rank"] for q in quests.offers(world, content, hero)} == {"E"}
+    assert {content.quests[q.template]["rank"] for q in quests.offers(world, content, hero)} == {"D", "E"}   # (the elite hunts brought rank D notices: test_elite_hunt.py)
 
 
 def test_the_board_changes_on_its_schedule_and_a_new_period_posts_new_ids():
@@ -586,6 +586,6 @@ def test_the_player_text_of_the_quests_says_attack_never_blow():
     content = load_content(CONTENT_DIR)
     words = " ".join(f"{s['name']} {s['text']}" for s in content.quests.values()) + " ".join(a.get("help", "") + a.get("verb", "") for k, a in content.actions.items() if k.startswith("quest_"))
     assert "blow" not in words.lower()
-    assert 6 <= len(content.quests) <= 10 and {g["kind"] for s in content.quests.values() for g in s["goals"]} == {"kill", "clear", "deliver", "reach"}
+    assert 6 <= len(content.quests) <= 16 and {g["kind"] for s in content.quests.values() for g in s["goals"]} == {"kill", "clear", "deliver", "reach", "elite"}   # (elite: test_elite_hunt.py)
     assert {s["rank"] for s in content.quests.values()} == {"F", "E"}
     assert any(s.get("fail", {}).get("deadline_beats") and s.get("penalty", {}).get("deposit") for s in content.quests.values())

@@ -71,7 +71,7 @@ def played():
 def test_the_shipped_quest_is_valid_and_is_the_only_system_quest():
     content = load_content(CONTENT_DIR)
     assert quests.problems(content) == []
-    assert set(content.system_quests) == {"holy_champion"}
+    assert set(content.system_quests) == {"holy_champion", "elemental_avatar"}   # (the Elemental Avatar: test_elemental_avatar.py)
     spec = content.system_quests["holy_champion"]
     assert spec["name"] == "Holy Champion" and spec["reward"] == {"swear": True} and spec["fail"] == {"condition": "lost_relic"} and not spec.get("mandatory") and "deadline_beats" not in spec["fail"]
     assert {"holds_relic": True} in spec["when"] and {"unsworn": True} in spec["when"]
@@ -516,7 +516,7 @@ def test_a_format_15_save_gets_the_rite_and_the_quest(tmp_path, monkeypatch):
     monkeypatch.setattr(saves, "FORMAT_VERSION", 16)
     loaded = saves.load("t39-old", load_content(CONTENT_DIR))
     assert loaded.migrated_from == 15
-    assert "sacred_rite" in loaded.world.content.actions and set(loaded.world.content.system_quests) == {"holy_champion"}
+    assert "sacred_rite" in loaded.world.content.actions and set(loaded.world.content.system_quests) >= {"holy_champion"}
     assert saves.FORMAT_VERSION >= 16 and 15 in saves.MIGRATIONS and saves.MIGRATIONS[15]
 
 

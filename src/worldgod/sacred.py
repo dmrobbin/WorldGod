@@ -66,15 +66,31 @@ def adopt(world, content) -> None:
     if mine is None or not all(isinstance(getattr(mine, t, None), dict) for t in ("classes", "skills", "abilities", "actions")):
         return
     import copy
-    if CLASS_ID not in mine.classes:
-        mine.classes[CLASS_ID] = copy.deepcopy(content.classes[CLASS_ID])
-    for sid, spec in (getattr(content, "skills", None) or {}).items():
-        if spec.get("class") == CLASS_ID and sid not in mine.skills:
-            mine.skills[sid] = copy.deepcopy(spec)
-            for key, table, theirs in (("ability", mine.abilities, getattr(content, "abilities", None) or {}), ("action", mine.actions, getattr(content, "actions", None) or {})):
-                ref = spec.get(key)
-                if ref and ref not in table and ref in theirs:
-                    table[ref] = copy.deepcopy(theirs[ref])
+    theirs_abilities = getattr(content, "abilities", None) or {}
+    for cls_id in sorted(c for c, spec in content.classes.items() if spec.get("special") and spec.get("unlocked_by")):   # every class a quest opens (the Sacred Armsman, the Elemental Avatar)
+        if cls_id not in mine.classes:
+            mine.classes[cls_id] = copy.deepcopy(content.classes[cls_id])
+        for sid, spec in (getattr(content, "skills", None) or {}).items():
+            if spec.get("class") == cls_id and sid not in mine.skills:
+                mine.skills[sid] = copy.deepcopy(spec)
+                for key, table, theirs in (("ability", mine.abilities, theirs_abilities), ("action", mine.actions, getattr(content, "actions", None) or {})):
+                    ref = spec.get(key)
+                    if ref and ref not in table and ref in theirs:
+                        table[ref] = copy.deepcopy(theirs[ref])
+        if isinstance(getattr(mine, "spells", None), dict):   # the class's own spell list (spells.yaml `line` = the class), and the abilities the loader made of them
+            for sid, spell in (getattr(content, "spells", None) or {}).items():
+                if spell.get("line") == cls_id and sid not in mine.spells:
+                    mine.spells[sid] = copy.deepcopy(spell)
+                    if sid in theirs_abilities and sid not in mine.abilities:
+                        mine.abilities[sid] = copy.deepcopy(theirs_abilities[sid])
+    for table in ("quests", "system_quests"):   # the board's and the System's quests added since the save was made (the elite hunts, the Elemental Avatar)
+        theirs, ours = getattr(content, table, None), getattr(mine, table, None)
+        if isinstance(theirs, dict) and isinstance(ours, dict):
+            for qid, spec in theirs.items():
+                ours.setdefault(qid, copy.deepcopy(spec))
+    conf_q, ours_q = (getattr(content, "config", None) or {}).get("quests") or {}, (getattr(mine, "config", None) or {}).get("quests")
+    if isinstance(ours_q, dict) and "elite" in conf_q and "elite" not in ours_q:
+        ours_q["elite"] = copy.deepcopy(conf_q["elite"])
     for lid, line in (getattr(content, "monsters", None) or {}).items():
         if line.get("side") and lid in (getattr(mine, "monsters", None) or {}) and "side" not in mine.monsters[lid]:
             mine.monsters[lid]["side"] = line["side"]

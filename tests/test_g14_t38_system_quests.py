@@ -56,7 +56,7 @@ def _told(world, hero, kind="system_quest"):
 
 def test_the_shipped_content_has_only_the_holy_champion_quest_and_an_empty_section_is_fine():
     content = load_content(CONTENT_DIR)
-    assert set(content.system_quests) == {"holy_champion"} and quests.problems(content) == []   # (T39: it is given only to a character who holds a blessed weapon)
+    assert set(content.system_quests) == {"holy_champion", "elemental_avatar"} and quests.problems(content) == []   # (T39: it is given only to a character who holds a blessed weapon)
     world, content, hero = _plain_world(level=9)
     before = (list(world.events), dict(world.adv_quests))
     quests.sweep(world, content, world.cycle)

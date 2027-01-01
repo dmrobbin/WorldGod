@@ -102,6 +102,8 @@ def start_hunt(world, content, person, band) -> dict:
     from . import wild
     rng = random.Random(f"{world.seed}:hunt:{person.id}:{world.cycle}")
     rep = wild.representative(world, content, person, band, rng, level=wild.party_level(world, person))
+    from .quests import elite_rep
+    rep = elite_rep(world, content, person, band) or rep   # an elite the guild asked for, hunted where it was seen: this hunt finds it (quests.py)
     cfg = content.config["wild"]["hunt"]
     out = begin(world, content, person, "hunt", costs.beats_of(content, "hunt_wild"), f"Hunting {cfg['bands'][band]}", "", rep=rep, began=world.cycle)
     return {"hunt_until": out["until"], "hunt_warning": rep["warning"]}

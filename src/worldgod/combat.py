@@ -679,7 +679,7 @@ ELEMENT_KEYS = ("echo", "unstoppable", "skill_pierce", "refund_miss", "buff_powe
                 "buff_longer", "blind_longer", "fear_longer", "silence_longer", "root_longer", "charm_longer", "encore", "unnoticed", "confuse_on_miss", "miss_blind", "fear_exposed", "root_exposed",
                 "control_exposed", "mirror_copies", "charm_hold", "control_land",   # G14 T16: the Enchanter family
                 "shield_bonus", "interpose", "circle", "aegis_aura", "ward_reflect", "bastion", "retribution", "last_bastion", "steadfast", "max_hp",   # G14 T15: the Warder family
-                "burn_longer", "freeze_longer", "shock_stun", "freeze_slowed", "burn_spread", "convergence", "cycle_cost", "twin_cast", "imbue_bonus", "spellstrike", "weaving", "mana_bonus", "debuff_longer", "misery", "ward_pierce", *(f"{t}_pierce" for t in DAMAGE_TYPES))
+                "burn_longer", "freeze_longer", "shock_stun", "freeze_slowed", "burn_spread", "convergence", "cycle_cost", "twin_cast", "imbue_bonus", "spellstrike", "weaving", "mana_bonus", "debuff_longer", "misery", "ward_pierce", "mana_tide", *(f"{t}_pierce" for t in DAMAGE_TYPES))
 EXTRA_PARAMS = ("uses", "type", "grow", "cap", "burst", "fear_on_break", "by", "to", "once")   # the optional fields of the arcane statuses (infuse: its element; grow and cap: a buff that rises each turn; burst: a shield that strikes when it breaks)
 SOURCES = ("blow", "skill", "spell")
 DELIVERIES = ("melee", "ranged")
@@ -1060,6 +1060,8 @@ def spell_cost(c: Combatant, spec: dict) -> float:
     `types`: 0.1 is a tenth less), less the share Elemental Cycle takes off a spell of another element than the last, more what Mana Tap adds (`spell_dear`), and nothing at all under
     `spell_free`. Anything that is not a spell costs its `mp`, and a fighter that holds none of these pays exactly the `mp`."""
     mp = spec["mp"]
+    if spec.get("mp_all"):   # Final Genesis: the whole pool, and only from a full one (nothing makes it cheaper or free)
+        return max(float(mp), c.mp_max)
     if not (c.scoped or c.status or c.cycle_cost or c.twin_cast or c.weaving or c.chain_free or c.ak.get("area_cost") or c.ak.get("third_free")):
         return mp
     if spec.get("spell") and c.status and _has(c, "spells_free"):   # Abyssal Pact: every spell is free while it lasts
@@ -2128,6 +2130,10 @@ def fight(content, rng, party: list[Combatant], foes: list[Combatant], can_flee:
                 c.hp = min(c.max_hp, c.hp + share * c.max_hp)
                 log.append(f"{c.name} mends {c.hp - was:.1f} from the blessed ground.")
                 tape.tick(c, "regenerate", c.hp - was, heal=True)
+        if c.hp > 0 and c.ak.get("mana_tide") and c.turns % 2 == 1 and c.mp < c.mp_max:   # Elemental Tide: every other turn (its second, fourth ...) the holder draws back a share of its mana pool
+            was = c.mp
+            c.mp = min(c.mp_max, c.mp + float(c.ak["mana_tide"]) * c.mp_max)
+            log.append(f"{c.name} draws back {c.mp - was:.1f} mana.")
 
     def end_turn(c: Combatant) -> None:
         tape.settle()  # what the action left, before the statuses count down
@@ -3132,6 +3138,8 @@ def ability_views(abilities: dict, actor, allies, enemies, cfg: dict | None = No
     for ability_id in (actor.abilities if ids is None else ids):   # `ids` and `free` are for the scrolls: the spells named, at no mana
         spec = abilities[ability_id]
         spec = {**spec, "mp": 0} if free else {**spec, "mp": spell_cost(actor, spec)} if (spec.get("spell") or actor.twin_cast or (actor.status and _has(actor, "skills_free"))) and (actor.scoped or actor.status or actor.cycle_cost or actor.twin_cast or actor.weaving) else spec   # the mana it costs this fighter now
+        if spec.get("mp_all") and not free:   # Final Genesis: the whole pool (a scroll still costs nothing)
+            spec = {**spec, "mp": spell_cost(actor, spec)}
         if spec["target"] in ("one_enemy", "all_enemies"):
             targets = [f.key for f in _alive(enemies) if not _has(f, "airborne")]   # a foe in the air is out of reach
             if spec["target"] == "one_enemy" and any(_has(f, "hidden") for f in _alive(enemies)):   # a hidden foe is no legal target of a single-target blow
@@ -3152,6 +3160,7 @@ def ability_views(abilities: dict, actor, allies, enemies, cfg: dict | None = No
         if cfg is not None:
             if not view["usable"]:
                 view["reason"] = ("Silenced: you cannot use abilities now." if _has(actor, "silence") else
+                                  f"Needs full mana ({spec['mp']:.0f}). You have {max(0.0, actor.mp):.0f}." if actor.mp < spec["mp"] and spec.get("mp_all") else
                                   f"Needs {spec['mp']:g} mana. You have {max(0.0, actor.mp):.0f}." if actor.mp < spec["mp"] else
                                   f"Costs {float(spec['hp_cost']) * actor.max_hp:.0f} hit points. You have {actor.hp:.0f}." if hp_short(actor, spec) else
                                   "Only on your first turn or from hiding." if not opener_ok(actor, spec) else

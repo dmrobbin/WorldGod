@@ -31,7 +31,7 @@ import random
 from . import costs, counter, placebuild, ranks
 from .model import Event, Quest
 
-KINDS = ("kill", "clear", "deliver", "reach")
+KINDS = ("kill", "clear", "deliver", "reach", "elite")   # elite: an elite monster near the guild's town, picked when the quest is taken (`mark_elite`) and met on a hunt there (`elite_rep`)
 SYSTEM_KINDS = (*KINDS, "perform", "trial")   # a goal of doing an action somewhere (T39), or of passing a goddess's trial (T42): only a System quest has either
 PERFORM_AT = ("temple_of_bound_goddess",)   # where a perform goal is done: one entry for each kind of place (see `_perform_here`)
 OPS = ("accept", "abandon", "turn_in")
@@ -79,6 +79,12 @@ def _goal_problems(content, who: str, goals, system: bool = False, bound: bool =
             out.append(f"{who}: a trial goal needs a trigger that binds the quest to a goddess (holds_relic)")
         if not isinstance(goal.get("need"), int) or goal["need"] < 1:
             out.append(f"{who}: a {kind} goal needs a whole number `need` of at least 1")
+        if kind == "elite" and system:
+            out.append(f"{who}: an elite goal is the guild's: the board picks the monster near its own town")
+        if kind == "elite" and goal.get("band") not in ("near", "mid", "far"):
+            out.append(f"{who}: an elite goal names the band it is hunted in (near, mid or far), not {goal.get('band')!r}")
+        if kind == "elite" and goal.get("need") not in (None, 1):
+            out.append(f"{who}: an elite goal is one monster (need: 1)")
         if kind == "kill" and goal.get("line") not in content.monsters:
             out.append(f"{who}: kill goal names the line {goal.get('line')!r}, which is not a monster line")
         if kind == "clear" and goal.get("rank") not in letters:
@@ -152,8 +158,10 @@ def problems(content) -> list[str]:
         out.extend(_fail_problems(who, spec.get("fail")))
         penalty = spec.get("penalty") or {}
         for key in penalty:
-            if key not in ("deposit", "coin"):
+            if key not in ("deposit", "coin", "wild"):
                 out.append(f"{who}: penalty has no {key!r}")
+        if "wild" in penalty and (not isinstance(penalty["wild"], (int, float)) or isinstance(penalty["wild"], bool) or penalty["wild"] <= 0):
+            out.append(f"{who}: the penalty wild needs a strength above 0 (stages the region's wild lines grow)")
     out.extend(system_problems(content, system or {}))
     return out
 
@@ -285,6 +293,12 @@ def goal_text(world, content, goal: dict) -> str:
             return f"Hand in {need} {_plain(p['item'])}"
         from .gear import category_info
         return f"Hand in {need} {_plain(category_info(content, p['gear']).get('label') or p['gear']).lower()}"
+    if goal["kind"] == "elite":
+        elite = p.get("elite")
+        where = str(((content.config.get("wild") or {}).get("hunt") or {}).get("bands", {}).get(p.get("band"), "")) if getattr(content, "config", None) else ""
+        if elite:
+            return f"Defeat the {elite['name']}" + (f" (hunt {where})" if where else "")
+        return "Defeat an elite monster" + (f" (hunt {where})" if where else "")
     if goal["kind"] == "trial":
         goddess = _goddess_name(world, p.get("goddess", ""))
         return f"Pass {goddess}'s trial" if goddess else "Pass her trial"
@@ -395,6 +409,8 @@ def _penalty_text(quest: Quest) -> str:
         bits.append(f"you put down a deposit of {coins(quest.penalty['deposit'])} coin, which you get back when you turn it in and lose if you fail or give up")
     if quest.penalty.get("coin"):
         bits.append(f"failing or giving up costs a fine of {coins(quest.penalty['coin'])} coin")
+    if quest.penalty.get("wild"):
+        bits.append("if you fail or give up, the wild monsters around the town grow stronger")
     return ("; ".join(bits)[:1].upper() + "; ".join(bits)[1:] + ".") if bits else ""
 
 
@@ -501,6 +517,7 @@ def apply(world, content, person, op: str, quest_id: str) -> str:
         quest.taker, quest.status, quest.accepted = person.id, "active", world.cycle
         if quest.fail.get("deadline_beats"):
             quest.deadline = world.cycle + int(quest.fail["deadline_beats"])
+        mark_elite(world, content, person, quest)
         _hold(world, _payer(world, quest.region, quest.reward["payer"]), quest, quest.reward["coin"], f"{person.name} takes {quest.name}")
         deposit = float(quest.penalty.get("deposit", 0.0))
         if deposit:
@@ -566,6 +583,8 @@ def _close(world, content, person, quest: Quest, status: str, why: str) -> str:
         fine = transfer(world, person_account(world, person), payer, float(quest.penalty["coin"]), f"{person.name} pays a fine for {quest.name}")
     quest.status, quest.closed, quest.note = status, world.cycle, why
     bits = []
+    if quest.penalty.get("wild"):
+        bits.append(_embolden(world, content, quest))
     if deposit:
         bits.append(f"your deposit of {coins(deposit)} coin is lost")
     if fine:
@@ -622,6 +641,71 @@ def on_clear(world, content, person, rank: str) -> None:
         for goal in quest.goals:
             if goal["kind"] == "clear" and goal["have"] < goal["need"] and ranks.index(content, rank) >= ranks.index(content, goal["params"]["rank"]):
                 _progress(world, content, person, quest, goal, 1)
+
+
+def _elite_cfg(content) -> dict:
+    return cfg(content).get("elite") or {}
+
+
+def mark_elite(world, content, person, quest: Quest) -> None:
+    """A quest to defeat an elite monster is taken: pick the monster now, once, and keep it on the goal (`params["elite"]`), so the board, the Journal and the hunt all name the same one.
+    It is drawn from the kinds of the goal's band that the taker's party is ready for (wild.ready_kinds), by a stream of its own (the world's seed and the quest's id: the world's streams are
+    never drawn from). It is the next stage of the kind's line at the party's level where there is one, else the same stage `over` levels higher (config quests.elite), and it stands alone."""
+    from . import wild
+    for goal in quest.goals:
+        if goal["kind"] != "elite" or goal["params"].get("elite"):
+            continue
+        level = wild.party_level(world, person)
+        _band, kinds = wild.ready_kinds(content, goal["params"]["band"], level)
+        rng = random.Random(f"elite|{world.seed}|{quest.id}")
+        kind = kinds[int(rng.random() * len(kinds)) % len(kinds)]
+        up = wild.next_stage(content, kind)
+        at = level if up is not None else level + int(_elite_cfg(content).get("over", 3))
+        label = wild.stage_spec(content, kind, up)[2].get("label", up or kind)
+        name = f"{_elite_cfg(content).get('title', 'Elite')} {str(label).lower()}"
+        goal["params"]["elite"] = {"kind": kind, "stage": up or wild.stage_spec(content, kind)[2]["id"], "level": int(at), "name": name}
+
+
+def elite_rep(world, content, person, band: str) -> dict | None:
+    """The elite a hunt in this band finds instead of what it drew, or None: the first of the character's active elite goals not yet met whose band this is, while they hunt in the region of
+    the guild that posted it. It comes as an elder does (the character is shown it first, and can turn back), alone, and marked with its quest (`elite`), so its fall counts (`on_elite`)."""
+    if not world.adv_quests or not getattr(person, "controlled_by", ""):
+        return None
+    from . import wild
+    for quest in _active(world, person.id):
+        if quest.source != "guild" or quest.region != person.region:
+            continue
+        for goal in quest.goals:
+            elite = goal["params"].get("elite") if goal["kind"] == "elite" else None
+            if elite and goal["have"] < goal["need"] and goal["params"].get("band") == band:
+                rep = wild._member(content, elite["kind"], elite["stage"], elite["level"], elite["name"], surprise=True)
+                rep.update({"band": band, "adds": [], "elite": quest.id,
+                            "warning": str(_elite_cfg(content).get("warning") or "These are the tracks the guild spoke of.")})
+                return rep
+    return None
+
+
+def on_elite(world, content, person, quest_id: str) -> None:
+    """The elite of this quest was brought down by the character's party (encounters.settle)."""
+    quest = world.adv_quests.get(quest_id)
+    if quest is None or quest.status != "active" or quest.taker != person.id:
+        return
+    for goal in quest.goals:
+        if goal["kind"] == "elite" and goal["have"] < goal["need"]:
+            _progress(world, content, person, quest, goal, 1)
+
+
+def _embolden(world, content, quest: Quest) -> str:
+    """An elite quest is failed or given up: every wild line of the guild's region grows by the penalty's strength (wild.note, as a line that beats a player grows), so the hunts and the roads
+    there are more dangerous for everyone. Returns the words for the failure line."""
+    from . import wild
+    amount = float(quest.penalty["wild"])
+    for kind in sorted(content.wild or {}):
+        wild.note(world, content, quest.region, kind, amount)
+    elite = next((g["params"].get("elite") for g in quest.goals if g["kind"] == "elite" and g["params"].get("elite")), None)
+    where = _region_name(world, quest.region)
+    world.events.append(Event(cycle=world.cycle, kind="wild", text=(f"The {elite['name']} was never brought down. " if elite else "") + f"The wild monsters around {where} grow bolder."))
+    return f"the wild monsters around {where} grow stronger"
 
 
 def on_wiped(world, content, person) -> None:
@@ -927,6 +1011,20 @@ def _c_cleared(world, content, person, arg) -> bool:
     return ranks.index(content, person.rank) * content.config["ranks"]["clears_to_promote"] + person.clears >= arg
 
 
+def _spell_lines_check(content, arg) -> str:
+    lines = {s.get("line") for s in (getattr(content, "spells", None) or {}).values()}
+    if not isinstance(arg, list) or not arg or any(a not in lines for a in arg):
+        return f"needs a list of spell lines ({', '.join(sorted(l for l in lines if l))}), not {arg!r}"
+    return ""
+
+
+def _c_knows_spells(world, content, person, arg) -> bool:
+    """The character knows every spell of these lines (spells.yaml `line`): learned from a book, a scroll or a level, from any class."""
+    wanted = [sid for sid, s in content.spells.items() if s.get("line") in arg]
+    known = set(person.known_spells or ())
+    return bool(wanted) and all(sid in known for sid in wanted)
+
+
 def _relic_check(content, arg) -> str:
     from .gear import relics
     return "" if arg is True or arg in relics(content) else f"needs true (any relic) or the id of a relic ({', '.join(sorted(relics(content))) or 'there are none'}), not {arg!r}"
@@ -993,6 +1091,7 @@ CHECKS = {
     "dungeons_cleared_at_least": (_c_cleared, _count_check(1)),
     "holds_relic": (_c_holds_relic, _relic_check),
     "unsworn": (_c_unsworn, _flag_check),
+    "knows_spells": (_c_knows_spells, _spell_lines_check),
 }
 # A trigger that names a thing the quest is about also BINDS it (T39): the System gives the quest once for each such thing, apart from the others, and the quest records which one it came for
 # (Quest.bound), with the words that name it. One function (world, content, person, argument -> [binding]) and one to fill in the words. At most one binding trigger in a quest.
@@ -1048,6 +1147,26 @@ def _p_swear(world, content, person, quest: Quest, value) -> None:
         quest.reward.setdefault("lines", []).append(line)
 
 
+def _w_unlock(value, quest=None) -> list[str]:
+    from .progression import class_label
+    return [f"{class_label(value)} opens in Reclass"]
+
+
+def _p_unlock(world, content, person, quest: Quest, value) -> None:
+    """The quest opens a special class to the character (sacred.unlock: it shows in their Reclass list, to take as any reclass)."""
+    from . import sacred
+    from .progression import class_label
+    sacred.unlock(person, value)
+    quest.reward.setdefault("lines", []).append(f"The {class_label(value)} is open to you in Reclass.")
+
+
+def _v_unlock(content, value) -> str:
+    spec = (getattr(content, "classes", None) or {}).get(value)
+    if spec is None or not spec.get("special") or not spec.get("unlocked_by"):
+        return f"needs the id of a special class a quest opens (special, unlocked_by), not {value!r}"
+    return ""
+
+
 def _v_swear(content, value) -> str:
     return "" if value is True else "needs true"
 
@@ -1074,6 +1193,7 @@ REWARDS = {
     "xp": {"words": _w_xp, "pay": _p_xp, "check": _v_xp},
     "item": {"words": _w_item, "pay": _p_item, "check": _v_item},
     "swear": {"words": _w_swear, "pay": _p_swear, "check": _v_swear},   # the quest's goddess (a bound quest only): the character swears themselves to her
+    "unlock": {"words": _w_unlock, "pay": _p_unlock, "check": _v_unlock},   # a special class (its `unlocked_by` names this quest): it opens in the character's Reclass list
 }
 SYSTEM_KEYS = ("name", "text", "when", "goals", "reward", "fail", "penalty", "mandatory", "repeat_beats", "monster")
 
@@ -1161,6 +1281,8 @@ def system_problems(content, system: dict) -> list[str]:
                 out.append(f"{who}: the reward swear needs a trigger that binds the quest to a goddess (holds_relic)")
             elif kind == "swear":
                 out.extend(_swear_problems(content, who, when))
+            elif kind == "unlock" and content.classes[value].get("unlocked_by") != qid:
+                out.append(f"{who}: reward unlock opens {value}, whose unlocked_by is {content.classes[value].get('unlocked_by')!r}, not this quest")
         out.extend(_fail_problems(who, spec.get("fail"), system=True, bound=bool(bound)))
         penalty = spec.get("penalty") or {}
         if not isinstance(penalty, dict):
