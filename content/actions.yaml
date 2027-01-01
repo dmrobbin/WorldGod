@@ -2165,7 +2165,7 @@ shell_burst:
   target: hostile_in_region
 brood_slam:
   label: used brood slam on {target}
-  description: "Hits one enemy for bludgeoning damage based on 1.2x Strength. The target is stunned for 2 turns. Costs 4 mana."
+  description: "Hits one enemy for bludgeoning damage based on 1.2x Strength. The target is staggered for 2 turns. Costs 4 mana."
   tags:
   - hunt
   gains:
@@ -2511,7 +2511,7 @@ mound_quake:
   target: hostile_in_region
 mound_shove:
   label: used mound shove on {target}
-  description: "Hits one enemy for bludgeoning damage based on 0.8x Strength. The target is stunned and loses their next turn. Costs 2 mana."
+  description: "Hits one enemy for bludgeoning damage based on 0.8x Strength. The target is staggered for 1 turn. Costs 2 mana."
   tags:
   - hunt
   gains:
@@ -2543,7 +2543,7 @@ cave_in:
   target: hostile_in_region
 tunnel_rush:
   label: used tunnel rush on {target}
-  description: "Hits one enemy for bludgeoning damage based on 1.2x Strength. The target is stunned for 2 turns. Costs 4 mana."
+  description: "Hits one enemy for bludgeoning damage based on 1.2x Strength. The target is staggered for 2 turns. Costs 4 mana."
   tags:
   - hunt
   gains:
@@ -2590,7 +2590,7 @@ grinding_jaws:
   target: hostile_in_region
 rockjaw_crush:
   label: used rockjaw crush on {target}
-  description: "Hits one enemy for bludgeoning damage based on 1.6x Strength. The target is stunned for 2 turns. Costs 5 mana."
+  description: "Hits one enemy for bludgeoning damage based on 1.6x Strength. The target is staggered for 2 turns. Costs 5 mana."
   tags:
   - hunt
   gains:
@@ -2654,7 +2654,7 @@ rotting_grasp:
   target: hostile_in_region
 zombie_drag:
   label: used zombie drag on {target}
-  description: "Hits one enemy for bludgeoning damage based on 0.8x Strength. The target is stunned and loses their next turn. Costs 2 mana."
+  description: "Hits one enemy for bludgeoning damage based on 0.8x Strength. The target is staggered for 1 turn. Costs 2 mana."
   tags:
   - hunt
   gains:
@@ -2686,7 +2686,7 @@ rot_cloud:
   target: hostile_in_region
 hunk_slam:
   label: used hunk slam on {target}
-  description: "Hits one enemy for bludgeoning damage based on 1.3x Strength. The target is stunned for 1 turn. Costs 3 mana."
+  description: "Hits one enemy for bludgeoning damage based on 1.3x Strength. The target is staggered for 1 turn. Costs 3 mana."
   tags:
   - hunt
   gains:
@@ -2796,7 +2796,7 @@ lords_command:
   target: hostile_in_region
 bone_crush:
   label: used bone crush on {target}
-  description: "Hits one enemy for bludgeoning damage based on 1.2x Strength. The target is stunned for 2 turns. Costs 4 mana."
+  description: "Hits one enemy for bludgeoning damage based on 1.2x Strength. The target is staggered for 2 turns. Costs 4 mana."
   tags:
   - hunt
   gains:
@@ -2859,7 +2859,7 @@ bully_taunt:
   target: hostile_in_region
 bully_shove:
   label: used bully shove on {target}
-  description: "Hits one enemy for bludgeoning damage based on 0.8x Strength. The target is stunned and loses their next turn. Costs 2 mana."
+  description: "Hits one enemy for bludgeoning damage based on 0.8x Strength. The target is staggered for 1 turn. Costs 2 mana."
   tags:
   - hunt
   gains:
@@ -2938,7 +2938,7 @@ devil_kick:
   target: hostile_in_region
 hop_slam:
   label: used hop slam on {target}
-  description: "Hits one enemy for bludgeoning damage based on 1.6x Strength. The target is stunned and loses their next turn. Costs 4 mana."
+  description: "Hits one enemy for bludgeoning damage based on 1.6x Strength. The target is staggered for 1 turn. Costs 4 mana."
   tags:
   - hunt
   gains:
@@ -3142,7 +3142,7 @@ general_sweep:
   target: hostile_in_region
 soldier_general:
   label: used soldier general on {target}
-  description: "Hits one enemy for bludgeoning damage based on 1.2x Strength. The target is stunned for 2 turns. Costs 4 mana."
+  description: "Hits one enemy for bludgeoning damage based on 1.2x Strength. The target is staggered for 2 turns. Costs 4 mana."
   tags:
   - hunt
   gains:
@@ -3730,7 +3730,7 @@ wyrm_breath:
   target: hostile_in_region
 serpent_death_roll:
   label: used death roll on {target}
-  description: "Hits one enemy for bludgeoning damage based on 1.8x Strength. The target is stunned and loses their next turn. Costs 4 mana."
+  description: "Hits one enemy for bludgeoning damage based on 1.8x Strength. The target is staggered for 1 turn. Costs 4 mana."
   tags:
   - hunt
   gains:
@@ -3872,7 +3872,7 @@ dire_frenzy:
   target: hostile_in_region
 cat_savage_leap:
   label: used savage leap on {target}
-  description: "Hits one enemy for bludgeoning damage based on 1.6x Strength. The target is stunned and loses their next turn. Costs 4 mana."
+  description: "Hits one enemy for bludgeoning damage based on 1.6x Strength. The target is staggered for 1 turn. Costs 4 mana."
   tags:
   - hunt
   gains:
@@ -3920,7 +3920,7 @@ elem_fire_touch:
   target: hostile_in_region
 elem_lightning_touch:
   label: used lightning touch on {target}
-  description: "Hits one enemy for lightning damage based on 1.1x Intelligence. The target is stunned and loses their next turn. Costs 1 mana."
+  description: "Hits one enemy for lightning damage based on 1.1x Intelligence. The target is staggered for 1 turn. Costs 1 mana."
   tags:
   - hunt
   gains:
@@ -3984,7 +3984,7 @@ elem_ice_bolt:
   target: hostile_in_region
 elem_lightning_bolt:
   label: used lightning bolt on {target}
-  description: "Hits one enemy for lightning damage based on 1.25x Intelligence. The target is stunned and loses their next turn. Costs 2 mana."
+  description: "Hits one enemy for lightning damage based on 1.25x Intelligence. The target is staggered for 1 turn. Costs 2 mana."
   tags:
   - hunt
   gains:
@@ -4048,7 +4048,7 @@ elem_ice_strike:
   target: hostile_in_region
 elem_lightning_strike:
   label: used lightning strike on {target}
-  description: "Hits one enemy for lightning damage based on 1.5x Intelligence. The target is stunned and loses their next turn. Costs 3 mana."
+  description: "Hits one enemy for lightning damage based on 1.5x Intelligence. The target is staggered for 1 turn. Costs 3 mana."
   tags:
   - hunt
   gains:
@@ -4111,7 +4111,7 @@ elem_ice_burst:
   target: hostile_in_region
 elem_lightning_burst:
   label: used lightning burst on {target}
-  description: "Hits all enemies for lightning damage based on 1.8x Intelligence. Each target is stunned and loses their next turn. Costs 4 mana."
+  description: "Hits all enemies for lightning damage based on 1.8x Intelligence. Each target is staggered for 1 turn. Costs 4 mana."
   tags:
   - hunt
   gains:
@@ -4127,7 +4127,7 @@ elem_lightning_burst:
   target: hostile_in_region
 sovereign_storm:
   label: used sovereign storm on {target}
-  description: "Hits all enemies for lightning damage based on 1.4x Intelligence. Each target is stunned for 1 turn. Costs 14 mana."
+  description: "Hits all enemies for lightning damage based on 1.4x Intelligence. Each target is staggered for 1 turn. Costs 14 mana."
   tags:
   - hunt
   gains:
@@ -4158,7 +4158,7 @@ call_the_elements:
   target: hostile_in_region
 elem_tempest:
   label: used tempest on {target}
-  description: "Hits one enemy for lightning damage based on 1.8x Intelligence. The target is stunned and loses their next turn. Costs 5 mana."
+  description: "Hits one enemy for lightning damage based on 1.8x Intelligence. The target is staggered for 1 turn. Costs 5 mana."
   tags:
   - hunt
   gains:
@@ -4413,7 +4413,7 @@ club_smash:
   target: hostile_in_region
 armed_shove:
   label: used shove on {target}
-  description: "Hits one enemy for bludgeoning damage based on 0.8x Strength. The target is stunned and loses their next turn. Costs 2 mana."
+  description: "Hits one enemy for bludgeoning damage based on 0.8x Strength. The target is staggered for 1 turn. Costs 2 mana."
   tags:
   - hunt
   gains:
@@ -4445,7 +4445,7 @@ armed_called_shot:
   target: hostile_in_region
 slugger_haymaker:
   label: used haymaker on {target}
-  description: "Hits one enemy for bludgeoning damage based on 1.5x Strength. The target is stunned for 1 turn. Costs 4 mana."
+  description: "Hits one enemy for bludgeoning damage based on 1.5x Strength. The target is staggered for 1 turn. Costs 4 mana."
   tags:
   - hunt
   gains:
@@ -4605,7 +4605,7 @@ kong_challenge:
   target: hostile_in_region
 kong_rampage:
   label: used rampage on {target}
-  description: "Hits one enemy for bludgeoning damage based on 1.8x Strength. The target is stunned for 1 turn. Costs 5 mana."
+  description: "Hits one enemy for bludgeoning damage based on 1.8x Strength. The target is staggered for 1 turn. Costs 5 mana."
   tags:
   - hunt
   gains:
@@ -4621,7 +4621,7 @@ kong_rampage:
   target: hostile_in_region
 thunder_clap:
   label: used thunder clap on {target}
-  description: "Hits all enemies for lightning damage based on 1.2x Strength. Each target is stunned for 1 turn. Costs 12 mana."
+  description: "Hits all enemies for lightning damage based on 1.2x Strength. Each target is staggered for 1 turn. Costs 12 mana."
   tags:
   - hunt
   gains:
@@ -4829,7 +4829,7 @@ wing_gale:
   target: hostile_in_region
 crushing_claws:
   label: used crushing claws on {target}
-  description: "Hits one enemy for slashing damage based on 2x Strength. The target is stunned for 1 turn. Costs 5 mana."
+  description: "Hits one enemy for slashing damage based on 2x Strength. The target is staggered for 1 turn. Costs 5 mana."
   tags:
   - hunt
   gains:
@@ -5107,7 +5107,7 @@ cleaving_arc:
   target: hostile_in_region
 pommel_break:
   label: used pommel break on {target}
-  description: "Hits one enemy for bludgeoning damage equal to 90% of your basic attack. The target is stunned and loses their next turn. Needs a light weapon or a medium weapon. Costs 4 mana."
+  description: "Hits one enemy for bludgeoning damage equal to 90% of your basic attack. The target is staggered for 1 turn. Needs a light weapon or a medium weapon. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -5224,7 +5224,7 @@ event_horizon:
   target: hostile_in_region
 warding_bash:
   label: used warding bash on {target}
-  description: "Hits one enemy for bludgeoning damage equal to 100% of your basic attack. The target is stunned for 1 turn. Needs a shield. Needs a medium weapon. Costs 3 mana."
+  description: "Hits one enemy for bludgeoning damage equal to 100% of your basic attack. The target is staggered for 1 turn. Needs a shield. Needs a medium weapon. Costs 3 mana."
   tags:
   - hunt
   - raid
@@ -5275,7 +5275,7 @@ warding_charge:
   target: hostile_in_region
 sovereign_bash:
   label: used sovereign bash on {target}
-  description: "Hits one enemy for bludgeoning damage equal to 150% of your basic attack. The target is stunned for 1 turn. Needs a shield. Needs a medium weapon. Costs 6 mana."
+  description: "Hits one enemy for bludgeoning damage equal to 150% of your basic attack. The target is staggered for 1 turn. Needs a shield. Needs a medium weapon. Costs 6 mana."
   tags:
   - hunt
   - raid
@@ -5340,7 +5340,7 @@ masterwork:                   # a Rune Master raises one piece of their own gear
     masterwork: true
 waking_dream:
   label: used waking dream on {target}
-  description: "All enemies are frightened and blinded for 2 turns. Costs 40 mana."
+  description: "All enemies are afraid and blinded for 2 turns. Costs 40 mana."
   tags:
   - knowledge
   gains:
@@ -5593,7 +5593,7 @@ sunder:
   target: hostile_in_region
 earthsplitter:
   label: used earthsplitter on {target}
-  description: "Hits all enemies for bludgeoning damage equal to 120% of your basic attack. Each enemy hit has a 25% chance to be stunned for 1 turn. Needs a heavy weapon. Costs 7 mana."
+  description: "Hits all enemies for bludgeoning damage equal to 120% of your basic attack. Each enemy hit has a 25% chance to be staggered for 1 turn. Needs a heavy weapon. Costs 7 mana."
   tags:
   - hunt
   - raid
@@ -5797,7 +5797,7 @@ wrath:
   target: hostile_in_region
 world_breaker:
   label: used world breaker on {target}
-  description: "Hits one enemy for bludgeoning damage equal to 400% of your basic attack, and every other enemy for 100%. Each enemy hit is stunned for 1 turn. Needs a heavy weapon. Costs 30 mana."
+  description: "Hits one enemy for bludgeoning damage equal to 400% of your basic attack, and every other enemy for 100%. Each enemy hit is staggered for 1 turn. Needs a heavy weapon. Costs 30 mana."
   tags:
   - hunt
   - raid
@@ -5882,7 +5882,7 @@ envenom:
   target: hostile_in_region
 stranglehold:
   label: used stranglehold on {target}
-  description: "Hits one enemy for slashing damage equal to 120% of your basic attack. The target is stunned for 1 turn. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 4 mana."
+  description: "Hits one enemy for slashing damage equal to 120% of your basic attack. The target is staggered for 1 turn. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -6358,7 +6358,7 @@ called_shot:
   target: hostile_in_region
 headshot:
   label: used headshot on {target}
-  description: "Hits one enemy for piercing damage equal to 140% of your basic attack. On a critical attack, the target is stunned for 1 turn. Needs a shortbow or a longbow. Costs 4 mana."
+  description: "Hits one enemy for piercing damage equal to 140% of your basic attack. On a critical attack, the target is staggered for 1 turn. Needs a shortbow or a longbow. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -6715,7 +6715,7 @@ bull_rush:
   target: hostile_in_region
 titans_crush:
   label: used titan's crush on {target}
-  description: "Hits one enemy for bludgeoning damage equal to 150% of your basic attack. Spends all Combo, and does 40% more for each Combo spent. If it spent 5 Combo, the target is stunned for 1 turn. Costs 5 mana."
+  description: "Hits one enemy for bludgeoning damage equal to 150% of your basic attack. Spends all Combo, and does 40% more for each Combo spent. If it spent 5 Combo, the target is staggered for 1 turn. Costs 5 mana."
   tags:
   - hunt
   - raid
@@ -6850,8 +6850,8 @@ palm_strike:
     ability_hit: palm_strike
   target: hostile_in_region
 stunning_fist:
-  label: used stunning fist on {target}
-  description: "Hits one enemy for bludgeoning damage equal to 100% of your basic attack. The target is stunned for 1 turn. Costs 5 mana."
+  label: used staggering fist on {target}
+  description: "Hits one enemy for bludgeoning damage equal to 100% of your basic attack. The target is staggered for 1 turn. Costs 5 mana."
   tags:
   - hunt
   - raid
@@ -7310,7 +7310,7 @@ red_harvest:
   target: hostile_in_region
 sentinels_bash:
   label: used sentinel's bash on {target}
-  description: "Hits one enemy for bludgeoning damage equal to 100% of your basic attack. On a critical attack, the target is stunned for 1 turn. Needs a shield. Costs 3 mana."
+  description: "Hits one enemy for bludgeoning damage equal to 100% of your basic attack. On a critical attack, the target is staggered for 1 turn. Needs a shield. Costs 3 mana."
   tags:
   - hunt
   - raid
@@ -7446,7 +7446,7 @@ close_ranks:
   target: hostile_in_region
 bastion_crush:
   label: used bastion crush on {target}
-  description: "Hits one enemy for bludgeoning damage equal to 150% of your basic attack. The target is stunned for 1 turn. Needs a shield. Costs 5 mana."
+  description: "Hits one enemy for bludgeoning damage equal to 150% of your basic attack. The target is staggered for 1 turn. Needs a shield. Costs 5 mana."
   tags:
   - hunt
   - raid
@@ -7531,7 +7531,7 @@ shield_charge:
   target: hostile_in_region
 shield_slam:
   label: used shield slam on {target}
-  description: "Hits one enemy for bludgeoning damage equal to 110% of your basic attack. The target is stunned for 1 turn. Needs a shield. Costs 4 mana."
+  description: "Hits one enemy for bludgeoning damage equal to 110% of your basic attack. The target is staggered for 1 turn. Needs a shield. Costs 4 mana."
   tags:
   - hunt
   - raid
@@ -7616,7 +7616,7 @@ vanguards_oath:
   target: hostile_in_region
 unstoppable_advance:
   label: used unstoppable advance on {target}
-  description: "Hits enemies at random 3 times for bludgeoning damage equal to 150% of your basic attack each time. Each attack stuns its target for 1 turn. Needs a shield. Costs 30 mana."
+  description: "Hits enemies at random 3 times for bludgeoning damage equal to 150% of your basic attack each time. Each attack staggers its target for 1 turn. Needs a shield. Costs 30 mana."
   tags:
   - hunt
   - raid
@@ -8868,7 +8868,7 @@ chieftains_howl:
   target: hostile_in_region
 crushing_jaws:
   label: used crushing jaws on {target}
-  description: "Hits one enemy for piercing damage based on 1.7x Strength. The target is stunned for 1 turn. Costs 5 mana."
+  description: "Hits one enemy for piercing damage based on 1.7x Strength. The target is staggered for 1 turn. Costs 5 mana."
   tags:
   - hunt
   gains:

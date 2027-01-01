@@ -41,9 +41,9 @@ def world(content, rounds=1):
     c.abilities["t_set"] = ability("Test Set", target="self", set={"turns": 1})
     c.abilities["t_set2"] = ability("Test Long Set", target="self", set={"turns": 2, "every": True})
     c.abilities["t_set_all"] = ability("Test Hedge", target="self", set={"turns": 1, "every": True})
-    c.abilities["t_set_stun"] = ability("Test Shove", target="self", set={"turns": 1}, effects=[{"status": "stun", "turns": 1}])
+    c.abilities["t_set_stagger"] = ability("Test Shove", target="self", set={"turns": 1}, effects=[{"status": "stagger", "turns": 1}])
     c.abilities["t_sweep"] = ability("Test Sweep", target="all_enemies")
-    c.abilities["t_stun"] = {"label": "Test Stun", "kind": "debuff", "target": "one_enemy", "mp": 0, "stat": "STR", "scale": 0.0, "effects": [{"status": "stun", "turns": 2}]}
+    c.abilities["t_petrify"] = {"label": "Test Gaze", "kind": "debuff", "target": "one_enemy", "mp": 0, "stat": "STR", "scale": 0.0, "effects": [{"status": "petrify", "turns": 2}]}
     return c
 
 
@@ -263,24 +263,25 @@ def test_a_set_that_kills_the_foe_takes_its_action_from_it(content):
     assert res.hp["a"] == 0.0 and res.hp["holder"] == 1000.0 and turns_of(events, "a") == []
 
 
-def test_a_set_that_stuns_makes_the_foe_lose_the_turn(content):
-    holder = f("holder", "party", speed=9.0, attack=0.0, abilities=["t_set_stun"])
-    res, events = go(content, [holder], [f("a", "foes", speed=6.0, attack=50.0)], rounds=1)
-    assert res.hp["holder"] == 1000.0 and [e["action"] for e in turns_of(events, "a")] == ["stunned"]
+def test_a_set_that_staggers_sends_the_foe_to_the_back_of_the_round(content):
+    holder = f("holder", "party", speed=9.0, attack=0.0, abilities=["t_set_stagger"])
+    res, events = go(content, [holder], [f("a", "foes", speed=6.0, attack=50.0), f("b", "foes", speed=5.0, attack=50.0)], rounds=1)
+    assert [e["actor"] for e in turns_of(events) if not e.get("reaction")] == ["holder", "b", "a"]   # the foe it caught acts after the one it did not
+    assert [e["action"] for e in turns_of(events, "a")] != ["petrified"]   # and it still acts
 
 
-def test_a_stunned_holder_does_not_strike(content):
+def test_a_petrified_holder_does_not_strike(content):
     holder = f("holder", "party", speed=9.0, attack=0.0, abilities=["t_set_all"])
-    stunner = f("a", "foes", speed=6.0, attack=0.0, abilities=["t_stun"])
+    stunner = f("a", "foes", speed=6.0, attack=0.0, abilities=["t_petrify"])
     bystander = f("b", "foes", speed=5.0, attack=0.0)
     res, events = go(content, [holder], [stunner, bystander], rounds=1)
-    assert res.hp["a"] == 990.0 and res.hp["b"] == 1000.0   # the stunner was struck before it acted; it then stunned the holder, who strikes no one more
+    assert res.hp["a"] == 990.0 and res.hp["b"] == 1000.0   # the petrifier was struck before it acted; it then petrified the holder, who strikes no one more
 
 
-def test_a_stunned_foe_is_not_struck_and_a_hidden_foe_is_not_either(content):
+def test_a_petrified_foe_is_not_struck_and_a_hidden_foe_is_not_either(content):
     holder = f("holder", "party", speed=9.0, attack=0.0, abilities=["t_set"])
-    res, _ = go(content, [holder], [f("a", "foes", speed=6.0, attack=0.0, status={"stun": {"turns": 5, "amount": 0.0}}), f("b", "foes", speed=5.0, attack=0.0)], rounds=1)
-    assert res.hp["a"] == 1000.0 and res.hp["b"] == 990.0   # the stunned foe is not acting; the Set waits for one that is
+    res, _ = go(content, [holder], [f("a", "foes", speed=6.0, attack=0.0, status={"petrify": {"turns": 5, "amount": 0.0}}), f("b", "foes", speed=5.0, attack=0.0)], rounds=1)
+    assert res.hp["a"] == 1000.0 and res.hp["b"] == 990.0   # the petrified foe is not acting; the Set waits for one that is
     holder = f("holder", "party", speed=9.0, attack=0.0, abilities=["t_set"])
     res, _ = go(content, [holder], [f("a", "foes", speed=6.0, attack=0.0, status={"hidden": {"turns": 5, "amount": 0.0}}), f("b", "foes", speed=5.0, attack=0.0)], rounds=1)
     assert res.hp["a"] == 1000.0 and res.hp["b"] == 990.0

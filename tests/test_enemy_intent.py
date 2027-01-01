@@ -1,5 +1,5 @@
 """Enemy intent (docs/COMBAT_FEEL.md, step 5): a foe chooses its next action when its last turn ends, says it if it is a boss, a foe far beyond the party or
-one about to use a big ability, and carries it out on its next turn unless it is stunned or afraid or the target has fallen. Brace halves what lands."""
+one about to use a big ability, and carries it out on its next turn unless it has lost the turn (petrified, frozen, shocked, charmed or asleep) or the target has fallen. An afraid foe carries out a plain attack instead. Brace halves what lands."""
 from __future__ import annotations
 
 import random
@@ -137,15 +137,31 @@ def test_the_estimate_can_be_asked_both_ways(content):
     assert strike_estimate(cfg, boss, tess, 14, "bludgeoning") == braced  # no override: whatever they are doing now
 
 
-def test_a_stunned_boss_loses_what_it_meant_to_do_and_says_something_new(content):
+def test_a_petrified_boss_loses_what_it_meant_to_do_and_says_something_new(content):
     party = [mk("tess", "party", 80, 4, 12)]
-    boss = mk("brood", "foes", 300, 12, 11, boss=True, status={"stun": {"turns": 1, "amount": 1.0}})
+    boss = mk("brood", "foes", 300, 12, 11, boss=True, status={"petrify": {"turns": 1, "amount": 1.0}})
     _, events = run(content, party, [boss], rng=MidRng())
     names = [(e["type"], e.get("action")) for e in events if e["type"] in ("intent", "turn") and e.get("actor") in ("brood", None) or e["type"] == "intent"]
     first_turn = next(e for e in events if e["type"] == "turn" and e["actor"] == "brood")
-    assert first_turn["action"] == "stunned"
+    assert first_turn["action"] == "petrified"
     after = [e for e in events if e["seq"] > first_turn["seq"] and e["type"] in ("intent", "turn")]
     assert after[0]["type"] == "intent" and names
+
+
+def test_a_staggered_boss_still_does_what_it_meant_to_do(content):
+    party = [mk("tess", "party", 80, 4, 12)]
+    boss = mk("brood", "foes", 300, 12, 11, boss=True, status={"stagger": {"turns": 1, "amount": 1.0}})
+    _, events = run(content, party, [boss], rng=MidRng())
+    first_turn = next(e for e in events if e["type"] == "turn" and e["actor"] == "brood")
+    assert first_turn["action"] in ("blow", "ability")
+
+
+def test_an_afraid_boss_makes_a_plain_attack_and_no_skill(content):
+    party = [mk("tess", "party", 80, 4, 12)]
+    boss = mk("brood", "foes", 300, 12, 11, boss=True, status={"fear": {"turns": 9, "amount": 1.0}})
+    _, events = run(content, party, [boss], rng=MidRng())
+    turns = [e for e in events if e["type"] == "turn" and e["actor"] == "brood"]
+    assert turns and all(e["action"] in ("blow", "brace") for e in turns)
 
 
 def test_a_target_that_has_fallen_is_not_hit_the_foe_chooses_again(content):

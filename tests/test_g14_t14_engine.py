@@ -101,7 +101,7 @@ def test_entropy_ignores_part_of_the_ward_of_a_void_spell_only(content):
 def test_lingering_curse_lengthens_every_harmful_status_it_inflicts(content):
     from worldgod.combat import _longer_of
     longer = _longer_of({"debuff_longer": 1, "burn_longer": 1})
-    assert longer["weaken"] == 1 and longer["root"] == 1 and longer["burn"] == 2 and "stun" not in longer and "freeze" not in longer
+    assert longer["weaken"] == 1 and longer["root"] == 1 and longer["burn"] == 2 and "stagger" not in longer and "freeze" not in longer
     curse = spell("Curse", kind="debuff", type="none", mp=0, effects=[{"status": "weaken", "turns": 2, "amount": 0.1}])
     me = caster(["t_curse"], longer=longer)
     foe = idle()

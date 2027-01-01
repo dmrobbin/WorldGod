@@ -531,6 +531,8 @@ def validate_content(c: Content) -> list[str]:
             errors.append(f"ability {aid}: resistless is true or false, on a damage ability")
         if "hits" in ab and (not isinstance(ab["hits"], int) or isinstance(ab["hits"], bool) or ab["hits"] < 2 or ab.get("kind") != "damage" or ab.get("elements") or ab.get("jump") or ab.get("set")):
             errors.append(f"ability {aid}: hits is a whole number of 2 or more, on a plain damage ability")
+        if "targets" in ab and (not isinstance(ab["targets"], int) or isinstance(ab["targets"], bool) or ab["targets"] < 1 or ab.get("target") != "all_enemies"):
+            errors.append(f"ability {aid}: targets is a whole number from 1, on an ability that reaches all enemies (it hits that many of them, drawn at random)")
         if "hit" in ab and (isinstance(ab["hit"], bool) or not isinstance(ab["hit"], (int, float)) or not -1 <= ab["hit"] <= 1 or ab.get("kind") != "damage"):
             errors.append(f"ability {aid}: hit is a share between -1 and 1 added to the chance to hit, on a damage ability")
         if "hp_cost" in ab and (isinstance(ab["hp_cost"], bool) or not isinstance(ab["hp_cost"], (int, float)) or not 0 < ab["hp_cost"] < 1):
@@ -629,7 +631,7 @@ def validate_content(c: Content) -> list[str]:
             if isinstance(eff, dict) and "copies" in eff and (not isinstance(eff["copies"], bool) or eff.get("status") != "decoy"):
                 errors.append(f"ability {aid}: `copies` (true or false) belongs to a decoy (Mirror Image)")
             if isinstance(eff, dict) and "chance" in eff and eff.get("status") != "guard" and (isinstance(eff["chance"], bool) or not isinstance(eff["chance"], (int, float)) or not 0 < eff["chance"] <= 1 or ab.get("kind") != "damage"):
-                errors.append(f"ability {aid}: an effect's chance is above 0 and at most 1, on a damage ability (Earthsplitter's stun)")
+                errors.append(f"ability {aid}: an effect's chance is above 0 and at most 1, on a damage ability (Earthsplitter's stagger)")
             if isinstance(eff, dict) and "uses" in eff and (isinstance(eff["uses"], bool) or not isinstance(eff["uses"], int) or eff["uses"] < 1):
                 errors.append(f"ability {aid}: uses is a whole number from 1")
             if isinstance(eff, dict) and eff.get("status") == "guard":   # a guard may cover one ally (`of: target`, on an ability aimed at one ally) and may step in only part of the time (`chance`)

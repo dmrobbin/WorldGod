@@ -2,7 +2,7 @@
 #
 # terms:   the glossary, in the order the window lists it (most useful first). Written in the System's voice: short, plain, second person.
 #          A {name} in a text is filled in from the game's own numbers when it is read (clears_to_promote, min_party, base_party, max_party, enhance_cap,
-#          potion_heal, max_level), so a text never states a number the config has changed.
+#          potion_heal, max_level, stagger_pct, fear_pct, petrify_pct), so a text never states a number the config has changed.
 # groups:  a line for every action of a group that has no `help:` of its own (the craft verbs come from recipes.yaml, not actions.yaml).
 # intents: the verbs that are not actions (sleep, stop playing).
 # keys:    what the keys do. The page owns the bindings: change this list when the page does.
@@ -240,6 +240,22 @@ terms:
     label: "Slow"
     text: "A slowed fighter acts later, misses more often and is easier to hit."
     see: [speed]
+  - id: stagger
+    label: "Staggered"
+    text: "A staggered fighter still takes their turn, but acts last in the round and deals {stagger_pct}% less damage."
+    see: [speed, afraid]
+  - id: afraid
+    label: "Afraid"
+    text: "An afraid fighter can only attack or defend: no skills, spells or scrolls. They deal {fear_pct}% less damage."
+    see: [stagger, petrified]
+  - id: petrified
+    label: "Petrified"
+    text: "A petrified fighter is turned to stone: they lose their turn, and take {petrify_pct}% less damage while it lasts. Frozen, shocked and charmed fighters lose turns too."
+    see: [steady]
+  - id: steady
+    label: "Steady"
+    text: "After a fighter loses a turn to petrify, freeze, shock or charm, they are steady for their next turn: none of the four can land on them, so no one loses two turns in a row."
+    see: [petrified]
   - id: hurt_states
     label: "Unhurt, hurt, bloodied"
     text: "How a foe is holding up. Unhurt means untouched, hurt means some health is gone, and bloodied means close to falling."

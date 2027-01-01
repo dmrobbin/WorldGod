@@ -126,7 +126,7 @@ def test_worn_traits_reach_the_fighter(content):
         gear.make_item(world, "capital", cid, "iron", "E", owner="t")
     c = combat.combatant_of_person(world, person)
     assert c.block == pytest.approx(bare.block + 0.04)
-    assert c.status_resist["stun"] == pytest.approx(0.22) and c.status_resist["bleed"] == pytest.approx(0.05) and c.status_resist["slow"] == pytest.approx(0.08)
+    assert c.status_resist["stagger"] == pytest.approx(0.22) and c.status_resist["bleed"] == pytest.approx(0.05) and c.status_resist["slow"] == pytest.approx(0.08)
     assert c.resist["ice"] == pytest.approx(0.06)
     assert c.on_struck["bleed"] == pytest.approx(0.10)
     assert c.hit_bonus == pytest.approx(bare.hit_bonus - 0.01)
@@ -165,13 +165,13 @@ def _plain(key, side, **extra):
 
 
 def test_a_status_resist_shrugs_off_a_share_of_the_statuses_that_land():
-    sure = _plain("a", "party", status_resist={"stun": 1.0})
+    sure = _plain("a", "party", status_resist={"stagger": 1.0})
     for _ in range(20):
-        combat._apply_status(sure, "stun", 1, 1.0)
-    assert "stun" not in sure.status
-    none = _plain("b", "party", status_resist={"stun": 0.0})
-    combat._apply_status(none, "stun", 1, 1.0)
-    assert "stun" in none.status
+        combat._apply_status(sure, "stagger", 1, 1.0)
+    assert "stagger" not in sure.status
+    none = _plain("b", "party", status_resist={"stagger": 0.0})
+    combat._apply_status(none, "stagger", 1, 1.0)
+    assert "stagger" in none.status
     half = _plain("c", "party", status_resist={"slow": 0.5})
     landed = 0
     for _ in range(400):
@@ -180,7 +180,7 @@ def test_a_status_resist_shrugs_off_a_share_of_the_statuses_that_land():
         combat._apply_status(half, "slow", 1, 1.0)
         landed += "slow" in half.status
     assert 140 < landed < 260
-    other = _plain("d", "party", status_resist={"stun": 1.0})
+    other = _plain("d", "party", status_resist={"stagger": 1.0})
     combat._apply_status(other, "bleed", 2, 1.0)
     assert "bleed" in other.status                       # only the status it resists
 

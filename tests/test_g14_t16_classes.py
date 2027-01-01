@@ -153,7 +153,7 @@ def test_the_spells_do_what_they_say():
     assert a["sweet_offer"]["effects"] == [{"status": "charm", "turns": 2, "amount": 1}] and a["sweet_offer"]["kind"] == "debuff"
     assert a["discord"]["effects"] == [{"status": "discord", "turns": 1}] and a["puppet_strings"]["effects"] == [{"status": "puppet", "turns": 1}]
     assert {"status": "immune", "turns": 3, "to": ["fear"]} in a["song_of_courage"]["effects"] and {"status": "ward_up", "turns": 3, "amount": 0.1} in a["song_of_courage"]["effects"]
-    assert a["oathbound"]["target"] == "one_ally" and a["oathbound"]["effects"][0]["to"] == ["charm", "fear", "stun"]
+    assert a["oathbound"]["target"] == "one_ally" and a["oathbound"]["effects"][0]["to"] == ["charm", "fear", "stagger"]
     assert a["iron_will"]["target"] == "all_allies" and set(a["iron_will"]["effects"][0]["to"]) <= set(CONTROL) and "fear" in a["iron_will"]["effects"][0]["to"]
     assert a["mirror_image"]["effects"][0] == {"status": "decoy", "turns": 3, "uses": 1, "copies": True} and a["doppelganger"]["target"] == "one_ally"
     assert a["vanish"]["effects"] == [{"status": "hidden", "turns": 2}] and a["vanish"]["target"] == "self"

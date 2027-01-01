@@ -44,8 +44,8 @@ def f(key, side, hp=1000.0, attack=10.0, speed=5.0, **extra):
 
 
 def idle(key="foe", hp=100000.0, **extra):
-    """A foe that does nothing and cannot be hurt much: stunned for the whole fight."""
-    extra.setdefault("status", {"stun": {"turns": 99, "amount": 1.0}})
+    """A foe that does nothing and cannot be hurt much: asleep for the whole fight."""
+    extra.setdefault("status", {"asleep": {"turns": 99, "amount": 1.0}})
     return f(key, "foes", hp=hp, attack=0.0, speed=1.0, **extra)
 
 
@@ -113,7 +113,7 @@ def test_the_echo_is_one_extra_strike_not_one_for_each_hit(content):
 
 def test_an_unstoppable_skill_ignores_a_shields_block_and_a_plain_blow_does_not(content):
     spec = {"t_jab": ab("Test Jab")}
-    guarded = lambda: f("foe", "foes", hp=100000.0, attack=0.0, speed=1.0, block=1.0, status={"stun": {"turns": 99, "amount": 1.0}})   # noqa: E731 (a block that never fails)
+    guarded = lambda: f("foe", "foes", hp=100000.0, attack=0.0, speed=1.0, block=1.0, status={"asleep": {"turns": 99, "amount": 1.0}})   # noqa: E731 (a block that never fails)
     res, live = go(content, [me(["t_jab"], unstoppable=True)], [guarded()], spec)
     assert lost(res, "foe") == pytest.approx(20.0)
     res, live = go(content, [me(["t_jab"])], [guarded()], spec)
@@ -122,7 +122,7 @@ def test_an_unstoppable_skill_ignores_a_shields_block_and_a_plain_blow_does_not(
 
 def test_an_unstoppable_skill_is_not_answered_by_a_counter(content):
     spec = {"t_jab": ab("Test Jab")}
-    counter = lambda: f("foe", "foes", hp=100000.0, attack=0.0, speed=1.0, status={"stun": {"turns": 99, "amount": 1.0}, "counter": {"turns": 9, "amount": 1.0, "uses": 3, "on": "both"}})   # noqa: E731
+    counter = lambda: f("foe", "foes", hp=100000.0, attack=0.0, speed=1.0, status={"asleep": {"turns": 99, "amount": 1.0}, "counter": {"turns": 9, "amount": 1.0, "uses": 3, "on": "both"}})   # noqa: E731
     res, live = go(content, [me(["t_jab"], unstoppable=True)], [counter()], spec)
     assert res.hp["me"] == pytest.approx(1000.0) and not any("strikes back" in line for line in live["log"])
     res, live = go(content, [me(["t_jab"])], [counter()], spec)
@@ -131,7 +131,7 @@ def test_an_unstoppable_skill_is_not_answered_by_a_counter(content):
 
 def test_skills_ignore_a_share_of_armour_and_a_plain_blow_does_not(content):
     spec = {"t_jab": ab("Test Jab", power=2.0)}
-    armoured = lambda: Combatant(key="foe", name="foe", side="foes", hp=100000.0, max_hp=100000.0, attack=0.0, armour=20.0, speed=1.0, status={"stun": {"turns": 99, "amount": 1.0}})   # noqa: E731
+    armoured = lambda: Combatant(key="foe", name="foe", side="foes", hp=100000.0, max_hp=100000.0, attack=0.0, armour=20.0, speed=1.0, status={"asleep": {"turns": 99, "amount": 1.0}})   # noqa: E731
     plain, _ = go(content, [me(["t_jab"])], [armoured()], spec)
     broken, _ = go(content, [me(["t_jab"], skill_pierce=0.5)], [armoured()], spec)
     assert lost(broken, "foe") > lost(plain, "foe")
@@ -143,7 +143,7 @@ def test_skills_ignore_a_share_of_armour_and_a_plain_blow_does_not(content):
 
 def test_a_skill_that_lands_on_no_one_gives_its_mana_back(content):
     spec = {"t_jab": ab("Test Jab", mp=5)}
-    unseen = lambda: f("foe", "foes", hp=100000.0, attack=0.0, speed=1.0, status={"stun": {"turns": 99, "amount": 1.0}, "evasive": {"turns": 99, "amount": 1.0}})   # noqa: E731
+    unseen = lambda: f("foe", "foes", hp=100000.0, attack=0.0, speed=1.0, status={"asleep": {"turns": 99, "amount": 1.0}, "evasive": {"turns": 99, "amount": 1.0}})   # noqa: E731
     res, live = go(content, [me(["t_jab"], refund_miss=True)], [unseen()], spec)
     assert res.mp["me"] == pytest.approx(1000.0) and any("mana comes back" in line for line in live["log"])
     res, live = go(content, [me(["t_jab"])], [unseen()], spec)
@@ -168,11 +168,11 @@ def test_stat_buffs_a_commander_gives_are_worth_more(content):
 def test_an_aura_gives_every_ally_skill_attack_while_its_holder_stands(content):
     spec = {"t_jab": ab("Test Jab")}
     mate = f("mate", "party", attack=20.0, speed=8.0, abilities=["t_jab"], mp=100.0, mp_max=100.0)
-    lord = f("lord", "party", attack=0.0, speed=1.0, rally=0.10, status={"stun": {"turns": 99, "amount": 1.0}})
+    lord = f("lord", "party", attack=0.0, speed=1.0, rally=0.10, status={"asleep": {"turns": 99, "amount": 1.0}})
     res, live = go(content, [mate, lord], [idle()], spec)
     assert lost(res, "foe") == pytest.approx(22.0)                                                   # +10% on a skill
     plain = f("mate", "party", attack=20.0, speed=8.0, abilities=[], mp=100.0, mp_max=100.0)
-    res, live = go(content, [plain, f("lord", "party", attack=0.0, speed=1.0, rally=0.10, status={"stun": {"turns": 99, "amount": 1.0}})], [idle()])
+    res, live = go(content, [plain, f("lord", "party", attack=0.0, speed=1.0, rally=0.10, status={"asleep": {"turns": 99, "amount": 1.0}})], [idle()])
     assert lost(res, "foe") == pytest.approx(20.0)                                                   # a basic blow is not a skill
     mate = f("mate", "party", attack=20.0, speed=8.0, abilities=["t_jab"], mp=100.0, mp_max=100.0)
     dead = f("lord", "party", attack=0.0, speed=1.0, rally=0.10)
@@ -184,7 +184,7 @@ def test_an_aura_gives_every_ally_skill_attack_while_its_holder_stands(content):
 def test_the_aura_is_gone_when_the_fight_is_and_does_not_pile_up(content):
     spec = {"t_jab": ab("Test Jab")}
     mate = f("mate", "party", attack=20.0, speed=8.0, abilities=["t_jab"], mp=100.0, mp_max=100.0)
-    lord = f("lord", "party", attack=0.0, speed=1.0, rally=0.10, status={"stun": {"turns": 99, "amount": 1.0}})
+    lord = f("lord", "party", attack=0.0, speed=1.0, rally=0.10, status={"asleep": {"turns": 99, "amount": 1.0}})
     go(content, [mate, lord], [idle()], spec)
     assert mate.aura_scoped == [] and lord.aura_scoped == []
     res, live = go(content, [mate, lord], [idle()], spec)
@@ -305,7 +305,7 @@ def test_a_heal_of_a_share_works_once_a_fight_and_the_cpu_does_not_use_it_again(
     spec = {"t_wind": {"label": "Test Wind", "kind": "heal", "type": "none", "stat": "CON", "scale": 1.0, "target": "self", "mp": 4, "heal_share": 0.15, "once": True, "effects": []}}
     hurt = me(["t_wind"], mp=100.0)
     hurt.hp = 400.0
-    res, live = go(content, [hurt], [f("foe", "foes", hp=100000.0, attack=0.0, speed=1.0, status={"stun": {"turns": 99, "amount": 1.0}})], spec, rounds=3)
+    res, live = go(content, [hurt], [f("foe", "foes", hp=100000.0, attack=0.0, speed=1.0, status={"asleep": {"turns": 99, "amount": 1.0}})], spec, rounds=3)
     assert res.hp["me"] >= 400.0 + 150.0 - 3.0 and res.hp["me"] <= 400.0 + 150.0 + 1.0                # 15% of 1000, once (a foe's idle blow costs 1)
     assert res.mp["me"] == pytest.approx(96.0)
     c = copy.deepcopy(content)
@@ -320,14 +320,14 @@ def test_a_heal_of_a_share_works_once_a_fight_and_the_cpu_does_not_use_it_again(
 
 
 def test_a_status_with_a_chance_lands_only_when_the_chance_does(content):
-    sure_stun = {"t_quake": ab("Test Quake", target="all_enemies", effects=[{"status": "stun", "turns": 2, "chance": 1.0}])}
+    sure_stun = {"t_quake": ab("Test Quake", target="all_enemies", effects=[{"status": "stagger", "turns": 2, "chance": 1.0}])}
     foe = f("foe", "foes", hp=100000.0, attack=0.0, speed=1.0)
     res, live = go(content, [me(["t_quake"])], [foe], sure_stun)
-    assert any("is stun for 2 turns" in line for line in live["log"])
-    never = {"t_quake": ab("Test Quake", target="all_enemies", effects=[{"status": "stun", "turns": 2, "chance": 0.0001}])}
+    assert any("is staggered for 2 turns" in line for line in live["log"])
+    never = {"t_quake": ab("Test Quake", target="all_enemies", effects=[{"status": "stagger", "turns": 2, "chance": 0.0001}])}
     foe = f("foe", "foes", hp=100000.0, attack=0.0, speed=1.0)
     res, live = go(content, [me(["t_quake"])], [foe], never)
-    assert not any("is stun for" in line for line in live["log"])
+    assert not any("is staggered for" in line for line in live["log"])
 
 
 def test_a_status_with_no_chance_draws_no_die(content):
@@ -340,14 +340,14 @@ def test_a_status_with_no_chance_draws_no_die(content):
 
 # --- the iron colossus, the weapon, the conditions -----------------------------------------------------------------------------------------------
 
-def test_an_iron_colossus_cannot_be_made_to_act_later_but_can_be_stunned(content):
+def test_an_iron_colossus_cannot_be_made_to_act_later_but_can_be_staggered(content):
     from worldgod.creation import build
     world, person, _ = build(content, {"name": "Test", "classes": ["dreadnought"], "level": 30})
     c = combat.combatant_of_person(world, person)
-    assert c.status_resist.get("act_later") == 1.0 and "stun" not in c.status_resist
+    assert c.status_resist.get("act_later") == 1.0 and "stagger" not in c.status_resist
     world, person, _ = build(content, {"name": "Test", "classes": ["ward_knight"], "level": 60})
     c2 = combat.combatant_of_person(world, person)
-    assert c2.status_resist.get("act_later") == 1.0 and c2.status_resist.get("stun") == 1.0           # (the Ward Knight's Steadfast: both)
+    assert c2.status_resist.get("act_later") == 1.0 and c2.status_resist.get("stagger") == 1.0           # (the Ward Knight's Steadfast: both)
 
 
 def test_weapon_lore_makes_the_trait_of_the_right_hand_weapon_stronger(content):
@@ -423,7 +423,7 @@ def test_the_validator_checks_the_new_ability_keys(content):
         ({("abilities", "sword_strike"): {"scatter": True}}, "scatter"),
         ({("abilities", "press_the_attack"): {"relay": 0}}, "relay"),
         ({("abilities", "warlords_storm"): {"ally_effects": [{"status": "attack_up"}]}}, "ally effect"),
-        ({("abilities", "earthsplitter"): {"effects": [{"status": "stun", "turns": 1, "chance": 2}]}}, "chance"),
+        ({("abilities", "earthsplitter"): {"effects": [{"status": "stagger", "turns": 1, "chance": 2}]}}, "chance"),
         ({("skills", "untouchable"): {"stack_bonus": {"effect": {"strength": 0.1}}}}, "stack_bonus"),
         ({("skills", "momentum"): {"stack": {"name": "momentum", "max": 5, "skill": 1, "clear": "never"}}}, "clear"),
         ({("skills", "momentum"): {"stack": {"name": "momentum", "max": 5, "skill": -1}}}, "whole numbers"),

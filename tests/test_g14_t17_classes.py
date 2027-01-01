@@ -229,7 +229,7 @@ def run(me, foes, rounds=1, seed=1):
 
 
 def idle(key="foe", hp=10000.0, **extra):
-    extra.setdefault("status", {"stun": {"turns": 99, "amount": 1.0}})
+    extra.setdefault("status", {"asleep": {"turns": 99, "amount": 1.0}})
     return foe(key, hp=hp, **extra)
 
 
@@ -282,8 +282,8 @@ def test_world_breaker_hits_one_foe_for_400_percent_and_the_rest_for_100_and_stu
     res, live = run(me_with(["world_breaker"]), foes)
     taken = sorted((10000.0 - res.hp[k] for k in "abc"), reverse=True)
     assert taken[0] == pytest.approx(80.0) and taken[1:] == pytest.approx([20.0, 20.0])
-    assert all("stun" in e.status or any("stunned" in line for line in live["log"]) for e in foes)
-    assert sum(1 for line in live["log"] if line.endswith("is stun for 1 turns.")) == 3
+    assert all("stagger" in e.status or any("staggered" in line for line in live["log"]) for e in foes)
+    assert sum(1 for line in live["log"] if line.endswith("is staggered for 1 turn.")) == 3
 
 
 def test_earthsplitter_stuns_about_a_quarter_of_the_time():
@@ -291,7 +291,7 @@ def test_earthsplitter_stuns_about_a_quarter_of_the_time():
     for seed in range(40):
         foes = [idle(f"f{i}", status={}) for i in range(3)]
         res, live = run(me_with(["earthsplitter"]), foes, seed=seed)
-        stunned += sum(1 for line in live["log"] if line.endswith("is stun for 1 turns."))
+        stunned += sum(1 for line in live["log"] if line.endswith("is staggered for 1 turn."))
     assert 0.12 <= stunned / 120 <= 0.40
 
 
@@ -349,7 +349,7 @@ def test_wrath_gives_damage_and_costs_protection():
 
 
 def test_shatter_guard_strips_a_foes_blessings_before_the_blow():
-    target = idle(status={"stun": {"turns": 99, "amount": 1.0}, "shield": {"turns": 3, "amount": 500.0}, "attack_up": {"turns": 3, "amount": 0.2}, "bleed": {"turns": 3, "amount": 1.0}})
+    target = idle(status={"asleep": {"turns": 99, "amount": 1.0}, "shield": {"turns": 3, "amount": 500.0}, "attack_up": {"turns": 3, "amount": 0.2}, "bleed": {"turns": 3, "amount": 1.0}})
     res, live = run(me_with(["shatter_guard"]), [target])
     assert "shield" not in target.status and "attack_up" not in target.status and "bleed" in target.status
     assert 10000.0 - res.hp["foe"] >= 29.0                                                     # the shield did not soak it
@@ -372,7 +372,7 @@ def test_saints_grace_with_a_skill_strikes_once_more():
 
 
 def test_a_dreadnought_who_misses_with_a_skill_has_the_mana_back():
-    unseen = idle(status={"stun": {"turns": 99, "amount": 1.0}, "evasive": {"turns": 99, "amount": 1.0}})
+    unseen = idle(status={"asleep": {"turns": 99, "amount": 1.0}, "evasive": {"turns": 99, "amount": 1.0}})
     res, live = run(me_with(["ruin"], refund_miss=True), [unseen])
     assert res.mp["me"] == pytest.approx(1000.0)
 

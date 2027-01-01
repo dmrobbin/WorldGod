@@ -47,7 +47,7 @@ def rec(status, turns=9, amount=1.0, **more):
 
 
 def test_charm_is_a_stop_and_a_blow_that_hurts_it_ends_the_charm(content):
-    me = f("me", "party", attack=0.0, speed=2.0, status=rec("stun"))                                           # (stunned: its own idle blow would end the charm)
+    me = f("me", "party", attack=0.0, speed=2.0, status=rec("asleep"))                                           # (asleep: its own idle blow would end the charm)
     foe = f("foe", "foes", attack=50.0, speed=9.0, status=rec("charm"))
     res, live = go(content, [me], [foe], rounds=3)
     assert me.hp == pytest.approx(1000.0, abs=1.0) and any("is charmed and loses the turn" in line for line in live["log"])   # it did not fight for either side
@@ -92,15 +92,15 @@ def test_an_immunity_keeps_the_named_statuses_off_and_only_those(content):
     t = f("t", "party", status=rec("immune", turns=3, to=["fear", "charm"]))
     combat._apply_status(t, "fear", 2, 1.0)
     combat._apply_status(t, "charm", 2, 1.0)
-    combat._apply_status(t, "stun", 2, 1.0)
-    assert "fear" not in t.status and "charm" not in t.status and "stun" in t.status
+    combat._apply_status(t, "stagger", 2, 1.0)
+    assert "fear" not in t.status and "charm" not in t.status and "stagger" in t.status
     t = f("t", "party", status={"immune@fear": {"turns": 0, "amount": 1.0, "to": ["fear"]}})
     combat._apply_status(t, "fear", 2, 1.0)
     assert "fear" in t.status                                                                                  # an immunity that has run out keeps nothing off
     t = f("t", "party")
     combat._apply_status(t, "immune", 3, 1.0, to=["fear"])
-    combat._apply_status(t, "immune", 3, 1.0, to=["stun"])
-    assert set(t.status) == {"immune@fear", "immune@stun"}                                                      # two scopes, two records
+    combat._apply_status(t, "immune", 3, 1.0, to=["stagger"])
+    assert set(t.status) == {"immune@fear", "immune@stagger"}                                                      # two scopes, two records
 
 
 def test_a_decoy_takes_a_blow_for_each_use_and_hall_of_mirrors_adds_a_copy(content):
@@ -112,7 +112,7 @@ def test_a_decoy_takes_a_blow_for_each_use_and_hall_of_mirrors_adds_a_copy(conte
     mirror = spell("Mirror Image", kind="buff", type="none", target="self", effects=[{"status": "decoy", "turns": 3, "uses": 1, "copies": True}])
     for copies, uses in ((0, 1), (1, 2)):
         me = f("me", "party", attack=0.0, speed=9.0, abilities=["t_mirror"], mp=20.0, mp_max=20.0, mirror_copies=copies)
-        go(content, [me], [f("idle", "foes", attack=0.0, speed=1.0, status=rec("stun"))], {"t_mirror": mirror})
+        go(content, [me], [f("idle", "foes", attack=0.0, speed=1.0, status=rec("asleep"))], {"t_mirror": mirror})
         assert me.status["decoy"]["uses"] == uses
 
 
@@ -168,7 +168,7 @@ def test_lingering_song_lengthens_the_buffs_a_caster_gives(content):
     for longer in (0, 1):
         me = f("me", "party", attack=0.0, speed=9.0, abilities=["t_song"], mp=20.0, mp_max=20.0, buff_turns=longer)
         ally = f("ally", "party", attack=0.0, speed=1.0)
-        go(content, [me, ally], [f("idle", "foes", attack=0.0, speed=1.0, status=rec("stun"))], {"t_song": song})
+        go(content, [me, ally], [f("idle", "foes", attack=0.0, speed=1.0, status=rec("asleep"))], {"t_song": song})
         turns.append(ally.status["attack_up"]["turns"])
     assert turns[1] == turns[0] + 1
 
@@ -191,15 +191,15 @@ def test_encore_makes_a_party_buff_free_and_only_that(content):
     one = spell("Word", kind="buff", type="none", target="one_ally", mp=5, effects=[{"status": "attack_up", "turns": 3, "amount": 0.1}])
     for encore, spent in ((0.0, 5.0), (1.0, 0.0)):
         me = f("me", "party", attack=0.0, speed=9.0, abilities=["t_song"], mp=20.0, mp_max=20.0, encore=encore)
-        go(content, [me], [f("idle", "foes", attack=0.0, speed=1.0, status=rec("stun"))], {"t_song": song})
+        go(content, [me], [f("idle", "foes", attack=0.0, speed=1.0, status=rec("asleep"))], {"t_song": song})
         assert 20.0 - me.mp == pytest.approx(spent)
     me = f("me", "party", attack=0.0, speed=9.0, abilities=["t_word"], mp=20.0, mp_max=20.0, encore=1.0)
-    go(content, [me], [f("idle", "foes", attack=0.0, speed=1.0, status=rec("stun"))], {"t_word": one})
+    go(content, [me], [f("idle", "foes", attack=0.0, speed=1.0, status=rec("asleep"))], {"t_word": one})
     assert me.mp == pytest.approx(15.0)                                                                          # a buff for one ally is not a party buff
 
 
 def test_master_binding_makes_a_control_spell_land_more_often(content):
-    stun = spell("Lock", kind="debuff", effects=[{"status": "stun", "turns": 5, "amount": 1}])
+    stun = spell("Lock", kind="debuff", effects=[{"status": "charm", "turns": 5, "amount": 1}])
     lands = []
     for more in (0.0, 0.4):
         n = 0
@@ -207,7 +207,7 @@ def test_master_binding_makes_a_control_spell_land_more_often(content):
             me = f("me", "party", attack=0.0, speed=9.0, abilities=["t_lock"], mp=20.0, mp_max=20.0, control_land=more)
             foe = f("foe", "foes", attack=0.0, speed=1.0)
             go(content, [me], [foe], {"t_lock": stun}, seed=seed, hit_base=0.4, hit_min=0.0, hit_max=1.0)
-            n += "stun" in foe.status
+            n += "charm" in foe.status
         lands.append(n)
     assert lands[1] > lands[0] + 30, lands
 

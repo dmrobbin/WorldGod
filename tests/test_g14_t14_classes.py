@@ -111,7 +111,7 @@ def test_each_class_card_renders(cls):
 def test_a_warlocks_passives_are_read_by_the_fight_at_their_levels():
     world, person = make("warlock", 30)
     c = combatant_of_person(world, person)
-    assert c.misery == pytest.approx(0.05) and c.longer["weaken"] == 1 and "stun" not in c.longer
+    assert c.misery == pytest.approx(0.05) and c.longer["weaken"] == 1 and "stagger" not in c.longer
     assert c.boost["void"] == pytest.approx(0.10) and c.boost["necrotic"] == pytest.approx(0.10)
     early = combatant_of_person(*make("warlock", 7))
     assert early.misery == 0 and not early.longer and early.boost["void"] == pytest.approx(0.10)         # Lingering Curse comes at 8, Feast of Misery at 30

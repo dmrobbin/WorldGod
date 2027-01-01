@@ -22,12 +22,12 @@ GEAR = [("any", "Any gear"), ("none", "No gear needed"), ("focus", "A focus (sta
         ("heavy_armour", "Heavy armour"), ("light_weapon", "A light weapon"), ("shield", "A shield")]
 TARGETS = ["one_enemy", "all_enemies", "one_ally", "all_allies", "self"]
 STATUSES = [
-    ("stun", "Loses the next action"), ("bleed", "Damage at the start of each turn"),
+    ("stagger", "Acts last and deals less"), ("petrify", "Loses the turn, and takes less damage"), ("bleed", "Damage at the start of each turn"),
     ("burn", "Damage at the start of each turn, and extra from fire"),
     ("poison", "Damage at the start of each turn, stacking"), ("slow", "Speed reduced"),
     ("haste", "Speed raised"), ("weaken", "Attack reduced"), ("vulnerable", "Takes more damage from every type"),
     ("shield", "Absorbs damage before hit points"), ("regenerate", "Heals at the start of each turn"),
-    ("fear", "Cannot attack; may only defend or flee"), ("charm", "Attacks its own side"),
+    ("fear", "May only attack or defend, and deals less"), ("charm", "Attacks its own side"),
     ("silence", "Cannot use abilities"), ("blind", "The hit chance is reduced"),
     ("taunt", "Must be attacked, and must attack, the taunter"), ("mark", "The next hit does more damage"),
     ("guard", "Takes the damage aimed at an ally"),

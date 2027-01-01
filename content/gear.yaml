@@ -91,7 +91,7 @@ types:
   # --- heavy martial: two hands, STR -----------------------------------------------------------------------
   greatsword: {family: heavy_martial, slot: right_hand, kind: weapon, hands: 2, scale: 1.2, stat: [STR], damage: slashing, effect: {crit_chance: 0.05}, trait: high damage; +5% crit chance}
   greataxe: {family: heavy_martial, slot: right_hand, kind: weapon, hands: 2, scale: 1.3, stat: [STR], damage: slashing, effect: {cleave: 0.4}, trait: "cleave: 40% of the attack to a second foe"}
-  maul: {family: heavy_martial, slot: right_hand, kind: weapon, hands: 2, scale: 1.3, stat: [STR], damage: bludgeoning, effect: {stun_on_hit: 0.1}, trait: 10% chance to stun}
+  maul: {family: heavy_martial, slot: right_hand, kind: weapon, hands: 2, scale: 1.3, stat: [STR], damage: bludgeoning, effect: {stagger_on_hit: 0.1}, trait: 10% chance to stagger}
   war_scythe: {family: heavy_martial, slot: right_hand, kind: weapon, hands: 2, scale: 1.3, stat: [STR], damage: slashing, effect: {fear_on_hit: 0.1}, trait: 10% chance to cause fear}
 
   # --- polearms: two hands, STR ----------------------------------------------------------------------------
@@ -103,7 +103,7 @@ types:
   shortbow: {family: ranged, slot: right_hand, kind: weapon, hands: 2, scale: 0.9, delivery: ranged, stat: [DEX], damage: piercing, effect: {speed: 1.0, hit: 0.05}, trait: "fast: +1 speed; +5% to hit"}
   longbow: {family: ranged, slot: right_hand, kind: weapon, hands: 2, scale: 1.2, delivery: ranged, stat: [DEX], damage: piercing, effect: {speed: -1.0}, trait: high damage; slow (-1 speed)}
   crossbow: {family: ranged, slot: right_hand, kind: weapon, hands: 2, scale: 1.1, delivery: ranged, stat: [DEX], damage: piercing, effect: {armour_pierce: 0.3}, trait: ignores 30% of armour}
-  sling: {family: ranged, slot: right_hand, kind: weapon, hands: 1, scale: 0.7, delivery: ranged, stat: [DEX], damage: bludgeoning, effect: {stun_on_hit: 0.05}, trait: cheap; 5% chance to stun}
+  sling: {family: ranged, slot: right_hand, kind: weapon, hands: 1, scale: 0.7, delivery: ranged, stat: [DEX], damage: bludgeoning, effect: {stagger_on_hit: 0.05}, trait: cheap; 5% chance to stagger}
   throwing_knives: {family: ranged, slot: right_hand, kind: weapon, hands: 1, scale: 0.8, delivery: ranged, stat: [DEX], damage: piercing, effect: {crit_chance: 0.1}, trait: +10% crit chance}
   javelins: {family: ranged, slot: right_hand, kind: weapon, hands: 1, scale: 1.0, delivery: ranged, stat: [DEX], damage: piercing, trait: a heavy opening throw in round 1}   # the trait is not in the engine yet: data only
   blowgun: {family: ranged, slot: right_hand, kind: weapon, hands: 1, scale: 0.6, delivery: ranged, stat: [DEX], damage: piercing, effect: {poison_on_hit: 0.2}, trait: 20% chance to poison}
@@ -137,7 +137,7 @@ types:
   studded_leather: {family: light, slot: torso, kind: armor, hands: 1, scale: 0.7, label: Studded leather, effect: {crit_chance: 0.02, dodge: 0.02}, trait: +2% crit chance; +2% dodge}
   torso_medium: {family: medium, slot: torso, kind: armor, hands: 1, scale: 0.85, label: Chain shirt, effect: {slashing_resist: 0.06}, trait: +6% slashing resistance}
   brigandine: {family: medium, slot: torso, kind: armor, hands: 1, scale: 0.85, label: Brigandine, effect: {armour: 0.03, poison_resist: 0.05}, trait: +3% armour; +5% poison resistance}
-  banded_mail: {family: heavy, slot: torso, kind: armor, hands: 1, scale: 1.0, label: Banded mail, effect: {stun_resist: 0.10}, trait: +10% stun resistance}
+  banded_mail: {family: heavy, slot: torso, kind: armor, hands: 1, scale: 1.0, label: Banded mail, effect: {stagger_resist: 0.10}, trait: +10% stagger resistance}
   head_clothing: {family: clothing, slot: head, kind: armor, hands: 1, scale: 0.2, label: Hood, effect: {blind_resist: 0.10}, trait: +10% blind resistance}
   head_light: {family: light, slot: head, kind: armor, hands: 1, scale: 0.28, label: Leather cap, effect: {hit: 0.02}, trait: +2% hit chance}
   head_medium: {family: medium, slot: head, kind: armor, hands: 1, scale: 0.34, label: Chain coif, effect: {bludgeoning_resist: 0.04}, trait: +4% bludgeoning resistance}
@@ -166,7 +166,7 @@ types:
   fang_charm: {family: accessory, slot: amulet, kind: trinket, scale: 1.0, bonus_stat: STR, bonus_scale: 0.25, label: Fang charm, effect: {crit_damage: 0.03}, trait: +3% crit damage}
   hoop_of_focus: {family: accessory, slot: earring, kind: trinket, scale: 1.0, bonus_stat: INT, bonus_scale: 0.25, label: Hoop of focus, effect: {hit: 0.02}, trait: +2% hit chance}
   feather_drop: {family: accessory, slot: earring, kind: trinket, scale: 1.0, bonus_stat: DEX, bonus_scale: 0.25, label: Feather drop, effect: {speed: 0.5}, trait: +0.5 speed}
-  torc: {family: accessory, slot: neck, kind: trinket, scale: 1.0, bonus_stat: CON, bonus_scale: 0.25, label: Torc, effect: {stun_resist: 0.10}, trait: +10% stun resistance}
+  torc: {family: accessory, slot: neck, kind: trinket, scale: 1.0, bonus_stat: CON, bonus_scale: 0.25, label: Torc, effect: {stagger_resist: 0.10}, trait: +10% stagger resistance}
   choker_of_thorns: {family: accessory, slot: neck, kind: trinket, scale: 1.0, bonus_stat: CHA, bonus_scale: 0.25, label: Choker of thorns, effect: {bleed_on_struck: 0.10}, trait: "10% chance when struck to make the attacker bleed (1 damage, 2 turns)"}
 
 # Blessed weapons: one-of-a-kind pieces a goddess made, for the Holy Champion System quest (gear.py, relics). A relic is a piece of its `type` in every rule (training, value, a skill's
@@ -206,8 +206,8 @@ relics:
     material: angelic
     goddess: order
     ability_types: [bludgeoning, radiant]
-    effect: {armour_pierce: 0.4, stun_on_hit: 0.08}
-    trait: "ignores 40% of armour; 8% chance to stun"
+    effect: {armour_pierce: 0.4, stagger_on_hit: 0.08}
+    trait: "ignores 40% of armour; 8% chance to stagger"
     edict: "Break the armour of the tyrant, my champion, never the back of the beaten. Let each stroke ring like a bell that tells the town its walls still hold."
   steadreach:
     name: Steadreach
@@ -242,8 +242,8 @@ relics:
     material: angelic
     goddess: order
     ability_types: [bludgeoning, radiant]
-    effect: {stun_on_hit: 0.15, armour: 0.05}
-    trait: "15% chance to stun; +5% armour"
+    effect: {stagger_on_hit: 0.15, armour: 0.05}
+    trait: "15% chance to stagger; +5% armour"
     edict: "Bring the weight of the law down on those who live beyond it, my champion. Do it as a judge does, once and with reasons, and never in rage."
   marchlight:
     name: Marchlight
@@ -341,8 +341,8 @@ relics:
     material: angelic
     goddess: chaos
     ability_types: [bludgeoning, void]
-    effect: {double_strike: 0.75, stun_on_hit: 0.08}
-    trait: "strikes twice per attack, 75% each; 8% chance to stun"
+    effect: {double_strike: 0.75, stagger_on_hit: 0.08}
+    trait: "strikes twice per attack, 75% each; 8% chance to stagger"
     edict: "No blade, no rules, only you and the beating of your own heart, my champion! Fight with both fists and be wild about it!"
   wildhew:
     name: Wildhew
@@ -359,8 +359,8 @@ relics:
     material: angelic
     goddess: chaos
     ability_types: [bludgeoning, void]
-    effect: {ignore_block: 1, stun_on_hit: 0.1, crit_chance: 0.04}
-    trait: "ignores a shield's block; 10% chance to stun; +4% crit chance"
+    effect: {ignore_block: 1, stagger_on_hit: 0.1, crit_chance: 0.04}
+    trait: "ignores a shield's block; 10% chance to stagger; +4% crit chance"
     edict: "Swing and let the chain sing, my champion! No shield, no wall and no oath can hold what will not hold still!"
   shardhook:
     name: Shardhook
@@ -404,8 +404,8 @@ relics:
     material: angelic
     goddess: chaos
     ability_types: [bludgeoning, void]
-    effect: {stun_on_hit: 0.15, crit_chance: 0.05}
-    trait: "15% chance to stun; +5% crit chance"
+    effect: {stagger_on_hit: 0.15, crit_chance: 0.05}
+    trait: "15% chance to stagger; +5% crit chance"
     edict: "Even a pebble can crack a crown, my champion! Hurl the small stone with the great spite, and watch the mighty stumble!"
   thornflurry:
     name: Thornflurry

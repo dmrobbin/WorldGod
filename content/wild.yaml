@@ -137,7 +137,7 @@ wild:
     stage: wyrm
     rating: A
     band: far
-    description: A serpent grown past all measure, that has outlived every hunter who sought it. Its roll crushes and stuns.
+    description: A serpent grown past all measure, that has outlived every hunter who sought it. Its roll crushes and staggers.
     drops:
       fang: 1
       wyrm_scale: 1

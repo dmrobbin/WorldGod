@@ -44,8 +44,8 @@ def f(key, side, hp=1000.0, attack=10.0, speed=5.0, **extra):
 
 
 def idle(key="foe", hp=100000.0, **extra):
-    """A foe that does nothing and cannot be hurt much: stunned for the whole fight."""
-    extra.setdefault("status", {"stun": {"turns": 99, "amount": 1.0}})
+    """A foe that does nothing and cannot be hurt much: asleep for the whole fight."""
+    extra.setdefault("status", {"asleep": {"turns": 99, "amount": 1.0}})
     return f(key, "foes", hp=hp, attack=0.0, speed=1.0, **extra)
 
 
@@ -247,14 +247,14 @@ def test_a_stack_scoped_to_area_skills_adds_for_each_stack_held_for_saturation(c
 def test_a_holder_with_enough_combo_cannot_be_stunned_for_immovable(content):
     c = me([], ak={"immovable": 3}, stack_rules=copy.deepcopy(COMBO))
     c.stacks["combo"] = 3
-    combat._apply_status(c, "stun", 2, 1.0)
-    assert "stun" not in c.status
+    combat._apply_status(c, "stagger", 2, 1.0)
+    assert "stagger" not in c.status
     c.stacks["combo"] = 2
-    combat._apply_status(c, "stun", 2, 1.0)
-    assert "stun" in c.status
+    combat._apply_status(c, "stagger", 2, 1.0)
+    assert "stagger" in c.status
     plain = me([])
-    combat._apply_status(plain, "stun", 2, 1.0)
-    assert "stun" in plain.status
+    combat._apply_status(plain, "stagger", 2, 1.0)
+    assert "stagger" in plain.status
 
 
 def test_a_finisher_ignores_a_share_of_armour_for_colossal_strength(content):
@@ -272,22 +272,22 @@ def test_a_finisher_ignores_a_share_of_armour_for_colossal_strength(content):
 # --- effect conditions -----------------------------------------------------------------------------------------------------------------------------------
 
 def test_an_effect_that_asks_for_a_critical_blow_lands_only_on_one(content):
-    spec = {"t_head": ab("Test Headshot", crit_sure=True, effects=[{"status": "stun", "turns": 1, "if_crit": True}]), "t_plain": ab("Test Plain", effects=[{"status": "stun", "turns": 1, "if_crit": True}])}
+    spec = {"t_head": ab("Test Headshot", crit_sure=True, effects=[{"status": "stagger", "turns": 1, "if_crit": True}]), "t_plain": ab("Test Plain", effects=[{"status": "stagger", "turns": 1, "if_crit": True}])}
     foe = lambda: f("foe", "foes", hp=100000.0, attack=0.0, speed=1.0)   # noqa: E731
     res, live = go(content, [me(["t_head"])], [foe()], spec)
-    assert any("foe is stun" in line for line in live["log"])
+    assert any("foe is staggered" in line for line in live["log"])
     res, live = go(content, [me(["t_plain"])], [foe()], spec)
-    assert not any("foe is stun" in line for line in live["log"])
+    assert not any("foe is staggered" in line for line in live["log"])
 
 
 def test_an_effect_that_asks_for_stacks_spent_lands_only_when_enough_were(content):
-    spec = {"t_crush": ab("Test Crush", stack_spend={"stack": "combo", "per_stack": 0.4, "count": "all"}, effects=[{"status": "stun", "turns": 1, "if_spent": 3}])}
+    spec = {"t_crush": ab("Test Crush", stack_spend={"stack": "combo", "per_stack": 0.4, "count": "all"}, effects=[{"status": "stagger", "turns": 1, "if_spent": 3}])}
     foe = lambda: f("foe", "foes", hp=100000.0, attack=0.0, speed=1.0)   # noqa: E731
     for held, stunned in ((3, True), (5, True), (2, False), (0, False)):
         c = me(["t_crush"], stack_rules=copy.deepcopy(COMBO))
         c.stacks["combo"] = held
         res, live = go(content, [c], [foe()], spec)
-        assert any("foe is stun" in line for line in live["log"]) == stunned, held
+        assert any("foe is staggered" in line for line in live["log"]) == stunned, held
 
 
 # --- statuses: cover, hail, bullseye, and a storm that strikes every foe -------------------------------------------------------------------------------
@@ -348,8 +348,8 @@ def test_the_validator_checks_the_new_fields(content):
     c.skills["iron_fists"]["stack"] = {"name": "combo", "max": 5, "fade": "sometimes"}
     c.abilities["jab"]["stack_cast"] = "yes"
     c.abilities["blot_out_the_sun"]["storm"] = {"turns": 3, "all": "yes"}
-    c.abilities["headshot"]["effects"] = [{"status": "stun", "turns": 1, "if_crit": "yes"}]
-    c.abilities["jab"]["effects"] = [{"status": "stun", "turns": 1, "if_spent": 2}]
+    c.abilities["headshot"]["effects"] = [{"status": "stagger", "turns": 1, "if_crit": "yes"}]
+    c.abilities["jab"]["effects"] = [{"status": "stagger", "turns": 1, "if_spent": 2}]
     errors = "\n".join(validate(c))
     for needle in ("skill iron_fists: weapon", "skill brawlers_grit: weapon", "skill keep_distance: weapon", "skill inner_focus: a stack's fade", "skill iron_fists: a stack's fade", "ability jab: stack_cast",
                    "ability blot_out_the_sun: storm", "ability headshot: if_crit", "ability jab: if_spent"):

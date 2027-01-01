@@ -68,7 +68,7 @@ def hero(cls, level, category="dagger"):
 
 
 def duel(c, ability, rounds=1, foes=None, seed=1, **cfg):
-    """A fight of one hero using only `ability`, against stunned dummies (unless given foes); the result and the log."""
+    """A fight of one hero using only `ability`, against sleeping dummies (unless given foes); the result and the log."""
     c.abilities = [ability]
     c.crit_chance = 0.0                                                                      # (a critical blow is asked for where a test wants one)
     c.scoped = [e for e in c.scoped if e["key"] != "crit_chance"]
@@ -82,7 +82,7 @@ def duel(c, ability, rounds=1, foes=None, seed=1, **cfg):
 
 
 def dummy(key="dummy", hp=100000.0, **extra):
-    extra.setdefault("status", {"stun": {"turns": 99, "amount": 1.0}})
+    extra.setdefault("status", {"asleep": {"turns": 99, "amount": 1.0}})
     return Combatant(key=key, name=key, side="foes", hp=hp, max_hp=hp, attack=0.0, armour=0.0, speed=1.0, stats={"STR": 10.0, "CON": 10.0}, **extra)
 
 
@@ -183,7 +183,7 @@ def test_the_rangers_and_the_deadeyes_skills_ask_for_a_bow_and_stand_them_in_the
 def test_the_passives_hold_the_keys_the_design_names():
     c = hero("rogue", 30)
     scoped = {(s["key"], tuple(s["applies_to"]), tuple(s.get("foe_has", ()))): s["amount"] for s in c.scoped}
-    assert scoped[("attack", ("skill",), ("bleed", "blind", "stun"))] == pytest.approx(0.15) and c.skill_dodge == pytest.approx(0.10) and c.dodge >= 0.06
+    assert scoped[("attack", ("skill",), ("bleed", "blind", "stagger", "petrify"))] == pytest.approx(0.15) and c.skill_dodge == pytest.approx(0.10) and c.dodge >= 0.06
     c = hero("shadowstalker", 30)
     assert any(s["key"] == "crit_damage" and s["amount"] == pytest.approx(0.20) and s["self_has"] == ("hidden",) for s in c.scoped)
     c = hero("fencing_master", 30, "rapier")

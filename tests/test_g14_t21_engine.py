@@ -52,7 +52,7 @@ def hurt(key, hp, max_hp=1000.0, **extra):
 
 
 def idle(key="foe", hp=100000.0, **extra):
-    extra.setdefault("status", {"stun": {"turns": 99, "amount": 1.0}})
+    extra.setdefault("status", {"asleep": {"turns": 99, "amount": 1.0}})
     return f(key, "foes", hp=hp, attack=0.0, speed=1.0, **extra)
 
 
@@ -153,7 +153,7 @@ def test_a_foe_under_penance_takes_more_for_each_blow_it_strikes(content):
 
     def lost(rounds, status):
         victim = f("foe", "foes", hp=100000.0, attack=1.0, speed=1.0, status=status)
-        res, _ = go(content, [me(["t_hit"]), f("tank", "party", attack=0.0, speed=1.0, status={"stun": {"turns": 99, "amount": 1.0}})], [victim], spec, rounds=rounds, controllers=script(*[("t_hit",)] * rounds))
+        res, _ = go(content, [me(["t_hit"]), f("tank", "party", attack=0.0, speed=1.0, status={"asleep": {"turns": 99, "amount": 1.0}})], [victim], spec, rounds=rounds, controllers=script(*[("t_hit",)] * rounds))
         return 100000.0 - res.hp["foe"]
     held = {"penance": {"turns": 9, "amount": 0.1}}
     assert lost(3, {}) == pytest.approx(60.0)

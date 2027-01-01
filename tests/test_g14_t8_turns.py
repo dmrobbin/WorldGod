@@ -318,11 +318,17 @@ def test_act_twice_under_haste_and_act_last(content):
     assert [e["actor"] for e in turns_of(events)] == ["foe", "me", "me"]
 
 
-def test_a_stunned_fighter_loses_both_actions(content):
-    me = f("me", "party", speed=9.0, status={"act_twice": {"turns": 9, "amount": 0.0}, "stun": {"turns": 1, "amount": 0.0}})
+def test_a_petrified_fighter_loses_both_actions(content):
+    me = f("me", "party", speed=9.0, status={"act_twice": {"turns": 9, "amount": 0.0}, "petrify": {"turns": 1, "amount": 0.0}})
     res, events = go(content, [me], [f("foe", "foes", speed=1.0, attack=0.0)], rounds=1)
     mine = turns_of(events, "me")
-    assert [t["action"] for t in mine] == ["stunned"]
+    assert [t["action"] for t in mine] == ["petrified"]
+
+
+def test_a_staggered_fighter_keeps_both_actions_and_takes_them_last(content):
+    me = f("me", "party", speed=9.0, status={"act_twice": {"turns": 9, "amount": 0.0}, "stagger": {"turns": 1, "amount": 1.0}})
+    res, events = go(content, [me], [f("foe", "foes", speed=1.0, attack=0.0)], rounds=1)
+    assert [e["actor"] for e in turns_of(events)] == ["foe", "me", "me"]
 
 
 def test_a_second_action_can_end_the_fight_and_a_fallen_fighter_takes_none(content):

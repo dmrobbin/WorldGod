@@ -105,7 +105,7 @@ abilities:
     mp: 3
     effects: []
   brute_shove:
-    description: "Hits one enemy for bludgeoning damage based on 0.8x Strength. The target is stunned and loses their next turn. Costs 2 mana."
+    description: "Hits one enemy for bludgeoning damage based on 0.8x Strength. The target is staggered for 1 turn. Costs 2 mana."
     label: Shove
     kind: damage
     stat: STR
@@ -113,11 +113,11 @@ abilities:
     target: one_enemy
     mp: 2
     effects:
-    - status: stun
+    - status: stagger
       turns: 1
     type: bludgeoning
   crushing_shove:
-    description: "Hits one enemy for bludgeoning damage based on 1.2x Strength. The target is stunned and loses their next 2 turns. Costs 4 mana."
+    description: "Hits one enemy for bludgeoning damage based on 1.2x Strength. The target is staggered for 2 turns. Costs 4 mana."
     label: Crushing Shove
     kind: damage
     stat: STR
@@ -125,7 +125,7 @@ abilities:
     target: one_enemy
     mp: 4
     effects:
-    - status: stun
+    - status: stagger
       turns: 2
     type: bludgeoning
   dissonance:
@@ -163,7 +163,7 @@ abilities:
       turns: 2
     type: force
   terrify:
-    description: "Hits one enemy for psychic damage based on 0.6x Charisma. The target cowers and loses their next turn, but takes less damage while cowering. Costs 3 mana."
+    description: "Hits one enemy for psychic damage based on 0.6x Charisma. The target is afraid for 1 turn. Costs 3 mana."
     label: Terrify
     kind: damage
     stat: CHA
@@ -241,7 +241,7 @@ abilities:
     effects: []
     type: slashing
   shock_trap:
-    description: "Hits one enemy for lightning damage based on 0.9x Intelligence. The target is stunned and loses their next turn. Costs 2 mana."
+    description: "Hits one enemy for lightning damage based on 0.9x Intelligence. The target is staggered for 1 turn. Costs 2 mana."
     label: Shock Trap
     kind: damage
     stat: INT
@@ -249,11 +249,11 @@ abilities:
     target: one_enemy
     mp: 2
     effects:
-    - status: stun
+    - status: stagger
       turns: 1
     type: lightning
   overcharge:
-    description: "Hits one enemy for lightning damage based on 1.8x Intelligence. The target is stunned and loses their next turn. Costs 5 mana."
+    description: "Hits one enemy for lightning damage based on 1.8x Intelligence. The target is staggered for 1 turn. Costs 5 mana."
     label: Overcharge
     kind: damage
     stat: INT
@@ -261,7 +261,7 @@ abilities:
     target: one_enemy
     mp: 5
     effects:
-    - status: stun
+    - status: stagger
       turns: 1
     type: lightning
   holy_word:
@@ -465,7 +465,7 @@ abilities:
       turns: 2
       amount: 0.3
   death_roll:
-    description: "Hits one enemy for bludgeoning damage based on 1.8x Strength. The target is stunned and loses their next turn. Costs 4 mana."
+    description: "Hits one enemy for bludgeoning damage based on 1.8x Strength. The target is staggered for 1 turn. Costs 4 mana."
     label: Death Roll
     kind: damage
     type: bludgeoning
@@ -474,7 +474,7 @@ abilities:
     target: one_enemy
     mp: 4
     effects:
-    - status: stun
+    - status: stagger
       turns: 1
       amount: 1
   pounce:
@@ -500,7 +500,7 @@ abilities:
       turns: 2
       amount: 2
   savage_leap:
-    description: "Hits one enemy for bludgeoning damage based on 1.6x Strength. The target is stunned and loses their next turn. Costs 4 mana."
+    description: "Hits one enemy for bludgeoning damage based on 1.6x Strength. The target is staggered for 1 turn. Costs 4 mana."
     label: Savage Leap
     kind: damage
     type: bludgeoning
@@ -509,7 +509,7 @@ abilities:
     target: one_enemy
     mp: 4
     effects:
-    - status: stun
+    - status: stagger
       turns: 1
       amount: 1
   fire_touch:
@@ -539,7 +539,7 @@ abilities:
       turns: 2
       amount: 0.3
   lightning_touch:
-    description: "Hits one enemy for lightning damage based on 1.1x Intelligence. The target is stunned and loses their next turn. Costs 1 mana."
+    description: "Hits one enemy for lightning damage based on 1.1x Intelligence. The target is staggered for 1 turn. Costs 1 mana."
     label: Lightning Touch
     kind: damage
     type: lightning
@@ -548,7 +548,7 @@ abilities:
     target: one_enemy
     mp: 1
     effects:
-    - status: stun
+    - status: stagger
       turns: 1
       amount: 1
   fire_bolt:
@@ -578,7 +578,7 @@ abilities:
       turns: 2
       amount: 0.3
   lightning_bolt:
-    description: "Hits one enemy for lightning damage based on 1.25x Intelligence. The target is stunned and loses their next turn. Costs 2 mana."
+    description: "Hits one enemy for lightning damage based on 1.25x Intelligence. The target is staggered for 1 turn. Costs 2 mana."
     label: Lightning Bolt
     kind: damage
     type: lightning
@@ -587,7 +587,7 @@ abilities:
     target: one_enemy
     mp: 2
     effects:
-    - status: stun
+    - status: stagger
       turns: 1
       amount: 1
   fire_strike:
@@ -617,7 +617,7 @@ abilities:
       turns: 2
       amount: 0.3
   lightning_strike:
-    description: "Hits one enemy for lightning damage based on 1.5x Intelligence. The target is stunned and loses their next turn. Costs 3 mana."
+    description: "Hits one enemy for lightning damage based on 1.5x Intelligence. The target is staggered for 1 turn. Costs 3 mana."
     label: Lightning Strike
     kind: damage
     type: lightning
@@ -626,7 +626,7 @@ abilities:
     target: one_enemy
     mp: 3
     effects:
-    - status: stun
+    - status: stagger
       turns: 1
       amount: 1
   fire_burst:
@@ -656,7 +656,7 @@ abilities:
       turns: 2
       amount: 0.3
   lightning_burst:
-    description: "Hits all enemies for lightning damage based on 1.8x Intelligence. Each target is stunned and loses their next turn. Costs 4 mana."
+    description: "Hits all enemies for lightning damage based on 1.8x Intelligence. Each target is staggered for 1 turn. Costs 4 mana."
     label: Lightning Burst
     kind: damage
     type: lightning
@@ -665,7 +665,7 @@ abilities:
     target: all_enemies
     mp: 4
     effects:
-    - status: stun
+    - status: stagger
       turns: 1
       amount: 1
   venomous_hex:
@@ -1868,7 +1868,7 @@ abilities:
       turns: 2
       amount: 0.25
   crushing_jaws:
-    description: "Hits one enemy for piercing damage based on 1.7x Strength. The target is stunned for 1 turn. Costs 5 mana."
+    description: "Hits one enemy for piercing damage based on 1.7x Strength. The target is staggered for 1 turn. Costs 5 mana."
     label: Crushing Jaws
     kind: damage
     type: piercing
@@ -1877,7 +1877,7 @@ abilities:
     target: one_enemy
     mp: 5
     effects:
-    - status: stun
+    - status: stagger
       turns: 1
       amount: 1
   kings_howl:
@@ -2073,7 +2073,7 @@ abilities:
       turns: 4
       amount: 4
   sovereign_storm:
-    description: "Hits all enemies for lightning damage based on 1.4x Intelligence. Each target is stunned for 1 turn. Costs 14 mana."
+    description: "Hits all enemies for lightning damage based on 1.4x Intelligence. Each target is staggered for 1 turn. Costs 14 mana."
     label: Sovereign Storm
     kind: damage
     type: lightning
@@ -2082,7 +2082,7 @@ abilities:
     target: all_enemies
     mp: 14
     effects:
-    - status: stun
+    - status: stagger
       turns: 1
       amount: 1
   call_the_elements:
@@ -2258,7 +2258,7 @@ abilities:
       turns: 2
       amount: 0.35
   slugger_haymaker:
-    description: "Hits one enemy for bludgeoning damage based on 1.5x Strength. The target is stunned for 1 turn. Costs 4 mana."
+    description: "Hits one enemy for bludgeoning damage based on 1.5x Strength. The target is staggered for 1 turn. Costs 4 mana."
     label: Haymaker
     kind: damage
     type: bludgeoning
@@ -2267,7 +2267,7 @@ abilities:
     target: one_enemy
     mp: 4
     effects:
-    - status: stun
+    - status: stagger
       turns: 1
       amount: 1
   staff_whirl:
@@ -2382,7 +2382,7 @@ abilities:
       turns: 3
       amount: 10
   kong_rampage:
-    description: "Hits one enemy for bludgeoning damage based on 1.8x Strength. The target is stunned for 1 turn. Costs 5 mana."
+    description: "Hits one enemy for bludgeoning damage based on 1.8x Strength. The target is staggered for 1 turn. Costs 5 mana."
     label: Rampage
     kind: damage
     type: bludgeoning
@@ -2391,11 +2391,11 @@ abilities:
     target: one_enemy
     mp: 5
     effects:
-    - status: stun
+    - status: stagger
       turns: 1
       amount: 1
   thunder_clap:
-    description: "Hits all enemies for lightning damage based on 1.2x Strength. Each target is stunned for 1 turn. Costs 12 mana."
+    description: "Hits all enemies for lightning damage based on 1.2x Strength. Each target is staggered for 1 turn. Costs 12 mana."
     label: Thunder Clap
     kind: damage
     type: lightning
@@ -2404,7 +2404,7 @@ abilities:
     target: all_enemies
     mp: 12
     effects:
-    - status: stun
+    - status: stagger
       turns: 1
       amount: 1
   static_fist:
@@ -2562,7 +2562,7 @@ abilities:
       turns: 2
       amount: 0.3
   crushing_claws:
-    description: "Hits one enemy for slashing damage based on 2x Strength. The target is stunned for 1 turn. Costs 5 mana."
+    description: "Hits one enemy for slashing damage based on 2x Strength. The target is staggered for 1 turn. Costs 5 mana."
     label: Crushing Claws
     kind: damage
     type: slashing
@@ -2571,7 +2571,7 @@ abilities:
     target: one_enemy
     mp: 5
     effects:
-    - status: stun
+    - status: stagger
       turns: 1
       amount: 1
   cataclysm_breath:
@@ -2714,7 +2714,7 @@ abilities:
     mp: 2
     effects: []
   hunk_slam:
-    description: "Hits one enemy for bludgeoning damage based on 1.3x Strength. The target is stunned for 1 turn. Costs 3 mana."
+    description: "Hits one enemy for bludgeoning damage based on 1.3x Strength. The target is staggered for 1 turn. Costs 3 mana."
     label: Hunk Slam
     kind: damage
     type: bludgeoning
@@ -2723,11 +2723,11 @@ abilities:
     target: one_enemy
     mp: 3
     effects:
-    - status: stun
+    - status: stagger
       turns: 1
       amount: 1
   rockjaw_crush:
-    description: "Hits one enemy for bludgeoning damage based on 1.6x Strength. The target is stunned for 2 turns. Costs 5 mana."
+    description: "Hits one enemy for bludgeoning damage based on 1.6x Strength. The target is staggered for 2 turns. Costs 5 mana."
     label: Rockjaw Crush
     kind: damage
     type: bludgeoning
@@ -2736,7 +2736,7 @@ abilities:
     target: one_enemy
     mp: 5
     effects:
-    - status: stun
+    - status: stagger
       turns: 2
       amount: 1
   acolyte_poultice:
@@ -3112,7 +3112,7 @@ abilities:
     effects: []
     chain: 0.5
   pommel_break:
-    description: Hits one enemy for bludgeoning damage equal to 90% of your basic attack. The target is stunned and loses their next turn. Needs a light weapon or a medium weapon. Costs 4 mana.
+    description: Hits one enemy for bludgeoning damage equal to 90% of your basic attack. The target is staggered for 1 turn. Needs a light weapon or a medium weapon. Costs 4 mana.
     label: Pommel Break
     kind: damage
     type: bludgeoning
@@ -3120,7 +3120,7 @@ abilities:
     target: one_enemy
     mp: 4
     effects:
-    - status: stun
+    - status: stagger
       turns: 1
   bladestorm:
     description: Hits all enemies twice for slashing damage equal to 60% of your basic attack each time. Needs a light weapon or a medium weapon. Costs 7 mana.
@@ -3210,7 +3210,7 @@ abilities:
     - block_up
     - resist_up
   warding_bash:
-    description: Hits one enemy for bludgeoning damage equal to 100% of your basic attack. The target is stunned for 1 turn. Needs a shield. Needs a medium weapon. Costs 3 mana.
+    description: Hits one enemy for bludgeoning damage equal to 100% of your basic attack. The target is staggered for 1 turn. Needs a shield. Needs a medium weapon. Costs 3 mana.
     label: Warding Bash
     kind: damage
     type: bludgeoning
@@ -3218,7 +3218,7 @@ abilities:
     target: one_enemy
     mp: 3
     effects:
-    - status: stun
+    - status: stagger
       turns: 1
   bulwark_strike:
     description: Hits one enemy for force damage equal to 120% of your basic attack. You gain +20% armour for 2 turns. Needs a shield. Costs 4 mana.
@@ -3247,7 +3247,7 @@ abilities:
       turns: 2
       amount: 1
   sovereign_bash:
-    description: Hits one enemy for bludgeoning damage equal to 150% of your basic attack. The target is stunned for 1 turn. Needs a shield. Needs a medium weapon. Costs 6 mana.
+    description: Hits one enemy for bludgeoning damage equal to 150% of your basic attack. The target is staggered for 1 turn. Needs a shield. Needs a medium weapon. Costs 6 mana.
     label: Sovereign Bash
     kind: damage
     type: bludgeoning
@@ -3255,7 +3255,7 @@ abilities:
     target: one_enemy
     mp: 6
     effects:
-    - status: stun
+    - status: stagger
       turns: 1
   bastion_quake:
     description: 'Hits all enemies for force damage equal to 100% of your basic attack. Each enemy hit is slowed for 2 turns: -30% speed. Needs a shield. Costs 8 mana.'
@@ -3283,7 +3283,7 @@ abilities:
       turns: 3
     spell: true
   waking_dream:
-    description: All enemies are frightened and blinded for 2 turns. Costs 40 mana.
+    description: All enemies are afraid and blinded for 2 turns. Costs 40 mana.
     label: Waking Dream
     kind: debuff
     type: psychic
@@ -3467,7 +3467,7 @@ abilities:
       turns: 3
       amount: 0.25
   earthsplitter:
-    description: Hits all enemies for bludgeoning damage equal to 120% of your basic attack. Each enemy hit has a 25% chance to be stunned for 1 turn. Needs a heavy weapon. Costs 7 mana.
+    description: Hits all enemies for bludgeoning damage equal to 120% of your basic attack. Each enemy hit has a 25% chance to be staggered for 1 turn. Needs a heavy weapon. Costs 7 mana.
     label: Earthsplitter
     kind: damage
     type: bludgeoning
@@ -3475,7 +3475,7 @@ abilities:
     target: all_enemies
     mp: 7
     effects:
-    - status: stun
+    - status: stagger
       turns: 1
       chance: 0.25
   flash_step:
@@ -3626,7 +3626,7 @@ abilities:
       turns: 3
       amount: 0.1
   world_breaker:
-    description: Hits one enemy for bludgeoning damage equal to 400% of your basic attack, and every other enemy for 100%. Each enemy hit is stunned for 1 turn. Needs a heavy weapon. Costs 30 mana.
+    description: Hits one enemy for bludgeoning damage equal to 400% of your basic attack, and every other enemy for 100%. Each enemy hit is staggered for 1 turn. Needs a heavy weapon. Costs 30 mana.
     label: World Breaker
     kind: damage
     type: bludgeoning
@@ -3634,7 +3634,7 @@ abilities:
     target: one_enemy
     mp: 30
     effects:
-    - status: stun
+    - status: stagger
       turns: 1
     chain: 0.25
   quick_stab:
@@ -3697,7 +3697,7 @@ abilities:
     - status: envenom
       turns: 3
   stranglehold:
-    description: Hits one enemy for slashing damage equal to 120% of your basic attack. The target is stunned for 1 turn. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 4 mana.
+    description: Hits one enemy for slashing damage equal to 120% of your basic attack. The target is staggered for 1 turn. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 4 mana.
     label: Stranglehold
     kind: damage
     type: slashing
@@ -3705,7 +3705,7 @@ abilities:
     target: one_enemy
     mp: 4
     effects:
-    - status: stun
+    - status: stagger
       turns: 1
   fade:
     description: For 1 turn, or until you attack, no single-target attack can be aimed at you. Costs 2 mana.
@@ -4035,7 +4035,7 @@ abilities:
     delivery: ranged
     sure: true
   headshot:
-    description: Hits one enemy for piercing damage equal to 140% of your basic attack. On a critical attack, the target is stunned for 1 turn. Needs a shortbow or a longbow. Costs 4 mana.
+    description: Hits one enemy for piercing damage equal to 140% of your basic attack. On a critical attack, the target is staggered for 1 turn. Needs a shortbow or a longbow. Costs 4 mana.
     label: Headshot
     kind: damage
     type: piercing
@@ -4043,7 +4043,7 @@ abilities:
     target: one_enemy
     mp: 4
     effects:
-    - status: stun
+    - status: stagger
       turns: 1
       if_crit: true
     delivery: ranged
@@ -4332,7 +4332,7 @@ abilities:
       turns: 1
       amount: 0.0
   titans_crush:
-    description: Hits one enemy for bludgeoning damage equal to 150% of your basic attack. Spends all Combo, and does 40% more for each Combo spent. If it spent 5 Combo, the target is stunned for 1 turn. Costs 5 mana.
+    description: Hits one enemy for bludgeoning damage equal to 150% of your basic attack. Spends all Combo, and does 40% more for each Combo spent. If it spent 5 Combo, the target is staggered for 1 turn. Costs 5 mana.
     label: Titan's Crush
     kind: damage
     type: bludgeoning
@@ -4340,7 +4340,7 @@ abilities:
     target: one_enemy
     mp: 5
     effects:
-    - status: stun
+    - status: stagger
       turns: 1
       if_spent: 5
     stack_spend:
@@ -4439,15 +4439,15 @@ abilities:
       per_stack: 0.3
       count: all
   stunning_fist:
-    description: Hits one enemy for bludgeoning damage equal to 100% of your basic attack. The target is stunned for 1 turn. Costs 5 mana.
-    label: Stunning Fist
+    description: Hits one enemy for bludgeoning damage equal to 100% of your basic attack. The target is staggered for 1 turn. Costs 5 mana.
+    label: Staggering Fist
     kind: damage
     type: bludgeoning
     power: 1.0
     target: one_enemy
     mp: 5
     effects:
-    - status: stun
+    - status: stagger
       turns: 1
   ki_surge:
     description: You act twice on your next turn. Costs 6 mana.
@@ -4747,7 +4747,7 @@ abilities:
     effects: []
     lifesteal: 0.25
   sentinels_bash:
-    description: Hits one enemy for bludgeoning damage equal to 100% of your basic attack. On a critical attack, the target is stunned for 1 turn. Needs a shield. Costs 3 mana.
+    description: Hits one enemy for bludgeoning damage equal to 100% of your basic attack. On a critical attack, the target is staggered for 1 turn. Needs a shield. Costs 3 mana.
     label: Sentinel's Bash
     kind: damage
     type: bludgeoning
@@ -4755,7 +4755,7 @@ abilities:
     target: one_enemy
     mp: 3
     effects:
-    - status: stun
+    - status: stagger
       turns: 1
       if_crit: true
   shield_rush:
@@ -4846,7 +4846,7 @@ abilities:
       turns: 2
       amount: 0.2
   bastion_crush:
-    description: Hits one enemy for bludgeoning damage equal to 150% of your basic attack. The target is stunned for 1 turn. Needs a shield. Costs 5 mana.
+    description: Hits one enemy for bludgeoning damage equal to 150% of your basic attack. The target is staggered for 1 turn. Needs a shield. Costs 5 mana.
     label: Bastion Crush
     kind: damage
     type: bludgeoning
@@ -4854,7 +4854,7 @@ abilities:
     target: one_enemy
     mp: 5
     effects:
-    - status: stun
+    - status: stagger
       turns: 1
   rampart:
     description: For 2 turns, all allies take 20% less damage. Costs 8 mana.
@@ -4912,7 +4912,7 @@ abilities:
     - status: act_first
       turns: 2
   shield_slam:
-    description: Hits one enemy for bludgeoning damage equal to 110% of your basic attack. The target is stunned for 1 turn. Needs a shield. Costs 4 mana.
+    description: Hits one enemy for bludgeoning damage equal to 110% of your basic attack. The target is staggered for 1 turn. Needs a shield. Costs 4 mana.
     label: Shield Slam
     kind: damage
     type: bludgeoning
@@ -4920,7 +4920,7 @@ abilities:
     target: one_enemy
     mp: 4
     effects:
-    - status: stun
+    - status: stagger
       turns: 1
   breakthrough:
     description: Hits one enemy for bludgeoning damage equal to 120% of your basic attack. The target's armour is 25% lower for 3 turns. Needs a shield. Costs 5 mana.
@@ -4975,7 +4975,7 @@ abilities:
       turns: 2
       amount: 0.15
   unstoppable_advance:
-    description: Hits enemies at random 3 times for bludgeoning damage equal to 150% of your basic attack each time. Each attack stuns its target for 1 turn. Needs a shield. Costs 30 mana.
+    description: Hits enemies at random 3 times for bludgeoning damage equal to 150% of your basic attack each time. Each attack staggers its target for 1 turn. Needs a shield. Costs 30 mana.
     label: Unstoppable Advance
     kind: damage
     type: bludgeoning
@@ -4983,7 +4983,7 @@ abilities:
     target: all_enemies
     mp: 30
     effects:
-    - status: stun
+    - status: stagger
       turns: 1
     hits: 3
     scatter: true

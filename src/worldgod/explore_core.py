@@ -15,7 +15,7 @@ def a_word(word: str) -> str:
 
 
 def status_text(s: dict) -> str:
-    return {"bleed": "bleeding", "burn": "burning", "poison": "poisoned", "slow": "slowed", "weaken": "weakened", "vulnerable": "exposed", "stun": "stunned", "haste": "quickened",
+    return {"bleed": "bleeding", "burn": "burning", "poison": "poisoned", "slow": "slowed", "weaken": "weakened", "vulnerable": "exposed", "stagger": "staggered", "petrify": "petrified", "asleep": "asleep", "fear": "afraid", "haste": "quickened",
             "shield": "shielded", "regenerate": "mending"}.get(s["status"], s["status"])
 
 
@@ -23,7 +23,7 @@ def put_status(c, s: dict) -> None:
     """A status lands on a fighter at the start: `amount`, or for damage over time and a shield a `share` of its best hit points."""
     from .combat import _apply_status
     amount = float(s["amount"]) if "amount" in s else float(s.get("share", 0.0)) * c.max_hp
-    _apply_status(c, s["status"], int(s.get("turns", 3)), amount)
+    _apply_status(c, {"stun": "asleep"}.get(s["status"], s["status"]), int(s.get("turns", 3)), amount)   # (a den saved before the control rework holds "stun": its sleepers)
 
 
 def weighted(table: dict, rng) -> str:

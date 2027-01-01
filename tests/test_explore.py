@@ -293,7 +293,7 @@ def test_a_full_pack_cannot_take_the_baby_and_the_card_says_why(played, monkeypa
 
 # --- the den ----------------------------------------------------------------------------------------------------------------------------------------
 
-def test_a_surprise_attack_meets_stunned_foes_and_pays_extra_bio_mass(played, monkeypatch, spy):
+def test_a_surprise_attack_meets_sleeping_foes_and_pays_extra_bio_mass(played, monkeypatch, spy):
     world, content, p = played
     easy_foes(content)
     td.strong(p, 6)
@@ -302,7 +302,7 @@ def test_a_surprise_attack_meets_stunned_foes_and_pays_extra_bio_mass(played, mo
     assert len(c["data"]["foes"]) == 3
     choose("attack")
     foes = spy[-1]["foes"]
-    assert len(foes) == 3 and all(f["status"].get("stun", {}).get("turns") == 2 for f in foes)
+    assert len(foes) == 3 and all(f["status"].get("asleep", {}).get("turns") == 2 for f in foes)
     r = result_of(p)
     assert r["outcome"] == "won" and r["biomass"] == pytest.approx(3 * content.config["depths"]["biomass_per_kill"]["F"] * 1.5, rel=0.01)
 

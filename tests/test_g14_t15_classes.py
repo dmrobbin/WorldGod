@@ -166,7 +166,7 @@ def test_a_ward_knights_passives_are_read_with_a_shield_in_hand():
     world, person = with_shield("ward_knight", 30)
     c = combatant_of_person(world, person)
     assert c.ward_reflect == pytest.approx(0.20) and c.bastion == pytest.approx(0.10)
-    assert c.status_resist.get("stun") == 1.0 and c.status_resist.get("act_later") == 1.0                 # Steadfast
+    assert c.status_resist.get("stagger") == 1.0 and c.status_resist.get("act_later") == 1.0                 # Steadfast
     kinds = {(s["key"], tuple(s["applies_to"])): s["amount"] for s in c.scoped}
     assert kinds.get(("resist", ("spell",))) == pytest.approx(0.15)
     from worldgod.skills import passive_total, update_passives
@@ -216,12 +216,12 @@ def run(me, foes, rounds=1, seed=1):
     return res, live
 
 
-@pytest.mark.parametrize("sid,share,status", [("warding_bash", 1.0, "stun"), ("sovereign_bash", 1.5, "stun")])
-def test_the_bashes_hit_for_their_share_and_stun(sid, share, status):
+@pytest.mark.parametrize("sid,share,status", [("warding_bash", 1.0, "stagger"), ("sovereign_bash", 1.5, "stagger")])
+def test_the_bashes_hit_for_their_share_and_stagger(sid, share, status):
     target = foe()
     res, live = run(me_with([sid]), [target])
     assert 10000.0 - res.hp["foe"] == pytest.approx(20.0 * share)
-    assert any("stun" in line for line in live["log"])
+    assert any("staggered" in line for line in live["log"])
 
 
 def test_bulwark_strike_gives_its_user_armour_and_warding_charge_draws_every_attack():

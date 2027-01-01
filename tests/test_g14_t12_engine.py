@@ -149,7 +149,7 @@ def test_a_frozen_fighter_loses_its_turns_and_a_shocked_one_may(content):
     assert [e["action"] for e in turns_of(events, "foe")] == ["frozen", "frozen"]
     shocked = f("foe", "foes", attack=100.0, speed=9.0, status={"shock": {"turns": 5, "amount": 1.0}})
     res, events, c, live = go(content, [f("me", "party", hp=1000.0)], [shocked], rounds=2)
-    assert [e["action"] for e in turns_of(events, "foe")] == ["shocked", "shocked"]
+    assert [e["action"] for e in turns_of(events, "foe")] == ["shocked", "blow"]             # a shock that is sure to cost the turn costs it once: the safety net (T53)
     weak = f("foe", "foes", attack=100.0, speed=9.0, status={"shock": {"turns": 5, "amount": 0.0}})
     res, events, c, live = go(content, [f("me", "party", hp=1000.0)], [weak], rounds=1)
     assert [e["action"] for e in turns_of(events, "foe")] == ["blow"]                       # a shock with no chance stuns nobody

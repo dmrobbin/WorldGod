@@ -16,7 +16,7 @@
 #   effects:     statuses it applies when it lands (status, turns, amount where the status needs one). Cleanse spells
 #                list the statuses they remove as `cleanse: [status, ...]`
 #
-# Statuses used: stun, bleed, burn, poison, slow, haste, weaken, vulnerable, shield, regenerate, fear, charm, silence,
+# Statuses used: stagger, petrify, bleed, burn, poison, slow, haste, weaken, vulnerable, shield, regenerate, fear, charm, silence,
 #                blind, taunt, mark, guard, root; and (combat.py) freeze, shock, the stat buffs (attack_up ...), thrift_up, resist_up, spell_free, spell_dear, spell_swift,
 #                infuse, evasive, next_hit_less, thorns, burn_on_hit, shock_on_hit, burn_on_struck, shock_on_struck, slow_on_struck, act_later, airborne.
 
@@ -162,7 +162,7 @@ spells:
       amount: 0.25
   storm_edge_strike:
     label: Storm Edge
-    description: Hits one enemy for lightning damage based on 1.2x Dexterity. The target is stunned and loses their next turn. Costs 4 mana.
+    description: Hits one enemy for lightning damage based on 1.2x Dexterity. The target is staggered for 1 turn. Costs 4 mana.
     line: spellblade
     tier: advanced
     level: 1
@@ -173,7 +173,7 @@ spells:
     target: one_enemy
     mp: 4
     effects:
-    - status: stun
+    - status: stagger
       turns: 1
       amount: 1
   spellblade_rend:
@@ -683,7 +683,7 @@ spells:
   # --- voidweaver (epic) ---
   void_maw:
     label: Void Maw
-    description: 'Hits all enemies for void damage based on 2.4x Intelligence. Each enemy hit is afraid for 2 turns: it braces and loses its action. Costs 15 mana.'
+    description: 'Hits all enemies for void damage based on 2.4x Intelligence. Each enemy hit is afraid for 2 turns. Costs 15 mana.'
     line: voidweaver
     tier: epic
     level: 1
@@ -1142,7 +1142,7 @@ spells:
       amount: 1.5
   hold_fast:
     label: Hold Fast
-    description: Hits all enemies for force damage based on 0.9x Charisma. Each enemy hit is stunned for 1 turn. Costs 8 mana.
+    description: Hits all enemies for force damage based on 0.9x Charisma. Each enemy hit is staggered for 1 turn. Costs 8 mana.
     line: spellbinder
     tier: advanced
     level: 1
@@ -1153,7 +1153,7 @@ spells:
     target: all_enemies
     mp: 8
     effects:
-    - status: stun
+    - status: stagger
       turns: 1
       amount: 1
   binding_pact:
@@ -1174,7 +1174,7 @@ spells:
       amount: 1
   oathbound:
     label: Oathbound
-    description: Gives one ally immunity to charm, fear and stun for 3 turns. Costs 4 mana.
+    description: Gives one ally immunity to charm, fear and stagger for 3 turns. Costs 4 mana.
     line: spellbinder
     tier: advanced
     level: 1
@@ -1190,12 +1190,12 @@ spells:
       to:
       - charm
       - fear
-      - stun
+      - stagger
 
   # --- dominator (epic) ---
   mind_lock:
     label: Mind Lock
-    description: Stuns one enemy for 2 turns. Costs 8 mana.
+    description: Staggers one enemy for 2 turns. Costs 8 mana.
     line: dominator
     tier: epic
     level: 1
@@ -1206,7 +1206,7 @@ spells:
     target: one_enemy
     mp: 8
     effects:
-    - status: stun
+    - status: stagger
       turns: 2
       amount: 1
   puppet_strings:
@@ -1226,7 +1226,7 @@ spells:
       turns: 1
   iron_will:
     label: Iron Will
-    description: Gives all allies immunity to stun, freeze, shock, charm, fear, root, silence and blindness for 2 turns. Costs 8 mana.
+    description: Gives all allies immunity to stagger, petrify, freeze, shock, charm, fear, root, silence and blindness for 2 turns. Costs 8 mana.
     line: dominator
     tier: epic
     level: 1
@@ -1240,7 +1240,8 @@ spells:
     - status: immune
       turns: 2
       to:
-      - stun
+      - stagger
+      - petrify
       - freeze
       - shock
       - charm

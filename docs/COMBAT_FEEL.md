@@ -123,8 +123,8 @@ Then the 30-minute G8 playtest.
   the strongest enemy), or a foe whose chosen move is a damage ability worth at least `combat.intent.big_ability` (1.5) times its own blow. Dungeon rooms are one foe with blows only, so there
   the rule is boss or far-above; wild monsters with abilities add the third case. Every foe still pre-decides; only these say it.
 - **How it is decided:** a foe (side `foes`, no controller) chooses its next move at the end of its own turn, and once before round 1. The rng is drawn there and nowhere else for a foe's target
-  and ability. On its turn it carries that plan out if `holds` is still true (target standing, ability still usable), otherwise it re-decides. A stun or fear drops the plan
-  (the page shows "interrupted") and it plans again after the turn. The party's CPU fighters are unchanged. Event: `intent` (`actor`, `action`, `id`, `label`, `targets`, `why`, `estimates` with the braced figure).
+  and ability. On its turn it carries that plan out if `holds` is still true (target standing, ability still usable), otherwise it re-decides. A turn lost (petrify, freeze, shock, charm, asleep) drops the plan
+  (the page shows "interrupted"); fear narrows it to an attack or a brace (T53) and it plans again after the turn. The party's CPU fighters are unchanged. Event: `intent` (`actor`, `action`, `id`, `label`, `targets`, `why`, `estimates` with the braced figure).
 - **On the page:** a red "NEXT MOVE" action card ("Skeleton Knight rears back to strike Tess."), a log line with the estimate, a "NEXT BLOW -> TESS" chip on the foe's box, an "AIMED AT" tag and
   outline on the targeted fighter, a "Coming at you" row in the Brace tooltip (and the phone bottom sheet), and the Brace row notes the braced figure. Reduced motion shortens the dwell, nothing else.
 - **Brace:** `defend_share: 0.5`, so Brace halves the telegraphed hit exactly (a constant-roll test asserts a ratio of 0.5). It lasts until your next turn start, so it covers a foe acting before you again.

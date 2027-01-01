@@ -17,7 +17,7 @@
     loot: {need: 'Need', greed: 'Greed', pass: 'Pass', continue: 'Continue'},
     move: {retreat: 'Retreat'},
   };
-  const STATUS = {slow: ['Slowed', 'bad'], poison: ['Poisoned', 'bad'], weaken: ['Weakened', 'bad'], bleed: ['Bleeding', 'bad'], burn: ['Burning', 'bad'], stun: ['Stunned', 'bad'],
+  const STATUS = {slow: ['Slowed', 'bad'], poison: ['Poisoned', 'bad'], weaken: ['Weakened', 'bad'], bleed: ['Bleeding', 'bad'], burn: ['Burning', 'bad'], stagger: ['Staggered', 'bad'], petrify: ['Petrified', 'bad'], asleep: ['Asleep', 'bad'], steady: ['Steady', 'good'],
     silence: ['Silenced', 'bad'], blind: ['Blinded', 'bad'], fear: ['Afraid', 'bad'], root: ['Rooted', 'bad'], charm: ['Charmed', 'bad'], vulnerable: ['Vulnerable', 'bad'], mark: ['Marked', 'bad'],
     haste: ['Hasted', 'good'], shield: ['Shielded', 'good'], regenerate: ['Regenerating', 'good'], guard: ['Guarding', 'good'], taunt: ['Taunting', 'good'],
     attack_up: ['Attack up', 'good'], crit_up: ['Crit up', 'good'], dodge_up: ['Dodge up', 'good'], hit_up: ['Hit up', 'good'], armour_up: ['Armour up', 'good'], ward_up: ['Ward up', 'good'], block_up: ['Block up', 'good'],
@@ -34,6 +34,8 @@
   const stName2 = s => s.name.charAt(0).toUpperCase() + s.name.slice(1).replace(/_/g, ' ');
   const STAT_WORDS = /^(attack|crit|dodge|hit|armour|ward|block|thrift|resist)_(up|down)$/;
   const SCOPE_WORDS = {blow: 'basic attacks', skill: 'skills', spell: 'spells', melee: 'melee', ranged: 'ranged'};
+  let RULES = {};   // the fight's control numbers (the lineup carries them), so a status can say what it costs
+  const ruleShare = (key, dflt) => Math.round((RULES[key] !== undefined ? RULES[key] : dflt / 100) * 100);
   const stDetail = s => {
     if (s.status === 'guard') return (s.for ? 'covers ' + dn(s.for) : 'covers every ally') + (s.chance && s.chance < 1 ? ', ' + Math.round(s.chance * 100) + '% of the time' : '');
     if (s.status === 'set') return s.every ? 'strikes every foe that acts' : 'strikes the first foe to act';
@@ -44,6 +46,10 @@
     if (s.status === 'next_hit_less') return 'the next attack taken does ' + pc + '% less';
     if (s.status === 'thorns') return 'a melee attacker takes ' + (s.type || 'fire') + ' damage';
     if (s.status === 'shock') return pc + '% a turn to lose the turn';
+    if (s.status === 'stagger') return 'acts last, deals ' + ruleShare('stagger_damage', 25) + '% less';
+    if (s.status === 'fear') return 'attack or defend only, deals ' + ruleShare('fear_damage', 15) + '% less';
+    if (s.status === 'petrify') return 'loses the turn, takes ' + ruleShare('petrify_taken', 30) + '% less';
+    if (s.status === 'steady') return 'cannot be petrified, frozen, shocked or charmed';
     if (/_on_(hit|struck)$/.test(s.status)) return pc >= 100 ? 'always' : pc + '% of the time';
     if (s.amount === undefined || !STAT_WORDS.test(s.status)) return '';
     const share = /^(attack|armour|ward|thrift|resist)_/.test(s.status), n = Math.round(s.amount * 100);
@@ -280,8 +286,8 @@
     if (e.reaction === 'storm') return a + "'s " + e.label + ' strikes ';   // a storm cast earlier, at the start of the caster's turn
     if (e.reaction === 'set') return a + "'s " + e.label + ' catches ';   // a Set strike, made before a foe acts
     if (e.landing) return a + ' comes down with ' + e.label + ' on ';
-    if (e.action === 'stunned') return a + ' is stunned and loses the turn';
-    if (e.action === 'afraid') return a + ' is afraid and braces';
+    if (e.action === 'petrified') return a + ' is turned to stone and loses the turn';
+    if (e.action === 'asleep') return a + ' is asleep and loses the turn';
     if (e.action === 'charmed') return a + ' is charmed and loses the turn';
     if (e.action === 'potion') return a + ' drinks a healing potion';
     if (e.action === 'retreat_failed') return a + ' is rooted and cannot retreat';
@@ -317,8 +323,11 @@
   // A card is a button (the foes' are the target picker). A foe's: name and a Target tag, "line · Lv N" in small caps, a 20-segment condition bar, a state line (the condition and its statuses) and, last,
   // what it means to do next. A fighter on your side: name and a tag (Acting, or what it is and its level), then "HP / MP · row or status" as words.
   // the chips on a fighter's card: its stacks (Combo 2/5) and each status it holds, one chip for each record, so two scopes of one stat read as two ("Attack up +20%, spells only")
+  // the four new control chips are a name and the turns left; what they mean is on the chip's hover and in the card's popover (keyboard focus on the card opens it)
+  const NAME_ONLY = new Set(['stagger', 'fear', 'petrify', 'steady']);
+  const stInline = s => NAME_ONLY.has(s.status) ? '' : stDetail(s);
   const chipsHtml = (f, stat) => (f.stacks || []).map(s => '<span class="fx-st good" aria-label="' + esc(stName2(s)) + ', ' + s.n + ' of ' + s.max + '">' + esc(stName2(s)) + ' <b>' + s.n + '/' + s.max + '</b></span>').join('') +
-    stat.map(s => '<span class="fx-st ' + stKind(s.status) + '" title="' + esc(stDetail(s)) + '" aria-label="' + esc(stName(s.status) + (stDetail(s) ? ' ' + stDetail(s) : '')) + ', ' + s.turns + ' turns left">' + esc(stName(s.status)) + (stDetail(s) ? ' ' + esc(stDetail(s)) : '') + ' <b>' + s.turns + '</b></span>').join('');
+    stat.map(s => '<span class="fx-st ' + stKind(s.status) + '" title="' + esc(stDetail(s)) + '" aria-label="' + esc(stName(s.status) + (stDetail(s) ? ' ' + stDetail(s) : '')) + ', ' + s.turns + ' turns left">' + esc(stName(s.status)) + (stInline(s) ? ' ' + esc(stInline(s)) : '') + ' <b>' + s.turns + '</b></span>').join('');
   const COMPACT_ABOVE = 6;
   function buildBox(f) {
     const foe = f.side === 'foes';
@@ -502,6 +511,7 @@
     if (e.calc && e.type !== 'lineup') Object.keys(e.calc).forEach(k => { if (F[k]) F[k].calc = e.calc[k]; });   // an ally's numbers changed (a buff, a debuff, a foe that fell)
     if (e.type === 'lineup') {
       info = {kind: e.kind, where: e.where, scene: e.scene || []};
+      RULES = e.rules || {};
       F = {}; e.fighters.forEach(f => { F[f.key] = Object.assign({down: false, intent: null}, f, {status: f.status || [], calc0: f.calc}); });
       orderKeys = e.fighters.map(f => f.key); activeKey = null; acted = new Set();
       $('foeList').innerHTML = ''; $('sideList').innerHTML = '';
@@ -534,7 +544,7 @@
       const f = F[e.actor]; if (f) f.intent = e;
       refreshAll();
     } else if (e.type === 'turn') {
-      const lost = F[e.actor] && F[e.actor].intent && (e.action === 'stunned' || e.action === 'afraid' || e.action === 'charmed');   // what it meant to do comes to nothing
+      const lost = F[e.actor] && F[e.actor].intent && (e.action === 'petrified' || e.action === 'asleep' || e.action === 'frozen' || e.action === 'shocked' || e.action === 'charmed');   // what it meant to do comes to nothing
       if (F[e.actor]) F[e.actor].intent = null;
       activeKey = e.actor; acted.add(e.actor);
       e.targets.forEach(t => {
@@ -694,11 +704,17 @@
     });
     foesNote();
   }
+  // whether the player's fighter is afraid now: the fighter's statuses, or the server saying so in a reason it gives (an ability it greyed out for fear)
+  const afraidNow = () => {
+    if (!waitView) return false;
+    const f = F[waitView.actor];
+    return !!(f && (f.status || []).some(s => s.status === 'fear')) || (waitView.abilities || []).some(a => /^Afraid/.test(a.reason || ''));
+  };
   function msgLine() {
     const t = target && F[target];
     const warn = aimedAt(ME).length ? ' ' + esc(listNames(aimedAt(ME).map(f => f.key))) + (aimedAt(ME).length === 1 ? ' is' : ' are') + ' aiming at you.' : '';
     $('combatMsg').innerHTML = pendingAbility ? 'Choose who ' + esc(pendingAbility.label) + ' is used on, or cancel.'
-      : 'Your turn, ' + esc(dn(waitView.actor)) + '. Target: <b>' + esc(t ? dn(t.key) : 'none') + '</b>' + (t ? ' (' + esc(t.condition) + ')' : '') + ((waitView.options || {}).retreat ? '' : '. ' + ((waitView.options || {}).retreat_why || 'There is no retreat from this fight').replace(/\.$/, '')) + (warn ? '.' + warn : '');
+      : 'Your turn, ' + esc(dn(waitView.actor)) + '. ' + (afraidNow() ? esc(dn(waitView.actor)) + ' is afraid: attack or defend only. ' : '') + 'Target: <b>' + esc(t ? dn(t.key) : 'none') + '</b>' + (t ? ' (' + esc(t.condition) + ')' : '') + ((waitView.options || {}).retreat ? '' : '. ' + ((waitView.options || {}).retreat_why || 'There is no retreat from this fight').replace(/\.$/, '')) + (warn ? '.' + warn : '');
   }
   // ---- The command bar --------------------------------------------------------------------------------------------------
   // The foes are the target picker (their cards: click one, or Enter or Space on it). Under them the command bar says who is targeted and offers five choices, each with a
@@ -731,7 +747,7 @@
     box.innerHTML = '<div class="cmdbar" role="group" aria-label="Commands">' +
       '<div class="cb-target"><span class="lab">Target</span><b data-target-name>' + esc(targetName()) + '</b></div>' +
       cmdButton({id: 'strike', label: 'Strike', key: 'A', icon: 'sword', sub: strikeSub(), off: !keys.length, pop: 'data-pop="blow" data-pop-touch="no"'}) +
-      cmdButton({id: 'skills', label: 'Skills', key: 'K', icon: 'bolt', sub: skillRows().filter(r => r.active && !r.off).length + ' usable', menu: true}) +
+      cmdButton({id: 'skills', label: 'Skills', key: 'K', icon: 'bolt', sub: afraidNow() ? 'Afraid' : skillRows().filter(r => r.active && !r.off).length + ' usable', menu: true}) +
       cmdButton({id: 'items', label: 'Items', key: 'I', icon: 'flask', sub: itemsSub, menu: true}) +
       cmdButton({id: 'brace', label: 'Brace', key: 'G', icon: 'shield', sub: braceSub(), pop: 'data-pop="brace" data-pop-touch="no"'}) +
       cmdButton({id: 'retreat', label: 'Retreat', key: 'R', icon: can.retreat ? 'exit' : 'lock', off: !can.retreat, pop: 'data-pop="retreat"' + (can.retreat ? ' data-pop-touch="no"' : ''),
@@ -845,6 +861,7 @@
     if (focused) { const again = [...$('cpList').querySelectorAll('.cp-row')].find(b => b.dataset.rid === focused); if (again) again.focus({preventScroll: true}); }
   }
   function emptyLine(all, count, kind) {
+    if (popPrefs.tab === 'usable' && afraidNow() && all.length) return 'You are afraid: only Strike or Brace this turn.';
     if (popPrefs.tab === 'usable') return !all.length ? 'You know no skills yet.' : count('cant') ? "Nothing you can use right now. See Can't use now (" + count('cant') + ').' : 'Nothing you can use right now.';
     if (popPrefs.tab === 'cant') return 'Nothing is off right now.';
     return kind === 'monster' ? 'No passive skills, and no part you have grown gives one.' : 'You have no passive skills yet.';

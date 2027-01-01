@@ -1134,7 +1134,7 @@ warlock:
     description: +8% critical damage against enemies that carry a debuff.
     effect:
       crit_damage: 0.08
-    foe_has: [stun, bleed, burn, poison, slow, weaken, vulnerable, fear, charm, silence, blind, mark, root, freeze, shock]
+    foe_has: [stagger, petrify, bleed, burn, poison, slow, weaken, vulnerable, fear, charm, silence, blind, mark, root, freeze, shock]
   feast_of_misery:
     class: warlock
     level: 30
@@ -1635,7 +1635,7 @@ ward_knight:
     gear: shield
     mp: 3
     label: Warding Bash
-    description: Hits one enemy for bludgeoning damage equal to 100% of your basic attack. The target is stunned for 1 turn. Needs a shield. Needs a medium weapon. Costs 3 mana.
+    description: Hits one enemy for bludgeoning damage equal to 100% of your basic attack. The target is staggered for 1 turn. Needs a shield. Needs a medium weapon. Costs 3 mana.
     ability: warding_bash
     action: warding_bash
   spellguard:
@@ -1698,7 +1698,7 @@ ward_knight:
     gear: any
     mp: 0
     label: Steadfast
-    description: You cannot be stunned or made to act later.
+    description: You cannot be staggered or made to act later.
     effect:
       steadfast: 1
 illusionist:
@@ -1842,7 +1842,7 @@ phantasmist:
     gear: any
     mp: 0
     label: Nightmare
-    description: Frightened foes take 15% more damage.
+    description: Afraid foes take 15% more damage.
     effect:
       fear_exposed: 0.15
   shifting_shadows:
@@ -1873,7 +1873,7 @@ phantasmist:
     gear: any
     mp: 40
     label: Waking Dream
-    description: All enemies are frightened and blinded for 2 turns. Costs 40 mana.
+    description: All enemies are afraid and blinded for 2 turns. Costs 40 mana.
     ability: waking_dream
     action: waking_dream
 dominator:
@@ -1906,7 +1906,7 @@ dominator:
     gear: any
     mp: 0
     label: Will Breaker
-    description: Foes held by stun, freeze, charm, fear, root, silence or blindness take 15% more damage.
+    description: Foes held by stagger, petrify, freeze, charm, fear, root, silence or blindness take 15% more damage.
     effect:
       control_exposed: 0.15
   commanding_presence:
@@ -2047,7 +2047,7 @@ ward_sovereign:
     gear: shield
     mp: 6
     label: Sovereign Bash
-    description: Hits one enemy for bludgeoning damage equal to 150% of your basic attack. The target is stunned for 1 turn. Needs a shield. Needs a medium weapon. Costs 6 mana.
+    description: Hits one enemy for bludgeoning damage equal to 150% of your basic attack. The target is staggered for 1 turn. Needs a shield. Needs a medium weapon. Costs 6 mana.
     ability: sovereign_bash
     action: sovereign_bash
   aegis_aura:
@@ -4374,7 +4374,7 @@ inquisitor:
     description: +15% attack against an enemy that holds a debuff.
     effect:
       attack: 0.15
-    foe_has: [weaken, vulnerable, slow, blind, root, fear, silence, charm, mark, poison, bleed, burn, stun]
+    foe_has: [weaken, vulnerable, slow, blind, root, fear, silence, charm, mark, poison, bleed, burn, stagger, petrify]
   condemn:
     class: inquisitor
     level: 1
@@ -5868,9 +5868,9 @@ brawler:
     gear: any
     mp: 0
     label: Thick Skull
-    description: 50% chance to shrug off a stun.
+    description: 50% chance to shrug off a stagger.
     effect:
-      stun_resist: 0.5
+      stagger_resist: 0.5
   body_blow:
     class: brawler
     level: 9
@@ -5955,11 +5955,11 @@ rogue:
     gear: any
     mp: 0
     label: Opportunist
-    description: +15% attack with skills against enemies that are bleeding, blinded or stunned.
+    description: +15% attack with skills against enemies that are bleeding, blinded, staggered or petrified.
     effect:
       attack: 0.15
     applies_to: [skill]
-    foe_has: [bleed, blind, stun]
+    foe_has: [bleed, blind, stagger, petrify]
   ambush:
     class: rogue
     level: 9
@@ -5998,7 +5998,7 @@ rogue:
     gear: any
     mp: 4
     label: Stranglehold
-    description: Hits one enemy for slashing damage equal to 120% of your basic attack. The target is stunned for 1 turn. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 4 mana.
+    description: Hits one enemy for slashing damage equal to 120% of your basic attack. The target is staggered for 1 turn. Needs a light weapon or a ranged weapon or an off-hand weapon. Costs 4 mana.
     ability: stranglehold
     action: stranglehold
 reaver:
@@ -6111,7 +6111,7 @@ sentinel:
     gear: shield
     mp: 3
     label: Sentinel's Bash
-    description: Hits one enemy for bludgeoning damage equal to 100% of your basic attack. On a critical attack, the target is stunned for 1 turn. Needs a shield. Costs 3 mana.
+    description: Hits one enemy for bludgeoning damage equal to 100% of your basic attack. On a critical attack, the target is staggered for 1 turn. Needs a shield. Costs 3 mana.
     ability: sentinels_bash
     action: sentinels_bash
     requires_weapon: []
@@ -6298,10 +6298,10 @@ halberdier:
     gear: any
     mp: 0
     label: Bulwark of Steel
-    description: Your Set attacks do 50% more damage and have a 25% chance to stun the enemy for 1 turn.
+    description: Your Set attacks do 50% more damage and have a 25% chance to stagger the enemy for 1 turn.
     effect:
       set_power: 0.5
-      set_stun: 0.25
+      set_stagger: 0.25
   whirling_polearm:
     class: halberdier
     level: 30
@@ -6321,7 +6321,7 @@ juggernaut:
     gear: any
     mp: 0
     label: Immovable
-    description: You cannot be stunned while you hold 3 Combo or more.
+    description: You cannot be staggered while you hold 3 Combo or more.
     effect:
       immovable: 3
   juggernauts_smash:
@@ -6850,7 +6850,7 @@ warbreaker:
     gear: any
     mp: 7
     label: Earthsplitter
-    description: Hits all enemies for bludgeoning damage equal to 120% of your basic attack. Each enemy hit has a 25% chance to be stunned for 1 turn. Needs a heavy weapon. Costs 7 mana.
+    description: Hits all enemies for bludgeoning damage equal to 120% of your basic attack. Each enemy hit has a 25% chance to be staggered for 1 turn. Needs a heavy weapon. Costs 7 mana.
     ability: earthsplitter
     action: earthsplitter
 sword_saint:
@@ -7002,7 +7002,7 @@ dreadnought:
     gear: any
     mp: 30
     label: World Breaker
-    description: Hits one enemy for bludgeoning damage equal to 400% of your basic attack, and every other enemy for 100%. Each enemy hit is stunned for 1 turn. Needs a heavy weapon. Costs 30 mana.
+    description: Hits one enemy for bludgeoning damage equal to 400% of your basic attack, and every other enemy for 100%. Each enemy hit is staggered for 1 turn. Needs a heavy weapon. Costs 30 mana.
     ability: world_breaker
     action: world_breaker
 titan:
@@ -7024,7 +7024,7 @@ titan:
     gear: any
     mp: 5
     label: Titan's Crush
-    description: Hits one enemy for bludgeoning damage equal to 150% of your basic attack. Spends all Combo, and does 40% more for each Combo spent. If it spent 5 Combo, the target is stunned for 1 turn. Costs 5 mana.
+    description: Hits one enemy for bludgeoning damage equal to 150% of your basic attack. Spends all Combo, and does 40% more for each Combo spent. If it spent 5 Combo, the target is staggered for 1 turn. Costs 5 mana.
     ability: titans_crush
     action: titans_crush
   earthshaker:
@@ -7211,7 +7211,7 @@ sharpshooter:
     gear: any
     mp: 4
     label: Headshot
-    description: Hits one enemy for piercing damage equal to 140% of your basic attack. On a critical attack, the target is stunned for 1 turn. Needs a shortbow or a longbow. Costs 4 mana.
+    description: Hits one enemy for piercing damage equal to 140% of your basic attack. On a critical attack, the target is staggered for 1 turn. Needs a shortbow or a longbow. Costs 4 mana.
     ability: headshot
     action: headshot
   focus:
@@ -7574,8 +7574,8 @@ grandmaster:
     kind: active
     gear: any
     mp: 5
-    label: Stunning Fist
-    description: Hits one enemy for bludgeoning damage equal to 100% of your basic attack. The target is stunned for 1 turn. Costs 5 mana.
+    label: Staggering Fist
+    description: Hits one enemy for bludgeoning damage equal to 100% of your basic attack. The target is staggered for 1 turn. Costs 5 mana.
     ability: stunning_fist
     action: stunning_fist
   ki_surge:
@@ -7912,7 +7912,7 @@ bastion:
     gear: shield
     mp: 5
     label: Bastion Crush
-    description: Hits one enemy for bludgeoning damage equal to 150% of your basic attack. The target is stunned for 1 turn. Needs a shield. Costs 5 mana.
+    description: Hits one enemy for bludgeoning damage equal to 150% of your basic attack. The target is staggered for 1 turn. Needs a shield. Costs 5 mana.
     ability: bastion_crush
     action: bastion_crush
     requires_weapon: []
@@ -8166,7 +8166,7 @@ vanguard:
     gear: shield
     mp: 4
     label: Shield Slam
-    description: Hits one enemy for bludgeoning damage equal to 110% of your basic attack. The target is stunned for 1 turn. Needs a shield. Costs 4 mana.
+    description: Hits one enemy for bludgeoning damage equal to 110% of your basic attack. The target is staggered for 1 turn. Needs a shield. Costs 4 mana.
     ability: shield_slam
     action: shield_slam
     requires_weapon: []
@@ -8226,9 +8226,9 @@ lord_of_the_line:
     gear: any
     mp: 0
     label: Rally Point
-    description: Each enemy you stun gives all allies +5% attack for 3 turns, up to 15%.
+    description: Each enemy you stagger gives all allies +5% attack for 3 turns, up to 15%.
     effect:
-      rally_stun: 0.05
+      rally_stagger: 0.05
   iron_advance:
     class: lord_of_the_line
     role: core
@@ -8268,7 +8268,7 @@ lord_of_the_line:
     gear: shield
     mp: 30
     label: Unstoppable Advance
-    description: Hits enemies at random 3 times for bludgeoning damage equal to 150% of your basic attack each time. Each attack stuns its target for 1 turn. Needs a shield. Costs 30 mana.
+    description: Hits enemies at random 3 times for bludgeoning damage equal to 150% of your basic attack each time. Each attack staggers its target for 1 turn. Needs a shield. Costs 30 mana.
     ability: unstoppable_advance
     action: unstoppable_advance
     requires_weapon: []
@@ -8740,7 +8740,7 @@ lightning_mage:
     gear: any
     mp: 0
     label: Overcharge
-    description: Shocks you inflict stun 10% more often.
+    description: Shocks you inflict cost the turn 10% more often.
     effect:
       shock_stun: 0.1
   thunderclap:
@@ -9148,7 +9148,7 @@ runeblade:
     gear: any
     mp: 4
     label: Pommel Break
-    description: Hits one enemy for bludgeoning damage equal to 90% of your basic attack. The target is stunned and loses their next turn. Needs a light weapon or a medium weapon. Costs 4 mana.
+    description: Hits one enemy for bludgeoning damage equal to 90% of your basic attack. The target is staggered for 1 turn. Needs a light weapon or a medium weapon. Costs 4 mana.
     ability: pommel_break
     action: pommel_break
   bladestorm:

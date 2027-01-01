@@ -466,7 +466,7 @@ gear:                       # equipment: each item has a slot, a category (its k
     heavy_armour:   {family: heavy, slot: torso, kind: armor, scale: 1.0, label: Plate cuirass, effect: {block: 0.04}, trait: 4% chance to stop a physical attack}
     light_armour:   {family: light, slot: torso, kind: armor, scale: 0.7, label: Leather jerkin, effect: {dodge: 0.03}, trait: +3% dodge}
     robe:           {family: clothing, slot: torso, kind: armor, scale: 0.5, label: Robe, effect: {ward: 0.04}, trait: +4% ward}
-    helmet:         {family: heavy, slot: head, kind: armor, scale: 0.4, label: Great helm, effect: {stun_resist: 0.12, hit: -0.01}, trait: +12% stun resistance; -1% hit chance}
+    helmet:         {family: heavy, slot: head, kind: armor, scale: 0.4, label: Great helm, effect: {stagger_resist: 0.12, hit: -0.01}, trait: +12% stagger resistance; -1% hit chance}
     gauntlets:      {family: heavy, slot: arms, kind: armor, scale: 0.3, label: Gauntlets, effect: {attack: 0.03}, trait: +3% basic attack damage}
     belt:           {family: light, slot: waist, kind: armor, scale: 0.2, label: Leather belt, effect: {speed: 0.5}, trait: +0.5 speed}
     greaves:        {family: heavy, slot: legs, kind: armor, scale: 0.3, label: Greaves, effect: {slow_resist: 0.08}, trait: +8% slow resistance}
@@ -576,7 +576,7 @@ gear:                       # equipment: each item has a slot, a category (its k
       grave_touched: {label: Grave-touched, kinds: [weapon], rarity: rare, description: "Adds to the power of every necrotic ability the wearer uses. Strength scales with the essence tier.", effect: {necrotic_bonus: 0.2}}
       dreaming: {label: Dreaming, kinds: [weapon], rarity: rare, description: "Adds to the power of every psychic ability the wearer uses. Strength scales with the essence tier.", effect: {psychic_bonus: 0.2}}
       venomous: {label: Venomous, kinds: [weapon], rarity: rare, description: "Attacks that land have a chance to poison the target for two turns. Strength scales with the essence tier.", effect: {poison_on_hit: 0.1}}
-      stunning: {label: Stunning, kinds: [weapon], rarity: rare, description: "Attacks that land have a chance to stun the target for a turn. Strength scales with the essence tier.", effect: {stun_on_hit: 0.1}}
+      stunning: {label: Staggering, kinds: [weapon], rarity: rare, description: "Attacks that land have a chance to stagger the target for a turn. Strength scales with the essence tier.", effect: {stagger_on_hit: 0.1}}
       bloodletting: {label: Bloodletting, kinds: [weapon], rarity: uncommon, description: "Attacks that land have a chance to make the target bleed for two turns. Strength scales with the essence tier.", effect: {bleed_on_hit: 0.2}}
       scorching: {label: Scorching, kinds: [weapon], rarity: uncommon, description: "Attacks that land have a chance to set the target burning for two turns. Strength scales with the essence tier.", effect: {burn_on_hit: 0.2}}
       hobbling: {label: Hobbling, kinds: [weapon], rarity: uncommon, description: "Attacks that land have a chance to slow the target for two turns. Strength scales with the essence tier.", effect: {slow_on_hit: 0.2}}
@@ -604,7 +604,7 @@ gear:                       # equipment: each item has a slot, a category (its k
       lifewoven: {label: Lifewoven, kinds: [armor], rarity: rare, description: "Shrugs off part of any necrotic damage taken. Strength scales with the essence tier.", effect: {necrotic_resist: 0.2}}
       mind_shielded: {label: Mind-shielded, kinds: [armor], rarity: rare, description: "Shrugs off part of any psychic damage taken. Strength scales with the essence tier.", effect: {psychic_resist: 0.2}}
       poisonous: {label: Poisonous, kinds: [armor], rarity: rare, description: "When the wearer is struck, the attacker may be poisoned for two turns. Strength scales with the essence tier.", effect: {poison_on_struck: 0.1}}
-      jarring: {label: Jarring, kinds: [armor], rarity: rare, description: "When the wearer is struck, the attacker may be stunned for a turn. Strength scales with the essence tier.", effect: {stun_on_struck: 0.1}}
+      jarring: {label: Jarring, kinds: [armor], rarity: rare, description: "When the wearer is struck, the attacker may be staggered for a turn. Strength scales with the essence tier.", effect: {stagger_on_struck: 0.1}}
       thorned: {label: Thorned, kinds: [armor], rarity: uncommon, description: "When the wearer is struck, the attacker may bleed for two turns. Strength scales with the essence tier.", effect: {bleed_on_struck: 0.2}}
       scalding: {label: Scalding, kinds: [armor], rarity: uncommon, description: "When the wearer is struck, the attacker may burn for two turns. Strength scales with the essence tier.", effect: {burn_on_struck: 0.2}}
       clinging: {label: Clinging, kinds: [armor], rarity: uncommon, description: "When the wearer is struck, the attacker may be slowed for two turns. Strength scales with the essence tier.", effect: {slow_on_struck: 0.2}}
@@ -1020,6 +1020,10 @@ combat:                    # fights between people and monsters, one turn at a t
   vulnerable_share: 0.25   # vulnerable adds this share to damage taken
   shock_stun: 0.25         # a shock (Static Field, Charged Air) costs its holder its turn with this chance each turn (G14 T12); a caster's `shock_stun` passive adds to it
   mark_share: 0.5          # the next blow against a marked fighter does this much more
+  stagger_damage: 0.25     # control rework (T53): a staggered fighter keeps its turn but acts last in the round and deals this share less (attacks, skills and spells)
+  fear_damage: 0.15        # an afraid fighter keeps its turn but may only attack or defend (no skill, spell or scroll), and deals this share less
+  petrify_taken: 0.30      # a petrified fighter loses its turn, and takes this share less damage (it is stone)
+  steady_turns: 1          # the safety net: a fighter that has lost its turn to a petrify, freeze, shock or charm is steady for this many of its turns, and none of the four can land on it
   heal_below: 0.6          # the CPU mends an ally below this share of their hit points
   brace_below: 0.35        # a party fighter below this share may brace instead of attacking
   speed_stats:             # speed decides who acts first in a turn: a blend of these stats (a class may use others later)
@@ -1132,7 +1136,7 @@ depths:                    # the Depths: four floors where a player's monster be
         - {status: vulnerable, turns: 6, amount: 0.25}
     baby: {eat: {F: 1.0, E: 2.0, D: 4.0, C: 6.0}}   # the bio-mass a baby gives when it is eaten, by floor
     titans: {share: 0.6}    # the experience of watching a clash: this share of what the stronger creature of the two would pay, at its level
-    den: {count: 3, stun_turns: 2, extra_biomass: 0.5, food: {F: 1.5, E: 3.0, D: 6.0, C: 9.0}}   # sleeping foes (stunned for the first turns), the share added to each one's bio-mass when the attack wins, and the free bio-mass of their hoard
+    den: {count: 3, sleep_turns: 2, extra_biomass: 0.5, food: {F: 1.5, E: 3.0, D: 6.0, C: 9.0}}   # sleeping foes (asleep, their turns lost, for the first turns), the share added to each one's bio-mass when the attack wins, and the free bio-mass of their hoard
     rival: {ambush_hp: 0.8}  # a rival met by ambush starts at this share of its hit points
     stalked: {lure_hp: 0.55} # the stalker that fought another monster first: its hit points when it reaches the player
     ambushed:               # what an ambush does to the monster at the start: one of these (a status, or hit points)
@@ -1194,7 +1198,7 @@ depths:                    # the Depths: four floors where a player's monster be
         intro:
           - "A den of {n} creatures lies sleeping in the hollow, full from a kill, with their hoard of food beside them."
           - "You find a nest of sleepers, curled together in the warm, and a store of food no one is guarding."
-        attack: {label: Surprise attack, hint: "Strike while they sleep: they start the fight stunned, and a win pays extra bio-mass."}
+        attack: {label: Surprise attack, hint: "Strike while they sleep: they start the fight asleep, and a win pays extra bio-mass."}
         steal: {label: Steal their food, hint: "Take the hoard and go. No fight, and free bio-mass."}
         stolen: "You take the hoard one mouthful at a time, and no one wakes. I think they will go hungry."
       rival:

@@ -45,8 +45,8 @@ def f(key, side, hp=1000.0, attack=10.0, speed=5.0, armour=0.0, **extra):
 
 
 def idle(key="foe", hp=100000.0, **extra):
-    """A foe that does nothing and cannot be hurt much: stunned for the whole fight."""
-    extra.setdefault("status", {"stun": {"turns": 99, "amount": 1.0}})
+    """A foe that does nothing and cannot be hurt much: asleep for the whole fight."""
+    extra.setdefault("status", {"asleep": {"turns": 99, "amount": 1.0}})
     return f(key, "foes", hp=hp, attack=0.0, speed=1.0, **extra)
 
 
@@ -138,7 +138,7 @@ def test_a_foe_that_is_hit_acts_later(content):
 
 
 def test_a_hit_pulls_the_shield_and_the_guard_from_the_foe(content):
-    foe = idle(status={"stun": {"turns": 99, "amount": 1.0}, "shield": {"turns": 5, "amount": 1000.0}, "guard": {"turns": 5, "amount": 1.0}})
+    foe = idle(status={"asleep": {"turns": 99, "amount": 1.0}, "shield": {"turns": 5, "amount": 1000.0}, "guard": {"turns": 5, "amount": 1.0}})
     res, live = go(content, [me(["t_hit"], ak={"strip_guard": 1.0})], [foe], {"t_hit": ab("Test Hit")})
     assert said(live, "pulls the shield") and said(live, "pulls the guard")
     assert "shield" not in foe.status and "guard" not in foe.status
@@ -151,9 +151,9 @@ def test_a_set_blow_does_more_and_may_stun_the_foe_it_catches(content):
     base = lost(res, "foe")
     assert base == pytest.approx(20.0)
     res, live = go(content, [me(["t_set"], ak={"set_power": 0.5})], [f("foe", "foes", hp=100000.0, attack=0.0, speed=1.0)], spec)
-    assert lost(res, "foe") == pytest.approx(30.0) and not said(live, "is stunned by")
-    res, live = go(content, [me(["t_set"], ak={"set_stun": 1.0})], [f("foe", "foes", hp=100000.0, attack=0.0, speed=1.0)], spec)
-    assert said(live, "foe is stunned by me's")
+    assert lost(res, "foe") == pytest.approx(30.0) and not said(live, "is staggered by")
+    res, live = go(content, [me(["t_set"], ak={"set_stagger": 1.0})], [f("foe", "foes", hp=100000.0, attack=0.0, speed=1.0)], spec)
+    assert said(live, "foe is staggered by me's")
 
 
 def test_a_jump_landing_ignores_armour_with_aerial_mastery(content):
@@ -271,11 +271,11 @@ def test_a_skill_gives_block_until_the_next_turn(content):
 
 
 def test_a_stun_rallies_the_party_up_to_three_times(content):
-    stun = {"t_stun": ab("Test Stun", effects=[{"status": "stun", "turns": 1}])}
-    hero, friend = me(["t_stun"], ak={"rally_stun": 0.05}), f("friend", "party", hp=1000.0, attack=0.0, speed=2.0)
+    stun = {"t_stun": ab("Test Stun", effects=[{"status": "stagger", "turns": 1}])}
+    hero, friend = me(["t_stun"], ak={"rally_stagger": 0.05}), f("friend", "party", hp=1000.0, attack=0.0, speed=2.0)
     go(content, [hero, friend], [idle()], stun, rounds=1)
     assert friend.status["attack_up"]["amount"] == pytest.approx(0.05)
-    hero, friend = me(["t_stun"], ak={"rally_stun": 0.05}), f("friend", "party", hp=1000.0, attack=0.0, speed=2.0)
+    hero, friend = me(["t_stun"], ak={"rally_stagger": 0.05}), f("friend", "party", hp=1000.0, attack=0.0, speed=2.0)
     go(content, [hero, friend], [idle()], stun, rounds=5)
     assert friend.status["attack_up"]["amount"] == pytest.approx(0.15)   # three, and no more
     hero, friend = me(["t_stun"]), f("friend", "party", hp=1000.0, attack=0.0, speed=2.0)

@@ -75,7 +75,10 @@ Each effect has a duration in turns, and may stack or refresh (stated per effect
 | Vulnerable | takes more damage from every type |
 | Shield | absorbs a set amount of damage before hit points |
 | Regenerate | heals at the start of each turn |
-| Fear | cannot attack; may only defend or flee |
+| Stagger | keeps its turn but acts last in the round and deals 25% less (`combat.stagger_damage`) |
+| Fear | keeps its turn but may only attack or defend (no skill, spell or scroll; retreat and potions still work) and deals 15% less (`combat.fear_damage`) |
+| Petrify | loses the turn, and takes 30% less damage while stone (`combat.petrify_taken`) |
+| Steady | after a turn lost to petrify, freeze, shock or charm: none of the four can land for the next turn (`combat.steady_turns`) |
 | Charm | attacks its own side |
 | Silence | cannot use abilities (attacks still allowed) |
 | Blind | the hit chance is reduced |
@@ -150,7 +153,7 @@ An ability names its own driving stat, so the rule above is a default.
   below 60%, uses the strongest ability it can pay for, or makes a basic blow. Passives are free to switch.
 - **Damage types**: the twelve in the table above. Physical is reduced by armour; the rest by a ward (from wisdom).
 - **Targets**: one enemy, all enemies, one ally, all allies, self. Used by the abilities in `content/abilities.yaml`.
-- **Status effects** that work: stun, bleed, burn, poison, slow, haste, weaken, vulnerable, shield, regenerate, fear,
+- **Status effects** that work: stagger, petrify, bleed, burn, poison, slow, haste, weaken, vulnerable, shield, regenerate, fear,
   charm, silence, blind, taunt, mark, guard. Root is listed but does nothing until there is movement.
 - **Wars** (`battle.py`): a bracket. Each round, up to `battle.group_size` from each side fight; the survivors go on with
   their hit points; the field is healed; the battle is recorded in `world.battles` and drawn in the Factions tab.

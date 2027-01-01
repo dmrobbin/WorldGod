@@ -8,7 +8,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-PLACEHOLDERS = ("clears_to_promote", "min_party", "base_party", "max_party", "enhance_cap", "potion_heal", "max_level")
+PLACEHOLDERS = ("clears_to_promote", "min_party", "base_party", "max_party", "enhance_cap", "potion_heal", "max_level", "stagger_pct", "fear_pct", "petrify_pct")
 _DEFAULT = Path(__file__).resolve().parents[2] / "content" / "help.yaml"
 _loaded: dict = {}
 
@@ -27,7 +27,8 @@ def data(content) -> dict:
 def numbers(content) -> dict:
     c = content.config
     return {"clears_to_promote": c["ranks"]["clears_to_promote"], "min_party": c["guild"]["min_party"], "base_party": c["party"]["base_size"], "max_party": c["party"]["max_size"],
-            "enhance_cap": c["gear"]["enhancement"]["max"], "potion_heal": c["combat"]["potion_heal"], "max_level": c["character"]["max_level"]}
+            "enhance_cap": c["gear"]["enhancement"]["max"], "potion_heal": c["combat"]["potion_heal"], "max_level": c["character"]["max_level"],
+            "stagger_pct": round(100 * c["combat"].get("stagger_damage", 0.25)), "fear_pct": round(100 * c["combat"].get("fear_damage", 0.15)), "petrify_pct": round(100 * c["combat"].get("petrify_taken", 0.30))}
 
 
 def fill(content, text: str) -> str:

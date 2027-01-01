@@ -225,7 +225,7 @@ lines:
         ability: crushing_shove
         mp: 4
         gear: any
-        description: Hits one enemy for bludgeoning damage based on 1.2x Strength. The target is stunned for 2 turns. Costs 4 mana.
+        description: Hits one enemy for bludgeoning damage based on 1.2x Strength. The target is staggered for 2 turns. Costs 4 mana.
       - id: carapace
         label: Carapace
         kind: passive
@@ -792,7 +792,7 @@ lines:
         ability: brute_shove
         mp: 2
         gear: any
-        description: Hits one enemy for bludgeoning damage based on 0.8x Strength. The target is stunned and loses their next turn. Costs 2 mana.
+        description: Hits one enemy for bludgeoning damage based on 0.8x Strength. The target is staggered for 1 turn. Costs 2 mana.
       - id: mound_hide
         label: Mound Hide
         kind: passive
@@ -834,7 +834,7 @@ lines:
         ability: crushing_shove
         mp: 4
         gear: any
-        description: Hits one enemy for bludgeoning damage based on 1.2x Strength. The target is stunned for 2 turns. Costs 4 mana.
+        description: Hits one enemy for bludgeoning damage based on 1.2x Strength. The target is staggered for 2 turns. Costs 4 mana.
       - id: packed_earth
         label: Packed Earth
         kind: passive
@@ -894,7 +894,7 @@ lines:
         mp: 5
         upgrade_of: tunnel_rush
         gear: any
-        description: "Hits one enemy for bludgeoning damage based on 1.6x Strength. The target is stunned for 2 turns. Costs 5 mana."
+        description: "Hits one enemy for bludgeoning damage based on 1.6x Strength. The target is staggered for 2 turns. Costs 5 mana."
       - id: stone_hide
         label: Stone Hide
         kind: passive
@@ -986,7 +986,7 @@ lines:
         ability: brute_shove
         mp: 2
         gear: any
-        description: Hits one enemy for bludgeoning damage based on 0.8x Strength. The target is stunned and loses their next turn. Costs 2 mana.
+        description: Hits one enemy for bludgeoning damage based on 0.8x Strength. The target is staggered for 1 turn. Costs 2 mana.
       - id: dead_flesh
         label: Dead Flesh
         kind: passive
@@ -1027,7 +1027,7 @@ lines:
         mp: 3
         upgrade_of: zombie_drag
         gear: any
-        description: "Hits one enemy for bludgeoning damage based on 1.3x Strength. The target is stunned for 1 turn. Costs 3 mana."
+        description: "Hits one enemy for bludgeoning damage based on 1.3x Strength. The target is staggered for 1 turn. Costs 3 mana."
       - id: zombie_hunk_stomp
         label: Zombie Hunk Stomp
         kind: active
@@ -1174,7 +1174,7 @@ lines:
         ability: crushing_shove
         mp: 4
         gear: any
-        description: Hits one enemy for bludgeoning damage based on 1.2x Strength. The target is stunned for 2 turns. Costs 4 mana.
+        description: Hits one enemy for bludgeoning damage based on 1.2x Strength. The target is staggered for 2 turns. Costs 4 mana.
       - id: lords_bulwark
         label: "Lord's Bulwark"
         kind: passive
@@ -1258,7 +1258,7 @@ lines:
         ability: brute_shove
         mp: 2
         gear: any
-        description: Hits one enemy for bludgeoning damage based on 0.8x Strength. The target is stunned and loses their next turn. Costs 2 mana.
+        description: Hits one enemy for bludgeoning damage based on 0.8x Strength. The target is staggered for 1 turn. Costs 2 mana.
       - id: bully_hide
         label: Bully Hide
         kind: passive
@@ -1342,7 +1342,7 @@ lines:
         ability: savage_leap
         mp: 4
         gear: any
-        description: Hits one enemy for bludgeoning damage based on 1.6x Strength. The target is stunned and loses their next turn. Costs 4 mana.
+        description: Hits one enemy for bludgeoning damage based on 1.6x Strength. The target is staggered for 1 turn. Costs 4 mana.
       - id: devil_spring
         label: Devil Spring
         kind: passive
@@ -1661,7 +1661,7 @@ lines:
         ability: crushing_shove
         mp: 4
         gear: any
-        description: Hits one enemy for bludgeoning damage based on 1.2x Strength. The target is stunned for 2 turns. Costs 4 mana.
+        description: Hits one enemy for bludgeoning damage based on 1.2x Strength. The target is staggered for 2 turns. Costs 4 mana.
       - id: command_swarm
         label: Command Swarm
         kind: passive
@@ -2183,7 +2183,7 @@ lines:
         ability: brute_shove
         mp: 2
         gear: any
-        description: "Hits one enemy for bludgeoning damage based on 0.8x Strength. The target is stunned and loses their next turn. Costs 2 mana."
+        description: "Hits one enemy for bludgeoning damage based on 0.8x Strength. The target is staggered for 1 turn. Costs 2 mana."
       - id: armed_grip
         label: Armed Grip
         kind: passive
@@ -2226,7 +2226,7 @@ lines:
         mp: 4
         upgrade_of: armed_shove
         gear: any
-        description: "Hits one enemy for bludgeoning damage based on 1.5x Strength. The target is stunned for 1 turn. Costs 4 mana."
+        description: "Hits one enemy for bludgeoning damage based on 1.5x Strength. The target is staggered for 1 turn. Costs 4 mana."
       - id: slugger_footwork
         label: Slugger Footwork
         kind: passive
@@ -2453,7 +2453,7 @@ lines:
         ability: kong_rampage
         mp: 5
         gear: any
-        description: "Hits one enemy for bludgeoning damage based on 1.8x Strength. The target is stunned for 1 turn. Costs 5 mana."
+        description: "Hits one enemy for bludgeoning damage based on 1.8x Strength. The target is staggered for 1 turn. Costs 5 mana."
       - id: kong_hide
         label: Kong Hide
         kind: passive
@@ -2494,7 +2494,7 @@ lines:
         ability: thunder_clap
         mp: 12
         gear: any
-        description: "Hits all enemies for lightning damage based on 1.2x Strength. Each target is stunned for 1 turn. Costs 12 mana."
+        description: "Hits all enemies for lightning damage based on 1.2x Strength. Each target is staggered for 1 turn. Costs 12 mana."
       - id: static_fist
         label: Static Fist
         kind: active
@@ -2808,7 +2808,7 @@ lines:
         mp: 5
         upgrade_of: dragon_claws
         gear: any
-        description: "Hits one enemy for slashing damage based on 2x Strength. The target is stunned for 1 turn. Costs 5 mana."
+        description: "Hits one enemy for slashing damage based on 2x Strength. The target is staggered for 1 turn. Costs 5 mana."
       - id: elder_blood
         label: Elder Blood
         kind: passive
@@ -3442,7 +3442,7 @@ lines:
         ability: death_roll
         mp: 4
         gear: any
-        description: Hits one enemy for bludgeoning damage based on 1.8x Strength. The target is stunned and loses their next turn. Costs 4 mana.
+        description: Hits one enemy for bludgeoning damage based on 1.8x Strength. The target is staggered for 1 turn. Costs 4 mana.
       - id: wyrms_wrath
         label: "Wyrm's Wrath"
         kind: passive
@@ -3625,7 +3625,7 @@ lines:
         ability: savage_leap
         mp: 4
         gear: any
-        description: Hits one enemy for bludgeoning damage based on 1.6x Strength. The target is stunned and loses their next turn. Costs 4 mana.
+        description: Hits one enemy for bludgeoning damage based on 1.6x Strength. The target is staggered for 1 turn. Costs 4 mana.
       - id: dire_wrath
         label: Dire Wrath
         kind: passive
@@ -3890,7 +3890,7 @@ lines:
         ability: crushing_jaws
         mp: 5
         gear: any
-        description: "Hits one enemy for piercing damage based on 1.7x Strength. The target is stunned for 1 turn. Costs 5 mana."
+        description: "Hits one enemy for piercing damage based on 1.7x Strength. The target is staggered for 1 turn. Costs 5 mana."
       - id: chieftains_pelt
         label: "Chieftain's Pelt"
         kind: passive
@@ -4184,7 +4184,7 @@ lines:
         ability: lightning_touch
         mp: 1
         gear: any
-        description: Hits one enemy for lightning damage based on 1.1x Intelligence. The target is stunned and loses their next turn. Costs 1 mana.
+        description: Hits one enemy for lightning damage based on 1.1x Intelligence. The target is staggered for 1 turn. Costs 1 mana.
     - id: wisp
       label: Wisp
       rating: D
@@ -4233,7 +4233,7 @@ lines:
         mp: 2
         upgrade_of: elem_lightning_touch
         gear: any
-        description: Hits one enemy for lightning damage based on 1.25x Intelligence. The target is stunned and loses their next turn. Costs 2 mana.
+        description: Hits one enemy for lightning damage based on 1.25x Intelligence. The target is staggered for 1 turn. Costs 2 mana.
       - id: wisp_glow
         label: Wisp Glow
         kind: passive
@@ -4292,7 +4292,7 @@ lines:
         mp: 3
         upgrade_of: elem_lightning_bolt
         gear: any
-        description: Hits one enemy for lightning damage based on 1.5x Intelligence. The target is stunned and loses their next turn. Costs 3 mana.
+        description: Hits one enemy for lightning damage based on 1.5x Intelligence. The target is staggered for 1 turn. Costs 3 mana.
       - id: storm_ward
         label: Storm Ward
         kind: passive
@@ -4351,7 +4351,7 @@ lines:
         mp: 4
         upgrade_of: elem_lightning_strike
         gear: any
-        description: Hits all enemies for lightning damage based on 1.8x Intelligence. Each target is stunned and loses their next turn. Costs 4 mana.
+        description: Hits all enemies for lightning damage based on 1.8x Intelligence. Each target is staggered for 1 turn. Costs 4 mana.
       - id: primal_attunement
         label: Primal Attunement
         kind: passive
@@ -4386,7 +4386,7 @@ lines:
         ability: sovereign_storm
         mp: 14
         gear: any
-        description: Hits all enemies for lightning damage based on 1.4x Intelligence. Each target is stunned for 1 turn. Costs 14 mana.
+        description: Hits all enemies for lightning damage based on 1.4x Intelligence. Each target is staggered for 1 turn. Costs 14 mana.
       - id: call_the_elements
         label: Call the Elements
         kind: active
@@ -4402,7 +4402,7 @@ lines:
         ability: overcharge
         mp: 5
         gear: any
-        description: Hits one enemy for lightning damage based on 1.8x Intelligence. The target is stunned and loses their next turn. Costs 5 mana.
+        description: Hits one enemy for lightning damage based on 1.8x Intelligence. The target is staggered for 1 turn. Costs 5 mana.
       - id: sovereign_ascent
         label: Sovereign Ascent
         kind: passive

@@ -71,8 +71,8 @@ def test_a_resist_cuts_that_damage_type():
 
 
 def test_on_hit_gives_the_target_its_status():
-    log = first_blow(fighter("a", "party", on_hit={"stun": 1.0}), fighter("t", "foes", hp=500, max_hp=500))
-    assert any("T is stun from A's gear." in line for line in log)
+    log = first_blow(fighter("a", "party", on_hit={"stagger": 1.0}), fighter("t", "foes", hp=500, max_hp=500))
+    assert any("T is stagger from A's gear." in line for line in log)
 
 
 def test_on_struck_gives_the_attacker_its_status():

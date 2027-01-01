@@ -63,7 +63,7 @@ def ally(key, hp=100.0, max_hp=1000.0, **extra):
 
 def foe(key="dummy", hp=100000.0, stunned=True, attack=0.0, speed=1.0, **extra):
     if stunned:
-        extra.setdefault("status", {"stun": {"turns": 99, "amount": 1.0}})
+        extra.setdefault("status", {"asleep": {"turns": 99, "amount": 1.0}})
     return Combatant(key=key, name=key, side="foes", hp=hp, max_hp=hp, attack=attack, armour=0.0, speed=speed, stats={"STR": 10.0, "CON": 10.0}, **extra)
 
 
@@ -194,7 +194,7 @@ def test_the_chaos_lines_passives_are_built_into_the_hero():
     assert any(e["key"] == "attack" and e["amount"] == pytest.approx(0.1) and e.get("with_stack") == "devotion" and e["applies_to"] == ("skill",) for e in c.scoped)
     c = hero("inquisitor", 30)
     assert c.stack_rules["devotion"]["kill"] == 2 and c.ak["debuff_longer"] == pytest.approx(1.0)
-    assert any(e["key"] == "attack" and e["amount"] == pytest.approx(0.15) and "burn" in e["foe_has"] and "stun" in e["foe_has"] for e in c.scoped)
+    assert any(e["key"] == "attack" and e["amount"] == pytest.approx(0.15) and "burn" in e["foe_has"] and "stagger" in e["foe_has"] for e in c.scoped)
     c = hero("grand_inquisitor", 30)
     assert c.stack_rules["devotion"]["max"] == 8 and c.ak["burn_spread"]
     assert any(e["key"] == "attack" and e["amount"] == pytest.approx(0.25) and e.get("foe_hp_below") == 0.5 for e in c.scoped)

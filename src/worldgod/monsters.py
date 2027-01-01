@@ -528,7 +528,8 @@ _STATUS_CLAUSE = {
     "bleed": ("make {who} bleed for {n} damage a turn", "makes {who} bleed for {n} damage a turn"),
     "burn": ("burn {who} for {n} damage a turn", "burns {who} for {n} damage a turn"),
     "poison": ("poison {who} for {n} damage a turn", "poisons {who} for {n} damage a turn"),
-    "stun": ("stun {who}", "stuns {who}"),
+    "stagger": ("stagger {who}", "staggers {who}"),
+    "petrify": ("petrify {who}", "petrifies {who}"),
     "root": ("root {who}", "roots {who}"),
 }
 _HOLDER_CLAUSE = {   # a status a part gives to whoever carries it

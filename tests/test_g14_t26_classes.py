@@ -52,12 +52,12 @@ def hero(cls, level, shield=True):
 
 def foe(key="dummy", hp=100000.0, stunned=True, **extra):
     if stunned:
-        extra.setdefault("status", {"stun": {"turns": 99, "amount": 1.0}})
+        extra.setdefault("status", {"asleep": {"turns": 99, "amount": 1.0}})
     return Combatant(key=key, name=key, side="foes", hp=hp, max_hp=hp, attack=0.0, armour=0.0, speed=1.0, stats={"STR": 10.0, "CON": 10.0}, **extra)
 
 
 def play(c, steps, foes=None, allies=(), rounds=None, seed=1):
-    """A fight of one hero doing the steps in order, ("ability", id) or ("blow",), against stunned dummies unless given foes."""
+    """A fight of one hero doing the steps in order, ("ability", id) or ("blow",), against sleeping dummies unless given foes."""
     c.crit_chance = 0.0
     c.scoped = [e for e in c.scoped if e["key"] != "crit_chance"]
     c.mp = c.mp_max = 1000.0

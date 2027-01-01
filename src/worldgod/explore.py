@@ -5,7 +5,7 @@ The monster goes looking (the hunt's own search time, config time.durations.hunt
 shed husk, a carcass, a swarm, two creatures at each other's throats, the warden's marks, surface scouts (C only), a glowing pool, or nothing. A result with a choice is kept on the
 monster as a **card** (`person.depths["explore"]`, which says what was found, the choices and their reasons); the choice is an intent like any other (`depths.enter`, what "choose"), so
 every result and every choice is logged and replays. A choice that ends in a fight starts it one beat later (a shift, as the hunt's search is) and the fight is the normal one
-(`encounters.settle` with an `arena`: temporary allies, stunned foes, foes at part of their hit points, a status at the start); what else comes of a choice is paid at once. The result is told on
+(`encounters.settle` with an `arena`: temporary allies, sleeping foes, foes at part of their hit points, a status at the start); what else comes of a choice is paid at once. The result is told on
 a short card (`depths["hunt_result"]`, the same one the hunt uses).
 
 What a result leaves behind is kept on the monster until the matching fight (`depths["effects"]`: a lingering poison, a studied warden's weakness, a pool's blessing or curse) and shown on
@@ -465,7 +465,7 @@ def _r_den(world, content, person, card, cid, rng, rank, n):
     den = c.get("den") or {}
     if cid == "steal":
         return "done", _done(content, card["title"], str(t.get("stolen", "")), n, biomass=float((den.get("food") or {}).get(rank, 0.0)))
-    spec = _spec("den", cid, card["data"]["foes"], card["text"], foe_status=[{"status": "stun", "turns": int(den.get("stun_turns", 2))}], bio=1.0 + float(den.get("extra_biomass", 0.5)), title=card["title"])
+    spec = _spec("den", cid, card["data"]["foes"], card["text"], foe_status=[{"status": "asleep", "turns": int(den.get("sleep_turns", 2))}], bio=1.0 + float(den.get("extra_biomass", 0.5)), title=card["title"])
     return "fight", spec
 
 

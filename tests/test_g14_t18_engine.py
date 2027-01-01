@@ -44,8 +44,8 @@ def f(key, side, hp=1000.0, attack=10.0, speed=5.0, **extra):
 
 
 def idle(key="foe", hp=100000.0, **extra):
-    """A foe that does nothing and cannot be hurt much: stunned for the whole fight."""
-    extra.setdefault("status", {"stun": {"turns": 99, "amount": 1.0}})
+    """A foe that does nothing and cannot be hurt much: asleep for the whole fight."""
+    extra.setdefault("status", {"asleep": {"turns": 99, "amount": 1.0}})
     return f(key, "foes", hp=hp, attack=0.0, speed=1.0, **extra)
 
 
@@ -288,7 +288,7 @@ def duel_spec():
 
 
 def test_in_a_duel_the_pair_strike_only_each_other_and_the_foe_takes_more(content):
-    a = f("a", "foes", hp=100000.0, attack=0.0, speed=1.0, status={"stun": {"turns": 99, "amount": 1.0}})
+    a = f("a", "foes", hp=100000.0, attack=0.0, speed=1.0, status={"asleep": {"turns": 99, "amount": 1.0}})
     b = f("b", "foes", hp=100000.0, attack=10.0, speed=5.0)
     res, live = go(content, [me(["t_duel"], attack=20.0)], [a, b], duel_spec(), rounds=3)
     assert any("bound in a duel" in line for line in live["log"])
@@ -298,16 +298,16 @@ def test_in_a_duel_the_pair_strike_only_each_other_and_the_foe_takes_more(conten
 
 
 def test_a_duel_ends_when_one_of_the_pair_falls(content):
-    a = f("a", "foes", hp=10.0, attack=0.0, speed=1.0, status={"stun": {"turns": 99, "amount": 1.0}})
-    b = f("b", "foes", hp=100000.0, attack=0.0, speed=1.0, status={"stun": {"turns": 99, "amount": 1.0}})
+    a = f("a", "foes", hp=10.0, attack=0.0, speed=1.0, status={"asleep": {"turns": 99, "amount": 1.0}})
+    b = f("b", "foes", hp=100000.0, attack=0.0, speed=1.0, status={"asleep": {"turns": 99, "amount": 1.0}})
     res, live = go(content, [me(["t_duel"], attack=20.0)], [a, b], duel_spec(), rounds=4)
     assert res.hp["a"] <= 0 and 100000.0 - res.hp["b"] > 0
 
 
 def test_an_ability_that_reaches_all_enemies_leaves_out_a_foe_in_a_duel_with_another(content):
     spec = {**duel_spec(), "t_all": ab("Test All", target="all_enemies", power=1.0)}
-    a = f("a", "foes", hp=100000.0, attack=0.0, speed=1.0, status={"stun": {"turns": 99, "amount": 1.0}})
-    b = f("b", "foes", hp=100000.0, attack=0.0, speed=1.0, status={"stun": {"turns": 99, "amount": 1.0}})
+    a = f("a", "foes", hp=100000.0, attack=0.0, speed=1.0, status={"asleep": {"turns": 99, "amount": 1.0}})
+    b = f("b", "foes", hp=100000.0, attack=0.0, speed=1.0, status={"asleep": {"turns": 99, "amount": 1.0}})
     res, live = go(content, [me(["t_duel"], attack=20.0)], [a, b], spec, rounds=1)
     assert 100000.0 - res.hp["b"] == 0.0
 

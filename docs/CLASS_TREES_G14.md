@@ -1149,3 +1149,9 @@ Full design: docs/TRIALS.md. Daryl's decisions: the Sacred Rite opens a goddess'
 - **Config:** `first_steps` (`config.yaml`): by a labourer's archetype or a noble's family, rows of `{action, text?, at?}`; the first the character can take or walk to is the goal (id `trade:<action>`). Code: `journal._trade_goal`, `_worker_goals`, `_caste_goals`; the content check `journal.first_step_problems`. Save format 23 (`saves._adopt_first_steps`).
 - **Labourers:** their trade (fields, woods and river, the bench of the craft at its own place, odd jobs for the innkeeper); a worker's goals are town, sell, trade. **Nobles:** the faith family prays at the temple until the day's gift is taken; the others keep the guild (they lead a party), since nothing noble is in the game yet.
 - **Tests:** `tests/test_first_steps.py` (10).
+
+### T53: the control rework (2026-12-31)
+
+- **What:** stun became **stagger** (the holder keeps its turn, acts last, deals 25% less); fear keeps the turn but allows only an attack or a brace (15% less damage); **petrify** is the one true turn-loser (takes 30% less damage); after a turn lost to petrify, freeze, shock or charm a fighter is **steady** for its next turn (none of the four can land). New `asleep` for the dens' sleepers. New `targets: N` on all-enemies abilities. Design, numbers and bar: `docs/CONTROL_REWORK.md` (section 11).
+- **Content:** every stun line in abilities, actions, skills, spells, monsters, mutations, wild, gear and config reads stagger; keys `stagger_resist`, `stagger_on_hit`, `stagger_on_struck`, `set_stagger`, `rally_stagger`. Kept: enchant id `stunning` (label "Staggering"), skill id `stunning_fist` (label "Staggering Fist"), `shock_stun`.
+- **Tests:** `tests/test_control_rework.py` (22); stun fixtures in the t8, t9, t12, t14 to t21 and t26 tests, enemy intent, combat events, enchant effects, equipment types and explore moved to stagger, petrify and asleep.

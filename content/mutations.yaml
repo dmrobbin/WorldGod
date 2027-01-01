@@ -14,7 +14,7 @@
 #             armour_flat, defence, dodge, crit_chance, crit_damage, poison_on_hit, poison_retaliation, attack shares. Only a passive part's effect counts
 #   trigger:  passive | battle_start | on_hit_taken | on_hit_landed | half_health | first_hit_landed
 #             half_health and first_hit_landed fire once per battle
-#   status:   haste, shield, regenerate, weaken, bleed, poison, slow, burn, stun (with turns and amount); on_* triggers also take chance
+#   status:   haste, shield, regenerate, weaken, bleed, poison, slow, burn, stagger (with turns and amount); on_* triggers also take chance
 #   family:   the flavour of the part (the brood, a cat, an elemental ...): a dungeon boss draws from the families its theme names, never an exclusive part
 mutations:
   # ---- General (any monster; the one temperament slot, tiers 1 and 2)
@@ -1869,7 +1869,7 @@ mutations:
     upgrades: ''
     effect: {}
     trigger: on_hit_landed
-    status: stun
+    status: stagger
     turns: 1
     amount: 1
     chance: 0.15
@@ -1952,7 +1952,7 @@ mutations:
     upgrades: storm_fist
     effect: {}
     trigger: on_hit_landed
-    status: stun
+    status: stagger
     turns: 1
     amount: 1
     chance: 0.2
@@ -1997,7 +1997,7 @@ mutations:
     upgrades: ''
     effect: {}
     trigger: on_hit_taken
-    status: stun
+    status: stagger
     turns: 1
     amount: 1
     chance: 0.12
@@ -2638,7 +2638,7 @@ mutations:
     upgrades: ''
     effect: {}
     trigger: on_hit_taken
-    status: stun
+    status: stagger
     turns: 1
     amount: 1
     chance: 0.2
@@ -2706,7 +2706,7 @@ mutations:
     upgrades: ''
     effect: {}
     trigger: on_hit_taken
-    status: stun
+    status: stagger
     turns: 1
     amount: 1
     chance: 0.15

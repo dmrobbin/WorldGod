@@ -34,7 +34,7 @@ DESIGN = {   # class -> {skill label: (class level, core)}
     "titan": {"Titan's Frame": (1, True), "Titan's Crush": (1, False), "Earthshaker": (10, True), "Colossal Strength": (20, True), "Seismic Slam": (35, False), "Stone Body": (50, False),
               "Titan's Fall": (100, False)},
     "martial_artist": {"Flowing Stance": (1, True), "Flurry of Blows": (1, False), "Inner Focus": (8, True), "Pressure Point": (15, False), "Counter Stance": (22, True), "Hundred Fists": (30, False)},
-    "grandmaster": {"Perfect Balance": (1, True), "Palm Strike": (1, False), "Way of the Fist": (10, True), "Still Water": (20, True), "Stunning Fist": (35, False), "Ki Surge": (50, False),
+    "grandmaster": {"Perfect Balance": (1, True), "Palm Strike": (1, False), "Way of the Fist": (10, True), "Still Water": (20, True), "Staggering Fist": (35, False), "Ki Surge": (50, False),
                     "Thousand Palms": (100, False)},
 }
 TIERS = {"archer": "basic", "sharpshooter": "advanced", "warbow": "advanced", "marksman": "epic", "arrowstorm": "epic", "brawler": "basic", "juggernaut": "advanced", "titan": "epic",
@@ -79,14 +79,14 @@ def hero(cls, level, category=None):
 
 
 def foe(key="dummy", hp=100000.0, stunned=True, **extra):
-    """A foe that does nothing; stunned for the whole fight unless it is asked not to be."""
+    """A foe that does nothing; asleep for the whole fight unless it is asked not to be."""
     if stunned:
-        extra.setdefault("status", {"stun": {"turns": 99, "amount": 1.0}})
+        extra.setdefault("status", {"asleep": {"turns": 99, "amount": 1.0}})
     return Combatant(key=key, name=key, side="foes", hp=hp, max_hp=hp, attack=0.0, armour=0.0, speed=1.0, stats={"STR": 10.0, "CON": 10.0}, **extra)
 
 
 def play(c, steps, foes=None, rounds=None, seed=1):
-    """A fight of one hero doing the steps in order, ("ability", id) or ("blow",), against stunned dummies (unless given foes); the result and the log. Nothing misses and nothing is a
+    """A fight of one hero doing the steps in order, ("ability", id) or ("blow",), against sleeping dummies (unless given foes); the result and the log. Nothing misses and nothing is a
     critical blow unless the hero already has crit_chance 1.0."""
     keep = c.crit_chance == 1.0
     c.crit_chance = 1.0 if keep else 0.0

@@ -96,7 +96,7 @@ def test_a_room_fight_is_written_down_in_order_from_the_lineup_to_the_end(conten
     assert sorted(fell) == sorted(result.fallen)
     for e in ev:
         if e["type"] == "turn":
-            assert e["action"] in ("blow", "ability", "brace", "potion", "retreat", "stunned", "afraid") and e["label"]
+            assert e["action"] in ("blow", "ability", "brace", "potion", "retreat", "petrified", "frozen", "shocked", "charmed", "asleep") and e["label"]
             for t in e["targets"]:
                 assert t["result"] in ("hit", "crit", "miss", "dodge", "heal", "status")
                 assert {"key", "name", "side", "hp_after", "max_hp", "status_after"} <= set(t)

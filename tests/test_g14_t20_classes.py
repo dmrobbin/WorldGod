@@ -92,14 +92,14 @@ def hero(cls, level, category=None, shield=None):
 
 
 def foe(key="dummy", hp=100000.0, stunned=True, **extra):
-    """A foe that does nothing; stunned for the whole fight unless it is asked not to be."""
+    """A foe that does nothing; asleep for the whole fight unless it is asked not to be."""
     if stunned:
-        extra.setdefault("status", {"stun": {"turns": 99, "amount": 1.0}})
+        extra.setdefault("status", {"asleep": {"turns": 99, "amount": 1.0}})
     return Combatant(key=key, name=key, side="foes", hp=hp, max_hp=hp, attack=0.0, armour=0.0, speed=1.0, stats={"STR": 10.0, "CON": 10.0}, **extra)
 
 
 def play(c, steps, foes=None, rounds=None, seed=1):
-    """A fight of one hero doing the steps in order, ("ability", id) or ("blow",), against stunned dummies (unless given foes); the result and the log. Nothing misses and nothing is a
+    """A fight of one hero doing the steps in order, ("ability", id) or ("blow",), against sleeping dummies (unless given foes); the result and the log. Nothing misses and nothing is a
     critical blow unless the hero already has crit_chance 1.0."""
     keep = c.crit_chance == 1.0
     c.crit_chance = 1.0 if keep else 0.0
@@ -240,7 +240,7 @@ def test_unbowed_cannot_be_frightened_or_delayed():
 def test_the_pikemans_passives_are_built_into_the_hero():
     c = hero("halberdier", 30)
     assert c.ak.get("keep_back") == pytest.approx(10) and c.ak.get("strip_guard")
-    assert c.ak.get("set_power") == pytest.approx(0.5) and c.ak.get("set_stun") == pytest.approx(0.25)
+    assert c.ak.get("set_power") == pytest.approx(0.5) and c.ak.get("set_stagger") == pytest.approx(0.25)
     assert any(e["key"] == "armour" and e.get("ally_beside") for e in c.scoped)
     d = hero("dragoon", 30)
     assert d.ak.get("aerial") == pytest.approx(0.2)
@@ -266,7 +266,7 @@ def test_the_shield_lines_passives_are_built_into_the_hero():
     assert hero("sentinel", 30).ak.get("block_heal") == pytest.approx(0.05)
     assert hero("vanguard", 30).ak.get("skill_block") == pytest.approx(0.15)
     lord = hero("lord_of_the_line", 30)
-    assert lord.ak.get("rally_stun") == pytest.approx(0.05) and lord.ak.get("block_to_hit")
+    assert lord.ak.get("rally_stagger") == pytest.approx(0.05) and lord.ak.get("block_to_hit")
 
 
 # --- what the abilities do ---------------------------------------------------------------------------------------------------------------------------
@@ -362,13 +362,13 @@ def test_the_sentinels_taunts_and_bash():
     c = hero("sentinel", 30)
     c.crit_chance = 1.0
     res, live = play(c, [("ability", "sentinels_bash")], foes=[foe(status={})])
-    assert said(live, "dummy is stun for 1 turns")
+    assert said(live, "dummy is staggered for 1 turn")
     res, live = play(hero("sentinel", 30), [("ability", "sentinels_bash")], foes=[foe(status={})])
-    assert not said(live, "dummy is stun for")                       # a blow that is no critical one stuns no one
+    assert not said(live, "dummy is staggered for")                       # a blow that is no critical one stuns no one
 
 
-def test_the_shield_lines_bashes_stun_slow_and_strike_first():
-    for cls, aid, key in (("bastion", "bastion_crush", "stun"), ("shieldwall", "shieldwall_bash", "slow"), ("vanguard", "shield_slam", "stun")):
+def test_the_shield_lines_bashes_stagger_slow_and_strike_first():
+    for cls, aid, key in (("bastion", "bastion_crush", "staggered"), ("shieldwall", "shieldwall_bash", "slow"), ("vanguard", "shield_slam", "staggered")):
         res, live = play(hero(cls, 30), [("ability", aid)], foes=[foe(status={})])
         assert said(live, f"dummy is {key} for"), aid
     res, live = play(hero("vanguard", 30), [("ability", "shield_charge")])
@@ -401,7 +401,7 @@ def test_the_lords_skills_do_what_they_say():
     assert c.status["attack_up"]["amount"] == pytest.approx(0.15) and c.status["armour_up"]["amount"] == pytest.approx(0.15)
     a, b = foe("a", status={}), foe("b", status={})
     res, live = play(hero("lord_of_the_line", 100), [("ability", "unstoppable_advance")], foes=[a, b])
-    assert said(live, "stun") and took(res, "a") + took(res, "b") > 0
+    assert said(live, "stagger") and took(res, "a") + took(res, "b") > 0
 
 
 def test_the_numbers_in_the_descriptions_are_the_numbers_the_abilities_use():
